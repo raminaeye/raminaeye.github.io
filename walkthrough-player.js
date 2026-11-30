@@ -23,6 +23,7 @@
     "dueling-dqn.html": {"audio": "podcasts/dueling-dqn-walkthrough.mp3?v=b6f9522f", "sidecar": "podcasts/dueling-dqn-walkthrough-sidecar.json?v=b6f9522f", "script": "podcasts/dueling-dqn-walkthrough-script.json?v=b6f9522f", "version": "b6f9522f", "fingerprint": "2f740d7a656af5fcb1101d3bbe0261091b0da0b5ddcdaebf6ae5081ea25f1b51", "formatVersion": 1, "totalSecs": 1635},
     "dyna.html": {"audio": "podcasts/dyna-walkthrough.mp3?v=a037cac9", "sidecar": "podcasts/dyna-walkthrough-sidecar.json?v=a037cac9", "script": "podcasts/dyna-walkthrough-script.json?v=a037cac9", "version": "a037cac9", "fingerprint": "3e5b1e0bbf692d07c6c2d537da90f82f7cb7822438b0bc0d9a267a3a2f7c42e2", "formatVersion": 1, "totalSecs": 2016},
     "grpo.html": {"audio": "podcasts/grpo-walkthrough.mp3?v=6907bcce", "sidecar": "podcasts/grpo-walkthrough-sidecar.json?v=6907bcce", "script": "podcasts/grpo-walkthrough-script.json?v=6907bcce", "version": "6907bcce", "fingerprint": "0b154fe98620b650befe23a669990aab2f4cb936f15a656688ad14634e300ba6", "formatVersion": 1, "totalSecs": 3371},
+    "multi-agent-rl.html": {"parts": [{"audio": "podcasts/multi-agent-rl-part1-walkthrough.mp3?v=1ddf1168", "sidecar": "podcasts/multi-agent-rl-part1-walkthrough-sidecar.json?v=1ddf1168", "script": "podcasts/multi-agent-rl-part1-walkthrough-script.json?v=1ddf1168", "version": "1ddf1168", "fingerprint": "165a70369c764b42e100ef187adecebf59d97b1344c4d61ce90c8f5c3db88c30", "formatVersion": 1, "totalSecs": 2272, "part": 1, "label": "Part 1"}, {"audio": "podcasts/multi-agent-rl-part2-walkthrough.mp3?v=a91ce698", "sidecar": "podcasts/multi-agent-rl-part2-walkthrough-sidecar.json?v=a91ce698", "script": "podcasts/multi-agent-rl-part2-walkthrough-script.json?v=a91ce698", "version": "a91ce698", "fingerprint": "165a70369c764b42e100ef187adecebf59d97b1344c4d61ce90c8f5c3db88c30", "formatVersion": 1, "totalSecs": 1971, "part": 2, "label": "Part 2"}]},
     "ppo.html": {"audio": "podcasts/ppo-walkthrough.mp3?v=ed275bea", "sidecar": "podcasts/ppo-walkthrough-sidecar.json?v=ed275bea", "script": "podcasts/ppo-walkthrough-script.json?v=ed275bea", "version": "ed275bea", "fingerprint": "0950d3fa12e21079cde196e0a4554d29cc5ac776d1db6e060c2797ea8eb79798", "formatVersion": 1, "totalSecs": 2979},
     "q-learning.html": {"audio": "podcasts/q-learning-walkthrough.mp3?v=238c7099", "sidecar": "podcasts/q-learning-walkthrough-sidecar.json?v=238c7099", "script": "podcasts/q-learning-walkthrough-script.json?v=238c7099", "version": "238c7099", "fingerprint": "2d181d6fdfa0a0bdbd53bab98ba03c18e1aed010920c1f33d3e7613ee3e6ebfd", "formatVersion": 1, "totalSecs": 1776},
     "reinforce.html": {"audio": "podcasts/reinforce-walkthrough.mp3?v=bd588889", "sidecar": "podcasts/reinforce-walkthrough-sidecar.json?v=bd588889", "script": "podcasts/reinforce-walkthrough-script.json?v=bd588889", "version": "bd588889", "fingerprint": "6278f05c3de2f9d4e28b386113aee461deed9aceb7deb3d9851de4d2fe0b823f", "formatVersion": 1, "totalSecs": 2813},
@@ -72,6 +73,13 @@
   ];
   var WORST_PODCAST = 'Resume podcast (27:55 of 28 min)';
   var WORST_WALKTHROUGH = 'Resume walkthrough (71:55 of 72 min)';
+  /* Worst-case label for a part button. The part text (", part 1")
+     makes it longer than the single-part worst case, so the two
+     part spans are sized from this one and the row never shifts
+     when a part button fills. "Playing" is one character longer
+     than "Resume", so the worst case uses the Playing form, which
+     is the longest label a part button ever carries. */
+  var WORST_WALKTHROUGH_PART = 'Playing walkthrough, part 1 (59:55 of 60 min)';
   var WORST_NOTEBOOKLM = 'Listen on NotebookLM Opens in NotebookLM.';
 
   var CSS =
@@ -110,6 +118,10 @@
     '.wt-bar-save{font-size:.8rem;color:#1f618d;padding:.1rem 0 0}' +
     '.wt-bar.wt-min .wt-bar-save{display:none}' +
     '.wt-saved{font-size:.85rem;color:#1f618d}' +
+    /* The section range under a part button, so a learner can choose
+       a part from the row without opening its Chapters sheet. Small
+       and muted, it names the coverage, never the content. */
+    '.wt-part-cover{font-size:.85rem;color:#5a6b7a;margin-top:.25rem}' +
     '.wt-music{display:flex;align-items:center;gap:.5rem;min-width:0}' +
     '.wt-music label{color:#1f618d;white-space:nowrap}' +
     '.wt-music select{font:inherit;color:#1f618d;background:#fff;border:1px solid #1f618d;border-radius:8px;padding:.45rem .5rem;min-height:44px;cursor:pointer;max-width:100%}' +
@@ -332,25 +344,34 @@
   var DL_STATIC_CACHE = 'wt-static-v1';
   var DL_MUSIC_CACHE = 'wt-music-v1';
 
-  /* What the download saves: the walkthrough trio (audio, sidecar,
-     script) plus every music track in the list, so track switching
-     works offline too. No music selected means the trio alone, and
-     no music download is needed. The files go into the same caches
-     the worker serves offline from, so a downloaded walkthrough
-     plays fully offline without playing first. */
+  /* What the download saves. One button caches the whole walkthrough:
+     for a two-part page, both parts' trios (audio, sidecar, script
+     each), plus every music track in the list, so track switching
+     works offline too. One button, one ready state: the reader wants
+     the whole walkthrough offline, and two Download buttons would
+     split that story and make "Ready offline" ambiguous. "Ready
+     offline" means both parts are cached; a button that read ready
+     with only one part cached would lie. No music selected means
+     the trios alone, and no music download is needed. The files go
+     into the same caches the worker serves offline from, so a
+     downloaded walkthrough plays fully offline without playing
+     first. */
   function downloadItems() {
-    if (!state.entry) return [];
+    var entries = walkthroughEntries();
+    if (!entries.length) return [];
     var items = [];
-    var a = audioUrl();
-    if (a) items.push({ url: a, cache: DL_AUDIO_CACHE });
-    try {
-      var sc = new URL(state.entry.sidecar, BASE).href;
-      if (sc) items.push({ url: sc, cache: DL_STATIC_CACHE });
-    } catch (e) { /* no sidecar */ }
-    try {
-      var sr = new URL(state.entry.script, BASE).href;
-      if (sr) items.push({ url: sr, cache: DL_STATIC_CACHE });
-    } catch (e) { /* no script */ }
+    entries.forEach(function (entry) {
+      var a = audioUrlFor(entry);
+      if (a) items.push({ url: a, cache: DL_AUDIO_CACHE });
+      try {
+        var sc = new URL(entry.sidecar, BASE).href;
+        if (sc) items.push({ url: sc, cache: DL_STATIC_CACHE });
+      } catch (e) { /* no sidecar */ }
+      try {
+        var sr = new URL(entry.script, BASE).href;
+        if (sr) items.push({ url: sr, cache: DL_STATIC_CACHE });
+      } catch (e) { /* no script */ }
+    });
     /* Every track in the list, not just the selected one. Written
        against the list itself, so a new track added to it is
        included automatically. */
@@ -406,7 +427,10 @@
     state.dlBusy = false;
     if (ok) {
       setDownloadBtn('Ready offline', true);
-      showSavedIndicator();
+      /* Both parts' audios are cached now, so the saved line shows
+         under each part's span, not only the active part's. */
+      if (state.parts) state.parts.forEach(function (p) { showSavedIndicatorFor(p); });
+      else showSavedIndicator();
       requestPersistOnce();
     } else {
       setDownloadBtn('Download for offline', false);
@@ -426,7 +450,7 @@
   }
 
   function startDownload() {
-    if (state.dlBusy || !state.entry) return;
+    if (state.dlBusy || !walkthroughEntries().length) return;
     if (!('caches' in window)) return;
     var items = downloadItems();
     if (!items.length) return;
@@ -512,7 +536,7 @@
   }
 
   function showDownloadBtn(wtSpan) {
-    if (!state.entry) return;
+    if (!walkthroughEntries().length) return;
     /* No Cache Storage, no control that cannot work. */
     if (!('caches' in window)) return;
     var row = wtSpan && wtSpan.parentNode;
@@ -806,6 +830,12 @@
   var state = {
     entry: null,
     sidecar: null,
+    /* Two-part pages: the active part number (1 or 2) and the array of
+       part objects, each carrying its own entry, sidecar, span, button,
+       and save state. Single-part pages leave both null and behave
+       exactly as today. */
+    part: null,
+    parts: null,
     slug: null,
     units: [],
     unitsById: {},
@@ -870,11 +900,48 @@
     currentChapterIdx: -1,
     swReg: null,
     firstPlayPending: false,
+    /* Generation of the pending first play. A part switch bumps it,
+       so a first-play callback started by the outgoing part never
+       fires beginFirstPlay for the incoming part. */
+    playGen: 0,
     persistRequested: false,
     offlineMsgShown: false,
   };
 
-  function slugKey() { return 'wt:pos:' + (state.slug || ''); }
+  /* Saved-position key. Single-part pages keep the legacy key
+     wt:pos:<slug>. A two-part page stores one key per part,
+     wt:pos:<slug>:part1 and :part2. The old single key is never
+     read for a two-part page and is not migrated: a time in the old
+     single audio has no meaningful mapping to a part, and the
+     Multi-Agent RL single walkthrough was never placed, so no
+     reader holds a position under it. */
+  function slugKeyFor(part) {
+    var base = 'wt:pos:' + (state.slug || '');
+    if (part) return base + ':part' + part;
+    return base;
+  }
+
+  function slugKey() { return slugKeyFor(state.part); }
+
+  /* Every registry entry this page carries: the parts of a two-part
+     page, or the single entry. The download and the cached checks
+     span all parts, not just the active one. */
+  function walkthroughEntries() {
+    if (state.parts) return state.parts.map(function (p) { return p.entry; });
+    if (state.entry) return [state.entry];
+    return [];
+  }
+
+  function partByNum(n) {
+    if (!state.parts) return null;
+    for (var i = 0; i < state.parts.length; i++) if (state.parts[i].part === n) return state.parts[i];
+    return null;
+  }
+
+  function activePartObj() {
+    if (!state.parts || !state.part) return null;
+    return partByNum(state.part);
+  }
 
   function elementNameFor(seg, unit) {
     if (!seg) return '';
@@ -915,8 +982,16 @@
 
   var OFFLINE_MSG = 'This walkthrough is not saved on this device yet. Play it once while online and it will be saved for offline listening.';
 
+  /* The audio URL for one registry entry. audioUrl() is the active
+     part's audio; the download and the cached checks use this one
+     per part. */
+  function audioUrlFor(entry) {
+    if (!entry) return '';
+    try { return new URL(entry.audio, BASE).href; } catch (e) { return ''; }
+  }
+
   function audioUrl() {
-    try { return new URL(state.entry.audio, BASE).href; } catch (e) { return ''; }
+    return audioUrlFor(state.entry);
   }
 
   /* Register wt-sw.js at the site root. Silent failure: a browser
@@ -1032,10 +1107,39 @@
     else if (state.saveState === 'saving') setSaveLine('Saving...');
   }
 
+  /* The span the save line belongs under: the active part's span
+     on a two-part page, the walkthrough span on a single-part page. */
+  function activeWtSpan() {
+    if (state.parts && state.part) {
+      var p = partByNum(state.part);
+      if (p && p.span) return p.span;
+    }
+    return document.querySelector('[data-wt-span="walkthrough"]');
+  }
+
+  /* The save state lives on the part object for two-part pages and
+     is mirrored into state while the part is active, so the bar
+     save line and the row save line both read the active part. */
+  function syncSaveStateToPart() {
+    var p = activePartObj();
+    if (!p) return;
+    p.saveState = state.saveState;
+    p.savedEl = state.savedEl;
+    p.savedShown = state.savedShown;
+  }
+
+  function syncSaveStateFromPart() {
+    var p = activePartObj();
+    if (!p) return;
+    state.saveState = p.saveState || 'none';
+    state.savedEl = p.savedEl || null;
+    state.savedShown = !!p.savedShown;
+  }
+
   function showSavingIndicator() {
     if (!state.entry || state.saveState === 'saved') return;
     state.saveState = 'saving';
-    var span = document.querySelector('[data-wt-span="walkthrough"]');
+    var span = activeWtSpan();
     if (!span) return;
     if (!state.savedEl) {
       var d = document.createElement('div');
@@ -1044,13 +1148,14 @@
     }
     if (!state.savedEl.parentNode) span.appendChild(state.savedEl);
     setSaveLine('Saving...');
+    syncSaveStateToPart();
   }
 
   function showSavedIndicator() {
     if (!state.entry) return;
     state.savedShown = true;
     state.saveState = 'saved';
-    var span = document.querySelector('[data-wt-span="walkthrough"]');
+    var span = activeWtSpan();
     if (!span) return;
     if (!state.savedEl) {
       var d = document.createElement('div');
@@ -1060,17 +1165,62 @@
     if (!state.savedEl.parentNode) span.appendChild(state.savedEl);
     setSaveLine('Saved on this device');
     requestPersistOnce();
+    syncSaveStateToPart();
+  }
+
+  /* The saved line under one part's span, for a part confirmed
+     cached independently of the active part (after a download that
+     cached both parts, or the init cached check). The bar save line
+     is left alone unless this is the active part: the bar shows the
+     active part only. */
+  function showSavedIndicatorFor(partObj) {
+    if (!partObj) { showSavedIndicator(); return; }
+    partObj.savedShown = true;
+    partObj.saveState = 'saved';
+    var span = partObj.span;
+    if (!span) return;
+    if (!partObj.savedEl) {
+      var d = document.createElement('div');
+      d.className = 'wt-saved';
+      partObj.savedEl = d;
+    }
+    if (!partObj.savedEl.parentNode) span.appendChild(partObj.savedEl);
+    partObj.savedEl.textContent = saveLineText('Saved on this device');
+    requestPersistOnce();
+    if (activePartObj() === partObj) {
+      state.savedShown = true;
+      state.saveState = 'saved';
+      state.savedEl = partObj.savedEl;
+      refreshSaveLine();
+    }
   }
 
   function onWorkerMessage(e) {
     var data = e.data || {};
-    if (data.type === 'wt-cached' && data.url === audioUrl()) {
+    if (data.type !== 'wt-cached') return;
+    if (state.parts) {
+      var hit = false;
+      state.parts.forEach(function (p) {
+        if (data.url === audioUrlFor(p.entry)) { showSavedIndicatorFor(p); hit = true; }
+      });
+      if (hit) refreshDownloadState();
+      return;
+    }
+    if (data.url === audioUrl()) {
       showSavedIndicator();
       refreshDownloadState();
     }
   }
 
   function askCachedOnInit() {
+    if (state.parts) {
+      state.parts.forEach(function (p) {
+        askWorkerCached(audioUrlFor(p.entry), 3000).then(function (cached) {
+          if (cached === true) showSavedIndicatorFor(p);
+        });
+      });
+      return;
+    }
     if (!state.entry) return;
     askWorkerCached(audioUrl(), 3000).then(function (cached) {
       if (cached === true) showSavedIndicator();
@@ -1078,7 +1228,7 @@
   }
 
   function showOfflineNotSaved() {
-    var span = document.querySelector('[data-wt-span="walkthrough"]');
+    var span = activeWtSpan();
     if (!span) return;
     /* Nothing plays in this state, so the bar reads Play at 0:00,
        never Pause. */
@@ -1169,7 +1319,15 @@
      empty 60px span on pages with no podcast episode. The span goes
      after the podcast span when one is there, else before the
      NotebookLM span, else on its own. */
-  function ensureRow() {
+  /* The row and the walkthrough span, or the two part spans on a
+     two-part page. The second span (kind walkthrough-part2) goes
+     right after the first, so the order stays podcast, walkthrough,
+     walkthrough-part2, music, download, NotebookLM. On a two-part
+     page both spans are sized from the part worst case: the part
+     labels are longer than the single-part worst case, and the
+     podcast player may already have sized the first span from the
+     shorter one. */
+  function ensureRow(entry) {
     var row = document.querySelector('.pc-row');
     if (!row) {
       var h1 = document.querySelector('h1');
@@ -1191,19 +1349,32 @@
       else row.appendChild(wtSpan);
       justCreated = true;
     }
+    var twoPart = !!(entry && entry.parts);
+    var wtSpan2 = null;
+    if (twoPart) {
+      wtSpan2 = findSpan(row, 'walkthrough-part2');
+      if (!wtSpan2) {
+        wtSpan2 = makeSpan('walkthrough-part2');
+        if (wtSpan.nextSibling) row.insertBefore(wtSpan2, wtSpan.nextSibling);
+        else row.appendChild(wtSpan2);
+      }
+    }
     /* Size only the span this player owns, so a taken-over row is still
        sized from worst-case content. */
-    if (!wtSpan.style.minWidth) sizeSpan(wtSpan, WORST_WALKTHROUGH, row);
+    var worst = twoPart ? WORST_WALKTHROUGH_PART : WORST_WALKTHROUGH;
+    if (!wtSpan.style.minWidth || twoPart) sizeSpan(wtSpan, worst, row);
+    if (wtSpan2) sizeSpan(wtSpan2, worst, row);
     if (justCreated) {
       if (document.fonts && document.fonts.ready) {
         document.fonts.ready.then(function () {
           if (!state.validationDone) {
-            sizeSpan(wtSpan, WORST_WALKTHROUGH, row);
+            sizeSpan(wtSpan, worst, row);
+            if (wtSpan2) sizeSpan(wtSpan2, worst, row);
           }
         });
       }
     }
-    return { row: row, wtSpan: wtSpan };
+    return { row: row, wtSpan: wtSpan, wtSpan2: wtSpan2 };
   }
 
   /* ---------- validation (plan sections 1 and 5) ---------- */
@@ -2067,7 +2238,13 @@
      middle on its own line and the separate readout is hidden, so
      the two times can never collide. */
   function posText(t) {
-    return 'Total ' + fmt(t) + ' / ' + fmt(state.sidecar.totalSeconds);
+    var s = 'Total ' + fmt(t) + ' / ' + fmt(state.sidecar.totalSeconds);
+    /* On a two-part page the bar names the part playing, so a learner
+       listening mid-lesson can see which part they are in without
+       scrolling to the row or memorising a total time. Single-part
+       pages carry no part and read exactly as before. */
+    if (state.parts && state.part) s += ' · Part ' + state.part;
+    return s;
   }
 
   /* Which chapter the audio is in: the last chapter whose start is
@@ -2435,7 +2612,7 @@
     sheet.setAttribute('role', 'dialog');
     sheet.setAttribute('aria-label', 'Chapters');
     var h = document.createElement('h2');
-    h.textContent = 'Chapters';
+    h.textContent = 'Chapters' + ((state.parts && state.part) ? ' · Part ' + state.part : '');
     sheet.appendChild(h);
     var ul = document.createElement('ul');
     var chapters = state.sidecar.chapters || [];
@@ -2621,19 +2798,81 @@
     });
   }
 
-  function savedStart() {
-    var saved = load(slugKey());
-    if (!saved || saved.v !== state.entry.version) return 0;
+  /* The saved start for one part, or the active entry on a
+     single-part page. A part's saved position is offered only when
+     its stored version matches that part's own registry version. */
+  function savedStartFor(partObj) {
+    var entry = partObj ? partObj.entry : state.entry;
+    var sidecar = partObj ? partObj.sidecar : state.sidecar;
+    if (!entry || !sidecar) return 0;
+    var saved = load(partObj ? slugKeyFor(partObj.part) : slugKey());
+    if (!saved || saved.v !== entry.version) return 0;
     var t = typeof saved.t === 'number' && isFinite(saved.t) ? saved.t : 0;
-    var total = state.sidecar.totalSeconds;
+    var total = sidecar.totalSeconds;
     if (t > RESUME_MIN_SECS && t < total - RESUME_MIN_SECS) return t;
     return 0;
   }
 
+  function savedStart() {
+    return savedStartFor(null);
+  }
+
+  /* The button label for one part, or the active entry on a
+     single-part page. Part labels name the part and its length,
+     rounded by mins() exactly as the single-part labels are:
+     "Walk through with audio, part 1 (38 min)". */
+  /* The section range a part covers, from its sidecar chapters, so a
+     learner can choose a part from the row without opening its
+     Chapters sheet. Part 1 covers the intro and sections 1-2, part 2
+     covers sections 3-11. Derived from the chapter sectionIndex
+     values, so it follows whatever the sidecar carries. Returns ''
+     when the chapters carry no section index, and then no subtitle
+     is shown. */
+  function partCoverText(partObj) {
+    var chs = (partObj.sidecar && partObj.sidecar.chapters) || [];
+    if (!chs.length) return '';
+    var min = Infinity, max = -Infinity;
+    for (var i = 0; i < chs.length; i++) {
+      var idx = chs[i].sectionIndex;
+      if (typeof idx !== 'number') continue;
+      if (idx < min) min = idx;
+      if (idx > max) max = idx;
+    }
+    if (min === Infinity || max === -Infinity) return '';
+    if (min === 0) {
+      if (max === 0) return 'Intro';
+      return 'Intro, sections 1-' + max;
+    }
+    if (min === max) return 'Section ' + min;
+    return 'Sections ' + min + '-' + max;
+  }
+
+  function buttonLabelFor(partObj) {
+    var sidecar = partObj ? partObj.sidecar : state.sidecar;
+    if (!sidecar) return '';
+    var pos = savedStartFor(partObj);
+    var total = mins(sidecar.totalSeconds);
+    if (partObj) {
+      var partText = ', ' + (partObj.label || ('Part ' + partObj.part)).toLowerCase();
+      /* While this part is the active part and its audio is playing,
+         say so in words with the current time. The row otherwise marks
+         the playing part only by a fill change, which a learner misses,
+         and the fill is out of view once the page has scrolled, since
+         the player scrolls to the section being read. Single-part
+         pages keep their exact labels; this branch runs only for a
+         part button. */
+      if (state.part === partObj.part && state.audio && !state.audio.paused) {
+        return 'Playing walkthrough' + partText + ' (' + fmt(state.audio.currentTime) + ' of ' + total + ')';
+      }
+      if (pos) return 'Resume walkthrough' + partText + ' (' + fmt(pos) + ' of ' + total + ')';
+      return 'Walk through with audio' + partText + ' (' + total + ')';
+    }
+    if (pos) return 'Resume walkthrough (' + fmt(pos) + ' of ' + total + ')';
+    return 'Walk through with audio (' + total + ')';
+  }
+
   function buttonLabel() {
-    var pos = savedStart();
-    if (pos) return 'Resume walkthrough (' + fmt(pos) + ' of ' + mins(state.sidecar.totalSeconds) + ')';
-    return 'Walk through with audio (' + mins(state.sidecar.totalSeconds) + ')';
+    return buttonLabelFor(null);
   }
 
   /* A plain message in the bar, replacing any earlier one. With a
@@ -2676,6 +2915,9 @@
       if (state.barPlay) state.barPlay.textContent = 'Pause';
       tellWorkerPlaying();
       syncMusic();
+      /* The row button gains its Playing label while this part plays,
+         and loses it on pause, so the row names the part in play. */
+      refreshTopButton();
       document.dispatchEvent(new CustomEvent('audio-started', { detail: { source: 'walkthrough' } }));
     });
     au.addEventListener('playing', function () {
@@ -2691,6 +2933,7 @@
       if (state.barPlay) state.barPlay.textContent = 'Play';
       savePosition();
       syncMusic();
+      refreshTopButton();
     });
     au.addEventListener('seeked', function () {
       clearMarker();
@@ -2761,7 +3004,9 @@
        with no stuck loading box and no retries. */
     if (typeof navigator.onLine === 'boolean' && !navigator.onLine) {
       state.firstPlayPending = true;
+      var gen = ++state.playGen;
       askWorkerCached(audioUrl(), 1000).then(function (cached) {
+        if (gen !== state.playGen) return;
         state.firstPlayPending = false;
         if (cached === true) { beginFirstPlay(); return; }
         showOfflineNotSaved();
@@ -2769,7 +3014,9 @@
       return;
     }
     state.firstPlayPending = true;
+    var gen2 = ++state.playGen;
     waitForWorkerReady().then(function () {
+      if (gen2 !== state.playGen) return;
       state.firstPlayPending = false;
       beginFirstPlay();
     });
@@ -2800,10 +3047,28 @@
   var topButton = null;
 
   function refreshTopButton() {
-    if (!topButton || !state.sidecar) return;
-    topButton.textContent = '';
-    topButton.appendChild(svgPlay());
-    topButton.appendChild(document.createTextNode(buttonLabel()));
+    /* On a two-part page every part button is refreshed, not only the
+       active one: when the reader switches parts, the outgoing part's
+       button must drop its Playing label back to Resume or plain at
+       the same moment the incoming part's button gains it. Refreshing
+       only the active button would leave a stale Playing label on the
+       part that just stopped. */
+    if (state.parts) {
+      state.parts.forEach(function (p) {
+        if (!p.button || !p.sidecar) return;
+        var label = buttonLabelFor(p);
+        p.button.textContent = '';
+        p.button.appendChild(svgPlay());
+        p.button.appendChild(document.createTextNode(label));
+      });
+      return;
+    }
+    var b = topButton;
+    var label = buttonLabel();
+    if (!b || !state.sidecar) return;
+    b.textContent = '';
+    b.appendChild(svgPlay());
+    b.appendChild(document.createTextNode(label));
   }
 
   function showLiveButton(wtSpan) {
@@ -2828,6 +3093,132 @@
     showMusicRow(wtSpan);
     showDownloadBtn(wtSpan);
     if (state.savedShown) showSavedIndicator();
+  }
+
+  /* A part button. The button for one part, on a two-part page.
+     Music and download are added once, after the last walkthrough
+     span, whichever part validates first. */
+  function showLiveButtonFor(partObj) {
+    var wtSpan = partObj.span;
+    wtSpan.textContent = '';
+    wtSpan.style.minHeight = '';
+    wtSpan.style.minWidth = '';
+    var b = button(buttonLabelFor(partObj), true);
+    b.addEventListener('click', function () { onPartButtonClick(partObj); });
+    partObj.button = b;
+    wtSpan.appendChild(b);
+    /* The section range under the button, so the row itself says what
+       this part covers. Only for two-part pages; single-part pages
+       have no parts and no subtitle. */
+    var cover = partCoverText(partObj);
+    if (cover) {
+      var cov = document.createElement('div');
+      cov.className = 'wt-part-cover';
+      cov.textContent = cover;
+      wtSpan.appendChild(cov);
+    }
+    var lastSpan = state.parts[state.parts.length - 1].span;
+    showMusicRow(lastSpan);
+    showDownloadBtn(lastSpan);
+    if (partObj.savedShown) showSavedIndicatorFor(partObj);
+  }
+
+  /* A part button click. If this part is already the active part
+     and its audio exists, toggle play and pause, exactly as the
+     single button does today. Otherwise switch to this part: the
+     old part pauses and its position is saved under its own key,
+     and the new part plays from its own saved position. */
+  function onPartButtonClick(partObj) {
+    if (state.audio && state.part === partObj.part) {
+      if (state.audio.paused) {
+        state.audio.play();
+        if (state.following && state.markedEl) scrollToElement(state.markedEl);
+      } else {
+        state.audio.pause();
+      }
+      return;
+    }
+    activatePart(partObj);
+  }
+
+  function activatePart(partObj) {
+    resetForPartSwitch();
+    state.entry = partObj.entry;
+    state.part = partObj.part;
+    state.sidecar = partObj.sidecar;
+    syncSaveStateFromPart();
+    startPrecompute();
+    startWalkthrough();
+  }
+
+  /* Drop everything the outgoing part built, so the incoming part
+     starts clean. The bar, the audio element, the marker, the
+     section outline, any open sheets, and every cache derived from
+     the outgoing part's sidecar or script are reset here. Shared
+     reader preferences are not reset: the speed, the music track
+     and mute, the minimized state (re-read from storage by
+     buildBar), and the page enumeration. The outgoing part's
+     position is saved under its own key before anything is
+     dropped, so a switch never loses where the reader was. */
+  function resetForPartSwitch() {
+    if (state.audio) {
+      savePosition();
+      try { state.audio.pause(); } catch (e) { /* ignore */ }
+      state.audio = null;
+    }
+    if (state.bar && state.bar.parentNode) state.bar.parentNode.removeChild(state.bar);
+    state.bar = null;
+    state.barMid = null;
+    state.barMidTime = null;
+    state.barMidFill = null;
+    state.barMidTotal = null;
+    state.barElem = null;
+    state.barPos = null;
+    state.barPlay = null;
+    state.barBack = null;
+    state.barNext = null;
+    state.barMinBtn = null;
+    state.barSpeed = null;
+    state.barSave = null;
+    state.musicMuteBtn = null;
+    state.chaptersBtn = null;
+    state.transcriptBtn = null;
+    state.row3 = null;
+    clearMarker();
+    if (state.outlinedEl) state.outlinedEl.classList.remove('wt-section-current');
+    state.outlinedEl = null;
+    closeSheets(false);
+    state.chaptersSheet = null;
+    state.transcriptPanel = null;
+    if (state.rafId) { cancelAnimationFrame(state.rafId); state.rafId = 0; }
+    if (state.scrollTimer) { clearTimeout(state.scrollTimer); state.scrollTimer = 0; }
+    state.currentSeg = null;
+    state.currentSection = -1;
+    state.lastTime = 0;
+    state.stepStops = null;
+    state.liCache = null;
+    state.hashes = null;
+    state.hashVerified = false;
+    state.transcriptData = null;
+    state.transcriptLoaded = false;
+    state.chapterItems = null;
+    state.currentChapterIdx = -1;
+    state.tryIt = null;
+    state.tryItFiredAt = -1;
+    state.chapterStart = 0;
+    state.chapterEnd = 0;
+    state.following = true;
+    state.loading = false;
+    state.playing = false;
+    state.firstPlayPending = false;
+    /* Bump the generation so a first-play callback started by the
+       outgoing part cannot fire beginFirstPlay for the incoming
+       part. */
+    state.playGen++;
+    state.progScroll = false;
+    state.scrollGen = 0;
+    state.refUnits = {};
+    state.offlineMsgShown = false;
   }
 
   /* ---------- scroll and keyboard ---------- */
@@ -2882,18 +3273,22 @@
        the enumeration. */
     state.units = enumerateUnits();
     for (var i = 0; i < state.units.length; i++) state.unitsById[state.units[i].id] = state.units[i];
-    var ensured = ensureRow();
+    var entry = WALKTHROUGHS[slug];
+    var ensured = ensureRow(entry);
     if (!ensured) return;
     var row = ensured.row;
     var wtSpan = ensured.wtSpan;
     var st = document.createElement('style');
     st.textContent = CSS;
     (document.head || document.documentElement).appendChild(st);
-    var entry = WALKTHROUGHS[slug];
     if (!entry) {
       /* Setup removal of our own span happens at once. */
       removeSpanNow(wtSpan);
       bindScroll();
+      return;
+    }
+    if (entry.parts) {
+      initTwoPart(entry, row, wtSpan, ensured.wtSpan2);
       return;
     }
     state.entry = entry;
@@ -2918,6 +3313,88 @@
       clearTimeout(outerTimer);
       state.validationDone = true;
       validationFailed(row, wtSpan, e && e.message ? e.message : 'validation failed');
+    });
+  }
+
+  /* A two-part page. Each part validates its own sidecar
+     independently, so a failing part hides only its own span. The
+     staleness check runs once: both parts share the page
+     fingerprint, so a moved page hides both. The 10-second outer
+     timer hides only the parts still unresolved when it fires, and
+     a part that resolves after the timer or after a stale failure
+     never shows a button on a removed span. */
+  function initTwoPart(entry, row, wtSpan, wtSpan2) {
+    state.parts = entry.parts.map(function (pe, i) {
+      return {
+        entry: pe,
+        sidecar: null,
+        part: pe.part || (i + 1),
+        label: pe.label || ('Part ' + (pe.part || (i + 1))),
+        span: i === 0 ? wtSpan : wtSpan2,
+        button: null,
+        saveState: 'none',
+        savedEl: null,
+        savedShown: false,
+        resolved: false,
+        failed: false,
+        validated: false,
+      };
+    });
+    askCachedOnInit();
+    state.parts.forEach(function (p) {
+      var ph = button('Loading walkthrough…', false);
+      ph.disabled = true;
+      p.span.appendChild(ph);
+    });
+    bindScroll();
+    var outerTimer = setTimeout(function () {
+      if (state.validationDone) return;
+      state.validationDone = true;
+      state.parts.forEach(function (p) {
+        if (!p.resolved) {
+          p.resolved = true;
+          p.failed = true;
+          validationFailed(row, p.span, 'validation timed out after 10 seconds');
+        }
+      });
+    }, OUTER_MS);
+    var settled = 0;
+    var total = state.parts.length + 1;
+    function oneSettled() {
+      settled++;
+      if (settled >= total && !state.validationDone) {
+        state.validationDone = true;
+        clearTimeout(outerTimer);
+      }
+    }
+    validateStale(state.parts[0].entry).then(function () {
+      oneSettled();
+    }).catch(function (e) {
+      oneSettled();
+      var reason = e && e.message ? e.message : 'validation failed';
+      state.parts.forEach(function (p) {
+        if (!p.failed) {
+          p.failed = true;
+          p.resolved = true;
+          validationFailed(row, p.span, reason);
+        }
+      });
+    });
+    state.parts.forEach(function (p) {
+      validateSidecar(p.entry).then(function (sc) {
+        p.sidecar = sc;
+        p.resolved = true;
+        oneSettled();
+        if (p.failed) return;
+        p.validated = true;
+        showLiveButtonFor(p);
+      }).catch(function (e) {
+        p.resolved = true;
+        oneSettled();
+        if (p.failed) return;
+        p.failed = true;
+        validationFailed(row, p.span, e && e.message ? e.message : 'validation failed');
+      });
     });
   }
 

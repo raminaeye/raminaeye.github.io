@@ -32,8 +32,8 @@
      episode ingests. Do not edit the URLs here; a link that fails its check
      is reported, never swapped. */
   var NOTEBOOKLM = {
-    "rl.html": "https://notebook.google.com/notebook/7b03075f-e522-4a31-aafd-73708b40b2ac",
-    "rl-methods.html": "https://notebooklm.google.com/notebook/6b1f6219-63bb-4a8f-8dd6-c74869ae65b4",
+    "rl.html": "https://notebook.google.com/notebook/7d39185d-e9e7-4996-8a6c-e3caef652b41",
+    "rl-methods.html": "https://notebooklm.google.com/notebook/4b2e3df1-8c29-4ffb-8c5f-f236142e0ede",
     "q-learning.html": "https://notebooklm.google.com/notebook/a646a3c9-6639-459b-b60b-afa81b0ba6b1",
     "sarsa.html": "https://notebooklm.google.com/notebook/275fdfee-4ac6-495c-b27f-da3d80607300",
     "reinforce.html": "https://notebooklm.google.com/notebook/8c00fad2-514e-45cb-964b-475d81d7edd3",

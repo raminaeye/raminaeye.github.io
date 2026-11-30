@@ -23,7 +23,6 @@ Source for [raminaeye.github.io](https://raminaeye.github.io), Ramin Anushiravan
 - `tutorial.html` is the tutorial catalog, and each tutorial is its own HTML file
 - `cv.html` is the CV
 - `pubs.html` lists patents, papers and slides
-- `work.html` lists projects and their repos
 - `podcasts/` holds the audio walkthrough files (audio, sidecar and script per tutorial) and the background music tracks
 
 ## How to run

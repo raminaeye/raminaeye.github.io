@@ -847,7 +847,7 @@ collapse(list("cc_att"))
 
      var cfg = CONFIGS.cat;
      var path = [];
-     /* Play: auto-build the preset path cell by cell, 2600ms per frame. */
+     /* Play: auto-build the preset path cell by cell, 3000ms per frame. */
      var playBtn = document.getElementById('ctcPlay');
      /* Round 6: 'Play path build'->Pause shrank 123->70px and reflowed the
         control row. Reserve the widest label's border-box width up front.
@@ -863,9 +863,11 @@ collapse(list("cc_att"))
        playBtn.style.minWidth = Math.ceil(max) + 'px';
      })();
      var playTimer = null, playIdx = 0;
-     var PLAY_TICK = 2600;
+     var PLAY_TICK = 3000;
+     var endHold = false;
      function ctcStopPlay(hideMs) {
        if (playTimer) { clearTimeout(playTimer); playTimer = null; }
+       endHold = false;
        if (playBtn) playBtn.textContent = 'Play path build';
      }
      function ctcPlayTick() {
@@ -873,7 +875,11 @@ collapse(list("cc_att"))
        path[playIdx] = cfg.preset[playIdx];
        playIdx++;
        render();
-       if (playIdx >= cfg.T) { ctcStopPlay(2000); return; }
+       if (playIdx >= cfg.T) {
+         /* Hold the last cell one full tick before stopping, so the last step holds its dwell like every other. */
+         if (endHold) { ctcStopPlay(2000); return; }
+         endHold = true;
+       }
        playTimer = setTimeout(ctcPlayTick, PLAY_TICK);
      }
 
@@ -1027,6 +1033,7 @@ collapse(list("cc_att"))
          if (demo) playScrollEnsure(demo);
          reset();
          playIdx = 0;
+         endHold = false;
          if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
            /* reduced motion: show the finished path at once */
            path = cfg.preset.slice(); playIdx = cfg.T; render(); return;
@@ -1622,7 +1629,7 @@ col = [vocab.index(ch)
          totalEl.innerHTML = eqHtml;
          if (window.siteMath) siteMath.typeset(totalEl);
          totalEl.style.opacity = '1';
-       }, 2600);
+       }, 3000);
      }
 
      (function buildGrid() {
@@ -1731,14 +1738,16 @@ col = [vocab.index(ch)
        if (rowsFilled >= T) { stop(2000); return; }
        rowsFilled++;
        render();
-       if (rowsFilled >= T) { stop(2000); }
+       /* no stop() here: the finale total appears one dwell after the last
+          row, so the schedule fires once more and the guard above stops then,
+          with the button on Pause until the total lands */
      }
 
      playBtn.addEventListener('click', function () {
        if (timer) { stop(2000); return; }
        if (demo) playScrollEnsure(demo);
        /* Round 8: a paused run resumes without firing an immediate row:
-          re-arm the 2600ms schedule so the next row lands a full tick after
+          re-arm the 3000ms schedule so the next row lands a full tick after
           the resume click. Fresh starts keep their immediate first row. */
        var resuming = rowsFilled > 0 && rowsFilled < T;
        if (rowsFilled >= T) { rowsFilled = 0; }
@@ -1746,13 +1755,13 @@ col = [vocab.index(ch)
        playBtn.textContent = 'Pause';
        if (!resuming) {
          step();
-         if (rowsFilled >= T) { return; } /* step() just finished the tour and stopped; do not schedule a stray timer */
+         if (rowsFilled >= T) { return; } /* unreachable on a fresh start (step fills one row); kept so a finished tour never schedules a stray timer */
        }
        function dpSchedule() {
          timer = setTimeout(function () {
            step();
            if (timer) dpSchedule();
-         }, 2600);
+         }, 3000);
        }
        dpSchedule();
      });
@@ -2074,7 +2083,7 @@ grad = probs - share
        btnT.classList.toggle('ghost', mode !== 'trained');
      }
 
-     /* Play: sweep frames 0-7 at 2600ms per frame, highlight follows the argmax. */
+     /* Play: sweep frames 0-7 at 3000ms per frame, highlight follows the argmax. */
      var playBtn = document.getElementById('postPlay');
      /* Round 6: Play->Pause widened 57->70px and reflowed the control row.
         Reserve the widest label's border-box width up front (Round 5 pattern).
@@ -2090,9 +2099,11 @@ grad = probs - share
        playBtn.style.minWidth = Math.ceil(max) + 'px';
      })();
      var playTimer = null, playFrame = 0;
-     var POST_TICK = 2600;
+     var POST_TICK = 3000;
+     var endHold = false;
      function postStopPlay(hideMs) {
        if (playTimer) { clearTimeout(playTimer); playTimer = null; }
+       endHold = false;
        if (playBtn) playBtn.textContent = 'Play';
      }
      function postTick() {
@@ -2103,7 +2114,11 @@ grad = probs - share
        picked = { t: t, s: bs };
        render();
        playFrame++;
-       if (playFrame > NT - 1) { postStopPlay(2000); return; }
+       if (playFrame > NT - 1) {
+         /* Hold the last frame one full tick before stopping, so the last step holds its dwell like every other. */
+         if (endHold) { postStopPlay(2000); return; }
+         endHold = true;
+       }
        playTimer = setTimeout(postTick, POST_TICK);
      }
 
@@ -2115,9 +2130,10 @@ grad = probs - share
          var demo = document.getElementById('postDemo');
          if (demo) playScrollEnsure(demo);
          playFrame = 0;
+         endHold = false;
          if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
            /* reduced motion: jump straight to the last frame's state */
-           playFrame = NT - 1; postTick(); return;
+           playFrame = NT - 1; postTick(); postStopPlay(2000); return;
          }
          playBtn.textContent = 'Stop';
          postTick();
@@ -2304,6 +2320,7 @@ def beam_step(beams, p_t, vocab,
      })();
 
      var width = 3, frame = -1, timer = null, previewing = false;
+     var endHold = false;
      var cache = {};
 
      function beamFrames(w) {
@@ -2342,6 +2359,7 @@ def beam_step(beams, p_t, vocab,
 
      function stop(hideMs) {
        if (timer) { clearTimeout(timer); timer = null; }
+       endHold = false;
        playBtn.textContent = 'Play';
      }
 
@@ -2418,17 +2436,23 @@ def beam_step(beams, p_t, vocab,
        if (frame >= 3) { stop(2000); return; }
        frame++;
        render();
-       if (frame >= 3) stop(2000);
+       if (frame >= 3) {
+         /* Hold the last frame one full tick before stopping, so the last step holds its dwell like every other. */
+         if (endHold) { stop(2000); return; }
+         endHold = true;
+         return;
+       }
      }
 
      var RM = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
      function startPlay(fresh) {
        /* Round 8: a paused run resumes without firing an immediate frame:
-          re-arm the 2600ms schedule so the next frame lands a full tick
+          re-arm the 3000ms schedule so the next frame lands a full tick
           after the resume click. Fresh starts keep their immediate first
           frame. Reduced motion: show the end state at once, no timer. */
        var resuming = !fresh && !previewing && frame > -1 && frame < 3;
        if (fresh || previewing || frame >= 3) frame = -1;
+       endHold = false;
        previewing = false;
        if (RM) { frame = 3; render(); stop(0); return; }
        playBtn.textContent = 'Pause';
@@ -2437,7 +2461,7 @@ def beam_step(beams, p_t, vocab,
          timer = setTimeout(function () {
            step();
            if (timer) bmSchedule();
-         }, 2600);
+         }, 3000);
        }
        bmSchedule();
      }

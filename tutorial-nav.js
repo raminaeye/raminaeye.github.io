@@ -417,11 +417,11 @@
 
   /* WALKTHROUGH-HOOK: load the read-along walkthrough player beside the
      podcast hook. The version query is the first 8 hex of the commit
-     that ships walkthrough-player.js (0bee4489), so a new deploy
+     that ships walkthrough-player.js (c941bf2f), so a new deploy
      busts the cache; the registry is baked into the script. */
   try {
     var wts = document.createElement('script');
-    wts.src = href('walkthrough-player.js?v=0bee4489');
+    wts.src = href('walkthrough-player.js?v=c941bf2f');
     wts.async = true;
     (document.head || document.documentElement).appendChild(wts);
   } catch (e) { /* nav keeps working */ }

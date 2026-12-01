@@ -10,8 +10,6 @@ var WT_SW_VERSION = 'wt-sw-3';
 var AUDIO_CACHE = 'wt-audio-v1';
 var STATIC_CACHE = 'wt-static-v1';
 var MUSIC_CACHE = 'wt-music-v1';
-var AUDIO_MAX_FILES = 40;
-var AUDIO_MAX_BYTES = 900 * 1024 * 1024;
 var MUSIC_MAX_FILES = 9;
 var MUSIC_MAX_BYTES = 60 * 1024 * 1024;
 var STATIC_MAX_BYTES = 20 * 1024 * 1024;
@@ -201,70 +199,11 @@ function responseBytes(res) {
 
 /* ---------- eviction ---------- */
 
-/* Make room for a new audio file of newBytes under newUrl. Deletes the
-   least recently played entries first, never the file being put. Falls
-   back to cache insertion order when IndexedDB is unavailable; the cap
-   still holds either way. Never throws: a metadata failure must never
-   fail a playback request. */
+/* No limit on downloaded audio: never evict a walkthrough. The cache
+   grows until the browser's own storage quota stops it. */
 function evictAudio(cache, newUrl, newBytes) {
-  return metaAll().then(function (records) {
-    var total = 0;
-    var count = 0;
-    var cands = [];
-    for (var i = 0; i < records.length; i++) {
-      var r = records[i];
-      if (r.url === newUrl) continue;
-      cands.push(r);
-      total += r.bytes || 0;
-      count++;
-    }
-    cands.sort(function (a, b) { return (a.lastUsed || 0) - (b.lastUsed || 0); });
-    var jobs = [];
-    var k = 0;
-    while ((count >= AUDIO_MAX_FILES || total + newBytes > AUDIO_MAX_BYTES) && k < cands.length) {
-      var victim = cands[k++];
-      total -= victim.bytes || 0;
-      count--;
-      jobs.push(cache.delete(victim.url));
-      jobs.push(metaDelete(victim.url).catch(function () { /* best effort */ }));
-    }
-    return Promise.all(jobs);
-  }).catch(function () {
-    return cache.keys().then(function (keys) {
-      var total = 0;
-      var count = 0;
-      var entries = [];
-      var seq = Promise.resolve();
-      keys.forEach(function (key) {
-        if (key.url === newUrl) return;
-        seq = seq.then(function () {
-          return cache.match(key);
-        }).then(function (res) {
-          var b = 0;
-          if (res) {
-            var len = res.headers.get('Content-Length');
-            if (len) b = parseInt(len, 10) || 0;
-          }
-          entries.push({ url: key.url, bytes: b });
-          total += b;
-          count++;
-        });
-      });
-      return seq.then(function () {
-        var jobs = [];
-        var k = 0;
-        while ((count >= AUDIO_MAX_FILES || total + newBytes > AUDIO_MAX_BYTES) && k < entries.length) {
-          var victim = entries[k++];
-          total -= victim.bytes || 0;
-          count--;
-          jobs.push(cache.delete(victim.url));
-        }
-        return Promise.all(jobs);
-      });
-    });
-  }).catch(function () { /* eviction never blocks a put */ });
+  return Promise.resolve();
 }
-
 function evictStatic(cache, newUrl, newBytes) {
   return cache.keys().then(function (keys) {
     var entries = [];

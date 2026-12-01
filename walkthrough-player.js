@@ -38,7 +38,7 @@
     "rlhf.html": {"audio": "podcasts/rlhf-walkthrough.mp3?v=3f4c4ede", "sidecar": "podcasts/rlhf-walkthrough-sidecar.json?v=3f4c4ede", "script": "podcasts/rlhf-walkthrough-script.json?v=3f4c4ede", "version": "3f4c4ede", "fingerprint": "bc7bcefd4fbbec9636603eac17642b91e0a3bb6b702c1ad5e26ebc15202c275f", "formatVersion": 1, "totalSecs": 2501},
     "sac.html": {"audio": "podcasts/sac-walkthrough.mp3?v=70eef13d", "sidecar": "podcasts/sac-walkthrough-sidecar.json?v=70eef13d", "script": "podcasts/sac-walkthrough-script.json?v=70eef13d", "version": "70eef13d", "fingerprint": "71cde0dcb9cd937b60441a50064c24d536732cd8880c77d8e3b60350f85ab0b3", "formatVersion": 1, "totalSecs": 3925},
     "sarsa.html": {"audio": "podcasts/sarsa-walkthrough.mp3?v=bd128a5d", "sidecar": "podcasts/sarsa-walkthrough-sidecar.json?v=bd128a5d", "script": "podcasts/sarsa-walkthrough-script.json?v=bd128a5d", "version": "bd128a5d", "fingerprint": "e15f1d6b79ae4c2393b33c359213a6db00cb21a71c54a08924f6c09fd832215c", "formatVersion": 1, "totalSecs": 1519},
-    "td3.html": {"audio": "podcasts/td3-walkthrough.mp3?v=a4e2d088", "sidecar": "podcasts/td3-walkthrough-sidecar.json?v=a4e2d088", "script": "podcasts/td3-walkthrough-script.json?v=a4e2d088", "version": "a4e2d088", "fingerprint": "2abf4ade11a3f19147f96b45140f186b6b7805b98532f09540119d86f87c14fb", "formatVersion": 1, "totalSecs": 2241}
+    "td3.html": {"audio": "podcasts/td3-walkthrough.mp3?v=6f5b4d18", "sidecar": "podcasts/td3-walkthrough-sidecar.json?v=6f5b4d18", "script": "podcasts/td3-walkthrough-script.json?v=6f5b4d18", "version": "6f5b4d18", "fingerprint": "f6b06b8eed4fd335ed2437768a922fe121df44fca6ddc089c6ecde1d1e26d6cc", "formatVersion": 1, "totalSecs": 2241}
   };
   /* WALKTHROUGHS-END */
 

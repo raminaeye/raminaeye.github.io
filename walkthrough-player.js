@@ -355,37 +355,48 @@
      the trios alone, and no music download is needed. The files go
      into the same caches the worker serves offline from, so a
      downloaded walkthrough plays fully offline without playing
-     first. */
+     first. Each item carries required: the trios are required, the
+     music tracks are not. A track that will not save on flaky
+     mobile data must not block Ready offline for the audio: the
+     player already treats a missing track offline as just no
+     music, and the narration never depends on it. */
   function downloadItems() {
     var entries = walkthroughEntries();
     if (!entries.length) return [];
     var items = [];
     entries.forEach(function (entry) {
       var a = audioUrlFor(entry);
-      if (a) items.push({ url: a, cache: DL_AUDIO_CACHE });
+      if (a) items.push({ url: a, cache: DL_AUDIO_CACHE, required: true });
       try {
         var sc = new URL(entry.sidecar, BASE).href;
-        if (sc) items.push({ url: sc, cache: DL_STATIC_CACHE });
+        if (sc) items.push({ url: sc, cache: DL_STATIC_CACHE, required: true });
       } catch (e) { /* no sidecar */ }
       try {
         var sr = new URL(entry.script, BASE).href;
-        if (sr) items.push({ url: sr, cache: DL_STATIC_CACHE });
+        if (sr) items.push({ url: sr, cache: DL_STATIC_CACHE, required: true });
       } catch (e) { /* no script */ }
     });
     /* Every track in the list, not just the selected one. Written
        against the list itself, so a new track added to it is
-       included automatically. */
+       included automatically. Tracks are attempted, retried and
+       saved like the rest, but a track that still fails does not
+       block Ready offline. */
     if (state.musicTrack >= 0) {
       MUSIC_TRACKS.forEach(function (t, i) {
         var mu = musicUrl(i);
-        if (mu) items.push({ url: mu, cache: DL_MUSIC_CACHE });
+        if (mu) items.push({ url: mu, cache: DL_MUSIC_CACHE, required: false });
       });
     }
     return items;
   }
 
+  /* Ready means every required file is cached. Music tracks are
+     attempted on every download but do not gate Ready: one track
+     failing on flaky data used to flip a fully saved walkthrough
+     back to Download, which is the bug this change fixes. */
   function downloadCached(items) {
     var checks = items.map(function (it) {
+      if (!it.required) return Promise.resolve(true);
       return caches.open(it.cache).then(function (cache) {
         return cache.match(it.url);
       }).then(function (hit) { return !!hit; }).catch(function () { return false; });
@@ -457,9 +468,11 @@
     state.dlBusy = true;
     setDownloadBtn('Downloading… 0%', true);
     /* Files already cached are skipped, so a retry after a failure
-       only fetches what is missing. A failure leaves the button
-       offering the download again; nothing half-saved is ever
-       called ready. */
+       only fetches what is missing. A required file failing leaves
+       the button offering the download again; nothing half-saved
+       is ever called ready. A music track failing does not: it is
+       attempted and retried like the rest, but the walkthrough
+       goes Ready without it. */
     var missing = [];
     var seq = Promise.resolve();
     items.forEach(function (it) {
@@ -483,50 +496,79 @@
         if (!knownTotal || totalBytes <= 0) totalBytes = 0;
         var doneBytes = 0;
         var doneFiles = 0;
+        /* Fetch one file and store it, with its progress
+           accounting. Resolves when the file is cached, rejects
+           when the fetch, clone or put fails. One file's failure
+           is not the download's: the caller retries it and
+           decides whether it blocks Ready. */
+        function storeOne(it, idx) {
+          return fetch(it.url).then(function (res) {
+            if (!res || !res.ok) throw new Error('fetch failed');
+            /* Clone before touching the body: getReader() locks the
+               stream and a locked body cannot be cloned, so a
+               clone after the reader throws and the download dies
+               on its first file. The clone keeps the response
+               exactly as served (headers and encoding included), so
+               the worker's range slicing sees the same bytes it
+               would have cached on first play. A clone that fails
+               is a real failure, not a silent skip. */
+            var copy;
+            try { copy = res.clone(); } catch (e) { copy = null; }
+            if (!copy) throw new Error('clone failed');
+            var putP = caches.open(it.cache).then(function (cache) {
+              return cache.put(it.url, copy);
+            });
+            var reader = res.body ? res.body.getReader() : null;
+            if (!reader) {
+              /* No stream: the clone put above stores the whole
+                 response; just wait for it. */
+              return putP.then(function () {
+                doneBytes += lengths[idx];
+                doneFiles++;
+                showDownloadProgress(doneBytes, totalBytes, doneFiles, missing.length);
+              });
+            }
+            var got = 0;
+            function pump() {
+              return reader.read().then(function (r) {
+                if (r.done) return;
+                got += r.value.byteLength;
+                showDownloadProgress(doneBytes + got, totalBytes, doneFiles, missing.length);
+                return pump();
+              });
+            }
+            return pump().then(function () {
+              doneBytes += got;
+              doneFiles++;
+              showDownloadProgress(doneBytes, totalBytes, doneFiles, missing.length);
+              return putP;
+            });
+          });
+        }
+        /* Retry one file up to three attempts, with a short pause
+           between them, so one dropped packet on mobile data does
+           not fail a 15-file download. A file that still fails
+           after three attempts is reported, not retried forever. */
+        function storeWithRetry(it, idx, attempt) {
+          attempt = attempt || 1;
+          return storeOne(it, idx).catch(function (err) {
+            if (attempt >= 3) throw err;
+            return new Promise(function (resolve) {
+              setTimeout(resolve, attempt === 1 ? 600 : 1500);
+            }).then(function () { return storeWithRetry(it, idx, attempt + 1); });
+          });
+        }
         var chain = Promise.resolve();
         missing.forEach(function (it, idx) {
           chain = chain.then(function () {
-            return fetch(it.url).then(function (res) {
-              if (!res || !res.ok) throw new Error('fetch failed');
-              /* Clone before touching the body: getReader() locks the
-                 stream and a locked body cannot be cloned, so a
-                 clone after the reader throws and the download dies
-                 on its first file. The clone keeps the response
-                 exactly as served (headers and encoding included), so
-                 the worker's range slicing sees the same bytes it
-                 would have cached on first play. A clone that fails
-                 is a real failure, not a silent skip. */
-              var copy;
-              try { copy = res.clone(); } catch (e) { copy = null; }
-              if (!copy) throw new Error('clone failed');
-              var putP = caches.open(it.cache).then(function (cache) {
-                return cache.put(it.url, copy);
-              });
-              var reader = res.body ? res.body.getReader() : null;
-              if (!reader) {
-                /* No stream: the clone put above stores the whole
-                   response; just wait for it. */
-                return putP.then(function () {
-                  doneBytes += lengths[idx];
-                  doneFiles++;
-                  showDownloadProgress(doneBytes, totalBytes, doneFiles, missing.length);
-                });
-              }
-              var got = 0;
-              function pump() {
-                return reader.read().then(function (r) {
-                  if (r.done) return;
-                  got += r.value.byteLength;
-                  showDownloadProgress(doneBytes + got, totalBytes, doneFiles, missing.length);
-                  return pump();
-                });
-              }
-              return pump().then(function () {
-                doneBytes += got;
-                doneFiles++;
-                showDownloadProgress(doneBytes, totalBytes, doneFiles, missing.length);
-                return putP;
-              });
+            return storeWithRetry(it, idx).catch(function () {
+              /* A required file that will not save fails the
+                 download, as before. A music track that will not
+                 save does not: count it done so the progress
+                 finishes, and carry on to the next file. */
+              if (it.required) throw new Error('required file failed');
+              doneFiles++;
+              showDownloadProgress(doneBytes, totalBytes, doneFiles, missing.length);
             });
           });
         });

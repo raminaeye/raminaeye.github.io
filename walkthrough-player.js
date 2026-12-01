@@ -112,7 +112,6 @@
     '.wt-bar-main{display:flex;flex-wrap:nowrap;gap:.4rem .6rem;align-items:center;min-width:0}' +
     '.wt-bar-main button{flex:none}' +
     '.wt-bar-mid{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:.2rem;justify-content:center}' +
-    '.wt-bar-chaptime{white-space:nowrap;font-variant-numeric:tabular-nums;font-size:.95rem;line-height:1.2}' +
     '.wt-bar-track{height:6px;background:#aeb9c2;border-radius:2px;overflow:hidden}' +
     '.wt-bar-trackfill{display:block;height:100%;width:0%;background:#1f618d}' +
     '.wt-bar-msg{padding:.2rem 0}' +
@@ -130,7 +129,6 @@
     '.wt-music input[type=range]{flex:1 1 100px;min-width:100px;accent-color:#1f618d;cursor:pointer}' +
     '.wt-music input[type=range]:focus-visible{outline:2px solid #1f618d;outline-offset:2px}' +
     '.wt-bar-elem{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:30vw}' +
-    '.wt-bar-pos{white-space:nowrap;font-variant-numeric:tabular-nums;flex:none}' +
     '.wt-bar-speed{font:inherit;color:#1f618d;background:#fff;border:1px solid #1f618d;border-radius:8px;padding:.35rem .3rem;min-height:36px;cursor:pointer;flex:none}' +
     '.wt-bar-speed:focus-visible{outline:2px solid #1f618d;outline-offset:2px}' +
     '.wt-bar-row3{display:flex;gap:.5rem;flex-wrap:wrap}' +
@@ -309,16 +307,21 @@
     if (m) m.volume = v;
   }
 
+  /* The bar Music button opens the track picker, so its label stays
+     'Music': the mute state lives in the picker itself, and here only
+     as the muted style and the aria label, music only, never the
+     narration. */
   function updateMusicMuteBtn() {
     var b = state.musicMuteBtn;
     if (!b) return;
     var full = b.querySelector('.wt-full');
     var short = b.querySelector('.wt-short');
-    if (full) full.textContent = state.musicMuted ? 'Muted' : 'Music';
+    if (full) full.textContent = 'Music';
     if (short) short.textContent = '♪';
     b.classList.toggle('wt-music-muted', state.musicMuted);
     b.setAttribute('aria-pressed', state.musicMuted ? 'true' : 'false');
-    b.setAttribute('aria-label', state.musicMuted ? 'Unmute background music' : 'Mute background music');
+    b.setAttribute('aria-label', state.musicMuted ? 'Music picker, background music muted' : 'Music picker');
+    if (state.musicMuteItem) state.musicMuteItem.textContent = state.musicMuted ? 'Unmute music' : 'Mute music';
   }
 
   function toggleMusicMute() {
@@ -359,8 +362,9 @@
     wrap.appendChild(lab);
     wrap.appendChild(sel);
     /* The volume slider sits in the same row, next to the track
-       select. The bar's Music button only toggles mute, so this row
-       is where music is controlled. */
+       select. The bar's Music button opens the track picker, so
+       this row is where music is controlled at the top of the
+       page. */
     var vol = document.createElement('input');
     vol.type = 'range';
     vol.min = '0';
@@ -780,7 +784,7 @@
     function isIn(el, sel) { return !!closest(el, sel); }
 
     if (h1) push({ id: 's0-title', kind: 'section_title', section: 0, ordinal: 1, el: h1, domId: h1.id || null });
-    var all = document.querySelectorAll('p,figure,div.eq-card,pre,table,div.demo,ol,ul,h2,h3,div.eq-why');
+    var all = document.querySelectorAll('p,figure,div.eq-card,pre,table,div.demo,ol,ul,h2,h3,div.eq-why,div.eq-why-part');
     for (var u = 0; u < all.length; u++) {
       var el = all[u];
       var tag = el.tagName;
@@ -815,6 +819,17 @@
         var sf = sectionIndexOf(el, h2s);
         var nf = nextCount(sf, 'figure');
         push({ id: 's' + sf + '-f' + nf, kind: 'figure', section: sf, ordinal: nf, el: el, domId: el.id || null });
+        /* One unit per addressable part inside the figure, so a
+           diagram-part segment can put the marker on the part being
+           talked about instead of the whole figure. The id is
+           explicit in the literal because push assigns none, and
+           unitForElement returns the scanner unit unchanged on an
+           element match, so no later call supplies one. */
+        var parts = el.querySelectorAll('[id]');
+        for (var pi = 0; pi < parts.length; pi++) {
+          var partEl = parts[pi];
+          push({ id: 'ref-figure-part-' + sf + '-' + partEl.id, kind: 'figure-part', section: sf, ordinal: nextCount(sf, 'figure-part'), el: partEl, domId: partEl.id, part: partEl.id, figureDomId: el.id || null });
+        }
         continue;
       }
       if (tag === 'PRE') {
@@ -845,6 +860,16 @@
         var sd = sectionIndexOf(el, h2s);
         var nd = nextCount(sd, 'tool');
         push({ id: 's' + sd + '-d' + nd, kind: 'tool', section: sd, ordinal: nd, el: el, domId: el.id || null });
+        /* One unit per slider in the demo, so a tool segment can put
+           the marker on the slider being moved. Slider units do not
+           consume the tool ordinal counter: they carry the input id
+           in their own id, so the demo units keep their ordinals. */
+        var sliders = el.querySelectorAll('input[type=range]');
+        for (var si = 0; si < sliders.length; si++) {
+          var sliderEl = sliders[si];
+          if (!sliderEl.id) continue;
+          push({ id: 's' + sd + '-d-' + sliderEl.id, kind: 'tool', section: sd, ordinal: nd, el: sliderEl, domId: sliderEl.id });
+        }
         continue;
       }
       if (el.classList.contains('eq-card')) {
@@ -878,6 +903,39 @@
           var lineNo = ln ? (ln.textContent || '').trim() : String(li + 1);
           push({ id: 's' + se + '-e' + ne + '-line' + lineNo, kind: 'equation', section: se, ordinal: ne, el: lineEl, domId: lineEl.id || null, cardOrdinal: ne, cardDomId: el.id || null, eqLine: lineNo });
         }
+        /* One unit per drop-down in the card, holding that equation's
+           Intuition, Mathematics and Example. The id is the
+           drop-down id itself, so unitsById stays sound if a later
+           segment shape ever names it. No specified segment shape
+           resolves to an eqdrop unit today. */
+        var drops = el.querySelectorAll('.eq-drop');
+        for (var di = 0; di < drops.length; di++) {
+          var dropEl = drops[di];
+          push({ id: dropEl.id || ('s' + se + '-e' + ne + '-drop' + di), kind: 'eqdrop', section: se, ordinal: ne, el: dropEl, domId: dropEl.id || null, cardDomId: el.id || null, equation: dropEl.getAttribute('data-equation') });
+        }
+        continue;
+      }
+      if (el.classList.contains('eq-why-part')) {
+        if (isIn(el, 'nav') || isIn(el, '.wt-ui')) continue;
+        var drop = closest(el, 'div.eq-drop');
+        var cardP = closest(el, 'div.eq-card');
+        var sweP = sectionIndexOf(el, h2s);
+        var cardOrdP = 0;
+        if (cardP) {
+          var cardsP = Array.prototype.slice.call(document.querySelectorAll('div.eq-card'));
+          var inSecP = cardsP.filter(function (c) { return sectionIndexOf(c, h2s) === sweP; });
+          cardOrdP = inSecP.indexOf(cardP) + 1;
+        }
+        var lineP = el.getAttribute('data-eqline') || '';
+        var partP = el.getAttribute('data-part') || '';
+        var strongsP = el.querySelectorAll('strong');
+        var labelsP = [];
+        for (var lp = 0; lp < strongsP.length; lp++) labelsP.push((strongsP[lp].textContent || '').trim());
+        var labeledP = labelsP.some(function (t) {
+          var n = (t || '').replace(/\.\s*$/, '');
+          return n === 'Intuition' || n === 'The mathematics' || n === 'Example';
+        });
+        push({ id: 's' + sweP + '-e' + cardOrdP + '-l' + lineP + '-' + partP, kind: 'eqwhy', section: sweP, ordinal: nextCount(sweP, 'eqwhy'), el: el, domId: el.id || null, cardOrdinal: cardOrdP, eqLine: lineP, part: partP, cardDomId: cardP ? (cardP.id || null) : null, equation: drop ? drop.getAttribute('data-equation') : null, labeled: labeledP, labels: labelsP });
         continue;
       }
       if (el.classList.contains('eq-why')) {
@@ -956,12 +1014,8 @@
     tryItFiredAt: -1,
     bar: null,
     barMid: null,
-    barMidTime: null,
     barMidFill: null,
-    chapterStart: 0,
-    chapterEnd: 0,
     barElem: null,
-    barPos: null,
     barPlay: null,
     barBack: null,
     barNext: null,
@@ -974,6 +1028,11 @@
     minimized: false,
     row3: null,
     chaptersSheet: null,
+    musicSheet: null,
+    musicMuteItem: null,
+    toolDemo: null,
+    toolPlayBtn: null,
+    activeEqt: null,
     transcriptPanel: null,
     transcriptData: null,
     transcriptLoaded: false,
@@ -981,7 +1040,6 @@
     savedShown: false,
     savedEl: null,
     barSave: null,
-    barMidTotal: null,
     saveState: 'none',
     saveListenersAdded: false,
     chapterItems: null,
@@ -1677,6 +1735,49 @@
   function resolveElementRef(seg) {
     var ref = seg.elementRef;
     if (!ref) return null;
+    /* A term walk names one term occurrence in one equation: the
+       [data-k] span inside the named card. The key is selector-safe,
+       every part slugified, so the attribute selector needs no
+       escaping. A term with no span in the named card resolves to
+       null, never to the wrong element. The unit id is the stable
+       ref-term id unitForElement builds from the key. */
+    if (ref.card && ref.equation && typeof ref.term !== 'undefined') {
+      var tcard = document.getElementById(ref.card);
+      if (!tcard) return null;
+      var span = tcard.querySelector('[data-k="' + ref.term + '"]');
+      if (!span) return null;
+      var tunit = unitForElement(span, 'term', seg.sectionIndex, ref.term);
+      tunit.cardDomId = ref.card;
+      tunit.equation = ref.equation;
+      return tunit;
+    }
+    /* A diagram part names one element inside one figure. A part with
+       no element in the named figure resolves to null, never to the
+       whole figure. */
+    if (ref.figure && ref.part) {
+      var fig = document.getElementById(ref.figure);
+      if (!fig) return null;
+      var partEl = fig.querySelector('[id="' + ref.part + '"]');
+      if (!partEl) return null;
+      var punit = unitForElement(partEl, 'figure-part', seg.sectionIndex, ref.part);
+      punit.figureDomId = ref.figure;
+      punit.part = ref.part;
+      return punit;
+    }
+    /* A drop-down named by card plus equation, with no line and no
+       card ordinal on the segment. A fallback only: no specified
+       segment shape reaches it, because claim segments resolve
+       through resolveEqLine first and term segments through the term
+       branch above. A claim whose eqLine matches no line unit never
+       falls back here. */
+    if (ref.card && ref.equation && typeof ref.term === 'undefined' && typeof seg.eqLine === 'undefined' && typeof seg.cardOrdinal === 'undefined') {
+      var drop = document.getElementById(ref.card + '-' + ref.equation + '-drop');
+      if (!drop) return null;
+      var dunit = unitForElement(drop, 'eqdrop', seg.sectionIndex, ref.equation);
+      dunit.cardDomId = ref.card;
+      dunit.equation = ref.equation;
+      return dunit;
+    }
     if (ref.card && typeof ref.line !== 'undefined') {
       var card = document.getElementById(ref.card);
       if (!card) return null;
@@ -1719,7 +1820,15 @@
       if (m) {
         for (i = 0; i < lines.length; i++) if (lines[i].cardDomId === m[1] && String(lines[i].eqLine) === m[2]) return lines[i];
       }
-      for (i = 0; i < lines.length; i++) if (lines[i].cardDomId === seg.domId) return lines[i];
+      /* The first-line-of-the-card fallback applies only when the
+         segment names a line, that is when seg.eqLine is defined or
+         the domId matches the -lN pattern. A segment naming only the
+         card, the group talk, falls through to the domId lookup in
+         resolveSegmentBase, which returns the card unit, so the
+         marker sits on the whole card instead of its first line. */
+      if (typeof seg.eqLine !== 'undefined' || /^(.+)-l(\d+)$/.test(seg.domId)) {
+        for (i = 0; i < lines.length; i++) if (lines[i].cardDomId === seg.domId) return lines[i];
+      }
     }
     if (typeof seg.eqLine !== 'undefined' && typeof seg.cardOrdinal === 'number') {
       for (i = 0; i < lines.length; i++) {
@@ -1785,6 +1894,12 @@
         return byId;
       }
     }
+    /* Term-walk and diagram-part segments carry no paragraphId, so
+       they reach here. Both resolve through the elementRef branch,
+       which returns null when the named span or part does not exist,
+       rather than landing the marker on the wrong element. */
+    if (seg.kind === 'term') return resolveElementRef(seg);
+    if (seg.kind === 'figure-part') return resolveElementRef(seg);
     var kind = seg.kind;
     var cands = state.units.filter(function (u) { return u.section === seg.sectionIndex; });
     function byKind(k) { return cands.filter(function (u) { return u.kind === k; }); }
@@ -1844,6 +1959,13 @@
       var refUnit = resolveElementRef(seg);
       if (refUnit) return refUnit;
       if (typeof seg.ordinal === 'number') return list[seg.ordinal - 1] || null;
+      /* The first-card fallback applies only to segments naming no
+         line. A claim whose eqLine matches no line unit resolves to
+         null here, and the section 6 check fails it, instead of
+         landing the marker on the card or the drop-down. */
+      if (typeof seg.eqLine !== 'undefined') return null;
+      if (seg.domId && /^(.+)-l(\d+)$/.test(seg.domId)) return null;
+      if (seg.elementRef && typeof seg.elementRef.line !== 'undefined') return null;
       return list[0] || null;
     }
     if (kind === 'intuition' || kind === 'example') {
@@ -1867,6 +1989,14 @@
       var refUnit = resolveElementRef(seg);
       if (refUnit) return refUnit;
       if (typeof seg.ordinal === 'number') return whys[seg.ordinal - 1] || null;
+      /* A segment that names a line through elementRef, but the line
+         does not exist on the page, resolves to null. Falling back to
+         the first eq-why in the section would land the marker on
+         another equation: the gradient row-5 units named line 5,
+         which the joined gradient line does not have, and landed on
+         the softmax Intuition. The equation branch above already
+         returns null for the same case. */
+      if (seg.elementRef && typeof seg.elementRef.line !== 'undefined') return null;
       return whys[0] || null;
     }
     if (kind === 'code' || kind === 'table' || kind === 'step_list') {
@@ -2046,7 +2176,7 @@
     var card = unit.el;
     while (card && !(card.classList && card.classList.contains('eq-card'))) card = card.parentNode;
     if (!card) return null;
-    var whys = card.querySelectorAll('.eq-why[data-eqline]');
+    var whys = card.querySelectorAll('.eq-why[data-eqline], .eq-why-part[data-eqline]');
     for (var i = 0; i < whys.length; i++) {
       if (whys[i].getAttribute('data-eqline') === lineNo) return whys[i];
     }
@@ -2055,6 +2185,7 @@
 
   function sheetHeight() {
     if (state.chaptersSheet && state.chaptersSheet.parentNode) return state.chaptersSheet.offsetHeight;
+    if (state.musicSheet && state.musicSheet.parentNode) return state.musicSheet.offsetHeight;
     if (state.transcriptPanel && state.transcriptPanel.parentNode && window.innerWidth <= 640) return state.transcriptPanel.offsetHeight;
     return 0;
   }
@@ -2126,6 +2257,152 @@
      without eq-active is display none, read from the page's own CSS.
      The named line's eq-why div carries the same data-eqline, so it
      is activated with the line. */
+  /* ---------- drop-downs, term highlight, and tools (plan 4.3, 37.2, 40) ---------- */
+
+  /* Open the drop-down for the equation the narration has reached,
+     and close every other one. Runs in updateForTime after
+     resolveSegment and before activateEqLine and placeMarker, so the
+     marker never points at a part inside a closed drop-down. The
+     equation comes from either the segment or the unit: the
+     segment's elementRef.equation when the segment carries it
+     (claim segments name the drop-down they open), else
+     unit.equation on term, part and drop-down units, else the
+     unit element's data-equation on line units. Dispatch order: a
+     plot unit (kind 'figure', or a part of one, kind
+     'figure-part') leaves the open state unchanged, so the
+     drop-down stays open from the claim through the Example; every
+     other unit closes every open drop-down in every card first,
+     then opens the derived equation's drop-down in its card, or
+     opens nothing when the unit names no equation, which is how the
+     last drop-down of a card closes when the narration moves to the
+     next card's group talk. Only the eq-open class is toggled here;
+     the page CSS hides a closed drop-down and shows an open one.
+     The player never hides a line: the drop-down open and close is
+     the only visibility change this drives. */
+  function openEqDrop(unit, seg) {
+    if (!unit || !unit.el) return;
+    if (unit.kind === 'figure' || unit.kind === 'figure-part') return;
+    var eq = null;
+    if (seg && seg.elementRef && seg.elementRef.equation) eq = seg.elementRef.equation;
+    else if (unit.equation) eq = unit.equation;
+    else if (unit.el.getAttribute) eq = unit.el.getAttribute('data-equation');
+    var cardEl = null;
+    if (unit.cardDomId) cardEl = document.getElementById(unit.cardDomId);
+    if (!cardEl && seg && seg.elementRef && seg.elementRef.card) cardEl = document.getElementById(seg.elementRef.card);
+    if (!cardEl && unit.el) {
+      var n = unit.el;
+      while (n && !(n.classList && n.classList.contains('eq-card'))) n = n.parentNode;
+      cardEl = n;
+    }
+    var open = document.querySelectorAll('.eq-drop.eq-open');
+    for (var i = 0; i < open.length; i++) open[i].classList.remove('eq-open');
+    if (!eq || !cardEl) return;
+    var drop = document.getElementById((cardEl.id || '') + '-' + eq + '-drop');
+    if (!drop && cardEl.querySelector) drop = cardEl.querySelector('.eq-drop[data-equation="' + eq + '"]');
+    if (drop) drop.classList.add('eq-open');
+  }
+
+  /* The term being talked about gets a background highlight, never
+     an underline: the eqt-active class goes on the closest .eqt
+     ancestor of the [data-k] span (the outer span; the [data-k]
+     span itself carries no eqt class), and the page CSS paints
+     .eqt.eqt-active with a background. The marker triangle itself
+     sits on the [data-k] span's bounding rect, through placeMarker.
+     The highlight is removed from the previously active term when
+     the term changes, and cleared when the narration leaves the
+     terms entirely. */
+  function updateActiveTerm(unit) {
+    var eqt = null;
+    if (unit && unit.kind === 'term' && unit.el) {
+      var n = unit.el;
+      while (n && !(n.classList && n.classList.contains('eqt'))) n = n.parentNode;
+      eqt = n;
+    }
+    if (state.activeEqt && state.activeEqt !== eqt) state.activeEqt.classList.remove('eqt-active');
+    state.activeEqt = eqt;
+    if (eqt) eqt.classList.add('eqt-active');
+  }
+
+  /* ---------- tools: the narration steps the tool (plan 37.2, 40) ---------- */
+
+  /* Mechanism. When the narration reaches a tool segment, the player
+     steps the tool once: it calls the demo element's wtStep function,
+     which advances the tool by exactly one stage or step, no interval
+     started. One narration segment is one tool step, so the tool never
+     advances on its own clock while the narration plays. The player
+     finds the demo by walking up from the segment's element to the
+     nearest .demo ancestor, so it works for any demo on the page, and
+     for a figure-part segment inside a demo (one stage of the tool)
+     as well as a tool segment. If the tool is running on its own
+     interval because the reader pressed Play, the player stops that
+     interval first, by triggering the demo's Play control, then steps
+     by wtStep. The tool's Play button still works for readers without
+     audio: it starts the tool's own interval, as before. The player
+     stops a running tool, by triggering the same Play control, the
+     moment the narration moves to a unit outside the demo, or the
+     narration pauses or ends. No "press Play" or "press Next" in the
+     player's behavior: the reader never starts a tool. A demo with no
+     wtStep is left at rest: the player does not click Play for it. */
+  function findToolPlay(demoEl) {
+    if (!demoEl || !demoEl.querySelectorAll) return null;
+    var btns = demoEl.querySelectorAll('button');
+    var i, b, t;
+    for (i = 0; i < btns.length; i++) {
+      b = btns[i];
+      if (b.className && String(b.className).indexOf('play') >= 0) return b;
+    }
+    for (i = 0; i < btns.length; i++) {
+      b = btns[i];
+      t = (b.textContent || '').trim().toLowerCase();
+      if (t === 'play' || t.indexOf('play') === 0) return b;
+    }
+    return null;
+  }
+
+  function toolIsPlaying(btn) {
+    if (!btn) return false;
+    if (btn.classList && btn.classList.contains('playing')) return true;
+    var t = (btn.textContent || '').trim().toLowerCase();
+    return t !== 'play' && t !== '';
+  }
+
+  function stopTool() {
+    if (!state.toolDemo || !state.toolPlayBtn) { state.toolDemo = null; state.toolPlayBtn = null; return; }
+    var btn = state.toolPlayBtn;
+    state.toolDemo = null;
+    state.toolPlayBtn = null;
+    if (toolIsPlaying(btn)) {
+      try { btn.click(); } catch (e) { /* a detached control stops nothing */ }
+    }
+  }
+
+  /* Step the tool once for one narration segment. Called from
+     updateForTime on a changed segment whose resolved unit is a tool,
+     or a figure part inside a demo. The demo exposes wtStep: advance
+     by exactly one stage or step, no interval started. If the tool is
+     running on its own interval because the reader pressed Play, stop
+     that interval first so the narration drives the tool, not the
+     clock. A demo with no wtStep is left at rest. */
+  function stepTool(unit) {
+    if (!unit || !unit.el) { stopTool(); return; }
+    var demoEl = unit.el;
+    if (unit.el.tagName !== 'DIV' || !unit.el.classList.contains('demo')) {
+      var n = unit.el;
+      while (n && !(n.classList && n.classList.contains('demo'))) n = n.parentNode;
+      demoEl = n;
+    }
+    if (!demoEl) { stopTool(); return; }
+    if (state.toolDemo && state.toolDemo !== demoEl) stopTool();
+    if (typeof demoEl.wtStep !== 'function') return;
+    state.toolDemo = demoEl;
+    var btn = findToolPlay(demoEl);
+    state.toolPlayBtn = btn;
+    if (btn && toolIsPlaying(btn)) {
+      try { btn.click(); } catch (e) { /* the interval keeps running */ }
+    }
+    try { demoEl.wtStep(); } catch (e) { /* the demo stays at rest */ }
+  }
+
   function activateEqLine(unit) {
     if (!unit || !unit.el || !unit.el.getAttribute) return;
     var lineNo = unit.el.getAttribute('data-eqline');
@@ -2168,6 +2445,12 @@
     var unit = resolveSegment(seg);
     if (unit) {
       var samePara = state.markedEl === unit.el;
+      openEqDrop(unit, seg);
+      updateActiveTerm(unit);
+      if (changed) {
+        if (unit.kind === 'tool' || unit.kind === 'figure-part') stepTool(unit);
+        else stopTool();
+      }
       activateEqLine(unit);
       placeMarker(unit);
       if (state.following && changed && !samePara) scrollToElement(unit.el);
@@ -2201,9 +2484,10 @@
       if (state.barElem) state.barElem.textContent = elementNameFor(seg, unit);
     } else {
       clearMarker();
+      updateActiveTerm(null);
+      if (changed) stopTool();
       if (state.barElem) state.barElem.textContent = '';
     }
-    if (state.barPos) state.barPos.textContent = posText(t);
     updateChapterDisplay(t);
     if (state.transcriptPanel && state.transcriptPanel.parentNode) renderTranscriptSection(seg.sectionIndex, seg);
     checkTryIt(t);
@@ -2297,10 +2581,18 @@
     return -1;
   }
 
+  /* Back and Next never both disable while audio is playing. When
+     the current segment is not a stop, both stay enabled and step
+     to the nearest stop before or after, instead of disabling. */
   function updateStepButtons() {
     if (!state.barBack || !state.barNext) return;
     var idx = currentStepIndex();
     var list = stepStops();
+    if (idx < 0 && state.audio && !state.audio.paused && list.length) {
+      state.barBack.disabled = false;
+      state.barNext.disabled = false;
+      return;
+    }
     state.barBack.disabled = idx <= 0;
     state.barNext.disabled = idx < 0 || idx >= list.length - 1;
   }
@@ -2310,7 +2602,29 @@
     var list = stepStops();
     if (!list.length) return;
     var cur = currentStepIndex();
-    var next = dir > 0 ? (cur < 0 ? 0 : cur + 1) : (cur < 0 ? list.length - 1 : cur - 1);
+    var next;
+    if (cur < 0) {
+      /* Not on a stop: Next goes to the first stop whose segment
+         starts after the audio currentTime, Back to the last stop
+         whose segment starts at or before it. */
+      var t = state.audio.currentTime;
+      var i;
+      if (dir > 0) {
+        next = -1;
+        for (i = 0; i < list.length; i++) {
+          if (list[i].seg && list[i].seg.startSeconds > t) { next = i; break; }
+        }
+        if (next < 0) return;
+      } else {
+        next = -1;
+        for (i = list.length - 1; i >= 0; i--) {
+          if (list[i].seg && list[i].seg.startSeconds <= t) { next = i; break; }
+        }
+        if (next < 0) return;
+      }
+    } else {
+      next = dir > 0 ? cur + 1 : cur - 1;
+    }
     if (next < 0 || next >= list.length) return;
     var seg = list[next].seg;
     if (!seg) return;
@@ -2319,20 +2633,6 @@
     state.audio.currentTime = seg.startSeconds;
     state.audio.play();
     updateStepButtons();
-  }
-
-  /* Whole-walkthrough time, always labeled and always with its
-     total, at every width. At phone width it lives in the bar
-     middle on its own line and the separate readout is hidden, so
-     the two times can never collide. */
-  function posText(t) {
-    var s = 'Total ' + fmt(t) + ' / ' + fmt(state.sidecar.totalSeconds);
-    /* On a two-part page the bar names the part playing, so a learner
-       listening mid-lesson can see which part they are in without
-       scrolling to the row or memorising a total time. Single-part
-       pages carry no part and read exactly as before. */
-    if (state.parts && state.part) s += ' · Part ' + state.part;
-    return s;
   }
 
   /* Which chapter the audio is in: the last chapter whose start is
@@ -2371,32 +2671,16 @@
     }
   }
 
-  /* Chapter time for the bar middle: current over chapter total, plus
-     the thin track showing position within the current chapter. The
-     chapter is the last one whose start is at or before t; its end is
-     the next chapter start, or the walkthrough end. */
-  function chapterBounds(t) {
-    var chapters = (state.sidecar && state.sidecar.chapters) || [];
-    var total = state.sidecar ? state.sidecar.totalSeconds : 0;
-    var start = 0, end = total;
-    for (var i = 0; i < chapters.length; i++) {
-      var cs = chapters[i].startSeconds || 0;
-      if (cs <= t) start = cs;
-      else { end = cs; break; }
-    }
-    return { start: start, end: end };
-  }
-
+  /* The bar shows no time text at any width, only the progress
+     track, filling up as the audio plays. The track fills over the
+     whole walkthrough, not one chapter, so it never jumps back at a
+     chapter boundary. The chapter mark in the open chapters sheet
+     still updates. */
   function updateChapterDisplay(t) {
-    if (!state.barMidTime || !state.barMidFill || !state.sidecar) return;
-    var b = chapterBounds(t);
-    state.chapterStart = b.start;
-    state.chapterEnd = b.end;
-    var span = Math.max(1, b.end - b.start);
-    var elapsed = Math.max(0, Math.min(span, t - b.start));
-    state.barMidTime.textContent = 'Chapter ' + fmt(elapsed) + ' / ' + fmt(span);
-    if (state.barMidTotal) state.barMidTotal.textContent = posText(t);
-    state.barMidFill.style.width = (elapsed / span * 100).toFixed(1) + '%';
+    if (!state.barMidFill || !state.sidecar) return;
+    var total = Math.max(1, state.sidecar.totalSeconds || 0);
+    var frac = Math.max(0, Math.min(1, t / total));
+    state.barMidFill.style.width = (frac * 100).toFixed(1) + '%';
     markCurrentChapter(t);
   }
 
@@ -2440,35 +2724,22 @@
     nextBtn.appendChild(nextFull);
     nextBtn.appendChild(nextShort);
     nextBtn.addEventListener('click', function (e) { if (e && e.stopPropagation) e.stopPropagation(); stepTo(1); });
-    /* The middle of the bar carries the chapter time, labeled,
-       current over chapter total, plus a track showing position
-       within the current chapter. The whole-walkthrough time is
-       labeled too: on its own line in the middle at phone width,
-       where the bar wraps, and as the separate readout at wider
-       widths. No chapter title text lives anywhere in the bar;
-       titles live in the chapters list. */
+    /* The middle of the bar carries only the progress track, filling
+       up as the audio plays. No time text lives anywhere in the bar:
+       no chapter time, no total time, no Total readout, at any
+       width. No chapter title text lives anywhere in the bar
+       either; titles live in the chapters list. */
     var mid = document.createElement('div');
     mid.className = 'wt-bar-mid';
-    var chapTime = document.createElement('span');
-    chapTime.className = 'wt-bar-chaptime';
-    chapTime.textContent = 'Chapter 0:00 / 0:00';
-    var totalTime = document.createElement('span');
-    totalTime.className = 'wt-bar-chaptime wt-short';
-    totalTime.textContent = posText(0);
     var track = document.createElement('div');
     track.className = 'wt-bar-track';
     track.setAttribute('aria-hidden', 'true');
     var fill = document.createElement('div');
     fill.className = 'wt-bar-trackfill';
     track.appendChild(fill);
-    mid.appendChild(chapTime);
-    mid.appendChild(totalTime);
     mid.appendChild(track);
     var elem = document.createElement('span');
     elem.className = 'wt-bar-elem';
-    var pos = document.createElement('span');
-    pos.className = 'wt-bar-pos wt-full';
-    pos.textContent = posText(0);
     var speedSel = document.createElement('select');
     speedSel.className = 'wt-bar-speed';
     speedSel.setAttribute('aria-label', 'Speed');
@@ -2497,9 +2768,11 @@
     chaptersBtn.appendChild(chFull);
     chaptersBtn.appendChild(chShort);
     chaptersBtn.addEventListener('click', function () { toggleChapters(chaptersBtn); });
-    /* Music-only mute: silences the background music, never the
-       narration. It sits in the bar so it is reachable while
-       listening, and hides with everything else when minimized. */
+    /* The Music button opens the track picker, with the nine tracks
+       and No music, the same list as the top row. Picking a track
+       switches the music at once and saves the choice, as
+       selectMusic does. The mute toggle lives in the picker, music
+       only, never touching the narration. */
     var musicBtn = document.createElement('button');
     musicBtn.type = 'button';
     var muFull = document.createElement('span');
@@ -2510,7 +2783,7 @@
     muShort.textContent = '♪';
     musicBtn.appendChild(muFull);
     musicBtn.appendChild(muShort);
-    musicBtn.addEventListener('click', function () { toggleMusicMute(); });
+    musicBtn.addEventListener('click', function () { toggleMusicSheet(musicBtn); });
     var minBtn = document.createElement('button');
     minBtn.type = 'button';
     minBtn.className = 'wt-bar-minbtn';
@@ -2525,7 +2798,6 @@
     main.appendChild(nextBtn);
     main.appendChild(mid);
     main.appendChild(elem);
-    main.appendChild(pos);
     main.appendChild(speedSel);
     main.appendChild(chaptersBtn);
     main.appendChild(musicBtn);
@@ -2544,8 +2816,6 @@
     state.bar = bar;
     state.barSave = barSave;
     state.barMid = mid;
-    state.barMidTime = chapTime;
-    state.barMidTotal = totalTime;
     state.barMidFill = fill;
     if (!state.saveListenersAdded) {
       state.saveListenersAdded = true;
@@ -2554,7 +2824,6 @@
     }
     refreshSaveLine();
     state.barElem = elem;
-    state.barPos = pos;
     state.barPlay = play;
     state.barBack = backBtn;
     state.barNext = nextBtn;
@@ -2598,10 +2867,7 @@
   function showRow3(kind) {
     if (!state.row3) return;
     state.row3.textContent = '';
-    /* 'jump' used to offer Back to the audio and Play from this paragraph.
-       Both controls are removed, so a scrolled-away reader gets no row;
-       they scroll back or tap Play themselves. */
-    if (kind === 'none' || kind === 'jump') { state.row3.style.display = 'none'; return; }
+    if (kind === 'none') { state.row3.style.display = 'none'; return; }
     state.row3.style.display = 'flex';
     function mkBtn(text, fn) {
       var b = document.createElement('button');
@@ -2610,6 +2876,23 @@
       b.addEventListener('click', fn);
       state.row3.appendChild(b);
       return b;
+    }
+    /* Jump: shown whenever following is paused by a manual scroll.
+       Tapping it sets following to true, scrolls to the marked unit,
+       and hides row 3. While following is paused, segment changes
+       do not scroll, so the reader can re-read an earlier equation
+       while the narration goes on, and Jump brings them back. */
+    if (kind === 'jump') {
+      mkBtn('Jump', function () {
+        state.following = true;
+        showRow3('none');
+        if (state.markedEl) scrollToElement(state.markedEl);
+        else if (state.currentSeg) {
+          var u = resolveSegment(state.currentSeg);
+          if (u && u.el) scrollToElement(u.el);
+        }
+      });
+      return;
     }
     if (kind === 'tryit' || kind === 'both') {
       mkBtn('Resume', function () {
@@ -2680,6 +2963,8 @@
   /* ---------- chapters and transcript ---------- */
 
   function closeSheets(returnFocus) {
+    var hadChapters = !!state.chaptersSheet;
+    var hadTranscript = !!state.transcriptPanel;
     if (state.chaptersSheet && state.chaptersSheet.parentNode) {
       state.chaptersSheet.parentNode.removeChild(state.chaptersSheet);
       state.chaptersSheet = null;
@@ -2689,6 +2974,12 @@
       state.transcriptPanel.parentNode.removeChild(state.transcriptPanel);
       state.transcriptPanel = null;
       if (returnFocus && state.transcriptBtn) state.transcriptBtn.focus();
+    }
+    if (state.musicSheet && state.musicSheet.parentNode) {
+      state.musicSheet.parentNode.removeChild(state.musicSheet);
+      state.musicSheet = null;
+      state.musicMuteItem = null;
+      if (returnFocus && !hadChapters && !hadTranscript && state.musicMuteBtn) state.musicMuteBtn.focus();
     }
   }
 
@@ -2756,6 +3047,55 @@
     markCurrentChapter(state.audio ? state.audio.currentTime : 0);
     var firstBtn = sheet.querySelector('button');
     if (firstBtn) firstBtn.focus();
+  }
+
+  /* The track picker, opened from the bar's Music button: the nine
+     tracks and No music, the same list as the top row, plus the
+     music-only mute toggle. Picking a track switches the music at
+     once and saves the choice, as selectMusic does, and closes the
+     picker. The mute toggle stays open so the listener can hear the
+     change, music only, never touching the narration. */
+  function toggleMusicSheet(btn) {
+    if (state.musicSheet) { closeSheets(true); return; }
+    closeSheets(false);
+    var sheet = document.createElement('div');
+    sheet.className = 'wt-sheet wt-ui';
+    sheet.setAttribute('role', 'dialog');
+    sheet.setAttribute('aria-label', 'Background music');
+    var h = document.createElement('h2');
+    h.textContent = 'Music';
+    sheet.appendChild(h);
+    var ul = document.createElement('ul');
+    var muteBtn = document.createElement('button');
+    muteBtn.type = 'button';
+    muteBtn.textContent = state.musicMuted ? 'Unmute music' : 'Mute music';
+    muteBtn.addEventListener('click', function () {
+      toggleMusicMute();
+      muteBtn.textContent = state.musicMuted ? 'Unmute music' : 'Mute music';
+    });
+    var muteLi = document.createElement('li');
+    muteLi.appendChild(muteBtn);
+    ul.appendChild(muteLi);
+    state.musicMuteItem = muteBtn;
+    var tracks = [{ title: 'No music', index: -1 }].concat(MUSIC_TRACKS.map(function (t, i) { return { title: t.title, index: i }; }));
+    tracks.forEach(function (tr) {
+      var li = document.createElement('li');
+      if (tr.index === state.musicTrack) li.className = 'wt-chapter-current';
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = tr.title + (tr.index === state.musicTrack ? ' · Now playing' : '');
+      b.addEventListener('click', function () {
+        selectMusic(tr.index);
+        closeSheets(false);
+      });
+      li.appendChild(b);
+      ul.appendChild(li);
+    });
+    sheet.appendChild(ul);
+    sheet.style.bottom = barHeight() + 'px';
+    document.body.appendChild(sheet);
+    state.musicSheet = sheet;
+    if (btn) btn.focus();
   }
 
   function toggleTranscript(btn) {
@@ -3022,6 +3362,7 @@
       savePosition();
       syncMusic();
       refreshTopButton();
+      stopTool();
     });
     au.addEventListener('seeked', function () {
       clearMarker();
@@ -3036,6 +3377,7 @@
     });
     au.addEventListener('ended', function () {
       state.playing = false;
+      stopTool();
       if (state.musicAudio) { state.musicAudio.pause(); try { state.musicAudio.currentTime = 0; } catch (e) { /* ignore */ } }
       clear(slugKey());
       clearMarker();
@@ -3257,11 +3599,8 @@
     if (state.bar && state.bar.parentNode) state.bar.parentNode.removeChild(state.bar);
     state.bar = null;
     state.barMid = null;
-    state.barMidTime = null;
     state.barMidFill = null;
-    state.barMidTotal = null;
     state.barElem = null;
-    state.barPos = null;
     state.barPlay = null;
     state.barBack = null;
     state.barNext = null;
@@ -3277,7 +3616,11 @@
     state.outlinedEl = null;
     closeSheets(false);
     state.chaptersSheet = null;
+    state.musicSheet = null;
+    state.musicMuteItem = null;
     state.transcriptPanel = null;
+    stopTool();
+    if (state.activeEqt) { state.activeEqt.classList.remove('eqt-active'); state.activeEqt = null; }
     if (state.rafId) { cancelAnimationFrame(state.rafId); state.rafId = 0; }
     if (state.scrollTimer) { clearTimeout(state.scrollTimer); state.scrollTimer = 0; }
     state.currentSeg = null;
@@ -3293,8 +3636,6 @@
     state.currentChapterIdx = -1;
     state.tryIt = null;
     state.tryItFiredAt = -1;
-    state.chapterStart = 0;
-    state.chapterEnd = 0;
     state.following = true;
     state.loading = false;
     state.playing = false;
@@ -3330,7 +3671,7 @@
     });
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') {
-        if (state.chaptersSheet || state.transcriptPanel) {
+        if (state.chaptersSheet || state.transcriptPanel || state.musicSheet) {
           closeSheets(true);
           e.stopPropagation();
         }
@@ -3494,6 +3835,9 @@
   window.__wtTest = {
     resolveSegment: resolveSegment,
     placeMarker: placeMarker,
+    openEqDrop: openEqDrop,
+    stepTool: stepTool,
+    stopTool: stopTool,
     elementNameFor: elementNameFor,
     state: state
   };

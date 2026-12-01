@@ -55,10 +55,11 @@
   var MIN_KEY = 'wt:minimized';
   var MUSIC_KEY = 'wt:music';
   /* Background music, Ramin 2026-11-27: user-selected, behind the
-     narration to mask voice artifacts. Fixed volume 0.1 of the
-     narration volume, always at default speed, loops, music-only
-     mute. The first option plays by default; the choice and the
-     mute persist across sessions like the speed. */
+     narration to mask voice artifacts. Volume is a user control, 0
+     to 100, default 0.1 of the narration volume, always at default
+     speed, loops, music-only mute. The first option plays by
+     default; the choice, the mute and the volume persist across
+     sessions like the speed. */
   var MUSIC_VOLUME = 0.1;
   var MUSIC_TRACKS = [
     { title: 'Gravity of the Bow', file: 'gravity-of-the-bow.mp3' },
@@ -122,10 +123,12 @@
        a part from the row without opening its Chapters sheet. Small
        and muted, it names the coverage, never the content. */
     '.wt-part-cover{font-size:.85rem;color:#5a6b7a;margin-top:.25rem}' +
-    '.wt-music{display:flex;align-items:center;gap:.5rem;min-width:0}' +
+    '.wt-music{display:flex;align-items:center;gap:.5rem;min-width:0;flex-wrap:wrap}' +
     '.wt-music label{color:#1f618d;white-space:nowrap}' +
     '.wt-music select{font:inherit;color:#1f618d;background:#fff;border:1px solid #1f618d;border-radius:8px;padding:.45rem .5rem;min-height:44px;cursor:pointer;max-width:100%}' +
     '.wt-music select:focus-visible{outline:2px solid #1f618d;outline-offset:2px}' +
+    '.wt-music input[type=range]{flex:1 1 100px;min-width:100px;accent-color:#1f618d;cursor:pointer}' +
+    '.wt-music input[type=range]:focus-visible{outline:2px solid #1f618d;outline-offset:2px}' +
     '.wt-bar-elem{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:30vw}' +
     '.wt-bar-pos{white-space:nowrap;font-variant-numeric:tabular-nums;flex:none}' +
     '.wt-bar-speed{font:inherit;color:#1f618d;background:#fff;border:1px solid #1f618d;border-radius:8px;padding:.35rem .3rem;min-height:36px;cursor:pointer;flex:none}' +
@@ -205,20 +208,27 @@
     var track = (m && typeof m.t === 'number') ? m.t : 0;
     /* -1 is No music: a real choice, not a bad value. */
     if (track < -1 || track >= MUSIC_TRACKS.length) track = 0;
-    return { track: track, muted: !!(m && m.m === true) };
+    /* A saved value from before the volume control has no v, so it
+       takes the default. A bad saved value is clamped, never trusted. */
+    var vol = (m && typeof m.v === 'number' && !isNaN(m.v)) ? m.v : MUSIC_VOLUME;
+    if (vol < 0) vol = 0;
+    if (vol > 1) vol = 1;
+    return { track: track, muted: !!(m && m.m === true), volume: vol };
   }
 
   function saveMusic() {
-    save(MUSIC_KEY, { t: state.musicTrack, m: state.musicMuted });
+    save(MUSIC_KEY, { t: state.musicTrack, m: state.musicMuted, v: state.musicVolume });
   }
 
   function musicUrl(i) {
     try { return new URL('podcasts/music/' + MUSIC_TRACKS[i].file, BASE).href; } catch (e) { return ''; }
   }
 
-  /* The music element is detached, loops, and plays at a fixed 0.1
-     volume. Its speed is never touched: the walkthrough speed control
-     only ever sets state.audio.playbackRate, never this element. */
+  /* The music element is detached, loops, and starts at the
+     default volume. Its speed is never touched: the walkthrough
+     speed control only ever sets state.audio.playbackRate, never
+     this element. The saved volume is applied by syncMusic on every
+     play, so the volume is never only set here at creation. */
   function createMusicAudio() {
     var m = document.createElement('audio');
     m.preload = 'none';
@@ -246,6 +256,10 @@
       m = createMusicAudio();
       if (!m) return;
     }
+    /* The saved volume is applied on every sync, not only when the
+       element is created, so a saved or changed volume always wins,
+       even for an element made under an older volume. */
+    m.volume = state.musicVolume;
     if (state.musicMuted || !state.audio || state.audio.paused || state.audio.ended) {
       m.pause();
       return;
@@ -278,6 +292,21 @@
       var p = m.play();
       if (p && p.catch) p.catch(function () { /* silent */ });
     }
+  }
+
+  /* The volume slider: 0 to 100, persisted with the track and the
+     mute. Moving it sets the music element volume at once, so the
+     listener hears the change while dragging, and it persists
+     across sessions. */
+  function setMusicVolume(v) {
+    if (typeof v !== 'number' || isNaN(v)) return;
+    if (v < 0) v = 0;
+    if (v > 1) v = 1;
+    state.musicVolume = v;
+    saveMusic();
+    if (state.musicVol) state.musicVol.value = String(Math.round(v * 100));
+    var m = state.musicAudio;
+    if (m) m.volume = v;
   }
 
   function updateMusicMuteBtn() {
@@ -329,6 +358,21 @@
     });
     wrap.appendChild(lab);
     wrap.appendChild(sel);
+    /* The volume slider sits in the same row, next to the track
+       select. The bar's Music button only toggles mute, so this row
+       is where music is controlled. */
+    var vol = document.createElement('input');
+    vol.type = 'range';
+    vol.min = '0';
+    vol.max = '100';
+    vol.step = '1';
+    vol.value = String(Math.round(state.musicVolume * 100));
+    vol.setAttribute('aria-label', 'Music volume');
+    vol.addEventListener('input', function () {
+      setMusicVolume(parseInt(vol.value, 10) / 100);
+    });
+    wrap.appendChild(vol);
+    state.musicVol = vol;
     span.appendChild(wrap);
     if (wtSpan.nextSibling) row.insertBefore(span, wtSpan.nextSibling);
     else row.appendChild(span);
@@ -890,7 +934,9 @@
     musicAudio: null,
     musicTrack: 0,
     musicMuted: false,
+    musicVolume: MUSIC_VOLUME,
     musicSel: null,
+    musicVol: null,
     musicMuteBtn: null,
     dlBtn: null,
     dlBusy: false,
@@ -3311,6 +3357,7 @@
     var mp = loadMusic();
     state.musicTrack = mp.track;
     state.musicMuted = mp.muted;
+    state.musicVolume = mp.volume;
     /* Enumerate before any UI is injected, so injected UI never enters
        the enumeration. */
     state.units = enumerateUnits();

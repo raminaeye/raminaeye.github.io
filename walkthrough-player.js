@@ -55,11 +55,11 @@
   var MIN_KEY = 'wt:minimized';
   var MUSIC_KEY = 'wt:music';
   /* Background music, Ramin 2026-11-27: user-selected, behind the
-     narration to mask voice artifacts. Fixed volume 0.22 of the
+     narration to mask voice artifacts. Fixed volume 0.1 of the
      narration volume, always at default speed, loops, music-only
      mute. The first option plays by default; the choice and the
      mute persist across sessions like the speed. */
-  var MUSIC_VOLUME = 0.22;
+  var MUSIC_VOLUME = 0.1;
   var MUSIC_TRACKS = [
     { title: 'Gravity of the Bow', file: 'gravity-of-the-bow.mp3' },
     { title: 'Beneath the Frozen Weight', file: 'beneath-the-frozen-weight.mp3' },
@@ -216,7 +216,7 @@
     try { return new URL('podcasts/music/' + MUSIC_TRACKS[i].file, BASE).href; } catch (e) { return ''; }
   }
 
-  /* The music element is detached, loops, and plays at a fixed 0.22
+  /* The music element is detached, loops, and plays at a fixed 0.1
      volume. Its speed is never touched: the walkthrough speed control
      only ever sets state.audio.playbackRate, never this element. */
   function createMusicAudio() {

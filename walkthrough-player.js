@@ -1897,11 +1897,20 @@
         /* The hashes are ready, no unit's text matched, and the id
            match's text disagrees with the manifest entry for this
            paragraph: the ids are shifted and the id match is the wrong
-           paragraph. Point at nothing rather than at the wrong
-           paragraph. */
+           paragraph. A domId names one element on the page, so it is
+           still safe: fall through to the domId lookup. With no domId,
+           or when the domId names nothing, point at nothing rather
+           than at the wrong paragraph. */
         if (state.hashes) {
           var entry = manifestEntry(seg.paragraphId);
-          if (entry && entry.hash && state.hashes[byId.id] !== entry.hash) return null;
+          if (entry && entry.hash && state.hashes[byId.id] !== entry.hash) {
+            if (seg.domId && !seg.domId_missing) {
+              for (var d = 0; d < state.units.length; d++) {
+                if (state.units[d].domId === seg.domId) return state.units[d];
+              }
+            }
+            return null;
+          }
         }
         return byId;
       }
@@ -2009,6 +2018,14 @@
          the softmax Intuition. The equation branch above already
          returns null for the same case. */
       if (seg.elementRef && typeof seg.elementRef.line !== 'undefined') return null;
+      /* An intuition or example segment that names a figure (seg.element
+         is the figure's id) resolves to that figure, not to the first
+         eq-why in the section. The narration asks about the demo, so
+         the marker belongs on the demo. */
+      if (seg.element) {
+        var figs = state.units.filter(function (u) { return u.kind === 'figure' && u.domId === seg.element; });
+        if (figs.length) return figs[0];
+      }
       return whys[0] || null;
     }
     if (kind === 'code' || kind === 'table' || kind === 'step_list') {

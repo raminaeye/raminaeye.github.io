@@ -55,12 +55,13 @@
   var MIN_KEY = 'wt:minimized';
   var MUSIC_KEY = 'wt:music';
   /* Background music, Ramin 2026-11-27: user-selected, behind the
-     narration to mask voice artifacts. Volume is a user control, 0
-     to 100, default 0.1 of the narration volume, always at default
-     speed, loops, music-only mute. The first option plays by
+     narration to mask voice artifacts. Volume is a user control: the
+     slider runs 0 to 100 and maps to volume 0 to 0.2, default 0.1,
+     always at default speed, loops, music-only mute. The first option plays by
      default; the choice, the mute and the volume persist across
      sessions like the speed. */
   var MUSIC_VOLUME = 0.1;
+  var MUSIC_VOLUME_MAX = 0.2;
   var MUSIC_TRACKS = [
     { title: 'Gravity of the Bow', file: 'gravity-of-the-bow.mp3' },
     { title: 'Beneath the Frozen Weight', file: 'beneath-the-frozen-weight.mp3' },
@@ -210,7 +211,7 @@
        takes the default. A bad saved value is clamped, never trusted. */
     var vol = (m && typeof m.v === 'number' && !isNaN(m.v)) ? m.v : MUSIC_VOLUME;
     if (vol < 0) vol = 0;
-    if (vol > 1) vol = 1;
+    if (vol > MUSIC_VOLUME_MAX) vol = MUSIC_VOLUME_MAX;
     return { track: track, muted: !!(m && m.m === true), volume: vol };
   }
 
@@ -292,17 +293,17 @@
     }
   }
 
-  /* The volume slider: 0 to 100, persisted with the track and the
-     mute. Moving it sets the music element volume at once, so the
-     listener hears the change while dragging, and it persists
-     across sessions. */
+  /* The volume slider: 0 to 100 mapping to volume 0 to 0.2,
+     persisted with the track and the mute. Moving it sets the
+     music element volume at once, so the listener hears the
+     change while dragging, and it persists across sessions. */
   function setMusicVolume(v) {
     if (typeof v !== 'number' || isNaN(v)) return;
     if (v < 0) v = 0;
-    if (v > 1) v = 1;
+    if (v > MUSIC_VOLUME_MAX) v = MUSIC_VOLUME_MAX;
     state.musicVolume = v;
     saveMusic();
-    if (state.musicVol) state.musicVol.value = String(Math.round(v * 100));
+    if (state.musicVol) state.musicVol.value = String(Math.round(v * 500));
     var m = state.musicAudio;
     if (m) m.volume = v;
   }
@@ -370,10 +371,10 @@
     vol.min = '0';
     vol.max = '100';
     vol.step = '1';
-    vol.value = String(Math.round(state.musicVolume * 100));
+    vol.value = String(Math.round(state.musicVolume * 500));
     vol.setAttribute('aria-label', 'Music volume');
     vol.addEventListener('input', function () {
-      setMusicVolume(parseInt(vol.value, 10) / 100);
+      setMusicVolume(parseInt(vol.value, 10) / 500);
     });
     wrap.appendChild(vol);
     state.musicVol = vol;
@@ -2199,7 +2200,21 @@
      scrolls to its bottom, or the top and the marker go off screen
      above it; it stays where its top is visible. A short element
      scrolls just enough to show its bottom too. */
-  function scrollToElement(el) {
+  /* A figure, a part of one, or a tool inside one scrolls the whole
+     enclosing figure, caption included, never the part or the demo
+     alone: scrolling the part leaves the caption under the player
+     bar, and scrolling the demo leaves the caption below it out of
+     view. Anything outside a figure scrolls itself, as before. */
+  function enclosingFigure(el) {
+    var n = el;
+    while (n) {
+      if (n.tagName && n.tagName.toLowerCase() === 'figure') return n;
+      n = n.parentNode;
+    }
+    return null;
+  }
+  function scrollToElement(el, noRecheck) {
+    el = enclosingFigure(el) || el;
     var r = el.getBoundingClientRect();
     var bottom = visibleBottom();
     var top = navTop();
@@ -2222,6 +2237,31 @@
     var gen = state.scrollGen;
     window.scrollBy({ top: delta, behavior: reduced ? 'auto' : 'smooth' });
     scheduleProgScrollClear(gen);
+    /* A layout shift above the page (the top audio row changing
+       height while the walkthrough plays) moves the figure between
+       the scroll being measured and it settling, so the figure can
+       land under the nav or the bar. When the scroll settles,
+       measure again and scroll once more if the figure is still
+       covered. The generation guard keeps a newer scroll from
+       being re-checked by an older one. */
+    if (!noRecheck) {
+      var recheckGen = gen;
+      var recheck = function () {
+        window.removeEventListener('scrollend', recheck);
+        clearTimeout(state.scrollRecheckTimer);
+        if (state.scrollGen !== recheckGen) return;
+        /* The reader may have scrolled away in the meantime; the
+           recheck never drags the page back under them. */
+        if (!state.following) return;
+        var rr = el.getBoundingClientRect();
+        var bb = visibleBottom();
+        var tt = navTop();
+        var covered = (rr.top < tt - 2) || (rr.height <= bb - tt && rr.bottom > bb + 2);
+        if (covered) scrollToElement(el, true);
+      };
+      if ('onscrollend' in window) window.addEventListener('scrollend', recheck);
+      state.scrollRecheckTimer = setTimeout(recheck, 1200);
+    }
   }
 
   /* Clear the programmatic-scroll flag when the scroll ends. The
@@ -2239,7 +2279,15 @@
     if ('onscrollend' in window) {
       var onEnd = function () {
         window.removeEventListener('scrollend', onEnd);
-        clearIfCurrent();
+        /* A smooth scroll can still fire a scroll event or two after
+           scrollend (the compositor settling), and the scroll listener
+           would read those as the reader scrolling away and stop
+           following. Keep the flag up a short beat past the end so
+           those trailing events still read as the program's own
+           scroll. A wheel or touch always clears it at once, so a
+           real grab still stops following immediately. */
+        clearTimeout(state.scrollTimer);
+        state.scrollTimer = setTimeout(clearIfCurrent, 300);
       };
       window.addEventListener('scrollend', onEnd);
     }

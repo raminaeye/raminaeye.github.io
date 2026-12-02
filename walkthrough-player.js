@@ -3424,6 +3424,23 @@
       updateForTime(au.currentTime, false);
     });
     au.addEventListener('ended', function () {
+      /* Auto-advance (audio-chunks plan section 4.2): when a chunk
+         ends and a next chunk exists on this page, start it with no
+         tap, through the existing part-switch path. The teardown
+         below runs only at the last chunk. */
+      if (state.parts && state.part) {
+        var next = partByNum(state.part + 1);
+        if (next) {
+          var finishedKey = slugKey();
+          activatePart(next);
+          /* The switch saved the finished chunk's end position under
+             its own key first, so clear that key after the switch:
+             a completed chunk has nothing to resume, and the next
+             chunk starts at 0. */
+          clear(finishedKey);
+          return;
+        }
+      }
       state.playing = false;
       stopTool();
       if (state.musicAudio) { state.musicAudio.pause(); try { state.musicAudio.currentTime = 0; } catch (e) { /* ignore */ } }

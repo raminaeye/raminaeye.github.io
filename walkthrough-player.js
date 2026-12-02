@@ -999,6 +999,13 @@
     dlBtn: null,
     dlBusy: false,
     currentSeg: null,
+    /* Dynamic marker anchors (plan 3.2): the segment whose anchor is
+       currently displayed, the index of that anchor in the segment's
+       anchor list, and the anchor's unit. Null / -1 when no anchor
+       is displayed. */
+    anchorSeg: null,
+    anchorIdx: -1,
+    anchorUnit: null,
     currentSection: -1,
     following: true,
     progScroll: false,
@@ -2355,6 +2362,14 @@
      the page CSS hides a closed drop-down and shows an open one.
      The player never hides a line: the drop-down open and close is
      the only visibility change this drives. */
+  /* Close every open equation drop-down, in every card. The group-talk
+     behavior closes them all and opens none, so all the lines of the
+     card show together; openEqDrop below closes them all first too. */
+  function closeAllEqDrops() {
+    var open = document.querySelectorAll('.eq-drop.eq-open');
+    for (var i = 0; i < open.length; i++) open[i].classList.remove('eq-open');
+  }
+
   function openEqDrop(unit, seg) {
     if (!unit || !unit.el) return;
     if (unit.kind === 'figure' || unit.kind === 'figure-part') return;
@@ -2370,8 +2385,7 @@
       while (n && !(n.classList && n.classList.contains('eq-card'))) n = n.parentNode;
       cardEl = n;
     }
-    var open = document.querySelectorAll('.eq-drop.eq-open');
-    for (var i = 0; i < open.length; i++) open[i].classList.remove('eq-open');
+    closeAllEqDrops();
     if (!eq || !cardEl) return;
     var drop = document.getElementById((cardEl.id || '') + '-' + eq + '-drop');
     if (!drop && cardEl.querySelector) drop = cardEl.querySelector('.eq-drop[data-equation="' + eq + '"]');
@@ -2397,6 +2411,96 @@
     if (state.activeEqt && state.activeEqt !== eqt) state.activeEqt.classList.remove('eqt-active');
     state.activeEqt = eqt;
     if (eqt) eqt.classList.add('eqt-active');
+  }
+
+  /* Group-talk (plan 3.1): the segment talks about all the lines of
+     its card together, so the marker sits on the whole card, not on
+     one line. The card unit is the state unit for the card element
+     (kind 'equation', no eqLine); a ref-unit is built when the page
+     lists no card unit. Null when the card itself is not on the page,
+     and the caller keeps the line unit then. */
+  function groupTalkCardUnit(seg, unit) {
+    var cardEl = null;
+    if (seg.elementRef && seg.elementRef.card) cardEl = document.getElementById(seg.elementRef.card);
+    if (!cardEl && unit && unit.cardDomId) cardEl = document.getElementById(unit.cardDomId);
+    if (!cardEl && unit && unit.el) {
+      var n = unit.el;
+      while (n && !(n.classList && n.classList.contains('eq-card'))) n = n.parentNode;
+      cardEl = n;
+    }
+    if (!cardEl) return null;
+    for (var i = 0; i < state.units.length; i++) {
+      var u = state.units[i];
+      if (u.kind === 'equation' && u.el === cardEl && typeof u.eqLine === 'undefined') return u;
+    }
+    return unitForElement(cardEl, 'equation', seg.sectionIndex, 'card');
+  }
+
+  /* Dynamic marker anchors (plan 3.2): inside one segment, the
+     narration names a term, a figure part, or an equation line at a
+     known time. The sidecar carries termAnchors [{t, term}] on prose
+     units, partAnchors [{t, part}] on figure segments, and
+     lineAnchors [{t, line}] on group-talk segments (plan revision 1),
+     times in seconds after the segment starts. Returns {unit, idx}
+     for the latest anchor whose time has passed, or null when no
+     anchor has passed yet. When the latest passed anchor's target
+     does not exist on the page, returns {keep: true} so the caller
+     keeps the previous anchor's target instead of dropping the marker
+     back to the segment. A target that never existed resolves to null
+     here, never to the wrong element. */
+  function anchorUnitFor(seg, unit, t) {
+    var anchors = seg.termAnchors || seg.partAnchors || seg.lineAnchors;
+    if (!anchors || !anchors.length) return null;
+    var tIn = t - seg.startSeconds;
+    var pick = null, idx = -1;
+    for (var i = 0; i < anchors.length; i++) {
+      if (anchors[i].t <= tIn) { pick = anchors[i]; idx = i; }
+      else break;
+    }
+    if (!pick) return null;
+    if (seg.termAnchors) {
+      var cardEl = null;
+      if (seg.elementRef && seg.elementRef.card) cardEl = document.getElementById(seg.elementRef.card);
+      if (!cardEl && unit && unit.cardDomId) cardEl = document.getElementById(unit.cardDomId);
+      if (!cardEl && unit && unit.el) {
+        var n = unit.el;
+        while (n && !(n.classList && n.classList.contains('eq-card'))) n = n.parentNode;
+        cardEl = n;
+      }
+      if (!cardEl) return { keep: true };
+      var span = cardEl.querySelector('[data-k="' + pick.term + '"]');
+      if (!span) return { keep: true };
+      return { unit: unitForElement(span, 'term', seg.sectionIndex, pick.term), idx: idx };
+    }
+    if (seg.lineAnchors) {
+      /* A line walk names one line of the segment's card: the line
+         number is 1-based, the card's .eq-line list is in document
+         order, so line N is lines[N - 1]. A line with no element in
+         the card resolves to keep, never to the wrong line. The unit
+         is the card's own line unit when the page enumerates it, so
+         it carries eqLine like any line unit. */
+      var lcard = null;
+      if (seg.elementRef && seg.elementRef.card) lcard = document.getElementById(seg.elementRef.card);
+      if (!lcard && unit && unit.cardDomId) lcard = document.getElementById(unit.cardDomId);
+      if (!lcard && unit && unit.el) {
+        var ln = unit.el;
+        while (ln && !(ln.classList && ln.classList.contains('eq-card'))) ln = ln.parentNode;
+        lcard = ln;
+      }
+      if (!lcard) return { keep: true };
+      var lines = lcard.querySelectorAll('.eq-line');
+      var lineEl = lines[Number(pick.line) - 1];
+      if (!lineEl) return { keep: true };
+      return { unit: unitForElement(lineEl, 'equation', seg.sectionIndex, pick.line), idx: idx };
+    }
+    var figEl = null;
+    if (unit && unit.kind === 'figure' && unit.el) figEl = unit.el;
+    if (!figEl && seg.domId) figEl = document.getElementById(seg.domId);
+    if (!figEl && seg.element) figEl = document.getElementById(seg.element);
+    if (!figEl) return { keep: true };
+    var partEl = figEl.querySelector('[id="' + pick.part + '"]');
+    if (!partEl) return { keep: true };
+    return { unit: unitForElement(partEl, 'figure-part', seg.sectionIndex, pick.part), idx: idx };
   }
 
   /* ---------- tools: the narration steps the tool (plan 37.2, 40) ---------- */
@@ -2520,16 +2624,88 @@
     setSectionOutline(seg.sectionIndex);
     var unit = resolveSegment(seg);
     if (unit) {
-      var samePara = state.markedEl === unit.el;
-      openEqDrop(unit, seg);
-      updateActiveTerm(unit);
+      /* Group-talk (plan 3.1) is gated ONLY on the sidecar's groupTalk
+         field: five single-line intros share the resolved shape of a
+         group-talk unit, so nothing about the resolution may stand in
+         for the mark. A group-talk segment closes every drop-down and
+         the marker sits on the whole card, or walks the card's lines
+         one by one when the segment carries lineAnchors (plan
+         revision 1: the lines do not sit together, so no scroll
+         position shows them all at once). Anchor segments (plan 3.2)
+         keep the segment's own resolution for the drop-downs and
+         tools, and only the marker and the term highlight follow the
+         anchors. */
+      var isGroupTalk = seg.groupTalk === true;
+      var displayUnit = unit;
+      var anchorChanged = false;
+      if (isGroupTalk) {
+        closeAllEqDrops();
+        var cardUnit = groupTalkCardUnit(seg, unit);
+        if (cardUnit) displayUnit = cardUnit;
+        /* A group-talk segment with lineAnchors walks its lines
+           (plan revision 1): the marker moves to the line being
+           named, and the line is scrolled into view by the anchor
+           rule below. Before the first anchor the marker stays on
+           the whole card. A group-talk segment without lineAnchors
+           (u8) keeps the card marker for the whole segment. */
+        if (seg.lineAnchors && seg.lineAnchors.length) {
+          var lineAnchor = anchorUnitFor(seg, unit, t);
+          if (lineAnchor && lineAnchor.unit) {
+            anchorChanged = (state.anchorSeg !== seg || state.anchorIdx !== lineAnchor.idx);
+            state.anchorSeg = seg;
+            state.anchorIdx = lineAnchor.idx;
+            state.anchorUnit = lineAnchor.unit;
+            displayUnit = lineAnchor.unit;
+          } else if (lineAnchor && lineAnchor.keep && state.anchorSeg === seg && state.anchorUnit) {
+            displayUnit = state.anchorUnit;
+          } else {
+            state.anchorSeg = null;
+            state.anchorIdx = -1;
+            state.anchorUnit = null;
+          }
+        } else {
+          state.anchorSeg = null;
+          state.anchorIdx = -1;
+          state.anchorUnit = null;
+        }
+      } else {
+        openEqDrop(unit, seg);
+        if (seg.termAnchors || seg.partAnchors) {
+          var anchor = anchorUnitFor(seg, unit, t);
+          if (anchor && anchor.unit) {
+            anchorChanged = (state.anchorSeg !== seg || state.anchorIdx !== anchor.idx);
+            state.anchorSeg = seg;
+            state.anchorIdx = anchor.idx;
+            state.anchorUnit = anchor.unit;
+            displayUnit = anchor.unit;
+          } else if (anchor && anchor.keep && state.anchorSeg === seg && state.anchorUnit) {
+            displayUnit = state.anchorUnit;
+          } else {
+            /* No anchor has passed yet (seeked back before the first
+               one): the marker is the segment's own unit, and any
+               anchor state for this segment is dropped. */
+            state.anchorSeg = null;
+            state.anchorIdx = -1;
+            state.anchorUnit = null;
+          }
+        } else {
+          state.anchorSeg = null;
+          state.anchorIdx = -1;
+          state.anchorUnit = null;
+        }
+      }
+      var samePara = state.markedEl === displayUnit.el;
+      updateActiveTerm(displayUnit);
       if (changed) {
         if (unit.kind === 'tool' || unit.kind === 'figure-part') stepTool(unit);
         else stopTool();
       }
-      activateEqLine(unit);
-      placeMarker(unit);
-      if (state.following && changed && !samePara) scrollToElement(unit.el);
+      /* A group-talk segment never activates one line: on a stepped
+         card that would hide the other lines, the opposite of showing
+         them all together. */
+      if (!isGroupTalk) activateEqLine(unit);
+      placeMarker(displayUnit);
+      if (state.following && changed && !samePara) scrollToElement(displayUnit.el);
       /* An equation line being expanded term by term stays on screen
          even when following is off: the reader cannot follow an
          expansion of an equation they cannot see. A new line segment
@@ -2537,7 +2713,19 @@
          the line is only pulled back when it has gone fully off
          screen, so a reader who scrolled it partly away is not
          fought on every frame. */
-      if (unit.kind === 'equation' && typeof unit.eqLine !== 'undefined') {
+      if (isGroupTalk) {
+        /* The card, or the line being walked, stays on screen even
+           when following is off: the reader cannot see a line they
+           cannot see. A new group-talk segment always brings its
+           card, or its current line, into view; while it continues,
+           the current target is only pulled back when it has gone
+           fully off screen. */
+        if (changed) scrollToElement(displayUnit.el);
+        else {
+          var cr = displayUnit.el.getBoundingClientRect();
+          if (cr.bottom < 0 || cr.top > visibleBottom()) scrollToElement(displayUnit.el);
+        }
+      } else if (unit.kind === 'equation' && typeof unit.eqLine !== 'undefined') {
         if (changed) {
           /* A line with an explanation block of its own is scrolled
              to the top of the readable area, so the block below it
@@ -2557,6 +2745,12 @@
           if (lr.bottom < 0 || lr.top > visibleBottom()) scrollToElement(unit.el);
         }
       }
+      /* A new anchor inside a segment moves the marker to the term,
+         figure part, or equation line being named; the target is
+         pulled into view when the reader is following, and left
+         alone otherwise. This covers line anchors inside group-talk
+         segments too: a new line anchor scrolls its line into view. */
+      if (anchorChanged && state.following) scrollToElement(displayUnit.el);
       if (state.barElem) state.barElem.textContent = elementNameFor(seg, unit);
     } else {
       clearMarker();

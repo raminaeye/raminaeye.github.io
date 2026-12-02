@@ -1466,14 +1466,16 @@
      empty 60px span on pages with no podcast episode. The span goes
      after the podcast span when one is there, else before the
      NotebookLM span, else on its own. */
-  /* The row and the walkthrough span, or the two part spans on a
-     two-part page. The second span (kind walkthrough-part2) goes
-     right after the first, so the order stays podcast, walkthrough,
-     walkthrough-part2, music, download, NotebookLM. On a two-part
-     page both spans are sized from the part worst case: the part
-     labels are longer than the single-part worst case, and the
-     podcast player may already have sized the first span from the
-     shorter one. */
+  /* The row and the walkthrough span, or one span per part on a
+     multi-part page. Part 1 keeps the walkthrough span, part 2
+     keeps walkthrough-part2, parts 3 and up get walkthrough-partN;
+     each span goes right after the previous part span, so the order
+     stays podcast, walkthrough, walkthrough-part2,
+     walkthrough-part3, ..., music, download, NotebookLM. On a
+     multi-part page every span is sized from the part worst case:
+     the part labels are longer than the single-part worst case, and
+     the podcast player may already have sized the first span from
+     the shorter one. */
   function ensureRow(entry) {
     var row = document.querySelector('.pc-row');
     if (!row) {
@@ -1496,32 +1498,42 @@
       else row.appendChild(wtSpan);
       justCreated = true;
     }
-    var twoPart = !!(entry && entry.parts);
-    var wtSpan2 = null;
-    if (twoPart) {
-      wtSpan2 = findSpan(row, 'walkthrough-part2');
-      if (!wtSpan2) {
-        wtSpan2 = makeSpan('walkthrough-part2');
-        if (wtSpan.nextSibling) row.insertBefore(wtSpan2, wtSpan.nextSibling);
-        else row.appendChild(wtSpan2);
+    /* One span per part: part 1 is the walkthrough span above,
+       part 2 keeps walkthrough-part2, parts 3 and up get
+       walkthrough-partN. Each span goes right after the previous
+       part span. A span already in the row is reused; a missing one
+       is created. */
+    var multiPart = !!(entry && entry.parts);
+    var wtSpans = [wtSpan];
+    if (multiPart) {
+      for (var n = 2; n <= entry.parts.length; n++) {
+        var kind = 'walkthrough-part' + n;
+        var sp = findSpan(row, kind);
+        if (!sp) {
+          sp = makeSpan(kind);
+          var prev = wtSpans[wtSpans.length - 1];
+          if (prev.nextSibling) row.insertBefore(sp, prev.nextSibling);
+          else row.appendChild(sp);
+        }
+        wtSpans.push(sp);
       }
     }
-    /* Size only the span this player owns, so a taken-over row is still
+    /* Size only the spans this player owns, so a taken-over row is still
        sized from worst-case content. */
-    var worst = twoPart ? WORST_WALKTHROUGH_PART : WORST_WALKTHROUGH;
-    if (!wtSpan.style.minWidth || twoPart) sizeSpan(wtSpan, worst, row);
-    if (wtSpan2) sizeSpan(wtSpan2, worst, row);
+    var worst = multiPart ? WORST_WALKTHROUGH_PART : WORST_WALKTHROUGH;
+    if (!wtSpan.style.minWidth || multiPart) sizeSpan(wtSpan, worst, row);
+    for (var s = 1; s < wtSpans.length; s++) sizeSpan(wtSpans[s], worst, row);
     if (justCreated) {
       if (document.fonts && document.fonts.ready) {
         document.fonts.ready.then(function () {
           if (!state.validationDone) {
             sizeSpan(wtSpan, worst, row);
-            if (wtSpan2) sizeSpan(wtSpan2, worst, row);
+            for (var s2 = 1; s2 < wtSpans.length; s2++) sizeSpan(wtSpans[s2], worst, row);
           }
         });
       }
     }
-    return { row: row, wtSpan: wtSpan, wtSpan2: wtSpan2 };
+    return { row: row, wtSpan: wtSpan, wtSpans: wtSpans };
   }
 
   /* ---------- validation (plan sections 1 and 5) ---------- */
@@ -3590,7 +3602,7 @@
     if (state.savedShown) showSavedIndicator();
   }
 
-  /* A part button. The button for one part, on a two-part page.
+  /* A part button. The button for one part, on a multi-part page.
      Music and download are added once, after the last walkthrough
      span, whichever part validates first. */
   function showLiveButtonFor(partObj) {
@@ -3603,7 +3615,7 @@
     partObj.button = b;
     wtSpan.appendChild(b);
     /* The section range under the button, so the row itself says what
-       this part covers. Only for two-part pages; single-part pages
+       this part covers. Only for multi-part pages; single-part pages
        have no parts and no subtitle. */
     var cover = partCoverText(partObj);
     if (cover) {
@@ -3783,7 +3795,7 @@
       return;
     }
     if (entry.parts) {
-      initTwoPart(entry, row, wtSpan, ensured.wtSpan2);
+      initMultiPart(entry, row, ensured.wtSpans);
       return;
     }
     state.entry = entry;
@@ -3811,21 +3823,23 @@
     });
   }
 
-  /* A two-part page. Each part validates its own sidecar
+  /* A multi-part page. Each part validates its own sidecar
      independently, so a failing part hides only its own span. The
-     staleness check runs once: both parts share the page
-     fingerprint, so a moved page hides both. The 10-second outer
-     timer hides only the parts still unresolved when it fires, and
-     a part that resolves after the timer or after a stale failure
-     never shows a button on a removed span. */
-  function initTwoPart(entry, row, wtSpan, wtSpan2) {
+     staleness check runs once: all parts share the page
+     fingerprint, so a moved page hides every part. The 10-second
+     outer timer hides only the parts still unresolved when it
+     fires, and a part that resolves after the timer or after a
+     stale failure never shows a button on a removed span. Each
+     part gets its own span (part 1 the walkthrough span, part N
+     walkthrough-partN), so no part's button wipes another's. */
+  function initMultiPart(entry, row, wtSpans) {
     state.parts = entry.parts.map(function (pe, i) {
       return {
         entry: pe,
         sidecar: null,
         part: pe.part || (i + 1),
         label: pe.label || ('Part ' + (pe.part || (i + 1))),
-        span: i === 0 ? wtSpan : wtSpan2,
+        span: wtSpans[i],
         button: null,
         saveState: 'none',
         savedEl: null,

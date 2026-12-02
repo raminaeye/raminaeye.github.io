@@ -75,13 +75,12 @@
   ];
   var WORST_PODCAST = 'Resume podcast (27:55 of 28 min)';
   var WORST_WALKTHROUGH = 'Resume walkthrough (71:55 of 72 min)';
-  /* Worst-case label for a part button. The part text (", part 1")
-     makes it longer than the single-part worst case, so the two
-     part spans are sized from this one and the row never shifts
-     when a part button fills. "Playing" is one character longer
-     than "Resume", so the worst case uses the Playing form, which
-     is the longest label a part button ever carries. */
-  var WORST_WALKTHROUGH_PART = 'Playing walkthrough, part 1 (59:55 of 60 min)';
+  /* Worst-case label for a part button. The Playing form is the
+     longest label a part button ever carries ("Playing" is one
+     character longer than "Resume"), so the part spans are sized
+     from this one and the row never shifts when a part button
+     fills. */
+  var WORST_WALKTHROUGH_PART = 'Playing part 1 (59:55 of 60 min)';
   var WORST_NOTEBOOKLM = 'Listen on NotebookLM Opens in NotebookLM.';
 
   var CSS =
@@ -98,7 +97,7 @@
     '.pc-btn[disabled]{opacity:.6;cursor:default}' +
     '.pc-row audio{width:100%;max-width:560px;height:44px}' +
     '.pc-msg{color:#333}' +
-    '@media (max-width:640px){.pc-row{flex-direction:column;align-items:stretch}.pc-row>span{width:100%}.wt-music select{flex:1 1 auto;min-width:0}}' +
+    '@media (max-width:640px){.pc-row{flex-direction:column;align-items:stretch;gap:.35rem .5rem;padding:.45rem .55rem}.pc-row>span{width:100%}.pc-btn{min-height:36px;padding:.35rem .6rem}.wt-part-cover{margin-top:.15rem}.wt-music select{flex:1 1 auto;min-width:0}}' +
     '@media print{.pc-row{display:none}.wt-marker{display:none!important}.wt-section-current{outline:none!important}.wt-bar{display:none!important}.wt-sheet{display:none!important}.wt-panel{display:none!important}}' +
     '.wt-section-current{outline:2px solid #d97706;outline-offset:2px}' +
     '.wt-marker{position:absolute;width:12px;height:12px;pointer-events:none;z-index:54;color:inherit}' +
@@ -3306,9 +3305,11 @@
   }
 
   /* The button label for one part, or the active entry on a
-     single-part page. Part labels name the part and its length,
-     rounded by mins() exactly as the single-part labels are:
-     "Walk through with audio, part 1 (38 min)". */
+     single-part page. Part labels are short, one line at phone
+     width: "Part 1 (11 min)", "Playing part 1 (3:24 of 11 min)",
+     "Resume part 1 (3:24 of 11 min)". The single-part labels keep
+     their "Walk through with audio" form, which is already one
+     line; this branch runs only for a part button. */
   /* The section range a part covers, from its sidecar chapters, so a
      learner can choose a part from the row without opening its
      Chapters sheet. Part 1 covers the intro and sections 1-2, part 2
@@ -3341,7 +3342,8 @@
     var pos = savedStartFor(partObj);
     var total = mins(sidecar.totalSeconds);
     if (partObj) {
-      var partText = ', ' + (partObj.label || ('Part ' + partObj.part)).toLowerCase();
+      var partName = (partObj.label || ('Part ' + partObj.part)).toLowerCase();
+      var partNameCap = partObj.label || ('Part ' + partObj.part);
       /* While this part is the active part and its audio is playing,
          say so in words with the current time. The row otherwise marks
          the playing part only by a fill change, which a learner misses,
@@ -3350,10 +3352,10 @@
          pages keep their exact labels; this branch runs only for a
          part button. */
       if (state.part === partObj.part && state.audio && !state.audio.paused) {
-        return 'Playing walkthrough' + partText + ' (' + fmt(state.audio.currentTime) + ' of ' + total + ')';
+        return 'Playing ' + partName + ' (' + fmt(state.audio.currentTime) + ' of ' + total + ')';
       }
-      if (pos) return 'Resume walkthrough' + partText + ' (' + fmt(pos) + ' of ' + total + ')';
-      return 'Walk through with audio' + partText + ' (' + total + ')';
+      if (pos) return 'Resume ' + partName + ' (' + fmt(pos) + ' of ' + total + ')';
+      return partNameCap + ' (' + total + ')';
     }
     if (pos) return 'Resume walkthrough (' + fmt(pos) + ' of ' + total + ')';
     return 'Walk through with audio (' + total + ')';

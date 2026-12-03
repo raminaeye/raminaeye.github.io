@@ -2772,6 +2772,17 @@
     for (var i = 0; i < points.length; i++) {
       var p = points[i];
       if (state.tryItFiredAt === i) continue;
+      /* A try-it fires only on a continuous-play crossing. A jump or
+         resume lands past the point in one step of seconds, and the
+         rAF tick after the jump runs before the async 'seeked' event
+         refreshes lastTime, so without this gate that first tick
+         looks like a crossing and fires the point spuriously,
+         consuming it. Continuous play advances a tick at a time
+         (rAF ~17 ms, timeupdate ~250 ms, a throttled tab ~1 s), so
+         a step over 2 s cannot be continuous play. A suppressed
+         point is not consumed: seeking back before it and playing
+         through still fires it. */
+      if (t - state.lastTime > 2) continue;
       if (state.lastTime < p.startSeconds && t >= p.startSeconds) {
         state.tryItFiredAt = i;
         state.tryIt = p;

@@ -2943,7 +2943,7 @@
 
   /* The bar shows no time text at any width, only the progress
      track, filling up as the audio plays. The track fills over the
-     whole walkthrough, not one chapter, so it never jumps back at a
+     whole walkthrough, not one chapter, so it never goes back at a
      chapter boundary. The chapter mark in the open chapters sheet
      still updates. */
   function updateChapterDisplay(t) {
@@ -3080,6 +3080,33 @@
     bar.appendChild(main);
     bar.appendChild(barSave);
     bar.appendChild(row3);
+    /* Way back with no Jump button: tapping the player bar itself,
+       anywhere that is not a control, restores following and scrolls
+       to the marked unit, the same return Jump performed. The bar is
+       always on screen at every width (the element name is hidden
+       under 480 px, but the bar, its progress track and the save line
+       are not), so the way back is always available. Control taps
+       (buttons, the speed select) are untouched: the handler ignores
+       any click whose target sits inside a button, select, input or
+       link. Following stays off until the reader taps, so scrolling
+       away to re-read still works, and the next equation or
+       group-talk segment still pulls its line or card into view on
+       its own. */
+    bar.addEventListener('click', function (e) {
+      if (state.following) return;
+      var n = e.target;
+      while (n && n !== bar) {
+        var tag = n.tagName;
+        if (tag === 'BUTTON' || tag === 'SELECT' || tag === 'INPUT' || tag === 'A') return;
+        n = n.parentNode;
+      }
+      state.following = true;
+      if (state.markedEl) scrollToElement(state.markedEl);
+      else if (state.currentSeg) {
+        var u = resolveSegment(state.currentSeg);
+        if (u && u.el) scrollToElement(u.el);
+      }
+    });
     var row = document.querySelector('.pc-row');
     if (row && row.parentNode) row.parentNode.insertBefore(bar, row.nextSibling);
     else document.body.insertBefore(bar, document.body.firstChild);
@@ -3147,27 +3174,18 @@
       state.row3.appendChild(b);
       return b;
     }
-    /* Jump: shown whenever following is paused by a manual scroll.
-       Tapping it sets following to true, scrolls to the marked unit,
-       and hides row 3. While following is paused, segment changes
-       do not scroll, so the reader can re-read an earlier equation
-       while the narration goes on, and Jump brings them back. */
-    if (kind === 'jump') {
-      mkBtn('Jump', function () {
-        state.following = true;
-        showRow3('none');
-        if (state.markedEl) scrollToElement(state.markedEl);
-        else if (state.currentSeg) {
-          var u = resolveSegment(state.currentSeg);
-          if (u && u.el) scrollToElement(u.el);
-        }
-      });
-      return;
-    }
+    /* No Jump button (Ramin, 2026-12-02: "get rid of the jump option").
+       Row 3 now appears only for try-it pauses (Resume and Skip).
+       The way back after a manual scroll is a tap on the player bar
+       itself, anywhere that is not a control: it restores following
+       and scrolls to the marked unit (see the bar tap handler in the
+       bar build). Any other kind hides the row, so a stale 'jump'
+       kind can never show an empty row. */
+    if (kind !== 'tryit' && kind !== 'both') { state.row3.style.display = 'none'; return; }
     if (kind === 'tryit' || kind === 'both') {
       mkBtn('Resume', function () {
         state.tryIt = null;
-        showRow3(state.following ? 'none' : 'jump');
+        showRow3('none');
         if (state.audio) state.audio.play();
       });
       mkBtn('Skip', function () {
@@ -3191,7 +3209,9 @@
   function pauseFollowing() {
     if (!state.following) return;
     state.following = false;
-    showRow3(state.tryIt ? 'both' : 'jump');
+    /* Row 3 stays hidden on a manual scroll: there is no Jump
+       button anymore, and row 3 appears only for try-it pauses. */
+    showRow3(state.tryIt ? 'both' : 'none');
   }
 
   /* Topmost readable unit with at least 24 pixels of its height, or its

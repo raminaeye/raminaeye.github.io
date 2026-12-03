@@ -34,7 +34,7 @@
   var NOTEBOOKLM = {
     "rl.html": "https://notebook.google.com/notebook/7d39185d-e9e7-4996-8a6c-e3caef652b41",
     "rl-methods.html": "https://notebooklm.google.com/notebook/4b2e3df1-8c29-4ffb-8c5f-f236142e0ede",
-    "rl-policy-gradients.html": "https://notebooklm.google.com/notebook/9372d020-1a64-4dc0-bac9-c0be91dfda3c",
+    "rl-policy-gradients.html": "https://notebooklm.google.com/notebook/94392087-6b35-45b5-97b4-da873a929609",
     "q-learning.html": "https://notebooklm.google.com/notebook/38a6358a-e35b-4813-8e69-6f1abc815f0e",
     "sarsa.html": "https://notebooklm.google.com/notebook/275fdfee-4ac6-495c-b27f-da3d80607300",
     "reinforce.html": "https://notebooklm.google.com/notebook/75a34471-0b0d-4a3b-b7e8-be738ee7a78e",

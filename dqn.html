@@ -607,6 +607,7 @@ ol.brefs li { margin-bottom: .6em; }
 
     <p><a class="xref" href="#fig-dqn-net">Figure 2</a> shows how the collector turns its readings into move scores, with one network doing the whole job. The readings go in on the left, the network in the middle mixes them through its layers, and one score per move comes out on the right, the top score naming the move the collector plays. Take readings from a spot near a yellow banana: the score for the move toward it comes out highest, so the collector turns that way.</p>
 
+<p>The code below shows one episode loop: the agent picks a move, the arena steps, and the agent stores the step and learns from stored steps.</p>
 <pre class="cs" data-cs="1,2-4,5-8,9"><code class="language-python">eps = 1.0   # exploring chance, shrinks after each episode
 state = env.reset()
 done = False
@@ -619,7 +620,7 @@ eps = max(0.01, eps * 0.998)</code></pre>
     <ol class="cs-notes">
       <li><span class="cs-n">1</span><code>eps</code> is the exploring chance.</li>
       <li><span class="cs-n">2</span>A fresh episode, with fresh bananas, runs until the episode ends.</li>
-      <li><span class="cs-n">3</span><code>agent</code> holds the network and the past steps in one object. Each move stores its step, and the agent learns from the stored steps later, once enough are stored.</li>
+      <li><span class="cs-n">3</span><code>agent.act</code> picks the move, epsilon-greedy; <code>agent.step</code> stores the step just played, and once enough steps are stored it also trains the network on a batch.</li>
       <li><span class="cs-n">4</span>After the episode, <code>eps</code> shrinks, so random moves get rarer.</li>
     </ol>
 
@@ -638,7 +639,7 @@ eps = max(0.01, eps * 0.998)</code></pre>
 
     <h3 id="dqn-offpolicy"><span class="secnum">2.1</span> Learning from old steps, off-policy</h3>
 
-    <p>Best play is the policy that earns the most return; <var>\(Q^{*}\)</var> is each move's value under it. Off-policy means learning the values of one policy while playing another. So steps taken long ago by an older, more random policy are still fair training data for Q-learning's target.</p>
+    <p>Best play is the policy that earns the most return; <var>\(Q^{*}\)</var> is each move's value under it. Off-policy means learning the values of one policy while playing another. So steps taken long ago by an older, more random policy are still fair training data for Q-learning's target. <a href="sarsa.html#on-off-policy">SARSA</a> is the on-policy counterpart, learning the values of the policy the agent actually plays.</p>
 
     <h3 id="dqn-replay"><span class="secnum">2.2</span> Replay memory reuses past steps</h3>
 
@@ -712,7 +713,7 @@ eps = max(0.01, eps * 0.998)</code></pre>
     <p>The learning rate <var>\(\eta\)</var> sets how big a step each update takes.</p>
 
     <div class="eq-card" id="dqnEqStatic">
-      <p class="eq-what">Equation 1. The collector's readings are different on nearly every step, so a network with weights <var>\(\phi\)</var> stands in for the table, and each training step learns from a batch of remembered steps. A delivery robot in a warehouse senses its warehouse through readings that never repeat and needs the same step: learn from remembered runs, not from a table.</p>
+      <p class="eq-what">Equation 1. The collector's readings are different on nearly every step, so a network with weights <var>\(\phi\)</var> stands in for the table, and each training step learns from a batch of remembered steps.</p>
         <div class="eq-line eq-active" data-eqline="0"><span class="eq-ln">1</span>\(\displaystyle \htmlClass{eqt}{\htmlStyle{color:#196f3d}{y_i}} = \htmlClass{eqt}{\htmlStyle{color:#7d6608}{r_i}}\)</div>
         <div class="eq-line eq-active" data-eqline="0"><span class="eq-ln"></span>\(\displaystyle \qquad +\;\htmlClass{eqt}{\htmlStyle{color:#2c3e50}{\gamma}}\,\htmlClass{eqt}{\htmlStyle{color:#2c3e50}{(1 - \text{done}_i)}}\)</div>
         <div class="eq-line eq-active" data-eqline="0"><span class="eq-ln"></span>\(\displaystyle \qquad \times\;\max_{\htmlClass{eqt}{\htmlStyle{color:#a04000}{a'}}} \htmlClass{eqt}{\htmlStyle{color:#8e44ad}{Q}}(\htmlClass{eqt}{\htmlStyle{color:#2471a3}{s_i'}}, \htmlClass{eqt}{\htmlStyle{color:#a04000}{a'}}; \htmlClass{eqt}{\htmlStyle{color:#5d4037}{\phi'}})\)</div>
@@ -764,16 +765,21 @@ eps = max(0.01, eps * 0.998)</code></pre>
     <h2 id="dqn-code"><span class="secnum">5</span> From a remembered batch to new weights</h2>
 
     <p>A plain Q-network.</p>
-<pre class="cs" data-cs="1-4,6-8,10-17,19-20"><code class="language-python">import random
+<pre class="cs" data-cs="1-4,6-8"><code class="language-python">import random
 from collections import deque
 import torch
 import torch.nn as nn, torch.nn.functional as F
 
 GAMMA = 0.99   # the discount, how much a later reward still counts
 TAU = 0.001    # the soft-update share, how far the slow copy moves each update
-HIDDEN = 64    # the width of each hidden layer
+HIDDEN = 64    # the width of each hidden layer</code></pre>
+    <ol class="cs-notes">
+      <li><span class="cs-n">1</span>The libraries: PyTorch for the network, a <code>deque</code> for the memory, <code>random</code> for the draw.</li>
+      <li><span class="cs-n">2</span>The discount <var>\(\gamma\)</var> is 0.99, the soft-update share <var>\(\tau\)</var> is 0.001 and the hidden width is two layers of 64 units.</li>
+    </ol>
 
-class QNetwork(nn.Module):
+    <p>The network itself.</p>
+<pre class="cs" data-cs="1-8,10-11"><code class="language-python">class QNetwork(nn.Module):
     def __init__(self, n_inputs, n_moves, hidden=HIDDEN):
         super().__init__()
         self.body = nn.Sequential(
@@ -785,21 +791,24 @@ class QNetwork(nn.Module):
     def forward(self, state):
         return self.body(state)                  # readings in, move values out</code></pre>
     <ol class="cs-notes">
-      <li><span class="cs-n">1</span>The libraries: PyTorch for the network, a <code>deque</code> for the memory, <code>random</code> for the draw.</li>
-      <li><span class="cs-n">2</span>The discount <var>\(\gamma\)</var> is 0.99, the soft-update share <var>\(\tau\)</var> is 0.001 and the hidden width is two layers of 64 units.</li>
-      <li><span class="cs-n">3</span>A <a href="mlp.html">multilayer perceptron</a> whose last layer has one output per move. ReLU is the activation after each hidden layer: it passes positive values through and zeroes negative ones.</li>
-      <li><span class="cs-n">4</span>One forward pass fills a whole row of move values, for a whole batch of states at once.</li>
+      <li><span class="cs-n">1</span>A <a href="mlp.html">multilayer perceptron</a> whose last layer has one output per move. ReLU is the activation after each hidden layer: it passes positive values through and zeroes negative ones.</li>
+      <li><span class="cs-n">2</span>One forward pass fills a whole row of move values, for a whole batch of states at once.</li>
     </ol>
 
     <p>A <code>deque</code> with a maximum length drops its oldest item when a new one arrives.</p>
-<pre class="cs" data-cs="1-3,5-6,8-15"><code class="language-python">class ReplayBuffer:
+<pre class="cs" data-cs="1-3,5-6"><code class="language-python">class ReplayBuffer:
     def __init__(self, capacity):
         self.memory = deque(maxlen=capacity)     # the oldest steps fall out first
 
     def add(self, s, a, r, s_next, done):
-        self.memory.append((s, a, r, s_next, done))
+        self.memory.append((s, a, r, s_next, done))</code></pre>
+    <ol class="cs-notes">
+      <li><span class="cs-n">1</span>The memory holds at most <code>capacity</code> steps.</li>
+      <li><span class="cs-n">2</span>Each move stores one step, with <code>done</code> saying whether the episode ended there.</li>
+    </ol>
 
-    def sample(self, batch_size):
+    <p>Drawing the batch.</p>
+<pre class="cs" data-cs="1-8"><code class="language-python">    def sample(self, batch_size):
         batch = random.sample(self.memory, batch_size)   # scattered, not in a row
         s, a, r, s_next, done = zip(*batch)
         return (torch.tensor(s, dtype=torch.float32),
@@ -808,9 +817,7 @@ class QNetwork(nn.Module):
                 torch.tensor(s_next, dtype=torch.float32),
                 torch.tensor(done, dtype=torch.float32).unsqueeze(1))</code></pre>
     <ol class="cs-notes">
-      <li><span class="cs-n">1</span>The memory holds at most <code>capacity</code> steps.</li>
-      <li><span class="cs-n">2</span>Each move stores one step, with <code>done</code> saying whether the episode ended there.</li>
-      <li><span class="cs-n">3</span><code>random.sample</code> draws the random batch, which is turned into one tensor per part of the step. A tensor is a grid of numbers the network reads as one batch.</li>
+      <li><span class="cs-n">1</span><code>random.sample</code> draws the random batch, which is turned into one tensor per part of the step. A tensor is a grid of numbers the network reads as one batch.</li>
     </ol>
 
 <pre class="cs" data-cs="1-4"><code class="language-python">def td_target(r, s_next, done):
@@ -821,7 +828,7 @@ class QNetwork(nn.Module):
       <li><span class="cs-n">1</span>The target, from the slow copy. <code>max(1)</code> takes the best value across the moves. <code>done</code> is true when the remembered step ended the episode, so nothing is added after it.</li>
     </ol>
 
-    <p>The loss below is the squared error my repo runs. The 2015 DQN paper capped how much each error counted instead, which acts like the Huber loss: a Huber loss is squared error for small misses and straight-line error past a threshold.</p>
+    <p>The loss below is the squared error my repo runs. The 2015 DQN paper capped how much each error counted instead, which acts like the Huber loss: a Huber loss is squared error for small misses and straight-line error past a threshold. The repo's squared error is twice the card's loss, because the card's penalty carries a one half the code leaves out, and the step size absorbs the factor, so the learning is the same.</p>
 <pre class="cs" data-cs="1-3,4-5,6-8,9-11"><code class="language-python">def learn_step(q_live, q_target, opt, batch):
     s, a, r, s_next, done = batch
     y = td_target(r, s_next, done)               # the target, from the slow copy
@@ -844,7 +851,7 @@ class QNetwork(nn.Module):
 
     <p>Here the agent is a warehouse robot that must reach its charging dock. The floor is a grid of cells, one per place the robot can stand. The ledge is the strip of floor between the start and the dock. It starts in one bottom corner and the dock sits in the other.</p>
     <p>Each move's reward is minus the battery it uses, so the best total is the one closest to zero. Every move costs a little battery; stepping onto the ledge costs a lot and puts the robot back at the start; only reaching the dock ends the episode. The cheapest way to the dock is the shortest path that never steps onto the ledge.</p>
-    <p>Here the features say which cells are near the robot's cell. A small network learns the floor, so its estimate of the best move value on the ringed square can be checked against the true best value.</p>
+    <p>Here the features say which cells are near the robot's cell. A small network learns the floor, so its estimate of the best move value on the ringed square can be checked against the true best value. The true value is worked out exactly by value iteration, because the floor is small and every move's reward is known.</p>
     <p>Random batches settle on the true value, while recent-step batches with a large step blow the estimate up.</p>
 
     <figure id="dqnToolFig" class="figure tool-fig">
@@ -872,7 +879,7 @@ class QNetwork(nn.Module):
       <svg id="dtSvg" class="mtd-svg" viewBox="0 0 380 312" role="img" aria-label="Top: the warehouse floor with its start, ledge and dock labelled, one square ringed in green and the robot as a blue dot; the latest batch is drawn in orange, as scattered dots or as one trail ending at the robot. Bottom: a chart over training time of the network's best move value on the ringed square, a purple line, against its value under best play, a dashed green line. A thin bar under the chart shows how much of the run has passed."></svg>
       <p class="rl-out" id="dtOut" aria-live="polite"></p>
     </div>
-      <figcaption class="caption"><span class="fignum">Figure 6.</span> The robot sweeps the floor row by row.</figcaption>
+      <figcaption class="caption"><span class="fignum">Figure 6.</span> The blue dot is the robot, standing where the latest batch ended; the orange marks are the latest batch.</figcaption>
       <p class="tool-note">Each run trains for 20,000 steps, then stops. If its estimate blows up, the run ends early. Step size is the learning rate.</p>
     </figure>
 
@@ -886,7 +893,7 @@ class QNetwork(nn.Module):
 
     <h3><span class="secnum">7.2</span> The settings my repo ran with</h3>
 
-    <p>CleanRL offers single-file RL examples. Stable-Baselines3 is a widely used RL library. Udacity set the banana task and its solve bar.</p>
+    <p>CleanRL is a library of single-file RL implementations, and its <a href="https://github.com/vwxyzjn/cleanrl/blob/master/cleanrl/dqn.py">dqn.py</a> is the single-file DQN the settings table compares against. <a href="https://github.com/DLR-RM/stable-baselines3">Stable-Baselines3</a> is a widely used RL library, and its DQN is the other comparison in the table. <a href="https://www.udacity.com/course/deep-reinforcement-learning-nanodegree--nd893">Udacity</a> is the online learning platform whose Deep Reinforcement Learning Nanodegree set the banana task and its solve bar, the Navigation project where the collector earns a point for each yellow banana and loses one for each blue. An episode's total is the sum of the rewards the collector earns in that episode, plus one for each yellow banana eaten and minus one for each blue.</p>
 
     <div class="qtab-wrap"><table class="qtab qtab-stack">
       <caption>Table 1. My repo's settings.</caption>
@@ -910,7 +917,6 @@ class QNetwork(nn.Module):
     </table></div>
 
     <p>Take the batch size row: it sets how many remembered steps each training step learns from at once.</p>
-    <p>My repo's agent also includes two refinements: <a href="double-dqn.html">Double DQN</a>, where the live network picks the move and the slow copy scores it, and <a href="dueling-dqn.html">Dueling DQN</a>, which splits each move score into the spot's worth and each move's extra.</p>
 
     <h3 id="dqn-eras"><span class="secnum">7.3</span> My run's learning curve</h3>
 
@@ -954,7 +960,7 @@ class QNetwork(nn.Module):
         <tr><td data-label="Cause">target moves too fast (soft update share too large, or hard copies too often)</td><td data-label="Symptom">each update moves the target it chases, so learning is unstable</td><td data-label="Fix">smaller <var>\(\tau\)</var> or rarer hard copies</td></tr>
         <tr><td data-label="Cause">epsilon shrunk after every step instead of after every episode</td><td data-label="Symptom">exploration ends almost at once; the agent is stuck on its first habit</td><td data-label="Fix">shrink it once per episode</td></tr>
         <tr><td data-label="Cause">learning before memory holds a batch</td><td data-label="Symptom">early updates on a handful of near-identical steps</td><td data-label="Fix">wait until memory holds at least one batch</td></tr>
-        <tr><td data-label="Cause">the target's max picks lucky guesses from scores that are still guesses</td><td data-label="Symptom">over-optimistic values, unstable points in the banana arena</td><td data-label="Fix"><a href="double-dqn.html">Double DQN</a>: the live network picks the move, the slow copy scores it</td></tr>
+        <tr><td data-label="Cause">the target's max picks lucky guesses from scores that are still guesses</td><td data-label="Symptom">over-optimistic values, unstable points in the banana arena</td><td data-label="Fix">the live network picks the move, the slow copy scores it (<a href="#dqn-dueling">section 10.1</a>)</td></tr>
       </tbody>
     </table></div>
 
@@ -965,24 +971,37 @@ class QNetwork(nn.Module):
     <h3 id="dqn-dueling"><span class="secnum">10.1</span> Refining how move scores are computed</h3>
 
     <div class="method">
-      <p class="m-name">Double DQN: the live network picks</p>
+      <p class="m-name">Double DQN: the live network picks the move, the slow copy scores it</p>
       <p>Picture the slow copy's best score as a lucky guess: among scores that are still guesses, the biggest one is usually the one that guessed too high, so the targets run high.</p>
       <p>The live network picks the move that looks best in the next state, the best move <var>\(a^*\)</var>, and the slow copy scores only that move, <var>\(Q(s', a^*; \phi')\)</var>, so a lucky guess in the live network is scored by the slow copy instead of by itself.</p>
       <p>When it works, the targets stop running high and the scores settle near the returns the collector really earns.</p>
     </div>
 
+    <div class="eq-card" id="dqnDoubleEq">
+      <p class="eq-what">The Double DQN target. A target built from one network's pick and the other network's score keeps lucky guesses from lifting their own scores.</p>
+        <div class="eq-line eq-active" data-eqline="0"><span class="eq-ln">1</span>\(\displaystyle \htmlClass{eqt}{\htmlStyle{color:#196f3d}{y_i}} = \htmlClass{eqt}{\htmlStyle{color:#7d6608}{r_i}} + \htmlClass{eqt}{\htmlStyle{color:#2c3e50}{\gamma}}\,\htmlClass{eqt}{\htmlStyle{color:#2c3e50}{(1 - \text{done}_i)}}\,\htmlClass{eqt}{\htmlStyle{color:#8e44ad}{Q}}(\htmlClass{eqt}{\htmlStyle{color:#2471a3}{s_i'}}, \htmlClass{eqt}{\htmlStyle{color:#a04000}{a^*}}; \htmlClass{eqt}{\htmlStyle{color:#5d4037}{\phi'}})\)</div>
+        <div class="eq-line eq-active" data-eqline="0"><span class="eq-ln"></span>\(\displaystyle \qquad \text{with } \htmlClass{eqt}{\htmlStyle{color:#a04000}{a^*}} = \arg\max_{\htmlClass{eqt}{\htmlStyle{color:#a04000}{a}}} \htmlClass{eqt}{\htmlStyle{color:#8e44ad}{Q}}(\htmlClass{eqt}{\htmlStyle{color:#2471a3}{s_i'}}, \htmlClass{eqt}{\htmlStyle{color:#a04000}{a}}; \htmlClass{eqt}{\htmlStyle{color:#1b4f72}{\phi}})\)</div>
+        <div class="eq-why eq-active" data-eqline="0"><strong>Intuition.</strong> Two networks check each other, so one lucky guess cannot both pick and score.<br><strong>The mathematics.</strong> \(\htmlClass{eqt}{\htmlStyle{color:#196f3d}{y_i}}\) equals \(\htmlClass{eqt}{\htmlStyle{color:#7d6608}{r_i}}\) plus \(\htmlClass{eqt}{\htmlStyle{color:#2c3e50}{\gamma}}\) times \(\htmlClass{eqt}{\htmlStyle{color:#2c3e50}{(1 - \text{done}_i)}}\) times \(\htmlClass{eqt}{\htmlStyle{color:#8e44ad}{Q}}(\htmlClass{eqt}{\htmlStyle{color:#2471a3}{s_i'}}, \htmlClass{eqt}{\htmlStyle{color:#a04000}{a^*}}; \htmlClass{eqt}{\htmlStyle{color:#5d4037}{\phi'}})\), where \(\htmlClass{eqt}{\htmlStyle{color:#a04000}{a^*}}\) equals the argmax over \(\htmlClass{eqt}{\htmlStyle{color:#a04000}{a}}\) of \(\htmlClass{eqt}{\htmlStyle{color:#8e44ad}{Q}}(\htmlClass{eqt}{\htmlStyle{color:#2471a3}{s_i'}}, \htmlClass{eqt}{\htmlStyle{color:#a04000}{a}}; \htmlClass{eqt}{\htmlStyle{color:#1b4f72}{\phi}})\). \(\htmlClass{eqt}{\htmlStyle{color:#196f3d}{y_i}}\) is the target for the remembered step \(i\). \(\htmlClass{eqt}{\htmlStyle{color:#7d6608}{r_i}}\) is the step's reward, the banana eaten. \(\htmlClass{eqt}{\htmlStyle{color:#2c3e50}{\gamma}}\) is the discount, 0.99, so the next score counts almost in full. \(\htmlClass{eqt}{\htmlStyle{color:#2c3e50}{(1 - \text{done}_i)}}\) reads one minus done: \(\text{done}_i\) is one when step \(i\) ends the episode and zero otherwise, so the last step drops it. \(\htmlClass{eqt}{\htmlStyle{color:#a04000}{a^*}}\) is the best move in the next state \(\htmlClass{eqt}{\htmlStyle{color:#2471a3}{s_i'}}\), the move the live network scores highest, computed with the live weights \(\htmlClass{eqt}{\htmlStyle{color:#1b4f72}{\phi}}\). \(\htmlClass{eqt}{\htmlStyle{color:#8e44ad}{Q}}(\htmlClass{eqt}{\htmlStyle{color:#2471a3}{s_i'}}, \htmlClass{eqt}{\htmlStyle{color:#a04000}{a^*}}; \htmlClass{eqt}{\htmlStyle{color:#5d4037}{\phi'}})\) is the slow copy's score for only that move; the semicolon reads computed with weights \(\htmlClass{eqt}{\htmlStyle{color:#5d4037}{\phi'}}\). Argmax returns the move itself, not its score, so the live network picks and the slow copy scores.<br><strong>Example.</strong> Take a remembered step where the collector eats a yellow banana and lands facing another one. The live network picks the move that looks best from the new spot, and the slow copy scores only that move, so the target rests on a second opinion rather than on the live network's own highest guess.</div>
+    </div>
+
     <div class="method">
       <p class="m-name">Dueling DQN splits spot from move</p>
       <p>Picture each move score as two parts added together: how good the spot itself is, and how much this move adds over the rest. Where every move is much the same, learning the spot's worth once teaches all its moves at once.</p>
-      <p>The network outputs the spot's worth <var>\(V(s)\)</var> and one extra number per move, <var>\(A(s,a)\)</var>, and each move score is the spot's worth plus its extra number minus the average extra over all moves. The extras stay centred: they average to zero because the mean is subtracted.</p>
+      <p>The network outputs the spot's worth <var>\(V(s)\)</var> and one extra number per move, <var>\(A(s,a)\)</var>. The card after this block shows how the two parts combine into each move score. The extras stay centred: they average to zero because the mean is subtracted.</p>
       <p>When it works, spots the collector visits often get their worth right sooner, and the move scores follow.</p>
+    </div>
+
+    <div class="eq-card" id="dqnDuelingEq">
+      <p class="eq-what">The Dueling DQN move score. A move score built from the spot's worth and that move's extra lets one learned spot teach every move there at once.</p>
+        <div class="eq-line eq-active" data-eqline="0"><span class="eq-ln">1</span>\(\displaystyle \htmlClass{eqt}{\htmlStyle{color:#8e44ad}{Q}}(\htmlClass{eqt}{\htmlStyle{color:#2471a3}{s}}, \htmlClass{eqt}{\htmlStyle{color:#a04000}{a}}) = \htmlClass{eqt}{\htmlStyle{color:#196f3d}{V}}(\htmlClass{eqt}{\htmlStyle{color:#2471a3}{s}}) + \htmlClass{eqt}{\htmlStyle{color:#b03a2e}{A}}(\htmlClass{eqt}{\htmlStyle{color:#2471a3}{s}}, \htmlClass{eqt}{\htmlStyle{color:#a04000}{a}}) - \htmlClass{eqt}{\htmlStyle{color:#2c3e50}{\frac{1}{|\mathcal{A}|}}}\textstyle\sum_{\htmlClass{eqt}{\htmlStyle{color:#a04000}{a'}}} \htmlClass{eqt}{\htmlStyle{color:#b03a2e}{A}}(\htmlClass{eqt}{\htmlStyle{color:#2471a3}{s}}, \htmlClass{eqt}{\htmlStyle{color:#a04000}{a'}})\)</div>
+        <div class="eq-why eq-active" data-eqline="0"><strong>Intuition.</strong> A spot that is good on its own lifts every move there, and each move adds only how much better it is than the rest.<br><strong>The mathematics.</strong> \(\htmlClass{eqt}{\htmlStyle{color:#8e44ad}{Q}}(\htmlClass{eqt}{\htmlStyle{color:#2471a3}{s}}, \htmlClass{eqt}{\htmlStyle{color:#a04000}{a}})\) equals \(\htmlClass{eqt}{\htmlStyle{color:#196f3d}{V}}(\htmlClass{eqt}{\htmlStyle{color:#2471a3}{s}})\) plus \(\htmlClass{eqt}{\htmlStyle{color:#b03a2e}{A}}(\htmlClass{eqt}{\htmlStyle{color:#2471a3}{s}}, \htmlClass{eqt}{\htmlStyle{color:#a04000}{a}})\) minus one over \(\htmlClass{eqt}{\htmlStyle{color:#2c3e50}{|\mathcal{A}|}}\) times the sum over \(\htmlClass{eqt}{\htmlStyle{color:#a04000}{a'}}\) of \(\htmlClass{eqt}{\htmlStyle{color:#b03a2e}{A}}(\htmlClass{eqt}{\htmlStyle{color:#2471a3}{s}}, \htmlClass{eqt}{\htmlStyle{color:#a04000}{a'}})\). \(\htmlClass{eqt}{\htmlStyle{color:#8e44ad}{Q}}(\htmlClass{eqt}{\htmlStyle{color:#2471a3}{s}}, \htmlClass{eqt}{\htmlStyle{color:#a04000}{a}})\) is the score for move \(\htmlClass{eqt}{\htmlStyle{color:#a04000}{a}}\) in state \(\htmlClass{eqt}{\htmlStyle{color:#2471a3}{s}}\), the collector's spot. \(\htmlClass{eqt}{\htmlStyle{color:#196f3d}{V}}(\htmlClass{eqt}{\htmlStyle{color:#2471a3}{s}})\) is the spot's worth, the value of standing in that spot. \(\htmlClass{eqt}{\htmlStyle{color:#b03a2e}{A}}(\htmlClass{eqt}{\htmlStyle{color:#2471a3}{s}}, \htmlClass{eqt}{\htmlStyle{color:#a04000}{a}})\) is that move's extra, how much better this move is than the spot on its own. The sum over \(\htmlClass{eqt}{\htmlStyle{color:#a04000}{a'}}\) adds the extra of every move in the spot, and \(\htmlClass{eqt}{\htmlStyle{color:#2c3e50}{|\mathcal{A}|}}\) is the count of moves, so one over \(\htmlClass{eqt}{\htmlStyle{color:#2c3e50}{|\mathcal{A}|}}\) times the sum is the average extra over all moves. Taking it off centres the extras, so they average to zero and the spot's worth carries the score every move shares.<br><strong>Example.</strong> Take a spot where every move leads toward yellow bananas. The spot's worth carries the score, so each move's extra stays small, and learning the spot once teaches all its moves at once.</div>
     </div>
 
     <p>Each move score still comes out as one number, and the target's max reads them as they are.</p>
 
     <h3 id="dqn-discrete"><span class="secnum">10.2</span> When a move is an amount</h3>
 
-    <p>A move that is an amount, like how hard a motor pushes, needs a different method. <a href="rl-continuous-actions.html">Continuous-Action RL</a> handles moves that are amounts.</p>
+    <p>A move that is an amount, like how hard a motor pushes, needs a different method. <a href="rl-continuous-actions.html">Continuous-Action RL</a> handles moves that are amounts. One network, the actor, outputs the exact amounts straight to the motors, and a second network, the critic, scores the state together with those amounts. The actor learns by shifting its amounts toward the ones the critic scores higher, so it fits where a list of moves would be jerky or too long to search.</p>
     <p>DQN learns move values and picks the best one. The other big family learns the policy directly, nudging it toward moves that paid off. That family is <a href="rl-policy-gradients.html">Policy Gradients</a>, later in the series. The next page is <a href="double-dqn.html">Double DQN</a>.</p>
 
     <h2 id="references"><span class="secnum">11</span> References</h2>
@@ -996,7 +1015,7 @@ class QNetwork(nn.Module):
         <li>van Hasselt, H., et al. (2016). Deep Reinforcement Learning with Double Q-learning. <em>AAAI</em>. <a href="https://arxiv.org/abs/1509.06461">arXiv:1509.06461</a>.</li>
         <li>Wang, Z., et al. (2016). Dueling Network Architectures for Deep Reinforcement Learning. <em>ICML</em>.</li>
         <li>Anushiravani, R. <a href="https://github.com/raminaeye/Value-based-methods">Value-based-methods</a>, the banana agent on this page.</li>
-        <li><a href="https://github.com/DLR-RM/stable-baselines3">Stable-Baselines3</a>, a widely used RL library whose DQN uses the Huber loss, and CleanRL&#8217;s single-file <a href="https://github.com/vwxyzjn/cleanrl/blob/master/cleanrl/dqn.py"><code>dqn.py</code></a>.</li>
+        <li><a href="https://github.com/DLR-RM/stable-baselines3">Stable-Baselines3</a> is a widely used RL library whose DQN uses the Huber loss, and CleanRL publishes its DQN as a single file, <a href="https://github.com/vwxyzjn/cleanrl/blob/master/cleanrl/dqn.py"><code>dqn.py</code></a>.</li>
     </ol>
     <script>
     /* DQN page figures: replay memory strip (Figure 3). Drawing only, no data. */
@@ -1308,10 +1327,13 @@ function makeSim(randomDraw, lr, seed, opt) {
       /* at rest the run is part way through, a partial curve with a "Still training" readout,
          so Play replays an ending the reader has not already seen */
       function rest() { stop(); fresh(); for (var i = 0; i < 40 && !ended; i++) chunk(); draw(ended ? 'done' : 'run'); }
-      var tick = 0;
+      /* wall-clock pacing: chunks run on elapsed time, never on a frame count,
+         so the full 200-chunk run takes 11.5 s on any machine, at any refresh rate */
+      var runStart = 0, PACE_MS = 11500 / CHUNKS;
       function frame() {
-        tick++;
-        if (tick % 2 === 0 && !ended) chunk();
+        if (!running) return;
+        var due = Math.min(CHUNKS, Math.floor((performance.now() - runStart) / PACE_MS));
+        while (trace.length < due && !ended) chunk();
         if (ended) { stop(); draw('done'); return; }
         draw('run');
         raf = requestAnimationFrame(frame);
@@ -1329,7 +1351,7 @@ function makeSim(randomDraw, lr, seed, opt) {
       again.addEventListener('click', function () { seedIdx = (seedIdx + 1) % SEEDS.length; rest(); });
       play.addEventListener('click', function () {
         if (running) { stop(); draw(ended ? 'done' : 'stopped'); return; }
-        stop(); fresh(); running = true; play.textContent = 'Stop'; draw('run'); raf = requestAnimationFrame(frame);
+        stop(); fresh(); running = true; play.textContent = 'Stop'; runStart = performance.now(); draw('run'); raf = requestAnimationFrame(frame);
       });
       syncCtl(); rest();
       window.dqnTool = { state: function () { return { randomDraw: randomDraw, lr: LR[lrIdx], seed: SEEDS[seedIdx], t: sim.t(), outcome: ended ? cls(trace, sim.truth) : running ? 'running' : 'stopped', chunks: trace.length }; } };

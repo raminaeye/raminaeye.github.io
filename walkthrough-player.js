@@ -2883,6 +2883,19 @@
     var list = stepStops();
     if (!list.length) return;
     var cur = currentStepIndex();
+    /* A unit-matched stop can be stale: stepStops dedupes by unit id,
+       so the figure segment and its tool segments share one stop, and
+       a prose segment can sit between that stop and the playhead. When
+       a later stop starts at or before the playhead, the matched stop
+       is not the one the playhead is on, so step by time instead of
+       from the stale stop; otherwise Next would land before the
+       playhead. */
+    if (cur >= 0) {
+      var now = state.audio.currentTime;
+      for (var s = cur + 1; s < list.length; s++) {
+        if (list[s].seg && list[s].seg.startSeconds <= now) { cur = -1; break; }
+      }
+    }
     var next;
     if (cur < 0) {
       /* Not on a stop: Next goes to the first stop whose segment

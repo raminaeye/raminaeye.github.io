@@ -466,7 +466,7 @@ ol.brefs li { margin-bottom: .6em; }
 .mtd-svg .dn-softh { fill: #5d4037; }
 .mtd-svg .dn-gapf { fill: #f1948a; }
 .mtd-svg .dc-band { fill: #e8daef; stroke: none; }
-.mtd-svg .dw-off { opacity: .22; }
+.mtd-svg .dw-off rect, .mtd-svg .dw-off circle, .mtd-svg .dw-off line, .mtd-svg .dw-off polyline, .mtd-svg .dw-off polygon, .mtd-svg .dw-off path { opacity: .22; }
 .mtd-svg .dt-dot { fill: #a04000; stroke: #ffffff; stroke-width: 1px; }
 .mtd-svg .dt-watch { fill: none; stroke: #196f3d; stroke-width: 3px; }
 .mtd-svg .dt-line { fill: none; stroke: #8e44ad; stroke-width: 2.5px; }
@@ -820,6 +820,7 @@ HIDDEN = 64    # the width of each hidden layer</code></pre>
       <li><span class="cs-n">1</span><code>random.sample</code> draws the random batch, which is turned into one tensor per part of the step. A tensor is a grid of numbers the network reads as one batch.</li>
     </ol>
 
+<p>The target for one step, from the slow copy.</p>
 <pre class="cs" data-cs="1-4"><code class="language-python">def td_target(r, s_next, done):
     with torch.no_grad():                        # the target is not trained
         best_next = q_target(s_next).max(1, keepdim=True)[0]
@@ -1328,8 +1329,21 @@ function makeSim(randomDraw, lr, seed, opt) {
          so Play replays an ending the reader has not already seen */
       function rest() { stop(); fresh(); for (var i = 0; i < 40 && !ended; i++) chunk(); draw(ended ? 'done' : 'run'); }
       /* wall-clock pacing: chunks run on elapsed time, never on a frame count,
-         so the full 200-chunk run takes 11.5 s on any machine, at any refresh rate */
+         so the full 200-chunk run takes 11.5 s on any machine, at any refresh rate.
+         A run that blows up early is paced slower, so the climb off the chart
+         still takes about ten seconds to watch instead of flashing past. */
       var runStart = 0, PACE_MS = 11500 / CHUNKS;
+      /* how many chunks until this run's estimate leaves the chart, counted on a
+         throwaway copy of the sim, so the blow-up can be paced to ten seconds */
+      function blowChunks() {
+        var s2 = makeSim(randomDraw, LR[lrIdx], SEEDS[seedIdx]), n = 0;
+        while (n < CHUNKS) {
+          s2.run(CH); n++;
+          var q = s2.blown() ? Infinity : s2.guess();
+          if (off(q, s2.truth)) break;
+        }
+        return n;
+      }
       function frame() {
         if (!running) return;
         var due = Math.min(CHUNKS, Math.floor((performance.now() - runStart) / PACE_MS));
@@ -1351,7 +1365,9 @@ function makeSim(randomDraw, lr, seed, opt) {
       again.addEventListener('click', function () { seedIdx = (seedIdx + 1) % SEEDS.length; rest(); });
       play.addEventListener('click', function () {
         if (running) { stop(); draw(ended ? 'done' : 'stopped'); return; }
-        stop(); fresh(); running = true; play.textContent = 'Stop'; runStart = performance.now(); draw('run'); raf = requestAnimationFrame(frame);
+        stop(); fresh(); running = true; play.textContent = 'Stop';
+        PACE_MS = Math.max(11500 / CHUNKS, 10500 / blowChunks());
+        runStart = performance.now(); draw('run'); raf = requestAnimationFrame(frame);
       });
       syncCtl(); rest();
       window.dqnTool = { state: function () { return { randomDraw: randomDraw, lr: LR[lrIdx], seed: SEEDS[seedIdx], t: sim.t(), outcome: ended ? cls(trace, sim.truth) : running ? 'running' : 'stopped', chunks: trace.length }; } };

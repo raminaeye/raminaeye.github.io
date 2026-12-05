@@ -604,7 +604,7 @@
 
   function setupChromeDropdowns() {
     var i, nav, label, btn, strip, tabLabel, prev;
-    /* "Before you start" pills: dropdown, defaults to minimized. */
+    /* "Before you start" pills: dropdown, defaults to minimized, unless the page ships the nav open. */
     var prereqs = document.querySelectorAll('nav.prereq');
     for (i = 0; i < prereqs.length; i++) {
       nav = prereqs[i];
@@ -612,7 +612,7 @@
       nav.setAttribute('data-chrome', 'done');
       label = nav.querySelector('.prereq-label');
       if (!label) continue;
-      btn = chromeToggle(label.textContent.replace(/\s+/g, ' ').trim(), false, (function (n) {
+      btn = chromeToggle(label.textContent.replace(/\s+/g, ' ').trim(), nav.classList.contains('open'), (function (n) {
         return function (open) { if (open) { n.classList.add('open'); } else { n.classList.remove('open'); } };
       })(nav));
       label.parentNode.replaceChild(btn, label);

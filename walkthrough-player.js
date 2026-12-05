@@ -100,8 +100,8 @@
     '@media (max-width:640px){.pc-row{flex-direction:column;align-items:stretch;gap:.35rem .5rem;padding:.45rem .55rem}.pc-row>span{width:100%}.pc-btn{min-height:36px;padding:.35rem .6rem}.wt-part-cover{margin-top:.15rem}.wt-music select{flex:1 1 auto;min-width:0}}' +
     '@media print{.pc-row{display:none}.wt-marker{display:none!important}.wt-topic-marker{display:none!important}.wt-section-current{outline:none!important}.wt-bar{display:none!important}.wt-sheet{display:none!important}.wt-panel{display:none!important}}' +
     '.wt-section-current{outline:2px solid #d97706;outline-offset:2px}' +
-    '.wt-marker{position:absolute;width:12px;height:12px;pointer-events:none;z-index:54;color:inherit}' +
-    '.wt-marker svg{width:12px;height:12px;display:block}' +
+    '.wt-marker{position:absolute;width:8px;height:8px;pointer-events:none;z-index:54;color:rgba(31,97,141,0.65)}' +
+    '.wt-marker svg{width:8px;height:8px;display:block}' +
     '.wt-topic-marker{position:absolute;width:16px;height:16px;pointer-events:none;z-index:54}' +
     '.wt-topic-marker svg{width:16px;height:16px;display:block}' +
     '.wt-bar{position:fixed;left:0;right:0;bottom:0;z-index:50;background:#fff;color:#111;' +
@@ -2174,9 +2174,10 @@
   /* ---------- sentence anchors (plan 3.1) and second marker (plan 4) ---------- */
 
   /* The second marker's shape: a 16px hollow ring, 2px stroke in
-     #c0392b deep red, versus the main marker's 12px dark triangle.
-     The color appears nowhere else in the player (blue #1f618d is
-     the UI accent, amber #d97706 is the current-section outline). */
+     #c0392b deep red, versus the main marker's 8px transparent-blue
+     triangle. The color appears nowhere else in the player (blue
+     #1f618d is the UI accent, amber #d97706 is the current-section
+     outline). */
   function svgRing() {
     var ns = 'http://www.w3.org/2000/svg';
     var s = document.createElementNS(ns, 'svg');
@@ -2417,16 +2418,16 @@
 
   /* Position the second marker's ring from its topic target's rect,
      centered on the box the main marker would sit in for the same
-     rect: the triangle is 12px at (left, top), the ring 16px, so the
-     ring sits 2px up and left of the triangle's box and surrounds it
+     rect: the triangle is 8px at (left, top), the ring 16px, so the
+     ring sits 4px up and left of the triangle's box and surrounds it
      when both target the same element. */
   function positionTopicMarker() {
     if (!state.topicEl || !state.topicTarget) return;
     var r = topicRectFor(state.topicTarget);
     if (!r) return;
     var pos = markerPosForRect(r);
-    state.topicEl.style.left = (pos.left - 2) + 'px';
-    state.topicEl.style.top = (pos.top - 2) + 'px';
+    state.topicEl.style.left = (pos.left - 4) + 'px';
+    state.topicEl.style.top = (pos.top - 4) + 'px';
   }
 
   function showTopicMarker(topic) {

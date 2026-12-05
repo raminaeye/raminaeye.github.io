@@ -98,10 +98,12 @@
     '.pc-row audio{width:100%;max-width:560px;height:44px}' +
     '.pc-msg{color:#333}' +
     '@media (max-width:640px){.pc-row{flex-direction:column;align-items:stretch;gap:.35rem .5rem;padding:.45rem .55rem}.pc-row>span{width:100%}.pc-btn{min-height:36px;padding:.35rem .6rem}.wt-part-cover{margin-top:.15rem}.wt-music select{flex:1 1 auto;min-width:0}}' +
-    '@media print{.pc-row{display:none}.wt-marker{display:none!important}.wt-section-current{outline:none!important}.wt-bar{display:none!important}.wt-sheet{display:none!important}.wt-panel{display:none!important}}' +
+    '@media print{.pc-row{display:none}.wt-marker{display:none!important}.wt-topic-marker{display:none!important}.wt-section-current{outline:none!important}.wt-bar{display:none!important}.wt-sheet{display:none!important}.wt-panel{display:none!important}}' +
     '.wt-section-current{outline:2px solid #d97706;outline-offset:2px}' +
     '.wt-marker{position:absolute;width:12px;height:12px;pointer-events:none;z-index:54;color:inherit}' +
     '.wt-marker svg{width:12px;height:12px;display:block}' +
+    '.wt-topic-marker{position:absolute;width:16px;height:16px;pointer-events:none;z-index:54}' +
+    '.wt-topic-marker svg{width:16px;height:16px;display:block}' +
     '.wt-bar{position:fixed;left:0;right:0;bottom:0;z-index:50;background:#fff;color:#111;' +
     'border-top:1px solid #999;padding:.5rem .75rem;display:flex;flex-direction:column;gap:.4rem;align-items:stretch;' +
     'font:inherit;font-size:1rem;line-height:1.3;box-sizing:border-box}' +
@@ -1012,6 +1014,15 @@
     scrollTimer: 0,
     markerEl: null,
     markedEl: null,
+    /* Sentence anchors (plan 3.1): the Range currently marked, or null
+       when the marker sits on an element. Second marker (plan 4): the
+       ring element, its topic target, the segment it came from, and
+       its ResizeObserver. */
+    markedRange: null,
+    topicEl: null,
+    topicTarget: null,
+    topicSeg: null,
+    topicObs: null,
     outlinedEl: null,
     resizeObs: null,
     rafId: 0,
@@ -2102,16 +2113,24 @@
   function clearMarker() {
     if (state.markerEl && state.markerEl.parentNode) state.markerEl.parentNode.removeChild(state.markerEl);
     state.markerEl = null;
+    state.markedRange = null;
     if (state.markedEl) {
       state.markedEl.removeAttribute('aria-current');
       state.markedEl = null;
     }
     if (state.resizeObs) { state.resizeObs.disconnect(); state.resizeObs = null; }
+    /* The second marker clears whenever the main marker clears:
+       part switch, audio end, seek, chapter jump, teardown. The
+       caller re-shows it in the same pass when the new segment
+       carries a topic. */
+    hideTopicMarker();
   }
 
-  function positionMarker() {
-    if (!state.markerEl || !state.markedEl) return;
-    var r = state.markedEl.getBoundingClientRect();
+  /* The marker box for a target rect: 18px left of the rect (or 26px
+     above it when the rect is near the left edge), clamped below the
+     fixed nav and inside the viewport. The second marker (plan 4)
+     uses the same math and centers its ring on this box. */
+  function markerPosForRect(r) {
     var left, top;
     if (r.left < 18) {
       left = r.left + window.scrollX;
@@ -2131,13 +2150,374 @@
        nav, on the element itself, instead of 26 px above it. */
     if (r.top >= 0) top = Math.max(window.scrollY + navTop(), top);
     if (r.left >= 0) left = Math.max(window.scrollX, left);
-    state.markerEl.style.left = left + 'px';
-    state.markerEl.style.top = top + 'px';
+    return { left: left, top: top };
+  }
+
+  function positionMarker() {
+    if (!state.markerEl || !state.markedEl) return;
+    /* A sentence or word anchor marks a Range, not an element: the
+       marker sits on the Range's first line rect. When the Range
+       has no rect (a hidden ancestor), fall back to the enclosing
+       element's rect, the segment's own target. */
+    var r = null;
+    if (state.markedRange) {
+      var rects = state.markedRange.getClientRects();
+      if (rects && rects.length) r = rects[0];
+    }
+    if (!r) r = state.markedEl.getBoundingClientRect();
+    var pos = markerPosForRect(r);
+    state.markerEl.style.left = pos.left + 'px';
+    state.markerEl.style.top = pos.top + 'px';
+  }
+
+
+  /* ---------- sentence anchors (plan 3.1) and second marker (plan 4) ---------- */
+
+  /* The second marker's shape: a 16px hollow ring, 2px stroke in
+     #c0392b deep red, versus the main marker's 12px dark triangle.
+     The color appears nowhere else in the player (blue #1f618d is
+     the UI accent, amber #d97706 is the current-section outline). */
+  function svgRing() {
+    var ns = 'http://www.w3.org/2000/svg';
+    var s = document.createElementNS(ns, 'svg');
+    s.setAttribute('viewBox', '0 0 16 16');
+    s.setAttribute('aria-hidden', 'true');
+    s.setAttribute('focusable', 'false');
+    var c = document.createElementNS(ns, 'circle');
+    c.setAttribute('cx', '8');
+    c.setAttribute('cy', '8');
+    c.setAttribute('r', '6.5');
+    c.setAttribute('style', 'fill:none;stroke:#c0392b;stroke-width:2');
+    s.appendChild(c);
+    return s;
+  }
+
+  /* Sentence splitter (plan 3.1, pinned rule from RECONCILIATION.md
+     section 1, ported line for line from splitter-verify.py's
+     podcast rule): split after a terminal [.!?] when followed by
+     whitespace and an uppercase letter or the end of the text. No
+     split on a decimal point, on a listed abbreviation as a whole
+     word (the check takes the word just before the terminal, so a
+     two-dot abbreviation like e.g. is not itself exempted, exactly
+     as the reference implementation), or on a person's initial in
+     sequence (a single capital followed by a period and another
+     single capital followed by a period at once, with no space
+     between them in the reference implementation). A single capital
+     letter that is a symbol name (G J Q V A K M W) at the end of a
+     sentence DOES split: the rule never exempts a lone initial,
+     only an initial followed at once by another initial. Returns
+     sentence bounds as {start, end} offsets into the text, trimmed
+     of surrounding whitespace. */
+  var SENTENCE_ABBREV = { 'e.g.': 1, 'i.e.': 1, 'dr.': 1, 'mr.': 1, 'mrs.': 1, 'ms.': 1, 'st.': 1, 'vs.': 1, 'etc.': 1, 'fig.': 1, 'eq.': 1 };
+  function isUpperLetter(ch) {
+    return !!ch && ch !== ch.toLowerCase() && ch === ch.toUpperCase();
+  }
+  function splitSentenceBounds(text) {
+    var bounds = [];
+    var start = 0;
+    var i = 0, n = text.length;
+    while (i < n) {
+      var c = text[i];
+      if (c === '.' || c === '!' || c === '?') {
+        var j = i + 1;
+        var k = j;
+        while (k < n && (text[k] === ' ' || text[k] === '\t' || text[k] === '\n')) k++;
+        var atEnd = (k >= n);
+        var nextUpper = (k < n && isUpperLetter(text[k]));
+        if (atEnd || nextUpper) {
+          var isDecimal = (c === '.' && i > 0 && j < n && text[i - 1] >= '0' && text[i - 1] <= '9' && text[j] >= '0' && text[j] <= '9');
+          var wm = /([A-Za-z]+)\.$/.exec(text.slice(0, i + 1));
+          var word = wm ? wm[1] : '';
+          var isAbbrev = !!word && !!SENTENCE_ABBREV[(word + '.').toLowerCase()];
+          var singleCap = null;
+          if (c === '.' && i > 0 && text[i - 1] >= 'A' && text[i - 1] <= 'Z' && (i - 2 < 0 || !/[A-Za-z]/.test(text[i - 2]))) singleCap = text[i - 1];
+          var personInitial = false;
+          if (singleCap) {
+            var rest = text.slice(j);
+            if (/^[A-Z]\./.test(rest)) personInitial = true;
+          }
+          if (!(isDecimal || isAbbrev || personInitial)) {
+            bounds.push({ start: start, end: i + 1 });
+            start = k;
+            i = k;
+            continue;
+          }
+        }
+      }
+      i++;
+    }
+    if (start < n) bounds.push({ start: start, end: n });
+    var out = [];
+    for (var b = 0; b < bounds.length; b++) {
+      var s = bounds[b].start, e = bounds[b].end;
+      while (s < e && /\s/.test(text[s])) s++;
+      while (e > s && /\s/.test(text[e - 1])) e--;
+      if (s < e) out.push({ start: s, end: e });
+    }
+    return out;
+  }
+
+  /* The rendered paragraph text with a map back to its text nodes
+     (plan 3.1): the same text the paragraph hash uses, so the two
+     sides agree by construction. The fingerprint text clones the
+     element, drops IGNORED_SEL subtrees (including .katex math),
+     strips \(...\) TeX and normalizes whitespace; the live DOM after
+     KaTeX has no \(...\) text left outside ignored subtrees, so
+     walking the live text nodes and skipping IGNORED_SEL subtrees
+     while collapsing whitespace gives the same text, with every kept
+     character mapped to its (node, offset) for Range building.
+     Cached on the element: the text does not change while the
+     walkthrough runs. */
+  function sentenceTextMap(el) {
+    if (el.__wtSentenceMap) return el.__wtSentenceMap;
+    var chars = [];
+    var walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    var node;
+    while ((node = walker.nextNode())) {
+      var skip = false;
+      var anc = node.parentNode;
+      while (anc && anc !== el) {
+        if (anc.matches && anc.matches(IGNORED_SEL)) { skip = true; break; }
+        anc = anc.parentNode;
+      }
+      if (!skip && el.matches && el.matches(IGNORED_SEL)) skip = true;
+      if (skip) continue;
+      var t = node.nodeValue || '';
+      for (var ci = 0; ci < t.length; ci++) {
+        var ch = t[ci];
+        if (/\s/.test(ch)) {
+          if (!chars.length || chars[chars.length - 1].c === ' ') continue;
+          chars.push({ n: node, o: ci, c: ' ' });
+        } else {
+          chars.push({ n: node, o: ci, c: ch });
+        }
+      }
+    }
+    while (chars.length && chars[chars.length - 1].c === ' ') chars.pop();
+    var text = '';
+    for (var k = 0; k < chars.length; k++) text += chars[k].c;
+    var map = { chars: chars, text: text, bounds: splitSentenceBounds(text) };
+    try { el.__wtSentenceMap = map; } catch (e) { /* a frozen element keeps no cache */ }
+    return map;
+  }
+
+  /* Resolve sentence N (1-based, paragraph-relative) in element el
+     to a DOM Range, or word M (1-based within that sentence) when
+     given. Null when the index names no sentence or no word: the
+     caller keeps the previous anchor's target, never lands on the
+     wrong sentence. */
+  function sentenceRangeFor(el, sentence, word) {
+    if (!el || typeof sentence !== 'number' || sentence < 1) return null;
+    var map = sentenceTextMap(el);
+    var b = map.bounds[sentence - 1];
+    if (!b) return null;
+    var sStart = b.start, sEnd = b.end;
+    if (typeof word === 'number') {
+      if (word < 1) return null;
+      var sText = map.text.slice(sStart, sEnd);
+      var wi = 0, pos = 0, wStart = -1, wEnd = -1;
+      while (pos < sText.length) {
+        while (pos < sText.length && sText[pos] === ' ') pos++;
+        if (pos >= sText.length) break;
+        wStart = pos;
+        while (pos < sText.length && sText[pos] !== ' ') pos++;
+        wEnd = pos;
+        wi++;
+        if (wi === word) break;
+      }
+      if (wi !== word) return null;
+      sStart = b.start + wStart;
+      sEnd = b.start + wEnd;
+    }
+    if (sStart >= sEnd) return null;
+    var first = map.chars[sStart], last = map.chars[sEnd - 1];
+    if (!first || !last) return null;
+    var range = document.createRange();
+    try {
+      range.setStart(first.n, first.o);
+      range.setEnd(last.n, last.o + 1);
+    } catch (e) { return null; }
+    return range;
+  }
+
+  /* Resolve a topicAnchor {kind, ...} (plan 4.2) to its target:
+     sentence/word to a Range in the segment's resolved element,
+     term to the [data-k] span in its card, part to the id inside
+     its figure, card to the eq-card element, line to the card's
+     .eq-line. Null when the target does not exist on the page: the
+     player shows no second marker for that discussion, never
+     crashes, and the main marker is unaffected. */
+  function topicUnitFor(seg, unit) {
+    var topic = seg.topicAnchor;
+    if (!topic || !topic.kind) return null;
+    if (topic.kind === 'sentence' || topic.kind === 'word') {
+      if (!unit || !unit.el) return null;
+      var range = sentenceRangeFor(unit.el, topic.sentence, topic.word);
+      if (!range) return null;
+      return { kind: topic.kind, range: range, container: unit.el };
+    }
+    if (topic.kind === 'term') {
+      var cardEl = null;
+      if (seg.elementRef && seg.elementRef.card) cardEl = document.getElementById(seg.elementRef.card);
+      if (!cardEl && unit && unit.cardDomId) cardEl = document.getElementById(unit.cardDomId);
+      if (!cardEl && unit && unit.el) {
+        var n = unit.el;
+        while (n && !(n.classList && n.classList.contains('eq-card'))) n = n.parentNode;
+        cardEl = n;
+      }
+      var span = null;
+      if (cardEl) span = cardEl.querySelector('[data-k="' + topic.term + '"]');
+      if (!span) span = document.querySelector('[data-k="' + topic.term + '"]');
+      if (!span) return null;
+      var cardId = null;
+      var c = span;
+      while (c && !(c.classList && c.classList.contains('eq-card'))) c = c.parentNode;
+      if (c && c.id) cardId = c.id;
+      return { kind: 'term', el: span, cardId: cardId };
+    }
+    if (topic.kind === 'part') {
+      var figEl = null;
+      if (unit && unit.kind === 'figure' && unit.el) figEl = unit.el;
+      if (!figEl && seg.domId) figEl = document.getElementById(seg.domId);
+      if (!figEl && seg.element) figEl = document.getElementById(seg.element);
+      var partEl = null;
+      if (figEl) partEl = figEl.querySelector('[id="' + topic.part + '"]');
+      if (!partEl) partEl = document.getElementById(topic.part);
+      if (!partEl) return null;
+      return { kind: 'part', el: partEl, partId: topic.part };
+    }
+    if (topic.kind === 'card' || topic.kind === 'line') {
+      var cardEl2 = null;
+      if (topic.card) cardEl2 = document.getElementById(topic.card);
+      if (!cardEl2 && unit && unit.el) {
+        var n2 = unit.el;
+        while (n2 && !(n2.classList && n2.classList.contains('eq-card'))) n2 = n2.parentNode;
+        cardEl2 = n2;
+      }
+      if (!cardEl2) return null;
+      if (topic.kind === 'card') return { kind: 'card', el: cardEl2, cardId: topic.card || cardEl2.id };
+      var lines = cardEl2.querySelectorAll('.eq-line');
+      var lineEl = lines[Number(topic.line) - 1];
+      if (!lineEl) return null;
+      return { kind: 'line', el: lineEl, cardId: topic.card || cardEl2.id };
+    }
+    return null;
+  }
+
+  function topicRectFor(topic) {
+    if (!topic) return null;
+    if (topic.range) {
+      var rs = topic.range.getClientRects();
+      if (rs && rs.length) return rs[0];
+      return null;
+    }
+    if (topic.el) return topic.el.getBoundingClientRect();
+    return null;
+  }
+
+  /* Position the second marker's ring from its topic target's rect,
+     centered on the box the main marker would sit in for the same
+     rect: the triangle is 12px at (left, top), the ring 16px, so the
+     ring sits 2px up and left of the triangle's box and surrounds it
+     when both target the same element. */
+  function positionTopicMarker() {
+    if (!state.topicEl || !state.topicTarget) return;
+    var r = topicRectFor(state.topicTarget);
+    if (!r) return;
+    var pos = markerPosForRect(r);
+    state.topicEl.style.left = (pos.left - 2) + 'px';
+    state.topicEl.style.top = (pos.top - 2) + 'px';
+  }
+
+  function showTopicMarker(topic) {
+    if (!state.topicEl) {
+      var m = document.createElement('div');
+      m.className = 'wt-topic-marker wt-ui';
+      m.setAttribute('aria-hidden', 'true');
+      m.appendChild(svgRing());
+      document.body.appendChild(m);
+      state.topicEl = m;
+    }
+    state.topicTarget = topic;
+    positionTopicMarker();
+    if ('ResizeObserver' in window) {
+      if (state.topicObs) { state.topicObs.disconnect(); state.topicObs = null; }
+      var obsEl = topic.range ? topic.container : topic.el;
+      if (obsEl) {
+        state.topicObs = new ResizeObserver(function () { positionTopicMarker(); });
+        state.topicObs.observe(obsEl);
+      }
+    }
+  }
+
+  function hideTopicMarker() {
+    if (state.topicEl && state.topicEl.parentNode) state.topicEl.parentNode.removeChild(state.topicEl);
+    state.topicEl = null;
+    state.topicTarget = null;
+    state.topicSeg = null;
+    if (state.topicObs) { state.topicObs.disconnect(); state.topicObs = null; }
+  }
+
+  /* The second marker follows the CURRENT segment's topicAnchor
+     (plan 4.3): it appears within one frame of a segment carrying
+     one, stays through the grouped question and answer segments,
+     and disappears at the first segment without one. It is tied to
+     the current segment, not to playback state, so it stays on
+     pause and appears on a direct seek into a question or answer.
+     A segment without a topicAnchor never shows it, and a topic
+     whose target does not exist shows no ring. */
+  function updateTopicMarker(seg, unit) {
+    if (!seg || !seg.topicAnchor) { hideTopicMarker(); return; }
+    if (state.topicSeg === seg && state.topicTarget) { positionTopicMarker(); return; }
+    var topic = topicUnitFor(seg, unit);
+    if (!topic) { hideTopicMarker(); return; }
+    state.topicSeg = seg;
+    showTopicMarker(topic);
+  }
+
+  /* The bar's element label while the second marker is up (plan
+     4.1): it names the topic, as the same elementNameFor output for
+     the topic unit. elementNameFor reads the kind from the segment,
+     so this names the equation or figure the topic is in, in the
+     same readable form the bar always uses. A raw card or part id
+     must never be shown here: it reads as jargon in the bar, and a
+     short id breaks the 8-char bar the live checks enforce (P11:
+     the card-id label failed RL Basics part 2, rlEpsEq at 7 chars,
+     while the live player passed it with 'Equation'). */
+  function topicLabelFor(seg, topic) {
+    return elementNameFor(seg, topic);
+  }
+
+  /* Scroll a rect (a sentence or word Range) so its top lands at
+     navTop. Same programmatic-scroll mechanics as scrollToElement,
+     but a Range has no element to pass it: the rect is the target.
+     No recheck: the marker re-measures the Range every frame, and
+     the next anchor change scrolls again if a layout shift moved it. */
+  function scrollRectIntoView(rect) {
+    var top = navTop(), bottom = visibleBottom();
+    var delta;
+    if (rect.top < top) delta = rect.top - top;
+    else if (rect.top > bottom) delta = rect.top - top;
+    else return;
+    var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    state.progScroll = true;
+    state.scrollGen = (state.scrollGen || 0) + 1;
+    var gen = state.scrollGen;
+    window.scrollBy({ top: delta, behavior: reduced ? 'auto' : 'smooth' });
+    scheduleProgScrollClear(gen);
   }
 
   function placeMarker(unit) {
     if (!unit || !unit.el) { clearMarker(); return; }
-    if (state.markedEl === unit.el && state.markerEl) { positionMarker(); return; }
+    /* A sentence or word anchor marks a Range inside the same
+       enclosing element: the marked element does not change, but
+       the Range does, so update it before re-positioning. An
+       element anchor clears any Range from a previous sentence. */
+    if (state.markedEl === unit.el && state.markerEl) {
+      state.markedRange = unit.range || null;
+      positionMarker();
+      return;
+    }
     clearMarker();
     var m = document.createElement('div');
     m.className = 'wt-marker wt-ui';
@@ -2146,6 +2526,7 @@
     document.body.appendChild(m);
     state.markerEl = m;
     state.markedEl = unit.el;
+    state.markedRange = unit.range || null;
     unit.el.setAttribute('aria-current', 'true');
     positionMarker();
     if ('ResizeObserver' in window) {
@@ -2447,9 +2828,11 @@
      does not exist on the page, returns {keep: true} so the caller
      keeps the previous anchor's target instead of dropping the marker
      back to the segment. A target that never existed resolves to null
-     here, never to the wrong element. */
+     here, never to the wrong element. A segment carries at most one
+     anchor list: no merge of termAnchors and sentenceAnchors is built
+     (plan 3.2, future work). */
   function anchorUnitFor(seg, unit, t) {
-    var anchors = seg.termAnchors || seg.partAnchors || seg.lineAnchors;
+    var anchors = seg.termAnchors || seg.sentenceAnchors || seg.partAnchors || seg.lineAnchors;
     if (!anchors || !anchors.length) return null;
     var tIn = t - seg.startSeconds;
     var pick = null, idx = -1;
@@ -2492,6 +2875,19 @@
       var lineEl = lines[Number(pick.line) - 1];
       if (!lineEl) return { keep: true };
       return { unit: unitForElement(lineEl, 'equation', seg.sectionIndex, pick.line), idx: idx };
+    }
+    if (seg.sentenceAnchors) {
+      /* A sentence or word anchor names a sentence (1-based,
+         paragraph-relative) in the segment's resolved element,
+         and optionally a word inside it. The unit carries the
+         Range; the marker sits on the Range's first line rect
+         and aria-current stays on the enclosing element. A
+         sentence anchor does not set eqt-active: there is no
+         .eqt span in prose, and updateActiveTerm only highlights
+         kind 'term' units. */
+      var range = sentenceRangeFor(unit.el, pick.sentence, pick.word);
+      if (!range) return { keep: true };
+      return { unit: { kind: pick.word ? 'word' : 'sentence', el: unit.el, range: range, section: seg.sectionIndex, ordinal: pick.sentence }, idx: idx };
     }
     var figEl = null;
     if (unit && unit.kind === 'figure' && unit.el) figEl = unit.el;
@@ -2670,7 +3066,7 @@
         }
       } else {
         openEqDrop(unit, seg);
-        if (seg.termAnchors || seg.partAnchors) {
+        if (seg.termAnchors || seg.sentenceAnchors || seg.partAnchors) {
           var anchor = anchorUnitFor(seg, unit, t);
           if (anchor && anchor.unit) {
             anchorChanged = (state.anchorSeg !== seg || state.anchorIdx !== anchor.idx);
@@ -2705,6 +3101,7 @@
          them all together. */
       if (!isGroupTalk) activateEqLine(unit);
       placeMarker(displayUnit);
+      updateTopicMarker(seg, unit);
       if (state.following && changed && !samePara) scrollToElement(displayUnit.el);
       /* An equation line being expanded term by term stays on screen
          even when following is off: the reader cannot follow an
@@ -2745,13 +3142,34 @@
           if (lr.bottom < 0 || lr.top > visibleBottom()) scrollToElement(unit.el);
         }
       }
+      /* Sentence anchors carry the equation-line pull-back rule
+         (plan 3.3): while following is off, the current sentence
+         is pulled back into view only when it has gone fully off
+         screen, so a reader who scrolled it partly away is not
+         fought on every frame. */
+      if (seg.sentenceAnchors && !state.following && state.anchorSeg === seg && state.anchorUnit && state.anchorUnit.range) {
+        var pr = state.anchorUnit.range.getClientRects()[0];
+        if (pr && (pr.bottom < 0 || pr.top > visibleBottom())) scrollRectIntoView(pr);
+      }
       /* A new anchor inside a segment moves the marker to the term,
-         figure part, or equation line being named; the target is
-         pulled into view when the reader is following, and left
-         alone otherwise. This covers line anchors inside group-talk
-         segments too: a new line anchor scrolls its line into view. */
-      if (anchorChanged && state.following) scrollToElement(displayUnit.el);
-      if (state.barElem) state.barElem.textContent = elementNameFor(seg, unit);
+         figure part, equation line, sentence, or word being named;
+         the target is pulled into view when the reader is
+         following, and left alone otherwise. This covers line
+         anchors inside group-talk segments too: a new line anchor
+         scrolls its line into view. A sentence or word anchor
+         scrolls its Range's rect, not the enclosing paragraph:
+         the paragraph can sit on screen while its sentence sits
+         below the fold. */
+      if (anchorChanged && state.following) {
+        if (displayUnit.range) {
+          var ar = displayUnit.range.getClientRects()[0];
+          if (ar) scrollRectIntoView(ar);
+        } else scrollToElement(displayUnit.el);
+      }
+      /* While the second marker is up, the bar's element label names
+         the topic (plan 4.1), so the reader can read what the
+         discussion is about as well as see it. */
+      if (state.barElem) state.barElem.textContent = state.topicTarget ? topicLabelFor(seg, state.topicTarget) : elementNameFor(seg, unit);
     } else {
       clearMarker();
       updateActiveTerm(null);

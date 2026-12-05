@@ -102,8 +102,8 @@
     '.wt-section-current{outline:2px solid #d97706;outline-offset:2px}' +
     '.wt-marker{position:absolute;width:8px;height:8px;pointer-events:none;z-index:54;color:rgba(31,97,141,0.65)}' +
     '.wt-marker svg{width:8px;height:8px;display:block}' +
-    '.wt-topic-marker{position:absolute;width:16px;height:16px;pointer-events:none;z-index:54}' +
-    '.wt-topic-marker svg{width:16px;height:16px;display:block}' +
+    '.wt-topic-marker{position:absolute;width:12px;height:12px;pointer-events:none;z-index:54}' +
+    '.wt-topic-marker svg{width:12px;height:12px;display:block}' +
     '.wt-bar{position:fixed;left:0;right:0;bottom:0;z-index:50;background:#fff;color:#111;' +
     'border-top:1px solid #999;padding:.5rem .75rem;display:flex;flex-direction:column;gap:.4rem;align-items:stretch;' +
     'font:inherit;font-size:1rem;line-height:1.3;box-sizing:border-box}' +
@@ -2173,22 +2173,22 @@
 
   /* ---------- sentence anchors (plan 3.1) and second marker (plan 4) ---------- */
 
-  /* The second marker's shape: a 16px hollow ring, 2px stroke in
-     #c0392b deep red, versus the main marker's 8px transparent-blue
+  /* The second marker's shape: a 12px hollow ring, 2px stroke in
+     transparent red rgba(192,57,43,0.65), versus the main marker's 8px transparent-blue
      triangle. The color appears nowhere else in the player (blue
      #1f618d is the UI accent, amber #d97706 is the current-section
      outline). */
   function svgRing() {
     var ns = 'http://www.w3.org/2000/svg';
     var s = document.createElementNS(ns, 'svg');
-    s.setAttribute('viewBox', '0 0 16 16');
+    s.setAttribute('viewBox', '0 0 12 12');
     s.setAttribute('aria-hidden', 'true');
     s.setAttribute('focusable', 'false');
     var c = document.createElementNS(ns, 'circle');
-    c.setAttribute('cx', '8');
-    c.setAttribute('cy', '8');
-    c.setAttribute('r', '6.5');
-    c.setAttribute('style', 'fill:none;stroke:#c0392b;stroke-width:2');
+    c.setAttribute('cx', '6');
+    c.setAttribute('cy', '6');
+    c.setAttribute('r', '4.5');
+    c.setAttribute('style', 'fill:none;stroke:rgba(192,57,43,0.65);stroke-width:2');
     s.appendChild(c);
     return s;
   }
@@ -2418,16 +2418,16 @@
 
   /* Position the second marker's ring from its topic target's rect,
      centered on the box the main marker would sit in for the same
-     rect: the triangle is 8px at (left, top), the ring 16px, so the
-     ring sits 4px up and left of the triangle's box and surrounds it
+     rect: the triangle is 8px at (left, top), the ring 12px, so the
+     ring sits 2px up and left of the triangle's box and surrounds it
      when both target the same element. */
   function positionTopicMarker() {
     if (!state.topicEl || !state.topicTarget) return;
     var r = topicRectFor(state.topicTarget);
     if (!r) return;
     var pos = markerPosForRect(r);
-    state.topicEl.style.left = (pos.left - 4) + 'px';
-    state.topicEl.style.top = (pos.top - 4) + 'px';
+    state.topicEl.style.left = (pos.left - 2) + 'px';
+    state.topicEl.style.top = (pos.top - 2) + 'px';
   }
 
   function showTopicMarker(topic) {

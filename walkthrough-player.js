@@ -3083,7 +3083,15 @@
         }
       } else {
         openEqDrop(unit, seg);
-        if (seg.termAnchors || seg.sentenceAnchors || seg.partAnchors) {
+        /* A segment carries anchor data only when one of its anchor
+           lists is non-empty. An empty list (the questioner word
+           anchors were dropped from the sidecar, leaving []) is not
+           anchor data: anchorUnitFor would return null for it, and
+           the segment would fall through to its own unit below. */
+        var hasAnchorData = (seg.termAnchors && seg.termAnchors.length) ||
+                            (seg.sentenceAnchors && seg.sentenceAnchors.length) ||
+                            (seg.partAnchors && seg.partAnchors.length);
+        if (hasAnchorData) {
           var anchor = anchorUnitFor(seg, unit, t);
           if (anchor && anchor.unit) {
             anchorChanged = (state.anchorSeg !== seg || state.anchorIdx !== anchor.idx);
@@ -3091,7 +3099,18 @@
             state.anchorIdx = anchor.idx;
             state.anchorUnit = anchor.unit;
             displayUnit = anchor.unit;
-          } else if (anchor && anchor.keep && state.anchorSeg === seg && state.anchorUnit) {
+          } else if (anchor && anchor.keep && state.anchorUnit) {
+            /* The latest passed anchor's target does not exist on the
+               page (a question segment names a word from the spoken
+               question that is not on the page). Keep the previous
+               target across the segment boundary instead of falling
+               back to the segment's own unit: the old condition also
+               required state.anchorSeg === seg, which is never true
+               at a segment boundary, so keep was dropped exactly
+               when it mattered and the marker jumped back up to the
+               first eq-why in the section. The ring already sits on
+               the topic; the main marker stays where the narration
+               was. Keep only when a previous anchor unit exists. */
             displayUnit = state.anchorUnit;
           } else {
             /* No anchor has passed yet (seeked back before the first
@@ -3101,6 +3120,17 @@
             state.anchorIdx = -1;
             state.anchorUnit = null;
           }
+        } else if (seg.topicAnchor && state.anchorUnit) {
+          /* No anchor data at all on a topic segment: the questioner
+             segments carry empty lists and the answer segments carry
+             none, and the segment itself names no element (no
+             paragraph, no domId, no elementRef), so its own unit is
+             the first eq-why in the section, up the page from where
+             the narration was. Keep the previous target; the ring
+             shows the topic. A segment with no topicAnchor still
+             falls through to its own unit below, so a plain prose
+             segment keeps its paragraph marker. */
+          displayUnit = state.anchorUnit;
         } else {
           state.anchorSeg = null;
           state.anchorIdx = -1;

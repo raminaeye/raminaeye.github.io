@@ -56,11 +56,15 @@
   var MUSIC_KEY = 'wt:music';
   /* Background music, Ramin 2026-11-27: user-selected, behind the
      narration to mask voice artifacts. Volume is a user control: the
-     slider runs 0 to 100 and maps to volume 0 to 0.2, default 0.1,
+     slider runs 0 to 100 and maps to volume 0 to 0.2, default 0.09,
      always at default speed, loops, music-only mute. The first option plays by
      default; the choice, the mute and the volume persist across
-     sessions like the speed. */
-  var MUSIC_VOLUME = 0.1;
+     sessions like the speed. 2026-12-05, Ramin: about 10% lower,
+     0.1 to 0.09 (0.1 times 0.9). Saved volumes from before this cut
+     are scaled once at load, marked with r, and saved back, so a
+     reload never scales again. */
+  var MUSIC_VOLUME = 0.09;
+  var MUSIC_VOL_REV = 2;
   var MUSIC_VOLUME_MAX = 0.2;
   var MUSIC_TRACKS = [
     { title: 'Gravity of the Bow', file: 'gravity-of-the-bow.mp3' },
@@ -134,11 +138,13 @@
     '.wt-bar-speed{font:inherit;color:#1f618d;background:#fff;border:1px solid #1f618d;border-radius:8px;padding:.35rem .3rem;min-height:36px;cursor:pointer;flex:none}' +
     '.wt-bar-speed:focus-visible{outline:2px solid #1f618d;outline-offset:2px}' +
     '.wt-bar-row3{display:flex;gap:.5rem;flex-wrap:wrap}' +
-    '.wt-bar.wt-min .wt-bar-main>*:not(.wt-bar-minbtn){display:none}' +
-    /* When minimized only the triangle shows. Play, Resume and Skip go
-       too, so a tap aimed at Next can never hit a shrunken control, and
-       the bar is just the triangle to expand it back. Pin it to the far
-       right so it never sits where a transport button sat. */
+    '.wt-bar.wt-min .wt-bar-main>*:not(.wt-bar-minbtn):not(.wt-bar-play){display:none}' +
+    /* When minimized the strip is Play and the triangle. Back, Next and
+       Skip go, so a tap aimed at Next can never hit a shrunken control.
+       Play stays so the listener can pause and resume without expanding
+       first: a minimized strip with no Play is a dead bar. Pin the
+       triangle to the far right so it never sits where a transport
+       button sat. */
     '.wt-bar.wt-min .wt-bar-minbtn{margin-left:auto}' +
     '.wt-bar.wt-min .wt-bar-row3{display:none!important}' +
     '.wt-bar.wt-min{padding:.25rem .5rem}' +
@@ -209,15 +215,25 @@
     /* -1 is No music: a real choice, not a bad value. */
     if (track < -1 || track >= MUSIC_TRACKS.length) track = 0;
     /* A saved value from before the volume control has no v, so it
-       takes the default. A bad saved value is clamped, never trusted. */
+       takes the default. A bad saved value is clamped, never trusted.
+       A saved volume from before the 2026-12-05 cut carries no r, so
+       it is scaled once by 0.9 (the same 10% cut as the default) and
+       marked; the caller saves it back. A volume already cut, or a
+       fresh default, is never scaled again. */
     var vol = (m && typeof m.v === 'number' && !isNaN(m.v)) ? m.v : MUSIC_VOLUME;
     if (vol < 0) vol = 0;
     if (vol > MUSIC_VOLUME_MAX) vol = MUSIC_VOLUME_MAX;
-    return { track: track, muted: !!(m && m.m === true), volume: vol };
+    var migrated = false;
+    if (m && typeof m.v === 'number' && !isNaN(m.v) && m.r !== MUSIC_VOL_REV) {
+      vol = vol * 0.9;
+      if (vol > MUSIC_VOLUME_MAX) vol = MUSIC_VOLUME_MAX;
+      migrated = true;
+    }
+    return { track: track, muted: !!(m && m.m === true), volume: vol, migrated: migrated };
   }
 
   function saveMusic() {
-    save(MUSIC_KEY, { t: state.musicTrack, m: state.musicMuted, v: state.musicVolume });
+    save(MUSIC_KEY, { t: state.musicTrack, m: state.musicMuted, v: state.musicVolume, r: MUSIC_VOL_REV });
   }
 
   function musicUrl(i) {
@@ -4452,6 +4468,7 @@
     state.musicTrack = mp.track;
     state.musicMuted = mp.muted;
     state.musicVolume = mp.volume;
+    if (mp.migrated) saveMusic();
     /* Enumerate before any UI is injected, so injected UI never enters
        the enumeration. */
     state.units = enumerateUnits();

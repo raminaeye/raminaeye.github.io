@@ -25,7 +25,7 @@
     "grpo.html": {"audio": "podcasts/grpo-walkthrough.mp3?v=a9b73dab", "sidecar": "podcasts/grpo-walkthrough-sidecar.json?v=a9b73dab", "script": "podcasts/grpo-walkthrough-script.json?v=a9b73dab", "version": "a9b73dab", "fingerprint": "ccfb18030f94f6d95bcf554f6e4ca67ec39ff8f8098a90ad4d1f2f7bb6d4ad54", "formatVersion": 1, "totalSecs": 3371},
     "multi-agent-rl.html": {"parts": [{"audio": "podcasts/multi-agent-rl-part1-walkthrough.mp3?v=1ddf1168", "sidecar": "podcasts/multi-agent-rl-part1-walkthrough-sidecar.json?v=1ddf1168", "script": "podcasts/multi-agent-rl-part1-walkthrough-script.json?v=1ddf1168", "version": "1ddf1168", "fingerprint": "165a70369c764b42e100ef187adecebf59d97b1344c4d61ce90c8f5c3db88c30", "formatVersion": 1, "totalSecs": 2272, "part": 1, "label": "Part 1"}, {"audio": "podcasts/multi-agent-rl-part2-walkthrough.mp3?v=a91ce698", "sidecar": "podcasts/multi-agent-rl-part2-walkthrough-sidecar.json?v=a91ce698", "script": "podcasts/multi-agent-rl-part2-walkthrough-script.json?v=a91ce698", "version": "a91ce698", "fingerprint": "165a70369c764b42e100ef187adecebf59d97b1344c4d61ce90c8f5c3db88c30", "formatVersion": 1, "totalSecs": 1971, "part": 2, "label": "Part 2"}]},
     "ppo.html": {"audio": "podcasts/ppo-walkthrough.mp3?v=804ba3ac", "sidecar": "podcasts/ppo-walkthrough-sidecar.json?v=804ba3ac", "script": "podcasts/ppo-walkthrough-script.json?v=804ba3ac", "version": "804ba3ac", "fingerprint": "35e581043ac6dacbd997d29af26ea344ef5fc8be52d6e1904162614be86554fe", "formatVersion": 1, "totalSecs": 3180},
-    "q-learning.html": {"audio": "podcasts/q-learning-walkthrough.mp3?v=5609a604", "sidecar": "podcasts/q-learning-walkthrough-sidecar.json?v=5609a604", "script": "podcasts/q-learning-walkthrough-script.json?v=5609a604", "version": "5609a604", "fingerprint": "9f3628c3adf4dda4109ce377a18dffaec9811187c78b3cf9595064790332ad9f", "formatVersion": 1, "totalSecs": 3262},
+    "q-learning.html": {"audio": "podcasts/q-learning-walkthrough.mp3?v=59c338da", "sidecar": "podcasts/q-learning-walkthrough-sidecar.json?v=59c338da", "script": "podcasts/q-learning-walkthrough-script.json?v=59c338da", "version": "59c338da", "fingerprint": "2fa183512788a9edc7efb37fc00ea733f4538a906e89a9bbb54ed248c75deaa1", "formatVersion": 1, "totalSecs": 3262},
     "reinforce.html": {"audio": "podcasts/reinforce-walkthrough.mp3?v=d1fa960f", "sidecar": "podcasts/reinforce-walkthrough-sidecar.json?v=d1fa960f", "script": "podcasts/reinforce-walkthrough-script.json?v=d1fa960f", "version": "d1fa960f", "fingerprint": "b82c665724ce490f8fff529922ccd08ce26405d767e208db717f0c74fb7de813", "formatVersion": 1, "totalSecs": 2810},
     "reward-models.html": {"audio": "podcasts/reward-models-walkthrough.mp3?v=ec8056c7", "sidecar": "podcasts/reward-models-walkthrough-sidecar.json?v=ec8056c7", "script": "podcasts/reward-models-walkthrough-script.json?v=ec8056c7", "version": "ec8056c7", "fingerprint": "62d9d4f878d395f8c750708a7adf75855129148098ed24d5ec27e1dd5a8a455a", "formatVersion": 1, "totalSecs": 1773},
     "rl-alignment.html": {"audio": "podcasts/rl-alignment-walkthrough.mp3?v=e21f96b1", "sidecar": "podcasts/rl-alignment-walkthrough-sidecar.json?v=e21f96b1", "script": "podcasts/rl-alignment-walkthrough-script.json?v=e21f96b1", "version": "e21f96b1", "fingerprint": "58ee8818a2de20689cf7a62bf9599f45bb559c3a2b47b7bcd7ec82f53bb08dc5", "formatVersion": 1, "totalSecs": 2064},
@@ -2646,7 +2646,7 @@
     }
     return null;
   }
-  function scrollToElement(el, noRecheck) {
+  function scrollToElement(el, noRecheck, instant) {
     el = enclosingFigure(el) || el;
     var r = el.getBoundingClientRect();
     var bottom = visibleBottom();
@@ -2668,7 +2668,7 @@
     state.progScroll = true;
     state.scrollGen = (state.scrollGen || 0) + 1;
     var gen = state.scrollGen;
-    window.scrollBy({ top: delta, behavior: reduced ? 'auto' : 'smooth' });
+    window.scrollBy({ top: delta, behavior: (reduced || instant) ? 'auto' : 'smooth' });
     scheduleProgScrollClear(gen);
     /* A layout shift above the page (the top audio row changing
        height while the walkthrough plays) moves the figure between
@@ -2678,22 +2678,50 @@
        covered. The generation guard keeps a newer scroll from
        being re-checked by an older one. */
     if (!noRecheck) {
-      var recheckGen = gen;
-      var recheck = function () {
-        window.removeEventListener('scrollend', recheck);
-        clearTimeout(state.scrollRecheckTimer);
-        if (state.scrollGen !== recheckGen) return;
-        /* The reader may have scrolled away in the meantime; the
-           recheck never drags the page back under them. */
-        if (!state.following) return;
-        var rr = el.getBoundingClientRect();
-        var bb = visibleBottom();
-        var tt = navTop();
-        var covered = (rr.top < tt - 2) || (rr.height <= bb - tt && rr.bottom > bb + 2);
-        if (covered) scrollToElement(el, true);
+      /* A smooth scroll can be cancelled mid-flight by a layout shift
+         above the page (an eq drop closing collapses the card, and
+         scroll anchoring moves the page under the animation). The
+         recheck below used to retry once, smoothly, and never again:
+         if that retry was cancelled too, the page sat wherever the
+         collapse left it until the next segment scrolled. The recheck
+         now retries instantly (an instant jump cannot be cancelled
+         mid-flight) and re-arms itself up to 3 attempts, so the target
+         lands once the shift settles. The generation guard still keeps
+         a stale recheck from firing after a newer scroll, and the
+         following check still never drags the page back under a reader
+         who scrolled away. */
+      var armRecheck = function (attemptsLeft) {
+        var recheckGen = state.scrollGen;
+        var recheck = function () {
+          window.removeEventListener('scrollend', recheck);
+          clearTimeout(state.scrollRecheckTimer);
+          if (state.scrollGen !== recheckGen) return;
+          /* The reader may have scrolled away in the meantime; the
+             recheck never drags the page back under them. */
+          if (!state.following) return;
+          var rr = el.getBoundingClientRect();
+          var bb = visibleBottom();
+          var tt = navTop();
+          var covered = (rr.top < tt - 2) || (rr.height <= bb - tt && rr.bottom > bb + 2);
+          if (covered) scrollToElement(el, true, true);
+          /* Re-arm even when the target reads fine: a layout shift
+             above the page (an eq drop still closing) can move it
+             after this check, and the previous shape stopped watching
+             the moment one check read fine, so a late shift left the
+             target above the viewport until the next segment scrolled.
+             The attempt budget still bounds the watch to three checks. */
+          if (attemptsLeft > 1) armRecheck(attemptsLeft - 1);
+        };
+        if ('onscrollend' in window) window.addEventListener('scrollend', recheck);
+        /* 600 ms, not 1200: the check that reads the walkthrough waits
+           2000 ms after a seek, and a late eq-drop collapse can move the
+           target after the first recheck reads it fine. A 600 ms cadence
+           gets the re-armed check (and its instant retry) in before that
+           read; scrollend still fires the recheck sooner when the smooth
+           scroll settles first. */
+        state.scrollRecheckTimer = setTimeout(recheck, 600);
       };
-      if ('onscrollend' in window) window.addEventListener('scrollend', recheck);
-      state.scrollRecheckTimer = setTimeout(recheck, 1200);
+      armRecheck(3);
     }
   }
 
@@ -3037,6 +3065,20 @@
     setSectionOutline(seg.sectionIndex);
     var unit = resolveSegment(seg);
     if (unit) {
+      /* A segment change can shift layout above the viewport (an eq
+         drop opening or closing, a line's why block expanding) even
+         when the marker stays on the same element and no scroll is
+         issued. Scroll anchoring then moves the page, and that scroll
+         event must read as the program's own, not as the reader
+         scrolling away: a 290 px anchoring jump on a seek killed
+         following outright, and every following-gated scroll after
+         it never ran. Arm the programmatic-scroll guard on every
+         segment change. A real wheel or touch grab still clears it
+         at once through userGrab. */
+      if (changed) {
+        state.progScroll = true;
+        scheduleProgScrollClear(state.scrollGen);
+      }
       /* Group-talk (plan 3.1) is gated ONLY on the sidecar's groupTalk
          field: five single-line intros share the resolved shape of a
          group-talk unit, so nothing about the resolution may stand in

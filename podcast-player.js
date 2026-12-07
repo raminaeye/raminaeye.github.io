@@ -37,7 +37,7 @@
     "rl-policy-gradients.html": "https://notebooklm.google.com/notebook/94392087-6b35-45b5-97b4-da873a929609",
     "q-learning.html": "https://notebooklm.google.com/notebook/120c274d-44f6-4a6f-af5b-c16d5b0176a6",
     "sarsa.html": "https://notebooklm.google.com/notebook/275fdfee-4ac6-495c-b27f-da3d80607300",
-    "reinforce.html": "https://notebooklm.google.com/notebook/75a34471-0b0d-4a3b-b7e8-be738ee7a78e",
+    "reinforce.html": "https://notebooklm.google.com/notebook/5ca46267-a609-41e9-8fb7-5532181bb9bd",
     "actor-critic.html": "https://notebooklm.google.com/notebook/f5841e43-c333-47ee-b692-216461de883e",
     "ppo.html": "https://notebooklm.google.com/notebook/b6b78822-ac10-480e-9012-20821a236444",
     "rl-continuous-actions.html": "https://notebooklm.google.com/notebook/35d2707b-2dae-4cbc-860b-29101ccaa01b",

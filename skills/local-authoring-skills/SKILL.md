@@ -1,0 +1,60 @@
+
+
+# Authoring Skills: Design, Split, Refactor, Audit
+
+Design a workspace skill's structure, and change an existing skill's structure with proof that nothing was lost. This skill governs the structure decision, the routing design, and the refactor protocol.
+Every rule here traces to Anthropic's skill authoring guidance or to a defect found in the paper-deep-dive refactor. The worked example is references/pilot-case-study.md.
+
+## Stop-checks, before any route
+
+- Connector credentials, scaffolding, or auth mechanics are part of the job: stop. Use the bundled `skill_creator` skill (`/opt/muse/skills/custom-connector-setup/templates/skill/SKILL.md`). This skill never restates that territory.
+- The skill under work is mid-flight in live work: stop. Refactor only in a quiet window, and finish before the work resumes. (full text: references/no-loss-refactor.md)
+- A refactor has no trustworthy snapshot of the original: stop. No-loss cannot be proven without one, and the original is never reconstructed from memory or from plan paraphrases.
+
+## Route by task
+
+- **CREATE.** Read references/when-to-split.md, then references/index-and-routing.md, then the creation path in references/no-loss-refactor.md. Design the routes before you write rule text: the failure this prevents is a skill born as one dense file that needs the refactor protocol later.
+- **SPLIT / REFACTOR.** Read references/when-to-split.md first and record the verdict. For a split verdict, read references/index-and-routing.md, then references/no-loss-refactor.md in full, then references/audit-and-tests.md before the swap. The failure this prevents is a rule lost or weakened in transit and discovered by a reader.
+- **AUDIT.** Read references/audit-and-tests.md, then the inventory and discrepancy templates under templates/. Audit only: report verdicts, change nothing. The failure this prevents is the mover grading their own work.
+
+## Always apply, whichever route
+
+1. Measure size in words, never lines. Line counts lie when a file uses long lines. (full text: references/when-to-split.md)
+2. The split decision turns on task structure: three or more task types with materially different rule subsets. Size alone never decides. (full text: references/when-to-split.md)
+3. Never rewrite a working description during a refactor. Byte-identity is an audit check. (full text: references/index-and-routing.md)
+4. References sit exactly one level deep, each linked from this file's pointer list. A reference never routes onward. (full text: references/index-and-routing.md)
+5. Every constant has one definitional home. Every other statement of it is a pointer. (full text: references/index-and-routing.md)
+6. An always-apply one-liner drops no number, comparator, exception, or scope word from its full rule. (full text: references/index-and-routing.md)
+7. Moves are verbatim, by anchored extraction. Nobody retypes or paraphrases rule text in transit. (full text: references/no-loss-refactor.md)
+8. Transforms are enumerated and approved before the move. Anything not on the list is a defect, including helpful furniture. (full text: references/no-loss-refactor.md)
+9. Verify every command, path, and identifier against the real system before use. Never copy one from a plan or another skill. (full text: references/no-loss-refactor.md)
+10. The cold auditor is a gate, not a courtesy. The mover never audits their own move as the only check. (full text: references/no-loss-refactor.md, Roles; enforced at references/audit-and-tests.md, Gates and warnings)
+11. A routed reference left unopened, or opened late, fails the refactor, not the test agent. (full text: references/audit-and-tests.md)
+12. Anything a fixture cannot prove is UNTESTED, named in the report, never rounded up to a pass. (full text: references/audit-and-tests.md)
+13. Default process, for any skills: unless he says something different, search thoroughly with multiple agents first when it is the first time, plan with multiple agents and adversarial review with fix rounds at the default of 10, then implement and review for at least 3 rounds, and communicate with the sessions that own related work without being asked. Full text: local-default-process.
+
+Where things live:
+- Workspace skills: `~/workspace/skills/<name>/`. This skill: `~/workspace/custom-skills/local-authoring-skills/`.
+- Bundled creation basics, scaffolding, and the connector credential flow: `skill_creator` at `/opt/muse/skills/custom-connector-setup/templates/skill/SKILL.md`. Defer to it; never restate it.
+- Worked example: the refactored skill at `~/workspace/custom-skills/local-paper-deep-dive/` and its audit trail at `~/workspace/skill-refactor/paper-deep-dive/audit/` (inventory, discrepancy log D-001 to D-008, sign-off).
+- General verification method (evidence discipline, fixtures): the `testing-craft` skill. This skill's audit protocol assumes it.
+
+## Pointer list
+
+- references/when-to-split.md — read this when you must decide whether a skill splits, stays whole, or gets a metadata fix only.
+- references/index-and-routing.md — read this when you design or rebuild a SKILL.md: index anatomy, routes, the always-apply block, pointers, constants, the description.
+- references/no-loss-refactor.md — read this when you move rule text or create a skill: tiers, the refactor steps, the creation path, script extraction, rollback.
+- references/audit-and-tests.md — read this when you verify a build or a move: the two-pass diff, route tests, controls, gates and warnings, stop rules.
+- references/pilot-case-study.md — read this when you want the evidence behind a rule: the paper-deep-dive refactor, its eight discrepancies, and the fleet exemplars.
+- templates/rule-inventory.md, templates/discrepancy-log.md, templates/sign-off.md, templates/run-log.md, templates/route-test-brief.md — copy the skeleton your step names. Fill the copy; never edit the skeleton in place.
+- scripts/skill-metrics.sh — prints per-file line and word counts, the description character count, and the table-of-contents and one-level-deep checks for a skill directory.
+
+## When something fails
+
+- Preserve the original skill. The snapshot is the rollback; never publish a partial tree over a working skill.
+- Report which step failed (inventory, extraction, audit, test, swap) in plain words, with the evidence.
+- Fix the class, not the instance: when one pointer, compression, or command is defective, sweep every file of the tree for the same defect before closing the fix, and update the audit records in the same pass.
+## Available connectors
+
+Use `muse.connector_search` to find the current connector docs before following
+recovered instructions.

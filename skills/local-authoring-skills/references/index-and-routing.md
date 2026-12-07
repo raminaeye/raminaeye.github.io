@@ -1,0 +1,56 @@
+# Index and Routing
+
+## The slim index, in order
+
+SKILL.md is an index, not a container. Its sections, in this order:
+
+1. Purpose.
+2. Stop-checks.
+3. Routes.
+4. The always-apply block.
+5. Where things live.
+6. The pointer list.
+7. Failure rules, in full text, closing the file.
+
+Rules for the anatomy:
+
+- Purpose is at most two short paragraphs: the outcome the skill produces, and one compressed provenance line with no dates or time-sensitive framing. Time-sensitive text does not belong in a skill body.
+- Stop-checks precede all routes. A global precondition (a freeze, a lock, a safety gate) is printed first, in imperative form.
+- Where things live stays in the index. Paths, tool locations, and worked-evidence pointers are needed by every route, so they never move to a reference.
+- Failure rules close the file in full text: they are short, they bind every route, and the failure moment is the worst time to hunt through references.
+- Index furniture is specified, not improvised. Any new text a refactor adds (purpose lines, route lines, pointer lines) is quoted word for word in the plan and checked character for character in the audit. The pilot removed route-lead sentences and a contents list an implementer had added unapproved (D-004).
+
+## Routes
+
+- One route per task type. Each route is an ordered read list ("read X in full, then Y, then only the topic files the defect touches"), never a menu. Order matters: criteria before artifacts, standard before action.
+- Each route line states the failure it prevents. That reason is what makes an agent follow the route under pressure instead of improvising.
+- Routes chain into verification. A route that changes something ends by running the verify route. A save is never the end of the job.
+- A route's minimum read set must be sufficient on its own. When fresh agents consistently load everything, record it as routing-tuning evidence: the routing wording is too weak, or the routes overlap.
+- Routes name files by path every time. No route depends on a reference pointing onward to another reference.
+
+## The always-apply block
+
+- The block holds only rules that bind every route, each as one line plus a pointer to its full text. Roughly 8 to 14 items is the healthy range; more means rules that belong in a reference are leaking back into the index. The pilot's block has 12.
+- The strict compression test: a one-line compression is legal only if it drops no number, no comparator, no exception, and no scope word from the full rule. The pilot's cold auditor caught a compression that dropped the fix-the-class rule's sweep clause, its checkable mechanism; the clause was restored from the rule's own wording (D-006).
+- The full text of every item exists verbatim at its pointer. The audit confirms each item in both homes. Duplication between the index one-liner and the full text is by design; duplication of full text across two references is not.
+- Pointers name the definitional home first. When a rule is enforced somewhere else, the home comes first and the enforcement location second, labeled as enforcement. A pointer aimed only at the enforcement location is a defect (D-007).
+
+## References, one level deep
+
+- References hold the full rule text for one topic cluster each, roughly one file per route-topic cluster. The pilot landed on six files for four routes.
+- All references link directly from SKILL.md, exactly one level deep. A reference never routes onward: nested references cause partial reads. The single allowed exception is a plain-text "Related:" line that names a file and section as furniture; routed read lists always live in SKILL.md.
+- File anatomy is fixed: `# Title`, one blank line, then the content. No invented lead sentence, no summary at the top.
+- A reference over 100 lines gets a table of contents at the top. Decide this from the staged file's measured size, never from a projection.
+- Every reference appears in the SKILL.md pointer list with a "read this when" line phrased as the agent's situation, not just the file's topic.
+
+## Single-home constants
+
+- During the inventory, build a constants table: every number, threshold, cadence, cap, and exact copy string, each with one definitional home.
+- A constant defined in two places is a defect in the making: the two definitions drift independently. One home keeps the value; every other statement becomes a pointer. The pilot's cadence clause became a pointer to the operations file, where the cadence already lived.
+- A constant stated inside the rules that use it is fine. The anti-pattern is the same constant defined twice in different words.
+
+## The description field
+
+- The description states what the skill does and when to use it, names every task type or route, and carries the specific trigger phrases an agent would match. Be specific and a little pushy; models under-trigger. Hard cap: 1,024 characters.
+- Never rewrite a working description during a refactor. When it already names all task types and triggers, it stays byte-identical, and byte-identity is itself an audit check. Any description edit is a behavior change and needs its own fresh-agent trigger test.
+- No file names, no implementation detail, no dates in the description. File names change in refactors; the description must survive them.

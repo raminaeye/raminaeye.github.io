@@ -1,0 +1,76 @@
+---
+name: local-tutorial-pipeline
+description: 'Run the tutorial build pipeline on raminaeye.github.io from intake to a frozen live page: intake and plan, plan review, build, seven-persona review rounds capped at 40, with the floor at 3 under Rule 2 in local-default-process, fixwaves, push live, walkthrough and NotebookLM handoff, section PDF, and freeze. Use it when starting a new tutorial, planning a restructure, running review rounds, fixing a round''s findings, pushing a page live, placing audio, building a section PDF, or freezing a section. Carries the gates, caps, render-based verification, and push discipline that govern every stage.'
+---
+
+# Tutorial Pipeline: Intake to Frozen Live Page
+
+Take a tutorial topic from intake to a frozen, live page on raminaeye.github.io, with its audio walkthrough, NotebookLM episode (only when generation resumes), and section PDF, following the stages in order. This skill owns the pipeline and the gates. It does not repeat the writing standard; the tutorial-writing skill owns the prose, equations, diagrams, and tools, and the testing-craft skill owns the verification method.
+
+Built from the pipeline document that records the stages, gates, and standing rules paid for by real defects, with stale lines named so a cold agent does not follow them.
+
+## Stop-checks, before any route
+
+- The page or section is frozen: stop. Frozen pages are never re-audited or edited. Only Ramin reporting a problem reopens a section. Check references/freeze.md and the guard before any work.
+- NotebookLM generation is stopped: do not generate a new episode, except the GRPO-chain lift of 2026-11-29 at 19:00 CET (RL Basics and RL Method Families episodes were generated under that resumed scope; the broader queue of 96 is still paused). The queue is paused and the tracking is frozen. Placement of an already-generated episode also waits: it runs only when generation resumes on his explicit order, or inside the lifted GRPO-chain scope, following references/notebooklm-placement.md.
+- A paper-based topic with a freeze in force: stop. Read the freeze state in the paper-deep-dive skill first. While a freeze is in force, do not produce.
+- Before following any cited line in a source, check references/stale-and-missing.md. The stale lines listed there do not govern.
+
+## Routes
+
+- **INTAKE.** Start a new topic and settle its intake note. Read references/start-and-intake.md in full, then references/standing-rules.md. The failure this prevents is planning from snippets instead of sources read first hand, and building a topic that is too big or too small for one page. Items 1 to 12 only.
+- **PLAN.** Write the plan and get it reviewed. Open and read the tutorial-writing skill file in full for the plan and plan-review standard, then read references/plan-and-review.md in full, then references/standing-rules.md for the gates. The failure this prevents is building without an approved plan and without the budget and gates settled. Items 1 to 12, plus items 13, 16 and 49.
+- **BUILD.** Build the page on concepts-sweep. Read references/build.md in full, then open and read the tutorial-writing skill file in full for the writing standard before writing any prose. The failure this prevents is a page that breaks something fixed before, and a build reported as done without rendered evidence. Items 1 to 12, plus items 13 to 81.
+- **REVIEW.** Run the seven-persona review rounds. Read references/review-rounds.md in full, then references/standing-rules.md for the gates (including the First-use gate, which excludes coined words from the first-use list; a coined word on the page is a defect to remove, not a term to introduce; item 29, No invented names, full text in references/rules.md:37), then the testing-craft skill for the method and the role cards. The failure this prevents is a round that is not seven independent reviewers, and a page that ships as converged without a full fresh round finding zero pattern instances. Items 1 to 12, plus items 13 to 81.
+- **FIXWAVE.** Fix a round's findings. Read references/fixwaves.md in full, then references/standing-rules.md. The failure this prevents is a fixwave that introduces a new defect, or fixes one page's instance while the same pattern stands site-wide. Items 1 to 12, plus items 13 to 81.
+- **PUSH.** Push a verified page live. Read references/push-live.md in full. The failure this prevents is a push that rolls the live site back, a push recorded without the live md5 matching, and a landing Ramin is not told about. Items 1 to 12 only.
+- **AUDIO.** Place the walkthrough after the page is final. The NotebookLM episode places only when generation resumes on his explicit order, except the GRPO-chain lift of 2026-11-29 at 19:00 CET (RL Basics and RL Method Families). Read references/walkthrough-handoff.md in full, then references/notebooklm-placement.md, then the items 78 and 79 sections of references/build.md. The podcast-side detail lives in the audio-walkthrough skill and the notebooklm-episodes skill. The pipeline's six gates govern the build; the walkthrough skill's five gates govern the audio. They are different sets. The failure this prevents is audio placed on a page that is not final, and a walkthrough dropped by an ingest that is pushed without the placement guard. Items 1 to 12, plus items 78 and 79.
+- **CLOSEOUT.** Build the section PDF and freeze the section. Read references/section-pdf.md in full, then references/freeze.md. The failure this prevents is a PDF built from a section that does not qualify, and a freeze that lands while in-flight work touches the section's pages. Items 1 to 12 only.
+
+## Always apply
+
+1. Memory-first: search memory with 2 to 3 phrasings before any substantive work, cite the standing rules in the plan, and contradict none. A plan that contradicts a standing rule fails. (references/standing-rules.md, Memory-first)
+2. Render-based verification: verify by rendering in a real browser at 1280, 390 and 360 px, reading visible text cold and viewing screenshots; grep is a secondary sweep only, after the read. A report without rendered evidence is invalid. (references/standing-rules.md, Render-based verification)
+3. No em dashes anywhere, in the page, the plan, the notes, or any message to Ramin. (references/standing-rules.md, No em dashes)
+4. Forty-round cap: review rounds run until a full round finds zero defects, capped at 40 rounds. After each round a fixwave fixes that round's findings and the builder's own render verification is the check; if any persona still withholds after round 40, the fixwave still runs, then the page pushes live under the default push policy and is reported "live, not converged", while going forward to final and freeze waits for Ramin's call. A held tutorial does not block the batch's other tutorials from landing. (references/review-rounds.md, Forty-round cap) The persona rounds run until a full round finds zero defects, capped at 40 rounds, and Rule 2 sets the floor at 3, so at least 3 rounds unless Ramin says different. See Rule 2 in local-default-process for the floor reading and the scope.
+5. Six gates: first-use, examples, concept-before-algorithm, intuition, visual organization, restate. (references/standing-rules.md, Six gates)
+6. Live, not converged: a page that goes live after its cold build reviews is reported as "live, not converged" until a full fresh multi-auditor round finds zero pattern instances anywhere. (references/review-rounds.md, Live not converged)
+7. Placement guard: after every ingest commit, confirm every previously placed walkthrough mp3 is still in the tree before pushing to main; never push an ingest commit whose tree drops a live walkthrough audio. (references/walkthrough-handoff.md, Placement guard)
+8. No-questions order: decide and proceed; report what was decided. Do not put decisions to him as options. (references/standing-rules.md, No-questions order)
+9. Publish more often: verified work goes live in chunks as it lands; a tutorial goes live as soon as its build passes render checks and each fixwave pushes as it lands; clearing all seven personas is no longer the push gate. The review gate scopes to final and freeze, not to push: "goes forward" in the review gate means going forward to final and freeze. Tell him in the website chat as each tutorial is generated and when each one is pushed live. (references/push-live.md, Publish more often)
+10. Walkthrough sync rule: the podcast session builds a tutorial's walkthrough only after the website chat confirms that tutorial final, one by one in GRPO order (defined in the local-audio-walkthrough skill, references/gates-and-plan.md); once a walkthrough exists, that tutorial is not changed again, except by a sweep Ramin orders: the change-type classification governs (a link-only move continues after the fingerprint refresh; a diagram or tool change needs the targeted redo and re-verification; a prose change needs a full rewrite plus a fresh cold audit), and the do-not-change line never blocks a sweep he ordered. A page whose fingerprint moved hides the walkthrough until the fingerprint is refreshed; a rebuild is required only for a prose change, and a diagram or tool change needs only the targeted redo; a stale walkthrough never ships. (references/walkthrough-handoff.md, Walkthrough sync rule)
+11. Generic-fix rule: when he flags one instance, fix the whole class everywhere and add the pattern with his words, date and a test; a fix that covers only the instance that failed is a patch. (references/standing-rules.md, Generic-fix rule)
+12. Freeze stop check: frozen pages are never re-audited or edited; only Ramin reporting a problem reopens a section. (references/freeze.md, Freeze stop check)
+13. Default process, for any skills: unless he says something different, search thoroughly with multiple agents first when it is the first time, plan with multiple agents and adversarial review with fix rounds at the default of 10, then implement and review for at least 3 rounds, and communicate with the sessions that own related work without being asked. Full text: local-default-process.
+Content rules, items 13 to 81: read the range your route names in references/rules.md. (full text: references/rules.md)
+
+## Where things live
+
+- The live site is https://raminaeye.github.io. The build tree is ~/workspace/website-fix/site-concepts-wt on branch concepts-sweep. The live tree is origin/main. The stale checkout at ~/workspace/website-fix/site is the repo root the push worktrees attach to and must not be used for builds.
+- The pipeline document is ~/workspace/website-fix/HOW-TO-BUILD-A-TUTORIAL.md. The pattern register is ~/workspace/website-fix/convergence-patterns.md (P1 to P101). The freeze record is ~/workspace/website-fix/FROZEN-CATEGORIES.md and its guard is ~/workspace/website-fix/check-frozen.py. The category and page lists are ~/workspace/website-fix/category-pages.json (193 pages; key order is not the approved order).
+- The push manifest and log are ~/workspace/website-fix/PUSH-MANIFEST.md and ~/workspace/website-fix/PUSH-LOG.md. The push tool is ~/workspace/custom-connectors/custom.github-pat/bin/gh_push.py. The token lives in the Secure Vault as custom.github-pat.
+- The writing standard is ~/workspace/custom-skills/local-tutorial-writing/SKILL.md. The verification method is ~/workspace/custom-skills/local-testing-craft/SKILL.md. The walkthrough detail is the local-audio-walkthrough skill. The NotebookLM detail is the local-notebooklm-episodes skill. The paper playbook is ~/workspace/custom-skills/local-paper-deep-dive/SKILL.md.
+
+## Pointer list
+
+- references/start-and-intake.md: read this when starting a new topic or settling its intake note.
+- references/plan-and-review.md: open and read the tutorial-writing skill file in full first for the plan and plan-review standard, then read this when writing a plan or running its plan reviews with three cold reviewers (adversarial, default 10 rounds).
+- references/build.md: read this when building a page on concepts-sweep.
+- references/review-rounds.md: read this when running the seven-persona review rounds.
+- references/fixwaves.md: read this when fixing a round's findings.
+- references/push-live.md: read this when pushing a verified page live.
+- references/walkthrough-handoff.md: read this when placing a walkthrough after the page is final.
+- references/notebooklm-placement.md: read this when placing a NotebookLM episode link on the page.
+- references/section-pdf.md: read this when building a section PDF.
+- references/freeze.md: read this when freezing a section or checking whether a page is frozen.
+- references/rules.md: read this when you need a numbered content rule, items 13 to 81; read the range your route names.
+- references/standing-rules.md: read this when you need the full text of a rule that governs every stage.
+- references/stale-and-missing.md: read this when a cited line in a source looks wrong, and before following any line you have not verified.
+
+## Failure rules
+
+- Preserve the original sources. This skill routes the pipeline document; it does not replace it. If this skill and the pipeline document disagree, the pipeline document governs and the disagreement is a defect to report, not a line to follow silently.
+- A stage's gate is a gate. Do not start the next stage until the current stage's gate passes. A plan that contradicts a standing rule fails at plan review and goes back.
+- A fix that breaks something fixed before is a regression and the page does not land until it is fixed.
+- Report a page as built only when its built file exists and rendered. A plan is a plan. A page live after cold build reviews is "live, not converged", never converged.
+- If a referenced file does not exist, stop and report it. Do not invent the missing content. The missing pieces are named in references/stale-and-missing.md.

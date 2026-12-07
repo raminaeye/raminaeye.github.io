@@ -53,7 +53,7 @@
     "rlaif.html": "https://notebook.google.com/notebook/fbb2a9c8-69e8-453a-a99f-0cda9bc50961",
     "dpo.html": "https://notebook.google.com/notebook/003c3d06-a5e3-44fc-8c12-0e8dc8358ea9",
     "double-dqn.html": "https://notebooklm.google.com/notebook/a4ddb347-2453-4ab8-8104-00de3ba69651",
-    "dueling-dqn.html": "https://notebooklm.google.com/notebook/6c2f6981-a337-43b9-8356-5117b8594917",
+    "dueling-dqn.html": "https://notebooklm.google.com/notebook/2fb9c887-0291-4f40-b5ab-8bd410e857ac",
     "grpo.html": "https://notebooklm.google.com/notebook/f314cabd-bdf7-4bc9-9929-8a230dd7d27d",
     "ddpg.html": "https://notebooklm.google.com/notebook/a83e9f7d-2d35-453f-b655-1287cc9cd6a6",
     "ddpg-training.html": "https://notebooklm.google.com/notebook/1e25a78a-04ce-45f7-a52c-54d88e814106",

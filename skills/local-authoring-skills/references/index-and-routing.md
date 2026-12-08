@@ -12,27 +12,29 @@ SKILL.md is an index, not a container. Its sections, in this order:
 6. The pointer list.
 7. Failure rules, in full text, closing the file.
 
+Field order is part of the plan-row format and must stay identical across all plan rows. A flip is a defect even when the content is right.
+
 Rules for the anatomy:
 
 - Purpose is at most two short paragraphs: the outcome the skill produces, and one compressed provenance line with no dates or time-sensitive framing. Time-sensitive text does not belong in a skill body.
 - Stop-checks precede all routes. A global precondition (a freeze, a lock, a safety gate) is printed first, in imperative form.
-- Where things live stays in the index. Paths, tool locations, and worked-evidence pointers are needed by every route, so they never move to a reference.
+- Where things live stays in the index. Paths, tool locations, and worked-evidence pointers are needed by every route, so they never move to a reference. A rule that grants authority to a record gives the record's path in the rule, and one record keeps one name across the skill.
 - Failure rules close the file in full text: they are short, they bind every route, and the failure moment is the worst time to hunt through references.
-- Index furniture is specified, not improvised. Any new text a refactor adds (purpose lines, route lines, pointer lines) is quoted word for word in the plan and checked character for character in the audit. The pilot removed route-lead sentences and a contents list an implementer had added unapproved (D-004).
+- Index furniture is specified, not improvised. Any new text a refactor adds (purpose lines, route lines, pointer lines) is quoted word for word in the plan and checked character for character in the audit. Every term, code, and cited item gets introduced at first use, in the plan as on a page. The pilot removed route-lead sentences and a contents list an implementer had added unapproved (D-004).
 
 ## Routes
 
 - One route per task type. Each route is an ordered read list ("read X in full, then Y, then only the topic files the defect touches"), never a menu. Order matters: criteria before artifacts, standard before action.
 - Each route line states the failure it prevents. That reason is what makes an agent follow the route under pressure instead of improvising.
 - Routes chain into verification. A route that changes something ends by running the verify route. A save is never the end of the job.
-- A route's minimum read set must be sufficient on its own. When fresh agents consistently load everything, record it as routing-tuning evidence: the routing wording is too weak, or the routes overlap.
+- A route's minimum read set must be sufficient on its own. A reviewer tests whether a rule executes by reading the skill alone, not any record outside the skill. A rule that executes only with a record outside the skill open does not execute. When fresh agents consistently load everything, record it as routing-tuning evidence: the routing wording is too weak, or the routes overlap.
 - Routes name files by path every time. No route depends on a reference pointing onward to another reference.
 
 ## The always-apply block
 
 - The block holds only rules that bind every route, each as one line plus a pointer to its full text. Roughly 8 to 14 items is the healthy range; more means rules that belong in a reference are leaking back into the index. The pilot's block has 12.
-- The strict compression test: a one-line compression is legal only if it drops no number, no comparator, no exception, and no scope word from the full rule. The pilot's cold auditor caught a compression that dropped the fix-the-class rule's sweep clause, its checkable mechanism; the clause was restored from the rule's own wording (D-006).
-- The full text of every item exists verbatim at its pointer. The audit confirms each item in both homes. Duplication between the index one-liner and the full text is by design; duplication of full text across two references is not.
+- The strict compression test: a one-line compression is legal only if it drops no number, no comparator, no exception, and no scope word from the full rule. A plan row carries the filed rule whole. Condensing a filed rule into a row drops elements silently, so the row quotes the filed wording in full and the check reads the row against the filed rule. The pilot's cold auditor caught a compression that dropped the fix-the-class rule's sweep clause, its checkable mechanism; the clause was restored from the rule's own wording (D-006).
+- The full text of every item exists verbatim at its pointer. The audit confirms each item in both homes. A size hierarchy reconciles with the legibility floor (the named hierarchy and the 11.6 px effective floor, both defined in the resume skill's thesis-and-diagrams reference), or the size-hierarchy rule states which sizes the floor governs. Duplication between the index one-liner and the full text is by design; duplication of full text across two references is not.
 - Pointers name the definitional home first. When a rule is enforced somewhere else, the home comes first and the enforcement location second, labeled as enforcement. A pointer aimed only at the enforcement location is a defect (D-007).
 
 ## References, one level deep
@@ -45,7 +47,7 @@ Rules for the anatomy:
 
 ## Single-home constants
 
-- During the inventory, build a constants table: every number, threshold, cadence, cap, and exact copy string, each with one definitional home.
+- During the inventory, build a constants table: every number, threshold, cadence, cap, and exact copy string, each with one definitional home. A pricing sentence pins the price or the formula, not just the category. A sentence that says prices are separate with no price anywhere leaves the cost function undetermined.
 - A constant defined in two places is a defect in the making: the two definitions drift independently. One home keeps the value; every other statement becomes a pointer. The pilot's cadence clause became a pointer to the operations file, where the cadence already lived.
 - A constant stated inside the rules that use it is fine. The anti-pattern is the same constant defined twice in different words.
 

@@ -16,7 +16,7 @@ Word budgets are measured by `~/workspace/website-fix/rl-restructure-all/measure
 
 ## Stage 3: plan review by independent reviewers
 
-Multiple agents review the plan cold, with adversarial review and fix rounds at the default of 10 rounds, without reading each other, against the sources. Each files findings. The planner reconciles them into one plan, settling every disagreement against the sources with the evidence named, and records the settlement in a RECONCILIATION.md beside the plan.
+Multiple agents review the plan cold, with adversarial review and fix rounds at the default of 10 rounds, capped at 15 rounds, without reading each other, against the sources. Each files findings. The planner reconciles them into one plan, settling every disagreement against the sources with the evidence named, and records the settlement in a RECONCILIATION.md beside the plan.
 
 Input: the plan file and the canonical sources it cites.
 

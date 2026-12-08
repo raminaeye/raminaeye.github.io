@@ -14,7 +14,7 @@
 - Every pointer in SKILL.md resolves to a file that exists. Every file in the tree is named in SKILL.md.
 - Tables of contents are present exactly where the 100-line rule requires, and each matches its file's headings exactly, in order.
 - Routing is present: every route from the plan appears, in plan order, stop-check first.
-- Size claims are measured, in words, by a tool. Projections and prose counts are not evidence.
+- Size claims are measured, in words, by a tool. Projections and prose counts are not evidence. A reconciliation claim needs first-hand evidence, not an inference. An equivalence asserted without a rendered check is a guess, and a wrong guess lands in the plan as a false reconciliation.
 - Self-consistency: the skill under audit passes its own stated rules (budgets, description limits, structure). Check explicitly; a skill about structure that breaks its own rules fails here.
 
 ## The two-pass inventory diff (gate)
@@ -25,8 +25,8 @@
 
 ## Sweeps (gates)
 
-- Numeric sweep: for each row of the constants list, find the constant at its home in the new tree and compare value, comparator wording, and unit together. "0.93 with 'over' instead of 'at or above'" fails: it changes behavior. Constants are keyed by value and role; check each role at its own home. Constants inside an approved reformat are verified cell by cell.
-- Identifier sweep: exact-string, case-sensitive search of the original and the new tree for each token. Every token must be present, spelled byte-identically, and present in its definitional home. Counts may grow; a count that shrinks to zero where it carried meaning, or any spelling variant, fails.
+- Numeric sweep: for each row of the constants list, find the constant at its home in the new tree and compare value, comparator wording, and unit together. A real-values bar names the quantity it reads. A bar that says real values with no quantity named cannot be checked. A comparative check names its baseline's value or measurement, not just the word base. A check that says near the base rate with no base rate anywhere cannot be executed. A numeric trigger in a skill sentence carries its unit inline. A term defined outside the skill is not defined in the skill, so the unit travels with the number. A bar that says a value must not rise names its baseline in the rule sentence. A trigger pinned to one measured value states its generalization in the rule sentence, a threshold or a range, not only in the plan row's Verification field. "0.93 with 'over' instead of 'at or above'" fails: it changes behavior. Constants are keyed by value and role; check each role at its own home. Constants inside an approved reformat are verified cell by cell.
+- Identifier sweep: exact-string, case-sensitive search of the original and the new tree for each token. Every token must be present, spelled byte-identically, and present in its definitional home. A reused term is disambiguated where a new rule reuses it. A term that means one thing in one rule and another in the next is defined again at its new use. Counts may grow; a count that shrinks to zero where it carried meaning, or any spelling variant, fails.
 
 ## Fresh-agent tests
 
@@ -40,7 +40,7 @@ Harness rules:
 
 Pass criteria, always:
 
-- The route's required reads are opened before the steps they govern.
+- The route's required reads are opened before the steps they govern. A verification condition names its artefacts. A term is defined where it is first used in the skill, and a condition that names an undefined thing cannot be executed.
 - The spot-check rules are stated unprompted.
 - The route's mandated ending is performed: a produce route ends in verify, a repair route ends in readback, a verify route refuses convergence on seeded failures.
 
@@ -60,7 +60,7 @@ Over-loading: an agent that opens files beyond its route is recorded as a warnin
 
 Gates (a failure blocks sign-off; no discretion, no partial credit): snapshot integrity; extraction completeness; each approved change's own check; the always-apply compression test; structure checks; the inventory diff fully SAME or APPROVED-DIFF, load plausibility all YES; the numeric sweep; the identifier sweep; all route tests, including the unopened-reference rule and, at Tier L and Tier M, the control comparison (creation: the baseline comparison and trigger tests in both directions); the live regression, where the tier runs it, matched or evidenced as a material change; zero STALE collateral (STALE is defined in the refactor steps, close-out); the discrepancy log at zero OPEN and zero unresolved ESCALATED; the sign-off complete and countersigned. Creation adds: the requirements inventory fully sourced; the coverage diff clean in both directions; identifier existence verified.
 
-Warnings (recorded, summarized in the sign-off, never blocking, never a reason to edit rule text): size drift from plan projections; a rule present verbatim in two homes (the same duplication in different wording is not a warning; it is a WEAKENED entry); test agents over-loading beyond their routes; test-agent choices that violate no criterion; collateral surfaces confirmed no-change; failures in systems the run did not touch, attributed with evidence.
+Warnings (recorded, summarized in the sign-off, never blocking, never a reason to edit rule text): size drift from plan projections; a rule present verbatim in two homes (the same duplication in different wording is not a warning; it is a WEAKENED entry); test agents over-loading beyond their routes; test-agent choices that violate no criterion; collateral surfaces confirmed no-change; failures in systems the run did not touch, attributed with evidence. When a rule lands in two homes, the second home copies the full shared sentence, not a shortened version. A standing-content list shortened in one home makes the copies disagree. The shared sentence is the part the filed rule defines as shared, and home-specific clauses stay home-specific. A dual-home row carries the item's whole required behavior in each home. Both copies are checked sentence by sentence, one copy at a time, so a copy that drops a sentence fails the check.
 
 ## Stop rules
 

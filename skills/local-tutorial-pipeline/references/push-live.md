@@ -6,11 +6,11 @@ Input: the verified page file on `concepts-sweep`.
 
 Output: the live page on origin/main, with `PUSH-MANIFEST.md` "Last pushed" updated and `PUSH-LOG.md` appended.
 
-Gate: the live md5 matches the pushed file's md5 by curl, re-verified against the latest main commit, before the push is recorded. A successful rerun of an older commit's deploy run rolls the live site back to that older tree, so only the deploy run of the current main HEAD is ever rerun, and only with a FULL rerun, never rerun-failed-jobs. A build starts from the live file fetched by curl, never from a worktree copy. A worktree copy goes stale silently after any ingest or push, and pushing a build from it reverts the live file to the superseded copy.
+Gate: the live md5 matches the pushed file's md5 by curl, re-verified against the latest main commit, before the push is recorded. A successful rerun of an older commit's deploy run rolls the live site back to that older tree, so only the deploy run of the current main HEAD is ever rerun, and only with a FULL rerun, never rerun-failed-jobs. A build starts from the live file fetched by curl, never from a worktree copy. A player build must be rebased onto the live player as fetched at push time, not at verification time. Verify the live player md5 right before creating the push worktree, and if it moved since verification, rebuild the rebase. A worktree copy goes stale silently after any ingest or push, and pushing a build from it reverts the live file to the superseded copy.
 
 ## Publish more often
 
-Verified work goes live in chunks as it lands; a tutorial goes live as soon as its build passes render checks and each fixwave pushes as it lands; clearing all seven personas is no longer the push gate. The review gate does not block this push: "goes forward" in the review gate means going forward to final and freeze, not pushing live. There is no exception for a tutorial held after round 40: it pushes live under the default push policy and is reported "live, not converged"; only going forward to final and freeze waits for Ramin's call. Tell him in the website chat as each tutorial is generated and when each one is pushed live.
+Verified work goes live in chunks as it lands; a tutorial goes live as soon as its build passes render checks and each fixwave pushes as it lands; clearing all seven personas is no longer the push gate. The review gate does not block this push: "goes forward" in the review gate means going forward to final and freeze, not pushing live. There is no exception for a tutorial held after round 15: it pushes live under the default push policy and is reported "live, not converged"; only going forward to final and freeze waits for Ramin's call. Tell him in the website chat as each tutorial is generated and when each one is pushed live.
 
 Canonical source: the push discipline in `~/workspace/website-fix/rl-restructure-all/PLAN.md` section 12 and the master plan section 10 (K10). The manifest and log are `~/workspace/website-fix/PUSH-MANIFEST.md` and `~/workspace/website-fix/PUSH-LOG.md`. The per-file branch rows in the manifest name which branch holds the newest version of each file.
 
@@ -30,4 +30,4 @@ The 2-hourly push job is the cron `tutorial-site-2h-push`, whose operative file 
 
 ## Deploy failure mode
 
-The deploy failure mode is a GitHub-side artifact flake ("No artifacts named github-pages were found" while Upload artifact succeeds); it clears on a later FULL rerun.
+The deploy failure mode is a GitHub-side artifact flake ("No artifacts named github-pages were found" while Upload artifact succeeds); it clears on a later FULL rerun. When the deploy step fails, read the check-run annotation for the real message before retrying, and space retries out instead of hammering reruns. The annotations endpoint is the diagnostic route, not the job-log download.

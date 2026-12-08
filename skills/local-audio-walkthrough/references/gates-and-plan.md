@@ -14,7 +14,7 @@ Final is a website-side confirmation, not a local judgment. The website chat con
 
 ## The order
 
-Walkthroughs build in GRPO order, the 18-item build order: the 15-item GRPO chain (RL Basics, RL Method Families, Policy Gradients, Q-Learning, SARSA, DQN, Double DQN, Dueling DQN, REINFORCE, Actor-Critic, PPO, Aligning Language Models with RL, Reward Models, RLHF, GRPO) plus the three post-alignment items Constitutional AI, RLAIF and DPO, slotted between RLHF and GRPO. The full list in build order is: RL Basics, RL Method Families, Policy Gradients, Q-Learning, SARSA, DQN, Double DQN, Dueling DQN, REINFORCE, Actor-Critic, PPO, Aligning Language Models with RL, Reward Models, RLHF, Constitutional AI, RLAIF, DPO, GRPO. This is the one definition of GRPO order used by all three skills. RLAIF waits until the website side reports it final with its live md5; its transcript starts at once then.
+Walkthroughs build in GRPO order, the 18-item build order: the 15-item GRPO chain (RL Basics, RL Method Families, Policy Gradients, Q-Learning, SARSA, DQN, Double DQN, Dueling DQN, REINFORCE, Actor-Critic, PPO, Aligning Language Models with RL, Reward Models, RLHF, GRPO) plus the three post-alignment items Constitutional AI, RLAIF and DPO, slotted between RLHF and GRPO. Transcript prep for the next page overlaps synthesis of the current one: while one page's audio synthesizes, prep the next page's transcript. The full list in build order is: RL Basics, RL Method Families, Policy Gradients, Q-Learning, SARSA, DQN, Double DQN, Dueling DQN, REINFORCE, Actor-Critic, PPO, Aligning Language Models with RL, Reward Models, RLHF, Constitutional AI, RLAIF, DPO, GRPO. This is the one definition of GRPO order used by all three skills. RLAIF waits until the website side reports it final with its live md5; its transcript starts at once then.
 
 Policy Gradients keeps its live walkthrough as built under the old equation rule and is not re-voiced. A re-voice would be a second generation.
 
@@ -32,7 +32,7 @@ The player fixes are part of the foundation, not separate work. The row box, the
 
 ## Why one generation saves tokens
 
-One generation per tutorial, no redo. The foundation proof absorbs the iteration. Later tutorials follow the proven process instead of repeating it. Plan carefully first. Every build is planned, reviewed with adversarial reviews for a default of 10 rounds, then implemented, so the build is right the first time. No NotebookLM work. It is stopped by Ramin's order, so no tokens go to episodes that will be replaced. The player is proven once, on the foundation, instead of being fixed per tutorial.
+One generation per tutorial, no redo. The foundation proof absorbs the iteration. Later tutorials follow the proven process instead of repeating it. Plan carefully first. Every build is planned, reviewed with adversarial reviews for a default of 10 rounds, capped at 15 rounds, then implemented, so the build is right the first time. No NotebookLM work. It is stopped by Ramin's order, so no tokens go to episodes that will be replaced. The player is proven once, on the foundation, instead of being fixed per tutorial.
 
 ## Stale in the program plan, do not read as current
 

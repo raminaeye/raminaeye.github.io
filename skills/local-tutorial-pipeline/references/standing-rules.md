@@ -1,6 +1,6 @@
 # Standing Rules
 
-Each rule names its one canonical home. Do not duplicate the rule text anywhere else; link to the home. This file is the full-text home inside this skill for the always-apply items that point here. The other always-apply items have their full text in their stage reference: forty-round cap and live-not-converged in references/review-rounds.md, placement guard and walkthrough sync rule in references/walkthrough-handoff.md, publish more often in references/push-live.md, freeze stop check in references/freeze.md.
+Each rule names its one canonical home. Do not duplicate the rule text anywhere else; link to the home. This file is the full-text home inside this skill for the always-apply items that point here. The other always-apply items have their full text in their stage reference: fifteen-round cap and live-not-converged in references/review-rounds.md, placement guard and walkthrough sync rule in references/walkthrough-handoff.md, publish more often in references/push-live.md, freeze stop check in references/freeze.md.
 
 ## Memory-first
 

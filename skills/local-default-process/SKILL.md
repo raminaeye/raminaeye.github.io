@@ -18,7 +18,7 @@ Two task types: building a tutorial, and fixing a wrong count in a shared skill.
 
 ## Rule 1: Communicate across sessions
 
-- Send feedback on your own initiative when your own work trips a finding in another session work or in a shared skill. A finding is a concrete defect, contradiction, or missing rule backed by first-hand evidence that changes what the other session should do.
+- Send feedback on your own initiative when your own work trips a finding in another session work or in a shared skill. After every review round, plan or build, each session mines its round's findings for the generic lesson behind each one and sends the parent a short lessons note naming the round, the finding, the generic lesson, and whether it is already a skill rule. The parent verifies each lesson first hand against the live skills and the run log, files the new ones as the next round's items, and plans the amendment. Sessions report lessons. They never file numbers themselves and never edit a skill file. A finding is a concrete defect, contradiction, or missing rule backed by first-hand evidence that changes what the other session should do.
 
 - Send anything another session must act on as a file plus a message naming the file. A handoff alone is not a delivery and a memory entry alone is not a delivery.
 
@@ -30,11 +30,11 @@ Two task types: building a tutorial, and fixing a wrong count in a shared skill.
 
 - Search thoroughly with multiple agents first when the work is first time for any skills. Use at least 2 agents for the search and open the live sources, not search snippets alone.
 
-- Plan with multiple agents and adversarial review. Fix the plan for up to 10 rounds and stop early when a full round finds zero issues.
+- Plan with multiple agents and adversarial review. Fix the plan for up to 10 rounds, capped at 15 rounds, and stop early when a full round finds zero issues. Plan-writing lessons from review rounds go back into how plans are written, per local-authoring-skills.
 
 - Implement the plan and review the work for at least 3 rounds. Run all 3 rounds even when the first round finds zero issues.
 
-- Follow this process unless he says something different. His words govern for that task and the override is recorded with his words and their date.
+- Follow this process unless he says something different. His words govern for that task and the override is recorded with his words and their date. "Wrap up" means finish, not stop. When Ramin says wrap up, drive the work to completion, never read it as a stop, a hold, or a pause.
 
 ## Related skills
 

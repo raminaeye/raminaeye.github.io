@@ -8,7 +8,7 @@ Memory-first is a hard requirement. Before any substantive work, search memory w
 
 ## No questions
 
-Do not wait on him, do not ask him questions, plan carefully and then just do it and push it. Implement the plan and test it. If the audio sounds good and is mostly synced, it is done. Otherwise learn from the mistakes, plan and review with adversarial review rounds at the default of 10, and keep going. Diagnose, fix, re-test and remake on my own. Report results, not permission questions. Do not remake until I know what happened and plan a durable fix.
+Do not wait on him, do not ask him questions, plan carefully and then just do it and push it. Implement the plan and test it. If the audio sounds good and is mostly synced, it is done. Otherwise learn from the mistakes, plan and review with adversarial review rounds at the default of 10, capped at 15 rounds, and keep going. Diagnose, fix, re-test and remake on my own. Report results, not permission questions. Do not remake until I know what happened and plan a durable fix.
 
 ## Style
 

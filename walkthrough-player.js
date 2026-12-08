@@ -76,7 +76,8 @@
     { title: 'Iron Mountain Ascent', file: 'iron-mountain-ascent.mp3' },
     { title: 'Beneath the Frozen Peak', file: 'beneath-the-frozen-peak.mp3' },
     { title: 'Before the Cold Dawn', file: 'before-the-cold-dawn.mp3' },
-    { title: 'Samsung TV Setup Music', file: 'samsung-tv-setup-music.mp3' }
+    { title: 'Samsung TV Setup Music', file: 'samsung-tv-setup-music.mp3' },
+    { title: 'Baryon Mode Kakugo', file: 'boruto-baryon-mode-kakugo.mp3' }
   ];
   /* The default track, Ramin 2026-12-08: Samsung TV Setup Music plays
      when a tutorial loads, unless a saved choice says otherwise. */
@@ -354,7 +355,7 @@
   }
 
   /* The picker sits in the top audio row, after the walkthrough
-     button: a label and a select with No music first, then all ten
+     button: a label and a select with No music first, then all eleven
      tracks by name. No music is a real choice (value -1); the
      default is Samsung TV Setup Music. */
   function showMusicRow(wtSpan) {
@@ -3573,7 +3574,7 @@
     chaptersBtn.appendChild(chFull);
     chaptersBtn.appendChild(chShort);
     chaptersBtn.addEventListener('click', function () { toggleChapters(chaptersBtn); });
-    /* The Music button opens the track picker, with the ten tracks
+    /* The Music button opens the track picker, with the eleven tracks
        and No music, the same list as the top row. Picking a track
        switches the music at once and saves the choice, as
        selectMusic does. The mute toggle lives in the picker, music
@@ -3874,7 +3875,7 @@
     if (firstBtn) firstBtn.focus();
   }
 
-  /* The track picker, opened from the bar's Music button: the ten
+  /* The track picker, opened from the bar's Music button: the eleven
      tracks and No music, the same list as the top row, plus the
      music-only mute toggle. Picking a track switches the music at
      once and saves the choice, as selectMusic does, and closes the

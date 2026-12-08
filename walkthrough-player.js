@@ -57,8 +57,8 @@
   /* Background music, Ramin 2026-11-27: user-selected, behind the
      narration to mask voice artifacts. Volume is a user control: the
      slider runs 0 to 100 and maps to volume 0 to 0.2, default 0.09,
-     always at default speed, loops, music-only mute. The first option plays by
-     default; the choice, the mute and the volume persist across
+     always at default speed, loops, music-only mute. Samsung TV Setup Music
+     plays by default; the choice, the mute and the volume persist across
      sessions like the speed. 2026-12-05, Ramin: about 10% lower,
      0.1 to 0.09 (0.1 times 0.9). Saved volumes from before this cut
      are scaled once at load, marked with r, and saved back, so a
@@ -78,6 +78,9 @@
     { title: 'Before the Cold Dawn', file: 'before-the-cold-dawn.mp3' },
     { title: 'Samsung TV Setup Music', file: 'samsung-tv-setup-music.mp3' }
   ];
+  /* The default track, Ramin 2026-12-08: Samsung TV Setup Music plays
+     when a tutorial loads, unless a saved choice says otherwise. */
+  var MUSIC_DEFAULT_TRACK = 9;
   var WORST_PODCAST = 'Resume podcast (27:55 of 28 min)';
   var WORST_WALKTHROUGH = 'Resume walkthrough (71:55 of 72 min)';
   /* Worst-case label for a part button. The Playing form is the
@@ -212,9 +215,9 @@
 
   function loadMusic() {
     var m = load(MUSIC_KEY);
-    var track = (m && typeof m.t === 'number') ? m.t : 0;
+    var track = (m && typeof m.t === 'number') ? m.t : MUSIC_DEFAULT_TRACK;
     /* -1 is No music: a real choice, not a bad value. */
-    if (track < -1 || track >= MUSIC_TRACKS.length) track = 0;
+    if (track < -1 || track >= MUSIC_TRACKS.length) track = MUSIC_DEFAULT_TRACK;
     /* A saved value from before the volume control has no v, so it
        takes the default. A bad saved value is clamped, never trusted.
        A saved volume from before the 2026-12-05 cut carries no r, so
@@ -353,7 +356,7 @@
   /* The picker sits in the top audio row, after the walkthrough
      button: a label and a select with No music first, then all ten
      tracks by name. No music is a real choice (value -1); the
-     default stays the first track, Gravity of the Bow. */
+     default is Samsung TV Setup Music. */
   function showMusicRow(wtSpan) {
     var row = wtSpan && wtSpan.parentNode;
     if (!row || state.musicSel) return;
@@ -1009,7 +1012,7 @@
     loading: false,
     speed: 1.0,
     musicAudio: null,
-    musicTrack: 0,
+    musicTrack: MUSIC_DEFAULT_TRACK,
     musicMuted: false,
     musicVolume: MUSIC_VOLUME,
     musicSel: null,
@@ -3871,7 +3874,7 @@
     if (firstBtn) firstBtn.focus();
   }
 
-  /* The track picker, opened from the bar's Music button: the nine
+  /* The track picker, opened from the bar's Music button: the ten
      tracks and No music, the same list as the top row, plus the
      music-only mute toggle. Picking a track switches the music at
      once and saves the choice, as selectMusic does, and closes the

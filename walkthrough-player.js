@@ -3276,47 +3276,53 @@
          the line is only pulled back when it has gone fully off
          screen, so a reader who scrolled it partly away is not
          fought on every frame. */
-      if (isGroupTalk) {
-        /* The card, or the line being walked, stays on screen even
-           when following is off: the reader cannot see a line they
-           cannot see. A new group-talk segment always brings its
-           card, or its current line, into view; while it continues,
-           the current target is only pulled back when it has gone
-           fully off screen. */
-        if (changed) scrollToElement(displayUnit.el);
-        else {
-          var cr = displayUnit.el.getBoundingClientRect();
-          if (cr.bottom < 0 || cr.top > visibleBottom()) scrollToElement(displayUnit.el);
-        }
-      } else if (unit.kind === 'equation' && typeof unit.eqLine !== 'undefined') {
-        if (changed) {
-          /* A line with an explanation block of its own is scrolled
-             to the top of the readable area, so the block below it
-             is on screen during the term walk. Leaving the line
-             where it already sits, at the bottom of the screen,
-             would show the previous line's block above it instead. */
-          var why = eqWhyForLine(unit);
-          if (why) {
-            var wr = why.getBoundingClientRect();
-            var lr0 = unit.el.getBoundingClientRect();
-            if (wr.bottom > visibleBottom() || lr0.top > navTop() + 8) scrollToNavTop(unit.el);
-            else scrollToElement(unit.el);
-          } else scrollToElement(unit.el);
-        }
-        else {
-          var lr = unit.el.getBoundingClientRect();
-          if (lr.bottom < 0 || lr.top > visibleBottom()) scrollToElement(unit.el);
+      /* F-1208: while following is off (the reader scrolled away),
+         no segment scrolls the page back, not even a group-talk card
+         or an equation line being walked term by term. The reader
+         comes back with a Play press, a bar tap, or Skip (F-1165).
+         The fully-off-screen pull-back below runs only while
+         following is on, when a layout shift moved the target the
+         reader is following. */
+      if (state.following) {
+        if (isGroupTalk) {
+          /* The card, or the line being walked, stays on screen while
+             the reader is following: a new group-talk segment brings
+             its card, or its current line, into view; while it
+             continues, the current target is only pulled back when it
+             has gone fully off screen. */
+          if (changed) scrollToElement(displayUnit.el);
+          else {
+            var cr = displayUnit.el.getBoundingClientRect();
+            if (cr.bottom < 0 || cr.top > visibleBottom()) scrollToElement(displayUnit.el);
+          }
+        } else if (unit.kind === 'equation' && typeof unit.eqLine !== 'undefined') {
+          if (changed) {
+            /* A line with an explanation block of its own is scrolled
+               to the top of the readable area, so the block below it
+               is on screen during the term walk. Leaving the line
+               where it already sits, at the bottom of the screen,
+               would show the previous line's block above it instead. */
+            var why = eqWhyForLine(unit);
+            if (why) {
+              var wr = why.getBoundingClientRect();
+              var lr0 = unit.el.getBoundingClientRect();
+              if (wr.bottom > visibleBottom() || lr0.top > navTop() + 8) scrollToNavTop(unit.el);
+              else scrollToElement(unit.el);
+            } else scrollToElement(unit.el);
+          }
+          else {
+            var lr = unit.el.getBoundingClientRect();
+            if (lr.bottom < 0 || lr.top > visibleBottom()) scrollToElement(unit.el);
+          }
         }
       }
-      /* Sentence anchors carry the equation-line pull-back rule
-         (plan 3.3): while following is off, the current sentence
-         is pulled back into view only when it has gone fully off
-         screen, so a reader who scrolled it partly away is not
-         fought on every frame. */
-      if (seg.sentenceAnchors && !state.following && state.anchorSeg === seg && state.anchorUnit && state.anchorUnit.range) {
-        var pr = state.anchorUnit.range.getClientRects()[0];
-        if (pr && (pr.bottom < 0 || pr.top > visibleBottom())) scrollRectIntoView(pr);
-      }
+      /* F-1208: no sentence-anchor pull-back while following is off.
+         The old rule pulled the current sentence back whenever it
+         went fully off screen, which is exactly the scroll-back
+         Ramin reported: he scrolled away to look at the figure and
+         the page dragged him back. While following is off the page
+         does not scroll at all; a Play press, a bar tap, or Skip
+         brings the reader back (F-1165). */
       /* A new anchor inside a segment moves the marker to the term,
          figure part, equation line, sentence, or word being named;
          the target is pulled into view when the reader is
@@ -3794,7 +3800,7 @@
       mkBtn('Resume', function () {
         state.tryIt = null;
         showRow3('none');
-        if (state.audio) state.audio.play();
+        if (state.audio) { state.audio.play(); scrollToCurrentSegment(); }
       });
       mkBtn('Skip', function () {
         var p = state.tryIt;
@@ -4333,11 +4339,30 @@
     state.rafId = requestAnimationFrame(rafLoop);
   }
 
+  /* F-1165 (Ramin, 2026-12-08): pressing Play always scrolls to
+     the part being narrated, including when resuming after scrolling
+     away to change the volume. The same return the bar tap performs:
+     restore following and scroll to the marked unit, else the current
+     segment's resolved unit. A Play press is the reader asking to
+     follow again, so it restores following first and then scrolls.
+     This supersedes P34's Play-scroll ban: the later Ramin order
+     wins, and the playScrollEnsure helper P34 names no longer exists
+     in the player. */
+  function scrollToCurrentSegment() {
+    state.following = true;
+    if (state.markedEl) { scrollToElement(state.markedEl); return; }
+    if (state.currentSeg) {
+      var u = resolveSegment(state.currentSeg);
+      if (u && u.el) scrollToElement(u.el);
+    }
+  }
+
   function togglePlay() {
     if (!state.audio) return;
     if (state.audio.paused) {
       if (state.loading) return;
       state.audio.play();
+      scrollToCurrentSegment();
     } else {
       state.audio.pause();
     }
@@ -4432,7 +4457,7 @@
       if (!state.audio) { startWalkthrough(); return; }
       if (state.audio.paused) {
         state.audio.play();
-        if (state.following && state.markedEl) scrollToElement(state.markedEl);
+        scrollToCurrentSegment();
       } else {
         state.audio.pause();
       }
@@ -4481,7 +4506,7 @@
     if (state.audio && state.part === partObj.part) {
       if (state.audio.paused) {
         state.audio.play();
-        if (state.following && state.markedEl) scrollToElement(state.markedEl);
+        scrollToCurrentSegment();
       } else {
         state.audio.pause();
       }

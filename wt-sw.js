@@ -10,8 +10,6 @@ var WT_SW_VERSION = 'wt-sw-3';
 var AUDIO_CACHE = 'wt-audio-v1';
 var STATIC_CACHE = 'wt-static-v1';
 var MUSIC_CACHE = 'wt-music-v1';
-var MUSIC_MAX_FILES = 20;
-var MUSIC_MAX_BYTES = 60 * 1024 * 1024;
 var STATIC_MAX_BYTES = 20 * 1024 * 1024;
 var DB_NAME = 'wt-meta';
 var DB_STORE = 'audio';
@@ -236,41 +234,13 @@ function evictStatic(cache, newUrl, newBytes) {
   }).catch(function () { /* eviction never blocks a put */ });
 }
 
-/* Make room for a new music file of newBytes under newUrl. Music is
-   nine small files, so eviction works off cache insertion order with
-   no IndexedDB: the oldest entry goes first. The music cache is
-   separate from the walkthrough cache, so music never counts toward
-   the 8-walkthrough cap and never evicts a saved walkthrough. */
+/* No limit on downloaded music: never evict a music track. The cache
+   grows until the browser's own storage quota stops it. Ramin
+   2026-12-08: twelve tracks now total about 63 MB, past the old 60 MB
+   cap, so the cap goes, the same as the walkthrough audio cap went on
+   2026-12-01. */
 function evictMusic(cache, newUrl, newBytes) {
-  return cache.keys().then(function (keys) {
-    var entries = [];
-    var total = 0;
-    var seq = Promise.resolve();
-    keys.forEach(function (key) {
-      if (key.url === newUrl) return;
-      seq = seq.then(function () {
-        return cache.match(key);
-      }).then(function (res) {
-        var b = 0;
-        if (res) {
-          var len = res.headers.get('Content-Length');
-          if (len) b = parseInt(len, 10) || 0;
-        }
-        entries.push({ url: key.url, bytes: b });
-        total += b;
-      });
-    });
-    return seq.then(function () {
-      var jobs = [];
-      var k = 0;
-      while ((entries.length >= MUSIC_MAX_FILES || total + newBytes > MUSIC_MAX_BYTES) && k < entries.length) {
-        total -= entries[k].bytes || 0;
-        jobs.push(cache.delete(entries[k].url));
-        k++;
-      }
-      return Promise.all(jobs);
-    });
-  }).catch(function () { /* eviction never blocks a put */ });
+  return Promise.resolve();
 }
 
 /* ---------- cache puts ---------- */

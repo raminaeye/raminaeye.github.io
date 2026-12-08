@@ -57,7 +57,7 @@
   /* Background music, Ramin 2026-11-27: user-selected, behind the
      narration to mask voice artifacts. Volume is a user control: the
      slider runs 0 to 100 and maps to volume 0 to 0.2, default 0.09,
-     always at default speed, loops, music-only mute. Samsung TV Setup Music
+     always at default speed, loops, music-only mute. Setup
      plays by default; the choice, the mute and the volume persist across
      sessions like the speed. 2026-12-05, Ramin: about 10% lower,
      0.1 to 0.09 (0.1 times 0.9). Saved volumes from before this cut
@@ -76,11 +76,12 @@
     { title: 'Iron Mountain Ascent', file: 'iron-mountain-ascent.mp3' },
     { title: 'Beneath the Frozen Peak', file: 'beneath-the-frozen-peak.mp3' },
     { title: 'Before the Cold Dawn', file: 'before-the-cold-dawn.mp3' },
-    { title: 'Samsung TV Setup Music', file: 'samsung-tv-setup-music.mp3' },
-    { title: 'Baryon Mode Kakugo', file: 'boruto-baryon-mode-kakugo.mp3' },
-    { title: 'Interstellar Main Theme', file: 'interstellar-main-theme-extra-extended.mp3' }
+    { title: 'Setup', file: 'setup.mp3' },
+    { title: 'Baryon', file: 'baryon.mp3' },
+    { title: 'Space', file: 'space.mp3' },
+    { title: 'Momo', file: 'momo.mp3' }
   ];
-  /* The default track, Ramin 2026-12-08: Samsung TV Setup Music plays
+  /* The default track, Ramin 2026-12-08: Setup plays
      when a tutorial loads, unless a saved choice says otherwise. */
   var MUSIC_DEFAULT_TRACK = 9;
   var WORST_PODCAST = 'Resume podcast (27:55 of 28 min)';
@@ -356,9 +357,9 @@
   }
 
   /* The picker sits in the top audio row, after the walkthrough
-     button: a label and a select with No music first, then all twelve
+     button: a label and a select with No music first, then all thirteen
      tracks by name. No music is a real choice (value -1); the
-     default is Samsung TV Setup Music. */
+     default is Setup. */
   function showMusicRow(wtSpan) {
     var row = wtSpan && wtSpan.parentNode;
     if (!row || state.musicSel) return;
@@ -3575,7 +3576,7 @@
     chaptersBtn.appendChild(chFull);
     chaptersBtn.appendChild(chShort);
     chaptersBtn.addEventListener('click', function () { toggleChapters(chaptersBtn); });
-    /* The Music button opens the track picker, with the twelve tracks
+    /* The Music button opens the track picker, with the thirteen tracks
        and No music, the same list as the top row. Picking a track
        switches the music at once and saves the choice, as
        selectMusic does. The mute toggle lives in the picker, music
@@ -3876,7 +3877,7 @@
     if (firstBtn) firstBtn.focus();
   }
 
-  /* The track picker, opened from the bar's Music button: the twelve
+  /* The track picker, opened from the bar's Music button: the thirteen
      tracks and No music, the same list as the top row, plus the
      music-only mute toggle. Picking a track switches the music at
      once and saves the choice, as selectMusic does, and closes the

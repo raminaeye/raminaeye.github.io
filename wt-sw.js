@@ -236,7 +236,7 @@ function evictStatic(cache, newUrl, newBytes) {
 
 /* No limit on downloaded music: never evict a music track. The cache
    grows until the browser's own storage quota stops it. Ramin
-   2026-12-08: twelve tracks now total about 63 MB, past the old 60 MB
+   2026-12-08: thirteen tracks now total about 69 MB, past the old 60 MB
    cap, so the cap goes, the same as the walkthrough audio cap went on
    2026-12-01. */
 function evictMusic(cache, newUrl, newBytes) {

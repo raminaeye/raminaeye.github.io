@@ -95,11 +95,11 @@
   var WORST_NOTEBOOKLM = 'Listen on NotebookLM Opens in NotebookLM.';
 
   var CSS =
-    '.pc-row{margin:.5rem 0 .75rem;display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .6rem;color-scheme:light;' +
-    'border:1px solid #1f618d;border-radius:8px;padding:.6rem .7rem;background:#f8f9fa}' +
+    '.pc-row{margin:.5rem 0 .75rem;display:flex;flex-wrap:wrap;align-items:center;gap:.35rem .5rem;color-scheme:light;' +
+    'border:1px solid #1f618d;border-radius:8px;padding:.45rem .55rem;background:#f8f9fa}' +
     '.pc-row>span{display:block;min-width:0}' +
     '.pc-row>span .pc-btn{width:100%}' +
-    '.pc-btn{display:inline-flex;align-items:center;gap:.35em;min-height:44px;padding:.45rem .7rem;' +
+    '.pc-btn{display:inline-flex;align-items:center;gap:.35em;min-height:36px;padding:.35rem .6rem;' +
     'font:inherit;font-size:1rem;line-height:1.2;white-space:normal;max-width:100%;text-align:left;cursor:pointer;' +
     'color:#1f618d;background:#fff;border:1px solid #1f618d;border-radius:8px}' +
     '@media (hover:hover){.pc-btn:hover{background:#eef4f9}}' +
@@ -109,6 +109,10 @@
     '.pc-row audio{width:100%;max-width:560px;height:44px}' +
     '.pc-msg{color:#333}' +
     '@media (max-width:640px){.pc-row{flex-direction:column;align-items:stretch;gap:.35rem .5rem;padding:.45rem .55rem}.pc-row>span{width:100%}.pc-btn{min-height:36px;padding:.35rem .6rem}.wt-part-cover{margin-top:.15rem}.wt-music select{flex:1 1 auto;min-width:0}}' +
+    '@media (max-width:640px){.wt-music select{flex:1 1 0;min-width:0}}' +
+    '@media (min-width:641px){.wt-row-break{flex-basis:100%;height:0}}' +
+    '@media (min-width:641px){[data-wt-span="notebooklm"] .pc-nb{white-space:nowrap}}' +
+    '[data-wt-span="notebooklm"] .pc-msg{display:block;font-size:.85rem;color:#5a6b7a}' +
     '@media print{.pc-row{display:none}.wt-marker{display:none!important}.wt-topic-marker{display:none!important}.wt-section-current{outline:none!important}.wt-bar{display:none!important}.wt-sheet{display:none!important}.wt-panel{display:none!important}}' +
     '.wt-section-current{outline:2px solid #d97706;outline-offset:2px}' +
     '.wt-marker{position:absolute;width:8px;height:8px;pointer-events:none;z-index:54;color:rgba(31,97,141,0.65)}' +
@@ -137,9 +141,9 @@
     '.wt-part-cover{font-size:.85rem;color:#5a6b7a;margin-top:.25rem}' +
     '.wt-music{display:flex;align-items:center;gap:.5rem;min-width:0;flex-wrap:wrap}' +
     '.wt-music label{color:#1f618d;white-space:nowrap}' +
-    '.wt-music select{font:inherit;color:#1f618d;background:#fff;border:1px solid #1f618d;border-radius:8px;padding:.45rem .5rem;min-height:44px;cursor:pointer;max-width:100%}' +
+    '.wt-music select{font:inherit;color:#1f618d;background:#fff;border:1px solid #1f618d;border-radius:8px;padding:.35rem .5rem;min-height:36px;cursor:pointer;max-width:180px}' +
     '.wt-music select:focus-visible{outline:2px solid #1f618d;outline-offset:2px}' +
-    '.wt-music input[type=range]{flex:1 1 100px;min-width:100px;accent-color:#1f618d;cursor:pointer}' +
+    '.wt-music input[type=range]{flex:0 0 64px;min-width:64px;margin:0;accent-color:#1f618d;cursor:pointer}' +
     '.wt-music input[type=range]:focus-visible{outline:2px solid #1f618d;outline-offset:2px}' +
     '.wt-bar-elem{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:30vw}' +
     '.wt-bar-speed{font:inherit;color:#1f618d;background:#fff;border:1px solid #1f618d;border-radius:8px;padding:.35rem .3rem;min-height:36px;cursor:pointer;flex:none}' +
@@ -730,6 +734,12 @@
     else if (anchor) row.appendChild(span);
     else if (wtSpan.nextSibling) row.insertBefore(span, wtSpan.nextSibling);
     else row.appendChild(span);
+    /* Compact card: a zero-height break before the download span puts
+       the action group (Download, NotebookLM) on its own line. */
+    var brk = document.createElement('div');
+    brk.className = 'wt-row-break';
+    brk.setAttribute('data-wt-span', 'break');
+    row.insertBefore(brk, span);
     state.dlBtn = b;
     setDownloadBtn('Download for offline', false);
     refreshDownloadState();

@@ -261,9 +261,29 @@
     var src = musicUrl(state.musicTrack);
     if (!src) return null;
     m.src = src;
-    /* Music failure is silent and never touches the narration: a
-       missing or uncached track offline just means no music. */
-    m.addEventListener('error', function () { /* silent */ });
+    /* Loop safety net, Ramin 2026-12-08: the music must loop over
+       and over. loop is set above, but on some phones the element
+       still stops at the end of a track, so if an ended event
+       arrives the track restarts from the start at once, as long
+       as the narration is playing and the music is not muted. */
+    m.addEventListener('ended', function () {
+      if (state.musicMuted || !state.audio || state.audio.paused || state.audio.ended) return;
+      try { m.currentTime = 0; } catch (e) { /* ignore */ }
+      var q = m.play();
+      if (q && q.catch) q.catch(function () { /* silent */ });
+    });
+    /* A music load failure never touches the narration, but it
+       must not leave the music dead either: retry the load once,
+       then give up silently. */
+    m.addEventListener('error', function () {
+      if (m.__retried) return;
+      m.__retried = true;
+      try { m.load(); } catch (e) { /* ignore */ }
+      if (!state.musicMuted && state.audio && !state.audio.paused && !state.audio.ended) {
+        var q = m.play();
+        if (q && q.catch) q.catch(function () { /* silent */ });
+      }
+    });
     state.musicAudio = m;
     return m;
   }
@@ -272,6 +292,23 @@
      plays and is unmuted, and pauses the moment the narration pauses
      or ends. Called from the narration play, pause and ended
      handlers, so every play path (bar, top button, resume) syncs it. */
+  /* A music play can be refused when it lands after the tap that
+     started the narration has faded, Ramin 2026-12-08: the music
+     then stayed silent until the next pause or play. So a refused
+     play retries on its own a few times while the narration is
+     still playing, instead of giving up silently. */
+  function retryMusicPlay(m, left) {
+    if (left <= 0) return;
+    setTimeout(function () {
+      if (state.musicMuted || !state.audio || state.audio.paused || state.audio.ended) return;
+      if (!state.musicAudio || state.musicAudio !== m) return;
+      if (!m.paused) return;
+      if (m.ended) { try { m.currentTime = 0; } catch (e) { /* ignore */ } }
+      var q = m.play();
+      if (q && q.catch) q.catch(function () { retryMusicPlay(m, left - 1); });
+    }, 1000);
+  }
+
   function syncMusic() {
     var m = state.musicAudio;
     if (!m) {
@@ -287,8 +324,21 @@
       m.pause();
       return;
     }
+    /* A track that reached its end without looping restarts from
+       the start here, so a resume after a pause never finds the
+       music stuck at the end of its file. A failed element is
+       rebuilt, so one bad load cannot silence the music for good. */
+    if (m.error || m.networkState === 3) {
+      state.musicAudio = null;
+      m = createMusicAudio();
+      if (!m) return;
+      m.volume = state.musicVolume;
+    }
+    if (m.ended) {
+      try { m.currentTime = 0; } catch (e) { /* ignore */ }
+    }
     var p = m.play();
-    if (p && p.catch) p.catch(function () { /* autoplay block: the next play gesture retries */ });
+    if (p && p.catch) p.catch(function () { retryMusicPlay(m, 5); });
   }
 
   function selectMusic(i) {
@@ -308,8 +358,18 @@
     var src = musicUrl(i);
     /* No music: stop whatever is playing and play nothing. */
     if (!src) { m.pause(); return; }
-    if (m.src === src) return;
     var wasPlaying = state.audio && !state.audio.paused && !state.musicMuted;
+    /* Re-selecting the track that is already loaded must still
+       restart it when it is paused or ended: returning early here
+       used to leave the music silent after a pause. */
+    if (m.src === src) {
+      if (wasPlaying && (m.paused || m.ended)) {
+        if (m.ended) { try { m.currentTime = 0; } catch (e) { /* ignore */ } }
+        var q = m.play();
+        if (q && q.catch) q.catch(function () { /* silent */ });
+      }
+      return;
+    }
     m.src = src;
     if (wasPlaying) {
       var p = m.play();
@@ -4182,6 +4242,7 @@
     au.addEventListener('playing', function () {
       state.loading = false;
       if (state.barPlay) state.barPlay.textContent = 'Pause';
+      syncMusic();
     });
     au.addEventListener('waiting', function () {
       state.loading = true;

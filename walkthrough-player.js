@@ -75,7 +75,8 @@
     { title: 'The Unyielding Stance', file: 'the-unyielding-stance.mp3' },
     { title: 'Iron Mountain Ascent', file: 'iron-mountain-ascent.mp3' },
     { title: 'Beneath the Frozen Peak', file: 'beneath-the-frozen-peak.mp3' },
-    { title: 'Before the Cold Dawn', file: 'before-the-cold-dawn.mp3' }
+    { title: 'Before the Cold Dawn', file: 'before-the-cold-dawn.mp3' },
+    { title: 'Samsung TV Setup Music', file: 'samsung-tv-setup-music.mp3' }
   ];
   var WORST_PODCAST = 'Resume podcast (27:55 of 28 min)';
   var WORST_WALKTHROUGH = 'Resume walkthrough (71:55 of 72 min)';
@@ -350,7 +351,7 @@
   }
 
   /* The picker sits in the top audio row, after the walkthrough
-     button: a label and a select with No music first, then all nine
+     button: a label and a select with No music first, then all ten
      tracks by name. No music is a real choice (value -1); the
      default stays the first track, Gravity of the Bow. */
   function showMusicRow(wtSpan) {
@@ -3569,7 +3570,7 @@
     chaptersBtn.appendChild(chFull);
     chaptersBtn.appendChild(chShort);
     chaptersBtn.addEventListener('click', function () { toggleChapters(chaptersBtn); });
-    /* The Music button opens the track picker, with the nine tracks
+    /* The Music button opens the track picker, with the ten tracks
        and No music, the same list as the top row. Picking a track
        switches the music at once and saves the choice, as
        selectMusic does. The mute toggle lives in the picker, music

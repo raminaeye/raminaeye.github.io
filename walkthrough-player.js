@@ -18,7 +18,7 @@
     "ddpg.html": {"parts": [{"audio": "podcasts/ddpg-part1-walkthrough.mp3?v=63f8a967", "sidecar": "podcasts/ddpg-part1-walkthrough-sidecar.json?v=63f8a967", "script": "podcasts/ddpg-part1-walkthrough-script.json?v=63f8a967", "version": "63f8a967", "fingerprint": "40a2209c6685c0c4b6a640c649f63149220481eae2054f03e1b87850955eb9e2", "formatVersion": 1, "totalSecs": 606, "part": 1, "label": "Part 1"}, {"audio": "podcasts/ddpg-part2-walkthrough.mp3?v=631c18fb", "sidecar": "podcasts/ddpg-part2-walkthrough-sidecar.json?v=631c18fb", "script": "podcasts/ddpg-part2-walkthrough-script.json?v=631c18fb", "version": "631c18fb", "fingerprint": "40a2209c6685c0c4b6a640c649f63149220481eae2054f03e1b87850955eb9e2", "formatVersion": 1, "totalSecs": 507, "part": 2, "label": "Part 2"}, {"audio": "podcasts/ddpg-part3-walkthrough.mp3?v=2c6387c5", "sidecar": "podcasts/ddpg-part3-walkthrough-sidecar.json?v=2c6387c5", "script": "podcasts/ddpg-part3-walkthrough-script.json?v=2c6387c5", "version": "2c6387c5", "fingerprint": "40a2209c6685c0c4b6a640c649f63149220481eae2054f03e1b87850955eb9e2", "formatVersion": 1, "totalSecs": 538, "part": 3, "label": "Part 3"}, {"audio": "podcasts/ddpg-part4-walkthrough.mp3?v=d1fe7f4e", "sidecar": "podcasts/ddpg-part4-walkthrough-sidecar.json?v=d1fe7f4e", "script": "podcasts/ddpg-part4-walkthrough-script.json?v=d1fe7f4e", "version": "d1fe7f4e", "fingerprint": "40a2209c6685c0c4b6a640c649f63149220481eae2054f03e1b87850955eb9e2", "formatVersion": 1, "totalSecs": 614, "part": 4, "label": "Part 4"}, {"audio": "podcasts/ddpg-part5-walkthrough.mp3?v=0c64d6de", "sidecar": "podcasts/ddpg-part5-walkthrough-sidecar.json?v=0c64d6de", "script": "podcasts/ddpg-part5-walkthrough-script.json?v=0c64d6de", "version": "0c64d6de", "fingerprint": "40a2209c6685c0c4b6a640c649f63149220481eae2054f03e1b87850955eb9e2", "formatVersion": 1, "totalSecs": 679, "part": 5, "label": "Part 5"}]},
     "double-dqn.html": {"audio": "podcasts/double-dqn-walkthrough.mp3?v=a9ebe7bf", "sidecar": "podcasts/double-dqn-walkthrough-sidecar.json?v=a9ebe7bf", "script": "podcasts/double-dqn-walkthrough-script.json?v=a9ebe7bf", "version": "a9ebe7bf", "fingerprint": "434f1592b6b68d3257e2c51c700e36e5954545477635469a1bc13a97346ce798", "formatVersion": 1, "totalSecs": 1327},
     "dpo.html": {"audio": "podcasts/dpo-walkthrough.mp3?v=8c153494", "sidecar": "podcasts/dpo-walkthrough-sidecar.json?v=8c153494", "script": "podcasts/dpo-walkthrough-script.json?v=8c153494", "version": "8c153494", "fingerprint": "ecde2fe2a7af80163b8c1fd5b6a0f1a2b59f10366ee1683c55d4a25583c35ec3", "formatVersion": 1, "totalSecs": 2285},
-    "dqn.html": {"audio": "podcasts/dqn-walkthrough.mp3?v=03ab5c6f", "sidecar": "podcasts/dqn-walkthrough-sidecar.json?v=03ab5c6f", "script": "podcasts/dqn-walkthrough-script.json?v=03ab5c6f", "version": "03ab5c6f", "fingerprint": "0293b9be05bfca314c486454227a0e3edd5012430cb5356adf897708bf3d0b15", "formatVersion": 1, "totalSecs": 1428},
+    "dqn.html": {"audio": "podcasts/dqn-walkthrough.mp3?v=03ab5c6f", "sidecar": "podcasts/dqn-walkthrough-sidecar.json?v=03ab5c6f", "script": "podcasts/dqn-walkthrough-script.json?v=03ab5c6f", "version": "03ab5c6f", "fingerprint": "6cef53357881f52b385fc58b1c7293d51ac30bacc2a35971d8b51521b1958b11", "formatVersion": 1, "totalSecs": 1428},
     "dreamer.html": {"audio": "podcasts/dreamer-walkthrough.mp3?v=d8ff3d87", "sidecar": "podcasts/dreamer-walkthrough-sidecar.json?v=d8ff3d87", "script": "podcasts/dreamer-walkthrough-script.json?v=d8ff3d87", "version": "d8ff3d87", "fingerprint": "6eafd927cc4223fa0f1464ade69dfbb19c2a0df533f4cfc2856e7b5f7b3bbf0d", "formatVersion": 1, "totalSecs": 3184},
     "dueling-dqn.html": {"parts": [{"audio": "podcasts/dueling-dqn-part1-walkthrough.mp3?v=b536d01c", "sidecar": "podcasts/dueling-dqn-part1-walkthrough-sidecar.json?v=b536d01c", "script": "podcasts/dueling-dqn-part1-walkthrough-script.json?v=b536d01c", "version": "b536d01c", "fingerprint": "dc9c55c02263de406924f8621f5f290b4cfc8365aff440a1f9a3021ff6afb914", "formatVersion": 1, "totalSecs": 489, "part": 1, "label": "Part 1"}, {"audio": "podcasts/dueling-dqn-part2-walkthrough.mp3?v=a9518358", "sidecar": "podcasts/dueling-dqn-part2-walkthrough-sidecar.json?v=a9518358", "script": "podcasts/dueling-dqn-part2-walkthrough-script.json?v=a9518358", "version": "a9518358", "fingerprint": "dc9c55c02263de406924f8621f5f290b4cfc8365aff440a1f9a3021ff6afb914", "formatVersion": 1, "totalSecs": 599, "part": 2, "label": "Part 2"}, {"audio": "podcasts/dueling-dqn-part3-walkthrough.mp3?v=45e42653", "sidecar": "podcasts/dueling-dqn-part3-walkthrough-sidecar.json?v=45e42653", "script": "podcasts/dueling-dqn-part3-walkthrough-script.json?v=45e42653", "version": "45e42653", "fingerprint": "dc9c55c02263de406924f8621f5f290b4cfc8365aff440a1f9a3021ff6afb914", "formatVersion": 1, "totalSecs": 549, "part": 3, "label": "Part 3"}, {"audio": "podcasts/dueling-dqn-part4-walkthrough.mp3?v=e1d8ca3a", "sidecar": "podcasts/dueling-dqn-part4-walkthrough-sidecar.json?v=e1d8ca3a", "script": "podcasts/dueling-dqn-part4-walkthrough-script.json?v=e1d8ca3a", "version": "e1d8ca3a", "fingerprint": "dc9c55c02263de406924f8621f5f290b4cfc8365aff440a1f9a3021ff6afb914", "formatVersion": 1, "totalSecs": 571, "part": 4, "label": "Part 4"}]},
     "dyna.html": {"audio": "podcasts/dyna-walkthrough.mp3?v=5938b3e2", "sidecar": "podcasts/dyna-walkthrough-sidecar.json?v=5938b3e2", "script": "podcasts/dyna-walkthrough-script.json?v=5938b3e2", "version": "5938b3e2", "fingerprint": "547f831989a97e5ee103f401ce3d3b44502d43f680eed7b9784b7ee3843afb4f", "formatVersion": 1, "totalSecs": 2016},
@@ -30,10 +30,10 @@
     "reward-models.html": {"audio": "podcasts/reward-models-walkthrough.mp3?v=ec8056c7", "sidecar": "podcasts/reward-models-walkthrough-sidecar.json?v=ec8056c7", "script": "podcasts/reward-models-walkthrough-script.json?v=ec8056c7", "version": "ec8056c7", "fingerprint": "62d9d4f878d395f8c750708a7adf75855129148098ed24d5ec27e1dd5a8a455a", "formatVersion": 1, "totalSecs": 1773},
     "rl-alignment.html": {"audio": "podcasts/rl-alignment-walkthrough.mp3?v=e21f96b1", "sidecar": "podcasts/rl-alignment-walkthrough-sidecar.json?v=e21f96b1", "script": "podcasts/rl-alignment-walkthrough-script.json?v=e21f96b1", "version": "e21f96b1", "fingerprint": "58ee8818a2de20689cf7a62bf9599f45bb559c3a2b47b7bcd7ec82f53bb08dc5", "formatVersion": 1, "totalSecs": 2064},
     "rl-continuous-actions.html": {"audio": "podcasts/rl-continuous-actions-walkthrough.mp3?v=bb696f2b", "sidecar": "podcasts/rl-continuous-actions-walkthrough-sidecar.json?v=bb696f2b", "script": "podcasts/rl-continuous-actions-walkthrough-script.json?v=bb696f2b", "version": "bb696f2b", "fingerprint": "f2c6d0933824a90c39296b375ada55cad62b02aa8fa94a957febc0de87434b3a", "formatVersion": 1, "totalSecs": 962},
-    "rl-methods.html": {"audio": "podcasts/rl-methods-walkthrough.mp3?v=1d66ea20", "sidecar": "podcasts/rl-methods-walkthrough-sidecar.json?v=1d66ea20", "script": "podcasts/rl-methods-walkthrough-script.json?v=1d66ea20", "version": "1d66ea20", "fingerprint": "3d2973c4334acd1b22194453c5b1c70d162234b6bc4858f11dbfe7493470cb8b", "formatVersion": 1, "totalSecs": 2702},
+    "rl-methods.html": {"audio": "podcasts/rl-methods-walkthrough.mp3?v=1d66ea20", "sidecar": "podcasts/rl-methods-walkthrough-sidecar.json?v=1d66ea20", "script": "podcasts/rl-methods-walkthrough-script.json?v=1d66ea20", "version": "1d66ea20", "fingerprint": "9cfd69c386728c428629fda6e0ea7be0b60219a044070ce4b82c7a1ecf621404", "formatVersion": 1, "totalSecs": 2702},
     "rl-model-based.html": {"audio": "podcasts/rl-model-based-walkthrough.mp3?v=211101f0", "sidecar": "podcasts/rl-model-based-walkthrough-sidecar.json?v=211101f0", "script": "podcasts/rl-model-based-walkthrough-script.json?v=211101f0", "version": "211101f0", "fingerprint": "88ccd1a868ddb4bd0aea291399605727f27d585a3916e01082d7de95bf9e7956", "formatVersion": 1, "totalSecs": 1565},
     "rl-policy-gradients.html": {"parts": [{"audio": "podcasts/rl-policy-gradients-part1-walkthrough.mp3?v=13199474", "sidecar": "podcasts/rl-policy-gradients-part1-walkthrough-sidecar.json?v=13199474", "script": "podcasts/rl-policy-gradients-part1-walkthrough-script.json?v=13199474", "version": "13199474", "fingerprint": "b439feae82f098e188202276feac1bc81d060442f6685095f089c48a342e2454", "formatVersion": 1, "totalSecs": 715, "part": 1, "label": "Part 1"}, {"audio": "podcasts/rl-policy-gradients-part2-walkthrough.mp3?v=57b22e2c", "sidecar": "podcasts/rl-policy-gradients-part2-walkthrough-sidecar.json?v=57b22e2c", "script": "podcasts/rl-policy-gradients-part2-walkthrough-script.json?v=57b22e2c", "version": "57b22e2c", "fingerprint": "b439feae82f098e188202276feac1bc81d060442f6685095f089c48a342e2454", "formatVersion": 1, "totalSecs": 654, "part": 2, "label": "Part 2"}, {"audio": "podcasts/rl-policy-gradients-part3-walkthrough.mp3?v=01eb0dcd", "sidecar": "podcasts/rl-policy-gradients-part3-walkthrough-sidecar.json?v=01eb0dcd", "script": "podcasts/rl-policy-gradients-part3-walkthrough-script.json?v=01eb0dcd", "version": "01eb0dcd", "fingerprint": "b439feae82f098e188202276feac1bc81d060442f6685095f089c48a342e2454", "formatVersion": 1, "totalSecs": 645, "part": 3, "label": "Part 3"}, {"audio": "podcasts/rl-policy-gradients-part4-walkthrough.mp3?v=345b06a3", "sidecar": "podcasts/rl-policy-gradients-part4-walkthrough-sidecar.json?v=345b06a3", "script": "podcasts/rl-policy-gradients-part4-walkthrough-script.json?v=345b06a3", "version": "345b06a3", "fingerprint": "b439feae82f098e188202276feac1bc81d060442f6685095f089c48a342e2454", "formatVersion": 1, "totalSecs": 566, "part": 4, "label": "Part 4"}, {"audio": "podcasts/rl-policy-gradients-part5-walkthrough.mp3?v=0b915bd1", "sidecar": "podcasts/rl-policy-gradients-part5-walkthrough-sidecar.json?v=0b915bd1", "script": "podcasts/rl-policy-gradients-part5-walkthrough-script.json?v=0b915bd1", "version": "0b915bd1", "fingerprint": "b439feae82f098e188202276feac1bc81d060442f6685095f089c48a342e2454", "formatVersion": 1, "totalSecs": 526, "part": 5, "label": "Part 5"}, {"audio": "podcasts/rl-policy-gradients-part6-walkthrough.mp3?v=d19db464", "sidecar": "podcasts/rl-policy-gradients-part6-walkthrough-sidecar.json?v=d19db464", "script": "podcasts/rl-policy-gradients-part6-walkthrough-script.json?v=d19db464", "version": "d19db464", "fingerprint": "b439feae82f098e188202276feac1bc81d060442f6685095f089c48a342e2454", "formatVersion": 1, "totalSecs": 574, "part": 6, "label": "Part 6"}]},
-    "rl.html": {"parts": [{"audio": "podcasts/rl-part1-walkthrough.mp3?v=cc78036e", "sidecar": "podcasts/rl-part1-walkthrough-sidecar.json?v=cc78036e", "script": "podcasts/rl-part1-walkthrough-script.json?v=cc78036e", "version": "cc78036e", "fingerprint": "b9c11f82671c7cc64bf78580059cdafaf6214e9634680f41d62c3aedb271a010", "formatVersion": 1, "totalSecs": 2182, "part": 1, "label": "Part 1"}, {"audio": "podcasts/rl-part2-walkthrough.mp3?v=50c59472", "sidecar": "podcasts/rl-part2-walkthrough-sidecar.json?v=50c59472", "script": "podcasts/rl-part2-walkthrough-script.json?v=50c59472", "version": "50c59472", "fingerprint": "b9c11f82671c7cc64bf78580059cdafaf6214e9634680f41d62c3aedb271a010", "formatVersion": 1, "totalSecs": 1802, "part": 2, "label": "Part 2"}]},
+    "rl.html": {"parts": [{"audio": "podcasts/rl-part1-walkthrough.mp3?v=cc78036e", "sidecar": "podcasts/rl-part1-walkthrough-sidecar.json?v=cc78036e", "script": "podcasts/rl-part1-walkthrough-script.json?v=cc78036e", "version": "cc78036e", "fingerprint": "ecac61e33991cb6871f608dc4f00f1a8ab989f22c80fc6f5689e75b2fa3e7839", "formatVersion": 1, "totalSecs": 2182, "part": 1, "label": "Part 1"}, {"audio": "podcasts/rl-part2-walkthrough.mp3?v=50c59472", "sidecar": "podcasts/rl-part2-walkthrough-sidecar.json?v=50c59472", "script": "podcasts/rl-part2-walkthrough-script.json?v=50c59472", "version": "50c59472", "fingerprint": "ecac61e33991cb6871f608dc4f00f1a8ab989f22c80fc6f5689e75b2fa3e7839", "formatVersion": 1, "totalSecs": 1802, "part": 2, "label": "Part 2"}]},
     "rlaif.html": {"audio": "podcasts/rlaif-walkthrough.mp3?v=35431a07", "sidecar": "podcasts/rlaif-walkthrough-sidecar.json?v=35431a07", "script": "podcasts/rlaif-walkthrough-script.json?v=35431a07", "version": "35431a07", "fingerprint": "8bef29f42464b1665d39349f4dec212059bba9d5d62ef81012c953e476f9e3c1", "formatVersion": 1, "totalSecs": 1864},
     "rlhf.html": {"audio": "podcasts/rlhf-walkthrough.mp3?v=3f4c4ede", "sidecar": "podcasts/rlhf-walkthrough-sidecar.json?v=3f4c4ede", "script": "podcasts/rlhf-walkthrough-script.json?v=3f4c4ede", "version": "3f4c4ede", "fingerprint": "bc7bcefd4fbbec9636603eac17642b91e0a3bb6b702c1ad5e26ebc15202c275f", "formatVersion": 1, "totalSecs": 2501},
     "sac.html": {"audio": "podcasts/sac-walkthrough.mp3?v=70eef13d", "sidecar": "podcasts/sac-walkthrough-sidecar.json?v=70eef13d", "script": "podcasts/sac-walkthrough-script.json?v=70eef13d", "version": "70eef13d", "fingerprint": "71cde0dcb9cd937b60441a50064c24d536732cd8880c77d8e3b60350f85ab0b3", "formatVersion": 1, "totalSecs": 3925},
@@ -745,20 +745,31 @@
     refreshDownloadState();
   }
 
-  function svgTriangle() {
+  /* The main marker's triangle in three orientations: 'right' is the
+     Play-button icon (unchanged path, the default), 'up' points up
+     from below its target, 'down' points down from above it. The
+     10x10 viewBox renders at 8px, so the tip sits 2px from the
+     target edge in either vertical orientation. */
+  var TRIANGLE_PATHS = {
+    right: 'M1 0.5 L9.5 5 L1 9.5 Z',
+    up: 'M1 9.5 L5 0.5 L9 9.5 Z',
+    down: 'M1 0.5 L5 9.5 L9 0.5 Z'
+  };
+
+  function svgTriangle(orientation) {
     var ns = 'http://www.w3.org/2000/svg';
     var s = document.createElementNS(ns, 'svg');
     s.setAttribute('viewBox', '0 0 10 10');
     s.setAttribute('aria-hidden', 'true');
     s.setAttribute('focusable', 'false');
     var p = document.createElementNS(ns, 'path');
-    p.setAttribute('d', 'M1 0.5 L9.5 5 L1 9.5 Z');
+    p.setAttribute('d', TRIANGLE_PATHS[orientation] || TRIANGLE_PATHS.right);
     p.setAttribute('style', 'fill:currentColor');
     s.appendChild(p);
     return s;
   }
 
-  function svgPlay() { return svgTriangle(); }
+  function svgPlay() { return svgTriangle('right'); }
 
   function button(text, withIcon) {
     var b = document.createElement('button');
@@ -2212,6 +2223,7 @@
       state.markedEl = null;
     }
     if (state.resizeObs) { state.resizeObs.disconnect(); state.resizeObs = null; }
+    state.markedLinesRegion = false;
     /* The second marker clears whenever the main marker clears:
        part switch, audio end, seek, chapter jump, teardown. The
        caller re-shows it in the same pass when the new segment
@@ -2219,31 +2231,104 @@
     hideTopicMarker();
   }
 
-  /* The marker box for a target rect: 18px left of the rect (or 26px
-     above it when the rect is near the left edge), clamped below the
-     fixed nav and inside the viewport. The second marker (plan 4)
-     uses the same math and centers its ring on this box. */
-  function markerPosForRect(r) {
-    var left, top;
-    if (r.left < 18) {
-      left = r.left + window.scrollX;
-      top = r.top + window.scrollY - 26;
-    } else {
-      left = r.left + window.scrollX - 18;
-      top = r.top + window.scrollY;
+  /* The next element in document order after el: its first child,
+     else its next sibling, else the next sibling of the nearest
+     ancestor that has one. Used by belowClearance so the walk starts
+     at the target instead of scanning the whole document. */
+  function nextInDocOrder(el) {
+    if (!el) return null;
+    if (el.firstElementChild) return el.firstElementChild;
+    var n = el;
+    while (n) {
+      if (n.nextElementSibling) return n.nextElementSibling;
+      n = n.parentElement;
     }
-    /* Keep the marker inside the viewport, not just inside the
-       document: an element at the very top of the screen puts its
-       marker above the screen otherwise. The clamp only applies
-       while the element itself is on screen: an element scrolled
-       far off screen keeps its marker at its own position, and
-       the scroll brings both into view. */
-    /* The marker never hides under the fixed nav either: an element
-       at the top of the readable area keeps its marker below the
-       nav, on the element itself, instead of 26 px above it. */
-    if (r.top >= 0) top = Math.max(window.scrollY + navTop(), top);
-    if (r.left >= 0) left = Math.max(window.scrollX, left);
-    return { left: left, top: top };
+    return null;
+  }
+
+  /* How much room sits below a target rect before the next line or
+     the next element. (a) A multi-line Range: the gap to the
+     Range's own next line. (b) A single-line Range: the block's
+     computed line-height puts the next line at line top +
+     line-height; the guard is that the computed next-line top
+     falls inside the block, otherwise the block ends here and
+     there is no next line in it. Only when the rect is a line
+     inside the block, not the block's own full rect or its last
+     line, does (b) apply. (c) Otherwise the first visible element
+     in document order after the target with non-empty text and a
+     top below the target's bottom (SVG siblings count). Text is
+     read with textContent, never innerText; visibility is rects
+     plus computed display and visibility, never offsetParent.
+     Infinity when nothing sits below. */
+  function belowClearance(r, rects, el) {
+    if (rects && rects.length > 1) return rects[1].top - rects[0].bottom;
+    if (rects && rects.length === 1 && el) {
+      var cs = null;
+      try { cs = window.getComputedStyle(el); } catch (e) { cs = null; }
+      if (cs) {
+        var lh = parseFloat(cs.lineHeight);
+        if (isFinite(lh) && lh > 0) {
+          var br = el.getBoundingClientRect();
+          if (r.bottom < br.bottom - 1) {
+            var nextTop = r.top + lh;
+            if (nextTop <= br.bottom) return nextTop - r.bottom;
+          }
+        }
+      }
+    }
+    if (el) {
+      var n = nextInDocOrder(el);
+      while (n) {
+        if (n.textContent && n.textContent.trim()) {
+          var nr = n.getBoundingClientRect();
+          if (nr && (nr.width || nr.height) && nr.top > r.bottom) {
+            var ncs = null;
+            try { ncs = window.getComputedStyle(n); } catch (e) { ncs = null; }
+            if (!ncs || (ncs.display !== 'none' && ncs.visibility !== 'hidden')) {
+              return nr.top - r.bottom;
+            }
+          }
+        }
+        n = nextInDocOrder(n);
+      }
+    }
+    return Infinity;
+  }
+
+  /* The marker box for a target rect: 8px, centered below the rect,
+     tip up, 2px below the rect's bottom edge. Only where the room
+     below is under 12px (8px marker + 2px gap + 2px margin) does it
+     sit above the rect instead, tip down, 2px above the rect's top
+     edge. The room below is measured per belowClearance: the
+     Range's own next line, the block's computed line-height, or
+     the next visible element. Returns {left, top, orientation} in
+     document coords; orientation is 'up' (below the target) or
+     'down' (above it), and positionMarker sets the triangle path
+     from it on every call, including ResizeObserver re-runs. The
+     second marker (plan 4) uses the same math and centers its ring
+     on this box. */
+  function markerPosForRect(r, rects, el) {
+    var cx = r.left + r.width / 2;
+    var left = cx + window.scrollX - 4;
+    var vw = window.innerWidth || document.documentElement.clientWidth;
+    if (left < window.scrollX) left = window.scrollX;
+    if (left + 8 > window.scrollX + vw) left = window.scrollX + vw - 8;
+    var clearance = belowClearance(r, rects, el);
+    var top, orientation;
+    if (clearance >= 12) {
+      top = r.bottom + window.scrollY + 2;
+      orientation = 'up';
+    } else {
+      top = r.top + window.scrollY - 2 - 8;
+      orientation = 'down';
+      /* Keep the marker out from under the fixed nav: an element at
+         the top of the readable area keeps its marker below the
+         nav. The clamp only applies while the element itself is on
+         screen: an element scrolled far off screen keeps its marker
+         at its own position, and the scroll brings both into view. */
+      if (r.top >= 0) top = Math.max(window.scrollY + navTop(), top);
+    }
+    return { left: left, top: top, orientation: orientation };
   }
 
   function positionMarker() {
@@ -2251,16 +2336,22 @@
     /* A sentence or word anchor marks a Range, not an element: the
        marker sits on the Range's first line rect. When the Range
        has no rect (a hidden ancestor), fall back to the enclosing
-       element's rect, the segment's own target. */
-    var r = null;
-    if (state.markedRange) {
-      var rects = state.markedRange.getClientRects();
+       element's rect, the segment's own target. A card topic marks
+       the card's lines region, computed live here so a drop opening
+       or closing moves the marker with the lines. */
+    var r = null, rects = null;
+    if (state.markedLinesRegion && state.markedEl) r = cardLinesRect(state.markedEl);
+    if (!r && state.markedRange) {
+      rects = state.markedRange.getClientRects();
       if (rects && rects.length) r = rects[0];
     }
     if (!r) r = state.markedEl.getBoundingClientRect();
-    var pos = markerPosForRect(r);
+    var pos = markerPosForRect(r, rects, state.markedEl);
     state.markerEl.style.left = pos.left + 'px';
     state.markerEl.style.top = pos.top + 'px';
+    var want = pos.orientation === 'down' ? TRIANGLE_PATHS.down : TRIANGLE_PATHS.up;
+    var p = state.markerEl.querySelector('path');
+    if (p && p.getAttribute('d') !== want) p.setAttribute('d', want);
   }
 
 
@@ -2498,8 +2589,52 @@
     return null;
   }
 
+  /* The main marker's display unit for a resolved topicAnchor: the
+     topic target itself, so the triangle moves to the topic too.
+     term: the [data-k] span (updateActiveTerm highlights it). part:
+     the figure-part element. card: the card, with linesRegion so
+     positionMarker sits on the lines region, live. line: the card's
+     line element. sentence/word: the Range in its container. */
+  function topicDisplayUnit(topic, seg) {
+    if (!topic) return null;
+    if (topic.kind === 'term') return { kind: 'term', el: topic.el, section: seg.sectionIndex };
+    if (topic.kind === 'part') return { kind: 'figure-part', el: topic.el, section: seg.sectionIndex };
+    if (topic.kind === 'card') return { kind: 'card', el: topic.el, cardId: topic.cardId, section: seg.sectionIndex, linesRegion: true };
+    if (topic.kind === 'line') return { kind: 'line', el: topic.el, cardId: topic.cardId, section: seg.sectionIndex };
+    if (topic.range) return { kind: topic.kind, el: topic.container, range: topic.range, section: seg.sectionIndex };
+    return null;
+  }
+
+  /* The union of a card's display-line rects, live at each call:
+     the lines region the card marker (main and ring) sits on for a
+     card topic. Null when the card has no visible line. */
+  function cardLinesRect(cardEl) {
+    if (!cardEl || !cardEl.querySelectorAll) return null;
+    var lines = cardEl.querySelectorAll('.eq-line');
+    var u = null;
+    for (var i = 0; i < lines.length; i++) {
+      var r = lines[i].getBoundingClientRect();
+      if (!r.width && !r.height) continue;
+      if (!u) u = { left: r.left, top: r.top, right: r.right, bottom: r.bottom };
+      else {
+        if (r.left < u.left) u.left = r.left;
+        if (r.top < u.top) u.top = r.top;
+        if (r.right > u.right) u.right = r.right;
+        if (r.bottom > u.bottom) u.bottom = r.bottom;
+      }
+    }
+    if (!u) return null;
+    u.width = u.right - u.left;
+    u.height = u.bottom - u.top;
+    return u;
+  }
+
   function topicRectFor(topic) {
     if (!topic) return null;
+    if (topic.kind === 'card') {
+      var lr = cardLinesRect(topic.el);
+      if (lr) return lr;
+    }
     if (topic.range) {
       var rs = topic.range.getClientRects();
       if (rs && rs.length) return rs[0];
@@ -2516,9 +2651,13 @@
      when both target the same element. */
   function positionTopicMarker() {
     if (!state.topicEl || !state.topicTarget) return;
-    var r = topicRectFor(state.topicTarget);
+    var topic = state.topicTarget;
+    var r = topicRectFor(topic);
     if (!r) return;
-    var pos = markerPosForRect(r);
+    var rects = null, el = null;
+    if (topic.range) { rects = topic.range.getClientRects(); el = topic.container; }
+    else el = topic.el;
+    var pos = markerPosForRect(r, rects, el);
     state.topicEl.style.left = (pos.left - 2) + 'px';
     state.topicEl.style.top = (pos.top - 2) + 'px';
   }
@@ -2609,6 +2748,7 @@
        element anchor clears any Range from a previous sentence. */
     if (state.markedEl === unit.el && state.markerEl) {
       state.markedRange = unit.range || null;
+      state.markedLinesRegion = !!unit.linesRegion;
       positionMarker();
       return;
     }
@@ -2621,6 +2761,7 @@
     state.markerEl = m;
     state.markedEl = unit.el;
     state.markedRange = unit.range || null;
+    state.markedLinesRegion = !!unit.linesRegion;
     unit.el.setAttribute('aria-current', 'true');
     positionMarker();
     if ('ResizeObserver' in window) {
@@ -2953,6 +3094,67 @@
      here, never to the wrong element. A segment carries at most one
      anchor list: no merge of termAnchors and sentenceAnchors is built
      (plan 3.2, future work). */
+  /* F-1254 / F-1314: within the sentence the narration is on, the
+     marker also steps to each intonation-break punctuation mark as it
+     is reached: comma, semicolon, colon, any stopper where the English
+     intonation pauses. The marks are enumerated from the sentence's
+     own text (positions from the DOM); each mark's time is its exact
+     punctAnchors time [{sentence, punct, t}] when the sidecar carries
+     one, else its exact commaAnchors time [{sentence, comma, t}] for
+     commas (the F-1254 data shape), else its character-fraction
+     interpolation across the sentence window (this sentence's anchor
+     time to the next anchor's time, or the segment's end for the last
+     sentence). The anchor Range covers the mark character itself.
+     Returns null when no mark in this sentence has been reached yet.
+     Only sentence-level walking steps to punctuation; a word anchor
+     names a word, not a mark. */
+  function punctAnchorFor(seg, map, pick, idx, tIn) {
+    var b = map.bounds[pick.sentence - 1];
+    if (!b) return null;
+    var sentText = map.text.slice(b.start, b.end);
+    var puncts = [];
+    var commaNo = 0;
+    for (var i = 0; i < sentText.length; i++) {
+      var ch0 = sentText[i];
+      if (ch0 === ',' || ch0 === ';' || ch0 === ':') {
+        if (ch0 === ',') commaNo++;
+        puncts.push({ offset: i, mark: ch0, commaNo: ch0 === ',' ? commaNo : 0 });
+      }
+    }
+    if (!puncts.length) return null;
+    var anchors = seg.sentenceAnchors;
+    var nextT = (idx + 1 < anchors.length) ? anchors[idx + 1].t : seg.durationSeconds;
+    if (typeof nextT !== 'number' || nextT <= pick.t) return null;
+    var exactPunct = seg.punctAnchors || null;
+    var exactComma = seg.commaAnchors || null;
+    var best = null;
+    for (var c = 0; c < puncts.length; c++) {
+      var ct = null;
+      if (exactPunct) {
+        for (var e = 0; e < exactPunct.length; e++) {
+          if (exactPunct[e].sentence === pick.sentence && exactPunct[e].punct === c + 1) { ct = exactPunct[e].t; break; }
+        }
+      }
+      if (ct === null && exactComma && puncts[c].mark === ',') {
+        for (var e2 = 0; e2 < exactComma.length; e2++) {
+          if (exactComma[e2].sentence === pick.sentence && exactComma[e2].comma === puncts[c].commaNo) { ct = exactComma[e2].t; break; }
+        }
+      }
+      if (ct === null || typeof ct !== 'number') ct = pick.t + (puncts[c].offset / sentText.length) * (nextT - pick.t);
+      if (ct <= tIn) best = { ordinal: c + 1, offset: puncts[c].offset };
+    }
+    if (!best) return null;
+    var abs = b.start + best.offset;
+    var ch = map.chars[abs];
+    if (!ch) return null;
+    var range = document.createRange();
+    try {
+      range.setStart(ch.n, ch.o);
+      range.setEnd(ch.n, ch.o + 1);
+    } catch (err) { return null; }
+    return { ordinal: best.ordinal, range: range };
+  }
+
   function anchorUnitFor(seg, unit, t) {
     var anchors = seg.termAnchors || seg.sentenceAnchors || seg.partAnchors || seg.lineAnchors;
     if (!anchors || !anchors.length) return null;
@@ -3006,17 +3208,31 @@
          and aria-current stays on the enclosing element. A
          sentence anchor does not set eqt-active: there is no
          .eqt span in prose, and updateActiveTerm only highlights
-         kind 'term' units. */
+         kind 'term' units. F-1254: a sentence-level anchor also
+         steps to each comma inside the sentence as it is reached;
+         the comma's idx is the sentence idx times 10000 plus the
+         comma's ordinal, so each comma step reads as a new anchor
+         and the following scroll pulls the comma into view. */
       var range = sentenceRangeFor(unit.el, pick.sentence, pick.word);
       if (!range) return { keep: true };
-      return { unit: { kind: pick.word ? 'word' : 'sentence', el: unit.el, range: range, section: seg.sectionIndex, ordinal: pick.sentence }, idx: idx };
+      if (!pick.word) {
+        var punct = punctAnchorFor(seg, sentenceTextMap(unit.el), pick, idx, tIn);
+        if (punct) return { unit: { kind: 'punct', el: unit.el, range: punct.range, section: seg.sectionIndex, ordinal: pick.sentence }, idx: idx * 10000 + punct.ordinal };
+      }
+      return { unit: { kind: pick.word ? 'word' : 'sentence', el: unit.el, range: range, section: seg.sectionIndex, ordinal: pick.sentence }, idx: idx * 10000 };
     }
     var figEl = null;
     if (unit && unit.kind === 'figure' && unit.el) figEl = unit.el;
     if (!figEl && seg.domId) figEl = document.getElementById(seg.domId);
     if (!figEl && seg.element) figEl = document.getElementById(seg.element);
-    if (!figEl) return { keep: true };
-    var partEl = figEl.querySelector('[id="' + pick.part + '"]');
+    /* F-1262: when the figure-scoped lookup fails, or there is no
+       figure element at all, fall back to the page-unique id, the
+       same fallback topicUnitFor's part branch already carries:
+       the explanation text names a figure part, and the marker
+       targets that part wherever it sits on the page. */
+    var partEl = null;
+    if (figEl) partEl = figEl.querySelector('[id="' + pick.part + '"]');
+    if (!partEl) partEl = document.getElementById(pick.part);
     if (!partEl) return { keep: true };
     return { unit: unitForElement(partEl, 'figure-part', seg.sectionIndex, pick.part), idx: idx };
   }
@@ -3074,6 +3290,36 @@
     }
   }
 
+  /* The demo a unit belongs to: the unit's own element when it is a
+     .demo, else the nearest .demo ancestor, else null. */
+  function demoForUnit(unit) {
+    if (!unit || !unit.el) return null;
+    var el = unit.el;
+    if (el.tagName === 'DIV' && el.classList.contains('demo')) return el;
+    var n = el;
+    while (n && !(n.classList && n.classList.contains('demo'))) n = n.parentNode;
+    return n;
+  }
+
+  /* The demo's tool-segment ordinal for the current segment: the
+     count of earlier tool segments for the same demo in the loaded
+     sidecar, 0-based. A tool segment is one whose resolved unit is
+     a tool or a figure part inside the demo. The demo's wtStep
+     takes that ordinal and shows the stage the narration is on;
+     the player never advances by one blindly, which would fire on
+     the controls tour and on "Step one" and land a stage off. */
+  function toolOrdinal(seg, demoEl) {
+    var segs = (state.sidecar && state.sidecar.segments) || [];
+    var count = 0;
+    for (var i = 0; i < segs.length; i++) {
+      if (segs[i] === seg) break;
+      var u = null;
+      try { u = resolveSegment(segs[i]); } catch (e) { u = null; }
+      if (u && (u.kind === 'tool' || u.kind === 'figure-part') && demoForUnit(u) === demoEl) count++;
+    }
+    return count;
+  }
+
   /* Step the tool once for one narration segment. Called from
      updateForTime on a changed segment whose resolved unit is a tool,
      or a figure part inside a demo. The demo exposes wtStep: advance
@@ -3081,14 +3327,9 @@
      running on its own interval because the reader pressed Play, stop
      that interval first so the narration drives the tool, not the
      clock. A demo with no wtStep is left at rest. */
-  function stepTool(unit) {
+  function stepTool(unit, seg) {
     if (!unit || !unit.el) { stopTool(); return; }
-    var demoEl = unit.el;
-    if (unit.el.tagName !== 'DIV' || !unit.el.classList.contains('demo')) {
-      var n = unit.el;
-      while (n && !(n.classList && n.classList.contains('demo'))) n = n.parentNode;
-      demoEl = n;
-    }
+    var demoEl = demoForUnit(unit);
     if (!demoEl) { stopTool(); return; }
     if (state.toolDemo && state.toolDemo !== demoEl) stopTool();
     if (typeof demoEl.wtStep !== 'function') return;
@@ -3098,7 +3339,7 @@
     if (btn && toolIsPlaying(btn)) {
       try { btn.click(); } catch (e) { /* the interval keeps running */ }
     }
-    try { demoEl.wtStep(); } catch (e) { /* the demo stays at rest */ }
+    try { demoEl.wtStep(toolOrdinal(seg, demoEl)); } catch (e) { /* the demo stays at rest */ }
   }
 
   function activateEqLine(unit) {
@@ -3239,17 +3480,22 @@
             state.anchorIdx = -1;
             state.anchorUnit = null;
           }
-        } else if (seg.topicAnchor && state.anchorUnit) {
+        } else if (seg.topicAnchor) {
           /* No anchor data at all on a topic segment: the questioner
              segments carry empty lists and the answer segments carry
              none, and the segment itself names no element (no
              paragraph, no domId, no elementRef), so its own unit is
              the first eq-why in the section, up the page from where
-             the narration was. Keep the previous target; the ring
-             shows the topic. A segment with no topicAnchor still
-             falls through to its own unit below, so a plain prose
-             segment keeps its paragraph marker. */
-          displayUnit = state.anchorUnit;
+             the narration was. When the topic resolves, the main
+             marker moves to the topic target too, through
+             topicDisplayUnit; only when the topic does not resolve
+             does the marker keep the previous anchor target, and
+             the ring shows the topic either way. A segment with no
+             topicAnchor still falls through to its own unit below,
+             so a plain prose segment keeps its paragraph marker. */
+          var topicHere = topicUnitFor(seg, unit);
+          if (topicHere) displayUnit = topicDisplayUnit(topicHere, seg);
+          else if (state.anchorUnit) displayUnit = state.anchorUnit;
         } else {
           state.anchorSeg = null;
           state.anchorIdx = -1;
@@ -3259,7 +3505,7 @@
       var samePara = state.markedEl === displayUnit.el;
       updateActiveTerm(displayUnit);
       if (changed) {
-        if (unit.kind === 'tool' || unit.kind === 'figure-part') stepTool(unit);
+        if (unit.kind === 'tool' || unit.kind === 'figure-part') stepTool(unit, seg);
         else stopTool();
       }
       /* A group-talk segment never activates one line: on a stepped
@@ -3343,10 +3589,44 @@
          discussion is about as well as see it. */
       if (state.barElem) state.barElem.textContent = state.topicTarget ? topicLabelFor(seg, state.topicTarget) : elementNameFor(seg, unit);
     } else {
+      /* F-1282: the topic marker is decoupled from the main unit. A
+         segment whose unit does not resolve still carries its topic:
+         clearMarker hides the ring, so the topic marker runs after
+         it, and when the topic resolves the main marker goes to the
+         topic target too. A segment with no topicAnchor, or one
+         whose topic does not resolve, keeps the cleared marker:
+         there is nothing to point at. */
+      var wasMarkedEl = state.markedEl;
       clearMarker();
-      updateActiveTerm(null);
+      var topicUnit = null;
+      if (seg.topicAnchor) {
+        var topicNull = topicUnitFor(seg, null);
+        if (topicNull) {
+          topicUnit = topicDisplayUnit(topicNull, seg);
+          updateActiveTerm(topicUnit);
+          placeMarker(topicUnit);
+        } else updateActiveTerm(null);
+      } else updateActiveTerm(null);
+      updateTopicMarker(seg, null);
       if (changed) stopTool();
-      if (state.barElem) state.barElem.textContent = '';
+      if (state.barElem) state.barElem.textContent = state.topicTarget ? topicLabelFor(seg, state.topicTarget) : '';
+      /* 3g: a topic segment that resolves null never scrolled, so the
+         ring rendered but the viewport stayed where the last resolved
+         segment left it, and the card-group ring sat 7000 px above
+         it. When the topic starts, scroll to the topic target: the
+         marker and the ring are only useful if the reader can see
+         them. Mirrors the following scroll in the resolved branch.
+         F-1208: while following is off, nothing scrolls the page
+         back, not even a topic card; the reader comes back with a
+         Play press, a bar tap, or Skip. */
+      if (topicUnit && changed && state.following) {
+        if (wasMarkedEl !== topicUnit.el) {
+          if (topicUnit.range) {
+            var tr = topicUnit.range.getClientRects()[0];
+            if (tr) scrollRectIntoView(tr);
+          } else scrollToElement(topicUnit.el);
+        }
+      }
     }
     updateChapterDisplay(t);
     if (state.transcriptPanel && state.transcriptPanel.parentNode) renderTranscriptSection(seg.sectionIndex, seg);

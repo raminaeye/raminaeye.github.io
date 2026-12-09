@@ -421,7 +421,7 @@
      busts the cache; the registry is baked into the script. */
   try {
     var wts = document.createElement('script');
-    wts.src = href('walkthrough-player.js?v=c948a526');
+    wts.src = href('walkthrough-player.js?v=16e3447f');
     wts.async = true;
     (document.head || document.documentElement).appendChild(wts);
   } catch (e) { /* nav keeps working */ }

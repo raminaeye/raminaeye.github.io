@@ -3156,7 +3156,18 @@
   }
 
   function anchorUnitFor(seg, unit, t) {
-    var anchors = seg.termAnchors || seg.sentenceAnchors || seg.partAnchors || seg.lineAnchors;
+    /* F-1325: when the narration reads a text block (an eq-why
+       Intuition, Mathematics or Example block), the marker walks the
+       text sentence by sentence, the way prose segments do. The
+       termAnchors such a segment carries name equation terms the
+       term walk already covered; driving the marker from them sits
+       it on the equation while the text is read. So for a text
+       block the pick ignores termAnchors and uses the sentence
+       anchors; without them the marker falls through to the eq-why
+       div itself, never the equation. Otherwise the old pick order
+       stands, so the term walk still lights each term. */
+    var textBlock = unit && unit.kind === 'eqwhy';
+    var anchors = textBlock ? (seg.sentenceAnchors || seg.partAnchors || seg.lineAnchors) : (seg.termAnchors || seg.sentenceAnchors || seg.partAnchors || seg.lineAnchors);
     if (!anchors || !anchors.length) return null;
     var tIn = t - seg.startSeconds;
     var pick = null, idx = -1;
@@ -3165,7 +3176,13 @@
       else break;
     }
     if (!pick) return null;
-    if (seg.termAnchors) {
+    /* F-1325 (continued): the branch dispatch must agree with the
+       anchor pick above. A text-block segment carries termAnchors
+       alongside its sentence anchors, and the old dispatch sent it
+       down the term branch with a sentence pick (pick.term
+       undefined), so the marker never walked. The term branch runs
+       only when the segment does not read a text block. */
+    if (seg.termAnchors && !textBlock) {
       var cardEl = null;
       if (seg.elementRef && seg.elementRef.card) cardEl = document.getElementById(seg.elementRef.card);
       if (!cardEl && unit && unit.cardDomId) cardEl = document.getElementById(unit.cardDomId);

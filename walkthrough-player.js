@@ -2380,7 +2380,9 @@
   function markerPosForText(r, rects, el) {
     /* F-1535: the triangle sits closer to its target: no gap,
        the tip touches the line's left edge (was 2px back). */
-    var left = r.left + window.scrollX - 8;
+    /* F-1550: further right still: the tip sits 4px into the text
+       (was at the left edge). Ramin: still too far on the left. */
+    var left = r.left + window.scrollX - 4;
     var vw = window.innerWidth || document.documentElement.clientWidth;
     if (left < window.scrollX) left = window.scrollX;
     if (left + 8 > window.scrollX + vw) left = window.scrollX + vw - 8;
@@ -2400,7 +2402,9 @@
        markerPosForRect and are untouched. */
     /* F-1535: a little higher still: 6px above the line-centred
        position (F-1432 raised 4px). */
-    var top = r.top + window.scrollY + Math.max(0, (lineH - 8) / 2) - 6;
+    /* F-1550: a little higher still: 8px above the line-centred
+       position. Ramin: just a little bit higher. */
+    var top = r.top + window.scrollY + Math.max(0, (lineH - 8) / 2) - 8;
     return { left: left, top: top, orientation: 'right' };
   }
 

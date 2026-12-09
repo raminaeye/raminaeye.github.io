@@ -2434,11 +2434,29 @@
       } else {
         top = rs[rs.length - 1].top;
       }
+      /* F-1551 (horizontal): the marker goes to the anchor's own start
+         position, not the line's left edge. The extended range runs
+         from the paragraph start, so its leftmost rect on the line is
+         the line's left edge: for a sentence that starts mid-line
+         (after a sentence that ended mid-line) the marker went back
+         to the beginning of the line instead of to the sentence.
+         Take the leftmost non-zero-width rect of the Range itself on
+         its first line: the anchor's actual start. Fall back to the
+         extended range only when the Range itself has no rect on
+         that line. */
       var left = Infinity, height = 0;
-      for (var i = 0; i < rs.length; i++) {
-        if (Math.abs(rs[i].top - top) < 1) {
-          if (rs[i].left < left) left = rs[i].left;
-          if (rs[i].height > height) height = rs[i].height;
+      for (var i = 0; i < first.length; i++) {
+        if (first[i].width > 0 && Math.abs(first[i].top - top) < 1) {
+          if (first[i].left < left) left = first[i].left;
+          if (first[i].height > height) height = first[i].height;
+        }
+      }
+      if (!isFinite(left)) {
+        for (var j = 0; j < rs.length; j++) {
+          if (Math.abs(rs[j].top - top) < 1) {
+            if (rs[j].left < left) left = rs[j].left;
+            if (rs[j].height > height) height = rs[j].height;
+          }
         }
       }
       if (!isFinite(left)) return rs[rs.length - 1];

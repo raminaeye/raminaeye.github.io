@@ -2378,27 +2378,85 @@
         if (isFinite(lh) && lh > 0) lineH = lh;
       }
     }
-    var top = r.top + window.scrollY + Math.max(0, (lineH - 8) / 2);
+    /* F-1432: the triangle sits ON the line being read, not a
+       little too low next to it: 4px higher than the line-centred
+       position, so its middle lines up with the text glyphs rather
+       than with the line box. Text only; equations and figures use
+       markerPosForRect and are untouched. */
+    var top = r.top + window.scrollY + Math.max(0, (lineH - 8) / 2) - 4;
     return { left: left, top: top, orientation: 'right' };
   }
 
-  /* F-1427 (punct): a punctuation anchor's Range is exactly the
-     one punctuation character, glued to the previous word with about
-     1px between them, so left-of-the-character lands the triangle
-     on the previous word's last glyph. A punct step instead sits at
-     the left of the LINE carrying the punctuation: extend the Range
-     to the start of the enclosing element and take its last line
-     rect, which is the line holding the punctuation character. Null
-     when the extension fails, and the caller keeps the char rect. */
-  function punctLineRect(range, el) {
+  /* Wave D (lineRectFor, from Wave C v3): the line rect for a
+     Range step. Extend the Range back to the start of the enclosing
+     element, ending one character into the Range so a line-start
+     target stays on its own line, then take the leftmost rect on the
+     first character's line. The leftmost rect, not the last:
+     getClientRects returns one rect per inline box, so in a block
+     rich in inline markup (var, strong, KaTeX) the last rect is the
+     last inline box before the target, not the line. Null when the
+     extension fails, and the caller keeps the Range's own first
+     rect. */
+  function lineRectFor(range, el) {
     if (!range || !el) return null;
     try {
       var ext = range.cloneRange();
       ext.setStart(el, 0);
+      var sc = range.startContainer, so = range.startOffset;
+      if (sc && sc.nodeType === 3) {
+        var endOff = Math.min(so + 1, (sc.nodeValue || '').length);
+        ext.setEnd(sc, endOff);
+      }
       var rs = ext.getClientRects();
-      if (rs && rs.length) return rs[rs.length - 1];
-    } catch (e) { /* fall through to the char rect */ }
+      if (!rs || !rs.length) return null;
+      var first = range.getClientRects();
+      var top = first && first.length ? first[0].top : rs[rs.length - 1].top;
+      var left = Infinity, height = 0;
+      for (var i = 0; i < rs.length; i++) {
+        if (Math.abs(rs[i].top - top) < 1) {
+          if (rs[i].left < left) left = rs[i].left;
+          if (rs[i].height > height) height = rs[i].height;
+        }
+      }
+      if (!isFinite(left)) return rs[rs.length - 1];
+      return { left: left, top: top, width: 0, height: height, right: left, bottom: top + height };
+    } catch (e) { /* fall through to the Range's own first rect */ }
     return null;
+  }
+
+  /* F-1431: the punctuation character's own rect. A punct anchor's
+     Range covers exactly the one punctuation character, but its
+     rect list can carry a trailing zero-width rect where the line
+     breaks, so group the rects by the first rect's top and take the
+     leftmost non-zero-width rect on that line: the comma's actual
+     position, never the line's left edge and never the next line. */
+  function punctCharRect(range) {
+    if (!range) return null;
+    var rs = range.getClientRects();
+    if (!rs || !rs.length) return null;
+    var top = rs[0].top;
+    var best = null;
+    for (var i = 0; i < rs.length; i++) {
+      if (Math.abs(rs[i].top - top) < 1 && rs[i].width > 0) {
+        if (!best || rs[i].left < best.left) best = rs[i];
+      }
+    }
+    return best || rs[0];
+  }
+
+  /* F-1431: the rect a punct step sits on: the punctuation
+     character's own horizontal position, on its line's vertical
+     span. The left comes from the character itself (punctCharRect);
+     the top and height come from the line (lineRectFor), so the
+     triangle sits on the comma's line, at the comma, not at the
+     line's left edge and not below the line on the comma glyph. */
+  function punctRectFor(range, el) {
+    if (!range || !el) return null;
+    var ch = punctCharRect(range);
+    if (!ch) return null;
+    var lr = lineRectFor(range, el);
+    if (!lr) return ch;
+    return { left: ch.left, top: lr.top, width: 0, height: lr.height, right: ch.left, bottom: lr.top + lr.height };
   }
 
   function positionMarker() {
@@ -2418,10 +2476,16 @@
     if (!r) r = state.markedEl.getBoundingClientRect();
     var pos;
     if (isTextTarget(state.markedEl, state.markedRange, state.markedLinesRegion)) {
-      /* F-1427 (punct): a punctuation step sits at the left of its
-         line, never left of the punctuation character itself. */
+      /* F-1431: a punctuation step sits AT the punctuation
+         character, on its line (punctRectFor: the character's own
+         left, the line's top and height), never at the line's left
+         edge. A sentence or word step sits at the left of its line
+         (lineRectFor). */
       if (state.markedKind === 'punct' && state.markedRange && state.markedEl) {
-        var lr = punctLineRect(state.markedRange, state.markedEl);
+        var pr = punctRectFor(state.markedRange, state.markedEl);
+        if (pr) r = pr;
+      } else if (state.markedRange && state.markedEl) {
+        var lr = lineRectFor(state.markedRange, state.markedEl);
         if (lr) r = lr;
       }
       pos = markerPosForText(r, rects, state.markedEl);
@@ -3243,6 +3307,147 @@
     return { ordinal: best.ordinal, range: range };
   }
 
+  /* F-1440: the reading scope of a text segment with no sentence
+     anchors. The resolved element on its own, widened to its parent
+     block when the parent is a DIV holding more than one paragraph
+     and no paragraph but the resolved one carries a segment of its
+     own: an indented block with a vertical line, read whole by this
+     one segment. A lone paragraph, or a paragraph among segmented
+     neighbours, keeps the element itself as the scope. */
+  function readingScopeFor(el) {
+    if (!el) return null;
+    var p = el.parentNode;
+    if (!p || p.tagName !== 'DIV') return el;
+    var kids = p.children || [];
+    var paras = [];
+    for (var i = 0; i < kids.length; i++) {
+      if (kids[i].tagName === 'P') paras.push(kids[i]);
+    }
+    if (paras.length < 2) return el;
+    for (var j = 0; j < paras.length; j++) {
+      if (paras[j] === el) continue;
+      if (hasOwnSegment(paras[j])) return el;
+    }
+    return p;
+  }
+
+  /* F-1440: whether a paragraph element is the target of a segment
+     of its own. A unit built on the element whose paragraphId some
+     segment references means the paragraph is read by that segment,
+     not by this one. */
+  function hasOwnSegment(el) {
+    if (!state.units) return false;
+    var ids = segmentedParagraphIds();
+    if (!ids) return false;
+    for (var i = 0; i < state.units.length; i++) {
+      if (state.units[i].el === el) return !!ids[state.units[i].id];
+    }
+    return false;
+  }
+
+  function segmentedParagraphIds() {
+    if (state._segParaIds) return state._segParaIds;
+    if (!state.sidecar || !state.sidecar.segments) return null;
+    var s = {};
+    for (var i = 0; i < state.sidecar.segments.length; i++) {
+      var pid = state.sidecar.segments[i].paragraphId;
+      if (pid) s[pid] = true;
+    }
+    state._segParaIds = s;
+    return s;
+  }
+
+  /* F-1440: sentence steps derived from a text segment's own
+     reading scope, for segments that carry no sentence anchors.
+     Each paragraph of the scope contributes its own sentences in
+     reading order (a heading-like paragraph with no terminal
+     punctuation is one step on its own, so a block title reads as
+     its own step instead of merging into the next paragraph).
+     Times are interpolated across the segment by character
+     fraction, the same interpolation punctAnchorFor uses for
+     punctuation without exact data. Returns a sentence unit whose
+     Range the marker walks, or null when the scope carries no
+     sentence at all. */
+  function derivedSentenceUnit(seg, unit, t) {
+    if (!unit || !unit.el) return null;
+    var scope = readingScopeFor(unit.el);
+    if (!scope) return null;
+    var paras = [];
+    if (scope.tagName === 'P') paras = [scope];
+    else {
+      var all = scope.querySelectorAll('p');
+      for (var q = 0; q < all.length; q++) paras.push(all[q]);
+    }
+    if (!paras.length) return null;
+    var steps = [];
+    var total = 0;
+    var maps = [];
+    for (var i = 0; i < paras.length; i++) {
+      var m = sentenceTextMap(paras[i]);
+      maps.push(m);
+      total += m.text.length + 1;
+    }
+    if (!total) return null;
+    var off = 0;
+    for (var j = 0; j < paras.length; j++) {
+      var mm = maps[j];
+      for (var k = 0; k < mm.bounds.length; k++) {
+        steps.push({ el: paras[j], sentence: k + 1, frac: (off + mm.bounds[k].start) / total });
+      }
+      off += mm.text.length + 1;
+    }
+    if (!steps.length) return null;
+    var tIn = t - seg.startSeconds;
+    var dur = seg.durationSeconds || 0;
+    if (dur <= 0) return null;
+    var pick = -1;
+    for (var s = 0; s < steps.length; s++) {
+      if (steps[s].frac * dur <= tIn) pick = s;
+      else break;
+    }
+    if (pick < 0) return null;
+    var step = steps[pick];
+    /* F-1431/F-1440: within the derived sentence, step to each
+       punctuation mark as it is reached (comma, semicolon, colon),
+       at the mark's own position. Times are interpolated across
+       the sentence window by character fraction, the same
+       interpolation punctAnchorFor uses. The punct step's idx is
+       the sentence idx times 10000 plus the mark's ordinal, so
+       each mark reads as a new anchor. */
+    var smap = sentenceTextMap(step.el);
+    var sb = smap.bounds[step.sentence - 1];
+    if (sb) {
+      var sText = smap.text.slice(sb.start, sb.end);
+      var nextStart = (pick + 1 < steps.length) ? steps[pick + 1].frac * dur : dur;
+      var thisStart = step.frac * dur;
+      var bestP = null;
+      var pCount = 0;
+      for (var pi = 0; pi < sText.length; pi++) {
+        var pc = sText[pi];
+        if (pc === ',' || pc === ';' || pc === ':') {
+          pCount++;
+          var pt = thisStart + (pi / sText.length) * (nextStart - thisStart);
+          if (pt <= tIn) bestP = { offset: pi, ordinal: pCount };
+        }
+      }
+      if (bestP) {
+        var abs = sb.start + bestP.offset;
+        var ch = smap.chars[abs];
+        if (ch) {
+          var prange = document.createRange();
+          try {
+            prange.setStart(ch.n, ch.o);
+            prange.setEnd(ch.n, ch.o + 1);
+          } catch (e) { prange = null; }
+          if (prange) return { unit: { kind: 'punct', el: step.el, range: prange, section: seg.sectionIndex, ordinal: pick + 1 }, idx: pick * 10000 + bestP.ordinal };
+        }
+      }
+    }
+    var range = sentenceRangeFor(step.el, step.sentence);
+    if (!range) return null;
+    return { unit: { kind: 'sentence', el: step.el, range: range, section: seg.sectionIndex, ordinal: pick + 1 }, idx: pick };
+  }
+
   function anchorUnitFor(seg, unit, t) {
     /* F-1325: when the narration reads a text block (an eq-why
        Intuition, Mathematics or Example block), the marker walks the
@@ -3256,7 +3461,15 @@
        stands, so the term walk still lights each term. */
     var textBlock = unit && unit.kind === 'eqwhy';
     var anchors = textBlock ? (seg.sentenceAnchors || seg.partAnchors || seg.lineAnchors) : (seg.termAnchors || seg.sentenceAnchors || seg.partAnchors || seg.lineAnchors);
-    if (!anchors || !anchors.length) return null;
+    if (!anchors || !anchors.length) {
+      /* F-1440: a text segment with no sentence anchors still walks
+         sentence by sentence, from sentences derived from its own
+         reading scope, instead of sitting on its first paragraph
+         for the whole segment. Other kinds (figure, term, tool,
+         code) keep returning null here. */
+      if (seg.kind === 'prose' || seg.kind === 'subhead' || seg.kind === 'intuition') return derivedSentenceUnit(seg, unit, t);
+      return null;
+    }
     var tIn = t - seg.startSeconds;
     var pick = null, idx = -1;
     for (var i = 0; i < anchors.length; i++) {
@@ -3556,7 +3769,13 @@
         var hasAnchorData = (seg.termAnchors && seg.termAnchors.length) ||
                             (seg.sentenceAnchors && seg.sentenceAnchors.length) ||
                             (seg.partAnchors && seg.partAnchors.length);
-        if (hasAnchorData) {
+        /* F-1440: a text segment with no anchor data and no topic
+           still walks, from sentences derived from its own reading
+           scope (see derivedSentenceUnit). Topic segments keep the
+           topic branch below. */
+        var isDerivedText = !hasAnchorData && !seg.topicAnchor &&
+                            (seg.kind === 'prose' || seg.kind === 'subhead' || seg.kind === 'intuition');
+        if (hasAnchorData || isDerivedText) {
           var anchor = anchorUnitFor(seg, unit, t);
           if (anchor && anchor.unit) {
             anchorChanged = (state.anchorSeg !== seg || state.anchorIdx !== anchor.idx);
@@ -3665,6 +3884,18 @@
             var lr = unit.el.getBoundingClientRect();
             if (lr.bottom < 0 || lr.top > visibleBottom()) scrollToElement(unit.el);
           }
+        } else {
+          /* F-1433: any other target (a figure, a figure part, a
+             prose paragraph, a tool) that has gone fully off screen
+             while the reader is following is pulled back into view,
+             so the marker is never stranded off screen where the
+             reader cannot find it. Only fully off screen, never
+             partly: a reader who scrolled a target partly away is
+             not fought. This covers a reload whose scroll never
+             landed, and a segment-change or anchor-change scroll
+             that was missed. */
+          var dr = displayUnit.el.getBoundingClientRect();
+          if (dr.bottom < 0 || dr.top > visibleBottom()) scrollToElement(displayUnit.el);
         }
       }
       /* F-1208: no sentence-anchor pull-back while following is off.
@@ -4735,6 +4966,11 @@
      in the player. */
   function scrollToCurrentSegment() {
     state.following = true;
+    /* F-1433: a (re)start re-arms following and the settle window:
+       scroll events in the first 1.5 s after playback (re)starts
+       are the browser restoring the scroll position and the layout
+       settling after a reload, not the reader scrolling away. */
+    state.playStartAt = Date.now();
     if (state.markedEl) { scrollToElement(state.markedEl); return; }
     if (state.currentSeg) {
       var u = resolveSegment(state.currentSeg);
@@ -4801,6 +5037,7 @@
     au.play();
     if (!state.rafId) state.rafId = requestAnimationFrame(rafLoop);
     state.following = true;
+    state.playStartAt = Date.now();
   }
 
   var topButton = null;
@@ -4957,6 +5194,7 @@
     state.lastTime = 0;
     state.stepStops = null;
     state.liCache = null;
+    state._segParaIds = null;
     state.hashes = null;
     state.hashVerified = false;
     state.transcriptData = null;
@@ -4984,6 +5222,13 @@
   function bindScroll() {
     window.addEventListener('scroll', function () {
       if (state.progScroll) return;
+      /* F-1433: ignore scroll events in the settle window after
+         playback (re)starts: the browser restoring the scroll
+         position and the layout settling after a reload are not the
+         reader scrolling away, and must not stop following (which
+         would strand the marker off screen). After the window, a
+         scroll still stops following as before (F-1208). */
+      if (state.playStartAt && Date.now() - state.playStartAt < 1500) return;
       if (state.audio && state.following) pauseFollowing();
     }, { passive: true });
     function userGrab() {

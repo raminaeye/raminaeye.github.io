@@ -66,16 +66,9 @@
   var MUSIC_VOLUME = 0.09;
   var MUSIC_VOL_REV = 2;
   var MUSIC_VOLUME_MAX = 0.2;
+  /* Ramin 2026-12-09: the nine tracks above Setup are gone; only the
+     four he added 2026-12-08 remain (Setup, Baryon, Space, Momo). */
   var MUSIC_TRACKS = [
-    { title: 'Gravity of the Bow', file: 'gravity-of-the-bow.mp3' },
-    { title: 'Beneath the Frozen Weight', file: 'beneath-the-frozen-weight.mp3' },
-    { title: 'The Architect\'s Calm', file: 'the-architects-calm.mp3' },
-    { title: 'The Quiet Arrival', file: 'the-quiet-arrival.mp3' },
-    { title: 'Silk Thread and Wood', file: 'silk-thread-and-wood.mp3' },
-    { title: 'The Unyielding Stance', file: 'the-unyielding-stance.mp3' },
-    { title: 'Iron Mountain Ascent', file: 'iron-mountain-ascent.mp3' },
-    { title: 'Beneath the Frozen Peak', file: 'beneath-the-frozen-peak.mp3' },
-    { title: 'Before the Cold Dawn', file: 'before-the-cold-dawn.mp3' },
     { title: 'Setup', file: 'setup.mp3' },
     { title: 'Baryon', file: 'baryon.mp3' },
     { title: 'Space', file: 'space.mp3' },
@@ -83,7 +76,7 @@
   ];
   /* The default track, Ramin 2026-12-08: Setup plays
      when a tutorial loads, unless a saved choice says otherwise. */
-  var MUSIC_DEFAULT_TRACK = 9;
+  var MUSIC_DEFAULT_TRACK = 0;
   var WORST_PODCAST = 'Resume podcast (27:55 of 28 min)';
   var WORST_WALKTHROUGH = 'Resume walkthrough (71:55 of 72 min)';
   /* Worst-case label for a part button. The Playing form is the
@@ -223,6 +216,13 @@
   function loadMusic() {
     var m = load(MUSIC_KEY);
     var track = (m && typeof m.t === 'number') ? m.t : MUSIC_DEFAULT_TRACK;
+    /* Ramin 2026-12-09: the nine tracks at old indices 0 to 8 are gone.
+       A saved index 0 to 8 names a removed track and falls back to the
+       default, never silently remapping to a kept track. A saved index
+       9 to 12 names a kept track (Setup, Baryon, Space, Momo) and moves
+       to its new index (old minus 9). -1 is No music, a real choice. */
+    if (track >= 0 && track <= 8) track = MUSIC_DEFAULT_TRACK;
+    else if (track >= 9 && track <= 12) track = track - 9;
     /* -1 is No music: a real choice, not a bad value. */
     if (track < -1 || track >= MUSIC_TRACKS.length) track = MUSIC_DEFAULT_TRACK;
     /* A saved value from before the volume control has no v, so it

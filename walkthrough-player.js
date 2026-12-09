@@ -1135,6 +1135,10 @@
        ring element, its topic target, the segment it came from, and
        its ResizeObserver. */
     markedRange: null,
+    /* F-1551: the sentence Range a punct step belongs to, so the
+       marker stays on the sentence's line (not the comma's line).
+       Null when the marked unit is not a punct step. */
+    markedSentenceRange: null,
     topicEl: null,
     topicTarget: null,
     topicSeg: null,
@@ -2212,6 +2216,7 @@
     if (state.markerEl && state.markerEl.parentNode) state.markerEl.parentNode.removeChild(state.markerEl);
     state.markerEl = null;
     state.markedRange = null;
+    state.markedSentenceRange = null;
     state.markedKind = null;
     if (state.markedEl) {
       state.markedEl.removeAttribute('aria-current');
@@ -2476,12 +2481,21 @@
      span. The left comes from the character itself (punctCharRect);
      the top and height come from the line (lineRectFor), so the
      triangle sits on the comma's line, at the comma, not at the
-     line's left edge and not below the line on the comma glyph. */
-  function punctRectFor(range, el) {
+     line's left edge and not below the line on the comma glyph.
+     F-1551: the marker moves to a new line ONLY when a new sentence
+     starts on that line. A mid-sentence comma on the next line does
+     NOT pull the marker down. When the punct step carries the
+     sentence's Range (sentenceRange), the top and height come from
+     the sentence's first line, so the marker stays on the sentence's
+     line and only moves horizontally to the comma. When there is no
+     sentenceRange, the comma's own line is used, as before. */
+  function punctRectFor(range, el, sentenceRange) {
     if (!range || !el) return null;
     var ch = punctCharRect(range);
     if (!ch) return null;
-    var lr = lineRectFor(range, el);
+    var lr = null;
+    if (sentenceRange) lr = lineRectFor(sentenceRange, el);
+    if (!lr) lr = lineRectFor(range, el);
     if (!lr) return ch;
     return { left: ch.left, top: lr.top, width: 0, height: lr.height, right: ch.left, bottom: lr.top + lr.height };
   }
@@ -2509,7 +2523,7 @@
          edge. A sentence or word step sits at the left of its line
          (lineRectFor). */
       if (state.markedKind === 'punct' && state.markedRange && state.markedEl) {
-        var pr = punctRectFor(state.markedRange, state.markedEl);
+        var pr = punctRectFor(state.markedRange, state.markedEl, state.markedSentenceRange);
         if (pr) r = pr;
       } else if (state.markedRange && state.markedEl) {
         var lr = lineRectFor(state.markedRange, state.markedEl);
@@ -2925,6 +2939,7 @@
        element anchor clears any Range from a previous sentence. */
     if (state.markedEl === unit.el && state.markerEl) {
       state.markedRange = unit.range || null;
+      state.markedSentenceRange = unit.sentenceRange || null;
       state.markedKind = unit.kind || null;
       state.markedLinesRegion = !!unit.linesRegion;
       positionMarker();
@@ -2939,6 +2954,7 @@
     state.markerEl = m;
     state.markedEl = unit.el;
     state.markedRange = unit.range || null;
+    state.markedSentenceRange = unit.sentenceRange || null;
     state.markedKind = unit.kind || null;
     state.markedLinesRegion = !!unit.linesRegion;
     unit.el.setAttribute('aria-current', 'true');
@@ -3466,7 +3482,10 @@
             prange.setStart(ch.n, ch.o);
             prange.setEnd(ch.n, ch.o + 1);
           } catch (e) { prange = null; }
-          if (prange) return { unit: { kind: 'punct', el: step.el, range: prange, section: seg.sectionIndex, ordinal: pick + 1 }, idx: pick * 10000 + bestP.ordinal };
+          /* F-1551: the punct step carries the sentence's Range, so
+             the marker stays on the sentence's line (not the comma's
+             line) and only moves horizontally to the comma. */
+          if (prange) return { unit: { kind: 'punct', el: step.el, range: prange, sentenceRange: sentenceRangeFor(step.el, step.sentence), section: seg.sectionIndex, ordinal: pick + 1 }, idx: pick * 10000 + bestP.ordinal };
         }
       }
     }
@@ -3562,7 +3581,10 @@
       if (!range) return { keep: true };
       if (!pick.word) {
         var punct = punctAnchorFor(seg, sentenceTextMap(unit.el), pick, idx, tIn);
-        if (punct) return { unit: { kind: 'punct', el: unit.el, range: punct.range, section: seg.sectionIndex, ordinal: pick.sentence }, idx: idx * 10000 + punct.ordinal };
+        /* F-1551: the punct step carries the sentence's Range, so the
+           marker stays on the sentence's line (not the comma's line)
+           and only moves horizontally to the comma. */
+        if (punct) return { unit: { kind: 'punct', el: unit.el, range: punct.range, sentenceRange: range, section: seg.sectionIndex, ordinal: pick.sentence }, idx: idx * 10000 + punct.ordinal };
       }
       return { unit: { kind: pick.word ? 'word' : 'sentence', el: unit.el, range: range, section: seg.sectionIndex, ordinal: pick.sentence }, idx: idx * 10000 };
     }

@@ -108,7 +108,11 @@
     '[data-wt-span="notebooklm"] .pc-msg{display:block;font-size:.85rem;color:#5a6b7a}' +
     '@media print{.pc-row{display:none}.wt-marker{display:none!important}.wt-topic-marker{display:none!important}.wt-section-current{outline:none!important}.wt-bar{display:none!important}.wt-sheet{display:none!important}.wt-panel{display:none!important}}' +
     '.wt-section-current{outline:2px solid #d97706;outline-offset:2px}' +
-    '.wt-marker{position:absolute;width:8px;height:8px;pointer-events:none;z-index:54;color:rgba(31,97,141,0.65)}' +
+    /* F-1459: the main marker triangle is a darker yellow
+       (dark goldenrod), so it is a little more noticeable than the
+       transparent blue it replaces. The 0.65 alpha is unchanged:
+       the marker stays transparent. The topic ring stays red. */
+    '.wt-marker{position:absolute;width:8px;height:8px;pointer-events:none;z-index:54;color:rgba(184,134,11,0.65)}' +
     '.wt-marker svg{width:8px;height:8px;display:block}' +
     '.wt-topic-marker{position:absolute;width:12px;height:12px;pointer-events:none;z-index:54}' +
     '.wt-topic-marker svg{width:12px;height:12px;display:block}' +
@@ -2532,7 +2536,7 @@
   /* ---------- sentence anchors (plan 3.1) and second marker (plan 4) ---------- */
 
   /* The second marker's shape: a 12px hollow ring, 2px stroke in
-     transparent red rgba(192,57,43,0.65), versus the main marker's 8px transparent-blue
+     transparent red rgba(192,57,43,0.65), versus the main marker's 8px darker-yellow
      triangle. The color appears nowhere else in the player (blue
      #1f618d is the UI accent, amber #d97706 is the current-section
      outline). */

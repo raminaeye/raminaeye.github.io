@@ -3438,6 +3438,13 @@
     else {
       var all = scope.querySelectorAll('p');
       for (var q = 0; q < all.length; q++) paras.push(all[q]);
+      /* F-1569: an eq-why-part div holds its text directly, with no
+         <p> children, so the paragraph list above is empty and the
+         derived-sentence walk returns null: the marker sits on the
+         whole div for the entire segment (83 eq-why segments on PG
+         alone). When the scope has no <p> children, walk the scope
+         element's own text as the paragraph. */
+      if (!paras.length) paras = [scope];
     }
     if (!paras.length) return null;
     var steps = [];

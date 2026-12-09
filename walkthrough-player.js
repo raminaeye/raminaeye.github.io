@@ -78,14 +78,15 @@
      when a tutorial loads, unless a saved choice says otherwise. */
   var MUSIC_DEFAULT_TRACK = 0;
   var WORST_PODCAST = 'Resume podcast (27:55 of 28 min)';
-  var WORST_WALKTHROUGH = 'Resume walkthrough (71:55 of 72 min)';
+  var WORST_WALKTHROUGH = 'Resume walkthrough';
   /* Worst-case label for a part button. The Playing form is the
      longest label a part button ever carries ("Playing" is one
      character longer than "Resume"), so the part spans are sized
      from this one and the row never shifts when a part button
-     fills. */
-  var WORST_WALKTHROUGH_PART = 'Playing part 1 (59:55 of 60 min)';
-  var WORST_NOTEBOOKLM = 'Listen on NotebookLM Opens in NotebookLM.';
+     fills. F-1552: the labels carry no time, so the worst case is
+     the bare "Playing part 1". */
+  var WORST_WALKTHROUGH_PART = 'Playing part 1';
+  var WORST_NOTEBOOKLM = 'Listen on NotebookLM';
 
   var CSS =
     '.pc-row{font-size:.75rem;margin:.5rem 0 .75rem;display:flex;flex-wrap:wrap;align-items:center;gap:.35rem .5rem;color-scheme:light;' +
@@ -1418,14 +1419,8 @@
   function showSavingIndicator() {
     if (!state.entry || state.saveState === 'saved') return;
     state.saveState = 'saving';
-    var span = activeWtSpan();
-    if (!span) return;
-    if (!state.savedEl) {
-      var d = document.createElement('div');
-      d.className = 'wt-saved';
-      state.savedEl = d;
-    }
-    if (!state.savedEl.parentNode) span.appendChild(state.savedEl);
+    /* F-1552: no save line in the top card (see showSavedIndicator).
+       The state is still tracked and the bottom bar still shows it. */
     setSaveLine('Saving...');
     syncSaveStateToPart();
   }
@@ -1434,14 +1429,9 @@
     if (!state.entry) return;
     state.savedShown = true;
     state.saveState = 'saved';
-    var span = activeWtSpan();
-    if (!span) return;
-    if (!state.savedEl) {
-      var d = document.createElement('div');
-      d.className = 'wt-saved';
-      state.savedEl = d;
-    }
-    if (!state.savedEl.parentNode) span.appendChild(state.savedEl);
+    /* F-1552: no "Saved on this device" line in the top card. The
+       save state is still tracked and the bottom bar (state.barSave)
+       still shows it; only the row line is gone. */
     setSaveLine('Saved on this device');
     requestPersistOnce();
     syncSaveStateToPart();
@@ -1456,20 +1446,13 @@
     if (!partObj) { showSavedIndicator(); return; }
     partObj.savedShown = true;
     partObj.saveState = 'saved';
-    var span = partObj.span;
-    if (!span) return;
-    if (!partObj.savedEl) {
-      var d = document.createElement('div');
-      d.className = 'wt-saved';
-      partObj.savedEl = d;
-    }
-    if (!partObj.savedEl.parentNode) span.appendChild(partObj.savedEl);
-    partObj.savedEl.textContent = saveLineText('Saved on this device');
+    /* F-1552: no "Saved on this device" line in the top card (see
+       showSavedIndicator). The state is still tracked and the
+       bottom bar still shows it. */
     requestPersistOnce();
     if (activePartObj() === partObj) {
       state.savedShown = true;
       state.saveState = 'saved';
-      state.savedEl = partObj.savedEl;
       refreshSaveLine();
     }
   }
@@ -4811,10 +4794,12 @@
 
   /* The button label for one part, or the active entry on a
      single-part page. Part labels are short, one line at phone
-     width: "Part 1 (11 min)", "Playing part 1 (3:24 of 11 min)",
-     "Resume part 1 (3:24 of 11 min)". The single-part labels keep
-     their "Walk through with audio" form, which is already one
-     line; this branch runs only for a part button. */
+     width: "Part 1 (11 min)", "Playing part 1", "Resume part 1".
+     The time is left out (F-1552): a long label widens the button
+     and shifts the row. The bottom bar shows the time while
+     playing. The single-part labels keep their "Walk through with
+     audio" form, which is already one line; this branch runs only
+     for a part button. */
   /* The section range a part covers, from its sidecar chapters, so a
      learner can choose a part from the row without opening its
      Chapters sheet. Part 1 covers the intro and sections 1-2, part 2
@@ -4857,12 +4842,12 @@
          pages keep their exact labels; this branch runs only for a
          part button. */
       if (state.part === partObj.part && state.audio && !state.audio.paused) {
-        return 'Playing ' + partName + ' (' + fmt(state.audio.currentTime) + ' of ' + total + ')';
+        return 'Playing ' + partName;
       }
-      if (pos) return 'Resume ' + partName + ' (' + fmt(pos) + ' of ' + total + ')';
+      if (pos) return 'Resume ' + partName;
       return partNameCap + ' (' + total + ')';
     }
-    if (pos) return 'Resume walkthrough (' + fmt(pos) + ' of ' + total + ')';
+    if (pos) return 'Resume walkthrough';
     return 'Walk through with audio (' + total + ')';
   }
 
@@ -5147,16 +5132,10 @@
     b.addEventListener('click', function () { onPartButtonClick(partObj); });
     partObj.button = b;
     wtSpan.appendChild(b);
-    /* The section range under the button, so the row itself says what
-       this part covers. Only for multi-part pages; single-part pages
-       have no parts and no subtitle. */
-    var cover = partCoverText(partObj);
-    if (cover) {
-      var cov = document.createElement('div');
-      cov.className = 'wt-part-cover';
-      cov.textContent = cover;
-      wtSpan.appendChild(cov);
-    }
+    /* F-1552: no section label under the button. The partCoverText
+       helper stays for callers that still need the range, but the
+       row no longer shows it; the labels added a line under every
+       part and made the card tall. */
     var lastSpan = state.parts[state.parts.length - 1].span;
     showMusicRow(lastSpan);
     showDownloadBtn(lastSpan);

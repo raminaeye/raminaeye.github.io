@@ -151,7 +151,7 @@
      whichever player creates the row sizes every span the same way. */
   var WORST_PODCAST = 'Resume podcast (27:55 of 28 min)';
   var WORST_WALKTHROUGH = 'Resume walkthrough (71:55 of 72 min)';
-  var WORST_NOTEBOOKLM = 'Listen on NotebookLM Opens in NotebookLM.';
+  var WORST_NOTEBOOKLM = 'Listen on NotebookLM';
 
   var measurer = null;
 
@@ -342,10 +342,9 @@
       l.className = 'pc-nb';
       l.textContent = 'Listen on NotebookLM';
       w.appendChild(l);
-      var note = document.createElement('span');
-      note.className = 'pc-msg';
-      note.textContent = 'Opens in NotebookLM.';
-      w.appendChild(note);
+      /* F-1552: no "Opens in NotebookLM." note under the link. The
+         link already says it, so the second line is redundant. The
+         link itself stays, per the 2026-11-11 order. */
       return w;
     }
 

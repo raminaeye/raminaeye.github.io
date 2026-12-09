@@ -113,6 +113,13 @@
        transparent blue it replaces. The 0.65 alpha is unchanged:
        the marker stays transparent. The topic ring stays red. */
     '.wt-marker{position:absolute;width:8px;height:8px;pointer-events:none;z-index:54;color:rgba(184,134,11,0.65)}' +
+    /* F-1436: the Intuition and Mathematics text below each
+       equation (and figure) reads smaller: .eq-why-part goes
+       from 1rem to .875rem. The player injects this <style>
+       into the head after the page's inline <style>, so this
+       same-specificity rule wins, and it applies site-wide
+       because the player loads on every tutorial page. */
+    '.eq-why-part{font-size:.875rem}' +
     '.wt-marker svg{width:8px;height:8px;display:block}' +
     '.wt-topic-marker{position:absolute;width:12px;height:12px;pointer-events:none;z-index:54}' +
     '.wt-topic-marker svg{width:12px;height:12px;display:block}' +

@@ -2218,6 +2218,7 @@
     if (state.markerEl && state.markerEl.parentNode) state.markerEl.parentNode.removeChild(state.markerEl);
     state.markerEl = null;
     state.markedRange = null;
+    state.markedKind = null;
     if (state.markedEl) {
       state.markedEl.removeAttribute('aria-current');
       state.markedEl = null;
@@ -2331,6 +2332,75 @@
     return { left: left, top: top, orientation: orientation };
   }
 
+  /* F-1427: a marker target is text when it is a sentence/word
+     Range (range set), or when its element is a text block: not an
+     eq-line, not a [data-k] term span, not inside a figure or an
+     svg, not a demo/tool, and not a card lines region. Equations
+     (term walks, line walks, card topics) and figures are not text
+     and keep the centred up/down placement. */
+  function isTextTarget(el, range, linesRegion) {
+    if (range) return true;
+    if (linesRegion) return false;
+    if (!el) return false;
+    try {
+      if (el.classList && el.classList.contains('eq-line')) return false;
+      if (el.getAttribute && el.getAttribute('data-k') !== null) return false;
+      if (el.classList && (el.classList.contains('eq-card') || el.classList.contains('demo'))) return false;
+      var n = el;
+      while (n) {
+        if (n.tagName && (n.tagName.toLowerCase() === 'figure' || n.tagName.toLowerCase() === 'svg')) return false;
+        if (n.classList && n.classList.contains('demo')) return false;
+        n = n.parentNode;
+      }
+    } catch (e) { return false; }
+    return true;
+  }
+
+  /* F-1427: for text, the triangle sits at the LEFT of the line
+     being read, pointing right at it, vertically centred on the
+     line: 2px left of the line's left edge. A Range already gives
+     the line's own rect; an element anchor gives the whole block,
+     so the first line's centre comes from its computed line-height.
+     Clamped to the viewport's left edge. Returns {left, top,
+     orientation} in document coords; orientation is 'right', and
+     positionMarker sets the triangle path from it. */
+  function markerPosForText(r, rects, el) {
+    var left = r.left + window.scrollX - 8 - 2;
+    var vw = window.innerWidth || document.documentElement.clientWidth;
+    if (left < window.scrollX) left = window.scrollX;
+    if (left + 8 > window.scrollX + vw) left = window.scrollX + vw - 8;
+    var lineH = r.height;
+    if ((!rects || !rects.length) && el) {
+      var cs = null;
+      try { cs = window.getComputedStyle(el); } catch (e) { cs = null; }
+      if (cs) {
+        var lh = parseFloat(cs.lineHeight);
+        if (isFinite(lh) && lh > 0) lineH = lh;
+      }
+    }
+    var top = r.top + window.scrollY + Math.max(0, (lineH - 8) / 2);
+    return { left: left, top: top, orientation: 'right' };
+  }
+
+  /* F-1427 (punct): a punctuation anchor's Range is exactly the
+     one punctuation character, glued to the previous word with about
+     1px between them, so left-of-the-character lands the triangle
+     on the previous word's last glyph. A punct step instead sits at
+     the left of the LINE carrying the punctuation: extend the Range
+     to the start of the enclosing element and take its last line
+     rect, which is the line holding the punctuation character. Null
+     when the extension fails, and the caller keeps the char rect. */
+  function punctLineRect(range, el) {
+    if (!range || !el) return null;
+    try {
+      var ext = range.cloneRange();
+      ext.setStart(el, 0);
+      var rs = ext.getClientRects();
+      if (rs && rs.length) return rs[rs.length - 1];
+    } catch (e) { /* fall through to the char rect */ }
+    return null;
+  }
+
   function positionMarker() {
     if (!state.markerEl || !state.markedEl) return;
     /* A sentence or word anchor marks a Range, not an element: the
@@ -2346,10 +2416,21 @@
       if (rects && rects.length) r = rects[0];
     }
     if (!r) r = state.markedEl.getBoundingClientRect();
-    var pos = markerPosForRect(r, rects, state.markedEl);
+    var pos;
+    if (isTextTarget(state.markedEl, state.markedRange, state.markedLinesRegion)) {
+      /* F-1427 (punct): a punctuation step sits at the left of its
+         line, never left of the punctuation character itself. */
+      if (state.markedKind === 'punct' && state.markedRange && state.markedEl) {
+        var lr = punctLineRect(state.markedRange, state.markedEl);
+        if (lr) r = lr;
+      }
+      pos = markerPosForText(r, rects, state.markedEl);
+    } else {
+      pos = markerPosForRect(r, rects, state.markedEl);
+    }
     state.markerEl.style.left = pos.left + 'px';
     state.markerEl.style.top = pos.top + 'px';
-    var want = pos.orientation === 'down' ? TRIANGLE_PATHS.down : TRIANGLE_PATHS.up;
+    var want = pos.orientation === 'down' ? TRIANGLE_PATHS.down : pos.orientation === 'right' ? TRIANGLE_PATHS.right : TRIANGLE_PATHS.up;
     var p = state.markerEl.querySelector('path');
     if (p && p.getAttribute('d') !== want) p.setAttribute('d', want);
   }
@@ -2657,7 +2738,12 @@
     var rects = null, el = null;
     if (topic.range) { rects = topic.range.getClientRects(); el = topic.container; }
     else el = topic.el;
-    var pos = markerPosForRect(r, rects, el);
+    var pos;
+    if (isTextTarget(el, topic.range, topic.kind === 'card')) {
+      pos = markerPosForText(r, rects, el);
+    } else {
+      pos = markerPosForRect(r, rects, el);
+    }
     state.topicEl.style.left = (pos.left - 2) + 'px';
     state.topicEl.style.top = (pos.top - 2) + 'px';
   }
@@ -2748,6 +2834,7 @@
        element anchor clears any Range from a previous sentence. */
     if (state.markedEl === unit.el && state.markerEl) {
       state.markedRange = unit.range || null;
+      state.markedKind = unit.kind || null;
       state.markedLinesRegion = !!unit.linesRegion;
       positionMarker();
       return;
@@ -2761,6 +2848,7 @@
     state.markerEl = m;
     state.markedEl = unit.el;
     state.markedRange = unit.range || null;
+    state.markedKind = unit.kind || null;
     state.markedLinesRegion = !!unit.linesRegion;
     unit.el.setAttribute('aria-current', 'true');
     positionMarker();

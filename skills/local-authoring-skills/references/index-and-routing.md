@@ -20,7 +20,7 @@ Rules for the anatomy:
 - Stop-checks precede all routes. A global precondition (a freeze, a lock, a safety gate) is printed first, in imperative form.
 - Where things live stays in the index. Paths, tool locations, and worked-evidence pointers are needed by every route, so they never move to a reference. A rule that grants authority to a record gives the record's path in the rule, and one record keeps one name across the skill.
 - Failure rules close the file in full text: they are short, they bind every route, and the failure moment is the worst time to hunt through references.
-- Index furniture is specified, not improvised. Any new text a refactor adds (purpose lines, route lines, pointer lines) is quoted word for word in the plan and checked character for character in the audit. Every term, code, and cited item gets introduced at first use, in the plan as on a page. The pilot removed route-lead sentences and a contents list an implementer had added unapproved (D-004).
+- Index furniture is specified, not improvised. Any new text a refactor adds (purpose lines, route lines, pointer lines) is quoted word for word in the plan and checked character for character in the audit. Every term, code, and cited item gets introduced at first use, in the plan as on a page. A cold reader's undefined-term flag must be checked against the home file's own definitions before it becomes a finding. A plan row's Verdict should state where each definite term in its Replacement is defined, a definite term being a term the row uses with 'the' as if already defined. A plan reading with no source must be stated as the plan's own reading and routed to the parent, never stated as the rule. The pilot removed route-lead sentences and a contents list an implementer had added unapproved (D-004).
 
 ## Routes
 
@@ -34,8 +34,8 @@ Rules for the anatomy:
 
 - The block holds only rules that bind every route, each as one line plus a pointer to its full text. Roughly 8 to 14 items is the healthy range; more means rules that belong in a reference are leaking back into the index. The pilot's block has 12.
 - The strict compression test: a one-line compression is legal only if it drops no number, no comparator, no exception, and no scope word from the full rule. A plan row carries the filed rule whole. Condensing a filed rule into a row drops elements silently, so the row quotes the filed wording in full and the check reads the row against the filed rule. The pilot's cold auditor caught a compression that dropped the fix-the-class rule's sweep clause, its checkable mechanism; the clause was restored from the rule's own wording (D-006).
-- The full text of every item exists verbatim at its pointer. The audit confirms each item in both homes. A size hierarchy reconciles with the legibility floor (the named hierarchy and the 11.6 px effective floor, both defined in the resume skill's thesis-and-diagrams reference), or the size-hierarchy rule states which sizes the floor governs. Duplication between the index one-liner and the full text is by design; duplication of full text across two references is not.
-- Pointers name the definitional home first. When a rule is enforced somewhere else, the home comes first and the enforcement location second, labeled as enforcement. A pointer aimed only at the enforcement location is a defect (D-007).
+- The full text of every item exists verbatim at its pointer. The audit confirms each item in both homes. A size hierarchy reconciles with the legibility floor (the named hierarchy and the 11.6 px effective floor, both defined in the resume skill's thesis-and-diagrams reference), or the size-hierarchy rule states which sizes the floor governs. Duplication between the index one-liner and the full text is by design; duplication of full text across two references is not. Duplicated acceptance text in a plan is a defect class. A review must diff repeated bullets.
+- Pointers name the definitional home first. A placement sentence, a sentence that says where a part goes, must not cite a key, the named value the part is placed by, that it does not use. The slot, the place the part goes, is by decision, so say so. When a rule is enforced somewhere else, the home comes first and the enforcement location second, labeled as enforcement. A pointer aimed only at the enforcement location is a defect (D-007).
 
 ## References, one level deep
 
@@ -47,7 +47,7 @@ Rules for the anatomy:
 
 ## Single-home constants
 
-- During the inventory, build a constants table: every number, threshold, cadence, cap, and exact copy string, each with one definitional home. A pricing sentence pins the price or the formula, not just the category. A sentence that says prices are separate with no price anywhere leaves the cost function undetermined.
+- During the inventory, build a constants table: every number, threshold, cadence, cap, and exact copy string, each with one definitional home. A palette recommendation must assign a color to each named role. Listing a color set is not a palette. A pricing sentence pins the price or the formula, not just the category. A sentence that says prices are separate with no price anywhere leaves the cost function undetermined.
 - A constant defined in two places is a defect in the making: the two definitions drift independently. One home keeps the value; every other statement becomes a pointer. The pilot's cadence clause became a pointer to the operations file, where the cadence already lived.
 - A constant stated inside the rules that use it is fine. The anti-pattern is the same constant defined twice in different words.
 

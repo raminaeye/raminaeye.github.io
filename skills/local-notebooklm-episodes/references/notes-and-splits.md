@@ -4,7 +4,7 @@
 
 NotebookLM does not retain the Customize note between sessions. A regeneration must re-paste it and verify it in the field. After clicking Generate, verify the steering text is still in the Customize box before the real generation runs: a dialog can clear the box on the first Generate click, so if it is empty, re-paste it verbatim and verify it in the field. (Policy Gradients: the first Generate click opened the AI Usage and Limits dialog and cleared the Customize box; the steering text was re-pasted verbatim and verified before the real generation ran.)
 
-The Customize steering text caps at about 4,096 characters; Copied-text teaching sources have no size cap. Tight margins are re-measured on any future edit. A steering near the cap or a paragraph near its limit is measured again after the edit, never trusted from the earlier measurement.
+The Customize steering text caps at about 4,096 characters; Copied-text teaching sources have no size cap. A try's steering must re-state every definition the check requires, even ones that passed last time. When a steering patch completes a failure-plus-fix pair, one failure with its fix, it must restate the complete pair for every item, not only the ones that failed last time. If a check wants stages walked, the stages of the walk it asks for, the steering must name each stage's content, not just the endpoints, the walk's start and end points. Tight margins are re-measured on any future edit. A steering near the cap or a paragraph near its limit is measured again after the edit, never trusted from the earlier measurement.
 
 ## The note rule
 

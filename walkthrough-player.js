@@ -89,11 +89,11 @@
 
   var CSS =
     '.pc-row{margin:.5rem 0 .75rem;display:flex;flex-wrap:wrap;align-items:center;gap:.35rem .5rem;color-scheme:light;' +
-    'border:1px solid #1f618d;border-radius:8px;padding:.45rem .55rem;background:#f8f9fa}' +
+    'border:1px solid #1f618d;border-radius:8px;padding:.35rem .45rem;background:#f8f9fa}' +
     '.pc-row>span{display:block;min-width:0}' +
     '.pc-row>span .pc-btn{width:100%}' +
-    '.pc-btn{display:inline-flex;align-items:center;gap:.35em;min-height:36px;padding:.35rem .6rem;' +
-    'font:inherit;font-size:1rem;line-height:1.2;white-space:normal;max-width:100%;text-align:left;cursor:pointer;' +
+    '.pc-btn{display:inline-flex;align-items:center;gap:.35em;min-height:28px;padding:.25rem .5rem;' +
+    'font:inherit;font-size:.75rem;line-height:1.2;white-space:normal;max-width:100%;text-align:left;cursor:pointer;' +
     'color:#1f618d;background:#fff;border:1px solid #1f618d;border-radius:8px}' +
     '@media (hover:hover){.pc-btn:hover{background:#eef4f9}}' +
     '.pc-btn:focus-visible,.pc-row audio:focus-visible{outline:2px solid #1f618d;outline-offset:2px}' +
@@ -101,7 +101,7 @@
     '.pc-btn[disabled]{opacity:.6;cursor:default}' +
     '.pc-row audio{width:100%;max-width:560px;height:44px}' +
     '.pc-msg{color:#333}' +
-    '@media (max-width:640px){.pc-row{flex-direction:column;align-items:stretch;gap:.35rem .5rem;padding:.45rem .55rem}.pc-row>span{width:100%}.pc-btn{min-height:36px;padding:.35rem .6rem}.wt-part-cover{margin-top:.15rem}.wt-music select{flex:1 1 auto;min-width:0}}' +
+    '@media (max-width:640px){.pc-row{flex-direction:column;align-items:stretch;gap:.35rem .5rem;padding:.35rem .45rem}.pc-row>span{width:100%}.pc-btn{min-height:28px;padding:.25rem .5rem}.wt-part-cover{margin-top:.15rem}.wt-music select{flex:1 1 auto;min-width:0}}' +
     '@media (max-width:640px){.wt-music select{flex:1 1 0;min-width:0}}' +
     '@media (min-width:641px){.wt-row-break{flex-basis:100%;height:0}}' +
     '@media (min-width:641px){[data-wt-span="notebooklm"] .pc-nb{white-space:nowrap}}' +
@@ -2317,10 +2317,12 @@
     var clearance = belowClearance(r, rects, el);
     var top, orientation;
     if (clearance >= 12) {
-      top = r.bottom + window.scrollY + 2;
+      /* F-1535: no gap below the target (was 2px). */
+      top = r.bottom + window.scrollY;
       orientation = 'up';
     } else {
-      top = r.top + window.scrollY - 2 - 8;
+      /* F-1535: no gap above the target (was 2px). */
+      top = r.top + window.scrollY - 8;
       orientation = 'down';
       /* Keep the marker out from under the fixed nav: an element at
          the top of the readable area keeps its marker below the
@@ -2365,7 +2367,9 @@
      orientation} in document coords; orientation is 'right', and
      positionMarker sets the triangle path from it. */
   function markerPosForText(r, rects, el) {
-    var left = r.left + window.scrollX - 8 - 2;
+    /* F-1535: the triangle sits closer to its target: no gap,
+       the tip touches the line's left edge (was 2px back). */
+    var left = r.left + window.scrollX - 8;
     var vw = window.innerWidth || document.documentElement.clientWidth;
     if (left < window.scrollX) left = window.scrollX;
     if (left + 8 > window.scrollX + vw) left = window.scrollX + vw - 8;
@@ -2383,7 +2387,9 @@
        position, so its middle lines up with the text glyphs rather
        than with the line box. Text only; equations and figures use
        markerPosForRect and are untouched. */
-    var top = r.top + window.scrollY + Math.max(0, (lineH - 8) / 2) - 4;
+    /* F-1535: a little higher still: 6px above the line-centred
+       position (F-1432 raised 4px). */
+    var top = r.top + window.scrollY + Math.max(0, (lineH - 8) / 2) - 6;
     return { left: left, top: top, orientation: 'right' };
   }
 
@@ -2410,7 +2416,21 @@
       var rs = ext.getClientRects();
       if (!rs || !rs.length) return null;
       var first = range.getClientRects();
-      var top = first && first.length ? first[0].top : rs[rs.length - 1].top;
+      /* F-1536: the line is the Range's own first line. At a line
+         break the Range's first rect can be the next line's
+         zero-width caret, which put the marker on the next line.
+         Take the minimum top among the Range's non-zero-width
+         rects (for a sentence range the first line is the minimum
+         top, so this is unchanged there). */
+      var top = null;
+      if (first && first.length) {
+        for (var fi = 0; fi < first.length; fi++) {
+          if (first[fi].width > 0 && (top === null || first[fi].top < top)) top = first[fi].top;
+        }
+        if (top === null) top = first[0].top;
+      } else {
+        top = rs[rs.length - 1].top;
+      }
       var left = Infinity, height = 0;
       for (var i = 0; i < rs.length; i++) {
         if (Math.abs(rs[i].top - top) < 1) {
@@ -2430,14 +2450,23 @@
      breaks, so group the rects by the first rect's top and take the
      leftmost non-zero-width rect on that line: the comma's actual
      position, never the line's left edge and never the next line. */
+  /* F-1536: the punctuation character's own rect. A punct anchor's
+     Range covers exactly the one punctuation character, but its rect
+     list can carry a trailing zero-width rect where the line breaks.
+     The old code anchored on rs[0].top, but at a line break rs[0]
+     can be the next line's zero-width caret, so the marker went to
+     the next line and stuck there instead of advancing to the mark.
+     A punctuation glyph always has a non-zero-width rect on its own
+     line, so take the leftmost non-zero-width rect across all rects:
+     the mark itself, never the line's left edge and never the next
+     line. */
   function punctCharRect(range) {
     if (!range) return null;
     var rs = range.getClientRects();
     if (!rs || !rs.length) return null;
-    var top = rs[0].top;
     var best = null;
     for (var i = 0; i < rs.length; i++) {
-      if (Math.abs(rs[i].top - top) < 1 && rs[i].width > 0) {
+      if (rs[i].width > 0) {
         if (!best || rs[i].left < best.left) best = rs[i];
       }
     }

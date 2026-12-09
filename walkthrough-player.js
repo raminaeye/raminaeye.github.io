@@ -88,7 +88,7 @@
   var WORST_NOTEBOOKLM = 'Listen on NotebookLM Opens in NotebookLM.';
 
   var CSS =
-    '.pc-row{margin:.5rem 0 .75rem;display:flex;flex-wrap:wrap;align-items:center;gap:.35rem .5rem;color-scheme:light;' +
+    '.pc-row{font-size:.75rem;margin:.5rem 0 .75rem;display:flex;flex-wrap:wrap;align-items:center;gap:.35rem .5rem;color-scheme:light;' +
     'border:1px solid #1f618d;border-radius:8px;padding:.35rem .45rem;background:#f8f9fa}' +
     '.pc-row>span{display:block;min-width:0}' +
     '.pc-row>span .pc-btn{width:100%}' +
@@ -142,10 +142,10 @@
     /* The section range under a part button, so a learner can choose
        a part from the row without opening its Chapters sheet. Small
        and muted, it names the coverage, never the content. */
-    '.wt-part-cover{font-size:.85rem;color:#5a6b7a;margin-top:.25rem}' +
+    '.wt-part-cover{font-size:.75rem;color:#5a6b7a;margin-top:.25rem}' +
     '.wt-music{display:flex;align-items:center;gap:.5rem;min-width:0;flex-wrap:wrap}' +
-    '.wt-music label{color:#1f618d;white-space:nowrap}' +
-    '.wt-music select{font:inherit;color:#1f618d;background:#fff;border:1px solid #1f618d;border-radius:8px;padding:.35rem .5rem;min-height:36px;cursor:pointer;max-width:180px}' +
+    '.wt-music label{font-size:.75rem;color:#1f618d;white-space:nowrap}' +
+    '.wt-music select{font-size:.75rem;color:#1f618d;background:#fff;border:1px solid #1f618d;border-radius:8px;padding:.25rem .5rem;min-height:28px;cursor:pointer;max-width:180px}' +
     '.wt-music select:focus-visible{outline:2px solid #1f618d;outline-offset:2px}' +
     '.wt-music input[type=range]{flex:0 0 64px;min-width:64px;margin:0;accent-color:#1f618d;cursor:pointer}' +
     '.wt-music input[type=range]:focus-visible{outline:2px solid #1f618d;outline-offset:2px}' +

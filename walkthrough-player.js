@@ -3988,6 +3988,28 @@
          scrolls its Range's rect, not the enclosing paragraph:
          the paragraph can sit on screen while its sentence sits
          below the fold. */
+      /* F-1579: the marker itself must stay on screen while the
+         reader is following, even when its element is tall and its
+         top is visible. A long paragraph or a tall eq-why div can
+         hold the marker below the fold while the element's top sits
+         on screen, so the element pull-back above does not fire and
+         the reader loses the marker: the marker moves but the page
+         does not scroll. Pull the marker's own rect back into view
+         when it has gone fully off screen. Only while following is
+         on; a reader who scrolled away is never dragged back.
+         Guard: only fire when no programmatic scroll is in
+         progress. updateForTime runs every animation frame, so an
+         unguarded smooth scrollBy here re-issues every ~17 ms and
+         each new call cancels the previous smooth scroll, so the
+         page never progresses and scrollY sits still while the
+         marker runs below the fold. With the guard, one smooth
+         scroll runs to completion before the next is issued, and
+         if the marker is still off screen the next frame re-fires,
+         which is also the retry. */
+      if (state.following && state.markerEl && !state.progScroll) {
+        var mr = state.markerEl.getBoundingClientRect();
+        if (mr.bottom < 0 || mr.top > visibleBottom()) scrollRectIntoView(mr);
+      }
       if (anchorChanged && state.following) {
         if (displayUnit.range) {
           var ar = displayUnit.range.getClientRects()[0];

@@ -2500,20 +2500,20 @@
      the top and height come from the line (lineRectFor), so the
      triangle sits on the comma's line, at the comma, not at the
      line's left edge and not below the line on the comma glyph.
-     F-1551: the marker moves to a new line ONLY when a new sentence
-     starts on that line. A mid-sentence comma on the next line does
-     NOT pull the marker down. When the punct step carries the
-     sentence's Range (sentenceRange), the top and height come from
-     the sentence's first line, so the marker stays on the sentence's
-     line and only moves horizontally to the comma. When there is no
-     sentenceRange, the comma's own line is used, as before. */
+     F-1578: the marker must follow the narration down to the
+     comma's own line, the way it already does at periods. The
+     F-1551 vertical fix pinned the top to the sentence's first
+     line, so a comma on a later line left the marker on the line
+     above while the narration was on the comma's line. The top and
+     height now come from the comma's own Range (lineRectFor on
+     the punct Range), which is the comma's line, not the
+     sentence's first line. The sentenceRange parameter is kept
+     for the call site but no longer pins the line. */
   function punctRectFor(range, el, sentenceRange) {
     if (!range || !el) return null;
     var ch = punctCharRect(range);
     if (!ch) return null;
-    var lr = null;
-    if (sentenceRange) lr = lineRectFor(sentenceRange, el);
-    if (!lr) lr = lineRectFor(range, el);
+    var lr = lineRectFor(range, el);
     if (!lr) return ch;
     return { left: ch.left, top: lr.top, width: 0, height: lr.height, right: ch.left, bottom: lr.top + lr.height };
   }

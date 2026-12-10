@@ -410,7 +410,7 @@
   /* PODCAST-HOOK (tutorial-podcasts/player/PLAN.md): load the listen row. */
   try {
     var pcs = document.createElement('script');
-    pcs.src = href('podcast-player.js?v=49ec6a94');
+    pcs.src = href('podcast-player.js?v=931fecea');
     pcs.async = true;
     (document.head || document.documentElement).appendChild(pcs);
   } catch (e) { /* nav keeps working */ }

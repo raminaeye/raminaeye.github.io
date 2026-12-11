@@ -36,6 +36,34 @@ Two task types: building a tutorial, and fixing a wrong count in a shared skill.
 
 - Follow this process unless he says something different. His words govern for that task and the override is recorded with his words and their date. "Wrap up" means finish, not stop. When Ramin says wrap up, drive the work to completion, never read it as a stop, a hold, or a pause.
 
+- After a fix round, grep the plan for the old wording everywhere, not just the section edited. (F-1166)
+- A number that appears twice is two chances to disagree; canonicalize it once and cite it. (F-1167)
+- A total that covers more than the section it sits in misstates scope even when every component count is right. (F-1170)
+- Re-verify the live base at every fix round, not only at plan writing. (F-1185)
+- Verify "first X" admission claims instance by instance, never generalized from one block. (F-1188)
+- A stated page count carries its source and its arithmetic, so a reviewer can re-derive it in one step. (F-1189)
+- Name every element the plan can name now; the probe verifies it, it does not discover it. (F-1190)
+- A worked example and the rule it exercises must be traced against each other on the example page. A scope rule written for the general case can silently exclude the pilot case it was meant to prove. (F-1326)
+- "added before the first fixwave" is an instruction to nobody unless it names the owner, the file change, the inputs and outputs, and an acceptance check for the tool itself. (F-1328)
+- A follow-up that can outlive its batch needs its own queue, its own re-check, and its own review round, or it sits open with no step that picks it up. (F-1331)
+- A per-page status the coordinator needs at dispatch is pre-stated before the batch, with its evidence assembly and entry shape. Assembling it 26 times at dispatch is 26 chances to get it wrong. (F-1333)
+- A fix to a file shared by 63 pages is not a page fixwave. It needs an owning fixwave, a file home, a push step that covers both files, and a verdict record that can land after the report is filed. (F-1334)
+- A message step needs its content stated for every case the plan admits, including "not applicable". A required field with no "not applicable" shape cannot be filled. (F-1335)
+- "proceed now" must name what it does not mean: the confirmation that still blocks the next step. (F-1340)
+- Briefs carry the lessons paths; the coordinator verifies each named path exists before dispatch, and each named script's interpreter environment is stated in the brief. (F-1359)
+- When two live pages carry different versions of a shared pattern, the pattern source must be named in the brief, because live pages drift and "the live site" names no version. (F-1364)
+- A brief that cites lessons by F-number must also give the file path. (F-1379)
+- A brief that forbids starting servers needs a recovery path after a reboot. (F-1381)
+- Before restructuring, check whether any live page already carries the target shape and adopt it as canonical. (F-1402)
+
+## Rule 3: Reasoning effort and delegation (Ramin, 2026-12-09)
+
+- Highest reasoning and max effort is the default for all major tasks. Do major tasks yourself; do not hand them to sub-agents. (F-1581)
+- A picked value must be stated the same way in the diagnosis and the build sections (0.9rem picked, not "the build names it"). (F-1216)
+- A question put to the parent must carry BOTH governing sources when they contradict. (F-1224)
+- For easier tasks, high or xhigh effort is enough, and those may go to sub-agents.
+- All sub-agents use the same thinking level as the main agent.
+
 ## Related skills
 
 Subagent caps: the caps in local-parallel-load bound all multi-agent work. Full text: local-parallel-load.

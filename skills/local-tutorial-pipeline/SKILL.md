@@ -42,6 +42,23 @@ Built from the pipeline document that records the stages, gates, and standing ru
 11. Generic-fix rule: when he flags one instance, fix the whole class everywhere and add the pattern with his words, date and a test; a fix that covers only the instance that failed is a patch. (references/standing-rules.md, Generic-fix rule)
 12. Freeze stop check: frozen pages are never re-audited or edited; only Ramin reporting a problem reopens a section. (references/freeze.md, Freeze stop check)
 13. Default process, for any skills: unless he says something different, search thoroughly with multiple agents first when it is the first time, plan with multiple agents and adversarial review with fix rounds at the default of 10, then implement and review for at least 3 rounds, and communicate with the sessions that own related work without being asked. There is no session-level cap on concurrent round coordinators. Concurrency is governed only by the VM safety caps and the load gate. The caps are 6 subagents total, at most 3 heavy, at most 2 heavy in one session. The load gate is under 7 green, 7 to 8 hold, over 8 cut to 2 to 3. A self-imposed cap of 2 coordinators that leaves rounds waiting while slots sit free is a defect. Full text: local-default-process.
+14. The review panel follows the fixwave's core, not the default shape; a visual fixwave gets the visual angle assigned. (F-1191)
+15. A frozen element carrying a known wrong word needs the freeze decision at plan time. (F-1276)
+16. Count the draft's sentences against every bound the plan cites, in the plan itself, before the review. (F-1287)
+17. Verify every pattern citation against the pattern list text, and when a rule's plain reading contradicts the build, name the tension and ask for the ruling in the plan instead of silently reinterpreting it. (F-1288)
+18. Derive every number in a justification from the plan's stated coordinates, and read the cited text before claiming it teaches something. (F-1290)
+19. A requirement must appear in the draft it governs, not only in the rule next to it; a check that would fail against the draft as written is a plan defect. (F-1294)
+20. A layout deviation's consequence list must cover every downstream consumer (here the podcast session's bites), not just the visual one. (F-1295)
+21. When a fix lands during a round, the reviewers must review the final page, or a focused re-check closes it. A round verdict on a superseded page does not close the work. (F-1599)
+22. A review round's adjudication cannot override a standing skill rule. When a finding's fix contradicts a skill rule, the tension goes to the parent; the skill rule stands unless the parent rules otherwise. (F-1604)
+23. Putting the adjudications explicitly in the review brief itself, not just in the consolidation, held the round. (F-1689)
+24. Counts in a review brief must be measured on the target page, not carried from another page's ruling. (F-1712)
+25. When a fixwave removes one instance of a defect class, sweep for the same class in the same neighborhood. (F-978)
+26. A scope promised in an item section must match the split section (item 10's non-RL sweep had no wave). (F-1215)
+27. Never defer a measurement the plan's own sources settle, and an exclusion list is complete or it misstates scope. (F-1218)
+28. A wave scope that quotes a spec's anchor total must also quote the spec's page-work boundary. (F-1219)
+29. A plan fix that moves a composite visual must specify the code change for EVERY part it claims to move (the ring mechanism was named, the triangle never moved). (F-1221)
+30. When a reviewer's non-blocking notes concede the facts behind another reviewer's blocking finding, the coordinator should treat the finding as standing unless the concession is answered, not as a judgment split to be voted on. (F-1783)
 Content rules, items 13 to 81: read the range your route names in references/rules.md. (full text: references/rules.md)
 
 ## Where things live

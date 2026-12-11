@@ -60,6 +60,10 @@ Built from the pipeline document that records the stages, gates, and standing ru
 29. A plan fix that moves a composite visual must specify the code change for EVERY part it claims to move (the ring mechanism was named, the triangle never moved). (F-1221)
 30. When a reviewer's non-blocking notes concede the facts behind another reviewer's blocking finding, the coordinator should treat the finding as standing unless the concession is answered, not as a judgment split to be voted on. (F-1783)
 - A review brief must describe staging state in the player's own terms (which JSONs return 200, which warning appears), not in shorthand that promises a visible bar. (F-1804)
+- Review briefs should state control counts as measured-after-settle, and reviewers should re-enumerate from the settled render rather than trust the brief's inventory. (F-1931)
+- A review brief should state step counts as stages (0-9) and clicks (9) separately, so reviewers' counts reconcile without adjudication. (F-1943)
+- A brief's count must name what it counts (source occurrences vs rendered elements), or the reviewer measures a different thing and reports a false mismatch. (F-1949)
+- State stage counts as stages and clicks separately and let the reviewer measure the lit mapping against live rather than asserting it; stepped stages need not light one line each. (F-1972)
 Content rules, items 13 to 81: read the range your route names in references/rules.md. (full text: references/rules.md)
 
 ## Where things live

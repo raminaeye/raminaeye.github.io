@@ -38,6 +38,8 @@ Every route also follows the always-apply block below. A route that changes some
 - At most 3 tries per episode, then stop and report. (full text: references/format-and-content.md)
 - Only real accuracy problems block a save; style findings are warnings. (full text: references/gates-and-verification.md)
 - The coverage gate blocks a save; the duration bound blocks a save only above 28:00. There is no minimum duration: the 12:00 minimum is removed entirely (Ramin's order 2026-11-30 22:32 and 22:34 CET). (full text: references/gates-and-verification.md)
+- The new short NotebookLM shape has a floor as well as a ceiling: an episode under seven minutes is too short, not just under the cap. The aim stays 8 to 10 minutes, but seven minutes or over saves. The fix for a too-short episode is more time on the before and more plain-words intuition in the big idea, with no extra mechanism detail. (F-1813, floor revised by F-1996)
+- The NotebookLM episode aim is now 8 to 10 minutes: cut detail to fit, stay high level, motivate and excite, keep the real recap. (F-1814)
 - Never pad or force length to hit a duration: episodes do not need to be long, generate per this skill (Ramin's order of 2026-11-30 08:56 CET). (full text: references/format-and-content.md)
 - NotebookLM links atop tutorial pages are permanent fixtures, never removed, replaced or changed, unless Ramin explicitly orders otherwise. (full text: references/placement-and-links.md)
 - Every link is verified before placement and again live after; a failing link does not go up. (full text: references/placement-and-links.md)

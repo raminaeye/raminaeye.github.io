@@ -315,6 +315,9 @@ Keeping the Student honest is the hard case, because a reviewer assigned the Stu
 11. The console line "A bad HTTP response code (404) was received when fetching the script" traces to the walkthrough player's `wt-sw.js` service-worker registration missing from the minimal serve dir; attribute it there before treating it as a page defect. (F-1775)
 12. Do not assume every drop group on a page is an accordion; check each drop group's behaviour separately. (F-1778)
 13. A review staging directory must include every data file the page fetches at load, or the review cannot tell a missing feature from a missing fixture; silent failure on fetch is a review-setup gap to close before the round starts, not discovered mid-review. (F-1784)
+- A review round's playback check needs a fingerprint-matched staging copy, or playback is verified live after push; the brief must not promise the player bar will render on a fixwave page. (F-1801)
+- A mechanical count of a phrase must exclude code identifiers and proper names that contain the substring, and report the substring counts alongside so a 0 is believable. (F-1802)
+- Any claim that a word or phrase is gone from a page must be checked in the raw source, including attribute values, not in the tag-stripped text. (F-1803)
 
 The coordinator checks controls 3, 4, 5 and 6 in the round note: if a Student report carries no first-use list, no quoted teaching sentences, or no first-lost point, the round is incomplete for the Student. The same honesty controls apply, in weaker form, to the other personas: each persona's brief names what it does not know, and a finding outside the persona's remit (the Graphic Designer ruling on a claim's truth, the Research Scientist ruling on a layout) is sent back to the persona that owns it.
 

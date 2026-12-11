@@ -59,6 +59,7 @@ Built from the pipeline document that records the stages, gates, and standing ru
 28. A wave scope that quotes a spec's anchor total must also quote the spec's page-work boundary. (F-1219)
 29. A plan fix that moves a composite visual must specify the code change for EVERY part it claims to move (the ring mechanism was named, the triangle never moved). (F-1221)
 30. When a reviewer's non-blocking notes concede the facts behind another reviewer's blocking finding, the coordinator should treat the finding as standing unless the concession is answered, not as a judgment split to be voted on. (F-1783)
+- A review brief must describe staging state in the player's own terms (which JSONs return 200, which warning appears), not in shorthand that promises a visible bar. (F-1804)
 Content rules, items 13 to 81: read the range your route names in references/rules.md. (full text: references/rules.md)
 
 ## Where things live

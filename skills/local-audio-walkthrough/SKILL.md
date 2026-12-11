@@ -212,6 +212,8 @@ The Policy Gradients walkthrough audio is the validated standard. Ramin's words,
 - When a round corrects a claim, sweep the whole draft for the old wording, not just the section the finding named. (F-1792)
 - Count built artifacts by listing the directory, not by adding the named subsets; record files are artifacts too. (F-1796)
 - When quoting a page paragraph in a draft, mark the quote as excerpted if it is not complete, or quote it whole. (F-1797)
+- Verify plot-geometry claims against the SVG coordinates in the page source; absence of the words in the prose is not evidence the claim is unverified. (F-1798)
+- When a reword moves an old unit's content into a different new unit, the "replaces" label should name where the content goes, not just which new unit takes the slot. (F-1799)
 
 ## Where things live
 

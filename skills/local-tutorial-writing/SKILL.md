@@ -193,6 +193,11 @@ Rules come from his feedback, dated and quoted in the reference files. A thresho
 140. When a fixwave introduces a mechanism, check every noun in the new sentence against the page's existing vocabulary, not just the sentence's headline claim. (F-1793)
 141. An aria-label is teaching text, not a summary: it must carry both ends of every curve, checked word for word against the walk including every direction word. (F-1794)
 142. A pointer's section numbers are re-verified first hand in the fixwave that writes them, never carried from a prior round's note. (F-1795)
+- When a fix corrects a pointer's targets, re-check the sentence's framing words ("first", "only", "every") against the whole page too. (F-1800)
+- Replacing an untaught metaphor with a defined term only works if the replacement term's referent is unique on the page. (F-1805)
+- For a pointer, the newcomer needs the setting's value and meaning, not its code name. (F-1806)
+- Two near-identical phrases in one sentence force the reader to hold a distinction the sentence never marks. (F-1807)
+- When a fixwave bans a sense of a word, sweep the whole page for that sense, including tables, or name the tables as out of scope. (F-1808)
 
 Where things live:
 

@@ -247,6 +247,17 @@ Rules come from his feedback, dated and quoted in the reference files. A thresho
 - When every neighbour already names the operation, the intuition's new content is a consequence or distinction the operation creates, not a shorter naming of it. (F-2003)
 - Added mechanism later in a gloss does not cure a repeating predicate at its head. When personas split on a seam, settle it by quoting the predicate against the intuition, not by weighing overall gloss value. (F-2012)
 - A reword sweep checks the form rules of the part it touches, including part-role typography, not only claim repetition and neighbours. (F-2013)
+- An example echoing its intuition can earn its place when a figure neighbour carries the concrete case, so a third-repeat finding reads the figure neighbour first. (F-2016)
+- Judge a gloss predicate by the claim it makes, not by shared verbs with the intuition. (F-2018)
+- One-line card closings and Together closings need the same predicate test as openings. A closing that restates one intuition is not a synthesis. (F-2024)
+- Example concreteness is swept batch-wide in the builder sweep, including pages with no flagged trio, because a page that passes a round still carries unexamined seam risk. (F-2027)
+- A pointer phrase in an example part, such as "Take the batch section", is a concreteness failure marker because it names a place, not a case. (F-2028)
+- A named-count example closes a concreteness block only when the closing predicate is a consequence of the counts, not a restatement of the intuition. (F-2077)
+- A "Take the running example" opening passes when the same sentence names the case. The failure marker is a bare pointer with no case in the sentence. (F-2078)
+- When a formula carries a parameter like k, the prose must answer the values above the simplest case, k above 1 included, not only the one-pick case. (F-2124)
+- Prose traces only what every width shows. Responsive figure crops need prose written against the smallest crop, never a wide view phone readers cannot see. (F-2133)
+- Toy code lines are sized to the phone measure, about 44 characters, so code never clips mid-token at phone width with no scroll cue. (F-2134)
+- A cases equation breaks before the condition at phone width, not mid-term. (F-2135)
 
 Where things live:
 

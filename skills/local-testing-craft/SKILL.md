@@ -385,12 +385,22 @@ Keeping the Student honest is the hard case, because a reviewer assigned the Stu
 - A recurring non-blocking item that every round re-measures is a shared-mechanism decision waiting for a ruling, not a per-page note. (F-2011)
 - Fresh pointer counts name their delta against live and its cause, because a reword can change pointer counts as a side effect. (F-2014)
 - Lazy images are scrolled into view before a broken-image verdict. (F-2015)
+- A conversion audit checks page JS selectors for every attribute the conversion adds, not only the old class and data-eqline, because an attribute name can already belong to another mechanism on the same page. (F-2017)
+- KaTeX count deltas from rewords name their cause, as pointer counts do. (F-2019)
+- A conversion mirror audit enumerates child and descendant selectors mentioning the old class, not only rules styling the div itself, and judges math size by ratio against the new prose size, not absolute pixels against live. (F-2020)
+- A label-removal raw check also greps the bare label words, and comments describing removed structure are part of the removal scope. (F-2021)
+- Verify a card-scoped selector matches an element on the page before mirroring it. A selector in shared CSS is not evidence the mechanism exists on that page. (F-2022)
+- A page-local mirror left behind after a shared-mechanism fix is named as a split risk, not left as a silent duplicate. (F-2023)
+- When shared-script drift checks disagree inside one round because a concurrent push landed mid-round, the consolidation records which reviewer saw which state rather than averaging. (F-2079)
 - Check a control's effect at its own target, not only a shared readout. (F-1918)
 - Judge a grid nav panel by geometry, not display. (F-1919)
 - An SVG-overlap sweep needs a line-box tolerance floor. (F-1920)
 - KaTeX at-rest counts undercount on pages with stage math in JS strings; reconcile against per-stage counts and the live-base delta. (F-1921)
 - A count decomposition must reproduce from the raw source. When a count moves between rounds, the decomposition explaining it is part of the count. (F-1907)
 - A count's case rule must be applied to the hit's actual case, not inferred from the case-insensitive total. (F-1908)
+- Measure interactive tool height at every step, not only at rest. Accumulating rounds plus an equation card inside the demo break phone fit at later steps even when rest height looks close. (F-2131)
+- Every slider value, including the smallest, needs a landing answer. A value with no outcome is a defect. (F-2136)
+- Check slider rows at 360 px as well as 390 px. A row can cross its card border at 360 while passing at 390. (F-2137)
 
 The coordinator checks controls 3, 4, 5 and 6 in the round note: if a Student report carries no first-use list, no quoted teaching sentences, or no first-lost point, the round is incomplete for the Student. The same honesty controls apply, in weaker form, to the other personas: each persona's brief names what it does not know, and a finding outside the persona's remit (the Graphic Designer ruling on a claim's truth, the Research Scientist ruling on a layout) is sent back to the persona that owns it.
 

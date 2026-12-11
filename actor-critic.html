@@ -866,7 +866,7 @@ from torch.distributions import Categorical
 
 gym.register_envs(ale_py)
 MOVES = [2, 0, 3]   # Atari action numbers: 2 moves the paddle up, 0 stays, 3 moves it down
-n_envs, n_steps, gamma, lam, c_v, c_h, GRAD_CAP = 16, 5, 0.99, 0.95, 0.5, 0.01, 0.5   # Table 1 in section 11; lambda 0.95 is inside the table's 0.9 to 0.99 range
+n_envs, n_steps, gamma, lam, c_v, c_h, GRAD_CAP = 16, 5, 0.99, 0.95, 0.5, 0.01, 0.5   # lambda 0.95 leans toward the whole return
 # network shapes from the A3C paper, Mnih et al. 2016: 16 then 32 channels (a channel is one learned pattern the network looks for), 256 hidden
 FRAMES, C1, C2, HIDDEN, N_MOVES = 4, 16, 32, 256, 3
 FLAT = C2 * 9 * 9   # 32 channels on a 9 by 9 map: 2592
@@ -964,27 +964,43 @@ while True:
 
     <h2 id="practice"><span class="secnum">11</span> The settings and what each one does</h2>
 
-    <p>The learning rate <var>\(\eta\)</var>, the code name <code>lr</code>, sets how big a step each update takes.</p>
+    <p>The learning rate <var>\(\eta\)</var>, the code name <code>lr</code>, sets how big a push each update makes. A push too big jumps past the best direction, so <var>\(J\)</var> rises more slowly than at a low learning rate.</p>
 
-    <p>One update runs the network forward over one batch of steps, then one backward pass; the memory it holds grows with that batch.</p>
+    <p>The entropy weight is the weight <var>\(c_H\)</var> on the entropy bonus, the number that sets how much staying undecided counts.</p>
 
-    <div class="qtab-wrap">
-    <table class="qtab qtab-stack">
-      <caption><span class="fignum">Table 1.</span> Settings for actor-critic on Atari.</caption>
-      <thead><tr><th>Setting</th><th>Value</th><th>Raising it</th><th>Lowering it</th><th>Source</th></tr></thead>
-      <tbody>
-        <tr><td data-label="Setting">Workers</td><td data-label="Value">16</td><td data-label="Raising it">More varied screens, faster play</td><td data-label="Lowering it">Runs of similar screens</td><td data-label="Source">A3C paper (Mnih et al. 2016)</td></tr>
-        <tr><td data-label="Setting">Steps per update</td><td data-label="Value">5</td><td data-label="Raising it">Longer lookaheads; less bias, more noise</td><td data-label="Lowering it">Shorter lookaheads; leans on the critic</td><td data-label="Source">A3C paper (Mnih et al. 2016)</td></tr>
-        <tr><td data-label="Setting">Discount <var>\(\gamma\)</var></td><td data-label="Value"><var>\(0.99\)</var></td><td data-label="Raising it">Far-off points count more; less bias, more noise</td><td data-label="Lowering it">Only near points count; more bias</td><td data-label="Source">A3C paper (Mnih et al. 2016)</td></tr>
-        <tr><td data-label="Setting">Entropy weight <var>\(c_H\)</var></td><td data-label="Value"><var>\(0.01\)</var></td><td data-label="Raising it">Stays undecided longer; settles slower</td><td data-label="Lowering it">Commits sooner; may lock on</td><td data-label="Source">A3C paper (Mnih et al. 2016; written <var>\(\beta\)</var> there)</td></tr>
-        <tr><td data-label="Setting">Learning rate <var>\(\eta\)</var></td><td data-label="Value"><var>\(7\times10^{-4}\)</var></td><td data-label="Raising it">Faster, until overshoot</td><td data-label="Lowering it">Steadier, slower</td><td data-label="Source">Stable-Baselines3 A2C default</td></tr>
-        <tr><td data-label="Setting"><var>\(\lambda\)</var></td><td data-label="Value"><var>\(0.9\)</var> to <var>\(0.99\)</var></td><td data-label="Raising it">Less bias, more spread</td><td data-label="Lowering it">Less spread, more bias</td><td data-label="Source">GAE paper (Schulman et al. 2016)</td></tr>
-        <tr><td data-label="Setting">Critic-loss weight <var>\(c_V\)</var></td><td data-label="Value"><var>\(0.5\)</var></td><td data-label="Raising it">Critic learns faster; can crowd out the actor</td><td data-label="Lowering it">Critic lags; its bias lasts longer</td><td data-label="Source">Stable-Baselines3 A2C default</td></tr>
-        <tr><td data-label="Setting">Gradient cap</td><td data-label="Value"><var>\(0.5\)</var></td><td data-label="Raising it">Bigger, riskier steps</td><td data-label="Lowering it">Safer, slower steps</td><td data-label="Source">Stable-Baselines3 A2C default</td></tr>
-      </tbody>
-    </table>
-    </div>
-    <p>Each row names its source, so the values are the ones the field uses, not guesses.</p>
+    <figure class="figure mtd-fig" id="acPlot"><svg class="mtd-svg" id="acPlotSvg" viewBox="0 0 520 260" style="max-width:520px" role="img" aria-label="Three curves, three of the eight settings. A higher learning rate means J rises faster, until a push too big jumps past the best direction and J rises more slowly than at a low learning rate; a lower learning rate means each push stays small, so J rises more slowly than at the top of the curve but keeps rising. A higher discount counts points further ahead, and a lower discount counts near points most. A higher entropy weight keeps the paddle undecided longer, trying moves it would otherwise drop, and a lower entropy weight settles the paddle on one move sooner, before it has tried the others enough to know better.">
+      <g id="acPlotLr">
+        <text x="10" y="30" font-size="13" font-weight="600">Learning rate</text>
+        <text x="10" y="48" font-size="12" fill="#5d6d7e">how fast J rises</text>
+        <line x1="170" y1="18" x2="170" y2="62" stroke="#2c3e50" stroke-width="1.5"/>
+        <line x1="170" y1="62" x2="500" y2="62" stroke="#2c3e50" stroke-width="1.5"/>
+        <path d="M170 50 C230 22, 310 20, 380 24 C430 30, 470 44, 500 60" fill="none" stroke="#1f618d" stroke-width="3"/>
+        <text x="170" y="80" font-size="11">lower</text>
+        <text x="500" y="80" text-anchor="end" font-size="11">higher</text>
+      </g>
+      <g id="acPlotDiscount">
+        <text x="10" y="110" font-size="13" font-weight="600">Discount</text>
+        <text x="10" y="128" font-size="12" fill="#5d6d7e">how far ahead it looks</text>
+        <line x1="170" y1="98" x2="170" y2="142" stroke="#2c3e50" stroke-width="1.5"/>
+        <line x1="170" y1="142" x2="500" y2="142" stroke="#2c3e50" stroke-width="1.5"/>
+        <path d="M170 138 L500 106" fill="none" stroke="#1f618d" stroke-width="3"/>
+        <text x="170" y="160" font-size="11">lower</text>
+        <text x="500" y="160" text-anchor="end" font-size="11">higher</text>
+      </g>
+      <g id="acPlotEntropy">
+        <text x="10" y="190" font-size="13" font-weight="600">Entropy weight</text>
+        <text x="10" y="208" font-size="12" fill="#5d6d7e">how undecided it stays</text>
+        <line x1="170" y1="178" x2="170" y2="222" stroke="#2c3e50" stroke-width="1.5"/>
+        <line x1="170" y1="222" x2="500" y2="222" stroke="#2c3e50" stroke-width="1.5"/>
+        <path d="M170 218 C280 216, 360 198, 500 186" fill="none" stroke="#1f618d" stroke-width="3"/>
+        <text x="170" y="240" font-size="11">lower</text>
+        <text x="500" y="240" text-anchor="end" font-size="11">higher</text>
+      </g>
+    </svg><figcaption class="caption"><span class="fignum">Figure 11.</span> Three curves, three of the eight settings. The curves show direction only, with no numbers on either axis.</figcaption></figure>
+
+    <p>The top curve is the learning rate: raise it and J rises faster, until a push too big jumps past the best direction and J rises more slowly than at a low learning rate; lower it and each push stays small, so J rises more slowly than at the top of the curve but keeps rising. The middle curve is the discount: raise it and far-off points count more, so each move is judged by points further ahead; lower it and near points count most, so each move is judged by what comes next. The bottom curve is the entropy weight, <var>\(c_H\)</var>: raise it and the paddle stays undecided longer, trying moves it would otherwise drop; lower it and the paddle settles on one move sooner, and can keep playing that one move before it has tried the others enough to know better.</p>
+
+    <p>The other five settings are taught where they appear: Workers in sections 4 and 7 and Figure 6, the five steps each worker plays per update in sections 4 and 7, lambda in sections 6 and 10, <var>\(c_V\)</var>, the weight on the critic's fit, in the Equation 3 prose, and the cap on the size of the gradient in the code notes.</p>
 
     <h2 id="when"><span class="secnum">12</span> When Actor-Critic fits</h2>
 

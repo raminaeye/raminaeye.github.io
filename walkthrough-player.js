@@ -125,6 +125,12 @@
        same-specificity rule wins, and it applies site-wide
        because the player loads on every tutorial page. */
     '.eq-why-part{font-size:.875rem}' +
+    /* F-2020: inline math inside a part keeps the 1.06 ratio
+       against the part prose. The page-local .eq-why .katex
+       rule does not reach converted parts, so without this
+       the symbols render at the old 16px scale beside 14px
+       prose. 1.06em of .875rem is about 14.84px. */
+    '.eq-why-part .katex{font-size:1.06em}' +
     '.wt-marker svg{width:8px;height:8px;display:block}' +
     '.wt-topic-marker{position:absolute;width:12px;height:12px;pointer-events:none;z-index:54}' +
     '.wt-topic-marker svg{width:12px;height:12px;display:block}' +

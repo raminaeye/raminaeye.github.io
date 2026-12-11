@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>MRKL: Routing Requests to the Right Expert</title>
+    <link rel="stylesheet" href="site.css">
     <style>
         body {
             font-family: sans-serif;
@@ -316,6 +317,9 @@ var:has(.katex){font-style:normal}
 /* MATH-END */
 </style>
     <script src="site-math.js" defer></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script>if (window.hljs) hljs.highlightAll();</script>
 
 <style>
 /* Static teaching diagrams (mtd), shared across tutorials, 2026-11-01 */
@@ -378,7 +382,7 @@ ol.brefs li { margin-bottom: .6em; }
 .mk-picks{display:flex;gap:.5rem;justify-content:center;margin:.2rem 0 .4rem}
 .mk-pick{padding:.4rem 1.1rem;border:1px solid #ced4da;border-radius:999px;background:#fff;color:#0056b3;font-weight:600;font-size:.92rem;cursor:pointer}
 .mk-pick:hover{border-color:#007bff;background:#e7f1ff}
-.mk-pick-cur{background:#007bff;color:#fff;border-color:#007bff}
+.mk-pick.mk-pick-cur,.mk-pick.mk-pick-cur:hover{background:#0056b3;color:#fff;border-color:#0056b3}
 .mk-tool-svg{display:block;width:100%;height:auto;margin:.2rem auto 0}
 </style>
 </head>
@@ -431,7 +435,7 @@ ol.brefs li { margin-bottom: .6em; }
 
     <p>A language model answers from what it learned in training. It cannot know what changed since, what lives in a private database, or what today is. And it slips on arithmetic it should never have to do in its head. A bigger model helps with none of these: the facts are outside it, and a sum is exact work, not a guess.</p>
 
-    <p>MRKL, short for Modular Reasoning, Knowledge and Language, is the routing family on the <a href="agents-intro.html">section map</a>. It keeps one large language model and surrounds it with a set of <strong>experts</strong>. An expert is a module that does one job well: a calculator, a currency converter, a lookup in a database, or a smaller model trained for one task. A <strong>router</strong> is a small trained model that reads each request and picks the expert that fits it. <a href="toolformer.html">Toolformer</a> teaches one model to call tools as it writes; MRKL splits the job across experts instead, and the router decides who gets asked.</p>
+    <p>MRKL, short for Modular Reasoning, Knowledge and Language, is the routing family on the <a href="agents-intro.html">section map</a>. It keeps one large language model and surrounds it with a set of <strong>experts</strong>. An expert is a module that does one job well: a calculator, a currency converter, a lookup in a database, or a smaller model trained for one task. A <strong>router</strong> is the part that reads each request and picks the expert that fits it. On this page the router is the large language model itself, steered by a small set of trained prompt tokens, extra learned inputs placed before the request that teach it to route instead of answering. The model stays fixed and only those tokens are trained, so routing can be retaught without retraining the model. <a href="toolformer.html">Toolformer</a> teaches one model to call tools as it writes; MRKL splits the job across experts instead, and the router decides who gets asked.</p>
 
     <p>MRKL runs at inference, once per request, with no memory between requests. Each request is routed fresh, and nothing carries over to the next one. The router itself is trained beforehand to recognise requests and pull out their arguments, but at run time nothing is learned.</p>
 
@@ -439,7 +443,7 @@ ol.brefs li { margin-bottom: .6em; }
 
     <h3 id="router-decides"><span class="secnum">2.1</span> The router decides</h3>
 
-    <p>Every request goes to the router first. The router reads the words and picks one expert. A sum goes to the calculator. A question about a live price goes to a database lookup. A question no expert fits goes to the general model. The router is itself a language model, and it writes out its choice and the arguments as text, one token at a time, the way <a href="decoding.html#generate-loop">Decoding</a> teaches.</p>
+    <p>Every request goes to the router first. The router reads the words and picks one expert. A sum goes to the calculator. A question about a live price goes to a database lookup, which searches a table of facts the system owns, such as current prices, and returns the matching row. A question no expert fits goes to the general model. Because the router is that same language model with its trained prompt tokens, it writes out its choice and the arguments as text, one token at a time, the way <a href="decoding.html#generate-loop">Decoding</a> teaches. There is no second small model doing the routing.</p>
 
     <p>The router's choice is the whole system working or failing. Pick right and the expert answers exactly. Pick wrong and the best expert never gets asked. Unlike the <a href="react.html">ReAct</a> loop, which thinks and acts step by step, the router decides once per request.</p>
 
@@ -460,13 +464,17 @@ ol.brefs li { margin-bottom: .6em; }
       <text class="mtd-sub" x="200" y="326" text-anchor="middle" style="font-size:12px">A request no expert fits goes to the general model.</text>
     </svg><figcaption class="caption"><span class="fignum">Figure 1.</span> Every request passes the router. The router sends it to one expert, and a request no expert fits falls back to the general model.</figcaption></figure>
 
+    <p>Figure 1 puts the router in front of every request, so nothing reaches an expert unrouted. Follow one request across the drawing. It enters on the left, the router picks one of the three boxes on the right, and the chosen expert replies. The dashed path matters as much as the solid ones. A request about the weather fits no expert, so it falls back to the general model, which answers from what it learned in training instead of from a table or a calculator.</p>
+
     <h3 id="two-kinds"><span class="secnum">2.2</span> Two kinds of expert</h3>
 
-    <p>A <strong>neural</strong> expert is a model: the general-purpose language model, or a smaller model trained for one job. A <strong>symbolic</strong> expert is a rule, not a model: a calculator, a currency converter, a database lookup. Symbolic means it follows fixed rules and gives the same answer every time for the same input. The calculator never guesses. That split is the point: the system keeps the language model for language and hands exact work to exact tools.</p>
+    <p>A <strong>neural</strong> expert is a model: the general-purpose language model, or a smaller model trained for one job. A <strong>symbolic</strong> expert is a rule, not a model: a calculator, a currency converter, a database lookup. Symbolic means it follows fixed rules and gives the same answer every time for the same input. The calculator never guesses. That split is the point: the system keeps the language model for language and hands exact work to exact tools. A system built this way, a neural model joined to symbolic experts, is called neuro-symbolic, which is the word the reference title uses.</p>
 
     <h3 id="travel-on"><span class="secnum">2.3</span> The answer can travel on</h3>
 
-    <p>An expert's answer can be the reply, or it can go to another expert. A lookup can feed a sum. This is <strong>compositionality</strong>: answers chain from one expert to the next, so a request with two parts gets both answered.</p>
+    <p>Most requests need one expert. Some need two in a row, and then an expert&rsquo;s answer travels on to the next expert instead of going straight back as the reply. This is <strong>compositionality</strong>: answers chain from one expert to the next, so a request with two parts gets both answered.</p>
+
+    <p>Take a request asking for a train ticket plus a booking fee. The database expert runs first. It looks the ticket up in the price table the system owns and returns the row with the current fare. That fare then travels to the calculator as one of its numbers, the booking fee is the other, and the calculator adds them. Neither expert could answer alone. The database knows the fare but does not add, and the calculator adds but does not know the fare. The router&rsquo;s job in a chained request is to order the experts so each answer arrives where the next expert needs it.</p>
 
     <h2 id="handoff"><span class="secnum">3</span> The handoff that breaks</h2>
 
@@ -489,7 +497,9 @@ ol.brefs li { margin-bottom: .6em; }
       <text class="mtd-sub" x="200" y="250" text-anchor="middle" style="font-size:12px">The calculator never sees the words.</text>
     </svg><figcaption class="caption"><span class="fignum">Figure 2.</span> The router turns words into the calculator's inputs: one operation, two numbers. The calculator never sees the words.</figcaption></figure>
 
-    <p class="code-lead">The router call as code: one call returns the expert and its arguments.</p>
+    <p>Figure 2 shows the handoff the section is about. The words enter on the left, the router pulls three things out of them, the first number, the operation and the second number, and only those three cross to the calculator on the right. Notice what does not cross. The story about losing a ball stays with the router, because the calculator has no use for it and no way to read it. When the answer is wrong, this drawing says where to look first, at the three arrows, not at the calculator.</p>
+
+    <p class="code-lead">The router call as code, in miniature. The two function names are stand-ins that name the steps, not calls from a real library, because MRKL ships no such library to import.</p>
 <pre class="cs" data-cs="1-4,5-7"><code class="language-python">request = (
     "How much is three minus 1")
 (expert, operation,
@@ -498,8 +508,8 @@ answer = call(expert, operation,
     first, second)
 reply = answer</code></pre>
 <ol class="cs-notes">
-  <li><span class="cs-n">1</span><code>route</code> is the router. It reads the request and returns the expert name with the operation and the two numbers: calculator, minus, 3, 1.</li>
-  <li><span class="cs-n">2</span><code>call</code> runs the named expert on those arguments, and its answer becomes the reply.</li>
+  <li><span class="cs-n">1</span><code>route</code> is a stand-in name for the router step. It reads the request and returns the expert name with the operation and the two numbers, calculator, minus, 3 and 1, the way the trained prompt tokens steer the model to write them out.</li>
+  <li><span class="cs-n">2</span><code>call</code> is a stand-in name for running the named expert on those arguments. Its answer becomes the reply, or travels on to the next expert in a chained request.</li>
 </ol>
 
     <figure id="fig-3" class="figure tool-fig">
@@ -530,6 +540,8 @@ reply = answer</code></pre>
     </div>
       <figcaption class="caption"><span class="fignum">Figure 3.</span> Step one request through the system. The last step shows a request no expert fits falling back to the general model.</figcaption>
     </figure>
+
+    <p>Figure 3 steps one request through the whole system. The first steps route the sum and hand over its inputs, and the answer comes back from the calculator. The last step is the one to notice. A second request arrives that no expert fits, and instead of forcing it onto the calculator, the router sends it to the general model. Knowing when not to route is part of routing.</p>
 
     <figure id="fig-4" class="figure tool-fig">
     <div class="demo" id="mkTool">
@@ -568,15 +580,19 @@ reply = answer</code></pre>
       <figcaption class="caption"><span class="fignum">Figure 4.</span> Pick a phrasing and watch the arrows move. The words change, but the calculator still gets minus, 3 and 1.</figcaption>
     </figure>
 
+    <p>Figure 4 makes the same point from the other side. Pick each phrasing in turn and watch the arrows. The words at the top change completely, from digits to a story about balls, while the three inputs at the bottom never move. That sameness is the skill being trained. A router that only handled digits would pass the first phrasing and fail the story, even though both ask for the same sum.</p>
+
     <h2 id="new-expert"><span class="secnum">4</span> Adding a new expert</h2>
 
     <p>Adding a capability takes three steps. First, build the expert on its own: train a small model for the job, or write the rule. Second, teach the router to recognise requests for the new expert and pull out the arguments each one needs. Third, change nothing else. The existing experts are untouched, and only the router is retrained.</p>
 
     <p>Compare that with fine tuning one big model on a new task. The new task can push out old skills, a failure called <strong>catastrophic forgetting</strong>: the model forgets what it knew when it learns something new. Avoiding it means retraining the whole model on everything at once, which is far too costly to repeat for every new task. Adding an expert avoids that entirely, since the old experts never change.</p>
 
+    <p>Routing once per request is the right shape when the request is self contained and one expert, or one short chain of experts, can finish it. A sum, a price lookup and a fare plus a fee all have that shape. It is the wrong shape when each step depends on what the last step found and nobody knows the route in advance, which is where a loop deciding step by step, as in ReAct, earns its keep. It also differs from Toolformer, where one model learns to call tools inside its own writing. Here the experts stay separate modules, so a new one can be added, or a broken one replaced, without touching the rest.</p>
+
     <h2 id="practice"><span class="secnum">5</span> Practice</h2>
 
-    <p>Each request costs one router call and one expert call. The router is trained by <strong>prompt tuning</strong>, which trains a small set of prompt tokens while the large model stays fixed.</p>
+    <p>Each request costs one router call and one expert call. The router is trained by <strong>prompt tuning</strong>, which trains only that small set of prompt tokens, learned inputs that sit before the request and are not ordinary words, while the large model itself stays fixed. That is why adding an expert means retraining those tokens and nothing else.</p>
 
     <p>The headline setting is router only retraining. When an expert is added, only the router is retrained; the experts and the general model stay as they are.</p>
 
@@ -601,7 +617,7 @@ reply = answer</code></pre>
 
     <h2 id="what-next"><span class="secnum">7</span> What comes next</h2>
 
-    <p>MRKL routes each request to one expert that answers on its own. But some questions need a model that thinks longer before it answers, checking its own work as it goes. <a href="reasoning-models.html">Reasoning Models: Long Thinking Inside an Agent</a> shows how rewarding only a correct final answer can still teach a model to pause and check itself.</p>
+    <p>MRKL routes most requests to one expert that answers on its own, and passes the answer on when a request needs two experts in a row. But some questions need a model that thinks longer before it answers, checking its own work as it goes. <a href="reasoning-models.html">Reasoning Models: Long Thinking Inside an Agent</a> shows how rewarding only a correct final answer can still teach a model to pause and check itself.</p>
 
     <h2 id="references"><span class="secnum">8</span> References</h2>
 

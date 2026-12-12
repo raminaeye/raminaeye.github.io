@@ -583,6 +583,29 @@
      prereq and tab-strip render, so the collapsed pills never flash. */
   document.documentElement.classList.add('js');
 
+  /* The toggle and contrast rules live in site.css, but most tutorial
+     pages do not link site.css, so the buttons built below flipped aria
+     state with no visible change and the active chip stayed at 3.98 to 1.
+     Inject the same rules here, where the buttons are built, so every page
+     that loads this script gets working chrome. Values match site.css,
+     with the tab-chip selector site.css was missing. Specificity beats
+     each page inline chrome rules at every width. */
+  var chromeStyle = document.createElement('style');
+  chromeStyle.setAttribute('data-chrome-css', 'tutorial-nav');
+  chromeStyle.textContent =
+    'html.js nav.prereq .prereq-chip{display:none}' +
+    'html.js nav.prereq.open .prereq-chip{display:inline-block}' +
+    'div.tab-strip.collapsed,nav.tab-strip.collapsed{display:none}' +
+    'button.chrome-toggle{display:inline-flex;align-items:center;gap:.35em;background:none;border:0;padding:.15rem .2rem;margin:0;font:inherit;font-size:.82rem;font-weight:600;color:#595959;cursor:pointer;text-align:left}' +
+    'button.chrome-toggle:hover,button.chrome-toggle:focus-visible{color:#0056b3;outline:2px solid #0056b3;outline-offset:1px}' +
+    'button.chrome-toggle .caret{display:inline-block;transition:transform .15s ease}' +
+    'button.chrome-toggle[aria-expanded="true"] .caret{transform:rotate(180deg)}' +
+    'body .tab-strip a.tab-chip.active,body .tab-strip a.tab-link.active{background:#0056b3;color:#ffffff}' +
+    'body .tab-strip a.tab-chip:hover,body .tab-strip a.tab-link:hover{color:#0056b3}' +
+    'body .nav-links a.active,body .nav-links a:hover{color:#0056b3}' +
+    'body .nav-panel a.panel-link.active,body .nav-panel a.panel-link:hover{color:#0056b3}';
+  (document.head || document.documentElement).appendChild(chromeStyle);
+
   function chromeToggle(labelText, expanded, onToggle) {
     var b = document.createElement('button');
     b.setAttribute('type', 'button');

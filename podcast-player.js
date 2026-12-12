@@ -43,7 +43,7 @@
     "ppo.html": "https://notebooklm.google.com/notebook/b6b78822-ac10-480e-9012-20821a236444",
     "rl-continuous-actions.html": "https://notebooklm.google.com/notebook/35d2707b-2dae-4cbc-860b-29101ccaa01b",
     "rl-model-based.html": "https://notebook.google.com/notebook/ea640875-f28e-424e-9e75-6eb021424cda",
-    "dyna.html": "https://notebook.google.com/notebook/2a1849ea-47a5-4817-a983-be00f01db5d8",
+    "dyna.html": "https://notebook.google.com/notebook/2d13d8e3-137e-4cbd-ad33-37f0d2b4cb42",
     "alphazero.html": "https://notebook.google.com/notebook/b68d7ebf-90ef-494f-a3c8-a316ce98fbbb",
     "muzero.html": "https://notebook.google.com/notebook/b8861a1b-72a5-49f5-9fc6-78c5bf745e67",
     "dreamer.html": "https://notebook.google.com/notebook/cfe96d17-7d7e-4159-b2aa-ddc3835da1a6",

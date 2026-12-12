@@ -1143,11 +1143,11 @@ li a { overflow-wrap: anywhere; }
     <figcaption class="caption"><span class="fignum">Figure 1.</span> The four design choices of an MoE layer. Green: picked for one token; purple: always on.</figcaption>
   </figure>
   <p>
-    <a class="xref" href="#designBoardFig">Figure 1</a> lays out the four choices that shape every MoE layer. The four boxes name how many experts the layer holds, how many each token visits, how big each expert is, and whether some experts run for every token, with green for the picked experts and purple for the always-on ones. Take Switch: it picks one expert per token, so only one green box lights for each token.
+    <a class="xref" href="#designBoardFig">Figure 1</a> lays out the four choices that shape every MoE layer. The four boxes name how many experts the layer holds, how many each token visits, how big each expert is, and whether some experts run for every token, with green for the picked experts and purple for the always-on ones. Take the experts per token panel: two green experts light for the token shown.
   </p>
 
   <p>
-    The design is fixed before pretraining and sets the memory, the compute per token and the traffic between GPUs for the life of the model. What a dense block costs, for comparison, is in <a href="transformer-cost.html">Transformer Cost and Efficiency</a>.
+    The design is fixed before pretraining, the first large training run, and sets the memory, the compute per token and the traffic between GPUs, the chips experts may sit on, for the life of the model. What a dense block costs, for comparison, is in <a href="transformer-cost.html">Transformer Cost and Efficiency</a>.
   </p>
   <div class="eq-card" id="moeDesignEq">
     <p class="eq-what">Every real MoE model fixes its layer design before pretraining, from Switch to Mixtral and DeepSeek-V3. Four choices shape that layer: how many experts it holds, how many each token visits, how big each one is, and whether some run for every token.</p>
@@ -1159,7 +1159,7 @@ li a { overflow-wrap: anywhere; }
     <div class="eq-why-part eq-active" data-eqline="1" data-part="intuition">Compute follows the experts a token visits, while memory follows every expert the layer keeps, shared ones included.</div>
     <div class="eq-why-part eq-active" data-eqline="1" data-part="mathematics">\(\htmlStyle{color:#117864}{k}\) is the routed experts a token picks, \(\htmlStyle{color:#117864}{N}\) is the routed experts stored, \(\htmlStyle{color:#7d3c98}{K_s}\) is the shared experts, and \(\htmlStyle{color:#a85a14}{d_{\text{expert}}}\) is the size of one expert. The shared term appears in both brackets; the routed term is the one that changes between them. Together the two lines say one thing: adding shared experts raises both bills, while adding routed experts raises only the stored bill.</div>
     <div class="eq-why-part eq-active" data-eqline="1" data-part="example">Take a Switch token: it visits one expert, so its active work is one expert's size, while the stored weights still cover every expert.</div>
-    <div class="eq-legend"><span class="eq-item"><span class="eq-sw" style="background:#117864"></span>routed experts</span><span class="eq-item"><span class="eq-sw" style="background:#7d3c98"></span>shared experts</span><span class="eq-item"><span class="eq-sw" style="background:#1f6aa5"></span>router weight</span><span class="eq-item"><span class="eq-sw" style="background:#a85a14"></span>expert size</span></div>
+    
   </div>
 
   <h2 id="designs"><span class="secnum">2</span> How many experts per token</h2>
@@ -1169,21 +1169,21 @@ li a { overflow-wrap: anywhere; }
   </p>
   <p>
     Switch Transformer sends each token to one expert, for simplicity and the cheapest communication. GShard sends each token to two, for translation between many languages. Mixtral 8x7B sends each token to two of the eight experts in each layer.
-    ST-MoE recommends two experts per token, a training capacity factor of 1.25, and at most one expert per accelerator core.
+    ST-MoE recommends two experts per token, a training capacity factor, the slot margin from Mixture of Experts, of 1.25, and at most one expert per accelerator core, the chip that runs the model.
   </p>
 
   <h2 id="fine-grained"><span class="secnum">3</span> Many small experts</h2>
   <p>
-    DeepSeekMoE cuts each expert into <var>\(m\)</var> smaller ones by cutting its inner hidden size, and activates <var>\(m\)</var> times as many. The compute per token stays the same, while the number of different expert groups a token can reach grows very fast.
+    DeepSeekMoE cuts each expert into <var>\(m\)</var> smaller ones by cutting its inner hidden size, the width inside the expert, and activates <var>\(m\)</var> times as many. The compute per token stays the same, while the number of different expert groups a token can reach grows very fast.
     Narrow experts can each learn something specific, instead of one big expert mixing many kinds of knowledge.
   </p>
   <div class="eq-card" id="moeSplitEq">
     <p class="eq-what">DeepSeekMoE cuts each expert into smaller ones, and the split looks free: more choices at the same cost. What does the split change, and what stays exactly where it was?</p>
     <div class="eq-line eq-active" data-eqline="0">\(\displaystyle {\begin{aligned}&\htmlClass{eqt sym-r}{\htmlStyle{color:#117864}{N}} \to m\htmlClass{eqt sym-r}{\htmlStyle{color:#117864}{N}} \\ &\htmlClass{eqt sym-r}{\htmlStyle{color:#117864}{k}} \to m\htmlClass{eqt sym-r}{\htmlStyle{color:#117864}{k}} \\ &\htmlClass{eqt sym-x}{\htmlStyle{color:#a85a14}{d_{\text{expert}}}} \to \frac{\htmlClass{eqt sym-x}{\htmlStyle{color:#a85a14}{d_{\text{expert}}}}}{m}\end{aligned}}\)</div>
     <div class="eq-why-part eq-active" data-eqline="0" data-part="intuition">The catch is in the shared experts: they do not split, so the routed counts and the active total do not scale in the same clean way.</div>
-    <div class="eq-why-part eq-active" data-eqline="0" data-part="mathematics">The split scales the routed counts by \(m\), but the shared \(\htmlStyle{color:#7d3c98}{K_s}\) stays put. <a class="xref" href="#moeDesignEq">Equation (2)</a>'s picked and stored brackets become \(mk\) plus \(\htmlStyle{color:#7d3c98}{K_s}\) and \(mN\) plus \(\htmlStyle{color:#7d3c98}{K_s}\): with \(\htmlStyle{color:#117864}{k}\) 2, \(\htmlStyle{color:#7d3c98}{K_s}\) 1, \(\htmlStyle{color:#117864}{N}\) 8, \(m\) 4, from 3 and 9 to 9 and 33, so the active work falls. In the code, moe_intermediate_size is the expert size. The line says one thing: once <a class="xref" href="#moeSharedEq">equation (4)</a> carves the shared experts out of the split counts, the totals land at \(mk\) and \(mN\), the level of a design with no shared experts, so the routed work is unchanged.</div>
+    <div class="eq-why-part eq-active" data-eqline="0" data-part="mathematics">The split scales the routed counts by \(m\), but the shared \(\htmlStyle{color:#7d3c98}{K_s}\) stays put. The picked bracket grows with the split while each expert shrinks by the same factor, so total work stays put once shared experts are carved out of the split counts.</div>
     <div class="eq-why-part eq-active" data-eqline="0" data-part="example">Take one expert cut into smaller pieces: the layer holds proportionally more experts and picks proportionally more, each proportionally smaller.</div>
-    <div class="eq-legend"><span class="eq-item"><span class="eq-sw" style="background:#117864"></span>routed experts</span><span class="eq-item"><span class="eq-sw" style="background:#7d3c98"></span>shared experts</span><span class="eq-item"><span class="eq-sw" style="background:#1f6aa5"></span>router weight</span><span class="eq-item"><span class="eq-sw" style="background:#a85a14"></span>expert size</span></div>
+    
   </div>
 
   <h2 id="shared"><span class="secnum">4</span> Always-on shared experts</h2>
@@ -1202,7 +1202,7 @@ li a { overflow-wrap: anywhere; }
     <div class="eq-why-part eq-active" data-eqline="1" data-part="intuition">More, smaller experts mean far more groups a token can be sent to, and that is why fine-grained experts can each learn something narrow.</div>
     <div class="eq-why-part eq-active" data-eqline="1" data-part="mathematics">The top counts the routed experts left after the shared ones are carved out, the bottom counts the routed picks, and choose counts the ways to pick the bottom out of the top. As \(m\) grows the count grows very fast, so the number of distinct routings grows combinatorially rather than in step with the split. Together the two lines say one thing: shared experts are carved from the routed picks before the groups are counted.</div>
     <div class="eq-why-part eq-active" data-eqline="1" data-part="example">Take a layer with no shared experts: splitting each expert and picking proportionally more makes the possible groups grow far faster than the expert count.</div>
-    <div class="eq-legend"><span class="eq-item"><span class="eq-sw" style="background:#117864"></span>routed experts</span><span class="eq-item"><span class="eq-sw" style="background:#7d3c98"></span>shared experts</span><span class="eq-item"><span class="eq-sw" style="background:#1f6aa5"></span>router weight</span><span class="eq-item"><span class="eq-sw" style="background:#a85a14"></span>expert size</span></div>
+    
   </div>
   <figure class="figure mo-imgfig" id="moeShared">
     <div class="mo-imgwrap"><img src="figures/papers/deepseekmoe-fig2c-shared.png" alt="An input hidden vector goes to a router over routed experts 2 to 2N and to one shared expert, expert 1, which always runs; the router keeps the top K = 3 routed experts, and their outputs and the shared expert's are added to the input to give the output hidden vector." width="506" height="660"></div>
@@ -1221,7 +1221,7 @@ li a { overflow-wrap: anywhere; }
     <div class="wt-controls"><button type="button" class="play-btn wt-prev" aria-label="Previous step">&#9664;</button><div class="wt-dots"></div><button type="button" class="play-btn wt-next" aria-label="Next step">&#9654;</button></div>
     <svg class="dz-svg" id="dwSvg" viewBox="0 0 360 268" role="img" aria-label="One feed-forward slot: a token at the top, the experts in the middle, and three bars for the work per token, the weights stored and the choices."></svg>
     <p class="wt-readout"></p>
-  <div class="eq-card" id="designWalkEq">
+  <div class="eq-card eq-stepped" id="designWalkEq">
     <p class="eq-what">The four designs are only equations until they run on one layer. This walkthrough draws the same feed-forward slot four ways, from a dense block to DeepSeekMoE, so the four designs can be watched side by side.</p>
     <div class="eq-line" data-eqline="0">\(\displaystyle {\begin{aligned}&y = \sum_{i \in \mathcal{T}(x)} \htmlClass{eqt sym-g}{\htmlStyle{color:#1f6aa5}{g_i(x)}}\, \htmlClass{eqt sym-r}{\htmlStyle{color:#117864}{E_i(x)}} \\ &\quad + \sum_{j=1}^{\htmlClass{eqt sym-s}{\htmlStyle{color:#7d3c98}{K_s}}} \htmlClass{eqt sym-s}{\htmlStyle{color:#7d3c98}{E^{s}_{j}(x)}}\end{aligned}}\)</div>
     <div class="eq-why-part" data-eqline="0" data-part="intuition">The layer's output mixes two kinds of experts: the few the router picked for this token, and the shared ones that run for every token.</div>
@@ -1233,7 +1233,7 @@ li a { overflow-wrap: anywhere; }
     <div class="eq-why-part" data-eqline="1" data-part="example">Take a Switch token: it visits one expert, so its active work is one expert's size, while the stored weights still cover every expert.</div>
     <div class="eq-line" data-eqline="2">\(\displaystyle {\begin{aligned}&\htmlClass{eqt sym-r}{\htmlStyle{color:#117864}{N}} \to m\htmlClass{eqt sym-r}{\htmlStyle{color:#117864}{N}} \\ &\htmlClass{eqt sym-r}{\htmlStyle{color:#117864}{k}} \to m\htmlClass{eqt sym-r}{\htmlStyle{color:#117864}{k}} \\ &\htmlClass{eqt sym-x}{\htmlStyle{color:#a85a14}{d_{\text{expert}}}} \to \frac{\htmlClass{eqt sym-x}{\htmlStyle{color:#a85a14}{d_{\text{expert}}}}}{m}\end{aligned}}\)</div>
     <div class="eq-why-part" data-eqline="2" data-part="intuition">The catch is in the shared experts: they do not split, so the routed counts and the active total do not scale in the same clean way.</div>
-    <div class="eq-why-part" data-eqline="2" data-part="mathematics">The split scales the routed counts by \(m\) and shrinks the size, but the shared \(\htmlStyle{color:#7d3c98}{K_s}\) stays put. <a class="xref" href="#moeDesignEq">Equation (2)</a>'s picked and stored brackets become \(mk\) plus \(\htmlStyle{color:#7d3c98}{K_s}\) and \(mN\) plus \(\htmlStyle{color:#7d3c98}{K_s}\): with \(\htmlStyle{color:#117864}{k}\) 2, \(\htmlStyle{color:#7d3c98}{K_s}\) 1, \(\htmlStyle{color:#117864}{N}\) 8, \(m\) 4, from 3 and 9 to 9 and 33, so the active work falls. In the code, moe_intermediate_size is the expert size the split shrinks. <a class="xref" href="#moeSharedEq">Equation (4)</a> fixes this by carving the shared experts out of the split counts, so the totals land at \(mk\) and \(mN\).</div>
+    <div class="eq-why-part" data-eqline="2" data-part="mathematics">The split scales the routed counts by \(m\) and shrinks the size, but the shared \(\htmlStyle{color:#7d3c98}{K_s}\) stays put. The picked bracket grows while each expert shrinks, so total work stays put.</div>
     <div class="eq-why-part" data-eqline="2" data-part="example">Take one expert cut into smaller pieces: the layer holds proportionally more experts and picks proportionally more, each proportionally smaller.</div>
     <div class="eq-line" data-eqline="3">\(\displaystyle {\begin{aligned}&\text{routed picked per token} \\ &\quad = m\htmlClass{eqt sym-r}{\htmlStyle{color:#117864}{k}} - \htmlClass{eqt sym-s}{\htmlStyle{color:#7d3c98}{K_s}} \\ &\text{routed experts} \\ &\quad = m\htmlClass{eqt sym-r}{\htmlStyle{color:#117864}{N}} - \htmlClass{eqt sym-s}{\htmlStyle{color:#7d3c98}{K_s}}\end{aligned}}\)</div>
     <div class="eq-why-part" data-eqline="3" data-part="intuition">Shared experts are carved out of the routed picks, so adding them does not add work per token.</div>
@@ -1252,13 +1252,14 @@ li a { overflow-wrap: anywhere; }
 
 
   <h2 id="design-tool"><span class="secnum">6</span> The tool: split the experts</h2>
+  <p>The tool starts from two picks per token with one shared expert. Splitting keeps work and stored weights fixed while groups grow, and the choices bar uses a log scale, each step multiplying the count.</p>
   <figure class="demo figure" id="moeDesignTool">
     <div class="tool-row"><label for="mdtM">split each expert <span id="mdtMVal"></span></label><input type="range" id="mdtM" min="0" max="3" step="1" value="2" aria-label="Split factor m"></div>
     <div class="tool-ends"><span>few big experts</span><span>many small experts</span></div>
     <div class="tool-row"><span class="seg" role="group" aria-label="Shared expert"><button type="button" id="mdtS1" class="active" aria-pressed="true">shared expert on</button><button type="button" id="mdtS0" aria-pressed="false">off</button></span></div>
     <svg class="dz-svg" id="mdtSvg" viewBox="0 0 360 268" role="img" aria-label="The stored experts as tiles filling the same grid, losing some area to gutters at each split, the tiles one token uses lit, and bars for work, weights and the number of possible expert groups."></svg>
     <p class="tool-readout" id="mdtRead" aria-live="polite"></p>
-    <figcaption class="caption"><span class="fignum">Figure 4.</span> Illustrative layer. A new token arrives about every second and lights its own group.</figcaption>
+    <figcaption class="caption"><span class="fignum">Figure 4.</span> Illustrative layer. One token lights its own group.</figcaption>
   </figure>
   <p>
     <a class="xref" href="#moeDesignTool">Figure 4</a> runs the same layer as a tool, with a slider that splits each expert and a switch for the shared expert. The tiles fill the same grid as the slider splits them, losing some area to gutters at each split; the lit tiles are the ones one token uses, and the three bars track work, weights and choices. Take the slider at its far right: the tiles are many and small, and the choices bar stretches far to the right.
@@ -1270,7 +1271,7 @@ li a { overflow-wrap: anywhere; }
 
   <h2 id="mmoe"><span class="secnum">7</span> Experts beyond language models</h2>
   <p>
-    MMoE uses the same gate for multitask learning rather than for scale: shared experts with one gate per task, so each task learns its own mix.
+    MMoE, multi-gate mixture of experts for multitask learning, learning several tasks together, uses shared experts with one gate per task, so each task learns its own mix.
     It is the hard-sharing setup of <a href="multitask-intro.html#hard-sharing">Introduction to Multitask Learning, hard sharing</a>, with a learned mix per task.
   </p>
 
@@ -1279,13 +1280,13 @@ li a { overflow-wrap: anywhere; }
     How raising or lowering <var>\(k\)</var> and <var>\(N\)</var> plays out is in <a href="mixture-of-experts.html#settings">Mixture of Experts, settings</a>. This page adds its own knobs.
   </p>
   <ul>
-<li>Shared experts <var>\(K_s\)</var>: raising gives more common capacity and fewer routed picks at the same compute; lowering makes routed experts also hold common knowledge. Designs use a small number.</li>
+<li>Raising shared experts <var>\(K_s\)</var>: raising gives more common capacity and fewer routed picks at the same compute; lowering makes routed experts also hold common knowledge. Designs use a small number.</li>
 <li>Split factor <var>\(m\)</var>: raising gives more groups and narrower experts, with more routing work and smaller matrices; lowering gives fewer, broader experts. DeepSeekMoE splits, Mixtral does not.</li>
 <li>Which layers are MoE: raising means more MoE layers and more weights stored; lowering keeps dense layers cheaper to store and balance. DeepSeek-V3 keeps its first layers dense.</li>
 </ul>
   
 
-  <p class="code-lead">A DeepSeek-V3-style layer layout as a Hugging Face config (no weights are built).</p>
+  <p class="code-lead">A scaled-down DeepSeek-V3-style layer layout as a Hugging Face config, the library for model code, with smaller numbers than the real model and no weights built.</p>
 <pre class="cs" data-cs="4,5,6,7-8"><code class="language-python">from transformers import DeepseekV3Config
 
 config = DeepseekV3Config(
@@ -1420,8 +1421,8 @@ var DZ = (function () {
   var svg = document.getElementById('dwSvg'); if (!svg) return;
   var S = [
     { text: 'A dense feed-forward layer: one block, and every weight in it works on every token.', lines: [], o: { dense: true } },
-    { text: 'Switch: many experts, one lit per token. Work of one, memory of all (equation (1)).', lines: [0], terms: ['sym-r'], o: { m: 1, k: 1, ks: 0, lit: [5] } },
-    { text: 'Mixtral: two experts lit. Twice the work, the same memory, more choices (equation (2)).', lines: [1], terms: ['sym-r'], o: { m: 1, k: 2, ks: 0, lit: [2, 5] } },
+    { text: 'Switch: many experts, one lit per token. Work of one, memory of all.', lines: [0], terms: ['sym-r'], o: { m: 1, k: 1, ks: 0, lit: [5] } },
+    { text: 'Mixtral: two experts lit. Twice the work, the same memory, more choices.', lines: [1], terms: ['sym-r'], o: { m: 1, k: 2, ks: 0, lit: [2, 5] } },
     { text: 'DeepSeekMoE: finer experts, more lit, one shared always on. Same cost, far more choices.', lines: [0, 2, 3, 4], terms: ['sym-s'], o: { m: 4, k: 2, ks: 1, lit: [3, 10, 14, 17, 22, 27, 30] } }
   ];
   mdWalk('moeDesignFig', S, function (i) { DZ.draw(svg, S[i].o); });
@@ -1442,7 +1443,7 @@ var DZ = (function () {
   function setShared(s) { shared = s; on.classList.toggle('active', s); off.classList.toggle('active', !s); on.setAttribute('aria-pressed', s); off.setAttribute('aria-pressed', !s); upd(); }
   mS.addEventListener('input', upd); on.addEventListener('click', function () { setShared(true); }); off.addEventListener('click', function () { setShared(false); });
   function tick() { seed++; upd(); }
-  if (!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) timer = setInterval(tick, 1200);
+  if (!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) timer = null;
   upd();
 })();
 </script>

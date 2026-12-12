@@ -829,6 +829,10 @@ var .katex,p .katex,li .katex,td .katex,th .katex,figcaption .katex,.eq-why .kat
 var:has(.katex){font-style:normal}
 .katex-display{margin:.6rem 0;overflow-x:auto;overflow-y:hidden}
 /* MATH-END */
+@media (max-width:480px){pre.cs{font-size:10.5px}}
+pre.cs code.hljs{padding:0;background:transparent}
+.tab-chip,.prereq-chip{line-height:1.4}
+.tab-strip{scrollbar-width:thin}.tab-strip::-webkit-scrollbar{height:4px}
 </style>
 
 
@@ -1109,7 +1113,7 @@ li a { overflow-wrap: anywhere; }
     <script src="tutorial-nav.js"></script>
 
   <h1>Fine-Tuning a Mixture of Experts</h1>
-  <p class="dek">Why pretrained MoE models overfit small tasks more than dense ones, and the ST-MoE recipe that fixes it: which weights to train, smaller batches, higher learning rates and expert dropout.</p>
+  <p class="dek">Why pretrained MoE models overfit small tasks more than dense ones, and the recipe that fixes it: which weights to train, smaller batches, higher learning rates and dropping expert units at random.</p>
 
   <nav class="sermap" aria-label="The Mixture of Experts series"><ol class="sm-series"><li><a href="mixture-of-experts.html">Mixture of Experts (MoE)</a></li><li><a href="mixture-of-experts-designs.html">MoE Designs</a></li><li><a href="moe-bias-balancing.html">Bias Balancing</a></li><li><a href="moe-expert-parallelism.html">Expert Parallelism</a></li><li><span class="sm-here" aria-current="page">MoE Fine-Tuning</span></li></ol></nav>
 
@@ -1132,7 +1136,7 @@ li a { overflow-wrap: anywhere; }
 
   <h2 id="fine-tuning"><span class="secnum">1</span> Sparse models overfit small tasks</h2>
   <p>
-    <strong>Fine-tuning</strong> means continuing to train a pretrained model on a smaller, task-specific dataset. MoE models pretrain faster than dense models of the same compute, but early sparse models (Switch Transformers) lagged dense ones once fine-tuned.
+    <strong>Fine-tuning</strong> means continuing to train a pretrained model on a smaller, task-specific dataset. A sparse model activates only part of its weights for each token, while a dense model uses all of them every time. Attention lets tokens look at each other, embeddings turn tokens into vectors, and the FFN, the dense feed-forward network in each block, transforms each token on its own. A batch is the examples in one training step, and the learning rate is how large each update is. MoE models pretrain faster than dense models of the same compute, but early sparse models lagged dense ones once fine-tuned. ST-MoE, a sparse expert model built to be stable and transferable, worked out the recipe this page teaches. A router is the part that picks which experts each token visits, and its gate values say how much each pick counts.
     The two problems are training instabilities and uncertain quality during fine-tuning. 
   </p>
   <figure class="figure mtd-fig" id="ftCurveFig">
@@ -1140,7 +1144,7 @@ li a { overflow-wrap: anywhere; }
     <figcaption class="caption"><span class="fignum">Figure 1.</span> Illustrative schematic of the finding, not measured data.</figcaption>
   </figure>
   <p>
-    <a class="xref" href="#ftCurveFig">Figure 1</a> shows why a sparse model overfits a small task and not a large one. Each panel plots quality over fine-tuning steps, with blue curves for training scores and red curves for held-out scores, solid for the sparse model and dashed for the dense one. Take the small task panel: the sparse model's held-out curve peaks early and falls below the dense model's, while on the large task it keeps rising above.
+    The curves show why a sparse model overfits a small task and not a large one. Each panel plots quality over fine-tuning steps, with blue curves for training scores and red curves for held-out scores, scores on examples kept back from training, solid for the sparse model and dashed for the dense one. The large task panel draws only the held-out curves, because there the training curves tell the same story. Take the small task panel: the sparse model's held-out curve peaks early and falls below the dense model's, while on the large task it keeps rising above.
   </p>
 
   <p>
@@ -1152,68 +1156,52 @@ li a { overflow-wrap: anywhere; }
     <div class="wt-controls"><button type="button" class="play-btn wt-prev" aria-label="Previous step">&#9664;</button><div class="wt-dots"></div><button type="button" class="play-btn wt-next" aria-label="Next step">&#9654;</button></div>
     <svg class="ft-svg" id="ftwSvg" viewBox="0 0 360 290" role="img" aria-label="A stack of transformer layers with an MoE layer every fourth rung, two dials for batch size and learning rate, and a row of capacity slots on one MoE layer."></svg>
     <p class="wt-readout"></p>
-  <div class="eq-card" id="ftWalkEq">
-    <p class="eq-what">A pretrained MoE overfits a small task, so fine-tuning trains only part of it. This walkthrough runs the ST-MoE recipe step by step on one small task, so each step can be watched as it happens.</p>
-    <div class="eq-line" data-eqline="0"><span class="eq-n">(1)</span>\(\displaystyle {\theta = \htmlClass{eqt sym-s}{\htmlStyle{color:#1f6aa5}{\theta_{\text{shared}}}} \cup \htmlClass{eqt sym-e}{\htmlStyle{color:#a85a14}{\theta_{\text{experts}}}}}\)</div>
-    <div class="eq-why-part" data-eqline="0" data-part="intuition">Fine-tuning splits the model's weights into two groups: the shared weights every token passes through, and the experts' weights, most of the model, that each token only partly meets.</div>
-    <div class="eq-why-part" data-eqline="0" data-part="mathematics">This line says \(\theta\) equals \(\htmlStyle{color:#1f6aa5}{\theta_{\text{shared}}}\) union \(\htmlStyle{color:#a85a14}{\theta_{\text{experts}}}\). \(\htmlStyle{color:#1f6aa5}{\theta_{\text{shared}}}\) is the shared weights: attention, the dense feed-forward layers, the routers and the embeddings. \(\htmlStyle{color:#a85a14}{\theta_{\text{experts}}}\) is the experts' own weights, grouped expert by expert rather than shared across tokens. The union joins the two groups with nothing left out and no weight counted twice, so \(\theta\) is all the weights. In the code, the freeze line draws this split: every parameter whose name contains experts stays frozen, and the rest trains.</div>
-    <div class="eq-why-part" data-eqline="0" data-part="example">Take one token through the model: it passes the shared weights at every layer and visits two experts in each MoE layer, so it touches only a small slice of the expert weights.</div>
-    <div class="eq-line" data-eqline="1"><span class="eq-n">(2)</span>\(\displaystyle {\begin{aligned}&\htmlClass{eqt sym-s}{\htmlStyle{color:#1f6aa5}{\theta_{\text{shared}}}} \leftarrow \htmlClass{eqt sym-s}{\htmlStyle{color:#1f6aa5}{\theta_{\text{shared}}}} \\ &\quad - \eta\, \nabla_{\theta_{\text{shared}}} \htmlClass{eqt sym-l}{\htmlStyle{color:#c0392b}{\mathcal{L}_{\text{task}}}} \\ &\htmlClass{eqt sym-e}{\htmlStyle{color:#a85a14}{\theta_{\text{experts}}}} \ \text{fixed}\end{aligned}}\)</div>
-    <div class="eq-why-part" data-eqline="1" data-part="intuition">Each gradient step moves only the shared weights, while the experts stay exactly as pretraining left them.</div>
-    <div class="eq-why-part" data-eqline="1" data-part="mathematics">This line says \(\htmlStyle{color:#1f6aa5}{\theta_{\text{shared}}}\) becomes \(\htmlStyle{color:#1f6aa5}{\theta_{\text{shared}}}\) minus \(\eta\) times \(\nabla_{\theta_{\text{shared}}}\) \(\htmlStyle{color:#c0392b}{\mathcal{L}_{\text{task}}}\), while \(\htmlStyle{color:#a85a14}{\theta_{\text{experts}}}\) stays fixed. The arrow means updated to: the new shared weights are the old ones moved downhill on the task loss. \(\eta\) is the learning rate, which ST-MoE sets higher than a dense model would use. The gradient is taken with respect to the shared weights only, so no gradient reaches the expert weights. Back in <a class="xref" href="#ftEq">equation (1)</a>: the frozen part is the larger one, and the trained part is the one every token sees. In the code, every parameter whose name contains experts is frozen.</div>
-    <div class="eq-why-part" data-eqline="1" data-part="example">Take one fine-tuning step on a small task: the shared weights shift a little toward lower task loss, and the experts' weights do not move at all.</div>
-    <div class="eq-line" data-eqline="2"><span class="eq-n">(3)</span>\(\displaystyle {\mathcal{L} = \htmlClass{eqt sym-l}{\htmlStyle{color:#c0392b}{\mathcal{L}_{\text{task}}}} + \htmlClass{eqt sym-a}{\htmlStyle{color:#7d3c98}{\alpha}}\, \htmlClass{eqt sym-a}{\htmlStyle{color:#7d3c98}{\mathcal{L}_{\text{balance}}}}}\)</div>
-    <div class="eq-why-part" data-eqline="2" data-part="intuition">A small balance loss stays on while fine-tuning, so the router keeps spreading tokens instead of piling them onto a few experts.</div>
-    <div class="eq-why-part" data-eqline="2" data-part="mathematics">This line says \(\mathcal{L}\) equals \(\htmlStyle{color:#c0392b}{\mathcal{L}_{\text{task}}}\) plus \(\htmlStyle{color:#7d3c98}{\alpha}\) times \(\htmlStyle{color:#7d3c98}{\mathcal{L}_{\text{balance}}}\). \(\mathcal{L}\) is the total loss the training minimizes. \(\htmlStyle{color:#c0392b}{\mathcal{L}_{\text{task}}}\) measures how wrong the model is on the task, and \(\htmlStyle{color:#7d3c98}{\mathcal{L}_{\text{balance}}}\) measures how unevenly the router spreads tokens. \(\htmlStyle{color:#7d3c98}{\alpha}\) sets the balance loss weight, so the plus adds only a small balance term to the task loss. In the code, router_aux_loss_coef is alpha, 0.001 by default. The balance loss itself is defined on the <a href="mixture-of-experts.html#balance-loss">Mixture of Experts</a> page. Together the three lines say one thing: split the weights, train only the shared ones, and keep a small balance loss while doing it.</div>
-    <div class="eq-why-part" data-eqline="2" data-part="example">Take a fine-tuning run where the router starts favoring one expert: the balance term grows and pushes the router back toward spreading tokens evenly.</div>
-  </div>
-    <figcaption class="caption"><span class="fignum">Figure 2.</span> Schematic. Orange rungs: MoE layers; grey: frozen.</figcaption>
+    <figcaption class="caption"><span class="fignum">Figure 2.</span> Purple blocks are attention in every layer. Orange rungs are MoE layers and blue rungs are dense layers. Grey means frozen. The dials set batch size and learning rate, and the slots are one expert capacity.</figcaption>
   </figure>
   <p>
-    <a class="xref" href="#ftWalkFig">Figure 2</a> walks the ST-MoE recipe on a stack of layers with an MoE layer every fourth rung. Orange rungs are MoE layers, grey rungs are frozen, and two dials set the batch size and learning rate while a row of slots shows one expert's capacity. Take the frozen step: the orange rungs turn grey and only the shared weights train.
+    Step through the recipe on a stack of layers with an MoE layer every fourth rung. Orange rungs are MoE layers, grey rungs are frozen, and two dials set the batch size and learning rate while a row of slots shows one expert's capacity. Take the frozen step: the orange rungs turn grey and only the shared weights train.
   </p>
 
   <div class="eq-card" id="ftEq">
-    <p class="eq-what">Equations (1)-(3). A pretrained MoE has far more weights than a small task has examples, so training all of them overfits. The ST-MoE recipe fine-tunes such a model without letting it overfit: which weights move, and which stay as pretraining left them?</p>
-    <div class="eq-line eq-active" data-eqline="0"><span class="eq-n">(1)</span>\(\displaystyle {\theta = \htmlClass{eqt sym-s}{\htmlStyle{color:#1f6aa5}{\theta_{\text{shared}}}} \cup \htmlClass{eqt sym-e}{\htmlStyle{color:#a85a14}{\theta_{\text{experts}}}}}\)</div>
+    <p class="eq-what">A pretrained MoE has far more weights than a small task has examples, so training all of them overfits. The ST-MoE recipe fine-tunes such a model without letting it overfit: which weights move, and which stay as pretraining left them?</p>
+    <div class="eq-line eq-active" data-eqline="0">\(\displaystyle {\theta = \htmlClass{eqt sym-s}{\htmlStyle{color:#1f6aa5}{\theta_{\text{shared}}}} \cup \htmlClass{eqt sym-e}{\htmlStyle{color:#a85a14}{\theta_{\text{experts}}}}}\)</div>
     <div class="eq-why-part eq-active" data-eqline="0" data-part="intuition">Fine-tuning splits the model's weights into two groups: the shared weights every token passes through, and the experts' weights, most of the model, that each token only partly meets.</div>
-    <div class="eq-why-part eq-active" data-eqline="0" data-part="mathematics">This line says \(\theta\) equals \(\htmlStyle{color:#1f6aa5}{\theta_{\text{shared}}}\) union \(\htmlStyle{color:#a85a14}{\theta_{\text{experts}}}\). \(\htmlStyle{color:#1f6aa5}{\theta_{\text{shared}}}\) is the shared weights: attention, the dense feed-forward layers, the routers and the embeddings. \(\htmlStyle{color:#a85a14}{\theta_{\text{experts}}}\) is the experts' own weights, grouped expert by expert rather than shared across tokens. The union joins the two groups with nothing left out and no weight counted twice, so \(\theta\) is all the weights. In the code, the freeze line draws this split: every parameter whose name contains experts stays frozen, and the rest trains.</div>
+    <div class="eq-why-part eq-active" data-eqline="0" data-part="mathematics">\(\htmlStyle{color:#1f6aa5}{\theta_{\text{shared}}}\) is the shared weights: attention, the dense feed-forward layers, the routers and the embeddings. \(\htmlStyle{color:#a85a14}{\theta_{\text{experts}}}\) is the experts' own weights, grouped expert by expert rather than shared across tokens. The union joins the two groups with nothing left out and no weight counted twice, so \(\theta\) is all the weights.</div>
     <div class="eq-why-part eq-active" data-eqline="0" data-part="example">Take one token through the model: it passes the shared weights at every layer and visits two experts in each MoE layer, so it touches only a small slice of the expert weights.</div>
-    <div class="eq-line eq-active" data-eqline="1"><span class="eq-n">(2)</span>\(\displaystyle {\begin{aligned}&\htmlClass{eqt sym-s}{\htmlStyle{color:#1f6aa5}{\theta_{\text{shared}}}} \leftarrow \htmlClass{eqt sym-s}{\htmlStyle{color:#1f6aa5}{\theta_{\text{shared}}}} \\ &\quad - \eta\, \nabla_{\theta_{\text{shared}}} \htmlClass{eqt sym-l}{\htmlStyle{color:#c0392b}{\mathcal{L}_{\text{task}}}} \\ &\htmlClass{eqt sym-e}{\htmlStyle{color:#a85a14}{\theta_{\text{experts}}}} \ \text{fixed}\end{aligned}}\)</div>
+    <div class="eq-line eq-active" data-eqline="1">\(\displaystyle {\begin{aligned}&\htmlClass{eqt sym-s}{\htmlStyle{color:#1f6aa5}{\theta_{\text{shared}}}} \leftarrow \htmlClass{eqt sym-s}{\htmlStyle{color:#1f6aa5}{\theta_{\text{shared}}}} \\ &\quad - \eta\, \nabla_{\theta_{\text{shared}}} \htmlClass{eqt sym-l}{\htmlStyle{color:#c0392b}{\mathcal{L}_{\text{task}}}} \\ &\htmlClass{eqt sym-e}{\htmlStyle{color:#a85a14}{\theta_{\text{experts}}}} \ \text{fixed}\end{aligned}}\)</div>
     <div class="eq-why-part eq-active" data-eqline="1" data-part="intuition">Each gradient step moves only the shared weights, while the experts stay exactly as pretraining left them.</div>
-    <div class="eq-why-part eq-active" data-eqline="1" data-part="mathematics">This line says \(\htmlStyle{color:#1f6aa5}{\theta_{\text{shared}}}\) becomes \(\htmlStyle{color:#1f6aa5}{\theta_{\text{shared}}}\) minus \(\eta\) times \(\nabla_{\theta_{\text{shared}}}\) \(\htmlStyle{color:#c0392b}{\mathcal{L}_{\text{task}}}\), while \(\htmlStyle{color:#a85a14}{\theta_{\text{experts}}}\) stays fixed. The arrow means updated to: the new shared weights are the old ones moved downhill on the task loss. \(\eta\) is the learning rate, which ST-MoE sets higher than a dense model would use. The gradient is taken with respect to the shared weights only, so no gradient reaches the expert weights. Back in equation (1): the frozen part is the larger one, and the trained part is the one every token sees. In the code, every parameter whose name contains experts is frozen.</div>
+    <div class="eq-why-part eq-active" data-eqline="1" data-part="mathematics">The arrow means updated to: the new shared weights are the old ones moved downhill on the task loss. \(\eta\) is the learning rate, which ST-MoE sets higher than a dense model would use. The upside-down triangle is the gradient, the direction that increases the loss, taken with respect to the shared weights only, so no gradient reaches the expert weights. The frozen expert part is the larger one, and the trained shared part is the one every token sees.</div>
     <div class="eq-why-part eq-active" data-eqline="1" data-part="example">Take one fine-tuning step on a small task: the shared weights shift a little toward lower task loss, and the experts' weights do not move at all.</div>
-    <div class="eq-line eq-active" data-eqline="2"><span class="eq-n">(3)</span>\(\displaystyle {\mathcal{L} = \htmlClass{eqt sym-l}{\htmlStyle{color:#c0392b}{\mathcal{L}_{\text{task}}}} + \htmlClass{eqt sym-a}{\htmlStyle{color:#7d3c98}{\alpha}}\, \htmlClass{eqt sym-a}{\htmlStyle{color:#7d3c98}{\mathcal{L}_{\text{balance}}}}}\)</div>
+    <div class="eq-line eq-active" data-eqline="2">\(\displaystyle {\mathcal{L} = \htmlClass{eqt sym-l}{\htmlStyle{color:#c0392b}{\mathcal{L}_{\text{task}}}} + \htmlClass{eqt sym-a}{\htmlStyle{color:#2e4053}{\alpha}}\, \htmlClass{eqt sym-a}{\htmlStyle{color:#7d3c98}{\mathcal{L}_{\text{balance}}}}}\)</div>
     <div class="eq-why-part eq-active" data-eqline="2" data-part="intuition">A small balance loss stays on while fine-tuning, so the router keeps spreading tokens instead of piling them onto a few experts.</div>
-    <div class="eq-why-part eq-active" data-eqline="2" data-part="mathematics">This line says \(\mathcal{L}\) equals \(\htmlStyle{color:#c0392b}{\mathcal{L}_{\text{task}}}\) plus \(\htmlStyle{color:#7d3c98}{\alpha}\) times \(\htmlStyle{color:#7d3c98}{\mathcal{L}_{\text{balance}}}\). \(\mathcal{L}\) is the total loss the training minimizes. \(\htmlStyle{color:#c0392b}{\mathcal{L}_{\text{task}}}\) measures how wrong the model is on the task, and \(\htmlStyle{color:#7d3c98}{\mathcal{L}_{\text{balance}}}\) measures how unevenly the router spreads tokens. \(\htmlStyle{color:#7d3c98}{\alpha}\) sets the balance loss weight, so the plus adds only a small balance term to the task loss. In the code, router_aux_loss_coef is alpha, 0.001 by default. The balance loss itself is defined on the <a href="mixture-of-experts.html#balance-loss">Mixture of Experts</a> page. Together the three lines say one thing: split the weights, train only the shared ones, and keep a small balance loss while doing it.</div>
+    <div class="eq-why-part eq-active" data-eqline="2" data-part="mathematics">\(\mathcal{L}\) is the total loss the training minimizes. \(\htmlStyle{color:#c0392b}{\mathcal{L}_{\text{task}}}\) measures how wrong the model is on the task, and \(\htmlStyle{color:#7d3c98}{\mathcal{L}_{\text{balance}}}\) measures how unevenly the router spreads tokens. \(\htmlStyle{color:#2e4053}{\alpha}\) sets the balance loss weight, so the plus adds only a small balance term to the task loss.</div>
     <div class="eq-why-part eq-active" data-eqline="2" data-part="example">Take a fine-tuning run where the router starts favoring one expert: the balance term grows and pushes the router back toward spreading tokens evenly.</div>
-    <div class="eq-legend"><span class="eq-item"><span class="eq-sw" style="background:#1f6aa5"></span>shared weights</span><span class="eq-item"><span class="eq-sw" style="background:#a85a14"></span>expert weights</span><span class="eq-item"><span class="eq-sw" style="background:#c0392b"></span>task loss</span><span class="eq-item"><span class="eq-sw" style="background:#7d3c98"></span>balance loss</span></div>
   </div>
 
   <h2 id="subsets"><span class="secnum">3</span> Train fewer weights</h2>
   <p>
-    Five ways were tried: all weights, only the non-MoE weights, only attention, only the dense feed-forward layers, and only the MoE weights. Updating only the non-MoE weights works about as well as updating all of them, the feed-forward-only run is slightly better, and the MoE-only run is much worse, even though the MoE layers hold most of the weights.
+    ST-MoE fine-tuned its sparse model on downstream tasks and measured held-out quality on SuperGLUE, a set of language understanding tasks, with error bars showing how much scores varied between runs. Attention is the part where tokens look at each other, embeddings turn tokens into vectors, and FFN is the dense feed-forward network inside a block. Five ways were tried: all weights, only the non-MoE weights, only attention, only the dense feed-forward layers, and only the MoE weights. Updating only the non-MoE weights works about as well as updating all of them, the feed-forward-only run is slightly better, and the MoE-only run is much worse, even though the MoE layers hold most of the weights.
     The reason is how few expert weights one token meets: expert layers sit in every fourth block, and a token visits at most two experts in each. Freezing the experts also saves memory and time.
   </p>
   <figure class="figure mo-imgfig" id="moeFinetuneFig">
     <div class="mo-imgwrap"><img src="figures/papers/stmoe-fig5-finetune-subsets.png" alt="Bar chart of quality by which parameters are updated. All, non-MoE, attention and FFN score about the same, FFN slightly highest; MoE only scores far lower, with a wide error bar." width="506" height="413"></div>
-    <figcaption class="caption"><span class="fignum">Figure 3.</span> Fine-tuning only the MoE parameters results in a drastic quality reduction.</figcaption>
+    <figcaption class="caption"><span class="fignum">Figure 3.</span> Fine-tuning only the MoE weights gives much worse quality than every other choice.</figcaption>
   </figure>
   <p>
-    <a class="xref" href="#moeFinetuneFig">Figure 3</a> compares five ways of choosing which weights to train, by fine-tuned quality. The bars run from training all weights through training only the non-MoE weights, only attention, only the dense feed-forward layers, and only the MoE weights. Take the MoE-only bar: it scores far lower than the rest, with a wide error bar, even though the MoE layers hold most of the weights.
+    The bars compare five ways of choosing which weights to train, by fine-tuned quality. The bars run from training all weights through training only the non-MoE weights, only attention, only the dense feed-forward layers, and only the MoE weights. Take the MoE-only bar: it scores far lower than the rest, with a wide error bar, even though the MoE layers hold most of the weights.
   </p>
 
 
   <h2 id="protocol"><span class="secnum">4</span> Smaller batches, higher learning rates</h2>
   <p>
-    The sparse and dense models want opposite settings: the sparse model does better with smaller batches and higher learning rates, the dense one nearly the reverse. Reusing a recipe tuned for a dense model can hide the sparse model&rsquo;s gain.
+    A batch is the examples in one training step, and the learning rate is how large each weight update is. Sweeping both on the same downstream tasks, ST-MoE found the sparse and dense models want opposite settings: the sparse model does better with smaller batches and higher learning rates, the dense one nearly the reverse. Reusing a recipe tuned for a dense model can hide the sparse model&rsquo;s gain.
   </p>
   <figure class="figure mtd-fig" id="ftProtocolFig">
 <svg class="ft-svg" viewBox="0 0 360 150" role="img" aria-label="Two groups of bars. Sparse model: the small-batch, high-learning-rate bar is tallest. Dense model: the large-batch, low-learning-rate bar is tallest."><text class="ft-b" x="20" y="16">sparse model</text><text class="ft-b" x="200" y="16">dense model</text><rect class="ft-bar-s" x="20" y="28" width="56" height="90" rx="3" opacity="1"/><rect class="ft-bar-s" x="90" y="52" width="56" height="66" rx="3" opacity=".55"/><text class="ft-s" x="48" y="134" text-anchor="middle">small batch,</text><text class="ft-s" x="48" y="147" text-anchor="middle">high rate</text><text class="ft-s" x="118" y="134" text-anchor="middle">large batch,</text><text class="ft-s" x="118" y="147" text-anchor="middle">low rate</text><rect class="ft-bar-d" x="200" y="54" width="56" height="64" rx="3" opacity=".55"/><rect class="ft-bar-d" x="270" y="30" width="56" height="88" rx="3" opacity="1"/><text class="ft-s" x="228" y="134" text-anchor="middle">small batch,</text><text class="ft-s" x="228" y="147" text-anchor="middle">high rate</text><text class="ft-s" x="298" y="134" text-anchor="middle">large batch,</text><text class="ft-s" x="298" y="147" text-anchor="middle">low rate</text></svg>
     <figcaption class="caption"><span class="fignum">Figure 4.</span> Illustrative schematic of the finding: bar height is fine-tuned quality, not measured data.</figcaption>
   </figure>
   <p>
-    <a class="xref" href="#ftProtocolFig">Figure 4</a> shows the sparse and dense models wanting opposite settings. Each group has two bars, small batch with high learning rate and large batch with low learning rate, with bar height as fine-tuned quality. Take the sparse model: its small-batch, high-rate bar stands tallest, while the dense model's large-batch, low-rate bar does.
+    The bars show the sparse and dense models wanting opposite settings. Each group has two bars, small batch with high learning rate and large batch with low learning rate, with bar height as fine-tuned quality. Take the sparse model: its small-batch, high-rate bar stands tallest, while the dense model's large-batch, low-rate bar does.
   </p>
 
 
@@ -1224,80 +1212,76 @@ li a { overflow-wrap: anywhere; }
   <p>
     At larger scale the gains were only modest, and dropping whole experts did not help.
   </p>
-  <div id="knobs">
-  <div class="mo-tablewrap mo-stack">
-  <table class="mo-table">
-      <caption><span class="fignum">Table 1.</span> The setting, and what changing it does.</caption>
-    <thead><tr><th>knob</th><th>raise it</th><th>lower it</th><th>typical setting</th></tr></thead>
-    <tbody>
-      <tr><td>expert dropout</td><td data-h="raise it">stronger guard against overfitting a small task</td><td data-h="lower it">experts fit the task more freely</td><td data-h="typical setting">higher inside the experts than elsewhere</td></tr>
-      <tr><td>batch size</td><td data-h="raise it">smoother steps; tends to suit dense models</td><td data-h="lower it">noisier steps; sparse models prefer this</td><td data-h="typical setting">sweep it for the sparse model</td></tr>
-      <tr><td>learning rate <var>\(\eta\)</var></td><td data-h="raise it">sparse models prefer higher</td><td data-h="lower it">tends to suit dense models</td><td data-h="typical setting">sweep it for the sparse model</td></tr>
-    </tbody>
-  </table>
-  </div>
-  </div>
   <p>
-    Table 1 lists the knobs the ST-MoE recipe tunes, what raising each one does, what lowering it does, and the setting the recipe uses. Each row reads left to right: the knob, the effect of raising it, the effect of lowering it, and the typical setting. Take the batch size row: lowering it makes the steps noisier, which sparse models prefer, while raising it smooths the steps and tends to suit dense models.
+    Raising expert dropout guards more strongly against overfitting a small task, and lowering it lets experts fit the task more freely. The recipe sets it higher inside the experts than elsewhere. Raising batch size smooths steps and tends to suit dense models, while lowering it makes steps noisier and sparse models prefer that. Raising the learning rate suits sparse models, lowering it suits dense ones. Sweep batch size and learning rate for the sparse model rather than copying dense settings.
   </p>
 
 
   <h2 id="dropped-tokens"><span class="secnum">6</span> Dropped tokens are fine</h2>
   <p>
-    When an expert is full, extra tokens skip it (<a href="mixture-of-experts.html#capacity">Mixture of Experts, capacity</a>). Dropping even a tenth or more of the tokens during fine-tuning costs little, keeping the balance loss helps slightly, and the capacity factor can be raised at evaluation time.
+    When an expert is full, extra tokens skip it and pass through unchanged. The capacity factor sets how many tokens an expert accepts beyond its fair share, so raising it drops fewer tokens. Dropping even a tenth or more of the tokens during fine-tuning costs little quality, keeping the balance loss helps slightly, and raising the capacity factor at evaluation time recovers most of the rest. A token dropped in training still trains the shared weights around the expert, which is why the cost stays small.
   </p>
   <h2 id="ft-tool"><span class="secnum">7</span> The tool: what fine-tuning touches</h2>
+  <p>
+    Choose which weights train and watch two things: how much of the model moves, and how often one token passes through a trained layer on its way up the stack.
+  </p>
   <figure class="demo figure mo-tool" id="ftTool">
     <div class="tool-row"><span class="seg" role="group" aria-label="Weights to train"><button type="button" data-g="all" aria-pressed="false">All</button><button type="button" data-g="non" aria-pressed="false">Non-MoE</button><button type="button" data-g="moe" class="active" aria-pressed="true">MoE only</button><button type="button" data-g="att" aria-pressed="false">Attention</button><button type="button" data-g="ffn" aria-pressed="false">FFN</button></span></div>
     <svg id="fttSvg" class="ft-svg" viewBox="0 0 360 330" role="img" aria-label="Left: a bar of all the model&apos;s weights, the trained part green. Right: a stack of layers with one token&apos;s path, trained layers on the path outlined green. Bottom: how that choice did in ST-MoE."></svg>
     <p class="tool-readout" id="fttRead" aria-live="polite"></p>
-    <figcaption class="caption"><span class="fignum">Figure 5.</span> Schematic: layers with MoE rungs among them.</figcaption>
+    <figcaption class="caption"><span class="fignum">Figure 5.</span> Left bar shares are illustrative parts of all weights. Right, green outlines mark trained layers on one token path through 12 layers, two trained parts per layer making 24 steps. The other segment of the left bar holds embeddings and routers.</figcaption>
   </figure>
     <p>
-    <a class="xref" href="#ftTool">Figure 5</a> runs the choice of which weights to train as a tool. The left bar shows all the model's weights with the trained part green, the right stack shows one token's path with the trained layers outlined green, and the bottom line names how that choice did in ST-MoE. Take MoE only: most of the weight bar turns green, yet only a few rungs on the token's path light up.
+    The tool runs the choice of which weights to train. The left bar shows all the model's weights with the trained part green, the right stack shows one token's path with the trained layers outlined green, and the bottom line names how that choice did in ST-MoE. Take MoE only: most of the weight bar turns green, yet only a few rungs on the token's path light up.
   </p>
 
 
   <h2 id="ft-practice"><span class="secnum">8</span> In practice</h2>
-  <p class="code-lead">Code 1, fine-tuning Mixtral with the experts frozen, in PyTorch with Hugging Face Transformers. Capital names are placeholders.</p>
-<pre class="cs" data-cs="4-7,8-9,10-12,13-16"><code class="language-python">import torch
-from transformers import AutoModelForCausalLM
+  <p class="code-lead">Fine-tuning Mixtral, a sparse expert model with eight experts per layer, with the experts frozen, in PyTorch with Hugging Face Transformers, on a small task dataset, here batches from the training split of a small classification task, each batch holding token ids and labels, loaded as loader. The learning rate is chosen by sweeping for the sparse model, higher than a dense recipe would use.</p>
+<pre class="cs" data-cs="5-11,12-15,16-20,21-25"><code class="language-python">import torch
+from transformers import (
+    AutoModelForCausalLM)
 
-model = AutoModelForCausalLM.from_pretrained(
-    "mistralai/Mixtral-8x7B-v0.1",
-    output_router_logits=True,      # return router logits so the balance loss is added
-    router_aux_loss_coef=0.001)     # alpha in equation (3), the config default
-for name, p in model.named_parameters():
-    p.requires_grad = "experts" not in name   # freeze every expert weight
+name = ("mistralai/"
+        "Mixtral-8x7B-v0.1")
+kw = dict(
+    output_router_logits=True,
+  router_aux_loss_coef=0.001)
+model = AutoModelForCausalLM.\
+    from_pretrained(name, **kw)
+for n, p in \
+        model.named_parameters():
+    p.requires_grad = (
+        "experts" not in n)
+params = [p for p in
+          model.parameters()
+          if p.requires_grad]
 opt = torch.optim.AdamW(
-    [p for p in model.parameters() if p.requires_grad],
-    lr=LR)                          # sparse models: smaller batch, higher lr than dense
-for batch in LOADER:
-    out = model(**batch)            # out.loss = task loss + alpha * balance loss
+    params, lr=2e-5)
+for batch in loader:
+    out = model(**batch)
     out.loss.backward()
-    opt.step(); opt.zero_grad()</code></pre>
+    opt.step()
+    opt.zero_grad()</code></pre>
 <ol class="cs-notes">
-  <li><span class="cs-n">1</span><code>output_router_logits=True</code> makes the model add the router balance loss to its loss, weighted by <code>router_aux_loss_coef</code>: <a class="xref" href="#ftEq">equation (3)</a>.</li>
-  <li><span class="cs-n">2</span><a class="xref" href="#ftEq">Equation (2)</a>: every parameter whose name contains <code>experts</code> is frozen; the routers, attention and embeddings still train.</li>
-  <li><span class="cs-n">3</span>The optimizer sees only the trainable weights. Choose the batch size and learning rate for the sparse model, not by copying a dense recipe.</li>
-  <li><span class="cs-n">4</span>One fine-tuning step; <code>loss</code> already includes the balance term.</li>
+  <li><span class="cs-n">1</span>Router logits are returned so the balance loss is added to the task loss, weighted by the coefficient, the small weight on the balance term.</li>
+  <li><span class="cs-n">2</span>Every parameter whose name contains experts is frozen. Routers, attention and embeddings still train, so only shared weights move.</li>
+  <li><span class="cs-n">3</span>The optimizer sees only trainable weights, at a learning rate swept for the sparse model.</li>
+  <li><span class="cs-n">4</span>One fine-tuning step. The loss already includes the balance term.</li>
 </ol>
 
   <h2 id="ft-failures"><span class="secnum">9</span> What goes wrong</h2>
-  <div class="mo-tablewrap mo-stack">
-  <table class="mo-table fx-table">
-      <caption><span class="fignum">Table 2.</span> What goes wrong, and what helps.</caption>
-    <thead><tr><th>failure</th><th>cause</th><th>symptom</th><th>fix</th></tr></thead>
-    <tbody>
-      <tr><td><strong>Overfitting a small task</strong></td><td data-h="cause">many weights, few examples</td><td data-h="symptom">training score climbs while held-out score falls</td><td data-h="fix">freeze the experts, expert dropout, smaller batch and higher learning rate</td></tr>
-      <tr><td><strong>Training only the experts</strong></td><td data-h="cause">the largest group looks like the right one to train</td><td data-h="symptom">much worse scores (<a class="xref" href="#moeFinetuneFig">Figure 3</a>)</td><td data-h="fix">train the non-MoE weights instead</td></tr>
-      <tr><td><strong>A dense recipe reused</strong></td><td data-h="cause">batch size and learning rate tuned for a dense model</td><td data-h="symptom">the sparse model shows no gain</td><td data-h="fix">sweep both for the sparse model</td></tr>
-      <tr><td><strong>Balance loss turned off</strong></td><td data-h="cause">dropping the auxiliary term while fine-tuning</td><td data-h="symptom">slightly worse quality</td><td data-h="fix">keep a small balance loss</td></tr>
-    </tbody>
-  </table>
-  </div>
   <p>
-    Table 2 lists what goes wrong when fine-tuning a MoE model, what causes it, what it looks like, and the fix. Each row reads left to right: the failure, its cause, its symptom, and the fix, one row per failure. Take the dense recipe row: a batch size and learning rate tuned for a dense model leave the sparse model showing no gain, so the fix is to sweep both for the sparse model.
+    Overfitting a small task comes from many weights and few examples. The training score climbs while the held-out score falls. Freeze the experts, raise expert dropout, and use a smaller batch with a higher learning rate.
+  </p>
+  <p>
+    Training only the experts looks tempting because they are the largest group, and it scores much worse. Train the non-MoE weights instead.
+  </p>
+  <p>
+    Reusing a dense recipe, batch size and learning rate tuned for a dense model, can hide the sparse model gain entirely. Sweep both for the sparse model.
+  </p>
+  <p>
+    Turning the balance loss off while fine-tuning costs a little quality. Keep a small balance loss on.
   </p>
 
   <p>
@@ -1414,11 +1398,11 @@ var FT = (function () {
     if (st.aux) svg.appendChild(FT.el('text', { 'class': 'ft-s', x: 200, y: 196 }, 'raised for evaluation'));
   }
   var S = [
-    { text: 'Load the pretrained MoE: every layer trains; the expert rungs hold the experts (equation (1)).', lines: [0], terms: ['sym-s', 'sym-e'], d: { label: 'pretrained model' } },
-    { text: 'Freeze the experts: the orange rungs turn grey and only the shared weights train (equation (2)).', lines: [1], terms: ['sym-e', 'sym-s'], d: { label: 'experts frozen', freeze: 1 } },
-    { text: 'Turn the batch size down and the learning rate up, the direction ST-MoE found sparse models prefer.', lines: [1], terms: ['sym-l'], d: { label: 'sparse-model settings', freeze: 1, proto: 1 } },
-    { text: 'Expert dropout: dots mark units zeroed at random, only inside the experts a token visits.', lines: [], d: { label: 'expert dropout', freeze: 1, proto: 1, drop: 1 } },
-    { text: 'Keep a small balance loss; raise capacity at evaluation so few tokens drop (equation (3)).', lines: [2], terms: ['sym-a'], d: { label: 'balance loss kept', freeze: 1, proto: 1, drop: 1, aux: 1 } }
+    { text: 'Load the pretrained MoE: every layer trains; the expert rungs hold the experts.', d: { label: 'pretrained model' } },
+    { text: 'Freeze the experts: the orange rungs turn grey and only the shared weights train.', d: { label: 'experts frozen', freeze: 1 } },
+    { text: 'Turn the batch size down and the learning rate up, the direction ST-MoE found sparse models prefer.', d: { label: 'sparse-model settings', freeze: 1, proto: 1 } },
+    { text: 'Expert dropout: dots mark units zeroed at random, only inside the experts a token visits.', d: { label: 'expert dropout', freeze: 1, proto: 1, drop: 1 } },
+    { text: 'Keep a small balance loss; raise capacity at evaluation so few tokens drop.', d: { label: 'balance loss kept', freeze: 1, proto: 1, drop: 1, aux: 1 } }
   ];
   mdWalk('ftWalkFig', S, function (i) { draw(S[i].d); });
 })();
@@ -1455,7 +1439,7 @@ var FT = (function () {
     svg.appendChild(FT.el('text', { x: 4, y: 320 }, OUT[cur]));
     var share = tr.reduce(function (a, g) { return a + AREA[g]; }, 0);
     read.textContent = (share > .5 ? 'Most of the weights train, ' : 'Only a small part of the weights trains, ') +
-      (lit > 12 ? 'and the token passes trained layers all the way up.' : lit > 6 ? 'and the token passes trained layers at about half its steps.' : 'but the token passes trained weights only a few times.');
+      ('and the token passes trained layers at ' + lit + ' of its 24 steps.');
   }
   btns.forEach(function (bt) { bt.addEventListener('click', function () { cur = bt.getAttribute('data-g'); btns.forEach(function (o) { var on = o === bt; o.classList.toggle('active', on); o.setAttribute('aria-pressed', on ? 'true' : 'false'); }); draw(); }); });
   draw();

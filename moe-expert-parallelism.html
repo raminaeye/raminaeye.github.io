@@ -823,7 +823,7 @@ var .katex,p .katex,li .katex,td .katex,th .katex,figcaption .katex,.eq-why .kat
 var:has(.katex){font-style:normal}
 .katex-display{margin:.6rem 0;overflow-x:auto;overflow-y:hidden}
 /* MATH-END */
-@media (max-width:480px){pre.cs{font-size:10.5px}#epWalkFig .wt-readout{min-height:5.4em}}
+@media (max-width:480px){pre.cs{font-size:10.5px}#epWalkFig .wt-readout{min-height:6.4em}}
 pre.cs code.hljs{padding:0;background:transparent}
 </style>
 
@@ -1142,7 +1142,7 @@ li a { overflow-wrap: anywhere; }
     <figcaption class="caption"><span class="fignum">Figure 1.</span> Dispatch sends tokens to their experts&rsquo; GPUs; combine sends outputs back.</figcaption>
   </figure>
   <p>
-    The drawing shows the two all-to-all exchanges in one MoE layer. Four GPUs hold two experts each, the dispatch sends each token to the GPU holding its expert, and the combine sends the outputs back to the token's own GPU. Take one token on GPU 1 whose expert sits on GPU 3: its vector crosses to GPU 3 and its output comes back.
+    The drawing shows the two all-to-all exchanges in one MoE layer. Four GPUs hold two experts each, the dispatch sends each token to the GPU holding its expert, and the combine sends the outputs back to the token's own GPU. Every arrow is one such trip, out to an expert's GPU and back home.
   </p>
 
 
@@ -1158,7 +1158,7 @@ li a { overflow-wrap: anywhere; }
   </p>
 
   <div class="eq-card" id="epEq">
-    <p class="eq-what">Expert parallelism spreads the experts across GPUs, so a token's trip to its experts decides the traffic of every layer. What decides how much work each expert gets, and how much traffic each layer moves? A replica is one copy of the model training on its own slice of the batch, and that slice is its micro-batch.</p>
+    <p class="eq-what">Expert parallelism spreads the experts across GPUs, so a token's trip to its experts decides the traffic of every layer. What decides how much work each expert gets, and how much traffic each layer moves? A replica is one training copy working on its own slice of the batch, and that slice is its micro-batch. In an expert parallel run the replica holds its own copy of the non-expert weights while the experts themselves are shared, one copy each.</p>
     <div class="eq-line eq-active" data-eqline="0">\(\displaystyle {\begin{aligned}&\text{tokens per expert} \\ &\quad \approx \frac{\htmlClass{eqt sym-k}{\htmlStyle{color:#117864}{k}}\,\htmlClass{eqt sym-t}{\htmlStyle{color:#1f6aa5}{T}}}{\htmlClass{eqt sym-n}{\htmlStyle{color:#a85a14}{N}}}\end{aligned}}\)</div>
     <div class="eq-why-part eq-active" data-eqline="0" data-part="intuition">With an even router every expert gets the same share of the work, and that share shrinks as the experts multiply.</div>
     <div class="eq-why-part eq-active" data-eqline="0" data-part="mathematics">\(\htmlStyle{color:#117864}{k}\) is the experts each token visits, usually more than one, so each token is copied to several experts, \(\htmlStyle{color:#1f6aa5}{T}\) is the tokens in a step, and \(\htmlStyle{color:#a85a14}{N}\) is the experts in the layer. Each of the \(\htmlStyle{color:#1f6aa5}{T}\) tokens goes to \(\htmlStyle{color:#117864}{k}\) experts, so each expert gets \(\htmlStyle{color:#117864}{k}\) over \(\htmlStyle{color:#a85a14}{N}\) of the tokens. The sign means about, not exactly: it holds when the router spreads the tokens evenly.</div>
@@ -1192,7 +1192,7 @@ li a { overflow-wrap: anywhere; }
   <h2 id="node-limited"><span class="secnum">5</span> Keeping traffic inside a node</h2>
   <p>
     Inside a node, GPUs talk over <em>NVLink</em>, the fast links within one machine. Between nodes they talk over <em>InfiniBand</em>, the slower links between machines. Keeping tokens inside a node is therefore worth real time.
-    Node-limited routing lets each token reach at most <var>\(M\)</var> nodes. The router gives every expert a score for each token, higher meaning a better match. Node-limited routing ranks each node by the summed scores of its few highest scoring experts for that token, keeps the top <var>\(M\)</var> nodes, and picks experts only on them. A smaller <var>\(M\)</var> keeps more traffic on the fast links but narrows the router's choice, and a larger <var>\(M\)</var> does the reverse. The tool used the extreme case, the token's own node only. DeepSeek-V3, the model that introduced this routing, sets the limit to a few nodes rather than one, so tokens keep some choice while most traffic stays local. Its <em>DualPipe</em> schedule, a way of overlapping communication with computation, runs both all-to-all trips while other work computes, so part of the travel time is hidden.
+    Node-limited routing lets each token reach at most <var>\(M\)</var> nodes. The router gives every expert a score for each token, higher meaning a better match. Node-limited routing ranks each node by the summed scores of its two highest scoring experts for that token, keeps the top <var>\(M\)</var> nodes, and picks experts only on them. A smaller <var>\(M\)</var> keeps more traffic on the fast links but narrows the router's choice, and a larger <var>\(M\)</var> does the reverse. The tool used the extreme case, the token's own node only. DeepSeek-V3, the model that introduced this routing, sets the limit to a few nodes rather than one, so tokens keep some choice while most traffic stays local. Its <em>DualPipe</em> schedule, a way of overlapping communication with computation, runs both all-to-all trips while other work computes, so part of the travel time is hidden.
   </p>
   
 
@@ -1200,7 +1200,7 @@ li a { overflow-wrap: anywhere; }
   <h2 id="batch"><span class="secnum">6</span> Each expert sees a smaller batch</h2>
   <p>
     Each expert works on only a <var>\(k\)</var>-over-<var>\(N\)</var> share of the step&rsquo;s tokens. This is the shrinking batch problem: with many experts, and most of all with fine-grained experts, many small experts in place of a few large ones, each one&rsquo;s batch gets small and the GPU runs it inefficiently.
-    The fix is pooling. Many data-parallel replicas, each with its own slice of the batch and its own copy of the non-expert weights, all send tokens to one shared copy of each expert, so each expert's batch grows with the replica count. Larger pooled batches also balance better under the bias method, which nudges routing toward even loads without an extra loss.
+    The fix is pooling. Many data-parallel replicas, each with its own slice of the batch and its own copy of the non-expert weights, all send tokens to one shared copy of each expert. That is the replica from the equation card, a copy of everything except the experts, so each expert's batch grows with the replica count. Larger pooled batches also balance better under the bias method, which nudges routing toward even loads without an extra loss.
   </p>
   <figure class="figure mtd-fig" id="moeBatchFig">
 <svg class="ep-svg" viewBox="0 0 360 170" role="img" aria-label="Top: one replica&apos;s batch split across many experts leaves each a thin slice. Bottom: several replicas send to the same experts, and each expert&apos;s slice is several times thicker."><text class="ep-b" x="0" y="16">one replica</text><rect class="ep-bat2" x="0" y="24" width="340" height="18" rx="3"/><rect class="ep-bat" x="8" y="52" width="10" height="22" rx="2"/><rect class="ep-bat" x="50" y="52" width="10" height="22" rx="2"/><rect class="ep-bat" x="92" y="52" width="10" height="22" rx="2"/><rect class="ep-bat" x="134" y="52" width="10" height="22" rx="2"/><rect class="ep-bat" x="176" y="52" width="10" height="22" rx="2"/><rect class="ep-bat" x="218" y="52" width="10" height="22" rx="2"/><rect class="ep-bat" x="260" y="52" width="10" height="22" rx="2"/><rect class="ep-bat" x="302" y="52" width="10" height="22" rx="2"/><text class="ep-s" x="0" y="90">each expert gets a thin slice</text><text class="ep-b" x="0" y="112">many replicas, shared experts</text><rect class="ep-bat2" x="0" y="120" width="80" height="12" rx="2"/><rect class="ep-bat2" x="86" y="120" width="80" height="12" rx="2"/><rect class="ep-bat2" x="172" y="120" width="80" height="12" rx="2"/><rect class="ep-bat2" x="258" y="120" width="80" height="12" rx="2"/><rect class="ep-bat" x="8" y="140" width="34" height="22" rx="2"/><rect class="ep-bat" x="50" y="140" width="34" height="22" rx="2"/><rect class="ep-bat" x="92" y="140" width="34" height="22" rx="2"/><rect class="ep-bat" x="134" y="140" width="34" height="22" rx="2"/><rect class="ep-bat" x="176" y="140" width="34" height="22" rx="2"/><rect class="ep-bat" x="218" y="140" width="34" height="22" rx="2"/><rect class="ep-bat" x="260" y="140" width="34" height="22" rx="2"/><rect class="ep-bat" x="302" y="140" width="34" height="22" rx="2"/></svg>
@@ -1220,7 +1220,7 @@ li a { overflow-wrap: anywhere; }
   <p>
   <p>
     Take a layer where each token picks two experts out of many. Every expert must sit in GPU memory, though each token uses only a few (<a href="mixture-of-experts.html#big-picture">Mixture of Experts, store versus use</a>): memory follows the total weights, compute follows the active ones. Storing weights in fewer bits (<a href="quantization.html#quick-refresher-scale-and-zero-point">Quantization</a>) shrinks what has to sit in memory.
-    The prompt and the generated tokens can be served with different layouts: <em>prefilling</em>, the first pass over the prompt, has many tokens at once and is limited by computation, so it spreads work across many GPUs. <em>Decoding</em>, generating one token at a time, is limited by reading weights from memory, so it spreads experts across nodes with one expert per GPU and each GPU reads only its own expert. The busiest experts get <em>redundant copies</em>, extra copies of the same expert placed on other GPUs, so a token can go to a nearby copy instead of queueing for the busy original. Which experts get copies is re-chosen from recent load as the load shifts.
+    Training keeps several experts on each GPU, as drawn all through this page. Serving can change that layout between the prompt and the generated tokens: <em>prefilling</em>, the first pass over the prompt, has many tokens at once and is limited by computation, so it spreads work across many GPUs. <em>Decoding</em>, generating one token at a time, is limited by reading weights from memory, so it spreads experts across nodes with one expert per GPU and each GPU reads only its own expert. The busiest experts get <em>redundant copies</em>, extra copies of the same expert placed on other GPUs, so a token can go to a nearby copy instead of queueing for the busy original. Which experts get copies is re-chosen from recent load as the load shifts.
   </p>
   <figure class="figure mtd-fig" id="moeMemFig">
 <svg class="ep-svg" viewBox="0 0 360 96" role="img" aria-label="Two bars. In memory: every expert, a long bar. Used per token: only the picked experts and the shared layers, a short bar."><text class="ep-b" x="0" y="16">all experts sit in memory</text><rect class="ep-mem" x="0" y="24" width="340" height="22" rx="3"/><text class="ep-b" x="0" y="66">one token uses only its experts</text><rect class="ep-use" x="0" y="72" width="94" height="22" rx="3"/></svg>
@@ -1228,23 +1228,23 @@ li a { overflow-wrap: anywhere; }
   </figure>
 
   <h2 id="ep-practice"><span class="secnum">9</span> In practice</h2>
-  <p class="code-lead">A toy dispatch and combine for one MoE layer, built on <code>all_to_all_single</code>, shortened to <code>a2a</code> in the listing, the PyTorch call where every process sends a different slice to every other process. A <em>rank</em> is one process, here one GPU, and the <em>world</em> is how many ranks there are. Expert ids are contiguous per rank, so dividing an expert id by <code>per</code>, the experts per rank, gives the rank holding it, and <code>experts</code> is the list of this rank's own experts. Capacity, the most tokens an expert accepts, would be applied before this code by dropping or rerouting overflow. The toy gives each token one pick. With several picks, the token is copied once per pick before this code runs, and the returned copies are weighted by their gate values and added after it. The width <code>d</code> in the shapes is the token vector width.</p>
-<pre class="cs" data-cs="7-13,14-17,18-25,26-29,30-33"><code class="language-python">import torch
+  <p class="code-lead">A toy dispatch and combine for one MoE layer, built on <code>all_to_all_single</code>, shortened to <code>a2a</code> in the listing, the PyTorch call where every process sends a different slice to every other process. A <em>rank</em> is one process, here one GPU, and the <em>world</em> is how many ranks there are. Expert ids are contiguous per rank, so dividing an expert id by <code>p</code>, the experts per rank, gives the rank holding it, and <code>exps</code> is the list of this rank's own experts. Capacity, the most tokens an expert accepts, would be applied before this code by dropping or rerouting overflow. The toy gives each token one pick. With several picks, the token is copied once per pick before this code runs, and the returned copies are weighted by their gate values and added after it. The width <code>d</code> in the shapes is the token vector width.</p>
+<pre class="cs" data-cs="6-12,13-17,18-25,26-29,30-33"><code class="language-python">import torch
 import torch.distributed as dist
 a2a = dist.all_to_all_single
 
-def moe_layer(x, idx,
-              experts, per):
+def moe_layer(x, idx, exps, p):
     # x: (tokens, d)
     # idx: one pick per token
-    world = dist.get_world_size()
-    dest = idx // per
+    n = dist.get_world_size()
+    dest = idx // p
     order = torch.argsort(dest)
     x = x[order]
     idx = idx[order]
     send = torch.bincount(
-        dest, minlength=world)
-    recv = torch.empty_like(send)
+        dest, minlength=n)
+    recv = torch.empty_like(
+        send)
     a2a(recv, send)
     s = send.tolist()
     r = recv.tolist()
@@ -1255,8 +1255,8 @@ def moe_layer(x, idx,
     a2a(
         ein, idx, r, s)
     yin = torch.zeros_like(xin)
-    for j, f in enumerate(experts):
-        m = (ein % per) == j
+    for j, f in enumerate(exps):
+        m = (ein % p) == j
         yin[m] = f(xin[m])
     y = torch.empty_like(x)
     a2a(y, yin, s, r)
@@ -1305,7 +1305,7 @@ def moe_layer(x, idx,
 function mdWalk(rootId, steps, onStep) {
   var root = document.getElementById(rootId); if (!root) return;
   var parts = root.querySelectorAll('.wt-part[data-part]');
-  var card = root.querySelector('.eq-card') || document.getElementById('epEq');
+  var card = root.querySelector('.eq-card');
   var read = root.querySelector('.wt-readout');
   var dotsBox = root.querySelector('.wt-dots');
   var prev = root.querySelector('.wt-prev'), next = root.querySelector('.wt-next');
@@ -1412,13 +1412,13 @@ var EP = (function () {
     if (st.nl) svg.appendChild(EP.el('text', { 'class': 'ep-s', x: 10, y: Y0 + H + 60 }, 'each token now reaches experts on fewer nodes: fewer thick arrows'));
   }
   var S = [
-    { text: 'Each GPU starts with its own tokens, the pieces of text it is processing. Every chip is one token vector.', lines: [], d: { label: 'tokens on their own GPUs', at: 'home' } },
-    { text: 'Each GPU runs the router on its own tokens. A chip&rsquo;s colour is the expert it picked, and the drawing shows one pick per token.', lines: [0], terms: ['sym-k', 'sym-n'], d: { label: 'router picks', at: 'home', colour: 1 } },
-    { text: 'Tokens are sorted by destination, so each GPU&rsquo;s slice for every other GPU sits together.', lines: [0], terms: ['sym-t'], d: { label: 'grouped by destination', at: 'home', colour: 1, sorted: 1 } },
-    { text: 'The dispatch all-to-all moves each token to its expert&rsquo;s GPU. Thick red arrows cross nodes.', lines: [2], terms: ['sym-v'], d: { label: 'dispatch', at: 'slot', colour: 1, arrows: 1 } },
-    { text: 'Each expert runs on the tokens it received. Balanced routing evens the load, so no expert gets a much larger share than the others.', lines: [0], terms: ['sym-k', 'sym-t', 'sym-n'], d: { label: 'experts run', at: 'slot', colour: 1, run: 1 } },
-    { text: 'The combine all-to-all sends each output home, the return trip that mirrors the dispatch.', lines: [2], terms: ['sym-k', 'sym-t'], d: { label: 'combine', at: 'home', colour: 1, out: 1, arrows: 1, back: 1 } },
-    { text: 'Each GPU weights the outputs by their gates and puts them back in the original order.', lines: [], d: { label: 'back in order', at: 'home', colour: 1, out: 1, sum: 1 } }
+    { text: 'Each GPU starts with its own tokens, the pieces of text it is processing. Every chip is one token vector.', d: { label: 'tokens on their own GPUs', at: 'home' } },
+    { text: 'Each GPU runs the router on its own tokens. A chip&rsquo;s colour is the expert it picked, and the drawing shows one pick per token.', d: { label: 'router picks', at: 'home', colour: 1 } },
+    { text: 'Tokens are sorted by destination, so each GPU&rsquo;s slice for every other GPU sits together.', d: { label: 'grouped by destination', at: 'home', colour: 1, sorted: 1 } },
+    { text: 'The dispatch all-to-all moves each token to its expert&rsquo;s GPU. Thick red arrows cross nodes.', d: { label: 'dispatch', at: 'slot', colour: 1, arrows: 1 } },
+    { text: 'Each expert runs on the tokens it received. Balanced routing evens the load, so no expert gets a much larger share than the others.', d: { label: 'experts run', at: 'slot', colour: 1, run: 1 } },
+    { text: 'The combine all-to-all sends each output home, the return trip that mirrors the dispatch.', d: { label: 'combine', at: 'home', colour: 1, out: 1, arrows: 1, back: 1 } },
+    { text: 'Each GPU weights the outputs by their gates and puts them back in the original order.', d: { label: 'back in order', at: 'home', colour: 1, out: 1, sum: 1 } }
   ];
   mdWalk('epWalkFig', S, function (i) { draw(S[i].d); });
 })();
@@ -1461,7 +1461,7 @@ var EP = (function () {
         var s = place(e), dg = s >> 1;
         load[dg]++;
         if ((dg >> 1) === (tk.home >> 1)) inN++; else crossN++;
-        var x1 = EP.gx(tk.home) + 38, x2 = EP.gx(dg) + 38, y = Y0 + 40 + (i % 6) * 12;
+        var x1 = EP.gx(tk.home) + 38, x2 = EP.gx(dg) + 38, y = Y0 + 34 + (i % 5) * 10;
         var x = x1 + (x2 - x1) * phase;
         svg.appendChild(EP.el('circle', { 'class': 'ep-chip', cx: x.toFixed(1), cy: y, r: 4.5, fill: EP.COL[e] }));
       });

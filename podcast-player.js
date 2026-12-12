@@ -42,7 +42,7 @@
     "actor-critic.html": "https://notebooklm.google.com/notebook/d37cbd05-0f45-4e1d-aae0-f9c39c6b70b1",
     "ppo.html": "https://notebooklm.google.com/notebook/b6b78822-ac10-480e-9012-20821a236444",
     "rl-continuous-actions.html": "https://notebooklm.google.com/notebook/35d2707b-2dae-4cbc-860b-29101ccaa01b",
-    "rl-model-based.html": "https://notebook.google.com/notebook/4f8a8d37-f1ef-4890-bd82-7a0fc860006b",
+    "rl-model-based.html": "https://notebook.google.com/notebook/ea640875-f28e-424e-9e75-6eb021424cda",
     "dyna.html": "https://notebook.google.com/notebook/2a1849ea-47a5-4817-a983-be00f01db5d8",
     "alphazero.html": "https://notebook.google.com/notebook/b68d7ebf-90ef-494f-a3c8-a316ce98fbbb",
     "muzero.html": "https://notebook.google.com/notebook/b8861a1b-72a5-49f5-9fc6-78c5bf745e67",

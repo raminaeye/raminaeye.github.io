@@ -1157,7 +1157,7 @@ html var sub,html var sup,html .mvar sub,html .mvar sup{font-size:max(12px,.72em
     </div>
     <svg id="bpeSvg" viewBox="0 0 360 372" role="img" aria-label="BPE on the toy corpus. Top, the four words split into their current tokens, each with a bar for how often it appears. Middle, the top five pair counts as bars; the orange bar is the pair the next step merges. Bottom, the merge list so far."></svg>
     <p class="demo-stats" id="bpeRead" aria-live="polite"></p>
-    <p class="caption fig-caption"><span class="fignum">Figure 3.</span> Step the toy corpus merge by merge; the orange bar is the pair Next merges.</p>
+    <p class="caption fig-caption" id="bpeFig3Caption"><span class="fignum">Figure 3.</span> Step the toy corpus merge by merge; the orange bar is the pair Next merges.</p>
   </div>
 
   <p class="code-lead">The code below learns the toy corpus&rsquo;s first six merges.</p>
@@ -1282,7 +1282,7 @@ print(encode("codex", merges, alphabet))
 
   <h2 id="bpe-corpus"><span class="secnum">6</span> The training text decides the pieces</h2>
 
-  <p>The merges come only from pair counts, so they mirror whatever the corpus repeats. Train on code and BPE spends merges on indentation and keywords; train on prose and the same line of code stays in small pieces. The tool trains byte-level BPE on short texts and splits a line of Python with each. On equal pair counts, the pair counted first wins. The prose is ordinary English text; the code and chat texts are illustrative.</p>
+  <p>The merges come only from pair counts, so they mirror whatever the corpus repeats. Train on code and BPE spends merges on indentation and keywords; train on prose and the same line of code stays in small pieces. The tool trains byte-level BPE on short texts and splits a line of Python with each. Before any merge, the chunk rule of <a class="xref" href="#tokFigPattern">Figure 5</a> cuts each text into chunks, and merges never cross a chunk border. In the test line the first three spaces form one chunk and the fourth space starts the chunk with <code>return</code>, so the readout can show three spaces in one token with the fourth space on <code>return</code>, never all four spaces in one token. On equal pair counts, the pair counted first wins. The prose is ordinary English text; the code and chat texts are illustrative.</p>
 
   <div class="demo" id="bpeCorpus">
     <div class="demo-buttons bc-presets" role="group" aria-label="training text">
@@ -1294,7 +1294,7 @@ print(encode("codex", merges, alphabet))
       <label for="bcM">merges learned: <span id="bcMVal">30</span></label>
       <input type="range" id="bcM" min="0" max="60" step="1" value="30" autocomplete="off">
       <div class="bc-ends"><span>0</span><span>60</span></div>
-      <p class="bc-note" id="bcNote" hidden>Chat stops at 42 merges.</p>
+      <p class="bc-note" id="bcNote" hidden>Chat text yields at most 42 merges.</p>
     </div>
     <p class="bc-h">merge list, newest last</p>
     <p class="bc-legend" id="bcLegend">Thick outline, <span class="bc-chip bc-last">like this</span>, is the newest merge. &#9601; space, &#8629; newline.</p>
@@ -1344,7 +1344,7 @@ tokenizer.save("bpe.json")</code></pre>
   <li><span class="cs-n">1</span>A BPE model with byte-level chunking in front, the rule of <a class="xref" href="#tokFigPattern">Figure 5</a>.</li>
   <li><span class="cs-n">2</span><var>\(V\)</var> is set directly; the trainer merges until it is reached. All 256 bytes start in the alphabet, so nothing is ever unknown. The special token, a reserved id that marks structure rather than spells text, is <code>&lt;|endoftext|&gt;</code>.</li>
   <li><span class="cs-n">3</span>The train call counts pairs and merges the top pair, again and again, on the text file.</li>
-  <li><span class="cs-n">4</span>Encoding replays the merges. The print shows the token list in byte-level spelling; written here with &#9601; for a space, the one space mark on this page, it has the shape <code>['&#9601;&#9601;&#9601;&#9601;', '&#9601;return', '&#9601;tokens']</code>, with the exact pieces set by the merges learned from the file. The one saved file, <code>bpe.json</code>, holds the vocabulary, the merges and the chunking rule.</li>
+  <li><span class="cs-n">4</span>Encoding replays the merges. The print shows the token list in byte-level spelling; written here with &#9601; for a space, the one space mark on this page, one shape it can take is <code>['&#9601;&#9601;&#9601;', '&#9601;return', '&#9601;tokens']</code>: the ByteLevel pre-tokenizer first cuts the line into three spaces, then a space with <code>return</code>, then a space with <code>tokens</code>, and the exact pieces are set by the merges learned from the file. The one saved file, <code>bpe.json</code>, holds the vocabulary, the merges and the chunking rule.</li>
 </ol>
 
   <h2 id="bpe-failures"><span class="secnum">8</span> What goes wrong</h2>
@@ -1499,6 +1499,7 @@ function tokClip(s, maxBytes) {
     }
     function tw(s) { return Math.max(24, s.length * 9.2 + 10); }
     var read = document.getElementById('bpeRead'), count = document.getElementById('bpeCount');
+    var fig3Caption = document.getElementById('bpeFig3Caption');
     var prev = document.getElementById('bpePrev'), next = document.getElementById('bpeNext');
     var card = document.getElementById('bpeStepEq');
     function code(s) { return '<code>' + s.replace(/</g, '&lt;').replace(/>/g, '&gt;') + '</code>'; }
@@ -1569,6 +1570,17 @@ function tokClip(s, maxBytes) {
       }
       count.textContent = i === 0 ? 'start' : i === LAST ? 'done' : 'merge ' + i + ' of ' + NM;
       prev.disabled = i === 0; next.disabled = i === LAST;
+      /* Round 5: at merge 5 there is no orange bar and Next shows the
+         ranked list; at the done state there is no orange bar and Next is
+         disabled. The caption and the svg label say so in those states. */
+      if (fig3Caption) fig3Caption.innerHTML = '<span class="fignum">Figure 3.</span> ' + (
+        i === LAST ? 'Done: there is no orange bar, and Next is disabled. Back steps back through the merges.'
+        : i === NM ? 'Step the toy corpus merge by merge. After merge 5 there is no orange bar, and Next shows the ranked merge list.'
+        : 'Step the toy corpus merge by merge; the orange bar is the pair Next merges.');
+      svg.setAttribute('aria-label', 'BPE on the toy corpus. Top, the four words split into their current tokens, each with a bar for how often it appears. ' + (
+        i === LAST ? 'Bottom, the ranked merge list. There is no orange bar, and Next is disabled.'
+        : i === NM ? 'Middle, the top five pair counts as bars, with no orange bar. Bottom, the merge list so far. Next shows the ranked merge list.'
+        : 'Middle, the top five pair counts as bars; the orange bar is the pair the next step merges. Bottom, the merge list so far.'));
     }
     prev.addEventListener('click', function () { if (step > 0) show(step - 1); });
     next.addEventListener('click', function () { if (step < LAST) show(step + 1); });

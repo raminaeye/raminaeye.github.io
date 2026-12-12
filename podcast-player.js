@@ -60,7 +60,7 @@
     "ddpg-training.html": "https://notebooklm.google.com/notebook/4ce9946a-c7fd-4509-b0bf-3676b168b9dc",
     "td3.html": "https://notebooklm.google.com/notebook/774fef0f-e7c6-4075-8761-9b3fb6240c94",
     "multi-agent-rl.html": "https://notebook.google.com/notebook/e3897f2c-93d4-4a3f-ad73-14b25b5a5cf9",
-    "rl-alignment.html": "https://notebook.google.com/notebook/f977830d-cdaa-40e4-a412-bf8b59d3d8a4",
+    "rl-alignment.html": "https://notebook.google.com/notebook/3dc8468b-d5e1-4d20-bf67-fc6e45f223a4",
     "tokenizers.html": "https://notebook.google.com/notebook/8ea17045-fe45-45a5-8a48-f36676edeaa6",
     "subword-tokenization.html": "https://notebook.google.com/notebook/e267f68f-4e48-4bbc-a839-9ad46edbf0bb",
     "sentencepiece.html": "https://notebooklm.google.com/notebook/baea4420-3c8a-4a0f-85c1-c73eec6ae033",

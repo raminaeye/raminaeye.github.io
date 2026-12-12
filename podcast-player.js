@@ -56,7 +56,7 @@
     "double-dqn.html": "https://notebooklm.google.com/notebook/c8ca057a-707a-425a-9ec6-c3f32892a500",
     "dueling-dqn.html": "https://notebooklm.google.com/notebook/2fb9c887-0291-4f40-b5ab-8bd410e857ac",
     "grpo.html": "https://notebooklm.google.com/notebook/a7674841-1963-4091-9a27-17e833497231",
-    "ddpg.html": "https://notebooklm.google.com/notebook/a83e9f7d-2d35-453f-b655-1287cc9cd6a6",
+    "ddpg.html": "https://notebooklm.google.com/notebook/764150c4-0ade-44b5-be09-c537d64c848f",
     "ddpg-training.html": "https://notebooklm.google.com/notebook/1e25a78a-04ce-45f7-a52c-54d88e814106",
     "td3.html": "https://notebooklm.google.com/notebook/774fef0f-e7c6-4075-8761-9b3fb6240c94",
     "multi-agent-rl.html": "https://notebook.google.com/notebook/7bc24c98-a39b-457b-baa2-8aad62cdf726",

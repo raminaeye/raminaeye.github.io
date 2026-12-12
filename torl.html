@@ -442,7 +442,7 @@ ol.brefs li { margin-bottom: .6em; }
 
     <p>The pages before this one taught tool use by showing the model how. Prompting shows worked examples, and fine tuning trains on traces a teacher built. Both copy a pattern someone already chose. This page drops the teacher entirely: the model starts from a <strong>base model</strong>, a model with no training after pretraining, and learns when to use a tool from reward alone.</p>
 
-    <p>ToRL, short for Tool-Integrated Reinforcement Learning, is the method on this page. Training is reinforcement learning directly from the base model, one <strong>rollout</strong> per problem. A rollout is one full attempt at one problem, from the question to the final answer. The reasoning, the code and the outputs so far are the state within one problem: what the model has tried and what the interpreter said. Nothing carries between problems.</p>
+    <p>ToRL, short for Tool-Integrated Reinforcement Learning, is the method on this page. Training is reinforcement learning directly from the base model. A <strong>rollout</strong> is one full attempt at one problem, from the question to the final answer, and for each problem the model writes a group of rollouts that the update compares with each other, the group comparison section 3 uses. The reasoning, the code and the outputs so far are the state within one problem: what the model has tried and what the interpreter said. Nothing carries between problems.</p>
 
     <p>That fits the three stages of tool-use learning. The first stage copies tool use, by prompting or fine tuning. The second stage, where this page sits, optimizes outcomes: the reward judges the answer, and the model discovers for itself when a tool helps. The third stage, tool use across long multi-turn tasks, is still the open frontier.</p>
 
@@ -452,7 +452,7 @@ ol.brefs li { margin-bottom: .6em; }
 
     <p>The rollout has four moves. The model thinks in words, writes a block of code, the sandbox runs it, and the model reads the result back before thinking on. The loop repeats until the model writes its final answer.</p>
 
-    <p>Code goes between markers that say where it starts and ends. When the closing marker appears, generation pauses, the code is parsed out and sent to the sandbox, and the sandbox output is pasted back between output markers for the model to read. A rollout is a chain of thoughts, code blocks and interpreter outputs, ending in the final answer. That chain is the trajectory, and it is the object the equations below describe.</p>
+    <p>Code goes between markers that say where it starts and ends. When the closing marker appears, generation pauses, the code is parsed out and sent to the sandbox, and the sandbox output is pasted back between output markers for the model to read. A rollout is a chain of thoughts, code blocks and interpreter outputs, ending in the final answer. That chain is the trajectory, and section 3 scores it by its final answer.</p>
 
     <figure id="fig-1" class="figure mtd-fig"><svg class="mtd-svg" viewBox="0 0 400 345" style="max-width:420px" role="img" aria-label="The rollout loop with the sandbox step. The question starts the loop, then the model reasons in words, writes a code block, the sandbox runs it, and the output is pasted back, repeating until the answer.">
       <rect class="mtd-box" x="110" y="10" width="180" height="42" rx="8"/><text x="200" y="36" text-anchor="middle" style="font-size:14px">Question</text>
@@ -467,7 +467,7 @@ ol.brefs li { margin-bottom: .6em; }
       <path class="mtd-s mtd-cg" d="M 290 287 L 340 287 L 340 95 L 296 95" style="stroke-width:2px"/><polygon class="mtd-f mtd-cg" points="290,95 300,89 300,101"/>
       <text class="mtd-sub" x="345" y="195" style="font-size:12px">repeat</text>
       <text class="mtd-grn" x="200" y="336" text-anchor="middle" style="font-size:13px;font-weight:700">until the final answer</text>
-    </svg><figcaption class="caption"><span class="fignum">Figure 1.</span> Reason, write code, run it in the sandbox, read the result back.</figcaption></figure>
+    </svg><figcaption class="caption"><span class="fignum">Figure 1.</span> A failed run returns its error the same way, so the next thought starts from what broke.</figcaption></figure>
 
     <p>The pause is the point. Generation stops at the closing code marker, so the model never writes past a result it has not seen. The interpreter output joins the reasoning as feedback, not as an appendix at the end, and the next thought starts from what the code actually did. That is the same shape as the <a href="react.html#loop">Thought Action Observation loop</a>, with a code block as the action and the interpreter output as the observation. When code fails, the error message comes back too, so the model can see what broke.</p>
 
@@ -525,7 +525,7 @@ ol.brefs li { margin-bottom: .6em; }
 
     <p>The sandbox output is left out of the <strong>loss</strong>, the number training pushes down: tokens in the loss are the ones the model learns from, so masking the feedback means the model never learns to write interpreter output itself.</p>
 
-<pre class="cs" data-cs="3-7,8-9,10-12"><code>for problem, answer in problems:
+<pre class="cs" data-cs="3-7,8-9,10-13"><code>for problem, answer in problems:
   trace = model.generate(problem)
   while trace.has_code_block():
     code = trace.last_block()
@@ -536,7 +536,9 @@ ol.brefs li { margin-bottom: .6em; }
     trace.answer, answer) else -1
   loss = grpo_loss(trace, reward,
     mask=trace.feedback_tokens)
-  loss.backward()</code></pre>
+  loss.backward()
+  print(reward)
+# one right answer prints: 1</code></pre>
     <ol class="cs-notes">
       <li><span class="cs-n">1</span> The loop pauses at each code block: the block goes to the sandbox and its output joins the trace before the model writes on. <var>problems</var> are the training questions with known answers; <var>trace</var> is the rollout so far; <var>sandbox</var> is the code interpreter.</li>
       <li><span class="cs-n">2</span> The reward judges only the final answer: plus one when it matches, minus one otherwise. <var>matches</var> is the program check that the predicted answer and the known answer match in meaning.</li>
@@ -553,7 +555,7 @@ ol.brefs li { margin-bottom: .6em; }
 
     <div class="eq-card" id="eq-tl-reward">
         <div class="eq-what"><b>Equation 3. The outcome reward.</b> Plus one for a correct final answer, minus one otherwise, with nothing paid for code that merely runs.</div>
-        <div class="eq-line eq-active" data-eqline="0">\(\displaystyle \begin{aligned}&amp;\htmlClass{eqt sym-r}{\htmlStyle{color:var(--sym-r)}{R(a, \hat{a})}} =\\&amp;\begin{cases} 1, &amp; \text{is\_equivalent}(a, \hat{a}) \\ -1, &amp; \text{otherwise} \end{cases}\end{aligned}\)</div>
+        <div class="eq-line eq-active" data-eqline="0">\(\displaystyle \begin{aligned}&amp;\htmlClass{eqt sym-r}{\htmlStyle{color:var(--sym-r)}{R(a, \hat{a})}} =\\&amp;\begin{cases} 1, &amp; \texttt{is\_equivalent} \\ -1, &amp; \text{otherwise} \end{cases}\end{aligned}\)</div>
         <div class="eq-why-part eq-active" data-eqline="0" data-part="intuition">No step along the way earns anything on its own. A rollout full of elegant code and a rollout that guesses both stand or fall by the answer they land on.</div>
         <div class="eq-why-part eq-active" data-eqline="0" data-part="mathematics"><var>\(a\)</var> is the known answer and <var>\(\hat{a}\)</var> is the answer the model predicted. The check <var>\(\texttt{is\_equivalent}\)</var> is a program test that the two match in meaning, so the same value written another way still counts. The cases give the reward <var>\(R(a, \hat{a})\)</var>: plus one when the check passes, minus one otherwise.</div>
         <div class="eq-why-part eq-active" data-eqline="0" data-part="example">Take a rollout that rechecks after a disagreement and lands the right sum: it earns plus one, and the group update then pushes the policy toward the rechecking that produced it.</div>
@@ -577,7 +579,7 @@ ol.brefs li { margin-bottom: .6em; }
         <div class="eq-why-part eq-active" data-eqline="0" data-part="intuition">The tried variant adds a second judge beside the answer judge. One part pays for being right, the other charges for code that does not run.</div>
         <div class="eq-why-part eq-active" data-eqline="0" data-part="mathematics"><var>\(R(a, \hat{a})\)</var> is the outcome reward, plus one for a matching final answer and minus one otherwise. <var>\(R_{\mathrm{exec}}\)</var> is the executability term, the charge for code that fails to run. Adding the two gives <var>\(R_{\mathrm{total}}\)</var>, the total reward under this variant.</div>
         <div class="eq-why-part eq-active" data-eqline="0" data-part="example">Take a rollout that lands the right answer after one code block crashed: the answer part pays in full, and the executability part still takes its charge off the total.</div>
-        <div class="eq-line eq-active" data-eqline="1">\(\displaystyle \begin{aligned}&amp;\htmlClass{eqt sym-wait}{\htmlStyle{color:var(--sym-wait)}{R_{\mathrm{exec}}}} =\\&amp;\begin{cases} 0, &amp; \text{code runs} \\ -0.5, &amp; \text{code does not run} \end{cases}\end{aligned}\)</div>
+        <div class="eq-line eq-active" data-eqline="1">\(\displaystyle \begin{aligned}&amp;\htmlClass{eqt sym-wait}{\htmlStyle{color:var(--sym-wait)}{R_{\mathrm{exec}}}} =\\&amp;\begin{cases} 0, &amp; \text{runs} \\ -0.5, &amp; \text{does not run} \end{cases}\end{aligned}\)</div>
         <div class="eq-why-part eq-active" data-eqline="1" data-part="intuition">Running and being right are different things, and this charge can only see the first one. That blindness is why it can steer the model toward code that is easy to run rather than code that solves the problem.</div>
         <div class="eq-why-part eq-active" data-eqline="1" data-part="mathematics"><var>\(R_{\mathrm{exec}}\)</var> is the executability term. The cases set it by one test only, whether the code runs: zero when it runs, and minus half a point when it does not. Code that runs and computes the wrong thing pays nothing here, and code that fails pays even when the reasoning around it was sound.</div>
         <div class="eq-why-part eq-active" data-eqline="1" data-part="example">Take ambitious code that tries the full intersection solve and crashes on a typo: it pays the charge, while a trivial block that prints a guess and runs cleanly pays nothing.</div>
@@ -596,11 +598,10 @@ ol.brefs li { margin-bottom: .6em; }
 
     <p>Every code block costs a sandbox run, and while the sandbox runs, the training GPUs wait. The more the model calls the tool, the slower each training step gets. So the rollout carries a cap, <var>C</var>, the maximum number of tool calls the model can make in one response. Once the cap is reached, further code execution requests are ignored, and the model must finish in pure text.</p>
 
-    <p>The cap is the setting that trades accuracy against speed. A higher cap lets the model check more and recheck when answers disagree, but each extra call waits on the sandbox. The default cap is one call per problem, and caps of zero, one and two are the settings the slider tries. At zero the model never touches the tool at all, which is plain reinforcement learning without code. Try the slider in <a href="#fig-cap">Figure 2</a> to watch the rollout change as the cap moves.</p>
+    <p>The cap is the setting that trades accuracy against speed. A higher cap lets the model check more and recheck when answers disagree, but each extra call waits on the sandbox. The default cap is one call per problem. At zero the model never touches the tool at all, which is plain reinforcement learning without code. At one it gets a single check, and at two it can recheck when the first result disagrees with its hand answer.</p>
 
     <figure id="fig-cap" class="figure tool-fig">
     <div class="demo" id="tlTool">
-      <p class="tl-tool-note">Drag the cap and watch the rollout change: with no tool calls the model reasons in words only, with one call it checks its answer, and with two it can recheck when the answers disagree.</p>
       <div class="tl-cap-row">
         <label for="tlCap">Tool call cap C</label>
         <input type="range" id="tlCap" min="0" max="2" step="1" value="1" aria-label="Tool call cap">
@@ -610,8 +611,10 @@ ol.brefs li { margin-bottom: .6em; }
       <div class="tl-trace-mini" id="tlTraceMini"></div>
       <p class="tl-verdict" id="tlToolOut" aria-live="polite"></p>
     </div>
-      <figcaption class="caption"><span class="fignum">Figure 2.</span> The tool call cap decides how much checking a rollout gets: none, one check, or a check plus a recheck.</figcaption>
+      <figcaption class="caption"><span class="fignum">Figure 2.</span> The cap is a ceiling, not a quota: a call the model never makes costs no sandbox wait.</figcaption>
     </figure>
+
+    <p>Raising the cap permits a recheck, it does not order one. The extra call happens only when the model writes another code block, so the wait is paid on the problems where checking matters and skipped where the first result already settles the answer.</p>
 
     <h2 id="emerges"><span class="secnum">5</span> What emerges</h2>
 
@@ -619,18 +622,6 @@ ol.brefs li { margin-bottom: .6em; }
 
     <p>The first is cross-checking: the model works a problem out by hand, checks the same problem in code, and when the two disagree it treats the disagreement as a signal to recheck, not as noise to ignore. The second is self-regulation: code that fails or leads nowhere gets written less, because rollouts full of dead code land wrong answers and earn minus one. The third is adaptation: the model picks between hand reasoning and code depending on the problem, computing by hand where that is enough and calling the tool where checking matters.</p>
 
-    <figure id="fig-parabolas" class="figure mtd-fig"><svg class="mtd-svg" viewBox="0 0 400 360" style="max-width:400px" role="img" aria-label="The two parabolas example. Hand reasoning gives one answer and the code gives another, they disagree, the model rechecks with a second code run, and the answer follows.">
-      <rect class="mtd-box" x="40" y="10" width="320" height="52" rx="8"/><text x="200" y="32" text-anchor="middle" style="font-size:13px">Two parabolas meet at two points.</text><text x="200" y="50" text-anchor="middle" style="font-size:13px">Find the sum of the two values.</text>
-      <line class="mtd-s mtd-cg" x1="200" y1="62" x2="200" y2="76" style="stroke-width:2.5px"/><polygon class="mtd-f mtd-cg" points="200,84 194,74 206,74"/>
-      <rect class="mtd-box" x="40" y="84" width="152" height="52" rx="8"/><text x="116" y="106" text-anchor="middle" style="font-size:13px">Hand reasoning</text><text x="116" y="124" text-anchor="middle" style="font-size:13px;font-weight:700">gives -9</text>
-      <rect class="mtd-box" x="208" y="84" width="152" height="52" rx="8" style="stroke:#0e6b59;stroke-width:2px"/><text class="mtd-grn" x="284" y="106" text-anchor="middle" style="font-size:13px">Code output</text><text class="mtd-grn" x="284" y="124" text-anchor="middle" style="font-size:13px;font-weight:700">gives 16</text>
-      <line class="mtd-s mtd-cgold" x1="200" y1="136" x2="200" y2="150" style="stroke-width:2.5px"/><polygon class="mtd-f mtd-cgold" points="200,158 194,148 206,148"/>
-      <rect class="mtd-box" x="40" y="158" width="320" height="52" rx="8" style="stroke:#c0392b;stroke-width:2px;fill:#fdedec"/><text class="mtd-red" x="200" y="180" text-anchor="middle" style="font-size:13px;font-weight:700">They disagree: a signal, not noise</text><text class="mtd-red" x="200" y="198" text-anchor="middle" style="font-size:13px">one of the two must be wrong</text>
-      <line class="mtd-s mtd-cgold" x1="200" y1="210" x2="200" y2="224" style="stroke-width:2.5px"/><polygon class="mtd-f mtd-cgold" points="200,232 194,222 206,222"/>
-      <rect class="mtd-box" x="40" y="232" width="320" height="52" rx="8" style="stroke:#7d6608;stroke-width:2px;fill:#fef9e7"/><text class="mtd-gold" x="200" y="254" text-anchor="middle" style="font-size:13px;font-weight:700">Recheck with a second code run</text><text class="mtd-gold" x="200" y="272" text-anchor="middle" style="font-size:13px">the code runs again and still says 16</text>
-      <line class="mtd-s mtd-cgr" x1="200" y1="284" x2="200" y2="298" style="stroke-width:2.5px"/><polygon class="mtd-f mtd-cgr" points="200,306 194,296 206,296"/>
-      <rect class="mtd-box" x="40" y="306" width="320" height="42" rx="8" style="stroke:#0e6b59;stroke-width:2px"/><text class="mtd-grn" x="200" y="332" text-anchor="middle" style="font-size:13px;font-weight:700">The answer is 16</text>
-    </svg><figcaption class="caption"><span class="fignum">Figure 3.</span> Hand reasoning and code disagree, and the model rechecks instead of picking one blindly.</figcaption></figure>
 
     <figure id="fig-stepper" class="figure tool-fig">
     <div class="demo" id="tlWalk">
@@ -656,26 +647,29 @@ print(first, second,
       </div>
       <p class="wt-out" id="tlOut" aria-live="polite"></p>
     </div>
-      <figcaption class="caption"><span class="fignum">Figure 4.</span> Step through one rollout. Hand reasoning and code disagree, and the model rechecks before answering.</figcaption>
+      <figcaption class="caption"><span class="fignum">Figure 3.</span> One rollout from question to answer: the recheck agrees with the first code run, so the answer follows the code.</figcaption>
     </figure>
 
+    <p>The disagreement itself earns nothing. It is information inside the rollout, and only the final answer is scored, so rechecking pays exactly when it turns a wrong landing into a right one.</p>
 
     <h2 id="practice"><span class="secnum">6</span> Practice</h2>
 
     <p>Each code block costs one interpreter run, at training and at inference, running the trained model on new problems, and the training step waits on the sandbox while it runs. More calls mean more checking, and a slower step.</p>
 
-    <p>The cap in code is a count that stops the loop. This toy uses the default cap of one call, so it prints the one run and then the finish in text:</p>
+    <p>The cap in code is a count that stops the loop, set here to the default of one call:</p>
 
 <pre class="cs"><code class="language-python">cap = 1
 calls = 0
 while calls &lt; cap:
     calls += 1
     print("run code", calls)
-print("finish in text")</code></pre>
+print("finish in text")
+# prints: run code 1, then
+# finish in text</code></pre>
 
-    <p>The headline setting is the tool call cap <var>C</var>, tested at 0, 1 and 2. The default cap is one call per problem. Training runs in the veRL reinforcement learning framework with Sandbox Fusion as the code interpreter, and the sandbox outputs are masked from the loss.</p>
+    <p>The headline setting is the tool call cap <var>C</var>, tested at 0, 1 and 2. Training runs in the veRL reinforcement learning framework with Sandbox Fusion as the code interpreter, and the sandbox outputs are masked from the loss.</p>
 
-    <p>The official repository is <a href="https://github.com/GAIR-NLP/ToRL">github.com/GAIR-NLP/ToRL</a>, verified live. It carries the training pipeline, the dataset of questions and the trained models.</p>
+    <p>The official repository is <a href="https://github.com/GAIR-NLP/ToRL">github.com/GAIR-NLP/ToRL</a>. It carries the training pipeline, the dataset of questions and the trained models.</p>
 
     <h2 id="failures"><span class="secnum">7</span> Failure modes</h2>
 
@@ -687,7 +681,7 @@ print("finish in text")</code></pre>
 
     <h3 id="blind-trust"><span class="secnum">7.2</span> The first code output is trusted blindly</h3>
 
-    <p>Cause: the model treats the first output as the answer instead of one check among others. Symptom: a wrong code result is copied straight into the final answer. Fix: the recheck behavior the reward teaches (<a href="#fig-stepper">Figure 4</a>); a rollout that stops at a disagreement and picks one side blindly earns minus one when it picks wrong.</p>
+    <p>Cause: the model treats the first output as the answer instead of one check among others. Symptom: a wrong code result is copied straight into the final answer. Fix: the recheck behavior the reward teaches (<a href="#fig-stepper">Figure 3</a>); a rollout that stops at a disagreement and picks one side blindly earns minus one when it picks wrong.</p>
 
     <h3 id="simple-code"><span class="secnum">7.3</span> Overly simple code from the executability penalty</h3>
 
@@ -793,15 +787,15 @@ print("finish in text")</code></pre>
         })();
     </script>
     <script>
-    /* ToRL stepper (Figure 4): step through one rollout. Future lines stay hidden. */
+    /* ToRL stepper (Figure 3): step through one rollout. Future lines stay hidden. */
     (function () {
       var STEPS = [
         {out: 'The question: two parabolas meet at two points. Find the sum of the two values.', last: 0},
-        {out: 'Hand reasoning works through the intersections and lands on -9.', last: 1},
+        {out: 'Reasoning alone gives one answer, with nothing yet to check it against.', last: 1},
         {out: 'The model writes code to solve for the intersections. The code prints 16.', last: 3},
         {out: 'The two answers disagree. The model treats the disagreement as a signal to recheck.', last: 4},
         {out: 'The second code run adds the values one at a time and prints 7, 9 and 16. It still says 16.', last: 6},
-        {out: 'The hand answer was wrong. The value of the sum is 16.', last: 7}
+        {out: 'The checked answer stands, and the rollout ends in text.', last: 7}
       ];
       var cur = 0;
       var prev = document.getElementById('tlPrev');

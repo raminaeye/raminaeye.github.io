@@ -53,7 +53,7 @@
     "constitutional-ai.html": "https://notebook.google.com/notebook/b39fa636-f3e6-41ad-bdf8-53dd5d83795f",
     "rlaif.html": "https://notebook.google.com/notebook/fbb2a9c8-69e8-453a-a99f-0cda9bc50961",
     "dpo.html": "https://notebook.google.com/notebook/003c3d06-a5e3-44fc-8c12-0e8dc8358ea9",
-    "double-dqn.html": "https://notebooklm.google.com/notebook/a4ddb347-2453-4ab8-8104-00de3ba69651",
+    "double-dqn.html": "https://notebooklm.google.com/notebook/c8ca057a-707a-425a-9ec6-c3f32892a500",
     "dueling-dqn.html": "https://notebooklm.google.com/notebook/2fb9c887-0291-4f40-b5ab-8bd410e857ac",
     "grpo.html": "https://notebooklm.google.com/notebook/a7674841-1963-4091-9a27-17e833497231",
     "ddpg.html": "https://notebooklm.google.com/notebook/a83e9f7d-2d35-453f-b655-1287cc9cd6a6",

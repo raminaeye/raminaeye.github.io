@@ -1228,11 +1228,13 @@ li a { overflow-wrap: anywhere; }
   </figure>
 
   <h2 id="ep-practice"><span class="secnum">9</span> In practice</h2>
-  <p class="code-lead">A toy dispatch and combine for one MoE layer, built on <code>all_to_all_single</code>, the PyTorch call where every process sends a different slice to every other process. A <em>rank</em> is one process, here one GPU, and the <em>world</em> is how many ranks there are. Expert ids are contiguous per rank, so dividing an expert id by <code>per</code>, the experts per rank, gives the rank holding it, and <code>experts</code> is the list of this rank's own experts. Capacity, the most tokens an expert accepts, would be applied before this code by dropping or rerouting overflow. The toy gives each token one pick. With several picks, the token is copied once per pick before this code runs, and the returned copies are weighted by their gate values and added after it. The width <code>d</code> in the shapes is the token vector width.</p>
-<pre class="cs" data-cs="5-11,12-15,16-22,23-26,27-30"><code class="language-python">import torch
+  <p class="code-lead">A toy dispatch and combine for one MoE layer, built on <code>all_to_all_single</code>, shortened to <code>a2a</code> in the listing, the PyTorch call where every process sends a different slice to every other process. A <em>rank</em> is one process, here one GPU, and the <em>world</em> is how many ranks there are. Expert ids are contiguous per rank, so dividing an expert id by <code>per</code>, the experts per rank, gives the rank holding it, and <code>experts</code> is the list of this rank's own experts. Capacity, the most tokens an expert accepts, would be applied before this code by dropping or rerouting overflow. The toy gives each token one pick. With several picks, the token is copied once per pick before this code runs, and the returned copies are weighted by their gate values and added after it. The width <code>d</code> in the shapes is the token vector width.</p>
+<pre class="cs" data-cs="7-13,14-17,18-25,26-29,30-33"><code class="language-python">import torch
 import torch.distributed as dist
+a2a = dist.all_to_all_single
 
-def moe_layer(x, idx, experts, per):
+def moe_layer(x, idx,
+              experts, per):
     # x: (tokens, d)
     # idx: one pick per token
     world = dist.get_world_size()
@@ -1243,20 +1245,21 @@ def moe_layer(x, idx, experts, per):
     send = torch.bincount(
         dest, minlength=world)
     recv = torch.empty_like(send)
-    dist.all_to_all_single(recv, send)
-    s, r = send.tolist(), recv.tolist()
+    a2a(recv, send)
+    s = send.tolist()
+    r = recv.tolist()
     xin = x.new_empty(
         sum(r), x.shape[1])
-    dist.all_to_all_single(xin, x, r, s)
+    a2a(xin, x, r, s)
     ein = idx.new_empty(sum(r))
-    dist.all_to_all_single(
+    a2a(
         ein, idx, r, s)
     yin = torch.zeros_like(xin)
     for j, f in enumerate(experts):
         m = (ein % per) == j
         yin[m] = f(xin[m])
     y = torch.empty_like(x)
-    dist.all_to_all_single(y, yin, s, r)
+    a2a(y, yin, s, r)
     back = torch.argsort(order)
     return y[back]</code></pre>
 <ol class="cs-notes">

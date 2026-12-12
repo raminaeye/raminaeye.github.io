@@ -453,7 +453,7 @@ ol.brefs li { margin-bottom: .6em; }
 
     <h2 id="json"><span class="secnum">1</span> JSON calls cannot share results</h2>
 
-    <p>A multi-step task needs more than one tool call, each needing what the last one found. A JSON call is a fixed object, a tool name and its arguments, and its result comes back as text the next call cannot point at: the only way to use it is to copy it into the next call or ask the same question again from scratch.</p>
+    <p>A multi-step task needs more than one tool call, each needing what the last one found. A JSON call, written in JavaScript Object Notation, is a fixed object, a tool name and its arguments, and its result comes back as text the next call cannot point at: the only way to use it is to copy it into the next call or ask the same question again from scratch.</p>
 
 
     <p>Copying costs more than length. A copied result is dead text: the next call cannot filter it, sort it, or pick one item out of it without the model reading and writing it all again. A three-step task pays for the first result at every later step, each copy risking a dropped or changed detail.</p>
@@ -465,7 +465,7 @@ ol.brefs li { margin-bottom: .6em; }
       <line class="mtd-s mtd-cg" x1="100" y1="80" x2="100" y2="92" style="stroke-width:2.5px"/><polygon class="mtd-f mtd-cg" points="100,100 94,90 106,90"/>
       <rect class="mtd-box" x="10" y="100" width="180" height="40" rx="8"/><text x="100" y="125" text-anchor="middle" style="font-size:12px">result: pages about tall dams</text>
       <line class="mtd-s mtd-cg" x1="100" y1="140" x2="100" y2="152" style="stroke-width:2.5px"/><polygon class="mtd-f mtd-cg" points="100,160 94,150 106,150"/>
-      <rect class="mtd-box" x="10" y="160" width="180" height="58" rx="8" style="stroke:#c0392b;stroke-width:2px"/><text x="100" y="182" text-anchor="middle" style="font-size:12px">{ "tool": "visit_qa",</text><text x="100" y="200" text-anchor="middle" style="font-size:12px">"page": "Jinping-I Dam" }</text><text x="100" y="214" text-anchor="middle" style="font-size:11px;fill:#c0392b">name copied from the result</text>
+      <rect class="mtd-box" x="10" y="160" width="180" height="58" rx="8" style="stroke:#c0392b;stroke-width:2px"/><text x="100" y="176" text-anchor="middle" style="font-size:12px">{ "tool": "visit_qa",</text><text x="100" y="193" text-anchor="middle" style="font-size:12px">"page": "Jinping-I Dam" }</text><text x="100" y="210" text-anchor="middle" style="font-size:11px;fill:#c0392b">name copied from the result</text>
       <line class="mtd-s mtd-cg" x1="100" y1="218" x2="100" y2="230" style="stroke-width:2.5px"/><polygon class="mtd-f mtd-cg" points="100,238 94,228 106,228"/>
       <rect class="mtd-box" x="10" y="238" width="180" height="40" rx="8"/><text x="100" y="263" text-anchor="middle" style="font-size:12px">answer: Jinping-I Dam, China</text>
       <rect class="mtd-box" x="210" y="28" width="180" height="40" rx="8"/><text x="300" y="53" text-anchor="middle" style="font-size:12px">links = web_qa("tallest dam")</text>
@@ -566,13 +566,14 @@ final_answer(page)</code></pre>
         <div class="eq-legend">
           <span class="eq-item"><span class="eq-sw" style="background:var(--sym-y)"></span><var>\(M(y_t)\)</var> the mask</span>
           <span class="eq-item"><span class="eq-sw" style="background:var(--sym-y)"></span><var>\(y_t\)</var> one token</span>
+          <span class="eq-item"><span class="eq-sw" style="background:var(--sym-y)"></span><var>\(t\)</var> the token position</span>
         </div>
         <div class="eq-why eq-active">The update that follows, the policy gradient, moves the weights toward the tokens that earned reward; masked tokens get no such push.</div>
     </div>
 
     <h3 id="masked-loss"><span class="secnum">3.2</span> The masked objective</h3>
 
-    <p>The base objective is the one the <a href="grpo.html#grpo">GRPO page</a> teaches, ratio, clip, and group advantage included; this section shows only what code changes in it.</p>
+    <p>The base objective is the one the <a href="grpo.html#grpo">GRPO page</a> teaches, ratio, clip, and group advantage included, with a KL term, short for Kullback-Leibler, charging drift from the reference model; this section shows only what code changes in it.</p>
 
     <div class="eq-card" id="eq-tr-grpo">
         <div class="eq-what"><b>Equation 2. The token level GRPO objective with response masking.</b> The group objective from the GRPO page, summed over the model's tokens only.</div>
@@ -592,6 +593,8 @@ final_answer(page)</code></pre>
           <span class="eq-item"><span class="eq-sw" style="background:var(--sym-wait)"></span><var>\(\mathbb{D}_{\mathrm{KL}}\)</var> the KL drift</span>
           <span class="eq-item"><span class="eq-sw" style="background:var(--sym-x)"></span><var>\(\pi_\theta\)</var> the policy</span>
           <span class="eq-item"><span class="eq-sw" style="background:var(--sym-x)"></span><var>\(\pi_{\mathrm{ref}}\)</var> the reference model</span>
+          <span class="eq-item"><span class="eq-sw" style="background:var(--sym-x)"></span><var>\(i\)</var> one rollout in the group</span>
+          <span class="eq-item"><span class="eq-sw" style="background:var(--sym-y)"></span><var>\(t\)</var> the token position</span>
         </div>
         <div class="eq-why eq-active">The masking factor is the new part: the token average divides by the count of the model's own tokens, not the whole rollout length.</div>
     </div>
@@ -671,9 +674,18 @@ final_answer(page)</code></pre>
 
     <p>Each step costs one code execution and waits while the tools run, at training and at inference, running the trained model to answer new tasks. A rollout runs at most ten steps per task, so the cost per task stays bounded.</p>
 
+    <p>The total reward in code adds the two small shares to the answer share. This toy uses the same 0.3 weights, so it prints 1.45:</p>
+
+<pre class="cs"><code class="language-python">answer = 1.0
+parse = 1.0
+run = 0.5
+total = answer + 0.3 * parse
+total += 0.3 * run
+print(total)</code></pre>
+
     <p>The total reward is answer plus 0.3 parse plus 0.3 execution. Training runs GRPO over groups of rollouts to the same task, the dynamic queue reusing past trajectories.</p>
 
-    <p>The official repository is <a href="https://github.com/YBYBZhang/Tool-R1">github.com/YBYBZhang/Tool-R1</a>, verified live: the official PyTorch implementation, carrying the project README.</p>
+    <p>The official repository is <a href="https://github.com/YBYBZhang/Tool-R1">github.com/YBYBZhang/Tool-R1</a>, verified live: the official PyTorch implementation, built with PyTorch, the machine learning library the training code runs on, carrying the project README, the file that explains the project.</p>
 
     <h2 id="failures"><span class="secnum">6</span> Failure modes</h2>
 

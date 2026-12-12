@@ -502,7 +502,9 @@
       /* Section 4.1: biasWalkEq lines and whys are clear at rest; stepping highlights the active line */
       #biasWalkEq .eq-line{display:block;opacity:1;visibility:visible}
       #biasWalkEq .eq-why{display:block;visibility:visible}
-      #biasWalkEq .eq-why-part{display:block;visibility:visible}
+      #biasWalkEq .eq-why-part{display:none;visibility:hidden}
+      #biasWalkEq.eq-stepped .eq-line{display:none;visibility:hidden}
+      #biasWalkEq.eq-stepped .eq-line.eq-active{display:block;opacity:1;visibility:visible}
       #biasWalkEq .eq-line.eq-active{background:#edf3fa}
       .eq-card.eq-stepped .eq-line{display:none;visibility:hidden}
       .eq-card.eq-stepped .eq-line.eq-active{display:block;opacity:1;visibility:visible}
@@ -823,6 +825,8 @@ var .katex,p .katex,li .katex,td .katex,th .katex,figcaption .katex,.eq-why .kat
 var:has(.katex){font-style:normal}
 .katex-display{margin:.6rem 0;overflow-x:auto;overflow-y:hidden}
 /* MATH-END */
+@media (max-width:480px){pre.cs{font-size:11px}}
+pre.cs code.hljs{padding:0;background:transparent}
 </style>
 
 
@@ -1129,24 +1133,13 @@ li a { overflow-wrap: anywhere; }
     <strong>Auxiliary-loss-free balancing</strong> moves balancing out of the gradient. Each expert gets a bias that is used only to pick experts, and the bias is nudged by hand after each training step.
   </p>
   <div class="mo-tablewrap mo-stack">
-  <table class="mo-table ">
-      <caption><span class="fignum">Table 1.</span> Four ways to balance loads, compared.</caption>
-    <thead><tr><th>method</th><th>loads balanced</th><th>pulls on the model&rsquo;s gradient</th><th>uses future tokens</th></tr></thead>
-    <tbody>
-      <tr><td>strong balance loss</td><td data-h="loads balanced">yes</td><td data-h="pulls on the model&rsquo;s gradient">strongly</td><td data-h="uses future tokens">no</td></tr>
-      <tr><td>weak balance loss</td><td data-h="loads balanced">no</td><td data-h="pulls on the model&rsquo;s gradient">weakly</td><td data-h="uses future tokens">no</td></tr>
-      <tr><td>Expert Choice</td><td data-h="loads balanced">yes</td><td data-h="pulls on the model&rsquo;s gradient">no</td><td data-h="uses future tokens">yes</td></tr>
-      <tr><td>loss-free bias</td><td data-h="loads balanced">yes</td><td data-h="pulls on the model&rsquo;s gradient">no</td><td data-h="uses future tokens">no</td></tr>
-    </tbody>
-  </table>
+  
   </div>
-  <p>
-    Table 1 compares the ways to balance loads: a strong balance loss, a weak one, Expert Choice, and the loss-free bias. Each row reads left to right: the method, whether its loads balance, whether it pulls on the model's gradient, and whether it uses future tokens. Take the Expert Choice row: its loads balance with no pull on the gradient, but a token's route depends on later tokens.
-  </p>
+  
 
   <p>
-    The alternatives sum up this way. Expert Choice lets experts pick tokens, which balances perfectly but lets a token&rsquo;s routing depend on later tokens in the batch.
-    DeepSeek-V3 keeps one bias per expert in every MoE layer, updates it after every step from that step&rsquo;s loads, and holds it fixed when the model generates text in <a href="decoding.html#generate-loop">the generate loop</a>.
+    The alternatives sum up this way. Expert Choice lets each expert pick a fixed number of tokens, so loads are even by construction, but a token can be dropped when later tokens score higher, so its route depends on the whole batch.
+    DeepSeek-V3, the model this page follows, keeps one bias per expert in every MoE layer, updates it after every step from that step&rsquo;s loads, and holds it fixed when the model generates text in the generate loop, where the model writes text one token at a time.
   </p>
 
   <h2 id="bias-route"><span class="secnum">2</span> Scores and the biased pick</h2>
@@ -1155,20 +1148,20 @@ li a { overflow-wrap: anywhere; }
     With a single picked expert and gates normalized over the picked set, the gate is one whatever the score, so the router would get no gradient through it; DeepSeek-V3 picks eight.
   </p>
   <div class="eq-card" id="moeBiasEq">
-    <p class="eq-what">Equations (1)-(3). A router left alone sends most tokens to a few experts, and the usual balance loss pulls against the language-model loss. DeepSeek-V3 balances without a loss at all: what does it use instead of a gradient to pick evenly?</p>
-    <div class="eq-line eq-active" data-eqline="0"><span class="eq-n">(1)</span>\(\displaystyle {\htmlClass{eqt sym-s}{\htmlStyle{color:#117864}{s_i}} = \sigma(\htmlClass{eqt sym-z}{\htmlStyle{color:#1f6aa5}{z_i}}) = \frac{1}{1 + e^{-\htmlClass{eqt sym-z}{\htmlStyle{color:#1f6aa5}{z_i}}}}}\)</div>
+    <p class="eq-what">A router left alone sends most tokens to a few experts, and the usual balance loss pulls against the language-model loss. DeepSeek-V3 balances without a loss at all: what does it use instead of a gradient to pick evenly?</p>
+    <div class="eq-line eq-active" data-eqline="0">\(\displaystyle {\htmlClass{eqt sym-s}{\htmlStyle{color:#117864}{s_i}} = \sigma(\htmlClass{eqt sym-z}{\htmlStyle{color:#1f6aa5}{z_i}}) = \frac{1}{1 + e^{-\htmlClass{eqt sym-z}{\htmlStyle{color:#1f6aa5}{z_i}}}}}\)</div>
     <div class="eq-why-part eq-active" data-eqline="0" data-part="intuition">Each expert gets its own score between zero and one, so the router can compare experts that do not compete with each other.</div>
-    <div class="eq-why-part eq-active" data-eqline="0" data-part="mathematics">This line says \(\htmlStyle{color:#117864}{s_i}\) equals \(\sigma\) of \(\htmlStyle{color:#1f6aa5}{z_i}\), which equals 1 over 1 plus \(e\) to the minus \(\htmlStyle{color:#1f6aa5}{z_i}\). \(\htmlStyle{color:#117864}{s_i}\) is the score of expert \(i\), \(\htmlStyle{color:#1f6aa5}{z_i}\) is the router's logit, its raw score, for that expert, and \(\sigma\) is the sigmoid. The fraction squashes any logit into the range from zero to one: a large \(\htmlStyle{color:#1f6aa5}{z_i}\) makes the bottom near one, so the score sits near one, and a very negative \(\htmlStyle{color:#1f6aa5}{z_i}\) makes the bottom large, so the score sits near zero. In the code, s is torch.sigmoid of z.</div>
+    <div class="eq-why-part eq-active" data-eqline="0" data-part="mathematics">\(\htmlStyle{color:#117864}{s_i}\) is the score of expert \(i\), \(\htmlStyle{color:#1f6aa5}{z_i}\) is the router's logit, its raw score, for that expert, and \(\sigma\) is the sigmoid. The fraction squashes any logit into the range from zero to one: a large \(\htmlStyle{color:#1f6aa5}{z_i}\) makes the bottom near one, so the score sits near one, and a very negative \(\htmlStyle{color:#1f6aa5}{z_i}\) makes the bottom large, so the score sits near zero. In the code, s is torch.sigmoid of z.</div>
     <div class="eq-why-part eq-active" data-eqline="0" data-part="example">Take one expert with a large positive logit: its score sits near one, while an expert with a large negative logit scores near zero.</div>
-    <div class="eq-line eq-active" data-eqline="1"><span class="eq-n">(2)</span>\(\displaystyle {\mathcal{S} = \operatorname{TopK}_{i}\big(\htmlClass{eqt sym-s}{\htmlStyle{color:#117864}{s_i}} + \htmlClass{eqt sym-b}{\htmlStyle{color:#a85a14}{b_i}},\ k\big)}\)</div>
+    <div class="eq-line eq-active" data-eqline="1">\(\displaystyle {\mathcal{S} = \operatorname{TopK}_{i}\big(\htmlClass{eqt sym-s}{\htmlStyle{color:#117864}{s_i}} + \htmlClass{eqt sym-b}{\htmlStyle{color:#a85a14}{b_i}},\ k\big)}\)</div>
     <div class="eq-why-part eq-active" data-eqline="1" data-part="intuition">The bias is added only to decide who is picked: it lifts or lowers an expert's total without touching its score.</div>
-    <div class="eq-why-part eq-active" data-eqline="1" data-part="mathematics">This line says \(\mathcal{S}\) equals TopK over \(i\) of \(\htmlStyle{color:#117864}{s_i}\) plus \(\htmlStyle{color:#a85a14}{b_i}\), with \(k\). \(\htmlStyle{color:#117864}{s_i}\) is the score of expert \(i\), \(\htmlStyle{color:#a85a14}{b_i}\) is its bias, and \(\mathcal{S}\) is the picked set. Adding the bias to each score and taking the \(k\) highest totals picks the experts; a larger bias can change the picked set even when every score stays fixed. In the code, topk picks the k highest totals of s plus b.</div>
+    <div class="eq-why-part eq-active" data-eqline="1" data-part="mathematics">\(\htmlStyle{color:#117864}{s_i}\) is the score of expert \(i\), \(\htmlStyle{color:#a85a14}{b_i}\) is its bias, and \(\mathcal{S}\) is the picked set. Adding the bias to each score and taking the \(k\) highest totals picks the experts; a larger bias can change the picked set even when every score stays fixed. In the code, topk picks the k highest totals of s plus b.</div>
     <div class="eq-why-part eq-active" data-eqline="1" data-part="example">Take one token against eight experts: the two highest totals are picked, even if the second-highest score alone would have lost.</div>
-    <div class="eq-line eq-active" data-eqline="2"><span class="eq-n">(3)</span>\(\displaystyle {\htmlClass{eqt sym-g}{\htmlStyle{color:#7d3c98}{g_i}} = \frac{\htmlClass{eqt sym-s}{\htmlStyle{color:#117864}{s_i}}}{\sum_{j \in \mathcal{S}} \htmlClass{eqt sym-s}{\htmlStyle{color:#117864}{s_j}}} \quad (i \in \mathcal{S})}\)</div>
+    <div class="eq-line eq-active" data-eqline="2">\(\displaystyle {\htmlClass{eqt sym-g}{\htmlStyle{color:#7d3c98}{g_i}} = \frac{\htmlClass{eqt sym-s}{\htmlStyle{color:#117864}{s_i}}}{\sum_{j \in \mathcal{S}} \htmlClass{eqt sym-s}{\htmlStyle{color:#117864}{s_j}}} \quad (i \in \mathcal{S})}\)</div>
     <div class="eq-why-part eq-active" data-eqline="2" data-part="intuition">A picked expert's weight comes from its original score, so the bias never changes how much an output counts.</div>
-    <div class="eq-why-part eq-active" data-eqline="2" data-part="mathematics">This line says \(\htmlStyle{color:#7d3c98}{g_i}\) equals \(\htmlStyle{color:#117864}{s_i}\) over the sum over \(j\) in \(\mathcal{S}\) of \(\htmlStyle{color:#117864}{s_j}\), for \(i\) in \(\mathcal{S}\). \(\htmlStyle{color:#7d3c98}{g_i}\) is the weight of expert \(i\), \(\htmlStyle{color:#117864}{s_i}\) is its score, and the bottom adds the scores of the picked experts only. Dividing by the picked sum makes the weights add to one, and the bias is nowhere in this line, so a bias that won the pick leaves no trace in the weight. In the code, g is s gathered at the picked indices, divided by its sum. Together the three lines say one thing: sigmoid scores, a bias that only picks, and gates from the scores alone.</div>
+    <div class="eq-why-part eq-active" data-eqline="2" data-part="mathematics">\(\htmlStyle{color:#7d3c98}{g_i}\) is the weight of expert \(i\), \(\htmlStyle{color:#117864}{s_i}\) is its score, and the bottom adds the scores of the picked experts only. Dividing by the picked sum makes the weights add to one, and the bias is nowhere in this line, so a bias that won the pick leaves no trace in the weight. In the code, g is s gathered at the picked indices, divided by its sum. Together the three lines say one thing: sigmoid scores, a bias that only picks, and gates from the scores alone.</div>
     <div class="eq-why-part eq-active" data-eqline="2" data-part="example">Take the two picked experts: their gates are their scores over the two scores added, so the weights add to one.</div>
-    <div class="eq-legend"><span class="eq-item"><span class="eq-sw" style="background:#117864"></span>score</span><span class="eq-item"><span class="eq-sw" style="background:#a85a14"></span>bias</span><span class="eq-item"><span class="eq-sw" style="background:#7d3c98"></span>gate weight</span><span class="eq-item"><span class="eq-sw" style="background:#c0392b"></span>load</span></div>
+    
   </div>
 
   <h2 id="bias-update"><span class="secnum">3</span> Updating the bias</h2>
@@ -1178,7 +1171,7 @@ li a { overflow-wrap: anywhere; }
   </p>
   <figure class="figure mtd-fig" id="moeBiasStepFig">
 <svg class="bb-svg" viewBox="0 0 360 190" role="img" aria-label="Left, this step: two experts carry tall load bars above the dashed average and two carry short ones; arrows push the busy experts&apos; biases down and the idle ones&apos; up. Right, the next step: all four load bars sit near the average."><text class="bb-b" x="10" y="16">this step</text><text class="bb-b" x="196" y="16">next step</text><rect class="bb-load bb-over" x="18" y="42" width="26" height="118" rx="2"/><text class="bb-s" x="31" y="178" text-anchor="middle">E<tspan baseline-shift="sub" font-size="9">1</tspan></text><path class="bb-tri" d="M25 24 l6 10 l6 -10 z"/><rect class="bb-load bb-over" x="56" y="60" width="26" height="100" rx="2"/><text class="bb-s" x="69" y="178" text-anchor="middle">E<tspan baseline-shift="sub" font-size="9">2</tspan></text><path class="bb-tri" d="M63 36 l6 10 l6 -10 z"/><rect class="bb-load bb-under" x="94" y="130" width="26" height="30" rx="2"/><text class="bb-s" x="107" y="178" text-anchor="middle">E<tspan baseline-shift="sub" font-size="9">3</tspan></text><path class="bb-tri" d="M101 116 l6 -10 l6 10 z"/><rect class="bb-load bb-under" x="132" y="140" width="26" height="20" rx="2"/><text class="bb-s" x="145" y="178" text-anchor="middle">E<tspan baseline-shift="sub" font-size="9">4</tspan></text><path class="bb-tri" d="M139 126 l6 -10 l6 10 z"/><line class="bb-avg" x1="14" y1="88" x2="170" y2="88"/><rect class="bb-load" x="204" y="88" width="26" height="72" rx="2"/><text class="bb-s" x="217" y="178" text-anchor="middle">E<tspan baseline-shift="sub" font-size="9">1</tspan></text><rect class="bb-load" x="242" y="88" width="26" height="72" rx="2"/><text class="bb-s" x="255" y="178" text-anchor="middle">E<tspan baseline-shift="sub" font-size="9">2</tspan></text><rect class="bb-load" x="280" y="92" width="26" height="68" rx="2"/><text class="bb-s" x="293" y="178" text-anchor="middle">E<tspan baseline-shift="sub" font-size="9">3</tspan></text><rect class="bb-load" x="318" y="84" width="26" height="76" rx="2"/><text class="bb-s" x="331" y="178" text-anchor="middle">E<tspan baseline-shift="sub" font-size="9">4</tspan></text><line class="bb-avg" x1="200" y1="88" x2="356" y2="88"/><text class="bb-s" x="96" y="82">average</text></svg>
-    <figcaption class="caption"><span class="fignum">Figure 1.</span> Schematic. Red: above the average load; blue: below. The arrows are the bias nudges of equation (4).</figcaption>
+    <figcaption class="caption"><span class="fignum">Figure 1.</span> Schematic. Red: above the average load; blue: below. The arrows are the bias nudges of the bias update line.</figcaption>
   </figure>
   <p>
     <a class="xref" href="#moeBiasStepFig">Figure 1</a> shows one training step's loads next to the next step's, expert by expert. The bars count how many tokens each expert got, the dashed line marks the average load, red bars sit above it and blue bars below, and the arrows are the bias nudges that push the next step toward even. Take the tallest red bar: its expert was above the average, so its bias steps down and it is picked less next time.
@@ -1186,15 +1179,15 @@ li a { overflow-wrap: anywhere; }
 
   <div class="eq-card" id="biasUpdateEq">
     <p class="eq-what">Equations (4)-(5). The bias is nudged by hand after each training step, from the loads of the step that just finished. How does one number per expert steer the next step's picks, and how is the imbalance measured?</p>
-    <div class="eq-line eq-active" data-eqline="0"><span class="eq-n">(4)</span>\(\displaystyle {\begin{aligned}\htmlClass{eqt sym-b}{\htmlStyle{color:#a85a14}{b_i}} &\leftarrow \htmlClass{eqt sym-b}{\htmlStyle{color:#a85a14}{b_i}} \\ &\quad + \gamma\, \operatorname{sign}\!\big(\htmlClass{eqt sym-l}{\htmlStyle{color:#c0392b}{\bar{\ell}}} - \htmlClass{eqt sym-l}{\htmlStyle{color:#c0392b}{\ell_i}}\big)\end{aligned}}\)</div>
+    <div class="eq-line eq-active" data-eqline="0">\(\displaystyle {\begin{aligned}\htmlClass{eqt sym-b}{\htmlStyle{color:#a85a14}{b_i}} &\leftarrow \htmlClass{eqt sym-b}{\htmlStyle{color:#a85a14}{b_i}} \\ &\quad + \gamma\, \operatorname{sign}\!\big(\htmlClass{eqt sym-l}{\htmlStyle{color:#c0392b}{\bar{\ell}}} - \htmlClass{eqt sym-l}{\htmlStyle{color:#c0392b}{\ell_i}}\big)\end{aligned}}\)</div>
     <div class="eq-why-part eq-active" data-eqline="0" data-part="intuition">After each step, every expert's bias moves one notch: down when it was overloaded, up when it was idle.</div>
-    <div class="eq-why-part eq-active" data-eqline="0" data-part="mathematics">This line says \(\htmlStyle{color:#a85a14}{b_i}\) becomes \(\htmlStyle{color:#a85a14}{b_i}\) plus \(\gamma\) times the sign of \(\htmlStyle{color:#c0392b}{\bar{\ell}}\) minus \(\htmlStyle{color:#c0392b}{\ell_i}\). \(\htmlStyle{color:#a85a14}{b_i}\) is the bias of expert \(i\), \(\gamma\) is the update speed, \(\htmlStyle{color:#c0392b}{\ell_i}\) is the load of expert \(i\) in the step that just finished, and \(\htmlStyle{color:#c0392b}{\bar{\ell}}\) is the average load. The arrow means the bias is replaced by the new value. Sign gives plus one, minus one or zero: an expert above the average loses \(\gamma\), one below it gains \(\gamma\), and one at the average stays put. In the code, update_bias adds \(\gamma\) times the sign of the mean load minus each load. Brought back to <a class="xref" href="#moeBiasEq">equations (2)</a> and <a class="xref" href="#moeBiasEq">(3)</a>: the bias changes who is picked, never how much they count.</div>
+    <div class="eq-why-part eq-active" data-eqline="0" data-part="mathematics">\(\htmlStyle{color:#a85a14}{b_i}\) is the bias of expert \(i\), \(\gamma\) is the update speed, \(\htmlStyle{color:#c0392b}{\ell_i}\) is the load of expert \(i\) in the step that just finished, and \(\htmlStyle{color:#c0392b}{\bar{\ell}}\) is the average load. The arrow means the bias is replaced by the new value. Sign gives plus one, minus one or zero: an expert above the average loses \(\gamma\), one below it gains \(\gamma\), and one at the average stays put. In the code, update_bias adds \(\gamma\) times the sign of the mean load minus each load. The bias changes who is picked, never how much they count.</div>
     <div class="eq-why-part eq-active" data-eqline="0" data-part="example">Take the busiest expert after a step: its load sits above the average, so its bias drops by gamma and it is less likely to be picked next.</div>
-    <div class="eq-line eq-active" data-eqline="1"><span class="eq-n">(5)</span>\(\displaystyle {\mathrm{MaxVio} = \frac{\max_i \htmlClass{eqt sym-l}{\htmlStyle{color:#c0392b}{\ell_i}} - \htmlClass{eqt sym-l}{\htmlStyle{color:#c0392b}{\bar{\ell}}}}{\htmlClass{eqt sym-l}{\htmlStyle{color:#c0392b}{\bar{\ell}}}}}\)</div>
+    <div class="eq-line eq-active" data-eqline="1">\(\displaystyle {\mathrm{MaxVio} = \frac{\max_i \htmlClass{eqt sym-l}{\htmlStyle{color:#c0392b}{\ell_i}} - \htmlClass{eqt sym-l}{\htmlStyle{color:#c0392b}{\bar{\ell}}}}{\htmlClass{eqt sym-l}{\htmlStyle{color:#c0392b}{\bar{\ell}}}}}\)</div>
     <div class="eq-why-part eq-active" data-eqline="1" data-part="intuition">One number should say how uneven the loads are, so the balance can be watched as training runs.</div>
-    <div class="eq-why-part eq-active" data-eqline="1" data-part="mathematics">This line says \(\mathrm{MaxVio}\) equals the largest \(\htmlStyle{color:#c0392b}{\ell_i}\) minus \(\htmlStyle{color:#c0392b}{\bar{\ell}}\), all over \(\htmlStyle{color:#c0392b}{\bar{\ell}}\). \(\mathrm{MaxVio}\) is the imbalance measure, \(\htmlStyle{color:#c0392b}{\ell_i}\) is the load of expert \(i\), the largest picks out the busiest expert, and \(\htmlStyle{color:#c0392b}{\bar{\ell}}\) is the average load. Subtracting the average leaves the busiest expert's excess, and dividing by the average turns that excess into a fraction of an even share. Zero is perfect balance. In the code, max_vio is this same fraction of the mean load. Together the two lines say one thing: the bias nudges each expert toward the average load, and MaxVio measures how far the busiest sits above it.</div>
+    <div class="eq-why-part eq-active" data-eqline="1" data-part="mathematics">\(\mathrm{MaxVio}\) is the imbalance measure, \(\htmlStyle{color:#c0392b}{\ell_i}\) is the load of expert \(i\), the largest picks out the busiest expert, and \(\htmlStyle{color:#c0392b}{\bar{\ell}}\) is the average load. Subtracting the average leaves the busiest expert's excess, and dividing by the average turns that excess into a fraction of an even share. Zero is perfect balance. In the code, max_vio is this same fraction of the mean load. Together the two lines say one thing: the bias nudges each expert toward the average load, and MaxVio measures how far the busiest sits above it.</div>
     <div class="eq-why-part eq-active" data-eqline="1" data-part="example">Take one training step: the loads sit close to the average, so MaxVio sits near zero.</div>
-    <div class="eq-legend"><span class="eq-item"><span class="eq-sw" style="background:#117864"></span>score</span><span class="eq-item"><span class="eq-sw" style="background:#a85a14"></span>bias</span><span class="eq-item"><span class="eq-sw" style="background:#7d3c98"></span>gate weight</span><span class="eq-item"><span class="eq-sw" style="background:#c0392b"></span>load</span></div>
+    
   </div>
 
   <h2 id="biasWalk"><span class="secnum">4</span> Walkthrough: one training step</h2>
@@ -1202,27 +1195,27 @@ li a { overflow-wrap: anywhere; }
     <div class="wt-controls"><button type="button" class="play-btn wt-prev" aria-label="Previous step">&#9664;</button><div class="wt-dots"></div><button type="button" class="play-btn wt-next" aria-label="Next step">&#9654;</button></div>
     <svg class="bb-svg" id="bwkSvg" viewBox="0 0 360 300" role="img" aria-label="Eight experts. Top: one token&apos;s scores, with the bias added on top and the picked experts outlined. Bottom: each expert&apos;s load in the step, with the dashed average line."></svg>
     <p class="wt-readout"></p>
-  <div class="eq-card" id="biasWalkEq">
+  <div class="eq-card eq-stepped" id="biasWalkEq">
     <p class="eq-what">These lines are only lines until they run on one training step. This walkthrough runs them step by step on one token against eight experts, so the balancing can be watched as it happens.</p>
-    <div class="eq-line" data-eqline="0"><span class="eq-n">(1)</span>\(\displaystyle {\htmlClass{eqt sym-s}{\htmlStyle{color:#117864}{s_i}} = \sigma(\htmlClass{eqt sym-z}{\htmlStyle{color:#1f6aa5}{z_i}}) = \frac{1}{1 + e^{-\htmlClass{eqt sym-z}{\htmlStyle{color:#1f6aa5}{z_i}}}}}\)</div>
+    <div class="eq-line" data-eqline="0">\(\displaystyle {\htmlClass{eqt sym-s}{\htmlStyle{color:#117864}{s_i}} = \sigma(\htmlClass{eqt sym-z}{\htmlStyle{color:#1f6aa5}{z_i}}) = \frac{1}{1 + e^{-\htmlClass{eqt sym-z}{\htmlStyle{color:#1f6aa5}{z_i}}}}}\)</div>
     <div class="eq-why-part" data-eqline="0" data-part="intuition">Each expert gets its own score between zero and one, so the router can compare experts that do not compete with each other.</div>
-    <div class="eq-why-part" data-eqline="0" data-part="mathematics">This line says \(\htmlStyle{color:#117864}{s_i}\) equals \(\sigma\) of \(\htmlStyle{color:#1f6aa5}{z_i}\), which equals 1 over 1 plus \(e\) to the minus \(\htmlStyle{color:#1f6aa5}{z_i}\). \(\htmlStyle{color:#117864}{s_i}\) is the score of expert \(i\), \(\htmlStyle{color:#1f6aa5}{z_i}\) is the router's logit, its raw score, for that expert, and \(\sigma\) is the sigmoid. The fraction squashes any logit into the range from zero to one: a large \(\htmlStyle{color:#1f6aa5}{z_i}\) makes the bottom near one, so the score sits near one, and a very negative \(\htmlStyle{color:#1f6aa5}{z_i}\) makes the bottom large, so the score sits near zero. In the code, s is torch.sigmoid of z.</div>
+    <div class="eq-why-part" data-eqline="0" data-part="mathematics">\(\htmlStyle{color:#117864}{s_i}\) is the score of expert \(i\), \(\htmlStyle{color:#1f6aa5}{z_i}\) is the router's logit, its raw score, for that expert, and \(\sigma\) is the sigmoid. The fraction squashes any logit into the range from zero to one: a large \(\htmlStyle{color:#1f6aa5}{z_i}\) makes the bottom near one, so the score sits near one, and a very negative \(\htmlStyle{color:#1f6aa5}{z_i}\) makes the bottom large, so the score sits near zero. In the code, s is torch.sigmoid of z.</div>
     <div class="eq-why-part" data-eqline="0" data-part="example">Take one expert with a large positive logit: its score sits near one, while an expert with a large negative logit scores near zero.</div>
-    <div class="eq-line" data-eqline="1"><span class="eq-n">(2)</span>\(\displaystyle {\mathcal{S} = \operatorname{TopK}_{i}\big(\htmlClass{eqt sym-s}{\htmlStyle{color:#117864}{s_i}} + \htmlClass{eqt sym-b}{\htmlStyle{color:#a85a14}{b_i}},\ k\big)}\)</div>
+    <div class="eq-line" data-eqline="1">\(\displaystyle {\mathcal{S} = \operatorname{TopK}_{i}\big(\htmlClass{eqt sym-s}{\htmlStyle{color:#117864}{s_i}} + \htmlClass{eqt sym-b}{\htmlStyle{color:#a85a14}{b_i}},\ k\big)}\)</div>
     <div class="eq-why-part" data-eqline="1" data-part="intuition">The bias is added only to decide who is picked: it lifts or lowers an expert's total without touching its score.</div>
-    <div class="eq-why-part" data-eqline="1" data-part="mathematics">This line says \(\mathcal{S}\) equals TopK over \(i\) of \(\htmlStyle{color:#117864}{s_i}\) plus \(\htmlStyle{color:#a85a14}{b_i}\), with \(k\). \(\htmlStyle{color:#117864}{s_i}\) is the score of expert \(i\), \(\htmlStyle{color:#a85a14}{b_i}\) is its bias, and \(\mathcal{S}\) is the picked set. Adding the bias to each score and taking the \(k\) highest totals picks the experts; a larger bias can change the picked set even when every score stays fixed. In the code, topk picks the k highest totals of s plus b.</div>
+    <div class="eq-why-part" data-eqline="1" data-part="mathematics">\(\htmlStyle{color:#117864}{s_i}\) is the score of expert \(i\), \(\htmlStyle{color:#a85a14}{b_i}\) is its bias, and \(\mathcal{S}\) is the picked set. Adding the bias to each score and taking the \(k\) highest totals picks the experts; a larger bias can change the picked set even when every score stays fixed. In the code, topk picks the k highest totals of s plus b.</div>
     <div class="eq-why-part" data-eqline="1" data-part="example">Take one token against eight experts: the two highest totals are picked, even if the second-highest score alone would have lost.</div>
-    <div class="eq-line" data-eqline="2"><span class="eq-n">(3)</span>\(\displaystyle {\htmlClass{eqt sym-g}{\htmlStyle{color:#7d3c98}{g_i}} = \frac{\htmlClass{eqt sym-s}{\htmlStyle{color:#117864}{s_i}}}{\sum_{j \in \mathcal{S}} \htmlClass{eqt sym-s}{\htmlStyle{color:#117864}{s_j}}} \quad (i \in \mathcal{S})}\)</div>
+    <div class="eq-line" data-eqline="2">\(\displaystyle {\htmlClass{eqt sym-g}{\htmlStyle{color:#7d3c98}{g_i}} = \frac{\htmlClass{eqt sym-s}{\htmlStyle{color:#117864}{s_i}}}{\sum_{j \in \mathcal{S}} \htmlClass{eqt sym-s}{\htmlStyle{color:#117864}{s_j}}} \quad (i \in \mathcal{S})}\)</div>
     <div class="eq-why-part" data-eqline="2" data-part="intuition">A picked expert's weight comes from its original score, so the bias never changes how much an output counts.</div>
-    <div class="eq-why-part" data-eqline="2" data-part="mathematics">This line says \(\htmlStyle{color:#7d3c98}{g_i}\) equals \(\htmlStyle{color:#117864}{s_i}\) over the sum over \(j\) in \(\mathcal{S}\) of \(\htmlStyle{color:#117864}{s_j}\), for \(i\) in \(\mathcal{S}\). \(\htmlStyle{color:#7d3c98}{g_i}\) is the weight of expert \(i\), \(\htmlStyle{color:#117864}{s_i}\) is its score, and the bottom adds the scores of the picked experts only. Dividing by the picked sum makes the weights add to one, and the bias is nowhere in this line, so a bias that won the pick leaves no trace in the weight. In the code, g is s gathered at the picked indices, divided by its sum.</div>
+    <div class="eq-why-part" data-eqline="2" data-part="mathematics">\(\htmlStyle{color:#7d3c98}{g_i}\) is the weight of expert \(i\), \(\htmlStyle{color:#117864}{s_i}\) is its score, and the bottom adds the scores of the picked experts only. Dividing by the picked sum makes the weights add to one, and the bias is nowhere in this line, so a bias that won the pick leaves no trace in the weight. In the code, g is s gathered at the picked indices, divided by its sum.</div>
     <div class="eq-why-part" data-eqline="2" data-part="example">Take the two picked experts: their gates are their scores over the two scores added, so the weights add to one.</div>
-    <div class="eq-line" data-eqline="3"><span class="eq-n">(4)</span>\(\displaystyle {\begin{aligned}\htmlClass{eqt sym-b}{\htmlStyle{color:#a85a14}{b_i}} &\leftarrow \htmlClass{eqt sym-b}{\htmlStyle{color:#a85a14}{b_i}} \\ &\quad + \gamma\, \operatorname{sign}\!\big(\htmlClass{eqt sym-l}{\htmlStyle{color:#c0392b}{\bar{\ell}}} - \htmlClass{eqt sym-l}{\htmlStyle{color:#c0392b}{\ell_i}}\big)\end{aligned}}\)</div>
+    <div class="eq-line" data-eqline="3">\(\displaystyle {\begin{aligned}\htmlClass{eqt sym-b}{\htmlStyle{color:#a85a14}{b_i}} &\leftarrow \htmlClass{eqt sym-b}{\htmlStyle{color:#a85a14}{b_i}} \\ &\quad + \gamma\, \operatorname{sign}\!\big(\htmlClass{eqt sym-l}{\htmlStyle{color:#c0392b}{\bar{\ell}}} - \htmlClass{eqt sym-l}{\htmlStyle{color:#c0392b}{\ell_i}}\big)\end{aligned}}\)</div>
     <div class="eq-why-part" data-eqline="3" data-part="intuition">After each step, every expert's bias moves one notch: down when it was overloaded, up when it was idle.</div>
-    <div class="eq-why-part" data-eqline="3" data-part="mathematics">This line says \(\htmlStyle{color:#a85a14}{b_i}\) becomes \(\htmlStyle{color:#a85a14}{b_i}\) plus \(\gamma\) times the sign of \(\htmlStyle{color:#c0392b}{\bar{\ell}}\) minus \(\htmlStyle{color:#c0392b}{\ell_i}\). \(\htmlStyle{color:#a85a14}{b_i}\) is the bias of expert \(i\), \(\gamma\) is the update speed, \(\htmlStyle{color:#c0392b}{\ell_i}\) is the load of expert \(i\) in the step that just finished, and \(\htmlStyle{color:#c0392b}{\bar{\ell}}\) is the average load. The arrow means the bias is replaced by the new value. Sign gives plus one, minus one or zero: an expert above the average loses \(\gamma\), one below it gains \(\gamma\), and one at the average stays put. In the code, update_bias adds \(\gamma\) times the sign of the mean load minus each load. Brought back to <a class="xref" href="#moeBiasEq">equations (2)</a> and <a class="xref" href="#moeBiasEq">(3)</a>: the bias changes who is picked, never how much they count.</div>
+    <div class="eq-why-part" data-eqline="3" data-part="mathematics">\(\htmlStyle{color:#a85a14}{b_i}\) is the bias of expert \(i\), \(\gamma\) is the update speed, \(\htmlStyle{color:#c0392b}{\ell_i}\) is the load of expert \(i\) in the step that just finished, and \(\htmlStyle{color:#c0392b}{\bar{\ell}}\) is the average load. The arrow means the bias is replaced by the new value. Sign gives plus one, minus one or zero: an expert above the average loses \(\gamma\), one below it gains \(\gamma\), and one at the average stays put. In the code, update_bias adds \(\gamma\) times the sign of the mean load minus each load. The bias changes who is picked, never how much they count.</div>
     <div class="eq-why-part" data-eqline="3" data-part="example">Take the busiest expert after a step: its load sits above the average, so its bias drops by gamma and it is less likely to be picked next.</div>
-    <div class="eq-line" data-eqline="4"><span class="eq-n">(5)</span>\(\displaystyle {\mathrm{MaxVio} = \frac{\max_i \htmlClass{eqt sym-l}{\htmlStyle{color:#c0392b}{\ell_i}} - \htmlClass{eqt sym-l}{\htmlStyle{color:#c0392b}{\bar{\ell}}}}{\htmlClass{eqt sym-l}{\htmlStyle{color:#c0392b}{\bar{\ell}}}}}\)</div>
+    <div class="eq-line" data-eqline="4">\(\displaystyle {\mathrm{MaxVio} = \frac{\max_i \htmlClass{eqt sym-l}{\htmlStyle{color:#c0392b}{\ell_i}} - \htmlClass{eqt sym-l}{\htmlStyle{color:#c0392b}{\bar{\ell}}}}{\htmlClass{eqt sym-l}{\htmlStyle{color:#c0392b}{\bar{\ell}}}}}\)</div>
     <div class="eq-why-part" data-eqline="4" data-part="intuition">One number should say how uneven the loads are, so the balance can be watched as training runs.</div>
-    <div class="eq-why-part" data-eqline="4" data-part="mathematics">This line says \(\mathrm{MaxVio}\) equals the largest \(\htmlStyle{color:#c0392b}{\ell_i}\) minus \(\htmlStyle{color:#c0392b}{\bar{\ell}}\), all over \(\htmlStyle{color:#c0392b}{\bar{\ell}}\). \(\mathrm{MaxVio}\) is the imbalance measure, \(\htmlStyle{color:#c0392b}{\ell_i}\) is the load of expert \(i\), the largest picks out the busiest expert, and \(\htmlStyle{color:#c0392b}{\bar{\ell}}\) is the average load. Subtracting the average leaves the busiest expert's excess, and dividing by the average turns that excess into a fraction of an even share. Zero is perfect balance. In the code, max_vio is this same fraction of the mean load. Together the two lines say one thing: the bias nudges each expert toward the average load, and MaxVio measures how far the busiest sits above it.</div>
+    <div class="eq-why-part" data-eqline="4" data-part="mathematics">\(\mathrm{MaxVio}\) is the imbalance measure, \(\htmlStyle{color:#c0392b}{\ell_i}\) is the load of expert \(i\), the largest picks out the busiest expert, and \(\htmlStyle{color:#c0392b}{\bar{\ell}}\) is the average load. Subtracting the average leaves the busiest expert's excess, and dividing by the average turns that excess into a fraction of an even share. Zero is perfect balance. In the code, max_vio is this same fraction of the mean load. Together the two lines say one thing: the bias nudges each expert toward the average load, and MaxVio measures how far the busiest sits above it.</div>
     <div class="eq-why-part" data-eqline="4" data-part="example">Take one training step: the loads sit close to the average, so MaxVio sits near zero.</div>
   </div>
     <figcaption class="caption"><span class="fignum">Figure 2.</span> Illustrative scores and loads. Orange: bias; green outline: picked.</figcaption>
@@ -1266,19 +1259,10 @@ li a { overflow-wrap: anywhere; }
   </p>
   <div id="knobs">
   <div class="mo-tablewrap mo-stack">
-  <table class="mo-table">
-      <caption><span class="fignum">Table 2.</span> The settings, and what changing each one does.</caption>
-    <thead><tr><th>knob</th><th>raise it</th><th>lower it</th><th>typical setting</th></tr></thead>
-    <tbody>
-      <tr><td>update speed <var>\(\gamma\)</var></td><td data-h="raise it">corrects faster but keeps swinging (<a class="xref" href="#moeBias">Figure 3</a>)</td><td data-h="lower it">balances slowly; zero freezes the bias</td><td data-h="typical setting">small, then zero late in training</td></tr>
-      <tr><td>sequence-wise <var>\(\alpha\)</var></td><td data-h="raise it">stronger guard per sequence, a small pull on the model</td><td data-h="lower it">one sequence can crowd an expert</td><td data-h="typical setting">very small</td></tr>
-    </tbody>
-  </table>
+  
   </div>
   </div>
-  <p>
-    Table 2 lists the two knobs of this page, what raising each one does and what lowering it does, and the setting DeepSeek-V3 uses. Each row reads left to right: the knob, the effect of raising it, the effect of lowering it, and the typical setting. Take the update speed row: raising it corrects faster but keeps swinging, while lowering it balances slowly.
-  </p>
+  
 
   <p>
     The cost is small: one vector of biases per MoE layer, one count of tokens per expert per step, and no gradient.
@@ -1329,22 +1313,9 @@ def update_bias(b, idx, n, gamma):
 
   <h2 id="bias-failures"><span class="secnum">10</span> What goes wrong</h2>
   <div class="mo-tablewrap mo-stack">
-  <table class="mo-table fx-table">
-      <caption><span class="fignum">Table 3.</span> What goes wrong, and what helps.</caption>
-    <thead><tr><th>failure</th><th>cause</th><th>symptom</th><th>fix</th></tr></thead>
-    <tbody>
-      <tr><td><strong>Routing collapse</strong></td><td data-h="cause">no balancing at all</td><td data-h="symptom">MaxVio climbs; router entropy falls toward <var>\(\ln k\)</var></td><td data-h="fix">turn the bias update on</td></tr>
-      <tr><td><strong>Bias oscillation</strong></td><td data-h="cause"><var>\(\gamma\)</var> too large</td><td data-h="symptom">loads keep swinging late in training</td><td data-h="fix">lower <var>\(\gamma\)</var>, or set it to zero near the end as DeepSeek-V3 does</td></tr>
-      <tr><td><strong>Slow balancing</strong></td><td data-h="cause"><var>\(\gamma\)</var> too small</td><td data-h="symptom">MaxVio stays high early in training</td><td data-h="fix">raise <var>\(\gamma\)</var></td></tr>
-      <tr><td><strong>One sequence crowds an expert</strong></td><td data-h="cause">the bias balances the batch, not each sequence</td><td data-h="symptom">one expert overloaded inside a long sequence</td><td data-h="fix">a very small sequence-wise loss</td></tr>
-      <tr><td><strong>Small computation batches</strong></td><td data-h="cause">few tokens per balancing step</td><td data-h="symptom">balance gets worse</td><td data-h="fix">more data-parallel replicas; see <a href="moe-expert-parallelism.html#batch">Expert Parallelism, the batch section</a></td></tr>
-      <tr><td><strong>Future-token leakage</strong></td><td data-h="cause">picking from the current batch&rsquo;s own loads, as Expert Choice does</td><td data-h="symptom">a token&rsquo;s route depends on later tokens</td><td data-h="fix">update the bias from the finished step only</td></tr>
-    </tbody>
-  </table>
+  
   </div>
-  <p>
-    Table 3 lists what goes wrong with bias balancing, what causes it, what it looks like, and the fix. Each row reads left to right: the failure, its cause, its symptom, and the fix, one row per failure. Take the routing collapse row: with no balancing at all, MaxVio climbs and the router's entropy falls, so the fix is to turn the bias update on.
-  </p>
+  
 
   <p>
     Watch MaxVio for every layer, and keep the bias out of the gate.
@@ -1460,14 +1431,14 @@ var BB = (function () {
     { text: 'Weights come from the green scores alone; the orange bias is ignored (equation (3)).', lines: [2], terms: ['sym-g', 'sym-s'], d: { top: 'gates use the green part only', bias: 1, pick: 1 } },
     { text: 'The step ends. Counting every token&rsquo;s picks gives each load: the first experts are swamped.', lines: [], d: { top: 'scores plus bias', bias: 1, pick: 1, loads: L1, loadsLabel: 'load in this step' } },
     { text: 'The dashed line is the average load. Red experts are above it, blue ones below.', lines: [3], terms: ['sym-l'], d: { top: 'scores plus bias', bias: 1, pick: 1, loads: L1, loadsLabel: 'load in this step', avg: 1, colour: 1 } },
-    { text: 'Every bias moves one notch: down for red experts, up for blue ones (equation (4)).', lines: [3], terms: ['sym-b'], d: { top: 'biases after the update', bias: 1, bias2: 1, arrows: 1, loads: L1, loadsLabel: 'load in this step', avg: 1, colour: 1 } },
+    { text: 'Every bias moves one notch: down for red experts, up for blue ones (the bias update line).', lines: [3], terms: ['sym-b'], d: { top: 'biases after the update', bias: 1, bias2: 1, arrows: 1, loads: L1, loadsLabel: 'load in this step', avg: 1, colour: 1 } },
     { text: 'Next step, the same kind of tokens spread to idle experts; loads close in on the average.', lines: [1], terms: ['sym-b'], d: { top: 'scores plus bias, next step', bias: 1, bias2: 1, pick: 1, loads: L2, loadsLabel: 'load in the next step', avg: 1, colour: 1 } },
     { text: 'MaxVio measures the tallest bar&rsquo;s excess over the average; it has now shrunk (equation (5)).', lines: [4], terms: ['sym-l'], d: { top: 'scores plus bias, next step', bias: 1, bias2: 1, pick: 1, loads: L2, loadsLabel: 'load in the next step', avg: 1, gap: 1 } }
   ];
   mdWalk('biasWalkFig', S, function (i) { draw(S[i].d); });
 })();
 
-/* Tool: an illustrative router with a fixed pool of tokens; the bias is updated by equation (4) after every step. */
+/* Tool: an illustrative router with a fixed pool of tokens; the bias is updated by the bias update line after every step. */
 (function () {
   var svg = document.getElementById('mbsSvg'); if (!svg) return;
   var gS = document.getElementById('mbsG'), tS = document.getElementById('mbsT'), play = document.getElementById('mbsPlay'), read = document.getElementById('mbsRead');

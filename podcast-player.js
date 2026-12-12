@@ -45,7 +45,7 @@
     "rl-model-based.html": "https://notebook.google.com/notebook/ea640875-f28e-424e-9e75-6eb021424cda",
     "dyna.html": "https://notebook.google.com/notebook/2d13d8e3-137e-4cbd-ad33-37f0d2b4cb42",
     "alphazero.html": "https://notebook.google.com/notebook/5fb9d760-86c1-42fe-9fe6-9052558bc090",
-    "muzero.html": "https://notebook.google.com/notebook/b8861a1b-72a5-49f5-9fc6-78c5bf745e67",
+    "muzero.html": "https://notebook.google.com/notebook/125f4471-d0c2-4193-8b7c-98117ee85c04",
     "dreamer.html": "https://notebook.google.com/notebook/cfe96d17-7d7e-4159-b2aa-ddc3835da1a6",
     "sac.html": "https://notebooklm.google.com/notebook/6310aef6-357c-49a0-b917-38147123548d",
     "reward-models.html": "https://notebook.google.com/notebook/9ec51f3b-4d2b-43bc-9e93-10997140e700",

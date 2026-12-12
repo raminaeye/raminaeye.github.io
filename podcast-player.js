@@ -52,7 +52,7 @@
     "rlhf.html": "https://notebook.google.com/notebook/be365f2c-1a11-401a-ae84-c3d735b5f6b7",
     "constitutional-ai.html": "https://notebook.google.com/notebook/f1120e7f-ec89-4f30-bd98-81b0b1d6c953",
     "rlaif.html": "https://notebook.google.com/notebook/9181c6f0-0e69-45da-bfbc-82aea86a4d4f",
-    "dpo.html": "https://notebook.google.com/notebook/003c3d06-a5e3-44fc-8c12-0e8dc8358ea9",
+    "dpo.html": "https://notebook.google.com/notebook/b6680f4f-9f85-4287-8a34-27860314ac59",
     "double-dqn.html": "https://notebooklm.google.com/notebook/c8ca057a-707a-425a-9ec6-c3f32892a500",
     "dueling-dqn.html": "https://notebooklm.google.com/notebook/2fb9c887-0291-4f40-b5ab-8bd410e857ac",
     "grpo.html": "https://notebooklm.google.com/notebook/a7674841-1963-4091-9a27-17e833497231",

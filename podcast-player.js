@@ -50,7 +50,7 @@
     "sac.html": "https://notebooklm.google.com/notebook/6310aef6-357c-49a0-b917-38147123548d",
     "reward-models.html": "https://notebook.google.com/notebook/5d5be49c-76a8-4eb1-99f5-b38f929eb0a3",
     "rlhf.html": "https://notebook.google.com/notebook/be365f2c-1a11-401a-ae84-c3d735b5f6b7",
-    "constitutional-ai.html": "https://notebook.google.com/notebook/b39fa636-f3e6-41ad-bdf8-53dd5d83795f",
+    "constitutional-ai.html": "https://notebook.google.com/notebook/f1120e7f-ec89-4f30-bd98-81b0b1d6c953",
     "rlaif.html": "https://notebook.google.com/notebook/fbb2a9c8-69e8-453a-a99f-0cda9bc50961",
     "dpo.html": "https://notebook.google.com/notebook/003c3d06-a5e3-44fc-8c12-0e8dc8358ea9",
     "double-dqn.html": "https://notebooklm.google.com/notebook/c8ca057a-707a-425a-9ec6-c3f32892a500",

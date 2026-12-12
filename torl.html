@@ -467,7 +467,7 @@ ol.brefs li { margin-bottom: .6em; }
       <path class="mtd-s mtd-cg" d="M 290 287 L 340 287 L 340 95 L 296 95" style="stroke-width:2px"/><polygon class="mtd-f mtd-cg" points="290,95 300,89 300,101"/>
       <text class="mtd-sub" x="345" y="195" style="font-size:12px">repeat</text>
       <text class="mtd-grn" x="200" y="336" text-anchor="middle" style="font-size:13px;font-weight:700">until the final answer</text>
-    </svg><figcaption class="caption"><span class="fignum">Figure 1.</span> A failed run returns its error the same way, so the next thought starts from what broke.</figcaption></figure>
+    </svg><figcaption class="caption"><span class="fignum">Figure 1.</span> The repeat arrow returns to reasoning in words, so each new thought starts from the output just pasted back.</figcaption></figure>
 
     <p>The pause is the point. Generation stops at the closing code marker, so the model never writes past a result it has not seen. The interpreter output joins the reasoning as feedback, not as an appendix at the end, and the next thought starts from what the code actually did. That is the same shape as the <a href="react.html#loop">Thought Action Observation loop</a>, with a code block as the action and the interpreter output as the observation. When code fails, the error message comes back too, so the model can see what broke.</p>
 
@@ -529,24 +529,28 @@ ol.brefs li { margin-bottom: .6em; }
 
     <p>The sandbox output is left out of the <strong>loss</strong>, the number training pushes down: tokens in the loss are the ones the model learns from, so masking the feedback means the model never learns to write interpreter output itself.</p>
 
-<pre class="cs" data-cs="3-7,8-9,10-13"><code>for problem, answer in problems:
-  trace = model.generate(problem)
-  while trace.has_code_block():
+<pre class="cs" data-cs="3-9,10-12,13-17"><code>for prob, answer in problems:
+  trace = model.generate(prob)
+  while trace.has_code():
     code = trace.last_block()
     out = sandbox.run(code)
-    trace.add(out, feedback=True)
-    trace = model.resume(trace)
-  reward = 1 if matches(
-    trace.answer, answer) else -1
-  loss = grpo_loss(trace, reward,
-    mask=trace.feedback_tokens)
+    trace.add(out,
+      feedback=True)
+    trace = model.resume(
+      trace)
+  reward = (1 if matches(
+      trace.answer, answer)
+      else -1)
+  loss = grpo_loss(
+    trace, reward,
+    mask=trace.feedback)
   loss.backward()
   print(reward)
 # one right answer prints: 1</code></pre>
     <ol class="cs-notes">
       <li><span class="cs-n">1</span> The loop pauses at each code block, and the block goes to the sandbox and its output joins the trace before the model writes on. <var>problems</var> are the training questions with known answers; <var>trace</var> is the rollout so far; <var>sandbox</var> is the code interpreter.</li>
       <li><span class="cs-n">2</span> The reward judges only the final answer, paying plus one when it matches and minus one otherwise. <var>matches</var> is the program check that the predicted answer and the known answer match in meaning.</li>
-      <li><span class="cs-n">3</span> The loss learns from the model&rsquo;s own words only, so interpreter output is masked out of it. <var>grpo_loss</var> is the group update from GRPO, group relative policy optimization, taught on the <a href="grpo.html#equations">GRPO page</a>; <var>feedback_tokens</var> are the interpreter&rsquo;s words in the trace.</li>
+      <li><span class="cs-n">3</span> The loss learns from the model&rsquo;s own words only, so interpreter output is masked out of it. <var>grpo_loss</var> is the group update from GRPO, group relative policy optimization, taught on the <a href="grpo.html#equations">GRPO page</a>; <var>feedback</var> marks the interpreter&rsquo;s words in the trace.</li>
     </ol>
 
     <h2 id="reward"><span class="secnum">3</span> The reward</h2>
@@ -805,7 +809,7 @@ print("finish in text")
       var STEPS = [
         {out: 'The rollout starts from this question, with no code run yet.', last: 0},
         {out: 'Reasoning alone gives one answer, with nothing yet to check it against.', last: 1},
-        {out: 'The model writes code to solve for the intersections. The code prints 16.', last: 3},
+        {out: 'The model writes code to solve for the intersections, and the sandbox runs it.', last: 3},
         {out: 'The two answers disagree. The model treats the disagreement as a signal to recheck.', last: 4},
         {out: 'The second code run adds the values one at a time and prints 7, 9 and 16. It still says 16.', last: 6},
         {out: 'The checked answer stands, and the rollout ends in text.', last: 7}

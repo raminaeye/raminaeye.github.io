@@ -442,7 +442,7 @@ ol.brefs li { margin-bottom: .6em; }
 
     <p>A language model answers from what it learned in training, and that knowledge has a cutoff. Anything that changed after training, or that the model never saw, is not in its weights. A question about a recent film or a new record needs facts from outside the model, and guessing from memory is the only move a model without a tool has.</p>
 
-    <p>Training here is reinforcement learning with retrieval inside the rollout, one rollout per question with several searches, and the retrieved passages so far are the state, what the model knows at that point in the attempt. A <strong>rollout</strong> is one full attempt at one question, from the question to the final answer. Nothing carries between questions. This page sits in the second of the three stages of tool-use learning: the first stage copies tool use by prompting or fine tuning, the second optimizes outcomes by reward, and the third, tool use across long multi-turn tasks, is still the open frontier.</p>
+    <p>Training here is reinforcement learning with retrieval inside the rollout, and the retrieved passages so far are the state, what the model knows at that point in the attempt. A <strong>rollout</strong> is one full attempt at one question, from the question to the final answer, with several searches inside it. Each question gets one rollout under PPO, proximal policy optimization, or a group of rollouts compared with each other under GRPO, group relative policy optimization, and section 3 builds both objectives. Nothing carries between questions. This page sits in the second of the three stages of tool-use learning: the first stage copies tool use by prompting or fine tuning, the second optimizes outcomes by reward, and the third, tool use across long multi-turn tasks, is still the open frontier.</p>
 
     <p>The older fixes do not teach the search itself. Retrieval augmented generation retrieves once before answering, so a question that needs two facts gets one round of passages and no second chance. Prompting tells the model to search but never teaches it when a search is worth making. Search-R1, the method on this page, trains the search by reward: the reward judges the answer, and the model discovers for itself when to call the search engine, what to ask it, and when to stop.</p>
 
@@ -464,7 +464,7 @@ ol.brefs li { margin-bottom: .6em; }
       <rect class="mtd-box" x="110" y="266" width="180" height="42" rx="8" style="stroke:#0e6b59;stroke-width:2px"/><text class="mtd-grn" x="200" y="292" text-anchor="middle" style="font-size:14px;font-weight:700">Answer &lt;answer&gt;</text>
       <path class="mtd-s mtd-cg" d="M 290 223 L 340 223 L 340 95 L 296 95" style="stroke-width:2px"/><polygon class="mtd-f mtd-cg" points="290,95 300,89 300,101"/>
       <text class="mtd-sub" x="345" y="163" style="font-size:12px">repeat</text>
-    </svg><figcaption class="caption"><span class="fignum">Figure 1.</span> Think, search, read the passage back, repeat until the answer.</figcaption></figure>
+    </svg><figcaption class="caption"><span class="fignum">Figure 1.</span> The search budget can end the loop before the answer, so searching is never free to run forever.</figcaption></figure>
 
     <p>The rollout stops in one of two ways: the search budget runs out, or the model writes its answer. The <strong>search budget</strong> is the maximum number of searches allowed in one rollout. The budget is what keeps a model that keeps finding new questions to ask from searching forever.</p>
 
@@ -475,7 +475,7 @@ ol.brefs li { margin-bottom: .6em; }
     <div class="eq-card" id="eq-sr-rollout">
         <div class="eq-what"><b>Equation 1. The rollout as policy interleaved with retriever.</b> The model writes, the search engine answers, and the two take turns.</div>
         <div class="eq-line eq-active" data-eqline="0">\(\displaystyle \begin{aligned}&amp;y \sim \htmlClass{eqt sym-x}{\htmlStyle{color:var(--sym-x)}{\pi_\theta}}(\cdot \mid \htmlClass{eqt sym-r}{\htmlStyle{color:var(--sym-r)}{x}}; \htmlClass{eqt sym-p}{\htmlStyle{color:var(--sym-p)}{\mathcal{R}}}) \\&amp;\quad = \htmlClass{eqt sym-x}{\htmlStyle{color:var(--sym-x)}{\pi_\theta}}(\cdot \mid \htmlClass{eqt sym-r}{\htmlStyle{color:var(--sym-r)}{x}}) \otimes \htmlClass{eqt sym-p}{\htmlStyle{color:var(--sym-p)}{\mathcal{R}}}\end{aligned}\)</div>
-        <div class="eq-why-part eq-active" data-eqline="0" data-part="intuition">One attempt at a question has two authors. The model decides what to ask and what to conclude, and the search engine supplies the passages in between, so the finished attempt belongs to neither one alone.</div>
+        <div class="eq-why-part eq-active" data-eqline="0" data-part="intuition">One attempt at a question has two authors. The model decides what to ask and what to conclude, and the search engine supplies the passages in between, so the finished attempt belongs to neither one alone. The search engine is part of the environment, everything outside the model that answers its moves, so the policy acts in a world that talks back.</div>
         <div class="eq-why-part eq-active" data-eqline="0" data-part="mathematics"><var>\(y\)</var> is the full rollout, thoughts plus searches plus retrieved passages plus the answer, and <var>\(x\)</var> is the question it answers. <var>\(\pi_\theta\)</var> is the policy, the model being trained, with <var>\(\theta\)</var> its weights, and <var>\(\mathcal{R}\)</var> is the search engine. The dot is a placeholder for the rollout being drawn, the bar reads given, so the policy writes given the question, and the semicolon adds the search engine as the second thing it writes with. The sign <var>\(\otimes\)</var> means interleaved, the model and the search engine taking turns, and the tilde says the rollout is drawn from that interleaving given the question.</div>
         <div class="eq-why-part eq-active" data-eqline="0" data-part="example">Take asking what year the director of Parasite was born: the model thinks, searches for the director, reads the passage, searches for the birth year, reads again, and only then answers, and that whole chain is one rollout.</div>
         <div class="eq-legend">
@@ -488,7 +488,6 @@ ol.brefs li { margin-bottom: .6em; }
           <span class="eq-item"><span class="eq-sw" style="background:var(--sym-p)"></span><var>\(\otimes\)</var> interleaved turns</span>
           <span class="eq-item"><span class="eq-sw" style="background:var(--sym-x)"></span><var>\(\sim\)</var> drawn from</span>
         </div>
-        <div class="eq-why eq-active">The search engine is part of the environment, everything outside the model that answers its moves, so the policy acts in a world that talks back.</div>
     </div>
 
     <p>One rollout in tag form looks like the snippet below. The same shape repeats for every search: think, search, read, think again.</p>
@@ -503,10 +502,12 @@ ol.brefs li { margin-bottom: .6em; }
   "&lt;information&gt; 14 Sep 1969",
   "&lt;/information&gt;",
   "&lt;answer&gt; 1969 &lt;/answer&gt;",
-]</code></pre>
+]
+print(rollout[-1])
+# prints: &lt;answer&gt; 1969 &lt;/answer&gt;</code></pre>
     <ol class="cs-notes">
       <li><span class="cs-n">1</span> The model writes these lines: its thinking and its search queries. <var>rollout</var> is the full attempt at one question.</li>
-      <li><span class="cs-n">2</span> The search engine writes these lines: the retrieved passage. They are read, not trained on, and the mask below is what enforces that.</li>
+      <li><span class="cs-n">2</span> The search engine writes these lines: the retrieved passage. They are read, not trained on: a mask, a per token switch that keeps a token out of training, enforces that, and section 3 builds it.</li>
       <li><span class="cs-n">3</span> The model writes the answer from what it read, in the form the template, the fixed tag layout, asks for.</li>
     </ol>
 
@@ -523,8 +524,8 @@ ol.brefs li { margin-bottom: .6em; }
     <div class="eq-card" id="eq-sr-kl">
         <div class="eq-what"><b>Equation 2. The KL regularized RL objective over rollouts that include retrieval.</b> Push the reward up, keep the drift from the reference small.</div>
         <div class="eq-line eq-active" data-eqline="0">\(\displaystyle \begin{aligned}&amp;\max_{\htmlClass{eqt sym-x}{\htmlStyle{color:var(--sym-x)}{\pi_\theta}}} \htmlClass{eqt sym-x}{\htmlStyle{color:var(--sym-x)}{\mathbb{E}}} \big[ \htmlClass{eqt sym-r}{\htmlStyle{color:var(--sym-r)}{r_\phi}}(\htmlClass{eqt sym-r}{\htmlStyle{color:var(--sym-r)}{x}}, \htmlClass{eqt sym-x}{\htmlStyle{color:var(--sym-x)}{y}}) \big] \\&amp;\quad - \htmlClass{eqt sym-wait}{\htmlStyle{color:var(--sym-wait)}{\beta}}\, \htmlClass{eqt sym-wait}{\htmlStyle{color:var(--sym-wait)}{\mathbb{D}_{\mathrm{KL}}}} \big[ \htmlClass{eqt sym-x}{\htmlStyle{color:var(--sym-x)}{\pi_\theta}} \,\|\, \htmlClass{eqt sym-x}{\htmlStyle{color:var(--sym-x)}{\pi_{\mathrm{ref}}}} \big]\end{aligned}\)</div>
-        <div class="eq-why-part eq-active" data-eqline="0" data-part="intuition">Training pulls in two directions at once. It wants answers that earn more reward, and it wants the model to stay recognizably itself while it learns to search.</div>
-        <div class="eq-why-part eq-active" data-eqline="0" data-part="mathematics"><var>\(\pi_\theta\)</var> is the policy being trained, and the max says training chooses the policy that makes the whole expression largest. The average <var>\(\mathbb{E}\)</var> runs over training questions and over rollouts the policy writes with the search engine taking its turns inside them. Inside the average, <var>\(r_\phi(x, y)\)</var> is the reward for question <var>\(x\)</var> and rollout <var>\(y\)</var>, with <var>\(\phi\)</var> naming the fixed reward rule rather than anything trained here; what that rule pays for is the reward section below. <var>\(\pi_{\mathrm{ref}}\)</var> is the reference model, the fixed anchor from before this round of training, and <var>\(\mathbb{D}_{\mathrm{KL}}\)</var> is the KL divergence, a measure of how far the policy has drifted from that anchor, with the double bar separating the policy being measured from the anchor it is measured against. <var>\(\beta\)</var> sets how strongly that drift is charged. Read whole, the line maximizes average reward minus the drift charge.</div>
+        <div class="eq-why-part eq-active" data-eqline="0" data-part="intuition">Training pulls in two directions at once. It wants answers that earn more reward, and it wants the model to stay recognizably itself while it learns to search. Both policies are judged on rollouts written with the search engine inside them, so the drift charge compares two searching models, not a searching one against a silent one.</div>
+        <div class="eq-why-part eq-active" data-eqline="0" data-part="mathematics"><var>\(\pi_\theta\)</var> is the policy being trained, and the max says training chooses the policy that makes the whole expression largest. The average <var>\(\mathbb{E}\)</var> runs over training questions and over rollouts the policy writes with the search engine taking its turns inside them. Inside the average, <var>\(r_\phi(x, y)\)</var> is the reward for question <var>\(x\)</var> and rollout <var>\(y\)</var>, with <var>\(\phi\)</var> naming the fixed reward rule rather than anything trained here; that rule pays one for an exactly right final answer and zero otherwise, the exact match reward section 4 builds. <var>\(\pi_{\mathrm{ref}}\)</var> is the reference model, the fixed anchor from before this round of training, and <var>\(\mathbb{D}_{\mathrm{KL}}\)</var> is the KL divergence, a measure of how far the policy has drifted from that anchor, with the double bar separating the policy being measured from the anchor it is measured against. <var>\(\beta\)</var> sets how strongly that drift is charged. Read whole, the line maximizes average reward minus the drift charge.</div>
         <div class="eq-why-part eq-active" data-eqline="0" data-part="example">Take the Parasite question in training: a rollout that searches twice and lands the year earns the reward, and as training makes that searching habit stronger the policy moves away from the reference that never searched, so the drift charge is the price of the new habit and the reward has to be worth it.</div>
         <div class="eq-legend">
           <span class="eq-item"><span class="eq-sw" style="background:var(--sym-x)"></span><var>\(\pi_\theta\)</var> the policy</span>
@@ -538,7 +539,6 @@ ol.brefs li { margin-bottom: .6em; }
           <span class="eq-item"><span class="eq-sw" style="background:var(--sym-r)"></span><var>\(\phi\)</var> the fixed reward rule</span>
           <span class="eq-item"><span class="eq-sw" style="background:var(--sym-x)"></span><var>\(\pi_{\mathrm{ref}}\)</var> the reference model</span>
         </div>
-        <div class="eq-why eq-active">Both policies are judged on rollouts written with the search engine inside them, so the drift charge compares two searching models, not a searching one against a silent one.</div>
     </div>
 
     <h3 id="mask"><span class="secnum">3.2</span> The mask</h3>
@@ -556,7 +556,6 @@ ol.brefs li { margin-bottom: .6em; }
           <span class="eq-item"><span class="eq-sw" style="background:var(--sym-y)"></span><var>\(y_t\)</var> one token</span>
           <span class="eq-item"><span class="eq-sw" style="background:var(--sym-y)"></span><var>\(t\)</var> the token position</span>
         </div>
-        <div class="eq-why eq-active">The same mask governs both objectives below, so retrieved tokens stay out of every token sum that follows.</div>
     </div>
 
     <figure id="fig-2" class="figure mtd-fig"><svg class="mtd-svg" viewBox="0 0 400 190" style="max-width:420px" role="img" aria-label="The masking diagram. A rollout has four stretches of tokens. The think, search and answer stretches enter the loss, and the retrieved information stretch is masked out.">
@@ -572,7 +571,9 @@ ol.brefs li { margin-bottom: .6em; }
       <text class="mtd-t1" x="348" y="120" text-anchor="middle" style="font-size:12px;font-weight:700">in the loss</text>
       <text class="mtd-sub" x="250" y="120" text-anchor="middle" style="font-size:12px;font-weight:700">masked out</text>
       <rect x="10" y="140" width="382" height="34" rx="8" style="fill:#ebf5fb;stroke:#2471a3;stroke-width:1.4px"/><text x="201" y="162" text-anchor="middle" style="font-size:13px">The loss trains on the model's words only.</text>
-    </svg><figcaption class="caption"><span class="fignum">Figure 2.</span> Only the model's own tokens enter the loss. Retrieved passages are read, not trained on.</figcaption></figure>
+    </svg><figcaption class="caption"><span class="fignum">Figure 2.</span> The query tokens train even though the passage they fetched does not, so asking well is learned and copying is not.</figcaption></figure>
+
+    <p>Masking removes the passage from the loss, not from the rollout. The model still reads every retrieved word and writes its next thought from it. What changes is only which tokens the update can push up or down.</p>
 
     <h3 id="masked-objectives"><span class="secnum">3.3</span> The masked objectives</h3>
 
@@ -594,13 +595,12 @@ ol.brefs li { margin-bottom: .6em; }
           <span class="eq-item"><span class="eq-sw" style="background:var(--sym-x)"></span><var>\(\mathbb{E}\)</var> the average</span>
           <span class="eq-item"><span class="eq-sw" style="background:var(--sym-y)"></span><var>\(t\)</var> the token position</span>
         </div>
-        <div class="eq-why eq-active">The masking factor is the new part: the average divides by the count of the model's own tokens, not the whole rollout length.</div>
     </div>
 
     <div class="eq-card" id="eq-sr-grpo">
         <div class="eq-what"><b>Equation 5. The GRPO objective with retrieved token masking.</b> The group objective from the GRPO page, with the same mask and the KL term at the end.</div>
         <div class="eq-line eq-active" data-eqline="0">\(\displaystyle \begin{aligned}&amp;\htmlClass{eqt sym-x}{\htmlStyle{color:var(--sym-x)}{\mathcal{J}_{\mathrm{GRPO}}}}(\htmlClass{eqt sym-x}{\htmlStyle{color:var(--sym-x)}{\theta}}) = \htmlClass{eqt sym-x}{\htmlStyle{color:var(--sym-x)}{\mathbb{E}}} \left[ \frac{1}{\htmlClass{eqt sym-x}{\htmlStyle{color:var(--sym-x)}{G}}} \sum_{i=1}^{\htmlClass{eqt sym-x}{\htmlStyle{color:var(--sym-x)}{G}}} \right. \\&amp;\quad \left. \frac{1}{\sum_t \htmlClass{eqt sym-y}{\htmlStyle{color:var(--sym-y)}{I}}(\htmlClass{eqt sym-y}{\htmlStyle{color:var(--sym-y)}{y_{i,t}}})} \right.\\&amp;\quad \left. \sum_{t: \htmlClass{eqt sym-y}{\htmlStyle{color:var(--sym-y)}{I}}(\htmlClass{eqt sym-y}{\htmlStyle{color:var(--sym-y)}{y_{i,t}}})=1} \right.\\&amp;\quad \left. \min \big( \htmlClass{eqt sym-p}{\htmlStyle{color:var(--sym-p)}{\rho_{i,t}}} \htmlClass{eqt sym-y}{\htmlStyle{color:var(--sym-y)}{\hat{A}_{i,t}}}, \right. \\&amp;\quad \left. \operatorname{clip}(\htmlClass{eqt sym-p}{\htmlStyle{color:var(--sym-p)}{\rho_{i,t}}}, \right.\\&amp;\quad \left. 1-\epsilon, 1+\epsilon) \htmlClass{eqt sym-y}{\htmlStyle{color:var(--sym-y)}{\hat{A}_{i,t}}} \big) \right]\\&amp;\quad - \htmlClass{eqt sym-wait}{\htmlStyle{color:var(--sym-wait)}{\beta}}\, \htmlClass{eqt sym-wait}{\htmlStyle{color:var(--sym-wait)}{\mathbb{D}_{\mathrm{KL}}}} \big[ \htmlClass{eqt sym-x}{\htmlStyle{color:var(--sym-x)}{\pi_\theta}} \,\|\, \htmlClass{eqt sym-x}{\htmlStyle{color:var(--sym-x)}{\pi_{\mathrm{ref}}}} \big]\end{aligned}\)</div>
-        <div class="eq-why-part eq-active" data-eqline="0" data-part="intuition">Several attempts at the same question are judged against each other, and only the words each attempt wrote itself can gain or lose. Searching well is what separates the attempts, so the attempts that searched well are the ones this update pushes up, through the answer they landed.</div>
+        <div class="eq-why-part eq-active" data-eqline="0" data-part="intuition">Several attempts at the same question are judged against each other, and only the words each attempt wrote itself can gain or lose. Searching well is what separates the attempts, so the attempts that searched well are the ones this update pushes up, through the answer they landed. Training pushes this objective up, which is the same update as pushing its negative, the loss, down, and the KL charge sits inside the objective rather than inside the reward.</div>
         <div class="eq-why-part eq-active" data-eqline="0" data-part="mathematics"><var>\(\mathcal{J}_{\mathrm{GRPO}}\)</var> is the objective training pushes up, as a function of the policy weights <var>\(\theta\)</var>. <var>\(G\)</var> is the group size, how many answers the model writes to the same question, and <var>\(i\)</var> counts those answers. The outer average <var>\(\mathbb{E}\)</var> runs over questions and groups of rollouts, the fraction with <var>\(G\)</var> averages over the group, and inside each answer the sum runs only over tokens where its own mask <var>\(I(y_{i,t})\)</var> is one, with <var>\(y_{i,t}\)</var> token <var>\(t\)</var> of answer <var>\(i\)</var>, divided by how many such tokens that answer has. At each kept token, <var>\(\rho_{i,t}\)</var> is the chance ratio for that token and <var>\(\hat{A}_{i,t}\)</var> is its advantage, how much better its answer scored than the group mean, with the hat marking it as an estimate from the group rather than an exact value, as taught on the <a href="grpo.html#grpo">GRPO page</a>, and the min with <var>\(\operatorname{clip}\)</var> holds the ratio near one within the clip width <var>\(\epsilon\)</var>. The last term subtracts <var>\(\beta\)</var> times <var>\(\mathbb{D}_{\mathrm{KL}}\)</var>, the KL drift of the policy <var>\(\pi_\theta\)</var> from the reference <var>\(\pi_{\mathrm{ref}}\)</var> across the double bar, charged on the model's tokens. Read whole, the objective averages masked clipped gains over the group, minus the drift charge.</div>
         <div class="eq-why-part eq-active" data-eqline="0" data-part="example">Take a group answering the Parasite question where one attempt searches twice and lands the year and another guesses from memory and misses: the searching attempt's own tokens carry the positive advantage, and the passages it read carry none.</div>
         <div class="eq-legend">
@@ -619,10 +619,9 @@ ol.brefs li { margin-bottom: .6em; }
           <span class="eq-item"><span class="eq-sw" style="background:var(--sym-x)"></span><var>\(\pi_\theta\)</var> the policy</span>
           <span class="eq-item"><span class="eq-sw" style="background:var(--sym-x)"></span><var>\(\pi_{\mathrm{ref}}\)</var> the reference model</span>
         </div>
-        <div class="eq-why eq-active">Training pushes this objective up, which is the same update as pushing its negative, the loss, down; the KL charge sits inside the objective rather than inside the reward.</div>
     </div>
 
-    <p>Step through the Parasite rollout with the mask in mind: the searches and thoughts are the model's own tokens, the passages are not, and the reward that follows judges only where the rollout lands.</p>
+    <p>The Parasite question needs two searches, because the first passage names the director and only the second holds the birth year. The searches and thoughts are the model's own tokens; the passages are not.</p>
 
     <figure id="fig-3" class="figure tool-fig">
     <div class="demo" id="srWalk">
@@ -643,12 +642,13 @@ ol.brefs li { margin-bottom: .6em; }
       </div>
       <p class="sr-out" id="srOut" aria-live="polite"></p>
     </div>
-      <figcaption class="caption"><span class="fignum">Figure 3.</span> Step through one multi-hop question, a question that needs two searches. Two searches, two passages, one answer.</figcaption>
+      <figcaption class="caption"><span class="fignum">Figure 3.</span> A multi-hop question, one that needs two searches: the director name read in the first passage becomes the words of the second search.</figcaption>
     </figure>
+
+    <p>Neither search alone settles the question. The first passage supplies the name the second query needs, so the model has to read before it can even ask the next question. That chaining is what a single retrieval round cannot do.</p>
 
     <figure id="fig-4" class="figure tool-fig">
     <div class="demo" id="srTool">
-      <p class="sr-tool-note">Flip the switch and watch which tokens the loss trains on.</p>
       <div class="sr-tog-row">
         <button type="button" id="srMaskOn" aria-pressed="true">Masking on</button>
         <button type="button" id="srMaskOff" aria-pressed="false">Masking off</button>
@@ -664,8 +664,10 @@ ol.brefs li { margin-bottom: .6em; }
       </div>
       <p class="sr-verdict sr-good" id="srToolOut" aria-live="polite"></p>
     </div>
-      <figcaption class="caption"><span class="fignum">Figure 4.</span> The masking toggle: with masking on, retrieved passages are read but never trained on.</figcaption>
+      <figcaption class="caption"><span class="fignum">Figure 4.</span> The rollout words stay the same either way; only which tokens carry a training push changes.</figcaption>
     </figure>
+
+    <p>With masking off, the passage tokens join the loss and training pushes the model to write retrieved text as if it were its own reasoning. With masking on, only the thoughts, the queries and the answer learn, which is the behavior training is meant to shape.</p>
 
     <h2 id="reward"><span class="secnum">4</span> The reward</h2>
 
@@ -674,8 +676,8 @@ ol.brefs li { margin-bottom: .6em; }
     <div class="eq-card" id="eq-sr-reward">
         <div class="eq-what"><b>Equation 6. The exact match reward.</b> One for the right answer, zero for anything else.</div>
         <div class="eq-line eq-active" data-eqline="0">\(\displaystyle \begin{aligned}&amp;\htmlClass{eqt sym-r}{\htmlStyle{color:var(--sym-r)}{r_\phi}}(\htmlClass{eqt sym-r}{\htmlStyle{color:var(--sym-r)}{x}}, \htmlClass{eqt sym-x}{\htmlStyle{color:var(--sym-x)}{y}}) = \htmlClass{eqt sym-r}{\htmlStyle{color:var(--sym-r)}{\mathrm{EM}}}(\htmlClass{eqt sym-r}{\htmlStyle{color:var(--sym-r)}{a_{\mathrm{pred}}}}, \htmlClass{eqt sym-r}{\htmlStyle{color:var(--sym-r)}{a_{\mathrm{gold}}}}) \\&amp;\quad = \begin{cases} 1, &amp; a_{\mathrm{pred}} = a_{\mathrm{gold}} \\ 0, &amp; \text{otherwise} \end{cases}\end{aligned}\)</div>
-        <div class="eq-why-part eq-active" data-eqline="0" data-part="intuition">The judge is a string comparison, not a reader. It never sees the searches or the reasoning, only the answer between the tags, so all the searching has to cash out in that one string.</div>
-        <div class="eq-why-part eq-active" data-eqline="0" data-part="mathematics"><var>\(a_{\mathrm{pred}}\)</var> is the answer pulled out of the rollout, from between the answer tags, and <var>\(a_{\mathrm{gold}}\)</var> is the known right answer. <var>\(\mathrm{EM}\)</var> is exact match, the test that the two are the same string. The cases give the reward <var>\(r_\phi(x, y)\)</var> for question <var>\(x\)</var> and rollout <var>\(y\)</var>, with <var>\(\phi\)</var> naming this fixed reward rule: one when the extracted answer matches the known answer exactly, zero otherwise, and that reward is what the objectives above average.</div>
+        <div class="eq-why-part eq-active" data-eqline="0" data-part="intuition">The judge is a string comparison, not a reader. It never sees the searches or the reasoning, only the answer between the tags, so all the searching has to cash out in that one string. It adds no format reward, a bonus for keeping the tag layout, since the template already keeps the shape, and no learned reward model, a second trained model scoring answers, since a learned reward can be gamed and costs extra training.</div>
+        <div class="eq-why-part eq-active" data-eqline="0" data-part="mathematics"><var>\(a_{\mathrm{pred}}\)</var> is the answer pulled out of the rollout, from between the answer tags, and <var>\(a_{\mathrm{gold}}\)</var> is the known right answer. <var>\(\mathrm{EM}\)</var> is exact match, the test that the two are the same string. The cases give the reward <var>\(r_\phi(x, y)\)</var> for question <var>\(x\)</var> and rollout <var>\(y\)</var>, with <var>\(\phi\)</var> naming this fixed reward rule: one when the extracted answer matches the known answer exactly, zero otherwise, and that reward is what the objectives in section 3 average.</div>
         <div class="eq-why-part eq-active" data-eqline="0" data-part="example">Take the Parasite rollout ending in the right year between the answer tags: it earns one, while the same searches ending in a wrong year would earn zero.</div>
         <div class="eq-legend">
           <span class="eq-item"><span class="eq-sw" style="background:var(--sym-r)"></span><var>\(r_\phi\)</var> the reward</span>
@@ -686,7 +688,6 @@ ol.brefs li { margin-bottom: .6em; }
           <span class="eq-item"><span class="eq-sw" style="background:var(--sym-x)"></span><var>\(y\)</var> the rollout</span>
           <span class="eq-item"><span class="eq-sw" style="background:var(--sym-r)"></span><var>\(\phi\)</var> the fixed reward rule</span>
         </div>
-        <div class="eq-why eq-active">It adds no format reward, a bonus for keeping the tag layout, since the template already keeps the shape, and no learned reward model, a second trained model scoring answers, since a learned reward can be gamed and costs extra training.</div>
     </div>
 
     <p>The search behavior is never paid for directly, and that is the point. A rollout that never searches and guesses from memory earns 0 whenever the memory is wrong. A rollout that searches, reads, and lands the answer earns 1. Over many questions, the update pushes the policy toward the moves that earned 1, and searching becomes the habit.</p>
@@ -695,17 +696,18 @@ ol.brefs li { margin-bottom: .6em; }
 
     <p>Each search step costs one search call, at training and at inference, running the trained model on new questions, and the training step waits on the retriever while the passage comes back. More searches mean more facts in the rollout, and a slower step.</p>
 
-    <p>The mask in code keeps only the model tokens. This toy marks the passage token as not the model token, so it prints only the thinking token:</p>
+    <p>The mask in code is a true-or-false list beside the tokens, true only for the model's own:</p>
 
 <pre class="cs"><code class="language-python">tokens = ["think", "passage"]
 own = [True, False]
 kept = [t for t, m in
         zip(tokens, own) if m]
-print(kept)</code></pre>
+print(kept)
+# prints: ['think']</code></pre>
 
     <p>The headline setting is retrieved token masking, with retrieved tokens excluded from the loss. PPO is the default method. Training runs in the veRL reinforcement learning framework, and the official repository carries training scripts for PPO and GRPO alongside the retrieval server.</p>
 
-    <p>The official repository is <a href="https://github.com/PeterGriffinJin/Search-R1">github.com/PeterGriffinJin/Search-R1</a>, verified live. It carries the training pipeline, the retrieval server, the datasets and the trained models.</p>
+    <p>The official repository is <a href="https://github.com/PeterGriffinJin/Search-R1">github.com/PeterGriffinJin/Search-R1</a>. It carries the training pipeline, the retrieval server, the datasets and the trained models.</p>
 
     <h2 id="failures"><span class="secnum">6</span> Failure modes</h2>
 

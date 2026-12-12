@@ -57,7 +57,7 @@
     "dueling-dqn.html": "https://notebooklm.google.com/notebook/2fb9c887-0291-4f40-b5ab-8bd410e857ac",
     "grpo.html": "https://notebooklm.google.com/notebook/a7674841-1963-4091-9a27-17e833497231",
     "ddpg.html": "https://notebooklm.google.com/notebook/764150c4-0ade-44b5-be09-c537d64c848f",
-    "ddpg-training.html": "https://notebooklm.google.com/notebook/1e25a78a-04ce-45f7-a52c-54d88e814106",
+    "ddpg-training.html": "https://notebooklm.google.com/notebook/4ce9946a-c7fd-4509-b0bf-3676b168b9dc",
     "td3.html": "https://notebooklm.google.com/notebook/774fef0f-e7c6-4075-8761-9b3fb6240c94",
     "multi-agent-rl.html": "https://notebook.google.com/notebook/7bc24c98-a39b-457b-baa2-8aad62cdf726",
     "rl-alignment.html": "https://notebook.google.com/notebook/f977830d-cdaa-40e4-a412-bf8b59d3d8a4",

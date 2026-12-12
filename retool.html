@@ -389,6 +389,15 @@ ol.brefs li { margin-bottom: .6em; }
 .mtd-svg .mtd-box { fill: #fbfcfd; stroke: #bdc3c7; stroke-width: 1.4px; }
 .mtd-svg .mtd-box.mtd-note { stroke-dasharray: 5 4; }
 </style>
+
+<style>
+/* fixwave4 page overrides */
+body figure figcaption{margin-top:16px}
+@media (min-width:700px){body figure svg{width:min(660px,100%);max-width:min(660px,100%)!important;height:auto}}
+@media (max-width:480px){body pre{font-size:.8em}body .eq-card{padding:.8rem .85rem}}
+body pre{overflow-x:auto}
+.rt-toggle button.rt-cur{background:#0056b3;color:#fff}
+</style>
 </head>
 <body>
         <nav class="topnav" aria-label="Site">
@@ -421,7 +430,7 @@ ol.brefs li { margin-bottom: .6em; }
     <!-- prev-next: generator pending -->
     <h1>ReTool: Teaching Code Tools with a Cold Start</h1>
     <p class="dek">Seeing an error message can teach the model to fix its own code.</p>
-    <nav class="prereq" aria-label="Before you start"><span class="prereq-label">Before you start</span><a class="prereq-chip" href="ppo.html#equations" title="PPO, section 3" aria-label="PPO, for the clipped objective this page reuses">PPO, for the clipped objective</a><a class="prereq-chip" href="react.html#loop" title="ReAct, section 2" aria-label="ReAct, for the thought, action, observation loop">ReAct, for the thought and action loop</a></nav>
+    <nav class="prereq" aria-label="Before you start"><span class="prereq-label">Before you start</span><a class="prereq-chip" href="ppo.html#equations" title="PPO, section 3" aria-label="Read Proximal Policy Optimization first for the clipped objective this page reuses">Read Proximal Policy Optimization first for the clipped objective</a><a class="prereq-chip" href="react.html#loop" title="ReAct, section 2" aria-label="ReAct, for the thought, action, observation loop">Read ReAct first for the thought and action loop</a><a class="prereq-chip" href="reasoning-models.html" aria-label="Read Reasoning Models first for the cold start and reward this page builds on">Read Reasoning Models first for the cold start and reward</a></nav>
 
     <p class="tabs-label">On this page</p>
     <div class="tab-strip">
@@ -429,25 +438,26 @@ ol.brefs li { margin-bottom: .6em; }
         <a class="tab-link" href="#loop"><span class="secnum">2</span> Think, write code, run it, read it back</a>
         <a class="tab-link" href="#cold-start"><span class="secnum">3</span> Cold start</a>
         <a class="tab-link" href="#reward"><span class="secnum">4</span> The reward that teaches strategy</a>
-        <a class="tab-link" href="#practice"><span class="secnum">5</span> Cold start, then PPO on a 32B model</a>
-        <a class="tab-link" href="#failures"><span class="secnum">6</span> When code in the loop goes wrong</a>
-        <a class="tab-link" href="#what-next"><span class="secnum">7</span> Tool use with no worked examples</a>
-        <a class="tab-link" href="#references"><span class="secnum">8</span> References</a>
+        <a class="tab-link" href="#correction"><span class="secnum">5</span> The correction the reward teaches</a>
+        <a class="tab-link" href="#practice"><span class="secnum">6</span> Training and evaluation settings</a>
+        <a class="tab-link" href="#failures"><span class="secnum">7</span> When code in the loop goes wrong</a>
+        <a class="tab-link" href="#what-next"><span class="secnum">8</span> Tool use with no worked examples</a>
+        <a class="tab-link" href="#references"><span class="secnum">9</span> References</a>
     </div>
 
     <h2 id="slips"><span class="secnum">1</span> Text reasoning slips on arithmetic</h2>
 
-    <p>A reasoning model can think for a long time in words and still slip on arithmetic. One small slip early on carries through every step after it, and the final answer lands wrong even when the plan was right. The field where this bites hardest is contest math, problems with exact answers where a single miscalculation sinks an otherwise sound solution.</p>
+    <p>ReTool is the method on this page. Reasoning Models taught a model to think longer by rewarding only the final answer. That model can still slip on arithmetic. One small slip early on carries through every step after it, and the final answer lands wrong even when the plan was right. Contest math shows the cost most clearly, because those problems have exact answers and a single miscalculation sinks an otherwise sound solution.</p>
 
-    <p>A <strong>code interpreter</strong> changes that. It is a <strong>sandbox</strong>, an isolated place where code runs safely, that executes code and returns what the code prints, or the error when it fails. Writing the arithmetic as code hands the fragile part to a machine that does not slip, and the model keeps the part it is good at: deciding what to compute.</p>
+    <p>A <strong>code interpreter</strong> changes that. It is a <strong>sandbox</strong>, an isolated place where code runs safely, that executes code and returns what the code prints, or the error when it fails. Writing the arithmetic as code hands the fragile part to a machine that does not slip. The model keeps the part it is good at, which is deciding what to compute.</p>
 
-    <p>A <strong>cold start</strong> is fine tuning first on worked examples that already show code used well, before any reward arrives. Training is cold start fine tuning followed by PPO, the reinforcement learning method taught on the <a href="ppo.html">PPO page</a>. A <strong>rollout</strong> is one full attempt at one problem, from the question to the final answer. The code the model writes and the output that comes back are what it can see within one problem, what it has tried and what the interpreter said so far. Nothing carries between problems.</p>
+    <p>A <strong>cold start</strong> is fine tuning first on worked examples that already show code used well, before any reward arrives. Training is cold start fine tuning followed by Proximal Policy Optimization (PPO), the reinforcement learning method taught on the PPO page. A <strong>rollout</strong> is one full attempt at one problem, from the question to the final answer. The code the model writes and the output that comes back are what it can see within one problem. Nothing carries between problems.</p>
 
     <h2 id="loop"><span class="secnum">2</span> Think, write code, run it, read it back</h2>
 
     <p>The loop has four moves. The model thinks in words, writes a block of code, the sandbox runs it, and the model reads the result back before thinking on. The loop repeats until the model writes its final answer.</p>
 
-    <p>Code goes between markers the model writes as text. It writes <var>&lt;code&gt;</var> before the code and <var>&lt;/code&gt;</var> after it. When the closing marker appears, generation pauses before the model writes anything past it. The code is parsed out and sent to the sandbox, and the sandbox output is pasted back between <var>&lt;interpreter&gt;</var> and <var>&lt;/interpreter&gt;</var> markers for the model to read. Only then does generation continue. A rollout is a chain of thoughts, code blocks and interpreter outputs, ending in the final answer.</p>
+    <p>Code goes between markers the model writes as text. It writes the opening code marker before the code and the closing code marker after it. When the closing marker appears, generation pauses before the model writes anything past it. The system takes the code out and sends it to the sandbox. It pastes the sandbox output back between interpreter markers for the model to read. Only then does generation continue. A rollout is a chain of thoughts, code blocks and interpreter outputs, ending in the final answer.</p>
 
     <figure id="fig-1" class="figure mtd-fig"><svg class="mtd-svg" viewBox="0 0 400 300" style="max-width:420px" role="img" aria-label="The think code run read loop. Think, then write code, then run it in the sandbox, then read the result back, and repeat until the answer.">
       <rect class="mtd-box" x="110" y="10" width="180" height="42" rx="8"/><text x="200" y="36" text-anchor="middle" style="font-size:14px">Think in words</text>
@@ -462,54 +472,38 @@ ol.brefs li { margin-bottom: .6em; }
       <text class="mtd-grn" x="200" y="276" text-anchor="middle" style="font-size:13px;font-weight:700">until the final answer</text>
     </svg><figcaption class="caption"><span class="fignum">Figure 1.</span> Think, write code, run it, read it back. The pause means the model never writes past a result it has not seen.</figcaption></figure>
 
-    <p>Follow the four boxes in order and notice where the model is not writing. At the run box, generation has stopped at the closing code marker and the sandbox holds the turn. The interpreter output then joins the reasoning as feedback, not as an appendix at the end, and the next thought starts from what the code actually did. That is the same shape as the <a href="react.html#loop">Thought Action Observation loop</a>, with a code block as the action and the interpreter output as the observation.</p>
+    <p>The four boxes run in order, and at the run box the model is not writing. Generation has stopped at the closing code marker and the sandbox holds the turn. The interpreter output then joins the reasoning as feedback, not as an appendix at the end, and the next thought starts from what the code actually did. That is the same shape as the thought, action and observation loop, with a code block as the action and the interpreter output as the observation.</p>
 
     <h2 id="cold-start"><span class="secnum">3</span> Cold start</h2>
 
-    <p>Reinforcement learning from a model that has never written code inside its reasoning would flail: it would not know where code goes or how to read an error back. So training starts with a <strong>cold start</strong>: <strong>supervised fine tuning</strong>, training by copying worked examples, on traces that already show code used well, before any reward arrives.</p>
+    <p>Reinforcement learning from a model that has never written code inside its reasoning starts blind. It would not know where code goes or how to read an error back. Training therefore starts with a cold start. Supervised fine tuning, training by copying worked examples, runs on traces that already show code used well, before any reward arrives.</p>
 
-    <p>The cold start data is built in steps, and people are part of the first one. Text reasoning traces are gathered first and verified two ways, by human experts and by DeepSeek-R1, so the starting traces are checked before anything is changed. The traces are then transformed automatically. Hand calculation steps that code could do better are replaced by the code and the interpreter&rsquo;s result. After that transformation each trace is verified in two stages, format first, so the markers are readable and consistent, then answer, dropping every trace whose final answer is wrong. What survives is a set of code-augmented traces the model can copy.</p>
+    <p>The cold start data is built in steps, and people are part of the first one. The builders gather text reasoning traces first and verify them two ways, by human experts and by <a href="deepseek-r1.html">DeepSeek-R1</a>, so the starting traces are checked before anything is changed. They then transform the traces automatically. Hand calculation steps that code could do better are replaced by the code and the interpreter result. After that transformation they verify each trace in two stages, format first so the markers are readable and consistent, then answer, dropping every trace whose final answer is wrong. What survives is a set of code augmented traces the model can copy.</p>
 
-    <p>Fine tuning on those traces gives the model its first competence: it writes code in the right places and reads the output back. The cold start alone already makes it a capable code user. Reinforcement learning then sharpens the strategy, when to call the tool, which code to write, and how to recover when it breaks. That sharpening is the next section, and it trains on traces that start from this cold start competence.</p>
+    <p>Fine tuning on those traces gives the model its first skill. It writes code in the right places and reads the output back, so the cold start alone already makes it a capable code user. Reinforcement learning then improves the strategy, meaning when to call the tool, which code to write, and how to recover when it breaks. That improvement is the next section, and it trains on traces that start from this cold start skill.</p>
 
     <h2 id="reward"><span class="secnum">4</span> The reward that teaches strategy</h2>
 
-    <h3 id="objective"><span class="secnum">4.1</span> The objective with code in the loop</h3>
+    <p>One case runs through this section. A contest problem asks for the number of values for which a greedy method succeeds, where greedy means taking the best looking option first at each step. In the trace the paper reports, the model writes code calling a helper named greedy that it has not defined. The interpreter sends back an error, the model reflects that the helper needs defining, and rewritten code defines it and runs. The code shown later is a miniature of that reported trace, not a claim that every line matches the original. Keep that case in mind through the reward and the objective. The reward pays only when the final answer lands, and the objective pushes up the steps in traces that earn it.</p>
 
-    <p><strong>Proximal Policy Optimization (PPO)</strong> is the reinforcement learning method that makes small, limited updates to the <strong>policy</strong>, the model&rsquo;s current way of choosing what to write next, so one batch, a group of examples processed together, cannot wreck it. ReTool keeps that objective. Every step is judged given the question, the steps before it, and the code results already seen, so the interpreter feedback is inside the judgement, not added afterwards.</p>
+    <h3 id="reward-design"><span class="secnum">4.1</span> The reward</h3>
 
-    <div class="eq-card" id="eq-rt-ppo">
-        <div class="eq-what"><b>Equation 1. The ratio for one step, with code results in view.</b> How much more likely the new policy is to write this step than the old policy was.</div>
-        <div class="eq-line eq-active" data-eqline="0">\(\displaystyle \htmlClass{eqt sym-p}{\htmlStyle{color:var(--sym-p)}{r_t}}=\frac{\htmlClass{eqt sym-p}{\htmlStyle{color:var(--sym-p)}{\pi_{\theta}(o_t \mid q, o_{&lt;t}; \mathcal{CI})}}}{\htmlClass{eqt sym-p}{\htmlStyle{color:var(--sym-p)}{\pi_{\theta_{\mathrm{old}}}(o_t \mid q, o_{&lt;t}; \mathcal{CI})}}}\)</div>
-        <div class="eq-why-part eq-active" data-eqline="0" data-part="intuition">Each step is judged against how likely the old policy was to write it, with the code results already in view.</div>
-        <div class="eq-why-part eq-active" data-eqline="0" data-part="mathematics"><var>\(r_t\)</var> is the ratio for this step. <var>\(o_t\)</var> is the step being judged, one token the model writes. A code block is many such steps in a row, and interpreter feedback is never a step the model writes. <var>\(q\)</var> is the question. <var>\(o_{&lt;t}\)</var> is everything written before this step. <var>\(\mathcal{CI}\)</var> is the code interpreter feedback so far. <var>\(\theta\)</var>, read theta, is the set of model weights being trained, so <var>\(\pi_{\theta}\)</var> is the policy with those weights, and <var>\(\pi_{\theta_{\mathrm{old}}}\)</var> is the policy with the older weights that played the rollout. Read as a whole, the ratio compares how likely the new policy is to write this step against how likely the old one was, on the same step with the same feedback in view.</div>
-        <div class="eq-why-part eq-active" data-eqline="0" data-part="example">A step that reads an error and rewrites the code is judged given the error message already sitting in the trace.</div>
-        </div>
-    <div class="eq-card" id="eq-rt-objective">
-        <div class="eq-what"><b>Equation 2. The PPO objective with code feedback.</b> The clipped objective, averaged over questions and rollouts.</div>
-        <div class="eq-line eq-active" data-eqline="1">\(\displaystyle \begin{aligned}&amp;\htmlClass{eqt sym-p}{\htmlStyle{color:var(--sym-p)}{\mathcal{J}_{\mathrm{PPO}}(\theta)}}=\mathbb{E}_{(q,a),\,o\sim\pi_{\theta_{\mathrm{old}}}}\big[\\&amp;\min\big(\htmlClass{eqt sym-p}{\htmlStyle{color:var(--sym-p)}{r_t}}\htmlClass{eqt sym-r}{\htmlStyle{color:var(--sym-r)}{\hat{A}_t}},\\&amp;\operatorname{clip}\big(\htmlClass{eqt sym-p}{\htmlStyle{color:var(--sym-p)}{r_t}}, 1-\varepsilon, 1+\varepsilon\big)\htmlClass{eqt sym-r}{\htmlStyle{color:var(--sym-r)}{\hat{A}_t}}\big)\big]\end{aligned}\)</div>
-        <div class="eq-why-part eq-active" data-eqline="1" data-part="intuition">The update pushes helpful steps up, but only so far. Past the clip edge, a step earns no more push.</div>
-        <div class="eq-why-part eq-active" data-eqline="1" data-part="mathematics"><var>\(\mathcal{J}_{\mathrm{PPO}}(\theta)\)</var> is the objective training pushes up, with <var>\(\theta\)</var> the model weights. <var>\(\hat{A}_t\)</var> is the <strong>advantage</strong>, how much better this step turned out than a learned value estimate, the baseline prediction of how well the trace was already going to do, expected; <var>\(\operatorname{clip}\)</var> holds the ratio between the two edges set by <var>\(\varepsilon\)</var>, so a helpful step stops earning more push past the edge; <var>\(\mathbb{E}\)</var> averages over question and answer pairs and over rollouts sampled from the old policy, as its subscript says. Read as a whole, the objective averages over rollouts, taking the smaller of the plain push and the clipped push each time.</div>
-        <div class="eq-why-part eq-active" data-eqline="1" data-part="example">A trace that lands the right answer earns a positive advantage, so its steps get pushed up, but only as far as the clip allows.</div>
-    </div>
-
-    <h3 id="reward-design"><span class="secnum">4.2</span> The reward</h3>
-
-    <p>The reward judges only the final answer. A program checks whether the predicted answer matches the known one, and the model earns plus one when it matches and minus one otherwise. Code that runs is deliberately not rewarded separately: rewarding running code would teach the model to write code that runs but solves nothing, and a reward for correct code alone would pay for a right calculation inside a wrong solution.</p>
+    <p>The reward judges only the final answer. A program checks whether the predicted answer matches the known one, and the model earns plus one when it matches and minus one otherwise. Code that runs earns no separate reward. The paper gives the reason plainly. A single outcome reward keeps the design simple and avoids reward hacking, where the model finds a way to earn reward without solving the problem.</p>
 
     <div class="eq-card" id="eq-rt-reward">
-        <div class="eq-what"><b>Equation 3. The outcome reward.</b> Plus one for a correct final answer, minus one otherwise, with nothing paid for code that merely runs.</div>
+        <div class="eq-what"><b>Equation 1. The outcome reward.</b> Plus one for a correct final answer, minus one otherwise, with nothing paid for code that merely runs.</div>
         <div class="eq-line eq-active" data-eqline="0">\(\displaystyle \begin{aligned}&amp;\htmlClass{eqt sym-r}{\htmlStyle{color:var(--sym-r)}{R(a, \hat{a})}}=\\&amp;\begin{cases} 1, &amp; \\ &amp; \text{is\_equivalent}(a, \hat{a}) \\ -1, &amp; \text{otherwise} \end{cases}\end{aligned}\)</div>
-        <div class="eq-why-part eq-active" data-eqline="0" data-part="intuition">Code earns its keep only by changing the final answer, never by running cleanly on its own.</div>
+        <div class="eq-why-part eq-active" data-eqline="0" data-part="intuition">Code pays only by changing the final answer, never by running cleanly on its own.</div>
         <div class="eq-why-part eq-active" data-eqline="0" data-part="mathematics"><var>\(a\)</var> is the known answer. <var>\(\hat{a}\)</var> is the predicted answer. <var>\(\texttt{is\_equivalent}\)</var> is the program check that the two match in meaning, so the same value written another way still counts. <var>\(R\)</var> is the reward. There is no term for whether the code ran, by design. Read as a whole, the reward is plus one when the predicted answer matches the known one and minus one otherwise, and nothing else is paid.</div>
-        <div class="eq-why-part eq-active" data-eqline="0" data-part="example">A trace whose code runs cleanly but lands on the wrong answer earns minus one, the same as a trace that never fixed its code.</div>
+        <div class="eq-why-part eq-active" data-eqline="0" data-part="example">On the greedy helper case, a trace that stops at the error earns minus one. The trace that defines the helper, runs, and lands the right answer earns plus one.</div>
     </div>
 
-    <p>One training step runs the think, code, run, read loop, scores the answer, and updates from the reward. The function names in the code are stand-ins that name the steps, not calls from a real library. A real training run wires the same steps through its own model, sandbox and PPO implementation. The interpreter output is left out of the <strong>loss</strong>, the number training pushes down: tokens in the loss are the ones the model learns from, so masking the feedback means the model never learns to write interpreter output itself.</p>
+    <p>One training step runs the think, code, run, read loop over a batch of problems, scores each answer, and updates from the rewards. The function names in the code are stand-ins that name the steps, not calls from a real library. A real training run wires the same steps through its own model, sandbox and PPO implementation. The interpreter output is left out of the loss, the number training pushes down. Tokens in the loss are the ones the model learns from, so masking the feedback means the model never learns to write interpreter output itself.</p>
 
-<pre class="cs" data-cs="1-13,14-16,17-20"><code class="language-python">for problem, answer in problems:
+<pre class="cs" data-cs="1-14,16-22"><code class="language-python">traces = []
+for problem, answer in batch:
     trace = problem
-    while True:
+    for block in range(MAX_BLOCKS):
         chunk = model.write_until(
             trace, stop="&lt;/code&gt;")
         trace += chunk
@@ -517,25 +511,46 @@ ol.brefs li { margin-bottom: .6em; }
             break
         code = last_code_block(trace)
         output = sandbox.run(code)
-        trace += (
-            "&lt;interpreter&gt;" + output
-            + "&lt;/interpreter&gt;")
+        trace += ("&lt;interpreter&gt;"
+                  + output
+                  + "&lt;/interpreter&gt;")
     reward = (1 if matches(
-        final_answer(trace), answer)
+        boxed_answer(trace), answer)
         else -1)
-    loss = ppo_loss(
-        trace, reward,
-        mask=feedback_tokens(trace))
-    loss.backward()</code></pre>
+    traces.append((trace, reward))
+
+loss = ppo_loss(
+    traces,
+    mask=feedback_tokens(traces))
+loss.backward()</code></pre>
     <ol class="cs-notes">
-      <li><span class="cs-n">1</span>Generation pauses at the closing code marker, before the model writes past it. Only then does the code go to the sandbox, and its output joins the trace between interpreter markers before the model writes on. <var>problems</var> are the training questions with known answers, <var>trace</var> is the rollout so far, and <var>sandbox</var> is the code interpreter. The function names are stand-ins that name the steps.</li>
-      <li><span class="cs-n">2</span>The reward judges only the final answer, plus one when it matches and minus one otherwise. <var>matches</var> is the equivalence check the reward uses.</li>
-      <li><span class="cs-n">3</span>The loss learns from the model&rsquo;s own words only, because interpreter output is masked out of it. <var>ppo_loss</var> is a stand-in name for the clipped objective with interpreter feedback. The last line runs the backward pass, the step that works out how each weight should change to lower the loss.</li>
+      <li><span class="cs-n">1</span>Generation pauses at the closing code marker, before the model writes past it. Only then does the code go to the sandbox, and its output joins the trace between interpreter markers before the model writes on. The loop is bounded by <var>MAX_BLOCKS</var>, a cap on code blocks per trace, so a trace cannot run code forever. <var>batch</var> holds the training questions with known answers, <var>trace</var> is the rollout so far, and <var>sandbox</var> is the code interpreter. The function names are stand-ins that name the steps.</li>
+      <li><span class="cs-n">2</span>The reward judges only the final answer, plus one when it matches and minus one otherwise. <var>boxed_answer</var> reads the final answer out of its box marker, and <var>matches</var> is the equivalence check the reward uses.</li>
+      <li><span class="cs-n">3</span>The loss learns from the model own words only, because interpreter output is masked out of it. One backward pass runs over the whole batch of traces. <var>ppo_loss</var> is a stand-in name for the clipped objective with interpreter feedback, and the backward pass works out how each parameter should change to lower the loss.</li>
     </ol>
 
-    <h3 id="self-correction"><span class="secnum">4.3</span> The correction the reward teaches</h3>
+    <h3 id="objective"><span class="secnum">4.2</span> The objective with code in the loop</h3>
 
-    <p>Nothing in the reward asks for self-correction. It pays for right answers, and correcting broken code is what earns them. The model learns to read an error, work out what went wrong, and rewrite the code, even though no worked example ever showed it doing that. The problem in the trace asks for the number of values for which a greedy algorithm succeeds, where <strong>greedy</strong> means taking the best looking option first at each step. The model writes code that calls a helper named <var>greedy</var> on <var>n</var>, the count from the problem. The fault is plain. That helper was never defined anywhere, so the name does not exist when the code runs. It is not a helper defined in the wrong place. There is no definition at all until the model writes one.</p>
+    <p>Proximal Policy Optimization (PPO) makes small, limited updates to the policy, the model current way of choosing what to write next, so one batch, a group of examples processed together, cannot wreck it. ReTool keeps that objective and adds one change. Every step is judged given the question, the steps before it, and the code results already seen, so the interpreter feedback sits inside the judgement rather than being added afterwards.</p>
+
+    <div class="eq-card" id="eq-rt-ppo">
+        <div class="eq-what"><b>Equation 2. The ratio for one step, with code results in view.</b> How much more likely the new policy is to write this step than the old policy was.</div>
+        <div class="eq-line eq-active" data-eqline="0">\(\displaystyle \htmlClass{eqt sym-p}{\htmlStyle{color:var(--sym-p)}{r_t}}=\frac{\htmlClass{eqt sym-p}{\htmlStyle{color:var(--sym-p)}{\pi_{\theta}(o_t \mid q, o_{&lt;t}; \mathcal{CI})}}}{\htmlClass{eqt sym-p}{\htmlStyle{color:var(--sym-p)}{\pi_{\theta_{\mathrm{old}}}(o_t \mid q, o_{&lt;t}; \mathcal{CI})}}}\)</div>
+        <div class="eq-why-part eq-active" data-eqline="0" data-part="intuition">Each step is judged against how likely the old policy was to write it, with the code results already in view.</div>
+        <div class="eq-why-part eq-active" data-eqline="0" data-part="mathematics"><var>\(r_t\)</var> is the ratio for this step. <var>\(o_t\)</var> is the step being judged, one token the model writes. A code block is many such steps in a row, and interpreter feedback is never a step the model writes. <var>\(q\)</var> is the question. <var>\(o_{&lt;t}\)</var> is everything written before this step. <var>\(\mathcal{CI}\)</var> is the code interpreter feedback so far. <var>\(\theta\)</var>, read theta, is the set of model parameters being trained, the learned numbers that set how the model writes, so <var>\(\pi_{\theta}\)</var> is the policy with those weights, and <var>\(\pi_{\theta_{\mathrm{old}}}\)</var> is the policy with the older parameters that played the rollout, where the rollout is the whole attempt and a step is one token inside it. Read as a whole, the ratio compares how likely the new policy is to write this step against how likely the old one was, on the same step with the same feedback in view.</div>
+        <div class="eq-why-part eq-active" data-eqline="0" data-part="example">A step that reads an error and rewrites the code is judged given the error message already sitting in the trace.</div>
+        </div>
+    <div class="eq-card" id="eq-rt-objective">
+        <div class="eq-what"><b>Equation 3. The PPO objective with code feedback.</b> The clipped objective, averaged over questions and rollouts.</div>
+        <div class="eq-line eq-active" data-eqline="1">\(\displaystyle \begin{aligned}&amp;\htmlClass{eqt sym-p}{\htmlStyle{color:var(--sym-p)}{\mathcal{J}_{\mathrm{PPO}}(\theta)}}=\mathbb{E}_{(q,a),\,o\sim\pi_{\theta_{\mathrm{old}}}}\big[\\&amp;\min\big(\htmlClass{eqt sym-p}{\htmlStyle{color:var(--sym-p)}{r_t}}\htmlClass{eqt sym-r}{\htmlStyle{color:var(--sym-r)}{\hat{A}_t}},\\&amp;\operatorname{clip}\big(\htmlClass{eqt sym-p}{\htmlStyle{color:var(--sym-p)}{r_t}}, 1-\varepsilon, 1+\varepsilon\big)\htmlClass{eqt sym-r}{\htmlStyle{color:var(--sym-r)}{\hat{A}_t}}\big)\big]\end{aligned}\)</div>
+        <div class="eq-why-part eq-active" data-eqline="1" data-part="intuition">The update pushes helpful steps up, but only so far. Past the clip edge, a step earns no more push.</div>
+        <div class="eq-why-part eq-active" data-eqline="1" data-part="mathematics"><var>\(\mathcal{J}_{\mathrm{PPO}}(\theta)\)</var> is the objective training pushes up, with <var>\(\theta\)</var> the model parameters. <var>\(\hat{A}_t\)</var> is the <strong>advantage</strong> for step <var>\(t\)</var>, the credit term that says how much this step should be pushed up or down. The ReTool paper does not state how that credit term is estimated, so this page claims no estimator for it. <var>\(\operatorname{clip}\)</var> holds the ratio between two edges set by <var>\(\varepsilon\)</var>, epsilon, the clip width, so a helpful step stops earning more push past the edge. <var>\(\mathbb{E}\)</var>, the expectation, averages over question and known answer pairs drawn from the training set and over rollouts sampled from the old policy, as its subscript says. A rollout is the whole attempt, while <var>\(t\)</var> counts steps inside it. The bracket is worked out at each step, and those step terms are gathered across the steps of a rollout before the average is taken. Read as a whole, the objective averages over questions and rollouts, taking the smaller of the plain push and the clipped push at each step.</div>
+        <div class="eq-why-part eq-active" data-eqline="1" data-part="example">On the greedy helper case, the trace that defines the helper and lands the right answer earns the reward. Its steps, including the rewrite after the error, get pushed up, but only as far as the clip allows.</div>
+    </div>
+
+    <h2 id="correction"><span class="secnum">5</span> The correction the reward teaches</h2>
+
+    <p>Nothing in the reward asks for self-correction. It pays for right answers, and correcting broken code is what earns them. The paper reports a trace with no explicit self-correction training data behind it. The model writes code that calls a helper named greedy, reflects that functions need to be defined in the same scope, meaning among the names visible where the code runs, and then writes a revised version that runs. The miniature below keeps that shape without claiming the original lines word for word.</p>
 
     <figure id="fig-2" class="figure mtd-fig"><svg class="mtd-svg" viewBox="0 0 400 330" style="max-width:400px" role="img" aria-label="The code self-correction trace. The model writes code that calls a helper that was never defined, the interpreter returns an error, the model reflects that the helper was never defined, and the rewritten code runs.">
       <rect class="mtd-box" x="40" y="10" width="320" height="52" rx="8"/><text x="200" y="32" text-anchor="middle" style="font-size:13px">Code calls a helper that was</text><text x="200" y="50" text-anchor="middle" style="font-size:13px">never defined</text>
@@ -545,10 +560,10 @@ ol.brefs li { margin-bottom: .6em; }
       <rect class="mtd-box" x="40" y="158" width="320" height="52" rx="8" style="stroke:#7d6608;stroke-width:2px;fill:#fef9e7"/><text class="mtd-gold" x="200" y="180" text-anchor="middle" style="font-size:13px;font-weight:700">The helper needs defining</text><text class="mtd-gold" x="200" y="198" text-anchor="middle" style="font-size:13px">so define it first</text>
       <line class="mtd-s mtd-cgr" x1="200" y1="210" x2="200" y2="224" style="stroke-width:2.5px"/><polygon class="mtd-f mtd-cgr" points="200,232 194,222 206,222"/>
       <rect class="mtd-box" x="40" y="232" width="320" height="52" rx="8" style="stroke:#0e6b59;stroke-width:2px"/><text class="mtd-grn" x="200" y="254" text-anchor="middle" style="font-size:13px;font-weight:700">Rewritten code defines the helper</text><text class="mtd-grn" x="200" y="272" text-anchor="middle" style="font-size:13px">and runs, and the answer follows</text>
-      <text class="mtd-sub" x="200" y="308" text-anchor="middle" style="font-size:12px">The error is the lesson: no worked example taught this.</text>
-    </svg><figcaption class="caption"><span class="fignum">Figure 2.</span> The self-correction trace in four beats, ending with code that runs. No worked example taught the fix.</figcaption></figure>
+      <text class="mtd-sub" x="200" y="308" text-anchor="middle" style="font-size:12px">The error does the teaching here. No worked example taught this fix.</text>
+    </svg><figcaption class="caption"><span class="fignum">Figure 2.</span> The self-correction trace in four stages, ending with code that runs. No worked example taught the fix.</figcaption></figure>
 
-    <p>Figure 2 is worth reading for what changes between the first box and the last. The broken code and the rewritten code solve the same problem. Only one thing is added, the helper definition, and it is added because the error message named exactly what was missing. The error is doing teaching work here that no example did.</p>
+    <p>What changes between the first box and the last in Figure 2 is one added definition. The broken code and the rewritten code solve the same problem. The helper definition is added because the error message named exactly what was missing. The error is doing teaching work here that no example did.</p>
 
     <figure id="fig-3" class="figure tool-fig">
     <div class="demo" id="rtWalk">
@@ -569,82 +584,76 @@ def solve():
       </div>
       <p class="wt-out" id="rtOut" aria-live="polite"></p>
     </div>
-      <figcaption class="caption"><span class="fignum">Figure 3.</span> Step through the trace one beat at a time. Only the current beat is shown, so the fix arrives only after the error has been read.</figcaption>
+      <figcaption class="caption"><span class="fignum">Figure 3.</span> Step through the trace one stage at a time. Only the current stage is shown, so the fix arrives only after the error has been read.</figcaption>
     </figure>
 
-    <p>Stepping through Figure 3, notice that the reward never changes between beats. The broken code, the error and the reflection all sit under the same plus one or minus one that the final answer will earn, the reward from Equation 3. What the steps change is the model, not the reward. Traces that stop at the error earn minus one, and traces that fix the code earn plus one, so the update pushes the policy toward reading errors instead of abandoning broken code.</p>
+    <p>The reward never changes between stages in Figure 3. The broken code, the error and the reflection all sit under the same plus one or minus one that the final answer will earn. What the stages change is the model, not the reward. Traces that stop at the error earn minus one, and traces that fix the code earn plus one, so training pushes the policy toward reading errors instead of abandoning broken code.</p>
 
 
     <figure id="fig-4" class="figure tool-fig">
     <div class="demo" id="rtTool">
-      <p class="rt-tool-note">One problem, two ways. Count the cases that pass the check, first by hand and then with code, and watch where the slip enters.</p>
+      <p class="rt-tool-note">One problem can be counted two ways, by hand and with code.</p>
       <div class="rt-toggle" role="group" aria-label="Solution method">
         <button type="button" id="rtTextBtn" aria-pressed="false">Text only</button>
         <button type="button" id="rtCodeBtn" aria-pressed="true" class="rt-cur">Text plus code</button>
       </div>
       <div class="rt-panel" id="rtTextPanel">
-        <b>Longhand arithmetic</b>
-        <div class="rt-bar" style="width:72%"></div>
-        <div class="rt-bar" style="width:72%"></div>
-        <div class="rt-bar rt-slip" style="width:72%"></div>
-        <div class="rt-bar-lab">Illustrative counts, to make the slip visible. The hand count reaches 7 passing cases, then counts one case twice and writes 8. The red bar is that double count. Bar length means nothing here, only the red bar matters.</div>
-        <div class="rt-bar" style="width:72%"></div>
-        <div class="rt-bar" style="width:72%"></div>
-        <p class="rt-verdict rt-bad">Hand count 8, one too many. The answer follows the slip: wrong.</p>
+        <b>Counting by hand</b>
+        <p class="rt-bar-lab">The hand count reaches 7 passing cases, then counts one case twice and writes 8. That double count is the slip.</p>
+        <p class="rt-verdict rt-bad">The hand count is 8, one too many, so the answer is wrong.</p>
       </div>
       <div class="rt-panel rt-cur" id="rtCodePanel">
         <b>Short checked code</b>
         <div class="rt-code-mini">for case in cases:
     count += check(case)
 print(count)</div>
-        <div class="rt-bar-lab">Three lines of code replace the longhand work. <var>cases</var> is the list of cases to count, and <var>check</var> gives 1 when a case passes and 0 when it does not. The interpreter checks every case.</div>
-        <p class="rt-verdict rt-good">Code count 7, each case checked once. The answer is right.</p>
+        <div class="rt-bar-lab">Three lines of code replace the hand counting. <var>cases</var> is the list of cases to count, and <var>check</var> gives 1 when a case passes and 0 when it does not. The interpreter checks every case.</div>
+        <p class="rt-verdict rt-good">The code count is 7, with each case checked once, so the answer is right.</p>
       </div>
       <p class="wt-out" id="rtToolOut" aria-live="polite"></p>
     </div>
       <figcaption class="caption"><span class="fignum">Figure 4.</span> The same count done two ways. The hand count carries its slip to the answer, while the code count checks every case the same way.</figcaption>
     </figure>
 
-    <p>Figure 4 is that slip with numbers on it. Counting by hand, one case gets counted twice and the total lands one too high, and every step after it inherits the wrong total. Counting with code, the same check runs on each case exactly once, so there is no place for a case to be counted twice. That is the whole reason the loop in Figure 1 hands counting to the sandbox.</p>
+    <p>That slip with numbers on it fills Figure 4. Counting by hand, one case gets counted twice and the total lands one too high. Counting with code, the same check runs on each case exactly once, so there is no place for a case to be counted twice. That is the whole reason the loop in Figure 1 hands counting to the sandbox.</p>
 
-    <h2 id="practice"><span class="secnum">5</span> Cold start, then PPO on a 32B model</h2>
+    <h2 id="practice"><span class="secnum">6</span> Training and evaluation settings</h2>
 
-    <p>Each code block costs one interpreter run, at training and at inference. The sandbox runs code in parallel workers, separate sandbox processes running side by side,, so one slow run does not stall the rest.</p>
+    <p>During reinforcement learning training, an asynchronous sandbox pool runs code in parallel workers, separate sandbox processes running side by side, so one slow run does not stall the rest. That pool is a training setup claim. This page makes no matching claim about answering new problems.</p>
 
-    <p>The training behind this page fine tunes on the cold start data for two epochs, then runs PPO with the interpreter feedback masked from the loss, so the model never learns to write interpreter output itself. The backbone is Qwen2.5-32B-Instruct, the mini batch size is 512, the longest sequence is 16384 tokens, and the KL coefficient is 0.0, so there is no penalty for drifting from a reference model. The training details do not state a value for the clip width, so none is claimed on this page.</p>
+    <p>Cold start fine tuning runs for two epochs, where an epoch is one full pass over the training traces. PPO then runs with the interpreter feedback masked from the loss. The backbone, the starting model the training builds on, is Qwen2.5-32B-Instruct, a model with 32 billion parameters. The mini batch size is 512, meaning 512 examples are processed together in one update group. The longest sequence is 16,384 tokens. The Kullback-Leibler (KL) coefficient is 0.0, so there is no penalty for drifting from a reference model. The optimizer is AdamW, the update rule that adjusts the parameters, with an initial learning rate of <var>\(1 	imes 10^{-6}\)</var>, the starting size of each update. The training details do not state a value for the clip width, so none is claimed on this page. Evaluation samples each problem 32 times at temperature 1.0 and top-p 0.7, settings that control how varied the sampled answers are.</p>
 
-    <p>The official repository is <a href="https://github.com/ReTool-RL/ReTool">github.com/ReTool-RL/ReTool</a>. It carries the evaluation code, the trained weights and the cold-start dataset, and links the training recipe built on <a href="https://github.com/volcengine/verl">verl</a>, an open source reinforcement learning training framework, meaning a library other teams use to run this kind of training, not a folder in the repository.</p>
+    <p>The official repository is <a href="https://github.com/ReTool-RL/ReTool">github.com/ReTool-RL/ReTool</a>. It carries the evaluation code, the trained model files and the cold-start dataset, and links the training recipe built on <a href="https://github.com/volcengine/verl">verl</a>, an open source reinforcement learning training framework, meaning a library other teams use to run this kind of training, not a folder in the repository.</p>
 
-    <h2 id="failures"><span class="secnum">6</span> When code in the loop goes wrong</h2>
+    <h2 id="failures"><span class="secnum">7</span> When code in the loop goes wrong</h2>
 
-    <p>Four failures cover most of what goes wrong. Each one below says how it starts, how you see it, and what fixes it.</p>
+    <p>Four failures cover most of what goes wrong.</p>
 
-    <h3 id="never-fixed"><span class="secnum">6.1</span> Broken code that never gets fixed</h3>
+    <h3 id="never-fixed"><span class="secnum">7.1</span> Broken code that never gets fixed</h3>
 
-    <p>It starts when the reward pays only for the final answer, so nothing in training directly rewards fixing code. You see it when the trace fills with error messages and the answer never lands. To fix it, read the error and rewrite with the helper defined where its name is visible, the correction the reward teaches; a trace that never fixes its code still earns minus one, and the update pushes that whole approach down.</p>
+    <p>The reward pays only for the final answer, so nothing in training directly rewards fixing code. A trace can fill with error messages while the answer never lands. Reading the error and rewriting with the helper defined where its name is visible is the correction the reward teaches. A trace that never fixes its code still earns minus one, and training pushes that whole approach down.</p>
 
-    <h3 id="code-everywhere"><span class="secnum">6.2</span> Code for steps words could carry</h3>
+    <h3 id="code-everywhere"><span class="secnum">7.2</span> Code for steps words could carry</h3>
 
-    <p>It starts once code works, because code becomes the easy path for every step. You see it in traces full of trivial code blocks, each costing a sandbox run. The taught reward does not fix this on its own. It pays plus one for a right answer however much code the trace used, and it carries no term for length or for the cost of a sandbox run, so a trace full of trivial code that lands right earns exactly what a lean trace earns. Reserving code for steps where checking matters, such as calculation, enumeration and verification, has to come from outside this reward, such as a limit on code blocks per trace or a cost charged for each run.</p>
+    <p>Once code works, code can become the easy path for every step. Traces fill with small code blocks, each costing a sandbox run. The taught reward does not fix this on its own. It pays plus one for a right answer however much code the trace used, with no term for length or sandbox cost, so a trace full of small blocks that lands right earns what a lean trace earns. Reserving code for steps where checking matters, such as calculation, counting through cases, and verification, has to come from outside this reward, such as a limit on code blocks per trace or a cost charged for each run.</p>
 
-    <h3 id="copied-output"><span class="secnum">6.3</span> Interpreter output mistaken for reasoning</h3>
+    <h3 id="copied-output"><span class="secnum">7.3</span> Interpreter output mistaken for reasoning</h3>
 
-    <p>It starts when interpreter text sits inside the trace next to the model&rsquo;s own words. You see it when the model quotes an output as if it derived it, or tries to write interpreter-style text itself. To fix it, mask interpreter tokens from the loss, so training never teaches the model to produce them.</p>
+    <p>Interpreter text sits inside the trace next to the model own words. The model can quote an output as if it derived it, or try to write interpreter style text itself. Masking interpreter tokens from the loss stops training from teaching the model to produce them.</p>
 
-    <h3 id="bad-habits"><span class="secnum">6.4</span> A cold start that teaches bad habits</h3>
+    <h3 id="bad-habits"><span class="secnum">7.4</span> A cold start that teaches bad habits</h3>
 
-    <p>It starts when the synthetic traces are transformed text reasoning, so a slip in the source becomes a trace the model copies. You see it when the model copies the pattern, code included, without checking what the code does. What fixes it is the two-stage verification, format then answer, dropping every trace whose final answer is wrong.</p>
+    <p>The cold start traces are synthetic, meaning built by transforming text reasoning traces rather than written as code traces from the start. A slip in the source can become a trace the model copies, code included, without checking what the code does. The two stage verification, format then answer, dropping every trace whose final answer is wrong, is the guard the builders use.</p>
 
-    <h2 id="what-next"><span class="secnum">7</span> Tool use with no worked examples</h2>
+    <h2 id="what-next"><span class="secnum">8</span> Tool use with no worked examples</h2>
 
-    <p>ReTool teaches tool use by starting from worked examples and rewarding only the final answer. The next page drops the worked examples entirely: <a href="torl.html">ToRL: Discovering Tool Use by Reward Alone</a> trains straight from a base model and lets the model discover code use with no teacher at all.</p>
+    <p>ReTool teaches tool use by starting from worked examples and rewarding only the final answer. The next page drops the worked examples entirely. <a href="torl.html">ToRL: Discovering Tool Use by Reward Alone</a> trains straight from a base model and lets the model discover code use with no teacher at all.</p>
 
-    <h2 id="references"><span class="secnum">8</span> References</h2>
+    <h2 id="references"><span class="secnum">9</span> References</h2>
 
     <ol class="brefs">
-        <li>ReTool: Reinforcement Learning for Strategic Tool Use in LLMs. <a href="https://arxiv.org/abs/2504.11536">arXiv:2504.11536</a> (v2).</li>
+        <li>Feng, Huang, Qu, Zhang, Qin, Zhong, Jiang, Chi and Zhong. ReTool, Reinforcement Learning for Strategic Tool Use in LLMs. <a href="https://arxiv.org/abs/2504.11536">arXiv:2504.11536</a> (v2).</li>
         <li>Schulman, J. et al. Proximal Policy Optimization Algorithms. <a href="https://arxiv.org/abs/1707.06347">arXiv:1707.06347</a>.</li>
-        <li>Zhang, G. et al. The Landscape of Agentic Reinforcement Learning for LLMs: A Survey. <a href="https://arxiv.org/abs/2509.02547">arXiv:2509.02547</a> (v5).</li>
         <li>The official ReTool repository. <a href="https://github.com/ReTool-RL/ReTool">github.com/ReTool-RL/ReTool</a>. Evaluation code, trained weights and cold-start dataset; training recipe built on the verl reinforcement learning framework.</li>
     </ol>
 
@@ -766,8 +775,8 @@ print(count)</div>
     /* Text against code toggle (Figure 4): the same problem, two ways. */
     (function () {
       var NOTES = [
-        'Text only: the longhand work slips once, and the answer follows the slip.',
-        'Text plus code: three lines of code, checked by the interpreter, and the answer lands right.'
+        'Counting by hand slips once, and the answer follows the slip.',
+        'Three lines of code, checked by the interpreter, and the answer lands right.'
       ];
       var cur = 1;
       var out = document.getElementById('rtToolOut');

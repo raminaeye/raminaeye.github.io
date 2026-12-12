@@ -407,6 +407,21 @@ ol.brefs li { margin-bottom: .6em; }
 .tf-call-text{font-size:.9rem;color:#3d4a54;margin:.15rem 0 .4rem;line-height:1.5}
 @media (max-width:480px){.tf-call-row{padding:.35rem 0}.tf-call-text{font-size:.85rem;line-height:1.4;margin:.1rem 0 .25rem}.tf-tool-note{font-size:.87rem;line-height:1.45}.tf-tool-lab{margin:.45rem 0 .2rem}}
 </style>
+
+<style>
+/* fixwave4 page overrides */
+body figure figcaption{margin-top:16px}
+@media (min-width:700px){body figure svg{width:min(660px,100%);max-width:min(660px,100%)!important;height:auto}}
+@media (max-width:480px){body pre{font-size:.8em}body .eq-card{padding:.8rem .85rem}}
+body pre{overflow-x:auto}
+.tf-stages{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;padding-bottom:2px}
+.tf-stage{white-space:nowrap;font-size:.66rem;padding:.15rem .35rem}
+.tf-track{overflow:visible}
+.tf-ticks{position:relative;height:1.1em;font-size:.75rem;color:#52616b;margin:0 .2rem .2rem}
+.tf-ticks span{position:absolute;transform:translateX(-50%)}
+.tf-axis{display:flex;justify-content:space-between;font-size:.75rem;color:#52616b;margin:.2rem 0 0}
+@media (max-width:480px){.tf-call-row{padding:.3rem 0}.tf-tool-note{font-size:.85rem;line-height:1.4}.tf-call-text{font-size:.8rem;line-height:1.3}.tf-tool-lab{margin:.35rem 0 .15rem}.tf-ticks{height:.95em}}
+</style>
 </head>
 <body>
         <nav class="topnav" aria-label="Site">
@@ -439,14 +454,14 @@ ol.brefs li { margin-bottom: .6em; }
     <!-- prev-next: generator pending -->
     <h1>Toolformer: A Model That Teaches Itself to Use Tools</h1>
     <p class="dek">A tool call is kept only when its answer makes the next words easier to predict.</p>
-    <nav class="prereq" aria-label="Before you start"><span class="prereq-label">Before you start</span><a class="prereq-chip" href="crossentropy-loss.html#categorical-ce" title="Cross-Entropy Loss, section 2" aria-label="Cross-Entropy Loss, for the loss the filter compares">Cross-Entropy Loss, for the filter loss</a><a class="prereq-chip" href="decoding.html#generate-loop" title="Decoding, section 3" aria-label="Decoding, for how the model writes and pauses at a marker">Decoding, for writing and pausing</a></nav>
+    <nav class="prereq" aria-label="Before you start"><span class="prereq-label">Before you start</span><a class="prereq-chip" href="crossentropy-loss.html#categorical-ce" title="Cross-Entropy Loss, section 2" aria-label="Cross-Entropy Loss, for the loss the filter compares">Read Cross-Entropy Loss first for the filter loss</a><a class="prereq-chip" href="decoding.html#generate-loop" title="Decoding, section 3" aria-label="Decoding, for how the model writes and pauses at a marker">Read Decoding first for writing and pausing</a></nav>
 
     <p class="tabs-label">On this page</p>
     <div class="tab-strip">
         <a class="tab-link" href="#does-not-know"><span class="secnum">1</span> The model does not know when a tool would help</a>
         <a class="tab-link" href="#propose"><span class="secnum">2</span> Propose, execute, keep what helps</a>
         <a class="tab-link" href="#filter"><span class="secnum">3</span> The loss filter</a>
-        <a class="tab-link" href="#practice"><span class="secnum">4</span> GPT-J, CCNet text, one fine tune</a>
+        <a class="tab-link" href="#practice"><span class="secnum">4</span> Training the augmented text</a>
         <a class="tab-link" href="#failures"><span class="secnum">5</span> When kept calls still fail</a>
         <a class="tab-link" href="#what-next"><span class="secnum">6</span> Routing to separate experts</a>
         <a class="tab-link" href="#references"><span class="secnum">7</span> References</a>
@@ -454,15 +469,15 @@ ol.brefs li { margin-bottom: .6em; }
 
     <h2 id="does-not-know"><span class="secnum">1</span> The model does not know when a tool would help</h2>
 
-    <p>Ask a language model for a fact it never saw, and it answers from memory anyway. Ask it to add, and it can slip a digit. Ask it what day it is, and it has no way to know. A search engine, a calculator and a calendar would fix all three, but the model has no idea when to reach for one.</p>
+    <p>A language model asked for a fact it never saw answers from memory anyway. Adding numbers, it can slip a digit. Asked what day it is, it has no way to know. A search engine, a calculator and a calendar would fix all three, but the model has no idea when to reach for one.</p>
 
-    <p><a href="react.html">ReAct</a> hands the model its tools through the prompt: a few full traces show when to search and what to do with the answer. Toolformer takes the other road. It teaches the model to call tools by fine tuning, so the choice lives in the weights and not in the prompt. No human labels the right moments. The model finds them itself, by checking which calls make the next words easier to predict.</p>
+    <p><a href="react.html">ReAct</a> hands the model its tools through the prompt. A few full traces show when to search and what to do with the answer. Toolformer takes the other road. It teaches the model to call tools by fine tuning, meaning training the ready model further on new text, so the choice becomes part of how the model writes rather than part of the prompt. No human labels the right moments. The model finds them itself, by checking which calls make the next words easier to predict. That check uses loss, a score for how badly the model predicts the true next words, where lower is better.</p>
 
-    <p>Training is a one-time fine tune on text the model augmented itself. At inference the model calls tools as it writes, at most one call per passage, with no state carried between passages. The passage is the unit. The model writes, calls, reads the answer, and keeps writing. Training text is different, because a passage there can carry several kept calls, as section 3.3 shows.</p>
+    <p>Training fine tunes the model on text the model augmented itself, meaning text with kept calls written back into it. While the model answers a new input, it calls tools as it writes, at most one call per input in the paper decoding setup. Training text is different, because a passage there can carry several kept calls, as the write back section shows.</p>
 
     <h2 id="propose"><span class="secnum">2</span> Propose, execute, keep what helps</h2>
 
-    <p>Figure 1 is the whole pipeline on the Nile passage this page holds. Plain text about the Nile goes in at the top. A question answering call is proposed where the length belongs, the tool answers it, and the filter keeps it only if that answer makes the following words easier to predict. The kept call is written back into the passage, and the model fine tunes on that augmented text.</p>
+    <p>The whole pipeline on the Nile passage this page holds fills Figure 1. A pipeline here is a fixed chain of steps, each feeding the next. Plain text about the Nile goes in at the top. A question answering call is proposed where the length belongs, the tool answers it, and the filter keeps it only if that answer makes the following words easier to predict. The kept call is written back into the passage, and the model fine tunes on that augmented text.</p>
 
         <figure id="fig-1" class="figure mtd-fig"><svg class="mtd-svg" viewBox="0 0 400 400" style="max-width:360px" role="img" aria-label="The pipeline, top to bottom. Plain text goes in. The model proposes calls, each tool runs and answers, only the calls that cut the loss are kept, the kept calls are written back into the text, and the model fine tunes on the new text.">
       <rect class="mtd-box" x="70" y="10" width="260" height="46" rx="8" style="stroke:#2471a3;stroke-width:2px"/><text class="mtd-t1" x="200" y="28" text-anchor="middle" style="font-size:15px;font-weight:700">Plain text</text><text class="mtd-sub" x="200" y="46" text-anchor="middle" style="font-size:12px">a passage from the dataset</text>
@@ -478,18 +493,18 @@ ol.brefs li { margin-bottom: .6em; }
       <rect class="mtd-box" x="70" y="360" width="260" height="30" rx="8" style="stroke:#2471a3;stroke-width:2px"/><text class="mtd-t1" x="200" y="380" text-anchor="middle" style="font-size:15px;font-weight:700">Fine tune the model</text>
     </svg><figcaption class="caption"><span class="fignum">Figure 1.</span> Plain text goes in. The model proposes calls, runs them, keeps the ones that help, and writes them back for fine tuning.</figcaption></figure>
 
-    <p>Figure 1 shows the whole pipeline at a glance, from plain text in to a fine tuned model out. Six boxes run top to bottom: plain text, propose calls, execute calls, keep what helps, augmented text, and fine tune the model, each arrow carrying the text to the next box. A passage about the Nile goes in plain and comes out with its question answering call written in, ready for fine tuning.</p>
+    <p>Six boxes run top to bottom in Figure 1. Plain text goes in first. The model proposes calls, each tool runs and answers, and the filter keeps what helps. Kept calls are written back into the text, and the model fine tunes on that text. A passage about the Nile goes in plain and comes out with its question answering call written in, ready for fine tuning.</p>
 
     <h3 id="tools"><span class="secnum">2.1</span> The five tools</h3>
 
     <p>Five tools cover the gaps a language model cannot close on its own, and they are the cast for everything after this. Each takes text in and returns text out. When calls are proposed, each tool gets its own prompt with a handful of demonstrations for that tool, so the prompt does say which tool is being proposed. The question answering tool is the one that runs on the Nile passage. The other four work the same way on other gaps, a search term, a sum, the date and a phrase to translate.</p>
 
     <ul>
-        <li><strong>Question answering.</strong> Takes a question and returns a short answer. Ask it "Where was the Knights of Columbus founded?" and it comes back with "New Haven, Connecticut".</li>
-        <li><strong>Wikipedia search.</strong> Takes a search term and returns short snippets from Wikipedia. Give it "Fishing Reel Types" and it returns a passage about spin fishing.</li>
-        <li><strong>Calculator.</strong> Takes arithmetic in the four basic operations and returns the result, rounded to two decimal places. Give it "27 + 4 * 2" and it returns "35".</li>
-        <li><strong>Calendar.</strong> Takes no input and returns the current date. It answers "Today is Monday, January 30, 2023."</li>
-        <li><strong>Translation.</strong> Takes a phrase in any language and returns it in English. Give it "s&ucirc;ret&eacute; nucl&eacute;aire" and it returns "nuclear safety".</li>
+      <li>The <strong>question answering</strong> tool takes a question and returns a short answer. Asked where the Knights of Columbus was founded, it returns New Haven, Connecticut. This is the tool that runs on the Nile passage.</li>
+      <li>The <strong>Wikipedia search</strong> tool takes a search term and returns short snippets from Wikipedia.</li>
+      <li>The <strong>calculator</strong> tool takes arithmetic in the four basic operations and returns the result rounded to two decimal places.</li>
+      <li>The <strong>calendar</strong> tool takes no input and returns the current date.</li>
+      <li>The <strong>translation</strong> tool takes a phrase in any language and returns it in English.</li>
     </ul>
 
     <p>The tools differ in what they know, not in how they are called. The same marker form, taught next, wraps every one of them, so the model learns one shape for all five.</p>
@@ -498,13 +513,13 @@ ol.brefs li { margin-bottom: .6em; }
 
     <p>One passage runs through every card on this page. It states the length of the Nile, a fact the model may not know, and the question answering tool, QA for short, is the tool that can supply it. In plain form the passage reads as follows. The Nile has an approximate length of 6,853 kilometers, the White Nile being its main source. The call the model learns to insert asks for that length just before the words that state it.
 
-    <p>An <strong>API call</strong> is a request to a tool, written as text inside the passage. API is short for application programming interface, a fixed way for one program to ask another program for something and get an answer back. A <strong>tool</strong> is a program outside the model: a search engine, a calculator, a calendar. The call names the tool and gives it an input, and two markers say where the call starts and ends, so the model can write calls as part of ordinary text.</p>
+    <p>An <strong>API call</strong> is a request to a tool, written as text inside the passage. API is short for application programming interface, a fixed way for one program to ask another program for something and get an answer back. A <strong>tool</strong> is a program outside the model, such as a search engine, a calculator or a calendar. The call names the tool and gives it an input, and two markers say where the call starts and ends, so the model can write calls as part of ordinary text.</p>
 
     <div class="eq-card" id="tfMarkerEq">
         <div class="eq-what"><b>Equation 1. The API marker form.</b> Before the model can propose a call on the Nile passage, it needs one written shape for every call.</div>
         <div class="eq-line eq-active" data-eqline="0"><span class="eq-ln">1</span>\(\displaystyle \htmlClass{eqt}{\htmlStyle{color:#2471a3}{e(c)}} = \texttt{&lt;API&gt;} \, \htmlClass{eqt}{\htmlStyle{color:#8e44ad}{a_{c}}} \texttt{(} \htmlClass{eqt}{\htmlStyle{color:#0e6b59}{i_{c}}} \texttt{)} \, \texttt{&lt;/API&gt;} \)</div>
         <div class="eq-why-part eq-active" data-eqline="0" data-part="intuition">A call has to look the same every time, so the model can spot one inside ordinary text and write one itself.</div>
-        <div class="eq-why-part eq-active" data-eqline="0" data-part="mathematics">\(\htmlStyle{color:#2471a3}{e(c)}\) is the call \(c\) written out as text. \(\htmlStyle{color:#8e44ad}{a_{c}}\) is the tool name, like QA, the question answering tool, or Calculator. \(\htmlStyle{color:#0e6b59}{i_{c}}\) is the input handed to that tool. The markers are written as ordinary token sequences, plain text the model already knows how to write, so no new tokens join the vocabulary. Read as a whole, a call written as text is its marker, its tool name and input, and its closing marker.</div>
+        <div class="eq-why-part eq-active" data-eqline="0" data-part="mathematics">\(\htmlStyle{color:#2471a3}{e(c)}\) is the call \(c\) written out as text. \(\htmlStyle{color:#8e44ad}{a_{c}}\) is the tool name, like QA, the question answering tool, or Calculator. \(\htmlStyle{color:#0e6b59}{i_{c}}\) is the input handed to that tool. The markers on this page are a readable stand-in. The paper writes a call between bracket tokens, an opening bracket and a closing bracket the model already knows, with an arrow token before the result, so no new tokens join the vocabulary. A vocabulary here is the set of tokens the model can write. Read as a whole, a call written as text is its marker, its tool name and input, and its closing marker.</div>
         <div class="eq-why-part eq-active" data-eqline="0" data-part="example">In the Nile passage the call asks the question answering tool for the length of the Nile, so the model can write the length instead of guessing it.</div>
     </div>
 
@@ -514,15 +529,15 @@ ol.brefs li { margin-bottom: .6em; }
         <div class="eq-what"><b>Equation 2. The call plus result form.</b> Once the Nile call is proposed, its answer has to join it, so the model reads the question and the answer together.</div>
         <div class="eq-line eq-active" data-eqline="0"><span class="eq-ln">1</span>\(\displaystyle \htmlClass{eqt}{\htmlStyle{color:#2471a3}{e(c, r)}} = \texttt{&lt;API&gt;} \, \htmlClass{eqt}{\htmlStyle{color:#8e44ad}{a_{c}}} \texttt{(} \htmlClass{eqt}{\htmlStyle{color:#0e6b59}{i_{c}}} \texttt{)} \rightarrow \htmlClass{eqt}{\htmlStyle{color:#a04000}{r}} \, \texttt{&lt;/API&gt;} \)</div>
         <div class="eq-why-part eq-active" data-eqline="0" data-part="intuition">Putting the result after the arrow lets the model continue from the fact itself, instead of having to guess it from the question.</div>
-        <div class="eq-why-part eq-active" data-eqline="0" data-part="mathematics">\(\htmlStyle{color:#2471a3}{e(c, r)}\) is the call with its result written out as text. \(\htmlStyle{color:#a04000}{r}\) is the result the tool returned, as text. The arrow tells the model an answer goes here. At inference the model writes up to the arrow, waits for the tool, and the answer is pasted in. Read as a whole, the line is one call with its result written after the arrow, inside the markers.</div>
+        <div class="eq-why-part eq-active" data-eqline="0" data-part="mathematics">\(\htmlStyle{color:#2471a3}{e(c, r)}\) is the call with its result written out as text, built from the same tool name and input as the call without the result. \(\htmlStyle{color:#a04000}{r}\) is the result the tool returned, as text. The arrow tells the model an answer goes here. While answering, the model writes up to the arrow and waits for the tool. The system pastes the answer in after the arrow. Read as a whole, the line is one call with its result written after the arrow, inside the markers.</div>
         <div class="eq-why-part eq-active" data-eqline="0" data-part="example">In the Nile passage the call carries the length the tool returned, so the words that follow can state it.</div>
     </div>
 
-    <p>That is the whole marker story, and it stays the same everywhere on this page. The markers are plain token sequences, the vocabulary stays untouched, and the arrow is written as two plain characters in real text.</p>
+    <p>That is the whole marker story, and it stays the same everywhere on this page. In real text the call sits between bracket tokens with an arrow token before the result. The angle bracket form on this page only makes the markers easy to spot while reading.</p>
 
     <h3 id="where-call"><span class="secnum">2.3</span> The model proposes where a call might start</h3>
 
-    <p>Given a passage, the model first asks itself where a call might belong. The plain passages come from a subset of CCNet, a large collection of web text. For each tool, a prompt shows a handful of annotated examples for that tool. One annotated example is ordinary text with a call already written into it, in the marker form from Equation 1, such as a sentence about a river with a question answering call and its answer sitting before the length. The model scores every position in the new passage by the chance it would start a call there. A position is a token position, one step in the text the model writes. Positions above a sampling threshold are kept, up to a cap, and the model samples candidate calls at each one. The sampling threshold is a cutoff on that chance of starting a call, so only positions the model already finds promising get a proposed call.</p>
+    <p>Given a passage, the model first asks itself where a call might belong. The plain passages come from part of CCNet, a large collection of web text. For each tool, a prompt shows a handful of annotated examples for that tool. Annotated means the call is already written into ordinary text, in the marker form from Equation 1, such as a sentence about a river with a question answering call and its answer sitting before the length. The model scores every position in the new passage by the chance it would start a call there. A position is a token position, one step in the text the model writes. The sampling threshold is a cutoff on that chance, set at 0.05 in the main setup, so only promising positions get a proposed call. The model keeps the five highest scoring positions and samples up to five candidate calls at each one. This sampling threshold decides where calls are proposed. A different threshold, the filtering threshold, later decides which proposed calls are kept.</p>
 
     <div class="eq-card" id="tfStartEq">
         <div class="eq-what"><b>Equation 3. The chance of starting a call.</b> Proposing starts with spotting the spot in the Nile passage where the length is missing.</div>
@@ -534,7 +549,7 @@ ol.brefs li { margin-bottom: .6em; }
 
     <h3 id="execute"><span class="secnum">2.4</span> Every proposed call runs</h3>
 
-    <p>Proposing is cheap, so the model proposes freely. Every proposed call is then executed for real: the question goes to the answering system, the sum goes to the calculator, the search term goes to the search engine. Each tool returns one text answer. Only after the answers arrive does the filter decide which calls were worth it.</p>
+    <p>Proposing is cheap, so the model proposes freely. Every proposed call is then executed for real. The question goes to the answering system, the sum goes to the calculator, and the search term goes to the search engine. Each tool returns one text answer. Only after the answers arrive does the filter decide which calls were worth it.</p>
 
     
 
@@ -542,30 +557,13 @@ ol.brefs li { margin-bottom: .6em; }
       <div class="tf-passage"><p>The Nile has an approximate length of <span class="tf-call">&lt;API&gt; QA(What is the approximate length of the Nile?) &rarr; 6,853 km &lt;/API&gt;</span> 6,853 kilometers, the White Nile being its main source.</p></div>
     <figcaption class="caption"><span class="fignum">Figure 2.</span> The question answering tool fills in the length before the model writes it.</figcaption></figure>
 
-    <p>Figure 2 shows one call sitting inside its sentence, so the model reads the question and the answer as ordinary text. The blue box holds the call: the marker, the tool name QA, the question about the Nile, an arrow, and the answer, with the sentence continuing after it. The model reads the length from the answer instead of guessing it, and the words after the call state the length.</p>
+    <p>One call sits inside its sentence in Figure 2, so the model reads the question and the answer as ordinary text. The blue box holds the marker, the tool name QA, the question about the Nile, an arrow, and the answer, with the sentence continuing after it. The model reads the length from the answer instead of guessing it, and the words after the call state the length.</p>
 
-    <p class="code-lead">The marker format as text: one call, built as a string and written into the sentence.</p>
-<pre class="cs" data-cs="1-7,8-13"><code class="language-python">question = (
-    "What is the approximate "
-    "length of the Nile?")
-answer = "6,853 km"
-call = ("&lt;API&gt;QA(" + question
-        + ") -&gt; " + answer
-        + "&lt;/API&gt;")
-text = ("The Nile has an "
-        "approximate length of "
-        + call)
-text += (" 6,853 kilometers, "
-         "the White Nile being "
-         "its main source.")</code></pre>
-<ol class="cs-notes">
-  <li><span class="cs-n">1</span>The call is built as one string holding the tool name, the question, the arrow and the answer, in the marker shape taught for calls.</li>
-  <li><span class="cs-n">2</span>The call written into the sentence, where the model reads it as training text.</li>
-</ol>
+    
 
         <h2 id="filter"><span class="secnum">3</span> The loss filter</h2>
 
-    <p>The filter asks one question: did the answer make the next tokens easier to predict? <strong>Loss</strong> here is cross-entropy loss, taught in <a href="crossentropy-loss.html#categorical-ce">Cross-Entropy Loss</a>: a score for how badly the model predicts the true next tokens, lower when the predictions are better. A call is kept only when the answer drops that score by enough.</p>
+    <p>The filter asks whether the answer made the next tokens easier to predict. <strong>Loss</strong> here is cross-entropy loss, taught in <a href="crossentropy-loss.html#categorical-ce">Cross-Entropy Loss</a>. It is a score for how badly the model predicts the true next tokens, lower when the predictions are better. A call is kept only when the answer drops that score by enough.</p>
 
     <h3 id="weighted-loss"><span class="secnum">3.1</span> The loss after a call</h3>
 
@@ -574,44 +572,40 @@ text += (" 6,853 kilometers, "
     <div class="eq-card" id="tfLossEq">
         <div class="eq-what"><b>Equation 4. The weighted loss after a position.</b> The filter needs a score for how much an answer helps, measured on the tokens the answer touches, the tokens that state the Nile length.</div>
         <div class="eq-line eq-active" data-eqline="0"><span class="eq-ln">1</span>\(\displaystyle \htmlClass{eqt}{\htmlStyle{color:#2471a3}{L_{i}(\mathbf{z})}} = -\sum_{j=i}^{n} \htmlClass{eqt}{\htmlStyle{color:#0e6b59}{w_{j-i}}} \cdot \log \htmlClass{eqt}{\htmlStyle{color:#2471a3}{p_{M}}}( \htmlClass{eqt}{\htmlStyle{color:#5d6d7e}{x_{j}}} \mid \mathbf{z}, \htmlClass{eqt}{\htmlStyle{color:#5d6d7e}{x_{1:j-1}}} ) \)</div>
-        <div class="eq-why-part eq-active" data-eqline="0" data-part="intuition">A call earns its keep only if the words after it get easier to predict, so the loss looks at exactly those words.</div>
-        <div class="eq-why-part eq-active" data-eqline="0" data-part="mathematics">\(\htmlStyle{color:#2471a3}{L_{i}(\mathbf{z})}\) is the weighted loss after position \(i\), given the prefix \(\mathbf{z}\). \(n\) is the last passage position, and \(x_{1:j-1}\) is the passage before \(j\). \(\mathbf{z}\) is the prefix, a call or nothing. \(\htmlStyle{color:#5d6d7e}{x_{j}}\) is the token at \(j\). \(\htmlStyle{color:#2471a3}{p_{M}}\) is the model’s chance for it, and the log turns small chances into big surprises. \(\htmlStyle{color:#0e6b59}{w_{j-i}}\) is the weight after the call, fading with distance, with the fading shape set by the distance weights. Read as a whole, the line is a weighted average of how surprised the model is by the tokens after the call, nearby tokens counting most.</div>
+        <div class="eq-why-part eq-active" data-eqline="0" data-part="intuition">A call is worth keeping only if the words after it get easier to predict, so the loss looks at exactly those words.</div>
+        <div class="eq-why-part eq-active" data-eqline="0" data-part="mathematics">\(\htmlStyle{color:#2471a3}{L_{i}(\mathbf{z})}\) is the weighted loss after position \(i\), given the prefix \(\mathbf{z}\). \(n\) is the last passage position, and \(x_{1:j-1}\) is the passage before \(j\). \(\mathbf{z}\) is the prefix, the text placed before the passage words being scored. In this filter the prefix is either a call with its result, a call with an empty result, or nothing at all, and the next cards walk each case. \(\htmlStyle{color:#5d6d7e}{x_{j}}\) is the token at \(j\). \(\htmlStyle{color:#2471a3}{p_{M}}\) is the model’s chance for it, and the log turns a small chance into a large penalty, so a token the model barely expected counts heavily against it. \(\htmlStyle{color:#0e6b59}{w_{j-i}}\) is the weight after the call, fading with distance, with the fading shape set by the distance weights. Read as a whole, the line is a weighted average of how surprised the model is by the tokens after the call, nearby tokens counting most.</div>
         <div class="eq-why-part eq-active" data-eqline="0" data-part="example">In the Nile passage the loss is measured over the words after the call, so the answer about the length is judged on the words it helps write.</div>
     </div>
 
-    <p>The weights fade with distance. A token right after the call counts fully. Each step further out counts less, and five tokens out it counts for nothing. Dividing by the sum of all the weights makes them add to one.</p>
+    <p>The weights fade with distance. A token right after the call carries the largest share. Each step further out carries less, and five tokens out it carries nothing. Dividing by the sum of all the raw weights makes the shares add to one.</p>
 
     <div class="eq-card" id="tfWeightEq">
         <div class="eq-what"><b>Equation 5. The distance fading weights.</b> Not every word after a call shows whether the answer helped, so the score has to weigh nearby words most. The words right after a river length matter more than words far beyond it.</div>
         <div class="eq-line eq-active" data-eqline="0"><span class="eq-ln">1</span>\(\displaystyle \htmlClass{eqt}{\htmlStyle{color:#0e6b59}{w_{t}}} = \frac{\htmlClass{eqt}{\htmlStyle{color:#0e6b59}{\tilde{w}_{t}}}}{\sum_{s \in \mathbb{N}} \htmlClass{eqt}{\htmlStyle{color:#0e6b59}{\tilde{w}_{s}}}} \quad \text{with} \quad \htmlClass{eqt}{\htmlStyle{color:#0e6b59}{\tilde{w}_{t}}} = \max(0, 1 - 0.2 \cdot t) \)</div>
         <div class="eq-why-part eq-active" data-eqline="0" data-part="intuition">Words far from the call say little about whether the answer helped, so their weight fades to nothing.</div>
-        <div class="eq-why-part eq-active" data-eqline="0" data-part="mathematics">\(\htmlStyle{color:#0e6b59}{w_{t}}\) is the weight on a word \(t\) places after it. The raw weight starts at 1 and falls 0.2 each step, and the max with 0 keeps it above nothing. The sum runs over every distance, but the max cuts raw weights to zero from five places out. Dividing by their sum makes every weight a share of one whole. Read as a whole, each weight is its raw weight as a share of all raw weights.</div>
-        <div class="eq-why-part eq-active" data-eqline="0" data-part="example">In the Nile passage the word right after the call counts fully, and a word five places out counts for nothing.</div>
+        <div class="eq-why-part eq-active" data-eqline="0" data-part="mathematics">\(\htmlStyle{color:#0e6b59}{w_{t}}\) is the weight on a word \(t\) places after it. The raw weight starts at 1 and falls 0.2 each step, and the max with 0 keeps it above nothing. The set in the denominator sum is the set of distances from the call, starting at the word right after it. The max cuts raw weights to zero from five places out, so only the first few distances carry any share. Dividing by their sum makes every weight a share of one whole. Read as a whole, each weight is its raw weight as a share of all raw weights.</div>
+        <div class="eq-why-part eq-active" data-eqline="0" data-part="example">In the Nile passage the word right after the call carries the largest share of the whole, and a word five places out carries nothing.</div>
     </div>
 
     <h3 id="compare"><span class="secnum">3.2</span> With the answer, against without it</h3>
 
-    <p>One loss is not a verdict. The filter compares two: the loss with the call and its answer, against the better of two losses without it. The better of the two is the fair baseline: no call at all, or the call with its answer left out. A call whose question alone helps, because the question restates the fact, should not get credit for the answer.</p>
+    <p>One loss is not a verdict. The filter compares two losses. One is the loss with the call and its answer. The other is the better of two losses without the answer. That better loss is the fair baseline, taken from no call at all or from the call with its answer left out. A call whose question alone helps, because the question restates the fact, should not get credit for the answer.</p>
 
     <div class="eq-card" id="tfCompareEq">
         <div class="eq-what"><b>Equation 6. The kept against dropped comparison.</b> One loss is not a verdict, so the filter needs a fair baseline to beat. A call that only restates its own question should earn no credit.</div>
         <div class="eq-line eq-active" data-eqline="0"><span class="eq-ln">1</span>\(\displaystyle \htmlClass{eqt}{\htmlStyle{color:#0e6b59}{L_{i}^{+}}} = \htmlClass{eqt}{\htmlStyle{color:#2471a3}{L_{i}}}( \htmlClass{eqt}{\htmlStyle{color:#2471a3}{e(c_{i}, r_{i})}} ) \)</div>
-        <div class="eq-why-part eq-active" data-eqline="0" data-part="intuition">The loss with the answer is the score the call has to beat the baseline with, so this line sets up the comparison.</div>
-        <div class="eq-why-part eq-active" data-eqline="0" data-part="mathematics">\(\htmlStyle{color:#0e6b59}{L_{i}^{+}}\) is the weighted loss when the model is given the call and the result as its prefix. \(\htmlStyle{color:#2471a3}{L_{i}}\) is the weighted loss, measured here with the call and its answer in front. A small value means the answer made the next words easy to predict.</div>
+        <div class="eq-why-part eq-active" data-eqline="0" data-part="intuition">The loss with the answer should come out lower than the baseline, so this line sets up the side of the comparison the answer has to win.</div>
+        <div class="eq-why-part eq-active" data-eqline="0" data-part="mathematics">\(\htmlStyle{color:#0e6b59}{L_{i}^{+}}\) is the weighted loss when the model is given the call and the result as its prefix. \(\htmlStyle{color:#2471a3}{L_{i}}\) is the weighted loss, measured here with the call and its answer in front. A small value means the answer made the next words easy to predict. The prefix inside it is the written call for position \(i\) together with its result, so the model reads the question and the answer before the words being scored.</div>
         <div class="eq-why-part eq-active" data-eqline="0" data-part="example">In the Nile passage this loss is low, since the answer gives the model the length it is about to write.</div>
-        </div>
-    <div class="eq-card" id="tfBaselineEq">
-        <div class="eq-what"><b>Equation 7. The baseline without the answer.</b> The better of no call at all and the call with its answer left out.</div>
+                <p class="eq-what">The baseline is the better of no call at all and the call with its answer left out.</p>
         <div class="eq-line eq-active" data-eqline="1"><span class="eq-ln">2</span>\(\displaystyle \htmlClass{eqt}{\htmlStyle{color:#a04000}{L_{i}^{-}}} = \min( \htmlClass{eqt}{\htmlStyle{color:#2471a3}{L_{i}}}( \varepsilon ), \htmlClass{eqt}{\htmlStyle{color:#2471a3}{L_{i}}}( \htmlClass{eqt}{\htmlStyle{color:#2471a3}{e(c_{i}, \varepsilon)}} ) ) \)</div>
         <div class="eq-why-part eq-active" data-eqline="1" data-part="intuition">A fair baseline is the best the model can do without the answer, so the call has to beat that, not a weak one.</div>
-        <div class="eq-why-part eq-active" data-eqline="1" data-part="mathematics">\(\htmlStyle{color:#a04000}{L_{i}^{-}}\) is the smaller of the loss with no call at all and the loss with the call but no result. \(\varepsilon\) is the empty sequence, nothing given. The min reads as the smaller of the two. Both use the weighted loss with a different prefix each time, holding the passage and position fixed so only the answer differs.</div>
+        <div class="eq-why-part eq-active" data-eqline="1" data-part="mathematics">\(\htmlStyle{color:#a04000}{L_{i}^{-}}\) is the smaller of the loss with no call at all and the loss with the call but no result. \(\varepsilon\) is the empty sequence, nothing given. The min reads as the smaller of the two. Both use the weighted loss with a different prefix each time, holding the passage and position fixed so only the answer differs. The second prefix is that same written call with an empty result after the arrow, so the question is present and the answer is not.</div>
         <div class="eq-why-part eq-active" data-eqline="1" data-part="example">In the Nile passage the baseline takes the better of no call and the call with no answer, so the question alone gets no credit for the length.</div>
-        </div>
-    <div class="eq-card" id="tfVerdictEq">
-        <div class="eq-what"><b>Equation 8. The verdict.</b> Keep the call only when the loss drop clears that tool&rsquo;s threshold.</div>
+                <p class="eq-what">The verdict keeps the call only when the loss drop clears that tool&rsquo;s threshold.</p>
         <div class="eq-line eq-active" data-eqline="2"><span class="eq-ln">3</span>\(\displaystyle \htmlClass{eqt}{\htmlStyle{color:#0e6b59}{L_{i}^{-}}} - \htmlClass{eqt}{\htmlStyle{color:#0e6b59}{L_{i}^{+}}} \geq \htmlClass{eqt}{\htmlStyle{color:#a04000}{\tau_{f}}} \)</div>
         <div class="eq-why-part eq-active" data-eqline="2" data-part="intuition">Only a call whose answer carries real information is worth keeping, so the verdict needs a clear gap, not a tie.</div>
-        <div class="eq-why-part eq-active" data-eqline="2" data-part="mathematics">\(\htmlStyle{color:#a04000}{\tau_{f}}\) is the filtering threshold, chosen separately for each tool. It is 1.0 for question answering, Wikipedia search and calendar, and 0.5 for calculator and translation, whose calls are rarer. The left side is the drop, the loss without the answer minus the loss with it. A big drop means the next words got much easier once the answer was present. A small drop means the model could already predict the words, and the call is dropped. The threshold slider moves this threshold, and the red mark on each bar shows where the threshold sits. Read as a whole, measure the loss with the answer, take the better loss without it, and keep the call only when the gap clears the threshold.</div>
+        <div class="eq-why-part eq-active" data-eqline="2" data-part="mathematics">\(\htmlStyle{color:#a04000}{\tau_{f}}\) is the filtering threshold, chosen separately for each tool. It is 1.0 for question answering, Wikipedia search and calendar, and 0.5 for calculator and translation, whose calls are rarer. The left side is the drop, the loss without the answer minus the loss with it. A big drop means the next words got much easier once the answer was present. A small drop means the model could already predict the words, and the call is dropped. Read as a whole, measure the loss with the answer, take the better loss without it, and keep the call only when the gap clears the threshold.</div>
         <div class="eq-why-part eq-active" data-eqline="2" data-part="example">In the Nile passage the drop clears the threshold, so the call about the length is kept.</div>
     </div>
 
@@ -636,7 +630,7 @@ text += (" 6,853 kilometers, "
         <div class="tf-bar-row"><span class="tf-bar-lab">Without the call</span><div class="tf-track"><div class="tf-fill tf-fill-off" style="width:82%"></div></div></div>
         <div class="tf-bar-row"><span class="tf-bar-lab">With the call and its answer</span><div class="tf-track"><div class="tf-fill tf-fill-on" style="width:34%"></div></div></div>
       </div>
-      <p class="tf-verdict eq-dim" id="tfWalkVerdict">Kept or dropped: decided at the last step.</p>
+      <p class="tf-verdict eq-dim" id="tfWalkVerdict">The last step decides whether the call is kept or dropped.</p>
       <p class="wt-out" id="tfOut" aria-live="polite"></p>
     </div>
       <figcaption class="caption"><span class="fignum">Figure 3.</span> Step one passage through the pipeline. The full pipeline stays on screen, and the ring marks the step just run.</figcaption>
@@ -648,44 +642,44 @@ text += (" 6,853 kilometers, "
     <figure id="fig-4" class="figure tool-fig">
     <div class="demo" id="tfTool">
       <p class="tf-tool-lab">Filtering threshold <var>\(\tau_{f}\)</var> = <span id="tfTauVal">1.0</span></p>
-      <input type="range" id="tfTau" min="0" max="3" step="0.1" value="1" aria-label="Filtering threshold">
-      <p class="tf-tool-note">Illustrative drops, not measured results. The slider moves one threshold to show what raising it does. In the paper each tool has its own threshold, 1.0 for question answering and calendar here, and 0.5 for translation and calculator.</p>
-      <p class="tf-tool-lab">Four illustrative candidate calls</p>
+      <input type="range" id="tfTau" min="0" max="3" step="0.1" value="1" list="tfTauTicks" aria-label="Filtering threshold"><datalist id="tfTauTicks"><option value="0"></option><option value="0.5"></option><option value="1"></option><option value="2"></option><option value="3"></option></datalist><div class="tf-ticks" aria-hidden="true"><span style="left:0%">0</span><span style="left:16.7%">0.5</span><span style="left:33.3%">1.0</span><span style="left:66.7%">2.0</span><span style="left:100%">3.0</span></div>
+      <p class="tf-tool-note">These drops are illustrative, not measured results. The slider moves one threshold to show what raising it does. In the paper each tool has its own threshold, 1.0 for question answering and calendar here, and 0.5 for translation and calculator.</p>
+      <p class="tf-tool-lab">Four illustrative candidate calls</p><div class="tf-axis"><span>Loss drop 0</span><span>1.0</span><span>2.0</span><span>3.0</span></div>
       <div class="tf-calls" id="tfCalls">
         <div class="tf-call-row" data-drop="2.1">
           <div class="tf-call-head"><span class="tf-call-tool">Question answering</span><span class="tf-call-status kept">Kept</span></div>
-          <p class="tf-call-text">The Nile has an approximate length of &hellip; The call asks for the length, and the answer fills the words that follow.</p>
+          <p class="tf-call-text">The Nile has an approximate length of 6,853 kilometers. The call asks for the length, and the answer fills the words that follow.</p>
           <div class="tf-track"><div class="tf-fill tf-fill-on"></div><div class="tf-mark"></div></div>
         </div>
         <div class="tf-call-row" data-drop="1.4">
           <div class="tf-call-head"><span class="tf-call-tool">Calendar</span><span class="tf-call-status kept">Kept</span></div>
-          <p class="tf-call-text">The shop will be open on Friday &hellip; The calendar call supplies the current date, which the following words depend on.</p>
+          <p class="tf-call-text">The shop will be open on Friday, three days from today. The calendar call supplies the current date, which the following words depend on.</p>
           <div class="tf-track"><div class="tf-fill tf-fill-on"></div><div class="tf-mark"></div></div>
         </div>
         <div class="tf-call-row" data-drop="0.7">
           <div class="tf-call-head"><span class="tf-call-tool">Translation</span><span class="tf-call-status dropped">Dropped</span></div>
-          <p class="tf-call-text">Os Melhores Escolas em Jersey &hellip; The translation call renders this Portuguese line about schools in Jersey into English, but the words after it were already easy to predict.</p>
+          <p class="tf-call-text">Os Melhores Escolas em Jersey, the best schools in Jersey, follow below. The translation call renders the Portuguese line into English, but the words after it were already easy to predict.</p>
           <div class="tf-track"><div class="tf-fill tf-fill-off"></div><div class="tf-mark"></div></div>
         </div>
         <div class="tf-call-row" data-drop="0">
           <div class="tf-call-head"><span class="tf-call-tool">Calculator</span><span class="tf-call-status dropped">Dropped</span></div>
-          <p class="tf-call-text">85 patients (23%) were hospitalised &hellip; The calculator call works out the percentage, but the following words do not need it.</p>
+          <p class="tf-call-text">85 patients (23%) were hospitalised during the study period. The calculator call works out the percentage, but the following words do not need it.</p>
           <div class="tf-track"><div class="tf-fill tf-fill-off"></div><div class="tf-mark"></div></div>
         </div>
       </div>
       <p class="wt-out" id="tfToolOut" aria-live="polite">2 of 4 calls kept.</p>
     </div>
-      <figcaption class="caption"><span class="fignum">Figure 4.</span> Drag the threshold and watch calls appear or disappear. A longer bar means the answer cuts the loss more.</figcaption>
+      <figcaption class="caption"><span class="fignum">Figure 4.</span> Drag the threshold to change which calls are kept. A longer bar means the answer cuts the loss more.</figcaption>
     </figure>
 
-    <p>Figure 4 shows what a filtering threshold does, using illustrative loss drops that are not results from the paper. The slider sets one threshold for the illustration, each call carries a bar for how much its answer cuts the loss, and a red mark shows where the threshold sits on each bar. At the starting value the question answering and calendar calls stay kept while the translation and calculator calls sit dropped. Dropped does not mean the answer was wrong. It means the answer barely cut the loss, so the call taught the model too little to keep. In the paper the threshold differs by tool, so translation and calculator calls are judged against 0.5, not against the 1.0 the slider starts at.</p>
+    <p>What a filtering threshold does fills Figure 4, using illustrative loss drops that are not results from the paper. The slider sets one threshold for the illustration, each call carries a bar for how much its answer cuts the loss, and a red mark shows where the threshold sits on each bar. At the starting value the question answering and calendar calls stay kept while the translation and calculator calls sit dropped. Dropped does not mean the answer was wrong. It means the answer barely cut the loss, so the call taught the model too little to keep. In the paper the threshold differs by tool, so translation and calculator calls are judged against 0.5, not against the 1.0 the slider starts at.</p>
 
     <h3 id="write-back"><span class="secnum">3.3</span> Kept calls are written back</h3>
 
-    <p>The pipeline ends by writing the kept calls back into the passage. Only calls that passed the loss filter above are written in. A training passage can carry several kept calls, one at each kept position. That is training text, built offline. It is different from writing at inference, where the model makes at most one call per passage. The card below is the shape of that finished training text.</p>
+    <p>The pipeline ends by writing the kept calls back into the passage. Only calls that passed the loss filter above are written in. A training passage can carry several kept calls, one at each kept position. That is training text, built before training starts. It differs from writing an answer, where the model makes at most one call per input. The card below is the shape of that finished training text.</p>
 
     <div class="eq-card" id="tfAugEq">
-        <div class="eq-what"><b>Equation 9. The augmented training text.</b> The calls that pass have to end up in the training text, or the model learns nothing from them. A kept call about a river length is written back where the length belongs.</div>
+        <div class="eq-what"><b>Equation 7. The augmented training text.</b> The calls that pass have to end up in the training text, or the model learns nothing from them. A kept call about a river length is written back where the length belongs.</div>
         <div class="eq-line eq-active" data-eqline="0"><span class="eq-ln">1</span>\(\displaystyle \htmlClass{eqt}{\htmlStyle{color:#2471a3}{\mathbf{x}^{*}}} = \htmlClass{eqt}{\htmlStyle{color:#5d6d7e}{x_{1:i-1}}}, \htmlClass{eqt}{\htmlStyle{color:#2471a3}{e(c_{i}, r_{i})}}, \htmlClass{eqt}{\htmlStyle{color:#5d6d7e}{x_{i:n}}} \)</div>
         <div class="eq-why-part eq-active" data-eqline="0" data-part="intuition">Training text has to carry the calls the model should learn, so the kept calls are written back into the passage.</div>
         <div class="eq-why-part eq-active" data-eqline="0" data-part="mathematics">\(\htmlStyle{color:#2471a3}{\mathbf{x}^{*}}\) is the new training text. \(\htmlStyle{color:#5d6d7e}{x_{1:i-1}}\) is everything before position \(i\). \(\htmlStyle{color:#2471a3}{e(c_{i}, r_{i})}\) is the kept call at that position. \(\htmlStyle{color:#5d6d7e}{x_{i:n}}\) is everything from position \(i\) to the end. A passage with several kept calls gets one inserted call at each kept position, and the model fine tunes on this text. Read as a whole, the passage before, the kept call, and the passage after, joined as one training text.</div>
@@ -693,33 +687,49 @@ text += (" 6,853 kilometers, "
     </div>
 
     
-    <h2 id="practice"><span class="secnum">4</span> GPT-J, CCNet text, one fine tune</h2>
+    <p>The filter decision in code is one comparison. This miniature uses illustrative loss values for the Nile call, matching the drop the slider shows.</p>
+<pre class="cs" data-cs="1-4,6-10"><code class="language-python">def keep(loss_without, loss_with, tau):
+    drop = loss_without - loss_with
+    return drop &gt;= tau
 
-    <p>The base model is GPT-J, a 6.7B parameter language model, and the plain text is a subset of CCNet. Proposing uses a sampling threshold of 0.05, keeps up to 5 positions per passage, and samples up to 5 candidate calls at each position. For calculator and translation, whose calls are rarer, the sampling threshold is 0, up to 20 positions are kept, and up to 10 calls are sampled at each. Training is then one fine tune pass over the augmented text, with a batch of 128 passages, a group of examples processed together, and a learning rate of <var>\(1 \times 10^{-5}\)</var> with linear warmup, meaning the learning rate starts near zero and rises steadily to its full value over the first tenth of training.</p>
+# Nile question answering call.
+# tau is 1.0 for this tool.
+loss_without = 3.4
+loss_with = 1.3
+print(keep(loss_without, loss_with, 1.0))
+# True, so the call is written back.</code></pre>
+<ol class="cs-notes">
+  <li><span class="cs-n">1</span>The drop is the loss without the answer minus the loss with it. The call is kept only when that drop reaches the filtering threshold <var>tau</var> for its tool.</li>
+  <li><span class="cs-n">2</span>The Nile call drops the loss by more than its threshold, so the code keeps it and the call is written back into the training text.</li>
+</ol>
 
-    <p>The filtering threshold is 1.0 for question answering, Wikipedia search and calendar, and 0.5 for calculator and translation. Raising it keeps fewer calls, only the ones whose answer cuts the loss the most. Lowering it keeps more, including calls that barely help. At inference each passage costs one model call plus one call to each tool used, and at most one tool call per passage. <a href="decoding.html#generate-loop">Decoding</a> pauses when the model writes the arrow marker, runs the tool, and resumes after the answer. The model may start a call whenever the API marker is among the ten most likely next tokens. Plain greedy decoding, always writing the single most likely next token, would start a call far less often, so the top ten rule makes the model readier to call.</p>
+    <h2 id="practice"><span class="secnum">4</span> Training the augmented text</h2>
+
+    <p>The base model is GPT-J, a language model with 6.7 billion parameters, the learned numbers inside the model that set how it writes. The plain text is part of CCNet. Proposing uses a sampling threshold of 0.05, keeps up to 5 positions per passage, and samples up to 5 candidate calls at each position. For calculator and translation, whose calls are rarer, the sampling threshold is 0, up to 20 positions are kept, and up to 10 calls are sampled at each. Fine tuning then runs for up to 2,000 steps over the augmented text, with up to 25,000 examples per tool. The batch holds 128 passages at a time, a group of examples processed together. The learning rate, the size of each training update, reaches <var>\(1 	imes 10^{-5}\)</var> after linear warmup, meaning it starts near zero and rises steadily to its full value over the first tenth of training. Training is checked every 500 steps, and the best checkpoint, the saved copy of the model at that check, is the one kept.</p>
+
+    <p>While answering, decoding pauses when the model writes the arrow marker. The system runs the tool and resumes writing after the answer, with at most one tool call per input. The model may start a call whenever the opening marker is among the ten most likely next tokens. Plain greedy decoding, always writing the single most likely next token, would start a call far less often, so the top ten rule makes the model readier to call.</p>
 
     <p>There is no official implementation to link here.</p>
 
     <h2 id="failures"><span class="secnum">5</span> When kept calls still fail</h2>
 
-    <p>Three failures cover most of what goes wrong. Each one below says how it starts, how you see it, and what fixes it.</p>
+    <p>Three limits cover most of what goes wrong.</p>
 
     <h3 id="helpful-looking"><span class="secnum">5.1</span> A call that helps the loss but not the reader</h3>
 
-    <p>It starts when the filter only measures the loss, not whether the answer is on topic. You see it when a search returns text about the wrong thing and still passes the filter, so the training text carries a call that teaches nothing. To fix it, raise the threshold, or check a sample of kept calls by hand and drop the ones that add nothing.</p>
+    <p>The filter measures only the loss, not whether the answer is on topic. A search can return text about the wrong thing and still pass, so the training text carries a call whose answer does not help the reader. The paper found that some of that noise is still useful, because it teaches the model not to follow tool results blindly. Raising the threshold would keep fewer such calls, since it keeps only the largest loss drops, but the paper does not test hand checking kept calls as a fix.</p>
 
     <h3 id="no-chain"><span class="secnum">5.2</span> One tool at a time, never a chain</h3>
 
-    <p>It starts when calls for each tool are generated on their own, so the training text holds no example of feeding one answer into the next call. You see it when the model cannot use a search result as a calculator input, or a translation as a search term. This method has no fix for it. Chaining is left to later methods.</p>
+    <p>Calls for each tool are generated on their own, so the training text holds no example of feeding one answer into the next call. The model cannot use a search result as a calculator input, or a translation as a search term. This method has no fix for that. Chaining is left to later methods.</p>
 
     <h3 id="wording"><span class="secnum">5.3</span> The same fact, different words, no call</h3>
 
-    <p>It starts when the model is sensitive to the exact wording when it decides to call. You see it when a rephrased passage gets no call where the original got one, and the fact goes unfilled. To fix it, augment with more varied text, or run the pipeline again on the new text so the new phrasings get their own kept calls.</p>
+    <p>The model can be sensitive to exact wording when it decides to call. A rephrased passage can get no call where the original got one, and the fact goes unfilled. The paper does not test a fix for that sensitivity, so this page names the limit without prescribing one.</p>
 
     <h2 id="what-next"><span class="secnum">6</span> Routing to separate experts</h2>
 
-    <p>Toolformer teaches one model to use its own tools. But some questions need an expert, not a lookup: a sum goes to a calculator, a fact goes to a database, a hard question goes to a specialist model. <a href="mrkl.html">MRKL: Routing Requests to the Right Expert</a> hands each request to the expert that fits it, and the handoff itself is where things break.</p>
+    <p>Toolformer teaches one model to use its own tools. But some questions need an expert, not a lookup. A sum goes to a calculator, a fact goes to a database, and a hard question goes to a specialist model. <a href="mrkl.html">MRKL: Routing Requests to the Right Expert</a> hands each request to the expert that fits it, and the handoff itself is where things break.</p>
 
     <h2 id="references"><span class="secnum">7</span> References</h2>
 
@@ -840,7 +850,7 @@ text += (" 6,853 kilometers, "
         bars.classList.toggle('eq-dim', cur < 3);
         bars.classList.toggle('eq-hl', cur >= 3);
         if (cur < 4) {
-          verdict.innerHTML = 'Kept or dropped: decided at the last step.';
+          verdict.innerHTML = 'The last step decides whether the call is kept or dropped.';
         } else {
           verdict.innerHTML = '<b>Kept.</b> The call stays in the training text.';
         }

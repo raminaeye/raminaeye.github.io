@@ -396,6 +396,15 @@ ol.brefs li { margin-bottom: .6em; }
 .ra-step:nth-child(9) .ra-n{background:#0e6b59}
 .ra-arrow{text-align:center;color:#7f8c8d;font-size:1.1rem;line-height:1.2;margin:.05rem 0}
 </style>
+
+<style>
+/* fixwave4 page overrides */
+body figure figcaption{margin-top:16px}
+@media (min-width:700px){body figure svg{width:min(660px,100%);max-width:min(660px,100%)!important;height:auto}}
+@media (max-width:480px){body pre{font-size:.8em}body .eq-card{padding:.8rem .85rem}}
+body pre{overflow-x:auto}
+#raWalk{min-height:530px}@media (max-width:480px){#raWalk{min-height:615px}}
+</style>
 </head>
 <body>
         <nav class="topnav" aria-label="Site">
@@ -428,16 +437,16 @@ ol.brefs li { margin-bottom: .6em; }
     <!-- prev-next: generator pending -->
     <h1>ReAct: Thinking and Acting in One Loop</h1>
     <p class="dek">Thoughts stop the model guessing from memory and let facts steer the next move.</p>
-    <nav class="prereq" aria-label="Before you start"><span class="prereq-label">Before you start</span><a class="prereq-chip" href="chain-of-thought.html#triple" title="Chain of Thought, section 2" aria-label="Chain of Thought, for the written steps a thought is made of">Chain of Thought, for written steps</a><a class="prereq-chip" href="rl.html#the-loop" title="RL Basics" aria-label="RL Basics, for what a policy is">RL Basics, for what a policy is</a></nav>
+    <nav class="prereq" aria-label="Before you start"><span class="prereq-label">Before you start</span><a class="prereq-chip" href="chain-of-thought.html#triple" title="Chain of Thought, section 2" aria-label="Chain of Thought, for the written steps a thought is made of">Read Chain of Thought first for written steps</a><a class="prereq-chip" href="rl.html#the-loop" title="RL Basics" aria-label="Read Reinforcement Learning Basics first for what a policy is">Read Reinforcement Learning Basics first for what a policy is</a></nav>
 
     <p class="tabs-label">On this page</p>
     <div class="tab-strip">
         <a class="tab-link" href="#guessing"><span class="secnum">1</span> Thinking alone guesses</a>
         <a class="tab-link" href="#loop"><span class="secnum">2</span> One loop for thoughts and actions</a>
         <a class="tab-link" href="#equations"><span class="secnum">3</span> The loop in equations</a>
-        <a class="tab-link" href="#colorado"><span class="secnum">4</span> The Colorado orogeny walk</a>
+        <a class="tab-link" href="#colorado"><span class="secnum">4</span> Thoughts steering the search</a>
         <a class="tab-link" href="#sparse"><span class="secnum">5</span> When thoughts stay sparse</a>
-        <a class="tab-link" href="#practice"><span class="secnum">6</span> Six traces and a Wikipedia API</a>
+        <a class="tab-link" href="#practice"><span class="secnum">6</span> Prompting the loop in practice</a>
         <a class="tab-link" href="#failures"><span class="secnum">7</span> When the loop goes wrong</a>
         <a class="tab-link" href="#what-next"><span class="secnum">8</span> Learning when to call a tool</a>
         <a class="tab-link" href="#references"><span class="secnum">9</span> References</a>
@@ -447,17 +456,17 @@ ol.brefs li { margin-bottom: .6em; }
 
     <p>Ask a language model a question that needs a fact it never saw, and it answers anyway. The chain of thought helps it work through what it knows, but it cannot fetch what it does not know. More steps will not invent a missing fact, and a guess written early carries through to the answer.</p>
 
-    <p>ReAct gives the model a way out of its own memory. Between thoughts it acts: it searches, it looks a fact up, it reads what comes back. Each observation is a new fact from outside the model, and the next thought can build on it instead of on a guess.</p>
+    <p>ReAct, short for reasoning and acting, gives the model a way out of its own memory. Between thoughts it acts. It searches, it looks a fact up, and it reads what comes back. Each observation is a new fact from outside the model, and the next thought can build on it instead of on a guess.</p>
 
-    <p>It runs at inference, one step at a time until the answer. Nothing is trained. The full history of thoughts, actions and observations is the <strong>context</strong> the loop carries, and every new step reads the whole history back. The context is what the agent can see. It is not the full state of the world, which can hold facts no search has brought back yet.</p>
+    <p>It runs while the model answers, one step at a time until the answer. In the main setup on this page you train nothing. The paper also ran separate fine tuning experiments, and those sit outside the prompting setup taught here. The full history of thoughts, actions and observations is the <strong>context</strong> the loop carries, and every new step reads the whole history back. The context is what the agent can see. It is not the full state of the world, which can hold facts no search has brought back yet.</p>
 
     <h2 id="loop"><span class="secnum">2</span> One loop for thoughts and actions</h2>
 
-    <p>The loop has three parts, and they take turns. A thought plans or reads. An action reaches outside. An observation answers.</p>
+    <p>The loop has three parts, and they take turns. A thought plans the next move or reads what came back. An action reaches outside the model. An observation brings back what the outside world returned.</p>
 
     <p>A <strong>thought</strong> is a sentence of reasoning the model writes to itself. It plans the next move, breaks the question apart, or reads an observation and says what follows from it. A thought changes nothing outside the model. It only joins the history, where later steps can use it.</p>
 
-    <p>An <strong>action</strong> is a call to the outside world. The question answering setup has three: <strong>Search</strong>, which returns the opening lines of a page; <strong>Lookup</strong>, which finds a sentence inside a page; and <strong>Finish</strong>, which ends the task with the answer.</p>
+    <p>An <strong>action</strong> is a call to the outside world. The question answering setup has three actions. <strong>Search</strong> returns the first five sentences of a page, or the five closest page names when no page matches. <strong>Lookup</strong> returns the next sentence on that page containing a term, so repeated lookups walk through the matches in order. <strong>Finish</strong> ends the task with the answer.</p>
 
     <p>An <strong>observation</strong> is what comes back after an action. It is text from the outside world, not from the model&rsquo;s memory, such as the lines a search returned or the sentence a lookup found. Apart from the question handed in at the start, observations are the only new facts in the loop. The thoughts and actions in the history are what the model wrote itself.</p>
 
@@ -472,11 +481,11 @@ ol.brefs li { margin-bottom: .6em; }
       <rect class="mtd-box" x="210" y="250" width="170" height="54" rx="8" style="stroke:#2471a3;stroke-width:2px"/><text class="mtd-t1" x="295" y="272" text-anchor="middle" style="font-size:15px;font-weight:700">Finish</text><text class="mtd-sub" x="295" y="291" text-anchor="middle" style="font-size:12px">end with the answer</text>
     </svg><figcaption class="caption"><span class="fignum">Figure 1.</span> One round of the loop. A thought picks the next move, the action reaches outside, and the observation comes back to be read.</figcaption></figure>
 
-    <p>Figure 1 is one round of that loop. A thought picks the next move, the action reaches outside, and the observation comes back to be read by the next thought. On a question that needs a missing fact, the thought names the fact, the action searches for it, and the observation either supplies it or tells the next thought what to search for instead. Finish is the one action with no observation after it, because it ends the task with the answer.</p>
+    <p>One round of that loop fills Figure 1. A thought picks the next move, the action reaches outside, and the observation comes back to be read by the next thought. On a question that needs a missing fact, the thought names the fact, the action searches for it, and the observation either supplies it or tells the next thought what to search for instead. Finish is the one action with no observation after it, because it ends the task with the answer.</p>
 
     <h2 id="equations"><span class="secnum">3</span> The loop in equations</h2>
 
-    <p>Three lines carry the loop, taught in the order they depend on each other. The first says what the choice is picked from. The second says what can be picked at all. The third says how the next step is picked. The thought step is the chain of thought from <a href="chain-of-thought.html">Chain of Thought: Thinking Before Answering</a>, now used as one kind of action.</p>
+    <p>Three lines carry the loop, taught in the order they depend on each other. The policy picks from the whole history. It picks from thoughts and ordinary actions together. Its chances over the next step come from that history. The thought step is the chain of thought from <a href="chain-of-thought.html">Chain of Thought: Thinking Before Answering</a>, now used as one kind of action.</p>
 
     <p>One question runs through all three lines and through the walk after them. An orogeny is an episode of mountain building, and the question asks about one in Colorado. The model gets the question only, with no passages attached, so every fact has to come through Search, Lookup or Finish.</p>
 
@@ -484,14 +493,14 @@ ol.brefs li { margin-bottom: .6em; }
 
     <h3 id="context-history"><span class="secnum">3.1</span> The context is the whole history</h3>
 
-    <p>The context is not a summary and not a state the model compresses. It is the trace itself, every step in order, and it grows by one entry each round. It starts with one entry, the question itself, handed in by the task before anything is searched.</p>
+    <p>The context is not a summary and not a state the model compresses. It is the trace itself, meaning the recorded steps in order, and it grows by one entry each round. It starts with one entry, the question itself, handed in by the task before anything is searched.</p>
 
     <div class="eq-card" id="raContextEq">
         <div class="eq-what"><b>Equation 1. The context as the full history.</b> Everything the policy sees.</div>
         <div class="eq-line eq-active" data-eqline="0">\(\displaystyle \htmlClass{eqt}{\htmlStyle{color:#5d6d7e}{c_{t}}} = ( \htmlClass{eqt}{\htmlStyle{color:#0e6b59}{o_{1}}}, \htmlClass{eqt}{\htmlStyle{color:#2471a3}{a_{1}}}, \dots, \htmlClass{eqt}{\htmlStyle{color:#0e6b59}{o_{t-1}}}, \htmlClass{eqt}{\htmlStyle{color:#2471a3}{a_{t-1}}}, \htmlClass{eqt}{\htmlStyle{color:#0e6b59}{o_{t}}} ) \)</div>
         <div class="eq-why-part eq-active" data-eqline="0" data-part="intuition">The history is the memory of the loop. Nothing is summarised away, so every fact the model fetched is still there to read.</div>
         <div class="eq-why-part eq-active" data-eqline="0" data-part="mathematics"><var>\(c_{t}\)</var> is the context at step <var>\(t\)</var>, the whole history in order. <var>\(o\)</var> is an observation, what the world sent back. <var>\(a\)</var> is an action the model made. The small <var>\(t\)</var> counts steps. The first entries are the earliest. <var>\(o_{1}\)</var> is the question handed in at the start. It sits in the observation slot before any action, the one entry no tool returned. After it come the first action, the next observation, and so on down to <var>\(o_{t}\)</var>, the observation that just arrived. An action here covers a thought too. Read as a whole, the context is the question, then each action and observation in the order they happened, down to the observation that just arrived.</div>
-        <div class="eq-why-part eq-active" data-eqline="0" data-part="example">On the Colorado question, after the lookup the context holds the question, the plan, the search, and the line saying the eastern sector extends into the High Plains, in that order.</div>
+        <div class="eq-why-part eq-active" data-eqline="0" data-part="example">On the Colorado question, after the lookup the context holds every entry so far in order. It holds the question, the thought planning the route, the Search action for Colorado orogeny, the observation that the orogeny was mountain building in Colorado, the thought saying the eastern sector was not mentioned, the Lookup action for that phrase, and the observation that the eastern sector extends into the High Plains. Nothing from those rounds is dropped or summarised.</div>
     </div>
 
     <h3 id="thoughts-actions"><span class="secnum">3.2</span> Thoughts are actions too</h3>
@@ -502,104 +511,45 @@ ol.brefs li { margin-bottom: .6em; }
         <div class="eq-what"><b>Equation 2. The augmented action space.</b> Language joins the ordinary actions.</div>
         <div class="eq-line eq-active" data-eqline="0">\(\displaystyle \htmlClass{eqt}{\htmlStyle{color:#2471a3}{\hat{\mathcal{A}}}} = \htmlClass{eqt}{\htmlStyle{color:#2471a3}{\mathcal{A}}} \cup \htmlClass{eqt}{\htmlStyle{color:#8e44ad}{\mathcal{L}}} \)</div>
         <div class="eq-why-part eq-active" data-eqline="0" data-part="intuition">A thought counts as a move, just like a search. That is what lets one loop both reason and act.</div>
-        <div class="eq-why-part eq-active" data-eqline="0" data-part="mathematics"><var>\(\hat{\mathcal{A}}\)</var>, read A hat, is the augmented space, everything the policy can pick. <var>\(\mathcal{A}\)</var> is the ordinary action space: Search, Lookup, Finish. The cup sign reads union, everything in either side. <var>\(\mathcal{L}\)</var> is the space of language, every sentence the model could write. A thought is an action from <var>\(\mathcal{L}\)</var>: it changes nothing outside, but it joins the context and steers the next pick. Language is open ended, so the model writes the next sentence itself and that writing is the pick. Read as a whole, the augmented space is the ordinary actions together with every sentence the model could write.</div>
+        <div class="eq-why-part eq-active" data-eqline="0" data-part="mathematics"><var>\(\hat{\mathcal{A}}\)</var>, read A hat, is the augmented space, everything the policy can pick. <var>\(\mathcal{A}\)</var> is the ordinary action space holding Search, Lookup and Finish. The cup sign reads union, everything in either side. <var>\(\mathcal{L}\)</var> is the space of language, every sentence the model could write. A thought is an action from <var>\(\mathcal{L}\)</var>. It changes nothing outside, but it joins the context and steers the next pick. Language is open ended, so the model writes the next sentence itself and that writing is the pick. Read as a whole, the augmented space is the ordinary actions together with every sentence the model could write.</div>
         <div class="eq-why-part eq-active" data-eqline="0" data-part="example">On the Colorado question, planning the route to the eastern sector is a thought from the language side, while searching for the High Plains is an ordinary action.</div>
     </div>
 
     <h3 id="policy-picks"><span class="secnum">3.3</span> The policy picks the next step</h3>
 
-    <p>A policy is the agent's rule for choosing a move, taught in <a href="rl.html#the-loop">RL Basics</a>. Here the move is the next thought or the next action, and the situation it is chosen in is the context, the whole history so far. The model itself plays the policy: prompted with the history, it writes the next step.</p>
+    <p>A policy is the agent's rule for choosing a move, taught in <a href="rl.html#the-loop">Reinforcement Learning Basics</a>. Here the move is the next thought or the next action, and the situation it is chosen in is the context, the whole history so far. The model itself plays the policy. Prompted with the history, it writes the next step.</p>
 
     <div class="eq-card" id="raPolicyEq">
         <div class="eq-what"><b>Equation 3. The chances over next steps given the context.</b> How the next step is picked.</div>
         <div class="eq-line eq-active" data-eqline="0">\(\displaystyle \htmlClass{eqt}{\htmlStyle{color:#2471a3}{\pi}} ( \htmlClass{eqt}{\htmlStyle{color:#2471a3}{\hat{a}_{t}}} \mid \htmlClass{eqt}{\htmlStyle{color:#5d6d7e}{c_{t}}} ) \)</div>
         <div class="eq-why-part eq-active" data-eqline="0" data-part="intuition">The model does not follow a fixed script. At each step it picks what to do next from everything that has happened so far.</div>
-        <div class="eq-why-part eq-active" data-eqline="0" data-part="mathematics"><var>\(\pi\)</var> is the policy, the prompted model. <var>\(\hat{a}_{t}\)</var> is the next step at step <var>\(t\)</var>, a thought in words or an ordinary action. The bar reads given. <var>\(c_{t}\)</var> is the context, the full history. There is no equals sign because the line names a spread of chances over possible next steps, and the model writes the step those chances favour. Nothing here is trained. The model&rsquo;s weights stay exactly as they were, and it plays the policy only by continuing the prompt. Read as a whole, the line gives the chances over the next thought or action, given the whole history so far.</div>
+        <div class="eq-why-part eq-active" data-eqline="0" data-part="mathematics"><var>\(\pi\)</var> is the policy, the prompted model. <var>\(\hat{a}_{t}\)</var> is the next step at step <var>\(t\)</var>, a thought in words or an ordinary action. The bar reads given. <var>\(c_{t}\)</var> is the context, the full history. There is no equals sign because the line names a spread of chances over possible next steps, and the model writes the step those chances favour. Nothing here is trained in this setup. The model itself does not change, and it plays the policy only by continuing the prompt. Read as a whole, the line gives the chances over the next thought or action, given the whole history so far.</div>
         <div class="eq-why-part eq-active" data-eqline="0" data-part="example">On the Colorado question, once the lookup has named the High Plains, the chances favour a thought planning that search over finishing with no elevation range yet.</div>
     </div>
 
-    <p class="code-lead">One loop in code, with all three actions. The context grows by a thought, an action and an observation each round, Search and Lookup run against Wikipedia, and Finish returns the answer. It uses the requests library, a widely used Python library for asking a website for data and reading what comes back.</p>
-<pre class="cs" data-cs="1-24,26-41,42-55"><code class="language-python">import requests
+    
 
-page = ""
-def search(query):
-    global page
-    resp = requests.get(
-        "https://en.wikipedia.org"
-        "/w/api.php",
-        params={
-            "action": "query",
-            "prop": "extracts",
-            "explaintext": 1,
-            "titles": query,
-            "format": "json"})
-    pages = resp.json(
-        )["query"]["pages"]
-    page = list(
-        pages.values())[0].get(
-        "extract", "")
-    return page[:400]
+    <h2 id="colorado"><span class="secnum">4</span> Thoughts steering the search</h2>
 
-def lookup(term):
-    for line in page.split(". "):
-        if term.lower() in line.lower():
-            return line
-    return "No match found."
-
-context = question
-answer = ""
-while True:
-    ids = tok(
-        context + "\nThought:",
-        return_tensors="pt").input_ids
-    out = model.generate(
-        ids, max_new_tokens=LIMIT)
-    step = tok.decode(
-        out[0][ids.shape[1]:],
-        skip_special_tokens=True)
-    action = step.split(
-        "Action:")[-1].strip(
-        ).split("\n")[0]
-    arg = action[
-        action.index("[") + 1:
-        action.index("]")]
-    if action.startswith("Finish"):
-        answer = arg
-        break
-    if action.startswith("Lookup"):
-        obs = lookup(arg)
-    else:
-        obs = search(arg)
-    context += "\n" + step
-    context += "\nObservation: " + obs
-print(answer)</code></pre>
-<ol class="cs-notes">
-  <li><span class="cs-n">1</span><var>search</var> asks the Wikipedia API for the page named by the query and returns its opening lines. An API, short for application programming interface, is a fixed way for one program to ask another for something. The full page text is kept in <var>page</var>, so <var>lookup</var> can find the first sentence inside that page that mentions its term. Those are the Search and Lookup actions from the trace.</li>
-  <li><span class="cs-n">2</span>The context starts as <var>question</var>, a placeholder holding the Colorado question. <var>tok</var> is the tokenizer, which turns text into token numbers and back, <var>model</var> is the prompted language model, and <var>LIMIT</var> is a placeholder cap on how much it may write in one step. Only the newly written tokens are decoded into <var>step</var>, so the history is never appended twice.</li>
-  <li><span class="cs-n">3</span>The action is read out of the new step. Finish stores the answer inside its brackets and ends the loop, so the answer is returned and printed. Lookup searches inside the current page, Search fetches a new page, and either observation joins the context for the next round.</li>
-</ol>
-
-    <h2 id="colorado"><span class="secnum">4</span> The Colorado orogeny walk</h2>
-
-    <p>Here is that same Colorado question run through the loop. The prompt shows a few full traces in this shape before the new question, and the trace below is what the loop writes for it, fact by fact.</p>
+    <p>The same Colorado question now runs through the loop. The prompt shows a few full traces in this shape before the new question. The trace below is what the loop writes for it, fact by fact, with each thought sitting above the action it chose.</p>
 
     <div class="ra-q"><b>Question:</b> What is the elevation range for the area that the eastern sector of the Colorado orogeny extends into?</div>
 
     <figure id="fig-2" class="figure mtd-fig">
       <div class="ra-steps">
-        <div class="ra-step"><span class="ra-n">1</span><span><b>Search Colorado orogeny.</b> Mountain building in Colorado, with no eastern sector named.<br><span class="ra-thought">Thought: find the area the eastern sector extends into, then its elevation range.</span></span></div>
+        <div class="ra-step"><span class="ra-n">1</span><span><span class="ra-thought">Thought. Find the area the eastern sector extends into, then its elevation range.</span><br><b>Search Colorado orogeny.</b> Mountain building in Colorado, with no eastern sector named.</span></div>
         <div class="ra-arrow" aria-hidden="true">&darr;</div>
-        <div class="ra-step"><span class="ra-n">2</span><span><b>Lookup eastern sector.</b> It extends into the High Plains.<br><span class="ra-thought">Thought: the page does not name the eastern sector, so look inside it for that phrase.</span></span></div>
+        <div class="ra-step"><span class="ra-n">2</span><span><span class="ra-thought">Thought. The page does not name the eastern sector, so look inside it for that phrase.</span><br><b>Lookup eastern sector.</b> It extends into the High Plains.</span></div>
         <div class="ra-arrow" aria-hidden="true">&darr;</div>
-        <div class="ra-step"><span class="ra-n">3</span><span><b>Search High Plains.</b> Vague: two regions share the name.<br><span class="ra-thought">Thought: the eastern sector extends into the High Plains, so search that name for its range.</span></span></div>
+        <div class="ra-step"><span class="ra-n">3</span><span><span class="ra-thought">Thought. The eastern sector extends into the High Plains, so search that name for its range.</span><br><b>Search High Plains.</b> The result is vague because two regions share the name.</span></div>
         <div class="ra-arrow" aria-hidden="true">&darr;</div>
-        <div class="ra-step"><span class="ra-n">4</span><span><b>Search High Plains (United States).</b> The range is 1,800 to 7,000 ft.<br><span class="ra-thought">Thought: that name covers two regions, so search the United States one instead.</span></span></div>
+        <div class="ra-step"><span class="ra-n">4</span><span><span class="ra-thought">Thought. That name covers two regions, so search the United States one instead.</span><br><b>Search High Plains (United States).</b> The range is 1,800 to 7,000 feet.</span></div>
         <div class="ra-arrow" aria-hidden="true">&darr;</div>
-        <div class="ra-step"><span class="ra-n">5</span><span><b>Finish.</b> The answer is 1,800 to 7,000 ft.<br><span class="ra-thought">Thought: the range is in the last observation, so answer with it.</span></span></div>
+        <div class="ra-step"><span class="ra-n">5</span><span><span class="ra-thought">Thought. The range is in the last observation, so answer with it.</span><br><b>Finish.</b> The answer is 1,800 to 7,000 feet.</span></div>
       </div>
     <figcaption class="caption"><span class="fignum">Figure 2.</span> The trace in five steps. Each step moves the question one fact closer to the answer.</figcaption></figure>
 
-    <p>Figure 2 shows each thought beside the action it chose. The first plans the whole route. The second reads the observation and spots what is missing. The third turns a found fact into the next search. The fourth fixes a search that came back vague. The fifth reads the range off the last observation and finishes. No thought guesses a fact. Each one points at the next lookup, or at the answer once the fact is in hand.</p>
+    <p>Each thought sits above the action it chose, so the steering reads before the result. No thought guesses a fact. Each one points at the next lookup, or at the answer once the fact is in hand.</p>
 
     <figure id="fig-3" class="figure tool-fig">
     <div class="demo" id="raWalk">
@@ -639,7 +589,7 @@ print(answer)</code></pre>
     <div class="eq-card" id="raWalkEq">
         <div class="eq-line eq-active" data-eqline="0">\(\displaystyle \htmlClass{eqt}{\htmlStyle{color:#5d6d7e}{c_{t}}} = ( \htmlClass{eqt}{\htmlStyle{color:#0e6b59}{o_{1}}}, \htmlClass{eqt}{\htmlStyle{color:#2471a3}{a_{1}}}, \dots, \htmlClass{eqt}{\htmlStyle{color:#0e6b59}{o_{t-1}}}, \htmlClass{eqt}{\htmlStyle{color:#2471a3}{a_{t-1}}}, \htmlClass{eqt}{\htmlStyle{color:#0e6b59}{o_{t}}} ) \)</div>
         <div class="eq-why-part eq-active" data-eqline="0" data-part="intuition">At the start, the loop holds only the question. Every fact still has to be fetched.</div>
-        <div class="eq-why-part eq-active" data-eqline="0" data-part="mathematics">The context holds one entry, the question. No thought, action, or observation has joined it yet, so the first pick is made from the question alone.</div>
+        <div class="eq-why-part eq-active" data-eqline="0" data-part="mathematics">The context holds one entry, the question. In the symbols of Equation 1, the context at this step holds only the first observation entry, with no action entries yet. No thought, action, or later observation has joined it, so the first pick is made from the question alone. As rounds run, action and observation entries join in order down to the observation that just arrived.</div>
         <div class="eq-why-part eq-active" data-eqline="0" data-part="example">The elevation question sits in the context with nothing searched yet.</div>
         <div class="eq-why-part" data-eqline="1" data-part="intuition">The first round adds a plan, a search, and the first fact. The loop now has something real to reason from.</div>
         <div class="eq-why-part" data-eqline="1" data-part="mathematics">The context grows by the thought, the action, and the observation, in that order. The next pick reads all of them back.</div>
@@ -663,52 +613,130 @@ print(answer)</code></pre>
     <figure id="fig-4" class="figure tool-fig">
     <div class="demo" id="raTool">
       <p class="ra-lab">Where the loop stands</p>
-      <div class="ra-state"><span class="ra-o">Observation 3:</span> High Plains refers to one of two distinct land regions</div>
+      <div class="ra-state"><span class="ra-o">Observation 3.</span> High Plains refers to one of two distinct land regions</div>
       <p class="ra-lab">Pick the next search</p>
       <div class="ra-seg" role="group" aria-label="Next search">
         <button type="button" id="raDeadBtn" aria-pressed="false">Search[High Plains]</button>
-        <button type="button" id="raSharpBtn" aria-pressed="false">Search[High Plains (United States)]</button>
+        <button type="button" id="raSharpBtn" class="active" aria-pressed="true">Search[High Plains (United States)]</button>
       </div>
       <p class="ra-lab">What comes back</p>
-      <div class="ra-obs" id="raToolObs" aria-live="polite"><span class="ra-empty">Pick a search to see what comes back.</span></div>
-      <p class="wt-out" id="raToolOut" aria-live="polite"></p>
+      <div class="ra-obs" id="raToolObs" aria-live="polite">The High Plains are a subregion of the Great Plains. From east to west, the High Plains rise in elevation from around 1,800 to 7,000 feet (550 to 2,130 metres).</div>
+      <p class="wt-out" id="raToolOut" aria-live="polite">The observation names the range. The next thought can finish from here.</p>
     </div>
-      <figcaption class="caption"><span class="fignum">Figure 4.</span> Pick the next search after the vague observation. One returns the same line; the other moves the loop forward.</figcaption>
+      <figcaption class="caption"><span class="fignum">Figure 4.</span> Pick the next search after the vague observation. One returns the same line and the other moves the loop forward.</figcaption>
     </figure>
 
-    <p>A good search names the exact thing the thought needs. The vague search repeats the question's own words; the sharp one adds the words that pick out one region.</p>
+    <p>A good search names the exact thing the thought needs. The vague search repeats the question's own words. The sharp one adds the words that pick out one region.</p>
 
     <h2 id="sparse"><span class="secnum">5</span> When thoughts stay sparse</h2>
 
     <p>The loop alternates thought and action every round, because each fact needs a fresh decision about what to fetch next. The trace above thinks at every step.</p>
 
-    <p>Long tasks cannot afford that. In a text game, a game played entirely in words where each observation describes the room the player is in, or in an online shop, where each observation is a page of products, the agent may take dozens of actions in a row: walking room to room, opening pages, picking options. Thoughts appear only where they help: breaking the goal into parts, tracking which parts are done, picking the next part, and using commonsense about where things are found. The model itself decides when to think and when to just act.</p>
+    <p>Long tasks cannot afford that. A text game is a game played entirely in words, where each observation describes the room the player is in. An online shop shows a page of products as each observation. In either setting the agent may take dozens of actions in a row, walking room to room, opening pages and picking options. Thoughts appear only where they help. They break the goal into parts, track which parts are done, pick the next part, and use everyday knowledge about where things are found. The model itself decides when to think and when to just act.</p>
 
     <p>The trade is cost against control. A thought costs a model call and lengthens the history, so thinking everywhere would drown a long task. Thinking nowhere would leave the agent with no plan at all. Sparse thoughts keep the plan where it matters and let the actions run between them.</p>
 
-    <h2 id="practice"><span class="secnum">6</span> Six traces and a Wikipedia API</h2>
+    <h2 id="practice"><span class="secnum">6</span> Prompting the loop in practice</h2>
 
-    <p>Each round costs one model call to write the thought and action. Search and Lookup also cost one call to Wikipedia, while Finish costs no search at all. The context grows every round, so later calls read a longer prompt and cost more. There is no training run in this setup. The model&rsquo;s weights stay fixed, and a few-shot prompt, one that shows a few full traces before the new question, does the teaching.</p>
+    <p>Each round costs one model call to write the thought and action. Search and Lookup also cost one call to Wikipedia, while Finish costs no search at all. The context grows every round, so later calls read a longer prompt and cost more. There is no training run in this prompting setup. The model itself stays fixed, and a few-shot prompt, one that shows a few full traces before the new question, does the teaching.</p>
 
-    <p>The question answering runs use few-shot prompting with Thought, Action, Observation traces, where a <strong>trajectory</strong> is one full recorded run of the loop from question to answer. They use six hand-written traces as exemplars and a Wikipedia API, the fixed request form used to ask Wikipedia for pages, with three actions, Search, Lookup and Finish.</p>
+    <p>The question answering runs use few-shot prompting with Thought, Action, Observation traces, where a <strong>trajectory</strong> is one full recorded run of the loop from question to answer. The HotpotQA question answering runs use six hand-written traces as exemplars. The FEVER fact checking runs use three. Both use a Wikipedia API, the fixed request form used to ask Wikipedia for pages, with three actions, Search, Lookup and Finish.</p>
 
-    <p>The repository holds the prompts and the code behind the results, at <a href="https://github.com/ysymyth/ReAct">github.com/ysymyth/ReAct</a>. To try it, write a few traces in the Thought, Action, Observation shape, point the actions at a search API of that same kind, and let the model, its weights unchanged, continue the trace.</p>
+    <p>The loop in code runs all three actions against Wikipedia. This is a miniature stand-in for the paper setup. The hand written traces sit in the placeholder TRACES, and the tools match the paper definitions, with Search returning the first five sentences and Lookup walking to the next matching sentence each time. It uses the requests library, a widely used Python library for asking a website for data and reading what comes back.</p>
+<pre class="cs" data-cs="1-35,37-55,57-85"><code class="language-python">import requests
+
+page = ""
+cursor = 0
+
+def sentences(text):
+    return [s.strip() + "."
+            for s in text.split(". ")
+            if s.strip()]
+
+def search(query):
+    global page, cursor
+    resp = requests.get(
+        "https://en.wikipedia.org"
+        "/w/api.php",
+        params={"action": "query",
+                "prop": "extracts",
+                "explaintext": 1,
+                "titles": query,
+                "format": "json"})
+    data = resp.json()["query"]
+    pages = data["pages"]
+    page = list(pages.values())[0].get(
+        "extract", "")
+    cursor = 0
+    if not page:
+        return "No page with that name."
+    return " ".join(sentences(page)[:5])
+
+def lookup(term):
+    global cursor
+    found = sentences(page)
+    while cursor &lt; len(found):
+        line = found[cursor]
+        cursor += 1
+        if term.lower() in line.lower():
+            return line
+    return "No match found."
+
+context = TRACES + "\n" + question
+answer = ""
+for round_no in range(MAX_STEPS):
+    ids = tok(context + "\nThought:",
+              return_tensors="pt").input_ids
+    out = model.generate(
+        ids, max_new_tokens=LIMIT)
+    step = tok.decode(
+        out[0][ids.shape[1]:],
+        skip_special_tokens=True)
+    action = step.split("Action:")[-1]
+    action = action.strip().split("\n")[0]
+    if "[" not in action or "]" not in action:
+        obs = ("Use Search, Lookup or "
+               "Finish with brackets.")
+        context += "\n" + step
+        context += "\nObservation: " + obs
+        continue
+    arg = action[action.index("[") + 1:
+                 action.index("]")]
+    if action.startswith("Finish"):
+        answer = arg
+        break
+    if action.startswith("Lookup"):
+        obs = lookup(arg)
+    elif action.startswith("Search"):
+        obs = search(arg)
+    else:
+        obs = "Use Search, Lookup or Finish."
+    context += "\n" + step
+    context += "\nObservation: " + obs
+print(answer)</code></pre>
+<ol class="cs-notes">
+  <li><span class="cs-n">1</span><var>search</var> asks the Wikipedia API for the page named by the query and returns its first five sentences, matching the paper tool. An API, short for application programming interface, is a fixed way for one program to ask another for something. The full page text stays in <var>page</var>, and <var>lookup</var> returns the next sentence containing its term, moving a cursor so a second lookup finds the following match.</li>
+  <li><span class="cs-n">2</span>The context starts with <var>TRACES</var>, a placeholder for the hand written traces that teach the loop, then the new <var>question</var>. <var>tok</var> is the tokenizer, which turns text into token numbers and back. <var>model</var> is the prompted language model, <var>LIMIT</var> caps how much it may write in one step, and <var>MAX_STEPS</var> bounds the rounds so the loop cannot run forever.</li>
+  <li><span class="cs-n">3</span>The action is read out of the new step. A step with no bracketed action earns an observation naming the three allowed forms, instead of silently becoming a search. Finish stores the answer and ends the loop. Lookup and Search run their tools, and either observation joins the context for the next round.</li>
+</ol>
+
+    <p>The repository holds the prompts and the code behind the results, at <a href="https://github.com/ysymyth/ReAct">github.com/ysymyth/ReAct</a>. To try it, write a few traces in the Thought, Action, Observation shape, point the actions at a search API of that same kind, and let the unchanged model continue the trace.</p>
 
     <h2 id="failures"><span class="secnum">7</span> When the loop goes wrong</h2>
 
-    <p>Three failures cover most of what goes wrong. Each one below says how it starts, how you see it, and what fixes it.</p>
+    <p>Three failures cover most of what goes wrong. The paper reports the first two patterns in its own runs.</p>
 
     <h3 id="repeats"><span class="secnum">7.1</span> The loop repeats itself</h3>
 
-    <p>It starts when the model writes the same thought and the same action again, instead of reasoning about what the last observation said. You see it when the same search returns the same lines round after round, and the trace never moves on. To fix it, stop the loop, rewrite the thought to say what the observation is missing, or fall back to a plain chain of thought for the answer.</p>
+    <p>The model can write the same thought and the same action again instead of reasoning about what the last observation said. The same search then returns the same lines round after round, and the trace never moves on. The paper names this repetition as a failure mode of the loop. A step bound in code at least stops it running forever.</p>
 
     <h3 id="empty-search"><span class="secnum">7.2</span> The search returns nothing useful</h3>
 
-    <p>It starts when the search names the wrong thing, or a name that covers more than one thing. You see it when an observation comes back with no fact the question needs, like the vague High Plains line. To fix it, reformulate the search from the observation, adding the words that pick out the right page.</p>
+    <p>A search that names the wrong thing brings back no fact the question needs. The vague High Plains line is that failure in miniature. The next thought has to rewrite the search using words from the observation, adding the words that pick out the right page.</p>
 
     <h3 id="stray-thought"><span class="secnum">7.3</span> A thought strays from the facts</h3>
 
-    <p>It starts when a thought is written from memory before any observation supports it, and the plan builds on the guess. You see it when the trace reads smoothly while the facts underneath are wrong, and later searches chase the wrong thing. To fix it, check each thought against the last observation before acting on it, and let an observation, not a hunch, set the next search.</p>
+    <p>A thought written from memory before any observation supports it can send later searches chasing the wrong thing. The trace still reads smoothly while the facts underneath are wrong. Checking each thought against the last observation before acting on it keeps a guess from setting the next search.</p>
 
     <h2 id="what-next"><span class="secnum">8</span> Learning when to call a tool</h2>
 
@@ -809,10 +837,10 @@ print(answer)</code></pre>
       var STEPS = [
         {round: 0, out: 'The question goes in. Nothing is known yet.'},
         {round: 1, out: 'First search lands. The orogeny is mountain building in Colorado, but the eastern sector is not named.'},
-        {round: 2, out: 'The lookup finds it: the eastern sector extends into the High Plains.'},
-        {round: 3, out: 'The search comes back vague: High Plains names two regions, not one.'},
+        {round: 2, out: 'The lookup finds it. The eastern sector extends into the High Plains.'},
+        {round: 3, out: 'The search comes back vague. High Plains names two regions, not one.'},
         {round: 4, out: 'The sharper search lands. The High Plains rise from around 1,800 to 7,000 ft.'},
-        {round: 5, out: 'The answer comes from the last observation: 1,800 to 7,000 ft.'}
+        {round: 5, out: 'The answer comes from the last observation. It is 1,800 to 7,000 feet.'}
       ];
       var cur = 0;
       var prev = document.getElementById('raPrev');

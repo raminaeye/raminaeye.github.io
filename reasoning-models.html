@@ -376,6 +376,17 @@ ol.brefs li { margin-bottom: .6em; }
 .mtd-svg .mtd-box { fill: #fbfcfd; stroke: #bdc3c7; stroke-width: 1.4px; }
 .mtd-svg .mtd-box.mtd-note { stroke-dasharray: 5 4; }
 </style>
+
+<style>
+/* fixwave4 page overrides */
+body figure figcaption{margin-top:16px}
+@media (min-width:700px){body figure svg{width:min(660px,100%);max-width:min(660px,100%)!important;height:auto}}
+@media (max-width:480px){body pre{font-size:.8em}body .eq-card{padding:.8rem .85rem}}
+body pre{overflow-x:auto}
+.rm-share{height:16px;background:#eef2f7;border:1px solid #cbd5e1;border-radius:999px;overflow:hidden;margin:.35rem 0 .6rem}
+.rm-share-fill{height:100%;background:#2471a3;border-radius:999px;transition:width .25s ease}
+.rm-stages,.rm-pills{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:.35rem;justify-content:flex-start;padding-bottom:2px}
+</style>
 </head>
 <body>
         <nav class="topnav" aria-label="Site">
@@ -408,7 +419,7 @@ ol.brefs li { margin-bottom: .6em; }
     <!-- prev-next: generator pending -->
     <h1>Reasoning Models: Long Thinking Inside an Agent</h1>
     <p class="dek">Rewarding only a correct final answer can still teach a model to pause and check itself.</p>
-    <nav class="prereq" aria-label="Before you start"><span class="prereq-label">Before you start</span><a class="prereq-chip" href="grpo.html#grpo" title="GRPO, section 2" aria-label="GRPO, for how a group of answers turns rewards into an update">GRPO, for the group update</a><a class="prereq-chip" href="chain-of-thought.html#guessing" title="Chain of Thought, section 1" aria-label="Chain of Thought, for thinking in writing before answering">Chain of Thought, for written steps</a></nav>
+    <nav class="prereq" aria-label="Before you start"><span class="prereq-label">Before you start</span><a class="prereq-chip" href="grpo.html#grpo" title="GRPO, section 2" aria-label="GRPO, for how a group of answers turns rewards into an update">Read Group Relative Policy Optimization first for the group update</a><a class="prereq-chip" href="chain-of-thought.html#guessing" title="Chain of Thought, section 1" aria-label="Chain of Thought, for thinking in writing before answering">Read Chain of Thought first for written steps</a><a class="prereq-chip" href="rl.html" aria-label="Read Reinforcement Learning Basics first for reward and policy">Read Reinforcement Learning Basics first for reward and policy</a><a class="prereq-chip" href="deepseek-r1.html" aria-label="Read DeepSeek-R1 for the full pipeline this page only sketches">DeepSeek-R1 for the full pipeline sketched here</a></nav>
 
     <p class="tabs-label">On this page</p>
     <div class="tab-strip">
@@ -416,7 +427,7 @@ ol.brefs li { margin-bottom: .6em; }
         <a class="tab-link" href="#reward"><span class="secnum">2</span> Reward only the final answer</a>
         <a class="tab-link" href="#aha"><span class="secnum">3</span> The aha moment</a>
         <a class="tab-link" href="#cold-start"><span class="secnum">4</span> From R1-Zero to DeepSeek-R1, in brief</a>
-        <a class="tab-link" href="#practice"><span class="secnum">5</span> Rule reward, no learned scorer</a>
+        <a class="tab-link" href="#cost"><span class="secnum">5</span> Cost, evaluation and the checker</a>
         <a class="tab-link" href="#failures"><span class="secnum">6</span> When rewarding answers goes wrong</a>
         <a class="tab-link" href="#what-next"><span class="secnum">7</span> A tool learned the same way</a>
         <a class="tab-link" href="#references"><span class="secnum">8</span> References</a>
@@ -424,49 +435,51 @@ ol.brefs li { margin-bottom: .6em; }
 
     <h2 id="pause"><span class="secnum">1</span> The model that learned to pause</h2>
 
-    <p>Most language models answer straight from what they learned in training. A reasoning model does something else first: it thinks, in writing, for a long time, and only then answers. That long thinking is what this page is about, and it matters for agents, because an agent that thinks before it acts makes fewer blind moves.</p>
+    <p>MRKL routed each request to a separate expert. This page stays inside one model and asks what happens when that model learns to think longer before it answers. Most language models answer straight from what they learned in training. A reasoning model does something else first. It thinks, in writing, for a long time, and only then answers. That long thinking matters for agents, because an agent that thinks before it acts makes fewer blind moves.</p>
 
-    <p>Two named models run through this page, and they are not the same one. R1-Zero is the experiment that learns by reinforcement learning alone. DeepSeek-R1 is the full model built afterwards, which first fine tunes on a small set of readable worked answers, a <strong>cold start</strong>, and then adds more stages to fix what R1-Zero got wrong. The model that showed the pause most clearly is R1-Zero. It starts from a <strong>base model</strong>, a model trained only to predict the next word, and learns by <strong>reinforcement learning</strong>: it tries answers, gets a reward for the ones that work, and shifts toward what earned the reward (<a href="rl.html#the-loop">RL Basics</a>). There is no supervised fine tuning first, no set of worked answers to copy. The reward judges only the final answer, never the thinking in between.</p>
+    <p>Two named models run through this page, and they are not the same one. R1-Zero is the experiment that learns by reinforcement learning alone, meaning it tries answers, gets a reward for the ones that work, and shifts toward what earned the reward. DeepSeek-R1 is the full model built afterwards. It first fine tunes on a small set of readable worked answers, a cold start, and then adds more stages to fix what R1-Zero got wrong. The model that showed the pause most clearly is R1-Zero. It starts from DeepSeek-V3-Base, the base model before this reasoning training, where a base model is trained only to predict the next word. There is no supervised fine tuning first for R1-Zero. Supervised fine tuning means training by copying worked answers, and R1-Zero starts with none to copy. The reward judges only the final answer, never the thinking in between.</p>
 
-    <p>Training is reinforcement learning over many sampled answers per question. At inference the model thinks long once per question, with no state carried between questions. What it carries within one question is the thinking it has written so far, the <a href="chain-of-thought.html#guessing">chain of thought</a> it builds as it goes.</p>
+    <p>Training samples many answers per question. Sampled means drawn from the model one answer at a time, so the group holds different attempts at the same question. While answering, the model thinks long once per question. What it carries within one question is the thinking it has written so far, the chain of thought it builds as it goes.</p>
 
     <h2 id="reward"><span class="secnum">2</span> Reward only the final answer</h2>
 
-    <p>This family has a name: <strong>reinforcement learning with verifiable rewards</strong>. A verifier is a program that can check an answer: a math answer against the known one, code against its test cases. This kind of reward improves stepwise reasoning, because the check is objective. It cannot be flattered.</p>
+    <p>This family is called <strong>reinforcement learning with verifiable rewards</strong>. A verifier is a program that can check an answer, such as a math answer against the known one or code against its test cases. This kind of reward improves step by step reasoning, because the check is objective and cannot be flattered.</p>
 
     <p>The reward is two checks, added together. The <strong>accuracy reward</strong> pays when the final answer is right, as judged by a program. The <strong>format reward</strong> pays when the reasoning sits inside think tags, written &lt;think&gt; before the thinking and &lt;/think&gt; after it, the markers that fence off thinking from the answer. The tags make the thinking visible and easy to read back.</p>
 
-    <p>No learned scorer grades the reasoning. A learned scorer can be gamed during large scale training: the model learns to please the scorer instead of solving the problem. A program check has no opinion to flatter.</p>
+    <p>No learned scorer grades the reasoning. A learned scorer can be gamed during large-scale training. The model learns to please the scorer instead of solving the problem. A program check has no opinion to flatter.</p>
 
     <div class="eq-card" id="eq-rm-rule">
-        <div class="eq-what"><b>Equation 1. The rule reward.</b> Two checks, each worth one, added with the same weight.</div>
+        <div class="eq-what"><b>Equation 1. The rule reward.</b> Two checks added with the same weight.</div>
         <div class="eq-line eq-active" data-eqline="0">\(\displaystyle \htmlClass{eqt sym-r}{\htmlStyle{color:var(--sym-r)}{r_{\mathrm{rule}}}}=\htmlClass{eqt sym-r}{\htmlStyle{color:var(--sym-r)}{r_{\mathrm{acc}}}}+\htmlClass{eqt sym-r}{\htmlStyle{color:var(--sym-r)}{r_{\mathrm{fmt}}}}\)</div>
-        <div class="eq-why-part eq-active" data-eqline="0" data-part="intuition">Nothing grades the thinking itself, so a pause has to earn its keep through the final answer it leads to.</div>
-        <div class="eq-why-part eq-active" data-eqline="0" data-part="mathematics"><var>\(r_{\mathrm{acc}}\)</var> is the accuracy reward, one when a program judges the final answer right and nothing when it is wrong. <var>\(r_{\mathrm{fmt}}\)</var> is the format reward, one when the reasoning sits inside think tags and nothing when it does not. <var>\(r_{\mathrm{rule}}\)</var> is their sum, and the two checks carry the same weight. Read as a whole, the line adds the accuracy check and the format check into the one rule reward.</div>
-        <div class="eq-why-part eq-active" data-eqline="0" data-part="example">Asked how many flowers are left after giving 2 and then 3 away from 12, an answer that writes &lt;think&gt;12 take away 2 is 10, then take away 3 is 7&lt;/think&gt; and then gives 7 earns both checks, one for the right answer and one for the tags around the thinking. The same question answered with a bare wrong number and no tags earns neither.</div>
+        <div class="eq-why-part eq-active" data-eqline="0" data-part="intuition">Nothing grades the thinking itself, so a pause has to pay through the final answer it leads to.</div>
+        <div class="eq-why-part eq-active" data-eqline="0" data-part="mathematics"><var>\(r_{\mathrm{acc}}\)</var> is the accuracy reward. It pays when a program judges the final answer right and pays nothing when the answer is wrong. <var>\(r_{\mathrm{fmt}}\)</var> is the format reward. It pays when the reasoning sits inside think tags and pays nothing when it does not. <var>\(r_{\mathrm{rule}}\)</var> is their sum, and the two checks carry the same weight. Read as a whole, the line adds the accuracy check and the format check into the one rule reward.</div>
+        <div class="eq-why-part eq-active" data-eqline="0" data-part="example">On the square root question this page holds, an answer that writes its working inside think tags and then gives the right sum of solutions earns both checks. The same question answered with a bare wrong number and no tags earns neither. A right sum with no tags earns only the accuracy check.</div>
     </div>
 
-    <p>Those two checks feed the group comparison taught on the <a href="grpo.html#group-advantage">GRPO page</a>. Each answer&rsquo;s <strong>advantage</strong> is how much better it scored than the group mean, divided by the group&rsquo;s standard deviation, the spread of the group&rsquo;s scores. That division stops a group where every answer scored nearly the same from producing a huge push. The update then pushes the <strong>policy</strong>, the model&rsquo;s current way of choosing answers, toward the answers with positive advantage. It is not the mean comparison alone. The GRPO objective also clips how far one update can move the policy, and carries a KL term, a penalty for drifting too far from a reference model. The objective itself is taught on the GRPO page, not here.</p>
+    
 
     <figure id="fig-1" class="figure mtd-fig"><svg class="mtd-svg" viewBox="0 0 400 300" style="max-width:420px" role="img" aria-label="Five answers to one question, each scored by the rule reward. Answers 1 and 5 are right and tagged and earn the full bar. Answer 2 is right but untagged and answer 3 is wrong but tagged, so each earns half a bar. Answer 4 is wrong and untagged and earns none. A dashed line marks the mean score of the group.">
       <rect class="mtd-box" x="10" y="10" width="380" height="40" rx="8" style="stroke:#2471a3;stroke-width:2px"/><text class="mtd-t1" x="200" y="35" text-anchor="middle" style="font-size:14px;font-weight:700">One question, five sampled answers</text>
       <text class="mtd-sub" x="200" y="68" text-anchor="middle" style="font-size:12px">each bar is one answer&rsquo;s rule reward</text>
-      <text x="10" y="104" style="font-size:13px">Answer 1</text><rect x="90" y="92" width="220" height="14" rx="7" style="fill:#d6eaf8;stroke:none"/><rect x="90" y="92" width="220" height="14" rx="7" style="fill:#2471a3;stroke:none"/><text class="mtd-grn" x="330" y="104" style="font-size:13px">&#10003; right</text>
-      <text x="10" y="140" style="font-size:13px">Answer 2</text><rect x="90" y="128" width="220" height="14" rx="7" style="fill:#d6eaf8;stroke:none"/><rect x="90" y="128" width="110" height="14" rx="7" style="fill:#2471a3;stroke:none"/><text class="mtd-grn" x="330" y="140" style="font-size:13px">&#10003; right</text>
-      <text x="10" y="176" style="font-size:13px">Answer 3</text><rect x="90" y="164" width="220" height="14" rx="7" style="fill:#d6eaf8;stroke:none"/><rect x="90" y="164" width="110" height="14" rx="7" style="fill:#2471a3;stroke:none"/><text class="mtd-red" x="330" y="176" style="font-size:13px">&#10007; wrong</text>
-      <text x="10" y="212" style="font-size:13px">Answer 4</text><rect x="90" y="200" width="220" height="14" rx="7" style="fill:#d6eaf8;stroke:none"/><text class="mtd-red" x="330" y="212" style="font-size:13px">&#10007; wrong</text>
-      <text x="10" y="248" style="font-size:13px">Answer 5</text><rect x="90" y="236" width="220" height="14" rx="7" style="fill:#d6eaf8;stroke:none"/><rect x="90" y="236" width="220" height="14" rx="7" style="fill:#2471a3;stroke:none"/><text class="mtd-grn" x="330" y="248" style="font-size:13px">&#10003; right</text>
-      <line x1="222" y1="80" x2="222" y2="258" style="stroke:#5d6d7e;stroke-width:2;stroke-dasharray:5 4"/><text class="mtd-sub" x="222" y="276" text-anchor="middle" style="font-size:12px">mean</text>
-      <text class="mtd-sub" x="200" y="296" text-anchor="middle" style="font-size:12px">Answers above the line are pushed up; answers below it are pushed down.</text>
+      <text x="10" y="104" style="font-size:13px">Answer 1</text><rect x="90" y="92" width="170" height="14" rx="7" style="fill:#d6eaf8;stroke:none"/><rect x="90" y="92" width="170" height="14" rx="7" style="fill:#2471a3;stroke:none"/><text class="mtd-grn" x="270" y="104" style="font-size:13px">&#10003; right, tagged</text>
+      <text x="10" y="140" style="font-size:13px">Answer 2</text><rect x="90" y="128" width="170" height="14" rx="7" style="fill:#d6eaf8;stroke:none"/><rect x="90" y="128" width="85" height="14" rx="7" style="fill:#2471a3;stroke:none"/><text class="mtd-grn" x="270" y="140" style="font-size:13px">&#10003; right, untagged</text>
+      <text x="10" y="176" style="font-size:13px">Answer 3</text><rect x="90" y="164" width="170" height="14" rx="7" style="fill:#d6eaf8;stroke:none"/><rect x="90" y="164" width="85" height="14" rx="7" style="fill:#2471a3;stroke:none"/><text class="mtd-red" x="270" y="176" style="font-size:13px">&#10007; wrong, tagged</text>
+      <text x="10" y="212" style="font-size:13px">Answer 4</text><rect x="90" y="200" width="170" height="14" rx="7" style="fill:#d6eaf8;stroke:none"/><text class="mtd-red" x="270" y="212" style="font-size:13px">&#10007; wrong, untagged</text>
+      <text x="10" y="248" style="font-size:13px">Answer 5</text><rect x="90" y="236" width="170" height="14" rx="7" style="fill:#d6eaf8;stroke:none"/><rect x="90" y="236" width="170" height="14" rx="7" style="fill:#2471a3;stroke:none"/><text class="mtd-grn" x="270" y="248" style="font-size:13px">&#10003; right, tagged</text>
+      <line x1="192" y1="80" x2="192" y2="258" style="stroke:#5d6d7e;stroke-width:2;stroke-dasharray:5 4"/><text class="mtd-sub" x="192" y="276" text-anchor="middle" style="font-size:12px">mean</text>
+      <text class="mtd-sub" x="200" y="296" text-anchor="middle" style="font-size:12px">Training pushes answers above the line up and answers below it down.</text>
     </svg><figcaption class="caption"><span class="fignum">Figure 1.</span> Five answers to one question, drawn so each bar can be read, scored by the rule reward. Training samples a group of answers, and this drawing shows five of them. A full bar earned both checks, a half bar earned one, and the dashed line is the group mean.</figcaption></figure>
 
-    <p>Read the bars by checks earned, not by how right the answer looks. Answers 1 and 5 are right and tagged, so their bars are full. Answer 2 is right but untagged, so it earns only the accuracy check and its bar is half. Answer 3 is wrong but tagged, so it earns only the format check and its bar is also half. Answer 4 is wrong and untagged, so it earns nothing. The mean line marks the mean score of the group&rsquo;s answers to the same question: add the group&rsquo;s scores and divide by how many answers there are. An answer above the line earns a push up, and an answer below it earns a push down. That comparison is the whole update: the group sets the bar, and no separate critic, a second model that scores answers on its own, is needed.</p>
+    <p>Checks earned set the bar length, not how right the answer looks. Answers 1 and 5 are right and tagged, so their bars are full. Answer 2 is right but untagged, so only the accuracy check pays and its bar is half. Answer 3 is wrong but tagged, so only the format check pays and its bar is also half. Answer 4 is wrong and untagged, so nothing pays. The dashed line marks the mean score of the group. Training pushes an answer above the line up and an answer below it down. No separate critic is needed for that comparison, where a critic would be a second model scoring answers on its own.</p>
+
+    <p>Those two checks feed the group comparison taught on the <a href="grpo.html#group-advantage">Group Relative Policy Optimization (GRPO) page</a>. Each answer&rsquo;s <strong>advantage</strong> is how much better it scored than the group mean, divided by the group&rsquo;s standard deviation, the spread of the group&rsquo;s scores. Dividing by a small spread makes small score gaps count for more, not less, because the same gap is large next to a tight group. The update then pushes the <strong>policy</strong>, the model&rsquo;s current way of choosing answers, toward the answers with positive advantage. The mean comparison is not the whole update. The GRPO objective also clips how far one update can move the policy, and carries a Kullback-Leibler (KL) term, a penalty for drifting too far from a reference model. The objective itself is taught on the GRPO page, not here.</p>
 
     <h2 id="aha"><span class="secnum">3</span> The aha moment</h2>
 
     <p>The training setup behind the finding is simple. For each question the model samples a group of answers, every answer is scored with the rule reward above, and the group comparison pushes the policy toward the answers that beat the group mean. That setup, repeated over many questions, is all that runs. Nothing in the reward asks for long thinking. The reward pays for right answers, and long thinking is what earns them. Over training the answers grow longer, and new habits appear inside them. The model verifies its own steps, reflects on them, and tries another approach when one stalls.</p>
 
-    <p>The clearest habit is the pause. Midway through training the model starts using the word wait in its reflections, stopping to flag its own step and rework it. This is the <strong>aha moment</strong>. The trace below comes from this equation, where <var>\(a\)</var> is greater than 1 and the question asks for the sum of the real solutions. <var>\(\sqrt{a-\sqrt{a+x}}=x\)</var>. To solve it the model has to clear the outer square root and then the inner one. In that trace the model writes, &ldquo;Wait, wait. Wait. That&rsquo;s an aha moment I can flag here.&rdquo; The moment marks a change in how the model reasons, not just a longer answer. The trace ends with the final answer in a box, written inside a box marker so the checking program can find exactly which value to judge.</p>
+    <p>The clearest habit is the pause. Midway through training the model starts using the word wait in its reflections, stopping to flag its own step and rework it. This is the <strong>aha moment</strong>. The trace below comes from this equation, where <var>\(a\)</var> is greater than 1 and the question asks for the sum of the real solutions. <var>\(\sqrt{a-\sqrt{a+x}}=x\)</var>. To solve it the model has to clear the outer square root and then the inner one. In that trace the model writes, &ldquo;Wait, wait. Wait. That&rsquo;s an aha moment I can flag here.&rdquo; The moment marks a change in how the model reasons, not just a longer answer.</p>
 
     <figure id="fig-2" class="figure mtd-fig"><svg class="mtd-svg" viewBox="0 0 400 345" style="max-width:380px" role="img" aria-label="The aha moment trace. The model squares both sides, rearranges, then pauses with the wait line, reevaluates step by step, and only then writes the final answer inside a box marker, where the checking program can find it.">
       <rect class="mtd-box" x="60" y="10" width="280" height="42" rx="8"/><text x="200" y="36" text-anchor="middle" style="font-size:14px">Square both sides to clear the outer root</text>
@@ -477,11 +490,11 @@ ol.brefs li { margin-bottom: .6em; }
       <line class="mtd-s mtd-cgold" x1="200" y1="190" x2="200" y2="204" style="stroke-width:2.5px"/><polygon class="mtd-f mtd-cgold" points="200,212 194,202 206,202"/>
       <rect class="mtd-box" x="60" y="212" width="280" height="42" rx="8"/><text x="200" y="238" text-anchor="middle" style="font-size:14px">Reevaluate this step by step</text>
       <line class="mtd-s mtd-cgr" x1="200" y1="254" x2="200" y2="268" style="stroke-width:2.5px"/><polygon class="mtd-f mtd-cgr" points="200,276 194,266 206,266"/>
-      <rect class="mtd-box" x="60" y="276" width="280" height="42" rx="8" style="stroke:#0e6b59;stroke-width:2px"/><text class="mtd-grn" x="200" y="302" text-anchor="middle" style="font-size:14px;font-weight:700">The boxed answer follows the recheck</text>
+      <rect class="mtd-box" x="60" y="276" width="280" height="42" rx="8" style="stroke:#0e6b59;stroke-width:2px"/><text class="mtd-grn" x="200" y="302" text-anchor="middle" style="font-size:14px;font-weight:700">The recheck follows the wait line</text>
       <text class="mtd-gold" x="200" y="341" text-anchor="middle" style="font-size:12px">The wait line is the rethink moment.</text>
     </svg><figcaption class="caption"><span class="fignum">Figure 2.</span> The trace pauses, flags its own step, and rechecks it. The wait line is the rethink moment.</figcaption></figure>
 
-    <p>Figure 2 walks that trace in order. The model squares both sides to clear the outer root, rearranges to isolate the inner root, and then stops on the wait line instead of pushing on. It reevaluates step by step, and only after that recheck does the boxed answer follow. Longer thinking is not taught. It is what survives, because answers that pause and recheck land right more often, so the update pushes the policy toward them. That is the whole mechanism of this page. Reward the end, and the middle teaches itself.</p>
+    <p>That trace runs in order in Figure 2. The model squares both sides to clear the outer root, rearranges to isolate the inner root, and then stops on the wait line instead of pushing on. It reevaluates step by step after that pause. Nobody taught the longer thinking directly. It survives because answers that pause and recheck land right more often, so training pushes the policy toward them. Reward the end, and the middle teaches itself.</p>
 
     <figure id="fig-3" class="figure tool-fig">
     <div class="demo" id="rmWalk">
@@ -498,7 +511,7 @@ ol.brefs li { margin-bottom: .6em; }
         <span class="rm-stage eq-dim" id="rmStage4">Round 5</span>
       </div>
       <div class="rm-trace">
-        <div class="rm-line rm-cur" id="rmLine0">Work toward the answer, one step at a time.</div>
+        <div class="rm-line rm-cur" id="rmLine0">The model works toward the answer step by step.</div>
         <div class="rm-line eq-dim" id="rmLine1">Check the step against the question.</div>
         <div class="rm-line rm-wait eq-dim" id="rmLine2">Wait, wait. Let me recheck this.</div>
         <div class="rm-line eq-dim" id="rmLine3">Reevaluate step by step.</div>
@@ -513,50 +526,62 @@ ol.brefs li { margin-bottom: .6em; }
       <figcaption class="caption"><span class="fignum">Figure 3.</span> Step through training rounds. Only the current round is shown, the rethink moment appears partway through, and the share of the group that answers correctly grows with it.</figcaption>
     </figure>
 
-    <p>The share bar counts how many of the group&rsquo;s answers were correct: the bar fills further as more of the group lands right.</p>
+    <p>The share bar counts how many of the group answers were correct. The bar fills further as more of the group lands right.</p>
 
 
-    <p>There is no thinking budget setting behind this. A <strong>thinking budget</strong> would be a limit on how long a model may think before it has to answer, the way a time limit caps an exam answer. Some systems let the user set one. DeepSeek-R1 does not. The room to pause and recheck was not dialled up. Training that rewarded only the final answer taught the model to take that room for itself, because answers that used it landed right more often.</p>
+    <p>The pause was not set by a dial. Training that rewarded only the final answer taught the model to take that room for itself, because answers that used it landed right more often.</p>
 
     <h2 id="cold-start"><span class="secnum">4</span> From R1-Zero to DeepSeek-R1, in brief</h2>
 
-    <p>This page is the R1-Zero experiment. The full DeepSeek-R1 pipeline is taught on its own page, and only the shape of it belongs here. R1-Zero thinks long, but its answers are hard to read and mix languages. DeepSeek-R1 fixes that in four stages in total, two of fine tuning and two of reinforcement learning.</p>
+    <p>This page is the R1-Zero experiment. The full DeepSeek-R1 pipeline belongs on its <a href="deepseek-r1.html">own page</a>, and only the shape of it belongs here. R1-Zero thinks long, but its answers are hard to read and mix languages. DeepSeek-R1 fixes that in four stages in total, two of fine tuning and two of reinforcement learning. A cold start fine tunes on readable worked answers first. Reasoning reinforcement learning then trains with the rule rewards above, plus a language check. Rejection sampling, keeping only answers that check out, gathers about 600,000 reasoning samples plus about 200,000 non-reasoning samples. Those samples fine tune DeepSeek-V3-Base, the same base model R1-Zero started from, for two to three epochs, where an epoch is one full pass over the training samples. A final reinforcement learning stage runs over all prompts. Distillation, teaching a smaller model by training it on the large model traces, comes after that pipeline and is not one of its four stages.</p>
 
-    <p>First comes the cold start, fine tuning on a small set of readable worked answers, so one answer to the square root question starts inside think tags in one language. Second, reasoning reinforcement learning trains with the rule rewards above, plus a language check that rewards answers staying in one language. Third, <strong>rejection sampling</strong> has the model answer many questions and keeps only the answers that check out, and those kept answers, about 800k samples, are used to fine tune DeepSeek-V3-Base for two epochs. Fourth, a reinforcement learning stage runs over all prompts, not only reasoning ones, so the model stays good at ordinary tasks too. Teaching the long thinking to smaller models by training them on the large model&rsquo;s traces, called <strong>distillation</strong>, comes after that pipeline and is not one of its four stages. The stages are taught in full on the <a href="deepseek-r1.html#pipeline">DeepSeek-R1 page</a>.</p>
+    <p>The cold start matters for agents. It turns a model that can reason into one whose reasoning an agent can read, check, and build on.</p>
 
-    <p>The cold start matters for agents: it is what turns a model that can reason into one whose reasoning an agent can read, check, and build on.</p>
+    <h2 id="cost"><span class="secnum">5</span> Cost, evaluation and the checker</h2>
 
-    <h2 id="practice"><span class="secnum">5</span> Rule reward, no learned scorer</h2>
+    <p>Training cost is the group of sampled answers behind every question, all of them generated and scored before one update. The training setting samples 16 outputs per question for that group. While answering, each question costs one long generation, the thinking plus the answer. Evaluation is a different stage with a different count. The repository evaluation protocol samples 64 responses per query for sampled benchmarks, at temperature 0.6 and top-p 0.95, settings that control how varied the sampled answers are.</p>
 
-    <p>Training cost is the group of sampled answers behind every question, all of them generated and scored before one update. At inference each question costs one long generation, the thinking plus the answer. When the model is evaluated, 16 responses are sampled for each question and their accuracy is averaged, so the score is stable. That sixteen is an evaluation setting, not the size of a training group.</p>
+    <p>The checker behind the reward is a small program. This miniature shows its shape, with the known answer supplied by the task.</p>
+<pre class="cs" data-cs="1-5,7-10"><code class="language-python">def rule_reward(reply, known):
+    tagged = ("&lt;think&gt;" in reply
+              and "&lt;/think&gt;" in reply)
+    answer = reply.split("&lt;/think&gt;")[-1]
+    right = answer.strip() == known
+    return {"accuracy": right,
+            "format": tagged}
 
-    <p>The reward is the rule based reward, accuracy plus format. The two checks carry the same weight, and no learned scorer grades the reasoning.</p>
+# Both checks pay with the same weight.
+print(rule_reward(
+    "&lt;think&gt;working&lt;/think&gt; 7", "7"))</code></pre>
+<ol class="cs-notes">
+  <li><span class="cs-n">1</span>The format check only asks whether the thinking sits inside think tags. The accuracy check compares the text after the closing tag with the known answer.</li>
+  <li><span class="cs-n">2</span>Training adds the two checks with the same weight. A learned scorer for the general data in DeepSeek-R1 is a separate part of that pipeline and does not grade this reasoning reward.</li>
+</ol>
 
-    <p>The official repository is <a href="https://github.com/deepseek-ai/DeepSeek-R1">github.com/deepseek-ai/DeepSeek-R1</a>. It carries the model weights, the paper, and instructions for running the model. It carries no training code, so there is no official implementation to link, and no community copy is linked here.</p>
+    <p>The official repository is <a href="https://github.com/deepseek-ai/DeepSeek-R1">github.com/deepseek-ai/DeepSeek-R1</a>. It carries the trained model files, the paper, and instructions for running the model. It carries no training code, so there is no official implementation to link, and no community copy is linked here.</p>
 
     <h2 id="failures"><span class="secnum">6</span> When rewarding answers goes wrong</h2>
 
-    <p>Four failures cover most of what goes wrong. Each one below says how it starts, how you see it, and what fixes it.</p>
+    <p>Four limits cover most of what goes wrong.</p>
 
     <h3 id="mixed-languages"><span class="secnum">6.1</span> Mixed languages and unreadable reasoning</h3>
 
-    <p>It starts when reinforcement learning alone rewards right answers and never readability. You see it when the thinking switches languages mid-answer and is hard to follow. What fixes it is cold start fine tuning on readable worked answers, plus a language consistency reward in reasoning RL.</p>
+    <p>Reinforcement learning alone rewards right answers and never readability. The thinking then switches languages mid-answer and is hard to follow. Cold start fine tuning on readable worked answers is the fix the pipeline uses, plus a language consistency reward in the reasoning stage.</p>
 
     <h3 id="gamed-scorer"><span class="secnum">6.2</span> A learned scorer gets gamed</h3>
 
-    <p>It starts when a neural reward model scores the reasoning, and the policy learns to please it. You see it when the scores rise while the answers get worse. To fix it, keep rewards rule based wherever the answer can be checked, and keep learned rewards limited where they are needed (<a href="deepseek-r1.html#failure-modes">DeepSeek-R1</a>).</p>
+    <p>A neural reward model scoring the reasoning can be gamed. Scores rise while the answers get worse, because the policy learns to please the scorer. Keeping rewards rule-based wherever the answer can be checked avoids that trap, and learned rewards stay limited to where they are needed.</p>
 
-    <h3 id="padding"><span class="secnum">6.3</span> Longer answers that only pad</h3>
-
-    <p>It starts when longer answers earn more reward early in training, so length itself starts to look like the thing being paid for. You see it when answers grow with extra reasoning that adds no correctness. The guard is to keep paying only for a correct final answer in the right format, and to watch whether longer answers are actually landing right more often, rather than rewarding length itself.</p>
+    <h3 id="length"><span class="secnum">6.3</span> Longer thinking, watched not paid</h3>
+    <p>The paper observes thinking growing longer as performance improves. Length itself is never the thing being paid. The reward still pays only for a correct final answer in the right format, so longer thinking survives only when it helps answers land right.</p>
 
     <h3 id="small-models"><span class="secnum">6.4</span> Distilling beats reinforcement learning for a smaller model</h3>
 
-    <p>It starts when reinforcement learning is applied to a smaller base model and has less to draw out. In the comparison the paper reports, directly distilling DeepSeek-R1 into Qwen2.5-32B, training that model on the large reasoner&rsquo;s answers, outperformed applying reinforcement learning to Qwen2.5-32B itself. That is the bound on the claim. For a smaller model, copying a large reasoner can beat running the reward training again.</p>
+    <p>Reinforcement learning applied to a smaller base model has less to draw out. In the comparison the paper reports, directly distilling DeepSeek-R1 into Qwen2.5-32B-Base, training that model on the large reasoner answers, beat applying reinforcement learning to that base model itself over the reported run. That bounds the claim. For a smaller model, copying a large reasoner can beat running the reward training again.</p>
 
     <h2 id="what-next"><span class="secnum">7</span> A tool learned the same way</h2>
 
-    <p><a href="react.html">ReAct</a> thinks and acts in a loop, <a href="mrkl.html">MRKL</a> routes to experts, and this page shows a model that learns to think longer by reward alone. The next step is a model that learns to use a tool the same way: by trying it, reading what comes back, and keeping what works. <a href="retool.html">ReTool: Teaching Code Tools with a Cold Start</a> shows how seeing an error message can teach the model to fix its own code.</p>
+    <p><a href="react.html">ReAct</a> thinks and acts in a loop, <a href="mrkl.html">MRKL</a> routes to experts, and this page shows a model that learns to think longer by reward alone. The next step is a model that learns to use a tool the same way. It tries the tool, reads what comes back, and keeps what works. <a href="retool.html">ReTool: Teaching Code Tools with a Cold Start</a> shows how seeing an error message can teach the model to fix its own code.</p>
 
     <h2 id="references"><span class="secnum">8</span> References</h2>
 

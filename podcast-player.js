@@ -47,7 +47,7 @@
     "alphazero.html": "https://notebook.google.com/notebook/b68d7ebf-90ef-494f-a3c8-a316ce98fbbb",
     "muzero.html": "https://notebook.google.com/notebook/b8861a1b-72a5-49f5-9fc6-78c5bf745e67",
     "dreamer.html": "https://notebook.google.com/notebook/cfe96d17-7d7e-4159-b2aa-ddc3835da1a6",
-    "sac.html": "https://notebooklm.google.com/notebook/0cb19f89-2863-4975-8582-d8660d15aa25",
+    "sac.html": "https://notebooklm.google.com/notebook/6310aef6-357c-49a0-b917-38147123548d",
     "reward-models.html": "https://notebook.google.com/notebook/9ec51f3b-4d2b-43bc-9e93-10997140e700",
     "rlhf.html": "https://notebook.google.com/notebook/ec905a41-fab2-43e6-a704-265b1e7c5470",
     "constitutional-ai.html": "https://notebook.google.com/notebook/b39fa636-f3e6-41ad-bdf8-53dd5d83795f",

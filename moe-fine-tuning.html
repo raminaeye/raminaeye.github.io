@@ -1110,7 +1110,7 @@ li a { overflow-wrap: anywhere; }
     <script src="tutorial-nav.js"></script>
 
   <h1>Fine-Tuning a Mixture of Experts</h1>
-  <p class="dek">Why pretrained MoE models overfit small tasks more than dense ones, and the recipe that fixes it: which weights to train, smaller batches, higher learning rates and dropping expert units at random.</p>
+  <p class="dek">Why a pretrained mixture of experts can memorize a small task instead of learning it, and the recipe that fixes it.</p>
 
   <nav class="sermap" aria-label="The Mixture of Experts series"><ol class="sm-series"><li><a href="mixture-of-experts.html">Mixture of Experts (MoE)</a></li><li><a href="mixture-of-experts-designs.html">MoE Designs</a></li><li><a href="moe-bias-balancing.html">Bias Balancing</a></li><li><a href="moe-expert-parallelism.html">Expert Parallelism</a></li><li><span class="sm-here" aria-current="page">MoE Fine-Tuning</span></li></ol></nav>
 
@@ -1133,7 +1133,7 @@ li a { overflow-wrap: anywhere; }
 
   <h2 id="fine-tuning"><span class="secnum">1</span> Sparse models overfit small tasks</h2>
   <p>
-    <strong>Fine-tuning</strong> means continuing to train a pretrained model on a smaller, task-specific dataset. A sparse model activates only part of its weights for each token, while a dense model uses all of them every time. A sparse model stores far more weights than it uses for one token, and that store versus use gap is the heart of this page. MoE models pretrain faster than dense models of the same compute, but early sparse models lagged dense ones once fine-tuned. ST-MoE, a sparse expert model built to be stable and transferable, worked out the recipe this page teaches. A router is the part that picks which experts each token visits, two experts in each MoE layer in the ST-MoE picture this page draws. The problem is uncertain quality during fine-tuning, because the small task can pull the huge stored model out of shape.
+    <strong>Fine-tuning</strong> means continuing to train a pretrained model on a smaller, task-specific dataset. A sparse model activates only part of its weights for each token, while a dense model uses all of them every time. A sparse model stores far more weights than it uses for one token, and that store versus use gap is the heart of this page. MoE models pretrain faster than dense models given the same training budget, but early sparse models scored worse than dense ones once fine-tuned, sometimes much worse on the held-out examples. ST-MoE, a sparse expert model built to be stable and transferable, worked out the recipe this page teaches. A router is the part that picks which experts each token visits, two experts in each MoE layer in the ST-MoE picture this page draws. The problem is uncertain quality during fine-tuning, because the small task can pull the huge stored model out of shape.
   </p>
   <figure class="figure mtd-fig" id="ftCurveFig">
 <svg class="ft-svg" viewBox="0 0 360 200" role="img" aria-label="Two panels of curves over fine-tuning steps. Small task: the sparse model&apos;s training curve rises fastest, but its held-out curve peaks and falls below the dense model&apos;s. Large task: both curves keep rising and the sparse model ends higher."><text class="ft-s" x="14" y="100" text-anchor="middle" transform="rotate(-90 14 100)">quality</text><text class="ft-b" x="6" y="16">small task</text><text class="ft-b" x="190" y="16">large task</text><path class="ft-ax" d="M20 26 V160 H170"/><text class="ft-s" x="95" y="176" text-anchor="middle">fine-tuning steps</text><path class="ft-ax" d="M204 26 V160 H354"/><text class="ft-s" x="279" y="176" text-anchor="middle">fine-tuning steps</text><path class="ft-tr" d="M22 150 C40 60 70 40 168 34"/><path class="ft-td" d="M22 150 C60 100 100 70 168 56"/><path class="ft-va" d="M22 150 C40 100 60 84 90 90 C120 98 140 116 168 124"/><path class="ft-vd" d="M22 150 C60 120 100 100 168 98"/><path class="ft-va" d="M206 150 C240 90 290 70 352 52"/><path class="ft-vd" d="M206 150 C250 110 300 92 352 80"/><text class="ft-s" x="6" y="194">solid sparse, dashed dense, blue training, red held-out</text></svg>
@@ -1212,7 +1212,7 @@ li a { overflow-wrap: anywhere; }
     ST-MoE also tried the recipe on larger sparse models and measured held-out quality on the same downstream tasks. There the gain from expert dropout over the usual rate was only modest, and dropping whole experts instead of units did not help.
   </p>
   <p>
-    Raising expert dropout guards more strongly against overfitting a small task, and lowering it lets experts fit the task more freely. The recipe sets it higher inside the experts than elsewhere.
+    Raising expert dropout guards more strongly against overfitting a small task, and lowering it lets the shared weights fit the task through the full expert output more freely. The recipe sets it higher inside the experts than elsewhere.
   </p>
 
 
@@ -1222,7 +1222,7 @@ li a { overflow-wrap: anywhere; }
   </p>
   <h2 id="ft-tool"><span class="secnum">7</span> What fine-tuning touches</h2>
   <p>
-    Choose which weights train and watch two things: how much of the model moves, and how often one token passes through a trained layer on its way up the stack. The tool opens on MoE only, the surprising choice, because most of the weights move while the token rarely meets a trained layer.
+    Choose which weights train and watch two things: how much of the model moves, and how often one token passes through a trained part on its way up the stack, counting two parts in each of the 12 layers as 24 steps. The tool opens on MoE only, the surprising choice, because most of the weights move while the token rarely meets a trained layer.
   </p>
   <figure class="demo figure mo-tool" id="ftTool">
     <div class="tool-row"><span class="seg" role="group" aria-label="Weights to train"><button type="button" data-g="all" aria-pressed="false">All</button><button type="button" data-g="non" aria-pressed="false">Non-MoE</button><button type="button" data-g="moe" class="active" aria-pressed="true">MoE only</button><button type="button" data-g="att" aria-pressed="false">Attention</button><button type="button" data-g="ffn" aria-pressed="false">FFN</button></span></div>
@@ -1236,25 +1236,25 @@ li a { overflow-wrap: anywhere; }
 
 
   <h2 id="ft-practice"><span class="secnum">8</span> In practice</h2>
-  <p class="code-lead">The pictures draw the ST-MoE setup, an MoE layer in every fourth block. Mixtral is built differently, a sparse expert model with eight experts in every layer and a token visiting two of them, and the recipe transfers as freeze the experts and train the shared weights. This fragment fine-tunes Mixtral in PyTorch, the training library, with Hugging Face Transformers, the library that loads pretrained models by name. It trains on a small classification task, where each example gets one label, and loader hands over batches from the training split, each batch holding token ids, the numbers that stand for the text, and labels, the right answers. Building loader is left out, so the snippet is a fragment, not a runnable program. The learning rate is chosen by sweeping for the sparse model, higher than a dense recipe would use, and the values in the snippet are starting points from that sweep, not fixed constants. The snippet carries the freeze and the balance loss. Batch size is set where loader is built, smaller than a dense recipe, and expert dropout and evaluation capacity are set in the model and training configuration, dropout higher inside the experts and capacity raised at evaluation, with exact values chosen by sweeping on the task.</p>
+  <p class="code-lead">The pictures draw the ST-MoE setup, an MoE layer in every fourth block. Mixtral is built differently, a sparse expert model with eight experts in every layer and a token visiting two of them, and the recipe transfers as freeze the experts and train the shared weights. This fragment fine-tunes Mixtral in PyTorch, the training library, with Hugging Face Transformers, the library that loads pretrained models by name. It trains on a small classification task, where each example gets one label written as the target text, which is how a causal language model, a model trained to predict the next token, learns the task. AutoModelForCausalLM is the loader class that builds that model, and AdamW is the optimizer that applies the updates. and loader hands over batches from the training split, each batch holding token ids, the numbers that stand for the text, and labels, the right answers. Building loader is left out, so the snippet is a fragment, not a runnable program. The learning rate is chosen by sweeping for the sparse model, higher than a dense recipe would use, and the values in the snippet are starting points from that sweep, not fixed constants. The snippet carries the freeze and the balance loss. Batch size is set where loader is built, smaller than a dense recipe, and expert dropout and evaluation capacity are set in the model and training configuration, dropout higher inside the experts and capacity raised at evaluation, with exact values chosen by sweeping on the task.</p>
 <pre class="cs" data-cs="5-11,12-15,16-20,21-25"><code class="language-python">import torch
 from transformers import (
     AutoModelForCausalLM)
 
-name = ("mistralai/"
-        "Mixtral-8x7B-v0.1")
+repo = "mistralai/"
+name = repo + "Mixtral-8x7B-v0.1"
 kw = dict(
     output_router_logits=True,
-  router_aux_loss_coef=0.001)
-model = AutoModelForCausalLM.\
-    from_pretrained(name, **kw)
-for n, p in \
-        model.named_parameters():
+    router_aux_loss_coef=0.001)
+model = (AutoModelForCausalLM
+    .from_pretrained(name, **kw))
+for n, p in (
+        model.named_parameters()):
     p.requires_grad = (
         "experts" not in n)
-params = [p for p in
-          model.parameters()
-          if p.requires_grad]
+params = [
+    p for p in model.parameters()
+    if p.requires_grad]
 opt = torch.optim.AdamW(
     params, lr=2e-5)
 for batch in loader:
@@ -1408,7 +1408,7 @@ var FT = (function () {
     FT.clear(svg);
     var tr = TRAIN[cur];
     svg.appendChild(FT.el('text', { 'class': 'ft-b', x: 4, y: 14 }, 'all weights'));
-    var y = 24, H = 252, order = ['moe', 'att', 'ffn', 'rest'], names = { moe: 'experts', att: 'attention', ffn: 'dense FFN', rest: 'other' };
+    var y = 24, H = 252, order = ['moe', 'att', 'ffn', 'rest'], names = { moe: 'experts', att: 'attention', ffn: 'dense FFN', rest: 'embeddings, routers' };
     order.forEach(function (g) {
       var h = H * AREA[g], on = tr.indexOf(g) >= 0;
       svg.appendChild(FT.el('rect', { 'class': on ? 'ft-area-t' : 'ft-area-f', x: 4, y: y.toFixed(1), width: 54, height: (h - 2).toFixed(1), rx: 2 }));

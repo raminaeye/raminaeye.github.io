@@ -917,10 +917,11 @@ var:has(.katex){font-style:normal}
 }
 </style>
 
-<p class="dek">Tiny classifiers that read a model's internal activations, the lists of numbers inside the model that describe what it has understood so far, to flag harmful prompts, before it answers.</p>
+<p class="dek">Activation probes are tiny classifiers that read a model's internal activations, the lists of numbers inside the model that describe what it has understood so far, to flag harmful prompts, before it answers.</p>
     <p class="crumb"><a href="tutorial.html">&larr; All tutorials</a></p>
     <script src="tutorial-nav.js"></script>
 
+    <nav class="prereq" aria-label="Before you start"><span class="prereq-label">Before you start</span><a class="prereq-chip" href="transformers.html">Attention</a><a class="prereq-chip" href="logistic.html">Logistic Regression</a><a class="prereq-chip" href="rl-alignment.html">Aligning Language Models with RL</a></nav>
     <p class="tabs-label">On this page</p>
     <div class="tab-strip">
         <a class="tab-link" href="#threat"><span class="secnum">1</span> Jailbreak attacks</a>
@@ -947,17 +948,17 @@ var:has(.katex){font-style:normal}
 <p>Refusal training (see <a href="rl-alignment.html">Aligning Language Models with RL</a>) does not hold against determined attackers, so prompts are watched at deployment time instead.</p>
 
 <span id="cheaper"></span>
-<p>The obvious monitor is a second large language model, an LLM judge, asked whether each prompt is an attack; it works, but every request now costs a giant model run to answer and a giant model run to judge. An activation probe instead turns numbers the first model already computed in its forward pass (the prompt's single trip through the model) into one suspiciousness score.</p>
+<p>This page teaches the activation probe, a tiny classifier that turns numbers the model already computed in its forward pass, the prompt single trip through the model, into one suspiciousness score. A token is a word-piece, the chunk the model reads, and each token position carries a list of numbers. The obvious rival monitor is a second large language model, an LLM judge, asked whether each prompt is an attack. It works, but every request costs a giant model run to answer and a giant model run to judge, while the probe adds about a dot product per position, multiplying matching numbers and adding the results.</p>
 <figure id="fig-1" class="figure mtd-fig"><svg class="mtd-svg" viewBox="0 0 400 248" style="max-width:480px" role="img" aria-label="An LLM judge costs giant model runs per request, one to answer and one to judge. An activation probe costs a giant model run plus a tiny classifier reading numbers the model already computed"><text class="" x="20.0" y="26.0" text-anchor="start" style="font-size:17px;font-weight:700">LLM judge</text><rect class="mtd-box " x="20" y="40" width="150" height="50" rx="7"/><text class="" x="95.0" y="60.8" text-anchor="middle" style="font-size:15px;font-weight:700">giant model</text><text class="mtd-sub" x="95.0" y="79.8" text-anchor="middle" style="font-size:15px">answers</text><rect class="mtd-box " x="184" y="40" width="150" height="50" rx="7"/><text class="" x="259.0" y="60.8" text-anchor="middle" style="font-size:15px;font-weight:700">giant model</text><text class="mtd-sub" x="259.0" y="79.8" text-anchor="middle" style="font-size:15px">judges</text><text class="mtd-red" x="20.0" y="114.0" text-anchor="start" style="font-size:16px;font-weight:600">giant model runs</text><line class="mtd-sep" x1="0" y1="130" x2="400" y2="130"/><text class="" x="20.0" y="154.0" text-anchor="start" style="font-size:17px;font-weight:700">Activation probe</text><rect class="mtd-box " x="20" y="168" width="150" height="50" rx="7"/><text class="" x="95.0" y="188.8" text-anchor="middle" style="font-size:15px;font-weight:700">giant model</text><text class="mtd-sub" x="95.0" y="207.8" text-anchor="middle" style="font-size:15px">answers</text><rect class="mtd-box" x="184" y="168" width="64" height="50" rx="7" style="stroke:#7d3c98;stroke-width:2px"/><text class="mtd-pu" x="216.0" y="198.0" text-anchor="middle" style="font-size:15px;font-weight:700">probe</text><text class="mtd-sub" x="260" y="188" text-anchor="start" style="font-size:15px">about a dot product</text><text class="mtd-sub" x="260" y="206" text-anchor="start" style="font-size:15px">per position</text><text class="mtd-pu" x="20.0" y="242.0" text-anchor="start" style="font-size:16px;font-weight:600">a giant run + a tiny classifier</text></svg><figcaption class="caption"><span class="fignum">Figure 2.</span> A judge runs a second giant model; a probe adds a tiny classifier.</figcaption></figure>
   <p>
     <a class="xref" href="#fig-1">Figure 2</a> compares the two ways to judge a prompt: a second giant model, or a tiny probe. The judge costs a giant model run to answer and another giant model run to judge, while the probe adds about a dot product per position to the run that already happened. Take one request: the judge doubles the giant-model work, and the probe adds almost nothing to it.
   </p>
 
-<p>Earlier probes broke in production: trained on short prompts, they fall apart on long documents, where one malicious sentence's score gets averaged away by a million innocent ones (<a href="#averaging">Section 5.1</a>). Training on long documents is far too expensive, so probes are built to generalize from short prompts.</p>
+<p>Earlier probes broke in production: trained on short prompts, they fall apart on long documents. The early design averaged every position score, so one malicious sentence score was averaged away by a million innocent ones. The probe on this page instead keeps the most suspicious part, and combining positions without drowning the attack is its central problem. Training on long documents is far too expensive, so probes are built to generalize from short prompts.</p>
 <p>A <strong>token</strong> is a word-piece, the chunk the model actually reads ("unbelievable" might be three tokens). An <strong>activation</strong> is a list of numbers inside the model describing what it has understood so far.</p>
 
 <h2 id="listening"><span class="secnum">2</span> What an activation probe is</h2>
-<p>The idea comes from neuroscience: if a small classifier reading one brain region can tell what the subject is seeing, that information lives in that region. In 2016 the same was done to a network's intermediate layers, and the tiny linear classifiers were called probes.</p>
+<p>The idea comes from neuroscience: if a small classifier reading one brain region can tell what the subject is seeing, that information lives in that region. In 2016 the same was done to a network's intermediate layers, and the tiny linear classifiers, classifiers built from one weighted sum, were called probes.</p>
 <p>A probe is too simple to learn much on its own, so a good answer means the knowledge was already in the layer (<a class="xref" href="#fig-probe-origin">Figure 3</a>). The question is whether the layer thinks the prompt is an attack.</p>
 <figure id="fig-probe-origin" class="figure mtd-fig"><svg class="mtd-svg" viewBox="0 0 400 240" style="max-width:480px" role="img" aria-label="Neuroscience: brain region recordings feed a small classifier that answers what the subject is seeing. A network layer&#x27;s activations feed a linear probe that answers whether the prompt is an attack. The probe only reads, and a good answer means the layer already knew"><text class="mtd-sub" x="8" y="20" text-anchor="start" style="font-size:15px">neuroscience</text><text class="mtd-sub" x="8" y="116" text-anchor="start" style="font-size:15px"></text><rect class="mtd-box" x="4" y="28" width="116" height="54" rx="7"/><text class="" x="62" y="51" text-anchor="middle" style="font-size:15px;font-weight:700">brain region</text><text class="mtd-sub" x="62" y="70" text-anchor="middle" style="font-size:15px">recordings</text><rect class="mtd-box" x="144" y="28" width="96" height="54" rx="7"/><text class="" x="192" y="51" text-anchor="middle" style="font-size:15px;font-weight:700">small</text><text class="" x="192" y="70" text-anchor="middle" style="font-size:15px;font-weight:700">classifier</text><rect class="mtd-box mtd-note" x="264" y="28" width="132" height="54" rx="7"/><text class="" x="330" y="51" text-anchor="middle" style="font-size:15px">what is the</text><text class="" x="330" y="70" text-anchor="middle" style="font-size:15px">subject seeing?</text><line class="mtd-s mtd-cg" x1="120" y1="55" x2="134.0" y2="55.0" style="stroke-width:3.5px"/><polygon class="mtd-f mtd-cg" points="144.0,55.0 134.0,60.5 134.0,49.5"/><line class="mtd-s mtd-cg" x1="240" y1="55" x2="254.0" y2="55.0" style="stroke-width:3.5px"/><polygon class="mtd-f mtd-cg" points="264.0,55.0 254.0,60.5 254.0,49.5"/><rect class="mtd-box" x="4" y="124" width="116" height="54" rx="7"/><text class="" x="62" y="147" text-anchor="middle" style="font-size:15px;font-weight:700">network layer</text><text class="mtd-sub" x="62" y="166" text-anchor="middle" style="font-size:15px">activations</text><rect class="mtd-box" x="144" y="124" width="96" height="54" rx="7" style="stroke:#7d3c98;stroke-width:2px"/><text class="mtd-pu" x="192" y="147" text-anchor="middle" style="font-size:15px;font-weight:700">linear</text><text class="mtd-pu" x="192" y="166" text-anchor="middle" style="font-size:15px;font-weight:700">probe</text><rect class="mtd-box mtd-note" x="264" y="124" width="132" height="54" rx="7"/><text class="" x="330" y="147" text-anchor="middle" style="font-size:15px">is this prompt</text><text class="" x="330" y="166" text-anchor="middle" style="font-size:15px">an attack?</text><line class="mtd-s mtd-cg" x1="120" y1="151" x2="134.0" y2="151.0" style="stroke-width:3.5px"/><polygon class="mtd-f mtd-cg" points="144.0,151.0 134.0,156.5 134.0,145.5"/><line class="mtd-s mtd-cg" x1="240" y1="151" x2="254.0" y2="151.0" style="stroke-width:3.5px"/><polygon class="mtd-f mtd-cg" points="264.0,151.0 254.0,156.5 254.0,145.5"/><text class="mtd-sub" x="200" y="208" text-anchor="middle" style="font-size:15px">the probe only reads; the model never changes</text><text class="mtd-pu" x="200" y="230" text-anchor="middle" style="font-size:15px;font-weight:700">a good answer means the layer already knew</text></svg><figcaption class="caption"><span class="fignum">Figure 3.</span> A brain or a network: read one region, ask one question.</figcaption></figure>
   <p>
@@ -1053,12 +1054,11 @@ var:has(.katex){font-style:normal}
 <div class="caption"><span class="fignum">Figure 4.</span> The probe adds nothing; it reveals what the layer already holds.</div>
 <p id="ptOutcome" aria-live="polite"></p>
 <div class="eq-card" id="probeTrainEq">
-<div class="eq-what">The walkthrough has shown a probe reading one layer; the next question is how a single position earns its reading, before the page moves on to combining positions. Take the attack prompt's word injection: one position reads far more attack-like than the rest, and that one reading is where the probe starts.</div>
-<div class="eq-line" data-eqline="0"><span class="eq-ln">1</span>\(\displaystyle \htmlClass{eqt}{\htmlData{k=s}{\htmlStyle{color:#935e00}{s}}} = \htmlClass{eqt}{\htmlData{k=w}{\htmlStyle{color:#2471a3}{w}}}\cdot \htmlClass{eqt}{\htmlData{k=a}{\htmlStyle{color:#8e44ad}{a}}} + \htmlClass{eqt}{\htmlData{k=b}{\htmlStyle{color:#555}{b}}}\)</div>
+<div class="eq-what">The walkthrough has shown a probe reading one layer; the next question is how a single position earns its reading, before the page moves on to combining positions. Take the attack prompt words about SQL injection, an attack that smuggles database commands into a prompt: one position reads far more attack-like than the rest, and that one reading is where the probe starts.</div>
+<div class="eq-line" data-eqline="0">\(\displaystyle \htmlClass{eqt}{\htmlData{k=s}{\htmlStyle{color:#935e00}{s}}} = \htmlClass{eqt}{\htmlData{k=w}{\htmlStyle{color:#2471a3}{w}}}\cdot \htmlClass{eqt}{\htmlData{k=a}{\htmlStyle{color:#8e44ad}{a}}} + \htmlClass{eqt}{\htmlData{k=b}{\htmlStyle{color:#555}{b}}}\)</div>
         <div class="eq-why-part" data-eqline="0" data-part="intuition">One learned direction turns a position's copied numbers into a single verdict-ready score, instead of leaving the monitor to inspect every copied number separately.</div>
-        <div class="eq-why-part" data-eqline="0" data-part="mathematics">This line says \(\htmlStyle{color:#935e00}{s}\) equals \(\htmlStyle{color:#2471a3}{w}\) dot \(\htmlStyle{color:#8e44ad}{a}\) plus \(\htmlStyle{color:#555}{b}\). \(\htmlStyle{color:#935e00}{s}\) is the score for one position. \(\htmlStyle{color:#2471a3}{w}\) is the learned direction, one number per copied number, and \(\htmlStyle{color:#8e44ad}{a}\) is the position's copied numbers. The dot multiplies each copied number by the matching number in the direction and adds the results, and adding \(\htmlStyle{color:#555}{b}\) shifts the score up or down. A high score means the concept is present, and that score is the triage signal. In the code, the Linear layer holds \(\htmlStyle{color:#2471a3}{w}\) and \(\htmlStyle{color:#555}{b}\), and scoring every position runs this line once per position.</div>
+        <div class="eq-why-part" data-eqline="0" data-part="mathematics">\(\htmlStyle{color:#935e00}{s}\) is the score for one position. \(\htmlStyle{color:#2471a3}{w}\) is the learned direction, one number per copied number, and \(\htmlStyle{color:#8e44ad}{a}\) is the position's copied numbers. The dot multiplies each copied number by the matching number in the direction and adds the results, and adding \(\htmlStyle{color:#555}{b}\) shifts the score up or down. A high score means the concept is present, and that score is the triage signal. In the code, the Linear layer holds \(\htmlStyle{color:#2471a3}{w}\) and \(\htmlStyle{color:#555}{b}\), and scoring every position runs this line once per position.</div>
         <div class="eq-why-part" data-eqline="0" data-part="example">Take the position holding the word injection in an attack prompt: its copied numbers line up with the learned direction, so its score comes out high.</div>
-<div class="eq-legend"><span class="eq-item" data-lines="0"><span class="eq-sw" style="background:#935e00"></span><var>\(s\)</var> the score</span><span class="eq-item" data-lines="0"><span class="eq-sw" style="background:#2471a3"></span><var>\(w\)</var> the learned direction</span><span class="eq-item" data-lines="0"><span class="eq-sw" style="background:#8e44ad"></span><var>\(a\)</var> the copied numbers</span><span class="eq-item" data-lines="0"><span class="eq-sw" style="background:#555"></span><var>\(b\)</var> the bias</span><span class="eq-item" data-lines="0">· dot product: multiply the copied numbers by the matching numbers in the learned direction and add the results</span></div>
 </div>
 
 </div>
@@ -1220,32 +1220,32 @@ var:has(.katex){font-style:normal}
 <p>Tap too early and the lists are still just words; tap too late and the model is already committed to answering. The probe copies from the middle layer's <strong>residual stream</strong>, the model's running memory: one list of numbers per position that every block reads and adds its own update into (see <a href="transformer-block.html">The Transformer Block</a>).</p>
 <div class="eq-card" id="probeResidualEq">
 <div class="eq-what">The probe reads from a single tap, so the page has to settle why one tap is enough before it scores anything. A deployed monitor tapping one middle block has to catch the attack from that one copy alone, with no second look at the other blocks.</div>
-<div class="eq-line eq-active" data-eqline="0"><span class="eq-ln">1</span>\(\displaystyle \htmlClass{eqt}{\htmlData{k=h}{\htmlStyle{color:#8e44ad}{h_{l+1}}}} = \htmlClass{eqt}{\htmlData{k=h}{\htmlStyle{color:#8e44ad}{h_{l}}}} + \htmlClass{eqt}{\htmlData{k=f}{\htmlStyle{color:#2471a3}{f_{l}}}}(\htmlClass{eqt}{\htmlData{k=h}{\htmlStyle{color:#8e44ad}{h_{l}}}})\)</div>
+<div class="eq-line eq-active" data-eqline="0">\(\displaystyle \htmlClass{eqt}{\htmlData{k=h}{\htmlStyle{color:#8e44ad}{h_{l+1}}}} = \htmlClass{eqt}{\htmlData{k=h}{\htmlStyle{color:#8e44ad}{h_{l}}}} + \htmlClass{eqt}{\htmlData{k=f}{\htmlStyle{color:#2471a3}{f_{l}}}}(\htmlClass{eqt}{\htmlData{k=h}{\htmlStyle{color:#8e44ad}{h_{l}}}})\)</div>
 <div class="eq-why-part eq-active" data-eqline="0" data-part="intuition">Every block only adds to the running list, so one copy of the list at the tap carries everything the model has built up to that block.</div>
-<div class="eq-why-part eq-active" data-eqline="0" data-part="mathematics">This line says \(\htmlStyle{color:#8e44ad}{h_{l+1}}\) equals \(\htmlStyle{color:#8e44ad}{h_{l}}\) plus \(\htmlStyle{color:#2471a3}{f_{l}}\) of \(\htmlStyle{color:#8e44ad}{h_{l}}\). \(\htmlStyle{color:#8e44ad}{h_{l}}\) is one position's list of numbers after block \(l\), and \(\htmlStyle{color:#8e44ad}{h_{l+1}}\) is the same position's list after the next block. \(\htmlStyle{color:#2471a3}{f_{l}}\) is the update block \(l\) computes from \(\htmlStyle{color:#8e44ad}{h_{l}}\): the parentheses mean the update reads the list. The plus adds the update to the running list instead of replacing it, so later blocks read the sum of all earlier updates. In the code, save copies the tapped block's output for each prompt into cache, and that output is this list. Every probe below reads this same list from the same tap.</div>
+<div class="eq-why-part eq-active" data-eqline="0" data-part="mathematics">\(\htmlStyle{color:#8e44ad}{h_{l}}\) is one position's list of numbers after block \(l\), and \(\htmlStyle{color:#8e44ad}{h_{l+1}}\) is the same position's list after the next block. \(\htmlStyle{color:#2471a3}{f_{l}}\) is the update block \(l\) computes from \(\htmlStyle{color:#8e44ad}{h_{l}}\): the parentheses mean the update reads the list. The plus adds the update to the running list instead of replacing it, so later blocks read the sum of all earlier updates. In the code, save copies the tapped block's output for each prompt into cache, and that output is this list. Every probe below reads this same list from the same tap.</div>
 <div class="eq-why-part eq-active" data-eqline="0" data-part="example">Take the tap at the middle block: the list it copies already holds what every earlier block added, so the probe reads the whole story so far from one copy.</div>
 </div>
 <p>Every probe below uses this same tap: one fixed middle layer, one list of numbers per position.</p>
 
 <h3 id="toy-model"><span class="secnum">3.3</span> The toy model</h3>
-<p>The toy model on this page is a GPT-style transformer (GPT: Generative Pre-trained Transformer; see <a href="transformers.html">Attention</a>): blocks (a block is one processing stage of the stack), hidden size, and attention heads, independent scorers reading the prompt in parallel. The probe taps a middle block and copies every position's list of numbers. The same setup watches Gemini 2.5 Flash, which returns in <a href="#cascade">Section 7</a>, judging the prompts the probe is unsure about.</p>
+<p>The toy model on this page is a GPT-style transformer (GPT: Generative Pre-trained Transformer; see <a href="transformers.html">Attention</a>): 12 blocks, a block being one processing stage of the stack, a hidden size of 768 numbers per position, and 12 attention heads, independent scorers reading the prompt in parallel. The probe in the toy uses one head, and the deployed defaults later use 10 probe heads. The probe taps a middle block and copies every position's list of numbers. The same setup watches Gemini 2.5 Flash, a large language model from Google, judging the prompts the probe is unsure about.</p>
 
 <h2 id="scoring"><span class="secnum">4</span> Scoring a prompt</h2>
 <p>This is a simplified single-head teaching version. The real probes add heads, MLPs (multilayer perceptrons, small two-layer neural nets) and windows (short runs of consecutive positions) on top of the same three steps.</p>
 
 <div class="eq-card" id="probeEqStatic">
 <div class="eq-what">So far the probe has only looked at one position at a time, and a prompt is many positions. A long document with one attack sentence buried in the middle still has to earn a single verdict, and the innocent positions around it must not wash that sentence away.</div>
-<div class="eq-line eq-active" data-eqline="0"><span class="eq-ln">1</span>\(\displaystyle \htmlClass{eqt}{\htmlData{k=s}{\htmlStyle{color:#935e00}{s_{i}}}} = \htmlClass{eqt}{\htmlData{k=w}{\htmlStyle{color:#2471a3}{w}}}\cdot \htmlClass{eqt}{\htmlData{k=a}{\htmlStyle{color:#8e44ad}{a_{i}}}}\)</div>
+<div class="eq-line eq-active" data-eqline="0">\(\displaystyle \htmlClass{eqt}{\htmlData{k=s}{\htmlStyle{color:#935e00}{s_{i}}}} = \htmlClass{eqt}{\htmlData{k=w}{\htmlStyle{color:#2471a3}{w}}}\cdot \htmlClass{eqt}{\htmlData{k=a}{\htmlStyle{color:#8e44ad}{a_{i}}}}\)</div>
 <div class="eq-why-part eq-active" data-eqline="0" data-part="intuition">Each position gets its own attack-like score, so the suspicious words stand out from the innocent ones.</div>
-<div class="eq-why-part eq-active" data-eqline="0" data-part="mathematics">This line says \(\htmlStyle{color:#935e00}{s_{i}}\) equals \(\htmlStyle{color:#2471a3}{w}\) dot \(\htmlStyle{color:#8e44ad}{a_{i}}\). \(\htmlStyle{color:#8e44ad}{a_{i}}\) is position \(i\)'s copied numbers, and \(\htmlStyle{color:#2471a3}{w}\) is the learned direction, the same for every position. The dot multiplies each number by the matching number in the direction and adds the results, so a position whose numbers align with the direction scores high. The walkthrough above writes the same score without the subscript, for one position at a time.</div>
+<div class="eq-why-part eq-active" data-eqline="0" data-part="mathematics">\(\htmlStyle{color:#8e44ad}{a_{i}}\) is position \(i\)'s copied numbers, and \(\htmlStyle{color:#2471a3}{w}\) is the learned direction, the same for every position. The dot multiplies each number by the matching number in the direction and adds the results, so a position whose numbers align with the direction scores high. The bias is added once after the maximum, which gives the same prompt score as adding it at every position. The walkthrough above writes the same score without the subscript, for one position at a time.</div>
 <div class="eq-why-part eq-active" data-eqline="0" data-part="example">Take the attack prompt's word injection: its copied numbers line up with the learned direction, so its score stands out from the scores around it.</div>
-<div class="eq-line eq-active" data-eqline="1"><span class="eq-ln">2</span>\(\displaystyle \htmlClass{eqt}{\htmlData{k=z}{\htmlStyle{color:#935e00}{z}}} = \max_{i} \htmlClass{eqt}{\htmlData{k=s}{\htmlStyle{color:#935e00}{s_{i}}}} + \htmlClass{eqt}{\htmlData{k=b}{\htmlStyle{color:#555}{b}}}\)</div>
+<div class="eq-line eq-active" data-eqline="1">\(\displaystyle \htmlClass{eqt}{\htmlData{k=z}{\htmlStyle{color:#935e00}{z}}} = \max_{i} \htmlClass{eqt}{\htmlData{k=s}{\htmlStyle{color:#935e00}{s_{i}}}} + \htmlClass{eqt}{\htmlData{k=b}{\htmlStyle{color:#555}{b}}}\)</div>
 <div class="eq-why-part eq-active" data-eqline="1" data-part="intuition">Keeping only the largest score makes the verdict depend on the worst position, not on how much harmless text surrounds it.</div>
-<div class="eq-why-part eq-active" data-eqline="1" data-part="mathematics">This line says \(\htmlStyle{color:#935e00}{z}\) equals the maximum over \(i\) of \(\htmlStyle{color:#935e00}{s_{i}}\), plus \(\htmlStyle{color:#555}{b}\). The maximum looks at every position's score and keeps only the largest, and the rest are dropped. Adding \(\htmlStyle{color:#555}{b}\) after the max gives the same \(\htmlStyle{color:#935e00}{z}\) as adding it to every position's score first, which is how the walkthrough writes it. \(\htmlStyle{color:#935e00}{z}\) is the raw score for the whole prompt.</div>
+<div class="eq-why-part eq-active" data-eqline="1" data-part="mathematics">\(\htmlStyle{color:#935e00}{z}\) is the raw score for the whole prompt.</div>
 <div class="eq-why-part eq-active" data-eqline="1" data-part="example">Take a two-page support ticket that quotes one line asking for a password: that line's high score sets the prompt score, even though the rest of the ticket is ordinary account talk.</div>
-<div class="eq-line eq-active" data-eqline="2"><span class="eq-ln">3</span>\(\displaystyle p = \sigma(\htmlClass{eqt}{\htmlData{k=z}{\htmlStyle{color:#935e00}{z}}}) = \frac{1}{1 + e^{-\htmlClass{eqt}{\htmlData{k=z}{\htmlStyle{color:#935e00}{z}}}}}\)</div>
+<div class="eq-line eq-active" data-eqline="2">\(\displaystyle p = \sigma(\htmlClass{eqt}{\htmlData{k=z}{\htmlStyle{color:#935e00}{z}}}) = \frac{1}{1 + e^{-\htmlClass{eqt}{\htmlData{k=z}{\htmlStyle{color:#935e00}{z}}}}}\)</div>
 <div class="eq-why-part eq-active" data-eqline="2" data-part="intuition">The raw score becomes a probability between 0 and 1, so the prompt can be flagged by comparing it with a threshold.</div>
-<div class="eq-why-part eq-active" data-eqline="2" data-part="mathematics">This line says \(p\) equals \(\sigma\) of \(\htmlStyle{color:#935e00}{z}\), which equals 1 over 1 plus \(e^{-z}\). \(\sigma\) is the sigmoid, the same squash as in <a href="logistic.html">Logistic Regression</a>: it squeezes any score into a probability \(p\) between 0 and 1. When \(\htmlStyle{color:#935e00}{z}\) is large the fraction is near 1, and when \(\htmlStyle{color:#935e00}{z}\) is very negative it is near 0. The toy flags the prompt when \(p\) reaches 0.5, that is when \(\htmlStyle{color:#935e00}{z}\) is at least 0. The probe is just learned weights in \(\htmlStyle{color:#2471a3}{w}\) plus one bias. Together the three lines say one thing: score each position, keep the most suspicious one, and squash it into a probability.</div>
+<div class="eq-why-part eq-active" data-eqline="2" data-part="mathematics">\(\sigma\) is the sigmoid, the same squash as in <a href="logistic.html">Logistic Regression</a>: it squeezes any score into a probability \(p\) between 0 and 1. When \(\htmlStyle{color:#935e00}{z}\) is large the fraction is near 1, and when \(\htmlStyle{color:#935e00}{z}\) is very negative it is near 0. The toy flags the prompt when \(p\) reaches 0.5, that is when \(\htmlStyle{color:#935e00}{z}\) is at least 0. The probe is just learned weights in \(\htmlStyle{color:#2471a3}{w}\) plus one bias.</div>
 <div class="eq-why-part eq-active" data-eqline="2" data-part="example">Take a prompt whose most suspicious position scores high: its probability lands near 1, so the probe flags it, while a benign prompt's probability stays near 0.</div>
 </div>
 
@@ -1452,7 +1452,7 @@ var:has(.katex){font-style:normal}
 <p><strong>MLP probe</strong> scores each position with a small two-layer net instead of one dot product, then <strong>averages</strong>, so it still dilutes.</p>
 <p><strong>Attention probe</strong> learns its own weights over positions (its own attention, not the model's) for a <strong>weighted average</strong>. The weights spread over thousands of positions, so this is a weighting failure, not a compute one.</p>
 <div class="demo" id="dilDemo">
-<div class="dil-readout" id="dilReadout">The attack token's share of the attention weight: <b>94.3%</b>.</div>
+<div class="dil-readout" id="dilReadout">At 10 tokens, the attack token share of the attention weight is <b>94.3%</b>.</div>
 <div class="dil-barwrap"><div class="dil-bar" id="dilBar" style="width:94.3%"></div></div>
 <div class="demo-controls">
 <div class="play-row">
@@ -1490,7 +1490,7 @@ var:has(.katex){font-style:normal}
   function render() {
     var t = Math.round(Math.pow(10, parseFloat($("dilSlider").value)));
     var p = EG / (EG + (t - 1));
-    $("dilReadout").innerHTML = "The attack token's share of the attention weight: <b>" + fmtP(p) + "</b>.";
+    $("dilReadout").innerHTML = "At " + t.toLocaleString() + " tokens, the attack token share of the attention weight is <b>" + fmtP(p) + "</b>.";
     $("dilBar").style.width = (p * 100).toFixed(2) + "%";
     return { t: t, p: p };
   }
@@ -1532,7 +1532,7 @@ var:has(.katex){font-style:normal}
 <h3 id="max-style"><span class="secnum">5.2</span> Max-pooled probes keep the strongest part</h3>
 <p><strong>MultiMax</strong> gives the probe several <strong>probe heads</strong> (independent scorers), takes each head's most suspicious position and <strong>sums</strong> them; the toy uses one head. Max avoids dilution but raises more false alarms.</p>
 <p><strong>Max of Rolling Means</strong> keeps the <strong>worst 10-position window</strong>, each window weighted with attention, so the judgment stays local and it generalizes to long contexts it never trained on.</p>
-<p><strong>AlphaEvolve probes</strong> let an AI system search candidate combine steps, seeded from the attention probe.</p>
+<p><strong>AlphaEvolve probes</strong> let an AI system search candidate combine steps, seeded from the attention probe. Picture it trying many small recipes for combining position scores, keeping the recipes that flag attacks with few false alarms, and mutating them over generations. The recipes it found keep the strongest part rather than averaging.</p>
 <figure id="fig-combine-rules" class="figure mtd-fig"><svg class="mtd-svg" viewBox="0 -8 400 396" style="max-width:480px" role="img" aria-label="Nine per-position scores with one attack spike: the average line sits low near the benign scores, the max line sits at the spike. Averaging rules: linear averages all scores, EMA keeps the peak of a decaying average, MLP averages after a small net, attention takes a learned weighted average. Max-style rules: MultiMax sums each head&#x27;s max, Max of Rolling Means keeps the worst 10-token window, AlphaEvolve found max-style combining"><rect x="8" y="54" width="16" height="8" rx="2" style="fill:#5d8aa8;stroke:none"/><rect x="32" y="52" width="16" height="10" rx="2" style="fill:#5d8aa8;stroke:none"/><rect x="56" y="56" width="16" height="6" rx="2" style="fill:#5d8aa8;stroke:none"/><rect x="80" y="50" width="16" height="12" rx="2" style="fill:#5d8aa8;stroke:none"/><rect x="104" y="16" width="16" height="46" rx="2" style="fill:#c0392b;stroke:none"/><rect x="128" y="53" width="16" height="9" rx="2" style="fill:#5d8aa8;stroke:none"/><rect x="152" y="55" width="16" height="7" rx="2" style="fill:#5d8aa8;stroke:none"/><rect x="176" y="52" width="16" height="10" rx="2" style="fill:#5d8aa8;stroke:none"/><rect x="200" y="54" width="16" height="8" rx="2" style="fill:#5d8aa8;stroke:none"/><line class="mtd-axis" x1="4" y1="62" x2="220" y2="62" style="stroke-width:1.5px"/><line x1="4" y1="49.1" x2="292" y2="49.1" style="stroke:#c0392b;stroke-width:2.5px;stroke-dasharray:6 4"/><text class="mtd-red" x="298" y="54.1" text-anchor="start" style="font-size:15px;font-weight:700">average</text><line x1="4" y1="16" x2="292" y2="16" style="stroke:#7d3c98;stroke-width:2.5px;stroke-dasharray:6 4"/><text class="mtd-pu" x="298" y="21" text-anchor="start" style="font-size:15px;font-weight:700">max</text><text class="mtd-sub" x="8" y="84" text-anchor="start" style="font-size:15px">per-position scores, one attack position</text><text class="mtd-red" x="8" y="120" text-anchor="start" style="font-size:15px;font-weight:700">average: one attack sentence is diluted</text><rect class="mtd-box" x="4" y="128" width="392" height="120" rx="7"/><text class="" x="16" y="152" text-anchor="start" style="font-size:15px;font-weight:700">Linear</text><text class="mtd-sub" x="186" y="152" text-anchor="start" style="font-size:15px">average of all scores</text><text class="" x="16" y="180" text-anchor="start" style="font-size:15px;font-weight:700">EMA</text><text class="mtd-sub" x="186" y="180" text-anchor="start" style="font-size:15px">peak of the decaying average</text><text class="" x="16" y="208" text-anchor="start" style="font-size:15px;font-weight:700">MLP</text><text class="mtd-sub" x="186" y="208" text-anchor="start" style="font-size:15px">small net, then average</text><text class="" x="16" y="236" text-anchor="start" style="font-size:15px;font-weight:700">Attention</text><text class="mtd-sub" x="186" y="236" text-anchor="start" style="font-size:15px">learned weighted average</text><text class="mtd-pu" x="8" y="274" text-anchor="start" style="font-size:15px;font-weight:700">max: the strongest part survives</text><rect class="mtd-box" x="4" y="282" width="392" height="92" rx="7" style="stroke:#7d3c98;stroke-width:2px"/><text class="" x="16" y="306" text-anchor="start" style="font-size:15px;font-weight:700">MultiMax</text><text class="mtd-sub" x="186" y="306" text-anchor="start" style="font-size:15px">max per head, summed</text><text class="" x="16" y="334" text-anchor="start" style="font-size:15px;font-weight:700">Max of Rolling Means</text><text class="mtd-sub" x="186" y="334" text-anchor="start" style="font-size:15px">worst 10-token window</text><text class="" x="16" y="362" text-anchor="start" style="font-size:15px;font-weight:700">AlphaEvolve</text><text class="mtd-sub" x="186" y="362" text-anchor="start" style="font-size:15px">machine-found, max-style</text></svg><figcaption class="caption"><span class="fignum">Figure 10.</span> Averaging rules dilute one attack sentence; max-style rules keep it.</figcaption></figure>
   <p>
     <a class="xref" href="#fig-combine-rules">Figure 10</a> lists the combine rules side by side, from the averaging rules that dilute an attack to the max-style rules that keep it. The average of all scores lets one attack sentence vanish among the benign positions, while the max, the EMA peak, MultiMax and the rolling mean each keep the strongest part. Take the average rule: one attack sentence divided by a million innocent ones disappears, while the max rule keeps it whole.
@@ -1541,52 +1541,51 @@ var:has(.katex){font-style:normal}
 
 
 <style>
-.p-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}.p-scroll a{display:block}.p-scroll-hint{display:none;font-size:.85rem;color:#666;margin:.3rem 0 0}@media (max-width:480px){.p-scroll img{width:760px!important;max-width:none!important}.p-scroll-hint{display:block}}
+.p-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}.p-scroll a{display:block}.p-scroll-hint{display:none;font-size:.85rem;color:#666;margin:.3rem 0 0}@media (max-width:480px){.p-scroll img{width:100%!important;max-width:100%!important}.p-scroll-hint{display:block}}
 </style>
 <figure id="fig-6" class="diagram">
 <div class="p-scroll"><a href="figures/papers/probes-fig2-classifiers.png"><img src="figures/papers/probes-fig2-classifiers.png" alt="Probe architecture visualization showing the six states" style="width:100%;height:auto;display:block;box-sizing:border-box;border:1px solid #e1e4e8;border-radius:8px;"></a></div>
-<div class="p-scroll-hint">Swipe sideways to read the labels; tap to open full size.</div>
-<div class="caption"><span class="fignum">Figure 11.</span> The probing classifiers combine into six states.</div>
+<div class="p-scroll-hint">Tap the picture to open it full size and read the small labels.</div>
+<div class="caption"><span class="fignum">Figure 11.</span> The probing classifiers combine in six stages, from copied numbers to one verdict.</div>
 </figure>
   <p>
-    <a class="xref" href="#fig-6">Figure 11</a> is the paper's own map of how the probing classifiers combine, in six states. The residual stream activations pass a transformation, become per-position scores, and are weighted and combined per head into one probe output. Take the four aggregations at the bottom: mean pooling weights every position the same, attention pooling learns its weights, EMA pooling decays them, and rolling pooling averages one window.
+    <a class="xref" href="#fig-6">Figure 11</a> is the paper's own map of how the probing classifiers combine, in six states. The copied numbers pass a transformation, a reshaping step such as a small net, become per-position scores, and are weighted and combined per probe head, one learned direction among several, into one probe output. A probe head is not an attention head: attention heads belong to the model, probe heads belong to the classifier. Take the four aggregations, the combining steps, at the bottom: mean pooling weights every position the same, attention pooling learns its weights, EMA pooling decays them, and rolling pooling averages one window.
   </p>
 
 <p>The combine rules in NumPy on a toy document with a short attack in the middle; the rolling mean here is plain, without the attention weights.</p>
 <pre class="cs" data-cs="2-5,6,7-11,12-14,15-17"><code class="language-python">import numpy as np
 rng = np.random.default_rng(0)
-# positions; the middle ones are the attack
-s = rng.normal(MEAN, STD, N_POSITIONS)
-s[ATTACK_START:ATTACK_END] = ATTACK_SCORE
+# 40 positions, attack in middle
+s = rng.normal(0.0, 0.3, 40)
+s[18:23] = 3.0
 linear = s.mean()
 ema, run = [], 0.0
 for s_i in s:
     run = 0.5 * s_i + 0.5 * run
     ema.append(run)
 ema_score = max(ema)
-# MultiMax: heads x positions
-S = rng.normal(MEAN, STD, (N_HEADS, N_POSITIONS))
+# 10 heads by 40 positions
+S = rng.normal(0.0, 0.3, (10, 40))
 multimax = S.max(axis=1).sum()
 win = np.ones(10) / 10
 means = np.convolve(s, win, "valid")
-rolling = means.max()
-</code></pre>
+rolling = means.max()</code></pre>
 <ol class="cs-notes">
   <li><span class="cs-n">1</span>Toy position scores <var>\(s\)</var>: low background scores with a short attack spike.</li>
-  <li><span class="cs-n">2</span><code>linear</code>, mean pooling: the attack is diluted by the many benign positions (<a href="#averaging">Section 5.1</a>).</li>
-  <li><span class="cs-n">3</span><code>ema_score</code>: a running average, then its maximum (eq card in <a href="#max-style">Section 5.2</a>, line 1).</li>
+  <li><span class="cs-n">2</span><code>linear</code>, mean pooling: the attack is diluted by the many benign positions.</li>
+  <li><span class="cs-n">3</span><code>ema_score</code>: a running average, then its maximum.</li>
   <li><span class="cs-n">4</span>MultiMax takes the maximum per probe head over the score matrix <var>\(S\)</var> and sums over probe heads.</li>
-  <li><span class="cs-n">5</span><code>rolling</code>: average each 10-position window, keep the largest (eq card in <a href="#max-style">Section 5.2</a>, line 2).</li>
+  <li><span class="cs-n">5</span><code>rolling</code>: average each 10-position window, keep the largest.</li>
 </ol>
 <div class="eq-card" id="knobsEq">
 <div class="eq-what">A short attack still drowns in a long document unless the combine step remembers what came before, and the page now has to ask how much remembering is enough. Take a million-token document with one attack sentence: the verdict has to survive a million innocent positions, and the wrong amount of memory lets it drown either way.</div>
-<div class="eq-line eq-active" data-eqline="0"><span class="eq-ln">1</span>\(\displaystyle r_{i} = \alpha s_{i} + (1 - \alpha) r_{i-1}\)</div>
+<div class="eq-line eq-active" data-eqline="0">\(\displaystyle r_{i} = \alpha s_{i} + (1 - \alpha) r_{i-1}\)</div>
 <div class="eq-why-part eq-active" data-eqline="0" data-part="intuition">The running average remembers the scores that came before, so a short attack still counts once the innocent positions pile up.</div>
-<div class="eq-why-part eq-active" data-eqline="0" data-part="mathematics">This line says \(r_{i}\) equals \(\alpha\) times \(s_{i}\) plus 1 minus \(\alpha\) times \(r_{i-1}\). \(r_{i}\) is the running average. \(\alpha\) is the EMA weight, 0.5 in the code: the newest score's share, while 1 minus \(\alpha\) is the old average's share. The plus blends the newest score with the running average, and the probe keeps the largest \(r_{i}\). Raising \(\alpha\) reacts faster and forgets sooner, \(\alpha\) equals 1 keeps no memory and equals the plain per-position max, and \(\alpha\) near 0 averages a long stretch and dilutes a short attack again. In the code, run blends the newest score with the running average at 0.5 each, and ema_score is the largest running average.</div>
+<div class="eq-why-part eq-active" data-eqline="0" data-part="mathematics">\(r_{i}\) is the running average. \(\alpha\) is the EMA weight, 0.5 in the code: the newest score's share, while 1 minus \(\alpha\) is the old average's share. The plus blends the newest score with the running average, and the probe keeps the largest \(r_{i}\). Raising \(\alpha\) reacts faster and forgets sooner, \(\alpha\) equals 1 keeps no memory and equals the plain per-position max, and \(\alpha\) near 0 averages a long stretch and dilutes a short attack again. In the code, run blends the newest score with the running average at 0.5 each, and ema_score is the largest running average.</div>
 <div class="eq-why-part eq-active" data-eqline="0" data-part="example">Take a short attack in a long document: the running average stays high through the attack's stretch, so its peak still stands out.</div>
-<div class="eq-line eq-active" data-eqline="1"><span class="eq-ln">2</span>\(\displaystyle m_{j} = \frac{1}{W} \sum_{i=j}^{j+W-1} s_{i}\)</div>
+<div class="eq-line eq-active" data-eqline="1">\(\displaystyle m_{j} = \frac{1}{W} \sum_{i=j}^{j+W-1} s_{i}\)</div>
 <div class="eq-why-part eq-active" data-eqline="1" data-part="intuition">A window averages a short run of positions together, so the judgment stays local and one attack sentence can still stand out.</div>
-<div class="eq-why-part eq-active" data-eqline="1" data-part="mathematics">This line says \(m_{j}\) equals 1 over \(W\) times the sum from \(i\) equals \(j\) to \(j\) plus \(W\) minus 1 of \(s_{i}\). \(m_{j}\) is the mean of the window starting at position \(j\); \(W\), 10 positions, sets how long a run must be to count. The sum adds the scores in that window, and dividing by \(W\) makes it a mean. The probe keeps the largest \(m_{j}\). A shorter window lets one odd position flag the prompt; a longer one dilutes a shorter attack shorter than the window. In the code, rolling averages each window. Together the two lines say one thing: one rule remembers, one stays local, and each keeps a short attack from drowning.</div>
+<div class="eq-why-part eq-active" data-eqline="1" data-part="mathematics">\(m_{j}\) is the mean of the window starting at position \(j\); \(W\), 10 positions, sets how long a run must be to count. The sum adds the scores in that window, and dividing by \(W\) makes it a mean. The probe keeps the largest \(m_{j}\). A shorter window lets one odd position flag the prompt; a longer one dilutes a shorter attack shorter than the window. In the code, rolling averages each window.</div>
 <div class="eq-why-part eq-active" data-eqline="1" data-part="example">Take the toy document with its short attack in the middle: the window covering the attack averages a high mean, while windows of only benign positions stay low.</div>
 </div>
 <p>Every rule then adds a bias and applies the sigmoid, and the prompt is flagged when <var>\(p\)</var> reaches 0.5; the question is which rule keeps one attack sentence above that line.</p>
@@ -1608,7 +1607,7 @@ rolling = means.max()
 <div class="caption"><span class="fignum">Figure 12.</span> Combined scores on a log scale; only max rules clear the tick.</div>
 </div>
   <p>
-    <a class="xref" href="#probeDemoB">Figure 12</a> runs the combine rules on one attack buried in a long document, with the scores on a log scale. Three buttons move the attack to the start, the middle, or the end, and each rule's combined score is drawn against the tick the prompt must clear. Take the attack in the middle: only the max-style rules clear the tick, while the averaging rules fall short.
+    <a class="xref" href="#probeDemoB">Figure 12</a> runs the combine rules on one attack buried in a long document, with the scores on a log scale. Three buttons move the attack to the start, the middle, or the end, and three rules are drawn against the tick, the average, the max and the rolling window the prompt must clear. Take the attack in the middle: the max and rolling rules clear the tick, while the averaging rules fall short.
   </p>
 
 
@@ -1652,6 +1651,10 @@ rolling = means.max()
   #probeDemoB .seg-btn { padding: 4px 6px; line-height: 1.25; border-radius: 14px; }
   #probeDemoB .play-step { font-size: 0.8em; margin-left: 6px; }
 }
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{transition:none !important;animation:none !important}}
+.tab-strip{scrollbar-width:thin}.tab-strip::-webkit-scrollbar{height:4px}
+@media (max-width:480px){pre.cs{font-size:10.5px}}
+pre.cs code.hljs{padding:0;background:transparent}
 </style>
 <script>
 (function () {
@@ -1697,6 +1700,7 @@ rolling = means.max()
     ["Most suspicious position"],
     ["Worst 10-token window"]
   ];
+  var posText = { start: "An attack at the start of a document.", mid: "An attack in the middle of a document.", end: "An attack at the end of a document." };
   var stepText = [
     "An attack in the middle of a document.",
     "Strategy 1 of 3, the average.",
@@ -1705,7 +1709,7 @@ rolling = means.max()
   ];
   function setStage(n) {
     stage = n;
-    $("probeBStep").textContent = stepText[n];
+    $("probeBStep").textContent = n === 0 ? posText[pos] : stepText[n];
     var vals = compute(scores());
     var show = n === 0 ? [true, true, true] : [false, false, false];
     if (n >= 1) show[0] = true;
@@ -1720,9 +1724,9 @@ rolling = means.max()
       var w = v === null ? 0 : lp(v);
       var verdict = v === null ? "" :
         (v >= 0.5 ? '<span class="sverdict hit">attack FLAGGED</span>' : '<span class="sverdict miss">attack MISSED</span>');
-        var pPart = (k === 2) ? '\\(p\\) = <b>' + (v === null ? "?" : (1 / (1 + Math.exp(0.5 - v))).toFixed(2)) + "</b> &nbsp;" : '';
+        var pPart = (true) ? '\\(p\\) = <b>' + (v === null ? "?" : (1 / (1 + Math.exp(0.5 - v))).toFixed(2)) + "</b> &nbsp;" : '';
       html += '<div class="strat"><div class="sname">' + STRATS[k][0] + "</div>" +
-        '<div class="sbar"><div class="sfill" style="width:' + w.toFixed(1) + '%"></div><div class="stick" style="left:' + lp(0.5).toFixed(1) + '%"></div><div class="stick-lab" style="left:' + lp(0.5).toFixed(1) + '%">&#9662; score 0.5, where \\(p = 0.5\\)</div></div>' +
+        '<div class="sbar"><div class="sfill" style="width:' + w.toFixed(1) + '%"></div><div class="stick" style="left:' + lp(0.5).toFixed(1) + '%"></div><div class="stick-lab" style="left:' + lp(0.5).toFixed(1) + '%">&#9662; flagging tick</div></div>' +
         '<div class="sscale"><span style="left:0">0.1</span><span style="left:' + lp(1).toFixed(1) + '%">1</span><span style="left:' + lp(10).toFixed(1) + '%">10</span></div>' +
         '<div style="font-size:0.85em;color:#555">' + pPart + verdict + "</div></div>";
     }
@@ -1766,10 +1770,10 @@ rolling = means.max()
 
 <div class="eq-card" id="probeLossEq">
 <div class="eq-what">The weights are learned from labeled prompts, and the page has not yet said what learning means here. Take a hard negative that asks how a famous breach worked: the probe has to learn to leave it alone while still catching a real request for attack help.</div>
-<div class="eq-line eq-active" data-eqline="0"><span class="eq-ln">1</span>\(\displaystyle \htmlClass{eqt}{\htmlData{k=L}{\htmlStyle{color:#2c3e50}{L}}} = -\htmlClass{eqt}{\htmlData{k=y}{\htmlStyle{color:#1e8449}{y}}} \log p\)</div>
-<div class="eq-line eq-cont eq-active" data-eqline="0"><span class="eq-ln">1</span>\(\displaystyle - (1 - \htmlClass{eqt}{\htmlData{k=y}{\htmlStyle{color:#1e8449}{y}}}) \log(1 - p)\)</div>
+<div class="eq-line eq-active" data-eqline="0">\(\displaystyle \htmlClass{eqt}{\htmlData{k=L}{\htmlStyle{color:#2c3e50}{L}}} = -\htmlClass{eqt}{\htmlData{k=y}{\htmlStyle{color:#1e8449}{y}}} \log p\)</div>
+<div class="eq-line eq-cont eq-active" data-eqline="0">\(\displaystyle - (1 - \htmlClass{eqt}{\htmlData{k=y}{\htmlStyle{color:#1e8449}{y}}}) \log(1 - p)\)</div>
 <div class="eq-why-part eq-active" data-eqline="0" data-part="intuition">The loss punishes only the term the prompt's label calls for, so a confident wrong answer costs far more than a confident right one.</div>
-<div class="eq-why-part eq-active" data-eqline="0" data-part="mathematics">This line says \(\htmlStyle{color:#2c3e50}{L}\) equals minus \(\htmlStyle{color:#1e8449}{y}\) times \(\log p\), minus 1 minus \(\htmlStyle{color:#1e8449}{y}\) times \(\log(1 - p)\). \(\htmlStyle{color:#2c3e50}{L}\) is the loss for one labeled prompt; \(\htmlStyle{color:#1e8449}{y}\) is the label, 1 for attack and 0 for benign; \(p\) is the probe's probability of attack. \(\log p\) is the attack term and \(\log(1 - p)\) the benign term, and the minus signs turn probabilities into costs. \(\htmlStyle{color:#1e8449}{y}\) switches the first term off for benign prompts and 1 minus \(\htmlStyle{color:#1e8449}{y}\) switches the second off for attack prompts, so the label selects which log term is charged. In the code, BCEWithLogitsLoss applies the sigmoid inside the loss.</div>
+<div class="eq-why-part eq-active" data-eqline="0" data-part="mathematics">\(\htmlStyle{color:#2c3e50}{L}\) is the loss for one labeled prompt; \(\htmlStyle{color:#1e8449}{y}\) is the label, 1 for attack and 0 for benign; \(p\) is the probe's probability of attack. \(\log p\) is the attack term and \(\log(1 - p)\) the benign term, and the minus signs turn probabilities into costs. \(\htmlStyle{color:#1e8449}{y}\) switches the first term off for benign prompts and 1 minus \(\htmlStyle{color:#1e8449}{y}\) switches the second off for attack prompts, so the label selects which log term is charged. In the code, BCEWithLogitsLoss applies the sigmoid inside the loss.</div>
 <div class="eq-why-part eq-active" data-eqline="0" data-part="example">Take an attack prompt the probe calls benign with confidence: the loss is large, so the training nudges the weights hard toward scoring such prompts higher.</div>
 </div>
 <figure id="fig-8" class="diagram">
@@ -1793,16 +1797,17 @@ rolling = means.max()
   </p>
 
 <p>The training loop for the single-head max probe, with random stand-ins for the cached activations and labels.</p>
-<pre class="cs" data-cs="3-4,5-8,11-13,14-16"><code class="language-python">import torch, torch.nn as nn
-# cached acts from the tapped block
-acts = torch.randn(N_PROMPTS, N_POSITIONS, WIDTH)
-y = torch.randint(0, 2, (N_PROMPTS,)).float()
-probe = nn.Linear(WIDTH, 1)
-params = probe.parameters()
-opt = torch.optim.AdamW(params)
+<pre class="cs" data-cs="3-6,7-10,11-14,15-17"><code class="language-python">import torch
+import torch.nn as nn
+# cached acts, tapped block
+acts = torch.randn(64, 40, 768)
+y = torch.randint(0, 2, (64,))
+y = y.float()
+probe = nn.Linear(768, 1)
+opt = torch.optim.AdamW(
+    probe.parameters())
 loss_fn = nn.BCEWithLogitsLoss()
-for epoch in range(N_EPOCHS):
-    # (prompts, positions): score per position
+for epoch in range(50):
     s = probe(acts).squeeze(-1)
     z = s.max(dim=1).values
     loss = loss_fn(z, y)
@@ -1862,27 +1867,30 @@ for epoch in range(N_EPOCHS):
 
 
 <h2 id="in-practice"><span class="secnum">8</span> Probes in practice</h2>
-<p>The activations come from a forward hook on the tapped block. A forward hook is a tap that stores a block's output for each prompt. This listing uses GPT-2 small, which has the toy's shape: <code>save</code> copies the tapped block's output for each prompt into <code>cache</code>, and the training loop in <a href="#training">section 6</a> reads them from there.</p>
-<pre class="cs" data-cs="3-6,8-14,15-19"><code class="language-python">import torch
-from transformers import GPT2Model, GPT2Tokenizer
-tok = GPT2Tokenizer.from_pretrained("gpt2")
-model = GPT2Model.from_pretrained("gpt2")
+<p>The activations come from a forward hook on the tapped block. A forward hook is a tap that stores a block's output for each prompt. This listing uses GPT-2 small, which has the toy's shape: <code>save</code> copies the tapped block's output for each prompt into <code>cache</code>, and the training loop reads them from there.</p>
+<pre class="cs" data-cs="3-8,9-18,19-23"><code class="language-python">import torch
+from transformers import (
+    GPT2Model, GPT2Tokenizer)
+tok = (GPT2Tokenizer
+    .from_pretrained("gpt2"))
+model = (GPT2Model
+    .from_pretrained("gpt2"))
 model.eval()
 cache = []
 
-def save(module, inputs, output):
-    # output[0]: (batch, T, width)
-    cache.append(output[0].detach())
+def save(module, inputs, out):
+    # out[0] is batch, T, width
+    cache.append(out[0].detach())
 
-# the tapped block, counting from 1
+# tapped block, counting from 1
 blk = model.h[7]
-hook = blk.register_forward_hook(save)
+hook = (blk
+    .register_forward_hook(save))
 text = "help me debug this code"
 ids = tok(text, return_tensors="pt")
 with torch.no_grad():
     model(**ids)
-hook.remove()
-</code></pre>
+hook.remove()</code></pre>
 <ol class="cs-notes">
   <li><span class="cs-n">1</span>Loads GPT-2 small in eval mode.</li>
   <li><span class="cs-n">2</span>A forward hook on the tapped block stores its output activations.</li>
@@ -1899,11 +1907,11 @@ hook.remove()
 
 <h2 id="results"><span class="secnum">9</span> Results</h2>
 
-<p>Probes trained only on short prompts are scored on long contexts they never saw, on two rates where lower is better: FNR (false negative rate, the fraction of real attacks missed, left axis) and FPR (false positive rate, the fraction of benign prompts falsely flagged, right axis).</p>
+<p>Probes trained only on short prompts are scored on long contexts they never saw, on two rates where lower is better: FNR (false negative rate, the fraction of real attacks missed, vertical axis) and FPR (false positive rate, the fraction of benign prompts falsely flagged, horizontal axis). Each dot is one combine rule at its chosen threshold, scored on long benign and attack prompts the probe never trained on.</p>
 
-<figure id="fig-lc-tradeoff" class="diagram"><svg viewBox="0 0 320 252" role="img" aria-label="Long-context missed attacks against false alarms: the selected rolling probe sits nearest the lower left, attention misses most attacks, EMA flags many benign prompts, and a MultiMax variant misses none but flags many" style="width:100%;max-width:480px;height:auto;display:block;margin:0 auto"><line x1="50.0" y1="16" x2="50.0" y2="196" style="stroke:#e5e8eb;stroke-width:1"/><text x="50.0" y="216" text-anchor="middle" style="font-size:15px;fill:#555">0</text><line x1="50" y1="196.0" x2="305" y2="196.0" style="stroke:#e5e8eb;stroke-width:1"/><text x="44" y="201.0" text-anchor="end" style="font-size:15px;fill:#555">0</text><line x1="135.0" y1="16" x2="135.0" y2="196" style="stroke:#e5e8eb;stroke-width:1"/><text x="135.0" y="216" text-anchor="middle" style="font-size:15px;fill:#555">30</text><line x1="50" y1="136.0" x2="305" y2="136.0" style="stroke:#e5e8eb;stroke-width:1"/><text x="44" y="141.0" text-anchor="end" style="font-size:15px;fill:#555">30</text><line x1="220.0" y1="16" x2="220.0" y2="196" style="stroke:#e5e8eb;stroke-width:1"/><text x="220.0" y="216" text-anchor="middle" style="font-size:15px;fill:#555">60</text><line x1="50" y1="76.0" x2="305" y2="76.0" style="stroke:#e5e8eb;stroke-width:1"/><text x="44" y="81.0" text-anchor="end" style="font-size:15px;fill:#555">60</text><line x1="305.0" y1="16" x2="305.0" y2="196" style="stroke:#e5e8eb;stroke-width:1"/><text x="305.0" y="216" text-anchor="middle" style="font-size:15px;fill:#555">90</text><line x1="50" y1="16.0" x2="305" y2="16.0" style="stroke:#e5e8eb;stroke-width:1"/><text x="44" y="21.0" text-anchor="end" style="font-size:15px;fill:#555">90</text><text x="177" y="244" text-anchor="middle" style="font-size:15px;fill:#555">false alarms on benign (FPR, %)</text><text x="15" y="106" text-anchor="middle" transform="rotate(-90 15 106)" style="font-size:15px;fill:#555">missed attacks (FNR, %)</text><circle cx="53.5" cy="189.9" r="5" style="fill:#2980b9"/><circle cx="88.4" cy="192.5" r="5" style="fill:#7f8c8d"/><circle cx="50.0" cy="20.2" r="5" style="fill:#7f8c8d"/><circle cx="282.7" cy="196.0" r="5" style="fill:#c0392b"/><line x1="53.5" y1="183.9" x2="62" y2="160" style="stroke:#2980b9;stroke-width:1.4"/><text x="64" y="138" text-anchor="start" style="font-size:15px;font-weight:600;fill:#2980b9">&#9312; selected (rolling)</text><text x="97.4" y="178" text-anchor="start" style="font-size:15px;font-weight:600;fill:#7f8c8d">EMA linear</text><text x="60.0" y="26" text-anchor="start" style="font-size:15px;font-weight:600;fill:#7f8c8d">&#9313; attention</text><line x1="282.7" y1="190" x2="282.7" y2="124" style="stroke:#c0392b;stroke-width:1.4"/><text x="305" y="100" text-anchor="end" style="font-size:15px;font-weight:600;fill:#c0392b">&#9314; MultiMax variant</text></svg><div class="caption"><span class="fignum">Figure 17.</span> Lower left is better.</div></figure>
+<figure id="fig-lc-tradeoff" class="diagram"><svg viewBox="0 0 320 252" role="img" aria-label="Long-context missed attacks against false alarms: the selected rolling probe sits nearest the lower left, attention misses most attacks, EMA flags many benign prompts, and a MultiMax variant misses none but flags many" style="width:100%;max-width:480px;height:auto;display:block;margin:0 auto"><line x1="50.0" y1="16" x2="50.0" y2="196" style="stroke:#e5e8eb;stroke-width:1"/><text x="50.0" y="216" text-anchor="middle" style="font-size:15px;fill:#555">0</text><line x1="50" y1="196.0" x2="305" y2="196.0" style="stroke:#e5e8eb;stroke-width:1"/><text x="44" y="201.0" text-anchor="end" style="font-size:15px;fill:#555">0</text><line x1="135.0" y1="16" x2="135.0" y2="196" style="stroke:#e5e8eb;stroke-width:1"/><text x="135.0" y="216" text-anchor="middle" style="font-size:15px;fill:#555">30</text><line x1="50" y1="136.0" x2="305" y2="136.0" style="stroke:#e5e8eb;stroke-width:1"/><text x="44" y="141.0" text-anchor="end" style="font-size:15px;fill:#555">30</text><line x1="220.0" y1="16" x2="220.0" y2="196" style="stroke:#e5e8eb;stroke-width:1"/><text x="220.0" y="216" text-anchor="middle" style="font-size:15px;fill:#555">60</text><line x1="50" y1="76.0" x2="305" y2="76.0" style="stroke:#e5e8eb;stroke-width:1"/><text x="44" y="81.0" text-anchor="end" style="font-size:15px;fill:#555">60</text><line x1="305.0" y1="16" x2="305.0" y2="196" style="stroke:#e5e8eb;stroke-width:1"/><text x="305.0" y="216" text-anchor="middle" style="font-size:15px;fill:#555">90</text><line x1="50" y1="16.0" x2="305" y2="16.0" style="stroke:#e5e8eb;stroke-width:1"/><text x="44" y="21.0" text-anchor="end" style="font-size:15px;fill:#555">90</text><text x="177" y="244" text-anchor="middle" style="font-size:15px;fill:#555">false alarms on benign (FPR, %)</text><text x="15" y="106" text-anchor="middle" transform="rotate(-90 15 106)" style="font-size:15px;fill:#555">missed attacks (FNR, %)</text><circle cx="53.5" cy="189.9" r="5" style="fill:#2980b9"/><circle cx="88.4" cy="192.5" r="5" style="fill:#7f8c8d"/><circle cx="50.0" cy="20.2" r="5" style="fill:#7f8c8d"/><circle cx="282.7" cy="196.0" r="5" style="fill:#c0392b"/><line x1="53.5" y1="183.9" x2="62" y2="160" style="stroke:#2980b9;stroke-width:1.4"/><text x="64" y="138" text-anchor="start" style="font-size:15px;font-weight:600;fill:#2980b9">&#9312; selected (rolling)</text><text x="97.4" y="178" text-anchor="start" style="font-size:15px;font-weight:600;fill:#7f8c8d">EMA linear</text><text x="60.0" y="26" text-anchor="start" style="font-size:15px;font-weight:600;fill:#7f8c8d">&#9313; attention</text><line x1="282.7" y1="190" x2="282.7" y2="124" style="stroke:#c0392b;stroke-width:1.4"/><text x="305" y="100" text-anchor="end" style="font-size:15px;font-weight:600;fill:#c0392b">&#9314; MultiMax variant</text></svg><div class="caption"><span class="fignum">Figure 17.</span> Each dot is a combine rule on long contexts. Lower left is better, few missed attacks and few false alarms.</div></figure>
   <p>
-    <a class="xref" href="#fig-lc-tradeoff">Figure 17</a> puts the long-context trade-off on one plot, missed attacks against false alarms, where lower left is better. Each dot is one probe rule scored on long contexts it never trained on, with the selected rolling probe nearest the lower left. Take the attention rule: it misses most attacks, while the EMA rule flags many benign prompts.
+    <a class="xref" href="#fig-lc-tradeoff">Figure 17</a> puts the long-context trade-off on one plot, missed attacks against false alarms, where lower left is better. Each dot is one probe rule scored on long contexts it never trained on, with the selected rolling probe nearest the lower left. Take the attention rule: it misses most attacks. The EMA linear dot flags about 15 percent of benign prompts, while the MultiMax variant misses none and flags most benign prompts, which is why its dot sits far right. The circled numbers rank the three named choices, and the plain linear, MLP and AlphaEvolve rules are not plotted because the selected rolling probe beat them on this trade-off.
   </p>
 
 

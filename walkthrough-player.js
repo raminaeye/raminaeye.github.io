@@ -132,6 +132,10 @@
        prose. 1.06em of .875rem is about 14.84px. */
     '.eq-why-part .katex{font-size:1.06em}' +
     '.wt-marker svg{width:8px;height:8px;display:block}' +
+    /* F-1435/L6: the player adds eqt-active, so the player paints
+       it. Page-local rules left the term highlight invisible on
+       pages with no .eqt.eqt-active background of their own. */
+    '.eqt.eqt-active{background:#dbeafe;text-decoration:none}' +
     '.wt-topic-marker{position:absolute;width:12px;height:12px;pointer-events:none;z-index:54}' +
     '.wt-topic-marker svg{width:12px;height:12px;display:block}' +
     '.wt-bar{position:fixed;left:0;right:0;bottom:0;z-index:50;background:#fff;color:#111;' +
@@ -448,6 +452,10 @@
      default is Setup. */
   function showMusicRow(wtSpan) {
     var row = wtSpan && wtSpan.parentNode;
+    /* The last part span may already be removed by a validation
+       failure while other parts live: music still belongs in the
+       row, before NotebookLM. */
+    if (!row) row = document.querySelector('.pc-row');
     if (!row || state.musicSel) return;
     var span = makeSpan('music');
     var wrap = document.createElement('div');
@@ -489,8 +497,9 @@
     wrap.appendChild(vol);
     state.musicVol = vol;
     span.appendChild(wrap);
-    if (wtSpan.nextSibling) row.insertBefore(span, wtSpan.nextSibling);
-    else row.appendChild(span);
+    if (wtSpan && wtSpan.parentNode === row && wtSpan.nextSibling) row.insertBefore(span, wtSpan.nextSibling);
+    else if (wtSpan && wtSpan.parentNode === row) row.appendChild(span);
+    else { var nb = findSpan(row, 'notebooklm'); if (nb) row.insertBefore(span, nb); else row.appendChild(span); }
     state.musicSel = sel;
   }
 
@@ -741,6 +750,7 @@
     /* No Cache Storage, no control that cannot work. */
     if (!('caches' in window)) return;
     var row = wtSpan && wtSpan.parentNode;
+    if (!row) row = document.querySelector('.pc-row');
     if (!row || state.dlBtn) return;
     var span = makeSpan('download');
     var b = document.createElement('button');
@@ -754,13 +764,15 @@
     var anchor = findSpan(row, 'music');
     if (anchor && anchor.nextSibling) row.insertBefore(span, anchor.nextSibling);
     else if (anchor) row.appendChild(span);
-    else if (wtSpan.nextSibling) row.insertBefore(span, wtSpan.nextSibling);
-    else row.appendChild(span);
+    else if (wtSpan && wtSpan.parentNode === row && wtSpan.nextSibling) row.insertBefore(span, wtSpan.nextSibling);
+    else if (wtSpan && wtSpan.parentNode === row) row.appendChild(span);
+    else { var nb2 = findSpan(row, 'notebooklm'); if (nb2) row.insertBefore(span, nb2); else row.appendChild(span); }
     /* Compact card: a zero-height break before the download span puts
        the action group (Download, NotebookLM) on its own line. */
     var brk = document.createElement('div');
     brk.className = 'wt-row-break';
-    brk.setAttribute('data-wt-span', 'break');
+    /* Layout only: no data-wt-span, so span inventories and the
+       validation-failure layout see only real spans. */
     row.insertBefore(brk, span);
     state.dlBtn = b;
     setDownloadBtn('Download for offline', false);
@@ -1704,7 +1716,9 @@
   function validateSidecar(entry) {
     var url;
     try { url = new URL(entry.sidecar, BASE).href; } catch (e) { return Promise.reject(new Error('bad sidecar path')); }
-    return fetchWithRetry(url, {}, SIDE_GATE_MS).then(function (res) { return res.json(); }).then(function (sc) {
+    /* No-store: a service-worker cached sidecar must not mask a
+       validation failure or hang the retry; the gate reads live. */
+    return fetchWithRetry(url, { cache: 'no-store' }, SIDE_GATE_MS).then(function (res) { return res.json(); }).then(function (sc) {
       if (!sc || typeof sc !== 'object') throw new Error('invalid sidecar');
       if (sc.formatVersion !== FORMAT_VERSION || entry.formatVersion !== FORMAT_VERSION) throw new Error('format version mismatch');
       if (typeof sc.totalSeconds !== 'number' || sc.totalSeconds > MAX_TOTAL_SECS) throw new Error('walkthrough over the 72 minute bound');
@@ -2004,6 +2018,96 @@
     return searchByHash(seg.sectionIndex, entry.hash, entry.ordinal);
   }
 
+  /* F-1435 fallback for a term segment whose own reference does not
+     name a rendered term span. Legacy sidecars carry three shapes:
+     a proper {card, equation, term} reference, a {card, line}
+     reference, and no reference at all. The first resolves to the
+     term span and the second to its equation line in
+     resolveElementRef. The third used to resolve to nothing, so
+     placeMarker cleared the marker for the whole term talk even
+     though the neighbouring segments name the equation being
+     walked. The fallback never guesses which term is being talked
+     about: it places the marker on the equation line the segment
+     belongs to, derived from its own card reference when it has
+     one, else from the nearest neighbouring non-term segment that
+     resolves inside an equation card. A proper reference whose
+     span has not rendered yet falls back the same way instead of
+     vanishing. */
+  function termFallbackUnit(seg) {
+    function lineUnit(cardEl, lineEl) {
+      if (!cardEl) return null;
+      if (!lineEl) {
+        var lines = cardEl.querySelectorAll('.eq-line');
+        lineEl = lines.length ? lines[0] : null;
+      }
+      if (!lineEl) {
+        var cardUnit = unitForElement(cardEl, 'card', seg.sectionIndex, cardEl.id || 'card');
+        cardUnit.cardDomId = cardEl.id || null;
+        cardUnit.linesRegion = true;
+        return cardUnit;
+      }
+      var unit = unitForElement(lineEl, 'equation', seg.sectionIndex, lineEl.getAttribute('data-eqline') || 'line');
+      unit.cardDomId = cardEl.id || null;
+      if (seg.elementRef && seg.elementRef.equation) unit.equation = seg.elementRef.equation;
+      return unit;
+    }
+    function unitFromCard(cardEl) {
+      if (!cardEl) return null;
+      var ref = seg.elementRef || {};
+      var lines = cardEl.querySelectorAll('.eq-line');
+      if (typeof ref.line !== 'undefined' && lines[Number(ref.line) - 1]) return lineUnit(cardEl, lines[Number(ref.line) - 1]);
+      if (ref.equation) {
+        for (var i = 0; i < lines.length; i++) {
+          if (lines[i].getAttribute('data-equation') === ref.equation) return lineUnit(cardEl, lines[i]);
+        }
+      }
+      return lineUnit(cardEl, null);
+    }
+    var ref = seg.elementRef || {};
+    if (ref.card) {
+      var named = unitFromCard(document.getElementById(ref.card));
+      if (named) return named;
+    }
+    if (!state.sidecar || !state.sidecar.segments) return null;
+    var segs = state.sidecar.segments;
+    var idx = segs.indexOf(seg);
+    if (idx < 0) return null;
+    for (var d = 1; d <= 8; d++) {
+      var order = [idx + d, idx - d];
+      for (var o = 0; o < order.length; o++) {
+        var nseg = segs[order[o]];
+        if (!nseg || nseg.kind === 'term') continue;
+        var nunit = resolveSegmentBase(nseg);
+        if (!nunit || !nunit.el) continue;
+        var cardEl = null;
+        var n = nunit.el;
+        while (n) {
+          if (n.classList && n.classList.contains('eq-card')) { cardEl = n; break; }
+          n = n.parentNode;
+        }
+        if (!cardEl && nunit.cardDomId) cardEl = document.getElementById(nunit.cardDomId);
+        if (!cardEl) continue;
+        var lineEl = null;
+        var m = nunit.el;
+        while (m && m !== cardEl) {
+          if (m.classList && m.classList.contains('eq-line')) { lineEl = m; break; }
+          m = m.parentNode;
+        }
+        if (!lineEl && nunit.el.getAttribute) {
+          var lineNo = nunit.el.getAttribute('data-eqline');
+          if (lineNo !== null && lineNo !== '') {
+            var cardLines = cardEl.querySelectorAll('.eq-line');
+            for (var j = 0; j < cardLines.length; j++) {
+              if (cardLines[j].getAttribute('data-eqline') === lineNo) { lineEl = cardLines[j]; break; }
+            }
+          }
+        }
+        return lineUnit(cardEl, lineEl);
+      }
+    }
+    return null;
+  }
+
   /* Resolution order, per the identification standard: a domId first,
      where the unit carries one and domId_missing is not set; then the
      elementRef fallback; then the ordinal fallback. A unit with
@@ -2013,6 +2117,17 @@
      not page ids, and the player never queries the DOM for them. */
   function resolveSegmentBase(seg) {
     if (!seg) return null;
+    /* A term segment talks about a term in an equation, even when
+       a legacy sidecar also carries the paragraphId of the prose
+       around it: resolving the paragraph first parked the marker
+       on a figure paragraph while the equation sat unmarked
+       below. The term reference, or its equation-line fallback,
+       wins; the paragraph remains the last resort when neither
+       resolves. */
+    if (seg.kind === 'term') {
+      var termUnit = resolveElementRef(seg) || termFallbackUnit(seg);
+      if (termUnit) return termUnit;
+    }
     if (seg.paragraphId) {
       /* The hash names the paragraph text itself, so it is tried first
          when it is ready: the id is a positional label that shifts when
@@ -2046,10 +2161,12 @@
       }
     }
     /* Term-walk and diagram-part segments carry no paragraphId, so
-       they reach here. Both resolve through the elementRef branch,
-       which returns null when the named span or part does not exist,
-       rather than landing the marker on the wrong element. */
-    if (seg.kind === 'term') return resolveElementRef(seg);
+       they reach here. A diagram part resolves through the
+       elementRef branch, which returns null when the named part
+       does not exist, rather than landing the marker on the wrong
+       element. A term segment falls back to its equation line when
+       its reference names no rendered term span (F-1435). */
+    if (seg.kind === 'term') return resolveElementRef(seg) || termFallbackUnit(seg);
     if (seg.kind === 'figure-part') return resolveElementRef(seg);
     var kind = seg.kind;
     var cands = state.units.filter(function (u) { return u.section === seg.sectionIndex; });
@@ -2325,8 +2442,37 @@
     if (left + 8 > window.scrollX + vw) left = window.scrollX + vw - 8;
     var clearance = belowClearance(r, rects, el);
     var top, orientation;
-    if (clearance >= 12) {
-      /* F-1535: no gap below the target (was 2px). */
+    /* A tool (a .demo block) keeps its marker on its left edge,
+       pointing right at the tool, near its top: centered above or
+       below the block it read as a stray triangle, half-clipped
+       behind the nav at phone width and ambiguous in the gap
+       below the card at desktop width, flipping side by width.
+       The left edge is the same side at every width, and the
+       vertical clamp keeps it below the nav and above the tool's
+       bottom while the tool top is scrolled off. */
+    if (el && el.classList && el.classList.contains('demo')) {
+      var dleft = r.left + window.scrollX - 4;
+      if (dleft < window.scrollX) dleft = window.scrollX;
+      if (dleft + 8 > window.scrollX + vw) dleft = window.scrollX + vw - 8;
+      var dtop = Math.max(r.top, navTop()) + 8;
+      dtop = Math.min(dtop, Math.max(r.top + 8, r.bottom - 16));
+      return { left: dleft, top: dtop + window.scrollY, orientation: 'right' };
+    }
+    /* P10: a tall target (figure, tool, card) taller than most of
+       the viewport keeps its marker at its top edge, in view with
+       the part being discussed, never below its bottom edge where
+       the bar hides it. */
+    if (r.height > (window.innerHeight || 900) * 0.6) {
+      top = r.top + window.scrollY - 8;
+      orientation = 'down';
+      if (r.top >= 0) top = Math.max(window.scrollY + navTop(), top);
+      if (top > r.top + window.scrollY - 8) top = r.top + window.scrollY;
+    } else if (clearance >= 12 || (el && el.getAttribute && el.getAttribute('data-k') !== null)) {
+      /* F-1535: no gap below the target (was 2px). A term span
+         always keeps its marker below the term: the clearance
+         branch flipped it above the term depending on the drop
+         state below the line, so the same term read differently
+         by approach path. */
       top = r.bottom + window.scrollY;
       orientation = 'up';
     } else {
@@ -2339,6 +2485,13 @@
          screen: an element scrolled far off screen keeps its marker
          at its own position, and the scroll brings both into view. */
       if (r.top >= 0) top = Math.max(window.scrollY + navTop(), top);
+      /* L5 floor: the nav clamp must not push the triangle down
+         over the target glyphs. When the clamped box would overlap
+         the target rect, sit below the target instead. */
+      if (top > r.top + window.scrollY - 8) {
+        top = r.bottom + window.scrollY;
+        orientation = 'up';
+      }
     }
     return { left: left, top: top, orientation: orientation };
   }
@@ -2819,28 +2972,41 @@
     return null;
   }
 
-  /* The union of a card's display-line rects, live at each call:
-     the lines region the card marker (main and ring) sits on for a
-     card topic. Null when the card has no visible line. */
+  /* The first visible display line of a card, live at each call:
+     the card marker (main and ring) sits on that line for a card
+     topic. The union of all lines put the marker below the whole
+     card, off screen during a student question while the ring sat
+     below it too. The rect is trimmed to the line's rendered
+     equation content (the KaTeX boxes), never the full-width line
+     block: centering on the block put the ring in empty space
+     beside a left-aligned equation, pointing at nothing. A line
+     with no rendered math keeps its block rect. Null when the
+     card has no visible line. */
   function cardLinesRect(cardEl) {
     if (!cardEl || !cardEl.querySelectorAll) return null;
     var lines = cardEl.querySelectorAll('.eq-line');
-    var u = null;
     for (var i = 0; i < lines.length; i++) {
       var r = lines[i].getBoundingClientRect();
-      if (!r.width && !r.height) continue;
-      if (!u) u = { left: r.left, top: r.top, right: r.right, bottom: r.bottom };
-      else {
-        if (r.left < u.left) u.left = r.left;
-        if (r.top < u.top) u.top = r.top;
-        if (r.right > u.right) u.right = r.right;
-        if (r.bottom > u.bottom) u.bottom = r.bottom;
+      if (!(r.width || r.height)) continue;
+      var maths = lines[i].querySelectorAll('.katex');
+      var box = null;
+      for (var j = 0; j < maths.length; j++) {
+        var mr = maths[j].getBoundingClientRect();
+        if (!(mr.width || mr.height)) continue;
+        if (!box) box = { left: mr.left, top: mr.top, right: mr.right, bottom: mr.bottom };
+        else {
+          if (mr.left < box.left) box.left = mr.left;
+          if (mr.top < box.top) box.top = mr.top;
+          if (mr.right > box.right) box.right = mr.right;
+          if (mr.bottom > box.bottom) box.bottom = mr.bottom;
+        }
       }
+      if (!box) return r;
+      box.width = box.right - box.left;
+      box.height = box.bottom - box.top;
+      return box;
     }
-    if (!u) return null;
-    u.width = u.right - u.left;
-    u.height = u.bottom - u.top;
-    return u;
+    return null;
   }
 
   function topicRectFor(topic) {
@@ -3296,11 +3462,23 @@
       cardEl = n;
     }
     if (!cardEl) return null;
+    /* The group-talk marker sits on the card's first visible line,
+       the same rect the topic ring uses, so triangle and ring agree
+       and neither parks at the tall card's top or bottom edge. A
+       copy carries linesRegion; the state unit itself stays plain
+       for every other segment that resolves to it. */
     for (var i = 0; i < state.units.length; i++) {
       var u = state.units[i];
-      if (u.kind === 'equation' && u.el === cardEl && typeof u.eqLine === 'undefined') return u;
+      if (u.kind === 'equation' && u.el === cardEl && typeof u.eqLine === 'undefined') {
+        var copy = {};
+        for (var k in u) copy[k] = u[k];
+        copy.linesRegion = true;
+        return copy;
+      }
     }
-    return unitForElement(cardEl, 'equation', seg.sectionIndex, 'card');
+    var built = unitForElement(cardEl, 'equation', seg.sectionIndex, 'card');
+    if (built) built.linesRegion = true;
+    return built;
   }
 
   /* Dynamic marker anchors (plan 3.2): inside one segment, the
@@ -3746,9 +3924,15 @@
 
   function activateEqLine(unit) {
     if (!unit || !unit.el || !unit.el.getAttribute) return;
-    var lineNo = unit.el.getAttribute('data-eqline');
-    if (lineNo === null || lineNo === '') return;
-    var card = unit.el;
+    /* A topic display unit names a term span inside its line, not
+       the line itself: walk up to the [data-eqline] ancestor so the
+       topic's own line activates. */
+    var lineEl = unit.el;
+    while (lineEl && !(lineEl.getAttribute && lineEl.getAttribute('data-eqline') !== null &&
+           lineEl.getAttribute('data-eqline') !== '')) lineEl = lineEl.parentNode;
+    if (!lineEl) return;
+    var lineNo = lineEl.getAttribute('data-eqline');
+    var card = lineEl;
     while (card && !(card.classList && card.classList.contains('eq-card'))) card = card.parentNode;
     if (!card) return;
     /* A walk card hides itself on stages with no equation lines (the page
@@ -3812,6 +3996,19 @@
          anchors. */
       var isGroupTalk = seg.groupTalk === true;
       var displayUnit = unit;
+      /* A topic segment that names no element of its own resolves
+         to a fallback unit (the first eq-why in the section) that
+         the narration is not talking about. That fallback must not
+         drive page state: opening its drop-down closed the drop
+         the reader was in, the layout shift threw the page and
+         both markers off screen at the question start, and its
+         line activation could hide the topic's line. Such a
+         segment keeps the previous drop and tool state and
+         activates the topic's own line instead. */
+      var dropFlicker = false;
+      var topicOnly = !!seg.topicAnchor && !seg.paragraphId && !seg.domId &&
+                      !seg.elementRef && !seg.element &&
+                      typeof seg.ordinal !== 'number';
       var anchorChanged = false;
       if (isGroupTalk) {
         closeAllEqDrops();
@@ -3844,7 +4041,28 @@
           state.anchorUnit = null;
         }
       } else {
-        openEqDrop(unit, seg);
+        /* A segment right before a group-talk segment on the same
+           card does not open its drop: group talk closes every
+           drop at once, so opening for the two seconds between
+           threw the page down and back across the question
+           boundary. The marker still lands on the line; only the
+           drop flicker is skipped. */
+        if (!topicOnly && state.sidecar && state.sidecar.segments) {
+          var segIdx = state.sidecar.segments.indexOf(seg);
+          var nextSeg = segIdx >= 0 ? state.sidecar.segments[segIdx + 1] : null;
+          if (nextSeg && nextSeg.groupTalk === true) {
+            var myCard = (seg.elementRef && seg.elementRef.card) || unit.cardDomId || null;
+            if (!myCard && unit.el) {
+              var anc = unit.el;
+              while (anc && !(anc.classList && anc.classList.contains('eq-card'))) anc = anc.parentNode;
+              if (anc) myCard = anc.id;
+            }
+            var nextCard = (nextSeg.elementRef && nextSeg.elementRef.card) ||
+                           (nextSeg.topicAnchor && nextSeg.topicAnchor.card) || null;
+            if (myCard && nextCard && myCard === nextCard) dropFlicker = true;
+          }
+        }
+        if (!topicOnly && !dropFlicker) openEqDrop(unit, seg);
         /* A segment carries anchor data only when one of its anchor
            lists is non-empty. An empty list (the questioner word
            anchors were dropped from the sidecar, leaving []) is not
@@ -3853,6 +4071,17 @@
         var hasAnchorData = (seg.termAnchors && seg.termAnchors.length) ||
                             (seg.sentenceAnchors && seg.sentenceAnchors.length) ||
                             (seg.partAnchors && seg.partAnchors.length);
+        /* A topic segment that names no element of its own (a student
+           question: topicAnchor only, no paragraph, domId, elementRef,
+           element, or ordinal) has no page text for its sentence
+           anchors to walk: they name words from the spoken question.
+           Running them resolves against the fallback unit, the first
+           eq-why in the section, and the main marker jumps back up
+           the page while the ring sits on the topic. Such a segment
+           takes the topic branch below instead, sentence anchors or
+           not. A topic segment naming its own element keeps its
+           anchor walk. */
+        if (topicOnly) hasAnchorData = false;
         /* F-1440: a text segment with no anchor data and no topic
            still walks, from sentences derived from its own reading
            scope (see derivedSentenceUnit). Topic segments keep the
@@ -3913,15 +4142,26 @@
       var samePara = state.markedEl === displayUnit.el;
       updateActiveTerm(displayUnit);
       if (changed) {
-        if (unit.kind === 'tool' || unit.kind === 'figure-part') stepTool(unit, seg);
+        if (topicOnly) {
+          if (displayUnit.kind === 'tool' || displayUnit.kind === 'figure-part') stepTool(displayUnit, seg);
+        } else if (unit.kind === 'tool' || unit.kind === 'figure-part') stepTool(unit, seg);
         else stopTool();
       }
       /* A group-talk segment never activates one line: on a stepped
          card that would hide the other lines, the opposite of showing
          them all together. */
-      if (!isGroupTalk) activateEqLine(unit);
+      if (!isGroupTalk) activateEqLine(topicOnly ? displayUnit : unit);
       placeMarker(displayUnit);
       updateTopicMarker(seg, unit);
+      /* Marker and ring sit in document coordinates, so a layout
+         shift above them (a drop closing, scroll anchoring
+         compensating) leaves their boxes stale while the content
+         moves: at a question start both sat off screen for a beat
+         although their target never left view. Repositioning on
+         every frame glues both boxes to their targets through
+         shifts and smooth scrolls alike. */
+      positionMarker();
+      positionTopicMarker();
       if (state.following && changed && !samePara) scrollToElement(displayUnit.el);
       /* An equation line being expanded term by term stays on screen
          even when following is off: the reader cannot follow an
@@ -3950,7 +4190,14 @@
             if (cr.bottom < 0 || cr.top > visibleBottom()) scrollToElement(displayUnit.el);
           }
         } else if (unit.kind === 'equation' && typeof unit.eqLine !== 'undefined') {
-          if (changed) {
+          if (changed && dropFlicker) {
+            /* Same flicker, scroll side: pulling the line to the
+               nav top for the two seconds before group talk, then
+               back to the card top, is the away-and-back excursion.
+               A line already in view stays where it is. */
+            var flr = unit.el.getBoundingClientRect();
+            if (flr.bottom < 0 || flr.top > visibleBottom()) scrollToElement(unit.el);
+          } else if (changed) {
             /* A line with an explanation block of its own is scrolled
                to the top of the readable area, so the block below it
                is on screen during the term walk. Leaving the line
@@ -4050,6 +4297,8 @@
         } else updateActiveTerm(null);
       } else updateActiveTerm(null);
       updateTopicMarker(seg, null);
+      positionMarker();
+      positionTopicMarker();
       if (changed) stopTool();
       if (state.barElem) state.barElem.textContent = state.topicTarget ? topicLabelFor(seg, state.topicTarget) : '';
       /* 3g: a topic segment that resolves null never scrolled, so the
@@ -4179,15 +4428,26 @@
      to the nearest stop before or after, instead of disabling. */
   function updateStepButtons() {
     if (!state.barBack || !state.barNext) return;
-    var idx = currentStepIndex();
     var list = stepStops();
-    if (idx < 0 && state.audio && !state.audio.paused && list.length) {
-      state.barBack.disabled = false;
-      state.barNext.disabled = false;
-      return;
+    if (!list.length) { state.barBack.disabled = true; state.barNext.disabled = true; return; }
+    /* P37: disabled states follow the playhead segment, not only
+       stop identity. The last segment may not itself be a stop, or
+       may resolve to a unit shared with an earlier stop; Next must
+       still disable at the end and Back must stay enabled. At the
+       first segment Back disables and Next stays enabled. */
+    var seg = null;
+    if (state.audio) seg = segmentAt(state.audio.currentTime);
+    if (!seg) seg = state.currentSeg;
+    var t = seg ? seg.startSeconds : (state.audio ? state.audio.currentTime : 0);
+    var hasPrev = false, hasNext = false;
+    for (var i = 0; i < list.length; i++) {
+      var st = list[i].seg ? list[i].seg.startSeconds : null;
+      if (st === null) continue;
+      if (st < t - 0.001) hasPrev = true;
+      if (st > t + 0.001) hasNext = true;
     }
-    state.barBack.disabled = idx <= 0;
-    state.barNext.disabled = idx < 0 || idx >= list.length - 1;
+    state.barBack.disabled = !hasPrev;
+    state.barNext.disabled = !hasNext;
   }
 
   function stepTo(dir) {
@@ -4634,12 +4894,18 @@
       state.chapterItems.push({ li: li, btn: b, now: now, start: ch.startSeconds || 0 });
       b.addEventListener('click', function () {
         closeSheets(false);
-        clearMarker();
         state.tryIt = null;
         state.following = true;
         showRow3('none');
         if (state.audio) {
-          state.audio.currentTime = ch.startSeconds || 0;
+          /* Move the marker to the chapter segment at tap time
+             instead of clearing it and waiting for seeked or
+             playback to bring it back. The marker never sits on the
+             old paragraph or on a sheet row, and a slow seek or a
+             refused play cannot leave the reader with no marker. */
+          var start = ch.startSeconds || 0;
+          state.audio.currentTime = start;
+          updateForTime(start, true);
           state.audio.play();
         }
       });
@@ -4653,12 +4919,13 @@
         b2.textContent = sub.mark || sub.text || '';
         b2.addEventListener('click', function () {
           closeSheets(false);
-          clearMarker();
           state.tryIt = null;
           state.following = true;
           showRow3('none');
           if (state.audio) {
-            state.audio.currentTime = sub.startSeconds || sub.start_seconds || 0;
+            var subStart = sub.startSeconds || sub.start_seconds || 0;
+            state.audio.currentTime = subStart;
+            updateForTime(subStart, true);
             state.audio.play();
           }
         });

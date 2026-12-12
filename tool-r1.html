@@ -456,7 +456,7 @@ ol.brefs li { margin-bottom: .6em; }
     <p>A multi-step task needs more than one tool call, each needing what the last one found. A JSON call, written in JavaScript Object Notation, is a fixed object, a tool name and its arguments, and its result comes back as text the next call cannot point at: the only way to use it is to copy it into the next call or ask the same question again from scratch.</p>
 
 
-    <p>Copying costs more than length. A copied result is dead text: the next call cannot filter it, sort it, or pick one item out of it without the model reading and writing it all again. A three-step task pays for the first result at every later step, each copy risking a dropped or changed detail.</p>
+    <p>Copying costs more than length. A copied result is dead text: the next call cannot filter it, sort it, or pick one item out of it without the model reading and writing it all again. A three-step task pays for the first result at every later step, each copy risking a dropped or changed detail. The three tools in Figure 1 are <var>web_qa</var>, a web search, <var>visit_qa</var>, a page reader that opens one result, and <var>final_answer</var>, the call that submits the answer.</p>
 
     <figure id="fig-1" class="figure mtd-fig"><svg class="mtd-svg" viewBox="0 0 400 330" style="max-width:420px" role="img" aria-label="The JSON chain against the code chain. In the JSON chain the dam name has to be copied into each later call. In the code chain the variable links carries it from the search to the next call.">
       <text x="100" y="18" text-anchor="middle" style="font-size:14px;font-weight:700">JSON calls</text>
@@ -476,9 +476,9 @@ ol.brefs li { margin-bottom: .6em; }
       <line class="mtd-s mtd-cg" x1="300" y1="188" x2="300" y2="200" style="stroke-width:2.5px"/><polygon class="mtd-f mtd-cg" points="300,208 294,198 306,198"/>
       <rect class="mtd-box" x="210" y="208" width="180" height="40" rx="8" style="stroke:#0e6b59;stroke-width:2px"/><text class="mtd-grn" x="300" y="233" text-anchor="middle" style="font-size:12px;font-weight:700">final_answer(page)</text>
       <rect x="10" y="292" width="380" height="30" rx="8" style="fill:#f5eef8;stroke:#8e44ad;stroke-width:1.4px"/><text x="200" y="312" text-anchor="middle" style="font-size:12px">The JSON chain retypes the result. The code chain writes it once.</text>
-    </svg><figcaption class="caption"><span class="fignum">Figure 1.</span> JSON calls copy each result forward by hand. Code calls store it in a variable and read it back.</figcaption></figure>
+    </svg><figcaption class="caption"><span class="fignum">Figure 1.</span> A short name stays a few characters however large the result behind it grows, so the copy cost stops scaling with the result.</figcaption></figure>
 
-    <p>Tool-R1, the method on this page, trains that code writing by reward. A <strong>rollout</strong> is one full attempt at one task, and in a rollout the state is the variables the code has set so far: what one step stored, the next step reads. Training is GRPO, group relative policy optimization, where several attempts at one task are scored against their own group average, with a dynamic sample queue reusing past attempts so the whole group is not regenerated from scratch every step. Tool-R1 sits in the second of the three stages of tool-use learning: copying tool use, optimizing outcomes by reward, and long multi-turn tool use, which is still an open problem.</p>
+    <p>Tool-R1, the method on this page, trains that code writing by reward. A <strong>rollout</strong> is one full attempt at one task, and in a rollout the state is the variables the code has set so far: what one step stored, the next step reads. Training is GRPO, group relative policy optimization, where several attempts at one task are scored against their own group average. Tool-R1 sits in the second of the three stages of tool-use learning: copying tool use, optimizing outcomes by reward, and long multi-turn tool use, which is still an open problem.</p>
 
     <h2 id="code"><span class="secnum">2</span> Code as the tool language</h2>
 
@@ -490,18 +490,21 @@ ol.brefs li { margin-bottom: .6em; }
 
     <p>One step: the thought first, then the code that acts on it.</p>
 
-<pre class="cs" data-cs="1,2,3,4"><code># thought: find the dam first
+<pre class="cs" data-cs="1,2,3,4-5,7"><code># thought: find the dam first
 links = web_qa("tallest dam")
 page = visit_qa(links[0], "where?")
+print(page)
+# prints: Jinping-I Dam, China
 final_answer(page)</code></pre>
     <ol class="cs-notes">
       <li><span class="cs-n">1</span> The comment stands for the thought the model writes in words before the code: what this step is for.</li>
       <li><span class="cs-n">2</span> The first call stores its result in the variable <var>links</var>. <var>web_qa</var> is the web search tool.</li>
       <li><span class="cs-n">3</span> The second call reuses <var>links</var> instead of searching again: <var>links[0]</var> is the first result. <var>visit_qa</var> is the page reader.</li>
-      <li><span class="cs-n">4</span> The answer is submitted from the variable, not retyped. <var>final_answer</var> ends the task.</li>
+      <li><span class="cs-n">4</span> Printing <var>page</var> shows what the variable holds before anything is submitted: the dam and its country, read back from storage.</li>
+      <li><span class="cs-n">5</span> The answer is submitted from the variable, not retyped. <var>final_answer</var> ends the task.</li>
     </ol>
 
-    <p>Step through the dam task in <a href="#fig-stepper">Figure 2</a>: two code blocks, one shared variable, and the answer submitted from it. Then flip <a href="#fig-toggle">Figure 3</a> to see the same task as JSON calls against code calls.</p>
+    <p>Two code blocks can share one variable, so the second block starts where the first stopped instead of asking again. The same task in JSON has to carry the dam name inside every later call, because no call can point at what an earlier call found.</p>
 
     <figure id="fig-stepper" class="figure tool-fig">
     <div class="demo" id="trWalk">
@@ -522,12 +525,13 @@ final_answer(page)</code></pre>
       </div>
       <p class="tr-out" id="trOut" aria-live="polite"></p>
     </div>
-      <figcaption class="caption"><span class="fignum">Figure 2.</span> Step through one task. Two code blocks, one shared variable, one answer.</figcaption>
+      <figcaption class="caption"><span class="fignum">Figure 2.</span> The second block reads the stored links without searching again, so it visits the first result the search returned.</figcaption>
     </figure>
+
+    <p>The variable outlives the block that set it. That persistence is the state of the rollout, and it is why the second thought can plan around a result it never had to retype or refetch.</p>
 
     <figure id="fig-toggle" class="figure tool-fig">
     <div class="demo" id="trTool">
-      <p class="tr-tool-note">Flip the switch and watch how the later calls get what the first call found.</p>
       <div class="tr-tog-row">
         <button type="button" id="trJsonBtn" aria-pressed="false">JSON calls</button>
         <button type="button" id="trCodeBtn" aria-pressed="true">Code calls</button>
@@ -546,8 +550,10 @@ final_answer(page)</code></pre>
       </div>
       <p class="tr-verdict tr-good" id="trToolOut" aria-live="polite"></p>
     </div>
-      <figcaption class="caption"><span class="fignum">Figure 3.</span> The JSON against code toggle: code writes each result once and reuses it as a variable.</figcaption>
+      <figcaption class="caption"><span class="fignum">Figure 3.</span> A named result can also be filtered or passed to another tool in the same block, with no extra call to carry it.</figcaption>
     </figure>
+
+    <p>The JSON chain pays the copy cost again at the final answer, while the code chain pays once, when the result is stored. Every extra step widens that gap, which is why the saving grows with task length.</p>
 
     <h2 id="reward"><span class="secnum">3</span> The reward in three parts</h2>
 
@@ -560,7 +566,7 @@ final_answer(page)</code></pre>
     <div class="eq-card" id="eq-tr-mask">
         <div class="eq-what"><b>Equation 1. The masking indicator.</b> One for the model's own tokens, zero for tool observations.</div>
         <div class="eq-line eq-active" data-eqline="0">\(\displaystyle \begin{aligned}&amp;\htmlClass{eqt sym-y}{\htmlStyle{color:var(--sym-y)}{M}}(\htmlClass{eqt sym-y}{\htmlStyle{color:var(--sym-y)}{y_t}}) = \\&amp;\begin{cases} 1, &amp; \text{model token} \\ 0, &amp; \text{tool observation} \end{cases}\end{aligned}\)</div>
-        <div class="eq-why-part eq-active" data-eqline="0" data-part="intuition">The model should learn from its own program, not from the tool's reply. Marking each token by who wrote it is what keeps those two lessons apart.</div>
+        <div class="eq-why-part eq-active" data-eqline="0" data-part="intuition">The model should learn from its own program, not from the tool's reply. Marking each token by who wrote it is what keeps those two lessons apart. The update that follows, the policy gradient, moves the weights toward the tokens that earned reward, and masked tokens get no such push.</div>
         <div class="eq-why-part eq-active" data-eqline="0" data-part="mathematics"><var>\(y_t\)</var> is the token at position <var>\(t\)</var> of the rollout. The mask <var>\(M(y_t)\)</var> tests who wrote that token. The cases give one when the model wrote it, a thought or a line of code, and zero when it came back from a tool as an observation.</div>
         <div class="eq-why-part eq-active" data-eqline="0" data-part="example">Take the dam task: the code storing the search result in a variable carries mask one, while the page text the reader tool returned carries mask zero and is only read.</div>
         <div class="eq-legend">
@@ -568,7 +574,6 @@ final_answer(page)</code></pre>
           <span class="eq-item"><span class="eq-sw" style="background:var(--sym-y)"></span><var>\(y_t\)</var> one token</span>
           <span class="eq-item"><span class="eq-sw" style="background:var(--sym-y)"></span><var>\(t\)</var> the token position</span>
         </div>
-        <div class="eq-why eq-active">The update that follows, the policy gradient, moves the weights toward the tokens that earned reward; masked tokens get no such push.</div>
     </div>
 
     <h3 id="masked-loss"><span class="secnum">3.2</span> The masked objective</h3>
@@ -596,7 +601,6 @@ final_answer(page)</code></pre>
           <span class="eq-item"><span class="eq-sw" style="background:var(--sym-x)"></span><var>\(i\)</var> one rollout in the group</span>
           <span class="eq-item"><span class="eq-sw" style="background:var(--sym-y)"></span><var>\(t\)</var> the token position</span>
         </div>
-        <div class="eq-why eq-active">The masking factor is the new part: the token average divides by the count of the model's own tokens, not the whole rollout length.</div>
     </div>
 
     <h3 id="answer-reward"><span class="secnum">3.3</span> The answer reward</h3>
@@ -655,9 +659,9 @@ final_answer(page)</code></pre>
 
     <h2 id="cheap"><span class="secnum">4</span> Training cheaply</h2>
 
-    <p>Tool calls are slow: each rollout step waits on a search engine, a file reader, or a page load, and a GRPO group needs many rollouts per task, so training from scratch would spend most of its time waiting on tools. The queue is the fix: each task keeps a cache of past trajectories, and each training step draws a few fresh ones, filling the rest of the group from the cache and dropping the oldest as new ones arrive.</p>
+    <p>Tool calls are slow: each rollout step waits on a search engine, a file reader, or a page load, and a GRPO group needs many rollouts per task, so training from scratch would spend most of its time waiting on tools. The <strong>dynamic sample queue</strong> is the fix: a cache of past trajectories for each task, refreshed as new attempts arrive. Each task keeps its cache, and each training step draws a few fresh ones, filling the rest of the group from the cache and dropping the oldest as new ones arrive.</p>
 
-    <p>The queue in <a href="#fig-queue">Figure 4</a> also filters by difficulty: it keeps only trajectories in the moderate range, a <strong>pass rate</strong>, the share of sampled answers that were right, from 0.2 to 0.8. Tasks solved nearly always teach nothing new, and tasks solved almost never teach nothing either, so training focuses on tasks the model nearly gets right.</p>
+    <p>The queue also filters by difficulty: it keeps only trajectories in the moderate range, a <strong>pass rate</strong>, the share of sampled answers that were right, from 0.2 to 0.8. Tasks solved nearly always teach nothing new, and tasks solved almost never teach nothing either, so training focuses on tasks the model nearly gets right.</p>
 
     <figure id="fig-queue" class="figure mtd-fig"><svg class="mtd-svg" viewBox="0 0 400 250" style="max-width:420px" role="img" aria-label="The dynamic sample queue. Fresh trajectories enter at the tail and the oldest leave at the head. Each step keeps only trajectories with a moderate pass rate.">
       <rect class="mtd-box" x="10" y="30" width="56" height="52" rx="8" style="stroke:#6c757d;stroke-width:2px;stroke-dasharray:5 4;fill:#f4f6f7"/><text x="38" y="52" text-anchor="middle" style="font-size:12px;fill:#6c757d">oldest</text><text x="38" y="68" text-anchor="middle" style="font-size:11px;fill:#6c757d">leaves</text>
@@ -668,24 +672,27 @@ final_answer(page)</code></pre>
       <rect class="mtd-box" x="330" y="30" width="56" height="52" rx="8" style="stroke:#0e6b59;stroke-width:2px"/><text class="mtd-grn" x="358" y="52" text-anchor="middle" style="font-size:12px;font-weight:700">fresh</text><text class="mtd-grn" x="358" y="68" text-anchor="middle" style="font-size:11px">enters</text>
       <line class="mtd-s mtd-cgr" x1="200" y1="82" x2="200" y2="96" style="stroke-width:2.5px"/><polygon class="mtd-f mtd-cgr" points="200,104 194,94 206,94"/>
       <rect x="10" y="104" width="380" height="118" rx="8" style="fill:#eafaf1;stroke:#0e6b59;stroke-width:1.4px"/><text x="200" y="130" text-anchor="middle" style="font-size:13px;font-weight:700">Each step keeps only the moderate ones</text><text x="200" y="156" text-anchor="middle" style="font-size:12px">solved nearly always: too easy, out</text><text x="200" y="178" text-anchor="middle" style="font-size:12px">solved almost never: too hard, out</text><text x="200" y="200" text-anchor="middle" style="font-size:12px">pass rate 0.2 to 0.8: stays</text>
-    </svg><figcaption class="caption"><span class="fignum">Figure 4.</span> The queue reuses past trajectories and keeps only the moderately hard ones.</figcaption></figure>
+    </svg><figcaption class="caption"><span class="fignum">Figure 4.</span> Reuse is bounded: the oldest attempts leave, so the group never trains for long on behavior from a much older policy.</figcaption></figure>
+
+    <p>The moderate range is where the group comparison has something to teach. With some attempts right and some wrong, the average separates them. Outside that range every attempt earns about the same, and the update has no contrast to learn from.</p>
 
     <h2 id="practice"><span class="secnum">5</span> Practice</h2>
 
     <p>Each step costs one code execution and waits while the tools run, at training and at inference, running the trained model to answer new tasks. A rollout runs at most ten steps per task, so the cost per task stays bounded.</p>
 
-    <p>The total reward in code adds the two small shares to the answer share. This toy uses the same 0.3 weights, so it prints 1.45:</p>
+    <p>The total reward in code is built from the answer, parse and run shares, at the same 0.3 weights as the equation:</p>
 
 <pre class="cs"><code class="language-python">answer = 1.0
 parse = 1.0
 run = 0.5
 total = answer + 0.3 * parse
 total += 0.3 * run
-print(total)</code></pre>
+print(total)
+# prints: 1.45</code></pre>
 
-    <p>The total reward is answer plus 0.3 parse plus 0.3 execution. Training runs GRPO over groups of rollouts to the same task, the dynamic queue reusing past trajectories.</p>
+    <p>Training runs GRPO over groups of rollouts to the same task, the dynamic queue reusing past trajectories.</p>
 
-    <p>The official repository is <a href="https://github.com/YBYBZhang/Tool-R1">github.com/YBYBZhang/Tool-R1</a>, verified live: the official PyTorch implementation, built with PyTorch, the machine learning library the training code runs on, carrying the project README, the file that explains the project.</p>
+    <p>The official repository is <a href="https://github.com/YBYBZhang/Tool-R1">github.com/YBYBZhang/Tool-R1</a>: the official PyTorch implementation, built with PyTorch, the machine learning library the training code runs on, carrying the project README, the file that explains the project.</p>
 
     <h2 id="failures"><span class="secnum">6</span> Failure modes</h2>
 

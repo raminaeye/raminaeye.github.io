@@ -14,11 +14,11 @@
     "actor-critic.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/actor-critic-walkthrough.mp3?v=676a546b", "sidecar": "podcasts/actor-critic-walkthrough-sidecar.json?v=676a546b", "script": "podcasts/actor-critic-walkthrough-script.json?v=676a546b", "version": "676a546b", "fingerprint": "498cb366f3b1f034b29dc5810102d5d25d7b06083d421026f92825b0b98e9654", "formatVersion": 1, "totalSecs": 2637},
     "alphazero.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/alphazero-walkthrough.mp3?v=c289f86d", "sidecar": "podcasts/alphazero-walkthrough-sidecar.json?v=c289f86d", "script": "podcasts/alphazero-walkthrough-script.json?v=c289f86d", "version": "c289f86d", "fingerprint": "46a67dd2760093a5eeb9dfa9d2acd8b1a1ce00d4893b97036522afe8b4b008f8", "formatVersion": 1, "totalSecs": 2397},
     "constitutional-ai.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/constitutional-ai-walkthrough.mp3?v=0d297280", "sidecar": "podcasts/constitutional-ai-walkthrough-sidecar.json?v=0d297280", "script": "podcasts/constitutional-ai-walkthrough-script.json?v=0d297280", "version": "0d297280", "fingerprint": "670c784b94dbf68e9a58ddaafcfb1a11b03c9fded563b9ce19c932c8afd9acd7", "formatVersion": 1, "totalSecs": 1461},
-    "ddpg-training.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/ddpg-training-walkthrough.mp3?v=772a006e", "sidecar": "podcasts/ddpg-training-walkthrough-sidecar.json?v=772a006e", "script": "podcasts/ddpg-training-walkthrough-script.json?v=772a006e", "version": "772a006e", "fingerprint": "ec192e47a2a72b1e49ea7dd5cb8270dacbce4a1af6833ead7b12635d68e3b904", "formatVersion": 1, "totalSecs": 2374},
+    "ddpg-training.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/ddpg-training-walkthrough.mp3?v=41c0a7a4", "sidecar": "podcasts/ddpg-training-walkthrough-sidecar.json?v=41c0a7a4", "script": "podcasts/ddpg-training-walkthrough-script.json?v=41c0a7a4", "version": "41c0a7a4", "fingerprint": "b3484218507549b1364ebe7b0b68c6ae3a27f5c7ee147a668114ecfd0f108df3", "formatVersion": 1, "totalSecs": 2374},
     "ddpg.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/ddpg-walkthrough.mp3?v=06fbe332", "sidecar": "podcasts/ddpg-walkthrough-sidecar.json?v=06fbe332", "script": "podcasts/ddpg-walkthrough-script.json?v=06fbe332", "version": "06fbe332", "fingerprint": "bf73851ffb47de4e26f34a20111bbebc2f7c2cd8368faf65ab227dc6b1e1d137", "formatVersion": 1, "totalSecs": 2944},
     "double-dqn.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/double-dqn-walkthrough.mp3?v=b1118114", "sidecar": "podcasts/double-dqn-walkthrough-sidecar.json?v=b1118114", "script": "podcasts/double-dqn-walkthrough-script.json?v=b1118114", "version": "b1118114", "fingerprint": "6b940afe068035a8bef3c303226c11bfee977262443458210210d61b13f9c5e3", "formatVersion": 1, "totalSecs": 2331},
     "dpo.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/dpo-walkthrough.mp3?v=719471ab", "sidecar": "podcasts/dpo-walkthrough-sidecar.json?v=719471ab", "script": "podcasts/dpo-walkthrough-script.json?v=719471ab", "version": "719471ab", "fingerprint": "6904f013c028f5f175df7e2404997bbcea1852dce544c55f0883c09e281530fa", "formatVersion": 1, "totalSecs": 2285},
-    "dqn.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/dqn-walkthrough.mp3?v=1ca0fff2", "sidecar": "podcasts/dqn-walkthrough-sidecar.json?v=1ca0fff2", "script": "podcasts/dqn-walkthrough-script.json?v=1ca0fff2", "version": "1ca0fff2", "fingerprint": "0be25715edf3817ba181c1f838b680af33ea78c4f130bd36ed2698e8b8262a15", "formatVersion": 1, "totalSecs": 2768},
+    "dqn.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/dqn-walkthrough.mp3?v=d060d8d4", "sidecar": "podcasts/dqn-walkthrough-sidecar.json?v=d060d8d4", "script": "podcasts/dqn-walkthrough-script.json?v=d060d8d4", "version": "d060d8d4", "fingerprint": "0be25715edf3817ba181c1f838b680af33ea78c4f130bd36ed2698e8b8262a15", "formatVersion": 1, "totalSecs": 2767},
     "dreamer.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/dreamer-walkthrough.mp3?v=28c93b58", "sidecar": "podcasts/dreamer-walkthrough-sidecar.json?v=28c93b58", "script": "podcasts/dreamer-walkthrough-script.json?v=28c93b58", "version": "28c93b58", "fingerprint": "4d0d5f32ac13d99da5475a47deeee9553e6cfc29adacc54b7b41a4780c3a1b58", "formatVersion": 1, "totalSecs": 3184},
     "dueling-dqn.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/dueling-dqn-walkthrough.mp3?v=cce33544", "sidecar": "podcasts/dueling-dqn-walkthrough-sidecar.json?v=cce33544", "script": "podcasts/dueling-dqn-walkthrough-script.json?v=cce33544", "version": "cce33544", "fingerprint": "8da8d83745fdd42311a57048bd8b3bbdb4cb1997fd37ac81fd5c548d86cc7b6e", "formatVersion": 1, "totalSecs": 2208},
     "dyna.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/dyna-walkthrough.mp3?v=0cd82ed0", "sidecar": "podcasts/dyna-walkthrough-sidecar.json?v=0cd82ed0", "script": "podcasts/dyna-walkthrough-script.json?v=0cd82ed0", "version": "0cd82ed0", "fingerprint": "065d4b03c4836e030187a951be54a75df0417af4264ae5cf9a8d6853e318be4d", "formatVersion": 1, "totalSecs": 2348},
@@ -1772,11 +1772,20 @@
     var byId = {};
     for (var i = 0; i < manifest.length; i++) byId[manifest[i].id] = manifest[i];
     var jobs = state.units.map(function (u) {
-      return fingerprintHash(u.el, u.kind).then(function (h) { return { id: u.id, hash: h }; });
+      return fingerprintHash(u.el, u.kind).then(function (h) { return { unit: u, hash: h }; });
     });
     return Promise.all(jobs).then(function (pairs) {
+      /* Occurrence-aware hash keying: unlabeled eq-why divs on one
+         card share a worked id, so a map keyed by id alone keeps
+         only the last div's hash and the earlier divs can never
+         hash-resolve. Each unit carries its own hash, and the map
+         keeps every occurrence's hash in page order. */
       var map = {};
-      for (var i = 0; i < pairs.length; i++) map[pairs[i].id] = pairs[i].hash;
+      for (var i = 0; i < pairs.length; i++) {
+        pairs[i].unit.hash = pairs[i].hash;
+        if (!map[pairs[i].unit.id]) map[pairs[i].unit.id] = [];
+        map[pairs[i].unit.id].push(pairs[i].hash);
+      }
       state.hashes = map;
       /* Resolution now prefers the hash, so a step list built before the
          hashes were ready (from id fallbacks) is stale; rebuild it on
@@ -1797,8 +1806,8 @@
              hash-resolved marker is cleared here. */
           var entry = seg.paragraphId ? byId[seg.paragraphId] : byId[unit.id];
           var expected = entry && entry.hash;
-          if (expected && map[unit.id] !== expected) {
-            var fixed = searchByHash(seg.sectionIndex, expected, unit.ordinal);
+          if (expected && unit.hash !== expected) {
+            var fixed = searchByHash(entry && typeof entry.section === 'number' ? entry.section : seg.sectionIndex, expected, unit.ordinal);
             if (fixed) placeMarker(fixed);
             else clearMarker();
           }
@@ -1844,7 +1853,7 @@
     for (var i = 0; i < state.units.length; i++) {
       var u = state.units[i];
       if (u.section !== sectionIndex) continue;
-      if (state.hashes && state.hashes[u.id] === hash) {
+      if (state.hashes && u.hash === hash) {
         var d = Math.abs(u.ordinal - expectedOrdinal);
         if (d < bestDist) { bestDist = d; best = u; }
       }
@@ -2014,7 +2023,11 @@
     if (!seg.paragraphId || !state.sidecar || !state.hashes) return null;
     var entry = manifestEntry(seg.paragraphId);
     if (!entry || !entry.hash) return null;
-    return searchByHash(seg.sectionIndex, entry.hash, entry.ordinal);
+    /* The manifest row names the paragraph's own section. A recap
+       segment can sit in a later section while naming an earlier
+       paragraph, so searching the segment's section would miss the
+       paragraph it names. */
+    return searchByHash(typeof entry.section === 'number' ? entry.section : seg.sectionIndex, entry.hash, entry.ordinal);
   }
 
   /* F-1435 fallback for a term segment whose own reference does not
@@ -2147,7 +2160,7 @@
            than at the wrong paragraph. */
         if (state.hashes) {
           var entry = manifestEntry(seg.paragraphId);
-          if (entry && entry.hash && state.hashes[byId.id] !== entry.hash) {
+          if (entry && entry.hash && byId.hash !== entry.hash) {
             if (seg.domId && !seg.domId_missing) {
               for (var d = 0; d < state.units.length; d++) {
                 if (state.units[d].domId === seg.domId) return state.units[d];
@@ -3800,6 +3813,15 @@
       }
       return { unit: { kind: pick.word ? 'word' : 'sentence', el: unit.el, range: range, section: seg.sectionIndex, ordinal: pick.sentence }, idx: idx * 10000 };
     }
+    /* A tool segment can pack several tool steps into one narration
+       segment (DDPG Training names steps 1 to 3 in one segment).
+       Its partAnchors name the step being talked about, 0-based,
+       and the marker stays on the tool while updateForTime steps
+       the tool at each anchor. Figure partAnchors keep the part
+       element lookup below. */
+    if (unit && unit.kind === 'tool' && seg.partAnchors) {
+      return { unit: unit, idx: idx, toolStep: pick.part };
+    }
     var figEl = null;
     if (unit && unit.kind === 'figure' && unit.el) figEl = unit.el;
     if (!figEl && seg.domId) figEl = document.getElementById(seg.domId);
@@ -3840,14 +3862,15 @@
     if (!demoEl || !demoEl.querySelectorAll) return null;
     var btns = demoEl.querySelectorAll('button');
     var i, b, t;
-    for (i = 0; i < btns.length; i++) {
-      b = btns[i];
-      if (b.className && String(b.className).indexOf('play') >= 0) return b;
-    }
+    /* The label names the Play control, not the class: play-btn is
+       shared button styling on stepped tools, whose Prev, Next and
+       Reset buttons carry it too. Matching the class first made
+       stopTool click Prev when the narration left the demo. */
     for (i = 0; i < btns.length; i++) {
       b = btns[i];
       t = (b.textContent || '').trim().toLowerCase();
-      if (t === 'play' || t.indexOf('play') === 0) return b;
+      if (t === 'play' || t === 'pause' || t === 'stop' || t.indexOf('play ') === 0 ||
+          t.indexOf('pause ') === 0 || t.indexOf('playing') === 0) return b;
     }
     return null;
   }
@@ -3906,7 +3929,7 @@
      running on its own interval because the reader pressed Play, stop
      that interval first so the narration drives the tool, not the
      clock. A demo with no wtStep is left at rest. */
-  function stepTool(unit, seg) {
+  function stepTool(unit, seg, explicitStep) {
     if (!unit || !unit.el) { stopTool(); return; }
     var demoEl = demoForUnit(unit);
     if (!demoEl) { stopTool(); return; }
@@ -3918,7 +3941,7 @@
     if (btn && toolIsPlaying(btn)) {
       try { btn.click(); } catch (e) { /* the interval keeps running */ }
     }
-    try { demoEl.wtStep(toolOrdinal(seg, demoEl)); } catch (e) { /* the demo stays at rest */ }
+    try { demoEl.wtStep(typeof explicitStep === 'number' ? explicitStep : toolOrdinal(seg, demoEl)); } catch (e) { /* the demo stays at rest */ }
   }
 
   function activateEqLine(unit) {
@@ -4023,6 +4046,7 @@
                       !seg.elementRef && !seg.element &&
                       typeof seg.ordinal !== 'number';
       var anchorChanged = false;
+      var toolAnchorStep = null;
       if (isGroupTalk) {
         closeAllEqDrops();
         var cardUnit = groupTalkCardUnit(seg, unit);
@@ -4127,6 +4151,7 @@
         if (hasAnchorData || isDerivedText) {
           var anchor = anchorUnitFor(seg, unit, t);
           if (anchor && anchor.unit) {
+            if (typeof anchor.toolStep === 'number') toolAnchorStep = anchor.toolStep;
             anchorChanged = (state.anchorSeg !== seg || state.anchorIdx !== anchor.idx);
             state.anchorSeg = seg;
             state.anchorIdx = anchor.idx;
@@ -4179,9 +4204,13 @@
       updateActiveTerm(displayUnit);
       if (changed) {
         if (topicOnly) {
-          if (displayUnit.kind === 'tool' || displayUnit.kind === 'figure-part') stepTool(displayUnit, seg);
-        } else if (unit.kind === 'tool' || unit.kind === 'figure-part') stepTool(unit, seg);
+          if (displayUnit.kind === 'tool' || displayUnit.kind === 'figure-part') stepTool(displayUnit, seg, toolAnchorStep);
+        } else if (unit.kind === 'tool' || unit.kind === 'figure-part') stepTool(unit, seg, toolAnchorStep);
         else stopTool();
+      } else if (anchorChanged && toolAnchorStep !== null && unit.kind === 'tool') {
+        /* A tool segment naming its next step mid-segment: step the
+           tool to the anchored stage as the narration reaches it. */
+        stepTool(unit, seg, toolAnchorStep);
       }
       /* A group-talk segment never activates one line: on a stepped
          card that would hide the other lines, the opposite of showing

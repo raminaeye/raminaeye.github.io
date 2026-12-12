@@ -83,14 +83,12 @@
      when a tutorial loads, unless a saved choice says otherwise. */
   var MUSIC_DEFAULT_TRACK = 0;
   var WORST_PODCAST = 'Resume podcast (27:55 of 28 min)';
-  var WORST_WALKTHROUGH = 'Resume walkthrough';
-  /* Worst-case label for a part button. The Playing form is the
-     longest label a part button ever carries ("Playing" is one
-     character longer than "Resume"), so the part spans are sized
-     from this one and the row never shifts when a part button
-     fills. F-1552: the labels carry no time, so the worst case is
-     the bare "Playing part 1". */
-  var WORST_WALKTHROUGH_PART = 'Playing part 1';
+  var WORST_WALKTHROUGH = 'Resume walkthrough (69:59 of 99 min)';
+  /* Worst-case label for a part button. The Resume form carries the
+     saved time (P24), so it is the longest label a part button ever
+     carries, and the part spans are sized from it so the row never
+     shifts when a part button fills. The Playing form stays bare. */
+  var WORST_WALKTHROUGH_PART = 'Resume part 1 (69:59)';
   var WORST_NOTEBOOKLM = 'Listen on NotebookLM';
 
   var CSS =
@@ -3122,7 +3120,7 @@
     state.progScroll = true;
     state.scrollGen = (state.scrollGen || 0) + 1;
     var gen = state.scrollGen;
-    window.scrollBy({ top: delta, behavior: reduced ? 'auto' : 'smooth' });
+    window.scrollBy({ top: delta, behavior: (reduced || state.seekInstant) ? 'auto' : 'smooth' });
     scheduleProgScrollClear(gen);
   }
 
@@ -3205,7 +3203,7 @@
     state.progScroll = true;
     state.scrollGen = (state.scrollGen || 0) + 1;
     var gen = state.scrollGen;
-    window.scrollBy({ top: delta, behavior: reduced ? 'auto' : 'smooth' });
+    window.scrollBy({ top: delta, behavior: (reduced || state.seekInstant) ? 'auto' : 'smooth' });
     scheduleProgScrollClear(gen);
   }
 
@@ -3276,7 +3274,7 @@
     state.progScroll = true;
     state.scrollGen = (state.scrollGen || 0) + 1;
     var gen = state.scrollGen;
-    window.scrollBy({ top: delta, behavior: (reduced || instant) ? 'auto' : 'smooth' });
+    window.scrollBy({ top: delta, behavior: (reduced || instant || state.seekInstant) ? 'auto' : 'smooth' });
     scheduleProgScrollClear(gen);
     /* A layout shift above the page (the top audio row changing
        height while the walkthrough plays) moves the figure between
@@ -3964,6 +3962,20 @@
   function updateForTime(t, fromSeek) {
     var seg = segmentAt(t);
     if (!seg) return;
+    /* P42-P45: a direct seek lands the marker at once, never after
+       a smooth scroll across the page. The smooth transit left the
+       marker thousands of pixels off screen, and past the target
+       with a negative top on overshoot, for the first second after
+       the seek while resolution and the bar already named the new
+       segment. A seek is the seeked event or a chapter tap
+       (fromSeek), or a time jump no continuous play makes: rAF and
+       timeupdate advance a tick at a time, a throttled tab about a
+       second, so a step over 2 s is a jump, the same gate checkTryIt
+       uses. The flag lives for this pass only; the scroll helpers
+       read it and scroll instantly, and ordinary following keeps
+       its smooth scroll. */
+    state.seekInstant = !!fromSeek ||
+      (typeof state.lastTime === 'number' && Math.abs(t - state.lastTime) > 2);
     var changed = !state.currentSeg || state.currentSeg !== seg;
     state.currentSeg = seg;
     if (changed) updateStepButtons();
@@ -4083,6 +4095,29 @@
            not. A topic segment naming its own element keeps its
            anchor walk. */
         if (topicOnly) hasAnchorData = false;
+        /* L7 remainder: a student question naming its own element
+           whose only anchors are word anchors. The word names a word
+           of the spoken question, not a sentence of the page, so no
+           page sentence sits under it for the marker to walk: before
+           the word time the anchor walk yields nothing and the
+           marker fell back to the segment's whole card, line or
+           figure while the ring carried the topic, and after it the
+           word lookup in that block usually keeps, leaving the same
+           whole-block marker for the rest of the question. The
+           question is about its topic, so it takes the topic branch
+           below like a topicOnly question, and the marker sits on
+           the topic for the whole segment. Its own unit still drives
+           the drop, tool and eq-line state; only the display moves.
+           The data shape is the confinement: every word-anchor
+           segment carries a topicAnchor, and a segment with any
+           sentence, term or part anchor keeps its anchor walk. */
+        if (hasAnchorData && seg.topicAnchor && seg.sentenceAnchors &&
+            seg.sentenceAnchors.length &&
+            seg.sentenceAnchors.every(function (a) { return !!a.word; }) &&
+            !(seg.termAnchors && seg.termAnchors.length) &&
+            !(seg.partAnchors && seg.partAnchors.length)) {
+          hasAnchorData = false;
+        }
         /* F-1440: a text segment with no anchor data and no topic
            still walks, from sentences derived from its own reading
            scope (see derivedSentenceUnit). Topic segments keep the
@@ -4324,6 +4359,7 @@
     if (state.transcriptPanel && state.transcriptPanel.parentNode) renderTranscriptSection(seg.sectionIndex, seg);
     checkTryIt(t);
     state.lastTime = t;
+    state.seekInstant = false;
   }
 
   /* ---------- try-it pauses ---------- */
@@ -5191,10 +5227,13 @@
       if (state.part === partObj.part && state.audio && !state.audio.paused) {
         return 'Playing ' + partName;
       }
-      if (pos) return 'Resume ' + partName;
+      /* P24: the resume label carries the saved time, so the
+         reader knows where Resume lands before tapping it. The
+         worst-case span sizing above already reserves the room. */
+      if (pos) return 'Resume ' + partName + ' (' + fmt(pos) + ')';
       return partNameCap + ' (' + total + ')';
     }
-    if (pos) return 'Resume walkthrough';
+    if (pos) return 'Resume walkthrough (' + fmt(pos) + ' of ' + total + ')';
     return 'Walk through with audio (' + total + ')';
   }
 

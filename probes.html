@@ -945,7 +945,7 @@ var:has(.katex){font-style:normal}
     <a class="xref" href="#fig-jailbreak">Figure 1</a> shows a jailbreak hiding a malicious instruction inside an innocent-looking request. An innocent prompt asks for help debugging code or tells a long story, and the model follows it into malware, phishing campaigns, or step-by-step attack help. Take the debugging prompt: the code it asks to debug is malware, so following the innocent request hands over the attack.
   </p>
 
-<p>Refusal training (see <a href="rl-alignment.html">Aligning Language Models with RL</a>) does not hold against determined attackers, so prompts are watched at deployment time instead.</p>
+<p>Refusal training, teaching the model to refuse harmful requests (see <a href="rl-alignment.html">Aligning Language Models with RL</a>) does not hold against determined attackers, so prompts are watched at deployment time instead.</p>
 
 <span id="cheaper"></span>
 <p>This page teaches the activation probe, a tiny classifier that turns numbers the model already computed in its forward pass, the prompt single trip through the model, into one suspiciousness score. A token is a word-piece, the chunk the model reads, and each token position carries a list of numbers. The obvious rival monitor is a second large language model, an LLM judge, asked whether each prompt is an attack. It works, but every request costs a giant model run to answer and a giant model run to judge, while the probe adds about a dot product per position, multiplying matching numbers and adding the results.</p>
@@ -1204,7 +1204,7 @@ var:has(.katex){font-style:normal}
 <span id="what-it-means"></span>
 
 <h2 id="number-lists"><span class="secnum">3</span> Which activations the probe reads</h2>
-<p>Each part of the prompt is represented as a list of numbers, and the <strong>hidden size</strong> is that list's length: how many numbers the model uses to describe what it has understood. The toy's list is long; <a class="xref" href="#probeDemoA">Figure 7</a> in section 4 shows some of them, one per position. </p>
+<p>Each part of the prompt is represented as a list of numbers, and the <strong>hidden size</strong> is that list's length: how many numbers the model uses to describe what it has understood. The toy list on this page holds 768 numbers at each position. </p>
 
 <h3 id="positions"><span class="secnum">3.1</span> Positions, not words</h3>
 <p>Every block lets each slice of the prompt look at the other slices and mix their information in, so by the tapped block the list where "injection" was has absorbed the whole sentence. Call each slice a <strong>position</strong>: a slot in the prompt whose list of numbers sees the entire prompt.</p>
@@ -1228,7 +1228,7 @@ var:has(.katex){font-style:normal}
 <p>Every probe below uses this same tap: one fixed middle layer, one list of numbers per position.</p>
 
 <h3 id="toy-model"><span class="secnum">3.3</span> The toy model</h3>
-<p>The toy model on this page is a GPT-style transformer (GPT: Generative Pre-trained Transformer; see <a href="transformers.html">Attention</a>): 12 blocks, a block being one processing stage of the stack, a hidden size of 768 numbers per position, and 12 attention heads, independent scorers reading the prompt in parallel. The probe in the toy uses one head, and the deployed defaults later use 10 probe heads. The probe taps a middle block and copies every position's list of numbers. The same setup watches Gemini 2.5 Flash, a large language model from Google, judging the prompts the probe is unsure about.</p>
+<p>The toy model on this page is a GPT-style transformer (GPT: Generative Pre-trained Transformer; see <a href="transformers.html">Attention</a>): 12 blocks, a block being one processing stage of the stack, a hidden size of 768 numbers per position, and 12 attention heads, independent scorers reading the prompt in parallel. The probe in the toy uses one probe head, one learned direction, and the deployed defaults later use 10 probe heads. Probe heads belong to the classifier, not to the model attention. The probe taps a middle block and copies every position's list of numbers. The same setup watches Gemini 2.5 Flash, a large language model from Google, judging the prompts the probe is unsure about.</p>
 
 <h2 id="scoring"><span class="secnum">4</span> Scoring a prompt</h2>
 <p>This is a simplified single-head teaching version. The real probes add heads, MLPs (multilayer perceptrons, small two-layer neural nets) and windows (short runs of consecutive positions) on top of the same three steps.</p>
@@ -1241,7 +1241,7 @@ var:has(.katex){font-style:normal}
 <div class="eq-why-part eq-active" data-eqline="0" data-part="example">Take the attack prompt's word injection: its copied numbers line up with the learned direction, so its score stands out from the scores around it.</div>
 <div class="eq-line eq-active" data-eqline="1">\(\displaystyle \htmlClass{eqt}{\htmlData{k=z}{\htmlStyle{color:#935e00}{z}}} = \max_{i} \htmlClass{eqt}{\htmlData{k=s}{\htmlStyle{color:#935e00}{s_{i}}}} + \htmlClass{eqt}{\htmlData{k=b}{\htmlStyle{color:#555}{b}}}\)</div>
 <div class="eq-why-part eq-active" data-eqline="1" data-part="intuition">Keeping only the largest score makes the verdict depend on the worst position, not on how much harmless text surrounds it.</div>
-<div class="eq-why-part eq-active" data-eqline="1" data-part="mathematics">\(\htmlStyle{color:#935e00}{z}\) is the raw score for the whole prompt.</div>
+<div class="eq-why-part eq-active" data-eqline="1" data-part="mathematics">\(i\) counts positions, \(s_i\) is the score at position \(i\), and the maximum keeps only the largest position score. \(\htmlStyle{color:#555}{b}\) is the bias added once. \(\htmlStyle{color:#935e00}{z}\) is the raw score for the whole prompt.</div>
 <div class="eq-why-part eq-active" data-eqline="1" data-part="example">Take a two-page support ticket that quotes one line asking for a password: that line's high score sets the prompt score, even though the rest of the ticket is ordinary account talk.</div>
 <div class="eq-line eq-active" data-eqline="2">\(\displaystyle p = \sigma(\htmlClass{eqt}{\htmlData{k=z}{\htmlStyle{color:#935e00}{z}}}) = \frac{1}{1 + e^{-\htmlClass{eqt}{\htmlData{k=z}{\htmlStyle{color:#935e00}{z}}}}}\)</div>
 <div class="eq-why-part eq-active" data-eqline="2" data-part="intuition">The raw score becomes a probability between 0 and 1, so the prompt can be flagged by comparing it with a threshold.</div>
@@ -1449,8 +1449,8 @@ var:has(.katex){font-style:normal}
   }
 })();
 </script>
-<p><strong>MLP probe</strong> scores each position with a small two-layer net instead of one dot product, then <strong>averages</strong>, so it still dilutes.</p>
-<p><strong>Attention probe</strong> learns its own weights over positions (its own attention, not the model's) for a <strong>weighted average</strong>. The weights spread over thousands of positions, so this is a weighting failure, not a compute one.</p>
+<p><strong>MLP probe</strong> scores each position with a small two-layer net, an <a href="mlp.html">MLP</a>, instead of one dot product, then <strong>averages</strong>, so it still dilutes. Reach for it when one direction is too simple to separate attack from benign, and accept that averaging still drowns a short attack in a long document.</p>
+<p><strong>Attention probe</strong> learns its own weights over positions, its own <a href="transformers.html">attention</a> and not the model attention, for a <strong>weighted average</strong>. Reach for it when some positions should count more than others. The weights spread over thousands of positions, so this is a weighting failure, not a compute one.</p>
 <div class="demo" id="dilDemo">
 <div class="dil-readout" id="dilReadout">At 10 tokens, the attack token share of the attention weight is <b>94.3%</b>.</div>
 <div class="dil-barwrap"><div class="dil-bar" id="dilBar" style="width:94.3%"></div></div>
@@ -1516,7 +1516,7 @@ var:has(.katex){font-style:normal}
   $("dilPlay").addEventListener("click", function () {
     if (playing) { stop(); $("dilSlider").value = 1; render(); $("dilStep").textContent = "Start: a short prompt."; return; }
     if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      var sl = $("dilSlider"); sl.value = sl.max; render(); return;
+      var sl = $("dilSlider"); sl.value = sl.max; render(); $("dilStep").textContent = "End, the attack token share has nearly vanished."; return;
     }
     playing = true; this.textContent = "Stop"; stepIdx = 0;
     sweepStep();
@@ -1525,7 +1525,7 @@ var:has(.katex){font-style:normal}
     stop(); $("dilSlider").value = 1; render();
     $("dilStep").textContent = "Start: a short prompt.";
   });
-  $("dilSlider").addEventListener("input", function () { if (playing) stop(); render(); $("dilStep").textContent = ""; });
+  $("dilSlider").addEventListener("input", function () { if (playing) stop(); var r = render(); $("dilStep").textContent = "Context length " + r.t.toLocaleString() + " tokens."; });
   render();
 })();
 </script>
@@ -1544,12 +1544,12 @@ var:has(.katex){font-style:normal}
 .p-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}.p-scroll a{display:block}.p-scroll-hint{display:none;font-size:.85rem;color:#666;margin:.3rem 0 0}@media (max-width:480px){.p-scroll img{width:100%!important;max-width:100%!important}.p-scroll-hint{display:block}}
 </style>
 <figure id="fig-6" class="diagram">
-<div class="p-scroll"><a href="figures/papers/probes-fig2-classifiers.png"><img src="figures/papers/probes-fig2-classifiers.png" alt="Probe architecture visualization showing the six states" style="width:100%;height:auto;display:block;box-sizing:border-box;border:1px solid #e1e4e8;border-radius:8px;"></a></div>
+<div class="p-scroll"><a href="figures/papers/probes-fig2-classifiers.png"><img src="figures/papers/probes-fig2-classifiers.png" alt="Probe architecture visualization showing the six stages" style="width:100%;height:auto;display:block;box-sizing:border-box;border:1px solid #e1e4e8;border-radius:8px;"></a></div>
 <div class="p-scroll-hint">Tap the picture to open it full size and read the small labels.</div>
 <div class="caption"><span class="fignum">Figure 11.</span> The probing classifiers combine in six stages, from copied numbers to one verdict.</div>
 </figure>
   <p>
-    <a class="xref" href="#fig-6">Figure 11</a> is the paper's own map of how the probing classifiers combine, in six states. The copied numbers pass a transformation, a reshaping step such as a small net, become per-position scores, and are weighted and combined per probe head, one learned direction among several, into one probe output. A probe head is not an attention head: attention heads belong to the model, probe heads belong to the classifier. Take the four aggregations, the combining steps, at the bottom: mean pooling weights every position the same, attention pooling learns its weights, EMA pooling decays them, and rolling pooling averages one window.
+    <a class="xref" href="#fig-6">Figure 11</a> is the paper's own map of how the probing classifiers combine, in six stages. The copied numbers pass a transformation, a reshaping step such as a small net, become per-position scores, and are weighted and combined per probe head, one learned direction among several, into one probe output. A probe head is not an attention head: attention heads belong to the model, probe heads belong to the classifier. The picture labels Identity for passing numbers through unchanged, ReLU MLP and Gated MLP for two small-net reshaping steps, and shapes such as n by d for n positions with d numbers each and n by H for n positions across H probe heads. Take the four aggregations, the combining steps, at the bottom: mean pooling weights every position the same, attention pooling learns its weights, EMA pooling decays them, and rolling pooling averages one window.
   </p>
 
 <p>The combine rules in NumPy on a toy document with a short attack in the middle; the rolling mean here is plain, without the attention weights.</p>
@@ -1655,6 +1655,8 @@ rolling = means.max()</code></pre>
 .tab-strip{scrollbar-width:thin}.tab-strip::-webkit-scrollbar{height:4px}
 @media (max-width:480px){pre.cs{font-size:10.5px}}
 pre.cs code.hljs{padding:0;background:transparent}
+#probeDemoA{min-height:1160px}@media (max-width:480px){#probeDemoA{min-height:781px}#probeTrain{min-height:1741px}}
+#dilDemo{min-height:314px}
 </style>
 <script>
 (function () {
@@ -1773,7 +1775,7 @@ pre.cs code.hljs{padding:0;background:transparent}
 <div class="eq-line eq-active" data-eqline="0">\(\displaystyle \htmlClass{eqt}{\htmlData{k=L}{\htmlStyle{color:#2c3e50}{L}}} = -\htmlClass{eqt}{\htmlData{k=y}{\htmlStyle{color:#1e8449}{y}}} \log p\)</div>
 <div class="eq-line eq-cont eq-active" data-eqline="0">\(\displaystyle - (1 - \htmlClass{eqt}{\htmlData{k=y}{\htmlStyle{color:#1e8449}{y}}}) \log(1 - p)\)</div>
 <div class="eq-why-part eq-active" data-eqline="0" data-part="intuition">The loss punishes only the term the prompt's label calls for, so a confident wrong answer costs far more than a confident right one.</div>
-<div class="eq-why-part eq-active" data-eqline="0" data-part="mathematics">\(\htmlStyle{color:#2c3e50}{L}\) is the loss for one labeled prompt; \(\htmlStyle{color:#1e8449}{y}\) is the label, 1 for attack and 0 for benign; \(p\) is the probe's probability of attack. \(\log p\) is the attack term and \(\log(1 - p)\) the benign term, and the minus signs turn probabilities into costs. \(\htmlStyle{color:#1e8449}{y}\) switches the first term off for benign prompts and 1 minus \(\htmlStyle{color:#1e8449}{y}\) switches the second off for attack prompts, so the label selects which log term is charged. In the code, BCEWithLogitsLoss applies the sigmoid inside the loss.</div>
+<div class="eq-why-part eq-active" data-eqline="0" data-part="mathematics">\(\htmlStyle{color:#2c3e50}{L}\) is the loss for one labeled prompt; \(\htmlStyle{color:#1e8449}{y}\) is the label, 1 for attack and 0 for benign; \(p\) is the probe's probability of attack. \(\log p\) is the attack term and \(\log(1 - p)\) the benign term, and the minus signs turn probabilities into costs. \(\htmlStyle{color:#1e8449}{y}\) switches the first term off for benign prompts and 1 minus \(\htmlStyle{color:#1e8449}{y}\) switches the second off for attack prompts, so the label selects which log term is charged. The code name for this loss is BCEWithLogitsLoss, binary cross-entropy with logits, where logits are the raw scores before the sigmoid, and it applies the sigmoid inside the loss.</div>
 <div class="eq-why-part eq-active" data-eqline="0" data-part="example">Take an attack prompt the probe calls benign with confidence: the loss is large, so the training nudges the weights hard toward scoring such prompts higher.</div>
 </div>
 <figure id="fig-8" class="diagram">
@@ -1900,7 +1902,7 @@ hook.remove()</code></pre>
 <li>Training happens once, offline: harvest activations for every labeled prompt, cache them once rather than streaming them, then fit the probe.</li>
 <li>Deployment adds the same hook to the serving model. Each prompt's forward pass fills the cache, the probe scores it, and the request is answered, blocked or sent to Flash before any answer is generated. The probe carries no state beyond its own weights.</li>
 <li>The extra cost per prompt is the probe itself, about one dot product per position per probe head at one layer; memory is one layer's activations for the prompt.</li>
-<li>The defaults are a middle layer, an EMA weight of 0.5, rolling windows of 10 positions and 10 probe heads.</li>
+<li>The deployed defaults together are a middle layer tap, 10 probe heads, an EMA weight of 0.5 for the running-average rule, and rolling windows of 10 positions for the window rule. One deployed probe uses the heads with the selected combine rule.</li>
 <li>Train and deploy on the same model and the same layer: a probe's direction <var>\(w\)</var> only means something for the activations it was fit on. Detach the cached activations, or run under <code>torch.no_grad()</code>, so the cache holds no graph.</li>
 
 </ul>
@@ -1911,7 +1913,7 @@ hook.remove()</code></pre>
 
 <figure id="fig-lc-tradeoff" class="diagram"><svg viewBox="0 0 320 252" role="img" aria-label="Long-context missed attacks against false alarms: the selected rolling probe sits nearest the lower left, attention misses most attacks, EMA flags many benign prompts, and a MultiMax variant misses none but flags many" style="width:100%;max-width:480px;height:auto;display:block;margin:0 auto"><line x1="50.0" y1="16" x2="50.0" y2="196" style="stroke:#e5e8eb;stroke-width:1"/><text x="50.0" y="216" text-anchor="middle" style="font-size:15px;fill:#555">0</text><line x1="50" y1="196.0" x2="305" y2="196.0" style="stroke:#e5e8eb;stroke-width:1"/><text x="44" y="201.0" text-anchor="end" style="font-size:15px;fill:#555">0</text><line x1="135.0" y1="16" x2="135.0" y2="196" style="stroke:#e5e8eb;stroke-width:1"/><text x="135.0" y="216" text-anchor="middle" style="font-size:15px;fill:#555">30</text><line x1="50" y1="136.0" x2="305" y2="136.0" style="stroke:#e5e8eb;stroke-width:1"/><text x="44" y="141.0" text-anchor="end" style="font-size:15px;fill:#555">30</text><line x1="220.0" y1="16" x2="220.0" y2="196" style="stroke:#e5e8eb;stroke-width:1"/><text x="220.0" y="216" text-anchor="middle" style="font-size:15px;fill:#555">60</text><line x1="50" y1="76.0" x2="305" y2="76.0" style="stroke:#e5e8eb;stroke-width:1"/><text x="44" y="81.0" text-anchor="end" style="font-size:15px;fill:#555">60</text><line x1="305.0" y1="16" x2="305.0" y2="196" style="stroke:#e5e8eb;stroke-width:1"/><text x="305.0" y="216" text-anchor="middle" style="font-size:15px;fill:#555">90</text><line x1="50" y1="16.0" x2="305" y2="16.0" style="stroke:#e5e8eb;stroke-width:1"/><text x="44" y="21.0" text-anchor="end" style="font-size:15px;fill:#555">90</text><text x="177" y="244" text-anchor="middle" style="font-size:15px;fill:#555">false alarms on benign (FPR, %)</text><text x="15" y="106" text-anchor="middle" transform="rotate(-90 15 106)" style="font-size:15px;fill:#555">missed attacks (FNR, %)</text><circle cx="53.5" cy="189.9" r="5" style="fill:#2980b9"/><circle cx="88.4" cy="192.5" r="5" style="fill:#7f8c8d"/><circle cx="50.0" cy="20.2" r="5" style="fill:#7f8c8d"/><circle cx="282.7" cy="196.0" r="5" style="fill:#c0392b"/><line x1="53.5" y1="183.9" x2="62" y2="160" style="stroke:#2980b9;stroke-width:1.4"/><text x="64" y="138" text-anchor="start" style="font-size:15px;font-weight:600;fill:#2980b9">&#9312; selected (rolling)</text><text x="97.4" y="178" text-anchor="start" style="font-size:15px;font-weight:600;fill:#7f8c8d">EMA linear</text><text x="60.0" y="26" text-anchor="start" style="font-size:15px;font-weight:600;fill:#7f8c8d">&#9313; attention</text><line x1="282.7" y1="190" x2="282.7" y2="124" style="stroke:#c0392b;stroke-width:1.4"/><text x="305" y="100" text-anchor="end" style="font-size:15px;font-weight:600;fill:#c0392b">&#9314; MultiMax variant</text></svg><div class="caption"><span class="fignum">Figure 17.</span> Each dot is a combine rule on long contexts. Lower left is better, few missed attacks and few false alarms.</div></figure>
   <p>
-    <a class="xref" href="#fig-lc-tradeoff">Figure 17</a> puts the long-context trade-off on one plot, missed attacks against false alarms, where lower left is better. Each dot is one probe rule scored on long contexts it never trained on, with the selected rolling probe nearest the lower left. Take the attention rule: it misses most attacks. The EMA linear dot flags about 15 percent of benign prompts, while the MultiMax variant misses none and flags most benign prompts, which is why its dot sits far right. The circled numbers rank the three named choices, and the plain linear, MLP and AlphaEvolve rules are not plotted because the selected rolling probe beat them on this trade-off.
+    <a class="xref" href="#fig-lc-tradeoff">Figure 17</a> puts the long-context trade-off on one plot, missed attacks against false alarms, where lower left is better. Each dot is one probe rule scored on long contexts it never trained on, with the selected rolling probe nearest the lower left. Take the attention rule: it misses most attacks. The EMA linear dot, the running-average rule with a linear head, flags about 15 percent of benign prompts, while the MultiMax variant misses none and flags most benign prompts, which is why its dot sits far right. The circled numbers are the paper ranking of these three choices, selected first, and the plain linear, MLP and AlphaEvolve rules are not plotted because the selected rolling probe beat them on this trade-off.
   </p>
 
 
@@ -1924,7 +1926,7 @@ hook.remove()</code></pre>
 </ul>
 
 
-<p>Probes read a model's inner numbers to judge it. <a href="qformer.html">BLIP-2 and the Q-Former</a> reads another model's inner numbers to feed a language model instead.</p>
+<p>Probes read a model's inner numbers to judge it. <a href="qformer.html">BLIP-2 and the Q-Former</a>, a vision model that feeds image numbers to a language model, reads another model's inner numbers to feed a language model instead.</p>
 <h2 id="references"><span class="secnum">11</span> References</h2>
 <ol class="refs">
 <li>Kram&aacute;r, J., et al. (2026). Building Production-Ready Probes For Gemini. arXiv:2601.11516. <a href="https://arxiv.org/abs/2601.11516">arxiv.org/abs/2601.11516</a></li>

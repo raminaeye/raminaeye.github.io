@@ -441,7 +441,7 @@ ol.brefs li { margin-bottom: .6em; }
 
     <p>The connection itself rides one of two transports. A local server runs as a subprocess the host starts, and messages travel over its standard input and output pipes, the stdio transport. A remote server is reached over the network with the Streamable HTTP transport, where each message is an HTTP request or a streamed reply. The messages are the same either way; only the pipe changes. Choose local when the tool runs on the user's own machine and touches local files, and remote when the tool is a shared service other people also call, which then needs the authorization gate of section 5. Over HTTP the server can also open a stream back to the client, so server-initiated messages still arrive, such as a sampling request, where the server asks the host model to generate text.</p>
 
-    <p>All messages are JSON-RPC 2.0, a standard format for calling a named method with JSON arguments and getting a JSON reply. A request carries an id and expects a reply. A reply carries a result or an error. A notification travels one way, with no reply expected. Those three shapes carry every exchange on the page.</p>
+    <p>All messages are JSON-RPC 2.0, a standard format for calling a named method with JSON arguments, JSON being short for JavaScript Object Notation, and getting a JSON reply. A request carries an id and expects a reply. A reply carries a result or an error. A notification travels one way, with no reply expected. Those three shapes carry every exchange on the page.</p>
 
     <figure id="fig-1" class="figure mtd-fig"><svg class="mtd-svg" viewBox="0 0 400 300" style="max-width:420px" role="img" aria-label="One host runs one client per server. Each client holds one session with its server, and the two sides exchange JSON-RPC 2.0 messages.">
       <defs><marker id="mcArr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 z" style="fill:#5d6d7e;stroke:none"/></marker></defs>
@@ -520,8 +520,9 @@ ol.brefs li { margin-bottom: .6em; }
     <div class="demo" id="mcWalk">
       <div class="mc-ctl">
         <button type="button" id="mcPrev" aria-label="Previous step">&larr; Prev</button>
-        <span id="mcCount" aria-live="polite">Step one of four</span>
+        <span id="mcCount" aria-live="polite">Step one of five</span>
         <button type="button" id="mcNext" aria-label="Next step">Next &rarr;</button>
+        <button type="button" id="mcApprove" hidden>Approve and call</button>
       </div>
       <div class="mc-lanes" aria-hidden="true"><span>Client</span><span>Server</span></div>
       <div class="mc-log" id="mcLog">
@@ -530,12 +531,13 @@ ol.brefs li { margin-bottom: .6em; }
         <div class="mc-msg mc-note" data-step="1"><span class="mc-dir">Client to server</span><code>initialized</code> notification, no reply expected</div>
         <div class="mc-msg mc-req" data-step="2"><span class="mc-dir">Client to server</span><code>tools/list</code> what tools do you offer</div>
         <div class="mc-msg mc-res" data-step="2"><span class="mc-dir">Server to client</span><code>tools/list</code> result: get_weather, search_docs, translate</div>
-        <div class="mc-msg mc-req" data-step="3"><span class="mc-dir">Client to server</span><code>tools/call</code> get_weather, city Lisbon</div>
-        <div class="mc-msg mc-res" data-step="4"><span class="mc-dir">Server to client</span>result: Clear skies in Lisbon.</div>
+        <div class="mc-msg mc-note" data-step="3"><span class="mc-dir">Host to user</span>Approve this exact call? <code>get_weather</code>, city Lisbon. Nothing sent yet.</div>
+        <div class="mc-msg mc-req" data-step="4"><span class="mc-dir">Client to server</span><code>tools/call</code> get_weather, city Lisbon</div>
+        <div class="mc-msg mc-res" data-step="5"><span class="mc-dir">Server to client</span>result: Clear skies in Lisbon.</div>
       </div>
       <p class="mc-out" id="mcOut" aria-live="polite">The client opens with initialize, and the server answers with its version and capabilities. The initialized notification closes the handshake.</p>
     </div>
-      <figcaption class="caption"><span class="fignum">Figure 3.</span> Step through one session: the handshake first, then operation, listing tools and calling one. Each step adds its messages to the log.</figcaption>
+      <figcaption class="caption"><span class="fignum">Figure 3.</span> Step through one session: the handshake first, then operation, listing tools, approving the exact call, and calling it. Each step adds its messages to the log.</figcaption>
     </figure>
 
     <p>Figure 3 is the whole session in miniature: agree first, then work. Everything after this section is one of the operation messages getting its own name.</p>
@@ -794,20 +796,24 @@ mcp.run()  # stdio: over the pipes</code></pre>
         })();
     </script>
 <script>
-    /* Handshake stepper (Figure 3): step initialize, list tools, call a tool,
-       read the result. Each step adds its messages to the log; later messages
-       stay hidden until their step. No numbers shown in the counter. */
+    /* Handshake stepper (Figure 3): step initialize, list tools, approve the
+       exact call, call a tool, read the result. Next does not consent: at the
+       consent step Next is disabled and only Approve and call sends the call.
+       Each step adds its messages to the log; later messages stay hidden
+       until their step. No numbers shown in the counter. */
     (function () {
-      var WORDS = ['one', 'two', 'three', 'four'];
+      var WORDS = ['one', 'two', 'three', 'four', 'five'];
       var STEPS = [
         {out: 'The client opens with initialize, and the server answers with its version and capabilities. The initialized notification closes the handshake.', upto: 1},
         {out: 'The client asks what tools the server offers, and the server answers with its list. The host now knows the three tools on this server.', upto: 2},
-        {out: 'The model picks a tool, the host shows the call to the user for consent, and the client sends tools/call with the tool name and its arguments. The server runs it.', upto: 3},
-        {out: 'The server answers with the result, and the result travels back to the model, which writes the answer.', upto: 4}
+        {out: 'The host shows the exact call for approval. Nothing sent yet. Approve it to run the tool.', upto: 3},
+        {out: 'Approved, so the client sends tools/call with the tool name and its arguments.', upto: 4},
+        {out: 'The result travels back to the model, which writes the answer.', upto: 5}
       ];
       var cur = 0;
       var prev = document.getElementById('mcPrev');
       var next = document.getElementById('mcNext');
+      var approve = document.getElementById('mcApprove');
       var count = document.getElementById('mcCount');
       var out = document.getElementById('mcOut');
       var msgs = Array.prototype.slice.call(document.querySelectorAll('#mcLog .mc-msg'));
@@ -820,12 +826,14 @@ mcp.run()  # stdio: over the pipes</code></pre>
           m.classList.toggle('mc-cur', step === s.upto);
         });
         out.textContent = s.out;
-        count.textContent = 'Step ' + WORDS[cur] + ' of four';
+        count.textContent = 'Step ' + WORDS[cur] + ' of five';
         prev.disabled = cur === 0;
-        next.disabled = cur === STEPS.length - 1;
+        next.disabled = cur === STEPS.length - 1 || cur === 2;
+        approve.hidden = cur !== 2;
       }
       prev.addEventListener('click', function () { show(cur - 1); });
       next.addEventListener('click', function () { show(cur + 1); });
+      approve.addEventListener('click', function () { show(cur + 1); });
       show(0);
     })();
     </script>

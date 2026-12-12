@@ -1121,13 +1121,15 @@ html var sub,html var sup,html .mvar sub,html .mvar sup{font-size:max(12px,.72em
 
   <p class="code-lead">Code 1 is the card in <a href="#bpe-train">Section 2</a> as code. It learns the toy corpus&rsquo;s first merges; the first five are the steps of <a class="xref" href="#bpeStep">Figure 3</a>.</p>
 
-<pre class="cs" data-cs="3-12,14-16,18-22,23-25,28-30"><code class="language-python">from collections import Counter
+<pre class="cs" data-cs="3-14,16-19,21-26,27-31,34-39"><code class="language-python">from collections import Counter
 
 def merge(symbols, pair):
     out, i = [], 0
     while i &lt; len(symbols):
         if symbols[i:i + 2] == pair:
-            out.append(symbols[i] + symbols[i + 1])
+            joined = symbols[i]
+            joined += symbols[i + 1]
+            out.append(joined)
             i += 2
         else:
             out.append(symbols[i])
@@ -1136,21 +1138,29 @@ def merge(symbols, pair):
 
 def train_bpe(text, num_merges):
     word_freqs = Counter(text.split())
-    words = {tuple(w) + ("&lt;/w&gt;",): f for w, f in word_freqs.items()}
+    words = {tuple(w) + ("&lt;/w&gt;",): f
+             for w, f in word_freqs.items()}
     merges = []
     for _ in range(num_merges):
         pairs = Counter()
         for symbols, f in words.items():
-            for pair in zip(symbols, symbols[1:]):
+            for pair in zip(symbols,
+                            symbols[1:]):
                 pairs[pair] += f
         best = max(pairs, key=pairs.get)
         merges.append(best)
-        words = {merge(symbols, best): f for symbols, f in words.items()}
+        words = {merge(symbols, best): f
+                 for symbols, f
+                 in words.items()}
     return merges
 
-text = "decode decode decode decode decode decode encode encode encoder encoder models models"
+text = ("decode " * 6 + "encode " * 2
+        + "encoder " * 2 + "models models")
 merges = train_bpe(text, N_MERGES)
-print(merges)  # [('d', 'e'), ('o', 'de'), ('c', 'ode'), ('code', '&lt;/w&gt;'), ('de', 'code&lt;/w&gt;'), ('e', 'n')]</code></pre>
+print(merges)
+# [('d', 'e'), ('o', 'de'), ('c', 'ode'),
+#  ('code', '&lt;/w&gt;'), ('de', 'code&lt;/w&gt;'),
+#  ('e', 'n')]</code></pre>
 <ol class="cs-notes">
   <li><span class="cs-n">1</span><code>merge</code> replaces every adjacent copy of the pair with one symbol.</li>
   <li><span class="cs-n">2</span>Each distinct word once, with its frequency <var>\(f(w)\)</var> and the end marker.</li>
@@ -1178,15 +1188,19 @@ print(merges)  # [('d', 'e'), ('o', 'de'), ('c', 'ode'), ('code', '&lt;/w&gt;'),
 
   <p class="code-lead">Code 2 splits words that are not in the toy corpus with the merges from Code 1. One has an <code>x</code>, a letter the corpus never had.</p>
 
-<pre class="cs" data-cs="2,3-4,7-9"><code class="language-python">def encode(word, merges, alphabet):
-    symbols = tuple(c if c in alphabet else "&lt;unk&gt;" for c in word) + ("&lt;/w&gt;",)
+<pre class="cs" data-cs="2-4,5-6,9-12"><code class="language-python">def encode(word, merges, alphabet):
+    symbols = tuple(
+        c if c in alphabet else "&lt;unk&gt;"
+        for c in word) + ("&lt;/w&gt;",)
     for pair in merges:
         symbols = merge(symbols, pair)
     return symbols
 
 alphabet = set(text) - {" "}
-print(encode("decoder", merges, alphabet))  # ('de', 'code', 'r', '&lt;/w&gt;')
-print(encode("codex", merges, alphabet))    # ('code', '&lt;unk&gt;', '&lt;/w&gt;')</code></pre>
+print(encode("decoder", merges, alphabet))
+# ('de', 'code', 'r', '&lt;/w&gt;')
+print(encode("codex", merges, alphabet))
+# ('code', '&lt;unk&gt;', '&lt;/w&gt;')</code></pre>
 <ol class="cs-notes">
   <li><span class="cs-n">1</span>A new word starts as single characters plus the end marker; an unseen character becomes <code>&lt;unk&gt;</code>.</li>
   <li><span class="cs-n">2</span>The merges are replayed in learned order.</li>
@@ -1258,20 +1272,30 @@ print(encode("codex", merges, alphabet))    # ('code', '&lt;unk&gt;', '&lt;/w&gt
 
   <p class="code-lead">Code 3 trains a byte-level BPE vocabulary with Hugging Face <code>tokenizers</code> on a plain text file.</p>
 
-<pre class="cs" data-cs="3-4,5-9,10,12-15"><code class="language-python">from tokenizers import Tokenizer, models, pre_tokenizers, trainers, processors, decoders
+<pre class="cs" data-cs="5-9,10-17,18-19,21-26"><code class="language-python">from tokenizers import (
+    Tokenizer, models, pre_tokenizers,
+    trainers, processors, decoders)
 
 tokenizer = Tokenizer(models.BPE())
-tokenizer.pre_tokenizer = pre_tokenizers.ByteLevel(add_prefix_space=False)
+tokenizer.pre_tokenizer = (
+    pre_tokenizers.ByteLevel(
+        add_prefix_space=False))
 trainer = trainers.BpeTrainer(
     vocab_size=VOCAB_SIZE,
     special_tokens=["&lt;|endoftext|&gt;"],
-    initial_alphabet=pre_tokenizers.ByteLevel.alphabet(),
+    initial_alphabet=(
+        pre_tokenizers.ByteLevel
+        .alphabet()),
 )
-tokenizer.train(["wikitext-2.txt"], trainer=trainer)
+tokenizer.train(["wikitext-2.txt"],
+                trainer=trainer)
 
-tokenizer.post_processor = processors.ByteLevel(trim_offsets=False)
+tokenizer.post_processor = (
+    processors.ByteLevel(
+        trim_offsets=False))
 tokenizer.decoder = decoders.ByteLevel()
-print(tokenizer.encode("    return tokens").tokens)
+print(tokenizer.encode(
+    "    return tokens").tokens)
 tokenizer.save("bpe.json")</code></pre>
 <ol class="cs-notes">
   <li><span class="cs-n">1</span>A BPE model with byte-level chunking in front, the rule of <a class="xref" href="#tokFigPattern">Figure 5</a>.</li>

@@ -68,7 +68,8 @@
     "conformer.html": "https://notebook.google.com/notebook/9ae83fb6-49b8-4966-b051-6f78671d2bde",
     "mixture-of-experts.html": "https://notebooklm.google.com/notebook/78d37319-adce-41e5-a69f-97319231482c",
     "mixture-of-experts-designs.html": "https://notebooklm.google.com/notebook/36164f5a-1c4a-4dec-8c49-89cab8a74a1f",
-    "moe-fine-tuning.html": "https://notebooklm.google.com/notebook/471652e2-bb80-44bd-bbb3-388ab35894d9"
+    "moe-fine-tuning.html": "https://notebooklm.google.com/notebook/471652e2-bb80-44bd-bbb3-388ab35894d9",
+    "blip.html": "https://notebooklm.google.com/notebook/35cbf089-27b5-4995-8cc3-2273e3ee8efb"
   };
   /* NOTEBOOKLM-END */
 

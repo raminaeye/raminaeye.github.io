@@ -70,7 +70,8 @@
     "mixture-of-experts-designs.html": "https://notebooklm.google.com/notebook/36164f5a-1c4a-4dec-8c49-89cab8a74a1f",
     "moe-fine-tuning.html": "https://notebooklm.google.com/notebook/471652e2-bb80-44bd-bbb3-388ab35894d9",
     "blip.html": "https://notebooklm.google.com/notebook/35cbf089-27b5-4995-8cc3-2273e3ee8efb",
-    "torl.html": "https://notebooklm.google.com/notebook/40792c2c-1de6-4835-be86-b85e1a121f7e"
+    "torl.html": "https://notebooklm.google.com/notebook/40792c2c-1de6-4835-be86-b85e1a121f7e",
+    "search-rl.html": "https://notebooklm.google.com/notebook/dc4fe885-745e-40da-a856-18d2bd04f122"
   };
   /* NOTEBOOKLM-END */
 

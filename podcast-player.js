@@ -60,7 +60,7 @@
     "moe-bias-balancing.html": "https://notebooklm.google.com/notebook/90a72ae9-de0a-44b4-b11a-e35a812d52fe",
     "moe-expert-parallelism.html": "https://notebooklm.google.com/notebook/11b239af-0e87-4e9d-a8a1-c8bd109e88a9",
     "probes.html": "https://notebooklm.google.com/notebook/98d723eb-ad45-42d0-ab84-dd4037122b83",
-    "qformer.html": "https://notebook.google.com/notebook/2384fcf0-207e-42ad-8680-4dfcae229114",
+    "qformer.html": "https://notebooklm.google.com/notebook/2c1d0c18-cdb0-4353-96b9-46c53c965c83",
     "deepseek-r1.html": "https://notebooklm.google.com/notebook/86c9470f-3239-4b20-933f-ffffcdbed848",
     "attention-masks.html": "https://notebook.google.com/notebook/926ca40a-09f2-4101-93ed-f7a79b39a7be",
     "transformer-architectures.html": "https://notebook.google.com/notebook/9f2999ae-3ef7-4324-818e-89b8ecb5e0af",

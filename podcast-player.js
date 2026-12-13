@@ -72,7 +72,8 @@
     "blip.html": "https://notebooklm.google.com/notebook/35cbf089-27b5-4995-8cc3-2273e3ee8efb",
     "torl.html": "https://notebooklm.google.com/notebook/40792c2c-1de6-4835-be86-b85e1a121f7e",
     "search-rl.html": "https://notebooklm.google.com/notebook/dc4fe885-745e-40da-a856-18d2bd04f122",
-    "tool-r1.html": "https://notebooklm.google.com/notebook/5fa8be72-5c7b-447e-8d0f-916a3cb52c68"
+    "tool-r1.html": "https://notebooklm.google.com/notebook/5fa8be72-5c7b-447e-8d0f-916a3cb52c68",
+    "fewer-calls.html": "https://notebooklm.google.com/notebook/ca9a0492-aeb7-4269-9492-ae21d2e33137"
   };
   /* NOTEBOOKLM-END */
 

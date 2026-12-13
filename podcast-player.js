@@ -58,7 +58,7 @@
     "beam-search.html": "https://notebook.google.com/notebook/88c06a71-686f-4bfb-aaea-45933826982e",
     "sampling.html": "https://notebook.google.com/notebook/6e6ad94c-f4e6-4b26-a7c7-152ecfb62dcf",
     "moe-bias-balancing.html": "https://notebooklm.google.com/notebook/90a72ae9-de0a-44b4-b11a-e35a812d52fe",
-    "moe-expert-parallelism.html": "https://notebook.google.com/notebook/da7efb4f-246d-438d-b791-e1623bdcb053",
+    "moe-expert-parallelism.html": "https://notebooklm.google.com/notebook/11b239af-0e87-4e9d-a8a1-c8bd109e88a9",
     "probes.html": "https://notebook.google.com/notebook/f415147b-8606-41c0-a40b-2c0f62788a1d",
     "qformer.html": "https://notebook.google.com/notebook/2384fcf0-207e-42ad-8680-4dfcae229114",
     "deepseek-r1.html": "https://notebooklm.google.com/notebook/86c9470f-3239-4b20-933f-ffffcdbed848",

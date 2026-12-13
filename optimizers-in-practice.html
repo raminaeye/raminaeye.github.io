@@ -833,7 +833,7 @@ window.OPK = (function () {
   };
 })();
 </script>
-</head>
+<style>@media (max-width:480px){pre code{font-size:.8em;white-space:pre-wrap;overflow-wrap:anywhere}.demo .eq-card{margin:.6rem auto;padding:.6rem .7rem}.demo .eq-line{font-size:1.05rem;line-height:1.5;padding:.2rem .3rem}.demo .eq-why{font-size:.92rem;line-height:1.45}.demo .eq-legend{display:none}.demo svg{max-height:340px}.demo pre code{font-size:.72em}}</style></head>
 <body>
         <nav class="topnav" aria-label="Site">
     <div class="nav-inner">
@@ -940,7 +940,7 @@ window.OPK = (function () {
 </div>
 <p>The multitask version of this loop, with a gradient balancer added, is <a href="multitask-training-loop.html#core-step">Gradient Balancing Inside the Training Loop, section 2</a>.</p>
     <h2 id="in-practice"><span class="secnum">3</span> AdamW, a schedule and clipping in one PyTorch loop</h2>
-<p>The optimizer is built once, before the loop, and keeps its state for the parameters from then on. The setup trains a ResNet-18 on CIFAR-10 with AdamW and a cosine schedule.</p>
+<p>The optimizer is built once, before the loop, and keeps its state for the parameters from then on. The setup trains a ResNet-18, an 18-layer residual network, on CIFAR-10, 60,000 small colour images in 10 classes with AdamW and a cosine schedule.</p>
 <pre class="cs" data-cs="6-9,10-11,12-14"><code class="language-python">import torch
 import torch.nn.functional as F
 from torch.nn.utils import clip_grad_norm_
@@ -949,10 +949,10 @@ from torchvision import datasets, models, transforms
 data = datasets.CIFAR10('.', download=True,
     transform=transforms.ToTensor())
 loader = torch.utils.data.DataLoader(
-    data, batch_size=batch_size, shuffle=True)
-net = models.resnet18(num_classes=n_classes)
+    data, batch_size=128, shuffle=True)
+net = models.resnet18(num_classes=10)
 opt = AdamW(net.parameters())  # once
-epochs = n_epochs
+epochs = 50
 sched = lr_scheduler.CosineAnnealingLR(
     opt, T_max=epochs * len(loader))</code></pre>
 <ol class="cs-notes">
@@ -966,7 +966,7 @@ sched = lr_scheduler.CosineAnnealingLR(
         loss = F.cross_entropy(net(x), y)
         opt.zero_grad()
         loss.backward()
-        clip_grad_norm_(net.parameters(), max_norm)
+        clip_grad_norm_(net.parameters(), 1.0)
         opt.step()  # every batch
         sched.step()  # per batch</code></pre>
 <ol class="cs-notes">
@@ -991,19 +991,14 @@ sched.load_state_dict(ck["sched"])</code></pre>
   <li><span class="cs-n">2</span>Resume by loading all three. Without <code>"opt"</code>, Adam replays its zero-start steps; without <code>"sched"</code>, the rate restarts from the top.</li>
 </ol>
     <h2 id="tips"><span class="secnum">5</span> Failures in the training loop</h2>
-<table class="datatable tdc-stack">
-  <caption>Most of these trace back to the rate, the schedule, the call order or the saved state.</caption>
-  <thead><tr><th>symptom</th><th>cause</th><th>fix</th></tr></thead>
-  <tbody>
-    <tr><td>loss rises or turns NaN in the first steps</td><td data-label="cause"><span class="eqt" style="color:#7d3c98"><var>\(\alpha\)</var></span> too high for the start</td><td data-label="fix">lower <span class="eqt" style="color:#7d3c98"><var>\(\alpha\)</var></span>, warm it up (<a href="lr-schedules.html#warmup">Learning Rate Schedules, warmup</a>), clip the gradient</td></tr>
-    <tr><td>weight decay seems weak with Adam</td><td data-label="cause">Adam rescales L2 inside the gradient</td><td data-label="fix">use <a href="adamw.html">AdamW</a></td></tr>
-    <tr><td>loss jumps when the schedule moves</td><td data-label="cause">stepped per batch when built per epoch, or the reverse</td><td data-label="fix">step it in the unit it was built for (<a href="lr-schedules.html#when">Learning Rate Schedules, when it steps</a>)</td></tr>
-    <tr><td>rare, very large gradients get through</td><td data-label="cause">the clip is called after <code>opt.<wbr>step()</code>, so it has no effect</td><td data-label="fix">clip between <code>backward()</code> and <code>opt.step()</code> (<a href="gradient-clipping.html#walkthrough">Gradient Clipping, walkthrough</a>)</td></tr>
-    <tr><td>the first rate of the schedule is skipped</td><td data-label="cause"><code>sched.<wbr>step()</code> called before <code>opt.<wbr>step()</code></td><td data-label="fix">call <code>opt.step()</code> first; PyTorch warns about this order (<a href="https://docs.pytorch.org/docs/stable/optim.html" target="_blank" rel="noopener noreferrer">docs</a>)</td></tr>
-    <tr><td>loss climbs and jumps from the first batches</td><td data-label="cause"><code>opt.<wbr>zero_<wbr>grad()</code> missing, so gradients add up across batches</td><td data-label="fix">clear gradients every batch (section 2 above)</td></tr>
-    <tr><td>a resumed run starts like a fresh one</td><td data-label="cause">only the model was saved, so Adam&#8217;s averages restart at zero</td><td data-label="fix">save <code>opt.<wbr>state_<wbr>dict()</code> and the scheduler&#8217;s too (section 4 above)</td></tr>
-  </tbody>
-</table>
+<p>Most of these trace back to the rate, the schedule, the call order or the saved state.</p>
+<ul class="prose-list"><li><strong>loss rises or turns NaN in the first steps.</strong> Likely cause: <span class="eqt" style="color:#7d3c98"><var>\(\alpha\)</var></span> too high for the start. Fix: lower <span class="eqt" style="color:#7d3c98"><var>\(\alpha\)</var></span>, warm it up (<a href="lr-schedules.html#warmup">Learning Rate Schedules, warmup</a>), clip the gradient.</li>
+<li><strong>weight decay seems weak with Adam.</strong> Likely cause: Adam rescales L2 inside the gradient. Fix: use <a href="adamw.html">AdamW</a>.</li>
+<li><strong>loss jumps when the schedule moves.</strong> Likely cause: stepped per batch when built per epoch, or the reverse. Fix: step it in the unit it was built for (<a href="lr-schedules.html#when">Learning Rate Schedules, when it steps</a>).</li>
+<li><strong>rare, very large gradients get through.</strong> Likely cause: the clip is called after <code>opt.<wbr>step()</code>, so it has no effect. Fix: clip between <code>backward()</code> and <code>opt.step()</code> (<a href="gradient-clipping.html#walkthrough">Gradient Clipping, walkthrough</a>).</li>
+<li><strong>the first rate of the schedule is skipped.</strong> Likely cause: <code>sched.<wbr>step()</code> called before <code>opt.<wbr>step()</code>. Fix: call <code>opt.step()</code> first; PyTorch warns about this order (<a href="https://docs.pytorch.org/docs/stable/optim.html" target="_blank" rel="noopener noreferrer">docs</a>).</li>
+<li><strong>loss climbs and jumps from the first batches.</strong> Likely cause: <code>opt.<wbr>zero_<wbr>grad()</code> missing, so gradients add up across batches. Fix: clear gradients every batch (the loop walkthrough on this page).</li>
+<li><strong>a resumed run starts like a fresh one.</strong> Likely cause: only the model was saved, so Adam&#8217;s averages restart at zero. Fix: save <code>opt.<wbr>state_<wbr>dict()</code> and the scheduler&#8217;s too (what the loop carries, on this page).</li></ul>
     <h2 id="references"><span class="secnum">6</span> References</h2>
 <ol class="brefs">
   <li>Loshchilov, I., and Hutter, F. (2019). Decoupled weight decay regularization. ICLR.</li>
@@ -1025,7 +1020,7 @@ pre.lw-code .lw-line.on{background:#fdebd0;font-weight:700;color:#a04000}
   var svg = document.getElementById('lwSvg'), loss = document.getElementById('lwLoss'), rd = document.getElementById('lwRead');
   var codeBox = document.getElementById('lwCode'), seg = document.getElementById('lwBug'), lbl = document.getElementById('lwLbl');
   if (!svg) return; var K = window.OPK, bug = 'none', cur = 0;
-  var CODE = { zero: 'opt.zero_grad()', fwd: 'loss = F.cross_entropy(net(x), y)', bwd: 'loss.backward()', clip: 'clip_grad_norm_(net.parameters(), max_norm)', opt: 'opt.step()', sched: 'sched.step()' };
+  var CODE = { zero: 'opt.zero_grad()', fwd: 'loss = F.cross_entropy(net(x), y)', bwd: 'loss.backward()', clip: 'clip_grad_norm_(net.parameters(), 1.0)', opt: 'opt.step()', sched: 'sched.step()' };
   var NAME = { zero: 'zero_grad', fwd: 'forward', bwd: 'backward', clip: 'clip', opt: 'opt.step', sched: 'sched.step' };
   var ORDER = { none: ['zero', 'fwd', 'bwd', 'clip', 'opt', 'sched'], sched: ['zero', 'fwd', 'bwd', 'clip', 'sched', 'opt'],
                 clip: ['zero', 'fwd', 'bwd', 'opt', 'clip', 'sched'], zero: ['zero', 'fwd', 'bwd', 'clip', 'opt', 'sched'] };
@@ -1247,4 +1242,5 @@ pre.lw-code .lw-line.on{background:#fdebd0;font-weight:700;color:#a04000}
 </script>
 </body>
 </html>
+<p>Read the order as a contract. The gradient must exist before it can be clipped, the clip must happen before the step spends the gradient, and the scheduler must move after the step so the first batch trains at the first rate. SAM is the one control that changes the shape of the step itself, with its second pass; the other three only set numbers the step then uses: the clip caps the gradient length, AdamW sets how decay enters, and the schedule sets the learning rate for the next batch. When training misbehaves, check the contract first, because a wrong order looks exactly like a wrong hyperparameter in the loss curve.</p>
 

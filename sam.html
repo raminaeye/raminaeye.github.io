@@ -830,7 +830,7 @@ window.OPK = (function () {
   };
 })();
 </script>
-</head>
+<style>@media (max-width:480px){pre code{font-size:.8em;white-space:pre-wrap;overflow-wrap:anywhere}.demo .eq-card{margin:.6rem auto;padding:.6rem .7rem}.demo .eq-line{font-size:1.05rem;line-height:1.5;padding:.2rem .3rem}.demo .eq-why{font-size:.92rem;line-height:1.45}.demo .eq-legend{display:none}.demo svg{max-height:340px}.demo pre code{font-size:.72em}}</style></head>
 <body>
         <nav class="topnav" aria-label="Site">
     <div class="nav-inner">
@@ -951,9 +951,9 @@ window.OPK = (function () {
   <p class="demo-read" id="smRead" aria-live="polite"></p>
   <p class="caption"><span class="fignum">Figure 3.</span> Solid: the loss. Dashed: SAM&#8217;s score, the worst loss within &#961;. The resting radius is illustrative.</p>
 </div>
-<p>The tool draws the objective SAM aims at, not the path its steps take. On this toy, SAM&#8217;s one-gradient steps started on the sharp basin&#8217;s wall stall there and do not climb out: the estimate of section 3 only sees the walls close by, which is the gap between the objective and what one step can do.</p>
+<p>The tool draws the objective SAM aims at, not the path its steps take. On this toy, SAM&#8217;s one-gradient steps started on the sharp basin&#8217;s wall stall there and do not climb out: the one-gradient estimate only sees the walls close by, which is the gap between the objective and what one step can do.</p>
     <h2 id="two-pass"><span class="secnum">6</span> SAM in PyTorch: perturb, then step</h2>
-<p>In code, <code>perturb</code> is the first pass; <code>closure</code> returns the minibatch loss. SAM&#8217;s official code is in JAX, Google&#8217;s array library (google-research/sam); this is the same algorithm in PyTorch.</p>
+<p>In code, <code>perturb</code> is the first pass; <code>closure</code> returns the minibatch loss, <code>ps</code> is the list of weight tensors, <code>opt</code> is the base optimizer built over them, and <code>rho</code> is the radius, 0.05 in the usual recipe. SAM&#8217;s official code is in JAX, Google&#8217;s array library (google-research/sam); this is the same algorithm in PyTorch.</p>
 <pre class="cs" data-cs="4-5,6-8,9-12"><code class="language-python">import torch
 from torch import stack
 def perturb(ps, closure, rho):
@@ -968,7 +968,7 @@ def perturb(ps, closure, rho):
     return ds</code></pre>
 <ol class="cs-notes">
   <li><span class="cs-n">1</span>Reads the gradient at <span class="eqt" style="color:#2c3e50"><var>\(\theta\)</var></span>.</li>
-  <li><span class="cs-n">2</span>Scales it to length <span class="eqt" style="color:#a04000"><var>\(\rho\)</var></span>, which is <span class="eqt" style="color:#1f618d"><var>\(\hat\epsilon\)</var></span>, the first line of the card.</li>
+  <li><span class="cs-n">2</span>Scales it to length <span class="eqt" style="color:#a04000"><var>\(\rho\)</var></span>, which is <span class="eqt" style="color:#1f618d"><var>\(\hat\epsilon\)</var></span>, the scaled gradient move.</li>
   <li><span class="cs-n">3</span>Moves every weight to <var>\(\theta+\hat\epsilon\)</var> and returns <span class="eqt" style="color:#1f618d"><var>\(\hat\epsilon\)</var></span>.</li>
 </ol>
 <pre class="cs" data-cs="1,2-3,4-6,7"><code class="language-python">ds = perturb(ps, closure, rho)
@@ -980,33 +980,23 @@ with torch.no_grad():
 opt.step()  # steps with g_SAM</code></pre>
 <ol class="cs-notes">
   <li><span class="cs-n">1</span>Moves to <var>\(\theta+\hat\epsilon\)</var> with <code>perturb</code>.</li>
-  <li><span class="cs-n">2</span>Reads the gradient there, <span class="eqt" style="color:#c0392b"><var>\(g_{\text{SAM}}\)</var></span>, the second line.</li>
+  <li><span class="cs-n">2</span>Reads the gradient there, <span class="eqt" style="color:#c0392b"><var>\(g_{\text{SAM}}\)</var></span>, the gradient SAM steps with.</li>
   <li><span class="cs-n">3</span>Moves the weights back to <span class="eqt" style="color:#2c3e50"><var>\(\theta\)</var></span>.</li>
   <li><span class="cs-n">4</span>Lets the base optimizer step with <span class="eqt" style="color:#c0392b"><var>\(g_{\text{SAM}}\)</var></span>.</li>
 </ol>
-<table class="datatable knobs tdc-stack">
-  <caption>SAM&#8217;s one knob.</caption>
-  <thead><tr><th>knob</th><th>raise it</th><th>lower it</th><th>default</th></tr></thead>
-  <tbody>
-    <tr><td><span class="eqt" style="color:#a04000"><var>\(\rho\)</var></span> (rho)</td><td data-label="raise it">looks farther, prefers flatter regions, can slow convergence</td><td data-label="lower it">closer to the base optimizer, which is <var>\(\rho=0\)</var></td><td data-label="default">0.05</td></tr>
-  </tbody>
-</table>
+<p>SAM&#8217;s one knob.</p>
+<ul class="prose-list"><li><strong><span class="eqt" style="color:#a04000"><var>\(\rho\)</var></span> (rho):</strong> raise it and looks farther, prefers flatter regions, can slow convergence; lower it and closer to the base optimizer, which is <var>\(\rho=0\)</var>. Default 0.05.</li></ul>
     <h2 id="when"><span class="secnum">7</span> When to use it</h2>
 <p>SAM pays off when generalization, not training loss, is the bottleneck: image classifiers trained from scratch, vision transformers and MLP-Mixers without large-scale pretraining, and training on noisy labels. It doubles the cost of every step, so it fits best when compute allows it and the base optimizer already trains well. For large language models trained on huge datasets, where the model rarely overfits, it is not part of the usual recipe.</p>
     <h2 id="state"><span class="secnum">8</span> When it runs and what it carries</h2>
 <p>SAM wraps the base optimizer and runs on every training step: two forward and backward passes, then one base-optimizer step. Between the passes it holds the move <span class="eqt" style="color:#1f618d"><var>\(\hat\epsilon\)</var></span>, one extra copy of the weights&#8217; size, on top of the base optimizer&#8217;s own state (for example Adam&#8217;s two averages). Nothing of SAM&#8217;s own carries over between steps, so a checkpoint only needs the base optimizer&#8217;s state.</p>
     <h2 id="failures"><span class="secnum">9</span> Failure modes and tips</h2>
-<table class="datatable tdc-stack">
-  <caption>SAM&#8217;s trouble comes from its second pass and its radius.</caption>
-  <thead><tr><th>symptom</th><th>cause</th><th>fix</th></tr></thead>
-  <tbody>
-    <tr><td>training takes about twice as long</td><td data-label="cause">every step runs two forward and backward passes</td><td data-label="fix">budget for it, or apply SAM only on some steps</td></tr>
-    <tr><td>batch-norm statistics drift</td><td data-label="cause">running statistics updated on both passes, once at the moved weights</td><td data-label="fix">update them on the first pass only and freeze them for the second, as common PyTorch SAM wrappers do (<a href="normalization.html">Normalization Layers</a>)</td></tr>
-    <tr><td>the loss stalls high</td><td data-label="cause"><span class="eqt" style="color:#a04000"><var>\(\rho\)</var></span> too large, so the score is dominated by far-away walls</td><td data-label="fix">lower <span class="eqt" style="color:#a04000"><var>\(\rho\)</var></span></td></tr>
-    <tr><td>results change with the number of GPUs</td><td data-label="cause">each device computes its own <span class="eqt" style="color:#1f618d"><var>\(\hat\epsilon\)</var></span> on its slice of the batch, so the effective sharpness changes with slice size</td><td data-label="fix">keep the per-device batch fixed when you scale out</td></tr>
-    <tr><td>clipping or gradient accumulation seems to do nothing</td><td data-label="cause">applied to the first-pass gradient, which SAM throws away</td><td data-label="fix">clip and accumulate <span class="eqt" style="color:#c0392b"><var>\(g_{\text{SAM}}\)</var></span> from the second pass (<a href="gradient-clipping.html">Gradient Clipping</a>)</td></tr>
-  </tbody>
-</table>
+<p>SAM&#8217;s trouble comes from its second pass and its radius.</p>
+<ul class="prose-list"><li><strong>training takes about twice as long.</strong> Likely cause: every step runs two forward and backward passes. Fix: budget for it, or apply SAM only on some steps.</li>
+<li><strong>batch-norm statistics drift.</strong> Likely cause: running statistics updated on both passes, once at the moved weights. Fix: update them on the first pass only and freeze them for the second, as common PyTorch SAM wrappers do (<a href="normalization.html">Normalization Layers</a>).</li>
+<li><strong>the loss stalls high.</strong> Likely cause: <span class="eqt" style="color:#a04000"><var>\(\rho\)</var></span> too large, so the score is dominated by far-away walls. Fix: lower <span class="eqt" style="color:#a04000"><var>\(\rho\)</var></span>.</li>
+<li><strong>results change with the number of GPUs.</strong> Likely cause: each device computes its own <span class="eqt" style="color:#1f618d"><var>\(\hat\epsilon\)</var></span> on its slice of the batch, so the effective sharpness changes with slice size. Fix: keep the per-device batch fixed when you scale out.</li>
+<li><strong>clipping or gradient accumulation seems to do nothing.</strong> Likely cause: applied to the first-pass gradient, which SAM throws away. Fix: clip and accumulate <span class="eqt" style="color:#c0392b"><var>\(g_{\text{SAM}}\)</var></span> from the second pass (<a href="gradient-clipping.html">Gradient Clipping</a>).</li></ul>
     <h2 id="references"><span class="secnum">10</span> References</h2>
 <ol class="brefs">
   <li>Foret, P., Kleiner, A., Mobahi, H., and Neyshabur, B. (2021). Sharpness-aware minimization for efficiently improving generalization. ICLR. arXiv:2010.01412.</li>

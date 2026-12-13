@@ -1273,7 +1273,7 @@ li a { overflow-wrap: anywhere; }
 #decLoop .wt-dot.active { background: #2c3e50; border-color: #2c3e50; }
 #decLoop .play-btn { background: #2c3e50; border-color: #2c3e50; }
 #decLoop .play-btn:hover { background: #1b2631; }
-@media (max-width: 480px) { #decLoop .dl-legend { min-height: 2.9em; } }
+@media (max-width: 480px) { #decLoop .dl-legend { min-height: 4.35em; } }
 @media (max-width: 380px) { #decLoop .dl-legend { min-height: 4.5em; } }
 #decLoop .dl-sw { display: inline-block; width: .85em; height: .85em; border-radius: 3px; margin: 0 .3em 0 .7em; vertical-align: -0.08em; }
 #decLoop .dl-sw:first-child { margin-left: 0; }
@@ -1281,6 +1281,9 @@ li a { overflow-wrap: anywhere; }
 #decLoop .dl-sw-blue { background: #1f6aa5; }
 #decLoop .dl-sw-green { background: #1e8449; }
 #decLoop .dl-sw-gray { background: #95a5a6; }
+#decLoop .dl-key { white-space: nowrap; }
+#decLoop .dl-key .dl-sw { margin-left: .7em; }
+#decLoop .dl-legend > .dl-key:first-child .dl-sw { margin-left: 0; }
 #decLoop .dl-empty { font-size: .85rem; color: #2c3e50; font-style: italic; }
 #decLoop .dl-wait { font-size: .9rem; color: #566573; margin: 0; line-height: 1.55; }
 @media (max-width: 480px) {
@@ -1468,7 +1471,7 @@ li a { overflow-wrap: anywhere; }
     <figcaption class="caption"><span class="fignum">Figure 3.</span> One loop, three choosers, same chances.</figcaption>
   </figure>
   <p>
-    <a class="xref" href="#decLoop">Figure 3</a> draws the loop as five boxes, because scoring splits into the text going in and the scores coming out, and the stop check rides on the append box, where a token ending in a period stands in for the end token so the finish stays visible instead of hidden. The choosers part at the first token: greedy takes the longest bar, beam starts on the shorter <var>Sorry</var> bar because the finished reply it leads to beats the greedy reply as a whole, and sampling draws only from the tokens offered at each step. <strong class="nb">Top-p</strong> is a guard on that draw: it keeps only the likeliest tokens whose chances add up to a set total, and sampling then draws from that short list alone. This tool has no top-p guard, so over a real vocabulary its draw could land on any token, including tokens that make a reply read broken. <a href="beam-search.html#beamWalk">Beam Search, the walkthrough</a> shows the keeping and pruning in full.
+    <a class="xref" href="#decLoop">Figure 3</a> draws the loop as five boxes, because scoring splits into the text going in and the scores coming out, and the stop check rides on the append box, where a token ending in a period stands in for the end token so the finish stays visible instead of hidden. The choosers part at the first token: greedy takes the longest bar, beam starts on the shorter <var>Sorry</var> bar because the finished reply it leads to beats the greedy reply as a whole, and sampling draws only from the tokens offered at each step. <strong class="nb">Top-p</strong> is a guard on that draw: it keeps only the likeliest tokens whose chances add up to a set total, and sampling then draws from that short list alone; this tool has no top-p guard, so over a real vocabulary its draw could land on any token, including tokens that make a reply read broken. <a href="beam-search.html#beamWalk">Beam Search, the walkthrough</a> shows the keeping and pruning in full.
   </p>
 
   <h2 id="choosing"><span class="secnum">5</span> Which job wants search or sampling</h2>
@@ -1489,7 +1492,9 @@ li a { overflow-wrap: anywhere; }
     </tbody>
   </table>
   </div>
-
+  <p>
+    <a class="xref" href="#jobsTable">Table 1</a> sorts the jobs by whether the input pins the answer down: translation, summarization and speech recognition go to Beam Search, while chat, stories and brainstorming go to Sampling the Next Token with temperature and <span class="nb">top-p</span>. The why column gives the reason for each row, because a pinned answer rewards hunting the likeliest reply, and an open-ended job rewards drawing among the many good replies instead of taking the likeliest one.
+  </p>
 
   <h2 id="practice"><span class="secnum">6</span> Decoding cost and the generate call</h2>
 
@@ -1749,35 +1754,38 @@ function mdWalk(rootId, steps, onStep) {
     reroll.disabled = mode !== 'sample';
     drawPartials(path, appended);
     var BOXES = ['text so far goes in', 'scores', 'softmax', 'chooser', 'append'];
+    var decidingNow = (mode === 'beam' && st === 4 && pos === B.length - 1);
+    /* Reply and token text can end in a period; strip it before embedding the
+       text in an aria sentence so punctuation never doubles or breaks mid-list. */
+    function ariaName(t) { return t === '.' ? 'a period' : t.replace(/\.$/, ''); }
     var barTxt = st === 0 ? 'No token bars yet, because nothing is scored at this step.' :
-      'Token ' + (st === 1 ? 'log chance' : 'chance') + ' bars for ' + cs.map(function (c) { return c[0]; }).join(', ') + (st >= 3 ? ', with ' + pick + ' outlined in pink as ' + (mode === 'beam' ? 'the token that grows the reply followed here.' : 'the token this chooser picks.') : ', with no token picked yet.');
+      'Token ' + (st === 1 ? 'log chance' : 'chance') + ' bars for ' + cs.map(function (c) { return ariaName(c[0]); }).join(', ') + (st >= 3 ? ', with ' + ariaName(pick) + ' outlined in pink as ' + (mode === 'beam' ? 'the token that grows the reply followed here.' : 'the token this chooser picks.') : ', with no token picked yet.');
     var greedyTxt = mode === 'greedy' ? 'The greedy reference row is hidden, because greedy is the chooser running.' :
-      'Greedy so far row reads ' + (joinToks((st === 4 && pos === path.length - 1) ? G : G.slice(0, appended)) || 'nothing written yet') + '.';
-    var replyTxt = who.textContent + ' reply row reads ' + (joinToks(path.slice(0, appended)) || 'nothing written yet') + '.';
+      'Greedy so far row reads ' + ariaName(joinToks((st === 4 && pos === path.length - 1) ? G : G.slice(0, appended)) || 'nothing written yet') + '.';
+    var replyTxt = who.textContent + ' reply row reads ' + ariaName(joinToks(path.slice(0, appended)) || 'nothing written yet') + '.';
     var keptRows = Array.prototype.slice.call(partials.querySelectorAll('.dl-prow .dl-pt')).map(function (el) {
-      var deciding = (mode === 'beam' && st === 4 && pos === B.length - 1);
-      return el.textContent + (el.parentElement.classList.contains('dl-win') ? ' in pink, the reply followed here' + (deciding ? ', the reply beam returns' : '') : ' in gray, another kept reply');
+      var done = / \(done\)$/.test(el.textContent);
+      return ariaName(el.textContent.replace(/ \(done\)$/, '')) + (el.parentElement.classList.contains('dl-win') ? ' in pink, the reply followed here' + (decidingNow ? ', the reply beam returns' : done ? ', finished' : '') : ' in gray, another ' + (decidingNow || done ? 'finished' : 'kept') + ' reply');
     });
     root.querySelector('.dl-svg').setAttribute('aria-label',
       'The loop as five boxes, text so far goes in, scores, softmax, chooser, append, then back to the conversation. ' +
       'The ' + mode + ' chooser is running at token ' + (pos + 1) + ', step ' + (st + 1) + ' of 5, and the lit box is ' + BOXES[st] + '. ' +
-      barTxt + ' ' + greedyTxt + ' ' + replyTxt + ' Kept reply rows are ' + keptRows.join('; ') + ', each bar its total chance against the best row shown.');
+      barTxt + ' ' + greedyTxt + ' ' + replyTxt + ' ' + (decidingNow ? 'Finished' : 'Kept') + ' reply rows are ' + keptRows.join('; ') + ', each bar its total chance against the best row shown.');
     var hasGray = !!partials.querySelector('.dl-prow:not(.dl-win) .dl-pt');
-    var decidingNow = (mode === 'beam' && st === 4 && pos === B.length - 1);
-    legend.innerHTML = '<span class="dl-sw dl-sw-pink"></span>Pink is the followed reply' +
-      (st >= 3 ? ' and its pick' : '') + '.' +
-      (st === 1 ? ' <span class="dl-sw dl-sw-blue"></span>Blue shows log chances.' : '') +
-      (st >= 2 ? ' <span class="dl-sw dl-sw-green"></span>Green shows chances.' : '') +
-      (hasGray ? ' <span class="dl-sw dl-sw-gray"></span>Gray is another kept reply.' : '');
+    legend.innerHTML = '<span class="dl-key"><span class="dl-sw dl-sw-pink"></span>Pink is the followed reply' +
+      (st >= 3 ? ' and its pick' : '') + '.</span>' +
+      (st === 1 ? ' <span class="dl-key"><span class="dl-sw dl-sw-blue"></span>Blue shows log chances.</span>' : '') +
+      (st >= 2 ? ' <span class="dl-key"><span class="dl-sw dl-sw-green"></span>Green shows chances.</span>' : '') +
+      (hasGray ? ' <span class="dl-key"><span class="dl-sw dl-sw-gray"></span>Gray is another ' + (decidingNow ? 'finished' : 'kept') + ' reply.</span>' : '');
     var pinkReply = mode === 'beam' ? 'the reply followed here' : 'the reply being built';
     note.innerHTML = switchMsg ? 'Restarted at the first token, same empty reply for every chooser. The pink bar is that empty reply.' :
       st === 0 && pos === 0 ? (drawMsg ? 'New draw made (draw ' + drawCount + '). ' : '') + 'One kept reply so far, the empty reply in pink, so its bar is full because it is the only one and the best here.' :
       st === 0 ? 'Pink is ' + pinkReply + ' so far. Nothing is scored at this step.' :
       st === 1 ? 'Blue bars are log chances, no length at minus 3 and full length at 0, the whole chance, and no token is picked yet. Pink is ' + pinkReply + ' so far.' :
       st === 2 ? 'Green bars are chances, no token picked yet. Pink is ' + pinkReply + ' so far.' + (mode === 'sample' ? ' Draws use only offered tokens.' : '') :
-      decidingNow ? 'Gray replies ran one more token while pink waited, then finished lower. <a href="beam-search.html#beamWalk">See how beam keeps them</a>.' :
-      mode === 'beam' && st === 3 && pos === path.length - 1 ? 'Pink finishes on this token and then waits while the gray replies run one more token and finish. <a href="beam-search.html#beamWalk">See how beam keeps them</a>.' :
-      mode === 'beam' ? 'The token outlined in pink grows ' + pinkReply + '. Gray rows are other kept replies. <a href="beam-search.html#beamWalk">See how beam keeps them</a>.' :
+      decidingNow ? 'Gray replies ran one more token while pink waited, then finished lower. See <a href="beam-search.html#beamWalk">Beam Search, the walkthrough</a> for how beam keeps them.' :
+      mode === 'beam' && st === 3 && pos === path.length - 1 ? 'Pink finishes on this token and then waits while the gray replies run one more token and finish. See <a href="beam-search.html#beamWalk">Beam Search, the walkthrough</a> for how beam keeps them.' :
+      mode === 'beam' ? 'The token outlined in pink grows ' + pinkReply + '. Gray rows are other kept replies. See <a href="beam-search.html#beamWalk">Beam Search, the walkthrough</a> for how beam keeps them.' :
       mode === 'sample' ? 'The token outlined in pink is the drawn token, and pink is the reply it builds. Draws use only offered tokens.' :
       'The token outlined in pink is the token greedy picks, and pink is the reply it builds. Greedy needs no softmax.';
     var top = cs[0][0];

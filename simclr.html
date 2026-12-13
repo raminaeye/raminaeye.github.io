@@ -26,6 +26,13 @@
         .eq-line.eq-active{opacity:1;border-left-color:#2c3e50}
       .eq-why{display:none;visibility:hidden;font-size:1rem;color:#475569;padding:.15rem .35rem .4rem;line-height:1.65}
       .eq-why.eq-active{display:block;visibility:visible}
+      .eq-why-part{display:none;visibility:hidden;font-size:1rem;color:#475569;padding:.15rem .35rem .4rem;line-height:1.65}
+      .eq-why-part.eq-active{display:block;visibility:visible}
+      #simclrWalk .sw-narr{min-height:7.7em}
+      @media (max-width:480px){pre.cs{font-size:.72em;padding-right:8px}}
+      .visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+      p,li,figcaption,.eq-why-part,.demo-stats,.caption{text-wrap:pretty}
+      h1,h2{text-wrap:balance}
       .eq-card.eq-stepped .eq-line{display:none;visibility:hidden}
       .eq-card.eq-stepped .eq-line.eq-active{display:block;opacity:1;visibility:visible}
       .eq-card.eq-stepped .eq-legend .eq-item{display:none;visibility:hidden}
@@ -792,21 +799,21 @@ function vText(c, s, x, y){ var base = c.font, al = c.textAlign, w = vWidth(c, s
     <a class="tab-chip" href="#augmentations"><span class="secnum">3</span> Augmentations decide what is learned</a>
     <a class="tab-chip" href="#projection-head"><span class="secnum">4</span> The projection head is thrown away after training</a>
     <a class="tab-chip" href="#in-practice"><span class="secnum">5</span> SimCLR in practice</a>
-    <a class="tab-chip" href="#when-simclr"><span class="secnum">6</span> When to use SimCLR, and what MoCo fixes</a>
+    <a class="tab-chip" href="#when-simclr"><span class="secnum">6</span> When to use SimCLR, and when the batch cannot grow</a>
     <a class="tab-chip" href="#references"><span class="secnum">7</span> References</a>
   </div>
 
   <h2 id="simclr-big-picture"><span class="secnum">1</span> SimCLR learns from one big batch</h2>
 
-  <p>SimCLR trains a ResNet-50, a 50-layer image network, on ImageNet and checks it with a linear probe, a small classifier trained on the frozen encoder, whose weights stay fixed. It edits each image twice, embeds every view through one shared encoder and head, and trains so each view picks its positive out of the batch. The loss is <a href="contrastive-learning.html#infonce">InfoNCE</a>, taught on the loss page, not re-taught here. SimCLR runs every training step on one batch and carries only the weights between steps.</p>
+  <p>SimCLR, a simple framework for contrastive learning of visual representations, trains a ResNet-50, a 50-layer residual image network (He et al., 2016), on ImageNet, a labelled photo dataset with 1,000 classes (Russakovsky et al., 2015). It checks the result with a linear probe, a small classifier trained on the frozen encoder, whose weights stay fixed. It edits each image twice, embeds every view through one shared encoder and head, and trains so each view picks its positive out of the batch. The loss is <a href="contrastive-learning.html#infonce">InfoNCE</a>: every view scores every candidate, the scores become probabilities, and training raises the probability of the positive. SimCLR runs every training step on one batch and carries only the weights between steps.</p>
 
-  <p>The probe on frozen features separates classes well, and fine-tuned on a small share of labels the pretrained model beats a supervised model trained on that share alone. Top-1 counts how often the model's single best guess is right; top-5 counts how often the right answer is among its five best guesses.</p>
+  <p>Top-1 accuracy counts how often the model's single best guess is right; top-5 counts how often the right answer is among its five best guesses. With a standard ResNet-50, the probe on frozen features reaches 69.3% top-1 accuracy on ImageNet, against 76.3% for a supervised ResNet-50. A wider ResNet-50 with four times the channels reaches 76.5% top-1 with the probe, and fine-tuned on only 1% of the labels it reaches 85.8% top-5 (Chen et al., 2020).</p>
 
   <h2 id="simclr-walkthrough"><span class="secnum">2</span> One batch becomes one loss</h2>
 
-  <p>SimCLR turns a batch of <var>\(N\)</var> images into one loss. It edits each image twice, embeds every view, and trains the encoder so each view picks its positive out of all the others. One encoder <var>\(f\)</var> serves every view, followed by a small <strong>projection head</strong> <var>\(g\)</var>. The projection head is a small network that turns each embedding into the projected embedding the loss reads.</p>
+  <p>SimCLR turns a batch of <var>\(N\)</var> images into one loss. It edits each image twice, embeds every view, and trains the encoder so each view picks its positive out of all the others. One encoder <var>\(f\)</var> serves every view and outputs the embedding <var>\(h\)</var> you keep. A small <strong>projection head</strong> <var>\(g\)</var>, a small network after the encoder, maps <var>\(h\)</var> to the projected embedding <var>\(z\)</var> that the loss reads.</p>
 
-  <p>The loss the walkthrough steps through is <a href="contrastive-learning.html#infonce">InfoNCE</a>, taught in full on the loss page. In SimCLR terms: the score line says how alike two views are; the share line turns the scores into the positive's share of the batch; the loss line punishes a small share; and the batch line averages the loss over every view as anchor.</p>
+  <p>The loss is <a href="contrastive-learning.html#infonce">InfoNCE</a>. Four quantities carry it: a score says how alike two views are, a share turns the scores into the positive's share of the batch, a loss punishes a small share, and the batch loss averages that punishment over every view as anchor.</p>
 
   <div class="demo" id="simclrWalk">
 <div class="demo-controls sw-chrome">
@@ -816,7 +823,7 @@ function vText(c, s, x, y){ var base = c.font, al = c.textAlign, w = vWidth(c, s
       <button type="button" class="demo-btn" id="swReset">Reset</button>
     </div>
 <div class="canvas-wrap">
-      <canvas id="swBench"></canvas>
+      <canvas id="swBench" role="img" aria-label="SimCLR walkthrough diagram"></canvas>
     </div>
 <p class="caption"><span class="fignum">Figure 1.</span> A toy batch; each step redraws the part of SimCLR it names.</p>
 <div class="cap-card">      <div class="sw-narr" aria-live="polite">
@@ -824,21 +831,27 @@ function vText(c, s, x, y){ var base = c.font, al = c.textAlign, w = vWidth(c, s
         <p id="swStageText" style="margin: 0.4rem 0 0;"></p>
       </div>
     </div>
+  </div>
 
   <div class="eq-card" id="sslNtxentEqStatic">
 <div class="eq-what">Each view scores every candidate, the scores become probabilities, and training minimizes minus the log of the positive&#8217;s probability, averaged over every view.</div>
 <div class="eq-line eq-active" data-eqline="0">\(\displaystyle \htmlClass{eqt}{\htmlData{k=s}{\htmlStyle{color:#1f6fa8}{s_{i,k}}}} = \frac{\htmlClass{eqt}{\htmlData{k=sim}{\htmlStyle{color:#1f6fa8}{\operatorname{sim}(z_{i}, z_{k})}}}}{\htmlClass{eqt}{\htmlData{k=tau}{\htmlStyle{color:#8e44ad}{\tau}}}}\)</div>
-<div class="eq-why eq-active" data-eqline="0">The score <var>\(s_{i,k}\)</var> compares anchor view <var>\(i\)</var> with candidate view <var>\(k\)</var>. Each embedding <var>\(z\)</var> has length 1, so sim is their <strong>cosine similarity</strong>: at its highest when they point the same way, zero at right angles, and at its lowest when they point opposite. The temperature <var>\(\tau\)</var> divides every score. A small <var>\(\tau\)</var> stretches the gaps between scores, and the next line turns stretched gaps into lopsided shares, so the closest wrong views take most of the push. A large <var>\(\tau\)</var> flattens the gaps, and every negative is pushed about equally. CPC scored with a learned matrix instead and had no <var>\(\tau\)</var>.</div>
+<div class="eq-why-part eq-active" data-eqline="0" data-part="intuition">Matching views should score high and unrelated views should score low, and one temperature knob sets how sharp that difference feels.</div>
+<div class="eq-why-part eq-active" data-eqline="0" data-part="mathematics">The score <var>\(s_{i,k}\)</var> compares anchor view <var>\(i\)</var> with candidate view <var>\(k\)</var>. Each embedding <var>\(z\)</var> has length 1, so sim is their <strong>cosine similarity</strong>: at its highest when they point the same way, zero at right angles, and at its lowest when they point opposite. The temperature <var>\(\tau\)</var> divides every score. A small <var>\(\tau\)</var> stretches the gaps between scores, so the closest wrong views take most of the push. A large <var>\(\tau\)</var> flattens the gaps, and every negative is pushed about equally.</div>
+<div class="eq-why-part eq-active" data-eqline="0" data-part="example">Take an anchor crop of a cat. Its color-shifted twin points nearly the same way and scores high, a dog crop points elsewhere and scores low, and a small temperature widens the gap between those two scores.</div>
 <div class="eq-line eq-active" data-eqline="1">\(\displaystyle \htmlClass{eqt}{\htmlData{k=p}{\htmlStyle{color:#1a6b3c}{p_{i,j}}}} = \frac{\htmlClass{eqt}{\htmlData{k=num}{\htmlStyle{color:#1a6b3c}{\exp(s_{i,j})}}}}{\htmlClass{eqt}{\htmlData{k=den}{\htmlStyle{color:#c0392b}{\sum_{k\in C} \exp(s_{i,k})}}}}\)</div>
-<div class="eq-why eq-active" data-eqline="1"><var>\(p_{i,j}\)</var> is the probability the model gives to view <var>\(i\)</var>&#8217;s positive <var>\(j\)</var>. exp raises <var>\(e\)</var> (about 2.718) to each score, so every term is positive and a higher score gets an exponentially larger one. <var>\(C\)</var> is the set of view <var>\(i\)</var>&#8217;s <var>\(M\)</var> candidates (\(\in\) means in), and \(\sum\) adds the terms of all of them. Dividing the positive&#8217;s term by that sum makes the shares add to 1, so raising the positive&#8217;s share must lower every negative&#8217;s; that coupling is what pushes negatives away. The fraction is a <strong>softmax</strong> share; InfoNCE is minus its log, on the next line. In SimCLR, <var>\(C\)</var> is every view except <var>\(i\)</var>, so <var>\(M = 2N - 1\)</var>; SimCLR calls the loss <strong>NT-Xent</strong>.</div>
+<div class="eq-why-part eq-active" data-eqline="1" data-part="intuition">Scores alone do not say how much the positive is winning, so they become shares that must add up across the whole batch.</div>
+<div class="eq-why-part eq-active" data-eqline="1" data-part="mathematics"><var>\(p_{i,j}\)</var> is the probability the model gives to view <var>\(i\)</var>&#8217;s positive <var>\(j\)</var>. exp raises <var>\(e\)</var> (about 2.718) to each score, so every term is positive and a higher score gets an exponentially larger one. <var>\(C\)</var> is the set of view <var>\(i\)</var>&#8217;s <var>\(M\)</var> candidates (\(\in\) means in), and \(\sum\) adds the terms of all of them. Dividing the positive&#8217;s term by that sum makes the shares add to 1, so raising the positive&#8217;s share must lower every negative&#8217;s; that coupling is what pushes negatives away. The fraction is a <strong>softmax</strong> share. In SimCLR, <var>\(C\)</var> is every view except <var>\(i\)</var>, so <var>\(M = 2N - 1\)</var>. The full loss built from these shares is <span style="white-space:nowrap"><strong>NT-Xent</strong>,</span> the normalized temperature-scaled cross entropy loss (Chen&nbsp;et&nbsp;al.,&nbsp;2020).</div>
+<div class="eq-why-part eq-active" data-eqline="1" data-part="example">Take the cat anchor again. When its twin scores well above every dog crop, the twin takes nearly the whole share; when one dog crop scores close, that dog steals a visible part of the share.</div>
 <div class="eq-line eq-active" data-eqline="2">\(\displaystyle \htmlClass{eqt}{\htmlData{k=ell}{\htmlStyle{color:#2c3e50}{\ell_{i,j}}}} = -\log \htmlClass{eqt}{\htmlData{k=p}{\htmlStyle{color:#1a6b3c}{p_{i,j}}}}\)</div>
-<div class="eq-why eq-active" data-eqline="2">The loss <var>\(\ell _{i,j}\)</var> of view <var>\(i\)</var> is minus the log of its positive&#8217;s share. It is near 0 when the positive wins clearly and grows without bound as <var>\(p_{i,j}\)</var> falls toward 0, so the views the model gets most wrong pull hardest. It is cross entropy with the positive as the right class.</div>
+<div class="eq-why-part eq-active" data-eqline="2" data-part="intuition">A winning positive should cost almost nothing, and a losing positive should cost a lot, so training spends its effort where the model is most wrong.</div>
+<div class="eq-why-part eq-active" data-eqline="2" data-part="mathematics">The loss <var>\(\ell _{i,j}\)</var> of view <var>\(i\)</var> is minus the log of its positive&#8217;s share <var>\(p_{i,j}\)</var>. It is near 0 when the positive wins clearly and grows without bound as <var>\(p_{i,j}\)</var> falls toward 0, so the views the model gets most wrong pull hardest. It is cross entropy with the positive as the right class.</div>
+<div class="eq-why-part eq-active" data-eqline="2" data-part="example">Take a cat view whose twin is almost certain to be picked: its loss is tiny. Take a cat view ranked below a dog crop: its share is small, its loss is large, and the gradient works hardest on that view.</div>
 <div class="eq-line eq-active" data-eqline="3">\(\displaystyle \htmlClass{eqt}{\htmlData{k=L}{\htmlStyle{color:#a84300}{L}}} = \frac{1}{2N} \sum_{i=1}^{2N} \htmlClass{eqt}{\htmlData{k=ell}{\htmlStyle{color:#2c3e50}{\ell_{i,t(i)}}}}\)</div>
-<div class="eq-why eq-active" data-eqline="3">Every view takes one turn as the anchor, so the loss <var>\(L\)</var> averages over all <var>\(2N\)</var> views. <var>\(t(i)\)</var> is the positive of view <var>\(i\)</var>. Both views of a pair appear, so each pair is scored from both sides.</div>
+<div class="eq-why-part eq-active" data-eqline="3" data-part="intuition">No view is only a candidate, because every view also gets its own turn as the anchor asking for its positive.</div>
+<div class="eq-why-part eq-active" data-eqline="3" data-part="mathematics">The loss <var>\(L\)</var> averages over all <var>\(2N\)</var> views, and <var>\(t(i)\)</var> names the positive of view <var>\(i\)</var>. Both views of a pair appear as anchors, so each pair is scored from both sides and neither direction can be&nbsp;ignored.</div>
+<div class="eq-why-part eq-active" data-eqline="3" data-part="example">Take the two cat views. The first anchors and must pick the second, then the second anchors and must pick the first, and the batch loss counts both asks.</div>
 </div>
-
-</div>
-
 
   <script>
   (function() {
@@ -1285,15 +1298,15 @@ function vText(c, s, x, y){ var base = c.font, al = c.textAlign, w = vWidth(c, s
           if(!card) return;
           lines = lines || []; terms = terms || [];
           var stepped = lines.length > 0;
-          card.classList.toggle('eq-stepped', stepped);
+          /* The card sits after the demo and stays fully readable while
+             stepping; only the named terms light up. */
+          card.classList.remove('eq-stepped');
           var ls = card.querySelectorAll('.eq-line');
           for(var i = 0; i < ls.length; i++)
-            ls[i].classList.toggle('eq-active', !stepped || lines.indexOf(i) >= 0);
-          var ws = card.querySelectorAll('.eq-why');
-          for(var i = 0; i < ws.length; i++){
-            var ln = parseInt(ws[i].getAttribute('data-eqline'), 10);
-            ws[i].classList.toggle('eq-active', stepped && lines.indexOf(ln) >= 0);
-          }
+            ls[i].classList.add('eq-active');
+          var ws = card.querySelectorAll('.eq-why, .eq-why-part');
+          for(var i = 0; i < ws.length; i++)
+            ws[i].classList.add('eq-active');
           var items = card.querySelectorAll('.eq-item');
           for(var i = 0; i < items.length; i++){
             var show = !stepped;
@@ -1344,6 +1357,7 @@ function vText(c, s, x, y){ var base = c.font, al = c.textAlign, w = vWidth(c, s
       var st = stages[cur];
       drawBench(st.bench);
       stageLabel.innerHTML = 'Step ' + (cur + 1) + ' of ' + stages.length + '. ' + st.title;
+      canvas.setAttribute('aria-label', 'SimCLR walkthrough diagram. Step ' + (cur + 1) + ' of ' + stages.length + '. ' + st.title.replace(/<[^>]+>/g, ''));
       stageText.innerHTML = st.text;
       if (window.siteMath) { siteMath.typeset(stageLabel); siteMath.typeset(stageText); }
       dots.forEach(function(d, j){ d.setAttribute('aria-current', j === cur ? 'true' : 'false'); });
@@ -1376,15 +1390,10 @@ function vText(c, s, x, y){ var base = c.font, al = c.textAlign, w = vWidth(c, s
       playBtn.textContent = prev;
       playBtn.style.minWidth = Math.ceil(max) + 'px';
     })();
-    /* Reserve the tallest step's height at this width (fix wave 3). */
+    /* No reserved blank height: the demo is one phone screen tall and
+       its height follows the stage text it shows. */
     var swDemo = document.getElementById('simclrWalk');
-    function reserveWalk(){
-      var keep = cur, mx = 0;
-      swDemo.style.minHeight = ''; swDemo.style.boxSizing = 'border-box';
-      for (var i = 0; i < stages.length; i++){ go(i); mx = Math.max(mx, swDemo.getBoundingClientRect().height); }
-      swDemo.style.minHeight = Math.ceil(mx) + 'px';
-      go(keep);
-    }
+    function reserveWalk(){ drawBench(stages[cur].bench); }
     var rzT = null, rzW = window.innerWidth;
     window.addEventListener('resize', function(){
       if (rzT) clearTimeout(rzT);
@@ -1400,47 +1409,64 @@ function vText(c, s, x, y){ var base = c.font, al = c.textAlign, w = vWidth(c, s
 
   <p>SimCLR edits every view with a random <strong>crop</strong>, <strong>color distortion</strong> and <strong>blur</strong>. Crops of one photo share the same mix of colors, so with crops alone the network matches <strong>color histograms</strong> (how often each color appears) and ignores shapes. Adding color distortion blocks that shortcut.</p>
 
-  <figure class="figure mtd-fig" id="fig-7"><svg class="mtd-svg" viewBox="0 0 400 308" style="max-width:460px" role="img" aria-label="Linear probe accuracy when every image is cropped and one more edit is added. Adding color distortion helps most; each further edit adds less"><text x="8" y="20" text-anchor="start" style="font-size:17px;font-weight:700">Crop plus one more edit, accuracy</text><line x1="279.0" y1="30" x2="279.0" y2="252" style="stroke:#2c3e50;stroke-width:1.6px;stroke-dasharray:5 4"/><text x="8" y="54" text-anchor="start" style="font-size:17px;font-weight:700">+ color</text><rect x="140" y="38" width="236.5" height="24" rx="3" style="fill:#a3520f"/><text x="8" y="90" text-anchor="start" style="font-size:17px;font-weight:600">+ edge filter</text><rect x="140" y="74" width="193.2" height="24" rx="3" style="fill:#616a6b"/><text x="8" y="126" text-anchor="start" style="font-size:17px;font-weight:600">+ noise</text><rect x="140" y="110" width="167.6" height="24" rx="3" style="fill:#616a6b"/><text x="8" y="162" text-anchor="start" style="font-size:17px;font-weight:600">+ blur</text><rect x="140" y="146" width="147.0" height="24" rx="3" style="fill:#616a6b"/><text x="8" y="198" text-anchor="start" style="font-size:17px;font-weight:600">+ cutout</text><rect x="140" y="182" width="142.4" height="24" rx="3" style="fill:#616a6b"/><text x="8" y="234" text-anchor="start" style="font-size:17px;font-weight:600">+ rotate</text><rect x="140" y="218" width="126.8" height="24" rx="3" style="fill:#616a6b"/><text x="279.02" y="270" text-anchor="middle" style="font-size:17px;font-weight:600">extra crop only</text><text class="mtd-sub" x="8" y="296" text-anchor="start" style="font-size:17px">color with no extra crop</text></svg><figcaption class="caption"><span class="fignum">Figure 2.</span> Each bar adds one edit to one view only, the other view stays unedited. Adding color distortion to a crop helps most, because it blocks the color-histogram shortcut; each further edit adds less.</figcaption></figure>
+  <figure class="figure mtd-fig" id="fig-7"><svg class="mtd-svg" viewBox="0 0 400 352" style="max-width:460px" role="img" aria-label="Linear probe top-1 accuracy on ImageNet when one view gets an extra crop and one more edit. Color reaches 56.3 percent, edge filter 46.0, noise 39.9, blur 35.0, cutout 33.9 and rotate 30.2. The dashed line is an extra crop only at 33.1 percent. Color with no extra crop reaches only 18.8 percent."><text x="8" y="20" text-anchor="start" style="font-size:17px;font-weight:700">Extra crop plus one edit, accuracy</text><line x1="259.2" y1="30" x2="259.2" y2="292" style="stroke:#2c3e50;stroke-width:1.6px;stroke-dasharray:5 4"/><line x1="150" y1="30" x2="150" y2="292" style="stroke:#2c3e50;stroke-width:1.2px"/><text x="8" y="54" text-anchor="start" style="font-size:15px;font-weight:700">+ color</text><rect x="150" y="38" width="185.8" height="24" rx="3" style="fill:#a3520f"/><text x="341.8" y="54" text-anchor="start" style="font-size:15px;font-weight:600">56.3%</text><text x="8" y="90" text-anchor="start" style="font-size:15px;font-weight:600">+ edge filter</text><rect x="150" y="74" width="151.8" height="24" rx="3" style="fill:#616a6b"/><text x="307.8" y="90" text-anchor="start" style="font-size:15px;font-weight:600">46.0%</text><text x="8" y="126" text-anchor="start" style="font-size:15px;font-weight:600">+ noise</text><rect x="150" y="110" width="131.7" height="24" rx="3" style="fill:#616a6b"/><text x="287.7" y="126" text-anchor="start" style="font-size:15px;font-weight:600">39.9%</text><text x="8" y="162" text-anchor="start" style="font-size:15px;font-weight:600">+ blur</text><rect x="150" y="146" width="115.5" height="24" rx="3" style="fill:#616a6b"/><text x="271.5" y="162" text-anchor="start" style="font-size:15px;font-weight:600">35.0%</text><text x="8" y="198" text-anchor="start" style="font-size:15px;font-weight:600">+ cutout</text><rect x="150" y="182" width="111.9" height="24" rx="3" style="fill:#616a6b"/><text x="267.9" y="198" text-anchor="start" style="font-size:15px;font-weight:600">33.9%</text><text x="8" y="234" text-anchor="start" style="font-size:15px;font-weight:600">+ rotate</text><rect x="150" y="218" width="99.7" height="24" rx="3" style="fill:#616a6b"/><text x="243.7" y="234" text-anchor="end" style="font-size:15px;font-weight:600;fill:#ffffff">30.2%</text><text x="8" y="270" text-anchor="start" style="font-size:15px;font-weight:600">color, no extra crop</text><rect x="150" y="254" width="62.0" height="24" rx="3" style="fill:#616a6b"/><text x="206.0" y="270" text-anchor="end" style="font-size:15px;font-weight:600;fill:#ffffff">18.8%</text><text x="150" y="312" text-anchor="middle" style="font-size:15px;font-weight:600">0</text><text x="259.2" y="312" text-anchor="middle" style="font-size:15px;font-weight:600">extra crop only, 33.1%</text><text x="8" y="340" text-anchor="start" style="font-size:15px">top-1 accuracy of a linear probe on ImageNet</text></svg><figcaption class="caption"><span class="fignum">Figure 2.</span> Every image is cropped and resized first. One view then gets an extra crop and the named edit, and the other view gets nothing more; the dashed line is the extra crop on its own. Adding color distortion helps most, because it blocks the color-histogram shortcut, while color with no extra crop is weak on its own (Chen et al., 2020).</figcaption></figure>
 
-<p>The snippet builds SimCLR&#8217;s edit pipeline in torchvision, and each call of <code>augment</code> draws fresh random edits.</p>
-<pre class="cs" data-cs="5-9,10-17,19-20"><code class="language-python">def run(CROP_SIZE, FULL_STRENGTH, BLUR_SIZE, JIT_SHARE, HUE_SHARE, COLOR_P, GRAY_P, BLUR_P, PHOTO):  # pass your own sizes and settings
+<p>The snippet builds SimCLR&#8217;s edit pipeline in torchvision, the PyTorch image library, and each call of <code>augment</code> draws fresh random edits.</p>
+<pre class="cs" data-cs="7-12,13-26,27-37"><code class="language-python">def run(crop, strength,
+        blur_k, photo):
     import torch
-    import torchvision.transforms as T
+    from torchvision import (
+        transforms as T)
 
-    SIZE, STRENGTH = CROP_SIZE, FULL_STRENGTH
-    BLUR_K = BLUR_SIZE                 # odd, a small share of SIZE
-    jit = JIT_SHARE * STRENGTH
-    color = T.ColorJitter(jit, jit, jit, HUE_SHARE * STRENGTH)
-    blur = T.GaussianBlur(BLUR_K)
+    jit = 0.8 * strength
+    hue = 0.2 * strength
+    color = T.ColorJitter(
+        jit, jit, jit, hue)
+    blur = T.GaussianBlur(
+        blur_k)
     augment = T.Compose([
-        T.RandomResizedCrop(SIZE),
-        T.RandomHorizontalFlip(),
-        T.RandomApply([color], p=COLOR_P),
-        T.RandomGrayscale(p=GRAY_P),
-        T.RandomApply([blur], p=BLUR_P),
-        T.ToTensor(),
+      T.RandomResizedCrop(
+        crop),
+      T.RandomHorizontalFlip(
+        ),
+      T.RandomApply(
+        [color], p=0.8),
+      T.RandomGrayscale(
+        p=0.2),
+      T.RandomApply(
+        [blur], p=0.5),
+      T.ToTensor(),
     ])
+    img = T.ToPILImage()(
+        torch.rand(
+            3, photo, photo))
+    view1 = augment(img)
+    view2 = augment(img)
+    return view1, view2
 
-    img = T.ToPILImage()(torch.rand(3, PHOTO, PHOTO))   # toy photo
-    view1, view2 = augment(img), augment(img)</code></pre>
+v1, v2 = run(32, 1.0, 3, 64)
+print(v1.shape)
+print(v2.shape)
+# torch.Size([3, 32, 32])
+# torch.Size([3, 32, 32])</code></pre>
 <ol class="cs-notes">
-  <li><span class="cs-n">1</span>Edit settings for crop size, color strength and blur size; <a href="#augDemo">Figure 3</a>&#8217;s slider scales <code>STRENGTH</code>, and raising it helps SimCLR and hurts a supervised model, because strong edits force the network to match content instead of pixels.</li>
-  <li><span class="cs-n">2</span>The SimCLR edits in order (crop, flip, color, gray, blur), the edits of <a href="#fig-7">Figure 2</a>.</li>
-  <li><span class="cs-n">3</span>Two calls on one photo give a positive pair, view 1 and view 2 in <a href="#augDemo">Figure 3</a>.</li>
+  <li><span class="cs-n">1</span>Edit settings for crop size, color strength and blur size. The chances match the SimCLR recipe: color jitter with chance 0.8, grayscale with chance 0.2 and blur with chance 0.5. Raising color strength from an eighth to full raised SimCLR probe accuracy from 59.6% to 63.2% and lowered a supervised model from 77.0% to 75.7%, because strong edits force the network to match content instead of pixels (Chen et al., 2020).</li>
+  <li><span class="cs-n">2</span>The SimCLR edits in order: crop, flip, color, gray, then blur, applied fresh on every call.</li>
+  <li><span class="cs-n">3</span>Two calls on one photo give a positive pair, and the printed shapes show both views at the crop size.</li>
 </ol>
 
-  <p>Weak edits teach little, because matching pixels is enough. Strong edits force the model to match content, <em>until the crops share no scene and the two views no longer show the same thing</em>. Edits that keep the label fight overfitting the same way they do in <a href="data-augmentation.html#augmentation">Data Augmentation for Wearables</a>.</p>
+  <p>Weak edits teach little, because matching pixels is enough. Strong edits force the model to match content, <em>until the crops share no scene and the two views no longer show the same thing</em>. <a href="data-augmentation.html#augmentation">Label-preserving edits</a> also fight overfitting, because the model cannot memorize one exact pixel pattern.</p>
 
   <div class="demo" id="augDemo">
     <div class="demo-controls">
       <label for="augS">Augmentation strength, <span id="augSVal">weak to strong</span></label>
-      <input type="range" id="augS" min="0" max="100" value="30" step="1">
+      <input type="range" id="augS" min="0" max="100" value="30" step="1" aria-valuetext="30 percent, useful">
       <span class="demo-btnrow"><button type="button" class="demo-btn demo-btn-play" id="augPlay">Play</button><button type="button" class="demo-btn" id="augReset">Reset</button></span>
     </div>
     <div class="canvas-wrap aug-row">
-      <div class="aug-cell"><canvas id="augOrig"></canvas><div class="aug-lab">image, two crops</div></div>
-      <div class="aug-cell"><canvas id="augV1"></canvas><div class="aug-lab" style="color:#b9570f">view 1</div></div>
-      <div class="aug-cell"><canvas id="augV2"></canvas><div class="aug-lab" style="color:#1f618d">view 2</div></div>
+      <div class="aug-cell"><canvas id="augOrig" role="img" aria-label="Original picture with two crop boxes"></canvas><div class="aug-lab">image, two crops</div></div>
+      <div class="aug-cell"><canvas id="augV1" role="img" aria-label="View 1 after its edits"></canvas><div class="aug-lab" style="color:#b9570f">view 1</div></div>
+      <div class="aug-cell"><canvas id="augV2" role="img" aria-label="View 2 after its edits"></canvas><div class="aug-lab" style="color:#1f618d">view 2</div></div>
     </div>
     <div class="aug-bars">
       <div class="aug-bar-row"><span class="aug-bar-name" id="augPixVal">pixels agree</span><span class="aug-track"><span class="aug-fill" id="augPixBar" style="background:#7f8c8d"></span></span></div>
@@ -1448,6 +1474,7 @@ function vText(c, s, x, y){ var base = c.font, al = c.textAlign, w = vWidth(c, s
     </div>
     <p class="caption" id="augCaption"><span class="fignum">Figure 3.</span> Pixels agree falls first; scene shared falls only for strong crops.</p>
     <div class="demo-stats" id="augStats"></div>
+    <div class="visually-hidden" id="augLive" aria-live="polite"></div>
 
   </div>
 
@@ -1536,6 +1563,21 @@ function vText(c, s, x, y){ var base = c.font, al = c.textAlign, w = vWidth(c, s
     function zoneAt(v){ var q = v / 100, a = makeView(q, U1, J1), b = makeView(q, U2, J2); return zoneFrom(Math.max(0, pixAgree(a, b)), sceneShared(q)); }
     function reserveH(el, list){ if (el.__rw === el.clientWidth) return; el.__rw = el.clientWidth; var keep = el.innerHTML, mx = 0; el.style.minHeight = ''; el.style.boxSizing = 'border-box'; list.forEach(function(t){ el.innerHTML = t; mx = Math.max(mx, el.getBoundingClientRect().height); }); el.innerHTML = keep; el.style.minHeight = Math.ceil(mx) + 'px'; }
 
+    var live = document.getElementById('augLive');
+    var liveTimer = null, liveMsg = '', liveReady = false, lastZone = 1;
+    var AUG_WORDS = ['too weak', 'useful', 'too strong'];
+    var AUG_PLAIN = ['Too weak. The pixels match, so matching pixels is enough.',
+      'Useful. The pixels differ but the scene is the same, so only content can match.',
+      'Too strong. Little scene is shared; the two views barely show the same thing.'];
+    function announceNow(){
+      if (liveTimer){ clearTimeout(liveTimer); liveTimer = null; }
+      if (live && live.textContent !== liveMsg) live.textContent = liveMsg;
+    }
+    function scheduleLive(){
+      if (!liveReady) return;
+      if (liveTimer) clearTimeout(liveTimer);
+      liveTimer = setTimeout(announceNow, 600);
+    }
     var pixBar = document.getElementById('augPixBar');
     var ovBar = document.getElementById('augOvBar');
     function draw(){
@@ -1553,9 +1595,19 @@ function vText(c, s, x, y){ var base = c.font, al = c.textAlign, w = vWidth(c, s
       var pix = Math.max(0, pixAgree(c1, c2)), ov = sceneShared(s);
       pixBar.style.width = (pix * 100).toFixed(1) + '%'; 
       ovBar.style.width = (ov * 100).toFixed(1) + '%'; 
-      /* The verdict reads the two measured bars, so text and bars always agree. */
+      /* The verdict reads the two measured bars, so text and bars always agree.
+         The visible readout updates at once; the separate polite live
+         region announces only the settled state. */
       reserveH(stats, AUG_NOTES);
-      stats.innerHTML = AUG_NOTES[zoneFrom(pix, ov)];
+      lastZone = zoneFrom(pix, ov);
+      stats.innerHTML = AUG_NOTES[lastZone];
+      var v = parseInt(slider.value, 10);
+      slider.setAttribute('aria-valuetext', v + ' percent, ' + AUG_WORDS[lastZone]);
+      vo.setAttribute('aria-label', 'Original picture with two crop boxes at ' + v + ' percent augmentation strength, ' + AUG_WORDS[lastZone]);
+      v1.setAttribute('aria-label', 'View 1 after its edits at ' + v + ' percent augmentation strength, ' + AUG_WORDS[lastZone]);
+      v2.setAttribute('aria-label', 'View 2 after its edits at ' + v + ' percent augmentation strength, ' + AUG_WORDS[lastZone]);
+      liveMsg = 'Augmentation strength ' + v + ' percent. ' + AUG_PLAIN[lastZone];
+      scheduleLive();
     }
     var playBtn = document.getElementById('augPlay');
     (function () {
@@ -1570,8 +1622,9 @@ function vText(c, s, x, y){ var base = c.font, al = c.textAlign, w = vWidth(c, s
     var timer = null;
     function stop(){ if (timer){ cancelAnimationFrame(timer); timer = null; } playBtn.textContent = 'Play'; }
     slider.addEventListener('input', function(){ stop(); draw(); });
+    slider.addEventListener('change', function(){ announceNow(); });
     playBtn.addEventListener('click', function(){
-      if (timer){ stop(); return; }
+      if (timer){ stop(); announceNow(); return; }
       slider.value = 0; draw();
       playBtn.textContent = 'Pause';
       var demo = playBtn.closest('.demo');
@@ -1589,76 +1642,102 @@ function vText(c, s, x, y){ var base = c.font, al = c.textAlign, w = vWidth(c, s
             slider.value = v; draw();
           }
         }
-        if (v >= 100){ timer = null; playBtn.textContent = 'Play'; return; }
+        if (v >= 100){ timer = null; playBtn.textContent = 'Play'; announceNow(); return; }
         timer = requestAnimationFrame(frame);
       }
       timer = requestAnimationFrame(frame);
     });
     document.getElementById('augReset').addEventListener('click', function(){
-      stop(); slider.value = 30; draw();
+      stop(); slider.value = 30; draw(); announceNow();
     });
     draw();
+    liveReady = true;
   })();
   </script>
 
   <h2 id="projection-head"><span class="secnum">4</span> The projection head is thrown away after training</h2>
 
-  <p>The encoder <var>\(f\)</var> outputs <var>\(h\)</var>, the embedding you keep. A small <strong>projection head</strong> <var>\(g\)</var>, an <strong>MLP</strong> (two linear layers with a <strong>ReLU</strong>, which zeroes negative values, between them), maps <var>\(h\)</var> to <var>\(z\)</var>, and the loss reads only <var>\(z\)</var>. SimCLR throws <var>\(g\)</var> away after training. The head learns to drop details the loss ignores, such as color and orientation, so <var>\(h\)</var> still holds them. The loss reads only <var>\(z\)</var>, as taught on the <a href="contrastive-learning.html#infonce">InfoNCE page</a>.</p>
+  <p>The encoder <var>\(f\)</var> outputs <var>\(h\)</var>, the embedding you keep. A small <strong>projection head</strong> <var>\(g\)</var>, an <strong>MLP</strong> (a multi-layer perceptron: two linear layers with a <strong>ReLU</strong>, a rectified linear unit that zeroes negative values, between them), maps <var>\(h\)</var> to <var>\(z\)</var>, and the loss reads only <var>\(z\)</var>. SimCLR throws <var>\(g\)</var> away after training. The head learns to drop details the loss ignores, such as color and orientation, so <var>\(h\)</var> still holds them. A probe on <var>\(h\)</var> beats a probe on <var>\(z\)</var> by more than 10 points, and the nonlinear head beats no head by more than 10 points and a linear head by about 3 points (Chen et&nbsp;al.,&nbsp;2020).</p>
 
-  <figure class="figure mtd-fig" id="fig-9"><svg class="mtd-svg" viewBox="0 0 400 210" style="max-width:460px" role="img" aria-label="The encoder f gives h, the head g with two layers and a ReLU gives z, and the loss compares z. After training g is thrown away and a linear probe reads h, which beats a probe on z clearly"><rect class="mtd-box" x="4" y="30" width="78" height="52" rx="7" style="stroke:#1f618d;stroke-width:2px"/><text class="mtd-t1" x="43" y="52" text-anchor="middle" style="font-size:17px;font-weight:700">encoder</text><text class="mtd-t1" x="43" y="73" text-anchor="middle" style="font-size:17px;font-weight:700"><tspan class="mvar" style="font-weight:400">f</tspan></text><line class="mtd-s mtd-cg" x1="82.0" y1="56.0" x2="91.0" y2="56.0" style="stroke-width:2.4px"/><polygon class="mtd-f mtd-cg" points="100.0,56.0 91.0,60.5 91.0,51.5"/><circle cx="111" cy="56" r="10" style="fill:#1f618d"/><text class="mtd-t1" x="111" y="24" text-anchor="middle" style="font-size:17px;font-weight:700"><tspan class="mvar" style="font-weight:400">h</tspan></text><line class="mtd-s mtd-cg" x1="121.0" y1="56.0" x2="127.0" y2="56.0" style="stroke-width:2.4px"/><polygon class="mtd-f mtd-cg" points="136.0,56.0 127.0,60.5 127.0,51.5"/><rect class="mtd-box" x="138" y="30" width="124" height="52" rx="7" style="stroke:#7d3c98;stroke-width:2px"/><text class="mtd-pu" x="200" y="52" text-anchor="middle" style="font-size:17px;font-weight:700">head <tspan class="mvar" style="font-weight:400">g</tspan></text><text class="mtd-sub" x="200" y="72" text-anchor="middle" style="font-size:17px">2 layers, ReLU</text><line class="mtd-s mtd-cg" x1="262.0" y1="56.0" x2="268.0" y2="56.0" style="stroke-width:2.4px"/><polygon class="mtd-f mtd-cg" points="277.0,56.0 268.0,60.5 268.0,51.5"/><circle cx="288" cy="56" r="10" style="fill:#7d3c98"/><text class="mtd-pu" x="288" y="24" text-anchor="middle" style="font-size:17px;font-weight:700"><tspan class="mvar" style="font-weight:400">z</tspan></text><line class="mtd-s mtd-cg" x1="298.0" y1="56.0" x2="307.0" y2="56.0" style="stroke-width:2.4px"/><polygon class="mtd-f mtd-cg" points="316.0,56.0 307.0,60.5 307.0,51.5"/><rect class="mtd-box" x="318" y="30" width="78" height="52" rx="7" style="stroke:#c0392b;stroke-width:2px"/><text class="mtd-red" x="357" y="62" text-anchor="middle" style="font-size:17px;font-weight:700">loss</text><line class="mtd-s mtd-c1" x1="111.0" y1="68.0" x2="111.0" y2="109.0" style="stroke-width:2.4px"/><polygon class="mtd-f mtd-c1" points="111.0,118.0 106.5,109.0 115.5,109.0"/><rect class="mtd-box" x="41" y="120" width="140" height="46" rx="7" style="stroke:#148f77;stroke-width:2px"/><text class="mtd-grn" x="111" y="149" text-anchor="middle" style="font-size:17px;font-weight:700">linear probe</text><text class="mtd-sub" x="262" y="112" text-anchor="middle" style="font-size:17px"><tspan class="mvar" style="font-weight:400">g</tspan> is thrown away</text><text class="mtd-sub" x="262" y="130" text-anchor="middle" style="font-size:17px">after training</text><text x="200" y="196" text-anchor="middle" style="font-size:17px;font-weight:600">a probe on <tspan class="mvar" style="font-weight:400">h</tspan> beats <tspan class="mvar" style="font-weight:400">z</tspan> clearly</text></svg><figcaption class="caption"><span class="fignum">Figure 4.</span> <var>\(g\)</var> absorbs what the loss ignores, so the probe reads <var>\(h\)</var>.</figcaption></figure>
+  <figure class="figure mtd-fig" id="fig-9"><svg class="mtd-svg" viewBox="0 0 400 210" style="max-width:460px" role="img" aria-label="The encoder f gives h, the head g with two layers and a ReLU gives z, and the loss compares z. After training g is thrown away and a linear probe reads h, which beats a probe on z by over 10 points"><rect class="mtd-box" x="4" y="30" width="78" height="52" rx="7" style="stroke:#1f618d;stroke-width:2px"/><text class="mtd-t1" x="43" y="52" text-anchor="middle" style="font-size:17px;font-weight:700">encoder</text><text class="mtd-t1" x="43" y="73" text-anchor="middle" style="font-size:17px;font-weight:700"><tspan class="mvar" style="font-weight:400">f</tspan></text><line class="mtd-s mtd-cg" x1="82.0" y1="56.0" x2="91.0" y2="56.0" style="stroke-width:2.4px"/><polygon class="mtd-f mtd-cg" points="100.0,56.0 91.0,60.5 91.0,51.5"/><circle cx="111" cy="56" r="10" style="fill:#1f618d"/><text class="mtd-t1" x="111" y="24" text-anchor="middle" style="font-size:17px;font-weight:700"><tspan class="mvar" style="font-weight:400">h</tspan></text><line class="mtd-s mtd-cg" x1="121.0" y1="56.0" x2="127.0" y2="56.0" style="stroke-width:2.4px"/><polygon class="mtd-f mtd-cg" points="136.0,56.0 127.0,60.5 127.0,51.5"/><rect class="mtd-box" x="138" y="30" width="124" height="52" rx="7" style="stroke:#7d3c98;stroke-width:2px"/><text class="mtd-pu" x="200" y="52" text-anchor="middle" style="font-size:17px;font-weight:700">head <tspan class="mvar" style="font-weight:400">g</tspan></text><text class="mtd-sub" x="200" y="72" text-anchor="middle" style="font-size:17px">2 layers, ReLU</text><line class="mtd-s mtd-cg" x1="262.0" y1="56.0" x2="268.0" y2="56.0" style="stroke-width:2.4px"/><polygon class="mtd-f mtd-cg" points="277.0,56.0 268.0,60.5 268.0,51.5"/><circle cx="288" cy="56" r="10" style="fill:#7d3c98"/><text class="mtd-pu" x="288" y="24" text-anchor="middle" style="font-size:17px;font-weight:700"><tspan class="mvar" style="font-weight:400">z</tspan></text><line class="mtd-s mtd-cg" x1="298.0" y1="56.0" x2="307.0" y2="56.0" style="stroke-width:2.4px"/><polygon class="mtd-f mtd-cg" points="316.0,56.0 307.0,60.5 307.0,51.5"/><rect class="mtd-box" x="318" y="30" width="78" height="52" rx="7" style="stroke:#c0392b;stroke-width:2px"/><text class="mtd-red" x="357" y="62" text-anchor="middle" style="font-size:17px;font-weight:700">loss</text><line class="mtd-s mtd-c1" x1="111.0" y1="68.0" x2="111.0" y2="109.0" style="stroke-width:2.4px"/><polygon class="mtd-f mtd-c1" points="111.0,118.0 106.5,109.0 115.5,109.0"/><rect class="mtd-box" x="41" y="120" width="140" height="46" rx="7" style="stroke:#148f77;stroke-width:2px"/><text class="mtd-grn" x="111" y="149" text-anchor="middle" style="font-size:17px;font-weight:700">linear probe</text><text class="mtd-sub" x="262" y="112" text-anchor="middle" style="font-size:17px"><tspan class="mvar" style="font-weight:400">g</tspan> is thrown away</text><text class="mtd-sub" x="262" y="130" text-anchor="middle" style="font-size:17px">after training</text><text x="200" y="196" text-anchor="middle" style="font-size:17px;font-weight:600">a probe on <tspan class="mvar" style="font-weight:400">h</tspan> beats <tspan class="mvar" style="font-weight:400">z</tspan> by over 10 points</text></svg><figcaption class="caption"><span class="fignum">Figure 4.</span> <var>\(g\)</var> absorbs what the loss ignores, so the probe reads <var>\(h\)</var>.</figcaption></figure>
 
   <h2 id="in-practice"><span class="secnum">5</span> SimCLR in practice</h2>
 
-<p>This snippet runs one SimCLR training step, where both views pass through the encoder <var>\(f\)</var> and the head <var>\(g\)</var> of <a href="#projection-head">Section 4</a> and the loss reads only <var>\(z\)</var>. <var>\(D\)</var> is the size of each embedding, the number of values in one <var>\(z\)</var>.</p>
-<pre class="cs" data-cs="6-10,12-13,14-17,18-20"><code class="language-python">def run(BATCH_SIZE, EMBED_DIM, TEMPERATURE, INPUT_DIM, HIDDEN, LR, MOMENTUM, WEIGHT_DECAY, IMG):  # pass your own sizes and settings
+<p>This snippet runs one SimCLR training step. Both views pass through the encoder <var>\(f\)</var> and then the head <var>\(g\)</var>, and the loss reads only <var>\(z\)</var>. <var>\(D\)</var> is the size of each embedding, the number of values in one <var>\(z\)</var>.</p>
+<pre class="cs" data-cs="7-21,22-26,27-35,36-37"><code class="language-python">def run(n, d, tau, lr):
     import torch
     import torch.nn as nn
-    import torch.nn.functional as F
+    from torch.nn import (
+        functional as F)
 
-    N, D, TAU = BATCH_SIZE, EMBED_DIM, TEMPERATURE
-    f = nn.Sequential(nn.Flatten(), nn.Linear(INPUT_DIM, HIDDEN), nn.ReLU())
-    g = nn.Sequential(nn.Linear(HIDDEN, HIDDEN), nn.ReLU(), nn.Linear(HIDDEN, D))
-    params = list(f.parameters()) + list(g.parameters())
-    opt = torch.optim.SGD(params, lr=LR, momentum=MOMENTUM, weight_decay=WEIGHT_DECAY)
-
-    x1, x2 = torch.rand(N, 3, IMG, IMG), torch.rand(N, 3, IMG, IMG)
-    z = F.normalize(g(f(torch.cat([x1, x2]))), dim=1)   # [2N, D]
-    s = z @ z.T / TAU
-    s = s.masked_fill(torch.eye(2 * N, dtype=torch.bool), -torch.inf)
-    t = torch.arange(2 * N).roll(N)
-    loss = F.cross_entropy(s, t)
+    f = nn.Sequential(
+        nn.Flatten(),
+        nn.Linear(48, 32),
+        nn.ReLU())
+    g = nn.Sequential(
+        nn.Linear(32, 32),
+        nn.ReLU(),
+        nn.Linear(32, d))
+    params = list(
+        f.parameters())
+    params += list(
+        g.parameters())
+    opt = torch.optim.SGD(
+        params, lr=lr,
+        momentum=0.9)
+    x1 = torch.rand(n,3,4,4)
+    x2 = torch.rand(n,3,4,4)
+    both = torch.cat([x1, x2])
+    z = F.normalize(
+        g(f(both)), dim=1)
+    s = z @ z.T / tau
+    eye = torch.eye(2 * n)
+    s = s.masked_fill(
+        eye.bool(),
+        -torch.inf)
+    t = torch.arange(2 * n)
+    t = t.roll(n)
+    loss = F.cross_entropy(
+        s, t)
     opt.zero_grad()
     loss.backward()
-    opt.step()</code></pre>
+    opt.step()
+    return z, t
+
+z, t = run(4, 8, 0.1, 0.01)
+print(z.shape)
+print(t.tolist())
+# torch.Size([8, 8])
+# [4, 5, 6, 7, 0, 1, 2, 3]</code></pre>
 <ol class="cs-notes">
-  <li><span class="cs-n">1</span>Encoder <var>\(f\)</var>, head <var>\(g\)</var> and one optimizer for both, the two boxes of <a href="#simclrWalk">Figure 1</a> step 2; SimCLR&#8217;s optimizer LARS, which sets a separate step size for each layer from the size of that layer&#8217;s weights, is not in PyTorch, so SGD stands in.</li>
-  <li><span class="cs-n">2</span>Both views through <var>\(f\)</var> then <var>\(g\)</var>, giving unit-length <var>\(z\)</var>, <a href="#simclrWalk">Figure 1</a> steps 1 and 2.</li>
-  <li><span class="cs-n">3</span>NT-Xent on all 2<var>\(N\)</var> views, <a href="contrastive-learning.html#infonce">the InfoNCE page, Section 2</a> eq lines 1 to 4.</li>
-  <li><span class="cs-n">4</span>One gradient step on <var>\(f\)</var> and <var>\(g\)</var>, <a href="#simclrWalk">Figure 1</a> step 5.</li>
+  <li><span class="cs-n">1</span>Encoder <var>\(f\)</var>, head <var>\(g\)</var> and one optimizer for both. SimCLR trains with LARS, layer-wise adaptive rate scaling, which sets a separate step size for each layer from the size of that layer&#8217;s weights (You et al., 2017); the snippet uses SGD, stochastic gradient descent, which PyTorch provides&nbsp;directly.</li>
+  <li><span class="cs-n">2</span>Both views through <var>\(f\)</var> then <var>\(g\)</var>, giving unit-length <var>\(z\)</var> with one row per view. The two random tensors stand in for edited views, so they are not a real positive pair.</li>
+  <li><span class="cs-n">3</span>NT-Xent on all <var>\(2N\)</var> views: every pair is scored, each view&#8217;s own score is masked out, the positive index <var>\(t\)</var> names the other view of the same image, and cross entropy turns the scores into shares and punishes a small positive share. The printed <var>\(t\)</var> shows each row pointing at its&nbsp;pair.</li>
+  <li><span class="cs-n">4</span>One gradient step on <var>\(f\)</var> and <var>\(g\)</var> together, pulling positives closer and pushing negatives apart.</li>
 </ol>
 
-  
+  <p>One trap to avoid: BatchNorm, which normalizes each feature with its batch&#8217;s mean and variance (Ioffe and Szegedy, 2015), must pool those statistics across all devices. With per-device statistics, a positive pair on one device can leak its match through the shared statistics and the task gets easier than it should; pooling across devices, called Global BN in the SimCLR recipe, closes that leak (Chen et al., 2020).</p>
 
-  <p>One trap to avoid: BatchNorm, which normalizes each feature with its batch&#8217;s mean and variance, must use statistics from all devices (Global BN pools the statistics across all devices).</p>
-  <table class="datatable knobs">
-    <thead><tr><th>Knob, default</th><th>Raise it</th><th>Lower it</th></tr></thead>
-    <tbody>
-      <tr><td><var>\(\tau\)</var> divides every score <var>\(s_{i,k}\)</var>; 0.1 SimCLR</td><td>shares flatten; very high, every negative is pushed about equally</td><td>the push gathers on the closest negatives; near 0, only the single closest</td></tr>
-      <tr><td><var>\(N\)</var>, the batch, gives each view <var>\(2N - 2\)</var> negatives in <var>\(C\)</var>; 4096 SimCLR</td><td>more negatives, a higher bound log <var>\(M\)</var>, better accuracy, more memory</td><td>fewer negatives and lower accuracy; at <var>\(N = 1\)</var> there are none</td></tr>
-      <tr><td><var>\(D\)</var>, the size of <var>\(z\)</var>; 128 SimCLR</td><td colspan="2">results stay similar at any size; probe <var>\(h\)</var> either way</td></tr>
-    </tbody>
-  </table>
+  <p>The temperature <var>\(\tau\)</var> divides every score. At a batch of 4,096, <var>\(\tau = 0.1\)</var> reached 64.4% probe accuracy against 60.7% at <var>\(\tau = 0.5\)</var> in the SimCLR ablation (Chen et al., 2020). Raise <var>\(\tau\)</var> and the shares flatten, so very high, every negative is pushed about equally. Lower <var>\(\tau\)</var> and the push gathers on the closest negatives, so near 0, only the single closest negative&nbsp;matters.</p>
+
+  <p>The batch <var>\(N\)</var> gives each view <var>\(2N - 2\)</var> negatives. SimCLR trained at <var>\(N = 4096\)</var> for 100 epochs in its default recipe (Chen et al., 2020). Raise <var>\(N\)</var> and each view gets more negatives and a higher bound, log <var>\(M\)</var>, with better accuracy and more memory; at <var>\(N = 8192\)</var> each positive pair has 16,382 negatives. Lower <var>\(N\)</var> and there are fewer negatives and lower accuracy; at <var>\(N = 1\)</var> there are none.</p>
+
+  <p>The size <var>\(D\)</var> of <var>\(z\)</var> is 128 in the SimCLR recipe (Chen et al., 2020). Raise <var>\(D\)</var> and the probe results stay similar, because the head can still drop what the loss ignores. Lower <var>\(D\)</var> and the results also stay similar across the sizes tried; either way, probe <var>\(h\)</var>, not <var>\(z\)</var>.</p>
 
 
-  <h2 id="when-simclr"><span class="secnum">6</span> When to use SimCLR, and what MoCo fixes</h2>
+  <h2 id="when-simclr"><span class="secnum">6</span> When to use SimCLR, and when the batch cannot grow</h2>
 
-  <p>Use SimCLR when a big batch fits in memory and the augmentation recipe is the lever to tune. When the batch cannot grow, the queue is the fix: <a href="moco.html">MoCo</a> keeps a queue of past keys instead of a giant batch, and it is the next page.</p>
+  <p>Use SimCLR when a big batch fits in memory and the augmentation recipe is the lever to tune. When the batch cannot grow, the queue is the fix: <a href="moco.html">MoCo</a>, Momentum Contrast, keeps a queue of 65,536 past keys, encoded by a slowly moving copy of the encoder, so the negatives come from the queue instead of a giant batch (He et al., 2020).</p>
 
   <h2 id="references"><span class="secnum">7</span> References</h2>
 
   <ul class="reflist">
-    <li>Chen, T., et al. (2020). A Simple Framework for Contrastive Learning of Visual Representations. ICML 2020. <a href="https://arxiv.org/abs/2002.05709">arXiv:2002.05709</a>.</li>
-    <li>van den Oord, A., et al. (2018). Representation Learning with Contrastive Predictive Coding. Preprint. <a href="https://arxiv.org/abs/1807.03748">arXiv:1807.03748</a> (the loss, <a href="contrastive-learning.html#infonce">InfoNCE</a>).</li>
+    <li>Chen, T., Kornblith, S., Norouzi, M. and Hinton, G. (2020). A Simple Framework for Contrastive Learning of Visual Representations. ICML 2020. <a href="https://arxiv.org/abs/2002.05709">arXiv:2002.05709</a>. The SimCLR recipe and values used here: probe accuracy 69.3% for a standard ResNet-50 and 76.5% for the wider model, 85.8% top-5 fine-tuned on 1% of labels, the augmentation bars, the temperature ablation, batch 4,096, embedding size 128, and Global BN.</li>
+    <li>He, K., Fan, H., Wu, Y., Xie, S. and Girshick, R. (2020). Momentum Contrast for Unsupervised Visual Representation Learning. CVPR 2020. <a href="https://arxiv.org/abs/1911.05722">arXiv:1911.05722</a>. The queue of 65,536 keys behind MoCo.</li>
+    <li>He, K., Zhang, X., Ren, S. and Sun, J. (2016). Deep Residual Learning for Image Recognition. CVPR 2016. <a href="https://arxiv.org/abs/1512.03385">arXiv:1512.03385</a>. The ResNet encoder.</li>
+    <li>Russakovsky, O., et al. (2015). ImageNet Large Scale Visual Recognition Challenge. International Journal of Computer Vision. <a href="https://arxiv.org/abs/1409.0575">arXiv:1409.0575</a>. The ImageNet dataset.</li>
+    <li>You, Y., Gitman, I. and Ginsburg, B. (2017). Large Batch Training of Convolutional Networks. <a href="https://arxiv.org/abs/1708.03888">arXiv:1708.03888</a>. The LARS optimizer.</li>
+    <li>Ioffe, S. and Szegedy, C. (2015). Batch Normalization: Accelerating Deep Network Training by Reducing Internal Covariate Shift. ICML 2015. <a href="https://arxiv.org/abs/1502.03167">arXiv:1502.03167</a>. BatchNorm.</li>
   </ul>
 
             <script>

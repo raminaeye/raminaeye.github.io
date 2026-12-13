@@ -747,7 +747,7 @@ var:has(.katex){font-style:normal}
 .mtd-svg .mtd-err-lab { fill: #5b2c6f; }
 </style>
   <script src="site-math.js" defer></script>
-</head>
+<style>@media (max-width:480px){pre code{font-size:.8em;white-space:pre-wrap;overflow-wrap:anywhere}.demo .eq-card{margin:.6rem auto;padding:.6rem .7rem}.demo .eq-line{font-size:1.05rem;line-height:1.5;padding:.2rem .3rem}.demo .eq-why{font-size:.92rem;line-height:1.45}.demo .eq-legend{display:none}.demo svg{max-height:340px}}</style></head>
 <body>
         <nav class="topnav" aria-label="Site">
     <div class="nav-inner">
@@ -830,7 +830,8 @@ var:has(.katex){font-style:normal}
         <div class="eq-line eq-active" data-eqline="0">\(\displaystyle \text{gap} = E_{\text{test}} - E_{\text{train}}\)</div>
         <div class="eq-why eq-active" data-eqline="0">Training error is measured on data the model fit, test error on data it never saw. A wide gap, low training error with high test error, means the model learned the sample instead of the signal, so more data or regularization helps. A small gap with both errors high points at the model or the training instead.</div>
       </div>
-    <p>The fixes are more data, <a href="regularization.html">regularization or augmentation</a>.</p>
+    <p>Concretely, training error 2 percent with test error 12 percent is a 10 point gap, and the model memorized the sample. Training error 11 percent with test error 12 percent is a 1 point gap, and the model or the training is the problem, not the sample size.</p>
+   <p>The fixes are more data, <a href="regularization.html">regularization or augmentation</a>.</p>
 
     <h2 class="subhead" id="optimization-error"><span class="secnum">3</span> Optimization error</h2>
     <p>Training can still miss the best weights: it stops in a <a href="gradient-descent.html">local minimum</a> or moves very slowly near a saddle point, a flat point that is not a minimum.</p>
@@ -980,10 +981,11 @@ var:has(.katex){font-style:normal}
 <pre class="cs" data-cs="3-6,7-9,10-12,13-14"><code class="language-python">import sklearn.model_selection
 from sklearn import datasets, tree
 moons = datasets.make_moons
-X, y = moons(n_points, noise=noise_level)
+X, y = moons(300, noise=0.25,
+             random_state=0)
 dt = tree.DecisionTreeClassifier
 clf = dt()
-depths = depth_grid
+depths = [1, 2, 3, 5, 8, None]
 grid = dict(param_range=depths)
 grid["param_name"] = "max_depth"
 ms = sklearn.model_selection
@@ -1008,7 +1010,7 @@ err_d = 1 - te_d.mean(axis=1)</code></pre>
 </ol>
 
     <p>The irreducible-error check passes only when the last capacity step, the last data step and the train-to-test gap all stay under <code>tol</code>, so it tests that the curves stopped falling, not that they are small; a smaller <code>tol</code> demands flatter curves.</p>
-<pre class="cs" data-cs="1,3-5,6-7"><code class="language-python">tol = tolerance  # a small share
+<pre class="cs" data-cs="1,3-5,6-7"><code class="language-python">tol = 0.01  # a small share
 # each curve's last drop
 d_cap = -np.diff(tr_err)[-1]
 d_data = -np.diff(err_d)[-1]
@@ -1024,8 +1026,8 @@ at_floor = worst &lt; tol</code></pre>
     <p>A wearable model is trained on recordings from a group of people and used by others. A random split puts the same person in training and test, so <em>the test score looks better than it will on a new person</em>. Hold out whole people instead, one per fold (<code>LeaveOneGroupOut</code>); the worst per-person score shows how a new person may fare. The code reads the rows as people with several rows each.</p>
     <p>It costs one full training run per held-out person, once, when choosing or checking a model.</p>
     <pre class="cs" data-cs="2-3,4-5,6-8"><code class="language-python"># person id per row
-ids = np.arange(n_people)
-groups = np.repeat(ids, rows_per_person)
+ids = np.arange(10)
+groups = np.repeat(ids, 30)
 logo = ms.LeaveOneGroupOut()
 cv = logo.split(X, y, groups)
 cvs = ms.cross_val_score
@@ -1049,13 +1051,13 @@ print(acc.min(), acc.mean())</code></pre>
 
 
 <h2 id="in-practice"><span class="secnum">7</span> Diagnosing errors on a real project</h2>
-    <p>On a real project the curves and the per-person test combine into one learning curve whose folds hold out whole people, with preprocessing refit inside each training fold. It reuses <code>clf</code>, <var>\(X\)</var>, <var>\(y\)</var>, <code>lc</code> and <code>groups</code> from <a href="#bias-variance">Section 5</a> and <a href="#generalization">Section 6</a>.</p>
+    <p>On a real project the curves and the per-person test combine into one learning curve whose folds hold out whole people, with preprocessing refit inside each training fold. It reuses the decision tree, the two-moons data, the learning curve call and the person groups from the listings just before.</p>
 <pre class="cs" data-cs="4-5,6-7,8-11"><code class="language-python">import sklearn.pipeline as pl
 import sklearn.preprocessing as pp
 # refit on each training fold
 sc = pp.StandardScaler()
 pipe = pl.make_pipeline(sc, clf)
-gkf = ms.GroupKFold(n_folds)
+gkf = ms.GroupKFold(5)
 cv = gkf.split(X, y, groups)
 res = lc(pipe, X, y, cv=cv)
 n, tr, te = res

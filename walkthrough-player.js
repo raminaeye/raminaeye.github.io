@@ -147,8 +147,12 @@
     '.wt-bar-main{display:flex;flex-wrap:nowrap;gap:.4rem .6rem;align-items:center;min-width:0}' +
     '.wt-bar-main button{flex:none}' +
     '.wt-bar-mid{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:.2rem;justify-content:center}' +
-    '.wt-bar-track{height:6px;background:#aeb9c2;border-radius:2px;overflow:hidden}' +
-    '.wt-bar-trackfill{display:block;height:100%;width:0%;background:#1f618d}' +
+    '.wt-bar-track{position:relative;height:18px;cursor:pointer;touch-action:none;border-radius:2px}' +
+    '.wt-bar-track::before{content:"";position:absolute;left:0;right:0;top:6px;height:6px;background:#aeb9c2;border-radius:2px}' +
+    '.wt-bar-trackfill{display:block;position:absolute;left:0;top:6px;height:6px;width:0%;background:#1f618d;border-radius:2px}' +
+    '.wt-bar-track:focus-visible{outline:2px solid #1f618d;outline-offset:2px}' +
+    '.wt-bar-scrubtime{display:none;font-size:.8rem;color:#1f618d;text-align:right;font-variant-numeric:tabular-nums}' +
+    '.wt-bar-scrubtime.wt-on{display:block}' +
     '.wt-bar-msg{padding:.2rem 0}' +
     '.wt-bar-save{font-size:.8rem;color:#1f618d;padding:.1rem 0 0}' +
     '.wt-bar.wt-min .wt-bar-save{display:none}' +
@@ -4688,8 +4692,100 @@
     if (!state.barMidFill || !state.sidecar) return;
     var total = Math.max(1, state.sidecar.totalSeconds || 0);
     var frac = Math.max(0, Math.min(1, t / total));
-    state.barMidFill.style.width = (frac * 100).toFixed(1) + '%';
+    /* While the reader drags the track, the fill and the slider
+       value show the drag target, not the playhead; the playhead
+       takes them back on release. */
+    if (!state.scrubbing) {
+      state.barMidFill.style.width = (frac * 100).toFixed(1) + '%';
+      if (state.barTrack) {
+        state.barTrack.setAttribute('aria-valuenow', String(Math.round(frac * 100)));
+        state.barTrack.setAttribute('aria-valuetext', fmt(t) + ' of ' + fmt(total));
+      }
+    }
     markCurrentChapter(t);
+  }
+
+  /* F-1372: the progress track scrubs. Tap seeks, drag previews
+     the target time and fill, release seeks. The seek lands like
+     a chapter tap: following on, marker moved at once with an
+     instant scroll, never a smooth transit. Play state is kept:
+     scrubbing while paused stays paused at the new time, so the
+     reader can line up a spot before pressing Play. */
+  function scrubTotal() {
+    return Math.max(1, (state.sidecar && state.sidecar.totalSeconds) || 0);
+  }
+  function scrubShow(frac) {
+    if (state.scrubHideTimer) { clearTimeout(state.scrubHideTimer); state.scrubHideTimer = null; }
+    var total = scrubTotal();
+    if (state.barMidFill) state.barMidFill.style.width = (frac * 100).toFixed(1) + '%';
+    if (state.barTrack) {
+      state.barTrack.setAttribute('aria-valuenow', String(Math.round(frac * 100)));
+      state.barTrack.setAttribute('aria-valuetext', fmt(frac * total) + ' of ' + fmt(total));
+    }
+    if (state.barScrubTime) {
+      state.barScrubTime.textContent = fmt(frac * total) + ' / ' + fmt(total);
+      state.barScrubTime.classList.add('wt-on');
+    }
+  }
+  function scrubHide() {
+    if (state.barScrubTime) state.barScrubTime.classList.remove('wt-on');
+  }
+  function scrubSeek(frac) {
+    if (!state.audio || !state.sidecar) return;
+    var total = scrubTotal();
+    var target = Math.max(0, Math.min(total - 0.25, frac * total));
+    state.tryIt = null;
+    state.following = true;
+    showRow3('none');
+    state.audio.currentTime = target;
+    updateForTime(target, true);
+    savePosition();
+  }
+  function wireScrub(track) {
+    function fracAt(e) {
+      var r = track.getBoundingClientRect();
+      if (!r.width) return 0;
+      return Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
+    }
+    track.addEventListener('pointerdown', function (e) {
+      if (!state.audio || !state.sidecar) return;
+      e.preventDefault();
+      state.scrubbing = true;
+      state.scrubFrac = fracAt(e);
+      try { track.setPointerCapture(e.pointerId); } catch (err) { /* mouse still tracks */ }
+      scrubShow(state.scrubFrac);
+    });
+    track.addEventListener('pointermove', function (e) {
+      if (!state.scrubbing) return;
+      state.scrubFrac = fracAt(e);
+      scrubShow(state.scrubFrac);
+    });
+    function endScrub(commit) {
+      if (!state.scrubbing) return;
+      state.scrubbing = false;
+      scrubHide();
+      if (commit) scrubSeek(state.scrubFrac || 0);
+      else if (state.audio) updateChapterDisplay(state.audio.currentTime);
+    }
+    track.addEventListener('pointerup', function () { endScrub(true); });
+    track.addEventListener('pointercancel', function () { endScrub(false); });
+    track.addEventListener('keydown', function (e) {
+      if (!state.audio || !state.sidecar) return;
+      var total = scrubTotal();
+      var step = e.shiftKey ? 60 : 10;
+      var target = null;
+      if (e.key === 'ArrowRight' || e.key === 'ArrowUp') target = state.audio.currentTime + step;
+      else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') target = state.audio.currentTime - step;
+      else if (e.key === 'PageUp') target = state.audio.currentTime + 60;
+      else if (e.key === 'PageDown') target = state.audio.currentTime - 60;
+      else if (e.key === 'Home') target = 0;
+      else if (e.key === 'End') target = total - 0.25;
+      if (target === null) return;
+      e.preventDefault();
+      scrubSeek(Math.max(0, Math.min(1, target / total)));
+      scrubShow(Math.max(0, Math.min(1, target / total)));
+      state.scrubHideTimer = setTimeout(scrubHide, 1200);
+    });
   }
 
   /* ---------- bottom bar ---------- */
@@ -4741,11 +4837,21 @@
     mid.className = 'wt-bar-mid';
     var track = document.createElement('div');
     track.className = 'wt-bar-track';
-    track.setAttribute('aria-hidden', 'true');
+    track.setAttribute('role', 'slider');
+    track.setAttribute('tabindex', '0');
+    track.setAttribute('aria-label', 'Seek');
+    track.setAttribute('aria-valuemin', '0');
+    track.setAttribute('aria-valuemax', '100');
+    track.setAttribute('aria-valuenow', '0');
     var fill = document.createElement('div');
     fill.className = 'wt-bar-trackfill';
     track.appendChild(fill);
+    var scrubTime = document.createElement('span');
+    scrubTime.className = 'wt-bar-scrubtime';
+    scrubTime.setAttribute('aria-hidden', 'true');
+    mid.appendChild(scrubTime);
     mid.appendChild(track);
+    wireScrub(track);
     var elem = document.createElement('span');
     elem.className = 'wt-bar-elem';
     var speedSel = document.createElement('select');
@@ -4836,6 +4942,7 @@
       while (n && n !== bar) {
         var tag = n.tagName;
         if (tag === 'BUTTON' || tag === 'SELECT' || tag === 'INPUT' || tag === 'A') return;
+        if (n.classList && n.classList.contains('wt-bar-track')) return;
         n = n.parentNode;
       }
       state.following = true;
@@ -4852,6 +4959,8 @@
     state.barSave = barSave;
     state.barMid = mid;
     state.barMidFill = fill;
+    state.barTrack = track;
+    state.barScrubTime = scrubTime;
     if (!state.saveListenersAdded) {
       state.saveListenersAdded = true;
       window.addEventListener('online', refreshSaveLine);

@@ -633,6 +633,10 @@ var .katex,p .katex,li .katex,td .katex,th .katex,figcaption .katex,.eq-why .kat
 var:has(.katex){font-style:normal}
 .katex-display{margin:.6rem 0;overflow-x:auto;overflow-y:hidden}
 /* MATH-END */
+/* diffusion fixwave 2: stepper card sits after the demo; non-active rows hidden, never dimmed */
+#dfEqJump .eq-line:not(.eq-active),#dfEqJump .eq-why:not(.eq-active){display:none;visibility:hidden}
+#dfEqJump .eq-line.eq-active,#dfEqJump .eq-why.eq-active{opacity:1;visibility:visible}
+@media (max-width:480px){#dfWt .tool-svg{max-width:300px}#dfWt .readout{min-height:0}}
 </style>
 
 <style>
@@ -904,7 +908,6 @@ table td,table th{overflow-wrap:anywhere}
   <a class="prereq-chip" href="gaussian.html#bell" title="The Gaussian Distribution, section 2" aria-label="Gaussian, taught in The Gaussian Distribution, section 2">Gaussian</a>
   <a class="prereq-chip" href="gaussian.html#multivariate" title="The Gaussian Distribution, section 7" aria-label="Multivariate Gaussian, taught in The Gaussian Distribution, section 7">Gaussian vector</a>
   <a class="prereq-chip" href="wiener-filter.html#gain" title="The Wiener Filter, section 1" aria-label="Signal-to-noise ratio, taught in The Wiener Filter, section 1">Signal-to-noise ratio</a>
-  <a class="prereq-chip" href="gan-training.html#mode-collapse" title="Training GANs: Mode Collapse, WGAN and the Move to Diffusion, section 2" aria-label="Mode collapse, taught in Training GANs: Mode Collapse, WGAN and the Move to Diffusion, section 2">Mode collapse</a>
 </nav>
 
   <p class="tabs-label">On this page</p>
@@ -919,7 +922,7 @@ table td,table th{overflow-wrap:anywhere}
     <a class="tab-chip" href="#references"><span class="secnum">8</span> References</a>
   </div>
 
-  <p>Start from a real image and add a little Gaussian noise many times until only noise is left. That direction needs no learning. A network then learns to undo one small step. To generate, start from pure noise and undo step after step. This is how Stable Diffusion and DALL-E 2 make images and DiffWave, a speech synthesizer, makes audio, the diffusion branch of <a href="generative-models.html#families">the map on Generative Models</a>. Where a generative adversarial network (GAN) trains two networks in a game (<a href="gan-training.html#why-diffusion">Training GANs, section&nbsp;8</a>), diffusion trains one network with a plain regression loss, a loss that scores how far a predicted number sits from its target, and pays for it with many steps at sampling time, the time spent generating one image by running the network step after step. This page covers the noising direction and its schedule. <a href="diffusion-training.html">Training a Diffusion Model</a> learns to undo it, <a href="diffusion-sampling.html">Faster Diffusion Sampling</a> generates with fewer steps, and <a href="diffusion-guidance.html">Guided and Latent Diffusion</a> steers it with a label or a prompt.</p>
+  <p>Start from a real image and add a little Gaussian noise, bell-shaped random noise whose values cluster near the centre, many times until only noise is left. That direction needs no learning. A network then learns to undo one small step. To generate, start from pure noise and undo step after step. This is how Stable Diffusion and DALL-E 2, two image generators, make images and DiffWave, a speech synthesizer, makes audio, the diffusion branch of <a href="generative-models.html#families">the map on Generative Models</a>. Where a generative adversarial network (GAN) trains two networks in a game (<a href="gan-training.html#why-diffusion">Training GANs, section&nbsp;8</a>), diffusion trains one network with a plain regression loss, a loss that scores how far a predicted number sits from its target, and pays for it with many steps at sampling time, the time spent generating one image by running the network step after step. This page covers the noising direction and its schedule, the list of how much noise each step adds. <a href="diffusion-training.html">Training a Diffusion Model</a> learns to undo it, <a href="diffusion-sampling.html">Faster Diffusion Sampling</a> generates with fewer steps, and <a href="diffusion-guidance.html">Guided and Latent Diffusion</a> steers it with a label or a prompt and can run it in a latent space, a smaller compressed stand-in for the image.</p>
 
   <h2 id="big-picture"><span class="secnum">1</span> The forward and reverse processes</h2>
   <nav class="prereq-sec" aria-label="Builds on">
@@ -979,10 +982,11 @@ table td,table th{overflow-wrap:anywhere}
 <figcaption class="caption"><span class="fignum">Figure 2.</span> Each step is tiny, which is why there are 1,000 of them. The noise standard deviation, the typical size of the noise added, grows as <var>\(\beta\)</var> grows.</figcaption></figure>
 
   <div class="eq-card" id="dfEqStep">
-<div class="eq-what">Shrink the pixel slightly, then add a little fresh noise. Line 1 says it as a distribution, a rule for where the pixel can land and how often, and line 2 as one draw, one random sample from that rule.</div>
+<div class="eq-what">Shrink the pixel slightly, then add a little fresh noise. The first part says it as a distribution, a rule for where the pixel can land and how often, and the last row as one draw, one random sample from that rule.</div>
 <div class="eq-line eq-active" data-eqline="0">\(\displaystyle q(x_{t} | x_{t-1}) =\)</div>
-<div class="eq-line eq-cont eq-active" data-eqline="0">\(\displaystyle N(\htmlClass{eqt}{\htmlData{k=real}{\htmlStyle{color:#2471a3}{\sqrt{1 - \beta _{t}}\cdot x_{t-1}}}}, \htmlClass{eqt}{\htmlData{k=fake}{\htmlStyle{color:#a04000}{\beta _{t}\cdot I}}})\)</div>
-<div class="eq-why eq-active" data-eqline="0">N(mean, variance) is the Gaussian, so <var>\(q\)</var> says where <var>\(x_{t}\)</var> can land. <span class="eqt" data-k="real"><var>\(\sqrt{1 - \beta_{t}}\)</var></span> is the shrink, the mean of that Gaussian. <span class="eqt" data-k="fake"><var>\(\beta _{t}\)</var></span> is the variance of the noise added at step <var>\(t\)</var>, and the list of all <var>\(\beta _{t}\)</var> is the <strong>schedule</strong>. <var>\(I\)</var>, the identity matrix, says every pixel gets its own independent noise. <var>\(q\)</var> is the fixed noising process with no weights. <var>\(x_{t}\)</var> is the pixel after step <var>\(t\)</var> and <var>\(x_{t-1}\)</var> the one before; the bar reads &#8220;given&#8221;. Scaling by <var>\(\sqrt{1 - \beta}\)</var> and adding variance <var>\(\beta\)</var> keeps a unit-spread pixel, one whose values scatter with spread 1, at spread 1 (the line under <a href="#fig-2">Figure&nbsp;2</a>), by the variance rules on <a href="gaussian.html#scale-add">The Gaussian Distribution, section&nbsp;3</a>. Pixels in [&#8722;1, 1] have a spread, a typical distance from their centre, below 1, and the shrink still pulls them toward N(0, 1).</div>
+<div class="eq-line eq-cont eq-active" data-eqline="0">\(\displaystyle N(\htmlClass{eqt}{\htmlData{k=real}{\htmlStyle{color:#2471a3}{\sqrt{1 - \beta _{t}}\cdot x_{t-1}}}},\)</div>
+<div class="eq-line eq-cont eq-active" data-eqline="0">\(\displaystyle \htmlClass{eqt}{\htmlData{k=fake}{\htmlStyle{color:#a04000}{\beta _{t}\cdot I}}})\)</div>
+<div class="eq-why eq-active" data-eqline="0">N(mean, variance) is the Gaussian, so <var>\(q\)</var> says where <var>\(x_{t}\)</var> can land. <span class="eqt" data-k="real"><var>\(\sqrt{1 - \beta_{t}}\)</var></span> is the shrink, so the mean of that Gaussian is the shrink times <var>\(x_{t-1}\)</var>. <span class="eqt" data-k="fake"><var>\(\beta _{t}\)</var></span> is the variance of the noise added at step <var>\(t\)</var>, and the list of all <var>\(\beta _{t}\)</var> is the <strong>schedule</strong>. <var>\(I\)</var>, the identity matrix, says every pixel gets its own independent noise. <var>\(q\)</var> is the fixed noising process with no weights. <var>\(x_{t}\)</var> is the pixel after step <var>\(t\)</var> and <var>\(x_{t-1}\)</var> the one before; the bar reads &#8220;given&#8221;. Scaling by <var>\(\sqrt{1 - \beta}\)</var> and adding variance <var>\(\beta\)</var> keeps a unit-spread pixel, one whose values scatter with spread 1, at spread 1 (the line under <a href="#fig-2">Figure&nbsp;2</a>), by the variance rules on <a href="gaussian.html#scale-add">The Gaussian Distribution, section&nbsp;3</a>. Pixels in [&#8722;1, 1] have a spread, a typical distance from their centre, below 1, and the shrink still pulls them toward N(0, 1).</div>
 <div class="eq-line eq-active" data-eqline="1">\(\displaystyle x_{t} = \htmlClass{eqt}{\htmlData{k=real}{\htmlStyle{color:#2471a3}{\sqrt{1 - \beta _{t}}\cdot x_{t-1}}}} + \htmlClass{eqt}{\htmlData{k=fake}{\htmlStyle{color:#a04000}{\sqrt{\beta _{t}}\cdot \varepsilon}}}\)</div>
 <div class="eq-why eq-active" data-eqline="1"><var>\(\varepsilon\)</var> is the noise that was added, one draw from N(0, <var>\(I\)</var>), so the noisy pixel is the shrunk pixel plus <span class="eqt" data-k="fake"><var>\(\sqrt{\beta_{t}} \cdot \varepsilon\)</var></span>, and <var>\(\sqrt{\beta _{t}}\)</var> is the noise&#8217;s standard deviation (the first row of <a href="#fig-2">Figure&nbsp;2</a>).</div>
 <div class="eq-what eq-link">This is the only step defined by hand; every later formula on this page follows from it. The same &#8220;independent noise powers add&#8221; rule is on <a href="spectral-subtraction.html#noise-adds">Spectral Subtraction for Denoising, section&nbsp;1</a>.</div>
@@ -1097,17 +1101,19 @@ table td,table th{overflow-wrap:anywhere}
 <text x="246" y="128" class="ts mid">nearly all</text>
 <text x="322" y="128" class="tb mid">very noisy</text>
 <text x="30" y="154" class="ts mid">1000</text>
-<text x="98" y="154" class="ts mid">almost none</text>
-<text x="170" y="154" class="ts mid">almost none</text>
+<text x="98" y="154" class="ts mid">near none</text>
+<text x="170" y="154" class="ts mid">near none</text>
 <text x="238" y="154" class="ts mid">near all</text>
 <text x="316" y="154" class="tb mid">mostly noise</text>
 <line x1="8" y1="164" x2="352" y2="164" class="grid"/>
 </svg>
 <figcaption class="caption"><span class="fignum">Figure 5.</span> Read each row across: the step, then <var>\(\bar\alpha_{t}\)</var>, the share of the clean pixel&#8217;s variance left, then the signal weight and the noise weight that multiply the clean pixel and the noise, then <var>\(x_{t}\)</var>, the noisy pixel that comes out. Illustrative inputs, real DDPM schedule.</figcaption></figure>
 
+  <p>After <var>\(t\)</var> steps the pixel is a weighted mix of the original and one fresh noise draw, with weights fixed by the schedule. Step through it:</p>
+
   <div class="demo" id="dfWt">
     <div class="demo-controls"><div class="seg"><button type="button" id="dfWtBack">Back</button><button type="button" id="dfWtNext">Next</button></div> <span class="wt-count" id="dfWtCount">Step 1 of 4</span></div>
-    <svg class="mtd-svg tool-svg" id="dfWtSvg" viewBox="0 0 360 244" style="max-width:460px" role="img" aria-label="A handwritten 7 with one bright pixel circled. Beside it three boxes: a step t, the alpha-bar at that step from the schedule, and one noise draw epsilon. Below, the mix of the kept pixel and the scaled noise gives the noised pixel">
+    <svg class="mtd-svg tool-svg" id="dfWtSvg" viewBox="0 0 360 244" style="max-width:460px" role="img" aria-label="A handwritten 7 with one bright pixel circled. Beside it one box: a step t to pick.">
 <text x="8" y="16" class="tm">Illustrative inputs, real DDPM schedule.</text>
 <image href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAAAAABXZoBIAAABO0lEQVR42o1SvUrDYBQ9309NEEkUSqMOpYO1FhQXQV2KD+Ab6Nv4BK4OfQ/dQ6l0kw46RITSQWotWFpNvuQ6JG1+Ld7p8J17z3fu4QIriuUAKEcKBh6iwKcMqVcrPIL+YOimtLXWGy3r5UxGfRwABK9V49Z6SxchkgCg1MPNzhwAeOlyF45HKdNiwzQMwzDMWpcm+wuXMnLxHX7CN4/RHyNNQkULNTXYrlAJQ7G6fg50f6ggLAZm9ejrQGRlAWiVQNUP8TwNcnNCv3KGgynR7FoXWVKa7SihtrmQWzaRNyp/ji3g/vbVzxta2yqfuNTZ01BgyJuxRgn2KH5J7Em+dgp05qr4Kio9mjRY4SS41UT/A4WkkEfrsF1RSDL9IhNs0hDbxvuTSiyZTMpzvLtH768jlqa24sKlwL/rFw+LazWg0ZC7AAAAAElFTkSuQmCC" x="8" y="28" width="112" height="112" class="pix"/><rect x="8" y="28" width="112" height="112" class="frame"/>
 <circle cx="58" cy="82" r="7" class="trk-c"/>
@@ -1117,10 +1123,11 @@ table td,table th{overflow-wrap:anywhere}
 <g class="wt-part" data-part="eps"><rect x="138" y="122" width="214" height="44" rx="6" class="box"/><text x="148" y="141" class="tb"><tspan class="mvar">ε</tspan></text><text x="148" y="159" class="tm">one noise draw</text></g>
 <g class="wt-part" data-part="mix"><rect x="8" y="176" width="344" height="58" rx="6" class="box-o"/><text x="18" y="200" class="tb">√ᾱ<tspan class="wsub" dy="3" font-size="0.72em">t</tspan><tspan dy="-3">​</tspan>·x<tspan class="wsub" dy="3" font-size="0.72em">0</tspan><tspan dy="-3">​</tspan> + √(1−ᾱ<tspan class="wsub" dy="3" font-size="0.72em">t</tspan><tspan dy="-3">​</tspan>)·ε = x<tspan class="wsub" dy="3" font-size="0.72em">t</tspan><tspan dy="-3">​</tspan></text><text x="18" y="222" class="ts">one mix gives <tspan class="mvar">x</tspan><tspan class="wsub" dy="3" font-size="0.72em">t</tspan><tspan dy="-3">​</tspan> for this pixel</text></g>
 </svg>
-    <p class="caption" id="fig-6"><span class="fignum">Figure 6.</span> One look-up and one mix give any step.</p>
+    <p class="caption" id="fig-6"><span class="fignum">Figure 6.</span> One look-up, one mix, any step.</p>
     <div class="readout" id="dfWtOut" aria-live="polite">Pick a step.</div>
+  </div>
+
     <div class="eq-card eq-round" id="dfEqJump">
-<div class="eq-what">After <var>\(t\)</var> steps the pixel is a weighted mix of the original and one fresh noise draw, with weights fixed by the schedule.</div>
 <div class="eq-line eq-active" data-eqline="0">\(\displaystyle \alpha _{t} = 1 - \beta _{t}\)</div>
 <div class="eq-line eq-cont eq-active" data-eqline="0">\(\displaystyle \bar\alpha_{t} = \alpha _{1}\cdot \alpha _{2}\cdot \dots \cdot \alpha _{t}\)</div>
 <div class="eq-why eq-active" data-eqline="0"><var>\(\alpha _{t}\)</var> is the fraction of variance kept at step <var>\(t\)</var>, so this line multiplies the kept fractions. <var>\(\bar\alpha_{t}\)</var>, read &#8220;alpha-bar&#8221;, is their product up to <var>\(t\)</var>, never a learning rate, so it shrinks toward 0 as <var>\(t\)</var> grows.</div>
@@ -1128,10 +1135,10 @@ table td,table th{overflow-wrap:anywhere}
 <div class="eq-line eq-cont eq-active" data-eqline="1">\(\displaystyle \begin{aligned} N(\htmlClass{eqt}{\htmlData{k=real}{\htmlStyle{color:#2471a3}{\sqrt{\bar\alpha_{t}}\cdot x_{0}}}}, \\ \quad \htmlClass{eqt}{\htmlData{k=fake}{\htmlStyle{color:#a04000}{(1 - \bar\alpha_{t})\cdot I}}}) \end{aligned}\)</div>
 <div class="eq-why eq-active" data-eqline="1"><span class="eqt" data-k="real"><var>\(\sqrt{\bar\alpha_{t}}\)</var></span> is how much of the clean pixel survives. <span class="eqt" data-k="fake"><var>\(\sqrt{1 - \bar\alpha_{t}}\)</var></span> is the noise weight. The two squared weights add to 1, so the pixel&#8217;s spread stays near 1.</div>
 <div class="eq-line eq-active" data-eqline="2">\(\displaystyle x_{t} = \htmlClass{eqt}{\htmlData{k=real}{\htmlStyle{color:#2471a3}{\sqrt{\bar\alpha_{t}}\cdot x_{0}}}} + \htmlClass{eqt}{\htmlData{k=fake}{\htmlStyle{color:#a04000}{\sqrt{1 - \bar\alpha_{t}}\cdot \varepsilon}}}\)</div>
-<div class="eq-why eq-active" data-eqline="2">Line 3 is line 2 written as a recipe: one clean pixel, one noise draw, one mix. At the last step, step <var>\(T\)</var> or 1000, almost none of the clean pixel survives and the noise weight is almost 1, so <var>\(x_{T}\)</var> is about N(0, <var>\(I\)</var>), as the last row of <a href="#fig-5">Figure&nbsp;5</a> shows; sampling starts there (<a href="diffusion-sampling.html#ancestral">Faster Diffusion Sampling, section&nbsp;1</a>).</div>
-<div class="eq-what eq-link">Line 2 is <a href="#dfEqStep">the noising step</a> of <a href="#one-step">Section&nbsp;2</a> applied <var>\(t\)</var> times. One draw is enough because the sum of independent Gaussians is a Gaussian (the variance rules on <a href="gaussian.html#scale-add">The Gaussian Distribution, section&nbsp;3</a>). <a href="diffusion-training.html#loss">Diffusion Training, section&nbsp;1</a> uses line 3 to build its input in one shot.</div>
+<div class="eq-why eq-active" data-eqline="2">The recipe row is the distribution row written as a recipe: one clean pixel, one noise draw, one mix. At the last step, step <var>\(T\)</var> or 1000, almost none of the clean pixel survives and the noise weight is almost 1, so <var>\(x_{T}\)</var> is about N(0, <var>\(I\)</var>), as the last row of <a href="#fig-5">Figure&nbsp;5</a> shows; sampling starts there (<a href="diffusion-sampling.html#ancestral">Faster Diffusion Sampling, section&nbsp;1</a>).</div>
 </div>
-  </div>
+
+  <p>The distribution row is <a href="#dfEqStep">the noising step</a> of <a href="#one-step">Section&nbsp;2</a> applied <var>\(t\)</var> times. One draw is enough because the sum of independent Gaussians is a Gaussian (the variance rules on <a href="gaussian.html#scale-add">The Gaussian Distribution, section&nbsp;3</a>). <a href="diffusion-training.html#loss">Diffusion Training, section&nbsp;1</a> uses the recipe row to build its input in one shot.</p>
 
   <h2 id="snr"><span class="secnum">4</span> Signal-to-noise ratio</h2>
   <nav class="prereq-sec" aria-label="Builds on">
@@ -1211,7 +1218,7 @@ table td,table th{overflow-wrap:anywhere}
 <div class="eq-why eq-active" data-eqline="0"><var>\(f\)</var> is the <var>\(\cos^{2}\)</var> curve. Dividing by <var>\(f(0)\)</var> makes <var>\(\bar\alpha_{0}\)</var>, the value before any noise, equal 1. <var>\(s\)</var> is a small offset that keeps <var>\(\beta\)</var> from being tiny near <var>\(t = 0\)</var>. <var>\(t\)</var> divided by <var>\(T\)</var> is the fraction of the way through, and the factor <var>\(\frac{\pi}{2}\)</var> turns it into a quarter turn, so <var>\(\cos^{2}\)</var> falls from 1 to 0.</div>
 <div class="eq-line eq-active" data-eqline="1">\(\displaystyle \beta _{t} = 1 - \frac{\bar\alpha_{t}}{\bar\alpha_{t-1}}\)</div>
 <div class="eq-line eq-cont eq-active" data-eqline="1">\(\displaystyle \text{clipped at } 0.999\)</div>
-<div class="eq-why eq-active" data-eqline="1">Line 2 turns the <var>\(\bar\alpha\)</var> curve back into per-step <var>\(\beta\)</var>, because <var>\(\bar\alpha_{t}\)</var> divided by <var>\(\bar\alpha_{t-1}\)</var> is <var>\(\alpha _{t}\)</var> (<a href="#jump">Section&nbsp;3</a>). <var>\(\beta\)</var> is capped at 0.999 so no step erases the whole pixel.</div>
+<div class="eq-why eq-active" data-eqline="1">The <var>\(\beta _{t}\)</var> row turns the <var>\(\bar\alpha\)</var> curve back into per-step <var>\(\beta\)</var>, because <var>\(\bar\alpha_{t}\)</var> divided by <var>\(\bar\alpha_{t-1}\)</var> is <var>\(\alpha _{t}\)</var> (<a href="#jump">Section&nbsp;3</a>). <var>\(\beta\)</var> is capped at 0.999 so no step erases the whole pixel.</div>
 <div class="eq-what eq-link">The cosine schedule replaces the linear <var>\(\beta\)</var> list of <a href="#one-step">Section&nbsp;2</a>; <a href="#dfEqJump">the jump</a> and <a href="#dfEqSNR">the schedule&#8217;s SNR</a> stay the same.</div>
 </div>
 
@@ -1224,7 +1231,7 @@ table td,table th{overflow-wrap:anywhere}
       <div class="seg" role="group" aria-label="Schedule"><span class="ctl">Schedule</span> <button type="button" id="dfLin" aria-pressed="false">linear</button><button type="button" id="dfCos" class="on" aria-pressed="true">cosine</button></div>
     </div>
     <svg class="tool-svg" id="dfToolSvg" viewBox="0 0 360 334" role="img" aria-label="Top: the handwritten 7 noised to step t with one fixed noise image. Bottom: alpha-bar against the step for the linear and cosine schedules, with a marker at t on each"></svg>
-    <p class="caption" id="fig-9"><span class="fignum">Figure 9.</span> Between the ends of the slider, cosine keeps more of the digit than linear at the same step. At step 0 both keep all of it, and by the last step cosine has fallen below linear, because its <var>\(\bar\alpha\)</var> reaches almost zero first.</p>
+    <p class="caption" id="fig-9"><span class="fignum">Figure 9.</span> From step 1 to step 995, cosine keeps more of the digit than linear at the same step. At step 0 both keep all of it, and from step 996 to the last step cosine has fallen below linear, because its <var>\(\bar\alpha\)</var> reaches almost zero first.</p>
     <div class="readout" id="dfToolOut" aria-live="polite">At step 250 the cosine schedule has <var>\(\bar\alpha\)</var> at 0.847.</div>
   </div>
 
@@ -1233,28 +1240,37 @@ table td,table th{overflow-wrap:anywhere}
 
   <h2 id="practice"><span class="secnum">6</span> The forward process in code</h2>
 
-  <p>The schedule is computed once before training and never learned. At each training step one step number per image is drawn uniformly, with every step equally likely, and that image&#8217;s noisy version is made in one shot by the jump; nothing else is carried, and the cost is one multiply-add per pixel, one multiplication and one addition. The schedule and the jump in PyTorch, a library for tensor math and neural networks, on a random stand-in batch, a group of images processed together:</p>
+  <p>The schedule is computed once before training and never learned. At each training step one step number per image is drawn uniformly, with every step equally likely, and that image&#8217;s noisy version is made in one shot by the jump; nothing else is carried, and the cost is one multiply-add per pixel, one multiplication and one addition. The schedule and the jump in PyTorch, a library for tensor math and neural networks, on a random stand-in batch, a group of images processed together. The constants are the defaults from <a href="#schedules">Section&nbsp;5</a>: <code>BETA_START</code> is 0.0001, <code>BETA_END</code> is 0.02, and <code>T</code> is 1000 steps:</p>
 
-  <pre class="cs" data-cs="4-5,6-7,8-9,10-17" tabindex="0" aria-label="Python code for the linear schedule and the jump"><code class="language-python">def run(BATCH, IMG,
-        BETA_START, BETA_END, T):
+  <pre class="cs" data-cs="5-7,8-10,11-12,13-26" tabindex="0" aria-label="Python code for the linear schedule and the jump"><code class="language-python">def run(BATCH, IMG,
+        BETA_START,
+        BETA_END, T):
     import torch
     x0 = torch.rand(
-        BATCH, 1, IMG, IMG) * 2 - 1
+        BATCH, 1, IMG,
+        IMG) * 2 - 1
     betas = torch.linspace(
-        BETA_START, BETA_END, T)
+        BETA_START,
+        BETA_END, T)
     ab = torch.cumprod(
         1 - betas, dim=0)
-    def q_sample(x0, t, noise):
-        a = ab[t].view(-1,1,1,1)
-        return (a.sqrt() * x0
-            + (1-a).sqrt() * noise)
+    def q_sample(
+            x0, t, noise):
+        a = ab[t].view(
+            -1, 1, 1, 1)
+        return (
+            a.sqrt() * x0
+            + (1 - a).sqrt()
+            * noise)
     t = torch.randint(
         0, T, (BATCH,))
-    noise = torch.randn_like(x0)
-    return q_sample(x0, t, noise)</code></pre>
+    noise = (
+        torch.randn_like(x0))
+    return q_sample(
+        x0, t, noise)</code></pre>
 <ol class="cs-notes">
   <li><span class="cs-n">1</span>Stand-in images in [&#8722;1, 1].</li>
-  <li><span class="cs-n">2</span>The linear schedule of <a href="#dfEqStep">the noising step</a> (<a href="#one-step">Section&nbsp;2</a>); the diffusers library&#8217;s <code>DDPMScheduler</code> takes the same settings as <code>beta_schedule="linear"</code>.</li>
+  <li><span class="cs-n">2</span>The linear schedule of <a href="#dfEqStep">the noising step</a> (<a href="#one-step">Section&nbsp;2</a>); the diffusers library, a popular Python library for diffusion models, and its <code>DDPMScheduler</code>, its scheduler class for this method, take the same settings as <code>beta_schedule="linear"</code>.</li>
   <li><span class="cs-n">3</span>The <var>\(\bar\alpha\)</var> values of <a href="#dfEqJump">the jump</a> (<a href="#jump">Section&nbsp;3</a>), all 1000 at once: <code>ab</code> is the running product of <var>\(1 - \beta\)</var> over the schedule.</li>
   <li><span class="cs-n">4</span><a href="#dfEqJump">The jump&#8217;s recipe</a>, one random step per image, and the noisy batch is returned; the code counts steps from 0; the steps here count from 1.</li>
 </ol>
@@ -1272,7 +1288,7 @@ table td,table th{overflow-wrap:anywhere}
 
   <p>The Fr&#233;chet Inception Distance (FID) is the distance between the feature statistics of real and generated images inside Inception, a trained image classifier. The feature statistics are the mean and spread of the numbers Inception computes for each image, so a lower FID means the generated images sit closer to the real ones in that summary.</p>
 
-  <p>Dhariwal and Nichol measured this on ImageNet, a dataset of labelled photos, at 128&#215;128 pixels, generating each image in 250 steps and scoring FID against the real images. Their diffusion model scored 5.91 with no guidance, steering toward a chosen label, and 2.97 with classifier guidance, steering with a trained classifier&#8217;s gradients, against 6.02 for BigGAN-deep, the strongest GAN they compared with. Guidance is what makes the difference at that size, as <a href="diffusion-guidance.html#classifier-guidance">Guided and Latent Diffusion, section&nbsp;2</a> shows.</p>
+  <p>Dhariwal and Nichol measured this on ImageNet, a dataset of labelled photos, at 128&#215;128 pixels, generating each image in 250 steps and scoring FID against the real images. Their diffusion model scored 5.91 with no guidance, steering toward a chosen label, and 2.97 with classifier guidance, steering with a trained classifier&#8217;s gradients, against 6.02 for BigGAN-deep, a deeper variant of the BigGAN image generator and the strongest GAN they compared with. Guidance is what makes the difference at that size, as <a href="diffusion-guidance.html#classifier-guidance">Guided and Latent Diffusion, section&nbsp;2</a> shows.</p>
 
   <p>How does a network learn to undo one step? <a href="diffusion-training.html">Training a Diffusion Model: Predicting the Noise</a> builds it.</p>
 
@@ -1407,10 +1423,10 @@ table td,table th{overflow-wrap:anywhere}
   var wsvg = document.getElementById('dfWtSvg');
   if (wsvg) {
     var steps = [
-      {on: ['t'], eq: [0], txt: 'Pick a step.'},
-      {on: ['t', 'ab'], eq: [0], txt: 'Look up <var>\\(\\bar\\alpha_{t}\\)</var> for the picked step in the schedule.'},
-      {on: ['eps'], eq: [2], txt: 'Draw one noise value <var>\\(\\varepsilon\\)</var>.'},
-      {on: ['ab', 'eps', 'mix'], eq: [1, 2], txt: 'One mix of the kept pixel and the scaled noise gives the noisy pixel at the picked step. A later step keeps less of the pixel and adds more noise.'}
+      {on: ['t'], eq: [0], txt: 'Pick a step.', aria: 'A handwritten 7 with one bright pixel circled. Beside it one box: a step t to pick.'},
+      {on: ['t', 'ab'], eq: [0], txt: 'Look up <var>\\(\\bar\\alpha_{t}\\)</var> for the picked step in the schedule.', aria: 'A handwritten 7 with one bright pixel circled. Beside it two boxes: a step t, and the alpha-bar at that step looked up in the schedule.'},
+      {on: ['eps'], eq: [2], txt: 'Draw one noise value <var>\\(\\varepsilon\\)</var>.', aria: 'A handwritten 7 with one bright pixel circled. Beside it one box: one noise draw epsilon.'},
+      {on: ['ab', 'eps', 'mix'], eq: [1, 2], txt: 'One mix gives the noisy pixel. A later step keeps less pixel, adds more noise.', aria: 'A handwritten 7 with one bright pixel circled. Beside it two boxes: the alpha-bar at the picked step and one noise draw epsilon. Below, the mix of the kept pixel and the scaled noise gives the noised pixel.'}
     ];
     var k = 0, parts = wsvg.querySelectorAll('.wt-part');
     var card = document.getElementById('dfEqJump'), rows = card.querySelectorAll('.eq-line, .eq-why');
@@ -1424,6 +1440,7 @@ table td,table th{overflow-wrap:anywhere}
         parts[i].classList.toggle('eq-hl', on);
       }
       for (i = 0; i < rows.length; i++) rows[i].classList.toggle('eq-active', s.eq.indexOf(+rows[i].getAttribute('data-eqline')) >= 0);
+      wsvg.setAttribute('aria-label', s.aria);
       out.innerHTML = s.txt; if (window.siteMath) siteMath.typeset(out); cnt.textContent = 'Step ' + (k + 1) + ' of ' + steps.length;
       back.disabled = k === 0; next.disabled = k === steps.length - 1;
     }

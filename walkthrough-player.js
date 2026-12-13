@@ -1248,33 +1248,58 @@
     return partByNum(state.part);
   }
 
+  /* The bar never shows a raw element id, whatever its shape or
+     length. A figure reads as Figure N from the number in its
+     caption, in either caption shape the site uses (figcaption or
+     p.caption, both carrying a .fignum span). A fig-N id names it
+     only when no caption does, because the id can be stale against
+     a renumbered caption. Position among the page's figures never
+     names it: uncaptioned tool figures inflate the count and the
+     bar would invent a number the page never prints. With no
+     trustworthy number the bar says Figure alone. */
+  function figureNameFor(seg, unit) {
+    /* The segment's own element names the figure first. The
+       resolved unit can be a neighbouring figure when the segment
+       element is a demo the enumeration counts as a tool, and its
+       caption would name the wrong figure. The unit is the
+       fallback for an empty, dangling or uncaptioned element. */
+    function captionNumber(el) {
+      var figEl = null;
+      var node = el;
+      while (node && !figEl) {
+        if (node.nodeType === 1 && node.tagName === 'FIGURE') figEl = node;
+        node = node.parentNode;
+      }
+      if (!figEl) figEl = el;
+      if (!figEl || !figEl.querySelector) return null;
+      var cap = figEl.querySelector('.fignum') || figEl.querySelector('figcaption, p.caption');
+      var cm = cap && /Figure\s+(\d+)/.exec(cap.textContent || '');
+      return cm ? cm[1] : null;
+    }
+    var n = seg.element && captionNumber(document.getElementById(seg.element));
+    if (!n && unit && unit.el) n = captionNumber(unit.el);
+    if (n) return 'Figure ' + n;
+    var m = /^fig-(\d+)$/.exec(seg.element || '');
+    if (m) return 'Figure ' + m[1];
+    return 'Figure';
+  }
+
   function elementNameFor(seg, unit) {
     if (!seg) return '';
     var kind = seg.kind || (unit && unit.kind) || '';
-    // A bare fig-N id reads as jargon in the bar; show Figure N instead.
-    // The same holds for any short cryptic figure id (q-floor, q-big):
-    // a reader cannot tell what it names, so it shows as Figure N,
-    // numbered by the figure's position among the page's figures.
-    // Descriptive ids (q-table-figure) keep their name.
-    if (kind === 'figure') {
-      var el = seg.element || '';
-      var m = /^fig-(\d+)$/.exec(el);
-      if (m) return 'Figure ' + m[1];
-      if (el && el.length < 8) {
-        var n = 0;
-        if (unit && state.units) {
-          for (var i = 0; i < state.units.length; i++) {
-            if (state.units[i].kind === 'figure') n++;
-            if (state.units[i] === unit) break;
-          }
-        }
-        return n > 0 ? 'Figure ' + n : 'Figure';
-      }
-      return el || 'Figure';
+    if (kind === 'figure') return figureNameFor(seg, unit);
+    if (kind === 'equation' || kind === 'eqwhy' || kind === 'intuition' || kind === 'example') {
+      if (/^Equation/.test(seg.element || '')) return seg.element;
+      var named = seg.element && document.getElementById(seg.element);
+      if (named && named.tagName === 'FIGURE') return figureNameFor(seg, unit);
+      return 'Equation';
     }
-    if (kind === 'equation' || kind === 'eqwhy' || kind === 'intuition' || kind === 'example') return seg.element || 'Equation';
     if (kind === 'code') return 'Code';
-    if (kind === 'table') return seg.element || 'Table';
+    if (kind === 'table') {
+      if (/^Table\s+\d+/.test(seg.element || '')) return seg.element;
+      var tm = /(\d+)$/.exec(seg.element || '');
+      return tm ? 'Table ' + tm[1] : 'Table';
+    }
     if (kind === 'tool') return 'Demo';
     if (kind === 'step_list') return 'Steps';
     /* A section title is the chapter title, and the bar carries no

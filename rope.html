@@ -974,7 +974,7 @@ html var sub,html var sup,html .mvar sub,html .mvar sup{font-size:max(12px,.72em
       </ol>
     </nav>
 
-    <nav class="prereq open" id="prereqNav" aria-label="Before you start"><span class="prereq-label">Before you start</span><a class="prereq-chip" href="transformers.html#how-it-works-the-equation" title="Attention" aria-label="The scaled dot-product equation, taught in Attention">Attention</a><a class="prereq-chip" href="transformer-position-masking.html#sine-and-cosine-positions" title="Positional Encoding" aria-label="The sinusoidal encoding, whose speeds RoPE reuses, taught in Positional Encoding">The sinusoidal encoding</a><a class="prereq-chip" href="eigen-svd.html#spectral" title="Eigenvalues and Eigenvectors" aria-label="Orthogonal matrices, the turns that keep lengths, taught in Eigenvalues and Eigenvectors">Orthogonal matrices</a></nav>
+    <nav class="prereq open" id="prereqNav" aria-label="Before you start"><span class="prereq-label">Before you start</span><a class="prereq-chip" href="transformers.html#how-it-works-the-equation" title="Attention" aria-label="Attention, where queries score keys">Attention</a><a class="prereq-chip" href="transformer-position-masking.html#sine-and-cosine-positions" title="Positional Encoding" aria-label="The older sine and cosine position pattern">The sinusoidal encoding</a><a class="prereq-chip" href="eigen-svd.html#spectral" title="Eigenvalues and Eigenvectors" aria-label="Turns that keep lengths, from Eigenvalues and Eigenvectors">Orthogonal matrices</a></nav>
 
   <style>
   /* RoPE fixwave 3, page scope only */
@@ -1008,20 +1008,35 @@ html var sub,html var sup,html .mvar sub,html .mvar sup{font-size:max(12px,.72em
   .eq-why-part{font-size:.88rem;line-height:1.38}
   @media (max-width:480px){.eq-why-part{font-size:.86rem;line-height:1.34}.eq-card{padding:.6rem .7rem}}
   pre.cs{padding-left:1.8rem}
-  @media (max-width:480px){pre.cs{font-size:.71rem}}
+  @media (max-width:480px){pre.cs{font-size:.59rem;padding-left:.6rem}}
   pre.cs .cs-g{left:.4rem}
   #ropeShift input[type="range"]{min-height:44px}
+  /* RoPE fixwave 8, page scope only */
+  .tab-strip{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden}
+  .tab-strip a.tab-chip{flex:0 0 auto;white-space:nowrap}
+  .figure.mtd-fig > svg.mtd-svg{max-width:400px !important}
+  #fig-same-pair > svg.mtd-svg{max-width:250px !important}
+  #ropeWalkFig > svg.mtd-svg{max-width:215px !important}
+  .figure.mtd-fig .caption{max-width:400px}
+  #ropeShift .rs-svg{max-width:305px !important}
+  #ropeWalk{padding:1.25rem}
+  #ropePos{text-align:left;min-height:3.2em}
+  a{color:#1f618d}
+  pre.cs .cs-g{display:none}
+  .eq-why-part + .eq-why-part{margin-top:.3rem}
+  .eq-card .eq-line + .eq-why-part{margin-top:.5rem;border-top:1px solid #e2e8f0;padding-top:.45rem}
+  @media (max-width:480px){.eq-why-part{font-size:.82rem !important;line-height:1.3 !important}.eq-line{padding:.25rem .4rem !important}.eq-what{font-size:.9rem;line-height:1.4}}
 </style>
   <p class="tabs-label">On this page</p>
   <div class="tab-strip" id="tabStrip">
-    <a class="tab-chip" href="#gap-not-address"><span class="secnum">1</span> Gap</a>
-    <a class="tab-chip" href="#turning-speed"><span class="secnum">2</span> Speeds</a>
-    <a class="tab-chip" href="#rotate-query-key"><span class="secnum">3</span> Score</a>
-    <a class="tab-chip" href="#rotation-step-by-step"><span class="secnum">4</span> One pair</a>
-    <a class="tab-chip" href="#rotation-at-work"><span class="secnum">5</span> Move and distance</a>
-    <a class="tab-chip" href="#rope-code"><span class="secnum">6</span> PyTorch</a>
-    <a class="tab-chip" href="#failure-modes"><span class="secnum">7</span> Settings</a>
-    <a class="tab-chip" href="#remember"><span class="secnum">8</span> Gap matters</a>
+    <a class="tab-chip" href="#gap-not-address"><span class="secnum">1</span> Same gap, same score</a>
+    <a class="tab-chip" href="#turning-speed"><span class="secnum">2</span> Speed per pair</a>
+    <a class="tab-chip" href="#rotate-query-key"><span class="secnum">3</span> Turn, then score</a>
+    <a class="tab-chip" href="#rotation-step-by-step"><span class="secnum">4</span> One pair turning</a>
+    <a class="tab-chip" href="#rotation-at-work"><span class="secnum">5</span> Moving both, farther apart</a>
+    <a class="tab-chip" href="#rope-code"><span class="secnum">6</span> RoPE in PyTorch</a>
+    <a class="tab-chip" href="#failure-modes"><span class="secnum">7</span> Before loading</a>
+    <a class="tab-chip" href="#remember"><span class="secnum">8</span> Only the gap matters</a>
     <a class="tab-chip" href="#references"><span class="secnum">9</span> References</a>
   </div>
 
@@ -1029,10 +1044,10 @@ html var sub,html var sup,html .mvar sub,html .mvar sup{font-size:max(12px,.72em
     A <strong>token</strong> is one piece of text the model reads, often a word or part of a word.
     Each token makes a <strong>query</strong>, a list of numbers saying what it looks for, and a <strong>key</strong>, a list saying what it offers to other tokens. Those numbers, before any turning, are the query or key <strong>content</strong>.
     To score a query against a key, multiply matching numbers in the two lists and add the results. That multiply and add is the <strong>dot product</strong>, and its result is the <strong>score</strong>.
-    Rotary Position Embedding, or <strong>RoPE</strong>, from Su and coauthors' RoFormer paper, turns each query and key by an angle set by its position before that score is taken. The name says position is put into the query and key numbers themselves. No separate position list is added.
+    Rotary Position Embedding, or <strong>RoPE</strong>, from Su and coauthors' RoFormer paper, turns each query and key by an angle set by its position before that score is taken. An embedding is a list of numbers that carries meaning. Here position is written into the query and key numbers themselves, and no separate position list is added.
   </p>
   <p>
-    This page shows why the gap between the two tokens is what matters, how fast each pair of numbers turns, the score written in symbols, one pair drawn, the code, and the settings to check before loading a saved model.
+    The page goes in this order. First, why the gap between two tokens is what matters. Then how fast each pair of numbers turns, and the score written in symbols. Then one pair drawn, what happens when both tokens move or sit farther apart, the code, and what to check before loading a checkpoint. It ends with what to remember.
   </p>
   <p>
     For the same query and key content, moving both tokens by the same amount leaves the score unchanged. Position enters only through the key position minus the query position, so the sign of that gap says which token comes first.
@@ -1047,10 +1062,10 @@ html var sub,html var sup,html .mvar sub,html .mvar sup{font-size:max(12px,.72em
     Adding a position list to each token does not do that by itself. The score then mixes each token's content with the other token's position, so the same gap at a different place can score differently. Turning by position makes the score depend on the content and the gap, not on each place by itself. With no position at all, the same content scores the same however far apart the words sit, so the score itself carries no order. A rule that blocks looking at later tokens can still impose order, but it does not put distance into the score.
   </p>
 
-  <figure class="figure mtd-fig" id="fig-same-pair"><svg class="mtd-svg" viewBox="0 0 272 240" style="max-width:560px" role="img" aria-label="The words not and good early and late in a document. The key not sits two places before the query good in both rows, so the key minus query gap is minus 2."><text x="8" y="20" style="font-size:16.5px;font-weight:700">same words, early and late</text><rect x="40" y="40" width="56" height="34" rx="6" style="fill:#eaf2f8;stroke:#1f618d;stroke-width:1.5px"/><text x="68" y="63" text-anchor="middle" style="font-size:16.5px;font-weight:600;fill:#1f618d">not</text><rect x="140" y="40" width="56" height="34" rx="6" style="fill:#f4ecf7;stroke:#7d3c98;stroke-width:1.5px"/><text x="168" y="63" text-anchor="middle" style="font-size:16.5px;font-weight:600;fill:#7d3c98">good</text><path d="M 96 74 Q 118 106 140 74" style="fill:none;stroke:#2c3e50;stroke-width:2.5px"/><text x="118" y="122" text-anchor="middle" style="font-size:16.5px">gap -2</text><text x="212" y="63" style="font-size:16.5px;fill:#555">early</text><rect x="40" y="150" width="56" height="34" rx="6" style="fill:#eaf2f8;stroke:#1f618d;stroke-width:1.5px"/><text x="68" y="173" text-anchor="middle" style="font-size:16.5px;font-weight:600;fill:#1f618d">not</text><rect x="140" y="150" width="56" height="34" rx="6" style="fill:#f4ecf7;stroke:#7d3c98;stroke-width:1.5px"/><text x="168" y="173" text-anchor="middle" style="font-size:16.5px;font-weight:600;fill:#7d3c98">good</text><path d="M 96 184 Q 118 216 140 184" style="fill:none;stroke:#2c3e50;stroke-width:2.5px"/><text x="118" y="232" text-anchor="middle" style="font-size:16.5px">gap -2 again</text><text x="212" y="173" style="font-size:16.5px;fill:#555">late</text></svg><figcaption class="caption"><span class="fignum">Figure 1.</span> Same words and gap, early or late.</figcaption></figure>
+  <figure class="figure mtd-fig" id="fig-same-pair"><svg class="mtd-svg" viewBox="0 0 272 240" style="max-width:560px" role="img" aria-label="The words not and good early and late in a document. The key not sits two places before the query good in both rows, so the key minus query gap is minus 2."><text x="8" y="20" style="font-size:16.5px;font-weight:700">same words, early and late</text><rect x="40" y="40" width="56" height="34" rx="6" style="fill:#eaf2f8;stroke:#1f618d;stroke-width:1.5px"/><text x="68" y="63" text-anchor="middle" style="font-size:16.5px;font-weight:600;fill:#1f618d">not</text><rect x="140" y="40" width="56" height="34" rx="6" style="fill:#f4ecf7;stroke:#7d3c98;stroke-width:1.5px"/><text x="168" y="63" text-anchor="middle" style="font-size:16.5px;font-weight:600;fill:#7d3c98">good</text><path d="M 96 74 Q 118 106 140 74" style="fill:none;stroke:#2c3e50;stroke-width:2.5px"/><text x="118" y="122" text-anchor="middle" style="font-size:16.5px">gap -2</text><text x="212" y="63" style="font-size:16.5px;fill:#555">early</text><rect x="40" y="150" width="56" height="34" rx="6" style="fill:#eaf2f8;stroke:#1f618d;stroke-width:1.5px"/><text x="68" y="173" text-anchor="middle" style="font-size:16.5px;font-weight:600;fill:#1f618d">not</text><rect x="140" y="150" width="56" height="34" rx="6" style="fill:#f4ecf7;stroke:#7d3c98;stroke-width:1.5px"/><text x="168" y="173" text-anchor="middle" style="font-size:16.5px;font-weight:600;fill:#7d3c98">good</text><path d="M 96 184 Q 118 216 140 184" style="fill:none;stroke:#2c3e50;stroke-width:2.5px"/><text x="118" y="232" text-anchor="middle" style="font-size:16.5px">gap -2 again</text><text x="212" y="173" style="font-size:16.5px;fill:#555">late</text></svg><figcaption class="caption"><span class="fignum">Figure 1.</span> The key sits before the query in both rows.</figcaption></figure>
 
   <p>
-    In a real document the early and late words can carry different query and key content, and then their scores can differ. The move by itself changes nothing when the content and the gap stay fixed.
+    <a href="#fig-same-pair">Figure 1</a> shows the same two words early and late, with the key the same number of places before the query in both rows. In a real document the early and late words can carry different query and key content, and then their scores can differ. The move by itself changes nothing when the content and the gap stay fixed.
   </p>
   <hr>
 
@@ -1072,18 +1087,21 @@ html var sub,html var sup,html .mvar sub,html .mvar sup{font-size:max(12px,.72em
     <line x1="300" y1="75" x2="350" y2="62" style="stroke:#117a65;stroke-width:3.5px;stroke-linecap:round" marker-end="url(#spA)"/>
     <path d="M 338 75 A 38 38 0 0 0 335 64" style="fill:none;stroke:#117a65;stroke-width:2.5px"/>
     <circle cx="300" cy="75" r="3.5" style="fill:#2c3e50"/><text x="300" y="145" text-anchor="middle" style="font-size:16.5px;fill:#2c3e50">last pair, slow</text>
-  </svg><figcaption class="caption"><span class="fignum">Figure 2.</span> Fast first pair, slow last pair, not to scale.</figcaption></figure>
+  </svg><figcaption class="caption"><span class="fignum">Figure 2.</span> Both arrows start on the dashed line.</figcaption></figure>
+  <p>
+    <a href="#fig-speeds">Figure 2</a> draws the two ends of that order. The first pair turns far from where it started, and the last pair barely moves. The drawing is not to scale, because the slowest turn is too small to see beside the fastest. The formula below is what sets every speed between those ends.
+  </p>
 
     <div class="eq-card" id="pmRopeEq">
-      <div class="eq-what">Pairs are counted by <var>\(p\)</var>, fastest first, and \(\theta_{p}\) is the turning speed of pair <var>\(p\)</var>. The number 10000 is the <strong>base</strong>, and it sets how quickly the speeds fall. The query or key size <var>\(d\)</var> is even, and positions count from 0.</div>
+      <div class="eq-what">Every pair gets its own turning speed, falling from the first pair to the last, so nearby and far apart tokens both leave a mark.</div>
       <div class="eq-line eq-active" data-eqline="0"><span class="eq-ln">1</span>\(\displaystyle \htmlClass{eqt}{\htmlData{k=theta}{\htmlStyle{color:#117a65}{\theta_{p}}}} = 10000^{-2(p-1)/d}\)</div>
-      <div class="eq-why-part eq-active" data-eqline="0" data-part="intuition">A fast pair turns far in a few steps, so nearby tokens point in clearly different directions. After a full turn it repeats. A slow pair needs far apart tokens before it points in a clearly different direction.</div>
-      <div class="eq-why-part eq-active" data-eqline="0" data-part="mathematics">\(\htmlStyle{color:#117a65}{\theta_{p}}\) is the speed of pair \(p\), in radians per step. One radian is about 57 degrees. The power is 0 for pair 1, so its speed is 1. The 2 in the power counts pairs, since each pair uses two numbers. For pair 2 at size 16 the power is \(-2/16 = -1/8\), so the speed is \(10000^{-1/8}\), about 0.32 radians, and 0.32 times 57 is about 18 degrees per step. Dividing by \(d\), the list size, spreads the fall in speed across all the pairs.</div>
-      <div class="eq-why-part eq-active" data-eqline="0" data-part="example">First three of the eight speeds at size 16 are about 57, 18 and 5.7 degrees per step. The last is 0.018 degrees per step.</div>
       <div class="eq-line eq-active" data-eqline="1"><span class="eq-ln">2</span>\(\displaystyle \htmlClass{eqt}{\htmlData{k=pair}{p = 1, 2, \dots , d/2}}\)</div>
-      <div class="eq-why-part eq-active" data-eqline="1" data-part="intuition">Each pair keeps its own speed at every position.</div>
-      <div class="eq-why-part eq-active" data-eqline="1" data-part="mathematics">A list of size <var>\(d\)</var> holds <var>\(d/2\)</var> pairs, and <var>\(p\)</var> counts them, fastest first.</div>
-      <div class="eq-why-part eq-active" data-eqline="1" data-part="example">At size 16, <var>\(p\)</var> runs 1 to 8.</div>
+      <div class="eq-why-part eq-active" data-eqline="0" data-part="intuition">A fast pair turns far in a few steps and repeats after a full turn. A slow pair needs tokens far apart to point clearly differently.</div>
+      <div class="eq-why-part eq-active" data-eqline="0" data-part="mathematics">\(\htmlStyle{color:#117a65}{\theta_{p}}\) is the speed of pair \(p\) in radians per step. The base is 10000, the number raised to a power, and it sets how quickly speeds fall. The power counts pairs from the first, doubled since each pair uses two numbers, divided by \(d\), the list size, with a minus sign so later pairs are slower. Read whole, the speed of pair \(p\) is the base raised to that falling power.</div>
+      <div class="eq-why-part eq-active" data-eqline="0" data-part="example">In a language model, fast pairs react to a word moving a place or two, and slow pairs tell apart words far apart in a long document.</div>
+      <div class="eq-why-part eq-active" data-eqline="1" data-part="intuition">Pairs are counted fastest first, and each keeps its speed at every position.</div>
+      <div class="eq-why-part eq-active" data-eqline="1" data-part="mathematics">\(p\) counts the pairs, from the first to \(d/2\), half the list size, since each pair holds two numbers and \(d\) is even. Positions count from the first token. Read whole, the pair count runs to half the list size.</div>
+      <div class="eq-why-part eq-active" data-eqline="1" data-part="example">Each head of a language model counts its pairs this same way, fast to slow.</div>
     </div>
 
   <p>
@@ -1093,29 +1111,28 @@ html var sub,html var sup,html .mvar sub,html .mvar sup{font-size:max(12px,.72em
 
   <h2 id="rotate-query-key"><span class="secnum">3</span> Turn, then score</h2>
   <p>
-    Here \(q\) and \(k\) are one query and one key, made from their tokens by weights the model learned in training. They belong to one <strong>head</strong>. A model runs several heads side by side, and each head has its own queries and keys and takes its own scores.
-    RoPE turns \(q\) and \(k\) before the dot product. Attention then divides the score by the square root of the query size. That dividing is a separate step, and RoPE does not change it.
-    Picture one pair as an arrow, across and up. For one pair, the multiply and add gives the two arrow lengths times the cosine of the angle between them. The cosine of an angle is the across part of a length 1 arrow pointing at that angle: 1 when the arrows point the same way, 0 at a right angle, and -1 when they point opposite ways.
-    Writing a list across instead of down is its transpose, marked <var>\(T\)</var>. A dot product can be written that way, as \(q^{T}k\): the across query times the down key.
+    This is where the gap claim is earned. The card below turns the query and the key first and only then takes their score, so the reader can see which part of the result the two places can still touch.
   </p>
 
     <div class="eq-card">
-      <div class="eq-what">Query at position \(m\), key at position \(n\). Each turns, then they are scored.</div>
+      <div class="eq-what">Turn both lists by their places, then score. Only the gap survives.</div>
       <div class="eq-line eq-active" data-eqline="2"><span class="eq-ln">3</span>\(\displaystyle (\htmlClass{eqt}{\htmlData{k=rotq}{\htmlStyle{color:#1f618d}{R_{m}}\htmlStyle{color:#7d3c98}{q}}}) \htmlClass{eqt}{\htmlData{k=dot}{\cdot}} (\htmlClass{eqt}{\htmlData{k=rotk}{\htmlStyle{color:#1f618d}{R_{n}}\htmlStyle{color:#a04000}{k}}})\)</div>
-      <div class="eq-why-part eq-active" data-eqline="2" data-part="intuition">Direction changes, length does not.</div>
-      <div class="eq-why-part eq-active" data-eqline="2" data-part="mathematics">\(\htmlStyle{color:#1f618d}{R_{m}}\) turns each pair of \(\htmlStyle{color:#7d3c98}{q}\) by \(m\) times its speed. \(\htmlStyle{color:#1f618d}{R_{n}}\) does the same for \(\htmlStyle{color:#a04000}{k}\).</div>
-      <div class="eq-why-part eq-active" data-eqline="2" data-part="example">"Good" at 3 turns by 3 steps of each speed. "Not" at 1 turns by 1 step.</div>
       <div class="eq-line eq-active" data-eqline="3"><span class="eq-ln">4</span>\(\displaystyle = \htmlStyle{color:#7d3c98}{q}^{\htmlClass{eqt}{\htmlData{k=transpose}{\htmlStyle{color:#7d3c98}{T}}}} \htmlStyle{color:#1f618d}{R_{m}^{T} R_{n}} \htmlStyle{color:#a04000}{k}\)</div>
-      <div class="eq-why-part eq-active" data-eqline="3" data-part="intuition">The query turn, written across, turns back.</div>
-      <div class="eq-why-part eq-active" data-eqline="3" data-part="mathematics">Writing \(R_{m}q\) across flips the order: the query written across comes first, then the turning written across, giving \((R_{m}q)^{T} = q^{T}R_{m}^{T}\). So the score is \(q^{T}R_{m}^{T}R_{n}k\). A turn that keeps every arrow the same length is called <a href="eigen-svd.html#spectral">orthogonal</a>, and for such a turn, writing it across gives the turn back. Picture one pair: forward \(m\) steps, then back \(m\) steps, and the arrow points where it started.</div>
-      <div class="eq-why-part eq-active" data-eqline="3" data-part="example">The query turned forward 3 steps. Written across, that is back 3 steps.</div>
       <div class="eq-line eq-active" data-eqline="4"><span class="eq-ln">5</span>\(\displaystyle = \htmlStyle{color:#7d3c98}{q}^{\htmlClass{eqt}{\htmlData{k=transpose}{\htmlStyle{color:#7d3c98}{T}}}} \htmlStyle{color:#1f618d}{R_{n-m}} \htmlStyle{color:#a04000}{k}\)</div>
-      <div class="eq-why-part eq-active" data-eqline="4" data-part="intuition">Back then forward combines into one turning set by the key minus query gap.</div>
-      <div class="eq-why-part eq-active" data-eqline="4" data-part="mathematics">Pair by pair, back <var>\(m\)</var> then forward <var>\(n\)</var> is one turn of <var>\(n-m\)</var> steps at that pair's speed.</div>
-      <div class="eq-why-part eq-active" data-eqline="4" data-part="example">"Good" at 3 looking back at "not" at 1 has a gap of -2. Move both ten places later and the gap is still -2.</div>
+      <div class="eq-why-part eq-active" data-eqline="2" data-part="intuition">Direction changes, length does not.</div>
+      <div class="eq-why-part eq-active" data-eqline="2" data-part="mathematics">\(\htmlStyle{color:#7d3c98}{q}\), \(\htmlStyle{color:#a04000}{k}\): query and key lists at positions \(m\), \(n\). \(\htmlStyle{color:#1f618d}{R_{m}}\), \(\htmlStyle{color:#1f618d}{R_{n}}\): turn each pair by its position. The dot is the dot product. For one pair as arrows, it is the two lengths times the cosine of the angle between them, from the first arrow. Read whole, score turned query against turned key.</div>
+      <div class="eq-why-part eq-active" data-eqline="2" data-part="example">When \(good\) looks back at \(not\), both lists turn by their places before scoring.</div>
+      <div class="eq-why-part eq-active" data-eqline="3" data-part="intuition">Now the two turnings sit together, where they can meet.</div>
+      <div class="eq-why-part eq-active" data-eqline="3" data-part="mathematics">The raised \(T\) is the transpose, swapping rows and columns. It reverses a product, so the turned query becomes query, then transposed turning. A length-keeping turning is <a href="eigen-svd.html#spectral">orthogonal</a>; its transpose turns back. Read whole, query, turning undone, key turning, key.</div>
+      <div class="eq-why-part eq-active" data-eqline="3" data-part="example">The places of \(good\) and \(not\) now compare directly.</div>
+      <div class="eq-why-part eq-active" data-eqline="4" data-part="intuition">Back, then forward, is one turning set by the gap.</div>
+      <div class="eq-why-part eq-active" data-eqline="4" data-part="mathematics">\(n-m\): key minus query position; sign says which comes first. \(\htmlStyle{color:#1f618d}{R_{n-m}}\) turns by that gap, back then forward in one turn per pair. Content is untouched. Read whole, query against key turned by the gap alone.</div>
+      <div class="eq-why-part eq-active" data-eqline="4" data-part="example">Move both words later together and this turning is unchanged.</div>
     </div>
 
   <p>
+    Here the query and key are made from their tokens by <strong>weights</strong>, numbers the model learned in training. They belong to one <strong>head</strong>. A model runs several heads side by side, each with its own queries and keys and its own scores. The full score adds one part from each pair, and the pairs turn at different speeds, so no single pair decides the score alone.
+    Attention then divides the score by the square root of the query size. In the default form of RoPE taught here, that dividing is a separate step and RoPE does not change it. Some changed forms for longer text also scale the turning grids, which does change the score size, and the checks near the end of the page keep those forms out.
     The <strong>values</strong>, the content each token passes on to tokens that score it highly, are not turned. A model stacks attention in layers, one after another. Position reaches later layers through the scores, which set the proportions in which values are mixed, and through the mixed result. It does not turn the values.
   </p>
   <hr>
@@ -1123,7 +1140,7 @@ html var sub,html var sup,html .mvar sub,html .mvar sup{font-size:max(12px,.72em
   <h2 id="rotation-step-by-step"><span class="secnum">4</span> One pair turning</h2>
   <p>
     One pair, drawn as two arrows. In this drawing the query and key arrows start pointing the same way, so only their turns separate them.
-    The pair turns 40 degrees per position step. That 40 is a speed picked for the drawing. A real pair speed comes from the formula for that pair. The roles swap from the example above only to make the gap positive: the query is at position 1 and the key is at position 3, a gap of +2. Both arrows still turn forward from where they start.
+    The pair in the drawing turns by a fixed amount for each step in position, picked so the turning is easy to see. A real pair speed comes from the formula for that pair. The roles swap from the example above only to make the gap positive, with the key after the query. Both arrows still turn forward from where they start.
   </p>
 
   <div class="demo" id="ropeWalk">
@@ -1143,25 +1160,25 @@ html var sub,html var sup,html .mvar sub,html .mvar sup{font-size:max(12px,.72em
     <p class="steps-label" style="text-align:center"><strong>Steps</strong></p>
     <div class="play-row" role="group" aria-label="Walkthrough steps">
       <button type="button" class="play-btn" id="ropePrev">Prev</button>
-      <span class="wt-stepdots"><button type="button" class="wt-stepdot active" data-s="0" aria-label="Step 1">1</button><button type="button" class="wt-stepdot" data-s="1" aria-label="Step 2">2</button><button type="button" class="wt-stepdot" data-s="2" aria-label="Step 3">3</button><button type="button" class="wt-stepdot" data-s="3" aria-label="Step 4">4</button></span>
+      <span class="wt-stepdots"><button type="button" class="wt-stepdot active" data-s="0" aria-label="Step 1, both arrows at the start">1</button><button type="button" class="wt-stepdot" data-s="1" aria-label="Step 2, query turned by its place">2</button><button type="button" class="wt-stepdot" data-s="2" aria-label="Step 3, key turned by its place">3</button><button type="button" class="wt-stepdot" data-s="3" aria-label="Step 4, angle set by the gap">4</button></span>
       <button type="button" class="play-btn" id="ropeNext">Next</button>
     </div>
-  <figure class="figure mtd-fig" id="ropeWalkFig"><svg class="mtd-svg" id="ropeSvg" viewBox="105 0 240 200" style="max-width:520px" role="img" aria-label="One pair as two arrows on a circle. The query turns by position 1, the key turns by position 3, and the angle between them is set by the gap of 2 positions.">
+  <figure class="figure mtd-fig" id="ropeWalkFig"><svg class="mtd-svg" id="ropeSvg" viewBox="105 0 240 200" style="max-width:520px" role="img" aria-label="One pair as two arrows on a circle. The query turns by its place, the key turns by its place, and the angle between them is set by the gap.">
     <defs>
       <marker id="rwAq" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill:#7d3c98"/></marker>
       <marker id="rwAk" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill:#a04000"/></marker>
     </defs>
     <circle cx="200" cy="105" r="72" style="fill:#fbfcfd;stroke:#bdc3c7;stroke-width:1.5px"/>
-    <line x1="200" y1="105" x2="266" y2="105" style="stroke:#7f8c8d;stroke-width:2.5px;stroke-dasharray:5 4"/>
     <text id="rwStart" x="266" y="94" text-anchor="end" style="font-size:16.5px;fill:#555">start</text>
     <path id="rwGap" d="" style="fill:none;stroke:#2c3e50;stroke-width:2.5px"/>
     <line id="rwQ" x1="200" y1="105" x2="262" y2="82" style="stroke:#7d3c98;stroke-width:3.5px;stroke-linecap:round" marker-end="url(#rwAq)"/>
     <line id="rwK" x1="200" y1="105" x2="262" y2="82" style="stroke:#a04000;stroke-width:3.5px;stroke-linecap:round" marker-end="url(#rwAk)"/>
+    <line x1="200" y1="105" x2="266" y2="105" style="stroke:#7f8c8d;stroke-width:2.5px;stroke-dasharray:5 4"/>
     <circle cx="200" cy="105" r="4" style="fill:#2c3e50"/>
     <text id="rwQl" x="285" y="78" text-anchor="middle" style="font-size:16.5px;font-weight:700;fill:#7d3c98">query</text>
     <text id="rwKl" x="285" y="100" text-anchor="middle" style="font-size:16.5px;font-weight:700;fill:#a04000">key</text>
     <text id="rwGapLabel" x="200" y="122" text-anchor="middle" style="font-size:16.5px;fill:#2c3e50"></text>
-  </svg><figcaption class="caption"><span class="fignum">Figure 3.</span> Dashed line is the start direction.</figcaption></figure>
+  </svg><figcaption class="caption"><span class="fignum">Figure 3.</span> The query arrow is purple, the key arrow is orange.</figcaption></figure>
     <p id="ropeOutcome" aria-live="polite"></p>
   </div>
   <script>
@@ -1175,10 +1192,10 @@ html var sub,html var sup,html .mvar sub,html .mvar sup{font-size:max(12px,.72em
     /* Angles in degrees. Step 1 both at the start, step 2 query turned by
        position 1, step 3 key turned by position 3, step 4 gap shown. */
     var STATES = [
-      { q: START, k: START, gap: false, text: 'Both arrows start pointing the same way, drawn a little apart so both show. This pair turns 40 degrees for each step in position.' },
-      { q: START + STEP, k: START, gap: false, text: 'Position 1 turns the query by 40 degrees.' },
-      { q: START + STEP, k: START + 3 * STEP, gap: false, text: 'Position 3 turns the key by 120 degrees.' },
-      { q: START + STEP, k: START + 3 * STEP, gap: true, text: 'The arrows sit 80 degrees apart. The gap of 2 positions at 40 degrees each sets that angle.' }
+      { q: START, k: START, gap: false, text: 'Both arrows start pointing the same way, drawn a little apart so both show. This pair turns by the same amount for each step in position.' },
+      { q: START + STEP, k: START, gap: false, text: 'The query place turns the query arrow by one step of this pair.' },
+      { q: START + STEP, k: START + 3 * STEP, gap: false, text: 'The key place turns the key arrow by three steps of this pair.' },
+      { q: START + STEP, k: START + 3 * STEP, gap: true, text: 'The angle between the arrows is set by the gap between the two places, at this pair speed.' }
     ];
     var cur = 0;
     function pt(a, r) { var t = a * Math.PI / 180; return [CX + r * Math.cos(t), CY - r * Math.sin(t)]; }
@@ -1226,13 +1243,13 @@ html var sub,html var sup,html .mvar sub,html .mvar sup{font-size:max(12px,.72em
   </script>
 
   <p>
-    The shared starting direction is part of the drawing. Real query and key arrows in one pair can start pointing different ways, and that starting angle comes from their content. The position turns then turn each arrow from where it started.
+    <a href="#ropeWalk">Figure 3</a> steps through that one pair, from both arrows at the start to the angle the gap sets. The shared starting direction is part of the drawing. Real query and key arrows in one pair can start pointing different ways, and that starting angle comes from their content. The position turns then turn each arrow from where it started.
   </p>
   <hr>
 
   <h2 id="rotation-at-work"><span class="secnum">5</span> Moving both, and farther apart</h2>
   <p>
-    The same pair as the drawing above. The query starts at position 1 and the key at position 3, and the tool opens already shifted by 3 positions. The purple dashed arrow marks where the query started and the orange dashed arrow marks where the key started. The solid arrows show where they sit after shifting. For one pair, the score part is the two arrow lengths times the cosine of the angle between them. Both arrows here have length 1, so the score is just that cosine: 80 degrees gives about 0.17, and 120 degrees gives -0.50. The bar shows that score, from -1 to +1.
+    The same pair as the drawing above, with the key after the query, and the tool opens already shifted. The purple dashed arrow marks where the query started and the orange dashed arrow marks where the key started. The solid arrows show where they sit after shifting, and the dashed arrows stay drawn over them so both starts stay visible. For one pair, the part of the score from that pair is the two arrow lengths times the cosine of the angle between them. Both arrows here are the same length, so the bar follows that cosine alone: it is highest when the arrows point the same way, crosses nothing at a right angle, and is lowest when they point opposite ways.
   </p>
 
   <div class="demo" id="ropeShift">
@@ -1252,26 +1269,26 @@ html var sub,html var sup,html .mvar sub,html .mvar sup{font-size:max(12px,.72em
       <input type="range" id="ropeS" min="0" max="12" step="1" value="3">
     </div>
     <svg class="rs-svg" viewBox="0 0 400 322" role="img" aria-label="One query and one key pair drawn as arrows on a circle, each turned 40 degrees per position; an arc shows the angle between them and a bar shows their score">
-      <circle cx="200" cy="138" r="96" style="fill:#fbfcfd;stroke:#e1e4e8;stroke-width:1.5px"/>
+      <circle cx="200" cy="138" r="96" style="fill:#fbfcfd;stroke:#95a5a6;stroke-width:2px"/>
       <defs>
         <marker id="rsAq" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill:#7d3c98"/></marker>
         <marker id="rsAk" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill:#a04000"/></marker>
       </defs>
-      <line id="rsGq" x1="200" y1="138" x2="200" y2="138" style="stroke:#a569bd;stroke-width:6px;stroke-dasharray:5 4"/>
-      <line id="rsGk" x1="200" y1="138" x2="200" y2="138" style="stroke:#ca6f1e;stroke-width:6px;stroke-dasharray:5 4"/>
       <path id="rsArc" d="" style="fill:none;stroke:#2c3e50;stroke-width:2.5px"/>
       <line id="rsQ" x1="200" y1="138" x2="200" y2="138" style="stroke:#7d3c98;stroke-width:4px" marker-end="url(#rsAq)"/>
       <line id="rsK" x1="200" y1="138" x2="200" y2="138" style="stroke:#a04000;stroke-width:4px" marker-end="url(#rsAk)"/>
+      <line id="rsGq" x1="200" y1="138" x2="200" y2="138" style="stroke:#a569bd;stroke-width:3px;stroke-dasharray:6 5"/>
+      <line id="rsGk" x1="200" y1="138" x2="200" y2="138" style="stroke:#ca6f1e;stroke-width:3px;stroke-dasharray:6 5"/>
       <circle cx="200" cy="138" r="4" style="fill:#2c3e50"/>
-      <text id="rsQl" x="0" y="0" text-anchor="middle" style="font-size:19px;font-weight:700;fill:#7d3c98">query</text>
-      <text id="rsKl" x="0" y="0" text-anchor="middle" style="font-size:19px;font-weight:700;fill:#a04000">key</text>
+      <text id="rsQl" x="0" y="0" text-anchor="middle" style="font-size:22px;font-weight:700;fill:#7d3c98">query</text>
+      <text id="rsKl" x="0" y="0" text-anchor="middle" style="font-size:22px;font-weight:700;fill:#a04000">key</text>
       <text x="4" y="311" style="font-size:18px;font-weight:600">score</text>
       <rect x="60" y="296" width="320" height="18" rx="3" style="fill:#eef1f4"/>
       <line x1="220" y1="292" x2="220" y2="318" style="stroke:#7f8c8d;stroke-width:1.5px"/>
       <rect id="rsBar" x="220" y="296" width="0" height="18" rx="3" style="fill:#117a65"/>
       <text x="62" y="288" style="font-size:18px;fill:#555">−1</text><text x="220" y="288" text-anchor="middle" style="font-size:18px;fill:#555">0</text><text x="380" y="288" text-anchor="end" style="font-size:18px;fill:#555">+1</text>
     </svg>
-    <p class="caption"><span class="fignum">Figure 4.</span> Dashed arrows are starts. Solid arrows are after shifting.</p>
+    <p class="caption"><span class="fignum">Figure 4.</span> When the arrows line up, the query is drawn a little to the side so both show, at the same length.</p>
     <p class="demo-stats" id="ropePos" aria-live="polite">Both moved together, so the gap between them stays the same.</p>
   </div>
   <script>
@@ -1288,7 +1305,7 @@ html var sub,html var sup,html .mvar sub,html .mvar sup{font-size:max(12px,.72em
     function pt(a, r) { var t = a * Math.PI / 180; return [CX + r * Math.cos(t), CY - r * Math.sin(t)]; }
     function setLine(id, a, r) { var p = pt(a, r), e = document.getElementById(id); e.setAttribute('x2', p[0].toFixed(1)); e.setAttribute('y2', p[1].toFixed(1)); }
     function draw(st) {
-      var dd = Math.abs((((st.k - st.q) % 360) + 540) % 360 - 180); setLine('rsQ', st.q, dd < 1 ? R - 38 : R - 16); setLine('rsK', st.k, R - 16);
+      var dd = Math.abs((((st.k - st.q) % 360) + 540) % 360 - 180); setLine('rsQ', dd < 1 ? st.q + 5 : st.q, R - 16); setLine('rsK', st.k, R - 16);
       /* labels sit outside the ring; when the arrows are close, spread the labels to at least 44 degrees apart */
       var aq = st.q, ak = st.k, g = (((ak - aq) % 360) + 540) % 360 - 180;
       if (Math.abs(g) < 44) { var mid = aq + g / 2, h = (g >= 0 ? 22 : -22); aq = mid - h; ak = mid + h; }
@@ -1308,16 +1325,12 @@ html var sub,html var sup,html .mvar sub,html .mvar sup{font-size:max(12px,.72em
     function go() {
       var k0 = +s.value;
       document.getElementById('ropeSVal').textContent = k0;
-      var diff = 80 + (mode === 'key' ? 40 * k0 : 0);
-      var smaller = Math.abs(((diff % 360) + 540) % 360 - 180);
-      var score = Math.cos(smaller * Math.PI / 180);
-      var scoreText = (score < 0 ? '-' : '') + Math.abs(score).toFixed(2);
       if (k0 === 0) {
-        document.getElementById('ropePos').textContent = 'Shift amount is 0, so nothing has moved yet. The gap is 2 positions, the angle is 80 degrees, and the score is ' + scoreText + '.';
+        document.getElementById('ropePos').textContent = 'Nothing has shifted yet. The gap, the angle between the arrows, and the bar are as they started.';
       } else if (mode === 'both') {
-        document.getElementById('ropePos').textContent = 'Shift amount is ' + k0 + '. Both tokens moved together, the gap stays 2 positions, the angle stays 80 degrees, and the score stays ' + scoreText + '.';
+        document.getElementById('ropePos').textContent = 'Both tokens moved together by the same amount. The gap is unchanged, so the angle between the arrows and the bar stay where they were.';
       } else {
-        document.getElementById('ropePos').textContent = 'Shift amount is ' + k0 + '. Only the key moved, so the gap is ' + (2 + k0) + ' positions and the key has turned ' + diff + ' degrees from the query. The smaller angle between the arrows is ' + smaller + ' degrees and the score is ' + scoreText + '.';
+        document.getElementById('ropePos').textContent = 'Only the key moved, so the gap grew and the key arrow turned farther from where it started. The angle between the arrows changed, and the bar moved with it.';
       }
       var tg = target();
       if (!cur || reduce) { cur = tg; draw(cur); return; }
@@ -1353,9 +1366,9 @@ html var sub,html var sup,html .mvar sub,html .mvar sup{font-size:max(12px,.72em
 
   <h3><span class="secnum">5.1</span> Farther apart can score higher again</h3>
   <p>
-    The full score adds one part from each pair, and the pairs turn at different speeds. One part depends on how long its two arrows are, the angle between them before any position turning, and the turning the gap adds. The drawing shows one pair with both arrows of length 1, starting pointing the same way, turning 40 degrees per step. As the gap grows, its part rises and falls and can become high again.
+    One pair at a time, the part of the score from that pair depends on how long its two arrows are, the angle between them before any position turning, and the turning the gap adds. The drawing shows one pair with both arrows the same length, starting pointing the same way. As the gap grows, its part rises and falls and can become high again.
   </p>
-  <figure class="figure mtd-fig" id="fig-distance"><svg class="mtd-svg" viewBox="0 0 400 228" style="max-width:560px" role="img" aria-label="Part of the score from one pair against gap, both arrows length 1, starting pointing the same way, turning 40 degrees per step, gap from 0 to 24. The curve falls, rises back to the top every 9 steps of gap, and falls again instead of dropping smoothly. The dashed line is zero.">
+  <figure class="figure mtd-fig" id="fig-distance"><svg class="mtd-svg" viewBox="0 0 400 228" style="max-width:560px" role="img" aria-label="Part of the score from one pair against the gap in positions. The curve falls, rises back to the top each time the pair comes full circle, and falls again instead of dropping smoothly. The dashed line is zero.">
     <line x1="50" y1="25" x2="50" y2="165" style="stroke:#7f8c8d;stroke-width:2px"/>
     <line x1="50" y1="95" x2="362" y2="95" style="stroke:#7f8c8d;stroke-width:1.5px;stroke-dasharray:4 4"/>
     <line x1="50" y1="165" x2="370" y2="165" style="stroke:#7f8c8d;stroke-width:2px"/><polyline points="50,25.0 63,41.4 76,82.8 89,130.0 102,160.8 115,160.8 128,130.0 141,82.8 154,41.4 167,25.0 180,41.4 193,82.8 206,130.0 219,160.8 232,160.8 245,130.0 258,82.8 271,41.4 284,25.0 297,41.4 310,82.8 323,130.0 336,160.8 349,160.8 362,130.0" style="fill:none;stroke:#117a65;stroke-width:3px"/>
@@ -1368,9 +1381,9 @@ html var sub,html var sup,html .mvar sub,html .mvar sup{font-size:max(12px,.72em
     <text x="362" y="195" text-anchor="middle" style="font-size:16.5px">24</text>
     <text x="362" y="88" text-anchor="end" style="font-size:16.5px;fill:#555">zero</text>
     
-  </svg><figcaption class="caption"><span class="fignum">Figure 5.</span> One pair, gap 0 to 24 positions. Peaks return every 9.</figcaption></figure>
+  </svg><figcaption class="caption"><span class="fignum">Figure 5.</span> The height is the part of the score from this one pair.</figcaption></figure>
   <p>
-    The peaks at gaps 9 and 18 are this one pair coming back around after a full circle. The full score need not repeat there, because the other pairs turn at different speeds and are not back where they started. So distance alone does not set the score, and it does not fall smoothly as the gap grows.
+    <a href="#fig-distance">Figure 5</a> shows that rise and fall for one pair. Each peak is this pair coming back around after a full circle. The full score need not repeat there, because the other pairs turn at different speeds and are not back where they started. So distance alone does not set the score, and it does not fall smoothly as the gap grows.
   </p>
 
   <hr>
@@ -1393,23 +1406,23 @@ html var sub,html var sup,html .mvar sub,html .mvar sup{font-size:max(12px,.72em
     <text x="8" y="124" style="font-size:16.5px;font-weight:700">half pairing, Llama code</text>
     <rect x="30" y="140" width="36" height="30" rx="3" style="fill:#fdf2e9;stroke:#a04000;stroke-width:1.5px"/><text x="48" y="161" text-anchor="middle" style="font-size:16.5px">x1</text><rect x="72" y="140" width="36" height="30" rx="3" style="fill:#fdf2e9;stroke:#a04000;stroke-width:1.5px"/><text x="90" y="161" text-anchor="middle" style="font-size:16.5px">x2</text><rect x="114" y="140" width="36" height="30" rx="3" style="fill:#fdf2e9;stroke:#a04000;stroke-width:1.5px"/><text x="132" y="161" text-anchor="middle" style="font-size:16.5px">x3</text><rect x="156" y="140" width="36" height="30" rx="3" style="fill:#fdf2e9;stroke:#a04000;stroke-width:1.5px"/><text x="174" y="161" text-anchor="middle" style="font-size:16.5px">x4</text><rect x="198" y="140" width="36" height="30" rx="3" style="fill:#fdf2e9;stroke:#a04000;stroke-width:1.5px"/><text x="216" y="161" text-anchor="middle" style="font-size:16.5px">x5</text><rect x="240" y="140" width="36" height="30" rx="3" style="fill:#fdf2e9;stroke:#a04000;stroke-width:1.5px"/><text x="258" y="161" text-anchor="middle" style="font-size:16.5px">x6</text><rect x="282" y="140" width="36" height="30" rx="3" style="fill:#fdf2e9;stroke:#a04000;stroke-width:1.5px"/><text x="300" y="161" text-anchor="middle" style="font-size:16.5px">x7</text><rect x="324" y="140" width="36" height="30" rx="3" style="fill:#fdf2e9;stroke:#a04000;stroke-width:1.5px"/><text x="342" y="161" text-anchor="middle" style="font-size:16.5px">x8</text>
     <path d="M 48 174 L 48 186 L 216 186 L 216 174" style="fill:none;stroke:#ffffff;stroke-width:6px"/><path d="M 90 174 L 90 197 L 258 197 L 258 174" style="fill:none;stroke:#ffffff;stroke-width:6px"/><path d="M 132 174 L 132 208 L 300 208 L 300 174" style="fill:none;stroke:#ffffff;stroke-width:6px"/><path d="M 174 174 L 174 219 L 342 219 L 342 174" style="fill:none;stroke:#ffffff;stroke-width:6px"/><path d="M 48 174 L 48 186 L 216 186 L 216 174" style="fill:none;stroke:#a04000;stroke-width:2px"/><path d="M 90 174 L 90 197 L 258 197 L 258 174" style="fill:none;stroke:#a04000;stroke-width:2px"/><path d="M 132 174 L 132 208 L 300 208 L 300 174" style="fill:none;stroke:#a04000;stroke-width:2px"/><path d="M 174 174 L 174 219 L 342 219 L 342 174" style="fill:none;stroke:#a04000;stroke-width:2px"/>
-  </svg><figcaption class="caption"><span class="fignum">Figure 6.</span> Eight numbers, paired two ways.</figcaption></figure>
+  </svg><figcaption class="caption"><span class="fignum">Figure 6.</span> The arcs join the numbers that turn together.</figcaption></figure>
 
   <p>
-    The top row pairs neighbors. The bottom row pairs each number with the one half the list away.
+    <a href="#fig-pairings">Figure 6</a> shows both pairings on the same eight numbers. The top row pairs neighbors. The bottom row pairs each number with the one half the list away.
     The two pairings give the same turns only if the numbers, or the weights that produce them, are reordered to match. Use the pairing that matches the weights as stored. With the wrong pairing the sizes still match, so saved weights load, but the scores come out wrong.
   </p>
 
 <p>
-    Three PyTorch pieces appear in the code. <code>arange</code> counts up in steps. <code>cat</code> joins lists end to end. <code>chunk</code> splits a list into pieces. The speeds are stored in <code>inv_freq</code>, one speed per pair, fastest first.
+    The names in the code are these. <code>BASE</code> is the base from the formula. <code>inv_freq</code> holds the turning speeds, one per pair, fastest first, and the two stars mean a power. <code>arange</code> counts up in steps. <code>angles</code> is the turning angle for each position and pair, and <code>full_angles</code> is that grid written twice, once for each half of the list. <code>cos</code> and <code>sin</code> are the cosine and sine of those angles. <code>cat</code> joins lists end to end, <code>chunk</code> splits a list into pieces, and <code>dim=-1</code> says the joining or splitting happens along the last size, the size of each query or key. <code>rotate_half</code> swaps the two halves of a list and flips the sign of one half, which is the turning step explained in the notes. The notes are lettered, to keep them apart from the equation lines above.
   </p>
 
 <pre class="cs" data-cs="6-14,16-19,21-25"><code class="language-python">import torch
 
-torch.manual_seed(0)  # repeatable draw
+torch.manual_seed(0)  # same random draw every run
 B, h, T, d_k = 2, 4, 8, 16
 BASE = 10000
-# speeds, fastest pair first
+# turning speeds, fastest pair first
 inv_freq = BASE ** -(
     torch.arange(0, d_k, 2) / d_k)
 angles = (torch.arange(T)[:, None]
@@ -1424,34 +1437,34 @@ def rotate_half(x):
     return torch.cat(
         (-x2, x1), dim=-1)
 
-# made-up random q and k
+# made-up random queries and keys
 q = torch.randn(B, h, T, d_k)
 k = torch.randn(B, h, T, d_k)
 q = q * cos + rotate_half(q) * sin
 k = k * cos + rotate_half(k) * sin</code></pre>
 
 <ol class="cs-notes">
-  <li><span class="cs-n">1</span><code>inv_freq</code> holds eight turning speeds at size 16, one per pair, fastest first. <code>arange(0, d_k, 2)</code> counts 0, 2, 4, and so on. That count is <var>\(2(p-1)\)</var> for pair <var>\(p\)</var>, and dividing by <code>d_k</code> gives <var>\(2(p-1)/d\)</var>. The two stars mean a power, and the minus sign in that power makes later pairs slower. <code>angles</code> multiplies each position, counting from 0, by each speed. The <code>[:, None]</code> writes positions as a column against speeds as a row, giving one row of eight angles per token. <code>cat</code> joins that row to itself end to end to make <code>full_angles</code>, which is what <code>dim=-1</code> means, joining along the last size. The cosine and sine grids line up with the token and size sides of <code>q</code>, so each row is reused for every sequence and head.</li>
-  <li><span class="cs-n">2</span><code>chunk</code> splits each query and key list into two halves, and <code>rotate_half</code> returns the second half with its sign flipped, in front of the first half. Pair 1 and 9 share the fastest speed, pair 2 and 10 share the next speed, and so on. Take one pair, numbers 1 and 9, and call them <var>\(a\)</var> across and <var>\(b\)</var> up. In the full list, <code>rotate_half</code> puts <var>\(-b\)</var> at place 1 and <var>\(a\)</var> at place 9.</li>
-  <li><span class="cs-n">3</span>The last two lines turn <code>q</code> and <code>k</code>. For the pair above, turned by an angle <var>\(\phi\)</var>, place 1 becomes <var>\(a\cos\phi - b\sin\phi\)</var> and place 9 becomes <var>\(b\cos\phi + a\sin\phi\)</var>. Those are the across and up numbers of the same arrow after turning by <var>\(\phi\)</var>. The minus sign on <var>\(b\)</var> is what makes it turning rather than stretching. As a check, an arrow with <var>\(a\)</var> of 1 and <var>\(b\)</var> of 0, turned by 40 degrees, lands at about 0.77 across and 0.64 up.</li>
+  <li><span class="cs-n">A</span>The count inside <code>inv_freq</code> steps by two through the list size, which is the doubled pair count from the formula, and dividing by <code>d_k</code> spreads the fall across the pairs. The minus sign in the power makes later pairs slower. <code>angles</code> multiplies each position by each speed. The <code>[:, None]</code> writes positions as a column against speeds as a row, giving one row of angles per token. Joining that row to itself makes <code>full_angles</code>, so each pair angle appears once in each half. The cosine and sine grids line up with the token and size sides of <code>q</code>, so each row is reused for every sequence and head.</li>
+  <li><span class="cs-n">B</span>Splitting each list into two halves and returning the second half, sign flipped, in front of the first half puts each pair partner where the other half sits. Take one pair and call its numbers <var>\(a\)</var> across and <var>\(b\)</var> up. In the full list, <code>rotate_half</code> puts <var>\(-b\)</var> where <var>\(a\)</var> sat and <var>\(a\)</var> where <var>\(b\)</var> sat.</li>
+  <li><span class="cs-n">C</span>The last two lines turn <code>q</code> and <code>k</code>. For the pair above, turned by an angle <var>\(\phi\)</var>, the across place becomes <var>\(a\cos\phi - b\sin\phi\)</var> and the up place becomes <var>\(b\cos\phi + a\sin\phi\)</var>. Those are the across and up numbers of the same arrow after turning by <var>\(\phi\)</var>. The minus sign on <var>\(b\)</var> is what makes it turning rather than stretching.</li>
 </ol>
 
   <h3><span class="secnum">6.2</span> Keys stored while writing</h3>
   <p>
-    Positions here start at 0 for a new sequence. When a model writes one token at a time, it stores earlier keys and values in the <strong>key-value cache</strong> so they are not rebuilt. Stored keys keep their turning, and each new token uses its own position number instead of starting again at 0.
+    Positions here start at 0 for a new sequence. When a model generates text one token at a time, it stores earlier keys and values in the <strong>key-value cache</strong> so they are not rebuilt. Stored keys keep their turning, and each new token is turned by where it sits in the whole text, not by where it sits in the new piece alone.
   </p>
 
   <hr>
 
-  <h2 id="failure-modes"><span class="secnum">7</span> Settings to check before loading</h2>
+  <h2 id="failure-modes"><span class="secnum">7</span> Before loading a checkpoint</h2>
   <p>
-    A <strong>checkpoint</strong> is a saved set of model weights, the numbers the model learned in training. Its <strong>config</strong> is the settings file that travels with it. The code above runs the plain form of RoPE, where the speeds come straight from the formula. Some checkpoints stretch the speeds so the model can read longer text than it was trained on. The code above does not do that stretching, so check these five things before loading one.
+    A <strong>checkpoint</strong> is a saved set of model weights, the numbers the model learned in training. Its <strong>config</strong> is the settings file that travels with it. The code above runs the default form of RoPE, where the speeds come straight from the formula. Some checkpoints change the speeds so the model can read longer text than it was trained on. The code above does not do that changing. Three of the checks below read the config, and two read things the config does not carry.
   </p>
   <ul>
-    <li>The config must select the <strong>plain form</strong>, with no stretching for longer text. Look in every place the settings can sit. Inside <code>rope_parameters</code>, the entry named <code>rope_type</code>, or the older name <code>type</code>, must be absent or set to <code>default</code>. Older config files may carry a top level <code>rope_scaling</code> entry instead, which the library converts into <code>rope_parameters</code>, so check its <code>rope_type</code> or <code>type</code> the same way. If neither entry is present at all, there is no stretching entry, and this check passes. A value such as <code>linear</code> or <code>yarn</code> in either name means the speeds are stretched, and the code above would run that checkpoint wrongly even if every check below passes.</li>
+    <li>The config must select the <strong>default form</strong>, with no changed speeds for longer text. First find which entry the library will use. If a top level <code>rope_scaling</code> entry is present and not empty, it replaces <code>rope_parameters</code> entirely, so read that entry and ignore <code>rope_parameters</code>. If <code>rope_scaling</code> is absent or null, read <code>rope_parameters</code>, and if that is absent or null there is no changed-speed entry and this check passes. Inside the entry you are reading, <code>rope_type</code> wins over the older name <code>type</code>: if <code>rope_type</code> is present, judge by it alone, and only if it is absent judge by <code>type</code>. The value judged must be absent or <code>default</code>. A value such as <code>linear</code> or <code>yarn</code> means the speeds are changed, and the code above would run that checkpoint wrongly even if every check below passes.</li>
     <li>The <strong>pairing</strong> in the code, neighbors as in the RoFormer paper or halves as in the Llama code, must match the weights as stored. The config does not say which pairing was used, so check the code or notes that produced the checkpoint. The Llama code pairs halves, as the example above does.</li>
-    <li>The <strong>base</strong> must be read from the config. In the current Llama config it is the <code>rope_theta</code> inside <code>rope_parameters</code>. Older config files may carry <code>rope_theta</code> at the top level, and the library converts it into <code>rope_parameters</code>. If it is absent, the library default is 10000. The code above sets <code>BASE = 10000</code> directly, so change that number to the config value. The base is not the speed <var>\(\theta_{p}\)</var> in the formula.</li>
-    <li>The <strong>head size</strong> must match the size in the code. In the Llama config it is <code>head_dim</code> when given, and otherwise the hidden size, the length of each token list before it is split into heads, divided by <code>num_attention_heads</code>, the number of attention heads. The speed formula divides by this size, so set <code>d_k</code> to it. A different head size makes every speed after the first pair wrong.</li>
+    <li>The <strong>base</strong> must be read from the config, in this order. Look first for <code>rope_theta</code> inside the entry the first check settled on, whether that is <code>rope_scaling</code> or <code>rope_parameters</code>. A value there wins over a top level <code>rope_theta</code>. Only if the entry carries no <code>rope_theta</code> at all does the top level value count, and only if neither place carries one does the library fall back to 10000. A <code>rope_theta</code> set to null in the winning place does not fall back: the library tries to use it and fails, so treat a null base as a broken config, not as an absent one. The code above sets <code>BASE = 10000</code> directly, so change that number to the value this order settles on. The base is not the speed <var>\(\theta_{p}\)</var> in the formula.</li>
+    <li>The <strong>head size</strong> must match the size in the code. In the Llama config it is <code>head_dim</code> when given. A <code>head_dim</code> set to null counts as not given. When it is not given, the size is the hidden size, the length of each token list before it is split into heads, divided by <code>num_attention_heads</code>, the number of attention heads. The speed formula divides by this size, so set <code>d_k</code> to it. A different head size makes every speed after the first pair wrong.</li>
     <li>Each token must be turned by its <strong>own position number</strong> while the model runs. This is not in the config. It is in the running code, which must pass each new token its true position. Starting again at 0 while writing gives every new token the wrong turning.</li>
   </ul>
   <hr>
@@ -1468,7 +1481,7 @@ k = k * cos + rotate_half(k) * sin</code></pre>
     <li>Su, J., et al. (2021). RoFormer: Enhanced Transformer with Rotary Position Embedding. <a href="https://arxiv.org/abs/2104.09864">Paper page</a>.</li>
     <li>Hugging Face Transformers. Llama model code, <a href="https://github.com/huggingface/transformers/blob/main/src/transformers/models/llama/modeling_llama.py"><code>modeling_llama.py</code></a>, the half-pairing form used in the code example, read 2026-12-13.</li>
     <li>Hugging Face Transformers. Llama settings, <a href="https://github.com/huggingface/transformers/blob/main/src/transformers/models/llama/configuration_llama.py"><code>configuration_llama.py</code></a>, which declares <code>rope_parameters</code> and <code>head_dim</code>, read 2026-12-13.</li>
-    <li>Hugging Face Transformers. RoPE settings and speed formula, <a href="https://github.com/huggingface/transformers/blob/main/src/transformers/modeling_rope_utils.py"><code>modeling_rope_utils.py</code></a>, where <code>rope_type</code> defaults to default, <code>rope_theta</code> defaults to 10000, and older top level entries are converted into <code>rope_parameters</code>, read 2026-12-13.</li>
+    <li>Hugging Face Transformers. RoPE settings and speed formula, <a href="https://github.com/huggingface/transformers/blob/main/src/transformers/modeling_rope_utils.py"><code>modeling_rope_utils.py</code></a>, where an absent <code>rope_type</code> means the default form, an absent <code>rope_theta</code> means a base of 10000, and older top level entries take the place of <code>rope_parameters</code>, read 2026-12-13.</li>
   </ol>
 
             <script>
@@ -1527,17 +1540,27 @@ k = k * cos + rotate_half(k) * sin</code></pre>
                 });
                 centerTab(tabMap[id]);
             }
-            var clickLockUntil = 0;
+            var clickLockUntil = 0, clickTarget = null;
             links.forEach(function (a) {
                 a.addEventListener('click', function () {
                     clickLockUntil = Date.now() + 900;
-                    setActive(a.getAttribute('href').slice(1));
+                    clickTarget = a.getAttribute('href').slice(1);
+                    setActive(clickTarget);
                 });
             });
             setActive(links[0].getAttribute('href').slice(1));
             function onScroll() {
-                if (Date.now() < clickLockUntil) return;
-                var band = window.innerHeight * 0.35, best = null;
+                var band = window.innerHeight * 0.35;
+                if (Date.now() < clickLockUntil && clickTarget) {
+                    var t = document.getElementById(clickTarget);
+                    if (t && t.getBoundingClientRect().top <= window.innerHeight) { setActive(clickTarget); return; }
+                }
+                if (window.scrollY <= 4) { setActive(links[0].getAttribute('href').slice(1)); return; }
+                var doc = document.documentElement;
+                if (window.scrollY + window.innerHeight >= doc.scrollHeight - 4) {
+                    setActive(links[links.length - 1].getAttribute('href').slice(1)); return;
+                }
+                var best = null;
                 links.forEach(function (a) {
                     var el = document.getElementById(a.getAttribute('href').slice(1));
                     if (el && el.getBoundingClientRect().top <= band) best = a;
@@ -1626,6 +1649,7 @@ k = k * cos + rotate_half(k) * sin</code></pre>
       if (!btn && el.previousElementSibling && el.previousElementSibling.classList.contains('chrome-toggle')) btn = el.previousElementSibling;
       if (btn) btn.setAttribute('aria-controls', el.id);
     });
+    document.querySelectorAll('a.active').forEach(function (a) { a.setAttribute('aria-current', 'page'); });
   });
   </script>
 </body>

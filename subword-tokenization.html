@@ -1309,12 +1309,12 @@ print(encode("codex", merges, alphabet))
     <div class="bc-slide">
       <label for="bcM">merges learned <span id="bcMVal">30</span></label>
       <input type="range" id="bcM" min="0" max="60" step="1" value="30" autocomplete="off">
-      <div class="bc-ends"><span>0</span><span>60</span></div>
+      <div class="bc-ends"><span>0</span><span id="bcMaxVal">60</span></div>
       <p class="bc-note" id="bcNote" hidden>Chat text yields at most 42 merges.</p>
     </div>
     <p class="bc-h">merge list, newest last, <span id="bcMergeCount">30 merges</span> <span class="bc-scroll-hint" id="bcScrollHint" hidden>(scroll up for earlier merges)</span></p>
     <p class="bc-legend" id="bcLegend">Thick outline, <span class="bc-chip bc-last">like this</span>, is the newest merge. &#9601; space, &#8629; newline.</p>
-    <div class="bc-merges" id="bcMerges" tabindex="0" role="region" aria-label="merge list, newest last"></div>
+    <div class="bc-merges" id="bcMerges" role="region" aria-label="merge list, newest last"></div>
     <p class="bc-h">test line split into tokens</p>
     <div class="bc-line" id="bcLine" role="img" aria-label="test line split into tokens"></div>
     <p class="demo-stats" id="bcRead" aria-live="polite"></p>
@@ -1329,7 +1329,7 @@ print(encode("codex", merges, alphabet))
 
   <p>A trained byte-level BPE tokenizer holds three things: the vocabulary, which gives each piece an id, the number the model reads for that piece; the merge list, in learned order; and the chunking rule that runs before it, called the pre-tokenizer because it cuts the text before BPE sees it. Code 7 saves all three in one file, <code>bpe.json</code>; some toolkits split the vocabulary and merges into separate files such as <code>vocab.json</code> and <code>merges.txt</code>. Either way, all three must match the model exactly. Training is cheap next to model training: each merge needs the pair counts, and real trainers update only the counts a merge changed instead of counting the corpus again. Encoding replays up to <var>\(M\)</var> merges per chunk, so real encoders cache common chunks, storing each split result to reuse it.</p>
 
-  <p class="code-lead">Code 6 sets up a byte-level BPE trainer with <code>tokenizers</code>, the Hugging Face library for training tokenizers. The vocabulary asked for is 300 entries, counting the special token and all 256 bytes, so 43 merges fill the rest.</p>
+  <p class="code-lead">Code 6 sets up a byte-level BPE trainer with <code>tokenizers</code>, the Hugging Face library for training tokenizers. The vocabulary asked for is 300 entries, counting the special token and all 256 bytes, so there is room for 43 merges.</p>
 
 <pre class="cs" data-cs="1-3,4-6,7-11"><code class="language-python">from tokenizers import Tokenizer, models
 from tokenizers import trainers
@@ -1363,8 +1363,8 @@ print(out.tokens)
 tok.save("bpe.json")</code></pre>
 <ol class="cs-notes">
   <li><span class="cs-n">1</span>A small training text the code writes to a file itself, so no file is needed from the reader.</li>
-  <li><span class="cs-n">2</span>The train call counts pairs and merges the top pair, again and again, on the text file. The post-processor keeps each token&rsquo;s offset, the character span it came from, covering its leading space too. The decoder turns byte pieces back into text.</li>
-  <li><span class="cs-n">3</span>Encoding replays the merges. The print shows the token list in byte-level spelling, written here with &#9601; for a space. One shape it can take is <code>['&#9601;&#9601;&#9601;', '&#9601;return', '&#9601;tokens']</code>, and the exact pieces are set by the merges learned from the text. The one saved file, <code>bpe.json</code>, holds the vocabulary, the merges and the chunking rule.</li>
+  <li><span class="cs-n">2</span>The train call counts pairs and merges the top pair, again and again, on the text file. This small text yields only 20 merges, because every chunk in it becomes one piece and no pair is left to merge, so training stops short of the 43 the size allows and the vocabulary ends at 277 entries, not 300. The post-processor keeps each token&rsquo;s offset, the character span it came from, covering its leading space too. The decoder turns byte pieces back into text.</li>
+  <li><span class="cs-n">3</span>Encoding replays the merges. The print shows the token list in byte-level spelling, written here with &#9601; for a space. It prints <code>['&#9601;', '&#9601;', '&#9601;', '&#9601;return', '&#9601;tokens']</code>. The three leading spaces stay three single-space tokens, because no training chunk holds two spaces side by side, so no merge joins spaces, and the fourth space rides on <code>&#9601;return</code>. The one saved file, <code>bpe.json</code>, holds the vocabulary, the merges and the chunking rule.</li>
 </ol>
 
   <h2 id="bpe-failures"><span class="secnum">8</span> Chunking and corpus mismatch</h2>
@@ -1649,6 +1649,7 @@ function tokClip(s, maxBytes) {
     var note = document.getElementById('bcNote'), legend = document.getElementById('bcLegend');
     var scrollHint = document.getElementById('bcScrollHint');
     var mergeCount = document.getElementById('bcMergeCount');
+    var maxVal = document.getElementById('bcMaxVal');
     var cache = {}, key = 'code';
     function table(k) {
       if (!cache[k]) { var m = tokDecodeMerges(TABLES[k]); cache[k] = { m: m, bt: tokBytesTable(m), n: m.length / 2 }; }
@@ -1678,7 +1679,14 @@ function tokClip(s, maxBytes) {
         'At the left, ' + spacePart + '.';
     }
     function draw() {
-      var T = table(key), M = +range.value, used = Math.min(M, T.n);
+      var T = table(key);
+      /* The slider top is the merges this text can yield, so its
+         value always agrees with the merges learned label. */
+      var cap = Math.min(60, T.n);
+      range.max = String(cap);
+      if (+range.value > cap) range.value = String(cap);
+      if (maxVal) maxVal.textContent = String(cap);
+      var used = +range.value;
       if (note) note.hidden = key !== 'chat';
       if (legend) legend.innerHTML = used === 0
         ? 'No merges yet, so no newest merge chip. \u2581 space, \u21b5 newline.'
@@ -1697,7 +1705,6 @@ function tokClip(s, maxBytes) {
         var c = document.createElement('span'); c.className = 'bc-cell' + (id >= 256 ? ' bc-long' : ''); c.textContent = s; lBox.appendChild(c);
       });
       var t = describe(labels, used);
-      if (M > T.n) t += ' This text has no pair left that repeats, so training stopped early.';
       read.innerHTML = t;
       if (mergeCount) mergeCount.textContent = used + (used === 1 ? ' merge' : ' merges');
       var mergeLabels = [];
@@ -1708,6 +1715,8 @@ function tokClip(s, maxBytes) {
       lBox.setAttribute('aria-label', 'Test line split into ' + labels.length + ' tokens, in order, ' + labels.join(', ') + '.');
       mBox.scrollTop = mBox.scrollHeight;
       if (scrollHint) scrollHint.hidden = !clipped;
+      /* A tab stop only when there is clipped content to scroll. */
+      mBox.tabIndex = clipped ? 0 : -1;
       range.setAttribute('aria-valuetext', used + ' merges; test line in ' + ids.length + ' tokens');
     }
     btns.forEach(function (b) {
@@ -1719,6 +1728,12 @@ function tokClip(s, maxBytes) {
     });
     range.addEventListener('input', draw);
     window.addEventListener('pageshow', draw);
+    /* Clipping depends on width, so a width change redraws and the
+       scroll hint and tab stop stay true at the new width. */
+    var lastW = window.innerWidth;
+    window.addEventListener('resize', function () {
+      if (window.innerWidth !== lastW) { lastW = window.innerWidth; draw(); }
+    });
     draw();
   })();
   </script>
@@ -1772,7 +1787,10 @@ function tokClip(s, maxBytes) {
                 if (!tabMap[id] || id === current) return;
                 current = id;
                 links.forEach(function (a) {
-                    a.classList.toggle('active', a.getAttribute('href') === '#' + id);
+                    var on = a.getAttribute('href') === '#' + id;
+                    a.classList.toggle('active', on);
+                    if (on) a.setAttribute('aria-current', 'true');
+                    else a.removeAttribute('aria-current');
                 });
                 centerTab(tabMap[id]);
             }

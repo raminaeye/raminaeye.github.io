@@ -535,7 +535,7 @@ svg text.mvar,svg tspan.mvar{font-family:Georgia,'Times New Roman','Nimbus Roman
 /* P80 code sections (CODE-SECTIONS.md) */
 pre.cs{position:relative;background-attachment:local;padding-left:20px}
 pre.cs code{display:block;line-height:1.55}
-@media (max-width:480px){pre.cs code{font-size:.8em;white-space:pre-wrap;overflow-wrap:anywhere}}
+@media (max-width:480px){pre code{font-size:.8em;white-space:pre-wrap;overflow-wrap:anywhere}}
 pre.cs .cs-g{position:absolute;left:3px;width:11px;text-align:center;font:700 11px/1 'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace;-webkit-user-select:none;user-select:none;pointer-events:none}
 pre.cs .cs-g::before{content:attr(data-n)}
 ol.cs-notes{list-style:none;padding-left:0;margin:-.4em 0 1em}
@@ -1084,9 +1084,20 @@ window.siteWalk = function (id, opts) {
   <div class="eq-what">The rule each design works around.</div>
   <div class="eq-line eq-active" data-eqline="0">\(\displaystyle {\text{cost} \propto \htmlClass{eqt sym-slice}{\htmlStyle{color:var(--sym-slice)}{k}}^2\,\htmlClass{eqt sym-mean}{\htmlStyle{color:var(--sym-mean)}{C_{\text{in}}}}\,\htmlClass{eqt sym-var}{\htmlStyle{color:var(--sym-var)}{C_{\text{out}}}}}\)</div>
   <div class="eq-why eq-active" data-eqline="0">A <var>\(k \times k\)</var> convolution does about <var>\(k^2\)</var> times <var>\(C_{\text{in}}\)</var> times <var>\(C_{\text{out}}\)</var> multiply-adds at every output pixel, where <var>\(k\)</var> is the kernel size and <var>\(C_{\text{in}}\)</var>, <var>\(C_{\text{out}}\)</var> are the channels in and out.</div>
-  <div class="eq-why eq-active">So a big kernel is expensive, and shrinking <var>\(C_{\text{in}}\)</var> before it is cheap. <a href="cnn.html#conv-cost">CNN Basics</a> has the full count.</div>
+  <div class="eq-why eq-active">So a big kernel is expensive, and shrinking <var>\(C_{\text{in}}\)</var> before it is cheap. With 64 channels in and out, a 3&#215;3 layer costs 9 &#215; 64 &#215; 64 = 36,864 multiply-adds per output pixel, and a 5&#215;5 layer costs 25 &#215; 64 &#215; 64 = 102,400.</div>
 </div>
 
+<p>The same count in code, for one stage with 64 channels:</p>
+<pre class="cs" data-cs="1-4,5-8"><code class="language-python">def cost(k, c_in, c_out):
+    return k * k * c_in * c_out
+
+print(cost(5, 64, 64))
+# 102400 per output pixel
+print(cost(3, 64, 64))
+# 36864, about a third
+print(cost(1, 64, 16))
+# 1024 to shrink first
+</code></pre>
 <p>Give one stage of a network a compute budget and let each design spend it on its own block. For the same compute, each later design buys more layers or more branches.</p>
 
 <figure class="figure mtd-fig" id="budgetFig">
@@ -1146,7 +1157,7 @@ window.siteWalk = function (id, opts) {
     c.g = el('g', {}, gC);
     if (c.inc) { c.parts = [0, 1, 2, 3].map(function (b) { return el('rect', { x: c.x - CW / 2 + b * 13.5, width: 11, 'class': 'bt-col', style: 'fill:' + c.col }, c.g); }); }
     else c.parts = [el('rect', { x: c.x - CW / 2, width: CW, 'class': 'bt-col', style: 'fill:' + c.col }, c.g)];
-    c.bd = el('g', {}, c.g);
+    c.bd = el('g', {}, c.g); c.lab = el('text', { x: c.x, 'text-anchor': 'middle', 'class': 'mtd-sub', style: 'font-size:15px;font-weight:700' }, c.g);
     var y0 = y(layersAt(c, 25));
     el('rect', { x: c.x - CW / 2 - 3, y: y0, width: CW + 6, height: FLOOR - y0, 'class': 'bt-ghost' }, c.g);
     var side = 11 * Math.sqrt(c.cost / 1.0625);
@@ -1160,12 +1171,12 @@ window.siteWalk = function (id, opts) {
     sl.setAttribute('aria-valuetext', ['low budget', 'medium budget', 'high budget'][band]);
     COLS.forEach(function (c) {
       var blocks = Math.max(1, Math.floor(budget / c.cost + 1e-9)), layers = blocks * c.lpb, top = y(layers);
-      c.parts.forEach(function (r) { r.setAttribute('y', top); r.setAttribute('height', FLOOR - top); });
+      c.parts.forEach(function (r) { r.setAttribute('y', top); r.setAttribute('height', FLOOR - top); }); c.lab.setAttribute('y', top - 6); c.lab.textContent = layers + ' layers'; c.layers = layers;
       while (c.bd.firstChild) c.bd.removeChild(c.bd.firstChild);
       var prev = FLOOR;
       for (var b = 1; b < blocks; b++) { var yb = y(b * c.lpb); if (prev - yb >= 3) { el('line', { x1: c.x - CW / 2, x2: c.x + CW / 2, y1: yb, y2: yb, 'class': 'bt-bd' }, c.bd); prev = yb; } }
     });
-    rd.textContent = READ[band];
+    rd.textContent = READ[band] + ' Layers bought: 5x5 ' + COLS[0].layers + ', VGG ' + COLS[1].layers + ', Inception ' + COLS[2].layers + ', bottleneck ' + COLS[3].layers + '.';
   }
   sl.addEventListener('input', draw);
   draw();

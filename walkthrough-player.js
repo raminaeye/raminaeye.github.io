@@ -26,7 +26,7 @@
     "multi-agent-rl.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/multi-agent-rl-walkthrough.mp3?v=eec48297", "sidecar": "podcasts/multi-agent-rl-walkthrough-sidecar.json?v=eec48297", "script": "podcasts/multi-agent-rl-walkthrough-script.json?v=eec48297", "version": "eec48297", "fingerprint": "9262b6196a4af53135e1b17f9a29f3119af335aa9a06727917304b17ae13b053", "formatVersion": 1, "totalSecs": 4243},
     "ppo.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/ppo-walkthrough.mp3?v=c5659609", "sidecar": "podcasts/ppo-walkthrough-sidecar.json?v=c5659609", "script": "podcasts/ppo-walkthrough-script.json?v=c5659609", "version": "c5659609", "fingerprint": "b78485505c7c26a09ed0f41bfd02794de98d0e115eab3ca0c40b38cb1691bdd2", "formatVersion": 1, "totalSecs": 3180},
     "q-learning.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/q-learning-walkthrough.mp3?v=4ce800ac", "sidecar": "podcasts/q-learning-walkthrough-sidecar.json?v=4ce800ac", "script": "podcasts/q-learning-walkthrough-script.json?v=4ce800ac", "version": "4ce800ac", "fingerprint": "4f2ca1d3fed39aefca305cc335f215cf2b8f81b986a6e5f1d4e28f560a2b5f14", "formatVersion": 1, "totalSecs": 3168},
-    "reinforce.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/reinforce-walkthrough.mp3?v=20269dae", "sidecar": "podcasts/reinforce-walkthrough-sidecar.json?v=20269dae", "script": "podcasts/reinforce-walkthrough-script.json?v=20269dae", "version": "20269dae", "fingerprint": "4d651c22a7325f8fe99f9aaedf2935e8db9862aa0c8ac62f58070efe06cd7abb", "formatVersion": 1, "totalSecs": 3619},
+    "reinforce.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/reinforce-walkthrough.mp3?v=72ff2521", "sidecar": "podcasts/reinforce-walkthrough-sidecar.json?v=72ff2521", "script": "podcasts/reinforce-walkthrough-script.json?v=72ff2521", "version": "72ff2521", "fingerprint": "3b4e455efed84945c6188b06a5fb22154a151fb0534ac7e6e12d4107123dcffa", "formatVersion": 1, "totalSecs": 3619},
     "reward-models.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/reward-models-walkthrough.mp3?v=578e4c3a", "sidecar": "podcasts/reward-models-walkthrough-sidecar.json?v=578e4c3a", "script": "podcasts/reward-models-walkthrough-script.json?v=578e4c3a", "version": "578e4c3a", "fingerprint": "c85632e5011937c0f3227cb20e8e6da27b8b45c440507247af367d11acadf090", "formatVersion": 1, "totalSecs": 1773},
     "rl-alignment.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/rl-alignment-walkthrough.mp3?v=3aee3f12", "sidecar": "podcasts/rl-alignment-walkthrough-sidecar.json?v=3aee3f12", "script": "podcasts/rl-alignment-walkthrough-script.json?v=3aee3f12", "version": "3aee3f12", "fingerprint": "d821a583efadce8bd6ece415e27925e2f7c475e109639cdd314701bcac503320", "formatVersion": 1, "totalSecs": 2064},
     "rl-continuous-actions.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/rl-continuous-actions-walkthrough.mp3?v=27f0fa50", "sidecar": "podcasts/rl-continuous-actions-walkthrough-sidecar.json?v=27f0fa50", "script": "podcasts/rl-continuous-actions-walkthrough-script.json?v=27f0fa50", "version": "27f0fa50", "fingerprint": "575c55d73c25c734bf0952e6f3789eb7ec840f58b011aaefbc8f42c950d98e6e", "formatVersion": 1, "totalSecs": 2239},
@@ -5305,6 +5305,12 @@
     au.src = src;
     var lastSave = 0;
     au.addEventListener('play', function () {
+      /* Any resume ends a try-it pause, whichever control resumed:
+         the top Resume button and the bar Play left the Resume/Skip
+         row live beside Pause while playing, and that Skip then
+         jumped past the next narration. The row Resume already
+         clears it before playing; clearing here covers every path. */
+      if (state.tryIt) { state.tryIt = null; showRow3('none'); }
       state.playing = true;
       state.loading = false;
       if (state.barPlay) state.barPlay.textContent = 'Pause';
@@ -5467,10 +5473,13 @@
     if (!au) return;
     var pos = savedStart();
     if (pos) {
-      au.addEventListener('loadedmetadata', function onMeta() {
-        au.removeEventListener('loadedmetadata', onMeta);
-        try { au.currentTime = pos; } catch (e) { /* ignore */ }
-      });
+      /* Seek before play, not on loadedmetadata: playing first ran
+         the intro segment at the page top until the metadata seek
+         landed, so after a reload the marker sat on the opening
+         while the saved place waited. Setting currentTime queues
+         the seek, and updateForTime below puts the marker and the
+         following scroll on the saved segment at once. */
+      try { au.currentTime = pos; } catch (e) { /* ignore */ }
     }
     if (state.barPlay) state.barPlay.textContent = 'Loading';
     state.loading = true;
@@ -5482,6 +5491,7 @@
     if (!state.rafId) state.rafId = requestAnimationFrame(rafLoop);
     state.following = true;
     state.playStartAt = Date.now();
+    if (pos) updateForTime(pos, true);
   }
 
   var topButton = null;

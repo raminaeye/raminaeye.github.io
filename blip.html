@@ -922,8 +922,8 @@ html var sub,html var sup,html .mvar sub,html .mvar sup{font-size:max(12px,.72em
     And both learned from web captions, which often miss the picture.
   </p>
   <p>
-    BLIP fixes both at once. It trains one text model three ways, so the same weights match, compare and caption: it retrieves captions for a photo from COCO, a collection of photos with human-written captions, writes a caption for it, and answers a question about it.
-    The two ideas are called MED, one text model trained three ways, and CapFilt, the model cleaning its own captions.
+    BLIP, Bootstrapping Language-Image Pre-training, fixes both at once. It trains one text model three ways, so the same weights match, compare and caption: it retrieves captions for a photo, judged on COCO, a collection of photos with human-written captions used for fine-tuning and measurement, judges whether a caption matches it, and writes a caption for it. Those three jobs map onto the three objectives taught below: retrieving is ITC, judging is ITM, and writing is LM. Answering a question about a photo is a later fine-tuning use of the same weights, named here only as motivation and not taught on this page.
+    The two ideas are called MED, one text model trained three ways, and CapFilt, captioning and filtering, the model cleaning its own captions.
   </p>
   <p>
     A ViT (vision transformer, which cuts an image into patch tokens) reads the image.
@@ -942,7 +942,7 @@ html var sub,html var sup,html .mvar sub,html .mvar sup{font-size:max(12px,.72em
   <p>
     The <strong>unimodal encoder</strong> reads the caption alone and trains with the <strong>image-text contrastive</strong> loss (<strong>ITC</strong>), which pulls a matched image vector and caption vector together and pushes the batch's other captions apart, as in <a href="clip.html">Image-Text Contrastive Learning (CLIP)</a>.
     The <strong>image-grounded encoder</strong> also reads the image and trains with the <strong>image-text matching</strong> loss (<strong>ITM</strong>), a head that says matched or not.
-    The <strong>image-grounded decoder</strong> writes the caption under <a href="attention-masks.html#causal-mask">causal</a> self-attention and trains with the <strong>language modeling</strong> loss (<strong>LM</strong>).
+    The <strong>image-grounded decoder</strong> writes the caption under <a href="attention-masks.html#causal-mask">causal</a> self-attention and trains with the <strong>language modeling</strong> loss (<strong>LM</strong>). In the figure, FFN is the feed-forward network inside each block, and [CLS] is a special first token whose output summarizes the whole caption. Each column ends in its own small head, not drawn: a projection that makes the ITC summary, a matching head that outputs the ITM probability, and a word head that scores the next word for LM. Orange marks the image side, not shared weights.
   </p>
 <figure class="figure mtd-fig" id="fig-blip-s-three"><svg class="mtd-svg" viewBox="0 0 400 372" style="max-width:460px" role="img" aria-label="BLIP's three modes side by side, where ITC uses bi-directional self-attention and the FFN with no cross-attention, and compares the [CLS] output with the image; ITM adds cross-attention to the image; LM swaps in causal self-attention, where each word sees only earlier words, and keeps the same cross-attention and FFN. One image encoder pass is used by all three.">
     <text x="68" y="18" text-anchor="middle" style="font-size:16.5px;font-weight:700">ITC</text>
@@ -981,13 +981,13 @@ html var sub,html var sup,html .mvar sub,html .mvar sup{font-size:max(12px,.72em
     <rect x="146" y="222" width="242" height="47" rx="6" style="fill:#fdf2e9;stroke:#a04000;stroke-width:2px"/>
     <text x="267" y="239" text-anchor="middle" style="font-size:16.5px;font-weight:700;fill:#a04000">image encoder (ViT)</text>
     <text x="267" y="262" text-anchor="middle" style="font-size:16.5px;fill:#a04000">one pass, used by all three</text>
-    <text x="68" y="236" text-anchor="middle" style="font-size:16.5px;fill:#a04000">[CLS] compared</text>
-    <text x="68" y="254" text-anchor="middle" style="font-size:16.5px;fill:#a04000">with the image</text>
+    <text x="68" y="236" text-anchor="middle" style="font-size:16.5px;fill:#2c3e50">[CLS] compared</text>
+    <text x="68" y="254" text-anchor="middle" style="font-size:16.5px;fill:#2c3e50">with the image</text>
     <path d="M146,242 H135 V114 H140" style="fill:none;stroke:#a04000;stroke-width:2px"/>
     <polygon points="146,114 138,109.6 138,118.4" style="fill:#a04000"/>
     <path d="M265,222 V114 H270" style="fill:none;stroke:#a04000;stroke-width:2px"/>
     <polygon points="276,114 268,109.6 268,118.4" style="fill:#a04000"/>
-    <text x="200" y="290" text-anchor="middle" style="font-size:16.5px;font-weight:600">same color, same weights</text>
+    <text x="200" y="290" text-anchor="middle" style="font-size:16.5px;font-weight:600">shared boxes share a color</text>
     <line x1="12" y1="304" x2="388" y2="304" style="stroke:#d5dbdb;stroke-width:1.2px"/>
     <text class="mtd-sub" x="200" y="322" text-anchor="middle" style="font-size:16.5px">for example a dog photo, &#8220;a dog runs on the sand&#8221;</text>
     <text x="68" y="344" text-anchor="middle" style="font-size:16.5px">same direction</text>
@@ -997,55 +997,63 @@ html var sub,html var sup,html .mvar sub,html .mvar sup{font-size:max(12px,.72em
     <text x="332" y="344" text-anchor="middle" style="font-size:16.5px">write it</text>
     <text x="332" y="362" text-anchor="middle" style="font-size:16.5px">word by word</text>
   </svg><figcaption class="caption"><span class="fignum">the opening figure.</span> Encoder and decoder share everything except self-attention; a first token picks the mode.</figcaption></figure>
-  <p><a class="xref" href="#fig-blip-s-three">the opening figure</a> shows one text model doing three jobs, with the columns sharing everything except self-attention. The left column scores a caption against the image without reading it, the middle column reads the image to judge the match, and the right column reads the image to write the next word. Take the dog photo: the same weights score 'a dog runs on the sand', judge it matched, and write it word by word.</p>
+  <p><a class="xref" href="#fig-blip-s-three">the opening figure</a> shows one text model doing three jobs, with the columns sharing everything except self-attention. The left column scores a caption against the image without reading it, the middle column reads the image to judge the match, and the right column reads the image to write the next word. Take the dog photo: the same weights score 'a dog runs on the sand', judge the changed caption 'a dog runs on the grass' not matched, and write the sand caption word by word.</p>
+<p>The toy code below shows only the attention passes, not the whole model. In the full model the embedding, cross-attention and feed-forward weights are shared across modes, self-attention is not, and the first token, [CLS] for ITC, [Encode] for ITM or [Decode] for LM, picks the mode. The code omits the embedding, feed-forward layers and first token, and its ITM line shows cross-attention only, although the full ITM pass also runs self-attention first, as the figure draws. The heads and losses sit on top and are taught below.</p>
 <!-- C1: 15 lines, over the 12-line P55 default; kept because it is one three-pass function, P80-sectioned like C2. -->
 <pre class="cs" data-cs="4-10,12,13,14-15"><code class="language-python">import torch
 import torch.nn as nn
 
-D, N_PATCH, N_TXT, H = WIDTH, N_PATCHES, N_TEXT, N_HEADS
+D, N_PATCH, N_TXT, H = 768, 16, 12, 12  # toy sizes: width, patches, caption tokens, heads
 img = torch.randn(1, N_PATCH, D)  # ViT patch features
 txt = torch.randn(1, N_TXT, D)    # caption token vectors
 self_attn = nn.MultiheadAttention(D, H, batch_first=True)
 causal_self_attn = nn.MultiheadAttention(D, H, batch_first=True)
 cross = nn.MultiheadAttention(D, H, batch_first=True)
-causal = torch.ones(N_TXT, N_TXT, dtype=torch.bool).triu(1)
+causal = torch.ones(N_TXT, N_TXT, dtype=torch.bool).triu(1)  # True above diagonal: those later words are masked out
 
-itc, _ = self_attn(txt, txt, txt)  # ITC, text only
-itm, _ = cross(itc, img, img)      # ITM, reads img
+itc, _ = self_attn(txt, txt, txt)  # ITC [CLS] pass, text only
+itm, _ = cross(txt, img, img)      # ITM, separate pass, reads img
 y, _ = causal_self_attn(txt, txt, txt, attn_mask=causal)
 lm, _ = cross(y, img, img)         # LM, causal, reads img</code></pre>
 <ol class="cs-notes">
-  <li><span class="cs-n">1</span>Image features, caption tokens, the shared layers and the decoder's own causal self-attention, the three columns of <a class="xref" href="#fig-blip-s-three">the opening figure</a>.</li>
-  <li><span class="cs-n">2</span>ITC, text attends only to itself, the left column of <a class="xref" href="#fig-blip-s-three">the opening figure</a>.</li>
-  <li><span class="cs-n">3</span>ITM, text also reads the image, the middle column of <a class="xref" href="#fig-blip-s-three">the opening figure</a>.</li>
-  <li><span class="cs-n">4</span>LM, causal text reading the image, the right column of <a class="xref" href="#fig-blip-s-three">the opening figure</a>.</li>
+  <li><span class="cs-n">1</span> Image features, caption tokens, the shared layers and the decoder's own causal self-attention, the three columns of <a class="xref" href="#fig-blip-s-three">the opening figure</a>.</li>
+  <li><span class="cs-n">2</span> ITC, text attends only to itself, the left column of <a class="xref" href="#fig-blip-s-three">the opening figure</a>.</li>
+  <li><span class="cs-n">3</span> ITM, text also reads the image, the middle column of <a class="xref" href="#fig-blip-s-three">the opening figure</a>.</li>
+  <li><span class="cs-n">4</span> LM, causal text reading the image, the right column of <a class="xref" href="#fig-blip-s-three">the opening figure</a>.</li>
 </ol>
   <h3><span class="secnum">2.2</span> What is shared and what is not</h3>
   <p>
     The encoder and the decoder share all parameters except for self-attention: the embedding layers, the cross-attention layers and the feed-forward networks are one set of weights.
     Self-attention stays separate because encoding looks both ways while decoding may only look back.
-    A first token tells the model which mode it is in: <strong>[Encode]</strong> for matching, <strong>[Decode]</strong> for writing.
+    A first token tells the model which mode it is in: <strong>[CLS]</strong> for contrastive scoring, <strong>[Encode]</strong> for matching, <strong>[Decode]</strong> for writing.
   </p>
   <h3><span class="secnum">2.3</span> The three losses</h3>
   <p>
     Each image-caption pair needs one forward pass through the image encoder and three through the text model, one per loss.
-    The contrastive loss compares the image and caption summaries; it learns from a momentum encoder, a slow copy of the model whose soft targets keep captions that may also match from being fully punished.
-    The matching loss asks a head whether the pair matches, and it trains on hard negatives, wrong captions that scored high.
-    The captioning loss predicts each word from the image and the words so far, with label smoothing of 0.1, which softens the targets so the model never puts all its weight on one word.
+    The contrastive loss compares the image and caption summaries. It is the coarse job: one vector per side, ranked against the whole batch, which is what makes retrieval fast. It learns from a momentum encoder, a slow copy of the model whose weights move a small step toward the training weights each update, so it changes smoothly, whose soft targets, graded match scores instead of hard yes or no, keep captions that may also match from being fully punished.
+    The matching loss is the fine job ITC cannot do: the caption reads the image through cross-attention, then a head outputs one probability that the pair matches, so a single wrong word can flip the verdict. It trains on hard negatives, wrong captions that scored high under ITC, because easy wrong captions teach the head nothing.
+    The captioning loss predicts each word from the image and the words so far, with label smoothing of 0.1, which moves a tenth of the target weight off the true word onto the rest, so the model never puts all its weight on one word.
   </p>
   <div class="eq-card" id="blipItcEq">
     <div class="eq-what">An image and a caption score as high as the match between their two summary vectors.</div>
     <div class="eq-line eq-active"><span class="eq-ln">1</span>\(\displaystyle s(I, C) = \operatorname{sim}(\htmlStyle{color:#1f618d}{v}, \htmlStyle{color:#2c3e50}{t})\)</div>
     <div class="eq-why-part eq-active" data-eqline="0" data-part="intuition">A caption that fits the dog photo points the same way as the photo, so their match is one number.</div>
-    <div class="eq-why-part eq-active" data-eqline="0" data-part="mathematics">\(\htmlStyle{color:#1f618d}{v}\) is the image summary, the image [CLS] vector after its projection, normalized to length 1. \(\htmlStyle{color:#2c3e50}{t}\) is the caption summary, the text [CLS] vector after its projection, normalized to length 1. \(\operatorname{sim}\) is the cosine comparison, the dot of two length-1 vectors, so its value is the cosine of the angle between them. Training raises this score for matched pairs, and through the momentum soft targets it does not fully punish captions that may also match, because some nominal negatives may be positives. BLIP-2's version keeps the best of 32 query outputs instead (<a href="qformer.html#three-masks">BLIP-2 and the Q-Former, Section 3</a>).</div>
+    <div class="eq-why-part eq-active" data-eqline="0" data-part="mathematics">\(\htmlStyle{color:#1f618d}{v}\) is the image summary, the image [CLS] vector after its projection, a small learned layer that maps it to the comparison space, normalized to length 1. \(\htmlStyle{color:#2c3e50}{t}\) is the caption summary, the text [CLS] vector after its projection, the matching small learned layer, normalized to length 1. \(s\) is the match score, \(I\) is the image and \(C\) is the caption. \(\operatorname{sim}\) is the cosine comparison, the dot of two length-1 vectors, so its value is the cosine of the angle between them. Training raises this score for matched pairs, and through the momentum soft targets it does not fully punish captions that may also match, because some nominal negatives, captions labelled wrong only because they came from another image, may actually match.</div>
     <div class="eq-why-part eq-active" data-eqline="0" data-part="example">Take the dog photo with 'a dog runs on the sand': the two summaries point nearly the same way, so the score is high.</div>
     
   </div>
+  <div class="eq-card" id="blipItmEq">
+    <div class="eq-what">The matching head reads image and caption together and outputs one probability that they match.</div>
+    <div class="eq-line eq-active"><span class="eq-ln">2</span>\(\displaystyle p_{\mathrm{match}} = \sigma(\mathrm{head}(\htmlStyle{color:#7d3c98}{h_{[Encode]}}))\)</div>
+    <div class="eq-why-part eq-active" data-eqline="0" data-part="intuition">Unlike the coarse ITC score, this verdict is made after the caption has read the picture, so one wrong word can sink it.</div>
+    <div class="eq-why-part eq-active" data-eqline="0" data-part="mathematics">\(p_{\mathrm{match}}\) is the probability the pair matches. \(\htmlStyle{color:#7d3c98}{h_{[Encode]}}\) is the [Encode] token output after cross-attention to the image. The head is one small learned layer turning that vector into one score, and \(\sigma\) is the sigmoid squashing the score into a probability. Matched means the probability reaches one half, the threshold CapFilt later uses to keep or drop a caption.</div>
+    <div class="eq-why-part eq-active" data-eqline="0" data-part="example">Take the dog photo with the changed caption about grass: the head sees sand in the picture and grass in the words, so the probability falls below one half and the verdict is not matched.</div>
+  </div>
   <div class="eq-card" id="blipLmEq">
     <div class="eq-what">The captioning loss is low when the decoder, reading the image, predicts each caption word well.</div>
-    <div class="eq-line eq-active"><span class="eq-ln">1</span>\(\displaystyle L = -\frac{1}{T}\sum_{t=1}^{T} \log P(\htmlStyle{color:#2c3e50}{w_{t}} | \htmlStyle{color:#a04000}{I}, \htmlStyle{color:#2c3e50}{w_{&lt;t}})\)</div>
+    <div class="eq-line eq-active"><span class="eq-ln">3</span>\(\displaystyle L = -\frac{1}{T}\sum_{t=1}^{T} \log P(\htmlStyle{color:#2c3e50}{w_{t}} | \htmlStyle{color:#a04000}{I}, \htmlStyle{color:#2c3e50}{w_{&lt;t}})\)</div>
     <div class="eq-why-part eq-active" data-eqline="0" data-part="intuition">The picture has to help choose each next word, not just match the caption as a whole, so a word the photo does not support is charged where it occurs.</div>
-    <div class="eq-why-part eq-active" data-eqline="0" data-part="mathematics">\(L\) is the loss for one caption. \(T\) is the caption length. \(\htmlStyle{color:#2c3e50}{w_{t}}\) is the true word at position \(t\). \(\htmlStyle{color:#a04000}{I}\) is the image the decoder reads through cross-attention. \(\htmlStyle{color:#2c3e50}{w_{\lt t}}\) is the words written so far. The minus sign turns higher probabilities into lower loss. The sum adds one term per caption word, and log turns each word probability into a score where a probability of 1 is best. Dividing by \(T\) keeps long and short captions on one scale. The targets are softened by 0.1.</div>
+    <div class="eq-why-part eq-active" data-eqline="0" data-part="mathematics">\(L\) is the loss for one caption and \(P\) is the probability the decoder gives a word. Here \(t\) is a word position, a different use of the letter from the caption summary in the ITC card. \(T\) is the caption length. \(\htmlStyle{color:#2c3e50}{w_{t}}\) is the true word at position \(t\). \(\htmlStyle{color:#a04000}{I}\) is the image the decoder reads through cross-attention. \(\htmlStyle{color:#2c3e50}{w_{\lt t}}\) is the words written so far. The minus sign turns higher probabilities into lower loss. The sum adds one term per caption word, and log turns each word probability into a score where a probability of 1 is best. Dividing by \(T\) keeps long and short captions on one scale. The targets are softened by 0.1.</div>
     <div class="eq-why-part eq-active" data-eqline="0" data-part="example">Take the dog photo and the caption 'a dog runs on the sand': the decoder predicts 'dog' after 'a', then 'runs', then the rest, each word read against the photo.</div>
     
   </div>
@@ -1132,11 +1140,15 @@ lm, _ = cross(y, img, img)         # LM, causal, reads img</code></pre>
       <div class="eq-what">One image pass feeds all three jobs. The image is read once: its features feed all three passes, and the [CLS] summary feeds ITC only. This walkthrough steps through the three passes in turn.</div>
       <div class="eq-line" data-eqline="1"><span class="eq-ln">1</span>\(\displaystyle s(I, C) = \operatorname{sim}(\htmlStyle{color:#1f618d}{v}, \htmlStyle{color:#2c3e50}{t})\)</div>
       <div class="eq-why-part" data-eqline="1" data-part="intuition">A caption that fits the dog photo points the same way as the photo, so their match is one number.</div>
-      <div class="eq-why-part" data-eqline="1" data-part="mathematics">\(\htmlStyle{color:#1f618d}{v}\) is the image summary, the image [CLS] vector after its projection, normalized to length 1. \(\htmlStyle{color:#2c3e50}{t}\) is the caption summary, the text [CLS] vector after its projection, normalized to length 1. \(\operatorname{sim}\) is the cosine comparison, the dot of two length-1 vectors, so its value is the cosine of the angle between them. Training raises this score for matched pairs, and through the momentum soft targets it does not fully punish captions that may also match, because some nominal negatives may be positives. BLIP-2's version keeps the best of 32 query outputs instead (<a href="qformer.html#three-masks">BLIP-2 and the Q-Former, Section 3</a>).</div>
+      <div class="eq-why-part" data-eqline="1" data-part="mathematics">\(\htmlStyle{color:#1f618d}{v}\) is the image summary, the image [CLS] vector after its projection, a small learned layer that maps it to the comparison space, normalized to length 1. \(\htmlStyle{color:#2c3e50}{t}\) is the caption summary, the text [CLS] vector after its projection, the matching small learned layer, normalized to length 1. \(s\) is the match score, \(I\) is the image and \(C\) is the caption. \(\operatorname{sim}\) is the cosine comparison, the dot of two length-1 vectors, so its value is the cosine of the angle between them. Training raises this score for matched pairs, and through the momentum soft targets it does not fully punish captions that may also match, because some nominal negatives may be positives.</div>
       <div class="eq-why-part" data-eqline="1" data-part="example">Take the dog photo with 'a dog runs on the sand': the two summaries point nearly the same way, so the score is high.</div>
-      <div class="eq-line" data-eqline="3"><span class="eq-ln">2</span>\(\displaystyle L = -\frac{1}{T}\sum_{t=1}^{T} \log P(\htmlStyle{color:#2c3e50}{w_{t}} | \htmlStyle{color:#a04000}{I}, \htmlStyle{color:#2c3e50}{w_{&lt;t}})\)</div>
+      <div class="eq-line" data-eqline="2"><span class="eq-ln">2</span>\(\displaystyle p_{\mathrm{match}} = \sigma(\mathrm{head}(\htmlStyle{color:#7d3c98}{h_{[Encode]}}))\)</div>
+      <div class="eq-why-part" data-eqline="2" data-part="intuition">The matching head judges the pair after the caption has read the picture.</div>
+      <div class="eq-why-part" data-eqline="2" data-part="mathematics">\(p_{\mathrm{match}}\) is the match probability, the head turns the [Encode] output into one score, and \(\sigma\) squashes it into a probability. Matched means at least one half.</div>
+      <div class="eq-why-part" data-eqline="2" data-part="example">The grass caption against the sand photo falls below one half, so not matched.</div>
+      <div class="eq-line" data-eqline="3"><span class="eq-ln">3</span>\(\displaystyle L = -\frac{1}{T}\sum_{t=1}^{T} \log P(\htmlStyle{color:#2c3e50}{w_{t}} | \htmlStyle{color:#a04000}{I}, \htmlStyle{color:#2c3e50}{w_{&lt;t}})\)</div>
       <div class="eq-why-part" data-eqline="3" data-part="intuition">The picture has to help choose each next word, not just match the caption as a whole, so a word the photo does not support is charged where it occurs.</div>
-      <div class="eq-why-part" data-eqline="3" data-part="mathematics">\(L\) is the loss for one caption. \(T\) is the caption length. \(\htmlStyle{color:#2c3e50}{w_{t}}\) is the true word at position \(t\). \(\htmlStyle{color:#a04000}{I}\) is the image the decoder reads through cross-attention. \(\htmlStyle{color:#2c3e50}{w_{\lt t}}\) is the words written so far. The minus sign turns higher probabilities into lower loss. The sum adds one term per caption word, and log turns each word probability into a score where a probability of 1 is best. Dividing by \(T\) keeps long and short captions on one scale. The targets are softened by 0.1.</div>
+      <div class="eq-why-part" data-eqline="3" data-part="mathematics">\(L\) is the loss for one caption and \(P\) is the probability the decoder gives a word. Here \(t\) is a word position, a different use of the letter from the caption summary in the ITC card. \(T\) is the caption length. \(\htmlStyle{color:#2c3e50}{w_{t}}\) is the true word at position \(t\). \(\htmlStyle{color:#a04000}{I}\) is the image the decoder reads through cross-attention. \(\htmlStyle{color:#2c3e50}{w_{\lt t}}\) is the words written so far. The minus sign turns higher probabilities into lower loss. The sum adds one term per caption word, and log turns each word probability into a score where a probability of 1 is best. Dividing by \(T\) keeps long and short captions on one scale. The targets are softened by 0.1.</div>
       <div class="eq-why-part" data-eqline="3" data-part="example">Take the dog photo and the caption 'a dog runs on the sand': the decoder predicts 'dog' after 'a', then 'runs', then the rest, each word read against the photo.</div>
     </div>
   </div>
@@ -1146,12 +1158,12 @@ lm, _ = cross(y, img, img)         # LM, causal, reads img</code></pre>
 
   <h2 id="capfilt"><span class="secnum">3</span> The model cleans its own captions</h2>
   <p>
-    Web captions (alt-text) often miss the picture.
+    Web captions, the alt-text written to describe an image for readers who cannot see it, often miss the picture.
     <strong>CapFilt</strong> (captioning and filtering) cleans them with two copies of the MED, each fine-tuned on COCO's human-written captions.
   </p>
   <p>
     The <strong>captioner</strong>, the decoder fine-tuned with LM, writes one caption per web image by <a href="sampling.html#topp"><strong>nucleus sampling</strong></a> (each word drawn from the likeliest words covering 90% of the probability; a higher share allows rarer words and more varied captions, a lower one stays with safe common words); the <strong>filter</strong>, the encoder fine-tuned with ITC and ITM, drops captions its ITM head calls unmatched.
-    The gain is measured by text recall@1, how often an image's top-ranked caption is the right one.
+    The gain is measured by text recall@1, how often an image's top-ranked caption is the right one, after fine-tuning on COCO and ranking captions for held-out images, images kept aside and never trained on. This page teaches the mechanism and claims no recall number of its own; the paper table is the source for the size of the gain.
   </p>
   <h3><span class="secnum">3.1</span> Captioner and filter</h3>
   <p>
@@ -1181,33 +1193,32 @@ lm, _ = cross(y, img, img)         # LM, causal, reads img</code></pre>
     <rect x="10" y="300" width="380" height="50" rx="6" style="fill:#e8f8f5;stroke:#117a65;stroke-width:2px"/>
     <text x="200" y="320" text-anchor="middle" style="font-size:16.5px;font-weight:700;fill:#117a65">kept captions + human-written pairs</text>
     <text x="200" y="340" text-anchor="middle" style="font-size:16.5px;fill:#117a65">pre-train a new model on this</text>
-    <text x="200" y="364" text-anchor="middle" style="font-size:16.5px">fine-tuned COCO</text><text x="200" y="384" text-anchor="middle" style="font-size:16.5px">text recall@1</text>
+    <text x="200" y="370" text-anchor="middle" style="font-size:16.5px">then fine-tune and measure recall</text>
   </svg><figcaption class="caption"><span class="fignum">the architecture figure.</span> The model writes and filters its own captions.</figcaption></figure>
   <p><a class="xref" href="#fig-in-capfilt-a">the architecture figure</a> shows CapFilt turning one web image into clean training data. The captioner writes a new caption from the picture, the filter drops every caption its matching head rejects, and the kept captions join the human-written pairs to pre-train a new model. Take the lake photo: the web caption 'from bridge near my house' is dropped, and the synthetic 'a flock of birds flying over a lake at sunset' is kept.</p>
   <h3><span class="secnum">3.2</span> What CapFilt buys and where it breaks</h3>
   <p>
     CapFilt buys cleaner training data: the filter throws out captions that do not match, and the captioner adds captions the web never wrote.
-    It breaks in two places. The filter sometimes keeps a wrong caption, and the model then learns a wrong match.
-    And the captioner sometimes writes safe generic captions (<a href="beam-search.html">beam search</a> writes the caption the dataset repeats most), which teach the next model little.
+    It breaks in three places. The filter sometimes keeps a wrong caption, and the model then learns a wrong match. The captioner sometimes writes safe generic captions when its nucleus share is set low, which teach the next model little. And the filter sometimes drops a good caption, treating it as a negative, which buries it in later ranking.
   </p>
   <p>The filter keeps captions that match the picture and drops the rest.</p>
   <div class="demo" id="capfiltTool">
     <div class="cf-pair">
-      <div class="cf-card dropped" id="cfWeb">
+      <div class="cf-card" id="cfWeb">
         <span class="cf-tag">web caption</span>
         <p class="cf-cap">&ldquo;from bridge near my house&rdquo;</p>
-        <p class="cf-verdict" id="cfWebV">ITM head: unmatched, dropped</p>
+        <p class="cf-verdict" id="cfWebV">verdict hidden until you run the filter</p>
       </div>
-      <div class="cf-card kept" id="cfSyn">
+      <div class="cf-card" id="cfSyn">
         <span class="cf-tag">synthetic caption</span>
         <p class="cf-cap">&ldquo;a flock of birds flying over a lake at sunset&rdquo;</p>
-        <p class="cf-verdict" id="cfSynV">ITM head: matched, kept</p>
+        <p class="cf-verdict" id="cfSynV">verdict hidden until you run the filter</p>
       </div>
     </div>
     <div class="demo-controls">
-      <button type="button" class="bv-btn" id="cfRun">Run the filter again</button>
+      <button type="button" class="bv-btn" id="cfRun">Run the filter</button>
     </div>
-    <p class="demo-read" id="cfRead" aria-live="polite">Kept: the synthetic caption. Dropped: the web caption.</p>
+    <p class="demo-read" id="cfRead" aria-live="polite">The picture is a lake at sunset with birds over it. Predict each verdict, then run the filter. Keep means match probability at least one half.</p>
     <p class="caption"><span class="fignum">the caption figure.</span> The filter keeps the matching caption and drops the rest.</p>
   </div>
   <p><a class="xref" href="#capfiltTool">the caption figure</a> shows the filter's verdict on two captions for one picture. The web caption fails the matching head and is dropped, while the synthetic caption passes and is kept for training. Take the lake photo: 'from bridge near my house' is dropped, and 'a flock of birds flying over a lake at sunset' is kept.</p>
@@ -1217,17 +1228,17 @@ lm, _ = cross(y, img, img)         # LM, causal, reads img</code></pre>
 
   <h2 id="failures"><span class="secnum">4</span> Failure modes and practical tips</h2>
   <div class="table-scroll">
-  <p>When captions drift, check whether the filter kept too much noise. When retrieval fails, check whether matching was trained enough. When generation repeats, check the decoder settings.</p>
+  <p>When kept captions mention things absent from their pictures, the filter kept too much noise: raise its keep threshold and inspect dropped captions by hand. When matching verdicts sit near one half on obvious pairs, matching was undertrained: train ITM longer on hard negatives. When generated captions repeat the same safe wording, raise the nucleus share so rarer true words can be drawn.</p>
   </div>
-  <p>CapFilt breaks in the three ways CapFilt breaks, each with its cause and its fix. A kept wrong caption teaches a wrong match, generic captions teach little, and treating a good caption as a negative buries it in the ranking. Take the generic caption case: when the captioner writes only safe captions, sampling with nucleus sampling brings back variety.</p>
+  <p>CapFilt breaks in the three ways named above, each with its cause and its fix. A kept wrong caption teaches a wrong match, generic captions teach little, and treating a good caption as a negative buries it in the ranking. Take the generic caption case: when the captioner writes only safe captions, raising the nucleus share brings back variety.</p>
 
 
   <hr>
 
   <h2 id="in-practice"><span class="secnum">5</span> In practice</h2>
   <p>
-    The released code and checkpoints live in the <a href="https://github.com/salesforce/BLIP">salesforce/BLIP repo</a>.
-    BLIP-2 builds on this page: it freezes the image encoder and the language model and trains a small Q-Former between them, in <a href="qformer.html">BLIP-2 and the Q-Former</a>.
+    The released code and checkpoints, saved trained weights you can load, live in the <a href="https://github.com/salesforce/BLIP">salesforce/BLIP repo</a>, published by Salesforce, the company behind the paper.
+    BLIP-2 builds on this page: it freezes the image encoder and the language model, keeping their weights fixed, and trains a small Q-Former, a bridge module that asks the image a fixed set of learned questions, between them, in <a href="qformer.html">BLIP-2 and the Q-Former</a>.
   </p>
 
 
@@ -1416,11 +1427,11 @@ lm, _ = cross(y, img, img)         # LM, causal, reads img</code></pre>
     steps: [
       { label: '1, image forward', read: 'One image pass; the image features feed all three passes, and the [CLS] summary is for ITC only.' },
       { label: '2, contrastive score', read: 'The caption alone scores against the image.' },
-      { label: '3, matching verdict', read: 'ITM verdict: not matched.' },
-      { label: '4, caption writing', read: 'The decoder writes the caption, one word at a time.' }
+      { label: '3, matching verdict', read: 'The caption changes to a dog runs on the grass. ITM verdict: not matched, probability below one half.' },
+      { label: '4, caption writing', read: 'Back to the sand caption. The decoder writes it, one word at a time.' }
     ]
   });
-  /* CapFilt keep-or-drop explorer: the verdict shows at rest; the button replays it. */
+  /* CapFilt keep-or-drop explorer: verdicts hidden at rest; the button reveals them. */
   (function () {
     var root = document.getElementById('capfiltTool');
     if (!root) return;
@@ -1436,8 +1447,8 @@ lm, _ = cross(y, img, img)         # LM, causal, reads img</code></pre>
       t = setTimeout(function () {
         t = 0;
         web.classList.add('dropped'); syn.classList.add('kept');
-        webV.textContent = 'ITM head: unmatched, dropped';
-        synV.textContent = 'ITM head: matched, kept';
+        webV.textContent = 'ITM head: match probability below one half, unmatched, dropped';
+        synV.textContent = 'ITM head: match probability at least one half, matched, kept';
         out.textContent = 'Kept: the synthetic caption. Dropped: the web caption.';
       }, 600);
     });

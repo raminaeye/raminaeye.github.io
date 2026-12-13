@@ -69,7 +69,7 @@
      are scaled once at load, marked with r, and saved back, so a
      reload never scales again. */
   var MUSIC_VOLUME = 0.09;
-  var MUSIC_VOL_REV = 2;
+  var MUSIC_VOL_REV = 3;
   var MUSIC_VOLUME_MAX = 0.2;
   /* Ramin 2026-12-09: the nine tracks above Setup are gone; only the
      four he added 2026-12-08 remain (Setup, Baryon, Space, Momo). */
@@ -246,8 +246,18 @@
        default, never silently remapping to a kept track. A saved index
        9 to 12 names a kept track (Setup, Baryon, Space, Momo) and moves
        to its new index (old minus 9). -1 is No music, a real choice. */
-    if (track >= 0 && track <= 8) track = MUSIC_DEFAULT_TRACK;
-    else if (track >= 9 && track <= 12) track = track - 9;
+    /* The index migration runs once, on saves from before the
+       2026-12-09 track cut. Those saves carry no r or r 1; a save
+       with r 2 or later was written by code that already uses the
+       new indices, so its track stands. Running the migration on
+       every load reset Baryon, Space and Momo to Setup each visit. */
+    var trackMigrated = false;
+    if (!m || typeof m.r !== 'number' || m.r < 2) {
+      if (track >= 0 && track <= 8) { track = MUSIC_DEFAULT_TRACK; trackMigrated = true; }
+      else if (track >= 9 && track <= 12) { track = track - 9; trackMigrated = true; }
+    } else if (track >= 9 && track <= 12) {
+      track = track - 9; trackMigrated = true;
+    }
     /* -1 is No music: a real choice, not a bad value. */
     if (track < -1 || track >= MUSIC_TRACKS.length) track = MUSIC_DEFAULT_TRACK;
     /* A saved value from before the volume control has no v, so it
@@ -259,8 +269,8 @@
     var vol = (m && typeof m.v === 'number' && !isNaN(m.v)) ? m.v : MUSIC_VOLUME;
     if (vol < 0) vol = 0;
     if (vol > MUSIC_VOLUME_MAX) vol = MUSIC_VOLUME_MAX;
-    var migrated = false;
-    if (m && typeof m.v === 'number' && !isNaN(m.v) && m.r !== MUSIC_VOL_REV) {
+    var migrated = trackMigrated || !!(m && m.r !== MUSIC_VOL_REV);
+    if (m && typeof m.v === 'number' && !isNaN(m.v) && m.r !== 2 && m.r !== MUSIC_VOL_REV) {
       vol = vol * 0.9;
       if (vol > MUSIC_VOLUME_MAX) vol = MUSIC_VOLUME_MAX;
       migrated = true;
@@ -283,7 +293,7 @@
      play, so the volume is never only set here at creation. */
   function createMusicAudio() {
     var m = document.createElement('audio');
-    m.preload = 'none';
+    m.preload = 'auto';
     m.loop = true;
     m.volume = MUSIC_VOLUME;
     m.setAttribute('aria-label', 'Background music');
@@ -296,7 +306,7 @@
        arrives the track restarts from the start at once, as long
        as the narration is playing and the music is not muted. */
     m.addEventListener('ended', function () {
-      if (state.musicMuted || !state.audio || state.audio.paused || state.audio.ended) return;
+      if (!musicWanted()) return;
       try { m.currentTime = 0; } catch (e) { /* ignore */ }
       var q = m.play();
       if (q && q.catch) q.catch(function () { /* silent */ });
@@ -308,7 +318,7 @@
       if (m.__retried) return;
       m.__retried = true;
       try { m.load(); } catch (e) { /* ignore */ }
-      if (!state.musicMuted && state.audio && !state.audio.paused && !state.audio.ended) {
+      if (musicWanted()) {
         var q = m.play();
         if (q && q.catch) q.catch(function () { /* silent */ });
       }
@@ -329,7 +339,7 @@
   function retryMusicPlay(m, left) {
     if (left <= 0) return;
     setTimeout(function () {
-      if (state.musicMuted || !state.audio || state.audio.paused || state.audio.ended) return;
+      if (!musicWanted()) return;
       if (!state.musicAudio || state.musicAudio !== m) return;
       if (!m.paused) return;
       if (m.ended) { try { m.currentTime = 0; } catch (e) { /* ignore */ } }
@@ -338,10 +348,20 @@
     }, 1000);
   }
 
+  function musicWanted() {
+    if (state.musicMuted || state.musicTrack < 0) return false;
+    if (state.audio && !state.audio.paused && !state.audio.ended) return true;
+    /* An explicit music action (pick a track, unmute, move the
+       volume) starts the music at once, even with the narration
+       paused, so the control answers audibly instead of doing
+       nothing until the next narration play. */
+    return !!state.musicPreview;
+  }
+
   function syncMusic() {
     var m = state.musicAudio;
     if (!m) {
-      if (state.musicMuted || !state.audio || state.audio.paused) return;
+      if (!musicWanted()) return;
       m = createMusicAudio();
       if (!m) return;
     }
@@ -349,7 +369,7 @@
        element is created, so a saved or changed volume always wins,
        even for an element made under an older volume. */
     m.volume = state.musicVolume;
-    if (state.musicMuted || !state.audio || state.audio.paused || state.audio.ended) {
+    if (!musicWanted()) {
       m.pause();
       return;
     }
@@ -357,7 +377,12 @@
        the start here, so a resume after a pause never finds the
        music stuck at the end of its file. A failed element is
        rebuilt, so one bad load cannot silence the music for good. */
-    if (m.error || m.networkState === 3) {
+    /* Rebuild only on a real error. networkState 3 also reads true
+       while a preload-none element has not started loading, and
+       rebuilding there discarded the element on every sync and
+       restarted the load, so on a slow phone the music never
+       arrived. */
+    if (m.error) {
       state.musicAudio = null;
       m = createMusicAudio();
       if (!m) return;
@@ -373,6 +398,7 @@
   function selectMusic(i) {
     if (i < -1 || i >= MUSIC_TRACKS.length) return;
     state.musicTrack = i;
+    state.musicPreview = i >= 0 && !state.musicMuted;
     saveMusic();
     if (state.musicSel) state.musicSel.value = String(i);
     refreshDownloadState();
@@ -387,7 +413,7 @@
     var src = musicUrl(i);
     /* No music: stop whatever is playing and play nothing. */
     if (!src) { m.pause(); return; }
-    var wasPlaying = state.audio && !state.audio.paused && !state.musicMuted;
+    var wasPlaying = musicWanted();
     /* Re-selecting the track that is already loaded must still
        restart it when it is paused or ended: returning early here
        used to leave the music silent after a pause. */
@@ -417,6 +443,14 @@
     state.musicVolume = v;
     saveMusic();
     if (state.musicVol) state.musicVol.value = String(Math.round(v * 500));
+    if (state.musicVolSheet) state.musicVolSheet.value = String(Math.round(v * 500));
+    /* Moving the volume is an explicit music action: start the
+       music so the new level is heard at once, narration or not. */
+    if (v > 0 && !state.musicMuted && state.musicTrack >= 0 &&
+        (!state.audio || state.audio.paused)) {
+      state.musicPreview = true;
+      syncMusic();
+    }
     var m = state.musicAudio;
     if (m) m.volume = v;
   }
@@ -440,6 +474,7 @@
 
   function toggleMusicMute() {
     state.musicMuted = !state.musicMuted;
+    state.musicPreview = !state.musicMuted && state.musicTrack >= 0;
     saveMusic();
     updateMusicMuteBtn();
     syncMusic();
@@ -1134,6 +1169,8 @@
     musicVolume: MUSIC_VOLUME,
     musicSel: null,
     musicVol: null,
+    musicVolSheet: null,
+    musicPreview: false,
     musicMuteBtn: null,
     dlBtn: null,
     dlBusy: false,
@@ -5074,6 +5111,27 @@
     var muteLi = document.createElement('li');
     muteLi.appendChild(muteBtn);
     ul.appendChild(muteLi);
+    /* Volume lives in the picker too, not only in the top row:
+       the bar is where the reader is while listening. Same 0 to
+       100 slider mapping to 0 to 0.2, kept in step with the top
+       slider by setMusicVolume. */
+    var volLi = document.createElement('li');
+    var volLab = document.createElement('label');
+    volLab.textContent = 'Volume ';
+    var vol = document.createElement('input');
+    vol.type = 'range';
+    vol.min = '0';
+    vol.max = '100';
+    vol.step = '1';
+    vol.value = String(Math.round(state.musicVolume * 500));
+    vol.setAttribute('aria-label', 'Music volume');
+    vol.addEventListener('input', function () {
+      setMusicVolume(parseInt(vol.value, 10) / 500);
+    });
+    volLab.appendChild(vol);
+    volLi.appendChild(volLab);
+    ul.appendChild(volLi);
+    state.musicVolSheet = vol;
     state.musicMuteItem = muteBtn;
     var tracks = [{ title: 'No music', index: -1 }].concat(MUSIC_TRACKS.map(function (t, i) { return { title: t.title, index: i }; }));
     tracks.forEach(function (tr) {
@@ -5344,6 +5402,10 @@
     au.src = src;
     var lastSave = 0;
     au.addEventListener('play', function () {
+      /* Narration playing takes over from an explicit music
+         preview: from here the music follows the narration, so a
+         later narration pause pauses the music too. */
+      state.musicPreview = false;
       /* Any resume ends a try-it pause, whichever control resumed:
          the top Resume button and the bar Play left the Resume/Skip
          row live beside Pause while playing, and that Skip then

@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Expert Parallelism</title>
-  <meta name="description" content="How experts are spread across GPUs and reached with an all-to-all, node-limited routing, why each expert sees a smaller batch, and serving with redundant experts.">
+  <meta name="description" content="How experts are spread across GPUs and reached with an all-to-all exchange where every GPU sends a slice to every other, node-limited routing, why each expert sees a smaller batch, and serving with redundant experts.">
 
   <link rel="stylesheet" href="site.css">
   <style>
@@ -1102,7 +1102,7 @@ li a { overflow-wrap: anywhere; }
     <script src="tutorial-nav.js"></script>
 
   <h1>Expert Parallelism</h1>
-  <p class="dek">How MoE models put different experts on different GPUs, move each token to its experts and back with an all-to-all, and why that changes batch size, memory and serving.</p>
+  <p class="dek">How MoE models put different experts on different GPUs, move each token to its experts and back with an all-to-all, one exchange where every GPU sends a slice to every other GPU, and why that changes batch size, memory and serving.</p>
 
   <nav class="sermap" aria-label="The Mixture of Experts series"><ol class="sm-series"><li><a href="mixture-of-experts.html">Mixture of Experts (MoE)</a></li><li><a href="mixture-of-experts-designs.html">MoE Designs</a></li><li><a href="moe-bias-balancing.html">Bias Balancing</a></li><li><span class="sm-here" aria-current="page">Expert Parallelism</span></li><li><a href="moe-fine-tuning.html">MoE Fine-Tuning</a></li></ol></nav>
 
@@ -1192,7 +1192,7 @@ li a { overflow-wrap: anywhere; }
   <h2 id="node-limited"><span class="secnum">5</span> Keeping traffic inside a node</h2>
   <p>
     Inside a node, GPUs talk over <em>NVLink</em>, the fast links within one machine. Between nodes they talk over <em>InfiniBand</em>, the slower links between machines. Keeping tokens inside a node is therefore worth real time.
-    Node-limited routing lets each token reach at most <var>\(M\)</var> nodes. The router gives every expert a score for each token, higher meaning a better match. Node-limited routing ranks each node by the summed scores of its two highest scoring experts for that token, keeps the top <var>\(M\)</var> nodes, and picks experts only on them. A smaller <var>\(M\)</var> keeps more traffic on the fast links but narrows the router's choice, and a larger <var>\(M\)</var> does the reverse. The tool used the extreme case, the token's own node only. DeepSeek-V3, the model that introduced this routing, sets the limit to a few nodes rather than one, so tokens keep some choice while most traffic stays local. Its <em>DualPipe</em> schedule, a way of overlapping communication with computation, runs both all-to-all trips while other work computes, so part of the travel time is hidden.
+    Node-limited routing lets each token reach at most <var>\(M\)</var> nodes. The router gives every expert a score for each token, higher meaning a better match. Node-limited routing ranks each node by the summed scores of its two highest scoring experts for that token, two being the count DeepSeek-V3's design sums, keeps the top <var>\(M\)</var> nodes, and picks experts only on them. A smaller <var>\(M\)</var> keeps more traffic on the fast links but narrows the router's choice, and a larger <var>\(M\)</var> does the reverse. The tool used the extreme case, the token's own node only. DeepSeek-V3, the model that introduced this routing, sets the limit to a few nodes rather than one, so tokens keep some choice while most traffic stays local. Its <em>DualPipe</em> schedule, a way of overlapping communication with computation, runs both all-to-all trips while other work computes, so part of the travel time is hidden.
   </p>
   
 
@@ -1248,13 +1248,14 @@ def moe_layer(x, idx, exps, p):
     a2a(recv, send)
     s = send.tolist()
     r = recv.tolist()
-    xin = x.new_empty(
+    xin = x.new_empty(  # tokens in
         sum(r), x.shape[1])
     a2a(xin, x, r, s)
-    ein = idx.new_empty(sum(r))
+    ein = idx.new_empty(  # expert ids in
+        sum(r))
     a2a(
         ein, idx, r, s)
-    yin = torch.zeros_like(xin)
+    yin = torch.zeros_like(xin)  # outputs
     for j, f in enumerate(exps):
         m = (ein % p) == j
         yin[m] = f(xin[m])
@@ -1283,7 +1284,7 @@ def moe_layer(x, idx, exps, p):
     An expert that receives almost no tokens wastes its memory and its GPU. That points back at routing balance, and at whether the layer has more experts than the batch can feed.
   </p>
   <p>
-    Memory blows up when every expert must sit resident while the batch also grows. Storing weights in fewer bits, spreading experts over more GPUs, or serving with fewer replicas each trade memory against speed.
+    Memory blows up when every expert must sit resident while the batch also grows. Storing weights in fewer bits, spreading experts over more GPUs, or serving with fewer replicas, fewer full copies of the model answering requests at once, each trade memory against speed.
   </p>
   <p class="closing-q"><strong>Next question.</strong> The model is trained and served across many GPUs. What changes when it is fine-tuned on a small task? <a href="moe-fine-tuning.html">Fine-Tuning a Mixture of Experts</a> picks this up.</p>
 

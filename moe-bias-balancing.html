@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Auxiliary-Loss-Free Load Balancing</title>
-  <meta name="description" content="How DeepSeek-V3 keeps experts evenly loaded with a per-expert bias nudged after every step instead of a balance loss, with a tool for the update speed.">
+  <meta name="description" content="How a large sparse expert model keeps experts evenly loaded with a per-expert bias nudged after every step instead of a balance loss, with a tool for the update speed.">
 
   <link rel="stylesheet" href="site.css">
   <style>
@@ -1105,7 +1105,7 @@ li a { overflow-wrap: anywhere; }
     <script src="tutorial-nav.js"></script>
 
   <h1>Auxiliary-Loss-Free Load Balancing</h1>
-  <p class="dek">How DeepSeek-V3 keeps experts evenly loaded by nudging a per-expert bias after every step, instead of adding a balance loss that pulls on the model.</p>
+  <p class="dek">How a large sparse expert model keeps experts evenly loaded by nudging a per-expert bias after every step, instead of adding a balance loss that pulls on the model.</p>
 
   <nav class="sermap" aria-label="The Mixture of Experts series"><ol class="sm-series"><li><a href="mixture-of-experts.html">Mixture of Experts (MoE)</a></li><li><a href="mixture-of-experts-designs.html">MoE Designs</a></li><li><span class="sm-here" aria-current="page">Bias Balancing</span></li><li><a href="moe-expert-parallelism.html">Expert Parallelism</a></li><li><a href="moe-fine-tuning.html">MoE Fine-Tuning</a></li></ol></nav>
 
@@ -1132,9 +1132,6 @@ li a { overflow-wrap: anywhere; }
     A router left alone sends most tokens to a few experts. The usual fix is a balance loss (<a href="mixture-of-experts.html#balance-loss">Mixture of Experts, the balance loss</a>), but its gradient pulls against the language-model loss.
     <strong>Auxiliary-loss-free balancing</strong> moves balancing out of the gradient. Each expert gets a bias that is used only to pick experts, and the bias is nudged by hand after each training step.
   </p>
-  <div class="mo-tablewrap mo-stack">
-  
-  </div>
   
 
   <p>
@@ -1217,6 +1214,10 @@ li a { overflow-wrap: anywhere; }
     <div class="eq-why-part" data-eqline="4" data-part="intuition">One number should say how uneven the loads are, so the balance can be watched as training runs.</div>
     <div class="eq-why-part" data-eqline="4" data-part="mathematics">\(\mathrm{MaxVio}\) is the imbalance measure, \(\htmlStyle{color:#c0392b}{\ell_i}\) is the load of expert \(i\), the largest picks out the busiest expert, and \(\htmlStyle{color:#c0392b}{\bar{\ell}}\) is the average load. Subtracting the average leaves the busiest expert's excess, and dividing by the average turns that excess into a fraction of an even share. Zero is perfect balance. In the code, max_vio is this same fraction of the mean load. Together the two lines say one thing: the bias nudges each expert toward the average load, and MaxVio measures how far the busiest sits above it.</div>
     <div class="eq-why-part" data-eqline="4" data-part="example">Take one training step: the loads sit close to the average, so MaxVio sits near zero.</div>
+    <div class="eq-line" data-eqline="5">\(\displaystyle {\begin{aligned}\htmlClass{eqt sym-l}{\htmlStyle{color:#c0392b}{\ell_i}} &= \text{count for expert } i \\ \htmlClass{eqt sym-l}{\htmlStyle{color:#c0392b}{\bar{\ell}}} &= \text{average count}\end{aligned}}\)</div>
+    <div class="eq-why-part" data-eqline="5" data-part="intuition">Before any bias moves, the step is counted: how many tokens each expert actually got, and what an even share would have been.</div>
+    <div class="eq-why-part" data-eqline="5" data-part="mathematics">\(\htmlStyle{color:#c0392b}{\ell_i}\) is the load of expert \(i\), the count of tokens picked to it in the step that just finished, drawn as its bar. \(\htmlStyle{color:#c0392b}{\bar{\ell}}\) is the average of those loads over all experts, drawn as the dashed line. A bar above the line is an overloaded expert and a bar below it is an idle one.</div>
+    <div class="eq-why-part" data-eqline="5" data-part="example">Take the step drawn: the first experts' bars tower over the dashed average while the last experts sit far below it, so the counting alone shows the imbalance the update then corrects.</div>
   </div>
     <figcaption class="caption"><span class="fignum">Figure 2.</span> Illustrative scores and loads. Orange: bias; green outline: picked.</figcaption>
   </figure>
@@ -1227,9 +1228,9 @@ li a { overflow-wrap: anywhere; }
 
   <h2 id="bias-tool"><span class="secnum">5</span> The tool: tuning the update speed</h2>
   <figure class="demo figure mo-tool" id="moeBias">
-    <div class="tool-row"><label for="mbsG">update speed <var>\(\gamma\)</var></label><input type="range" id="mbsG" min="0" max="6" step="1" value="3" aria-label="Update speed gamma"></div>
+    <div class="tool-row"><label for="mbsG">update speed <var>\(\gamma\)</var> <span id="mbsGVal"></span></label><input type="range" id="mbsG" min="0" max="6" step="1" value="3" aria-label="Update speed gamma"></div>
     <div class="tool-ends"><span>slow</span><span>fast</span></div>
-    <div class="tool-row"><button type="button" class="tool-btn bb-play" id="mbsPlay" aria-label="Play training">&#9654;</button><input type="range" id="mbsT" min="0" max="199" step="1" value="199" aria-label="Training step"></div>
+    <div class="tool-row"><button type="button" class="tool-btn bb-play" id="mbsPlay" aria-label="Play training">&#9654;</button><label for="mbsT">training step <span id="mbsTVal"></span></label><input type="range" id="mbsT" min="0" max="199" step="1" value="199" aria-label="Training step"></div>
     <div class="tool-ends"><span>start of training</span><span>end</span></div>
     <svg id="mbsSvg" class="bb-svg" viewBox="0 0 360 320" role="img" aria-label="Top: eight expert load bars at the chosen point in training, with the dashed average line. Bottom: the imbalance curve over training for the chosen speed with a light band for its swing, a faint reference curve, and a marker at the chosen point."></svg>
     <p class="tool-readout" id="mbsRead" aria-live="polite"></p>
@@ -1245,7 +1246,7 @@ li a { overflow-wrap: anywhere; }
 
   <h2 id="bias-evidence"><span class="secnum">6</span> How the result is judged</h2>
   <p>
-    Lower perplexity, a score of how well the model predicts the next token, is better; lower MaxVio means better balance.
+    The claim to judge is that balancing by hand matches balancing by loss without pulling against the language-model loss. So the comparison watches two numbers together on the same training run: perplexity, a score of how well the model predicts the next token, where lower is better, and MaxVio, where lower means better balance. A balance loss can buy even loads at the cost of worse perplexity, because its gradient fights the main loss. The bias update has no gradient, so it is judged a success when MaxVio falls toward zero while perplexity holds or improves, and a failure when either one is bought with the other.
   </p>
   
   <h2 id="seq-loss"><span class="secnum">7</span> Guarding one sequence</h2>
@@ -1258,9 +1259,6 @@ li a { overflow-wrap: anywhere; }
     The update speed is dropped to zero late in training, and the sequence-wise guard stays small throughout.
   </p>
   <div id="knobs">
-  <div class="mo-tablewrap mo-stack">
-  
-  </div>
   </div>
   
 
@@ -1312,13 +1310,10 @@ def update_bias(b, idx, n, gamma):
 </ol>
 
   <h2 id="bias-failures"><span class="secnum">10</span> What goes wrong</h2>
-  <div class="mo-tablewrap mo-stack">
-  
-  </div>
   
 
   <p>
-    Watch MaxVio for every layer, and keep the bias out of the gate.
+    An update speed set too small balances late, so the first experts stay swamped for many steps, and a speed set too large keeps the loads swinging red and blue around the average instead of settling. Letting the bias into the gate weights breaks the design, because then the nudge changes how much an output counts and not only who is picked. Balancing the batch as a whole can still let one long sequence crowd a single expert, which is why the small sequence-wise guard stays on. And a router left unbalanced collapses onto its favourite experts, its entropy falling toward the picked-only value, so watch MaxVio and router entropy for every layer, not only on average.
   </p>
   <p class="closing-q"><strong>Next question.</strong> The loads are even, but the experts sit on many GPUs: how does each token reach them? <a href="moe-expert-parallelism.html">Expert Parallelism</a> picks this up.</p>
 
@@ -1429,8 +1424,8 @@ var BB = (function () {
     { text: 'The router scores one token against every expert, each between zero and one (equation (1)).', lines: [0], terms: ['sym-s', 'sym-z'], d: { top: 'one token\u2019s scores' } },
     { text: 'Each expert&rsquo;s bias is added on top, and the two highest totals are picked (equation (2)).', lines: [1], terms: ['sym-b'], d: { top: 'scores plus bias', bias: 1, pick: 1 } },
     { text: 'Weights come from the green scores alone; the orange bias is ignored (equation (3)).', lines: [2], terms: ['sym-g', 'sym-s'], d: { top: 'gates use the green part only', bias: 1, pick: 1 } },
-    { text: 'The step ends. Counting every token&rsquo;s picks gives each load: the first experts are swamped.', lines: [], d: { top: 'scores plus bias', bias: 1, pick: 1, loads: L1, loadsLabel: 'load in this step' } },
-    { text: 'The dashed line is the average load. Red experts are above it, blue ones below.', lines: [3], terms: ['sym-l'], d: { top: 'scores plus bias', bias: 1, pick: 1, loads: L1, loadsLabel: 'load in this step', avg: 1, colour: 1 } },
+    { text: 'The step ends. Counting every token&rsquo;s picks gives each load: the first experts are swamped.', lines: [5], terms: ['sym-l'], d: { top: 'scores plus bias', bias: 1, pick: 1, loads: L1, loadsLabel: 'load in this step' } },
+    { text: 'The dashed line is the average load. Red experts are above it, blue ones below.', lines: [5], terms: ['sym-l'], d: { top: 'scores plus bias', bias: 1, pick: 1, loads: L1, loadsLabel: 'load in this step', avg: 1, colour: 1 } },
     { text: 'Every bias moves one notch: down for red experts, up for blue ones (the bias update line).', lines: [3], terms: ['sym-b'], d: { top: 'biases after the update', bias: 1, bias2: 1, arrows: 1, loads: L1, loadsLabel: 'load in this step', avg: 1, colour: 1 } },
     { text: 'Next step, the same kind of tokens spread to idle experts; loads close in on the average.', lines: [1], terms: ['sym-b'], d: { top: 'scores plus bias, next step', bias: 1, bias2: 1, pick: 1, loads: L2, loadsLabel: 'load in the next step', avg: 1, colour: 1 } },
     { text: 'MaxVio measures the tallest bar&rsquo;s excess over the average; it has now shrunk (equation (5)).', lines: [4], terms: ['sym-l'], d: { top: 'scores plus bias, next step', bias: 1, bias2: 1, pick: 1, loads: L2, loadsLabel: 'load in the next step', avg: 1, gap: 1 } }
@@ -1510,13 +1505,17 @@ var BB = (function () {
     var xn = x0 + w * t / (STEPS - 1);
     svg.appendChild(BB.el('line', { 'class': 'bb-now', x1: xn.toFixed(1), y1: y0, x2: xn.toFixed(1), y2: y0 + h }));
     svg.appendChild(BB.el('circle', { 'class': 'bb-mk', cx: xn.toFixed(1), cy: yv(smooth(r.mv).s[t], y0, h), r: 4 }));
-    read.textContent = verdict(r.mv, t);
+    document.getElementById('mbsGVal').textContent = '= ' + g;
+    document.getElementById('mbsTVal').textContent = t + ' of ' + (STEPS - 1);
+    gS.setAttribute('aria-valuetext', 'update speed gamma ' + g);
+    tS.setAttribute('aria-valuetext', 'training step ' + t + ' of ' + (STEPS - 1));
+    read.textContent = 'Step ' + t + ' at update speed ' + g + '. ' + verdict(r.mv, t);
   }
   var playing = false, last = 0, beat = 0;
   function frame(ts) {
     beat = Date.now();
     if (!playing) return;
-    if (ts - last > 40) { last = ts; var t = +tS.value + 2; if (t >= STEPS - 1) { t = STEPS - 1; playing = false; play.innerHTML = '&#9654;'; } tS.value = t; draw(); }
+    if (ts - last > 850) { last = ts; var t = +tS.value + 20; if (t >= STEPS - 1) { t = STEPS - 1; playing = false; play.innerHTML = '&#9654;'; } tS.value = t; draw(); }
     requestAnimationFrame(frame);
   }
   function start() { if (+tS.value >= STEPS - 1) tS.value = 0; playing = true; play.innerHTML = '&#10074;&#10074;'; requestAnimationFrame(frame); }

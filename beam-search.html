@@ -1383,7 +1383,7 @@ ol.cs-notes li p:first-of-type { margin-top: 0; }
     Finding the exact best reply would mean scoring every possible sequence, and there are far too many. Greedy decoding and beam search are two cheap ways to look.
   </p>
   <p>
-    It runs at every generated token, inside the loop of <span class="nw"><a href="decoding.html#generate-loop">Decoding</a>.</span> It runs for one prompt at a time: the width rows all belong to that one prompt, and a batch of prompts runs one such beam per prompt, so each step costs about width times the work of greedy, with the model running on width rows instead of one. The beam carries a few partial replies, each with its score and its own <span class="nw"><a href="kv-cache.html#cache">KV cache</a>,</span> the stored attention keys and values for the tokens written so far.
+    It runs at every generated token, inside the loop of <span class="nw"><a href="decoding.html#generate-loop">Decoding</a>.</span> It runs for one prompt at a time: the width rows all belong to that one prompt, and a batch of prompts runs one such beam per prompt, so each step costs about width times the work of greedy, with the model running on width rows instead of one. The beam carries a few partial replies, each with its score and its own key-value <span class="nw">(<a href="kv-cache.html#cache">KV</a>) cache,</span> the stored attention keys and values for the tokens written so far.
     Google&rsquo;s neural translation system used beam search with a length penalty, and speech recognition runs the same search over alignments, the matchings of sounds to letters, in Connectionist Temporal Classification <span class="nw"><a href="ctc-loss.html#beam-search">(CTC) Loss</a>.</span>
   </p>
 
@@ -1564,17 +1564,17 @@ ol.cs-notes li p:first-of-type { margin-top: 0; }
     pool = [(reply+(tok,), score+logp)
         for reply, score in live
         for tok, logp in nxt(reply)]
-    pool.sort(key=lambda pair:-pair[1]); live=[]
+    pool.sort(key=lambda p:-p[1]); live=[]
     for reply, score in pool[:w]:
       dest = done if end in reply else live
       dest.append((reply, score))
-  key = lambda pair: pair[1]/len(pair[0])**a
+  key = lambda p: p[1]/len(p[0])**a
   return max(done+live, key=key)[0]</code></pre>
 <ol class="cs-notes">
   <li><span class="cs-n">1</span><code>live</code> holds the live beams and <code>done</code> the finished replies. The search starts from one empty reply with score zero and runs at most twenty steps; the underscore counts steps and is not used. Each pair holds a reply and its summed score.</li>
-  <li><span class="cs-n">2</span><code>pool</code> extends every live reply by every next token <code>tok</code> and adds <span class="nw"><code>logp</code>,</span> its log chance, so each reply carries the sum of its token log chances. Sorting by the negated score, where <code>pair</code> is one reply and score pair and the bracketed one takes its second item, the score, puts the largest score first, and sorting is stable, so exact ties keep the reply generated first.</li>
+  <li><span class="cs-n">2</span><code>pool</code> extends every live reply by every next token <code>tok</code> and adds <span class="nw"><code>logp</code>,</span> its log chance, so each reply carries the sum of its token log chances. Sorting by the negated score, where <code>p</code> is one reply and score pair and the bracketed one takes its second item, the score, puts the largest score first, and sorting is stable, so exact ties keep the reply generated first.</li>
   <li><span class="cs-n">3</span>The slice <code>pool[:w]</code> takes the first <code>w</code> replies in <code>pool</code>, the best ones after sorting, and each one goes to <span class="nw"><code>dest</code>,</span> which is <code>done</code> when the reply contains <code>end</code> and <code>live</code> otherwise, so finished replies are set aside and the rest continue. A finished reply still spends its slot at that step.</li>
-  <li><span class="cs-n">4</span><p><code>key</code> scores a <code>pair</code> by its score, the bracketed one, divided by its reply length, the bracketed zero, raised to <span class="nw"><code>a</code>.</span> That length counts every token in the reply, the end token included, while the walkthrough lengths count words only.</p><p>With the width <code>w</code> set to one this is greedy, and raising <code>a</code> helps longer replies. The return picks the best pair from <code>done</code> plus <code>live</code> by that key and returns its reply, so if the twenty steps run out with replies still live, an unfinished live reply can be returned.</p></li>
+  <li><span class="cs-n">4</span><p><code>key</code> scores a pair <code>p</code> by its score, the bracketed one, divided by its reply length, the bracketed zero, raised to <span class="nw"><code>a</code>.</span> That length counts every token in the reply, the end token included, while the walkthrough lengths count words only.</p><p>With the width <code>w</code> set to one this is greedy, and raising <code>a</code> helps longer replies. The return picks the best pair from <code>done</code> plus <code>live</code> by that key and returns its reply, so if the twenty steps run out with replies still live, an unfinished live reply can be returned.</p></li>
 </ol>
   <p class="code-lead">Code 2, the same search in Hugging Face <span class="nw"><code>generate</code>,</span> with one working set of values, as a fragment: <code>model</code> is a loaded Hugging Face model the caller supplies, <code>input_ids</code> is the prompt as token numbers, and <code>beams</code> holds the generated reply as token numbers.</p>
 <pre class="cs" data-cs="3,4,5,6,7,8"><code class="language-python">beams = model.generate(
@@ -1595,7 +1595,7 @@ ol.cs-notes li p:first-of-type { margin-top: 0; }
   <li><span class="cs-n">6</span>At most 64 new tokens. There is no single library default to copy here, since the cap comes from the model&rsquo;s saved generation settings when you leave it out.</li>
 </ol>
   <p>
-    Beam search costs about width times the work of greedy per step for one prompt, since each step runs the model on width rows instead of one and keeps width key-value (KV) caches, the stored attention keys and values for each row. A batch of prompts carries one beam per prompt, so the rows and caches multiply by the number of prompts.
+    Beam search costs about width times the work of greedy per step for one prompt, since each step runs the model on width rows instead of one and keeps width KV caches, the stored attention keys and values for each row. A batch of prompts carries one beam per prompt, so the rows and caches multiply by the number of prompts.
   </p>
 
   <h2 id="beam-failures"><span class="secnum">10</span> What goes wrong</h2>
@@ -1631,7 +1631,7 @@ ol.cs-notes li p:first-of-type { margin-top: 0; }
     <li>Keskar, N. S., et al. (2019). CTRL: A Conditional Transformer Language Model for Controllable Generation. <span class="nw"><a href="https://arxiv.org/abs/1909.05858">arXiv:1909.05858</a>.</span></li>
     <li>Koehn, P., and Knowles, R. (2017). Six Challenges for Neural Machine Translation. <span class="nw"><a href="https://arxiv.org/abs/1706.03872">arXiv:1706.03872</a>.</span></li>
     <li>Stahlberg, F., and Byrne, B. (2019). On Neural Machine Translation (NMT) Search Errors and Model Errors: Cat Got Your Tongue? NMT is neural machine translation. <span class="nw"><a href="https://arxiv.org/abs/1908.10090">arXiv:1908.10090</a>.</span></li>
-    <li>Hugging Face Transformers (no date). <span class="nw"><code>num_beams</code>,</span> <span class="nw"><code>length_penalty</code>,</span> <span class="nw"><code>early_stopping</code>,</span> <code>repetition_penalty</code>, <code>no_repeat_ngram_size</code> and <code>do_sample</code> are listed in the <span class="nw"><a href="https://huggingface.co/docs/transformers/v5.22.1/en/main_classes/text_generation">Hugging Face Transformers text generation documentation</a>.</span></li>
+    <li>Hugging Face Transformers (no date). <span class="nw"><code>num_beams</code>,</span> <span class="nw"><code>length_penalty</code>,</span> <span class="nw"><code>early_stopping</code>,</span> <code>repetition_penalty</code>, <code>no_repeat_ngram_size</code> and <code>do_sample</code> are listed in the <a href="https://huggingface.co/docs/transformers/v5.22.1/en/main_classes/text_generation">Hugging Face Transformers text generation documentation</a>.</li>
   </ol>
 
 <script>

@@ -2254,6 +2254,20 @@
            ordinal fallback below it. */
         var allList = state.units.filter(function (u) { return u.kind === kind; });
         for (var j0 = 0; j0 < allList.length; j0++) if (allList[j0].domId === seg.domId) return allList[j0];
+        /* The named element can be enumerated under another kind: a
+           figure segment naming a demo div (enumerated tool), a tool
+           segment naming a figure.demo (enumerated figure), or a
+           figure segment naming an equation card. The domId still
+           names that one element, so it wins over the ordinal
+           fallback below, which would land the marker on a
+           neighbouring figure. Same-kind matches above keep priority,
+           so an equation card id still resolves to its card unit. */
+        for (var j1 = 0; j1 < state.units.length; j1++) {
+          var u1 = state.units[j1];
+          if (u1.domId === seg.domId &&
+              (u1.kind === 'figure' || u1.kind === 'tool' ||
+               u1.kind === 'equation' || u1.kind === 'figure-part')) return u1;
+        }
       }
       /* A segment that carries no usable domId may carry an elementRef
          instead: a card plus a line ordinal for an equation line, or a

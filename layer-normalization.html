@@ -1013,7 +1013,7 @@ window.siteWalk = function (id, opts) {
   show();
 };
 </script>
-</head>
+<style>@media (max-width:480px){pre code{font-size:.8em;white-space:pre-wrap;overflow-wrap:anywhere}.demo pre code{font-size:.72em}.demo .eq-card{margin:.6rem auto;padding:.6rem .7rem}.demo .eq-line{font-size:1.05rem;line-height:1.5;padding:.2rem .3rem}.demo .eq-why{font-size:.92rem;line-height:1.45}.demo .eq-legend{display:none}.demo svg{max-height:340px}}</style></head>
 <body>
       <nav class="topnav" aria-label="Site">
     <div class="nav-inner">
@@ -1301,14 +1301,9 @@ window.siteWalk = function (id, opts) {
 
 <h2 id="failure-modes"><span class="secnum">8</span> When it breaks</h2>
 
-<div class="nm-tabwrap"><table class="nm-tab nm-fail">
-<thead><tr><th>Cause</th><th>Symptom</th><th>Fix</th></tr></thead>
-<tbody>
-<tr><td data-label="Cause"><code>normalized_shape</code> covers the sequence axis</td><td data-label="Symptom">tokens leak into each other's statistics, and behavior changes with sequence length</td><td data-label="Fix">normalize only the last, feature dimension [6]</td></tr>
-<tr><td data-label="Cause">dropping <var>\(\gamma\)</var> when porting a model</td><td data-label="Symptom">every feature comes out at one scale</td><td data-label="Fix">keep the learned weight; RMSNorm has no <var>\(\beta\)</var> by design</td></tr>
-<tr><td data-label="Cause">loading LayerNorm weights into an RMSNorm model</td><td data-label="Symptom">outputs shift</td><td data-label="Fix">the layers are not interchangeable; use the layer the checkpoint was trained with</td></tr>
-</tbody>
-</table></div>
+<div class="nm-tabwrap"><ul class="prose-list"><li><strong><code>normalized_shape</code> covers the sequence axis.</strong> Symptom: tokens leak into each other's statistics, and behavior changes with sequence length. Fix: normalize only the last, feature dimension [6].</li>
+<li><strong>dropping <var>\(\gamma\)</var> when porting a model.</strong> Symptom: every feature comes out at one scale. Fix: keep the learned weight; RMSNorm has no <var>\(\beta\)</var> by design.</li>
+<li><strong>loading LayerNorm weights into an RMSNorm model.</strong> Symptom: outputs shift. Fix: the layers are not interchangeable; use the layer the checkpoint was trained with.</li></ul></div>
 
 <hr>
 
@@ -1316,24 +1311,24 @@ window.siteWalk = function (id, opts) {
 
 <p><code>nn.LayerNorm(d, eps=1e-5)</code>: the default <code>eps</code> is 1e-5, and a larger one smooths near-constant tokens. <code>elementwise_affine</code> turns <var>\(\gamma\)</var> and <var>\(\beta\)</var> on or off, and <code>bias=False</code> (PyTorch 2.1 or later) keeps <var>\(\gamma\)</var> without <var>\(\beta\)</var>. <code>nn.RMSNorm(d)</code> needs PyTorch 2.4 or later; its <code>eps=None</code> means the machine epsilon of the input's type [6].</p>
 
-<pre class="cs" data-cs="1-4,5-7,8-15"><code class="language-python">B, T, d = batch, seq_len, d_model
+<pre class="cs" data-cs="1-4,5-7,8-15"><code class="language-python">B, T, d = 2, 16, 64  # batch, tokens, features per token
 x = torch.randn(B, T, d)                     # a batch of token vectors
 ln_mean = x.mean(dim=-1)                     # LayerNorm's mean: per token, shape (B, T)
 bn_mean = x.mean(dim=(0, 1))                 # BatchNorm's mean: per feature, shape (d,)
-ref = (x - x.mean(-1, keepdim=True)) / torch.sqrt(x.var(-1, unbiased=False, keepdim=True) + eps)
+ref = (x - x.mean(-1, keepdim=True)) / torch.sqrt(x.var(-1, unbiased=False, keepdim=True)  + 1e-5)
 ln = nn.LayerNorm(d)                         # gamma starts at ones, beta at zeros
-assert torch.allclose(ln(x), ref, atol=tol)
+assert torch.allclose(ln(x), ref, atol=1e-5)
 class RMSNorm(nn.Module):
-    def __init__(self, d, eps=eps):
+    def __init__(self, d, eps=1e-5):
         super().__init__(); self.eps = eps
         self.weight = nn.Parameter(torch.ones(d))
     def forward(self, x):
         return x * torch.rsqrt(x.pow(2).mean(-1, keepdim=True) + self.eps) * self.weight
-rms = nn.RMSNorm(d, eps=eps)
-assert torch.allclose(RMSNorm(d)(x), rms(x), atol=tol)</code></pre>
+rms = nn.RMSNorm(d, eps=1e-5)
+assert torch.allclose(RMSNorm(d)(x), rms(x), atol=1e-5)</code></pre>
 <ol class="cs-notes">
-  <li><span class="cs-n">1</span>On a <code>(B, T, d)</code> tensor, LayerNorm averages over the last dimension and BatchNorm over the batch and time dimensions, the orange cells of Figure 2.</li>
-  <li><span class="cs-n">2</span><code>nn.LayerNorm</code> matches the card in Section 2 computed by hand, with the population variance.</li>
+  <li><span class="cs-n">1</span>On a <code>(B, T, d)</code> tensor, LayerNorm averages over the last dimension and BatchNorm over the batch and time dimensions, one feature across every token.</li>
+  <li><span class="cs-n">2</span><code>nn.LayerNorm</code> matches the LayerNorm formula computed by hand, with the population variance.</li>
   <li><span class="cs-n">3</span>A LLaMA-style RMSNorm module matches <code>nn.RMSNorm</code>.</li>
 </ol>
 

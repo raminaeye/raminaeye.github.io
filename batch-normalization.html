@@ -1013,7 +1013,7 @@ window.siteWalk = function (id, opts) {
   show();
 };
 </script>
-</head>
+<style>@media (max-width:480px){pre code{font-size:.8em;white-space:pre-wrap;overflow-wrap:anywhere}.demo pre code{font-size:.72em}.demo .eq-card{margin:.6rem auto;padding:.6rem .7rem}.demo .eq-line{font-size:1.05rem;line-height:1.5;padding:.2rem .3rem}.demo .eq-why{font-size:.92rem;line-height:1.45}.demo .eq-legend{display:none}.demo svg{max-height:340px}}</style></head>
 <body>
       <nav class="topnav" aria-label="Site">
     <div class="nav-inner">
@@ -1064,7 +1064,7 @@ window.siteWalk = function (id, opts) {
 
 <p>Before BatchNorm, training a deep ImageNet CNN with SGD was slow, and high learning rates made it diverge, because each layer's inputs drifted in center and scale as the weights changed (<a href="normalization.html#why-normalize">why normalize</a>). The fix: for each channel, compute the mean and spread over the whole batch and normalize with them [1].</p>
 
-<p>A BatchNorm layer runs on every forward pass, after each conv. In training it normalizes with the current batch and nudges two stored averages per channel; at test time it uses only the stored averages. Use it in CNNs trained with a reasonable batch on each GPU; it is the default in ResNet-style image models. It is the wrong choice for transformers, where <a href="layer-normalization.html#ln-vs-bn">LayerNorm</a> fits, and for tiny per-GPU batches (Section 5).</p>
+<p>A BatchNorm layer runs on every forward pass, after each conv. In training it normalizes with the current batch and nudges two stored averages per channel; at test time it uses only the stored averages. Use it in CNNs trained with a reasonable batch on each GPU; it is the default in ResNet-style image models. It is the wrong choice for transformers, where <a href="layer-normalization.html#ln-vs-bn">LayerNorm</a> fits, and for tiny per-GPU batches (the small-batch part of this page).</p>
 
 <figure class="figure mtd-fig" id="fig-bn-two-modes">
 <svg class="mtd-svg bm-svg" viewBox="0 0 400 300" style="max-width:460px" role="img" aria-label="Two lanes: training uses batch statistics and updates the running averages; eval reads the running averages and updates nothing">
@@ -1233,7 +1233,7 @@ window.siteWalk = function (id, opts) {
 <figcaption class="caption"><span class="fignum">Figure 4.</span> Lit cells are the numbers that share a mean. Each dot is one batch. Illustrative simulation.</figcaption>
 </figure>
 
-<p><code>nn.SyncBatchNorm</code> computes the statistics across all GPUs, so the batch it averages over is the global one, at the cost of one communication step per BN layer (Section 8, code marker 3).</p>
+<p><code>nn.SyncBatchNorm</code> computes the statistics across all GPUs, so the batch it averages over is the global one, at the cost of one communication step per BN layer; the code on this page shows the conversion call.</p>
 
 <hr>
 
@@ -1273,33 +1273,28 @@ window.siteWalk = function (id, opts) {
 
 <h2 id="failure-modes"><span class="secnum">7</span> When it breaks</h2>
 
-<div class="nm-tabwrap"><table class="nm-tab nm-fail">
-<thead><tr><th>Cause</th><th>Symptom</th><th>Fix</th></tr></thead>
-<tbody>
-<tr><td data-label="Cause"><code>eval()</code> not called</td><td data-label="Symptom">predictions change with the batch they are in</td><td data-label="Fix">call <code>model.eval()</code> before evaluation and export</td></tr>
-<tr><td data-label="Cause">one or two images per GPU</td><td data-label="Symptom">validation error far above training error, unstable loss</td><td data-label="Fix">SyncBN, or <a href="group-normalization.html">GroupNorm</a></td></tr>
-<tr><td data-label="Cause">running averages from a different distribution than the test data</td><td data-label="Symptom">good training accuracy, poor test accuracy after a domain shift</td><td data-label="Fix">recompute the statistics on target data in train mode without gradient steps, or freeze BN</td></tr>
-<tr><td data-label="Cause">fine-tuning a detector with tiny batches while BN keeps updating</td><td data-label="Symptom">worse accuracy than with BN's statistics frozen at 2 images per GPU [3]</td><td data-label="Fix">freeze BN's statistics, and usually <var>\(\gamma\)</var> and <var>\(\beta\)</var>, as Detectron does</td></tr>
-<tr><td data-label="Cause">frozen BN undone by <code>model.train()</code></td><td data-label="Symptom">statistics drift during fine-tuning although BN was "frozen"</td><td data-label="Fix">call <code>eval()</code> on every BN module after each <code>model.train()</code>, or replace BN with <code>torchvision.ops.FrozenBatchNorm2d</code> [6]</td></tr>
-<tr><td data-label="Cause">a channel that is constant across the batch</td><td data-label="Symptom">division by a near-zero spread</td><td data-label="Fix"><var>\(\epsilon\)</var> guards it; check for dead channels</td></tr>
-</tbody>
-</table></div>
+<div class="nm-tabwrap"><ul class="prose-list"><li><strong><code>eval()</code> not called.</strong> Symptom: predictions change with the batch they are in. Fix: call <code>model.eval()</code> before evaluation and export.</li>
+<li><strong>one or two images per GPU.</strong> Symptom: validation error far above training error, unstable loss. Fix: SyncBN, or <a href="group-normalization.html">GroupNorm</a>.</li>
+<li><strong>running averages from a different distribution than the test data.</strong> Symptom: good training accuracy, poor test accuracy after a domain shift. Fix: recompute the statistics on target data in train mode without gradient steps, or freeze BN.</li>
+<li><strong>fine-tuning a detector with tiny batches while BN keeps updating.</strong> Symptom: worse accuracy than with BN's statistics frozen at 2 images per GPU [3]. Fix: freeze BN's statistics, and usually <var>\(\gamma\)</var> and <var>\(\beta\)</var>, as Detectron does.</li>
+<li><strong>frozen BN undone by <code>model.train()</code>.</strong> Symptom: statistics drift during fine-tuning although BN was "frozen". Fix: call <code>eval()</code> on every BN module after each <code>model.train()</code>, or replace BN with <code>torchvision.ops.FrozenBatchNorm2d</code> [6].</li>
+<li><strong>a channel that is constant across the batch.</strong> Symptom: division by a near-zero spread. Fix: <var>\(\epsilon\)</var> guards it; check for dead channels.</li></ul></div>
 
 <hr>
 
 <h2 id="in-practice"><span class="secnum">8</span> In practice</h2>
 
-<p><code>momentum</code> (default 0.1): higher follows recent batches, lower averages longer and needs a longer warm-up of the statistics (Figure 3). <code>eps</code> (default 1e-5): larger smooths near-flat channels. <code>affine</code> (default True): False drops <var>\(\gamma\)</var> and <var>\(\beta\)</var>. <code>track_running_stats</code> (default True): False uses batch statistics at test time too.</p>
+<p><code>momentum</code> (default 0.1): higher follows recent batches, lower averages longer and needs a longer warm-up of the statistics (the momentum curves on this page). <code>eps</code> (default 1e-5): larger smooths near-flat channels. <code>affine</code> (default True): False drops <var>\(\gamma\)</var> and <var>\(\beta\)</var>. <code>track_running_stats</code> (default True): False uses batch statistics at test time too.</p>
 
 <pre class="cs" data-cs="1-6,7-9,10-15"><code class="language-python">block = nn.Sequential(
-    nn.Conv2d(in_channels, out_channels, kernel_size, padding=1, bias=False),  # BN's shift makes a conv bias redundant
-    nn.BatchNorm2d(out_channels),
+    nn.Conv2d(64, 128, 3, padding=1, bias=False),  # BN's shift makes a conv bias redundant
+    nn.BatchNorm2d(128),
     nn.ReLU(),
 )
-x = torch.randn(batch, in_channels, height, width)                     # N, C, H, W
+x = torch.randn(32, 64, 28, 28)                     # N, C, H, W
 block.train(); y = block(x)                         # batch statistics; running_mean, running_var,
 block.eval();  y = block(x[:1])                     # num_batches_tracked move only in train()
-assert y.shape == (1, out_channels, height, width)
+assert y.shape == (1, 128, 28, 28)
 model = nn.SyncBatchNorm.convert_sync_batchnorm(block)  # statistics over all GPUs
 for m in model.modules():                           # frozen BN for detection fine-tuning
     if isinstance(m, nn.modules.batchnorm._BatchNorm):

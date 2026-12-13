@@ -32,7 +32,7 @@
     "reinforce.html": "https://notebooklm.google.com/notebook/5ca46267-a609-41e9-8fb7-5532181bb9bd",
     "actor-critic.html": "https://notebooklm.google.com/notebook/d37cbd05-0f45-4e1d-aae0-f9c39c6b70b1",
     "ppo.html": "https://notebooklm.google.com/notebook/b6b78822-ac10-480e-9012-20821a236444",
-    "rl-continuous-actions.html": "https://notebooklm.google.com/notebook/35d2707b-2dae-4cbc-860b-29101ccaa01b",
+    "rl-continuous-actions.html": "https://notebooklm.google.com/notebook/e9a2ce43-8a7d-4c8f-baf5-020e073a9d68",
     "rl-model-based.html": "https://notebook.google.com/notebook/ea640875-f28e-424e-9e75-6eb021424cda",
     "dyna.html": "https://notebook.google.com/notebook/2d13d8e3-137e-4cbd-ad33-37f0d2b4cb42",
     "alphazero.html": "https://notebook.google.com/notebook/5fb9d760-86c1-42fe-9fe6-9052558bc090",

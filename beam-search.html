@@ -1523,7 +1523,7 @@ li a { overflow-wrap: anywhere; }
   </p>
 
   <h2 id="beam-practice"><span class="secnum">9</span> Beam search in practice</h2>
-  <p class="code-lead">Code 1, a toy beam search. The caller supplies <span class="nw"><code>nxt</code>,</span> a stand-in function giving each next token <code>tok</code> with its log chance <span class="nw"><code>logp</code>,</span> and <span class="nw"><code>end</code>,</span> the end token. Width <code>w</code> defaults to two and length power <code>a</code> defaults to one, the per-token average.</p>
+  <p class="code-lead">Code 1, a toy beam search. The caller supplies <span class="nw"><code>nxt</code>,</span> a stand-in function giving each next token <code>tok</code> with its log chance <span class="nw"><code>logp</code>,</span> and <span class="nw"><code>end</code>,</span> the end token. Width <code>w</code>, the beam width, defaults to two. Length power <code>a</code>, the alpha of the length rule, defaults to one, the per-token average. The caller must give at least one next token for every live reply, or the pool empties and there is nothing to return.</p>
 <pre class="cs" data-cs="1-3,4-7,8-10,11-12"><code class="language-python">def beam(nxt, end, w=2, a=1):
   live, done = [((), 0.)], []
   for _ in range(20):
@@ -1538,9 +1538,9 @@ li a { overflow-wrap: anywhere; }
   return max(done+live, key=key)[0]</code></pre>
 <ol class="cs-notes">
   <li><span class="cs-n">1</span><code>live</code> holds the live beams and <code>done</code> the finished replies. The search starts from one empty reply with score zero and runs at most twenty steps; the underscore counts steps and is not used. Each pair holds a reply and its summed score.</li>
-  <li><span class="cs-n">2</span><code>pool</code> extends every live reply by every next token <code>tok</code> and adds <span class="nw"><code>logp</code>,</span> its log chance, so each reply carries the sum of its token log chances. Sorting by the negated score, where <code>p</code> is one reply and score pair, puts the largest score first, and sorting is stable, so exact ties keep the reply generated first.</li>
-  <li><span class="cs-n">3</span>The best <code>w</code> replies in <code>pool</code> each go to <span class="nw"><code>dest</code>,</span> which is <code>done</code> when the reply contains <code>end</code> and <code>live</code> otherwise, so finished replies are set aside and the rest continue. A finished reply still spends its slot at that step.</li>
-  <li><span class="cs-n">4</span><code>key</code> scores a pair <code>p</code> by its score divided by its length raised to <span class="nw"><code>a</code>.</span> With the width <code>w</code> set to one this is greedy, and raising <code>a</code> helps longer replies. The return picks the best pair from <code>done</code> plus <code>live</code> by that key and returns its reply, so if the twenty steps run out with replies still live, an unfinished live reply can be returned.</li>
+  <li><span class="cs-n">2</span><code>pool</code> extends every live reply by every next token <code>tok</code> and adds <span class="nw"><code>logp</code>,</span> its log chance, so each reply carries the sum of its token log chances. Sorting by the negated score, where <code>p</code> is one reply and score pair and the bracketed one takes its second item, the score, puts the largest score first, and sorting is stable, so exact ties keep the reply generated first.</li>
+  <li><span class="cs-n">3</span>The slice <code>pool[:w]</code> takes the first <code>w</code> replies in <code>pool</code>, the best ones after sorting, and each goes each go to <span class="nw"><code>dest</code>,</span> which is <code>done</code> when the reply contains <code>end</code> and <code>live</code> otherwise, so finished replies are set aside and the rest continue. A finished reply still spends its slot at that step.</li>
+  <li><span class="cs-n">4</span><code>key</code> scores a pair <code>p</code> by its score, the bracketed one, divided by its reply length, the bracketed zero, raised to <span class="nw"><code>a</code>.</span> That length counts every token in the reply, the end token included, while the walkthrough lengths count words only. With the width <code>w</code> set to one this is greedy, and raising <code>a</code> helps longer replies. The return picks the best pair from <code>done</code> plus <code>live</code> by that key and returns its reply, so if the twenty steps run out with replies still live, an unfinished live reply can be returned.</li>
 </ol>
   <p class="code-lead">Code 2, the same search in Hugging Face <span class="nw"><code>generate</code>,</span> with one working set of values, as a fragment: <code>model</code> is a loaded Hugging Face model the caller supplies, <code>input_ids</code> is the prompt as token numbers, and <code>beams</code> holds the generated reply as token numbers.</p>
 <pre class="cs" data-cs="3,4,5,6,7,8"><code class="language-python">beams = model.generate(
@@ -1555,7 +1555,7 @@ li a { overflow-wrap: anywhere; }
 <ol class="cs-notes">
   <li><span class="cs-n">1</span>Beam width four. The Hugging Face default is one, which is greedy; raising the width reaches more replies and costs more work.</li>
   <li><span class="cs-n">2</span>Length power one, also the default: the finished score is divided by its length. Lowering it toward zero moves back to the plain sum and helps shorter replies.</li>
-  <li><span class="cs-n">3</span>The <code>early_stopping</code> setting, set to true, stops once enough finished replies exist. The default is <span class="nw"><code>False</code>,</span> which searches on while a better reply still looks possible. Finished replies sit in a separate list here, so they do not spend live beam slots.</li>
+  <li><span class="cs-n">3</span>The <code>early_stopping</code> setting, set to <code>True</code>, stops once as many finished replies exist as the beam width. The default is <span class="nw"><code>False</code>,</span> which searches on while a better reply still looks possible. Finished replies sit in a separate list here, so they do not spend live beam slots.</li>
   <li><span class="cs-n">4</span>No run of three tokens may repeat. The default is zero, off; raising the size bans longer repeats only, lowering it bans shorter ones too.</li>
   <li><span class="cs-n">5</span>Repetition penalty 1.2 pushes scores of tokens already written down before the next pick. The default is 1.0, no penalty; raising it pushes harder and can hurt tokens that should repeat.</li>
   <li><span class="cs-n">6</span>At most 64 new tokens. There is no single library default to copy here, since the cap comes from the model&rsquo;s saved generation settings when you leave it out.</li>
@@ -1566,19 +1566,19 @@ li a { overflow-wrap: anywhere; }
 
   <h2 id="beam-failures"><span class="secnum">10</span> What goes wrong</h2>
   <p>
-    <strong>Loops.</strong> The likeliest open-ended text repeats itself, so one phrase comes over and over. A repetition penalty, an n-gram block, or sampling for open text helps.
+    The likeliest open-ended text repeats itself, so one phrase comes over and over. A repetition penalty, an n-gram block, or sampling for open text helps.
   </p>
   <p>
-    <strong>Short replies win.</strong> Every token lowers the plain sum, so translations stop early. A length penalty helps: divide the score by a power of the length, with a constant added first for the softer form.
+    Short replies can win because every token lowers the plain sum, so translations stop early. A length penalty helps: divide the score by a power of the length, with a constant added first for the softer form.
   </p>
   <p>
-    <strong>Very wide beams on open text.</strong> A wider search finds even blander, likelier text. With a beam of 64 or more, GPT-2 Large and GPT-2 XL, the even larger version of the same model family, prefer to stop right after the context. Keep the width small, and for open text use sampling.
+    On open text, a wider search finds even blander, likelier text. With a beam of 64 or more, GPT-2 Large and GPT-2 XL, the even larger version of the same model family, prefer to stop right after the context. Keep the width small, and for open text use sampling.
   </p>
   <p>
-    <strong>The penalty hits the prompt.</strong> Hugging Face counts the prompt&rsquo;s tokens as already written, so words from the question get pushed down. A lighter penalty or an n-gram block helps.
+    The penalty also hits the prompt, because Hugging Face counts the prompt&rsquo;s tokens as already written, so words from the question get pushed down. A lighter penalty or an n-gram block helps.
   </p>
   <p>
-    <strong>The sampling flag is left on.</strong> Leaving the sampling flag <code>do_sample</code> set to true together with <code>num_beams</code>, the beam width setting, makes Hugging Face run beam sampling, drawing at random inside the beam, and the reply changes run to run. Set <code>do_sample</code> to false for plain beam search.
+    Leaving the sampling flag <code>do_sample</code> set to <code>True</code> together with <code>num_beams</code>, the beam width setting, makes Hugging Face run beam sampling, drawing at random inside the beam, and the reply changes run to run. Set <code>do_sample</code> to <code>False</code> for plain beam search.
   </p>
 
   <p>

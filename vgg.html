@@ -535,6 +535,7 @@ svg text.mvar,svg tspan.mvar{font-family:Georgia,'Times New Roman','Nimbus Roman
 /* P80 code sections (CODE-SECTIONS.md) */
 pre.cs{position:relative;background-attachment:local;padding-left:20px}
 pre.cs code{display:block;line-height:1.55}
+@media (max-width:480px){pre.cs code{font-size:.8em;white-space:pre-wrap;overflow-wrap:anywhere}}
 pre.cs .cs-g{position:absolute;left:3px;width:11px;text-align:center;font:700 11px/1 'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace;-webkit-user-select:none;user-select:none;pointer-events:none}
 pre.cs .cs-g::before{content:attr(data-n)}
 ol.cs-notes{list-style:none;padding-left:0;margin:-.4em 0 1em}
@@ -827,6 +828,7 @@ nav.tut-seq a:focus-visible{outline:2px solid #0056b3;outline-offset:2px}
 .mtd-fig .caption { margin-top: 1rem; }
 .mtd-svg text { fill: #2c3e50; font-family: sans-serif; }
 .mtd-svg .mtd-sub { fill: #555; }
+#vggCostTool .mtd-sub { font-size: 15px; }
 .mtd-svg .mtd-t1 { fill: #1f618d; }
 .mtd-svg .mtd-t2 { fill: #a04000; }
 .mtd-svg .mtd-pu { fill: #7d3c98; }
@@ -1008,12 +1010,14 @@ window.siteWalk = function (id, opts) {
     var li = opts.eq ? opts.eq[step - 1] : step - 1; if (!(li instanceof Array)) li = [li];
     lines.forEach(function (l) { l.classList.toggle('eq-active', li.indexOf(+l.getAttribute('data-eqline')) >= 0); });
     if (opts.on) opts.on(step);
+    var pv = root.querySelector('.wk-prev'), nx = root.querySelector('.wk-next'); if (pv) pv.disabled = step <= 1; if (nx) nx.disabled = step >= n;
     if (out && window.siteMath && siteMath.typeset) siteMath.typeset(out);
   }
   dots.forEach(function (d) { d.addEventListener('click', function () { step = +d.getAttribute('data-step'); show(); }); });
   var p = root.querySelector('.wk-prev'), x = root.querySelector('.wk-next');
-  if (p) p.addEventListener('click', function () { step = step > 1 ? step - 1 : n; show(); });
-  if (x) x.addEventListener('click', function () { step = step < n ? step + 1 : 1; show(); });
+  if (p) p.addEventListener('click', function () { if (step > 1) { step -= 1; show(); } });
+  if (x) x.addEventListener('click', function () { if (step < n) { step += 1; show(); } });
+  var r = root.querySelector('.wk-reset'); if (r) r.addEventListener('click', function () { step = 1; show(); });
   show();
 };
 </script>
@@ -1053,21 +1057,21 @@ window.siteWalk = function (id, opts) {
 <nav class="prereq" aria-label="Before you start"><span class="prereq-label">Before you start</span><a class="prereq-chip" href="cnn-architectures.html#intro" title="CNN Architectures Overview: the benchmark and top-5 error">Top-5 error</a><a class="prereq-chip" href="cnn-receptive-fields.html#small-kernels" title="Receptive Fields: two 3x3 layers reach as far as one 5x5">Stacking small kernels</a><a class="prereq-chip" href="cnn.html#conv-cost" title="CNN Basics: what a conv layer costs">What a conv layer costs</a><a class="prereq-chip" href="alexnet.html#alexnet" title="AlexNet: the network VGG simplified">AlexNet</a></nav>
 <p class="tabs-label">On this page</p>
 <div class="tab-strip">
-  <a class="tab-chip" href="#vgg"><span class="secnum">1</span> Big picture</a>
+  <a class="tab-chip" href="#vgg"><span class="secnum">1</span> Depth as the only variable</a>
   <a class="tab-chip" href="#small-kernels"><span class="secnum">2</span> Why 3&#215;3 stacks</a>
   <a class="tab-chip" href="#depth-19"><span class="secnum">3</span> How deep is enough</a>
-  <a class="tab-chip" href="#vgg-walk"><span class="secnum">4</span> Walkthrough</a>
-  <a class="tab-chip" href="#fc-weights"><span class="secnum">5</span> Where the cost goes</a>
-  <a class="tab-chip" href="#failure-modes"><span class="secnum">6</span> When it breaks</a>
-  <a class="tab-chip" href="#in-practice"><span class="secnum">7</span> In practice</a>
+  <a class="tab-chip" href="#vgg-walk"><span class="secnum">4</span> Walkthrough: an image through VGG-16</a>
+  <a class="tab-chip" href="#fc-weights"><span class="secnum">5</span> Where the compute, weights and memory go</a>
+  <a class="tab-chip" href="#failure-modes"><span class="secnum">6</span> What breaks in deep stacks</a>
+  <a class="tab-chip" href="#in-practice"><span class="secnum">7</span> VGG in PyTorch</a>
   <a class="tab-chip" href="#references"><span class="secnum">8</span> References</a>
 </div>
 
-<h2 id="vgg"><span class="secnum">1</span> Big picture</h2>
+<h2 id="vgg"><span class="secnum">1</span> Depth as the only variable</h2>
 
-<p><a href="alexnet.html">AlexNet</a> mixed kernel sizes and layer widths, so nobody knew how much depth itself mattered. Everything else was held fixed [1]: 3&#215;3 convolutions with stride 1 everywhere (except three 1&#215;1 layers in configuration C), five max-pool stages that halve the image, channels doubling from 64 to 512 across the stages, and three fully connected layers. Only depth varied, in configurations A to E, from 11 to 19 weight layers.</p>
+<p><a href="alexnet.html">AlexNet</a> mixed kernel sizes and layer widths, so nobody knew how much depth itself mattered. Everything else was held fixed: 3&#215;3 convolutions with stride 1 everywhere (except three 1&#215;1 layers in configuration C), five max-pool stages that halve the image, channels doubling from 64 to 512 across the stages, and three fully connected layers. Only depth varied, in configurations A to E, from 11 to 19 weight layers. A is the shallowest, B adds two 3 by 3 layers to A, and each later letter adds more.</p>
 
-<p>VGG is a plain feed-forward stack; nothing carries over between batches. Today it is historical as a classifier, but its pretrained conv features live on as the fixed network inside perceptual losses, which judge an image by the features a network extracts from it instead of by its pixels, for style transfer and super-resolution [2].</p>
+<p>VGG is a plain feed-forward stack; nothing carries over between batches. Today it is historical as a classifier, but its pretrained conv features live on as the fixed network inside perceptual losses, which judge an image by the features a network extracts from it instead of by its pixels, for style transfer and super-resolution.</p>
 
 <figure class="figure mtd-fig" id="fig-vgg-stack">
 <svg class="mtd-svg vs-svg" viewBox="0 0 400 246" style="max-width:500px" role="img" aria-label="VGG-16 as five coloured stages of 3x3 conv blocks with a pool after each stage, blocks getting shorter as the image shrinks and wider as channels grow, then three fully connected layers">
@@ -1115,7 +1119,7 @@ window.siteWalk = function (id, opts) {
   <div class="eq-line eq-active" data-eqline="0">\(\displaystyle {W_{\text{stack}} = L\,\big(k^2\,\htmlClass{eqt sym-var}{\htmlStyle{color:var(--sym-var)}{C}}^2\big)}\)</div>
   <div class="eq-why eq-active" data-eqline="0">A small-kernel layer gives every pair of input and output channels its own <var>\(k\)</var> by <var>\(k\)</var> grid of weights, so it holds <var>\(k^2 C^2\)</var>; the stack has <var>\(L\)</var> such layers.</div>
   <div class="eq-line eq-active" data-eqline="1">\(\displaystyle {W_{\text{large}} = K^2\,\htmlClass{eqt sym-var}{\htmlStyle{color:var(--sym-var)}{C}}^2}\)</div>
-  <div class="eq-why eq-active" data-eqline="1">One large-kernel layer gives every channel pair a <var>\(K\)</var> by <var>\(K\)</var> grid.</div>
+  <div class="eq-why eq-active" data-eqline="1">One large-kernel layer gives every channel pair a <var>\(K\)</var> by <var>\(K\)</var> grid. Two 3 by 3 layers reach as far as one 5 by 5, so <var>\(K = 5\)</var> there, and they hold <var>\(18C^2\)</var> weights against <var>\(25C^2\)</var>, about a quarter fewer.</div>
   <div class="eq-why eq-active">Both grow with <var>\(C^2\)</var>, so the comparison holds at any width: the stack sees as far as the single large layer with fewer weights, and puts extra ReLUs between.</div>
 </div>
 
@@ -1126,7 +1130,9 @@ window.siteWalk = function (id, opts) {
 <p>A-LRN is A plus local response normalization, which scales each unit by its neighbours at the same spot; C is B plus three 1&#215;1 layers; D puts 3&#215;3 layers in those places; E adds a fourth 3&#215;3 layer to the last three stages.</p>
 
 
-<p>Error falls as depth grows, then levels off, so depth alone stops helping past a point. At equal depth the all-3&#215;3 design beats the mixed one. A-LRN was no better than A, so LRN was dropped from the deeper nets.</p>
+<p>Error falls as depth grows, then levels off, so depth alone stops helping past a point. On ImageNet the 16-layer design reached about 7.3 percent top-5 error with one crop scale, and an ensemble of the designs reached 6.8 percent.</p>
+
+<p> At equal depth the all-3&#215;3 design beats the mixed one. A-LRN was no better than A, so LRN was dropped from the deeper nets.</p>
 
 <hr>
 
@@ -1140,7 +1146,7 @@ window.siteWalk = function (id, opts) {
   <button type="button" class="gdot" data-step="4" aria-label="Stage 4">4</button>
   <button type="button" class="gdot" data-step="5" aria-label="Stage 5">5</button>
 </div>
-<div class="demo-buttons" style="justify-content:center"><button type="button" class="wk-prev">Prev</button><button type="button" class="wk-next">Next</button></div>
+<div class="demo-buttons" style="justify-content:center"><button type="button" class="wk-prev">Prev</button><button type="button" class="wk-next">Next</button><button type="button" class="wk-reset">Reset</button></div>
 <svg class="mtd-svg vs-svg" viewBox="0 0 400 246" style="max-width:500px;display:block;margin:0 auto" role="img" aria-label="Figure 1's VGG-16 stack with the current stage outlined">
 <text x="14" y="18" class="mtd-sub">VGG-16: height = image size, width = channels</text>
 <rect x="14" y="40" width="8" height="150" rx="2" style="fill:#1f618d;fill-opacity:.85"/>
@@ -1204,41 +1210,50 @@ window.siteWalk = function (id, opts) {
   </svg>
   <p class="tool-read vc-read" aria-live="polite"></p>
 </div>
-<figcaption class="caption"><span class="fignum">Figure 2.</span> Each row on its own scale, from the layer shapes. Colours are Figure 1's stages; the last group is fully connected.</figcaption>
+<figcaption class="caption"><span class="fignum">Figure 2.</span> Each row on its own scale, from the layer shapes. Colours match the five convolution stages; the last group is fully connected.</figcaption>
 </figure>
 
 <hr>
 
-<h2 id="failure-modes"><span class="secnum">6</span> When it breaks</h2>
+<h2 id="failure-modes"><span class="secnum">6</span> What breaks in deep stacks</h2>
 
-<div class="nm-tabwrap"><table class="nm-tab nm-fail">
-<thead><tr><th>Cause</th><th>Symptom</th><th>Fix</th></tr></thead>
-<tbody>
-<tr><td data-label="Cause">training the deepest configurations from random weights</td><td data-label="Symptom">training stalls; the deeper nets were started from configuration A's first four conv and last three fully connected layers [1]</td><td data-label="Fix">careful initialization: Glorot initialization works without pre-training [1, 3]; or BatchNorm, as in <code>vgg16_bn</code></td></tr>
-<tr><td data-label="Cause">full-resolution activations in the first stages</td><td data-label="Symptom">out of memory at modest batch sizes, since those stages hold most of the activation memory (Figure 2)</td><td data-label="Fix">a smaller batch, mixed precision, which stores some numbers in half precision to use less memory, or gradient checkpointing, which recomputes activations in the backward pass instead of storing them [5]</td></tr>
-</tbody>
-</table></div>
+<div class="nm-tabwrap"><ul>
+<li><strong>Training the deepest configurations from random weights.</strong> Training stalls; the deeper nets were started from configuration A's first four conv and last three fully connected layers. careful initialization: Glorot initialization works without pre-training; or BatchNorm, as in <code>vgg16_bn</code></li>
+<li><strong>Full-resolution activations in the first stages.</strong> Out of memory at modest batch sizes, since those stages hold most of the activation memory. a smaller batch, mixed precision, which stores some numbers in half precision to use less memory, or gradient checkpointing, which recomputes activations in the backward pass instead of storing them.</li>
+</ul></div>
 
 <hr>
 
-<h2 id="in-practice"><span class="secnum">7</span> In practice</h2>
+<h2 id="in-practice"><span class="secnum">7</span> VGG in PyTorch</h2>
 
-<p><code>torchvision.models.vgg16</code> and <code>vgg16_bn</code>, the variant with BatchNorm after each conv, load pretrained weights [4]. Perceptual losses compare images through the frozen conv stack's activations [2].</p>
+<p><code>torchvision.models.vgg16</code> and <code>vgg16_bn</code>, the variant with BatchNorm after each conv, load pretrained weights. Perceptual losses compare images through the frozen conv stack's activations.</p>
 
 <pre class="cs" data-cs="1-6,7-14"><code class="language-python">def make_stage(c_in, c_out, n):
     layers = []
-    for i in range(n):                      # n 3x3 convs, padding keeps H and W
-        layers += [nn.Conv2d(c_in if i == 0 else c_out, c_out, 3, padding=1), nn.ReLU(inplace=True)]
-    layers.append(nn.MaxPool2d(2, 2))       # halves H and W
+    # n 3x3 convs, padding keeps H and W
+    for i in range(n):
+        c = c_in if i == 0 else c_out
+        layers += [nn.Conv2d(c, c_out, 3,
+                             padding=1),
+        nn.ReLU(inplace=True)]
+    # halves H and W
+    layers.append(nn.MaxPool2d(2, 2))
     return nn.Sequential(*layers)
-vgg16_features = nn.Sequential(             # (N, 3, 224, 224)
-    make_stage(3, 64, 2),                   # -> (N, 64, 112, 112)
-    make_stage(64, 128, 2),                 # -> (N, 128, 56, 56)
-    make_stage(128, 256, 3),                # -> (N, 256, 28, 28)
-    make_stage(256, 512, 3),                # -> (N, 512, 14, 14)
-    make_stage(512, 512, 3),                # -> (N, 512, 7, 7)
+# (N, 3, 224, 224)
+vgg16_features = nn.Sequential(
+    # -> (N, 64, 112, 112)
+    make_stage(3, 64, 2),
+    # -> (N, 128, 56, 56)
+    make_stage(64, 128, 2),
+    # -> (N, 256, 28, 28)
+    make_stage(128, 256, 3),
+    # -> (N, 512, 14, 14)
+    make_stage(256, 512, 3),
+    # -> (N, 512, 7, 7)
+    make_stage(512, 512, 3),
 )
-head_in = channels * height * width            # the first fully connected layer's input</code></pre>
+# the first fully connected layer's input
+head_in = channels * height * width</code></pre>
 <ol class="cs-notes">
   <li><span class="cs-n">1</span>One stage: <var>\(n\)</var> 3&#215;3 conv and ReLU layers, then a pool.</li>
   <li><span class="cs-n">2</span>VGG-16 as five calls with the stage widths.</li>

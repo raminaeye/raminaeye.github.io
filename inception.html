@@ -527,6 +527,7 @@ svg text.mvar,svg tspan.mvar{font-family:Georgia,'Times New Roman','Nimbus Roman
 /* P80 code sections (CODE-SECTIONS.md) */
 pre.cs{position:relative;background-attachment:local;padding-left:20px}
 pre.cs code{display:block;line-height:1.55}
+@media (max-width:480px){pre.cs code{font-size:.8em;white-space:pre-wrap;overflow-wrap:anywhere}}
 pre.cs .cs-g{position:absolute;left:3px;width:11px;text-align:center;font:700 11px/1 'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace;-webkit-user-select:none;user-select:none;pointer-events:none}
 pre.cs .cs-g::before{content:attr(data-n)}
 ol.cs-notes{list-style:none;padding-left:0;margin:-.4em 0 1em}
@@ -819,6 +820,7 @@ nav.tut-seq a:focus-visible{outline:2px solid #0056b3;outline-offset:2px}
 .mtd-fig .caption { margin-top: 1rem; }
 .mtd-svg text { fill: #2c3e50; font-family: sans-serif; }
 .mtd-svg .mtd-sub { fill: #555; }
+#reduceTool .mtd-sub { font-size: 15px; }
 .mtd-svg .mtd-t1 { fill: #1f618d; }
 .mtd-svg .mtd-t2 { fill: #a04000; }
 .mtd-svg .mtd-pu { fill: #7d3c98; }
@@ -1002,12 +1004,14 @@ window.siteWalk = function (id, opts) {
     var li = opts.eq ? opts.eq[step - 1] : step - 1; if (!(li instanceof Array)) li = [li];
     lines.forEach(function (l) { l.classList.toggle('eq-active', li.indexOf(+l.getAttribute('data-eqline')) >= 0); });
     if (opts.on) opts.on(step);
+    var pv = root.querySelector('.wk-prev'), nx = root.querySelector('.wk-next'); if (pv) pv.disabled = step <= 1; if (nx) nx.disabled = step >= n;
     if (out && window.siteMath && siteMath.typeset) siteMath.typeset(out);
   }
   dots.forEach(function (d) { d.addEventListener('click', function () { step = +d.getAttribute('data-step'); show(); }); });
   var p = root.querySelector('.wk-prev'), x = root.querySelector('.wk-next');
-  if (p) p.addEventListener('click', function () { step = step > 1 ? step - 1 : n; show(); });
-  if (x) x.addEventListener('click', function () { step = step < n ? step + 1 : 1; show(); });
+  if (p) p.addEventListener('click', function () { if (step > 1) { step -= 1; show(); } });
+  if (x) x.addEventListener('click', function () { if (step < n) { step += 1; show(); } });
+  var r = root.querySelector('.wk-reset'); if (r) r.addEventListener('click', function () { step = 1; show(); });
   show();
 };
 </script>
@@ -1047,23 +1051,23 @@ window.siteWalk = function (id, opts) {
 <nav class="prereq" aria-label="Before you start"><span class="prereq-label">Before you start</span><a class="prereq-chip" href="cnn-architectures.html#intro" title="CNN Architectures Overview: the benchmark and top-5 error">Top-5 error</a><a class="prereq-chip" href="cnn.html#conv-cost" title="CNN Basics: what a conv layer costs">What a conv layer costs</a><a class="prereq-chip" href="cnn-receptive-fields.html#receptive-field" title="Receptive Fields: how far a layer sees">Receptive field</a><a class="prereq-chip" href="batch-normalization.html#bn-idea" title="Batch Normalization: the idea">BatchNorm</a></nav>
 <p class="tabs-label">On this page</p>
 <div class="tab-strip">
-  <a class="tab-chip" href="#inception"><span class="secnum">1</span> Big picture</a>
+  <a class="tab-chip" href="#inception"><span class="secnum">1</span> Several kernel sizes at once</a>
   <a class="tab-chip" href="#conv-1x1"><span class="secnum">2</span> 1&#215;1 convolutions</a>
-  <a class="tab-chip" href="#module"><span class="secnum">3</span> The module</a>
-  <a class="tab-chip" href="#incep-walk"><span class="secnum">4</span> Walkthrough</a>
-  <a class="tab-chip" href="#incep-tool"><span class="secnum">5</span> Shrink first</a>
-  <a class="tab-chip" href="#googlenet"><span class="secnum">6</span> GoogLeNet</a>
-  <a class="tab-chip" href="#bn-recap"><span class="secnum">7</span> Later Inceptions</a>
-  <a class="tab-chip" href="#failure-modes"><span class="secnum">8</span> When it breaks</a>
-  <a class="tab-chip" href="#in-practice"><span class="secnum">9</span> In practice</a>
+  <a class="tab-chip" href="#module"><span class="secnum">3</span> The Inception module with reduce layers</a>
+  <a class="tab-chip" href="#incep-walk"><span class="secnum">4</span> Walkthrough: one module</a>
+  <a class="tab-chip" href="#incep-tool"><span class="secnum">5</span> Shrink channels before the big kernel</a>
+  <a class="tab-chip" href="#googlenet"><span class="secnum">6</span> GoogLeNet as a whole</a>
+  <a class="tab-chip" href="#bn-recap"><span class="secnum">7</span> Batch normalization in later Inceptions</a>
+  <a class="tab-chip" href="#failure-modes"><span class="secnum">8</span> What breaks in a module</a>
+  <a class="tab-chip" href="#in-practice"><span class="secnum">9</span> Inception in PyTorch</a>
   <a class="tab-chip" href="#references"><span class="secnum">10</span> References</a>
 </div>
 
-<h2 id="inception"><span class="secnum">1</span> Big picture</h2>
+<h2 id="inception"><span class="secnum">1</span> Several kernel sizes at once</h2>
 
-<p>The same object can fill a corner of a photo or all of it, so the right kernel size for a layer is unknown. Making a network uniformly wider is costly: widen two chained conv layers together and their compute grows with the square of the width. Several kernel sizes run in parallel inside each module and their results are concatenated, at a constant computational budget [1].</p>
+<p>The same object can fill a corner of a photo or all of it, so the right kernel size for a layer is unknown. Making a network uniformly wider is costly: widen two chained conv layers together and their compute grows with the square of the width. Several kernel sizes run in parallel inside each module and their results are concatenated, at a constant computational budget.</p>
 
-<p>GoogLeNet has 22 layers with parameters and nine Inception modules; it was built at the same time as <a href="vgg.html">VGG</a>. It is a plain forward stack, with two auxiliary heads, extra classifiers that add a loss during training and are discarded at inference, used only during training. Full Inception networks are mostly historical; the reusable idea is the 1&#215;1 reduce layer, which returns in <a href="resnet.html#bottleneck">ResNet bottlenecks</a> and <a href="efficient-cnns.html">MobileNet</a>.</p>
+<p>GoogLeNet has 22 layers with parameters, about 6.7 million weights, and nine Inception modules; it won the 2014 ImageNet contest at 6.7 percent top-5 error. It was built at the same time as <a href="vgg.html">VGG</a>. It is a plain forward stack, with two auxiliary heads, extra classifiers that add a loss during training and are discarded at inference, used only during training. Full Inception networks are mostly historical; the reusable idea is the 1&#215;1 reduce layer, which returns in <a href="resnet.html#bottleneck">ResNet bottlenecks</a> and <a href="efficient-cnns.html">MobileNet</a>.</p>
 
 <figure class="figure mtd-fig" id="fig-inception"><svg class="mtd-svg" viewBox="0 0 400 272" style="max-width:500px" role="img" aria-label="An Inception block: the input feeds four parallel branches, a 1×1 conv, a 1×1 then 3×3 conv, a 1×1 then 5×5 conv, and a 3×3 pool then 1×1 conv, and their output channels are concatenated"><rect class="mtd-box" x="10.0" y="8.0" width="380.0" height="36.0" rx="5"/><text class="" x="200.0" y="32.0" text-anchor="middle" style="font-size:17px;font-weight:700">input</text><line class="mtd-s mtd-cg" x1="50.0" y1="44.0" x2="50.0" y2="74.0" style="stroke-width:2.5px"/><polygon class="mtd-f mtd-cg" points="50.0,84.0 45.0,74.0 55.0,74.0"/><rect class="mtd-cnn-m" x="8.0" y="84.0" width="84.0" height="36.0" rx="5"/><text class="" x="50.0" y="108.0" text-anchor="middle" style="font-size:17px;font-weight:600">1×1</text><line class="mtd-s mtd-cg" x1="50.0" y1="120.0" x2="50.0" y2="220.0" style="stroke-width:2.5px"/><polygon class="mtd-f mtd-cg" points="50.0,230.0 45.0,220.0 55.0,220.0"/><line class="mtd-s mtd-cg" x1="150.0" y1="44.0" x2="150.0" y2="74.0" style="stroke-width:2.5px"/><polygon class="mtd-f mtd-cg" points="150.0,84.0 145.0,74.0 155.0,74.0"/><rect class="mtd-cnn-m" x="108.0" y="84.0" width="84.0" height="36.0" rx="5"/><text class="" x="150.0" y="108.0" text-anchor="middle" style="font-size:17px;font-weight:600">1×1</text><line class="mtd-s mtd-cg" x1="150.0" y1="120.0" x2="150.0" y2="142.0" style="stroke-width:2.5px"/><polygon class="mtd-f mtd-cg" points="150.0,152.0 145.0,142.0 155.0,142.0"/><rect class="mtd-cnn-k" x="108.0" y="152.0" width="84.0" height="36.0" rx="5"/><text class="" x="150.0" y="176.0" text-anchor="middle" style="font-size:17px;font-weight:600">3×3</text><line class="mtd-s mtd-cg" x1="150.0" y1="188.0" x2="150.0" y2="220.0" style="stroke-width:2.5px"/><polygon class="mtd-f mtd-cg" points="150.0,230.0 145.0,220.0 155.0,220.0"/><line class="mtd-s mtd-cg" x1="250.0" y1="44.0" x2="250.0" y2="74.0" style="stroke-width:2.5px"/><polygon class="mtd-f mtd-cg" points="250.0,84.0 245.0,74.0 255.0,74.0"/><rect class="mtd-cnn-m" x="208.0" y="84.0" width="84.0" height="36.0" rx="5"/><text class="" x="250.0" y="108.0" text-anchor="middle" style="font-size:17px;font-weight:600">1×1</text><line class="mtd-s mtd-cg" x1="250.0" y1="120.0" x2="250.0" y2="142.0" style="stroke-width:2.5px"/><polygon class="mtd-f mtd-cg" points="250.0,152.0 245.0,142.0 255.0,142.0"/><rect class="mtd-cnn-k" x="208.0" y="152.0" width="84.0" height="36.0" rx="5"/><text class="" x="250.0" y="176.0" text-anchor="middle" style="font-size:17px;font-weight:600">5×5</text><line class="mtd-s mtd-cg" x1="250.0" y1="188.0" x2="250.0" y2="220.0" style="stroke-width:2.5px"/><polygon class="mtd-f mtd-cg" points="250.0,230.0 245.0,220.0 255.0,220.0"/><line class="mtd-s mtd-cg" x1="350.0" y1="44.0" x2="350.0" y2="74.0" style="stroke-width:2.5px"/><polygon class="mtd-f mtd-cg" points="350.0,84.0 345.0,74.0 355.0,74.0"/><rect class="mtd-box" x="308.0" y="84.0" width="84.0" height="36.0" rx="5"/><text class="" x="350.0" y="108.0" text-anchor="middle" style="font-size:17px;font-weight:600">pool 3×3</text><line class="mtd-s mtd-cg" x1="350.0" y1="120.0" x2="350.0" y2="142.0" style="stroke-width:2.5px"/><polygon class="mtd-f mtd-cg" points="350.0,152.0 345.0,142.0 355.0,142.0"/><rect class="mtd-cnn-m" x="308.0" y="152.0" width="84.0" height="36.0" rx="5"/><text class="" x="350.0" y="176.0" text-anchor="middle" style="font-size:17px;font-weight:600">1×1</text><line class="mtd-s mtd-cg" x1="350.0" y1="188.0" x2="350.0" y2="220.0" style="stroke-width:2.5px"/><polygon class="mtd-f mtd-cg" points="350.0,230.0 345.0,220.0 355.0,220.0"/><rect class="mtd-box" x="10.0" y="230.0" width="380.0" height="36.0" rx="5"/><text class="" x="200.0" y="254.0" text-anchor="middle" style="font-size:17px;font-weight:700">concatenate channels</text></svg><figcaption class="caption"><span class="fignum">Figure 1.</span> One Inception module: four branches side by side, their channels joined.</figcaption></figure>
 
@@ -1071,7 +1075,7 @@ window.siteWalk = function (id, opts) {
 
 <h2 id="conv-1x1"><span class="secnum">2</span> 1&#215;1 convolutions</h2>
 
-<p>A 5&#215;5 branch run on many channels makes each module's cost explode. The fix comes from Network in Network [2]: a 1&#215;1 convolution looks at one pixel, so it cannot find shapes; it only mixes the channels at that pixel. It is a small fully connected layer applied at every position.</p>
+<p>A 5&#215;5 branch run on many channels makes each module's cost explode. The fix comes from Network in Network: a 1&#215;1 convolution looks at one pixel, so it cannot find shapes; it only mixes the channels at that pixel. It is a small fully connected layer applied at every position.</p>
 
 <div class="eq-card" id="cnn1x1Eq">
   <div class="eq-what">What a 1&#215;1 convolution computes, and why it makes the next layer cheaper.</div>
@@ -1102,7 +1106,7 @@ window.siteWalk = function (id, opts) {
 
 <h2 id="module"><span class="secnum">3</span> The Inception module with reduce layers</h2>
 
-<p>The module puts a 1&#215;1 reduce layer in front of the 3&#215;3 and the 5&#215;5, and a 1&#215;1 projection after the pool, so every expensive kernel runs on fewer channels. These are the "#3x3 reduce" and "#5x5 reduce" columns, the channel counts of the shrinking layers [1].</p>
+<p>The module puts a 1&#215;1 reduce layer in front of the 3&#215;3 and the 5&#215;5, and a 1&#215;1 projection after the pool, so every expensive kernel runs on fewer channels. These are the "#3x3 reduce" and "#5x5 reduce" columns, the channel counts of the shrinking layers.</p>
 
 <figure class="figure mtd-fig" id="fig-inception-reduce">
 <svg class="mtd-svg" viewBox="0 0 400 262" style="max-width:500px" role="img" aria-label="The Inception module with reduce layers: 1x1; 1x1 reduce then 3x3; 1x1 reduce then 5x5; 3x3 max pool then 1x1; outputs concatenated along channels into one map">
@@ -1157,7 +1161,7 @@ window.siteWalk = function (id, opts) {
   <button type="button" class="gdot" data-step="4" aria-label="Step 4: same-size branch outputs">4</button>
   <button type="button" class="gdot" data-step="5" aria-label="Step 5: concatenate">5</button>
 </div>
-<div class="demo-buttons" style="justify-content:center"><button type="button" class="wk-prev">Prev</button><button type="button" class="wk-next">Next</button></div>
+<div class="demo-buttons" style="justify-content:center"><button type="button" class="wk-prev">Prev</button><button type="button" class="wk-next">Next</button><button type="button" class="wk-reset">Reset</button></div>
 <svg class="mtd-svg" viewBox="0 0 400 262" style="max-width:500px;display:block;margin:0 auto" role="img" aria-label="Figure 3's module with the current step outlined">
 <rect x="10" y="8" width="380" height="32" rx="5" class="mtd-box"/><text x="200" y="29" text-anchor="middle" style="font-size:15px;font-weight:600">input feature map</text>
 <path d="M50 40L50 68" class="nm-arrow"/>
@@ -1238,14 +1242,14 @@ window.siteWalk = function (id, opts) {
   </svg>
   <p class="tool-read rt-read" aria-live="polite"></p>
 </div>
-<figcaption class="caption"><span class="fignum">Figure 4.</span> Branch widths follow module 3a; each cost follows the cost rule and is drawn as a length. Illustrative.</figcaption>
+<figcaption class="caption"><span class="fignum">Figure 4.</span> Branch widths follow module 3a; each cost follows the cost rule and is drawn as a length. The reduce layers cut the 5 by 5 branch cost by about ten times. Illustrative.</figcaption>
 </figure>
 
 <hr>
 
 <h2 id="googlenet"><span class="secnum">6</span> GoogLeNet as a whole</h2>
 
-<p>GoogLeNet starts with a short stem, a small stack of ordinary convolutions, then nine modules (3a and 3b, 4a to 4e, 5a and 5b) with max pools between groups. Before the classifier it averages each final map to one number instead of using large fully connected layers, an idea from Network in Network; dropout stayed essential [1]. Compare <a href="vgg.html#fc-weights">VGG's fully connected head</a>, which holds most of its weights.</p>
+<p>GoogLeNet starts with a short stem, a small stack of ordinary convolutions, then nine modules (3a and 3b, 4a to 4e, 5a and 5b) with max pools between groups. Before the classifier it averages each final map to one number instead of using large fully connected layers, an idea from Network in Network; dropout stayed essential. Compare <a href="vgg.html#fc-weights">VGG's fully connected head</a>, which holds most of its weights.</p>
 
 <p>Two auxiliary classifiers sit on modules 4a and 4d during training; their losses are added with weight 0.3, and both are discarded at inference.</p>
 
@@ -1253,46 +1257,85 @@ window.siteWalk = function (id, opts) {
 
 <h2 id="bn-recap"><span class="secnum">7</span> Batch normalization in later Inceptions</h2>
 
-<p><a href="batch-normalization.html#bn-speed">Batch Normalization</a> teaches the mechanism and shows the training curves.</p>
+<p>The 2014 GoogLeNet had no batch normalization. Later Inception versions put it after each convolution, before the ReLU: each channel is normalized over the batch during training, with stored averages at test time, so activations stay in a range the next layer can use and training tolerates larger steps. <a href="batch-normalization.html#bn-speed">Batch Normalization</a> teaches the mechanism and shows the training curves.</p>
 
 <hr>
 
-<h2 id="failure-modes"><span class="secnum">8</span> When it breaks</h2>
+<h2 id="failure-modes"><span class="secnum">8</span> What breaks in a module</h2>
 
-<div class="nm-tabwrap"><table class="nm-tab nm-fail">
-<thead><tr><th>Cause</th><th>Symptom</th><th>Fix</th></tr></thead>
-<tbody>
-<tr><td data-label="Cause">branch outputs of different spatial size</td><td data-label="Symptom"><code>torch.cat</code> raises a size error</td><td data-label="Fix">same padding on every branch: 1 for 3&#215;3, 2 for 5&#215;5, stride 1 on the pool</td></tr>
-<tr><td data-label="Cause">auxiliary heads switched on in the loss code</td><td data-label="Symptom">in training mode torchvision's GoogLeNet returns a named tuple of main and auxiliary logits, not one tensor</td><td data-label="Fix">add the auxiliary losses with weight 0.3 in training; in <code>eval()</code> it returns only the main logits [4]</td></tr>
-<tr><td data-label="Cause">torchvision's "5&#215;5" branch actually uses a 3&#215;3 kernel</td><td data-label="Symptom">reproductions differ from torchvision's model</td><td data-label="Fix">read <a href="https://github.com/pytorch/vision/blob/main/torchvision/models/googlenet.py">googlenet.py</a>; the bug is kept for the trained weights [4, 5]</td></tr>
-<tr><td data-label="Cause">reduce widths far narrower than the module's design widths</td><td data-label="Symptom">accuracy drops as the branch is starved of channels</td><td data-label="Fix">keep the design widths when reproducing [1]</td></tr>
-</tbody>
-</table></div>
+<div class="nm-tabwrap"><ul>
+<li><strong>Branch outputs of different spatial size.</strong> <code>torch.cat</code> raises a size error. same padding on every branch: 1 for 3&#215;3, 2 for 5&#215;5, stride 1 on the pool.</li>
+<li><strong>Auxiliary heads switched on in the loss code.</strong> In training mode torchvision's GoogLeNet returns a named tuple of main and auxiliary logits, not one tensor. add the auxiliary losses with weight 0.3 in training; in <code>eval()</code> it returns only the main logits.</li>
+<li><strong>Torchvision's "5&#215;5" branch actually uses a 3&#215;3 kernel.</strong> Reproductions differ from torchvision's model. read <a href="https://github.com/pytorch/vision/blob/main/torchvision/models/googlenet.py">googlenet.py</a>; the bug is kept for the trained weights.</li>
+<li><strong>Reduce widths far narrower than the module's design widths.</strong> Accuracy drops as the branch is starved of channels. keep the design widths when reproducing.</li>
+</ul></div>
 
 <hr>
 
-<h2 id="in-practice"><span class="secnum">9</span> In practice</h2>
+<h2 id="in-practice"><span class="secnum">9</span> Inception in PyTorch</h2>
 
-<p><code>torchvision.models.googlenet</code> builds each module as <code>Inception(in_channels, ch1x1, ch3x3red, ch3x3, ch5x5red, ch5x5, pool_proj)</code>: the 1&#215;1 branch width; the reduce width and output width of the 3&#215;3 branch; the same two for the 5&#215;5 branch; and the pool projection width. It adds BatchNorm after every convolution, which the 2014 network did not have [4].</p>
+<p><code>torchvision.models.googlenet</code> builds each module as <code>Inception(
+    in_channels,
+    ch1x1,
+    ch3x3red,
+    ch3x3,
+    ch5x5red,
+    ch5x5,
+    pool_proj
+)</code>: the 1&#215;1 branch width; the reduce width and output width of the 3&#215;3 branch; the same two for the 5&#215;5 branch; and the pool projection width. It keeps the 2014 shape, with no BatchNorm, and one ReLU after the branches join.</p>
 
 <pre class="cs" data-cs="1-14,15-19"><code class="language-python">class InceptionBlock(nn.Module):
-    def __init__(self, c_in, c1, c3r, c3, c5r, c5, cp):
+    def __init__(self, c_in, c1, c3r,
+                 c3, c5r, c5, cp):
         super().__init__()
         self.b1 = nn.Conv2d(c_in, c1, 1)
-        self.b3 = nn.Sequential(nn.Conv2d(c_in, c3r, 1), nn.ReLU(), nn.Conv2d(c3r, c3, 3, padding=1))
-        self.b5 = nn.Sequential(nn.Conv2d(c_in, c5r, 1), nn.ReLU(), nn.Conv2d(c5r, c5, 5, padding=2))
-        self.bp = nn.Sequential(nn.MaxPool2d(3, stride=1, padding=1), nn.Conv2d(c_in, cp, 1))
-    def forward(self, x):                   # x: (N, c_in, H, W)
-        outs = [self.b1(x), self.b3(x), self.b5(x), self.bp(x)]
-        return torch.relu(torch.cat(outs, dim=1))  # (N, c1 + c3 + c5 + cp, H, W)
+        self.b3 = nn.Sequential(
+            nn.Conv2d(c_in, c3r, 1),
+        nn.ReLU(),
+        nn.Conv2d(c3r, c3, 3, padding=1))
+        self.b5 = nn.Sequential(
+            nn.Conv2d(c_in, c5r, 1),
+        nn.ReLU(),
+        nn.Conv2d(c5r, c5, 5, padding=2))
+        self.bp = nn.Sequential(
+            nn.MaxPool2d(3, stride=1,
+                         padding=1),
+        nn.Conv2d(c_in, cp, 1))
+    # x: (N, c_in, H, W)
+    def forward(self, x):
+        outs = [self.b1(x), self.b3(x),
+                self.b5(x), self.bp(x)]
+        # (N, c1 + c3 + c5 + cp, H, W)
+        joined = torch.cat(outs, dim=1)
+        return torch.relu(joined)
 
-block_3a = InceptionBlock(c_in, c1, c3r, c3, c5r, c5, cp)  # module 3a's widths
-y = block_3a(torch.randn(batch, c_in, height, width))  # (batch, c1 + c3 + c5 + cp, height, width)
+# module 3a's widths
+block_3a = InceptionBlock(
+    c_in,
+    c1,
+    c3r,
+    c3,
+    c5r,
+    c5,
+    cp
+)
+# (batch, c1 + c3 + c5 + cp, height, width)
+y = block_3a(
+    torch.randn(batch,
+    c_in,
+    height,
+    width)
+)
 
-def n_params(m): return sum(p.numel() for p in m.parameters())
-reduced = n_params(nn.Sequential(nn.Conv2d(c_in, c5r, 1), nn.Conv2d(c5r, c5, 5)))
+def n_params(m):
+    return sum(p.numel()
+               for p in m.parameters())
+reduced = n_params(nn.Sequential(
+    nn.Conv2d(c_in, c5r, 1),
+nn.Conv2d(c5r, c5, 5)))
 unreduced = n_params(nn.Conv2d(c_in, c5, 5))
-assert reduced &lt; unreduced                # the reduce layer makes the 5x5 branch smaller</code></pre>
+# the reduce layer makes the 5x5 branch smaller
+assert reduced &lt; unreduced</code></pre>
 <ol class="cs-notes">
   <li><span class="cs-n">1</span>The four branches, each keeping height and width, joined with <code>torch.cat</code> along channels.</li>
   <li><span class="cs-n">2</span>A 1&#215;1 reduce before the 5&#215;5, compared with the 5&#215;5 alone.</li>
@@ -1350,7 +1393,7 @@ assert reduced &lt; unreduced                # the reduce layer makes the 5x5 br
     segs.forEach(function (s, i) { var w = 380 * s[2] / MOD_UN; segR[i].setAttribute('x', xx.toFixed(1)); segR[i].setAttribute('width', w.toFixed(1)); xx += w; });
     sl.setAttribute('aria-valuetext', none ? 'no reduction' : v < 50 ? 'wide reduce' : 'narrow reduce');
     rd.textContent = none ? 'Without a reduce, the 5\u00d75 runs on every input channel: the full cost; the output shape is the same.'
-      : 'With a 1\u00d71 reduce, the 5\u00d75 branch costs a fraction of the unreduced one; the output shape is unchanged.';
+      : 'With a 1\u00d71 reduce, the 5\u00d75 branch costs about a tenth of the unreduced one; the output shape is unchanged.';
   }
   sl.addEventListener('input', draw);
   draw();

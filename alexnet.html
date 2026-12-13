@@ -527,6 +527,7 @@ svg text.mvar,svg tspan.mvar{font-family:Georgia,'Times New Roman','Nimbus Roman
 /* P80 code sections (CODE-SECTIONS.md) */
 pre.cs{position:relative;background-attachment:local;padding-left:20px}
 pre.cs code{display:block;line-height:1.55}
+@media (max-width:480px){pre.cs code{font-size:.8em;white-space:pre-wrap;overflow-wrap:anywhere}}
 pre.cs .cs-g{position:absolute;left:3px;width:11px;text-align:center;font:700 11px/1 'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace;-webkit-user-select:none;user-select:none;pointer-events:none}
 pre.cs .cs-g::before{content:attr(data-n)}
 ol.cs-notes{list-style:none;padding-left:0;margin:-.4em 0 1em}
@@ -1011,12 +1012,14 @@ window.siteWalk = function (id, opts) {
     var li = opts.eq ? opts.eq[step - 1] : step - 1; if (!(li instanceof Array)) li = [li];
     lines.forEach(function (l) { l.classList.toggle('eq-active', li.indexOf(+l.getAttribute('data-eqline')) >= 0); });
     if (opts.on) opts.on(step);
+    var pv = root.querySelector('.wk-prev'), nx = root.querySelector('.wk-next'); if (pv) pv.disabled = step <= 1; if (nx) nx.disabled = step >= n;
     if (out && window.siteMath && siteMath.typeset) siteMath.typeset(out);
   }
   dots.forEach(function (d) { d.addEventListener('click', function () { step = +d.getAttribute('data-step'); show(); }); });
   var p = root.querySelector('.wk-prev'), x = root.querySelector('.wk-next');
-  if (p) p.addEventListener('click', function () { step = step > 1 ? step - 1 : n; show(); });
-  if (x) x.addEventListener('click', function () { step = step < n ? step + 1 : 1; show(); });
+  if (p) p.addEventListener('click', function () { if (step > 1) { step -= 1; show(); } });
+  if (x) x.addEventListener('click', function () { if (step < n) { step += 1; show(); } });
+  var r = root.querySelector('.wk-reset'); if (r) r.addEventListener('click', function () { step = 1; show(); });
   show();
 };
 </script>
@@ -1056,23 +1059,23 @@ window.siteWalk = function (id, opts) {
 <nav class="prereq" aria-label="Before you start"><span class="prereq-label">Before you start</span><a class="prereq-chip" href="cnn-architectures.html#intro" title="CNN Architectures Overview: the benchmark and top-5 error">Top-5 error</a><a class="prereq-chip" href="cnn.html#idea" title="CNN Basics: kernels and feature maps">Convolution</a><a class="prereq-chip" href="cnn.html#downsampling" title="CNN Basics: pooling and stride">Pooling</a><a class="prereq-chip" href="mlp.html" title="Multilayer Perceptron: activations and fully connected layers">Activations</a><a class="prereq-chip" href="dropout.html#dropout" title="Dropout">Dropout</a></nav>
 <p class="tabs-label">On this page</p>
 <div class="tab-strip">
-  <a class="tab-chip" href="#alexnet"><span class="secnum">1</span> Big picture</a>
-  <a class="tab-chip" href="#relu"><span class="secnum">2</span> ReLU</a>
+  <a class="tab-chip" href="#alexnet"><span class="secnum">1</span> Five convolutions, three fully connected layers</a>
+  <a class="tab-chip" href="#relu"><span class="secnum">2</span> ReLU: units that keep learning</a>
   <a class="tab-chip" href="#two-gpus"><span class="secnum">3</span> Two GPUs</a>
-  <a class="tab-chip" href="#dropout"><span class="secnum">4</span> Dropout</a>
+  <a class="tab-chip" href="#dropout"><span class="secnum">4</span> Dropout in the classifier</a>
   <a class="tab-chip" href="#overlap-pool"><span class="secnum">5</span> Overlapping pooling</a>
   <a class="tab-chip" href="#augment"><span class="secnum">6</span> Data augmentation</a>
-  <a class="tab-chip" href="#alex-walk"><span class="secnum">7</span> Walkthrough</a>
-  <a class="tab-chip" href="#limits"><span class="secnum">8</span> What limited it</a>
-  <a class="tab-chip" href="#in-practice"><span class="secnum">9</span> In practice</a>
+  <a class="tab-chip" href="#alex-walk"><span class="secnum">7</span> Walkthrough: one image through AlexNet</a>
+  <a class="tab-chip" href="#limits"><span class="secnum">8</span> What limited AlexNet</a>
+  <a class="tab-chip" href="#in-practice"><span class="secnum">9</span> AlexNet in PyTorch</a>
   <a class="tab-chip" href="#references"><span class="secnum">10</span> References</a>
 </div>
 
-<h2 id="alexnet"><span class="secnum">1</span> Big picture</h2>
+<h2 id="alexnet"><span class="secnum">1</span> Five convolutions, three fully connected layers</h2>
 
-<p>In 2012, image classifiers ran on hand-built features. Neural networks deep enough to beat them were too slow to train and would overfit 1.2 million images. One network was built anyway: 5 convolution layers and 3 fully connected layers, about 60 million weights [1]. The last layer scores 1,000 classes, and softmax turns the scores into probabilities.</p>
+<p>In 2012, image classifiers ran on hand-built features. Neural networks deep enough to beat them were too slow to train and would overfit 1.2 million images. One network was built anyway: 5 convolution layers and 3 fully connected layers, about 60 million weights. The last layer scores 1,000 classes, and softmax turns the scores into probabilities that add to one. It won the 2012 ImageNet contest at 15.3 percent top-5 error, against 26.2 percent for the runner-up.</p>
 
-<p>Training is ordinary stochastic gradient descent with momentum: one forward and one backward pass per mini-batch, with dropout switched on only during training. Today AlexNet is historical; it lives on as a teaching network and as a small pretrained feature extractor in torchvision.</p>
+<p>Training is ordinary stochastic gradient descent, updating weights from the gradient on a small batch of images at a time, with momentum carrying part of each step into the next: one forward pass to score the batch and one backward pass to assign blame, per mini-batch, with dropout switched on only during training. Today AlexNet is historical; it lives on as a teaching network and as a small pretrained feature extractor in torchvision.</p>
 
 <figure class="figure mtd-fig" id="fig-alexnet-stack">
 <svg class="mtd-svg as-svg" viewBox="0 0 400 424" style="max-width:440px" role="img" aria-label="AlexNet as two lanes, one per GPU: the input crop feeds conv1 to conv5 and fc6 to fc8 in each lane; crossing lines at conv3, fc6, fc7 and fc8 mark where the GPUs exchange activations">
@@ -1123,7 +1126,7 @@ window.siteWalk = function (id, opts) {
 <path d="M158 350L262 368 M262 350L158 368" class="as-x"/>
 <text x="210" y="416" text-anchor="middle" class="mtd-sub">crossing lines: the two GPUs exchange activations</text>
 </svg>
-<figcaption class="caption"><span class="fignum">Figure 1.</span> Kernels split across two GPUs; block widths follow layer size. The lanes talk only where lines cross.</figcaption>
+<figcaption class="caption"><span class="fignum">Figure 1.</span> Kernels split across two GPUs, half of each layer on each. The lanes talk only where lines cross.</figcaption>
 </figure>
 
 <hr>
@@ -1134,12 +1137,12 @@ window.siteWalk = function (id, opts) {
 
 <div class="eq-card" id="alexReluEq">
   <div class="eq-what">ReLU, its slope, and tanh's slope for comparison.</div>
-  <div class="eq-line eq-active" data-eqline="0">\(\displaystyle {f(x) = \max(0,\, x)}\)</div>
-  <div class="eq-why eq-active" data-eqline="0">Passes positive inputs unchanged and outputs zero otherwise.</div>
+  <div class="eq-line eq-active" data-eqline="0">\(\displaystyle {\htmlStyle{color:#1f618d}{f}(\htmlStyle{color:#ca6f1e}{x}) = \max(0,\, \htmlStyle{color:#ca6f1e}{x})}\)</div>
+  <div class="eq-why eq-active" data-eqline="0">Here <var>\(x\)</var> is the unit input and <var>\(f(x)\)</var> its output. Positive inputs pass unchanged, for example 3 stays 3, and negative inputs become zero.</div>
   <div class="eq-line eq-active" data-eqline="1">\(\displaystyle {f'(x) = \begin{cases} 1 & x > 0 \\ 0 & x &lt; 0 \end{cases}}\)</div>
-  <div class="eq-why eq-active" data-eqline="1">Its slope is one wherever the unit is active, however large the input.</div>
+  <div class="eq-why eq-active" data-eqline="1">The prime means slope. The slope is one wherever the unit is active, however large the input, so the full error signal reaches the weights.</div>
   <div class="eq-line eq-active" data-eqline="2">\(\displaystyle {\tanh'(x) = 1 - \tanh^2(x)}\)</div>
-  <div class="eq-why eq-active" data-eqline="2">tanh's slope: one at zero, near zero for large inputs.</div>
+  <div class="eq-why eq-active" data-eqline="2">tanh's slope is one at zero and near zero for large inputs, for example under 0.01 once the input passes about 2.6, so a saturated unit barely learns.</div>
   <div class="eq-why eq-active">The weight update a unit receives is scaled by its slope, so a saturated tanh unit gets almost none and an active ReLU unit gets the full step.</div>
 </div>
 
@@ -1147,11 +1150,11 @@ window.siteWalk = function (id, opts) {
 
 <figure class="figure mtd-fig" id="fig-relu-speed"><svg class="mtd-svg" viewBox="0 0 400 84" style="max-width:480px" role="img" aria-label="Training time to 25% error on CIFAR-10: the tanh bar is much longer than the ReLU bar">
 <text x="150" y="28" text-anchor="end" font-size="15">ReLU</text>
-<rect x="158" y="12" width="28.3" height="24" rx="3" style="fill:#2980b9"/>
+<rect x="158" y="12" width="28.3" height="24" rx="3" style="fill:#2980b9"/><text x="194" y="28" font-size="15">1x</text>
 <text x="150" y="62" text-anchor="end" font-size="15">tanh</text>
-<rect x="158" y="46" width="170.0" height="24" rx="3" style="fill:#7f8c8d"/>
+<rect x="158" y="46" width="170.0" height="24" rx="3" style="fill:#7f8c8d"/><text x="336" y="62" font-size="15">6x</text>
 
-</svg><figcaption class="caption"><span class="fignum">Figure 2.</span> Time to 25% training error on CIFAR-10; shorter is better.</figcaption></figure>
+</svg><figcaption class="caption"><span class="fignum">Figure 2.</span> Time to 25% training error on CIFAR-10, a set of small colour photos; the tanh bar is about six times the ReLU bar, shorter is better.</figcaption></figure>
 
 <p>Every unit gets the same error signal from above; only the slope at its input differs.</p>
 
@@ -1181,13 +1184,13 @@ window.siteWalk = function (id, opts) {
 
 <h2 id="two-gpus"><span class="secnum">3</span> Two GPUs</h2>
 
-<p>One GPU's memory was too small for the whole network. So half of each layer's kernels sat on each GPU, and the GPUs exchanged activations only at certain layers: into conv3 and into the fully connected layers (Figure 1).</p>
+<p>One GPU's memory was too small for the whole network. So half of each layer's kernels sat on each GPU, and the GPUs exchanged activations only at certain layers: into conv3 and into the fully connected layers.</p>
 
 <hr>
 
 <h2 id="dropout"><span class="secnum">4</span> Dropout in the classifier</h2>
 
-<p>About 60 million weights overfit 1.2 million images. AlexNet applied dropout with probability 0.5 in the first two fully connected layers: each training step zeroes a random half of their units, so no unit can rely on a particular partner [3]. The cost is roughly twice as many iterations to converge. The mechanism is on <a href="dropout.html#dropout">Dropout</a>.</p>
+<p>About 60 million weights overfit 1.2 million images. AlexNet applied dropout with probability 0.5 in the first two fully connected layers: each training step zeroes a random half of their units, so no unit can rely on a particular partner. The cost is roughly twice as many iterations to converge. The mechanism is on <a href="dropout.html#dropout">Dropout</a>.</p>
 
 <hr>
 
@@ -1200,11 +1203,21 @@ window.siteWalk = function (id, opts) {
 <p>In PyTorch the two pools differ only in the window size; on AlexNet's first feature map both give the same output size.</p>
 <pre><code class="language-python">import torch, torch.nn as nn
 
-x = torch.randn(batch, channels, height, width)  # conv1 output: N, C, H, W
-overlap = nn.MaxPool2d(3, 2)            # (window, stride): windows share a cell
-plain = nn.MaxPool2d(2, 2)              # windows share nothing
-overlap(x).shape                        # same output size as the plain pool
-plain(x).shape                          # same output size as the overlap pool</code></pre>
+# conv1 output: N, C, H, W
+x = torch.randn(
+    batch,
+    channels,
+    height,
+    width
+)
+# (window, stride): windows share a cell
+overlap = nn.MaxPool2d(3, 2)
+# windows share nothing
+plain = nn.MaxPool2d(2, 2)
+# same output size as the plain pool
+overlap(x).shape
+# same output size as the overlap pool
+plain(x).shape</code></pre>
 
 <hr>
 
@@ -1224,7 +1237,7 @@ plain(x).shape                          # same output size as the overlap pool</
   <button type="button" class="gdot" data-step="4" aria-label="Step 4: fully connected layers with dropout">4</button>
   <button type="button" class="gdot" data-step="5" aria-label="Step 5: softmax over 1,000 classes">5</button>
 </div>
-<div class="demo-buttons" style="justify-content:center"><button type="button" class="wk-prev">Prev</button><button type="button" class="wk-next">Next</button></div>
+<div class="demo-buttons" style="justify-content:center"><button type="button" class="wk-prev">Prev</button><button type="button" class="wk-next">Next</button><button type="button" class="wk-reset">Reset</button></div>
 <svg class="mtd-svg as-svg" viewBox="0 0 400 424" style="max-width:440px;display:block;margin:0 auto" role="img" aria-label="Figure 1's two-lane stack, with the current step outlined">
 <text x="150" y="18" text-anchor="middle" class="mtd-sub">GPU 1</text><text x="270" y="18" text-anchor="middle" class="mtd-sub">GPU 2</text>
 <rect x="95" y="28" width="230" height="26" rx="5" class="as-in"/><text x="210" y="46" text-anchor="middle">224&#215;224 image crop</text>
@@ -1281,7 +1294,7 @@ plain(x).shape                          # same output size as the overlap pool</
 <p class="wk-out" aria-live="polite"></p>
 <div class="eq-card" id="alexWalkEq">
   <div class="eq-what">Lit when the step applies ReLU.</div>
-  <div class="eq-line" data-eqline="0">\(\displaystyle {f(x) = \max(0,\, x)}\)</div>
+  <div class="eq-line" data-eqline="0">\(\displaystyle {\htmlStyle{color:#1f618d}{f}(\htmlStyle{color:#ca6f1e}{x}) = \max(0,\, \htmlStyle{color:#ca6f1e}{x})}\)</div>
   <div class="eq-why" data-eqline="0">After every convolution and every hidden fully connected layer.</div>
 </div>
 </div>
@@ -1291,38 +1304,57 @@ plain(x).shape                          # same output size as the overlap pool</
 <h2 id="limits"><span class="secnum">8</span> What limited AlexNet</h2>
 <span id="failure-modes"></span>
 
-<div class="nm-tabwrap"><table class="nm-tab nm-fail">
-<thead><tr><th>Cause</th><th>Symptom</th><th>What later networks did</th></tr></thead>
-<tbody>
-<tr><td data-label="Cause">11&#215;11 first-layer filters with stride 4</td><td data-label="Symptom">first-layer filters mix only very high and very low frequencies; aliasing in the second layer; dead filters [4]</td><td data-label="What later networks did">7&#215;7 with stride 2 in ZFNet [4]; stacks of 3&#215;3 in <a href="vgg.html">VGG</a></td></tr>
-<tr><td data-label="Cause">local response normalization, which scales each unit by its neighbours at the same spot, after conv1 and conv2</td><td data-label="Symptom">it costs compute [1]</td><td data-label="What later networks did">VGG found it no help in deeper all-3&#215;3 nets [5]; later networks use <a href="batch-normalization.html">BatchNorm</a></td></tr>
-<tr><td data-label="Cause">most weights in the first fully connected layers</td><td data-label="Symptom">a large, slow head; removing fc6 and fc7 only slightly increases error [4]</td><td data-label="What later networks did">GoogLeNet's average pooling (<a href="inception.html">Inception</a>)</td></tr>
-<tr><td data-label="Cause">splitting across two GPUs</td><td data-label="Symptom">layer structure dictated by memory</td><td data-label="What later networks did">one GPU; torchvision ships a one-GPU variant (Section 9)</td></tr>
-</tbody>
-</table></div>
+<div class="nm-tabwrap"><ul>
+<li><strong>11&#215;11 first-layer filters with stride 4.</strong> First-layer filters mix only very high and very low frequencies; aliasing in the second layer; dead filters. 7&#215;7 with stride 2 in ZFNet, the 2013 winner that shrank AlexNet's first filters; stacks of 3&#215;3 in <a href="vgg.html">VGG</a></li>
+<li><strong>Local response normalization, which scales each unit by its neighbours at the same spot, after conv1 and conv2.</strong> It costs compute. VGG found it no help in deeper all-3&#215;3 nets; later networks use <a href="batch-normalization.html">BatchNorm</a></li>
+<li><strong>Most weights in the first fully connected layers.</strong> A large, slow head; removing fc6 and fc7 only slightly increases error. GoogLeNet's average pooling (<a href="inception.html">Inception</a>).</li>
+<li><strong>Splitting across two GPUs.</strong> Layer structure dictated by memory. one GPU; torchvision ships a one-GPU variant.</li>
+</ul></div>
 
 <hr>
 
-<h2 id="in-practice"><span class="secnum">9</span> In practice</h2>
+<h2 id="in-practice"><span class="secnum">9</span> AlexNet in PyTorch</h2>
 
 <p><code>torchvision.models.alexnet(weights=...)</code> loads a pretrained model; torchvision's version is the one-GPU variant, not the two-lane original.</p>
 
-<pre class="cs" data-cs="1-8,9-16"><code class="language-python">features = nn.Sequential(                     # (N, 3, 224, 224)
-    nn.Conv2d(3, 64, 11, stride=4, padding=2), nn.ReLU(inplace=True), nn.MaxPool2d(3, 2),
-    nn.Conv2d(64, 192, 5, padding=2), nn.ReLU(inplace=True), nn.MaxPool2d(3, 2),
-    nn.Conv2d(192, 384, 3, padding=1), nn.ReLU(inplace=True),
-    nn.Conv2d(384, 256, 3, padding=1), nn.ReLU(inplace=True),
-    nn.Conv2d(256, 256, 3, padding=1), nn.ReLU(inplace=True), nn.MaxPool2d(3, 2),
-)                                             # -> (N, 256, 6, 6)
-flat = nn.Flatten()                           # -> (N, flat_size)
-classifier = nn.Sequential(
-    nn.Dropout(0.5), nn.Linear(flat_size, 4096), nn.ReLU(inplace=True),
-    nn.Dropout(0.5), nn.Linear(4096, 4096), nn.ReLU(inplace=True),
-    nn.Linear(4096, 1000),                    # -> (N, 1000) class scores
+<pre class="cs" data-cs="1-8,9-16"><code class="language-python"># (N, 3, 224, 224)
+features = nn.Sequential(
+    nn.Conv2d(3, 64, 11, stride=4, padding=2),
+    nn.ReLU(inplace=True),
+    nn.MaxPool2d(3, 2),
+    nn.Conv2d(64, 192, 5, padding=2),
+    nn.ReLU(inplace=True),
+    nn.MaxPool2d(3, 2),
+    nn.Conv2d(192, 384, 3, padding=1),
+    nn.ReLU(inplace=True),
+    nn.Conv2d(384, 256, 3, padding=1),
+    nn.ReLU(inplace=True),
+    nn.Conv2d(256, 256, 3, padding=1),
+    nn.ReLU(inplace=True),
+    nn.MaxPool2d(3, 2),
+# -> (N, 256, 6, 6)
 )
-model = nn.Sequential(features, flat, classifier)
-model.train()                                 # dropout on: random units zeroed each step
-model.eval()                                  # dropout off for evaluation</code></pre>
+# -> (N, flat_size)
+flat = nn.Flatten()
+classifier = nn.Sequential(
+    nn.Dropout(0.5),
+    nn.Linear(flat_size, 4096),
+    nn.ReLU(inplace=True),
+    nn.Dropout(0.5),
+    nn.Linear(4096, 4096),
+    nn.ReLU(inplace=True),
+    # -> (N, 1000) class scores
+        nn.Linear(4096, 1000),
+)
+model = nn.Sequential(
+    features,
+    flat,
+    classifier
+)
+# dropout on: random units zeroed each step
+model.train()
+# dropout off for evaluation
+model.eval()</code></pre>
 <ol class="cs-notes">
   <li><span class="cs-n">1</span>The feature stack in torchvision's one-GPU widths: ReLU after every conv, overlapping 3-wide pools.</li>
   <li><span class="cs-n">2</span>The classifier with dropout in the first two fully connected layers, switched by <code>train()</code> and <code>eval()</code>.</li>
@@ -1402,7 +1434,7 @@ siteWalk('alexWalk', { n: 5, eq: [[], [0], [0], [0], []], read: [
   'conv1 slides large filters with a big stride, then ReLU and an overlapping pool shrink the map.',
   'conv2 to conv5 build features with ReLU and pools; the lanes exchange activations into conv3.',
   'fc6 and fc7 see the whole image; dropout zeroes half their units in training, and the lanes cross at each.',
-  'fc8 scores 1,000 classes, and softmax turns the scores into probabilities.'] });
+  'fc8 scores 1,000 classes, and softmax turns the scores into probabilities that add to one.'] });
 </script>
             <script>
         (function () {

@@ -365,6 +365,8 @@ svg text.mvar,svg tspan.mvar{font-family:Georgia,'Times New Roman','Nimbus Roman
 /* P80 code sections (CODE-SECTIONS.md) */
 pre.cs{position:relative;background-attachment:local;padding-left:20px}
 pre.cs code{display:block;line-height:1.55}
+@media (max-width:480px){#ksToy svg,#lenetWalkToy svg{max-height:420px;width:auto;max-width:100%;display:block;margin:0 auto}}
+@media (max-width:480px){pre.cs code{font-size:.8em;white-space:pre-wrap;overflow-wrap:anywhere}}
 pre.cs .cs-g{position:absolute;left:3px;width:11px;text-align:center;font:700 11px/1 'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace;-webkit-user-select:none;user-select:none;pointer-events:none}
 pre.cs .cs-g::before{content:attr(data-n)}
 ol.cs-notes{list-style:none;padding-left:0;margin:-.4em 0 1em}
@@ -838,26 +840,39 @@ var:has(.katex){font-style:normal}
         A layer runs many kernels, and each one makes one output <strong>channel</strong>, also called a feature map. A nonlinearity follows, usually <strong>ReLU</strong>, which keeps positive values and sets negative ones to zero, so a stack of layers can fit patterns that one weighted sum cannot. A one-dimensional kernel is the same operation as an FIR (finite impulse response) filter in signal processing, a fixed weighted sum of the last few samples.<!-- link-pending: filters.html -->
     </p>
     <p>
-        In PyTorch, <code>nn.Conv2d(in_channels, out_channels, kernel_size)</code> is one layer of kernels, one per output channel, each spanning all the input channels. Each output map is a little narrower than the image: the kernel must fit inside the image, so a pixel is lost from each edge.
+        In PyTorch, <code>nn.Conv2d(
+    in_channels,
+    out_channels,
+    kernel_size
+)</code> is one layer of kernels, one per output channel, each spanning all the input channels. Each output map is a little narrower than the image: the kernel must fit inside the image, so a pixel is lost from each edge.
     </p>
     <pre class="cs" data-cs="4-7,8-10"><code class="language-python">import torch
 import torch.nn as nn
 
-conv = nn.Conv2d(in_channels, out_channels, kernel_size)
-x = torch.randn(batch, in_channels, height, width)
+conv = nn.Conv2d(
+    in_channels,
+    out_channels,
+    kernel_size
+)
+x = torch.randn(
+    batch,
+    in_channels,
+    height,
+    width
+)
 print(conv.weight.shape)
-# [out_channels, in_channels, kernel_size, kernel_size]
+# [out_ch, in_ch, k, k] shape
 a = torch.relu(conv(x))
 print(a.shape)
 </code></pre>
     <ol class="cs-notes">
         <li><span class="cs-n">1</span>Builds the layer and prints its weight: one kernel <var>\(K\)</var> per output channel, each spanning all the input channels.</li>
-        <li><span class="cs-n">2</span>Slides every kernel over the image as in <a href="#fig-kernel-slide">Figure 1</a> and applies ReLU: one map per kernel, each a little narrower than the image.</li>
+        <li><span class="cs-n">2</span>Slides every kernel over every image position and applies ReLU: one map per kernel, each a little narrower than the image.</li>
     </ol>
 
     <h3 id="pattern-detector"><span class="secnum">1.1</span> Kernels as pattern detectors</h3>
     <p>
-        A kernel scores high where the patch looks like the kernel and low elsewhere. The NumPy slide below, for one channel and a square input, stores the match score <var>\(z[i, j]\)</var> of <a href="#idea">Section 1</a>, without the bias, at every output cell. A <var>\(k\)</var>-wide kernel fits <var>\(n - k + 1\)</var> times across an <var>\(n\)</var>-wide input.
+        A kernel scores high where the patch looks like the kernel and low elsewhere. The NumPy slide below, for one channel and a square input, stores the match score <var>\(z[i, j]\)</var>, the weighted sum of the patch under the kernel, without the bias, at every output cell. A <var>\(k\)</var>-wide kernel fits <var>\(n - k + 1\)</var> times across an <var>\(n\)</var>-wide input.
     </p>
     <pre class="cs" data-cs="5-8,9-11"><code class="language-python">import numpy as np
 
@@ -874,7 +889,7 @@ def conv2d(x, K):
 </code></pre>
     <ol class="cs-notes">
         <li><span class="cs-n">1</span>Sets the output size <var>\(n - k + 1\)</var> and an empty map <var>\(z\)</var>.</li>
-        <li><span class="cs-n">2</span>Visits every cell, cuts the patch under the kernel and stores its match score, one kernel position of <a href="#fig-kernel-slide">Figure 1</a>.</li>
+        <li><span class="cs-n">2</span>Visits every cell, cuts the patch under the kernel and stores its match score, one position of the sliding kernel.</li>
     </ol>
     <div class="demo" id="ksToy">
         <div class="demo-controls">
@@ -1205,7 +1220,7 @@ def conv2d(x, K):
         </div>
 
     <p>
-        The NumPy function of <a href="#pattern-detector">Section 1.1</a> with stride and padding added runs the output size card exactly.
+        The NumPy convolution from earlier, with stride and padding added, computes the output size as floor((input + 2 padding - kernel) / stride) + 1 on each side.
     </p>
     <pre class="cs" data-cs="4-5,6-9,10-13"><code class="language-python">import numpy as np
 
@@ -1224,19 +1239,19 @@ def conv2d(x, K, s=1, p=0):
 </code></pre>
     <ol class="cs-notes">
         <li><span class="cs-n">1</span>Adds <var>\(p\)</var> zeros around every edge.</li>
-        <li><span class="cs-n">2</span>Sets the output size from the output size card.</li>
+        <li><span class="cs-n">2</span>Sets the output size with floor((input + 2 padding - kernel) / stride) + 1 on each side.</li>
         <li><span class="cs-n">3</span>Starts each patch <var>\(s\)</var> pixels after the last one, then scores it as before.</li>
     </ol>
     <h3 id="conv-cost"><span class="secnum">2.2</span> Compute and memory cost</h3>
     <div class="eq-card" id="cnnCostEq">
             <div class="eq-what">Multiply-adds for one convolution layer on one image.</div>
             <div class="eq-line eq-active" data-eqline="0">\(\displaystyle \htmlClass{eqt}{\htmlData{k=v}{\htmlStyle{color:#0030a0}{\text{MACs}}}} = \htmlClass{eqt}{\htmlData{k=v}{\htmlStyle{color:#0030a0}{\text{out}}}}^{2} \cdot \htmlClass{eqt}{\htmlData{k=v}{\htmlStyle{color:#2c3e50}{C}}}_{in} \cdot \htmlClass{eqt}{\htmlData{k=v}{\htmlStyle{color:#a04000}{C}}}_{\text{out}} \cdot \htmlClass{eqt}{\htmlData{k=v}{\htmlStyle{color:var(--sym-kernel)}{k}}}^{2}\)</div>
-            <div class="eq-why eq-active" data-eqline="0">Every one of the <var>\(\text{out}^2\)</var> positions of every one of the <var>\(C_{\text{out}}\)</var> kernels multiplies a <var>\(k\)</var> by <var>\(k\)</var> patch through all <var>\(C_{\text{in}}\)</var> input channels and adds the products. The weights depend only on <var>\(C_{\text{in}} \cdot C_{\text{out}} \cdot k^2\)</var>; the <var>\(\text{out}^2\)</var> factor is why early, large maps dominate the run time. The first PyTorch layer of <a href="#idea">Section 1</a> multiplies every map position by every kernel weight, so its multiply-add count is large, and a stride above one cuts that count, since fewer output positions are computed.</div>
+            <div class="eq-why eq-active" data-eqline="0">Every one of the <var>\(\text{out}^2\)</var> positions of every one of the <var>\(C_{\text{out}}\)</var> kernels multiplies a <var>\(k\)</var> by <var>\(k\)</var> patch through all <var>\(C_{\text{in}}\)</var> input channels and adds the products. The weights depend only on <var>\(C_{\text{in}} \cdot C_{\text{out}} \cdot k^2\)</var>; the <var>\(\text{out}^2\)</var> factor is why early, large maps dominate the run time. The first convolution layer, 96 kernels of size 11 by 11 over 3 input channels, multiplies every map position by every kernel weight, so its multiply-add count is large, and a stride above one cuts that count, since fewer output positions are computed.</div>
         </div>
     <p>
-        Memory follows the maps, not the weights, because training keeps every layer&#8217;s output for the backward pass (<a href="#fig-conv-memory">Figure 3</a>). The full argument list and defaults are in the <a href="https://docs.pytorch.org/docs/2.6/generated/torch.nn.Conv2d.html">PyTorch Conv2d docs</a>.
+        Memory follows the maps, not the weights, because training keeps every layer&#8217;s output for the backward pass, so activation memory dwarfs the weights. The full argument list and defaults are in the <a href="https://docs.pytorch.org/docs/2.6/generated/torch.nn.Conv2d.html">PyTorch Conv2d docs</a>.
     </p>
-    <figure class="figure mtd-fig" id="fig-conv-memory"><svg class="mtd-svg" viewBox="0 0 400 118" style="max-width:480px" role="img" aria-label="Numbers stored by the first layer for one image: a few hundred weights against hundreds of thousands of output values"><text x="112" y="31" text-anchor="end" style="font-size:14px">weights</text><rect x="120" y="14" width="3" height="26" rx="3" style="fill:#196f3d"/><text x="130" y="32" style="font-size:14px;font-weight:bold;fill:#196f3d">a few hundred</text><text x="112" y="75" text-anchor="end" style="font-size:14px">output maps</text><rect x="120" y="58" width="270" height="26" rx="3" style="fill:#a04000"/><text x="128" y="76" style="font-size:14px;font-weight:bold;fill:#000000">hundreds of thousands</text></svg><figcaption class="caption"><span class="fignum">Figure 3.</span> For the first layer on one image, the maps hold far more numbers than the weights.</figcaption></figure>
+    <figure class="figure mtd-fig" id="fig-conv-memory"><svg class="mtd-svg" viewBox="0 0 400 118" style="max-width:480px" role="img" aria-label="Numbers stored by the first layer for one image: about 35 thousand weights against about 290 thousand output values"><text x="112" y="31" text-anchor="end" style="font-size:14px">weights</text><rect x="120" y="14" width="3" height="26" rx="3" style="fill:#196f3d"/><text x="130" y="32" style="font-size:14px;font-weight:bold;fill:#196f3d">about 35 thousand</text><text x="112" y="75" text-anchor="end" style="font-size:14px">output maps</text><rect x="120" y="58" width="270" height="26" rx="3" style="fill:#a04000"/><text x="128" y="76" style="font-size:14px;font-weight:bold;fill:#000000">about 290 thousand</text></svg><figcaption class="caption"><span class="fignum">Figure 3.</span> For the first layer on one image, the maps hold far more numbers than the weights, about 290 thousand against about 35 thousand, roughly eight to one.</figcaption></figure>
 
     <hr>
 
@@ -1252,7 +1267,12 @@ def conv2d(x, K, s=1, p=0):
     <pre class="cs" data-cs="5-7,8-10"><code class="language-python">import torch
 import torch.nn as nn
 
-x = torch.randn(batch, channels, height, width)
+x = torch.randn(
+    batch,
+    channels,
+    height,
+    width
+)
 max_pool = nn.MaxPool2d(window)
 avg_pool = nn.AvgPool2d(window)
 gpool = nn.AdaptiveAvgPool2d(1)
@@ -1261,11 +1281,11 @@ print(avg_pool(x).shape)
 print(gpool(x).shape)
 </code></pre>
     <ol class="cs-notes">
-        <li><span class="cs-n">1</span>Builds the max and average pools of <a href="#fig-pool">Figure 4</a> and a global average pool.</li>
+        <li><span class="cs-n">1</span>Builds a max pool, an average pool, and a global average pool.</li>
         <li><span class="cs-n">2</span>Prints the shapes: the pools shrink each side, the global pool keeps one number per map.</li>
     </ol>
     <p>
-        Average pooling suits audio and time series, where the energy in a window matters more than one peak. Global average pooling, the last line, leaves one number per channel and can replace a large fully connected head, which removes that head's many weights, a common source of overfitting (memorizing the training images); adaptive pooling picks the window itself so any input size gives the output size you ask for.
+        Average pooling suits audio and time series, where the energy in a window matters more than one peak. Global average pooling averages each whole channel map, so it leaves one number per channel and can replace a large fully connected head, which removes that head's many weights, a common source of overfitting (memorizing the training images); adaptive pooling picks the window itself so any input size gives the output size you ask for.
     </p>
     <p>
         A convolution with a stride above 1 also downsamples, with learned weights. Both can cause <strong>aliasing</strong>: detail finer than the new sampling grid folds back as a false coarse pattern (<a href="aliasing.html">Aliasing and Anti-Aliasing Filters</a>).
@@ -1290,16 +1310,19 @@ print(gpool(x).shape)
 net = nn.Sequential(
     nn.Conv2d(in_channels, c1, kernel_size),
     nn.ReLU(),
-    nn.MaxPool2d(pool_window),  # C1 maps, H2 × W2
+    # C1 maps, H2 × W2
+        nn.MaxPool2d(pool_window),
     nn.Conv2d(c1, c2, kernel_size),
     nn.ReLU(),
-    nn.MaxPool2d(pool_window),  # C2 maps, H4 × W4
-    nn.Flatten(),        # H4 × W4 × C2 entries
+    # C2 maps, H4 × W4
+        nn.MaxPool2d(pool_window),
+    # H4 × W4 × C2 entries
+        nn.Flatten(),
     nn.Linear(flat_size, num_classes),
 )
 </code></pre>
     <ol class="cs-notes">
-        <li><span class="cs-n">1</span>Stages 2 and 3 of <a href="#lenetWalkToy">Figure 5</a>: C1 kernels, ReLU, pool.</li>
+        <li><span class="cs-n">1</span>The first convolution block: C1 kernels, ReLU, pool.</li>
         <li><span class="cs-n">2</span>Stages 4 and 5: C2 kernels over all the incoming maps, ReLU, pool.</li>
         <li><span class="cs-n">3</span>Stage 6: flatten the C2 maps and score each digit class.</li>
     </ol>
@@ -1330,7 +1353,7 @@ net = nn.Sequential(
             <div class="eq-line" data-eqline="0">\(\displaystyle \htmlClass{eqt}{\htmlData{k=x}{\htmlStyle{color:#0e7499}{H \times W}}}, \htmlClass{eqt}{\htmlData{k=x}{\htmlStyle{color:#a04000}{C \text{ maps}}}}\)</div>
             <div class="eq-why" data-eqline="0">The input is a grayscale map, <var>\(H\)</var> tall by <var>\(W\)</var> wide, with <var>\(C\)</var> maps; it is the only thing the network sees.</div>
             <div class="eq-line" data-eqline="1">\(\displaystyle \htmlClass{eqt}{\htmlData{k=sum}{\htmlStyle{color:#0030a0}{z}}} = \sum (\htmlClass{eqt}{\htmlData{k=x}{\htmlStyle{color:#706f72}{\text{patch}}}} \odot \htmlClass{eqt}{\htmlData{k=k}{\htmlStyle{color:var(--sym-wmat)}{K}}}) + \htmlClass{eqt}{\htmlData{k=k}{\htmlStyle{color:#2c3e50}{b}}}\)</div>
-            <div class="eq-why" data-eqline="1">Each cell of a feature map is the kernel's match score <var>\(z\)</var> with the patch under it, plus the bias, the same weighted sum as in <a href="#idea">Section 1</a>.</div>
+            <div class="eq-why" data-eqline="1">Each cell of a feature map is the kernel's match score <var>\(z\)</var> with the patch under it, plus the bias, the same weighted sum of patch values times kernel weights.</div>
             <div class="eq-line" data-eqline="2">\(\displaystyle \htmlClass{eqt}{\htmlData{k=y}{\htmlStyle{color:#0e7499}{a}}} = \htmlClass{eqt}{\htmlData{k=relu}{\htmlStyle{color:#2c3e50}{\max (0, \htmlStyle{color:#0030a0}{z})}}}\)</div>
             <div class="eq-why" data-eqline="2">The output cell <var>\(a\)</var> keeps a positive score and turns a negative one into zero, so a map is positive only where its pattern is present.</div>
             <div class="eq-line" data-eqline="3">\(\displaystyle \htmlClass{eqt}{\htmlData{k=y}{\htmlStyle{color:#0e7499}{H_1 \times W_1}}}, \htmlClass{eqt}{\htmlData{k=k}{\htmlStyle{color:#a04000}{C_1 \text{ maps}}}}\)</div>
@@ -1710,7 +1733,7 @@ function syncEq(cardId, lines, terms){
 
     <h3 id="what-happens"><span class="secnum">4.1</span> LeNet-5 accuracy</h3>
     <p>
-        The walkthrough net is a cut-down sketch with far fewer weights. Its full-size ancestor, LeNet-5, takes 32×32 inputs, adds a third convolution layer and an 84-unit layer, and has about 60,000 trainable weights. Trained on MNIST's handwritten digits. Every digit at every position trains the same kernels, which is why so few weights suffice.
+        The walkthrough net is a cut-down sketch with far fewer weights. Its full-size ancestor, LeNet-5, takes 32×32 inputs, adds a third convolution layer and an 84-unit layer, and has about 60,000 trainable weights. Trained on MNIST handwritten digits, it reached about 99 percent accuracy, under 1 percent error. Every digit at every position trains the same kernels, which is why so few weights suffice.
     </p>
 
 
@@ -1721,11 +1744,10 @@ function syncEq(cardId, lines, terms){
         Both problems come from how a layer samples and stores its maps.
     </p>
     <style>.tips-table th, .tips-table td { text-align: left; }</style>
-    <table class="datatable tips-table">
-        <tr><th>Symptom</th><th>Likely cause</th><th>Fix</th></tr>
-        <tr><td>A one-pixel shift changes the output</td><td>Stride without a blur aliases fine detail</td><td>Blur before downsampling (BlurPool)</td></tr>
-        <tr><td>Out of memory on large inputs</td><td>Activation maps, not weights, fill memory in training</td><td>Downsample earlier or use a smaller batch</td></tr>
-    </table>
+    <ul>
+<li><strong>A one-pixel shift changes the output.</strong> Stride without a blur aliases fine detail. Blur before downsampling (BlurPool).</li>
+<li><strong>Out of memory on large inputs.</strong> Activation maps, not weights, fill memory in training. Downsample earlier or use a smaller batch.</li>
+</ul>
     <p>
         How much of the image does one output see, and how do you grow that view without more weights? <a href="cnn-receptive-fields.html">Receptive Fields, Dilation and Causal Convolutions</a> answers that.
     </p>

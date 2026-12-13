@@ -1157,18 +1157,21 @@ a:has(> code){text-underline-offset:3px}
   <p>PyTorch builds that weight with <code>nn.Linear</code>, given the number of inputs and the number of outputs. Attention scores multiply the queries by the keys after <code>transpose</code> swaps the last two axes of the keys.</p>
 
   <p>Clipping and attention scores in NumPy. Clipping runs once per training step (one weight update), after the gradients are computed; scores run every time the model runs.</p>
-  <pre class="cs" data-cs="1-6,8-10,11-12"><code class="language-python">import numpy as np
-# toy sizes, small so shapes are easy to follow
-g = np.random.randn(1000)  # a gradient
-max_norm = 1.0  # the largest length allowed
-length = np.linalg.norm(g)
-clipped = g * min(1.0, max_norm / length)
+  <pre class="cs" data-cs="1-7,9-12,13-15"><code class="language-python">import numpy as np
+from numpy.linalg import norm
+# toy sizes: small shapes
+g = np.random.randn(1000)
+max_norm = 1.0  # the cap
+length = norm(g)
+scale = min(1, max_norm/length)
+clipped = g * scale
 
-q = np.random.randn(64)  # a query, 64 numbers
-keys = np.random.randn(128, 64)  # keys, one per row
-scores = keys @ q  # one score per key
-key_len = np.linalg.norm(keys, axis=1)
-cosines = scores / (key_len * np.linalg.norm(q))</code></pre>
+q = np.random.randn(64)
+keys = np.random.randn(128, 64)
+scores = keys @ q  # per key
+key_len = norm(keys, axis=1)
+q_len = norm(q)
+cosines = scores/(key_len*q_len)</code></pre>
 <ol class="cs-notes">
   <li><span class="cs-n">1</span>Clips the gradient to length at most <code>max_norm</code>, <a href="#norm">Section 2</a>.</li>
   <li><span class="cs-n">2</span>Scores the keys against the query in a single matrix-vector product, <a href="#dot-cosine">Section 3</a> and <a href="#matrix-vector">Section 5</a>.</li>
@@ -1176,39 +1179,51 @@ cosines = scores / (key_len * np.linalg.norm(q))</code></pre>
 </ol>
 
   <p>Layer and mask shapes in PyTorch. The layer runs every time the model runs; the mask is built once per batch.</p>
-  <pre class="cs" data-cs="1-7,9-14"><code class="language-python">import torch
+  <pre class="cs" data-cs="1-9,11-21"><code class="language-python">import torch
 import torch.nn as nn
-# toy sizes: 16 tokens, 512 wide, queries 64
-x = torch.randn(16, 512)  # tokens
-w_q = nn.Linear(512, 64, bias=False)
-assert w_q.weight.shape == (64, 512)  # (out, in)
+# toy: 16 tokens, 512 wide
+x = torch.randn(16, 512)
+w_q = nn.Linear(512, 64,
+    bias=False)
+assert w_q.weight.shape == (
+    64, 512)  # (out, in)
 assert w_q(x).shape == (16, 64)
 
-# 2 examples, 4 heads, 16 tokens
-scores = torch.randn(2, 4, 16, 16)
-keep = torch.ones(2, 16, dtype=torch.bool)
-keep[1, 12:] = False  # padding at the end
-mask = keep[:, None, None, :]  # (B, 1, 1, T)
-masked = scores.masked_fill(~mask, float("-inf"))</code></pre>
+# 2 examples, 4 heads
+# 16 tokens each
+scores = torch.randn(
+    2, 4, 16, 16)
+keep = torch.ones(2, 16,
+    dtype=torch.bool)
+keep[1, 12:] = False  # pad
+mask = keep[:, None,
+    None, :]  # (B, 1, 1, T)
+masked = scores.masked_fill(
+    ~mask, float("-inf"))</code></pre>
 <ol class="cs-notes">
   <li><span class="cs-n">1</span>Makes queries with a linear layer; its weight is stored as <span class="tup">(out, in)</span>, <a href="#shapes-rule">Section 6.1</a>.</li>
   <li><span class="cs-n">2</span>Reshapes a padding mask from <span class="tup"><var>\((B, T)\)</var></span> to <span class="tup"><var>\((B, 1, 1, T)\)</var></span> so it broadcasts over heads and queries, <a href="#shapes-rule">Section 6.1</a>.</li>
 </ol>
 
   <p>Determinant, rank, inverse and solve in NumPy, run once on two small matrices.</p>
-  <pre class="cs" data-cs="1-6,8-11,13"><code class="language-python">import numpy as np
-# toy sizes: 8 features, 200 samples of each
+  <pre class="cs" data-cs="1-10,12-16,18"><code class="language-python">import numpy as np
+from numpy.linalg import (
+    det, inv, matrix_rank,
+    solve)
+# toy: 8 features, 200 each
 data = np.random.randn(8, 200)
-cov = np.cov(data)  # covariance of the features
+cov = np.cov(data)
 u = np.random.randn(8)
-lora = np.outer(u, np.random.randn(8))
+lora = np.outer(u,
+    np.random.randn(8))
 
-dets = [np.linalg.det(m) for m in (cov, lora)]
-ranks = [np.linalg.matrix_rank(m)
-         for m in (cov, lora)]
-inv_cov = np.linalg.inv(cov)  # cov only
+mats = (cov, lora)
+dets = [det(m) for m in mats]
+ranks = [matrix_rank(m)
+    for m in mats]
+inv_cov = inv(cov)  # cov only
 
-z = np.linalg.solve(cov, np.ones(8))</code></pre>
+z = solve(cov, np.ones(8))</code></pre>
 <ol class="cs-notes">
   <li><span class="cs-n">1</span>Sets up a covariance, as in the GMM of <a href="#determinant">Section 7</a>, and a rank-1 LoRA update, <a href="#inverse-rank">Section 8</a>.</li>
   <li><span class="cs-n">2</span>Reads each one's determinant and rank. The rank-1 update is singular, which means it has no inverse, so only the covariance is inverted.</li>

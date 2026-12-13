@@ -916,7 +916,7 @@ table td,table th{overflow-wrap:anywhere}
     <a class="tab-chip" href="#classifier-guidance"><span class="secnum">2</span> Classifier guidance pushes with a second network</a>
     <a class="tab-chip" href="#cfg"><span class="secnum">3</span> Classifier-free guidance pushes with the denoiser itself</a>
     <a class="tab-chip" href="#latent"><span class="secnum">4</span> Latent diffusion runs on a small grid</a>
-    <a class="tab-chip" href="#dit"><span class="secnum">5</span> Diffusion transformers replace the U-shaped network</a>
+    <a class="tab-chip" href="#dit"><span class="secnum">5</span> Diffusion transformers replace the U-Net</a>
     <a class="tab-chip" href="#practice"><span class="secnum">6</span> One guided step in PyTorch</a>
     <a class="tab-chip" href="#failures"><span class="secnum">7</span> When guidance goes wrong</a>
     <a class="tab-chip" href="#next"><span class="secnum">8</span> How the series fits together</a>
@@ -1101,7 +1101,7 @@ table td,table th{overflow-wrap:anywhere}
 
   <p>Diffusion on 512x512 pixels spends most of its calls on detail the eye barely sees. Latent diffusion splits the job in two stages. First train an autoencoder, a network that compresses an image into a small latent grid and rebuilds the image from that grid, and freeze it. Then train diffusion on those latents, the compressed grids. The encoder runs once per training image and the decoder once per generated image.</p>
 
-  <figure id="fig-6" class="figure mtd-fig"><svg class="mtd-svg" viewBox="0 0 360 234" style="max-width:460px" role="img" aria-label="Top row: an image of 512 by 512 by 3 goes through the encoder E, marked 1, to a latent z of 64 by 64 by 4. Diffusion runs on z, marked 2, and ends at a clean latent. Bottom row: the decoder D, marked 3, turns the clean latent back into a 512 by 512 by 3 image. The encoder runs once per training image and the decoder once per generated image">
+  <figure id="fig-6" class="figure mtd-fig"><svg class="mtd-svg" viewBox="0 0 360 234" style="max-width:460px" role="img" aria-label="Top row: an image of 512 by 512 by 3 goes through the encoder, script E, marked 1, to a latent z of 64 by 64 by 4. Diffusion runs on z, marked 2, and ends at a clean latent. Bottom row: the decoder, script D, marked 3, turns the clean latent back into a 512 by 512 by 3 image. The encoder runs once per training image and the decoder once per generated image">
 <rect x="8" y="30" width="96" height="44" rx="6" class="box"/>
 <text x="56" y="49" class="tb mid">image</text>
 <text x="56" y="66" class="tm mid">512×512×3</text>
@@ -1173,9 +1173,9 @@ table td,table th{overflow-wrap:anywhere}
 
   <div class="eq-card" id="dgEqLdm">
 <div class="eq-what">The idea is to keep the same noise-guessing training, but on the small latent grid and with the prompt read in.</div>
-<div class="eq-line eq-active" data-eqline="0">\(\displaystyle L_{\text{LDM}} = E_{\mathcal{E}(x), y, \varepsilon , t}\)</div>
+<div class="eq-line eq-active" data-eqline="0">\(\displaystyle L_{\text{LDM}} = \mathbb{E}_{\mathcal{E}(x), y, \varepsilon , t}\)</div>
 <div class="eq-line eq-cont eq-active" data-eqline="0">\(\displaystyle \|\varepsilon - \varepsilon _{\theta }(z_{t}, t, \tau _{\theta }(y))\|^{2}\)</div>
-<div class="eq-why eq-active" data-eqline="0">Read in words, <var>\(\mathcal{E}\)</var> is the frozen encoder, <var>\(z_{t}\)</var> is its latent <var>\(\mathcal{E}(x)\)</var> noised to step <var>\(t\)</var>, and <var>\(\tau _{\theta }\)</var> is the text encoder turning the prompt <var>\(y\)</var> into tokens. The squared norm <var>\(\|\varepsilon - \varepsilon _{\theta }(z_{t}, t, \tau _{\theta }(y))\|^{2}\)</var> adds the squared gap over every latent value, and E averages over images, prompts, noise and steps.</div>
+<div class="eq-why eq-active" data-eqline="0">Read in words, <var>\(\mathcal{E}\)</var> is the frozen encoder, <var>\(z_{t}\)</var> is its latent <var>\(\mathcal{E}(x)\)</var> noised to step <var>\(t\)</var>, and <var>\(\tau _{\theta }\)</var> is the text encoder turning the prompt <var>\(y\)</var> into tokens. The squared norm <var>\(\|\varepsilon - \varepsilon _{\theta }(z_{t}, t, \tau _{\theta }(y))\|^{2}\)</var> adds the squared gap over every latent value, and the double-struck <var>\(\mathbb{E}\)</var> averages over images, prompts, noise and steps.</div>
 <div class="eq-what eq-link">For one latent value with true noise 0.80 and a guess of 0.46, the gap is 0.34 and its square is about 0.12, averaged with every other value in the 64 by 64 by 4 grid. It is the noise-prediction loss with <var>\(z\)</var> in place of the&nbsp;pixels.</div>
 </div>
 
@@ -1343,7 +1343,7 @@ print(out.shape)
   <li><span class="cs-n">1</span>The values are set in the code: the DDPM schedule from 0.0001 to 0.02 over 1,000 steps, 4 latent channels, 10 classes, weight <var>\(w = 7.5\)</var>, and a batch of 2 latents of 64 by 64. The class list [7, 3] needs BATCH = 2 and classes under 10, and index 10 is kept for the empty condition <var>\(\emptyset\)</var>.</li>
   <li><span class="cs-n">2</span>linspace spreads the betas evenly and cumprod multiplies them into <var>\(\bar\alpha\)</var> at every step. The stand-in model is one convolution with padding 1, so a 3 by 3 kernel keeps the 64 by 64 grid and the noise guess eps is [2, 4, 64, 64], the same shape as x, plus a class embedding reshaped by view to broadcast over the grid; it ignores the step <var>\(t\)</var> it is handed, where a real U-Net reads <var>\(t\)</var> in every&nbsp;block.</li>
   <li><span class="cs-n">3</span>full_like makes the empty labels and cat stacks the batch twice, once with the classes and once with <var>\(\emptyset\)</var>, so both guesses come from one network call on a doubled batch: twice the compute, one call. no_grad turns off gradient tracking, which sampling does not need.</li>
-  <li><span class="cs-n">4</span>chunk splits the two guesses back apart and combines them at <var>\(w = 7.5\)</var>, as in the classifier-free guidance sum.</li>
+  <li><span class="cs-n">4</span>chunk splits the two guesses back apart and combines them at <var>\(w = 7.5\)</var>, as in the classifier-free guidance&nbsp;sum.</li>
   <li><span class="cs-n">5</span>The DDIM update with <var>\(\eta = 0\)</var> returns the next latent, and the call below prints its shape, [2, 4, 64, 64]. After the last step the latent is divided by 0.18215 and decoded. randn draws the starting latents from a standard normal, the usual bell&nbsp;curve.</li>
 </ol>
 
@@ -1363,7 +1363,7 @@ print(out.shape)
 
   <p>From the two-network game to guided latent diffusion, each page answers a problem the one before it left.</p>
 
-  <figure id="fig-11" class="figure mtd-fig"><svg class="mtd-svg" viewBox="0 0 360 212" style="max-width:460px" role="img" aria-label="Six boxes in reading order, down the left column then the right: GANs, Training GANs, Diffusion Models, then Diffusion Training, Faster Sampling, and Guided Diffusion, with arrows from each to the next. The first five boxes link to their pages; Guided Diffusion is this page and is not a link. Under them, a sixth link goes back to the map of model families on the Generative Models page">
+  <figure id="fig-11" class="figure mtd-fig"><svg class="mtd-svg" viewBox="0 0 360 212" style="max-width:460px" role="img" aria-label="Seven boxes in all. Six topic boxes in reading order, down the left column then the right: GANs, Training GANs, Diffusion Models, then Diffusion Training, Faster Sampling, and Guided Diffusion, with arrows from each to the next. Five of those six topic boxes link to their pages; Guided Diffusion is this page and is not a link. Under them, a seventh, wide box is the sixth link in the figure and goes back to the map of model families on the Generative Models page">
 <a href="gans.html"><rect x="8" y="10" width="152" height="34" rx="6" class="box-b"/><text x="84" y="32" class="tb mid">GANs</text></a>
 <line x1="84.0" y1="44.0" x2="84.0" y2="52.0" class="arr"/><polygon points="84.0,64.0 90.5,52.0 77.5,52.0" class="head"/>
 <a href="gan-training.html"><rect x="8" y="64" width="152" height="34" rx="6" class="box-b"/><text x="84" y="86" class="tb mid">Training GANs</text></a>

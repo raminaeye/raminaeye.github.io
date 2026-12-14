@@ -59,6 +59,9 @@ Every route also follows the always-apply block below. A route that changes some
 - The brief body is not episode input; a plain-words claim stated only in the brief body, not in the steering or a source, does not reach the episode. (F-984)
 - A numbers-inventory divergence paragraph must account for all differences, not just the ones the current fix touches. (F-985)
 - A quote that trims a word must be marked as a trim ("stated as") or quoted in full. (F-986)
+- Richer sources overshoot hard. When a NotebookLM try runs far over, cut the teaching notes and Series context and lower the aim together. Either lever alone was not enough on GRPO. (F-2138)
+- The hosts may name a second mechanism beyond the one named mechanism when the tutorial's own story needs it, even with the ban in the steering. Treat it as a style warning, not a save blocker, when duration and accuracy pass. (F-2139)
+- Episode size needs no approval. Push verified NotebookLM episodes without asking about duration. (F-2156)
 
 ## Where things live
 

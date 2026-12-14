@@ -69,6 +69,13 @@ Built from the pipeline document that records the stages, gates, and standing ru
 - State stage counts as stages and clicks separately and let the reviewer measure the lit mapping against live rather than asserting it; stepped stages need not light one line each. (F-1972)
 - A new page batch diffs its head assets against a canonical page at intake, site.css and highlight.js included. Shared chrome can be dead and code one-colour while overflow, console, and stepper checks pass. (F-2130)
 - A label-removal sweep reads seam openings on every card. Removing labels does not finish an equation card whose mathematics part opens with a whole-line literal reading before terms are walked. (F-2132)
+- A teaching-order fixwave proves display TeX byte identity as a multiset diff against the live file, with order differences named as the ordered move, so reordering never silently rewrites mathematics. (F-2141)
+- A block move is not done when the block lands. Figure numbers by position, section numbers, anchors, stepper selectors, and caption neighbours all need a census after the move, in the same verification pass. (F-2142)
+- A direct push lane moves manifest rows to its branch in the same pass as the push, or the manifest becomes a rollback instruction. (F-2145)
+- Every session works at full speed with no wasted time: fixing tutorials, writing transcripts, generating audio in parallel lanes, and fixing markers, rolling straight from each finished task into the next. (F-2175)
+- Sessions do not send Ramin updates on every single thing. They report to the main and monitor sessions, get reminded and assigned every hour, and Ramin gets one consolidated update every hour between 8 AM and 11 PM with everything that is done. (F-2185)
+- Only the main session notifies Ramin. Every other session reports to main and monitor only and sends Ramin nothing visible in its own chat. (F-2216)
+- Proactively fill every free slot with tutorial fixing within the parallel-load caps, closest-to-final pages first, without waiting for Ramin to ask. The moment a page is final it goes straight to transcript generation in a parallel lane, never waiting for the hour or for his prompt. A free slot left idle while fixable pages wait is a defect. (F-2318)
 Content rules, items 13 to 81: read the range your route names in references/rules.md. (full text: references/rules.md)
 
 ## Where things live

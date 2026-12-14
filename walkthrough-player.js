@@ -147,6 +147,14 @@
        span, so the line being walked term by term carries the
        background instead of guessing which term is spoken. */
     '.eq-line.wt-term-line{background:#fef3c7}' +
+    /* Reading highlight (Ramin, 2026-12-14): the words being read
+       carry a translucent amber wash, from the current marker to
+       the next. The Custom Highlight API paints the Range with no
+       DOM change and no layout shift; the overlay class is the
+       fallback where that API is missing. Translucent, so the
+       page text colour stays readable in light and dark. */
+    '::highlight(wt-reading){background:rgba(250,204,21,0.38)}' +
+    '.wt-reading-overlay{position:absolute;background:rgba(250,204,21,0.35);pointer-events:none;z-index:53;border-radius:2px}' +
     '.wt-topic-marker{position:absolute;width:16px;height:16px;pointer-events:none;z-index:54}' +
     '.wt-topic-marker svg{width:16px;height:16px;display:block}' +
     '.wt-bar{position:fixed;left:0;right:0;bottom:0;z-index:50;background:#fff;color:#111;' +
@@ -1210,6 +1218,13 @@
        marker stays on the sentence's line (not the comma's line).
        Null when the marked unit is not a punct step. */
     markedSentenceRange: null,
+    /* Reading highlight: the Range being read, whether it is
+       currently painted (it clears on pause), and fallback
+       overlay boxes where the Highlight API is missing. */
+    readingRange: null,
+    readingApplied: false,
+    readingOverlays: [],
+    readingSig: '',
     topicEl: null,
     topicTarget: null,
     topicSeg: null,
@@ -2640,6 +2655,117 @@
     return found;
   }
 
+  /* Reading highlight (Ramin, 2026-12-14): keep the triangle and
+     also wash the words being read, from the current marker to
+     where the next marker will show. The span comes from the
+     marker data already resolved for display: a sentence or word
+     anchor's Range, a punctuation step's whole sentence, or a
+     plain text unit's element. Figure, equation, term, tool, code
+     and table units paint nothing: the term highlight and the
+     marker already carry those. No transcript review, no new
+     data: the same anchors that move the marker move the wash.
+     window.CSS, never bare CSS: the player's stylesheet string
+     is var CSS and shadows the global. */
+  var READING_TEXT_KINDS = { prose: 1, intuition: 1, subhead: 1, section_title: 1,
+    intro: 1, example: 1, step_list: 1, eqwhy: 1 };
+  function readingRangeForUnit(unit) {
+    if (!unit || !unit.el) return null;
+    /* A sentence unit inside a figure is its caption: the marker
+       is on the figure, so the wash clears like a plain figure
+       segment instead of painting the caption label. */
+    if (unit.el.closest && unit.el.closest('figure')) return null;
+    var anchored = null;
+    if (unit.kind === 'sentence' || unit.kind === 'word') anchored = unit.range || null;
+    else if (unit.kind === 'punct') anchored = unit.sentenceRange || unit.range || null;
+    if (anchored) {
+      /* A wash spanning many sentences points at the wrong text:
+         a derived walk over a mixed block can restart at the block
+         top. No wash beats a wrong wash. */
+      return anchored.toString().length > 700 ? null : anchored;
+    }
+    if (!READING_TEXT_KINDS[unit.kind]) return null;
+    if (unit.range) return unit.range;
+    var text = unit.el.textContent || '';
+    if (!text.trim() || text.length > 1500) return null;
+    var range = document.createRange();
+    try { range.selectNodeContents(unit.el); } catch (e) { return null; }
+    return range;
+  }
+  function clearReadingPaint() {
+    try {
+      if (window.CSS && window.CSS.highlights) window.CSS.highlights.delete('wt-reading');
+    } catch (e) { /* no Highlight API */ }
+    for (var i = 0; i < state.readingOverlays.length; i++) {
+      var o = state.readingOverlays[i];
+      if (o.parentNode) o.parentNode.removeChild(o);
+    }
+    state.readingOverlays = [];
+    state.readingSig = '';
+    state.readingApplied = false;
+  }
+  function positionReadingOverlays() {
+    if (!state.readingApplied || !state.readingRange) return;
+    if (window.CSS && window.CSS.highlights && typeof Highlight !== 'undefined') return;
+    var rects = state.readingRange.getClientRects();
+    var sig = '';
+    for (var i = 0; i < rects.length; i++) {
+      sig += Math.round(rects[i].left + window.scrollX) + ',' +
+             Math.round(rects[i].top + window.scrollY) + ',' +
+             Math.round(rects[i].width) + ',' + Math.round(rects[i].height) + ';';
+    }
+    if (sig === state.readingSig) return;
+    state.readingSig = sig;
+    for (var j = 0; j < state.readingOverlays.length; j++) {
+      var old = state.readingOverlays[j];
+      if (old.parentNode) old.parentNode.removeChild(old);
+    }
+    state.readingOverlays = [];
+    for (var k = 0; k < rects.length; k++) {
+      if (!rects[k].width || !rects[k].height) continue;
+      var d = document.createElement('div');
+      d.className = 'wt-reading-overlay wt-ui';
+      d.setAttribute('aria-hidden', 'true');
+      d.style.left = (rects[k].left + window.scrollX) + 'px';
+      d.style.top = (rects[k].top + window.scrollY) + 'px';
+      d.style.width = rects[k].width + 'px';
+      d.style.height = rects[k].height + 'px';
+      document.body.appendChild(d);
+      state.readingOverlays.push(d);
+    }
+  }
+  function applyReadingHighlight() {
+    if (!state.readingRange) { clearReadingPaint(); return; }
+    /* The wash is for words being read: paused, ended or not yet
+       started narration paints nothing. The play handler repaints
+       the stored Range on resume. */
+    if (!state.audio || state.audio.paused || state.audio.ended) {
+      clearReadingPaint();
+      return;
+    }
+    if (state.readingApplied) { positionReadingOverlays(); return; }
+    if (window.CSS && window.CSS.highlights && typeof Highlight !== 'undefined') {
+      try {
+        window.CSS.highlights.set('wt-reading', new Highlight(state.readingRange));
+        state.readingApplied = true;
+        return;
+      } catch (e) { /* fall through to overlays */ }
+    }
+    state.readingApplied = true;
+    positionReadingOverlays();
+  }
+  function setReadingRange(range) {
+    var prev = state.readingRange;
+    var same = !!prev && !!range &&
+      prev.startContainer === range.startContainer &&
+      prev.startOffset === range.startOffset &&
+      prev.endContainer === range.endContainer &&
+      prev.endOffset === range.endOffset;
+    if (same) { applyReadingHighlight(); return; }
+    clearReadingPaint();
+    state.readingRange = range ? range.cloneRange() : null;
+    applyReadingHighlight();
+  }
+
   function clearMarker() {
     if (state.markerEl && state.markerEl.parentNode) state.markerEl.parentNode.removeChild(state.markerEl);
     state.markerEl = null;
@@ -2652,6 +2778,8 @@
     }
     if (state.resizeObs) { state.resizeObs.disconnect(); state.resizeObs = null; }
     state.markedLinesRegion = false;
+    state.readingRange = null;
+    clearReadingPaint();
     /* The second marker clears whenever the main marker clears:
        part switch, audio end, seek, chapter jump, teardown. The
        caller re-shows it in the same pass when the new segment
@@ -3034,6 +3162,7 @@
     var want = pos.orientation === 'down' ? TRIANGLE_PATHS.down : pos.orientation === 'right' ? TRIANGLE_PATHS.right : TRIANGLE_PATHS.up;
     var p = state.markerEl.querySelector('path');
     if (p && p.getAttribute('d') !== want) p.setAttribute('d', want);
+    positionReadingOverlays();
   }
 
 
@@ -3454,6 +3583,7 @@
        the Range does, so update it before re-positioning. An
        element anchor clears any Range from a previous sentence. */
     if (state.markedEl === unit.el && state.markerEl) {
+      setReadingRange(readingRangeForUnit(unit));
       state.markedRange = unit.range || null;
       state.markedSentenceRange = unit.sentenceRange || null;
       state.markedKind = unit.kind || null;
@@ -3474,6 +3604,7 @@
     state.markedKind = unit.kind || null;
     state.markedLinesRegion = !!unit.linesRegion;
     unit.el.setAttribute('aria-current', 'true');
+    setReadingRange(readingRangeForUnit(unit));
     positionMarker();
     if ('ResizeObserver' in window) {
       state.resizeObs = new ResizeObserver(function () { positionMarker(); });
@@ -4062,7 +4193,7 @@
          reading scope, instead of sitting on its first paragraph
          for the whole segment. Other kinds (figure, term, tool,
          code) keep returning null here. */
-      if (seg.kind === 'prose' || seg.kind === 'subhead' || seg.kind === 'intuition') return derivedSentenceUnit(seg, unit, t);
+      if (seg.kind === 'prose' || seg.kind === 'subhead' || seg.kind === 'intuition' || seg.kind === 'intro') return derivedSentenceUnit(seg, unit, t);
       return null;
     }
     var tIn = t - seg.startSeconds;
@@ -4471,7 +4602,8 @@
            scope (see derivedSentenceUnit). Topic segments keep the
            topic branch below. */
         var isDerivedText = !hasAnchorData && !seg.topicAnchor &&
-                            (seg.kind === 'prose' || seg.kind === 'subhead' || seg.kind === 'intuition');
+                            (seg.kind === 'prose' || seg.kind === 'subhead' || seg.kind === 'intuition' ||
+                             seg.kind === 'intro');
         if (hasAnchorData || isDerivedText) {
           var anchor = anchorUnitFor(seg, unit, t);
           if (anchor && anchor.unit) {
@@ -5240,6 +5372,18 @@
       state.barMinBtn.textContent = state.minimized ? '▴' : '▾';
       state.barMinBtn.setAttribute('aria-label', state.minimized ? 'Expand player' : 'Minimize player');
     }
+    /* Minimizing the bar minimizes what the bar opened (Ramin,
+       2026-12-14): the music picker, chapters sheet and transcript
+       panel are separate fixed elements the wt-min class never
+       touched, so the picker stayed open over the minimized strip
+       and only a tap on Music closed it. Close every sheet on
+       minimize; expanding does not reopen one. Focus returns to
+       the minimize button, the control that stays on screen. */
+    if (state.minimized) {
+      var hadSheet = !!(state.musicSheet || state.chaptersSheet || state.transcriptPanel);
+      closeSheets(false);
+      if (hadSheet && state.barMinBtn) state.barMinBtn.focus();
+    }
     /* The bar height is measured live wherever it is used, so minimizing
        and expanding re-measure on their own. The sheet and panel pin their
        bottom to the bar height at open time, so re-pin them here, and
@@ -5752,6 +5896,7 @@
          clears it before playing; clearing here covers every path. */
       if (state.tryIt) { state.tryIt = null; showRow3('none'); }
       state.playing = true;
+      applyReadingHighlight();
       state.loading = false;
       if (state.barPlay) state.barPlay.textContent = 'Pause';
       tellWorkerPlaying();
@@ -5772,6 +5917,7 @@
     });
     au.addEventListener('pause', function () {
       state.playing = false;
+      clearReadingPaint();
       if (state.barPlay) state.barPlay.textContent = 'Play';
       savePosition();
       syncMusic();
@@ -5823,6 +5969,7 @@
     });
     au.addEventListener('error', function () {
       state.playing = false;
+      clearReadingPaint();
       syncMusic();
       if (!state.bar) return;
       if (state.barPlay) state.barPlay.textContent = 'Play';

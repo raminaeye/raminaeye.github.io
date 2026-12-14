@@ -1072,17 +1072,28 @@ nav.prereq-sec p{margin:0;font-size:.9rem;line-height:1.5;color:#495057}
   <div class="demo" id="specTool">
     <div class="demo-controls">
       <div class="ctl"><span class="seg" id="t2Sound" role="group" aria-label="Sound"><button type="button" data-s="keys" class="on" aria-pressed="true">two piano keys</button><button type="button" data-s="glide" aria-pressed="false">pitch glide</button></span></div>
+      <div class="ctl"><label for="t2K">blocks kept, k</label><input type="range" id="t2K" min="1" max="32" step="1" value="2" aria-label="Blocks kept, k" aria-valuetext="k equals 2 blocks kept"><span id="t2KVal">k = 2</span></div>
     </div>
-    <p class="playhint">The sound is synthesized in the page.</p>
+    <p class="playhint">The sound is synthesized in the page. Set k with the slider, by dragging along the bars, or by focusing the bars and using the arrow keys.</p>
     <div class="t2-panels">
       <figure><canvas id="t2Orig" width="92" height="64"></canvas><figcaption>original</figcaption></figure>
       <figure><canvas id="t2Reb" width="92" height="64"></canvas><figcaption>rebuilt</figcaption></figure>
     </div>
-    <svg class="t2-bars" id="t2Bars" viewBox="0 0 360 90" role="img" aria-label="Singular-value bars; drag along them to set how many blocks are kept"></svg>
+    <svg class="t2-bars" id="t2Bars" viewBox="0 0 360 118" tabindex="0" role="slider" aria-label="Blocks kept, k, arrow keys change it" aria-valuemin="1" aria-valuemax="32" aria-valuenow="2" aria-valuetext="k equals 2 blocks kept">
+<text x="12" y="45" text-anchor="middle" transform="rotate(-90 12 45)" style="font-size:13px;fill:#555">singular value size</text>
+<line x1="36" y1="80" x2="348" y2="80" style="stroke:#7f8c8d;stroke-width:1.2px"/>
+<text x="41" y="95" text-anchor="middle" style="font-size:13px;fill:#555">1</text>
+<text x="109" y="95" text-anchor="middle" style="font-size:13px;fill:#555">8</text>
+<text x="187" y="95" text-anchor="middle" style="font-size:13px;fill:#555">16</text>
+<text x="265" y="95" text-anchor="middle" style="font-size:13px;fill:#555">24</text>
+<text x="343" y="95" text-anchor="middle" style="font-size:13px;fill:#555">32</text>
+<text x="192" y="112" text-anchor="middle" style="font-size:13px;fill:#555">block number, largest first</text>
+</svg>
     <div class="t2-tiles" id="t2Tiles"></div>
-    <p class="t2-key"><span class="sw" style="background:#0e6b59"></span> adds <span class="sw" style="background:#a04000"></span> takes away</p>
-    <div class="t2-gauge"><div class="bar"><div class="fill" id="t2Fill"></div></div><div class="lab">share of the spectrogram kept</div></div>
-    <p class="caption"><span class="fignum">Figure 5.</span> Each block is a shape times a loudness; the first few rebuild the phrase, but no block is one note.</p>
+    <p class="t2-key">The tiles are the first six blocks. <span class="sw" style="background:#0e6b59"></span> adds <span class="sw" style="background:#a04000"></span> takes away, and kept tiles show at full strength.</p>
+    <div class="t2-gauge"><div class="bar"><div class="fill" id="t2Fill"></div></div><div class="lab" id="t2Lab">share of the spectrogram kept</div></div>
+    <p class="readout" id="t2Read" aria-live="polite"></p>
+    <p class="caption"><span class="fignum">Figure 5.</span> Each block is a shape times a loudness. The first k blocks rebuild the phrase, and the kept share adds their squared singular values over the squared singular values of all blocks, but no block is one note.</p>
     <p>To get blocks that each sound like one key, keep every block non-negative: <a href="nmf.html#model">Non-negative Matrix Factorization (NMF)</a> splits the same two-keys phrase into <a href="nmf.html#parts">parts</a> (NMF, sections 1 and 2)</p>
   </div>
 
@@ -1440,7 +1451,7 @@ U_k, s_k, V_k = torch.svd_lowrank(
   var NS='http://www.w3.org/2000/svg';
   var bars=[];
   (function(){
-    var X0=8, BW=344/NBAR;
+    var X0=36, BW=312/NBAR;
     for(var i=0;i<NBAR;i++){
       var r=document.createElementNS(NS, 'rect');
       r.setAttribute('x', (X0+i*BW+BW*0.15).toFixed(1));
@@ -1472,7 +1483,7 @@ U_k, s_k, V_k = torch.svd_lowrank(
       var blk=new Float64Array(NBIN*NFR), si2=s[t2];
       for(b=0;b<NBIN;b++){ var ub2=U[b*NFR+t2]*si2; for(f=0;f<NFR;f++) blk[b*NFR+f]=ub2*V[f*NFR+t2]; }
       paint(tileCvs[t2], blk, true, amax(blk));
-      tileCvs[t2].style.opacity=(t2<k)?'1':'0.35';
+      tileCvs[t2].style.opacity=(t2<k)?'1':'0.55';
       tileCvs[t2].classList.toggle('t2-cur', t2===Math.min(k,NTILE)-1);
     }
     for(i=0;i<NBAR;i++){
@@ -1481,7 +1492,16 @@ U_k, s_k, V_k = torch.svd_lowrank(
       bars[i].setAttribute('height', Math.max(0.5, hgt).toFixed(1));
       bars[i].setAttribute('style', 'fill:'+(i===k-1?'#a04000':(i<k?'#0e6b59':GRAY)));
     }
-    fill.style.width=(100*kept/tot).toFixed(1)+'%';
+    var share=100*kept/tot;
+    fill.style.width=share.toFixed(1)+'%';
+    document.getElementById('t2Lab').textContent='share of the spectrogram kept: '+share.toFixed(1)+' percent';
+    document.getElementById('t2Read').textContent='k = '+k+' blocks kept, kept share '+share.toFixed(1)+' percent. The share is the squared singular values of the first '+k+' blocks over the squared singular values of all blocks.';
+    document.getElementById('t2KVal').textContent='k = '+k;
+    var kIn=document.getElementById('t2K');
+    if(+kIn.value!==k) kIn.value=k;
+    kIn.setAttribute('aria-valuetext', 'k equals '+k+' blocks kept, kept share '+share.toFixed(1)+' percent');
+    barsSvg.setAttribute('aria-valuenow', k);
+    barsSvg.setAttribute('aria-valuetext', 'k equals '+k+' blocks kept, kept share '+share.toFixed(1)+' percent');
   }
   var soundBtns=document.querySelectorAll('#t2Sound button');
   for(var q=0;q<soundBtns.length;q++) soundBtns[q].addEventListener('click', function(){
@@ -1494,7 +1514,7 @@ U_k, s_k, V_k = torch.svd_lowrank(
     var m=barsSvg.getScreenCTM(); if(!m) return null;
     var pt=barsSvg.createSVGPoint(); pt.x=ev.clientX; pt.y=ev.clientY;
     var p=pt.matrixTransform(m.inverse());
-    return Math.max(1, Math.min(NBAR, Math.floor((p.x-8)/(344/NBAR))+1));
+    return Math.max(1, Math.min(NBAR, Math.floor((p.x-36)/(312/NBAR))+1));
   }
   barsSvg.addEventListener('pointerdown', function(ev){
     var kk=kFromEvent(ev); if(kk===null) return;
@@ -1508,6 +1528,20 @@ U_k, s_k, V_k = torch.svd_lowrank(
     var kk=kFromEvent(ev); if(kk!==null && kk!==k){ k=kk; draw(); }
   });
   ['pointerup','pointercancel'].forEach(function(n){ barsSvg.addEventListener(n, function(){ dragging=false; }); });
+  document.getElementById('t2K').addEventListener('input', function(){
+    k=+this.value; draw();
+  });
+  barsSvg.addEventListener('keydown', function(ev){
+    var used=true;
+    if(ev.key==='ArrowRight'||ev.key==='ArrowUp') k=Math.min(NBAR, k+1);
+    else if(ev.key==='ArrowLeft'||ev.key==='ArrowDown') k=Math.max(1, k-1);
+    else if(ev.key==='PageUp') k=Math.min(NBAR, k+5);
+    else if(ev.key==='PageDown') k=Math.max(1, k-5);
+    else if(ev.key==='Home') k=1;
+    else if(ev.key==='End') k=NBAR;
+    else used=false;
+    if(used){ draw(); ev.preventDefault(); }
+  });
   draw();
 })();
 </script>

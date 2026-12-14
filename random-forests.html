@@ -755,6 +755,11 @@ html.js nav.prereq .prereq-chip{display:inline-block}
 .diag-table th,.diag-table td{overflow-wrap:anywhere;word-break:normal}
 @media (max-width:640px){.diag-table{font-size:.82em}.diag-table th,.diag-table td{padding:.4em .45em}}
 </style>
+
+<style>
+/* batch 7 fixwave 1: code fits whole at phone width */
+@media (max-width:480px){pre code{font-size:11px;line-height:1.45}}
+</style>
 </head>
 <body>
        <nav class="topnav" aria-label="Site">
@@ -892,26 +897,43 @@ html.js nav.prereq .prereq-chip{display:inline-block}
 <div class="eq-why eq-active eq-sum">So the forest answer is the share of trees saying moving, read against one half. A share near one half means the trees disagree and the call is uncertain.</div>
 </div>
 
-   <p>A forest by hand, each tree on its own bootstrap sample <code>idx</code>; <code>X</code>, <code>y</code> are training windows and <code>Xte</code> held-out windows.</p>
+   <p>A forest by hand on synthetic windows made inside the snippet, two hundred and twenty for training and two hundred and twenty held out, with two features and a stated seed. Nothing is downloaded. Each tree is deep and plain here, with no random feature limit yet. The next section adds that limit.</p>
 
-<pre class="cs" data-cs="4-6,8-11,12-14"><code class="language-python">import numpy as np
-from sklearn.tree import DecisionTreeClassifier
-Tree = DecisionTreeClassifier
-rng = np.random.default_rng(SEED)
-B, n = N_TREES, len(X)
+<pre class="cs" data-cs="4-8,9-16,17-23,24-29"><code class="language-python">import numpy as np
+from sklearn.tree import (
+    DecisionTreeClassifier)
+SEED = 7
+B = 100  # trees
+N = 220  # train windows
+N_TE = 220  # held out
+rng = np.random.default_rng(
+    SEED)
+y = rng.integers(0, 2, N)
+X = rng.normal(0, 1, (N, 2))
+X[y == 1] += [0.8, 0.5]
+yte = rng.integers(0, 2, N_TE)
+Xte = rng.normal(
+    0, 1, (N_TE, 2))
+Xte[yte == 1] += [0.8, 0.5]
 trees = []
 for t in range(B):
-    idx = rng.integers(0, n, n)
-    h = Tree(max_features="sqrt")
+    idx = rng.integers(0, N, N)
+    h = DecisionTreeClassifier(
+        random_state=t)
     h.fit(X[idx], y[idx])
     trees.append(h)
-P = [h.predict(Xte) for h in trees]
-v = np.mean(P, axis=0)
-y_hat = (v &gt; 0.5).astype(int)</code></pre>
+P = np.array(
+    [h.predict(Xte)
+     for h in trees])
+v = P.mean(axis=0)
+y_hat = (v &gt; 0.5).astype(int)
+acc = (y_hat == yte).mean()
+print(acc)</code></pre>
 <ol class="cs-notes">
-  <li><span class="cs-n">1</span>Sets the number of trees <var>\(B\)</var>.</li>
-  <li><span class="cs-n">2</span>Fits each deep tree on its own bootstrap sample, with a random subset of features per split (<a href="#features">Section 3</a>).</li>
-  <li><span class="cs-n">3</span>The vote share <var>\(v\)</var> of line 1 and the majority call of line 2.</li>
+  <li><span class="cs-n">1</span>Sets the seed that fixes the random draws, one hundred trees, and the training and held-out window counts.</li>
+  <li><span class="cs-n">2</span>Makes synthetic windows with two features. Moving windows are shifted by the stated amounts, so the classes overlap but separate.</li>
+  <li><span class="cs-n">3</span>Draws one bootstrap sample per tree, the index list named idx, and fits one deep tree on that sample.</li>
+  <li><span class="cs-n">4</span>Averages the tree calls into the vote share, calls the majority, and prints held-out accuracy.</li>
 </ol>
 
    <h2 id="features"><span class="secnum">3</span> Random features make the trees disagree</h2>
@@ -1055,14 +1077,27 @@ y_hat = (v &gt; 0.5).astype(int)</code></pre>
 
    <p>Press Play on Tool 1 again and watch the out-of-bag accuracy curve settle near the test accuracy curve. In scikit-learn, the Python machine learning library used in the code, the forest keeps those left out votes when asked. The code below states its synthetic data in the snippet, and nothing is downloaded.</p>
 
-<pre class="cs" data-cs="2-3,4-5"><code class="language-python">from sklearn.ensemble import RandomForestClassifier as RF
-rf = RF(n_estimators=100, oob_score=True)
+<pre class="cs" data-cs="10-14,15-17"><code class="language-python">import numpy as np
+from sklearn.ensemble import (
+    RandomForestClassifier)
+SEED = 7
+N = 220  # train windows
+rng = np.random.default_rng(
+    SEED)
+y = rng.integers(0, 2, N)
+X = rng.normal(0, 1, (N, 2))
+X[y == 1] += [0.8, 0.5]
+rf = RandomForestClassifier(
+    n_estimators=100,
+    oob_score=True,
+    random_state=SEED)
 rf.fit(X, y)
 oob_acc = rf.oob_score_
-oob_error = 1 - oob_acc</code></pre>
+oob_error = 1 - oob_acc
+print(oob_acc, oob_error)</code></pre>
 <ol class="cs-notes">
-  <li><span class="cs-n">1</span>A forest that keeps its out-of-bag votes.</li>
-  <li><span class="cs-n">2</span><code>oob_score_</code> is the out-of-bag accuracy; one minus it is <var>\(\text{err}_{\text{OOB}}\)</var> of line 3 above.</li>
+  <li><span class="cs-n">1</span>A forest of one hundred trees on the same stated synthetic windows that keeps its out-of-bag votes.</li>
+  <li><span class="cs-n">2</span>The stored score is out-of-bag accuracy, and one minus it is the out-of-bag error from the card above.</li>
 </ol>
 
    <p>A forest error is small when its trees are individually strong and unlike each other. <strong>Strength</strong> here means the average margin, the share of votes for the true class minus the share for the runner up class, averaged over windows. <strong>Correlation</strong> means how alike two trees votes are. Figure 7 shows illustrative strength, correlation, and error curves as the features offered per split grow.</p>
@@ -1081,25 +1116,36 @@ oob_error = 1 - oob_acc</code></pre>
 
    <p>Practice uses a synthetic activity set made inside the snippet, with stated sizes and seed, so nothing is downloaded and the run repeats. The same forest shape fits the real smartphone activity data set from the UCI Machine Learning Repository, a public archive of data sets, where volunteers carry a phone and each window is labelled with one of six activities. The settings table below names each knob, what raising and lowering it does, and its default. The class weight setting reweights rare classes so they count more in the impurity, and its balanced subsample option recomputes those weights inside each tree resample.</p>
 
-<pre class="cs" data-cs="4-8,9-10,11-12,13-14"><code class="language-python">import numpy as np
-from sklearn.ensemble import RandomForestClassifier as RF
-root = "UCI HAR Dataset/"
-def load(part):
-    X = np.loadtxt(root + part + "/X_" + part + ".txt")
-    y = np.loadtxt(root + part + "/y_" + part + ".txt")
-    return X, y.astype(int)
-Xtr, ytr = load("train")
-Xte, yte = load("test")
-forest = RF(n_estimators=100, oob_score=True, n_jobs=-1)
-forest.fit(Xtr, ytr)
+<pre class="cs" data-cs="9-16,17-22,23-25"><code class="language-python">import numpy as np
+from sklearn.ensemble import (
+    RandomForestClassifier
+    as RF)
+SEED = 11
+N = 900  # train windows
+N_TE = 300  # held out
+D = 12  # features
+rng = np.random.default_rng(
+    SEED)
+y = rng.integers(0, 6, N)
+X = rng.normal(0, 1, (N, D))
+X += y[:, None] * 0.3
+yte = rng.integers(0, 6, N_TE)
+Xte = rng.normal(
+    0, 1, (N_TE, D))
+Xte += yte[:, None] * 0.3
+forest = RF(
+    n_estimators=100,
+    oob_score=True,
+    n_jobs=-1,
+    random_state=SEED)
+forest.fit(X, y)
 oob = forest.oob_score_
 acc = forest.score(Xte, yte)
 print(oob, acc)</code></pre>
 <ol class="cs-notes">
-  <li><span class="cs-n">1</span>Loads the training and test volunteers&#8217; windows.</li>
-  <li><span class="cs-n">2</span>A forest of 100 trees on all cores.</li>
-  <li><span class="cs-n">3</span>The out-of-bag accuracy and the test accuracy.</li>
-  <li><span class="cs-n">4</span>The two should agree closely, which is what makes the out-of-bag score trustworthy.</li>
+  <li><span class="cs-n">1</span>Makes synthetic windows with twelve features and six activity labels, shifted by label so the classes separate a little.</li>
+  <li><span class="cs-n">2</span>A forest of one hundred trees using all processor cores, which the parallel jobs setting requests with minus one.</li>
+  <li><span class="cs-n">3</span>Prints the out-of-bag accuracy and the held-out accuracy. The two should agree closely, which is what makes the out-of-bag score trustworthy.</li>
 </ol>
 
    <table class="diag-table"><caption>Table 1. Random forest settings in scikit-learn, what raising and lowering each one does, and the library default.</caption><colgroup><col style="width:26%"><col style="width:48%"><col style="width:26%"></colgroup><thead><tr><th>Setting</th><th>Raising and lowering it</th><th>Default</th></tr></thead><tbody>

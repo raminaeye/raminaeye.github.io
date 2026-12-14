@@ -760,6 +760,14 @@ nav.prereq a.prereq-chip{min-height:36px}
 .tl-seg{border-color:#1f618d}
 .demo-stats,.tl-out{line-height:1.55}
 </style>
+
+<style>
+/* batch 6 fixwave 1: tables fit whole at phone width */
+.diag-table{display:table;table-layout:fixed;width:100%}
+.diag-table caption{caption-side:top;text-align:left;font-size:.95em;color:#334155;padding:.4em 0}
+.diag-table th,.diag-table td{overflow-wrap:anywhere;word-break:normal}
+@media (max-width:640px){.diag-table{font-size:.82em}.diag-table th,.diag-table td{padding:.4em .45em}}
+</style>
 </head>
 <body>
        <nav class="topnav" aria-label="Site">
@@ -1950,13 +1958,25 @@ opt.step()</code></pre>
 </ol>
    <p>The step runs once per batch. An epoch is one full pass over the training data, and training usually continues for as many epochs as the validation score improves, where validation points are held out points used only to judge progress, never to train on. Memory holds the weights, the activations kept for the backward pass, and the optimizer two running averages per weight. The settings table below names each knob, what raising and lowering it does, and its default, including the scikit-learn classifier and its L2 strength setting.</p>
 
-   <table class="diag-table"><thead><tr><th>Setting</th><th>Where it enters</th><th>Raise it</th><th>Lower it</th><th>Default</th></tr></thead><tbody><tr><td>Hidden units</td><td>Width of <var>\(W_{1}\)</var></td><td>More kinks; can overfit</td><td>Fewer; at 0 no hidden layer</td><td>100 (<a href="https://scikit-learn.org/stable/modules/generated/sklearn.neural_network.MLPClassifier.html">MLPClassifier</a>)</td></tr><tr><td><code>lr</code></td><td>Step size of each update</td><td>Faster; too high diverges</td><td>Slower</td><td>1e-3 (<a href="https://pytorch.org/docs/stable/generated/torch.optim.AdamW.html">AdamW</a>)</td></tr><tr><td><code>weight_<wbr>decay</code></td><td>Shrinks every weight each step</td><td>Smoother boundary; too high underfits</td><td>No shrinking at 0</td><td>1e-2 (AdamW)</td></tr><tr><td><code>Dropout(p)</code></td><td>Share of hidden units zeroed each training step</td><td>Stronger regularization, slower fit; near 1 drops almost every unit</td><td>Weaker; 0 turns it off</td><td>0.5 (<a href="https://docs.pytorch.org/docs/2.15/generated/torch.nn.Dropout.html">nn.Dropout</a>)</td></tr><tr><td><code>alpha</code></td><td>MLPClassifier's L2 <var>\(\lambda\)</var></td><td colspan="2">As <var>\(\lambda\)</var> above</td><td>1e-4</td></tr></tbody></table>
+   <table class="diag-table"><caption>Table 1. MLP settings, what raising and lowering each one does, and the library default.</caption><colgroup><col style="width:26%"><col style="width:48%"><col style="width:26%"></colgroup><thead><tr><th>Setting</th><th>Raising and lowering it</th><th>Default</th></tr></thead><tbody>
+<tr><td>Hidden units, the width of the hidden layer</td><td>Raise it for more hinges and a boundary that can bend more, until it overfits. Lower it for fewer hinges, and at zero there is no hidden layer at all.</td><td>100 in <a href="https://scikit-learn.org/stable/modules/generated/sklearn.neural_network.MLPClassifier.html">MLPClassifier</a>, the scikit-learn MLP classifier</td></tr>
+<tr><td>Learning rate, written lr, the step size of each update</td><td>Raise it for faster steps until training diverges, meaning the loss grows instead of falling. Lower it for slower, steadier steps.</td><td>0.001 in <a href="https://pytorch.org/docs/stable/generated/torch.optim.AdamW.html">AdamW</a></td></tr>
+<tr><td>Weight decay, the direct shrink applied to every weight each step</td><td>Raise it for a smoother boundary, until the model underfits. Lower it toward zero for no shrinking, which is where the large model overfit.</td><td>0.01 in AdamW</td></tr>
+<tr><td>Dropout share, the share of hidden units zeroed each training step</td><td>Raise it for stronger regularization and a slower fit, and near one it drops almost every unit. Lower it for weaker regularization, and zero turns dropout off.</td><td>0.5 in <a href="https://docs.pytorch.org/docs/2.15/generated/torch.nn.Dropout.html">nn.Dropout</a></td></tr>
+<tr><td>Alpha, the MLPClassifier L2 penalty strength</td><td>Alpha plays the role of the penalty strength lambda in the tax card. Raise it to shrink weights harder toward zero. Lower it toward zero to remove the penalty.</td><td>0.0001 in MLPClassifier</td></tr>
+</tbody></table>
+<p>Table 1 separates the model size setting from the training settings. Hidden units change what boundary the network can draw, while the other four change how training moves and how strongly weights are kept small, and every default is the library value used when the setting is not named.</p>
 
    <p>When predicting, switch the model to evaluation mode and turn gradient tracking off, or dropout stays on and memory grows. Feed raw scores to the combined loss rather than applying a sigmoid first and then a plain binary loss, which PyTorch documents as less numerically stable. AdamW weight decay shrinks weights directly instead of adding the L2 term to the loss, and with the older Adam optimizer those two choices differ.</p>
 
    <h2 id="breaks"><span class="secnum">9</span> MLP training failures</h2>
 
-<table class="diag-table"><thead><tr><th>Cause</th><th>Symptom</th><th>Fix</th></tr></thead><tbody><tr><td>Dead ReLUs</td><td>units output zero for every input, so they stop learning and the loss stalls</td><td>Leaky ReLU, or a smaller learning rate <code>lr</code> (the step size of each update)</td></tr><tr><td>Bad init scale</td><td>activations blow up or fade layer by layer</td><td>He init for ReLU layers, starting weights scaled to each layer's input count so signals keep their size (<code>nn.init.<wbr>kaiming_normal_</code>)</td></tr><tr><td>Learning rate too high</td><td>the loss jumps around or turns NaN</td><td>lower <code>lr</code>; see <a href="optimizers.html">Optimizers from SGD to Adam</a></td></tr></tbody></table>
+<table class="diag-table"><caption>Table 2. Ways MLP training breaks, the symptom to look for, and the fix to apply.</caption><colgroup><col style="width:26%"><col style="width:36%"><col style="width:38%"></colgroup><thead><tr><th>Cause</th><th>Symptom</th><th>Fix</th></tr></thead><tbody>
+<tr><td>Dead ReLUs, units whose sums are never positive</td><td>Units output zero for every input, so they stop learning and the loss stalls</td><td>Use Leaky ReLU, which passes a tenth of a negative sum, or lower the learning rate so units are not pushed dead</td></tr>
+<tr><td>Bad starting weight scale</td><td>Activations blow up or fade layer by layer, so early layers learn nothing</td><td>Use He initialization for ReLU layers, starting weights scaled to each layer input count so signals keep their size, through the kaiming normal initializer in PyTorch</td></tr>
+<tr><td>Learning rate too high</td><td>The loss jumps around or turns NaN, short for not a number, the value produced when arithmetic overflows</td><td>Lower the learning rate until the loss falls steadily. See <a href="optimizers.html">Optimizers from SGD to Adam</a> for step size choices</td></tr>
+</tbody></table>
+<p>Table 2 is a diagnostic list. Match the symptom in the middle column to the training run in front of you, then apply the fix in the same row before changing the model size.</p>
 
    <p>MLPs treat every input feature alike, with no notion of neighbours. A convolutional neural network, shortened to CNN, instead shares the same small weights across an image so local patterns are seen wherever they occur, and <a href="cnn.html">CNN Basics: Convolution, Stride and Pooling</a> teaches that model next.</p>
 

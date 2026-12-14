@@ -33,7 +33,7 @@ One definitional home per constant. Other files state a value where the rule use
 | Drive backup folder | 0AH5b9Qrvopn6Uk9PVA | references/synthesis.md |
 | Walkthrough notebook | 32, Research Notebook Space (research-notebook) | references/load.md |
 | Parallel load caps | 6 total, 3 heavy, 2 heavy per session | references/standing-rules.md |
-| Load gates | under 7 green, 7 to 8 hold, over 8 cut to 2 to 3 total | references/standing-rules.md |
+| Load gates | CPU 90 percent busy sustained over 5 minutes, main pauses one session only | references/standing-rules.md |
 | Whisper check | faster-whisper small, 1 thread | references/verification.md |
 | Taught-in cleanup scope | 3 placed walkthroughs cut (49 instances) plus Q-learning rebuilt (16 instances); 65 instances in total (71 across 10 was the 2026-11-27 scope) | references/cleanup-and-repair.md |
 | CAI segment 72 defect | about 68 s unscripted audio; walkthrough now 24 minutes, was 25.48 | references/cleanup-and-repair.md |

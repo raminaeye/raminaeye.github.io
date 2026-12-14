@@ -2,456 +2,75 @@
 
 Every lesson here was paid for by a real failure: tools declared dead that were only sampled too early, verified claims built on grep, evidence lost when an agent died, sandbox limits reported as product defects. Follow this skill and those failures do not repeat. Tutorial site convergence verification lives in its own section below, absorbed from the former tutorial verify skill, and follows this same evidence discipline. Deliverable type verification lives in the Prove the deliverable section below, absorbed from the former deliverable claim check skill.
 
+
+## Top rules (Ramin, 2026-12-14)
+
+- Marker verification is rendered marker movement at several audio times, never sidecar data alone.
+- Equation and figure dropdowns are required, like rl-policy-gradients.html. Missing dropdown is a fail.
+- A page edit after walkthrough placement needs fingerprint refresh and marker proof in the same push.
+
+## Route by task
+
+- **VERIFY a page or deliverable.** Read references/golden-rules-1.md, references/golden-rules-2.md, then references/setup-and-snapshots.md, then references/exercise-interactions-and-evaluate.md. Failure prevented: grep-only or screenshot-only false pass.
+- **CHECK figures.** Read references/figure-legibility-is-a-visual-and-geometric-check.md. Failure prevented: clipped or overlapping figure text passing.
+- **CONVERGENCE audit.** Read references/tutorial-site-convergence.md, then references/reviewer-personas-1.md, references/reviewer-personas-2.md. Failure prevented: one-angle audit missing what Ramin sees.
+- **REPORT.** Read references/reports-and-long-runs.md. Failure prevented: evidence lost or verdict without proof.
 ## Golden rules
 
-- Name the evidence for every verdict, as a screenshot path, an extracted text file, or measured values, because a claim without evidence is not a result. A viewport screenshot after scrollIntoView can miss the target. Element screenshots are the evidence for a component.
-
-- Measure the rendered thing first hand, never quote the stylesheet. When a fix is gated on an element's width, measure that element's width and test one width below the gate as well as the named width. A rendered size is measured in the browser, and a stylesheet number is not a rendered measurement. A measurement difference is not a defect. Record the measurement, note the spread, and move on when all sides agree on the substance.
-
-- Verification confirms first hand that each game discussed on a page has an image or a video before the code. The check names each game and the image or video that shows it, and the fix is not done until every discussed game has one.
-
-- Before trusting a rendered measurement, check the fonts actually loaded. Wait for document.fonts.ready and confirm no font failed. A measurement taken with fallback fonts is a wrong measurement, not a measurement. Write the variant beside the fonts, never in /tmp where relative font paths break.
-
-- Use three states only, verified with evidence, failed, or untested, and never round an untested item up to a pass. A claimed baseline defect that cannot be reproduced in the review environment stays a stated limitation, never claimed as fixed or as absent.
-
-- Test only what the environment can produce, and name a feature the environment cannot produce as untested, never as verified and never as failed. Video mouse-click play is untestable in headless. Mouse-click play does not work in this headless environment, and earlier 'mouse-click play works' reports are not reliable evidence. Verify video by keyboard Space and script play(). A mouse tap on a drifting animated target can miss by timing. Retry before calling it a defect, and keyboard activation is the reliable path.
-
-- Read your own screenshots, because automated checks support the read and never replace it.
-
-- A fix is only fixed after a real-browser test on the live site including a reload, before telling Ramin it is fixed. A code change, a sandbox render, or a curl md5 check is not enough. Before briefing reviewers that a fix is in the file, verify the fix itself is present in the file. An md5 match proves the file is the intended file, not that the named change landed in it.
-
-- A fix must not leave a new defect behind in the same place. Verify the fixed element itself after every fix, not just the defect named.
-
-- Save results to disk after every page, batch, or probe, because work that exists only in chat or in /tmp does not exist.
-
-- Settle disagreements between testers with a direct probe that measures the disputed thing, never by votes. A count disagreement between reviewers is not a defect. State the count basis beside the count. Word ledgers are measured with the canonical measurer (measure_prose.py at ~/workspace/website-fix/rl-restructure-all/measure_prose.py), never hand-counted. Hand word counts drift from the measurer by a few words, so a hand-counted ledger is not evidence.
-
-- A repeated failure report means the previous diagnosis was wrong or incomplete. Diagnose the cause in the user's actual environment, never repeat the same explanation or declare it fixed from server-side checks alone. The fix is not done until it is confirmed working for him. Check the cause in his environment: cached old code, storage eviction, version mismatch, or quota.
-
-- Name your persona on every finding, because a finding without a persona is not a finding and the coordinator sends it back.
-- Default process, for any skills: unless he says something different, search thoroughly with multiple agents first when it is the first time, plan with multiple agents and adversarial review with fix rounds at the default of 10, then implement and review for at least 3 rounds, and communicate with the sessions that own related work without being asked. Full text: local-default-process.
-
-- A brief that assigns player-state checks must account for async player loading. (F-1667)
-- Any fixwave that edits page text moves the fingerprint and hides the player in the review serve dir until the sidecar rebuild and registry update land, so a missing player in a fixwave review serve dir must not be filed as a blocking finding against the page, and the review brief should name the fingerprint state as a precondition. (F-1668)
-- A Playwright text selector for a button label can silently match prose containing the same phrase, so a click can land on a paragraph and look exactly like a dead button; probes must use role or data-attribute selectors for buttons whose labels appear in prose. (F-1671)
-- A probe that captures console errors only will miss a warning the brief names as expected, so a re-check probe should capture warnings and HTTP statuses alongside errors, and a code-coloring check that depends on a CDN must be recorded as untested in the sandbox rather than passed or failed. (F-1672)
-- A console 404 with an empty location is the service-worker registration failure signature; identify it by reading the registering script and curling the worker file against live before filing. (F-1685)
-- Serve-dir collection must cover poster attributes, not just src and href. (F-1693)
-- A claim about what is baked into the markup must be checked against the page source, not the rendered DOM in an environment where the loader never ran; and a consolidation line paraphrasing a reviewer's observation can introduce a false claim. (F-1697)
-- A hold gate enforced in the page script passes by construction, but the margin should be recorded so the next round knows it. (F-1698)
-- A "line N" count measured at rest misses pointers hidden inside collapsed drops; the count must state whether drops were opened. (F-1718)
-- A mechanical count must state the case rule up front, or two rounds report different numbers for the same page. (F-1724)
-- Playwright page.click on a disabled button waits the full 30 second timeout instead of failing fast. Probe scripts should use script clicks when checking disabled-state behaviour and reserve real clicks for enabled controls. (F-1725)
-- Element screenshots of a figure under a sticky site header come back with the header overlapping the top of the figure. Element screenshots need the sticky header accounted for, or full-page screenshots used instead, before judging a clip from a screenshot. (F-1726)
-- A settings-plus-run tool's settings buttons change the pressed button fill and the road scene groups but leave the readout text unchanged until Play runs. An every-button check on such a tool must inspect the SVG internals and the button styling, not only the readout text, or a working settings control reads as a dead one. (F-1727)
-
-- The height-ratio rows test misses wraps on tall math; use base-row analysis. On lines carrying tall operators (sums with limits, fractions, stacked superscripts), do not trust a height-ratio rows test; read the base rows (the top edge of each KaTeX .base span) and the screenshot. (F-980)
-- A clone measurement must pair its width and its area consistently. The needed width must include the line number, or the area must subtract padding and the line number; the two must be paired consistently. A katex-only width against a raw clientWidth understates the needed width by the line number plus padding and will pass lines that visibly wrap. (F-981)
-- Never use offsetParent as a visibility test where SVG nodes are reachable (it is null on SVG elements). (F-1187)
-- A wrap-split count is established by same-file repeats before any base-vs-ship comparison. (F-1229)
-- A visible-text diff over animated content compares sets, not multisets. Scoped to animated/cycling content, where multiplicity is noise; the existing multiset rule governs the static disappearance sweep, where a dropped count is a real deletion, so the two do not conflict. (F-1230)
-- A probe that plays audio before seeding a position will overwrite its own seed on navigation. A resume leg that reads the rest label must be re-run clean before it is filed. (F-1266)
-- A plan acceptance test is literal. (F-1275)
-- Name every control by its runtime selector in the finding. A dead-control finding is only valid when the clicked control and the measured control are the same element. (F-1277)
-- A build report's acceptance numbers are re-measured by the round. A build report's measurement is a claim to verify, not evidence. (F-1280)
-- Verify a CSS claim against the live stylesheet first hand; never assume a base class carries a subclass's margin. (F-1286)
-- State every attribute the render depends on, and give every claim in the plan a check in the verification section; an unchecked claim is not a claim. (F-1296)
-- Every verification check must be decidable from the render; define checks over bounded sets only. (F-1302)
-- Recount after every edit; a fix that changes a count must re-verify the count, because the fix itself can reintroduce the same class of defect. (F-1304)
-- Baseline the live copy for every load or network finding before calling it a defect. (F-1307)
-- Resolve label-attachment doubts geometrically. (F-1308)
-- Punctuation next to inline math needs a render check at every phone width, since a wrap that looks fine at 360 px can break at 390 px. (F-1312)
-- A probe must resume through the control the reader uses, never by direct audio.play(). A probe that drives playback around the UI must use the UI controls the reader uses; driving the audio element directly produces evidence about a state that does not exist in the product. (F-1316)
-- A brief's premise about which page carries a control must be verified before dispatch. A coordinator verifies the test page's span inventory from the player manifest before naming it in a brief; a page named from memory is a guess. (F-1317)
-- When a fix touches N controls, the review plan names a test page for EACH control. A control with no test page on the primary page gets its page named up front, not discovered mid-round. (F-1318)
-- When the player can hold two elements for one source, a probe reads the playing (or last) element, never the first match. A first match over a list the product can append to is not the current element. (F-1319)
-- For a scroll fix, the acceptance is the live follow's landing at the same moment, not an invented target. A scroll fix is judged by reproducing the live behavior's own landing, measured at the same audio moment on both bases. (F-1320)
-- A verification window must assert playback actually advanced through the tested segment. A time-windowed verification asserts the clock crossed the segment under test, not only that the poll ran its course. (F-1321)
-- A check must name which md5 it compares against which, and when. "Live matches the fixed file" is true only after the push, never before it. (F-1327)
-- A bar that binds at 360 needs a discovery rule for what the 390-only inventory cannot see. Otherwise the first 360-only failure has no owner, no gate, and no record. (F-1332)
-- A completeness check ("every stage re-measured") needs its denominator named in the plan, not discoverable only on the page. (F-1336)
-- A live md5 cited in a plan is a timestamped claim, and the re-fetch rule is the live check. The citation must carry its date or be dropped. (F-1337)
-- A correction applied to one section must be swept to every section that states the same fact. (F-1338)
-- A field's definition is its code. A raw querySelectorAll count is not the F11-clean number, and the plan must say which fields are raw and which are judged. (F-1339)
-- A build-report claim of the form "every visible X is now Y" needs a rendered visible-text check, not a source grep. A grep finds the legend; only the rendered page shows what a reader sees. (F-1343)
-- A probe step that can silently skip must fail loudly when its target selector matches nothing, and a finding about a control must cite its runtime selector. A guarded click that matches nothing reports success while measuring nothing. (F-1345)
-- Settle before capturing screenshots. Scroll into view, wait, confirm opacity 1, and re-probe any pale or empty panel before filing it. (F-1346)
-- A stepper probe must read the visible step label, never the first matching element in the DOM. (F-1347)
-- A looping Play must be sampled across a full cycle before it is called stalled. (F-1348)
-- A geometric overlap check over SVG text must exclude display:none alternates. Rest/grouped variants of the same lane sit at overlapping coordinates by design; a bbox check that includes hidden groups reports false overlaps. Filter by computed display (or use getBoundingClientRect on visible texts only) before flagging. (F-1349)
-- A state claim (rest vs after Play) needs screenshots or visibility-filtered text, not DOM text alone. textContent reads every variant at once, so it cannot say which state the reader sees. (F-1350)
-- Staged test data must carry the ownership the real data will carry, or the probe proves the mechanism only, never sync. A mechanism probe that stages a full sentence list per segment proves the marker walks sentences, but it also produces a walk that re-reads sentences the narrator already read or has not read yet, which reads as a defect if anyone mistakes the probe for sync evidence. The data contract (per-segment sentence ownership, true times) belongs in the probe itself, and any report that cites staged evidence must say plainly that sync is not proven until the real data lands. (F-1352)
-- A marker fallback with no Range is a visible state, not a neutral one. With live data every unstaged intuition segment parks the marker on the whole eq-why div, and on a tall div at phone width the triangle lands on the fixed player bar, pointing at a "Ch." button. A fallback placement must be checked against the fixed bar and the viewport at phone width before it ships; a fallback that points at a control is a defect class, not an absence of one. (F-1353)
-- Check the resolved unit before counting anchors. A sentenceAnchor is an index into the sentences of the paragraph resolved from paragraphId. A segment whose paragraphId or kind names the wrong unit cannot be fixed by adding anchors; it needs reclassification first. A data audit that counts anchors without checking the resolved unit will miss exactly this class. (F-1354)
-- A punctuation scan must run with drops open at phone width, not only at rest, since converted text only renders once opened. (F-1362)
-- A geometric edge-overflow flag must be checked against the visually hidden KaTeX MathML annotation before filing. The annotation is not visible math, and the base flags identically. (F-1363)
-- Anchor coverage is the feature itself. A marker that moves only where anchors exist is judged by its coverage, not by its code. Verification must measure parked seconds per page as a first-class check, not only whether the mechanism functions. (F-1367)
-- Review-setup gaps mimic product defects. The review brief must name the environment setup (pinned routes, Range server) before any reviewer starts. (F-1368)
-- A scrubber that does not scrub is a dead control. The progress track presents as a scrubber but no seek handler is wired to it. A control that presents an affordance must perform it. (F-1372)
-- Persona disagreement settles by direct probe. A disagreement between personas is settled by a probe that measures the disputed thing, never by votes, and the coordinator runs it. (F-1373)
-- A walkthrough that must play without stopping needs a long real-time soak. The stop at 503 seconds reproduced at the same second in two runs and only showed up past 8 minutes of playback; a 75 second sample never reaches it. (F-1375)
-- A probe that selects an Audio element must select the playing one by file name. (F-1378)
-- A position-fixed element reads offsetParent null; judge visibility from screenshots, not offsetParent. The Designer's poll read barVisible false because offsetParent is null for the fixed bar; the bar visibly renders in the screenshots. A known DOM fact; the probe pattern needs it. (F-1380)
-- Verify the trigger exists in the live data before building the probe around it. Read the live sidecar and confirm the trigger is still there first. (F-1382)
-- Never trust a serve md5 without the bind check. (F-1383)
-- Verify scroll-away in the paused state too, not only while playing. The playing-state probe cannot see a state that swallows the wheel. (F-1384)
-- Term-key inventory comes from the rendered DOM, never from page source. (F-1385)
-- Check the resolved unit before counting anchors or reclassifying segments. (F-1386)
-- A hidden walkthrough is NOT VERIFIABLE, never a pass. The fingerprint check belongs at the start of any page's verification, before any probe runs. (F-1387)
-- A reload pass must assert the scroll, not just the marker. (F-1388)
-- Range-server scripts and ports are shared across agents, so a serve setup must be verified by served md5 AND the server log on every use, and a sweep's server script lives in the sweep's work dir, not /tmp. (F-1398)
-- When a page has a multi-part walkthrough, the player registry entry is the authority for which sidecar files the player loads; a stray unreferenced sidecar file must not be treated as the live sidecar. (F-1399)
-- A bind failure is silent; a port that answers is not proof it is your server. Every reviewer and coordinator must curl the served md5 and compare it to the expected file before any render counts. (F-1411)
-- A serve dir must include every file the player registry references (part sidecars, scripts, audios, music), not just the page's href list; and a probe must check the part spans, not the "Walk through with audio" button string, on a multi-part page. (F-1412)
-- A DOM text check must use the rendered text and must survive KaTeX's tripled textContent; match on a stable substring that does not contain the token, never on the token itself. (F-1413)
-- Every eq-drop conversion needs an open-body render read of every drop at 390 AND 360, because the narrower drop-body measure re-wraps punctuation next to inline math and strands it at line starts. A static or geometric check cannot see it; only a screenshot read of each open drop body does. (F-1415)
-- An orphan scan must reconstruct visual lines ACROSS text nodes, because inline KaTeX splits prose into small text nodes and the break falls at a node boundary. (F-1416)
-- A conversion that changes the text measure moves orphans in both directions; this build introduced three and removed two live ones. An orphan count must be reported as a before/after pair (introduced vs removed), not as a single number, or the net effect is misread. (F-1417)
-- A stepper finding needs a live-base comparison before filing. (F-1418)
-- A playback probe that cannot seek must stop and say so, not fight the custom player bar. (F-1419)
-- Pin the spec to a measurable criterion in the review brief, or reviewers judge different bars. (F-1454)
-
-- Count the controls from the rendered page, not from the plan. (F-1602)
-
+Full text moved verbatim: references/figure-legibility-is-a-visual-and-geometric-check.md. Read every part before acting on this section.
 ## Setup and snapshots
 
-- Serve the project locally and test the local copy, with `python3 -m http.server 8901` for static sites, and check the server responds before a run. Before a local render measurement, confirm the server serves the intended directory: curl a file that exists only in the intended directory, or compare the served file's hash to the intended file's hash. Verify the serve directory against the page's own requests, not only against a named sibling list. Render once and read the failed-request list, and fetch any missing file live and md5-verify it before any finding is filed. The check is mechanical and runs before any reviewer is dispatched: serve the page, collect every relative URL it requests, from src and href attributes and fetch targets in the server log on a first render, fetch each live, md5-verify it against the live file, and place it in the serve directory. It passes only when a render of the serve copy shows zero failed requests. The file curl is the deciding check. A serve dir must prove a music track returns 200 before reviewers start. The setup fetches every music track the page requests live and confirms a 200 from the serve dir for each, since a partial copy still 404s. Before starting the server, confirm the port is free or the serving process's working directory is the intended one. When the confirmation fails, kill the process holding the port or choose a free port, start a fresh server in the intended directory, and re-verify. A server that responds to a request is not proof it is your server or your directory.
-
-- Test in Playwright Chromium at desktop 1280x900 and phone 390x844 (for the tutorial site, test at 1280, 390 and 360 px wide: desktop plus the phone pair defined in convergence-patterns.md P57), and wait for the page to settle after navigation before capturing anything. A rule that only fires at one width needs a check at that width, and specificity order is part of the check. A base rule overridden at phone widths by a later equal-specificity rule fails the check. A review probe that checks wrapped text runs in full Chrome, not the headless shell. The shell's fallback font measures text widths differently, so a caption that wraps in the real browser stays one line in the shell and the defect is invisible there. A 0-overlap count from the shell alone never clears a wrap check. A Play measurement runs on a fresh page or after an explicit eps set. Reset does not restore the epsilon button, epsIdx persists across Reset, so a Play run after an epsilon click is not a default-eps run. The live base can move under a pilot (F-1577): record live hashes at snapshot time and re-check live before comparing, or the diff reads as pilot drift. The serve-dir rule covers server identity, not live-base drift during a round.
-
-- Capture the element under test scrolled into view, plus a full page shot when layout order matters, and name files with the facts, as in `cagrad-desktop-end-start1.png`.
-
-- Save snapshots in the project evidence directory in the workspace, never in /tmp, and link reported snapshots with their sandbox:// path.
-
-- Extract the text the reader actually sees by walking the DOM and including a node only when it and every ancestor are displayed and visible, saving one text file per state and reading the files cold as a newcomer. Enclosure is a DOM-ancestor fact, checked with closest(), the call that walks up from an element to its nearest matching ancestor, never inferred from nearness in the file. Inventory SVG elements from the rendered DOM, or grep the JavaScript that builds defs, never from static markup alone. Whole-first is a DOM-order check, not a visual check. Verify whole-first by reading the card's DOM order. The card's DOM order is all display lines, then the plot, then the whys in line order. Exclude nodes inside .katex-mathml before extracting: KaTeX renders each math variable twice, once as hidden MathML inside a .katex-mathml span and once as HTML, and the MathML span is hidden by clip and position, not by display none or visibility hidden, so a display and visibility check alone does not exclude it. A 0 KaTeX count in one probe run is a flaky run until reproduced. Do not file it. Re-run first. A node with zero rendered size is excluded the same way. Without the exclusion the extraction doubles every math variable. A hiding mechanism is verified by measured part visibility, not by counting class names.
-
+Full text moved verbatim: references/figure-legibility-is-a-visual-and-geometric-check.md. Read every part before acting on this section.
 ## Exercise interactions and evaluate
 
-- Enumerate every visible enabled control first, click every button, set every slider to min, mid, and max, toggle every switch both ways, and open every tab, because an uncounted control is an untested control. Classify a control by its type attribute before assigning it a probe method. A control inventory names the enclosing figure or demo id per control, verified by ancestor lookup. An entrance stagger restarts on scroll into view. Verify stagger timing from a fresh load and wait for the settle before screenshotting. A coarse poll must never file a pacing finding on its own. A dwell claim needs a MutationObserver that watches for changes on the page and stamps each change with the time from performance.now. A player control change is verified in a real browser at phone width by doing what the user did: mute, unmute, resume from the bottom bar, change track, move the volume slider, and confirm each one works and the state persists. This applies to every player control, not only music. A code read is not a verification.
-
-- Sample animations at least 6 points across the full run or wait for the tool own completion signal, and re-probe with settle aware timing before reporting a control dead, because a two sample check calls living tools dead. Animation sampling has run-to-run variance. Re-measure the baseline in the same run as the fix and report both numbers from that run. A single measurement right after a click cannot be trusted for a transitioning element under load. Sample over time until it settles and report the settled value. Any element drawn lazily needs its trigger satisfied before it is measured. A brief that names a lazily drawn tool states the trigger, and the check waits for it. A measurement taken before the trigger fired is not a measurement. Any animated-element verification must include a movement proof, distinct positions per tracked element, before its samples count as cycle coverage.
-- Measure a stepper hold by polling the active stage directly, never by reading a proxy. A probe that reads a proxy instead of the stage itself is not a measurement. The Teacher counted the stop mutation as a content change and got 0 ms, the Student polled .fig-notes text, which does not change per stage, and got 12053 ms, and both caught it and re-measured correctly, 2990 ms and 2923 ms.
-- Probe artifact classes, recorded this fix, are not defects. A phantom stepper state comes from a no-op click on a disabled Next button, so check the button's disabled state before counting states. Empty why-text comes from opening all drop-downs at once when the design allows only one open, so extract each drop-down opened on its own. Drops bodies never carry the [hidden] selector, and visibility is by CSS display, so re-probe with computed display. A loop step recorded by dot class or aria-current marks nothing, since neither marks the active dot, so poll the readout directly. A check searching a whole geometry dump for a colour string can match a fixed dot's fill instead of the chip, so the chip evidence is the chipFill field.
-
-- Perform drags as real mouse paths with intermediate moves, and record state before, during, and after.
-
-- Record after each interaction what visibly changed, any new console errors, and whether the change matches the control label. A click whose effect lands elsewhere is verified at the target, not in the viewport. For any control whose effect targets another part of the page, the check reads the target element's class and computed style, not only what is visible where the click happened. A control whose effect only shows in a later state needs testing in the state where its effect lands (F-1573): a jump button at reply 0 sets the slider but the bars rest unchanged, while at reply 60 the same click visibly moves the bars; testing only at reply 0 would wrongly report the jump as broken. innerText is a bad change detector for class, SVG or canvas-driven tools (F-1575): a .on toggle is invisible to innerText, so observe the tool's own state (class, attributes, SVG attrs) instead. Disabled-at-rest buttons are design, not failure (F-1576): Prev at step 0 and Step at pass 10 are disabled by design, so drive the tool into the enabling state before judging them.
-- A verbatim quote check against rendered text must strip the zero-width space KaTeX emits after subscripted symbols, or the check false-fails on every math-heavy sentence. (F-971)
-- When independent geometry batches disagree in direction, pool them and let the pooled direction govern. (F-1228)
-- Aria-labels and other non-visible attributes carry the same banned strings as visible text. A content sweep for a banned string must cover attributes as well as visible text. (F-1646)
-- A claim about rendered DOM must be measured in the render, not asserted from the source. (F-1172)
-- Any DOM restructure needs a handler-impact check: list every handler that reaches the moved element by ancestry and confirm each still resolves. (F-1222)
-- A geometric rule about text lines must use content-box geometry, not border-box (8px padding hallucinated a next line). (F-1223)
-- A "does not move" claim needs a DOM-order proof (the lines-region union moves when a drop body opens between lines). (F-1226)
-
-- Ask of every capture whether it matches its labels and prose, whether a newcomer can name what changed without reading numbers alone, whether numbers agree everywhere they appear, whether anything clips or overflows at 390px, and whether the final state tells the truth. When a figure sentence tells the reader to follow something, trace it first hand from the rendered drawing in the review. A trace that reaches the end by the very arrows the sentence calls unfinished is a finding.
-
-- Rebuild inventories such as term lists from the current rendered text on every round, and diff stored content against rendered visible text, because a value correct in one surface and wrong in the other is a defect. For a code-only fixwave, prove no wording moved by diffing the rendered visible text, not just the source. Render the visible text in the same state in both files and require it byte-identical. A link claim is checked against the inventory file itself. A reviewer's summary sentence is not evidence.
-
-- Treat blocked CDN errors, MathJax or highlight failures in the sandbox, and similar environment artifacts as artifacts, check live site facts from the live side with curl, and never report a sandbox only failure as a product defect or a sandbox blocked feature as verified. A finding against a file copied without its siblings can be an artifact, not a page defect. Check a missing-file finding against the repo with git ls-files and render the page in place before acting on it.
-
+Full text moved verbatim: references/figure-legibility-is-a-visual-and-geometric-check.md. Read every part before acting on this section.
 ## Figure legibility is a visual and geometric check
 
-- Screenshot-read every figure on the page at desktop and phone widths, and check every SVG text element against its neighbors, because a figure can pass every other check while its labels pile on each other or clip mid-word. A reference range is the span of values a check measures against. A reference range must cover every element the check covers, including a tool's SVGs with different geometry. Any rendered-px acceptance for SVG geometry must divide by the figure's measured scale, its rendered width over its viewBox width, at each width, or state the size in user units. Every check that rests on a screenshot must reference the settle rule, the timing rule that says when a screenshot may be taken. A dimming pattern ordered from a screenshot must be verified in code first. Checking a connector's endpoints is not checking its route. Route clearance needs its own check. Sample every connector path against every label box. A geometry probe samples both across the cycle and at fresh loads. A geometric escape flag, a geometric flag raised when a bounding box overhangs, needs a screenshot read before it becomes a finding. A bounding box can overhang while the ink sits whole. A figure that traces a route is re-traced from the rendered SVG, and its arrow directions re-counted there. Agreement with the generator is not enough, because the generator can be right while the drawing is wrong.
-
-- Run a geometric check on every SVG figure before you clear it: read each text element's screen box with getBoundingClientRect and map it into viewBox units, and fail the figure when any two text elements overlap or any text runs past its viewBox edge. Overflow checks on animated labels must record opacity alongside position, or they report false positives. The geometry covers lines and borders too, not just text against text. Measure arrow and grid-line centrelines against text boxes, and each label's full text box against its containing shape's border, not just the viewBox edge. Tight-but-clear is not a defect. A label measured clear with daylight between it and the border passes, and a finding needs a touch. Check every panel of a multi-panel figure on its own: a pass on one panel does not clear the others, and check its marks, dots and curves, not only its text. Raw getBBox ignores rotation, so a minus 90 degree axis label's axis-aligned box overstates its extent and flags overlaps that are not there; never use raw getBBox as the check. The screenshot read governs over the raw box: a geometric flag contradicted by the screenshot, letters clear with daylight between them, is a false positive, not a defect. A clip screenshot alone can miss a sub-pixel wash at a viewBox edge, so a hide-and-compare pixel test settles whether a viewBox-edge leak is real: hide the suspected element in a live probe and compare the pixel values at the edge with the element shown and hidden.
-
-- Never clear a figure because page overflow is zero or because its visible text reads cleanly, because SVG clipping keeps page overflow at zero while labels overlap or clip, and visible text extraction keeps clipped words.
-
-- Treat fig_legibility.py as a screen for raster images only, because it scores dimensions, ink coverage and occupancy and cannot see SVG text overlap or viewBox clipping, so a passing score never clears an SVG figure on its own.
-
-- Report the figure verdict with the screenshot path and the geometric check result, and name any figure you could not render as untested, never as verified.
-
+Full text moved verbatim: references/figure-legibility-is-a-visual-and-geometric-check.md. Read every part before acting on this section.
 ## Check coverage against the source first
 
-- Build the required items inventory from the source before you open the artifact, where the source is the dictated spec, the source document, or the cited record behind the work.
-
-- List every required name, task, model, number, and scope limit exactly as the source states it, copying names and numbers character for character.
-
-- Map every claim in the rendered artifact to one inventory line or one cited record, including captions, diagram labels, plate text, segment topics, and summary lines, and flag any claim with no source line as unsupported. When a plan rule is checked against a reference page, verify the reference page itself carries the rule. A plan citation is not evidence the shipped page follows it. A verification check verifies each claim's facts against the source, not only that the words are present and well formed. A claim whose facts contradict the source fails even when it reads smoothly.
-
-- Flag scope broadening as a failure, such as a verb the source applies to one subset being shown over a whole group, a stronger claim than the source makes, or a named item the source says was used being shown as built by the author.
-
-- Never build the checklist from the artifact own description, summary, or promised outline, because a thin artifact passes that check by promising less, and treat a description that promises less than the source requires as a defect in the artifact.
-
-- Work from the source inventory alone during the cold review, enumerate every section, plate, and segment against it, and count a review that skipped an element as incomplete for that element.
-
-- Report the coverage verdict with three counts, required items present, required items missing, and unsupported claims, with the evidence path for each count, and fail the artifact when any required item is missing or any claim is unsupported even when the artifact is internally consistent and passes its own gate.
-
+Full text moved verbatim: references/figure-legibility-is-a-visual-and-geometric-check.md. Read every part before acting on this section.
 ## Count mechanically, verify structure before counting
 
-Count mechanically, and verify the structure before counting. When a visual read and a measured count disagree, the count governs in adjudication. A second run that uses the same joining code as the first run proves nothing about how the new text joins the old text. An independent check must resolve anchors from the plan alone and read the joined lines as text. A check enforces a clause only over the elements it actually reads. A clause about an element outside the ones the check reads needs that element in the check. Count hatch and grey by element AND by cell, and say which. Report the counting method, element vs cell, threshold, fills, alongside the number, or the next round cannot reproduce it. A size band is a named level that groups elements by size. When size bands use a tolerance, the amount a size may differ and still count as the same band, that makes adjacent bands touch at the edges, the check can be evaluated only if the mapping names every element individually. A check that every element sits inside its band needs the mapping from real elements to bands written in the plan. A px target must name its quantity, font size or rendered height, whenever the acceptance measures one of them. A headline total must reconcile against its own itemized list and must state its scope. When code creates elements inside a function that runs once for each version of a figure, count creations as statements times versions. A rendered area share is the part of the rendered area taken by the counted thing. A check that quotes a rendered area share must define what is counted and with what tool. Every numeric threshold in a plan names its measurer and its base, or it is not a check. A count is taken from the files themselves, never from a quoted number, and the structure the count runs over is checked first, so a miscounted list is caught before the count is trusted. Counts of Equation N in visible text include in-prose references, not just card headings. Re-checks must distinguish the two, or a correct fix reads as a count regression. Count fills by attribute, not only inline style. Hatch and grey encodings live on the fill attribute, url(#qtHatchT), url("#qtHatch"), #d5d8dc, as well as inline style, so count getAttribute('fill') plus style.fill together. A style-only count undercounts. Any sentence with most, few, majority, or a number in it gets a measured count before it ships, not just a screenshot read.
-
+Full text moved verbatim: references/figure-legibility-is-a-visual-and-geometric-check.md. Read every part before acting on this section.
 ## Prove the deliverable is the type named
 
-- Write down the exact type word you are about to use for the deliverable, such as podcast, video, interactive, animated, playable or downloadable, before you announce it.
-
-- List what that word promises the user, in concrete terms. A podcast promises an audio file that plays, a video promises rendered moving pictures, interactive promises controls that change something on the page, and animated promises the named element itself moves.
-
-- Name the deliverable by what it actually is when it falls short of that promise, such as a script, a storyboard, narrated scenes, a linked page or a still image with a body wobble, and say plainly what is missing.
-
-- Never let a richer type word stand in for a poorer artifact because the poorer artifact is on the way to the richer one.
-
-- Open, play or run the actual live delivered file or page, never a plan, a preview description or the code that was supposed to produce it.
-
-- Probe media files with `muse.exec` and ffprobe for codec, duration, dimensions and audio stream, and confirm an audio claim has a real audio stream and a video claim has real changing frames.
-
-- Check a claimed animation by comparing frames across the run and measuring the named element itself, not the whole frame. A character wobbling while the named effect stays pixel identical is not the effect animating.
-
-- Exercise a claimed interactive element by using its controls and naming what visibly changed. Links alone do not make a page interactive.
-
-- Confirm a claimed download or player by following it to the file it serves, and treat a page that only shows a script or a description as having no download and no player yet.
-
-- Treat a builder sandbox copy as a preview, never as the delivered artifact, because work done through an artifact edit builder lands on a test copy while the live Space or page keeps the old version.
-
-- Drive live Space work from the main session through the Space own actions, such as `artifact.invoke_action`, and never through the artifact edit builder when the deliverable must land on the live artifact.
-
-- Read back the live artifact itself before you announce it done, and for a Research Notebook podcast read the live notebook and require the new title and a non-null audioUrl before you call the episode live.
-
-- Probe the file the live read points to, not a file that exists only in the sandbox, and treat a sandbox only MP3 or page as unproven even when its codec and duration check out.
-
-- Name the copy you probed in the delivery message, live or sandbox, so a sandbox proof can never read as a live proof.
-
-- State the type verdict beside the delivery, with the evidence behind it, such as the probed duration and codec, the frame comparison result or the control you exercised and what changed.
-
-- Split the report into what is delivered now and what is still only prepared, so a script ready for recording is never reported in the same breath as a finished recording.
-
-- Name any part the environment cannot prove as unproven, and keep the type word for that part out of the announcement until a proof exists.
-
-- Correct a wrong type claim in the same thread as soon as a probe contradicts it, naming the artifact type that the evidence supports.
-
+Full text moved verbatim: references/figure-legibility-is-a-visual-and-geometric-check.md. Read every part before acting on this section.
 ## Reports and long runs
 
-- Write one Markdown report per audit or phase next to its evidence, with per item verdicts, evidence paths, and exact reproductions, ending with explicit lists of what is verified, what failed, and what is untested and why. A probe log is not the record. Run-1 FAIL lines from mis-specified probe expectations are corrected in the final JSON. The log keeps the history. The JSON carries the verdict. The implementation run log records, per inventory row, the two applied checks: the rule is present in the live skill text, and, where the rule governs page content, a first-hand check of the affected page shows it applied. A row whose skill edit does not carry its rule is a defect implementation review must catch. Every feedback item is verified as applied before it is closed.
-
-- Run long work in foreground chunks with generous yield, commit and push finished units as you go, and check the disk for evidence files and report drafts before trusting that a task is progressing.
-
-- Recover a dead agent on disk outputs first and resume from them instead of redoing finished units.
-
-- Open references/standard-tools.md before hand rolling a probe, for the shared toolkit in ~/workspace/testing-tools/ and its exact commands.
-
+Full text moved verbatim: references/figure-legibility-is-a-visual-and-geometric-check.md. Read every part before acting on this section.
 ## Tutorial site convergence
 
-- Treat convergence as the rule that if the user visits any page and finds an issue he has raised before, anywhere similar, convergence has failed, so every instance of every raised pattern must be looked for on every page and every tool.
-
-- Compile the pattern list before auditing from ~/MEMORY.md and ~/AGENTS.md, using the canonical full text at ~/workspace/website-fix/convergence-patterns.md, P1 to P101 (P53 to P69 added 2026-11-02 with the tutorial-writing skill at ~/workspace/custom-skills/local-tutorial-writing/SKILL.md; P70 to P101 added since), which governs wherever any summary differs.
-
-- When a pattern's PASS line and a later Ramin order disagree on a default state, the later order wins, and the FAIL line is the test, not the PASS line's adjectives.
-
-- Run 7 independent auditor agents per round, one per reviewer persona (Student, Teacher, Research Scientist, Graphic Designer, Plain English, Structural Reviewer, Software Engineer; defined in the Reviewer personas section below), each rendering pages fresh in a real browser and never reading another auditor output. Every page is covered by at least 3 personas: the Student and the Teacher are mandatory on every page, and the third persona rotates by page content (pages with tools get the Software Engineer or the Graphic Designer; pages with equations get the Research Scientist; prose-heavy pages get Plain English or the Structural Reviewer). For tutorial builds, Ramin's 2026-11-25 order governs instead of any pair structure: all seven personas review each tutorial independently, beginning to end, in each round, and nothing goes forward until all seven give an explicit thumbs up in the same round. If a persona still withholds after round 15, the tutorial is held for Ramin's call, and the fixwave builder's own render verification is the check for the fixes. The persona round cap is 15 rounds: rounds run until a full round finds zero defects. The persona rounds run until a full round finds zero defects, capped at 15 rounds, and Rule 2 sets the floor at 3, so at least 3 rounds unless Ramin says different. See Rule 2 in local-default-process for the floor reading and the scope.
-
-- Require each alien to check 5 slider positions at 1280, 390 and 360 px wide with screenshots read by eye, click Play and time steps empirically, cross check every caption against observed behavior, and monitor the console for errors, NaN, and Infinity, reporting PASS or FAIL per tool with screenshot paths and exact repro steps while fixing nothing.
-
-- Adjudicate disagreements with direct probes and sweep the whole site for any pattern a FAIL reveals. Auditors report findings and fix nothing, and the coordinator hands every instance to a separate fix step (the tutorial-writing skill REVISE route) before the fresh re-audit below, and the round report lists findings, fixes and the re-audit result separately.
-
-- A page missing a script block its siblings carry is a defect: run a mechanical cross-page check for the nav wiring block (navToggle wiring, onNavScroll) across all tutorial pages, the same way the serve-dir check is mechanical, and treat a missing block as a defect. When one page is found missing a block its siblings carry, sweep every page for the same missing block instead of fixing the one instance.
-
-- Re-audit all pages with a fresh set of independent auditors after fixes, iterating until one complete round returns zero instances of any pattern anywhere, and name anything that cannot be fully audited as not converged. When a new pacing class rule lands, every existing tool needs a re-measure against it, not just new builds. A tool built before the rule keeps its old dwell unless the sweep catches it. The loop runs at least 3 rounds and continues until a complete round finds zero instances. See Rule 2 in local-default-process for the floor reading.
-
-- Enforce the standing bars inside every audit, including the step holds and the self-running-loop exception defined in P33, Play never scrolling the page, captions matching measured behavior, every control causing an unmistakable visual change with a live preview at rest, and no em dashes or emojis in page content. P34 must be measured with script clicks, not real mouse clicks. A real click scrolls the button into view first, so any Playwright-click scroll measurement files a false scroll-on-Play defect. The clean script-click measurement reads scroll delta 0 px.
-
-- Run the term sweep inside every full audit, judging every term a page introduces as explained, partial, or cold from a fresh inventory and a newcomer cold read, and iterate until a fresh full pass finds zero partial or cold terms. The term sweep is the Student's job, with the first-use list as its evidence; the Student builds the inventory from the rendered page, not from the builder's list.
-
-- Require per page an explicit thumbs up or down from each reviewing persona (all seven for a tutorial build; the assigned personas for a convergence page), because zero findings alone is not a pass. Ordering passes and accuracy passes are different checks. A round must check both that the concept comes before the mechanism and that the concept statement matches the mechanism. An ordering thumbs-up does not cover accuracy, and an accuracy finding is not contradicted by an ordering pass. A page a persona could not fully audit is marked NOT AUDITED by that persona with the reason, never passed silently. A finding from any persona blocks the round, and no persona's PASS overrides another persona's FAIL.
-
-- Never present the tutorial site as converged, because Round 13 closed NOT CONVERGED with a named remainder and later rounds named their own remainders, and only a completed zero FAIL round under this process changes that statement.
-
-- Report any tutorial page that went live after its cold build reviews, a fix wave and a fresh re-check, but has not passed a full fresh round under this process, as live, not converged (the tutorial-writing skill, references/process.md, Build reviews 6).
-
+Full text moved verbatim: references/figure-legibility-is-a-visual-and-geometric-check.md. Read every part before acting on this section.
 ## Reviewer personas
 
-The four hats (Software Engineer, UX Designer, ML Scientist, Teacher) are replaced by seven personas (Ramin, 2026-11-25). One reviewer takes exactly one persona per round and reports every finding under that persona. A reviewer never takes two personas in the same round, and never takes the same persona twice in one build. The coordinator, not the reviewer, assigns the persona, and the assignment is recorded in the round note before the review starts. A reviewer who built the page cannot review it in any persona. The persona round cap is 15 rounds: rounds run until a full round finds zero defects. The persona rounds run until a full round finds zero defects, capped at 15 rounds, and Rule 2 sets the floor at 3, so at least 3 rounds unless Ramin says different. See Rule 2 in local-default-process for the floor reading and the scope.
+Full text moved verbatim: references/figure-legibility-is-a-visual-and-geometric-check.md. Read every part before acting on this section.
+## Pointer list
 
-Why: the rl-methods rewrite passed two review rounds under the four hats and still shipped names used before introduction (Atari, Enduro), twelve algorithms before their concept, a wall of text with no visual structure, prose that lists instead of explaining, and wrong claims. One verifier wore all four hats, so each angle got a shallow check, and none of the four hats is a newcomer, so Atari never tripped any of them. The fix is one reviewer, one persona, one read.
+- references/standard-tools.md: read this when your task touches its topic, in full, before acting.
 
-The coordinator briefs each reviewer with a role card, not with the plan. The role cards are files in role-cards/ next to this skill, one per persona, and the coordinator pastes the file's contents in full into the brief, not just the persona name. A brief that names a persona without pasting its card is incomplete, and the reviewer asks for the card before starting. The definitions below are the canonical copy; the files match them. For plan reviews, PDF rebuilds and sweep batches, the assignment table in the reconciled plan (~/workspace/website-fix/reviewer-personas/PLAN.md section 4) governs; for tutorial builds, Ramin's 2026-11-25 order governs: all seven personas review each tutorial independently, beginning to end, in each round.
+- references/figure-legibility-is-a-visual-and-geometric-check.md: read this when your task touches the section it carries, in full, before acting.
 
-### Student
+- references/setup-and-snapshots.md: read this when your task touches the section it carries, in full, before acting.
 
-A newcomer who has finished the site's earlier sections in order and nothing else. For an RL page, they have read RL Basics and the pages before it in the series, and no RL page after it. They read on their phone on a commute. They have never played a video game from the 1980s. They do not know what Atari is, what Enduro is, or what a neural network is beyond what the site has taught them. What they know: basic ML terms the audience already knows (GPU needs no definition, P92), the running example of the page they are reading, the prerequisites the page names, and the site's earlier pages in order. What they do not know: anything the page has not introduced, anything from a later page, anything from the field outside the site. What they look for: the first point where they are lost, and the exact sentence that lost them; every name, game, acronym, product and term used before it is introduced; every sentence they cannot paraphrase in their own words; every example they cannot picture. What they ignore: whether the claims are true, whether the math is right, whether the tools work, whether the layout is pretty. Checklist: re-derive the first-use list independently from their own ignorance and the rendered page alone (rule 22 first-use gate); every term they did not know before the page gets one line, known or untaught, with the sentence that taught it quoted or the finding marked untaught; every example traced to the running example or flagged as an outside example that was never introduced (examples gate); every method checked for concept before mechanism, and the count of algorithms explained in sequence before the concept lands (concept-before-algorithm gate, P93); every section checked for a picture or intuition before its mechanism (P68, P90); every wall of prose flagged where they cannot state the section's point in one sentence (P53, P54, P61). Patterns owned: P1, P51, P90, P93 (secondary), P68 (secondary), P53 (secondary), P54 (secondary), P61 (secondary). The Student owns the term sweep.
+- references/check-coverage-against-the-source-first.md: read this when your task touches the section it carries, in full, before acting.
 
-### Teacher
+- references/reviewer-personas-1.md: read this when your task touches the section it carries, in full, before acting.
+- references/reviewer-personas-2.md: read this when your task touches the section it carries, in full, before acting.
 
-Someone who has taught this material to beginners and knows where beginners get stuck. What they know: the subject, the common confusions, what a good explanation looks like, and the site's other pages. What they do not know: nothing about the page's build, its plan, or its history. They read the page as a lesson, not as a deliverable. They judge the teaching, not the reader. What they look for: whether the page teaches or only lists; whether each concept is taught before it is used; whether the explanation builds in dependency order; whether each method gets what it is, how it works and when to use it or what it fixes; whether the examples are motivated; whether the three-part shape (intuition, mathematical reading, example) is present and visible on every equation and diagram. What they ignore: whether the claims are true against the sources (Research Scientist), whether the sentences are well written (Plain English), whether the page looks good (Graphic Designer), whether the tools function (Software Engineer). Checklist: each method opens with its concept before any mechanism, and the section opens with the concept before the first algorithm (P93, concept-before-algorithm gate); each equation is motivated, read intuitively then in detail, every term walked, and linked to the equations before and after it (P49, P83); each tool comes after its concept is fully taught, never before (P38); each named method gets what it is, how it works and when to use it or what it fixes (P62, rule 3); findings come after setup (P11); each concept is connected to the related concepts the site teaches, by name and link (P69); prerequisites are named and linked (P84); every equation explanation has the three-part shape distinguished by visible separation or by self-identifying prose, not by labels (rule 20); the intuition gate (can you picture the robot, know why the method exists, know what it looks like when it works). Patterns owned: P93, P49, P83, P62, P38, P11, P69, P84, P68, P71 (equations half only), P75.
+- references/exercise-interactions-and-evaluate.md: read this when your task touches the section it carries, in full, before acting.
 
-### Research Scientist
+- references/count-mechanically-verify-structure-before-countin.md: read this when your task touches the section it carries, in full, before acting.
 
-A researcher in the field who reads papers and checks claims. What they know: the field, the cited sources, and how to verify a claim against its source. What they do not know: nothing about teaching; a correct page can still be unteachable, and that is not their finding to make. They read the page as a set of claims. What they look for: every claim traced to a cited source; every number and setting sourced; every mechanism described as the source describes it; every equation stated but never shown; every case where the page claims more than its cited pages support. What they ignore: prose style, layout, teaching order, tool function. Checklist: build the required-items inventory from the cited sources before opening the page (testing-craft coverage rule); map every claim in the rendered page to one inventory line or one cited record, and flag any claim with no source line as unsupported; check every equation line against its source for changed math (P88, P49 symbol completeness); check every code snippet against the library docs or source by reading (P55, P73, correctness half); check every hyperparameter for its source, its raising and lowering effect, and its default (P78); check every practical claim for its implementation section (P76); flag paper results cited with no References section and author names repeated in body text (P23, P77); flag scope broadening, a verb the source applies to one subset shown over a whole group (testing-craft coverage rule); check paper numbers and benchmark tables against the cut rules (P87). Patterns owned: P87, P48, P88, P78, P76, P23, P77, P55 (correctness half), P73 (correctness half).
+- references/golden-rules-1.md: read this when your task touches the section it carries, in full, before acting.
+- references/golden-rules-2.md: read this when your task touches the section it carries, in full, before acting.
 
-### Graphic Designer
+- references/reports-and-long-runs.md: read this when your task touches the section it carries, in full, before acting.
 
-A designer who judges a page by looking at it, not by reading it. What they know: layout, typography, spacing, figure legibility, and how a reader's eye moves down a page. What they do not know: the subject. A diagram that looks clean but teaches the wrong thing is not their finding; a diagram that teaches the right thing but cannot be read is. What they look for: whether the page scans or is a wall of text; whether headings land and sections are visibly organized; whether figures are legible at phone width with no overlapping or clipped labels; whether tools fit one phone screen and their labels are readable; whether spacing follows the canonical pattern (1.75rem around figures and eq-cards, at least 1rem between stacked panels); whether a figure carries its decoding as baked-in text instead of a legend. What they ignore: whether the claims are true, whether the explanations teach, whether the tools function. Checklist: screenshot-read every figure at 1280, 390 and 360 px and run the geometric check on every SVG text element, no two overlapping, none past its viewBox edge (testing-craft figure legibility); every figure, diagram, demo block and eq-card fits one screen at the reader's viewport (P47, P57 visual half); canonical figure and equation spacing, 1.75rem top and bottom, captions 1rem below (P41); no text overlap or illegibility in any state at any control extreme (P32); arrows land on their boxes (P66); the "On this page" nav is one slim row (P46); no top-of-page section-map box diagram and no road-map figure anywhere (P91, the figure itself); captions and legends are short and map to the figure within a second (P74, P2); tools show a meaningful result at rest and a live preview before Play (P36); every control is self-explanatory where it sits (P44); every plot could not be replaced by prose and every prose passage that could be a plot is flagged (P82); the visual-organization gate (visible subheads, one unit per method, each unit fits one phone screen). Patterns owned: P61 (secondary), P91 (figure half), P47, P45, P57 (visual half), P66, P82, P41, P32, P46, P74, P2, P36, P44.
+- references/tutorial-site-convergence.md: read this when your task touches the section it carries, in full, before acting.
 
-### Plain English
+- references/prove-the-deliverable-is-the-type-named.md: read this when your task touches the section it carries, in full, before acting.
 
-An editor who reads only the words, aloud. What they know: plain English and how a sentence reads when spoken. They know the site's vocabulary and nothing else. What they do not know: the subject. They judge the sentence, not the idea. A well-explained concept in tangled sentences still fails, and a badly explained concept in clean sentences is not their finding. What they look for: every sentence read aloud, every word a newcomer would trip on, every sentence that announces instead of teaching. What they ignore: whether the concept is correct, whether the order is right, whether the page looks good, whether the tools work. Checklist: read every sentence aloud; flag jargon, coined phrases and metaphors standing in for explanations (P15, P81); flag fluff sentences that announce instead of teaching (P71, fluff half); flag verbose or specialist detail that does not change the intuition, and paragraphs that repeat a point already made (P54); flag headings that do not land read aloud, paper-framed headings, label-style headings, or headings that could move unchanged onto another page (P10); flag voice breaks, third-person references to the author, passive textbook voice, definitions-first openings (P31); flag inline variables not set apart or styled inconsistently, and inline code rendered as chunky chips in prose (P70, P50, P52); flag em dashes, en dashes and emojis anywhere in visible content (P16); flag generic textbook examples where a field example would carry the point (P85, wording only; the choice of example itself is the Teacher's). Patterns owned: P54, P81, P71 (fluff half), P92 (boundary), P10, P31, P70, P50, P52, P16, P15.
-
-### Structural Reviewer
-
-An editor who reads the page's shape, not its sentences. Ramin's words call this job "structural review"; the persona is named Structural Reviewer here because it is a reader, like the other six. What they know: how a tutorial tells one cohesive story, how a page is organized, what order teaches, and what a cohesive story looks like. What they do not know: the subject in detail, the truth of the claims, the code, or the sentences themselves. They read headings, section order and section lengths, and ask why each section follows the previous one. They judge the shape, not the content. What they look for: the story, the order, the shape of the whole page; whether the page tells one cohesive story; whether the order is big picture first, then concept, then mechanism, then example; whether sections build on each other or repeat; whether the page tries to teach more than one topic; whether the headings land and the "On this page" row matches the sections; whether the page's length serves its story or fights it. What they ignore: whether a single concept is explained well (Teacher), whether a single claim is true (Research Scientist), whether a single figure is legible (Graphic Designer), whether a single sentence is clear (Plain English). They judge the whole. Checklist: the cold reader writes the page outline from the rendered headings and says why each section follows the previous one (P61); setup before results, concept before tool, each thing taught once, no forward dependency on a later section (P61, P72 at page level); one topic per tutorial, with a recorded reason if several topics share a page (P89, P65); the category has an intro page that maps the families before the method pages (P63); the page is consistent with its siblings in components, terms and depth (P67); every section, subsection, figure and tool is numbered in page order (P79); no section-map box diagram at the top and no road-map figure anywhere (P91, the page shape that put it there, while the Graphic Designer owns the figure itself). Patterns owned: P72, P61 (primary), P89, P63, P67, P79, P65, P91 (shape half), P53 (primary).
-
-### Software Engineer
-
-An engineer who checks that the page works. What they know: the page's code, its tools, its rendering. What they do not know: the subject, the teaching, the words. They judge function, not content. What they look for: every control on every tool, clicked, dragged and toggled, with the visible change recorded; console errors; code blocks that are Python syntax colored, not one color; the vendored assets loading; phone fit of tool cores; the page rendering with no failed requests. What they ignore: whether the prose teaches, whether the claims are true, whether the layout is attractive. Checklist: enumerate every visible enabled control first, then click every button, set every slider to min, mid and max, toggle every switch both ways, open every tab, and record what visibly changed after each interaction (testing-craft exercise rule); every control causes an unmistakable visual change, and a label that flips while the canvas sits still is a FAIL (every-button check); Play pacing measured empirically, text-bearing steps holding 2000ms or more, pure visual steps 800ms or more (P33); Play never scrolls the page (P34); no NaN, Infinity, JS errors or stuck state across 50 or more rapid input changes (P37); tool readouts recompute correctly by hand and agree everywhere they appear (P30, P43); no axis escape at any control setting, extremes included (P42); no dead ends in steppers (P19); no hidden step content leaking into the current step (P20); code snippets are small toy examples with real APIs, correct signatures, matching the equation symbols and step order (P55, P73, P80, working-example half); every page carries at least one substantial interactive tool (P86); the tool's core fits one phone screen (P57, function half). Patterns owned: P57 (function half), P55 (working-example half), P73 (working-example half), P59, P86, P33, P34, P37, P30, P43, P42, P19, P20, P80.
-
-### Role-card template
-
-The template, in this order: who you are; what you know; what you do not know; what you read as; what you look for; what you ignore; your checklist with pattern numbers; how you write your verdict.
-
-### Student honesty controls
-
-Keeping the Student honest is the hard case, because a reviewer assigned the Student already knows the subject, and the persona only works if they do not use that knowledge. Six controls:
-
-1. The brief states the Student's knowledge explicitly (basic ML, no RL, only what the page itself has taught so far, in the order met) and names the ignorances (you do not know what Atari is), so the reviewer has a stated boundary to hold.
-2. Absolute cold start. The Student reads the rendered page only. They do not read the lane plan, the builder's notes, the skill, the cited source pages, or any other reviewer's output. Cold means cold: the page is the only evidence. Any use of outside knowledge in a Student finding invalidates it.
-3. The first-use list is built from the Student's own ignorance. The Student lists every term they did not know before reading the page, and the first-use list is built from that ignorance, not from the builder's list. A term the Student claims to know without a teaching sentence on the page is a Student failure, not a page pass.
-4. Every finding quotes the sentence that confused the Student and says what they thought it meant. Every concept gets its quoted teaching sentence or is marked untaught. A finding that says a term is unexplained without the sentence and the misreading is sent back.
-5. The first-lost point. The Student reads the rendered page in order and records the first point where they are lost, with the exact sentence, before reading further. A Student review that never names a first-lost point has not read as a student.
-6. The coordinator spot-check. After the review, the coordinator picks one term the Student passed and asks the Student to explain it in their own words from the page alone. If the Student can explain it only by reaching for knowledge the page does not give, they used outside knowledge, the PASS is void, and the term is re-opened as a finding. The spot-check is recorded in the review note. The spot-check is done by the coordinator from the page text: the coordinator reads each quoted teaching sentence in the live file, and the check needs no second agent turn.
-7. A settings-plus-run tool's slider must be judged from SVG internals and aria-valuetext, not readout text alone. (F-1764)
-8. A band/step view can remove the elements the previous step drew; measure paths at step 0 and the band rect at step 1, or the measurement reads as empty data. (F-1765)
-9. A probe that hashes only SVG `d` attributes and text will report a live tool as dead; judge figure changes on full attribute sets including `style`. (F-1773)
-10. A mode toggle can be alive without changing its diagram at click time; check pressed-state styling plus the parameterized action's behaviour. (F-1774)
-11. The console line "A bad HTTP response code (404) was received when fetching the script" traces to the walkthrough player's `wt-sw.js` service-worker registration missing from the minimal serve dir; attribute it there before treating it as a page defect. (F-1775)
-12. Do not assume every drop group on a page is an accordion; check each drop group's behaviour separately. (F-1778)
-13. A review staging directory must include every data file the page fetches at load, or the review cannot tell a missing feature from a missing fixture; silent failure on fetch is a review-setup gap to close before the round starts, not discovered mid-review. (F-1784)
-- A review round's playback check needs a fingerprint-matched staging copy, or playback is verified live after push; the brief must not promise the player bar will render on a fixwave page. (F-1801)
-- A mechanical count of a phrase must exclude code identifiers and proper names that contain the substring, and report the substring counts alongside so a 0 is believable. (F-1802)
-- Any claim that a word or phrase is gone from a page must be checked in the raw source, including attribute values, not in the tag-stripped text. (F-1803)
-- A mechanical count needs its case rule AND its exclusion classes stated up front in the brief, or two rounds report different numbers for the same page. (F-1809)
-- A measurement finding should be re-measured from the page's own arithmetic before it is carried forward. (F-1810)
-- A tool probe must set the control after reset, not just reset and read, or it measures the default state and reports a working tool as broken. (F-1811)
-- A mechanical count must state the walk-step state alongside the drop state, or two rounds report different numbers for the same page. (F-1812)
-- A brief's standing F-1694 counts are per-page; a brief should name the page its standing counts came from. (F-1827)
-- Probe a selector tool at a fixed update count, not right after the click. (F-1832)
-- Read the control's restart semantics before calling a timing result a defect. (F-1833)
-- Fixed-header and xref-highlight boxes in element screenshots are artifacts until proven otherwise; check position: fixed and the computed style across all matching elements before filing. (F-1834)
-- Staging must include files the page's own JS loads, not just files the HTML references. (F-1839)
-- A control count must state its timing or be taken after the page settles. (F-1840)
-- A figure check must measure subtitle width against node-box width at phone width, not just text-text overlap and viewBox edge. (F-1841)
-- Count baselines don't transfer across pages; baselines must state the element they assume. (F-1843)
-- Staging "verified" must separate bar-render from playback; a fingerprint match renders the bar, but R2 media can still fail in the sandbox, so playback needs its own network evidence. (F-1844)
-- A Playwright page.click scrolls the target into view first, so a scroll-drift probe that clicks Play measures the click's own scroll, not Play's; measure drift with el.click() after a settled pre-scroll, and compare scrollY at end against scrollY after the pre-scroll, not against the page top. (F-1845)
-- A recorder whose clock starts before the click inflates the first dwell by the setup time; report steady-state dwells separately from the first. (F-1846)
-- The walkthrough bar is built on demand; a playback probe that looks for .wt-bar at load finds nothing even when validation passed; the live button is the validation signal, and the bar appears only after clicking it. (F-1847)
-- SVG "escape" flags against the element box are false positives when the SVG uses a stepped viewBox window; check text getBBox against the current viewBox, not the element rect. (F-1848)
-- Joining DOM text nodes with spaces inserts a space before punctuation that follows a KaTeX node; normalize space before punctuation, or check against innerText with the MathML copy removed. (F-1849)
-- The player validates by sidecar fingerprint plus a fresh hash of the served page, and logs "Walkthrough hidden: ..." on failure; the live button rendering is the positive validation signal, and its absence plus a warn names the reason. (F-1850)
-- Hash-mismatch triage needs a live-page control. Running the same check against the live page separates the fixwave-caused mismatches from pre-existing ones. Always run the control before attributing a mismatch to the fixwave. (F-1912)
-- A height claim must name the element it measures. (F-1913)
-- A count baseline must state whether the walkthrough bar is present. (F-1914)
-- A geometry flag over multi-line SVG text needs the screenshot before it becomes a finding. (F-1922)
-- A toggle probe must name the toggle's actual target. (F-1923)
-- A 390 px equation wrap on a fixwave page is settled by the live-vs-fixed eq-line diff, not by re-rendering live. (F-1924)
-- Runtime-generated readouts need boundary-value exercise. Exercise demo readouts at their minimum value, not only at rest and max. (F-1925)
-- A fixwave's inline CSS can be silently overridden by a player-injected rule the builder never sees in the file. Conversion reviews must measure the computed style of converted elements in the render, not just confirm the added rules exist in source; build reports should name the effective rendered size. (F-1930)
-- A control inventory must record the measurement that proves a no-op is correct (rest state before the click). (F-1935)
-- A probe comparing a rendered trail against a full-run helper must truncate the helper to the current completed count. (F-1936)
-- Visible-at-rest counts undercount eq-why labels on stepped pages; a label count must state the state it was taken in. (F-1938)
-- A serve dir's shared JS must be fetched live (or from a fresh worktree), never copied from the stale site tree; any expected console line that depends on shared scaffolding must be checked against the staged tree's loader, not assumed from the live site. (F-1939)
-- When a brief asserts a console string, the probe that loads the emitting script directly settles whether the mechanism works, even when the staged loader is stale. (F-1940)
-- Verify stepped-card math on the active step, never from the at-rest hidden DOM (hidden KaTeX innerText looks raw). (F-1941)
-- A single-script click failure that contradicts its own DOM polls is a harness intermittency, not a page defect; re-prove with an independent script shape before calling it a finding. (F-1944)
-- Layout and spacing measurements require typeset math via the pinned KaTeX cache route; a 0-KaTeX render produces spacing artifacts that read as findings. (F-1945)
-- Label removal shortens explanation blocks via reflow even when the gap above the first part is pixel-identical; measure block height, not only the gap, before calling a conversion layout-neutral. (F-1946)
-- On a fingerprint-mismatched staging copy, the walkthrough-bar text is the one expected visible-text delta; a rendered diff that does not account for it exactly cannot prove "nothing else changed". (F-1952)
-- A serve dir is a snapshot; before the push, re-check the shared files against live, because a concurrent push moves them. (F-1953)
-- An F-1694 "line N" count needs its boundary rule stated as well as its case rule; a substring probe counts "line 7" inside "baseline 7" across a text-node join, while the word-boundary count is 0. (F-1954)
-- A brief instruction to copy a shared JS file from the stale site tree recreates the stale-shared-JS artifact even when another shared script is fetched live; fetch-live must cover every shared script in the serve dir with no brief carve-outs. (F-1955)
-- An exclusion class in a counting rule does not settle whether the excluded instance violates a different rule; when excluded hits match another rule's ban, name the tension for a ruling instead of letting the exclusion silently pass them. (F-1956)
-- A conversion changes rendered part prose size by pattern; the render check should measure part prose size against the live base and name the rule that sets it, so the size change is a recorded pattern consequence. (F-1957)
-- A kept old-form div inside a converted card inherits a size step the page CSS does not show; measure computed sizes with the player loaded and name the step in the build report. (F-1959)
-- The shared-file re-check belongs in the round as well as before the push, and drift in other pages' registry entries does not invalidate the round. (F-1960)
-- State header state and bar state separately in every render counted; the visible delta on a fingerprint-mismatched staging copy is the whole player header block while the bar element is absent in both variants until clicked. (F-1963)
-- Measure the rendered text gap against the live seam before calling a conversion separation-free. (F-1964)
-- A class-conversion mirror audit must enumerate every selector mentioning the old class and measure child computed sizes too; prose-size check alone passes while inline-math size splits because a sibling selector sat outside the mirror set. (F-1965)
-- A just-pushed page's walkthrough bar can be absent until the cached tutorial-nav.js/player expires, because the page loads tutorial-nav.js with no cache-buster on the nav itself, so a cached nav loads the previous player file and the bar hides; Ctrl+Shift+R may not bypass cache in that browser at all, so reload and wait for cache expiry before reporting a failure, and a neighboring already-pushed page showing its bar is the diagnostic that the cached player is the cause. (F-1966)
-- A brief naming an expected console warning needs a complete serve directory containing every file the player fetches, with the sidecar explicitly on that checklist, or the warning text becomes racy evidence. (F-1968)
-- Bar checks must enumerate the player's actual runtime selectors, not guessed class substrings. (F-1969)
-- A live-base staging copy served under a filename the registry does not key shows neither bar nor warning, so it cannot serve as the bar-shows control; the fingerprint proof that works is warning present on the fixed copy plus registry entry byte-identical serve vs live. (F-1971)
-- Fixed versus live visible-text diffs must state filename basis and separate registry chrome from page content, because the serve filename determines registry-driven header chrome. (F-1974)
-- Seam rewords need a phone-width wrap read at 360 as well as 390, since added symbols move break points. (F-1976)
-- A selector change with no reachable converted element still needs the stepping proof, because reachability is a claim about call sites, not about the selector. (F-1978)
-- On an all-static page the seam gap is one number, and reporting it as a range would hide a single deviating seam. (F-1979)
-- Briefs should state drops and parts as separate counts, and label verification on an accordion page must snapshot per drop, since opening one drop hides the other trios and a single all-open state does not exist. (F-1981)
-- When a mid-round push of another page drifts the shared player/nav, the round stands if the drift is confined to other pages' registry entries and this page's entry is byte-identical, but the push must refresh shared scripts or it regresses the other page. (F-1982)
-- Attribute-value text checks count per value, never over a concatenation, because joins create word boundaries that do not exist on the page. (F-1985)
-- On a doubly mismatched hidden page, the player's two fingerprint gates race, so warning wording can vary while the bar stays absent. Briefs expect either warning and judge on bar absence plus at least one hidden warning, not one exact string. (F-1986)
-- A page whose equation CSS sits in a body style element can defeat the player's injected `.eq-why-part` font-size rule when the conversion mirror rule carries `font-size`. Measure computed part size in the render with the player loaded, and omit `font-size` from the mirror rule so the player rule governs. (F-1988)
-- Every substring count names its scope, such as visible text, raw whole file, or text-only, alongside the boundary and case rules. A substring count without its scope is not reproducible. (F-1997)
-- Size verification separates prose, var math, and non-var math instead of reporting one aggregate math size. (F-2002)
-- A cold round on a narrow fixwave surfaces adjacent pre-existing defects as named open items, neither fixing them out of scope nor blocking the scoped change. (F-2004)
-- The mirror audit enumerates card-scoped selectors mentioning the old class, not only the base and active rules. A stepped card whose why is always display block inside a hiding wrap needs its own mirror rule beyond the standard two. (F-2010)
-- A recurring non-blocking item that every round re-measures is a shared-mechanism decision waiting for a ruling, not a per-page note. (F-2011)
-- Fresh pointer counts name their delta against live and its cause, because a reword can change pointer counts as a side effect. (F-2014)
-- Lazy images are scrolled into view before a broken-image verdict. (F-2015)
-- A conversion audit checks page JS selectors for every attribute the conversion adds, not only the old class and data-eqline, because an attribute name can already belong to another mechanism on the same page. (F-2017)
-- KaTeX count deltas from rewords name their cause, as pointer counts do. (F-2019)
-- A conversion mirror audit enumerates child and descendant selectors mentioning the old class, not only rules styling the div itself, and judges math size by ratio against the new prose size, not absolute pixels against live. (F-2020)
-- A label-removal raw check also greps the bare label words, and comments describing removed structure are part of the removal scope. (F-2021)
-- Verify a card-scoped selector matches an element on the page before mirroring it. A selector in shared CSS is not evidence the mechanism exists on that page. (F-2022)
-- A page-local mirror left behind after a shared-mechanism fix is named as a split risk, not left as a silent duplicate. (F-2023)
-- When shared-script drift checks disagree inside one round because a concurrent push landed mid-round, the consolidation records which reviewer saw which state rather than averaging. (F-2079)
-- Check a control's effect at its own target, not only a shared readout. (F-1918)
-- Judge a grid nav panel by geometry, not display. (F-1919)
-- An SVG-overlap sweep needs a line-box tolerance floor. (F-1920)
-- KaTeX at-rest counts undercount on pages with stage math in JS strings; reconcile against per-stage counts and the live-base delta. (F-1921)
-- A count decomposition must reproduce from the raw source. When a count moves between rounds, the decomposition explaining it is part of the count. (F-1907)
-- A count's case rule must be applied to the hit's actual case, not inferred from the case-insensitive total. (F-1908)
-- Measure interactive tool height at every step, not only at rest. Accumulating rounds plus an equation card inside the demo break phone fit at later steps even when rest height looks close. (F-2131)
-- Every slider value, including the smallest, needs a landing answer. A value with no outcome is a defect. (F-2136)
-- Check slider rows at 360 px as well as 390 px. A row can cross its card border at 360 while passing at 390. (F-2137)
-- When the sandbox browser cannot reach the live origin, live verification splits into byte identity by curl md5, render of those exact bytes at phone width after reload, and third-party asset reachability by curl. Name which part each check proves. (F-2144)
-- Measure tool height in prefixed readout variants too, not only plain steps. (F-2151)
-- Rendered visible text scan for backslash commands, excluding hidden KaTeX annotations, belongs in every verification pass. (F-2152)
-- Dimming future content is a contrast defect when the pipeline shape is the teaching. Hide future steps or keep them legible, with measured contrast at phone width. (F-2154)
-- Legend symbols are diffed mechanically against display symbols. (F-2158)
-- Claims about weights and monotonicity are tested at every grade and slider value, including domain ends, and bar semantics checked against the caption at every value. (F-2159)
-- KaTeX counts wait for the katex selector. Network idle can race typesetting and read zero. (F-2162)
-- Regex glyph extraction truncates nested-brace glyphs. Glyph diffs need a balanced-brace parser. (F-2163)
-- Equation fit at 360 px is its own gate, leaf glyph excess plus scroll excess. Page overflow zero proves nothing. (F-2164)
-- Each code block needs scrollWidth against clientWidth at phone widths. Page overflow zero hides scroll behind a code block's own scroll. (F-2179)
-- Verify display markup first hand after scripted notation edits. A silent no-land leaves prose describing a different equation than shown. (F-2184)
-- Tool result visibility is geometry checked at every step: bar height and background included. A zero-height fill is an invisible result. (F-2187)
-- Chrome parity includes contrast and scroll hints, not only head assets. Shared tab contrast can fail every page while page tools pass. (F-2189)
-- Legend diff is mechanical: display symbols against legend per card. (F-2203)
-- Screenshot reading catches a figure label sitting on a box border that geometry checks miss. (F-2206)
-- A short-wait screenshot of a staggered figure reads as an empty-figure defect. Settle time covers node count times stagger gap before judging. (F-2207)
-- A what-goes-wrong table can hide inside a figure element with a figure caption. Table sweeps search table markup, not section headings. (F-2208)
-- Shared chrome contrast fixes land in the shared mechanism, site.css with winning specificity, verified on a canonical page, never repeated in inline page CSS across pages. (F-2212)
-- ID specificity can defeat stepped-card hiding. Verify rendered card height at every step. (F-2231)
-- Highlight.js present is the live condition. Sandbox CDN failure hides code band misalignment, so probes route local highlight.js copies. (F-2232)
-- A podcast registry entry is a promise the audio exists. Census registry audio URLs live before any page round, because a dead podcast button at the top of a tutorial outranks page defects. (F-2250)
-- Toggle verification measures panel geometry in both states, never aria-expanded alone. Aria can flip in perfect sync with a dead control. (F-2251)
-- Anchor spot checks that find any broken cross-page anchor trigger a full anchor sweep for the batch. The break rate in a sample estimates the page set. (F-2252)
-- Wrap findings state where the break falls, at an operator or mid-term, with the screenshot, so adjudication is a measurement not a vote. (F-2253)
-- Sibling pages are diffed for shared component metrics, code font included, since inline CSS drifts per page. (F-2254)
-- Review briefs name what the manifest paragraphId check covers. (F-2289)
-- Legend diffs include operators, not only symbols. An operator shown in the display and missing from the legend is the same defect as a missing symbol. (F-2295)
-- Legend diffs run both directions. A legend entry with no matching glyph in the display is a phantom entry and fails, same as a display glyph missing from the legend. (F-2310)
-- Code phone fit is judged by character count per line, not scrollWidth alone. A code block can report no scroll excess while lines still clip at phone width, so count characters per line against the safe measure. (F-2311)
-- Figure ids are censused against caption order. An id that disagrees with its caption number fails, and inbound links to the id are checked before any id is renumbered. (F-2312)
-- A list named or promised on a page is checked for existence in the rendered DOM. A phantom list, present in prose or source intent but absent rendered, fails; existence is proven rendered, never assumed from the text around it. (F-2342)
-- Any object the prose describes is checked for existence in the rendered page. A described object absent rendered fails, whatever kind of object it is; the check is not limited to lists, legends, or captions. (F-2356)
-- Removing a table triggers a dangling reference sweep over the rendered text. Every rendered mention of the removed table, its rows, or its columns is found and removed or rewritten; source-only search misses references the rendered page still shows. (F-2357)
-- A rebuilt stepped equation is verified rendered at phone width at every step. Raw TeX and right-edge clipping in a later step are invisible in source and at rest, so each step state is rendered and read before the rebuild is called fixed. (F-2358)
-- Review briefs state page provenance and stage a review copy with its assets; a reviewer halting on a flagged tree reports NOT AUDITED, never a static pass, and the staged copy is the route to a rendered review. (F-2380)
-
-The coordinator checks controls 3, 4, 5 and 6 in the round note: if a Student report carries no first-use list, no quoted teaching sentences, or no first-lost point, the round is incomplete for the Student. The same honesty controls apply, in weaker form, to the other personas: each persona's brief names what it does not know, and a finding outside the persona's remit (the Graphic Designer ruling on a claim's truth, the Research Scientist ruling on a layout) is sent back to the persona that owns it.
-
-The other personas' sources: the Research Scientist may check the cited sources and the library docs; that is their job. The Teacher may consult the tutorial-writing skill to understand why a rule exists. The Software Engineer may read the page's code. The Graphic Designer and Structural Reviewer read only the rendered page. Plain English reads only the words. No persona reads another reviewer's findings, and no persona reads the builder's notes.
-
-### Persona feedback loop
-
-After each tutorial's reviews, the coordinator writes a "what the personas found" note and saves it with the round note. The note lists the recurring findings across personas, any new failure class a persona caught that no pattern covers, and any role card that proved unusable as briefed. This step is named and cannot be skipped: the round note records the feedback note's path, and a round is incomplete without it. Recurring findings become new gates, patterns, or checklist items in the plan and skills through the normal plan-update process (plan first, the parent reviews, docs updated in the same pass; a new pattern follows the correction protocol in the cold-agent brief). A card that proves unusable is fixed in this skill before the system is used again; the findings from the round stand regardless, because a finding is evidence-based.
-
-### Finding format and disagreements
-
-Every finding cites page, pattern ID, persona, and the rendered evidence (quoted visible text, screenshot file, or measured value), leading with its persona, written in plain English, read aloud, with no label-and-colon lead-in and no em dash. A threshold that accepts a finding must define every term in the rule that decides whether the finding passes. Cite the pattern the defect actually matches. A numbering-order defect at first use is P79, not P12, which governs references that do not name the thing. A finding without a persona is not a finding, and the coordinator sends it back. Findings are not weighed by persona. A FAIL from any persona blocks the round, and a withheld thumbs up sends the page back. Disagreements between personas settle in this order: first, a direct probe that measures the disputed thing, never by votes, and the coordinator runs the probe; second, if no probe can settle it, each persona is the authority in its own domain (the Student governs comprehensibility, the Teacher governs teaching order, the Research Scientist governs correctness, the Graphic Designer governs legibility, Plain English governs wording, the Structural Reviewer governs page shape, the Software Engineer governs function); third, a cross-domain dispute that survives both is recorded open with both positions stated, and the parent decides, Ramin if the parent cannot. It is never silently dropped.
-
-Plain English is a persona of its own AND a lens every persona applies. As a persona it reads only the words. As a lens, every finding from every persona must be written in plain English. The lens governs how findings are written. The persona governs what is checked. P92 is a shared boundary, not owned by any persona: the Student must not demand definitions of basic widely-known terms (Ramin's example GPU), and Plain English must not flag basic terms as jargon. A finding that demands a definition of a basic term is sent back.
-
-The pattern-to-persona primary mapping lives in convergence-patterns.md, appendix A. A pattern not listed there is owned by the persona whose domain it falls in; the coordinator decides the owner and records it in the round note.
 
 ## Available connectors
 

@@ -18,7 +18,7 @@
     "ddpg.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/ddpg-walkthrough.mp3?v=06fbe332", "sidecar": "podcasts/ddpg-walkthrough-sidecar.json?v=06fbe332", "script": "podcasts/ddpg-walkthrough-script.json?v=06fbe332", "version": "06fbe332", "fingerprint": "bf73851ffb47de4e26f34a20111bbebc2f7c2cd8368faf65ab227dc6b1e1d137", "formatVersion": 1, "totalSecs": 2944},
     "double-dqn.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/double-dqn-walkthrough.mp3?v=b1118114", "sidecar": "podcasts/double-dqn-walkthrough-sidecar.json?v=b1118114", "script": "podcasts/double-dqn-walkthrough-script.json?v=b1118114", "version": "b1118114", "fingerprint": "6b940afe068035a8bef3c303226c11bfee977262443458210210d61b13f9c5e3", "formatVersion": 1, "totalSecs": 2331},
     "dpo.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/dpo-walkthrough.mp3?v=719471ab", "sidecar": "podcasts/dpo-walkthrough-sidecar.json?v=719471ab", "script": "podcasts/dpo-walkthrough-script.json?v=719471ab", "version": "719471ab", "fingerprint": "6904f013c028f5f175df7e2404997bbcea1852dce544c55f0883c09e281530fa", "formatVersion": 1, "totalSecs": 2285},
-    "dqn.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/dqn-walkthrough.mp3?v=d060d8d4", "sidecar": "podcasts/dqn-walkthrough-sidecar.json?v=d060d8d4", "script": "podcasts/dqn-walkthrough-script.json?v=d060d8d4", "version": "d060d8d4", "fingerprint": "0be25715edf3817ba181c1f838b680af33ea78c4f130bd36ed2698e8b8262a15", "formatVersion": 1, "totalSecs": 2767},
+    "dqn.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/dqn-walkthrough.mp3?v=897a6d48", "sidecar": "podcasts/dqn-walkthrough-sidecar.json?v=897a6d48", "script": "podcasts/dqn-walkthrough-script.json?v=897a6d48", "version": "897a6d48", "fingerprint": "9d2030f01c1b11a89fb5b9210e4fe9406f28a6a5d23b2f1d3b06ce18d92ef91d", "formatVersion": 1, "totalSecs": 2767},
     "dreamer.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/dreamer-walkthrough.mp3?v=28c93b58", "sidecar": "podcasts/dreamer-walkthrough-sidecar.json?v=28c93b58", "script": "podcasts/dreamer-walkthrough-script.json?v=28c93b58", "version": "28c93b58", "fingerprint": "4d0d5f32ac13d99da5475a47deeee9553e6cfc29adacc54b7b41a4780c3a1b58", "formatVersion": 1, "totalSecs": 3184},
     "dueling-dqn.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/dueling-dqn-walkthrough.mp3?v=cce33544", "sidecar": "podcasts/dueling-dqn-walkthrough-sidecar.json?v=cce33544", "script": "podcasts/dueling-dqn-walkthrough-script.json?v=cce33544", "version": "cce33544", "fingerprint": "8da8d83745fdd42311a57048bd8b3bbdb4cb1997fd37ac81fd5c548d86cc7b6e", "formatVersion": 1, "totalSecs": 2208},
     "dyna.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/dyna-walkthrough.mp3?v=1284c0e2", "sidecar": "podcasts/dyna-walkthrough-sidecar.json?v=1284c0e2", "script": "podcasts/dyna-walkthrough-script.json?v=1284c0e2", "version": "1284c0e2", "fingerprint": "065d4b03c4836e030187a951be54a75df0417af4264ae5cf9a8d6853e318be4d", "formatVersion": 1, "totalSecs": 2348},
@@ -2001,10 +2001,16 @@
   function unitForElement(el, kind, section, ordinal) {
     if (!el) return null;
     for (var i = 0; i < state.units.length; i++) if (state.units[i].el === el) return state.units[i];
+    if (!state.refUnitsByEl) state.refUnitsByEl = new WeakMap();
+    var byEl = state.refUnitsByEl.get(el);
+    if (byEl && byEl.kind === (kind || '')) return byEl;
     var key = (kind || '') + '|' + el.tagName + '|' + (el.className || '') + '|' + section + '|' + ordinal;
-    if (state.refUnits[key]) return state.refUnits[key];
+    var cached = state.refUnits[key];
+    if (cached && cached.el === el) return cached;
     var unit = { id: 'ref-' + (kind || 'unit') + '-' + section + '-' + ordinal, kind: kind || '', section: section, ordinal: ordinal, el: el, domId: el.id || null };
-    state.refUnits[key] = unit;
+    if (cached) unit.id += '-' + (state.refUnitSeq = (state.refUnitSeq || 0) + 1);
+    else state.refUnits[key] = unit;
+    state.refUnitsByEl.set(el, unit);
     return unit;
   }
 
@@ -2014,6 +2020,28 @@
      other unit carries {class, section, ordinal}. This is the fallback
      for units that carry no domId; the domId lookup in resolveSegment
      still runs first. */
+
+  /* The .eq-line elements of one logical equation line. A long line is
+     split into visual fragments that share one data-eqline value, so
+     line N is the Nth distinct data-eqline value in the card, never
+     lines[N - 1] over the fragments: that lands line 2 on the second
+     fragment of line 1 whenever line 1 wraps. A card whose lines carry
+     no data-eqline keeps the plain index. */
+  function eqLineFragments(cardEl, lineNo) {
+    var lines = cardEl.querySelectorAll('.eq-line');
+    var groups = [], seen = {};
+    for (var i = 0; i < lines.length; i++) {
+      var v = lines[i].getAttribute('data-eqline');
+      if (v === null || v === '') continue;
+      if (!seen[v]) { seen[v] = []; groups.push(seen[v]); }
+      seen[v].push(lines[i]);
+    }
+    var group = groups[Number(lineNo) - 1];
+    if (group && group.length) return group;
+    var single = lines[Number(lineNo) - 1];
+    return single ? [single] : [];
+  }
+
   function resolveElementRef(seg) {
     var ref = seg.elementRef;
     if (!ref) return null;
@@ -2026,7 +2054,18 @@
     if (ref.card && ref.equation && typeof ref.term !== 'undefined') {
       var tcard = document.getElementById(ref.card);
       if (!tcard) return null;
-      var span = tcard.querySelector('[data-k="' + ref.term + '"]');
+      var span = null;
+      /* The same term key can occur on several lines of one card
+         (phi prime on line 1 and line 5): a reference that names its
+         line resolves inside that line's fragments first, never to
+         the first occurrence in the card. */
+      if (typeof ref.line !== 'undefined') {
+        var termFragments = eqLineFragments(tcard, ref.line);
+        for (var tf = 0; tf < termFragments.length && !span; tf++) {
+          span = termFragments[tf].querySelector('[data-k="' + ref.term + '"]');
+        }
+      }
+      if (!span) span = tcard.querySelector('[data-k="' + ref.term + '"]');
       if (!span) return null;
       var tunit = unitForElement(span, 'term', seg.sectionIndex, ref.term);
       tunit.cardDomId = ref.card;
@@ -2063,10 +2102,9 @@
     if (ref.card && typeof ref.line !== 'undefined') {
       var card = document.getElementById(ref.card);
       if (!card) return null;
-      var lines = card.querySelectorAll('.eq-line');
-      var lineEl = lines[Number(ref.line) - 1];
-      if (!lineEl) return null;
-      return unitForElement(lineEl, 'equation', seg.sectionIndex, ref.line);
+      var fragments = eqLineFragments(card, ref.line);
+      if (!fragments.length) return null;
+      return unitForElement(fragments[0], 'equation', seg.sectionIndex, ref.line);
     }
     if (ref.class && typeof ref.section !== 'undefined' && typeof ref.ordinal !== 'undefined') {
       var els = document.getElementsByClassName(ref.class);
@@ -2283,7 +2321,10 @@
       if (!cardEl) return null;
       var ref = seg.elementRef || {};
       var lines = cardEl.querySelectorAll('.eq-line');
-      if (typeof ref.line !== 'undefined' && lines[Number(ref.line) - 1]) return lineUnit(cardEl, lines[Number(ref.line) - 1]);
+      if (typeof ref.line !== 'undefined') {
+        var fragments = eqLineFragments(cardEl, ref.line);
+        if (fragments.length) return lineUnit(cardEl, fragments[0]);
+      }
       if (ref.equation) {
         for (var i = 0; i < lines.length; i++) {
           if (lines[i].getAttribute('data-equation') === ref.equation) return lineUnit(cardEl, lines[i]);
@@ -3901,16 +3942,29 @@
        no term span, so no single term can be painted without
        guessing. The line being walked carries the background, and
        it clears when the narration leaves the term walk. */
-    var termLine = null;
+    var termLines = [];
     if (!eqt && seg && seg.kind === 'term' && unit && unit.el &&
         unit.el.classList && unit.el.classList.contains('eq-line')) {
-      termLine = unit.el;
+      var lineCard = unit.el;
+      while (lineCard && !(lineCard.classList && lineCard.classList.contains('eq-card'))) {
+        lineCard = lineCard.parentNode;
+      }
+      var lineValue = unit.el.getAttribute('data-eqline');
+      if (lineCard && lineValue !== null && lineValue !== '') {
+        var cardLines = lineCard.querySelectorAll('.eq-line');
+        for (var li = 0; li < cardLines.length; li++) {
+          if (cardLines[li].getAttribute('data-eqline') === lineValue) termLines.push(cardLines[li]);
+        }
+      }
+      if (!termLines.length) termLines = [unit.el];
     }
-    if (state.activeTermLine && state.activeTermLine !== termLine) {
-      state.activeTermLine.classList.remove('wt-term-line');
+    var oldTermLines = state.activeTermLines || [];
+    for (var oi = 0; oi < oldTermLines.length; oi++) {
+      if (termLines.indexOf(oldTermLines[oi]) < 0) oldTermLines[oi].classList.remove('wt-term-line');
     }
-    state.activeTermLine = termLine;
-    if (termLine) termLine.classList.add('wt-term-line');
+    state.activeTermLines = termLines;
+    state.activeTermLine = termLines.length ? termLines[0] : null;
+    for (var ni = 0; ni < termLines.length; ni++) termLines[ni].classList.add('wt-term-line');
   }
 
   /* Group-talk (plan 3.1): the segment talks about all the lines of
@@ -4008,7 +4062,10 @@
           if (exactComma[e2].sentence === pick.sentence && exactComma[e2].comma === puncts[c].commaNo) { ct = exactComma[e2].t; break; }
         }
       }
-      if (ct === null || typeof ct !== 'number') ct = pick.t + (puncts[c].offset / sentText.length) * (nextT - pick.t);
+      if (ct === null || typeof ct !== 'number') {
+        if (exactPunct) continue;
+        ct = pick.t + (puncts[c].offset / sentText.length) * (nextT - pick.t);
+      }
       if (ct <= tIn) best = { ordinal: c + 1, offset: puncts[c].offset };
     }
     if (!best) return null;
@@ -4123,6 +4180,18 @@
     var tIn = t - seg.startSeconds;
     var dur = seg.durationSeconds || 0;
     if (dur <= 0) return null;
+    /* A segment far too short to read its whole scope (a check-in or an
+       intuition lead-in sharing a tall eq-why block with the mathematics
+       segment) does not read the scope: interpolating every sentence
+       across its few seconds races the marker through the block far
+       faster than the audio. Park on the first sentence instead. The
+       scope reads at roughly 15 characters a second; a segment under
+       45 percent of that reading time cannot be reading it whole. */
+    if (steps.length > 1 && dur < 0.45 * (total / 15)) {
+      var firstRange = sentenceRangeFor(steps[0].el, steps[0].sentence);
+      if (!firstRange) return null;
+      return { unit: { kind: 'sentence', el: steps[0].el, range: firstRange, section: seg.sectionIndex, ordinal: 1 }, idx: 0 };
+    }
     var pick = -1;
     for (var s = 0; s < steps.length; s++) {
       if (steps[s].frac * dur <= tIn) pick = s;
@@ -4219,7 +4288,14 @@
         cardEl = n;
       }
       if (!cardEl) return { keep: true };
-      var span = cardEl.querySelector('[data-k="' + pick.term + '"]');
+      var span = null;
+      if (seg.elementRef && typeof seg.elementRef.line !== 'undefined') {
+        var anchorFragments = eqLineFragments(cardEl, seg.elementRef.line);
+        for (var af = 0; af < anchorFragments.length && !span; af++) {
+          span = anchorFragments[af].querySelector('[data-k="' + pick.term + '"]');
+        }
+      }
+      if (!span) span = cardEl.querySelector('[data-k="' + pick.term + '"]');
       if (!span) return { keep: true };
       return { unit: unitForElement(span, 'term', seg.sectionIndex, pick.term), idx: idx };
     }
@@ -4239,10 +4315,9 @@
         lcard = ln;
       }
       if (!lcard) return { keep: true };
-      var lines = lcard.querySelectorAll('.eq-line');
-      var lineEl = lines[Number(pick.line) - 1];
-      if (!lineEl) return { keep: true };
-      return { unit: unitForElement(lineEl, 'equation', seg.sectionIndex, pick.line), idx: idx };
+      var fragments = eqLineFragments(lcard, pick.line);
+      if (!fragments.length) return { keep: true };
+      return { unit: unitForElement(fragments[0], 'equation', seg.sectionIndex, pick.line), idx: idx };
     }
     if (seg.sentenceAnchors) {
       /* A sentence or word anchor names a sentence (1-based,
@@ -6221,6 +6296,10 @@
     state.transcriptPanel = null;
     stopTool();
     if (state.activeEqt) { state.activeEqt.classList.remove('eqt-active'); state.activeEqt = null; }
+    if (state.activeTermLines) {
+      for (var tli = 0; tli < state.activeTermLines.length; tli++) state.activeTermLines[tli].classList.remove('wt-term-line');
+      state.activeTermLines = null;
+    }
     if (state.activeTermLine) { state.activeTermLine.classList.remove('wt-term-line'); state.activeTermLine = null; }
     if (state.rafId) { cancelAnimationFrame(state.rafId); state.rafId = 0; }
     if (state.scrollTimer) { clearTimeout(state.scrollTimer); state.scrollTimer = 0; }

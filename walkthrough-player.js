@@ -21,12 +21,12 @@
     "dqn.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/dqn-walkthrough.mp3?v=d060d8d4", "sidecar": "podcasts/dqn-walkthrough-sidecar.json?v=d060d8d4", "script": "podcasts/dqn-walkthrough-script.json?v=d060d8d4", "version": "d060d8d4", "fingerprint": "0be25715edf3817ba181c1f838b680af33ea78c4f130bd36ed2698e8b8262a15", "formatVersion": 1, "totalSecs": 2767},
     "dreamer.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/dreamer-walkthrough.mp3?v=28c93b58", "sidecar": "podcasts/dreamer-walkthrough-sidecar.json?v=28c93b58", "script": "podcasts/dreamer-walkthrough-script.json?v=28c93b58", "version": "28c93b58", "fingerprint": "4d0d5f32ac13d99da5475a47deeee9553e6cfc29adacc54b7b41a4780c3a1b58", "formatVersion": 1, "totalSecs": 3184},
     "dueling-dqn.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/dueling-dqn-walkthrough.mp3?v=cce33544", "sidecar": "podcasts/dueling-dqn-walkthrough-sidecar.json?v=cce33544", "script": "podcasts/dueling-dqn-walkthrough-script.json?v=cce33544", "version": "cce33544", "fingerprint": "8da8d83745fdd42311a57048bd8b3bbdb4cb1997fd37ac81fd5c548d86cc7b6e", "formatVersion": 1, "totalSecs": 2208},
-    "dyna.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/dyna-walkthrough.mp3?v=0cd82ed0", "sidecar": "podcasts/dyna-walkthrough-sidecar.json?v=0cd82ed0", "script": "podcasts/dyna-walkthrough-script.json?v=0cd82ed0", "version": "0cd82ed0", "fingerprint": "065d4b03c4836e030187a951be54a75df0417af4264ae5cf9a8d6853e318be4d", "formatVersion": 1, "totalSecs": 2348},
+    "dyna.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/dyna-walkthrough.mp3?v=1284c0e2", "sidecar": "podcasts/dyna-walkthrough-sidecar.json?v=1284c0e2", "script": "podcasts/dyna-walkthrough-script.json?v=1284c0e2", "version": "1284c0e2", "fingerprint": "065d4b03c4836e030187a951be54a75df0417af4264ae5cf9a8d6853e318be4d", "formatVersion": 1, "totalSecs": 2348},
     "grpo.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/grpo-walkthrough.mp3?v=a0205964", "sidecar": "podcasts/grpo-walkthrough-sidecar.json?v=a0205964", "script": "podcasts/grpo-walkthrough-script.json?v=a0205964", "version": "a0205964", "fingerprint": "76672226f539acbbc93260a150e1db4100652634f89b0c18516d2545b658021a", "formatVersion": 1, "totalSecs": 3371},
     "multi-agent-rl.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/multi-agent-rl-walkthrough.mp3?v=eec48297", "sidecar": "podcasts/multi-agent-rl-walkthrough-sidecar.json?v=eec48297", "script": "podcasts/multi-agent-rl-walkthrough-script.json?v=eec48297", "version": "eec48297", "fingerprint": "9262b6196a4af53135e1b17f9a29f3119af335aa9a06727917304b17ae13b053", "formatVersion": 1, "totalSecs": 4243},
     "ppo.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/ppo-walkthrough.mp3?v=c5659609", "sidecar": "podcasts/ppo-walkthrough-sidecar.json?v=c5659609", "script": "podcasts/ppo-walkthrough-script.json?v=c5659609", "version": "c5659609", "fingerprint": "b78485505c7c26a09ed0f41bfd02794de98d0e115eab3ca0c40b38cb1691bdd2", "formatVersion": 1, "totalSecs": 3180},
     "q-learning.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/q-learning-walkthrough.mp3?v=4ce800ac", "sidecar": "podcasts/q-learning-walkthrough-sidecar.json?v=4ce800ac", "script": "podcasts/q-learning-walkthrough-script.json?v=4ce800ac", "version": "4ce800ac", "fingerprint": "4f2ca1d3fed39aefca305cc335f215cf2b8f81b986a6e5f1d4e28f560a2b5f14", "formatVersion": 1, "totalSecs": 3168},
-    "reinforce.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/reinforce-walkthrough.mp3?v=72ff2521", "sidecar": "podcasts/reinforce-walkthrough-sidecar.json?v=72ff2521", "script": "podcasts/reinforce-walkthrough-script.json?v=72ff2521", "version": "72ff2521", "fingerprint": "3b4e455efed84945c6188b06a5fb22154a151fb0534ac7e6e12d4107123dcffa", "formatVersion": 1, "totalSecs": 3619},
+    "reinforce.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/reinforce-walkthrough.mp3?v=4dfead9c", "sidecar": "podcasts/reinforce-walkthrough-sidecar.json?v=4dfead9c", "script": "podcasts/reinforce-walkthrough-script.json?v=4dfead9c", "version": "4dfead9c", "fingerprint": "3b4e455efed84945c6188b06a5fb22154a151fb0534ac7e6e12d4107123dcffa", "formatVersion": 1, "totalSecs": 3619},
     "reward-models.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/reward-models-walkthrough.mp3?v=578e4c3a", "sidecar": "podcasts/reward-models-walkthrough-sidecar.json?v=578e4c3a", "script": "podcasts/reward-models-walkthrough-script.json?v=578e4c3a", "version": "578e4c3a", "fingerprint": "c85632e5011937c0f3227cb20e8e6da27b8b45c440507247af367d11acadf090", "formatVersion": 1, "totalSecs": 1773},
     "rl-alignment.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/rl-alignment-walkthrough.mp3?v=3aee3f12", "sidecar": "podcasts/rl-alignment-walkthrough-sidecar.json?v=3aee3f12", "script": "podcasts/rl-alignment-walkthrough-script.json?v=3aee3f12", "version": "3aee3f12", "fingerprint": "d821a583efadce8bd6ece415e27925e2f7c475e109639cdd314701bcac503320", "formatVersion": 1, "totalSecs": 2064},
     "rl-continuous-actions.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/rl-continuous-actions-walkthrough.mp3?v=27f0fa50", "sidecar": "podcasts/rl-continuous-actions-walkthrough-sidecar.json?v=27f0fa50", "script": "podcasts/rl-continuous-actions-walkthrough-script.json?v=27f0fa50", "version": "27f0fa50", "fingerprint": "575c55d73c25c734bf0952e6f3789eb7ec840f58b011aaefbc8f42c950d98e6e", "formatVersion": 1, "totalSecs": 2239},
@@ -1861,6 +1861,29 @@
         map[pairs[i].unit.id].push(pairs[i].hash);
       }
       state.hashes = map;
+      /* Fingerprint inputs cached pre-hash may predate KaTeX
+         rendering; drop them so text matching re-reads rendered
+         text. Then the loud check: every segment-referenced
+         manifest hash must match an enumerated unit in its section,
+         or the builder and player fingerprint definitions disagree
+         and the marker would silently null. Name every such row. */
+      for (var ci = 0; ci < state.units.length; ci++) {
+        delete state.units[ci]._fpText;
+        delete state.units[ci]._fpWords;
+      }
+      var referenced = {};
+      var segs0 = state.sidecar.segments || [];
+      for (var si = 0; si < segs0.length; si++) {
+        if (segs0[si].paragraphId) referenced[segs0[si].paragraphId] = true;
+      }
+      for (var mi = 0; mi < manifest.length; mi++) {
+        var row = manifest[mi];
+        if (!referenced[row.id] || !row.hash) continue;
+        if (!searchByHash(typeof row.section === 'number' ? row.section : 0, row.hash, row.ordinal)) {
+          warnFpOnce('hash:' + row.id, 'segment-referenced manifest hash for ' + row.id +
+            ' matches no enumerated unit; builder and player fingerprint definitions disagree.');
+        }
+      }
       /* Resolution now prefers the hash, so a step list built before the
          hashes were ready (from id fallbacks) is stale; rebuild it on
          next use. */
@@ -1883,6 +1906,11 @@
           if (expected && unit.hash !== expected) {
             var fixed = searchByHash(entry && typeof entry.section === 'number' ? entry.section : seg.sectionIndex, expected, unit.ordinal);
             if (fixed) placeMarker(fixed);
+            /* Hash mismatch from builder/player fingerprint
+               disagreement: the resolved unit still matches the
+               manifest text, so keep the marker there instead of
+               clearing it for a reader paused at hash-ready. */
+            else if (entry && fpMatchesUnit(entry, unit, true)) placeMarker(unit);
             else clearMarker();
           }
         }
@@ -2104,6 +2132,104 @@
     return searchByHash(typeof entry.section === 'number' ? entry.section : seg.sectionIndex, entry.hash, entry.ordinal);
   }
 
+  /* Manifest text match, the shared fingerprint definition applied to
+     text instead of hash. The manifest fp is the first 64 characters
+     of the builder's fingerprint input for the paragraph. A builder
+     that hashed entity-encoded HTML (&#8220; for a curly quote, &lt;
+     for an angle bracket) produces a hash no decoded unit can match,
+     so the hash guard returned null and the marker vanished once
+     hashes were ready, and before hashes were ready the positional
+     id named the wrong paragraph after any enumeration shift. The
+     fp text, entity-decoded and normalized the same way, still
+     names the paragraph: a unit whose fingerprint input starts with
+     it is that paragraph, occurrence-aware by content. This is the
+     pre-hash resolution and the hash-mismatch fallback, generic for
+     every page. The builder must still hash decoded text with this
+     same fingerprintInput; a mismatch is warned loudly below, never
+     silently nulled. */
+  var fpWarned = {};
+  function warnFpOnce(key, msg) {
+    if (fpWarned[key]) return;
+    fpWarned[key] = true;
+    console.warn('Walkthrough: ' + msg);
+  }
+  function decodeEntities(text) {
+    var ta = document.createElement('textarea');
+    ta.innerHTML = text || '';
+    return ta.value;
+  }
+  function manifestFpText(entry) {
+    if (!entry || !entry.fp) return '';
+    /* Resolution runs every animation frame, so the decoded fp is
+       memoized on the manifest row: decoding creates a textarea,
+       and a section scan must not create one per unit per frame. */
+    if (typeof entry._fpDecoded === 'string') return entry._fpDecoded;
+    /* fp is truncated at 64 characters, possibly mid-entity: drop a
+       trailing partial entity before decoding, then compare on a
+       prefix short enough to survive the truncation. */
+    var fp = String(entry.fp).replace(/&[#a-zA-Z0-9]*$/, '');
+    entry._fpDecoded = normalizeText(decodeEntities(fp));
+    return entry._fpDecoded;
+  }
+  function unitFpText(u) {
+    if (typeof u._fpText === 'string') return u._fpText;
+    u._fpText = fingerprintInput(u.el, u.kind);
+    return u._fpText;
+  }
+  function fpMatchesUnit(entry, u, loose) {
+    var fp = manifestFpText(entry);
+    if (fp.length < 12) return false;
+    var text = unitFpText(u);
+    var n = Math.min(fp.length, 48);
+    if (text.slice(0, n) === fp.slice(0, n)) return true;
+    if (!loose) return false;
+    /* Builder variants drop inline variables the player keeps
+       ("a longer keeps" for "a longer K keeps", "An -step" for
+       "An n-step"): the fp words still appear in order at the
+       start of the unit text. Require every fp word, in order,
+       inside the opening stretch, so a shifted neighbour with
+       different words never matches. */
+    /* fp is a truncated prefix, so its last word may be cut in
+       half: drop it before matching. */
+    if (!entry._fpWords) {
+      entry._fpWords = fp.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+      entry._fpWords.pop();
+    }
+    var fpWords = entry._fpWords;
+    if (fpWords.length < 6) return false;
+    if (!u._fpWords) {
+      u._fpWords = text.slice(0, 220).toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+    }
+    var words = u._fpWords;
+    var wi = 0;
+    for (var i = 0; i < words.length && wi < fpWords.length; i++) {
+      if (words[i] === fpWords[wi]) wi++;
+    }
+    return wi === fpWords.length;
+  }
+  function resolveByManifestText(seg) {
+    if (!seg.paragraphId || !state.sidecar) return null;
+    var entry = manifestEntry(seg.paragraphId);
+    if (!entry || !entry.fp) return null;
+    var section = typeof entry.section === 'number' ? entry.section : seg.sectionIndex;
+    /* Exact prefix first; the loose word-order match only when no
+       unit matches exactly, so a neighbour sharing the opening
+       words never beats the paragraph itself. */
+    for (var pass = 0; pass < 2; pass++) {
+      var best = null;
+      var bestDist = Infinity;
+      for (var i = 0; i < state.units.length; i++) {
+        var u = state.units[i];
+        if (u.section !== section) continue;
+        if (!fpMatchesUnit(entry, u, pass === 1)) continue;
+        var d = Math.abs(u.ordinal - (entry.ordinal || 0));
+        if (d < bestDist) { bestDist = d; best = u; }
+      }
+      if (best) return best;
+    }
+    return null;
+  }
+
   /* F-1435 fallback for a term segment whose own reference does not
      name a rendered term span. Legacy sidecars carry three shapes:
      a proper {card, equation, term} reference, a {card, line}
@@ -2223,6 +2349,17 @@
          lookup below is the best effort, as before. */
       var byHash = resolveByParagraphHash(seg);
       if (byHash) return byHash;
+      if (!state.hashes) {
+        /* Pre-hash window: the positional id shifts whenever the
+           sidecar counts a paragraph this player enumerates
+           differently, and unlabeled eq-why ids collapse to one
+           shared worked id. The manifest fp text names the
+           paragraph by content, so it resolves occurrence-aware
+           before the hashes land, closing the window instead of
+           marking the wrong paragraph until they do. */
+        var byText = resolveByManifestText(seg);
+        if (byText) return byText;
+      }
       var byId = state.unitsById[seg.paragraphId];
       if (byId) {
         /* The hashes are ready, no unit's text matched, and the id
@@ -2235,6 +2372,23 @@
         if (state.hashes) {
           var entry = manifestEntry(seg.paragraphId);
           if (entry && entry.hash && byId.hash !== entry.hash) {
+            /* Builder/player fingerprint disagreement, for example a
+               manifest hash over entity-encoded HTML: the hash
+               search found nothing, but the manifest fp text still
+               names the paragraph. Resolve by text across the
+               section, exact prefix before loose word order, so a
+               loose match on the positional id unit never beats an
+               exact match elsewhere. Warn loudly; the sidecar
+               rebuild must hash decoded text with the shared
+               fingerprintInput. */
+            var byText2 = resolveByManifestText(seg);
+            if (byText2) {
+              warnFpOnce(seg.paragraphId, 'manifest hash for ' + seg.paragraphId +
+                ' matches no unit; resolved by manifest text. Rebuild the sidecar with decoded-text fingerprint hashes.');
+              return byText2;
+            }
+            warnFpOnce(seg.paragraphId, 'manifest hash and text for ' + seg.paragraphId +
+              ' match no unit; marker cannot resolve this paragraph.');
             if (seg.domId && !seg.domId_missing) {
               for (var d = 0; d < state.units.length; d++) {
                 if (state.units[d].domId === seg.domId) return state.units[d];
@@ -2245,6 +2399,11 @@
         }
         return byId;
       }
+      /* No unit carries this positional id (the -l<line> eq-why form
+         the player enumerates as the shared worked id): the manifest
+         text still names the paragraph in both hash states. */
+      var byText3 = resolveByManifestText(seg);
+      if (byText3) return byText3;
     }
     /* Term-walk and diagram-part segments carry no paragraphId, so
        they reach here. A diagram part resolves through the
@@ -2286,6 +2445,30 @@
     }
     if (kind === 'figure' || kind === 'equation' || kind === 'tool') {
       var list = byKind(kind);
+      if (kind === 'figure' && seg.element && seg.domId && seg.element !== seg.domId && !seg.domId_missing) {
+        /* domId and element name different figures: the element field
+           is the segment's named figure (the bar name already reads
+           its caption), so the marker belongs there, not on the
+           legacy domId figure. Tool segments keep domId priority:
+           there domId is the demo inside the element figure. */
+        var elFig = null;
+        for (var jf = 0; jf < state.units.length; jf++) {
+          var uf = state.units[jf];
+          if (uf.domId !== seg.element) continue;
+          if (uf.kind === 'figure') { elFig = uf; break; }
+          /* The named element can be enumerated under another kind,
+             a demo div as tool or a card as equation: it is still
+             the named element, ahead of a stale domId. */
+          if (!elFig && (uf.kind === 'tool' || uf.kind === 'equation' ||
+              uf.kind === 'figure-part')) elFig = uf;
+        }
+        if (elFig) {
+          warnFpOnce('fig:' + seg.domId + ':' + seg.element,
+            'figure segment domId ' + seg.domId + ' and element ' + seg.element +
+            ' disagree; marker follows element. Fix the sidecar data.');
+          return elFig;
+        }
+      }
       if (kind === 'equation') {
         /* An equation segment names a math line, not the card as a whole.
            The line itself carries no id on the page, so the segment names
@@ -2316,6 +2499,23 @@
           if (u1.domId === seg.domId &&
               (u1.kind === 'figure' || u1.kind === 'tool' ||
                u1.kind === 'equation' || u1.kind === 'figure-part')) return u1;
+        }
+      }
+      if ((!seg.domId || seg.domId_missing) && seg.element) {
+        /* The segment names its element and no domId: that element
+           is the target, not the ordinal fallback, which lands on a
+           neighbouring figure when the enumeration counts a demo
+           figure the sidecar does not. */
+        for (var je = 0; je < state.units.length; je++) {
+          var ue = state.units[je];
+          if (ue.domId !== seg.element) continue;
+          /* Same kind first-class; a figure segment may name an
+             element enumerated as tool, equation or figure-part,
+             but a tool or equation segment never resolves
+             cross-kind by element alone. */
+          if (ue.kind === kind) return ue;
+          if (kind === 'figure' && (ue.kind === 'tool' ||
+              ue.kind === 'equation' || ue.kind === 'figure-part')) return ue;
         }
       }
       /* A segment that carries no usable domId may carry an elementRef

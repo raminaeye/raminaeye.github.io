@@ -70,14 +70,14 @@
   /* Background music, Ramin 2026-11-27: user-selected, behind the
      narration to mask voice artifacts. Volume is a user control: the
      slider runs 0 to 100 and maps to volume 0 to 0.2, default 0.09,
-     always at default speed, loops, music-only mute. Setup
-     plays by default; the choice, the mute and the volume persist across
+     always at default speed, loops. Setup
+     plays by default; the choice and the volume persist across
      sessions like the speed. 2026-12-05, Ramin: about 10% lower,
      0.1 to 0.09 (0.1 times 0.9). Saved volumes from before this cut
      are scaled once at load, marked with r, and saved back, so a
      reload never scales again. */
   var MUSIC_VOLUME = 0.09;
-  var MUSIC_VOL_REV = 3;
+  var MUSIC_VOL_REV = 4;
   var MUSIC_VOLUME_MAX = 0.2;
   /* Ramin 2026-12-09: the nine tracks above Setup are gone; only the
      four he added 2026-12-08 remain (Setup, Baryon, Space, Momo). */
@@ -150,7 +150,6 @@
     'font:inherit;font-size:1rem;line-height:1.3;box-sizing:border-box}' +
     '.wt-bar button{font:inherit;cursor:pointer;background:#fff;color:#1f618d;border:1px solid #1f618d;border-radius:8px;padding:.35rem .6rem;min-height:36px;touch-action:manipulation}' +
     '.wt-bar button[disabled]{opacity:.5;cursor:default}' +
-    '.wt-bar button.wt-music-muted{opacity:.55}' +
     '.wt-bar button:focus-visible{outline:2px solid #1f618d;outline-offset:2px}' +
     '.wt-bar-main{display:flex;flex-wrap:nowrap;gap:.4rem .6rem;align-items:center;min-width:0}' +
     '.wt-bar-main button{flex:none}' +
@@ -282,16 +281,19 @@
     if (vol < 0) vol = 0;
     if (vol > MUSIC_VOLUME_MAX) vol = MUSIC_VOLUME_MAX;
     var migrated = trackMigrated || !!(m && m.r !== MUSIC_VOL_REV);
-    if (m && typeof m.v === 'number' && !isNaN(m.v) && m.r !== 2 && m.r !== MUSIC_VOL_REV) {
+    if (m && typeof m.v === 'number' && !isNaN(m.v) && (typeof m.r !== 'number' || m.r < 2)) {
       vol = vol * 0.9;
       if (vol > MUSIC_VOLUME_MAX) vol = MUSIC_VOLUME_MAX;
       migrated = true;
     }
-    return { track: track, muted: !!(m && m.m === true), volume: vol, migrated: migrated };
+    /* Ramin 2026-12-13: no mute control; the volume alone governs.
+       A saved mute from before is ignored, never silences forever,
+       and the rev 4 save-back drops it. */
+    return { track: track, volume: vol, migrated: migrated };
   }
 
   function saveMusic() {
-    save(MUSIC_KEY, { t: state.musicTrack, m: state.musicMuted, v: state.musicVolume, r: MUSIC_VOL_REV });
+    save(MUSIC_KEY, { t: state.musicTrack, v: state.musicVolume, r: MUSIC_VOL_REV });
   }
 
   function musicUrl(i) {
@@ -316,7 +318,7 @@
        and over. loop is set above, but on some phones the element
        still stops at the end of a track, so if an ended event
        arrives the track restarts from the start at once, as long
-       as the narration is playing and the music is not muted. */
+       as the narration is playing and the music is wanted. */
     m.addEventListener('ended', function () {
       if (!musicWanted()) return;
       try { m.currentTime = 0; } catch (e) { /* ignore */ }
@@ -340,7 +342,7 @@
   }
 
   /* Music follows the narration: it plays only while the narration
-     plays and is unmuted, and pauses the moment the narration pauses
+     plays, and pauses the moment the narration pauses
      or ends. Called from the narration play, pause and ended
      handlers, so every play path (bar, top button, resume) syncs it. */
   /* A music play can be refused when it lands after the tap that
@@ -361,9 +363,9 @@
   }
 
   function musicWanted() {
-    if (state.musicMuted || state.musicTrack < 0) return false;
+    if (state.musicTrack < 0 || !(state.musicVolume > 0)) return false;
     if (state.audio && !state.audio.paused && !state.audio.ended) return true;
-    /* An explicit music action (pick a track, unmute, move the
+    /* An explicit music action (pick a track, move the
        volume) starts the music at once, even with the narration
        paused, so the control answers audibly instead of doing
        nothing until the next narration play. */
@@ -410,7 +412,7 @@
   function selectMusic(i) {
     if (i < -1 || i >= MUSIC_TRACKS.length) return;
     state.musicTrack = i;
-    state.musicPreview = i >= 0 && !state.musicMuted;
+    state.musicPreview = i >= 0;
     saveMusic();
     if (state.musicSel) state.musicSel.value = String(i);
     refreshDownloadState();
@@ -445,7 +447,7 @@
   }
 
   /* The volume slider: 0 to 100 mapping to volume 0 to 0.2,
-     persisted with the track and the mute. Moving it sets the
+     persisted with the track. Moving it sets the
      music element volume at once, so the listener hears the
      change while dragging, and it persists across sessions. */
   function setMusicVolume(v) {
@@ -457,39 +459,32 @@
     if (state.musicVol) state.musicVol.value = String(Math.round(v * 500));
     if (state.musicVolSheet) state.musicVolSheet.value = String(Math.round(v * 500));
     /* Moving the volume is an explicit music action: start the
-       music so the new level is heard at once, narration or not. */
-    if (v > 0 && !state.musicMuted && state.musicTrack >= 0 &&
+       music so the new level is heard at once, narration or not.
+       Volume 0 pauses the element, so raising the volume again
+       must sync in every narration state, not only while paused,
+       or the music stays silent under a playing narration. The
+       preview flag is only for the paused case: while narration
+       plays, musicWanted already holds through the narration. */
+    if (v > 0 && state.musicTrack >= 0 &&
         (!state.audio || state.audio.paused)) {
       state.musicPreview = true;
-      syncMusic();
     }
     var m = state.musicAudio;
     if (m) m.volume = v;
+    syncMusic();
   }
 
-  /* The bar Music button opens the track picker, so its label stays
-     'Music': the mute state lives in the picker itself, and here only
-     as the muted style and the aria label, music only, never the
-     narration. */
-  function updateMusicMuteBtn() {
-    var b = state.musicMuteBtn;
+  /* The bar Music button opens the track picker. Its label stays
+     'Music'; the picker carries the tracks and the volume slider,
+     and the volume alone governs how loud the music is. */
+  function updateMusicBtn() {
+    var b = state.musicBtn;
     if (!b) return;
     var full = b.querySelector('.wt-full');
     var short = b.querySelector('.wt-short');
     if (full) full.textContent = 'Music';
-    if (short) short.textContent = '♪';
-    b.classList.toggle('wt-music-muted', state.musicMuted);
-    b.setAttribute('aria-pressed', state.musicMuted ? 'true' : 'false');
-    b.setAttribute('aria-label', state.musicMuted ? 'Music picker, background music muted' : 'Music picker');
-    if (state.musicMuteItem) state.musicMuteItem.textContent = state.musicMuted ? 'Unmute music' : 'Mute music';
-  }
-
-  function toggleMusicMute() {
-    state.musicMuted = !state.musicMuted;
-    state.musicPreview = !state.musicMuted && state.musicTrack >= 0;
-    saveMusic();
-    updateMusicMuteBtn();
-    syncMusic();
+    if (short) short.textContent = '\u266a';
+    b.setAttribute('aria-label', 'Music picker');
   }
 
   /* The picker sits in the top audio row, after the walkthrough
@@ -1177,13 +1172,12 @@
     speed: 1.0,
     musicAudio: null,
     musicTrack: MUSIC_DEFAULT_TRACK,
-    musicMuted: false,
     musicVolume: MUSIC_VOLUME,
     musicSel: null,
     musicVol: null,
     musicVolSheet: null,
     musicPreview: false,
-    musicMuteBtn: null,
+    musicBtn: null,
     dlBtn: null,
     dlBusy: false,
     currentSeg: null,
@@ -1237,7 +1231,6 @@
     row3: null,
     chaptersSheet: null,
     musicSheet: null,
-    musicMuteItem: null,
     toolDemo: null,
     toolPlayBtn: null,
     activeEqt: null,
@@ -5090,11 +5083,10 @@
     chaptersBtn.appendChild(chFull);
     chaptersBtn.appendChild(chShort);
     chaptersBtn.addEventListener('click', function () { toggleChapters(chaptersBtn); });
-    /* The Music button opens the track picker, with the thirteen tracks
-       and No music, the same list as the top row. Picking a track
-       switches the music at once and saves the choice, as
-       selectMusic does. The mute toggle lives in the picker, music
-       only, never touching the narration. */
+    /* The Music button opens the track picker, with the tracks
+       and No music, the same list as the top row, plus the volume
+       slider. Picking a track switches the music at once and saves
+       the choice, as selectMusic does. */
     var musicBtn = document.createElement('button');
     musicBtn.type = 'button';
     var muFull = document.createElement('span');
@@ -5181,8 +5173,8 @@
     state.barNext = nextBtn;
     state.barMinBtn = minBtn;
     state.barSpeed = speedSel;
-    state.musicMuteBtn = musicBtn;
-    updateMusicMuteBtn();
+    state.musicBtn = musicBtn;
+    updateMusicBtn();
     state.row3 = row3;
     state.chaptersBtn = chaptersBtn;
     updateStepButtons();
@@ -5323,8 +5315,7 @@
     if (state.musicSheet && state.musicSheet.parentNode) {
       state.musicSheet.parentNode.removeChild(state.musicSheet);
       state.musicSheet = null;
-      state.musicMuteItem = null;
-      if (returnFocus && !hadChapters && !hadTranscript && state.musicMuteBtn) state.musicMuteBtn.focus();
+      if (returnFocus && !hadChapters && !hadTranscript && state.musicBtn) state.musicBtn.focus();
     }
   }
 
@@ -5401,12 +5392,11 @@
     if (firstBtn) firstBtn.focus();
   }
 
-  /* The track picker, opened from the bar's Music button: the thirteen
+  /* The track picker, opened from the bar's Music button: the
      tracks and No music, the same list as the top row, plus the
-     music-only mute toggle. Picking a track switches the music at
+     volume slider. Picking a track switches the music at
      once and saves the choice, as selectMusic does, and closes the
-     picker. The mute toggle stays open so the listener can hear the
-     change, music only, never touching the narration. */
+     picker. No mute item: the volume alone governs. */
   function toggleMusicSheet(btn) {
     if (state.musicSheet) { closeSheets(true); return; }
     closeSheets(false);
@@ -5418,16 +5408,6 @@
     h.textContent = 'Music';
     sheet.appendChild(h);
     var ul = document.createElement('ul');
-    var muteBtn = document.createElement('button');
-    muteBtn.type = 'button';
-    muteBtn.textContent = state.musicMuted ? 'Unmute music' : 'Mute music';
-    muteBtn.addEventListener('click', function () {
-      toggleMusicMute();
-      muteBtn.textContent = state.musicMuted ? 'Unmute music' : 'Mute music';
-    });
-    var muteLi = document.createElement('li');
-    muteLi.appendChild(muteBtn);
-    ul.appendChild(muteLi);
     /* Volume lives in the picker too, not only in the top row:
        the bar is where the reader is while listening. Same 0 to
        100 slider mapping to 0 to 0.2, kept in step with the top
@@ -5449,7 +5429,6 @@
     volLi.appendChild(volLab);
     ul.appendChild(volLi);
     state.musicVolSheet = vol;
-    state.musicMuteItem = muteBtn;
     var tracks = [{ title: 'No music', index: -1 }].concat(MUSIC_TRACKS.map(function (t, i) { return { title: t.title, index: i }; }));
     tracks.forEach(function (tr) {
       var li = document.createElement('li');
@@ -6018,7 +5997,7 @@
      section outline, any open sheets, and every cache derived from
      the outgoing part's sidecar or script are reset here. Shared
      reader preferences are not reset: the speed, the music track
-     and mute, the minimized state (re-read from storage by
+     and volume, the minimized state (re-read from storage by
      buildBar), and the page enumeration. The outgoing part's
      position is saved under its own key before anything is
      dropped, so a switch never loses where the reader was. */
@@ -6039,7 +6018,7 @@
     state.barMinBtn = null;
     state.barSpeed = null;
     state.barSave = null;
-    state.musicMuteBtn = null;
+    state.musicBtn = null;
     state.chaptersBtn = null;
     state.transcriptBtn = null;
     state.row3 = null;
@@ -6049,7 +6028,6 @@
     closeSheets(false);
     state.chaptersSheet = null;
     state.musicSheet = null;
-    state.musicMuteItem = null;
     state.transcriptPanel = null;
     stopTool();
     if (state.activeEqt) { state.activeEqt.classList.remove('eqt-active'); state.activeEqt = null; }
@@ -6137,7 +6115,6 @@
     state.speed = loadSpeed();
     var mp = loadMusic();
     state.musicTrack = mp.track;
-    state.musicMuted = mp.muted;
     state.musicVolume = mp.volume;
     if (mp.migrated) saveMusic();
     /* Enumerate before any UI is injected, so injected UI never enters

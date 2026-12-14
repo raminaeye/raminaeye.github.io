@@ -1313,12 +1313,13 @@ var SD = (function(){
 
 <script>
 /* Figure 7 "Draw many": drag dividers to set the chances; draws drop u on the strip and tally. No digits.
-   MIN keeps dividers at least 21 px apart so every handle stays grabbable; markers start below the word labels. */
+   MIN is the smallest chance a divider leaves either neighbour, so every divider moves both ways at rest;
+   a press or drag that changes nothing never recounts. Markers start below the word labels. */
 (function(){
   var svg = document.getElementById('dtSvg'); if (!svg) return;
   var W = ["mat", "floor", "sofa", "rug", "bed"], P = [0.41,0.25,0.16,0.11,0.07].slice();
   var BLUE = '#1f618d', PU = '#7d3c98', INK = '#2c3e50';
-  var X0 = 20, L = 300, SY = 196, SH = 30, BY = 132, BH = 104, SC = BH / 0.6, MIN = 0.07, CAP = 0.6;
+  var X0 = 20, L = 300, SY = 196, SH = 30, BY = 132, BH = 104, SC = BH / 0.6, MIN = 0.03, CAP = 0.6;
   var cx = W.map(function(w, i){ return 50 + i * 60; });
   var rnd = SD.rng(7), counts = [0,0,0,0,0], total = 0, queue = 0, raf = 0, last = 0, markers = [];
   SD.el('line', {x1: 18, y1: BY, x2: 322, y2: BY, style: 'stroke:#7f8c8d;stroke-width:1.5px'}, svg);
@@ -1346,6 +1347,9 @@ var SD = (function(){
       var a = i ? e[i - 1] : 0; segs[i].setAttribute('x', X0 + a * L); segs[i].setAttribute('width', P[i] * L);
     });
     handles.forEach(function(h, i){ h.setAttribute('transform', 'translate(' + (X0 + e[i] * L) + ',0)');
+      var a0 = i ? e[i - 1] : 0, pair0 = P[i] + P[i + 1];
+      h.setAttribute('aria-valuemin', Math.round((a0 + Math.max(MIN, pair0 - CAP)) * 100));
+      h.setAttribute('aria-valuemax', Math.round((a0 + Math.min(pair0 - MIN, CAP)) * 100));
       h.setAttribute('aria-valuenow', Math.round(e[i] * 100));
       h.setAttribute('aria-valuetext', W[i] + ' chance ' + Math.round(P[i] * 100) + ' percent, ' + W[i + 1] + ' chance ' + Math.round(P[i + 1] * 100) + ' percent'); });
     var read = document.getElementById('dtRead');
@@ -1361,7 +1365,7 @@ var SD = (function(){
   }
   function frame(t){
     last = t; raf = 0;
-    if (queue > 0) { var n = Math.min(queue, Math.max(1, Math.floor(total / 25))); for (var i = 0; i < n; i++) one(true); queue -= n; }
+    if (queue > 0) { var n = Math.min(queue, Math.max(60, Math.floor(total / 10))); for (var i = 0; i < n; i++) one(true); queue -= n; }
     markers.forEach(function(m){ var a = Math.min(1, (t - m.t) / 380), y = SY - 30 + 29 * a * a; m.el.setAttribute('points', (m.x - 6) + ',' + (y - 11) + ' ' + (m.x + 6) + ',' + (y - 11) + ' ' + m.x + ',' + y); m.el.style.opacity = a < 1 ? 1 : Math.max(0, 1 - (t - m.t - 380) / 500); });
     draw();
     var busy = queue > 0 || markers.some(function(m){ return t - m.t < 900; });
@@ -1371,10 +1375,10 @@ var SD = (function(){
   function burst(n){ if (SD.reduced()) { for (var i = 0; i < n; i++) one(false); draw(); return; } queue += n; kick(); }
   document.getElementById('dtOne').addEventListener('click', function(){ burst(1); });
   document.getElementById('dtMany').addEventListener('click', function(){ burst(1500); });
-  var drag = -1;
+  var drag = -1, dragStart = null;
   function vx(evt){ var b = svg.getBoundingClientRect(); return (evt.clientX - b.left) / b.width * 340; }
   handles.forEach(function(h, i){
-    h.addEventListener('pointerdown', function(e){ drag = i; queue = 0; counts = [0,0,0,0,0]; total = 0; svg.setPointerCapture(e.pointerId); e.preventDefault(); draw(); });
+    h.addEventListener('pointerdown', function(e){ drag = i; dragStart = {p: P.slice(), counts: counts.slice(), total: total}; queue = 0; counts = [0,0,0,0,0]; total = 0; svg.setPointerCapture(e.pointerId); e.preventDefault(); draw(); });
     h.addEventListener('touchstart', function(e){ e.preventDefault(); }, {passive: false});
   });
   svg.addEventListener('pointermove', function(e){
@@ -1384,7 +1388,9 @@ var SD = (function(){
     var u = Math.max(lo, Math.min(hi, (vx(e) - X0) / L));
     P[drag] = u - a; P[drag + 1] = pair - P[drag]; draw();
   });
-  function up(){ if (drag >= 0) { drag = -1; burst(1500); } }
+  function up(){ if (drag < 0) return; var moved = dragStart && P.some(function(p, i){ return p !== dragStart.p[i]; });
+    if (!moved && dragStart) { counts = dragStart.counts; total = dragStart.total; }
+    drag = -1; dragStart = null; if (moved) burst(1500); else draw(); }
   svg.addEventListener('pointerup', up); svg.addEventListener('pointercancel', up);
   handles.forEach(function(h, i){
     h.addEventListener('keydown', function(ev){
@@ -1393,7 +1399,9 @@ var SD = (function(){
       ev.preventDefault();
       var pair = P[i] + P[i + 1];
       var lo = Math.max(MIN, pair - CAP), hi = Math.min(pair - MIN, CAP);
-      P[i] = Math.max(lo, Math.min(hi, P[i] + d)); P[i + 1] = pair - P[i];
+      var next = Math.max(lo, Math.min(hi, P[i] + d));
+      if (next === P[i]) return;
+      P[i] = next; P[i + 1] = pair - P[i];
       counts = [0,0,0,0,0]; total = 0; queue = 0;
       for (var n = 0; n < 1500; n++) one(false);
       draw();

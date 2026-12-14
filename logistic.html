@@ -831,25 +831,37 @@ html.js nav.prereq .prereq-chip{display:inline-block}
 
     <p>One full-batch training step in NumPy, the Python array library, on synthetic posts made inside the snippet, with labels zero or one. Nothing is downloaded. The ten illustrative posts and the fit used in the demos are stated beside those demos.</p>
 
-    <pre class="cs" data-cs="4-6,7-9,10-12,13-14"><code class="language-python">import numpy as np
-# X: (n, 2), y: (n,) of 0/1
-EPS = EPSILON  # keeps log finite
-z = X @ w + b
-p = 1 / (1 + np.exp(-z))
-p = np.clip(p, EPS, 1 - EPS)
-yes = y * np.log(p)
-no = (1 - y) * np.log(1 - p)
-loss = -np.mean(yes + no)
-n = len(y)
-grad_w = X.T @ (p - y) / n
-grad_b = np.mean(p - y)
-w = w - lr * grad_w
-b = b - lr * grad_b</code></pre>
+    <pre class="cs" data-cs="2-11,12-14,15-21,22-25"><code class="language-python">import numpy as np
+window = [0, 0, 1, 1, 2,
+          0, 1, 1, 2, 2]
+game = [1, 2, 2, 3, 2,
+        0, 1, 0, 1, 0]
+y = np.array([1, 1, 1, 1, 1,
+              0, 0, 0, 0, 0],
+             dtype=float)
+cols = [window, game]
+X = np.column_stack(cols)
+X = X.astype(float)
+w = np.zeros(2)
+b = 0.0
+lr, eps = 0.5, 1e-9
+for step in range(200):
+    z = X @ w + b
+    p = 1 / (1 + np.exp(-z))
+    p = np.clip(p, eps, 1-eps)
+    loss = -np.mean(
+        y*np.log(p) +
+        (1-y)*np.log(1-p))
+    grad_w = X.T @ (p-y) / 10
+    grad_b = np.mean(p-y)
+    w = w - lr * grad_w
+    b = b - lr * grad_b
+print(w, b, loss)</code></pre>
 <ol class="cs-notes">
-  <li><span class="cs-n">1</span>Score <var>\(z\)</var> and sigmoid <var>\(p\)</var> (<a href="#idea">Section 2</a>).</li>
-  <li><span class="cs-n">2</span>Cross-entropy averaged over the batch (<a href="#how">Section 3</a>).</li>
-  <li><span class="cs-n">3</span>The gradient is <var>\((p - y)\)</var> times each feature.</li>
-  <li><span class="cs-n">4</span>One step downhill with step size <var>\(\text{lr}\)</var>.</li>
+  <li><span class="cs-n">1</span>Writes the ten illustrative posts stated beside the demos, window counts, game counts and labels, inside the snippet. Nothing is downloaded.</li>
+  <li><span class="cs-n">2</span>Starts both weights and the bias at zero. The learning rate is 0.5, and eps is a tiny floor of one billionth that keeps the log finite.</li>
+  <li><span class="cs-n">3</span>Scores every post, squashes scores to chances, and averages the cross-entropy over the ten posts. That mean is the summed cost divided by ten.</li>
+  <li><span class="cs-n">4</span>The gradient is error times feature, averaged over the ten posts, and each step moves against it. The print shows the fitted weights, bias and final loss.</li>
 </ol>
 
     <h2 id="walk"><span class="secnum">4</span> One post, from counts to a learning step</h2>
@@ -1482,27 +1494,44 @@ svg text.pm-t{fill:#ffffff;font-family:sans-serif;font-weight:700;font-size:15px
 
    <p>The two groups in scikit-learn, the Python machine learning library, with a vocabulary of just the two word lists. Running this snippet downloads the 20 Newsgroups data once and reuses the cached copy after that.</p>
 
-<pre class="cs" data-cs="5-10,11-13,14-17"><code class="language-python">from sklearn.datasets import fetch_20newsgroups
-from sklearn.feature_extraction.text import CountVectorizer
-from sklearn.linear_model import LogisticRegression
-import numpy as np
-groups = ["comp.windows.x", "rec.sport.hockey"]
-data = fetch_20newsgroups(categories=groups)
-words = ["window", "windows", "widget", "widgets",
-         "game", "games", "team", "teams"]
-counts = CountVectorizer(vocabulary=words).fit_transform(data.data)
-X = np.c_[counts[:, :N_WINDOW].sum(1), counts[:, N_WINDOW:].sum(1)]
-y = data.target  # 1 = rec.sport.hockey
-clf = LogisticRegression()
+<pre class="cs" data-cs="9-18,19-24,25-29,30-35"><code class="language-python">import numpy as np
+from sklearn.datasets import (
+    fetch_20newsgroups)
+from sklearn import (
+    feature_extraction as fe,
+    linear_model as lm)
+groups = [&quot;comp.windows.x&quot;,
+          &quot;rec.sport.hockey&quot;]
+data = fetch_20newsgroups(
+    categories=groups)
+words = [&quot;window&quot;, &quot;windows&quot;,
+         &quot;widget&quot;, &quot;widgets&quot;,
+         &quot;game&quot;, &quot;games&quot;,
+         &quot;team&quot;, &quot;teams&quot;]
+vec = fe.text.CountVectorizer(
+    vocabulary=words)
+counts = vec.fit_transform(
+    data.data)
+win = counts[:, :4].sum(1)
+gam = counts[:, 4:].sum(1)
+X = np.column_stack(
+    [win, gam])
+y = data.target
+clf = lm.LogisticRegression(
+    C=1.0, max_iter=1000)
 clf.fit(X, y)
-p = clf.predict_proba(X)[:, 1]
-t = THRESHOLD  # threshold
-called_hockey = p &gt;= t
-print(clf.coef_, clf.intercept_)</code></pre>
+p = clf.predict_proba(X)
+p = p[:, 1]
+t = 0.5
+called = p &gt;= t
+print(clf.coef_)
+print(clf.intercept_)
+print(called.mean())</code></pre>
 <ol class="cs-notes">
-  <li><span class="cs-n">1</span>Fetches the two groups and counts the window words <var>\(x_{1}\)</var> and the game words <var>\(x_{2}\)</var> in each post.</li>
-  <li><span class="cs-n">2</span>Fits the weights by lowering the cross-entropy (<a href="#how">Section 3</a>).</li>
-  <li><span class="cs-n">3</span>Chance of hockey, called at threshold <var>\(t\)</var> (<a href="#boundary">Section 5</a>).</li>
+  <li><span class="cs-n">1</span>Downloads the 20 Newsgroups data the first time it runs and reuses the cached copy after that. The vocabulary is the eight stated words, four window words then four game words.</li>
+  <li><span class="cs-n">2</span>Counts window words as the first feature and game words as the second, by summing the first four and last four count columns. The label is one for hockey.</li>
+  <li><span class="cs-n">3</span>Fits logistic regression with penalty setting C equal to 1.0 and at most 1000 solver iterations, lowering the cross-entropy.</li>
+  <li><span class="cs-n">4</span>Takes the hockey chance for each post and calls hockey at threshold 0.5. The prints show the weights, the bias and the share called hockey.</li>
 </ol>
 
     <div class="demo" id="sqDemo">
@@ -1757,37 +1786,59 @@ print(clf.coef_, clf.intercept_)</code></pre>
 
    <p>Each line builds one model; <code>"balanced"</code> weights each class by the inverse of its share of the samples.</p>
 
-<pre><code class="language-python">from sklearn.linear_model import LogisticRegression
-LR = LogisticRegression
-strong = LR(C=STRONG_C)  # strong penalty, small C
-yes_x5 = LR(class_weight={1: HOCKEY_WEIGHT})
-bal = LR(class_weight="balanced")</code></pre>
+<pre class="cs" data-cs="3-5,6-11,12-14"><code class="language-python">from sklearn import (
+    linear_model as lm)
+X = [[0, 1], [2, 0],
+     [1, 2], [2, 1]]
+y = [1, 0, 1, 0]
+LR = lm.LogisticRegression
+strong = LR(C=0.01)
+yes5 = LR(
+    class_weight={1: 5})
+bal = LR(
+    class_weight=&quot;balanced&quot;)
+for m in [strong, yes5, bal]:
+    m.fit(X, y)
+    print(m.coef_)</code></pre>
+<ol class="cs-notes">
+  <li><span class="cs-n">1</span>Writes four synthetic posts inside the snippet, window and game counts with hockey labels. Nothing is downloaded.</li>
+  <li><span class="cs-n">2</span>Builds three models. The strong penalty model sets C to 0.01, the class weight model counts each hockey post five times, and the balanced model weights each class by the inverse of its share.</li>
+  <li><span class="cs-n">3</span>Fits each model on the same four posts and prints its weights, so the penalty and class weight effects can be compared.</li>
+</ol>
 
     <p>The boundary is still straight. The <a href="svm.html">support vector machine</a> page trains the same kind of boundary with the hinge loss, a cost that is zero once a point is past the boundary by a margin, where the margin is the gap between the boundary and the nearest points on each side.</p>
 
        <h2 id="practice"><span class="secnum">7</span> Logistic regression in practice</h2>
 
    <p>The usual pipeline in scikit-learn. Running it downloads the 20 Newsgroups data once. TF-IDF weighting counts a word less when it appears in many posts, so common words carry less evidence than rare ones, and the probability method returns one row per post and one column per group.</p>
-    <pre class="cs" data-cs="6-9,10-13,14-16"><code class="language-python">from sklearn.datasets import fetch_20newsgroups
-from sklearn.feature_extraction.text import TfidfVectorizer
-from sklearn.linear_model import LogisticRegression
-from sklearn.pipeline import make_pipeline
-
-fetch = fetch_20newsgroups
-train = fetch(subset="train")
-test = fetch(subset="test")
-Xtr, ytr, Xte, yte = train.data, train.target, test.data, test.target
-LR = LogisticRegression
-clf = LR(C=1.0, max_iter=1000)
-vec = TfidfVectorizer()
-model = make_pipeline(vec, clf)
-model.fit(Xtr, ytr)
-proba = model.predict_proba(Xte)
-acc = model.score(Xte, yte)</code></pre>
+    <pre class="cs" data-cs="9-12,13-17,18-21,22-25"><code class="language-python">from sklearn.datasets import (
+    fetch_20newsgroups)
+from sklearn import (
+    feature_extraction as fe,
+    linear_model as lm,
+    pipeline)
+train = fetch_20newsgroups(
+    subset=&quot;train&quot;)
+test = fetch_20newsgroups(
+    subset=&quot;test&quot;)
+vec = fe.text.TfidfVectorizer()
+clf = lm.LogisticRegression(
+    C=1.0, max_iter=1000)
+model = pipeline.make_pipeline(
+    vec, clf)
+model.fit(train.data,
+          train.target)
+proba = model.predict_proba(
+    test.data)
+acc = model.score(
+    test.data, test.target)
+print(acc)
+print(proba.shape)</code></pre>
 <ol class="cs-notes">
-  <li><span class="cs-n">1</span>Loads all 20 groups with their own train and test split.</li>
-  <li><span class="cs-n">2</span>Word weights (TF-IDF, counts scaled down for common words), then logistic regression with <var>\(C = 1\)</var> and up to 1,000 solver iterations (<code>max_iter</code>); too few stops early with a warning.</li>
-  <li><span class="cs-n">3</span>Fits, then test probabilities and accuracy.</li>
+  <li><span class="cs-n">1</span>Downloads the 20 Newsgroups data the first time it runs, with its own train and test split, and reuses the cached copy after that.</li>
+  <li><span class="cs-n">2</span>TF-IDF weighting counts a word less when it appears in many posts. The classifier uses penalty setting C equal to 1.0 and at most 1000 solver iterations.</li>
+  <li><span class="cs-n">3</span>Fits the pipeline on the training posts, then takes test probabilities, one row per post and one column per group.</li>
+  <li><span class="cs-n">4</span>Prints the test accuracy and the probability table shape, so both results are visible.</li>
 </ol>
    <table class="diag-table"><caption>Table 1. Settings for the fit and the call, what raising and lowering each one does, and the default.</caption><colgroup><col style="width:26%"><col style="width:48%"><col style="width:26%"></colgroup><thead><tr><th>Setting</th><th>Raising and lowering it</th><th>Default</th></tr></thead><tbody>
 <tr><td>C, the inverse penalty strength</td><td>C is one over twice the penalty strength lambda. Raise C for a weaker penalty, and on separable data the weights grow without bound. Lower C for a stronger penalty, and near zero every probability drifts to 0.5.</td><td>1.0</td></tr>

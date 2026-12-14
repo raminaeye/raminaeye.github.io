@@ -755,6 +755,11 @@ html.js nav.prereq .prereq-chip{display:inline-block}
 .diag-table th,.diag-table td{overflow-wrap:anywhere;word-break:normal}
 @media (max-width:640px){.diag-table{font-size:.82em}.diag-table th,.diag-table td{padding:.4em .45em}}
 </style>
+
+<style>
+/* batch 7 fixwave 1: code fits whole at phone width */
+@media (max-width:480px){pre code{font-size:11px;line-height:1.45}}
+</style>
 </head>
 <body>
        <nav class="topnav" aria-label="Site">
@@ -1018,23 +1023,43 @@ html.js nav.prereq .prereq-chip{display:inline-block}
    
    </div>
 
-   <p>Boosting by hand with squared error; <code>NU</code> is the learning rate <var>\(\nu\)</var>.</p>
+   <p>Boosting by hand with squared error on synthetic windows made inside the snippet, two hundred and forty for training and two hundred and forty held out, with two features and a stated seed. Nothing is downloaded. The step fraction and round count are stated in the snippet.</p>
 
-<pre class="cs" data-cs="5,7,8-9,10"><code class="language-python">import numpy as np
-from sklearn.tree import DecisionTreeRegressor
-Tree = DecisionTreeRegressor
-NU, M = STEP_SIZE, N_ROUNDS
-F = np.full(len(y), y.mean())
+<pre class="cs" data-cs="4-9,10-17,18-19,20-26,27-29"><code class="language-python">import numpy as np
+from sklearn.tree import (
+    DecisionTreeRegressor)
+SEED = 5
+NU = 0.1  # step fraction
+M = 100  # rounds
+DEPTH = 3
+N = 240  # train windows
+rng = np.random.default_rng(
+    SEED)
+y = rng.integers(0, 2, N)
+X = rng.normal(0, 1, (N, 2))
+X[y == 1] += [0.8, 0.5]
+yte = rng.integers(0, 2, N)
+Xte = rng.normal(0, 1, (N, 2))
+Xte[yte == 1] += [0.8, 0.5]
+F = np.full(N, y.mean())
+Fte = np.full(N, y.mean())
 for m in range(M):
     r = y - F
-    f = Tree(max_depth=MAX_DEPTH)
+    f = DecisionTreeRegressor(
+        max_depth=DEPTH)
     f.fit(X, r)
-    F = F + NU * f.predict(X)</code></pre>
+    F = F + NU * f.predict(X)
+    Fte = Fte + NU * f.predict(
+        Xte)
+y_hat = (Fte &gt; 0.5).astype(int)
+acc = (y_hat == yte).mean()
+print(acc)</code></pre>
 <ol class="cs-notes">
-  <li><span class="cs-n">1</span>Starts every window at the mean label, <var>\(F_0\)</var> of <a href="#residuals">Section 2</a>, line 1.</li>
-  <li><span class="cs-n">2</span>The residuals, <a href="#residuals">Section 2</a>, line 2 and <a href="#gradient">Section 3</a>, line 2.</li>
-  <li><span class="cs-n">3</span>A small regression tree fitted to them, <a href="#gradient">Section 3</a>, line 4.</li>
-  <li><span class="cs-n">4</span>The shrunken step of <a href="#gradient">Section 3</a>, line 5. A larger <code>NU</code> fits in fewer rounds and overfits sooner.</li>
+  <li><span class="cs-n">1</span>Sets the seed, the step fraction of one tenth, one hundred rounds, tree depth three, and the window count.</li>
+  <li><span class="cs-n">2</span>Makes synthetic windows with two features. Moving windows are shifted by the stated amounts, so the classes overlap but separate.</li>
+  <li><span class="cs-n">3</span>Starts every window at the mean label, the first guess from the residuals card, for training and held-out windows alike.</li>
+  <li><span class="cs-n">4</span>Each round fits a small regression tree to the residuals and adds the shrunken step to both prediction lists.</li>
+  <li><span class="cs-n">5</span>Calls moving when the held-out score beats one half and prints held-out accuracy.</li>
 </ol>
 
    <h2 id="boost"><span class="secnum">4</span> Learning rate and number of rounds</h2>
@@ -1072,24 +1097,37 @@ for m in range(M):
 
    <p>Practice uses the histogram model in scikit-learn on a synthetic activity set made inside the snippet, with stated sizes and seed, so nothing is downloaded. The same model shape fits the real smartphone activity data set from the UCI Machine Learning Repository, a public archive of data sets, where each window is labelled with one of six activities. The settings table below belongs to this histogram model. The hand loop above it is the plain version, where tree size is capped by depth, the most questions on one path, while the histogram model caps size by leaf count instead.</p>
 
-<pre class="cs" data-cs="4-8,9-11,12,13"><code class="language-python">import numpy as np
-from sklearn.ensemble import HistGradientBoostingClassifier as HGB
-root = "UCI HAR Dataset/"
-def load(part):
-    X = np.loadtxt(root + part + "/X_" + part + ".txt")
-    y = np.loadtxt(root + part + "/y_" + part + ".txt")
-    return X, y.astype(int)
-Xtr, ytr = load("train")
-Xte, yte = load("test")
-boost = HGB(learning_rate=LEARNING_RATE, max_iter=MAX_ROUNDS, early_stopping=True,
-            validation_fraction=VALIDATION_FRACTION, n_iter_no_change=PATIENCE)
-boost.fit(Xtr, ytr)
-acc = boost.score(Xte, yte)</code></pre>
+<pre class="cs" data-cs="10-17,18-24,25-27"><code class="language-python">import numpy as np
+from sklearn.ensemble import (
+  HistGradientBoostingClassifier
+  as HGB)
+SEED = 13
+N = 900  # train windows
+N_TE = 300  # held out
+D = 12  # features
+rng = np.random.default_rng(
+    SEED)
+y = rng.integers(0, 2, N)
+X = rng.normal(0, 1, (N, D))
+X[y == 1] += 0.4
+yte = rng.integers(0, 2, N_TE)
+Xte = rng.normal(
+    0, 1, (N_TE, D))
+Xte[yte == 1] += 0.4
+boost = HGB(
+    learning_rate=0.1,
+    max_iter=500,
+    early_stopping=True,
+    validation_fraction=0.1,
+    n_iter_no_change=20,
+    random_state=SEED)
+boost.fit(X, y)
+acc = boost.score(Xte, yte)
+print(acc, boost.n_iter_)</code></pre>
 <ol class="cs-notes">
-  <li><span class="cs-n">1</span>Loads the training and test volunteers&#8217; windows.</li>
-  <li><span class="cs-n">2</span><code>learning_rate</code> is <var>\(\nu\)</var>; runs up to the round cap, stopping when the held-out share has not improved for the patience window.</li>
-  <li><span class="cs-n">3</span>Fits the rounds in order.</li>
-  <li><span class="cs-n">4</span>Test accuracy on the held-out volunteers.</li>
+  <li><span class="cs-n">1</span>Makes synthetic windows with twelve features. Moving windows are shifted by the stated amount on every feature.</li>
+  <li><span class="cs-n">2</span>Sets the step fraction, a round cap of five hundred, and early stopping on a held-out tenth of the training windows with a patience of twenty rounds.</li>
+  <li><span class="cs-n">3</span>Fits the rounds in order and prints held-out accuracy with the round count early stopping actually used.</li>
 </ol>
 
    <table class="diag-table"><caption>Table 1. Histogram gradient boosting settings in scikit-learn, what raising and lowering each one does, and the library default.</caption><colgroup><col style="width:26%"><col style="width:48%"><col style="width:26%"></colgroup><thead><tr><th>Setting</th><th>Raising and lowering it</th><th>Default</th></tr></thead><tbody>

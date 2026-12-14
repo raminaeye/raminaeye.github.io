@@ -719,6 +719,12 @@ table.diag-table th,table.diag-table td{border:1px solid #d5dbdf;overflow-wrap:a
 table.diag-table th{background:#f1f5f9;font-weight:600;color:#2c3e50}
 @media (max-width:480px){table.diag-table{font-size:.86rem}table.diag-table th,table.diag-table td{padding:.35rem .35rem}}
 </style>
+
+<style>
+/* batch 9 fixwave 1: code whole at phone widths */
+@media (max-width:480px){pre.cs{font-size:11px;line-height:1.45}pre.cs code{font-size:11px}}
+pre.cs{overflow-x:auto}
+</style>
 </head>
 <body>
   <nav class="topnav" aria-label="Site">
@@ -828,11 +834,16 @@ table.diag-table th{background:#f1f5f9;font-weight:600;color:#2c3e50}
 
 <p>Multiplying many small word chances underflows, meaning the product becomes smaller than the smallest number floating point can hold and rounds to zero. Working in log space, where each chance is replaced by its logarithm, turns that product into a sum that stays a usable number.</p>
 
-  <pre><code class="language-python">import numpy as np
-word_probs = np.full(N_WORDS, P_WORD)
-product = np.prod(word_probs)
-log_sum = np.log(word_probs).sum()
-print(product, log_sum)  # the product underflows to zero; the log sum does not</code></pre>
+  <pre class="cs" data-cs="2,3,5"><code class="language-python">import numpy as np
+probs = np.full(200, 0.01)
+product = np.prod(probs)
+log_sum = np.log(probs).sum()
+print(product, log_sum)</code></pre>
+<ol class="cs-notes">
+  <li><span class="cs-n">1</span>Two hundred word chances, each one hundredth, standing in for a long post.</li>
+  <li><span class="cs-n">2</span>Their product underflows and prints zero, because it is smaller than floating point can hold.</li>
+  <li><span class="cs-n">3</span>The sum of their logs prints about minus nine hundred and twenty one, a usable score that still ranks classes.</li>
+</ol>
 
   <div class="eq-card" id="nbLogEq">
 <div class="eq-what">Each class is scored in log space, where the product of word chances becomes a sum that cannot underflow.</div>
@@ -853,23 +864,42 @@ print(product, log_sum)  # the product underflows to zero; the log sum does not<
 
   <p>This snippet fits naive Bayes by counting words per class, then scores a new post by adding the log prior and one log word chance per word appearance.</p>
 
-  <pre class="cs" data-cs="2-3,4-5,6-8,10-12"><code class="language-python">import numpy as np
-def fit_nb(counts, classes, alpha=ALPHA):
-    # counts: one row per post, one column per vocabulary word
+  <pre class="cs" data-cs="2-6,9-13,14-24,25-31"><code class="language-python">import numpy as np
+counts = np.array([[2, 1, 0],
+                   [0, 1, 3],
+                   [1, 0, 2]])
+classes = np.array([0, 1, 1])
+alpha = 0.1
+def fit_nb(counts, classes):
     ids = np.unique(classes)
-    log_prior = np.log([np.mean(classes == c) for c in ids])
-    count_wc = np.array([counts[classes == c].sum(0) for c in ids])
+    prior = []
+    for c in ids:
+        prior.append(np.mean(
+            classes == c))
+    lp = np.log(prior)
+    rows = []
+    for c in ids:
+        rows.append(
+        counts[classes == c]
+        .sum(0))
+    count_wc = np.array(rows)
     smooth = count_wc + alpha
-    log_pwc = np.log(smooth / smooth.sum(1, keepdims=True))
-    return ids, log_prior, log_pwc
-def predict_nb(doc, ids, log_prior, log_pwc):
-    score = log_prior + doc @ log_pwc.T
-    return ids[score.argmax()]</code></pre>
+    total = smooth.sum(
+        1, keepdims=True)
+    lw = np.log(smooth / total)
+    return ids, lp, lw
+def predict_nb(doc, model):
+    ids, lp, lw = model
+    score = lp + doc @ lw.T
+    return ids[score.argmax()]
+model = fit_nb(counts, classes)
+doc = np.array([2, 0, 0])
+print(predict_nb(doc, model))</code></pre>
 <ol class="cs-notes">
-  <li><span class="cs-n">1</span>Takes the posts as word-count rows, one row per post and one column per vocabulary word, with their class labels.</li>
-  <li><span class="cs-n">2</span>Takes the log of each class prior, the class share of the training posts.</li>
-  <li><span class="cs-n">3</span>Adds alpha to each word count and divides by the smoothed class total, giving every word a small chance instead of zero.</li>
-  <li><span class="cs-n">4</span>Scores the new post by adding log chances and picks the class with the largest score, where argmax means the position of that largest value.</li>
+  <li><span class="cs-n">1</span>Three synthetic posts as word-count rows over a three word vocabulary, with class labels zero, one and one, and smoothing alpha at one tenth.</li>
+  <li><span class="cs-n">2</span>The unique class labels in order, then each class share of the posts as its prior, then the log of those priors.</li>
+  <li><span class="cs-n">3</span>Word counts summed down the posts of each class, alpha added to every count, and each row divided by its smoothed total, where keepdims keeps the total as a column so the division runs row by row. The log of those shares is stored.</li>
+  <li><span class="cs-n">4</span>Scoring adds the log prior to the document counts times the log word chances, where the transpose turns classes into columns and argmax picks the position of the largest score. The printed class is zero.</li>
 </ol>
 
   
@@ -1157,24 +1187,33 @@ def predict_nb(doc, ids, log_prior, log_pwc):
 
   <p>A scikit-learn pipeline, a chain of steps run in order, turns text into word counts and fits the multinomial naive Bayes classifier. Multinomial here means each post is modeled as a set of word draws, so a word said twice counts twice. Fitting runs once on the training posts and predicting scores each new post.</p>
 
-  <pre class="cs" data-cs="4-10,11,12,13"><code class="language-python">from sklearn.feature_extraction.text import CountVectorizer
-from sklearn.naive_bayes import MultinomialNB
-from sklearn.pipeline import make_pipeline
-train_docs = [
-    "port the motif applications to x",
-    "openwindows emulator for sun workstations",
-    "the goalie stopped the puck",
-    "power play goal in the third period",
+  <pre class="cs" data-cs="13-20,6-12,21-23"><code class="language-python">from sklearn import (
+    feature_extraction,
+    naive_bayes,
+    pipeline,
+)
+text = feature_extraction.text
+vec = text.CountVectorizer()
+clf = (naive_bayes
+       .MultinomialNB(
+           alpha=0.1))
+model = pipeline.make_pipeline(
+    vec, clf)
+docs = [
+    &quot;port motif applications&quot;,
+    &quot;openwindows emulator sun&quot;,
+    &quot;goalie stopped the puck&quot;,
+    &quot;power play goal period&quot;,
 ]
-train_labels = ["comp.windows.x", "comp.windows.x", "rec.sport.hockey", "rec.sport.hockey"]
-model = make_pipeline(CountVectorizer(), MultinomialNB(alpha=ALPHA))
-model.fit(train_docs, train_labels)
-print(model.predict(["need help to port motif code"]))</code></pre>
+labels = [&quot;windows&quot;, &quot;windows&quot;,
+          &quot;hockey&quot;, &quot;hockey&quot;]
+model.fit(docs, labels)
+test = [&quot;need port motif&quot;]
+print(model.predict(test))</code></pre>
 <ol class="cs-notes">
-  <li><span class="cs-n">1</span>Lists four toy training posts and their labels.</li>
-  <li><span class="cs-n">2</span>Builds the pipeline, where the count vectorizer makes one count row per post and the classifier holds the smoothing constant alpha.</li>
-  <li><span class="cs-n">3</span>Counts words per class in one pass and smooths each count share with alpha.</li>
-  <li><span class="cs-n">4</span>Scores a new post by adding log chances and prints the top class.</li>
+  <li><span class="cs-n">1</span>Four toy training posts and their labels, two windows posts and two hockey posts, with smoothing alpha at one tenth.</li>
+  <li><span class="cs-n">2</span>The pipeline chains the count vectorizer, which makes one count row per post over the words it saw in training, with the multinomial naive Bayes classifier.</li>
+  <li><span class="cs-n">3</span>Fitting counts words per class in one pass. Predicting the test post prints the windows label, because port and motif appear only in the windows posts.</li>
 </ol>
 
   <p>The count vectorizer learns the vocabulary from training posts only, so words first seen in a test post are ignored. Naive Bayes needs raw word counts, so the pipeline has no scaler, the step that would rescale each column to mean zero and standard deviation one. Rescaling would turn counts into negative and fractional values, and the word chance shares would no longer be shares of anything.</p>

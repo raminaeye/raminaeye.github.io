@@ -783,6 +783,15 @@ strong{color:#1a5276}
  .demo-controls{gap:.45rem}
 }
 </style>
+
+<style>
+/* batch 10 fixwave 1: tables fit whole at phone widths */
+table.diag-table{display:table;table-layout:fixed;width:100%;border-collapse:collapse;margin:1rem 0 1.25rem;font-size:.95rem;line-height:1.5}
+table.diag-table caption{caption-side:top;text-align:left;font-weight:700;color:#1a5276;padding:.4rem 0}
+table.diag-table th,table.diag-table td{border:1px solid #d5dbdf;overflow-wrap:anywhere;word-break:normal;vertical-align:top;padding:.45rem .5rem;text-align:left}
+table.diag-table th{background:#f1f5f9;font-weight:600;color:#2c3e50}
+@media (max-width:480px){table.diag-table{font-size:.86rem}table.diag-table th,table.diag-table td{padding:.35rem .35rem}}
+</style>
 </head>
 <body>
       <nav class="topnav" aria-label="Site">
@@ -1085,21 +1094,21 @@ print(model.score(new), gm.n_iter_)  # mean log-likelihood, rounds</code></pre>
   <li><span class="cs-n">5</span>Prints the mean log-likelihood and the rounds run.</li>
 </ol>
 
-  <table class="hp">
-    <tr><th>step</th><th>when, on what, and its cost</th></tr>
-    <tr><td><code>fit</code></td><td>Once, in EM rounds over all <var>\(N\)</var> points; each round evaluates <var>\(K\)</var> component densities at every point.</td></tr>
-    <tr><td><code>predict_proba</code>, <code>score</code></td><td>Per new point, <var>\(K\)</var> component densities, no refit.</td></tr>
-    <tr><td>state</td><td><var>\(w_{k}\)</var>, <var>\(\mu _{k}\)</var>, <var>\(\boldsymbol{\Sigma}_{k}\)</var> per component (<code>weights_</code>, <code>means_</code>, <code>covariances_</code>).</td></tr>
-  </table>
+  <table class="diag-table"><caption>Table 1. What each Gaussian mixture step does, when it runs, and what it costs</caption><colgroup><col style="width:26%"><col style="width:74%"></colgroup><thead><tr><th>Step</th><th>When, on what, and its cost</th></tr></thead><tbody>
+<tr><td><code>fit</code></td><td>Runs once, in EM rounds over all <var>\(N\)</var> training points. Each round evaluates <var>\(K\)</var> component densities at every point, then refits weights, centers and covariances from the shares.</td></tr>
+<tr><td>shares and score</td><td><code>predict_proba</code> gives each new point its shares and <code>score</code> gives the average log-likelihood per point. Both cost one density evaluation per component per point, with no refitting.</td></tr>
+<tr><td>state</td><td>The weight, center and covariance of each component, stored as <code>weights_</code>, <code>means_</code> and <code>covariances_</code>.</td></tr>
+</tbody></table>
+<p>Table 1 reads as the cost story of the method. Fitting pays for EM rounds over every point and component, while reading shares or scores for new points pays one pass over the components.</p>
 
-  <table class="hp">
-    <tr><th>setting</th><th>raise it, lower it</th><th>default</th></tr>
-    <tr><td><code>n_components</code>, <var>\(K\)</var> in <var>\(\sum_{k}\)</var></td><td>Up always raises the likelihood and soon overfits; <var>\(K = 1\)</var> is one component for the whole cloud. BIC picks it.</td><td>1</td></tr>
-    <tr><td><code>covariance_type</code>, the shape of <var>\(\boldsymbol{\Sigma}_{k}\)</var></td><td>"full" fits any tilt at the most parameters; "diag", "spherical" and "tied" constrain it.</td><td>"full"</td></tr>
-    <tr><td><code>reg_covar</code>, added to the diagonal of <var>\(\boldsymbol{\Sigma}_{k}\)</var></td><td>Up keeps components wide and stable; 0 lets a component collapse onto one point.</td><td>1e-6</td></tr>
-    <tr><td><code>tol</code>, <code>max_iter</code></td><td>EM stops when a round raises the average log-likelihood per point by less than <code>tol</code>, or after <code>max_iter</code> rounds. A smaller <code>tol</code> runs more rounds and lands closer to the peak; too large a <code>tol</code> stops early. Hitting <code>max_iter</code> stops with a convergence warning.</td><td>1e-3, 100</td></tr>
-    <tr><td><code>n_init</code>, <code>init_params</code></td><td>More starts, best kept, fewer poor local peaks. The first guess comes from k-means; <code>"k-means++"</code>, <code>"random"</code> and <code>"random_from_data"</code> are the other options, and a poor start lands on a poorer local peak.</td><td>1, "kmeans"</td></tr>
-  </table>
+  <table class="diag-table"><caption>Table 2. Gaussian mixture settings, what raising and lowering each one does, and the library default</caption><colgroup><col style="width:28%"><col style="width:48%"><col style="width:24%"></colgroup><thead><tr><th>Setting</th><th>Raising and lowering</th><th>Default</th></tr></thead><tbody>
+<tr><td>component count</td><td><code>n_components</code> is <var>\(K\)</var> in the mixture sum. Raising it usually raises the likelihood and soon overfits, fitting noise instead of clumps, while one component models the whole cloud as a single bump. The library default of 1 is a neutral starting value, not a claim about your data, which is why the demo and code set two components explicitly and BIC is used to choose.</td><td>1</td></tr>
+<tr><td>covariance shape</td><td><code>covariance_type</code> sets the shape of each covariance. Full allows any tilt at the most parameters, while diag, spherical and tied constrain the shape at fewer parameters, as the shape panels above count out.</td><td>"full"</td></tr>
+<tr><td>collapse floor</td><td><code>reg_covar</code> is added to the diagonal of each covariance, the entries holding the variance along each axis. Raising it keeps components wider and more stable, while zero lets a component collapse onto one point.</td><td>1e-6</td></tr>
+<tr><td>stopping</td><td><code>tol</code> stops EM when a round raises the average log-likelihood per point by less than the tolerance, and <code>max_iter</code> caps the rounds. A smaller tolerance runs more rounds and lands closer to the peak, and hitting the cap stops with a convergence warning, a message that the fit may not have settled.</td><td>1e-3 and 100</td></tr>
+<tr><td>starts</td><td><code>n_init</code> repeats the fit from new starts and keeps the best likelihood, and <code>init_params</code> chooses how each start is seeded. The default seeds from k-means, and the other options seed from spread out points, random points, or points drawn from the data. More starts mean fewer poor local peaks.</td><td>1 and "kmeans"</td></tr>
+</tbody></table>
+<p>Table 2 is the settings story in one place. The count is yours to choose with BIC, the shape trades flexibility against parameters, the collapse floor keeps ellipses honest, and starts guard against poor local peaks.</p>
 
   <p>Defaults are from the <a href="https://scikit-learn.org/stable/modules/generated/sklearn.mixture.GaussianMixture.html"><code>GaussianMixture</code> docs</a>. Gotchas are in <a href="#failures">Section 10</a>.</p>
 

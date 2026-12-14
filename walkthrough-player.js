@@ -143,8 +143,8 @@
        it. Page-local rules left the term highlight invisible on
        pages with no .eqt.eqt-active background of their own. */
     '.eqt.eqt-active{background:#dbeafe;text-decoration:none}' +
-    '.wt-topic-marker{position:absolute;width:12px;height:12px;pointer-events:none;z-index:54}' +
-    '.wt-topic-marker svg{width:12px;height:12px;display:block}' +
+    '.wt-topic-marker{position:absolute;width:16px;height:16px;pointer-events:none;z-index:54}' +
+    '.wt-topic-marker svg{width:16px;height:16px;display:block}' +
     '.wt-bar{position:fixed;left:0;right:0;bottom:0;z-index:50;background:#fff;color:#111;' +
     'border-top:1px solid #999;padding:.5rem .75rem;display:flex;flex-direction:column;gap:.4rem;align-items:stretch;' +
     'font:inherit;font-size:1rem;line-height:1.3;box-sizing:border-box}' +
@@ -190,7 +190,7 @@
     '.wt-bar.wt-min{padding:.25rem .5rem}' +
     '.wt-bar.wt-min .wt-bar-minbtn{min-height:28px;padding:.25rem .5rem}' +
     '.wt-bar .wt-short{display:none}' +
-    '@media (max-width:480px){.wt-bar{font-size:.85rem;padding:.4rem .5rem}.wt-bar-main{gap:.3rem .4rem;flex-wrap:wrap}.wt-bar-mid{flex:1 1 100%;order:10}.wt-bar-elem{display:none}.wt-bar button{padding:.3rem .45rem;min-height:32px}.wt-bar-speed{padding:.3rem .2rem;min-height:32px}.wt-bar .wt-full{display:none}.wt-bar .wt-short{display:inline}}' +
+    '@media (max-width:480px){.wt-bar{font-size:.85rem;padding:.4rem .5rem}.wt-bar-main{gap:.3rem .4rem;flex-wrap:wrap}.wt-bar-mid{flex:1 1 100%;order:10}.wt-bar-elem{display:block;order:11;flex:1 1 auto;max-width:none;font-size:.8rem;color:#1f618d}.wt-bar button{padding:.3rem .45rem;min-height:32px}.wt-bar-speed{padding:.3rem .2rem;min-height:32px}.wt-bar .wt-full{display:none}.wt-bar .wt-short{display:inline}}' +
     '.wt-sheet{position:fixed;left:0;right:0;z-index:55;background:#fff;color:#111;border-top:1px solid #999;' +
     'max-height:60vh;overflow:auto;padding:1rem;box-sizing:border-box}' +
     '.wt-sheet h2{font-size:1.1rem;margin:.2rem 0 .6rem}' +
@@ -2849,6 +2849,20 @@
     /* F-1550: a little higher still: 8px above the line-centred
        position. Ramin: just a little bit higher. */
     var top = r.top + window.scrollY + Math.max(0, (lineH - 8) / 2) - 8;
+    /* Geometry fix 2026-12-13: a text marker at the top of the
+       readable area sat half-clipped under the fixed nav, and a
+       code block marker overlapped the block corner. Clamp below
+       the nav while the target is on screen, and sit a code
+       marker fully left of the block, tip at its edge. */
+    if (r.top >= 0) top = Math.max(window.scrollY + navTop() + 2, top);
+    try {
+      var pre = el && el.closest ? el.closest('pre') : null;
+      if (pre) {
+        var pr = pre.getBoundingClientRect();
+        left = pr.left + window.scrollX - 10;
+        if (left < window.scrollX + 2) left = window.scrollX + 2;
+      }
+    } catch (e) { /* keep text placement */ }
     return { left: left, top: top, orientation: 'right' };
   }
 
@@ -3336,8 +3350,15 @@
     } else {
       pos = markerPosForRect(r, rects, el);
     }
-    state.topicEl.style.left = (pos.left - 2) + 'px';
-    state.topicEl.style.top = (pos.top - 2) + 'px';
+    /* Geometry fix 2026-12-13: ring offset up and right of the
+       triangle box, 16px ring, so the two markers read distinct
+       instead of a halo when both target the same element. */
+    var rleft = pos.left + 4;
+    var vw2 = window.innerWidth || document.documentElement.clientWidth;
+    if (rleft + 16 > window.scrollX + vw2) rleft = window.scrollX + vw2 - 16;
+    if (rleft < window.scrollX) rleft = window.scrollX;
+    state.topicEl.style.left = rleft + 'px';
+    state.topicEl.style.top = (pos.top - 10) + 'px';
   }
 
   function showTopicMarker(topic) {

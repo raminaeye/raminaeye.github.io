@@ -142,7 +142,11 @@
     /* F-1435/L6: the player adds eqt-active, so the player paints
        it. Page-local rules left the term highlight invisible on
        pages with no .eqt.eqt-active background of their own. */
-    '.eqt.eqt-active{background:#dbeafe;text-decoration:none}' +
+    '.eqt.eqt-active{background:#fde68a;text-decoration:none;border-radius:3px}' +
+    /* A legacy term segment names its equation line but no term
+       span, so the line being walked term by term carries the
+       background instead of guessing which term is spoken. */
+    '.eq-line.wt-term-line{background:#fef3c7}' +
     '.wt-topic-marker{position:absolute;width:16px;height:16px;pointer-events:none;z-index:54}' +
     '.wt-topic-marker svg{width:16px;height:16px;display:block}' +
     '.wt-bar{position:fixed;left:0;right:0;bottom:0;z-index:50;background:#fff;color:#111;' +
@@ -412,7 +416,10 @@
   function selectMusic(i) {
     if (i < -1 || i >= MUSIC_TRACKS.length) return;
     state.musicTrack = i;
-    state.musicPreview = i >= 0;
+    /* Preview is only for an explicit pick while the narration is
+       paused: a pick while narration plays follows the narration,
+       so a later narration pause pauses the music too. */
+    state.musicPreview = i >= 0 && (!state.audio || state.audio.paused);
     saveMusic();
     if (state.musicSel) state.musicSel.value = String(i);
     refreshDownloadState();
@@ -1234,6 +1241,7 @@
     toolDemo: null,
     toolPlayBtn: null,
     activeEqt: null,
+    activeTermLine: null,
     transcriptPanel: null,
     transcriptData: null,
     transcriptLoaded: false,
@@ -3748,7 +3756,7 @@
      The highlight is removed from the previously active term when
      the term changes, and cleared when the narration leaves the
      terms entirely. */
-  function updateActiveTerm(unit) {
+  function updateActiveTerm(unit, seg) {
     var eqt = null;
     if (unit && unit.kind === 'term' && unit.el) {
       var n = unit.el;
@@ -3758,6 +3766,20 @@
     if (state.activeEqt && state.activeEqt !== eqt) state.activeEqt.classList.remove('eqt-active');
     state.activeEqt = eqt;
     if (eqt) eqt.classList.add('eqt-active');
+    /* Legacy term segment: the sidecar names the equation line but
+       no term span, so no single term can be painted without
+       guessing. The line being walked carries the background, and
+       it clears when the narration leaves the term walk. */
+    var termLine = null;
+    if (!eqt && seg && seg.kind === 'term' && unit && unit.el &&
+        unit.el.classList && unit.el.classList.contains('eq-line')) {
+      termLine = unit.el;
+    }
+    if (state.activeTermLine && state.activeTermLine !== termLine) {
+      state.activeTermLine.classList.remove('wt-term-line');
+    }
+    state.activeTermLine = termLine;
+    if (termLine) termLine.classList.add('wt-term-line');
   }
 
   /* Group-talk (plan 3.1): the segment talks about all the lines of
@@ -4503,7 +4525,7 @@
         }
       }
       var samePara = state.markedEl === displayUnit.el;
-      updateActiveTerm(displayUnit);
+      updateActiveTerm(displayUnit, seg);
       if (changed) {
         if (topicOnly) {
           if (displayUnit.kind === 'tool' || displayUnit.kind === 'figure-part') stepTool(displayUnit, seg, toolAnchorStep);
@@ -4659,7 +4681,7 @@
         var topicNull = topicUnitFor(seg, null);
         if (topicNull) {
           topicUnit = topicDisplayUnit(topicNull, seg);
-          updateActiveTerm(topicUnit);
+          updateActiveTerm(topicUnit, seg);
           placeMarker(topicUnit);
         } else updateActiveTerm(null);
       } else updateActiveTerm(null);
@@ -6052,6 +6074,7 @@
     state.transcriptPanel = null;
     stopTool();
     if (state.activeEqt) { state.activeEqt.classList.remove('eqt-active'); state.activeEqt = null; }
+    if (state.activeTermLine) { state.activeTermLine.classList.remove('wt-term-line'); state.activeTermLine = null; }
     if (state.rafId) { cancelAnimationFrame(state.rafId); state.rafId = 0; }
     if (state.scrollTimer) { clearTimeout(state.scrollTimer); state.scrollTimer = 0; }
     state.currentSeg = null;

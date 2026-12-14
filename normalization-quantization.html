@@ -820,6 +820,16 @@ var:has(.katex){font-style:normal}
 .katex-display{margin:.6rem 0;overflow-x:auto;overflow-y:hidden}
 /* MATH-END */
 .tab-strip { position: relative; }
+
+.eq-why-part{display:block;font-size:1rem;color:#475569;padding:.15rem .35rem .4rem;line-height:1.6}
+.eq-why-part+.eq-why-part{margin-top:.55rem}
+h2,h3{text-wrap:balance}
+.demo-controls input[type="range"]{height:44px;min-height:44px}
+.nc-note{font-size:.92em;color:#475569;margin:.2rem 0 .6rem}
+pre.cs:focus{outline:3px solid #2471a3;outline-offset:2px}
+.nc-svg text.nc-v{fill:#fff;font-weight:600}
+@media (max-width:480px){.eq-card{padding:.6rem .6rem}.eq-card .eq-line{font-size:1.02rem;line-height:1.55;padding:.18rem .3rem}.eq-card .eq-why-part{font-size:.9rem;line-height:1.42;padding:.08rem .3rem .15rem}.eq-card .eq-why-part+.eq-why-part{margin-top:.25rem}.eq-what{font-size:.9rem;line-height:1.45}}
+@media (max-width:380px){.eq-card .eq-why-part{font-size:.86rem;line-height:1.38}.eq-card .eq-line{font-size:.98rem;line-height:1.5}}
 </style>
 
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
@@ -978,41 +988,31 @@ figure.figure{margin:1.75rem 0}
 <p class="crumb"><a href="tutorial.html">&larr; All tutorials</a></p>
 <script src="tutorial-nav.js"></script>
 <!-- prev-next: generator pending -->
+
 <h1>Normalization and Quantization</h1>
-<p class="dek">What happens to each norm layer before 8-bit inference.</p>
-<nav class="prereq" aria-label="Before you start"><span class="prereq-label">Before you start</span><a class="prereq-chip" href="batch-normalization.html#train-vs-inference" title="Batch Normalization, section 3" aria-label="BatchNorm at inference, taught in Batch Normalization, section 3">BatchNorm at inference</a><a class="prereq-chip" href="layer-normalization.html#layernorm" title="Layer Normalization and RMSNorm, section 2" aria-label="Layer normalization, taught in Layer Normalization and RMSNorm, section 2">Layer normalization</a><a class="prereq-chip" href="quantization.html#quick-refresher-scale-and-zero-point" title="Quantization, section 1" aria-label="Scale and zero point, taught in Quantization, section 1">Scale and zero point</a><a class="prereq-chip" href="quantization.html#static-quantization" title="Quantization, section 6" aria-label="Static quantization, taught in Quantization, section 6">Static quantization</a></nav>
+<p class="dek">How normalization layers change before a model runs with 8-bit integers.</p>
+<nav class="prereq" aria-label="Before you start"><span class="prereq-label">Before you start</span><a class="prereq-chip" href="batch-normalization.html#train-vs-inference" title="Batch Normalization, section 3" aria-label="BatchNorm at inference, taught in Batch Normalization, section 3">BatchNorm at inference</a><a class="prereq-chip" href="layer-normalization.html#layernorm" title="Layer Normalization and RMSNorm, section 2" aria-label="Layer normalization, taught in Layer Normalization and RMSNorm, section 2">Layer normalization</a><a class="prereq-chip" href="quantization.html#quick-refresher-scale-and-zero-point" title="Quantization, section 1" aria-label="Scale and zero point, taught in Quantization, section 1">Scale and zero point</a><a class="prereq-chip" href="quantization-ptq-qat.html#static-quantization" title="Post-Training Quantization and Quantization-Aware Training, section 3" aria-label="Static quantization, taught in Post-Training Quantization and Quantization-Aware Training, section 3">Static quantization</a></nav>
 <p class="tabs-label">On this page</p>
 <div class="tab-strip">
-  <a class="tab-chip" href="#bn-fold"><span class="secnum">1</span> BatchNorm folds into the conv before quantizing</a>
-  <a class="tab-chip" href="#ln-no-fold"><span class="secnum">2</span> LayerNorm and RMSNorm keep their division at runtime</a>
-  <a class="tab-chip" href="#outliers"><span class="secnum">3</span> A few huge features make LLM activations hard to quantize</a>
-  <a class="tab-chip" href="#failure-modes"><span class="secnum">4</span> When normalization breaks quantization</a>
-  <a class="tab-chip" href="#in-practice"><span class="secnum">5</span> Folding and smoothing in practice</a>
+  <a class="tab-chip" href="#bn-fold"><span class="secnum">1</span> BatchNorm disappears into the layer before it</a>
+  <a class="tab-chip" href="#ln-no-fold"><span class="secnum">2</span> LayerNorm keeps dividing for each token</a>
+  <a class="tab-chip" href="#outliers"><span class="secnum">3</span> A few activation channels are far larger</a>
+  <a class="tab-chip" href="#failure-modes"><span class="secnum">4</span> Three ways folding and smoothing go wrong</a>
+  <a class="tab-chip" href="#in-practice"><span class="secnum">5</span> Choosing how much size to move</a>
   <a class="tab-chip" href="#references"><span class="secnum">6</span> References</a>
 </div>
 
-<p>Before a model runs in 8-bit integers, each norm layer either disappears into the layer before it, keeps running with its gain and shift moved, or forces a fix for the huge activations around it.</p>
-
-
-<p>Each change on this page is done once, offline, before export; the only part that still runs on every token is LayerNorm's centering and division, and RMSNorm's division [2, 5, 6].</p>
-
-<div class="nm-tabwrap"><table class="nm-tab">
-<thead><tr><th>Change</th><th>When it runs</th><th>What it uses and stores</th></tr></thead>
-<tbody>
-<tr><td>BN fold (BatchNorm merged into the conv before it)</td><td>once, offline, after training and before export</td><td>the trained <var>\(\gamma\)</var>, <var>\(\beta\)</var>, <var>\(\overline{\mu}\)</var>, <var>\(\overline{\sigma}^{2}\)</var>; stores nothing new and removes a layer [2]</td></tr>
-<tr><td>LN gain fold (LayerNorm gain moved into the next weights)</td><td>once, offline</td><td><var>\(\gamma\)</var> moves into the next linear weights and <var>\(\beta\)</var> into its bias; centering and division still run every forward pass [6]</td></tr>
-<tr><td>SmoothQuant (smoothing factors folded into the neighboring weights)</td><td>once, offline, from calibration samples</td><td>per-channel factors fold into the previous LayerNorm and the next linear weights; no extra runtime operation [5]</td></tr>
-</tbody></table></div>
+<p>Quantization stores each number using only a few allowed values, called levels. With 8 bits there are 256 levels, so a model takes less memory and can run faster. Inference means running a trained model to answer new inputs. The numbers passed between layers are its activations, and a normalization layer rescales those activations so their size stays controlled.</p>
+<p>Three changes prepare normalization layers for that 8-bit running, and each is done once before the model is exported for use. BatchNorm, which normalizes each channel using statistics gathered during training, can merge into the layer before it and disappear. LayerNorm, which normalizes each token on its own, keeps its centering and division while the model runs, but its gain and shift can move into the next layer. SmoothQuant is a method that moves part of an unusually large activation channel into the weights, so both sides fit the 256 levels better [2, 5, 6]. A token is one piece of input, such as part of a word, and a channel is one feature stream carried through the model.</p>
 
 <hr>
-
-<h2 id="bn-fold"><span class="secnum">1</span> BatchNorm folds into the conv before quantizing</h2>
-<nav class="prereq-sec" aria-label="Builds on"><p>Builds on <a href="inception.html#conv-1x1">the 1x1 convolution</a> (Inception (GoogLeNet) and 1×1 Convolutions, section 2)</p></nav>
-
-<p>At inference, <a href="batch-normalization.html#batchnorm">BatchNorm</a> with fixed statistics only multiplies by a number and adds a number per channel [1]. A conv is already a multiply and add, so the two collapse into one conv with new weights, and nothing is left to quantize between them. Take one output channel of a 1 × 1 conv followed by BatchNorm2d, the Conv, BN pair that <a href="quantization.html#static-quantization">static quantization (Quantization, section 6)</a> fuses first.</p>
-
+<h2 id="bn-fold"><span class="secnum">1</span> BatchNorm disappears into the layer before it</h2>
+<nav class="prereq-sec" aria-label="Builds on"><p>Builds on <a href="inception.html#conv-1x1">1 by 1 convolutions</a></p></nav>
+<p>A convolution layer, often shortened to conv, slides small filters over its input and mixes channels at each position. A 1 by 1 convolution mixes the channels at one position without looking at neighbours. Static quantization fixes the allowed ranges before the model runs, using example inputs to measure them. Fusing means merging two layers into one layer that gives the same output.</p>
+<p>During inference, <a href="batch-normalization.html#batchnorm">BatchNorm</a> no longer measures the current batch. It uses a stored mean, the average value seen in training, and a stored variance, which measures how spread out those values were. For each channel it subtracts the mean, divides by the spread, then multiplies by a learned gain and adds a learned shift [1]. The gain is written with the Greek letter gamma, the shift with beta, the mean with mu and the variance with sigma squared. A bar over mu or sigma means the stored training value. A tiny constant called epsilon is added before the division so the model never divides by zero.</p>
+<p>That whole step only multiplies by one number and adds one number for each channel. A convolution already multiplies and adds, so the two steps collapse into one convolution with new weights and a new bias, the added number for each output channel. Nothing is left between them to quantize. This merge is done once, after training and before export, and it stores nothing new [2]. In the drawing the input is called x, the convolution weights are called W, its bias is called b and the output is called y.</p>
 <figure class="figure mtd-fig" id="normFoldExample">
-<svg class="mtd-svg" viewBox="0 0 412 290" style="max-width:440px" role="img" aria-label="A 1 by 1 conv and BatchNorm fold into one conv that gives the same output">
+<svg class="mtd-svg" viewBox="0 0 412 290" style="max-width:440px" role="img" aria-label="A convolution layer and BatchNorm merge into one convolution layer that gives the same output">
   <text x="20" y="18" font-size="17" class="mtd-sub">input x</text>
   <rect x="20" y="26" width="175" height="70" rx="6" class="nm-box"/>
   <text x="107.5" y="48" text-anchor="middle" font-size="17" font-weight="600">1 × 1 conv</text>
@@ -1021,122 +1021,124 @@ figure.figure{margin:1.75rem 0}
   <line x1="195" y1="61" x2="207" y2="61" class="nm-arrow"/>
   <rect x="215" y="26" width="189" height="70" rx="6" class="nm-boxbn"/>
   <g class="fig-mk"><circle cx="240" cy="13" r="10"/><text x="240" y="13" text-anchor="middle" font-size="17" style="fill:#fff">1</text></g>
-  <text x="302.5" y="48" text-anchor="middle" font-size="17" font-weight="600">BatchNorm2d</text>
+  <text x="302.5" y="48" text-anchor="middle" font-size="17" font-weight="600">BatchNorm</text>
   <text x="302.5" y="67" text-anchor="middle" font-size="17">gain γ, shift β</text>
   <text x="253" y="90" text-anchor="middle" font-size="17">μ</text><text x="261" y="90" font-size="17">mean,</text>
   <text x="320" y="90" text-anchor="middle" font-size="17">σ</text><text x="326" y="90" font-size="17">² variance</text>
   <line x1="248.5" y1="78" x2="257.5" y2="78" class="nm-obar"/><line x1="301.5" y1="78" x2="310.5" y2="78" class="nm-obar"/>
-  <text x="20" y="120" font-size="17">conv: W x + b</text>
-  <text x="20" y="142" font-size="17">BN: γ (conv − μ)/σ + β</text>
+  <text x="20" y="120" font-size="17">convolution gives W x + b</text>
+  <text x="20" y="142" font-size="17">BatchNorm then rescales it</text>
   <line x1="200" y1="152" x2="200" y2="174" class="nm-arrow"/><polygon points="200,182 195,174 205,174" class="nm-head"/>
   <g class="fig-mk"><circle cx="226" cy="166" r="10"/><text x="226" y="166" text-anchor="middle" font-size="17" style="fill:#fff">2</text></g>
-  <text x="306" y="171" text-anchor="end" font-size="17">fold: γ/</text><text x="311" y="171" text-anchor="middle" font-size="17">σ</text>
+  <text x="306" y="171" text-anchor="end" font-size="17">merge</text>
   <line x1="306.5" y1="159" x2="315.5" y2="159" class="nm-obar"/>
   <rect x="20" y="188" width="370" height="40" rx="6" class="nm-boxok"/>
   <g class="fig-mk"><circle cx="40" cy="208" r="10"/><text x="40" y="208" text-anchor="middle" font-size="17" style="fill:#fff">3</text></g>
-  <text x="58" y="213" font-size="17" font-weight="600">one conv: W̃, b̃</text>
+  <text x="58" y="213" font-size="17" font-weight="600">one convolution, new W and b</text>
   <text x="20" y="254" font-size="17">b̃ = γ (b − μ)/σ + β</text>
   <text x="20" y="278" font-size="17">W̃ x + b̃ gives the same y</text>
 </svg>
-<figcaption class="caption"><span class="fignum">Figure 1.</span> ① folds into the conv at ②, and ③ gives the same output (<var>\(\varepsilon\)</var> = 0 here).</figcaption>
+<figcaption class="caption"><span class="fignum">Figure 1.</span> BatchNorm ① merges into the convolution at ②, and the single layer ③ gives the same output. The drawing leaves out the tiny safety constant.</figcaption>
 </figure>
-
-<p>With a tiny <var>\(\varepsilon\)</var> the two paths still agree. Put the conv output into BN's inference line and regroup.</p>
-
+<p>The single merged layer gives the same output as the pair, so the model loses a step without changing its answers. The equation card shows the merge for one output channel.</p>
 <div class="eq-card" id="normFoldEq">
-  <div class="eq-what">Folding BatchNorm into the conv before it</div>
+  <div class="eq-what">BatchNorm only rescales and shifts each channel at inference, so the convolution before it can absorb its numbers. Same output, one less step to quantize.</div>
   <div class="eq-line eq-active" data-eqline="0">\(\displaystyle y = \htmlStyle{color:#7d3c98}{\gamma} \frac{\htmlStyle{color:#2471a3}{W x + b} - \htmlStyle{color:#0e6b59}{\overline{\mu}}}{\sqrt{\htmlStyle{color:#c0392b}{\overline{\sigma}}^{2} + \varepsilon}} + \htmlStyle{color:#7d3c98}{\beta}\)</div>
-  <div class="eq-why eq-active" data-eqline="0"><var>\(W\)</var> holds the conv's weights, <var>\(b\)</var> its bias and <var>\(x\)</var> its input; <var>\(\overline{\mu}\)</var> and <var>\(\overline{\sigma}^{2}\)</var> are BN's running mean and variance, <var>\(\gamma\)</var> and <var>\(\beta\)</var> its learned gain and shift, <var>\(\varepsilon\)</var> the small constant that keeps the division safe. The conv output goes straight into <a href="batch-normalization.html#normRunningEq">line 3 of the running-statistics card in Batch Normalization</a>, per output channel. In <a href="#normFoldExample">Figure 1</a>, <var>\(y\)</var> is the same either way.</div>
   <div class="eq-line eq-active" data-eqline="1">\(\displaystyle \htmlStyle{color:#2471a3}{\tilde{W}} = \frac{\htmlStyle{color:#7d3c98}{\gamma}}{\sqrt{\htmlStyle{color:#c0392b}{\overline{\sigma}}^{2} + \varepsilon}} \htmlStyle{color:#2471a3}{W}\)</div>
-  <div class="eq-why eq-active" data-eqline="1">New weights: each output channel's filter times its own <var>\(\gamma / \overline{\sigma}\)</var>. In <a href="#normFoldExample">Figure 1</a>, <var>\(\tilde{W}\)</var> is the folded weight.</div>
   <div class="eq-line eq-active" data-eqline="2">\(\displaystyle \htmlStyle{color:#2471a3}{\tilde{b}} = \htmlStyle{color:#7d3c98}{\gamma} \frac{b - \htmlStyle{color:#0e6b59}{\overline{\mu}}}{\sqrt{\htmlStyle{color:#c0392b}{\overline{\sigma}}^{2} + \varepsilon}} + \htmlStyle{color:#7d3c98}{\beta},\)</div>
   <div class="eq-line eq-active" data-eqline="3">\(\displaystyle \quad \text{so} y = \htmlStyle{color:#2471a3}{\tilde{W}} x + \htmlStyle{color:#2471a3}{\tilde{b}}\)</div>
-  <div class="eq-why eq-active" data-eqline="2">The folded bias carries the mean shift and the learned shift in one number, so the folded layer matches the original output. A conv with no bias uses <var>\(b\)</var> = 0. In <a href="#normFoldExample">Figure 1</a>, <var>\(\tilde{b}\)</var> is the folded bias.</div>
-  <div class="eq-why eq-active" data-eqline="3">So the folded layer is a single plain conv: the folded weights times the input, plus the folded bias, giving the same answer <var>\(y\)</var> as the conv plus batch norm did. <a href="#normFoldExample">Figure 1</a> shows both paths.</div>
+  <div class="eq-why-part eq-active" data-eqline="0" data-part="intuition">Center, divide, scale, shift.</div>
+  <div class="eq-why-part eq-active" data-eqline="0" data-part="mathematics"><var>\(W x + b\)</var> is the convolution output. Subtract the stored mean <var>\(\overline{\mu}\)</var>, divide by the spread from <var>\(\overline{\sigma}^{2}\)</var> plus epsilon, multiply by gain <var>\(\gamma\)</var>, add shift <var>\(\beta\)</var>.</div>
+  <div class="eq-why-part eq-active" data-eqline="0" data-part="example">A photo passes through, channel by channel.</div>
+  <div class="eq-why-part eq-active" data-eqline="1" data-part="intuition">Old weights scale by one number.</div>
+  <div class="eq-why-part eq-active" data-eqline="1" data-part="mathematics">The tilde marks merged weights <var>\(\tilde{W}\)</var>. Each weight in <var>\(W\)</var> multiplies by gain <var>\(\gamma\)</var> over the spread.</div>
+  <div class="eq-why-part eq-active" data-eqline="1" data-part="example">Tight spread means scaling up more.</div>
+  <div class="eq-why-part eq-active" data-eqline="2" data-part="intuition">Added numbers collect into one bias.</div>
+  <div class="eq-why-part eq-active" data-eqline="2" data-part="mathematics">The tilde marks merged bias <var>\(\tilde{b}\)</var>. Old bias <var>\(b\)</var> minus the mean scales by gain over spread, then shift <var>\(\beta\)</var> adds. No bias means zero.</div>
+  <div class="eq-why-part eq-active" data-eqline="2" data-part="example">An upward shift stays in the bias.</div>
+  <div class="eq-why-part eq-active" data-eqline="3" data-part="intuition">One convolution does the work of the pair.</div>
+  <div class="eq-why-part eq-active" data-eqline="3" data-part="mathematics">Merged weights <var>\(\tilde{W}\)</var> multiply input <var>\(x\)</var>, merged bias <var>\(\tilde{b}\)</var> adds, output <var>\(y\)</var> matches the pair.</div>
+  <div class="eq-why-part eq-active" data-eqline="3" data-part="example">The next layer sees the same numbers.</div>
 </div>
-
-<p>Term by term, <var>\(\gamma / \overline{\sigma}\)</var> is the per-channel scale, and it grows when <var>\(\overline{\sigma}\)</var> is small, which can widen the range of weights to quantize: in MobileNet v1 the folded weights show larger outliers than the unfolded ones [3]. <var>\(\overline{\mu}\)</var> and <var>\(\beta\)</var> only move the bias. Folding removes the BN compute, its data movement and the quantization of its output [2]. In PyTorch, by hand and with the library call:</p>
-
-<pre class="cs" data-cs="1-5,6-11,13"><code class="language-python">import torch
+<p>The scale applied to the weights grows when the stored spread is small, which can widen the range of weights that must fit the 256 levels [2, 3]. The mean and the shift only move the bias. Merging also removes the extra reading and writing of activations between the two layers.</p>
+<p>PyTorch is a library for building and training models in the Python programming language. Its BatchNorm2d layer is the BatchNorm used on image shaped inputs, with height and width. Eval mode is the running mode, where BatchNorm uses its stored statistics instead of measuring the current batch. The code below merges one pair by hand and then with the library call that PyTorch provides. The pair arrives as arguments, meaning the caller passes the two layers in.</p>
+<pre class="cs" data-cs="1-3,4-20,21-22" tabindex="0" role="region" aria-label="Code that merges a convolution and BatchNorm pair by hand and with the PyTorch library call. Arrow keys scroll sideways, Home and End jump to the ends, Page keys move by a page."><code class="language-python">import torch
 from torch import nn
 from torch.nn.utils import fusion
 
 def fuse_by_hand(conv, bn):
+    assert not conv.training
+    assert not bn.training
+    assert bn.weight is not None
+    assert bn.bias is not None
     with torch.no_grad():
-        sd = torch.sqrt(bn.running_var + bn.eps)
+        sd = torch.sqrt(
+            bn.running_var + bn.eps)
         s = bn.weight / sd
-        w = conv.weight * s.view(-1, 1, 1, 1)
-        b = bn.bias - bn.running_mean * s
+        w = conv.weight * s.view(
+            -1, 1, 1, 1)
+        b0 = conv.bias
+        if b0 is None:
+            b0 = torch.zeros_like(s)
+        b = b0 * s + bn.bias
+        b = b - bn.running_mean * s
     return w, b
 
-fused = fusion.fuse_conv_bn_eval(conv, bn)</code></pre>
+fused = fusion.fuse_conv_bn_eval(
+    conv, bn)</code></pre>
 <ol class="cs-notes">
-<li><span class="cs-n">1</span>The pair arrives as arguments, both in eval mode.</li>
-<li><span class="cs-n">2</span>The fold by hand: <code>s</code> is <var>\(\gamma / \overline{\sigma}\)</var>, and <code>b</code> is the fused bias, with the conv contributing none because it has no bias.</li>
-<li><span class="cs-n">3</span>The library call asserts eval mode ("Fusion only for eval!"): failure row 1 [8].</li>
+<li><span class="cs-n">1</span>The imports bring in PyTorch, its layer building blocks under the name nn, and its fusion helpers.</li>
+<li><span class="cs-n">2</span>The checks require both layers in eval mode and require BatchNorm to have a gain and a shift. The scale s is the gain divided by the square root of the stored variance plus epsilon. A missing convolution bias counts as zero.</li>
+<li><span class="cs-n">3</span>The library call merges the pair and refuses with the message Fusion only for eval when either layer is still in training mode [8].</li>
 </ol>
-
-<p>During quantization-aware training the batch statistics would make these folded weights change every step, so BN switches to its running statistics after a delay; the schedule and the PyTorch recipe live in <a href="qat.html#qat-training-fakequantize-details">Freezing observers and BatchNorm statistics in QAT (Quantization-Aware Training, section 4.1)</a>.</p>
+<p>Quantization-aware training means training while simulating the rounding to 256 levels, so the model can adapt to it. While BatchNorm still measures each training batch, merged weights would change at every step. Training therefore freezes BatchNorm onto its stored statistics partway through, which is covered under <a href="qat.html#qat-training-fakequantize-details">freezing the ranges and the batch statistics</a>.</p>
 
 <hr>
-
-<h2 id="ln-no-fold"><span class="secnum">2</span> LayerNorm and RMSNorm keep their division at runtime</h2>
-<nav class="prereq-sec" aria-label="Builds on"><p>Builds on <a href="transformer-block.html#pre-ln-vs-post-ln">Pre-LN and Post-LN</a> (The Transformer Block, section 3) and <a href="mlp.html#how">neural network layers</a> (Multilayer Perceptrons (MLP), section 3)</p></nav>
-
-<p>LayerNorm and <a href="layer-normalization.html#rmsnorm">RMSNorm</a> take their statistics from the token in front of them, so the mean and spread are new for every token and cannot be baked into weights. What can move is the gain: <var>\(\gamma\)</var> multiplies each feature right before the next linear layer, so it folds into that layer's weights as diag(<var>\(\gamma\)</var>) <var>\(W_{\text{in}}\)</var>, where diag(<var>\(\gamma\)</var>) is the matrix with <var>\(\gamma\)</var> on its diagonal and <var>\(W_{\text{in}}\)</var> the next layer's weights [6]. <var>\(\beta\)</var> folds into that layer's bias as <var>\(\beta\)</var> <var>\(W_{\text{in}}\)</var>. That works only when the norm's output feeds linear layers alone, the Pre-LN case.</p>
-
+<h2 id="ln-no-fold"><span class="secnum">2</span> LayerNorm keeps dividing for each token</h2>
+<nav class="prereq-sec" aria-label="Builds on"><p>Builds on <a href="transformer-block.html#pre-ln-vs-post-ln">where the norm sits in a transformer block</a> and <a href="mlp.html#how">neural network layers</a></p></nav>
+<p>A transformer is a model built from repeated blocks that mix information across tokens. LayerNorm centers each token by subtracting its mean, divides by its spread, then multiplies by the gain gamma and adds the shift beta. <a href="layer-normalization.html#rmsnorm">RMSNorm</a> skips the centering and the shift. It divides by the root mean square, which means squaring the values, averaging the squares and taking the square root, then multiplies by the gain.</p>
+<p>The mean and spread are measured from the token in front of the model, so they are new for every token and cannot be baked into weights. The gain and shift are fixed after training, so they can move. A linear layer forms each output as a weighted sum of its inputs plus a bias. When the norm output feeds only linear layers, the gain can fold into the weights of every one of those layers, and the shift can fold into each bias [6]. Writing the gain as a diagonal matrix, shortened to diag, a grid of numbers with the gain values on its diagonal and zeros elsewhere, is just a compact way to say each input channel is scaled before the weighted sum. The next layer weights are written W with a small in below it.</p>
+<p>Pre-LN means the norm sits before the layers that read it, so those layers are its only readers and the gain can move. Post-LN means the norm sits after a shortcut path, also called a residual path, which adds an earlier output back in. That shortcut also reads the norm output, so moving the gain would change what the shortcut carries.</p>
 <figure class="figure mtd-fig" id="fig-normq-gain">
-<svg class="mtd-svg" viewBox="0 0 400 268" style="max-width:440px" role="img" aria-label="Pre-LN: the gain folds into the next weights. Post-LN: the residual also reads the gain's output, so it cannot move">
-  <text x="20" y="20" font-size="17" class="nm-c1t" font-weight="600">Pre-LN: γ feeds only the next weights</text>
-  <rect x="20" y="30" width="72" height="36" rx="5" class="nm-box"/><text x="56" y="53" text-anchor="middle" font-size="17">÷ RMS</text>
+<svg class="mtd-svg" viewBox="0 0 400 268" style="max-width:440px" role="img" aria-label="When the norm sits before the next layers, its gain and shift fold into their weights and bias. When a shortcut path also reads the norm output, the gain cannot move">
+  <text x="20" y="20" font-size="17" class="nm-c1t" font-weight="600">Pre-LN gain feeds only the next weights</text>
+  <rect x="20" y="30" width="72" height="36" rx="5" class="nm-box"/><text x="56" y="53" text-anchor="middle" font-size="17">divide</text>
   <line x1="92" y1="48" x2="106" y2="48" class="nm-arrow"/>
   <rect x="108" y="30" width="50" height="36" rx="5" class="nm-boxg"/><text x="133" y="53" text-anchor="middle" font-size="17">× γ</text>
   <g class="fig-mk"><circle cx="176" cy="48" r="10"/><text x="176" y="48" text-anchor="middle" font-size="17" style="fill:#fff">1</text></g>
   <rect x="194" y="30" width="62" height="36" rx="5" class="nm-box"/><text x="225" y="48" text-anchor="middle" font-size="19">W<tspan baseline-shift="sub" font-size="17">in</tspan></text>
-  <rect x="20" y="82" width="72" height="36" rx="5" class="nm-box"/><text x="56" y="105" text-anchor="middle" font-size="17">÷ RMS</text>
+  <rect x="20" y="82" width="72" height="36" rx="5" class="nm-box"/><text x="56" y="105" text-anchor="middle" font-size="17">divide</text>
   <line x1="92" y1="100" x2="106" y2="100" class="nm-arrow"/>
   <rect x="108" y="82" width="148" height="36" rx="5" class="nm-boxok"/><text x="182" y="100" text-anchor="middle" font-size="19">diag(γ) W<tspan baseline-shift="sub" font-size="17">in</tspan></text>
   <text x="268" y="105" font-size="17" class="mtd-sub">after folding</text>
-  <text x="20" y="160" font-size="17" class="nm-c2t" font-weight="600">Post-LN: the residual reads it too</text>
-  <rect x="20" y="172" width="72" height="32" rx="5" class="nm-box"/><text x="56" y="193" text-anchor="middle" font-size="17">÷ RMS</text>
+  <text x="20" y="160" font-size="17" class="nm-c2t" font-weight="600">Post-LN shortcut reads it too</text>
+  <rect x="20" y="172" width="72" height="32" rx="5" class="nm-box"/><text x="56" y="193" text-anchor="middle" font-size="17">divide</text>
   <line x1="92" y1="188" x2="106" y2="188" class="nm-arrow"/>
   <rect x="108" y="172" width="50" height="32" rx="5" class="nm-boxg"/><text x="133" y="193" text-anchor="middle" font-size="17">× γ</text>
   <line x1="158" y1="188" x2="190" y2="188" class="nm-arrow"/><polygon points="198,188 190,183 190,193" class="nm-head"/>
   <rect x="200" y="172" width="90" height="32" rx="5" class="nm-box"/><text x="245" y="193" text-anchor="middle" font-size="17">next W</text>
   <line x1="150" y1="204" x2="190" y2="232" class="nm-arrow"/><polygon points="197,237 186,236 192,228" class="nm-head"/>
-  <rect x="200" y="222" width="110" height="32" rx="5" class="nm-box"/><text x="255" y="243" text-anchor="middle" font-size="17">residual add</text>
+  <rect x="200" y="222" width="110" height="32" rx="5" class="nm-box"/><text x="255" y="243" text-anchor="middle" font-size="17">shortcut add</text>
   <g class="fig-mk"><circle cx="30" cy="238" r="10"/><text x="30" y="238" text-anchor="middle" font-size="17" style="fill:#fff">2</text></g>
   <text x="46" y="243" font-size="17" class="nm-sd">cannot move</text>
 </svg>
-<figcaption class="caption"><span class="fignum">Figure 2.</span> ① folds into weights that are its only reader; in Post-LN ② cannot move.</figcaption>
+<figcaption class="caption"><span class="fignum">Figure 2.</span> The gain ① folds into weights that are its only reader. In the lower drawing the shortcut also reads the output, so the gain ② cannot move.</figcaption>
 </figure>
+<p>Centering and division still run for every token after the gain moves, because they depend on that token. Only the fixed gain and shift leave the norm, and they must fold into each linear layer that reads the norm output, not just one of them.</p>
 
 <hr>
+<h2 id="outliers"><span class="secnum">3</span> A few activation channels are far larger</h2>
+<nav class="prereq-sec" aria-label="Builds on"><p>Builds on <a href="quantization.html#where-should-the-range-end">where the quantization range should end</a></p></nav>
+<p>A large language model, shortened to LLM, is a transformer trained to predict text. An outlier is a value far larger than the values around it. In large language models a few activation channels carry outliers for almost every token, while the other channels stay small.</p>
+<p>Dettmers and coauthors measured this in OPT models, a family of large language models, at sizes up to 175 billion parameters, where a parameter is one learned number in the model [4]. They found that systematic outliers appear at about 6.7 billion parameters. At that size every layer is affected, about 75 percent of token positions are affected, and about 150,000 outliers occur in one sequence, concentrated in only 6 feature dimensions. Setting those dimensions to zero made perplexity, a measure of how surprised the model is by real text where lower is better, worse by 600 to 1000 percent. Zeroing the same number of random features made perplexity worse by about 0.1 percent. The outliers are small in count and carry much of the model behaviour.</p>
+<p>One outlier channel stretches the range for the whole activation tensor, where a tensor is a grid of numbers. Every other channel then gets only a few of the 256 levels. Giving each activation channel its own scale, the way <a href="quantization-ptq-qat.html#fig-9">one scale per weight channel</a> works for weights, does not map well onto GEMM kernels [5]. A GEMM is the matrix multiplication routine that hardware runs fast, and a kernel is the small program that runs it. Per-channel activation scales would break the regular pattern that makes that routine fast.</p>
 
-<h2 id="outliers"><span class="secnum">3</span> A few huge features make LLM activations hard to quantize</h2>
-<nav class="prereq-sec" aria-label="Builds on"><p>Builds on <a href="quantization.html#where-should-the-range-end">the clipping range</a> (Quantization, section 4)</p></nav>
-
-<p>A few huge activation features, the outliers, appear in language models; earlier work traces them to LayerNorm.</p>
-
-<div class="nm-tabwrap"><table class="nm-tab">
-<thead><tr><th>LLM.int8() measurement [4]</th><th>Result</th></tr></thead>
-<tbody>
-<tr><td>Models</td><td>Models from small GPT-style models up to the largest OPT models</td></tr>
-<tr><td>Outlier size</td><td>far larger than the other dimensions</td></tr>
-<tr><td>Where</td><td>a few layers at first; all layers in the largest models</td></tr>
-<tr><td>At that size</td><td>very many outliers per sequence, in only a few feature dimensions</td></tr>
-<tr><td>Zeroing them</td><td>perplexity (how surprised the model is by real text, lower is better) rises sharply</td></tr>
-</tbody></table></div>
-
-<p>One outlier channel stretches the range for the whole activation tensor, so every other channel gets only a few of the 256 levels. Why not give each activation channel its own scale, like the <a href="quantization-ptq-qat.html#fig-9">per-channel weight scales in Quantization</a>? Per-channel activation scales do not map well to hardware-accelerated matrix-multiply (GEMM) kernels [5].</p>
-
-<h3 id="smoothquant"><span class="secnum">3.1</span> SmoothQuant moves the outlier size into the weights</h3>
-
-<p>Weights are easy to quantize and activations are not, so shift part of the size to the weights and fold the division into the LayerNorm gain from <a href="#ln-no-fold">Section 2</a>. Take a few tokens shaped like an OPT layer's input, entering a linear layer, with one input channel standing for an outlier channel (real outliers are about 100 times larger than most activations [5]). With one int8 range for the whole activation tensor, the other channels use only a few of the 256 levels.</p>
-
+<h3 id="smoothquant"><span class="secnum">3.1</span> SmoothQuant moves size into the weights</h3>
+<p>Weights are easier to quantize than activations, because their channels are closer in size. SmoothQuant shifts part of the outlier size from the activations into the weights. Each activation channel is divided by a smoothing factor, and the matching weight row is multiplied by the same factor, so their product is unchanged. Calibration samples are example inputs run through the model once to measure the largest value in each channel. Those measurements set the factors, and the division then folds into the LayerNorm gain and shift before the linear layer, so no extra step runs while the model answers [5].</p>
+<p>The migration strength, written with the Greek letter alpha, sets how much size moves. It runs from 0 to 1. At alpha 0.5 the largest activation value and the largest weight value of a channel meet in the middle, so both sides share the difficulty evenly. In the drawing, one channel stands for an outlier channel. SmoothQuant reports real outliers about 100 times larger than most activations [5]. With one shared range for the whole activation grid, the other channels use only a few of the 256 levels.</p>
 <figure class="figure mtd-fig" id="normSmoothExample">
-<svg class="mtd-svg" viewBox="0 0 400 266" style="max-width:440px" role="img" aria-label="X with an outlier channel and W; smoothing divides the activations and multiplies the weights, and the product XW is unchanged">
-  <text x="20" y="18" font-size="17" font-weight="600">X: tokens × channels</text>
+<svg class="mtd-svg" viewBox="0 0 400 266" style="max-width:440px" role="img" aria-label="Activations with one far larger channel beside weights of similar size. Dividing the activations and multiplying the weights leaves the product unchanged">
+  <text x="20" y="18" font-size="17" font-weight="600">activations</text>
   <rect x="20" y="28" width="50" height="34" class="nm-cell"/><rect x="70" y="28" width="50" height="34" class="nm-cell"/>
   <rect x="20" y="62" width="50" height="34" class="nm-cell"/><rect x="70" y="62" width="50" height="34" class="nm-cell"/>
   <rect x="20" y="28" width="50" height="68" style="fill:none;stroke:#c0392b;stroke-width:3px"/>
@@ -1145,7 +1147,7 @@ fused = fusion.fuse_conv_bn_eval(conv, bn)</code></pre>
   <g class="fig-mk"><circle cx="140" cy="45" r="10"/><text x="140" y="45" text-anchor="middle" font-size="17" style="fill:#fff">1</text></g>
   <text x="40" y="116" text-anchor="middle" font-size="17" class="mtd-sub">outlier</text><text x="105" y="116" text-anchor="middle" font-size="17" class="mtd-sub">other</text>
   <g transform="translate(10,0)">
-  <text x="196" y="18" font-size="17" font-weight="600">W: row j = channel j</text>
+  <text x="196" y="18" font-size="17" font-weight="600">weights</text>
   <rect x="196" y="28" width="50" height="34" class="nm-cell"/><rect x="246" y="28" width="50" height="34" class="nm-cell"/>
   <rect x="196" y="62" width="50" height="34" class="nm-cell"/><rect x="246" y="62" width="50" height="34" class="nm-cell"/>
   <text x="221" y="50" text-anchor="middle" font-size="17">w</text><text x="271" y="50" text-anchor="middle" font-size="17">w</text>
@@ -1153,35 +1155,37 @@ fused = fusion.fuse_conv_bn_eval(conv, bn)</code></pre>
   <text x="306" y="50" font-size="17" class="mtd-sub">same size</text><text x="306" y="84" font-size="17" class="mtd-sub">same size</text>
   </g>
   <text x="20" y="146" font-size="17">other channels use only a few of the 256 levels</text>
-  <text x="20" y="170" font-size="17">s is large for the outlier channel, small for the other</text>
-  <text x="20" y="194" font-size="17">after dividing and multiplying,</text><text x="20" y="218" font-size="17">both maxima meet in the middle.</text>
-  <text x="20" y="242" font-size="17">XW is the same, before and after</text>
+  <text x="20" y="170" font-size="17">the factor is large for the outlier</text><text x="20" y="192" font-size="17">channel and small for the other</text>
+  <text x="20" y="216" font-size="17">at alpha 0.5 the largest values</text>
+  <text x="20" y="240" font-size="17">meet in the middle, product unchanged</text>
 </svg>
-<figcaption class="caption"><span class="fignum">Figure 3.</span> Outlier ①: at the balance point, its activation and weight maxima meet in the middle.</figcaption>
+<figcaption class="caption"><span class="fignum">Figure 3.</span> The outlier channel ① is divided down and its weight row is multiplied up. At alpha 0.5 their largest values meet in the middle.</figcaption>
 </figure>
-
-<p>Divide each activation channel by a factor and multiply its weight row by the same factor.</p>
-
+<p>Dividing the outlier channel down gives the small channels more levels. Multiplying its weight row up makes that row harder to quantize, which is the trade SmoothQuant accepts. The card writes the trade for all channels at once, where X holds the activations, W holds the weights, Y is the output and s holds one smoothing factor per channel.</p>
 <div class="eq-card" id="normSmoothEq">
-  <div class="eq-what">SmoothQuant: divide the activations, multiply the weights</div>
+  <div class="eq-what">Divide each activation channel by its factor, multiply its weight row by the same factor, and the output is unchanged. Size moves into the weights, which have room to spare.</div>
   <div class="eq-line eq-active" data-eqline="0">\(\displaystyle Y = (\htmlStyle{color:#2471a3}{X} \operatorname{diag}(\htmlStyle{color:#7d3c98}{s})^{-1}) (\operatorname{diag}(\htmlStyle{color:#7d3c98}{s}) W)\)</div>
-  <div class="eq-why eq-active" data-eqline="0"><var>\(X\)</var> holds the tokens' activations, <var>\(W\)</var> the layer's weights and <var>\(Y\)</var> its output. \(\operatorname{diag}(s)\) is the matrix with <var>\(s\)</var> on its diagonal: divide input channel <var>\(j\)</var> by <var>\(s_{j}\)</var>, multiply weight row <var>\(j\)</var> by the same <var>\(s_{j}\)</var>, and the product does not change, as <a href="#normSmoothExample">Figure 3</a> shows: the output does not change.</div>
   <div class="eq-line eq-active" data-eqline="1">\(\displaystyle \htmlStyle{color:#7d3c98}{s_{j}} = \frac{\max \lvert \htmlStyle{color:#2471a3}{X_{j}} \rvert^{\alpha}}{\max \lvert W_{j} \rvert^{1 - \alpha}}\)</div>
-  <div class="eq-why eq-active" data-eqline="1"><var>\(\alpha\)</var> (alpha), the migration strength, sets how much of the size moves to the weights. When the migration strength balances them, channel 1's activation max and its weight row max become equal: the two share the difficulty.</div>
+  <div class="eq-why-part eq-active" data-eqline="0" data-part="intuition">Shrink activations, grow weights, answer unchanged.</div>
+  <div class="eq-why-part eq-active" data-eqline="0" data-part="mathematics">Activations <var>\(X\)</var> divide by the factors <var>\(s\)</var>, weights <var>\(W\)</var> multiply by them. The changes cancel, so output <var>\(Y\)</var> is unchanged.</div>
+  <div class="eq-why-part eq-active" data-eqline="0" data-part="example">An outlier channel divides down, its row grows.</div>
+  <div class="eq-why-part eq-active" data-eqline="1" data-part="intuition">The factor balances activation size against weight size.</div>
+  <div class="eq-why-part eq-active" data-eqline="1" data-part="mathematics">For channel <var>\(j\)</var>, factor <var>\(s_{j}\)</var> is the largest activation size to the power alpha, over the largest weight size to the power one minus alpha. At alpha 0.5 they meet in the middle.</div>
+  <div class="eq-why-part eq-active" data-eqline="1" data-part="example">A dwarfing channel moves most size to its row.</div>
 </div>
-
-<p>Term by term, \(\operatorname{diag}(s)^{-1}\) shrinks the outlier channel, so the other channels rise from a few levels to many; \(\operatorname{diag}(s)\) grows the matching weights, so the smaller weight rows now use fewer levels. The difficulty is split, not removed. Because <var>\(X\)</var> comes out of a LayerNorm, the division by <var>\(s\)</var> folds offline into that LayerNorm's <var>\(\gamma\)</var> and <var>\(\beta\)</var>, so no extra operation runs [5], the same gain-folding move as <a href="#ln-no-fold">Section 2</a>. Slide <var>\(\alpha\)</var> to move the difficulty:</p>
-
+<p>The difficulty is split, not removed. The smaller weight rows use fewer levels after smoothing, just as the smaller activation channels did before. This works when the activations come out of a LayerNorm whose gain and shift can absorb the division. When there is no such LayerNorm, the division must fold into whatever layer produced the activations, or run as its own step.</p>
+<p>The tool uses two activation channels and two weight rows. Before smoothing, the largest activation values are 64 and 2, and the largest weight values are 0.5 and 0.5. Level counts assume one shared range set by the largest channel, so a channel gets levels in proportion to its largest value. Slide alpha to move the difficulty.</p>
 <figure class="figure mtd-fig" id="normAlpha">
 <div class="demo">
-  <div class="demo-controls"><label for="ncSlider">Migration strength <var>\(\alpha\)</var></label>
-  <input type="range" id="ncSlider" min="0" max="4" step="1" value="2"></div>
-  <svg class="mtd-svg nc-svg" viewBox="0 0 400 262" style="max-width:440px;display:block;margin:0 auto" role="img" aria-label="Activation and weight maxima on a log axis, and the int8 levels left for activation channel 2 and weight row 2">
+  <div class="demo-controls"><label for="ncSlider">Migration strength alpha, now <span id="ncAlphaVal">0.5</span>. Equal steps multiply the smoothing factor, they do not add to it.</label>
+  <input type="range" id="ncSlider" min="0" max="4" step="1" value="2" aria-valuetext="alpha 0.5, activation channel 2 gets 45 of 256 levels, weight row 2 gets 45 of 256 levels"></div>
+  <p class="nc-note">The bars show largest values on a log scale, where each marked step multiplies by 4. Pale bars and dashed ticks show the values before smoothing.</p>
+  <svg class="mtd-svg nc-svg" viewBox="0 0 400 262" style="max-width:440px;display:block;margin:0 auto" role="img" aria-label="At alpha 0.5, activation channel 2 gets 45 of 256 levels and weight row 2 gets 45 of 256 levels">
     <g class="fig-mk"><circle cx="12" cy="29" r="10"/><text x="12" y="29" text-anchor="middle" font-size="18" style="fill:#fff">1</text></g>
-    <text x="28" y="34" font-size="18" class="nm-c1t">act ch 1</text>
-    <text x="28" y="58" font-size="18" class="nm-c1t">act ch 2</text>
-    <text x="28" y="88" font-size="18" class="nm-c3t">W row 1</text>
-    <text x="28" y="112" font-size="18" class="nm-c3t">W row 2</text>
+    <text x="28" y="34" font-size="18" class="nm-c1t">activation 1</text>
+    <text x="28" y="58" font-size="18" class="nm-c1t">activation 2</text>
+    <text x="28" y="88" font-size="18" class="nm-c3t">weight row 1</text>
+    <text x="28" y="112" font-size="18" class="nm-c3t">weight row 2</text>
     <rect class="nc-ghost" x="130" y="20" height="18" width="210"/>
     <rect class="nc-ghost" x="130" y="44" height="18" width="78.75"/>
     <rect class="nc-ghost" x="130" y="74" height="18" width="26.25"/>
@@ -1195,93 +1199,108 @@ fused = fusion.fuse_conv_bn_eval(conv, bn)</code></pre>
     <text class="nc-v nc-vw1" x="0" y="88" font-size="18"></text><text class="nc-v nc-vw2" x="0" y="112" font-size="18"></text>
     <line x1="130" y1="124" x2="340" y2="124" class="mtd-axis"/>
     <text x="130" y="141" text-anchor="middle" font-size="18" class="mtd-sub">0.25</text><text x="182.5" y="141" text-anchor="middle" font-size="18" class="mtd-sub">1</text><text x="235" y="141" text-anchor="middle" font-size="18" class="mtd-sub">4</text><text x="287.5" y="141" text-anchor="middle" font-size="18" class="mtd-sub">16</text><text x="340" y="141" text-anchor="middle" font-size="18" class="mtd-sub">64</text>
-    <text x="20" y="166" font-size="18">int8 levels for activation channel 2</text>
+    <text x="20" y="166" font-size="18">levels for activation channel 2</text>
     <rect x="20" y="174" width="360" height="18" style="fill:#eef1f4"/>
     <rect class="nc-gauge nc-ga" x="20" y="174" height="18" width="0" style="fill:#2471a3"/>
     <line x1="31.25" y1="170" x2="31.25" y2="196" style="stroke:#2c3e50;stroke-width:2px;stroke-dasharray:3 2"/>
     <g class="fig-mk"><circle cx="31" cy="205" r="9"/><text x="31" y="205" text-anchor="middle" font-size="18" style="fill:#fff">2</text></g>
-    <text x="20" y="238" font-size="18">int8 levels for weight row 2</text>
+    <text x="20" y="238" font-size="18">levels for weight row 2</text>
     <rect x="20" y="244" width="360" height="18" style="fill:#eef1f4"/>
     <rect class="nc-gauge nc-gw" x="20" y="244" height="18" width="0" style="fill:#7d3c98"/>
     <line x1="379" y1="240" x2="379" y2="262" style="stroke:#2c3e50;stroke-width:2px;stroke-dasharray:3 2"/>
   </svg>
-  <p class="demo-stats nc-read" aria-live="polite">Activation channel 2 gets 45 of 256 levels</p>
+  <p class="demo-stats nc-read" aria-live="polite">Alpha 0.5. Activation channel 2 gets 45 of 256 levels. Weight row 2 gets 45 of 256 levels.</p>
 </div>
-<figcaption class="caption"><span class="fignum">Figure 4.</span> Faint bars: before smoothing. Raising <var>\(\alpha\)</var> moves size from ① into the weights.</figcaption>
+<figcaption class="caption"><span class="fignum">Figure 4.</span> <span class="nc-cap">At alpha 0.5 the two smaller channels each get 45 of 256 levels.</span> Raising alpha moves size from the outlier channel ① into the weights.</figcaption>
 </figure>
 <script>
 (function(){
   var fig=document.getElementById('normAlpha'); if(!fig) return;
-  var T={"0": {"s": [2.0, 2.0], "act": [32.0, 1.0], "w": [1.0, 1.0], "la": 8, "lw": 256}, "0.25": {"s": [4.757, 2.0], "act": [13.454, 1.0], "w": [2.378, 1.0], "la": 19, "lw": 108}, "0.5": {"s": [11.314, 2.0], "act": [5.657, 1.0], "w": [5.657, 1.0], "la": 45, "lw": 45}, "0.75": {"s": [26.909, 2.0], "act": [2.378, 1.0], "w": [13.454, 1.0], "la": 108, "lw": 19}, "1.0": {"s": [64.0, 2.0], "act": [1.0, 1.0], "w": [32.0, 1.0], "la": 256, "lw": 8}}, KEYS=['0','0.25','0.5','0.75','1.0'];
+  var T={"0": {"s": [2.0, 2.0], "act": [32.0, 1.0], "w": [1.0, 1.0], "la": 8, "lw": 256}, "0.25": {"s": [4.757, 2.0], "act": [13.454, 1.0], "w": [2.378, 1.0], "la": 19, "lw": 108}, "0.5": {"s": [11.314, 2.0], "act": [5.657, 1.0], "w": [5.657, 1.0], "la": 45, "lw": 45}, "0.75": {"s": [26.909, 2.0], "act": [2.378, 1.0], "w": [13.454, 1.0], "la": 108, "lw": 19}, "1": {"s": [64.0, 2.0], "act": [1.0, 1.0], "w": [32.0, 1.0], "la": 256, "lw": 8}}, KEYS=['0','0.25','0.5','0.75','1'];
   function X(v){ return 130+(Math.log(v)/Math.LN2+2)*26.25; }
   function q(c){ return fig.querySelector(c); }
-  var TK={'.nc-a1':340,'.nc-a2':208.75,'.nc-w1':156.25,'.nc-w2':156.25};
-  var sl=q('#ncSlider'), read=q('.nc-read');
-  function bar(cls,vcls,v){ var w=X(v)-130, b=q(cls), t=q(vcls); b.setAttribute('width',Math.max(2,w).toFixed(1)); b.style.width=Math.max(2,w).toFixed(1)+'px';
-    t.textContent='';
-    var x0=130+Math.max(2,w)+8, k=TK[cls], G=6.5, bb; t.setAttribute('x',x0.toFixed(1));
-    try { bb=t.getBBox(); } catch(e) { bb=null; }
-    if(!bb || !bb.width) bb={x:x0, width:t.textContent.length*10};
-    if(bb.x-G<k+1 && bb.x+bb.width+G>k-1) t.setAttribute('x',(x0+k+1+G-bb.x).toFixed(1)); }
-  function draw(){ var i=+sl.value, d=T[KEYS[i]];
-    bar('.nc-a1','.nc-va1',d.act[0]); bar('.nc-a2','.nc-va2',d.act[1]); bar('.nc-w1','.nc-vw1',d.w[0]); bar('.nc-w2','.nc-vw2',d.w[1]);
+  var sl=q('#ncSlider'), read=q('.nc-read'), svg=q('svg'), cap=q('.nc-cap'), val=q('#ncAlphaVal');
+  function fmt(v){ return v>=10? String(Math.round(v)) : (Math.round(v*10)/10).toString(); }
+  function bar(cls,vcls,v){ var w=Math.max(2,X(v)-130), b=q(cls), t=q(vcls);
+    b.setAttribute('width',w.toFixed(1)); b.style.width=w.toFixed(1)+'px';
+    t.textContent=fmt(v); t.setAttribute('text-anchor','end');
+    t.setAttribute('x',(130+w-4).toFixed(1)); }
+  function draw(){ var i=+sl.value, d=T[KEYS[i]], a=KEYS[i];
+    bar('.nc-a1','.nc-va1',d.act[0]); bar('.nc-a2','.nc-va2',d.act[1]);
+    bar('.nc-w1','.nc-vw1',d.w[0]); bar('.nc-w2','.nc-vw2',d.w[1]);
     var ga=q('.nc-ga'), gw=q('.nc-gw'), wa=(360*d.la/256).toFixed(1), ww=(360*d.lw/256).toFixed(1);
-    ga.setAttribute('width',wa); ga.style.width=wa+'px'; gw.setAttribute('width',ww); gw.style.width=ww+'px';
-    read.textContent='Activation channel 2 gets '+d.la+' of 256 levels'; }
+    ga.setAttribute('width',wa); ga.style.width=wa+'px';
+    gw.setAttribute('width',ww); gw.style.width=ww+'px';
+    var msg='Alpha '+a+'. Activation channel 2 gets '+d.la+' of 256 levels. Weight row 2 gets '+d.lw+' of 256 levels.';
+    read.textContent=msg;
+    val.textContent=a;
+    sl.setAttribute('aria-valuetext','alpha '+a+', activation channel 2 gets '+d.la+' of 256 levels, weight row 2 gets '+d.lw+' of 256 levels');
+    svg.setAttribute('aria-label','At alpha '+a+', activation channel 2 gets '+d.la+' of 256 levels and weight row 2 gets '+d.lw+' of 256 levels');
+    cap.textContent='At alpha '+a+' activation channel 2 gets '+d.la+' of 256 levels and weight row 2 gets '+d.lw+' of 256 levels.';
+  }
   sl.addEventListener('input',draw);
   if(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) fig.classList.add('nm-still');
   draw();
 })();
 </script>
-
-<p>The dashed ticks ② mark the levels before smoothing. At <var>\(\alpha\)</var> = 0 the factor comes from the weights alone, so both activation channels shrink together and their levels stay at ②. In PyTorch, smoothing one LayerNorm and linear pair from recorded activations:</p>
-
-<pre class="cs" data-cs="4,5-7,8-11"><code class="language-python">import torch
+<script>
+(function(){
+  document.addEventListener('DOMContentLoaded',function(){
+  document.querySelectorAll('pre.cs').forEach(function(pre){
+    pre.addEventListener('click',function(){ pre.focus(); });
+    pre.addEventListener('keydown',function(e){
+      var step=40, page=Math.max(80,pre.clientWidth-40), handled=true;
+      if(e.key==='ArrowRight') pre.scrollLeft+=step;
+      else if(e.key==='ArrowLeft') pre.scrollLeft-=step;
+      else if(e.key==='Home') pre.scrollLeft=0;
+      else if(e.key==='End') pre.scrollLeft=pre.scrollWidth;
+      else if(e.key==='PageDown') pre.scrollLeft+=page;
+      else if(e.key==='PageUp') pre.scrollLeft-=page;
+      else if(e.key==='ArrowDown'||e.key==='ArrowUp') pre.scrollTop+= (e.key==='ArrowDown'?40:-40);
+      else handled=false;
+      if(handled) e.preventDefault();
+    });
+  });
+  });
+})();
+</script>
+<p>The dashed ticks mark the level counts before smoothing. At alpha 0 the factor comes from the weights alone, so both activation channels shrink together and the smaller one keeps its 8 levels. At alpha 1 the activation channels match and the smaller weight row is left with 8 levels.</p>
+<p>The code below smooths one LayerNorm and linear pair in PyTorch. The recorded activations are LayerNorm outputs measured on calibration tokens. The name nn.Linear is the PyTorch linear layer, and it stores its weight with output channels as rows and input channels as columns. The call amax takes the largest absolute value along one direction of the grid. Broadcasting means a shorter list of factors is stretched to match each row it multiplies.</p>
+<pre class="cs" data-cs="1-2,3-10,11-17" tabindex="0" role="region" aria-label="Code that smooths one LayerNorm and linear layer pair from recorded activations. Arrow keys scroll sideways, Home and End jump to the ends, Page keys move by a page."><code class="language-python">import torch
 from torch import nn
 
 def smooth(ln, lin, acts, alpha):
+    assert isinstance(
+        ln, nn.LayerNorm)
     x_max = acts.abs().amax(0)
-    w_max = lin.weight.abs().amax(0)
-    s = x_max**alpha / w_max**(1 - alpha)
+    w_max = lin.weight.abs()
+    w_max = w_max.amax(0)
+    s = x_max**alpha
+    s = s / w_max**(1 - alpha)
     with torch.no_grad():
         ln.weight.div_(s)
-        ln.bias.div_(s)
+        if ln.bias is not None:
+            ln.bias.div_(s)
         lin.weight.mul_(s)
     return ln, lin</code></pre>
 <ol class="cs-notes">
-<li><span class="cs-n">1</span>The pair and <code>acts</code> arrive as arguments; <code>acts</code> are the LayerNorm outputs recorded on calibration tokens (<a href="#normSmoothExample">Figure 3</a>'s <var>\(X\)</var>).</li>
-<li><span class="cs-n">2</span><code>nn.Linear</code> stores its weight as out × in, so <code>amax(0)</code> gives one max per input channel [7]. The weights here are random, so <code>s</code> differs from Figure 3's.</li>
-<li><span class="cs-n">3</span><code>s</code> folds into LayerNorm's <var>\(\gamma\)</var> and <var>\(\beta\)</var>; <code>mul_(s)</code> broadcasts <var>\(s\)</var> along the input dimension.</li>
+<li><span class="cs-n">1</span>The imports bring in PyTorch and its layer building blocks under the name nn.</li>
+<li><span class="cs-n">2</span>The check requires a LayerNorm before the pair, because its gain and shift absorb the division. The largest absolute value is taken over tokens for the activations and over output rows for the weights, giving one value per input channel [7]. The factor line raises each largest value to the powers set by alpha, exactly as the card defines it. The weights are whatever the passed layer already holds, so the factors depend on that layer.</li>
+<li><span class="cs-n">3</span>The gain and shift are divided by the factors, with a missing shift left alone, and each weight row is multiplied by its factor through broadcasting along the input channels.</li>
 </ol>
 
 <hr>
-
-<h2 id="failure-modes"><span class="secnum">4</span> When normalization breaks quantization</h2>
-
-<div class="nm-tabwrap"><table class="nm-tab nm-fail">
-<thead><tr><th>Symptom</th><th>Cause</th><th>Fix</th><th>What to log</th></tr></thead>
-<tbody>
-<tr><td data-label="Symptom"><code>fuse_conv_bn_eval</code> raises "Fusion only for eval!"</td><td data-label="Cause">the modules are still in training mode [8]</td><td data-label="Fix">call <code>eval()</code> on both first</td><td data-label="What to log">nothing; it fails loudly</td></tr>
-<tr><td data-label="Symptom">a large LLM loses accuracy under plain 8-bit activation quantization</td><td data-label="Cause">outlier features set the range [4]</td><td data-label="Fix">mixed-precision decomposition (LLM.int8()) or SmoothQuant</td><td data-label="What to log">per-channel activation max on calibration data</td></tr>
-<tr><td data-label="Symptom">outputs change after folding a LayerNorm gain</td><td data-label="Cause">the norm's output also fed the residual stream (Post-LN)</td><td data-label="Fix">fold <var>\(\gamma\)</var> only into layers that are the norm's only reader (<a href="#fig-normq-gain">Figure 2</a>)</td><td data-label="What to log">outputs before and after the fold</td></tr>
-</tbody></table></div>
+<h2 id="failure-modes"><span class="secnum">4</span> Three ways folding and smoothing go wrong</h2>
+<p>The merge call refuses with the message Fusion only for eval when a layer is still in training mode [8]. Calling eval on both layers first fixes it, and the failure is loud, so nothing needs logging.</p>
+<p>A large language model can lose accuracy under plain 8-bit activation quantization because outlier channels set the range [4]. Mixed-precision decomposition keeps the outlier dimensions in 16-bit arithmetic and the rest in 8-bit, which is the LLM.int8() method. SmoothQuant is the other fix. Recording the largest activation value in each channel on calibration data shows whether outliers are the cause.</p>
+<p>Outputs can change after folding a LayerNorm gain when the norm output also fed the shortcut path. Folding the gain only into layers that are the norm output's only readers avoids it. Comparing outputs before and after the fold catches the mistake.</p>
 
 <hr>
-
-<h2 id="in-practice"><span class="secnum">5</span> Folding and smoothing in practice</h2>
-
-<p>BN folding has no knob. SmoothQuant has one:</p>
-
-<div class="nm-tabwrap"><table class="nm-tab">
-<thead><tr><th>Knob</th><th>Default</th><th>What it does</th></tr></thead>
-<tbody>
-<tr><td><var>\(\alpha\)</var>, migration strength</td><td>the rest value</td><td>larger <var>\(\alpha\)</var> moves more of the outlier's size into the weights (<a href="#normAlpha">Figure 4</a>); the rest value suits most models, and a larger <var>\(\alpha\)</var> fits models with stronger activation outliers [5]</td></tr>
-</tbody></table></div>
-
-<p>When accuracy still drops after folding and smoothing, <a href="quantization-debugging.html">Debugging a Quantized Model</a> shows how to measure where the error comes from.</p>
+<h2 id="in-practice"><span class="secnum">5</span> Choosing how much size to move</h2>
+<p>BatchNorm folding has no setting to choose. SmoothQuant has one, the migration strength alpha, and its usual value is 0.5, which suits most models [5]. Larger alpha moves more of the outlier size into the weights, which fits models with stronger activation outliers. GLM-130B, a large language model with stronger outliers, uses alpha 0.75 in the SmoothQuant work [5]. Smaller alpha moves less size into the weights and leaves more of the difficulty in the activations.</p>
+<p>Whichever value is chosen, the factors come from calibration samples, so those samples should look like the inputs the model will really see. Comparing model outputs before and after folding and smoothing checks that nothing changed except the rounding. When accuracy still drops, <a href="quantization-debugging.html">debugging a quantized model</a> shows how to measure where the error comes from.</p>
 
 <hr>
-
 <h2 id="references"><span class="secnum">6</span> References</h2>
 <ol class="brefs">
   <li>Ioffe, S., and Szegedy, C. (2015). Batch Normalization: Accelerating Deep Network Training by Reducing Internal Covariate Shift. ICML 2015. <a href="https://arxiv.org/abs/1502.03167">arXiv:1502.03167</a>.</li>

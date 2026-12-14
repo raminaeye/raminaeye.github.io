@@ -33,7 +33,18 @@ Default process, for any skills: unless he says something different, search thor
 - Podcast (audio walkthroughs): loads and syntheses one at a time in the Space backend. Transcript writers and prep run in batches of 2 to 3.
 - Website (tutorial reviews): one child at a time per coordinator, at most 2 coordinators running.
 
+## Responding error rule (Ramin order 2026-12-14)
+"Sorry, I ran into a problem while responding. Please try again." means a session turn died under parallel load before it could reply. On 2026-12-14 Math, website, and main hit it within minutes at CPU busy about 72 percent with load average 13 to 17. CPU percent alone does not catch this. Too many queued agents and simultaneous private task broadcasts time turns out even under the CPU limit.
+- Stagger assignments. Never broadcast private tasks to many sessions in the same minute. Send one assignment, wait for its acknowledgement or a short gap, then send the next.
+- At most 2 new heavy starts per 10 minute dispatch check. Heavy starts never bunch.
+- Briefs stay short. State lives in files, briefs name the file instead of pasting long context.
+- Every session checkpoints its exact state to its file before long work, so a dead turn resumes from the checkpoint.
+- A session that shows the responding error gets its exact assignment retried once from its checkpoint by main or monitor. Never spawn a duplicate coordinator for the same work.
+- Load average is a warning signal only, never the gate. When load average stays in double digits, main stops new broadcasts and new heavy starts until it falls, while running work continues. The CPU gate still governs pausing a session.
+- Ramin ordered all sessions paused for one hour on 2026-12-14 at 10:34 EST while this rule was fixed. Resume only on main word.
+
 ## Failure rules
 - Never spawn heavy work without checking CPU percent first.
 - Main only monitors CPU. Sessions do not self hold on spikes or on a subagent count while CPU is under the limit.
 - Main keeps sessions filled until the sustained 90 percent limit.
+- A responding error is retried once from checkpoint, never duplicated and never ignored.

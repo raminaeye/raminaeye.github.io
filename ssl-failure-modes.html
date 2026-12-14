@@ -872,7 +872,7 @@ html var sub,html var sup,html .mvar sub,html .mvar sup{font-size:max(12px,.72em
     </div>
     <div class="demo-stats" id="ovStats">Overlap, jitter off: shortcut from shared pixels.</div>
     <div class="sr-only" id="ovLive" aria-live="polite"></div>
-    <p class="caption" id="ovCaption"><span class="fignum">Figure 3.</span> Only a wide gap plus jitter leaves content as the only&nbsp;clue.</p>
+    <p class="caption" id="ovCaption"><span class="fignum">Figure 3.</span> Only a wide gap plus jitter leaves content as the only&nbsp;clue. Play steps to wider gaps, then adds jitter if it is off; after the last step, Play starts again from the opening overlap, with jitter as it was when the cycle&nbsp;started.</p>
 
   </div>
 
@@ -1059,11 +1059,25 @@ html var sub,html var sup,html .mvar sub,html .mvar sup{font-size:max(12px,.72em
       if (stage >= stages.length - 1) { stop(); return; }
       timer = setTimeout(advance, 3000);
     }
+    function firstStep(){
+      /* First stage that visibly differs from what is shown now, so the
+         first Play press always changes the picture. -1 when the final
+         stage is already shown. */
+      var v = parseInt(slider.value, 10), jit = jitter.checked;
+      for (var k = 1; k < stages.length; k++)
+        if (stages[k][0] !== v || stages[k][1] !== jit) return k;
+      return -1;
+    }
     playBtn.addEventListener('click', function(){
       if (timer) { stop(); return; }
       if (reduceMotion()) {
-        if (stage < 0 || stage >= stages.length - 1) { buildStages(); showStage(0); }
-        else showStage(stage + 1);
+        if (stage < 0) {
+          buildStages();
+          var k = firstStep();
+          showStage(k < 0 ? 0 : k);
+        } else if (stage >= stages.length - 1) {
+          showStage(0); /* wrap to the opening state, jitter included */
+        } else showStage(stage + 1);
         return;
       }
       if (stage >= 0 && stage < stages.length - 1 && playBtn.dataset.paused === '1') {
@@ -1072,9 +1086,25 @@ html var sub,html var sup,html .mvar sub,html .mvar sup{font-size:max(12px,.72em
         timer = setTimeout(advance, 3000);
         return;
       }
+      playBtn.dataset.paused = '';
+      if (stage >= stages.length - 1 && stages.length) {
+        /* Wrap: replay from the opening state, jitter as at cycle start. */
+        showStage(0);
+        playBtn.textContent = 'Pause';
+        timer = setTimeout(advance, 3000);
+        return;
+      }
       buildStages();
+      var k2 = firstStep();
+      if (k2 < 0) {
+        showStage(0);
+        playBtn.textContent = 'Pause';
+        timer = setTimeout(advance, 3000);
+        return;
+      }
+      showStage(k2);
+      if (stage >= stages.length - 1) { stop(); return; }
       playBtn.textContent = 'Pause';
-      showStage(0);
       timer = setTimeout(advance, 3000);
     });
     /* Pause holds the stage; the next Play press resumes from it. */
@@ -1187,7 +1217,7 @@ html var sub,html var sup,html .mvar sub,html .mvar sup{font-size:max(12px,.72em
       var Z = E.map(function(row){ return row.map(function(x, k){ return x * sc[k]; }); });
       var mu = []; for (var k = 0; k < D; k++){ var m = 0; Z.forEach(function(z){ m += z[k]; }); mu.push(m / N); }
       var C = []; for (var p = 0; p < D; p++){ C.push([]); for (var q = 0; q < D; q++){ var c = 0; Z.forEach(function(z){ c += (z[p] - mu[p]) * (z[q] - mu[q]); }); C[p].push(c / N); } }
-      var lam = eig(C), LINE = 0.01;
+      var lam = eig(C), LINE = 0.25; /* a bar counts only when its top clears the dashed line at this spread */
       while (svg.firstChild) svg.removeChild(svg.firstChild);
       /* left: the top two directions */
       el('rect', {x: 2, y: 2, width: 140, height: 140, rx: 6, style: 'fill:#ffffff;stroke:#bdc3c7;stroke-width:1px'});
@@ -1201,7 +1231,7 @@ html var sub,html var sup,html .mvar sub,html .mvar sup{font-size:max(12px,.72em
         var h = Math.min(1.6, l) / 1.6 * bh, on = l > LINE; if (on) inUse++;
         el('rect', {x: bx0 + 2 + k * 17.5, y: (by1 - Math.max(h, 7)).toFixed(1), width: 13, height: Math.max(h, 7).toFixed(1), rx: 2, style: 'fill:' + (on ? '#148f77' : '#c0392b')});
       });
-      var yl = by1 - LINE / 1.6 * bh - 3;
+      var yl = by1 - LINE / 1.6 * bh;
       el('line', {x1: bx0, y1: yl.toFixed(1), x2: 298, y2: yl.toFixed(1), style: 'stroke:#c0392b;stroke-width:1.4px;stroke-dasharray:4 3'});
       el('text', {x: 228, y: 164, 'text-anchor': 'middle', style: 'font-size:15px;font-weight:600;fill:#2c3e50'}, 'spread per direction');
       el('text', {x: 228, y: 186, 'text-anchor': 'middle', style: 'font-size:15px;fill:#c0392b'}, inUse === 0 ? 'all bars unused' : (inUse === 8 ? 'no bars unused' : 'red bars are unused'));
@@ -1239,7 +1269,7 @@ html var sub,html var sup,html .mvar sub,html .mvar sup{font-size:max(12px,.72em
   </figure>
 
   <span id="settings-that-usually-work"></span>
-  <p>Batch size first. When negatives come from the batch, a bigger batch gives more negatives and accuracy rises, then levels off, so use the largest batch that fits, or remove the dependence with a queue or a method with no negatives. Temperature next: tune it, because the best value moves with the method. SimCLR peaked at <var>\(\tau = 0.1\)</var>, and MoCo v2, with its MLP projection head, peaked at <var>\(\tau = 0.2\)</var>. The loss itself is taught in <a href="contrastive-learning.html#infonce">Contrastive Learning</a>.</p>
+  <p>Batch size first. When negatives come from the batch, a bigger batch gives more negatives and accuracy rises, then levels off, so use the largest batch that fits, or remove the dependence with a queue or a method with no negatives. Temperature next: tune it, because the best value moves with the method. SimCLR peaked at <var>\(\tau = 0.1\)</var>, and MoCo v2, with its multilayer perceptron (MLP) projection head, a small stack of linear layers with a nonlinearity between them, peaked at <var>\(\tau = 0.2\)</var>. The loss itself is taught in <a href="contrastive-learning.html#infonce">Contrastive Learning</a>.</p>
 
   <p>Augmentation last: keep it strong. The BYOL paper trained BYOL and its own SimCLR reproduction for 300 epochs on ImageNet and scored both with a linear probe. With all edits BYOL scored 72.5% and SimCLR scored 67.9%. With random crops as the only edit, BYOL fell to 59.4% and SimCLR fell to 40.3%, because crops of one image share their color, so SimCLR can match views by color alone. For data other than photos, use edits that keep what the sample is, as <a href="data-augmentation.html#augmentation">Data Augmentation</a> teaches, and keep the edits weaker than the differences between real samples, or the encoder learns to ignore real differences.</p>
 
@@ -1277,7 +1307,7 @@ html var sub,html var sup,html .mvar sub,html .mvar sup{font-size:max(12px,.72em
 
   <h2 id="probe-score"><span class="secnum">5</span> A probe score is not the whole story</h2>
 
-  <p>A probe and <a href="masked-image-modeling.html#probe-vs-fine-tune">fine-tuning</a> (training the encoder too) can rank methods differently. MoCo v2 tested two changes on MoCo, each on its own: an MLP projection head, a small stack of linear layers with a nonlinearity between them, and blur augmentation. Each run trained a ResNet-50 on ImageNet for 200 epochs at batch size 256. The probe score is ImageNet top-1 accuracy with a frozen encoder. The detection score fine-tunes the encoder for <strong>object detection</strong>, drawing boxes around objects, on PASCAL VOC, a standard object-detection benchmark. Its score, AP50, is average precision counting a predicted box as correct when it overlaps the true box by at least half.</p>
+  <p>A probe and <a href="masked-image-modeling.html#probe-vs-fine-tune">fine-tuning</a> (training the encoder too) can rank methods differently. MoCo v2 tested two changes on MoCo, each on its own: an MLP projection head and blur augmentation. Each run trained a ResNet-50 on ImageNet for 200 epochs at batch size 256. The probe score is ImageNet top-1 accuracy with a frozen encoder. The detection score fine-tunes the encoder for <strong>object detection</strong>, drawing boxes around objects, on PASCAL VOC, a standard object-detection benchmark. Its score, AP50, is average precision counting a predicted box as correct when it overlaps the true box by at least half.</p>
 
   <p>MoCo alone scored 60.6% on the probe and 81.5 AP50 on detection. Adding the MLP head raised the probe to 66.2% and detection to 82.0. Adding blur instead raised the probe to 63.4% and detection to 82.2. So the head helps the frozen-encoder probe more, and blur helps detection slightly more.</p>
 

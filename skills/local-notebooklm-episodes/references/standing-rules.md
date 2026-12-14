@@ -8,11 +8,11 @@ Memory-first is a hard requirement. Before any substantive work, search memory w
 
 ## No questions
 
-Do not wait on him, do not ask him questions, plan carefully and then just do it and push it. Implement the plan and test it. If the audio sounds good and is mostly synced, it is done. Otherwise learn from the mistakes, plan and review with adversarial review rounds at the default of 10, capped at 15 rounds, and keep going. Diagnose, fix, re-test and remake on my own. Report results, not permission questions. Do not remake until I know what happened and plan a durable fix.
+Do not wait on him and do not ask him questions, except the named asks in Scratch and safe edits below. Plan carefully, then do it and push it. Implement the plan and test it. If the audio sounds good and is mostly synced, it is done. Otherwise learn from the mistakes, plan and review with adversarial review rounds at the default of 10, capped at 15 rounds, and keep going. Diagnose, fix, re-test and remake without asking. Report results, not permission questions. Do not remake until what happened is known and a durable fix is planned.
 
 ## Style
 
-Short plain sentences, no em dashes anywhere, no label-and-colon lead-ins, default to less, few permission prompts, verify on live data before announcing, no internal jargon. He does not like 9 AM reminders; default to 11 AM or later. Gmail is read-only, never change anything in it. Google Maps is read-only: never bookmark or save places on his Google Map; only send links that open a place.
+Short plain sentences, no em dashes anywhere, no label-and-colon lead-ins, default to less, few permission prompts, verify against the current data before announcing, no internal jargon. He does not like 9 AM reminders; default to 11 AM or later. Gmail is read-only, never change anything in it. Google Maps is read-only: never bookmark or save places on his Google Map; only send links that open a place.
 
 ## Scratch and safe edits
 
@@ -24,7 +24,7 @@ One podcast at a time, in list order. Podcast calls stay one at a time, never in
 
 ## Parallel load
 
-Parallel load rule, in ~/workspace/custom-skills/local-parallel-load/SKILL.md. Caps on this VM (1.5 CPUs): at most 6 subagents total, at most 3 heavy (browser render, ffmpeg, whisper), at most 2 heavy in one session. Load gates from the uptime 1-minute load: under 7 green, 7 to 8 hold, over 8 cut to 2 to 3 total. Check uptime before spawning. Briefs for parallel work must name the skill.
+Parallel load rule, in ~/workspace/custom-skills/local-parallel-load/SKILL.md. Caps on this VM (1.5 CPUs): at most 6 subagents total, at most 3 heavy (browser render, ffmpeg, whisper), at most 2 heavy in one session. The gate is CPU percent, not load average or task count (Ramin's order 2026-12-13; the old load-average gate is out everywhere). Under 90 percent CPU busy, add tasks up to the caps. Only the main session monitors CPU, and sessions do not self-hold on a spike. Only if CPU busy stays over 90 percent for more than 5 minutes does main pause one session, never everyone, and the others keep going. Briefs for parallel work must name the skill.
 
 ## Drive backup
 

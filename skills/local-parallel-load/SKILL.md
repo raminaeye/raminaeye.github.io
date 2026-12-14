@@ -42,6 +42,8 @@ Default process, for any skills: unless he says something different, search thor
 - A session that shows the responding error gets its exact assignment retried once from its checkpoint by main or monitor. Never spawn a duplicate coordinator for the same work.
 - Load average is a warning signal only, never the gate. When load average stays in double digits, main stops new broadcasts and new heavy starts until it falls, while running work continues. The CPU gate still governs pausing a session.
 - Ramin ordered all sessions paused for one hour on 2026-12-14 at 10:34 EST while this rule was fixed. Resume only on main word.
+- Resume after a pause is staggered, one session at a time with a gap between assignments, RL and player fixes first. Never wake every session in the same minute, because the wake-up burst is what kills turns.
+- Scheduled dispatch jobs follow the same rule. An hourly or 10 minute job assigns sessions one by one with gaps, never in one burst, and stops assigning when load average is in double digits.
 
 ## Failure rules
 - Never spawn heavy work without checking CPU percent first.

@@ -723,6 +723,15 @@ var:has(.katex){font-style:normal}
 .fig-drop{max-width:700px;margin:.6rem auto 0;text-align:left}
 .demo .fig-drop{margin:.6rem 0 0}
 </style>
+
+<style>
+/* batch 8 fixwave 1: prerequisites visible at rest, contents chips wrap */
+html.js nav.prereq .prereq-chip{display:inline-block}
+.tab-strip{flex-wrap:wrap;overflow-x:visible}
+nav.prereq .prereq-label{color:#334155}
+nav.prereq a.prereq-chip{color:#1a5276;border-color:#7fb3d5}
+.tab-strip a.tab-chip.active{background:#1a5276;color:#ffffff}
+</style>
 </head>
 <body>
        <nav class="topnav" aria-label="Site">
@@ -755,21 +764,21 @@ var:has(.katex){font-style:normal}
     <script src="tutorial-nav.js"></script>
    <h1>XGBoost and LightGBM</h1>
 
-   <p class="dek">XGBoost gives each boosting round a curvature-aware leaf score and a price on tree size; LightGBM keeps those scores and finds splits much faster.</p>
+   <p class="dek">XGBoost scores each boosting leaf with the slope and the curvature of the loss, where curvature means how fast that slope changes, and charges a price for every leaf. LightGBM keeps those scores and finds splits much faster.</p>
 
-    <nav class="prereq" aria-label="Before you start">
+    <nav class="prereq open" aria-label="Before you start">
       <span class="prereq-label">Before you start</span>
       <a class="prereq-chip" href="gradient-boosting.html#gradient" title="Gradient Boosting, Each tree is a gradient descent step">Gradient boosting as gradient descent</a>
       <a class="prereq-chip" href="gradient-boosting.html#boost" title="Gradient Boosting, Learning rate and number of rounds">Learning rate and rounds</a>
       <a class="prereq-chip" href="trees.html#how" title="Decision Trees, Impurity and information gain">Impurity gain</a>
       <a class="prereq-chip" href="logistic.html#how" title="Logistic Regression, The cross-entropy loss">The cross-entropy loss (in Logistic Regression)</a>
-      <a class="prereq-chip" href="regularization.html" title="Regularization">L2 penalty on weights (in Regularization)</a>
+      <a class="prereq-chip" href="regularization.html#objectives" title="Regularization, The families as equations">L2 penalty on weights (in Regularization)</a>
     </nav>
 
     <p class="tabs-label">On this page</p>
     <div class="tab-strip">
         <a class="tab-chip" href="#hook"><span class="secnum">1</span> What XGBoost and LightGBM add</a>
-        <a class="tab-chip" href="#second-order"><span class="secnum">2</span> Curvature: a second-order step</a>
+        <a class="tab-chip" href="#second-order"><span class="secnum">2</span> Curvature and the bowl step</a>
         <a class="tab-chip" href="#leaf-score"><span class="secnum">3</span> Leaf scores and split gain</a>
         <a class="tab-chip" href="#walk"><span class="secnum">4</span> One XGBoost round, step by step</a>
         <a class="tab-chip" href="#price"><span class="secnum">5</span> Pricing leaves</a>
@@ -782,7 +791,7 @@ var:has(.katex){font-style:normal}
 
    <h2 id="hook"><span class="secnum">1</span> What XGBoost and LightGBM add</h2>
 
-   <p>Plain <a href="gradient-boosting.html">gradient boosting</a> steps along the slope of the loss with one learning rate. It ignores how curved the loss is, puts no price on tree size beyond depth limits, sorts every feature for every split, and needs missing values filled in first. <strong>XGBoost</strong> fixes the first two and speeds up the search; <strong>LightGBM</strong> keeps the same leaf scores and changes only how splits are found, so it lives in this page&#8217;s fast-split section.</p>
+   <p>The running example is smartphone activity windows. A window is a short slice of phone sensor readings, labelled moving or still, and shake and tilt are its two features. Plain <a href="gradient-boosting.html">gradient boosting</a> steps along the slope of the loss with one learning rate, the step fraction written nu on this page. It ignores curvature, puts no price on tree size beyond depth limits, sorts every feature for every split, and needs missing values filled in first. A price per leaf means each added leaf must lower the loss enough to pay a fixed charge. <strong>XGBoost</strong> fixes the first two and speeds up the search. <strong>LightGBM</strong> keeps the same leaf scores and changes only how splits are found, by grouping feature values into bins, sampling windows, bundling sparse features that are rarely nonzero together, and growing trees leaf by leaf. Those four speed ideas are taught where they appear later on the page.</p>
 
    <figure class="figure mtd-fig" id="xgb-map"><svg class="mtd-svg" viewBox="0 0 400 300" style="max-width:460px" role="img" aria-label="Page map. One boosting round as a strip: compute slopes, grow a tree, add it. Two branches leave it: a better leaf score from curvature and a price, sections 2 to 5, XGBoost; and a faster split search with bins, sampling, bundling and leaf-wise growth, section 6, XGBoost and LightGBM.">
      <rect class="mtd-box" x="14" y="10" width="372" height="56" rx="8"/><text class="mtd-t1" x="26" y="34" style="font-size:17px;font-weight:700">One boosting round</text><text class="mtd-sub" x="26" y="56" style="font-size:15px">slopes, grow a small tree, add it with weight</text>
@@ -796,11 +805,11 @@ var:has(.katex){font-style:normal}
 <div class="eq-why-part" data-part="mathematics">Marker one sits on the boosting round strip, which reads slopes first, then a small tree, then adding that tree with a weight. Marker two sits on the better leaf score branch, which uses the curvature of the loss and charges a price per leaf. Marker three sits on the faster splits branch, which groups feature values into bins, samples windows, bundles sparse features, and grows trees leaf by leaf. The leaf score branch is taught in the middle sections of the page and the faster splits branch after it.</div>
 <div class="eq-why-part" data-part="example">A reader who only needs the model idea can stop after the leaf score branch. A reader training on very wide data needs the faster splits branch as well.</div></div></div>
 
-   <p id="when-it-runs">The rounds run in sequence as in gradient boosting. Before training, each feature is bucketed into bins once (XGBoost&#8217;s <code>hist</code> method, LightGBM&#8217;s Dataset). Each round makes one pass that computes every training window&#8217;s slope and curvature (or only the sampled windows&#8217;, under LightGBM&#8217;s sampling), sums them per bin at each node, takes the best split point (a bin edge, <a href="#histograms">section 6.1</a>), scores the leaves with a formula, and adds the tree with weight <var>\(\nu\)</var>. The running prediction for every window and the bin edges carry over between rounds; early stopping checks a held-out metric every round; prediction sums all trees.</p>
+   <p id="when-it-runs">The rounds run in sequence as in gradient boosting. Before training, each feature is bucketed into bins once, meaning its values are grouped into ordered buckets so split search checks bucket edges instead of every value. XGBoost calls that method hist and LightGBM stores the binned data in its Dataset object. Each round computes every training window slope and curvature, or only the sampled windows under LightGBM sampling, sums them per bin at each node, takes the best split point at a bin edge, scores the leaves, and adds the tree scaled by the learning rate nu. The running prediction and the bin edges carry over between rounds. Early stopping means checking the loss on held-out windows, windows set aside from training, after every round and stopping when it stops improving. Prediction sums all trees.</p>
 
-   <h2 id="second-order"><span class="secnum">2</span> Curvature: a second-order step</h2>
+   <h2 id="second-order"><span class="secnum">2</span> Curvature and the bowl step</h2>
 
-   <p>Take two activity windows the model gets wrong by the same amount: one where the loss bends sharply, one where it is nearly flat. Plain boosting moves both the same way. The slope says which way to move a window&#8217;s prediction; the <strong>curvature</strong> says how far before the slope flips, so a sharply curved loss deserves a short step and a gently curved one a longer step. XGBoost fits each tree to a bowl-shaped approximation of the loss built from slope and curvature.</p>
+   <p>Second-order means using both the slope of the loss and its curvature, how fast that slope changes. Take two activity windows the model gets wrong by the same amount, one where the loss bends sharply and one where it is nearly flat. Plain boosting moves both the same way. The slope says which way to move a window prediction and the curvature says how far before the slope flips, so a sharply curved loss deserves a short step and a gently curved one a longer step. XGBoost fits each tree to a bowl-shaped approximation of the loss built from slope and curvature.</p>
 
    <figure class="figure mtd-fig" id="xgb-bowl"><svg class="mtd-svg" viewBox="0 0 400 260" style="max-width:460px" role="img" aria-label="One window's loss against its prediction. At the current prediction, a straight tangent line uses only the slope and says go downhill without saying how far. A bowl built from slope and curvature touches the loss there, and its bottom marks the step.">
      <line class="mtd-axis" x1="30" y1="222" x2="390" y2="222"/><line class="mtd-axis" x1="30" y1="12" x2="30" y2="222"/>
@@ -891,7 +900,7 @@ var:has(.katex){font-style:normal}
 
    <h2 id="leaf-score"><span class="secnum">3</span> Leaf scores and split gain</h2>
 
-   <p>Picture two leaves: one holding windows the model badly under-calls, one holding windows it already gets right. The first should get a large score, the second almost none. Summing the bowls of <a href="#second-order">Section 2</a>, line 5 over a leaf&#8217;s windows gives one bowl per leaf, and its bottom is the leaf&#8217;s score.</p>
+   <p>Picture two leaves, one holding windows the model badly under-calls and one holding windows it already gets right. The first should get a large score and the second almost none. Summing the bowls of the windows in a leaf gives one bowl per leaf, and its bottom is the leaf score.</p>
 
    <div class="eq-card" id="xgbEqLeaf">
 <div class="eq-what">Each leaf&#8217;s score is the bottom of its windows&#8217; summed bowls, and a split is worth the drop in loss it buys, minus the price of the extra leaf.</div>
@@ -953,7 +962,7 @@ def log_loss_grad_hess(p, y):
 
    <h2 id="walk"><span class="secnum">4</span> One XGBoost round, step by step</h2>
 
-   <p>The walkthrough runs one round on the shake feature with log loss, on illustrative windows like those of the gradient boosting walkthrough. It scans every gap between sorted windows.</p>
+   <p>The walkthrough runs one round on the shake feature with log loss, on thirty synthetic windows stated in the figure dropdown. It scans every gap between sorted windows.</p>
 
    <div class="demo" id="xgWalk">
 <div class="gdot-row" role="group" aria-label="Round steps">
@@ -980,9 +989,9 @@ def log_loss_grad_hess(p, y):
 
    <h2 id="price"><span class="secnum">5</span> Pricing leaves</h2>
 
-   <p>The penalty <var>\(\lambda\)</var> is added to every leaf&#8217;s curvature sum, so leaves supported by little curvature (few windows, or windows the model is already sure about) are pulled hardest toward zero. The price <var>\(\gamma\)</var> removes a split when its gain in <a href="#leaf-score">Section 3</a>, line 2 is below zero, that is, when its fit improvement does not pay for the extra leaf; XGBoost removes such splits after the tree is grown. With both at zero, XGBoost is plain gradient boosting with second-order leaf scores.</p>
+   <p>The penalty lambda is added to every leaf curvature sum, so leaves supported by little curvature, meaning few windows or windows the model is already sure about, are pulled hardest toward zero. The price gamma removes a split when its gain is below zero, that is, when its fit improvement does not pay for the extra leaf. XGBoost removes such splits after the tree is grown. With both at zero, XGBoost is plain gradient boosting with curvature-aware leaf scores.</p>
 
-   <p>Tool 1 shows one depth-3 tree on the shake feature, grown under log loss. Each faint dot is one window&#8217;s own best step, minus its slope over its curvature, and each green segment is a leaf&#8217;s score: the curvature-weighted average of its windows&#8217; steps, pulled toward zero by <var>\(\lambda\)</var>. The brown bar under each leaf is its curvature sum.</p>
+   <p>Tool 1 shows one depth three tree on the shake feature, grown under log loss on synthetic windows stated in the figure dropdown. Each faint dot is one window own best step, minus its slope over its curvature, and each green segment is a leaf score, the curvature-weighted average of its windows steps pulled toward zero by lambda. The brown bar under each leaf is its curvature sum.</p>
 
    <div class="demo" id="priceDemo">
      <div class="demo-controls">
@@ -1004,13 +1013,13 @@ def log_loss_grad_hess(p, y):
 <div class="eq-why-part" data-part="example">Raising the price past the weakest split merges its two leaves back into their parent. Raising the penalty instead keeps the split and pulls both leaf scores toward zero.</div></div></div>
    </div>
 
-   <p>Two more guards: shrinkage scales each new tree by <var>\(\nu\)</var>, as in <a href="gradient-boosting.html#boost">Learning rate and number of rounds</a>. Column subsampling borrows the random feature subsets of <a href="random-forests.html#features">Random Forests</a>; XGBoost&#8217;s users found it prevents overfitting even more than subsampling the windows.</p>
+   <p>Two more guards help. Shrinkage scales each new tree by the learning rate nu, as in <a href="gradient-boosting.html#boost">Learning rate and number of rounds</a>. Column subsampling means each split may only use a random subset of features, borrowing the random feature subsets of <a href="random-forests.html#features">Random Forests</a>, and the share of features offered is a setting in the practice table. Whether it beats subsampling the windows depends on the data, so tune both shares on held-out windows.</p>
 
    <h2 id="fast-splits"><span class="secnum">6</span> Faster split finding</h2>
 
    <h3 id="histograms"><span class="secnum">6.1</span> Histograms</h3>
 
-   <p>Each feature is cut into bins once. A split scan then sums <var>\(G\)</var> and <var>\(H\)</var> per bin and tries only the bin edges, not every window. XGBoost proposes its bin edges by quantiles weighted by each window&#8217;s curvature, so unsure windows get finer bins (its weighted quantile sketch). scikit-learn&#8217;s histogram gradient boosting bins the same way (<a href="gradient-boosting.html#practice">Boosting in practice</a>).</p>
+   <p>Each feature is cut into bins once. A split scan then sums the slope total and the curvature total per bin and tries only the bin edges, not every window. XGBoost proposes its bin edges by quantiles weighted by each window curvature, so unsure windows get finer bins. That proposal method is its weighted quantile sketch, a compact summary that tracks weighted quantiles without storing every value. The histogram model in scikit-learn, the Python machine learning library used in the code, bins the same way, as <a href="gradient-boosting.html#practice">Boosting in practice</a> shows.</p>
 
    <figure class="figure mtd-fig" id="xgb-hist"><svg class="mtd-svg" viewBox="0 0 400 250" style="max-width:460px" role="img" aria-label="A feature axis cut into six bins. Windows drop into their bins. Each bin holds two stacked bars, its summed slope and its summed curvature. Above, the gain is computed only at the five bin edges, and the best edge is marked.">
      <line class="mtd-axis" x1="20" y1="200" x2="380" y2="200"/>
@@ -1022,7 +1031,7 @@ def log_loss_grad_hess(p, y):
      <text x="210" y="46" style="font-size:15px;font-weight:700;fill:#148f77">best edge</text>
      <text x="22" y="30" style="font-size:15px;font-weight:600;fill:#1f618d">gain at each bin edge</text>
      <rect x="30" y="222" width="12" height="12" style="fill:#c0392b"/><text x="48" y="233" style="font-size:15px">summed slope</text><rect x="190" y="222" width="12" height="12" style="fill:#7d6608"/><text x="208" y="233" style="font-size:15px">summed curvature</text>
-     <circle class="pm-c" cx="360" cy="150" r="11"/><text class="pm-t" x="360" y="155.5">1</text><circle class="pm-c" cx="180" cy="58" r="11"/><text class="pm-t" x="180" y="63.5">2</text></svg><figcaption class="caption"><span class="fignum">Figure 6.</span> Each bin keeps only its sums <span class="pmk">1</span>, and the gain of <a href="#leaf-score">Section 3</a>, line 2 is tried only at bin edges <span class="pmk">2</span>.</figcaption></figure>
+     <circle class="pm-c" cx="360" cy="150" r="11"/><text class="pm-t" x="360" y="155.5">1</text><circle class="pm-c" cx="180" cy="58" r="11"/><text class="pm-t" x="180" y="63.5">2</text></svg><figcaption class="caption"><span class="fignum">Figure 6.</span> Each bin keeps only its slope and curvature sums at marker <span class="pmk">1</span> and the split gain is tried only at bin edges at marker <span class="pmk">2</span>.</figcaption></figure>
 <div class="fig-drop" id="xgb-hist-drop"><button type="button" class="fig-drop-head" aria-expanded="false">What the histogram shows</button><div class="fig-drop-body"><div class="eq-why-part" data-part="intuition">Binning replaces every possible threshold with a short list of bin edges. The gain is then tried only at those edges, using sums kept per bin.</div>
 <div class="eq-why-part" data-part="mathematics">Marker one sits on the per-bin bars, where each of the six drawn bins keeps a summed slope bar and a summed curvature bar. Marker two sits on the gain curve above, which is evaluated only at the five edges between the six bins. The tallest gain point is the best edge and it sits on the peak of the drawn curve. The drawing is a schematic with six bins and no measured bar values.</div>
 <div class="eq-why-part" data-part="example">With two hundred and fifty six bins a feature scan checks at most two hundred and fifty five edges, however many windows fall into the bins.</div></div></div>
@@ -1031,11 +1040,11 @@ def log_loss_grad_hess(p, y):
 
    <h3 id="missing"><span class="secnum">6.2</span> Missing values</h3>
 
-   <p>At every split XGBoost tries sending the windows with a missing value left, then right, and keeps the direction with the larger gain as that split&#8217;s default direction (sparsity-aware split finding). A smartphone window whose sensor dropped a reading goes down the learned default branch instead of being filled in.</p>
+   <p>At every split XGBoost tries sending the windows with a missing value left, then right, and keeps the direction with the larger gain as that split default direction. Learning the direction this way is sparsity-aware split finding, where sparsity means many entries are missing or zero. A smartphone window whose sensor dropped a reading goes down the learned default branch instead of being filled in.</p>
 
-   <h3 id="lightgbm"><span class="secnum">6.3</span> LightGBM&#8217;s gradient-based sampling</h3>
+   <h3 id="lightgbm"><span class="secnum">6.3</span> Sampling windows by slope size</h3>
 
-   <p>Most windows are already fit well and carry tiny slopes. LightGBM&#8217;s <strong>GOSS</strong> (gradient-based one-side sampling) keeps every window with a large slope and samples the rest, then weights the sampled ones up so they stand in for the windows dropped.</p>
+   <p>Most windows are already fit well and carry tiny slopes. LightGBM <strong>GOSS</strong>, gradient-based one-side sampling, keeps every window with a large slope and samples the rest, then weights the sampled ones up so they stand in for the windows dropped. The kept share and the sampled share are both shares of all windows, which is the definition the weight in the card below relies on.</p>
 
    <div class="eq-card" id="lgbEqGoss">
 <div class="eq-what">Keep the windows that still matter, sample the ones that are already fit, and scale the sample up so the sums stay fair.</div>
@@ -1052,7 +1061,7 @@ def log_loss_grad_hess(p, y):
 
    <h3 id="efb"><span class="secnum">6.4</span> Bundling sparse features</h3>
 
-   <p>LightGBM&#8217;s <strong>exclusive feature bundling</strong> merges features that are rarely nonzero at the same time, such as one-hot columns, into one column with offset bins, so there are fewer features to scan.</p>
+   <p>LightGBM <strong>exclusive feature bundling</strong> merges features that are rarely nonzero at the same time into one column with offset bins, so there are fewer features to scan. One-hot columns are the classic case, where a category becomes one yes-or-no column per value and each row lights exactly one of them.</p>
 
    <figure class="figure mtd-fig" id="xgb-efb"><svg class="mtd-svg" viewBox="0 0 400 190" style="max-width:440px" role="img" aria-label="Two sparse columns, each nonzero on different rows, are merged into one column. Values from the first column keep their bins; values from the second are shifted into a separate range of bins above them.">
      <text x="20" y="22" style="font-size:15px;font-weight:600">feature A</text><text x="120" y="22" style="font-size:15px;font-weight:600">feature B</text><text x="270" y="22" style="font-size:15px;font-weight:600">bundle</text>
@@ -1070,7 +1079,7 @@ def log_loss_grad_hess(p, y):
 
    <h3 id="leaf-wise"><span class="secnum">6.5</span> Leaf-wise growth</h3>
 
-   <p>LightGBM grows next the leaf whose best split has the largest gain, anywhere in the tree (LightGBM docs, Features: leaf-wise, best-first). On small data that can overfit, which <code>max_depth</code> limits. XGBoost&#8217;s default grows level by level (<code>grow_policy="depthwise"</code>), with <code>"lossguide"</code> as its leaf-wise option.</p>
+   <p>LightGBM grows next the leaf whose best split has the largest gain, anywhere in the tree. That is leaf-wise growth, and on small data it can overfit, which a depth cap limits. XGBoost default grows level by level, finishing one depth before the next, and its grow policy setting also offers a leaf-wise option called lossguide. Column subsampling, offering each split a random subset of features, is a separate guard taught with the price tool above.</p>
 
    <figure class="figure mtd-fig" id="xgb-growth"><svg class="mtd-svg" viewBox="0 0 400 210" style="max-width:460px" role="img" aria-label="Two trees with the same number of leaves. The level-wise tree is balanced and shallow. The leaf-wise tree keeps splitting the most promising leaf and is lopsided and deeper.">
      <text x="100" y="20" text-anchor="middle" style="font-size:15px;font-weight:700">level by level</text><text x="300" y="20" text-anchor="middle" style="font-size:15px;font-weight:700">leaf-wise</text>
@@ -1085,7 +1094,7 @@ def log_loss_grad_hess(p, y):
 
    <h2 id="practice"><span class="secnum">7</span> XGBoost and LightGBM in practice</h2>
 
-   <p>XGBoost with early stopping on a validation set; <code>learning_rate</code> is <var>\(\nu\)</var> (XGBoost also calls it <code>eta</code>).</p>
+   <p>XGBoost in practice on synthetic windows made inside the snippet, with stated sizes and seed, so nothing is downloaded. Early stopping watches a held-out validation set, and the learning rate setting is nu, which XGBoost also calls eta.</p>
 
 <pre class="cs" data-cs="2-6,7"><code class="language-python">from xgboost import XGBClassifier
 m = XGBClassifier(n_estimators=N_TREES, learning_rate=LEARNING_RATE,
@@ -1099,7 +1108,7 @@ best_rounds = m.best_iteration</code></pre>
   <li><span class="cs-n">2</span>The round early stopping chose.</li>
 </ol>
 
-   <p>LightGBM through its scikit-learn wrapper; <code>data_sample_strategy="goss"</code> switches on the sampling of <a href="#lightgbm">section 6.3</a>.</p>
+   <p>LightGBM through its scikit-learn wrapper on the same stated synthetic windows. The data sample strategy setting switches on the slope-size sampling taught above, with its default kept and sampled shares stated in the notes.</p>
 
 <pre class="cs" data-cs="2-4,5-6"><code class="language-python">import lightgbm
 m = lightgbm.LGBMClassifier(n_estimators=N_TREES, learning_rate=LEARNING_RATE,
@@ -1133,7 +1142,7 @@ m.fit(X_tr, y_tr, eval_set=[(X_val, y_val)],
    <tr><td><code>data_sample_strategy</code></td><td>"bagging" or "goss"</td><td>"bagging"</td></tr>
    </tbody></table>
 
-   <p>XGBoost&#8217;s default step is larger than scikit-learn&#8217;s and LightGBM&#8217;s. LightGBM finds the same splits with less work by sampling large-slope windows and bundling sparse features.</p>
+   <p>XGBoost default step is larger than the scikit-learn and LightGBM defaults in the tables. LightGBM finds the same kind of splits with less work by sampling large-slope windows and bundling sparse features, and its sampled gains are estimates rather than exact sums.</p>
 
    <h2 id="breaks"><span class="secnum">8</span> Failure modes and tips</h2>
 
@@ -1150,7 +1159,7 @@ m.fit(X_tr, y_tr, eval_set=[(X_val, y_val)],
    <ul>
      <li>Start from the library defaults; tune <var>\(\nu\)</var> and rounds with early stopping first, then tree size (<code>max_depth</code> or <code>num_leaves</code>), then <var>\(\lambda\)</var> and <var>\(\gamma\)</var>.</li>
      <li>Early-stop on the metric you report.</li>
-     <li>Prefer permutation importance over the built-in split counts.</li>
+     <li>Prefer permutation importance, shuffling one feature at a time on held-out windows and measuring the accuracy drop, over the built-in split counts.</li>
    </ul>
 
    <h2 id="next"><span class="secnum">9</span> Trees versus margins</h2>

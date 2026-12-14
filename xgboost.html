@@ -762,6 +762,12 @@ table.diag-table caption{caption-side:top;text-align:left;font-weight:700;color:
 table.diag-table th,table.diag-table td{overflow-wrap:anywhere;word-break:normal;vertical-align:top;padding:.45rem .5rem}
 @media (max-width:480px){table.diag-table{font-size:.86rem}table.diag-table th,table.diag-table td{padding:.35rem .35rem}}
 </style>
+
+<style>
+/* batch 8 fixwave 1: code whole at phone widths */
+@media (max-width:480px){pre.cs{font-size:11px;line-height:1.45}pre.cs code{font-size:11px}}
+pre.cs{overflow-x:auto}
+</style>
 </head>
 <body>
        <nav class="topnav" aria-label="Site">
@@ -970,24 +976,43 @@ table.diag-table th,table.diag-table td{overflow-wrap:anywhere;word-break:normal
 
    <p>Both formulas in NumPy, plus the slope and curvature of log loss.</p>
 
-<pre class="cs" data-cs="3-4,6-11,13-14"><code class="language-python">import numpy as np
-
-def leaf_weight(g, h, lam):
-    return -g.sum() / (h.sum() + lam)
-
-def split_gain(gL, hL, gR, hR, lam, gamma):
-    def s(G, H):
-        return G * G / (H + lam)
-    G_L, H_L, G_R, H_R = gL.sum(), hL.sum(), gR.sum(), hR.sum()
-    both = s(G_L, H_L) + s(G_R, H_R)
-    return 0.5 * (both - s(G_L + G_R, H_L + H_R)) - gamma
-
-def log_loss_grad_hess(p, y):
-    return p - y, p * (1 - p)</code></pre>
+<pre class="cs" data-cs="1-7,8-11,12-22,23-26"><code class="language-python">import numpy as np
+rng = np.random.default_rng(7)
+# 40 synthetic windows
+g = rng.normal(0, 0.4, 40)
+h = rng.uniform(0.05, 0.25, 40)
+lam = 1.0
+gamma = 0.06
+def leaf_score(g, h):
+    top = -g.sum()
+    return top / (h.sum() + lam)
+def term(G, H):
+    return G * G / (H + lam)
+def split_gain(gl, hl, gr, hr):
+    left = term(gl.sum(),
+                hl.sum())
+    right = term(gr.sum(),
+                 hr.sum())
+    whole = term(
+        gl.sum() + gr.sum(),
+        hl.sum() + hr.sum())
+    gain = 0.5 * (left + right)
+    gain -= 0.5 * whole
+    return gain - gamma
+p = np.array([0.2, 0.8])
+y = np.array([1.0, 0.0])
+slope = p - y
+curve = p * (1 - p)
+print(leaf_score(g, h))
+gain = split_gain(
+    g[:20], h[:20],
+    g[20:], h[20:])
+print(gain)</code></pre>
 <ol class="cs-notes">
-  <li><span class="cs-n">1</span>The leaf score of line 1 of the card above.</li>
-  <li><span class="cs-n">2</span>The split gain of line 2, with the leaf price <code>gamma</code> subtracted.</li>
-  <li><span class="cs-n">3</span>Slope and curvature for log loss, <a href="#second-order">Section 2</a>, lines 6 and 7.</li>
+  <li><span class="cs-n">1</span>Synthetic slopes and curvatures for forty windows, seed seven. The penalty lambda is one and the leaf price gamma is zero point zero six, the walkthrough values.</li>
+  <li><span class="cs-n">2</span>The leaf score is total push over total curvature plus the penalty, in words and in code.</li>
+  <li><span class="cs-n">3</span>The split gain compares the two child terms with the parent term, halves the improvement, and subtracts the leaf price.</li>
+  <li><span class="cs-n">4</span>For log loss the slope is probability minus label and the curvature is probability times one minus probability.</li>
 </ol>
 
    <h2 id="walk"><span class="secnum">4</span> One XGBoost round, step by step</h2>
@@ -1128,29 +1153,72 @@ def log_loss_grad_hess(p, y):
 
    <p>XGBoost in practice on synthetic windows made inside the snippet, with stated sizes and seed, so nothing is downloaded. Early stopping watches a held-out validation set, and the learning rate setting is nu, which XGBoost also calls eta.</p>
 
-<pre class="cs" data-cs="2-6,7"><code class="language-python">from xgboost import XGBClassifier
-m = XGBClassifier(n_estimators=N_TREES, learning_rate=LEARNING_RATE,
-                  max_depth=MAX_DEPTH, reg_lambda=REG_LAMBDA, gamma=GAMMA,
-                  colsample_bynode=COLSAMPLE, tree_method="hist",
-                  early_stopping_rounds=EARLY_STOP)
-m.fit(X_tr, y_tr, eval_set=[(X_val, y_val)])
-best_rounds = m.best_iteration</code></pre>
+<pre class="cs" data-cs="1-13,14-22,23-26"><code class="language-python">import numpy as np
+from xgboost import (
+    XGBClassifier)
+rng = np.random.default_rng(11)
+# 800 train, 200 held out
+# shake and tilt, moving label
+def make(n):
+    y = rng.integers(0, 2, n)
+    x = rng.normal(0, 1, (n, 2))
+    x[:, 0] += y * 1.2
+    x[:, 1] += y * 0.4
+    return x, y
+X_tr, y_tr = make(800)
+X_val, y_val = make(200)
+m = XGBClassifier(
+    n_estimators=500,
+    learning_rate=0.05,
+    max_depth=3,
+    reg_lambda=2.0,
+    gamma=0.1,
+    colsample_bynode=0.8,
+    tree_method=&quot;hist&quot;,
+    early_stopping_rounds=30)
+m.fit(X_tr, y_tr,
+      eval_set=[(X_val, y_val)])
+best = m.best_iteration
+print(best)</code></pre>
 <ol class="cs-notes">
-  <li><span class="cs-n">1</span><code>reg_lambda</code> is <var>\(\lambda\)</var> and <code>gamma</code> is <var>\(\gamma\)</var> of <a href="#second-order">Section 2</a>, line 2; <code>colsample_bynode</code> samples features per split; <code>tree_method="hist"</code> uses bins; training stops some rounds after the validation loss last improved.</li>
-  <li><span class="cs-n">2</span>The round early stopping chose.</li>
+  <li><span class="cs-n">1</span>Synthetic windows made inside the snippet, eight hundred for training and two hundred held out, seed eleven. Nothing is downloaded.</li>
+  <li><span class="cs-n">2</span>Five hundred rounds at step fraction zero point zero five, depth three, penalty two, leaf price zero point one, and four fifths of features offered per split. The hist method searches bin edges.</li>
+  <li><span class="cs-n">3</span>Early stopping watches held-out loss and stops thirty rounds after it last improved. The best round is printed.</li>
 </ol>
 
    <p>LightGBM through its scikit-learn wrapper on the same stated synthetic windows. The data sample strategy setting switches on the slope-size sampling taught above, with its default kept and sampled shares stated in the notes.</p>
 
-<pre class="cs" data-cs="2-4,5-6"><code class="language-python">import lightgbm
-m = lightgbm.LGBMClassifier(n_estimators=N_TREES, learning_rate=LEARNING_RATE,
-                            num_leaves=NUM_LEAVES, min_child_samples=MIN_CHILD,
-                            reg_lambda=REG_LAMBDA, data_sample_strategy="goss")
-m.fit(X_tr, y_tr, eval_set=[(X_val, y_val)],
-      callbacks=[lightgbm.early_stopping(EARLY_STOP)])</code></pre>
+<pre class="cs" data-cs="1-12,13-22,23-27"><code class="language-python">import numpy as np
+import lightgbm as lgb
+rng = np.random.default_rng(11)
+# same synthetic windows
+def make(n):
+    y = rng.integers(0, 2, n)
+    x = rng.normal(0, 1, (n, 2))
+    x[:, 0] += y * 1.2
+    x[:, 1] += y * 0.4
+    return x, y
+X_tr, y_tr = make(800)
+X_val, y_val = make(200)
+m = lgb.LGBMClassifier(
+    n_estimators=500,
+    learning_rate=0.05,
+    num_leaves=15,
+    min_child_samples=20,
+    reg_lambda=2.0,
+    data_sample_strategy=&quot;goss&quot;,
+    top_rate=0.2,
+    other_rate=0.1,
+    verbose=-1)
+stop = lgb.early_stopping(30)
+m.fit(X_tr, y_tr,
+      eval_set=[(X_val, y_val)],
+      callbacks=[stop])
+print(m.best_iteration_)</code></pre>
 <ol class="cs-notes">
-  <li><span class="cs-n">1</span><code>num_leaves</code> caps the leaf-wise tree; <code>data_sample_strategy</code> is passed through to LightGBM&#8217;s parameters, with its default shares <code>top_rate</code> (<var>\(a\)</var>) and <code>other_rate</code> (<var>\(b\)</var>).</li>
-  <li><span class="cs-n">2</span>Early stopping as a callback.</li>
+  <li><span class="cs-n">1</span>The same stated synthetic windows, made inside the snippet so nothing is downloaded.</li>
+  <li><span class="cs-n">2</span>Fifteen leaves cap the leaf-wise tree and twenty windows is the fewest per leaf. Slope sampling keeps the top one fifth by slope size and samples one tenth of all windows, the shares the card states.</li>
+  <li><span class="cs-n">3</span>Early stopping is a callback here, watching held-out loss for thirty rounds.</li>
 </ol>
 
    <table class="diag-table"><caption>Table 1. XGBoost settings, what raising and lowering each one does, and the library default</caption><colgroup><col style="width:30%"><col style="width:52%"><col style="width:18%"></colgroup><thead><tr><th>Setting</th><th>Raising and lowering</th><th>Default</th></tr></thead><tbody>

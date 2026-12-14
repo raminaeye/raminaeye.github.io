@@ -701,6 +701,12 @@ table.diag-table caption{caption-side:top;text-align:left;font-weight:700;color:
 table.diag-table th,table.diag-table td{overflow-wrap:anywhere;word-break:normal;vertical-align:top;padding:.45rem .5rem}
 @media (max-width:480px){table.diag-table{font-size:.86rem}table.diag-table th,table.diag-table td{padding:.35rem .35rem}}
 </style>
+
+<style>
+/* batch 8 fixwave 1: code whole at phone widths */
+@media (max-width:480px){pre.cs{font-size:11px;line-height:1.45}pre.cs code{font-size:11px}}
+pre.cs{overflow-x:auto}
+</style>
 </head>
 <body>
        <nav class="topnav" aria-label="Site">
@@ -855,33 +861,38 @@ table.diag-table th,table.diag-table td{overflow-wrap:anywhere;word-break:normal
 
    <p>The training loop on synthetic posts made inside the snippet, with stated sizes and seed, so nothing is downloaded. The two features are standardized word scores, meaning each count has its mean subtracted and is divided by its spread, and the labels are plus one for hockey and minus one for windows.</p>
 
-<pre class="cs" data-cs="2-9,10-12,13-15,16-18,19-21"><code class="language-python">import torch
-lr, lam = LR, LAM
-epochs, batch = N_EPOCHS, BATCH_SIZE
-w = torch.zeros(N_FEATURES)
-b = torch.zeros(N_OUT)
+<pre class="cs" data-cs="1-13,14-15,16-27"><code class="language-python">import torch
+torch.manual_seed(3)
+# 400 synthetic posts
+# 2 standardized word scores
+X = torch.randn(400, 2)
+y = torch.sign(
+    X[:, 0] + X[:, 1])
+y[y == 0] = 1
+w = torch.zeros(2)
 w.requires_grad_()
+b = torch.zeros(1)
 b.requires_grad_()
 SGD = torch.optim.SGD
-opt = SGD([w, b], lr=lr)
-for epoch in range(epochs):
-    order = torch.randperm(len(X))
-    for idx in order.split(batch):
+opt = SGD([w, b], lr=0.05)
+lam = 0.01
+for epoch in range(50):
+    order = torch.randperm(400)
+    for idx in order.split(50):
         f = X[idx] @ w + b
         gap = 1 - y[idx] * f
-        hinge = gap.clamp(min=0)
-        fit = hinge.mean()
-        l2 = w.dot(w) + b.dot(b)
-        loss = fit + lam * l2
+        hinge = gap.clamp(
+            min=0).mean()
+        loss = hinge
+        loss += lam * w.dot(w)
         opt.zero_grad()
         loss.backward()
-        opt.step()</code></pre>
+        opt.step()
+print(w.detach(), b.detach())</code></pre>
 <ol class="cs-notes">
-  <li><span class="cs-n">1</span>Starts <var>\(w\)</var> and <var>\(b\)</var> at 0 and sets up SGD at the learning rate used here.</li>
-  <li><span class="cs-n">2</span>Shuffles each pass and walks it in batches.</li>
-  <li><span class="cs-n">3</span>Scores <var>\(f\)</var> and hinge losses, lines 1 and 2 of the card in <a href="#how">Section 2</a>.</li>
-  <li><span class="cs-n">4</span>Mean hinge plus <var>\(\lambda\)</var> times the squared weights, which is line 3 divided by <var>\(C\)</var>, with <var>\(\lambda\)</var> one over twice <var>\(C\)</var>; the loss also penalizes <var>\(b\)</var>.</li>
-  <li><span class="cs-n">5</span>One subgradient step per batch.</li>
+  <li><span class="cs-n">1</span>Synthetic posts made inside the snippet, four hundred posts with two standardized word scores, seed three. Labels are plus one and minus one. Nothing is downloaded.</li>
+  <li><span class="cs-n">2</span>Weights and offset start at zero. The step size is zero point zero five and the weight penalty is zero point zero one, the objective divided by the price with the offset left unpenalized to match the card.</li>
+  <li><span class="cs-n">3</span>Fifty passes in batches of fifty. Each batch scores its posts, charges the mean hinge shortfall, and takes one subgradient step.</li>
 </ol>
 
     <h2 id="walk"><span class="secnum">3</span> The margin and the hinge in four steps</h2>
@@ -1069,41 +1080,58 @@ for epoch in range(epochs):
 
    <p>In scikit-learn, the Python machine learning library used in the code, the regression tube half-width epsilon sets how big a miss is free. Wider ignores more and zero counts every miss. The one-class nu setting caps the share of training points it may call anomalies, and it marks new points plus one for normal or minus one for anomaly. The classifier class is SVC, the support vector classifier, and the regression and one-class classes sit beside it in the snippet.</p>
 
-<pre class="cs" data-cs="2-3,4-5,6-8"><code class="language-python">from sklearn.svm import SVC, SVR, OneClassSVM
-clf = SVC(kernel="linear", C=C_VAL)
+<pre class="cs" data-cs="1-13,14-16,17-18,19-22"><code class="language-python">import numpy as np
+from sklearn import svm
+SVC = svm.SVC
+SVR = svm.SVR
+OneClassSVM = svm.OneClassSVM
+rng = np.random.default_rng(5)
+# 300 synthetic points
+X = rng.normal(0, 1, (300, 2))
+y = np.sign(X[:, 0] + X[:, 1])
+y[y == 0] = 1
+y_reg = X[:, 0] - X[:, 1]
+X_new = rng.normal(
+    0, 1, (20, 2))
+clf = SVC(
+    kernel=&quot;linear&quot;, C=1.0)
 clf.fit(X, y)
-reg = SVR(epsilon=EPSILON)  # rbf
+reg = SVR(epsilon=0.1)
 reg.fit(X, y_reg)
-det = OneClassSVM(nu=NU)  # rbf
-det.fit(X_normal)
-flags = det.predict(X_new)  # ±1</code></pre>
+det = OneClassSVM(nu=0.05)
+det.fit(X)
+flags = det.predict(X_new)
+print(flags)</code></pre>
 <ol class="cs-notes">
-  <li><span class="cs-n">1</span>Classifier with a straight boundary.</li>
-  <li><span class="cs-n">2</span>Regression that ignores errors under <var>\(\varepsilon\)</var>.</li>
-  <li><span class="cs-n">3</span>Novelty detector trained on normal points only.</li>
+  <li><span class="cs-n">1</span>Synthetic points made inside the snippet, three hundred points with two features, seed five. Nothing is downloaded.</li>
+  <li><span class="cs-n">2</span>The classifier uses a straight boundary at price one on the summed hinge.</li>
+  <li><span class="cs-n">3</span>The regression tube half-width is zero point one, so misses smaller than that are free.</li>
+  <li><span class="cs-n">4</span>The one-class detector may call at most five percent of training points anomalies. New points are flagged plus one for normal and minus one for anomaly.</li>
 </ol>
 
        <h2 id="practice"><span class="secnum">6</span> SVMs in practice</h2>
 
    <p>The standard recipe for text is word weights and a linear SVM. The snippet below runs it on synthetic word counts made inside the snippet, with stated sizes and seed, so nothing is downloaded. On real forum posts the same shape applies, with one feature per word instead of two word scores.</p>
-    <pre class="cs" data-cs="6-9,10-12,13-14"><code class="language-python">from sklearn.datasets import fetch_20newsgroups
-from sklearn.feature_extraction.text import TfidfVectorizer
-from sklearn.pipeline import make_pipeline
-from sklearn.svm import LinearSVC
-
-groups = ["comp.windows.x", "rec.sport.hockey"]
-fetch = fetch_20newsgroups
-train = fetch(subset="train", categories=groups)
-test = fetch(subset="test", categories=groups)
-vec = TfidfVectorizer()
-svc = LinearSVC(C=C_VAL)
-model = make_pipeline(vec, svc)
-model.fit(train.data, train.target)
-acc = model.score(test.data, test.target)</code></pre>
+    <pre class="cs" data-cs="1-12,13-14,15-16"><code class="language-python">import numpy as np
+from sklearn import svm
+LinearSVC = svm.LinearSVC
+rng = np.random.default_rng(4)
+# 200 synthetic posts
+# game team window widget
+hi = rng.poisson(3, (100, 2))
+lo = rng.poisson(0.3, (100, 2))
+hockey = np.hstack([hi, lo])
+window = np.hstack([lo, hi])
+X = np.vstack([hockey, window])
+y = np.array(
+    [1] * 100 + [0] * 100)
+svc = LinearSVC(C=1.0)
+svc.fit(X, y)
+print(svc.score(X, y))</code></pre>
 <ol class="cs-notes">
-  <li><span class="cs-n">1</span>The two groups with their own train and test split.</li>
-  <li><span class="cs-n">2</span>Word weights (TF-IDF, counts scaled down for common words), then a linear SVM.</li>
-  <li><span class="cs-n">3</span>Fits and scores on the test posts.</li>
+  <li><span class="cs-n">1</span>Synthetic word counts made inside the snippet, one hundred hockey posts and one hundred windows posts over four words, seed four. Nothing is downloaded.</li>
+  <li><span class="cs-n">2</span>Real text first turns documents into word weights with TF-IDF, counts scaled down for words common everywhere, then a linear SVM cuts that word space. Here the counts are already features.</li>
+  <li><span class="cs-n">3</span>The score is on the training posts, shown only to prove the fit runs. Judge real text on held-out posts.</li>
 </ol>
    <table class="diag-table"><caption>Table 1. SVM settings, what raising and lowering each one does, and the library default</caption><colgroup><col style="width:28%"><col style="width:52%"><col style="width:20%"></colgroup><thead><tr><th>Setting</th><th>Raising and lowering</th><th>Default</th></tr></thead><tbody>
 <tr><td>C, the violation price</td><td>Raising narrows the margin and charges violations more. Lowering widens the margin and tolerates more violations</td><td>1 in the library, on the summed hinge, which is the page price equal to the point count</td></tr>
@@ -1117,41 +1145,70 @@ acc = model.score(test.data, test.target)</code></pre>
     <p>The library price multiplies the summed hinge, while the price on this page multiplies the mean hinge. So the library price equals the page price divided by the number of points, and its default of one is the page price equal to the point count. The same scaling sets the solver weight bound in the vote card.</p>
    <p>Tuning the price and gamma together by five-fold cross-validation, training on four folds and testing on the fifth in rotation, here on synthetic rings made inside the snippet with stated sizes and seed.</p>
 
-<pre class="cs" data-cs="7-10,11-15,16-18"><code class="language-python">import numpy as np
-from sklearn.datasets import make_circles
-from sklearn.model_selection import GridSearchCV
-from sklearn.pipeline import make_pipeline
-from sklearn.preprocessing import StandardScaler
-from sklearn.svm import SVC
-X, y = make_circles(N_POINTS, noise=NOISE, factor=FACTOR)
-sc = StandardScaler()
-svc = SVC(kernel="rbf")
-model = make_pipeline(sc, svc)
-Cs = np.logspace(LOG_MIN, LOG_MAX, N_C)
-gammas = np.logspace(LOG_MIN, LOG_MAX, N_GAMMA)
-grid = {}
-grid["svc__C"] = Cs
-grid["svc__gamma"] = gammas
-gs = GridSearchCV(model, grid)
-gs.fit(X, y)  # 5 folds by default
-best = gs.best_params_</code></pre>
+<pre class="cs" data-cs="1-18,19-21,22-25,26-29"><code class="language-python">import numpy as np
+from sklearn import datasets
+from sklearn import (
+    model_selection as ms)
+from sklearn import pipeline
+from sklearn import (
+    preprocessing as pp)
+from sklearn import svm
+make_circles = (
+    datasets.make_circles)
+GridSearchCV = ms.GridSearchCV
+make_pipe = (
+    pipeline.make_pipeline)
+Scaler = pp.StandardScaler
+SVC = svm.SVC
+# 400 synthetic ring points
+X, y = make_circles(
+    400, noise=0.08,
+    factor=0.45, random_state=9)
+sc = Scaler()
+svc = SVC(kernel=&quot;rbf&quot;)
+model = make_pipe(sc, svc)
+Cs = np.logspace(-1, 2, 4)
+gammas = np.logspace(-2, 1, 4)
+grid = {&quot;svc__C&quot;: Cs,
+        &quot;svc__gamma&quot;: gammas}
+gs = GridSearchCV(
+    model, grid, cv=5)
+gs.fit(X, y)
+print(gs.best_params_)</code></pre>
 <ol class="cs-notes">
-  <li><span class="cs-n">1</span>The toy rings, scaled, then an RBF SVM.</li>
-  <li><span class="cs-n">2</span>Candidate <var>\(C\)</var> and <var>\(\gamma\)</var> values, log spaced.</li>
-  <li><span class="cs-n">3</span>Cross-validates every pair and keeps the best.</li>
+  <li><span class="cs-n">1</span>Synthetic rings made inside the snippet, four hundred points, noise zero point zero eight, inner radius factor zero point four five, seed nine. Nothing is downloaded.</li>
+  <li><span class="cs-n">2</span>Features are standardized inside the pipeline, then an RBF SVM is fit.</li>
+  <li><span class="cs-n">3</span>Four prices from zero point one to one hundred and four gammas from zero point zero one to ten, log spaced.</li>
+  <li><span class="cs-n">4</span>Five-fold cross-validation trains on four folds and tests on the fifth in rotation, for every pair, and keeps the best.</li>
 </ol>
    <p>The Nystroem approximation builds features from landmark points, a chosen subset of the training points, whose dot products approximate the RBF kernel. The random Fourier feature sampler is the random alternative, drawing random features whose dot products approximate the same kernel. Both let a linear SVM draw a curved boundary at large scale.</p>
 
-<pre class="cs" data-cs="4-6,7"><code class="language-python">from sklearn.kernel_approximation import Nystroem
-from sklearn.pipeline import make_pipeline
-from sklearn.svm import LinearSVC
-ny = Nystroem(n_components=N_COMPONENTS)
-lin = LinearSVC(C=C_VAL)
-clf = make_pipeline(ny, lin)
-clf.fit(X, y)</code></pre>
+<pre class="cs" data-cs="1-14,15-20,21-22"><code class="language-python">from sklearn import datasets
+from sklearn import (
+    kernel_approximation as ka)
+from sklearn import pipeline
+from sklearn import svm
+make_circles = (
+    datasets.make_circles)
+Nystroem = ka.Nystroem
+make_pipe = (
+    pipeline.make_pipeline)
+LinearSVC = svm.LinearSVC
+# 400 synthetic ring points
+X, y = make_circles(
+    400, noise=0.08,
+    factor=0.45, random_state=9)
+ny = Nystroem(
+    n_components=100,
+    random_state=9)
+lin = LinearSVC(C=1.0)
+clf = make_pipe(ny, lin)
+clf.fit(X, y)
+print(clf.score(X, y))</code></pre>
 <ol class="cs-notes">
-  <li><span class="cs-n">1</span>Approximates the RBF lift with a finite feature set, then a linear SVM; on the toy rings, as above.</li>
-  <li><span class="cs-n">2</span>Fits in time linear in the number of points.</li>
+  <li><span class="cs-n">1</span>The same stated synthetic rings, made inside the snippet so nothing is downloaded.</li>
+  <li><span class="cs-n">2</span>One hundred landmark points build features whose dot products approximate the RBF kernel, then a linear SVM draws the curved boundary.</li>
+  <li><span class="cs-n">3</span>Fitting is linear in the number of points once landmarks are fixed, which is why this route suits large data.</li>
 </ol>
 
    <h2 id="references"><span class="secnum">7</span> References</h2>

@@ -1,6 +1,6 @@
 # Figure explanation: introduction, readability, markers
 
-Open this when writing or checking a figure's introduction, caption or short paragraph after it. The pointing and placement rules are in `diagrams-and-tools.md` under Explain plots and tools by pointing.
+Open this when writing or checking a figure's introduction, caption or short paragraph after it. The pointing and placement rules are in `diagrams-and-tools-diagrams.md, diagrams-and-tools-explain-plots-and-tools-by-pointing.md` under Explain plots and tools by pointing.
 
 ## Introduction
 

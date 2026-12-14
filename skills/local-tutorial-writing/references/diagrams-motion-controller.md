@@ -1,6 +1,6 @@
 # Interactive diagrams: motion and controller
 
-Open this before adding motion, Play, stepping or controls to a diagram. Colour tokens, geometry and stage are in `diagrams-build-geometry.md`; named patterns are in `diagrams-patterns.md`; pacing, walkthrough order and the good-tool tests are in `diagrams-and-tools.md`.
+Open this before adding motion, Play, stepping or controls to a diagram. Colour tokens, geometry and stage are in `diagrams-build-geometry.md`; named patterns are in `diagrams-patterns.md`; pacing, walkthrough order and the good-tool tests are in `diagrams-and-tools-diagrams.md, diagrams-and-tools-explain-plots-and-tools-by-pointing.md`.
 
 ## Motion
 

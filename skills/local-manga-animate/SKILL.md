@@ -37,3 +37,13 @@ Deterministically animate manga pages. All motion is crops, slow zooms, crossfad
 
 Use `muse.connector_search` to find the current connector docs before following
 recovered instructions.
+
+## Always apply
+- Reading order is panel order. Pans move panel to panel, never against reading direction.
+- Single panel work drifts background dust only. The panel art itself does not warp.
+- Exact timing from measured frames, not estimates.
+- Deliver 1280x720, H.264, yuv420p, AAC, faststart, per the video format home in local-anchored-chained-video-generation.
+- Verify on extracted frames before delivery.
+- Keep raw page captures. Never delete source pages.
+- Failure exit: name the panel and frame where motion breaks, stop, do not ship the clip.
+- Route selection: spanning routes take the union of mandatory reads. No route fits: fallback, more not less.

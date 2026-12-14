@@ -1,6 +1,6 @@
 # Build detail: precedents, instances and stale lines
 
-Evidence and boundary cases for the rules in references/build.md. Dates and hashes are as recorded; re-measure anything that depends on the current site.
+Evidence and boundary cases for the rules in references/build-the-writing-standard-lives-elsewhere.md, build-a-stale-render-server-invalidates-re.md. Dates and hashes are as recorded; re-measure anything that depends on the current site.
 
 ## Verification precedents
 

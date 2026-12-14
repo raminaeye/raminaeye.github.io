@@ -28,4 +28,4 @@
 - Splitting for symmetry adds navigation cost and buys nothing. Every boundary must name the two read patterns it separates.
 - Fleet exemplars: manga-animate is a correct small split; tutorial-verify is a correct non-split; keepa is the metadata-only branch.
 
-Related: designing a new skill's structure, references/no-loss-refactor.md, Creation path.
+Related: designing a new skill's structure, references/no-loss-refactor-roles.md, no-loss-refactor-creation-path.md, Creation path.

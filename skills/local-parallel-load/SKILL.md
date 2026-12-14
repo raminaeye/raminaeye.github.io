@@ -33,7 +33,7 @@ Default process, for any skills: unless he says something different, search thor
 - Podcast (audio walkthroughs): loads and syntheses one at a time in the Space backend. Transcript writers and prep run in batches of 2 to 3.
 - Website (tutorial reviews): one child at a time per coordinator, at most 2 coordinators running.
 
-## Responding error rule (Ramin order 2026-12-14)
+## Responding error rule
 "Sorry, I ran into a problem while responding. Please try again." means a session turn died under parallel load before it could reply. On 2026-12-14 Math, website, and main hit it within minutes at CPU busy about 72 percent with load average 13 to 17. CPU percent alone does not catch this. Too many queued agents and simultaneous private task broadcasts time turns out even under the CPU limit.
 - Stagger assignments. Never broadcast private tasks to many sessions in the same minute. Send one assignment, wait for its acknowledgement or a short gap, then send the next.
 - At most 2 new heavy starts per 10 minute dispatch check. Heavy starts never bunch.

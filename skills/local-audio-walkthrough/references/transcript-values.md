@@ -1,6 +1,6 @@
 # Scientific notation values in detail
 
-Open this file when enumerating a page's scientific-notation forms or deciding whether a script candidate is a spoken value. The rule is in `transcript.md`.
+Open this file when enumerating a page's scientific-notation forms or deciding whether a script candidate is a spoken value. The rule is in `transcript-order-and-coverage.md, transcript-figures-tools-and-plots.md`.
 
 ## Enumeration
 

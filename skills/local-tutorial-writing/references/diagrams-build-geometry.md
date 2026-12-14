@@ -1,6 +1,6 @@
 # Interactive diagrams: tokens, geometry, stage
 
-Open this before building or redrawing an interactive diagram. It holds the colour tokens, label rules, build order, geometry, shared defs, archetypes and responsive stage. Motion and controller rules are in `diagrams-motion-controller.md`; named patterns are in `diagrams-patterns.md`; the teaching rules every diagram must pass are in `diagrams-and-tools.md`.
+Open this before building or redrawing an interactive diagram. It holds the colour tokens, label rules, build order, geometry, shared defs, archetypes and responsive stage. Motion and controller rules are in `diagrams-motion-controller.md`; named patterns are in `diagrams-patterns.md`; the teaching rules every diagram must pass are in `diagrams-and-tools-diagrams.md, diagrams-and-tools-explain-plots-and-tools-by-pointing.md`.
 
 ## Colour tokens and scope
 

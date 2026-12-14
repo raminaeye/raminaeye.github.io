@@ -1,6 +1,6 @@
 # Walkthrough Rule Evidence and Dated Cases
 
-Open this file only when a numbered rule in `references/rules.md` needs its precedent, measurement, or dated exception. Current behavior lives in `rules.md` and the route reference it names. Cases below explain why a rule exists and are not current status claims.
+Open this file only when a numbered rule in `references/rules-opening.md, rules-middle.md` needs its precedent, measurement, or dated exception. Current behavior lives in `rules-opening.md, rules-middle.md` and the route reference it names. Cases below explain why a rule exists and are not current status claims.
 
 ## Load and synthesis evidence
 

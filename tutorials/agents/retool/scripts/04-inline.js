@@ -36,8 +36,8 @@
       textBtn.addEventListener('click', function () { show(0); });
       codeBtn.addEventListener('click', function () { show(1); });
       document.getElementById('rtTool').wtStep = function (n) {
-        if (typeof n !== 'number' || n <= 0) { rest(); return; }
-        show(Math.min(n - 1, 1));
+        if (typeof n !== 'number') { rest(); return; }
+        show(Math.max(0, Math.min(n, 1)));
       };
     })();
     

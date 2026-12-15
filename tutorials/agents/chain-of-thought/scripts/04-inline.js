@@ -35,9 +35,9 @@
       stdBtn.addEventListener('click', function () { setMode(false); });
       chainBtn.addEventListener('click', function () { setMode(true); });
       rest();
-      window.cotTool = { wtStep: function (n) {
-        if (typeof n !== 'number' || n <= 0) { rest(); return; }
-        setMode(n >= 2);
-      } };
+      document.getElementById('cotTool').wtStep = function (n) {
+        if (typeof n !== 'number') { rest(); return; }
+        setMode(n >= 1);
+      };
     })();
     

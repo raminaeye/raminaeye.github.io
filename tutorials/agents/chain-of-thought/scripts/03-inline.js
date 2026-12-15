@@ -42,5 +42,6 @@
       prev.addEventListener('click', function () { show(cur - 1); });
       next.addEventListener('click', function () { show(cur + 1); });
       show(0);
+      document.getElementById('cotWalk').wtStep = function (n) { if (typeof n === 'number') show(n); };
     })();
     

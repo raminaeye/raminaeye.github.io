@@ -15,4 +15,5 @@ prev.disabled=i===0;next.disabled=i===steps.length-1;}
 prev.addEventListener('click',function(){if(i>0){i--;show();}});
 next.addEventListener('click',function(){if(i<steps.length-1){i++;show();}});
 show();
+document.getElementById('aiWalk').wtStep=function(n){if(typeof n==='number'){i=Math.max(0,Math.min(steps.length-1,n));show();}};
 })();

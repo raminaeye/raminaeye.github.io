@@ -1,5 +1,5 @@
 
-    /* ReAct stepper (Figure 3): step the fixed trace one round at a time. */
+    /* ReAct stepper (Figure 2): step the fixed trace one round at a time. */
     (function () {
       var STEPS = [
         {round: 0, out: 'The question goes in. Nothing is known yet.'},

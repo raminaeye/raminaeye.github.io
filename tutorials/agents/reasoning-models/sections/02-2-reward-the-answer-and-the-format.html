@@ -17,22 +17,6 @@
 <figure class="figure mtd-fig" id="fig-1"><!-- @include figures/01-fig-1.svg --><figcaption class="caption"><span class="fignum">Figure 1.</span> Five sampled answers to one question. A full bar earned both checks, a half bar earned one, and the dashed line is the group average, the mean.</figcaption></figure>
 <div class="fig-drop" id="fig-1-drop"><button aria-controls="fig-1-drop-body" aria-expanded="false" class="fig-drop-head" type="button">What Figure 1 shows</button><div class="fig-drop-body" id="fig-1-drop-body"><div class="eq-why-part">An answer can earn a check and still sit below the group average line when the rest of its group earned both.</div></div></div>
 <p>Training pushes an answer above the mean line up and an answer below it down. No separate critic is needed for that comparison, where a critic would be a second model scoring answers on its own. A learned scorer can be fooled during large-scale training, while a program check applies the same fixed rule every time.</p>
-<h3 id="group-update"><span class="secnum">2.2</span> The group update</h3>
-<p>The two checks feed the group comparison in <a href="grpo.html#group-advantage">Group Relative Policy Optimization (GRPO)</a>. Each answer is compared with its group, and its <strong>advantage</strong> is the credit that says push this answer up or down.</p>
-<div class="eq-card" id="eq-rm-advantage">
-<div class="eq-what"><b>Equation 2.</b> Advantage is the score gap from the group mean, scaled by the group spread.</div>
-<div class="eq-drop" data-equation="the-group-advantage" id="eq-rm-advantage-the-group-advantage-drop">
-<button aria-controls="eq-rm-advantage-the-group-advantage-body" aria-expanded="false" class="eq-drop-head" type="button">The group advantage</button>
-<div class="eq-line eq-active" data-eqline="0">\(\displaystyle \htmlClass{eqt}{\htmlClass{eqt}{\htmlData{k=eq-rm-advantage-t1}{\htmlStyle{color:#2471a3}{A_{i}}}}}=\frac{\htmlClass{eqt}{\htmlClass{eqt}{\htmlData{k=eq-rm-advantage-t2}{\htmlStyle{color:#0e6b59}{r_{i}}}}}-\htmlClass{eqt}{\htmlClass{eqt}{\htmlData{k=eq-rm-advantage-t3}{\htmlStyle{color:#a04000}{\mathrm{mean}(r)}}}}}{\htmlClass{eqt}{\htmlClass{eqt}{\htmlData{k=eq-rm-advantage-t4}{\htmlStyle{color:#8e44ad}{\mathrm{std}(r)}}}}}\)</div>
-<div class="eq-drop-body" id="eq-rm-advantage-the-group-advantage-body">
-<div class="eq-why-part eq-active" data-eqline="0" data-part="intuition" id="eq-rm-advantage-0-intuition">An answer is judged against its own group, not against a fixed bar, so the same score can earn credit in a weak group and lose it in a strong one.</div>
-<div class="eq-why-part eq-active" data-eqline="0" data-part="mathematics" id="eq-rm-advantage-0-mathematics"><var>\(A_{i}\)</var> is the advantage of answer <var>\(i\)</var>, its credit for the update. <var>\(r_{i}\)</var> is that answer rule reward, the two checks added together. The mean term is the group mean reward, and the std term is the standard deviation, the spread of the group scores. Dividing by a small spread makes a small score gap count for more. When every answer earns the same reward the spread is zero and the gap is zero too, so the group gives no advantage signal either way.</div>
-<div class="eq-why-part eq-active" data-eqline="0" data-part="example" id="eq-rm-advantage-0-example">An answer above its group average is pushed up, and one below it is pushed down.</div>
-</div>
-</div>
-</div>
-<p>The update pushes the <strong>policy</strong>, the model’s current way of choosing answers, toward answers with positive advantage and away from answers with negative advantage, in proportion to that credit. One update can move only a <strong>clipped</strong> amount, capped so a single group cannot swing the policy far.</p>
-<p>A <strong>reference model</strong> is a frozen copy of the model from before training. A Kullback-Leibler (KL) term is a penalty for drifting too far from that frozen copy, so the policy cannot wander away from where it started in one run.</p>
 <p>The checker behind the reward is a small program. This small version shows its shape, with the known answer supplied by the task. The format check needs real thinking between the tags, in order. The accuracy check reads the boxed final answer.</p>
 <pre class="cs" data-cs="1-25,27-30"><code class="language-python">def rule_reward(reply, known):
     start = reply.find("&lt;think&gt;")
@@ -69,6 +53,23 @@ print(rule_reward(
     "&lt;think&gt;working&lt;/think&gt; "
     "\\boxed{7}", "7"))</code></pre>
 <ol class="cs-notes">
-<li><span class="cs-n">1</span>The format check finds the opening tag, then the first closing tag after it, so a closing tag before any opening tag, or with no opening tag at all, earns no format reward, and the thinking between the tags must not be empty. The accuracy check reads the boxed answer after that closing tag, and reads the whole reply when no closing tag follows an opening tag, so a boxed answer inside an unclosed think tag can earn accuracy while earning no format reward. No box means no accuracy reward, even when the bare text matches.</li>
-<li><span class="cs-n">2</span>Training adds the two checks with the same weight. Empty tags earn no format reward. A correct boxed answer earns the accuracy reward, and a boxed answer with no think tags also earns the accuracy reward, missing only the format check.</li>
+<li><span class="cs-n">1</span>The format check finds the opening tag, then the first closing tag after it. A closing tag before any opening tag earns no format reward. The thinking between the tags must not be empty. The accuracy check reads the boxed answer after that closing tag. With no closing tag, it reads the whole reply, so a boxed answer inside an unclosed think tag can earn accuracy with no format reward. No box means no accuracy reward, even when the bare text matches. With two boxed answers, the last one is read.</li>
+<li><span class="cs-n">2</span>The code returns the two checks separately, and training adds them with the same weight. Empty tags earn no format reward. A correct boxed answer earns the accuracy reward, and a boxed answer with no think tags also earns the accuracy reward, missing only the format check.</li>
 </ol>
+<h3 id="group-update"><span class="secnum">2.2</span> The group update</h3>
+<p>The two checks feed the group comparison in <a href="grpo.html#group-advantage">Group Relative Policy Optimization (GRPO)</a>. Each answer is compared with its group, and its <strong>advantage</strong> is the credit that says push this answer up or down.</p>
+<div class="eq-card" id="eq-rm-advantage">
+<div class="eq-what"><b>Equation 2.</b> Advantage is the score gap from the group mean, scaled by the group spread.</div>
+<div class="eq-drop" data-equation="the-group-advantage" id="eq-rm-advantage-the-group-advantage-drop">
+<button aria-controls="eq-rm-advantage-the-group-advantage-body" aria-expanded="false" class="eq-drop-head" type="button">The group advantage</button>
+<div class="eq-line eq-active" data-eqline="0">\(\displaystyle \htmlClass{eqt}{\htmlClass{eqt}{\htmlData{k=eq-rm-advantage-t1}{\htmlStyle{color:#2471a3}{A_{i}}}}}=\frac{\htmlClass{eqt}{\htmlClass{eqt}{\htmlData{k=eq-rm-advantage-t2}{\htmlStyle{color:#0e6b59}{r_{i}}}}}-\htmlClass{eqt}{\htmlClass{eqt}{\htmlData{k=eq-rm-advantage-t3}{\htmlStyle{color:#a04000}{\mathrm{mean}(r)}}}}}{\htmlClass{eqt}{\htmlClass{eqt}{\htmlData{k=eq-rm-advantage-t4}{\htmlStyle{color:#8e44ad}{\mathrm{std}(r)}}}}}\)</div>
+<div class="eq-drop-body" id="eq-rm-advantage-the-group-advantage-body">
+<div class="eq-why-part eq-active" data-eqline="0" data-part="intuition" id="eq-rm-advantage-0-intuition">An answer is judged against its own group, not against a fixed bar, so the same score can earn credit in a weak group and lose it in a strong one.</div>
+<div class="eq-why-part eq-active" data-eqline="0" data-part="mathematics" id="eq-rm-advantage-0-mathematics"><var>\(A_{i}\)</var> is the advantage of answer <var>\(i\)</var>, its credit for the update. <var>\(r_{i}\)</var> is that answer rule reward, the two checks added together. The mean term is the group mean reward, and the std term is the standard deviation, the spread of the group scores. Dividing by a small spread makes a small score gap count for more. When every answer earns the same reward the spread is zero and the gap is zero too, so the group gives no advantage signal either way.</div>
+<div class="eq-why-part eq-active" data-eqline="0" data-part="example" id="eq-rm-advantage-0-example">An answer above its group average is pushed up, and one below it is pushed down.</div>
+</div>
+</div>
+</div>
+<p>The update pushes the <strong>policy</strong>, the model’s current way of choosing answers, toward answers with positive advantage and away from answers with negative advantage, in proportion to that credit. One update can move only a <strong>clipped</strong> amount, capped so a single group cannot swing the policy far.</p>
+<p>A <strong>Kullback-Leibler (KL) term</strong> is a penalty for drifting too far from a <strong>reference model</strong>, a copy of the policy held fixed while it anchors the update. In the R1-Zero run that anchor moves: the reference model is refreshed from the current policy every 400 steps, with a KL coefficient of 0.001 setting how hard the penalty pulls, so it limits drift inside each window rather than holding the policy to where it started.</p>
+

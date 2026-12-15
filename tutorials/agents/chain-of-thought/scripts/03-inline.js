@@ -15,12 +15,6 @@
       var sents = [document.getElementById('cotS1'), document.getElementById('cotS2')];
         var arrows = document.querySelectorAll('#cotWalk .wt-arrow');
       var ans = document.getElementById('cotAns');
-      var card = document.getElementById('cotWalkEq');
-      function termKey(t) {
-        var inner = t.querySelector('[data-k]');
-        if (inner) return inner.getAttribute('data-k');
-        return t.getAttribute('data-k');
-      }
       function show(i) {
         cur = Math.max(0, Math.min(STEPS.length - 1, i));
         var st = STEPS[cur];
@@ -33,7 +27,7 @@
           a.classList.toggle('cot-hide', !(st.lit > 0 && k === Math.min(st.lit - 1, 2)));
         });
         if (st.ans) {
-          ans.innerHTML = 'So <b>the answer is 7.</b>';
+          ans.innerHTML = 'So <b>the answer is 5 rolls.</b>';
           ans.classList.remove('cot-hide');
           ans.classList.add('eq-hl');
         } else {
@@ -41,19 +35,6 @@
           ans.classList.add('cot-hide');
           ans.classList.remove('eq-hl');
         }
-        var lines = card.querySelectorAll('.eq-line');
-        lines.forEach(function (ln) {
-          ln.classList.toggle('eq-active', +ln.getAttribute('data-eqline') === st.line);
-        });
-        var whys = card.querySelectorAll('.eq-why, .eq-why-part');
-        whys.forEach(function (w) {
-          w.classList.toggle('eq-active', +w.getAttribute('data-eqline') === st.line);
-        });
-        var terms = card.querySelectorAll('.eqt');
-        terms.forEach(function (t) {
-          var active = termKey(t) === st.key && t.closest('.eq-line').classList.contains('eq-active');
-          t.classList.toggle('eqt-active', active);
-        });
         out.textContent = st.out;
         count.textContent = 'Step ' + (cur + 1) + ' of ' + STEPS.length;
         prev.disabled = cur === 0;
@@ -62,8 +43,5 @@
       prev.addEventListener('click', function () { show(cur - 1); });
       next.addEventListener('click', function () { show(cur + 1); });
       show(0);
-      /* KaTeX renders the .eqt spans after this script runs; re-apply the
-         term highlight once the math is in the page. */
-      document.addEventListener('sitemath:ready', function () { show(cur); });
     })();
     

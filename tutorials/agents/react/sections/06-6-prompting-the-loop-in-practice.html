@@ -3,75 +3,92 @@
 <p>Each round costs one model call to write the thought and action. Search and Lookup also cost one call to Wikipedia, while Finish costs no search at all. The context grows every round, so later calls read a longer prompt and cost more. There is no training run in this prompting setup. The model itself stays fixed, and a few-shot prompt, one that shows a few full traces before the new question, does the teaching.</p>
 <h3 id="loop-setup"><span class="secnum">6.2</span> The setup behind the runs</h3>
 <p>The question answering runs use few-shot prompting with Thought, Action, Observation traces. An exemplar is one worked example shown in the prompt. HotpotQA is a set of questions that need facts from more than one Wikipedia page, and its runs use six hand-written traces as exemplars. FEVER is a set of claims checked against Wikipedia, labeled SUPPORTS, REFUTES or NOT ENOUGH INFO, and its runs use three exemplars.</p>
-<p>The main prompted model in the paper runs is PaLM-540B, a language model with 540 billion parameters, where a parameter is one learned number inside the model, decoding greedily so it always writes the most likely next token. On HotpotQA and FEVER the loop beat acting-only prompting, actions with no thoughts between them, and stayed close to chain of thought alone. A combined method did best overall. It switched from this loop to chain of thought with self-consistency, which samples many chains and takes the majority answer, when the loop failed to return an answer within seven steps on HotpotQA or five on FEVER. That switch rule belongs to the combined method, not to this loop alone. The self-consistency side sampled 21 chains at temperature 0.7, where temperature controls how varied the sampled chains are, so it was not a plainer or cheaper fallback.</p>
+<p>The main prompted model in the paper runs is PaLM-540B, a language model with 540 billion parameters, where a parameter is one learned number inside the model, decoding greedily so it always writes the most likely next token, where a token is one piece of text. On HotpotQA, scored by exact match, the share of answers matching the known answer exactly, chain of thought alone reached 29.4 against 27.4 for this loop. On FEVER, scored by accuracy, the share of claims labeled correctly, this loop reached 60.9 against 56.3 for chain of thought alone. Both beat acting-only prompting, actions with no thoughts between them.</p>
+<p>A combined method switched to the other method when the first failed to return an answer within seven steps on HotpotQA or five on FEVER. Switching from this loop to chain of thought with self-consistency, which samples many chains and takes the majority answer, did best on HotpotQA at 35.1 exact match. Switching the other way, from chain of thought with self-consistency to this loop, did best on FEVER at 64.6 accuracy. The self-consistency side sampled 21 chains at temperature 0.7, where temperature controls how varied the sampled chains are, so neither switch was a plainer or cheaper fallback.</p>
 <h3 id="loop-code"><span class="secnum">6.3</span> The loop in code</h3>
-<p>The code runs the three actions against Wikipedia through its API, the fixed request form used to ask Wikipedia for pages. A token is one piece of text, and a tokenizer turns text into token numbers and back. The names <var>tok</var> and <var>model</var> are placeholders where a reader loads a tokenizer and a model, so nothing runs until both are supplied. The requests library asks a website for data and reads what comes back.</p>
-<p>Read it in three parts: the placeholders, search and lookup, then the loop that writes a thought and an action, runs the action, and appends what came back.</p>
-<pre class="cs" data-cs="1-7,8-31,32-62"><code class="language-python">import requests
+<p>The code runs the three actions against Wikipedia through its API, the fixed request form used to ask Wikipedia for pages. A tokenizer turns text into token numbers and back. The names <var>tok</var> and <var>model</var> are placeholders where a reader loads a tokenizer and a model, so nothing runs until both are supplied. The requests library asks a website for data and reads what comes back.</p>
+<p>Read it in three parts. First the placeholders, where a reader supplies the traces, the question, the tokenizer and the model.</p>
+<pre class="cs" data-cs="1-7"><code class="language-python">import re, requests
 TRACES = ""  # hand-written traces
 question = "Question: ..."  # new one
 tok = None  # load a tokenizer here
 model = None  # load a model here
 MAX_STEPS = 7  # stand-in bound
-page, cursor = [], 0  # page sentences, next read
-def wiki(params):
-    url = "https://en.wikipedia.org/w/api.php"
-    reply = requests.get(url, params=params)
+page, cursor = [], 0</code></pre>
+<ol class="cs-notes">
+<li><span class="cs-n">1</span><var>MAX_STEPS</var> is a stand-in bound that stops the rounds. It is not a bound the paper sets on this loop. The page sentences and the read cursor start empty.</li>
+</ol>
+<p>Next, search and lookup. Search opens a named page, or returns similar page names when no page matches. Lookup walks the opened page from the cursor.</p>
+<pre class="cs" data-cs="1-33"><code class="language-python">URL = ("https://en.wikipedia.org"
+       "/w/api.php")
+def wiki(**params):
+    reply = requests.get(
+        URL, params=params, timeout=10)
     return reply.json()["query"]
 def search(name):
     global page, cursor
-    data = wiki({"action": "query", "prop": "extracts",
-                 "explaintext": 1, "titles": name,
-                 "format": "json"})
-    found = list(data["pages"].values())[0]
+    data = wiki(action="query",
+        prop="extracts", explaintext=1,
+        titles=name, format="json")
+    found = list(
+        data["pages"].values())[0]
     text = found.get("extract", "")
-    page = [s + "." for s in text.split(". ") if s.strip()]
+    page = [s + "." for s in
+            text.split(". ")
+            if s.strip()]
     cursor = 0
     if page: return " ".join(page[:5])
-    data = wiki({"action": "query", "list": "search",
-                 "srsearch": name, "srlimit": 5,
-                 "format": "json"})
-    names = [h["title"] for h in data["search"]]
-    return ("No page with that name. Similar: "
-            + ", ".join(names))
+    data = wiki(action="query",
+        list="search", srsearch=name,
+        srlimit=5, format="json")
+    names = [h["title"]
+             for h in data["search"]]
+    return ("No page with that name. "
+        "Similar: " + ", ".join(names))
 def lookup(term):
     global cursor
     while cursor &lt; len(page):
         line = page[cursor]; cursor += 1
-        if term.lower() in line.lower(): return line
-    return "No match found."
-context = TRACES + "\n" + question
+        if term.lower() in line.lower():
+            return line
+    return "No match found."</code></pre>
+<ol class="cs-notes">
+<li><span class="cs-n">1</span><var>search</var> returns the first five sentences of a page, or the top five similar page names when no page matches. <var>lookup</var> returns the next sentence containing its term, and repeated lookups walk through the matches in order.</li>
+</ol>
+<p>Last, the loop. Each round writes a thought and an action, runs the action, and appends what came back to the context.</p>
+<pre class="cs" data-cs="1-32"><code class="language-python">context = TRACES + "\n" + question
 answer = ""
 for _ in range(MAX_STEPS):
     ids = tok(context + "\nThought:",
-              return_tensors="pt").input_ids
-    out = model.generate(ids, max_new_tokens=128,
-                         do_sample=False)
-    step = tok.decode(out[0][ids.shape[1]:],
-                      skip_special_tokens=True)
-    step = step.split("Observation:")[0].strip()
-    if "Action:" not in step:
-        obs = "Write a Thought, then an Action."
-        context += "\n" + step + "\nObservation: " + obs
-        continue
-    thought, action = step.split("Action:", 1)
-    action = action.strip().split("\n")[0]
-    if "[" not in action or "]" not in action:
-        obs = "Use Search, Lookup or Finish[...]."
+        return_tensors="pt").input_ids
+    out = model.generate(ids,
+        max_new_tokens=128,
+        do_sample=False)
+    step = tok.decode(
+        out[0][ids.shape[1]:],
+        skip_special_tokens=True)
+    step = step.split(
+        "Observation:")[0].strip()
+    match = re.search(
+        r"Action: (\w+)\[(.*)\]", step)
+    if not match:
+        obs = ("Use Search, Lookup "
+               "or Finish[...].")
     else:
-        arg = action[action.index("[") + 1:action.index("]")]
-        if action.startswith("Finish"):
+        name, arg = match.groups()
+        if name == "Finish":
             answer = arg; break
-        elif action.startswith("Lookup"): obs = lookup(arg)
-        elif action.startswith("Search"): obs = search(arg)
-        else: obs = "Use Search, Lookup or Finish."
-    context += ("\nThought: " + thought.strip()
-                + "\nAction: " + action
-                + "\nObservation: " + obs)
+        elif name == "Lookup":
+            obs = lookup(arg)
+        elif name == "Search":
+            obs = search(arg)
+        else:
+            obs = ("Use Search, Lookup "
+                   "or Finish.")
+    context += ("\n" + step +
+                "\nObservation: " + obs)
 print(answer)</code></pre>
 <ol class="cs-notes">
-<li><span class="cs-n">1</span><var>MAX_STEPS</var> is a stand-in bound that stops the rounds. It is not a bound the paper sets on this loop.</li>
-<li><span class="cs-n">2</span><var>search</var> returns the first five sentences of a page, or the first five search results when no page matches. <var>lookup</var> returns the next sentence containing its term.</li>
-<li><span class="cs-n">3</span>Each round keeps only the new tokens the model wrote. Output is cut at the first observation marker, so an invented observation never joins the context. A malformed action, with either bracket missing, earns a corrective observation instead of crashing the loop.</li>
+<li><span class="cs-n">1</span>Each round keeps only the new tokens the model wrote. Output is cut at the first observation marker, so an invented observation never joins the context. A malformed action, with either bracket missing, earns a corrective observation instead of crashing the loop.</li>
 </ol>
 <p>The repository holds the prompts and the code behind the results, at <a href="https://github.com/ysymyth/ReAct">github.com/ysymyth/ReAct</a>. To try it, write a few traces in the Thought, Action, Observation shape, point the actions at a search API of that same kind, and let the unchanged model continue the trace.</p>

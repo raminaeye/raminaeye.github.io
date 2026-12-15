@@ -29,20 +29,21 @@
 </div>
 </div>
 <div class="eq-card" id="eq-rt-objective">
-<div class="eq-what"><b>Equation 3.</b> The PPO objective averages the clipped push over questions and rollouts, with code feedback in view.</div>
+<div class="eq-what"><b>Equation 3.</b> The PPO objective adds the clipped push over the steps in a trace, then averages over questions and rollouts, with code feedback in view.</div>
 <div class="eq-drop" data-equation="the-clipped-objective" id="eq-rt-objective-the-clipped-objective-drop">
 <button aria-controls="eq-rt-objective-the-clipped-objective-body" aria-expanded="false" class="eq-drop-head" type="button">The clipped objective</button>
-<div class="eq-line eq-active" data-eqline="1">\(\displaystyle \begin{aligned}&amp;\htmlClass{eqt sym-p}{\htmlStyle{color:#6c3483}{\mathcal{J}_{\mathrm{PPO}}(\theta)}}=\mathbb{E}_{(q,a)\sim\mathcal{D},\,o\sim\pi_{\theta_{\mathrm{old}}}(\cdot\mid q)}\big[\\&amp;\min\big(\htmlClass{eqt sym-p}{\htmlStyle{color:#6c3483}{r_t}}\htmlClass{eqt sym-r}{\htmlStyle{color:#a04000}{\hat{A}_t}},\\&amp;\operatorname{clip}\big(\htmlClass{eqt sym-p}{\htmlStyle{color:#6c3483}{r_t}}, 1-\varepsilon, 1+\varepsilon\big)\htmlClass{eqt sym-r}{\htmlStyle{color:#a04000}{\hat{A}_t}}\big)\big]\end{aligned}\)</div>
+<div class="eq-line eq-active" data-eqline="1">\(\displaystyle \begin{aligned}&amp;\htmlClass{eqt sym-p}{\htmlStyle{color:#6c3483}{\mathcal{J}_{\mathrm{PPO}}(\theta)}}=\mathbb{E}_{(q,a)\sim\mathcal{D},\,o\sim\pi_{\theta_{\mathrm{old}}}(\cdot\mid q)}\big[\\&amp;\sum_t \min\big(\htmlClass{eqt sym-p}{\htmlStyle{color:#6c3483}{r_t}}\htmlClass{eqt sym-r}{\htmlStyle{color:#a04000}{\hat{A}_t}},\\&amp;\operatorname{clip}\big(\htmlClass{eqt sym-p}{\htmlStyle{color:#6c3483}{r_t}}, 1-\varepsilon, 1+\varepsilon\big)\htmlClass{eqt sym-r}{\htmlStyle{color:#a04000}{\hat{A}_t}}\big)\big]\end{aligned}\)</div>
 <div class="eq-drop-body" id="eq-rt-objective-the-clipped-objective-body">
 <div class="eq-why-part eq-active" data-eqline="1" data-part="intuition" id="eq-rt-objective-1-intuition">The update pushes helpful steps up, but only so far. Past the clip edge, a step earns no more push.</div>
-<div class="eq-why-part eq-active" data-eqline="1" data-part="mathematics" id="eq-rt-objective-1-mathematics">\(\mathcal{J}_{\mathrm{PPO}}(\theta)\) is the objective training pushes up. \(\hat{A}_t\) is the credit for step \(t\). The paper does not state which estimator, which rule for working credit out from sampled attempts, gives it, so the credit is taken as given and this page cannot show how the reward becomes per-step credit. \(\operatorname{clip}\) holds the ratio between edges set by \(\varepsilon\), epsilon, the clip width. \(\mathbb{E}\) averages over question and answer pairs from the training set, the data set mark in its subscript, and over rollouts from the old policy. The line shows one step; training adds the push over the steps in a trace.</div>
+<div class="eq-why-part eq-active" data-eqline="1" data-part="mathematics" id="eq-rt-objective-1-mathematics">\(\mathcal{J}_{\mathrm{PPO}}(\theta)\) is the objective training pushes up. \(\hat{A}_t\) is the credit for step \(t\). The paper does not state which estimator, which rule for working credit out from sampled attempts, gives it, so the credit is taken as given and this page cannot show how the reward becomes per-step credit. \(\operatorname{clip}\) holds the ratio between edges set by \(\varepsilon\), epsilon, the clip width. \(\mathbb{E}\) averages over question and answer pairs from the training set, the data set mark in its subscript, and over rollouts from the old policy. The sum runs over every step in the trace, so each step earns its own clipped push inside the one objective.</div>
 <div class="eq-why-part eq-active" data-eqline="1" data-part="example" id="eq-rt-objective-1-example">On a trace that fixes its code and lands the right answer, its steps get pushed up, but only as far as the clip allows.</div>
 </div>
 </div>
 </div>
 <h3 id="training-loop"><span class="secnum">4.3</span> One training step in code</h3>
 <p>One training step runs the think, code, run, read loop over a batch of problems, scores each answer, and updates from the rewards. The function names in the code are stand-ins that name the steps, not calls from a real library, and <var>optimizer</var> is the update rule that applies the change. A real training run wires the same steps through its own model, sandbox and PPO implementation. The interpreter output is left out of the loss, the number training pushes down. Tokens in the loss are the ones the model learns from, so masking the feedback means the model never learns to write interpreter output itself.</p>
-<pre class="cs" data-cs="1-14,15-18,20-23"><code class="language-python">traces = []
+<pre class="cs" data-cs="1-15,16-19,21-26"><code class="language-python">MAX_BLOCKS = 4  # stand-in cap
+traces = []
 for problem, answer in batch:
     trace = problem
     for block in range(MAX_BLOCKS):
@@ -65,8 +66,8 @@ loss = ppo_loss(
     traces,
     mask=feedback_tokens(traces))
 loss.backward()
-optimizer.step()  # apply the update
-optimizer.zero_grad()  # clear for the next batch</code></pre>
+optimizer.step()  # apply update
+optimizer.zero_grad()  # clear gradients</code></pre>
 <ol class="cs-notes">
 <li><span class="cs-n">1</span>Generation pauses at the closing code marker, before the model writes past it. The returned chunk includes that closing marker when the model wrote it, which is what the loop tests for before running the code. Only then does the code go to the sandbox, and its output joins the trace between interpreter markers before the model writes on. The loop is bounded by <var>MAX_BLOCKS</var>, a cap on code blocks per trace, so a trace cannot run code forever. <var>batch</var> holds the training questions with known answers, <var>trace</var> is the rollout so far, and <var>sandbox</var> is the code interpreter. The function names are stand-ins that name the steps.</li>
 <li><span class="cs-n">2</span>The reward judges only the final answer, plus one when it matches and minus one otherwise. <var>boxed_answer</var> reads the final answer out of its box marker, and <var>matches</var> is the equivalence check the reward uses.</li>

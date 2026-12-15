@@ -22,7 +22,8 @@
           var lit = (k + 1) <= st.round;
           r.classList.toggle('eq-dim', false);
           r.classList.toggle('eq-hl', lit);
-          r.classList.toggle('ra-hide', (k + 1) !== st.round);
+          r.classList.toggle('ra-hide', (k + 1) > st.round);
+          r.classList.toggle('ra-past', (k + 1) < st.round);
           r.classList.toggle('ra-cur', (k + 1) === st.round);
         });
         out.textContent = st.out;

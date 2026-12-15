@@ -24,7 +24,7 @@
          fallback: 'for requests no expert fits'},
         {out: 'A last request has no matching expert, so the router falls back to the general model, which answers from what it learned.',
          req: 'Write a poem about the sea', router: 'no expert fits',
-         expertName: 'Calculator', expert: 'not used this time', answer: 'not used this time',
+         expertName: 'Calculator', expert: 'not used this time', answer: 'the poem, from the general model',
          fallback: 'the general model answers'}
       ];
       var cur = 0;

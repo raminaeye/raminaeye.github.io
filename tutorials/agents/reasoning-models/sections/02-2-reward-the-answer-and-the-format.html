@@ -15,46 +15,34 @@
 </div>
 </div>
 <figure class="figure mtd-fig" id="fig-1"><!-- @include figures/01-fig-1.svg --><figcaption class="caption"><span class="fignum">Figure 1.</span> Five sampled answers to one question. A full bar earned both checks, a half bar earned one, and the dashed line is the group average, the mean.</figcaption></figure>
-<div class="fig-drop" id="fig-1-drop"><button aria-controls="fig-1-drop-body" aria-expanded="false" class="fig-drop-head" type="button">What Figure 1 shows</button><div class="fig-drop-body" id="fig-1-drop-body"><div class="eq-why-part">An answer can earn a check and still sit below the group average line when the rest of its group earned both.</div></div></div>
-<p>Training pushes an answer above the mean line up and an answer below it down. No separate critic is needed for that comparison, where a critic would be a second model scoring answers on its own. A learned scorer can be fooled during large-scale training, while a program check applies the same fixed rule every time.</p>
+<div class="fig-drop" id="fig-1-drop"><button aria-controls="fig-1-drop-body" aria-expanded="false" class="fig-drop-head" type="button">What Figure 1 shows</button><div class="fig-drop-body" id="fig-1-drop-body"><div class="eq-why-part">An answer can earn a check and still fall short of the group average line when the rest of its group earned both. Bars that reach past that line are pushed up, and bars that fall short of it are pushed down.</div></div></div>
+<p>Training pushes an answer past the mean line up and an answer short of it down. No separate critic is needed for that comparison, where a critic would be a second model scoring answers on its own. A learned scorer can be fooled during large-scale training, while a program check applies the same fixed rule every time.</p>
 <p>The checker behind the reward is a small program. This small version shows its shape, with the known answer supplied by the task. The format check needs real thinking between the tags, in order. The accuracy check reads the boxed final answer.</p>
-<pre class="cs" data-cs="1-25,27-30"><code class="language-python">def rule_reward(reply, known):
+<pre class="cs" data-cs="1-17,19-22"><code class="language-python">def rule_reward(reply, known):
     start = reply.find("&lt;think&gt;")
-    end = reply.find("&lt;/think&gt;",
-                     start)
+    end = reply.find("&lt;/think&gt;", start)
     thinking = ""
     if 0 &lt;= start &lt; end:
         thinking = reply[start + 7:end]
-    tagged = bool(thinking.strip())
     answer = reply[end + 8:] \
         if end &gt;= 0 else reply
-    boxed = answer.rfind("\\boxed{")
+    boxed = answer.rfind("\boxed{")
     right = False
     if boxed &gt;= 0:
-        depth = 0
-        for i in range(boxed + 7,
-                       len(answer)):
-            if answer[i] == "{":
-                depth += 1
-            elif answer[i] == "}":
-                if depth == 0:
-                    found = answer[
-                        boxed + 7:i]
-                    right = (
-                        found.strip()
-                        == known)
-                    break
-                depth -= 1
+        close = answer.find("}", boxed)
+        found = answer[boxed + 7:close]
+        right = found.strip() == known
     return {"accuracy": right,
-            "format": tagged}
+            "format": bool(
+                thinking.strip())}
 
 # Both checks pay the same weight.
 print(rule_reward(
-    "&lt;think&gt;working&lt;/think&gt; "
-    "\\boxed{7}", "7"))</code></pre>
+    "&lt;think&gt;working&lt;/think&gt; \boxed{7}",
+    "7"))</code></pre>
 <ol class="cs-notes">
-<li><span class="cs-n">1</span>The format check finds the opening tag, then the first closing tag after it. A closing tag before any opening tag earns no format reward. The thinking between the tags must not be empty. The accuracy check reads the boxed answer after that closing tag. With no closing tag, it reads the whole reply, so a boxed answer inside an unclosed think tag can earn accuracy with no format reward. No box means no accuracy reward, even when the bare text matches. With two boxed answers, the last one is read.</li>
-<li><span class="cs-n">2</span>The code returns the two checks separately, and training adds them with the same weight. Empty tags earn no format reward. A correct boxed answer earns the accuracy reward, and a boxed answer with no think tags also earns the accuracy reward, missing only the format check.</li>
+<li><span class="cs-n">1</span>The format check needs real thinking between the opening tag and the first closing tag after it, so empty tags earn no format reward. The accuracy check reads the last boxed answer after that closing tag, or in the whole reply when there is no closing tag. No box means no accuracy reward, even when the bare text matches.</li>
+<li><span class="cs-n">2</span>The code returns the two checks separately, and training adds them with the same weight. A correct boxed answer with no think tags earns the accuracy reward and misses only the format check.</li>
 </ol>
 <h3 id="group-update"><span class="secnum">2.2</span> The group update</h3>
 <p>The two checks feed the group comparison in <a href="grpo.html#group-advantage">Group Relative Policy Optimization (GRPO)</a>. Each answer is compared with its group, and its <strong>advantage</strong> is the credit that says push this answer up or down.</p>
@@ -66,7 +54,7 @@ print(rule_reward(
 <div class="eq-drop-body" id="eq-rm-advantage-the-group-advantage-body">
 <div class="eq-why-part eq-active" data-eqline="0" data-part="intuition" id="eq-rm-advantage-0-intuition">An answer is judged against its own group, not against a fixed bar, so the same score can earn credit in a weak group and lose it in a strong one.</div>
 <div class="eq-why-part eq-active" data-eqline="0" data-part="mathematics" id="eq-rm-advantage-0-mathematics"><var>\(A_{i}\)</var> is the advantage of answer <var>\(i\)</var>, its credit for the update. <var>\(r_{i}\)</var> is that answer rule reward, the two checks added together. The mean term is the group mean reward, and the std term is the standard deviation, the spread of the group scores. Dividing by a small spread makes a small score gap count for more. When every answer earns the same reward the spread is zero and the gap is zero too, so the group gives no advantage signal either way.</div>
-<div class="eq-why-part eq-active" data-eqline="0" data-part="example" id="eq-rm-advantage-0-example">An answer above its group average is pushed up, and one below it is pushed down.</div>
+<div class="eq-why-part eq-active" data-eqline="0" data-part="example" id="eq-rm-advantage-0-example">An answer past its group average is pushed up, and one short of it is pushed down.</div>
 </div>
 </div>
 </div>

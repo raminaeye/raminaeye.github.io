@@ -19,12 +19,11 @@
         cur = Math.max(0, Math.min(STEPS.length - 1, i));
         var st = STEPS[cur];
         sents.forEach(function (s, k) {
-          var lit = k === st.lit - 1;
-          s.classList.toggle('cot-hide', !lit);
-          s.classList.toggle('eq-hl', lit);
+          s.classList.toggle('cot-hide', k >= st.lit);
+          s.classList.toggle('eq-hl', k === st.lit - 1);
         });
         arrows.forEach(function (a, k) {
-          a.classList.toggle('cot-hide', !(st.lit > 0 && k === Math.min(st.lit - 1, 2)));
+          a.classList.toggle('cot-hide', k >= st.lit);
         });
         if (st.ans) {
           ans.innerHTML = 'So <b>the answer is 5 rolls.</b>';

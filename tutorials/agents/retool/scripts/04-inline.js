@@ -2,8 +2,8 @@
     /* Text against code toggle (Figure 4): the same problem, two ways. */
     (function () {
       var NOTES = [
-        'Counting by hand slips once, and the answer follows the slip.',
-        'Four lines of code, checked by the interpreter, and the answer comes out right.'
+        'The red tick is the double count. The total follows the slip.',
+        'The interpreter runs the same check on every test, once each.'
       ];
       var cur = 0;
       var out = document.getElementById('rtToolOut');
@@ -24,7 +24,20 @@
         codePanel.hidden = !code;
         out.textContent = NOTES[cur];
       }
+      function rest() {
+        textBtn.classList.remove('rt-cur');
+        codeBtn.classList.remove('rt-cur');
+        textBtn.setAttribute('aria-pressed', 'false');
+        codeBtn.setAttribute('aria-pressed', 'false');
+        textPanel.hidden = true;
+        codePanel.hidden = true;
+        out.textContent = 'Pick a way to count.';
+      }
       textBtn.addEventListener('click', function () { show(0); });
       codeBtn.addEventListener('click', function () { show(1); });
+      document.getElementById('rtTool').wtStep = function (n) {
+        if (typeof n !== 'number' || n <= 0) { rest(); return; }
+        show(Math.min(n - 1, 1));
+      };
     })();
     

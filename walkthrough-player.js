@@ -3433,23 +3433,34 @@
   function sentenceRangeFor(el, sentence, word) {
     if (!el || typeof sentence !== 'number' || sentence < 1) return null;
     var map = sentenceTextMap(el);
-    var b = map.bounds[sentence - 1];
+    if (!map.bounds || !map.bounds.length) return null;
+    /* Clamp out-of-range sentence index to the element's last sentence so
+       minor KaTeX/transcript sentence-count differences never freeze the
+       marker on a previous paragraph. */
+    var sIdx = Math.min(sentence, map.bounds.length) - 1;
+    var b = map.bounds[sIdx];
     if (!b) return null;
     var sStart = b.start, sEnd = b.end;
     if (typeof word === 'number') {
       if (word < 1) return null;
       var sText = map.text.slice(sStart, sEnd);
-      var wi = 0, pos = 0, wStart = -1, wEnd = -1;
+      var wi = 0, pos = 0, wStart = -1, wEnd = -1, lastStart = -1, lastEnd = -1;
       while (pos < sText.length) {
         while (pos < sText.length && sText[pos] === ' ') pos++;
         if (pos >= sText.length) break;
         wStart = pos;
         while (pos < sText.length && sText[pos] !== ' ') pos++;
         wEnd = pos;
+        lastStart = wStart;
+        lastEnd = wEnd;
         wi++;
         if (wi === word) break;
       }
-      if (wi !== word) return null;
+      if (wi !== word) {
+        if (lastStart < 0) return null;
+        wStart = lastStart;
+        wEnd = lastEnd;
+      }
       sStart = b.start + wStart;
       sEnd = b.start + wEnd;
     }

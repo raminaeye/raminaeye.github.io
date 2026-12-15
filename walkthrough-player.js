@@ -147,6 +147,14 @@
        span, so the line being walked term by term carries the
        background instead of guessing which term is spoken. */
     '.eq-line.wt-term-line{background:#fef3c7}' +
+    '.code-drop{margin:-.25rem 0 1rem;border:1px solid #e2e8f0;border-radius:8px;padding:.35rem .65rem;background:#f8fafc}' +
+    '.code-drop-head{display:flex;align-items:center;justify-content:space-between;width:100%;background:none;border:0;padding:.15rem 0;cursor:pointer;font:inherit;font-size:.86rem;font-weight:600;color:#334155;text-align:left}' +
+    '.code-drop-head::after{content:"\\25BE";font-size:.85em;color:#64748b;transition:transform .15s ease}' +
+    '.code-drop.code-open .code-drop-head::after{transform:rotate(180deg)}' +
+    '.code-drop-body{display:none;margin-top:.45rem;font-size:.88rem}' +
+    '.code-drop.code-open .code-drop-body{display:block}' +
+    '.code-drop ol.cs-notes{margin:0}' +
+    '.wt-code-band{position:absolute;left:0;right:0;pointer-events:none;border-left:4px solid #f59e0b;background:rgba(250,204,21,0.16);box-sizing:border-box;z-index:2}' +
     /* Reading highlight (Ramin, 2026-12-14): the words being read
        carry a translucent amber wash, from the current marker to
        the next. The Custom Highlight API paints the Range with no
@@ -3013,12 +3021,14 @@
        The left edge is the same side at every width, and the
        vertical clamp keeps it below the nav and above the tool's
        bottom while the tool top is scrolled off. */
-    if (el && el.classList && el.classList.contains('demo')) {
+    if (el && el.classList && (el.classList.contains('demo') || el.classList.contains('wt-code-band'))) {
       var dleft = r.left + window.scrollX - 4;
       if (dleft < window.scrollX) dleft = window.scrollX;
       if (dleft + 8 > window.scrollX + vw) dleft = window.scrollX + vw - 8;
-      var dtop = Math.max(r.top, navTop()) + 8;
-      dtop = Math.min(dtop, Math.max(r.top + 8, r.bottom - 16));
+      var dtop = el.classList.contains('wt-code-band')
+        ? (r.top + Math.min(14, Math.max(4, r.height / 2 - 4)))
+        : (Math.max(r.top, navTop()) + 8);
+      dtop = Math.min(dtop, Math.max(r.top + 4, r.bottom - 12));
       return { left: dleft, top: dtop + window.scrollY, orientation: 'right' };
     }
     /* P10: a tall target (figure, tool, card) taller than most of
@@ -3079,7 +3089,8 @@
     try {
       if (el.classList && el.classList.contains('eq-line')) return false;
       if (el.getAttribute && el.getAttribute('data-k') !== null) return false;
-      if (el.classList && (el.classList.contains('eq-card') || el.classList.contains('demo'))) return false;
+      if (el.classList && (el.classList.contains('eq-card') || el.classList.contains('demo') || el.classList.contains('wt-code-band'))) return false;
+      if (el.tagName && el.tagName.toLowerCase() === 'pre') return false;
       var n = el;
       while (n) {
         if (n.tagName && (n.tagName.toLowerCase() === 'figure' || n.tagName.toLowerCase() === 'svg')) return false;
@@ -4197,6 +4208,218 @@
     return unitForElement(vis, vis.classList && vis.classList.contains('demo') ? 'tool' : 'figure', seg ? seg.sectionIndex : unit.section, unit.ordinal);
   }
 
+  /* ---------- code notes dropdowns (.code-drop) & per-band code markers ---------- */
+
+  function setCodeDropOpen(drop, open) {
+    if (!drop) return;
+    if (open) drop.classList.add('code-open');
+    else drop.classList.remove('code-open');
+    var head = drop.querySelector && drop.querySelector('.code-drop-head');
+    if (head) head.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+
+  function bindCodeDropReaderState() {
+    if (state.codeDropBound) return;
+    state.codeDropBound = true;
+    document.addEventListener('click', function (ev) {
+      var head = ev.target && ev.target.closest ? ev.target.closest('.code-drop-head') : null;
+      if (!head) return;
+      var drop = head.closest ? head.closest('.code-drop') : null;
+      if (!drop) return;
+      var willOpen = !drop.classList.contains('code-open');
+      setCodeDropOpen(drop, willOpen);
+      drop.setAttribute('data-wt-reader', willOpen ? 'open' : 'closed');
+    }, false);
+  }
+
+  function enhanceCodeDrops() {
+    if (state.codeDropsEnhanced) return;
+    state.codeDropsEnhanced = true;
+    bindCodeDropReaderState();
+    var notes = document.querySelectorAll('ol.cs-notes');
+    for (var i = 0; i < notes.length; i++) {
+      var ol = notes[i];
+      if (ol.closest && ol.closest('.code-drop')) continue;
+      var parent = ol.parentNode;
+      if (!parent) continue;
+      var drop = document.createElement('div');
+      drop.className = 'code-drop';
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'code-drop-head';
+      btn.setAttribute('aria-expanded', 'false');
+      btn.textContent = 'Code notes';
+      var body = document.createElement('div');
+      body.className = 'code-drop-body';
+      parent.insertBefore(drop, ol);
+      body.appendChild(ol);
+      drop.appendChild(btn);
+      drop.appendChild(body);
+    }
+  }
+
+  function preForCodeNotes(el) {
+    if (!el) return null;
+    var root = (el.closest && el.closest('.code-drop')) || (el.closest && el.closest('ol.cs-notes')) || el;
+    var sib = root.previousElementSibling;
+    while (sib) {
+      if (sib.tagName && sib.tagName.toLowerCase() === 'pre') return sib;
+      if (sib.querySelector) {
+        var innerPre = sib.querySelector('pre');
+        if (innerPre) return innerPre;
+      }
+      if (sib.tagName && /^H[1-4]$|^SECTION$|^FIGURE$/.test(sib.tagName)) break;
+      sib = sib.previousElementSibling;
+    }
+    return null;
+  }
+
+  function dropForPre(preEl) {
+    if (!preEl) return null;
+    var sib = preEl.nextElementSibling;
+    while (sib) {
+      if (sib.classList && sib.classList.contains('code-drop')) return sib;
+      if (sib.querySelector) {
+        var d = sib.querySelector('.code-drop');
+        if (d) return d;
+      }
+      if (sib.tagName && /^H[1-4]$|^PRE$|^SECTION$|^FIGURE$/.test(sib.tagName)) break;
+      sib = sib.nextElementSibling;
+    }
+    return null;
+  }
+
+  function closeAllCodeDrops(force) {
+    var open = document.querySelectorAll('.code-drop.code-open');
+    for (var i = 0; i < open.length; i++) {
+      if (!force && open[i].getAttribute('data-wt-reader') === 'open') continue;
+      setCodeDropOpen(open[i], false);
+      open[i].removeAttribute('data-wt-reader');
+    }
+  }
+
+  function openCodeDrop(unit, seg) {
+    enhanceCodeDrops();
+    var drop = null;
+    if (unit && unit.el) {
+      if (unit.el.closest) drop = unit.el.closest('.code-drop');
+      if (!drop) {
+        var pre = (unit.el.tagName && unit.el.tagName.toLowerCase() === 'pre') ? unit.el : (unit.el.closest ? unit.el.closest('pre') : null);
+        if (pre) drop = dropForPre(pre);
+      }
+    }
+    if (state.playerCodeDrop && state.playerCodeDrop !== drop) {
+      state.playerCodeDrop.removeAttribute('data-wt-reader');
+    }
+    closeAllCodeDrops(false);
+    state.playerCodeDrop = drop;
+    if (!drop) return;
+    if (drop.getAttribute('data-wt-reader') === 'closed') return;
+    setCodeDropOpen(drop, true);
+  }
+
+  function clearCodeBand() {
+    var old = document.querySelectorAll('.wt-code-band');
+    for (var i = 0; i < old.length; i++) {
+      if (old[i].parentNode) old[i].parentNode.removeChild(old[i]);
+    }
+  }
+
+  function parseCodeRanges(preEl) {
+    var raw = (preEl.getAttribute && preEl.getAttribute('data-cs')) || '';
+    var out = [];
+    if (raw) {
+      var parts = raw.split(',');
+      for (var i = 0; i < parts.length; i++) {
+        var m = parts[i].trim().match(/^(\d+)(?:-(\d+))?$/);
+        if (m) out.push([+m[1], +(m[2] || m[1])]);
+      }
+    }
+    return out;
+  }
+
+  function ensureCodeBandOverlay(preEl, bandNo, totalHint) {
+    if (!preEl) return null;
+    var code = preEl.querySelector('code') || preEl;
+    var cs = window.getComputedStyle ? getComputedStyle(code) : null;
+    var pcs = window.getComputedStyle ? getComputedStyle(preEl) : null;
+    var lh = (cs && parseFloat(cs.lineHeight)) || 20;
+    var pt = (pcs && parseFloat(pcs.paddingTop)) || 12;
+    if (pcs && pcs.position === 'static') preEl.style.position = 'relative';
+
+    var ranges = parseCodeRanges(preEl);
+    var a = 1, b = 1;
+    if (ranges.length) {
+      var idx = Math.max(0, Math.min(ranges.length - 1, (bandNo || 1) - 1));
+      a = ranges[idx][0];
+      b = ranges[idx][1];
+    } else {
+      var linesCount = Math.max(1, ((code.textContent || '').split('\n').length));
+      var k = Math.max(1, totalHint || 1);
+      var chunk = Math.max(1, Math.ceil(linesCount / k));
+      var bIdx = Math.max(0, Math.min(k - 1, (bandNo || 1) - 1));
+      a = bIdx * chunk + 1;
+      b = Math.min(linesCount, (bIdx + 1) * chunk);
+    }
+
+    clearCodeBand();
+    var band = document.createElement('div');
+    band.className = 'wt-code-band wt-ui';
+    band.setAttribute('aria-hidden', 'true');
+    band.setAttribute('data-band', String(bandNo || 1));
+    band.style.top = (pt + (a - 1) * lh) + 'px';
+    band.style.height = Math.max(lh, (b - a + 1) * lh) + 'px';
+    preEl.appendChild(band);
+    return band;
+  }
+
+  function codeBandUnitFor(unit, seg, explicitBand) {
+    if (!unit || !unit.el) return null;
+    var preEl = null;
+    var bandNo = typeof explicitBand === 'number' ? explicitBand : null;
+    var totalHint = 1;
+
+    if (unit.el.tagName && unit.el.tagName.toLowerCase() === 'pre') {
+      preEl = unit.el;
+    } else if (unit.el.closest && unit.el.closest('pre')) {
+      preEl = unit.el.closest('pre');
+    } else if (unit.el.closest && (unit.el.closest('ol.cs-notes') || unit.el.closest('.code-drop'))) {
+      preEl = preForCodeNotes(unit.el);
+      if (preEl && bandNo === null) {
+        var ol = unit.el.closest('ol.cs-notes');
+        var li = unit.el.tagName === 'LI' ? unit.el : (unit.el.closest ? unit.el.closest('li') : null);
+        if (ol && li) {
+          var items = listItems(ol);
+          totalHint = items.length || 1;
+          var liIdx = items.indexOf(li);
+          if (liIdx >= 0) bandNo = liIdx + 1;
+        }
+      }
+    }
+    if (!preEl) return null;
+
+    if (bandNo === null && seg && seg.elementRef && typeof seg.elementRef.line === 'number') {
+      bandNo = seg.elementRef.line;
+    }
+    if (bandNo === null && state.sidecar && state.sidecar.segments) {
+      var segs = state.sidecar.segments;
+      var myIdx = segs.indexOf(seg);
+      var samePre = [];
+      for (var i = 0; i < segs.length; i++) {
+        if (segs[i].kind !== 'code' && segs[i].kind !== 'code-narration') continue;
+        var u = resolveSegmentBase(segs[i]);
+        if (u && u.el === preEl) samePre.push(i);
+      }
+      totalHint = Math.max(totalHint, samePre.length);
+      var pos = samePre.indexOf(myIdx);
+      if (pos >= 0) bandNo = pos + 1;
+    }
+    if (bandNo === null) bandNo = 1;
+    var bandEl = ensureCodeBandOverlay(preEl, bandNo, totalHint);
+    if (!bandEl) return null;
+    return unitForElement(bandEl, 'code', seg ? seg.sectionIndex : unit.section, bandNo);
+  }
+
   /* The term being talked about gets a background highlight, never
      an underline: the eqt-active class goes on the closest .eqt
      ancestor of the [data-k] span (the outer span; the [data-k]
@@ -4552,6 +4775,25 @@
     /* Equation notes (eqwhy) and figure/tool notes (.fig-drop-body) ALWAYS
        keep the marker on the equation or figure/tool itself (via termAnchors,
        lineAnchors, or partAnchors), never walking the dropdown text below it. */
+    var isCodeTarget = !!(unit && (unit.kind === 'code' || unit.kind === 'code-narration' || (unit.el && unit.el.closest && (unit.el.closest('pre') || unit.el.closest('ol.cs-notes') || unit.el.closest('.code-drop')))));
+    if (isCodeTarget) {
+      var codeAnchors = (seg.lineAnchors && seg.lineAnchors.length) ? seg.lineAnchors : (seg.partAnchors && seg.partAnchors.length) ? seg.partAnchors : null;
+      if (codeAnchors) {
+        var ctIn = t - seg.startSeconds;
+        var cPick = null, cIdx = -1;
+        for (var ci = 0; ci < codeAnchors.length; ci++) {
+          if (codeAnchors[ci].t <= ctIn) { cPick = codeAnchors[ci]; cIdx = ci; }
+          else break;
+        }
+        if (cPick) {
+          var bNum = Number(cPick.line || cPick.part || 1);
+          var cbUnit = codeBandUnitFor(unit, seg, isNaN(bNum) ? 1 : bNum);
+          if (cbUnit) return { unit: cbUnit, idx: cIdx };
+        }
+      }
+      var cbDefault = codeBandUnitFor(unit, seg, null);
+      return cbDefault ? { unit: cbDefault, idx: 0 } : null;
+    }
     var isEqNotes = unit && unit.kind === 'eqwhy';
     var isFigNotes = !!(unit && unit.el && unit.el.closest && unit.el.closest('.fig-drop-body'));
     var anchors = isEqNotes
@@ -4956,8 +5198,15 @@
         }
         if (changed && !topicOnly && !dropFlicker) openEqDrop(unit, seg);
         if (changed && !topicOnly) openFigDrop(unit, seg);
-        /* Keep marker on the equation or figure/tool (never on dropdown notes text). */
-        if (unit.kind === 'eqwhy') {
+        if (changed && !topicOnly) openCodeDrop(unit, seg);
+        var isCodeUnit = unit.kind === 'code' || unit.kind === 'code-narration' ||
+                         !!(unit.el && unit.el.closest && (unit.el.closest('pre') || unit.el.closest('ol.cs-notes') || unit.el.closest('.code-drop')));
+        if (!isCodeUnit && changed) clearCodeBand();
+        /* Keep marker on the equation, figure/tool, or code band (never on dropdown notes text). */
+        if (isCodeUnit) {
+          var codeFallback = codeBandUnitFor(unit, seg, null);
+          if (codeFallback) displayUnit = codeFallback;
+        } else if (unit.kind === 'eqwhy') {
           var eqFallback = eqLineForEqWhy(unit, seg);
           if (eqFallback) displayUnit = eqFallback;
         } else if (unit.el && unit.el.closest && unit.el.closest('.fig-drop-body')) {
@@ -5011,6 +5260,7 @@
            scope (see derivedSentenceUnit). Topic segments keep the
            topic branch below. */
         var isDerivedText = !hasAnchorData && !seg.topicAnchor &&
+                            !isCodeUnit &&
                             unit.kind !== 'eqwhy' &&
                             !(unit.el && unit.el.closest && unit.el.closest('.fig-drop-body')) &&
                             (seg.kind === 'prose' || seg.kind === 'subhead' || seg.kind === 'intuition' ||
@@ -6743,6 +6993,10 @@
       state.units = enumerateUnits();
       state.unitsById = {};
       for (var i = 0; i < state.units.length; i++) state.unitsById[state.units[i].id] = state.units[i];
+      var cst = document.createElement('style');
+      cst.textContent = CSS;
+      (document.head || document.documentElement).appendChild(cst);
+      enhanceCodeDrops();
       var out = { mode: 'targets', slug: slug, cards: {}, figures: {}, tools: {}, paragraphs: {} };
 
       /* Equation cards, lines, dropdowns, terms */
@@ -6815,8 +7069,15 @@
       }
 
       /* Enumerated paragraphs & sentence counts using player's exact sentenceTextMap */
+      out.codes = {};
       for (var u = 0; u < state.units.length; u++) {
         var un = state.units[u];
+        if (un.kind === 'code' && un.el) {
+          var cranges = parseCodeRanges(un.el);
+          var cbands = [];
+          for (var cb = 0; cb < Math.max(1, cranges.length); cb++) cbands.push(cb + 1);
+          out.codes[un.id] = { bands: cbands, ranges: cranges };
+        }
         var scnt = 0;
         try {
           if (un.el && (un.kind === 'prose' || un.kind === 'subhead' || un.kind === 'eqwhy' || un.kind === 'intuition' || un.kind === 'intro')) {
@@ -6840,6 +7101,10 @@
       state.units = enumerateUnits();
       state.unitsById = {};
       for (var i = 0; i < state.units.length; i++) state.unitsById[state.units[i].id] = state.units[i];
+      var cst = document.createElement('style');
+      cst.textContent = CSS;
+      (document.head || document.documentElement).appendChild(cst);
+      enhanceCodeDrops();
       var params = new URLSearchParams(location.search || '');
       var entry = WALKTHROUGHS[slug];
       var sidecarUrl = params.get('wtcheck_sidecar') || (entry && entry.sidecar) || ('podcasts/' + slug + '-walkthrough-sidecar.json');
@@ -6855,6 +7120,13 @@
         var failures = [];
         var topicChecked = 0;
         var topicFailures = [];
+        var allCodeDrops = document.querySelectorAll('.code-drop');
+        var codeDropsMinimized = 0;
+        for (var cdi = 0; cdi < allCodeDrops.length; cdi++) {
+          var cdb = allCodeDrops[cdi].querySelector('.code-drop-body');
+          if (cdb && window.getComputedStyle(cdb).display === 'none') codeDropsMinimized++;
+        }
+        var codeBandSteps = [];
         for (var si = 0; si < segs.length; si++) {
           var seg = segs[si];
           var times = [{ label: 'seg', t: seg.startSeconds + 0.05 }];
@@ -6883,6 +7155,17 @@
               failures.push({ segIndex: si, anchor: times[ti].label, reason: m.reason, key: m.key });
             } else if (state.markerEl && state.markedEl) {
               var mr = { left: parseFloat(state.markerEl.style.left) || 0, top: parseFloat(state.markerEl.style.top) || 0 };
+              if (state.markedEl.closest && (state.markedEl.closest('.code-drop-body') || state.markedEl.closest('.eq-drop-body') || state.markedEl.closest('.fig-drop-body'))) {
+                failures.push({ segIndex: si, anchor: times[ti].label, reason: 'marker landed inside dropdown notes body' });
+              }
+              if (state.markedEl.classList && state.markedEl.classList.contains('wt-code-band')) {
+                codeBandSteps.push({
+                  segIndex: si,
+                  kind: seg.kind,
+                  band: Number(state.markedEl.getAttribute('data-band') || 0),
+                  top: Math.round(state.markedEl.offsetTop)
+                });
+              }
               var tr = null;
               if (state.markedLinesRegion) tr = cardLinesRect(state.markedEl);
               if (!tr && state.markedRange) {
@@ -6920,6 +7203,9 @@
           failureCount: failures.length,
           topicChecked: topicChecked,
           topicFailureCount: topicFailures.length,
+          codeDropsTotal: allCodeDrops.length,
+          codeDropsMinimizedAtRest: codeDropsMinimized,
+          codeBandSteps: codeBandSteps,
           failures: failures.slice(0, 100),
           topicFailures: topicFailures.slice(0, 50)
         });
@@ -6945,14 +7231,15 @@
        the enumeration. */
     state.units = enumerateUnits();
     for (var i = 0; i < state.units.length; i++) state.unitsById[state.units[i].id] = state.units[i];
+    var st = document.createElement('style');
+    st.textContent = CSS;
+    (document.head || document.documentElement).appendChild(st);
+    enhanceCodeDrops();
     var entry = WALKTHROUGHS[slug];
     var ensured = ensureRow(entry);
     if (!ensured) return;
     var row = ensured.row;
     var wtSpan = ensured.wtSpan;
-    var st = document.createElement('style');
-    st.textContent = CSS;
-    (document.head || document.documentElement).appendChild(st);
     if (!entry) {
       /* Setup removal of our own span happens at once. */
       removeSpanNow(wtSpan);

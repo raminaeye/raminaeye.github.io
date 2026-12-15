@@ -3,9 +3,9 @@
 Single source of truth for tutorial structure, formatting, equations, figures, and tools. Every rule ID maps to `tools/audit_page.py` or a stage check.
 
 ## Modular Source Layout (`MOD-*`)
-- **MOD-1:** Prefer modular source folders (`tutorials/<category>/<slug>/` with `meta.json`, `page.css`, `sections/*.html`, `figures/*.svg`, `tools/*.js`) compiled via `build_page.py <slug>` rather than hand-editing 150 KB monolithic HTML files.
+- **MOD-1:** Edit modular source folders (`tutorials/<category>/<slug>/` with `00-head.html`, `page.css`, `sections/*.html`, `figures/*.svg`, `scripts/*.js`) and compile via `build_page.py <slug> --verify` rather than hand-editing monolithic HTML files.
 - **MOD-2:** Keep each section file focused and small (~50–150 lines). Keep shared CSS in `tutorial-base.css`, never duplicating 15–25 KB of boilerplate styles per page.
-- **MOD-3:** Keep each SVG figure in its own file with semantic part `id`s, and each interactive demo in its own `.js` file exposing idempotent `wtStep(ordinal)`.
+- **MOD-3:** Keep each SVG figure in `figures/*.svg` with semantic part `id`s, and each interactive demo script in `scripts/*.js` exposing idempotent `wtStep(ordinal)`.
 
 ## Skeleton (`SKEL-*`)
 - **SKEL-1:** Include `<script src="tutorial-nav.js"></script>` right after `<p class="crumb">`.
@@ -36,3 +36,7 @@ Single source of truth for tutorial structure, formatting, equations, figures, a
 - **FIG-3:** Every `<svg>` figure narrated part-by-part must have unique semantic `id`s on every named part (run `tools/suggest_part_ids.py`).
 - **FIG-4:** Notes under every figure and interactive figure sit inside a collapsible `.fig-drop` (`components/figure-svg.html`, `components/interactive-tool.html`), minimized by default and auto-opened by narration. During narration, the marker **follows the figure/tool** (`partAnchors`/`wtStep`/SVG), never the notes text below it.
 - **TOOL-1:** Every interactive `.demo` exposes an **idempotent** `demoEl.wtStep = function(ordinal) { ... }` (see `components/interactive-tool.html`) and uses a deterministic seeded RNG. One moving plot per tool; at most 2 controls.
+
+## Code Listings (`CODE-*`)
+- **CODE-1:** Mark logical parts of every `<pre class="cs">` listing with `data-cs="a-b,c-d,..."` (`components/code-listing.html`) so each part gets a numbered band (`1`, `2`, `3`, ...).
+- **CODE-2:** Place the `<ol class="cs-notes">` explanation notes below each code block inside a collapsible `.code-drop` dropdown (minimized at rest; `walkthrough-player.js` also auto-wraps legacy `ol.cs-notes`). During narration, the marker and `.wt-code-band` highlight step through each part of the code itself, never the dropdown notes text below it.

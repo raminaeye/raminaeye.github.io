@@ -25,14 +25,16 @@ def main():
     ap.add_argument("--apply", action="store_true", help="Write suggested IDs into the HTML file")
     args = ap.parse_args()
 
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from build_page import load_page_html, save_page_html
+
     repo = os.path.abspath(args.repo)
     html_name = args.page if args.page.endswith(".html") else f"{args.page}.html"
-    html_path = os.path.join(repo, html_name)
-    if not os.path.isfile(html_path):
-        print(f"ERROR: {html_path} not found", file=sys.stderr)
+    try:
+        raw = load_page_html(repo, html_name)
+    except FileNotFoundError as e:
+        print(f"ERROR: {e}", file=sys.stderr)
         sys.exit(2)
-
-    raw = open(html_path, encoding="utf-8").read()
     soup = BeautifulSoup(raw, "lxml")
     existing_ids = {el.get("id") for el in soup.find_all(id=True)}
 
@@ -82,9 +84,8 @@ def main():
                 total_added += 1
 
     if args.apply and total_added > 0:
-        with open(html_path, "w", encoding="utf-8") as f:
-            f.write(str(soup))
-        print(f"Applied {total_added} part IDs to {html_path}")
+        saved_to = save_page_html(repo, html_name, str(soup))
+        print(f"Applied {total_added} part IDs to {saved_to}")
     elif not args.apply:
         print("Dry-run only. Re-run with --apply to write.")
 

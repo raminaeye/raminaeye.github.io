@@ -4,7 +4,7 @@ Every past contradiction between skills and live code is settled once here. Do n
 
 | ID | Topic | Decision |
 |---|---|---|
-| **D1** | Equation, figure & interactive-figure dropdowns + marker target | **Required for all three.** Notes under equations sit in `.eq-drop`; notes under figures and interactive figures sit in `.fig-drop` (minimized at rest, auto-opened by narration). **The marker ALWAYS follows the equation (`termAnchors`/`lineAnchors`/`.eq-line`) or the figure/tool (`partAnchors`/`wtStep`/SVG), NEVER the dropdown text under it.** |
+| **D1** | Equation, figure, interactive-figure & code dropdowns + marker target | **Required for all four.** Notes under equations sit in `.eq-drop`; notes under figures/interactive figures sit in `.fig-drop`; notes under code (`ol.cs-notes`) sit in `.code-drop` (minimized at rest, auto-opened by narration). **The marker ALWAYS follows each part of the equation, figure/tool, or code band (`.wt-code-band`), NEVER the dropdown text below it.** |
 | **D2** | Reader-opened `.eq-drop` during audio | **Reader's choice wins** until the narration leaves that dropdown. Enforced in `walkthrough-player.js` (`data-wt-reader`). |
 | **D3** | Audio delivery | **One MP3 per page** hosted on Cloudflare R2 (`WALKTHROUGHS` in `walkthrough-player.js`). |
 | **D4** | Interactive tools during audio | **Narration drives `wtStep(ordinal)`** via `[[step:N]]` tags, plus a `tryIt` pause at the end. Player never clicks Play for a tool. |

@@ -2,7 +2,7 @@
 
 All machine-specific paths, voices, buckets, and thresholds live here. To move to another machine, edit only this file.
 
-- **Repo root (macOS):** `/Users/raminanushiravani/raminaeye.github.io`
+- **Repo root:** Repository root directory (`git rev-parse --show-toplevel`, run all commands from repo root; portable across macOS and Linux VMs)
 - **Git remote / branch:** `git@github.com:raminaeye/raminaeye.github.io.git` (`main`)
 - **Gold-standard reference page:** `rl-policy-gradients.html`
 - **Shared player:** `walkthrough-player.js` (loaded by `tutorial-nav.js` immediately after `<p class="crumb">`)

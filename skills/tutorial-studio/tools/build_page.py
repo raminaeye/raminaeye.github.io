@@ -20,7 +20,7 @@ import sys
 
 TOOLS_DIR = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, TOOLS_DIR)
-from split_page import assemble_from_dir
+from split_page import assemble_from_dir, split_page
 
 
 def find_source_dir(repo: str, slug: str) -> str:
@@ -28,6 +28,35 @@ def find_source_dir(repo: str, slug: str) -> str:
     if not matches:
         raise FileNotFoundError(f"No modular source found at tutorials/*/{slug}/manifest.json. Run split_page.py {slug} first.")
     return os.path.dirname(matches[0])
+
+
+def load_page_html(repo: str, slug_or_html: str) -> str:
+    """Return full HTML for a tutorial either from root <slug>.html (if present) or assembled in-memory from tutorials/*/<slug>/."""
+    html_name = slug_or_html if slug_or_html.endswith(".html") else f"{slug_or_html}.html"
+    slug = html_name[:-5]
+    html_path = os.path.join(repo, html_name)
+    if os.path.isfile(html_path):
+        return open(html_path, encoding="utf-8").read()
+    src_dir = find_source_dir(repo, slug)
+    return assemble_from_dir(src_dir)
+
+
+def save_page_html(repo: str, slug_or_html: str, content: str) -> str:
+    """Write updated HTML either directly to root <slug>.html (if it existed on disk) or sync back into tutorials/*/<slug>/ without leaving a duplicate root HTML."""
+    html_name = slug_or_html if slug_or_html.endswith(".html") else f"{slug_or_html}.html"
+    slug = html_name[:-5]
+    html_path = os.path.join(repo, html_name)
+    existed = os.path.isfile(html_path)
+    with open(html_path, "w", encoding="utf-8") as f:
+        f.write(content)
+    if not existed and glob.glob(os.path.join(repo, "tutorials", "*", slug, "manifest.json")):
+        try:
+            split_page(repo, slug, sync=True)
+        finally:
+            if os.path.isfile(html_path):
+                os.remove(html_path)
+        return find_source_dir(repo, slug)
+    return html_path
 
 
 def build_page(repo: str, slug: str, force: bool = False) -> str:

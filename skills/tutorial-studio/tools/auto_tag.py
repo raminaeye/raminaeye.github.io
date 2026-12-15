@@ -233,6 +233,23 @@ def auto_tag_script(script: dict, targets: dict, force: bool = False) -> Tuple[d
                         placements.append((wi, f"[[term:{tk}]]"))
                         stats["terms"] += 1
 
+        # 5. Code listing band auto-tagging (when a single code segment walks multiple data-cs bands)
+        elif kind in ("code", "code-narration"):
+            code_pid = eref.get("code") or u.get("paragraph_id") or el
+            codes_map = targets.get("codes", {})
+            cinfo = codes_map.get(code_pid) if code_pid else None
+            bands = (cinfo or {}).get("bands") or []
+            if len(bands) > 1 and not eref.get("line"):
+                sent_starts = [0] + [i + 1 for i, w in enumerate(words[:-1]) if w.endswith((".", "!", "?"))]
+                for bi, binfo in enumerate(bands):
+                    bno = binfo.get("band", bi + 1) if isinstance(binfo, dict) else int(binfo)
+                    if bi < len(sent_starts):
+                        wi = sent_starts[bi]
+                        if wi not in used_wi:
+                            used_wi.add(wi)
+                            placements.append((wi, f"[[line:{bno}]]"))
+                            stats["lines"] += 1
+
         if placements and words:
             u["spoken"] = _insert_tags(words, placements)
             stats["units_tagged"] += 1

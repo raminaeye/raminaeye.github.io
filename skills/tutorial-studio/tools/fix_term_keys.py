@@ -25,15 +25,17 @@ def main():
     ap.add_argument("--apply", action="store_true", help="Write changes (default: dry-run)")
     args = ap.parse_args()
 
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from build_page import load_page_html, save_page_html
+
     repo = os.path.abspath(args.repo)
     html_name = args.page if args.page.endswith(".html") else f"{args.page}.html"
     slug = html_name[:-5]
-    html_path = os.path.join(repo, html_name)
-    if not os.path.isfile(html_path):
-        print(f"ERROR: {html_path} not found", file=sys.stderr)
+    try:
+        src = load_page_html(repo, html_name)
+    except FileNotFoundError as e:
+        print(f"ERROR: {e}", file=sys.stderr)
         sys.exit(2)
-
-    src = open(html_path, encoding="utf-8").read()
     all_keys = DATA_K_RE.findall(src)
     counts = {}
     for k in all_keys:
@@ -83,9 +85,8 @@ def main():
         print("Dry-run only. Re-run with --apply to write.")
         return
 
-    with open(html_path, "w", encoding="utf-8") as f:
-        f.write(new_src)
-    print(f"Wrote {html_path}")
+    saved_to = save_page_html(repo, html_name, new_src)
+    print(f"Wrote {saved_to}")
 
     # Update unambiguous 1:1 renames in sidecar if present
     sc_path = os.path.join(repo, "podcasts", f"{slug}-walkthrough-sidecar.json")

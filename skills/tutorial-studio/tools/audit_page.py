@@ -12,15 +12,18 @@ import re
 import sys
 from bs4 import BeautifulSoup
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from build_page import load_page_html
+
 DATA_K_RE = re.compile(r"\\htmlData\{k=([^}]+)\}")
 
 
 def audit_page(repo: str, html_name: str):
-    path = os.path.join(repo, html_name)
-    if not os.path.isfile(path):
+    try:
+        raw = load_page_html(repo, html_name)
+    except FileNotFoundError:
+        path = os.path.join(repo, html_name)
         return [f"FILE-1 {html_name} not found at {path}"], []
-
-    raw = open(path, encoding="utf-8").read()
     soup = BeautifulSoup(raw, "lxml")
     body = soup.body or soup
     errors = []

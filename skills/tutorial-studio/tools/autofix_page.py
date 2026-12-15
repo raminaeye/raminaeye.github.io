@@ -83,22 +83,24 @@ def main():
     ap.add_argument("--apply", action="store_true", help="Write changes (default: dry-run)")
     args = ap.parse_args()
 
+    sys.path.insert(0, TOOLS_DIR)
+    from build_page import load_page_html, save_page_html
+
     repo = os.path.abspath(args.repo)
     html_name = args.page if args.page.endswith(".html") else f"{args.page}.html"
-    html_path = os.path.join(repo, html_name)
-    if not os.path.isfile(html_path):
-        print(f"ERROR: {html_path} not found", file=sys.stderr)
+    try:
+        src = load_page_html(repo, html_name)
+    except FileNotFoundError as e:
+        print(f"ERROR: {e}", file=sys.stderr)
         sys.exit(2)
 
-    src = open(html_path, encoding="utf-8").read()
     new_src, regex_changes = _apply_regex_fixes(src)
 
     print(f"=== autofix_page {html_name} ({'APPLY' if args.apply else 'DRY-RUN'}) ===")
     for c in regex_changes:
         print(f"  + {c}")
     if args.apply and new_src != src:
-        with open(html_path, "w", encoding="utf-8") as f:
-            f.write(new_src)
+        save_page_html(repo, html_name, new_src)
 
     flag = ["--apply"] if args.apply else []
     for script in ("upgrade_eq_cards.py", "fix_term_keys.py", "suggest_part_ids.py"):

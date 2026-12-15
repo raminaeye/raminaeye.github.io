@@ -10,6 +10,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from build_page import load_page_html
 from serve_and_check import run_wtcheck
 
 
@@ -22,8 +23,10 @@ def main():
 
     html = args.page if args.page.endswith(".html") else f"{args.page}.html"
     repo = os.path.abspath(args.repo)
-    if not os.path.isfile(os.path.join(repo, html)):
-        print(f"ERROR: {os.path.join(repo, html)} not found", file=sys.stderr)
+    try:
+        load_page_html(repo, html)
+    except FileNotFoundError as e:
+        print(f"ERROR: {e}", file=sys.stderr)
         sys.exit(2)
 
     data = run_wtcheck(repo, html, "wtcheck=targets")

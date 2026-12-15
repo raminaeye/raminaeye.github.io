@@ -65,14 +65,16 @@ def main():
     ap.add_argument("--apply", action="store_true", help="Write upgraded HTML (default: dry-run)")
     args = ap.parse_args()
 
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from build_page import load_page_html, save_page_html
+
     repo = os.path.abspath(args.repo)
     html_name = args.page if args.page.endswith(".html") else f"{args.page}.html"
-    html_path = os.path.join(repo, html_name)
-    if not os.path.isfile(html_path):
-        print(f"ERROR: {html_path} not found", file=sys.stderr)
+    try:
+        raw = load_page_html(repo, html_name)
+    except FileNotFoundError as e:
+        print(f"ERROR: {e}", file=sys.stderr)
         sys.exit(2)
-
-    raw = open(html_path, encoding="utf-8").read()
     soup = BeautifulSoup(raw, "lxml")
 
     upgraded_cards = 0
@@ -129,9 +131,8 @@ def main():
             style_tag.append(EQ_DROP_CSS)
         if "__wtEqDropBound" not in raw and ".eq-drop-head" not in raw and soup.body:
             soup.body.append(BeautifulSoup(EQ_DROP_JS, "lxml").script)
-        with open(html_path, "w", encoding="utf-8") as f:
-            f.write(str(soup))
-        print(f"Upgraded {upgraded_cards} card(s) ({upgraded_lines} lines) in {html_path}")
+        saved_to = save_page_html(repo, html_name, str(soup))
+        print(f"Upgraded {upgraded_cards} card(s) ({upgraded_lines} lines) in {saved_to}")
     else:
         print(f"OK {html_name}: all equation cards are already Gen-4.")
 

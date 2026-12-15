@@ -38,20 +38,30 @@ def _make_handler(directory: str):
     class Handler(_QuietHandler):
         def __init__(self, *args, **kwargs):
             super().__init__(*args, directory=directory, **kwargs)
+
+        def do_GET(self):
+            req_path = self.path.split("?", 1)[0].split("#", 1)[0].lstrip("/")
+            if req_path.endswith(".html") and "/" not in req_path:
+                disk_path = os.path.join(directory, req_path)
+                if not os.path.isfile(disk_path):
+                    slug = req_path[:-5]
+                    try:
+                        from build_page import load_page_html
+                        body = load_page_html(directory, slug).encode("utf-8")
+                        self.send_response(200)
+                        self.send_header("Content-Type", "text/html; charset=utf-8")
+                        self.send_header("Content-Length", str(len(body)))
+                        self.end_headers()
+                        self.wfile.write(body)
+                        return
+                    except Exception:
+                        pass
+            super().do_GET()
     return Handler
 
 
 def run_wtcheck(repo_root: str, html_file: str, query: str, budget_ms: int = 8000, timeout_s: int = 45) -> dict:
-    """Serve repo_root on an ephemeral localhost port, run Chrome --dump-dom with ?query, and parse #wt-check-output."""
-    # Auto-build modular tutorial into repo_root if root <slug>.html is gitignored / not built yet
-    full_html = os.path.join(repo_root, html_file.lstrip("/"))
-    if not os.path.isfile(full_html) and html_file.endswith(".html"):
-        slug = os.path.basename(html_file)[:-5]
-        try:
-            from build_page import build_page
-            build_page(repo_root, slug, force=True)
-        except Exception:
-            pass
+    """Serve repo_root on an ephemeral localhost port (assembling modular tutorials in-memory when root HTML is absent), run Chrome --dump-dom with ?query, and parse #wt-check-output."""
     chrome = find_chrome()
     handler = _make_handler(repo_root)
     socketserver.TCPServer.allow_reuse_address = True

@@ -83,8 +83,11 @@ def compile_sidecar(
     base_sidecar: Optional[dict] = None,
     targets: Optional[dict] = None,
 ) -> dict:
-    html_path = os.path.join(repo, f"{slug}.html")
-    source_fp = hashlib.sha256(open(html_path, "rb").read()).hexdigest() if os.path.isfile(html_path) else ""
+    try:
+        from build_page import load_page_html
+        source_fp = hashlib.sha256(load_page_html(repo, slug).encode("utf-8")).hexdigest()
+    except Exception:
+        source_fp = ""
     units = _flatten_units(script)
     base_segs = (base_sidecar or {}).get("segments", [])
     target_paras = (targets or {}).get("paragraphs", {})

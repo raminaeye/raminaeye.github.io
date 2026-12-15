@@ -23,11 +23,15 @@ def strip_style_and_script(html: str) -> str:
     return s
 
 
-def compute_fingerprints(html_path: str):
-    raw = open(html_path, encoding="utf-8").read()
+def compute_fingerprints_from_html(raw: str):
     raw_sha = hashlib.sha256(raw.encode("utf-8")).hexdigest()
     content_sha = hashlib.sha256(strip_style_and_script(raw).encode("utf-8")).hexdigest()
     return raw_sha, content_sha
+
+
+def compute_fingerprints(html_path: str):
+    raw = open(html_path, encoding="utf-8").read()
+    return compute_fingerprints_from_html(raw)
 
 
 def main():
@@ -37,14 +41,18 @@ def main():
     ap.add_argument("--apply", action="store_true", help="Write updated fingerprints to player & sidecar")
     args = ap.parse_args()
 
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from build_page import load_page_html
+
     repo = os.path.abspath(args.repo)
     slug = args.slug[:-5] if args.slug.endswith(".html") else args.slug
-    html_path = os.path.join(repo, f"{slug}.html")
-    if not os.path.isfile(html_path):
-        print(f"ERROR: {html_path} not found", file=sys.stderr)
+    try:
+        raw = load_page_html(repo, slug)
+    except FileNotFoundError as e:
+        print(f"ERROR: {e}", file=sys.stderr)
         sys.exit(2)
 
-    raw_sha, content_sha = compute_fingerprints(html_path)
+    raw_sha, content_sha = compute_fingerprints_from_html(raw)
     print(f"{slug}.html:\n  fingerprint:        {raw_sha}\n  contentFingerprint: {content_sha}")
 
     if not args.apply:

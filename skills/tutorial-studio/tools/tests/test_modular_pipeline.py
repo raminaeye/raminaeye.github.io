@@ -20,7 +20,7 @@ TOOLS_DIR = os.path.dirname(TESTS_DIR)
 REPO_ROOT = os.path.abspath(os.path.join(TOOLS_DIR, "..", "..", ".."))
 sys.path.insert(0, TOOLS_DIR)
 
-from build_page import build_page
+from build_page import build_page, load_page_html
 from refresh_fingerprint import compute_fingerprints
 from split_page import split_page
 
@@ -30,9 +30,9 @@ def test_five_page_byte_identical_roundtrip():
     with tempfile.TemporaryDirectory(prefix="wt-mod-rt-") as tmp:
         shutil.copy2(os.path.join(REPO_ROOT, "tutorials.json"), os.path.join(tmp, "tutorials.json"))
         for slug in slugs:
-            src_html = os.path.join(REPO_ROOT, f"{slug}.html")
             dst_html = os.path.join(tmp, f"{slug}.html")
-            shutil.copy2(src_html, dst_html)
+            with open(dst_html, "w", encoding="utf-8") as f:
+                f.write(load_page_html(REPO_ROOT, slug))
             orig_bytes = open(dst_html, "rb").read()
             orig_sha = hashlib.sha256(orig_bytes).hexdigest()
 
@@ -53,7 +53,8 @@ def test_overwrite_guard_and_sync():
     with tempfile.TemporaryDirectory(prefix="wt-mod-guard-") as tmp:
         shutil.copy2(os.path.join(REPO_ROOT, "tutorials.json"), os.path.join(tmp, "tutorials.json"))
         dst_html = os.path.join(tmp, "actor-critic.html")
-        shutil.copy2(os.path.join(REPO_ROOT, "actor-critic.html"), dst_html)
+        with open(dst_html, "w", encoding="utf-8") as f:
+            f.write(load_page_html(REPO_ROOT, "actor-critic"))
 
         split_page(tmp, "actor-critic")
         # Simulate another agent editing root actor-critic.html directly
@@ -78,7 +79,8 @@ def test_content_fingerprint_invariance():
     with tempfile.TemporaryDirectory(prefix="wt-mod-fp-") as tmp:
         shutil.copy2(os.path.join(REPO_ROOT, "tutorials.json"), os.path.join(tmp, "tutorials.json"))
         dst_html = os.path.join(tmp, "rl-policy-gradients.html")
-        shutil.copy2(os.path.join(REPO_ROOT, "rl-policy-gradients.html"), dst_html)
+        with open(dst_html, "w", encoding="utf-8") as f:
+            f.write(load_page_html(REPO_ROOT, "rl-policy-gradients"))
 
         raw1, content1 = compute_fingerprints(dst_html)
         out_dir = split_page(tmp, "rl-policy-gradients")

@@ -23,6 +23,8 @@ sys.path.insert(0, TOOLS_DIR)
 
 from align_words import align_words_to_timings, extract_tagged_words, strip_tags
 from audit_page import audit_page
+from build_page import load_page_html
+from serve_and_check import run_wtcheck
 
 
 def test_new_page_scaffolder():
@@ -40,7 +42,8 @@ def test_new_page_scaffolder():
 def test_autofix_on_real_legacy_pages():
     with tempfile.TemporaryDirectory(prefix="wt-test-fix-") as tmp:
         for slug in ("actor-critic", "sac", "dqn", "rlhf"):
-            shutil.copy2(os.path.join(REPO_ROOT, f"{slug}.html"), os.path.join(tmp, f"{slug}.html"))
+            with open(os.path.join(tmp, f"{slug}.html"), "w", encoding="utf-8") as f:
+                f.write(load_page_html(REPO_ROOT, slug))
             errs_before, _ = audit_page(tmp, f"{slug}.html")
             subprocess.run(
                 [sys.executable, os.path.join(TOOLS_DIR, "autofix_page.py"), slug, "--repo", tmp, "--apply"],
@@ -103,7 +106,30 @@ def test_gold_pipeline_suite():
         capture_output=True, text=True, timeout=90,
     )
     assert res.returncode == 0, f"test_marker_pipeline failed:\n{res.stdout}\n{res.stderr}"
-    print("PASS [5/5]: test_marker_pipeline.py gold replay & known-bad proofs")
+    print("PASS [5/6]: test_marker_pipeline.py gold replay & known-bad proofs")
+
+
+def test_code_drops_and_band_stepping():
+    data = run_wtcheck(REPO_ROOT, "rl-policy-gradients.html", "wtcheck=anchors")
+    assert data.get("failureCount") == 0, f"rl-policy-gradients had failures: {data.get('failures')}"
+    assert data.get("codeDropsTotal", 0) >= 2, f"Expected >=2 .code-drop wrappers, got {data.get('codeDropsTotal')}"
+    assert data.get("codeDropsMinimizedAtRest") == data.get("codeDropsTotal"), (
+        f"Expected all .code-drop bodies minimized at rest: {data.get('codeDropsMinimizedAtRest')}/{data.get('codeDropsTotal')}"
+    )
+    steps = data.get("codeBandSteps") or []
+    by_seg = {s["segIndex"]: s for s in steps}
+    # Verify code segments 71..74 step through bands 1..4 at strictly increasing vertical positions
+    code_bands = [by_seg[i]["band"] for i in (71, 72, 73, 74) if i in by_seg]
+    code_tops = [by_seg[i]["top"] for i in (71, 72, 73, 74) if i in by_seg]
+    assert code_bands == [1, 2, 3, 4], f"Expected code segs 71..74 on bands [1,2,3,4], got {code_bands}"
+    assert code_tops == sorted(code_tops) and len(set(code_tops)) == 4, f"Expected strictly advancing band tops, got {code_tops}"
+    # Verify cs-notes step_list segments 76..79 also place marker on code bands 1..4 (never on dropdown notes!)
+    note_bands = [by_seg[i]["band"] for i in (76, 77, 78, 79) if i in by_seg]
+    assert note_bands == [1, 2, 3, 4], f"Expected cs-notes segs 76..79 on code bands [1,2,3,4], got {note_bands}"
+    print(
+        f"PASS [6/6]: .code-drop ({data['codeDropsTotal']}/{data['codeDropsTotal']} minimized at rest) & "
+        f".wt-code-band stepping verified (bands={code_bands}, tops={code_tops})"
+    )
 
 
 if __name__ == "__main__":
@@ -112,4 +138,5 @@ if __name__ == "__main__":
     test_align_words_unit()
     test_sync_markers_live_pages()
     test_gold_pipeline_suite()
-    print("\nALL 5 TEST SUITES PASSED")
+    test_code_drops_and_band_stepping()
+    print("\nALL 6 TEST SUITES PASSED")

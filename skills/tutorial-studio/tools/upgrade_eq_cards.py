@@ -66,7 +66,7 @@ def main():
     args = ap.parse_args()
 
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-    from build_page import load_page_html, save_page_html
+    from build_page import load_page_html, protect_math_for_bs4, restore_math_from_bs4, save_page_html
 
     repo = os.path.abspath(args.repo)
     html_name = args.page if args.page.endswith(".html") else f"{args.page}.html"
@@ -75,7 +75,8 @@ def main():
     except FileNotFoundError as e:
         print(f"ERROR: {e}", file=sys.stderr)
         sys.exit(2)
-    soup = BeautifulSoup(raw, "lxml")
+    safe_raw, saved_math = protect_math_for_bs4(raw)
+    soup = BeautifulSoup(safe_raw, "lxml")
 
     upgraded_cards = 0
     upgraded_lines = 0
@@ -131,7 +132,7 @@ def main():
             style_tag.append(EQ_DROP_CSS)
         if "__wtEqDropBound" not in raw and ".eq-drop-head" not in raw and soup.body:
             soup.body.append(BeautifulSoup(EQ_DROP_JS, "lxml").script)
-        saved_to = save_page_html(repo, html_name, str(soup))
+        saved_to = save_page_html(repo, html_name, restore_math_from_bs4(str(soup), saved_math))
         print(f"Upgraded {upgraded_cards} card(s) ({upgraded_lines} lines) in {saved_to}")
     else:
         print(f"OK {html_name}: all equation cards are already Gen-4.")

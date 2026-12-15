@@ -101,6 +101,15 @@ def audit_page(repo: str, html_name: str):
     if "site-math.js" not in raw:
         errors.append(f"SKEL-2 {html_name}: missing site-math.js script.")
 
+    # MATH-1: Raw unescaped <[a-zA-Z] inside KaTeX math spans (can be mangled by HTML parsers into fake tags)
+    math_spans = re.findall(r"(\\\(.*?\\\)|\\\[.*?\\\])", raw, flags=re.S)
+    raw_lt = [m for m in math_spans if re.search(r"<[a-zA-Z/]", m)]
+    if raw_lt:
+        errors.append(
+            f"MATH-1 {html_name}: {len(raw_lt)} KaTeX math span(s) contain raw '<tag' syntax (e.g. o_<t or <API>). "
+            f"Fix: write \\lt / \\gt inside math instead of raw < / >."
+        )
+
     return errors, warnings
 
 

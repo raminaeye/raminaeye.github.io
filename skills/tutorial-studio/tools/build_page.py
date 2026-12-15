@@ -15,12 +15,33 @@ import glob
 import hashlib
 import json
 import os
+import re
 import subprocess
 import sys
 
 TOOLS_DIR = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, TOOLS_DIR)
 from split_page import assemble_from_dir, split_page
+
+MATH_SPAN_RE = re.compile(r"(\\\(.*?\\\)|\\\[.*?\\\])", re.S)
+
+
+def protect_math_for_bs4(html: str):
+    """Replace \\(...\\) and \\[...\\] spans with inert tokens so BeautifulSoup/lxml never parses <t or <API> inside LaTeX as HTML tags."""
+    saved = []
+
+    def _sub(m):
+        idx = len(saved)
+        saved.append(m.group(0))
+        return f"__WT_MATH_TOKEN_{idx}__"
+
+    return MATH_SPAN_RE.sub(_sub, html), saved
+
+
+def restore_math_from_bs4(html: str, saved) -> str:
+    for idx, orig in enumerate(saved):
+        html = html.replace(f"__WT_MATH_TOKEN_{idx}__", orig)
+    return html
 
 
 def find_source_dir(repo: str, slug: str) -> str:

@@ -18,5 +18,5 @@
 - `sync_markers.py <slug>` exits 0 (0 marker failures in headless Chrome).
 - Yes/no check (`LY-3`): Does Helio directly answer the exact question Lily asked?
 
-## Stop and ask Ramin if
+## Stop and ask the user if
 - `sync_markers.py` reports a figure has 0 parts or a card has 0 term keys (run `autofix_page.py <slug> --apply` first).

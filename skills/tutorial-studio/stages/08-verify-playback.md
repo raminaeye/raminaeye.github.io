@@ -20,5 +20,5 @@
 - `audit_all.py <slug>` exits 0.
 - Live browser check shows 0 `?wtdebug=1` misses.
 
-## Stop and ask Ramin if
+## Stop and ask the user if
 - Any check cannot run (report `UNTESTED`, never round up to pass).

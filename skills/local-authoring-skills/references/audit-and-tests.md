@@ -67,7 +67,7 @@ Warnings (recorded, summarized in the sign-off, never blocking, never a reason t
 - A failed done-criterion stops the run at that step. Record the step, the criterion, and the evidence before anyone resumes. Resume re-enters at the failed step, after its cause is fixed in staging (or via the routing-wording loop after the swap). No criterion is ever skipped to resume.
 - No trustworthy snapshot: full stop for a refactor. There is no workaround.
 - A second failure of the same route test: stop. Rollback decision, with transcripts reported. No third attempt is improvised.
-- A discrepancy whose resolution would be a change not on the approved list: ESCALATED. While a rule conflict stands unresolved, the build follows the rule the plan names as the one to follow, and the conflict stays on the feedback list for the parent. It blocks sign-off and is decided by Ramin, or the parent agent acting for him, never by implementer discretion.
+- A discrepancy whose resolution would be a change not on the approved list: ESCALATED. While a rule conflict stands unresolved, the build follows the rule the plan names as the one to follow, and the conflict stays on the feedback list for the parent. It blocks sign-off and is decided by the user, or the parent agent acting for him, never by implementer discretion.
 - Deadline at risk: a run that cannot finish verification before its deadline does not ship half-verified. The abort state is a legitimate end state, reported as UNTESTED, not passed.
 ## Revert watch (after a clean verification)
 

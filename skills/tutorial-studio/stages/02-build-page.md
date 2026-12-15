@@ -19,5 +19,5 @@
 ## Done when
 - `audit_page.py <slug>` exits 0.
 
-## Stop and ask Ramin if
+## Stop and ask the user if
 - You need to install packages or download datasets/models.

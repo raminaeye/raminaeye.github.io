@@ -1,4 +1,7 @@
-
+---
+name: local-authoring-skills
+description: Design, split, refactor, and audit workspace skills with clean routing, YAML frontmatter, and no-loss verification.
+---
 
 # Authoring Skills: Design, Split, Refactor, Audit
 
@@ -7,7 +10,7 @@ Every rule here traces to Anthropic's skill authoring guidance or to a defect fo
 
 ## Stop-checks, before any route
 
-- Connector credentials, scaffolding, or auth mechanics are part of the job: stop. Use the bundled `skill_creator` skill (`/opt/muse/skills/custom-connector-setup/templates/skill/SKILL.md`). This skill never restates that territory.
+- Connector credentials, scaffolding, or auth mechanics are part of the job: stop. Use the bundled `skill_creator` skill (`<bundled-skill-or-asset>`). This skill never restates that territory.
 - The skill under work is mid-flight in live work: stop. Refactor only in a quiet window, and finish before the work resumes. (full text: references/no-loss-refactor-roles.md, no-loss-refactor-creation-path.md)
 - A refactor has no trustworthy snapshot of the original: stop. No-loss cannot be proven without one, and the original is never reconstructed from memory or from plan paraphrases.
 
@@ -34,19 +37,5 @@ Full text: references/always-apply-whichever-route-detail.md. Read it when this 
 - Preserve the original skill. The snapshot is the rollback; never publish a partial tree over a working skill.
 - Report which step failed (inventory, extraction, audit, test, swap) in plain words, with the evidence.
 - Fix the class, not the instance: when one pointer, compression, or command is defective, sweep every file of the tree for the same defect before closing the fix, and update the audit records in the same pass.
-## Available connectors
-
-Use `muse.connector_search` to find the current connector docs before following
-recovered instructions.
-
 ## Pointer list, continued
 - references/always-apply-whichever-route.md: Always apply, whichever route. Read when your task touches always apply, whichever route, mandatory for routes naming it.
-
-## Route selection and conflicts
-- Task spanning routes: union of mandatory reads, in stage order.
-- No route fits: fallback to index, always-apply, nearest route. More, not less.
-- Review becoming a change: switch to the change route, end in verify.
-- A route naming a foreign skill home makes that home a mandatory read, in the order stated.
-- Conflicts: newest Ramin order, then single-home text, then records, then live evidence.
-- New rule arriving mid-task: record it for the ledger queue. Never append a dated top-rules section.
-- Stop-checks name trigger, evidence, who clears, what continues, escalation.

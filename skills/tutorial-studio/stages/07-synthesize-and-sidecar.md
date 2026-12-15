@@ -17,6 +17,6 @@
 - `sync_markers.py` exits 0 (`0 failures` on anchors and `topicAnchors`).
 - `compilerMeta.timingSources` is `["measured"]` before shipping live.
 
-## Stop and ask Ramin if
+## Stop and ask the user if
 - Measured word timings are unavailable on this machine.
 - A re-synthesis would be needed (generate once only).

@@ -1,4 +1,7 @@
-
+---
+name: local-keepa
+description: Query and analyze Amazon product price history and sales rank data using the Keepa API.
+---
 
 # Keepa API Skill
 
@@ -48,7 +51,3 @@ For just the latest price without full history, read the last non-`-1` value in 
 - Start with one ASIN to verify the key works before wiring it into a schedule.
 - Keepa data lags real-time by minutes to hours; it is not instant.
 Default process, for any skills: unless he says something different, search thoroughly with multiple agents first when it is the first time, plan with multiple agents and adversarial review with fix rounds at the default of 10, then implement and review for at least 3 rounds, and communicate with the sessions that own related work without being asked. Full text: local-default-process.
-## Available connectors
-
-Use `muse.connector_search` to find the current connector docs before following
-recovered instructions.

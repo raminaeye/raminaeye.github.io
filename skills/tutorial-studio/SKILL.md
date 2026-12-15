@@ -34,13 +34,13 @@ python3 $T/sync_markers.py <slug> [--timings <words.json>] --apply
 | Audit a transcript | `stages/06-audit-transcript.md`, `contracts/narration-contract.md` | Report written (no edits) |
 | Sync markers & compile sidecar | `stages/07-synthesize-and-sidecar.md`, `ENV.md` | `sync_markers.py` exits 0 |
 | Verify playback & visual polish | `stages/08-verify-playback.md`, `contracts/marker-contract.md` | `audit_all.py` exits 0 |
-| Publish to GitHub Pages | `stages/09-publish.md`, `ENV.md` | Ramin approved push + live verified |
-| Anything else | **Stop and ask Ramin** | — |
+| Publish to GitHub Pages | `stages/09-publish.md`, `ENV.md` | User approved push + live verified |
+| Anything else | **Stop and ask the user** | — |
 
 ## Global Stop Rules
 
-1. **Never push to `main` or delete files without Ramin's explicit approval.** Work on a branch.
-2. **Never install packages or download models/datasets without asking Ramin first.**
+1. **Never push to `main` or delete files without explicit user approval.** Work on a branch.
+2. **Never install packages or download models/datasets without asking the user first.**
 3. **Never ship if `sync_markers.py` or `check_markers.py --post` exits non-zero.** If a check cannot run, report `UNTESTED`.
 4. **Never hand-type anchor timestamps or write per-slug `build-<slug>-sidecar.py` scripts.** Always use `sync_markers.py`.
 5. **Never edit or read `archive/` during normal tasks.**

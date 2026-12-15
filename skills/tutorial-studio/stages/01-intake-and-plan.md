@@ -2,7 +2,7 @@
 
 - **Read first:** `contracts/page-contract.md`
 - **Input:** Topic name and primary sources (papers/docs, read first-hand).
-- **Output:** Short per-page plan approved by Ramin.
+- **Output:** Short per-page plan approved by the user.
 
 ## Steps
 1. Define one focused topic per page, its category in `tutorials.json`, and its **single running example** (used in every equation Example and diagram).
@@ -14,8 +14,8 @@
 
 ## Done when
 - Every section follows `ORD-1` (no >2 equation cards stacked without a visual).
-- Ramin approves the plan.
+- The user approves the plan.
 
-## Stop and ask Ramin if
+## Stop and ask the user if
 - The topic wants to split across two pages or move categories.
 - Primary sources are missing or behind a paywall.

@@ -16,5 +16,5 @@
 ## Done when
 - Report lists every script error/warning plus any `LY-3`/`TR-6` issues with exact unit indices.
 
-## Stop and ask Ramin if
+## Stop and ask the user if
 - Audio is already synthesized and fixing the transcript requires re-synthesis.

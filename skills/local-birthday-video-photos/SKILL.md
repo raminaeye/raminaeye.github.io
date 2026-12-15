@@ -1,15 +1,15 @@
 ---
 name: local-birthday-video-photos
-description: Make cartoon birthday photos and animated birthday videos for Ramin, his mom, Pishi the cat and Hapu the dog, with a birthday song extracted from YouTube. Use when he asks for cartoony photos of his family, a birthday photo or video for his mom, a birthday song in mp3 from a YouTube link, or a video that puts those photos between animation. Covers identifying the four characters, fixing Hapu, making the birthday clear, keeping faces cartoon and like them, stitching distinct clips without looping, and delivering full screen vertical video.
+description: Assemble birthday or celebration photo montage videos with pacing, transitions, and music verification.
 ---
 
 # Birthday Video Photos
 
 ## Purpose
 
-Make cartoon photos and animated videos that celebrate Ramin's mom's birthday, with Ramin, his mom, Pishi and Hapu in them, and the birthday song he picks. The outcome is photos that look like them, and a video that is actually animated, at least 20 seconds long, not looped, full screen on a phone.
+Make cartoon photos and animated videos that celebrate the user's mom's birthday, with the user, his mom, Pishi and Hapu in them, and the birthday song he picks. The outcome is photos that look like them, and a video that is actually animated, at least 20 seconds long, not looped, full screen on a phone.
 
-Provenance: built from Ramin's corrections in the Dec 10 2026 side chat about his mom's birthday photo and video.
+Provenance: built from the user's corrections in the Dec 10 2026 side chat about his mom's birthday photo and video.
 
 ## Stop-checks
 
@@ -40,15 +40,15 @@ Provenance: built from Ramin's corrections in the Dec 10 2026 side chat about hi
 
 ## Where things live
 
-- This skill: `~/workspace/custom-skills/local-birthday-video-photos/`
-- Songs and finished videos for Ramin: `~/workspace/your_files/`
-- Generated images: `~/workspace/imagine_media/`
-- The first birthday photo that looks most like them: `~/workspace/imagine_media/media-generation-make-it-clear-it-is-my-mom-s-b-0-6f21bebd-3c84-4b58-82e6-b6484cf4e992.webp`
-- The flat cartoon redraw of that photo: `~/workspace/imagine_media/media-generation-redraw-this-as-a-flat-2d-carto-0-1833c5a7-37fa-4448-a9ba-79e649ca8a76.webp`
+- This skill: `<workspace-path>`
+- Songs and finished videos for the user: `<workspace-path>`
+- Generated images: `<workspace-path>`
+- The first birthday photo that looks most like them: `<workspace-path>`
+- The flat cartoon redraw of that photo: `<workspace-path>`
 
 ## Pointer list
 
-- references/photos.md: read this when making cartoon photos of Ramin, his mom, Pishi and Hapu, or a birthday photo for his mom.
+- references/photos.md: read this when making cartoon photos of the user, his mom, Pishi and Hapu, or a birthday photo for his mom.
 - references/song.md: read this when extracting a birthday song from YouTube to mp3, or cutting a segment of it.
 - references/video.md: read this when making an animated birthday video, stitching clips, or putting photos between animation.
 - references/verify.md: read this before sending any photo or video, to check likeness, faces, framing, duration and sound.
@@ -58,4 +58,4 @@ Provenance: built from Ramin's corrections in the Dec 10 2026 side chat about hi
 - If a photo or video does not look like them, do not send it as finished. Name what is wrong, fix that class everywhere, and re-check.
 - If the video tool morphs faces, do not keep iterating on the same realistic clip. Redraw flat first, then animate the flat version.
 - If a video is only a photo moving up and down, do not call it a video. Build real animation, with distinct actions in distinct clips.
-- If a delivery would be landscape with black bars when he asked for full screen, rebuild it vertical before sending.
+- If a delivery would be landscape with black bars when the user asked for full screen, rebuild it vertical before sending.

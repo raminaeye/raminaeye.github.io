@@ -1,11 +1,16 @@
+---
+name: local-resume-visual-design
+description: Design and visually verify dark/light portfolio and resume mockups before modifying the live resume.
+---
+
 # Making a Visually Stunning Resume or Portfolio
 
-A resume that looks like a modern designer portfolio on screen and still reads as a complete resume, with dark-first colour, real boundaries, readable contrast, one strong idea from the person's work shaping the layout, and diagrams that prove the work instead of decorating it. Every rule here was paid for by a defect that reached Ramin on 2026-11-30, when two typography mockups and three dark directions were all rejected as ugly, generic, unreadable, messy, or wrong in font. Item numbers (item N) throughout refer to the feedback inventory at ~/workspace/resume-review/improve-2026-11-30/resume-skills-feedback-list-2026-11-30.md (items 1-27) and ~/workspace/resume-review/improve-2026-11-30/resume-skills-feedback-list-2-2026-11-30.md (second-list items 1-8, which are global items 28-35: second-list item N is global item 27+N).
+A resume that looks like a modern designer portfolio on screen and still reads as a complete resume, with dark-first colour, real boundaries, readable contrast, one strong idea from the person's work shaping the layout, and diagrams that prove the work instead of decorating it. Every rule here was paid for by a defect that reached the user on 2026-11-30, when two typography mockups and three dark directions were all rejected as ugly, generic, unreadable, messy, or wrong in font. Item numbers (item N) throughout refer to the feedback inventory at <workspace-path> (items 1-27) and <workspace-path> (second-list items 1-8, which are global items 28-35: second-list item N is global item 27+N).
 
 ## Stop-checks
 
 - Never design from a description alone. If no live portfolio has been searched and no picture has been shown, stop. Read references/research-first.md first.
-- If the owner has pointed at a live site he loves, build from that exact look and stop guessing from descriptions. See references/iterate-from-pictures.md.
+- If the owner has pointed at a live site the user prefers, build from that exact look and stop guessing from descriptions. See references/iterate-from-pictures.md.
 - Never edit the person's resume file to test a look. Mockups are separate files; the resume file stays byte-identical until a direction is picked and a build is ordered.
 - This skill covers visual craft only. Facts, wording, hook-first surfaces, print, plates, and the review gate belong to the local-interactive-resume skill. Read that skill when the work touches any of those.
 
@@ -20,9 +25,9 @@ A resume that looks like a modern designer portfolio on screen and still reads a
 Full text: references/always-apply-whichever-route-detail.md. Read it when this section applies, mandatory for routes naming it.
 ## Where things live
 
-- This skill: `~/workspace/custom-skills/local-resume-visual-design/`.
-- The companion skill, which governs facts, wording, hook-first surfaces, print exactly 3 pages, plates, and the three cold agent gate: `~/workspace/custom-skills/local-interactive-resume/SKILL.md`. Reference it, never restate it.
-- The evidence this skill distills: the deep research report at `~/workspace/research_notes/modern-dark-designer-portfolios-resume-20261130-0828/report.md` (20 sites, 8 deep dives, 4 visited live); the mockups at `~/workspace/resume-review/improve-2026-11-30/look-mockups-v2/` (direction-editorial, direction-index, direction-visual, plus Editorial revisions v2a, v2b, v3a, v3b); the adversarial review at `~/workspace/resume-review/improve-2026-11-30/plan-review-adversarial.md`.
+- This skill: `<workspace-path>`.
+- The companion skill, which governs facts, wording, hook-first surfaces, print exactly 3 pages, plates, and the three cold agent gate: `<workspace-path>`. Reference it, never restate it.
+- The evidence this skill distills: the deep research report at `<workspace-path>` (20 sites, 8 deep dives, 4 visited live); the mockups at `<workspace-path>` (direction-editorial, direction-index, direction-visual, plus Editorial revisions v2a, v2b, v3a, v3b); the adversarial review at `<workspace-path>`.
 - The built research page: the artifact named modern-dark-designer-portfolios.
 
 ## Pointer list
@@ -43,12 +48,3 @@ Full text: references/always-apply-whichever-route-detail.md. Read it when this 
 
 ## Pointer list, continued
 - references/always-apply-whichever-route.md: Always apply, whichever route. Read when your task touches always apply, whichever route, mandatory for routes naming it.
-
-## Route selection and conflicts
-- Task spanning routes: union of mandatory reads, in stage order.
-- No route fits: fallback to index, always-apply, nearest route. More, not less.
-- Review becoming a change: switch to the change route, end in verify.
-- A route naming a foreign skill home makes that home a mandatory read, in the order stated.
-- Conflicts: newest Ramin order, then single-home text, then records, then live evidence.
-- New rule arriving mid-task: record it for the ledger queue. Never append a dated top-rules section.
-- Stop-checks name trigger, evidence, who clears, what continues, escalation.

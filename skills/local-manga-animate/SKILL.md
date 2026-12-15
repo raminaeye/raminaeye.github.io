@@ -1,4 +1,7 @@
-
+---
+name: local-manga-animate
+description: Animate manga panels into short motion clips while preserving line art, panel framing, and character consistency.
+---
 
 # Manga Animate
 
@@ -33,11 +36,6 @@ Deterministically animate manga pages. All motion is crops, slow zooms, crossfad
 4. Do not add color accents, vignettes, or particle overlays unless the user explicitly asks.
 5. Always preview before rendering dust; the candidate list is a proposal, not a decision. See `references/dust_picking.md` for a worked example.
 6. Default process, for any skills: unless he says something different, search thoroughly with multiple agents first when it is the first time, plan with multiple agents and adversarial review with fix rounds at the default of 10, then implement and review for at least 3 rounds, and communicate with the sessions that own related work without being asked. Full text: local-default-process.
-## Available connectors
-
-Use `muse.connector_search` to find the current connector docs before following
-recovered instructions.
-
 ## Always apply
 - Reading order is panel order. Pans move panel to panel, never against reading direction.
 - Single panel work drifts background dust only. The panel art itself does not warp.

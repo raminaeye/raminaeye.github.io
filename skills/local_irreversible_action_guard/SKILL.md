@@ -1,3 +1,8 @@
+---
+name: local_irreversible_action_guard
+description: Pause and confirm exact targets before executing any irreversible deletion, overwrite, or publication action.
+---
+
 # Irreversible Action Guard
 
 ## Decide whether the action can be undone
@@ -44,12 +49,6 @@
 
 - Stop at the first sign that the result is broader than the instruction, report the exact scope of what happened, and never minimise a loss or present it as the requested cleanup.
 Default process, for any skills: unless he says something different, search thoroughly with multiple agents first when it is the first time, plan with multiple agents and adversarial review with fix rounds at the default of 10, then implement and review for at least 3 rounds, and communicate with the sessions that own related work without being asked. Full text: local-default-process.
-
-## Available connectors
-
-- Use `muse.connector_search` to find other connectors and `muse.skill_search` to find related skills.
-
-- If nothing here fits, look on the web for a maintained API or MCP server and set it up with [Custom Connectors and MCPs](/opt/muse/skills/custom-connector-setup/SKILL.md), or build a custom connector.
 
 ## Alternatives for better results
 

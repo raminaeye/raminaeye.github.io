@@ -17,7 +17,7 @@ Single source of truth for tutorial HTML, formatting, equations, figures, and to
 - **FMT-3:** Use `<strong>`, not `<b>`, in prose. Use `<code>` only for code identifiers.
 - **FMT-4:** Wrap inline variables/math in `<var>\(...\)</var>` and upright inline numbers in `<var class="num">...</var>`.
 - **FMT-5:** Keep one running example across the page; style recurring example entities consistently (e.g. `.tok-paris`, `.tok-the`, `.tok-london`).
-- **FMT-6:** Never mention Udacity, Ramin's repo, or "learning rate" in visible prose/UI (code identifier `lr` is fine). No coined nicknames.
+- **FMT-6:** Never mention Udacity, personal repos, or "learning rate" in visible prose/UI (code identifier `lr` is fine). No coined nicknames.
 
 ## Equation Cards (`EQ-*`)
 - **EQ-1:** Every `.eq-card` has a unique `id`.

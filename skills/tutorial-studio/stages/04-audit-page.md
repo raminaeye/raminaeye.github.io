@@ -17,5 +17,5 @@
 - Every finding cites a rule ID (`EQ-*`, `FIG-*`, `FMT-*`, `ORD-*`, `TOOL-*`), exact line/element, and fix.
 - Any check you could not run is marked `UNTESTED`.
 
-## Stop and ask Ramin if
+## Stop and ask the user if
 - You are unsure whether to fix findings now or only report them.

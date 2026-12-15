@@ -19,5 +19,5 @@
 ## Done when
 - `audit_page.py <slug>` exits 0.
 
-## Stop and ask Ramin if
+## Stop and ask the user if
 - Upgrading requires rewriting prose on a page that already has live audio.

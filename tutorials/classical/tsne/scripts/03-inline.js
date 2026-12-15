@@ -1,0 +1,570 @@
+
+   (function () {
+     /* tsneSteps: five-step t-SNE walkthrough on a Swiss roll toy.
+        Self-contained IIFE; shares no state with the tsneDemo IIFE. */
+     /* MATH-START */
+     function sMulberry32(a) {
+       return function () {
+         a |= 0; a = a + 0x6D2B79F5 | 0;
+         var t = Math.imul(a ^ a >>> 15, 1 | a);
+         t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+         return ((t ^ t >>> 14) >>> 0) / 4294967296;
+       };
+     }
+     function sMakeNormal(rng) {
+       var spare = null;
+       return function () {
+         if (spare !== null) { var v = spare; spare = null; return v; }
+         var u = 0, v = 0;
+         while (u === 0) u = rng();
+         while (v === 0) v = rng();
+         var r = Math.sqrt(-2 * Math.log(u)), th = 2 * Math.PI * v;
+         spare = r * Math.sin(th);
+         return r * Math.cos(th);
+       };
+     }
+     var S_SEED = 20261011, S_N = 60, S_PERP = 8;
+     var sPts = [];
+     (function () {
+       var rng = sMulberry32(S_SEED), i, t, y;
+       var T0 = 1.5 * Math.PI, T1 = 4.5 * Math.PI;
+       for (i = 0; i < S_N; i++) {
+         t = T0 + (T1 - T0) * rng();
+         y = (rng() * 2 - 1) * 0.9;
+         sPts.push({ t: t, x3: t * Math.cos(t), y3: y, z3: t * Math.sin(t) });
+       }
+     })();
+     var sD2 = new Float64Array(S_N * S_N);
+     (function () {
+       for (var i = 0; i < S_N; i++) for (var j = 0; j < S_N; j++) {
+         var dx = sPts[i].x3 - sPts[j].x3, dy = sPts[i].y3 - sPts[j].y3, dz = sPts[i].z3 - sPts[j].z3;
+         sD2[i * S_N + j] = dx * dx + dy * dy + dz * dz;
+       }
+     })();
+     /* Per-point kernel widths by binary search on perplexity; conditional
+        neighbor probabilities, then the symmetrized joint distribution. */
+     var sSig = new Float64Array(S_N);
+     var sPcond = new Float64Array(S_N * S_N);
+     var sPsym = new Float64Array(S_N * S_N);
+     (function () {
+       var logPerp = Math.log(S_PERP) / Math.LN2;
+       var row = new Float64Array(S_N);
+       for (var i = 0; i < S_N; i++) {
+         var lo = 1e-10, hi = 1e10, sg, it, j, sum, H, p;
+         for (it = 0; it < 50; it++) {
+           sg = Math.sqrt(lo * hi); sum = 0;
+           for (j = 0; j < S_N; j++) {
+             if (j === i) continue;
+             var v = Math.exp(-sD2[i * S_N + j] / (2 * sg * sg));
+             row[j] = v; sum += v;
+           }
+           if (!(sum > 0)) sum = 1; H = 0;
+           for (j = 0; j < S_N; j++) {
+             if (j === i) continue;
+             p = row[j] / sum;
+             if (p > 0) H -= p * Math.log(p) / Math.LN2;
+           }
+           if (H > logPerp) hi = sg; else lo = sg;
+         }
+         sg = Math.sqrt(lo * hi); sSig[i] = sg; sum = 0;
+         for (j = 0; j < S_N; j++) {
+           if (j === i) continue;
+           var v2 = Math.exp(-sD2[i * S_N + j] / (2 * sg * sg));
+           row[j] = v2; sum += v2;
+         }
+         if (!(sum > 0)) sum = 1;
+         for (j = 0; j < S_N; j++) { if (j === i) continue; sPcond[i * S_N + j] = row[j] / sum; }
+       }
+       for (var a = 0; a < S_N; a++) for (var b = 0; b < S_N; b++) {
+         if (a !== b) sPsym[a * S_N + b] = (sPcond[a * S_N + b] + sPcond[b * S_N + a]) / (2 * S_N);
+       }
+     })();
+     /* Fit data coordinates into a pixel rect, preserving aspect. */
+     function sFit(xs, ys, rx0, ry0, rx1, ry1) {
+       var mnx = Infinity, mxx = -Infinity, mny = Infinity, mxy = -Infinity, i;
+       for (i = 0; i < xs.length; i++) {
+         if (xs[i] < mnx) mnx = xs[i]; if (xs[i] > mxx) mxx = xs[i];
+         if (ys[i] < mny) mny = ys[i]; if (ys[i] > mxy) mxy = ys[i];
+       }
+       var s = Math.min((rx1 - rx0) / ((mxx - mnx) || 1), (ry1 - ry0) / ((mxy - mny) || 1));
+       var cx = (mnx + mxx) / 2, cy = (mny + mxy) / 2;
+       var ox = (rx0 + rx1) / 2 - cx * s, oy = (ry0 + ry1) / 2 - cy * s;
+       return { s: s, X: function (x) { return ox + x * s; }, Y: function (y) { return oy + y * s; } };
+     }
+     /* Flat drawing of the roll: the (x3, z3) spiral. Honest toy labeling. */
+     var sFlatPx = new Float64Array(S_N), sFlatPy = new Float64Array(S_N), sFlatScale = 1;
+     (function () {
+       var xs = [], ys = [], i;
+       for (i = 0; i < S_N; i++) { xs.push(sPts[i].x3); ys.push(sPts[i].z3); }
+       var f = sFit(xs, ys, 24, 48, 344, 372);
+       sFlatScale = f.s;
+       for (i = 0; i < S_N; i++) { sFlatPx[i] = f.X(sPts[i].x3); sFlatPy[i] = f.Y(sPts[i].z3); }
+     })();
+     /* Marked points. Step 1: three spread along the roll. Step 2: the
+        densest point and the sparsest point, kept apart on screen. */
+     var sByT = sPts.map(function (p, i) { return i; }).sort(function (a, b) { return sPts[a].t - sPts[b].t; });
+     var sMark1 = [sByT[8], sByT[30], sByT[52]];
+     function sDensity(i) {
+       var c = 0;
+       for (var j = 0; j < S_N; j++) { if (j !== i && sD2[i * S_N + j] < 6.25) c++; }
+       return c;
+     }
+     var sDense = -1, sSparse = -1;
+     (function () {
+       var order = sPts.map(function (p, i) { return i; });
+       var densest = order.slice().sort(function (a, b) { return sDensity(b) - sDensity(a); });
+       var sparsest = order.slice().sort(function (a, b) { return sDensity(a) - sDensity(b); });
+       var i, c, dx, dy;
+       sDense = densest[0];
+       for (i = 0; i < sparsest.length; i++) {
+         c = sparsest[i];
+         dx = sFlatPx[c] - sFlatPx[sDense]; dy = sFlatPy[c] - sFlatPy[sDense];
+         var rr = sSig[c] * sFlatScale;
+         var fits = sFlatPx[c] - rr > 12 && sFlatPx[c] + rr < 352 && sFlatPy[c] - rr > 44 && sFlatPy[c] + rr < 380;
+         if (dx * dx + dy * dy > 100 * 100 && fits) { sSparse = c; break; }
+       }
+       if (sSparse < 0) sSparse = sparsest[0];
+     })();
+     /* Fixed-seed scatter: the same starting map on every visit. */
+     var sScatter = new Float64Array(2 * S_N);
+     (function () {
+       var g = sMakeNormal(sMulberry32(S_SEED + 1));
+       for (var k = 0; k < 2 * S_N; k++) sScatter[k] = g() * 8;
+     })();
+     /* Student-t neighbor probabilities and KL on a 2D map. */
+     function sQof(Y) {
+       var w = new Float64Array(S_N * S_N), Z = 0, i, j;
+       for (i = 0; i < S_N; i++) for (j = 0; j < S_N; j++) {
+         if (i === j) continue;
+         var dx = Y[2 * i] - Y[2 * j], dy = Y[2 * i + 1] - Y[2 * j + 1];
+         var q = 1 / (1 + dx * dx + dy * dy);
+         w[i * S_N + j] = q; Z += q;
+       }
+       var Q = new Float64Array(S_N * S_N);
+       for (i = 0; i < S_N * S_N; i++) Q[i] = w[i] / Z;
+       return Q;
+     }
+     function sKLof(Q) {
+       var s = 0;
+       for (var i = 0; i < S_N * S_N; i++) {
+         var p = sPsym[i];
+         if (p > 0) s += p * Math.log(p / Q[i]);
+       }
+       return s;
+     }
+     /* Mismatch pairs on the scattered map: stretched (true neighbors torn
+        apart) and crowded (strangers pushed together). */
+     var sMismatch = { stretched: [], crowded: [] };
+     var sKlScatter = 0;
+     (function () {
+       var Q = sQof(sScatter), i, j, k;
+       sKlScatter = sKLof(Q);
+       var pairs = [];
+       for (i = 0; i < S_N; i++) for (j = i + 1; j < S_N; j++) {
+         pairs.push({ i: i, j: j, p: sPsym[i * S_N + j], q: Q[i * S_N + j] });
+       }
+       var byP = pairs.slice().sort(function (a, b) { return b.p - a.p; });
+       var byQ = pairs.slice().sort(function (a, b) { return b.q - a.q; });
+       for (k = 0; k < byP.length && sMismatch.stretched.length < 12; k++) {
+         if (byP[k].q < byP[k].p / 4) sMismatch.stretched.push(byP[k]);
+       }
+       for (k = 0; k < byQ.length && sMismatch.crowded.length < 12; k++) {
+         if (byQ[k].p < byQ[k].q / 40) sMismatch.crowded.push(byQ[k]);
+       }
+     })();
+     /* Real mini gradient descent on the toy: scatter to settled, snapshotted.
+        This is the actual t-SNE update (symmetrized P, Student-t Q, momentum),
+        just tiny, with two animation-only stabilizers: the early-exaggeration
+        factor eases from 4 to 1 (and momentum from 0.5 to 0.8) across
+        iterations 150-250 instead of switching mid-run, and each step's travel
+        is capped so no point can teleport between frames. Snapshots land every
+        5 iterations while the map moves fast, every 20 once it settles.
+        Frames play over about 5 seconds on step 5. */
+     var sFramesPx = [];
+     (function () {
+       var Y = sScatter.slice(), V = new Float64Array(2 * S_N);
+       var w = new Float64Array(S_N * S_N), grad = new Float64Array(2 * S_N);
+       var ITERS = 1000, LR = 150, VCAP = 0.2, it, i, j, k;
+       var traj = [Y.slice()];
+       for (it = 0; it < ITERS; it++) {
+         /* Taper, never switch: early exaggeration eases from 4 to 1 and
+            momentum from 0.5 to 0.8 across iterations 150-250. */
+         var ramp = Math.min(Math.max((it - 150) / 100, 0), 1);
+         var e = 4 - 3 * ramp, alpha = 0.5 + 0.3 * ramp;
+         var Z = 0;
+         for (i = 0; i < S_N; i++) for (j = 0; j < S_N; j++) {
+           if (i === j) continue;
+           var dx = Y[2 * i] - Y[2 * j], dy = Y[2 * i + 1] - Y[2 * j + 1];
+           var ww = 1 / (1 + dx * dx + dy * dy);
+           w[i * S_N + j] = ww; Z += ww;
+         }
+         for (k = 0; k < 2 * S_N; k++) grad[k] = 0;
+         for (i = 0; i < S_N; i++) for (j = 0; j < S_N; j++) {
+           if (i === j) continue;
+           var f = 4 * (sPsym[i * S_N + j] * e - w[i * S_N + j] / Z) * w[i * S_N + j];
+           grad[2 * i] += f * (Y[2 * i] - Y[2 * j]);
+           grad[2 * i + 1] += f * (Y[2 * i + 1] - Y[2 * j + 1]);
+         }
+         for (k = 0; k < 2 * S_N; k++) {
+           V[k] = alpha * V[k] - LR * grad[k];
+           /* animation stabilizer: cap one step's travel so no frame jumps */
+           if (V[k] > VCAP) V[k] = VCAP; else if (V[k] < -VCAP) V[k] = -VCAP;
+           Y[k] += V[k];
+         }
+         /* Snapshot every 5 iterations while the map moves fast (the whole
+            exaggeration phase and the slingshot after it), every 20 once the
+            map settles: no frame-to-frame jump can build up unseen. */
+         if ((it + 1) % (it < 500 ? 5 : 20) === 0) traj.push(Y.slice());
+       }
+       /* one shared fit over all frames so the animation never jumps */
+       var xs = [], ys = [], t2, m, m2;
+       for (t2 = 0; t2 < traj.length; t2++) {
+         for (m = 0; m < S_N; m++) { xs.push(traj[t2][2 * m]); ys.push(traj[t2][2 * m + 1]); }
+       }
+       var f2 = sFit(xs, ys, 384, 48, 620, 368);
+       for (t2 = 0; t2 < traj.length; t2++) {
+         var P = new Float64Array(2 * S_N);
+         for (m2 = 0; m2 < S_N; m2++) {
+           P[2 * m2] = f2.X(traj[t2][2 * m2]);
+           P[2 * m2 + 1] = f2.Y(traj[t2][2 * m2 + 1]);
+         }
+         sFramesPx.push(P);
+       }
+     })();
+     /* Point color runs along the roll, so neighbors share a color. */
+     var sTColor = [];
+     (function () {
+       var T0 = 1.5 * Math.PI, T1 = 4.5 * Math.PI, i;
+       for (i = 0; i < S_N; i++) {
+         var f = (sPts[i].t - T0) / (T1 - T0);
+         /* multi-hue ramp (orange, green, blue, purple) so the order along
+            the roll reads at a glance, on the roll and on the map */
+         sTColor.push('hsl(' + Math.round(28 + 250 * f) + ',72%,' + Math.round(50 - 6 * f) + '%)');
+       }
+     })();
+     /* Step-1 neighbor-link pairs, shared by the roll overlay (step 1) and the
+        map springs (step 5). Width is normalized per marked point, as before. */
+     var sLinkPairs = [];
+     (function () {
+       var seen = {}, m, k, j, nb;
+       for (m = 0; m < sMark1.length; m++) {
+         var mi = sMark1[m]; nb = [];
+         for (j = 0; j < S_N; j++) { if (j !== mi) nb.push(j); }
+         nb.sort(function (a, b) { return sPcond[mi * S_N + b] - sPcond[mi * S_N + a]; });
+         var pmax = sPcond[mi * S_N + nb[0]] || 1;
+         for (k = 0; k < 8 && k < nb.length; k++) {
+           var a = Math.min(mi, nb[k]), b = Math.max(mi, nb[k]);
+           if (seen[a + '_' + b]) continue;
+           seen[a + '_' + b] = 1;
+           sLinkPairs.push({ i: mi, j: nb[k],
+             w: (0.8 + 5.2 * (sPcond[mi * S_N + nb[k]] / pmax)).toFixed(1) });
+         }
+       }
+     })();
+     /* MATH-END */
+
+     /* ---- DOM ---- */
+     var svgEl = document.getElementById('tsneStepsSvg');
+     var prevBtn = document.getElementById('tsnePrev');
+     var nextBtn = document.getElementById('tsneNext');
+     var replayBtn = document.getElementById('tsneReplay');
+     var capEl = document.getElementById('tsneStepsStepCap');
+     var readEl = document.getElementById('tsneStepsReadout');
+     if (!svgEl || !prevBtn || !nextBtn || !replayBtn || !capEl || !readEl) return;
+     var dotEls = [], dn;
+     for (dn = 1; dn <= 5; dn++) {
+       var dEl = document.getElementById('tsneDot' + dn);
+       if (!dEl) return;
+       dotEls.push(dEl);
+     }
+
+     function sCircle(cx, cy, r, fill, extra) {
+       return '<circle cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="' + r +
+         '" fill="' + fill + '"' + (extra || '') + '/>';
+     }
+     function sLine(x1, y1, x2, y2, stroke, w, extra) {
+       return '<line x1="' + x1.toFixed(1) + '" y1="' + y1.toFixed(1) + '" x2="' + x2.toFixed(1) +
+         '" y2="' + y2.toFixed(1) + '" stroke="' + stroke + '" stroke-width="' + w + '"' + (extra || '') + '/>';
+     }
+     function sText(x, y, size, fill, anchor, content) {
+       return '<text x="' + x + '" y="' + y + '" font-size="' + size + '" fill="' + fill +
+         '\" text-anchor=\"' + anchor + '\" font-family=\"sans-serif\">' + content + '</text>';
+     }
+     var STEP_CAPS = [
+       '',
+       'Each point spreads its neighbor probability over its neighbors: near points get most of it, far points almost none.',
+       'Every point tunes its own width to hold the same number of effective neighbors. The two directions are averaged so the whole thing sums to 1.',
+       'The map starts from one fixed random scatter, the same on every visit. The heavy tail gives clusters room to separate instead of piling up in the middle, which is the crowding problem. By step 5 each stretch of the roll lands as its own patch of matching color.',
+       'You pay most for broken true neighborhoods; far pairs barely matter.',
+       'The points move until every pull and push balance.'
+     ];
+
+     var step = 1, animTimer = null, animToken = 0, animFrame = 0;
+
+     /* ---- Persistent two-panel scene (walkthrough standard) ----
+        Left: the high-D Swiss roll. Right: the low-D map. The tails inset
+        has a permanent home at the roll panel's bottom-right. All three are
+        drawn every step; per-step overlays (links, rings, mistakes, springs)
+        appear on their step only. */
+     var EQMAP = [
+       { lines: [0, 1], terms: ['a','p'],    groups: ['links', 'rollDots'],                hl: ['links'] },
+       { lines: [0, 2], terms: ['sig','pij'], groups: ['rings', 'rollDots'],               hl: ['rings'] },
+       { lines: [3, 4], terms: ['b','qij'],  groups: ['inset', 'mapDots'],                hl: ['inset', 'mapDots'] },
+       { lines: [5], terms: ['C','pij','qij'], groups: ['mistakes', 'mapDots', 'rollDots'], hl: ['mistakes'] },
+       { lines: [6, 7], terms: ['pij','qij','b','F'], groups: ['springs', 'mapDots'],     hl: ['springs'] }
+     ];
+
+          function syncEq(cardId, lines, terms){
+           var card = document.getElementById(cardId);
+           if(!card) return;
+           lines = lines || []; terms = terms || [];
+           var stepped = lines.length > 0;
+           card.classList.toggle('eq-stepped', stepped);
+           var ls = card.querySelectorAll('.eq-line');
+           for(var i = 0; i < ls.length; i++)
+             ls[i].classList.toggle('eq-active', !stepped || lines.indexOf(i) >= 0);
+           var ws = card.querySelectorAll('.eq-why');
+           for(var i = 0; i < ws.length; i++){
+             var ln = parseInt(ws[i].getAttribute('data-eqline'), 10);
+             ws[i].classList.toggle('eq-active', stepped && lines.indexOf(ln) >= 0);
+           }
+           var items = card.querySelectorAll('.eq-item');
+           for(var i = 0; i < items.length; i++){
+             var show = !stepped;
+             if(stepped){
+               var dt = items[i].getAttribute('data-terms');
+               var dl = items[i].getAttribute('data-lines');
+               if(dt){
+                 var itemTerms = dt.split(',');
+                 show = terms.some(function(t){ return itemTerms.indexOf(t) >= 0; });
+               } else if(dl){
+                 var itemLines = dl.split(',').map(function(x){ return parseInt(x, 10); });
+                 show = lines.some(function(l){ return itemLines.indexOf(l) >= 0; });
+               } else { show = true; }
+             }
+             items[i].classList.toggle('eq-active', show);
+           }
+           var ts = card.querySelectorAll('.eqt');
+           for(var j = 0; j < ts.length; j++)
+           {
+             /* KaTeX puts htmlData on an inner span, so read the key there */
+             var kEl = ts[j].hasAttribute('data-k') ? ts[j] : ts[j].querySelector('[data-k]');
+             ts[j].classList.toggle('eqt-active',
+               !!kEl && terms.indexOf(kEl.getAttribute('data-k')) >= 0);
+           }
+         }
+
+     function sGroup(key, content) {
+       var m = EQMAP[step - 1];
+       var cls = (m.hl.indexOf(key) >= 0) ? 'eq-hl' :
+                 (m.groups.indexOf(key) >= 0) ? '' : 'eq-dim';
+       return '<g data-eqk="' + key + '" class="' + cls + '">' + content + '</g>';
+     }
+
+     function panelsSvg() {
+       var s = '';
+       s += '<defs><clipPath id="tsneRollClip"><rect x="10" y="10" width="344" height="372" rx="10"/></clipPath></defs>';
+       s += '<rect x="8" y="8" width="348" height="376" rx="12" fill="none" stroke="#dfe6ec" stroke-width="2"/>';
+       s += '<rect x="368" y="8" width="264" height="376" rx="12" fill="none" stroke="#dfe6ec" stroke-width="2"/>';
+       s += sText(22, 36, 26, '#2c3e50', 'start', '3D Swiss roll');
+       s += sText(382, 36, 26, '#2c3e50', 'start', 'the low-D map');
+       s += sText(182, 416, 26, '#5d6d7e', 'middle', 'drawn flat for illustration');
+       return s;
+     }
+
+     /* On-figure key: names every mark this step draws, in 22-unit type so
+        it stays legible on a phone. Rows: [swatch kind, color, text]. */
+     var STEP_KEYS = [
+       [['dot', '#a04000', 'sample points, linked to neighbors'],
+        ['line', '#a5571a', 'thicker link = likelier neighbor']],
+       [['ring', '#a04000', 'narrow kernel ring in a dense region'],
+        ['ring', '#16a085', 'wide kernel ring in a sparse stretch'],
+        ['', '', 'both rings at the same perplexity']],
+       [['', '', 'inset plots similarity (up) by distance'],
+        ['line', '#5d6d7e', 'Gaussian tail'],
+        ['line', '#e74c3c', 'heavy Student-t tail'],
+        ['ramp', '', 'dot color = place along the roll']],
+       [['line', '#e74c3c', 'true neighbors, torn apart'],
+        ['line', '#2c3e50', 'non-neighbors, too close']],
+       [['line', '#16a085', 'the gradient pulls true neighbors together'],
+        ['dash', '#2c3e50', 'non-neighbors placed too close are pushed apart']]
+     ];
+     function keySvg() {
+       var rows = STEP_KEYS[step - 1], s = '', k, y, r;
+       for (k = 0; k < rows.length; k++) {
+         r = rows[k]; y = 466 + k * 38;
+         if (r[0] === 'dot') s += sCircle(30, y - 9, 9, r[1], ' stroke="#2c3e50" stroke-width="1.5"');
+         else if (r[0] === 'line') s += sLine(14, y - 9, 46, y - 9, r[1], 5, ' stroke-linecap="round"');
+         else if (r[0] === 'dash') s += sLine(14, y - 9, 46, y - 9, r[1], 4, ' stroke-dasharray="6 5"');
+         else if (r[0] === 'ring') s += sCircle(30, y - 9, 12, 'none', ' stroke="' + r[1] + '" stroke-width="3" stroke-dasharray="5 4"');
+         else if (r[0] === 'ramp') {
+           for (var rk = 0; rk < 5; rk++) s += sCircle(14 + rk * 8, y - 9, 5, 'hsl(' + Math.round(28 + 250 * rk / 4) + ',72%,' + Math.round(50 - 6 * rk / 4) + '%)', '');
+         }
+         s += sText(r[0] ? 58 : 14, y, 26, '#2c3e50', 'start', r[2]);
+       }
+       return s;
+     }
+
+     function rollDotsSvg() {
+       var s = '', i;
+       var colored = step >= 3;
+       for (i = 0; i < S_N; i++) {
+         var fill = colored ? sTColor[i] : '#8b98a5', r = 5, ex = '';
+         if (step === 1 && sMark1.indexOf(i) >= 0) {
+           fill = '#a04000'; r = 9; ex = ' stroke="#2c3e50" stroke-width="1.5"';
+         } else if (step === 2 && i === sDense) {
+           fill = '#a04000'; r = 9; ex = ' stroke="#2c3e50" stroke-width="1.5"';
+         } else if (step === 2 && i === sSparse) {
+           fill = '#16a085'; r = 9; ex = ' stroke="#2c3e50" stroke-width="1.5"';
+         }
+         s += sCircle(sFlatPx[i], sFlatPy[i], r, fill, ex);
+       }
+       return s;
+     }
+
+     function linksSvg() {
+       var s = '', k, L;
+       for (k = 0; k < sLinkPairs.length; k++) {
+         L = sLinkPairs[k];
+         s += sLine(sFlatPx[L.i], sFlatPy[L.i], sFlatPx[L.j], sFlatPy[L.j],
+           '#a5571a' /* p row: each link is a neighbour probability */, L.w, ' stroke-linecap="round" opacity="0.75"');
+       }
+       return s;
+     }
+
+     function ringsSvg() {
+       return '<g clip-path="url(#tsneRollClip)">' +
+         sCircle(sFlatPx[sDense], sFlatPy[sDense],
+           (sSig[sDense] * sFlatScale).toFixed(1), 'none',
+           ' stroke="#a04000" stroke-width="3" stroke-dasharray="9 7"') +
+         sCircle(sFlatPx[sSparse], sFlatPy[sSparse],
+           (sSig[sSparse] * sFlatScale).toFixed(1), 'none',
+           ' stroke="#16a085" stroke-width="3" stroke-dasharray="9 7"') +
+         '</g>';
+     }
+
+     function mapDotsSvg(Y) {
+       var s = '', i;
+       for (i = 0; i < S_N; i++) s += sCircle(Y[2 * i], Y[2 * i + 1], 5, sTColor[i], '');
+       return s;
+     }
+
+     function insetSvg() {
+       var s = '<rect x="240" y="252" width="108" height="114" rx="10" fill="#ffffff" stroke="#bdc3c7" stroke-width="1.5"/>';
+       s += sLine(252, 348, 336, 348, '#bdc3c7', 2, '');
+       s += sLine(252, 348, 252, 282, '#bdc3c7', 2, '');
+       function curve(fn, color) {
+         var d = '', x, v;
+         for (x = 0; x <= 4.0001; x += 0.1) {
+           v = fn(x);
+           d += (x === 0 ? 'M' : 'L') + (252 + x * 21).toFixed(1) + ' ' + (348 - v * 62).toFixed(1);
+         }
+         return '<path d="' + d + '" fill="none" stroke="' + color + '" stroke-width="3"/>';
+       }
+       s += curve(function (x) { return Math.exp(-x * x / 2); }, '#5d6d7e');
+       s += curve(function (x) { return 1 / (1 + x * x); }, '#e74c3c');
+       return s;
+     }
+
+     function mistakesSvg(Y) {
+       var s = '', k, c, st;
+       for (k = 0; k < sMismatch.crowded.length; k++) {
+         c = sMismatch.crowded[k];
+         s += sLine(Y[2 * c.i], Y[2 * c.i + 1], Y[2 * c.j], Y[2 * c.j + 1],
+           '#2c3e50', 3, ' stroke-linecap="round" opacity="0.8"');
+       }
+       for (k = 0; k < sMismatch.stretched.length; k++) {
+         st = sMismatch.stretched[k];
+         s += sLine(Y[2 * st.i], Y[2 * st.i + 1], Y[2 * st.j], Y[2 * st.j + 1],
+           '#e74c3c', 3, ' stroke-linecap="round" opacity="0.8"');
+       }
+       return s;
+     }
+
+     function springsSvg(Y) {
+       /* springs fade as the map settles: balanced springs stop pulling, so
+          the settled map is left nearly clear (faint traces stay named by the key) */
+       var prog = sFramesPx.length > 1 ? animFrame / (sFramesPx.length - 1) : 1;
+       var op = (0.18 + 0.6 * Math.pow(1 - prog, 1.5)).toFixed(2);
+       var s = '', k, L, c;
+       for (k = 0; k < sLinkPairs.length; k++) {
+         L = sLinkPairs[k];
+         s += sLine(Y[2 * L.i], Y[2 * L.i + 1], Y[2 * L.j], Y[2 * L.j + 1],
+           '#16a085', 2, ' stroke-linecap="round" opacity="' + op + '"');
+       }
+       for (k = 0; k < sMismatch.crowded.length && k < 10; k++) {
+         c = sMismatch.crowded[k];
+         s += sLine(Y[2 * c.i], Y[2 * c.i + 1], Y[2 * c.j], Y[2 * c.j + 1],
+           '#2c3e50', 2, ' stroke-dasharray="5 4" stroke-linecap="round" opacity="' + op + '"');
+       }
+       return s;
+     }
+
+     function draw() {
+       var Y = (step === 5) ? sFramesPx[animFrame] : sFramesPx[0];
+       var s = panelsSvg();
+       s += sGroup('rollDots', rollDotsSvg());
+       if (step === 1) s += sGroup('links', linksSvg());
+       if (step === 2) s += sGroup('rings', ringsSvg());
+       s += sGroup('mapDots', mapDotsSvg(Y));
+       if (step === 3) s += sGroup('inset', insetSvg());   /* the tails inset belongs to step 3 only */
+       if (step === 4) s += sGroup('mistakes', mistakesSvg(Y));
+       if (step === 5) s += sGroup('springs', springsSvg(Y));
+       s += keySvg();
+       svgEl.innerHTML = s;
+       var m = EQMAP[step - 1];
+       syncEq('tsneStepsEq', m.lines, m.terms);
+     }
+     function stopAnim() {
+       animToken++;
+       if (animTimer) { clearInterval(animTimer); animTimer = null; }
+     }
+     function playSettle() {
+       stopAnim();
+       if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) { animFrame = sFramesPx.length - 1; draw(); return; }
+       var my = ++animToken;
+       animFrame = 0;
+       draw();
+       animTimer = setInterval(function () {
+         if (my !== animToken) {
+           if (animTimer) { clearInterval(animTimer); animTimer = null; }
+           return;
+         }
+         animFrame++;
+         if (animFrame >= sFramesPx.length - 1) {
+           animFrame = sFramesPx.length - 1;
+           clearInterval(animTimer);
+           animTimer = null;
+         }
+         draw();
+       }, 40);
+     }
+     function go(n) {
+       stopAnim();
+       step = Math.max(1, Math.min(5, n));
+       animFrame = 0;
+       prevBtn.disabled = (step === 1);
+       nextBtn.disabled = (step === 5);
+       replayBtn.style.visibility = (step === 5) ? 'visible' : 'hidden';
+       for (var d = 0; d < dotEls.length; d++) {
+         dotEls[d].setAttribute('class', 'step-dot' + (d === step - 1 ? ' active' : ''));
+       }
+       capEl.textContent = STEP_CAPS[step];
+       if (step === 4) {
+         readEl.innerHTML = 'The KL divergence at this scatter has dropped.';
+       } else {
+         readEl.innerHTML = '';
+       }
+       if (step === 5) playSettle(); else draw();
+     }
+     prevBtn.addEventListener('click', function () { go(step - 1); });
+     nextBtn.addEventListener('click', function () { go(step + 1); });
+     for (dn = 0; dn < dotEls.length; dn++) {
+       (function (k) {
+         dotEls[k].addEventListener('click', function () { go(k + 1); });
+       })(dn);
+     }
+     replayBtn.addEventListener('click', function () { if (step === 5) playSettle(); });
+     go(1);
+   })();
+   

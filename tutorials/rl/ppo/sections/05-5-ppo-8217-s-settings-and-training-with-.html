@@ -1,0 +1,79 @@
+<h2 id="ppo-practice"><span class="secnum">5</span> PPO&#8217;s settings and training with and without the clip</h2>
+
+    <p>A training run is one full training session, from the first batch to the trained policy. That is a different sense of run from section 1, where run meant one sweep over one batch.</p>
+
+    <h3 id="settings"><span class="secnum">5.1</span> The settings differ by test suite</h3>
+
+    <p>The <a href="rl.html#why-hard"><strong>discount</strong></a> <var>\(\gamma\)</var> sets how much a reward <var class="num">\(1\)</var> step later still counts.</p>
+
+    <p><strong>Bias</strong> here means the <a href="rl-policy-gradients.html#policy-based">push</a> leans the same wrong way on average, instead of just wobbling from <var class="num">\(1\)</var> update to the next.</p>
+
+    <p>Counting later points a little less makes the push less noisy, because far-off points depend on many later chance moves and vary the most; the price is a small bias. Counting them more means less bias, more noise.</p>
+
+    <p>Spread is how much results vary from <var class="num">\(1\)</var> training run to the next.</p>
+
+    <ul>
+      <li><strong>Passes over each batch:</strong> <var class="num">\(3\)</var> on <span class="imp">Atari</span>, <var class="num">\(10\)</var> on <span class="imp">MuJoCo</span> robots. More passes reuse the data more but drift further from the old policy; fewer are safer and waste more data.</li>
+      <li><strong>Clip range <var>\(\epsilon_{\text{clip}}\)</var>:</strong> <var class="num">\(0.1\)</var> on <span class="imp">Atari</span>, annealed, lowered step by step, to <var class="num">\(0\)</var>, and <var class="num">\(0.2\)</var> on <span class="imp">MuJoCo</span> robots. A larger range allows bigger changes per batch, faster and riskier; a smaller range is safer and slower.</li>
+      <li><strong>Critic weight <var>\(c_V\)</var> and entropy weight <var>\(c_H\)</var>:</strong> <var class="num">\(1\)</var> and <var class="num">\(0.01\)</var> on <span class="imp">Atari</span>. On <span class="imp">MuJoCo</span> robots <var>\(c_V\)</var> is not used, because the policy and value networks share no weights, so the critic is trained on its own, with its own loss; <var>\(c_H\)</var> is none, because no entropy bonus is used. Raising <var>\(c_V\)</var> makes the critic learn faster, raising <var>\(c_H\)</var> keeps the paddle undecided longer.</li>
+    </ul>
+
+    <figure class="figure tool-fig" id="fig-10">
+    <div class="demo ppo-demo" id="ppoSet">
+      <div class="rl-ctl">
+        <label for="psClip">Clip range <var>\(\epsilon_{\text{clip}}\)</var>: <span id="psClipVal">0.20</span></label>
+        <input type="range" id="psClip" min="0" max="0.5" step="0.05" value="0.2" aria-valuetext="middle">
+        <div class="rl-ends"><span>0</span><span>0.5</span></div>
+      </div>
+      <div class="rl-ctl">
+        <label for="psPass">Passes: <span id="psPassVal">10</span></label>
+        <input type="range" id="psPass" min="1" max="10" step="1" value="10" aria-valuetext="most">
+        <div class="rl-ends"><span>1</span><span>10</span></div>
+      </div>
+      <div class="qw-row">
+        <button type="button" class="qw-btn" id="psPlay">Play</button>
+        <button type="button" class="qw-btn" id="psStep">Step</button>
+        <button type="button" class="qw-btn" id="psReset">Reset</button>
+      </div>
+      <!-- @include figures/10-pssvg.svg -->
+      <p class="rl-out" id="psOut" aria-live="polite"></p>
+    </div>
+      <figcaption class="caption"><span class="fignum">Figure 10.</span> The clipped objective against the ratio for a move that scored well, at the clip range and passes you choose.</figcaption>
+    </figure>
+
+    <h3 id="practical-tips"><span class="secnum">5.2</span> Three habits that keep training steady</h3>
+
+    <ul>
+      <li>Normalize the advantages in each minibatch: shift and scale them so each minibatch averages <var class="num">\(0\)</var> with a similar spread, so <var class="num">\(1\)</var> batch's pushes do not dwarf another's.</li>
+      <li>Anneal the clip range on <span class="imp">Atari</span>, so large steps early give way to small steps late.</li>
+      <li>Watch how many moves hit a clip edge in each update, and the KL between the old and new policy: a rising clip count or KL says the policy is drifting too far. Track both on every update.</li>
+    </ul>
+
+    <p><var class="num">\(1\)</var> <span class="imp">Atari</span> rollout, <var class="num">\(1\)</var> round of collecting a batch, takes <var class="num">\(12\)</var> gradient steps: <var class="num">\(3\)</var> passes of <var class="num">\(4\)</var> minibatches each, over a batch of <var class="num">\(8\)</var> workers times <var class="num">\(128\)</var> steps, cut into minibatches of <var class="num">\(256\)</var>.</p>
+
+    <p><var class="num">\(1\)</var> <span class="imp">Atari</span> batch is <var class="num">\(1024\)</var> steps of play, and the network holds about <var class="num">\(1.7\)</var> million weights.</p>
+
+    <h3 id="runs"><span class="secnum">5.3</span> The clip wins, and PPO learns fastest</h3>
+
+    
+
+    <p>The <span class="imp">PPO</span> paper also tried an adaptive penalty weight with a KL target of <var class="num">\(0.01\)</var>, the value its best adaptive training run used: halved only when the measured KL sits below the target divided by <var class="num">\(1.5\)</var>, doubled only when it sits above the target times <var class="num">\(1.5\)</var>, unchanged inside the band. A KL below target means the penalty is holding the policy back too much, so halve it; above target means it is too weak, so double it. The starting weight mattered little, since the rule corrects it fast.</p>
+
+    <p>On <var class="num">\(7\)</var> <span class="imp">MuJoCo</span> robot tasks, scored so a random policy scores <var class="num">\(0\)</var> and the best scores <var class="num">\(1\)</var>, and averaged over the last <var class="num">\(100\)</var> episodes across <var class="num">\(21\)</var> training runs, the clipped version scored <var class="num">\(0.82\)</var>. It beat <var class="num">\(0.74\)</var> for the best adaptive KL penalty, <var class="num">\(0.72\)</var> for the best fixed penalty, and <var class="num">\(-0.39\)</var> with neither a clip nor a penalty.</p>
+
+    <p><a href="dqn.html#dqn-replay"><strong>Replay</strong></a> keeps a memory of past steps, and training draws random batches from it.</p>
+
+    
+
+    <p>The paper ran <span class="imp">PPO</span> beside <var class="num">\(2\)</var> other actor-critic methods, advantage actor-critic (<span class="imp">A2C</span>) and actor-critic with experience replay (<span class="imp">ACER</span>), an actor-critic that reuses old play by reweighting it with a ratio of new to old chances, much like <span class="imp">PPO</span>&#8217;s ratio, so play by an older policy no longer pushes by the wrong amounts. <span class="imp">A2C</span> learns from fresh play by several workers at once, and fits when fresh batches are cheap.</p>
+
+    <p>On <var class="num">\(49\)</var> <span class="imp">Atari</span> games <span class="imp">PPO</span> won <var class="num">\(30\)</var> games to <span class="imp">ACER</span>&#8217;s <var class="num">\(18\)</var> and <span class="imp">A2C</span>&#8217;s <var class="num">\(1\)</var> when scores were averaged over all of training, so it learned faster; on the last <var class="num">\(100\)</var> episodes alone <span class="imp">ACER</span> won <var class="num">\(28\)</var> to <span class="imp">PPO</span>&#8217;s <var class="num">\(19\)</var>, so <span class="imp">ACER</span> finished ahead and <span class="imp">PPO</span> won on speed of learning, not the final score.</p>
+
+    <figure id="fig-11" class="figure mtd-fig"><!-- @include figures/11-fig-11.svg --><figcaption class="caption"><span class="fignum">Figure 11.</span> <span class="imp">MuJoCo</span> scores over the last <var class="num">\(100\)</var> episodes, averaged over <var class="num">\(21\)</var> training runs, and <span class="imp">Atari</span> wins out of <var class="num">\(49\)</var> games.</figcaption></figure>
+
+    <p><a class="xref" href="#fig-11">Figure 11</a> shows the clip beating the penalty on <span class="imp">MuJoCo</span>, <span class="imp">PPO</span> winning most <span class="imp">Atari</span> games, and <span class="imp">ACER</span> winning the last <var class="num">\(100\)</var>, with <var class="num">\(1\)</var> tie on the last <var class="num">\(100\)</var>.</p>
+
+    
+
+
+    

@@ -1,0 +1,43 @@
+<h2 id="balancer-numbers"><span class="secnum">9</span> The optimizer and learned loss weights</h2>
+
+    <p>The balancer's own learned numbers, GradNorm's task weights and Uncertainty Weighting's noise levels <var>&#963;</var>, meet the optimizer too.</p>
+
+    <h3 id="gradnorm-sum"><span class="secnum">9.1</span> Renormalizing GradNorm&#8217;s weights</h3>
+
+    <p>GradNorm renormalizes after every step to decouple gradient normalization from the global learning rate; without it the weights&#8217; sum drifts and acts as a learning-rate change. The weights get their own optimizer <code>opt_w</code>, run much faster than the network's optimizer, so the weights keep up with training. In the fragment, <var>L</var><sub>grad</sub> trains only <var>w</var>; the last two lines rescale <var>w</var> to sum to <var>K</var> inside <code>no_grad</code>, so the rescale is not trained.</p>
+
+    <pre><code class="language-python"># GradNorm's own loss L_grad,
+# backpropagated into w only
+L_grad.backward(inputs=[w])
+opt_w.step()
+opt_w.zero_grad()
+# rescale so the weights sum to K
+with torch.no_grad():
+    w.mul_(K / w.sum())</code></pre>
+
+    <h3 id="weight-decay"><span class="secnum">9.2</span> Weight decay</h3>
+
+    <p>Weight decay shrinks the weights a little each step inside <code>opt.step()</code>, after the balancer wrote the gradient, so the balancer never sees it; a larger <code>wd</code> shrinks them faster. <code>Adam</code> adds <code>wd</code> times the weights to the gradient before <var>m</var> and <var>v</var>; <code>AdamW</code> shrinks the weights directly, by the learning rate times <code>wd</code>, outside <var>m</var> and <var>v</var>.</p>
+
+    <pre><code class="language-python">import torch.optim as optim
+
+kw = dict(lr=lr, weight_decay=wd)
+# coupled L2: wd * weights joins
+# the gradient before m and v
+opt = optim.Adam(params, **kw)
+# decoupled: shrinks the weights
+opt = optim.AdamW(params, **kw)</code></pre>
+
+    <p>An L2 penalty written into a task's loss does pass through the balancer. Decay on Uncertainty Weighting's log&#8201;<var>&#963;</var> pulls each task's weight toward its value at a noise level of one.</p>
+
+    <h3 id="sigma-lr"><span class="secnum">9.3</span> Uncertainty and the effective learning rate</h3>
+
+    <div class="eq-card">
+        <div class="eq-what">Under SGD, a regression task's effective learning rate is the learning rate times its loss weight.</div>
+        <div class="eq-line eq-active" data-eqline="0">&#951;<sub>k</sub> = <span class="frac"><span class="top">&#951;</span><span class="bot">2 &#963;<sub>k</sub><sup>2</sup></span></span></div>
+        <div class="eq-why eq-active" data-eqline="0">Task <var>k</var>'s effective learning rate <var>&#951;<sub>k</sub></var>, how far one step moves the weights for that task's error, is the learning rate <var>&#951;</var> times its loss weight 1/(2<var>&#963;<sub>k</sub></var>&#178;). The noise level enters squared and in the denominator, so halving <var>&#963;<sub>k</sub></var> makes <var>&#951;<sub>k</sub></var> four times larger. As <var>&#963;<sub>k</sub></var> falls during training, <var>&#951;<sub>k</sub></var> rises, with or without momentum.</div>
+    </div>
+
+    <p>With SGD with momentum, all uncertainties fall and the learning rate is lowered on a schedule. Under Adam, the per-coordinate scale on a task's head largely absorbs a slow weight change.</p>
+
+    

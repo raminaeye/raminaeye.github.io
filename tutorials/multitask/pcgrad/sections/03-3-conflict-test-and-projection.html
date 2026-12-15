@@ -1,0 +1,37 @@
+<h2 id="the-geometry"><span class="secnum">3</span> Conflict test and projection</h2>
+    <p>The test for a conflict is the <strong>dot product</strong> of two gradients, which equals their lengths times the cosine of the angle between them. Its sign is the sign of that cosine, called the <strong>cosine similarity</strong>: positive below 90 degrees, zero at 90 degrees, negative above. A negative dot product means a conflict. The part of <var>g<sub>i</sub></var> that points along <var>g<sub>j</sub></var> is its <strong>projection</strong> onto <var>g<sub>j</sub></var>; in a conflict that projection points against <var>g<sub>j</sub></var>, and PCGrad subtracts it. What remains is <strong>orthogonal</strong> to <var>g<sub>j</sub></var> (at 90 degrees). Figure 10 of <a href="multitask-intro.html#mathKitDemo">Introduction to Multitask Learning</a> lets you drag two gradients and watch the projection.</p>
+    <div class="eq-card" id="pcEqStatic">
+        <div class="eq-what">Subtract from <var>g<sub>i</sub></var>, task <var>i</var>&#8217;s gradient, its projection onto <var>g<sub>j</sub></var>, task <var>j</var>&#8217;s gradient, but only when the two conflict.</div>
+        <div class="eq-line eq-active" data-eqline="0"><span class="eqt" data-k="gipc" style="color:#8a6d1f">g<sub>i</sub><sup>PC</sup></span> = <span class="eqt" data-k="gi" style="color:#8e44ad">g<sub>i</sub></span> &#8722; <span class="eqt" data-k="sub" style="color:#c1553b"><span class="frac"><span class="top">&#10216;g<sub>i</sub>, g<sub>j</sub>&#10217;</span><span class="bot">&#8214;g<sub>j</sub>&#8214;&#178;</span></span>&#8201;g<sub>j</sub></span></div>
+        <div class="eq-why eq-active" data-eqline="0"><span class="eqt" style="color:#8a6d1f"><var>g<sub>i</sub><sup>PC</sup></var></span> is <var>g<sub>i</sub></var> minus its projection onto <var>g<sub>j</sub></var>. The angle brackets are the dot product, the cosine of the angle times both lengths, so <span class="eqt" style="color:#c1553b">&#10216;<var>g<sub>i</sub></var>, <var>g<sub>j</sub></var>&#10217;</span> is negative exactly when the two point more than 90 degrees apart. Dividing by &#8214;<var>g<sub>j</sub></var>&#8214;&#178;, the squared length of <var>g<sub>j</sub></var>, gives the projection&#8217;s length in units of <var>g<sub>j</sub></var>, so a longer <var>g<sub>j</sub></var> does not make the removed part larger. Multiplying by <span class="eqt"><var>g<sub>j</sub></var></span> turns it back into a vector. The result is orthogonal to <var>g<sub>j</sub></var>, so a small training step with it leaves task <var>j</var>&#8217;s loss unchanged to first order.</div>
+        <div class="eq-line eq-active" data-eqline="1">when <span class="eqt" data-k="cond" style="color:#5d6d7e">&#10216;g<sub>i</sub>, g<sub>j</sub>&#10217; &lt; 0</span></div>
+        <div class="eq-why eq-active" data-eqline="1">The projection is removed only when the dot product is negative. At zero or above the gradients do not conflict, and <var>g<sub>i</sub></var> is left unchanged.</div>
+      </div>
+    <p>The core of PCGrad in PyTorch is two functions. <code>project</code> is the eq card in <a href="#the-geometry">Section 3</a>. <code>pcgrad</code> applies it to every pair in random order and sums the results; <var>G</var> holds one flattened task gradient per row.</p>
+    <pre class="cs" data-cs="4-9,11-18,19-22"><code class="language-python">import random
+import torch
+
+def project(g, g_j):
+    dot = g @ g_j
+    if dot &lt; 0:  # conflict
+        coef = dot / (g_j @ g_j)
+        g = g - coef * g_j
+    return g
+
+def pcgrad(G):  # G: (K, P)
+    K = len(G)
+    out = []
+    for i in range(K):
+        g = G[i].clone()
+        others = list(range(K))
+        others.remove(i)
+        random.shuffle(others)
+        for j in others:
+            g = project(g, G[j])
+        out.append(g)
+    return torch.stack(out).sum(0)</code></pre>
+    <ol class="cs-notes">
+      <li><span class="cs-n">1</span>The conflict test and the projection, lines 2 and 1 of the eq card in <a href="#the-geometry">Section 3</a>.</li>
+      <li><span class="cs-n">2</span>Every other task in a new random order each call, step 2 in <a href="#algorithm">Section 2</a>. The TensorFlow code calls a shuffle whose result is discarded, so its order is fixed in practice; LibMTL shuffles. With two tasks the order does not matter.</li>
+      <li><span class="cs-n">3</span>Tests and projects against each task&#8217;s original <code>G[j]</code>, then sums, step 3 in <a href="#algorithm">Section 2</a>. A mean instead of the sum would divide the step by <var>K</var>.</li>
+    </ol>

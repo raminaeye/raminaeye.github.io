@@ -1,0 +1,53 @@
+<h2 id="fast-splits"><span class="secnum">6</span> Faster split finding</h2>
+
+   <h3 id="histograms"><span class="secnum">6.1</span> Histograms</h3>
+
+   <p>Each feature is cut into bins once. A split scan then sums the slope total and the curvature total per bin and tries only the bin edges, not every window. XGBoost proposes its bin edges by quantiles weighted by each window curvature, so unsure windows get finer bins. That proposal method is its weighted quantile sketch, a compact summary that tracks weighted quantiles without storing every value. The histogram model in scikit-learn, the Python machine learning library used in the code, bins the same way, as <a href="gradient-boosting.html#practice">Boosting in practice</a> shows.</p>
+
+   <figure class="figure mtd-fig" id="xgb-hist"><!-- @include figures/04-fig-4.svg --><figcaption class="caption"><span class="fignum">Figure 6.</span> Each bin keeps only its slope and curvature sums at marker <span class="pmk">1</span> and the split gain is tried only at bin edges at marker <span class="pmk">2</span> here.</figcaption></figure>
+<div class="fig-drop" id="xgb-hist-drop"><button type="button" class="fig-drop-head" aria-expanded="false">What the histogram shows</button><div class="fig-drop-body"><div class="eq-why-part" data-part="intuition">Binning replaces every possible threshold with a short list of bin edges. The gain is then tried only at those edges, using sums kept per bin.</div>
+<div class="eq-why-part" data-part="mathematics">Marker one sits on the per-bin bars, where each of the six drawn bins keeps a summed slope bar and a summed curvature bar. Marker two sits on the gain curve above, which is evaluated only at the five edges between the six bins. The tallest gain point is the best edge and it sits on the peak of the drawn curve. The drawing is a schematic with six bins and no measured bar values.</div>
+<div class="eq-why-part" data-part="example">With two hundred and fifty six bins a feature scan checks at most two hundred and fifty five edges, however many windows fall into the bins.</div></div></div>
+
+   <p>Bins replace the walkthrough&#8217;s scan over every gap between sorted windows: the scan now tries only bin edges, with <var>\(G\)</var> and <var>\(H\)</var> summed once per bin.</p>
+
+   <h3 id="missing"><span class="secnum">6.2</span> Missing values</h3>
+
+   <p>At every split XGBoost tries sending the windows with a missing value left, then right, and keeps the direction with the larger gain as that split default direction. Learning the direction this way is sparsity-aware split finding, where sparsity means many entries are missing or zero. A smartphone window whose sensor dropped a reading goes down the learned default branch instead of being filled in.</p>
+
+   <h3 id="lightgbm"><span class="secnum">6.3</span> Sampling windows by slope size</h3>
+
+   <p>Most windows are already fit well and carry tiny slopes. LightGBM <strong>GOSS</strong>, gradient-based one-side sampling, keeps every window with a large slope and samples the rest, then weights the sampled ones up so they stand in for the windows dropped. The kept share and the sampled share are both shares of all windows, which is the definition the weight in the card below relies on.</p>
+
+   <div class="eq-card" id="lgbEqGoss">
+<div class="eq-what">Keep the windows that still matter, sample the ones that are already fit, and scale the sample up so the sums stay fair.</div>
+<div class="eq-drop" id="lgbEqGoss-0-drop" data-eqline="0">
+<button type="button" class="eq-drop-head" aria-expanded="false">The sampled slope sum</button>
+<div class="eq-line eq-active" data-eqline="0">\(\displaystyle \tilde{G}_L = \sum_{i \in \htmlStyle{color:#1f618d}{A_L}} \htmlStyle{color:#c0392b}{g_i} + \frac{1 - \htmlStyle{color:#1f618d}{a}}{\htmlStyle{color:#a04000}{b}} \sum_{i \in \htmlStyle{color:#a04000}{S_L}} \htmlStyle{color:#c0392b}{g_i}\)</div>
+<div class="eq-drop-body">
+<div class="eq-why-part" id="lgbEqGoss-0-intuition" data-eqline="0" data-part="intuition">Most windows are already fit and carry tiny slopes, so LightGBM keeps the large-slope windows and samples the rest. The sample is scaled up so it still stands in for the windows that were dropped.</div>
+<div class="eq-why-part" id="lgbEqGoss-0-mathematics" data-eqline="0" data-part="mathematics">The estimated slope sum for the left side is <var>\(\tilde{G}_L\)</var> where the tilde marks an estimate from a sample and the subscript names the left side of the split. The kept large-slope windows sent left form the set <var>\(A_L\)</var> and their slopes <var>\(g_i\)</var> enter at full weight. The kept share of all windows is <var>\(a\)</var> and the sampled share of all windows is <var>\(b\)</var> here. The sampled windows sent left form the set <var>\(S_L\)</var> drawn at random from the windows outside the kept set. The weight on the sampled sum is the set-aside share over the sampled share, written with <var>\(a\)</var> and <var>\(b\)</var> in the fraction. The curvature sum gets the same weight and gives the estimated curvature sum for the left side, and the right side is built the same way. The library defaults keep a share of one fifth as large-slope windows and sample one tenth of all windows from the rest. Read together, the estimated left slope sum equals the kept left slopes plus the weighted sampled left slopes.</div>
+<div class="eq-why-part" id="lgbEqGoss-0-example" data-eqline="0" data-part="example">Late in training most activity windows are called correctly and their slopes are tiny. Keeping the few badly wrong windows and sampling the rest gives nearly the same split gain for a fraction of the work.</div>
+</div></div>
+<div class="eq-why eq-active eq-sum">So the sampling spends its work on the windows with large slopes, where the gain is decided, and one weight keeps the sampled sums standing in for the whole set.</div>
+</div>
+
+   <h3 id="efb"><span class="secnum">6.4</span> Bundling sparse features</h3>
+
+   <p>LightGBM <strong>exclusive feature bundling</strong> merges features that are rarely nonzero at the same time into one column with offset bins, so there are fewer features to scan. One-hot columns are the classic case, where a category becomes one yes-or-no column per value and each row lights exactly one of them.</p>
+
+   <figure class="figure mtd-fig" id="xgb-efb"><!-- @include figures/05-fig-5.svg --><figcaption class="caption"><span class="fignum">Figure 7.</span> Two columns never nonzero on the same row merge into one; the second&#8217;s values get their own bin range <span class="pmk">1</span> here.</figcaption></figure>
+<div class="fig-drop" id="xgb-efb-drop"><button type="button" class="fig-drop-head" aria-expanded="false">What bundling shows</button><div class="fig-drop-body"><div class="eq-why-part" data-part="intuition">Two sparse columns that are never nonzero on the same row can share one column. Their values are kept apart by giving the second column its own range of bins.</div>
+<div class="eq-why-part" data-part="mathematics">Marker one sits on the merged bundle column. The low bins hold the values of the first feature and the high bins hold the shifted values of the second feature, so a split on the bundle can still separate them. The drawing is a schematic of two sparse columns and carries no measured values.</div>
+<div class="eq-why-part" data-part="example">One-hot columns for a city name are the classic case. Each row lights exactly one city, so many city columns bundle into one.</div></div></div>
+
+   <h3 id="leaf-wise"><span class="secnum">6.5</span> Leaf-wise growth</h3>
+
+   <p>LightGBM grows next the leaf whose best split has the largest gain, anywhere in the tree. That is leaf-wise growth, and on small data it can overfit, which a depth cap limits. XGBoost default grows level by level, finishing one depth before the next, and its grow policy setting also offers a leaf-wise option called lossguide. Column subsampling, offering each split a random subset of features, is a separate guard taught with the price tool above.</p>
+
+   <figure class="figure mtd-fig" id="xgb-growth"><!-- @include figures/06-fig-6.svg --><figcaption class="caption"><span class="fignum">Figure 8.</span> Level by level <span class="pmk">1</span> keeps the tree balanced; leaf-wise <span class="pmk">2</span> splits the most promising leaf, so the tree grows lopsided.</figcaption></figure>
+<div class="fig-drop" id="xgb-growth-drop"><button type="button" class="fig-drop-head" aria-expanded="false">What the growth shapes show</button><div class="fig-drop-body"><div class="eq-why-part" data-part="intuition">Level by level growth keeps the tree balanced. Leaf-wise growth always splits the most promising leaf, so the same leaf count gives a deeper and more lopsided tree.</div>
+<div class="eq-why-part" data-part="mathematics">Marker one sits on the level by level tree, which splits every leaf of a level before going deeper. Marker two sits on the leaf-wise tree, which keeps splitting the leaf with the largest gain wherever it sits. Both drawn trees have the same number of leaves and the drawing is a schematic with no measured gains.</div>
+<div class="eq-why-part" data-part="example">On large data the leaf-wise tree reaches a given loss with fewer leaves. On small data it can chase one branch too far, which a depth cap prevents.</div></div></div>
+
+   

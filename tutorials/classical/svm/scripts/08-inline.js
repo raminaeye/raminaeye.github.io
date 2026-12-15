@@ -1,0 +1,2 @@
+/* phone layout: the walkthrough equation card sits last in its tool, after the readout */
+(function(){var mq=window.matchMedia('(max-width:760px)');var eq=document.getElementById('walkDemoEq'),tool=document.getElementById('walkDemo');if(!eq||!tool)return;var home=eq.parentNode,nxt=eq.nextSibling;function place(){if(mq.matches){if(eq.parentNode!==tool)tool.appendChild(eq);}else if(eq.parentNode!==home){home.insertBefore(eq,nxt);}}place();if(mq.addEventListener)mq.addEventListener('change',place);else mq.addListener(place);})();

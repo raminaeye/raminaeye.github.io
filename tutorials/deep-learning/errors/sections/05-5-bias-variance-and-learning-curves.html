@@ -1,0 +1,79 @@
+<h2 id="bias-variance"><span class="secnum">5</span> Bias, variance and learning curves</h2>
+    <p>Approximation and estimation error trade off: the <strong>bias-variance trade-off</strong>. <strong>Bias</strong> is the error of a model too simple for the data, the same on any sample; <strong>variance</strong> is the error of a flexible model that fits its sample's noise, so a new sample gives a new model.</p>
+    <figure class="diagram" id="errBiasVar">
+      <!-- @include figures/03-fig-3.svg -->
+      <p class="caption"><span class="fignum">Figure 3.</span> Toy curves; <span style="color:#2471a3;font-weight:600">bias</span> falls, <span style="color:#a04000;font-weight:600">variance</span> rises, and marker 1 is the lowest <span style="color:#c0392b;font-weight:600">test error</span>.</p>
+    </figure>
+    <p>To find the largest part on a real model, measure error against model capacity (how much the model can represent) and against training-set size.</p>
+    <figure class="diagram" id="errDiagram2">
+      <!-- @include figures/04-fig-4.svg -->
+      <p class="caption"><span class="fignum">Figure 4.</span> Each curve shape points to the largest error; the fix follows the arrow.</p>
+    </figure>
+        <div class="demo" id="bvToy">
+      <div class="demo-controls">
+        <div class="bv-ctl"><label for="capSlider">Model capacity: <span id="capVal">20</span></label>
+        <input type="range" id="capSlider" min="1" max="100" value="20" step="1"></div>
+        <div class="bv-ctl"><label for="dataSlider">Dataset size: <span id="dataVal">30</span></label>
+        <input type="range" id="dataSlider" min="1" max="100" value="30" step="1"></div>
+        <button type="button" class="bv-btn" id="bvPlay">Play</button>
+        <button type="button" class="bv-btn" id="bvReset">Reset</button>
+      </div>
+      <div class="canvas-wrap">
+        <canvas id="bvCanvas" role="img" aria-label="Train and test error against model capacity, at the chosen dataset size"></canvas>
+      </div>
+      <div class="canvas-wrap">
+        <canvas id="bvCanvas2" role="img" aria-label="Train and test error against dataset size, at the chosen model capacity"></canvas>
+      </div>
+      <p class="caption"><span class="fignum">Figure 5.</span> Toy curves; more data lowers <span style="color:#c0392b;font-weight:600">test error</span> and moves its minimum (the dot) right.</p>
+      <p class="demo-stats" id="bvStats"></p>
+            
+    </div>
+    
+
+    <p>Both curves are drawn after training, never inside the loop: each point is one full training run per cross-validation fold (one slice of the data held out for testing while the rest trains), so the capacity curve trains each depth on every fold.</p>
+    <p><code>validation_curve</code> trains the decision tree <code>clf</code> on the noisy two-moons points at each <code>max_depth</code> and returns accuracy per depth and fold.</p>
+<pre class="cs" data-cs="3-6,7-9,10-12,13-14"><code class="language-python">import sklearn.model_selection
+from sklearn import datasets, tree
+moons = datasets.make_moons
+X, y = moons(300, noise=0.25,
+             random_state=0)
+dt = tree.DecisionTreeClassifier
+clf = dt()
+depths = [1, 2, 3, 5, 8, None]
+grid = dict(param_range=depths)
+grid["param_name"] = "max_depth"
+ms = sklearn.model_selection
+vc = ms.validation_curve
+tr, te = vc(clf, X, y, **grid)
+tr_err = 1 - tr.mean(axis=1)
+te_err = 1 - te.mean(axis=1)</code></pre>
+<ol class="cs-notes">
+  <li><span class="cs-n">1</span>Data and a decision tree.</li>
+  <li><span class="cs-n">2</span>Depths to try, the capacity setting.</li>
+  <li><span class="cs-n">3</span>Five-fold scores at every depth.</li>
+  <li><span class="cs-n">4</span>Accuracy to error, the capacity curve.</li>
+</ol>
+    <p>For the data curve, <code>learning_curve</code> retrains <code>clf</code> at its default five sizes, 10 to 100 percent of each training fold.</p>
+<pre class="cs" data-cs="1-2,4"><code class="language-python">lc = ms.learning_curve
+n, _, te_d = lc(clf, X, y)
+# test error at each size n
+err_d = 1 - te_d.mean(axis=1)</code></pre>
+<ol class="cs-notes">
+  <li><span class="cs-n">1</span>Five training sizes.</li>
+  <li><span class="cs-n">2</span>Test accuracy to error, the data curve.</li>
+</ol>
+
+    <p>The irreducible-error check passes only when the last capacity step, the last data step and the train-to-test gap all stay under <code>tol</code>, so it tests that the curves stopped falling, not that they are small; a smaller <code>tol</code> demands flatter curves.</p>
+<pre class="cs" data-cs="1,3-5,6-7"><code class="language-python">tol = 0.01  # a small share
+# each curve's last drop
+d_cap = -np.diff(tr_err)[-1]
+d_data = -np.diff(err_d)[-1]
+gap = te_err[-1] - tr_err[-1]
+worst = max(d_cap, d_data, gap)
+at_floor = worst &lt; tol</code></pre>
+<ol class="cs-notes">
+  <li><span class="cs-n">1</span>Tolerance: how flat the curves must be.</li>
+  <li><span class="cs-n">2</span>Last drop of each curve, and the gap.</li>
+  <li><span class="cs-n">3</span>Irreducible only if all three are under it.</li>
+</ol>
+    

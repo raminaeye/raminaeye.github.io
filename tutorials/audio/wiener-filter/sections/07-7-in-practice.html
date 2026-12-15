@@ -1,0 +1,56 @@
+<h2 id="practice"><span class="secnum">7</span> In practice</h2>
+<table class="aud-table runs-table" style="width:100%;table-layout:fixed;overflow-wrap:break-word" aria-label="How often each step runs"><thead><tr><th>Step</th><th>How often, on what data</th><th>State it keeps</th><th>Cost</th></tr></thead><tbody><tr><td data-label="Step">Noise estimate</td><td data-label="How often, on what data">as in spectral subtraction, on noise-only frames</td><td data-label="State it keeps">the noise PSD per bin</td><td data-label="Cost">one mean per bin</td></tr><tr><td data-label="Step">SNR guess, decision-directed</td><td data-label="How often, on what data">once per frame and bin, on this frame and the last clean estimate</td><td data-label="State it keeps">the previous frame&#8217;s clean estimate</td><td data-label="Cost">a few multiplies per bin</td></tr><tr><td data-label="Step">Wiener gain</td><td data-label="How often, on what data">once per frame and bin, on the SNR guess</td><td data-label="State it keeps">none beyond the SNR guess</td><td data-label="Cost">one divide per bin, plus the STFT</td></tr><tr><td data-label="Step">Wiener deconvolution</td><td data-label="How often, on what data">once per recording, offline, on the whole recording</td><td data-label="State it keeps">none</td><td data-label="Cost">two FFTs of the recording length, one multiply per bin, one inverse FFT</td></tr></tbody></table>
+<p class="caption">Rates, state and cost come from the sources in References.</p>
+<p>The Wiener gain with the one-frame SNR guess, on the toy recording from Spectral Subtraction for Denoising.</p>
+<pre class="cs" data-cs="4,5,6,7,8-9"><code class="language-python">import numpy as np
+import librosa
+
+def wiener_gain(y, Y, p_d, hop, xi_min):
+    gamma = np.abs(Y) ** 2 / p_d
+    xi = np.maximum(gamma - 1, xi_min)   # floored
+    G = xi / (1 + xi)
+    s_hat = librosa.istft(G * Y, hop_length=hop, length=len(y))
+    return s_hat</code></pre>
+<ol class="cs-notes">
+  <li><span class="cs-n">1</span>The toy recording and noise estimate arrive as arguments, from the subtraction page.</li>
+  <li><span class="cs-n">2</span><var>\(\gamma\)</var> for every bin and frame (eq card in <a href="#compare">Section 4</a>, line 1).</li>
+  <li><span class="cs-n">3</span>The one-frame guess <var>\(\hat{\xi}\)</var>, line 2 of the eq card in <a href="#compare">Section 4</a>, floored so no bin's guess drops to zero.</li>
+  <li><span class="cs-n">4</span>The Wiener gain (eq card in <a href="#gain">Section 1</a>, line 3).</li>
+  <li><span class="cs-n">5</span>Applies the gain and rebuilds the audio (marker 6 in <a href="#fig-w-map">Figure 1</a>).</li>
+</ol>
+<p>The decision-directed guess as a function that runs one frame at a time, with a smoothing weight.</p>
+<pre class="cs" data-cs="3,4-5,6,7,8,9,10,11-12"><code class="language-python">import numpy as np
+
+def dd_wiener(Y, P_D, A, XI_MIN):
+    S_hat = np.zeros_like(Y)
+    prev = np.zeros(Y.shape[0])                      # last frame's cleaned power
+    for m in range(Y.shape[1]):
+        gamma = np.abs(Y[:, m]) ** 2 / P_D
+        xi = A * prev / P_D + (1 - A) * np.maximum(gamma - 1, 0)
+        xi = np.maximum(xi, XI_MIN)
+        G = xi / (1 + xi)
+        S_hat[:, m] = G * Y[:, m]
+        prev = np.abs(S_hat[:, m]) ** 2
+    return S_hat</code></pre>
+<ol class="cs-notes">
+  <li><span class="cs-n">1</span>The smoothing weight <var>\(a\)</var> and the floor on <var>\(\hat{\xi}\)</var>.</li>
+  <li><span class="cs-n">2</span>The output and last frame&#8217;s cleaned power, which starts at zero.</li>
+  <li><span class="cs-n">3</span>One frame at a time, because each guess needs the frame before.</li>
+  <li><span class="cs-n">4</span><var>\(\gamma\)</var> for this frame.</li>
+  <li><span class="cs-n">5</span>The decision-directed guess, both lines of the eq card in <a href="#smooth">Section 5</a>.</li>
+  <li><span class="cs-n">6</span>The floor on <var>\(\hat{\xi}\)</var>.</li>
+  <li><span class="cs-n">7</span>The Wiener gain from the guess.</li>
+  <li><span class="cs-n">8</span>Applies the gain and keeps this frame&#8217;s cleaned power for the next frame.</li>
+</ol>
+<p>The <code>dd_wiener</code> function, run on the toy recording of the first code block.</p>
+<pre class="cs" data-cs="2,3"><code class="language-python"># Y, P_D, HOP and y come from the first code block
+S_hat = dd_wiener(Y, P_D[:, 0])                      # one noise value per bin
+s_hat = librosa.istft(S_hat, hop_length=HOP, length=len(y))</code></pre>
+<ol class="cs-notes">
+  <li><span class="cs-n">1</span>The decision-directed guess from <code>dd_wiener</code>, with <var>\(P_{D}\)</var> as one value per bin.</li>
+  <li><span class="cs-n">2</span>Rebuilds the audio by inverse STFT.</li>
+</ol>
+<table class="aud-table knob-table" style="width:100%;table-layout:fixed;overflow-wrap:break-word" aria-label="What each setting does"><thead><tr><th>Knob, where it enters</th><th>Raise it</th><th>Lower it</th><th>Default</th></tr></thead><tbody><tr><td data-label="Knob, where it enters">Smoothing <var>\(a\)</var>, the weight on last frame in the decision-directed card</td><td data-label="Raise it">Steadier <var>\(\hat{\xi}\)</var> and less musical noise, but onsets lag, so the first frames of a syllable come out quieter; <var>\(a = 1\)</var> never updates</td><td data-label="Lower it">Follows the one-frame guess; <var>\(a = 0\)</var> is that guess</td><td data-label="Default">No standard value; see <a href="#references">References</a></td></tr><tr><td data-label="Knob, where it enters">Floor on <var>\(\hat{\xi}\)</var>, the lowest SNR guess allowed (<code>XI_MIN</code>)</td><td data-label="Raise it">Fewer holes and less musical noise, more noise left everywhere, since no bin&#8217;s gain can drop below the one the floor gives</td><td data-label="Lower it">Deeper gaps; with no floor a bin&#8217;s gain is 0 whenever its guess is 0, as the one-frame guess is for <var>\(\gamma \le 1\)</var></td><td data-label="Default">No standard value; <code>logmmse.m</code> uses <var>\(-25\)</var>&nbsp;dB, the code here uses its own floor</td></tr></tbody></table>
+<p><code>librosa</code> documents the inverse at <a href="https://librosa.org/doc/0.11.0/generated/librosa.istft.html"><code>librosa.istft</code></a>.</p>
+<h3 id="gotchas"><span class="secnum">7.1</span> Gotchas</h3>
+<ul><li>Learn the noise only from true pauses; a noise estimate that holds speech turns the speech itself down.</li><li>Measure <var>\(P_{D}\)</var> with the same window and hop as the noisy STFT; a different window scales <var>\(P_{D}\)</var>, so every <var>\(\gamma\)</var> and every gain shifts.</li></ul>

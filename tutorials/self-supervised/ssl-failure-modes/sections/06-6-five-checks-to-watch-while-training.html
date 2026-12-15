@@ -1,0 +1,120 @@
+<h2 id="what-i-watch"><span class="secnum">6</span> Five checks to watch while training</h2>
+  <span id="loss-drops-too-fast"></span>
+  <p>Five cheap checks catch these failures early. Run them during training on a held-out batch, with forward passes only and no gradient updates. The k-NN check also needs a bank of labeled training embeddings to vote from. MoCo plots k-NN accuracy through training, and no fixed interval is set, so check often enough to see a check turn.</p>
+
+  <p>Spread is the mean standard deviation of each embedding number. It assumes unit embeddings, each scaled to length 1: then the total variance across all <var>\(d\)</var> numbers is at most 1, so when the variance is shared evenly each number has standard deviation near <var>\(\frac{1}{\sqrt{d}}\)</var>. <strong>Effective rank</strong> turns the singular values into shares of the total spread and counts how many directions carry it, from 1 for one direction to <var>\(d\)</var> for all directions equally. <strong>Alignment</strong> is how close positive pairs sit, and <strong>uniformity</strong> is how evenly embeddings spread. Wang and Isola define both for unit embeddings, with the exponent <var>\(\alpha = 2\)</var> and the scale <var>\(t = 2\)</var>.</p>
+
+  <div class="eq-card" id="fmAlignEq">
+<div class="eq-what">Alignment scores positive pairs, and uniformity scores all pairs, for unit embeddings.</div>
+<div class="eq-line eq-active" data-eqline="0">\(\displaystyle \htmlStyle{color:#117a65}{L_{\mathrm{align}}} = \mathbb{E}\,\lVert \htmlStyle{color:#1f618d}{z} - \htmlStyle{color:#7d3c98}{z^{+}} \rVert^{\htmlStyle{color:#a3520f}{\alpha}}\)</div>
+<div class="eq-line eq-active" data-eqline="1">\(\displaystyle \htmlStyle{color:#117a65}{L_{\mathrm{uniform}}} = \log \mathbb{E}\,e^{-\htmlStyle{color:#a3520f}{t}\,\lVert \htmlStyle{color:#1f618d}{z} - \htmlStyle{color:#7d3c98}{z'} \rVert^{2}}\)</div>
+<div class="eq-why-part eq-active" data-part="intuition">The idea is to charge a positive pair for its distance, so close pairs cost little.</div>
+<div class="eq-why-part eq-active" data-part="mathematics"><var>\(z\)</var> and <var>\(z^{+}\)</var> are two views of one image, and the double bars give their distance. The exponent <var>\(\alpha\)</var> is 2, so the charge is the squared distance, and the expectation <var>\(\mathbb{E}\)</var> averages it over positive&nbsp;pairs.</div>
+<div class="eq-why-part eq-active" data-part="example">Take two crops of one dog photo sitting close together: alignment is low.</div>
+<div class="eq-why-part eq-active" data-part="intuition">The idea is to reward even spread, because close pairs score highest inside the average.</div>
+<div class="eq-why-part eq-active" data-part="mathematics"><var>\(z\)</var> and <var>\(z'\)</var> are embeddings of two random images. The exponential falls as squared distance grows, with scale <var>\(t\)</var> set to 2, so the closest pairs dominate the average. The logarithm keeps the score at or below zero, and lower means more&nbsp;even.</div>
+<div class="eq-why-part eq-active" data-part="example">Take embeddings bunched in one corner: uniformity stays high until they spread out.</div>
+</div>
+
+  <figure class="figure mtd-fig" id="fig-11">
+    <div class="fm-watch" aria-label="Five training checks with a healthy and a broken curve each">
+      <div class="fm-wrow fm-whead"><span>Check over training</span><span class="fm-ok">healthy</span><span class="fm-bad">broken</span></div>
+      <div class="fm-wrow"><span>Spread (mean standard deviation per number), near <var>\(\frac{1}{\sqrt{d}}\)</var></span>
+        <!-- @include figures/10-fig-10.svg -->
+        <!-- @include figures/11-fig-11.svg --></div>
+      <div class="fm-wrow"><span>Effective rank (directions in use), far from 1</span>
+        <!-- @include figures/12-fig-12.svg -->
+        <!-- @include figures/13-fig-13.svg --></div>
+      <div class="fm-wrow"><span>Alignment (positive-pair distance), low but above 0</span>
+        <!-- @include figures/14-fig-14.svg -->
+        <!-- @include figures/15-fig-15.svg --></div>
+      <div class="fm-wrow"><span>Uniformity loss, never above 0, lower is more even</span>
+        <!-- @include figures/16-fig-16.svg -->
+        <!-- @include figures/17-fig-17.svg --></div>
+      <div class="fm-wrow"><span>k-NN accuracy, rising</span>
+        <!-- @include figures/18-fig-18.svg -->
+        <!-- @include figures/19-fig-19.svg --></div>
+    </div>
+    <figcaption class="caption"><span class="fignum">Figure 11.</span> Sketched shapes over training. A collapsed run still reaches the lowest&nbsp;loss.</figcaption>
+  </figure>
+
+<p>The first snippet checks spread and effective rank on toy embeddings that stand in for one held-out batch. One direction is unused, so spread sits below the even-share value for four numbers and effective rank sits below four.</p>
+<pre class="cs" data-cs="1-3,4-8,9-17"><code class="language-python">import torch
+import torch.nn.functional as F
+
+raw = torch.tensor([[1., 0, 0, 0],
+                    [0, 1., 0, 0],
+                    [0, 0, 1., 0],
+                    [1., 1, 1, 1]])
+Z = F.normalize(raw, dim=1)
+spread = Z.std(dim=0, correction=0)
+spread = spread.mean()
+lam = torch.linalg.svdvals(
+    torch.cov(Z.T, correction=0))
+shares = lam / lam.sum()
+eff_rank = torch.special.entr(
+    shares).sum().exp()
+print(round(spread.item(), 3),
+      round(eff_rank.item(), 3))</code></pre>
+<ol class="cs-notes">
+  <li><span class="cs-n">1</span>PyTorch and its functional module, which holds the normalization that scales each embedding to unit length.</li>
+  <li><span class="cs-n">2</span>Toy embeddings for four images, standing in for a held-out batch, scaled to unit rows.</li>
+  <li><span class="cs-n">3</span>Spread per number, averaged, with correction 0 dividing by the batch size. The covariance divides by the batch size too, its singular values become shares of the total spread, and effective rank counts the directions carrying it. The printed spread and effective rank are 0.365 and 2.625.</li>
+</ol>
+  <div class="output"><span class="label">Output:</span><br>0.365 2.625</div>
+
+  <p>The second checks alignment and uniformity on toy positive pairs. Both numbers fall as training works, and uniformity never rises above zero.</p>
+<pre class="cs" data-cs="1-3,4-10,11-17"><code class="language-python">import torch
+import torch.nn.functional as F
+
+ALPHA, UNIF_T = 2, 2
+z1 = F.normalize(torch.tensor(
+    [[1., 0], [0, 1.], [-1., 0],
+     [0, -1.]]), dim=1)
+z2 = F.normalize(torch.tensor(
+    [[4., 1], [-1., 4], [-4., -1],
+     [1., -4]]), dim=1)
+align = (z1 - z2).norm(dim=1)
+align = align.pow(ALPHA).mean()
+sq = torch.pdist(z1).pow(2)
+uniform = torch.exp(
+    -UNIF_T * sq).mean().log()
+print(round(align.item(), 3),
+      round(uniform.item(), 3))</code></pre>
+<ol class="cs-notes">
+  <li><span class="cs-n">1</span>PyTorch and its functional module, which holds the normalization that scales each embedding to unit length.</li>
+  <li><span class="cs-n">2</span>The exponent and scale are set to 2 and 2, the values Wang and Isola use. Toy positive pairs stand in for two views of each image, scaled to unit rows.</li>
+  <li><span class="cs-n">3</span>Alignment is the mean squared distance between positive pairs, because the exponent is 2. Uniformity scores every pair of different images, with the closest pairs scoring most, and its logarithm stays at or below zero. The printed alignment and uniformity are 0.06 and -4.396.</li>
+</ol>
+  <div class="output"><span class="label">Output:</span><br>0.06 -4.396</div>
+
+<p>The third is <a href="knn.html#how">k-NN accuracy</a>, a majority vote of the nearest labeled training embeddings. The bank, its labels and the queries are toy stand-ins for labeled training embeddings and held-out&nbsp;queries.</p>
+<pre class="cs" data-cs="1-3,4-11,12-18"><code class="language-python">import torch
+import torch.nn.functional as F
+
+bank = F.normalize(torch.tensor(
+    [[1., 0], [4., 1], [0, 1.],
+     [-1., 4], [-1., 0],
+     [0, -1.]]), dim=1)
+train_y = torch.tensor(
+    [0, 0, 1, 1, 0, 1])
+query = F.normalize(torch.tensor(
+    [[1., 0], [0, 1.]]), dim=1)
+val_y = torch.tensor([0, 1])
+sim = query @ bank.T
+top = sim.topk(3, dim=1)
+pred = train_y[top.indices]
+pred = pred.mode(dim=1).values
+knn_acc = (pred == val_y)
+knn_acc = knn_acc.float().mean()
+print(round(knn_acc.item(), 3))</code></pre>
+<ol class="cs-notes">
+  <li><span class="cs-n">1</span>PyTorch and its functional module, which holds the normalization that scales each embedding to unit length.</li>
+  <li><span class="cs-n">2</span>A toy bank of labeled training embeddings and toy queries to classify, all scaled to unit rows, so their dot products are cosine similarities.</li>
+  <li><span class="cs-n">3</span>Each query takes its three nearest bank embeddings and their majority label as its prediction. More neighbors give a smoother but blurrier vote, and at one neighbor a single noisy neighbor decides. The printed accuracy is 1.0, because both toy queries are classified correctly.</li>
+</ol>
+  <div class="output"><span class="label">Output:</span><br>1.0</div>
+
+  <p><a href="kd.html">Knowledge Distillation</a>, a trained encoder teaching a smaller student, is a related tutorial.</p>
+
+  

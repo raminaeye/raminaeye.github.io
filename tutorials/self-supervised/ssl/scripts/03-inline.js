@@ -1,0 +1,4 @@
+/* P70: canvas labels with {var} parts in the math face (VAR-STYLE.md) */
+function vParts(c, s){ var base = c.font, m = /(\d+(?:\.\d+)?)px/.exec(base), vf = 'italic ' + (m ? m[1] : '15') + "px Georgia, 'Times New Roman', serif"; return s.split(/\{([^}]*)\}/).map(function(t, i){ return {t: t, f: i % 2 ? vf : base}; }).filter(function(o){ return o.t; }); }
+function vWidth(c, s){ var base = c.font, w = 0; vParts(c, s).forEach(function(o){ c.font = o.f; w += c.measureText(o.t).width; }); c.font = base; return w; }
+function vText(c, s, x, y){ var base = c.font, al = c.textAlign, w = vWidth(c, s), x0 = al === 'center' ? x - w / 2 : (al === 'right' || al === 'end') ? x - w : x; c.textAlign = 'left'; vParts(c, s).forEach(function(o){ c.font = o.f; c.fillText(o.t, x0, y); x0 += c.measureText(o.t).width; }); c.textAlign = al; c.font = base; }

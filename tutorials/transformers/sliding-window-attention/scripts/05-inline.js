@@ -1,0 +1,38 @@
+
+(function () {
+  var svg = document.getElementById('swReachSvg'); if (!svg) return;
+  var NS = 'http://www.w3.org/2000/svg';
+  var Ws = document.getElementById('swW'), Ks = document.getElementById('swK'), read = document.getElementById('swReachRead');
+  var N = 44, x0 = 10, tw = 340 / N;
+  function el(t, a, txt) { var e = document.createElementNS(NS, t); for (var k in a) e.setAttribute(k, a[k]); if (txt) e.textContent = txt; svg.appendChild(e); return e; }
+  function draw() {
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    var w = +Ws.value, k = +Ks.value, rowH = 24, top = 30, newest = N - 1;
+    el('text', { x: 4, y: 16, style: 'font-size:14px;font-weight:700;fill:#1f618d' }, 'layers, top first');
+    var start = newest, reachedStart = false;
+    for (var r = 0; r < k; r++) {
+      var y = top + r * rowH;
+      el('rect', { x: x0, y: y, width: 340, height: rowH - 6, rx: 3, style: 'fill:#f8f9f9;stroke:#e5e8e8' });
+      var a = Math.max(0, start - (w - 1));
+      el('rect', { x: x0 + a * tw, y: y, width: (start - a + 1) * tw, height: rowH - 6, rx: 3, class: 'tc-flash', style: 'fill:#a3e4d7;stroke:#117a7a;stroke-width:1.5px' });
+      if (r < k - 1 || true) el('line', { x1: x0 + a * tw + tw / 2, y1: y + rowH - 6, x2: x0 + a * tw + tw / 2, y2: y + rowH, style: 'stroke:#117a7a;stroke-width:1.5px' });
+      if (a === 0) reachedStart = true;
+      start = a;
+    }
+    var yi = top + 6 * rowH + 18;
+    el('text', { x: 4, y: yi - 8, style: 'font-size:14px;font-weight:700' }, 'input tokens');
+    for (var i = 0; i < N; i++) el('rect', { x: x0 + i * tw, y: yi, width: tw - 1, height: 16, style: 'fill:' + (i >= start ? '#117a7a' : '#eaecee') });
+    el('rect', { x: x0 + newest * tw - 1, y: yi - 2, width: tw + 1, height: 20, style: 'fill:none;stroke:#7d3c98;stroke-width:2px' });
+    el('text', { x: x0 + 340, y: yi - 8, 'text-anchor': 'end', style: 'font-size:14px;fill:#7d3c98' }, 'newest token');
+    var one = Math.max(0, newest - (w - 1));
+    el('path', { d: 'M' + (x0 + one * tw) + ' ' + (yi + 22) + ' l0 6 L' + (x0 + 340) + ' ' + (yi + 28), style: 'fill:none;stroke:#566573;stroke-width:1.2px;stroke-dasharray:3 2' });
+    el('text', { x: x0, y: yi + 32, style: 'font-size:14px;fill:#566573' }, 'dashed: one window');
+    var msg;
+    if (reachedStart) msg = '<strong>Reaches the start of the text.</strong> The stacked windows cover every input token.';
+    else if (k === 1) msg = '<strong>One layer reaches one window back.</strong> Add layers to step further.';
+    else msg = '<strong>Reaches several windows back.</strong> Each layer\'s window starts where the one above it ended.';
+    read.innerHTML = msg;
+  }
+  Ws.addEventListener('input', draw); Ks.addEventListener('input', draw);
+  draw();
+})();

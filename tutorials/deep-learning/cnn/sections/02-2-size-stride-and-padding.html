@@ -1,0 +1,53 @@
+<h2 id="mechanics"><span class="secnum">2</span> Size, stride and padding</h2>
+    <p>
+        Three hyperparameters set how large the output map is, by deciding how many positions the kernel visits. The <strong>kernel size</strong> <var>\(k\)</var> is the patch it sees. The <strong>stride</strong> <var>\(s\)</var> is how far it moves each step. The <strong>padding</strong> <var>\(p\)</var> is how many zeros go around the input. Valid padding adds none, and same padding adds enough to keep the output as large as the input.
+    </p>
+    <ul>
+        <li>Raising <var>\(k\)</var> sees a larger patch but costs <var>\(k^2\)</var> weights per channel pair and shrinks the output; <var>\(k = 1\)</var> sees one pixel, and <var>\(k = n\)</var> leaves one output, like a dense layer. Most modern CNNs use 3.</li>
+        <li>Raising <var>\(s\)</var> divides the output side by about <var>\(s\)</var> and the compute by about <var>\(s\)</var>&#178;; an <var>\(s\)</var> larger than <var>\(k\)</var> skips pixels entirely. PyTorch&#8217;s default is 1.</li>
+        <li>Raising <var>\(p\)</var> gives size back: <var>\(p = 0\)</var> loses <var>\(k - 1\)</var> pixels per layer, and <var>\(p = (k - 1)/2\)</var> keeps the size for odd <var>\(k\)</var>. PyTorch&#8217;s default is 0.</li>
+    </ul>
+    <h3 id="output-size"><span class="secnum">2.1</span> Output size</h3>
+    <div class="eq-card" id="cnnOutEq">
+            <div class="eq-what">The output size counts the kernel placements that fit along the padded input.</div>
+            <div class="eq-line eq-active" data-eqline="0">\(\displaystyle \htmlClass{eqt}{\htmlData{k=v}{\htmlStyle{color:#0030a0}{\text{out}}}} = \lfloor \frac{\htmlClass{eqt}{\htmlData{k=v}{\htmlStyle{color:#5d6d7e}{n}}} - \htmlClass{eqt}{\htmlData{k=v}{\htmlStyle{color:var(--sym-kernel)}{k}}} + 2\htmlClass{eqt}{\htmlData{k=v}{\htmlStyle{color:#a04000}{p}}}}{\htmlClass{eqt}{\htmlData{k=v}{\htmlStyle{color:#a04000}{s}}}}\rfloor + 1\)</div>
+            <div class="eq-why eq-active" data-eqline="0">The output size counts the places the kernel can sit. The padded input is <var>\(n + 2p\)</var> wide, a kernel of size <var>\(k\)</var> leaves <var>\(n - k + 2p\)</var> pixels of room to slide, and dividing that room by the stride <var>\(s\)</var> counts the steps. &#8970; &#8971; rounds down because a step that would hang off the edge is dropped, and the + 1 counts the first placement. A larger kernel or stride shrinks the output; padding gives size back.</div>
+        </div>
+
+    <p>
+        The NumPy convolution from earlier, with stride and padding added, computes the output size as floor((input + 2 padding - kernel) / stride) + 1 on each side.
+    </p>
+    <pre class="cs" data-cs="4-5,6-9,10-13"><code class="language-python">import numpy as np
+
+def conv2d(x, K, s=1, p=0):
+    x = np.pad(x, p)
+    # x: [n, n] with its border
+    n, k = len(x), len(K)
+    out = (n - k) // s + 1
+    z = np.zeros((out, out))
+    cells = np.ndindex(out, out)
+    for i, j in cells:
+        r, c = i * s, j * s
+        patch = x[r:r+k, c:c+k]
+        z[i, j] = np.sum(patch*K)
+    return z
+</code></pre>
+    <ol class="cs-notes">
+        <li><span class="cs-n">1</span>Adds <var>\(p\)</var> zeros around every edge.</li>
+        <li><span class="cs-n">2</span>Sets the output size with floor((input + 2 padding - kernel) / stride) + 1 on each side.</li>
+        <li><span class="cs-n">3</span>Starts each patch <var>\(s\)</var> pixels after the last one, then scores it as before.</li>
+    </ol>
+    <h3 id="conv-cost"><span class="secnum">2.2</span> Compute and memory cost</h3>
+    <div class="eq-card" id="cnnCostEq">
+            <div class="eq-what">Multiply-adds for one convolution layer on one image.</div>
+            <div class="eq-line eq-active" data-eqline="0">\(\displaystyle \htmlClass{eqt}{\htmlData{k=v}{\htmlStyle{color:#0030a0}{\text{MACs}}}} = \htmlClass{eqt}{\htmlData{k=v}{\htmlStyle{color:#0030a0}{\text{out}}}}^{2} \cdot \htmlClass{eqt}{\htmlData{k=v}{\htmlStyle{color:#2c3e50}{C}}}_{in} \cdot \htmlClass{eqt}{\htmlData{k=v}{\htmlStyle{color:#a04000}{C}}}_{\text{out}} \cdot \htmlClass{eqt}{\htmlData{k=v}{\htmlStyle{color:var(--sym-kernel)}{k}}}^{2}\)</div>
+            <div class="eq-why eq-active" data-eqline="0">Every one of the <var>\(\text{out}^2\)</var> positions of every one of the <var>\(C_{\text{out}}\)</var> kernels multiplies a <var>\(k\)</var> by <var>\(k\)</var> patch through all <var>\(C_{\text{in}}\)</var> input channels and adds the products. The weights depend only on <var>\(C_{\text{in}} \cdot C_{\text{out}} \cdot k^2\)</var>; the <var>\(\text{out}^2\)</var> factor is why early, large maps dominate the run time. The first convolution layer, 96 kernels of size 11 by 11 over 3 input channels, multiplies every map position by every kernel weight, so its multiply-add count is large, and a stride above one cuts that count, since fewer output positions are computed.</div>
+        </div>
+    <p>
+        Memory follows the maps, not the weights, because training keeps every layer&#8217;s output for the backward pass, so activation memory dwarfs the weights. The full argument list and defaults are in the <a href="https://docs.pytorch.org/docs/2.6/generated/torch.nn.Conv2d.html">PyTorch Conv2d docs</a>.
+    </p>
+    <figure class="figure mtd-fig" id="fig-conv-memory"><!-- @include figures/02-fig-2.svg --><figcaption class="caption"><span class="fignum">Figure 3.</span> For the first layer on one image, the maps hold far more numbers than the weights, about 290 thousand against about 35 thousand, roughly eight to one.</figcaption></figure>
+
+    <hr>
+
+    

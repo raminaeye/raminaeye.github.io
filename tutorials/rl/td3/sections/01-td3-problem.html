@@ -1,0 +1,47 @@
+<section>
+      <h2 id="td3-problem"><span class="secnum">1</span> Why the scoring network rates moves too high</h2>
+      <p>Deep Deterministic Policy Gradient (DDPG) trains one network, the actor, to output a robot arm's turning forces and a second, the critic, to score them, and the scorer often rates some turning forces too high, so the actor follows those errors. On a real arm, a torque the actor picks because its score is too high is a wasted or harmful move.</p>
+      <p>The agent is the learner that picks the moves. A state is the agent's situation right now. A move, or action, is one choice the agent can make in a state. A reward is the number the world hands back after each move, good or bad. On a robot, sensing, moving and scoring repeat many times every second.</p>
+      <p>Twin Delayed DDPG (TD3) is DDPG with three changes that reduce them. Each change tackles one way those errors grow.</p>
+      <p>The running example is the Reacher task from Unity ML-Agents, a toolkit for training agents inside game worlds, as specified in the <a href="#ref-udacity">Udacity Deep Reinforcement Learning Nanodegree, Project 2: Continuous Control</a>: a robot arm with two joints whose actions are four torques. A torque is a turning force a motor applies at a joint. On the Reacher each torque is a number from -1 to 1. Every step the arm senses its state, 33 numbers describing the position, rotation and speed of its parts, and earns 0.1 whenever its hand is inside a moving goal. So the hand must follow the goal as it moves, not just reach it once. The task counts as solved when the arm averages +30 over 100 episodes in a row.</p>
+      <figure id="fig-td3-reacher" class="figure mtd-fig"><!-- @include figures/01-fig-1.svg --><figcaption class="caption"><span class="fignum">Figure 1.</span> The Reacher arm, with two joints, four torques and a moving goal.</figcaption></figure>
+
+      <p>The arm in <a class="xref" href="#fig-td3-reacher">Figure 1</a> stands near a dashed goal circle that moves. One step: the arm reads its 33 numbers, sends four torques, and earns 0.1 when its hand is inside the goal.</p>
+
+      <p>The return is all the reward still to come, with later rewards counted a little less. A move's value <var>\(Q(s,a)\)</var>, also called its score, is the return the agent expects if it makes move <var>\(a\)</var> in state <var>\(s\)</var> and plays on from there. DDPG, which TD3 changes, learns two networks.</p>
+      <p>The deterministic actor <var>\(\mu_\theta\)</var> is a network with weights <var>\(\theta\)</var> that outputs one action every time, with no random draw. The critic <var>\(Q_\phi\)</var> is a network with weights <var>\(\phi\)</var> that scores a state and an action together; its score stands for the return the agent expects. On the Reacher nothing stops the critic from scoring some of the arm's torques too high.</p>
+      <h3><span class="secnum">1.1</span> The actor follows scores that were never real</h3>
+      <div class="method">
+        <p class="m-name">Overestimation</p>
+        <p>Overestimation means the values rise above the return the arm really earns, because the critic's scores carry errors and the actor climbs toward the highest score, following the gradient, the uphill direction, including where the critic is wrong.</p>
+        <p>The actor update follows the gradient up, so it moves toward the highest score.</p>
+        <p>The actor follows scores that were never real, and the critic's estimate sits above the true value and stays there.</p>
+      </div>
+      <figure id="fig-td3-overest" class="figure mtd-fig"><!-- @include figures/02-fig-2.svg --><figcaption class="caption"><span class="fignum">Figure 2.</span> A sketch: the critic's estimate sits above the true value as training goes on.</figcaption></figure>
+
+      <p>In <a class="xref" href="#fig-td3-overest">Figure 2</a>, the critic's estimate sits above the true value over time while the true value stays near its level. It is a sketch, not measured data.</p>
+
+      <h3><span class="secnum">1.2</span> Why Double DQN's fix does not carry over to DDPG</h3>
+      <div class="method">
+        <p class="m-name">The slow copy</p>
+        <p>The critic learns by being pulled toward a target, the number its scores move toward, and that target moves whenever the critic moves, so the critic follows its own changes. A target network is a slow copy of the network being trained, updated a little at a time, that computes the targets.</p>
+        <p>The live network learns while the slow copy stands almost still, so the target holds still while the critic learns.</p>
+        <p>The critic's scores move toward a target that barely moves between updates, instead of following their own changes.</p>
+      </div>
+      <p>The target is the step's reward plus its own score for what comes next, counted a little less. The Deep Q-Network (DQN) scores its moves with one network, its Q-network. DQN had the same problem of a target that moves, and fixed it with a second network.</p>
+      <p>In the value methods, which learn by scoring moves, the critic is the <a href="dqn.html#dqn-target">Q-network</a>, the network that scores a state and a move together.</p>
+      <p>In DDPG both the actor and the critic have a slow copy, marked by a prime on the weights, and the targets are built from those copies. The live networks are the actor and critic being trained, with weights <var>\(\theta\)</var> and <var>\(\phi\)</var>.</p>
+      <p>For value methods, overestimation already has a known fix. Double DQN is a fix for DQN that uses two networks inside the target, with only one live network, the Q-network. Double DQN's target lets the live network pick the next move and the target network score it. Double DQN's fix has a pair version: two actors, two critics, two targets, each actor's torques scored by the other's critic, with no min: the target takes the other critic's score. The min is the clipped double-Q version's addition: it takes the lower of the two scores. TD3 runs the single-actor version: one actor, both critics scoring its torques. TD3 takes the min from the clipped double-Q version, so one high score gets caught.</p>
+      <p>In DDPG the same trick would let the live actor pick the next torques and a slow critic score them. But the live actor chose those torques for their high live-critic scores. The slow critic scores them nearly the same, because the slow copies stay close to the live networks. Pick and score come from nearly the same network, so the score stays too high.</p>
+      <h3><span class="secnum">1.3</span> Errors grow through the target</h3>
+      <div class="method">
+        <p class="m-name">Bootstrapping: errors carry forward</p>
+        <p>Picture three value boxes in a chain, each feeding the next target: a small error in the first box is carried into the second and grows in the third. Bootstrapping means putting the critic's current guess for the next state inside the target.</p>
+        <p>Each target is built from the critic's own next score, so an error at one step is carried into the next.</p>
+        <p>One fix on its own is not enough: a lower score alone would still feed the next target, and a slower actor alone would still follow an inflated critic.</p>
+      </div>
+      <figure id="fig-td3-chain" class="figure mtd-fig"><!-- @include figures/03-fig-3.svg --><figcaption class="caption"><span class="fignum">Figure 3.</span> Each update's target is built from the critic's own scores, so a small error grows from box to box.</figcaption></figure>
+
+      <p>Three value boxes in <a class="xref" href="#fig-td3-chain">Figure 3</a> feed each next target. The error bar under each box grows from box to box: small, carried forward, then grown larger.</p>
+
+    </section>

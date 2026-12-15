@@ -1,0 +1,83 @@
+<h2 id="mobilenetv2"><span class="secnum">3</span> MobileNetV2 inverted residual</h2>
+    <p>
+        MobileNetV2 builds its block from the same split convolution and adds a ResNet-style shortcut around it, so the block adds its input back to its output (<a href="resnet.html">ResNet and Residual Connections</a>).
+    </p>
+    <div class="demo" id="invResStep">
+        <div class="demo-controls">
+            <button type="button" class="toy-btn" id="irPrev">Prev</button>
+            <button type="button" class="toy-btn" id="irNext">Next</button>
+            <span class="walk-dots" role="group" aria-label="Steps">
+                <button type="button" class="walk-dot walk-dot-on" data-s="0" aria-label="Step 1, widen">1</button>
+                <button type="button" class="walk-dot" data-s="1" aria-label="Step 2, depthwise">2</button>
+                <button type="button" class="walk-dot" data-s="2" aria-label="Step 3, project">3</button>
+                <button type="button" class="walk-dot" data-s="3" aria-label="Step 4, shortcut">4</button>
+            </span>
+        </div>
+        <figure class="figure mtd-fig" id="fig-inverted-res" style="margin:0.5rem 0;"><!-- @include figures/04-fig-4.svg --><figcaption class="caption">MobileNetV2 is wide in the middle, the reverse of the ResNet bottleneck.</figcaption></figure>
+        <p class="walk-stage-label" id="irLabel" aria-live="polite">&#9312; A 1&#215;1 widens the narrow input \(t\) times, to the middle width, so the next layer has many channels to work on.</p>
+        <div class="eq-card eq-stepped" id="invResEq">
+            <div class="eq-what">The block&#8217;s output is its input plus three layers applied in turn.</div>
+            <div class="eq-line" id="irHLine" data-eqline="h" style="display:none">\(\displaystyle h = t \cdot C_{\text{in}}\)</div>
+            <div class="eq-why" id="irHWhy" data-eqline="h" style="display:none">The wide middle holds <var>\(t\)</var> times the input channels. <var>\(h\)</var> is the middle width, <var>\(t\)</var> the expansion ratio, <var>\(C_{\text{in}}\)</var> the input channels.</div>
+            <div class="eq-line eq-active" data-eqline="0">\(\displaystyle \htmlClass{eqt}{\htmlData{k=sc}{\htmlStyle{color:#a04000}{y = x +}}} \htmlClass{eqt}{\htmlData{k=p}{\htmlStyle{color:#1f618d}{P}}}(\htmlClass{eqt}{\htmlData{k=d}{\htmlStyle{color:#7d3c98}{D}}}(\htmlClass{eqt}{\htmlData{k=w}{\htmlStyle{color:#7d3c98}{E}}}(x)))\)</div>
+            <div class="eq-why eq-active" data-eqline="0"><var>\(E\)</var> expands the channels <var>\(t\)</var> times with a 1&#215;1, <var>\(D\)</var> is the depthwise step, one 3&#215;3 kernel per channel, on the wide map, <var>\(P\)</var> projects back to the input width with no activation, and the shortcut adds the input <var>\(x\)</var>.</div>
+            <div class="eq-legend"><span class="eq-item"><span class="eq-sw" style="background:#7d3c98"></span>purple: wide layers <var>\(E\)</var> and <var>\(D\)</var></span><span class="eq-item"><span class="eq-sw" style="background:#1f618d"></span>blue: narrow ends</span><span class="eq-item"><span class="eq-sw" style="background:#a04000"></span>orange: shortcut</span></div>
+        </div>
+    </div>
+    <script><!-- @include scripts/04-inline.js --></script>
+    <p>
+        Raising the <strong>expansion ratio</strong> <var>\(t\)</var> gives the depthwise filter more channels at proportionally more cost; <var>\(t\)</var> = 1 skips the widening 1×1. torchvision uses <var>\(t\)</var> = 6 in every stage but the first. The last 1×1 has no ReLU (which keeps positive values and sets negative ones to zero; <a href="cnn.html#idea">Convolution, in CNN Basics</a>), because a ReLU on the narrow output would erase information, and the shortcut is used only when the stride (the step between kernel positions; <a href="cnn.html#mechanics">Size, stride and padding, in CNN Basics</a>) is 1 and the width is unchanged.
+    </p>
+    <p>
+        In PyTorch, <code>branch</code> builds <var>\(P\)</var>(<var>\(D\)</var>(<var>\(E\)</var>(<var>\(x\)</var>))) with ReLU6, a ReLU capped at 6.
+    </p>
+    <pre class="cs" data-cs="10,14-15,16,17,24-25"><code class="language-python">import torch
+import torch.nn as nn
+from torch.nn import Conv2d
+from functools import partial
+
+Conv = partial(
+    Conv2d, bias=False)
+BN = nn.BatchNorm2d
+
+def branch(c, t):
+    h = c * t  # wide middle
+    # groups=h: depthwise 3×3
+    dw = Conv(h, h, 3, 1, 1, 1, h)
+    return nn.Sequential(
+        Conv(c, h, 1), BN(h),
+        nn.ReLU6(),
+        dw, BN(h), nn.ReLU6(),
+        Conv(h, c, 1), BN(c))
+
+class InvRes(nn.Module):
+    def __init__(self, c, t=6):
+        super().__init__()
+        self.f = branch(c, t)
+
+    def forward(self, x):
+        return x + self.f(x)
+
+batch, channels = 2, 32
+height, width = 28, 28
+x = torch.randn(
+    batch, channels,
+    height, width)
+print(InvRes(channels)(x).shape)
+# [batch, channels, height, width]
+</code></pre>
+    <ol class="cs-notes">
+        <li><span class="cs-n">1</span>The middle width, <var>\(t\)</var> times the input channels.</li>
+        <li><span class="cs-n">2</span>Widens with a 1&#215;1 into the tall expanded middle.</li>
+        <li><span class="cs-n">3</span>Filters the wide map depthwise, the second tall bar.</li>
+        <li><span class="cs-n">4</span>Projects back to <var>\(c\)</var> channels with no ReLU.</li>
+        <li><span class="cs-n">5</span>Adds the shortcut around the whole branch.</li>
+    </ol>
+    <p>
+        The positional arguments of <code>Conv</code> are in, out, kernel, stride, padding, dilation and groups. <code>BN</code> is batch norm (<a href="batch-normalization.html">Batch Normalization</a>).
+    </p>
+    
+
+    <hr>
+
+    

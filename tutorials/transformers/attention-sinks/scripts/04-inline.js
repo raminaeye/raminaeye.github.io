@@ -1,0 +1,76 @@
+
+(function () {
+  var svg = document.getElementById('snSvg'); if (!svg) return;
+  var NS = 'http://www.w3.org/2000/svg';
+  var play = document.getElementById('snPlay'), reset = document.getElementById('snReset'), read = document.getElementById('snRead');
+  var sBtns = document.querySelectorAll('#snMode button');
+  var SLOTS = 14, TMAX = 48, S = 4, t = 30, timer = null, beat = 0;
+  function el(tg, a, txt) { var e = document.createElementNS(NS, tg); for (var k in a) e.setAttribute(k, a[k]); if (txt) e.textContent = txt; svg.appendChild(e); return e; }
+  /* state after tt tokens with s sinks: 'ok' (first tokens still in the cache, or four pinned), 'part' (one pinned), 'bad' (first token evicted) */
+  function state(tt, s) { if (tt <= SLOTS || s >= 4) return 'ok'; return s >= 1 ? 'part' : 'bad'; }
+  function slotOf(id, s) { if (id < s) return id; return s + (id - s) % (SLOTS - s); }
+  function draw() {
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    var st = state(t, S), cx = 160, cy = 128, R = 98, W = SLOTS - S;
+    el('text', { x: 4, y: 14, style: 'font-size:14px;font-weight:700;fill:#34495e' }, 'cache slots; the newest query in the centre');
+    var held = {};
+    for (var id = Math.max(0, t - W); id < t; id++) held[slotOf(id, S)] = id;
+    for (var p = 0; p < Math.min(S, t); p++) held[p] = p;
+    for (var s = 0; s < SLOTS; s++) {
+      var ang = -Math.PI / 2 + s / SLOTS * 2 * Math.PI, x = cx + R * Math.cos(ang), y = cy + R * Math.sin(ang);
+      var tok = held.hasOwnProperty(s) ? held[s] : null, sink = tok !== null && tok < S;
+      var first = tok === 0, wgt = 0;
+      if (tok !== null) {
+        if (st === 'bad') wgt = 0.25 + 0.6 * ((tok * 7) % 5) / 5;
+        else if (first || (sink && st === 'ok')) wgt = first ? 0.95 : 0.35;
+        else wgt = 0.12 + 0.45 * Math.max(0, 1 - (t - 1 - tok) / 5);
+        if (st === 'part' && first) wgt = 0.6;
+        el('line', { x1: cx, y1: cy, x2: x, y2: y, style: 'stroke:' + (st === 'bad' ? '#c0392b' : '#117a7a') + ';stroke-width:' + (0.8 + 7 * wgt).toFixed(1) + 'px;opacity:.7' });
+      }
+      el('circle', { cx: x, cy: y, r: 15, style: 'fill:' + (tok === null ? '#f4f6f7' : sink ? '#f5b7b1' : '#d1f2eb') + ';stroke:' + (sink ? '#b03a2e' : '#117a7a') + ';stroke-width:1.6px' });
+      if (sink) el('text', { x: x, y: y + 4, 'text-anchor': 'middle', style: 'font-size:14px;font-weight:700;fill:#b03a2e' }, 'sink');
+    }
+    el('circle', { cx: cx, cy: cy, r: 26, style: 'fill:#f4ecf7;stroke:#7d3c98;stroke-width:2px' });
+    el('text', { x: cx, y: cy + 4, 'text-anchor': 'middle', style: 'font-size:14px;font-weight:700;fill:#7d3c98' }, 'newest');
+    /* where the attention goes */
+    var y0 = 252, BW = 312, parts;
+    if (st === 'ok') parts = [['parked on sinks', 0.5, '#e6b0aa'], ['recent window', 0.5, '#a3e4d7']];
+    else if (st === 'part') parts = [['parked', 0.25, '#e6b0aa'], ['misplaced', 0.25, '#f5cba7'], ['recent window', 0.5, '#a3e4d7']];
+    else parts = [['misplaced on recent', 0.5, '#f5cba7'], ['recent window', 0.5, '#a3e4d7']];
+    el('text', { x: 4, y: y0 - 6, style: 'font-size:14px;font-weight:700;fill:#34495e' }, 'where the newest query\u2019s attention goes');
+    var xb = 4;
+    for (var q = 0; q < parts.length; q++) {
+      var wd = BW * parts[q][1];
+      el('rect', { x: xb, y: y0, width: wd, height: 26, style: 'fill:' + parts[q][2] + ';stroke:#fff;stroke-width:1.5px' });
+      el('text', { x: xb + wd / 2, y: y0 + 17, 'text-anchor': 'middle', style: 'font-size:14px;fill:#2c3e50' }, parts[q][0]);
+      xb += wd;
+    }
+    /* stream health, one cell per token */
+    var y1 = 316, cw = BW / TMAX;
+    el('text', { x: 4, y: y1 - 6, style: 'font-size:14px;font-weight:700;fill:#34495e' }, 'stream health, one cell per token');
+    for (var k = 1; k <= TMAX; k++) {
+      var sk = state(k, S), col = k > t ? '#f4f6f7' : sk === 'ok' ? '#117a7a' : sk === 'part' ? '#d68910' : '#c0392b';
+      el('rect', { x: 4 + (k - 1) * cw, y: y1, width: cw - 1, height: 18, style: 'fill:' + col });
+    }
+    el('text', { x: 4, y: 368, style: 'font-size:14px;fill:#566573' }, 'Illustrative schematic of the finding');
+    var msg;
+    if (st === 'bad') msg = '<strong>No sinks: the first token was overwritten.</strong> The attention it caught lands on tokens that never held it in training, and the output falls apart.';
+    else if (st === 'part') msg = '<strong>One sink: only part of the parked attention has its anchor.</strong> One or two first tokens recover quality only partly.';
+    else if (t <= SLOTS && S < 4) msg = '<strong>The cache is not full yet.</strong> The first tokens are still stored, so the stream still works.';
+    else msg = '<strong>Sinks in place: the parked attention keeps its anchor.</strong> The window rolls behind them and the stream stays stable.';
+    read.innerHTML = msg;
+  }
+  function stop() { if (timer) clearTimeout(timer); timer = null; play.textContent = 'Play'; }
+  function tick() { beat = Date.now(); if (t >= TMAX) { stop(); return; } t++; draw(); timer = setTimeout(tick, 450); }
+  play.addEventListener('click', function () {
+    if (timer && Date.now() - beat < 2000) { stop(); return; }
+    stop(); if (t >= TMAX) { t = 1; draw(); } play.textContent = 'Pause'; beat = Date.now(); timer = setTimeout(tick, 300);
+  });
+  reset.addEventListener('click', function () { stop(); t = 1; draw(); });
+  for (var i = 0; i < sBtns.length; i++) sBtns[i].addEventListener('click', function () {
+    S = +this.getAttribute('data-s');
+    for (var k = 0; k < sBtns.length; k++) sBtns[k].classList.toggle('active', sBtns[k] === this);
+    draw();
+  });
+  draw();
+})();

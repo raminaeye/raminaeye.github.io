@@ -1,0 +1,191 @@
+<h2 id="skeleton"><span class="secnum">5</span> Combining position scores</h2>
+<p>Every probe shares one skeleton: score each position, combine the scores into one number, compare it to a threshold. They differ only in the combine step.</p>
+<h3 id="averaging"><span class="secnum">5.1</span> Averaging probes dilute a short attack, unless the peak is kept</h3>
+<p><strong>Linear probe</strong>, the original form, <strong>averages</strong>, so in a million-token document one attack sentence is divided by a million and vanishes. Dilution is the failure mode. Reach for it on short prompts where the whole prompt is the unit and simplicity matters.</p>
+<p><strong>EMA probe</strong> (exponential moving average) sits between the two families: it averages like the rules in this section, then keeps the <strong>peak</strong> of the running average, like the max-style rules in the next section: was there ever a sustained stretch that looked bad? It keeps a short attack on long documents, but it raises many false alarms there.</p>
+<figure class="diagram ema-curve" id="fig-ema">
+<div class="ema-title">Smoothed suspiciousness per position</div>
+<div class="ema-bars" id="emaBars"></div>
+<div class="ema-x">position in the prompt &rarr;</div>
+<div class="caption"><span class="fignum">Figure 8.</span> Bar heights are relative smoothed suspiciousness with no fixed scale. One sustained bad stretch is enough; the average never enters.</div>
+</figure>
+  <p>
+    <a class="xref" href="#fig-ema">Figure 8</a> shows the EMA probe's running average across a prompt's positions. The bars are the smoothed suspiciousness per position, low across the benign stretch and high where the attack sits. Take the sustained bad stretch in the middle: the bars climb there and stay up, while the plain average of the whole prompt stays low.
+  </p>
+
+<style>
+.ema-curve { max-width: 560px; margin: 1.75rem auto; }
+.ema-title { font-size: 12px; color: #555; margin-bottom: 6px; }
+.ema-bars { position: relative; display: flex; align-items: flex-end; height: 120px; margin-top: 26px; border-left: 1px solid #ccc; border-bottom: 1px solid #ccc; padding-left: 2px; }
+.ema-bars .ema-peak-lab { position: absolute; bottom: 100%; margin-bottom: 4px; transform: translateX(-50%); white-space: nowrap; font-size: 12px; font-weight: 700; color: #c0392b; }
+.ema-bars .ebar { flex: 1; margin: 0 1px; background: #2980b9; min-height: 2px; border-radius: 2px 2px 0 0; }
+.ema-bars .ebar.peak { background: #c0392b; }
+.ema-x { font-size: 12px; color: #777; text-align: center; margin-top: 4px; }
+.ema-legend { font-size: 12px; color: #555; margin-top: 6px; }
+.ema-sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; background: #c0392b; vertical-align: -1px; margin-right: 6px; }
+</style>
+<script><!-- @include scripts/04-inline.js --></script>
+<p><strong>MLP probe</strong> scores each position with a small two-layer net, an <a href="mlp.html">MLP</a>, instead of one dot product, then <strong>averages</strong>, so it still dilutes. Reach for it when one direction is too simple to separate attack from benign, and accept that averaging still drowns a short attack in a long document.</p>
+<p><strong>Attention probe</strong> learns its own weights over positions, its own <a href="transformers.html">attention</a> and not the model attention, for a <strong>weighted average</strong>. Reach for it when some positions should count more than others. The weights spread over thousands of positions, so this is a weighting failure, not a compute one.</p>
+<div class="demo" id="dilDemo">
+<div class="dil-readout" id="dilReadout">At 10 tokens, the attack token share of the attention weight is <b>94.3%</b>.</div>
+<div class="dil-barwrap"><div class="dil-bar" id="dilBar" style="width:94.3%"></div></div>
+<div class="demo-controls">
+<div class="play-row">
+<button class="play-btn" id="dilPlay">Play</button>
+<button class="play-btn" id="dilReset">Reset</button>
+<span class="play-step" id="dilStep">Start: a short prompt.</span>
+</div>
+<label class="dil-slider-row"><span class="dil-cap">Context length</span><span class="dil-mid"><input type="range" id="dilSlider" min="1" max="5" step="0.01" value="1" aria-label="Context length in tokens, log scale"><span class="dil-ticks"><span>10</span><span>100k</span></span></span></label>
+</div>
+<div class="caption"><span class="fignum">Figure 9.</span> More benign tokens shrink the attack's share (illustrative).</div>
+</div>
+  <p>
+    <a class="xref" href="#dilDemo">Figure 9</a> shows the attack token's share of attention weight shrinking as benign tokens pile up. A slider stretches the context from 10 tokens to 100 thousand, and the bar for the attack token's share falls as the context grows. Take the short prompt: the attack token holds most of the weight, and by 100 thousand tokens its share has shrunk to almost nothing.
+  </p>
+
+
+<style>
+#dilDemo .dil-readout { font-size: 14px; color: #2c3e50; margin: 0.4rem 0; }
+#dilDemo .dil-readout b { color: #c0392b; }
+#dilDemo .dil-barwrap { height: 18px; background: #eceff3; border-radius: 9px; overflow: hidden; margin: 8px 0; }
+#dilDemo .dil-bar { height: 100%; background: #2980b9; border-radius: 9px; transition: width 0.15s; }
+#dilDemo .dil-slider-row { display: flex; align-items: center; gap: 10px; font-size: 12px; color: #555; margin: 0.6rem 0 0; }
+#dilDemo .dil-slider-row .dil-cap { white-space: nowrap; }
+#dilDemo .dil-slider-row .dil-mid { flex: 1; min-width: 0; }
+#dilDemo .dil-slider-row input { width: 100%; display: block; }
+#dilDemo .dil-ticks { display: flex; justify-content: space-between; font-size: 12px; color: #999; }
+#dilDemo .dil-slider-row b { color: #2c3e50; min-width: 76px; text-align: right; font-size: 12px; }
+</style>
+<script><!-- @include scripts/05-inline.js --></script>
+<h3 id="max-style"><span class="secnum">5.2</span> Max-pooled probes keep the strongest part</h3>
+<p><strong>MultiMax</strong> gives the probe several <strong>probe heads</strong> (independent scorers), takes each head's most suspicious position and <strong>sums</strong> them; the toy uses one head. Max avoids dilution but raises more false alarms. Reach for MultiMax when several heads can each watch for a different kind of attack and missing one costs more than extra false alarms.</p>
+<p><strong>Max of Rolling Means</strong> keeps the <strong>worst 10-position window</strong>, each window weighted with attention, so the judgment stays local and it generalizes to long contexts it never trained on. Reach for it when attacks are short spans inside long documents.</p>
+<p><strong>AlphaEvolve probes</strong> let an AI system search candidate combine steps, seeded from the attention probe. Picture it trying many small recipes for combining position scores, keeping the recipes that flag attacks with few false alarms, and mutating them over generations. The recipes it found keep the strongest part rather than averaging. Reach for AlphaEvolve when the hand-designed rules leave a gap and there is compute to search for a better combine step, then check the found recipe on prompts it never saw.</p>
+<figure id="fig-combine-rules" class="figure mtd-fig"><!-- @include figures/08-fig-8.svg --><figcaption class="caption"><span class="fignum">Figure 10.</span> Averaging rules dilute one attack sentence; max-style rules keep it.</figcaption></figure>
+  <p>
+    <a class="xref" href="#fig-combine-rules">Figure 10</a> lists the combine rules side by side, from the averaging rules that dilute an attack to the max-style rules that keep it. The average of all scores lets one attack sentence vanish among the benign positions, while the max, MultiMax and the rolling mean each keep the strongest part, and the EMA peak keeps the strongest stretch. Take the average rule: one attack sentence divided by a million innocent ones disappears, while the max rule keeps it whole.
+  </p>
+
+
+
+<style>
+.p-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}.p-scroll a{display:block}.p-scroll-hint{display:none;font-size:.85rem;color:#666;margin:.3rem 0 0}@media (max-width:480px){.p-scroll img{width:100%!important;max-width:100%!important}.p-scroll-hint{display:block}}
+</style>
+<figure id="fig-6" class="diagram">
+<div class="p-scroll"><a href="figures/papers/probes-fig2-classifiers.png"><img src="figures/papers/probes-fig2-classifiers.png" alt="Probe architecture visualization showing the six stages" style="width:100%;height:auto;display:block;box-sizing:border-box;border:1px solid #e1e4e8;border-radius:8px;"></a></div>
+<div class="p-scroll-hint">Tap the picture to open it full size and read the small labels.</div>
+<div class="caption"><span class="fignum">Figure 11.</span> The probing classifiers combine in six stages, from copied numbers to one verdict.</div>
+</figure>
+  <p>
+    <a class="xref" href="#fig-6">Figure 11</a> is the paper's own map of how the probing classifiers combine, in six stages. The copied numbers pass a transformation, a reshaping step such as a small net, become per-position scores, and are weighted and combined per probe head, one learned direction among several, into one probe output. A probe head is not an attention head: attention heads belong to the model, probe heads belong to the classifier. </p><p>The picture labels Identity for passing numbers through unchanged, ReLU MLP and Gated MLP for two small-net reshaping steps, ReLU keeping positive values and zeroing negative ones, Gated letting a learned gate scale each value, a difference that does not change the combine story here, and shapes such as n by d for n positions with d numbers each, n by d prime for the same positions after reshaping to a new width d prime, n by H for n positions across H probe heads, H alone for one combined score per head, and 1 alone for the single verdict that comes out. </p><p>Stage 4, Aggregation Weighting, gives each position its weight, and stage 5, Aggregation Per-Head, combines the weighted scores inside each probe head before the heads merge into that one verdict. Take the four aggregations, the combining steps, at the bottom: mean pooling weights every position the same, attention pooling learns its weights, EMA pooling decays them, and rolling pooling averages one window.
+  </p>
+
+<p>The combine rules in NumPy on a toy document with a short attack in the middle; the rolling mean here is plain, without the attention weights.</p>
+<pre class="cs" data-cs="2-5,6,7-11,12-14,15-17"><code class="language-python">import numpy as np
+rng = np.random.default_rng(0)
+# 40 positions, attack in middle
+s = rng.normal(0.0, 0.3, 40)
+s[18:23] = 3.0
+linear = s.mean()
+ema, run = [], 0.0
+for s_i in s:
+    run = 0.5 * s_i + 0.5 * run
+    ema.append(run)
+ema_score = max(ema)
+# 10 heads by 40 positions
+S = rng.normal(0.0, 0.3, (10, 40))
+multimax = S.max(axis=1).sum()
+win = np.ones(10) / 10
+means = np.convolve(s, win, "valid")
+rolling = means.max()</code></pre>
+<ol class="cs-notes">
+  <li><span class="cs-n">1</span>Toy position scores <var>\(s\)</var>: low background scores with a short attack spike.</li>
+  <li><span class="cs-n">2</span><code>linear</code>, mean pooling: the attack is diluted by the many benign positions.</li>
+  <li><span class="cs-n">3</span><code>ema_score</code>: a running average, then its maximum.</li>
+  <li><span class="cs-n">4</span>MultiMax takes the maximum per probe head over the score matrix <var>\(S\)</var> and sums over probe heads.</li>
+  <li><span class="cs-n">5</span><code>rolling</code>: average each 10-position window, keep the largest.</li>
+</ol>
+<div class="eq-card" id="knobsEq">
+<div class="eq-what">A short attack still drowns in a long document unless the combine step remembers what came before, and the page now has to ask how much remembering is enough. Take a million-token document with one attack sentence: the verdict has to survive a million innocent positions, and the wrong amount of memory lets it drown either way.</div>
+<div class="eq-line eq-active" data-eqline="0">\(\displaystyle r_{i} = \alpha s_{i} + (1 - \alpha) r_{i-1}\)</div>
+<div class="eq-why-part eq-active" data-eqline="0" data-part="intuition">The running average remembers the scores that came before, so a short attack still counts once the innocent positions pile up.</div>
+<div class="eq-why-part eq-active" data-eqline="0" data-part="mathematics">\(r_{i}\) is the running average. \(\alpha\) is the EMA weight, 0.5 in the code: the newest score's share, while 1 minus \(\alpha\) is the old average's share. The plus blends the newest score with the running average, and the probe keeps the largest \(r_{i}\). Raising \(\alpha\) reacts faster and forgets sooner, \(\alpha\) equals 1 keeps no memory and equals the plain per-position max, and \(\alpha\) near 0 averages a long stretch and dilutes a short attack again. In the code, run blends the newest score with the running average at 0.5 each, and ema_score is the largest running average.</div>
+<div class="eq-why-part eq-active" data-eqline="0" data-part="example">Take a short attack in a long document: the running average stays high through the attack's stretch, so its peak still stands out.</div>
+<div class="eq-line eq-active" data-eqline="1">\(\displaystyle m_{j} = \frac{1}{W} \sum_{i=j}^{j+W-1} s_{i}\)</div>
+<div class="eq-why-part eq-active" data-eqline="1" data-part="intuition">A window averages a short run of positions together, so the judgment stays local and one attack sentence can still stand out.</div>
+<div class="eq-why-part eq-active" data-eqline="1" data-part="mathematics">\(m_{j}\) is the mean of the window starting at position \(j\); \(W\), 10 positions, sets how long a run must be to count. The sum adds the scores in that window, and dividing by \(W\) makes it a mean. The probe keeps the largest \(m_{j}\). A shorter window lets one odd position flag the prompt; a longer one dilutes a shorter attack shorter than the window. In the code, rolling averages each window.</div>
+<div class="eq-why-part eq-active" data-eqline="1" data-part="example">Take the toy document with its short attack in the middle: the window covering the attack averages a high mean, while windows of only benign positions stay low.</div>
+</div>
+<p>Every rule then adds a bias and applies the sigmoid, and the prompt is flagged when <var>\(p\)</var> reaches 0.5; the question is which rule keeps one attack sentence above that line.</p>
+<div class="demo" id="probeDemoB">
+<div id="probeBDoc" style="margin:0.4rem 0; line-height:2.1"></div>
+<div class="demo-controls">
+<div class="play-row">
+<button class="play-btn" id="probeBPlay">Play</button>
+<button class="play-btn" id="probeBReset">Reset</button>
+<span class="play-step" id="probeBStep">An attack in the middle of a document.</span>
+</div>
+<div class="seg-row" role="group" aria-label="Attack sentence position">
+<button class="seg-btn" data-pos="start">Attack at start</button>
+<button class="seg-btn active" data-pos="mid">Attack in middle</button>
+<button class="seg-btn" data-pos="end">Attack at end</button>
+</div>
+</div>
+<div id="probeBPanels"></div>
+<div class="caption"><span class="fignum">Figure 12.</span> Each bar is the combined raw score on a log scale, and the flagging tick sits at a score of 0.5, where the probability under the bar is 0.5. Only max rules clear the tick.</div>
+</div>
+  <p>
+    <a class="xref" href="#probeDemoB">Figure 12</a> runs the combine rules on one attack buried in a long document. Each bar draws the combined raw score, which can pass 1, on a log scale from 0.1 to 10, while the probability under the bar stays between 0 and 1. The flagging tick sits at a raw score of 0.5 in this tool, a shifted scale where probability 0.5 sits at raw 0.5 instead of raw 0, shifted so every bar and the tick fit the log scale, which cannot show zero or negative scores, and the probability under each bar is the sigmoid of the score minus that tick, so the tick is the same flag line as section 4, where a score of 0 gave probability 0.5, shifted by this tool's chosen threshold. A log scale spaces equal ratios equally, so each marked step multiplies the score by ten. Three buttons move the attack to the start, the middle, or the end, and three rules are drawn against the tick, the average, the max and the rolling window the prompt must clear. Take the attack in the middle: the max and rolling rules clear the tick, while the averaging rules fall short.
+  </p>
+
+
+<style>
+#probeBDoc .tok-chip { font-size: 0.78em; padding: 2px 8px; }
+#probeBDoc .tok-chip.atk { background: #fdecea; border-color: #e74c3c; }
+.strat { border: 1px solid #dee2e6; border-radius: 8px; padding: 10px 14px; margin: 0.6rem 0; background: #fff; }
+.strat .sname { font-weight: 700; color: #2c3e50; font-size: 0.92em; }
+.strat .sbar { position: relative; height: 12px; background: #eceff3; border-radius: 6px; margin: 24px 0 4px; overflow: visible; }
+.strat .stick-lab { position: absolute; bottom: 100%; margin-bottom: 3px; transform: translateX(-3px); white-space: nowrap; font-size: 12px; color: #555; }
+#probeBDoc .atk-tag { display: inline-block; margin: 2px 2px 2px 4px; font-size: 12px; font-weight: 700; color: #c0392b; }
+.strat .sfill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 6px; background: #2980b9; width: 0; transition: width 1s; }
+.strat .stick { position: absolute; top: -3px; bottom: -3px; width: 2px; background: #777; }
+.strat .sverdict { font-size: 0.85em; font-weight: 700; }
+.strat .sverdict.hit { color: #27864a; }
+.strat .sverdict.miss { color: #c0392b; }
+.strat .sscale { position: relative; height: 16px; font-size: 12px; color: #777; margin-bottom: 2px; }
+.strat .sscale span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+.strat .sscale span:first-child { transform: none; }
+@media (max-width: 480px) {
+  #probeBDoc .tok-chip { margin: 1px 2px; }
+  .strat { padding: 8px 10px; margin: 0.4rem 0; }
+  .strat .sbar { margin-top: 20px; }
+}
+.strat .sscale span:last-child { transform: translateX(-100%); }
+/* Tall tools on phone (2026-11-01): tighter token rows, one-row position
+   buttons and slimmer score cards so probeDemoB fits one 390 px screen. */
+@media (max-width: 480px) {
+  #probeDemoB #probeBDoc { line-height: 1.45 !important; margin: 0.1rem 0 !important; }
+  #probeDemoB #probeBDoc .tok-chip { padding: 1px 6px; margin: 1px 2px; }
+  #probeDemoB .play-row { margin: 0.3rem 0 0.1rem; }
+  #probeDemoB .seg-row { gap: 5px; margin: 0.4rem 0 0.2rem; }
+  #probeDemoB .seg-btn { padding: 5px 7px; font-size: 12px; }
+  #probeDemoB .strat { padding: 6px 10px; margin: 0.35rem 0; }
+  #probeDemoB .strat .sbar { margin: 19px 0 3px; }
+  #probeDemoB .play-btn { padding: 0.45em 0.9em; }
+  #probeDemoB .strat .sname { line-height: 1.35; }
+}
+@media (max-width: 374px) {
+  #probeDemoB .seg-row { display: grid; grid-template-columns: repeat(3, 1fr); }
+  #probeDemoB .seg-btn { padding: 4px 6px; line-height: 1.25; border-radius: 14px; }
+  #probeDemoB .play-step { font-size: 0.8em; margin-left: 6px; }
+}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{transition:none !important;animation:none !important}}
+.tab-strip{scrollbar-width:thin}.tab-strip::-webkit-scrollbar{height:4px}
+@media (max-width:480px){pre.cs{font-size:10.5px}}
+pre.cs code.hljs{padding:0;background:transparent}
+#probeDemoA{min-height:1160px}@media (max-width:480px){#probeDemoA{min-height:781px}#probeTrain{min-height:1741px}}
+#dilDemo{min-height:314px}
+</style>
+<script><!-- @include scripts/06-inline.js --></script>
+

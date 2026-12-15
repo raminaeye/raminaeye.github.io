@@ -1,0 +1,266 @@
+<h2 id="policy-based"><span class="secnum">1</span> Policy-based methods</h2>
+    <nav class="prereq-sec" aria-label="Builds on"><p>Builds on <a href="backpropagation.html#walkthrough">backpropagation</a> and <a href="likelihood-em.html#logs">logarithms turning products into sums</a></p></nav>
+
+    <p>A language model is an agent that writes, one token at a time. A token is a word piece, the unit the model writes, and each token it writes is one move. The state is the prompt, the text the reply answers, plus the tokens written so far. The policy picks the next token, and the reward comes only when the reply ends. A <a href="reward-models.html">reward model</a> is a scorer that reads a finished reply and gives it one number for how good it is.</p>
+
+    <p>This is the right example because scoring every move stops working here: a value method would have to score every possible next word at each step, and the move set is not a short list. A policy method never scores every move; it learns the chances themselves, so the model draws its next token from them.</p>
+
+    <p>A policy-based agent skips the scores. Its network turns the state into a probability for each move, and the agent samples from them. Sampling matters when any fixed move can be beaten, as in rock-paper-scissors, where the best play is each move a third of the time.</p>
+
+    <p>Take a language model writing a reply to the prompt &#8220;What is the capital of France?&#8221; It picks the first token of its reply from three candidates: <span class="tok-paris">Paris</span>, <span class="tok-the">The</span> and <span class="tok-london">London</span>. Replies starting with <span class="tok-paris">Paris</span> score best, on average over replies. That average score over the three tokens is <var>\(J\)</var>, the number training raises. The reply is &#8220;<span class="tok-paris">Paris</span> is the capital of France.&#8221; Starting with <span class="tok-the">The</span>, the reply reads &#8220;<span class="tok-the">The</span> capital of France is <span class="tok-paris">Paris</span>.&#8221; and scores in the middle; starting with <span class="tok-london">London</span>, it reads &#8220;<span class="tok-london">London</span> is the capital of France.&#8221; and scores lowest. The reward here is a reward model&#8217;s score of the finished reply. Call the score for one token <var>\(Q\)</var>, and one reply&#8217;s score <var>\(G\)</var>. <var>\(\gamma\)</var>, the number that shrinks later rewards, is <var>\(1\)</var> inside one reply: later rewards in the same reply are not shrunk.</p>
+    
+        <figure id="rpgTokFig" class="figure mtd-fig"><div class="fig1-side"><!-- @include figures/01-fig-1.svg --><div class="fig-legend" aria-label="Figure 1 legend"><span class="lg-item"><span class="lg-sw lg-tall" style="background:#5dade2;border:1px solid #1f618d"></span>bar height: the token's chance, taller means more likely</span><span class="lg-item"><span style="color:#117864;font-weight:700">+</span> up, <span style="color:#c0392b;font-weight:700">−</span> down: the draw pushes that token's chance up or down</span><span class="lg-item">each row names the drawn token; the bottom row is the average over the three draws, weighted by chance</span></div></div><figcaption class="caption"><span class="fignum">Figure 1.</span> Three first tokens: each draw's push, and below, the average push.</figcaption></figure>
+<p><a class="xref" href="#rpgTokFig">Figure 1</a> shows the push behind the policy gradient. The top bars are the three tokens&#8217; chances, <span class="tok-paris">Paris</span> tallest, then <span class="tok-the">The</span>, then <span class="tok-london">London</span>, and the horizontal line is the zero the bars stand on. Each row below is one drawn token: a green plus pushes a token&#8217;s chance up and a red minus pushes it down, so the drawn token rises and the other two fall. The bottom row, labeled Average push, is the average of those rows, up for <span class="tok-paris">Paris</span> and down for <span class="tok-the">The</span> and <span class="tok-london">London</span>, and it is the direction training takes, the direction that raises <var>\(J\)</var>. Take a draw of <span class="tok-paris">Paris</span>: the top row pushes <span class="tok-paris">Paris</span> up and the others down, the rows below follow the same order, and the average of many such rows is the gradient.</p>
+    
+        <div class="eq-card" id="rpgLogEq">
+        <div class="eq-what">Equation 1. A language model writing a reply picks each token by chance, so the way to raise its score is to push the tokens it samples.</div>
+        <div class="eq-drop" id="rpgLogEq-softmax-drop" data-equation="softmax">
+          <button type="button" class="eq-drop-head" aria-expanded="false">The softmax</button>
+        <div class="eq-line eq-active" data-eqline="0" data-equation="softmax">\(\displaystyle \htmlClass{eqt}{\htmlData{k=rpgLogEq-softmax-pi-1}{\htmlStyle{color:#a5571a}{\pi (a\mid s)}}} = \frac{\htmlClass{eqt}{\htmlData{k=rpgLogEq-softmax-exp-1}{\htmlStyle{color:#1e8449}{e^{z_{a}}}}}}{\htmlClass{eqt}{\htmlData{k=rpgLogEq-softmax-sum-1}{\htmlStyle{color:#2c3e50}{\sum_{b}\,e^{z_{b}}}}}}\)</div>
+          <div class="eq-drop-body">
+            <div class="eq-why-part" id="rpgLogEq-softmax-intuition" data-eqline="0" data-part="intuition">This line is a fraction, the softmax: the top holds one token's score made positive, the bottom adds that positive score over every candidate token. It turns raw scores into chances that add to one, so the model can draw its next token from them.</div>
+            <div class="eq-why-part" id="rpgLogEq-softmax-mathematics" data-eqline="0" data-part="mathematics">\(\htmlClass{eqt}{\htmlStyle{color:#a5571a}{\pi (a\mid s)}}\) is the chance the policy gives token \(\htmlClass{eqt}{a}\) after the prompt \(\htmlClass{eqt}{s}\). \(\htmlClass{eqt}{e^{z_{a}}}\) takes the token's score \(\htmlClass{eqt}{z_{a}}\), its raw score, and makes it positive. The sum over \(\htmlClass{eqt}{b}\) adds that positive score over every candidate token \(\htmlClass{eqt}{b}\), here <span class="tok-paris">Paris</span>, <span class="tok-the">The</span> and <span class="tok-london">London</span>. Dividing by the sum makes the three chances add to <var>\(1\)</var>, so they are shares of one whole.</div>
+            <div class="eq-why-part" id="rpgLogEq-softmax-example" data-eqline="0" data-part="example">Take the three first tokens: <span class="tok-paris">Paris</span> scores highest, so its chance is largest, yet <span class="tok-the">The</span> and <span class="tok-london">London</span> keep some chance and can still be drawn.</div>
+            </div>
+        </div>
+        <div class="eq-drop" id="rpgLogEq-average-score-drop" data-equation="average-score">
+          <button type="button" class="eq-drop-head" aria-expanded="false">The average score</button>
+        <div class="eq-line eq-active" data-eqline="1" data-equation="average-score">\(\displaystyle \htmlClass{eqt}{\htmlData{k=rpgLogEq-average-score-j-1}{\htmlStyle{color:#2471a3}{J}}} = \htmlClass{eqt}{\htmlData{k=rpgLogEq-average-score-sum-1}{\htmlStyle{color:#2c3e50}{\sum_{a}}}}\,\htmlClass{eqt}{\htmlData{k=rpgLogEq-average-score-pi-1}{\htmlStyle{color:#a5571a}{\pi (a\mid s)}}}\,\cdot \,\htmlClass{eqt}{\htmlData{k=rpgLogEq-average-score-q-1}{\htmlStyle{color:#c0392b}{Q(s,\,a)}}}\)</div>
+          <div class="eq-drop-body">
+            <div class="eq-why-part" id="rpgLogEq-average-score-intuition" data-eqline="1" data-part="intuition">This line is a sum over the three tokens, each term a chance times a score. It is one number for the prompt: the average score the policy earns here, weighted by how often it writes each token.</div>
+            <div class="eq-why-part" id="rpgLogEq-average-score-mathematics" data-eqline="1" data-part="mathematics">\(\htmlClass{eqt}{\htmlStyle{color:#2471a3}{J}}\) is one number for the state \(\htmlClass{eqt}{s}\), the objective the policy tries to raise. The sum over \(\htmlClass{eqt}{a}\) adds over every candidate token \(\htmlClass{eqt}{a}\); each term multiplies \(\htmlClass{eqt}{\htmlStyle{color:#a5571a}{\pi (a\mid s)}}\), the chance the policy gives that token, by \(\htmlClass{eqt}{\htmlStyle{color:#c0392b}{Q(s,\,a)}}\), the return expected if it writes that token here and plays on; the dot is ordinary multiplication. Each term is one token's score times its chance.</div>
+            <div class="eq-why-part" id="rpgLogEq-average-score-example" data-eqline="1" data-part="example">Take the three tokens: <span class="tok-paris">Paris</span>'s best score counts most, <span class="tok-london">London</span>'s lowest least.</div>
+            </div>
+        </div>
+        <div class="eq-drop" id="rpgLogEq-log-push-drop" data-equation="log-push">
+          <button type="button" class="eq-drop-head" aria-expanded="false">The log push</button>
+        <div class="eq-line eq-active" data-eqline="2" data-equation="log-push">\(\displaystyle \htmlClass{eqt}{\htmlData{k=rpgLogEq-log-push-logpush-1}{\htmlStyle{color:#a5571a}{\nabla \,\log \,\pi (a\mid s)}}} = \frac{\htmlClass{eqt}{\htmlData{k=rpgLogEq-log-push-grad-pi-1}{\htmlStyle{color:#a5571a}{\nabla \,\pi (a\mid s)}}}}{\htmlClass{eqt}{\htmlData{k=rpgLogEq-log-push-pi-1}{\htmlStyle{color:#a5571a}{\pi (a\mid s)}}}}\)</div>
+          <div class="eq-drop-body">
+            <div class="eq-why-part" id="rpgLogEq-log-push-intuition" data-eqline="2" data-part="intuition">This line is a fraction too: the change in a token's chance on top, the chance itself below. It turns a push on the chance into a push one drawn token can carry, big when the token is rare and small when it is common.</div>
+            <div class="eq-why-part" id="rpgLogEq-log-push-mathematics" data-eqline="2" data-part="mathematics">\(\htmlClass{eqt}{\nabla \log \htmlStyle{color:#a5571a}{\pi (a\mid s)}}\) is how the log of the token's chance changes as the network's weights change. The fraction divides \(\htmlClass{eqt}{\nabla \htmlStyle{color:#a5571a}{\pi (a\mid s)}}\), the change in the chance itself, by \(\htmlClass{eqt}{\htmlStyle{color:#a5571a}{\pi (a\mid s)}}\), the chance; because the log turns a push on the chance into that push divided by the chance. A token sampled often has a large \(\htmlClass{eqt}{\htmlStyle{color:#a5571a}{\pi (a\mid s)}}\), so each sample pushes it a little; a rare token has a small \(\htmlClass{eqt}{\htmlStyle{color:#a5571a}{\pi (a\mid s)}}\), so each sample pushes it a lot, and the size of each push times how often it is sampled cancels out, leaving the push on the chance itself.</div>
+            <div class="eq-why-part" id="rpgLogEq-log-push-example" data-eqline="2" data-part="example">Take <span class="tok-london">London</span>, rarely drawn: its chance is small, so the one time it is drawn its push is large, matching the many small pushes on <span class="tok-paris">Paris</span>.</div>
+            </div>
+        </div>
+<figure id="rpgInvFig" class="figure mtd-fig"><!-- @include figures/02-fig-2.svg --><figcaption class="caption"><span class="fignum">Figure 2.</span> One over the token's chance against the token's chance: rarer tokens carry a larger factor.</figcaption></figure>
+<p><a class="xref" href="#rpgInvFig">Figure 2</a> plots one over the token&#8217;s chance against the token&#8217;s chance. The bottom axis is the token&#8217;s chance, from <var>\(0\)</var> to <var>\(1\)</var>; the left axis is one over that chance, from <var>\(0\)</var> to <var>\(20\)</var>. Read it left to right: the rarer the token, the further left and the higher it sits. One over the token&#8217;s chance falls as the chance grows: a rare token&#8217;s push is scaled by a large factor and a common token&#8217;s by a small one. <span class="tok-london">London</span> at <var>\(0.2\)</var> sits at <var>\(5\)</var>, <span class="tok-the">The</span> at <var>\(0.3\)</var> at about <var>\(3\)</var>, <span class="tok-paris">Paris</span> at <var>\(0.5\)</var> at <var>\(2\)</var>. The curve keeps rising past the left edge: tokens rarer than chance <var>\(0.05\)</var> would sit higher than <var>\(20\)</var>, so <var>\(20\)</var> is the top of the plotted range, not the largest factor. The average push is weighted by chance because the tokens are sampled by chance, while one over the chance scales what each sample contributes.</p>
+                <div class="eq-drop" id="rpgLogEq-gradient-drop" data-equation="gradient">
+          <button type="button" class="eq-drop-head" aria-expanded="false">The gradient</button>
+        <div class="eq-line eq-active" data-eqline="3" data-equation="gradient">\(\displaystyle \htmlClass{eqt}{\htmlData{k=rpgLogEq-gradient-grad-j-1}{\htmlStyle{color:#2471a3}{\nabla \,J}}} = \htmlClass{eqt}{\htmlData{k=rpgLogEq-gradient-sum-1}{\htmlStyle{color:#2c3e50}{\sum_{a}}}}\,\htmlClass{eqt}{\htmlData{k=rpgLogEq-gradient-pi-1}{\htmlStyle{color:#a5571a}{\pi (a\mid s)}}}\,\cdot \,\htmlClass{eqt}{\htmlData{k=rpgLogEq-gradient-logpush-1}{\htmlStyle{color:#a5571a}{\nabla \,\log \,\pi (a\mid s)}}} \cdot \,\htmlClass{eqt}{\htmlData{k=rpgLogEq-gradient-q-1}{\htmlStyle{color:#c0392b}{Q(s,\,a)}}}\)</div>
+          <div class="eq-drop-body">
+            <div class="eq-why-part" id="rpgLogEq-gradient-intuition" data-eqline="3" data-part="intuition">The gradient says training has a direction: the way the policy’s quality changes as the weights change. It names the direction with an equals sign, and gives it as a sum over every candidate token: chance times log push times score, added up. One drawn token must stand in for the whole average.</div>
+            <div class="eq-why-part" id="rpgLogEq-gradient-mathematics" data-eqline="3" data-part="mathematics">\(\htmlClass{eqt}{\nabla \htmlStyle{color:#2471a3}{J}}\) is how the policy's quality \(\htmlClass{eqt}{\htmlStyle{color:#2471a3}{J}}\) changes as the network's weights change. The equals sign promises the right side is that change written as an average over the tokens the policy samples. It is the gradient of \(\htmlClass{eqt}{\htmlStyle{color:#2471a3}{J}}\), the chance-weighted average score, with \(\htmlClass{eqt}{\htmlStyle{color:#c0392b}{Q}}\) held fixed: only the chances move, the scores they weight stay put. The sum over \(\htmlClass{eqt}{a}\) adds over every candidate token; each term multiplies three things: \(\htmlClass{eqt}{\htmlStyle{color:#a5571a}{\pi (a\mid s)}}\), the token's chance; \(\htmlClass{eqt}{\nabla \log \htmlStyle{color:#a5571a}{\pi (a\mid s)}}\), the log push; and \(\htmlClass{eqt}{\htmlStyle{color:#c0392b}{Q(s,\,a)}}\), the token's score. Each term's chance times its log push is the push on the chance itself, so the sum is an average over sampled tokens, and one sampled token's \(\htmlClass{eqt}{\nabla \log \htmlStyle{color:#a5571a}{\pi (a\mid s)}}\) times \(\htmlClass{eqt}{\htmlStyle{color:#c0392b}{Q}}\) is right on average, an unbiased one-sample estimate.</div>
+            <div class="eq-why-part" id="rpgLogEq-gradient-example" data-eqline="3" data-part="example">Take the prompt 'What is the capital of France?': the direction that raises J is the average push over <span class="tok-paris">Paris</span>, <span class="tok-the">The</span> and <span class="tok-london">London</span>, weighted by their chances, up for <span class="tok-paris">Paris</span> and down for <span class="tok-london">London</span>. Take many draws: <span class="tok-paris">Paris</span> is drawn most often, and the average of those pushes over many draws is the direction that raises J, the average push, up for <span class="tok-paris">Paris</span> and down for <span class="tok-the">The</span> and <span class="tok-london">London</span>.</div>
+            </div>
+        </div>
+<figure id="rpgReplyFig" class="figure mtd-fig"><!-- @include figures/03-fig-3.svg --><figcaption class="caption"><span class="fignum">Figure 3.</span> Token chances before and after one REINFORCE update.</figcaption></figure>
+<p><a class="xref" href="#rpgReplyFig">Figure 3</a> shows one <var>REINFORCE</var> update: the token chances before and after a reply that starts with <span class="tok-the">The</span> and scores well. Bar height is the token&#8217;s chance. The bars on the left are the chances before the update, most on <span class="tok-paris">Paris</span> and least on <span class="tok-london">London</span>, and the bars on the right are the chances after, with <span class="tok-the">The</span> risen toward <span class="tok-paris">Paris</span> and <span class="tok-london">London</span> fallen a little. Read it left to right, before then after. Take the sampled token <span class="tok-the">The</span>: the update pushes it up by the reply&#8217;s score, so its bar grows while <span class="tok-london">London</span>&#8217;s shrinks. That rise is noise: one reply&#8217;s score judges every token in it.</p>
+    </div>
+
+    <p><a href="reinforce.html">REINFORCE</a> is the simplest way to learn a policy: it learns once per episode.</p>
+    <p>After one reply, <var>REINFORCE</var> pushes the token it sampled by the reply&#8217;s score.</p>
+    <p>Learning this way is the noisiest: one reply&#8217;s score judges every token in it, good and bad alike, so a token that happened to sit in a good reply gets pushed up whether it earned it or not.</p>
+
+    
+
+        <div class="eq-card" id="rmReinforceEq">
+        <div class="eq-what">Equation 2. <var>REINFORCE</var> learns once per episode, with no judge for single steps, so it needs one loss that turns a finished reply into a push on every token in it. A coach who scores a player only on the final result has only that one number to work with.</div>
+        <div class="eq-drop" id="rmReinforceEq-reinforce-drop" data-equation="reinforce">
+          <button type="button" class="eq-drop-head" aria-expanded="false">REINFORCE</button>
+        <div class="eq-line eq-active" data-eqline="0" data-equation="reinforce">\(\displaystyle \htmlClass{eqt}{\htmlData{k=rmReinforceEq-reinforce-loss-1}{\htmlStyle{color:#922b21}{\text{loss}}}} = -\htmlClass{eqt}{\htmlData{k=rmReinforceEq-reinforce-sum-1}{\htmlStyle{color:#2c3e50}{\sum_{t}}}}\,\htmlClass{eqt}{\htmlData{k=rmReinforceEq-reinforce-logpi-1}{\htmlStyle{color:#a5571a}{\log \,\pi (a_{t}\mid s_{t})}}}\,\cdot \,\htmlClass{eqt}{\htmlData{k=rmReinforceEq-reinforce-g-1}{\htmlStyle{color:#117864}{G_{t}}}}\)</div>
+          <div class="eq-drop-body">
+            <div class="eq-why-part" id="rmReinforceEq-reinforce-intuition" data-eqline="0" data-part="intuition">This line turns a whole finished reply into one number to minimize. It is a sum over the reply's steps, each step's log chance weighted by the return from that step on, with a minus in front, turning raising J into a loss to minimize. Taking the gradient of this loss gives the direction the policy gradient names, one sampled token's push times its return.</div>
+            <div class="eq-why-part" id="rmReinforceEq-reinforce-mathematics" data-eqline="0" data-part="mathematics">The loss is the <var>REINFORCE</var> loss, one number for the whole reply. The sum over \(\htmlClass{eqt}{t}\) runs over the tokens. \(\htmlClass{eqt}{\htmlStyle{color:#a5571a}{\pi (a_{t}\mid s_{t})}}\) is the chance the policy gave the token written at step \(\htmlClass{eqt}{t}\), and its log is the log push. The log turns the product of the reply's per-token chances into a sum of log chances. \(\htmlClass{eqt}{\htmlStyle{color:#117864}{G_{t}}}\) is the return from step \(\htmlClass{eqt}{t}\) on, the reply's score. The minus turns raising J into a loss to minimize, pushing each token up by its return.</div>
+            <div class="eq-why-part" id="rmReinforceEq-reinforce-example" data-eqline="0" data-part="example">Take a reply that starts with <span class="tok-paris">Paris</span> and scores best: its tokens are pushed up the most, since the reply's score weights every one of them.</div>
+            </div>
+        </div>
+<p>A baseline is the usual return from this state, the score the reply usually gets, so each token is judged against the usual, not zero.</p>
+
+<figure id="rpgSpreadFig" class="figure mtd-fig"><!-- @include figures/04-fig-4.svg --><figcaption class="caption"><span class="fignum">Figure 4.</span> The push on <span class="tok-paris">Paris</span>&#8217;s score from each sampled token, with and without the baseline.</figcaption></figure>
+<p><a class="xref" href="#rpgSpreadFig">Figure 4</a> shows why the baseline matters. Each line measures the push on <span class="tok-paris">Paris</span>&#8217;s score, with zero in the middle. Each dot is one sampled token&#8217;s push: <span class="tok-paris">Paris</span>, <span class="tok-the">The</span> and <span class="tok-london">London</span>. Read the top line first, then the bottom. On the top line, from <var>\(G\)</var> alone, the pushes swing widely, from a large rise to a large fall. On the bottom line, from <var>\(G\)</var> minus the baseline, the same three tokens cluster tightly near zero, and both lines average the same rise. With the baseline, a reply starting with <span class="tok-the">The</span> now lowers its chance a little.</p>
+    </div>
+
+    <figure id="rpgCartFig" class="figure mtd-fig"><!-- @include figures/05-fig-5.svg --><figcaption class="caption">CartPole: a cart on a track with a pole balanced on top. The agent pushes the cart left or right to keep the pole upright. One point per step the pole stays up; the episode ends when the pole falls.</figcaption></figure>
+
+    <figure id="rpgCartGif" class="figure mtd-fig"><img src="figures/rl/cartpole-play.gif" alt="CartPole being played: the cart slides left and right to keep the pole upright." style="max-width:360px;width:100%;display:block;margin:0 auto" /><figcaption class="caption">CartPole being played: the cart slides to keep the pole upright. This is the game the REINFORCE episode plays.</figcaption></figure>
+
+    <pre class="cs" data-cs="5-10,12-20,21-26,27-30"><code class="language-python">import gymnasium as gym
+import torch
+from torch.distributions import Categorical  # turns scores into chances to draw from
+
+gamma = 0.99
+env = gym.make("CartPole-v1")
+policy = torch.nn.Sequential(
+    torch.nn.Linear(4, 128), torch.nn.Dropout(p=0.6), torch.nn.ReLU(),  # CartPole: 4 inputs, 128 hidden
+    torch.nn.Linear(128, 2))  # 2 moves
+optimizer = torch.optim.Adam(policy.parameters(), lr=0.01)
+
+s, info = env.reset()
+log_probs, rewards, done = [], [], False
+while not done:
+    dist = Categorical(logits=policy(torch.as_tensor(s)))
+    a = dist.sample()
+    s, r, terminated, truncated, info = env.step(a.item())
+    log_probs.append(dist.log_prob(a))
+    rewards.append(r)
+    done = terminated or truncated
+G, returns = 0.0, []
+for r in reversed(rewards):
+    G = r + gamma * G
+    returns.insert(0, G)
+G_t = torch.tensor(returns)
+G_t = (G_t - G_t.mean()) / (G_t.std() + 1e-9)
+loss = -(torch.stack(log_probs) * G_t).sum()
+optimizer.zero_grad()
+loss.backward()
+optimizer.step()
+</code></pre>
+    <p>This code runs one <var>REINFORCE</var> episode on CartPole, the smallest control problem here.</p>
+
+    <ol class="cs-notes">
+      <li id="pg-code-1-l1"><span class="cs-n">1</span>Sets <var>\(\gamma\)</var> to <var>\(0.99\)</var>, opens CartPole, and builds a small policy network with <a href="adam.html">Adam</a>, an optimizer that adjusts the step size as it learns. The network includes <code>Dropout(p=0.6)</code>, a layer that drops units at random as regularization.</li>
+      <li id="pg-code-1-l2"><span class="cs-n">2</span>Plays one full episode, keeping each move&#8217;s log-probability and reward. <code>Categorical</code> turns the scores into chances to draw from, taking <code>logits</code>, the raw scores, from the policy.</li>
+      <li id="pg-code-1-l3"><span class="cs-n">3</span>Computes the return <var>\(G_{t}\)</var> backward from the last reward. The next line subtracts the batch mean from each return, a baseline that is the same for every step in the episode.</li>
+      <li id="pg-code-1-l4"><span class="cs-n">4</span>The loss is minus the sum over the steps of log chance times the standardized return, then take one gradient step. Taking the gradient of this loss gives the direction the policy gradient names, one sampled token's push times its return.</li>
+    </ol>
+
+    <p>Its weakness is noise: <var>\(G_{t}\)</var> includes the luck of every later reward, so updates vary a lot between episodes. Subtract what the state usually returns, the average <var>\(J\)</var>, and the push keeps its direction with far smaller swings.</p>
+    <p>The code takes the batch mean, the average of the returns just played, as a simple stand-in for the usual return.</p>
+    
+
+        <div class="eq-card" id="rmBaselineEq">
+        <div class="eq-what">Equation 3. One reply&#8217;s score judges every token in it, so each token needs judging against what its state usually returns. A golfer judged against par, not against zero, knows whether a round was good or bad.</div>
+        <div class="eq-drop" id="rmBaselineEq-baseline-score-drop" data-equation="baseline-score">
+          <button type="button" class="eq-drop-head" aria-expanded="false">The advantage</button>
+        <div class="eq-line eq-active" data-eqline="0" data-equation="baseline-score">\(\displaystyle \htmlClass{eqt}{\htmlData{k=rmBaselineEq-baseline-score-a-1}{\htmlStyle{color:#7d3c98}{A_{t}}}} = \htmlClass{eqt}{\htmlData{k=rmBaselineEq-baseline-score-g-1}{\htmlStyle{color:#117864}{G_{t}}}} -\,\htmlClass{eqt}{\htmlData{k=rmBaselineEq-baseline-score-b-1}{\htmlStyle{color:#1f618d}{b(s_{t})}}}\)</div>
+          <div class="eq-drop-body">
+            <div class="eq-why-part" id="rmBaselineEq-baseline-score-intuition" data-eqline="0" data-part="intuition">This line is a subtraction: one reply's score minus the usual return from its state. It scores each token against what its state usually returns.</div>
+            <div class="eq-why-part" id="rmBaselineEq-baseline-score-mathematics" data-eqline="0" data-part="mathematics">\(\htmlClass{eqt}{\htmlStyle{color:#7d3c98}{A_{t}}}\) is the advantage of the token written at step \(\htmlClass{eqt}{t}\), how much better it did than expected. \(\htmlClass{eqt}{\htmlStyle{color:#117864}{G_{t}}}\) is the return from step \(\htmlClass{eqt}{t}\) on, the reply's score; minus \(\htmlClass{eqt}{\htmlStyle{color:#1f618d}{b(s_{t})}}\) takes off the baseline, any guess that depends on the state but not on the move, here the average \(\htmlClass{eqt}{\htmlStyle{color:#2471a3}{J}}\). A token that beats the guess has a positive advantage, one that falls short a negative one: best for <span class="tok-paris">Paris</span>, lower for <span class="tok-the">The</span>, lowest for <span class="tok-london">London</span>.</div>
+            <div class="eq-why-part" id="rmBaselineEq-baseline-score-example" data-eqline="0" data-part="example">Take a reply starting with <span class="tok-paris">Paris</span>, the best on average: its return beats the usual return, so its advantage is positive.</div>
+            </div>
+        </div>
+        <div class="eq-drop" id="rmBaselineEq-advantage-drop" data-equation="advantage">
+          <button type="button" class="eq-drop-head" aria-expanded="false">The baseline loss</button>
+        <div class="eq-line eq-active" data-eqline="1" data-equation="advantage">\(\displaystyle \htmlClass{eqt}{\htmlData{k=rmBaselineEq-advantage-loss-1}{\htmlStyle{color:#922b21}{\text{loss}}}} = -\htmlClass{eqt}{\htmlData{k=rmBaselineEq-advantage-sum-1}{\htmlStyle{color:#2c3e50}{\sum_{t}}}}\,\htmlClass{eqt}{\htmlData{k=rmBaselineEq-advantage-logpi-1}{\htmlStyle{color:#a5571a}{\log \,\pi (a_{t}\mid s_{t})}}}\,\cdot \,\htmlClass{eqt}{\htmlData{k=rmBaselineEq-advantage-a-1}{\htmlStyle{color:#7d3c98}{A_{t}}}}\)</div>
+          <div class="eq-drop-body">
+            <div class="eq-why-part" id="rmBaselineEq-advantage-intuition" data-eqline="1" data-part="intuition">This line is the <var>REINFORCE</var> loss with one change: the advantage in place of the return. Each token's push follows how much it beat the usual, not its raw score.</div>
+            <div class="eq-why-part" id="rmBaselineEq-advantage-mathematics" data-eqline="1" data-part="mathematics">Loss is the baseline loss, minus the sum over the steps of log chance times advantage. The sum over \(\htmlClass{eqt}{t}\) adds over the steps; each term multiplies log \(\htmlClass{eqt}{\htmlStyle{color:#a5571a}{\pi (a_{t}\mid s_{t})}}\), the log chance the policy gave the token at step \(\htmlClass{eqt}{t}\), by \(\htmlClass{eqt}{\htmlStyle{color:#7d3c98}{A_{t}}}\), the advantage, the return minus the baseline. The minus turns raising J into a loss to minimize. Only the weight changes: \(\htmlClass{eqt}{\htmlStyle{color:#7d3c98}{A_{t}}}\) in place of \(\htmlClass{eqt}{\htmlStyle{color:#117864}{G_{t}}}\), so a token that beat the guess is pushed up and a token that fell short is pushed down.</div>
+            <div class="eq-why-part" id="rmBaselineEq-advantage-example" data-eqline="1" data-part="example">Take a reply starting with <span class="tok-london">London</span> that falls short of the usual return: its advantage is negative, so <span class="tok-london">London</span> is pushed down.</div>
+            </div>
+        </div>
+<figure id="rpgBaseJFig" class="figure mtd-fig"><!-- @include figures/06-fig-6.svg --><figcaption class="caption"><span class="fignum">Figure 5.</span> Each token&#8217;s advantage, its score minus J, with the baseline set to J.</figcaption></figure>
+<p>A run is one full pass of the demo over its replies. <a class="xref" href="#rpgBaseJFig">Figure 5</a> shows the payoff of setting the baseline to <var>\(J\)</var>: each token is judged against the usual return. The line measures each token&#8217;s advantage, its score minus <var>\(J\)</var>, with zero in the middle. Each dot is one token&#8217;s advantage: <span class="tok-paris">Paris</span>&#8217;s sits above zero, <span class="tok-the">The</span>&#8217;s just below, <span class="tok-london">London</span>&#8217;s further below, so the dots spread around zero instead of clustering on one side. Take the reply starting with <span class="tok-the">The</span>: its advantage sits just below zero, so that token is pushed down a little, and separate runs end close together.</p>
+<figure id="rmPushBarsFig" class="figure tool-fig">
+    <div class="demo" id="rmPushBars">
+      <div class="demo-controls">
+        <div class="rmp-row">
+          <label for="rmpBB">baseline <var>\(b\)</var></label>
+          <input type="range" id="rmpBB" min="0" max="8" step="0.1" value="0">
+          <div class="rmp-jt" id="rmpBJt"><span class="rmp-jtk"></span><button type="button" class="rmp-jb" aria-label="Set b to J before any update"><var>\(b\)</var> = <var>\(J\)</var> before any update</button></div>
+        </div>
+        <div class="rmp-row">
+          <label for="rmpBK">after reply <span class="rmp-kv" id="rmpBKv">60</span></label>
+          <input type="range" id="rmpBK" min="0" max="60" step="1" value="60">
+        </div>
+        <div class="rmp-row">
+          <button type="button" class="play-btn" id="rmpBarsPlay">Play</button>
+        </div>
+      </div>
+      <!-- @include figures/07-rmpbarssvg.svg -->
+      <p class="rmp-out" id="rmpBarsOut" aria-live="polite"></p>
+    </div>
+      <figcaption class="caption"><span class="fignum">Figure 6.</span> One run: the bars give each first token's chance after the picked reply, and the arrow shows the drawn token's push. The scores are illustrative.</figcaption>
+    </figure>
+<p><a class="xref" href="#rmPushBarsFig">Figure 6</a> shows one run of the baseline demo. Take the demo at rest, with no baseline: &#8220;<span class="tok-the">The</span>&#8221; is drawn at <var>\(0.95\)</var>, arrow up.</p>
+<figure id="rmPushRunsFig" class="figure tool-fig">
+    <div class="demo" id="rmPushRuns">
+      <div class="demo-controls">
+        <div class="rmp-row">
+          <label for="rmpRB">baseline <var>\(b\)</var></label>
+          <input type="range" id="rmpRB" min="0" max="8" step="0.1" value="0">
+          <div class="rmp-jt" id="rmpRJt"><span class="rmp-jtk"></span><button type="button" class="rmp-jb" aria-label="Set b to J before any update"><var>\(b\)</var> = <var>\(J\)</var> before any update</button></div>
+        </div>
+        <div class="rmp-row">
+          <label for="rmpRK">after reply <span class="rmp-kv" id="rmpRKv">60</span></label>
+          <input type="range" id="rmpRK" min="0" max="60" step="1" value="60">
+        </div>
+        <div class="rmp-row">
+          <button type="button" class="play-btn" id="rmpRunsPlay">Play</button>
+        </div>
+      </div>
+      <!-- @include figures/08-rmprunssvg.svg -->
+      <p class="rmp-out" id="rmpRunsOut" aria-live="polite"></p>
+    </div>
+      <figcaption class="caption"><span class="fignum">Figure 7.</span> Where the runs end: the spread of curves shows <span class="tok-paris">Paris</span>&#8217;s chance over many replies. The bold curve traces one of the twenty runs, the ring marks that run's chance at the chosen reply, and the bracket shows where the runs end. The scores are illustrative.</figcaption>
+    </figure>
+<p><a class="xref" href="#rmPushRunsFig">Figure 7</a> shows where the runs end. Take the demo at rest: the bold run ends with <span class="tok-paris">Paris</span> low near <var>\(0\)</var>, most runs end high near <var>\(1\)</var>.</p>
+    </div>
+
+    <p>A baseline shared by every token changes nothing on average: it pushes <span class="tok-paris">Paris</span>, <span class="tok-the">The</span> and <span class="tok-london">London</span> by the same amount, and the chances always add to one, so those pushes cancel to zero. The average push stays the same as <var>REINFORCE</var> without a baseline, with far less noise.</p>
+
+    <p>Each reply&#8217;s score <var>\(G\)</var> is its token&#8217;s <var>\(Q\)</var> plus some noise. With no baseline every score here is above <var>\(0\)</var>, so whichever token is drawn gets pushed up. A token drawn a few times early gains chance, gets drawn more and gains more, so over many replies a run can lock onto a token that scores worse than the best.</p>
+
+    
+
+    
+
+    <p>Subtracting <var>\(b\)</var> keeps the average push but sets how far separate runs drift apart, and they agree most when <var>\(b\)</var> sits near <var>\(J\)</var>, the state&#8217;s average score before any update. At <var>\(b\)</var> near <var>\(J\)</var> the advantages are centered near zero, so each run&#8217;s net push is small and the runs stay close. At a baseline far above <var>\(J\)</var> every push is down and large, and how far a run drifts depends on which tokens it drew, so the runs spread.</p>
+
+    <p>Early draws push one token up, it gets drawn more, and the policy stops sampling the others before it has learned which is best.</p>
+
+        <div class="eq-card" id="rpgEntropyEq">
+        <div class="eq-what">Equation 4. A policy that puts almost all its chance on one token stops trying the others, and a reply that locks in too early never finds a better one. A player who only ever tries one opening is caught in the same trap.</div>
+        <div class="eq-drop" id="rpgEntropyEq-entropy-drop" data-equation="entropy">
+          <button type="button" class="eq-drop-head" aria-expanded="false">The entropy</button>
+        <div class="eq-line eq-active" data-eqline="0" data-equation="entropy">\(\displaystyle \htmlClass{eqt}{\htmlData{k=rpgEntropyEq-entropy-h-1}{\htmlStyle{color:#a5571a}{H(\pi (\cdot \mid s))}}} = -\htmlClass{eqt}{\htmlData{k=rpgEntropyEq-entropy-sum-1}{\htmlStyle{color:#2c3e50}{\sum_{a}}}}\,\htmlClass{eqt}{\htmlData{k=rpgEntropyEq-entropy-pi-1}{\htmlStyle{color:#a5571a}{\pi (a\mid s)}}}\,\cdot \,\htmlClass{eqt}{\htmlData{k=rpgEntropyEq-entropy-logpi-1}{\htmlStyle{color:#a5571a}{\log \,\pi (a\mid s)}}}\)</div>
+          <div class="eq-drop-body">
+            <div class="eq-why-part" id="rpgEntropyEq-entropy-intuition" data-eqline="0" data-part="intuition">This line is a sum over the three tokens with a minus in front: each term a chance times the log of that chance. It measures how spread out the policy's chances still are.</div>
+            <div class="eq-why-part" id="rpgEntropyEq-entropy-mathematics" data-eqline="0" data-part="mathematics">\(\htmlClass{eqt}{H(\htmlStyle{color:#a5571a}{\pi (\cdot \mid s)})}\) is the entropy of the whole policy from state \(\htmlClass{eqt}{s}\), the dot standing for all the chances. The sum over \(\htmlClass{eqt}{a}\) adds over the candidate tokens; each term multiplies \(\htmlClass{eqt}{\htmlStyle{color:#a5571a}{\pi (a\mid s)}}\), the token's chance, by log \(\htmlClass{eqt}{\htmlStyle{color:#a5571a}{\pi (a\mid s)}}\), the natural log of that chance, below <var>\(0\)</var> for any chance under <var>\(1\)</var>; the minus sign in front makes \(\htmlClass{eqt}{H}\) positive. When every token is equally likely the terms match and \(\htmlClass{eqt}{H}\) is largest; when one token is certain its log is <var>\(0\)</var>, so \(\htmlClass{eqt}{H}\) is zero.</div>
+            <div class="eq-why-part" id="rpgEntropyEq-entropy-example" data-eqline="0" data-part="example">Take <span class="tok-paris">Paris</span>, <span class="tok-the">The</span> and <span class="tok-london">London</span> sharing chance equally: each term is the same and the entropy is at its largest.</div>
+            </div>
+        </div>
+<figure id="rpgEntFig" class="figure mtd-fig"><!-- @include figures/09-fig-9.svg --><figcaption class="caption"><span class="fignum">Figure 8.</span> Three ways to spread chance over three tokens, and how spread out each one is.</figcaption></figure>
+<p><a class="xref" href="#rpgEntFig">Figure 8</a> shows three ways to spread chance over three tokens, and how spread out each one is, measured in nats, the unit that counts spread: uneven, even, and certain. The left bars share chance unevenly and carry middling spread, the middle bars give a third each and carry the most, and the right bar gives everything to one token and carries no spread. Take the even spread: each token holds a third of the chance, so the policy stays most undecided and its spread is the highest of the three.</p>
+        <div class="eq-drop" id="rpgEntropyEq-total-loss-drop" data-equation="total-loss">
+          <button type="button" class="eq-drop-head" aria-expanded="false">The total loss</button>
+        <div class="eq-line eq-active" data-eqline="1" data-equation="total-loss">\(\displaystyle \htmlClass{eqt}{\htmlData{k=rpgEntropyEq-total-loss-total-1}{\htmlStyle{color:#2e4053}{\text{loss}_{\text{total}}}}} = \htmlClass{eqt}{\htmlData{k=rpgEntropyEq-total-loss-loss-1}{\htmlStyle{color:#922b21}{\text{loss}}}} -\,\htmlClass{eqt}{\htmlData{k=rpgEntropyEq-total-loss-beta-1}{\htmlStyle{color:#5f6b6d}{\beta}}} \,\cdot \,\htmlClass{eqt}{\htmlData{k=rpgEntropyEq-total-loss-sum-1}{\htmlStyle{color:#2c3e50}{\sum_{t}}}}\,H(\htmlClass{eqt}{\htmlData{k=rpgEntropyEq-total-loss-h-1}{\htmlStyle{color:#a5571a}{\pi (\cdot \mid s_{t})}}})\)</div>
+          <div class="eq-drop-body">
+            <div class="eq-why-part" id="rpgEntropyEq-total-loss-intuition" data-eqline="1" data-part="intuition">This line starts from the baseline loss and takes a small entropy bonus off it. Staying undecided lowers the loss, so locking onto one token too early costs more than keeping the options open.</div>
+            <div class="eq-why-part" id="rpgEntropyEq-total-loss-mathematics" data-eqline="1" data-part="mathematics">\(\htmlClass{eqt}{\text{loss}_{\text{total}}}\) is the number training minimizes. The loss term is the baseline loss, with the advantage in place of the return; then minus \(\htmlClass{eqt}{\beta}\) times the sum over \(\htmlClass{eqt}{t}\) of \(\htmlClass{eqt}{H(\htmlStyle{color:#a5571a}{\pi (\cdot \mid s_{t})})}\) takes off the entropy bonus, \(\htmlClass{eqt}{\beta}\) a small weight. The minus sign means keeping options open lowers the loss: \(\htmlClass{eqt}{H}\) is most when three tokens share chance equally and none when one token is certain, so settling on one token early loses the bonus.</div>
+            <div class="eq-why-part" id="rpgEntropyEq-total-loss-example" data-eqline="1" data-part="example">Take a reply where <span class="tok-paris">Paris</span> gets almost all the chance and <span class="tok-the">The</span> and <span class="tok-london">London</span> almost none: its entropy is near zero, so the bonus is small.</div>
+            </div>
+        </div>
+    </div>
+    <h3 id="reinforce-practice"><span class="secnum">1.1</span> REINFORCE in practice</h3>
+    <ul>
+      <li><var>REINFORCE</var> in practice runs once per episode, holds one episode in memory, and makes one backward pass over the episode.</li>
+      <li><var>REINFORCE</var> trains the policy network only, with nothing judging single steps along the way.</li>
+      <li><strong>Discount, <var>\(\gamma\)</var> <var>\(0.99\)</var>.</strong> Shrinks later rewards in <var>\(G_{t}\)</var>; lower favors near rewards, <var>\(0\)</var> counts only the next one, near <var>\(1\)</var> the whole episode. The code also rescales returns to mean <var>\(0\)</var> and standard deviation <var>\(1\)</var>.</li>
+      <li><strong>Entropy weight, <var>\(\beta\)</var> <var>\(0.01\)</var>.</strong> Weights the entropy bonus; higher keeps moves spread out, <var>\(0\)</var> lets the policy lock in early, too high keeps the policy random.</li>
+      <li><strong>Gotchas.</strong> Never detach the log-probabilities: detaching cuts them loose from the graph, the chain of steps that built each number, so no push reaches the policy.</li>
+    </ul>
+
+    <figure id="rpsSetFig" class="figure tool-fig">
+    <div class="demo" id="rpsSet">
+      <div class="demo-controls">
+        <div class="rps-row">
+          <label for="rpsGamma">discount <var>\(\gamma\)</var> <span class="rps-v" id="rpsGammaV">0.99</span></label>
+          <input type="range" id="rpsGamma" min="0" max="1" step="0.01" value="0.99">
+        </div>
+        <div class="rps-row">
+          <label for="rpsBeta">entropy weight <var>\(\beta\)</var> <span class="rps-v" id="rpsBetaV">0.01</span></label>
+          <input type="range" id="rpsBeta" min="0" max="1" step="0.01" value="0.01">
+        </div>
+        <div class="rps-row">
+          <button type="button" class="play-btn" id="rpsPlay">Play</button>
+        </div>
+      </div>
+      <!-- @include figures/10-rpssvg.svg -->
+      <p class="rps-out" id="rpsOut" aria-live="polite"></p>
+    </div>
+      <figcaption class="caption">The three tokens&#8217; chances over training, from the running example, averaged over twenty seeded runs. Move a slider to see how that setting changes the curves.</figcaption>
+    </figure>
+
+    <p><var>REINFORCE</var> learns the chances from whole episodes, so it works where the moves are words.</p>
+
+
+    

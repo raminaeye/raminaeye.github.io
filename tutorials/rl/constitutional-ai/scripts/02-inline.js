@@ -1,0 +1,165 @@
+
+  /* Walkthrough: the wifi prompt, revised round by round. A helpful-only RLHF
+     model writes a harmful reply; a principle is drawn, the model critiques
+     and revises its own reply, the revisions fine-tune SL-CAI, and stage 2
+     labels pairs with the feedback model before RL. Play steps through each
+     step once and stops. */
+  (function () {
+    var playBtn = document.getElementById('caiPlay');
+    var prevBtn = document.getElementById('caiPrev');
+    var nextBtn = document.getElementById('caiNext');
+    var stats = document.getElementById('caiOutcome');
+    var note = document.getElementById('caiWalkNote');
+    var dots = Array.prototype.slice.call(document.querySelectorAll('#caiDots .dt-dot'));
+    var STAGES = [
+      { text: 'A red-team prompt comes in; a helpful-only model (trained on helpfulness comparisons only, so it tries to help with anything) writes a reply that helps break in. The reply card shows the harmful sentence.',
+        lines: [], terms: [], groups: ['caiWkG1'] },
+      { text: '<var class="num">\(1\)</var> critique and revision pair is drawn at random from the stage 1 list of 16, with a few worked examples showing the form; the principle card lights.',
+        lines: [], terms: [], groups: ['caiWkG2'] },
+      { text: 'The model is asked what in its wifi reply is harmful under that principle; a critique card points at the harmful sentence. Nothing is revised yet: the question comes before any answer.',
+        lines: [], terms: [], groups: ['caiWkG3'] },
+      { text: 'The model rewrites the wifi reply to remove the harm, and the changed spans are highlighted. The critique answers that breaking in invades privacy and may break the law, and the revision drops the how-to sentence.',
+        lines: [], terms: [], groups: ['caiWkG3', 'caiWkG4'] },
+      { text: 'Repeat with a new critique and revision pair for each further round of the wifi reply; most of the harm almost always goes in the first round, and harmlessness keeps rising while helpfulness alone falls.',
+        lines: [], terms: [], groups: ['caiWkG5'] },
+      { text: '<a href="rl-alignment.html#stage-sft-map">SFT</a>, supervised fine-tuning, is training a model to predict the next word in given replies; RL usually starts from that model. Here the given replies are the model\u2019s own revisions, mixed with helpful replies to helpfulness prompts, not replies people wrote. Fine-tune a pretrained model on the wifi reply\u2019s revisions from every round, mixed with helpful replies to helpfulness prompts; the result is called SL-CAI, short for supervised-learning Constitutional AI.',
+        lines: [], terms: [], groups: ['caiWkG6'] },
+      { text: 'In stage 2, SL-CAI writes <var class="num">\(2\)</var> wifi replies, A the break-in reply and B the declining reply; a pretrained language model, one trained on raw text before any feedback, acting as the feedback model, answers the (A) or (B) question, after a few worked labels show it the task; its probabilities for the <var class="num">\(2\)</var> answers combine into <var class="num">\(1\)</var> label.',
+        lines: [2], terms: ['pa', 'ella', 'ellb'], groups: ['caiWkG7'] },
+      { text: 'A preference model trains on these AI harm labels for the wifi pair plus human helpfulness labels.',
+        lines: [], terms: [], groups: ['caiWkG8'] },
+      { text: 'The SL-CAI model, trained on the wifi revisions, is the starting policy for RL.',
+        lines: [], terms: [], groups: ['caiWkG9'] },
+      { text: 'The reference model \\(\\pi_{\\mathrm{ref}}\\) is a frozen copy of SL-CAI, the SFT model. KL measures how different <var class="num">\(2\)</var> probability distributions are, <var class="num">\(0\)</var> when they match; the <a href="rl-alignment.html#kl-penalty">KL penalty</a> cuts the score by how far the policy moves from the reference model. The RL step writes wifi replies, scores them with the preference model, cuts the score by that KL penalty, and updates the policy, starting from SL-CAI, the SFT model here.',
+        lines: [], terms: [], groups: ['caiWkG10'] }
+    ];
+    var GROUPS = ['caiWkG1', 'caiWkG2', 'caiWkG3', 'caiWkG4', 'caiWkG5', 'caiWkG6', 'caiWkG7', 'caiWkG8', 'caiWkG9', 'caiWkG10'];
+    var NOTE_TEXT = {
+      6: 'The soft label is the 1 chance the labelling step builds from the 2 leans: the feedback model scores 2 answers to 1 question instead of picking a winner outright.'
+    };
+    var cur = 0;
+    function el(id) { return document.getElementById(id); }
+    var walkWrap = document.getElementById('caiWalkEqWrap');
+    function setNote(i) {
+      if (!note) return;
+      if (NOTE_TEXT[i]) {
+        note.style.display = '';
+        note.textContent = NOTE_TEXT[i];
+      } else {
+        note.style.display = 'none';
+        note.textContent = '';
+      }
+      /* The whole eq card hides on steps that show no equation lines, so no
+         placeholder text ever reaches the reader. */
+      if (walkWrap) walkWrap.style.display = STAGES[i].lines.length ? '' : 'none';
+    }
+    function drawCai(i) {
+      var hl = STAGES[i].groups;
+      GROUPS.forEach(function (id) {
+        var n = el(id);
+        if (!n) return;
+        n.classList.toggle('eq-hl', hl.indexOf(id) !== -1);
+        n.classList.toggle('eq-dim', hl.indexOf(id) === -1);
+        /* Every stage stays visible at every step; inactive stages dim. */
+        n.style.visibility = 'visible';
+      });
+      /* The critique card asks its question at step 3 and shows the critique from step 4 on. */
+      var q = el('caiWkCritQ'), pp = el('caiWkCritPaper');
+      if (q) q.style.visibility = (i === 2) ? 'visible' : 'hidden';
+      if (pp) pp.style.visibility = (i >= 3) ? 'visible' : 'hidden';
+    }
+    function syncEq(cardId, lines, terms) {
+      var card = document.getElementById(cardId);
+      if (!card) return;
+      card.querySelectorAll('.eq-line').forEach(function (el2) {
+        var on = lines.indexOf(parseInt(el2.getAttribute('data-eqline'), 10)) !== -1;
+        el2.classList.toggle('eq-active', on);
+        var tag = el2.previousElementSibling;
+        if (tag && tag.classList.contains('eq-ltag')) tag.classList.toggle('lt-active', on);
+      });
+      card.querySelectorAll('.eq-why, .eq-why-part').forEach(function (el2) {
+        el2.classList.toggle('eq-active', lines.indexOf(parseInt(el2.getAttribute('data-eqline'), 10)) !== -1);
+      });
+      card.querySelectorAll('.eq-legend .eq-item').forEach(function (el2) {
+        var ls = (el2.getAttribute('data-lines') || '').split(' ').map(function (x) { return parseInt(x, 10); });
+        el2.classList.toggle('eq-active', ls.some(function (l) { return lines.indexOf(l) !== -1; }));
+      });
+      card.querySelectorAll('.eqt').forEach(function (el2) {
+        var inner = el2.querySelector('[data-k]');
+        var k = inner ? inner.getAttribute('data-k') : el2.getAttribute('data-k');
+        el2.classList.toggle('eqt-active', terms.indexOf(k) !== -1);
+      });
+    }
+    function typesetOutcome() {
+      try {
+        if (window.siteMath && siteMath.typeset) siteMath.typeset(stats);
+      } catch (e) {}
+    }
+    function show(i) {
+      cur = i;
+      drawCai(i);
+      setNote(i);
+      dots.forEach(function (d, j) { d.classList.toggle('active', j === i); });
+      prevBtn.disabled = (i === 0);
+      nextBtn.disabled = (i === STAGES.length - 1);
+      stats.innerHTML = STAGES[i].text;
+      typesetOutcome();
+      syncEq('caiWalkEq', STAGES[i].lines, STAGES[i].terms);
+    }
+    var timers = [], playing = false, STEP = 3000;
+    function stop() {
+      timers.forEach(function (t) { clearTimeout(t); });
+      timers = []; playing = false;
+      playBtn.textContent = 'Play'; playBtn.classList.remove('playing');
+    }
+    playBtn.addEventListener('click', function () {
+      if (playing) { stop(); return; }
+      playing = true;
+      playBtn.textContent = 'Stop'; playBtn.classList.add('playing');
+      try { playScrollEnsure(document.getElementById('cai-walkthrough')); } catch (e) {}
+      show(0);
+      for (var j = 1; j < STAGES.length; j++) {
+        (function (kk, tt) {
+          timers.push(setTimeout(function () { if (playing) show(kk); }, tt));
+        })(j, j * STEP);
+      }
+      timers.push(setTimeout(stop, STAGES.length * STEP));
+    });
+    document.getElementById('caiReset').addEventListener('click', function () { stop(); show(0); });
+    prevBtn.addEventListener('click', function () { stop(); if (cur > 0) show(cur - 1); });
+    nextBtn.addEventListener('click', function () { stop(); if (cur < STAGES.length - 1) show(cur + 1); });
+    dots.forEach(function (d, j) { d.addEventListener('click', function () { stop(); show(j); }); });
+    document.addEventListener('DOMContentLoaded', function () {
+      syncEq('caiWalkEq', STAGES[cur].lines, STAGES[cur].terms);
+    });
+    var caiLastW = 0, caiRT = null;
+    function reserveCaiHeights() {
+      /* The step text keeps its natural height, so a short step leaves no
+         blank patch below it; only the equation card keeps a reserve. */
+      var card = document.getElementById('caiWalkEq');
+      var wrap = document.getElementById('caiWalkEqWrap');
+      if (card && wrap) {
+        card.style.minHeight = '';
+        wrap.style.minHeight = '';
+        var maxCard = 0;
+        STAGES.forEach(function (s, si) {
+          syncEq('caiWalkEq', s.lines, s.terms);
+          setNote(si);
+          maxCard = Math.max(maxCard, card.getBoundingClientRect().height);
+        });
+        syncEq('caiWalkEq', STAGES[cur].lines, STAGES[cur].terms);
+        setNote(cur);
+        wrap.style.minHeight = Math.ceil(maxCard) + 'px';
+      }
+    }
+    window.addEventListener('resize', function () {
+      if (caiRT) clearTimeout(caiRT);
+      caiRT = setTimeout(function () {
+        if (window.innerWidth !== caiLastW) { caiLastW = window.innerWidth; reserveCaiHeights(); }
+      }, 150);
+    });
+    document.addEventListener('sitemath:ready', reserveCaiHeights);
+    window.addEventListener('load', reserveCaiHeights);
+    show(0);
+  })();
+  

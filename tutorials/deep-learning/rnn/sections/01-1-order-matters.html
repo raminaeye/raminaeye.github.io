@@ -1,0 +1,110 @@
+<h2 id="idea"><span class="secnum">1</span> Order matters</h2>
+    <p>
+        A <strong>feedforward network</strong> takes one fixed-size input, multiplies it by weights and applies non-linearities (functions that bend their input, so the network can learn curved patterns). Flatten a sentence, a price series or an audio clip into that one input and <em>which step came when</em> is lost, and sequences of different lengths need padding (dummy steps) or truncating.
+    </p>
+    <p>
+        With <strong>recurrence</strong>, you process one input at a time and carry forward <em>some memory</em>, the hidden state <var>\(h\)</var>. In code, <var>\(W\)</var> and <var>\(U\)</var> are learned weight matrices shared by every step, and one more matrix <var>\(V\)</var> turns the memory into the prediction. Each step is one dense layer, the building block of a <a href="mlp.html">multilayer perceptron (MLP)</a>, a stack of dense layers, applied again and again:
+    </p>
+<pre class="cs" data-cs="7-8,9-12,13-14"><code class="language-python">import numpy as np
+
+hidden_dim = 8
+sequence = [np.random.randn(4)
+            for _ in range(5)]
+W = np.random.randn(8, 4) * 0.1
+U = np.random.randn(8, 8) * 0.1
+V = np.random.randn(1, 8) * 0.1
+# memory starts empty
+h = np.zeros(hidden_dim)
+# one input at a time, in order
+for x_t in sequence:
+    # mix input and memory
+    h = np.tanh(W @ x_t + U @ h)
+# memory becomes the prediction
+y = V @ h
+</code></pre>
+
+<ol class="cs-notes">
+  <li><span class="cs-n">1</span>Starts the memory <var>\(h\)</var> at zero.</li>
+  <li><span class="cs-n">2</span>Reads the inputs in order and mixes each one with the memory.</li>
+  <li><span class="cs-n">3</span>Turns the last memory into the prediction with <var>\(V\)</var>.</li>
+</ol>
+    <p>
+        PyTorch runs the same loop in one call. <code>nn.RNN</code> returns the hidden state at every step and the last one:
+    </p>
+<pre class="cs" data-cs="5-8,9,10-11"><code class="language-python">import torch
+from torch import nn
+d_in, d_h = 4, 8
+x = torch.randn(2, 5, d_in)
+# x: (batch, T, d_in)
+rnn = nn.RNN(
+    d_in, d_h,
+    batch_first=True)
+out, h = rnn(x)
+# out: (batch, T, d_h)
+# h: (1, batch, d_h)
+</code></pre>
+<ol class="cs-notes">
+  <li><span class="cs-n">1</span>Builds one recurrent layer from input size <code>d_in</code> to hidden size <code>d_h</code>; <code>batch_first=True</code> puts the batch first and time second in <var>\(x\)</var>.</li>
+  <li><span class="cs-n">2</span>Runs the whole sequence through the layer.</li>
+  <li><span class="cs-n">3</span><var>\(\mathit{out}\)</var> holds the hidden state at every step; <var>\(h\)</var> is the last one, with one row for the single layer.</li>
+</ol>
+    <h3 id="rnn-update"><span class="secnum">1.1</span> One equation, reused every timestep</h3>
+    <p>
+        Each step mixes today's input with yesterday's memory and squashes the mix with tanh into the range from minus one to one. That squeeze keeps the numbers in range. In a <strong>vanilla RNN</strong>, the plain ungated kind, repeated squashing and multiplying by <var>\(U\)</var> make old inputs fade step by step. Here is one step as dataflow:
+    </p>
+    
+    <figure id="fig-rnn-step">
+        <!-- @include figures/01-fig-1.svg -->
+        <figcaption>
+            <span class="fignum">Figure 1.</span> <strong>One vanilla RNN step.</strong> Squashing makes old inputs fade.
+        </figcaption>
+    </figure>
+
+    <p>
+        That washout is <a href="gru-lstm.html#gates">exactly what the gates were invented to stop</a> (Gated RNNs: GRU and LSTM).
+    </p>
+
+
+    <figure id="fig-unrolled">
+        <!-- @include figures/02-fig-2.svg -->
+        <figcaption>
+            <span class="fignum">Figure 2.</span> <strong>The unrolled RNN.</strong> One shared cell handles any length.
+        </figcaption>
+    </figure>
+
+    <div class="eq-card" id="rnnUpdateEq">
+            <div class="eq-what">One RNN step mixes the new word with the last memory, then squashes it.</div>
+            <div class="eq-line eq-active" data-eqline="0">\(\displaystyle \htmlClass{eqt}{\htmlData{k=at}{\htmlStyle{color:#9a4f12}{a_{t}}}} = \htmlClass{eqt}{\htmlStyle{color:var(--sym-wmat)}{W}}\cdot \htmlClass{eqt}{\htmlData{k=xt}{\htmlStyle{color:var(--sym-x)}{x_{t}}}} + \htmlClass{eqt}{\htmlStyle{color:var(--sym-wmat)}{U}}\cdot \htmlClass{eqt}{\htmlData{k=htprev}{\htmlStyle{color:var(--sym-hidden)}{h_{t-1}}}}\)</div>
+            <div class="eq-why eq-active" data-eqline="0">The mix. <var>\(x_{t}\)</var> is the word entering and <var>\(h_{t-1}\)</var> the memory from the last cell; <var>\(W\)</var> and <var>\(U\)</var> are learned weights that scale each, and the \(\cdot\) means times. A learned bias also joins the mix, left off this line. <var>\(a_{t}\)</var> is the mix before squashing.</div>
+            <div class="eq-line eq-active" data-eqline="1">\(\displaystyle \htmlClass{eqt}{\htmlData{k=ht}{\htmlStyle{color:var(--sym-hidden)}{h_{t}}}} = \text{tanh}(\htmlClass{eqt}{\htmlData{k=at}{\htmlStyle{color:#9a4f12}{a_{t}}}})\)</div>
+            <div class="eq-why eq-active" data-eqline="1">The squash. tanh squeezes the mix to between &#8722;1 and 1, and <var>\(h_{t}\)</var>, the new hidden state, carries both forward. The same <var>\(W\)</var> and <var>\(U\)</var> are reused at every step, which is why one RNN handles a sentence of any length.</div>
+        </div>
+    <p>
+        Each hand-off fades the past a little, so over a long sequence the early words wash out.
+    </p>
+
+    <div class="demo" id="unrollToy">
+<div class="demo-controls">
+            <button type="button" class="btn sec" id="unrollPrev" disabled>Prev step</button>
+            <button type="button" class="btn sec" id="unrollNext">Next step</button>
+            <div class="unroll-dots">
+                <button type="button" class="unroll-dot active" data-s="1" aria-label="Step 1: turn">1</button>
+                <button type="button" class="unroll-dot" data-s="2" aria-label="Step 2: lights">2</button>
+                <button type="button" class="unroll-dot" data-s="3" aria-label="Step 3: on">3</button>
+            </div>
+        </div>
+<!-- @include figures/03-fig-3.svg -->
+<p class="caption" id="unrollCap"><span class="fignum">Figure 3.</span> A voice command, fade exaggerated (illustrative).</p>
+<div class="eq-card eq-stepped" id="unrollToyEq">
+            <div class="eq-what">The same two lines run in every cell.</div>
+            <div class="eq-line" data-eqline="0">\(\displaystyle \htmlClass{eqt}{\htmlData{k=at}{\htmlStyle{color:#9a4f12}{a_{t}}}} = \htmlClass{eqt}{\htmlStyle{color:var(--sym-wmat)}{W}}\cdot \htmlClass{eqt}{\htmlData{k=xt}{\htmlStyle{color:var(--sym-x)}{x_{t}}}} + \htmlClass{eqt}{\htmlStyle{color:var(--sym-wmat)}{U}}\cdot \htmlClass{eqt}{\htmlData{k=htprev}{\htmlStyle{color:var(--sym-hidden)}{h_{t-1}}}}\)</div>
+        <div class="eq-why" data-eqline="0">The mix adds the new word to the old memory: the word above the cell is <var>\(x_{t}\)</var>; from cell 2 on, the purple arrow into it is <var>\(h_{t-1}\)</var>, and cell 1 starts from an empty memory of zeros.</div>
+            <div class="eq-line" data-eqline="1">\(\displaystyle \htmlClass{eqt}{\htmlData{k=ht}{\htmlStyle{color:var(--sym-hidden)}{h_{t}}}} = \text{tanh}(\htmlClass{eqt}{\htmlData{k=at}{\htmlStyle{color:#9a4f12}{a_{t}}}})\)</div>
+        <div class="eq-why" data-eqline="1">The squash gives the new memory that each cell passes to the right.</div>
+            <div class="eq-legend"><span class="eq-item" data-lines="0"><span class="eq-sw" style="background:var(--sym-x)"></span><var>\(x_{t}\)</var> the word entering</span><span class="eq-item" data-lines="0"><span class="eq-sw" style="background:var(--sym-hidden)"></span><var>\(h_{t-1}\)</var> memory from the last cell</span><span class="eq-item" data-lines="0,1"><span class="eq-sw" style="background:#9a4f12"></span><var>\(a_{t}\)</var> the mix</span><span class="eq-item" data-lines="1"><span class="eq-sw" style="background:var(--sym-hidden)"></span><var>\(h_{t}\)</var> the new hidden state</span></div>
+        </div></div>
+
+    <script><!-- @include scripts/02-inline.js --></script>
+    <hr>
+
+    

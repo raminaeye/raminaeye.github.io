@@ -1,0 +1,54 @@
+<h2 id="in-practice"><span class="secnum">9</span> ResNet in PyTorch</h2>
+
+<p><code>torchvision.models.resnet50(weights=...)</code> loads a pretrained model. torchvision puts a bottleneck's stride on the 3&#215;3 instead of the first 1&#215;1, the variant often called ResNet v1.5; <code>zero_init_residual=True</code> zeroes the last batch-norm <var>\(\gamma\)</var> in each block, so every block starts as the identity like the toy's residual version; it is off by default. Training used SGD, BatchNorm after every convolution and no dropout.</p>
+
+<p>A complete bottleneck as torchvision builds it. <code>Conv</code> is <code>Conv2d</code> with <code>bias=False</code>, since batch norm follows every convolution; <code>self.f</code> is <var>\(\mathcal{F}(x)\)</var> with <var>\(i\)</var> channels in and middle width <var>\(m\)</var>; the 3&#215;3 carries the stride <var>\(s\)</var>, and the output is <var>\(4m\)</var> wide.</p>
+
+<pre class="cs" data-cs="6-11,16-22,23-27,29-32,34-36"><code class="language-python">import torch
+import torch.nn as nn
+from torch.nn import Conv2d
+from functools import partial
+
+Conv = partial(Conv2d, bias=False)
+
+def conv_bn(i, o, k, s=1):
+    c = Conv(i, o, k, s, k // 2)
+    bn = nn.BatchNorm2d(o)
+    return nn.Sequential(c, bn)
+
+class Bottleneck(nn.Module):
+    def __init__(self, i, m, s=1):
+        super().__init__()
+        o = 4 * m
+        self.f = nn.Sequential(
+            conv_bn(i, m, 1),
+            nn.ReLU(),
+            conv_bn(m, m, 3, s),
+            nn.ReLU(),
+            conv_bn(m, o, 1))
+        # default: 1×1 projection
+        skip = conv_bn(i, o, 1, s)
+        if s == 1 and i == o:
+            skip = nn.Identity()
+        self.skip = skip
+
+    def forward(self, x):
+        h = self.f(x)  # F(x)
+        y = h + self.skip(x)
+        return torch.relu(y)
+
+block = Bottleneck(64, 64)
+x = torch.randn(1, 64, 56, 56)
+y = block(x)  # (1, 256, 56, 56)</code></pre>
+<ol class="cs-notes">
+  <li><span class="cs-n">1</span>A convolution with no bias followed by batch norm, used for every layer.</li>
+  <li><span class="cs-n">2</span><var>\(\mathcal{F}(x)\)</var>, the three convolutions: 1&#215;1 narrow, 3&#215;3 with the stride, 1&#215;1 back to <var>\(4m\)</var>.</li>
+  <li><span class="cs-n">3</span>The shortcut: the identity when shapes match, otherwise a 1&#215;1 projection.</li>
+  <li><span class="cs-n">4</span>Adds the shortcut input to the change, then ReLU.</li>
+  <li><span class="cs-n">5</span>The first block of stage 1: 64 channels in, 256 out.</li>
+</ol>
+
+<p>ResNet-50 is heavy. How do phone-sized networks keep the accuracy with far fewer? <a href="efficient-cnns.html">Depthwise Separable Convolutions: MobileNet and MobileNetV2</a> answers that.</p>
+
+<hr>
+

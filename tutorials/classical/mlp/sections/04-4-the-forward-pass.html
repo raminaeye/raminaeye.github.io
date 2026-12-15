@@ -1,0 +1,68 @@
+<h2 id="walkthrough"><span class="secnum">4</span> The forward pass</h2>
+
+   <p>A forward pass turns one input point into a probability: each hidden unit computes a weighted sum, ReLU sets negative sums to zero, and the output unit adds the results and applies the sigmoid.</p>
+
+   <div class="demo" id="fwStep">
+<div class="fw-dots">
+       <button type="button" class="fw-dot active" data-s="0" aria-label="Step 1: the input arrives">1</button>
+       <button type="button" class="fw-dot" data-s="1" aria-label="Step 2: the hidden sums">2</button>
+       <button type="button" class="fw-dot" data-s="2" aria-label="Step 3: ReLU on the sums">3</button>
+       <button type="button" class="fw-dot" data-s="3" aria-label="Step 4: the output sum">4</button>
+       <button type="button" class="fw-dot" data-s="4" aria-label="Step 5: the final class">5</button>
+     </div>
+<div class="btn-row" style="justify-content:center">
+       <button type="button" id="fwPrev">Prev</button>
+       <button type="button" id="fwNext">Next</button>
+     </div>
+<!-- @include figures/04-fwsvg.svg -->
+<p class="caption"><span class="fignum">Figure 5.</span> Hand-picked weights, stated in each step. The first hidden unit fires on the top-left blob and the second on the bottom-right.</p>
+<div class="fig-drop" id="fwStep-drop"><button type="button" class="fig-drop-head" aria-expanded="false">What Figure 5 shows</button><div class="fig-drop-body"><div class="eq-why-part" data-part="intuition">One point from the top-left blue blob flows through two hidden units. The first unit fires, the second stays off, and the output score comes out positive, so the network calls the point blue, its true class.</div>
+<div class="eq-why-part" data-part="mathematics">Figure 5 steps through the point with stated weights. The point has inputs minus one and one, the first hidden unit weights minus one and one with bias minus one give a sum of one, and the second unit weights one and minus one with bias minus one give a sum of minus three. ReLU keeps the first sum and zeroes the second, the output weights two and two with bias minus one give a score of one, and the sigmoid turns that score into a chance of blue near zero point seven three. Each step prints those values in the diagram and the readout.</div>
+<div class="eq-why-part" data-part="example">The second unit is the one that would fire for the bottom-right blue blob. Each blue corner has its own unit, and the output layer adds their answers together.</div></div></div>
+<p id="fwOutcome" aria-live="polite"></p>
+<p class="recap-lead"><span class="recap-tag">Recap</span>Which layer turns the inputs into a probability, and how? <a class="home-chip" href="logistic.html#idea" title="Logistic Regression, section 2" aria-label="Home of this recap, the sigmoid, Logistic Regression, section 2">Home: the sigmoid</a></p>
+</div>
+
+
+   <p>The same forward pass in PyTorch with the demo point and weights stated in the snippet. Turning gradient tracking off marks it as prediction only, with no gradients kept for a backward pass.</p>
+
+<pre><code class="language-python">import torch
+x = torch.tensor([-1.0, 1.0])
+W1 = torch.tensor(
+    [[-1.0, 1.0],
+     [1.0, -1.0]])
+b1 = torch.tensor(
+    [-1.0, -1.0])
+W2 = torch.tensor([2.0, 2.0])
+b2 = torch.tensor(-1.0)
+with torch.no_grad():
+    h = torch.relu(W1 @ x + b1)
+    score = W2 @ h + b2
+    y_hat = torch.sigmoid(
+        score)</code></pre>
+   <h3 id="backward"><span class="secnum">4.1</span> The backward pass</h3>
+   <p>Training needs every weight gradient, the slope of the loss as that one weight changes. <a href="backpropagation.html#walkthrough"><strong>Backpropagation</strong></a> applies the chain rule, the rule that the slope through a chain of steps is the product of the step slopes, layer by layer from the output back to the input, reusing each layer result for the layer before it. Take one first-layer weight. The loss is the binary cross-entropy for this point, the cost that charges the model for the chance it gave the true yes-or-no label. The card below splits each first-layer slope into four factors.</p>
+   <div class="eq-card" id="mlpBackpropEq">
+<div class="eq-what">To change a first-layer weight, multiply how much each step on the way from that weight to the loss reacts, link by link.</div>
+<div class="eq-drop" id="mlpBackpropEq-0-drop" data-eqline="0">
+<button type="button" class="eq-drop-head" aria-expanded="false">The chain of slopes</button>
+<div class="eq-line eq-active" data-eqline="0">\(\displaystyle \frac{\partial L}{\partial \htmlStyle{color:var(--sym-wmat)}{{W_{1}}_{jk}}} = {\frac{\partial L}{\partial s}\cdot \frac{\partial s}{\partial \htmlStyle{color:var(--sym-hidden)}{h_{j}}}\cdot \frac{\partial \htmlStyle{color:var(--sym-hidden)}{h_{j}}}{\partial z_{j}}\cdot \frac{\partial z_{j}}{\partial \htmlStyle{color:var(--sym-wmat)}{{W_{1}}_{jk}}}}\)</div>
+<div class="eq-drop-body">
+<div class="eq-why-part" id="mlpBackpropEq-0-intuition" data-eqline="0" data-part="intuition">A first layer weight reaches the loss through a chain of steps, so its slope is the product of the slope of each step. Backpropagation is that product computed layer by layer, reusing each result for the layer before it.</div>
+<div class="eq-why-part" id="mlpBackpropEq-0-mathematics" data-eqline="0" data-part="mathematics">The left side is the partial slope of the loss <var>\(L\)</var> with respect to one first layer weight <var>\({W_{1}}_{jk}\)</var> where the first small index names the hidden unit and the second names the input that weight multiplies. The loss <var>\(L\)</var> here is the binary cross-entropy for this one point, the cost that charges the model for the chance it gave the true label. The first factor is the slope of that loss with respect to the output score <var>\(s\)</var> before the sigmoid. The second factor is the slope of the score with respect to the hidden value <var>\(h_{j}\)</var> of unit <var>\(j\)</var> in that factor. The third factor is the slope of that hidden value with respect to its own sum <var>\(z_{j}\)</var> before ReLU for the same unit. The fourth factor is the slope of that sum with respect to the weight itself. The dots multiply the four factors together. Read together, the slope for one first layer weight equals the product of the four step slopes from the loss back to that weight.</div>
+<div class="eq-why-part" id="mlpBackpropEq-0-example" data-eqline="0" data-part="example">Training a network on labelled points uses this product for every weight at once. The shared factors are computed once per unit and reused for all the weights feeding that unit, which is what makes the backward pass cheap.</div>
+</div></div>
+<div class="eq-drop" id="mlpBackpropEq-1-drop" data-eqline="1">
+<button type="button" class="eq-drop-head" aria-expanded="false">The four factors named</button>
+<div class="eq-line eq-active" data-eqline="1">\(\displaystyle = (\hat{y} - \htmlStyle{color:var(--sym-target)}{y}) \allowbreak \cdot \htmlStyle{color:var(--sym-wmat)}{{W_{2}}_{j}} \allowbreak \cdot 1[z_{j} > 0] \allowbreak \cdot \htmlStyle{color:var(--sym-x)}{x_{k}}\)</div>
+<div class="eq-drop-body">
+<div class="eq-why-part" id="mlpBackpropEq-1-intuition" data-eqline="1" data-part="intuition">Each factor has a plain meaning. The error says how wrong the prediction was, the output weight carries that error back to the unit, the gate says whether the unit fired, and the input says how much this weight contributed.</div>
+<div class="eq-why-part" id="mlpBackpropEq-1-mathematics" data-eqline="1" data-part="mathematics">The first factor is the error, the predicted probability <var>\(\hat{y}\)</var> minus the true label <var>\(y\)</var> for this point, which is what the loss slope over the score simplifies to with the sigmoid and cross-entropy together. The second factor <var>\({W_{2}}_{j}\)</var> is the output weight of hidden unit <var>\(j\)</var> in that factor, carrying the error back to that unit. The third factor is the indicator gate, which is one when the unit sum <var>\(z_{j}\)</var> before ReLU was positive and zero when it was not, so a unit that did not fire passes no slope at all. The fourth factor <var>\(x_{k}\)</var> is the input value that this weight multiplies. The dots multiply the four factors, and the equals sign says this product is the slope from the chain written above it. Read together, the slope equals the error times the output weight times the fired gate times the input.</div>
+<div class="eq-why-part" id="mlpBackpropEq-1-example" data-eqline="1" data-part="example">For the point in the forward pass demo, the second hidden unit did not fire, so every weight feeding it gets a slope of zero from that point. A unit that never fires on any point never learns, which is the dead ReLU failure named later on this page.</div>
+</div></div>
+<div class="eq-why eq-active eq-sum">So each first layer slope is the error carried back through the output weight, gated by whether the unit fired, times the input. A unit that did not fire gets a slope of zero for all its weights from that point.</div>
+</div>
+   <p>In PyTorch the backward call on the loss computes all of these slopes at once. That automatic slope machinery is called autograd, short for automatic differentiation, and writing the backward pass by hand makes each slope explicit.</p>
+   <script><!-- @include scripts/03-inline.js --></script>
+
+   

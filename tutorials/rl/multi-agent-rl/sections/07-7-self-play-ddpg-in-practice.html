@@ -1,0 +1,58 @@
+<h2 id="in-practice"><span class="secnum">7</span> Self-play DDPG in practice</h2>
+<p>The learning rate <var>\(\eta\)</var> sets how big a step each update takes: 2e-4 for the actor and 8e-4 for the critic. A learning rate set too high makes both rackets’ play swing from one burst of updates to the next.</p>
+<p>The method is DDPG from <a href="ddpg-training.html#in-practice">Training DDPG: Target Networks, Replay and Noise</a>. Both networks use <a href="cnn-architectures.html#batch-norm">batch norm</a>, which keeps each layer’s inputs on a steady scale, and <a href="gradient-clipping.html">gradient clipping</a>, which caps each update; the critic also uses <a href="adamw.html">weight decay</a>, a small pull of every weight toward zero. The clipping here covers the actor too, where the linked tutorial clips the critic alone. Both rackets trained with the same settings: batches of 128 steps drawn from a buffer of 1,000,000, weight decay 1e-5, and 256 units in the first two hidden layers, with 128 in the actor’s third.</p>
+<p>Both networks learn with <a href="adaptive-optimizers.html">Adam</a>, an optimizer that adapts each weight’s step size from its recent gradients.</p>
+<p>In the loop, <var>\(s\)</var> holds both rackets' observations <var>\(o\)</var>, <code>agent</code> is the shared DDPG agent, and <code>learn</code> is the update below. <code>agent.act</code> answers with noise while training, <code>agent.step</code> stores each step and learns from the buffer, every <code>TIME</code> steps, 64, running up to <code>TRAIN_NUM</code> updates, 128.</p>
+<pre class="cs" data-cs="5-6,9,11-12"><code class="language-python">import numpy as np
+max_t_steps, break_thr = 2500, 10
+count = 0
+for t in range(max_t_steps):
+    a = agent.act(s)
+    info = env.step(a)[brain_name]
+    s2 = info.vector_observations
+    r, d = info.rewards, info.local_done
+    agent.step(s, a, r, s2, d, t)
+    s = s2
+    if np.any(d): count += 1
+    if count &gt; break_thr: break</code></pre>
+<ol class="cs-notes">
+  <li><span class="cs-n">1</span>Acts with exploration noise, applied once inside <code>act()</code>, which clips first and adds the noise after, and steps the court; <var>\(a\)</var> has one row per racket.</li>
+  <li><span class="cs-n">2</span>Stores one transition per racket in the shared buffer and, every <code>TIME</code> steps, runs up to <code>TRAIN_NUM</code> updates on drawn batches, skipping any batch already drawn in that set of updates.</li>
+  <li><span class="cs-n">3</span>Counts the steps with a done flag and ends the episode after 11 of them, or after the step limit.</li>
+</ol>
+<p>The buffer holds a long history of transitions and gains only a few per step, so its contents change slowly and most samples come from older versions of the opponent. That steadies learning when the world is fixed and slows adaptation when the opponent changes, since the opponent keeps learning too.</p>
+<pre class="cs" data-cs="4-11"><code class="language-python">import torch
+import torch.nn.functional as F
+import torch.nn.utils as U
+GAMMA, TAU, CLIP = 0.99, 1e-3, 1.5
+tgts = actor_target, critic_target
+nets = actor, critic
+
+def soft_update(tgt, live):
+    with torch.no_grad():
+        for t, p in zip(tgt.parameters(), live.parameters()):
+            t.lerp_(p, TAU)</code></pre>
+<ol class="cs-notes">
+  <li><span class="cs-n">1</span>Sets the constants, with CLIP 1.5 the cap on each gradient step, pairs each target network with its live network, and defines <code>soft_update</code>, which moves each target weight a share <code>TAU</code> toward the live weight with <code>lerp_</code>.</li>
+</ol>
+<p>The target and the learn step use them:</p>
+<pre class="cs" data-cs="1-3,7-8,9-10,11-12"><code class="language-python">def td_target(r, s_next, done):
+    q2 = critic_target(s_next, actor_target(s_next))
+    return r + GAMMA * q2 * (1 - done)
+def learn(batch):
+    s, a, r, s_next, done = batch
+    y = td_target(r, s_next, done)
+    critic_loss = F.mse_loss(critic(s, a), y)
+    U.clip_grad_norm_(critic.parameters(), CLIP)
+    actor_loss = -critic(s, actor(s)).mean()
+    U.clip_grad_norm_(actor.parameters(), CLIP)
+    for t, n in zip(tgts, nets):
+        soft_update(t, n)</code></pre>
+<ol class="cs-notes">
+  <li><span class="cs-n">1</span>Builds the target <var>y</var> from the target networks; the (1 - done) factor is 0 on a step where the rally ended, so the target drops the next-step score when that step's done flag is set (line 1 of the self-play update card).</li>
+  <li><span class="cs-n">2</span>Critic step: <code>F.mse_loss</code> is the mean squared error between the critic's guess and its target, with gradient clipping.</li>
+  <li><span class="cs-n">3</span>Actor step, with gradient clipping.</li>
+  <li><span class="cs-n">4</span>Soft-updates both target networks (the soft-update card).</li>
+</ol>
+<p>Two mistakes to avoid.</p>
+<ul><li>Judge progress by the environment’s long-window average of the better racket’s total reward, not by one racket or one episode.</li><li>Do not leave exploration noise on at test time: the trained actor plays with <code>add_noise=False</code>, so the noise that helped it explore would only blur its play.</li></ul>

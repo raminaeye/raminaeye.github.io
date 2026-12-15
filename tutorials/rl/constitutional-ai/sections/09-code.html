@@ -1,0 +1,40 @@
+<section>
+      <h2 id="code"><span class="secnum">5</span>Critique-revise loop and one RL step, in code</h2>
+      <p>Picture the loop running: a function critiques the wifi reply, revises it, and a second function turns the feedback model&rsquo;s <var class="num">\(2\)</var> log-probabilities into <var class="num">\(1\)</var> soft label. The code runs in <code>torch</code>, the Python library for tensors, grids of numbers the model works with.</p>
+      <p>A function called <code>generate</code> writes text from a prompt with the model, <a href="sampling.html#sampling">sampling the next token</a> each step. The principles are a list of critique and revision requests.</p>
+<pre class="cs" data-cs="2-10,11-12"><code class="language-python">import torch
+def critique_revise(generate, prompt, reply, principles, rounds):   # [1] stage 1, rounds set by the caller
+    revisions = []
+    for _ in range(rounds):
+        p = principles[torch.randint(len(principles), (1,)).item()]
+        critique = generate(f"{prompt}\n{reply}\nCritique request: {p['critique']}\nCritique:")
+        reply = generate(f"{prompt}\n{reply}\nCritique: {critique}\n"
+                         f"Revision request: {p['revise']}\nRevision:")
+        revisions.append(reply)
+    return revisions             # fine-tuning targets: every round's revision is kept
+def soft_label(logp_A, logp_B):                     # [2] line 3 of the soft label card
+    return torch.softmax(torch.stack([logp_A, logp_B]), dim=0)[0]</code></pre>
+      <ol class="cs-notes">
+        <li><span class="cs-n">1</span>Stage 1: critique, revise, and collect the revisions as fine-tuning targets.</li>
+        <li><span class="cs-n">2</span>The soft label line turns the <var class="num">\(2\)</var> log-probabilities into <var class="num">\(1\)</var> soft label: <code>softmax</code> turns the <var class="num">\(2\)</var> logs into shares that add to <var class="num">\(1\)</var>, and the first share is the label.</li>
+      </ol>
+            <p>SL-CAI writes a reply, the preference model scores it, and a small KL penalty follows every token. A critic guesses the value of the reply so far at each token, the reward still to come; each advantage is a reward minus that guess. The <a href="ppo.html#ppo-clip">PPO</a>, proximal policy optimization, loss clips the ratio, the new chance of each token over its old chance, to between <var class="num">\(0.8\)</var> and <var class="num">\(1.2\)</var>: the clip width, called \(\epsilon\), is <var class="num">\(0.2\)</var>, so the edges sit at <var class="num">\(1\)</var> minus the clip width and <var class="num">\(1\)</var> plus it, and the loss stops rewarding moves past the edge, so <var class="num">\(1\)</var> step cannot move the policy far. A wider clip lets <var class="num">\(1\)</var> step move the policy further; a narrower clip holds it closer. <code>policy</code>, <code>ref</code>, <code>pref_model</code> and <code>critic</code> are the tutorial&rsquo;s own objects; <code>log_prob</code>, the policy&rsquo;s log-probability of each reply token, is the step&rsquo;s shorthand.</p>
+<pre class="cs" data-cs="1-5,6-7,8-9,10-12"><code class="language-python">def rl_step(policy, ref, pref_model, critic, prompt, logp_old):   # [1] stage 2, one PPO step
+    beta = 0.001                                  # the KL penalty strength, 0.001 in the Constitutional AI paper's runs
+    reply = policy.generate(prompt)               # SL-CAI writes a reply
+    logp_policy, logp_ref = policy.log_prob(prompt, reply), ref.log_prob(prompt, reply)  # the policy's and the reference's log-probabilities of each reply token
+    score = pref_model(prompt, reply)              # the preference model is the reward
+    rewards = -beta * (logp_policy - logp_ref)    # [2] a small KL penalty after every token
+    rewards[:, -1] += score                       # the preference model's score after the last token
+    values = critic(prompt, reply)                # [3] the critic guesses each partial reply's value
+    advantages = rewards - values                # each reward minus the critic's guess
+    ratio = torch.exp(logp_policy - logp_old)     # [4] how far the policy has moved since the old one
+    ppo_loss = -torch.min(ratio * advantages, torch.clamp(ratio, 0.8, 1.2) * advantages).mean()
+    return ppo_loss                               # the clipped PPO loss</code></pre>
+      <ol class="cs-notes">
+        <li><span class="cs-n">1</span>SL-CAI writes a reply; the policy&rsquo;s and the reference&rsquo;s log-probabilities of each token are read, and the preference model scores the reply. \(\beta\) is <var class="num">\(0.001\)</var> in the Constitutional AI paper&rsquo;s runs, the value the Helpful and Harmless Assistant paper sets (Bai et al. 2022), while InstructGPT, the instruction-following model trained with RLHF (Ouyang et al. 2022), places it at <var class="num">\(0.02\)</var>.</li>
+        <li><span class="cs-n">2</span>The KL term is minus \(\beta\), the KL penalty strength, times the gap between the policy&rsquo;s and the reference&rsquo;s log-probability of each token. That is how RLHF places the two pieces: a KL penalty after every token and the preference model&rsquo;s score after the last one. Raising \(\beta\) strengthens the KL penalty, holding the policy closer to the reference model; lowering it weakens the penalty, letting the policy move further from the reference model. At \(\beta\) <var class="num">\(0\)</var> there is no KL penalty, and at a very large \(\beta\) the policy is pinned to the reference model.</li>
+        <li><span class="cs-n">3</span>The critic guesses each partial reply&rsquo;s value, the reward still to come, and each advantage is the reward minus that guess. The advantage is a simplified single-step form, while the papers use a fuller estimator, one that weighs rewards over many steps instead of one.</li>
+        <li><span class="cs-n">4</span>The ratio is the new chance of each token over its old chance, so it is <var class="num">\(1\)</var> on the first step and nothing is clipped; once the policy moves, the ratio leaves <var class="num">\(1\)</var>, and any ratio past the clip width is cut back to the edge; at \(\epsilon\) <var class="num">\(0\)</var> nothing moves, and at a very large \(\epsilon\) nothing is clipped. The PPO loss takes the smaller of the ratio times the advantage and the clamped ratio times the advantage, so a move past the edge earns nothing more. The Constitutional AI paper&rsquo;s runs add no pretraining loss term; PPO-ptx, PPO with a pretraining loss, adds one, measured on ordinary text to keep the model writing normal language.</li>
+      </ol>
+    </section>

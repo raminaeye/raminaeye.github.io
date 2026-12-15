@@ -1,0 +1,65 @@
+<h2 id="llm-prompts"><span class="secnum">4</span> The second stage feeds the language model soft prompts</h2>
+  <p>
+    In Stage 2, one fully connected (FC) layer projects <var>\(Z\)</var>'s 32 vectors to the LLM's embedding size, and they precede the text as <strong>soft visual prompts</strong> (vectors that act like extra words); only the Q-Former and the FC layer train.
+  </p>
+  <figure class="figure mtd-fig" id="fig-32-projected-prompt"><!-- @include figures/08-fig-8.svg --><figcaption class="caption">To the language model the image arrives as 32 extra input positions.</figcaption></figure>
+  <p>
+    <a class="xref" href="#fig-32-projected-prompt">the figure</a> shows how the image reaches the language model in Stage 2, as 32 extra input positions in front of the text. The projected prompt vectors sit ahead of the text token embeddings in one row, and the loss falls on the text tokens only. Take the red car caption in the figure: its words follow the 32 prompts into the frozen model, and only the words are scored.
+  </p>
+  <p>
+    OPT (decoder-only) trains with the next-token loss <var>\(L\)</var>; FlanT5 (encoder-decoder) trains with a <strong>prefix loss</strong>, where the caption's first part goes into the encoder with the prompts and the decoder writes the rest.
+  </p>
+  <div class="eq-card" id="caLmEq">
+    <div class="eq-what">Stage 2 adds the language model, and the Q-Former learns from how well that model writes the caption. This card sits in that stage, where the 32 prompts go in front of the text.</div>
+    <div class="eq-line eq-active" data-eqline="0"><span class="eq-ln">1</span>\(\displaystyle L = -\frac{1}{T}\sum_{t=1}^{T} \ell_{t}\)</div>
+    <div class="eq-why-part eq-active" data-eqline="0" data-part="intuition">One number says how badly the frozen model wrote the caption, so the Q-Former has one thing to improve. Averaging keeps long and short captions on one scale.</div>
+    <div class="eq-why-part eq-active" data-eqline="0" data-part="mathematics">\(L\) is the loss for one caption. \(\ell_{t}\) is the score for one caption token. The sum adds one term per caption token, and one over \(T\) divides by the caption length, so each token term contributes an equal share. The minus sign turns higher log probabilities into lower loss. The <a href="#llm-prompts">Stage 2 code</a> reads this mean straight from the language model. BLIP's captioning loss has the same shape, with the image in place of the prompts (<a href="blip.html#blipLmEq">BLIP, the section</a>).</div>
+    <div class="eq-why-part eq-active" data-eqline="0" data-part="example">Take the photo of a cat on a sofa with the caption 'a cat sleeps on the sofa': each of its six words contributes one term, and dividing by six keeps that short caption comparable with a twelve-word caption for the same photo.</div>
+    <div class="eq-line eq-active" data-eqline="1"><span class="eq-ln">2</span>\(\displaystyle \ell_{t} = \log P(\htmlStyle{color:#2c3e50}{w_{t}} | \htmlStyle{color:#117a65}{p_{1}\dots p_{32}}, \htmlStyle{color:#2c3e50}{w_{&lt;t}})\)</div>
+    <div class="eq-why-part eq-active" data-eqline="1" data-part="intuition">Each caption word gets its own score, judged with the prompts and the words written so far in front of it. A word the model saw coming scores well; a surprise scores badly.</div>
+    <div class="eq-why-part eq-active" data-eqline="1" data-part="mathematics">\(\ell_{t}\) is the score for one caption token. \(P\) is the probability the frozen model gives the true word \(\htmlStyle{color:#2c3e50}{w_{t}}\), seeing the 32 prompts \(\htmlStyle{color:#117a65}{p_{1}\dots p_{32}}\) and the caption so far \(\htmlStyle{color:#2c3e50}{w_{\lt t}}\). Log turns a probability of 1 into 0 and one near 0 into a large negative number, which line 1's minus sign turns into a large loss. The model is frozen, so the only way to lower \(L\) is for the Q-Former to write prompts carrying what the caption needs. The Stage 2 code keeps the 32 prompts out of the loss with -100 labels, so it covers only the \(T\) caption tokens.</div>
+    <div class="eq-why-part eq-active" data-eqline="1" data-part="example">Take the caption about the cat on the sofa: when the model writes the word for the cat after the prompts, a high probability for that word keeps the loss low.</div>
+  </div>
+  <p>Stage 2 with the frozen LLM and random <var>\(Z\)</var> as the Q-Former output. The code loads the language model with <strong>transformers</strong>, Hugging Face's library for pretrained models. AutoModelForCausalLM is its loader for a model that predicts the next token, from_pretrained downloads the named weights, get_input_embeddings gives the layer that turns token ids into vectors, and inputs_embeds hands the model vectors directly instead of token ids, which is how the 32 prompt vectors get in.</p>
+<pre class="cs" data-cs="5-9,11-14,15-16,17-18"><code class="language-python">import torch
+import torch.nn as nn
+from transformers import AutoModelForCausalLM
+
+NAME, IGNORE = "facebook/opt-125m", -100
+llm = AutoModelForCausalLM.from_pretrained(NAME)
+llm.requires_grad_(False)  # frozen, gradients still pass
+proj = nn.Linear(768, llm.config.hidden_size)  # FC layer
+embed = llm.get_input_embeddings()
+
+Z = torch.randn(2, 32, 768)  # random stand-in Q-Former output, so only the projection learns here
+ids = torch.randint(0, 50000, (2, 12))  # toy caption token ids
+B, N_Q = Z.shape[:2]
+x = torch.cat([proj(Z), embed(ids)], dim=1)
+skip = torch.full((B, N_Q), IGNORE)
+labels = torch.cat([skip, ids], dim=1)
+L = llm(inputs_embeds=x, labels=labels).loss  # mean
+L.backward()  # reaches proj only in this snippet</code></pre>
+<ol class="cs-notes" style="list-style:none">
+  <li><span class="cs-n">1</span>A frozen LLM and the trainable FC projection; in the real stage 2 the projection and Q-Former learn, in this snippet Z is random so only the projection receives gradient.</li>
+  <li><span class="cs-n">2</span>Projected <var>\(Z\)</var> goes before the caption, <a class="xref" href="#fig-32-projected-prompt">the figure</a>.</li>
+  <li><span class="cs-n">3</span>-100 labels keep the 32 prompts out of the loss, which covers only the <var>\(T\)</var> caption tokens of the loss card in <a href="#llm-prompts">the section</a>, line 1.</li>
+  <li><span class="cs-n">4</span>The mean loss <var>\(L\)</var> of the loss card in <a href="#llm-prompts">this section</a>, line 1, reaches the projection.</li>
+</ol>
+  <p>Stage 1 teaches the queries to read the picture. Stage 2 teaches the Q-Former to speak in a form the frozen language model can use, while the language model itself never changes.</p>
+  <div class="demo" id="qfStages" data-stage="1">
+    <div class="demo-buttons" role="group" aria-label="Training stage">
+      <button type="button" data-stage="1" class="active" aria-pressed="true">Stage 1, Q-Former only</button>
+      <button type="button" data-stage="2" aria-pressed="false">Stage 2, add the LLM</button>
+    </div>
+    <!-- @include figures/09-fig-9.svg -->
+    <p class="caption">Dashed red arrows are gradients; bars compare trainable and frozen parameters.</p>
+    <p class="demo-stats" id="qsReadout" aria-live="polite"></p>
+  </div>
+  <p>
+    <a class="xref" href="#qfStages">the figure</a> shows the two training stages in one toggled pipeline, with the gradients drawn in. Stage 1 trains only the Q-Former on image-caption pairs, while Stage 2 adds the projection layer and the frozen language model, and the dashed red arrows show the gradients passing through the frozen model to the parts that learn. In Stage 2, the frozen bars grow to include the language model, and the trainable bar stays small under them, and its total stays 188M because the small projection layer rounds away at this scale.
+  </p>
+
+
+  <hr>
+
+  

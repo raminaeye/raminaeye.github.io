@@ -1,0 +1,79 @@
+<h2 id="temporal-modeling"><span class="secnum">3</span> Causal convolutions and TCNs</h2>
+    <p>
+        When a detector that hears 300 ms of audio runs live, at each new sample it must decide using only past samples, but a kernel with centered padding reads half its reach from the future. A Conv1D slides a kernel along one axis, time. In a <strong>causal</strong> task the output at time <var>\(t\)</var> cannot use later inputs, so the padding goes on the left only:
+    </p>
+    <div class="eq-card" id="cnnCausalEq">
+            <div class="eq-what">Causal padding puts zeros on the left only, enough for the kernel's reach into the past.</div>
+            <div class="eq-line eq-active" data-eqline="0">\(\displaystyle \htmlClass{eqt}{\htmlData{k=v}{\htmlStyle{color:#4a7880}{\text{left pad}}}} = (\htmlClass{eqt}{\htmlData{k=k}{\htmlStyle{color:var(--sym-kernel)}{k}}} - 1) \cdot \htmlClass{eqt}{\htmlData{k=d}{\htmlStyle{color:#a04000}{d}}}\)</div>
+            <div class="eq-why eq-active" data-eqline="0">A kernel with <var>\(k\)</var> taps and dilation <var>\(d\)</var> reaches <var>\((k - 1) \cdot d\)</var> steps into the past: <var>\(k - 1\)</var> gaps of <var>\(d\)</var> steps each. Padding exactly that many zeros on the left, and none on the right, lines the newest tap up with the current time step, so each prediction depends only on data up to its own time. Centered padding would put half the reach into the future.</div>
+        </div>
+    <p>
+        A causal convolution in PyTorch is a plain <code>nn.Conv1d</code> that pads <var>\((k - 1) \cdot d\)</var> zeros on the left, so the output keeps the input's length and never sees a later step.
+    </p>
+    <pre class="cs" data-cs="9-11,12-13,14"><code class="language-python">import torch
+import torch.nn as nn
+import torch.nn.functional as F
+
+class CausalConv1d(nn.Conv1d):
+    """Looks back only"""
+    def forward(self, x):
+        # x: [B, C, T]
+        k = self.kernel_size[0]
+        d = self.dilation[0]
+        pad = (k - 1) * d
+        # pad the past side only
+        x = F.pad(x, (pad, 0))
+        return super().forward(x)
+</code></pre>
+    <ol class="cs-notes">
+        <li><span class="cs-n">1</span>Computes the left padding <var>\((k - 1) \cdot d\)</var> of the card.</li>
+        <li><span class="cs-n">2</span>Pads zeros on the past side of the time axis only.</li>
+        <li><span class="cs-n">3</span>Runs the ordinary convolution on the padded input.</li>
+    </ol>
+    <p>
+        A model trained with ordinary centered padding peeks at the future and scores well offline, then fails live. Doubling the dilation layer by layer, 1, 2, 4, 8 and on, grows the window exponentially. A <strong>temporal convolutional network</strong> (TCN) stacks such layers:
+    </p>
+    <div class="eq-card" id="cnnTcnEq">
+            <div class="eq-what">Receptive field of a causal stack whose dilation doubles at each of <var>\(L\)</var> levels.</div>
+            <div class="eq-line eq-active" data-eqline="0">\(\displaystyle \htmlClass{eqt}{\htmlData{k=rf}{\htmlStyle{color:#4a7880}{\text{RF}}}} = 1 + (\htmlClass{eqt}{\htmlData{k=k}{\htmlStyle{color:var(--sym-kernel)}{k}}} - 1)(2^{\htmlClass{eqt}{\htmlData{k=l}{\htmlStyle{color:#a04000}{L}}}} - 1)\)</div>
+            <div class="eq-why eq-active" data-eqline="0">With one causal convolution per level, level <var>\(l\)</var> has dilation <var>\(2^l\)</var> and adds <var>\((k - 1) \cdot 2^l\)</var> steps. The dilations grow from level to level and add up, so each extra level about doubles the window while adding only <var>\(k\)</var> weights per channel pair. A TCN block has two convolutions per level, which doubles the growth again.</div>
+        </div>
+    <figure class="figure mtd-fig" id="fig-causal"><!-- @include figures/08-fig-8.svg --><figcaption class="caption"><span class="fignum">Figure 9.</span> Kernel 3, dilation doubling per layer; the newest output sees only the past.</figcaption></figure>
+    <p>
+        If the dilation grows too fast, some time steps fall into holes the output never sees, the gridding problem, where the taps skip over inputs nobody reads; repeating a cycle of mixed rates avoids it. Deep stacks also need a shortcut so gradients reach the early layers: each level adds its input back to its output, the residual shortcut ResNet introduced (<a href="resnet.html">ResNet and Residual Connections</a>). One TCN level in PyTorch takes a ready-built <code>CausalConv1d</code> with dilation <var>\(d\)</var>. Dropout zeroes each value with probability <var>\(p\)</var> while training and keeps every value at test time (<a href="dropout.html#dropout">Dropout</a>). Raising <var>\(p\)</var> regularizes harder, <var>\(p = 0\)</var> turns it off and near 1 almost nothing survives; the code below drops values with that same probability. The authors&#8217; code is at <a href="https://github.com/locuslab/TCN/">github.com/locuslab/TCN</a>; stacking levels with growing dilation gives a window that doubles its reach at each level:
+    </p>
+    <pre class="cs" data-cs="11-13,14,16-19"><code class="language-python">class TCNLevel(nn.Module):
+    """y = relu(x + branch)"""
+    def __init__(self, conv):
+        super().__init__()
+        self.conv = conv
+        drop = nn.Dropout(0.1)
+        self.drop = drop
+
+    def forward(self, x):
+        # x and y: [B, c, T]
+        h = self.conv(x)
+        h = torch.relu(h)
+        h = self.drop(h)  # branch
+        return torch.relu(x + h)
+
+c, k, d = 32, 3, 2
+kw = dict(dilation=d)
+conv = CausalConv1d(c, c, k, **kw)
+level = TCNLevel(conv)
+</code></pre>
+    <ol class="cs-notes">
+        <li><span class="cs-n">1</span>The branch, made of the causal convolution, ReLU and dropout.</li>
+        <li><span class="cs-n">2</span>Adds the input back, then ReLU.</li>
+        <li><span class="cs-n">3</span>Builds one level with the chosen dilation.</li>
+    </ol>
+    <p>
+        For multi-sensor data such as EEG (recordings of brain waves), treat the sensors as the height of a sensors-by-time grid and apply a Conv2D whose kernel spans all sensors and a time window; for live use the causal padding then goes on the left of the time axis only. The Conformer mixes convolutions with attention for speech (<a href="conformer.html">The Conformer Block</a>).
+    </p>
+    <p>
+        A convolution sees a fixed window. Recurrent networks (<a href="rnn.html">RNN Basics</a>) carry a running state through time, and attention (<a href="transformers.html">Attention</a>) lets every position see every other one in a single layer.
+    </p>
+
+    <hr>
+
+    

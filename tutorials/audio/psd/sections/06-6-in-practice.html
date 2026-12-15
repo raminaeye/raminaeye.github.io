@@ -1,0 +1,23 @@
+<h2 id="practice"><span class="secnum">6</span> In practice</h2>
+<p>In practice a PSD reads a noise floor, finds hum, matches the tone of two recordings, or learns the noise that the denoising pages remove.</p>
+<table class="aud-table runs-table" style="width:100%;table-layout:fixed;overflow-wrap:break-word" aria-label="How often each step runs"><thead><tr><th>Step</th><th>How often, on what data</th><th>State it keeps</th><th>Cost</th></tr></thead><tbody><tr><td data-label="Step">Periodogram</td><td data-label="How often, on what data">once per clip, on the whole clip</td><td data-label="State it keeps">none</td><td data-label="Cost">one FFT</td></tr><tr><td data-label="Step">Welch PSD</td><td data-label="How often, on what data">once per clip, averaging its segments, on overlapped windowed segments</td><td data-label="State it keeps">a running sum of periodograms</td><td data-label="Cost">one short FFT per segment</td></tr><tr><td data-label="Step">EQ match</td><td data-label="How often, on what data">once per recording, offline, on the whole recording</td><td data-label="State it keeps">the gain <var>\(M[k]\)</var></td><td data-label="Cost">one Welch pass per recording, then one multiply per STFT bin</td></tr></tbody></table>
+<p class="caption">Rates, state and cost come from the sources in References.</p>
+<p>Welch's estimate and the plain periodogram of the same noise; the last line prints each curve's spread relative to its level.</p>
+<pre class="cs" data-cs="4-5,6,7,8"><code class="language-python">import numpy as np
+from scipy import signal
+
+def compare(fs, segment_length, n_seconds):
+    x = np.random.default_rng(0).standard_normal(n_seconds * fs)
+    f, P_welch = signal.welch(x, fs=fs, nperseg=segment_length)
+    f1, P_one = signal.periodogram(x, fs=fs)
+    print(P_welch.std() / P_welch.mean(), P_one.std() / P_one.mean())</code></pre>
+<ol class="cs-notes">
+  <li><span class="cs-n">1</span>White noise.</li>
+  <li><span class="cs-n">2</span>Welch's estimate with segments (eq cards in <a href="#welch">Section 3</a>).</li>
+  <li><span class="cs-n">3</span>The plain periodogram (eq card in <a href="#periodogram">Section 2</a>).</li>
+  <li><span class="cs-n">4</span>Spread over level for each; Welch&#8217;s is far smaller (Welch average card in <a href="#welch">Section 3</a>, line 2).</li>
+</ol>
+<table class="aud-table knob-table" style="width:100%;table-layout:fixed;overflow-wrap:break-word" aria-label="What each setting does"><thead><tr><th>Knob, where it enters</th><th>Raise it</th><th>Lower it</th><th>Default</th></tr></thead><tbody><tr><td data-label="Knob, where it enters">Segment length <var>\(L\)</var>, the FFT length per segment</td><td data-label="Raise it">Finer bins, fewer segments, a noisier curve; <var>\(L = N\)</var> is the plain periodogram</td><td data-label="Lower it">More segments and a smoother curve, blurrier bins; close peaks merge once <var>\(f_{s}/L\)</var> exceeds their gap</td><td data-label="Default">256&nbsp;samples (<a href="https://docs.scipy.org/doc/scipy-1.11.4/reference/generated/scipy.signal.welch.html"><code>scipy.signal.welch</code></a>)</td></tr><tr><td data-label="Knob, where it enters">Segment count <var>\(K\)</var>, the average in the Welch card</td><td data-label="Raise it">Spread falls roughly as <var>\(1/\sqrt{K}\)</var></td><td data-label="Lower it"><var>\(K = 1\)</var> is the plain periodogram, as jumpy as one FFT</td><td data-label="Default">Not set directly; it follows from the recording length, <var>\(L\)</var> and the overlap</td></tr><tr><td data-label="Knob, where it enters">Overlap between segments</td><td data-label="Raise it">More segments from the same data; gains shrink as segments repeat each other</td><td data-label="Lower it">At 0, segments are independent but fewer</td><td data-label="Default">Half a segment (<a href="https://docs.scipy.org/doc/scipy-1.11.4/reference/generated/scipy.signal.welch.html"><code>scipy.signal.welch</code></a>)</td></tr></tbody></table>
+<p>SciPy documents <a href="https://docs.scipy.org/doc/scipy-1.11.4/reference/generated/scipy.signal.welch.html"><code>scipy.signal.welch</code></a> (v1.11.4). Its other defaults are a periodic Hann window, <code>scaling='density'</code> and <code>average='mean'</code>.</p>
+<h3 id="gotchas"><span class="secnum">6.1</span> Gotchas</h3>
+<ul><li>SciPy also offers <code>average='median'</code>, which ignores a few loud segments.</li></ul>

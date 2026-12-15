@@ -1,0 +1,27 @@
+<h2 id="ddpg-gotchas"><span class="secnum">5</span> When each stabilizer matters and how training fails</h2>
+
+    <div class="qtab-wrap"><table class="qtab qtab-stack">
+      <caption>Table 1. When each stabilizer matters</caption>
+      <thead><tr><th>Stabilizer</th><th>When it matters most</th></tr></thead>
+      <tbody>
+        <tr><td data-label="Stabilizer">Slow copies</td><td data-label="When it matters most">When the critic's target is built from its own fast-changing scores. Soft updates constrain the target values to change slowly, which improves stability.</td></tr>
+        <tr><td data-label="Stabilizer">Replay</td><td data-label="When it matters most">When consecutive steps look alike, as with many arms moving smoothly. A smaller memory adapts faster when the task changes.</td></tr>
+        <tr><td data-label="Stabilizer">Exploration noise</td><td data-label="When it matters most">Early, when the actor has never seen the goal region. Turn it down as the arm improves and switch it off at evaluation.</td></tr>
+      </tbody>
+    </table></div>
+
+    <p>DQN's target takes a max, the highest of the scores its Q-network gives the next moves.</p>
+
+    <p>Overestimation means the values climb above the return the agent really earns, because a max over noisy guesses picks lucky ones. (<a href="double-dqn.html#ddqn-target">Double DQN</a>, which picks with the live network and scores with its target network) In DDPG the actor plays the role of the max, because it learns to pick the torques the critic scores highest.</p>
+
+
+    <p>The first failure in this list has a named fix: Twin Delayed DDPG (TD3), a method that builds on DDPG. It changes three things: two critics instead of one, smoothed target torques, and a slower actor update. Each item in the list names the failure, why it bites, and the fix, with why the fix works.</p>
+    <ul>
+      <li><strong>The critic's scores climb too high.</strong> The actor picks the torques the critic scores highest, so the scores climb above the return the arm really earns. TD3 fixes it: a second critic checks the first, so a single lucky guess cannot set the target on its own.</li>
+      <li><strong>The slow copies move too fast.</strong> When the blend share is too big, the target wobbles with every update and the critic's scores chase their own changes. Keep the blend share <var>\(\tau\)</var> small: a small share blended in per update leaves the target almost still, so the critic learns from a steady mark.</li>
+      <li><strong>Too little exploration.</strong> The actor always names the same torques for the same state, so the arm repeats one motion and never finds the goal. Raise the OU kick size: bigger kicks carry the arm into new motions, so it tries torques it would never try on its own.</li>
+      <li><strong>Noise left on at evaluation.</strong> The noise keeps shaking the torques at test time, so the arm wobbles and its score drops. Switch the noise off at evaluation: with no nudge added, the arm is sent exactly the torques the trained actor names, so its score shows what it really learned.</li>
+      <li><strong>The critic's gradients are not zeroed before its step.</strong> Each step adds the last step's gradients to the new ones, so the critic's step mixes stale gradients in and the critic drifts. Zero the critic's gradients before its step: each step then learns only from its own batch, so the critic moves only where the current targets pull it.</li>
+      <li><strong>A torque leaves the -1 to 1 range.</strong> The arm is asked for a torque its motor cannot give. Clip each torque into -1 to 1 after adding noise: a torque past the limit is held at the limit, so the arm is always sent a torque it can give.</li>
+      <li><strong>The future value is added past the end of an episode.</strong> The target counts reward after the run ended, so the critic learns from reward that never happened. Zero the future value at the end of an episode: with done marking the end, the target is just the step's reward, so no reward past the end leaks in.</li>
+    </ul>    

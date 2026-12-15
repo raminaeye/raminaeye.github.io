@@ -1,0 +1,25 @@
+<section>
+      <h2 id="code"><span class="secnum">5</span> A reward model and its loss in PyTorch</h2>
+      <p>The code reads replies as tokens, so the first thing to know is what a token is.</p>
+      <p>A token is a word or a piece of a word; a language model writes its reply one token at a time.</p>
+      <p>A reward model is a language model with its word-prediction layer replaced by <var class="num">\(1\)</var> number. <code>body</code> is any module, a named piece of a model, that turns token ids, numbers for tokens, into hidden states. Hidden states are the numbers the model keeps for each token as it reads. Training minimizes the loss, moving the weights so the labeled winner scores higher.</p>
+            <p>The code below, in PyTorch, a library for building and training models (torch is its Python name; nn.Module is the base every model piece builds on), reads the moon-landing ranking: the story, the joke, the one-line answer and the list of dates.</p>
+<pre class="cs" data-cs="2-8,9,10-12"><code class="language-python">import itertools, torch, torch.nn as nn, torch.nn.functional as F
+class RewardModel(nn.Module):                        # [1] language-model body + one-number head
+    def __init__(self, body, hidden):  # body: the language-model body; hidden: its hidden size
+        super().__init__()
+        self.body, self.head = body, nn.Linear(hidden, 1)
+    def forward(self, ids, last):  # ids: token ids; last: each reply's last-token index; score read at the last token
+        h = self.body(ids).last_hidden_state  # a real body returns an output object; take its last hidden state, shape (batch, length, hidden)
+        return self.head(h[torch.arange(len(ids)), last]).squeeze(-1)  # torch.arange(len(ids)) counts the replies so each reads its own last token; .squeeze(-1) drops the extra dimension
+def pairs_from_ranking(ranked): return list(itertools.combinations(ranked, 2))  # [2] all K-choose-2 pairs, ranked best to worst; (better, worse)
+def rm_loss(rm, win_ids, win_last, lose_ids, lose_last):  # [3] the reward-model loss equation, one prompt; rm the model, win/lose ids and last-token indexes
+    gap = rm(win_ids, win_last) - rm(lose_ids, lose_last)  # line 2 of the Bradley-Terry equation, inside sigma
+    return -F.logsigmoid(gap).mean()                 # sum over the prompt's pairs / C(K,2)</code></pre>
+      <ol class="cs-notes">
+        <li>The reward model: a language-model body with a one-number head; the score is read at the last token, which has read the whole reply, so the reply’s meaning sits there.</li>
+        <li>Every pair comes from <var class="num">\(1\)</var> ranking, better first, as the Bradley-Terry equation needs them.</li>
+        <li>The reward-model loss equation for <var class="num">\(1\)</var> prompt: the gap is the winner’s score minus the loser’s score, inside the sigmoid.</li>
+      </ol>
+      <p>Each call takes all the pairs of <var class="num">\(1\)</var> prompt, <var class="num">\(1\)</var> batch element, so <code>.mean()</code> is the sum over that prompt&rsquo;s pairs divided by their number, the bracket in the reward-model loss equation. Averaging these losses over prompts gives <var>\(\mathbb{E}_x\)</var>.</p>
+    </section>

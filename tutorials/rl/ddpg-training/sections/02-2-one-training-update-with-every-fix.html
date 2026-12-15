@@ -1,0 +1,222 @@
+<h2 id="ddpg-training-step"><span class="secnum">2</span> One training update with every fix</h2>
+    <div class="method">
+      <p class="m-name">Tool 1: One update, six steps</p>
+      <p>Picture one batch of past steps going through the whole loop. The update draws the batch, builds the targets, moves the critic, moves the actor, and blends both slow copies one at a time.</p>
+      <p>One sampled batch drives all six steps in order, each step feeding the next.</p>
+      <p>When it works, the critic moves closer to its targets while the targets barely move.</p>
+    </div>
+
+
+
+    <figure class="figure mtd-fig" id="fig-ddpg-train">
+<!-- @include figures/04-fig-4.svg -->
+<figcaption class="caption"><span class="fignum">Figure 4.</span> One training update, from a random batch to the slow copies moving.</figcaption></figure>
+
+    <p><a class="xref" href="#fig-ddpg-train">Figure 4</a> shows one training update as a loop. The loop is the point: one batch drives every part in order. The replay buffer feeds a batch; the slow actor names the next torques, the slow critic scores them, the reward joins the target, the critic moves toward it, the live actor climbs the landscape, and copies blend a small share. Take one batch: it pulls the critic toward its targets while the slow copies barely move.</p>
+
+    <div class="demo" id="ddpgTrain">
+<style>
+      .dt-dots{display:flex;gap:10px;justify-content:center;margin:0 0 0.6rem}
+      .dt-dot{width:34px;height:34px;border-radius:50%;border:2px solid #e67e22;background:#fff;color:#e67e22;font-weight:700;font-size:15px;cursor:pointer;line-height:1;padding:0}
+      .dt-dot.active{background:#e67e22;color:#fff}
+      .dt-dot:focus-visible{outline:2px solid #2c3e50;outline-offset:2px}
+      #ddpgTrain .play-btn:disabled{opacity:.35;cursor:default}
+      #ddpgTrain .demo-controls{flex-wrap:nowrap;gap:.5rem}
+      #ddpgTrain .play-btn{padding:.5rem .9rem}
+      #dtOutcome{min-height:1.6em;margin:0.5rem 0 0;font-weight:600}
+      #dtSvg.dt-phone{max-height:none}
+      #dtSvg.dt-phone .dt-t{font-size:16px}
+      #dtSvg.dt-phone .dt-s,#dtSvg.dt-phone .dt-l{font-size:15px}
+      #dtSvg{width:100%;max-width:640px;height:auto;display:block;margin:0 auto}
+      /* Shared walkthrough equation-card contract (verbatim, all pages) */
+      
+      .eq-card{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;
+
+        padding:1rem 1.2rem;margin:1.75rem auto;max-width:640px;overflow-x:auto}
+
+      .eq-what{font-size:.95rem;color:#334155;margin:0 0 .6rem;line-height:1.55}
+      .eq-ln{display:inline-block;min-width:1.1em;margin-right:.45em;font-size:.8rem;font-weight:700;color:#64748b}
+
+      .eq-line{font-size:1.38rem;line-height:2.0;letter-spacing:.015em;padding:.5rem .6rem;white-space:normal;font-weight:500;opacity:.38;border-left:3px solid transparent}
+
+      .eq-line.eq-active{opacity:1;border-left-color:#2c3e50}
+.eq-line sub,.eq-line sup{font-size:.68em}
+      .eq-why{display:none;visibility:hidden;font-size:1rem;color:#475569;padding:.15rem .35rem .4rem;line-height:1.65}
+      .eq-why.eq-active{display:block;visibility:visible}
+      .eq-why-part{display:none;visibility:hidden;color:#475569;padding:.15rem .35rem .4rem;line-height:1.65}
+      .eq-why-part.eq-active{display:block;visibility:visible}
+      .eq-card.eq-stepped .eq-line{display:none;visibility:hidden}
+      .eq-card.eq-stepped .eq-line.eq-active{display:block;opacity:1;visibility:visible}
+      .eq-card.eq-stepped .eq-legend .eq-item{display:none;visibility:hidden}
+      .eq-card.eq-stepped .eq-legend .eq-item.eq-active{display:block;visibility:visible}
+      #ddpgTrainEq .eq-line.eq-active{background:#edf3fa}
+      /* Fixwave R3: the whole equation stays visible at every step;
+         only the active line's reading shows. Both lines display, the
+         inactive one dimmed, while the card itself stays hidden at
+         steps 1 to 4. */
+      #ddpgTrainEq.eq-stepped .eq-line{display:block;visibility:visible;opacity:.38}
+      #ddpgTrainEq.eq-stepped .eq-line.eq-active{opacity:1}
+
+      .eqt{font-weight:600;padding:0 .1em;border-radius:3px}
+
+      .eqt.eqt-active{text-decoration:underline;text-underline-offset:2px}
+
+      .eq-legend{font-size:.85rem;color:#475569;margin-top:.6rem;line-height:1.75}
+
+      .eq-legend .eq-item{display:block}
+
+      .eq-legend .eq-item code{white-space:nowrap}
+
+      .eq-sw{display:inline-block;width:.7em;height:.7em;border-radius:2px;
+
+        margin:0 .25em 0 .6em;vertical-align:baseline}
+
+      @media (max-width:480px){.eq-card{padding:.85rem .9rem}.eq-line{font-size:1.24rem;line-height:1.95} #ddpgTrainEq .eq-line{font-size:1.18rem}}
+      /* Fixwave: at 360px the ddpgTrainEq line 0 math wraps mid-term ((1 minus tau) torn apart);
+         the wrap band is 360-365px, so this card's lines shrink slightly below 380px only. Mark kept. */
+      @media (max-width:380px){#ddpgTrainEq .eq-line{font-size:1.05rem}}
+/* P70 inline variables and inline code, one style site-wide (VAR-STYLE.md v2) */
+var,.mvar{font-family:Georgia,'Times New Roman','Nimbus Roman',serif;font-style:italic;font-weight:400;font-size:1em;color:#1d4e89;background:#edf3fa;border-radius:3px;padding:0 .18em;white-space:nowrap;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+var sub,var sup,.mvar sub,.mvar sup{font-size:.72em;font-style:normal}
+pre var,code var,.eq-line var{font:inherit;color:inherit;background:none;padding:0}
+svg text.mvar,svg tspan.mvar{font-family:Georgia,'Times New Roman','Nimbus Roman',serif;font-style:italic}
+:not(pre)>code:not(.eq-line code){font-family:'SFMono-Regular',Consolas,'Liberation Mono',Menlo,Courier,monospace;font-size:.86em;color:#24292f;background:#f1f3f5;border:1px solid #dfe3e8;border-radius:4px;padding:.06em .32em;white-space:normal;overflow-wrap:anywhere}
+/* P79 numbering (NUMBERING.md) */
+.secnum{font-variant-numeric:tabular-nums;margin-right:.4em;color:inherit;font-weight:inherit}
+.tab-strip .secnum{margin-right:.3em;opacity:.75}
+.fignum{font-weight:600;margin-right:.3em;font-variant-numeric:tabular-nums}
+/* P80 code sections (CODE-SECTIONS.md) */
+pre.cs{position:relative;background-attachment:local;padding-left:20px}
+pre.cs code{display:block;line-height:1.55}
+pre.cs .cs-g{position:absolute;left:3px;width:11px;text-align:center;font:700 11px/1 'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace;-webkit-user-select:none;user-select:none;pointer-events:none}
+pre.cs .cs-g::before{content:attr(data-n)}
+ol.cs-notes{list-style:none;padding-left:0;margin:-.4em 0 1em}
+ol.cs-notes li{margin:0 0 .3em;padding-left:1.9em;position:relative}
+ol.cs-notes .cs-n{position:absolute;left:0;top:.1em;min-width:1.35em;padding:0 .25em;border-radius:4px;font:700 .8em/1.45 'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace;text-align:center;color:#0d1117}
+ol.cs-notes li:nth-child(6n+1) .cs-n{background:#79b8ff}
+ol.cs-notes li:nth-child(6n+2) .cs-n{background:#ffab70}
+ol.cs-notes li:nth-child(6n+3) .cs-n{background:#85e89d}
+ol.cs-notes li:nth-child(6n+4) .cs-n{background:#d2a8ff}
+ol.cs-notes li:nth-child(6n+5) .cs-n{background:#ffa198}
+ol.cs-notes li:nth-child(6n+6) .cs-n{background:#76e3ea}
+figure.fig-wrap{margin:1.75rem 0}
+      /* diagram-side dim/highlight (SVG/DOM). Do NOT use .hl/.dim: taken. */
+      .eq-dim{opacity:.32}
+      .eq-hl{filter:drop-shadow(0 0 3px currentColor)}
+      #dtSvg .dt-h{font-size:16px;font-weight:700;fill:#2c3e50}
+      #dtSvg .dt-t{font-size:14px;font-weight:700;fill:#2c3e50}
+      #dtSvg .dt-s{font-size:12px;fill:#5d6d7e}
+      #dtSvg .dt-l{font-size:11px;fill:#7f8c8d}
+      #dtSvg .dt-tag{font-size:11px;font-weight:700;fill:#ffffff}
+      /* F3a: the glow goes on shapes only; every label gets a white halo
+         so dark text never sits on a dark glow and arrow lines stop at the
+         label's edge instead of running through it. */
+      #dtSvg .eq-hl{filter:none}
+      #dtSvg .eq-hl rect,#dtSvg .eq-hl path,#dtSvg .eq-hl line,#dtSvg .eq-hl polyline,#dtSvg .eq-hl polygon,#dtSvg .eq-hl circle{filter:drop-shadow(0 0 3px #e67e22)}
+      #dtSvg text{paint-order:stroke;stroke:#ffffff;stroke-width:4px;stroke-linejoin:round}
+      #dtSvg .dt-tag{stroke:none}
+      /* Dim fades shapes only; words stay at full opacity in a muted ink. */
+      #dtSvg .eq-dim{opacity:1}
+      #dtSvg .eq-dim rect,#dtSvg .eq-dim circle,#dtSvg .eq-dim polygon,#dtSvg .eq-dim path{opacity:.45}
+      #dtSvg .eq-dim line,#dtSvg .eq-dim polyline{opacity:.55}
+      #dtSvg .eq-dim text:not(.dt-tag){fill:#54626f}
+          /* Compact phone walkthrough layout (canonical block, every tutorial page):
+       two-column eq legends, tightened demo spacing, and diagrams capped so
+       controls and diagram share the first phone screen. Phone widths only;
+       desktop rendering and equation typography are unchanged. */
+    @media (max-width:480px){
+      .demo{padding:.75rem}
+      .demo>*{margin-top:.6rem;margin-bottom:.6rem}
+      .demo>*:first-child{margin-top:0}
+      .demo .eq-card{margin:1rem auto;padding:.7rem .8rem}
+      .demo .cap-card,.demo .capcard{padding:.85rem .95rem}
+      .eq-legend{display:grid;grid-template-columns:1fr 1fr;column-gap:.9rem;row-gap:.1rem;line-height:1.5}
+      .eq-legend .eq-item:has(> code ~ code){grid-column:1/-1}
+      .demo svg,.demo canvas{max-height:55vh}
+    }
+</style>
+<div class="dt-dots">
+        <button type="button" class="dt-dot active" data-s="0" aria-label="Go to step 1">1</button>
+        <button type="button" class="dt-dot" data-s="1" aria-label="Go to step 2">2</button>
+        <button type="button" class="dt-dot" data-s="2" aria-label="Go to step 3">3</button>
+        <button type="button" class="dt-dot" data-s="3" aria-label="Go to step 4">4</button>
+        <button type="button" class="dt-dot" data-s="4" aria-label="Go to step 5">5</button>
+        <button type="button" class="dt-dot" data-s="5" aria-label="Go to step 6">6</button>
+      </div>
+<div class="demo-controls">
+        <button type="button" class="play-btn" id="dtPrev">Prev</button>
+        <button type="button" class="play-btn" id="dtNext">Next</button>
+        <button type="button" class="play-btn" id="dtReset">Reset</button>
+      </div>
+<!-- @include figures/05-dtsvg.svg -->
+<p id="dtOutcome" aria-live="polite"></p>
+<p class="dt-final" id="dtFinal">The slow copies move a small step toward the live networks.</p>
+<div class="eq-card eq-stepped" id="ddpgTrainEq">
+        <div class="eq-what">The Reacher arm's slow copies trail the live networks by a small share each update, so the targets the critic learns from barely move.</div>
+        <div class="eq-line" data-eqline="0"><span class="eq-ln">1</span>\(\displaystyle \htmlClass{eqt}{\htmlData{k=phiP}{\htmlStyle{color:#5d6d7e}{\phi'}}} \leftarrow \htmlClass{eqt}{\htmlData{k=tau}{\htmlStyle{color:#a04000}{\tau}}}\,\htmlClass{eqt}{\htmlData{k=phi}{\htmlStyle{color:#2c3e50}{\phi}}} + (1-\htmlClass{eqt}{\htmlData{k=tau}{\htmlStyle{color:#a04000}{\tau}}})\,\htmlClass{eqt}{\htmlData{k=phiP}{\htmlStyle{color:#5d6d7e}{\phi'}}}\)</div>
+        <div class="eq-line" data-eqline="1"><span class="eq-ln">2</span>\(\displaystyle \htmlClass{eqt}{\htmlData{k=thetaP}{\htmlStyle{color:#5d6d7e}{\theta'}}} \leftarrow \htmlClass{eqt}{\htmlData{k=tau}{\htmlStyle{color:#a04000}{\tau}}}\,\htmlClass{eqt}{\htmlData{k=theta}{\htmlStyle{color:#2c3e50}{\theta}}} + (1-\htmlClass{eqt}{\htmlData{k=tau}{\htmlStyle{color:#a04000}{\tau}}})\,\htmlClass{eqt}{\htmlData{k=thetaP}{\htmlStyle{color:#5d6d7e}{\theta'}}}\)</div>
+        <div class="eq-why-part" data-eqline="0" data-part="intuition">Without blending a small share, the slow copy would jump to the live weights each update, and the target would jump with it, so the critic would chase a moving mark.</div>
+        <div class="eq-why-part" data-eqline="0" data-part="mathematics">\( \htmlClass{eqt}{\htmlStyle{color:#5d6d7e}{\phi'}} \) is the slow critic's weights, the copy that builds the critic's targets, and the prime marks the slow copy. The blend takes \( \htmlClass{eqt}{\htmlStyle{color:#a04000}{\tau}} \) times \( \htmlClass{eqt}{\htmlStyle{color:#2c3e50}{\phi}} \), a small share of the live critic's weights, plus (one minus \( \htmlClass{eqt}{\htmlStyle{color:#a04000}{\tau}} \)) times \( \htmlClass{eqt}{\htmlStyle{color:#5d6d7e}{\phi'}} \), the rest of the slow copy's own. With \( \htmlClass{eqt}{\htmlStyle{color:#a04000}{\tau}} \) small, each slow weight moves a hair, so the targets the next update learns from barely change.</div>
+        <div class="eq-why-part" data-eqline="0" data-part="example">Picture one target score computed before the update and the same score computed after: the two sit almost on top of each other.</div>
+        <div class="eq-why-part" data-eqline="1" data-part="intuition">The slow actor trails the same way as the slow critic, so the torques the target scores stay close to the ones it scored before, and the target does not jump when the actor moves.</div>
+        <div class="eq-why-part" data-eqline="1" data-part="mathematics">\( \htmlClass{eqt}{\htmlStyle{color:#5d6d7e}{\theta'}} \) is the slow actor's weights, the copy whose next torques the slow critic scores, and the prime marks the slow copy. The blend takes \( \htmlClass{eqt}{\htmlStyle{color:#a04000}{\tau}} \) times \( \htmlClass{eqt}{\htmlStyle{color:#2c3e50}{\theta}} \), a small share of the live actor's weights, plus (one minus \( \htmlClass{eqt}{\htmlStyle{color:#a04000}{\tau}} \)) times \( \htmlClass{eqt}{\htmlStyle{color:#5d6d7e}{\theta'}} \), the rest of its own. \( \htmlClass{eqt}{\htmlStyle{color:#a04000}{\tau}} \) is the same share, so the actor's copy trails at the same slow pace. After each update, both slow copies drift a small share toward their live networks, and the targets move slowly instead of chasing them.</div>
+        <div class="eq-why-part" data-eqline="1" data-part="example">One slow actor weight moves only a hair in this update, so the slow actor's next torques barely change.</div>
+        </div>
+      </div>
+</div>
+
+    <p>The soft-update card opens only at the last two steps, step 5 for the slow critic and step 6 for the slow actor, because only those steps blend the slow copies: each slow weight takes a small share <var>\(\tau\)</var> of its live weight plus the rest of its own. The first four steps are 1 draw a random batch, 2 build the target, 3 move the critic, and 4 move the actor.</p>
+
+    <p>An episode is one run from the start until it ends. The code marks where each arm's episode ended, so no future score is added past it.</p>
+
+    <p>This code runs one training update on a sampled batch, in six steps. The target block is step 2, the critic block is step 3, the actor block is step 4, and the last block holds steps 5 and 6. Step 1, drawing the batch, is the sampling line in the replay code.</p>
+    <p>First, the target for each step comes from the slow copies.</p>
+<pre class="cs" data-cs="1-11"><code class="language-python">import torch.nn.functional as F
+import torch.nn.utils as U
+
+GAMMA, CLIP = 0.99, 1
+
+@torch.no_grad()
+def td_target(r, s_next, done):
+    a2 = actor_target(s_next)
+    q2 = critic_target(s_next, a2)
+    keep = 1 - done
+    return r + GAMMA * q2 * keep</code></pre>
+<ol class="cs-notes">
+  <li><span class="cs-n">1</span>Builds each step's target from the slow copies; <code>done</code> marks the end of an episode, so the target adds no future value there. <code>GAMMA</code> is 0.99, the discount, and <code>CLIP</code> is 1, the critic clip norm.</li>
+</ol>
+
+    <p>Next, the critic moves toward those targets.</p>
+<pre class="cs" data-cs="1-9"><code class="language-python">def critic_step(batch):
+    s, a, r, s_next, done = map(torch.stack, zip(*batch))
+    y = td_target(r, s_next, done)
+    q = critic(s, a)
+    critic_loss = F.mse_loss(q, y)
+    critic_opt.zero_grad()
+    critic_loss.backward()
+    U.clip_grad_norm_(critic.parameters(), CLIP)
+    critic_opt.step()</code></pre>
+<ol class="cs-notes">
+  <li><span class="cs-n">1</span>Moves the critic toward those targets: <code>mse_loss</code> is the mean squared error, the average of the squared gaps between the critic's scores <code>q</code> and the targets <code>y</code>, so shrinking it pulls the scores toward the targets. The clip caps the size of each critic step: raising it lets steps grow larger, lowering it steadies learning, and a huge value turns the cap off. <code>critic_opt</code> is the <a href="adam.html">Adam</a> optimizer for the critic, at a learning rate of 1e-3. Adam adapts each weight's step size using its past gradients.</li>
+</ol>
+
+    <p>Then the actor moves so its torques shift the way the critic's score rises.</p>
+<pre class="cs" data-cs="1-6"><code class="language-python">def actor_step(s):
+    q = critic(s, actor(s))
+    actor_loss = -q.mean()
+    actor_opt.zero_grad()
+    actor_loss.backward()
+    actor_opt.step()</code></pre>
+<ol class="cs-notes">
+  <li><span class="cs-n">1</span>Moves the actor so its torques shift the way the critic's score rises. <code>actor_opt</code> is the Adam optimizer for the actor, at a learning rate of 1e-3.</li>
+</ol>
+
+    <p>Last, both slow copies blend a small step toward the live networks.</p>
+<!-- Block 6 is two bare calls with no keywords or literals, so hljs colours nothing in it; the function names carry hljs-title spans by hand, and data-highlighted keeps hljs from re-highlighting and stripping them. -->
+<pre class="cs" data-cs="1-2"><code class="language-python hljs" data-highlighted="yes"><span class="hljs-title function_">soft_update</span>(actor_target, actor)
+<span class="hljs-title function_">soft_update</span>(critic_target, critic)</code></pre>
+<ol class="cs-notes">
+  <li><span class="cs-n">1</span>Blends both slow copies a small step toward the live networks: each slow weight takes a small share <var>\(\tau\)</var> of its live weight plus the rest of its own.</li>
+</ol>
+
+    

@@ -1,0 +1,82 @@
+<section>
+     <h2 id="quick-refresher-scale-and-zero-point"><span class="secnum">1</span> Scale and zero point</h2>
+     <p>The <strong>scale</strong> is the spacing between grid levels and the <strong>zero point</strong> is the integer that stands for float 0. Float zero must land exactly on a grid level, because zero padding and ReLU zeros are everywhere and must stay exact (both taught in <a href="cnn.html">CNN Basics</a>).</p>
+     <h3><span class="secnum">1.1</span> Symmetric grids for weights</h3>
+     <ul>
+        <li>The zero point is 0, so the integer grid stays centered on zero.</li>
+        <li>The scale is the largest absolute value divided by the top integer, 127 for int8 and 7 for the 4-bit grid below.</li>
+     </ul>
+     <p>Weights use the symmetric grid, because they are usually centered on 0. The recipe on a 4-bit grid uses integers from &#8722;7 to 7. Take a few illustrative weights: the largest sets the bin width, each weight rounds to its nearest bin and reads back as that bin's value, and each line of the card is one of those moves.</p>
+<div class="eq-card" id="quantSymEqStatic">
+<div class="eq-what">Scale, snap, map back, measure&nbsp;error.</div>
+<div class="eq-line eq-active" data-eqline="0">\(\displaystyle \htmlStyle{color:#2471a3}{s} = \frac{\text{largest} \lvert \text{weight} \rvert}{\htmlStyle{color:#2c3e50}{7}}\)</div>
+<div class="eq-line eq-active" data-eqline="1">\(\displaystyle \htmlStyle{color:#a04000}{r} = \operatorname{round}\left(\frac{\htmlStyle{color:#2471a3}{x}}{\htmlStyle{color:#2471a3}{s}}\right)\)</div>
+<div class="eq-line eq-active" data-eqline="2">\(\displaystyle \htmlStyle{color:#a04000}{x_{q}} = \operatorname{clamp}(\htmlStyle{color:#a04000}{r}, -7, 7)\)</div>
+<div class="eq-line eq-active" data-eqline="3">\(\displaystyle \htmlStyle{color:#a04000}{\hat{x}} = \htmlStyle{color:#2471a3}{s}\cdot \htmlStyle{color:#a04000}{x_{q}}\)</div>
+<div class="eq-line eq-active" data-eqline="4">\(\displaystyle \text{MSE} = \operatorname{mean}\left((\htmlStyle{color:#2471a3}{x} - \htmlStyle{color:#a04000}{\hat{x}})^{2}\right)\)</div>
+<div class="eq-why-part eq-active" data-eqline="0" data-part="intuition">The widest weight sets bin&nbsp;width.</div>
+<div class="eq-why-part eq-active" data-eqline="0" data-part="mathematics"><var>\(s\)</var> is bin width: largest size over&nbsp;7.</div>
+<div class="eq-why-part eq-active" data-eqline="0" data-part="example">One far weight widens all&nbsp;bins.</div>
+<div class="eq-why-part eq-active" data-eqline="1" data-part="intuition">Count bin widths from&nbsp;zero.</div>
+<div class="eq-why-part eq-active" data-eqline="1" data-part="mathematics"><var>\(x\)</var> over <var>\(s\)</var> counts bins, round to <var>\(r\)</var>.</div>
+<div class="eq-why-part eq-active" data-eqline="1" data-part="example">Past halfway, rounds&nbsp;farther.</div>
+<div class="eq-why-part eq-active" data-eqline="2" data-part="intuition">Past the edge, stop&nbsp;there.</div>
+<div class="eq-why-part eq-active" data-eqline="2" data-part="mathematics">Clamp <var>\(r\)</var> in &#8722;7 to 7; <var>\(x_{q}\)</var> stored, outside&nbsp;clips.</div>
+<div class="eq-why-part eq-active" data-eqline="2" data-part="example">A larger new weight: top&nbsp;level.</div>
+<div class="eq-why-part eq-active" data-eqline="3" data-part="intuition">Read back the bin&nbsp;float.</div>
+<div class="eq-why-part eq-active" data-eqline="3" data-part="mathematics"><var>\(s\)</var> times <var>\(x_{q}\)</var> gives <var>\(\hat{x}\)</var>, the mapped back&nbsp;float.</div>
+<div class="eq-why-part eq-active" data-eqline="3" data-part="example">Rounded down reads back&nbsp;smaller.</div>
+<div class="eq-why-part eq-active" data-eqline="4" data-part="intuition">Average the squared&nbsp;moves.</div>
+<div class="eq-why-part eq-active" data-eqline="4" data-part="mathematics"><var>\(x\)</var> to <var>\(\hat{x}\)</var> gap squared, averaged: MSE, mean squared&nbsp;error.</div>
+<div class="eq-why-part eq-active" data-eqline="4" data-part="example">Smaller score, less&nbsp;movement.</div>
+</div>
+     
+     <h3><span class="secnum">1.2</span> Asymmetric grids for skewed&nbsp;values</h3>
+     <ul>
+        <li>The zero point is usually not 0, because the grid shifts to fit the data.</li>
+        <li>The scale is the full value range divided by 255 (for quint8, PyTorch's unsigned 8-bit type, integers 0 to 255).</li>
+        <li>PyTorch's observers (small modules that watch a tensor's values and record its range) stretch the range to include 0 before computing the zero point, so float 0 always lands on an integer level.</li>
+     </ul>
+     <p>Activations use the asymmetric grid, because ReLU outputs are never negative.</p>
+     <figure id="fig-1" class="figure">
+       <!-- @include figures/01-fig-1.svg -->
+       <!-- @include figures/02-fig-2.svg -->
+       <p class="caption"><span class="fignum">Figure 1.</span> 256 equal bins over an illustrative range, one integer each. The zoom shows eight neighbouring bins, with the first&nbsp;filled.</p>
+     </figure>
+<div class="eq-card" id="quantGridEqStatic">
+<div class="eq-what">Levels, step and signal quality all follow from the bit-width.</div>
+<div class="eq-line eq-active" data-eqline="0">\(\displaystyle \htmlStyle{color:#2471a3}{\text{levels}} = 2^{\htmlStyle{color:#2c3e50}{N}}\)</div>
+<div class="eq-line eq-active" data-eqline="1">\(\displaystyle \text{step} = \frac{\text{range}}{\htmlStyle{color:#2471a3}{\text{levels}} - 1}\)</div>
+<div class="eq-line eq-active" data-eqline="2">\(\displaystyle \htmlStyle{color:#7a6a00}{\text{SNR}} = 6.02\cdot \htmlStyle{color:#2c3e50}{N} + 1.76 \text{dB}\)</div>
+<div class="eq-why-part eq-active" data-eqline="0" data-part="intuition">Each added bit doubles the grid&nbsp;levels.</div>
+<div class="eq-why-part eq-active" data-eqline="0" data-part="mathematics"><var>\(N\)</var> is the bit-width; two to that power counts the bit combinations, the integer&nbsp;levels.</div>
+<div class="eq-why-part eq-active" data-eqline="0" data-part="example">One bit wider, twice as many&nbsp;levels.</div>
+<div class="eq-why-part eq-active" data-eqline="1" data-part="intuition">The step shares the range over the gaps between&nbsp;levels.</div>
+<div class="eq-why-part eq-active" data-eqline="1" data-part="mathematics">Range over the gaps, one less than the levels, gives the step, the scale <var>\(s\)</var>, the smallest change the grid can&nbsp;represent.</div>
+<div class="eq-why-part eq-active" data-eqline="1" data-part="example">A wider range on the same grid merges neighbouring&nbsp;values.</div>
+<div class="eq-why-part eq-active" data-eqline="2" data-part="intuition">More bits keep the signal cleaner, steadily per&nbsp;bit.</div>
+<div class="eq-why-part eq-active" data-eqline="2" data-part="mathematics"><var>\(N\)</var> is the bit-width. SNR, signal-to-noise ratio, grows about six decibels per bit plus an offset, for a sine wave filling the range with rounding noise spread&nbsp;evenly.</div>
+<div class="eq-why-part eq-active" data-eqline="2" data-part="example">One bit less about doubles the step and the&nbsp;noise.</div>
+</div>
+     
+     <div id="fig-2" class="bw-demo demo">
+       <div class="bw-controls">
+         <label for="bwSlider">Bits <var>\(N\)</var> = <span id="bwBits">8</span></label>
+         <input type="range" id="bwSlider" min="2" max="8" step="1" value="8" aria-label="Bit width, from 2 to 8 bits" aria-valuetext="8 bits, 256 levels, SNR 49.92 dB">
+         <button type="button" class="play-btn" id="bwPlay" title="Animate the bit width dropping 8 to 2, one bit at a time">Play: 8 &#8594; 2</button>
+         <button type="button" class="play-btn" id="bwReset" title="Stop the animation and restore the 8-bit starting view">Reset</button>
+       </div>
+       <div class="canvas-wrap">
+         <canvas id="bwCanvas" role="img" aria-label="Quantization levels across an illustrative range from -1.2 to 1.2 at 8 bits, 256 levels, SNR 49.92 dB"></canvas>
+       </div>
+       <div class="bw-stats">
+         <span class="bw-stat">SNR: <strong id="bwSnr">49.92 dB</strong></span>
+       </div>
+       <div class="snr-wrap" aria-hidden="true"><div class="snr-bar" id="bwSnrBar"></div></div>
+       <div class="snr-cap">signal quality vs the 8-bit reference</div>
+       
+       <div class="sr-only" id="bwLive" aria-live="polite">8 bits, 256 levels, SNR 49.92 dB.</div>
+       <p class="caption"><span class="fignum">Figure 2.</span> Levels over an illustrative range from &#8722;1.2 to 1.2. Each bit lost about doubles the step. Play steps down to 2 bits, then wraps back to&nbsp;8.</p>
+     </div>
+     <script><!-- @include scripts/02-inline.js --></script>
+   </section>

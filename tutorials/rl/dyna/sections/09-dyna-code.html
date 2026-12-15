@@ -1,0 +1,61 @@
+<section>
+      <h2 id="dyna-code"><span class="secnum">5</span> One Dyna-Q step in code</h2>
+      <p>One Dyna-Q step on the warehouse floor. env_step(s, a) is the real floor; it returns the reward, the next cell and whether the robot reached the dock.</p>
+      <p>Each cell is one number, 0 to 53, and the start bay is cell 18. Each move is one number too: 0 north, 1 south, 2 west, 3 east. divmod splits a cell number back into its row and column.</p>
+      <pre class="cs" data-cs="1-10"><code class="language-python">import random
+import numpy as np
+
+ROWS, COLS = 6, 9
+eta, gamma = 0.1, 0.95
+epsilon, n_plan = 0.1, 5
+Q = np.zeros((ROWS * COLS, 4))
+model = {}
+# start bay: the square where the robot starts
+s = 18</code></pre>
+      <ol class="cs-notes">
+        <li><span class="cs-n">1</span>The setup: the Q-table starts at zero and the model starts empty.</li>
+      </ol>
+      <pre class="cs" data-cs="1-12"><code class="language-python"># the real floor: 6 by 9, walls at 7, 11, 16, 20, 25, 29, 41, dock at 8
+def env_step(s, a):
+    row, col = divmod(s, COLS)
+    if a == 0: row -= 1
+    if a == 1: row += 1
+    if a == 2: col -= 1
+    if a == 3: col += 1
+    nxt = row * COLS + col
+    if row &lt; 0 or row &gt;= ROWS or col &lt; 0 or col &gt;= COLS or nxt in (7, 11, 16, 20, 25, 29, 41):
+        nxt = s
+    done = (nxt == 8)
+    return (1.0 if done else 0.0, nxt, done)</code></pre>
+      <ol class="cs-notes">
+        <li><span class="cs-n">2</span>The real floor: a move into a wall or off the floor stays put; a move onto the dock pays and ends the trip.</li>
+      </ol>
+      <pre class="cs" data-cs="1-9"><code class="language-python"># one real step
+if random.random() &lt; epsilon:
+    a = random.randrange(4)
+else:
+    tied = [j for j in range(4) if Q[s, j] == Q[s].max()]
+    a = random.choice(tied)
+r, s_next, done = env_step(s, a)
+future = (0.0 if done else gamma * Q[s_next].max())
+Q[s, a] += eta * (r + future - Q[s, a])</code></pre>
+      <ol class="cs-notes">
+        <li><span class="cs-n">3</span>The Q update equation: the target, the surprise, and the nudge. Ties among top-scored moves are broken at random.</li>
+      </ol>
+      <pre class="cs" data-cs="1-3"><code class="language-python"># remember the step
+model[(s, a)] = (r, s_next, done)
+s = s_next</code></pre>
+      <ol class="cs-notes">
+        <li><span class="cs-n">4</span>The model equation: store the step as its reward, its next cell, and whether the trip ended here.</li>
+      </ol>
+      <pre class="cs" data-cs="1-7"><code class="language-python"># planning: replay steps
+for _ in range(n_plan):
+    s_ = random.choice(sorted({s for s, a in model}))
+    a_ = random.choice([a for s, a in model if s == s_])
+    r_, s2_, d_ = model[(s_, a_)]
+    fut = (0.0 if d_ else gamma * Q[s2_].max())
+    Q[s_, a_] += eta * (r_ + fut - Q[s_, a_])</code></pre>
+      <ol class="cs-notes">
+        <li><span class="cs-n">5</span>The model equation: recall a step, build its imagined target, and nudge its score, <var>\(n_{\text{plan}}\)</var> times.</li>
+      </ol>
+    </section>

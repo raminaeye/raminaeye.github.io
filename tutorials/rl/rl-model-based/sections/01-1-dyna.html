@@ -1,0 +1,73 @@
+<h2 id="model-based"><span class="secnum">1</span> Dyna</h2>
+
+    <p>A chess player tries moves in their head before touching a piece; a model lets an agent do the same before spending real steps.</p>
+
+    <a id="model-uses"></a>
+    <p>A <strong>model</strong> predicts the next state and reward from a state and a move; <strong>planning</strong> uses it to look ahead or practice without the real world. <strong>Dyna</strong> runs the <a href="q-learning.html#q-update">Q-learning update</a> on imagined steps as well as real ones.</p>
+
+    <p>A real step into the goal teaches one square; the model lets the agent replay the square before it without moving (<a class="xref" href="#rmbDynaFig">Figure 2</a>).</p>
+    <figure id="rmbDynaFig" class="figure mtd-fig"><!-- @include figures/02-fig-2.svg --><figcaption class="caption"><span class="fignum">Figure 2.</span> A real step into the goal, then an imagined replay one square back.</figcaption></figure>
+      <p>A real step teaches only the square it leaves, but a replay inside the model can teach the square behind it for free. <br/> <a class="xref" href="#rmbDynaFig">Figure 2</a> shows one real step and one imagined replay side by side in the maze. The solid arrow is the real step into the goal, which lifts the score of the square next to it, and the dashed arrow is the replay, which lifts the square one further back. <br/> Take the square next to the goal: after the real step its score rises a little, and a replay then carries a smaller rise one square further back.</p>
+
+    <div class="eq-card" id="rmbQEq">
+        <div class="eq-what">Equation 1. Dyna plans with a learned model, but the step that actually changes a score is the Q-learning update. Here is that update, with the model supplying extra steps to apply it to.</div>
+        <div class="eq-line eq-active" data-eqline="0"><span class="eq-ln">1</span>\(\displaystyle \htmlStyle{color:#2471a3}{\text{target}} = \htmlStyle{color:#7d6608}{r} +\)</div>
+        <div class="eq-line eq-active" data-eqline="0"><span class="eq-ln">1</span>\(\displaystyle \htmlStyle{color:#2c3e50}{\gamma }\,\cdot \,\max \,Q(s',\,a')\)</div>
+        <div class="eq-line eq-active" data-eqline="1"><span class="eq-ln">2</span>\(\displaystyle \htmlStyle{color:#c0392b}{Q(s,\,a)} \leftarrow \htmlStyle{color:#c0392b}{Q(s,\,a)}\)</div>
+        <div class="eq-line eq-active" data-eqline="1"><span class="eq-ln">2</span>\(\displaystyle +\alpha \cdot (\htmlStyle{color:#2471a3}{\text{target}}-\htmlStyle{color:#c0392b}{Q(s,a)})\)</div>
+        <div class="eq-why-part eq-active" data-eqline="0" data-part="intuition">The score a square should aim at is the reward its step earns plus the best score waiting in the next square.</div>
+        <div class="eq-why-part eq-active" data-eqline="0" data-part="mathematics">\( \htmlClass{eqt}{\htmlStyle{color:#2471a3}{\text{target}}} \) is the value the score should move toward. \( \htmlClass{eqt}{\htmlStyle{color:#7d6608}{r}} \) is the reward the step earned, here the reward for stepping into the goal. \( \htmlClass{eqt}{\htmlStyle{color:#2c3e50}{\gamma }} \) is the discount: the dot multiplies \( \htmlClass{eqt}{\htmlStyle{color:#2c3e50}{\gamma }} \) by the best score over every move in the next state \( s' \), so a reward one step later counts a little less. Max over \( a' \) takes that best score, \( Q(s',\,a') \), the highest value the agent can get from there. The plus adds the stored reward to the discounted future score. So this line says: the reward plus the discounted best score from the next square is the target.</div>
+        <div class="eq-why-part eq-active" data-eqline="0" data-part="example">Take the square next to the goal: a real step into the goal pays, so its target is that reward alone, with no best score added from the goal square, since the episode ends there.</div>
+        <div class="eq-why-part eq-active" data-eqline="1" data-part="intuition">A score is not set in one jump; the update starts from the score as it stands and corrects it.</div>
+        <div class="eq-why-part eq-active" data-eqline="1" data-part="mathematics">\( \htmlClass{eqt}{\htmlStyle{color:#c0392b}{Q(s,\,a)}} \) is the score of move \( a \) in state \( s \), the future reward expected from that move, here one maze square and one of its four moves. The arrow reads replace with: the score on the left is replaced by the value on the right. The right side starts from the score as it stands now, and the second half adds the correction, which the second row of this line spells out. So this row says: start from the score as it stands, then correct it.</div>
+        <div class="eq-why-part eq-active" data-eqline="1" data-part="example">Take the square next to the goal after one real step: its score starts where it stood and moves only part of the way toward its target.</div>
+        <div class="eq-why-part eq-active" data-eqline="1" data-part="intuition">The correction is the surprise: how far the target sits from the score as it stands.</div>
+        <div class="eq-why-part eq-active" data-eqline="1" data-part="mathematics">\( \alpha \), the learning rate, scales the gap, so the score moves only part of the way toward the target. The brackets hold the gap between \( \htmlClass{eqt}{\htmlStyle{color:#2471a3}{\text{target}}} \) and the score as it stands, the one-step surprise: positive when the move turned out better than the score said, negative when worse, zero when the score was exactly right. \( \htmlClass{eqt}{\htmlStyle{color:#2471a3}{\text{target}}} \) is the reward plus the discounted best score from the next square; \( \htmlClass{eqt}{\htmlStyle{color:#c0392b}{Q(s,\,a)}} \) is the score as it stands. The plus adds the scaled gap onto the current score. So the whole equation says this: aim at the target the step earned plus the discounted best score from the next square, then move the score part of the way there.</div>
+        <div class="eq-why-part eq-active" data-eqline="1" data-part="example">Take a replay where the target sits above the score: the gap is positive, so the score rises by a learning-rate share of it.</div>
+        <div class="eq-why eq-active" data-eqline="1">Take the square next to the goal. A real step into the goal gives that square a small value, and a replay then carries a smaller value one square further back, so value spreads backward from the goal one square per replay (<a class="xref" href="#rmbDynaFig">Figure 2</a>).</div>
+    </div>
+
+    <p>Dyna-Q adds <var>\(n\)</var> imagined steps from a remembered model after each real one. The code below is one Dyna-Q step on the 6 by 9 maze: one real step, then <var>\(n\)</var> imagined replays. <code>env_step(s, a)</code> is the maze&#8217;s rule, returning <code>(r, s_next)</code>.</p>
+
+    <pre class="cs" data-cs="1-4,5-6,7-9,10-12"><code class="language-python">import random, numpy as np
+alpha, gamma, eps, n = 0.1, 0.95, 0.1, 5   # Sutton and Barto's Reinforcement Learning: An Introduction, Example 8.1 values
+Q = np.zeros((54, 4)); model = {}   # 54 squares, 4 moves; (s, a) -> (r, s_next)
+START, GOAL = 18, 8   # the start square and the top-right goal square
+def q_update(s, a, r, s_next):
+    Q[s, a] += alpha * (r + gamma * (0.0 if s_next == GOAL else Q[s_next].max()) - Q[s, a])
+def dyna_step(env_step, s):
+    a = random.randrange(4) if random.random() &lt; eps else int(random.choice(np.flatnonzero(Q[s] == Q[s].max())))
+    r, s_next = env_step(s, a); q_update(s, a, r, s_next); model[(s, a)] = (r, s_next)
+    for _ in range(n):
+        (s_m, a_m), (r_m, s_m_next) = random.choice(list(model.items())); q_update(s_m, a_m, r_m, s_m_next)
+    return s_next
+</code></pre>
+    <ol class="cs-notes">
+      <li><span class="cs-n">1</span>Sets the maze values, the Q-table, an empty model and the start and goal squares: alpha 0.1, gamma 0.95 and eps 0.1 are the Example 8.1 values, and n 5 is one of three counts tried: 0, 5 and 50.</li>
+      <li><span class="cs-n">2</span>The Q-learning update, with no future past the goal.</li>
+      <li><span class="cs-n">3</span>Picks a move <var>\(\varepsilon\)</var>-greedily, the best-scoring move (ties at random) except for a small chance <var>\(\varepsilon\)</var> of a random one, takes one real step, learns from it and stores it in the model.</li>
+      <li><span class="cs-n">4</span>Replays <var>\(n\)</var> imagined steps, each a stored step picked at random (it picks a seen state, then a move tried there); <var>\(n\)</var> is the count that varies in <a class="xref" href="#dyna-plot">Figure 3</a>; returns the next state.</li>
+    </ol>
+
+    <p>Each imagined step can carry value, a square&#8217;s best Q, one square further back from the goal, so the reward found there spreads through the maze without new real steps (the RL textbook, Example 8.1). Where a square has no value yet, all four moves there score 0 and the agent picks one at random; once value reaches the start, following the best move from each square gives a route to the goal. Reaching the goal ends an episode, and the agent starts again from the start.</p>
+
+    <p>Until the goal is first found every value is 0, so imagined steps change nothing and every <var>\(n\)</var> takes the same real steps to find it, on average. After that, a larger <var>\(n\)</var> forms the route in fewer real steps, at the cost of one update per imagined step, and with no imagined steps it is plain Q-learning, where each real step updates only the square it left. One random run can occasionally flip that order.</p>
+
+    <figure id="dyna-plot" class="figure tool-fig">
+    <div class="demo" id="rmDyna">
+      <div class="demo-controls">
+        <label for="rmyN">imagined steps <var>\(n\)</var>: <span id="rmyNv">several (5)</span></label>
+        <input type="range" id="rmyN" min="0" max="6" step="1" value="3" aria-valuetext="several, 5 imagined steps">
+        <label for="rmyK"><span class="rmy-dot" aria-hidden="true">&#9679;</span> real steps after finding G <span id="rmyKv">150</span></label>
+        <input type="range" id="rmyK" min="0" max="300" step="1" value="150" aria-valuetext="real step 150">
+      </div>
+      <!-- @include figures/03-rmysvg.svg -->
+      <p class="rmy-out" id="rmyOut" aria-live="polite">At step 150, no route yet.</p>
+    </div>
+      <figcaption class="caption"><span class="fignum">Figure 3.</span> Value spreads from G &#9312; across the maze, and once it reaches the start &#9313; <span class="rmy-rt">a route</span> forms &#9314; (one random run).</figcaption>
+    </figure>
+      <p>Imagined steps are free, so more of them per real step should spread value faster, but each one costs an update. <br/> <a class="xref" href="#dyna-plot">Figure 3</a> shows how imagined steps trade against real steps on the maze. The sliders set the imagined steps per real step and the real steps counted after finding the goal; the grid shades each square by its score with arrows for the best move, and the bars show when a route forms for each setting. The slider words are counts: none is 0, a little is 1, a few is 2, several is 5, many is 10, a lot is 20, and the most is 50 imagined steps per real step. <br/> Take several, 5 imagined steps, at 150 real steps: the readout says no route yet, while at a lot, 20 imagined steps, it says a route formed by step 72.</p>
+
+    <p>Imagined steps matter most when real steps are slow or costly, as for a robot. <a href="dqn.html#dqn-replay">Deep Q-Network (DQN)&#8217;s experience replay</a> reuses stored real steps the same way, with a network in place of the table.</p>
+
+    

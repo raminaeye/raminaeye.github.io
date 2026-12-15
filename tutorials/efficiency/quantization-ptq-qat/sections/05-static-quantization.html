@@ -1,0 +1,205 @@
+<section>
+     <h2 id="static-quantization"><span class="secnum">3</span> Static quantization</h2>
+     <p>Static quantization runs everything in int8: weights and activations. The activations' range is measured once, before deployment: <strong>calibration</strong> runs some inputs through the model (no labels needed) and records each activation's range. It suits CNNs on phones and small boards.</p>
+     <p>The listings on this page and on <a href="quantization-debugging.html">Debugging a Quantized Model</a> share one toy model, <code>TinyCNN</code>, on 1&#215;28&#215;28 MNIST images, defined in the next listing.</p>
+     <pre class="cs" data-cs="6-10,13-15" tabindex="0" role="region" aria-label="Code listing, the TinyCNN model. Scroll sideways with the arrow keys, Home and End"><code class="language-python">import torch.nn as nn
+
+class TinyCNN(nn.Module):
+    def __init__(self):
+        super().__init__()
+        # 1x28x28 -&gt; 8x26x26
+        self.conv1 = nn.Conv2d(1, 8, 3)
+        self.relu1 = nn.ReLU()
+        self.pool = nn.MaxPool2d(2)
+        self.fc = nn.Linear(8 * 13 * 13, 10)
+
+    def forward(self, x):
+        h = self.relu1(self.conv1(x))
+        h = self.pool(h)
+        return self.fc(h.flatten(1))</code></pre>
+<ol class="cs-notes">
+  <li><span class="cs-n">1</span>One 3x3 convolution with 8 channels, ReLU, 2x2 pooling, and a 10-class linear layer.</li>
+  <li><span class="cs-n">2</span>Forward pass: convolution, ReLU, pooling, flatten, classify.</li>
+</ol>
+      <p>Calibration is a measuring pass: real inputs flow through the model once, and each observer notes the range of values it actually sees, so the grid is fitted to the activations the model will meet in use.</p>
+     <p>Calibration needs an <strong>observer</strong>, a small module PyTorch inserts after a tensor that records its min and max (or its histogram) and computes <var>\(s\)</var> and <var>\(z\)</var> from them as in <a href="quantization.html#quick-refresher-scale-and-zero-point">Scale and zero point</a>. In the eager-mode listing below (eager mode places stubs, the quantize and dequantize markers at the model's entry and exit, and fusions by hand; <a href="#visualize-with-fx">FX</a>, PyTorch's graph-tracing toolkit, automates them), calibration runs with nothing recorded for training, written <code>torch.no_grad()</code> in the listing, because the pass only measures ranges. The backend is the library that runs the int8 ops (<code>"x86"</code> on Intel and AMD CPUs, <code>"qnnpack"</code> on ARM).</p>
+     <pre class="cs" data-cs="4-7,8-10,11-14,15-16" tabindex="0" role="region" aria-label="Code listing, the static quantization pass. Scroll sideways with the arrow keys, Home and End"><code class="language-python">import copy, torch
+import torch.ao.quantization as tq
+
+fp32 = copy.deepcopy(model_fp32).eval()
+model = tq.QuantWrapper(fp32)
+pair = [["conv1", "relu1"]]
+tq.fuse_modules(fp32, pair, inplace=True)
+model.qconfig = tq.get_default_qconfig("x86")
+# insert observers
+tq.prepare(model, inplace=True)
+# calibrate
+with torch.no_grad():
+    for x, _ in calib_loader:
+        model(x)
+# swap in int8 modules
+tq.convert(model, inplace=True)</code></pre>
+<ol class="cs-notes">
+  <li><span class="cs-n">1</span>Float copy wrapped with quant and dequant stubs; conv1 and relu1 fused into one op (walkthrough step 2).</li>
+  <li><span class="cs-n">2</span>Default x86 QConfig (the per-tensor choice of observer and grid), then observers inserted (walkthrough step 3).</li>
+  <li><span class="cs-n">3</span>Calibration: run real batches so the observers record ranges (walkthrough step 4).</li>
+  <li><span class="cs-n">4</span>Replaces each module with its int8 version (walkthrough step 5).</li>
+</ol>
+     <p>In an example run, on its larger fused MNIST CNN trained for 10 epochs, accuracy held and the model shrank to a quarter of its size (<a href="#fig-static-run">Figure 3</a>).</p>
+     <figure id="fig-static-run" class="figure mtd-fig"><!-- @include figures/03-fig-3.svg --><figcaption class="caption"><span class="fignum">Figure 3.</span> Static int8 against float on the example fused MNIST CNN.</figcaption></figure>
+     <h3><span class="secnum">3.1</span> Fuse first</h3>
+     <p>Fusing Conv + <a href="batch-normalization.html#batchnorm">BatchNorm</a> (a layer that rescales each batch of activations to a steady range) + ReLU (which zeroes negatives and passes positives) into a single op before quantizing saves memory traffic, runs faster, and removes the rounding step between the three (<a href="#fig-fuse">Figure 4</a>). At inference the batch norm's scale and shift fold into the convolution's weights<!-- link-pending: normalization-quantization.html#bn-fold -->. Dynamic mode has no fusion step.</p>
+     <figure id="fig-fuse" class="figure mtd-fig"><!-- @include figures/04-fig-4.svg --><figcaption class="caption"><span class="fignum">Figure 4.</span> Fusing leaves one rounding where there were three.</figcaption></figure>
+     <h3><span class="secnum">3.2</span> QConfig sets the grid per tensor or per channel</h3>
+     <p>A QConfig tells PyTorch how to quantize each tensor: <strong>symmetric</strong> or <strong>asymmetric</strong> (both drawn in <a href="quantization.html#quick-refresher-scale-and-zero-point">Scale and zero point</a>), and <strong>per-tensor</strong> (one scale for the whole tensor) or <strong>per-channel</strong> (one scale per channel, a channel being the output of one convolution filter; <a href="#fig-per-channel">Figure 5</a>).</p>
+     <p>Per-channel gives each narrow channel its whole grid, for a few extra numbers per layer and a backend that supports it. PyTorch's x86 default uses per-channel weights and per-tensor activations (<a href="https://docs.pytorch.org/docs/2.3/_modules/torch/ao/quantization/qconfig.html">qconfig source</a>).</p>
+     <figure id="fig-per-channel" class="figure mtd-fig"><span id="fig-9"></span><!-- @include figures/05-fig-5.svg --><figcaption class="caption"><span class="fignum">Figure 5.</span> A shared scale gives narrow channels almost no grid ticks.</figcaption></figure>
+     <pre class="cs" data-cs="3-4,5-6,7-8" tabindex="0" role="region" aria-label="Code listing, the QConfig choice. Scroll sideways with the arrow keys, Home and End"><code class="language-python">import torch.ao.quantization as tq
+
+# quint8 activations
+act = tq.MinMaxObserver
+# int8, one scale per output channel
+wt = tq.default_per_channel_weight_observer
+qc = tq.QConfig(act, wt)
+model.qconfig = qc</code></pre>
+<ol class="cs-notes">
+  <li><span class="cs-n">1</span>Activation observer: per-tensor min-max, unsigned 8-bit.</li>
+  <li><span class="cs-n">2</span>Weight observer: per-channel, signed 8-bit.</li>
+  <li><span class="cs-n">3</span>Both go into one QConfig on the model.</li>
+</ol>
+     <h3 id="calibration-matters"><span class="secnum">3.3</span> Calibration data</h3>
+     <p>A few hundred real inputs are usually enough. The observer only knows the values calibration showed it (<a href="#fig-calibration">Figure 6</a>): if the set is too small or does not look like production, it learns the wrong ranges and either clips real activations or wastes resolution (<a href="#calibDemo">Figure 9</a>).</p>
+     <figure id="fig-calibration" class="figure"><span id="fig-10"></span>
+       <!-- @include figures/06-qarrow.svg -->
+       <!-- @include figures/07-qarrowp.svg -->
+       <p class="caption"><span class="fignum">Figure 6.</span> Calibration data flows through; each layer's min and max set its scale.</p>
+     </figure>
+     <h3 id="histogram-observers"><span class="secnum">3.4</span> Histogram observers</h3>
+     <p>One outlier stretches a min-max range over every bin (<a href="quantization.html#a-real-histogram-from-a-real-model">A real weight histogram</a>). A histogram observer applies the mean squared error (MSE) strategy from <a href="quantization.html#where-should-the-range-end">Where the range should end</a> to activations: it builds a histogram of what it sees, tries many clipping ranges, and keeps the one with the smallest round-trip error.</p>
+     <div class="eq-card" id="quantHistEqStatic">
+<div class="eq-what">The observer keeps the clipping range whose round trip, on the recap line in <a href="#when-the-ranges-get-fixed">section 1</a>, loses the least.</div>
+<div class="eq-line eq-active" data-eqline="0">\(\displaystyle \text{range} = \operatorname{argmin}_{r} \lVert \htmlStyle{color:#2471a3}{x} - \htmlStyle{color:#a04000}{\hat{x}}_{r} \rVert^{2}\)</div>
+<div class="eq-why-part eq-active" data-eqline="0" data-part="intuition">The observer tries clipping ranges and keeps the one whose values survive the trip to codes and back with the least damage.</div>
+<div class="eq-why-part eq-active" data-eqline="0" data-part="mathematics"><var>\(x\)</var> is what the observer saw during calibration. The candidate range <var>\(r\)</var> sets the grid, and <var>\(\hat{x}_{r}\)</var> is those same values quantized with that range and read back, the hat marking the read-back copy and the subscript naming the range that made it. The squared norm <var>\(\lVert x - \hat{x}_{r} \rVert^{2}\)</var> adds the squared gap for every observed value, so one clipped outlier costs far more than many small rounding misses. <var>\(\operatorname{argmin}_{r}\)</var> picks the candidate range with the smallest total. Read whole, the line says the kept range is the candidate whose round trip loses the least.</div>
+<div class="eq-why-part eq-active" data-eqline="0" data-part="example">When one rare loud activation stretches the range, a tighter clipping range lets the common values use finer grid marks. The rare value is clipped, and the round trip as a whole still loses less.</div>
+</div>
+     <p>The QConfig below, as in <a href="#static-quantization">Static quantization</a>, swaps in a histogram observer for activations and keeps per-channel MinMax weights.</p>
+     <pre class="cs" data-cs="3-4,5-6,7-8" tabindex="0" role="region" aria-label="Code listing, the histogram observer QConfig. Scroll sideways with the arrow keys, Home and End"><code class="language-python">import torch.ao.quantization as tq
+
+# quint8, MSE range from histogram
+act = tq.HistogramObserver
+# int8, one scale per output channel
+wt = tq.default_per_channel_weight_observer
+qc = tq.QConfig(act, wt)
+model.qconfig = qc</code></pre>
+<ol class="cs-notes">
+  <li><span class="cs-n">1</span>Activations get the histogram observer, which picks the range that minimizes the error in the card above.</li>
+  <li><span class="cs-n">2</span>Weights keep the per-channel signed 8-bit observer from the QConfig choice in section 3.2.</li>
+  <li><span class="cs-n">3</span>Both go into one QConfig on the model.</li>
+</ol>
+     <p>It matters most when activations have long tails, skew, or several peaks.</p>
+     <p>Hu, Zeng and Wu measured this on ImageNet image classification with ResNet50: weights and activations quantized to 8 bits by post-training quantization, no additional training, and the reported accuracy averaged over eight runs with different calibration data. Their guideline has five rules: a KL-divergence scale (one number for how far apart two distributions sit) with a tolerance coefficient (an allowance that lets a slightly larger scale win when its divergence is close enough to the smallest) for activation scales; MinMax scales for weights; channel-wise quantization for weights; unsigned quantization for positive activations; and addition inputs in residual branches (the shortcut paths that carry a layer's input forward to be added to its output) kept in floating point rather than quantized. Following it, the 8-bit ResNet50 reached 76.35 percent top-1 accuracy (the correct label as the model's top guess), against 76.39 percent in full precision.</p>
+     <h3 id="be-smart-about-quant-boundaries"><span class="secnum">3.5</span> Keeping tensors quantized <span class="nb">between layers</span></h3>
+     <p>Every quant-dequant boundary moves data from int8 to float and back, which kills performance and breaks layer fusion (<a href="#fig-boundaries">Figure 7</a>). ReLU, pooling and many elementwise ops quantize safely, so everything between the entry and exit stubs can stay int8. In eager mode the listing below places the stubs by hand, as <code>QuantWrapper</code> did above; FX inserts them itself.</p>
+     <figure id="fig-boundaries" class="figure mtd-fig"><!-- @include figures/08-fig-8.svg --><figcaption class="caption"><span class="fignum">Figure 7.</span> Every hop back to float adds two conversions and blocks fusion.</figcaption></figure>
+     <pre class="cs" data-cs="7-9,11-13" tabindex="0" role="region" aria-label="Code listing, quant and dequant stubs at the entry and exit. Scroll sideways with the arrow keys, Home and End"><code class="language-python">import torch.nn as nn
+import torch.ao.quantization as tq
+
+class QuantTinyCNN(nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.quant = tq.QuantStub()
+        self.body = TinyCNN()
+        self.dequant = tq.DeQuantStub()
+
+    def forward(self, x):
+        h = self.body(self.quant(x))
+        return self.dequant(h)</code></pre>
+<ol class="cs-notes">
+  <li><span class="cs-n">1</span>A quant stub at the entry, the float network, a dequant stub at the exit.</li>
+  <li><span class="cs-n">2</span>Inputs are quantized once and outputs dequantized once.</li>
+</ol>
+     <h3 id="visualize-with-fx"><span class="secnum">3.6</span> FX graph mode</h3>
+     <p>FX, PyTorch's graph-tracing toolkit, turns the model into a graph, so FX quantization applies the qconfig to every nested layer, inserts the observers and stubs, and fuses layers itself.</p>
+     <p>In the FX version, <code>qfx.prepare_fx</code> traces <code>model_fp32</code> with one example input and inserts observers, calibration fills them, and <code>qfx.convert_fx</code> returns the int8 model. To check where FX put the observers, see <a href="quantization-debugging.html#run-fx-print-tabular">Read the FX graph table</a>.</p>
+     <pre class="cs" data-cs="5-8,9-12,13" tabindex="0" role="region" aria-label="Code listing, FX graph mode. Scroll sideways with the arrow keys, Home and End"><code class="language-python">import torch
+import torch.ao.quantization as tq
+import torch.ao.quantization.quantize_fx as qfx
+
+example = (torch.randn(1, 1, 28, 28),)
+qmap = tq.get_default_qconfig_mapping("x86")
+model = model_fp32.eval()
+prep = qfx.prepare_fx(model, qmap, example)
+# calibrate
+with torch.no_grad():
+    for x, _ in calib_loader:
+        prep(x)
+model_int8 = qfx.convert_fx(prep)</code></pre>
+<ol class="cs-notes">
+  <li><span class="cs-n">1</span>FX traces the model and inserts observers from the default mapping.</li>
+  <li><span class="cs-n">2</span>Calibration batches fill the observers.</li>
+  <li><span class="cs-n">3</span>Converts to int8 kernels, the fast low-level routines that run each layer on whole-number codes.</li>
+</ol>
+     <h3 id="ptq-walkthrough"><span class="secnum">3.7</span> Walking through one PTQ pass</h3>
+<div class="demo" id="ptqWalk">
+    <div class="play-row" role="group" aria-label="Walkthrough steps">
+      <button type="button" class="play-btn" id="ptqWalkPrev">Prev</button>
+      <span class="wt-stepdots"><button type="button" class="wt-stepdot active" data-s="0" aria-label="Step 1: Dynamic first" aria-pressed="true" aria-current="step">1</button><button type="button" class="wt-stepdot" data-s="1" aria-label="Step 2: Fuse and wrap" aria-pressed="false">2</button><button type="button" class="wt-stepdot" data-s="2" aria-label="Step 3: Insert observers" aria-pressed="false">3</button><button type="button" class="wt-stepdot" data-s="3" aria-label="Step 4: Calibrate" aria-pressed="false">4</button><button type="button" class="wt-stepdot" data-s="4" aria-label="Step 5: Convert" aria-pressed="false">5</button></span>
+      <button type="button" class="play-btn" id="ptqWalkNext">Next</button>
+      <button type="button" class="play-btn" id="ptqWalkPlay">Play</button>
+      <span class="walk-lbl" id="ptqWalkLbl">Step 1 of 5</span>
+    </div>
+<figure id="fig-8" class="figure mtd-fig"><!-- @include figures/09-ptqwalksvg.svg --><figcaption class="caption"><span class="fignum">Figure 8.</span> One PTQ pass, from a batch arriving to the int8 model. Dimmed parts belong to other steps.</figcaption></figure>
+    <p class="demo-read" id="ptqWalkRead"></p>
+    <div class="sr-only" id="ptqWalkLive" aria-live="polite">Step 1 of 5. One batch arrives at run time. Its own smallest and largest values set the range for that batch, then the range is dropped.</div>
+  </div>
+<div class="eq-card" id="ptqWalkEq">
+<div class="eq-what">Stored code, kept range, read-back value</div>
+<div class="eq-line" data-eqline="0">\(\displaystyle \htmlClass{eqt}{\htmlData{k=xq}{\htmlStyle{color:#a04000}{x_{q}}}} = \operatorname{round}\left(\frac{\htmlClass{eqt}{\htmlData{k=x}{\htmlStyle{color:#2471a3}{x}}}}{\htmlClass{eqt}{\htmlData{k=s}{\htmlStyle{color:#2471a3}{s}}}}\right) + \htmlClass{eqt}{\htmlData{k=z}{\htmlStyle{color:#5d6d7e}{z}}}\)</div>
+<div class="eq-line" data-eqline="1">\(\displaystyle \text{range} = \operatorname{argmin}_{\htmlClass{eqt}{\htmlData{k=r}{\htmlStyle{color:#8e44ad}{r}}}} \lVert \htmlClass{eqt}{\htmlData{k=x}{\htmlStyle{color:#2471a3}{x}}} - \htmlClass{eqt}{\htmlData{k=xhat}{\htmlStyle{color:#a04000}{\hat{x}}_{\htmlClass{eqt}{\htmlData{k=r}{\htmlStyle{color:#8e44ad}{r}}}}}} \rVert^{2}\)</div>
+<div class="eq-line" data-eqline="2">\(\displaystyle \htmlClass{eqt}{\htmlData{k=xhat}{\htmlStyle{color:#a04000}{\hat{x}}}} = \htmlClass{eqt}{\htmlData{k=s}{\htmlStyle{color:#2471a3}{s}}}\cdot (\htmlClass{eqt}{\htmlData{k=xq}{\htmlStyle{color:#a04000}{x_{q}}}} - \htmlClass{eqt}{\htmlData{k=z}{\htmlStyle{color:#5d6d7e}{z}}})\)</div>
+<div class="eq-why-part" data-eqline="0" data-part="intuition">A float value becomes the nearest grid mark, stored as a whole number.</div>
+<div class="eq-why-part" data-eqline="0" data-part="mathematics"><var>\(x\)</var> is the float value and <var>\(s\)</var> one grid step, so <var>\(x/s\)</var> counts steps and <var>\(\operatorname{round}\)</var> picks the nearest whole count. <var>\(z\)</var> shifts the count so float zero lands on code <var>\(x_{q}\)</var>. Read whole, the code is the rounded step count plus the zero point.</div>
+<div class="eq-why-part" data-eqline="0" data-part="example">Each arriving batch sets its own grid, and its activations become codes on it.</div>
+<div class="eq-why-part" data-eqline="1" data-part="intuition">The observer keeps the clipping range whose round trip damages the seen values least.</div>
+<div class="eq-why-part" data-eqline="1" data-part="mathematics"><var>\(x\)</var> is what calibration saw and <var>\(r\)</var> a candidate range; <var>\(\hat{x}_{r}\)</var> is the same values read back from codes on that range. The squared norm <var>\(\lVert x - \hat{x}_{r} \rVert^{2}\)</var> adds each squared gap, so one clipped outlier costs more than many small misses, and <var>\(\operatorname{argmin}_{r}\)</var> picks the smallest total. Read whole, the kept range loses the least.</div>
+<div class="eq-why-part" data-eqline="1" data-part="example">One rare loud activation gets clipped so common values keep finer grid marks.</div>
+<div class="eq-why-part" data-eqline="2" data-part="intuition">Reading back undoes the shift, then stretches the count by the grid step.</div>
+<div class="eq-why-part" data-eqline="2" data-part="mathematics"><var>\(x_{q}\)</var> is the stored code and <var>\(z\)</var> the zero point, so <var>\(x_{q} - z\)</var> is the unshifted step count. <var>\(s\)</var> is one grid step, and multiplying gives <var>\(\hat{x}\)</var>, the read-back value. Read whole, the read-back value is the step size times the code minus the zero point.</div>
+<div class="eq-why-part" data-eqline="2" data-part="example">After convert, layers read stored codes back whenever float values are needed.</div>
+<div class="eq-legend"><span class="eq-item" data-terms="x,s"><span class="eq-sw" style="background:#2471a3"></span>blue: value and step size</span><span class="eq-item" data-terms="xq,xhat"><span class="eq-sw" style="background:#a04000"></span>orange: code and read-back</span><span class="eq-item" data-terms="z"><span class="eq-sw" style="background:#5d6d7e"></span>grey: zero point</span><span class="eq-item" data-terms="r"><span class="eq-sw" style="background:#8e44ad"></span>purple: candidate range</span></div>
+</div>
+  <script><!-- @include scripts/03-inline.js --></script>
+     <h3 id="trying-calibration"><span class="secnum">3.8</span> Trying calibration yourself</h3>
+     <p>Feed the calibration batches and watch what the observer learns. The marker shows the simple min-max rule: the range is the smallest and largest value the fed batches contained. <a href="#histogram-observers">Section 3.4</a> teaches the MSE rule, which picks a tighter range when the tail is long.</p>
+<style>
+  #calibDemo .calib-seg { display: inline-flex; gap: 0; }
+  #calibDemo .calib-seg .play-btn { border-radius: 0; }
+  #calibDemo .calib-seg .play-btn:first-child { border-radius: 6px 0 0 6px; }
+  #calibDemo .calib-seg .play-btn:last-child { border-radius: 0 6px 6px 0; margin-left: -1px; }
+  #calibDemo .calib-seg .play-btn.active { background: #0056b3; color: #fff; }
+  #calibCanvas { display: block; width: 100%; height: 220px; }
+  #calibRead { margin: 0.5rem 0 0; text-align: center; min-height: 1.5em; }
+  @media (max-width: 480px) {
+    #calibCanvas { height: 190px; }
+    #calibDemo .bw-controls { gap: 0.4rem 0.5rem; }
+    #calibDemo .bw-controls .play-btn { padding: 0.45rem 0.6rem; font-size: 0.85rem; }
+  }
+</style>
+<div class="bw-demo demo" id="calibDemo">
+  <div class="calib-row"><label for="calibSlider">Calibration batches fed</label> <output id="calibSliderOut" for="calibSlider">1 of 8 batches</output></div>
+  <input type="range" id="calibSlider" min="1" max="8" step="1" value="1" aria-label="How many calibration batches to feed">
+  <div class="bw-controls">
+    <span class="calib-seg" id="calibToggle" role="group" aria-label="Calibration set">
+      <button type="button" class="play-btn active" id="calibMatch" aria-pressed="true">like production</button>
+      <button type="button" class="play-btn" id="calibMiss" aria-pressed="false">missing loud inputs</button>
+    </span>
+    <button type="button" class="play-btn" id="calibReset" title="Show the first batch only">Reset</button>
+  </div>
+  <div class="canvas-wrap"><canvas id="calibCanvas" role="img" aria-label="Grey histogram of production activations, blue ticks for calibration values, an orange bracket for the observer's min-max range, and a red shaded tail for production values the range clips"></canvas></div>
+  <p id="calibRead"></p>
+  <div class="sr-only" id="calibLive" aria-live="polite"></div>
+  <p class="caption"><span class="fignum">Figure 9.</span> Illustrative batches widen the range; missing loud inputs clip the tail.</p>
+</div>
+<script><!-- @include scripts/04-inline.js --></script>
+   </section>

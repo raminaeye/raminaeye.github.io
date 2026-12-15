@@ -1,0 +1,47 @@
+<h2 id="caveats"><span class="secnum">3</span> What goes wrong when you actually train one</h2>
+    <ul>
+        <li><strong>Vanishing gradients are real.</strong> A vanilla RNN on long sequences is a bad default. If your sequence is longer than a few dozen steps, reach for a GRU or LSTM first (<a href="gru-lstm.html">Gated RNNs: GRU and LSTM</a>).</li>
+        <li><strong>Exploding gradients need clipping.</strong> Even gated models (<a href="gru-lstm.html">Gated RNNs: GRU and LSTM</a>) can blow up. <a href="#clipping-gradients">Clipping</a> is cheap insurance; <a href="optimizers-in-practice.html#clipping">pick <var>\(\tau\)</var> from the gradient norms you log over many updates</a>.</li>
+        <li><strong>Long sequences cost memory.</strong> BPTT stores every timestep's hidden states and outputs. For very long sequences, use truncated BPTT: backprop within chunks and carry the hidden state between them.</li>
+    </ul>
+    <p>
+        In the truncated BPTT code, <code>rnn</code> is a recurrent layer that mixes each new input with the hidden state and squashes it with tanh, <code>head</code> a linear output layer, <code>loss_fn</code> a per-step loss, <code>optimizer</code> covers both, <var>\(x\)</var> and <var>\(y\)</var> are inputs and per-step targets with time on axis 1, and <var>\(k\)</var> is the chunk length. A longer <var>\(k\)</var> learns longer dependencies but stores more steps; a shorter <var>\(k\)</var> is cheaper, but no gradient reaches back more than <var>\(k\)</var> steps.
+    </p>
+<pre class="cs" data-cs="10-13,14-17,18-21,22-23"><code class="language-python">rnn = nn.RNN(4, 8,
+             batch_first=True)
+head = nn.Linear(8, 1)
+loss_fn = nn.MSELoss()
+optimizer = torch.optim.SGD(
+    rnn.parameters(), lr=0.01)
+x = torch.randn(2, 12, 4)
+y = torch.randn(2, 12, 1)
+k = 4
+h = None
+# k steps per chunk; carry h
+xs = x.split(k, 1)
+ys = y.split(k, 1)
+for x_c, y_c in zip(xs, ys):
+    out, h = rnn(x_c, h)
+    pred = head(out)
+    loss = loss_fn(pred, y_c)
+    # backprop this chunk only
+    optimizer.zero_grad()
+    loss.backward()
+    optimizer.step()
+    # keep values, cut the graph
+    h = h.detach()
+</code></pre>
+<ol class="cs-notes">
+  <li><span class="cs-n">1</span>Starts with no memory and cuts the inputs and targets into chunks of <var>\(k\)</var> steps.</li>
+  <li><span class="cs-n">2</span>Runs one chunk forward from the carried memory and scores it.</li>
+  <li><span class="cs-n">3</span>Backpropagates through this chunk only and updates the weights.</li>
+  <li><span class="cs-n">4</span>Keeps the memory values for the next chunk but cuts the graph behind them.</li>
+</ol>
+    <p>
+        The same chunking works unchanged for <code>nn.GRU</code>; for <code>nn.LSTM</code>, detach both parts of its (<var>\(h\)</var>, <var>\(c\)</var>) state, as in <a href="gru-lstm.html">Gated RNNs: GRU and LSTM</a>.
+    </p>
+    <p>
+        Clipping fixes gradients that explode, but how does a network keep information for hundreds of steps when gradients vanish? That is the question <a href="gru-lstm.html">Gated RNNs: GRU and LSTM</a> answers.
+    </p>
+
+    

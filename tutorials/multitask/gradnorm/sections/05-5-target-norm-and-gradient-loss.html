@@ -1,0 +1,140 @@
+<h2 id="gn-thermostat"><span class="secnum">5</span> Target norm and gradient loss</h2>
+    <p>GradNorm now turns the three measurements into one target length per task.</p>
+    <div class="eq-card" id="gnEqS4">
+        <div class="eq-what">Each task&#8217;s target length is the average length, raised for a task that is behind.</div>
+        <div class="eq-line eq-active" data-eqline="0"><span class="eqt" data-k="T" style="color:#7d6608">T<sub>i</sub></span> = <span class="eqt" data-k="Gbar" style="color:#5d6d7e">Ḡ<sub>W</sub></span>[r<sub>i</sub>]<sup>&#945;</sup></div>
+        <div class="eq-why eq-active" data-eqline="0"><var>r<sub>i</sub></var> is the training rate of <a href="#gn-rate">Section 4.3</a>, and <var>Ḡ<sub>W</sub></var> averages the gradient norms of <a href="#gn-norm">Section 4.1</a>. The target <span class="eqt"><var>T<sub>i</sub></var></span> is the average gradient norm <span class="eqt"><var>Ḡ<sub>W</sub></var></span> times <span class="eqt">[<var>r<sub>i</sub></var>]<sup><var>α</var></sup></span>. The average gives every task the same base norm. The factor is above 1 for a task that is behind (<var>r<sub>i</sub></var> above 1) and below 1 for a task that is ahead. At <var>α</var> = 0 the factor is 1 for every task; a larger <var>α</var> spreads the targets further apart.</div>
+        <div class="eq-why eq-active eq-sum">So the target fixes scale with the average and speed with <var>r<sub>i</sub></var>: a task that is behind gets a target above its current length, and a task that is ahead gets one below it.</div>
+    </div>
+    <p>GradNorm then defines a loss on the weights that measures how far each norm is from its target, and lowers it with an ordinary optimizer.</p>
+    <div class="eq-card" id="gnEqS5">
+        <div class="eq-what">The gradient loss adds up how far each task&#8217;s length is from its target.</div>
+        <div class="eq-line eq-active" data-eqline="0"><span class="eqt" data-k="Lgrad" style="color:#2c3e50">L<sub>grad</sub></span> = &#931;<sub>i</sub> |<span class="eqt" data-k="Gw" style="color:#8e44ad">G<sub>W</sub>(i)</span> &#8722; <span class="eqt" data-k="T" style="color:#7d6608">T<sub>i</sub></span>|</div>
+        <div class="eq-why eq-active" data-eqline="0"><var>T<sub>i</sub></var> is the target just set. <span class="eqt"><var>L<sub>grad</sub></var></span> sums, over every task <var>i</var>, the absolute gap between <span class="eqt"><var>G<sub>W</sub></var>(<var>i</var>)</span> and <span class="eqt"><var>T<sub>i</sub></var></span>. The absolute value makes a norm that is too large cost the same as one that is too small. Because <var>G<sub>W</sub></var>(<var>i</var>) is <var>w<sub>i</sub></var> times the unweighted norm, gradient descent on <var>L<sub>grad</sub></var> lowers the weight of a task above its target and raises the weight of a task below it. It is zero only when every norm equals its target.</div>
+        <div class="eq-why eq-active eq-sum">So lowering <var>L<sub>grad</sub></var> moves each weight until its task&#8217;s length meets its target: a task below its target gains weight and one above it loses weight.</div>
+    </div>
+    <p>Two rules keep the weight update well behaved.</p>
+    <ol class="key-steps">
+        <li><strong>The target is held fixed.</strong> The target is treated as a constant when the weights are updated. Otherwise shrinking every weight would also shrink the target and lower the loss without balancing anything.</li>
+        <li><strong>The weights keep a fixed total.</strong> Keeping the total fixed keeps the normalization separate from the global learning rate.</li>
+    </ol>
+    <div class="eq-card" id="gnEqS6">
+        <div class="eq-what">After each update the weights are rescaled so they add up to the number of tasks.</div>
+        <div class="eq-line eq-active" data-eqline="0">&#931;<sub>i</sub> <span class="eqt" data-k="w" style="color:#196f3d">w<sub>i</sub></span> = <span class="eqt" data-k="const" style="color:#2c3e50">K</span></div>
+        <div class="eq-why eq-active" data-eqline="0">This rescales the weights that the descent on <var>L<sub>grad</sub></var> produced. After every update the weights <span class="eqt"><var>w<sub>i</sub></var></span> are multiplied by <span class="frac"><span class="top"><var>K</var></span><span class="bot">Σ<sub><var>i</var></sub> <var>w<sub>i</sub></var></span></span>, so they sum to <var>K</var>. Equal weights are then all 1, the plain sum. Raising one weight lowers the others, and the overall step size stays set by the network&#8217;s learning rate.</div>
+        <div class="eq-why eq-active eq-sum">So the weights trade off against each other instead of all shrinking together.</div>
+    </div>
+    <p>The walkthrough in <a href="#gsStep">Figure 3</a> uses its own toy: task 2&#8217;s gradient is far longer than task 1&#8217;s, and task 1 is behind.</p>
+    <div class="demo" id="gsStep">
+<style>
+      .gs-dots{display:flex;gap:10px;justify-content:center;margin:0 0 0.6rem}
+      .gs-dot{width:34px;height:34px;border-radius:50%;border:2px solid #8e44ad;background:#fff;color:#8e44ad;font-weight:700;font-size:15px;cursor:pointer;line-height:1;padding:0}
+      .gs-dot.active{background:#8e44ad;color:#fff}
+      .gs-dot:focus-visible{outline:2px solid #2c3e50;outline-offset:2px}
+      #gsStep .play-btn:disabled{opacity:.35;cursor:default}
+      #gsOutcome{min-height:2.8em;margin:0.5rem 0 1rem}
+      /* Shared walkthrough equation-card contract (verbatim, all pages) */
+      
+      .eq-card{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;
+
+        padding:1rem 1.2rem;margin:1.75rem auto;max-width:640px;overflow-x:auto}
+
+      .eq-what{font-size:.95rem;color:#334155;margin:0 0 .6rem;line-height:1.55}
+
+      .eq-line{font-size:1.38rem;line-height:2.0;letter-spacing:.015em;padding:.5rem .6rem;white-space:normal;font-weight:500;opacity:.38;border-left:3px solid transparent}
+
+      .eq-line.eq-active{opacity:1;border-left-color:#2c3e50}
+.eq-line sub,.eq-line sup{font-size:.68em}
+.frac{display:inline-flex;flex-direction:column;text-align:center;vertical-align:middle;margin:0 .18em;font-size:.8em;line-height:1.3}
+.frac .top{padding:0 .3em .1em}
+.frac .bot{border-top:2px solid currentColor;padding:.1em .3em 0}
+      .eq-why{display:none;visibility:hidden;font-size:1rem;color:#475569;padding:.15rem .35rem .4rem;line-height:1.65}
+      .eq-why.eq-active{display:block;visibility:visible}
+      .eq-card.eq-stepped .eq-line{display:none;visibility:hidden}
+      .eq-card.eq-stepped .eq-line.eq-active{display:block;opacity:1;visibility:visible}
+      .eq-card.eq-stepped .eq-legend .eq-item{display:none;visibility:hidden}
+      .eq-card.eq-stepped .eq-legend .eq-item.eq-active{display:block;visibility:visible}
+
+      .eqt{font-weight:600;padding:0 .1em;border-radius:3px}
+
+      .eqt.eqt-active{text-decoration:underline;text-underline-offset:2px}
+
+      .eq-legend{font-size:.85rem;color:#475569;margin-top:.6rem;line-height:1.75}
+
+      .eq-legend .eq-item{display:block}
+
+      .eq-legend .eq-item code{white-space:nowrap}
+
+      .eq-sw{display:inline-block;width:.7em;height:.7em;border-radius:2px;
+
+        margin:0 .25em 0 .6em;vertical-align:baseline}
+
+      @media (max-width:480px){.eq-card{padding:.85rem .9rem}.eq-line{font-size:1.24rem;line-height:1.95}}
+/* P70 inline variables and inline code, one style site-wide (VAR-STYLE.md v2) */
+var,.mvar{font-family:Georgia,'Times New Roman','Nimbus Roman',serif;font-style:italic;font-weight:400;font-size:1em;color:#1d4e89;background:#edf3fa;border-radius:3px;padding:0 .18em;white-space:nowrap;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+var sub,var sup,.mvar sub,.mvar sup{font-size:.72em;font-style:normal}
+pre var,code var,.eq-line var{font:inherit;color:inherit;background:none;padding:0}
+svg text.mvar,svg tspan.mvar{font-family:Georgia,'Times New Roman','Nimbus Roman',serif;font-style:italic}
+:not(pre)>code:not(.eq-line code){font-family:'SFMono-Regular',Consolas,'Liberation Mono',Menlo,Courier,monospace;font-size:.86em;color:#24292f;background:#f1f3f5;border:1px solid #dfe3e8;border-radius:4px;padding:.06em .32em;white-space:normal;overflow-wrap:anywhere}
+/* P79 numbering (NUMBERING.md) */
+.secnum{font-variant-numeric:tabular-nums;margin-right:.4em;color:inherit;font-weight:inherit}
+.tab-strip .secnum{margin-right:.3em;opacity:.75}
+.fignum{font-weight:600;margin-right:.3em;font-variant-numeric:tabular-nums}
+/* P80 code sections (CODE-SECTIONS.md) */
+pre.cs{position:relative;background-attachment:local;padding-left:20px}
+pre.cs code{display:block;line-height:1.55}
+pre.cs .cs-g{position:absolute;left:3px;width:11px;text-align:center;font:700 11px/1 'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace;-webkit-user-select:none;user-select:none;pointer-events:none}
+pre.cs .cs-g::before{content:attr(data-n)}
+ol.cs-notes{list-style:none;padding-left:0;margin:-.4em 0 1em}
+ol.cs-notes li{margin:0 0 .3em;padding-left:1.9em;position:relative}
+ol.cs-notes .cs-n{position:absolute;left:0;top:.1em;min-width:1.35em;padding:0 .25em;border-radius:4px;font:700 .8em/1.45 'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace;text-align:center;color:#0d1117}
+ol.cs-notes li:nth-child(6n+1) .cs-n{background:#79b8ff}
+ol.cs-notes li:nth-child(6n+2) .cs-n{background:#ffab70}
+ol.cs-notes li:nth-child(6n+3) .cs-n{background:#85e89d}
+ol.cs-notes li:nth-child(6n+4) .cs-n{background:#d2a8ff}
+ol.cs-notes li:nth-child(6n+5) .cs-n{background:#ffa198}
+ol.cs-notes li:nth-child(6n+6) .cs-n{background:#76e3ea}
+      /* diagram-side dim/highlight (SVG/DOM). Do NOT use .hl/.dim: taken. */
+      .eq-dim{opacity:.32}
+      .eq-hl{filter:drop-shadow(0 0 3px currentColor)}
+          /* Compact phone walkthrough layout (canonical block, every tutorial page):
+       two-column eq legends, tightened demo spacing, and diagrams capped so
+       controls and diagram share the first phone screen. Phone widths only;
+       desktop rendering and equation typography are unchanged. */
+    @media (max-width:480px){
+      .demo{padding:.75rem}
+      .demo>*{margin-top:.6rem;margin-bottom:.6rem}
+      .demo>*:first-child{margin-top:0}
+      .demo .eq-card{margin:1rem auto;padding:.7rem .8rem}
+      .demo .cap-card,.demo .capcard{padding:.85rem .95rem}
+      .eq-legend{display:grid;grid-template-columns:1fr 1fr;column-gap:.9rem;row-gap:.1rem;line-height:1.5}
+      .eq-legend .eq-item:has(> code ~ code){grid-column:1/-1}
+      .demo svg,.demo canvas{max-height:55vh}
+    }
+</style>
+<div class="gs-dots">
+        <button type="button" class="gs-dot active" data-s="0" aria-label="Measure (step 1 of 4)">1</button>
+        <button type="button" class="gs-dot" data-s="1" aria-label="Set targets (step 2 of 4)">2</button>
+        <button type="button" class="gs-dot" data-s="2" aria-label="Update the weights (step 3 of 4)">3</button>
+        <button type="button" class="gs-dot" data-s="3" aria-label="Rescale the weights (step 4 of 4)">4</button>
+      </div>
+<div class="demo-controls">
+        <button type="button" class="play-btn" id="gsPrev">Prev</button>
+        <button type="button" class="play-btn" id="gsNext">Next</button>
+      </div>
+<!-- @include figures/04-gssvg.svg -->
+<p class="caption"><span class="fignum">Figure 3.</span> Task 1 is behind with small gradients, task 2 ahead with large ones.</p>
+<p id="gsOutcome" aria-live="polite"></p>
+<div class="eq-card" id="gsStepEq">
+        <div class="eq-what">One GradNorm update measures each length, sets each target, closes the gap and rescales the weights.</div>
+        <div class="eq-line" data-eqline="0"><span class="eqt" data-k="Gw" style="color:#8e44ad">G<sub>W</sub>(i)</span> = &#8214;&#8711;<sub>W</sub> <span class="eqt" data-k="w" style="color:#196f3d">w<sub>i</sub></span>L<sub>i</sub>&#8214;</div>
+        <div class="eq-why" data-eqline="0">This line is the gradient norm of <a href="#gn-norm">Section 4.1</a>. Each task&#8217;s norm is its weight times its unweighted gradient norm at <var>W</var>. In the code in <a href="#gn-training-loop">Section 8</a>, this is the loop that builds <var>G</var>.</div>
+        <div class="eq-line" data-eqline="1"><span class="eqt" data-k="T" style="color:#7d6608">T<sub>i</sub></span> = <span class="eqt" data-k="Gbar" style="color:#5d6d7e">Ḡ<sub>W</sub></span>[r<sub>i</sub>]<sup>&#945;</sup></div>
+        <div class="eq-why" data-eqline="1">Each target is the average norm times <var>r<sub>i</sub></var> raised to the power <var>α</var>, so it is higher for a task that is behind. In the code, these are the two <var>T</var> lines.</div>
+        <div class="eq-line" data-eqline="2"><span class="eqt" data-k="Lgrad" style="color:#2c3e50">L<sub>grad</sub></span> = &#931;<sub>i</sub> |<span class="eqt" data-k="Gw" style="color:#8e44ad">G<sub>W</sub>(i)</span> &#8722; <span class="eqt" data-k="T" style="color:#7d6608">T<sub>i</sub></span>|</div>
+        <div class="eq-why" data-eqline="2"><var>L<sub>grad</sub></var> sums each norm&#8217;s gap to its target. Its gradient moves only the weights.</div>
+        <div class="eq-line" data-eqline="3">&#931;<sub>i</sub> <span class="eqt" data-k="w" style="color:#196f3d">w<sub>i</sub></span> = <span class="eqt" data-k="const" style="color:#2c3e50">K</span></div>
+        <div class="eq-why" data-eqline="3">The weights are rescaled to sum to <var>K</var>, so raising one weight lowers the others.</div>
+        <div class="eq-why eq-active eq-sum" data-eqline="3">So one update moves weight toward task 1, the slower and quieter task of the toy.</div>
+        <div class="eq-legend"><span class="eq-item" data-lines="0,2"><span class="eq-sw" style="background:#8e44ad"></span><var>G<sub>W</sub></var>(<var>i</var>) task <var>i</var>&#8217;s gradient norm at <var>W</var></span><span class="eq-item" data-lines="1,2"><span class="eq-sw" style="background:#7d6608"></span><var>T<sub>i</sub></var> task <var>i</var>&#8217;s target norm</span><span class="eq-item" data-lines="1"><span class="eq-sw" style="background:#5d6d7e"></span><var>Ḡ<sub>W</sub></var> the average norm</span><span class="eq-item" data-lines="3"><span class="eq-sw" style="background:#5d6d7e"></span>Σ<sub>i</sub> <var>w<sub>i</sub></var> the sum of the weights, always the number of tasks <var>K</var></span><span class="eq-item" data-lines="0,3"><span class="eq-sw" style="background:#196f3d"></span><var>w<sub>i</sub></var> the loss weights</span><span class="eq-item" data-lines="1"><var>r<sub>i</sub></var> how far behind task <var>i</var> is</span><span class="eq-item" data-lines="1"><var>α</var> how strongly falling behind pulls the target up</span><span class="eq-item" data-lines="2"><var>L<sub>grad</sub></var> the gradient loss</span><span class="eq-item" data-lines="0"><var>L<sub>i</sub></var> task <var>i</var>'s loss</span><span class="eq-item" data-lines="0">‖‖ a vector&#8217;s length</span><span class="eq-item" data-lines="2">| | absolute value, which drops the sign</span><span class="eq-item" data-lines="0">∇ gradient</span><span class="eq-item" data-lines="0"><var>W</var> the last shared layer's parameters</span><span class="eq-item" data-lines="2">Σ<sub>i</sub> add up over every task <var>i</var></span></div>
+      </div></div>

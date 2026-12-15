@@ -1,0 +1,49 @@
+<h2 id="practice"><span class="secnum">7</span> A DDIM sampling loop in&nbsp;PyTorch</h2>
+  <nav class="prereq-sec" aria-label="Builds on">
+  <p>Builds on <a href="diffusion-training.html#practice">the training loop</a> (Training a Diffusion Model: Predicting the Noise, section&nbsp;7)</p>
+</nav>
+
+  <p>A 50-step DDIM loop in PyTorch, with a tiny stand-in network that always guesses zero noise in place of the trained one. The schedule is the DDPM one, <var>\(\beta\)</var> from 0.0001 to 0.02 over 1,000 steps, and it samples 4 grey images of 32 by 32&nbsp;pixels.</p>
+
+  <pre class="cs" data-cs="1-10,11-14,15-20,21-23,24-25"><code class="language-python">import torch
+
+steps, batch, img = 50, 4, 32
+beta = torch.linspace(
+    0.0001, 0.02, 1000)
+abar = torch.cumprod(1-beta, 0)
+model = lambda x, t: (
+    torch.zeros_like(x))
+x = torch.randn(
+    batch, 1, img, img)
+ts = torch.linspace(
+    999, 0, steps).long()
+a = torch.cat(
+    [abar[ts], torch.ones(1)])
+with torch.no_grad():
+    for i, t in enumerate(ts):
+        eps = model(x, t)
+        x0 = (x - (1-a[i]).sqrt()
+              * eps) / a[i].sqrt()
+        x0 = x0.clamp(-1, 1)
+        x = (a[i+1].sqrt() * x0
+             + (1-a[i+1]).sqrt()
+             * eps)
+print(x.shape)
+# torch.Size([4, 1, 32, 32])</code></pre>
+<ol class="cs-notes">
+  <li><span class="cs-n">1</span>Values first: 50 steps, 4 images, 32 by 32. linspace makes 1,000 evenly spaced <var>\(\beta\)</var> values from 0.0001 to 0.02, and cumprod takes their running product, giving <var>\(\bar\alpha\)</var> at every step. lambda defines the stand-in network in one line. randn draws standard normal noise, N(0, <var>\(I\)</var>); the 1 is the single grey channel.</li>
+  <li><span class="cs-n">2</span>The kept steps, 999 down to 0, are the <var>\(t'\)</var> of <a href="#dsEqDdim">the DDIM step</a>; long turns them into whole numbers, and cat joins their <var>\(\bar\alpha\)</var> values to a final 1.0 after the last step.</li>
+  <li><span class="cs-n">3</span>no_grad turns off gradient tracking, since sampling trains nothing. enumerate gives the count i beside each kept step t. Then the noise guess, <a href="diffusion-training.html#eps-param">the clean-image guess</a>, and clamp, which holds every pixel inside [&#8722;1, 1].</li>
+  <li><span class="cs-n">4</span>The DDIM update with <var>\(\eta = 0\)</var>, using <var>\(\bar\alpha\)</var> of the next kept step, a[i+1].</li>
+  <li><span class="cs-n">5</span>The printed shape is the output: 4 images, 1 channel, 32 by 32. With a trained network in place of the stand-in, x holds the 4 sampled images.</li>
+</ol>
+
+  <p>The diffusers library&#8217;s DDIMScheduler (Hugging Face 2026) implements this step, with <var>\(\eta = 0\)</var> and the clamp to [&#8722;1, 1] as its defaults. Sample with the exponential moving average (EMA) weights of <a href="diffusion-training.html#practice">the training page</a>.</p>
+
+  <ul>
+    <li>Use the training schedule.</li>
+    <li>Clamp <var>\(\hat{x}_{0}\)</var>.</li>
+    <li>For fewer steps, DDIM needs only <var>\(\bar\alpha\)</var> at the kept steps; DDPM at fewer steps also needs <var>\(\beta\)</var> and <var>\(\tilde{\beta}\)</var> recomputed from those <var>\(\bar\alpha\)</var> (Nichol and Dhariwal 2021).</li>
+  </ul>
+
+  

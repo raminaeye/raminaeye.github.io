@@ -1,0 +1,96 @@
+
+/* Figure 8 "Distance in the cloud's own units". Long axis a and tilt from the purple handle, short axis fixed.
+   Plain distance |p|; cloud distance r = sqrt(p' Sigma^-1 p). Bars only, no digits. */
+(function(){
+  var svg = document.getElementById('gcSvg'); if (!svg) return;
+  var BLUE = '#1f618d', OR = '#ca6f1e', PU = '#7d3c98', TEAL = '#148f77', INK = '#2c3e50';
+  var CX = 170, CY = 136, U = 26, B = 0.45, A = 1.8, TH = Math.PI / 4, P = [-0.85, 0.75];
+  var PX0 = 4, PY0 = 4, PW = 332, PH = 264;
+  var rnd = SD.rng(11), Z = [];
+  function gauss(){ var a = rnd() || 1e-9, b = rnd(); return Math.sqrt(-2 * Math.log(a)) * Math.cos(2 * Math.PI * b); }
+  for (var i = 0; i < 260; i++) Z.push([gauss(), gauss()]);
+  SD.el('rect', {x: PX0, y: PY0, width: PW, height: PH, style: 'fill:#fbfcfd;stroke:#e1e4e8'}, svg);
+  var cp = SD.el('clipPath', {id: 'gcClip'}, SD.el('defs', {}, svg)); SD.el('rect', {x: PX0, y: PY0, width: PW, height: PH}, cp);
+  var g = SD.el('g', {'clip-path': 'url(#gcClip)'}, svg);
+  var dots = Z.map(function(){ return SD.el('circle', {r: 2.2, style: 'fill:' + BLUE + ';opacity:.32'}, g); });
+  var rings = [1, 2].map(function(k){ return SD.el('ellipse', {style: 'fill:none;stroke:' + TEAL + ';stroke-width:1.2px;opacity:' + (0.75 - k * 0.15) + ';stroke-dasharray:5 4'}, g); });
+  var plain = SD.el('circle', {style: 'fill:none;stroke:#7f8c8d;stroke-width:2.5px'}, g);
+  var cloud = SD.el('ellipse', {style: 'fill:none;stroke:' + TEAL + ';stroke-width:3px'}, g);
+  var axl = SD.el('line', {style: 'stroke:' + PU + ';stroke-width:2px'}, g);
+  SD.el('circle', {cx: CX, cy: CY, r: 3.5, style: 'fill:' + INK}, g);
+  var ax = SD.el('g', {'class': 'gc-ax tl-handle', style: 'touch-action:none;cursor:grab', tabindex: '0', role: 'slider',
+    'aria-label': 'Purple handle, cloud long axis and tilt. Left and right arrows tilt, up and down arrows stretch.',
+    'aria-valuemin': '0.7', 'aria-valuemax': '2.4'}, svg);
+  SD.el('circle', {r: 16, style: 'fill:transparent'}, ax); SD.el('circle', {r: 8, style: 'fill:#fff;stroke:' + PU + ';stroke-width:3px'}, ax);
+  var tp = SD.el('g', {'class': 'gc-tp tl-handle', style: 'touch-action:none;cursor:grab', tabindex: '0', role: 'slider',
+    'aria-label': 'Orange test point. Arrow keys move it across and up.',
+    'aria-valuemin': '-5.96', 'aria-valuemax': '5.96'}, svg);
+  SD.el('circle', {r: 16, style: 'fill:transparent'}, tp); SD.el('circle', {r: 7, style: 'fill:' + OR + ';stroke:#fff;stroke-width:2px'}, tp);
+  SD.txt('plain distance', {x: 4, y: 296, style: 'font-size:14px;fill:#5d6d7e'}, svg);
+  SD.txt('cloud distance', {x: 4, y: 326, style: 'font-size:14px;font-weight:600;fill:' + TEAL}, svg);
+  var bp = SD.el('rect', {x: 112, y: 284, height: 16, 'class': 'gc-bar', style: 'fill:#95a5a6'}, svg);
+  var bc = SD.el('rect', {x: 112, y: 314, height: 16, 'class': 'gc-bar', style: 'fill:' + TEAL}, svg);
+  var BU = 34, BMAX = 222;
+  /* the test point is clamped to the plot rectangle, dot included: across -5.96 to 5.96 and up -4.65 to 4.65
+     put its centre 11 px inside the 332 by 264 frame, so the 7 px dot never leaves the visible plot */
+  function clampP(q){ return [Math.max(-5.96, Math.min(5.96, q[0])), Math.max(-4.65, Math.min(4.65, q[1]))]; }
+  function sx(x){ return CX + x * U; } function sy(y){ return CY - y * U; }
+  function draw(){
+    TH = Math.atan2(Math.sin(TH), Math.cos(TH));
+    var c = Math.cos(TH), s = Math.sin(TH), deg = -TH * 180 / Math.PI;
+    Z.forEach(function(z, i){ var x = A * z[0] * c - B * z[1] * s, y = A * z[0] * s + B * z[1] * c; dots[i].setAttribute('cx', sx(x).toFixed(1)); dots[i].setAttribute('cy', sy(y).toFixed(1)); });
+    rings.forEach(function(e, k){ e.setAttribute('cx', CX); e.setAttribute('cy', CY); e.setAttribute('rx', (k + 1) * A * U); e.setAttribute('ry', (k + 1) * B * U); e.setAttribute('transform', 'rotate(' + deg + ' ' + CX + ' ' + CY + ')'); });
+    var hx = sx(2 * A * c), hy = sy(2 * A * s);
+    axl.setAttribute('x1', CX); axl.setAttribute('y1', CY); axl.setAttribute('x2', hx); axl.setAttribute('y2', hy);
+    ax.setAttribute('transform', 'translate(' + hx + ',' + hy + ')');
+    var along = P[0] * c + P[1] * s, across = -P[0] * s + P[1] * c;
+    var r = Math.sqrt(along * along / (A * A) + across * across / (B * B)), d = Math.hypot(P[0], P[1]);
+    plain.setAttribute('cx', CX); plain.setAttribute('cy', CY); plain.setAttribute('r', d * U);
+    cloud.setAttribute('cx', CX); cloud.setAttribute('cy', CY); cloud.setAttribute('rx', r * A * U); cloud.setAttribute('ry', r * B * U); cloud.setAttribute('transform', 'rotate(' + deg + ' ' + CX + ' ' + CY + ')');
+    tp.setAttribute('transform', 'translate(' + sx(P[0]) + ',' + sy(P[1]) + ')');
+    var k = Math.min(BU, BMAX / Math.max(d, r, 1e-9));
+    bp.setAttribute('width', Math.max(2, d * k)); bc.setAttribute('width', Math.max(2, r * k));
+    ax.setAttribute('aria-valuenow', A.toFixed(2));
+    ax.setAttribute('aria-valuetext', 'long axis ' + A.toFixed(2) + ', tilt ' + Math.round(TH * 180 / Math.PI) + ' degrees');
+    tp.setAttribute('aria-valuenow', P[0].toFixed(2));
+    tp.setAttribute('aria-valuetext', 'test point across ' + P[0].toFixed(2) + ', up ' + P[1].toFixed(2) +
+      ', plain distance ' + d.toFixed(2) + ', cloud distance ' + r.toFixed(2));
+    var read = document.getElementById('gcRead');
+    if (read) read.textContent = 'Long axis ' + A.toFixed(2) + ', short axis 0.45 fixed, tilt ' +
+      Math.round(TH * 180 / Math.PI) + ' degrees. Test point across ' + P[0].toFixed(2) + ', up ' + P[1].toFixed(2) +
+      '. Plain distance ' + d.toFixed(2) + ', cloud distance ' + r.toFixed(2) + '.';
+  }
+  var drag = null;
+  function local(e){ var b = svg.getBoundingClientRect(); return [((e.clientX - b.left) / b.width * 340 - CX) / U, (CY - (e.clientY - b.top) / b.height * 340) / U]; }
+  [[ax, 'ax'], [tp, 'tp']].forEach(function(h){
+    h[0].addEventListener('pointerdown', function(e){ drag = h[1]; svg.setPointerCapture(e.pointerId); e.preventDefault(); e.stopPropagation(); });
+    h[0].addEventListener('touchstart', function(e){ e.preventDefault(); }, {passive: false});
+  });
+  svg.addEventListener('pointermove', function(e){
+    if (!drag) return; var q = local(e);
+    if (drag === 'tp') { P = clampP(q); }
+    else { var L = Math.hypot(q[0], q[1]); if (L < 0.2) return; TH = Math.atan2(q[1], q[0]); A = Math.max(0.7, Math.min(2.4, L / 2)); }
+    draw();
+  });
+  function up(){ drag = null; } svg.addEventListener('pointerup', up); svg.addEventListener('pointercancel', up);
+  svg.style.touchAction = 'pan-y';
+  ax.addEventListener('keydown', function(ev){
+    var used = true;
+    if (ev.key === 'ArrowLeft') TH -= 2 * Math.PI / 180;
+    else if (ev.key === 'ArrowRight') TH += 2 * Math.PI / 180;
+    else if (ev.key === 'ArrowUp') A = Math.min(2.4, A + 0.05);
+    else if (ev.key === 'ArrowDown') A = Math.max(0.7, A - 0.05);
+    else used = false;
+    if (used) { ev.preventDefault(); draw(); }
+  });
+  tp.addEventListener('keydown', function(ev){
+    var q = [P[0], P[1]], used = true;
+    if (ev.key === 'ArrowLeft') q[0] -= 0.1;
+    else if (ev.key === 'ArrowRight') q[0] += 0.1;
+    else if (ev.key === 'ArrowUp') q[1] += 0.1;
+    else if (ev.key === 'ArrowDown') q[1] -= 0.1;
+    else used = false;
+    if (used) { ev.preventDefault(); P = clampP(q); draw(); }
+  });
+  draw();
+})();

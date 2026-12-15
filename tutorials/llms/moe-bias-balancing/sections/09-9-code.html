@@ -1,0 +1,44 @@
+<h2 id="code"><span class="secnum">9</span> Code</h2>
+  <p class="code-lead">Code 1, bias-balanced routing, then the bias update once per step.</p>
+<pre class="cs" data-cs="1-4,5-7,8-12"><code class="language-python">import torch
+def route_with_bias(z, b, k):         # z: (tokens, n), b: (n,)
+    s = torch.sigmoid(z)
+    _, idx = (s + b).topk(k, dim=-1)  # the bias only picks
+    g = s.gather(-1, idx)
+    g = g / g.sum(-1, keepdim=True)   # gates from s alone
+    return g, idx
+@torch.no_grad()
+def update_bias(b, idx, n, gamma):
+    load = torch.bincount(idx.flatten(), minlength=n).float()
+    b += gamma * torch.sign(load.mean() - load)
+    return load</code></pre>
+<ol class="cs-notes">
+  <li><span class="cs-n">1</span><a class="xref" href="#moeBiasEq">Equations (1)</a> and <a class="xref" href="#moeBiasEq">(2)</a>: sigmoid scores, with the bias used only in the pick.</li>
+  <li><span class="cs-n">2</span><a class="xref" href="#moeBiasEq">Equation (3)</a>: the gates use <code>s</code>, not <code>s + b</code>.</li>
+  <li><span class="cs-n">3</span><a class="xref" href="#biasUpdateEq">Equation (4)</a>, run once per step after the batch. <code>b</code> is a buffer (<code>register_buffer</code>), not a trained weight, so the update sits inside <code>no_grad</code>.</li>
+</ol>
+  <figure class="figure mtd-fig" id="moeLogFig">
+<!-- @include figures/04-fig-4.svg -->
+    <figcaption class="caption"><span class="fignum">Figure 4.</span> Illustrative toy. A collapsing router&rsquo;s entropy falls toward the value for only its favourite experts.</figcaption>
+  </figure>
+  <p>
+    <a class="xref" href="#moeLogFig">Figure 4</a> plots the router's entropy, how spread its picks are, over training, with and without balancing. The upper line is marked ln N, the entropy of an even load over all N experts, and the lower line is marked ln k, the entropy when the router has collapsed onto its k picked experts. Take the unbalanced curve: it falls toward the ln k line as the router settles on its favourites.
+  </p>
+
+  <p class="code-lead">Code 2, what to log for every MoE layer.</p>
+<pre class="cs" data-cs="1-2,3,4-5,6-8"><code class="language-python">def log_router(load, keep, z):
+    max_vio = (load.max() - load.mean()) / load.mean()
+    dropped = 1 - keep.float().mean()
+    share = load / load.sum()
+    router_entropy = -(share * share.clamp_min(1e-9).log()).sum()
+    z_loss = torch.logsumexp(z, dim=-1).pow(2).mean()
+    return dict(max_vio=max_vio.item(), dropped=dropped.item(),
+                router_entropy=router_entropy.item(), z_loss=z_loss.item())</code></pre>
+<ol class="cs-notes">
+  <li><span class="cs-n">1</span><code>max_vio</code> is <a class="xref" href="#biasUpdateEq">equation (5)</a>.</li>
+  <li><span class="cs-n">2</span><code>dropped</code> is the share of token-to-expert assignments past capacity, from the keep mask of <a href="mixture-of-experts.html#capacity">Mixture of Experts, capacity</a>; a layer with no capacity limit, such as DeepSeek-V3&rsquo;s, logs zero.</li>
+  <li><span class="cs-n">3</span><code>router_entropy</code> is the entropy of the load shares: <var>\(\ln N\)</var> when the load is even and <var>\(\ln k\)</var> when the router has collapsed onto its favourites (<a class="xref" href="#moeLogFig">Figure 4</a>).</li>
+  <li><span class="cs-n">4</span><code>z_loss</code> is the z-loss, a small penalty keeping router scores from growing large, of <a href="mixture-of-experts.html#z-loss">Mixture of Experts, the z-loss</a>.</li>
+</ol>
+
+  

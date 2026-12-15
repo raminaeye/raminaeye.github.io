@@ -1,0 +1,45 @@
+<h2 id="code"><span class="secnum">10</span> Reverberation in code</h2>
+<p>A simulated room from <a href="#tail-model">section 5</a>, a stand-in dry sound through it, and <var>\(T_{60}\)</var> read back with the <var>\(T_{30}\)</var> fit.</p>
+<pre class="cs" data-cs="3-6,7-8,12-13,15-17"><code class="language-python">import numpy as np, scipy.signal as sps
+
+def simulate(fs, t60, tail_seconds):
+    n = np.arange(int(tail_seconds * fs))
+    zeta = 3 * np.log(10) / (t60 * fs)
+    h = np.random.default_rng(0).standard_normal(n.size) * np.exp(-zeta * n)
+    dry = np.random.default_rng(1).standard_normal(fs)
+    wet = sps.fftconvolve(dry, h)
+    return h, dry, wet
+
+def read_t60(h, n, fs):
+    energy = np.cumsum(h[::-1] ** 2)[::-1]
+    edc_db = 10 * np.log10(energy / energy[0])
+    i5, i35 = np.argmax(edc_db &lt;= -5), np.argmax(edc_db &lt;= -35)
+    slope = np.polyfit(n[i5:i35] / fs, edc_db[i5:i35], 1)[0]
+    t30 = -60 / slope  # the time for a 60 dB fall
+    return t30</code></pre>
+<ol class="cs-notes">
+<li><span class="cs-n">1</span>The tail model: Gaussian noise times <var>\(e^{-\zeta n}\)</var>.</li>
+<li><span class="cs-n">2</span>A second of white noise stands in for speech; the wet signal is <var>\(x \ast h\)</var>.</li>
+<li><span class="cs-n">3</span>The EDC: square, sum from the end backwards, convert to dB.</li>
+<li><span class="cs-n">4</span>Fit a line from <var>\(-5\)</var> to <var>\(-35\)</var>&nbsp;dB and turn its slope into the time for 60&nbsp;dB.</li>
+</ol>
+<p>Late-tail removal on that wet signal, with the settings of the walkthrough. The frames are the page's own choice, and the split <var>\(T_{d}\)</var> is counted back in frames.</p>
+<pre class="cs" data-cs="2-4,5-8,9-11"><code class="language-python">def late_tail_removal(wet, fs, t60, nperseg, noverlap, td, beta):
+    f, t, Y = sps.stft(wet, fs, nperseg=nperseg, noverlap=noverlap)
+    Py = np.abs(Y) ** 2
+    hop = nperseg - noverlap
+    d = round(td * fs / hop)
+    delta = 3 * np.log(10) / t60
+    p_late = np.zeros_like(Py)
+    p_late[:, d:] = np.exp(-2 * delta * td) * Py[:, :-d]
+    G = np.maximum(1 - p_late / np.maximum(Py, 1e-12), beta)
+    _, clean = sps.istft(np.sqrt(G) * Y, fs, nperseg=nperseg, noverlap=noverlap)
+    return clean</code></pre>
+<ol class="cs-notes">
+<li><span class="cs-n">1</span>The STFT of the wet signal and its power <var>\(P_{y}\)</var> per bin and frame.</li>
+<li><span class="cs-n">2</span>The late power: the frame at the look-back, times the fade factor <var>\(e^{-2\Delta T_{d}}\)</var>.</li>
+<li><span class="cs-n">3</span>The floored gain is a power gain, so the bins are scaled by its square root before the inverse STFT.</li>
+</ol>
+<p><a href="https://pyroomacoustics.readthedocs.io/en/stable/pyroomacoustics.room.html">pyroomacoustics</a> builds rooms with the image method. Its <code>inverse_sabine</code> function turns a target <var>\(T_{60}\)</var> into wall absorption, and a room&#8217;s <code>measure_rt60</code> reads it back from the simulated response. Its default sampling rate is 8&nbsp;kHz, so pass the room&#8217;s rate in explicitly.</p>
+
+  

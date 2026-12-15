@@ -1,0 +1,63 @@
+<h2 id="practice"><span class="secnum">6</span> One guided step in&nbsp;PyTorch</h2>
+  <nav class="prereq-sec" aria-label="Builds on">
+  <p>Builds on <a href="diffusion-sampling.html#ddim">the DDIM step</a> (Faster Diffusion Sampling: DDIM and Flow Matching, section&nbsp;3)</p>
+</nav>
+
+  <p>One guided step on a latent batch of 2, classes 7 and 3, at <var>\(w = 7.5\)</var>, with a one-layer class-conditioned network standing in for Stable Diffusion&#8217;s U-Net.</p>
+
+  <pre class="cs" data-cs="1-8,11-22,25-30,31-33,34-45"><code class="language-python">import torch
+import torch.nn as nn
+
+BETA0, BETA1 = 0.0001, 0.02
+C, K, PAD = 4, 3, 1
+N_CLASS, W = 10, 7.5
+BATCH, LATENT = 2, 64
+STRIDE, T = 20, 1000
+
+def guided_step(x, y):
+    betas = torch.linspace(
+        BETA0, BETA1, T)
+    abar = torch.cumprod(
+        1 - betas, dim=0)
+    conv = nn.Conv2d(
+        C, C, K, padding=PAD)
+    emb = nn.Embedding(
+        N_CLASS + 1, C)
+    model = lambda x, t, y: (
+        conv(x)
+        + emb(y).view(
+            -1, C, 1, 1))
+    t, tn = T - 1, T - 1 - STRIDE
+    a_t, a_n = abar[t], abar[tn]
+    empty = torch.full_like(
+        y, N_CLASS)
+    y_in = torch.cat([y, empty])
+    with torch.no_grad():
+        xx = torch.cat([x, x])
+        both = model(xx, t, y_in)
+    cond, uncond = both.chunk(2)
+    eps = uncond + W * (
+        cond - uncond)
+    x0 = (x - (1 - a_t).sqrt()
+          * eps) / a_t.sqrt()
+    return (a_n.sqrt() * x0
+        + (1 - a_n).sqrt()
+        * eps)
+
+x = torch.randn(
+    BATCH, C, LATENT, LATENT)
+y = torch.tensor([7, 3])
+out = guided_step(x, y)
+print(out.shape)
+# torch.Size([2, 4, 64, 64])</code></pre>
+<ol class="cs-notes">
+  <li><span class="cs-n">1</span>The values are set in the code: the DDPM schedule from 0.0001 to 0.02 over 1,000 steps, 4 latent channels, 10 classes, weight <var>\(w = 7.5\)</var>, and a batch of 2 latents of 64 by 64. The class list [7, 3] needs BATCH = 2 and classes under 10, and index 10 is kept for the empty condition <var>\(\emptyset\)</var>.</li>
+  <li><span class="cs-n">2</span>linspace spreads the betas evenly and cumprod multiplies them into <var>\(\bar\alpha\)</var> at every step. The stand-in model is one convolution with padding 1, so a 3 by 3 kernel keeps the 64 by 64 grid and the noise guess eps is [2, 4, 64, 64], the same shape as x, plus a class embedding reshaped by view to broadcast over the grid; it ignores the step <var>\(t\)</var> it is handed, where a real U-Net reads <var>\(t\)</var> in every&nbsp;block.</li>
+  <li><span class="cs-n">3</span>full_like makes the empty labels and cat stacks the batch twice, once with the classes and once with <var>\(\emptyset\)</var>, so both guesses come from one network call on a doubled batch: twice the compute, one call. no_grad turns off gradient tracking, which sampling does not need.</li>
+  <li><span class="cs-n">4</span>chunk splits the two guesses back apart and combines them at <var>\(w = 7.5\)</var>, as in the classifier-free guidance&nbsp;sum.</li>
+  <li><span class="cs-n">5</span>The DDIM update jumps 20 steps, from step 999 to step 979, which is STRIDE = 20 in the code, with <var>\(\eta = 0\)</var>, meaning no fresh noise is added back and the step is deterministic. It returns the next latent, and the call in the code prints its shape, [2, 4, 64, 64]. After the last step the latent is divided by 0.18215 and decoded. randn draws the starting latents from a standard normal, the usual bell&nbsp;curve.</li>
+</ol>
+
+  <p>In diffusers, guidance_scale is <var>\(w\)</var> itself, not the regrouped <var>\(w'\)</var> of Ho and Salimans, so its 1, not 0, is the plain prompted guess and guidance is &#8220;enabled when guidance_scale &gt; 1&#8221;; negative_prompt replaces <var>\(\emptyset\)</var> with text to steer away from.</p>
+
+  

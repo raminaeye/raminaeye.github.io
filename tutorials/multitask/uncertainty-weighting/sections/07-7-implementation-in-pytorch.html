@@ -1,0 +1,43 @@
+<h2 id="uw-training-loop"><span class="secnum">7</span> Implementation in PyTorch</h2>
+<nav class="prereq-sec" aria-label="Builds on">
+  <p>Builds on <a href="adaptive-optimizers.html#adam">Adam</a> (Adaptive Optimizers: AdaGrad, RMSProp and Adam, <a href="adaptive-optimizers.html#adam">Section 4</a>) and <a href="optimizers-in-practice.html#adamw">weight decay</a> (Optimizers in Practice: AdamW, SAM, Schedules and Clipping, <a href="optimizers-in-practice.html#adamw">Section 1</a>)</p>
+</nav>
+    <div class="eq-card" id="uwEqLog">
+        <div class="eq-what">The code learns <var>s</var>, the log of <var>σ</var>&#178;, instead of <var>σ</var>, so the weight stays positive and training stays stable; both terms of the loss of <a href="#uw-pricing">Section 4</a> rewrite in <var>s<sub>i</sub></var>.</div>
+        <div class="eq-line eq-active" data-eqline="0"><span class="eqt" style="color:#8a6d1f">s<sub>i</sub></span> = log <span class="eqt" style="color:#2c3e50">&#963;<sub>i</sub>&#178;</span></div>
+        <div class="eq-why eq-active" data-eqline="0">This keeps the <var>σ</var> steps of <a href="#uw-algorithm">Section 5</a> stable. <var>s<sub>i</sub></var> is the log of the squared noise level. It is learned because this is &#8220;more numerically stable&#8221; than learning <var>σ<sub>i</sub></var> and avoids division by zero: any real <var>s<sub>i</sub></var> gives a positive <var>σ<sub>i</sub></var>&#178;.</div>
+        <div class="eq-line eq-active" data-eqline="1"><span class="frac"><span class="top">1</span><span class="bot"><span class="eqt" style="color:#2c3e50">2&#963;<sub>i</sub>&#178;</span></span></span> = <span class="frac"><span class="top">e<sup>&#8722;<span class="eqt" style="color:#8a6d1f">s<sub>i</sub></span></sup></span><span class="bot">2</span></span></div>
+        <div class="eq-why eq-active" data-eqline="1">The regression weight is <code>exp(-s)</code> divided by 2. In the code, <code>1 + REG</code> doubles the denominator for regression tasks only; <code>REG</code> is written for this page's three tasks (semantics, instance, depth, in that order) and marks the regression ones.</div>
+        <div class="eq-line eq-active" data-eqline="2"><span class="eqt" style="color:#5d6d7e">log &#963;<sub>i</sub></span> = <span class="frac"><span class="top"><span class="eqt" style="color:#8a6d1f">s<sub>i</sub></span></span><span class="bot">2</span></span></div>
+        <div class="eq-why eq-active" data-eqline="2">The penalty is half of <var>s</var> in the code. A larger start value of <var>s</var> starts every weight smaller, and a smaller one starts them larger; the end result is insensitive to it.</div>
+        <div class="eq-why eq-active eq-sum">So the code's two terms are the loss of <a href="#uw-pricing">Section 4</a> rewritten in <var>s</var>. In the code, seg is the semantics row and depth the depth row.</div>
+    </div>
+    <p>The code runs once per training step on that step&#8217;s batch, with <code>losses</code> as batch means.</p>
+    <pre class="cs" data-cs="5-9,10-11,14-16,17-19"><code class="language-python">import torch
+import torch.nn as nn
+from torch.optim import Adam
+
+# s[i] = log sigma_i^2
+s = nn.Parameter(torch.zeros(K))
+params = list(model.parameters())
+params.append(s)
+opt = Adam(params, lr=lr)
+# True marks a regression task
+REG = torch.tensor([False, True, True])
+
+def uw_step(losses):
+    L = torch.stack(losses)
+    w = torch.exp(-s) / (1 + REG)
+    total = (w * L + s / 2).sum()
+    opt.zero_grad()
+    total.backward()
+    opt.step()</code></pre>
+    <ol class="cs-notes">
+      <li><span class="cs-n">1</span>The state kept across steps is <var>K</var> numbers, one <var>s<sub>i</sub></var> per task, trained by the same optimizer as the network, starting from <var>s</var> at 0. Leave <var>s</var> out of the optimizer and the weights never change.</li>
+      <li><span class="cs-n">2</span>Marks which tasks use the regression line of the loss in <a href="#uw-pricing">Section 4</a>.</li>
+      <li><span class="cs-n">3</span>Weighted losses plus penalties, a few extra operations on <var>K</var> numbers: line 1 of that loss for regression tasks, line 2 for classification. Each <var>σ<sub>i</sub></var>&#178; settles near its task&#8217;s loss for a regression task and near twice it for a classification task, so a summed loss would make <var>σ</var> grow with the batch size. The total goes negative only once the losses are small: at balance a regression term is one half plus half of log <var>L</var>, which is below zero only when <var>L</var> is small.</li>
+      <li><span class="cs-n">4</span>One backward pass and one step for the network and <var>s</var> together, step 4 in <a href="#uwStep">Figure 4</a>, with no extra backward pass. The weight multiplies the whole task loss, so the heads also get gradients scaled by it (<a href="multitask-training-loop.html#task-gradients">Section 3 of Gradient Balancing Inside the Training Loop</a> compares methods that edit only the shared gradients).</li>
+    </ol>
+    <p>There is no official code. <a href="https://github.com/median-research-group/LibMTL">LibMTL</a> ships a version (<code>--weighting UW</code>) that uses the same form, learning <var>s</var>, the log of <var>σ</var><sup>2</sup>, with the regression factor &#189; for every task.</p>
+    <figure class="t1f-wrap" id="uw-fig-loopstep"><!-- @include figures/05-fig-5.svg --><figcaption class="t1f-cap"><span class="fignum">Figure 8.</span> Weights set in the loss reach every gradient after backward.</figcaption></figure>
+    <p>Weight decay is used, and whether <var>s</var> is excluded is not stated. Decay pulls <var>s</var> toward 0, which pulls every weight toward its start value. <a href="multitask-training-loop.html">Gradient Balancing Inside the Training Loop</a> covers how the noise levels interact with the optimizer in Sections <a href="multitask-training-loop.html#weight-decay">9.2</a> and <a href="multitask-training-loop.html#sigma-lr">9.3</a>.</p>

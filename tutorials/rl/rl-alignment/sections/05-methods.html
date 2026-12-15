@@ -1,0 +1,71 @@
+<section>
+      <h2 id="methods"><span class="secnum">3</span>One pipeline, several changes<span id="newer-methods"></span></h2>
+      <h3 id="family-map"><span class="secnum">3.1</span>Each method changes the pipeline</h3>
+      <div class="method">
+        <p>Picture \(1\) pipeline: a model fine-tuned on written replies, a reward model trained on people's picks, and a loop that writes fresh replies, scores them and updates the model.</p>
+        <p>Each method changes the pipeline: who labels, what scores, whether the loop runs, or what the reply is judged against. The loop carries a <a href="actor-critic.html#actor-critic">critic</a>, a second network that guesses each state's value, the return expected from it.</p>
+      </div>
+      <figure class="figure mtd-fig" id="fig-4">
+        <div class="fam-flow">
+          <div class="fam-box">Pretrained model</div><div class="fam-arrow" aria-hidden="true"></div>
+          <div class="fam-box">SFT</div><div class="fam-arrow" aria-hidden="true"></div>
+          <div class="fam-box">Human labels</div><div class="fam-arrow" aria-hidden="true"></div>
+          <div class="fam-box">Reward model</div><div class="fam-arrow" aria-hidden="true"></div>
+          <div class="fam-box">RL loop (policy and critic)</div><div class="fam-arrow" aria-hidden="true"></div>
+          <div class="fam-box">Aligned model</div>
+        </div>
+        <figcaption class="caption"><span class="fignum">Figure 6.</span> The aligned model is what the loop outputs, not another stage that trains.</figcaption>
+      </figure>
+      <p>Changing the reward model or the critic changes what the loop learns. Each box feeds the next, so changing \(1\) box changes the aligned model.</p>
+      <div class="method">
+        <p class="m-name">Reward models: the stage that scores replies</p>
+        <p>The reward model is a stage of the pipeline, not a method: RLHF trains it from people's comparisons before the RL loop runs, and the loop then uses its scores. It usually starts from the SFT model, with its word-prediction layer replaced by one number.</p>
+      </div>
+      <div class="method">
+        <p class="m-name">RLHF: reinforcement learning from human feedback</p>
+        <p>People compare replies and a reward model learns their preferences, as Christiano et al. introduced it.</p>
+        <p>The RL loop writes fresh replies with the current model during training, rewards them, and updates the model.</p>
+        <p>The RL loop compares each reply's reward with the critic's guess, so a reply is pushed up only when it did better than expected. This loop trains Equation 2's objective: it pushes the policy toward replies with a high reward, \(r(x,y)\), while the KL penalty holds it near the reference. It updates once per batch of fresh replies and carries the policy, the reference, the reward model and the critic between updates. Carries means keeps those networks in memory from one update to the next.</p>
+      </div>
+      <div class="method">
+        <p class="m-name">Constitutional AI: feedback model writes harm labels</p>
+        <p>A <strong>feedback model</strong>, a language model that reads a written principle and picks the less harmful reply, writes the harm labels; its list of principles is called a <strong>constitution</strong>. A helpfulness pick is the human side of the same idea: a person choosing the more helpful of two replies. The training that follows is still Equation 2's objective, with the feedback model's labels in place of people's picks. It updates once per batch of fresh replies and carries the policy, the reference, the reward model and the critic between updates.</p>
+      </div>
+      <div class="method">
+        <p class="m-name">RLAIF: reinforcement learning from AI feedback</p>
+        <p>An <strong>AI labeler</strong>, an existing language model asked which of \(2\) replies is better, takes the person's place. The training that follows is still Equation 2's objective, with the AI labeler's picks in place of people's picks. It updates once per batch of fresh replies and carries the policy, the reference, the reward model and the critic between updates.</p>
+      </div>
+      <div class="method">
+        <p class="m-name">DPO: direct preference optimization</p>
+        <p>DPO drops the reward model and the RL loop: it learns straight from picked pairs, with no reward model scoring replies and no loop writing fresh ones.</p>
+        <p>DPO trains on the pairs with \(1\) loss, which raises the chosen reply's chance relative to the rejected one. The loss looks at how much more likely the policy thinks the chosen reply is than the rejected one, and pushes that gap wider. That gap is a gap in Equation 1's log-chance: the loss compares the chosen reply's log-chance with the rejected reply's log-chance and pushes the chosen one higher, so DPO builds on Equation 1 and drops everything after it, the reward model and the RL loop. It updates once per batch of picked pairs and carries the policy and the reference between updates.</p>
+      </div>
+      <div class="method">
+        <p class="m-name">GRPO: replies judged against their group</p>
+        <p><strong>GRPO</strong>, group relative policy optimization, keeps the KL penalty like most methods and drops the critic: it judges each reply by how far its reward sits above or below the average reward of the replies to its prompt, divided by how spread out those rewards are. A reward model or an answer checker scores the replies in each group. The replies to \(1\) prompt are called a <strong>group</strong>, and the spread is its standard deviation, how far the rewards typically sit from their average. That reward is Equation 2's \(r(x,y)\), the reward for one reply to one prompt. The group-relative score is the reply's advantage, how much better the reply did than the group average, so GRPO builds on Equation 2 with the group average in the critic's place. It updates once per batch of groups and carries the policy and the reference between updates, with no critic to carry.</p>
+      </div>
+      <div class="method">
+        <p class="m-name">DeepSeek-R1: an answer checker scores reasoning</p>
+        <p>An <strong>answer checker</strong>, a program that compares the final answer with the known one and checks the reply's format, takes the reward model's place on reasoning questions such as math and code. R1-Zero uses the same group judgment as GRPO, so it builds on Equation 2 the same way, but it starts from the pretrained model with no SFT, while GRPO starts from SFT. It updates once per batch of groups and carries the policy and the reference between updates, with no critic to carry.</p>
+        <p>Think tags are the markers &lt;think&gt; and &lt;/think&gt; that the model is asked to put around its reasoning.</p>
+        <p>The full DeepSeek-R1 runs SFT first, on examples gathered \(4\) ways: few-shot prompting, showing the model worked examples before asking, with a long chain of thought, reasoning written out step by step; direct prompting with no examples; R1-Zero's own outputs; and human post-processing of the examples, people checking and fixing the examples by hand. That SFT stage teaches the model to reason in a clear form people can read, with its thinking inside think tags in one language, before RL sharpens it; without it, R1-Zero's reasoning is hard to read and mixes languages. Use the full model when the reasoning itself must be readable, and R1-Zero when only the final answer counts.</p>
+      </div>
+      <h3><span class="secnum">3.2</span>One table, every method</h3>
+      <p>The table shows what each method changes: DPO drops the reward model and the loop, GRPO and R1-Zero judge replies against their group, and the rest differ only in who labels or scores.</p>
+      <div class="table-wrap">
+      <table class="datatable">
+        <caption>Table 1. Each method's training, compared.</caption>
+        <thead><tr><th>Method or stage</th><th>Learns from</th><th>What it removes or swaps</th><th>What scores the replies?</th><th>Writes fresh replies during training?</th><th>Critic?</th><th>Starts from SFT?</th></tr></thead>
+        <tbody>
+        <tr id="stage-rm"><td class="m-cell"><span id="raRmEq"></span><span id="over-optimization"></span><a href="reward-models.html#bradley-terry">Reward models</a></td><td data-label="Learns from">People's comparisons</td><td data-label="What it removes or swaps">Nothing; RLHF trains it before RL.</td><td data-label="Scored by">A reward model</td><td class="yn" data-label="Fresh replies">No</td><td class="yn" data-label="Critic">No</td><td class="yn" data-label="SFT">Usually</td></tr>
+        <tr id="three-stages"><td class="m-cell"><span id="stage-rl"></span><span id="rlhf-practice"></span><span id="instructgpt-results"></span><a href="rlhf.html#three-stages">RLHF</a></td><td data-label="Learns from">People's comparisons</td><td data-label="What it removes or swaps">Nothing; this is the full pipeline.</td><td data-label="Scored by">A reward model</td><td class="yn" data-label="Fresh replies">Yes</td><td class="yn" data-label="Critic">Yes</td><td class="yn" data-label="SFT">Yes</td></tr>
+        <tr><td class="m-cell"><a href="constitutional-ai.html#problem">Constitutional AI</a></td><td data-label="Learns from">Harm and helpfulness picks</td><td data-label="What it removes or swaps">Feedback model writes harm labels.</td><td data-label="Scored by">A reward model</td><td class="yn" data-label="Fresh replies">Yes</td><td class="yn" data-label="Critic">Yes</td><td class="yn" data-label="SFT">Yes</td></tr>
+        <tr><td class="m-cell"><a href="rlaif.html#idea">RLAIF</a></td><td data-label="Learns from">The AI labeler's picks</td><td data-label="What it removes or swaps">AI labeler takes the person's place.</td><td data-label="Scored by">A reward model</td><td class="yn" data-label="Fresh replies">Yes</td><td class="yn" data-label="Critic">Yes</td><td class="yn" data-label="SFT">Yes</td></tr>
+        <tr id="dpo-row"><td class="m-cell"><span id="dpo-practice"></span><a href="dpo.html#dpo">DPO</a></td><td data-label="Learns from">People's picks of reply pairs</td><td data-label="What it removes or swaps">Swaps the reward model and the RL loop for \(1\) loss.</td><td data-label="Scored by">None</td><td class="yn" data-label="Fresh replies">No</td><td class="yn" data-label="Critic">No</td><td class="yn" data-label="SFT">Yes</td></tr>
+        <tr id="grpo"><td class="m-cell"><span id="grpo-practice"></span><a href="grpo.html#grpo">GRPO</a></td><td data-label="Learns from">Group rewards</td><td data-label="What it removes or swaps">Drops the critic; the group average takes its place.</td><td data-label="Scored by">Reward model or answer checker</td><td class="yn" data-label="Fresh replies">Yes</td><td class="yn" data-label="Critic">No</td><td class="yn" data-label="SFT">Yes</td></tr>
+        <tr><td class="m-cell"><a href="deepseek-r1.html#pipeline">DeepSeek-R1</a></td><td data-label="Learns from">Answer checks</td><td data-label="What it removes or swaps">An answer checker takes the reward model's place.</td><td data-label="Scored by">An answer checker</td><td class="yn" data-label="Fresh replies">Yes</td><td class="yn" data-label="Critic">No</td><td class="yn" data-label="SFT">Yes (No for R1-Zero)</td></tr>
+        </tbody>
+      </table>
+      </div>
+      
+    </section>

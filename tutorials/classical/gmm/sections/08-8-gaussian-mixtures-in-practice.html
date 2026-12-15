@@ -1,0 +1,55 @@
+<h2 id="practice"><span class="secnum">8</span> Gaussian mixtures in practice</h2>
+
+  <p>In scikit-learn, the Python machine learning library used in the code on this page, a mixture sits after a scaler, a step that shifts each feature to mean zero and scales it to standard deviation one, called <code>StandardScaler</code> in the code. A pipeline chains the scaler with the mixture so both run together in order. Calling <code>fit</code> runs EM rounds once on the training points. Calling <code>predict_proba</code> then gives each new point its shares in every component, and calling <code>score</code> gives the average log-likelihood per point, the mean of the log density over the points passed in. Neither reading step refits anything.</p>
+
+  <pre class="cs" data-cs="1-15,16-21,22,23-27,28-30"><code class="language-python">import numpy as np
+from sklearn.mixture import (
+    GaussianMixture)
+from sklearn.pipeline import (
+    make_pipeline)
+from sklearn.preprocessing \
+    import StandardScaler
+rng = np.random.default_rng(7)
+short = rng.normal(
+    [2.0, 54.0], [0.4, 5.0],
+    (100, 2))
+long = rng.normal(
+    [4.3, 80.0], [0.5, 6.0],
+    (172, 2))
+X = np.vstack([short, long])
+gm = GaussianMixture(
+    n_components=2,
+    covariance_type=&quot;full&quot;,
+    random_state=7)
+model = make_pipeline(
+    StandardScaler(), gm)
+model.fit(X)
+new = [[2.0, 54.0],
+       [4.3, 80.0]]
+shares = model.predict_proba(
+    new)
+print(shares.round(2))
+print(round(
+    model.score(new), 2),
+    gm.n_iter_)</code></pre>
+<ol class="cs-notes"><li><span class="cs-n">1</span>Draws 272 synthetic points with seed 7, 100 short and 172 long eruption points, eruption and wait both in minutes.</li><li><span class="cs-n">2</span>Chains the scaler with a two-component full covariance mixture in one pipeline.</li><li><span class="cs-n">3</span>Fitting runs EM rounds until the average log-likelihood per point gains less than the tolerance.</li><li><span class="cs-n">4</span>Gives two new points, one near each cloud center, their shares in the two components.</li><li><span class="cs-n">5</span>Prints the mean log-likelihood of the new points and the rounds the fit ran.</li></ol>
+
+  <table class="diag-table"><caption>Table 1. What each Gaussian mixture step does, when it runs, and what it costs</caption><colgroup><col style="width:26%"><col style="width:74%"></colgroup><thead><tr><th>Step</th><th>When, on what, and its cost</th></tr></thead><tbody>
+<tr><td><code>fit</code></td><td>Runs once, in EM rounds over all <var>\(N\)</var> training points. Each round evaluates <var>\(K\)</var> component densities at every point, then refits weights, centers and covariances from the shares.</td></tr>
+<tr><td>shares and score</td><td><code>predict_proba</code> gives each new point its shares and <code>score</code> gives the average log-likelihood per point. Both cost one density evaluation per component per point, with no refitting.</td></tr>
+<tr><td>state</td><td>The weight, center and covariance of each component, stored under the names <code>weights_</code> and <code>means_</code> and <code>covariances_</code> in the fitted model.</td></tr>
+</tbody></table>
+<p>Table 1 reads as the cost story of the method. Fitting pays for EM rounds over every point and component, while reading shares or scores for new points pays one pass over the components.</p>
+
+  <table class="diag-table"><caption>Table 2. Gaussian mixture settings, what raising and lowering each one does, and the library default</caption><colgroup><col style="width:26%"><col style="width:44%"><col style="width:30%"></colgroup><thead><tr><th>Setting</th><th>Raising and lowering</th><th>Default</th></tr></thead><tbody>
+<tr><td>component count</td><td><code>n_components</code> is <var>\(K\)</var> in the mixture sum. Raising it usually raises the likelihood and soon overfits, fitting noise instead of clumps, while one component models the whole cloud as a single bump. The library default of 1 is a neutral starting value, not a claim about your data, which is why the demo and code set two components explicitly and BIC is used to choose.</td><td>1</td></tr>
+<tr><td>covariance shape</td><td><code>covariance_type</code> sets the shape of each covariance. Full allows any tilt at the most parameters, while diag, spherical and tied constrain the shape at fewer parameters, as the shape panels above count out.</td><td>"full"</td></tr>
+<tr><td>collapse floor</td><td><code>reg_covar</code> is added to the diagonal of each covariance, the entries holding the variance along each axis. Raising it keeps components wider and more stable, while zero lets a component collapse onto one point.</td><td>1e-6</td></tr>
+<tr><td>stopping</td><td><code>tol</code> stops EM when a round raises the average log-likelihood per point by less than the tolerance, and <code>max_iter</code> caps the rounds. A smaller tolerance runs more rounds and lands closer to the peak, and hitting the cap stops with a convergence warning, a message that the fit may not have settled.</td><td>1e-3 and 100</td></tr>
+<tr><td>starts</td><td><code>n_init</code> repeats the fit from new starts and keeps the best likelihood, and <code>init_params</code> chooses how each start is seeded. The default seeds from k-means, and the other options seed from spread out points, random points, or points drawn from the data. More starts mean fewer poor local peaks.</td><td>1 and "kmeans"</td></tr>
+</tbody></table>
+<p>Table 2 is the settings story in one place. The count is yours to choose with BIC, the shape trades flexibility against parameters, the collapse floor keeps ellipses honest, and starts guard against poor local peaks.</p>
+
+  <p>Defaults are from the <a href="https://scikit-learn.org/stable/modules/generated/sklearn.mixture.GaussianMixture.html"><code>GaussianMixture</code> docs</a>. Gotchas are in <a href="#failures">Section 10</a>.</p>
+
+  

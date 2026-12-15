@@ -1,0 +1,81 @@
+<h2 id="blends"><span class="secnum">1</span> Convolution plus self-attention</h2>
+    <p>An ASR (automatic speech recognition) model has to capture both a short sound and the whole sentence. A phoneme, one distinct sound of a language, lasts from under 18 ms to over 150 ms on average in the TIMIT corpus, a standard set of read American English with hand-marked phoneme boundaries. Transformers catch global context but blur local detail like phoneme edges and formants (the resonant bands that give each vowel its identity); CNNs do the reverse. The <strong>Conformer</strong>, a "convolution-augmented transformer," takes both.</p>
+
+    <p>The Conformer is an encoder architecture, not a training method. The speech recognition loss on its output (<a href="ctc-loss.html">CTC</a>, Connectionist Temporal Classification, the loss that needs no frame-to-label alignment, written out in <a href="conformer-pytorch.html#implementation">Conformer in PyTorch: Training and Streaming</a>) trains all of its weights together, batch by batch. At inference the same forward pass runs once per utterance, or chunk by chunk when streaming (<a href="conformer-pytorch.html#streaming">Conformer in PyTorch: Training and Streaming</a>).</p>
+
+    <p>Unlike text tokens, speech is a continuous waveform, typically sampled at 16 kHz, so the first job is turning it into features: usually <strong>filterbank frames</strong>, the energies in frequency bands on the mel scale (a pitch scale spaced by how pitch is perceived), built step by step in <a href="audio-features.html">MFCC and Other Audio Features</a>. The whole recording the model takes in at once is one utterance. The listing below makes these frames.</p>
+<pre class="cs" data-cs="3,4-5"><code class="language-python">import torch, torchaudio as ta
+K = ta.compliance.kaldi
+wav = torch.randn(BATCH, N_SAMPLES)
+fb = K.fbank(wav, num_mel_bins=N_BANDS)
+print(fb.shape)  # frames by bands</code></pre>
+<ol class="cs-notes">
+  <li><span class="cs-n">1</span>Audio, random here in place of speech.</li>
+  <li><span class="cs-n">2</span>Each frame holds the filterbank bands; a second of speech gives many frames.</li>
+</ol>
+
+  <figure id="fig-1" class="figure mtd-fig"><!-- @include figures/02-fig-2.svg --><figcaption class="caption"><span class="fignum">Figure 2.</span> One slice of sound becomes one row of filterbank energies.</figcaption></figure>
+    <p>
+    <a class="xref" href="#fig-1">Figure 2</a> shows how one slice of sound becomes one row of numbers the model can read. The waveform is cut into frames of 25 ms, a new frame every 10 ms, each frame becomes a row of filterbank energies, and a projection lifts each row to the model width. The ae vowel of cat fills one such row, its bands bright where the vowel's resonances sit.</p>
+
+    <h3 id="subsampling"><span class="secnum">1.1</span> Strided subsampling</h3>
+
+    <p>Before the blocks, the encoder (the part that reads the frames and turns them into learned representations) shrinks time with a convolution subsampling layer.</p>
+
+    <p><strong>Strided subsampling</strong> folds each group of <var>\(s\)</var> neighboring frames, the stride, into one wider output frame, so <var>\(T\)</var> frames become <var>\(T/s\)</var>. A common implementation (ESPnet's Conv2dSubsampling) stacks stride-2 convolutions, so each frame then covers a longer stretch of speech. This listing is the one-layer version: a <code>Conv1d</code> whose kernel and stride are both <var>\(s\)</var> halves the frame count.</p>
+<pre class="cs" data-cs="2-4,5-8"><code class="language-python">import torch, torch.nn as nn
+fb = torch.randn(N_FRAMES, N_BANDS)
+s = STRIDE  # kernel and stride
+sub = nn.Conv1d(N_BANDS, MODEL_WIDTH, s, s)
+# Conv1d wants (B, channels, T)
+x = fb.T.unsqueeze(0)
+# channels first, then frames first
+y = sub(x).transpose(1, 2)</code></pre>
+<ol class="cs-notes">
+  <li><span class="cs-n">1</span>Filterbank bands per frame, and a strided convolution up to the model width.</li>
+  <li><span class="cs-n">2</span>Conv1d needs channels first; the output has half as many frames.</li>
+</ol>
+
+    
+    
+
+    <p>Why shrink time? Attention scores every frame against every other, so its cost grows with <var>\(T^{2}\)</var> at the frame rate, and merging neighbors cuts it by the merge factor squared.</p>
+    <div class="eq-card" id="cfSubEq">
+        <div class="eq-what">Speech arrives as hundreds of frames a second, and attention compares every frame with every other, so the page first shortens the timeline before any block runs. A phone transcribing a voicemail faces the same squeeze.</div>
+        <div class="eq-line eq-active" data-eqline="0"><span class="eq-ln">1</span>\(\displaystyle \text{output length} = \frac{\htmlStyle{color:#2471a3}{T}}{\htmlStyle{color:#a04000}{s}}\)</div>
+        <div class="eq-why-part eq-active" data-eqline="0" data-part="intuition">Folding the timeline in groups makes the utterance shorter before the blocks ever see it.</div>
+        <div class="eq-why-part eq-active" data-eqline="0" data-part="mathematics">This line says output length equals \(\htmlStyle{color:#2471a3}{T}\) over \(\htmlStyle{color:#a04000}{s}\). \(\htmlStyle{color:#2471a3}{T}\) is the number of input frames in the cat utterance, \(\htmlStyle{color:#a04000}{s}\) is the stride, how many frames fold into one, and dividing counts how many groups fit, each group becoming one output frame.</div>
+        <div class="eq-why-part eq-active" data-eqline="0" data-part="example">At stride pairs, the frames of cat fold two into one, so the utterance the blocks see is half as long.</div>
+        <div class="eq-line eq-active" data-eqline="1"><span class="eq-ln">2</span>\(\displaystyle \text{attention cost} \propto (\frac{\htmlStyle{color:#2471a3}{T}}{\htmlStyle{color:#a04000}{s}})^{2}\)</div>
+<div class="eq-why-part eq-active" data-eqline="1" data-part="intuition">Shortening the timeline pays twice over, because attention compares frames in pairs.</div>
+<div class="eq-why-part eq-active" data-eqline="1" data-part="mathematics">This line says attention cost is proportional to the square of \(\htmlStyle{color:#2471a3}{T}\) over \(\htmlStyle{color:#a04000}{s}\). The bracket holds the shortened length from the first line, and the square counts every frame against every other frame, so the number of pairs grows as the shortened length times itself. Together the two lines say one thing: folding the timeline by the stride shortens the utterance and cuts the attention cost by the square of the fold.</div>
+<div class="eq-why-part eq-active" data-eqline="1" data-part="example">At stride pairs, the folded cat utterance costs attention far less than the unfolded one.</div>
+      </div>
+
+
+    <div class="demo" id="subDemo">
+      <div class="btn-row">
+        <span style="font-weight:700;color:#2c3e50;">Stride</span>
+        <button type="button" class="seg-btn" data-s="1">no fold</button>
+        <button type="button" class="seg-btn active" data-s="2">pairs</button>
+        <button type="button" class="seg-btn" data-s="4">fours</button>
+        <button type="button" class="play-btn" id="subPlay">Play</button>
+        <button type="button" class="play-btn" id="subReset">Reset</button>
+      </div>
+      <p class="statline" style="margin-bottom:0.2rem;"><strong>frames</strong> in</p>
+      <div class="frame-strip static" id="subIn"></div>
+      <div class="seg-labels" aria-hidden="true"><span style="grid-column:1/span 8">silence</span><span style="grid-column:9/span 8;color:#2471a3">k</span><span style="grid-column:17/span 14;color:#1e8449">ae</span><span style="grid-column:31/span 2;color:#b85f10">t</span><span style="grid-column:33/span 8">silence</span></div>
+      <p class="statline" style="margin-bottom:0.2rem;"><strong>frames</strong> out</p>
+      <div class="canvas-wrap">
+        <div class="frame-strip static" id="subOut"></div>
+      </div>
+      <p class="statline" id="subStats"></p>
+      <p class="caption"><span class="fignum">Figure 3.</span> <em>Folding cuts attention cost; a sound shorter than a fold can vanish.</em></p>
+    </div>
+    <p>
+    <a class="xref" href="#subDemo">Figure 3</a> shows folding in action: fewer frames out than in, and a cheaper attention bill. The top strip holds the input frames of cat, the bottom strip the folded output, and the stride buttons choose how many frames merge into one. At stride fours, the short t burst falls inside one merged frame and vanishes.</p>
+    <script><!-- @include scripts/02-inline.js --></script>
+
+    <hr>
+    
+    

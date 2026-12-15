@@ -1,0 +1,63 @@
+<h2 id="reading-the-full-transformer-diagram"><span class="secnum">3</span> Encoder-decoder reads one language and writes another</h2>
+  <p>An encoder-decoder model keeps two stacks. The encoder reads the whole source once. The decoder writes the target one token at a time and reads the encoder output at every step. Translation is the running example, and the paper diagram then shows where each part sits.</p>
+
+<h3 id="encdec-translate"><span class="secnum">3.1</span> Translating with two stacks</h3>
+  <p>
+    The original Transformer was built to translate. The encoder reads the whole source sentence once. The decoder then writes the target sentence one token at a time, reading the encoder output through cross-attention at every step.
+  </p>
+  <p>
+    Take the English source <var>The capital of France is Paris</var> and its German target <var>Die Hauptstadt von Frankreich ist Paris</var>. The encoder reads all six English words together. The decoder writes <var>Die</var>, then <var>Hauptstadt</var>, then <var>von</var>. At each word, its cross-attention queries can pull most strongly on the English words that word translates, <var>Hauptstadt</var> on <var>capital</var> and <var>Frankreich</var> on <var>France</var>. Nothing forces that match; training shapes it.
+  </p>
+  <p>
+    Each decoder block does three things in order. Masked self-attention lets a position see only the target words before it. Cross-attention reads the encoder output. Each token being written sends a <strong>query</strong>, its question about what it needs next, the encoder output vectors supply <strong>keys</strong>, which say what each source token offers, and <strong>values</strong>, the content each source token passes on. The query is compared with every key, the comparisons become weights that add to one, and the token receives the values mixed in proportion to those weights, so <var>Hauptstadt</var> can pull most strongly on <var>capital</var>. A feed-forward network then transforms each position on its own. Only after the last block does a linear layer, a learned weighted sum, turn each position&#8217;s vector into logits, and Softmax turns those logits into probabilities.
+  </p>
+  <p>
+    Training shows the decoder the true target words shifted one place to the right. That shift is what the diagram label <var>Outputs (shifted right)</var> means. The first decoder input is a start token, then <var>Die</var>, then <var>Hauptstadt</var>. Each position is scored by the probability it gives the true next target word after reading the source and the true target words before it. The mask is what stops a position from simply copying the answer sitting beside it. At translation time there is no true target, so the decoder feeds back its own chosen words instead, and stops when it produces an end token, a special token that marks the end of the target.
+  </p>
+<div class="eq-card" id="translateLossEq">
+      <div class="eq-what">This is the score translation training lowers, one target word at a time.</div>
+      <div class="eq-line eq-active" data-eqline="0"><span class="eq-ln">1</span>\(\displaystyle \htmlStyle{color:var(--sym-loss)}{L} = -\frac{1}{\htmlStyle{color:#1f618d}{T}}\sum_{t=1}^{\htmlStyle{color:#1f618d}{T}} \log P(y_{t} | y_{&lt;t}, x)\)</div>
+        <div class="eq-why-part eq-active" data-eqline="0" data-part="intuition">Every target word is scored after reading the source and the true target words before it.</div>
+        <div class="eq-why-part eq-active" data-eqline="0" data-part="mathematics">\(\htmlStyle{color:var(--sym-loss)}{L}\) is the loss for the sentence pair. \(x\) is the whole source sentence. \(y_{t}\) is the true target word at position \(t\), and \(y_{&lt;t}\) means the start token followed by the true target words before position \(t\). For the first target word, that earlier context is only the start token. \(P(y_{t} | y_{&lt;t}, x)\) is the probability the decoder gives that word after reading the source and those earlier target words. The log and minus sign turn that probability into a cost, small when the true word was likely. The start token is an input and is not scored. The end token is the final scored target, so it is included in \(\htmlStyle{color:#1f618d}{T}\). The sum adds one cost for each of the \(\htmlStyle{color:#1f618d}{T}\) scored target tokens, and dividing by \(\htmlStyle{color:#1f618d}{T}\) averages them. This card shows plain negative log probability. The original translator trained with label smoothing, which gives most of the target probability to the true token and spreads a small share over other tokens, so its exact training loss differs from this card. Read as one line, \(\htmlStyle{color:var(--sym-loss)}{L}\) equals minus one over \(\htmlStyle{color:#1f618d}{T}\) times the sum over target positions of the log probability of the true target word given the earlier target words and the source.</div>
+        <div class="eq-why-part eq-active" data-eqline="0" data-part="example">For <var>Die Hauptstadt von Frankreich ist Paris</var>, <var>Die</var> is scored after the decoder reads the English source and the start token. <var>Hauptstadt</var> is then scored after the source, the start token, and <var>Die</var>. The end token after <var>Paris</var> is also scored and counted.</div>
+    </div>
+
+  <p>
+    At writing time, the decoder must choose each next word. Always taking the most likely word is greedy choice, and an early choice cannot be taken back. <strong>Beam search</strong> instead keeps a few partial translations alive, extends each with likely next words, and keeps only the best few. The count kept is the beam width. A wider beam searches more endings at more cost, and a narrower beam is cheaper and closer to greedy choice. Beam search suits translation, where a slightly less likely early word can lead to a better full sentence. The <a href="beam-search.html">Beam Search</a> page teaches the search in full. The original training data came from WMT 2014, the Workshop on Machine Translation, with English to German and English to French sentence pairs.
+  </p>
+<h3 id="encdec-diagram"><span class="secnum">3.2</span> Reading the paper diagram</h3>
+  <p>
+    On a wide screen, <a class="xref" href="#transFigStatic">Figure 4</a> is the paper diagram and reads from the bottom up. On a phone, the same parts are redrawn from the top down so the labels stay readable. In both forms, the encoder block and decoder block repeat <var>N</var> times. Attention receives queries, keys, and values. A residual path carries each part&#8217;s input around that part to Add &amp; Norm, where the carried input is added back and the result is rescaled. Multi-Head Attention runs several attention heads in parallel. Positional Encoding is the position signal. Input Embedding turns source tokens into vectors, Output Embedding turns target tokens into vectors, and Feed Forward is the FFN.
+  </p>
+<figure class="figure mtd-fig" id="transFigStatic">
+    <style>
+      #transFigStatic img { height: auto; display: block; border: 1px solid #d5dbdb; border-radius: 8px; background: #fff; margin: 0 auto; box-sizing: border-box; }
+      #transFigStatic .tf1-wrap { position: relative; display: block; width: fit-content; max-width: 100%; margin: 0 auto; }
+      #transFigStatic .tf1-mk { position: absolute; transform: translate(-50%, -50%); width: 24px; height: 24px; line-height: 24px; border-radius: 50%; background: #2c3e50; color: #fff; font-size: 13px; font-weight: 700; text-align: center; }
+      #transFigStatic .tf1-full img { width: auto; max-width: min(640px, 100%); max-height: 700px; padding: 6px; }
+      #transFigStatic .tf1-half { display: none; }
+      #transFigStatic .tf1-half img { padding: 4px; }
+      #transFigStatic .tf1-cue { display: none; }
+      @media (max-width: 600px) {
+        #transFigStatic .tf1-full { display: none; }
+        /* The halves stack vertically at column width, encoder first and
+           decoder below it, so nothing hides behind a sideways swipe. */
+        #transFigStatic .tf1-half { display: block; width: 92%; margin-left: auto; margin-right: auto; }
+        #transFigStatic .tf1-half img { width: 100%; max-width: 100%; height: auto; }
+        #transFigStatic .tf1-dec { margin-top: 1rem; }
+      }
+    </style>
+    <span class="tf1-wrap tf1-full"><img src="figures/papers/transformer-fig1.png" alt="Figure 1 of the Attention Is All You Need paper: the Transformer model architecture"><span class="tf1-mk" style="left:16.8%;top:84.4%">1</span><span class="tf1-mk" style="left:5.3%;top:52.3%">2</span><span class="tf1-mk" style="left:93.4%;top:61.6%">3</span><span class="tf1-mk" style="left:52%;top:14.1%">4</span></span>
+<!-- @include figures/03-fig-3.svg -->
+<figcaption class="caption"><span class="fignum">Figure 4.</span> Encoder keys and values feed the decoder. Wide screens show the <a href="https://arxiv.org/abs/1706.03762">paper diagram</a>. Phones redraw the same parts top down.</figcaption>
+  </figure>
+<p>The four markers name the parts in flow order.</p>
+  <ul>
+    <li><span class="cap-mk">1</span>Input Embedding turns source tokens into vectors, and Positional Encoding adds the position signal.</li>
+    <li><span class="cap-mk">2</span>The encoder block repeats <var>N</var> times. Each part has a residual path to Add &amp; Norm, where the part input is added back before LayerNorm recenters and rescales the vector. Norm after the part is Post-LN, short for post layer normalization.</li>
+    <li><span class="cap-mk">3</span>The decoder block repeats <var>N</var> times. Masked Multi-Head Attention reads target words already written. Cross-attention reads encoder keys and values. Feed Forward transforms each position. Each part has its own residual path and Add &amp; Norm step.</li>
+    <li><span class="cap-mk">4</span>Linear and Softmax turn the decoder&#8217;s last vector into Output Probabilities, one probability for every vocabulary word.</li>
+  </ul>
+
+  <hr>
+

@@ -1,0 +1,1 @@
+document.addEventListener("DOMContentLoaded", function () { if (window.hljs) { hljs.highlightAll(); } });

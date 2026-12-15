@@ -1,0 +1,72 @@
+
+(function(){
+  /* Walkthrough: fitting by likelihood. Refactored from the emPeakDemo peak
+     curve code: draw(theta, prevTheta) draws one likelihood curve over
+     theta with a bar at the theta being tried, and on step 3 the previous
+     bar dimmed beside the current one. States S0..S3. */
+  var svg = document.getElementById('emWalkSvg'); if (!svg) return;
+  var gData = SD.el('g', {}, svg), gPlot = SD.el('g', {}, svg);
+  var X0 = 24, X1 = 290, PT = 136, PB = 244;
+  function X(t){ return X0 + t * (X1 - X0); }
+  function logL(t){ return 7 * Math.log(t) + 3 * Math.log(1 - t); }
+  var S = 0, MAX = 3, timer = null, playing = false;
+  var READOUTS = [
+    'Seven heads and three tails are fixed. The only question left is which theta explains them best.',
+    'Theta 0.40 scores the flips at 16% of the peak score.',
+    'Theta 0.90 scores the flips at 22% of the peak score, better than 0.40 and still short of the top.',
+    'The peak is theta 0.70, the share of heads, at 100% of the peak score.'
+  ];
+  var THETAS = [null, 0.4, 0.9, 0.7];
+  var PREVS = [null, null, 0.4, null];
+  function draw(){
+    var t = THETAS[S], prev = PREVS[S];
+    SD.clear(gData); SD.clear(gPlot);
+    SD.txt('the flips, 7 heads and 3 tails', {x: 150, y: 16, 'text-anchor': 'middle', style: 'font-size:15px;font-weight:700'}, gData);
+    for (var k = 0; k < 10; k++) {
+      var hd = k < 7, cx = 24 + k * 28, cy = 68;
+      SD.el('circle', {cx: cx, cy: cy, r: 12, style: 'fill:' + (hd ? '#1f618d' : '#fff') + ';stroke:' + (hd ? '#1f618d' : '#5d6d7e') + ';stroke-width:1.5px'}, gData);
+      SD.txt(hd ? 'H' : 'T', {x: cx, y: cy + 5, 'text-anchor': 'middle', style: 'font-size:14px;font-weight:700;fill:' + (hd ? '#fff' : '#5d6d7e')}, gData);
+    }
+    var dim = (S === 0);
+    var gCurve = SD.el('g', {style: dim ? 'opacity:.35' : ''}, gPlot);
+    SD.el('line', {x1: X0, y1: PB, x2: X1, y2: PB, style: 'stroke:#5d6d7e;stroke-width:1.5px'}, gCurve);
+    SD.el('line', {x1: X0, y1: PT, x2: X1, y2: PT, style: 'stroke:#0e6b59;stroke-width:1.5px;stroke-dasharray:5 4'}, gCurve);
+    SD.txt('peak', {x: X1, y: PT - 6, 'text-anchor': 'end', style: 'font-size:14px;fill:#117a65;font-weight:600'}, gCurve);
+    var top = logL(0.7), d = '';
+    for (var j = 0; j <= 196; j++) { var u = 0.01 + j * 0.005, v = Math.exp(logL(u) - top); d += (j ? ' L' : 'M') + X(u).toFixed(1) + ',' + (PB - (PB - PT) * v).toFixed(1); }
+    SD.el('path', {d: d, style: 'fill:none;stroke:#7d3c98;stroke-width:3px'}, gCurve);
+    function bar(th, opacity){
+      var share = Math.exp(logL(th) - top), yb = PB - (PB - PT) * share;
+      SD.el('rect', {x: X(th) - 5, y: yb, width: 10, height: Math.max(0, PB - yb), style: 'fill:#7d3c98;opacity:' + opacity}, gPlot);
+      SD.el('circle', {cx: X(th), cy: yb, r: 5.5, style: 'fill:#7d3c98;opacity:' + opacity}, gPlot);
+    }
+    if (prev !== null) bar(prev, '.25');
+    if (t !== null) { bar(t, '.55');
+      SD.txt(t.toFixed(2), {x: X(t) + 10, y: PB - (PB - PT) * Math.exp(logL(t) - top) + 5, 'text-anchor': 'start', style: 'font-size:14px;font-weight:700;fill:#7d3c98'}, gPlot); }
+    [0, 0.5, 1].forEach(function(v){ SD.txt(String(v), {x: X(v), y: PB + 18, 'text-anchor': 'middle', style: 'font-size:14px'}, gPlot); });
+    SD.txt('\u03b8', {x: X(0.75), y: PB + 18, 'text-anchor': 'middle', 'class': 'mvar', style: 'font-size:14px;font-style:italic'}, gPlot);
+    SD.txt('likelihood share', {x: X0, y: PT - 6, style: 'font-size:14px;fill:#7d3c98'}, gPlot);
+    var out = document.getElementById('emWalkOut');
+    if (out) out.textContent = READOUTS[S];
+    var card = document.getElementById('emWalkEq');
+    if (card) {
+      var ix = (S === 3) ? 1 : 0;
+      card.querySelectorAll('[data-eqline]').forEach(function(l){
+        l.classList.toggle('eq-active', +l.getAttribute('data-eqline') === ix);
+      });
+    }
+    document.getElementById('emWalkPrev').disabled = S === 0;
+    document.getElementById('emWalkStep').disabled = S === MAX;
+  }
+  function stop(){ var was = playing; if (timer) { clearInterval(timer); timer = null; } playing = false; document.getElementById('emWalkPlay').textContent = 'Play'; if (was) draw(); }
+  document.getElementById('emWalkStep').addEventListener('click', function(){ stop(); if (S < MAX) { S++; draw(); } });
+  document.getElementById('emWalkPrev').addEventListener('click', function(){ stop(); if (S > 0) { S--; draw(); } });
+  document.getElementById('emWalkReset').addEventListener('click', function(){ stop(); S = 0; draw(); });
+  document.getElementById('emWalkPlay').addEventListener('click', function(){
+    if (timer) { stop(); return; }
+    if (S >= MAX) S = 0;
+    playing = true; this.textContent = 'Pause'; draw();
+    timer = setInterval(function(){ if (S >= MAX) { stop(); return; } S++; draw(); if (S >= MAX) stop(); }, 3000);
+  });
+  draw();
+})();

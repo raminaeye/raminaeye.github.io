@@ -1,0 +1,63 @@
+<h2 id="measure"><span class="secnum">2</span> Measuring each task's loss and gradient</h2>
+<nav class="prereq-sec" aria-label="Builds on">
+  <p>Builds on <a href="multitask-training-loop.html#task-gradients">per-task gradients in one step</a> (Gradient Balancing Inside the Training Loop, <a href="multitask-training-loop.html#task-gradients">Section 3</a>)</p>
+</nav>
+
+    <p>Each check reads, per task <var>i</var>, its loss on its own batch and its gradient <var>g<sub>i</sub></var> over the shared trunk <var>&#952;<sub>sh</sub></var>: <a href="multitask-intro.html#task-vector">one vector over all shared weights</a>, heads left out.</p>
+
+    <figure class="figure fg-fig" id="fig-measure">
+        <!-- @include figures/02-fig-2.svg -->
+        <figcaption class="caption"><span class="fignum">Figure 2.</span> <span class="fg-mk">1</span> Each loss gives <span class="fg-mk">2</span> one gradient over the trunk; <span class="fg-mk">3</span> heads stay out.</figcaption>
+    </figure>
+
+    <p>As a running example, take NYUv2, indoor photos with one network learning depth (meters to every pixel) and semantic segmentation (<strong>seg</strong>, a class for every pixel). Task 1 is depth and task 2 is seg everywhere on this page, in the figures and in the code: task 1 is the long, fast task and task 2 the one that stalls or gets hurt.</p>
+
+    <div class="eq-card" id="fgEqGrad">
+        <div class="eq-what">Measure each task on its own, its average loss and its gradient on the shared weights, before choosing any fix.</div>
+        <div class="eq-line eq-active" data-eqline="0"><var>L<sub>i</sub></var> = <span class="frac"><span class="top">1</span><span class="bot"><var>B<sub>i</sub></var></span></span> &#931;<sub><var>n</var></sub> <var>&#8467;<sub>i</sub></var>(<var>x<sub>n</sub></var>)</div>
+        <div class="eq-why eq-active" data-eqline="0">Task <var>i</var>'s loss <var>L<sub>i</sub></var> averages its per-example loss <var>&#8467;<sub>i</sub></var> over the <var>B<sub>i</sub></var> examples <var>x<sub>n</sub></var> of that task in the batch; &#931; adds over <var>n</var> from 1 to <var>B<sub>i</sub></var>. Averaging keeps the loss on one scale whatever the batch size.</div>
+        <div class="eq-line eq-active" data-eqline="1"><var>g<sub>i</sub></var> = &#8711;<sub><var>&#952;<sub>sh</sub></var></sub> <var>L<sub>i</sub></var></div>
+        <div class="eq-why eq-active" data-eqline="1">&#8711; with subscript <var>&#952;<sub>sh</sub></var> takes the gradient with respect to the shared weights only: <var>g<sub>i</sub></var> has one entry per shared weight, how fast <var>L<sub>i</sub></var> rises as that weight grows. <a href="#check-scale">Section 4</a> compares the lengths of these vectors, <a href="#check-direction">Section 5</a> the angle between them.</div>
+        <div class="eq-why eq-active eq-sum">So every later check on this page reads two measured numbers per task: here depth's and seg's batch-mean losses and their gradients on two shared weights.</div>
+    </div>
+
+    <p>Look at <code>task_grad</code>, which turns one task's batch-mean loss into one vector over the trunk.</p>
+<pre class="cs" data-cs="6-10,12-17,19-28"><code class="language-python">import torch
+import torch.nn as nn
+import torch.nn.functional as F
+from torch.autograd import grad
+
+torch.manual_seed(0)
+trunk = nn.Linear(IN_DIM, HIDDEN)
+head1 = nn.Linear(HIDDEN, OUT_DIM)
+head2 = nn.Linear(HIDDEN, OUT_DIM)
+shared = list(trunk.parameters())
+
+# one batch per task, own sizes
+x1 = torch.randn(BATCH1, IN_DIM)
+# task 1: targets on a larger scale
+y1 = SCALE * torch.randn(BATCH1, OUT_DIM)
+x2 = torch.randn(BATCH2, IN_DIM)
+y2 = torch.randn(BATCH2, OUT_DIM)
+
+def task_grad(head, x, y):
+    out = head(trunk(x))
+    loss = F.mse_loss(out, y)
+    gs = grad(loss, shared)
+    # flatten, join: one vector
+    v = [g.flatten() for g in gs]
+    return loss, torch.cat(v)
+
+L1, g1 = task_grad(head1, x1, y1)
+L2, g2 = task_grad(head2, x2, y2)
+</code></pre>
+    <ol class="cs-notes">
+        <li><span class="cs-n">1</span><code>shared</code> holds the trunk's weights only, marker 3 in <a href="#fig-measure">Figure 2</a>.</li>
+        <li><span class="cs-n">2</span>One batch per task, each with its own size, marker 1.</li>
+        <li><span class="cs-n">3</span>Loss and gradient over the trunk weights, the two lines of the <a href="#fgEqGrad">per-task loss and gradient card</a>.</li>
+    </ol>
+
+    <p>Log each raw loss and gradient, before task weights and before the mixed-precision loss scaler multiplies them (<a href="multitask-training-loop.html#logging">what to log in the training loop</a>).</p>
+
+    <p>PCGrad, GradVac, CAGrad and MGDA combine task gradients, so they compute every <var>g<sub>i</sub></var> each step anyway. With plain weighting or Uncertainty Weighting each logged step costs one backward pass (one pass that computes every gradient) per task; every few hundred steps is a rule of thumb. On a large model, log at the last shared layer only, for every task, as GradNorm does, at a small extra cost.</p>
+

@@ -1,0 +1,132 @@
+<h2 id="code"><span class="secnum">6</span> A complete MoE layer in PyTorch</h2>
+  <nav class="prereq-sec" aria-label="Builds on"><p>Builds on <a href="gradient-descent.html#in-practice">the gradient step in PyTorch</a></p></nav>
+
+  <h3 id="code-layer"><span class="secnum">6.1</span> The layer</h3>
+
+  <p class="code-lead">Router, top-k, dispatch and combine in one module: dispatch sends each token to its chosen experts, and combine adds their weighted outputs back. The code names the token vector width and the expert hidden width where they first appear.</p>
+
+<pre class="cs" data-cs="5-17,19-23,24-26,27-38"><code class="language-python">import torch
+import torch.nn as nn
+import torch.nn.functional as F
+
+class MoELayer(nn.Module):
+    def __init__(self, d_model, d_ff,
+                 n_experts, k=1):
+        super().__init__()
+        self.k = k
+        self.router = nn.Linear(d_model,
+            n_experts, bias=False)
+        self.experts = nn.ModuleList(
+            nn.Sequential(
+                nn.Linear(d_model, d_ff),
+                nn.ReLU(),
+                nn.Linear(d_ff, d_model))
+            for _ in range(n_experts))
+
+    def forward(self, x):
+        xf = x.float()  # float32 router
+        w = self.router.weight.float()
+        z = F.linear(xf, w)
+        p = z.softmax(dim=-1)
+        g, idx = p.topk(self.k, dim=-1)
+        if self.k &gt; 1:
+            g /= g.sum(-1, keepdim=True)
+        y = torch.zeros_like(x)
+        for e, expert in enumerate(
+                self.experts):
+            tok, slot = (idx==e).nonzero(
+                as_tuple=True)
+            if tok.numel() == 0:
+                continue
+            out = expert(x[tok])
+            out *= g[tok, slot, None]
+            y = y.index_add(
+                0, tok, out.to(x.dtype))
+        return y, z, p, idx</code></pre>
+<ol class="cs-notes">
+  <li><span class="cs-n">1</span>The router matrix <var>\(W_{r}\)</var>, which scores every expert for a token, and the <var>\(N\)</var> experts <var>\(E_{i}\)</var>, each the dense FFN&rsquo;s Linear, ReLU, Linear.</li>
+  <li><span class="cs-n">2</span>Scores <var>\(z\)</var> and shares <var>\(p\)</var>, the router scores turned into chances by the softmax, computed from float32 copies of <var>\(x\)</var> and <var>\(W_{r}\)</var>; under autocast (automatic mixed precision, which runs the model in a faster low-precision format), wrap these lines in autocast disabled. The layer takes a flat token list, so a block flattens batch and sequence first and reshapes back after.</li>
+  <li><span class="cs-n">3</span>The chosen set <var>\(S\)</var> and gates <var>\(g\)</var>, the kept shares used as weights; renormalized only when <var>\(k\)</var> &gt; 1.</li>
+  <li><span class="cs-n">4</span>Each expert runs only on its tokens: tok names the tokens that picked this expert and slot names which pick each one was, so each output row lands back on its own token, scaled by its gate and added in place.</li>
+</ol>
+
+  <h3 id="code-step"><span class="secnum">6.2</span> Losses and one training step</h3>
+
+  <p class="code-lead">The two extra losses and one optimizer step with them.</p>
+
+<pre class="cs" data-cs="1-5,7-9,23-28"><code class="language-python">def load_balance_loss(p, idx, n):
+    f = F.one_hot(idx[:, 0], n).float()
+    f = f.mean(0)  # top-1 counts
+    P = p.mean(0)
+    return n * (f * P).sum()
+
+def router_z_loss(z):
+    a = torch.logsumexp(z, dim=-1)
+    return a.pow(2).mean()
+
+WIDTH, HIDDEN = 64, 128
+N_EXP, TOP_K, N_TOKENS = 4, 2, 32
+ALPHA, BETA = 1e-2, 1e-3
+moe = MoELayer(WIDTH, HIDDEN,
+               N_EXP, k=TOP_K)
+opt = torch.optim.AdamW(
+    moe.parameters())
+x = torch.randn(N_TOKENS, WIDTH)
+target = torch.randn(N_TOKENS, WIDTH)
+y, z, p, idx = moe(x)
+# stand-in loss, mean squared error
+task = F.mse_loss(y, target)
+lb = load_balance_loss(p, idx, N_EXP)
+zl = router_z_loss(z)
+loss = task + ALPHA * lb + BETA * zl
+opt.zero_grad()
+loss.backward()
+opt.step()</code></pre>
+<ol class="cs-notes">
+  <li><span class="cs-n">1</span><var>\(f\)</var> counts where tokens went, with one-hot rows marking each token's top expert, <var>\(P\)</var> averages where the router wanted them, and <var>\(L_{aux}\)</var> charges the uneven split, with the top-1 pick in column 0.</li>
+  <li><span class="cs-n">2</span><var>\(L_{z}\)</var> charges the squared size of each token&rsquo;s score list, averaged over the batch. The logsumexp call is the size a of a token&rsquo;s scores, and AdamW is the optimizer that takes the step.</li>
+  <li><span class="cs-n">3</span>The total loss, task plus balance plus z-loss, then one optimizer step.</li>
+</ol>
+
+  <h3 id="code-capacity"><span class="secnum">6.3</span> Dropping tokens past capacity</h3>
+
+  <p class="code-lead">A mask of the tokens each expert keeps, in arrival order, for <var>\(k\)</var> = 1.</p>
+
+<pre class="cs" data-cs="1-7"><code class="language-python">def capacity_mask(top1, n, cf):
+    T = top1.numel()
+    C = max(1, int(cf*T/n))  # slots
+    onehot = F.one_hot(top1, n)
+    pos = onehot.cumsum(0) * onehot
+    keep = pos.sum(-1) &lt;= C
+    return keep</code></pre>
+<ol class="cs-notes">
+  <li><span class="cs-n">1</span>With one pick per token, the one-hot rows mark each token's expert, the cumulative sum down those rows counts arrivals in each expert queue, and multiplying by the one-hot rows again leaves each token with its own place in its expert's queue. The mask keeps the tokens whose place fits the slot count and drops the later ones.</li>
+</ol>
+
+  <h3 id="settings"><span class="secnum">6.4</span> Where it plugs in and what the settings do</h3>
+
+  <p>
+    The layer replaces the FFN call inside each MoE block, and the two losses join the task loss before backward. Capacity dropping plugs into the forward pass inside the expert loop: the keep mask is checked for each tok and slot pair before the expert runs, so a dropped pick adds nothing and its gate is lost, while a kept pick runs and adds back as usual. A token dropped from every chosen expert keeps only the residual. The balance loss here counts only the first pick, the Switch choice, even though the layer runs two picks. The router runs in float32 even when the rest runs in bfloat16.
+  </p>
+
+  <ul>
+    <li><var>\(k\)</var>, the picks per token. Raising it costs more compute and more communication, sending tokens to the machines that hold their experts, and mixes more experts per token; lowering it costs less. Switch uses 1, GShard and Mixtral use 2.</li>
+    <li><var>\(N\)</var>, the number of experts. Raising it stores more weights at the same chosen-expert compute, though the router scoring grows with it, with fewer tokens per expert; lowering it stores fewer weights with more tokens per expert, and at <var>\(N\)</var> = 1 the layer is the dense FFN. Mixtral uses 8.</li>
+    <li><var>\(\alpha\)</var>, the balance weight in the total loss. Raising it spreads load faster but fights the task loss; lowering it lets collapse start. Switch uses <var>\(10^{-2}\)</var>, with values from <var>\(10^{-1}\)</var> to <var>\(10^{-5}\)</var> tried; the 0.001 in Hugging Face, the library behind the Transformers code named at the end of this section, is a default, not a published value.</li>
+    <li>CF, the capacity factor that sets slots per expert. Raising it drops fewer tokens and pads more empty slots; below 1 it always drops. Switch uses 1.0 to 1.25; ST-MoE uses 1.25 in training and 2.0 when running the trained model.</li>
+    <li><var>\(\beta\)</var>, the z-loss weight in the total loss. Raising it pushes the score-list size toward 0; lowering it lets scores grow, and at 0 the term is removed. ST-MoE uses 0.001.</li>
+  </ul>
+  <p>
+    Take the number of experts: raising it stores more weights at the same compute, while lowering it brings the dense network back.
+  </p>
+
+  <p>
+    The Hugging Face Transformers version is <a href="https://github.com/huggingface/transformers/blob/main/src/transformers/models/mixtral/modeling_mixtral.py">modeling_mixtral.py</a>, with MixtralSparseMoeBlock, MixtralTopKRouter and load_balancing_loss_func.
+    A collapsing router does not show in the task loss, only in the load shares; what goes wrong is in <a href="moe-bias-balancing.html#bias-failures">Auxiliary-Loss-Free Load Balancing, the failures section</a>.
+  </p>
+
+  <p>
+    The series continues with <a href="mixture-of-experts-designs.html">Mixture of Experts Designs</a> (the real designs, from Switch to DeepSeek-V3, a large sparse expert language model), <a href="moe-bias-balancing.html">Auxiliary-Loss-Free Load Balancing</a>, <a href="moe-expert-parallelism.html">Expert Parallelism</a> and <a href="moe-fine-tuning.html">Fine-Tuning a Mixture of Experts</a>.
+  </p>
+
+  

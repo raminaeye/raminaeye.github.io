@@ -1,0 +1,108 @@
+<section>
+        <h2 id="watching-qat-win-accuracy-back"><span class="secnum">4</span> Watching QAT win accuracy back</h2>
+                <p>Take handwritten 5s and 8s from the UCI digits set, a public collection of datasets kept by the University of California, Irvine. Squeeze each image down with <a href="pca.html#how">principal component analysis (PCA)</a>, a method that keeps the directions where the data varies most, so each digit becomes a point on a flat map. A small <a href="mlp.html#how">multilayer perceptron (MLP)</a>, a feed-forward network of stacked layers, has two hidden layers using ReLU, which zeroes negatives and passes positives. Trained in float with a squared hinge loss, which penalizes every digit that is not safely on its correct side, it gets every digit right. Its decision edge is the line on that map where it switches between calling a digit 5 and calling it 8. Accuracy here counts these same digits, the ones the network trained on.</p>
+                <p>Rounding weights to <var>\(b\)</var> bits uses codes from <var>\(-k\)</var> to <var>\(k\)</var> on a grid symmetric around zero, where <var>\(k\)</var> is the largest code. That gives <var>\(2^{b} - 1\)</var> levels, so 3 bits give 7 levels. Each output channel, one of a layer's output streams, gets its own scale, its own grid step, taken from the float weights. Biases, the extra numbers a layer adds to its outputs, and activations stay in float. Each QAT step trains through the rounding with the squared hinge loss and <a href="adam.html#adam">Adam</a>, an optimizer that adapts how far each weight moves.</p>
+                <h3 id="qat-training-fakequantize-details"><span class="secnum">4.1</span> Freezing the ranges and the <span class="nb">batch statistics</span></h3>
+                <p>Training runs in three phases. In warm up, observers update the ranges on every batch, a group of training examples, while the model trains. The scale is the grid step, and the zero point is the code that stands for float zero. Then the ranges freeze, so the grid stops moving and the model adapts to one fixed rounding pattern. At convert, the fake rounding becomes real int8 layers.</p>
+                <p>BatchNorm is a layer that rescales activations using a running mean and variance, the average and spread it recorded during training. Its statistics freeze before the observers do, so the scale folded into the convolution weights stops moving. A convolution layer slides small learned patterns across an image, and Conv is its short name in code.</p>
+                <figure id="fig-12" class="figure mtd-fig"><!-- @include figures/03-fig-3.svg --><figcaption class="caption"><span class="fignum">Figure 3.</span> The scale moves in warm up, then freezes, and at convert the fake rounding becomes real int8 layers.</figcaption></figure>
+                <p>QAT starts from the trained model in 32-bit float and fine-tunes it with a small learning rate, the size of the moves the optimizer makes. The batch statistics freeze partway through, then the observers freeze, and training continues on one fixed pattern of quantization noise, the rounding error the model feels on each pass.</p>
+                <p>Inside <code>FakeQuantize</code> the observer is usually a <code>MovingAverageMinMaxObserver</code>. It keeps an exponential moving average of the smallest and largest values seen in training, an average that weights recent batches more than old ones. One batch with extreme values early in training would push the range wide while later batches are quiet, so the running range should move only a little toward each new batch. Activation quantization is delayed until the network is steadier, while weight quantization runs from the start.</p>
+<div class="eq-card" id="quantEmaEqStatic">
+<div class="eq-what">The observer update for the running minimum, run once per training batch. The running maximum updates in the same way.</div>
+<div class="eq-line eq-active" data-eqline="0">\(\displaystyle \htmlStyle{color:#2471a3}{m_{t}} = (1 - \htmlStyle{color:#8e44ad}{c})\cdot \htmlStyle{color:#2471a3}{m_{t-1}} + \htmlStyle{color:#8e44ad}{c}\cdot \htmlStyle{color:#a04000}{b_{t}}\)</div>
+<div class="eq-why-part eq-active" data-eqline="0" data-part="intuition">The running minimum moves a little toward each new batch minimum, so one extreme batch cannot stretch the range at once.</div>
+<div class="eq-why-part eq-active" data-eqline="0" data-part="mathematics"><var>\(m_{t}\)</var> is the running minimum after batch <var>\(t\)</var> and <var>\(m_{t-1}\)</var> is the previous one. <var>\(c\)</var> is the averaging constant, the share of the new value given to this batch, and <var>\(1 - c\)</var> is the share kept from the old value. <var>\(b_{t}\)</var> is the smallest activation in batch <var>\(t\)</var>. Read whole, the new running minimum keeps most of the old one and moves a little toward the batch minimum.</div>
+<div class="eq-why-part eq-active" data-eqline="0" data-part="example">Early in training, one batch with an unusually small activation nudges the minimum down instead of resetting it.</div>
+</div>
+             <p>Raising the averaging constant makes the range follow the latest batches faster but jump with each noisy batch. Lowering it smooths the range but reacts slowly, and setting it to zero freezes the range. PyTorch's <code>MovingAverageMinMaxObserver</code> defaults to 0.01, its <code>averaging_constant</code> in the <a href="https://docs.pytorch.org/docs/2.3/_modules/torch/ao/quantization/observer.html">observer source</a>.</p>
+                <p>The listing uses TinyCNN, a tiny image network with convolution layers and no BatchNorm, as the example model. An epoch is one full pass through the training data. The code writes bn for BatchNorm, so bn_freeze_epochs is the epoch when its statistics freeze. Freezing those statistics changes nothing on TinyCNN. In a model with fused Conv and BatchNorm layers, where the two are merged into one layer, it stops the running mean and variance from moving.</p>
+        <pre class="cs" data-cs="6-8,9-11,12-17" tabindex="0" role="region" aria-label="Code listing, freezing batch statistics and observers during QAT. Scroll sideways with the arrow keys, Home and End"><code class="language-python">import torch.nn.functional as F
+import torch.ao.quantization as tq
+import torch.ao.nn.intrinsic.qat as nniqat
+
+for epoch in range(num_epochs):
+    if epoch == bn_freeze_epochs:
+        # freeze BN running stats
+        qat_model.apply(nniqat.freeze_bn_stats)
+    if epoch == warmup_epochs:
+        # freeze scale and zero point
+        qat_model.apply(tq.disable_observer)
+    for x, y in train_loader:
+        out = qat_model(x)
+        loss = F.cross_entropy(out, y)
+        optimizer.zero_grad()
+        loss.backward()
+        optimizer.step()</code></pre>
+<ol class="cs-notes">
+  <li><span class="cs-n">1</span>Freeze the BatchNorm statistics. Each BatchNorm layer keeps its last running mean and variance, so the scale folded into the convolution weights stops moving.</li>
+  <li><span class="cs-n">2</span>After the warm-up epochs, freeze every observer so the scale and zero point stop moving.</li>
+  <li><span class="cs-n">3</span>Training continues with fixed grids, using cross-entropy on the raw scores.</li>
+</ol>
+        <h3 id="qat-walkthrough"><span class="secnum">4.2</span> Walking through one QAT step</h3>
+        <p>One QAT step does five things in order. It rounds the weight and reads it back, the layer computes with the rounded weight, and the loss scores the logits, the raw scores for each answer, against the true answer. Then the gradient passes straight back, and the optimizer moves the float weight while the observer range moves a little. Step through it below.</p>
+<div class="demo" id="qatWalk">
+    <div class="play-row" role="group" aria-label="Walkthrough steps">
+      <button type="button" class="play-btn" id="qatWalkPrev">Prev</button>
+      <span class="wt-stepdots"><button type="button" class="wt-stepdot active" data-s="0" aria-label="Step 1: Fake-quantize the weights" aria-pressed="true" aria-current="step">1</button><button type="button" class="wt-stepdot" data-s="1" aria-label="Step 2: Forward pass" aria-pressed="false">2</button><button type="button" class="wt-stepdot" data-s="2" aria-label="Step 3: Loss" aria-pressed="false">3</button><button type="button" class="wt-stepdot" data-s="3" aria-label="Step 4: Backward pass, straight through" aria-pressed="false">4</button><button type="button" class="wt-stepdot" data-s="4" aria-label="Step 5: Optimizer step and range update" aria-pressed="false">5</button></span>
+      <button type="button" class="play-btn" id="qatWalkNext">Next</button>
+      <button type="button" class="play-btn" id="qatWalkPlay">Play</button>
+      <span class="walk-lbl" id="qatWalkLbl">Step 1 of 5</span>
+    </div>
+<figure class="figure mtd-fig"><!-- @include figures/04-qatwalksvg.svg --><figcaption class="caption"><span class="fignum">Figure 4.</span> One QAT step, from rounding the weight to moving it and its range. Dimmed parts belong to other steps.</figcaption></figure>
+    <p class="demo-read" id="qatWalkRead"></p>
+    <div class="sr-only" id="qatWalkLive" aria-live="polite">Step 1 of 5. The float weight is rounded onto the nearest grid level and read back. The stored weight stays float.</div>
+  </div>
+<div class="eq-card" id="qatWalkEq">
+<div class="eq-what">Rounding, reading back, the gradient, and the range update.</div>
+<div class="eq-line" data-eqline="0">\(\displaystyle \htmlClass{eqt}{\htmlData{k=q}{\htmlStyle{color:#a04000}{q}}} = \operatorname{clamp}(\operatorname{round}\left(\frac{\htmlClass{eqt}{\htmlData{k=w}{\htmlStyle{color:#2471a3}{w}}}}{\htmlClass{eqt}{\htmlData{k=s}{\htmlStyle{color:#2471a3}{s}}}}\right), -\htmlClass{eqt}{\htmlData{k=k}{\htmlStyle{color:#5d6d7e}{k}}}, \htmlClass{eqt}{\htmlData{k=k}{\htmlStyle{color:#5d6d7e}{k}}})\)</div>
+<div class="eq-line" data-eqline="1">\(\displaystyle \htmlClass{eqt}{\htmlData{k=what}{\htmlStyle{color:#a04000}{\hat{w}}}} = \htmlClass{eqt}{\htmlData{k=s}{\htmlStyle{color:#2471a3}{s}}}\cdot \htmlClass{eqt}{\htmlData{k=q}{\htmlStyle{color:#a04000}{q}}}\)</div>
+<div class="eq-line" data-eqline="2">\(\displaystyle \frac{\partial \htmlClass{eqt}{\htmlData{k=L}{\htmlStyle{color:#0e6b59}{L}}}}{\partial \htmlClass{eqt}{\htmlData{k=w}{\htmlStyle{color:#2471a3}{w}}}} = \frac{\partial \htmlClass{eqt}{\htmlData{k=L}{\htmlStyle{color:#0e6b59}{L}}}}{\partial \htmlClass{eqt}{\htmlData{k=what}{\htmlStyle{color:#a04000}{\hat{w}}}}}\)</div>
+<div class="eq-line" data-eqline="3">\(\displaystyle \htmlClass{eqt}{\htmlData{k=mt}{\htmlStyle{color:#2471a3}{m_{t}}}} = (1 - \htmlClass{eqt}{\htmlData{k=c}{\htmlStyle{color:#8e44ad}{c}}})\cdot \htmlClass{eqt}{\htmlData{k=mtprev}{\htmlStyle{color:#2471a3}{m_{t-1}}}} + \htmlClass{eqt}{\htmlData{k=c}{\htmlStyle{color:#8e44ad}{c}}}\cdot \htmlClass{eqt}{\htmlData{k=bt}{\htmlStyle{color:#a04000}{b_{t}}}}\)</div>
+<div class="eq-why-part" data-eqline="0" data-part="intuition">The weight is snapped to the nearest grid mark, stored as a whole-number code.</div>
+<div class="eq-why-part" data-eqline="0" data-part="mathematics"><var>\(w\)</var> is the float weight, <var>\(s\)</var> the grid step and <var>\(k\)</var> the largest code, so <var>\(w/s\)</var> counts steps from zero and the rounded count is held between <var>\(-k\)</var> and <var>\(k\)</var>. Read whole, the code <var>\(q\)</var> is that held, rounded count.</div>
+<div class="eq-why-part" data-eqline="0" data-part="example">A weight just past a grid mark is stored as that mark's code, and a weight beyond the last mark is stored as the last code.</div>
+<div class="eq-why-part" data-eqline="1" data-part="intuition">The code becomes a float value on the grid again.</div>
+<div class="eq-why-part" data-eqline="1" data-part="mathematics"><var>\(q\)</var> is the code and <var>\(s\)</var> the grid step. Read whole, the rounded weight <var>\(\hat{w}\)</var> is the step size times the code.</div>
+<div class="eq-why-part" data-eqline="1" data-part="example">A weight that snapped to a low mark comes back as that low float mark, and the layer output is built from the mark.</div>
+<div class="eq-why-part" data-eqline="2" data-part="intuition">The gradient is copied across the rounding unchanged.</div>
+<div class="eq-why-part" data-eqline="2" data-part="mathematics"><var>\(L\)</var> is the loss, and each side says how the loss changes when its weight moves a little. Read whole, the gradient for the float weight <var>\(w\)</var> is set equal to the gradient at the rounded weight <var>\(\hat{w}\)</var>.</div>
+<div class="eq-why-part" data-eqline="2" data-part="example">If the loss pushes the rounded weight down, that push lands on the float weight, which then drifts toward the next mark down.</div>
+<div class="eq-why-part" data-eqline="3" data-part="intuition">The running range moves a little toward the new batch.</div>
+<div class="eq-why-part" data-eqline="3" data-part="mathematics"><var>\(m_{t}\)</var> is the running minimum after batch <var>\(t\)</var>, <var>\(m_{t-1}\)</var> the previous one, <var>\(c\)</var> the averaging constant and <var>\(b_{t}\)</var> the smallest activation in the batch. Read whole, the new minimum keeps most of the old one and moves a little toward the batch minimum.</div>
+<div class="eq-why-part" data-eqline="3" data-part="example">One extreme batch nudges the range instead of resetting it.</div>
+<div class="eq-legend"><span class="eq-item" data-terms="w,s,mt,mtprev"><span class="eq-sw" style="background:#2471a3"></span>blue: weight, step and range</span><span class="eq-item" data-terms="q,what,bt"><span class="eq-sw" style="background:#a04000"></span>orange: code, rounded weight, batch minimum</span><span class="eq-item" data-terms="k"><span class="eq-sw" style="background:#5d6d7e"></span>grey: grid ends</span><span class="eq-item" data-terms="L"><span class="eq-sw" style="background:#0e6b59"></span>green: loss</span><span class="eq-item" data-terms="c"><span class="eq-sw" style="background:#8e44ad"></span>purple: averaging constant</span></div>
+</div>
+  <script><!-- @include scripts/02-inline.js --></script>
+        <h3 id="trying-qat"><span class="secnum">4.3</span> Trying QAT yourself</h3>
+        <p>Move the two sliders and watch the blue decision edge, the rounded network's edge, against the grey float edge. The blue shade is where the rounded network says 5, rings mark digits it misreads, and the readout counts how many of the 120 training digits it reads correctly. The steps slider stops spread out near zero, where the edge first moves, then jump in larger steps to 200.</p>
+<style>
+  #qatTool .qat-ctl { margin: 0 0 0.6rem; }
+  #qatTool .qat-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.4em; font-size: 15px; line-height: 1.6; color: #2c3e50; }
+  #qatTool .qat-row label { font-weight: 700; }
+  #qatTool .qat-ctl input[type=range] { display: block; width: 100%; height: 30px; margin: 0 0 6px; accent-color: #2471a3; }
+  #qatSvg { width: 100%; max-width: 420px; height: auto; display: block; margin: 0 auto; }
+  #qatRead { margin: 0.5rem 0 0; text-align: center; font-size: 14px; color: #2c3e50; white-space: nowrap; }
+  @media (min-width: 900px) {
+    #qatTool .qat-ctl, #qatSvg { max-width: 340px; margin-left: auto; margin-right: auto; }
+    #qatTool .qat-row, #qatRead, #qatTool .caption { font-size: 16px; }
+  }
+</style>
+<div class="bw-demo demo" id="qatTool">
+<div class="qat-ctl">
+  <div class="qat-row"><label for="qatBits">Weight bits</label> <span class="qat-val" id="qatBitsVal">3 bits</span></div>
+  <input type="range" id="qatBits" min="2" max="8" step="1" value="3" aria-valuetext="3 bits">
+  <div class="qat-row"><label for="qatSteps">QAT steps</label> <span class="qat-val" id="qatStepsVal">0 steps</span></div>
+  <input type="range" id="qatSteps" min="0" max="17" step="1" value="0" aria-valuetext="0 QAT steps">
+  <p class="qat-note">Steps stops spread out near 0, then jump to 200.</p>
+</div>
+<!-- @include figures/05-qatsvg.svg -->
+<p id="qatRead">At 3 bits, rounded only (PTQ), 108 of 120 right</p>
+<div class="sr-only" id="qatLive" aria-live="polite">At 3 bits, rounded only (PTQ), 108 of 120 right</div>
+<p class="caption"><span class="fignum">Figure 5.</span> Rounded weights at the chosen bits, before and after QAT steps. The blue edge is the rounded network's decision edge.</p>
+</div>
+<script><!-- @include scripts/03-inline.js --></script>
+                <p>QAT fits the digits, not the float edge, so where no digits sit the blue shade can stay away from the grey line. In this one run, 2 bits goes from 90 of 120 right with no QAT steps to 118 of 120 after 200 steps, and 3 bits goes from 108 of 120 to 119 of 120. At 4 bits or more the rounded network already reads 120 of 120 before any QAT step, so there is nothing to win back. QAT matters most here when the bits are few.</p>
+                <p>Google's Gemma 3 is a family of language models, models that predict text. For its QAT checkpoints, saved copies of trained models, Google ran about 5,000 extra training steps with 4-bit rounding simulated and the unquantized model's own predictions as the targets. Perplexity measures how surprised a language model is by real text, so lower is better. After that training, quantizing to 4 bits cut the perplexity increase by 54% compared with quantizing without QAT, in Google's measurement.</p>
+                <p>Meta's Llama 3.2 1B and 3B are language models with about 1 billion and 3 billion weights, built to run on phones. Meta quantized the linear layers, the layers that multiply inputs by a weight matrix, to 4-bit groupwise weights, where each group of 32 weights shares one scale. A <a href="lora.html#lora-shrink-the-update-not-the-model">LoRA</a> adapter is a small pair of trainable matrices added beside a frozen weight matrix, so only a few numbers train. Meta kept those adapters in 16-bit float while the main model stayed frozen. The QAT with LoRA model files measure 1,127 MiB against 2,358 MiB for the 1B model in 16-bit float, and 2,529 MiB against 6,129 MiB for the 3B model, where MiB means mebibytes, a unit of file size.</p>
+   </section>

@@ -1,0 +1,84 @@
+<h2 id="matrix"><span class="secnum">3</span> The diagonal holds the true pairs</h2>
+
+  <p>CLIP trains each photo to pick its own caption out of the batch, and each caption to pick its own photo. A batch holds <var>\(N\)</var> photos and their captions. Their scores form an <var>\(N\)</var> by <var>\(N\)</var> table, rows for photos and columns for captions. The true pairs sit on the diagonal and the other <var>\(N^2 - N\)</var> pairings are wrong. Each row is <a href="crossentropy-loss.html#categorical-ce">cross entropy</a> with the true caption as the class.</p>
+
+  <div class="eq-card" id="clipLossEq">
+<div class="eq-what">Four lines carry the loss, from a score for every photo-caption pair to one number for the whole batch. Read the four lines first, then the explanation of each line in the same order.</div>
+<div class="eq-line eq-active" data-eqline="0">\(\displaystyle \htmlStyle{color:#1f6fa8}{s_{i,j}} = \frac{\htmlStyle{color:#1f618d}{I_{i}} \cdot \htmlStyle{color:#a3520f}{T_{j}}}{\htmlStyle{color:#8e44ad}{\tau}}\)</div>
+<div class="eq-line eq-active" data-eqline="1">\(\displaystyle \htmlStyle{color:#1f618d}{\ell _{i}^{\text{img}}} = -\log \frac{\htmlStyle{color:#1e8449}{\exp(s_{i,i})}}{\htmlStyle{color:#c0392b}{\sum_{j} \exp(s_{i,j})}}\)</div>
+<div class="eq-line eq-active" data-eqline="2">\(\displaystyle \htmlStyle{color:#a3520f}{\ell _{j}^{\text{txt}}} = -\log \frac{\htmlStyle{color:#1e8449}{\exp(s_{j,j})}}{\htmlStyle{color:#c0392b}{\sum_{i} \exp(s_{i,j})}}\)</div>
+<div class="eq-line eq-active" data-eqline="3">\(\displaystyle \htmlStyle{color:#a84300}{L} = \frac{1}{2N} \sum_{i=1}^{N} (\htmlStyle{color:#1f618d}{\ell _{i}^{\text{img}}} + \htmlStyle{color:#a3520f}{\ell _{i}^{\text{txt}}})\)</div>
+<div class="eq-why-part eq-active" data-eqline="0" data-part="intuition">A photo and a caption that belong together should score high, unrelated pairs should score low, and one temperature knob sets how sharp that difference feels.</div>
+<div class="eq-why-part eq-active" data-eqline="0" data-part="mathematics"><var>\(s_{i,j}\)</var> is the score of photo <var>\(i\)</var> against caption <var>\(j\)</var>. <var>\(I_i\)</var> is the image encoder&#8217;s output for photo <var>\(i\)</var>, passed through a linear projection into one shared space and scaled to length 1. <var>\(T_j\)</var> is the text encoder&#8217;s output for caption <var>\(j\)</var>, projected into the same space and scaled to length 1. The dot product &middot; multiplies matching coordinates and adds them up, so for two length-1 vectors it is a cosine between &minus;1 and 1, highest when they point the same way. The temperature <var>\(\tau\)</var> divides that cosine. Cosines alone span too narrow a range for a confident softmax, the step that turns scores into shares that add to one; a small <var>\(\tau\)</var> stretches the gaps, so the true caption can win clearly and the hardest wrong captions get most of the push. A large <var>\(\tau\)</var> flattens every share toward 1/<var>\(N\)</var>. Read whole, the line says the score of photo <var>\(i\)</var> against caption <var>\(j\)</var> is the cosine between their shared-space vectors divided by the temperature.</div>
+<div class="eq-why-part eq-active" data-eqline="0" data-part="example">Take a dog photo. Its own caption points nearly the same way and scores high, a cat caption points elsewhere and scores low, and a small temperature widens the gap between those two scores.</div>
+<div class="eq-why-part eq-active" data-eqline="1" data-part="intuition">A photo should give most of its share to its own caption and little to the rest, so the loss is small when it does and large when another caption wins.</div>
+<div class="eq-why-part eq-active" data-eqline="1" data-part="mathematics"><var>\(\ell_i^{\text{img}}\)</var> is the loss for photo <var>\(i\)</var> picking its caption, with the img mark naming the photo side. exp raises <var>\(e\)</var> (about 2.718) to each score, so every term is positive and a higher score gets an exponentially larger one. The top term, <var>\(\exp(s_{i,i})\)</var>, is the photo&#8217;s own caption. <var>\(\sum_j\)</var> adds the terms of every caption <var>\(j\)</var> in row <var>\(i\)</var>, all <var>\(N\)</var> of them. The fraction is the photo&#8217;s <strong>softmax</strong> share for its true caption, and minus its log is near 0 when that caption wins and grows as it loses. This is InfoNCE with the row&#8217;s <var>\(N\)</var> captions as the candidates. Read whole, the line says the photo-side loss is minus the log of the share its true caption won out of every caption in the batch.</div>
+<div class="eq-why-part eq-active" data-eqline="1" data-part="example">Take the dog photo in a batch with a cat caption and a car caption. When its own caption scores well above both, it takes nearly the whole share and the loss is tiny; when the cat caption scores close, that caption steals a visible part of the share and the loss grows.</div>
+<div class="eq-why-part eq-active" data-eqline="2" data-part="intuition">A caption also gets its own turn asking, so a caption that fits the wrong photo is caught even when every photo picks well.</div>
+<div class="eq-why-part eq-active" data-eqline="2" data-part="mathematics"><var>\(\ell_j^{\text{txt}}\)</var> is the loss for caption <var>\(j\)</var> picking its photo, with the txt mark naming the caption side. The top term, <var>\(\exp(s_{j,j})\)</var>, is the caption&#8217;s own photo. <var>\(\sum_i\)</var> adds the terms of every photo <var>\(i\)</var> in column <var>\(j\)</var>, all <var>\(N\)</var> of them, summing down the column instead of along a row. The fraction is the caption&#8217;s softmax share for its true photo, and minus its log is near 0 when that photo wins and grows as it loses, so a caption that scores high with the wrong photo is penalized. Read whole, the line says the caption-side loss is minus the log of the share its true photo won out of every photo in the batch.</div>
+<div class="eq-why-part eq-active" data-eqline="2" data-part="example">Take the caption about a dog. When the dog photo scores well above the cat photo and the car photo, the caption gives it nearly the whole share and the loss is tiny; when the cat photo scores higher, the share is stolen and the loss is large.</div>
+<div class="eq-why-part eq-active" data-eqline="3" data-part="intuition">Both directions count, because a photo picking the wrong caption and a caption picking the wrong photo are different mistakes, and neither side can hide behind the other.</div>
+<div class="eq-why-part eq-active" data-eqline="3" data-part="mathematics"><var>\(L\)</var> is the loss for the whole batch. <var>\(\sum_{i=1}^{N}\)</var> adds up, for each pair <var>\(i\)</var> from the first to the <var>\(N\)</var>th, the photo-side loss <var>\(\ell_i^{\text{img}}\)</var> and the caption-side loss <var>\(\ell_i^{\text{txt}}\)</var> for that pair inside the parentheses. Dividing by <var>\(2N\)</var> averages the <var>\(2N\)</var> terms, one per photo and one per caption; it is a symmetric cross entropy. Rows catch a photo that picks the wrong caption, and columns catch a caption that picks the wrong photo, so both encoders are corrected from both sides. Read whole, the line says the batch loss is the average, over every photo and every caption, of each one&#8217;s loss for picking its true partner.</div>
+<div class="eq-why-part eq-active" data-eqline="3" data-part="example">Take a batch where the cat caption wins the dog photo&#8217;s row, while the cat caption&#8217;s own column still picks the cat photo. The row term is large and the column term is small, and the average still pushes the dog photo and the cat caption apart.</div>
+</div>
+
+  <script><!-- @include scripts/03-inline.js --></script>
+  <div class="demo" id="clipGrid">
+    <div class="demo-controls cg-controls">
+      <span class="demo-btnrow cg-stages" role="group" aria-label="Stage of the CLIP loss">
+        <button type="button" class="demo-btn cg-stage" data-stage="0" aria-pressed="true">Score pairs</button>
+        <button type="button" class="demo-btn cg-stage" data-stage="1" aria-pressed="false">Rows pick</button>
+        <button type="button" class="demo-btn cg-stage" data-stage="2" aria-pressed="false">Columns pick</button>
+      </span>
+      <span class="cg-step"><label for="cgStep">Training step</label> <span id="cgStepVal">40</span><span aria-hidden="true">of 100</span>
+      <input type="range" id="cgStep" min="0" max="100" value="40" step="1" aria-label="Training step, 0 to 100" aria-valuetext="40 of 100"></span>
+    </div>
+    <!-- @include figures/04-cgsvg.svg -->
+    <p class="caption"><span class="fignum">Figure 4.</span> The diagonal holds the true pairs. In Rows pick and Columns pick, a ring marks each chosen cell, green when right and red when wrong.</p>
+    <div class="demo-stats cg-read" id="cgRead" aria-live="polite"></div>
+
+  </div>
+
+  <script><!-- @include scripts/04-inline.js --></script>
+
+
+  <h3 id="learned-temperature"><span class="secnum">3.1</span> The temperature is learned</h3>
+
+  <p>CLIP learns <var>\(\tau\)</var> as one more weight, updated by every gradient step with the encoders. It starts at 0.07, so the score multiplier 1/<var>\(\tau\)</var> starts near 14, already large enough to stretch the cosine gaps. The multiplier is capped at 100 (<var>\(\tau\)</var> = 0.01) because larger values made training unstable. <a href="kd.html#soft-predictions-what-the-teacher-really-knows">Knowledge Distillation</a> uses the same temperature in the opposite direction, raising it to soften a teacher&#8217;s output probabilities.</p>
+
+<p>The snippet defines the loss <var>\(L\)</var> as <code>clip_loss</code> and calls it on toy features. It uses PyTorch, imported as <code>torch</code>, and <code>F</code> is set to <code>torch.nn.functional</code>, which holds <code>normalize</code> and <code>cross_entropy</code>. Each toy batch holds <var>\(N\)</var> = 4 pairs, and <var>\(D\)</var> = 2 is the shared embedding width, so each feature table has shape [4, 2]. Running it prints&nbsp;0.099.</p>
+<pre class="cs" data-cs="5-12,13-16,18-27"><code class="language-python">import torch
+F = torch.nn.functional
+
+def clip_loss(img, txt, ls):
+    I = F.normalize(
+        img, dim=1)
+    T = F.normalize(
+        txt, dim=1)
+    scale = ls.exp().clamp(
+        max=100)
+    s = scale * I @ T.T
+    y = torch.arange(len(s))
+    ce = F.cross_entropy
+    row = ce(s, y)
+    col = ce(s.T, y)
+    return (row + col) / 2
+
+img = torch.tensor(
+    [[1., 0.], [0., 1.],
+     [-1., 0.], [0., -1.]])
+txt = torch.tensor(
+    [[1., .8], [.8, 1.],
+     [-1., .8], [.8, -1.]])
+ls = torch.tensor(14.3)
+ls = ls.log()
+loss = clip_loss(
+    img, txt, ls)
+print(f"loss {loss:.3f}")</code></pre>
+<ol class="cs-notes">
+  <li><span class="cs-n">1</span>Scales each photo row and caption row to length 1, then scores every photo against every caption with the capped multiplier.</li>
+  <li><span class="cs-n">2</span>Each photo picks its own caption along its row, and each caption picks its own photo down its column. The loss averages the two directions.</li>
+  <li><span class="cs-n">3</span>Calls the loss on four toy pairs whose caption rows lean toward their photo rows, and prints the loss, 0.099.</li>
+</ol>
+
+  

@@ -1,0 +1,47 @@
+<h2 id="axes"><span class="secnum">4</span> Which numbers share a mean</h2>
+
+<p>A conv layer's output is a tensor <var>\(N \times C \times H \times W\)</var>: images in the batch, channels, pixel rows and pixel columns. Picture a batch of ImageNet photos inside ResNet-50. A batch of token vectors in a transformer has the same shape, with <var>\(C\)</var> as the hidden size and one position for <var>\(H \times W\)</var>.</p>
+
+<figure class="figure mtd-fig" id="fig-gn-paper">
+<picture>
+  <source media="(max-width: 600px)" srcset="figures/papers/gn-fig2-2x2.png">
+  <img src="figures/papers/gn-fig2.png" alt="Four cubes with axes N, C and H, W; blue cells show the cells that share one mean and variance in Batch Norm, Layer Norm, Instance Norm and Group Norm" style="width:100%;height:auto;display:block;margin:0 auto;max-width:900px">
+</picture>
+<figcaption class="caption"><span class="fignum">Figure 2.</span> "The pixels in blue are normalized by the same mean and <span style="white-space:nowrap">variance, …"</span></figcaption>
+</figure>
+
+<p>Each slice is a set of index positions. The index <var>\((n, c, h, w)\)</var> names the number being normalized; a prime, as in <var>\(n'\)</var>, means "any value of this index".</p>
+
+<div class="eq-card" id="normSetEq">
+  <div class="eq-what">Each layer's slice <var>\(S\)</var> is the set of positions that share a mean with the number at <var>\((n, c, h, w)\)</var>.</div>
+  <div class="eq-line eq-active" data-eqline="0">\(\displaystyle {\htmlClass{eqt sym-slice}{\htmlStyle{color:var(--sym-slice)}{S_{\text{BN}}}} = \{(n', c, h', w')\}}\)</div>
+  <div class="eq-why eq-active" data-eqline="0">BatchNorm: the same channel, every image, every pixel. The channel index is fixed and the image index runs over the batch.</div>
+  <div class="eq-line eq-active" data-eqline="1">\(\displaystyle {\htmlClass{eqt sym-slice}{\htmlStyle{color:var(--sym-slice)}{S_{\text{LN}}}} = \{(n, c', h', w')\}}\)</div>
+  <div class="eq-why eq-active" data-eqline="1">LayerNorm: the same image, every channel and every pixel. The image is fixed, so no other example is involved.</div>
+  <div class="eq-line eq-active" data-eqline="2">\(\displaystyle {\htmlClass{eqt sym-slice}{\htmlStyle{color:var(--sym-slice)}{S_{\text{IN}}}} = \{(n, c, h', w')\}}\)</div>
+  <div class="eq-why eq-active" data-eqline="2">InstanceNorm: the same image and the same channel, every pixel.</div>
+  <div class="eq-line eq-active" data-eqline="3">\(\displaystyle {\begin{aligned}\htmlClass{eqt sym-slice}{\htmlStyle{color:var(--sym-slice)}{S_{\text{GN}}}} = \{&(n, c', h', w') : {} \\ &g(c') = g(c)\}\end{aligned}}\)</div>
+  <div class="eq-why eq-active" data-eqline="3">GroupNorm: the same image, every channel in the same group as <var>\(c\)</var>. <var>\(g(c)\)</var> is the group that channel <var>\(c\)</var> belongs to.</div>
+  <div class="eq-why eq-active eq-sum">Read the sets by which indices are fixed. Only BatchNorm lets the image index <var>\(n'\)</var> vary, so only BatchNorm needs other images in the batch.</div>
+</div>
+
+<p>The five layers in PyTorch, on one activation from a ResNet stage. Every layer returns the same shape; only the slice differs.</p>
+
+<pre class="cs" data-cs="2,3,4,5,6"><code class="language-python">x = torch.randn(8, 64, 14, 14)          # N, C, H, W: a ResNet stage's activations
+bn = nn.BatchNorm2d(64)                  # one mean per channel, over N, H, W
+ln = nn.LayerNorm([64, 14, 14])          # one mean per image, over C, H, W
+inn = nn.InstanceNorm2d(64)              # one mean per image and channel
+gn = nn.GroupNorm(8, 64)                 # one mean per image and group of channels
+rms = nn.RMSNorm([64, 14, 14])           # like LayerNorm, no mean subtracted
+for layer in (bn, ln, inn, gn, rms):
+    assert layer(x).shape == x.shape     # same shape out; only the slice differs</code></pre>
+<ol class="cs-notes">
+  <li><span class="cs-n">1</span>BatchNorm keeps one mean and variance per channel, pooled over the batch and every pixel.</li>
+  <li><span class="cs-n">2</span>LayerNorm takes the shape of the trailing dimensions it averages over.</li>
+  <li><span class="cs-n">3</span>InstanceNorm averages each channel of each image on its own.</li>
+  <li><span class="cs-n">4</span>GroupNorm's first argument is the number of groups; it must divide the channel count.</li>
+  <li><span class="cs-n">5</span><code>nn.RMSNorm</code> needs PyTorch 2.4 or later.</li>
+</ol>
+
+<hr>
+

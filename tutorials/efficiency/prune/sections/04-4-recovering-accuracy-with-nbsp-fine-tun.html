@@ -1,0 +1,40 @@
+<h2 id="getting-it-back-with-fine-tuning"><span class="secnum">4</span> Recovering accuracy with&nbsp;fine-tuning</h2>
+   <p>The fix is to let the survivors adjust. The run trains only the final classifier layer for 15 epochs with SGD, short for stochastic gradient descent, with momentum. A gradient says how the loss, the training error score, changes as each weight changes. Stochastic means each step uses one batch, a small group of training images, rather than all the data. Momentum keeps part of the previous step direction, so repeated directions build&nbsp;up.</p>
+   <p>Batch-norm statistics also refresh during those epochs. Batch norm is a layer that rescales each batch of activations, the numbers a layer outputs, to a steady range, and its running averages update because the whole model is in train mode. The recovery is therefore not the classifier's work&nbsp;alone.</p>
+   <div class="eq-card" id="pruneSgdEq">
+<div class="eq-what">Each step follows a decaying sum of past gradients instead of the latest gradient&nbsp;alone.</div>
+<div class="eq-line eq-active" data-eqline="0">\(\displaystyle \htmlStyle{color:#a04000}{v} \leftarrow \htmlStyle{color:#2c3e50}{\mu } \htmlStyle{color:#a04000}{v} + \htmlStyle{color:#0e6b59}{g}\)</div>
+<div class="eq-line eq-active" data-eqline="1">\(\displaystyle \htmlStyle{color:#0e6b59}{w} \leftarrow \htmlStyle{color:#0e6b59}{w} - \htmlStyle{color:#2c3e50}{\eta } \htmlStyle{color:#a04000}{v}\)</div>
+<figure class="eq-plot"><!-- @include figures/07-fig-7.svg --><figcaption class="caption">Invented repeating gradient. Each step adds less new&nbsp;growth.</figcaption></figure>
+<div class="eq-why-part eq-active" data-eqline="0" data-part="intuition">Momentum remembers the recent direction. Steady directions build up, noisy ones&nbsp;cancel.</div>
+<div class="eq-why-part eq-active" data-eqline="0" data-part="mathematics">Velocity <var>\(v\)</var> is the remembered direction. Momentum <var>\(\mu\)</var> is 0.9 in the run, and <var>\(g\)</var> is the new gradient. The arrow replaces velocity with the kept share plus the new&nbsp;gradient.</div>
+<div class="eq-why-part eq-active" data-eqline="0" data-part="example">At 0.9, most of the old direction survives. At 0, only the newest gradient&nbsp;counts.</div>
+<div class="eq-why-part eq-active" data-eqline="1" data-part="intuition">The weight moves downhill on the loss. Small steps let survivors shift without&nbsp;forgetting.</div>
+<div class="eq-why-part eq-active" data-eqline="1" data-part="mathematics">Weight <var>\(w\)</var> moves against velocity <var>\(v\)</var>, scaled by learning rate <var>\(\eta\)</var>, 0.001 in the run. Larger recovers faster but can overwrite learning. Zero freezes the&nbsp;layer.</div>
+<div class="eq-why-part eq-active" data-eqline="1" data-part="example">Fifteen epochs of small steps reach 92.74 percent. Cut weights stay at&nbsp;zero.</div>
+</div>
+   <p>The listing wraps that recipe as <code>fine_tune</code>. In the code, <code>fc</code> is the final classifier layer, <code>lr</code> is the learning rate, and <code>opt</code> is the optimizer, the object that updates weights. <code>train_loader</code> yields batches of STL-10 images with their true labels. <code>criterion</code> is <code>nn.CrossEntropyLoss()</code>, a loss that penalizes probability placed on wrong classes, averaged over the&nbsp;batch.</p>
+   <p>In each batch, <code>x</code> holds the images and <code>y</code> their true labels, and <code>params</code> holds the final-layer weights. Each batch clears old gradients with <code>zero_grad</code>, runs the model, scores the loss, computes gradients with <code>backward</code>, and updates the final layer with <span style="white-space:nowrap"><code>step</code>.</span> The run's settings are 15 epochs, learning rate 0.001 and momentum&nbsp;0.9.</p>
+   <pre class="cs" data-cs="1-4,5-13,14-15" aria-label="Python listing that fine-tunes the final layer for 15 epochs"><code class="language-python">def fine_tune(m, epochs, lr, mom):
+    params = m.fc.parameters()
+    opt = torch.optim.SGD(
+        params, lr, momentum=mom)
+    m.train()
+    for epoch in range(epochs):
+        for x, y in train_loader:
+            opt.zero_grad()
+            out = m(x)
+            loss = criterion(out, y)
+            loss.backward()
+            opt.step()
+    print("epochs", epochs)
+fine_tune(model, 15, 0.001, 0.9)</code></pre>
+<ol class="cs-notes">
+  <li><span class="cs-n">1</span>The optimizer holds only the final layer, at the run's learning rate and&nbsp;momentum.</li>
+  <li><span class="cs-n">2</span>Train mode also refreshes batch-norm averages while batches&nbsp;train.</li>
+  <li><span class="cs-n">3</span>The call runs 15 epochs. It prints epochs&nbsp;15.</li>
+</ol>
+   <p>After fine-tuning, test accuracy is 92.74 percent, slightly above the 92.58 percent before the cut. The surviving final-layer weights and refreshed batch-norm averages carry the&nbsp;recovery.</p>
+   
+   
+   

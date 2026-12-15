@@ -1,0 +1,84 @@
+<h2 id="task-gradients"><span class="secnum">3</span> Task gradients over the shared parameters</h2>
+
+    <p>The 2D arrows on these pages are pictures. A real task gradient has one number per shared weight, all shared layers flattened into one vector, often millions long; lengths, dot products and projections work on it as on the arrows.</p>
+
+    <figure id="tl-fig-taskgrads" class="figure tgd-fig">
+        <!-- @include figures/02-fig-2.svg -->
+        <figcaption class="caption"><span class="fignum">Figure 2.</span> <span class="fmk">1</span> task losses, <span class="fmk">2</span> one backward each, <span class="fmk">3</span> combine, <span class="fmk">4</span> write back.</figcaption>
+    </figure>
+
+    <p>Each loss is a batch mean (PyTorch&#8217;s default <code>reduction="mean"</code>), so gradients do not grow with batch size. One <code>torch.autograd.grad</code> call per task over the shared parameters returns its gradient without touching <code>.grad</code>; <code>retain_graph=True</code> keeps the graph for the next task. Every step costs <var>K</var> <a href="backpropagation.html#walkthrough">backward passes</a> and <var>K</var> copies of the shared gradient.</p>
+
+    <table class="cmp">
+        <thead><tr><th>Method</th><th>Gradients taken over</th><th>How the result reaches the weights</th></tr></thead>
+        <tbody>
+            <tr><td><a href="pcgrad.html">PCGrad</a></td><td>all shared parameters</td><td>written into the shared .grad</td></tr>
+            <tr><td><a href="gradvac.html">GradVac</a></td><td>shared parameters, per layer</td><td>written into the shared .grad</td></tr>
+            <tr><td><a href="cagrad.html">CAGrad</a></td><td>all shared parameters</td><td>written into the shared .grad</td></tr>
+            <tr><td><a href="mgda.html">MGDA</a></td><td>all shared parameters, or only the trunk&#8217;s output (MGDA-UB)</td><td>official code re-weights the losses and backpropagates again</td></tr>
+            <tr><td><a href="gradnorm.html">GradNorm</a></td><td>only the sizes, at the last shared layer</td><td>learned loss weights; the weighted loss is backpropagated</td></tr>
+            <tr><td><a href="uncertainty-weighting.html">Uncertainty Weighting</a></td><td>none</td><td>learned loss weights; one ordinary backward</td></tr>
+        </tbody>
+    </table>
+
+    <p>Writing into the shared .grad leaves each head its own plain gradient, as PCGrad does and as <a href="https://github.com/median-research-group/LibMTL">LibMTL</a>, a widely used library of these methods, writes back PCGrad and GradVac. Backpropagating weighted losses scales the heads&#8217; gradients too.</p>
+
+    <p>This step writes into .grad, with a plain sum as the combine; <code>vector_to_parameters</code> would overwrite the weights, not their gradients.</p>
+
+    <pre class="cs" data-cs="10-22,23-25,26-32,33-37,38-39,40-43,44-46"><code class="language-python">import torch
+from torch.autograd import grad
+import torch.nn.utils as nnu
+
+clip = nnu.clip_grad_norm_
+
+KEEP = dict(retain_graph=True)
+MAX_NORM = CLIP_CAP  # example clip cap
+
+def flat_grad(loss, body):
+    gs = grad(loss, body, **KEEP)
+    flat = [g.ravel() for g in gs]
+    return torch.cat(flat)  # (P,)
+
+def fill_grads(params, vec):
+    i = 0
+    for p in params:  # unflatten
+        n = p.numel()
+        part = vec[i:i + n]
+        p.grad = part.view_as(p)
+        i += n
+
+body = list(trunk.parameters())
+head_ps = list(heads.parameters())
+
+feats = trunk(x)
+losses = []
+for k in range(K):  # batch means
+    pred = heads[k](feats)
+    L = crits[k](pred, ys[k])
+    losses.append(L)
+
+rows = []
+for L in losses:  # K backwards
+    g_k = flat_grad(L, body)
+    rows.append(g_k)
+G = torch.stack(rows)  # (K, P)
+g = G.sum(dim=0)  # combine here
+
+opt.zero_grad()
+fill_grads(body, g)
+total = sum(losses)
+total.backward(inputs=head_ps)
+params = body + head_ps
+pre_clip = clip(params, MAX_NORM)
+opt.step()</code></pre>
+    <ol class="cs-notes">
+      <li><span class="cs-n">1</span><code>flat_grad</code> flattens one task&#8217;s gradient; <code>fill_grads</code> writes a flat vector back into each <code>.grad</code>.</li>
+      <li><span class="cs-n">2</span>The shared parameters and the head parameters, kept apart.</li>
+      <li><span class="cs-n">3</span>Each task loss as a batch mean, marker 1 in <a href="#tl-fig-taskgrads">Figure 2</a>.</li>
+      <li><span class="cs-n">4</span><var>K</var> backward passes give the rows of <var>G</var>, marker 2.</li>
+      <li><span class="cs-n">5</span>The combine, marker 3. A gradient method replaces this line.</li>
+      <li><span class="cs-n">6</span>Write back into the trunk, and the heads&#8217; plain gradients, marker 4.</li>
+      <li><span class="cs-n">7</span>Clip and step, marker 5.</li>
+    </ol>
+
+    

@@ -1,0 +1,30 @@
+<h2 id="a-learned-table-cannot-stretch"><span class="secnum">4</span> A learned table cannot extrapolate, and ALiBi extrapolates furthest</h2>
+  <p>
+    Every positional encoding faces one test: inputs longer than any seen in training.
+    A <strong>learned position table</strong> has one trainable vector per position. The two perform about the same on translation; the difference is extrapolation, not quality.
+  </p>
+  <p>In a learned PyTorch table, position ids go in, one learned row per position comes out, and the last call fails.</p>
+<pre class="cs" data-cs="4-5,7-8,9"><code class="language-python">import torch
+import torch.nn as nn
+
+MAX_LEN, d = 512, 64
+table = nn.Embedding(MAX_LEN, d)  # one row per position
+
+ids = torch.arange(MAX_LEN)
+print(table(ids).shape)  # (MAX_LEN, d)
+table(torch.arange(2000))  # IndexError, no row past 511</code></pre>
+<ol class="cs-notes">
+  <li><span class="cs-n">1</span>A learned table with one row per position up to 511.</li>
+  <li><span class="cs-n">2</span>Looking up all 512 positions, 0 to 511, works, since each has its own row.</li>
+  <li><span class="cs-n">3</span>Position 512 and beyond has no row and fails, which is why <a class="xref" href="#reachFig">Figure 7</a> plots no learned table at all.</li>
+</ol>
+  <p>The GPT-style model on <a href="transformer-architectures.html#decoder-only-gpt">Transformer Architectures</a> uses such a table, so its longest input is fixed when it is built.</p>
+  <p>
+    The method was tested on longer inputs than it trained on, measuring perplexity, how surprised the model is by the real next token, against sine, <a href="rope.html">RoPE</a> and the T5 bias (a learned score bias per distance bucket).
+    ALiBi's penalty extends to any length, so it keeps working past its training length.
+    
+  </p>
+  <figure class="figure mtd-fig" id="reachFig"><img src="figures/papers/press2021-fig1-left.png" alt="Perplexity against inference input length for models trained on 512 tokens: the sinusoidal, rotary and T5 bias lines rise as inputs grow, the ALiBi line stays flat and low out to about 15,000 tokens" style="display:block;width:100%;max-width:520px;height:auto;margin:0 auto" loading="lazy"><figcaption class="caption"><span class="fignum">Figure 7.</span> Perplexity against input length, trained on 512 tokens: sine, rotary and T5 bias lines rise, ALiBi stays flat.</figcaption></figure>
+
+  <p><a class="xref" href="#reachFig">Figure 7</a> shows the extrapolation test: models trained on 512 tokens are asked to read longer and longer inputs. Perplexity runs up the side and input length along the bottom, the sine, rotary and T5 bias lines rise as inputs grow past training length, and the ALiBi line stays flat and low. Take an input far past 512 tokens: the sine line has climbed steeply, while the ALiBi line still reads nearly as well as it did in training.</p>
+  

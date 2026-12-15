@@ -1,0 +1,53 @@
+<h2 id="deconvolution"><span class="secnum">6</span> Undoing a known filter</h2>
+<nav class="prereq-sec" aria-label="Builds on">
+  <p>Builds on the <a href="filters.html#response">frequency response</a> (How FIR and IIR Filters Shape Magnitude and Phase, section 4) and <a href="lti-convolution.html#convolution">convolution</a> (LTI Systems and Convolution, section 5)</p>
+</nav>
+<p>Sometimes noise is not the only damage. A lavalier microphone clipped under a shirt muffles the voice, and if that muffling was measured, the filter&#8217;s frequency response <var>\(H\)</var> is known.</p>
+<div class="eq-card" id="wConvModelEq">
+<div class="eq-what">The muffled, noisy recording.</div>
+<div class="eq-line eq-active" data-eqline="0">\(\displaystyle y = s \ast h + d\)</div>
+<div class="eq-why eq-active" data-eqline="0"><var>\(y\)</var> is the recording, <var>\(s\)</var> the clean speech, <var>\(h\)</var> the muffling filter, <var>\(\ast\)</var> convolution and <var>\(d\)</var> the noise.</div>
+<div class="eq-line eq-active" data-eqline="1">\(\displaystyle Y = H \cdot S + D\)</div>
+<div class="eq-why eq-active" data-eqline="1">In each frequency bin convolution becomes a product, so the speech <var>\(S\)</var> is scaled by <var>\(H\)</var> and the noise <var>\(D\)</var> adds. Dividing by <var>\(H\)</var> would undo the filter, except where <var>\(H\)</var> is nearly 0. Where the shirt leaves almost nothing of a band, dividing boosts that band enormously, noise included. It builds on convolution and is used by the Wiener deconvolution gain card.</div>
+</div>
+<p>The Wiener deconvolution gain <var>\(W\)</var> divides by <var>\(H\)</var> only where the voice still stands above the noise; the card after <a href="#fig-deconv">Figure 8</a> writes it out. Figure 8 shows the trade-off on four bands, from one the filter keeps whole to one it almost erases.</p>
+<figure class="figure mtd-fig" id="fig-deconv">
+<!-- @include figures/06-fig-6.svg -->
+<figcaption class="caption"><span class="fignum">Figure 8.</span> Illustrative <var>\(H\)</var>. <span class="mk" aria-label="marker 1">1</span>Where almost nothing is left, no huge boost. <span class="mk" aria-label="marker 2">2</span>That band stays erased.</figcaption>
+</figure>
+<div class="eq-card" id="wDeconvEq">
+<div class="eq-what">The Wiener deconvolution gain <var>\(W\)</var> for one bin.</div>
+<div class="eq-line eq-active" data-eqline="0">\(\displaystyle W = {\frac{H^{*} P_{S}}{\lvert H\rvert^{2} P_{S} + P_{D}}}\)</div>
+<div class="eq-why eq-active" data-eqline="0"><var>\(H^{*}\)</var> is <var>\(H\)</var> with the sign of its phase flipped, which undoes the filter&#8217;s phase shift. <var>\(P_{S}\)</var> and <var>\(P_{D}\)</var> are the speech and noise PSDs of <a href="#gain">Section 1</a>. <var>\(W\)</var> is complex, unlike the real gain <var>\(G\)</var>.</div>
+<div class="eq-line eq-active" data-eqline="1">\(\displaystyle W = {\frac{1}{H} \cdot \frac{\xi \lvert H\rvert^{2}}{\xi \lvert H\rvert^{2} + 1}}\)</div>
+<div class="eq-why eq-active" data-eqline="1">The same gain with <var>\(\xi = P_{S}/P_{D}\)</var>, the SNR of <a href="#gain">Section 1</a>, top and bottom divided by <var>\(P_{D}\)</var>: the plain inverse times a Wiener gain whose SNR is <var>\(\xi \lvert H\rvert^{2}\)</var>, the SNR left after the muffling. It is near 1 where <var>\(\xi \lvert H\rvert^{2}\)</var> is well above 1 and near 0 below, as in the almost erased band of Figure 8. With <var>\(H = 1\)</var> it is <var>\(\xi/(1 + \xi)\)</var> again.</div>
+</div>
+<div class="eq-card" id="wDeconvOutEq">
+<div class="eq-what">What comes out of one bin.</div>
+<div class="eq-line eq-active" data-eqline="0">\(\displaystyle \hat{S} = W \cdot Y\)</div>
+<div class="eq-why eq-active" data-eqline="0"><var>\(\hat{S}\)</var> estimates the clean speech; its speech part is <var>\(W H S\)</var>, so kept bands come back and erased bands stay erased. <a href="reverberation.html#why-hard">Why a room cannot be undone this way</a> is on the Reverberation and Dereverberation page.</div>
+</div>
+<figure class="demo" id="wT3">
+  <div class="c2-row"><label for="wXi3">SNR <var>\(\xi\)</var></label><input type="range" id="wXi3" min="0" max="40" step="1" value="20" aria-label="SNR xi in dB"></div>
+  <div><canvas class="c2-cv" id="wT3Cv" aria-label="The Wiener deconvolution gain against how much the filter keeps, both on log axes, with the plain inverse dashed and the turn point marked"></canvas></div>
+
+  <p class="c2-read" id="wT3Read"></p>
+<p class="caption fig-caption"><span class="fignum">Figure 9.</span> <span style="color:#1f618d;font-weight:600">Gain</span> against <var>\(\lvert H\rvert\)</var>, plain inverse dashed. <span class="mk" aria-label="marker 1">1</span>It turns where the SNR left is 1.</p>
+</figure>
+<p>Raising <var>\(\xi\)</var> lets the gain follow <var>\(1/\lvert H\rvert\)</var> further down; lowering it makes the gain turn earlier. <var>\(\xi\)</var> has no default; it is measured per recording, from <var>\(P_{S}\)</var> and <var>\(P_{D}\)</var>.</p>
+<p>This code undoes the measured muffling of the lavalier recording.</p>
+<pre class="cs" data-cs="4-6,7,8"><code class="language-python">import numpy as np
+
+# y: the lavalier recording; h: its measured muffling; xi: P_S / P_D per bin
+n = len(y) + len(h) - 1
+Y, H = np.fft.rfft(y, n), np.fft.rfft(h, n)
+W = np.conj(H) / (np.abs(H) ** 2 + 1 / xi)
+S_hat = W * Y
+s_hat = np.fft.irfft(S_hat, n)[:len(y)]</code></pre>
+<ol class="cs-notes">
+  <li><span class="cs-n">1</span>FFTs long enough that the filter does not wrap around, then the gain <var>\(W\)</var>, line 1 of the deconvolution gain card with top and bottom divided by <var>\(P_{S}\)</var>.</li>
+  <li><span class="cs-n">2</span>The estimate <var>\(\hat{S} = W \cdot Y\)</var> (the output card).</li>
+  <li><span class="cs-n">3</span>The inverse FFT, trimmed to the recording&#8217;s length.</li>
+</ol>
+<p>NumPy documents <a href="https://numpy.org/doc/stable/reference/routines.fft.html"><code>numpy.fft</code></a>.</p>
+

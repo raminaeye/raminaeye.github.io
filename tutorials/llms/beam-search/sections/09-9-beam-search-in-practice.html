@@ -1,0 +1,46 @@
+<h2 id="beam-practice"><span class="secnum">9</span> Beam search in practice</h2>
+  <p>
+    Practice has three parts here: the search written out as toy code, the same search through library settings, and what it costs to run.
+  </p>
+  <p class="code-lead">Code 1, a toy beam search. The caller supplies <span class="nw"><code>nxt</code>,</span> a stand-in function giving each next token <code>tok</code> with its log chance <span class="nw"><code>logp</code>,</span> and <span class="nw"><code>end</code>,</span> the end token. Width <code>w</code>, the beam width, defaults to two. Length power <code>a</code>, the alpha of the length rule, defaults to one, the per-token average. The caller must give at least one next token for every live reply, or that reply drops out of the pool.</p>
+<pre class="cs" data-cs="1-3,4-7,8-10,11-12"><code class="language-python">def beam(nxt, end, w=2, a=1):
+  live, done = [((), 0.)], []
+  for _ in range(20):
+    pool = [(reply+(tok,), score+logp)
+        for reply, score in live
+        for tok, logp in nxt(reply)]
+    pool.sort(key=lambda p:-p[1]); live=[]
+    for reply, score in pool[:w]:
+      dest = done if end in reply else live
+      dest.append((reply, score))
+  key = lambda p: p[1]/len(p[0])**a
+  return max(done+live, key=key)[0]</code></pre>
+<ol class="cs-notes">
+  <li><span class="cs-n">1</span><code>live</code> holds the live beams and <code>done</code> the finished replies. The search starts from one empty reply with score zero and runs at most twenty steps; the underscore counts steps and is not used. Each pair holds a reply and its summed score.</li>
+  <li><span class="cs-n">2</span><code>pool</code> extends every live reply by every next token <code>tok</code> and adds <span class="nw"><code>logp</code>,</span> its log chance, so each reply carries the sum of its token log chances. Sorting by the negated score, where <code>p</code> is one reply and score pair and the bracketed one takes its second item, the score, puts the largest score first, and sorting is stable, so exact ties keep the reply generated first.</li>
+  <li><span class="cs-n">3</span>The slice <code>pool[:w]</code> takes the first <code>w</code> replies in <code>pool</code>, the best ones after sorting, and each one goes to <span class="nw"><code>dest</code>,</span> which is <code>done</code> when the reply contains <code>end</code> and <code>live</code> otherwise, so finished replies are set aside and the rest continue. A finished reply still spends its slot at that step.</li>
+  <li><span class="cs-n">4</span><p><code>key</code> scores a pair <code>p</code> by its score, the bracketed one, divided by its reply length, the bracketed zero, raised to <span class="nw"><code>a</code>.</span> That length counts every token in the reply, the end token included, while the walkthrough lengths count words only.</p><p>With the width <code>w</code> set to one this is greedy, and raising <code>a</code> helps longer replies. The return picks the best pair from <code>done</code> plus <code>live</code> by that key and returns its reply, so if the twenty steps run out with replies still live, an unfinished live reply can be returned.</p></li>
+</ol>
+  <p class="code-lead">Code 2, the same search in Hugging Face <span class="nw"><code>generate</code>,</span> with one working set of values, as a fragment: <code>model</code> is a loaded Hugging Face model the caller supplies, <code>input_ids</code> is the prompt as token numbers, and <code>beams</code> holds the generated reply as token numbers.</p>
+<pre class="cs" data-cs="3,4,5,6,7,8"><code class="language-python">beams = model.generate(
+    input_ids,
+    num_beams=4,
+    length_penalty=1.0,
+    early_stopping=True,
+    no_repeat_ngram_size=3,
+    repetition_penalty=1.2,
+    max_new_tokens=64,
+)</code></pre>
+<ol class="cs-notes">
+  <li><span class="cs-n">1</span>Beam width four. The Hugging Face default is one, which is greedy; raising the width reaches more replies and costs more work.</li>
+  <li><span class="cs-n">2</span>Length power one, also the default: the finished score is divided by its length. Lowering it toward zero moves back to the plain sum and helps shorter replies.</li>
+  <li><span class="cs-n">3</span>The <code>early_stopping</code> setting, set to <code>True</code>, stops once as many finished replies exist as the beam width. The default is <span class="nw"><code>False</code>,</span> which searches on while a better reply still looks possible. Finished replies sit in a separate list here, so they do not spend live beam slots.</li>
+  <li><span class="cs-n">4</span>No run of three tokens may repeat. The default is zero, off; raising the size bans longer repeats only, lowering it bans shorter ones too.</li>
+  <li><span class="cs-n">5</span>Repetition penalty 1.2 pushes scores of tokens already written down before the next pick. The default is 1.0, no penalty; raising it pushes harder and can hurt tokens that should repeat.</li>
+  <li><span class="cs-n">6</span>At most 64 new tokens. There is no single library default to copy here, since the cap comes from the model&rsquo;s saved generation settings when you leave it out.</li>
+</ol>
+  <p>
+    Beam search costs about width times the work of greedy per step for one prompt, since each step runs the model on width rows instead of one and keeps width KV caches, the stored attention keys and values for each row. A batch of prompts carries one beam per prompt, so the rows and caches multiply by the number of prompts.
+  </p>
+
+  

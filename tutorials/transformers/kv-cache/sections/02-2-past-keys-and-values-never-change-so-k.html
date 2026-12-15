@@ -1,0 +1,44 @@
+<h2 id="cache"><span class="secnum">2</span> Past keys and values never change, so keep them</h2>
+  <p>
+    Under the causal mask a token never sees later tokens, so the keys and values of earlier tokens never change. Real systems store them in a <strong>KV cache</strong>.
+    Each step computes only the new token's key and value, appends them, and scores the new query against everything stored.
+    <strong>Prefill</strong> runs the prompt through in one pass to fill the cache; <strong>decode</strong> then adds one token per step.
+  </p>
+  <p>
+    Queries are not cached. A query is used once, at its own step, to score the keys; no later token ever reads an earlier query, while every later token reads every earlier key and value.
+  </p>
+  <p>
+    The cache exists once per layer. The new token still runs through every layer: in each one, its own input to that layer gives that layer's key and value, which are appended to that layer's cache, and that layer's attention reads only its own cache.
+  </p>
+  <div class="eq-card" id="kvK1">
+      <div class="eq-what">The prompt is stored and the reply has started, so the page now follows one decode step as the reply grows longer. A chat service answering thousands of long replies at once lives or dies by how that step grows.</div>
+      <div class="eq-line eq-active" data-eqline="0"><span class="eq-ln">1</span>\({\displaystyle \text{with cache: }\;4\,\htmlClass{eqt sym-d}{\htmlStyle{color:#1f618d}{d}}\,\htmlClass{eqt sym-t}{\htmlStyle{color:#9a6400}{t}}}\)</div>
+        <div class="eq-why-part eq-active" data-eqline="0" data-part="intuition">A chat model answering a long prompt writes one token at a time, and each new token only needs one fresh row of scores, not a whole new table.</div>
+        <div class="eq-why-part eq-active" data-eqline="0" data-part="mathematics">This line says with cache, 4 times \(\htmlStyle{color:#1f618d}{d}\) times \(\htmlStyle{color:#9a6400}{t}\). \(\htmlStyle{color:#1f618d}{d}\) is the model width, the number of entries in each key and value, shown in blue. \(\htmlStyle{color:#9a6400}{t}\) is the tokens so far, the number of stored keys and values, shown in amber. Each stored token takes two products, the score against the new query and the weighted sum over the stored values, and each product runs over \(\htmlStyle{color:#1f618d}{d}\) entries, one multiply and one add per entry, so the 4 counts two products times two operations. The cost grows in a straight line with \(\htmlStyle{color:#9a6400}{t}\): one more stored token adds one more score and one more weighted entry.</div>
+        <div class="eq-why-part eq-active" data-eqline="0" data-part="example">Take a reply growing past its prompt: each new word scores against every word stored so far, and the work grows by one row, not by a whole table.</div>
+      <div class="eq-line eq-active" data-eqline="1"><span class="eq-ln">2</span>\({\displaystyle \text{without cache: }\;4\,\htmlClass{eqt sym-d}{\htmlStyle{color:#1f618d}{d}}\,\htmlClass{eqt sym-t}{\htmlStyle{color:#9a6400}{t}}^{2}}\)</div>
+        <div class="eq-why-part eq-active" data-eqline="1" data-part="intuition">Without the cache the model throws the stored table away and rebuilds it from scratch at every step, even though only its last row is new.</div>
+        <div class="eq-why-part eq-active" data-eqline="1" data-part="mathematics">This line says without cache, 4 times \(\htmlStyle{color:#1f618d}{d}\) times \(\htmlStyle{color:#9a6400}{t}\) squared. \(\htmlStyle{color:#1f618d}{d}\) is the model width, shown in blue, and \(\htmlStyle{color:#9a6400}{t}\) is the tokens so far, shown in amber. The square comes from the full table: all \(\htmlStyle{color:#9a6400}{t}\) queries score against all \(\htmlStyle{color:#9a6400}{t}\) keys, so \(\htmlStyle{color:#9a6400}{t}\) rows each cost what one cached row costs, and \(\htmlStyle{color:#9a6400}{t}\) times \(\htmlStyle{color:#9a6400}{t}\) is \(\htmlStyle{color:#9a6400}{t}\) squared. The step costs \(\htmlStyle{color:#9a6400}{t}\) times the cached step. Both lines are the attention line of <a href="transformer-cost.html#attention-cost">Transformer Cost and Efficiency</a>, with one query row or with all of them. Together the two lines say one thing: the cache turns a step growing with the square of the reply into one growing in a straight line.</div>
+        <div class="eq-why-part eq-active" data-eqline="1" data-part="example">Take the same growing reply: without the cache, writing the next word rebuilds the scores of every word before it, row after row.</div>
+      <div class="eq-legend"><span class="eq-item"><span class="eq-sw" style="background:#9a6400"></span>tokens so far</span><span class="eq-item"><span class="eq-sw" style="background:#1f618d"></span>model width</span></div>
+  </div>
+<pre class="cs" data-cs="3-6,8-9,10-11"><code class="language-python">import torch
+
+B, h, T, d_k = BATCH, HEADS, SEQ_LEN, HEAD_DIM
+K = torch.randn(B, h, T, d_k)  # cache so far
+V = torch.randn(B, h, T, d_k)
+q, k, v = torch.randn(3, B, h, 1, d_k)  # the new token
+
+K = torch.cat([K, k], dim=2)
+V = torch.cat([V, v], dim=2)
+S = q @ K.transpose(-2, -1) / d_k ** 0.5  # (B, h, 1, T + 1)
+out = S.softmax(dim=-1) @ V               # (B, h, 1, d_k)</code></pre>
+<ol class="cs-notes">
+  <li><span class="cs-n">1</span>The cache so far, one key and one value per earlier token, and the new token's query, key and value.</li>
+  <li><span class="cs-n">2</span>The cache grows by one key and one value; nothing earlier is recomputed.</li>
+  <li><span class="cs-n">3</span>One query row attends over every stored key, the first line of <a class="xref" href="#kvK1">the card above</a>.</li>
+</ol>
+
+  <hr>
+
+  

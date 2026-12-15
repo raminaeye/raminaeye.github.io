@@ -1,0 +1,139 @@
+<h2 id="implementation"><span class="secnum">1</span> The block in PyTorch</h2>
+
+    <p>The block piece by piece, starting with the macaron FFN. Each half is a two-layer MLP whose residual is scaled by 0.5, so two of them add up to one full FFN.</p>
+<pre class="cs" data-cs="7-13,15-17"><code class="language-python">import torch.nn as nn
+P = 0.1  # dropout rate
+
+class FFN(nn.Module):
+    def __init__(self, d):
+        super().__init__()
+        self.net = nn.Sequential(
+            nn.LayerNorm(d),
+            nn.Linear(d, 4 * d),
+            nn.SiLU(),  # Swish
+            nn.Dropout(P),
+            nn.Linear(4 * d, d),
+            nn.Dropout(P))
+
+    def forward(self, x):
+        # half-step residual
+        return x + self.net(x) / 2</code></pre>
+<ol class="cs-notes">
+  <li><span class="cs-n">1</span>LayerNorm, expand <var>\(4\times\)</var>, Swish, dropout, project back. Swish, also called SiLU, is a smooth activation: each value is scaled by the sigmoid of itself, so large values pass through nearly unchanged while small ones shrink toward zero. <a href="dropout.html#dropout">Dropout</a> zeroes a random share <code>P</code> of values in training only; a higher rate fights overfitting, a lower one fits faster.</li>
+  <li><span class="cs-n">2</span>Half-step residual: only half the output is added.</li>
+</ol>
+
+    <p>Next, self-attention. <code>MHSA</code> wraps PyTorch's built-in <code>nn.MultiheadAttention</code> with a pre-norm and a residual. It leaves out the relative-position bonus, which is in <a href="conformer.html#mhsa">Attention with relative positions</a> (The Conformer Block). Its mask <code>m</code> is True where a key is hidden, PyTorch's convention.</p>
+<pre class="cs" data-cs="6-9,12-17"><code class="language-python">MHA = nn.MultiheadAttention
+
+class MHSA(nn.Module):
+    def __init__(self, d, n):
+        super().__init__()
+        self.ln = nn.LayerNorm(d)
+        self.attn = MHA(
+            d, n, dropout=P,
+            batch_first=True)
+
+    # m: True = key hidden
+    def forward(self, x, m=None):
+        q = self.ln(x)
+        kw = dict(attn_mask=m)
+        att = self.attn
+        o, _ = att(q, q, q, **kw)
+        return x + o</code></pre>
+<ol class="cs-notes">
+  <li><span class="cs-n">1</span>Pre-norm and PyTorch multi-head attention.</li>
+  <li><span class="cs-n">2</span>Query, key and value are all the normed frames <code>q</code>, which makes it self-attention; <code>m</code> hides masked keys, and the output is added back as a residual.</li>
+</ol>
+
+    <p>Now the convolution module, the class <code>Conv</code>, named after the Conv term of the block. Conv1d wants channels first, hence the transposes. The padding keeps the length only for an odd kernel <var>\(k\)</var>, so PyTorch ports use an odd kernel. At subsampling by 4, with 40 ms frames, a kernel 31 wide spans about a second of audio.</p>
+<pre class="cs" data-cs="7-8,9-13,14-17,19-25"><code class="language-python">class Conv(nn.Module):
+    def __init__(self, d, k):
+        super().__init__()
+        self.ln = nn.LayerNorm(d)
+        pad = (k - 1) // 2
+        self.net = nn.Sequential(
+            nn.Conv1d(d, 2*d, 1),
+            nn.GLU(dim=1),
+            # depthwise conv
+            nn.Conv1d(
+                d, d, k,
+                groups=d,
+                padding=pad),
+            nn.BatchNorm1d(d),
+            nn.SiLU(),
+            nn.Conv1d(d, d, 1),
+            nn.Dropout(P))
+
+    def forward(self, x):
+        # Conv1d wants (B, d, T)
+        h = self.ln(x)
+        h = h.transpose(1, 2)
+        h = self.net(h)
+        h = h.transpose(1, 2)
+        return x + h</code></pre>
+<ol class="cs-notes">
+  <li><span class="cs-n">1</span>Pointwise convolution to twice the width, then GLU gating back to <var>\(d\)</var>. GLU, the gated linear unit, splits the doubled width into two halves and multiplies one half by the sigmoid of the other, so one half works as a gate that decides how much of the other half gets through.</li>
+  <li><span class="cs-n">2</span>One length-<var>\(k\)</var> depthwise filter per channel, over time; <code>groups=d</code> is what keeps the channels apart.</li>
+  <li><span class="cs-n">3</span><a href="batch-normalization.html#batchnorm">BatchNorm</a>, Swish, pointwise convolution and dropout.</li>
+  <li><span class="cs-n">4</span>Transposes to channels first and back, with a residual around the module.</li>
+</ol>
+
+    <p><code>ConformerBlock</code> puts the three classes together; its <code>forward</code> runs the lines from <a href="conformer.html#conformer-block">Inside the block</a> (The Conformer Block) in order.</p>
+<pre class="cs" data-cs="4-8,11-15,17-18"><code class="language-python">class ConformerBlock(nn.Module):
+    def __init__(self, d, n, k):
+        super().__init__()
+        self.ffn1 = FFN(d)
+        self.mhsa = MHSA(d, n)
+        self.conv = Conv(d, k)
+        self.ffn2 = FFN(d)
+        self.ln = nn.LayerNorm(d)
+
+    def forward(self, x, m=None):
+        x = self.ffn1(x)
+        x = self.mhsa(x, m)
+        x = self.conv(x)
+        x = self.ffn2(x)
+        return self.ln(x)
+
+# Conformer (M) sizes, odd kernel
+blk = ConformerBlock(256, 4, KERNEL)</code></pre>
+<ol class="cs-notes">
+  <li><span class="cs-n">1</span>Two half-step feed-forwards around attention and convolution, and a final LayerNorm.</li>
+  <li><span class="cs-n">2</span>The block order is feed-forward, attention, convolution, feed-forward, norm.</li>
+  <li><span class="cs-n">3</span>One block at Conformer (M) width 256, 4 heads, with the depthwise kernel 31 wide.</li>
+</ol>
+
+
+    <hr>
+    
+
+
+
+
+
+    <p>One linear layer gives each frame a score per vocabulary item, and softmax turns those scores (logits) into probabilities. A <strong><a href="ctc-loss.html">CTC loss</a></strong> (connectionist temporal classification) then aligns them with the text without anyone marking which frame belongs to which character: it lets frames emit a blank, collapses repeats, and adds up the probability of every frame-by-frame path that collapses to the right text.</p>
+<pre class="cs" data-cs="3-6,7-10,11-14"><code class="language-python">import torch, torch.nn as nn
+B, T, V = BATCH, SEQ_LEN, VOCAB_SIZE
+enc_out = torch.randn(B, T, 256)
+head = nn.Linear(256, V)
+# (B, T, V) log-probabilities
+lp = head(enc_out).log_softmax(-1)
+# toy targets; 0 is the blank
+tgt = torch.randint(1, V, (B, TGT_LEN))
+n = torch.full((B,), T)
+tn = torch.full((B,), TGT_LEN)
+ctc = nn.CTCLoss(blank=0)
+# CTCLoss wants (T, B, V)
+lp = lp.transpose(0, 1)
+loss = ctc(lp, tgt, n, tn)</code></pre>
+<ol class="cs-notes">
+  <li><span class="cs-n">1</span>Encoder output to per-frame log-probabilities over a vocabulary of <code>V</code> tokens.</li>
+  <li><span class="cs-n">2</span>Toy targets, the input lengths <code>n</code> and the target lengths <code>tn</code>.</li>
+  <li><span class="cs-n">3</span>CTC loss, which wants time first.</li>
+</ol>
+
+
+    <hr>
+
+        

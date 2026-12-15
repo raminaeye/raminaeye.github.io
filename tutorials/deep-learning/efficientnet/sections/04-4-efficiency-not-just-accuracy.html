@@ -1,0 +1,85 @@
+<h2 id="family"><span class="secnum">4</span> Efficiency, not just accuracy</h2>
+    <p>
+        B1 is 7.6 times smaller than ResNet-152.
+    </p>
+    <p>
+        B7 matches GPipe, a system that splits a large model across several devices to train it, with about 8 times fewer weights (B7 66M against GPipe 557M).
+    </p>
+    <figure class="figure mtd-fig" id="fig-b7-gpipe"><!-- @include figures/04-fig-4.svg --><figcaption class="caption"><span class="fignum">Figure 4.</span> Weights at matched accuracy.</figcaption></figure>
+    <p>
+        torchvision stores a width and a depth multiplier per model (B1 1.0 and 1.1, B4 1.4 and 1.8, B6 1.8 and 2.6), and rounds layer counts up and channels to multiples of 8 (<a href="https://github.com/pytorch/vision/blob/main/torchvision/models/efficientnet.py">torchvision <code>efficientnet.py</code></a>).
+    </p>
+    <pre class="cs" data-cs="4-6"><code class="language-python">from torchvision.models import (
+    efficientnet_b4)
+
+# random weights, no download
+model = efficientnet_b4(
+    weights=None)
+</code></pre>
+<ol class="cs-notes">
+        <li><span class="cs-n">1</span>Builds B4 with random weights; each block is MobileNetV2&#8217;s inverted residual with SiLU and the squeeze-and-excitation step of <a href="squeeze-excitation.html">Squeeze-and-Excitation</a>, and training skips blocks at random with probability up to 0.2 (stochastic depth).</li>
+    </ol>
+    <p>
+        The block in code shows the inverted residual with three changes: SiLU in place of ReLU6, a squeeze-and-excitation gate that scores each channel and multiplies it by its score, and stochastic depth, which randomly skips the block during training.
+    </p>
+    <pre class="cs" data-cs="18-20,21-24,25-30,31-34,37-42"><code class="language-python">import torch
+import torch.nn as nn
+from functools import partial
+from torchvision.ops import (
+    StochasticDepth as SD)
+
+C2 = partial(
+    nn.Conv2d, bias=False)
+BN = nn.BatchNorm2d
+Pool = nn.AdaptiveAvgPool2d
+Seq = nn.Sequential
+
+class MBConv(nn.Module):
+    def __init__(
+            self, c, t=6,
+            p=0.2):
+        super().__init__()
+        h = c * t  # wide middle
+        self.expand = Seq(
+            C2(c, h, 1), BN(h),
+            nn.SiLU())
+        self.depthwise = Seq(
+            C2(h, h, 3, 1, 1,
+               groups=h),
+            BN(h), nn.SiLU())
+        self.se = Seq(
+            Pool(1),
+            C2(h, h // 4, 1),
+            nn.SiLU(),
+            C2(h // 4, h, 1),
+            nn.Sigmoid())
+        self.project = Seq(
+            C2(h, c, 1), BN(c))
+        self.drop = SD(
+            p, mode="row")
+
+    def forward(self, x):
+        y = self.expand(x)
+        y = self.depthwise(y)
+        y = y * self.se(y)
+        y = self.project(y)
+        # stride 1, same width:
+        # the shortcut applies
+        return x + self.drop(y)
+
+block = MBConv(32)
+x = torch.randn(2, 32, 28, 28)
+print(block(x).shape)
+# [2, 32, 28, 28]
+</code></pre>
+    <ol class="cs-notes">
+        <li><span class="cs-n">1</span>Expands with a 1&#215;1 convolution and SiLU, widening the narrow input before the depthwise step.</li>
+        <li><span class="cs-n">2</span>Filters the wide map depthwise, the cheap half of the split.</li>
+        <li><span class="cs-n">3</span>The SE call: squeeze to a quarter of the channels, score them, rescale (<a href="squeeze-excitation.html">Squeeze-and-Excitation</a>).</li>
+        <li><span class="cs-n">4</span>Projects back with no activation, then stochastic depth drops the whole branch at random with probability up to 0.2 while training.</li>
+        <li><span class="cs-n">5</span>Adds the shortcut around the branch; it applies when stride is 1 and the width is unchanged.</li>
+    </ol>
+
+    <hr>
+
+    

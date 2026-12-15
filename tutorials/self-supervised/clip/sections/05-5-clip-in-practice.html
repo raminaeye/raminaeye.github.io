@@ -1,0 +1,55 @@
+<h2 id="clip-in-practice"><span class="secnum">5</span> CLIP in practice</h2>
+
+  <p>One training step uses the <code>clip_loss</code> function defined in the temperature snippet, with a batch of 4 pairs and a shared width of 8. Small stand-ins replace the real encoders: one linear layer reads each photo, and an <code>EmbeddingBag</code>, which averages the embeddings of a caption&#8217;s tokens, reads each caption. <code>AdamW</code> is the optimizer, and <code>lr</code> is its learning rate, the step size for each update. The snippet prints the loss before the update, then takes one update step.</p>
+<pre class="cs" data-cs="4-10,11-27,28-35,36-38"><code class="language-python">import torch
+import torch.nn as nn
+
+torch.manual_seed(0)
+img_tower = nn.Linear(12, 8)
+txt_tower = nn.EmbeddingBag(
+    50, 8)
+ls = torch.tensor(14.3)
+ls = ls.log()
+ls.requires_grad_()
+params = list(
+    img_tower.parameters())
+params += list(
+    txt_tower.parameters())
+decay = [p for p in params
+         if p.ndim >= 2]
+plain = [p for p in params
+         if p.ndim &lt; 2]
+plain = plain + [ls]
+groups = [
+    {"params": decay,
+     "weight_decay": 0.2},
+    {"params": plain,
+     "weight_decay": 0.0},
+]
+opt = torch.optim.AdamW(
+    groups, lr=1e-4)
+photos = torch.randn(4, 12)
+tokens = torch.randint(
+    0, 50, (4, 6))
+img = img_tower(photos)
+txt = txt_tower(tokens)
+loss = clip_loss(
+    img, txt, ls)
+print(f"loss {loss:.3f}")
+opt.zero_grad()
+loss.backward()
+opt.step()</code></pre>
+<ol class="cs-notes">
+  <li><span class="cs-n">1</span>Builds the two stand-in encoders and the learnable log of the score multiplier, starting near 14.</li>
+  <li><span class="cs-n">2</span>Splits the weights into two optimizer groups. Matrices get weight decay 0.2, and biases and the log multiplier get weight decay 0.0, exactly as set in the groups.</li>
+  <li><span class="cs-n">3</span>Runs one batch of four photo-caption pairs through both encoders and the loss, then prints that loss.</li>
+  <li><span class="cs-n">4</span>Clears old gradients, computes new ones from the loss, and updates both encoders and the multiplier together.</li>
+</ol>
+
+  <p>At CLIP scale, fitting training in GPU memory commonly needs mixed precision (16-bit arithmetic) and <a href="backpropagation.html#autograd">gradient checkpointing</a> (recomputing activations instead of storing them). When training is split across GPUs, the photo and caption embeddings are gathered from every GPU, so each photo is scored against every caption in the full batch, not only the captions on its own GPU.</p>
+  <p>Three settings shape training. The temperature <var>\(\tau\)</var> starts at 0.07 and is then learned. Starting it higher gives a softer first guess, and starting it lower gives a sharper first guess, while training moves it either way. The multiplier 1/<var>\(\tau\)</var> is capped at 100, so <var>\(\tau\)</var> stays at 0.01 or more. The cap is a ceiling, not a dial. It changes nothing until the learned multiplier would pass it, and then it stops the multiplier at the cap value. Raising the cap moves that stop higher, so shares can grow sharper only after the multiplier passes the old stop. Lowering the cap moves the stop lower, and it holds scores softer only once the multiplier would pass that lower stop. The batch size <var>\(N\)</var> is 32,768 in the reported training. A larger batch gives each row and column more wrong captions to reject, and uses more memory. A smaller batch makes the choice easier, and at <var>\(N\)</var> = 1 there is no wrong caption to reject at&nbsp;all.</p>
+
+
+  <p><a href="non-contrastive-ssl.html">BYOL: Bootstrap Your Own Latent</a> comes next, where the negatives go away entirely.</p>
+
+  

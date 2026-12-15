@@ -1,0 +1,122 @@
+<h2 id="receptive-field"><span class="secnum">1</span> Receptive field</h2>
+    <p>
+        A neuron's <strong>receptive field</strong> (<var>\(\text{RF}\)</var>) is the patch of input pixels that can change its value; this page also calls it the window. Early layers see edges; deep layers can see whole objects, but only if the window is large enough. Two well-known image networks make the window concrete. VGG-16 is a deep stack of 3&#215;3 convolutions, 13 of them in blocks of 2, 2, 3, 3 and 3 with pooling between blocks (<a href="vgg.html">VGG: Deep Stacks of 3×3 Convolutions</a>). ResNet-50 is 16 bottleneck blocks with shortcuts, and each block&#8217;s two 1&#215;1 layers mix channels without widening the window (<a href="resnet.html">ResNet and Residual Connections</a>).
+    </p>
+    <p>
+        One rule, applied layer by layer from the input up, gives the window of any network. It tracks two numbers: <var>\(\text{RF}\)</var>, and the <strong>jump</strong> <var>\(J\)</var>, how far apart two neighboring outputs sit, in input pixels. Both start at 1. For a layer with kernel <var>\(k\)</var> and stride <var>\(s\)</var> (the dilation <var>\(d\)</var>, the spacing between a kernel's taps, is 1 in this first pass):
+    </p>
+    <div class="eq-card" id="cnnRecEq">
+            <div class="eq-what">How much each layer widens the window one output sees, applied once per layer from the input up.</div>
+            <div class="eq-line eq-active" data-eqline="0">\(\displaystyle \htmlClass{eqt}{\htmlData{k=rf}{\htmlStyle{color:#4a7880}{\text{RF}_{\text{new}}}}} = \htmlClass{eqt}{\htmlData{k=rf}{\htmlStyle{color:#4a7880}{\text{RF}_{\text{old}}}}} + \htmlClass{eqt}{\htmlData{k=g}{\htmlStyle{color:#1b7a43}{\text{growth}}}}\)</div>
+            <div class="eq-why eq-active" data-eqline="0">Each layer adds its growth to the window <var>\(\text{RF}\)</var> and never shrinks it, so the window can only widen with depth. Layers with a larger growth widen it faster.</div>
+            <div class="eq-line eq-active" data-eqline="1">\(\displaystyle \htmlClass{eqt}{\htmlData{k=g}{\htmlStyle{color:#1b7a43}{\text{growth}}}} = (\htmlStyle{color:var(--sym-kernel)}{k} - 1) \cdot \htmlStyle{color:#a04000}{d} \cdot \htmlClass{eqt}{\htmlData{k=j}{\htmlStyle{color:#7d3c98}{J_{\text{old}}}}}\)</div>
+            <div class="eq-why eq-active" data-eqline="1">A kernel's first and last taps sit <var>\(k - 1\)</var> gaps apart. Each gap skips <var>\(d\)</var> outputs of the layer below, and neighboring outputs below sit <var>\(J_{\text{old}}\)</var> input pixels apart, so the product is how many extra input pixels the kernel reaches. A 1&#215;1 kernel has no gap and adds nothing; the same kernel adds more after a stride, because <var>\(J_{\text{old}}\)</var> is larger there.</div>
+            <div class="eq-line eq-active" data-eqline="2">\(\displaystyle \htmlClass{eqt}{\htmlData{k=j}{\htmlStyle{color:#7d3c98}{J_{\text{new}}}}} = \htmlClass{eqt}{\htmlData{k=j}{\htmlStyle{color:#7d3c98}{J_{\text{old}}}}} \cdot \htmlStyle{color:#a04000}{s}\)</div>
+            <div class="eq-why eq-active" data-eqline="2">The jump <var>\(J\)</var> changes only at a stride <var>\(s\)</var>: keeping one output in <var>\(s\)</var> puts neighbors <var>\(s\)</var> times farther apart in the input. Because <var>\(J\)</var> multiplies every later growth, an early stride makes every later layer widen the window faster. Padding changes neither number; same padding only keeps the map from shrinking, so more layers can stack.</div>
+        </div>
+    <figure id="fig-rf-growth">
+        <!-- @include figures/01-fig-1.svg -->
+        <figcaption><span class="fignum">Figure 1.</span> Each stacked 3&#215;3 layer widens the window by the same step.</figcaption>
+    </figure>
+    <script><!-- @include scripts/03-inline.js --></script>
+
+    <h3 id="small-kernels"><span class="secnum">1.1</span> Stacking small kernels</h3>
+    <p>
+        Two stacked small-kernel layers reach as far as one larger-kernel layer, with fewer weights per channel pair and an extra ReLU between them.
+    </p>
+    <figure class="figure mtd-fig" id="fig-two-3x3"><!-- @include figures/02-fig-2.svg --><figcaption class="caption"><span class="fignum">Figure 2.</span> Same reach (one row shown); the stack needs fewer weights.</figcaption></figure>
+
+    <h3 id="stride-jump"><span class="secnum">1.2</span> Stride and the jump</h3>
+    <p>
+        A pool with stride 2 barely widens the window itself, but it doubles <var>\(J\)</var>, so every later layer grows twice as fast. In the first block of a typical CIFAR model (CIFAR is a set of 32×32 color photos), the layer after the pool adds twice what the same layer added before it.
+    </p>
+    <figure class="figure mtd-fig" id="fig-rf-jump"><!-- @include figures/03-fig-3.svg --><figcaption class="caption"><span class="fignum">Figure 3.</span> A CIFAR block; after the strided pool the last layer adds twice as much as before.</figcaption></figure>
+
+    <h3 id="stack-layers"><span class="secnum">1.3</span> Receptive fields of real networks</h3>
+    <p>
+        The final windows: LeNet-style about 16 pixels, VGG-16 about 212 pixels, ResNet-50 about 400 pixels. Pools and strides keep multiplying <var>\(J\)</var>, so real networks reach hundreds of pixels.
+    </p>
+    <table class="datatable">
+        <tr><th>Network</th><th>Layers that grow the window</th></tr>
+        <tr><td>LeNet-style</td><td>conv 5×5, pool 2, conv 5×5, pool 2</td></tr>
+        <tr><td>VGG-16</td><td>13 convs 3×3 in blocks of 2, 2, 3, 3, 3, a stride-2 pool after each block</td></tr>
+        <tr><td>ResNet-50</td><td>stem 7×7 stride 2, pool 3×3 stride 2, 16 blocks each with one 3×3 (stride 2 at three stage starts)</td></tr>
+    </table>
+    <p>
+        ResNet-50's window depends on where each stage puts its stride. With the stride on the 3×3, as in torchvision, the recurrence gives a smaller window than other layouts.
+    </p>
+    <div class="demo" id="archToy">
+        <div class="demo-controls">
+            <span role="group" aria-label="Architecture picker">
+                <button type="button" class="toy-btn arch-pick" data-a="lenet">LeNet-style</button>
+                <button type="button" class="toy-btn arch-pick arch-active" data-a="vgg">VGG-16</button>
+                <button type="button" class="toy-btn arch-pick" data-a="resnet">ResNet-50</button>
+            </span>
+            <button type="button" class="toy-btn" id="archPlay">Play</button>
+            <button type="button" class="toy-btn" id="archReset">Reset</button>
+            <button type="button" class="toy-btn" id="archStep">Step</button>
+        </div>
+        <div class="canvas-wrap">
+        <canvas id="archStrip" class="arch-canvas" role="img" aria-label="Receptive field window growing on a pixel strip"></canvas>
+        </div>
+        <div class="arch-dots" id="archDots" role="group" aria-label="Layer scrubber"></div>
+        <div class="arch-dotkey" id="archDotKey" hidden>faded buttons are each block&#8217;s two 1×1 layers, which leave the window unchanged</div>
+        <p class="caption"><span class="fignum">Figure 4.</span> The ▲ marks the window&#8217;s reach after each layer.</p>
+        <div class="demo-stats" id="archReadout"></div>
+    </div>
+    <script><!-- @include scripts/04-inline.js --></script>
+
+    <h3 id="bell-curve"><span class="secnum">1.4</span> Effective receptive field</h3>
+    <p>
+        The effective receptive field is the part of the window whose pixels actually move the output. Pixels near the window's center reach the neuron through many paths and edge pixels through few, so influence falls off like a bell. A rough model treats influence as a bell over the distance from the center.
+    </p>
+    <div class="eq-card" id="cnnBellEq">
+            <div class="eq-what">An illustrative bell of influence inside the receptive field.</div>
+            <div class="eq-line eq-active" data-eqline="0">\(\displaystyle \text{influence} = \exp\!\left(\frac{-\htmlClass{eqt}{\htmlData{k=d}{\htmlStyle{color:#1272d2}{r}}}^{2}}{2\htmlClass{eqt}{\htmlData{k=sig}{\htmlStyle{color:#2c3e50}{\sigma}}}^{2}}\right)\)</div>
+            <div class="eq-why eq-active" data-eqline="0">Influence is 1 at the window's center and falls toward 0 with the distance <var>\(r\)</var> from the center. Squaring <var>\(r\)</var> keeps the drop slow near the center and makes it steep further out, and the width <var>\(\sigma\)</var> (sigma) sets the scale: doubling <var>\(\sigma\)</var> lets pixels twice as far out keep the same influence.</div>
+            <div class="eq-line eq-active" data-eqline="1">\(\displaystyle \htmlClass{eqt}{\htmlData{k=sig}{\htmlStyle{color:#2c3e50}{\sigma }}} = \frac{\htmlClass{eqt}{\htmlData{k=rf}{\htmlStyle{color:#4a7880}{\text{RF}}}}}{5}\)</div>
+            <div class="eq-why eq-active" data-eqline="1">The width <var>\(\sigma\)</var> is tied to the window <var>\(\text{RF}\)</var>, so a larger window has a wider bell. One fifth is this page's choice, not a measured value: the bell shape is illustrative, and the real width depends on the network and its training. With this width the bell stays above half its peak over the middle of the window; that central part is the <strong>effective receptive field</strong>, the pixels that actually move the output.</div>
+        </div>
+
+    <h3 id="rf-window"><span class="secnum">1.5</span> Receptive field and object size</h3>
+    <p>
+        Whether a network sees an object whole comes down to one comparison: the object's width against the effective receptive field, not only against the whole receptive field. The function below makes that check for an object <code>obj</code> pixels wide, against the windows of the three networks:
+    </p>
+    <pre class="cs" data-cs="1-2,4-5,6-8"><code class="language-python"># share of RF above half peak
+def verdict(rf, obj, share):
+    # rf, obj: widths in pixels
+    if obj &lt;= share * rf:
+        return "fully seen"
+    if obj &lt;= rf:
+        return "partly seen"
+    return "not covered"
+</code></pre>
+    <ol class="cs-notes">
+        <li><span class="cs-n">1</span>The share of the receptive field inside the effective receptive field, the shaded central band where most of the weight sits.</li>
+        <li><span class="cs-n">2</span>An object inside that band is fully seen.</li>
+        <li><span class="cs-n">3</span>An object wider than the band but inside the receptive field is partly seen; a wider one is not covered.</li>
+    </ol>
+    <div class="demo" id="seeToy">
+        <div class="demo-controls">
+            <span role="group" aria-label="Network picker">
+                <button type="button" class="toy-btn see-pick" data-rf="16">LeNet-style</button>
+                <button type="button" class="toy-btn see-pick" data-rf="212">VGG-16</button>
+                <button type="button" class="toy-btn see-pick see-active" data-rf="427">ResNet-50</button>
+            </span>
+            <label class="toy-knob">Object <input type="range" id="seeObj" min="10" max="600" step="1" value="300" aria-label="Object width in pixels"> <span class="toy-val" id="seeObjVal"></span></label>
+            <button type="button" class="toy-btn" id="seePlay">Play</button>
+            <button type="button" class="toy-btn" id="seeReset">Reset</button>
+        </div>
+        <figure class="figure mtd-fig" style="margin:0.5rem 0;"><!-- @include figures/04-seesvg.svg --></figure>
+            <p class="caption"><span class="fignum">Figure 5.</span> The verdict flips as grey outgrows the band, then the window.</p>
+        <div class="demo-stats" id="seeBadge"></div>
+    </div>
+    <p>
+        Overlapping windows matter in self-supervised learning too (<a href="ssl-failure-modes.html">self-supervised learning failure modes</a>).
+    </p>
+    <script><!-- @include scripts/05-inline.js --></script>
+
+
+    <hr>
+
+    

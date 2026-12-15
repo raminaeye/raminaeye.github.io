@@ -1,0 +1,33 @@
+<h2 id="lstm-failures"><span class="secnum">9</span> What breaks and what to watch</h2>
+
+    <p>
+        Training an LSTM breaks in a few repeatable ways, and each one has a concrete watchpoint.
+    </p>
+    <p>
+        Detaching only <var>\(h\)</var> breaks truncated BPTT for an LSTM. Truncated BPTT is training on short chunks of a long sequence and carrying the state between chunks. The cell state <var>\(C\)</var> still links back to the previous chunk, whose graph that chunk's <code>loss.backward()</code> already freed, so the next backward raises PyTorch's "Trying to backward through the graph a second time" error. Detach the whole <code>(h, c)</code> state between chunks. <code>retain_graph=True</code> does not help: the loop in <a href="rnn.html#caveats">RNN Basics: Recurrence and Backpropagation Through Time</a> steps the optimizer after each chunk, so the next backward fails with an in-place modification error, and without those steps the graph, memory and time grow.
+    </p>
+    <p>
+        Between chunks, detach both states, so the next chunk starts a fresh graph.
+    </p>
+<pre class="cs" data-cs="1-6"><code class="language-python">chunk = torch.randn(2, 4, 4)
+h = torch.zeros(1, 2, 8)
+c = torch.zeros(1, 2, 8)
+out, (h, c) = lstm(chunk, (h, c))
+h, c = h.detach(), c.detach()</code></pre>
+<ol class="cs-notes">
+  <li><span class="cs-n">1</span>Runs one chunk, then detaches both states.</li>
+</ol>
+    <p>
+        Dropout sits between stacked layers or shares one mask across steps, never a fresh mask inside the recurrence; a fresh mask at every step keeps cutting the memory the cell carries forward.
+    </p>
+    <p>
+        Gradients can still explode, so clipping still applies (<a href="rnn.html#clipping-gradients">Clipping keeps the direction and caps the size</a> in RNN Basics).
+    </p>
+    <p>
+        Start the forget gate open: a positive bias is the practice, and a bias of 1 closes the gap between the LSTM and the GRU.
+    </p>
+    <p>
+        A cell with no forget action on a never-ending stream grows without bound, which is the failure of the 1997 cell.
+    </p>
+
+    

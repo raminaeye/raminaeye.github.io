@@ -1,0 +1,37 @@
+<h2 id="mixed-precision"><span class="secnum">11</span> Mixed precision</h2>
+
+    <p>Mixed precision runs most arithmetic in 16-bit floats; to stop small gradients rounding to zero, it multiplies every loss by one scale <var>s</var>. Every task carries the same <var>s</var>, so no balancer's direction changes.</p>
+
+    <p>When a scaled gradient overflows, the scaler skips the step; a balancer with its own state (GradNorm&#8217;s weights, GradVac&#8217;s targets) should update it only on steps not skipped. Any size compared with a fixed number, such as the max norm or a logged size, is first divided by <var>s</var>; <code>unscale_</code> does that for <code>.grad</code>. Below is the <a href="#task-gradients">Section 3</a> step with a <code>GradScaler</code>.</p>
+
+    <pre class="cs" data-cs="2-7,8-9,10-13,14-18"><code class="language-python">scaler = torch.amp.GradScaler()
+rows = []
+for L in losses:  # s times big
+    big = scaler.scale(L)
+    g_k = flat_grad(big, body)
+    rows.append(g_k)
+G = torch.stack(rows)
+s = scaler.get_scale()
+sizes = G.norm(dim=1) / s  # true
+opt.zero_grad()
+fill_grads(body, G.sum(dim=0))
+total = scaler.scale(sum(losses))
+total.backward(inputs=head_ps)
+scaler.unscale_(opt)  # .grad / s
+pre_clip = clip(params, MAX_NORM)
+scaler.step(opt)  # skips inf, NaN
+scaler.update()
+skipped = scaler.get_scale() &lt; s</code></pre>
+    <ol class="cs-notes">
+      <li><span class="cs-n">1</span>Task gradients of the scaled losses, each <var>s</var> times too large.</li>
+      <li><span class="cs-n">2</span>True gradient sizes, divided by <var>s</var>.</li>
+      <li><span class="cs-n">3</span>Write back and the heads&#8217; gradients, as in <a href="#task-gradients">Section 3</a>.</li>
+      <li><span class="cs-n">4</span>Unscale, clip, step, and <code>skipped</code> for steps the scaler dropped.</li>
+    </ol>
+
+    <figure id="tl-fig-amp" class="figure mtd-fig">
+        <!-- @include figures/13-fig-13.svg -->
+        <figcaption class="caption"><span class="fignum">Figure 10.</span> One shared scale leaves every direction alone; only sizes need dividing back.</figcaption>
+    </figure>
+
+    

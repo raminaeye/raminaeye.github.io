@@ -1,0 +1,35 @@
+<h2 id="in-practice"><span class="secnum">6</span> Prefill, decode and cache types</h2>
+  <p>Generation runs once over the prompt, then once per token against the cache.</p>
+<pre class="cs" data-cs="4-8,10-14"><code class="language-python">import torch
+import torch.nn.functional as F
+
+sdpa = F.scaled_dot_product_attention
+B, h, T, d_k = BATCH, HEADS, SEQ_LEN, HEAD_DIM
+q, K, V = torch.randn(3, B, h, T, d_k)  # the prompt
+prompt_out = sdpa(q, K, V, is_causal=True)
+# K and V are now the cache
+
+q_new = torch.randn(B, h, 1, d_k)
+k_new, v_new = torch.randn(2, B, h, 1, d_k)
+K = torch.cat([K, k_new], dim=2)  # cache grows by one
+V = torch.cat([V, v_new], dim=2)
+step_out = sdpa(q_new, K, V)  # no is_causal here</code></pre>
+<ol class="cs-notes">
+  <li><span class="cs-n">1</span>Prefill: the prompt in one causal call, step 1 of <a class="xref" href="#kvStep">Figure 2</a>.</li>
+  <li><span class="cs-n">2</span>One decode step: append one key and value in step 3 of <a class="xref" href="#kvStep">Figure 2</a>, repeat it in every layer in step 4, then attend from one query in step 5.</li>
+</ol>
+  <table class="when-table" aria-label="When it runs, its settings and code">
+    <caption>Table 1. When the cache runs, and what it keeps.</caption>
+    <tr><th scope="row">When</th><td>Lives through one generation; grows by one key and one value per stored head per layer per token.</td></tr>
+    <tr><th scope="row">Cache type</th><td>Hugging Face's default <code>DynamicCache</code> grows token by token; <code>cache_implementation="static"</code> preallocates the full length and works with <code>torch.compile</code>, which turns the model into faster code before it runs.</td></tr>
+    <tr><th scope="row">Cache length <var>\(T\)</var></th><td>Longer remembers more and costs more, in proportion, by the cache-size card; capped by the trained context.</td></tr>
+    <tr><th scope="row">Code</th><td><a href="https://huggingface.co/docs/transformers/en/kv_cache">Cache strategies</a> (Hugging Face), <a href="https://docs.pytorch.org/docs/2.15/generated/torch.nn.functional.scaled_dot_product_attention.html"><code>F.scaled_dot_product_attention</code></a> (PyTorch docs).</td></tr>
+  </table>
+  <p>Table 1 gathers when the cache runs, which cache to use, how long it remembers, and where the code lives. Each row reads across: the left cell names the question, and the right cell answers it for the cache. The rows run from when it lives, through the cache type and length, to the code that runs it. Take a chat that keeps a user talking for an hour: the cache-type row is the one to check first, since the two choices behave differently as the reply grows.</p>
+  <p>
+    The same reuse happens in translation: the decoder's <a href="cross-attention.html#translation">cross-attention</a> reads the encoder's keys and values, computed once.
+  </p>
+
+  <hr>
+
+  

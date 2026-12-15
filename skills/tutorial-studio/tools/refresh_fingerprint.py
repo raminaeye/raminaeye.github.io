@@ -54,13 +54,15 @@ def main():
     wp_path = os.path.join(repo, "walkthrough-player.js")
     if os.path.isfile(wp_path):
         wp = open(wp_path, encoding="utf-8").read()
-        pat = re.compile(rf"('{re.escape(slug)}'\s*:\s*\{{[^}}]*?)fingerprint:\s*'[0-9a-f]{{64}}'(,\s*contentFingerprint:\s*'[0-9a-f]{{64}}')?")
-        new_wp, n = pat.subn(rf"\1fingerprint: '{raw_sha}', contentFingerprint: '{content_sha}'", wp, count=1)
+        pat = re.compile(
+            rf'("{re.escape(slug)}\.html"\s*:\s*\{{[^\n]*?"fingerprint":\s*")[0-9a-f]{{64}}("(?:,\s*"contentFingerprint":\s*"[0-9a-f]{{64}}")?)'
+        )
+        new_wp, n = pat.subn(rf'\g<1>{raw_sha}", "contentFingerprint": "{content_sha}"', wp, count=1)
         if n:
             open(wp_path, "w", encoding="utf-8").write(new_wp)
-            print(f"Updated WALKTHROUGHS['{slug}'] in walkthrough-player.js")
+            print(f"Updated WALKTHROUGHS['{slug}.html'] in walkthrough-player.js")
         else:
-            print(f"Note: '{slug}' not found in WALKTHROUGHS registry (skipped walkthrough-player.js)")
+            print(f"Note: '{slug}.html' not found in WALKTHROUGHS registry (skipped walkthrough-player.js)")
 
     sc_path = os.path.join(repo, "podcasts", f"{slug}-walkthrough-sidecar.json")
     if os.path.isfile(sc_path):

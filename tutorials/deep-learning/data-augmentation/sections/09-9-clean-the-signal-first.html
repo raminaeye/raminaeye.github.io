@@ -1,0 +1,131 @@
+<h2 id="data-pipeline"><span class="secnum">9</span> Clean the signal first</h2>
+
+   <nav class="prereq-sec" aria-label="Builds on">
+     <span class="prereq-label">Builds on</span>
+     <a class="prereq-chip" href="filters.html#zero-phase" title="Filters, zero-phase filtering">Zero-phase filtering</a>
+     <a class="prereq-chip" href="lti-convolution.html#convolution" title="LTI Systems and Convolution">Convolution</a>
+     <a class="prereq-chip" href="psd.html#power-per-hertz" title="Power Spectral Density">Reading a spectrum</a>
+     <a class="prereq-chip" href="adc.html#adc" title="Analog-to-Digital Conversion">Sampling rate and an ADC&#8217;s range</a>
+     <a class="prereq-chip" href="cross-attention.html" title="Cross-Attention">Cross-Attention</a>
+   </nav>
+
+   <p>Wearable signals arrive noisy, drifting and sometimes missing. A model fed raw signals learns the sensor faults, then fails on a new strap or in a country with different mains power. <strong>Cleaning</strong> removes what is never the signal and runs the same way on training, validation, test and live data. Augmentation varies what could be the signal and runs on training data only. In the pipeline, cleaning comes first.</p>
+   <p>Filters run once per recording, or per window when streaming; z-score statistics are kept per channel for each person or session; the bad-channel check runs on every window, in training and live. Nothing is learned except the per-session mean and spread.</p>
+
+   <h3 id="faults"><span class="secnum">9.1</span> What each fault looks like</h3>
+   <figure class="figure mtd-fig" id="faultFig"><!-- @include figures/02-fig-2.svg --><figcaption class="caption"><span class="fignum">Figure 5.</span> Illustrative traces of five sensor faults; the hum row shows a spectrum, the others show time.</figcaption></figure>
+   <ul>
+     <li><strong>Baseline drift:</strong> sweat and electrode chemistry move the zero level slowly; a model can read the level as part of the gesture.</li>
+     <li><strong>Powerline hum:</strong> the mains wiring couples in at 60 Hz in North America and 50 Hz in Europe; a model trained in one region learns the hum and is thrown by the other.</li>
+     <li><strong>Motion artifact:</strong> the cable or strap moving on the skin adds slow, large bursts at the low end of the spectrum; they look like strong muscle activity.</li>
+     <li><strong>Saturation:</strong> the signal hits the top of the converter&#8217;s range and is clipped flat, so its shape is lost.</li>
+     <li><strong>Lost contact:</strong> an electrode lifts and the channel goes flat; a model that relied on that channel guesses.</li>
+   </ul>
+
+   <h3 id="preprocessing"><span class="secnum">9.2</span> The cleaning pipeline</h3>
+    <ul class="prose-list"><li><strong>band-pass filter:</strong> low-frequency drift and high-frequency noise, keeping one band.</li>
+<li><strong>notch filter:</strong> one narrow band, the powerline hum, leaving the frequencies around it.</li>
+<li><strong>rectify and envelope:</strong> the sign and the fast oscillation: absolute value, then a low-pass, traces how strong the signal is.</li>
+<li><strong>z-score per channel, per person or session:</strong> amplitude differences across people and sessions: subtract that recording&#8217;s average, divide by its spread.</li></ul>
+   <p>The card writes the same four steps; each line uses the line before it.</p>
+   <div class="eq-card" id="cleanEq">
+     <div class="eq-what">Filter, then take the envelope, then put every channel on the same scale.</div>
+     <div class="eq-line eq-active" data-eqline="0">\(\displaystyle {\htmlClass{eqt sym-x}{\htmlStyle{color:var(--sym-x)}{x_{\text{band}}}} = h_{\text{notch}} * h_{\text{bp}} * \htmlClass{eqt sym-x}{\htmlStyle{color:var(--sym-x)}{x}}}\)</div>
+     <div class="eq-why eq-active" data-eqline="0">The raw signal <var>\(\htmlClass{eqt sym-x}{\htmlStyle{color:var(--sym-x)}{x}}\)</var> passes through two filters. <var>\(h_{\text{bp}}\)</var> keeps one band, removing drift below it and noise above it; <var>\(h_{\text{notch}}\)</var> removes the narrow mains band. <var>\(*\)</var> is <a href="lti-convolution.html#convolution">convolution</a>, and each filter runs forward and backward so nothing shifts in time (<a href="filters.html#zero-phase">zero-phase filtering</a>).</div>
+     <div class="eq-line eq-active" data-eqline="1">\(\displaystyle {\begin{aligned}e[n] &= \sum_{k} h_{\text{lp}}[k] \\ &\quad \times \big\lvert \htmlClass{eqt sym-x}{\htmlStyle{color:var(--sym-x)}{x_{\text{band}}}}[n - k] \big\rvert\end{aligned}}\)</div>
+     <div class="eq-why eq-active" data-eqline="1">Drop the sign with the bars, then smooth with a low-pass filter whose taps are <var>\(h_{\text{lp}}\)</var>. What is left, the envelope <var>\(e\)</var>, is how strongly the muscle fires at each sample <var>\(n\)</var>.</div>
+     <div class="eq-line eq-active" data-eqline="2">\(\displaystyle {z_c[n] = \frac{e_c[n] - \htmlClass{eqt sym-mean}{\htmlStyle{color:var(--sym-mean)}{\mu_c}}}{\htmlClass{eqt sym-sigma}{\htmlStyle{color:var(--sym-sigma)}{\sigma_c}} + \epsilon}}\)</div>
+     <div class="eq-why eq-active" data-eqline="2">For each channel <var>\(c\)</var>, subtract its mean <var>\(\htmlClass{eqt sym-mean}{\htmlStyle{color:var(--sym-mean)}{\mu_c}}\)</var> and divide by its spread <var>\(\htmlClass{eqt sym-sigma}{\htmlStyle{color:var(--sym-sigma)}{\sigma_c}}\)</var>, both measured over one person&#8217;s or one session&#8217;s recording, so people with different skin contact and strap tightness look alike. <var>\(\epsilon\)</var> (epsilon), a tiny constant, keeps a flat channel from dividing by zero.</div>
+     <div class="eq-why eq-active eq-sum">So the model receives the muscle&#8217;s firing pattern on a common scale, with hum, drift and per-person level removed.</div>
+   </div>
+    <p><code>filtfilt</code> runs each filter forward and backward, so nothing shifts in time; the band-pass is 4th order, its edges fractions of the Nyquist rate <code>nyq</code>, half the sampling rate. The 20 Hz high-pass corner is the one recommended for surface EMG: low enough to keep muscle activity, high enough to cut most movement artifact and baseline noise.</p>
+<pre class="cs" data-cs="5-6,7-10,11-12"><code class="language-python">import numpy as np
+from scipy.signal import butter
+from scipy.signal import filtfilt
+from scipy.signal import iirnotch
+fs, hum = 1000, 60  # Hz
+x = np.random.randn(8, 2000)
+nyq = fs / 2
+wn = (20 / nyq, 450 / nyq)
+b, a = butter(4, wn, "bandpass")
+x_band = filtfilt(b, a, x)
+b, a = iirnotch(hum, 30, fs)
+clean = filtfilt(b, a, x_band)</code></pre>
+<ol class="cs-notes">
+  <li><span class="cs-n">1</span>Sampling rate, hum frequency and channel count.</li>
+  <li><span class="cs-n">2</span>Band-pass to the muscle band, both directions, so nothing shifts in time.</li>
+  <li><span class="cs-n">3</span>Notch out the mains hum.</li>
+</ol>
+    <p>The envelope and the per-person z-score; <var>\(z\)</var> keeps the shape [channels, time].</p>
+<pre class="cs" data-cs="2-4,6-8"><code class="language-python"># rectify, low-pass
+b, a = butter(4, 10, fs=fs)
+rect = np.abs(clean)
+env = filtfilt(b, a, rect)
+# z-score per channel
+mu = env.mean(axis=1)[:, None]
+sd = env.std(axis=1)[:, None]
+z = (env - mu) / (sd + 1e-6)</code></pre>
+<ol class="cs-notes">
+  <li><span class="cs-n">1</span>Envelope: rectify, then a slow low-pass.</li>
+  <li><span class="cs-n">2</span>Z-score per channel: subtract its mean, divide by its spread.</li>
+</ol>
+   <p>Live use changes two things. <code>filtfilt</code> needs the whole window, including samples that have not arrived yet, so a streaming device uses a causal filter that accepts a small delay (<a href="filters.html#iir">IIR filters</a>). The z-score statistics come from a short calibration segment at the start of each session. The order stays filter, then envelope, then z-score. Features are then hand-made in time and frequency, or learned by the model.</p>
+
+   <h3 id="missing-data"><span class="secnum">9.3</span> Dead channels</h3>
+   <p>Bluetooth packet loss or sweat can leave <strong>missing channels</strong>. A channel with no spread, or stuck at the top of its range for more than the threshold share of the time, gets the mean of the good channels, and a mask marking the bad channels goes to the model, so <em>it learns to ignore the missing channels</em>.</p>
+   <div class="eq-card" id="badEq">
+     <div class="eq-what">Flag a channel that is flat or stuck at the top of the range.</div>
+     <div class="eq-line eq-active" data-eqline="0">\(\displaystyle {\begin{aligned}\text{flat}_c &= \big[\htmlClass{eqt sym-sigma}{\htmlStyle{color:var(--sym-sigma)}{\sigma_c}} < \epsilon\big] \\ s_c &= \frac{1}{T}\sum_{n=1}^{T} \\ &\quad \Big[\, \big\lvert \htmlClass{eqt sym-x}{\htmlStyle{color:var(--sym-x)}{x_c}}[n] \big\rvert \ge x_{\max} \Big]\end{aligned}}\)</div>
+     <div class="eq-why eq-active" data-eqline="0">Square brackets count as one when the condition inside holds and zero otherwise. A channel is flat when its spread <var>\(\htmlClass{eqt sym-sigma}{\htmlStyle{color:var(--sym-sigma)}{\sigma_c}}\)</var> is below a tiny <var>\(\epsilon\)</var>. <var>\(s_c\)</var> is the share of the window&#8217;s <var>\(T\)</var> samples stuck at <var>\(x_{\max}\)</var>, the top of the device&#8217;s <a href="adc.html#adc">converter range</a>.</div>
+     <div class="eq-line eq-active" data-eqline="1">\(\displaystyle {\text{bad}_c = \text{flat}_c \lor \big(s_c > \theta\big)}\)</div>
+     <div class="eq-why eq-active" data-eqline="1"> <var>\(\lor\)</var> means or, so a channel is bad when it is flat or stuck for more than the threshold share <var>\(\theta\)</var> of the time. Bad channels get the good channels&#8217; mean, and the mask tells the model which ones were filled.</div>
+     <div class="eq-why eq-active eq-sum">So a dead channel is replaced by something harmless and flagged, instead of feeding the model a flat line or a clipped one.</div>
+   </div>
+    <pre class="cs" data-cs="2-3,4-7,8-10"><code class="language-python">import numpy as np
+x = np.random.randn(n_channels, n_samples)
+x[2] = 0.0  # a flat channel
+flat = x.std(axis=1) &lt; eps
+pegged = np.abs(x) &gt;= 3.0
+share = pegged.mean(axis=1)
+bad = flat | (share &gt; 0.5)
+fill = x[~bad].mean(axis=0)
+x_fill = x.copy()
+x_fill[bad] = fill</code></pre>
+<ol class="cs-notes">
+  <li><span class="cs-n">1</span>Several channels, one of them flat.</li>
+  <li><span class="cs-n">2</span>Bad if flat, or at its maximum over the threshold share of the time, flat, or stuck at the maximum over half the time.</li>
+  <li><span class="cs-n">3</span>Bad channels get the good ones&#8217; mean.</li>
+</ol>
+   <p>The check runs on every window, in training and live, with no state; the mask travels with the window.</p>
+
+   <h3 id="fusion"><span class="secnum">9.4</span> When a sensor is missing: fusion</h3>
+   <p><strong>Combining modalities</strong> lets one sensor cover for another. An encoder compresses a signal into features; a decoder predicts from them.</p>
+    <figure class="figure mtd-fig" id="regFig6"><!-- @include figures/03-fig-3.svg --><figcaption class="caption"><span class="fignum">Figure 6.</span> Fusing sensors A and B with one shared encoder, concatenation or attention.</figcaption></figure>
+    <p>A shared encoder needs the sensors aligned in time and scale; separate encoders do not. Very late fusion, one model per sensor with only the outputs joined, does not solve missing signals.</p>
+    <p>With <strong>cross-modal attention</strong> (<a href="cross-attention.html">Cross-Attention</a>), one sensor&#8217;s features query the other&#8217;s, so the model learns how much to trust each and down-weights a missing or noisy one. A gives the queries, B the keys and values; <code>fused</code> has A&#8217;s shape, <var>\(\htmlClass{eqt sym-attnw}{\htmlStyle{color:var(--sym-attnw)}{w}}\)</var> says how much each A step used each B step, and <code>off</code> marks B steps to ignore, in the default [time, batch, features] layout.</p>
+    <pre class="cs" data-cs="4-7,8-9,11"><code class="language-python">import torch
+from torch import nn
+# [time, batch, features]
+A = torch.randn(50, 16, 64)
+B = torch.randn(50, 16, 64)
+off = torch.zeros(16, 50).bool()
+off[:, 25:] = True  # B drops late
+MHA = nn.MultiheadAttention
+attn = MHA(64, num_heads=4)
+# 4th argument: the B mask
+fused, w = attn(A, B, B, off)</code></pre>
+<ol class="cs-notes">
+  <li><span class="cs-n">1</span>Features for A and B; B&#8217;s last steps missing.</li>
+  <li><span class="cs-n">2</span>Attention over several heads.</li>
+  <li><span class="cs-n">3</span>A queries B, masked steps skipped.</li>
+</ol>
+   <p>Foundation-style models such as SensorLM go further: they pretrain one sensor encoder, paired with text descriptions, on data from a very large cohort of wearers (<a href="ssl.html">Self-Supervised Learning</a>), and it then recognizes activities with no labels or only a few labeled examples.</p>
+
+   <h3 id="cleaning-failures"><span class="secnum">9.5</span> What goes wrong when cleaning</h3>
+   <p class="fail-item"><strong>Hum still visible in the spectrum.</strong> The usual cause is notch at the wrong mains frequency. Match the region&#8217;s mains, or notch both.</p>
+<p class="fail-item"><strong>Muscle activity weakened, gesture classes blur.</strong> The usual cause is high-pass corner set too high. Lower the corner toward 20 Hz.</p>
+<p class="fail-item"><strong>The filter needs future samples and cannot stream.</strong> The usual cause is <code>filtfilt</code> used live. A causal filter.</p>
+<p class="fail-item"><strong>A too-good test score, then failure on a new wearer.</strong> The usual cause is z-score statistics computed across people or on the test split. Per person, from training data only.</p>
+<p class="fail-item"><strong>NaN outputs from attention.</strong> The usual cause is every key in a row masked. An always-valid token in B.</p>
+
+   

@@ -1,0 +1,122 @@
+
+/* Tool 1: step size and when to stop. Log loss, depth-2 trees, Newton leaf steps. */
+(function () {
+  var mapCv = document.getElementById('gbMap'), curCv = document.getElementById('gbCurve');
+  var rounds = document.getElementById('gbRounds'), play = document.getElementById('gbPlay');
+  var nuBtns = Array.prototype.slice.call(document.querySelectorAll('#gbNu button'));
+  var out = document.getElementById('gbOut'), barsEl = document.getElementById('gbBars');
+  if (!mapCv || !curCv || !rounds || !play || !window.TL) return;
+  var Tr = TL.har(51, 240, 0.06), Te = TL.har(52, 300, 0.06), M = 200, NUS = [0.03, 0.1, 0.5], CELLS = 64;
+  var cache = {};
+  function loss(y, F) { var s = 0; for (var i = 0; i < y.length; i++) { var p = GBT.sig(F[i]); p = Math.min(1 - 1e-9, Math.max(1e-9, p)); s -= y[i] ? Math.log(p) : Math.log(1 - p); } return s / y.length; }
+  function accOf(y, F) { var ok = 0; for (var i = 0; i < y.length; i++) ok += ((F[i] > 0 ? 1 : 0) === y[i]) ? 1 : 0; return ok / y.length; }
+  function run(k) {
+    if (cache[k]) return cache[k];
+    var nu = NUS[k], ybar = Tr.y.reduce(function (a, b) { return a + b; }, 0) / Tr.y.length, F0 = Math.log(ybar / (1 - ybar));
+    var F = Tr.y.map(function () { return F0; }), G = Te.y.map(function () { return F0; });
+    var trees = [], trL = [loss(Tr.y, F)], teL = [loss(Te.y, G)], trA = [accOf(Tr.y, F)], teA = [accOf(Te.y, G)], Fs = [F.slice()];
+    for (var m = 0; m < M; m++) {
+      var r = [], w = [];
+      for (var i = 0; i < F.length; i++) { var p = GBT.sig(F[i]); r.push(Tr.y[i] - p); w.push(Math.max(p * (1 - p), 1e-6)); }
+      var t = GBT.fit(Tr.X, r, w, 2, 8); trees.push(t);
+      for (i = 0; i < F.length; i++) F[i] += nu * GBT.pred(t, Tr.X[i]);
+      for (i = 0; i < G.length; i++) G[i] += nu * GBT.pred(t, Te.X[i]);
+      trL.push(loss(Tr.y, F)); teL.push(loss(Te.y, G)); trA.push(accOf(Tr.y, F)); teA.push(accOf(Te.y, G)); Fs.push(F.slice());
+    }
+    var best = 0; for (m = 1; m <= M; m++) if (teL[m] < teL[best]) best = m;
+    return (cache[k] = { F0: F0, nu: nu, trees: trees, trL: trL, teL: teL, trA: trA, teA: teA, Fs: Fs, best: best });
+  }
+  var nuK = 1;
+  function drawMap(m, R) {
+    var W = 600, H = 320, ctx = TL.canvasFit(mapCv, W, H); ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H);
+    var F = TL.frame(ctx, W, H, { l: 30, r: 10, t: 10, b: 30 });
+    TL.shade(ctx, F, function (x) { var z = R.F0; for (var k = 0; k < m; k++) z += R.nu * GBT.pred(R.trees[k], x); return GBT.sig(z); }, CELLS);
+    var Fm = R.Fs[m];
+    for (var i = 0; i < Tr.X.length; i++) {
+      var p = GBT.sig(Fm[i]), bad = Tr.y[i] ? p < 0.3 : p > 0.7;
+      TL.point(ctx, F, Tr.X[i], Tr.y[i], { r: 3.8, ring: bad });
+    }
+    TL.axes(ctx, F, 'how hard the phone shakes \u2192', 'tilt \u2192');
+  }
+  function drawCurve(m, R) {
+    var c2 = TL.canvasFit(curCv, 600, 160), k = c2._k; c2.fillStyle = '#ffffff'; c2.fillRect(0, 0, 600, 160);
+    var Rr = { x0: 10 + 16 * k, x1: 600 - 70 * k, y0: 8 + 14 * k, y1: 160 - 13 * k - 12 }, hi = Math.max(R.trL[0], R.teL[0]) * 1.05, lo = Infinity;
+    R.trL.concat(R.teL).forEach(function (v) { lo = Math.min(lo, v); }); lo = Math.max(0, lo - 0.02); hi = Math.min(hi, lo + (hi - lo));
+    var xs = function (i) { return i / M; };
+    c2.save(); c2.beginPath(); c2.rect(Rr.x0 - 2, Rr.y0 - 4, Rr.x1 - Rr.x0 + 4, Rr.y1 - Rr.y0 + 6); c2.clip();
+    TL.chart(c2, Rr, [{ ys: R.trL, color: '#7f8c8d', width: 2.4 }, { ys: R.teL.map(function (v) { return Math.min(v, hi); }), color: '#148f77', width: 2.8 }], { lo: lo, hi: hi, xs: xs });
+    c2.restore();
+    function yv(v) { return Rr.y1 - (v - lo) / (hi - lo) * (Rr.y1 - Rr.y0); }
+    var yt = yv(R.trL[M]), ye = yv(Math.min(hi, R.teL[M])); if (Math.abs(yt - ye) < 16 * k) { var mid = (yt + ye) / 2; if (yt > ye) { yt = mid + 8 * k; ye = mid - 8 * k; } else { yt = mid - 8 * k; ye = mid + 8 * k; } }
+    c2.font = '700 14px sans-serif'; c2.textAlign = 'left'; c2.textBaseline = 'middle';
+    c2.fillStyle = '#475569'; c2.fillText('train', Rr.x1 + 6, yt); c2.fillStyle = '#0e6655'; c2.fillText('held-out', Rr.x1 + 6, ye);
+    var bx = Rr.x0 + xs(R.best) * (Rr.x1 - Rr.x0), by = yv(R.teL[R.best]);
+    c2.fillStyle = '#148f77'; c2.beginPath(); c2.arc(bx, by, 5.5 * Math.sqrt(k), 0, 2 * Math.PI); c2.fill();
+    c2.font = '700 13px sans-serif'; c2.textBaseline = 'top';
+    /* place the label where neither curve passes: scan the whole plot, keep a clear margin
+       around the ink (descenders and halo included), keep off the marker,
+       and take the clear spot nearest the marker */
+    var lw = c2.measureText('stop here').width, lh = 16 * k, pad = 7 * k, step = 4 * k;
+    var pw = Rr.x1 - Rr.x0;
+    function cost(x0, tp) {
+      var x1 = x0 + lw, n = 0, ia = Math.max(1, Math.floor((x0 - pad - Rr.x0) / pw * M)), ib = Math.min(M, Math.ceil((x1 + pad - Rr.x0) / pw * M) + 1);
+      [R.trL, R.teL].forEach(function (ys) { for (var i = ia; i <= ib; i++) { var ya = yv(Math.min(hi, ys[i - 1])), yb = yv(Math.min(hi, ys[i])); if (Math.max(ya, yb) > tp - pad && Math.min(ya, yb) < tp + lh + pad) n++; } });
+      return n;
+    }
+    var pick = [bx + 8 * k, Math.max(Rr.y0 - 4, by - 5 * k - lh)], best = Infinity;
+    for (var tp = Rr.y0 - 4; tp <= Rr.y1 - lh; tp += step) for (var x0 = Rr.x0 + 4; x0 + lw <= Rr.x1 - 2; x0 += step) {
+      var sc = cost(x0, tp) * 1e6;
+      if (bx > x0 - 9 * k && bx < x0 + lw + 9 * k && by > tp - 9 * k && by < tp + lh + 9 * k) sc += 1e5;
+      sc += Math.hypot(x0 + lw / 2 - bx, tp + lh / 2 - by);
+      if (sc < best) { best = sc; pick = [x0, tp]; }
+    }
+    c2.textAlign = 'left'; c2.lineJoin = 'round'; c2.strokeStyle = '#ffffff'; c2.lineWidth = 4; c2.strokeText('stop here', pick[0], pick[1]); c2.fillStyle = '#0e6655'; c2.fillText('stop here', pick[0], pick[1]);
+    var cx = Rr.x0 + xs(m) * (Rr.x1 - Rr.x0);
+    c2.strokeStyle = '#2c3e50'; c2.lineWidth = 2.5; c2.setLineDash([6, 4]); c2.beginPath(); c2.moveTo(cx, Rr.y0); c2.lineTo(cx, Rr.y1); c2.stroke(); c2.setLineDash([]);
+    c2.fillStyle = '#2c3e50'; c2.font = '600 13px sans-serif'; c2.textBaseline = 'top'; c2.textAlign = 'center';     
+    [0, 100, 200].forEach(function (v) { c2.fillText(String(v), Rr.x0 + xs(v) * (Rr.x1 - Rr.x0), Rr.y1 + 8); });
+    c2.textAlign = 'left'; c2.textBaseline = 'bottom'; c2.fillText(lo.toFixed(2), Rr.x0, Rr.y1 - 2); c2.textBaseline = 'top'; c2.fillText(hi.toFixed(2), Rr.x0, Rr.y0 + 2);
+  }
+  function draw() {
+    var R = run(nuK), m = +rounds.value;
+    drawMap(m, R); drawCurve(m, R);
+    TL.bars(barsEl, [{ label: 'train accuracy', v: R.trA[m], color: '#7f8c8d' }, { label: 'held-out accuracy', v: R.teA[m], color: '#148f77' }]);
+    document.getElementById('gbRoundsVal').textContent = String(m);
+    rounds.setAttribute('aria-valuetext', m + (m === 1 ? ' round' : ' rounds') + ' at learning rate ' + R.nu);
+    var vals = ' Learning rate ' + R.nu + ', round ' + m + ' of 0 to 200, held-out minimum at round ' + R.best +
+      '. Train log loss ' + R.trL[m].toFixed(3) + ' and held-out log loss ' + R.teL[m].toFixed(3) +
+      '. Train accuracy ' + Math.round(R.trA[m] * Tr.y.length) + ' of ' + Tr.y.length +
+      ' (' + (R.trA[m] * 100).toFixed(1) + '%), held-out accuracy ' + Math.round(R.teA[m] * Te.y.length) +
+      ' of ' + Te.y.length + ' (' + (R.teA[m] * 100).toFixed(1) + '%).';
+    var near = Math.abs(m - R.best) <= Math.max(2, Math.round(R.best * 0.08));
+    var msg;
+    if (m === 0) msg = 'Round zero: one constant guess for every window, so the whole map is one shade.';
+    else if (near) msg = 'At the held-out minimum: stop here. More rounds would fit the training windows better and new windows worse.';
+    else if (m < R.best) msg = 'Still improving: each round fixes more of the hard windows and both losses fall.';
+    else msg = 'Past the stopping point: the training loss keeps falling, but the held-out loss has turned up.';
+    out.textContent = msg + vals;
+  }
+  var timer = null;
+  function lbl() { play.textContent = timer ? 'Pause' : (+rounds.value >= M ? 'Replay' : 'Play'); }
+  function stop() { if (timer) clearInterval(timer); timer = null; lbl(); }
+  play.addEventListener('click', function () {
+    if (timer) { stop(); return; }
+    if (+rounds.value >= M || play.dataset.fresh !== '0') rounds.value = 0;
+    play.dataset.fresh = '0';
+    timer = setInterval(function () { var m = Math.min(M, +rounds.value + 2); rounds.value = m; draw(); if (m >= M) stop(); }, 105);
+    lbl();
+  });
+  rounds.addEventListener('input', function () { play.dataset.fresh = '0'; if (timer) stop(); draw(); lbl(); });
+  nuBtns.forEach(function (b, k) {
+    b.addEventListener('click', function () {
+      nuK = k; nuBtns.forEach(function (c, j) { c.setAttribute('aria-pressed', j === k); });
+      if (play.dataset.fresh !== '0') rounds.value = run(k).best;
+      draw(); lbl();
+    });
+  });
+  play.dataset.fresh = '1';
+  rounds.max = String(M);
+  rounds.value = run(1).best;
+  window.addEventListener('resize', draw);
+  draw(); lbl();
+})();

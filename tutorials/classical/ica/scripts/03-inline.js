@@ -1,0 +1,57 @@
+
+/* Figure 8: FastICA stepper. Steps from scratch/rev2_numbers.out (kurtosis form, start w = (1, 0)). */
+(function () {
+  var Z = [[1.4115, -0.0879, 0.0879, -1.4115], [-0.0879, -1.4115, 1.4115, 0.0879]], W = [[1, 0], [-0.9927, -0.1203], [0.9177, 0.3972], [-0.7721, -0.6355], [0.7497, 0.6618]], step = 0, NS = 'http://www.w3.org/2000/svg';
+  var svg = document.getElementById('faSvg'), bars = document.getElementById('faBars'), lab = document.getElementById('faAng');
+  var back = document.getElementById('faBack'), next = document.getElementById('faNext'), reset = document.getElementById('faReset');
+  var dots = Array.prototype.slice.call(document.querySelectorAll('#faDemo .ps-dot'));
+  var card = document.getElementById('eqFast');
+  if (!svg || !bars) return;
+  var C = 130, S = 90 / Math.SQRT2;
+  function el(n, a) { var e = document.createElementNS(NS, n); for (var k in a) e.setAttribute(k, a[k]); return e; }
+  function ang(w) { var a = Math.atan2(w[1], w[0]) * 180 / Math.PI; a = ((a % 180) + 180) % 180; return a; }
+  function line(a, L, cls) { var r = a * Math.PI / 180; return el('line', { x1: C - L * Math.cos(r), y1: C + L * Math.sin(r), x2: C + L * Math.cos(r), y2: C - L * Math.sin(r), 'class': cls }); }
+  function draw() {
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    svg.appendChild(el('circle', { cx: C, cy: C, r: 90, 'class': 'mtd-guide', style: 'fill:none' }));
+    svg.appendChild(line(41.44, 122, 'fa-tgt2')); svg.appendChild(line(131.44, 122, 'fa-tgt1'));
+    for (var k = 0; k < step; k++) svg.appendChild(line(ang(W[k]), 112, 'fa-old'));
+    var w = W[step], a = ang(w), done = step === 4, r = a * Math.PI / 180;
+    var ar = 30, p = 'M ' + (C + ar) + ' ' + C + ' A ' + ar + ' ' + ar + ' 0 0 0 ' + (C + ar * Math.cos(r)) + ' ' + (C - ar * Math.sin(r));
+    if (a > 0.5) svg.appendChild(el('path', { d: p, 'class': 'fa-arc' }));
+    svg.appendChild(line(a, 112, 'fa-w' + (done ? ' done' : '')));
+    var t = Math.atan2(w[1], w[0]), hx = C + 118 * Math.cos(t), hy = C - 118 * Math.sin(t), h = 11;
+    var bx = hx - h * Math.cos(t), by = hy + h * Math.sin(t);
+    svg.appendChild(el('polygon', { points: hx + ',' + hy + ' ' + (bx - 5 * Math.sin(t)) + ',' + (by - 5 * Math.cos(t)) + ' ' + (bx + 5 * Math.sin(t)) + ',' + (by + 5 * Math.cos(t)), 'class': 'fa-wh' + (done ? ' done' : '') }));
+    var dx = Math.cos(t), dy = -Math.sin(t), nx = -dy, ny = dx; if (ny > 0 || (ny === 0 && nx > 0)) { nx = -nx; ny = -ny; }
+    var tx = hx + 6 * dx + 16 * nx, ty = hy + 6 * dy + 16 * ny;
+    var wl = el('text', { x: Math.max(10, Math.min(250, tx)), y: Math.max(16, Math.min(252, ty + 5)), 'text-anchor': 'middle', style: 'font-size:15px;font-weight:700;font-style:italic' }); wl.textContent = 'w'; svg.appendChild(wl);
+    for (var i = 0; i < 4; i++) {
+      var px = C + Z[0][i] * S, py = C - Z[1][i] * S;
+      svg.appendChild(el('circle', { cx: px, cy: py, r: 6, 'class': 'ica-gdot' }));
+      var tl = el('text', { x: px + (Z[0][i] >= 0 ? 10 : -10), y: py + (Z[1][i] >= 0 ? -8 : 18), 'text-anchor': 'middle', style: 'font-size:13px' }); tl.textContent = String(i + 1); svg.appendChild(tl);
+    }
+    while (bars.firstChild) bars.removeChild(bars.firstChild);
+    bars.appendChild(el('line', { x1: 0, y1: 22, x2: 150, y2: 22, 'class': 'mtd-zero' }));
+    for (var j = 0; j < 4; j++) {
+      var y = w[0] * Z[0][j] + w[1] * Z[1][j], hgt = Math.abs(y) / 1.5 * 20;
+      bars.appendChild(el('rect', { x: 12 + j * 36, y: y >= 0 ? 22 - hgt : 22, width: 22, height: Math.max(hgt, 1), 'class': 'fa-bar' + (done ? ' done' : '') }));
+    }
+    lab.textContent = done ? 'the line sits on a source' : 'the line turns toward a source';
+    back.disabled = step === 0; reset.disabled = step === 0; next.disabled = step === 4;
+    dots.forEach(function (d) { d.classList.toggle('active', +d.getAttribute('data-s') === step); });
+    if (card) {
+      var act = { 0: true, 1: true };
+      card.querySelectorAll('.eq-line,.eq-why').forEach(function (e) { e.classList.toggle('eq-active', !!act[+e.getAttribute('data-eqline')]); });
+      card.querySelectorAll('.eq-item').forEach(function (e) {
+        var on = e.getAttribute('data-lines').split(',').some(function (n) { return act[+n]; });
+        e.classList.toggle('eq-active', on);
+      });
+    }
+  }
+  back.addEventListener('click', function () { if (step > 0) { step--; draw(); } });
+  next.addEventListener('click', function () { if (step < 4) { step++; draw(); } });
+  reset.addEventListener('click', function () { step = 0; draw(); });
+  dots.forEach(function (d) { d.addEventListener('click', function () { step = +d.getAttribute('data-s'); draw(); }); });
+  draw();
+})();

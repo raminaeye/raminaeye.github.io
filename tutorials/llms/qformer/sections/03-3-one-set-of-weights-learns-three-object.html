@@ -1,0 +1,64 @@
+<h2 id="three-masks"><span class="secnum">3</span> One set of weights learns three objectives from three masks</h2>
+  <p>
+    Stage 1 trains all three objectives at once, each with its own mask over queries and text, so the queries cannot copy the caption and must carry what it needs.
+    Contrastive (ITC) keeps queries and text apart, so each side builds its own summary to compare.
+    Matching (ITM) lets everything see everything, and a matching head, a small layer that outputs a match score, not an attention head, says matched or not.
+    Generation (ITG) lets text see the queries and earlier text, so the queries must carry what the caption needs.
+  </p>
+  <p>
+    In the contrastive score, <var>\(t\)</var> is the output of the text's first token, a <strong>summary token</strong>.
+  </p>
+  <p>
+    Three small choices make those objectives work. The generation objective starts the text with a [DEC] token, the first token signalling decoding, instead of [CLS], the summary token, so the text side knows it is writing rather than summarizing. Negatives come from the batch itself, not from BLIP's momentum queue, a stored line of recent summaries from its slow copy.
+  </p>
+  <p>
+    The matching head, the small layer outputting the match score, scores every query and averages the 32 scores into one match probability through a sigmoid, which squashes a score into a probability. Matched means that average reaches one half, the same threshold idea as BLIP.
+  </p>
+  <p>
+    The stage 1 generation loss trains the Q-Former text side to write the caption from the queries, while the stage 2 language model loss later trains the queries through a frozen language model writing the caption. Same writing idea, different writer and different place the gradient lands.
+  </p>
+  <div class="eq-card" id="caItcEq">
+    <div class="eq-what">Stage 1 trains three objectives at once, each with its own mask. The contrastive objective comes first here because it teaches the queries to pull out what the caption needs, before the other two objectives build on that.</div>
+    <div class="eq-line eq-active"><span class="eq-ln">1</span>\(\displaystyle s(I, C) = \max_{i} \operatorname{sim}(\htmlStyle{color:#1f618d}{z_{i}}, \htmlStyle{color:#2c3e50}{t})\)</div>
+    <div class="eq-why-part eq-active" data-eqline="0" data-part="intuition">One image and one caption either go together or they do not, and the score says how well they fit. The Contrastive mask in <a class="xref" href="#maskSwitch">the figure</a> keeps the two sides apart, so each builds its own summary.</div>
+    <div class="eq-why-part eq-active" data-eqline="0" data-part="mathematics">\(s(I, C)\) is the score for one image \(I\) and one caption \(C\). \(\operatorname{sim}\) compares one query output \(\htmlStyle{color:#1f618d}{z_{i}}\) with the caption summary \(\htmlStyle{color:#2c3e50}{t}\), both projected, passed through a small learned layer into a shared space, and normalized to length 1, then dotted, so the score is their cosine. Max over \(i\) keeps the best of the 32 instead of an average, so one query that found the caption's subject is enough. Training raises this score for matched pairs and lowers it for the other captions in the batch, the <a href="contrastive-learning.html#infonce">InfoNCE</a> loss. BLIP compares one image vector with one text vector (<a href="blip.html#blip">BLIP, the section</a>).</div>
+    <div class="eq-why-part eq-active" data-eqline="0" data-part="example">Take the toy image and a caption about the cat: the query that found the cat scores highest, so the pair scores as high as that one query.</div>
+  </div>
+  <p>The generation mask for the queries and text tokens.</p>
+<pre class="cs" data-cs="3-6,7-8,9-10"><code class="language-python">import torch
+
+N_Q, N_TXT = 32, 12  # queries, caption tokens
+pos = torch.arange(N_Q + N_TXT)
+is_query = pos &lt; N_Q
+row_q, col_q = is_query[:, None], is_query[None, :]
+past = pos[None, :] &lt;= pos[:, None]  # column &lt;= row
+text_sees = col_q | past
+allowed = (row_q &amp; col_q) | (~row_q &amp; text_sees)
+print(allowed.shape)  # (N_Q + N_TXT, N_Q + N_TXT)</code></pre>
+<ol class="cs-notes" style="list-style:none">
+  <li><span class="cs-n">1</span>Which positions are queries, the first ones.</li>
+  <li><span class="cs-n">2</span>Text may see every query and earlier text, the causal part of the generation mask.</li>
+  <li><span class="cs-n">3</span>Query rows see only queries, so the queries never read the caption they help generate.</li>
+</ol>
+  <p>One mask per objective decides who sees whom.</p>
+  <div class="demo" id="maskSwitch">
+    <div class="ms-ctl"><span class="ms-ctl-lab">Mask for the objective</span>
+    <div class="demo-buttons" role="group" aria-label="Mask for the objective">
+      <button type="button" data-mode="contrast" class="active" aria-pressed="true">Contrastive</button>
+      <button type="button" data-mode="gen" aria-pressed="false">Generation</button>
+      <button type="button" data-mode="match" aria-pressed="false">Matching</button>
+    </div></div>
+    <div class="ms-stage">
+      <!-- @include figures/06-fig-6.svg -->
+      <!-- @include figures/07-fig-7.svg -->
+    </div>
+    <p class="caption">Rows look and columns are seen; blue cells are allowed.</p>
+    <p class="demo-stats" id="msReadout" aria-live="polite"></p>
+  </div>
+  <p>
+    <a class="xref" href="#maskSwitch">the figure</a> shows one mask per objective, as a grid and as arrows on the block. Rows look and columns are seen, so a blue cell means that row may look at that column; the arrows say the same thing on the block, pointing to the side that receives. In Generation mode, the text rows gain the query columns, and the arrow from queries to text lights up, because the text receives.
+  </p>
+
+
+  <hr>
+

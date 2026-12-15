@@ -1,0 +1,78 @@
+<h2 id="linear-probe"><span class="secnum">4</span> A linear probe measures what a frozen encoder&nbsp;learned</h2>
+
+  <p>A <strong>linear probe</strong> freezes the encoder (its weights stop changing) and trains one linear layer on top to predict labels.</p>
+
+  <div class="eq-card" id="sslProbeEq">
+<div class="eq-what">The probe turns an image into class probabilities through the frozen encoder and one linear layer; only that layer is trained, by <a href="crossentropy-loss.html">cross entropy</a> on the&nbsp;labels.</div>
+<div class="eq-line eq-active" data-eqline="0">\(\displaystyle \htmlStyle{color:#8e44ad}{h} = \htmlStyle{color:#616a6b}{f}(\htmlStyle{color:#2c3e50}{x})\)</div>
+<div class="eq-why eq-active" data-eqline="0">The frozen encoder <var>\(f\)</var> turns one labeled image <var>\(x\)</var> into its embedding <var>\(h\)</var>, the one pretraining learned. Because <var>\(f\)</var> never changes, <var>\(h\)</var> is the same every time the image comes back, so the probe sees exactly what pretraining produced and nothing more.</div>
+<div class="eq-line eq-active" data-eqline="1">\(\displaystyle \htmlStyle{color:#1f618d}{\hat{y}} = \operatorname{softmax}(\htmlStyle{color:#196f3d}{W}\htmlStyle{color:#8e44ad}{h} + \htmlStyle{color:#a3520f}{b})\)</div>
+<div class="eq-why eq-active" data-eqline="1">Each class gets one score. The weight matrix <var>\(W\)</var> holds one row per class, and a score is that row&#8217;s weighted sum of the numbers in <var>\(h\)</var>. The bias <var>\(b\)</var> adds one offset per class. Softmax turns the scores into probabilities <var>\(\hat{y}\)</var> (y-hat) that add up to 1, and only <var>\(W\)</var> and <var>\(b\)</var> train. The score is linear in <var>\(h\)</var>, so each class boundary is a straight cut through the embedding space. A high probe score therefore means the frozen encoder already put the classes on separable sides; a deeper head could do some of the sorting itself and hide how good the features&nbsp;are.</div>
+<div class="eq-line eq-active" data-eqline="2">\(\displaystyle \htmlStyle{color:#c0392b}{L} = -\frac{1}{N} \sum_{n} \log \htmlStyle{color:#1f618d}{\hat{y}}_{n}[y_{n}]\)</div>
+<div class="eq-why eq-active" data-eqline="2">The cross entropy <var>\(L\)</var> is the loss the probe trains on. For each of the <var>\(N\)</var> labeled images, <var>\(\hat{y}_{n}[y_{n}]\)</var> is the probability the probe gives that image&#8217;s true label <var>\(y_{n}\)</var>; \(\sum\) adds up minus the log of that probability over the images, and \(\frac{1}{N}\) takes the average. A confident right answer (probability near 1) adds almost 0 and a confident wrong one adds a lot, so <var>\(L\)</var> is low when the probe puts high probability on the true labels. Training lowers it by <a href="gradient-descent.html">gradient descent</a>: each step moves <var>\(W\)</var> and <var>\(b\)</var> a short way against the gradient, the direction in which <var>\(L\)</var> rises fastest, and the step size (<code>lr</code> in the code below) sets how far.</div>
+</div>
+<p>The probe trains once, after pretraining, on labeled data, by stochastic gradient descent (SGD), gradient descent on one batch at a time. In the code, <code>d</code> is the embedding size, <code>k</code> the number of classes, <code>in_dim</code> the input size and <code>lr</code> the step&nbsp;size.</p>
+<pre class="cs" data-cs="7-11,13-14,15-17,18-20,21-23"><code class="language-python">def run(d, k, in_dim, lr,
+        batch, epochs):
+    import torch
+    import torch.nn as nn
+    import torch.nn.functional as F
+
+    f = nn.Linear(in_dim, d)
+    f.requires_grad_(False)
+    probe = nn.Linear(d, k)
+    opt = torch.optim.SGD(
+        probe.parameters(), lr=lr)
+
+    x = torch.randn(batch, in_dim)
+    y = torch.randint(0, k, (batch,))
+    for epoch in range(epochs):
+        with torch.no_grad():
+            h = f(x)  # [batch, d]
+        scores = probe(h)
+        loss = F.cross_entropy(
+            scores, y)
+        opt.zero_grad()
+        loss.backward()
+        opt.step()</code></pre>
+<ol class="cs-notes">
+  <li><span class="cs-n">1</span>Frozen encoder <var>\(f\)</var> and the probe layer holding <var>\(W\)</var> and <var>\(b\)</var>, with SGD set to update the probe parameters&nbsp;only.</li>
+  <li><span class="cs-n">2</span>The toy labeled batch, images <var>\(x\)</var> and labels <var>\(y\)</var> drawn at random, standing in for labeled&nbsp;photos.</li>
+  <li><span class="cs-n">3</span>Embeddings <var>\(h\)</var> computed with no gradient, so the frozen encoder never&nbsp;changes.</li>
+  <li><span class="cs-n">4</span>Scores <var>\(W h + b\)</var> scored by cross entropy against <var>\(y\)</var>; <code>F.cross_entropy</code> applies the softmax itself, so the code passes raw&nbsp;scores.</li>
+  <li><span class="cs-n">5</span>One gradient descent step of size <code>lr</code> updates <var>\(W\)</var> and <var>\(b\)</var>&nbsp;only.</li>
+</ol>
+
+  <p><strong>Fine-tuning</strong> trains every weight on the same cross entropy, so the gradient also reaches <var>\(f\)</var> and every embedding <var>\(h\)</var> moves. Here it starts from the probe&#8217;s trained layer after its 300 steps, with a smaller step size, since a big step knocks the pretrained features off. It can beat a probe because classes the frozen encoder left mixed cannot be split by a straight line, while fine-tuning moves the embeddings until one can. A probe is still the right choice for measuring what the frozen features already hold, and it costs little; <a href="masked-image-modeling.html">masked image modeling</a> is the case where the gap between the two is large.</p>
+
+  <span id="fig-5"></span>
+  <div class="demo" id="probeVsTune">
+    <div class="demo-controls pvt-ctl">
+      <div class="demo-buttons" role="group" aria-label="What trains">
+        <button type="button" data-mode="probe" class="active" aria-pressed="true">Linear probe</button>
+        <button type="button" data-mode="tune" aria-pressed="false">Fine-tune</button>
+      </div>
+      <div class="pvt-row">
+        <label for="pvtStep">Training steps</label>
+        <input type="range" id="pvtStep" min="0" max="15" step="1" value="15" autocomplete="off" aria-valuetext="300 steps, 5 on the wrong side">
+      </div>
+    </div>
+    <div class="canvas-wrap">
+      <canvas id="pvtCanvas" width="300" height="440" role="img" aria-label="Linear probe after 300 steps. The points stay where the frozen encoder put them and 5 are on the wrong side of the line."></canvas>
+    </div>
+    <div class="viz-legend pvt-key" id="pvtKey">
+      <span class="pvt-ki"><!-- @include figures/05-fig-5.svg --><span>= cat</span><!-- @include figures/06-fig-6.svg --><span>= dog</span></span>
+      <span class="pvt-ki"><!-- @include figures/07-fig-7.svg -->= wrong side</span>
+      <span class="pvt-ki"><span class="pvmk" aria-label="marker 1">1</span><!-- @include figures/08-fig-8.svg --><span>line from <var style="color:#196f3d">\(W\)</var>, <var style="color:#a3520f">\(b\)</var></span></span>
+      <span class="pvt-ki"><!-- @include figures/09-fig-9.svg --><span>axes = the numbers in <var style="color:#8e44ad">\(h\)</var></span></span>
+    </div>
+    <p class="demo-stats" id="pvtStats">300 steps, 5 on the wrong side</p>
+    <span class="pvt-live" id="pvtLive" aria-live="polite"></span>
+    <p class="caption" id="pvtCaption"><span class="fignum">Figure 5.</span> <span class="pvmk" aria-label="marker 1">1</span> Probes only move the line; <span class="pvmk" aria-label="marker 2">2</span> fine-tuning moves <var style="color:#8e44ad">\(h\)</var>, starting from the probe layer after its 300 steps, so its 0 steps already show the probe&#8217;s end&nbsp;line.</p>
+</div>
+
+  <script><!-- @include scripts/04-inline.js --></script>
+
+
+  <span id="the-payoff-74-3-with-zero-labels"></span>
+  

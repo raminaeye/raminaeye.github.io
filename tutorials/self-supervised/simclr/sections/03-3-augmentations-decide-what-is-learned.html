@@ -1,0 +1,76 @@
+<h2 id="augmentations"><span class="secnum">3</span> Augmentations decide what is learned</h2>
+
+  <p>SimCLR edits every view with a random <strong>crop</strong>, <strong>color distortion</strong> and <strong>blur</strong>. Crops of one photo share the same mix of colors, so with crops alone the network matches <strong>color histograms</strong> (how often each color appears) and ignores shapes. Adding color distortion blocks that shortcut. Two other edits appear in the chart: an <strong>edge filter</strong> keeps only the outlines in the picture and drops the flat color inside them, and <strong>cutout</strong> blanks out one square patch of the picture.</p>
+
+  <figure class="figure mtd-fig" id="fig-2"><!-- @include figures/01-fig-1.svg --><figcaption class="caption"><span class="fignum">Figure 2.</span> Every image is cropped and resized first. One view then gets an extra crop and the named edit, and the other view gets nothing more; the dashed line is the extra crop on its own. Adding color distortion helps most, because it blocks the color-histogram shortcut, while color with no extra crop is weak on its own (Chen et al., 2020).</figcaption></figure>
+
+<p>The snippet builds SimCLR&#8217;s edit pipeline with torchvision, the PyTorch image library, importing PyTorch as&nbsp;<code>torch</code> and its transforms as&nbsp;<code>T</code>. Each run draws fresh random edits for the two&nbsp;views.</p>
+<pre class="cs" data-cs="7-12,13-26,27-37"><code class="language-python">def run(crop, strength,
+        blur_k, photo):
+    import torch
+    from torchvision import (
+        transforms as T)
+
+    jit = 0.8 * strength
+    hue = 0.2 * strength
+    color = T.ColorJitter(
+        jit, jit, jit, hue)
+    blur = T.GaussianBlur(
+        blur_k)
+    augment = T.Compose([
+      T.RandomResizedCrop(
+        crop),
+      T.RandomHorizontalFlip(
+        ),
+      T.RandomApply(
+        [color], p=0.8),
+      T.RandomGrayscale(
+        p=0.2),
+      T.RandomApply(
+        [blur], p=0.5),
+      T.ToTensor(),
+    ])
+    img = T.ToPILImage()(
+        torch.rand(
+            3, photo, photo))
+    view1 = augment(img)
+    view2 = augment(img)
+    return view1, view2
+
+v1, v2 = run(32, 1.0, 3, 64)
+print(v1.shape)
+print(v2.shape)
+# torch.Size([3, 32, 32])
+# torch.Size([3, 32, 32])</code></pre>
+<ol class="cs-notes">
+  <li><span class="cs-n">1</span>Edit settings for crop size, color strength and blur size. The chances match the SimCLR recipe: color jitter with chance 0.8, grayscale with chance 0.2 and blur with chance 0.5. Raising color strength from an eighth to full raised SimCLR probe accuracy from 59.6% to 63.2% and lowered a supervised model from 77.0% to 75.7%, because strong edits force the network to match content instead of pixels (Chen et al., 2020).</li>
+  <li><span class="cs-n">2</span>The SimCLR edits in order: crop, flip, color, gray, then blur, applied fresh on every call.</li>
+  <li><span class="cs-n">3</span>Two calls on one photo give a positive pair, and the printed shapes show both views at the crop size.</li>
+</ol>
+
+  <p>Weak edits teach little, because matching pixels is enough. Strong edits force the model to match content, <em>until the crops share no scene and the two views no longer show the same thing</em>. <a href="data-augmentation.html#augmentation">Label-preserving edits</a> also fight overfitting, because the model cannot memorize one exact pixel pattern.</p>
+
+  <div class="demo" id="augDemo">
+    <div class="demo-controls">
+      <label for="augS">Augmentation strength <span id="augSVal">30</span> percent, weak to strong</label>
+      <input type="range" id="augS" min="0" max="100" value="30" step="1" aria-valuetext="30 percent, useful">
+      <span class="demo-btnrow"><button type="button" class="demo-btn demo-btn-play" id="augPlay">Play</button><button type="button" class="demo-btn" id="augReset">Reset</button></span>
+    </div>
+    <div class="canvas-wrap aug-row">
+      <div class="aug-cell"><canvas id="augOrig" role="img" aria-label="Original picture with two crop boxes"></canvas><div class="aug-lab">image, two crops</div></div>
+      <div class="aug-cell"><canvas id="augV1" role="img" aria-label="View 1 after its edits"></canvas><div class="aug-lab" style="color:#b9570f">view 1</div></div>
+      <div class="aug-cell"><canvas id="augV2" role="img" aria-label="View 2 after its edits"></canvas><div class="aug-lab" style="color:#1f618d">view 2</div></div>
+    </div>
+    <div class="aug-bars">
+      <div class="aug-bar-row"><span class="aug-bar-name" id="augPixVal">pixels agree</span><span class="aug-track"><span class="aug-fill" id="augPixBar" style="background:#7f8c8d"></span></span></div>
+      <div class="aug-bar-row"><span class="aug-bar-name" id="augOvVal">scene shared</span><span class="aug-track"><span class="aug-fill" id="augOvBar" style="background:#148f77"></span></span></div>
+    </div>
+    <p class="caption" id="fig-3"><span class="fignum">Figure 3.</span> A toy picture drawn for this page, not paper data: both bars are measured on the toy views shown. Pixels agree falls fast, to 27.7% at strength 30 and 0% at 55. Scene shared falls more slowly, to 75.9% at strength 30, 53% at 55 and 10.2% at&nbsp;100. Strength here is a percent of the strongest toy edit, so 100 is the toy maximum; it is not the paper color strength, which runs from an eighth to full, and the snippet calls that full strength&nbsp;1.0.</p>
+    <div class="demo-stats" id="augStats"></div>
+    <div class="visually-hidden" id="augLive" aria-live="polite"></div>
+
+  </div>
+
+  <script><!-- @include scripts/05-inline.js --></script>
+
+  

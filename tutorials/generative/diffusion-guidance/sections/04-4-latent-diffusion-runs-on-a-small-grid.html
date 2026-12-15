@@ -1,0 +1,34 @@
+<h2 id="latent"><span class="secnum">4</span> Latent diffusion runs on a small grid</h2>
+  <nav class="prereq-sec" aria-label="Builds on">
+  <p>Builds on <a href="masked-image-modeling.html#asymmetric-encoder">an encoder and decoder</a> (Masked Image Modeling, section&nbsp;4), <a href="gans.html#minimax">the adversarial loss</a> (Generative Adversarial Networks (GANs), section&nbsp;3), <a href="diffusion-training.html#loss">the noise-prediction loss</a> (Training a Diffusion Model: Predicting the Noise, section&nbsp;1) and <a href="kl-divergence.html#ce-equals-h-plus-kl">the Kullback-Leibler (KL) divergence</a> (KL Divergence, section&nbsp;2)</p>
+</nav>
+
+  <p>Diffusion on 512x512 pixels spends most of its calls on detail the eye barely sees. Latent diffusion splits the job in two stages. First train an autoencoder, a network that compresses an image into a small latent grid and rebuilds the image from that grid, and freeze it. Then train diffusion on those latents, the compressed grids. The encoder runs once per training image and the decoder once per generated image.</p>
+
+  <figure id="fig-6" class="figure mtd-fig"><!-- @include figures/06-fig-6.svg -->
+<figcaption class="caption"><span class="fignum">Figure 6.</span> Diffusion runs on a much smaller grid; the decoder paints the detail.</figcaption></figure>
+
+  <figure id="fig-7" class="figure mtd-fig"><!-- @include figures/07-fig-7.svg -->
+<figcaption class="caption"><span class="fignum">Figure 7.</span> The latent holds 16,384 values against the image&#8217;s 786,432, which is 48 times&nbsp;fewer.</figcaption></figure>
+
+  <div class="eq-card" id="dgEqRatio">
+<div class="eq-what">The idea is that diffusion pays for every value it denoises, so shrinking the grid shrinks every&nbsp;step.</div>
+<div class="eq-line eq-active" data-eqline="0">\(\displaystyle \text{ratio} = \frac{H\cdot W\cdot 3}{\frac{H}{f}\cdot \frac{W}{f}\cdot c}\)</div>
+<div class="eq-why eq-active" data-eqline="0">Read in words, <var>\(H\)</var> and <var>\(W\)</var> are the image height and width and 3 is its colour channels, so the top counts image values. The encoder shrinks each side by the downsampling factor <var>\(f\)</var> and gives each latent cell <var>\(c\)</var> channels, so the bottom counts latent values and the ratio is how many times fewer values diffusion&nbsp;handles.</div>
+<div class="eq-what eq-link">For Stable Diffusion v1, <var>\(f = 8\)</var> because 512 divided by 64 is 8, and <var>\(c = 4\)</var>. The image holds 786,432 values and the latent 16,384, so the ratio is 48. At 256 the counts are 196,608 and 4,096, and the ratio is still&nbsp;48.</div>
+</div>
+
+  <figure id="fig-8" class="figure mtd-fig"><!-- @include figures/08-fig-8.svg -->
+<figcaption class="caption"><span class="fignum">Figure 8.</span> The loss is the squared noise-guess gap: 0.34 squared, about 0.12 for this value.</figcaption></figure>
+
+  <div class="eq-card" id="dgEqLdm">
+<div class="eq-what">The idea is to keep the same noise-guessing training, but on the small latent grid and with the prompt read in.</div>
+<div class="eq-line eq-active" data-eqline="0">\(\displaystyle L_{\text{LDM}} = \mathbb{E}_{\mathcal{E}(x), y, \varepsilon , t}\)</div>
+<div class="eq-line eq-cont eq-active" data-eqline="0">\(\displaystyle \|\varepsilon - \varepsilon _{\theta }(z_{t}, t, \tau _{\theta }(y))\|^{2}\)</div>
+<div class="eq-why eq-active" data-eqline="0">Read in words, <var>\(L_{\text{LDM}}\)</var> is the loss of the latent diffusion model, LDM for short, <var>\(\mathcal{E}\)</var> is the frozen encoder, <var>\(z_{t}\)</var> is its latent <var>\(\mathcal{E}(x)\)</var> noised to step <var>\(t\)</var>, and <var>\(\tau _{\theta }\)</var> is the text encoder turning the prompt <var>\(y\)</var> into tokens, its subscript <var>\(\theta \)</var> naming that encoder&#8217;s own weights, a different <var>\(\theta \)</var> from the denoiser&#8217;s in <var>\(\varepsilon _{\theta }\)</var>. The squared norm <var>\(\|\varepsilon - \varepsilon _{\theta }(z_{t}, t, \tau _{\theta }(y))\|^{2}\)</var> adds the squared gap over every latent value, and the double-struck <var>\(\mathbb{E}\)</var> averages over images, prompts, noise and steps.</div>
+<div class="eq-what eq-link">For one latent value with true noise 0.80 and a guess of 0.46, the gap is 0.34 and its square is about 0.12, averaged with every other value in the 64 by 64 by 4 grid. It is the noise-prediction loss with <var>\(z\)</var> in place of the&nbsp;pixels.</div>
+</div>
+
+  <p>That autoencoder is trained with a loss on the features of a pretrained network, one already trained on another task, the adversarial loss (<a href="gans.html#minimax">GANs, section&nbsp;3</a>) of a patch discriminator, a judge that scores each small patch of the image as real or fake, and a small KL term. Stable Diffusion&#8217;s autoencoder is a variational autoencoder (VAE; Kingma and Welling, 2014), a network that compresses an image into a small latent and rebuilds it from that latent, with a very small KL weight. Stable Diffusion v1 multiplies the latent by 0.18215 to bring its spread near&nbsp;1.</p>
+
+  

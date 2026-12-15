@@ -1,0 +1,53 @@
+<h2 id="dreamer"><span class="secnum">3</span> World Models and Dreamer</h2>
+    <nav class="prereq-sec" aria-label="Builds on"><p>Builds on <a href="rl-policy-gradients.html#actor-critic">actor-critic methods</a></p></nav>
+
+    <a id="model-error"></a>
+    <p>Take a game the agent plays only from the screen. In VizDoom, the agent sees the game through the character&#8217;s own eyes, walls and monsters ahead on the screen, and it turns, moves and shoots. Its controller trained wholly inside the dream, the imagined game inside the learned model, and then ran for real.</p>
+
+    <p><strong>World Models</strong> learn a compact model of the game from what the agent sees, then train a small controller, the part that picks the moves, inside that model and run it for real. The model is built in three parts. First a vision model compresses each frame the agent sees into a short list of numbers. Then a memory model learns to predict the next compressed frame from the last one and the move taken, so the whole game can be replayed inside those numbers. Then the controller is trained by evolution inside that learned model: many random weight changes are tried, and the best are kept. The controller can practice inside the model without touching the real game: real steps are slow and costly, imagined ones are cheap. Making the model&#8217;s predictions more random kept the controller from exploiting the model&#8217;s errors, since random predictions make the fake shortcuts in the model unreliable.</p>
+
+    <figure id="rmbWMFig" class="figure mtd-fig"><!-- @include figures/07-fig-7.svg --><figcaption class="caption">World Models in three parts: the vision model squeezes each frame into numbers, the memory model predicts the next numbers, and the controller practices inside the dream.</figcaption></figure>
+
+    <p>The game never leaves the model: the controller learns on imagined frames, not real ones. <br/> The diagram shows the three parts in order. The vision model squeezes each frame the agent sees into a short list of numbers, the memory model predicts the next list from the last one and the move taken, and the controller picks its moves from those numbers, feeding each move back into the memory model so the game replays inside the numbers. <br/> Take VizDoom: the controller plays whole games inside the dream, turning, moving and shooting at imagined monsters, and only then runs for real.</p>
+
+    <p>An agent that counts only the reward inside a fixed window of imagined steps becomes shortsighted. <strong>Dreamer</strong> fixes that by learning a compact hidden-state model from replayed experience and training its actor and critic on imagined runs inside it; the actor picks the moves, and the critic estimates the reward past the window, so the actor still aims for rewards that come later. It builds on the <a href="#rmbWMFig">World Models</a> idea: learn a compact model from what the agent sees, then train inside that model instead of in the real game. The return it uses is the return taught in <a href="rl.html">RL Basics</a>, cut after a window of steps and finished by the critic.</p>
+
+    <p>Dreamer&#8217;s walker, a simulated walker rewarded for walking speed, practices inside its own model of the body, a few steps at a time (<a class="xref" href="#rmbDreamFig">Figure 6</a>).</p>
+    <figure id="rmbDreamFig" class="figure mtd-fig"><!-- @include figures/08-fig-8.svg --><figcaption class="caption"><span class="fignum">Figure 6.</span> A walker imagining a few steps (toy), then the critic counts the rest.</figcaption></figure>
+      <p>A short imagined run alone is worth little, but a critic that guesses the rest makes it worth aiming at. <br/> <a class="xref" href="#rmbDreamFig">Figure 6</a> shows a short imagined run and what the critic adds to it. The first two steps earn no reward and the third pays, each step's reward counting a little less than the one before, and the red critic box stands in for every reward past the window. <br/> Take the walker's run: the first steps earn nothing while it gets up to speed, the third pays when it reaches walking speed, and the critic's value covers everything after the window, so the return is much more than the rewards alone.</p>
+    <p>The reward comes when it reaches walking speed; <var>\(\gamma\)</var> is the discount.</p>
+
+    <div class="eq-card" id="rmDreamEq">
+        <div class="eq-what">Equation 4. Dreamer trains its actor and critic on runs imagined inside the model, so it needs a return it can compute from imagined rewards alone.</div>
+        <div class="eq-line eq-active" data-eqline="0"><span class="eq-ln">1</span>\(\displaystyle \htmlStyle{color:#2471a3}{\text{return}} = \htmlStyle{color:#7d6608}{r_{0}} +\,\gamma \,\htmlStyle{color:#7d6608}{r_{1}}\)</div>
+        <div class="eq-line eq-active" data-eqline="0"><span class="eq-ln">1</span>\(\displaystyle +\,\dots \,+\,\gamma ^{H-1}\,\htmlStyle{color:#7d6608}{r_{H-1}} +\,\gamma ^{H}\,\htmlStyle{color:#c0392b}{v(s_{H})}\)</div>
+        <div class="eq-why-part eq-active" data-eqline="0" data-part="intuition">An imagined run is worth the rewards it earns, with later ones counting a little less.</div>
+        <div class="eq-why-part eq-active" data-eqline="0" data-part="mathematics">\( \htmlClass{eqt}{\htmlStyle{color:#2471a3}{\text{return}}} \) is the imagined return, the value of the walker's imagined run. The equals sign sets it to the rewards the model imagines for the walker: \( \htmlClass{eqt}{\htmlStyle{color:#7d6608}{r_{0}}} \) is the reward at the first imagined step, and \( \gamma \) times \( \htmlClass{eqt}{\htmlStyle{color:#7d6608}{r_{1}}} \) is the reward at the second step times the discount \( \gamma \), so a reward one step later counts a little less. The plus adds the two rewards together. So this row says: the return starts with the first two imagined rewards.</div>
+        <div class="eq-why-part eq-active" data-eqline="0" data-part="example">Take the walker's first imagined step: it earns no reward yet, so the return starts at zero and waits on the later steps.</div>
+        <div class="eq-why-part eq-active" data-eqline="0" data-part="intuition">The dots carry the same pattern forward, and the critic stands in for everything past the window.</div>
+        <div class="eq-why-part eq-active" data-eqline="0" data-part="mathematics">The dots mean the pattern keeps going: each later reward \( r_k \) the walker earns is multiplied by \( \gamma \) to the \( k \), the discount raised to one more power for every step further ahead, up to \( \gamma \) to the \( H-1 \) times \( \htmlClass{eqt}{\htmlStyle{color:#7d6608}{r_{H-1}}} \), the last reward inside the window of \( H \) steps. The final plus adds \( \gamma \) to the \( H \) times \( \htmlClass{eqt}{\htmlStyle{color:#c0392b}{v(s_{H})}} \), the critic's guess for the walker's state at the end of the window, discounted \( H \) times: it stands in for every reward past the window, so the return is much more than it would be without the critic. So the whole equation says this: the return, cut after \( H \) steps and finished by the critic.</div>
+        <div class="eq-why-part eq-active" data-eqline="0" data-part="example">Take the last imagined step: its reward counts the least, yet the return comes out much more than the rewards alone.</div>
+        <div class="eq-why eq-active" data-eqline="0">Take the walker's imagined run inside the model. The first imagined steps earn nothing while the walker is still getting up to speed, then a later step pays when it reaches walking speed, so the actor learns from a short imagined run instead of a whole real one.</div>
+    </div>
+
+    <div class="demo" id="rmDream">
+      <p>A short window leans on the critic's guess for most of the return, while a long window earns most of it from real rewards, so the window's length sets how much the critic matters. <br/> The walker earns 0 at step 1, 0 at step 2 and 1 at step 3, then nothing after; the critic guesses 2 for the state at the window's end, and the discount is 0.95. <br/> Try the window length. Slide the window longer and watch the critic's share shrink.</p>
+      <div class="demo-controls">
+        <label for="rmyH">window length <var>H</var>: <span id="rmyHv">3</span></label>
+        <input type="range" id="rmyH" min="1" max="8" step="1" value="3" aria-valuetext="3 steps">
+      </div>
+      <!-- @include figures/09-rmydreamsvg.svg -->
+      <p class="rmy-out" id="rmyDreamOut" aria-live="polite"></p>
+    </div>
+
+    <p>This return is one ingredient of Dreamer's lambda return, which blends short returns like this one, each weighted by a number called lambda, here 0.95. The blend below gives every window length its own weight, and the weights are not equal.</p>
+    <div class="eq-card" id="rmLambdaEq">
+        <div class="eq-what">Equation 5. Dreamer does not use one window only; it blends every window length into one return.</div>
+        <div class="eq-line eq-active" data-eqline="0"><span class="eq-ln">1</span>\(\displaystyle V_\lambda = (1-\lambda)\sum_{n=1}^{H-1} \lambda^{n-1} V_n\)</div>
+        <div class="eq-line eq-active" data-eqline="0"><span class="eq-ln">1</span>\(\displaystyle +\lambda^{H-1} V_H\)</div>
+        <div class="eq-why-part eq-active" data-eqline="0" data-part="intuition">Short windows are sure but shortsighted; long windows see further but lean on real rewards more and on the critic less. The blend takes a little of each.</div>
+        <div class="eq-why-part eq-active" data-eqline="0" data-part="mathematics">\( V_n \) is the return from an \( n \)-step window, the rewards for \( n \) steps plus the critic's guess after them. The equals sign says \( V_\lambda \) is the whole blend. The sum adds one weighted return per window length, with \( n \) running from 1 to \( H-1 \). \( (1-\lambda) \) times \( \lambda \) to the \( n-1 \) is the weight on the \( n \)-step return: with \( \lambda \) 0.95 the 1-step return weighs 0.05, the 2-step return 0.0475, and the 3-step return 0.0451, so longer windows weigh a little less each time, never the same. The plus joins that sum to the last term, which gives the longest window, \( V_H \), the leftover weight \( \lambda \) to the \( H-1 \). The weights add to one. So this line says: the lambda return is every window's return, weighted by powers of lambda.</div>
+        <div class="eq-why-part eq-active" data-eqline="0" data-part="example">Take the walker's run with lambda 0.95: the 1-step return counts 0.05, the 2-step return 0.0475, and the rest of the weight spreads over the longer windows, so the blend leans on the short, sure returns without ignoring the long ones.</div>
+    </div>
+
+    

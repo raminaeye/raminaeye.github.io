@@ -92,8 +92,9 @@ def _extract_assets(chunk: str, out_dir: str, fig_counter: list, script_counter:
             f.write(body)
         return f"{open_tag}<!-- @include {rel} -->{close_tag}"
 
-    chunk = SVG_RE.sub(_repl_svg, chunk)
+    # Extract inline <script> BEFORE <svg> so JS strings containing '<svg>...</svg>' stay intact!
     chunk = INLINE_SCRIPT_RE.sub(_repl_script, chunk)
+    chunk = SVG_RE.sub(_repl_svg, chunk)
     return chunk
 
 

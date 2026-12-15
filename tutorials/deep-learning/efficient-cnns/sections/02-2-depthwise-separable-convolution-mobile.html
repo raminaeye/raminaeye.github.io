@@ -1,0 +1,76 @@
+<h2 id="mobilenet"><span class="secnum">2</span> Depthwise separable convolution (MobileNet)</h2>
+    <p>
+        A depthwise separable convolution splits one kernel into two steps: one small kernel per channel, then a mix across channels. A standard kernel filters space and mixes channels in one step. MobileNet builds a whole network from this <strong>depthwise separable</strong> convolution.
+    </p>
+    <figure class="figure mtd-fig" id="fig-sep-blocks"><!-- @include figures/01-fig-1.svg --><figcaption class="caption"><span class="fignum">Figure 1.</span> Areas are drawn to scale; the split adds two small counts instead of multiplying.</figcaption></figure>
+    <h3 id="depthwise-separable"><span class="secnum">2.1</span> Depthwise and pointwise steps</h3>
+    <p>
+        The depthwise step gives every input channel its own 3×3 kernel. The pointwise step is a 1×1 convolution, which blends the channels at each pixel (<a href="inception.html#conv-1x1">1&#215;1 convolution, in Inception (GoogLeNet) and 1×1 Convolutions</a>). In PyTorch, with <code>ci</code> and <code>co</code> the input and output channel counts, <code>groups=ci</code> is what makes <code>dw</code> depthwise:
+    </p>
+    <pre class="cs" data-cs="8-9,10,11-14,15-16"><code class="language-python">import torch
+from torch.nn import Conv2d
+from functools import partial
+
+Conv = partial(
+    Conv2d, bias=False)
+ci, co = 32, 64
+batch, height, width = 2, 28, 28
+opts = dict(padding=1, groups=ci)
+dw = Conv(ci, ci, 3, **opts)
+pw = Conv(ci, co, 1)
+x = torch.randn(
+    batch, ci, height, width)
+y = pw(dw(x))
+print(y.shape)
+# [batch, co, height, width]
+D = dw.weight.numel() # dw weights
+P = pw.weight.numel() # pw weights
+</code></pre>
+    <ol class="cs-notes">
+        <li><span class="cs-n">1</span>The depthwise step <var>\(D\)</var>: one 3&#215;3 kernel per channel.</li>
+        <li><span class="cs-n">2</span>The pointwise step <var>\(P\)</var>: a 1&#215;1 that mixes the channels.</li>
+        <li><span class="cs-n">3</span>Runs both in order on the input map.</li>
+        <li><span class="cs-n">4</span>Counts the weights of the depthwise step <var>\(D\)</var> and the pointwise step <var>\(P\)</var>.</li>
+    </ol>
+
+    <h3 id="parameter-count"><span class="secnum">2.2</span> Weight count of the split</h3>
+    <figure class="figure" id="fig-sep-schematic">
+    <!-- @include figures/02-fig-2.svg -->
+    <!-- @include figures/03-fig-3.svg -->
+    <figcaption class="caption"><span class="fignum">Figure 2.</span> Blue holds a weight per channel pair per cell; orange splits space from channels.</figcaption>
+    </figure>
+    <div class="eq-card" id="cnnSepEq">
+            <div class="eq-what">Weights of a standard convolution against its depthwise separable split.</div>
+            <div class="eq-line eq-active" data-eqline="0">\(\displaystyle \htmlStyle{color:#2471a3}{\text{standard}} = C_{\text{out}} \cdot C_{\text{in}} \cdot k^{2}\)</div>
+            <div class="eq-why eq-active" data-eqline="0">With <var>\(C_{\text{in}}\)</var> input channels, <var>\(C_{\text{out}}\)</var> output channels and kernel size <var>\(k\)</var>, a standard convolution gives every output channel a <var>\(k\)</var> by <var>\(k\)</var> kernel over every input channel.</div>
+            <div class="eq-line eq-active" data-eqline="1">\(\displaystyle \htmlStyle{color:#a04000}{D} = C_{\text{in}} \cdot k^{2}\)</div>
+            <div class="eq-why eq-active" data-eqline="1"><var>\(D\)</var> keeps one <var>\(k\)</var> by <var>\(k\)</var> kernel per input channel and never mixes channels.</div>
+            <div class="eq-line eq-active" data-eqline="2">\(\displaystyle \htmlStyle{color:#a04000}{P} = C_{\text{out}} \cdot C_{\text{in}}\)</div>
+            <div class="eq-why eq-active" data-eqline="2"><var>\(P\)</var> is a 1&#215;1 convolution from <var>\(C_{\text{in}}\)</var> to <var>\(C_{\text{out}}\)</var> channels; it does all the mixing.</div>
+            <div class="eq-line eq-active" data-eqline="3">\(\displaystyle \htmlStyle{color:#a04000}{\text{separable}} = \htmlStyle{color:#a04000}{D} + \htmlStyle{color:#a04000}{P}\)</div>
+            <div class="eq-why eq-active" data-eqline="3">The split counts weights for space and for channels separately, adding two counts instead of multiplying. At <var>\(k\)</var> = 1 the split costs more, so 1&#215;1 layers are never split.</div>
+        </div>
+    <div class="demo" id="duelToy">
+        <div class="demo-controls">
+            <label class="toy-knob">Output channels <input type="range" id="duelCout" min="4" max="256" step="1" value="64" aria-label="Output channels"> <span class="toy-val" id="duelCoutVal"></span></label>
+            <span role="group" aria-label="Kernel size"><span class="toy-knob">Kernel</span>
+                <button type="button" class="toy-btn duel-kbtn" data-k="1">1×1</button>
+                <button type="button" class="toy-btn duel-kbtn duel-active" data-k="3">3×3</button>
+                <button type="button" class="toy-btn duel-kbtn" data-k="5">5×5</button>
+                <button type="button" class="toy-btn duel-kbtn" data-k="7">7×7</button>
+            </span>
+            <button type="button" class="toy-btn" id="duelPlay">Play</button>
+            <button type="button" class="toy-btn" id="duelReset">Reset</button>
+        </div>
+        <div class="duel-legend"><span><span class="swatch" style="background:#2471a3"></span>standard conv</span><span><span class="swatch" style="background:#a04000"></span>depthwise separable</span><span id="duelScaleNote">bars on a log scale</span></div>
+        <div class="canvas-wrap">
+            <canvas id="duelBars" class="duel-canvas" role="img" aria-label="Weight count comparison bars"></canvas>
+        </div>
+        <p class="caption"><span class="fignum">Figure 3.</span> The gap widens with kernel size and output channels.</p>
+        <div class="demo-stats" id="duelReadout"></div>
+    </div>
+    <script><!-- @include scripts/03-inline.js --></script>
+
+    <hr>
+
+    

@@ -1,0 +1,96 @@
+<h2 id="inside-qformer"><span class="secnum">2</span> Inside the Q-Former, 32 learned queries read the image</h2>
+  <p>
+    The <strong>Q-Former</strong> (Querying Transformer) has 32 learned queries of size 768 and two submodules, an <strong>image transformer</strong> and a <strong>text transformer</strong>, that share only self-attention.
+  </p>
+  <ul>
+    <li>Only the image transformer's queries read the frozen image features, through cross-attention every other block.</li>
+    <li>The text transformer reads a caption (encoder) or writes one (decoder).</li>
+  </ul>
+  <p>It starts from BERT-base weights, a pretrained text encoder whose self-attention and feed-forward network, the FFN in the figure, already read text well, with cross-attention random, untrained, because BERT never read images. ViT is the vision transformer that cuts the image into patches, and the 14 in ViT-L/14 is the 14-pixel patch size the patch equation uses.</p>
+  <figure class="figure mtd-fig" id="fig-in-one-q"><!-- @include figures/03-fig-3.svg --><figcaption class="caption">An image of any size leaves as 32 vectors. ViT-L/14 gives the image features.</figcaption></figure>
+  <p>
+    <a class="xref" href="#fig-in-one-q">the figure</a> shows one Q-Former block, the unit the whole page keeps coming back to. The 32 learned queries and the text tokens share one self-attention layer, a mask deciding who sees whom; only the queries pass through cross-attention to read the frozen image features, and each side takes its own feed-forward before the 32 output queries leave. Take one block: the queries and the text enter together, and the queries leave carrying what the caption needs.
+  </p>
+  <p>
+    Its self-attention mask is one of the three masks taught in <a href="#three-masks">section 3, on the three objectives</a>.
+  </p>
+  <p>One Q-Former block in PyTorch, one of the cross-attention blocks, since cross-attention runs every other block, LayerNorms, the rescaling layers that keep numbers in range, left out; queries and text go in and come out the same shape. The allowed mask, built in the mask section below, says which rows may see which columns, and 1024 is the ViT-L image feature width in this pairing.</p>
+<pre class="cs" data-cs="4-7,9-13,15-17,18-19,20-21"><code class="language-python">import torch
+import torch.nn as nn
+
+N_Q, D, D_IMG, D_FF, H = 32, 768, 1024, 3072, 12
+MHA = nn.MultiheadAttention
+self_attn = MHA(D, H, batch_first=True)
+cross = MHA(D, H, kdim=D_IMG, vdim=D_IMG, batch_first=True)
+
+def ffn():
+    up, down = nn.Linear(D, D_FF), nn.Linear(D_FF, D)
+    return nn.Sequential(up, nn.GELU(), down)
+
+ffn_q, ffn_t = ffn(), ffn()  # image and text transformers
+
+def block(x, img, allowed):  # x: batch, queries plus text, width
+    mask = ~allowed  # True = blocked
+    x = x + self_attn(x, x, x, attn_mask=mask)[0]
+    q, t = x[:, :N_Q], x[:, N_Q:]
+    q = q + cross(q, img, img)[0]  # only queries read img
+    q, t = q + ffn_q(q), t + ffn_t(t)
+    return torch.cat([q, t], dim=1)</code></pre>
+<ol class="cs-notes" style="list-style:none">
+  <li><span class="cs-n">1</span>Self-attention, and cross-attention with 1024-wide keys and values, kdim and vdim naming those widths, batch_first putting the batch first, and H 12 attention heads splitting the width twelve ways; D_FF 3072 is the feed-forward inner width, the two attention boxes of <a class="xref" href="#fig-in-one-q">the figure</a>.</li>
+  <li><span class="cs-n">2</span>One FFN for each transformer, the two FFN boxes of <a class="xref" href="#fig-in-one-q">the figure</a>. Each FFN is two layers with GELU, an activation that lets large values through and fades small ones away smoothly, between them.</li>
+  <li><span class="cs-n">3</span>Masked self-attention over queries and text, the shared self-attention of <a class="xref" href="#fig-in-one-q">the figure</a>.</li>
+  <li><span class="cs-n">4</span>Only the 32 query rows read the image, the Q-Former card in the intro, line 1.</li>
+  <li><span class="cs-n">5</span>Each transformer through its own FFN, out to <var>\(Z\)</var> in <a class="xref" href="#fig-in-one-q">the figure</a>.</li>
+</ol>
+
+  <p>
+    The output <var>\(Z\)</var> is smaller than the frozen features, so the queries keep only what the text needs.
+  </p>
+  <div class="eq-card" id="qfPatchEq">
+    <div class="eq-what">The Q-Former always outputs 32 vectors, whatever the image size, so the size of what it reads is worth knowing first. This card looks at one square image cut into 14-pixel patches.</div>
+    <div class="eq-line eq-active"><span class="eq-ln">1</span>\(\displaystyle \htmlStyle{color:#a04000}{N} = (\frac{P}{14})^{2} + 1\)</div>
+    <div class="eq-why-part eq-active" data-eqline="0" data-part="intuition">A bigger picture is cut into more patches, and each patch becomes one feature vector, so the count grows with the area of the picture, not with its width.</div>
+    <div class="eq-why-part eq-active" data-eqline="0" data-part="mathematics">\(\htmlStyle{color:#a04000}{N}\) is the count of feature vectors the ViT gives for one image. \(P\) is the image width in pixels. \(P\) over 14 is the number of 14-pixel patches along one side, and squaring it counts every patch in the whole grid. The plus 1 is one summary vector the ViT adds. The Width slider in <a class="xref" href="#qfRead">the figure</a> moves \(P\), and the feature bar grows while the 32 outputs stay.</div>
+    <div class="eq-why-part eq-active" data-eqline="0" data-part="example">A wider square photo cuts many more patches than a narrow one, yet the Q-Former still returns 32 vectors, so the shrinking it does grows with the photo.</div>
+  </div>
+  <h3><span class="secnum">2.1</span> One Q-Former block, one pass</h3>
+  <p>One block, four steps: the queries and the text enter together, only the queries read the image, each side takes its own feed-forward, and out come 32 vectors.</p>
+  <div class="demo" id="qfWalk">
+    <div class="demo-controls">
+      <button type="button" class="bv-btn" id="qfWalkPrev">Prev</button>
+      <button type="button" class="bv-btn" id="qfWalkNext">Next</button>
+      <button type="button" class="bv-btn" id="qfWalkReset">Reset</button>
+      <button type="button" class="bv-btn" id="qfWalkPlay" aria-pressed="false">Play</button>
+      <span class="walk-lbl" id="qfWalkLbl">Step 1 of 4</span>
+    </div>
+<!-- @include figures/04-fig-4.svg -->
+    <p class="demo-read" id="qfWalkRead" aria-live="polite"></p>
+    <div class="eq-card eq-stepped" id="qfWalkCard">
+      <div class="eq-what">One Q-Former block runs in four steps, and this card walks through them in order, so the cross-attention line lands where it belongs in the pass.</div>
+      <div class="eq-line" data-eqline="1"><span class="eq-ln">1</span>\(\displaystyle \htmlStyle{color:#117a65}{Z} = \text{CrossAttn}(\htmlStyle{color:#7d3c98}{Q}, \htmlStyle{color:#a04000}{X_{\text{img}}})\)</div>
+      <div class="eq-why-part" data-eqline="1" data-part="intuition">The 32 learned queries are questions the Q-Former has learned to ask about any picture, and the frozen image features are that picture cut into patches. Each query pulls out the patches it cares about.</div>
+      <div class="eq-why-part" data-eqline="1" data-part="mathematics">\(\htmlStyle{color:#117a65}{Z}\) is the output, 32 rows of 768, one row per query. \(\operatorname{CrossAttn}\) is <a href="cross-attention.html">cross-attention</a>: each query compares itself with every image key and takes a weighted mix of the values. \(\htmlStyle{color:#7d3c98}{Q}\) holds the 32 learned queries, trained like weights. \(\htmlStyle{color:#a04000}{X_{\text{img}}}\) holds the frozen image features, the keys and the values. Training moves the queries and the Q-Former's weights, never the image encoder.</div>
+      <div class="eq-why-part" data-eqline="1" data-part="example">Walk one block: the 32 queries and the caption text enter together, only the query rows read the image through this line, each side takes its own feed-forward, and out come the 32 query vectors.</div>
+    </div>
+  </div>
+
+
+  <hr>
+
+  <div class="demo" id="qfRead">
+    <div class="qr-ctl">
+      <label class="qr-lab" for="qrPx">Width <span id="qrPxV">224 px, 257 feature vectors</span></label>
+      <input type="range" id="qrPx" autocomplete="off" min="224" max="490" step="14" value="224" aria-label="Image width">
+    </div>
+    <!-- @include figures/05-qrsvg.svg -->
+    <p class="demo-stats" id="qrReadout" aria-live="polite"></p>
+    <p class="caption"><span class="mk" aria-label="marker 1">1</span> Direction picks the patches; <span class="mk" aria-label="marker 2">2</span> any size, 32 vectors.</p>
+  </div>
+  <p>
+    <a class="xref" href="#qfRead">the figure</a> shows what one learned query does with the image, in a toy picture you can poke at. Query 1&#8217;s direction picks which patches light up, each weight is the softmax of query times key, softmax turning scores into weights that add to one, a longer query picks more sharply, near the centre all get about the same, and the Width slider changes the patch count. With query 1 over the cat, the cat patches light up, and the readout names the cat.
+  </p>
+
+
+  <hr>
+

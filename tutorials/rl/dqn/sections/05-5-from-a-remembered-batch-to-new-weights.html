@@ -1,0 +1,88 @@
+<h2 id="dqn-code"><span class="secnum">5</span> From a remembered batch to new weights</h2>
+
+    <p>A plain Q-network.</p>
+<pre class="cs" data-cs="1-4,6-8"><code class="language-python">import random
+from collections import deque
+import torch
+import torch.nn as nn, torch.nn.functional as F
+
+GAMMA = 0.99   # the discount, how much a later reward still counts
+TAU = 0.001    # the soft-update share, how far the slow copy moves each update
+HIDDEN = 64    # the width of each hidden layer</code></pre>
+    <ol class="cs-notes">
+      <li><span class="cs-n">1</span>The libraries: PyTorch for the network, a <code>deque</code> for the memory, <code>random</code> for the draw.</li>
+      <li><span class="cs-n">2</span>The discount <var>\(\gamma\)</var> is 0.99, the soft-update share <var>\(\tau\)</var> is 0.001, and each hidden layer is 64 units wide, with two hidden layers.</li>
+    </ol>
+
+    <p>The network itself.</p>
+<pre class="cs" data-cs="1-8,10-11"><code class="language-python">class QNetwork(nn.Module):
+    def __init__(self, n_inputs, n_moves, hidden=HIDDEN):
+        super().__init__()
+        self.body = nn.Sequential(
+            nn.Linear(n_inputs, hidden), nn.ReLU(),
+            nn.Linear(hidden, hidden), nn.ReLU(),
+            nn.Linear(hidden, n_moves),          # one move value per move
+        )
+
+    def forward(self, state):
+        return self.body(state)                  # readings in, move values out</code></pre>
+    <ol class="cs-notes">
+      <li><span class="cs-n">1</span>A <a href="mlp.html">multilayer perceptron</a> whose last layer has one output per move. ReLU is the activation after each hidden layer: it passes positive values through and zeroes negative ones.</li>
+      <li><span class="cs-n">2</span>One forward pass fills a whole row of move values, for a whole batch of states at once.</li>
+    </ol>
+
+    <p>A <code>deque</code> with a maximum length drops its oldest item when a new one arrives.</p>
+<pre class="cs" data-cs="1-3,5-6"><code class="language-python">class ReplayBuffer:
+    def __init__(self, capacity):
+        self.memory = deque(maxlen=capacity)     # the oldest steps fall out first
+
+    def add(self, s, a, r, s_next, done):
+        self.memory.append((s, a, r, s_next, done))</code></pre>
+    <ol class="cs-notes">
+      <li><span class="cs-n">1</span>The memory holds at most <code>capacity</code> steps.</li>
+      <li><span class="cs-n">2</span>Each move stores one step, with <code>done</code> saying whether the episode ended there.</li>
+    </ol>
+
+    <p>Drawing the batch.</p>
+<pre class="cs" data-cs="1-2,3-8"><code class="language-python">    def sample(self, batch_size):
+        batch = random.sample(self.memory, batch_size)   # scattered, not in a row
+        s, a, r, s_next, done = zip(*batch)
+        return (torch.tensor(s, dtype=torch.float32),
+                torch.tensor(a).unsqueeze(1),
+                torch.tensor(r, dtype=torch.float32).unsqueeze(1),
+                torch.tensor(s_next, dtype=torch.float32),
+                torch.tensor(done, dtype=torch.float32).unsqueeze(1))</code></pre>
+    <ol class="cs-notes">
+      <li><span class="cs-n">1</span><code>random.sample</code> draws the random batch, which is turned into one tensor per part of the step. A tensor is a grid of numbers the network reads as one batch.</li>
+      <li><span class="cs-n">2</span><code>zip(*batch)</code> splits the drawn batch into one tuple per part of the step: states, moves, rewards, next states, done flags. <code>.unsqueeze(1)</code> makes the move, reward and done tensors one column wide, so <code>gather(1, a)</code> can pick one value per row. Shapes: states [batch, 37], moves, rewards and done [batch, 1].</li>
+    </ol>
+
+<p>The target for one step, from the slow copy.</p>
+<pre class="cs" data-cs="1-4"><code class="language-python">def td_target(r, s_next, done):
+    with torch.no_grad():                        # the target is not trained
+        best_next = q_target(s_next).max(1, keepdim=True)[0]
+        return r + GAMMA * best_next * (1 - done)</code></pre>
+    <ol class="cs-notes">
+      <li><span class="cs-n">1</span>The target, from the slow copy. <code>max(1)</code> takes the best value across the moves. <code>done</code> is true when the remembered step ended the episode, so nothing is added after it.</li>
+    </ol>
+
+    <p>The loss below is squared error. The 2015 DQN paper capped how much each error counted instead, which acts like the Huber loss: a Huber loss is squared error for small misses and straight-line error past a threshold. This squared error is twice the card's loss, because the card's penalty carries a one half the code leaves out, and the step size absorbs the factor, so the learning is the same.</p>
+<pre class="cs" data-cs="1-3,4-5,6-8,9-11"><code class="language-python">def learn_step(q_live, q_target, opt, batch):
+    s, a, r, s_next, done = batch
+    y = td_target(r, s_next, done)               # the target, from the slow copy
+    q_sa = q_live(s).gather(1, a)               # the value of each played move
+    loss = F.mse_loss(q_sa, y)                   # squared error
+    opt.zero_grad()
+    loss.backward()
+    opt.step()                                   # one gradient step on the live weights
+    with torch.no_grad():
+        for p_t, p in zip(q_target.parameters(), q_live.parameters()):
+            p_t.mul_(1 - TAU).add_(TAU * p)      # the soft update</code></pre>
+    <ol class="cs-notes">
+      <li><span class="cs-n">1</span>The target is the step's reward plus the discounted best move value in the next state, computed by the slow copy.</li>
+      <li><span class="cs-n">2</span><code>gather</code> picks, from each row of move values, the one for the move that was played. The loss is the squared-error loss from the training step card. The capped error is the Huber loss: squared error for small misses and straight-line error past a threshold.</li>
+      <li><span class="cs-n">3</span>The gradient step: clear old gradients, compute new ones, step the weights. The backward pass is the middle part: it works out, for each weight, how much the loss would change if that weight moved.</li>
+      <li><span class="cs-n">4</span>The soft update, weight by weight.</li>
+    </ol>
+
+    

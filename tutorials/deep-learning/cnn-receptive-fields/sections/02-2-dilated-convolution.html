@@ -1,0 +1,84 @@
+<h2 id="dilation"><span class="secnum">2</span> Dilated convolution</h2>
+    <p>
+        Spread the kernel's taps apart, raising the <strong>dilation</strong> <var>\(d\)</var>, and one kernel covers more input with the same weights:
+    </p>
+    <div class="eq-card" id="cnnDilEq">
+            <div class="eq-what">How wide a dilated kernel reaches.</div>
+            <div class="eq-line eq-active" data-eqline="0">\(\displaystyle \htmlClass{eqt}{\htmlData{k=span}{\htmlStyle{color:#4a7880}{\text{span}}}} = \htmlStyle{color:#a04000}{d} \cdot (\htmlStyle{color:var(--sym-kernel)}{k} - 1) + 1\)</div>
+            <div class="eq-why eq-active" data-eqline="0">A dilated kernel still has <var>\(k\)</var> taps and <var>\(k - 1\)</var> gaps, but each gap now steps <var>\(d\)</var> inputs instead of 1, so the reach is <var>\(d\)</var> times the gaps, and the + 1 counts the first tap. Raising <var>\(d\)</var> widens the span with the same <var>\(k\)</var> weights. <var>\(d = 1\)</var> is an ordinary kernel and PyTorch&#8217;s default; a very large <var>\(d\)</var> leaves wide holes between taps and, near the border, reads mostly padding. In the receptive field recurrence its growth is (span &minus; 1) &#183; <var>\(J\)</var>.</div>
+        </div>
+    <figure style="margin: 1.75rem 0;" id="fig-dilation">
+        <!-- @include figures/05-fig-5.svg -->
+        <figcaption><span class="fignum">Figure 6.</span> With wider dilation, the blue taps span more inputs with the same 3 weights.</figcaption>
+    </figure>
+    <p>
+        Stacking the same dilation repeats the same holes, so the top output never sees some inputs (the gridding problem). Mixing the rates across layers fills them for a small kernel. A stride before dilated layers spreads the taps further and makes the holes worse, so a plain convolution every few layers restores full coverage.
+    </p>
+    <figure class="figure mtd-fig" id="fig-gridding"><!-- @include figures/06-fig-6.svg --><figcaption class="caption"><span class="fignum">Figure 7.</span> Dark inputs reach the top output; grey ones are holes it never sees.</figcaption></figure>
+
+    <p>
+        A dilated first layer skips raw samples before anything has summarized them, so dilation usually starts after a few plain layers. Running several dilated convolutions side by side at different rates and joining their outputs sees fine and coarse context at once; DeepLab calls this Atrous Spatial Pyramid Pooling, or ASPP (rates 6, 12, 18 and 24; atrous means dilated). The ASPP-style block below runs <var>\(B\)</var> branches on a map <var>\(x\)</var> with <var>\(C\)</var> channels. The positional arguments of <code>Conv2d</code> are in, out, kernel, stride, padding and dilation. Each branch costs as much as a plain 3&#215;3, so the block runs about <var>\(B\)</var> times the compute of one layer.
+    </p>
+    <pre class="cs" data-cs="5-10,11-12,14-17"><code class="language-python">import torch
+from torch.nn import Conv2d
+from torch.nn import ModuleList
+
+C, rates = 32, (1, 2, 4)
+branches = ModuleList()
+for d in rates:
+    # padding d keeps the size
+    b = Conv2d(C, C, 3, 1, d, d)
+    branches.append(b)
+B = len(rates)
+fuse = Conv2d(B * C, C, 1)
+
+batch, height, width = 2, 28, 28
+x = torch.randn(batch, C, height, width)
+outs = [b(x) for b in branches]
+y = fuse(torch.cat(outs, dim=1))
+# y: [batch, C, height, width]
+</code></pre>
+    <ol class="cs-notes">
+        <li><span class="cs-n">1</span>One 3&#215;3 branch per rate <var>\(d\)</var>, padded by <var>\(d\)</var> so the map keeps its size.</li>
+        <li><span class="cs-n">2</span>A 1&#215;1 that fuses the <var>\(B \cdot C\)</var> joined channels back to <var>\(C\)</var>; a 1&#215;1 kernel mixes channels only (<a href="inception.html#conv-1x1">1&#215;1 convolution, in Inception (GoogLeNet) and 1×1 Convolutions</a>).</li>
+        <li><span class="cs-n">3</span>Runs every branch on <var>\(x\)</var>, joins their channels and fuses them.</li>
+    </ol>
+
+    <h3 id="dilated-stack"><span class="secnum">2.1</span> A receptive field for 300 ms of sensor data</h3>
+    <p>
+        A brief event spans many samples at the recording rate, so the last layer&#8217;s window must reach across the whole event. The function below runs the window recurrence, each layer adding its kernel reach times the jump so far, over (<var>\(k\)</var>, <var>\(s\)</var>, <var>\(d\)</var>) tuples, with <code>rf</code> and <code>jump</code> as <var>\(\text{RF}\)</var> and <var>\(J\)</var>, and builds a seven-layer design whose window reaches past 300 ms, and a copy whose last dilation doubles once more:
+    </p>
+    <pre class="cs" data-cs="1-6,10-12,13,14"><code class="language-python">def receptive_field(layers):
+    rf, jump = 1, 1  # RF and J
+    for k, s, d in layers:
+        rf += (k - 1) * d * jump
+        jump *= s
+    return rf
+
+# k_wide, k_mid: kernel widths
+# stride: strided layer stride
+# dils: dilations
+# d_wide: wider last dilation
+k_wide, k_mid, stride = 7, 3, 2
+d_wide = 32
+plain = [(k_wide, 1, 1),
+         (k_mid, stride, 1)]
+dils = (1, 2, 4, 8, 16)
+stack = [(k_mid, 1, d) for d in dils]
+design = plain + stack
+wider = design[:-1] + [(k_mid, 1, d_wide)]
+</code></pre>
+    <ol class="cs-notes">
+        <li><span class="cs-n">1</span>The receptive field recurrence: each layer adds <var>\((k - 1) \cdot d \cdot J\)</var>, and <var>\(J\)</var> multiplies by <var>\(s\)</var>.</li>
+        <li><span class="cs-n">2</span>The design: a wide-kernel layer, a strided layer, then the dilated layers.</li>
+        <li><span class="cs-n">3</span>The design's window reaches past the event, the final point on the reach curve.</li>
+        <li><span class="cs-n">4</span>A copy with a wider last dilation widens the window further.</li>
+    </ol>
+    <figure class="figure mtd-fig" id="fig-rf-300ms">
+    <!-- @include figures/07-fig-7.svg -->
+    <figcaption class="caption"><span class="fignum">Figure 8.</span> ① target; ② the design ends past it; ③ raising the last dilation reaches further.</figcaption>
+    </figure>
+
+    <hr>
+
+    

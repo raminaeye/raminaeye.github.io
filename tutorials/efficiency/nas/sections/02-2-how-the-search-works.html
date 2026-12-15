@@ -1,0 +1,375 @@
+<h2 id="how-it-works"><span class="secnum">2</span> How the search works</h2>
+
+   <h3 id="search-space"><span class="secnum">2.1</span> The search space</h3>
+
+   <p>Say each of <var>\(L\)</var> layers picks one op, meaning one operation choice, out of <var>\(k\)</var> candidates, from a small set like a <var>\(3\times3\)</var> convolution, a <var>\(5\times5\)</var> convolution, a <var>\(3\times3\)</var> separable convolution, which first convolves each channel on its own and then mixes channels with a <var>\(1\times1\)</var> convolution, max pooling and a skip that passes its input through. Every added layer multiplies the count by <var>\(k\)</var> again, so even a small space holds far more architectures than any search can visit. The card states that count <var>\(N\)</var> for any <var>\(k\)</var> and <var>\(L\)</var>.</p>
+
+   <div class="eq-card" id="nasSpaceEqStatic">
+       <div class="eq-what">The number of architectures is the choices per layer raised to the number of layers.</div>
+       <div class="eq-line eq-active" data-eqline="0">\(\displaystyle \htmlStyle{color:#2c3e50}{N} = \htmlStyle{color:#2471a3}{k}^{\htmlStyle{color:#2c3e50}{L}}\)</div>
+        <div class="eq-why-part eq-active" data-eqline="0" data-part="intuition">Every layer makes its own choice, so the choices multiply together instead of adding up.</div>
+        <div class="eq-why-part eq-active" data-eqline="0" data-part="mathematics">Each of the <span class="eqt" style="color:#2c3e50"><var>\(L\)</var></span> layers chooses independently among <span class="eqt" style="color:#2471a3"><var>\(k\)</var></span> ops, so every added layer multiplies the count by <var>\(k\)</var>. Repeated multiplication is a power, which is why <span class="eqt" style="color:#2c3e50"><var>\(N\)</var></span> grows exponentially with depth. Read whole, one more layer is <var>\(k\)</var> times more work for brute&nbsp;force.</div>
+        <div class="eq-why-part eq-active" data-eqline="0" data-part="example">With the five ops named here, a ten-layer space already holds 9,765,625 architectures, far more than any search can train.</div>
+     </div>
+   <figure class="nas-plot"><!-- @include figures/02-fig-2.svg --><figcaption class="caption">Each added layer multiplies the architecture count by five, so the count outruns any training budget.</figcaption></figure>
+   <p>At that size, brute force is not a plan. So what matters is <em>the search strategy, not the size of the space</em>.</p>
+
+      <style>
+     #nasRaceCanvas { width: 100%; height: 320px; display: block; }
+     #nasSpaceCanvas { width: 100%; height: 190px; display: block; }
+     #nasRace .nas-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 0.4rem 1.2rem; align-items: start; margin-top: 0.6rem; }
+     #nasRace .nas-stats3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.3rem 1rem; margin-top: 0.4rem; }
+     #nasRace .nas-stat { font-size: 0.9em; }
+     @media (max-width: 760px) { #nasRace .nas-stats3 { grid-template-columns: 1fr; } }
+     #nasRace .nas-col { min-width: 0; }
+     @media (max-width: 760px) { #nasRace .nas-grid { grid-template-columns: 1fr; } }
+     /* Tall tools on phone (2026-11-01): compact controls and shorter plots so nasRace fits one 390 px screen. */
+     @media (max-width: 480px) {
+       #nasRace .demo-controls { gap: 0.45rem 0.6rem; }
+       #nasRace .demo-controls label { flex: 1 1 100%; }
+       #nasRace .demo-controls input[type=range] { flex: 1 1 80px; width: auto; min-width: 0; }
+       #nasRace .nas-grid { gap: 0.3rem; margin-top: 0.3rem; }
+       #nasRaceCanvas { height: 240px; }
+       @media (max-width:380px){ #nasRaceCanvas { height: 224px; } }
+       #nasSpaceCanvas { height: 160px; }
+       #nasRace .race-legend { gap: 0.2rem 1rem; margin-top: 0.4rem; }
+     }
+     .race-radios label { font-weight: normal; }
+     .race-btn { font: inherit; padding: 0.45em 1em; border-radius: 6px; border: 1px solid #bdc3c7; background: #ecf0f1; color: #2c3e50; cursor: pointer; font-weight: bold; }
+     .race-btn:hover { background: #dfe6e9; }
+     .race-btn.primary { background: #2471a3; border-color: #2980b9; color: #fff; }
+     .race-btn.primary:hover { background: #1a5276; }
+     .race-legend { display: flex; gap: 1.2rem; flex-wrap: wrap; justify-content: center; margin-top: 0.6rem; font-size: 0.9em; color: #555; }
+     .race-dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 0.35em; }
+     .race-note { font-size: 0.85em; color: #777; margin-top: 0.6rem; }
+     .eq-why-part{display:block;font-size:1rem;color:#475569;padding:.15rem .35rem .4rem;line-height:1.6}
+     .eq-why-part+.eq-why-part{margin-top:.55rem}
+     h1,h2,h3{text-wrap:balance}
+     p,li,figcaption,.eq-why-part,.caption,.demo-stats,.nas-step-title{text-wrap:pretty}
+     .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+     pre.cs:focus{outline:3px solid #2471a3;outline-offset:2px}
+     pre.cs{scrollbar-width:thin;overflow-x:auto;overflow-y:hidden}
+     pre.cs::-webkit-scrollbar{height:8px}
+     pre.cs::-webkit-scrollbar-thumb{background:#8a97a5;border-radius:4px}
+     .cs-cue{font-size:.85rem;color:#495057;margin:.2rem 0 .3rem;text-align:right}
+     .nas-plot{margin:1rem auto;max-width:480px}
+     .nas-plot svg{width:100%;height:auto;display:block}
+     .nas-plot .caption{margin-top:.5rem}
+     .race-btn{min-height:44px}
+     #nasStepTool .nas-dot{min-width:44px;min-height:44px;padding:.4em 0}
+     #nasStepTool .nas-stepper{gap:.15rem}
+     #nasStepTool .nas-dots{gap:.15rem}
+     #nasStepPrev,#nasStepNext{min-width:44px;padding:.4em .2em}
+     #nasBudget{height:44px}
+     #nasBudgetVal{font-weight:bold;color:#2c3e50}
+     .race-legend-note{font-size:.9em;color:#444;text-align:center;margin:.3rem 0 0}
+     @media (max-width:480px){.eq-card{padding:.6rem .6rem}.eq-card .eq-line{font-size:1.02rem;line-height:1.55;padding:.18rem .3rem}.eq-card .eq-why-part{font-size:.9rem;line-height:1.42;padding:.08rem .3rem .15rem}.eq-card .eq-why-part+.eq-why-part{margin-top:.25rem}.eq-what{font-size:.9rem;line-height:1.45}pre.cs{font-size:.78em}}
+     @media (max-width:380px){.eq-card .eq-why-part{font-size:.86rem;line-height:1.38}.eq-card .eq-line{font-size:.98rem;line-height:1.5}}
+     /* Caption card, shared by every widget. */
+     .cap-card {
+       font-size: 15px;
+       line-height: 1.65;
+       color: #2c3e50;
+       background: #ffffff;
+       border: 1px solid #e3e8ee;
+       border-left: 3px solid #2c3e50;
+       border-radius: 10px;
+       padding: 18px;
+       margin: 14px 0 0;
+     }
+     .cap-card > strong { display: block; font-size: 15px; margin-bottom: 6px; }
+     .cap-card ul { list-style: none; margin: 0; padding: 0; }
+     .cap-card li { position: relative; padding-left: 18px; margin: 7px 0; }
+     .cap-card li::before {
+       content: ""; position: absolute; left: 0; top: 9px;
+       width: 6px; height: 6px; border-radius: 50%; background: #2c3e50;
+     }
+     .cap-card li.try-it {
+       background: rgba(44, 62, 80, 0.08);
+       border-radius: 6px;
+       padding: 7px 10px 7px 30px;
+     }
+     .cap-card li.try-it::before { left: 12px; top: 16px; }
+     .canvas-wrap { position: relative; }
+     
+     @media (max-width: 480px){
+     }
+   </style>
+   <h3><span class="secnum">2.2</span> Four search strategies</h3>
+   <ol>
+     <li><strong>Random search</strong> samples architectures and keeps the best, the baseline every NAS paper should beat.</li>
+     <li><strong>Evolution</strong> keeps a population, drops the worst and adds a mutated copy of the best; AmoebaNet's aging evolution removes the oldest member instead.</li>
+     <li><strong>Reinforcement learning (RL)</strong> trains a controller that proposes architectures and learns from their scores.</li>
+     <li><strong>Differentiable search</strong> turns the choice into weights that gradient descent can tune (<a href="darts.html#nas-darts">DARTS: Differentiable Architecture Search</a>).</li>
+   </ol>
+   <p>Random search and evolution both fit in a few lines on a toy space of twelve architectures with fixed accuracies. The stored accuracy list stands in for training, so <code>score</code> is a lookup, and <code>mutate</code> moves a short step along the list. The best architecture in the list is index 4, with accuracy 0.92.</p>
+<pre class="cs" data-cs="3-6,8-11,13-15" tabindex="0" role="region" aria-label="Code listing, random search on a toy space. Scroll sideways with the arrow keys, Home and End"><code class="language-python">import random
+
+ACC = [0.61, 0.64, 0.70, 0.66, 0.92, 0.68,
+       0.63, 0.71, 0.65, 0.69, 0.62, 0.67]
+
+def score(a):
+    return ACC[a]
+
+def run_random(budget):
+    picks = random.choices(range(len(ACC)), k=budget)
+    return max(picks, key=score)
+
+random.seed(1)
+best = run_random(budget=12)
+print(best, score(best))  # prints: 7 0.71</code></pre>
+<ol class="cs-notes">
+  <li><span class="cs-n">1</span>The toy space holds twelve architectures with stored accuracies, and <code>score</code> looks one up instead of training.</li>
+  <li><span class="cs-n">2</span>Random search draws a budget of random picks, repeats allowed, and keeps the best-scoring pick.</li>
+  <li><span class="cs-n">3</span>With a budget of twelve picks this run prints index 7 at accuracy 0.71, missing the best architecture at index 4. A bigger budget gets closer to the best architecture at proportionally more training cost.</li>
+</ol>
+   <p>Evolution spends the same budget of architectures to train and score on a population, replacing the worst member with a mutated copy of the best. A mutation moves at most two places along the list, so it refines near a good architecture. Hill climbing is a population of one that keeps a mutation only if it scores higher.</p>
+   <pre class="cs" data-cs="1-4,6-11,13-15" tabindex="0" role="region" aria-label="Code listing, evolution on a toy space. Scroll sideways with the arrow keys, Home and End"><code class="language-python">def mutate(a):
+    step = random.randint(-2, 2)
+    # stay inside the space
+    return min(len(ACC) - 1, max(0, a + step))
+
+def run_evolution(budget, population):
+    pop = random.choices(range(len(ACC)), k=population)
+    for _ in range(budget - population):
+        pop.sort(key=score)
+        pop[0] = mutate(pop[-1])
+    return max(pop, key=score)
+
+random.seed(3)
+best = run_evolution(budget=12, population=4)
+print(best, score(best))  # prints: 4 0.92</code></pre>
+<ol class="cs-notes">
+  <li><span class="cs-n">1</span><code>mutate</code> moves to a nearby architecture, at most two places away. A larger step explores more but can jump off a good peak, and a smaller step refines a peak but can stay stuck on a small one.</li>
+  <li><span class="cs-n">2</span>The population starts random and counts toward the budget. Each round replaces the worst member with a mutated copy of the best, so good regions get sampled again. A larger population explores more peaks for the same budget but improves each one more slowly.</li>
+  <li><span class="cs-n">3</span>With the same budget of twelve, this run prints index 4 at accuracy 0.92, the best architecture in the toy space. One toy run each is an illustration, not proof that evolution always wins.</li>
+</ol>
+      <p>NAS can only find what the search space contains.</p>
+   <figure id="fig-2" class="diagram"><!-- @include figures/03-fig-3.svg --><figcaption class="caption"><span class="fignum">Figure 2.</span> The toy space; one peak is the best.</figcaption></figure>
+      <p>The race is a toy simulation with a fixed seed, not real NAS results. The toy space holds 200 architectures with three accuracy peaks, and random search, evolution and hill climbing each train and score the same budget of architectures. The finished race is shown at rest, and Play replays it from the first architecture tried.</p>
+      <div class="demo" id="nasRace">
+     <div class="demo-controls">
+       <label for="nasBudget">Budget <span id="nasBudgetVal">100 architectures</span></label>
+      <input type="range" id="nasBudget" min="20" max="100" step="10" value="100" aria-valuetext="100 architectures to train and score">
+       <button class="race-btn primary" id="nasPlay" type="button">Play</button>
+       <button class="race-btn" id="nasReset" type="button">Reset</button>
+     </div>
+     <div class="nas-grid">
+       <div class="nas-col">
+         <div class="canvas-wrap">
+           <canvas id="nasRaceCanvas"></canvas>
+         </div>
+       </div>
+       <div class="nas-col">
+         <canvas id="nasSpaceCanvas"></canvas>
+       </div>
+     </div>
+     
+     <div class="race-legend" id="nasLegend"></div>
+     <p class="race-legend-note">On the space plot, small dots are architectures tried and large dots are sampling now.</p>
+     <div class="demo-stats" id="nasRaceStats"></div>
+     <div class="sr-only" id="nasRaceLive" aria-live="polite" aria-atomic="true"></div>     
+   
+<p class="caption"><span class="fignum">Figure 3.</span> Three searches race on the same budget of architectures, and hill climbing can stall on a smaller peak.</p>
+</div>
+   <script><!-- @include scripts/02-inline.js --></script>
+   <script><!-- @include scripts/03-inline.js --></script>
+
+   <h3 id="nas-rl"><span class="secnum">2.3</span> Reinforcement-learning&nbsp;controllers</h3>
+   <p><strong>Reinforcement learning</strong> is the NASNet approach. A controller, usually a small RNN (recurrent neural network, which emits its choices one at a time; taught in <a href="rnn.html">RNN Basics: Recurrence and Backpropagation Through Time</a>), samples architectures; each is trained, and its validation accuracy (on held-out data) comes back as a reward.</p>
+
+
+   <figure id="fig-4" class="diagram" style="margin:1.75rem 0;">
+     <div style="max-width:680px;margin:0 auto;">
+       <picture><source media="(max-width: 520px)" srcset="figures/papers/nasnet-fig1-phone.png">
+       <img src="figures/papers/nasnet-fig1.png" alt="A loop of four boxes. Top: sample architecture A with probability p. Right: train a child network with architecture A to convergence to get validation accuracy R. Bottom: scale gradient of p by R to update the controller. Left: the controller (RNN)." style="width:100%;height:auto;display:block;"></picture>
+     </div>
+     <figcaption class="caption"><span class="fignum">Figure 4.</span> The controller samples an architecture, the child network trains and returns its validation accuracy as the reward, and that reward scales the update that makes good picks more likely. Figure from the NASNet paper, <a href="https://arxiv.org/abs/1707.07012">arXiv:1707.07012</a>.</figcaption>
+   </figure>
+
+
+
+   
+
+   <style>
+     .nas-step-note { font-size: 0.85em; color: #777; margin-top: 0; }
+     .nas-loop { display: flex; align-items: stretch; gap: 0; margin: 0.8rem 0; }
+     .nas-loop-box { flex: 1 1 0; min-width: 60px; border: 2px solid #bdc3c7; border-radius: 8px; padding: 0.45em 0.3em; text-align: center; background: #ffffff; color: #95a5a6; font-weight: bold; font-size: 0.9em; }
+     .nas-loop-box.current { border-color: #2471a3; background: #eaf2f8; color: #2c3e50; }
+     .nas-loop-arrow { flex: 0 0 28px; align-self: center; line-height: 0; }
+     .nas-loop-arrow svg { display: block; width: 100%; height: auto; }
+     @media (max-width: 520px) { .nas-loop-arrow { flex-basis: 16px; } .nas-loop-box { min-width: 0; font-size: 0.78em; padding: 0.45em 0.1em; } }
+     .nas-pbars { display: block; width: 100%; max-width: 440px; margin: 0.4rem auto 0; }
+     .nas-pbars text { font-family: sans-serif; }
+     .nas-pbars .pb-bar { transition: height 0.6s ease, y 0.6s ease; }
+     @media (prefers-reduced-motion: reduce) { .nas-pbars .pb-bar { transition: none; } }
+     .nas-step-title { font-weight: bold; color: #2c3e50; margin: 0.6rem 0 0.3rem; font-size: 1.05em; }
+     .nas-step-label { margin: 0.9rem 0 0.3rem; font-size: 0.9em; }
+     .super-key { text-align: center; font-size: 0.95em; color: #555; margin-bottom: 0.6rem; }
+     .super-key-sw { display: inline-block; width: 1.1em; height: 0.8em; vertical-align: -0.05em; margin-right: 0.4em; border: 2px solid #22c55e; background: #f0fdf4; border-radius: 3px; }
+     .nas-stepper { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
+     .nas-dots { display: flex; gap: 0.4rem; }
+     .nas-dot { min-width: 2.2em; padding: 0.45em 0.5em; }
+     .nas-dot[aria-pressed="true"] { background: #2471a3; border-color: #2980b9; color: #fff; }
+     @media (max-width: 520px) { .nas-stepper { flex-wrap: wrap; gap: 0.3rem; } .nas-stepper .race-btn { padding: 0.4em 0.45em; } .nas-dots { gap: 0.2rem; } .nas-dot { min-width: 1.7em; padding: 0.4em 0.2em; } }
+     .nas-stepper .race-btn:disabled { opacity: 0.45; cursor: default; background: #ecf0f1; border-color: #bdc3c7; color: #95a5a6; }
+     /* Shared walkthrough equation-card contract (verbatim, all pages) */
+     
+     .eq-card{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;
+
+       padding:1rem 1.2rem;margin:1.75rem auto;max-width:640px;overflow-x:auto}
+
+     .eq-what{font-size:.95rem;color:#334155;margin:0 0 .6rem;line-height:1.55}
+     .eq-ex{margin:1rem 0;line-height:1.5;overflow-x:auto}
+     .eq-ex table{border-collapse:collapse;margin:0 auto;width:auto}
+     .eq-ex th,.eq-ex td{padding:.2rem .4rem;text-align:center;font-size:.92rem;white-space:nowrap}
+
+     .eq-line{font-size:1.38rem;line-height:2.0;letter-spacing:.015em;padding:.5rem .6rem;white-space:normal;font-weight:500;opacity:.38;border-left:3px solid transparent}
+
+     .eq-line.eq-active{opacity:1;border-left-color:#2c3e50}
+      .eq-why{display:none;visibility:hidden;font-size:1rem;color:#475569;padding:.15rem .35rem .4rem;line-height:1.65}
+      .eq-why.eq-active{display:block;visibility:visible}
+      .eq-card.eq-stepped .eq-line{display:none;visibility:hidden}
+      .eq-card.eq-stepped .eq-line.eq-active{display:block;opacity:1;visibility:visible}
+      .eq-card.eq-stepped .eq-legend .eq-item{display:none;visibility:hidden}
+      .eq-card.eq-stepped .eq-legend .eq-item.eq-active{display:block;visibility:visible}
+
+     .eqt{font-weight:600;padding:0 .1em;border-radius:3px}
+
+     .eqt.eqt-active{text-decoration:underline;text-underline-offset:2px}
+.katex .eqt{font-weight:inherit;padding:0}
+.katex .eqt.eqt-active{text-decoration:none;background:rgba(241,196,15,.15);border-radius:3px;box-shadow:0 0 0 2px rgba(217,119,6,.65)}
+
+     .eq-legend{font-size:.85rem;color:#475569;margin-top:.6rem;line-height:1.75}
+
+     .eq-legend .eq-item{display:block}
+
+     .eq-legend .eq-item code{white-space:nowrap}
+
+     .eq-sw{display:inline-block;width:.7em;height:.7em;border-radius:2px;
+
+       margin:0 .25em 0 .6em;vertical-align:baseline}
+
+     @media (max-width:480px){.eq-card{padding:.85rem .9rem}.eq-line{font-size:1.24rem;line-height:1.95}}
+svg text.mvar,svg tspan.mvar{font-family:Georgia,'Times New Roman','Nimbus Roman',serif;font-style:italic}
+/* phone code blocks: smaller type, long statements wrap instead of scrolling sideways */
+     /* diagram-side dim/highlight (SVG/DOM). Do NOT use .hl/.dim: taken. */
+     .eq-dim{opacity:.32}
+     .eq-hl{filter:drop-shadow(0 0 3px currentColor)}
+       /* Compact phone walkthrough layout (canonical block, every tutorial page):
+       two-column eq legends, tightened demo spacing, and diagrams capped so
+       controls and diagram share the first phone screen. Phone widths only;
+       desktop rendering and equation typography are unchanged. */
+    @media (max-width:480px){
+      .demo{padding:.75rem}
+      .demo>*{margin-top:.6rem;margin-bottom:.6rem}
+      .demo>*:first-child{margin-top:0}
+      .demo .eq-card{margin:1rem auto;padding:.7rem .8rem}
+      .demo .cap-card,.demo .capcard{padding:.85rem .95rem}
+      .eq-legend{display:grid;grid-template-columns:1fr 1fr;column-gap:.9rem;row-gap:.1rem;line-height:1.5}
+      .eq-legend .eq-item:has(> code ~ code){grid-column:1/-1}
+      .eq-legend .eq-item:only-child{grid-column:1/-1}
+      .demo svg,.demo canvas{max-height:55vh}
+    }
+</style>
+
+   
+      <p>The controller is a policy: for each choice it gives every option a probability, written <var>\(\pi(a)\)</var> for the option <var>\(a\)</var> it actually picked, and the reward <var>\(R\)</var> is the child's validation accuracy. The first NAS updates it with <strong>REINFORCE</strong>, which compares the reward with a baseline, the running average reward of recent children. A child that beats its usual reward makes its picks more likely, and a child that falls short makes its picks less likely. NASNet uses PPO (Proximal Policy Optimization, which limits how far one update can move the policy). REINFORCE and PPO are taught in <a href="rl-policy-gradients.html#policy-based">Policy Gradients: REINFORCE, Actor-Critic and PPO</a>.</p>
+   <div class="eq-card" id="nasStepToolEq">
+       <div class="eq-what">A pick whose child beats the usual reward becomes more likely, and one that falls short becomes less likely.</div>
+       <div class="eq-line eq-active" data-eqline="0">\(\displaystyle \htmlClass{eqt}{\htmlData{k=nJ}{\htmlStyle{color:#2471a3}{\nabla J}}} \approx \htmlClass{eqt}{\htmlData{k=R}{\htmlStyle{color:#555}{(R - b)}}} \htmlClass{eqt}{\htmlData{k=lp}{\htmlStyle{color:#555}{\nabla \log \pi (a)}}}\)</div>
+       <div class="eq-line eq-active" data-eqline="1">\(\displaystyle \htmlClass{eqt}{\htmlData{k=lp}{\htmlStyle{color:#555}{\nabla \log \pi (a)}}} = \frac{\nabla \pi (a)}{\pi (a)}\)</div>
+        <div class="eq-why-part eq-active" data-eqline="0" data-part="intuition">Only the surprise counts, beating the usual reward pushes picks up and falling short pushes them down.</div>
+        <div class="eq-why-part eq-active" data-eqline="0" data-part="mathematics"><var>\(J\)</var> is the expected reward, the average child accuracy, and <span class="eqt" style="color:#2471a3"><var>\(\nabla J\)</var></span> is the weight change that raises it fastest. The reward <span class="eqt" style="color:#555"><var>\(R\)</var></span> minus the running average <var>\(b\)</var> says how much better than usual this child did, while <var>\(\nabla \log \pi(a)\)</var> points toward making the pick <var>\(a\)</var> more likely. Read whole, the update is the surprise times the push toward the pick.</div>
+        <div class="eq-why-part eq-active" data-eqline="0" data-part="example">A child at 0.74 against a running average of 0.60 gives a positive surprise, so its picks become more likely.</div>
+        <div class="eq-why-part eq-active" data-eqline="1" data-part="intuition">The log makes the push fair, so common ops do not gain just for turning up often.</div>
+        <div class="eq-why-part eq-active" data-eqline="1" data-part="mathematics">The log brings this division, and dividing a common op push by <var>\(\pi(a)\)</var> stops it gaining just for turning up, so on average the pushes follow <var>\(\nabla J\)</var>. Read whole, the log-probability push is the probability push divided by the probability&nbsp;itself.</div>
+        <div class="eq-why-part eq-active" data-eqline="1" data-part="example">An op picked with probability 0.40 is divided by 0.40, and a rare op at 0.10 is divided by 0.10.</div>
+       <div class="eq-legend"><span class="eq-item" data-lines="0,1"><var>\(\approx\)</var> approximately; <var>\(\nabla\)</var> gradient; <var>\(\pi(a)\)</var> probability of op <var>\(a\)</var></span></div>
+     </div>
+   <figure class="nas-plot"><!-- @include figures/04-fig-4.svg --><figcaption class="caption">The update sign flips at the running average, so only better-than-usual children push their picks up.</figcaption></figure>
+   <p>One loop round makes the update concrete. The controller picks one op per layer, the child trains and scores, and the reward of 0.74 against the running average of 0.60 lifts each picked bar.</p>
+   <div class="demo" id="nasStepTool">
+
+<div class="nas-stepper">
+       <button class="race-btn" id="nasStepPrev" type="button">Prev</button>
+       <div class="nas-dots" id="nasStepDots" role="group" aria-label="Iteration steps">
+         <button class="race-btn nas-dot" type="button" data-step="0" aria-pressed="true" aria-current="step" aria-label="Step 1">1</button>
+         <button class="race-btn nas-dot" type="button" data-step="1" aria-pressed="false" aria-label="Step 2">2</button>
+         <button class="race-btn nas-dot" type="button" data-step="2" aria-pressed="false" aria-label="Step 3">3</button>
+         <button class="race-btn nas-dot" type="button" data-step="3" aria-pressed="false" aria-label="Step 4">4</button>
+         <button class="race-btn nas-dot" type="button" data-step="4" aria-pressed="false" aria-label="Step 5">5</button>
+       </div>
+       <button class="race-btn primary" id="nasStepNext" type="button">Next</button>
+     </div>
+<div class="nas-loop" aria-hidden="true">
+       <div class="nas-loop-box" data-box="propose">Propose</div><span class="nas-loop-arrow"><!-- @include figures/05-fig-5.svg --></span><div class="nas-loop-box" data-box="train">Train</div><span class="nas-loop-arrow"><!-- @include figures/06-fig-6.svg --></span><div class="nas-loop-box" data-box="score">Score</div><span class="nas-loop-arrow"><!-- @include figures/07-fig-7.svg --></span><div class="nas-loop-box" data-box="update">Update</div>
+     </div>
+<!-- @include figures/08-naspbars.svg -->
+<p class="caption"><span class="fignum">Figure 5.</span> One loop round. Blue bars are the picked ops, grey bars are the other ops, and each bar is labelled with its probability.</p>
+<p class="nas-step-title" id="nasStepTitle"></p>
+<p id="nasStepBody"></p>
+</div>
+     <div class="sr-only" id="nasStepLive" aria-live="polite" aria-atomic="true"></div>
+</div>
+
+   <script><!-- @include scripts/04-inline.js --></script>
+
+
+   <p>The listing runs that update on a one-layer toy. The controller holds one logit per kernel size, where a logit is an unnormalized score that the softmax function turns into probabilities that sum to one. Each round names the sampled kernel and its reward, the baseline starts at the running average of 0.60, and the update compares every reward with that baseline before the baseline moves toward the reward.</p>
+
+<pre class="cs" data-cs="3-5,7-16,18-21" tabindex="0" role="region" aria-label="Code listing, REINFORCE controller update with a baseline. Scroll sideways with the arrow keys, Home and End"><code class="language-python">import torch
+
+def train_controller(kernel_sizes, rounds,
+                     baseline, learning_rate):
+    logits = torch.zeros(len(kernel_sizes))
+
+    for action, reward in rounds:
+        probs = torch.softmax(logits, dim=0)
+        advantage = reward - baseline
+        one_hot = torch.zeros_like(probs)
+        one_hot[action] = 1.0
+        # REINFORCE push, surprise times direction
+        logits += learning_rate * advantage * (one_hot - probs)
+        baseline = 0.9 * baseline + 0.1 * reward
+
+    return torch.softmax(logits, dim=0)
+
+rounds = [(1, 0.74), (1, 0.74), (0, 0.62), (1, 0.74)]
+probs = train_controller([3, 5, 7], rounds, 0.60, 0.5)
+print([round(float(x), 3) for x in probs])
+# prints: [0.311, 0.376, 0.312]</code></pre>
+<ol class="cs-notes">
+  <li><span class="cs-n">1</span>Logits start at zero, so the three kernel sizes start equally likely, one third each.</li>
+  <li><span class="cs-n">2</span>Each round, the sampled kernel gets a push sized by its surprise, reward minus baseline. The baseline then moves a tenth of the way toward the reward, so it tracks recent children. The round with reward 0.62 against a baseline near 0.63 pushes its kernel down slightly.</li>
+  <li><span class="cs-n">3</span>After four rounds the printed probabilities favour the 5 by 5 kernel at 0.376, because it was sampled three times with reward 0.74 against a baseline starting at 0.60.</li>
+</ol>
+
+   <p>With real training in place of the stored rewards, and an RNN emitting many choices instead of one kernel, this is the first NAS controller update in miniature, baseline included. NASNet trained the same kind of RNN controller with PPO instead.</p>
+   <p>NASNet cut the cost of the first NAS by searching for small cells instead of whole networks. The first search ran 800 K40 graphics processors for 28 days, and NASNet ran 500 P100 graphics processors for 4 days. The K40 and P100 are Nvidia graphics processor models, and the P100 is the faster of the two, so part of the drop is faster hardware. The authors estimate the search itself is about seven times more efficient once the hardware difference is discounted.</p>
+<figure id="fig-6" class="figure mtd-fig">
+<!-- @include figures/09-fig-9.svg -->
+<figcaption class="caption"><span class="fignum">Figure 6.</span> Searching for small cells instead of whole networks cut the search cost from 22,400 to 2,000 GPU-days, with faster hardware explaining part of the drop.</figcaption>
+</figure>
+   <p>NASNet searches for two cells on CIFAR-10, a cheap stand-in for ImageNet (the large standard image-classification dataset): a normal cell keeps the feature map (a layer's output grid) the same size and a reduction cell halves it. <em>The same cell design scales by construction</em>.</p>
+   <figure id="fig-7" class="figure mtd-fig"><!-- @include figures/10-fig-10.svg --><figcaption class="caption"><span class="fignum">Figure 7.</span> Search two small cells cheaply, then stack copies into the big network.</figcaption></figure>
+   <h3 id="efficientnet-search"><span class="secnum">2.4</span> EfficientNet, found by RL search</h3>
+
+   <p><strong>EfficientNet-B0</strong>, the best-known result of RL search, is a small mobile model. The controller searched the <a href="https://arxiv.org/abs/1807.11626">MnasNet</a> mobile space with a reward trading accuracy against FLOPs (the count of arithmetic operations). B0 was then scaled up with <strong>compound scaling</strong>, one coefficient growing depth, width and resolution together.</p>
+
+   <p>EfficientNet's own ratios are 1.2 for depth, 1.1 for width and 1.15 for resolution, applied once per step of the knob <var>\(\phi\)</var> (B0 is <var>\(\phi = 0\)</var>); written <var>\(\alpha\)</var>, <var>\(\beta\)</var> and <var>\(\gamma\)</var> in the equation.</p>
+
+   <div class="eq-card" id="effScaleEq">
+       <div class="eq-what">One knob, <var>\(\phi\)</var>, grows depth, width and resolution together, and each step of it about doubles the compute.</div>
+       <div class="eq-line eq-active" data-eqline="0">\(\displaystyle d = \alpha ^{\phi },\, w = \beta ^{\phi },\, r = \gamma ^{\phi }\)</div>
+        <div class="eq-why-part eq-active" data-eqline="0" data-part="intuition">One knob turns all three size dials at once, so the network grows in balance.</div>
+        <div class="eq-why-part eq-active" data-eqline="0" data-part="mathematics">The multipliers <var>\(d\)</var>, <var>\(w\)</var> and <var>\(r\)</var> scale depth (layers), width (channels) and input resolution (pixels per side). The ratios <var>\(\alpha\)</var>, <var>\(\beta\)</var> and <var>\(\gamma\)</var> come from a small grid search on B0 and stay fixed, and raising them to one power <var>\(\phi\)</var> (phi) grows all three together. Read whole, one step of the knob scales depth, width and resolution by their ratios once each.</div>
+        <div class="eq-why-part eq-active" data-eqline="0" data-part="example">One step grows depth by a factor of 1.2, width by 1.1 and resolution by 1.15, all at the same time.</div>
+       <div class="eq-line eq-active" data-eqline="1">\(\displaystyle \alpha \cdot \beta ^{2} \cdot \gamma ^{2} \approx 2\)</div>
+        <div class="eq-why-part eq-active" data-eqline="1" data-part="intuition">The ratios are chosen so each step costs about twice the compute of the step before it.</div>
+        <div class="eq-why-part eq-active" data-eqline="1" data-part="mathematics">Compute grows with depth and with the square of width and of resolution, so this product is the FLOPs growth per step of <var>\(\phi\)</var>. With EfficientNet ratios it lands near 2, so each step about doubles the compute from B1 through B7. Read whole, the product caps the cost growth of one knob step near doubling. <a href="efficientnet.html#efficientnet">EfficientNet Compound Scaling</a> works through compound scaling in full.</div>
+        <div class="eq-why-part eq-active" data-eqline="1" data-part="example">Depth 1.2, width 1.1 squared and resolution 1.15 squared multiply to about 1.92, close to the doubling target of 2.</div>
+     </div>
+   <figure class="nas-plot"><!-- @include figures/11-fig-11.svg --><figcaption class="caption">Each scaling step multiplies compute by about 1.92, so four steps cost about fourteen times the B0 compute.</figcaption></figure>
+
+   

@@ -1,11 +1,16 @@
 # Stage 05: Write and Tag a Walkthrough Transcript
 
-- **Read first:** `contracts/narration-contract.md`, `examples/lily-questions.md`
+- **Read first:** `contracts/narration-contract.md`, `examples/lily-questions.md`, `examples/spoken-math.md`
 - **Input:** Final `<slug>.html` (`audit_page.py` exits 0).
 - **Output:** `podcasts/<slug>-walkthrough-script.json` passing `audit_transcript.py` and `check_markers.py --pre`.
 
 ## Steps
-1. Write the natural two-voice transcript (`Helio` narrator + `Lily` questioner) in `snake_case`, following `narration-contract.md` (no em dashes, no raw TeX, no `"Does that make sense? / Yeah."`, real Lily questions on equations **and** figures).
+1. Write the natural two-voice transcript (`Helio` narrator + `Lily` questioner) in `snake_case`, following `narration-contract.md`:
+   - Natural spoken math (`TR-8`, `examples/spoken-math.md`)—never subscript soup.
+   - Zero figure→prose repetition (`TR-3`) and zero verbatim duplicates (`TR-4`).
+   - Equation choreography (`TR-9`): `groupTalk` overview → term walk → Intuition / Mathematics / Example (marker stays on the equation).
+   - Interactive tool pacing (`TR-10`): 1 `[[step:N]]` per stage, ending with `tryIt`.
+   - High-value Lily questions (`LY-1`..`LY-5`) on **both** complex equations and diagrams—never `"Does that make sense? / Yeah."`.
 2. Let the automatic marker syncer tag parts, terms, lines, steps, and Lily `"about"` targets for you (dry-run first):
    ```bash
    python3 skills/tutorial-studio/tools/sync_markers.py <slug>

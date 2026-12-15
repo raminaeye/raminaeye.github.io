@@ -1,0 +1,140 @@
+#!/usr/bin/env python3
+"""Upgrade Gen-2/Gen-3 .eq-card markup into canonical Gen-4 .eq-drop dropdowns.
+
+Gen-4 contract (from rl-policy-gradients.html):
+  <div class="eq-drop" id="<cardId>-<eq>-drop" data-equation="<eq>">
+    <button type="button" class="eq-drop-head" aria-expanded="false">
+      <div class="eq-line eq-active" data-eqline="N" data-equation="<eq>">...</div>
+    </button>
+    <div class="eq-drop-body">
+      <div class="eq-why-part" data-part="intuition">...</div>
+      <div class="eq-why-part" data-part="mathematics">...</div>
+      <div class="eq-why-part" data-part="example">...</div>
+    </div>
+  </div>
+
+Defaults to dry-run; pass --apply to write changes.
+
+Usage:
+  python3 upgrade_eq_cards.py <slug-or-html> [--repo <dir>] [--apply]
+"""
+import argparse
+import os
+import re
+import sys
+from bs4 import BeautifulSoup
+
+EQ_DROP_CSS = """
+/* Added by upgrade_eq_cards.py (Gen-4 .eq-drop contract) */
+.eq-drop{margin:.4rem 0 .2rem;border-top:1px solid #e2e8f0;padding-top:.6rem}
+.eq-drop-head{display:block;width:100%;background:none;border:0;padding:0;text-align:left;cursor:pointer;font:inherit;color:inherit}
+.eq-drop-body{display:none;font-size:.92em;margin-top:.35rem}
+.eq-drop.eq-open .eq-drop-body{display:block}
+"""
+
+EQ_DROP_JS = """
+<script>
+(function(){
+  if (window.__wtEqDropBound) return;
+  window.__wtEqDropBound = true;
+  document.addEventListener('click', function(ev){
+    var head = ev.target && ev.target.closest ? ev.target.closest('.eq-drop-head') : null;
+    if (!head) return;
+    var drop = head.closest('.eq-drop');
+    if (!drop) return;
+    var open = !drop.classList.contains('eq-open');
+    var all = document.querySelectorAll('.eq-drop.eq-open');
+    for (var i = 0; i < all.length; i++) {
+      if (all[i] === drop) continue;
+      all[i].classList.remove('eq-open');
+      var h = all[i].querySelector('.eq-drop-head');
+      if (h) h.setAttribute('aria-expanded', 'false');
+    }
+    drop.classList.toggle('eq-open', open);
+    head.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+})();
+</script>
+"""
+
+
+def main():
+    ap = argparse.ArgumentParser(description="Upgrade legacy .eq-card blocks to Gen-4 .eq-drop dropdowns.")
+    ap.add_argument("page", help="Tutorial slug or .html filename")
+    ap.add_argument("--repo", default=os.getcwd(), help="Repo root")
+    ap.add_argument("--apply", action="store_true", help="Write upgraded HTML (default: dry-run)")
+    args = ap.parse_args()
+
+    repo = os.path.abspath(args.repo)
+    html_name = args.page if args.page.endswith(".html") else f"{args.page}.html"
+    html_path = os.path.join(repo, html_name)
+    if not os.path.isfile(html_path):
+        print(f"ERROR: {html_path} not found", file=sys.stderr)
+        sys.exit(2)
+
+    raw = open(html_path, encoding="utf-8").read()
+    soup = BeautifulSoup(raw, "lxml")
+
+    upgraded_cards = 0
+    upgraded_lines = 0
+
+    for ci, card in enumerate(soup.find_all("div", class_="eq-card")):
+        cid = card.get("id") or f"eqCard{ci + 1}"
+        # Skip cards already using Gen-4 (.eq-drop wrapping .eq-line)
+        drops = card.find_all("div", class_="eq-drop")
+        if drops and all(d.find("div", class_="eq-line") for d in drops):
+            continue
+
+        lines = card.find_all("div", class_="eq-line")
+        if not lines:
+            continue
+
+        # Collect existing eq-why-part / eq-why siblings keyed by data-eqline
+        why_by_line = {}
+        for wp in card.find_all("div", class_=re.compile(r"\beq-why(-part)?\b")):
+            ln = wp.get("data-eqline") or "0"
+            why_by_line.setdefault(ln, []).append(wp)
+
+        print(f"Card #{cid}: upgrading {len(lines)} .eq-line(s) into Gen-4 .eq-drop")
+        upgraded_cards += 1
+
+        if not args.apply:
+            continue
+
+        for li, line in enumerate(lines):
+            eq_key = line.get("data-equation") or f"line{li + 1}"
+            ln_attr = line.get("data-eqline") or str(li)
+            line["data-equation"] = eq_key
+
+            drop = soup.new_tag("div", attrs={"class": "eq-drop", "id": f"{cid}-{eq_key}-drop", "data-equation": eq_key})
+            btn = soup.new_tag("button", attrs={"type": "button", "class": "eq-drop-head", "aria-expanded": "false"})
+            body = soup.new_tag("div", attrs={"class": "eq-drop-body"})
+
+            line.insert_before(drop)
+            btn.append(line.extract())
+            drop.append(btn)
+
+            for wp in why_by_line.get(ln_attr, []):
+                body.append(wp.extract())
+            drop.append(body)
+            upgraded_lines += 1
+
+    if not args.apply:
+        print(f"Dry-run: {upgraded_cards} card(s) would be upgraded. Re-run with --apply to write.")
+        return
+
+    if upgraded_cards > 0:
+        style_tag = soup.find("style")
+        if style_tag and ".eq-drop-body" not in (style_tag.string or ""):
+            style_tag.append(EQ_DROP_CSS)
+        if "__wtEqDropBound" not in raw and ".eq-drop-head" not in raw and soup.body:
+            soup.body.append(BeautifulSoup(EQ_DROP_JS, "lxml").script)
+        with open(html_path, "w", encoding="utf-8") as f:
+            f.write(str(soup))
+        print(f"Upgraded {upgraded_cards} card(s) ({upgraded_lines} lines) in {html_path}")
+    else:
+        print(f"OK {html_name}: all equation cards are already Gen-4.")
+
+
+if __name__ == "__main__":
+    main()

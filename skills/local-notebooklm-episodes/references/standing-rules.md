@@ -24,11 +24,11 @@ One podcast at a time, in list order. Podcast calls stay one at a time, never in
 
 ## Parallel load
 
-Parallel load rule, in ~/workspace/custom-skills/local-parallel-load/SKILL.md. Caps on this VM (1.5 CPUs): at most 6 subagents total, at most 3 heavy (browser render, ffmpeg, whisper), at most 2 heavy in one session. The gate is CPU percent, not load average or task count (Ramin's order 2026-12-13; the old load-average gate is out everywhere). Under 90 percent CPU busy, add tasks up to the caps. Only the main session monitors CPU, and sessions do not self-hold on a spike. Only if CPU busy stays over 90 percent for more than 5 minutes does main pause one session, never everyone, and the others keep going. Briefs for parallel work must name the skill.
+Parallel load rule, in <workspace-path> Caps on this VM (1.5 CPUs): at most 6 subagents total, at most 3 heavy (browser render, ffmpeg, whisper), at most 2 heavy in one session. The gate is CPU percent, not load average or task count (the user's order 2026-12-13; the old load-average gate is out everywhere). Under 90 percent CPU busy, add tasks up to the caps. Only the main session monitors CPU, and sessions do not self-hold on a spike. Only if CPU busy stays over 90 percent for more than 5 minutes does main pause one session, never everyone, and the others keep going. Briefs for parallel work must name the skill.
 
 ## Drive backup
 
-Once an episode audio is done and live on the page, upload it to Google Drive folder 0AH5b9Qrvopn6Uk9PVA, confirm by reading it back and comparing SHA-256, then remove the local audio from the VM. Upload route: `drive files create --json '{"name": "<name>", "parents": ["0AH5b9Qrvopn6Uk9PVA"]}' --upload <file> --upload-content-type audio/mpeg`. The CLI is /opt/hatch/bin/hatch_gws_cli drive. The bare `drive` command is not on the PATH. Read-back route: `drive files get` with alt=media and -o.
+Once an episode audio is done and live on the page, upload it to Google Drive folder 0AH5b9Qrvopn6Uk9PVA, confirm by reading it back and comparing SHA-256, then remove the local audio from the VM. Upload route: `drive files create --json '{"name": "<name>", "parents": ["0AH5b9Qrvopn6Uk9PVA"]}' --upload <file> --upload-content-type audio/mpeg`. The CLI is <cli-tool> drive. The bare `drive` command is not on the PATH. Read-back route: `drive files get` with alt=media and -o.
 
 ## Infrastructure
 
@@ -40,4 +40,4 @@ Do not send follow-ups to a running fix coordinator. Wait for completion. A comp
 
 ## Only when asked
 
-Make a podcast only when Ramin asks for one. Never generate or send an unsolicited podcast, even inside otherwise authorized work.
+Make a podcast only when the user asks for one. Never generate or send an unsolicited podcast, even inside otherwise authorized work.

@@ -1,0 +1,9 @@
+# Operations
+
+## Cadence, watchdog, freeze
+
+- **Cadence: every three days.** Cron `feed-controls-daily-paper-brief` (the id predates the change; do not rename it casually), interval 72h, firing the space action `refreshWeeklyDigest`. No surface (masthead, button, error message, plan, cron body) may describe the cadence as daily; a daily claim anywhere is a defect of the pass that shipped it. Masthead copy: "One influential paper, every three days"; the refresh control reads "Refresh the paper"; the empty-state control reads "Find the first paper".
+- **Watchdog:** `feed-stall-watchdog` checks this feed against an 80-hour stall threshold and figure legibility. Its only paper-feed repairs: invoke the feed's own refresh action once for a stall, and the figure repair path once for an illegible figure. It never picks a paper itself, and alerts only when a repair fails.
+- **Freeze:** an edition held for a fixed window on Ramin's order. Record the freeze in MEMORY.md, in the goal, and in the watchdog's own instructions, with its end condition (the first scheduled refresh after the window). While a freeze is in force: no refresh, repair, or republish touches the paper feed, the watchdog does not repair or alert on it, and the refresh cron's anchor moves so no run fires inside the window. Skill and instruction iteration during a freeze touches no live content.
+- **Reader feedback:** the edition's like and dislike choices are stored by normalized paper URL and feed future selection as a ranking signal; a dislike never becomes a field-wide ban.
+- **Question answering** (`askFeedQuestion`) follows the edition's own rules: terms explained at first use, no inline equations, gated notation, and an answer grounded only in the feed context, saying plainly when the answer is not in the feed.

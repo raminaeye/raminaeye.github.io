@@ -2965,6 +2965,26 @@
      second marker (plan 4) uses the same math and centers its ring
      on this box. */
   function markerPosForRect(r, rects, el) {
+    /* Trim .eq-line bounding box to its .katex content so short left-aligned
+       equations don't place the triangle in empty card whitespace. */
+    if (el && el.classList && el.classList.contains('eq-line') && el.querySelectorAll) {
+      var ks = el.querySelectorAll('.katex');
+      if (ks && ks.length) {
+        var kl = Infinity, kt = Infinity, kr = -Infinity, kb = -Infinity;
+        for (var ki = 0; ki < ks.length; ki++) {
+          var krct = ks[ki].getBoundingClientRect();
+          if (krct.width > 0 && krct.height > 0) {
+            if (krct.left < kl) kl = krct.left;
+            if (krct.top < kt) kt = krct.top;
+            if (krct.right > kr) kr = krct.right;
+            if (krct.bottom > kb) kb = krct.bottom;
+          }
+        }
+        if (kl < kr && kt < kb) {
+          r = { left: kl, top: kt, right: kr, bottom: kb, width: kr - kl, height: kb - kt };
+        }
+      }
+    }
     var cx = r.left + r.width / 2;
     var left = cx + window.scrollX - 4;
     var vw = window.innerWidth || document.documentElement.clientWidth;
@@ -3002,9 +3022,16 @@
          always keeps its marker below the term: the clearance
          branch flipped it above the term depending on the drop
          state below the line, so the same term read differently
-         by approach path. */
+         by approach path. Clamp above bottom play bar when visible. */
       top = r.bottom + window.scrollY;
       orientation = 'up';
+      if (el && el.getAttribute && el.getAttribute('data-k') !== null && state.bar) {
+        var br = state.bar.getBoundingClientRect();
+        if (br.height > 0 && r.bottom >= 0 && r.bottom <= (window.innerHeight || 900) && top + 8 > window.scrollY + br.top) {
+          top = Math.max(window.scrollY + navTop(), r.top + window.scrollY - 8);
+          orientation = 'down';
+        }
+      }
     } else {
       /* F-1535: no gap above the target (was 2px). */
       top = r.top + window.scrollY - 8;
@@ -3595,8 +3622,10 @@
     var vw2 = window.innerWidth || document.documentElement.clientWidth;
     if (rleft + 16 > window.scrollX + vw2) rleft = window.scrollX + vw2 - 16;
     if (rleft < window.scrollX) rleft = window.scrollX;
+    var rtop = pos.top - 10;
+    if (r.top >= 0) rtop = Math.max(window.scrollY + navTop(), rtop);
     state.topicEl.style.left = rleft + 'px';
-    state.topicEl.style.top = (pos.top - 10) + 'px';
+    state.topicEl.style.top = rtop + 'px';
   }
 
   function showTopicMarker(topic) {
@@ -3952,12 +3981,40 @@
   /* Close every open equation drop-down, in every card. The group-talk
      behavior closes them all and opens none, so all the lines of the
      card show together; openEqDrop below closes them all first too. */
-  function closeAllEqDrops() {
+  function setEqDropOpen(drop, open) {
+    if (!drop) return;
+    if (open) drop.classList.add('eq-open');
+    else drop.classList.remove('eq-open');
+    var head = drop.querySelector && drop.querySelector('.eq-drop-head');
+    if (head) head.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+
+  function bindEqDropReaderState() {
+    if (state.eqDropBound) return;
+    state.eqDropBound = true;
+    document.addEventListener('click', function (ev) {
+      var head = ev.target && ev.target.closest ? ev.target.closest('.eq-drop-head') : null;
+      if (!head) return;
+      var drop = head.closest ? head.closest('.eq-drop') : null;
+      if (!drop) return;
+      /* Mark reader-controlled until narration leaves this dropdown. */
+      setTimeout(function () {
+        drop.setAttribute('data-wt-reader', drop.classList.contains('eq-open') ? 'open' : 'closed');
+      }, 0);
+    }, true);
+  }
+
+  function closeAllEqDrops(force) {
     var open = document.querySelectorAll('.eq-drop.eq-open');
-    for (var i = 0; i < open.length; i++) open[i].classList.remove('eq-open');
+    for (var i = 0; i < open.length; i++) {
+      if (!force && open[i].getAttribute('data-wt-reader') === 'open') continue;
+      setEqDropOpen(open[i], false);
+      open[i].removeAttribute('data-wt-reader');
+    }
   }
 
   function openEqDrop(unit, seg) {
+    bindEqDropReaderState();
     if (!unit || !unit.el) return;
     if (unit.kind === 'figure' || unit.kind === 'figure-part') return;
     var eq = null;
@@ -3972,11 +4029,22 @@
       while (n && !(n.classList && n.classList.contains('eq-card'))) n = n.parentNode;
       cardEl = n;
     }
-    closeAllEqDrops();
-    if (!eq || !cardEl) return;
-    var drop = document.getElementById((cardEl.id || '') + '-' + eq + '-drop');
-    if (!drop && cardEl.querySelector) drop = cardEl.querySelector('.eq-drop[data-equation="' + eq + '"]');
-    if (drop) drop.classList.add('eq-open');
+    var drop = null;
+    if (eq && cardEl) {
+      drop = document.getElementById((cardEl.id || '') + '-' + eq + '-drop');
+      if (!drop && cardEl.querySelector) {
+        var esc = (window.CSS && CSS.escape) ? CSS.escape(eq) : String(eq).replace(/"/g, '\\"');
+        drop = cardEl.querySelector('.eq-drop[data-equation="' + esc + '"]');
+      }
+    }
+    if (state.playerDrop && state.playerDrop !== drop) {
+      state.playerDrop.removeAttribute('data-wt-reader');
+    }
+    closeAllEqDrops(false);
+    state.playerDrop = drop;
+    if (!drop) return;
+    if (drop.getAttribute('data-wt-reader') === 'closed') return;
+    setEqDropOpen(drop, true);
   }
 
   /* The term being talked about gets a background highlight, never
@@ -4303,6 +4371,33 @@
     return { unit: { kind: 'sentence', el: step.el, range: range, section: seg.sectionIndex, ordinal: pick + 1 }, idx: pick };
   }
 
+  function wtDebugEnabled() {
+    return typeof location !== 'undefined' && /[?&]wtdebug=1(&|$)/.test(location.search || '');
+  }
+
+  function wtLogMiss(seg, kind, key, reason) {
+    if (!state.misses) state.misses = [];
+    var segIdx = (state.sidecar && state.sidecar.segments) ? state.sidecar.segments.indexOf(seg) : -1;
+    var rec = { segIndex: segIdx, kind: kind, key: key, reason: reason };
+    if (state.misses.length < 500) state.misses.push(rec);
+    if (wtDebugEnabled()) {
+      try { console.warn('[wt-marker]', rec); } catch (e) {}
+      if (!state.debugOverlay && document.body) {
+        var box = document.createElement('div');
+        box.id = 'wt-debug-overlay';
+        box.className = 'wt-ui';
+        box.style.cssText = 'position:fixed;right:12px;bottom:64px;z-index:2147483646;max-width:340px;max-height:200px;overflow:auto;background:#1e293b;color:#f8fafc;font:11px/1.4 monospace;padding:8px 10px;border-radius:6px;box-shadow:0 4px 16px rgba(0,0,0,.35)';
+        document.body.appendChild(box);
+        state.debugOverlay = box;
+      }
+      if (state.debugOverlay) {
+        var line = document.createElement('div');
+        line.textContent = 'seg ' + segIdx + ' [' + kind + ':' + key + '] ' + reason;
+        state.debugOverlay.appendChild(line);
+      }
+    }
+  }
+
   function anchorUnitFor(seg, unit, t) {
     /* F-1325: when the narration reads a text block (an eq-why
        Intuition, Mathematics or Example block), the marker walks the
@@ -4347,7 +4442,7 @@
         while (n && !(n.classList && n.classList.contains('eq-card'))) n = n.parentNode;
         cardEl = n;
       }
-      if (!cardEl) return { keep: true };
+      if (!cardEl) { wtLogMiss(seg, 'term', pick.term, 'card not found'); return { keep: true }; }
       var span = null;
       if (seg.elementRef && typeof seg.elementRef.line !== 'undefined') {
         var anchorFragments = eqLineFragments(cardEl, seg.elementRef.line);
@@ -4356,7 +4451,7 @@
         }
       }
       if (!span) span = cardEl.querySelector('[data-k="' + pick.term + '"]');
-      if (!span) return { keep: true };
+      if (!span) { wtLogMiss(seg, 'term', pick.term, 'data-k span not found in card'); return { keep: true }; }
       return { unit: unitForElement(span, 'term', seg.sectionIndex, pick.term), idx: idx };
     }
     if (seg.lineAnchors) {
@@ -4374,9 +4469,9 @@
         while (ln && !(ln.classList && ln.classList.contains('eq-card'))) ln = ln.parentNode;
         lcard = ln;
       }
-      if (!lcard) return { keep: true };
+      if (!lcard) { wtLogMiss(seg, 'line', pick.line, 'card not found'); return { keep: true }; }
       var fragments = eqLineFragments(lcard, pick.line);
-      if (!fragments.length) return { keep: true };
+      if (!fragments.length) { wtLogMiss(seg, 'line', pick.line, 'eq-line not found'); return { keep: true }; }
       return { unit: unitForElement(fragments[0], 'equation', seg.sectionIndex, pick.line), idx: idx };
     }
     if (seg.sentenceAnchors) {
@@ -4393,7 +4488,7 @@
          comma's ordinal, so each comma step reads as a new anchor
          and the following scroll pulls the comma into view. */
       var range = sentenceRangeFor(unit.el, pick.sentence, pick.word);
-      if (!range) return { keep: true };
+      if (!range) { wtLogMiss(seg, 'sentence', pick.sentence, 'sentence/word range not found'); return { keep: true }; }
       if (!pick.word) {
         var punct = punctAnchorFor(seg, sentenceTextMap(unit.el), pick, idx, tIn);
         /* F-1551: the punct step carries the sentence's Range, so the
@@ -4405,15 +4500,14 @@
     }
     /* A tool segment can pack several tool steps into one narration
        segment (DDPG Training names steps 1 to 3 in one segment).
-       Its partAnchors name the step being talked about, 0-based,
-       and the marker stays on the tool while updateForTime steps
-       the tool at each anchor. Figure partAnchors keep the part
-       element lookup below. */
-    if (unit && unit.kind === 'tool' && seg.partAnchors) {
+       Numeric partAnchors name the 0-based step (driving wtStep);
+       string partAnchors name a DOM/SVG part ID inside the tool
+       and fall through to element lookup below. */
+    if (unit && unit.kind === 'tool' && seg.partAnchors && typeof pick.part === 'number') {
       return { unit: unit, idx: idx, toolStep: pick.part };
     }
     var figEl = null;
-    if (unit && unit.kind === 'figure' && unit.el) figEl = unit.el;
+    if (unit && (unit.kind === 'figure' || unit.kind === 'tool') && unit.el) figEl = unit.el;
     if (!figEl && seg.domId) figEl = document.getElementById(seg.domId);
     if (!figEl && seg.element) figEl = document.getElementById(seg.element);
     /* F-1262: when the figure-scoped lookup fails, or there is no
@@ -4424,7 +4518,12 @@
     var partEl = null;
     if (figEl) partEl = figEl.querySelector('[id="' + pick.part + '"]');
     if (!partEl) partEl = document.getElementById(pick.part);
-    if (!partEl) return { keep: true };
+    if (!partEl) { wtLogMiss(seg, 'part', pick.part, 'SVG/DOM part id not found'); return { keep: true }; }
+    var pr = partEl.getBoundingClientRect ? partEl.getBoundingClientRect() : null;
+    if (pr && pr.width === 0 && pr.height === 0 && figEl && partEl !== figEl) {
+      wtLogMiss(seg, 'part', pick.part, 'zero-size part, fell back to figure');
+      return { unit: unitForElement(figEl, 'figure', seg.sectionIndex, pick.part), idx: idx };
+    }
     return { unit: unitForElement(partEl, 'figure-part', seg.sectionIndex, pick.part), idx: idx };
   }
 
@@ -4490,7 +4589,12 @@
     if (el.tagName === 'DIV' && el.classList.contains('demo')) return el;
     var n = el;
     while (n && !(n.classList && n.classList.contains('demo'))) n = n.parentNode;
-    return n;
+    if (n) return n;
+    if (el.querySelector) {
+      var inner = el.querySelector('.demo');
+      if (inner) return inner;
+    }
+    return null;
   }
 
   /* The demo's tool-segment ordinal for the current segment: the
@@ -4638,7 +4742,7 @@
       var anchorChanged = false;
       var toolAnchorStep = null;
       if (isGroupTalk) {
-        closeAllEqDrops();
+        if (changed) closeAllEqDrops(false);
         var cardUnit = groupTalkCardUnit(seg, unit);
         if (cardUnit) displayUnit = cardUnit;
         /* A group-talk segment with lineAnchors walks its lines
@@ -4689,7 +4793,7 @@
             if (myCard && nextCard && myCard === nextCard) dropFlicker = true;
           }
         }
-        if (!topicOnly && !dropFlicker) openEqDrop(unit, seg);
+        if (changed && !topicOnly && !dropFlicker) openEqDrop(unit, seg);
         /* A segment carries anchor data only when one of its anchor
            lists is non-empty. An empty list (the questioner word
            anchors were dropped from the sidecar, leaving []) is not
@@ -5016,7 +5120,8 @@
   function announceTryIt(p) {
     if (!state.bar) return;
     var el = p.element || {};
-    var name = (el.kind || 'element') + (el.id ? ' ' + el.id : '');
+    var id = el.domId || el.id;
+    var name = (el.kind || 'element') + (id ? ' ' + id : '');
     var live = document.createElement('div');
     live.setAttribute('aria-live', 'polite');
     live.style.cssText = 'position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)';
@@ -6438,10 +6543,227 @@
 
   /* ---------- init ---------- */
 
+  /* ---------- headless check modes (?wtcheck=targets | ?wtcheck=anchors) ---------- */
+
+  function emitCheckOutput(obj) {
+    var old = document.getElementById('wt-check-output');
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+    var el = document.createElement('script');
+    el.id = 'wt-check-output';
+    el.type = 'application/json';
+    el.textContent = JSON.stringify(obj);
+    (document.body || document.documentElement).appendChild(el);
+  }
+
+  function waitForKatex(cb) {
+    var rawMath = /\\\(/.test((document.body && document.body.textContent) || '');
+    var tries = 0;
+    function poll() {
+      if (!rawMath || document.querySelector('.katex') || tries >= 25) { cb(); return; }
+      tries++;
+      setTimeout(poll, 80);
+    }
+    poll();
+  }
+
+  function runCheckTargets(slug) {
+    waitForKatex(function () {
+      state.units = enumerateUnits();
+      state.unitsById = {};
+      for (var i = 0; i < state.units.length; i++) state.unitsById[state.units[i].id] = state.units[i];
+      var out = { mode: 'targets', slug: slug, cards: {}, figures: {}, tools: {}, paragraphs: {} };
+
+      /* Equation cards, lines, dropdowns, terms */
+      var cards = document.querySelectorAll('.eq-card');
+      for (var c = 0; c < cards.length; c++) {
+        var card = cards[c];
+        var cid = card.id || ('eq-card-' + c);
+        var lineEls = card.querySelectorAll('.eq-line');
+        var lines = [];
+        for (var li = 0; li < lineEls.length; li++) lines.push(li + 1);
+        var drops = [];
+        var dropEls = card.querySelectorAll('.eq-drop');
+        for (var di = 0; di < dropEls.length; di++) {
+          drops.push({ id: dropEls[di].id || null, equation: dropEls[di].getAttribute('data-equation') || null });
+        }
+        var terms = {};
+        var dupTerms = [];
+        var kEls = card.querySelectorAll('[data-k]');
+        for (var ki = 0; ki < kEls.length; ki++) {
+          var k = kEls[ki].getAttribute('data-k');
+          var lineIdx = null;
+          var anc = kEls[ki];
+          while (anc && anc !== card) {
+            if (anc.classList && anc.classList.contains('eq-line')) {
+              for (var lj = 0; lj < lineEls.length; lj++) { if (lineEls[lj] === anc) { lineIdx = lj + 1; break; } }
+              break;
+            }
+            anc = anc.parentNode;
+          }
+          var txt = (kEls[ki].textContent || '').replace(/\s+/g, ' ').trim().slice(0, 60);
+          if (terms[k]) dupTerms.push(k);
+          else terms[k] = { line: lineIdx, text: txt };
+        }
+        out.cards[cid] = { lines: lines, drops: drops, terms: terms, duplicateTerms: dupTerms };
+      }
+
+      /* Figures & addressable SVG/DOM parts */
+      var figs = document.querySelectorAll('figure');
+      for (var f = 0; f < figs.length; f++) {
+        var fig = figs[f];
+        var fid = fig.id || ('unid-figure-' + f);
+        var parts = {};
+        var idEls = fig.querySelectorAll('[id]');
+        for (var pi = 0; pi < idEls.length; pi++) {
+          var pe = idEls[pi];
+          var pid = pe.id;
+          if (!pid) continue;
+          var pr = pe.getBoundingClientRect ? pe.getBoundingClientRect() : null;
+          parts[pid] = {
+            tag: (pe.tagName || '').toLowerCase(),
+            text: (pe.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 60),
+            zeroSize: !!(pr && pr.width === 0 && pr.height === 0)
+          };
+        }
+        var hasDemo = !!fig.querySelector('.demo');
+        out.figures[fid] = { hasId: !!fig.id, hasDemo: hasDemo, parts: parts };
+      }
+
+      /* Interactive tools (.demo) */
+      var demos = document.querySelectorAll('.demo');
+      for (var d = 0; d < demos.length; d++) {
+        var dm = demos[d];
+        var did = dm.id || ('unid-demo-' + d);
+        var dparts = {};
+        var dpEls = dm.querySelectorAll('[id]');
+        for (var dpi = 0; dpi < dpEls.length; dpi++) {
+          dparts[dpEls[dpi].id] = (dpEls[dpi].tagName || '').toLowerCase();
+        }
+        out.tools[did] = { wtStep: typeof dm.wtStep === 'function', parts: dparts };
+      }
+
+      /* Enumerated paragraphs & sentence counts using player's exact sentenceTextMap */
+      for (var u = 0; u < state.units.length; u++) {
+        var un = state.units[u];
+        var scnt = 0;
+        try {
+          if (un.el && (un.kind === 'prose' || un.kind === 'subhead' || un.kind === 'eqwhy' || un.kind === 'intuition' || un.kind === 'intro')) {
+            scnt = sentenceTextMap(un.el).bounds.length;
+          }
+        } catch (e) {}
+        out.paragraphs[un.id] = {
+          kind: un.kind,
+          section: un.section,
+          ordinal: un.ordinal,
+          domId: un.domId || null,
+          sentences: scnt
+        };
+      }
+      emitCheckOutput(out);
+    });
+  }
+
+  function runCheckAnchors(slug) {
+    waitForKatex(function () {
+      state.units = enumerateUnits();
+      state.unitsById = {};
+      for (var i = 0; i < state.units.length; i++) state.unitsById[state.units[i].id] = state.units[i];
+      var params = new URLSearchParams(location.search || '');
+      var entry = WALKTHROUGHS[slug];
+      var sidecarUrl = params.get('wtcheck_sidecar') || (entry && entry.sidecar) || ('podcasts/' + slug + '-walkthrough-sidecar.json');
+      fetch(sidecarUrl).then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status + ' fetching ' + sidecarUrl);
+        return r.json();
+      }).then(function (sc) {
+        state.sidecar = sc;
+        state.following = false;
+        state.misses = [];
+        var segs = sc.segments || [];
+        var checked = 0;
+        var failures = [];
+        var topicChecked = 0;
+        var topicFailures = [];
+        for (var si = 0; si < segs.length; si++) {
+          var seg = segs[si];
+          var times = [{ label: 'seg', t: seg.startSeconds + 0.05 }];
+          var lists = [
+            ['line', seg.lineAnchors],
+            ['term', seg.termAnchors],
+            ['part', seg.partAnchors],
+            ['sentence', seg.sentenceAnchors]
+          ];
+          for (var li = 0; li < lists.length; li++) {
+            var arr = lists[li][1];
+            if (!arr || !arr.length) continue;
+            for (var ai = 0; ai < arr.length; ai++) {
+              times.push({ label: lists[li][0] + ':' + (arr[ai].term || arr[ai].part || arr[ai].line || arr[ai].sentence), t: seg.startSeconds + arr[ai].t + 0.05 });
+            }
+          }
+          for (var ti = 0; ti < times.length; ti++) {
+            var beforeMiss = state.misses.length;
+            try { updateForTime(times[ti].t, true); } catch (e) {
+              failures.push({ segIndex: si, anchor: times[ti].label, reason: 'exception: ' + e.message });
+              continue;
+            }
+            checked++;
+            if (state.misses.length > beforeMiss) {
+              var m = state.misses[state.misses.length - 1];
+              failures.push({ segIndex: si, anchor: times[ti].label, reason: m.reason, key: m.key });
+            } else if (state.markerEl && state.markedEl) {
+              var mr = { left: parseFloat(state.markerEl.style.left) || 0, top: parseFloat(state.markerEl.style.top) || 0 };
+              var tr = null;
+              if (state.markedLinesRegion) tr = cardLinesRect(state.markedEl);
+              if (!tr && state.markedRange) {
+                var rbr = state.markedRange.getBoundingClientRect();
+                if (rbr && (rbr.width > 0 || rbr.height > 0)) tr = rbr;
+              }
+              if (!tr) tr = state.markedEl.getBoundingClientRect();
+              if (!tr || (tr.width === 0 && tr.height === 0)) {
+                failures.push({ segIndex: si, anchor: times[ti].label, reason: 'zero-size target rect' });
+              } else {
+                var tl = tr.left + window.scrollX, tt = tr.top + window.scrollY;
+                var trR = tr.right + window.scrollX, tb = tr.bottom + window.scrollY;
+                var dx = mr.left < tl ? tl - mr.left : (mr.left > trR ? mr.left - trR : 0);
+                var dy = mr.top < tt ? tt - mr.top : (mr.top > tb ? mr.top - tb : 0);
+                var dist = Math.round(Math.hypot(dx, dy));
+                if (dist > 36) {
+                  failures.push({ segIndex: si, anchor: times[ti].label, reason: 'marker too far from target (' + dist + 'px)' });
+                }
+              }
+            }
+          }
+          if (seg.topicAnchor) {
+            topicChecked++;
+            if (!state.topicTarget || !state.topicEl) {
+              topicFailures.push({ segIndex: si, topic: seg.topicAnchor, reason: 'topicAnchor did not resolve' });
+            }
+          }
+        }
+        emitCheckOutput({
+          mode: 'anchors',
+          slug: slug,
+          sidecar: sidecarUrl,
+          segments: segs.length,
+          anchorsChecked: checked,
+          failureCount: failures.length,
+          topicChecked: topicChecked,
+          topicFailureCount: topicFailures.length,
+          failures: failures.slice(0, 100),
+          topicFailures: topicFailures.slice(0, 50)
+        });
+      }).catch(function (e) {
+        emitCheckOutput({ mode: 'anchors', slug: slug, error: e && e.message ? e.message : String(e) });
+      });
+    });
+  }
+
   function init() {
     var slug = pageName(location.pathname);
     if (!slug) return;
     state.slug = slug;
+    var wtcheck = (typeof URLSearchParams !== 'undefined') ? new URLSearchParams(location.search || '').get('wtcheck') : null;
+    if (wtcheck === 'targets') { runCheckTargets(slug); return; }
+    if (wtcheck === 'anchors') { runCheckAnchors(slug); return; }
     state.speed = loadSpeed();
     var mp = loadMusic();
     state.musicTrack = mp.track;

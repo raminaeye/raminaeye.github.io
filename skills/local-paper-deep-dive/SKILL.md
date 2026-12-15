@@ -1,4 +1,7 @@
-
+---
+name: local-paper-deep-dive
+description: Produce structured, first-hand deep-dive guides and tutorials from primary research papers.
+---
 
 # Paper Deep Dives: The Canonical Playbook
 
@@ -31,10 +34,10 @@ FREEZE STOP CHECK: before any route, read the freeze state in operations.md. Whi
 13. Default process, for any skills: unless he says something different, search thoroughly with multiple agents first when it is the first time, plan with multiple agents and adversarial review with fix rounds at the default of 10, then implement and review for at least 3 rounds, and communicate with the sessions that own related work without being asked. Full text: local-default-process.
 
 Where things live:
-- The space: `~/workspace/ts-spaces/feed-controls` (slug `feed-controls`, paper topic id 2, DB `app.db`). Build and edit only through the web-artifact builder flow; change data only through the app's own actions. Read the space's `AGENTS.md` before working there.
+- The space: `<workspace-path>` (slug `feed-controls`, paper topic id 2, DB `app.db`). Build and edit only through the web-artifact builder flow; change data only through the app's own actions. Read the space's `AGENTS.md` before working there.
 - Generation prompts and gates: `server/src/actions.ts`. Figure extraction and legibility curation: `server/src/privileged.ts`. The space's own operations document: `DATA-PLAN.md` in the space root. Keep it consistent with this skill in the same pass as any change.
-- Evaluation toolkit: `~/workspace/testing-tools/` (`render_audit.py`, `feed_check.py`, `fig_legibility.py`, `tool_probe.py`); method in the `testing-craft` skill. General feed rules in the `dashboard-build-test` skill.
-- Worked evidence: the LeWM repair directory, `~/workspace/goals/weekly-ml-paper-brief/hidden_files/lewm-repair/` (plan, per-round verify reports, skill audits). The LeWM quality reference lives there as payload files (`round11-payload.json` with its figure metadata in `round9-figures.json` and the staged PNGs in `staged-figs/`); it is the reference whether or not it is the live edition at the moment you look.
+- Evaluation toolkit: `<workspace-path>` (`render_audit.py`, `feed_check.py`, `fig_legibility.py`, `tool_probe.py`); method in the `testing-craft` skill. General feed rules in the `dashboard-build-test` skill.
+- Worked evidence: the LeWM repair directory, `<workspace-path>` (plan, per-round verify reports, skill audits). The LeWM quality reference lives there as payload files (`round11-payload.json` with its figure metadata in `round9-figures.json` and the staged PNGs in `staged-figs/`); it is the reference whether or not it is the live edition at the moment you look.
 
 ## Pointer list
 
@@ -51,7 +54,3 @@ Where things live:
 - Preserve the last good edition; never publish a partial or fallback edition over it.
 - Report which step failed (discovery, read, figure extraction, gate, save) in plain words.
 - Fix the class, not the instance: when one path, figure, term, or caption is defective, sweep every path and surface for the same defect before closing the fix, and update this skill, DATA-PLAN, and the relevant guide in the same pass, deleting superseded text.
-## Available connectors
-
-Use `muse.connector_search` to find the current connector docs before following
-recovered instructions.

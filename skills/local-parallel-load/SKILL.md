@@ -1,12 +1,12 @@
 ---
 name: local-parallel-load
-description: Decide how many subagents to run in parallel across sessions at what load, so the VM stays responsive. Use when starting parallel work, spawning reviewers or builders, running audio or render jobs, or when CPU climbs. Gives the CPU gate, heavy start staggering, and the per-session share, scaled by CPU count.
+description: Manage parallel subagent concurrency and heavy-task caps to avoid saturating CPU or memory.
 ---
 
 # Parallel Load Rule
 
 ## Purpose
-Keep work moving fast with no idle time, without overloading the machine so nothing gets done. Ramin order 2026-12-13 and 2026-12-14.
+Keep work moving fast with no idle time, without overloading the machine so nothing gets done. the user order 2026-12-13 and 2026-12-14.
 
 ## The machine
 This VM has 1.5 CPUs and 6 GB of shared memory. CPU busy percent from top, 100 minus idle.
@@ -41,7 +41,7 @@ Default process, for any skills: unless he says something different, search thor
 - Every session checkpoints its exact state to its file before long work, so a dead turn resumes from the checkpoint.
 - A session that shows the responding error gets its exact assignment retried once from its checkpoint by main or monitor. Never spawn a duplicate coordinator for the same work.
 - Load average is a warning signal only, never the gate. When load average stays in double digits, main stops new broadcasts and new heavy starts until it falls, while running work continues. The CPU gate still governs pausing a session.
-- Ramin ordered all sessions paused for one hour on 2026-12-14 at 10:34 EST while this rule was fixed. Resume only on main word.
+- the user ordered all sessions paused for one hour on 2026-12-14 at 10:34 EST while this rule was fixed. Resume only on main word.
 - Resume after a pause is staggered, one session at a time with a gap between assignments, RL and player fixes first. Never wake every session in the same minute, because the wake-up burst is what kills turns.
 - Scheduled dispatch jobs follow the same rule. An hourly or 10 minute job assigns sessions one by one with gaps, never in one burst, and stops assigning when load average is in double digits.
 

@@ -1,8 +1,12 @@
+---
+name: local-dashboard-build-test
+description: Build, render, and verify interactive web dashboards in a real browser across desktop and mobile viewports.
+---
+
 # Building Dashboards and Feeds: The Generic Guide
 
 ## Purpose
 Dashboards and feeds fail silently: they depend on services the test environment cannot produce, they hard-code the first example they were built for, and they get reported as working from evidence one layer below the claim. This guide is the start-to-finish method that prevents that: define the job, build one generic mechanism, verify at the layer the user actually touches, and let the user's own feedback become the regression suite.
-
 
 ## Route by task
 
@@ -23,7 +27,7 @@ Dashboards and feeds fail silently: they depend on services the test environment
 
 Where things live:
 - This guide is the canonical generic method. Project-specific rules live in the project's own documents, not here.
-- Paper deep dives: the paper-deep-dive workspace skill (~/workspace/custom-skills/local-paper-deep-dive/SKILL.md) is the standard; this guide's feed bullets are its summary. (full text: references/feed-and-data-rules.md, Feeds)
+- Paper deep dives: the paper-deep-dive workspace skill (<workspace-path>) is the standard; this guide's feed bullets are its summary. (full text: references/feed-and-data-rules.md, Feeds)
 - General testing method (snapshots, evidence discipline): the testing-craft workspace skill.
 
 ## Pointer list
@@ -52,6 +56,3 @@ Where things live:
 
 ## Standing Rules
 - No em dashes in anything the user reads.
-## Available connectors
-
-Use muse.connector_search to find the current connector docs before following recovered instructions.

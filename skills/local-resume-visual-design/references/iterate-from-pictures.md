@@ -11,7 +11,7 @@ The owner judges a look from pictures, never from a description. Show mockups as
 
 ## The verdicts this skill is built on
 
-- The bar, in his words from 2026-11-30: very modern looking, highly interactive, with visually stunning diagrams, accurate and detailed, with the specification of what he is describing.
+- The bar, in the user's wording from 2026-11-30: very modern looking, highly interactive, with visually stunning diagrams, accurate and detailed, with the specification of what he is describing.
 - The verdicts, in order: ugly, generic, dark on dark unreadable, messy, wrong font, wasted space, more interesting keep iterating.
 - Editorial won as the direction. Proposal B was the loose base only, and both v1 mockups were rejected. Incremental tweaks to the same layout are not enough. The next round needs a genuinely different modern look, not another typography variant of the same flat page.
 - The font verdict killed Inter. The wasted space verdict killed one link per line. The dark on dark verdict killed grey on grey and faint hairlines. Each verdict names a defect class, not one instance. Fix the class everywhere it appears.
@@ -25,7 +25,7 @@ The owner judges a look from pictures, never from a description. Show mockups as
 
 ## When he points at a live site
 
-- When the owner points at a live site he loves, build from that exact look. This is a hard rule, not a preference.
+- When the owner points at a live site the user prefers, build from that exact look. This is a hard rule, not a preference.
 - Open the site live. Record its layout, type, colour with hex values, boundaries, spacing, and motion from the live page. Reproduce those values in the mockup, adapted to his content, and name the source site in the mockup notes.
 - Never guess again from a description after he has said the mockups read like interpretation, not like the sites he has in mind. That sentence is a stop condition for description based design.
 - If he sends a screenshot with no link, ask for the link. A screenshot without a source cannot be measured.

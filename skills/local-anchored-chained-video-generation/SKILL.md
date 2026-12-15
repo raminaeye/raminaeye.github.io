@@ -1,4 +1,7 @@
-
+---
+name: local-anchored-chained-video-generation
+description: Generate continuous multi-clip AI video by anchoring character and scene design to a master keyframe and chaining each clip from the previous clip's end frame.
+---
 
 # Anchored Chained Video Generation
 
@@ -12,20 +15,6 @@ Deliver one stitched video file that has passed the joint check, the motion samp
 
 ## Operating Rules
 Moved to references/operating-rules.md. Read it when your task touches operating rules, mandatory for routes naming it.
-## Available connectors
-
-Use `muse.connector_search` to find the current connector docs before following
-recovered instructions.
-
-## Route selection and conflicts
-- Task spanning routes: union of mandatory reads, in stage order.
-- No route fits: fallback to index, always-apply, nearest route. More, not less.
-- Review becoming a change: switch to the change route, end in verify.
-- A route naming a foreign skill home makes that home a mandatory read, in the order stated.
-- Conflicts: newest Ramin order, then single-home text, then records, then live evidence.
-- New rule arriving mid-task: record it for the ledger queue. Never append a dated top-rules section.
-- Stop-checks name trigger, evidence, who clears, what continues, escalation.
-
 ## Always apply
 - Anchor every segment to the master keyframe. Chain from extracted frames, never text alone.
 - Characters, roster, and setting stay consistent across segments. A shrinking roster is a defect.

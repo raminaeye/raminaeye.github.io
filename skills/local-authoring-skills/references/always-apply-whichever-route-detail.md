@@ -1,6 +1,5 @@
 # Always apply, whichever route
 
-
 1. Measure size in words, never lines. Line counts lie when a file uses long lines. (full text: references/when-to-split.md)
 2. The split decision turns on task structure: three or more task types with materially different rule subsets. Size alone never decides. (full text: references/when-to-split.md)
 3. Never rewrite a working description during a refactor. Byte-identity is an audit check. (full text: references/index-and-routing.md)

@@ -1,6 +1,6 @@
 # Pilot Case Study: paper-deep-dive
 
-The worked example for this skill. The shipped skill is ~/workspace/custom-skills/local-paper-deep-dive/. The full audit trail is ~/workspace/skill-refactor/paper-deep-dive/audit/ (rule inventory, discrepancy log, sign-off).
+The worked example for this skill. The shipped skill is <workspace-path> The full audit trail is <workspace-path> (rule inventory, discrepancy log, sign-off).
 
 ## Before and after
 

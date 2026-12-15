@@ -549,6 +549,54 @@ ol.cs-notes li:nth-child(6n+6) .cs-n{background:#76e3ea}
 /* phone legibility: eq-legend subscripts stay at least 11 px (P57 minFont) */
 .eq-legend var sub,.eq-legend var sup{font-size:.82em}
 </style>
+<style>
+/* kd fixwave 1: whole-first equation cards, targets, listings, sliders */
+h1{font-size:clamp(1.4rem,7.2vw,2em)}
+p,li,figcaption,.eq-why-part,.eq-what,.demo-stats,.cs-notes li,.caption{text-wrap:pretty}
+.eq-why-part{display:block;font-size:1rem;color:#475569;padding:.15rem .35rem .4rem;line-height:1.6}
+.eq-why-part+.eq-why-part{margin-top:.55rem}
+.kd-plot{margin:1rem auto;max-width:480px}
+.eq-plot{margin:.35rem auto;max-width:400px}
+.eq-plot .caption{margin-top:.3rem;font-size:.9rem}
+.kd-plot svg{width:100%;height:auto;display:block}
+.kd-plot .caption{margin-top:.5rem}
+.demo button{min-height:44px;min-width:64px;background:#1f618d;border-color:#1f618d;color:#fff}
+.demo button:hover{background:#1a5276;border-color:#1a5276}
+.demo button.secondary{background:#fff;color:#2c3e50;border-color:#5d6d7e}
+.demo button.secondary:hover{background:#fff;border-color:#2c3e50}
+.demo button:disabled{opacity:1;background:#e8eef4;color:#2f526e;border-color:#b8c6d4;cursor:default}
+.demo-stats strong{color:#1f618d}
+#kdStep .kd-dots .kd-dot{width:44px;height:44px;min-width:44px;min-height:44px;border-color:#1f618d;color:#1f618d}
+#kdStep .kd-dots .kd-dot.active{background:#1f618d;color:#fff}
+.d-ctl{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}
+.d-ctl input[type=range]{height:44px;width:min(220px,62vw);margin:0}
+.d-val{font-weight:700;color:#2c3e50}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+pre.cs:focus-visible{outline:2px solid #79b8ff;outline-offset:2px}
+.code-cue{font-size:.85em;color:#555;margin:-.6em 0 1em}
+#kdStep .demo-controls{gap:.5rem;margin-bottom:.5rem}
+#kdOutcome{min-height:2.6em}
+@media (max-width:480px){
+  .eq-why-part{font-size:.83rem;line-height:1.34;padding:.08rem .3rem .15rem}
+  .eq-why-part+.eq-why-part{margin-top:.25rem}
+  .eq-what{font-size:.9rem;line-height:1.45}
+  .eq-card .eq-line{font-size:.98rem;line-height:1.5;padding:.18rem .3rem}
+  .eq-plot{max-width:272px}
+  pre.cs{font-size:.72em;padding-left:16px;padding-right:8px;white-space:pre;overflow-x:auto}
+  #kdStep svg{max-width:240px}
+  #kdStep{padding:.6rem}
+  #kdStep>*{margin-top:.35rem;margin-bottom:.35rem}
+  #kdStep .demo-controls button{padding:.5rem .55rem;min-width:60px}
+  #kdStep .eq-card{margin:.5rem auto;padding:.6rem .7rem}
+  #kdStep .caption{margin-top:.5rem}
+  #tempToy .demo-controls{gap:.5rem}
+}
+@media (max-width:380px){
+  .eq-plot{max-width:248px}
+  .eq-why-part{font-size:.80rem}
+  #kdStep svg{max-width:224px}
+}
+</style>
   <script src="site-math.js" defer></script>
 </head>
 <body>
@@ -581,122 +629,189 @@ ol.cs-notes li:nth-child(6n+6) .cs-n{background:#76e3ea}
     <p class="crumb"><a href="tutorial.html">&larr; All tutorials</a></p>
     <script src="tutorial-nav.js"></script>
 
-   <h1>Knowledge Distillation</h1>
+   <h1>Knowledge&nbsp;Distillation</h1>
 
    <p class="tabs-label">On this page</p>
    <div class="tab-strip">
-     <a class="tab-link" href="#soft-predictions-what-the-teacher-really-knows"><span class="secnum">1</span> Soft targets from the teacher</a>
+     <a class="tab-link" href="#soft-predictions-what-the-teacher-really-knows"><span class="secnum">1</span> Soft targets from the&nbsp;teacher</a>
      <a class="tab-link" href="#how-it-works-the-distillation-loss"><span class="secnum">2</span> The distillation loss</a>
      <a class="tab-link" href="#one-training-step"><span class="secnum">3</span> One training step</a>
-     <a class="tab-link" href="#what-happens-distilling-a-resnet-18-into-a-small-cnn"><span class="secnum">4</span> Distilling a ResNet-18 into a small CNN</a>
+     <a class="tab-link" href="#what-happens-distilling-a-resnet-18-into-a-small-cnn"><span class="secnum">4</span> Distilling into a shallower&nbsp;student</a>
      <a class="tab-link" href="#other-flavors-of-distillation"><span class="secnum">5</span> Distilling features and relations</a>
      <a class="tab-link" href="#in-practice"><span class="secnum">6</span> Distillation in practice</a>
      <a class="tab-link" href="#caveats"><span class="secnum">7</span> Pitfalls</a>
      <a class="tab-link" href="#references"><span class="secnum">8</span> References</a>
    </div>
 
-   <p>A large model that works well can cost too much to run. <strong>Knowledge Distillation (KD)</strong> trains a small model, the <strong>student</strong>, to copy a large trained model, the <strong>teacher</strong>. <em>The big model you cannot afford to serve teaches the small model you can</em>.</p>
-   <p>The problem is deployment. An <strong>ensemble</strong> of averaged models is the most reliable accuracy boost, but too expensive to serve. An ensemble's knowledge can be compressed into one model; distillation is the simplest version of that idea.</p>
-   <p>The teacher's soft outputs <em>carry information the hard labels never will</em>. A teacher that ranks cat well above dog and car is telling you which mistakes are reasonable. That ranking, the <strong>"dark knowledge"</strong>, is what the student learns, from the teacher's softmax (the step that turns raw scores into probabilities) softened with a <strong>temperature</strong>, alongside the usual hard-label loss.</p>
-   <p>Distillation acts on every training step of the student. Each batch goes through the frozen teacher, with no gradients, and through the student, and the loss mixes both outputs; the example run recomputes the teacher's outputs batch by batch. Nothing carries over between steps except the student's own weights, and the price per step is one extra teacher forward pass.</p>
-   <p>It works at scale. DistilBERT is a smaller BERT-base (a pretrained language model that reads text in both directions).</p>
+   <p>A large model that works well can cost too much to run for users. <strong>Knowledge Distillation (KD)</strong> trains a small model, the <strong>student</strong>, to copy a large trained model, the <strong>teacher</strong>. <em>The big model you cannot afford to serve teaches the small model you&nbsp;can</em>.</p>
+   <p>The problem is deployment, running the model for users. An <strong>ensemble</strong>, several models whose predictions are averaged, is a reliable accuracy boost, but too expensive to serve. Bucila et al. showed that an ensemble's knowledge can be compressed into one model; distillation is the simplest version of that&nbsp;idea.</p>
+   <p>The teacher's soft outputs <em>carry information the hard labels never will</em>. A hard label names only the correct class. A teacher that ranks cat well above dog and car is telling you which mistakes are reasonable. That ranking, the <strong>"dark knowledge"</strong>, is what the student learns, from the teacher's softmax, the step that turns raw scores into probabilities, softened with a <strong>temperature</strong>, alongside the usual hard-label&nbsp;loss.</p>
+   <p>Distillation acts on every training step of the student. Each batch, a group of examples trained on together, goes through the frozen teacher, whose weights do not change and which computes no gradients, the numbers that say how each weight should move to lower the loss, and through the student. Running an input through a network to get its outputs is a <strong>forward pass</strong>, so each step costs one extra teacher forward pass. Nothing carries over between steps except the student's own&nbsp;weights.</p>
+   <p>Hinton et al. tested this first on MNIST, handwritten digit images. The big teacher had two hidden layers of 1,200 rectified linear units, units that pass positive values through and output zero for negative ones. It trained on all 60,000 training images with dropout, randomly switching units off during training, weight constraints, and images jittered by up to two pixels. The small net had two hidden layers of 800 units and no regularization, no extra guard against memorizing the training data. Distilled, the same small net also matched the big net's soft targets at temperature&nbsp;20.</p>
 <figure id="fig-1" class="figure mtd-fig">
-<svg class="mtd-svg" viewBox="0 0 400 196" style="max-width:480px" role="img" aria-label="MNIST test errors: the distilled small net makes far fewer errors than the small net alone, nearly matching the big net">
+<svg class="mtd-svg" viewBox="0 0 400 218" style="max-width:480px" role="img" aria-label="MNIST test errors in Hinton et al.: the small net alone makes 146 errors, the distilled small net makes 74 errors, and the big net makes 67 errors. Bars start at 0 errors">
 <text x="8" y="20" style="font-size:16px">small net alone</text>
-<rect x="8" y="28" width="300.0" height="28" rx="3" style="fill:#7f8c8d"/>
-<text x="8" y="84" style="font-size:16px">distilled</text>
-<rect x="8" y="92" width="152.1" height="28" rx="3" style="fill:#d35400"/>
+<rect x="8" y="28" width="270.0" height="28" rx="3" style="fill:#616a6b"/>
+<text x="286" y="49" style="font-size:16px;font-weight:700">146</text>
+<text x="8" y="84" style="font-size:16px">distilled small net</text>
+<rect x="8" y="92" width="136.8" height="28" rx="3" style="fill:#a04000"/>
+<text x="152.8" y="113" style="font-size:16px;font-weight:700">74</text>
 <text x="8" y="148" style="font-size:16px">big net</text>
-<rect x="8" y="156" width="137.7" height="28" rx="3" style="fill:#2471a3"/>
+<rect x="8" y="156" width="123.9" height="28" rx="3" style="fill:#1f618d"/>
+<text x="131.9" y="177" style="font-size:16px;font-weight:700">67</text>
+<text class="mtd-sub" x="392" y="208" text-anchor="end" style="font-size:15px">test errors, bars from 0</text>
 </svg>
-<figcaption class="caption"><span class="fignum">Figure 1.</span> MNIST test errors; distillation closes most of the gap.</figcaption>
+<figcaption class="caption"><span class="fignum">Figure 1.</span> MNIST test errors in Hinton et al.; distillation closes most of the&nbsp;gap.</figcaption>
 </figure>
+   <p>The same paper tested speech recognition. The acoustic model, the model that maps speech sounds to sound-state labels, had 8 hidden layers of 2,560 units and about 85 million parameters, its learned numbers. It trained on about 2,000 hours of spoken English. Frame accuracy is the share of short speech frames labeled correctly. One baseline model scored 58.9 percent, an ensemble of 10 such models scored 61.1 percent, and a single distilled model of the baseline's size, trained on the ensemble's soft targets at temperature 2, scored 60.8&nbsp;percent.</p>
 <figure id="fig-2" class="figure mtd-fig">
-<svg class="mtd-svg" viewBox="0 0 400 218" style="max-width:480px" role="img" aria-label="Speech frame accuracy: the distilled model nearly matches the 10-model ensemble, well above the baseline model">
+<svg class="mtd-svg" viewBox="0 0 400 218" style="max-width:480px" role="img" aria-label="Speech frame accuracy in Hinton et al.: the baseline model scores 58.9 percent, the distilled single model scores 60.8 percent, and the 10-model ensemble scores 61.1 percent. Bars start at 0 percent">
 <text x="8" y="20" style="font-size:16px">baseline model</text>
-<rect x="8" y="28" width="282.7" height="28" rx="3" style="fill:#7f8c8d"/>
+<rect x="8" y="28" width="235.6" height="28" rx="3" style="fill:#616a6b"/>
+<text x="251.6" y="49" style="font-size:16px;font-weight:700">58.9%</text>
 <text x="8" y="84" style="font-size:16px">distilled model</text>
-<rect x="8" y="92" width="291.8" height="28" rx="3" style="fill:#d35400"/>
+<rect x="8" y="92" width="243.2" height="28" rx="3" style="fill:#a04000"/>
+<text x="259.2" y="113" style="font-size:16px;font-weight:700">60.8%</text>
 <text x="8" y="148" style="font-size:16px">10-model ensemble</text>
-<rect x="8" y="156" width="293.3" height="28" rx="3" style="fill:#2471a3"/>
-<text class="mtd-sub" x="392" y="206" text-anchor="end" style="font-size:15px">bars from 0%</text>
+<rect x="8" y="156" width="244.4" height="28" rx="3" style="fill:#1f618d"/>
+<text x="260.4" y="177" style="font-size:16px;font-weight:700">61.1%</text>
+<text class="mtd-sub" x="392" y="208" text-anchor="end" style="font-size:15px">frame accuracy, bars from 0%</text>
 </svg>
-<figcaption class="caption"><span class="fignum">Figure 2.</span> Speech frame accuracy; distillation keeps most of the gain.</figcaption>
+<figcaption class="caption"><span class="fignum">Figure 2.</span> Speech frame accuracy in Hinton et al.; one distilled model keeps most of the ensemble&nbsp;gain.</figcaption>
 </figure>
+   <p>It also works for language. BERT is a pretrained language model that reads text in both directions, pretrained meaning trained first on a large text collection and then adapted to a task. DistilBERT, distilled from BERT by Sanh et al., has 40 percent fewer parameters and runs 60 percent faster, while retaining 97 percent of BERT's language understanding&nbsp;capability.</p>
 
-   <h2 id="soft-predictions-what-the-teacher-really-knows"><span class="secnum">1</span> Soft targets from the teacher</h2>
+   <h2 id="soft-predictions-what-the-teacher-really-knows"><span class="secnum">1</span> Soft targets from the&nbsp;teacher</h2>
    <p>
-     Besides the hard label ("this is a cat"), the student trains on the teacher's <strong>soft predictions</strong>, its probability over all classes. To make them more useful, the teacher's logits, its raw score per class, are softened with <strong>temperature scaling</strong>. The logit for class <var>\(i\)</var> is <var>\(z_{i}\)</var>, and the temperature is <var>\(T\)</var>.
+     Besides the hard label ("this is a cat"), the student trains on the teacher's <strong>soft predictions</strong>, its probability over all classes. To make them more useful, the teacher's logits, its raw score per class, are softened with <strong>temperature scaling</strong>, dividing them by a temperature before the softmax. The logit for class <var>\(i\)</var> is <var>\(z_{i}\)</var>, and the temperature is <var>\(T\)</var>. One invented teacher runs through this page: its logits for cat, dog, car and bird are 4.6, 2.2, 0.8 and&nbsp;0.
    </p>
    <div class="eq-card">
-     <div class="eq-what">Dividing the logits by a temperature before the softmax flattens the probabilities.</div>
+     <div class="eq-what">Dividing the logits by a temperature before the softmax flattens the&nbsp;probabilities.</div>
      <div class="eq-line eq-active" data-eqline="0">\(\displaystyle s_{i} = \frac{z_{i}}{\htmlStyle{color:#8e44ad}{T}}\)</div>
-     <div class="eq-why eq-active" data-eqline="0">The softened score <var>\(s_{i}\)</var> is the logit <var>\(z_{i}\)</var> divided by the temperature <var>\(T\)</var>. Dividing every score by the same number keeps their order but shrinks the gaps between them when <var>\(T\)</var> is above 1, and the softmax on the next line turns gaps into probability ratios, so smaller gaps mean flatter probabilities.</div>
      <div class="eq-line eq-active" data-eqline="1">\(\displaystyle p_{i} = \frac{\exp(s_{i})}{\sum_{j} \exp(s_{j})}\)</div>
-     <div class="eq-why eq-active" data-eqline="1">The softmax turns the scores into probabilities <var>\(p_{i}\)</var>: exp makes every score positive and keeps the larger score larger, and dividing by the sum over all classes <var>\(j\)</var> makes them add to 1. Applied to the teacher's logits <var>\(z_{t}\)</var> this gives <var>\(p_{t}\)</var>; applied to the student's <var>\(z_{s}\)</var>, <var>\(p_{s}\)</var>. At <var>\(T = 1\)</var> this is the standard softmax. Above 1 the distribution softens and shows class similarities (a truck is closer to a car than to a cat). Below 1 it sharpens toward one-hot, all probability on one class; a very large <var>\(T\)</var> makes every class equally likely, so the soft targets carry nothing.</div>
+     <figure class="kd-plot eq-plot"><svg viewBox="0 0 400 150" role="img" aria-label="Bar chart of the invented teacher shares at temperature 2. Cat holds 64.5 percent, dog 19.4 percent, car 9.6 percent and bird 6.5 percent">
+<text x="200" y="18" text-anchor="middle" style="font-size:17px;font-weight:700;fill:#2c3e50">Teacher shares at T = 2</text>
+<line x1="52" y1="112" x2="384" y2="112" style="stroke:#616a6b;stroke-width:1.5"/>
+<rect x="76" y="41" width="44" height="71" style="fill:#1f618d"/><text x="98" y="35" text-anchor="middle" style="font-size:16px;fill:#2c3e50">64.5%</text><text x="98" y="130" text-anchor="middle" style="font-size:16px;fill:#515a5a">cat</text>
+<rect x="176" y="91" width="44" height="21" style="fill:#1e8449"/><text x="198" y="85" text-anchor="middle" style="font-size:16px;fill:#2c3e50">19.4%</text><text x="198" y="130" text-anchor="middle" style="font-size:16px;fill:#515a5a">dog</text>
+<rect x="256" y="101" width="44" height="11" style="fill:#a04000"/><text x="278" y="95" text-anchor="middle" style="font-size:16px;fill:#2c3e50">9.6%</text><text x="278" y="130" text-anchor="middle" style="font-size:16px;fill:#515a5a">car</text>
+<rect x="326" y="105" width="44" height="7" style="fill:#7d3c98"/><text x="348" y="99" text-anchor="middle" style="font-size:16px;fill:#2c3e50">6.5%</text><text x="348" y="130" text-anchor="middle" style="font-size:16px;fill:#515a5a">bird</text>
+<text x="218" y="147" text-anchor="middle" style="font-size:15px;fill:#515a5a">invented logits 4.6, 2.2, 0.8, 0</text>
+</svg><figcaption class="caption">Cat still leads, and the ranking below it stays&nbsp;visible.</figcaption></figure>
+     <div class="eq-why-part eq-active" data-eqline="0" data-part="intuition">One shared divisor shrinks every gap, so no class takes all the&nbsp;probability.</div>
+     <div class="eq-why-part eq-active" data-eqline="0" data-part="mathematics">The softened score <var>\(s_{i}\)</var> is the logit <var>\(z_{i}\)</var> divided by <var>\(T\)</var>. Order stays, gaps shrink when <var>\(T\)</var> is above 1, and the softmax turns gaps into probability&nbsp;ratios.</div>
+     <div class="eq-why-part eq-active" data-eqline="0" data-part="example">At <var>\(T = 2\)</var> the invented logits 4.6, 2.2, 0.8, 0 become 2.3, 1.1, 0.4,&nbsp;0.</div>
+     <div class="eq-why-part eq-active" data-eqline="1" data-part="intuition">The softmax turns softened scores into shares that add to one, ready to copy as&nbsp;targets.</div>
+     <div class="eq-why-part eq-active" data-eqline="1" data-part="mathematics">Exp makes scores positive and keeps larger scores larger. Dividing by the sum over classes <var>\(j\)</var> makes <var>\(p_{i}\)</var> add to 1: teacher logits <var>\(z_{t}\)</var> give <var>\(p_{t}\)</var>, student logits <var>\(z_{s}\)</var> give <var>\(p_{s}\)</var>. At <var>\(T = 1\)</var> this is the standard&nbsp;softmax.</div>
+     <div class="eq-why-part eq-active" data-eqline="1" data-part="example">At <var>\(T = 2\)</var>: cat 64.5 percent, dog 19.4, car 9.6, bird&nbsp;6.5.</div>
    </div>
    <p>
-     With a higher temperature the student picks up the teacher's <strong>inductive biases</strong> (tendencies its architecture and training baked in) and gets a much better signal, especially when labels are sparse or noisy.
+     With a higher temperature the student picks up the teacher's <strong>inductive biases</strong>, tendencies its architecture and training baked in, and gets a much better signal, especially when labels are sparse, few in number, or noisy, sometimes wrong. Too high, and every class looks equally likely, so the soft targets carry&nbsp;nothing.
    </p>
+   <p>The invented teacher shows the trade. At temperature 0.5 it is nearly one-hot. At temperature 2 the ranking is clear. At temperature 10 it is nearly&nbsp;uniform.</p>
 
 
 
-<figure id="fig-3" class="diagram"><svg viewBox="0 0 360 300" role="img" aria-label="Teacher distribution at low, middle and high temperatures for classes cat, dog, car and bird: nearly one-hot at the lowest temperature, a clear ranking in the middle, nearly uniform at the highest" style="width:100%;max-width:440px;height:auto;display:block;margin:0 auto"><text x="8" y="58" font-size="15" font-weight="700" style="fill:#2c3e50"><tspan class="mvar">T</tspan> low</text><line x1="88" y1="72" x2="352" y2="72" style="stroke:#bdc3c7;stroke-width:1"/><rect x="104" y="26.4" width="34" height="45.6" style="fill:#3498db"/><text x="121" y="89" text-anchor="middle" font-size="14" style="fill:#5d6d7e">cat</text><rect x="170" y="71.4" width="34" height="0.6" style="fill:#2ecc71"/><text x="187" y="89" text-anchor="middle" font-size="14" style="fill:#5d6d7e">dog</text><rect x="236" y="71.4" width="34" height="0.6" style="fill:#e67e22"/><text x="253" y="89" text-anchor="middle" font-size="14" style="fill:#5d6d7e">car</text><rect x="302" y="71.4" width="34" height="0.6" style="fill:#9b59b6"/><text x="319" y="89" text-anchor="middle" font-size="14" style="fill:#5d6d7e">bird</text><text x="8" y="155" font-size="15" font-weight="700" style="fill:#2c3e50"><tspan class="mvar">T</tspan> middle</text><line x1="88" y1="169" x2="352" y2="169" style="stroke:#bdc3c7;stroke-width:1"/><rect x="104" y="139.3" width="34" height="29.7" style="fill:#3498db"/><text x="121" y="186" text-anchor="middle" font-size="14" style="fill:#5d6d7e">cat</text><rect x="170" y="160.1" width="34" height="8.9" style="fill:#2ecc71"/><text x="187" y="186" text-anchor="middle" font-size="14" style="fill:#5d6d7e">dog</text><rect x="236" y="164.6" width="34" height="4.4" style="fill:#e67e22"/><text x="253" y="186" text-anchor="middle" font-size="14" style="fill:#5d6d7e">car</text><rect x="302" y="166.0" width="34" height="3.0" style="fill:#9b59b6"/><text x="319" y="186" text-anchor="middle" font-size="14" style="fill:#5d6d7e">bird</text><text x="8" y="252" font-size="15" font-weight="700" style="fill:#2c3e50"><tspan class="mvar">T</tspan> high</text><line x1="88" y1="266" x2="352" y2="266" style="stroke:#bdc3c7;stroke-width:1"/><rect x="104" y="252.9" width="34" height="13.1" style="fill:#3498db"/><text x="121" y="283" text-anchor="middle" font-size="14" style="fill:#5d6d7e">cat</text><rect x="170" y="254.4" width="34" height="11.6" style="fill:#2ecc71"/><text x="187" y="283" text-anchor="middle" font-size="14" style="fill:#5d6d7e">dog</text><rect x="236" y="255.2" width="34" height="10.8" style="fill:#e67e22"/><text x="253" y="283" text-anchor="middle" font-size="14" style="fill:#5d6d7e">car</text><rect x="302" y="255.6" width="34" height="10.4" style="fill:#9b59b6"/><text x="319" y="283" text-anchor="middle" font-size="14" style="fill:#5d6d7e">bird</text></svg><figcaption class="caption"><span class="fignum">Figure 3.</span> At a low temperature almost one-hot, at a middle temperature a clear ranking, at a high temperature nearly uniform.</figcaption></figure>
+<figure id="fig-3" class="diagram"><svg viewBox="0 0 360 306" role="img" aria-label="Invented teacher shares at three temperatures. At temperature 0.5 cat holds 99.1 percent and the rest hold under 1 percent each. At temperature 2 cat holds 64.5 percent, dog 19.4, car 9.6 and bird 6.5. At temperature 10 the shares are 32.2, 25.4, 22.0 and 20.4 percent" style="width:100%;max-width:440px;height:auto;display:block;margin:0 auto"><text x="8" y="68" font-size="16" font-weight="700" style="fill:#2c3e50">T = 0.5</text><line x1="88" y1="86" x2="352" y2="86" style="stroke:#616a6b;stroke-width:1"/><rect x="104" y="40.4" width="34" height="45.6" style="fill:#1f618d"/><text x="121" y="35.4" text-anchor="middle" font-size="14" style="fill:#2c3e50">99.1%</text><text x="121" y="104" text-anchor="middle" font-size="14" style="fill:#515a5a">cat</text><rect x="170" y="85.0" width="34" height="1.0" style="fill:#1e8449"/><text x="187" y="80.0" text-anchor="middle" font-size="14" style="fill:#2c3e50">0.8%</text><text x="187" y="104" text-anchor="middle" font-size="14" style="fill:#515a5a">dog</text><rect x="236" y="85.0" width="34" height="1.0" style="fill:#a04000"/><text x="253" y="80.0" text-anchor="middle" font-size="14" style="fill:#2c3e50">&lt;0.1%</text><text x="253" y="104" text-anchor="middle" font-size="14" style="fill:#515a5a">car</text><rect x="302" y="85.0" width="34" height="1.0" style="fill:#7d3c98"/><text x="319" y="80.0" text-anchor="middle" font-size="14" style="fill:#2c3e50">&lt;0.1%</text><text x="319" y="104" text-anchor="middle" font-size="14" style="fill:#515a5a">bird</text><text x="8" y="164" font-size="16" font-weight="700" style="fill:#2c3e50">T = 2</text><line x1="88" y1="182" x2="352" y2="182" style="stroke:#616a6b;stroke-width:1"/><rect x="104" y="152.3" width="34" height="29.7" style="fill:#1f618d"/><text x="121" y="147.3" text-anchor="middle" font-size="14" style="fill:#2c3e50">64.5%</text><text x="121" y="200" text-anchor="middle" font-size="14" style="fill:#515a5a">cat</text><rect x="170" y="173.1" width="34" height="8.9" style="fill:#1e8449"/><text x="187" y="168.1" text-anchor="middle" font-size="14" style="fill:#2c3e50">19.4%</text><text x="187" y="200" text-anchor="middle" font-size="14" style="fill:#515a5a">dog</text><rect x="236" y="177.6" width="34" height="4.4" style="fill:#a04000"/><text x="253" y="172.6" text-anchor="middle" font-size="14" style="fill:#2c3e50">9.6%</text><text x="253" y="200" text-anchor="middle" font-size="14" style="fill:#515a5a">car</text><rect x="302" y="179.0" width="34" height="3.0" style="fill:#7d3c98"/><text x="319" y="174.0" text-anchor="middle" font-size="14" style="fill:#2c3e50">6.5%</text><text x="319" y="200" text-anchor="middle" font-size="14" style="fill:#515a5a">bird</text><text x="8" y="260" font-size="16" font-weight="700" style="fill:#2c3e50">T = 10</text><line x1="88" y1="278" x2="352" y2="278" style="stroke:#616a6b;stroke-width:1"/><rect x="104" y="263.2" width="34" height="14.8" style="fill:#1f618d"/><text x="121" y="258.2" text-anchor="middle" font-size="14" style="fill:#2c3e50">32.2%</text><text x="121" y="296" text-anchor="middle" font-size="14" style="fill:#515a5a">cat</text><rect x="170" y="266.3" width="34" height="11.7" style="fill:#1e8449"/><text x="187" y="261.3" text-anchor="middle" font-size="14" style="fill:#2c3e50">25.4%</text><text x="187" y="296" text-anchor="middle" font-size="14" style="fill:#515a5a">dog</text><rect x="236" y="267.9" width="34" height="10.1" style="fill:#a04000"/><text x="253" y="262.9" text-anchor="middle" font-size="14" style="fill:#2c3e50">22.0%</text><text x="253" y="296" text-anchor="middle" font-size="14" style="fill:#515a5a">car</text><rect x="302" y="268.6" width="34" height="9.4" style="fill:#7d3c98"/><text x="319" y="263.6" text-anchor="middle" font-size="14" style="fill:#2c3e50">20.4%</text><text x="319" y="296" text-anchor="middle" font-size="14" style="fill:#515a5a">bird</text></svg><figcaption class="caption"><span class="fignum">Figure 3.</span> The invented teacher at three temperatures; bars start at 0&nbsp;percent.</figcaption></figure>
       <h2 id="how-it-works-the-distillation-loss"><span class="secnum">2</span> The distillation loss</h2>
    <p>
-     The student learns from two targets: the true labels, through cross-entropy (the loss that punishes a confident wrong answer hardest), and the teacher's soft predictions, through KL divergence (one number for how far apart two probability distributions sit). A <strong>mixing weight</strong> <var>\(\alpha\)</var> (alpha) blends them into the total loss <var>\(L\)</var>; the true label is <var>\(y\)</var>.
+     The student learns from two targets: the true labels, through cross-entropy, the loss that punishes a confident wrong answer hardest, and the teacher's soft predictions, through KL divergence. KL is short for Kullback-Leibler, and the divergence is one number for how far apart two probability distributions sit. A <strong>mixing weight</strong> <var>\(\alpha\)</var> (alpha) blends them into the total loss <var>\(L\)</var>; the true label is <var>\(y\)</var>. The example run later on this page sets alpha 0.7 and temperature&nbsp;2.
    </p>
 <div class="eq-card" id="kdEqStatic">
-<div class="eq-what">The total loss blends the true labels with the teacher's soft targets.</div>
+<div class="eq-what">The total loss blends the true labels with the teacher's soft&nbsp;targets.</div>
 <div class="eq-line eq-active" data-eqline="0">\(\displaystyle \htmlClass{eqt}{\htmlData{k=L}{\htmlStyle{color:#2c3e50}{L}}} = (1-\htmlClass{eqt}{\htmlData{k=alpha}{\htmlStyle{color:#2c3e50}{\alpha}}})\cdot \htmlClass{eqt}{\htmlData{k=Lce}{\htmlStyle{color:#5d6d7e}{\text{CE}}}}(z_{s}, y)\)</div>
-<div class="eq-why eq-active" data-eqline="0">The first term is the hard-label loss, <span class="eqt" style="color:#5d6d7e"><var>\(\text{CE}\)</var></span>, the cross-entropy of the student's logits <var>\(z_{s}\)</var> against the true label <var>\(y\)</var>, weighted by the labels' share <var>\(1 - \alpha\)</var>. It corrects the student where the teacher is wrong. The two weights add to 1, so <var>\(\alpha\)</var> moves the weight between the two targets without changing the overall size of the loss. Raising <var>\(\alpha\)</var> leans the student on the teacher: <var>\(\alpha = 1\)</var> is pure imitation and <var>\(\alpha = 0\)</var> drops the teacher entirely.</div>
 <div class="eq-line eq-active" data-eqline="1">\(\displaystyle + \htmlClass{eqt}{\htmlData{k=alpha}{\htmlStyle{color:#2c3e50}{\alpha}}}\cdot \htmlClass{eqt}{\htmlData{k=T}{\htmlStyle{color:#8e44ad}{T}}}^{2}\cdot \htmlClass{eqt}{\htmlData{k=Lkl}{\htmlStyle{color:#2471a3}{\operatorname{KL}}}}(p_{t} \| p_{s})\)</div>
-<div class="eq-why eq-active" data-eqline="1">The second term is the soft-target loss, the <span class="eqt" style="color:#2471a3"><var>\(\operatorname{KL}\)</var></span> divergence between the teacher's soft targets <var>\(p_{t}\)</var> and the student's softened guess <var>\(p_{s}\)</var>, both at the same temperature <span class="eqt" style="color:#8e44ad"><var>\(T\)</var></span> from the <a href="#soft-predictions-what-the-teacher-really-knows">temperature card</a>, weighted by <var>\(\alpha\)</var>. The factor <var>\(T^{2}\)</var> is there because dividing the logits by <var>\(T\)</var> shrinks this term's gradients by roughly <var>\(T^{2}\)</var>; multiplying it back keeps the two terms on a comparable scale as <var>\(T\)</var> changes.</div>
+<figure class="kd-plot eq-plot"><svg viewBox="0 0 400 130" role="img" aria-label="Stacked bar of the loss shares at alpha 0.7. The soft-target term holds 70 percent of the weight and the hard-label term holds 30 percent">
+<text x="200" y="18" text-anchor="middle" style="font-size:17px;font-weight:700;fill:#2c3e50">Loss shares at alpha = 0.7</text>
+<rect x="52" y="34" width="232.4" height="34" style="fill:#1f618d"/>
+<rect x="284.4" y="34" width="99.6" height="34" style="fill:#616a6b"/>
+<text x="168" y="57" text-anchor="middle" style="font-size:17px;font-weight:700;fill:#fff">soft 70%</text>
+<text x="334" y="57" text-anchor="middle" style="font-size:17px;font-weight:700;fill:#fff">hard 30%</text>
+<text x="168" y="92" text-anchor="middle" style="font-size:16px;fill:#515a5a">teacher soft targets</text>
+<text x="334" y="92" text-anchor="middle" style="font-size:16px;fill:#515a5a">true labels</text>
+<text x="218" y="120" text-anchor="middle" style="font-size:15px;fill:#515a5a">the two shares add to one whole</text>
+</svg><figcaption class="caption">Alpha moves weight between the two targets; the total stays one&nbsp;whole.</figcaption></figure>
+<div class="eq-why-part eq-active" data-eqline="0" data-part="intuition">The hard-label term corrects the student where the teacher is&nbsp;wrong.</div>
+<div class="eq-why-part eq-active" data-eqline="0" data-part="mathematics"><span class="eqt" style="color:#5d6d7e"><var>\(\text{CE}\)</var></span> is the cross-entropy of the student's logits <var>\(z_{s}\)</var> against the true label <var>\(y\)</var>, weighted by <span style="white-space:nowrap">the labels' share <var>\(1 - \alpha\)</var>.</span></div>
+<div class="eq-why-part eq-active" data-eqline="0" data-part="example">Alpha 0.7 gives the labels 30 percent of the weight; alpha 1 gives them&nbsp;none.</div>
+<div class="eq-why-part eq-active" data-eqline="1" data-part="intuition">The soft-target term pulls the student's whole ranking toward the&nbsp;teacher's.</div>
+<div class="eq-why-part eq-active" data-eqline="1" data-part="mathematics">The <span class="eqt" style="color:#2471a3"><var>\(\operatorname{KL}\)</var></span> divergence compares the teacher's soft targets <var>\(p_{t}\)</var> with the student's softened guess <var>\(p_{s}\)</var> at the same <span class="eqt" style="color:#8e44ad"><var>\(T\)</var></span>, weighted by <var>\(\alpha\)</var>. Dividing logits by <var>\(T\)</var> shrinks this term's gradients by roughly <var>\(T^{2}\)</var>, so the factor <var>\(T^{2}\)</var> multiplies it back and keeps the terms on a comparable&nbsp;scale.</div>
+<div class="eq-why-part eq-active" data-eqline="1" data-part="example">At <var>\(\alpha = 0.7\)</var> and <var>\(T = 2\)</var>, this term is 0.7 times 4 times the&nbsp;divergence.</div>
 </div>
-   <figure id="fig-4" class="figure mtd-fig"><svg id="kdSetupSvg" class="mtd-svg" viewBox="0 0 400 322" style="max-width:480px" role="img" aria-label="Setup diagram: the frozen teacher supplies soft targets, the dataset supplies the true label, the mixed loss trains only the student"><rect x="140" y="8" width="120" height="36" rx="6" style="fill:#fff;stroke:#2c3e50;stroke-width:1.5px"/><text x="200" y="32" text-anchor="middle" style="font-size:16.5px;font-weight:700;fill:#2c3e50">image</text><rect x="10" y="80" width="170" height="40" rx="6" style="fill:#fff;stroke:#2c3e50;stroke-width:1.5px"/><text x="95" y="106" text-anchor="middle" style="font-size:16.5px;font-weight:700;fill:#2c3e50">frozen teacher</text><rect x="220" y="80" width="170" height="40" rx="6" style="fill:#fff;stroke:#2c3e50;stroke-width:1.5px"/><text x="305" y="106" text-anchor="middle" style="font-size:16.5px;font-weight:700;fill:#2c3e50">student</text><line x1="170" y1="44" x2="117.7" y2="75.4" style="stroke:#2c3e50;stroke-width:2px"/><polygon points="110,80 115.1,71.1 120.3,79.7" style="fill:#2c3e50"/><line x1="230" y1="44" x2="282.3" y2="75.4" style="stroke:#2c3e50;stroke-width:2px"/><polygon points="290,80 279.7,79.7 284.9,71.1" style="fill:#2c3e50"/><rect x="60" y="180" width="280" height="70" rx="6" style="fill:#fff;stroke:#2c3e50;stroke-width:1.5px"/><text x="200" y="202" text-anchor="middle" style="font-size:16.5px;font-weight:700;fill:#2c3e50">mixed loss</text><rect x="80" y="212" width="168" height="28" style="fill:#2471a3"/><rect x="248" y="212" width="72" height="28" style="fill:#5d6d7e"/><text x="164" y="232" text-anchor="middle" style="font-size:16.5px;fill:#fff">soft</text><text x="284" y="232" text-anchor="middle" style="font-size:16.5px;fill:#fff">hard</text><line x1="95" y1="120" x2="95.0" y2="171.0" style="stroke:#2c3e50;stroke-width:2px"/><polygon points="95,180 90.0,171.0 100.0,171.0" style="fill:#2c3e50"/><text x="103" y="146" style="font-size:16.5px;fill:#5d6d7e">soft targets</text><line x1="330" y1="180" x2="308.5" y2="128.3" style="stroke:#2c3e50;stroke-width:2px"/><polygon points="305,120 313.1,126.4 303.8,130.2" style="fill:#2c3e50"/><text x="310" y="170" text-anchor="end" style="font-size:16.5px;fill:#5d6d7e">trains the student</text><rect x="214" y="276" width="140" height="36" rx="6" style="fill:#fff;stroke:#2c3e50;stroke-width:1.5px"/><text x="284" y="300" text-anchor="middle" style="font-size:16.5px;font-weight:700;fill:#2c3e50">true label</text><line x1="284" y1="276" x2="284.0" y2="259.0" style="stroke:#2c3e50;stroke-width:2px"/><polygon points="284,250 289.0,259.0 279.0,259.0" style="fill:#2c3e50"/></svg>
-   <p class="caption"><span class="fignum">Figure 4.</span> 
-     Soft targets and the true label mix; only the student trains.
+   <figure id="fig-4" class="figure mtd-fig"><svg id="kdSetupSvg" class="mtd-svg" viewBox="0 0 400 322" style="max-width:480px" role="img" aria-label="Setup diagram: the frozen teacher supplies soft targets, the dataset supplies the true label, and the mixed loss at alpha 0.7 gives the soft targets 70 percent of the weight and the true label 30 percent. Only the student trains"><rect x="140" y="8" width="120" height="36" rx="6" style="fill:#fff;stroke:#2c3e50;stroke-width:1.5px"/><text x="200" y="32" text-anchor="middle" style="font-size:16.5px;font-weight:700;fill:#2c3e50">image</text><rect x="10" y="80" width="170" height="40" rx="6" style="fill:#fff;stroke:#2c3e50;stroke-width:1.5px"/><text x="95" y="106" text-anchor="middle" style="font-size:16.5px;font-weight:700;fill:#2c3e50">frozen teacher</text><rect x="220" y="80" width="170" height="40" rx="6" style="fill:#fff;stroke:#2c3e50;stroke-width:1.5px"/><text x="305" y="106" text-anchor="middle" style="font-size:16.5px;font-weight:700;fill:#2c3e50">student</text><line x1="170" y1="44" x2="117.7" y2="75.4" style="stroke:#2c3e50;stroke-width:2px"/><polygon points="110,80 115.1,71.1 120.3,79.7" style="fill:#2c3e50"/><line x1="230" y1="44" x2="282.3" y2="75.4" style="stroke:#2c3e50;stroke-width:2px"/><polygon points="290,80 279.7,79.7 284.9,71.1" style="fill:#2c3e50"/><rect x="60" y="180" width="280" height="70" rx="6" style="fill:#fff;stroke:#2c3e50;stroke-width:1.5px"/><text x="200" y="202" text-anchor="middle" style="font-size:16.5px;font-weight:700;fill:#2c3e50">mixed loss</text><rect x="80" y="212" width="168" height="28" style="fill:#2471a3"/><rect x="248" y="212" width="72" height="28" style="fill:#5d6d7e"/><text x="164" y="232" text-anchor="middle" style="font-size:16.5px;fill:#fff">soft 70%</text><text x="284" y="232" text-anchor="middle" style="font-size:16.5px;fill:#fff">hard 30%</text><line x1="95" y1="120" x2="95.0" y2="171.0" style="stroke:#2c3e50;stroke-width:2px"/><polygon points="95,180 90.0,171.0 100.0,171.0" style="fill:#2c3e50"/><text x="103" y="146" style="font-size:16.5px;fill:#5d6d7e">soft targets</text><line x1="330" y1="180" x2="308.5" y2="128.3" style="stroke:#2c3e50;stroke-width:2px"/><polygon points="305,120 313.1,126.4 303.8,130.2" style="fill:#2c3e50"/><text x="310" y="170" text-anchor="end" style="font-size:16.5px;fill:#5d6d7e">trains the student</text><rect x="214" y="276" width="140" height="36" rx="6" style="fill:#fff;stroke:#2c3e50;stroke-width:1.5px"/><text x="284" y="300" text-anchor="middle" style="font-size:16.5px;font-weight:700;fill:#2c3e50">true label</text><line x1="284" y1="276" x2="284.0" y2="259.0" style="stroke:#2c3e50;stroke-width:2px"/><polygon points="284,250 289.0,259.0 279.0,259.0" style="fill:#2c3e50"/></svg>
+   <p class="caption"><span class="fignum">Figure 4.</span>
+     Soft targets and the true label mix at alpha 0.7; only the student&nbsp;trains.
    </p></figure>
    <div class="eq-card">
-     <div class="eq-what">The KL divergence measures how far the student's bars sit from the teacher's.</div>
+     <div class="eq-what">The KL divergence measures how far the student's bars sit from the&nbsp;teacher's.</div>
      <div class="eq-line eq-active" data-eqline="0">\(\displaystyle \operatorname{KL}(p_{t} \| p_{s}) = \sum_{i} p_{t,i} \log \frac{p_{t,i}}{p_{s,i}}\)</div>
-     <div class="eq-why eq-active" data-eqline="0">The divergence adds one term per class: the teacher's probability <var>\(p_{t,i}\)</var> times the log of its ratio to the student's <var>\(p_{s,i}\)</var>. Where the bars match the ratio is 1 and the log is 0, so the total is zero when every bar matches and grows as they move apart. Weighting by the teacher's probability makes a miss on a class the teacher believes in cost more than a miss on a class it rules out.</div>
+     <figure class="kd-plot eq-plot"><svg viewBox="0 0 400 164" role="img" aria-label="Grouped bars comparing the invented teacher at temperature 2 with a flat student. Teacher shares are cat 64.5 percent, dog 19.4, car 9.6 and bird 6.5. The student holds 25 percent on every class. The KL divergence is 0.38">
+<text x="200" y="18" text-anchor="middle" style="font-size:17px;font-weight:700;fill:#2c3e50">Teacher against a flat student</text>
+<rect x="76" y="28" width="20" height="14" style="fill:#1f618d"/><text x="102" y="40" style="font-size:16px;fill:#2c3e50">teacher</text>
+<rect x="196" y="28" width="20" height="14" style="fill:#aed6f1;stroke:#5d6d7e"/><text x="222" y="40" style="font-size:16px;fill:#2c3e50">student, 25% each</text>
+<line x1="52" y1="126" x2="384" y2="126" style="stroke:#616a6b;stroke-width:1.5"/>
+<rect x="76" y="55" width="20" height="71" style="fill:#1f618d"/><rect x="98" y="99" width="20" height="27" style="fill:#aed6f1;stroke:#5d6d7e"/><text x="100" y="70" style="font-size:15px;font-weight:700;fill:#2c3e50">64.5%</text><text x="97" y="144" text-anchor="middle" style="font-size:16px;fill:#515a5a">cat</text>
+<rect x="156" y="105" width="20" height="21" style="fill:#1f618d"/><rect x="178" y="99" width="20" height="27" style="fill:#aed6f1;stroke:#5d6d7e"/><text x="166" y="99" text-anchor="middle" style="font-size:15px;fill:#2c3e50">19.4%</text><text x="177" y="144" text-anchor="middle" style="font-size:16px;fill:#515a5a">dog</text>
+<rect x="236" y="115" width="20" height="11" style="fill:#1f618d"/><rect x="258" y="99" width="20" height="27" style="fill:#aed6f1;stroke:#5d6d7e"/><text x="246" y="109" text-anchor="middle" style="font-size:15px;fill:#2c3e50">9.6%</text><text x="257" y="144" text-anchor="middle" style="font-size:16px;fill:#515a5a">car</text>
+<rect x="316" y="119" width="20" height="7" style="fill:#1f618d"/><rect x="338" y="99" width="20" height="27" style="fill:#aed6f1;stroke:#5d6d7e"/><text x="326" y="113" text-anchor="middle" style="font-size:15px;fill:#2c3e50">6.5%</text><text x="337" y="144" text-anchor="middle" style="font-size:16px;fill:#515a5a">bird</text>
+<text x="218" y="161" text-anchor="middle" style="font-size:15px;fill:#515a5a">bars from 0%, divergence 0.38</text>
+</svg><figcaption class="caption">The cat gap drives most of the&nbsp;divergence.</figcaption></figure>
+     <div class="eq-why-part eq-active" data-eqline="0" data-part="intuition">Matching bars cost nothing; a miss where the teacher is confident costs the&nbsp;most.</div>
+     <div class="eq-why-part eq-active" data-eqline="0" data-part="mathematics">One term per class: the teacher's probability <var>\(p_{t,i}\)</var> times the log of its ratio to the student's <var>\(p_{s,i}\)</var>. Matching bars give a ratio of 1 and a log of 0, so the total is zero only when every bar&nbsp;matches.</div>
+     <div class="eq-why-part eq-active" data-eqline="0" data-part="example">The invented teacher at <var>\(T = 2\)</var> against a flat student at 25 percent each gives a divergence of&nbsp;0.38.</div>
    </div>
    
+   <p>The invented teacher now teaches a student that starts flat, at 25 percent on every class. Play runs 10 gradient steps, small moves of the student's logits downhill on the soft-target loss. The slider sets the temperature and returns the student to flat, so each temperature starts from the same place. Pause holds the student where it is, and Play then resumes. Play at the last step restarts from step&nbsp;0.</p>
       <div class="demo" id="tempToy">
      <div class="demo-controls">
-       <label for="temp">Temperature <var>\(T\)</var></label>
-       <input type="range" id="temp" min="0.5" max="20" value="2" step="0.5">
+       <div class="d-ctl"><label for="temp">Temperature <var>\(T\)</var>: <span class="d-val" id="tempVal">2</span></label>
+       <input type="range" id="temp" min="0.5" max="20" value="2" step="0.5" aria-label="Temperature" aria-valuetext="temperature 2"></div>
        <button type="button" id="playBtn">Play</button>
        <button type="button" id="resetBtn" class="secondary">Reset</button>
      </div>
      <div class="canvas-wrap">
-       <canvas id="tempCanvas" width="560" height="380"></canvas>
+       <canvas id="tempCanvas" width="560" height="380" role="img" aria-label="Bar chart of the invented teacher shares and the student shares for cat, dog, car and bird. The student starts flat at 25 percent on every class"></canvas>
      </div>
-     <canvas id="klCanvas" width="560" height="110"></canvas>
-     <div class="demo-stats" id="tempStats"></div>   
-<p class="caption"><span class="fignum">Figure 5.</span> The student as it learns; the slider sets <var>\(T\)</var>.</p>
+     <canvas id="klCanvas" width="560" height="110" role="img" aria-label="Line chart of the distillation loss at each of the 10 training steps, starting at step 0"></canvas>
+     <div class="demo-stats" id="tempStats"></div>
+     <div class="sr-only" id="tempLive" aria-live="polite" aria-atomic="true"></div>
+<p class="caption"><span class="fignum">Figure 5.</span> The student starts flat and learns the ranking. Play at the last step restarts from step&nbsp;0.</p>
 </div>
    
-    <p>The listing is the loss card line for line, with the card's names; the temperature and mixing weight are the run's settings.</p>
-   <pre class="cs" data-cs="4-6,7,8-9"><code class="language-python">import torch.nn.functional as F
+   <p>The listing is the loss card in code. PyTorch is the machine learning library used here, and <code>F</code> is its functions module, <code>torch.nn.functional</code>. Shapes are batch by classes, one row of class scores per example. <code>F.kl_div</code> takes the student's log-probabilities first and the teacher's probabilities second; <code>reduction="batchmean"</code> sums over classes and averages over the batch. The call below uses the invented teacher, a flat student, the true label cat, temperature 2 and mixing weight&nbsp;0.7.</p>
+   <pre class="cs" data-cs="4-12,13-15,17-24" tabindex="0" role="region" aria-label="Code listing, the distillation loss and one call with the invented teacher"><code class="language-python">import torch
+import torch.nn.functional as F
 
-def kd_loss(z_s, z_t, y, T, alpha):
-    p_t = F.softmax(z_t / T, dim=1)
-    log_p_s = F.log_softmax(z_s / T, dim=1)
-    kl = F.kl_div(log_p_s, p_t, reduction="batchmean")
+def kd_loss(z_s, z_t, y,
+            T, alpha):
+    p_t = F.softmax(
+        z_t / T, dim=1)
+    log_p_s = F.log_softmax(
+        z_s / T, dim=1)
+    kl = F.kl_div(
+        log_p_s, p_t,
+        reduction="batchmean")
     ce = F.cross_entropy(z_s, y)
     soft = alpha * T**2 * kl
-    return (1 - alpha) * ce + soft</code></pre>
+    return (1 - alpha) * ce + soft
+
+z_t = torch.tensor(
+    [[4.6, 2.2, 0.8, 0.0]])
+z_s = torch.zeros(1, 4)
+y = torch.tensor([0])
+loss = kd_loss(
+    z_s, z_t, y, 2.0, 0.7)
+print(round(loss.item(), 2))
+# 1.49</code></pre>
 <ol class="cs-notes">
-  <li><span class="cs-n">1</span>Computes the soft-target loss from <var>\(p_{t}\)</var> and <code>log_p_s</code>, both batch by classes, softened at temperature <var>\(T\)</var> and compared by <code>kl</code> (the loss card's second line). <code>F.kl_div</code> takes the student's log-probabilities first and the teacher's probabilities second, which gives KL(<var>\(p_{t}\)</var> &#8214; <var>\(p_{s}\)</var>); <code>reduction="batchmean"</code> sums over classes and averages over the batch.</li>
-  <li><span class="cs-n">2</span>Computes the hard-label loss, cross-entropy against the true label (first line).</li>
-  <li><span class="cs-n">3</span>The return line is the blend, with <var>\(\alpha\)</var> and the <var>\(T^{2}\)</var> factor.</li>
+  <li><span class="cs-n">1</span>The soft-target loss: teacher shares <var>\(p_{t}\)</var> and student log-shares at temperature <var>\(T\)</var>, compared by <span style="white-space:nowrap">the <code>kl</code> value.</span></li>
+  <li><span class="cs-n">2</span>The hard-label loss and the blend, with <var>\(\alpha\)</var> and the <var>\(T^{2}\)</var> factor.</li>
+  <li><span class="cs-n">3</span>One call: flat student, invented teacher, label cat. The printed loss is&nbsp;1.49.</li>
 </ol>
-   
+
    <h2 id="one-training-step"><span class="secnum">3</span> One training step</h2>
    <p>
-     Every training step the teacher sets soft targets, the student guesses, the loss mixes both targets, and the student updates.
+     Every training step the teacher sets soft targets, the student guesses, the loss mixes both targets, and the student updates. The invented teacher and a flat student show one step. Play steps through it, Pause holds a step, and Play at the last step restarts from step&nbsp;1.
    </p>
    <div class="demo" id="kdStep">
 <style>
@@ -763,28 +878,32 @@ svg text.mvar,svg tspan.mvar{font-family:Georgia,'Times New Roman','Nimbus Roman
       .demo svg,.demo canvas{max-height:55vh}
     }
 </style>
-<div class="kd-dots">
-       <button type="button" class="kd-dot active" data-s="0" aria-label="Step 1: the teacher's soft targets">1</button>
-       <button type="button" class="kd-dot" data-s="1" aria-label="Step 2: the student's guess">2</button>
-       <button type="button" class="kd-dot" data-s="2" aria-label="Step 3: two targets, one loss">3</button>
-       <button type="button" class="kd-dot" data-s="3" aria-label="Step 4: the student updates">4</button>
-     </div>
 <div class="demo-controls">
+       <button type="button" id="kdPlay">Play</button>
        <button type="button" id="kdPrev">Prev</button>
        <button type="button" id="kdNext">Next</button>
+       <button type="button" id="kdReset" class="secondary">Reset</button>
      </div>
-<svg id="kdSvg" viewBox="0 0 340 230" role="img" aria-label="Step-through of one knowledge distillation training step" style="width:100%;max-width:520px;height:auto;display:block;margin:0 auto;"></svg>
-<p class="fig-caption"><span class="fignum">Figure 6.</span> One step; the label and the frozen teacher both teach.</p>
+<div class="kd-dots">
+       <button type="button" class="kd-dot active" data-s="0" aria-label="Step 1: the teacher's soft targets" aria-pressed="true" aria-current="step">1</button>
+       <button type="button" class="kd-dot" data-s="1" aria-label="Step 2: the student's guess" aria-pressed="false">2</button>
+       <button type="button" class="kd-dot" data-s="2" aria-label="Step 3: two targets, one loss" aria-pressed="false">3</button>
+       <button type="button" class="kd-dot" data-s="3" aria-label="Step 4: the student updates" aria-pressed="false">4</button>
+     </div>
+<svg id="kdSvg" viewBox="0 0 340 230" role="img" aria-label="Step-through of one knowledge distillation training step. The teacher shares are cat 64.5 percent, dog 19.4, car 9.6 and bird 6.5. The student starts flat at 25 percent each and after one update holds 45.1, 20.4, 17.7 and 16.8 percent" style="width:100%;max-width:520px;height:auto;display:block;margin:0 auto;"></svg>
 <p id="kdOutcome" aria-live="polite"></p>
 <div class="eq-card" id="kdStepEq">
-       <div class="eq-what">Each step blends the soft targets with the true labels, and the temperature sets how soft the targets are.</div>
+       <div class="eq-what">Soft targets plus true labels; temperature sets the&nbsp;softness.</div>
        <div class="eq-line" data-eqline="0">\(\displaystyle \htmlClass{eqt}{\htmlData{k=L}{\htmlStyle{color:#2c3e50}{L}}} = (1-\htmlClass{eqt}{\htmlData{k=alpha}{\htmlStyle{color:#2c3e50}{\alpha}}})\cdot \htmlClass{eqt}{\htmlData{k=Lce}{\htmlStyle{color:#5d6d7e}{\text{CE}}}}\)</div>
        <div class="eq-line" data-eqline="1">\(\displaystyle + \htmlClass{eqt}{\htmlData{k=alpha}{\htmlStyle{color:#2c3e50}{\alpha}}}\cdot \htmlClass{eqt}{\htmlData{k=T}{\htmlStyle{color:#8e44ad}{T}}}^{2}\cdot \htmlClass{eqt}{\htmlData{k=Lkl}{\htmlStyle{color:#2471a3}{\operatorname{KL}}}}\)</div>
-        <div class="eq-why" data-eqline="0">The loss is a weighted sum of two terms, the labels' share <var>\(1 - \alpha\)</var> of the hard-label loss plus <span class="eqt" style="color:#2c3e50"><var>\(\alpha\)</var></span> of the soft-target loss. The soft-target loss is scaled by <var>\(T^{2}\)</var> because softening shrinks its gradients by about that much; without the factor the soft signal would barely move the weights.</div>
        <div class="eq-line" data-eqline="2">\(\displaystyle p = \operatorname{softmax}(\frac{z}{\htmlClass{eqt}{\htmlData{k=T}{\htmlStyle{color:#8e44ad}{T}}}})\)</div>
-        <div class="eq-why" data-eqline="2">Both networks' probabilities come from the same softened softmax: the raw scores <var>\(z\)</var> are divided by <span class="eqt" style="color:#8e44ad"><var>\(T\)</var></span> first. The teacher's <var>\(z_{t}\)</var> give the soft targets <var>\(p_{t}\)</var>, the student's <var>\(z_{s}\)</var> give its guess <var>\(p_{s}\)</var>. Using one temperature for both makes the two distributions comparable bar for bar.</div>
-       <div class="eq-legend"><span class="eq-item" data-lines="0,1,2"><span class="eq-sw" style="background:#8e44ad"></span><var>\(T\)</var> temperature, higher is softer</span><span class="eq-item" data-lines="0,1"><span class="eq-sw" style="background:#2471a3"></span><var>\(\operatorname{KL}\)</var> the soft-target loss, the gap between the softened student and teacher distributions</span><span class="eq-item" data-lines="0,1"><span class="eq-sw" style="background:#5d6d7e"></span><var>\(\text{CE}\)</var> the hard-label loss, cross-entropy against the true labels</span><span class="eq-item" data-lines="0,1"><span class="eq-sw" style="background:#2c3e50"></span><var>\(\alpha\)</var> the blend weight; <var>\(L\)</var> the total loss</span><span class="eq-item" data-lines="1"><var>\(p\)</var> softened probabilities; <var>\(z\)</var> a network's raw scores (teacher or student)</span></div>
-     </div></div>
+       <div class="eq-why" data-eqline="0">The labels hold share <var>\(1 - \alpha\)</var> of the hard-label loss <span class="eqt" style="color:#5d6d7e"><var>\(\text{CE}\)</var></span>.</div>
+       <div class="eq-why" data-eqline="1">The teacher holds share <span class="eqt" style="color:#2c3e50"><var>\(\alpha\)</var></span> of the soft loss <span class="eqt" style="color:#2471a3"><var>\(\operatorname{KL}\)</var></span>, scaled by <var>\(T^{2}\)</var>.</div>
+       <div class="eq-why" data-eqline="2">Both networks divide raw scores <var>\(z\)</var> by <span class="eqt" style="color:#8e44ad"><var>\(T\)</var></span> before the softmax, so their shares compare <span style="white-space:nowrap">bar for bar.</span></div>
+       <div class="eq-legend"><span class="eq-item" data-lines="0,1"><span class="eq-sw" style="background:#2c3e50"></span><var>\(L\)</var> total loss</span><span class="eq-item" data-lines="0,1"><span class="eq-sw" style="background:#5d6d7e"></span><var>\(\text{CE}\)</var> hard loss</span><span class="eq-item" data-lines="0,1"><span class="eq-sw" style="background:#2471a3"></span><var>\(\operatorname{KL}\)</var> soft loss</span><span class="eq-item" data-lines="1,2"><span class="eq-sw" style="background:#8e44ad"></span><var>\(T\)</var> temperature</span><span class="eq-item" data-lines="2"><var>\(p\)</var> shares; <var>\(z\)</var> scores</span></div>
+     </div>
+<p class="caption"><span class="fignum">Figure 6.</span> One step; the label and the frozen teacher both teach. Play at the last step restarts from step&nbsp;1.</p>
+</div>
 
    <script>
    (function () {
@@ -796,7 +915,7 @@ svg text.mvar,svg tspan.mvar{font-family:Georgia,'Times New Roman','Nimbus Roman
     var dots = Array.prototype.slice.call(document.querySelectorAll('#kdStep .kd-dot'));
     if (!svg || !out || !prev || !next) return;
 
-    var teacherCols = ['#3498db', '#2ecc71', '#e67e22', '#9b59b6'];
+    var teacherCols = ['#1f618d', '#1e8449', '#a04000', '#7d3c98'];
     var studentCols = ['#aed6f1', '#a9dfbf', '#fad7a0', '#d2b4de'];
     var INK = '#2c3e50', MUT = '#5d6d7e';
     var classes = ['cat', 'dog', 'car', 'bird'];
@@ -812,10 +931,10 @@ svg text.mvar,svg tspan.mvar{font-family:Georgia,'Times New Roman','Nimbus Roman
 
     var titles = ["The teacher's soft targets", "The student's guess", "Two targets, one loss", "The student updates"];
     var outcomes = [
-      "The teacher does not just say cat. It ranks cat first, then dog, then car, then bird: its whole ranking of the image.",
-      "The student starts with no idea: the same height on every class. Its guess misses the teacher's ranking completely.",
-      "The loss mixes both targets: the teacher's soft ranking, weighted more, and the true label cat. The student answers to both.",
-      "One gradient step moves the student downhill on the loss and pulls its bars part of the way toward the blended target. Cat rises most, pushed by both targets, and dog already beats car: the dark knowledge."
+      "The teacher ranks cat first, then dog, car and bird: its whole ranking, not just the answer.",
+      "The student starts flat at 25 percent on every class, missing the ranking completely.",
+      "The loss mixes both targets: the soft ranking, weighted more, and the true label cat.",
+      "One update pulls the student partway to the blend. Dog already beats car: the dark knowledge."
     ];
     var notes = [
       "teacher frozen: its bars never move",
@@ -872,8 +991,9 @@ svg text.mvar,svg tspan.mvar{font-family:Georgia,'Times New Roman','Nimbus Roman
         var h = fracs[i] * (YB - YT);
         var x = x0 + i * slotW + (slotW - barW) / 2;
         put(bar(x, YB - h, barW, h, cols[i], dimmed ? 0.3 : 1));
-        /* text stays outside the highlight group so the glow never blurs it */
-        if (labels) svg.appendChild(tx(x + barW / 2, YB - h - 5, labels[i], FS, 'middle', dimmed ? MUT : INK));
+        /* text stays outside the highlight group and at full strength;
+           only the bar shapes dim */
+        if (labels) svg.appendChild(tx(x + barW / 2, YB - h - 5 - (i % 2) * 15, labels[i], FS - 1, 'middle', INK));
         svg.appendChild(tx(x + barW / 2, YB + 18, classes[i], FS, 'middle', MUT));
       }
       if (g) svg.appendChild(g);
@@ -931,25 +1051,25 @@ svg text.mvar,svg tspan.mvar{font-family:Georgia,'Times New Roman','Nimbus Roman
       svg.appendChild(tx(262, 34, 'student', FS + 1, 'middle', INK, 700));
       var i;
       if (k === 0) {
-        group(TX0, TGW, teacherF, teacherCols, null, false, 'T', '#9b59b6');
-        group(SX0, SGW, flatF, studentCols, null, true);
+        group(TX0, TGW, teacherF, teacherCols, ['64.5%','19.4%','9.6%','6.5%'], false, 'T', '#9b59b6');
+        group(SX0, SGW, flatF, studentCols, ['25%','25%','25%','25%'], true);
       } else if (k === 1) {
-        group(TX0, TGW, teacherF, teacherCols, null, true);
-        group(SX0, SGW, flatF, studentCols, null, false);
+        group(TX0, TGW, teacherF, teacherCols, ['64.5%','19.4%','9.6%','6.5%'], true);
+        group(SX0, SGW, flatF, studentCols, ['25%','25%','25%','25%'], false);
       } else if (k === 2) {
-        group(TX0, TGW, teacherF, teacherCols, null, false);
+        group(TX0, TGW, teacherF, teacherCols, ['64.5%','19.4%','9.6%','6.5%'], false);
         /* student % labels left off here: they would sit on the dashed outline */
-        group(SX0, SGW, flatF, studentCols, null, false);
+        group(SX0, SGW, flatF, studentCols, ['25%','25%','25%','25%'], false);
         svg.appendChild(tx(175, 56, 'soft ranking from the teacher', FS, 'middle', MUT));
-        var softArrow = arrow(135, 65, 240, 65, '#2980b9');
+        var softArrow = arrow(135, 65, 240, 65, '#1f618d');
         softArrow.setAttribute('data-eqk', 'Lkl');
-        softArrow.setAttribute('style', 'color:#2980b9');
+        softArrow.setAttribute('style', 'color:#1f618d');
         svg.appendChild(softArrow);
         var ox = SX0 + (SGW / 4 - 20) / 2 - 6;
         svg.appendChild(el('rect', { x: ox, y: YT, width: 32, height: YB - YT, fill: 'none', stroke: '#7f8c8d', 'stroke-width': 2, 'stroke-dasharray': '6 4', 'data-eqk': 'Lce', 'style': 'color:#7f8c8d' }));
       } else {
-        group(TX0, TGW, teacherF, teacherCols, null, true);
-        group(SX0, SGW, stepF, studentCols, null, false);
+        group(TX0, TGW, teacherF, teacherCols, ['64.5%','19.4%','9.6%','6.5%'], true);
+        group(SX0, SGW, stepF, studentCols, ['45.1%','20.4%','17.7%','16.8%'], false);
         var slotW = SGW / 4, base = YB - 0.25 * (YB - YT);
         for (i = 0; i < 4; i++) {
           var cx = SX0 + i * slotW + slotW / 2;
@@ -973,17 +1093,50 @@ svg text.mvar,svg tspan.mvar{font-family:Georgia,'Times New Roman','Nimbus Roman
           m.terms.indexOf(eqels[q].getAttribute('data-eqk')) >= 0);
       }
       svg.appendChild(tx(170, 218, notes[k], FS, 'middle', MUT));
-      out.textContent = outcomes[k];
-      dots.forEach(function (d, i2) { d.classList.toggle('active', i2 === k); });
+      out.textContent = outcomes[k].replace(/ ([^ ]+)$/, "\u00a0$1");
+      dots.forEach(function (d, i2) {
+        d.classList.toggle('active', i2 === k);
+        d.setAttribute('aria-pressed', i2 === k ? 'true' : 'false');
+        if (i2 === k) d.setAttribute('aria-current', 'step');
+        else d.removeAttribute('aria-current');
+      });
+      var active = document.activeElement;
       prev.disabled = (k === 0);
       next.disabled = (k === 3);
+      if ((active === prev && prev.disabled) ||
+          (active === next && next.disabled)) dots[k].focus();
     }
-    var cur = 0;
+    var cur = 0, timers = [], playing = false, STEP = 3000;
+    var playBtn = document.getElementById('kdPlay');
+    var resetBtn = document.getElementById('kdReset');
     function go(k) { cur = Math.max(0, Math.min(3, k)); render(cur); }
-    prev.addEventListener('click', function () { go(cur - 1); });
-    next.addEventListener('click', function () { go(cur + 1); });
+    function stop() {
+      timers.forEach(function (t) { clearTimeout(t); });
+      timers = []; playing = false; playBtn.textContent = 'Play';
+    }
+    function play() {
+      if (playing) { stop(); return; }
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        go(cur >= 3 ? 0 : cur + 1);
+        return;
+      }
+      if (cur >= 3) go(0);
+      playing = true; playBtn.textContent = 'Pause';
+      function adv() {
+        if (!playing) return;
+        if (cur >= 3) { stop(); return; }
+        go(cur + 1);
+        if (cur >= 3) { stop(); return; }
+        timers.push(setTimeout(adv, STEP));
+      }
+      timers.push(setTimeout(adv, STEP));
+    }
+    playBtn.addEventListener('click', play);
+    resetBtn.addEventListener('click', function () { stop(); go(0); });
+    prev.addEventListener('click', function () { stop(); go(cur - 1); });
+    next.addEventListener('click', function () { stop(); go(cur + 1); });
     dots.forEach(function (d) {
-      d.addEventListener('click', function () { go(parseInt(d.getAttribute('data-s'), 10)); });
+      d.addEventListener('click', function () { stop(); go(parseInt(d.getAttribute('data-s'), 10)); });
     });
     render(0);
     /* KaTeX typesets after this script runs, so re-sync the highlight once
@@ -992,7 +1145,7 @@ svg text.mvar,svg tspan.mvar{font-family:Georgia,'Times New Roman','Nimbus Roman
   })();
 </script>
 
-     <p>The student learns the teacher's ranking, not just its answer; a hard label would teach only "cat".</p>
+     <p>That ranking is the extra signal: a hard label would teach only "cat", with nothing about dog against&nbsp;car.</p>
 
 
    <script>
@@ -1012,12 +1165,17 @@ svg text.mvar,svg tspan.mvar{font-family:Georgia,'Times New Roman','Nimbus Roman
 
   var classes = ['cat', 'dog', 'car', 'bird'];
   var zt = [4.6, 2.2, 0.8, 0.0];
-  var teacherCols = ['#3498db', '#2ecc71', '#e67e22', '#9b59b6'];
+  var teacherCols = ['#1f618d', '#1e8449', '#a04000', '#7d3c98'];
   var studentCols = ['#aed6f1', '#a9dfbf', '#fad7a0', '#d2b4de'];
-  var LR = 1.0, STEPS = 10, STEP_MS = 2200;
+  var LR = 1.0, STEPS = 10, STEP_MS = 3000;
 
   var slider = document.getElementById('temp');
   var stats = document.getElementById('tempStats');
+  var playBtn = document.getElementById('playBtn');
+  var resetBtn = document.getElementById('resetBtn');
+  var tempVal = document.getElementById('tempVal');
+  var tempLive = document.getElementById('tempLive');
+  var announceTimer = null;
 
   var zs = [0, 0, 0, 0];
   var klHist = [];
@@ -1062,16 +1220,23 @@ svg text.mvar,svg tspan.mvar{font-family:Georgia,'Times New Roman','Nimbus Roman
     prevQs = null;
     klHist = [lkd(teacherProbs(T), studentProbs(T), T)];
   }
-  /* Result at rest: the page opens, and every slider change lands, on the
-     trained state (all STEPS gradient steps done). Play replays from zero. */
-  function trainFull() {
+  /* Start state at rest: the page opens, Reset lands, and every slider
+     change lands on the flat student at step 0. Play trains from there. */
+  function fmtT(T) { return (T % 1 === 0) ? String(T) : T.toFixed(1); }
+  function syncSlider() {
     var T = curT();
-    resetRun();
-    while (step < STEPS) {
-      gdStep(T); step++;
-      klHist.push(lkd(teacherProbs(T), studentProbs(T), T));
-    }
+    tempVal.textContent = fmtT(T);
+    slider.setAttribute('aria-valuetext', 'temperature ' + fmtT(T));
   }
+  function announceSettled() {
+    if (announceTimer) clearTimeout(announceTimer);
+    announceTimer = setTimeout(function() {
+      announceTimer = null;
+      tempLive.textContent = 'Temperature ' + fmtT(curT()) +
+        '. Student flat, step 0 of ' + STEPS + '.';
+    }, 700);
+  }
+  function drawAll() { draw(); drawKL(); updateStats(); }
 
   function verdict(T) {
     var pt = teacherProbs(T), qs = studentProbs(T), i;
@@ -1084,7 +1249,7 @@ svg text.mvar,svg tspan.mvar{font-family:Georgia,'Times New Roman','Nimbus Roman
     /* the student verdict waits for the end of training: after one step a
        still nearly flat student already has the right order */
     if (step === 0) return "student not trained yet: flat on every class";
-    if (step < STEPS) return (playing ? "training" : "stopped") + ": step " + step + " of " + STEPS;
+    if (step < STEPS) return "step " + step + " of " + STEPS + ": student bars moving toward the teacher ranking";
     if (orderOK) return "student learned the teacher's ranking: cat > dog > car > bird";
     return "student did not reproduce the teacher's ranking.";
   }
@@ -1102,7 +1267,7 @@ svg text.mvar,svg tspan.mvar{font-family:Georgia,'Times New Roman','Nimbus Roman
     ctx.font = FS + 'px sans-serif';
     for (i = 0; i < ticks.length; i++) {
       var y = yBot - (ticks[i] / 100) * (yBot - yTop);
-      ctx.fillStyle = '#7f8c8d'; ctx.textAlign = 'right';
+      ctx.fillStyle = '#515a5a'; ctx.textAlign = 'right';
       ctx.fillText(ticks[i] + '%', x0 - 8, y + FS * 0.35);
       ctx.strokeStyle = '#ecf0f1'; ctx.lineWidth = 1;
       ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x1, y); ctx.stroke();
@@ -1123,9 +1288,11 @@ svg text.mvar,svg tspan.mvar{font-family:Georgia,'Times New Roman','Nimbus Roman
       var y = yBot - bh;
       ctx.fillStyle = cols[i];
       ctx.fillRect(x, y, barW, bh);
+      ctx.strokeStyle = '#515a5a'; ctx.lineWidth = 1;
+      ctx.strokeRect(x, y, barW, bh);
       if (ghost && i === 0) {
         ctx.save();
-        ctx.setLineDash([7, 5]); ctx.strokeStyle = '#95a5a6'; ctx.lineWidth = 2;
+        ctx.setLineDash([7, 5]); ctx.strokeStyle = '#616a6b'; ctx.lineWidth = 2;
         ctx.strokeRect(x, yTop + 2, barW, (yBot - yTop) - 2);
         ctx.setLineDash([]);
         /* name the dashed outline in place: what the hard label alone teaches */
@@ -1133,11 +1300,11 @@ svg text.mvar,svg tspan.mvar{font-family:Georgia,'Times New Roman','Nimbus Roman
         var gl = 'hard label: cat only, no ranking';
         ctx.lineWidth = 3.5; ctx.strokeStyle = '#ffffff'; ctx.lineJoin = 'round';
         ctx.strokeText(gl, x + barW + 6, yTop + FS + 2);
-        ctx.fillStyle = '#7f8c8d';
+        ctx.fillStyle = '#515a5a';
         ctx.fillText(gl, x + barW + 6, yTop + FS + 2);
         ctx.restore();
       }
-      ctx.fillStyle = '#555'; ctx.font = FS + 'px sans-serif';
+      ctx.fillStyle = '#515a5a'; ctx.font = FS + 'px sans-serif';
       ctx.fillText(classes[i], x + barW / 2, yBot + FS + 8);
     }
     return { x0: x0, slotW: slotW, barW: barW };
@@ -1152,11 +1319,11 @@ svg text.mvar,svg tspan.mvar{font-family:Georgia,'Times New Roman','Nimbus Roman
     var maxR = Math.max(pt[1], pt[2], pt[3]);
     var bY = yBot - maxR * (yBot - yTop) - 14;
     bY = Math.max(yTop + FS + 18, Math.min(bY, yBot - 24));
-    ctx.strokeStyle = '#c0392b'; ctx.lineWidth = 2;
+    ctx.strokeStyle = '#922b21'; ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.moveTo(bx0, bY + 7); ctx.lineTo(bx0, bY); ctx.lineTo(bx1, bY); ctx.lineTo(bx1, bY + 7);
     ctx.stroke();
-    ctx.fillStyle = '#c0392b'; ctx.font = FS + 'px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillStyle = '#922b21'; ctx.font = FS + 'px sans-serif'; ctx.textAlign = 'center';
     ctx.fillText('copy this ranking', (bx0 + bx1) / 2, bY - 6);
   }
 
@@ -1238,7 +1405,7 @@ svg text.mvar,svg tspan.mvar{font-family:Georgia,'Times New Roman','Nimbus Roman
     function Y(kl) { return y0 - Math.min(1, kl / kl0) * (y0 - y1); }
     kctx.strokeStyle = '#bdc3c7'; kctx.lineWidth = 1;
     kctx.beginPath(); kctx.moveTo(x0, y1); kctx.lineTo(x0, y0); kctx.lineTo(x1, y0); kctx.stroke();
-    kctx.fillStyle = '#7f8c8d'; kctx.textAlign = 'right';
+    kctx.fillStyle = '#515a5a'; kctx.textAlign = 'right';
     kctx.fillText('0', x0 - 6, y0 + FS2 * 0.35);
     kctx.fillText(kl0.toFixed(2), x0 - 6, y1 + FS2 * 0.35);
     kctx.textAlign = 'left';
@@ -1247,14 +1414,14 @@ svg text.mvar,svg tspan.mvar{font-family:Georgia,'Times New Roman','Nimbus Roman
     kctx.fillText('step 10', X(STEPS), y0 + FS2 + 6);
     kctx.fillStyle = '#2c3e50'; kctx.font = 'bold ' + FS2 + 'px sans-serif'; kctx.textAlign = 'left';
     kctx.fillText('Distillation loss per step', x0, FS2 + 2);
-    kctx.strokeStyle = '#2980b9'; kctx.lineWidth = 2;
+    kctx.strokeStyle = '#1f618d'; kctx.lineWidth = 2;
     kctx.beginPath();
     var s;
     for (s = 0; s < klHist.length; s++) {
       if (s === 0) kctx.moveTo(X(s), Y(klHist[s])); else kctx.lineTo(X(s), Y(klHist[s]));
     }
     kctx.stroke();
-    kctx.fillStyle = '#2980b9';
+    kctx.fillStyle = '#1f618d';
     for (s = 0; s < klHist.length; s++) {
       kctx.beginPath(); kctx.arc(X(s), Y(klHist[s]), 3, 0, 2 * Math.PI); kctx.fill();
     }
@@ -1266,157 +1433,135 @@ svg text.mvar,svg tspan.mvar{font-family:Georgia,'Times New Roman','Nimbus Roman
     stats.innerHTML = html;
   }
 
+  /* Pause holds the demo exactly as drawn: the readout, bars and loss
+     curve stay where they were, so the text before and after Pause is
+     the same. Play then resumes from that step. */
   function stopPlay() {
     playing = false;
     if (playTimer) { clearTimeout(playTimer); playTimer = null; }
     playBtn.textContent = 'Play';
   }
 
-  function playTick() {
+  function advanceOne() {
     var T = curT();
-    if (step >= STEPS) {
-      stopPlay();
-      return;
-    }
+    if (step >= STEPS) return;
     prevQs = studentProbs(T);
     gdStep(T);
     step++;
-    var qs = studentProbs(T);
-    var kl = lkd(teacherProbs(T), qs, T);
-    klHist.push(kl);
-    draw(); drawKL(); updateStats();
+    klHist.push(lkd(teacherProbs(T), studentProbs(T), T));
+    drawAll();
+  }
+
+  function schedule() {
+    playTimer = setTimeout(function() {
+      playTimer = null;
+      advanceOne();
+      if (step >= STEPS) { stopPlay(); return; }
+      if (playing) schedule();
+    }, STEP_MS);
   }
 
   playBtn.addEventListener('click', function() {
-    if (playing) { stopPlay(); draw(); drawKL(); updateStats(); return; }
-        resetRun();
-    /* Reduced motion: skip the animation and show the trained end state. */
+    if (playing) { stopPlay(); return; }
+    /* Reduced motion: one step per press, no animation. A press at the
+       last step returns to the flat start, so Play is never a no-op. */
     if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      trainFull(); draw(); drawKL(); updateStats(); return;
+      if (step >= STEPS) { resetRun(); drawAll(); return; }
+      advanceOne();
+      return;
     }
+    if (step >= STEPS) { resetRun(); drawAll(); }
     playing = true;
-    playBtn.textContent = 'Stop';
-    var T = curT();
-    draw(); drawKL(); updateStats();
-    var wrapEl = document.querySelector('#tempToy .canvas-wrap');
-    if (wrapEl && wrapEl.scrollIntoView) playScrollEnsure(wrapEl);
-    /* Chained timeout: each tick advances one gradient step.
-       playTick's natural-end branch calls stopPlay(), which nulls
-       playTimer, so no reschedule happens there. */
-    function kdSchedule(){
-      playTimer = setTimeout(function(){
-        playTick();
-        if (playTimer) kdSchedule();
-      }, STEP_MS);
-    }
-    kdSchedule();
+    playBtn.textContent = 'Pause';
+    schedule();
   });
 
-  /* Reset: stop Play and restore the full page-load state: temperature back
-     to 2, the student back to flat, the checkbox off, the loss
-     curve cleared. */
+  /* Reset returns to the start state: temperature 2, flat student,
+     step 0, loss curve back to its first point. */
   resetBtn.addEventListener('click', function() {
     stopPlay();
     slider.value = 2;
-    trainFull();
-    draw(); drawKL(); updateStats();
+    syncSlider();
+    resetRun();
+    drawAll();
   });
 
   slider.addEventListener('input', function() {
     if (playing) stopPlay();
-    trainFull();
-    draw(); drawKL(); updateStats();
+    syncSlider();
+    resetRun();
+    drawAll();
+    announceSettled();
   });
 
-  trainFull();
-  draw(); drawKL(); updateStats();
+  syncSlider();
+  resetRun();
+  drawAll();
 })();
    </script>
-   <h2 id="what-happens-distilling-a-resnet-18-into-a-small-cnn"><span class="secnum">4</span> Distilling a ResNet-18 into a small CNN</h2>
-   <p>The example runs the whole recipe (<a href="#fig-kd-run">Figure 7</a>). The <strong>teacher</strong> is a ResNet-18 pretrained on ImageNet (a large labeled image dataset) with its classifier fine-tuned on STL-10 (96&#215;96 color images in 10 classes). The <strong>student</strong> is <code>DeeperStudentCNN</code>, a plain CNN (convolutional neural network) with no residual connections, far shallower than the teacher but not smaller: almost all of its parameters sit in one wide fully connected layer, so this run shrinks depth, not size. Training uses Adam (an optimizer that adapts each weight's step size) over multiple epochs (full passes over the data).</p>
-   <p>The listing is that loop, with <code>teacher</code>, <code>student</code> and the STL-10 <code>train_loader</code> already built, and the run's learning rate, epoch count, temperature <code>T</code> and mixing weight <code>alpha</code> already set. The teacher stays in eval mode and runs under <code>torch.no_grad()</code>, so it is frozen and builds no gradient graph; only the student's weights reach the optimizer.
-   </p>
-   <pre class="cs" data-cs="2-5,8-9,10-11,12-14"><code class="language-python">import torch
+   <h2 id="what-happens-distilling-a-resnet-18-into-a-small-cnn"><span class="secnum">4</span> Distilling into a shallower&nbsp;student</h2>
+   <p>The example run distills a ResNet-18 teacher into a shallower student on STL-10, 96 by 96 color images in 10 classes. ResNet-18 is a residual network with 18 layers; a residual connection is a shortcut that adds a layer's input to its output. The teacher was pretrained on ImageNet, a large labeled image dataset, and its classifier, the final layer that scores the classes, was fine-tuned on STL-10, further trained on the new data. It reaches 92.58 percent test&nbsp;accuracy.</p>
+   <p>The student is a plain CNN, a convolutional neural network that slides small filters over the image, named <code>DeeperStudentCNN</code>, with 7 convolutions, the filter layers, and no residual connections. It is far shallower than the teacher but not smaller, at 13.4 million parameters against the teacher's 11.2 million, because almost all of its parameters sit in one wide fully connected layer, a layer where every output reads every input. This run shrinks depth, not size. It trains with Adam, an optimizer that adapts each weight's step size, at learning rate 0.001 for 10 epochs, full passes over the data, with temperature 2 and mixing weight&nbsp;0.7.</p>
+   <p>The listing is that training loop. The <code>teacher</code>, <code>student</code> and <code>train_loader</code>, which yields batches of STL-10 training images <code>x</code> with labels <code>y</code>, are already built. Eval mode turns off training-only behavior in the teacher, train mode turns it on in the student, and <code>torch.no_grad()</code> builds no gradient graph, the record of operations that gradients flow back through. <code>loss.backward()</code> computes the gradients and <code>opt.step()</code> applies them; only the student's weights reach the&nbsp;optimizer.</p>
+   <pre class="cs" data-cs="3-7,10-11,12-14,15-17" tabindex="0" role="region" aria-label="Code listing, the example training loop with temperature 2, mixing weight 0.7, learning rate 0.001 and 10 epochs"><code class="language-python">import torch
+
 teacher.eval()
 student.train()
 params = student.parameters()
-opt = torch.optim.Adam(params, lr=LEARNING_RATE)
-for epoch in range(NUM_EPOCHS):
+opt = torch.optim.Adam(
+    params, lr=0.001)
+for epoch in range(10):
     for x, y in train_loader:
         with torch.no_grad():
             z_t = teacher(x)
         z_s = student(x)
-        loss = kd_loss(z_s, z_t, y, T, alpha)
+        loss = kd_loss(
+            z_s, z_t, y, 2.0, 0.7)
         opt.zero_grad()
         loss.backward()
         opt.step()</code></pre>
 <ol class="cs-notes">
-  <li><span class="cs-n">1</span>Teacher in eval mode, student in train mode, optimizer over the student only.</li>
-  <li><span class="cs-n">2</span>Teacher logits with gradients off: the teacher never trains.</li>
-  <li><span class="cs-n">3</span>Student logits and the mixed loss.</li>
-  <li><span class="cs-n">4</span>A normal update of the student.</li>
+  <li><span class="cs-n">1</span>Teacher in eval mode, student in train mode, Adam over the student only at learning rate&nbsp;0.001.</li>
+  <li><span class="cs-n">2</span>Teacher logits with gradients off: the teacher never&nbsp;trains.</li>
+  <li><span class="cs-n">3</span>Student logits and the mixed loss at temperature 2 and mixing weight&nbsp;0.7.</li>
+  <li><span class="cs-n">4</span>Clear old gradients, compute new ones, and update the&nbsp;student.</li>
 </ol>
-   <p>Training also produces a different, shallower student, <code>StudentCNNWithFeatures</code>, to mimic the teacher's intermediate features: an MSE (mean squared error) term between the two networks' feature maps joins the CE and KL terms, each term weighted, at the run's temperature, over the run's epochs (<a href="#fig-kd-run">Figure 7</a>).</p>
-   <figure id="fig-kd-run" class="figure mtd-fig"><svg class="mtd-svg" viewBox="0 0 400 344" style="max-width:480px" role="img" aria-label="STL-10 test accuracy in the example run: teacher ResNet-18, 18 layers and 11.2M parameters, ImageNet-pretrained with its classifier fine-tuned on STL-10, 92.58 percent. DeeperStudentCNN, 7 convolutions and 13.4M parameters, response-based KD from the final outputs only, 53.46 percent. StudentCNNWithFeatures, a shallower 3-convolution student with feature-based KD, 42.48 percent"><text class="mtd-t1" x="8" y="24" text-anchor="start" style="font-size:15px;font-weight:700">Teacher: ResNet-18</text><text class="mtd-sub" x="8" y="44" text-anchor="start" style="font-size:15px">18 layers, 11.2M params</text><text class="mtd-sub" x="8" y="64" text-anchor="start" style="font-size:15px">ImageNet-pretrained, classifier tuned</text><rect class="" x="8" y="74" width="277.74" height="24" rx="3" style="fill:#1f618d;stroke:none"/><text class="mtd-t1" x="291.74" y="92" text-anchor="start" style="font-size:16px;font-weight:700">92.58%</text><text class="mtd-t2" x="8" y="130" text-anchor="start" style="font-size:15px;font-weight:700">Student: DeeperStudentCNN</text><text class="mtd-sub" x="8" y="150" text-anchor="start" style="font-size:15px">7 convs, 13.4M params</text><text class="mtd-sub" x="8" y="170" text-anchor="start" style="font-size:15px">response-based: final outputs only</text><rect class="" x="8" y="180" width="160.38" height="24" rx="3" style="fill:#ca6f1e;stroke:none"/><text class="mtd-t2" x="174.38" y="198" text-anchor="start" style="font-size:16px;font-weight:700">53.46%</text><text class="" x="8" y="236" text-anchor="start" style="font-size:15px;font-weight:700">Student: StudentCNNWithFeatures</text><text class="mtd-sub" x="8" y="256" text-anchor="start" style="font-size:15px">3 convs</text><text class="mtd-sub" x="8" y="276" text-anchor="start" style="font-size:15px">feature-based: also matches features</text><rect class="" x="8" y="286" width="127.44" height="24" rx="3" style="fill:#95a5a6;stroke:none"/><text class="" x="141.44" y="304" text-anchor="start" style="font-size:16px;font-weight:700">42.48%</text><text class="mtd-sub" x="200" y="336" text-anchor="middle" style="font-size:15px">STL-10 test accuracy, bars from 0%</text></svg><figcaption class="caption"><span class="fignum">Figure 7.</span> The example run; the two students differ in architecture.</figcaption></figure>
-   <p>
-     The student lands far below the teacher, but this student is shallow and has no residual connections. Its training loss levelled off late in its run, so the run had stopped improving before it ended. No student is trained without a teacher, so the run shows where the distilled student landed, not how much distillation added.
-   </p>
-   
-   <p>
-     The two students differ in architecture, so comparing their scores says nothing about feature matching against logit matching. What carries over is the practical point: matching raw activations (each layer's outputs) across very different architectures needs care, because feature scales differ.
-   </p>
+   <p>That student is response-based: it matches the teacher's final outputs only, and lands at 53.46 percent. A second, shallower student with 3 convolutions, <code>StudentCNNWithFeatures</code>, is feature-based: it also matches intermediate feature maps, a layer's outputs laid out as grids. An MSE term, mean squared error, the average squared gap between the two networks' feature maps, joins the cross-entropy and KL terms with weights 0.5, 0.3 and 0.2 at temperature 2 over 10 epochs. It lands at 42.48&nbsp;percent.</p>
+   <figure id="fig-kd-run" class="figure mtd-fig"><svg class="mtd-svg" viewBox="0 0 400 344" style="max-width:480px" role="img" aria-label="STL-10 test accuracy in the example run: teacher ResNet-18, 18 layers and 11.2 million parameters, ImageNet-pretrained with its classifier fine-tuned on STL-10, 92.58 percent. DeeperStudentCNN, 7 convolutions and 13.4 million parameters, response-based distillation from the final outputs only, 53.46 percent. StudentCNNWithFeatures, a shallower 3-convolution student with feature-based distillation, 42.48 percent"><text class="mtd-t1" x="8" y="24" text-anchor="start" style="font-size:15px;font-weight:700">Teacher: ResNet-18</text><text class="mtd-sub" x="8" y="44" text-anchor="start" style="font-size:15px">18 layers, 11.2 million parameters</text><text class="mtd-sub" x="8" y="64" text-anchor="start" style="font-size:15px">ImageNet-pretrained, classifier fine-tuned</text><rect class="" x="8" y="74" width="277.74" height="24" rx="3" style="fill:#1f618d;stroke:none"/><text class="mtd-t1" x="291.74" y="92" text-anchor="start" style="font-size:16px;font-weight:700">92.58%</text><text class="mtd-t2" x="8" y="130" text-anchor="start" style="font-size:15px;font-weight:700">Student: DeeperStudentCNN</text><text class="mtd-sub" x="8" y="150" text-anchor="start" style="font-size:15px">7 convolutions, 13.4 million parameters</text><text class="mtd-sub" x="8" y="170" text-anchor="start" style="font-size:15px">response-based: final outputs only</text><rect class="" x="8" y="180" width="160.38" height="24" rx="3" style="fill:#ca6f1e;stroke:none"/><text class="mtd-t2" x="174.38" y="198" text-anchor="start" style="font-size:16px;font-weight:700">53.46%</text><text class="" x="8" y="236" text-anchor="start" style="font-size:15px;font-weight:700">Student: StudentCNNWithFeatures</text><text class="mtd-sub" x="8" y="256" text-anchor="start" style="font-size:15px">3 convolutions</text><text class="mtd-sub" x="8" y="276" text-anchor="start" style="font-size:15px">feature-based: also matches features</text><rect class="" x="8" y="286" width="127.44" height="24" rx="3" style="fill:#95a5a6;stroke:none"/><text class="" x="141.44" y="304" text-anchor="start" style="font-size:16px;font-weight:700">42.48%</text><text class="mtd-sub" x="200" y="336" text-anchor="middle" style="font-size:15px">STL-10 test accuracy, bars from 0%</text></svg><figcaption class="caption"><span class="fignum">Figure 7.</span> The example run on STL-10; the two students differ in&nbsp;architecture.</figcaption></figure>
+   <p>Both students land far below the teacher, and both are shallow with no residual connections. The response-based student's training loss levelled off late in its run, so it had stopped improving before the run ended. No student was trained without a teacher, so the run shows where the distilled students landed, not how much distillation added. The two students also differ in architecture, so comparing their scores says nothing about feature matching against output matching. Matching raw activations, each layer's outputs, across very different architectures needs care, because feature scales differ; normalize the features and pick the layer with that in&nbsp;mind.</p>
 
-   <h2 id="other-flavors-of-distillation"><span class="secnum">5</span> Distilling features and relations</h2>
-   <p>The distillation loss matches outputs. Other kinds of distillation match other things the teacher computes.</p>
-   <div class="table-scroll"><table class="datatable kd-kinds">
-     <thead><tr><th>Kind</th><th>Matches</th><th>Loss</th><th>Helps when</th></tr></thead>
-     <tbody>
-       <tr><td data-label="Kind">Response (the original method)</td><td data-label="Matches">The softened outputs</td><td data-label="Loss">KL between the soft targets and the student's guess</td><td data-label="Helps when">The default; works across architectures</td></tr>
-       <tr><td data-label="Kind">Feature (FitNets)</td><td data-label="Matches">A middle layer</td><td data-label="Loss">Squared distance from a projected student feature</td><td data-label="Helps when">Deep, thin students</td></tr>
-       <tr><td data-label="Kind">Relation (RKD)</td><td data-label="Matches">Distances and angles between examples</td><td data-label="Loss">Gap between the two networks' distances and angles</td><td data-label="Helps when">Embedding tasks, where the layout of examples matters</td></tr>
-       <tr><td data-label="Kind">Self (Born-Again)</td><td data-label="Matches">A trained model of its own architecture</td><td data-label="Loss">The same KL loss, one generation to the next</td><td data-label="Helps when">Same-size retraining; soft targets regularize</td></tr>
-     </tbody>
-   </table></div>
+   <h2 id="other-flavors-of-distillation"><span class="secnum">5</span> Distilling features and&nbsp;relations</h2>
+   <p>The distillation loss matches outputs. Other kinds match other things the teacher computes, and the dashed boxes in the figure mark what the student copies in each&nbsp;kind.</p>
+   <p><strong>Response-based</strong> distillation, the original method, matches the softened outputs with the KL loss. It is the default and works across architectures, because every classifier produces&nbsp;outputs.</p>
+   <p><strong>Feature-based</strong> distillation matches a middle layer. FitNets, from Romero et al., give the student a hint, a middle-layer target from the teacher, and penalize the squared distance from a projected student feature: a small learned layer reshapes the student's feature to the teacher's size first. It helps deep, thin students, whose middle layers need&nbsp;guidance.</p>
+   <p><strong>Relation-based</strong> distillation matches how examples relate to each other. RKD, relational knowledge distillation from Park et al., matches distances and angles between examples, penalizing the gap between the two networks' distances and angles. It helps embedding tasks, where examples become vectors and the layout of those vectors is what&nbsp;matters.</p>
+   <p><strong>Self-distillation</strong> matches a trained model of the student's own architecture. Born-Again networks, from Furlanello et al., train one generation from the previous one with the same KL loss. It helps same-size retraining, where the soft targets regularize, giving an extra signal that discourages&nbsp;memorizing.</p>
+    <figure id="fig-8" class="figure mtd-fig"><svg class="mtd-svg" viewBox="0 0 400 380" style="max-width:480px" role="img" aria-label="Four kinds of distillation: response-based copies the teacher's final outputs, feature-based copies a middle layer, relation-based copies which examples the teacher sees as alike, and self-distillation uses a student the same size as the teacher"><text class="" x="100.0" y="24.0" text-anchor="middle" style="font-size:18px;font-weight:700">Response</text><text class="mtd-sub" x="100.0" y="46.0" text-anchor="middle" style="font-size:16px">final outputs</text><rect class="mtd-kd-lt" x="18.0" y="62.0" width="70.0" height="18.0" rx="3"/><rect class="mtd-kd-lt" x="18.0" y="87.0" width="70.0" height="18.0" rx="3"/><rect class="mtd-kd-lt" x="18.0" y="112.0" width="70.0" height="18.0" rx="3"/><rect class="mtd-kd-lt" x="18.0" y="137.0" width="70.0" height="18.0" rx="3"/><rect class="mtd-kd-ls" x="136.0" y="74.5" width="46.0" height="18.0" rx="3"/><rect class="mtd-kd-ls" x="136.0" y="99.5" width="46.0" height="18.0" rx="3"/><rect class="mtd-kd-ls" x="136.0" y="124.5" width="46.0" height="18.0" rx="3"/><rect class="mtd-kd-hl" x="15.0" y="59.0" width="76.0" height="24.0" rx="4"/><rect class="mtd-kd-hl" x="133.0" y="71.5" width="52.0" height="24.0" rx="4"/><line class="mtd-s mtd-cp" x1="93.0" y1="71.0" x2="120.6" y2="80.1" style="stroke-width:3.5px"/><polygon class="mtd-f mtd-cp" points="131.0,83.5 118.8,85.3 122.3,74.8"/><text class="mtd-t1" x="53.0" y="170.0" text-anchor="middle" style="font-size:16px;font-weight:600">teacher</text><text class="mtd-t2" x="159.0" y="170.0" text-anchor="middle" style="font-size:16px;font-weight:600">student</text><text class="" x="300.0" y="24.0" text-anchor="middle" style="font-size:18px;font-weight:700">Feature</text><text class="mtd-sub" x="300.0" y="46.0" text-anchor="middle" style="font-size:16px">middle layers</text><rect class="mtd-kd-lt" x="218.0" y="62.0" width="70.0" height="18.0" rx="3"/><rect class="mtd-kd-lt" x="218.0" y="87.0" width="70.0" height="18.0" rx="3"/><rect class="mtd-kd-lt" x="218.0" y="112.0" width="70.0" height="18.0" rx="3"/><rect class="mtd-kd-lt" x="218.0" y="137.0" width="70.0" height="18.0" rx="3"/><rect class="mtd-kd-ls" x="336.0" y="74.5" width="46.0" height="18.0" rx="3"/><rect class="mtd-kd-ls" x="336.0" y="99.5" width="46.0" height="18.0" rx="3"/><rect class="mtd-kd-ls" x="336.0" y="124.5" width="46.0" height="18.0" rx="3"/><rect class="mtd-kd-hl" x="215.0" y="109.0" width="76.0" height="24.0" rx="4"/><rect class="mtd-kd-hl" x="333.0" y="96.5" width="52.0" height="24.0" rx="4"/><line class="mtd-s mtd-cp" x1="293.0" y1="121.0" x2="320.6" y2="111.9" style="stroke-width:3.5px"/><polygon class="mtd-f mtd-cp" points="331.0,108.5 322.3,117.2 318.8,106.7"/><text class="mtd-t1" x="253.0" y="170.0" text-anchor="middle" style="font-size:16px;font-weight:600">teacher</text><text class="mtd-t2" x="359.0" y="170.0" text-anchor="middle" style="font-size:16px;font-weight:600">student</text><text class="" x="100.0" y="214.0" text-anchor="middle" style="font-size:18px;font-weight:700">Relation</text><text class="mtd-sub" x="100.0" y="236.0" text-anchor="middle" style="font-size:16px">which examples are alike</text><polygon class="mtd-kd-tri mtd-kd-teach" points="52.0,268.0 22.0,322.0 86.0,318.0"/><circle class="mtd-dot" cx="52.0" cy="268.0" r="5"/><circle class="mtd-dot" cx="22.0" cy="322.0" r="5"/><circle class="mtd-dot" cx="86.0" cy="318.0" r="5"/><polygon class="mtd-kd-tri mtd-kd-stud" points="152.0,282.2 131.0,320.0 175.8,317.2"/><circle class="mtd-dot" cx="152.0" cy="282.2" r="5"/><circle class="mtd-dot" cx="131.0" cy="320.0" r="5"/><circle class="mtd-dot" cx="175.8" cy="317.2" r="5"/><line class="mtd-s mtd-cp" x1="92.0" y1="302.0" x2="109.0" y2="302.0" style="stroke-width:3.5px"/><polygon class="mtd-f mtd-cp" points="120.0,302.0 109.0,307.5 109.0,296.5"/><text class="mtd-t1" x="52.0" y="360.0" text-anchor="middle" style="font-size:16px;font-weight:600">teacher</text><text class="mtd-t2" x="152.0" y="360.0" text-anchor="middle" style="font-size:16px;font-weight:600">student</text><text class="" x="300.0" y="214.0" text-anchor="middle" style="font-size:18px;font-weight:700">Self</text><text class="mtd-sub" x="300.0" y="236.0" text-anchor="middle" style="font-size:16px">same-size student</text><rect class="mtd-kd-lt" x="218.0" y="252.0" width="70.0" height="18.0" rx="3"/><rect class="mtd-kd-lt" x="218.0" y="277.0" width="70.0" height="18.0" rx="3"/><rect class="mtd-kd-lt" x="218.0" y="302.0" width="70.0" height="18.0" rx="3"/><rect class="mtd-kd-lt" x="218.0" y="327.0" width="70.0" height="18.0" rx="3"/><rect class="mtd-kd-ls" x="312.0" y="252.0" width="70.0" height="18.0" rx="3"/><rect class="mtd-kd-ls" x="312.0" y="277.0" width="70.0" height="18.0" rx="3"/><rect class="mtd-kd-ls" x="312.0" y="302.0" width="70.0" height="18.0" rx="3"/><rect class="mtd-kd-ls" x="312.0" y="327.0" width="70.0" height="18.0" rx="3"/><rect class="mtd-kd-hl" x="215.0" y="249.0" width="76.0" height="24.0" rx="4"/><rect class="mtd-kd-hl" x="309.0" y="249.0" width="76.0" height="24.0" rx="4"/><line class="mtd-s mtd-cp" x1="293.0" y1="261.0" x2="296.0" y2="261.0" style="stroke-width:3.5px"/><polygon class="mtd-f mtd-cp" points="307.0,261.0 296.0,266.5 296.0,255.5"/><text class="mtd-t1" x="253.0" y="360.0" text-anchor="middle" style="font-size:16px;font-weight:600">teacher</text><text class="mtd-t2" x="347.0" y="360.0" text-anchor="middle" style="font-size:16px;font-weight:600">student</text><line class="mtd-sep" x1="200" y1="6" x2="200" y2="374"/><line class="mtd-sep" x1="4" y1="186" x2="396" y2="186"/><text x="53" y="75.5" text-anchor="middle" style="font-size:15.5px;font-weight:600;fill:#1b4f72">output</text><text x="159" y="88.0" text-anchor="middle" style="font-size:15.5px;font-weight:600;fill:#a04000">output</text><text x="253" y="75.5" text-anchor="middle" style="font-size:15.5px;font-weight:600;fill:#1b4f72">output</text><text x="359" y="88.0" text-anchor="middle" style="font-size:15.5px;font-weight:600;fill:#a04000">output</text><text x="253" y="265.5" text-anchor="middle" style="font-size:15.5px;font-weight:600;fill:#1b4f72">output</text><text x="347" y="265.5" text-anchor="middle" style="font-size:15.5px;font-weight:600;fill:#a04000">output</text></svg><figcaption class="caption"><span class="fignum">Figure 8.</span> Dashed boxes mark what the student copies in each&nbsp;kind.</figcaption></figure>
 
-    <figure id="fig-7" class="figure mtd-fig"><svg class="mtd-svg" viewBox="0 0 400 380" style="max-width:480px" role="img" aria-label="Four kinds of distillation: response-based copies the teacher's final outputs, feature-based copies a middle layer, relation-based copies which examples the teacher sees as alike, and self-distillation uses a student the same size as the teacher"><text class="" x="100.0" y="24.0" text-anchor="middle" style="font-size:18px;font-weight:700">Response</text><text class="mtd-sub" x="100.0" y="46.0" text-anchor="middle" style="font-size:16px">final outputs</text><rect class="mtd-kd-lt" x="18.0" y="62.0" width="70.0" height="18.0" rx="3"/><rect class="mtd-kd-lt" x="18.0" y="87.0" width="70.0" height="18.0" rx="3"/><rect class="mtd-kd-lt" x="18.0" y="112.0" width="70.0" height="18.0" rx="3"/><rect class="mtd-kd-lt" x="18.0" y="137.0" width="70.0" height="18.0" rx="3"/><rect class="mtd-kd-ls" x="136.0" y="74.5" width="46.0" height="18.0" rx="3"/><rect class="mtd-kd-ls" x="136.0" y="99.5" width="46.0" height="18.0" rx="3"/><rect class="mtd-kd-ls" x="136.0" y="124.5" width="46.0" height="18.0" rx="3"/><rect class="mtd-kd-hl" x="15.0" y="59.0" width="76.0" height="24.0" rx="4"/><rect class="mtd-kd-hl" x="133.0" y="71.5" width="52.0" height="24.0" rx="4"/><line class="mtd-s mtd-cp" x1="93.0" y1="71.0" x2="120.6" y2="80.1" style="stroke-width:3.5px"/><polygon class="mtd-f mtd-cp" points="131.0,83.5 118.8,85.3 122.3,74.8"/><text class="mtd-t1" x="53.0" y="170.0" text-anchor="middle" style="font-size:16px;font-weight:600">teacher</text><text class="mtd-t2" x="159.0" y="170.0" text-anchor="middle" style="font-size:16px;font-weight:600">student</text><text class="" x="300.0" y="24.0" text-anchor="middle" style="font-size:18px;font-weight:700">Feature</text><text class="mtd-sub" x="300.0" y="46.0" text-anchor="middle" style="font-size:16px">middle layers</text><rect class="mtd-kd-lt" x="218.0" y="62.0" width="70.0" height="18.0" rx="3"/><rect class="mtd-kd-lt" x="218.0" y="87.0" width="70.0" height="18.0" rx="3"/><rect class="mtd-kd-lt" x="218.0" y="112.0" width="70.0" height="18.0" rx="3"/><rect class="mtd-kd-lt" x="218.0" y="137.0" width="70.0" height="18.0" rx="3"/><rect class="mtd-kd-ls" x="336.0" y="74.5" width="46.0" height="18.0" rx="3"/><rect class="mtd-kd-ls" x="336.0" y="99.5" width="46.0" height="18.0" rx="3"/><rect class="mtd-kd-ls" x="336.0" y="124.5" width="46.0" height="18.0" rx="3"/><rect class="mtd-kd-hl" x="215.0" y="109.0" width="76.0" height="24.0" rx="4"/><rect class="mtd-kd-hl" x="333.0" y="96.5" width="52.0" height="24.0" rx="4"/><line class="mtd-s mtd-cp" x1="293.0" y1="121.0" x2="320.6" y2="111.9" style="stroke-width:3.5px"/><polygon class="mtd-f mtd-cp" points="331.0,108.5 322.3,117.2 318.8,106.7"/><text class="mtd-t1" x="253.0" y="170.0" text-anchor="middle" style="font-size:16px;font-weight:600">teacher</text><text class="mtd-t2" x="359.0" y="170.0" text-anchor="middle" style="font-size:16px;font-weight:600">student</text><text class="" x="100.0" y="214.0" text-anchor="middle" style="font-size:18px;font-weight:700">Relation</text><text class="mtd-sub" x="100.0" y="236.0" text-anchor="middle" style="font-size:16px">which examples are alike</text><polygon class="mtd-kd-tri mtd-kd-teach" points="52.0,268.0 22.0,322.0 86.0,318.0"/><circle class="mtd-dot" cx="52.0" cy="268.0" r="5"/><circle class="mtd-dot" cx="22.0" cy="322.0" r="5"/><circle class="mtd-dot" cx="86.0" cy="318.0" r="5"/><polygon class="mtd-kd-tri mtd-kd-stud" points="152.0,282.2 131.0,320.0 175.8,317.2"/><circle class="mtd-dot" cx="152.0" cy="282.2" r="5"/><circle class="mtd-dot" cx="131.0" cy="320.0" r="5"/><circle class="mtd-dot" cx="175.8" cy="317.2" r="5"/><line class="mtd-s mtd-cp" x1="92.0" y1="302.0" x2="109.0" y2="302.0" style="stroke-width:3.5px"/><polygon class="mtd-f mtd-cp" points="120.0,302.0 109.0,307.5 109.0,296.5"/><text class="mtd-t1" x="52.0" y="360.0" text-anchor="middle" style="font-size:16px;font-weight:600">teacher</text><text class="mtd-t2" x="152.0" y="360.0" text-anchor="middle" style="font-size:16px;font-weight:600">student</text><text class="" x="300.0" y="214.0" text-anchor="middle" style="font-size:18px;font-weight:700">Self</text><text class="mtd-sub" x="300.0" y="236.0" text-anchor="middle" style="font-size:16px">same-size student</text><rect class="mtd-kd-lt" x="218.0" y="252.0" width="70.0" height="18.0" rx="3"/><rect class="mtd-kd-lt" x="218.0" y="277.0" width="70.0" height="18.0" rx="3"/><rect class="mtd-kd-lt" x="218.0" y="302.0" width="70.0" height="18.0" rx="3"/><rect class="mtd-kd-lt" x="218.0" y="327.0" width="70.0" height="18.0" rx="3"/><rect class="mtd-kd-ls" x="312.0" y="252.0" width="70.0" height="18.0" rx="3"/><rect class="mtd-kd-ls" x="312.0" y="277.0" width="70.0" height="18.0" rx="3"/><rect class="mtd-kd-ls" x="312.0" y="302.0" width="70.0" height="18.0" rx="3"/><rect class="mtd-kd-ls" x="312.0" y="327.0" width="70.0" height="18.0" rx="3"/><rect class="mtd-kd-hl" x="215.0" y="249.0" width="76.0" height="24.0" rx="4"/><rect class="mtd-kd-hl" x="309.0" y="249.0" width="76.0" height="24.0" rx="4"/><line class="mtd-s mtd-cp" x1="293.0" y1="261.0" x2="296.0" y2="261.0" style="stroke-width:3.5px"/><polygon class="mtd-f mtd-cp" points="307.0,261.0 296.0,266.5 296.0,255.5"/><text class="mtd-t1" x="253.0" y="360.0" text-anchor="middle" style="font-size:16px;font-weight:600">teacher</text><text class="mtd-t2" x="347.0" y="360.0" text-anchor="middle" style="font-size:16px;font-weight:600">student</text><line class="mtd-sep" x1="200" y1="6" x2="200" y2="374"/><line class="mtd-sep" x1="4" y1="186" x2="396" y2="186"/><text x="53" y="75.5" text-anchor="middle" style="font-size:15.5px;font-weight:600;fill:#1b4f72">output</text><text x="159" y="88.0" text-anchor="middle" style="font-size:15.5px;font-weight:600;fill:#a04000">output</text><text x="253" y="75.5" text-anchor="middle" style="font-size:15.5px;font-weight:600;fill:#1b4f72">output</text><text x="359" y="88.0" text-anchor="middle" style="font-size:15.5px;font-weight:600;fill:#a04000">output</text><text x="253" y="265.5" text-anchor="middle" style="font-size:15.5px;font-weight:600;fill:#1b4f72">output</text><text x="347" y="265.5" text-anchor="middle" style="font-size:15.5px;font-weight:600;fill:#a04000">output</text></svg><figcaption class="caption"><span class="fignum">Figure 8.</span> Dashed boxes mark what the student copies in each kind of distillation.</figcaption></figure>
-
-      <h2 id="in-practice"><span class="secnum">6</span> Distillation in practice</h2>
-   <p>Distillation changes two lines of an ordinary training loop: one extra teacher forward pass per batch, and <code>kd_loss</code> in place of cross-entropy. The <a href="#what-happens-distilling-a-resnet-18-into-a-small-cnn">ResNet-18 loop</a> with the <code>kd_loss</code> function from <a href="#how-it-works-the-distillation-loss">The distillation loss</a> is a complete implementation.</p>
-   <ul>
-     <li>Each step costs one teacher forward pass on top of the student's forward and backward. The teacher runs under <code>torch.no_grad()</code> in eval mode, so it stores no activations for backward and has no optimizer state, but its weights must sit in memory.</li>
-     <li>With no random augmentation the teacher's logits for each image never change, so they can be computed once and saved, which removes the teacher from training altogether.</li>
-     <li>The <a href="https://pytorch.org/tutorials/beginner/knowledge_distillation_tutorial.html">PyTorch knowledge distillation tutorial</a> balances the same two losses, weighting the teacher's soft targets against the true labels, and scales the soft loss by <var>\(T^{2}\)</var>; this page's run sets its own mixing weight on the teacher's soft targets.</li>
-     <li>Forgetting <code>teacher.eval()</code> leaves dropout and batch-norm updates on, so the soft targets drift from step to step.</li>
-     <li><code>F.kl_div</code> expects log-probabilities for the student and plain probabilities for the teacher; swapping them or leaving out <code>reduction="batchmean"</code> gives a wrong scale with no error.</li>
-   </ul>
+      <h2 id="in-practice"><span class="secnum">6</span> Distillation in&nbsp;practice</h2>
+   <p>Distillation changes an ordinary training loop in two places: one extra teacher forward pass per batch, and the mixed loss in place of cross-entropy alone. Each step costs that teacher pass on top of the student's forward and backward passes. The teacher stores no activations for backward and has no optimizer state, but its weights must sit in&nbsp;memory.</p>
+   <p>With no random augmentation, random changes to the training images, the teacher's logits for each image never change, so they can be computed once and saved. That removes the teacher from training&nbsp;altogether.</p>
+   <p>The <a href="https://pytorch.org/tutorials/beginner/knowledge_distillation_tutorial.html">PyTorch knowledge distillation tutorial</a> balances the same two losses and scales the soft loss by <var>\(T^{2}\)</var>, with its own mixing weight on the teacher's soft&nbsp;targets.</p>
+   <p>Forgetting <code>teacher.eval()</code> leaves dropout and batch-norm updates on, so the soft targets drift from step to step. Batch-norm normalizes each layer's outputs using batch statistics, and in train mode it also updates its running&nbsp;averages.</p>
 
    <h2 id="caveats"><span class="secnum">7</span> Pitfalls</h2>
    <ul>
-     <li>
-       Feature matching needs care: normalize the features and pick the layer, because scales differ across architectures.
-     </li>
-     <li>
-       Mind the capacity gap. A student far smaller than the teacher may be unable to mimic it. A "teacher assistant" sized in between, taught by the teacher and then teaching the student, sometimes helps more than distilling directly.
-     </li>
-     <li>
-       Temperature needs tuning. Too low gives hard labels with no dark knowledge; too high and every class looks equally likely. Values between 2 and 5 are the usual starting range.
-     </li>
-     <li>
-       The student inherits the teacher's mistakes. Whatever biases and blind spots the teacher has get baked into the soft targets, so distill from a teacher you trust.
-     </li>
+     <li>Mind the capacity gap, the size difference between teacher and student. A student far smaller than the teacher may be unable to mimic it. A teacher assistant, a model sized in between and taught by the teacher before teaching the student, sometimes helps more than distilling directly, as Mirzadeh et al.&nbsp;showed.</li>
+     <li>Temperature needs tuning. Too low gives hard labels with no dark knowledge; too high and every class looks equally likely. Values between 2 and 5 are the usual starting&nbsp;range.</li>
+     <li>The student inherits the teacher's mistakes. Whatever biases and blind spots the teacher has get baked into the soft targets, so distill from a teacher you&nbsp;trust.</li>
    </ul>
-   <p>A distilled student can then be shrunk further: <a href="prune.html">Pruning</a> removes the weights it barely uses, and quantization stores the rest in fewer bits (<a href="quantization-ptq-qat.html">Post-Training Quantization: Dynamic and Static</a>). The <a href="dino.html">DINO</a> method uses a form of self-distillation without labels, and the KL and cross-entropy terms are the ones in <a href="crossentropy-loss.html">Cross-Entropy Loss</a>.</p>
+   <p>A distilled student can then be shrunk further. <a href="prune.html">Pruning</a> removes the weights it barely uses, and quantization stores the rest in fewer bits, covered in <a href="quantization-ptq-qat.html">Post-Training Quantization: Dynamic and Static</a>. DINO is self-distillation with no labels, covered in <a href="dino.html">DINO: Self-Distillation with No Labels</a>, and the cross-entropy term is taught in <a href="crossentropy-loss.html">Cross-Entropy&nbsp;Loss</a>.</p>
 
 
    <h2 id="references"><span class="secnum">8</span> References</h2>
    <ol class="brefs">
-     <li>Hinton, G., et al. (2015). Distilling the Knowledge in a Neural Network. NIPS Deep Learning Workshop. arXiv:1503.02531.</li>
-     <li>Bucila, C., et al. (2006). Model compression. KDD.</li>
-     <li>Romero, A., et al. (2015). FitNets: Hints for Thin Deep Nets. ICLR. arXiv:1412.6550.</li>
-     <li>Park, W., Kim, D., Lu, Y., Cho, M. (2019). Relational Knowledge Distillation. CVPR. arXiv:1904.05068.</li>
-     <li>Furlanello, T., et al. (2018). Born-Again Neural Networks. ICML. arXiv:1805.04770.</li>
-     <li>Mirzadeh, S. I., et al. (2020). Improved Knowledge Distillation via Teacher Assistant. AAAI. arXiv:1902.03393.</li>
-     <li>Sanh, V., et al. (2019). DistilBERT, a distilled version of BERT: smaller, faster, cheaper and lighter. arXiv:1910.01108.</li>
+     <li>Bucila, C., et al. Model Compression. Conference on Knowledge Discovery and Data Mining (KDD) 2006.</li>
+     <li>Furlanello, T., et al. Born-Again Neural Networks. International Conference on Machine Learning (ICML) 2018.&nbsp;arXiv:1805.04770.</li>
+     <li>Hinton, G., et al. Distilling the Knowledge in a Neural Network. Neural Information Processing Systems (NIPS) Deep Learning Workshop 2015.&nbsp;arXiv:1503.02531.</li>
+     <li>Mirzadeh, S. I., et al. Improved Knowledge Distillation via Teacher Assistant. Conference on Artificial Intelligence (AAAI) 2020.&nbsp;arXiv:1902.03393.</li>
+     <li>Park, W., et al. Relational Knowledge Distillation. Conference on Computer Vision and Pattern Recognition (CVPR) 2019.&nbsp;arXiv:1904.05068.</li>
+     <li>Romero, A., et al. FitNets: Hints for Thin Deep Nets. International Conference on Learning Representations (ICLR) 2015.&nbsp;arXiv:1412.6550.</li>
+     <li>Sanh, V., et al. DistilBERT, a Distilled Version of BERT: Smaller, Faster, Cheaper and Lighter. arXiv preprint 2019.&nbsp;arXiv:1910.01108.</li>
    </ol>
 
             <script>
@@ -1508,6 +1653,24 @@ for epoch in range(NUM_EPOCHS):
     return;
   }
   </script>
+<script>
+/* Code cue: shown only when a listing actually overflows sideways. */
+(function(){
+  function cues(){
+    document.querySelectorAll('pre.cs').forEach(function(pre){
+      var cue=pre.nextElementSibling;
+      var over=pre.scrollWidth>pre.clientWidth+1;
+      if(over&&!(cue&&cue.classList.contains('code-cue'))){
+        cue=document.createElement('p');cue.className='code-cue';
+        cue.textContent='This listing scrolls sideways. Focus it and use the arrow keys.';
+        pre.parentNode.insertBefore(cue,pre.nextSibling);
+      }else if(!over&&cue&&cue.classList.contains('code-cue')){cue.remove();}
+    });
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',cues);else cues();
+  window.addEventListener('load',cues);window.addEventListener('resize',cues);
+})();
+</script>
 <script>
 /* P80 code sections (CODE-SECTIONS.md) */
 (function(){

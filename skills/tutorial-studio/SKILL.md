@@ -15,7 +15,7 @@ Every tutorial's editable source lives in **`tutorials/<category>/<slug>/`**:
 - `scripts/*.js` — standalone interactive tool scripts (`wtStep(ordinal)`)
 - `page.css` — page-specific CSS
 
-**Always edit inside `tutorials/<category>/<slug>/`, then run `build_page.py <slug> --verify`** to inline-compile root `<slug>.html`, refresh `fingerprint` + `contentFingerprint`, and verify every marker in headless Chrome. *(If root `<slug>.html` was edited directly, `build_page.py` refuses to overwrite it until you run `split_page.py <slug> --sync`.)*
+**Always edit inside `tutorials/<category>/<slug>/`, then run `build_page.py <slug> --verify`** locally to compile `<slug>.html`, refresh `fingerprint` + `contentFingerprint`, and verify every marker in headless Chrome. Root tutorial `*.html` files are gitignored build artifacts compiled automatically by `.github/workflows/static.yml` on every push to `main`.
 
 ## Core Commands (run from repo root)
 

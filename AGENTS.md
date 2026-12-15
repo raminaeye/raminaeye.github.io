@@ -10,7 +10,9 @@ There is **one** active skill for this repository:
 3. Follow the numbered steps and run the Python tools in `skills/tutorial-studio/tools/`. **Done means the validator scripts exit 0.**
 
 ## 2. Where Tutorial Source Files Live & The Core Commands
-Every tutorial's editable source lives in **`tutorials/<category>/<slug>/`** (`page.css`, `sections/*.html`, `figures/*.svg`, `scripts/*.js`). **Edit the small files inside `tutorials/<category>/<slug>/`**, then run `build_page.py <slug> --verify` to compile the root `<slug>.html` (keeping live URLs and offline cache intact). If root `<slug>.html` was edited directly, `build_page.py` refuses to overwrite it—run `split_page.py <slug> --sync` first.
+Every tutorial's editable source lives in **`tutorials/<category>/<slug>/`** (`page.css`, `sections/*.html`, `figures/*.svg`, `scripts/*.js`). Root tutorial `<slug>.html` files are **build outputs** compiled automatically by `.github/workflows/static.yml` (`build_page.py --all`) when deploying to GitHub Pages (and gitignored locally so the repo root stays clean).
+
+**Always edit the small files inside `tutorials/<category>/<slug>/`**, then run `build_page.py <slug> --verify` locally to test and refresh fingerprints before pushing.
 
 Run from the repo root:
 

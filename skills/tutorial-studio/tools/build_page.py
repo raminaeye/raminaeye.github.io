@@ -59,15 +59,32 @@ def build_page(repo: str, slug: str, force: bool = False) -> str:
     return new_sha
 
 
+def build_all(repo: str, force: bool = False) -> int:
+    manifests = sorted(glob.glob(os.path.join(repo, "tutorials", "*", "*", "manifest.json")))
+    count = 0
+    for mp in manifests:
+        slug = os.path.basename(os.path.dirname(mp))
+        build_page(repo, slug, force=force)
+        count += 1
+    return count
+
+
 def main():
     ap = argparse.ArgumentParser(description="Compile tutorials/<cat>/<slug>/ into root <slug>.html.")
-    ap.add_argument("slug", help="Tutorial slug")
+    ap.add_argument("slug", nargs="?", default="", help="Tutorial slug (omit when using --all)")
+    ap.add_argument("--all", action="store_true", help="Build all modular tutorials under tutorials/*/*/")
     ap.add_argument("--repo", default=os.getcwd(), help="Repo root")
     ap.add_argument("--force", action="store_true", help="Override .built-sha256 external-edit guard")
     ap.add_argument("--verify", action="store_true", help="Run audit_page, refresh_fingerprint, and Chrome --post check")
     args = ap.parse_args()
 
     repo = os.path.abspath(args.repo)
+    if args.all:
+        n = build_all(repo, force=args.force)
+        print(f"Built {n} tutorials into {repo}")
+        return
+    if not args.slug:
+        ap.error("Provide <slug> or --all")
     slug = args.slug[:-5] if args.slug.endswith(".html") else args.slug
     new_sha = build_page(repo, slug, force=args.force)
     print(f"Built {slug}.html (sha256={new_sha[:12]})")

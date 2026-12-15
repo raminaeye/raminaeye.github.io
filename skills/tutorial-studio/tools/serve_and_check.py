@@ -43,6 +43,15 @@ def _make_handler(directory: str):
 
 def run_wtcheck(repo_root: str, html_file: str, query: str, budget_ms: int = 8000, timeout_s: int = 45) -> dict:
     """Serve repo_root on an ephemeral localhost port, run Chrome --dump-dom with ?query, and parse #wt-check-output."""
+    # Auto-build modular tutorial into repo_root if root <slug>.html is gitignored / not built yet
+    full_html = os.path.join(repo_root, html_file.lstrip("/"))
+    if not os.path.isfile(full_html) and html_file.endswith(".html"):
+        slug = os.path.basename(html_file)[:-5]
+        try:
+            from build_page import build_page
+            build_page(repo_root, slug, force=True)
+        except Exception:
+            pass
     chrome = find_chrome()
     handler = _make_handler(repo_root)
     socketserver.TCPServer.allow_reuse_address = True

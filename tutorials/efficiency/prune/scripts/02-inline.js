@@ -104,7 +104,7 @@
        var setting = Number(slider.value);
        if (mode === 'structured') {
          return 'Structured, setting ' + setting + ' percent, ' + effPct.toFixed(2) +
-           ' percent of the grid cut in whole rows. Accuracy was not measured for structured pruning.';
+           ' percent cut in whole rows. Accuracy was not\u00a0measured.';
        }
        if (MEASURED[setting]) {
          return 'Unstructured, ' + setting + ' percent sparsity. Measured test accuracy ' +

@@ -2709,20 +2709,80 @@
      is var CSS and shadows the global. */
   var READING_TEXT_KINDS = { prose: 1, intuition: 1, subhead: 1, section_title: 1,
     intro: 1, example: 1, step_list: 1, eqwhy: 1 };
+  /* Visible length of a Range: hidden TeX annotation and MathML
+     duplicate the rendered glyphs, so raw Range length refuses
+     ordinary eq-why sentences. Count only text a reader sees. */
+  function visibleRangeLength(range) {
+    var root = range.commonAncestorContainer;
+    if (root.nodeType === 3) root = root.parentNode;
+    if (!root) return range.toString().length;
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    var total = 0, node;
+    while ((node = walker.nextNode())) {
+      if (!range.intersectsNode(node)) continue;
+      var p = node.parentElement;
+      if (p && p.closest && p.closest('script,style,annotation,.katex-mathml')) continue;
+      var start = node === range.startContainer ? range.startOffset : 0;
+      var end = node === range.endContainer ? range.endOffset : node.length;
+      total += Math.max(0, end - start);
+      if (total > 700) return total;
+    }
+    return total;
+  }
+  /* Bounded fallback for a derived sentence unit that merged several
+     sentences (eq-why mathematics blocks): wash only its first
+     sentence, ending at the first visible sentence terminator after
+     a short run, never the whole merged block. Null when no such
+     terminator exists inside the bound. */
+  function boundedReadingRange(range) {
+    if (visibleRangeLength(range) <= 220) return range;
+    var root = range.commonAncestorContainer;
+    if (root.nodeType === 3) root = root.parentNode;
+    if (!root) return null;
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    var seen = 0, node;
+    while ((node = walker.nextNode())) {
+      if (!range.intersectsNode(node)) continue;
+      var p = node.parentElement;
+      if (p && p.closest && p.closest('script,style,annotation,.katex-mathml')) continue;
+      var start = node === range.startContainer ? range.startOffset : 0;
+      var end = node === range.endContainer ? range.endOffset : node.length;
+      for (var i = start; i < end; i++) {
+        seen++;
+        var ch = node.data[i];
+        if (seen >= 40 && (ch === '.' || ch === '!' || ch === '?')) {
+          var out = range.cloneRange();
+          try { out.setEnd(node, i + 1); } catch (e) { return null; }
+          return out;
+        }
+        if (seen > 220) return range;
+      }
+    }
+    return null;
+  }
   function readingRangeForUnit(unit) {
     if (!unit || !unit.el) return null;
-    /* A sentence unit inside a figure is its caption: the marker
-       is on the figure, so the wash clears like a plain figure
-       segment instead of painting the caption label. */
-    if (unit.el.closest && unit.el.closest('figure')) return null;
+    /* A caption sentence clears like a plain figure segment instead
+       of painting the caption label. An eq-card nested inside a
+       figure tool wrapper is not a caption: its eq-what and eq-why
+       sentences wash like any other text. */
+    if (unit.el.closest && unit.el.closest('figcaption,.caption')) return null;
     var anchored = null;
     if (unit.kind === 'sentence' || unit.kind === 'word') anchored = unit.range || null;
     else if (unit.kind === 'punct') anchored = unit.sentenceRange || unit.range || null;
+    else if (unit.kind === 'line' || unit.kind === 'term') {
+      /* Fallback: a prose or intuition segment whose marker sits on
+         one equation line or term washes that whole bounded unit.
+         The term background stays; the wash names the same span. */
+      anchored = document.createRange();
+      try { anchored.selectNodeContents(unit.el); } catch (e) { return null; }
+    }
     if (anchored) {
       /* A wash spanning many sentences points at the wrong text:
          a derived walk over a mixed block can restart at the block
          top. No wash beats a wrong wash. */
-      return anchored.toString().length > 700 ? null : anchored;
+      if (visibleRangeLength(anchored) > 700) return null;
+      return boundedReadingRange(anchored);
     }
     if (!READING_TEXT_KINDS[unit.kind]) return null;
     if (unit.range) return unit.range;

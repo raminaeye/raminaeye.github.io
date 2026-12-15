@@ -3717,16 +3717,33 @@
     scheduleProgScrollClear(gen);
   }
 
+  function visibleAncestorOrSelf(el) {
+    if (!el) return null;
+    if (isVisibleBox(el)) return el;
+    var n = el.parentNode;
+    while (n && n !== document.body && n !== document.documentElement) {
+      if (isVisibleBox(n)) return n;
+      n = n.parentNode;
+    }
+    return el;
+  }
+
   function placeMarker(unit) {
     if (!unit || !unit.el) { clearMarker(); return; }
+    var useRange = unit.range || null;
+    if (useRange) {
+      var rr = useRange.getBoundingClientRect ? useRange.getBoundingClientRect() : null;
+      if (!rr || (rr.width === 0 && rr.height === 0)) useRange = null;
+    }
+    var targetEl = useRange ? unit.el : visibleAncestorOrSelf(unit.el);
     /* A sentence or word anchor marks a Range inside the same
        enclosing element: the marked element does not change, but
        the Range does, so update it before re-positioning. An
        element anchor clears any Range from a previous sentence. */
-    if (state.markedEl === unit.el && state.markerEl) {
-      setReadingRange(readingRangeForUnit(unit));
-      state.markedRange = unit.range || null;
-      state.markedSentenceRange = unit.sentenceRange || null;
+    if (state.markedEl === targetEl && state.markerEl) {
+      setReadingRange(useRange ? readingRangeForUnit(unit) : null);
+      state.markedRange = useRange;
+      state.markedSentenceRange = useRange ? (unit.sentenceRange || null) : null;
       state.markedKind = unit.kind || null;
       state.markedLinesRegion = !!unit.linesRegion;
       positionMarker();
@@ -3739,17 +3756,17 @@
     m.appendChild(svgTriangle());
     document.body.appendChild(m);
     state.markerEl = m;
-    state.markedEl = unit.el;
-    state.markedRange = unit.range || null;
-    state.markedSentenceRange = unit.sentenceRange || null;
+    state.markedEl = targetEl;
+    state.markedRange = useRange;
+    state.markedSentenceRange = useRange ? (unit.sentenceRange || null) : null;
     state.markedKind = unit.kind || null;
     state.markedLinesRegion = !!unit.linesRegion;
-    unit.el.setAttribute('aria-current', 'true');
-    setReadingRange(readingRangeForUnit(unit));
+    targetEl.setAttribute('aria-current', 'true');
+    setReadingRange(useRange ? readingRangeForUnit(unit) : null);
     positionMarker();
     if ('ResizeObserver' in window) {
       state.resizeObs = new ResizeObserver(function () { positionMarker(); });
-      state.resizeObs.observe(unit.el);
+      state.resizeObs.observe(targetEl);
     }
   }
 
@@ -4613,7 +4630,13 @@
          comma's ordinal, so each comma step reads as a new anchor
          and the following scroll pulls the comma into view. */
       var range = sentenceRangeFor(unit.el, pick.sentence, pick.word);
-      if (!range) { wtLogMiss(seg, 'sentence', pick.sentence, 'sentence/word range not found'); return { keep: true }; }
+      if (!range) {
+        if (unit && unit.el && isVisibleBox(unit.el)) {
+          return { unit: unit, idx: idx * 10000 };
+        }
+        wtLogMiss(seg, 'sentence', pick.sentence, 'sentence/word range not found');
+        return { keep: true };
+      }
       if (!pick.word) {
         var punct = punctAnchorFor(seg, sentenceTextMap(unit.el), pick, idx, tIn);
         /* F-1551: the punct step carries the sentence's Range, so the

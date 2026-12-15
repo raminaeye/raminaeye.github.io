@@ -24,3 +24,4 @@ Every tutorial across all categories must follow same exact consistent format as
 Marker moves too fast past the audio. Code highlight is incorrect. Photo dueling-dqn code notes.
 Code notes 1 2 3 do not align with code lines, highlight incorrect.
 Text markers worse with math symbols or special characters in line, marker moves too fast past audio.
+Dueling figure too big messy buttons everywhere, can be horizontal subplot.

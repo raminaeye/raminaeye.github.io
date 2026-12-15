@@ -20,6 +20,10 @@ python3 $T/autofix_page.py <slug> --apply
 
 # 3. Auto-tag markers, compile sidecar with timestamps, and verify EVERY marker in Chrome
 python3 $T/sync_markers.py <slug> [--timings <words.json>] --apply
+
+# 4. Modular editing (split giant HTML into small section/SVG/JS files, then rebuild + verify)
+python3 $T/split_page.py <slug>                  # Byte-exact split -> tutorials/<category>/<slug>/
+python3 $T/build_page.py <slug> --verify         # Inline bundle -> <slug>.html + refresh hash + Chrome check
 ```
 
 ## Routing Table (Read ONLY the files listed for your task)

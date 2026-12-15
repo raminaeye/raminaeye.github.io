@@ -1819,13 +1819,26 @@
     });
   }
 
+  function stripStyleAndScript(html) {
+    return String(html || '')
+      .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, '')
+      .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '')
+      .replace(/<!--[\s\S]*?-->/g, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
   function validateStale(entry) {
     var url = location.pathname;
     return fetchWithRetry(url, { cache: 'no-store' }, STALE_GATE_MS).then(function (res) { return res.text(); }).then(function (text) {
-      return sha256Hex(text);
-    }).then(function (hash) {
-      if (hash !== entry.fingerprint) throw new Error('page fingerprint mismatch');
-      return true;
+      return Promise.all([
+        sha256Hex(text),
+        entry.contentFingerprint ? sha256Hex(stripStyleAndScript(text)) : Promise.resolve(null)
+      ]);
+    }).then(function (hashes) {
+      if (hashes[0] === entry.fingerprint) return true;
+      if (entry.contentFingerprint && hashes[1] === entry.contentFingerprint) return true;
+      throw new Error('page fingerprint mismatch');
     });
   }
 

@@ -23,6 +23,10 @@ python3 $T/autofix_page.py <slug> --apply
 
 # 3. Auto-tag markers, compile sidecar with word timestamps, and verify EVERY marker in headless Chrome
 python3 $T/sync_markers.py <slug> --timings <words.json> --apply
+
+# 4. Split giant HTML into small modular files (sections, SVGs, JS) and rebuild safely
+python3 $T/split_page.py <slug>
+python3 $T/build_page.py <slug> --verify
 ```
 
 ## 3. Non-Negotiable Quality Rules

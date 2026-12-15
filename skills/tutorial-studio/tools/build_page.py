@@ -1,0 +1,83 @@
+#!/usr/bin/env python3
+"""Compile modular tutorials/<category>/<slug>/ back into self-contained root <slug>.html.
+
+Safety features:
+  1. Inlines all CSS, sections, SVGs, and JS so wt-sw.js offline playback works with 0 extra fetches.
+  2. Checks .built-sha256 guard: refuses to overwrite <slug>.html if modified externally since last build
+     (prevents clobbering edits made by another agent; pass --force to override or run split_page.py --sync).
+  3. Optional --verify runs audit_page.py + refresh_fingerprint.py + check_markers.py --post.
+
+Usage:
+  python3 build_page.py <slug> [--repo <dir>] [--force] [--verify]
+"""
+import argparse
+import glob
+import hashlib
+import json
+import os
+import subprocess
+import sys
+
+TOOLS_DIR = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, TOOLS_DIR)
+from split_page import assemble_from_dir
+
+
+def find_source_dir(repo: str, slug: str) -> str:
+    matches = glob.glob(os.path.join(repo, "tutorials", "*", slug, "manifest.json"))
+    if not matches:
+        raise FileNotFoundError(f"No modular source found at tutorials/*/{slug}/manifest.json. Run split_page.py {slug} first.")
+    return os.path.dirname(matches[0])
+
+
+def build_page(repo: str, slug: str, force: bool = False) -> str:
+    src_dir = find_source_dir(repo, slug)
+    out_path = os.path.join(repo, f"{slug}.html")
+    guard_path = os.path.join(src_dir, ".built-sha256")
+
+    if os.path.isfile(out_path) and os.path.isfile(guard_path) and not force:
+        expected_sha = open(guard_path, encoding="utf-8").read().strip()
+        live_sha = hashlib.sha256(open(out_path, "rb").read()).hexdigest()
+        if live_sha != expected_sha:
+            raise RuntimeError(
+                f"GUARD REFUSED OVERWRITE: {slug}.html was edited externally "
+                f"(live={live_sha[:12]} != last_built={expected_sha[:12]}). "
+                f"Run `split_page.py {slug} --sync` first to pull those changes into tutorials/, or pass --force."
+            )
+
+    html = assemble_from_dir(src_dir)
+    new_sha = hashlib.sha256(html.encode("utf-8")).hexdigest()
+    with open(out_path, "w", encoding="utf-8") as f:
+        f.write(html)
+    with open(guard_path, "w", encoding="utf-8") as f:
+        f.write(new_sha + "\n")
+    mpath = os.path.join(src_dir, "manifest.json")
+    manifest = json.load(open(mpath, encoding="utf-8"))
+    manifest["builtSha256"] = new_sha
+    with open(mpath, "w", encoding="utf-8") as f:
+        json.dump(manifest, f, indent=2)
+    return new_sha
+
+
+def main():
+    ap = argparse.ArgumentParser(description="Compile tutorials/<cat>/<slug>/ into root <slug>.html.")
+    ap.add_argument("slug", help="Tutorial slug")
+    ap.add_argument("--repo", default=os.getcwd(), help="Repo root")
+    ap.add_argument("--force", action="store_true", help="Override .built-sha256 external-edit guard")
+    ap.add_argument("--verify", action="store_true", help="Run audit_page, refresh_fingerprint, and Chrome --post check")
+    args = ap.parse_args()
+
+    repo = os.path.abspath(args.repo)
+    slug = args.slug[:-5] if args.slug.endswith(".html") else args.slug
+    new_sha = build_page(repo, slug, force=args.force)
+    print(f"Built {slug}.html (sha256={new_sha[:12]})")
+
+    if args.verify:
+        subprocess.run([sys.executable, os.path.join(TOOLS_DIR, "audit_page.py"), slug, "--repo", repo], check=False)
+        subprocess.run([sys.executable, os.path.join(TOOLS_DIR, "refresh_fingerprint.py"), slug, "--repo", repo, "--apply"], check=False)
+        res = subprocess.run([sys.executable, os.path.join(TOOLS_DIR, "check_markers.py"), "--post", slug, "--repo", repo])
+        sys.exit(res.returncode)
+
+
+if __name__ == "__main__":
+    main()

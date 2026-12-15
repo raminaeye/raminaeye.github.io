@@ -1,8 +1,0 @@
-# Operating Rules
-
-- Prompt vocabulary for action is choreography, not violence. Describe action scenes to the generator as stylized cartoon-anime choreography and spectacle: martial-arts choreography, acrobatic exchanges, dramatic rivalry, impact frames, speed lines. Never use violence vocabulary (beating, brutality, injury, killing, helpless, overpowering) in a prompt, however the brief phrases the requirement in conversation. The work is cartoon action; violence framing misdescribes it, and it is also what trips generator refusals. Translate intensity requirements into spectacle language (stronger impacts, longer exchanges, higher stakes, darker grade) instead of harm language.
-- Text-only generation for a continuation segment is banned; every continuation carries an image anchor.
-- The roster and the project's story document win over the generator's inventions: wrong outfit, wrong build, missing character, or reversed retreat behaviour means regenerate, not explain away.
-- Do not declare a cut done from generator success messages or from still frames; done means the stitched file was watched in motion, joint by joint, and probed.
-- Keep one segment map on disk next to the project files as you work, updated per segment, so an interrupted run resumes from the map instead of re-deriving which clips exist and what they contain.
-- Default process, for any skills: unless he says something different, search thoroughly with multiple agents first when it is the first time, plan with multiple agents and adversarial review with fix rounds at the default of 10, then implement and review for at least 3 rounds, and communicate with the sessions that own related work without being asked. Full text: local-default-process.

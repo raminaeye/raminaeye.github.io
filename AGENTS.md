@@ -9,24 +9,28 @@ There is **one** active skill for this repository:
 2. Use its **Routing Table** to open **only** the 1 stage card (`skills/tutorial-studio/stages/01..09`) and the contract(s) listed for your task.
 3. Follow the numbered steps and run the Python tools in `skills/tutorial-studio/tools/`. **Done means the validator scripts exit 0.**
 
-## 2. The 3 Commands That Do Most of the Work
+## 2. Where Tutorial Source Files Live & The Core Commands
+Every tutorial's editable source lives in **`tutorials/<category>/<slug>/`** (`page.css`, `sections/*.html`, `figures/*.svg`, `scripts/*.js`). **Edit the small files inside `tutorials/<category>/<slug>/`**, then run `build_page.py <slug> --verify` to compile the root `<slug>.html` (keeping live URLs and offline cache intact). If root `<slug>.html` was edited directly, `build_page.py` refuses to overwrite it—run `split_page.py <slug> --sync` first.
+
 Run from the repo root:
 
 ```bash
 T=skills/tutorial-studio/tools
 
-# 1. Scaffold a new tutorial (0 errors on line 1)
+# 1. Edit modular files in tutorials/<category>/<slug>/, then rebuild + refresh hash + verify in Chrome
+python3 $T/build_page.py <slug> --verify
+
+# 2. If root <slug>.html was edited directly, sync it back into tutorials/<category>/<slug>/ first
+python3 $T/split_page.py <slug> --sync
+
+# 3. Scaffold a new tutorial (0 errors on line 1)
 python3 $T/new_page.py <slug> --title "Tutorial Title"
 
-# 2. Autofix formatting, dark <strong>, Gen-4 .eq-drop, duplicate term keys, and SVG part IDs
+# 4. Autofix formatting, dark <strong>, Gen-4 .eq-drop, duplicate term keys, and SVG part IDs
 python3 $T/autofix_page.py <slug> --apply
 
-# 3. Auto-tag markers, compile sidecar with word timestamps, and verify EVERY marker in headless Chrome
+# 5. Auto-tag markers, compile sidecar with word timestamps, and verify EVERY marker in headless Chrome
 python3 $T/sync_markers.py <slug> --timings <words.json> --apply
-
-# 4. Split giant HTML into small modular files (sections, SVGs, JS) and rebuild safely
-python3 $T/split_page.py <slug>
-python3 $T/build_page.py <slug> --verify
 ```
 
 ## 3. Non-Negotiable Quality Rules

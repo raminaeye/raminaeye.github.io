@@ -5,15 +5,20 @@
 - **Output:** Upgraded `<slug>.html` passing `audit_page.py` with 0 errors.
 
 ## Steps
-1. Preview all mechanical fixes (blue `<strong>`, Gen-4 `.eq-drop`, `<p class="eq-what">`, un-ID'd `<figure>`, duplicate term keys, unlabeled SVG part IDs):
+1. Locate the modular source folder at **`tutorials/<category>/<slug>/`** (`sections/`, `figures/`, `scripts/`, `page.css`). If root `<slug>.html` was edited directly since the last build, sync first:
+   ```bash
+   python3 skills/tutorial-studio/tools/split_page.py <slug> --sync
+   ```
+2. For mechanical fixes across the page (blue `<strong>`, Gen-4 `.eq-drop`, `<p class="eq-what">`, un-ID'd `<figure>`, duplicate term keys, unlabeled SVG part IDs), preview then apply, and re-sync modular files:
    ```bash
    python3 skills/tutorial-studio/tools/autofix_page.py <slug>
-   ```
-2. Apply them in one shot:
-   ```bash
    python3 skills/tutorial-studio/tools/autofix_page.py <slug> --apply
+   python3 skills/tutorial-studio/tools/split_page.py <slug> --sync
    ```
-3. Only fix what `audit_page.py` still flags (typically adding `\htmlData{k=...}` if a card had 0 keys, or adding `demoEl.wtStep(ordinal)` from `components/interactive-tool.html`).
+3. Make any targeted prose, diagram, or `wtStep(ordinal)` edits directly inside the small files in `tutorials/<category>/<slug>/`, then rebuild, refresh fingerprints, and verify in headless Chrome:
+   ```bash
+   python3 skills/tutorial-studio/tools/build_page.py <slug> --verify
+   ```
 4. Re-run `python3 skills/tutorial-studio/tools/audit_page.py <slug>` until it exits 0.
 
 ## Done when

@@ -7,23 +7,35 @@ description: Build, autofix, audit, and narrate interactive tutorials with synch
 
 Single skill for tutorials, audio walkthroughs, and markers. **Run the scripts first—they do the formatting, equation dropdowns, figure IDs, marker tagging, and Chrome verification automatically.**
 
-## The 3 Commands That Do 90% of the Work (run from repo root)
+## Where to Edit Tutorials (All 193 Pages Are Modularized)
+
+Every tutorial's editable source lives in **`tutorials/<category>/<slug>/`**:
+- `sections/*.html` — small section files (edit prose, equations, callouts here)
+- `figures/*.svg` — standalone SVGs (edit diagrams and part `id`s here)
+- `scripts/*.js` — standalone interactive tool scripts (`wtStep(ordinal)`)
+- `page.css` — page-specific CSS
+
+**Always edit inside `tutorials/<category>/<slug>/`, then run `build_page.py <slug> --verify`** to inline-compile root `<slug>.html`, refresh `fingerprint` + `contentFingerprint`, and verify every marker in headless Chrome. *(If root `<slug>.html` was edited directly, `build_page.py` refuses to overwrite it until you run `split_page.py <slug> --sync`.)*
+
+## Core Commands (run from repo root)
 
 ```bash
 T=skills/tutorial-studio/tools
 
-# 1. Start a new tutorial (0 errors on line 1)
+# 1. Rebuild root <slug>.html after editing tutorials/<category>/<slug>/ + refresh hash + Chrome check
+python3 $T/build_page.py <slug> --verify
+
+# 2. Sync root <slug>.html back into tutorials/<category>/<slug>/ if edited externally
+python3 $T/split_page.py <slug> --sync
+
+# 3. Start a new tutorial (0 errors on line 1)
 python3 $T/new_page.py <slug> --title "My Title"
 
-# 2. Autofix formatting, blue <strong>, Gen-4 .eq-drop, duplicate term keys, and SVG part IDs
+# 4. Autofix formatting, blue <strong>, Gen-4 .eq-drop, duplicate term keys, and SVG part IDs
 python3 $T/autofix_page.py <slug> --apply
 
-# 3. Auto-tag markers, compile sidecar with timestamps, and verify EVERY marker in Chrome
+# 5. Auto-tag markers, compile sidecar with timestamps, and verify EVERY marker in Chrome
 python3 $T/sync_markers.py <slug> [--timings <words.json>] --apply
-
-# 4. Modular editing (split giant HTML into small section/SVG/JS files, then rebuild + verify)
-python3 $T/split_page.py <slug>                  # Byte-exact split -> tutorials/<category>/<slug>/
-python3 $T/build_page.py <slug> --verify         # Inline bundle -> <slug>.html + refresh hash + Chrome check
 ```
 
 ## Routing Table (Read ONLY the files listed for your task)

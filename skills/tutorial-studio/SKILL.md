@@ -27,8 +27,8 @@ python3 $T/sync_markers.py <slug> [--timings <words.json>] --apply
 | If the task is… | Read exactly | Done when |
 |---|---|---|
 | Plan a new tutorial | `stages/01-intake-and-plan.md`, `contracts/page-contract.md` | Plan approved |
-| Build a new tutorial page | `stages/02-build-page.md`, `contracts/page-contract.md` | `audit_page.py` exits 0 |
-| Upgrade or fix an existing page | `stages/03-upgrade-legacy-page.md`, `contracts/page-contract.md` | `autofix_page.py` + `audit_page.py` exit 0 |
+| Build a new tutorial page | `stages/02-build-page.md`, `contracts/page-contract.md`, `contracts/diagram-contract.md` | `audit_page.py` exits 0 |
+| Upgrade or fix an existing page | `stages/03-upgrade-legacy-page.md`, `contracts/page-contract.md`, `contracts/diagram-contract.md` | `autofix_page.py` + `audit_page.py` exit 0 |
 | Audit a page | `stages/04-audit-page.md`, `contracts/page-contract.md` | Report written (no edits) |
 | Write or tag a walkthrough transcript | `stages/05-write-transcript.md`, `contracts/narration-contract.md`, `examples/` | `audit_transcript.py` + `check_markers.py --pre` exit 0 |
 | Audit a transcript | `stages/06-audit-transcript.md`, `contracts/narration-contract.md` | Report written (no edits) |

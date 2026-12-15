@@ -30,7 +30,7 @@ Single source of truth for tutorial structure, formatting, equations, figures, a
 - **EQ-2:** Every `.eq-line` sits **inside** a Gen-4 `.eq-drop` (`components/eq-card.html`), minimized by default, with all equation lines visible together (never hidden). Inside `.eq-drop-body`, include three `.eq-why-part` divs: `data-part="intuition"`, `"mathematics"`, `"example"`. During narration, the marker **follows the equation** (`termAnchors`/`lineAnchors`/`.eq-line`), never the notes text below it.
 - **EQ-3:** Use `<div class="eq-what">`, never `<p class="eq-what">`.
 
-## Figures & Interactive Tools (`FIG-*`, `TOOL-*`)
+## Figures & Interactive Tools (`FIG-*`, `TOOL-*`, see also `contracts/diagram-contract.md`)
 - **FIG-1:** Every `<figure>` has a unique `id` and sequential `Figure N` caption.
 - **FIG-2:** Light palette on `#ffffff` (plate `#fbfcfd`, accent `#455CE9`, body `#2c3e50`, small text `#1d4e89`, ≥4.5:1 contrast). Zero label overlap at 1280px and 390px.
 - **FIG-3:** Every `<svg>` figure narrated part-by-part must have unique semantic `id`s on every named part (run `tools/suggest_part_ids.py`).

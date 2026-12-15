@@ -1,0 +1,24 @@
+# Diagram & Interactive Figure Contract (`diagram-contract.md`)
+
+Single source of truth for producing clean, publication-grade, overlap-free diagrams and interactive figures.
+
+## Visual Craft & Clarity (`DIAG-*`)
+- **DIAG-1 (One insight per figure):** Every figure teaches **one** concrete idea. If a figure tries to explain two mechanisms, split it into two focused figures (or a clean compact subplot grid such as `2×2` or `2×3` instead of a tall vertical stack).
+- **DIAG-2 (Design tokens & contrast):** Use the light site palette directly as hex values (never `fill="var(...)"` in SVG attributes):
+  - Outer canvas: `#ffffff`; figure plate: `#fbfcfd` with `#bdc3c7` border
+  - Primary accent: `#455CE9`; secondary dark ink: `#1d4e89`; body text: `#2c3e50` (all text ≥ 4.5:1 contrast)
+  - Running-example entities use the **exact same colors** as prose (e.g. `#1f618d`, `#af601a`, `#5f6b6d`).
+- **DIAG-3 (Zero text overlap at desktop & phone widths):**
+  - Use a clean `viewBox="0 0 600 H"` (or paired wide `600` + narrow `320` for dense diagrams) with `font-size >= 13` so labels remain legible at `390px` phone width.
+  - Keep `>= 12px` padding inside every box, center labels with `text-anchor="middle"` and `dominant-baseline="middle"`, and route arrows (`<path>` + `<marker>`) around boxes so lines never cross through text.
+  - Use hollow rings (`fill="#ffffff"` with colored stroke) for dots plotted on curves so the curve remains visible underneath.
+- **DIAG-4 (Group each visual part with a semantic `<g id="...">`):**
+  - Wrap each conceptual unit (box + label, bar + value, curve + callout, arrow + caption) inside `<g id="fig-<name>-<part>">` so `walkthrough-player.js` centers the marker cleanly on the whole visual part.
+  - Never leave a narrated SVG part at `0×0` size (`display:none` or empty `<path d="">`) at rest.
+- **DIAG-5 (Collapsible `.fig-drop` notes):** Place walkthrough notes under every figure and interactive figure inside `.fig-drop` (`components/figure-svg.html`), minimized at rest. During audio, the marker follows the figure's `<g id="...">` parts (never the notes text).
+- **DIAG-6 (Visual before code & equations):** Show the intuitive diagram *before* the dense equation or Python code that implements it.
+- **DIAG-7 (Interactive figures):**
+  - One live moving plot per tool (never a static slideshow behind Prev/Next); at most 2 controls.
+  - Seeded deterministic RNG (`mulberry32`) so replays and walkthroughs match every time.
+  - Never dim inactive labels below 4.5:1 contrast during Play.
+- **DIAG-8 (Idempotent `wtStep(ordinal)`):** Every interactive `.demo` exposes `demoEl.wtStep = function(ordinal) { ... }` jumping directly to 0-based stage `ordinal` (never `step++`), so continuous playback and seeking both land on the exact frame.

@@ -1,0 +1,25 @@
+# Marker Contract (`marker-contract.md`)
+
+Single source of truth for marker syntax, compiler rules, and player behavior. Enforced by `tools/wt_targets.py`, `tools/check_markers.py`, `tools/build_sidecar.py`, and `walkthrough-player.js`.
+
+## Rules (`MK-*`)
+- **MK-1:** Every equation term has a **unique, namespaced** `\htmlData{k=<card>-<eq>-<term>-<n>}` inside `\htmlClass{eqt}{...}` (run `tools/fix_term_keys.py`).
+- **MK-2:** Never place two tags of the same kind on the same word. Tags appear in reading order.
+- **MK-3:** Every `[[part:ID]]` tag must exist in `targets.json` (dumped by `wt_targets.py`).
+- **MK-4:** Every `[[term:KEY]]` tag must exist in `targets.json`.
+- **MK-5:** Every `[[line:N]]` tag must be a valid 1-based line number for that `.eq-card`.
+- **MK-6:** Every `[[step:N]]` tag must be a valid 0-based ordinal for that `.demo`'s `wtStep(ordinal)`.
+- **MK-7:** Never hand-type anchor timestamps or write per-slug `build-<slug>-sidecar.py` scripts. Always compile with `tools/build_sidecar.py`.
+- **MK-8:** Anchor timestamps are monotonic, ≥ 0.25 s apart, and inside the segment duration.
+- **MK-9:** `sentenceAnchors` are emitted only when transcript sentence count equals the player's `sentenceTextMap` count (fail-closed).
+- **MK-10:** `check_markers.py --post <slug>` must pass with **0 anchor failures and 0 topic failures** in headless Chrome.
+
+## Inline Tag Syntax (stripped automatically before TTS)
+
+| Tag in `spoken` | Compiled sidecar field | Meaning |
+|---|---|---|
+| `[[part:ID]]` | `partAnchors` (string) | Move marker to SVG/DOM `#ID` |
+| `[[step:N]]` | `partAnchors` (number) | Call `demoEl.wtStep(N)` |
+| `[[term:KEY]]` | `termAnchors` | Highlight `.eqt` of `[data-k="KEY"]` + move marker |
+| `[[line:N]]` | `lineAnchors` | Move marker to 1-based `.eq-line` N |
+| `"about": "term:KEY"` (unit field) | `topicAnchor` | Place 16px red ring on Lily's question target |

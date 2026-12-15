@@ -13,6 +13,7 @@ Single source of truth for marker syntax, compiler rules, and player behavior. E
 - **MK-8:** Anchor timestamps are monotonic, ≥ 0.25 s apart, and inside the segment duration.
 - **MK-9:** `sentenceAnchors` are emitted only when transcript sentence count equals the player's `sentenceTextMap` count (fail-closed).
 - **MK-10:** `check_markers.py --post <slug>` must pass with **0 anchor failures and 0 topic failures** in headless Chrome.
+- **MK-11:** For equations (`.eq-drop`), figures (`.fig-drop`), and interactive tools (`.demo` + `.fig-drop`), the marker **ALWAYS follows the equation, figure, or interactive tool**, never the dropdown notes text under it. Narration opens/closes the dropdowns automatically while the marker walks terms, lines, SVG parts, or tool steps.
 
 ## Inline Tag Syntax (stripped automatically before TTS)
 

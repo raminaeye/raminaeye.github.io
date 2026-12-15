@@ -21,11 +21,12 @@ Single source of truth for tutorial HTML, formatting, equations, figures, and to
 
 ## Equation Cards (`EQ-*`)
 - **EQ-1:** Every `.eq-card` has a unique `id`.
-- **EQ-2:** Every `.eq-line` sits **inside** a Gen-4 `.eq-drop` (`components/eq-card.html`), minimized by default, with all equation lines visible together (never hidden). Inside `.eq-drop-body`, include three `.eq-why-part` divs: `data-part="intuition"`, `"mathematics"`, `"example"`.
+- **EQ-2:** Every `.eq-line` sits **inside** a Gen-4 `.eq-drop` (`components/eq-card.html`), minimized by default, with all equation lines visible together (never hidden). Inside `.eq-drop-body`, include three `.eq-why-part` divs: `data-part="intuition"`, `"mathematics"`, `"example"`. During narration, the marker **follows the equation** (`termAnchors`/`lineAnchors`/`.eq-line`), never the notes text below it.
 - **EQ-3:** Use `<div class="eq-what">`, never `<p class="eq-what">`.
 
 ## Figures & Interactive Tools (`FIG-*`, `TOOL-*`)
 - **FIG-1:** Every `<figure>` has a unique `id` and sequential `Figure N` caption.
 - **FIG-2:** Light palette on `#ffffff` (plate `#fbfcfd`, accent `#455CE9`, body `#2c3e50`, small text `#1d4e89`, ≥4.5:1 contrast). Zero label overlap at 1280px and 390px.
 - **FIG-3:** Every `<svg>` figure narrated part-by-part must have unique semantic `id`s on every named part (run `tools/suggest_part_ids.py`).
+- **FIG-4:** Notes under every figure and interactive figure sit inside a collapsible `.fig-drop` (`components/figure-svg.html`, `components/interactive-tool.html`), minimized by default and auto-opened by narration. During narration, the marker **follows the figure/tool** (`partAnchors`/`wtStep`/SVG), never the notes text below it.
 - **TOOL-1:** Every interactive `.demo` exposes an **idempotent** `demoEl.wtStep = function(ordinal) { ... }` (see `components/interactive-tool.html`) and uses a deterministic seeded RNG. One moving plot per tool; at most 2 controls.

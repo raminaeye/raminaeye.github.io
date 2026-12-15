@@ -222,7 +222,7 @@ def auto_tag_script(script: dict, targets: dict, force: bool = False) -> Tuple[d
                             used_wi.add(wi)
                             placements.append((wi, f"[[line:{lno}]]"))
                             stats["lines"] += 1
-            elif kind in ("term", "equation"):
+            elif kind in ("term", "equation", "intuition", "mathematics", "example", "eqwhy"):
                 for tk, tinfo in cinfo.get("terms", {}).items():
                     if line_filter and tinfo.get("line") and tinfo["line"] != line_filter:
                         continue

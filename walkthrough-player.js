@@ -4058,6 +4058,115 @@
     setEqDropOpen(drop, true);
   }
 
+  /* Figure & interactive figure notes dropdowns (.fig-drop):
+     Same open/close + reader-state contract as .eq-drop. */
+  function setFigDropOpen(drop, open) {
+    if (!drop) return;
+    if (open) drop.classList.add('fig-open');
+    else drop.classList.remove('fig-open');
+    var head = drop.querySelector && drop.querySelector('.fig-drop-head');
+    if (head) head.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+
+  function bindFigDropReaderState() {
+    if (state.figDropBound) return;
+    state.figDropBound = true;
+    document.addEventListener('click', function (ev) {
+      var head = ev.target && ev.target.closest ? ev.target.closest('.fig-drop-head') : null;
+      if (!head) return;
+      var drop = head.closest ? head.closest('.fig-drop') : null;
+      if (!drop) return;
+      setTimeout(function () {
+        drop.setAttribute('data-wt-reader', drop.classList.contains('fig-open') ? 'open' : 'closed');
+      }, 0);
+    }, true);
+  }
+
+  function closeAllFigDrops(force) {
+    var open = document.querySelectorAll('.fig-drop.fig-open');
+    for (var i = 0; i < open.length; i++) {
+      if (!force && open[i].getAttribute('data-wt-reader') === 'open') continue;
+      setFigDropOpen(open[i], false);
+      open[i].removeAttribute('data-wt-reader');
+    }
+  }
+
+  function openFigDrop(unit, seg) {
+    bindFigDropReaderState();
+    var container = null;
+    if (unit && unit.el) {
+      var n = unit.el;
+      while (n && !(n.tagName && n.tagName.toLowerCase() === 'figure') && !(n.classList && n.classList.contains('demo'))) {
+        n = n.parentNode;
+      }
+      container = n;
+    }
+    if (!container && seg && (seg.domId || seg.element)) {
+      container = document.getElementById(seg.domId || seg.element);
+    }
+    var drop = (container && container.querySelector) ? container.querySelector('.fig-drop') : null;
+    if (state.playerFigDrop && state.playerFigDrop !== drop) {
+      state.playerFigDrop.removeAttribute('data-wt-reader');
+    }
+    closeAllFigDrops(false);
+    state.playerFigDrop = drop;
+    if (!drop) return;
+    if (drop.getAttribute('data-wt-reader') === 'closed') return;
+    setFigDropOpen(drop, true);
+  }
+
+  function isVisibleBox(el) {
+    if (!el || !el.getBoundingClientRect) return false;
+    var r = el.getBoundingClientRect();
+    return !!(r && (r.width > 0 || r.height > 0));
+  }
+
+  /* Resolve the visible equation .eq-line for an eqwhy notes unit so the marker
+     always follows the equation itself, never the dropdown text under it. */
+  function eqLineForEqWhy(unit, seg) {
+    if (!unit || !unit.el) return null;
+    var sec = seg ? seg.sectionIndex : unit.section;
+    var drop = unit.el.closest ? unit.el.closest('.eq-drop') : null;
+    if (drop) {
+      var lineInDrop = drop.querySelector('.eq-line');
+      if (isVisibleBox(lineInDrop)) return unitForElement(lineInDrop, 'equation', sec, unit.ordinal);
+    }
+    var cardEl = null;
+    if (seg && seg.elementRef && seg.elementRef.card) cardEl = document.getElementById(seg.elementRef.card);
+    if (!cardEl && unit.cardDomId) cardEl = document.getElementById(unit.cardDomId);
+    if (!cardEl && unit.el.closest) cardEl = unit.el.closest('.eq-card');
+    if (cardEl) {
+      var eq = (seg && seg.elementRef && seg.elementRef.equation) || unit.equation;
+      if (eq) {
+        var esc = (window.CSS && CSS.escape) ? CSS.escape(eq) : String(eq).replace(/"/g, '\\"');
+        var byEq = cardEl.querySelector('.eq-line[data-equation="' + esc + '"]');
+        if (isVisibleBox(byEq)) return unitForElement(byEq, 'equation', sec, unit.ordinal);
+      }
+      if (seg && seg.elementRef && typeof seg.elementRef.line !== 'undefined') {
+        var frags = eqLineFragments(cardEl, seg.elementRef.line);
+        if (frags.length && isVisibleBox(frags[0])) return unitForElement(frags[0], 'equation', seg.sectionIndex, seg.elementRef.line);
+      }
+      var allLines = cardEl.querySelectorAll('.eq-line');
+      for (var i = 0; i < allLines.length; i++) {
+        if (isVisibleBox(allLines[i])) return unitForElement(allLines[i], 'equation', sec, unit.ordinal);
+      }
+      if (isVisibleBox(cardEl)) return unitForElement(cardEl, 'equation', sec, unit.ordinal);
+    }
+    return null;
+  }
+
+  /* If a unit points inside .fig-drop-body (notes under a figure/tool),
+     redirect the marker back to the figure's visual (<svg> / .demo / <figure>). */
+  function visualTargetForFigDrop(unit, seg) {
+    if (!unit || !unit.el || !unit.el.closest) return null;
+    var fbody = unit.el.closest('.fig-drop-body');
+    if (!fbody) return null;
+    var container = fbody.closest('figure') || fbody.closest('.demo');
+    if (!container) return null;
+    var vis = container.querySelector('.demo') || container.querySelector('svg') || container;
+    return unitForElement(vis, vis.classList && vis.classList.contains('demo') ? 'tool' : 'figure', seg ? seg.sectionIndex : unit.section, unit.ordinal);
+  }
+
   /* The term being talked about gets a background highlight, never
      an underline: the eqt-active class goes on the closest .eqt
      ancestor of the [data-k] span (the outer span; the [data-k]
@@ -4410,24 +4519,25 @@
   }
 
   function anchorUnitFor(seg, unit, t) {
-    /* F-1325: when the narration reads a text block (an eq-why
-       Intuition, Mathematics or Example block), the marker walks the
-       text sentence by sentence, the way prose segments do. The
-       termAnchors such a segment carries name equation terms the
-       term walk already covered; driving the marker from them sits
-       it on the equation while the text is read. So for a text
-       block the pick ignores termAnchors and uses the sentence
-       anchors; without them the marker falls through to the eq-why
-       div itself, never the equation. Otherwise the old pick order
-       stands, so the term walk still lights each term. */
-    var textBlock = unit && unit.kind === 'eqwhy';
-    var anchors = textBlock ? (seg.sentenceAnchors || seg.partAnchors || seg.lineAnchors) : (seg.termAnchors || seg.sentenceAnchors || seg.partAnchors || seg.lineAnchors);
+    /* Equation notes (eqwhy) and figure/tool notes (.fig-drop-body) ALWAYS
+       keep the marker on the equation or figure/tool itself (via termAnchors,
+       lineAnchors, or partAnchors), never walking the dropdown text below it. */
+    var isEqNotes = unit && unit.kind === 'eqwhy';
+    var isFigNotes = !!(unit && unit.el && unit.el.closest && unit.el.closest('.fig-drop-body'));
+    var anchors = isEqNotes
+      ? ((seg.termAnchors && seg.termAnchors.length) ? seg.termAnchors : (seg.lineAnchors && seg.lineAnchors.length) ? seg.lineAnchors : null)
+      : isFigNotes
+      ? ((seg.partAnchors && seg.partAnchors.length) ? seg.partAnchors : null)
+      : (seg.termAnchors || seg.sentenceAnchors || seg.partAnchors || seg.lineAnchors);
     if (!anchors || !anchors.length) {
-      /* F-1440: a text segment with no sentence anchors still walks
-         sentence by sentence, from sentences derived from its own
-         reading scope, instead of sitting on its first paragraph
-         for the whole segment. Other kinds (figure, term, tool,
-         code) keep returning null here. */
+      if (isEqNotes) {
+        var eqTarget = eqLineForEqWhy(unit, seg);
+        return eqTarget ? { unit: eqTarget, idx: 0 } : null;
+      }
+      if (isFigNotes) {
+        var figTarget = visualTargetForFigDrop(unit, seg);
+        return figTarget ? { unit: figTarget, idx: 0 } : null;
+      }
       if (seg.kind === 'prose' || seg.kind === 'subhead' || seg.kind === 'intuition' || seg.kind === 'intro') return derivedSentenceUnit(seg, unit, t);
       return null;
     }
@@ -4437,14 +4547,18 @@
       if (anchors[i].t <= tIn) { pick = anchors[i]; idx = i; }
       else break;
     }
-    if (!pick) return null;
-    /* F-1325 (continued): the branch dispatch must agree with the
-       anchor pick above. A text-block segment carries termAnchors
-       alongside its sentence anchors, and the old dispatch sent it
-       down the term branch with a sentence pick (pick.term
-       undefined), so the marker never walked. The term branch runs
-       only when the segment does not read a text block. */
-    if (seg.termAnchors && !textBlock) {
+    if (!pick) {
+      if (isEqNotes) {
+        var eqPre = eqLineForEqWhy(unit, seg);
+        return eqPre ? { unit: eqPre, idx: 0 } : null;
+      }
+      if (isFigNotes) {
+        var figPre = visualTargetForFigDrop(unit, seg);
+        return figPre ? { unit: figPre, idx: 0 } : null;
+      }
+      return null;
+    }
+    if (seg.termAnchors && anchors === seg.termAnchors) {
       var cardEl = null;
       if (seg.elementRef && seg.elementRef.card) cardEl = document.getElementById(seg.elementRef.card);
       if (!cardEl && unit && unit.cardDomId) cardEl = document.getElementById(unit.cardDomId);
@@ -4805,6 +4919,15 @@
           }
         }
         if (changed && !topicOnly && !dropFlicker) openEqDrop(unit, seg);
+        if (changed && !topicOnly) openFigDrop(unit, seg);
+        /* Keep marker on the equation or figure/tool (never on dropdown notes text). */
+        if (unit.kind === 'eqwhy') {
+          var eqFallback = eqLineForEqWhy(unit, seg);
+          if (eqFallback) displayUnit = eqFallback;
+        } else if (unit.el && unit.el.closest && unit.el.closest('.fig-drop-body')) {
+          var figFallback = visualTargetForFigDrop(unit, seg);
+          if (figFallback) displayUnit = figFallback;
+        }
         /* A segment carries anchor data only when one of its anchor
            lists is non-empty. An empty list (the questioner word
            anchors were dropped from the sidecar, leaving []) is not
@@ -4852,6 +4975,8 @@
            scope (see derivedSentenceUnit). Topic segments keep the
            topic branch below. */
         var isDerivedText = !hasAnchorData && !seg.topicAnchor &&
+                            unit.kind !== 'eqwhy' &&
+                            !(unit.el && unit.el.closest && unit.el.closest('.fig-drop-body')) &&
                             (seg.kind === 'prose' || seg.kind === 'subhead' || seg.kind === 'intuition' ||
                              seg.kind === 'intro');
         if (hasAnchorData || isDerivedText) {

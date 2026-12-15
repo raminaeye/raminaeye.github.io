@@ -212,7 +212,26 @@ def main():
     tmap = None
     if args.timings:
         raw = json.load(open(args.timings, encoding="utf-8"))
-        tmap = {int(k): v for k, v in raw.items()}
+        if isinstance(raw, dict):
+            tmap = {int(k): v for k, v in raw.items()}
+        elif isinstance(raw, list) and base:
+            # Flat global word-timestamp list (e.g. raw faster-whisper output):
+            # slice automatically into per-segment relative timestamps!
+            tmap = {}
+            for si, bseg in enumerate(base.get("segments", [])):
+                s0 = float(bseg.get("startSeconds", 0.0))
+                s1 = s0 + float(bseg.get("durationSeconds", 0.0))
+                seg_words = []
+                for w in raw:
+                    ws = float(w.get("start", -1))
+                    if s0 - 0.15 <= ws <= s1 + 0.15:
+                        seg_words.append({
+                            "word": w.get("word", ""),
+                            "start": round(max(0.0, ws - s0), 3),
+                            "end": round(max(0.0, float(w.get("end", ws)) - s0), 3),
+                        })
+                if seg_words:
+                    tmap[si] = seg_words
 
     sc = compile_sidecar(repo, slug, script, tmap, base, targets)
     os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)

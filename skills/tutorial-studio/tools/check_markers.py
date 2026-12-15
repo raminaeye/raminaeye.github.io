@@ -34,7 +34,7 @@ def _flatten_units(script: dict):
     return units
 
 
-def check_pre(repo: str, slug: str, script_path: str, targets_path: str) -> int:
+def check_pre(repo: str, slug: str, script_path: str, targets_path: str, script_only: bool = False) -> int:
     html = f"{slug}.html"
     if targets_path and os.path.isfile(targets_path):
         targets = json.load(open(targets_path, encoding="utf-8"))
@@ -46,36 +46,40 @@ def check_pre(repo: str, slug: str, script_path: str, targets_path: str) -> int:
     errors = []
     warnings = []
 
+    if not script_only:
+        for cid, cinfo in targets["cards"].items():
+            if cinfo.get("duplicateTerms"):
+                errors.append(
+                    f"MK-1 {html} card '{cid}' has duplicate data-k keys: {cinfo['duplicateTerms']}. "
+                    f"Fix: run autofix_page.py {html} --apply."
+                )
+            if not cinfo.get("drops"):
+                errors.append(
+                    f"EQ-2 {html} card '{cid}' has 0 .eq-drop dropdowns. "
+                    f"Fix: run autofix_page.py {html} --apply."
+                )
+        for fid, finfo in targets["figures"].items():
+            if not finfo.get("hasId"):
+                errors.append(f"FIG-1 {html} figure '{fid}' has no id attribute. Fix: run autofix_page.py {html} --apply.")
+        for did, dinfo in targets["tools"].items():
+            if not dinfo.get("wtStep"):
+                errors.append(
+                    f"TOOL-1 {html} interactive tool '{did}' does not expose wtStep(ordinal). "
+                    f"Fix: add demoEl.wtStep = function(ordinal) {{ ... }} using components/interactive-tool.html."
+                )
+
     all_terms = {}
     for cid, cinfo in targets["cards"].items():
-        if cinfo.get("duplicateTerms"):
-            errors.append(
-                f"MK-1 {html} card '{cid}' has duplicate data-k keys: {cinfo['duplicateTerms']}. "
-                f"Fix: run fix_term_keys.py {html}."
-            )
-        if not cinfo.get("drops"):
-            errors.append(
-                f"EQ-2 {html} card '{cid}' has 0 .eq-drop dropdowns. "
-                f"Fix: run upgrade_eq_cards.py {html} or copy components/eq-card.html."
-            )
         for tk in cinfo["terms"]:
             all_terms[tk] = cid
 
     all_parts = {}
     for fid, finfo in targets["figures"].items():
-        if not finfo.get("hasId"):
-            errors.append(f"FIG-1 {html} figure '{fid}' has no id attribute. Fix: add a unique id=\"fig-...\" to <figure>.")
         for pid, pinfo in finfo["parts"].items():
             all_parts[pid] = fid
             if pinfo.get("zeroSize"):
                 warnings.append(f"FIG-W {html} figure '{fid}' part '{pid}' has 0x0 size at rest.")
-
     for did, dinfo in targets["tools"].items():
-        if not dinfo.get("wtStep"):
-            errors.append(
-                f"TOOL-1 {html} interactive tool '{did}' does not expose wtStep(ordinal). "
-                f"Fix: add demoEl.wtStep = function(ordinal) {{ ... }} using components/interactive-tool.html."
-            )
         for pid in dinfo.get("parts", {}):
             all_parts[pid] = did
 
@@ -215,13 +219,14 @@ def main():
     ap.add_argument("--script", default="", help="Transcript/script JSON path (for --pre)")
     ap.add_argument("--targets", default="", help="Cached targets JSON path (optional, for --pre)")
     ap.add_argument("--sidecar", default="", help="Override sidecar JSON path (for --post)")
+    ap.add_argument("--script-only", action="store_true", help="Only check transcript/marker tags (skip page-level EQ-2/TOOL-1 errors)")
     args = ap.parse_args()
 
     repo = os.path.abspath(args.repo)
     slug = args.slug[:-5] if args.slug.endswith(".html") else args.slug
     if args.pre:
         sp = args.script or os.path.join(repo, "podcasts", f"{slug}-walkthrough-script.json")
-        sys.exit(check_pre(repo, slug, sp, args.targets))
+        sys.exit(check_pre(repo, slug, sp, args.targets, script_only=args.script_only))
     else:
         sys.exit(check_post(repo, slug, args.sidecar))
 

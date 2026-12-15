@@ -1,11 +1,11 @@
 
-    /* Chain stepper (Figure 3): step the chain one sentence at a time. */
+    /* Chain stepper (Figure 2): step the chain one sentence at a time. */
     (function () {
       var STEPS = [
         {line: 0, key: 'x', lit: 0, ans: false, out: 'The question goes in. Nothing is written yet.'},
-        {line: 1, key: 'c', lit: 1, ans: false, out: 'The first sentence lands. After the gift to her mom, Jane has 10.'},
-        {line: 1, key: 'c', lit: 2, ans: false, out: 'The second sentence lands. After the gift to her dad, she has 7.'},
-        {line: 2, key: 'y', lit: 3, ans: true, out: 'The last sentence lands, and the answer comes with it. Jane has 7.'}
+        {line: 0, key: 'c', lit: 1, ans: false, out: 'The first sentence lands.'},
+        {line: 0, key: 'c', lit: 2, ans: false, out: 'The second sentence lands.'},
+        {line: 0, key: 'y', lit: 3, ans: true, out: 'The answer comes last.'}
       ];
       var cur = 0;
       var prev = document.getElementById('cotPrev');

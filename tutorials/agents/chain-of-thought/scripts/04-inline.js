@@ -18,8 +18,8 @@
         stdBtn.setAttribute('aria-pressed', String(!chain));
         chainBtn.setAttribute('aria-pressed', String(chain));
         out.innerHTML = chain
-          ? 'The examples show the steps, so the model writes steps first.'
-          : 'The examples show answers only, so the model answers only.';
+          ? 'In this example reply, the steps come first.'
+          : 'In this example reply, the answer comes alone.';
       }
       stdBtn.addEventListener('click', function () { setMode(false); });
       chainBtn.addEventListener('click', function () { setMode(true); });

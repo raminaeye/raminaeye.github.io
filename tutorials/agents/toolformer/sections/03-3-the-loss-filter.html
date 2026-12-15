@@ -1,164 +1,144 @@
 <h2 id="filter"><span class="secnum">3</span> The loss filter</h2>
-
-    <p>The filter asks whether the answer made the next tokens easier to predict, using the loss score from the opening section, cross-entropy loss as taught in <a href="crossentropy-loss.html#categorical-ce">Cross-Entropy Loss</a>. A call is kept only when the answer drops that score by enough.</p>
-
-    <h3 id="weighted-loss"><span class="secnum">3.1</span> The loss after a call</h3>
-
-    <p>The loss is measured over the tokens that follow the call. A <strong>prefix</strong> is text placed before the words being scored, here the call with its answer. Tokens right after the call count the most, since those are the tokens the answer helps with. Tokens further out count for less. That is why position and loss are both counted in tokens, the units the model actually predicts.</p>
-
-    <div class="eq-card" id="tfLossEq">
-        <div class="eq-what"><b>Equation 4.</b> The loss after a call is weighted toward the tokens the answer helps most.</div>
-        <div class="eq-drop" id="tfLossEq-the-weighted-loss-after-a-call-drop" data-equation="the-weighted-loss-after-a-call">
-          <button type="button" class="eq-drop-head" aria-expanded="false" aria-controls="tfLossEq-the-weighted-loss-after-a-call-body">The weighted loss after a call</button>
-        <div class="eq-line eq-active" data-eqline="0"><span class="eq-ln">1</span>\(\displaystyle \htmlClass{eqt}{\htmlStyle{color:#2471a3}{L_{i}(\mathbf{z})}} = -\sum_{j=i}^{n} \htmlClass{eqt}{\htmlStyle{color:#0e6b59}{w_{j-i}}} \cdot \log \htmlClass{eqt}{\htmlStyle{color:#2471a3}{p_{M}}}( \htmlClass{eqt}{\htmlStyle{color:#5d6d7e}{x_{j}}} \mid \mathbf{z}, \htmlClass{eqt}{\htmlStyle{color:#5d6d7e}{x_{1:j-1}}} ) \)</div>
-          <div class="eq-drop-body" id="tfLossEq-the-weighted-loss-after-a-call-body">
-        <div class="eq-why-part eq-active" id="tfLossEq-0-intuition" data-eqline="0" data-part="intuition">A call is worth keeping only if the words after it get easier to predict, so the loss looks at exactly those words.</div>
-        <div class="eq-why-part eq-active" id="tfLossEq-0-mathematics" data-eqline="0" data-part="mathematics">\(\htmlStyle{color:#2471a3}{L_{i}(\mathbf{z})}\) is the weighted loss after position \(i\), given the prefix \(\mathbf{z}\). The sum runs over \(j\) from \(i\) to \(n\), one term for each token from the call position to the last passage position \(n\). Each term is that token weight times its penalty. \(x_{1:j-1}\) is the passage before \(j\). The prefix is either a call with its result, a call with an empty result, or nothing at all. \(\htmlStyle{color:#5d6d7e}{x_{j}}\) is the token at \(j\). \(\htmlStyle{color:#2471a3}{p_{M}}\) is the model’s chance for it, and the log turns a small chance into a large penalty, so a token the model barely expected counts heavily against it. \(\htmlStyle{color:#0e6b59}{w_{j-i}}\) is the weight for a token \(j-i\) places after the call. It fades with distance. Read as a whole, the line adds up how surprised the model is by each token after the call, with nearby tokens counting most.</div>
-        <div class="eq-why-part eq-active" id="tfLossEq-0-example" data-eqline="0" data-part="example">The answer is judged on the words after the call, the words it helps write.</div>
-          </div>
-        </div>
-    </div>
-
-
-    <div class="eq-card" id="tfWeightEq">
-        <div class="eq-what"><b>Equation 5.</b> Nearby words carry the most weight, and the weight fades with distance from the call.</div>
-        <div class="eq-drop" id="tfWeightEq-weights-fade-with-distance-drop" data-equation="weights-fade-with-distance">
-          <button type="button" class="eq-drop-head" aria-expanded="false" aria-controls="tfWeightEq-weights-fade-with-distance-body">Weights fade with distance</button>
-        <div class="eq-line eq-active" data-eqline="0"><span class="eq-ln">1</span>\(\displaystyle \htmlClass{eqt}{\htmlStyle{color:#0e6b59}{w_{t}}} = \frac{\htmlClass{eqt}{\htmlStyle{color:#0e6b59}{\tilde{w}_{t}}}}{\sum_{s \in \mathbb{N}} \htmlClass{eqt}{\htmlStyle{color:#0e6b59}{\tilde{w}_{s}}}} \quad \text{with} \quad \htmlClass{eqt}{\htmlStyle{color:#0e6b59}{\tilde{w}_{t}}} = \max(0, 1 - 0.2 \cdot t) \)</div>
-          <div class="eq-drop-body" id="tfWeightEq-weights-fade-with-distance-body">
-        <div class="eq-why-part eq-active" id="tfWeightEq-0-intuition" data-eqline="0" data-part="intuition">Words far from the call say little about whether the answer helped, so their weight fades to nothing.</div>
-        <div class="eq-why-part eq-active" id="tfWeightEq-0-mathematics" data-eqline="0" data-part="mathematics">\(\htmlStyle{color:#0e6b59}{w_{t}}\) is the weight on a token \(t\) places after the call. The first token after the call is \(t = 0\), so its raw weight \(\tilde{w}_{0}\) is 1, the largest. Each step further out drops the raw weight by 0.2. The max with 0 means the raw weight never falls below zero, and it reaches zero at \(t = 5\). In the denominator, the bottom part of the fraction, \(s\) runs over every distance and \(\mathbb{N}\) is the set of distances 0, 1, 2 and onward. That sum adds all the raw weights. Dividing each raw weight by that sum makes the weights shares that add to one. Read as a whole, each weight is its raw weight as a share of all raw weights.</div>
-        <div class="eq-why-part eq-active" id="tfWeightEq-0-example" data-eqline="0" data-part="example">The first token after a call carries the largest share, and a token five places out carries nothing.</div>
-          </div>
-        </div>
-    </div>
-
-    <h3 id="compare"><span class="secnum">3.2</span> The answer has to beat no answer</h3>
-
-    <p>One loss does not decide. The filter compares two losses. One is the loss with the call and its answer. The other is the better of two losses without the answer. That better loss is the <strong>baseline</strong>, the fair loss to beat, taken from no call at all or from the call with its answer left out. A call whose question alone helps, because the question restates the fact, should not get credit for the answer.</p>
-
-    <div class="eq-card" id="tfCompareEq">
-        <div class="eq-what"><b>Equation 6.</b> A call is kept only when its answer beats the best loss without that answer.</div>
-        <div class="eq-drop" id="tfCompareEq-the-loss-with-the-answer-drop" data-equation="the-loss-with-the-answer">
-          <button type="button" class="eq-drop-head" aria-expanded="false" aria-controls="tfCompareEq-the-loss-with-the-answer-body">The loss with the answer</button>
-        <div class="eq-line eq-active" data-eqline="0"><span class="eq-ln">1</span>\(\displaystyle \htmlClass{eqt}{\htmlStyle{color:#0e6b59}{L_{i}^{+}}} = \htmlClass{eqt}{\htmlStyle{color:#2471a3}{L_{i}}}( \htmlClass{eqt}{\htmlStyle{color:#2471a3}{e(c_{i}, r_{i})}} ) \)</div>
-          <div class="eq-drop-body" id="tfCompareEq-the-loss-with-the-answer-body">
-        <div class="eq-why-part eq-active" id="tfCompareEq-0-intuition" data-eqline="0" data-part="intuition">The loss with the answer should come out lower than the baseline, so this line sets up the side of the comparison the answer has to win.</div>
-        <div class="eq-why-part eq-active" id="tfCompareEq-0-mathematics" data-eqline="0" data-part="mathematics">\(\htmlStyle{color:#0e6b59}{L_{i}^{+}}\) is the weighted loss when the model is given the call and the result as its prefix. \(\htmlStyle{color:#2471a3}{L_{i}}\) is the weighted loss, measured here with the call and its answer in front. A small value means the answer made the next words easy to predict. The prefix inside it is the written call for position \(i\) together with its result, so the model reads the question and the answer before the words being scored. Read as a whole, this line is the loss with the call and its answer in front of the scored words.</div>
-        <div class="eq-why-part eq-active" id="tfCompareEq-0-example" data-eqline="0" data-part="example">With the answer in front, the next words are easier to predict, so this loss is low.</div>
-          </div>
-        </div>
-        <div class="eq-drop" id="tfCompareEq-the-baseline-the-better-loss-without-the-answer-drop" data-equation="the-baseline-the-better-loss-without-the-answer">
-          <button type="button" class="eq-drop-head" aria-expanded="false" aria-controls="tfCompareEq-the-baseline-the-better-loss-without-the-answer-body">The baseline, the better loss without the answer</button>
-        <div class="eq-line eq-active" data-eqline="1"><span class="eq-ln">2</span>\(\displaystyle \htmlClass{eqt}{\htmlStyle{color:#a04000}{L_{i}^{-}}} = \min( \htmlClass{eqt}{\htmlStyle{color:#2471a3}{L_{i}}}( \varepsilon ), \htmlClass{eqt}{\htmlStyle{color:#2471a3}{L_{i}}}( \htmlClass{eqt}{\htmlStyle{color:#2471a3}{e(c_{i}, \varepsilon)}} ) ) \)</div>
-          <div class="eq-drop-body" id="tfCompareEq-the-baseline-the-better-loss-without-the-answer-body">
-        <div class="eq-why-part eq-active" id="tfCompareEq-1-intuition" data-eqline="1" data-part="intuition">A fair baseline is the best the model can do without the answer, so the call has to beat that, not a weak one.</div>
-        <div class="eq-why-part eq-active" id="tfCompareEq-1-mathematics" data-eqline="1" data-part="mathematics">\(\htmlStyle{color:#a04000}{L_{i}^{-}}\) is the smaller of the loss with no call at all and the loss with the call but no result. \(\varepsilon\) is the empty sequence, nothing given. The min reads as the smaller of the two. Both use the weighted loss with a different prefix each time, holding the passage and position fixed so only the answer differs. The second prefix is that same written call with an empty result after the arrow, so the question is present and the answer is not. Read as a whole, this line is the better of the two losses without the answer.</div>
-        <div class="eq-why-part eq-active" id="tfCompareEq-1-example" data-eqline="1" data-part="example">The question alone gets no credit, because the baseline already holds it without the answer.</div>
-          </div>
-        </div>
-        <div class="eq-drop" id="tfCompareEq-the-decision-drop-against-threshold-drop" data-equation="the-decision-drop-against-threshold">
-          <button type="button" class="eq-drop-head" aria-expanded="false" aria-controls="tfCompareEq-the-decision-drop-against-threshold-body">The decision, drop against threshold</button>
-        <div class="eq-line eq-active" data-eqline="2"><span class="eq-ln">3</span>\(\displaystyle \htmlClass{eqt}{\htmlStyle{color:#a04000}{L_{i}^{-}}} - \htmlClass{eqt}{\htmlStyle{color:#0e6b59}{L_{i}^{+}}} \geq \htmlClass{eqt}{\htmlStyle{color:#8e44ad}{\tau_{f}}} \)</div>
-          <div class="eq-drop-body" id="tfCompareEq-the-decision-drop-against-threshold-body">
-        <div class="eq-why-part eq-active" id="tfCompareEq-2-intuition" data-eqline="2" data-part="intuition">Only a call whose answer carries real information is worth keeping, so the decision needs a clear gap, not a tie.</div>
-        <div class="eq-why-part eq-active" id="tfCompareEq-2-mathematics" data-eqline="2" data-part="mathematics">\(\htmlStyle{color:#8e44ad}{\tau_{f}}\) is the filtering threshold, chosen separately for each tool. It is 1.0 for question answering, Wikipedia search and calendar, and 0.5 for calculator and translation, whose calls are rarer. The left side is the drop, the loss without the answer minus the loss with it. A big drop means the next words got much easier once the answer was present. A small drop means the model could already predict the words, and the call is dropped. Read as a whole, measure the loss with the answer, take the better loss without it, and keep the call only when the gap clears the threshold.</div>
-        <div class="eq-why-part eq-active" id="tfCompareEq-2-example" data-eqline="2" data-part="example">The drop from the answer is compared against the threshold for its tool.</div>
-          </div>
-        </div>
-    </div>
-
-    <p>The decision in code is one comparison. The two loss values come from the weighted loss measured with and without the answer.</p>
+<p>The filter asks whether the answer made the next tokens easier to predict, using cross-entropy loss, the penalty for giving the true next token a low chance, as taught in <a href="crossentropy-loss.html#categorical-ce">Cross-Entropy Loss</a>. A call is kept only when the answer drops that score by enough.</p>
+<h3 id="weighted-loss"><span class="secnum">3.1</span> The loss after a call</h3>
+<p>The loss is measured over the tokens that follow the call. A <strong>prefix</strong> is text placed before the words being scored, here the call with its answer. Tokens right after the call count the most, since those are the tokens the answer helps with. Tokens further out count for less. That is why position and loss are both counted in tokens, the units the model actually predicts.</p>
+<div class="eq-card" id="tfLossEq">
+<div class="eq-what"><b>Equation 4.</b> The loss after a call is weighted toward the tokens the answer helps most.</div>
+<div class="eq-drop" data-equation="the-weighted-loss-after-a-call" id="tfLossEq-the-weighted-loss-after-a-call-drop">
+<button aria-controls="tfLossEq-the-weighted-loss-after-a-call-body" aria-expanded="false" class="eq-drop-head" type="button">The weighted loss after a call</button>
+<div class="eq-line eq-active" data-eqline="0"><span class="eq-ln">1</span>\(\displaystyle \htmlClass{eqt}{\htmlClass{eqt}{\htmlData{k=tfLossEq-t1}{\htmlStyle{color:#2471a3}{L_{i}(\mathbf{z})}}}} = -\sum_{j=i}^{n} \htmlClass{eqt}{\htmlClass{eqt}{\htmlData{k=tfLossEq-t2}{\htmlStyle{color:#0e6b59}{w_{j-i}}}}} \cdot \log \htmlClass{eqt}{\htmlClass{eqt}{\htmlData{k=tfLossEq-t3}{\htmlStyle{color:#2471a3}{p_{M}}}}}( \htmlClass{eqt}{\htmlClass{eqt}{\htmlData{k=tfLossEq-t4}{\htmlStyle{color:#5d6d7e}{x_{j}}}}} \mid \mathbf{z}, \htmlClass{eqt}{\htmlClass{eqt}{\htmlData{k=tfLossEq-t5}{\htmlStyle{color:#5d6d7e}{x_{1:j-1}}}}} ) \)</div>
+<div class="eq-drop-body" id="tfLossEq-the-weighted-loss-after-a-call-body">
+<div class="eq-why-part eq-active" data-eqline="0" data-part="intuition" id="tfLossEq-0-intuition">A call is worth keeping only if the words after it get easier to predict, so the loss looks at exactly those words.</div>
+<div class="eq-why-part eq-active" data-eqline="0" data-part="mathematics" id="tfLossEq-0-mathematics">\(\htmlStyle{color:#2471a3}{L_{i}(\mathbf{z})}\) is the weighted loss after position \(i\), given the prefix \(\mathbf{z}\), the call with its result, with an empty result, or nothing. The sum runs over each token after the call. \(\htmlStyle{color:#5d6d7e}{x_{j}}\) is the token at \(j\), \(\htmlStyle{color:#2471a3}{p_{M}}\) is the model chance for it, and the log turns a small chance into a large penalty. \(\htmlStyle{color:#0e6b59}{w_{j-i}}\) fades with distance, so nearby tokens count most.</div>
+<div class="eq-why-part eq-active" data-eqline="0" data-part="example" id="tfLossEq-0-example">The answer is judged on the words after the call, the words it helps write.</div>
+</div>
+</div>
+</div>
+<div class="eq-card" id="tfWeightEq">
+<div class="eq-what"><b>Equation 5.</b> Nearby words carry the most weight, and the weight fades with distance from the call.</div>
+<div class="eq-drop" data-equation="weights-fade-with-distance" id="tfWeightEq-weights-fade-with-distance-drop">
+<button aria-controls="tfWeightEq-weights-fade-with-distance-body" aria-expanded="false" class="eq-drop-head" type="button">Weights fade with distance</button>
+<div class="eq-line eq-active" data-eqline="0"><span class="eq-ln">1</span>\(\displaystyle \htmlClass{eqt}{\htmlClass{eqt}{\htmlData{k=tfWeightEq-t1}{\htmlStyle{color:#0e6b59}{w_{t}}}}} = \frac{\htmlClass{eqt}{\htmlClass{eqt}{\htmlData{k=tfWeightEq-t2}{\htmlStyle{color:#0e6b59}{\tilde{w}_{t}}}}}}{\sum_{s \in \mathbb{N}} \htmlClass{eqt}{\htmlClass{eqt}{\htmlData{k=tfWeightEq-t3}{\htmlStyle{color:#0e6b59}{\tilde{w}_{s}}}}}} \quad \text{with} \quad \htmlClass{eqt}{\htmlClass{eqt}{\htmlData{k=tfWeightEq-t4}{\htmlStyle{color:#0e6b59}{\tilde{w}_{t}}}}} = \max(0, 1 - 0.2 \cdot t) \)</div>
+<div class="eq-drop-body" id="tfWeightEq-weights-fade-with-distance-body">
+<div class="eq-why-part eq-active" data-eqline="0" data-part="intuition" id="tfWeightEq-0-intuition">Words far from the call say little about whether the answer helped, so their weight fades to nothing.</div>
+<div class="eq-why-part eq-active" data-eqline="0" data-part="mathematics" id="tfWeightEq-0-mathematics">\(\htmlStyle{color:#0e6b59}{w_{t}}\) is the weight on a token \(t\) places after the call. The raw weight starts at 1, drops by 0.2 each step, and reaches zero at \(t = 5\). Dividing by the sum of all raw weights makes the weights shares that add to one.</div>
+<div class="eq-why-part eq-active" data-eqline="0" data-part="example" id="tfWeightEq-0-example">The first token after a call carries the largest share, and a token five places out carries nothing.</div>
+</div>
+</div>
+</div>
+<h3 id="compare"><span class="secnum">3.2</span> The answer has to beat no answer</h3>
+<p>One loss does not decide. The filter compares two losses. One is the loss with the call and its answer. The other is the better of two losses without the answer. That better loss is the <strong>baseline</strong>, the fair loss to beat, taken from no call at all or from the call with its answer left out. A call whose question alone helps, because the question restates the fact, should not get credit for the answer.</p>
+<div class="eq-card" id="tfCompareEq">
+<div class="eq-what"><b>Equation 6.</b> A call is kept only when its answer beats the best loss without that answer.</div>
+<div class="eq-drop" data-equation="the-loss-with-the-answer" id="tfCompareEq-the-loss-with-the-answer-drop">
+<button aria-controls="tfCompareEq-the-loss-with-the-answer-body" aria-expanded="false" class="eq-drop-head" type="button">The loss with the answer</button>
+<div class="eq-line eq-active" data-eqline="0"><span class="eq-ln">1</span>\(\displaystyle \htmlClass{eqt}{\htmlClass{eqt}{\htmlData{k=tfCompareEq-t1}{\htmlStyle{color:#0e6b59}{L_{i}^{+}}}}} = \htmlClass{eqt}{\htmlClass{eqt}{\htmlData{k=tfCompareEq-t2}{\htmlStyle{color:#2471a3}{L_{i}}}}}( \htmlClass{eqt}{\htmlClass{eqt}{\htmlData{k=tfCompareEq-t3}{\htmlStyle{color:#2471a3}{e(c_{i}, r_{i})}}}} ) \)</div>
+<div class="eq-drop-body" id="tfCompareEq-the-loss-with-the-answer-body">
+<div class="eq-why-part eq-active" data-eqline="0" data-part="intuition" id="tfCompareEq-0-intuition">The loss with the answer should come out lower than the baseline, so this line sets up the side of the comparison the answer has to win.</div>
+<div class="eq-why-part eq-active" data-eqline="0" data-part="mathematics" id="tfCompareEq-0-mathematics">\(\htmlStyle{color:#0e6b59}{L_{i}^{+}}\) is the weighted loss when the model is given the call and the result as its prefix. \(\htmlStyle{color:#2471a3}{L_{i}}\) is the weighted loss, measured here with the call and its answer in front. A small value means the answer made the next words easy to predict. The prefix inside it is the written call for position \(i\) together with its result, so the model reads the question and the answer before the words being scored. Read as a whole, this line is the loss with the call and its answer in front of the scored words.</div>
+<div class="eq-why-part eq-active" data-eqline="0" data-part="example" id="tfCompareEq-0-example">With the answer in front, the next words are easier to predict, so this loss is low.</div>
+</div>
+</div>
+<div class="eq-drop" data-equation="the-baseline-the-better-loss-without-the-answer" id="tfCompareEq-the-baseline-the-better-loss-without-the-answer-drop">
+<button aria-controls="tfCompareEq-the-baseline-the-better-loss-without-the-answer-body" aria-expanded="false" class="eq-drop-head" type="button">The baseline, the better loss without the answer</button>
+<div class="eq-line eq-active" data-eqline="1"><span class="eq-ln">2</span>\(\displaystyle \htmlClass{eqt}{\htmlClass{eqt}{\htmlData{k=tfCompareEq-t4}{\htmlStyle{color:#a04000}{L_{i}^{-}}}}} = \min( \htmlClass{eqt}{\htmlClass{eqt}{\htmlData{k=tfCompareEq-t5}{\htmlStyle{color:#2471a3}{L_{i}}}}}( \varepsilon ), \htmlClass{eqt}{\htmlClass{eqt}{\htmlData{k=tfCompareEq-t6}{\htmlStyle{color:#2471a3}{L_{i}}}}}( \htmlClass{eqt}{\htmlClass{eqt}{\htmlData{k=tfCompareEq-t7}{\htmlStyle{color:#2471a3}{e(c_{i}, \varepsilon)}}}} ) ) \)</div>
+<div class="eq-drop-body" id="tfCompareEq-the-baseline-the-better-loss-without-the-answer-body">
+<div class="eq-why-part eq-active" data-eqline="1" data-part="intuition" id="tfCompareEq-1-intuition">A fair baseline is the best the model can do without the answer, so the call has to beat that, not a weak one.</div>
+<div class="eq-why-part eq-active" data-eqline="1" data-part="mathematics" id="tfCompareEq-1-mathematics">\(\htmlStyle{color:#a04000}{L_{i}^{-}}\) is the smaller of the loss with no call at all and the loss with the call but no result. \(\varepsilon\) is the empty sequence, nothing given. The min reads as the smaller of the two. Both use the weighted loss with a different prefix each time, holding the passage and position fixed so only the answer differs. The second prefix is that same written call with an empty result after the arrow, so the question is present and the answer is not. Read as a whole, this line is the better of the two losses without the answer.</div>
+<div class="eq-why-part eq-active" data-eqline="1" data-part="example" id="tfCompareEq-1-example">The question alone gets no credit, because the baseline already holds it without the answer.</div>
+</div>
+</div>
+<div class="eq-drop" data-equation="the-decision-drop-against-threshold" id="tfCompareEq-the-decision-drop-against-threshold-drop">
+<button aria-controls="tfCompareEq-the-decision-drop-against-threshold-body" aria-expanded="false" class="eq-drop-head" type="button">The decision, drop against threshold</button>
+<div class="eq-line eq-active" data-eqline="2"><span class="eq-ln">3</span>\(\displaystyle \htmlClass{eqt}{\htmlClass{eqt}{\htmlData{k=tfCompareEq-t8}{\htmlStyle{color:#a04000}{L_{i}^{-}}}}} - \htmlClass{eqt}{\htmlClass{eqt}{\htmlData{k=tfCompareEq-t9}{\htmlStyle{color:#0e6b59}{L_{i}^{+}}}}} \geq \htmlClass{eqt}{\htmlClass{eqt}{\htmlData{k=tfCompareEq-t10}{\htmlStyle{color:#8e44ad}{\tau_{f}}}}} \)</div>
+<div class="eq-drop-body" id="tfCompareEq-the-decision-drop-against-threshold-body">
+<div class="eq-why-part eq-active" data-eqline="2" data-part="intuition" id="tfCompareEq-2-intuition">A call is kept when its drop reaches the threshold. An exact tie is kept.</div>
+<div class="eq-why-part eq-active" data-eqline="2" data-part="mathematics" id="tfCompareEq-2-mathematics">\(\htmlStyle{color:#8e44ad}{\tau_{f}}\) is the filtering threshold, chosen separately for each tool. It is 1.0 for question answering, Wikipedia search and calendar, and 0.5 for calculator and translation, whose calls are rarer. The left side is the drop, the loss without the answer minus the loss with it. At a threshold of zero, every proposed call is kept, even one whose drop is zero. Read as a whole, keep the call when the drop is at least the threshold.</div>
+<div class="eq-why-part eq-active" data-eqline="2" data-part="example" id="tfCompareEq-2-example">Reaching the threshold is enough. The drop does not have to pass it.</div>
+</div>
+</div>
+</div>
+<p>The decision in code is one comparison. The two loss values come from the weighted loss measured with and without the answer.</p>
 <pre class="cs" data-cs="1-3"><code class="language-python">def keep(loss_without,
          loss_with, tau):
     drop = (loss_without
             - loss_with)
     return drop &gt;= tau</code></pre>
 <ol class="cs-notes">
-  <li><span class="cs-n">1</span>The drop is the loss without the answer minus the loss with it. The call is kept only when that drop reaches the filtering threshold <var>tau</var> for its tool.</li>
+<li><span class="cs-n">1</span>The drop is the loss without the answer minus the loss with it. The call is kept only when that drop reaches the filtering threshold <var>tau</var> for its tool.</li>
 </ol>
-
-    <p>Raising the threshold keeps fewer calls, only the ones whose answer cuts the loss the most. Lowering it keeps more calls, including weak ones that barely help. The threshold is the one setting that decides how strict the filter is.</p>
-
-    <figure id="fig-3" class="figure tool-fig">
-    <div class="demo" id="tfWalk">
-      <div class="wt-ctl">
-        <button type="button" id="tfPrev" aria-label="Previous step">&larr; Prev</button>
-        <span id="tfCount" aria-live="polite">Step 1 of 5</span>
-        <button type="button" id="tfNext" aria-label="Next step">Next &rarr;</button>
-      </div>
-      <div class="tf-stages" id="tfStages">
-        <span class="tf-stage tf-cur" id="tfStage0">Plain passage</span>
-        <span class="tf-stage eq-dim" id="tfStage1">Propose</span>
-        <span class="tf-stage eq-dim" id="tfStage2">Execute</span>
-        <span class="tf-stage eq-dim" id="tfStage3">Compare</span>
-        <span class="tf-stage eq-dim" id="tfStage4">Keep or drop</span>
-      </div>
-      <div class="tf-passage" id="tfWalkPassage"><p>The Nile has an approximate length of <span id="tfCallSlot"></span> 6,853 kilometers, the White Nile being its main source.</p></div>
-      <div class="tf-bars tf-hide" id="tfWalkBars">
-        <div class="tf-bar-row"><span class="tf-bar-lab">Without the call</span><div class="tf-track"><div class="tf-fill tf-fill-off" style="width:82%"></div></div></div>
-        <div class="tf-bar-row"><span class="tf-bar-lab">With the call and its answer</span><div class="tf-track"><div class="tf-fill tf-fill-on" style="width:34%"></div></div></div>
-      </div>
-      <p class="tf-verdict eq-dim" id="tfWalkVerdict">Step through propose, execute, compare, then keep or drop.</p>
-      <p class="wt-out" id="tfOut" aria-live="polite"></p>
-    </div>
-      <figcaption class="caption"><span class="fignum">Figure 3.</span> One passage through the pipeline, stage names on screen, ring on the step just run.</figcaption>
-    </figure>
-    <div class="fig-drop" id="fig-3-drop"><button type="button" class="fig-drop-head" aria-expanded="false" aria-controls="fig-3-drop-body">What Figure 3 shows</button><div class="fig-drop-body" id="fig-3-drop-body"><div class="eq-why-part">Step through the stages in order. Each stage adds one fact: a passage, proposed calls, executed answers, the loss comparison, then the keep or drop decision.</div></div></div>
-
-
-    <figure id="fig-4" class="figure tool-fig">
-    <div class="demo" id="tfTool">
-      <p class="tf-tool-lab">Filtering threshold <var style="color:#8e44ad">\(\tau_{f}\)</var> = <span id="tfTauVal">1.0</span></p>
-      <input type="range" id="tfTau" min="0" max="3" step="0.1" value="1" list="tfTauTicks" aria-label="Filtering threshold" aria-valuetext="Threshold 1.0, 3 of 4 calls kept"><datalist id="tfTauTicks"><option value="0"></option><option value="0.5"></option><option value="1"></option><option value="2"></option><option value="3"></option></datalist><div class="tf-ticks" aria-hidden="true"><span style="left:0%">0</span><span style="left:16.7%">0.5</span><span style="left:33.3%">1.0</span><span style="left:66.7%">2.0</span><span style="left:100%">3.0</span></div>
-      <p class="tf-tool-note">Drops are illustrative. Translation and calculator use half the threshold.</p>
-      <p class="tf-tool-lab">Four illustrative candidate calls</p><div class="tf-axis"><span>Loss drop 0</span><span>1.0</span><span>2.0</span><span>3.0</span></div>
-      <div class="tf-calls" id="tfCalls">
-        <div class="tf-call-row" data-drop="2.1" data-factor="1">
-          <div class="tf-call-head"><span class="tf-call-tool">Question answering, drop 2.1</span><span class="tf-call-status kept">Kept</span></div>
-          <p class="tf-call-text">The Nile has an approximate length of 6,853 kilometers. The call asks for the length, and the answer fills the words that follow.</p>
-          <div class="tf-track"><div class="tf-fill tf-fill-on"></div><div class="tf-mark"></div></div>
-        </div>
-        <div class="tf-call-row" data-drop="1.4" data-factor="1">
-          <div class="tf-call-head"><span class="tf-call-tool">Calendar, drop 1.4</span><span class="tf-call-status kept">Kept</span></div>
-          <p class="tf-call-text">The shop will be open on Friday, three days from today. The calendar call supplies the current date, which the following words depend on.</p>
-          <div class="tf-track"><div class="tf-fill tf-fill-on"></div><div class="tf-mark"></div></div>
-        </div>
-        <div class="tf-call-row" data-drop="0.7" data-factor="0.5">
-          <div class="tf-call-head"><span class="tf-call-tool">Translation, drop 0.7</span><span class="tf-call-status kept">Kept</span></div>
-          <p class="tf-call-text">A Portuguese heading reads Os Melhores Escolas em Jersey. In English it means the best schools in Jersey. The translation call renders it, and the following words get a little easier to predict.</p>
-          <div class="tf-track"><div class="tf-fill tf-fill-off"></div><div class="tf-mark"></div></div>
-        </div>
-        <div class="tf-call-row" data-drop="0" data-factor="0.5">
-          <div class="tf-call-head"><span class="tf-call-tool">Calculator, drop 0</span><span class="tf-call-status dropped">Dropped</span></div>
-          <p class="tf-call-text">85 patients (23%) were hospitalized during the study period. The calculator call works out the percentage, but the following words do not need it.</p>
-          <div class="tf-track"><div class="tf-fill tf-fill-off"></div><div class="tf-mark"></div></div>
-        </div>
-      </div>
-      <p class="wt-out" id="tfToolOut" aria-live="polite">3 of 4 calls kept.</p>
-    </div>
-      <figcaption class="caption"><span class="fignum">Figure 4.</span> Bar length is the loss drop. The red mark is the threshold each call has to reach.</figcaption>
-    </figure>
-    <div class="fig-drop" id="fig-4-drop"><button type="button" class="fig-drop-head" aria-expanded="false" aria-controls="fig-4-drop-body">What Figure 4 shows</button><div class="fig-drop-body" id="fig-4-drop-body"><div class="eq-why-part">These drops are illustrative, not measured results. The slider sets the threshold for question answering, Wikipedia search and calendar. Translation and calculator use half that threshold, as in the paper, where the two thresholds are 1.0 and 0.5. At a threshold of zero, a call whose answer cuts nothing is kept, because a drop of zero reaches a threshold of zero. A call whose answer makes the loss worse has a negative drop and is still dropped. Dropped does not mean the answer was wrong. It means the answer barely cut the loss, so the call taught the model too little to keep.</div></div></div>
-
-    <h3 id="write-back"><span class="secnum">3.3</span> Kept calls are written back</h3>
-
-    <p>The pipeline ends by writing the kept calls back into the passage. Only calls that passed the loss filter are written in. A training passage can carry several kept calls, one at each kept position. That is training text, built before training starts. Writing an answer is different, because the model makes at most one call per input.</p>
-
-    <div class="eq-card" id="tfAugEq">
-        <div class="eq-what"><b>Equation 7.</b> Kept calls are written back into the passage to make the training text.</div>
-        <div class="eq-drop" id="tfAugEq-kept-calls-written-back-drop" data-equation="kept-calls-written-back">
-          <button type="button" class="eq-drop-head" aria-expanded="false" aria-controls="tfAugEq-kept-calls-written-back-body">Kept calls written back</button>
-        <div class="eq-line eq-active" data-eqline="0"><span class="eq-ln">1</span>\(\displaystyle \htmlClass{eqt}{\htmlStyle{color:#2471a3}{\mathbf{x}^{*}}} = \htmlClass{eqt}{\htmlStyle{color:#5d6d7e}{x_{1:i-1}}}, \htmlClass{eqt}{\htmlStyle{color:#2471a3}{e(c_{i}, r_{i})}}, \htmlClass{eqt}{\htmlStyle{color:#5d6d7e}{x_{i:n}}} \)</div>
-          <div class="eq-drop-body" id="tfAugEq-kept-calls-written-back-body">
-        <div class="eq-why-part eq-active" id="tfAugEq-0-intuition" data-eqline="0" data-part="intuition">Training text has to carry the calls the model should learn, so the kept calls are written back into the passage.</div>
-        <div class="eq-why-part eq-active" id="tfAugEq-0-mathematics" data-eqline="0" data-part="mathematics">\(\htmlStyle{color:#2471a3}{\mathbf{x}^{*}}\) is the new training text. \(\htmlStyle{color:#5d6d7e}{x_{1:i-1}}\) is everything before position \(i\). \(\htmlStyle{color:#2471a3}{e(c_{i}, r_{i})}\) is the kept call at that position. \(\htmlStyle{color:#5d6d7e}{x_{i:n}}\) is everything from position \(i\) to the end. A passage with several kept calls gets one inserted call at each kept position, and the model fine tunes on this text. Read as a whole, the passage before, the kept call, and the passage after, joined as one training text.</div>
-        <div class="eq-why-part eq-active" id="tfAugEq-0-example" data-eqline="0" data-part="example">The kept call sits between the words before and the words after.</div>
-          </div>
-        </div>
-    </div>
-
-
-
-
-    
+<p>Raising the threshold keeps fewer calls, only the ones whose answer cuts the loss the most. Lowering it keeps more calls, including weak ones that barely help. The threshold is the one setting that decides how strict the filter is.</p>
+<h3 id="filter-walk"><span class="secnum">3.3</span> Walking the filter, then moving the threshold</h3>
+<p>One passage runs through propose, execute, compare, then keep or drop. After it, the threshold itself moves, so the same drops keep or drop different calls.</p>
+<figure class="figure tool-fig" id="fig-3">
+<div class="demo" id="tfWalk">
+<div class="wt-ctl">
+<button aria-label="Previous step" id="tfPrev" type="button">← Prev</button>
+<span aria-live="polite" id="tfCount">Step 1 of 5</span>
+<button aria-label="Next step" id="tfNext" type="button">Next →</button>
+</div>
+<div class="tf-stages" id="tfStages">
+<span class="tf-stage tf-cur" id="tfStage0">Plain passage</span>
+<span class="tf-stage eq-dim" id="tfStage1">Propose</span>
+<span class="tf-stage eq-dim" id="tfStage2">Execute</span>
+<span class="tf-stage eq-dim" id="tfStage3">Compare</span>
+<span class="tf-stage eq-dim" id="tfStage4">Keep or drop</span>
+</div>
+<div class="tf-passage" id="tfWalkPassage"><p>The Nile has an approximate length of <span id="tfCallSlot"></span> 6,853 kilometers, the White Nile being its main source.</p></div>
+<div class="tf-bars tf-hide" id="tfWalkBars">
+<div class="tf-bar-row"><span class="tf-bar-lab">Without the call</span><div class="tf-track"><div class="tf-fill tf-fill-off" style="width:82%"></div></div></div>
+<div class="tf-bar-row"><span class="tf-bar-lab">With the call and its answer</span><div class="tf-track"><div class="tf-fill tf-fill-on" style="width:34%"></div></div></div>
+</div>
+<p class="tf-verdict eq-dim" id="tfWalkVerdict">Step through propose, execute, compare, then keep or drop.</p>
+<p aria-live="polite" class="wt-out" id="tfOut"></p>
+</div>
+<figcaption class="caption"><span class="fignum">Figure 3.</span> One passage through the pipeline, with the current stage outlined.</figcaption>
+</figure>
+<div class="fig-drop" id="fig-3-drop"><button aria-controls="fig-3-drop-body" aria-expanded="false" class="fig-drop-head" type="button">What Figure 3 shows</button><div class="fig-drop-body" id="fig-3-drop-body"><div class="eq-why-part">Each stage adds one fact: a passage, proposed calls, executed answers, the loss comparison, then the keep or drop decision.</div></div></div>
+<figure class="figure tool-fig" id="fig-4">
+<div class="demo" id="tfTool">
+<p class="tf-tool-lab">Filtering threshold <var style="color:#8e44ad">\(\tau_{f}\)</var> = <span id="tfTauVal">1.0</span></p>
+<input aria-label="Filtering threshold" aria-valuetext="Threshold 1.0, 3 of 4 calls kept" id="tfTau" list="tfTauTicks" max="3" min="0" step="0.1" type="range" value="1"/><datalist id="tfTauTicks"><option value="0"></option><option value="0.5"></option><option value="1"></option><option value="1.5"></option><option value="2"></option><option value="3"></option></datalist><div aria-hidden="true" class="tf-ticks"><span style="left:0%">0</span><span style="left:16.7%">0.5</span><span style="left:33.3%">1.0</span><span style="left:50%">1.5</span><span style="left:66.7%">2.0</span><span style="left:100%">3.0</span></div>
+<p class="tf-tool-note">These drops are made up for the tool, not measured results. Translation and calculator use half the shown threshold, so translation with drop 0.7 is kept at threshold 1.0.</p>
+<p class="tf-tool-lab">Four illustrative candidate calls</p><div class="tf-axis"><span>Loss drop 0</span><span>1.0</span><span>1.5</span><span>2.0</span><span>3.0</span></div>
+<div class="tf-calls" id="tfCalls">
+<div class="tf-call-row" data-drop="2.1" data-factor="1">
+<div class="tf-call-head"><span class="tf-call-tool">Question answering, drop 2.1</span><span class="tf-call-status kept">Kept</span></div>
+<p class="tf-call-text">The answer fills the words that follow the call.</p>
+<div class="tf-track"><div class="tf-fill tf-fill-on"></div><div class="tf-mark"></div></div>
+</div>
+<div class="tf-call-row" data-drop="1.4" data-factor="1">
+<div class="tf-call-head"><span class="tf-call-tool">Calendar, drop 1.4</span><span class="tf-call-status kept">Kept</span></div>
+<p class="tf-call-text">The calendar call supplies the current date the following words depend on.</p>
+<div class="tf-track"><div class="tf-fill tf-fill-on"></div><div class="tf-mark"></div></div>
+</div>
+<div class="tf-call-row" data-drop="0.7" data-factor="0.5">
+<div class="tf-call-head"><span class="tf-call-tool">Translation, drop 0.7</span><span class="tf-call-status kept">Kept</span></div>
+<p class="tf-call-text">A Portuguese heading is rendered in English, and the following words get a little easier.</p>
+<div class="tf-track"><div class="tf-fill tf-fill-off"></div><div class="tf-mark"></div></div>
+</div>
+<div class="tf-call-row" data-drop="0" data-factor="0.5">
+<div class="tf-call-head"><span class="tf-call-tool">Calculator, drop 0</span><span class="tf-call-status dropped">Dropped</span></div>
+<p class="tf-call-text">The calculator works out a percentage the following words do not need.</p>
+<div class="tf-track"><div class="tf-fill tf-fill-off"></div><div class="tf-mark"></div></div>
+</div>
+</div>
+<p aria-live="polite" class="wt-out" id="tfToolOut">3 of 4 calls kept.</p>
+</div>
+<figcaption class="caption"><span class="fignum">Figure 4.</span> Bar length is the loss drop. The red mark is the threshold each call has to reach.</figcaption>
+</figure>
+<div class="fig-drop" id="fig-4-drop"><button aria-controls="fig-4-drop-body" aria-expanded="false" class="fig-drop-head" type="button">What Figure 4 shows</button><div class="fig-drop-body" id="fig-4-drop-body"><div class="eq-why-part">The slider sets the threshold for question answering, Wikipedia search and calendar. Translation and calculator use half that threshold. At zero, a drop of zero is kept, because reaching the threshold is enough. A negative drop is still dropped.</div></div></div>
+<h3 id="write-back"><span class="secnum">3.4</span> Kept calls are written back</h3>
+<p>The pipeline ends by writing the kept calls back into the passage. Only calls that passed the loss filter are written in. A training passage can carry several kept calls, one at each kept position. That is training text, built before training starts. Writing an answer is different, because the model makes at most one call per input.</p>
+<div class="eq-card" id="tfAugEq">
+<div class="eq-what"><b>Equation 7.</b> Kept calls are written back into the passage to make the training text.</div>
+<div class="eq-drop" data-equation="kept-calls-written-back" id="tfAugEq-kept-calls-written-back-drop">
+<button aria-controls="tfAugEq-kept-calls-written-back-body" aria-expanded="false" class="eq-drop-head" type="button">Kept calls written back</button>
+<div class="eq-line eq-active" data-eqline="0"><span class="eq-ln">1</span>\(\displaystyle \htmlClass{eqt}{\htmlClass{eqt}{\htmlData{k=tfAugEq-t1}{\htmlStyle{color:#2471a3}{\mathbf{x}^{*}}}}} = \htmlClass{eqt}{\htmlClass{eqt}{\htmlData{k=tfAugEq-t2}{\htmlStyle{color:#5d6d7e}{x_{1:i-1}}}}}, \htmlClass{eqt}{\htmlClass{eqt}{\htmlData{k=tfAugEq-t3}{\htmlStyle{color:#2471a3}{e(c_{i}, r_{i})}}}}, \htmlClass{eqt}{\htmlClass{eqt}{\htmlData{k=tfAugEq-t4}{\htmlStyle{color:#5d6d7e}{x_{i:n}}}}} \)</div>
+<div class="eq-drop-body" id="tfAugEq-kept-calls-written-back-body">
+<div class="eq-why-part eq-active" data-eqline="0" data-part="intuition" id="tfAugEq-0-intuition">Training text has to carry the calls the model should learn, so the kept calls are written back into the passage.</div>
+<div class="eq-why-part eq-active" data-eqline="0" data-part="mathematics" id="tfAugEq-0-mathematics">\(\htmlStyle{color:#2471a3}{\mathbf{x}^{*}}\) is the new training text. \(\htmlStyle{color:#5d6d7e}{x_{1:i-1}}\) is everything before position \(i\). \(\htmlStyle{color:#2471a3}{e(c_{i}, r_{i})}\) is the kept call at that position. \(\htmlStyle{color:#5d6d7e}{x_{i:n}}\) is everything from position \(i\) to the end. A passage with several kept calls gets one inserted call at each kept position, and the model fine tunes on this text. Read as a whole, the passage before, the kept call, and the passage after, joined as one training text.</div>
+<div class="eq-why-part eq-active" data-eqline="0" data-part="example" id="tfAugEq-0-example">The kept call joins the passage at its position.</div>
+</div>
+</div>
+</div>

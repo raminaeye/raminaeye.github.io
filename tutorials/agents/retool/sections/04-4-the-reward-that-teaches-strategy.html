@@ -1,57 +1,47 @@
 <h2 id="reward"><span class="secnum">4</span> The reward that teaches strategy</h2>
-
-    <p>The reward pays only when the final answer lands. The <strong>objective</strong>, the score training pushes up, then pushes up the steps in traces that earn it, including steps that read an error and fix the code.</p>
-
-    <h3 id="reward-design"><span class="secnum">4.1</span> The reward</h3>
-
-    <p>The reward judges only the final answer. A program checks whether the predicted answer matches the known one, and the model earns plus one when it matches and minus one otherwise. Code that runs earns no separate reward. The paper gives the reason plainly. A single outcome reward keeps the design simple and avoids reward hacking, where the model finds a way to earn reward without solving the problem.</p>
-
-    <div class="eq-card" id="eq-rt-reward">
-        <div class="eq-what"><b>Equation 1.</b> The reward is plus one for a correct final answer and minus one otherwise. Code that merely runs earns nothing.</div>
-        <div class="eq-drop" id="eq-rt-reward-plus-one-or-minus-one-drop" data-equation="plus-one-or-minus-one">
-          <button type="button" class="eq-drop-head" aria-expanded="false" aria-controls="eq-rt-reward-plus-one-or-minus-one-body">Plus one or minus one</button>
-        <div class="eq-line eq-active" data-eqline="0">\(\displaystyle \begin{aligned}&amp;\htmlClass{eqt sym-r}{\htmlStyle{color:var(--sym-r)}{R(a, \hat{a})}}=\\&amp;\begin{cases} 1, &amp; \\ &amp; \text{is\_equivalent}(a, \hat{a}) \\ -1, &amp; \text{otherwise} \end{cases}\end{aligned}\)</div>
-          <div class="eq-drop-body" id="eq-rt-reward-plus-one-or-minus-one-body">
-        <div class="eq-why-part eq-active" id="eq-rt-reward-0-intuition" data-eqline="0" data-part="intuition">Code pays only by changing the final answer, never by running cleanly on its own.</div>
-        <div class="eq-why-part eq-active" id="eq-rt-reward-0-mathematics" data-eqline="0" data-part="mathematics"><var>\(a\)</var> is the known answer. <var>\(\hat{a}\)</var> is the predicted answer. <var>\(\texttt{is\_equivalent}\)</var> is the program check that the two match in meaning, so the same value written another way still counts. <var>\(R\)</var> is the reward. No term pays for whether the code ran. Read as a whole, the reward is plus one when the predicted answer matches the known one and minus one otherwise, and nothing else is paid.</div>
-        <div class="eq-why-part eq-active" id="eq-rt-reward-0-example" data-eqline="0" data-part="example">A trace that lands the right answer earns plus one, however it got there. A trace that lands a wrong answer earns minus one, however clean its code ran.</div>
-          </div>
-        </div>
-    </div>
-
-    
-
-    <h3 id="objective"><span class="secnum">4.2</span> The objective with code in the loop</h3>
-
-    <p>Proximal Policy Optimization (PPO) makes small, limited updates to the policy, the model&rsquo;s current way of choosing what to write next, so one batch, a group of examples processed together, cannot wreck it. Training pushes up the steps in traces that earn the reward and pushes down the steps in traces that do not. ReTool keeps that objective and adds one change. Every step is judged given the question, the steps before it, and the code results already seen, so the interpreter feedback sits inside the judgment rather than being added afterward. The symbols ahead name that judgment: a ratio comparing the new policy with the old on one step, a credit term saying how much that step should be pushed up or down, and a clip width capping the push. The paper does not state which estimator, which rule for working the credit out from sampled attempts, gives that credit term, so the credit arrives as a given.</p>
-
-    <div class="eq-card" id="eq-rt-ppo">
-        <div class="eq-what"><b>Equation 2.</b> The ratio compares how likely the new policy is to write one step against the old policy, with code results in view.</div>
-        <div class="eq-drop" id="eq-rt-ppo-the-step-ratio-drop" data-equation="the-step-ratio">
-          <button type="button" class="eq-drop-head" aria-expanded="false" aria-controls="eq-rt-ppo-the-step-ratio-body">The step ratio</button>
-        <div class="eq-line eq-active" data-eqline="0">\(\displaystyle \htmlClass{eqt sym-p}{\htmlStyle{color:var(--sym-p)}{r_t}}=\frac{\htmlClass{eqt sym-p}{\htmlStyle{color:var(--sym-p)}{\pi_{\theta}(o_t \mid q, o_{&lt;t}; \mathcal{CI})}}}{\htmlClass{eqt sym-p}{\htmlStyle{color:var(--sym-p)}{\pi_{\theta_{\mathrm{old}}}(o_t \mid q, o_{&lt;t}; \mathcal{CI})}}}\)</div>
-          <div class="eq-drop-body" id="eq-rt-ppo-the-step-ratio-body">
-        <div class="eq-why-part eq-active" id="eq-rt-ppo-0-intuition" data-eqline="0" data-part="intuition">Each step is judged against how likely the old policy was to write it, with the code results already in view.</div>
-        <div class="eq-why-part eq-active" id="eq-rt-ppo-0-mathematics" data-eqline="0" data-part="mathematics"><var>\(r_t\)</var> is the ratio for this step. <var>\(o_t\)</var> is the step being judged, one token the model writes. A code block is many such steps in a row, and interpreter feedback is never a step the model writes. <var>\(q\)</var> is the question. <var>\(o_{&lt;t}\)</var> is everything written before this step. <var>\(\mathcal{CI}\)</var> is the code interpreter feedback so far. <var>\(\theta\)</var>, read theta, is the set of model parameters being trained, the learned numbers that set how the model writes, so <var>\(\pi_{\theta}\)</var> is the policy with those weights, and <var>\(\pi_{\theta_{\mathrm{old}}}\)</var> is the policy with the older parameters that played the rollout, where the rollout is the whole attempt and a step is one token inside it. Read as a whole, the ratio compares how likely the new policy is to write this step against how likely the old one was, on the same step with the same feedback in view.</div>
-        <div class="eq-why-part eq-active" id="eq-rt-ppo-0-example" data-eqline="0" data-part="example">A step that reads an error and rewrites the code is judged given the error message already sitting in the trace.</div>
-          </div>
-        </div>
-        </div>
-    <div class="eq-card" id="eq-rt-objective">
-        <div class="eq-what"><b>Equation 3.</b> The PPO objective averages the clipped push over questions and rollouts, with code feedback in view.</div>
-        <div class="eq-drop" id="eq-rt-objective-the-clipped-objective-drop" data-equation="the-clipped-objective">
-          <button type="button" class="eq-drop-head" aria-expanded="false" aria-controls="eq-rt-objective-the-clipped-objective-body">The clipped objective</button>
-        <div class="eq-line eq-active" data-eqline="1">\(\displaystyle \begin{aligned}&amp;\htmlClass{eqt sym-p}{\htmlStyle{color:var(--sym-p)}{\mathcal{J}_{\mathrm{PPO}}(\theta)}}=\mathbb{E}_{(q,a)\sim\mathcal{D},\,o\sim\pi_{\theta_{\mathrm{old}}}(\cdot\mid q)}\big[\\&amp;\min\big(\htmlClass{eqt sym-p}{\htmlStyle{color:var(--sym-p)}{r_t}}\htmlClass{eqt sym-r}{\htmlStyle{color:var(--sym-r)}{\hat{A}_t}},\\&amp;\operatorname{clip}\big(\htmlClass{eqt sym-p}{\htmlStyle{color:var(--sym-p)}{r_t}}, 1-\varepsilon, 1+\varepsilon\big)\htmlClass{eqt sym-r}{\htmlStyle{color:var(--sym-r)}{\hat{A}_t}}\big)\big]\end{aligned}\)</div>
-          <div class="eq-drop-body" id="eq-rt-objective-the-clipped-objective-body">
-        <div class="eq-why-part eq-active" id="eq-rt-objective-1-intuition" data-eqline="1" data-part="intuition">The update pushes helpful steps up, but only so far. Past the clip edge, a step earns no more push.</div>
-        <div class="eq-why-part eq-active" id="eq-rt-objective-1-mathematics" data-eqline="1" data-part="mathematics"><var>\(\mathcal{J}_{\mathrm{PPO}}(\theta)\)</var> is the objective training pushes up, with <var>\(\theta\)</var> the model parameters. <var>\(\hat{A}_t\)</var> is the <strong>advantage</strong> for step <var>\(t\)</var>, the credit term that says how much this step should be pushed up or down. An <strong>estimator</strong> is the rule used to work out a quantity from sampled attempts. The ReTool paper does not state which estimator gives that credit term. <var>\(\operatorname{clip}\)</var> holds the ratio between two edges set by <var>\(\varepsilon\)</var>, epsilon, the clip width, so a helpful step stops earning more push past the edge. <var>\(\mathbb{E}\)</var>, the expectation, averages over question and known answer pairs drawn from the training set, written with the data distribution mark in its subscript, and over rollouts sampled from the old policy given the question. A rollout is the whole attempt, while <var>\(t\)</var> counts steps inside it. The line is written for one step \(t\) inside a rollout. It shows no sum over steps, so read it as the push for that one step. Read as a whole, the objective averages over questions and rollouts, taking the smaller of the plain push and the clipped push at each step.</div>
-        <div class="eq-why-part eq-active" id="eq-rt-objective-1-example" data-eqline="1" data-part="example">On a trace that fixes its code and lands the right answer, the reward is earned. Its steps, including the rewrite after the error, get pushed up, but only as far as the clip allows.</div>
-          </div>
-        </div>
-    </div>
-
-    <p>One training step runs the think, code, run, read loop over a batch of problems, scores each answer, and updates from the rewards. The function names in the code are stand-ins that name the steps, not calls from a real library. A real training run wires the same steps through its own model, sandbox and PPO implementation. The interpreter output is left out of the loss, the number training pushes down. Tokens in the loss are the ones the model learns from, so masking the feedback means the model never learns to write interpreter output itself.</p>
-
+<p>The reward pays only when the final answer lands. The <strong>objective</strong>, the score training pushes up, then pushes up the steps in traces that earn it, including steps that read an error and fix the code.</p>
+<h3 id="reward-design"><span class="secnum">4.1</span> The reward</h3>
+<p>The reward judges only the final answer. A program checks whether the predicted answer matches the known one, and the model earns plus one when it matches and minus one otherwise. Code that runs earns no separate reward. The paper gives the reason plainly. A single outcome reward keeps the design simple and avoids reward hacking, where the model finds a way to earn reward without solving the problem.</p>
+<div class="eq-card" id="eq-rt-reward">
+<div class="eq-what"><b>Equation 1.</b> The reward is plus one for a correct final answer and minus one otherwise. Code that merely runs earns nothing.</div>
+<div class="eq-drop" data-equation="plus-one-or-minus-one" id="eq-rt-reward-plus-one-or-minus-one-drop">
+<button aria-controls="eq-rt-reward-plus-one-or-minus-one-body" aria-expanded="false" class="eq-drop-head" type="button">Plus one or minus one</button>
+<div class="eq-line eq-active" data-eqline="0">\(\displaystyle \begin{aligned}&amp;\htmlClass{eqt sym-r}{\htmlStyle{color:#a04000}{R(a, \hat{a})}}=\\&amp;\begin{cases} 1, &amp; \text{is\_equivalent}(a, \hat{a}) \\ -1, &amp; \text{otherwise} \end{cases}\end{aligned}\)</div>
+<div class="eq-drop-body" id="eq-rt-reward-plus-one-or-minus-one-body">
+<div class="eq-why-part eq-active" data-eqline="0" data-part="intuition" id="eq-rt-reward-0-intuition">Code pays only by changing the final answer, never by running cleanly on its own.</div>
+<div class="eq-why-part eq-active" data-eqline="0" data-part="mathematics" id="eq-rt-reward-0-mathematics"><var>\(a\)</var> is the known answer. <var>\(\hat{a}\)</var> is the predicted answer. <var>\(\texttt{is\_equivalent}\)</var> is the program check that the two match in meaning, so the same value written another way still counts. <var>\(R\)</var> is the reward. No term pays for whether the code ran. Read as a whole, the reward is plus one when the predicted answer matches the known one and minus one otherwise, and nothing else is paid.</div>
+<div class="eq-why-part eq-active" data-eqline="0" data-part="example" id="eq-rt-reward-0-example">A trace that lands the right answer earns plus one, however it got there. A trace that lands a wrong answer earns minus one, however clean its code ran.</div>
+</div>
+</div>
+</div>
+<h3 id="objective"><span class="secnum">4.2</span> The objective with code in the loop</h3>
+<p>Proximal Policy Optimization (PPO) makes small, limited updates to the policy, the model’s current way of choosing what to write next, so one batch, a group of examples processed together, cannot wreck it. Training pushes up the steps in traces that earn the reward and pushes down the steps in traces that do not. ReTool keeps that objective and adds one change. Every step is judged given the question, the steps before it, and the code results already seen, so the interpreter feedback sits inside the judgment rather than being added afterward. The symbols ahead name that judgment: a ratio comparing the new policy with the old on one step, a credit term saying how much that step should be pushed up or down, and a clip width capping the push. The paper does not state which estimator, which rule for working the credit out from sampled attempts, gives that credit term, so the credit arrives as a given.</p>
+<div class="eq-card" id="eq-rt-ppo">
+<div class="eq-what"><b>Equation 2.</b> The ratio compares how likely the new policy is to write one step against the old policy, with code results in view.</div>
+<div class="eq-drop" data-equation="the-step-ratio" id="eq-rt-ppo-the-step-ratio-drop">
+<button aria-controls="eq-rt-ppo-the-step-ratio-body" aria-expanded="false" class="eq-drop-head" type="button">The step ratio</button>
+<div class="eq-line eq-active" data-eqline="0">\(\displaystyle \htmlClass{eqt sym-p}{\htmlStyle{color:#6c3483}{r_t}}=\frac{\htmlClass{eqt sym-p}{\htmlData{k=eq-rt-ppo-t1}{\htmlStyle{color:#6c3483}{\pi_{\theta}(o_t \mid q, o_{&lt;t}; \mathcal{CI})}}}}{\htmlClass{eqt sym-p}{\htmlData{k=eq-rt-ppo-t2}{\htmlStyle{color:#6c3483}{\pi_{\theta_{\mathrm{old}}}(o_t \mid q, o_{&lt;t}; \mathcal{CI})}}}}\)</div>
+<div class="eq-drop-body" id="eq-rt-ppo-the-step-ratio-body">
+<div class="eq-why-part eq-active" data-eqline="0" data-part="intuition" id="eq-rt-ppo-0-intuition">Each step is judged against how likely the old policy was to write it, with the code results already in view.</div>
+<div class="eq-why-part eq-active" data-eqline="0" data-part="mathematics" id="eq-rt-ppo-0-mathematics">\(r_t\) is the ratio for this step. \(o_t\) is the step being judged, one token the model writes; interpreter feedback is never a step it writes. \(q\) is the question, \(o_{<t and="" before="" being="" bottom="" code="" everything="" far.="" feedback="" is="" model="" new="" of="" older="" one="" parameters="" played="" policy="" read="" rollout.="" set="" so="" step="" that="" the="" theta="" this="" top="" trained="" written="">
+<div class="eq-why-part eq-active" data-eqline="0" data-part="example" id="eq-rt-ppo-0-example">A step that reads an error and rewrites the code is judged given the error message already sitting in the trace.</div>
+</t></div>
+</div>
+</div>
+<div class="eq-card" id="eq-rt-objective">
+<div class="eq-what"><b>Equation 3.</b> The PPO objective averages the clipped push over questions and rollouts, with code feedback in view.</div>
+<div class="eq-drop" data-equation="the-clipped-objective" id="eq-rt-objective-the-clipped-objective-drop">
+<button aria-controls="eq-rt-objective-the-clipped-objective-body" aria-expanded="false" class="eq-drop-head" type="button">The clipped objective</button>
+<div class="eq-line eq-active" data-eqline="1">\(\displaystyle \begin{aligned}&amp;\htmlClass{eqt sym-p}{\htmlStyle{color:#6c3483}{\mathcal{J}_{\mathrm{PPO}}(\theta)}}=\mathbb{E}_{(q,a)\sim\mathcal{D},\,o\sim\pi_{\theta_{\mathrm{old}}}(\cdot\mid q)}\big[\\&amp;\min\big(\htmlClass{eqt sym-p}{\htmlStyle{color:#6c3483}{r_t}}\htmlClass{eqt sym-r}{\htmlStyle{color:#a04000}{\hat{A}_t}},\\&amp;\operatorname{clip}\big(\htmlClass{eqt sym-p}{\htmlStyle{color:#6c3483}{r_t}}, 1-\varepsilon, 1+\varepsilon\big)\htmlClass{eqt sym-r}{\htmlStyle{color:#a04000}{\hat{A}_t}}\big)\big]\end{aligned}\)</div>
+<div class="eq-drop-body" id="eq-rt-objective-the-clipped-objective-body">
+<div class="eq-why-part eq-active" data-eqline="1" data-part="intuition" id="eq-rt-objective-1-intuition">The update pushes helpful steps up, but only so far. Past the clip edge, a step earns no more push.</div>
+<div class="eq-why-part eq-active" data-eqline="1" data-part="mathematics" id="eq-rt-objective-1-mathematics">\(\mathcal{J}_{\mathrm{PPO}}(\theta)\) is the objective training pushes up. \(\hat{A}_t\) is the credit for step \(t\). The paper does not state which estimator, which rule for working credit out from sampled attempts, gives it, so the credit is taken as given and this page cannot show how the reward becomes per-step credit. \(\operatorname{clip}\) holds the ratio between edges set by \(\varepsilon\), epsilon, the clip width. \(\mathbb{E}\) averages over question and answer pairs from the training set, the data set mark in its subscript, and over rollouts from the old policy. The line shows one step; training adds the push over the steps in a trace.</div>
+<div class="eq-why-part eq-active" data-eqline="1" data-part="example" id="eq-rt-objective-1-example">On a trace that fixes its code and lands the right answer, its steps get pushed up, but only as far as the clip allows.</div>
+</div>
+</div>
+</div>
+<h3 id="training-loop"><span class="secnum">4.3</span> One training step in code</h3>
+<p>One training step runs the think, code, run, read loop over a batch of problems, scores each answer, and updates from the rewards. The function names in the code are stand-ins that name the steps, not calls from a real library, and <var>optimizer</var> is the update rule that applies the change. A real training run wires the same steps through its own model, sandbox and PPO implementation. The interpreter output is left out of the loss, the number training pushes down. Tokens in the loss are the ones the model learns from, so masking the feedback means the model never learns to write interpreter output itself.</p>
 <pre class="cs" data-cs="1-14,15-18,20-23"><code class="language-python">traces = []
 for problem, answer in batch:
     trace = problem
@@ -74,11 +64,11 @@ for problem, answer in batch:
 loss = ppo_loss(
     traces,
     mask=feedback_tokens(traces))
-loss.backward()</code></pre>
-    <ol class="cs-notes">
-      <li><span class="cs-n">1</span>Generation pauses at the closing code marker, before the model writes past it. The returned chunk includes that closing marker when the model wrote it, which is what the loop tests for before running the code. Only then does the code go to the sandbox, and its output joins the trace between interpreter markers before the model writes on. The loop is bounded by <var>MAX_BLOCKS</var>, a cap on code blocks per trace, so a trace cannot run code forever. <var>batch</var> holds the training questions with known answers, <var>trace</var> is the rollout so far, and <var>sandbox</var> is the code interpreter. The function names are stand-ins that name the steps.</li>
-      <li><span class="cs-n">2</span>The reward judges only the final answer, plus one when it matches and minus one otherwise. <var>boxed_answer</var> reads the final answer out of its box marker, and <var>matches</var> is the equivalence check the reward uses.</li>
-      <li><span class="cs-n">3</span>The loss learns from the model&rsquo;s own words only, because interpreter output is masked out of it. One backward pass runs over the whole batch of traces. <var>ppo_loss</var> is a stand-in name for the clipped objective with code feedback, and the backward pass works out how each parameter should change to lower the loss.</li>
-    </ol>
-
-    
+loss.backward()
+optimizer.step()  # apply the update
+optimizer.zero_grad()  # clear for the next batch</code></pre>
+<ol class="cs-notes">
+<li><span class="cs-n">1</span>Generation pauses at the closing code marker, before the model writes past it. The returned chunk includes that closing marker when the model wrote it, which is what the loop tests for before running the code. Only then does the code go to the sandbox, and its output joins the trace between interpreter markers before the model writes on. The loop is bounded by <var>MAX_BLOCKS</var>, a cap on code blocks per trace, so a trace cannot run code forever. <var>batch</var> holds the training questions with known answers, <var>trace</var> is the rollout so far, and <var>sandbox</var> is the code interpreter. The function names are stand-ins that name the steps.</li>
+<li><span class="cs-n">2</span>The reward judges only the final answer, plus one when it matches and minus one otherwise. <var>boxed_answer</var> reads the final answer out of its box marker, and <var>matches</var> is the equivalence check the reward uses.</li>
+<li><span class="cs-n">3</span>The loss learns from the model’s own words only, because interpreter output is masked out of it. One backward pass over the whole batch works out how each parameter should change to lower the loss, the optimizer step applies that update, and clearing the gradients readies the next batch. <var>ppo_loss</var> and <var>optimizer</var> are stand-in names.</li>
+</ol>

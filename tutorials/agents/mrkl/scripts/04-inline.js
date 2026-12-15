@@ -3,8 +3,8 @@
     (function () {
       var NOTES = [
         'Digits map straight across because the symbols are already numbers.',
-        'The word three has to become the number 3 before the calculator can use it.',
-        'Lost means subtract, and three balls is the starting count. The story needs that knowledge to become a sum.'
+        'The word nine has to become the number 9 before the calculator can use it.',
+        'Lost means subtract, and nine balls is the starting count. The story needs that knowledge to become a sum.'
       ];
       var cur = 0;
       var out = document.getElementById('mkToolOut');
@@ -17,10 +17,11 @@
           b.setAttribute('aria-pressed', k === cur ? 'true' : 'false');
         });
         groups.forEach(function (g, k) { g.style.display = k === cur ? '' : 'none'; });
+        document.getElementById('mkRestLab').style.display = 'none';
         out.textContent = NOTES[cur];
-        document.getElementById('mkVal0').textContent = '3';
+        document.getElementById('mkVal0').textContent = '9';
         document.getElementById('mkVal1').textContent = 'minus';
-        document.getElementById('mkVal2').textContent = '1';
+        document.getElementById('mkVal2').textContent = '4';
         document.getElementById('mkSameLab').textContent = 'The calculator gets the same three inputs every time.';
       }
       picks.forEach(function (b, k) { b.addEventListener('click', function () { show(k); }); });

@@ -16,8 +16,8 @@
           obs.textContent = 'High Plains refers to one of two distinct land regions';
           out.textContent = 'Same line back. The loop learned nothing new, and the next thought has nothing to work with.';
         } else if (sharp === true) {
-          obs.textContent = 'The High Plains are a subregion of the Great Plains. From east to west, the High Plains rise in elevation from around 1,800 to 7,000 feet (550 to 2,130 meters).';
-          out.textContent = 'The observation names the range. The next thought can finish from here.';
+          obs.textContent = 'The named page opens, and its first lines are about the United States region.';
+          out.textContent = 'That page can answer the question. Step through the trace below to read the line it returns.';
         }
       }
       deadBtn.addEventListener('click', function () { setMode(false); });

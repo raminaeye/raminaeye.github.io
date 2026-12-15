@@ -15,7 +15,6 @@
       var count = document.getElementById('raCount');
       var out = document.getElementById('raOut');
       var rounds = [1, 2, 3, 4, 5].map(function (n) { return document.getElementById('raR' + n); });
-      var card = document.getElementById('raWalkEq');
       function show(i) {
         cur = Math.max(0, Math.min(STEPS.length - 1, i));
         var st = STEPS[cur];
@@ -25,10 +24,6 @@
           r.classList.toggle('eq-hl', lit);
           r.classList.toggle('ra-hide', (k + 1) !== st.round);
           r.classList.toggle('ra-cur', (k + 1) === st.round);
-        });
-        var whys = card.querySelectorAll('.eq-why, .eq-why-part');
-        whys.forEach(function (w) {
-          w.classList.toggle('eq-active', +w.getAttribute('data-eqline') === cur);
         });
         out.textContent = st.out;
         count.textContent = 'Step ' + (cur + 1) + ' of ' + STEPS.length;

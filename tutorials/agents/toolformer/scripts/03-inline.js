@@ -6,9 +6,9 @@
         {out: 'The model proposes a call where the length belongs. No answer yet.'},
         {out: 'The tool runs. The answer, 6,853 km, joins the call.'},
         {out: 'The two losses are compared. With the answer, the next words are easier to predict, so its bar is shorter.'},
-        {out: 'The drop clears the threshold. The call is kept and written into the training text.'}
+        {out: 'The drop reaches the threshold. The call is kept and written into the training text.'}
       ];
-      var CALL_OPEN = '<span class="tf-call">&lt;API&gt; QA(What is the approximate length of the Nile?) &lt;/API&gt;</span>';
+      var CALL_OPEN = '<span class="tf-call">&lt;API&gt; QA(How long is the Nile?) &lt;/API&gt;</span>';
       var CALL_FULL = '<span class="tf-call">&lt;API&gt; QA(How long is the Nile?) &rarr; 6,853 km &lt;/API&gt;</span>';
       var cur = 0;
       var prev = document.getElementById('tfPrev');

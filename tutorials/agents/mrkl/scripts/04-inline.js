@@ -25,5 +25,24 @@
         document.getElementById('mkSameLab').textContent = 'The calculator gets the same three inputs every time.';
       }
       picks.forEach(function (b, k) { b.addEventListener('click', function () { show(k); }); });
+      function rest() {
+        cur = -1;
+        picks.forEach(function (b) {
+          b.classList.remove('mk-pick-cur');
+          b.setAttribute('aria-pressed', 'false');
+        });
+        groups.forEach(function (g) { g.style.display = 'none'; });
+        document.getElementById('mkRestLab').style.display = '';
+        out.textContent = 'The inputs wait for a phrasing.';
+        document.getElementById('mkVal0').textContent = '?';
+        document.getElementById('mkVal1').textContent = '?';
+        document.getElementById('mkVal2').textContent = '?';
+        document.getElementById('mkSameLab').textContent =
+          'Pick a phrasing to see its inputs.';
+      }
+      document.getElementById('mkTool').wtStep = function (n) {
+        if (typeof n !== 'number' || n <= 0) { rest(); return; }
+        show(Math.min(n - 1, 2));
+      };
     })();
     

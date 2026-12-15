@@ -131,7 +131,7 @@
        'Every invented weight gets a magnitude score. The weakest half is outlined for the cut.',
        'The outlined weights are set to zero. The rest is untouched, and accuracy is not measured yet.',
        'Measured after the cut, accuracy has dropped. The survivors lost help they relied on.',
-       'The final layer retrains for 15 epochs. Survivor weights shift, marked grew or shrank, and accuracy is measured at the end.',
+       'The final layer retrains for 15 epochs. An up triangle marks a survivor that grew, a down triangle one that shrank.',
        'The loop closes. Cut weights stay at zero, and the survivors carry the model on their own.'
      ];
      var readouts = [

@@ -77,6 +77,15 @@ def audit_page(repo: str, html_name: str):
             errors.append(
                 f"EQ-2 {html_name}: card '{cid}' wraps .eq-line inside <button class=\"eq-drop-head\"> instead of keeping .eq-line outside the button."
             )
+        bare_heads = [b for b in card.find_all("button", class_="eq-drop-head") if not b.get_text(strip=True)]
+        if len(bare_heads) > 1:
+            errors.append(
+                f"EQ-6 {html_name}: card '{cid}' has {len(bare_heads)} stacked bare triangle dropdowns; consolidate to ONE .eq-drop per card."
+            )
+        if any(b.get_text(strip=True).lower() == "explanation" for b in card.find_all("button", class_="eq-drop-head")):
+            warnings.append(
+                f"EQ-6 {html_name}: card '{cid}' has literal 'Explanation' text in .eq-drop-head; use a triangle-only button with aria-label."
+            )
         if card.find("p", class_="eq-what"):
             errors.append(f"EQ-3 {html_name}: card '{cid}' uses <p class=\"eq-what\"> instead of <div class=\"eq-what\">.")
 
@@ -148,6 +157,21 @@ def audit_page(repo: str, html_name: str):
                 f"{len(cap.get_text(' ', strip=True).split())} words. Keep the caption to one sentence and move the "
                 f"explanation into a .fig-drop (components/figure-svg.html)."
             )
+
+    # CODE-3: data-cs line numbers must stay within the <pre> code line count
+    for pi, pre in enumerate(body.find_all("pre", class_="cs"), 1):
+        dcs = (pre.get("data-cs") or "").strip()
+        if not dcs:
+            continue
+        code_el = pre.find("code") or pre
+        nlines = max(1, len(code_el.get_text().split("\n")))
+        for r in [x.strip() for x in dcs.split(",") if x.strip()]:
+            m_cs = re.match(r"^(\d+)(?:-(\d+))?$", r)
+            if m_cs and int(m_cs.group(2) or m_cs.group(1)) > nlines:
+                errors.append(
+                    f"CODE-3 {html_name}: <pre class=\"cs\"> #{pi} data-cs='{dcs}' references line {m_cs.group(2) or m_cs.group(1)} > {nlines} code lines."
+                )
+                break
 
     return errors, warnings
 

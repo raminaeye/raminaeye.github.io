@@ -1,0 +1,59 @@
+<h2 id="practice"><span class="secnum">4</span> Codes in files and usual settings</h2>
+<p>Audio takes the same path as the electrode, with a microphone, a sensor that turns sound into voltage, in its place. Software never sees volts. It sees the integer codes, whole numbers, that the converter wrote, usually stored inside a WAV file, a common audio file format. Two numberings meet in files. Unsigned codes, codes with no sign, count up from the bottom rail, so silence, the middle of the range, carries the middle code. Signed file codes can be negative and sit shifted down by half the code count from the unsigned codes, so silence is zero, lower voltages are negative, and higher voltages are positive. This section covers how often each part of the chain runs, how the codes sit in files, the defaults, the settings chosen for you before you change anything, and what each knob, each setting you can raise or lower, does.</p>
+<h3 id="stage-rates"><span class="secnum">4.1</span> How often each part of the chain runs</h3>
+<p>Two words in the table need plain meanings first. The held voltage is the sampled voltage frozen still while the converter measures it. A clock cycle is one tick of the converter clock, the steady pulse that paces its steps. The letter <var>\(R\)</var> is the oversampling ratio: how many fast samples a sigma-delta converter takes for each output it keeps.</p>
+<table aria-label="How often each part of the chain runs, what state it keeps, and what it costs" class="datatable runs-table" style="width:100%;table-layout:fixed;overflow-wrap:break-word"><thead><tr><th>Part</th><th>How often, on what data</th><th>State it keeps</th><th>Cost</th></tr></thead><tbody>
+<tr><td data-label="Part">Amplifier</td><td data-label="How often, on what data">Set once when the recording setup is chosen, acting on the electrode or microphone voltage.</td><td data-label="State it keeps">None. It remembers nothing between samples.</td><td data-label="Cost">One amplifier circuit.</td></tr>
+<tr><td data-label="Part">Flash converter</td><td data-label="How often, on what data">Once per sample, on the held voltage, with every boundary compared together.</td><td data-label="State it keeps">None. Each sample is settled on its own.</td><td data-label="Cost">One comparator for each boundary between levels, so the count grows roughly twofold per added bit.</td></tr>
+<tr><td data-label="Part">SAR converter</td><td data-label="How often, on what data">Once per sample, one clock cycle per bit, on the held voltage.</td><td data-label="State it keeps">The bits found so far in the register, its small memory.</td><td data-label="Cost">One comparison per bit, reusing one comparator.</td></tr>
+<tr><td data-label="Part">Sigma-delta converter</td><td data-label="How often, on what data">Many fast coarse samples for each output, on the input voltage. Coarse means each fast sample uses only one bit, which is two levels, or a few bits in some converters.</td><td data-label="State it keeps">The running sum in its feedback loop, plus the averaging filter, the part that combines many fast samples into one slower output and keeps one output in every <var>\(R\)</var> fast samples.</td><td data-label="Cost">One kept output for every <var>\(R\)</var> fast samples, so time is the price of its fineness.</td></tr>
+</tbody></table>
+<p>Read the rows as a timing budget. The gain is set once, flash and SAR settle each sample on its own, and sigma-delta spends many fast samples and a running sum to buy one fine output, so choosing a converter is also choosing where the time and the memory are spent.</p>
+<h3 id="wav-codes"><span class="secnum">4.2</span> Audio files store codes, not volts</h3>
+<p>A WAV file stores the codes themselves. The common form is PCM, short for pulse code modulation, which in plain words means each sample code is stored directly, with no compression. SciPy is a Python library for scientific computing, and its wavfile tools write and read these files. The code below stores a tone as sixteen bit codes and reads it back. Sixteen bit signed codes run from minus 32768 to plus 32767. The negative side reaches one further because zero takes one of the codes. So writing multiplies the wave by 32767, the largest positive code, and reading back divides by 32768, the size of the negative end. The tone amplitude is half of full scale, so its codes stay safely inside that range, and dividing the read back codes by 32768 turns them into decimal numbers, called floats, between minus one half and plus one half for this tone. In the code, <code>fs</code> is the sample rate in samples per second, <code>hz</code> is the tone frequency in hertz, where one hertz is one repeat per second, <code>secs</code> is the length in seconds, and <code>int16</code> means whole numbers stored in sixteen bits.</p>
+<pre class="cs" data-cs="1-2,4-7,8-9,10-14,16-17"><code class="language-python">import numpy as np
+from scipy.io import wavfile
+
+def make_tone(fs, hz, secs):
+    t = np.arange(fs * secs) / fs
+    angle = 2 * np.pi * hz * t
+    wave = 0.5 * np.sin(angle)
+    codes = np.round(wave * 32767)
+    codes = codes.astype(np.int16)
+    wavfile.write("tone.wav", fs, codes)
+    rate, back = wavfile.read(
+        "tone.wav")
+    signal = back.astype(float) / 32768
+    return rate, signal
+
+rate, signal = make_tone(16000, 440, 1)
+print(rate, signal.min(), signal.max())</code></pre>
+<ol class="cs-notes">
+<li><span class="cs-n">1</span>NumPy handles the number arrays, and the SciPy wavfile tools handle the file.</li>
+<li><span class="cs-n">2</span>The function builds the tone at half of full scale.</li>
+<li><span class="cs-n">3</span>It rounds the tone to sixteen bit codes.</li>
+<li><span class="cs-n">4</span>It writes the codes to the file, reads them back, divides by 32768, the size of the negative end of the signed range, to get decimal numbers, and returns them with the sample rate.</li>
+<li><span class="cs-n">5</span>The call makes one second of tone and prints the sample rate with the smallest and largest values read back.</li>
+</ol>
+<h3 id="defaults"><span class="secnum">4.3</span> The usual settings in audio files</h3>
+<p>The defaults are the settings chosen for you before you change anything. One new type name appears in the table. The name int32 means whole numbers stored in thirty-two bits, a wider box that can hold the same codes with room to spare.</p>
+<table aria-label="Default settings in audio files and why they are chosen" class="datatable defaults-table" style="width:100%;table-layout:fixed;overflow-wrap:break-word"><thead><tr><th>Setting</th><th>What you get</th><th>Why it is chosen</th></tr></thead><tbody>
+<tr><td data-label="Setting">Sixteen bit PCM WAV</td><td data-label="What you get">Codes stored as int16 whole numbers, from minus 32768 to plus 32767.</td><td data-label="Why it is chosen">It is the long standing default for recorded audio, fine enough that, for a signal recorded near full scale, rounding hiss sits well under normal room noise.</td></tr>
+<tr><td data-label="Setting">Twenty-four bit PCM WAV</td><td data-label="What you get">Codes read back inside int32 whole numbers, shifted to the high end of the wider box, the end that carries the largest place values, with the low eight bits left as zeros.</td><td data-label="Why it is chosen">The extra bits give finer steps for quiet detail, and the wider box is how common readers hand the codes to you.</td></tr>
+</tbody></table>
+<p>The usual setting already fixes the step size you begin with. Sixteen bits is the usual choice, and the twenty-four bit row only earns its finer steps when the recording chain is quiet enough for those steps to carry signal rather than room noise.</p>
+<h3 id="knobs"><span class="secnum">4.4</span> How often to sample, and what raising or lowering each setting does</h3>
+<p>The sample rate is written <var>\(f_{s}\)</var>, where the small letter s is short for sampling, and it is the number of samples taken each second, so the time between samples is one divided by <var>\(f_{s}\)</var>. Rates are often given in kilohertz, written kHz, where one kilohertz means one thousand samples per second. A rate of sixteen kilohertz is a common choice for speech work where the task keeps only frequencies below eight kilohertz, half the sample rate, because the sound patterns a speech recognizer uses to tell words apart live mostly in that band. The bandwidth is the width of the frequency band that is kept, and the choice is tied to that bandwidth and task, not to speech itself. Music and wideband recording, which keeps a wider band of frequencies, need higher rates.</p>
+<table aria-label="What each knob does when raised or lowered" class="datatable knob-table" style="width:100%;table-layout:fixed;overflow-wrap:break-word"><thead><tr><th>Knob, where it enters</th><th>Raise it</th><th>Lower it</th><th>Default</th></tr></thead><tbody>
+<tr><td data-label="Knob, where it enters">Sample rate <var>\(f_{s}\)</var>, samples per second</td><td data-label="Raise it">Faster wiggles in the signal can be captured faithfully, at the cost of more data each second.</td><td data-label="Lower it">Less data, but sampling too slowly can make a fast tone appear as a false tone. That failure is aliasing, taught on <a href="aliasing.html">Aliasing and Anti-Aliasing Filters</a>.</td><td data-label="Default">Sixteen kilohertz for speech tasks, and higher for music.</td></tr>
+<tr><td data-label="Knob, where it enters">Bits <var>\(B\)</var>, the depth of each code</td><td data-label="Raise it">Finer steps, with the ideal signal-to-noise ratio rising as section 2.5 showed.</td><td data-label="Lower it">Coarser steps and louder rounding noise. At one bit only two levels remain, the bottom rail and the middle, so the output never goes positive on this page grid.</td><td data-label="Default">Sixteen bit PCM in audio files.</td></tr>
+<tr><td data-label="Knob, where it enters">Gain, the amplifier factor before the converter</td><td data-label="Raise it">Finer steps at the electrode or microphone, and a smaller electrode side range, until normal signals saturate at the rails.</td><td data-label="Lower it">A wider electrode side range and coarser steps. At a gain of one, a small spike may round to the same code as the baseline and vanish from the output.</td><td data-label="Default">No fixed default. Pick it so the largest expected input stays inside the electrode side range.</td></tr>
+</tbody></table>
+<p>Together, the rows say to set the sample rate for the frequencies you must keep, the bits for how far the signal stands above the rounding noise, and the gain so the largest expected input still fits inside the range. Past that job, a higher rate only adds data, more bits only make steps finer than the noise already in the room, and more gain only risks clipping.</p>
+<h3 id="file-traps"><span class="secnum">4.5</span> File traps that change the numbers</h3>
+<p>Three file habits quietly change the numbers if you read them the wrong way. Each trap below names what goes wrong and why.</p>
+<ul>
+<li>Eight bit WAV codes are unsigned, which means they carry no sign and run from 0 to 255, with silence in the middle at code 128. Reading them as signed codes, which can be negative, shifts every value, so subtract 128 before scaling them to decimal numbers.</li>
+<li>Float WAV files store decimal numbers that are not clipped to the usual range. Values past plus or minus one come back as stored, so a file can hold peaks above full scale that a later step must handle instead of assuming they were cut off.</li>
+<li>Adding or subtracting int16 arrays element by element, pair by pair, can wrap, which means the result jumps from the largest value to the smallest instead of stopping. A loud sum can flip sign and sound like a crack, so convert codes to decimal numbers before arithmetic.</li>
+</ul>

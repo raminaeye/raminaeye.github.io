@@ -1,136 +1,182 @@
 
     (function () {
-        var nEl = document.getElementById('snr-n');
-        var playBtn = document.getElementById('snr-play');
-        var canvas = document.getElementById('snr-canvas');
+        var nEl = document.getElementById('micro-n');
+        var playBtn = document.getElementById('micro-play');
+        var canvas = document.getElementById('micro-canvas');
         var ctx = canvas.getContext('2d');
+        var phase = 0; /* animated ramp offset in LSB units */
         var timer = null;
-        var BASE = 1.76, PERBIT = 6.02;
-        function snr(n) { return PERBIT * n + BASE; }
-        function draw(hl) {
+        function stepsFor(n) {
+            /* Fixed-voltage zoom window: a smaller LSB packs more steps into
+               the same span. True scaling is 2x per bit (256x over 4→12);
+               compressed to 2→32 so every depth stays drawable. */
+            return Math.round(2 * Math.pow(2, (n - 4) / 2));
+        }
+        function errOf(x) { /* x in LSB units, mid-tread quantizer */
+            return x - Math.round(x);
+        }
+        function draw() {
             var n = parseInt(nEl.value, 10);
-            var s = snr(n);
-            document.getElementById('snr-big').textContent = s.toFixed(1) + '\u00a0dB';
+            var valEl = document.getElementById('micro-n-val');
+            if (valEl) valEl.textContent = n + ' bits';
+            nEl.setAttribute('aria-valuetext', n + ' bits');
+            var mr = document.getElementById('micro-read');
+            var halfStepV = (2.4 / Math.pow(2, n)) / 2;
+            var halfTxt = window.adcFmtV(halfStepV);
+            if (mr) mr.textContent = 'At ' + n + ' bits the window spans ' + stepsFor(n) + ' steps. The largest error in the window is half a step, ' + halfTxt + '.' + (n >= 11 ? ' The steps merge into the ramp at this depth.' : '');
             var wrap = canvas.parentElement;
             var cssW = Math.min(wrap.clientWidth, 760);
-            var cssH = 210;
+            var cssH = (wrap.clientWidth < 480) ? 218 : 300;
             var dpr = window.devicePixelRatio || 1;
             canvas.width = Math.round(cssW * dpr);
             canvas.height = Math.round(cssH * dpr);
             canvas.style.height = cssH + 'px';
             canvas.style.width = cssW + 'px';
-            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            ctx.setTransform(dpr, 0, 0, dpr * cssH / 300, 0, 0);
             ctx.clearRect(0, 0, cssW, cssH);
-            var FONT = '12px -apple-system, "Segoe UI", Roboto, Arial, sans-serif';
-            ctx.font = FONT;
-            /* vertical dB scale 0..100 */
-            var padL = 44, padR = 14, padT = 30, padB = 24;
-            /* padL measured from the widest tick label so none clip into the plot */
-            var tickW = 0;
-            for (var dbm = 0; dbm <= 100; dbm += 20) {
-                tickW = Math.max(tickW, ctx.measureText(dbm + '\u00a0dB').width);
+            ctx.font = '12px -apple-system, "Segoe UI", Roboto, Arial, sans-serif';
+            var padL = 46, padR = 12;
+            var pw = cssW - padL - padR;
+            /* ---- panel 1: zoomed steps (y-window tracks the climbing phase) ---- */
+            /* titles sit in their own band above each plot and are drawn AFTER
+               the traces, so no mark can cover a label */
+            var p1y = 22, p1h = 82;
+            var STEPS_SHOWN = stepsFor(n);
+            var vMin = phase - 0.5, vMax = phase + STEPS_SHOWN - 0.5;
+            function xPix(u) { return padL + (u / STEPS_SHOWN) * pw; }
+            function yPix(v) { return p1y + p1h - ((v - vMin) / (vMax - vMin)) * p1h; }
+            var baseCode = Math.round(phase);
+            var qLo = Math.ceil(vMin + 0.5), qHi = Math.floor(vMax + 0.5);
+            var labEvery = Math.max(1, Math.ceil(STEPS_SHOWN / 6));
+            for (var g = qLo; g <= qHi; g++) {
+                ctx.strokeStyle = '#eee';
+                ctx.beginPath(); ctx.moveTo(padL, yPix(g - 0.5)); ctx.lineTo(cssW - padR, yPix(g - 0.5)); ctx.stroke();
+                if (((g - qLo) % labEvery) === 0) {
+                    ctx.fillStyle = '#5f6b6d';
+                    ctx.fillText('step ' + g, 4, yPix(g - 0.5) + 12);
+                }
             }
-            padL = Math.ceil(tickW) + 12;
-            var pw = cssW - padL - padR, ph = cssH - padT - padB;
-            function yPix(db) { return padT + (1 - db / 100) * ph; }
-            ctx.strokeStyle = '#e5e5e5';
-            ctx.fillStyle = '#888';
-            for (var db = 0; db <= 100; db += 20) {
-                ctx.beginPath(); ctx.moveTo(padL, yPix(db)); ctx.lineTo(cssW - padR, yPix(db)); ctx.stroke();
-                (ctx.save(), ctx.fillStyle = '#5f6b6d', ctx.fillText(db + '\u00a0dB', 4, yPix(db) + 4), ctx.restore());
+            /* clip the data traces to the plot rect */
+            ctx.save();
+            ctx.beginPath();
+            ctx.rect(padL, p1y, pw, p1h);
+            ctx.clip();
+            /* true ramp (blue): spans exactly the tracked window */
+            ctx.strokeStyle = '#2980b9';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            for (var i = 0; i <= 100; i++) {
+                var u = (i / 100) * STEPS_SHOWN;
+                var v = vMin + (u / STEPS_SHOWN) * (vMax - vMin);
+                var X = xPix(u), Y = yPix(v);
+                if (i === 0) ctx.moveTo(X, Y); else ctx.lineTo(X, Y);
             }
-            /* stacked column growing up from 0 dB: teal base + N blue segments */
-            /* fix wave 12: leave room left of the column for marker 1 and its label, and right of it for marker 2
-               and its label, so neither badge touches the column, a tick label or a gridline */
-            var roomL = 4 + tickW + 4 + 18 + 4 + ctx.measureText('+6.02\u00a0dB').width + 10;
-            var roomR = 6 + 18 + 4 + ctx.measureText('sine shape').width + 2;
-            var bw = Math.max(40, Math.min(pw * 0.4, 200, cssW - roomL - roomR));
-            var bx = Math.max(roomL, Math.min(padL + (pw - bw) / 2, cssW - roomR - bw));
-            function segRect(lo, hi) {
-                var y1 = yPix(hi), y2 = yPix(lo);
-                ctx.fillRect(bx, y1, bw, y2 - y1);
+            ctx.stroke();
+            /* quantized steps (orange): flat per code, risers at boundaries.
+               Drawn across the whole window so the bit depth sets the count. */
+            ctx.strokeStyle = '#a04000';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            for (var q = Math.floor(vMin) - 1; q <= Math.ceil(vMax) + 1; q++) {
+                var uStart = Math.max(0, q - 0.5 - vMin);
+                var uEnd = Math.min(STEPS_SHOWN, q + 0.5 - vMin);
+                if (uEnd <= uStart) continue;
+                var Yq = yPix(q);
+                ctx.moveTo(xPix(uStart), Yq);
+                ctx.lineTo(xPix(uEnd), Yq);
+                if (uEnd < STEPS_SHOWN - 1e-9) {
+                    ctx.moveTo(xPix(uEnd), Yq);
+                    ctx.lineTo(xPix(uEnd), yPix(q + 1));
+                }
             }
-            ctx.fillStyle = '#16a085';
-            segRect(0, BASE);
-            var blues = ['#2980b9', '#5dade2'];
-            for (var i = 1; i <= n; i++) {
-                ctx.fillStyle = (hl === i) ? '#f39c12' : blues[(i - 1) % 2];
-                segRect(BASE + (i - 1) * PERBIT, BASE + i * PERBIT);
-            }
-            /* white dividers so the segments are countable */
-            ctx.strokeStyle = 'rgba(255,255,255,0.9)';
+            ctx.stroke();
+            ctx.restore();
             ctx.lineWidth = 1;
-            for (var j = 0; j <= n; j++) {
-                var yy = yPix(BASE + j * PERBIT) + 0.5;
-                ctx.beginPath(); ctx.moveTo(bx, yy); ctx.lineTo(bx + bw, yy); ctx.stroke();
+            ctx.fillStyle = '#5f6b6d';
+            var zl1 = 'zoomed window, more bits fit more steps'; ctx.fillText(zl1, padL, 16); fw3Mark(ctx, 1, padL + 14 + ctx.measureText(zl1).width, 12);
+            /* in-place labels: the empty corners either side of the diagonal */
+            ctx.font = 'bold 12px -apple-system, "Segoe UI", Roboto, Arial, sans-serif';
+            ctx.textAlign = 'left';
+            ctx.fillStyle = '#fff'; ctx.fillRect(padL + 2, p1y + 5, ctx.measureText('true ramp').width + 8, 15);
+            ctx.fillStyle = '#1f6391';
+            ctx.fillText('true ramp', padL + 6, p1y + 16);
+            ctx.textAlign = 'right';
+            ctx.fillStyle = '#fff'; ctx.fillRect(cssW - padR - 2 - ctx.measureText('ADC steps').width - 8, p1y + p1h - 19, ctx.measureText('ADC steps').width + 8, 15);
+            ctx.fillStyle = '#a3540f';
+            ctx.fillText('ADC steps', cssW - padR - 6, p1y + p1h - 8);
+            ctx.textAlign = 'left';
+            ctx.font = '12px -apple-system, "Segoe UI", Roboto, Arial, sans-serif';
+            /* ---- panel 2: error sawtooth ---- */
+            /* its own title lane: clear of panel 1's code labels above */
+            var p2y = 136, p2h = 52;
+            function ePix(e) { return p2y + p2h - ((e + 0.5) / 1.0) * p2h; }
+            ctx.strokeStyle = '#e5e5e5';
+            [0.5, 0, -0.5].forEach(function (e) {
+                ctx.beginPath(); ctx.moveTo(padL, ePix(e)); ctx.lineTo(cssW - padR, ePix(e)); ctx.stroke();
+            });
+            ctx.fillStyle = '#fff';
+            ctx.fillRect(0, ePix(0.5) - 8, 44, 14);
+            ctx.fillRect(0, ePix(-0.5) - 8, 44, 14);
+            ctx.fillStyle = '#5f6b6d';
+            ctx.fillText('+0.5', 2, ePix(0.5) + 4);
+            ctx.fillText('\u22120.5', 2, ePix(-0.5) + 4);
+            /* clip the animated sawtooth to the plot rect */
+            ctx.save();
+            ctx.beginPath();
+            ctx.rect(padL, p2y, pw, p2h);
+            ctx.clip();
+            ctx.strokeStyle = '#e74c3c';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            var started = false, prevE = null;
+            for (var k = 0; k <= 200; k++) {
+                var uu2 = (phase - 0.5) + (k / 200) * STEPS_SHOWN;
+                var e2 = errOf(uu2);
+                var EX = padL + (k / 200) * pw, EY = ePix(e2);
+                if (!started || (prevE !== null && Math.abs(e2 - prevE) > 0.75)) {
+                    ctx.moveTo(EX, EY);
+                    started = true;
+                } else {
+                    ctx.lineTo(EX, EY);
+                }
+                prevE = e2;
             }
-            /* outline around the whole stack */
-            ctx.strokeStyle = '#1a5276';
-            ctx.strokeRect(bx + 0.5, yPix(s) + 0.5, bw - 1, yPix(0) - yPix(s) - 1);
-            /* leader line + label naming the base segment */
-            var baseMidY = (yPix(0) + yPix(BASE)) / 2;
-            ctx.strokeStyle = '#777';
-            ctx.beginPath(); ctx.moveTo(bx + bw, baseMidY); ctx.lineTo(cssW - padR - 4, baseMidY); ctx.stroke();
-            ctx.fillStyle = '#555';
-            var baseLabel = '1.76\u00a0dB';
-            ctx.fillText(baseLabel, bx + bw + 28, baseMidY - 5);
-            ctx.fillText('sine shape', bx + bw + 28, baseMidY - 19); fw3Mark(ctx, 2, bx + bw + 15, yPix(0) - 16);   /* fix wave 12: 6 px right of the column, between the 0 and 20 dB gridlines */
-            /* total on top of the column removed: it duplicated the DOM SNR readout (KEEP #19) */
-            ctx.font = FONT;
-            ctx.fillStyle = '#555';
-            var sub = 'B';
-            ctx.fillText(sub, bx + bw / 2 - ctx.measureText(sub).width / 2, yPix(0) + 18);
-            /* in-place label for one bit's block: left of the column, at the first block */
-            if (n >= 1) {
-                var segMid = (yPix(BASE) + yPix(BASE + PERBIT)) / 2;
-                ctx.fillStyle = '#1f6391'; ctx.textAlign = 'right';
-                ctx.fillText('+6.02\u00a0dB', bx - 10, segMid - 10);
-                ctx.fillText('per bit', bx - 10, segMid + 4); fw3Mark(ctx, 1, bx - 23 - ctx.measureText('+6.02\u00a0dB').width, yPix(0) - 16);   /* fix wave 12: between the 0 and 20 dB gridlines, clear of the tick labels */
-                ctx.textAlign = 'left';
-                ctx.strokeStyle = '#1f6391'; ctx.lineWidth = 1;
-                ctx.beginPath(); ctx.moveTo(bx - 7, segMid); ctx.lineTo(bx - 1, segMid); ctx.stroke();
+            ctx.stroke();
+            ctx.restore();
+            ctx.lineWidth = 1;
+            ctx.fillStyle = '#c0392b';
+            var t9 = 'rounding error in steps, within half a step'; if (padL + 26 + ctx.measureText(t9).width > cssW) t9 = 'rounding error within half a step'; ctx.fillText(t9, padL, 126); fw3Mark(ctx, 2, padL + 14 + ctx.measureText(t9).width, 122);
+            /* ---- panel 3: ideal flat shape under the even spread model ---- */
+            var p3y = 214, p3h = 42;
+            var NB = 12;
+            for (var b2 = 0; b2 < NB; b2++) {
+                var bh = p3h - 8;
+                ctx.fillStyle = '#8e44ad';
+                ctx.fillRect(padL + b2 * (pw / NB) + 1, p3y + p3h - bh, pw / NB - 2, bh);
             }
+            ctx.fillStyle = '#5f6b6d';
+            ctx.fillText('how often each error size would occur', padL, 204); fw3Mark(ctx, 3, padL + 14 + ctx.measureText('how often each error size would occur').width, 200);
+            ctx.fillText('ideal flat shape, every error equally likely', padL, p3y + p3h + 14);
+            ctx.textAlign = 'right';
+            ctx.textAlign = 'right'; ctx.fillText('error size', cssW - padR, p3y + p3h + 30); ctx.textAlign = 'left';
+            ctx.textAlign = 'left';
         }
-        function stop(hideMs) {
-            if (timer) { clearTimeout(timer); timer = null; }
-            playBtn.textContent = 'Play';
-        }
-        playBtn.addEventListener('click', function () {
-            if (timer) {
-                stop(2000); draw(0);
-                return;
-            }
-            playBtn.textContent = 'Stop';
-            var snrHowto = document.getElementById('snr-howto');
-            playScrollEnsure(document.getElementById('snr-canvas'));
-            var seq = [1, 4, 7, 10, 13, 16], si = 0, k = seq[0];   /* fix wave 1 row 44: six stops, about 15 s */
-            nEl.value = k;
-            draw(k);
-            function snrSchedule() {
-                timer = setTimeout(function () {
-                    si++; k = seq[si];
-                    if (si >= seq.length) {
-                        stop(2000); draw(0);
-                        return;
-                    }
-                    nEl.value = k;
-                    draw(k);
-                    snrSchedule();
-                }, 2400);
-            }
-            snrSchedule();
+        var microPlay = adcPlay({ btn: playBtn, slider: nEl, canvas: canvas, name: 'rounding error tool',
+            seq: [0, 1, 2, 3, 4, 5, 6, 7], dwell: 2000,
+            get: function () { return Math.round(phase / 0.5); },
+            set: function (v) { phase = (v % 8) * 0.5; draw(); },
+            onStep: function () {
+                var mr = document.getElementById('micro-read');
+                var shift = phase === 0 ? 'Play starts with the zoomed window unshifted'
+                    : 'Play has slid the zoomed window ' + phase + (phase === 1 ? ' step' : ' steps') + ' from where it started';
+                if (mr) mr.textContent = shift + ', and the ramp and the error sawtooth slide with it.';
+            },
+            onEnd: function () { phase = 0; draw(); } });
+        nEl.addEventListener('input', function () { phase = 0; draw(); });
+        document.getElementById('micro-reset').addEventListener('click', function () {
+            microPlay.stop(); nEl.value = '8'; phase = 0; draw();
         });
-        nEl.addEventListener('input', function () {
-            stop(600); draw(0);
-        });
-        /* ---- Reset: stop the count, bits back to 10 ---- */
-        var snrResetBtn = document.getElementById('snr-reset');
-        snrResetBtn.addEventListener('click', function () {
-            stop(600);
-            nEl.value = '10';
-            draw(0);
-        });
-        window.addEventListener('resize', function () { draw(0); });
-        draw(0);
+        window.addEventListener('resize', draw);
+        draw();
     })();
     

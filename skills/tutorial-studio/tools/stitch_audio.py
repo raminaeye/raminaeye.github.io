@@ -11,7 +11,10 @@ Requires Python 3 stdlib + ffmpeg/ffprobe on PATH (only when executing stitch/sp
 import argparse
 import hashlib
 import json
+import math
 import os
+import shutil
+import struct
 import subprocess
 import sys
 import tempfile
@@ -48,6 +51,70 @@ def unit_hash(u: dict) -> str:
 def wav_duration(path: str) -> float:
     with wave.open(path, "rb") as w:
         return w.getnframes() / float(w.getframerate())
+
+
+def _read_pcm16(path: str):
+    with wave.open(path, "rb") as w:
+        sr = w.getframerate()
+        ch = w.getnchannels()
+        sw = w.getsampwidth()
+        raw = w.readframes(w.getnframes())
+    if sw != 2:
+        raise ValueError(f"Expected 16-bit PCM WAV at {path}, got {sw * 8}-bit")
+    samples = list(struct.unpack(f"<{len(raw) // 2}h", raw))
+    if ch == 2:
+        samples = [(samples[i] + samples[i + 1]) // 2 for i in range(0, len(samples), 2)]
+    return samples, sr
+
+
+def _write_pcm16(path: str, samples, sr: int = 24000):
+    os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
+    clamped = [max(-32768, min(32767, int(round(s)))) for s in samples]
+    with wave.open(path, "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(sr)
+        w.writeframes(struct.pack(f"<{len(clamped)}h", *clamped))
+
+
+def _fade_samples(samples, sr: int, fade_s: float = 0.012):
+    n = min(len(samples) // 2, int(sr * fade_s))
+    if n <= 0:
+        return samples
+    out = list(samples)
+    for i in range(n):
+        g = 0.5 * (1.0 - math.cos(math.pi * i / n))
+        out[i] = int(round(out[i] * g))
+        out[-1 - i] = int(round(out[-1 - i] * g))
+    return out
+
+
+def _rms(samples) -> float:
+    if not samples:
+        return 0.0
+    return math.sqrt(sum(s * s for s in samples) / float(len(samples)))
+
+
+def _match_rms(samples, target_rms: float):
+    cur = _rms(samples)
+    if cur < 1e-3 or target_rms < 1e-3:
+        return samples
+    gain = min(4.0, max(0.25, target_rms / cur))
+    return [max(-32768, min(32767, int(round(s * gain)))) for s in samples]
+
+
+def _encode_output(wav_path: str, out_path: str):
+    os.makedirs(os.path.dirname(os.path.abspath(out_path)), exist_ok=True)
+    if out_path.lower().endswith(".wav"):
+        shutil.copy2(wav_path, out_path)
+        return
+    if not shutil.which("ffmpeg"):
+        raise RuntimeError(f"ffmpeg not found on PATH to encode {out_path} (use a .wav output or install ffmpeg).")
+    subprocess.run(
+        ["ffmpeg", "-y", "-loglevel", "error", "-i", wav_path,
+         "-af", "loudnorm=I=-16:TP=-1.0:LRA=11", "-ar", "24000", "-ac", "1", "-b:a", "96k", out_path],
+        check=True,
+    )
 
 
 def shift_sidecar_for_edit(sidecar: dict, seg_start_idx: int, seg_end_idx: int, new_dur: float) -> dict:
@@ -123,57 +190,40 @@ def cmd_stitch(args):
     cursor = 0.0
     seg_meta = []
     manifest_units = {}
+    stitched_samples = []
+    sr_out = 24000
+    for idx, u in enumerate(units):
+        wav_in = os.path.join(args.cache, f"u{idx:04d}.wav")
+        samples, sr = _read_pcm16(wav_in)
+        sr_out = sr
+        dur = len(samples) / float(sr)
+        stitched_samples.extend(_fade_samples(samples, sr, 0.012))
+        seg_meta.append({"unitIndex": idx, "startSeconds": round(cursor, 3), "durationSeconds": round(dur, 3)})
+        manifest_units[str(idx)] = {"textSha256": unit_hash(u), "durationSeconds": round(dur, 3), "wav": f"u{idx:04d}.wav"}
+        cursor += dur
+
+        if idx + 1 < len(units):
+            nxt = units[idx + 1]
+            if nxt.get("section_index") != u.get("section_index"):
+                gap = GAP_SECTION_BREAK
+            elif (nxt.get("speaker") == "student") != (u.get("speaker") == "student"):
+                gap = GAP_SPEAKER_SWITCH
+            else:
+                gap = GAP_SAME_SPEAKER
+            stitched_samples.extend([0] * int(round(sr * gap)))
+            cursor += gap
+
     with tempfile.TemporaryDirectory(prefix=f"wt-stitch-{slug}-") as tmp:
-        concat_list = os.path.join(tmp, "concat.txt")
-        lines = []
-        for idx, u in enumerate(units):
-            wav_in = os.path.join(args.cache, f"u{idx:04d}.wav")
-            dur = wav_duration(wav_in)
-            # 12ms fade-in/out on every clip to prevent clicks at stitch seams
-            faded = os.path.join(tmp, f"f{idx:04d}.wav")
-            fade_out_st = max(0.0, dur - 0.012)
-            subprocess.run(
-                ["ffmpeg", "-y", "-loglevel", "error", "-i", wav_in,
-                 "-af", f"afade=t=in:st=0:d=0.012,afade=t=out:st={fade_out_st:.3f}:d=0.012",
-                 "-ar", "24000", "-ac", "1", faded],
-                check=True,
-            )
-            lines.append(f"file '{faded}'\n")
-            seg_meta.append({"unitIndex": idx, "startSeconds": round(cursor, 3), "durationSeconds": round(dur, 3)})
-            manifest_units[str(idx)] = {"textSha256": unit_hash(u), "durationSeconds": round(dur, 3), "wav": f"u{idx:04d}.wav"}
-            cursor += dur
-
-            if idx + 1 < len(units):
-                nxt = units[idx + 1]
-                if nxt.get("section_index") != u.get("section_index"):
-                    gap = GAP_SECTION_BREAK
-                elif (nxt.get("speaker") == "student") != (u.get("speaker") == "student"):
-                    gap = GAP_SPEAKER_SWITCH
-                else:
-                    gap = GAP_SAME_SPEAKER
-                sil = os.path.join(tmp, f"g{idx:04d}.wav")
-                subprocess.run(
-                    ["ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi", "-i", "anullsrc=r=24000:cl=mono",
-                     "-t", f"{gap:.3f}", sil],
-                    check=True,
-                )
-                lines.append(f"file '{sil}'\n")
-                cursor += gap
-
-        open(concat_list, "w", encoding="utf-8").writelines(lines)
-        os.makedirs(os.path.dirname(os.path.abspath(args.out_mp3)), exist_ok=True)
-        subprocess.run(
-            ["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", concat_list,
-             "-af", "loudnorm=I=-16:TP=-1.0:LRA=11", "-ar", "24000", "-ac", "1", "-b:a", "96k", args.out_mp3],
-            check=True,
-        )
+        raw_wav = os.path.join(tmp, "stitched.wav")
+        _write_pcm16(raw_wav, stitched_samples, sr_out)
+        _encode_output(raw_wav, args.out_mp3)
 
     with open(os.path.join(args.cache, "parts-manifest.json"), "w", encoding="utf-8") as f:
         json.dump({"slug": slug, "units": manifest_units}, f, indent=2)
     if args.out_segments:
         with open(args.out_segments, "w", encoding="utf-8") as f:
             json.dump({"slug": slug, "totalSeconds": round(cursor, 3), "segments": seg_meta}, f, indent=2)
-    print(f"Stitched {len(units)} units -> {args.out_mp3} ({cursor:.1f}s, -16 LUFS, 96k mono 24kHz)")
+    print(f"Stitched {len(units)} units -> {args.out_mp3} ({cursor:.2f}s, {sr_out}Hz mono)")
 
 
 def cmd_splice(args):
@@ -193,30 +243,29 @@ def cmd_splice(args):
     t0 = float(segs[s0]["startSeconds"])
     t1 = float(segs[s1]["startSeconds"]) + float(segs[s1]["durationSeconds"])
     with tempfile.TemporaryDirectory(prefix="wt-splice-") as tmp:
-        pre = os.path.join(tmp, "pre.wav")
-        post = os.path.join(tmp, "post.wav")
-        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", args.in_mp3, "-t", f"{t0:.3f}", "-ar", "24000", "-ac", "1", pre], check=True)
-        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-ss", f"{t1:.3f}", "-i", args.in_mp3, "-ar", "24000", "-ac", "1", post], check=True)
-        parts = [pre]
+        if args.in_mp3.lower().endswith(".wav"):
+            base_wav = args.in_mp3
+        else:
+            if not shutil.which("ffmpeg"):
+                raise RuntimeError("ffmpeg not found on PATH to decode MP3 input.")
+            base_wav = os.path.join(tmp, "base.wav")
+            subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", args.in_mp3, "-ar", "24000", "-ac", "1", base_wav], check=True)
+
+        base_samples, sr = _read_pcm16(base_wav)
+        i0 = max(0, min(len(base_samples), int(round(t0 * sr))))
+        i1 = max(i0, min(len(base_samples), int(round(t1 * sr))))
+        pre = _fade_samples(base_samples[:i0], sr, 0.012)
+        post = _fade_samples(base_samples[i1:], sr, 0.012)
         new_dur = 0.0
+        mid = []
         if rep_wav:
-            norm_rep = os.path.join(tmp, "rep.wav")
-            subprocess.run(
-                ["ffmpeg", "-y", "-loglevel", "error", "-i", rep_wav,
-                 "-af", "loudnorm=I=-16:TP=-1.0:LRA=11,afade=t=in:st=0:d=0.015",
-                 "-ar", "24000", "-ac", "1", norm_rep],
-                check=True,
-            )
-            new_dur = wav_duration(norm_rep)
-            parts.append(norm_rep)
-        parts.append(post)
-        clist = os.path.join(tmp, "c.txt")
-        open(clist, "w", encoding="utf-8").writelines(f"file '{p}'\n" for p in parts)
-        subprocess.run(
-            ["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", clist,
-             "-ar", "24000", "-ac", "1", "-b:a", "96k", args.out_mp3],
-            check=True,
-        )
+            rep_samples, rep_sr = _read_pcm16(rep_wav)
+            target_rms = _rms(base_samples[:i0] + base_samples[i1:])
+            mid = _fade_samples(_match_rms(rep_samples, target_rms), rep_sr, 0.015)
+            new_dur = len(mid) / float(rep_sr)
+        out_wav = os.path.join(tmp, "spliced.wav")
+        _write_pcm16(out_wav, pre + mid + post, sr)
+        _encode_output(out_wav, args.out_mp3)
 
     updated = shift_sidecar_for_edit(sc, s0, s1, new_dur)
     with open(args.out_sidecar, "w", encoding="utf-8") as f:

@@ -104,7 +104,9 @@ def main():
         print(f"ERROR: {out_path} already exists. Refusing to overwrite.", file=sys.stderr)
         sys.exit(2)
 
-    base_css = open(os.path.join(COMP_DIR, "tutorial-base.css"), encoding="utf-8").read()
+    sys.path.insert(0, TOOLS_DIR)
+    from fixers import managed_css_block
+    base_css = managed_css_block()
     eq_card = open(os.path.join(COMP_DIR, "eq-card.html"), encoding="utf-8").read()
     fig_html = open(os.path.join(COMP_DIR, "figure-svg.html"), encoding="utf-8").read()
     tool_html = open(os.path.join(COMP_DIR, "interactive-tool.html"), encoding="utf-8").read()

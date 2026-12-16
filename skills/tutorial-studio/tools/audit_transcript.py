@@ -62,6 +62,8 @@ def audit_transcript(script_path: str):
             errors.append(f"TR-2 unit {idx}: contains em/en dash. Fix: replace with comma or period.")
         if "\\(" in clean or "\\frac" in clean or "\\sum" in clean:
             errors.append(f"TR-2 unit {idx}: contains raw TeX in spoken text. Fix: spell math in plain spoken words.")
+        if re.search(r"\b(my repo|my repository|my github|my banana collector|udacity)\b", clean, re.I):
+            errors.append(f"TR-PERS unit {idx}: possessive personal repo/project reference is banned. Teach concepts only.")
 
         cw = _content_words(clean)
         if prev_kind == "figure" and kind == "prose" and cw and prev_words:

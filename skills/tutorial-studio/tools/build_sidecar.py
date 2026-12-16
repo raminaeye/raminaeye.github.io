@@ -188,6 +188,15 @@ def compile_sidecar(
                 seg["sentenceAnchors"] = _enforce_spacing(sent_a, dur_s)
                 if punct_a:
                     seg["punctAnchors"] = punct_a
+            elif bseg.get("sentenceAnchors"):
+                # Preserve existing verified sentenceAnchors instead of silently dropping them
+                seg["sentenceAnchors"] = bseg["sentenceAnchors"]
+                if bseg.get("punctAnchors"):
+                    seg["punctAnchors"] = bseg["punctAnchors"]
+        elif not part_a and not term_a and not line_a and bseg.get("sentenceAnchors"):
+            seg["sentenceAnchors"] = bseg["sentenceAnchors"]
+            if bseg.get("punctAnchors"):
+                seg["punctAnchors"] = bseg["punctAnchors"]
 
         segments.append(seg)
 
@@ -206,6 +215,16 @@ def compile_sidecar(
     return out
 
 
+def check_anchor_regression(base_sidecar: Optional[dict], compiled: dict) -> Optional[str]:
+    if not base_sidecar:
+        return None
+    old_sa = sum(len(s.get("sentenceAnchors") or []) for s in base_sidecar.get("segments", []))
+    new_sa = sum(len(s.get("sentenceAnchors") or []) for s in compiled.get("segments", []))
+    if old_sa >= 20 and (old_sa - new_sa) > max(10, int(0.2 * old_sa)):
+        return f"ANCHOR REGRESSION GUARD: sentenceAnchors collapsed from {old_sa} to {new_sa} (pass --allow-anchor-drop to override)."
+    return None
+
+
 def main():
     ap = argparse.ArgumentParser(description="Compile tagged transcript + word timings into a sidecar JSON.")
     ap.add_argument("slug", help="Tutorial slug (e.g. rl-policy-gradients)")
@@ -214,6 +233,7 @@ def main():
     ap.add_argument("--timings", default="", help="Optional per-segment word timings JSON")
     ap.add_argument("--base-sidecar", default="", help="Optional existing sidecar to preserve audio/paragraph metadata")
     ap.add_argument("--targets", default="", help="Optional targets.json from wt_targets.py for fail-closed sentenceAnchors")
+    ap.add_argument("--allow-anchor-drop", action="store_true", help="Override anchor-collapse regression guard")
     ap.add_argument("--out", required=True, help="Output sidecar JSON path")
     args = ap.parse_args()
 
@@ -247,6 +267,11 @@ def main():
                     tmap[si] = seg_words
 
     sc = compile_sidecar(repo, slug, script, tmap, base, targets)
+    if not args.allow_anchor_drop:
+        err = check_anchor_regression(base, sc)
+        if err:
+            print(f"ERROR: {err}", file=sys.stderr)
+            sys.exit(2)
     os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
     with open(args.out, "w", encoding="utf-8") as f:
         json.dump(sc, f, indent=2)

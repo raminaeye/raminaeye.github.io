@@ -1,22 +1,21 @@
 # Stage 09: Publish to GitHub Pages
 
 - **Read first:** `ENV.md`
-- **Input:** Verified changes on a work branch (`audit_all.py` exits 0).
-- **Output:** Clean commit merged/pushed to `origin/main` (only after explicit user approval).
+- **Input:** Verified changes (`preflight.py` and `audit_all.py` exit 0).
+- **Output:** Clean commit pushed directly to `origin/main` (only `main` is used; old feature branches are retired).
 
 ## Steps
-1. Run `git status` and `git diff --stat` and show the user the exact files changed.
-2. Confirm `audit_all.py <slug>` exited 0 on the final files.
-3. **Stop and ask the user for explicit approval before pushing to `origin/main`.**
-4. After approval:
+1. Run `python3 skills/tutorial-studio/tools/preflight.py` and confirm 0 blocking errors.
+2. Confirm `audit_all.py <slug>` exited 0 on the final files (and `refresh_fingerprint.py <slug> --apply` updated player, sidecar, and `podcasts/manifest.json`).
+3. Pull and rebase first (another agent may also push to `main`), then push one package at a time:
    ```bash
    git pull --rebase origin main
    git push origin main
    ```
-5. Verify the live page on `https://raminaeye.github.io/<slug>.html` matches the local SHA-256.
+4. Verify GitHub Actions (`static.yml`) succeeds and check the live page on `https://raminaeye.github.io/<slug>.html` (including phone width and after reload).
 
 ## Done when
-- Push succeeds and live SHA-256 matches local.
+- Push succeeds, GitHub Actions is green, and live rendered verification passes.
 
 ## Stop and ask the user if
-- Always before `git push origin main` or deleting any file.
+- Deleting files or changing repository-wide policies outside the standing push-to-main workflow.

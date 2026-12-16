@@ -73,6 +73,7 @@ def main():
             print(f"Note: '{slug}.html' not found in WALKTHROUGHS registry (skipped walkthrough-player.js)")
 
     sc_path = os.path.join(repo, "podcasts", f"{slug}-walkthrough-sidecar.json")
+    sc_sha = None
     if os.path.isfile(sc_path):
         sc = json.load(open(sc_path, encoding="utf-8"))
         if sc.get("sourceFingerprint") != raw_sha:
@@ -80,6 +81,25 @@ def main():
             with open(sc_path, "w", encoding="utf-8") as f:
                 json.dump(sc, f, indent=2)
             print(f"Updated sourceFingerprint in podcasts/{slug}-walkthrough-sidecar.json")
+        sc_sha = hashlib.sha256(open(sc_path, "rb").read()).hexdigest()
+
+    mf_path = os.path.join(repo, "podcasts", "manifest.json")
+    if os.path.isfile(mf_path):
+        mf = json.load(open(mf_path, encoding="utf-8"))
+        wt_entry = (mf.get("walkthroughs") or {}).get(f"{slug}.html")
+        if wt_entry:
+            changed = False
+            if wt_entry.get("source_fingerprint") != raw_sha:
+                wt_entry["source_fingerprint"] = raw_sha
+                changed = True
+            if sc_sha and wt_entry.get("sidecar_sha256") != sc_sha:
+                wt_entry["sidecar_sha256"] = sc_sha
+                changed = True
+            if changed:
+                with open(mf_path, "w", encoding="utf-8") as f:
+                    json.dump(mf, f, indent=1)
+                    f.write("\n")
+                print(f"Updated podcasts/manifest.json for {slug}.html")
 
 
 if __name__ == "__main__":

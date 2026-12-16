@@ -3423,12 +3423,38 @@
      character mapped to its (node, offset) for Range building.
      Cached on the element: the text does not change while the
      walkthrough runs. */
+  function katexSpokenWeight(katexEl) {
+    if (!katexEl) return 14;
+    var ann = katexEl.querySelector && katexEl.querySelector('annotation[encoding="application/x-tex"]');
+    var raw = ann ? (ann.textContent || '') : (katexEl.textContent || '');
+    var cleaned = raw.replace(/\\(htmlClass|htmlData|htmlStyle|displaystyle|mathbf|mathrm|mathcal|text|left|right)\b(\{[^}]*\})?/g, ' ');
+    var toks = cleaned.match(/[a-zA-Z]+|[0-9]+|[=+\-*/<>^_(),]/g) || [];
+    return Math.max(12, Math.min(70, toks.length * 6));
+  }
+
   function sentenceTextMap(el) {
     if (el.__wtSentenceMap) return el.__wtSentenceMap;
     var chars = [];
-    var walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    var weights = [];
+    var cumW = 0;
+    var walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT);
     var node;
     while ((node = walker.nextNode())) {
+      if (node.nodeType === 1) {
+        if (node.classList && node.classList.contains('katex')) {
+          /* Inline KaTeX is skipped from DOM Range chars, but its spoken
+             duration is real: add spoken-char weight so sentence and comma
+             interpolation never races past math-heavy lines. */
+          var insideKatex = false;
+          var kp = node.parentNode;
+          while (kp && kp !== el) {
+            if (kp.classList && kp.classList.contains('katex')) { insideKatex = true; break; }
+            kp = kp.parentNode;
+          }
+          if (!insideKatex) cumW += katexSpokenWeight(node);
+        }
+        continue;
+      }
       var skip = false;
       var anc = node.parentNode;
       while (anc && anc !== el) {
@@ -3443,15 +3469,19 @@
         if (/\s/.test(ch)) {
           if (!chars.length || chars[chars.length - 1].c === ' ') continue;
           chars.push({ n: node, o: ci, c: ' ' });
+          cumW += 1;
+          weights.push(cumW);
         } else {
           chars.push({ n: node, o: ci, c: ch });
+          cumW += 1;
+          weights.push(cumW);
         }
       }
     }
-    while (chars.length && chars[chars.length - 1].c === ' ') chars.pop();
+    while (chars.length && chars[chars.length - 1].c === ' ') { chars.pop(); weights.pop(); }
     var text = '';
     for (var k = 0; k < chars.length; k++) text += chars[k].c;
-    var map = { chars: chars, text: text, bounds: splitSentenceBounds(text) };
+    var map = { chars: chars, weights: weights, totalWeight: Math.max(cumW, text.length), text: text, bounds: splitSentenceBounds(text) };
     try { el.__wtSentenceMap = map; } catch (e) { /* a frozen element keeps no cache */ }
     return map;
   }
@@ -4345,6 +4375,33 @@
     return out;
   }
 
+  function codeLineRangeRect(preEl, codeEl, startLine, endLine) {
+    try {
+      var walker = document.createTreeWalker(codeEl, NodeFilter.SHOW_TEXT);
+      var line = 1;
+      var sNode = null, sOff = 0, eNode = null, eOff = 0;
+      var node;
+      while ((node = walker.nextNode())) {
+        var v = node.nodeValue || '';
+        for (var i = 0; i < v.length; i++) {
+          if (line === startLine && !sNode && v[i] !== '\n') { sNode = node; sOff = i; }
+          if (line >= startLine && line <= endLine && v[i] !== '\n') { eNode = node; eOff = i + 1; }
+          if (v[i] === '\n') line++;
+          if (line > endLine) break;
+        }
+        if (line > endLine) break;
+      }
+      if (!sNode || !eNode) return null;
+      var r = document.createRange();
+      r.setStart(sNode, sOff);
+      r.setEnd(eNode, eOff);
+      var br = r.getBoundingClientRect();
+      var pr = preEl.getBoundingClientRect();
+      if (!br || !pr || br.height <= 0) return null;
+      return { top: br.top - pr.top + preEl.scrollTop, height: br.height };
+    } catch (e) { return null; }
+  }
+
   function ensureCodeBandOverlay(preEl, bandNo, totalHint) {
     if (!preEl) return null;
     var code = preEl.querySelector('code') || preEl;
@@ -4369,13 +4426,17 @@
       b = Math.min(linesCount, (bIdx + 1) * chunk);
     }
 
+    var measured = codeLineRangeRect(preEl, code, a, b);
+    var topPx = measured ? Math.max(0, measured.top - 2) : (pt + (a - 1) * lh);
+    var heightPx = measured ? Math.max(lh, measured.height + 4) : Math.max(lh, (b - a + 1) * lh);
+
     clearCodeBand();
     var band = document.createElement('div');
     band.className = 'wt-code-band wt-ui';
     band.setAttribute('aria-hidden', 'true');
     band.setAttribute('data-band', String(bandNo || 1));
-    band.style.top = (pt + (a - 1) * lh) + 'px';
-    band.style.height = Math.max(lh, (b - a + 1) * lh) + 'px';
+    band.style.top = topPx + 'px';
+    band.style.height = heightPx + 'px';
     preEl.appendChild(band);
     return band;
   }
@@ -4400,6 +4461,20 @@
           totalHint = items.length || 1;
           var liIdx = items.indexOf(li);
           if (liIdx >= 0) bandNo = liIdx + 1;
+        } else if (ol && seg && state.sidecar && state.sidecar.segments) {
+          /* When a step_list sidecar shares one paragraphId (e.g. s5-s1 on
+             <ol class="cs-notes">) across N consecutive segments, map the
+             k-th segment to band k (1..N). */
+          var allSegs = state.sidecar.segments;
+          var curIdx = allSegs.indexOf(seg);
+          var sameList = [];
+          for (var si = 0; si < allSegs.length; si++) {
+            if (allSegs[si].kind !== 'step_list') continue;
+            if (seg.paragraphId && allSegs[si].paragraphId === seg.paragraphId) sameList.push(si);
+          }
+          totalHint = Math.max(totalHint, sameList.length, listItems(ol).length);
+          var sPos = sameList.indexOf(curIdx);
+          if (sPos >= 0) bandNo = sPos + 1;
         }
       }
     }
@@ -4572,7 +4647,11 @@
       }
       if (ct === null || typeof ct !== 'number') {
         if (exactPunct) continue;
-        ct = pick.t + (puncts[c].offset / sentText.length) * (nextT - pick.t);
+        var wStart = (map.weights && b.start > 0) ? map.weights[b.start - 1] : 0;
+        var wEnd = (map.weights && b.end > 0) ? map.weights[b.end - 1] : sentText.length;
+        var wSpan = Math.max(1, wEnd - wStart);
+        var wAt = (map.weights && map.weights[b.start + puncts[c].offset] != null) ? (map.weights[b.start + puncts[c].offset] - wStart) : puncts[c].offset;
+        ct = pick.t + (wAt / wSpan) * (nextT - pick.t);
       }
       if (ct <= tIn) best = { ordinal: c + 1, offset: puncts[c].offset };
     }
@@ -4673,16 +4752,17 @@
     for (var i = 0; i < paras.length; i++) {
       var m = sentenceTextMap(paras[i]);
       maps.push(m);
-      total += m.text.length + 1;
+      total += (m.totalWeight || m.text.length) + 1;
     }
     if (!total) return null;
     var off = 0;
     for (var j = 0; j < paras.length; j++) {
       var mm = maps[j];
       for (var k = 0; k < mm.bounds.length; k++) {
-        steps.push({ el: paras[j], sentence: k + 1, frac: (off + mm.bounds[k].start) / total });
+        var bwStart = (mm.weights && mm.bounds[k].start > 0) ? mm.weights[mm.bounds[k].start - 1] : 0;
+        steps.push({ el: paras[j], sentence: k + 1, frac: (off + bwStart) / total });
       }
-      off += mm.text.length + 1;
+      off += (mm.totalWeight || mm.text.length) + 1;
     }
     if (!steps.length) return null;
     var tIn = t - seg.startSeconds;
@@ -4722,11 +4802,15 @@
       var thisStart = step.frac * dur;
       var bestP = null;
       var pCount = 0;
+      var swStart = (smap.weights && sb.start > 0) ? smap.weights[sb.start - 1] : 0;
+      var swEnd = (smap.weights && sb.end > 0) ? smap.weights[sb.end - 1] : sText.length;
+      var swSpan = Math.max(1, swEnd - swStart);
       for (var pi = 0; pi < sText.length; pi++) {
         var pc = sText[pi];
         if (pc === ',' || pc === ';' || pc === ':') {
           pCount++;
-          var pt = thisStart + (pi / sText.length) * (nextStart - thisStart);
+          var pwAt = (smap.weights && smap.weights[sb.start + pi] != null) ? (smap.weights[sb.start + pi] - swStart) : pi;
+          var pt = thisStart + (pwAt / swSpan) * (nextStart - thisStart);
           if (pt <= tIn) bestP = { offset: pi, ordinal: pCount };
         }
       }
@@ -4913,6 +4997,15 @@
        Numeric partAnchors name the 0-based step (driving wtStep);
        string partAnchors name a DOM/SVG part ID inside the tool
        and fall through to element lookup below. */
+    /* Cold-seek fix: if a segment has numeric step anchors before the current
+       string part anchor, replay the latest numeric step at or before idx so
+       the interactive tool never stays at rest after a cold seek. */
+    var lastNumericStep = null;
+    if (seg.partAnchors) {
+      for (var ps = 0; ps <= idx; ps++) {
+        if (typeof seg.partAnchors[ps].part === 'number') lastNumericStep = seg.partAnchors[ps].part;
+      }
+    }
     if (unit && (unit.kind === 'tool' || unit.kind === 'figure-part' || seg.kind === 'tool') && seg.partAnchors && typeof pick.part === 'number') {
       return { unit: unit, idx: idx, toolStep: pick.part };
     }
@@ -4932,9 +5025,13 @@
     var pr = partEl.getBoundingClientRect ? partEl.getBoundingClientRect() : null;
     if (pr && pr.width === 0 && pr.height === 0 && figEl && partEl !== figEl) {
       wtLogMiss(seg, 'part', pick.part, 'zero-size part, fell back to figure');
-      return { unit: unitForElement(figEl, 'figure', seg.sectionIndex, pick.part), idx: idx };
+      var fbRes = { unit: unitForElement(figEl, 'figure', seg.sectionIndex, pick.part), idx: idx };
+      if (lastNumericStep !== null) fbRes.toolStep = lastNumericStep;
+      return fbRes;
     }
-    return { unit: unitForElement(partEl, 'figure-part', seg.sectionIndex, pick.part), idx: idx };
+    var partRes = { unit: unitForElement(partEl, 'figure-part', seg.sectionIndex, pick.part), idx: idx };
+    if (lastNumericStep !== null) partRes.toolStep = lastNumericStep;
+    return partRes;
   }
 
   /* ---------- tools: the narration steps the tool (plan 37.2, 40) ---------- */
@@ -6279,9 +6376,30 @@
     vol.value = String(Math.round(state.musicVolume * 500));
     vol.setAttribute('aria-label', 'Music volume');
     vol.addEventListener('input', function () {
-      setMusicVolume(parseInt(vol.value, 10) / 500);
+      var v = parseInt(vol.value, 10) / 500;
+      if (v > 0) state.musicLastNonZeroVol = v;
+      setMusicVolume(v);
+      muteBtn.textContent = v > 0 ? 'Mute' : 'Unmute';
+    });
+    var muteBtn = document.createElement('button');
+    muteBtn.type = 'button';
+    muteBtn.style.cssText = 'margin-left:.5rem;padding:.15rem .5rem;font-size:.75rem;border:1px solid #1f618d;border-radius:6px;background:#fff;color:#1f618d;cursor:pointer;width:auto';
+    muteBtn.textContent = state.musicVolume > 0 ? 'Mute' : 'Unmute';
+    muteBtn.addEventListener('click', function () {
+      if (state.musicVolume > 0) {
+        state.musicLastNonZeroVol = state.musicVolume;
+        setMusicVolume(0);
+        vol.value = '0';
+        muteBtn.textContent = 'Unmute';
+      } else {
+        var restore = state.musicLastNonZeroVol || 0.08;
+        setMusicVolume(restore);
+        vol.value = String(Math.round(restore * 500));
+        muteBtn.textContent = 'Mute';
+      }
     });
     volLab.appendChild(vol);
+    volLab.appendChild(muteBtn);
     volLi.appendChild(volLab);
     ul.appendChild(volLi);
     state.musicVolSheet = vol;
@@ -6944,8 +7062,22 @@
       if (state.audio && state.following) pauseFollowing();
     }
     window.addEventListener('wheel', userGrab, { passive: true });
-    window.addEventListener('touchstart', userGrab, { passive: true });
-    window.addEventListener('touchmove', userGrab, { passive: true });
+    /* Never pause following on a tap (touchstart): tapping Play, a dropdown,
+       or a tool button on mobile must keep auto-scroll active. Only pause
+       when the reader actually drags vertically outside the player chrome. */
+    var touchY0 = null, touchInChrome = false;
+    window.addEventListener('touchstart', function (e) {
+      touchY0 = (e.touches && e.touches[0]) ? e.touches[0].clientY : null;
+      touchInChrome = !!(e.target && e.target.closest && e.target.closest('.wt-ui'));
+    }, { passive: true });
+    window.addEventListener('touchmove', function (e) {
+      if (touchInChrome || touchY0 === null) return;
+      var y = (e.touches && e.touches[0]) ? e.touches[0].clientY : touchY0;
+      if (Math.abs(y - touchY0) > 14) {
+        touchY0 = null;
+        userGrab();
+      }
+    }, { passive: true });
     window.addEventListener('resize', function () {
       positionMarker();
       positionTranscriptPanel();

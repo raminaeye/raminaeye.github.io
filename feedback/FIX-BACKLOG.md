@@ -9,6 +9,9 @@ Tracked by the Skills & Tooling agent while monitoring content-agent pushes. Do 
 
 ## Audio-Readiness & Live Marker Polish
 - **`q-learning`** (`tutorials/rl/q-learning/scripts/04-inline.js:91-92`): `#qtWalk` is only created inside `if (lastSegs)` while Play is running, causing the lone live `wtcheck=anchors` miss (seg 165). Fix: always render an empty `<g id="qtWalk">` on initial draw.
+- **`dueling-dqn`**: Figure 5 has a plain-text `V` that should be math-formatted with per-term color; large messy figure with buttons everywhere can become a compact horizontal subplot grid.
+- **11 RL pages missing equation term segments:** `alphazero`, `constitutional-ai`, `dpo`, `dreamer`, `grpo`, `multi-agent-rl`, `reward-models`, `rl-alignment`, `rl-model-based`, `rlaif`, `rlhf`.
+- **7 RL pages needing manifest/sidecar hash refresh (`refresh_fingerprint.py --apply`):** `double-dqn`, `sac`, `grpo`, `reward-models`, `rlaif`, `rlhf`, `muzero`.
 - **`agents` (7 pages) + `prune`**: interactive `.demo` tools have no `wtStep(ordinal)` hook yet (`READY-1`). Add before recording audio walkthroughs.
 - **`toolformer`**: only 1/44 inline math spans wrapped in `<var>` (`FMT-4`).
 

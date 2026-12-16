@@ -56,10 +56,14 @@
             }
             items[i].classList.toggle('eq-active', show);
           }
-          var ts = card.querySelectorAll('.eqt');
-          for(var j = 0; j < ts.length; j++)
-            ts[j].classList.toggle('eqt-active',
-              terms.indexOf(ts[j].getAttribute('data-k')) >= 0);
+          /* KaTeX puts data-k on the inner span; .eqt is its wrapper. */
+          var ts = card.querySelectorAll('.eq-line [data-k]');
+          for(var j = 0; j < ts.length; j++){
+            var dk = ts[j].getAttribute('data-k') || '';
+            var wrap = ts[j].closest('.eqt') || ts[j];
+            wrap.classList.toggle('eqt-active',
+              terms.some(function(t){ return dk === t || dk.indexOf('-' + t + '-') >= 0; }));
+          }
         }
     /* Step map: S1 loss terms; S2 weight + price terms; S3 sum/total;
        S4 diagram highlight on the optimizer, card shows the whole line and its reading. */
@@ -89,18 +93,14 @@
        semantics is classification, with denominator sigma_sem^2; instance and
        depth are regression, so the second sum runs over those two tasks with
        denominator 2 sigma_i^2. */
-    function uwEqLineHTML(){
-      return '<span style="white-space:nowrap"><span class="eqt" data-k="L" style="color:#2c3e50">L</span> &#8776; ' +
-        '(<span class="frac"><span class="top"><span class="eqt" data-k="loss" style="color:#2c3e50">L<sub>sem</sub></span></span><span class="bot"><span class="eqt" data-k="w" style="color:#2c3e50">&#963;<sub>sem</sub>&#178;</span></span></span>' +
-        ' + <span class="eqt" data-k="price" style="color:#5d6d7e">log &#963;<sub>sem</sub></span>)</span> ' +
-        '<span style="white-space:nowrap">+ <span class="eqt" data-k="sum" style="color:#2c3e50">&#931;<sub>i</sub></span> (' +
-        '<span class="frac"><span class="top"><span class="eqt" data-k="loss" style="color:#2c3e50">L<sub>i</sub></span></span><span class="bot"><span class="eqt" data-k="w" style="color:#2c3e50">2&#963;<sub>i</sub>&#178;</span></span></span>' +
-        ' + <span class="eqt" data-k="price" style="color:#5d6d7e">log &#963;<sub>i</sub></span>)</span>';
-    }
+    /* The step equation is constant KaTeX in the section markup; site-math
+       renders it. Re-sync term highlighting once KaTeX has built the .eqt
+       spans, and on every step after that. */
     function renderUwEq(){
-      var line = document.getElementById('uwEqLine');
-      if(line) line.innerHTML = uwEqLineHTML();
       syncEq('uwStepEq', EQMAP[cur].lines, EQMAP[cur].terms);
+      document.addEventListener('sitemath:ready', function(){
+        syncEq('uwStepEq', EQMAP[cur].lines, EQMAP[cur].terms);
+      });
     }
 
     function el(t, a) {

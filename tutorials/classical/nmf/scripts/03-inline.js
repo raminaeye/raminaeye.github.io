@@ -44,7 +44,7 @@
     back.disabled = step === 0; reset.disabled = step === 0; next.disabled = step === 4;
     dots.forEach(function (d) { d.classList.toggle('active', +d.getAttribute('data-s') === step); });
     if (card) {
-      var act = { 0: step >= 1, 1: step >= 2 };
+      var act = { 0: true, 1: true };
       card.querySelectorAll('.eq-line,.eq-why').forEach(function (e) { e.classList.toggle('eq-active', !!act[+e.getAttribute('data-eqline')]); });
       card.querySelectorAll('.eq-item').forEach(function (e) {
         var on = e.getAttribute('data-lines').split(',').some(function (n) { return act[+n]; });

@@ -125,10 +125,11 @@ def main():
 
             drop = soup.new_tag("div", attrs={"class": "eq-drop", "id": f"{cid}-{eq_key}-drop", "data-equation": eq_key})
             btn = soup.new_tag("button", attrs={"type": "button", "class": "eq-drop-head", "aria-expanded": "false"})
+            btn.string = "Explanation"
             body = soup.new_tag("div", attrs={"class": "eq-drop-body"})
 
             line.insert_before(drop)
-            btn.append(line.extract())
+            drop.append(line.extract())
             drop.append(btn)
 
             for wp in why_by_line.get(ln_attr, []):

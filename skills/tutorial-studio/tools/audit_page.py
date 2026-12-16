@@ -73,6 +73,10 @@ def audit_page(repo: str, html_name: str):
                 f"EQ-2 {html_name}: card '{cid}' is not Gen-4 .eq-drop (lines={len(lines)}, drops={len(drops)}, unwrapped_notes={len(whys_outside)}). "
                 f"Fix: run upgrade_eq_cards.py {html_name} --apply."
             )
+        if any(b.find(class_="eq-line") for b in card.find_all("button", class_="eq-drop-head")):
+            errors.append(
+                f"EQ-2 {html_name}: card '{cid}' wraps .eq-line inside <button class=\"eq-drop-head\"> instead of keeping .eq-line outside the button."
+            )
         if card.find("p", class_="eq-what"):
             errors.append(f"EQ-3 {html_name}: card '{cid}' uses <p class=\"eq-what\"> instead of <div class=\"eq-what\">.")
 

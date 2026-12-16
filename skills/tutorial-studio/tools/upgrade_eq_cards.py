@@ -116,33 +116,22 @@ def main():
         if not args.apply:
             continue
 
-        placed = set()
-        last_body = None
+        # Consolidate into ONE clean .eq-drop per card: all .eq-line(s) stay visible above ONE triangle button + ONE .eq-drop-body
+        drop = soup.new_tag("div", attrs={"class": "eq-drop", "id": f"{cid}-drop"})
+        btn = soup.new_tag("button", attrs={"type": "button", "class": "eq-drop-head", "aria-expanded": "false", "aria-label": "Toggle equation explanation"})
+        body = soup.new_tag("div", attrs={"class": "eq-drop-body"})
+
+        lines[0].insert_before(drop)
         for li, line in enumerate(lines):
             eq_key = line.get("data-equation") or f"line{li + 1}"
-            ln_attr = line.get("data-eqline") or str(li)
             line["data-equation"] = eq_key
-
-            drop = soup.new_tag("div", attrs={"class": "eq-drop", "id": f"{cid}-{eq_key}-drop", "data-equation": eq_key})
-            btn = soup.new_tag("button", attrs={"type": "button", "class": "eq-drop-head", "aria-expanded": "false", "aria-label": "Toggle equation explanation"})
-            body = soup.new_tag("div", attrs={"class": "eq-drop-body"})
-
-            line.insert_before(drop)
             drop.append(line.extract())
-            drop.append(btn)
-
-            for wp in why_by_line.get(ln_attr, []):
-                body.append(wp.extract())
-                placed.add(id(wp))
-            drop.append(body)
-            last_body = body
             upgraded_lines += 1
-
-        # Any remaining eq-why notes with mismatched data-eqline go into the last drop body
-        if last_body is not None:
-            for wp in all_whys:
-                if id(wp) not in placed and wp.parent is not None:
-                    last_body.append(wp.extract())
+        drop.append(btn)
+        for wp in all_whys:
+            if wp.parent is not None:
+                body.append(wp.extract())
+        drop.append(body)
 
     if not args.apply:
         print(f"Dry-run: {upgraded_cards} card(s) would be upgraded. Re-run with --apply to write.")

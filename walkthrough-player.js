@@ -11,43 +11,43 @@
 
   /* WALKTHROUGHS-BEGIN */
   var WALKTHROUGHS = {
-    "actor-critic.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/actor-critic-walkthrough.mp3?v=676a546b", "sidecar": "podcasts/actor-critic-walkthrough-sidecar.json?v=676a546b", "script": "podcasts/actor-critic-walkthrough-script.json?v=676a546b", "version": "676a546b", "fingerprint": "3e59510fc0368a10c89267db57570a316fd60d923d7880180985305cf79c53a7", "contentFingerprint": "74efe71d3a503a1c01826a88cd8ee26b865103b9735fe9da009f9d8d440a1ecf", "formatVersion": 1, "totalSecs": 2637},
-    "alphazero.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/alphazero-walkthrough.mp3?v=c289f86d", "sidecar": "podcasts/alphazero-walkthrough-sidecar.json?v=c289f86d", "script": "podcasts/alphazero-walkthrough-script.json?v=c289f86d", "version": "c289f86d", "fingerprint": "351a4d7a44efab055ca3bbcd39e5d4ac0606b939dca7e2d25638f0cdb85a0414", "contentFingerprint": "f752aead4d1149bfc1bdc546d27e5985903f03cbcf0e76dc1802057c5553d2aa", "formatVersion": 1, "totalSecs": 2397},
-    "constitutional-ai.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/constitutional-ai-walkthrough.mp3?v=0d297280", "sidecar": "podcasts/constitutional-ai-walkthrough-sidecar.json?v=0d297280", "script": "podcasts/constitutional-ai-walkthrough-script.json?v=0d297280", "version": "0d297280", "fingerprint": "8fd309760215054363f1c2d34de9735fd944c4ef809d27f707325edd2ca86636", "contentFingerprint": "0716e3ffb18304581112d4519242c11125149be2e63727983cd33efb0218211f", "formatVersion": 1, "totalSecs": 1461},
-    "ddpg-training.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/ddpg-training-walkthrough.mp3?v=41c0a7a4", "sidecar": "podcasts/ddpg-training-walkthrough-sidecar.json?v=41c0a7a4", "script": "podcasts/ddpg-training-walkthrough-script.json?v=41c0a7a4", "version": "41c0a7a4", "fingerprint": "0d64e4edb96d4d23ee771c124c54b4978c5fa57523b6bcf51a303dc4b302f4c9", "contentFingerprint": "b133bb0698d13f88476cc2c7acebcad7a71e5719ea0f2b8a5e227798208f0c72", "formatVersion": 1, "totalSecs": 2374},
-    "ddpg.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/ddpg-walkthrough.mp3?v=06fbe332", "sidecar": "podcasts/ddpg-walkthrough-sidecar.json?v=06fbe332", "script": "podcasts/ddpg-walkthrough-script.json?v=06fbe332", "version": "06fbe332", "fingerprint": "aa9d61f27ead6dc1bf457640dbe283c5d92308a7a788e49dc8bca3e5aedcc83a", "contentFingerprint": "1bc1c25ffcb693ebe56c71947c19b1e79b58f41639934d4ee6423d061c06289f", "formatVersion": 1, "totalSecs": 2944},
-    "double-dqn.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/double-dqn-walkthrough.mp3?v=b1118114", "sidecar": "podcasts/double-dqn-walkthrough-sidecar.json?v=b1118114", "script": "podcasts/double-dqn-walkthrough-script.json?v=b1118114", "version": "b1118114", "fingerprint": "c7142e270a59452e6ee4e413a08c1c44c8707e62a6209b3e4ec17eea8d07ff03", "contentFingerprint": "240d3d566fabb324dbf2e49d694c9ea7d0dff5f364d2148e5ab5260e559fb8cc", "formatVersion": 1, "totalSecs": 2331},
-    "dpo.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/dpo-walkthrough.mp3?v=719471ab", "sidecar": "podcasts/dpo-walkthrough-sidecar.json?v=719471ab", "script": "podcasts/dpo-walkthrough-script.json?v=719471ab", "version": "719471ab", "fingerprint": "1b05bae1be2c8fa63558c8cc4f5cf9dd9589431fe7d8e1a300f97b56703bee57", "contentFingerprint": "72c141ddf2a3f924ac4afe149e6d774bbf66c410c195b3705d7d2328ce432592", "formatVersion": 1, "totalSecs": 2285},
-    "dqn.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/dqn-walkthrough.mp3?v=897a6d48", "sidecar": "podcasts/dqn-walkthrough-sidecar.json?v=897a6d48", "script": "podcasts/dqn-walkthrough-script.json?v=897a6d48", "version": "897a6d48", "fingerprint": "3d7508b4fa23179d6cff894695d0adcd4f911bf6696403eb02ade4f88f8fa294", "contentFingerprint": "de2543d32962a158e98c14e56f066b0562b3e96d89cc2657098e99a8b7e1b522", "formatVersion": 1, "totalSecs": 2767},
-    "dreamer.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/dreamer-walkthrough.mp3?v=28c93b58", "sidecar": "podcasts/dreamer-walkthrough-sidecar.json?v=28c93b58", "script": "podcasts/dreamer-walkthrough-script.json?v=28c93b58", "version": "28c93b58", "fingerprint": "937eeeb4cd671d1266c94d329cfd794443cb504ced1f7cacdec0ade5a4d4d826", "contentFingerprint": "79c84df5fd99f008ed16cc495e2689aebbfbc8b9006adc3adad65e3c2200fa50", "formatVersion": 1, "totalSecs": 3184},
-    "dueling-dqn.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/dueling-dqn-walkthrough.mp3?v=cce33544", "sidecar": "podcasts/dueling-dqn-walkthrough-sidecar.json?v=cce33544", "script": "podcasts/dueling-dqn-walkthrough-script.json?v=cce33544", "version": "cce33544", "fingerprint": "9c00d5aff0e67b42d30299eeaea2b3be6d80289dc89a5b64e5f325a10e9fd85c", "contentFingerprint": "bf1a94dc0dd5e4e8a29343f8fbda044f49d5bf4627cd06eb3a7e9fbea9a5b92a", "formatVersion": 1, "totalSecs": 2208},
-    "dyna.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/dyna-walkthrough.mp3?v=1284c0e2", "sidecar": "podcasts/dyna-walkthrough-sidecar.json?v=1284c0e2", "script": "podcasts/dyna-walkthrough-script.json?v=1284c0e2", "version": "1284c0e2", "fingerprint": "19123d09140e1a9be9f2442cdb22464b0058dec6f90321428a944c9375923359", "contentFingerprint": "835f9bd758591dc93fc95f9e785b77b0ea5941f69be9f18acd9d6fe96bea43bf", "formatVersion": 1, "totalSecs": 2348},
-    "grpo.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/grpo-walkthrough.mp3?v=a0205964", "sidecar": "podcasts/grpo-walkthrough-sidecar.json?v=a0205964", "script": "podcasts/grpo-walkthrough-script.json?v=a0205964", "version": "a0205964", "fingerprint": "c1098b2ba456e9827ebb78b194f4a31ab1b7d3bfd34c97600aa1582013b3a03c", "contentFingerprint": "f251d104178f4bed76d11f5486f95fbff32d921be6bb22bcff0fac3ba5ef6414", "formatVersion": 1, "totalSecs": 3371},
-    "multi-agent-rl.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/multi-agent-rl-walkthrough.mp3?v=eec48297", "sidecar": "podcasts/multi-agent-rl-walkthrough-sidecar.json?v=eec48297", "script": "podcasts/multi-agent-rl-walkthrough-script.json?v=eec48297", "version": "eec48297", "fingerprint": "1e199da1f46656976828fbaa186b9b8821b9d65ac2ae5b277b685172bb8678b6", "contentFingerprint": "bb6a7d0bc4f9b9d6e89a3a94d3b46415665f3ce09c6d02f71bac4f480aee0d9e", "formatVersion": 1, "totalSecs": 4243},
+    "actor-critic.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/actor-critic-walkthrough.mp3?v=676a546b", "sidecar": "podcasts/actor-critic-walkthrough-sidecar.json?v=676a546b", "script": "podcasts/actor-critic-walkthrough-script.json?v=676a546b", "version": "676a546b", "fingerprint": "c320241710f153662677afad6f2ae9de263bbe5e572a9517f4792caac127377c", "contentFingerprint": "2029f1cb2373159c911b96ecce652823e6282575b5658efae810b96e6b33cc8b", "formatVersion": 1, "totalSecs": 2637},
+    "alphazero.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/alphazero-walkthrough.mp3?v=c289f86d", "sidecar": "podcasts/alphazero-walkthrough-sidecar.json?v=c289f86d", "script": "podcasts/alphazero-walkthrough-script.json?v=c289f86d", "version": "c289f86d", "fingerprint": "44eefd0c00ffd39ae8b77dd1cda3652ec7323ec729fbd08e97533a99644a9b79", "contentFingerprint": "2eef6011c21412899800aeed14cc629eebf75de5af91d0928e0fab2bd94bbfd6", "formatVersion": 1, "totalSecs": 2397},
+    "constitutional-ai.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/constitutional-ai-walkthrough.mp3?v=0d297280", "sidecar": "podcasts/constitutional-ai-walkthrough-sidecar.json?v=0d297280", "script": "podcasts/constitutional-ai-walkthrough-script.json?v=0d297280", "version": "0d297280", "fingerprint": "551d221bb5216ebc2944774a134c5818fcf787fa208014f3fb40c07088942053", "contentFingerprint": "a1f5c225587e9131b3836dfaa335d6b10137ea40e22928ce38daf1f103b70a01", "formatVersion": 1, "totalSecs": 1461},
+    "ddpg-training.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/ddpg-training-walkthrough.mp3?v=41c0a7a4", "sidecar": "podcasts/ddpg-training-walkthrough-sidecar.json?v=41c0a7a4", "script": "podcasts/ddpg-training-walkthrough-script.json?v=41c0a7a4", "version": "41c0a7a4", "fingerprint": "c05fd7292085bc35b2a7349bd176e046513aa456c71a209644439c34ba79524e", "contentFingerprint": "4311e7e78e157f5f62e9792381f0ac4863640ce8cba16f2ed8c263fc1249fd8a", "formatVersion": 1, "totalSecs": 2374},
+    "ddpg.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/ddpg-walkthrough.mp3?v=06fbe332", "sidecar": "podcasts/ddpg-walkthrough-sidecar.json?v=06fbe332", "script": "podcasts/ddpg-walkthrough-script.json?v=06fbe332", "version": "06fbe332", "fingerprint": "815da54827803ddc8d84445bfd8d491b27324c603d0cb0c85037b690762cf1f5", "contentFingerprint": "3c2811cdbdb1c1b0b339c60f146786cdb8d20d069a646cf2edc0ef78ff79fda1", "formatVersion": 1, "totalSecs": 2944},
+    "double-dqn.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/double-dqn-walkthrough.mp3?v=b1118114", "sidecar": "podcasts/double-dqn-walkthrough-sidecar.json?v=b1118114", "script": "podcasts/double-dqn-walkthrough-script.json?v=b1118114", "version": "b1118114", "fingerprint": "b5323577e5e2bb321a2c9aa4384482fdc616b596127c83f673b61a5a65140e77", "contentFingerprint": "e80affab05c4f8c3607e0477e42e598edc01c214e9cf3e6d9474c585f0bc7e5b", "formatVersion": 1, "totalSecs": 2331},
+    "dpo.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/dpo-walkthrough.mp3?v=719471ab", "sidecar": "podcasts/dpo-walkthrough-sidecar.json?v=719471ab", "script": "podcasts/dpo-walkthrough-script.json?v=719471ab", "version": "719471ab", "fingerprint": "098ff339ec141038d62890deeb897731e49ee35c0700d07a85327c589dbc23be", "contentFingerprint": "1344a59a90de75fa7ae1fa47cc2ae3c966d7535bd6cdcfdd4b58f35e0583ad5a", "formatVersion": 1, "totalSecs": 2285},
+    "dqn.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/dqn-walkthrough.mp3?v=897a6d48", "sidecar": "podcasts/dqn-walkthrough-sidecar.json?v=897a6d48", "script": "podcasts/dqn-walkthrough-script.json?v=897a6d48", "version": "897a6d48", "fingerprint": "ea5a97f020de6102dc9b2b5b6051ec5db6596b4035519fd0205c4ef2a04bf109", "contentFingerprint": "fccb72938db06785da77c2cc6683b757c4700677316be1d2ebece3f77eea495e", "formatVersion": 1, "totalSecs": 2767},
+    "dreamer.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/dreamer-walkthrough.mp3?v=28c93b58", "sidecar": "podcasts/dreamer-walkthrough-sidecar.json?v=28c93b58", "script": "podcasts/dreamer-walkthrough-script.json?v=28c93b58", "version": "28c93b58", "fingerprint": "8dd85369655af200b2e1fc113d2a2c15da8a34263a72706d6c438398f0f7c4ae", "contentFingerprint": "0978fda3efdb74e64f418419edd384fdc449e2aa6b26cce7b0a8e40e12932fa1", "formatVersion": 1, "totalSecs": 3184},
+    "dueling-dqn.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/dueling-dqn-walkthrough.mp3?v=cce33544", "sidecar": "podcasts/dueling-dqn-walkthrough-sidecar.json?v=cce33544", "script": "podcasts/dueling-dqn-walkthrough-script.json?v=cce33544", "version": "cce33544", "fingerprint": "c840c93159ed543c866df8c6159d149fb45d7f39423e53dd4d54193cd0aa0df9", "contentFingerprint": "65913bcaaa1c6e1889c42f92a073d0b5f51b59772f3fcd87911a14d0d63cafc1", "formatVersion": 1, "totalSecs": 2208},
+    "dyna.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/dyna-walkthrough.mp3?v=1284c0e2", "sidecar": "podcasts/dyna-walkthrough-sidecar.json?v=1284c0e2", "script": "podcasts/dyna-walkthrough-script.json?v=1284c0e2", "version": "1284c0e2", "fingerprint": "177dfdde67d7af5f4aa434abbfd1cd82b0640c32c474920532132c8492f83276", "contentFingerprint": "1ef262ec7ac18416be150980d8fa0391aea4d4d94a470f9a73eb11a4cc249ff0", "formatVersion": 1, "totalSecs": 2348},
+    "grpo.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/grpo-walkthrough.mp3?v=a0205964", "sidecar": "podcasts/grpo-walkthrough-sidecar.json?v=a0205964", "script": "podcasts/grpo-walkthrough-script.json?v=a0205964", "version": "a0205964", "fingerprint": "6c0948554b008aae055b40942a423cb9e440c3f8dee9ab29752d47c13501cf9c", "contentFingerprint": "4991b20bdcbca4feba0cfda41f175fccb66771775abebaca8c757aefb216e286", "formatVersion": 1, "totalSecs": 3371},
+    "multi-agent-rl.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/multi-agent-rl-walkthrough.mp3?v=eec48297", "sidecar": "podcasts/multi-agent-rl-walkthrough-sidecar.json?v=eec48297", "script": "podcasts/multi-agent-rl-walkthrough-script.json?v=eec48297", "version": "eec48297", "fingerprint": "2328fbba0bcafb9db77fc2a9a60f244bafbb081488413410eced80d21a2d36b6", "contentFingerprint": "107cc9d6b46b942bc3217ed8b515c5805603a5dede7d4eec74ffe767ae816e92", "formatVersion": 1, "totalSecs": 4243},
     "ppo.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/ppo-walkthrough.mp3?v=c5659609", "sidecar": "podcasts/ppo-walkthrough-sidecar.json?v=c5659609", "script": "podcasts/ppo-walkthrough-script.json?v=c5659609", "version": "c5659609", "fingerprint": "b78485505c7c26a09ed0f41bfd02794de98d0e115eab3ca0c40b38cb1691bdd2", "contentFingerprint": "05a36f6d887ee62060085694e5283c91976172972b92f522bdd4277c87c81468", "formatVersion": 1, "totalSecs": 3180},
-    "q-learning.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/q-learning-walkthrough.mp3?v=4ce800ac", "sidecar": "podcasts/q-learning-walkthrough-sidecar.json?v=4ce800ac", "script": "podcasts/q-learning-walkthrough-script.json?v=4ce800ac", "version": "4ce800ac", "fingerprint": "934cd1dca0d6463125b6cbb5fcfbbab42f21e0719ec0e12ea4ff19ae1456260e", "contentFingerprint": "a7300bfcbcc102ab832f4b86d047e4322239c18ac7c5477a17ad064e8adecb0f", "formatVersion": 1, "totalSecs": 3168},
-    "reinforce.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/reinforce-walkthrough.mp3?v=4dfead9c", "sidecar": "podcasts/reinforce-walkthrough-sidecar.json?v=4dfead9c", "script": "podcasts/reinforce-walkthrough-script.json?v=4dfead9c", "version": "4dfead9c", "fingerprint": "6a4f3035f7918e5038c13360bdc8f04dde390e415872a97b2a2bb4c70832b3fb", "contentFingerprint": "8eb53e68a972fe7ba3817b8968c07ff6de6c3626a2195b69de6b12e2dbf16c9a", "formatVersion": 1, "totalSecs": 3619},
-    "reward-models.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/reward-models-walkthrough.mp3?v=578e4c3a", "sidecar": "podcasts/reward-models-walkthrough-sidecar.json?v=578e4c3a", "script": "podcasts/reward-models-walkthrough-script.json?v=578e4c3a", "version": "578e4c3a", "fingerprint": "995cb1bb513239232b23a297d3812681897ddb37aa7582816284f98e1acb4c05", "contentFingerprint": "732fdc491df926df7bd60b75dea8e05613d68b501c3fed88714741a010b23496", "formatVersion": 1, "totalSecs": 1773},
-    "rl-alignment.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/rl-alignment-walkthrough.mp3?v=3aee3f12", "sidecar": "podcasts/rl-alignment-walkthrough-sidecar.json?v=3aee3f12", "script": "podcasts/rl-alignment-walkthrough-script.json?v=3aee3f12", "version": "3aee3f12", "fingerprint": "1f0de63626e792dc4803b3c06ad69a6c5b30c3bcd27de62c0b2b99e89969d9bf", "contentFingerprint": "d1ec3f47fe50fd9830040182e08d92675086128536551fb9f76e9d3a465db4b4", "formatVersion": 1, "totalSecs": 2064},
-    "rl-continuous-actions.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/rl-continuous-actions-walkthrough.mp3?v=27f0fa50", "sidecar": "podcasts/rl-continuous-actions-walkthrough-sidecar.json?v=27f0fa50", "script": "podcasts/rl-continuous-actions-walkthrough-script.json?v=27f0fa50", "version": "27f0fa50", "fingerprint": "94dacb722faf142fcd342b24ff564140831bd58a8287472bc4432eef0b950fdf", "contentFingerprint": "7e624c8f5b5b6959c3d2ac820f2c21ed2c4283005c8bba258577d5b02e8b9d2d", "formatVersion": 1, "totalSecs": 2239},
-    "rl-methods.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/rl-methods-walkthrough.mp3?v=80a5c2e0", "sidecar": "podcasts/rl-methods-walkthrough-sidecar.json?v=80a5c2e0", "script": "podcasts/rl-methods-walkthrough-script.json?v=80a5c2e0", "version": "80a5c2e0", "fingerprint": "afc5c57ad5a301d391a970be39c4806881e0857cb6323f96a30b8f633b7ae781", "contentFingerprint": "7d439e5c787d929d8e202cec341e3214d9ddb46acf20013b7e9469e5257a26bb", "formatVersion": 1, "totalSecs": 2746},
-    "rl-model-based.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/rl-model-based-walkthrough.mp3?v=45615b21", "sidecar": "podcasts/rl-model-based-walkthrough-sidecar.json?v=45615b21", "script": "podcasts/rl-model-based-walkthrough-script.json?v=45615b21", "version": "45615b21", "fingerprint": "375ccf10eda082b058233c21c63f2c88b9d65463b36fa305d7efec88ff01e7e5", "contentFingerprint": "bd1850b820ce4a5a67d1900b8e066d8216806c2461f433b51ffebd77ee854404", "formatVersion": 1, "totalSecs": 1565},
+    "q-learning.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/q-learning-walkthrough.mp3?v=4ce800ac", "sidecar": "podcasts/q-learning-walkthrough-sidecar.json?v=4ce800ac", "script": "podcasts/q-learning-walkthrough-script.json?v=4ce800ac", "version": "4ce800ac", "fingerprint": "9d0d4fe486e343de74c91dd1f1c1d5f714423aa0f1c29beb75a0820aded2b339", "contentFingerprint": "0e40d92791fe9b737cb7f62685f749660663c4a855b39fcbe859adc0cedb6756", "formatVersion": 1, "totalSecs": 3168},
+    "reinforce.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/reinforce-walkthrough.mp3?v=4dfead9c", "sidecar": "podcasts/reinforce-walkthrough-sidecar.json?v=4dfead9c", "script": "podcasts/reinforce-walkthrough-script.json?v=4dfead9c", "version": "4dfead9c", "fingerprint": "1583e6c62783e7e1b9814deccdefdf6a663621f763600bdddd0155244377377a", "contentFingerprint": "9862a361248a96fcb013bea39d1b0c14df642e9a39c628de6c3d46250739222d", "formatVersion": 1, "totalSecs": 3619},
+    "reward-models.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/reward-models-walkthrough.mp3?v=578e4c3a", "sidecar": "podcasts/reward-models-walkthrough-sidecar.json?v=578e4c3a", "script": "podcasts/reward-models-walkthrough-script.json?v=578e4c3a", "version": "578e4c3a", "fingerprint": "1833fa1e38808c43f480080cc8e22c87f61e2937bc2fd8ee87db048b2c512872", "contentFingerprint": "2fb7f2f66f9dcde0e7a8cec7d6c81033b198966dda0f5f21247ac1c9a7d86df0", "formatVersion": 1, "totalSecs": 1773},
+    "rl-alignment.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/rl-alignment-walkthrough.mp3?v=3aee3f12", "sidecar": "podcasts/rl-alignment-walkthrough-sidecar.json?v=3aee3f12", "script": "podcasts/rl-alignment-walkthrough-script.json?v=3aee3f12", "version": "3aee3f12", "fingerprint": "2bb3fd518cb80a4e329cc034720f9938b9af38a51e19a655b50bb77b2027faa7", "contentFingerprint": "a86ffc53bc8283e466a1c0764b3ced7e4baeb7267fc3306a802f507f4b6b0619", "formatVersion": 1, "totalSecs": 2064},
+    "rl-continuous-actions.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/rl-continuous-actions-walkthrough.mp3?v=27f0fa50", "sidecar": "podcasts/rl-continuous-actions-walkthrough-sidecar.json?v=27f0fa50", "script": "podcasts/rl-continuous-actions-walkthrough-script.json?v=27f0fa50", "version": "27f0fa50", "fingerprint": "37683e77bb92b9df81047d548d5b963e94964b16ad4824bcd7a738aac44bad44", "contentFingerprint": "5abc39cb44df76e49d212e32054bc73caa33a3aae84b545f591e9a2c61801ae1", "formatVersion": 1, "totalSecs": 2239},
+    "rl-methods.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/rl-methods-walkthrough.mp3?v=80a5c2e0", "sidecar": "podcasts/rl-methods-walkthrough-sidecar.json?v=80a5c2e0", "script": "podcasts/rl-methods-walkthrough-script.json?v=80a5c2e0", "version": "80a5c2e0", "fingerprint": "754518e34dd2d4fa35f29545e509243a19c62a1ffa07ff6e9db628e4b2f329dd", "contentFingerprint": "b13bcf6f663ef41202a6a9ad6f541a16ab1da7b1e2d59eece6975ec6527bb3b7", "formatVersion": 1, "totalSecs": 2746},
+    "rl-model-based.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/rl-model-based-walkthrough.mp3?v=45615b21", "sidecar": "podcasts/rl-model-based-walkthrough-sidecar.json?v=45615b21", "script": "podcasts/rl-model-based-walkthrough-script.json?v=45615b21", "version": "45615b21", "fingerprint": "5956e91f39255d4004fb804f8654e5ec21e2773867c263260c07f24dba0a7213", "contentFingerprint": "cdd39306fdd21f4750c1bcbb0d6861c2cc071feea60a48c8be6afd14d710a778", "formatVersion": 1, "totalSecs": 1565},
     "rl-policy-gradients.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/rl-policy-gradients-walkthrough.mp3?v=d1573d9e", "sidecar": "podcasts/rl-policy-gradients-walkthrough-sidecar.json?v=d1573d9e", "script": "podcasts/rl-policy-gradients-walkthrough-script.json?v=d1573d9e", "version": "d1573d9e", "fingerprint": "b220ccfbc06b6541cdfe84a9c581bc741769b385c0c8ba4db4776d4884699b7a", "contentFingerprint": "d9a0d373c619d1ca59bb72b6d610c1886e58aa379b81f93d1afd1004b6d17dc6", "formatVersion": 1, "totalSecs": 3795},
     "rl.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/rl-walkthrough.mp3?v=89a814d9", "sidecar": "podcasts/rl-walkthrough-sidecar.json?v=89a814d9", "script": "podcasts/rl-walkthrough-script.json?v=89a814d9", "version": "89a814d9", "fingerprint": "75d21dafedb39d6b2e7a82feab946ac4bb6aa8ee6ec037f057c07110b6710e0e", "contentFingerprint": "9906428cc964452a615a9acab856d5b8a608a4890f6a63f20ac7e954338b4c0a", "formatVersion": 1, "totalSecs": 3984},
-    "rlaif.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/rlaif-walkthrough.mp3?v=a690f788", "sidecar": "podcasts/rlaif-walkthrough-sidecar.json?v=a690f788", "script": "podcasts/rlaif-walkthrough-script.json?v=a690f788", "version": "a690f788", "fingerprint": "bc80b605ac8af72b658d37795047e96bcacde97048a344e6cc2916ed0c40589f", "contentFingerprint": "181ff6fbf27aed1ffda3648d000207a22d415470d21b8dac8d453bdcc5999467", "formatVersion": 1, "totalSecs": 1864},
-    "rlhf.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/rlhf-walkthrough.mp3?v=4242c8f8", "sidecar": "podcasts/rlhf-walkthrough-sidecar.json?v=4242c8f8", "script": "podcasts/rlhf-walkthrough-script.json?v=4242c8f8", "version": "4242c8f8", "fingerprint": "0b0de15121c80dc4474f91ba21feffc75094344cfd628ead6c139e73becaeaf3", "contentFingerprint": "8940af4e8da996f20fc3e5cbe60e980723e651bb4a956e55309a714034a9bd56", "formatVersion": 1, "totalSecs": 2501},
-    "sac.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/sac-walkthrough.mp3?v=23d58db6", "sidecar": "podcasts/sac-walkthrough-sidecar.json?v=23d58db6", "script": "podcasts/sac-walkthrough-script.json?v=23d58db6", "version": "23d58db6", "fingerprint": "7971d838657480c6e9baa6ce1ff66e7d4d26cb179ad5ac5163a5fcdaf70bda9d", "contentFingerprint": "7d4c515a758e3297f987f165ad13953deda975a684000c6cb7554410386a06e5", "formatVersion": 1, "totalSecs": 4181},
-    "sarsa.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/sarsa-walkthrough.mp3?v=c081e220", "sidecar": "podcasts/sarsa-walkthrough-sidecar.json?v=c081e220", "script": "podcasts/sarsa-walkthrough-script.json?v=c081e220", "version": "c081e220", "fingerprint": "92f5285d3388a3734ecd3f9c4db1eb37b8620e84c99f31c80f9563912d2867ee", "contentFingerprint": "2e15c6f71d352e0766441309c60a5491727fcba95866975815c7dc00f459e651", "formatVersion": 1, "totalSecs": 2349},
-    "td3.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/td3-walkthrough.mp3?v=b5c1862b", "sidecar": "podcasts/td3-walkthrough-sidecar.json?v=b5c1862b", "script": "podcasts/td3-walkthrough-script.json?v=b5c1862b", "version": "b5c1862b", "fingerprint": "61503c447102482493cfb45df2b2e015b4adcedb195ecb3a588bdb6253f5b4ca", "contentFingerprint": "c2873f96dadc469cfd7ca5648b6be764ebf411b8c9f21334d4735cfba026abb6", "formatVersion": 1, "totalSecs": 3186},
-    "muzero.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/muzero-walkthrough.mp3?v=7d4c47da", "sidecar": "podcasts/muzero-walkthrough-sidecar.json?v=7d4c47da", "script": "podcasts/muzero-walkthrough-script.json?v=7d4c47da", "version": "7d4c47da", "fingerprint": "c694640a73fb2e91140f2e024775cb5428f0a4bc93add0bdf1e80a1e9697625f", "contentFingerprint": "851f4af8602b66037456d4232a610370f8766a7242d55ba142ca0df9c58c92c0", "formatVersion": 1, "totalSecs": 3041},
-    "generative-models.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/generative-models-walkthrough.mp3?v=5d63a106", "sidecar": "podcasts/generative-models-walkthrough-sidecar.json?v=5d63a106", "script": "podcasts/generative-models-walkthrough-script.json?v=5d63a106", "version": "5d63a106", "fingerprint": "079c5c871748d38378032747898bed609f6bf3a59ef465e8fceedeb1042f2cec", "contentFingerprint": "b251f5ec2800e591b4605c4c6b04c5e754ca6e3529cc0dbed4baea664619a883", "formatVersion": 1, "totalSecs": 961},
-    "torl.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/torl-walkthrough.mp3?v=0e0b7aef", "sidecar": "podcasts/torl-walkthrough-sidecar.json?v=0e0b7aef", "script": "podcasts/torl-walkthrough-script.json?v=0e0b7aef", "version": "0e0b7aef", "fingerprint": "e683fa55b6007de2f79673e48fbf38639c63b6f5d5298fe47c54703d228602b6", "contentFingerprint": "0e6c80d92ef8e05497ec54d22241a536513bb4205f8633292df30d23461a2d61", "formatVersion": 1, "totalSecs": 1799},
+    "rlaif.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/rlaif-walkthrough.mp3?v=a690f788", "sidecar": "podcasts/rlaif-walkthrough-sidecar.json?v=a690f788", "script": "podcasts/rlaif-walkthrough-script.json?v=a690f788", "version": "a690f788", "fingerprint": "ae63a92177cf4ab197c1bf2efec686abb437ded9b589c551d2827366e8e83cae", "contentFingerprint": "c771d842e4cc4026f2a270c2cee263e6016e9068f8f18092fd14fc86861ae5d1", "formatVersion": 1, "totalSecs": 1864},
+    "rlhf.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/rlhf-walkthrough.mp3?v=4242c8f8", "sidecar": "podcasts/rlhf-walkthrough-sidecar.json?v=4242c8f8", "script": "podcasts/rlhf-walkthrough-script.json?v=4242c8f8", "version": "4242c8f8", "fingerprint": "8004e626fcefa4dbccabb2a27f9da4b7d112bf5d56b662a16f2e37ca8dbe261c", "contentFingerprint": "1e68bb54d0b16ac5b80eb62b2ac7afd3403ee496c6628b6175f961bbe5525796", "formatVersion": 1, "totalSecs": 2501},
+    "sac.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/sac-walkthrough.mp3?v=23d58db6", "sidecar": "podcasts/sac-walkthrough-sidecar.json?v=23d58db6", "script": "podcasts/sac-walkthrough-script.json?v=23d58db6", "version": "23d58db6", "fingerprint": "62c07b4a66f6565bf09140460554639e6b8ae6038e21657e21ba3c8d001be464", "contentFingerprint": "18358f185248a649f7a3360ba2d2bf71c7d8b9154a0fe7653cfcc8119b7f9a32", "formatVersion": 1, "totalSecs": 4181},
+    "sarsa.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/sarsa-walkthrough.mp3?v=c081e220", "sidecar": "podcasts/sarsa-walkthrough-sidecar.json?v=c081e220", "script": "podcasts/sarsa-walkthrough-script.json?v=c081e220", "version": "c081e220", "fingerprint": "23dafc3aa4fadf9cc75d9aa6a85db7dd2b4acf84cd24d972ef23f1b36153c11a", "contentFingerprint": "ba68eac7297f7424fe4037aad86cbee821e8452864f65e0dd428752cb1e9b6ae", "formatVersion": 1, "totalSecs": 2349},
+    "td3.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/td3-walkthrough.mp3?v=b5c1862b", "sidecar": "podcasts/td3-walkthrough-sidecar.json?v=b5c1862b", "script": "podcasts/td3-walkthrough-script.json?v=b5c1862b", "version": "b5c1862b", "fingerprint": "74c5709a19d6b2976ad9ce6775c924fab73bf41ebb3741e2a3310f6bf81b2bed", "contentFingerprint": "ad66720604d3e58bac5de5a3c0348b4b39ef62fb1bc9d4f4a8d79659db30561d", "formatVersion": 1, "totalSecs": 3186},
+    "muzero.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/muzero-walkthrough.mp3?v=7d4c47da", "sidecar": "podcasts/muzero-walkthrough-sidecar.json?v=7d4c47da", "script": "podcasts/muzero-walkthrough-script.json?v=7d4c47da", "version": "7d4c47da", "fingerprint": "3ffe98abbbd45d6b194043bf72d37325f988cd1cb43dfec9f6cf37c8ab264415", "contentFingerprint": "5a95bbcac611b04b6553d4021a0fdff3146a840c90da16a5caf7ee3e7ac9e9cf", "formatVersion": 1, "totalSecs": 3041},
+    "generative-models.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/generative-models-walkthrough.mp3?v=5d63a106", "sidecar": "podcasts/generative-models-walkthrough-sidecar.json?v=5d63a106", "script": "podcasts/generative-models-walkthrough-script.json?v=5d63a106", "version": "5d63a106", "fingerprint": "d53ff8e435dffa6b3e935f05c46d62f13270a41a24363d1191a1f9dbbb230c13", "contentFingerprint": "e08f2627f9d6a0f0abec6bc15878e69a814de15426251b013f35692db366b3c1", "formatVersion": 1, "totalSecs": 961},
+    "torl.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/torl-walkthrough.mp3?v=0e0b7aef", "sidecar": "podcasts/torl-walkthrough-sidecar.json?v=0e0b7aef", "script": "podcasts/torl-walkthrough-script.json?v=0e0b7aef", "version": "0e0b7aef", "fingerprint": "fc91683c363d6f79a2f0bccfb73b8fc0e962a3d0170b3e8fa7e87a982f02a28a", "contentFingerprint": "b5576a1774ab3ad551b8c5ee3b18c95cf850ffec79503c5d3e546e38ad5bf70b", "formatVersion": 1, "totalSecs": 1799},
     "search-rl.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/search-rl-walkthrough.mp3?v=a213d0b1", "sidecar": "podcasts/search-rl-walkthrough-sidecar.json?v=a213d0b1", "script": "podcasts/search-rl-walkthrough-script.json?v=a213d0b1", "version": "a213d0b1", "fingerprint": "8f56806c849d4e318d0c59f666da71436ed3cb89d6403be0206088b8bed0548d", "contentFingerprint": "cd6cf413d574111541f60b1b91e1b6a817da20f35a6083ce08cc9edb6f073187", "formatVersion": 1, "totalSecs": 2013},
     "tool-r1.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/tool-r1-walkthrough.mp3?v=26418491", "sidecar": "podcasts/tool-r1-walkthrough-sidecar.json?v=26418491", "script": "podcasts/tool-r1-walkthrough-script.json?v=26418491", "version": "26418491", "fingerprint": "1e016a6a0aaa5f7834a475b90a9272e866a1045d46fcaf5eca1ee1cf409dc121", "contentFingerprint": "dbc14fd5e0feb0dfcd237b7dd5d4fb39b84fd08d91b2a490bbf129f86383d8fe", "formatVersion": 1, "totalSecs": 1823},
     "building-agents.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/building-agents-walkthrough.mp3?v=b820d7ca", "sidecar": "podcasts/building-agents-walkthrough-sidecar.json?v=b820d7ca", "script": "podcasts/building-agents-walkthrough-script.json?v=b820d7ca", "version": "b820d7ca", "fingerprint": "4715c4f5ca8238e5dfe9e9334ccea931832f7cc191b4add4a9c2f06b1ff00675", "contentFingerprint": "92dc2c8c1a1b81e1ee63a77cd7052bb94e1216e5de11b684f844a454a4c25aeb", "formatVersion": 1, "totalSecs": 1884},
     "mcp.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/mcp-walkthrough.mp3?v=d20fa496", "sidecar": "podcasts/mcp-walkthrough-sidecar.json?v=d20fa496", "script": "podcasts/mcp-walkthrough-script.json?v=d20fa496", "version": "d20fa496", "fingerprint": "d2a3040f9877f8cbdcf999d9c1351db9cd02b647fa9735aaddcdb3ee947e9f71", "contentFingerprint": "046229b85631bd50e18b017de3f6f5a015fe7bea5d5647c1c00588dc69bef173", "formatVersion": 1, "totalSecs": 1437},
     "fewer-calls.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/fewer-calls-walkthrough.mp3?v=a1510c42", "sidecar": "podcasts/fewer-calls-walkthrough-sidecar.json?v=a1510c42", "script": "podcasts/fewer-calls-walkthrough-script.json?v=a1510c42", "version": "a1510c42", "fingerprint": "9e90656ed6f93bf5dd0876313192f796b4b8c7dacbbffe82417184b1b82e4232", "contentFingerprint": "26eecd39b2f338fc158ec78bc103d8384d22034dcb642f84f65995b565eb4323", "formatVersion": 1, "totalSecs": 2270},
-    "judging-tools.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/judging-tools-walkthrough.mp3?v=eb10eaa1", "sidecar": "podcasts/judging-tools-walkthrough-sidecar.json?v=eb10eaa1", "script": "podcasts/judging-tools-walkthrough-script.json?v=eb10eaa1", "version": "eb10eaa1", "fingerprint": "2510715c33baf1b68a78c37062d4849cfe5dc5fe85ccf18f32a53340f52a918b", "contentFingerprint": "671622980d748e1bc3139f2d840b007adb4e85346258526f3c3eb82ce2364234", "formatVersion": 1, "totalSecs": 1914},
+    "judging-tools.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/judging-tools-walkthrough.mp3?v=eb10eaa1", "sidecar": "podcasts/judging-tools-walkthrough-sidecar.json?v=eb10eaa1", "script": "podcasts/judging-tools-walkthrough-script.json?v=eb10eaa1", "version": "eb10eaa1", "fingerprint": "69ea861d07210a61e76c45e1ff57005f370815d865bbbb2cf2095d013ba23fef", "contentFingerprint": "8cec38c70128c65ad043e640b1598d04e12e8d0c8bc436ca18a8e32540b1da34", "formatVersion": 1, "totalSecs": 1914},
     "agents-intro.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/agents-intro-walkthrough.mp3?v=5122cc71", "sidecar": "podcasts/agents-intro-walkthrough-sidecar.json?v=5122cc71", "script": "podcasts/agents-intro-walkthrough-script.json?v=5122cc71", "version": "5122cc71", "fingerprint": "42941d747fe0afe0ae264bbb1cda3e34d3bcd0c088e3a62b7744e5f5ad310c8a", "contentFingerprint": "6cb35664ca0d0c4ec8e59fabb5a9f2dac9dab17de3b2a05ebf0aee2162c5c566", "formatVersion": 1, "totalSecs": 1339},
     "mrkl.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/mrkl-walkthrough.mp3?v=29a836ee", "sidecar": "podcasts/mrkl-walkthrough-sidecar.json?v=29a836ee", "script": "podcasts/mrkl-walkthrough-script.json?v=29a836ee", "version": "29a836ee", "fingerprint": "64a57dbfd7aa79d48ce597806b0873e2e04561c49aa8e64eaa267ecbc0901204", "contentFingerprint": "c2995c1cf8020bdbb53d8c8180c9b80016049cd75f20a5e5dc40cb41e6cf7ee7", "formatVersion": 1, "totalSecs": 1371},
     "chain-of-thought.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/chain-of-thought-walkthrough.mp3?v=5f769840", "sidecar": "podcasts/chain-of-thought-walkthrough-sidecar.json?v=5f769840", "script": "podcasts/chain-of-thought-walkthrough-script.json?v=5f769840", "version": "5f769840", "fingerprint": "445846ebbf76ef232bb46580697001bde2e1ab62037af424664c77eb7fc3cd0e", "contentFingerprint": "017dd12fed401932241b2e034bbd9f1102405ce9fc4055a8e3b2c0f4f207fbfb", "formatVersion": 1, "totalSecs": 1211},
@@ -154,6 +154,9 @@
        span, so the line being walked term by term carries the
        background instead of guessing which term is spoken. */
     '.eq-line.wt-term-line{background:#fef3c7}' +
+    '.eq-card .eq-line{font-size:1.05rem!important;font-weight:400!important;line-height:1.85}' +
+    '.eq-card .eq-line .katex{font-size:1.02em;font-weight:400}' +
+    '@media (max-width:480px){.eq-card .eq-line{font-size:1rem!important}}' +
     '.code-drop{margin:-.25rem 0 1rem;border:1px solid #e2e8f0;border-radius:8px;padding:.35rem .65rem;background:#f8fafc}' +
     '.code-drop-head{display:flex;align-items:center;justify-content:space-between;width:100%;background:none;border:0;padding:.15rem 0;cursor:pointer;font:inherit;font-size:.86rem;font-weight:600;color:#334155;text-align:left}' +
     '.code-drop-head::after{content:"\\25BE";font-size:.85em;color:#64748b;transition:transform .15s ease}' +
@@ -161,7 +164,7 @@
     '.code-drop-body{display:none;margin-top:.45rem;font-size:.88rem}' +
     '.code-drop.code-open .code-drop-body{display:block}' +
     '.code-drop ol.cs-notes{margin:0}' +
-    '.wt-code-band{position:absolute;left:0;right:0;pointer-events:none;border-left:4px solid #f59e0b;background:rgba(250,204,21,0.16);box-sizing:border-box;z-index:2}' +
+    '.wt-code-band{position:absolute;left:0;right:0;pointer-events:none;border-left:4px solid rgb(121,184,255);background:rgba(121,184,255,0.22);box-sizing:border-box;z-index:2}' +
     /* Reading highlight (Ramin, 2026-12-14): the words being read
        carry a translucent amber wash, from the current marker to
        the next. The Custom Highlight API paints the Range with no
@@ -4338,6 +4341,11 @@
   function openCodeDrop(unit, seg) {
     enhanceCodeDrops();
     bindFigDropReaderState();
+    relayoutCodeSections();
+    window.addEventListener('load', relayoutCodeSections);
+    window.addEventListener('resize', relayoutCodeSections);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(relayoutCodeSections);
+    setTimeout(relayoutCodeSections, 400);
     var drop = null;
     if (unit && unit.el) {
       if (unit.el.closest) drop = unit.el.closest('.code-drop');
@@ -4403,6 +4411,59 @@
     } catch (e) { return null; }
   }
 
+  /* Canonical code-section band colors: 1=blue, 2=orange, 3=green, 4=purple, 5=coral, 6=cyan */
+  var CODE_BAND_RGB = [
+    '121,184,255',
+    '255,171,112',
+    '133,232,157',
+    '210,168,255',
+    '255,161,152',
+    '118,227,234'
+  ];
+
+  function relayoutCodeSections() {
+    var pres = document.querySelectorAll('pre.cs');
+    for (var pi = 0; pi < pres.length; pi++) {
+      var pre = pres[pi];
+      var code = pre.querySelector('code');
+      if (!code) continue;
+      var ranges = parseCodeRanges(pre);
+      if (!ranges.length) continue;
+      var cs = window.getComputedStyle ? getComputedStyle(code) : null;
+      var pcs = window.getComputedStyle ? getComputedStyle(pre) : null;
+      var lh = (cs && parseFloat(cs.lineHeight)) || 20;
+      var pt = (pcs && parseFloat(pcs.paddingTop)) || 12;
+      if (pcs && pcs.position === 'static') pre.style.position = 'relative';
+      var old = pre.querySelectorAll('.cs-g');
+      for (var j = 0; j < old.length; j++) pre.removeChild(old[j]);
+      var imgs = [], sizes = [], pos = [];
+      for (var i = 0; i < ranges.length; i++) {
+        var a = ranges[i][0], b = ranges[i][1];
+        var rgb = CODE_BAND_RGB[i % CODE_BAND_RGB.length];
+        var measured = codeLineRangeRect(pre, code, a, b);
+        var firstMeasured = codeLineRangeRect(pre, code, a, a);
+        var top = measured ? Math.max(0, measured.top) : (pt + (a - 1) * lh);
+        var h = measured ? Math.max(lh, measured.height) : ((b - a + 1) * lh);
+        imgs.push('linear-gradient(rgba(' + rgb + ',.65),rgba(' + rgb + ',.65))',
+                  'linear-gradient(rgba(' + rgb + ',.15),rgba(' + rgb + ',.15))');
+        sizes.push('3px ' + h + 'px', '100% ' + h + 'px');
+        pos.push('0 ' + top + 'px', '0 ' + top + 'px');
+        var g = document.createElement('span');
+        g.className = 'cs-g';
+        g.setAttribute('aria-hidden', 'true');
+        g.setAttribute('data-n', String(i + 1));
+        var gTop = firstMeasured ? (firstMeasured.top + Math.max(0, (firstMeasured.height - 13) / 2)) : (top + (lh - 11) / 2);
+        g.style.top = gTop + 'px';
+        g.style.color = 'rgb(' + rgb + ')';
+        pre.insertBefore(g, code);
+      }
+      pre.style.backgroundImage = imgs.join(',');
+      pre.style.backgroundSize = sizes.join(',');
+      pre.style.backgroundPosition = pos.join(',');
+      pre.style.backgroundRepeat = 'no-repeat';
+    }
+  }
+
   function ensureCodeBandOverlay(preEl, bandNo, totalHint) {
     if (!preEl) return null;
     var code = preEl.querySelector('code') || preEl;
@@ -4414,30 +4475,34 @@
 
     var ranges = parseCodeRanges(preEl);
     var a = 1, b = 1;
+    var bNum = bandNo || 1;
     if (ranges.length) {
-      var idx = Math.max(0, Math.min(ranges.length - 1, (bandNo || 1) - 1));
+      var idx = Math.max(0, Math.min(ranges.length - 1, bNum - 1));
       a = ranges[idx][0];
       b = ranges[idx][1];
     } else {
       var linesCount = Math.max(1, ((code.textContent || '').split('\n').length));
       var k = Math.max(1, totalHint || 1);
       var chunk = Math.max(1, Math.ceil(linesCount / k));
-      var bIdx = Math.max(0, Math.min(k - 1, (bandNo || 1) - 1));
+      var bIdx = Math.max(0, Math.min(k - 1, bNum - 1));
       a = bIdx * chunk + 1;
       b = Math.min(linesCount, (bIdx + 1) * chunk);
     }
 
     var measured = codeLineRangeRect(preEl, code, a, b);
-    var topPx = measured ? Math.max(0, measured.top - 2) : (pt + (a - 1) * lh);
-    var heightPx = measured ? Math.max(lh, measured.height + 4) : Math.max(lh, (b - a + 1) * lh);
+    var topPx = measured ? Math.max(0, measured.top) : (pt + (a - 1) * lh);
+    var heightPx = measured ? Math.max(lh, measured.height) : Math.max(lh, (b - a + 1) * lh);
+    var rgb = CODE_BAND_RGB[(bNum - 1) % CODE_BAND_RGB.length];
 
     clearCodeBand();
     var band = document.createElement('div');
     band.className = 'wt-code-band wt-ui';
     band.setAttribute('aria-hidden', 'true');
-    band.setAttribute('data-band', String(bandNo || 1));
+    band.setAttribute('data-band', String(bNum));
     band.style.top = topPx + 'px';
     band.style.height = heightPx + 'px';
+    band.style.borderLeftColor = 'rgb(' + rgb + ')';
+    band.style.backgroundColor = 'rgba(' + rgb + ',0.24)';
     preEl.appendChild(band);
     return band;
   }
@@ -7154,6 +7219,11 @@
       (document.head || document.documentElement).appendChild(cst);
       enhanceCodeDrops();
     bindFigDropReaderState();
+    relayoutCodeSections();
+    window.addEventListener('load', relayoutCodeSections);
+    window.addEventListener('resize', relayoutCodeSections);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(relayoutCodeSections);
+    setTimeout(relayoutCodeSections, 400);
       var out = { mode: 'targets', slug: slug, cards: {}, figures: {}, tools: {}, paragraphs: {} };
 
       /* Equation cards, lines, dropdowns, terms */
@@ -7263,6 +7333,11 @@
       (document.head || document.documentElement).appendChild(cst);
       enhanceCodeDrops();
     bindFigDropReaderState();
+    relayoutCodeSections();
+    window.addEventListener('load', relayoutCodeSections);
+    window.addEventListener('resize', relayoutCodeSections);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(relayoutCodeSections);
+    setTimeout(relayoutCodeSections, 400);
       var params = new URLSearchParams(location.search || '');
       var entry = WALKTHROUGHS[slug];
       var sidecarUrl = params.get('wtcheck_sidecar') || (entry && entry.sidecar) || ('podcasts/' + slug + '-walkthrough-sidecar.json');
@@ -7394,6 +7469,11 @@
     (document.head || document.documentElement).appendChild(st);
     enhanceCodeDrops();
     bindFigDropReaderState();
+    relayoutCodeSections();
+    window.addEventListener('load', relayoutCodeSections);
+    window.addEventListener('resize', relayoutCodeSections);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(relayoutCodeSections);
+    setTimeout(relayoutCodeSections, 400);
     var entry = WALKTHROUGHS[slug];
     var ensured = ensureRow(entry);
     if (!ensured) return;

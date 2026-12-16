@@ -27,7 +27,7 @@ Single source of truth for tutorial structure, formatting, equations, figures, a
 
 ## Equation Cards (`EQ-*`)
 - **EQ-1:** Every `.eq-card` has a unique `id`.
-- **EQ-2:** Every `.eq-line` sits inside a Gen-4 `.eq-drop` (`components/eq-card.html`) **outside** `<button>` (untouched and always visible), followed by a triangle-only `<button type="button" class="eq-drop-head" aria-expanded="false" aria-label="Toggle equation explanation"></button>` (CSS `::before` renders `▸` / `▾` with no visible text label) and a minimized `.eq-drop-body` holding the three `.eq-why-part` divs (`data-part="intuition"`, `"mathematics"`, `"example"`). Never wrap `.eq-line` inside `<button>`. During narration, the marker **follows the equation** (`termAnchors`/`lineAnchors`/`.eq-line`), never the notes text below it.
+- **EQ-2:** Every `.eq-card` uses clean KaTeX (`1.05rem`, `font-weight: 400`, never bolded or oversized) with **one** Gen-4 `.eq-drop` per card (unless each line has a distinct named heading like `rl-policy-gradients`): all `.eq-line` equations stay **outside** `<button>` (untouched and always visible), followed by **one** triangle-only `<button type="button" class="eq-drop-head" aria-expanded="false" aria-label="Toggle equation explanation"></button>` and **one** minimized `.eq-drop-body` holding the `.eq-why-part` notes (`intuition`, `mathematics`, `example`). Never wrap `.eq-line` inside `<button>`. During narration, the marker **follows the equation** (`termAnchors`/`lineAnchors`/`.eq-line`), never the notes text below it.
 - **EQ-3:** Use `<div class="eq-what">`, never `<p class="eq-what">`.
 
 ## Figures & Interactive Tools (`FIG-*`, `TOOL-*`, see also `contracts/diagram-contract.md`)

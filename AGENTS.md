@@ -41,7 +41,7 @@ python3 $T/sync_markers.py <slug> --timings <words.json> --apply
 - **Transcriptions:** Follow `skills/tutorial-studio/contracts/narration-contract.md` and `examples/spoken-math.md` (natural spoken math, zero figure→prose repetition, real conceptual Lily Q&A on equations and figures, never `"Does that make sense? / Yeah."`).
 
 ## 4. Multi-Agent Ownership & Feedback Loop
-- **Content & Audio Agent:** Owns tutorial source in `tutorials/<category>/<slug>/`, `podcasts/*-walkthrough-{script,sidecar}.json`, and audio/R2 uploads. Log all user comments and session feedback in **`feedback/FEEDBACK-REPORT.md`**. Do **not** edit `skills/` or `walkthrough-player.js` directly (`refresh_fingerprint.py --apply` is the only sanctioned write to the player hash registry).
+- **Content & Audio Agent (Muse):** Owns tutorial source in `tutorials/<category>/<slug>/`, `podcasts/*-walkthrough-{script,sidecar}.json`, and audio/R2 uploads. Check **`feedback/FOR-MUSE.md`** for handoff items from the Skills agent, and log all user comments and session feedback in **`feedback/FEEDBACK-REPORT.md`**. Do **not** edit `skills/` or `walkthrough-player.js` directly (`refresh_fingerprint.py --apply` is the only sanctioned write to the player hash registry).
 - **Skills & Tooling Agent:** Owns `skills/`, `AGENTS.md`, `.github/workflows/static.yml`, and shared player/chrome files (`walkthrough-player.js`, `tutorial-nav.js`, `site.css`). Turns every feedback item and observed mistake into a detector, autofix, test, and `contracts/failure-modes.md` row, then prunes addressed items from `feedback/FEEDBACK-REPORT.md`.
 - **Standing Session Rules:**
   - Read `skills/tutorial-studio/SKILL.md` and the routed stage/contract files carefully before editing.

@@ -387,3 +387,72 @@ everything at once.
    stall. Both numbers together are the optimization target Ramin
    set: sessions go fast with no idle time and no overloading that
    nothing gets done.
+### 2026-12-16 manifest hash warnings on six Agents pages, no sanctioned sidecar rebuild tool, tooling ruling needed
+
+Collect only for the marker lane or the separate skills model. Kurama
+sessions do not edit skills or the player and do not improvise a
+rebuild. Source is the Agents 1 marker blocker investigation on
+2026-12-16, read only, no page, skill, or player file edited.
+
+Round 14 found manifest hash warnings on six of the seven Agents
+pages, counted across two loads each. agents-intro has 0,
+chain-of-thought 14, react 28, toolformer 18, mrkl 10,
+reasoning-models 22, and retool 26. That is 118 warned rows across
+six pages. Fixwaves 12, 13, and 14 are on the site and verified, round
+14 passed all seven pages 7 of 7 with zero deciding findings on one
+frozen byte set, marker seek movement is proven on all seven, and
+check_markers reports 0 failures. The pages stay on the site and still
+being checked, none done and none fully checked, until these warnings
+clear or are proven benign row by row.
+
+No sanctioned sidecar rebuild route exists in tutorial-studio tools
+today. build_sidecar.py copies the base sidecar and preserves the
+paragraphs manifest verbatim, never recomputing it. sync_markers.py
+only calls wt_targets, auto_tag, check_markers pre, build_sidecar with
+the existing sidecar as base, and check_markers post. Without timings
+it recompiles anchors from flagged estimates, which degrades measured
+timings, and it still preserves the old paragraphs.
+refresh_fingerprint.py --apply updates only the player registry
+fingerprint and contentFingerprint, the sidecar sourceFingerprint, and
+the podcasts manifest source and sidecar hashes. No tool in the folder
+computes paragraph fp or hash values, and no decoded-text rebuild
+instruction exists in the tools, stages, or contracts.
+
+The warnings are not proven benign. The player resolves a warned row
+by manifest text, exact 48 character prefix first and loose word order
+second, and only warns that the marker cannot resolve the paragraph
+when text also fails. Seek proof at 5, 60, 300, and 900 seconds on all
+seven pages plus check_markers at 0 failures prove sampled resolution,
+not every warned row. Round 14 also recorded a playback warning that
+some paragraphs cannot resolve, and audible playback is separately
+unproven headless. Until every warned row is shown resolving by exact
+or loose manifest text to the right unit, benign is a guess.
+
+Ask for a tooling ruling, one of two routes. Route one is a sanctioned
+rebuild tool from the marker lane or separate skills model. It
+enumerates units with the player definition, ideally by running the
+player enumeration in Chrome through wt_targets, and writes paragraph
+rows with id, kind, section, ordinal, domId, fp prefix, and hash from
+decoded fingerprintInput text. Validate it on agents-intro first. Its
+rebuilt rows must reproduce zero warnings and match existing hashes on
+rows that already resolve, proving definition parity before any other
+page is touched. Then rebuild each sidecar preserving measured
+timings, with a paragraphs-only update that leaves segments byte
+identical. Never run sync_markers without timings, and never use
+allow-anchor-drop without a named loss. Diff proof shows segment
+starts, durations, anchors, and timingSources measured unchanged, with
+only paragraph rows and sourceFingerprint moving. Preflight before
+commit, exact files only, pull and merge carefully, one push directly
+to main under Ramin standing rule, refresh_fingerprint --apply after
+landing. Re-proof on exact site bytes means console warning counts
+zero on all seven across two loads, check_markers post at 0 failures,
+rendered marker movement at several audio times on phone and desktop
+including reload, and audible playback with readyState loaded, finite
+duration, and currentTime advancing under play without seek at phone
+width after reload.
+
+Route two is per row resolution evidence for all 118 warned rows,
+showing each one resolves to the right unit, plus audible playback
+proof. That would prove the warnings benign without a rebuild tool.
+Either route closes the blocker. Neither route is a page fixwave, and
+no page fixwave is justified on round 14 evidence.

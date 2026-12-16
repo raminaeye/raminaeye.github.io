@@ -81,7 +81,8 @@
     "chain-of-thought.html": "https://notebooklm.google.com/notebook/bba20606-666f-4a8f-b619-24ad3348a6df",
     "quantization.html": "https://notebooklm.google.com/notebook/63dadb8e-64ab-4539-a9fa-e33e1ca47459",
     "mrkl.html": "https://notebooklm.google.com/notebook/fce00653-2087-405b-8b08-d94a18a4409b",
-    "reasoning-models.html": "https://notebooklm.google.com/notebook/4eb65072-84ea-4f7b-bcbe-4301bbd250df"
+    "reasoning-models.html": "https://notebooklm.google.com/notebook/4eb65072-84ea-4f7b-bcbe-4301bbd250df",
+    "retool.html": "https://notebooklm.google.com/notebook/473eaeab-032c-464d-9eef-97a7b716c7c1"
   };
   /* NOTEBOOKLM-END */
 

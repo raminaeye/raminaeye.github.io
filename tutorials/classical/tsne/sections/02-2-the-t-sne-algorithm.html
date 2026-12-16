@@ -51,7 +51,7 @@
 <button id="tsneReplay" style="visibility:hidden" type="button">Replay</button>
 </div>
 <!-- @include figures/02-tsnestepssvg.svg -->
-<p class="caption"><span class="fignum">Figure 2.</span> A toy Swiss roll, one piece per step; At the last step, colors that stay together mean the map kept the neighbors. Earlier steps show one piece at a time, so the colors are not together yet.</p><div class="fig-drop" id="tsne-fig2-drop"><button aria-expanded="false" class="fig-drop-head" type="button">What Figure 2 shows</button><div class="fig-drop-body"><div class="eq-why-part" data-part="intuition"><strong>Intuition.</strong> One piece of the loop runs per step on 60 Swiss roll points, from neighbor chances to the settled map.</div><div class="eq-why-part" data-part="mathematics"><strong>Mathematics.</strong> The roll points use perplexity 8 and a fixed seed, so the same map appears on every visit. Step 1 links sample points to neighbors, step 2 tunes widths, step 3 starts the map, step 4 marks torn neighbors, and step 5 settles.</div><div class="eq-why-part" data-part="example"><strong>Example.</strong> A stretch of one color on the roll should land as one patch of that color on the map at step 5.</div></div></div>
+<p class="caption"><span class="fignum">Figure 2.</span> A toy Swiss roll, one piece per step. At the last step, colors that stay together mean the map kept the neighbors. Earlier steps show one piece at a time, so the colors are not together yet.</p><div class="fig-drop" id="tsne-fig2-drop"><button aria-expanded="false" class="fig-drop-head" type="button">What Figure 2 shows</button><div class="fig-drop-body"><div class="eq-why-part" data-part="intuition"><strong>Intuition.</strong> One piece of the loop runs per step on 60 Swiss roll points, from neighbor chances to the settled map.</div><div class="eq-why-part" data-part="mathematics"><strong>Mathematics.</strong> The roll points use perplexity 8 and a fixed seed, so the same map appears on every visit. Step 1 links sample points to neighbors, step 2 tunes widths, step 3 starts the map, step 4 marks torn neighbors, and step 5 settles.</div><div class="eq-why-part" data-part="example"><strong>Example.</strong> A stretch of one color on the roll should land as one patch of that color on the map at step 5.</div></div></div>
 <p class="tsne-steps-stepcap" id="tsneStepsStepCap"></p>
 <div class="tsne-steps-readout" id="tsneStepsReadout"></div>
 </div>
@@ -74,15 +74,28 @@
 
 <div class="eq-legend"><span class="eq-item" data-lines="0,1"><span class="eq-sw" style="background:#566573"></span><var>\(a_{j|i}\)</var> raw closeness of <var>\(j\)</var> to <var>\(i\)</var></span><span class="eq-item" data-lines="0"><span class="eq-sw" style="background:#2c3e50"></span><var>\(\sigma _{i}\)</var> point <var>\(i\)</var>'s width, set by perplexity</span><span class="eq-item" data-lines="1,2,5,6"><span class="eq-sw" style="background:var(--sym-prob)"></span><var>\(p\)</var> neighbor chances in the original space</span><span class="eq-item" data-lines="3,4,6"><span class="eq-sw" style="background:#7d3c98"></span><var>\(b_{ij}\)</var> heavy-tailed closeness on the map</span><span class="eq-item" data-lines="4,5,6"><span class="eq-sw" style="background:#1f618d"></span><var>\(q_{ij}\)</var> neighbor chances on the map</span><span class="eq-item" data-lines="3,6"><var>\(y_{i}\)</var> point <var>\(i\)</var>'s spot on the map</span></div>
 </div>
-<p>The core loop takes the joint probabilities <var>\(P\)</var> and returns the map <var>\(Y\)</var>. In the first steps it multiplies <var>\(P\)</var> by a factor, <strong>early exaggeration</strong>, so true neighbors pull together hard and clusters form early; this loop keeps the factor on for the early steps so the motion stays visible. <strong>Momentum</strong> carries part of the last move into the next, which speeds up the layout, and it rises partway through the run. The loop keeps a fixed step size. In the clustered demo of Section 3 the exaggeration factor is 4 for the first 250 steps, momentum is 0.5 then 0.8, and the step size is 200.</p>
-<pre class="cs" data-cs="2-9,10-12,14-15,16-19,20-24"><code class="language-python">import numpy as np
+<p>The snippet builds the same Swiss roll as the stepper, tunes each point's width to perplexity 8 by binary search, forms the joint probabilities <var>\(P\)</var>, and runs the core loop that returns the map <var>\(Y\)</var>. In the first steps it multiplies <var>\(P\)</var> by a factor, <strong>early exaggeration</strong>, so true neighbors pull together hard and clusters form early; this loop keeps the factor on for the early steps so the motion stays visible. <strong>Momentum</strong> carries part of the last move into the next, which speeds up the layout, and it rises partway through the run. The loop keeps a fixed step size. In the clustered demo of Section 3 the exaggeration factor is 4 for the first 250 steps, momentum is 0.5 then 0.8, and the step size is 200.</p>
+<pre class="cs" data-cs="2-9,10-22,23-25,27-28,29-32,33-37"><code class="language-python">import numpy as np
 rng = np.random.default_rng(0)
-X = rng.standard_normal((60, 3))
+u = rng.random(60)
+t = 1.5 * np.pi * (1 + 2 * u)
+X = np.c_[t * np.cos(t),
+          rng.random(60),
+          t * np.sin(t)]
 D = X[:, None] - X[None]
 d2 = (D**2).sum(-1)
-A = np.exp(-d2 / 2)
-np.fill_diagonal(A, 0)
-P = A / A.sum(1, keepdims=True)
+lo = np.full(60, 1e-3)
+hi = np.full(60, 1e3)
+for _ in range(40):
+    sig = np.sqrt(lo * hi)
+    inv = 1 / (2 * sig**2)
+    A = np.exp(-d2 * inv[:, None])
+    np.fill_diagonal(A, 0)
+    P = A / A.sum(1, keepdims=True)
+    H = -(P*np.log2(P+1e-12)).sum(1)
+    wide = 2**H > 8
+    hi = np.where(wide, sig, hi)
+    lo = np.where(wide, lo, sig)
 P = (P + P.T) / 120
 Y = rng.standard_normal((60, 2))
 Y *= 0.0001
@@ -100,9 +113,10 @@ for it in range(1000):
     V = mom * V - 200 * grad
     Y = Y + V</code></pre>
 <ol class="cs-notes">
-<li><span class="cs-n">1</span>Synthetic data and the joint neighbor probabilities P for 60 points.</li>
-<li><span class="cs-n">2</span>A tiny random start Y and zero velocity.</li>
-<li><span class="cs-n">3</span>Exaggeration 4 and momentum 0.5 for 250 steps, then 1 and 0.8.</li>
-<li><span class="cs-n">4</span>Student-t values for every pair on the map.</li>
-<li><span class="cs-n">5</span>Forces, gradient, and the momentum step with step size 200.</li>
+<li><span class="cs-n">1</span>The Swiss roll, 60 points, and every squared distance.</li>
+<li><span class="cs-n">2</span>Each width tuned by binary search until its perplexity is 8, then the joint neighbor probabilities P.</li>
+<li><span class="cs-n">3</span>A tiny random start Y and zero velocity.</li>
+<li><span class="cs-n">4</span>Exaggeration 4 and momentum 0.5 for 250 steps, then 1 and 0.8.</li>
+<li><span class="cs-n">5</span>Student-t values for every pair on the map.</li>
+<li><span class="cs-n">6</span>Forces, gradient, and the momentum step with step size 200.</li>
 </ol>

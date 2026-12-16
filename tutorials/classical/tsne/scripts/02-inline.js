@@ -485,16 +485,26 @@
         sub-group shades read at phone width (fix wave 2026-11-02). Placed
         where the fewest dots sit, clear of the corner card. ---- */
      function drawZoom(gx, gy, pts) {
-       var bw = 200, bh = 200, tl = FSZ + 10, i;
-       var cands = [[W / 2 - bw / 2, H / 2 - bh / 2], [12, H - bh - 12], [W - bw - 12, H - bh - 12],
-                    [W - bw - 12, 12], [12, 12], [W / 2 - bw / 2, 12], [W / 2 - bw / 2, H - bh - 12]];
-       var bx = cands[0][0], by = cands[0][1], best = Infinity, c, n, k;
-       for (c = 0; c < cands.length; c++) {
-         var cx = cands[c][0], cy = cands[c][1];
+       /* Smaller box, placed by a grid search: fewest covered points, with a
+          heavy penalty for covering any label's center, so no whole group
+          (label A at rest, most of the map at perplexity 100) hides behind
+          the box that is meant to magnify one group. */
+       var bw = 158, bh = 158, tl = FSZ + 10, i;
+       var cents = [], lb, cnt;
+       for (lb = 0; lb < NB; lb++) { cents.push([0, 0]); }
+       cnt = [0, 0, 0, 0];
+       for (i = 0; i < N; i++) { cents[lab[i]][0] += pts[i][0]; cents[lab[i]][1] += pts[i][1]; cnt[lab[i]]++; }
+       for (lb = 0; lb < NB; lb++) { cents[lb][0] /= cnt[lb]; cents[lb][1] /= cnt[lb]; }
+       var bx = 12, by = 12, best = Infinity, cx, cy, n, k;
+       for (cy = 12; cy <= H - bh - 12; cy += 14) for (cx = 12; cx <= W - bw - 12; cx += 14) {
          if (lastCard && cx < lastCard[0] + lastCard[2] + 6 && cx + bw > lastCard[0] - 6 &&
              cy < lastCard[1] + lastCard[3] + 6 && cy + bh > lastCard[1] - 6) continue;
          n = 0;
          for (k = 0; k < pts.length; k++) if (pts[k][0] > cx - 4 && pts[k][0] < cx + bw + 4 && pts[k][1] > cy - 4 && pts[k][1] < cy + bh + 4) n++;
+         for (lb = 0; lb < NB; lb++) {
+           if (cents[lb][0] > cx - 10 && cents[lb][0] < cx + bw + 10 &&
+               cents[lb][1] > cy - 10 && cents[lb][1] < cy + bh + 10) n += 1000;
+         }
          if (n < best) { best = n; bx = cx; by = cy; }
        }
        var mnx = Infinity, mxx = -Infinity, mny = Infinity, mxy = -Infinity, x, y;
@@ -507,13 +517,18 @@
        var ox = bx + bw / 2, oy = by + tl + 8 + ih / 2;
        ctx.fillStyle = 'rgba(255,255,255,0.97)'; ctx.strokeStyle = '#5d6d7e'; ctx.lineWidth = 2;
        roundRectPath(bx, by, bw, bh, 10); ctx.fill(); ctx.stroke();
-       ctx.fillStyle = '#2c3e50'; ctx.font = '700 ' + FSZ + 'px sans-serif';
+       ctx.fillStyle = '#2c3e50';
+       var tfs = FSZ;
+       ctx.font = '700 ' + tfs + 'px sans-serif';
+       while (ctx.measureText('label A, zoomed').width > bw - 12 && tfs > 12) {
+         tfs--; ctx.font = '700 ' + tfs + 'px sans-serif';
+       }
        ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
        ctx.fillText('label A, zoomed', bx + bw / 2, by + FSZ + 4);
        for (i = 0; i < 75; i++) {
          ctx.fillStyle = dotColor(i);
          ctx.beginPath();
-         ctx.arc(ox + (gx(i) - ccx) * s, oy - (gy(i) - ccy) * s, 6, 0, 6.2832);
+         ctx.arc(ox + (gx(i) - ccx) * s, oy - (gy(i) - ccy) * s, 5, 0, 6.2832);
          ctx.fill();
        }
      }

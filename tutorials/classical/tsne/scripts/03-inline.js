@@ -218,17 +218,32 @@
          if ((it + 1) % (it < 500 ? 5 : 20) === 0) traj.push(Y.slice());
        }
        sKlSettled = sKLof(sQof(Y));
-       /* one shared fit over all frames so the animation never jumps */
-       var xs = [], ys = [], t2, m, m2;
+       /* Camera fit per frame, smoothed over neighboring frames: the cloud
+          contracts hard early, so one shared fit left the settled map a
+          tiny central blob with no readable color patches. The view zooms
+          to fit as the map settles, and the readout says so. */
+       var fits = [], t2, m, m2;
        for (t2 = 0; t2 < traj.length; t2++) {
+         var xs = [], ys = [];
          for (m = 0; m < S_N; m++) { xs.push(traj[t2][2 * m]); ys.push(traj[t2][2 * m + 1]); }
+         var f = sFit(xs, ys, 394, 58, 610, 358);
+         fits.push({ ls: Math.log(f.s), cx: (502 - f.X(0)) / f.s, cy: (208 - f.Y(0)) / f.s });
        }
-       var f2 = sFit(xs, ys, 384, 48, 620, 368);
+       for (var pass = 0; pass < 3; pass++) {
+         var sm = [];
+         for (t2 = 0; t2 < fits.length; t2++) {
+           var a = fits[Math.max(0, t2 - 3)], b = fits[t2], c = fits[Math.min(fits.length - 1, t2 + 3)];
+           sm.push({ ls: (a.ls + 2 * b.ls + c.ls) / 4, cx: (a.cx + 2 * b.cx + c.cx) / 4,
+                     cy: (a.cy + 2 * b.cy + c.cy) / 4 });
+         }
+         fits = sm;
+       }
        for (t2 = 0; t2 < traj.length; t2++) {
+         var sc = Math.exp(fits[t2].ls);
          var P = new Float64Array(2 * S_N);
          for (m2 = 0; m2 < S_N; m2++) {
-           P[2 * m2] = f2.X(traj[t2][2 * m2]);
-           P[2 * m2 + 1] = f2.Y(traj[t2][2 * m2 + 1]);
+           P[2 * m2] = 502 + (traj[t2][2 * m2] - fits[t2].cx) * sc;
+           P[2 * m2 + 1] = 208 + (traj[t2][2 * m2 + 1] - fits[t2].cy) * sc;
          }
          sFramesPx.push(P);
        }
@@ -446,8 +461,8 @@
      }
 
      function mapDotsSvg(Y) {
-       var s = '', i;
-       for (i = 0; i < S_N; i++) s += sCircle(Y[2 * i], Y[2 * i + 1], 5, sTColor[i], '');
+       var s = '', i, r = (step === 5) ? 7 : 5;
+       for (i = 0; i < S_N; i++) s += sCircle(Y[2 * i], Y[2 * i + 1], r, sTColor[i], '');
        return s;
      }
 
@@ -559,7 +574,7 @@
          'Step 2 of 5. Widths run from ' + sigMin.toFixed(2) + ' in dense stretches to ' + sigMax.toFixed(2) + ' in sparse ones, all at perplexity 8.',
          'Step 3 of 5. KL divergence at the random scatter is ' + sKlScatter.toFixed(2) + '.',
          'Step 4 of 5. KL divergence at this scatter is ' + sKlScatter.toFixed(2) + '; it falls as torn neighbors are pulled together.',
-         'Step 5 of 5. KL divergence after settling is ' + sKlSettled.toFixed(2) + ', down from ' + sKlScatter.toFixed(2) + ' at the scatter.'];
+         'Step 5 of 5. KL divergence after settling is ' + sKlSettled.toFixed(2) + ', down from ' + sKlScatter.toFixed(2) + ' at the scatter. The view zooms to fit the map as it settles, so same-color stretches land as patches.'];
        readEl.innerHTML = READS[step];
        if (step === 5) playSettle(); else draw();
      }

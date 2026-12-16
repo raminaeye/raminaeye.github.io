@@ -11,7 +11,7 @@
        "Step 1 of 4 looks up the user's vector 0.9, 0.3, 0.7, 0.2 (K = 4), toy factors standing in for what training would learn; a longer bar is a stronger taste.",
        "Step 2 of 4 looks up Toy Story's vector 0.7, 0.2, 0.9, 0.4, the same four factors for this movie.",
        "Step 3 of 4 takes the dot product: 0.63 + 0.06 + 0.63 + 0.08 = 1.40 stars of affinity. Factors that are strong in both vectors add the most.",
-       "Step 4 of 4 adds the two biases: 1.40 + 1.15 for Toy Story, minus 0.05 for the user, gives 2.50 stars. This toy line has no separate average term, so the movie bias carries the average here. The predicted bar ends at the real rating's star, 2.5."
+       "Step 4 of 4 adds the two biases: 1.40 + 1.15 for Toy Story, minus 0.05 for the user, gives 2.50 stars. This toy line has no separate average term, so the movie bias carries the average here. The bar ends at the real rating's star, 2.5, and the red cut at its end is the 0.05 the user bias takes off."
      ];
      function starPts(cx, cy, r) {
        var pts = [];
@@ -59,15 +59,16 @@
        }
        if (s === 3) {
          h += '<rect x="132" y="284" width="95" height="22" fill="#2c3e50" data-eqk="rhat" style="color:#2c3e50"/>' +
-              '<rect x="227" y="284" width="78" height="22" fill="#27ae60" data-eqk="bi" style="color:#27ae60"/>' +
-              '<rect x="302" y="280" width="3" height="30" fill="#e74c3c" data-eqk="bu" style="color:#e74c3c"/>' +
+              '<rect x="227" y="284" width="75" height="22" fill="#27ae60" data-eqk="bi" style="color:#27ae60"/>' +
+              '<rect x="302" y="284" width="3.4" height="22" fill="#e74c3c" fill-opacity="0.35" stroke="#e74c3c" stroke-width="1.5" data-eqk="bu" style="color:#e74c3c"/>' +
+              '<rect x="300.5" y="280" width="3" height="30" fill="#e74c3c" data-eqk="bu" style="color:#e74c3c"/>' +
               '<text x="12" y="300" font-size="16" fill="#2c3e50">predicted 2.50</text>' +
               '<rect x="12" y="234" width="12" height="12" fill="#2c3e50"/>' +
               '<text x="28" y="246" font-size="16" fill="#2c3e50">affinity 1.40</text>' +
-              '<rect x="104" y="234" width="12" height="12" fill="#27ae60"/>' +
-              '<text x="120" y="246" font-size="16" fill="#2c3e50">+ item bias 1.15</text>' +
+              '<rect x="142" y="234" width="12" height="12" fill="#27ae60"/>' +
+              '<text x="158" y="246" font-size="16" fill="#2c3e50">+ item bias 1.15</text>' +
               '<rect x="12" y="256" width="12" height="12" fill="#e74c3c"/>' +
-              '<text x="28" y="268" font-size="16" fill="#2c3e50">+ user bias -0.05</text>';
+              '<text x="28" y="268" font-size="16" fill="#2c3e50">+ user bias -0.05 (red cut)</text>';
        }
        return h;
      }

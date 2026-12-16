@@ -1,37 +1,43 @@
 <h2 id="code"><span class="secnum">6</span> NMF in code</h2>
 <nav aria-label="Builds on" class="prereq-sec"><p>Builds on <a href="stft.html#windows">STFT windows</a> (The STFT and Spectrograms, section 4)</p></nav>
-<p><code>x</code> is any mono recording. This is the unsupervised version, one fit on one recording with no templates learned beforehand. Passing <code>V</code> with frequency bins as rows makes scikit-learn's <code>W</code> the templates and <code>H</code> the activations, the names on this page; scikit-learn's own docs warn that the literature often swaps them.</p>
-<pre class="cs" data-cs="5-6,8-9,10-11"><code class="language-python">import numpy as np
+<p>The code makes a synthetic mono recording <code>x</code>, two sine tones in turn, so it runs as printed with no files. This is the unsupervised version, one fit on one recording with no templates learned beforehand. Passing <code>V</code> with frequency bins as rows makes scikit-learn's <code>W</code> the templates and <code>H</code> the activations, the names on this page; scikit-learn's own docs warn that the literature often swaps them.</p>
+<pre class="cs" data-cs="5-10,12,13-14"><code class="language-python">import numpy as np
 import scipy.signal as ss
 import sklearn.decomposition as sd
 
-_, _, Z = ss.stft(x, nperseg=NPERSEG)
+t = np.arange(8000) / 8000.0
+x = np.sin(2 * np.pi * 220 * t)
+tone = np.sin(2 * np.pi * 440 * t)
+x[4000:] = tone[4000:]
+_, _, Z = ss.stft(x, nperseg=256)
 V = np.abs(Z)
 
-nmf = sd.NMF(N_COMPONENTS, solver="mu")
-nmf.set_params(beta_loss=BETA_LOSS)
+nmf = sd.NMF(2, solver="mu", beta_loss=1)
 W = nmf.fit_transform(V)
 H = nmf.components_</code></pre>
 <ol class="cs-notes">
-<li><span class="cs-n">1</span>The complex STFT <code>Z</code> and its magnitude <code>V</code>, the matrix of <a href="#model">Section 1</a>.</li>
-<li><span class="cs-n">2</span>This rank with multiplicative updates; the <code>beta_loss</code> is the KL cost of <a href="#costs">Section 3</a> and needs <code>solver="mu"</code>. The default start here is <code>"nndsvda"</code>, built from the SVD with its zero entries filled by the data average, so it is the same on every run.</li>
+<li><span class="cs-n">1</span>Makes the synthetic recording, then the complex STFT <code>Z</code> with window length 256 and its magnitude <code>V</code>, the matrix of <a href="#model">Section 1</a>.</li>
+<li><span class="cs-n">2</span>Rank 2 with multiplicative updates; <code>beta_loss=1</code> is the KL cost of <a href="#costs">Section 3</a> and needs <code>solver="mu"</code>. The default start here is <code>"nndsvda"</code>, built from the SVD with its zero entries filled by the data average, so it is the same on every run.</li>
 <li><span class="cs-n">3</span>Fits the model of <a href="#model">Section 1</a>; <code>W</code> has one row per frequency bin and one column per template, and <code>H</code> has one row per template and one column per frame.</li>
 </ol>
 <p>The next block runs the squared-error updates of <a href="#updates">Section 4</a> on the two-note spectrogram of <a href="#nmf-fig2">Figure 1</a>.</p>
-<pre class="cs" data-cs="2-3,4-6,7-9,10"><code class="language-python">import numpy as np
-Wt = np.c_[LOW_NOTE, HIGH_NOTE]
-V = Wt @ ACTIVATIONS
-rng = np.random.default_rng(SEED)
-W = rng.random((N_BINS, K)) + EPS
-H = rng.random((K, N_FRAMES)) + EPS
-e = EPSILON
-for _ in range(N_ROUNDS):
-    H *= W.T@V / (W.T@W@H + e)
-    W *= V@H.T / (W@H@H.T + e)</code></pre>
+<pre class="cs" data-cs="3-7,8-10,11-14"><code class="language-python">import numpy as np
+
+low = np.array([2.0, 1.0, 0.0, 0.0])
+high = np.array([0.0, 0.0, 1.0, 2.0])
+acts = np.array([[1.0, 0.0, 1.0],
+                 [0.0, 1.0, 1.0]])
+V = np.c_[low, high] @ acts
+rng = np.random.default_rng(0)
+W = rng.random((4, 2)) + 0.1
+H = rng.random((2, 3)) + 0.1
+eps = 1e-9
+for _ in range(200):
+    H *= W.T @ V / (W.T @ W @ H + eps)
+    W *= V @ H.T / (W @ H @ H.T + eps)</code></pre>
 <ol class="cs-notes">
-<li><span class="cs-n">1</span>Builds <code>V</code> from the two notes and their activations, as in <a href="#nmf-fig2">Figure 1</a>.</li>
-<li><span class="cs-n">2</span>A random positive start; the small addition keeps every entry above 0, since a 0 never changes under multiplication (<a href="#practice">Section 8</a>).</li>
-<li><span class="cs-n">3</span>The guard <code>e</code>, which avoids dividing by 0, the loop and the activation update.</li>
-<li><span class="cs-n">4</span>The template update.</li>
+<li><span class="cs-n">1</span>Builds <code>V</code> from the two notes 2, 1, 0, 0 and 0, 0, 1, 2 and their activations, as in <a href="#nmf-fig2">Figure 1</a>.</li>
+<li><span class="cs-n">2</span>A seeded random positive start; the 0.1 addition keeps every entry above 0, since a 0 never changes under multiplication (<a href="#practice">Section 8</a>).</li>
+<li><span class="cs-n">3</span>The guard <code>eps</code>, which avoids dividing by 0, then 200 rounds of the activation update and the template update.</li>
 </ol>
 <p>It returns the two notes up to scale, so each template can come back multiplied by some number, with its activation row divided by the same number.</p>

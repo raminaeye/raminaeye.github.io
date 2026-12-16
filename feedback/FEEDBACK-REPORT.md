@@ -923,3 +923,284 @@ site, phone and desktop, dropdown opens and closes on click and
 keyboard, and a fresh census shows 1261 figures with 1261 figure
 dropdowns and zero pages missing. Kurama sessions collect this
 only and do not fix it here.
+
+### 2026-12-16 check every dropdown, marker and audio walkthrough on every single tutorial, all equations in the exact Policy Gradients LaTeX format, feedback for the Gemini agent
+
+Ramin, 2026-12-16 08:07 EST, collect only for the Gemini agent.
+His words: "make sure In feedback say to check that all drop down
+options work and the marker and audio walkthrough works not just
+for one yourself but for every single tutorial. all equation
+should follow the same exact format we have in policy gradient
+latex and the exact format."
+
+The check is every single tutorial, not one page checked by hand
+and the rest assumed. Every dropdown option on every page opens
+and closes and shows its note: equation dropdowns, figure
+dropdowns, and code dropdowns where they exist, by click and by
+keyboard, at phone and desktop widths. The marker and the audio
+walkthrough work on every page that has one: play starts the
+audio, the marker moves with the narration through text,
+equations term by term, figures part by part, and code bands,
+the page auto scrolls with it, and seeking lands the marker on
+the right line. A page is not checked because a script counted
+its dropdown heads. It is checked when each dropdown was
+actually opened and the walkthrough actually played with the
+marker watched, rendered on the site after a reload. The result
+is a per page pass or fail list for all 193 tutorials, with the
+failing dropdown, equation, figure, or marker named per page,
+not a site total.
+
+All equations follow the same exact format as Policy Gradients,
+rl-policy-gradients, in LaTeX and in the exact format. That page
+has 7 equation cards, 17 equation lines, 17 equation dropdowns
+with 17 heads, one dropdown per equation line, and every line is
+one displaystyle KaTeX string with per term colours and term
+keys, htmlClass eqt with htmlData k and htmlStyle color, inside
+the eq-card with the minimized Intuition, Mathematics, Example
+dropdown under it. No hand built HTML fractions, no var and sub
+tag equations, no visible L1 L2 labels, no one triangle per card
+covering several lines. Same card, same line format, same
+dropdown, same term colours and keys, on every tutorial.
+
+Example from Ramin's screenshot, multitask-field-guide. The
+equation formatting is wrong and the dropdown does not work. The
+card with g2, d, rho and psi, fgEqTriad, the inner product of
+g2 and d equals the norm of g2 squared times one plus rho cos
+psi, with cos psi greater than minus one over rho under it, is
+hand built HTML, var tags, sub tags and a frac span, not LaTeX,
+and its triangle is dead, tapping it does not open the note.
+The figure under it, Figure 7, equal norms let task 2 fall and
+a wide gap makes it rise, is clipped, the equal norms panel is
+cut at the edge. One screenshot, three classes: equation not in
+the Policy Gradients LaTeX format, dropdown triangle dead, and
+figure clipped. Check the whole class everywhere, not this page
+only.
+
+Census of the modular source for all 193 tutorials, 2026-12-16,
+at main 2d7de180, counted in the section files. There are 806
+equation cards, 1860 equation lines, 828 equation dropdowns and
+895 dropdown heads, so most cards carry one dropdown for several
+lines where Policy Gradients carries one per line, 17 lines and
+17 dropdowns. Only rl, rl-policy-gradients, ppo and toolformer
+still have one dropdown per equation line. There are 1261
+numbered figures and 141 figure dropdowns, 166 pages with
+figures and no figure dropdown for every figure. Code dropdown
+containers count zero in modular source. Eight multitask pages
+have equation lines and zero KaTeX TeX at all, hand built HTML
+equations like the screenshot: mgda 22 lines, multitask-intro
+15, gradnorm 10, gradvac 10, multitask-field-guide 9,
+multitask-training-loop 8, pcgrad 8 and uncertainty-weighting
+6, 88 equation lines with frac spans and var tags instead of
+LaTeX. Multitask-field-guide itself has 6 equation cards, 9
+equation lines, 6 dropdowns, 13 numbered figures, zero figure
+dropdowns and zero TeX. Walkthrough sidecars exist for 69 pages
+and the manifest places walkthroughs on 44, so the marker and
+audio check covers those 44 placed pages first and names every
+page where play, marker movement, term highlight, figure part
+marker, code band, auto scroll or seek fails.
+
+Ask for the Gemini agent. One, convert every equation on every
+tutorial to the exact Policy Gradients format, displaystyle
+KaTeX, per term colours and keys, one dropdown per equation
+line with the minimized trio, starting with the eight zero TeX
+multitask pages and the rlhf and constitutional-ai L label
+cards. Two, add the missing figure dropdowns so every numbered
+figure has one, and fix clipped figures like multitask Figure 7
+with a rendered check at phone and desktop widths, no text or
+panel cut at the viewBox edge. Three, exercise every dropdown
+on every one of the 193 pages, click and keyboard, phone and
+desktop, and fix every dead triangle like fgEqTriad, with a
+gate in preflight or audit that fails a page whose dropdown
+head does not open its body, whose equation line is not KaTeX,
+or whose figure has no dropdown. Four, play every placed
+walkthrough and watch the marker on every page, text, equation
+terms, figure parts, code bands, auto scroll and seek, and
+publish the per page pass fail list with each failure named.
+Done means the fresh census shows 1860 equation lines in KaTeX
+with a working dropdown each, 1261 figures with 1261 working
+figure dropdowns, zero dead triangles, zero clipped figures,
+and every placed walkthrough marker verified page by page.
+Kurama sessions collect this only and do not fix it here.
+
+### 2026-12-16 improve the transcription skill for audio walkthroughs and the NotebookLM prompt skill, with examples, feedback for the Gemini agent
+
+Ramin, 2026-12-16 08:09 EST, collect only for the Gemini agent.
+His words: "one other things I want you to ask to improve the
+skill for writing transcription for audio walkthrough and the
+prompt for notebook lm skills as well"
+
+Ask. Improve the skill for writing transcripts for audio
+walkthroughs, stage 05 and the narration contract, and improve
+the NotebookLM prompt skill, the Customize note that shapes each
+episode. Both skills should carry worked examples, a good
+example and a bad example for every rule, and a gate that fails
+the transcript or the note when the rule is broken, so the next
+session cannot repeat the mistakes below. The examples are real
+ones from this week.
+
+Transcription examples to encode as rules with detectors.
+
+One, removed element still narrated. Dueling-dqn section 7
+talked about a hyperparameter table that was removed from the
+page, so the audio described a table the reader cannot see.
+Rule: every table, figure, equation and code block named in the
+transcript must exist on the current page, checked by name and
+number at transcript audit and again before synthesis. When an
+element is removed from a page, its narration is cut in the
+same pass. Ramin rule from 2026-12-15: audio over text that
+does not exist, for basic sentences add the sentences to the
+page so what is shown matches what is read, for a removed
+table cut the audio part.
+
+Two, numbering drift after a cut. The dueling cut removed
+111 seconds and the closing references, chapter times, figure
+and table numbers and segment ids all went stale, and the
+replacement units 104, 138, 146, 150, 157, 159 and 160 had to
+carry the new numbering themselves. Rule: any cut or splice
+triggers a sweep of all four, numbering, ids, chapter times
+and closing references, before the registry is computed, and
+the registry is computed last.
+
+Three, possessive and repository wording. Dueling segments 104
+and 138 said my repo and my banana collector. Blip unit 066
+named the salesforce BLIP repository. Rule: no my repo, no my
+banana collector, no repository mentions, no Udacity, in spoken
+text, enforced by the audit, with the replacement phrasing
+shown in the skill, teach the concept not the specific thing.
+
+Four, spoken text that contradicts the page. Agents reasoning
+unit 28 made a brace claim that contradicts the code on the
+page, chain unit 67 spoke cut names that are not shown, mrkl
+unit 63 and reasoning units 64, 66 and 70 used cells language
+the page does not use. Rule: every claim about code, names and
+terms in the transcript is checked against the rendered page
+text, and a mismatch is a blocking audit failure, not a note.
+
+Five, bare check-ins. Does that make sense answered yes is
+banned. Every Lily turn is a real conceptual question about the
+thing the marker sits on, can you explain this, oh so does
+this mean that, and Helio answers the exact question with more
+explanation. Rule with examples of a real question on an
+equation term, a figure part and a code band, and the banned
+forms listed.
+
+Six, narration that names instead of teaches. Every figure,
+table, code line and equation term is explained, then the
+whole. Inline variables are spoken in plain words where they
+appear, never dropped, one canonical name per symbol, S is
+always state and A is always action. Order is chronological
+top to bottom, never skip a table and come back, never re-walk
+an equation walked minutes earlier. Setup before findings,
+the running example introduced before it is used.
+
+Seven, marker timing written by hand or estimated. Estimated
+sync output must never ship as measured timings. Whisper
+base.en serial, measured word timings only, sync_markers exit
+0 and check_markers post zero failures before audio ships, and
+a page edit after placement hides the walkthrough until the
+fingerprint and sidecar are refreshed and marker movement is
+rechecked rendered at several audio times.
+
+Eight, whole regeneration for a small fix. Audio is part based
+per unit WAV with text hash diff, stitch and splice. Never
+regenerate a whole audio for one to five units or a removed
+section. The dueling seven unit replacement and the Agents
+touchups are the worked examples.
+
+NotebookLM prompt examples to encode as rules with detectors.
+
+One, shape. Short episode about 8 to 10 minutes, one big idea,
+about a minute and a half of setup before it, about a minute
+of recap after, seven minute floor. Agents-intro try 1 came in
+at 6:18 under the floor and try 2 at 19:43 over shape, and
+neither is placed. The prompt skill needs the length control
+that lands inside the shape first try, with the failed and
+passing notes side by side.
+
+Two, hosts never read equations or code aloud. The Customize
+note says it plainly and the verification step listens for it.
+Teaching notes about 150 words, at most one mechanism, the
+note teaches the idea in plain words and names what to skip.
+
+Three, latest only. Keep only the latest generated episode per
+tutorial and delete older copies only on Ramin order with an
+exact list checked first. Census is 54 of 193 placed and 139
+missing, 37 notes checked and ready, agents-intro first then
+chain-of-thought, react, toolformer, mrkl, reasoning-models
+and retool. The prompt skill should carry the queue order, the
+source link check, the Opens in NotebookLM link text with no
+sign-in phrase, and the Drive backup read-back before the VM
+copy is removed.
+
+Four, header and source discipline. The agents-intro note
+needed a header fix only, corrected copy prepared. Three
+transcriptless sources need a ruling on what the source is.
+The skill should state the source for every note, transcript
+or page, and fail the note when the header or source is wrong.
+
+Dropdown, marker, equation and figure examples for the every
+tutorial check above, so the Gemini agent sees the classes.
+
+Multitask-field-guide fgEqTriad: hand built HTML equation, var
+and sub tags and a frac span, dead triangle, Figure 7 equal
+norms panel clipped. Eight multitask pages have 88 equation
+lines and zero KaTeX TeX: mgda 22, multitask-intro 15,
+gradnorm 10, gradvac 10, multitask-field-guide 9,
+multitask-training-loop 8, pcgrad 8, uncertainty-weighting 6.
+
+Rlhf: 4 equation cards, 12 lines, 12 visible L1 L2 labels and
+only 4 dropdown heads. Constitutional-ai has 4 visible L
+labels. Site wide 168 pages have more equation lines than
+dropdowns, 1860 lines and 828 dropdowns, only rl,
+rl-policy-gradients, ppo and toolformer have one dropdown per
+line, and Policy Gradients is the exact format to match, 17
+lines, 17 dropdowns, displaystyle KaTeX, per term colours and
+keys.
+
+Figures: 1261 numbered figures, 141 figure dropdowns, 166
+pages missing, rl-policy-gradients itself 12 figures and zero
+figure dropdowns, ppo 20 figures with none, probes and
+multi-agent-rl 17 each. The note for the figures would also
+be a dropdown, one per numbered figure, same format everywhere.
+
+Dead heads: Math batch 12 ica and nmf had all 13 equation
+dropdown heads dead by click and keyboard and zero figure
+dropdowns across 19 figures. Math batch 13 tsne and reco the
+same class. Linear-algebra and probability heads were triangle
+only but 0 of 11 opened per page until the handler wiring was
+ported, now 11 of 11. LLM1 census found 20 of 22 heads dead on
+the checked pages. Counting heads is not checking. Open every
+dropdown on every page.
+
+Marker examples: dueling marker moves too fast past the audio,
+text markers do much worse on lines with math symbols or
+special characters, code notes 1, 2 and 3 did not align with
+the code lines they name, marker not auto scrolling all the
+time. Eleven RL pages have zero equation term segments:
+alphazero, constitutional-ai, dpo, dreamer, grpo,
+multi-agent-rl, reward-models, rl-alignment, rl-model-based,
+rlaif and rlhf, and the player targets enumeration returns
+empty terms even on rl-policy-gradients, 7 cards and 0 terms,
+so term walk generation is blocked until targets are fixed,
+with 281 unique semantic term keys already prepared locally.
+Agents manifest hash warnings cover 118 rows on six pages,
+chain-of-thought 14, react 28, toolformer 18, mrkl 10,
+reasoning-models 22, retool 26, benign not proven, per row
+resolution and audible playback unproven. LLM1 check_markers
+card failures were mostly a KaTeX CDN artifact in headless
+check, 426 of 431, with real items wordpiece segment 11 stale
+sym-s key and 12 code row topic anchors across five pages.
+Code band mismatches: LLM2 expert-parallelism, mixture and
+deepseek bands shifted or missing, Agents2 torl note 3 band
+covers the print line and search-rl think lines unbanded,
+LLM1 data-cs 26 of 27 blocks pass. Dueling Figure 5 plain
+text V should be math formatted with per term colour.
+
+Done for this entry means the transcription skill and the
+NotebookLM prompt skill each carry these examples as rules
+with a detector or gate per rule, a fresh transcript and a
+fresh NotebookLM note produced under the improved skills pass
+their audits first try, and the every tutorial dropdown,
+marker, audio and equation census above is rerun with a per
+page pass fail list. Kurama sessions collect this only and do
+not edit skills here.

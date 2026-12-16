@@ -9,15 +9,22 @@
   var panels=[E('w2p1'),E('w2p2'),E('w2p3'),E('w2p4')];
   var ring=E('w2Ring');
   var RECT=[[5,5],[201,5],[5,137],[201,137]];
-  var OUTS=['A circle of inputs goes in, with two directions marked.',
-    'The first turn lines the stretched directions up with the axes.',
-    'The stretch pulls one axis long and shortens the other.',
-    'Rank one keeps only the biggest stretch, so the other axis flattens away entirely and the ellipse becomes a segment.',
-    'The last turn puts the stretched shape in the output space.'];
-  var TERMS=[['V'],['VT'],['S'],['V','VT','S','U']];
+  var OUTS=['Step 1, a circle of inputs of radius 1 goes in, with the blue and orange directions marked. Later panels build one step at a time.',
+    'Step 2, the first turn lines the marked directions up with the axes. Both arrows still have length 1, a turn changes no length.',
+    'Step 3, the stretch pulls the blue axis to s1 = 2.83 times its length and shortens the orange axis to s2 = 0.44, so the circle becomes an ellipse with semi-axes 2.83 and 0.44.',
+    'Step 3, rank one keeps only s1 = 2.83 and sets s2 = 0, so the orange axis flattens away entirely and the ellipse becomes a segment of half-length 2.83.',
+    'Step 4, the last turn puts the stretched shape in the output space. The longest stretch s1 = 2.83 is the spectral norm, the most any input arrow can grow.'];
+  var TERMS=[['esEqSvd-split-m-1'],['esEqSvd-split-vt-1'],['esEqSvd-split-s-1','esEqSvd-largest-s1-1'],['esEqSvd-split-u-1','esEqSvd-split-s-1','esEqSvd-split-vt-1','esEqSvd-largest-s1-1']];
   var step=1, rank='full';
   function show(){
-    for(var i=0;i<4;i++) panels[i].style.opacity=(i===step-1)?'1':'0.55';
+    for(var i=0;i<4;i++){
+      panels[i].style.visibility=(i<=step-1)?'visible':'hidden';
+      panels[i].style.opacity=(i===step-1)?'1':'0.55';
+      var wait=E('w2wait'+(i+1));
+      if(wait) wait.style.display=(i>step-1)?'':'none';
+    }
+    var slab=E('w2StretchLab');
+    if(slab) slab.textContent=(rank==='full')?'s\u2081 = 2.83, s\u2082 = 0.44':'s\u2081 = 2.83, s\u2082 = 0';
     ring.setAttribute('x', RECT[step-1][0]); ring.setAttribute('y', RECT[step-1][1]);
     var full=(rank==='full');
     E('w2e3').style.display=full?'':'none';
@@ -25,6 +32,7 @@
     E('w2e4').style.display=full?'':'none';
     E('w2s4').style.display=full?'none':'';
     E('w2s1').style.display=(step===4)?'':'none';
+    E('w2s1').textContent='s\u2081 = 2.83, the spectral norm';
     E('w2Out').textContent=(!full&&step>=3)?OUTS[3]:OUTS[step===4?4:step-1];
     var card=E('esEqSvd');
     /* Full reading at rest: stepping highlights only. Steps 1 to 3
@@ -56,6 +64,8 @@
   });
   /* First load runs show() before KaTeX renders the [data-k] term spans, so
      the step 1 highlight would miss. Re-run once the math is rendered. */
+  var demo=document.getElementById('fig-2');
+  if(demo) demo.wtStep=function(ordinal){ step=Math.max(1,Math.min(4,ordinal+1)); show(); };
   document.addEventListener('sitemath:ready', show);
   window.addEventListener('load', show);
   show();

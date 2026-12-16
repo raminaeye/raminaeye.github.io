@@ -27,6 +27,8 @@
       function rest() {
         textBtn.classList.remove('rt-cur');
         codeBtn.classList.remove('rt-cur');
+        textPanel.classList.remove('rt-cur');
+        codePanel.classList.remove('rt-cur');
         textBtn.setAttribute('aria-pressed', 'false');
         codeBtn.setAttribute('aria-pressed', 'false');
         textPanel.hidden = true;

@@ -33,7 +33,7 @@
       tau.addEventListener('input', render);
       render();
       document.getElementById('tfTool').wtStep = function (n) {
-        if (typeof n !== 'number') return;
+        if (typeof n !== 'number') { tau.value = '1'; render(); return; }
         tau.value = n <= 0 ? '1' : (n === 1 ? '3' : '0');
         render();
       };

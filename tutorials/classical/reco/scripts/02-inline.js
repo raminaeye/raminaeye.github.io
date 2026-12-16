@@ -118,12 +118,12 @@
      ];
      function render(s) {
        var h = '';
-       var dimA = (s === 1) ? ' opacity="0.35"' : '';
+       var dimA = '';
        h += '<g data-eqk="pu" style="color:#2471a3"' + dimA + '>' +
             '<text x="12" y="26" font-size="16" font-weight="bold" fill="#2c3e50">the user</text>' +
             '<text x="12" y="46" font-size="16" fill="#5d6d7e">user vector</text>' +
             bars(U, 12, '#2471a3') + '</g>';
-       var dimB = (s === 0) ? ' opacity="0.35"' : '';
+       var dimB = '';
        h += '<g data-eqk="qi" style="color:#8e44ad"' + dimB + '>' +
             '<text x="12" y="126" font-size="16" font-weight="bold" fill="#2c3e50">Toy Story</text>' +
             '<text x="12" y="146" font-size="16" fill="#5d6d7e">movie vector</text>' +

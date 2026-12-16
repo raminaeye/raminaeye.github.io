@@ -253,7 +253,7 @@
          var bad = false;
          for (k = 0; k < 2 * N; k++) if (!isFinite(Y[k])) { bad = true; break; }
          if (bad) {
-           /* learning rate too high: take a fresh random start and say so */
+           /* step size too high: take a fresh random start and say so */
            seedCount++;
            seedTiny(2026 * 1000 + seedCount * 7919 + 13);
            iter = 0; stage = 's1'; blewUp = true;
@@ -810,7 +810,7 @@
        cancelP();
        mode = 'tsne';
        pcaBtn.textContent = 'Show PCA';
-       /* Full initial state: perplexity 30, learning rate 200, exaggeration 4,
+       /* Full initial state: perplexity 30, step size 200, exaggeration 4,
           and the exact initial scatter, restored from the same seed the page
           loads with (2026), not a fresh one. */
        perpSlider.value = '30'; perp = 30;

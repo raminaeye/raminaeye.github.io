@@ -625,3 +625,63 @@ however clean the list looks.
 Collect only. Kurama sessions do not edit the skill from this
 entry. The bracket restoration itself is Kurama work already
 ordered in the main session.
+## New feedback 2026-12-16 10:44 EST, walkthrough spot check, collect only for the Gemini agent
+
+Ramin ordered a session to open the tutorials in a browser,
+click the audio walkthrough, spot check the markers and the
+transcription, and make sure the flow is correct, continuing
+through every tutorial and following the marker on the page.
+Player and marker defects go in this feedback for the Gemini
+agent. Audio defects are Kurama work and get fixed by part
+splice, never whole regeneration.
+
+First rendered spot check result: of 44 placed walkthroughs
+rendered, only 8 play. The other 36 are hidden by fingerprint
+mismatch, with no play button, no play bar, and no marker on
+the page. A placed walkthrough the reader cannot start is
+broken, however clean the sidecar, registry, and manifest
+look in source. Counting manifest entries as working
+walkthroughs hid this. The denominator is rendered pages with
+a visible play bar that actually plays, not files in the repo.
+
+Ask for the Gemini agent: fix the mechanism so this class
+cannot recur silently. Refresh fingerprints only on settled
+pages whose spoken content is unchanged, decode and reconcile
+the manifest against the registry and sidecars so every
+placed entry resolves to the current page bytes, and add a
+click gate to preflight or audit that fails when any placed
+walkthrough is hidden, fingerprint mismatched, or missing its
+play bar. A page edit after audio placement must either
+refresh the fingerprint in the same push when the spoken text
+is unchanged, or name the walkthrough as hidden with an owner
+and a restore step in the same push. Never leave 36 of 44
+placed walkthroughs silently unplayable.
+
+Done proof is rendered, in a browser, on the exact site bytes
+after deploy and after reload, at desktop and phone widths.
+For every placed walkthrough: play bar visible, click play,
+audio actually plays, marker follows the spoken sentence,
+highlight moves marker to next marker, auto scroll keeps the
+marker visible, and paragraph, equation term, figure part,
+and code band moments each land on the element being spoken.
+Report a per page pass fail list with the 44 denominator, then
+keep the rolling check going page by page through every
+tutorial as new walkthroughs are placed. One page playing is
+not proof the other 43 play.
+
+Transcription flow findings from the same check, to encode in
+the transcription skill and audit: exact units must match the
+page text they narrate, bare check-ins such as does that make
+sense answered yes or no must be rejected in every spelling
+and speaker value, personal wording such as my repo must be
+rejected, and single voice stretches where the second narrator
+never asks a real question must be flagged. Consolidate these
+into one list in the skill with real examples, so a transcript
+cannot pass mechanical audit while teaching badly or drifting
+from the page. Audio side fixes stay Kurama work by part
+splice with measured timings, then the same rendered click
+and marker proof above.
+
+Collect only for the player, marker, fingerprint, and skill
+mechanism. Kurama sessions do not edit the skill or shared
+player from this entry.

@@ -30,7 +30,7 @@
         while (v === 0) v = rng();
         return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
       }
-      /* Example 2-feature setup: y = 5*x1 + 2*x2 + 2, standardized scale. */
+      /* Synthetic two-feature setup stated on the page: y = 5*x1 + 2*x2 + 2, no noise. */
       var M = 300, X1 = [], X2 = [], Y = [], i;
       var drng = mulberry32(20261005);
       var x1bar = 0, x2bar = 0, ymin = Infinity, ymax = -Infinity;
@@ -198,15 +198,10 @@
          together with the final readout, not before it (P35). */
       function stop(deferLabel) {
         if (S && S.timer) { clearTimeout(S.timer); S.timer = null; }
-        if (!deferLabel) playLabel();
-        if (S && !S.diverged) {
-          refreshPreview(); draw();
-          /* the stats line is text the reader needs: hold each rewrite >= 2000 ms */
-          if (endT) clearTimeout(endT);
-          var wait = Math.max(0, 2300 - (performance.now() - lastStatsT));
-          if (wait === 0) { statsNow(); playLabel(); }
-          else endT = setTimeout(function () { endT = null; if (!S.timer) { statsNow(); playLabel(); } }, wait);
-        } else playLabel();
+        if (endT) { clearTimeout(endT); endT = null; }
+        playLabel();
+        if (S && !S.diverged) { refreshPreview(); draw(); }
+        if (S) statsNow();
       }
       function tick() {
         if (!S || S.diverged || S.step >= S.iters) { stop(); draw(); updateStats(); return; }
@@ -268,14 +263,11 @@
         }
         ctx.stroke();
         /* predicted dots */
-        ctx.fillStyle = '#2471a3';
-        ctx.beginPath();
+        ctx.fillStyle = '#2471a3'; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = Math.max(1, SC);
         for (i = 0; i < M; i++) {
           px2 = X(xs[i]); py2 = Yp(S.z[i]);
-          ctx.moveTo(px2 + 2.2 * SC, py2);
-          ctx.arc(px2, py2, 2.2 * SC, 0, 2 * Math.PI);
+          ctx.beginPath(); ctx.arc(px2, py2, 3.4 * SC, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
         }
-        ctx.fill();
         /* fitted line, endpoints clamped to the panel */
         var ya = wj * (-XR) + bEff, yb = wj * XR + bEff;
         ya = Math.min(ymax, Math.max(ymin, ya));
@@ -288,8 +280,11 @@
         ctx.save();
         ctx.font = 'bold ' + FS + 'px sans-serif'; ctx.fillStyle = '#c0392b';
         ctx.textAlign = 'right';
-        var lyb = Yp(yb), lyLab = (lyb - iy0 > FS + 8 * SC) ? lyb - 8 * SC : lyb + FS + 6 * SC;
-        ctx.fillText('fitted line', ix1 - 2 * SC, Math.min(iy1 - 4 * SC, lyLab));
+        var lyb = Yp(yb), lyLab = iy1 - 4 * SC;
+        ctx.textAlign = 'left';
+        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 4 * SC; ctx.lineJoin = 'round';
+        ctx.textAlign = 'right'; ctx.strokeText('fitted line', ix1 - 4 * SC, lyLab);
+        ctx.fillText('fitted line', ix1 - 4 * SC, lyLab);
         ctx.restore();
         /* at-rest preview: dashed line where the walk would end */
         if (pv && !pv.diverged) {
@@ -335,7 +330,7 @@
         /* The dashed preview is the end of the full walk from the start at
            the current settings: drawn at rest, during Play and after, so the
            walk travels to a destination the reader has already been shown. */
-        var showPrev = !!(S.prev && !S.prev.diverged);
+        var showPrev = !!(S.prev && !S.prev.diverged && !S.closed);
         var key = document.getElementById('fitEndKey');
         if (key) key.style.visibility = (showPrev && S.step < S.iters) ? 'visible' : 'hidden';
         var pv0 = showPrev ? { wj: S.prev.w1, bEff: S.prev.b + S.prev.w2 * x2bar } : null;
@@ -487,22 +482,38 @@
         if (a >= 1e6 || (a > 0 && a < 1e-4)) return v.toExponential(2);
         return v.toFixed(4);
       }
+      function syncSliderLabels() {
+        var lr = lrFromSlider();
+        var lv = document.getElementById('fitLrVal');
+        var iv = document.getElementById('fitIterVal');
+        if (lv) lv.textContent = lr.toFixed(3);
+        if (iv) iv.textContent = String(itSlider.value);
+        lrSlider.setAttribute('aria-valuetext', 'learning rate ' + lr.toFixed(3));
+        itSlider.setAttribute('aria-valuetext', itSlider.value + ' iterations');
+        if (playBtn) {
+          var would = !!(S && S.prev && S.prev.diverged && !S.closed);
+          playBtn.disabled = would;
+          /* label set by play, stop and finish only */
+        }
+      }
       function updateStats() {
-        var h;
-        if (S.diverged) {
+        var h, lr = lrFromSlider();
+        syncSliderLabels();
+        if (S.diverged || (S.prev && S.prev.diverged && !S.closed && S.step >= S.iters)) {
           h = '<span style="color:#c0392b;font-weight:bold">DIVERGED</span>' +
-              ' the steps overshot the bottom and the loss grew without bound at this learning rate.';
+              ' at learning rate ' + lr.toFixed(3) + ' the steps overshoot the bottom and the cost grows without bound. Lower the learning rate or press Reset demo.';
+        } else if (S.closed) {
+          h = 'Closed form weights w1 = <strong>' + fmtW(S.w1) + '</strong>, w2 = <strong>' + fmtW(S.w2) +
+              '</strong>, b = <strong>' + fmtW(S.b) + '</strong>; <var>\\(J\\)</var> = <strong>' + fmtJ(S.costs[S.costs.length - 1]) +
+              '</strong>. The walk at these settings ends at the same weights to the digits shown.';
+        } else if (S.step >= S.iters) {
+          h = 'Walk end, step ' + S.step + ' of ' + S.iters + ' at learning rate ' + lr.toFixed(3) +
+              ': w1 = <strong>' + fmtW(S.w1) + '</strong>, w2 = <strong>' + fmtW(S.w2) + '</strong>, b = <strong>' + fmtW(S.b) +
+              '</strong> at marker <span class="pmk">2</span> with cost <var>\\(J\\)</var> = <strong>' + fmtJ(S.costs[S.costs.length - 1]) + '</strong>. Press Play to replay from zero weights.';
         } else {
-          var tag = S.closed ? 'closed form' : '';
-          h = (S.rmNote ? '<strong>Replayed</strong> all steps from zero weights at once. ' : '') + (tag ? tag + ' &nbsp; ' : '') + '<span class="pmk">2</span><var>\\(J\\)</var> = <strong>' + fmtJ(S.costs[S.costs.length - 1]) + '</strong>';
-          if (S.prev && !S.timer) {
-            if (S.prev.diverged) {
-              h += ' &nbsp;|&nbsp; walk preview: <strong style="color:#c0392b">would diverge</strong>';
-            }
-            /* A finished walk shows only its own numbers: the preview is
-               re-simulated from the end state, so printing it beside them
-               would show a second, different set of weights. */
-          }
+          h = 'Step ' + S.step + ' of ' + S.iters + ' at learning rate ' + lr.toFixed(3) +
+              ': w1 = <strong>' + fmtW(S.w1) + '</strong>, w2 = <strong>' + fmtW(S.w2) + '</strong>, b = <strong>' + fmtW(S.b) +
+              '</strong>; <var>\\(J\\)</var> = <strong>' + fmtJ(S.costs[S.costs.length - 1]) + '</strong>.';
         }
         stats.innerHTML = h;
         if (window.siteMath) siteMath.typeset(stats);
@@ -517,12 +528,8 @@
       function reserveFitStats() {
         var prev = stats.innerHTML, max = 0, i;
         var samples = [
-          '<span style="color:#c0392b;font-weight:bold">DIVERGED</span>' +
-            ' the steps overshot the bottom and the loss grew without bound at this learning rate.',
-          '<var>\\(J\\)</var> = <strong>0.1596</strong>' +
-            ' &nbsp;|&nbsp; walk preview: <strong>would diverge</strong>',
-          '<strong>Replayed</strong> all steps from zero weights at once. <var>\\(J\\)</var> = <strong>5.33e-16</strong>',
-          '<var>\\(J\\)</var> = <strong>0.1596</strong>'
+          'Walk end, step 200 of 200 at learning rate 0.102: w1 = <strong>5.0000</strong>, w2 = <strong>2.0000</strong>, b = <strong>2.0000</strong>; <var>\\(J\\)</var> = <strong>5.33e-16</strong>. Press Play to replay from zero weights.',
+          '<span style="color:#c0392b;font-weight:bold">DIVERGED</span> at learning rate 2.500 the steps overshoot the bottom and the cost grows without bound. Lower the learning rate or press Reset demo.'
         ];
         for (i = 0; i < samples.length; i++) {
           stats.innerHTML = samples[i];

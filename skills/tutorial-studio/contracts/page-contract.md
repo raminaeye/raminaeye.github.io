@@ -27,7 +27,7 @@ Single source of truth for tutorial structure, formatting, equations, figures, a
 
 ## Equation Cards (`EQ-*`)
 - **EQ-1:** Every `.eq-card` has a unique `id`.
-- **EQ-2:** Every `.eq-line` sits **inside** a Gen-4 `.eq-drop` (`components/eq-card.html`), minimized by default, with all equation lines visible together (never hidden). Inside `.eq-drop-body`, include three `.eq-why-part` divs: `data-part="intuition"`, `"mathematics"`, `"example"`. During narration, the marker **follows the equation** (`termAnchors`/`lineAnchors`/`.eq-line`), never the notes text below it.
+- **EQ-2:** Every `.eq-line` sits inside a Gen-4 `.eq-drop` (`components/eq-card.html`) **outside** `<button>` (untouched and always visible), followed by a triangle-only `<button type="button" class="eq-drop-head" aria-expanded="false" aria-label="Toggle equation explanation"></button>` (CSS `::before` renders `▸` / `▾` with no visible text label) and a minimized `.eq-drop-body` holding the three `.eq-why-part` divs (`data-part="intuition"`, `"mathematics"`, `"example"`). Never wrap `.eq-line` inside `<button>`. During narration, the marker **follows the equation** (`termAnchors`/`lineAnchors`/`.eq-line`), never the notes text below it.
 - **EQ-3:** Use `<div class="eq-what">`, never `<p class="eq-what">`.
 
 ## Figures & Interactive Tools (`FIG-*`, `TOOL-*`, see also `contracts/diagram-contract.md`)

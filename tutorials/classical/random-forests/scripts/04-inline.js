@@ -39,13 +39,13 @@
     o = o || {}; ctx.font = (o.w || 600) + ' ' + (o.s || 17) + 'px sans-serif'; ctx.fillStyle = o.c || '#2c3e50';
     ctx.textAlign = o.a || 'left'; ctx.textBaseline = 'alphabetic'; ctx.fillText(s, x, y);
   }
-  function voteBar(ctx, y, calls, label) {
+  function voteBar(ctx, y, calls, label, names) {
     var x0 = 40, w = 520, n = calls.length, ones = calls.filter(function (c) { return c === 1; }).length;
     text(ctx, label, x0, y - 10, { s: 16 });
     for (var k = 0; k < n; k++) {
       ctx.fillStyle = calls[k] === 1 ? TL.C1 : TL.C0; ctx.fillRect(x0 + k * w / n, y, w / n - 4, 30);
       ctx.strokeStyle = '#1b2631'; ctx.lineWidth = 1.5; ctx.strokeRect(x0 + k * w / n, y, w / n - 4, 30);
-      text(ctx, calls[k] === 1 ? 'moving' : 'still', x0 + k * w / n + (w / n - 4) / 2, y + 21, { a: 'center', c: '#ffffff', s: 15, w: 700 });
+      text(ctx, (names ? names[k] + ' ' : '') + (calls[k] === 1 ? 'moving' : 'still'), x0 + k * w / n + (w / n - 4) / 2, y + 21, { a: 'center', c: '#ffffff', s: 15, w: 700 });
     }
     ctx.strokeStyle = '#2c3e50'; ctx.lineWidth = 2.5; ctx.setLineDash([5, 4]);
     ctx.beginPath(); ctx.moveTo(x0 + w / 2, y - 6); ctx.lineTo(x0 + w / 2, y + 36); ctx.stroke(); ctx.setLineDash([]);
@@ -89,12 +89,12 @@
       }
       if (step === 5) {
         var calls = T.map(function (tr) { return call(tr, NEW); });
-        var v = voteBar(ctx, 290, calls, 'calls on the new window (star)');
+        var v = voteBar(ctx, 290, calls, 'calls on the new window (star)', ['tree 1', 'tree 2', 'tree 3']);
         text(ctx, 'forest says: ' + v, 40, 380, { s: 18, w: 700 });
       }
       if (step === 6) {
-        var oc = []; for (k = 0; k < 3; k++) if (S[k][pick] === 0) oc.push(call(T[k], D.X[pick]));
-        var vv = voteBar(ctx, 290, oc, 'trees that left out the ringed window');
+        var oc = [], onames = []; for (k = 0; k < 3; k++) if (S[k][pick] === 0) { oc.push(call(T[k], D.X[pick])); onames.push('tree ' + (k + 1)); }
+        var vv = voteBar(ctx, 290, oc, 'trees that left out the ringed window', onames);
         var truth = D.y[pick] === 1 ? 'moving' : 'still';
         text(ctx, 'out-of-bag call: ' + vv, 40, 380, { s: 18, w: 700 });
         text(ctx, 'truth: ' + truth + (vv === truth ? ', graded right' : ', graded wrong'), 40, 425, { s: 17, w: 600 });
@@ -121,7 +121,7 @@
   }
   function render(n) {
     step = n; draw(); out.textContent = OUT[n - 1];
-    dots.forEach(function (d) { d.classList.toggle('active', +d.getAttribute('data-step') === n); });
+    dots.forEach(function (d) { var on = +d.getAttribute('data-step') === n; d.classList.toggle('active', on); if (on) d.setAttribute('aria-current', 'step'); else d.removeAttribute('aria-current'); });
     prev.disabled = n === 1; next.disabled = n === 6; syncEq(EQ[n - 1]);
   }
   dots.forEach(function (d) { d.addEventListener('click', function () { render(+d.getAttribute('data-step')); }); });

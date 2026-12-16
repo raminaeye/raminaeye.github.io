@@ -74,7 +74,7 @@
   }
   function render(n) {
     step = n; draw(); out.textContent = OUT[n - 1];
-    dots.forEach(function (d) { d.classList.toggle('active', +d.getAttribute('data-step') === n); });
+    dots.forEach(function (d) { var on = +d.getAttribute('data-step') === n; d.classList.toggle('active', on); if (on) d.setAttribute('aria-current', 'step'); else d.removeAttribute('aria-current'); });
     prev.disabled = n === 1; next.disabled = n === 6; syncEq(EQ[n - 1]);
   }
   dots.forEach(function (d) { d.addEventListener('click', function () { render(+d.getAttribute('data-step')); }); });

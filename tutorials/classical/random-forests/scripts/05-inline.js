@@ -74,7 +74,7 @@
     }
     c2.fillStyle = '#2c3e50'; c2.font = '600 13px sans-serif'; c2.textBaseline = 'top'; c2.textAlign = 'center';
     c2.textAlign = 'center'; [1, 25, 50].forEach(function (v) { c2.fillText(String(v), R.x0 + xs(v - 1) * (R.x1 - R.x0), R.y1 + 8); });
-    c2.textAlign = 'left'; c2.textBaseline = 'bottom'; c2.fillText(Math.round(lo * 100) + '%', R.x0, R.y1 - 2); c2.textBaseline = 'top'; c2.fillText('100%', R.x0, R.y0 + 2);
+    c2.textAlign = 'left'; c2.lineJoin = 'round'; c2.strokeStyle = '#ffffff'; c2.lineWidth = 4; c2.textBaseline = 'bottom'; c2.strokeText(Math.round(lo * 100) + '%', R.x0, R.y1 - 2); c2.fillText(Math.round(lo * 100) + '%', R.x0, R.y1 - 2); c2.textBaseline = 'top'; c2.strokeText('100%', R.x0, R.y0 + 2); c2.fillText('100%', R.x0, R.y0 + 2);
   }
   function draw() {
     var B = +nT.value, d = +dep.value, f = forest(d);
@@ -95,9 +95,11 @@
     }
     var msg;
     if (B === 0) msg = 'No trees yet, so every window is gray, there is no accuracy yet, and depth ' + d + ' has nothing to act on. Press Play to add trees one at a time.';
-    else if (d <= 2) msg = 'Shallow trees all miss the same structure, so their average stays biased however many vote.';
+    else if (d === 1) msg = 'Depth one trees ask a single question and all miss the same structure, so their average stays biased however many vote.';
+    else if (d === 2) msg = 'Depth two trees are still shallow and the boundary stays coarse, even though the vote can settle.';
     else if (B <= 3) msg = 'A few trees: the boundary is still jagged around stray windows.';
-    else if (B < 20) msg = 'The quirks of single trees are averaging out; the test curve is still climbing.';
+    else if (B < 10) msg = 'The quirks of single trees are averaging out and the test curve is still climbing.';
+    else if (B < 20) msg = 'The test curve has mostly levelled off; more trees mainly steady the vote.';
     else msg = 'The vote has settled: more trees barely move the boundary, and the out-of-bag line agrees with the test line.';
     out.textContent = msg + vals;
   }

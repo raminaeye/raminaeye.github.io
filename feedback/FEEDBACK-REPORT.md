@@ -555,3 +555,73 @@ Stage 08 says the music picker has Mute and Unmute. Ramin's standing order is a 
 ### 10. data-cs has no semantic audit (Lane A)
 
 CODE-1 and CODE-2 require `data-cs` ranges on every code listing so each logical part gets a numbered band, with the notes below in a collapsible `.code-drop`, and the player paints the bands from those ranges. The audit tool only enforces CODE-3, meaning a range end past the end of the listing. It does not enforce that `data-cs` exists, that the range count equals the note count, or that each range covers the lines its note describes. On the pages Lane A checked, range counts did equal note counts and every range stayed inside its listing, but band counts go up to 7, so the check is not only notes 1, 2, and 3 as FOR-MUSE phrases it, and band colors 5 and 6 exist beyond the wording there too. The semantic match between ranges and notes remains a human check on every code edit, and rendered band alignment was untested in the lane. The audit needs at least the existence and count checks, and the contract should state plainly that semantic alignment is a human read, so nobody treats audit exit 0 as proof the bands name the right lines.
+
+## New feedback 2026-12-16 09:34 EST, collect only for the Gemini agent
+
+Make the NotebookLM title rule clear in the skill. Ramin's words
+at 09:16 EST today: "That is not what I ask you to do I wanted
+every single tutorial to have brackets specifying the tutorial
+which number and what is the title you fucked up all of them."
+At 09:34 EST he added: "make sure this is clear in the skill".
+
+The rule, stated once and exactly. Every NotebookLM notebook
+title and every NotebookLM audio title carries the bracket
+prefix that specifies which tutorial it is, its number, and
+what its title is, in this exact shape:
+
+`[Category][Number]Exact Tutorial Title`
+
+Real examples already in the account: `[RL][2]Value-Based RL`
+and `[RL][19]Reward Models`. The first bracket is the category
+code, the second bracket is the tutorial's number in that
+category's reading order, and the exact tutorial title follows
+the brackets. Both the notebook and the audio inside it carry
+this full bracketed title. The audio title is not a separate
+free name, because the auto generated audio name is what shows
+in the Studio panel.
+
+Never strip the brackets. Stripping them is the failure that
+happened today, 2026-12-16, when 19 notebook titles plus
+Chain of Thought had their bracket prefixes removed and that
+removal was reported as a title fix. It was the opposite of
+what Ramin asked. Those titles need their brackets restored,
+and no future title pass may remove a bracket prefix from any
+notebook or audio.
+
+The quantization example that started this. Ramin said at
+08:30 EST today: "some notebook ln don't have proper titles it
+just say quantization". A bare `Quantization` title is wrong
+because it has no brackets, no number, and does not specify
+which tutorial it is. The auto generated audio title
+`How Quantization Shrinks AI for Smartphones` is also wrong,
+and so is a leftover `Quantization try 1`. The correct title
+is the bracketed form, category code bracket, quantization's
+number in its category reading order bracket, then the exact
+tutorial title, on both the notebook and the audio. If the
+category code or number is not known, look it up from the
+catalog order. Never guess it, and never fall back to the bare
+title or strip brackets to make titles look uniform.
+
+Where the skill must say this, so no session can miss it:
+stage 10 NotebookLM episode, the `SKILL.md` routing done test,
+`ENV.md`, and `DECISIONS.md` all carry the same rule in the
+same words, with the bracket shape and at least the
+`[RL][2]Value-Based RL` and quantization examples written out.
+Any older wording that says rename the audio to its tutorial
+title must make clear that the tutorial title includes the
+bracket prefix. A session following only the routing table
+must still land on the bracketed title.
+
+Done test for any NotebookLM generation or title pass: census
+every placed notebook title and every placed audio title, read
+each one back, and show it matches
+`[Category][Number]Exact Tutorial Title` exactly, with a
+before and after list for anything renamed. Renaming the audio
+to the bracketed title is part of each generation item's flow,
+confirmed in the Studio panel, not a later cleanup. A title
+pass that reports bracket free titles as success has failed,
+however clean the list looks.
+
+Collect only. Kurama sessions do not edit the skill from this
+entry. The bracket restoration itself is Kurama work already
+ordered in the main session.

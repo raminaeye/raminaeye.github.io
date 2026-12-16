@@ -180,6 +180,7 @@
         is capped so no point can teleport between frames. Snapshots land every
         5 iterations while the map moves fast, every 20 once it settles.
         Frames play over about 5 seconds on step 5. */
+     var sKlSettled = 0;
      var sFramesPx = [];
      (function () {
        var Y = sScatter.slice(), V = new Float64Array(2 * S_N);
@@ -216,6 +217,7 @@
             map settles: no frame-to-frame jump can build up unseen. */
          if ((it + 1) % (it < 500 ? 5 : 20) === 0) traj.push(Y.slice());
        }
+       sKlSettled = sKLof(sQof(Y));
        /* one shared fit over all frames so the animation never jumps */
        var xs = [], ys = [], t2, m, m2;
        for (t2 = 0; t2 < traj.length; t2++) {
@@ -550,11 +552,15 @@
          dotEls[d].setAttribute('class', 'step-dot' + (d === step - 1 ? ' active' : ''));
        }
        capEl.textContent = STEP_CAPS[step];
-       if (step === 4) {
-         readEl.innerHTML = 'The KL divergence at this scatter has dropped.';
-       } else {
-         readEl.innerHTML = '';
-       }
+       var sigMin = Math.min.apply(null, Array.prototype.slice.call(sSig));
+       var sigMax = Math.max.apply(null, Array.prototype.slice.call(sSig));
+       var READS = ['',
+         'Step 1 of 5. 60 points, perplexity 8, seed 20261011.',
+         'Step 2 of 5. Widths run from ' + sigMin.toFixed(2) + ' in dense stretches to ' + sigMax.toFixed(2) + ' in sparse ones, all at perplexity 8.',
+         'Step 3 of 5. KL divergence at the random scatter is ' + sKlScatter.toFixed(2) + '.',
+         'Step 4 of 5. KL divergence at this scatter is ' + sKlScatter.toFixed(2) + '; it falls as torn neighbors are pulled together.',
+         'Step 5 of 5. KL divergence after settling is ' + sKlSettled.toFixed(2) + ', down from ' + sKlScatter.toFixed(2) + ' at the scatter.'];
+       readEl.innerHTML = READS[step];
        if (step === 5) playSettle(); else draw();
      }
      prevBtn.addEventListener('click', function () { go(step - 1); });

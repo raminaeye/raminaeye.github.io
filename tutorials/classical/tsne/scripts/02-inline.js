@@ -814,6 +814,8 @@
           and the exact initial scatter, restored from the same seed the page
           loads with (2026), not a fresh one. */
        perpSlider.value = '30'; perp = 30;
+       var pv2 = document.getElementById('perpVal'); if (pv2) pv2.textContent = '30';
+       perpSlider.setAttribute('aria-valuetext', 'perplexity 30 of 5 to 100');
        seedCount = 0;
        restFinished();
        S = null; pStale = true;
@@ -851,6 +853,8 @@
      var perpT = null;
      perpSlider.addEventListener('input', function () {
        perp = parseInt(perpSlider.value, 10) || 30;
+       var pv = document.getElementById('perpVal'); if (pv) pv.textContent = perp;
+       perpSlider.setAttribute('aria-valuetext', 'perplexity ' + perp + ' of 5 to 100');
 
        runToken++;
        cancelP();

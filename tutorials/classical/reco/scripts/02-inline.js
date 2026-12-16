@@ -8,10 +8,10 @@
      var next = document.getElementById('mfNext');
      var outcome = document.getElementById('mfOutcome');
      var OUT = [
-       "Step 1 of 4 looks up the user's vector, toy factors standing in for what training would learn; a longer bar is a stronger taste.",
-       "Step 2 of 4 looks up Toy Story's vector, the same factors for this movie.",
-       "Step 3 of 4 takes the dot product: multiply each pair of matching factors and add. Factors that are strong in both vectors add the most, so the affinity bar grows when taste and traits line up.",
-       "Step 4 of 4 adds the two biases. Toy Story's is large and positive (it also carries the table's average rating); the user's is slightly negative. The predicted bar ends at the real rating's star."
+       "Step 1 of 4 looks up the user's vector 0.9, 0.3, 0.7, 0.2 (K = 4), toy factors standing in for what training would learn; a longer bar is a stronger taste.",
+       "Step 2 of 4 looks up Toy Story's vector 0.7, 0.2, 0.9, 0.4, the same four factors for this movie.",
+       "Step 3 of 4 takes the dot product: 0.63 + 0.06 + 0.63 + 0.08 = 1.40 stars of affinity. Factors that are strong in both vectors add the most.",
+       "Step 4 of 4 adds the two biases: 1.40 + 1.15 for Toy Story, minus 0.05 for the user, gives 2.50 stars. This toy line has no separate average term, so the movie bias carries the average here. The predicted bar ends at the real rating's star, 2.5."
      ];
      function starPts(cx, cy, r) {
        var pts = [];
@@ -26,7 +26,9 @@
        var h = '';
        for (var i = 0; i < vals.length; i++) {
          h += '<rect x="150" y="' + (y0 + i * 24) + '" width="' + Math.round(vals[i] * 140) +
-              '" height="16" rx="3" fill="' + color + '"/>';
+              '" height="16" rx="3" fill="' + color + '"/>' +
+              '<text x="' + (156 + Math.round(vals[i] * 140)) + '" y="' + (y0 + i * 24 + 13) +
+              '" font-size="15" fill="#2c3e50">' + vals[i].toFixed(1) + '</text>';
        }
        return h;
      }
@@ -53,19 +55,19 @@
        }
        if (s === 2) {
          h += '<rect x="132" y="284" width="95" height="22" rx="4" fill="#2c3e50" data-eqk="dot" style="color:#2c3e50"/>' +
-              '<text x="12" y="300" font-size="16" fill="#2c3e50">affinity</text>' + prodSegs();
+              '<text x="12" y="300" font-size="16" fill="#2c3e50">affinity 1.40</text>' + prodSegs();
        }
        if (s === 3) {
          h += '<rect x="132" y="284" width="95" height="22" fill="#2c3e50" data-eqk="rhat" style="color:#2c3e50"/>' +
               '<rect x="227" y="284" width="78" height="22" fill="#27ae60" data-eqk="bi" style="color:#27ae60"/>' +
               '<rect x="302" y="280" width="3" height="30" fill="#e74c3c" data-eqk="bu" style="color:#e74c3c"/>' +
-              '<text x="12" y="300" font-size="16" fill="#2c3e50">predicted</text>' +
+              '<text x="12" y="300" font-size="16" fill="#2c3e50">predicted 2.50</text>' +
               '<rect x="12" y="234" width="12" height="12" fill="#2c3e50"/>' +
-              '<text x="28" y="246" font-size="16" fill="#2c3e50">affinity</text>' +
+              '<text x="28" y="246" font-size="16" fill="#2c3e50">affinity 1.40</text>' +
               '<rect x="104" y="234" width="12" height="12" fill="#27ae60"/>' +
-              '<text x="120" y="246" font-size="16" fill="#2c3e50">+ item bias</text>' +
+              '<text x="120" y="246" font-size="16" fill="#2c3e50">+ item bias 1.15</text>' +
               '<rect x="12" y="256" width="12" height="12" fill="#e74c3c"/>' +
-              '<text x="28" y="268" font-size="16" fill="#2c3e50">+ user bias (small, negative)</text>';
+              '<text x="28" y="268" font-size="16" fill="#2c3e50">+ user bias -0.05</text>';
        }
        return h;
      }

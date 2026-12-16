@@ -159,7 +159,7 @@ function hoNear0(snap) {
   var plA = dyn.appendChild(el('polyline', { 'class': 'ho-ctr' })), plB = dyn.appendChild(el('polyline', { 'class': 'ho-cho' }));
   var curA = dyn.appendChild(el('circle', { r: 4.5, 'class': 'ho-dot' })), curB = dyn.appendChild(el('circle', { r: 5, 'class': 'ho-ring' }));
   var rtx = read.firstChild, hs = read.lastChild;
-  var li = 0, pos = NP - 1;
+  var li = 2, pos = NP - 1;
   function draw() {
     var f = fit(li), s = f.snaps[pos], step = HO.POS[pos], i, u, p, k;
     s.P.forEach(function (v, n) { var x = (CX + v[0] * PS).toFixed(1), y = (CY - v[1] * PS).toFixed(1); set(UL[n], { x2: x, y2: y }); set(UH[n], { cx: x, cy: y }); });
@@ -177,7 +177,8 @@ function hoNear0(snap) {
     set(curB, { cx: ex(pos).toFixed(1), cy: ey(f.errHo[step]).toFixed(1) });
     var rs = hoReadout(f, pos); rtx.nodeValue = rs;
     near0.style.display = hoNear0(s) ? '' : 'none';
-    slider.setAttribute('aria-valuetext', 'step ' + step);
+    slider.setAttribute('aria-valuetext', 'step ' + step + ' of 0 to 1500');
+    var sv = document.getElementById('hoStepVal'); if (sv) sv.textContent = step;
     btns.forEach(function (bt) { var on = +bt.getAttribute('data-l') === li; bt.classList.toggle('active', on); bt.setAttribute('aria-pressed', on ? 'true' : 'false'); });
   }
   function sync() { pos = Math.max(0, Math.min(NP - 1, Math.round(+slider.value))); draw(); }

@@ -123,13 +123,14 @@
          var h = '<div class="taste-panel ' + method + '"><h4>' + label + '</h4>' +
                  '<p class="psub">' + sub + '</p>' +
                  '<div class="taste-row axis-row" aria-hidden="true"><span class="taste-axis"><span>bars run from ' +
-                 (lo ? 'high' : 'empty') + ' to full</span></span></div>';
+                 (lo ? '0.94' : '0') + ' to 1</span></span></div>';
          list.forEach(function (e, r) {
            var mark = otherSet[e.idx] ? '' : ' <span class="disagree">only here</span>';
            var w = Math.max(0, Math.min(1, (e.sim - lo) / (1 - lo))) * 100;
            h += '<div class="taste-row"><span class="taste-rank">' + (r + 1) + '</span>' +
                 '<span class="taste-name"><span class="taste-title" title="' + titles[e.idx] + '">' + short(titles[e.idx]) + '</span>' + mark + '</span>' +
-                '<span class="taste-track"><span class="taste-fill" style="width:' + w.toFixed(1) + '%"></span></span></div>';
+                '<span class="taste-track"><span class="taste-fill" style="width:' + w.toFixed(1) + '%"></span></span>' +
+                '<span class="taste-val">' + e.sim.toFixed(3) + '</span></div>';
          });
          return h + '</div>';
        }

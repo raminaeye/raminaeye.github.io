@@ -97,7 +97,8 @@
     "diffusion.html": "https://notebooklm.google.com/notebook/6deba0f9-92b4-4a88-b14a-56cd0a6fe153",
     "diffusion-training.html": "https://notebooklm.google.com/notebook/0fe3d9f9-76cc-449f-b21d-1fd1c0ab2f1e",
     "diffusion-sampling.html": "https://notebooklm.google.com/notebook/7b6d79a4-5237-4bbd-8e77-d276c829cc53",
-    "diffusion-guidance.html": "https://notebooklm.google.com/notebook/416b5f34-069b-4996-b247-5571dc0e082a"
+    "diffusion-guidance.html": "https://notebooklm.google.com/notebook/416b5f34-069b-4996-b247-5571dc0e082a",
+    "normalization-quantization.html": "https://notebooklm.google.com/notebook/b0a61736-4537-4e9d-9632-efe5890a508e"
   };
   /* NOTEBOOKLM-END */
 

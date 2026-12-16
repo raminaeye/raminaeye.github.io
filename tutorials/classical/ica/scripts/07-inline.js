@@ -27,24 +27,6 @@
   if(document.fonts&&document.fonts.ready) document.fonts.ready.then(all);
 })();
 
-/* Equation and figure dropdowns: one open at a time, click and keyboard.
-   Buttons are native, so Enter and Space fire click. */
-document.addEventListener('click', function (e) {
-  var head = e.target.closest ? e.target.closest('.eq-drop-head,.fig-drop-head') : null;
-  if (!head) return;
-  var drop = head.closest('.eq-drop,.fig-drop');
-  if (!drop) return;
-  var wasOpen = drop.classList.contains('eq-open') || drop.classList.contains('fig-open');
-  document.querySelectorAll('.eq-drop.eq-open,.fig-drop.fig-open,.fig-drop.eq-open').forEach(function (d) {
-    d.classList.remove('eq-open'); d.classList.remove('fig-open');
-    var h = d.querySelector('.eq-drop-head,.fig-drop-head');
-    if (h) h.setAttribute('aria-expanded', 'false');
-  });
-  if (!wasOpen) {
-    drop.classList.add(drop.classList.contains('fig-drop') ? 'fig-open' : 'eq-open');
-    head.setAttribute('aria-expanded', 'true');
-  }
-});
 
 /* Slider values for assistive tech: name, value and unit on every range. */
 (function () {

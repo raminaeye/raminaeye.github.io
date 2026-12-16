@@ -27,11 +27,16 @@ def main():
 
     repo = os.path.abspath(args.repo)
     slug = args.slug[:-5] if args.slug.endswith(".html") else args.slug
+    has_script = os.path.isfile(os.path.join(repo, "podcasts", f"{slug}-walkthrough-script.json"))
+    has_sidecar = os.path.isfile(os.path.join(repo, "podcasts", f"{slug}-walkthrough-sidecar.json"))
     rcs = []
     rcs.append(_run([sys.executable, os.path.join(TOOLS, "audit_page.py"), slug, "--repo", repo]))
-    rcs.append(_run([sys.executable, os.path.join(TOOLS, "audit_transcript.py"), slug, "--repo", repo]))
-    rcs.append(_run([sys.executable, os.path.join(TOOLS, "check_markers.py"), "--pre", slug, "--repo", repo]))
-    if not args.skip_post:
+    if has_script:
+        rcs.append(_run([sys.executable, os.path.join(TOOLS, "audit_transcript.py"), slug, "--repo", repo]))
+        rcs.append(_run([sys.executable, os.path.join(TOOLS, "check_markers.py"), "--pre", slug, "--repo", repo]))
+    else:
+        rcs.append(_run([sys.executable, os.path.join(TOOLS, "preflight.py"), slug, "--repo", repo]))
+    if not args.skip_post and has_sidecar:
         rcs.append(_run([sys.executable, os.path.join(TOOLS, "check_markers.py"), "--post", slug, "--repo", repo]))
 
     failed = sum(1 for r in rcs if r != 0)

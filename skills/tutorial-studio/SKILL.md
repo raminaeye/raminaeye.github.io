@@ -22,19 +22,22 @@ Every tutorial's editable source lives in **`tutorials/<category>/<slug>/`**:
 ```bash
 T=skills/tutorial-studio/tools
 
-# 1. Rebuild root <slug>.html after editing tutorials/<category>/<slug>/ + refresh hash + Chrome check
+# 1. Pre-commit gate (run BEFORE every commit — checks changed tutorials, root HTMLs, readiness)
+python3 $T/preflight.py
+
+# 2. Rebuild root <slug>.html after editing tutorials/<category>/<slug>/ + refresh hash + Chrome check
 python3 $T/build_page.py <slug> --verify
 
-# 2. Sync root <slug>.html back into tutorials/<category>/<slug>/ if edited externally
+# 3. Sync root <slug>.html back into tutorials/<category>/<slug>/ if edited externally
 python3 $T/split_page.py <slug> --sync
 
-# 3. Start a new tutorial (0 errors on line 1)
+# 4. Start a new tutorial (0 errors on line 1)
 python3 $T/new_page.py <slug> --title "My Title"
 
-# 4. Autofix formatting, blue <strong>, Gen-4 .eq-drop, duplicate term keys, and SVG part IDs
+# 5. Autofix formatting, dark <strong>, MATH-1/STRAY-1/EQ-5/CSS-1, Gen-4 .eq-drop, term keys, and SVG part IDs
 python3 $T/autofix_page.py <slug> --apply
 
-# 5. Auto-tag markers, compile sidecar with timestamps, and verify EVERY marker in Chrome
+# 6. Auto-tag markers, compile sidecar with word + punctuation timestamps, and verify EVERY marker in Chrome
 python3 $T/sync_markers.py <slug> [--timings <words.json>] --apply
 ```
 
@@ -43,8 +46,8 @@ python3 $T/sync_markers.py <slug> [--timings <words.json>] --apply
 | If the task is… | Read exactly | Done when |
 |---|---|---|
 | Plan a new tutorial | `stages/01-intake-and-plan.md`, `contracts/page-contract.md` | Plan approved |
-| Build a new tutorial page | `stages/02-build-page.md`, `contracts/page-contract.md`, `contracts/diagram-contract.md` | `audit_page.py` exits 0 |
-| Upgrade or fix an existing page | `stages/03-upgrade-legacy-page.md`, `contracts/page-contract.md`, `contracts/diagram-contract.md` | `autofix_page.py` + `audit_page.py` exit 0 |
+| Build a new tutorial page | `stages/02-build-page.md`, `contracts/page-contract.md`, `contracts/diagram-contract.md`, `contracts/failure-modes.md` | `preflight.py` + `audit_page.py` exit 0 |
+| Upgrade or fix an existing page | `stages/03-upgrade-legacy-page.md`, `contracts/page-contract.md`, `contracts/diagram-contract.md`, `contracts/failure-modes.md` | `autofix_page.py` + `preflight.py` exit 0 |
 | Audit a page | `stages/04-audit-page.md`, `contracts/page-contract.md` | Report written (no edits) |
 | Write or tag a walkthrough transcript | `stages/05-write-transcript.md`, `contracts/narration-contract.md`, `examples/` | `audit_transcript.py` + `check_markers.py --pre` exit 0 |
 | Audit a transcript | `stages/06-audit-transcript.md`, `contracts/narration-contract.md` | Report written (no edits) |
@@ -55,8 +58,9 @@ python3 $T/sync_markers.py <slug> [--timings <words.json>] --apply
 
 ## Global Stop Rules
 
-1. **Never push to `main` or delete files without explicit user approval.** Work on a branch.
-2. **Never install packages or download models/datasets without asking the user first.**
-3. **Never ship if `sync_markers.py` or `check_markers.py --post` exits non-zero.** If a check cannot run, report `UNTESTED`.
-4. **Never hand-type anchor timestamps or write per-slug `build-<slug>-sidecar.py` scripts.** Always use `sync_markers.py`.
-5. **Never edit or read `archive/` during normal tasks.**
+1. **Always run `python3 skills/tutorial-studio/tools/preflight.py` before every commit.** Do not commit if it reports blocking errors.
+2. **Never push to `main` or delete files without explicit user approval.** Before any approved push, run `git pull --rebase origin main`.
+3. **Never install packages or download models/datasets without asking the user first.**
+4. **Never ship audio if `sync_markers.py` or `check_markers.py --post` exits non-zero.** For non-audio pages, report the `preflight.py` readiness status (`READY` / `NOT READY`).
+5. **Never hand-type anchor timestamps or write per-slug `build-<slug>-sidecar.py` scripts.** Always use `sync_markers.py`.
+6. **Never edit `walkthrough-player.js` by hand** (`refresh_fingerprint.py --apply` is the only sanctioned write to the `WALKTHROUGHS` hash registry).

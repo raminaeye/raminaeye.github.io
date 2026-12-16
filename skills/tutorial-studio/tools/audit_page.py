@@ -14,6 +14,7 @@ from bs4 import BeautifulSoup
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from build_page import load_page_html
+from fixers import count_double_eqt, css_status, math_spans_with_raw_lt, stray_close_tags
 
 DATA_K_RE = re.compile(r"\\htmlData\{k=([^}]+)\}")
 
@@ -102,13 +103,46 @@ def audit_page(repo: str, html_name: str):
         errors.append(f"SKEL-2 {html_name}: missing site-math.js script.")
 
     # MATH-1: Raw unescaped <[a-zA-Z] inside KaTeX math spans (can be mangled by HTML parsers into fake tags)
-    math_spans = re.findall(r"(\\\(.*?\\\)|\\\[.*?\\\])", raw, flags=re.S)
-    raw_lt = [m for m in math_spans if re.search(r"<[a-zA-Z/]", m)]
+    raw_lt = math_spans_with_raw_lt(raw)
     if raw_lt:
         errors.append(
             f"MATH-1 {html_name}: {len(raw_lt)} KaTeX math span(s) contain raw '<tag' syntax (e.g. o_<t or <API>). "
-            f"Fix: write \\lt / \\gt inside math instead of raw < / >."
+            f"Fix: run autofix_page.py {html_name[:-5]} --apply (writes \\lt / \\gt)."
         )
+
+    # STRAY-1: bogus closing tags (e.g. </t>) left behind when an HTML parser mangled math
+    stray = stray_close_tags(raw)
+    if stray:
+        errors.append(
+            f"STRAY-1 {html_name}: {len(stray)} bogus closing tag(s) {sorted(set(stray))[:5]}. "
+            f"Fix: run autofix_page.py {html_name[:-5]} --apply, then re-read the equation text around them."
+        )
+
+    # EQ-5: doubled \htmlClass{eqt}{\htmlClass{eqt}{...}} wrappers
+    n_double = count_double_eqt(raw)
+    if n_double:
+        errors.append(
+            f"EQ-5 {html_name}: {n_double} doubled \\htmlClass{{eqt}} wrapper(s). Wrap each term exactly once. "
+            f"Fix: run autofix_page.py {html_name[:-5]} --apply."
+        )
+
+    # CSS-1: one managed, current copy of components/tutorial-base.css
+    cst = css_status(raw)
+    if cst in ("legacy", "duplicate", "stale"):
+        warnings.append(
+            f"CSS-1 {html_name}: tutorial-base.css block is {cst}. Fix: run autofix_page.py {html_name[:-5]} --apply "
+            f"(never paste tutorial-base.css by hand)."
+        )
+
+    # FIG-2: long captions belong in a .fig-drop notes dropdown
+    for fig in body.find_all("figure"):
+        cap = fig.find("figcaption")
+        if cap and len(cap.get_text(" ", strip=True).split()) > 45 and not fig.find(class_="fig-drop"):
+            warnings.append(
+                f"FIG-2 {html_name}: figure '{fig.get('id') or '?'}' caption is "
+                f"{len(cap.get_text(' ', strip=True).split())} words. Keep the caption to one sentence and move the "
+                f"explanation into a .fig-drop (components/figure-svg.html)."
+            )
 
     return errors, warnings
 

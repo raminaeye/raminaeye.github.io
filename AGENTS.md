@@ -41,6 +41,10 @@ python3 $T/sync_markers.py <slug> --timings <words.json> --apply
 - **Transcriptions:** Follow `skills/tutorial-studio/contracts/narration-contract.md` and `examples/spoken-math.md` (natural spoken math, zero figure→prose repetition, real conceptual Lily Q&A on equations and figures, never `"Does that make sense? / Yeah."`).
 
 ## 4. Multi-Agent Ownership & Feedback Loop
-- **Content & Audio Agent:** Owns tutorial `*.html` pages, `podcasts/*-walkthrough-{script,sidecar}.json`, and audio/R2 uploads. Log all user comments and session feedback in **`feedback/FEEDBACK-REPORT.md`**. Do **not** edit `skills/` or `walkthrough-player.js` directly.
-- **Skills & Tooling Agent:** Owns `skills/` and shared player/chrome files (`walkthrough-player.js`, `tutorial-nav.js`, `site.css`), and updates them from `feedback/FEEDBACK-REPORT.md`.
-- **Git hygiene:** Always run `git pull --rebase origin main` before committing and pushing.
+- **Content & Audio Agent:** Owns tutorial source in `tutorials/<category>/<slug>/`, `podcasts/*-walkthrough-{script,sidecar}.json`, and audio/R2 uploads. Log all user comments and session feedback in **`feedback/FEEDBACK-REPORT.md`**. Do **not** edit `skills/` or `walkthrough-player.js` directly (`refresh_fingerprint.py --apply` is the only sanctioned write to the player hash registry).
+- **Skills & Tooling Agent:** Owns `skills/`, `AGENTS.md`, `.github/workflows/static.yml`, and shared player/chrome files (`walkthrough-player.js`, `tutorial-nav.js`, `site.css`). Turns every feedback item and observed mistake into a detector, autofix, test, and `contracts/failure-modes.md` row, then prunes addressed items from `feedback/FEEDBACK-REPORT.md`.
+- **Standing Session Rules:**
+  - Read `skills/tutorial-studio/SKILL.md` and the routed stage/contract files carefully before editing.
+  - Whenever the user asks a design or architecture question, **plan carefully** before editing.
+  - Always run `python3 skills/tutorial-studio/tools/preflight.py` before committing.
+  - Never push to `main` until the user explicitly asks; always run `git pull --rebase origin main` before pushing.

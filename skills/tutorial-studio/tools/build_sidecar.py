@@ -165,19 +165,29 @@ def compile_sidecar(
         if line_a:
             seg["lineAnchors"] = _enforce_spacing(line_a, dur_s)
 
-        # Auto-compile sentenceAnchors for verbatim prose ONLY when sentence count agrees with player's sentenceTextMap
+        # Auto-compile sentenceAnchors + exact punctAnchors (commas, semicolons, colons) for verbatim prose
         if seg["kind"] == "prose" and not part_a and not term_a and clean_words:
             clean_text = strip_tags(spoken)
             sents = [s.strip() for s in SENT_SPLIT_RE.split(clean_text) if s.strip()]
             page_sents = target_paras.get(pid, {}).get("sentences") if pid else None
             if len(sents) > 1 and (page_sents is None or len(sents) == page_sents):
                 sent_a = []
+                punct_a = []
                 w_off = 0
                 for si, stxt in enumerate(sents, 1):
                     t = starts[min(w_off, len(starts) - 1)]
                     sent_a.append({"t": t, "sentence": si})
-                    w_off += len(stxt.split())
+                    s_words = stxt.split()
+                    p_ord = 0
+                    for wi_s, sw in enumerate(s_words):
+                        if any(ch in sw for ch in (",", ";", ":")):
+                            p_ord += 1
+                            pt = starts[min(w_off + wi_s, len(starts) - 1)]
+                            punct_a.append({"sentence": si, "punct": p_ord, "t": round(pt, 2)})
+                    w_off += len(s_words)
                 seg["sentenceAnchors"] = _enforce_spacing(sent_a, dur_s)
+                if punct_a:
+                    seg["punctAnchors"] = punct_a
 
         segments.append(seg)
 

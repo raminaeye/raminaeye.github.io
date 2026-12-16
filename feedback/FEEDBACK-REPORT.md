@@ -1,26 +1,15 @@
 # Feedback Report
 
-Collected for the separate skills model. Sessions do not change skills. They follow tutorial-studio and record feedback here.
+Collected for the separate skills model. Sessions do not change skills. They follow `skills/tutorial-studio/SKILL.md` and record new feedback here.
 
-## 2026-12-14 Ramin
+_Processed through 2026-12-15 (all prior 2026-12-14 items and skill discrepancies absorbed into `skills/tutorial-studio/`, `AGENTS.md`, and automated tools; tracked tutorial content fixes moved to `feedback/FIX-BACKLOG.md`)._
 
-- Markers must work. Never go past text while reading a previous sentence. Marker follows sentence start, commas, semicolons, colons. Works with figures and equations, each term separately, figures explained. Marker moves with audio carefully, never jumps. Chronological order, never talk about a thing before explaining it. Highlight sentences using markers.
-- Equation dropdown under each equation, minimized by default. Figure dropdown the same. Policy Gradients is the reference.
-- Second narrator real conversation based on topic and complexity, never yes or no check-ins. Marker clear about what the question asks.
-- Skills clear, structured, references, not giant, not story paragraphs, no contradictions. Plan properly with multiple agents and adversarial rounds. No patching, unified cohesive design.
-- Whenever Ramin asks a question it means plan properly.
-- Do not change skills. Collect feedback into this report in the repo. Separate model handles skills.
-- No pushing until Ramin tells us.
-- Sessions take their time and read new skills and structure carefully.
+## Open Feedback
 
-## Skill discrepancies found reading tutorial-studio
-- Page contract MOD-1 names demo folder tools/*.js, SKILL.md and stage 03 name scripts/*.js.
-- ENV.md repo root is a macOS path, not this VM.
-
-## 2026-12-15 equations dropdown consistency
+### 2026-12-15 equations dropdown consistency
 Every tutorial across all categories must follow same exact consistent format as RL tutorials. Every equation, figure, and code block follows dropdown procedure. Some fixed, some not. Census every tutorial every equation. Other agent works on this from feedback report.
 
-## 2026-12-15 dueling-dqn marker and code highlight
+### 2026-12-15 dueling-dqn marker and code highlight
 Marker moves too fast past the audio. Code highlight is incorrect. Photo dueling-dqn code notes.
 Code notes 1 2 3 do not align with code lines, highlight incorrect.
 Text markers worse with math symbols or special characters in line, marker moves too fast past audio.

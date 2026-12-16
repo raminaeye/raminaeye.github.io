@@ -22,7 +22,8 @@ import subprocess
 import sys
 
 TOOLS_DIR = os.path.dirname(os.path.abspath(__file__))
-BASE_CSS_PATH = os.path.abspath(os.path.join(TOOLS_DIR, "..", "components", "tutorial-base.css"))
+sys.path.insert(0, TOOLS_DIR)
+from fixers import apply_all_text_fixes
 
 
 def _apply_regex_fixes(src: str) -> tuple:
@@ -40,11 +41,6 @@ def _apply_regex_fixes(src: str) -> tuple:
         )
         if n:
             changes.append(f"FMT-2: changed {n} blue <strong> CSS rule(s) to dark #1e293b")
-        # Ensure var.num exists in inline style if var exists or tutorial-base.css not present
-        if "var.num" not in new_css and os.path.isfile(BASE_CSS_PATH):
-            base_css = open(BASE_CSS_PATH, encoding="utf-8").read()
-            new_css = new_css.replace("</style>", "\n" + base_css + "\n</style>", 1)
-            changes.append("FMT: injected tutorial-base.css (var, var.num, dark strong, .eq-drop)")
         return new_css
 
     out = re.sub(r"<style\b[^>]*>.*?</style>", _fix_style, out, count=1, flags=re.S)
@@ -72,6 +68,10 @@ def _apply_regex_fixes(src: str) -> tuple:
         return tag[:-1] + f' id="{fid}">'
 
     out = re.sub(r"<figure\b[^>]*>", _add_fig_id, out)
+
+    # 4. Shared idempotent fixers: MATH-1, STRAY-1, EQ-5, FMT-3, CSS-1 (one managed tutorial-base.css block)
+    out, shared_log = apply_all_text_fixes(out)
+    changes.extend(shared_log)
 
     return out, changes
 

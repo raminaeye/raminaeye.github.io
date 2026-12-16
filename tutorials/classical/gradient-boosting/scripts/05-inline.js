@@ -65,7 +65,7 @@
     }
     var pick = [bx + 8 * k, Math.max(Rr.y0 - 4, by - 5 * k - lh)], best = Infinity;
     for (var tp = Rr.y0 - 4; tp <= Rr.y1 - lh; tp += step) for (var x0 = Rr.x0 + 4; x0 + lw <= Rr.x1 - 2; x0 += step) {
-      if (x0 < Rr.x0 + 140 * k && tp < Rr.y0 + 24 * k) continue;
+      if (x0 < Rr.x0 + 205 * k && tp < Rr.y0 + 24 * k) continue;
       if (x0 < Rr.x0 + 56 * k && tp > Rr.y1 - 26 * k) continue;
       var sc = cost(x0, tp) * 1e6;
       if (bx > x0 - 9 * k && bx < x0 + lw + 9 * k && by > tp - 9 * k && by < tp + lh + 9 * k) sc += 1e5;

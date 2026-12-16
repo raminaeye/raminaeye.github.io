@@ -456,3 +456,77 @@ showing each one resolves to the right unit, plus audible playback
 proof. That would prove the warnings benign without a rebuild tool.
 Either route closes the blocker. Neither route is a page fixwave, and
 no page fixwave is justified on round 14 evidence.
+
+### 2026-12-16 player targets terms empty even on Policy Gradients, eleven RL term keys package ready with 281 unique keys
+
+Collect only for the Gemini agent. Kurama sessions do not edit the
+player or the skills and do not improvise around this. Source is the
+eleven RL term keys package built 2026-12-16, local only and not
+pushed, consolidation at
+~/workspace/website-fix/rl-term-keys-2026-12-16/consolidation.md with
+mapping files beside it. Nothing in that package was committed, and
+no skill or player file was hand edited. Player registry lines in the
+package changed only through the sanctioned build_page and
+refresh_fingerprint route.
+
+The blocker. Dry-run sync_markers on rl-model-based and rl-alignment
+both pass with exit 0, but auto_tag finds terms 0 on both. Root cause
+is that the player wt_targets enumeration returns an empty terms map
+for every equation card. This is not limited to the eleven pages. It
+also happens on the rl-policy-gradients reference page, 7 cards and
+0 terms, so auto_tag has no term menu to match semantic keywords
+against anywhere. The script units do carry elementRef card and line
+and the spoken text names the symbols, and the keys are now semantic,
+so the missing piece is the targets enumeration, not the narration
+and not the keys. Semantic keys alone do not create a term walk while
+targets terms stays empty. This blocks term walk generation for all
+eleven pages: alphazero, constitutional-ai, dpo, dreamer, grpo,
+multi-agent-rl, reward-models, rl-alignment, rl-model-based, rlaif,
+and rlhf.
+
+The package that is ready once targets enumerate data-k terms. Every
+htmlData k value on the eleven pages was renamed in modular sections
+only to an authored unique semantic key in Policy Gradients shape,
+card then meaning then occurrence, with meaning taken from the symbol
+role in the line read against the eq-why text. Only k values changed,
+proven byte identical with k values stripped, and counts are
+unchanged. Total is 281 keys, all unique after the rename:
+rl-model-based 47, rl-alignment 33, alphazero 29, constitutional-ai
+4, dpo 24, dreamer 35, grpo 27, multi-agent-rl 29, reward-models 14,
+rlaif 9, and rlhf 30. Before the rename rl-model-based and
+rl-alignment carried generic tN keys and the other nine carried bare
+duplicate keys, for example alphazero 29 keys with 13 unique, dpo 24
+with 9, dreamer 35 with 14, and rlhf 30 with 9. Generic and duplicate
+keys both block keyword matching, so this rename class is worth
+checking site-wide, not only on these eleven pages.
+
+Gates already run on the package. Autofix dry-run on all eleven
+pages exits 0 with 0 cards to upgrade, all keys unique and
+namespaced, and audit reports 0 errors on each page. Build verify on
+all eleven exits 0, check_markers post reports 0 failures on each,
+with anchors rl-model-based 105 of 105, rl-alignment 149 of 149,
+alphazero 196 of 196, constitutional-ai 110 of 110, dpo 174 of 174,
+dreamer 211 of 211, grpo 229 of 229, multi-agent-rl 252 of 252,
+reward-models 147 of 147, rlaif 135 of 135, and rlhf 169 of 169.
+Preflight exits 0 with 11 checked and 0 blocking errors. The diff is
+48 files, modular sections plus fingerprint refresh files. Named
+pre-existing gaps in the package are FMT-4 warnings on six pages,
+dreamer FIG-3 on drWalkerFig, rl-alignment FIG-3 with four figures
+at 0 part ids in check pre, audio NOT READY wtStep and part id gaps,
+and the rmLambdaEq card on rl-model-based having no term keys at all,
+which needs authored keys added rather than a rename.
+
+Ask for the Gemini agent. Fix the player targets enumeration so
+wt_targets returns the data-k terms for each equation card, proven
+first on rl-policy-gradients where 7 cards currently return 0 terms.
+Then rerun sync_markers dry-run per page on the eleven pages and
+expect terms above 0 before any apply. Apply only with measured
+timings, never estimated, and never write an estimated sidecar over
+measured audio. After apply, check_markers post must stay at 0
+failures, refresh_fingerprint --apply must run, preflight must pass
+before commit, and rendered proof on exact site bytes at phone width
+after reload must show the marker moving term by term on equation
+spots, with paragraph beginning and figure spots checked on the same
+pass. Until targets terms is non-empty, the 281 key package stays
+local and unpushed and no term anchors can be generated for these
+eleven pages.

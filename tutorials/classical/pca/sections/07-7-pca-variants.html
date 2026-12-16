@@ -1,22 +1,48 @@
 <h2 id="variants"><span class="secnum">7</span> PCA variants</h2>
 <p id="whitening"><strong>Whitening</strong> (<code>whiten=True</code>, off by default) divides each code by its spread so every direction has unit variance; the first eigenfaces stop dominating, but noisy low-variance directions get boosted too. Whitening is also the first step of <a href="ica.html#whitening">Independent Component Analysis (ICA)</a>, which separates mixed recordings into their sources.</p>
 <div class="eq-card" id="pcaEqWhiten">
-<div class="eq-what">Whitening divides each code by its spread so every direction has variance 1.</div>
-<div class="eq-drop" data-equation="line1" id="pcaEqWhiten-line1-drop"><div class="eq-line eq-active" data-equation="line1">\(\displaystyle \tilde{z}_{j} = \frac{z_{j}}{\sqrt{\lambda_{j}}}\)</div><button aria-expanded="false" aria-label="Toggle equation explanation" class="eq-drop-head" type="button"></button><div class="eq-drop-body"><div class="eq-why eq-active">It rescales the code of <a href="#pcaEqEncode">the eq card in Section 3.4</a> using the eigenvalues of <a href="#pcaEqEigen">the eq card in Section 3.3</a>. <var>\(z_{j}\)</var> is a face's code along eigenface <var>\(j\)</var>, <var>\(\lambda _{j}\)</var> is that eigenface's eigenvalue, and <var>\(\tilde{z}_{j}\)</var> is the whitened code: dividing by the square root of the eigenvalue leaves every direction with variance 1 when <var>\(\lambda\)</var> uses the <var>\(\frac{1}{n-1}\)</var> convention, as scikit-learn does; with the <var>\(\frac{1}{n}\)</var> covariance of <a href="#pcaEqCov">the eq card in Section 3.2</a> it is <var>\(\frac{n}{n-1}\)</var>, about 1.</div><div class="eq-why eq-active eq-sum">So whitened codes weigh every kept direction equally, and the two conventions barely differ once there are hundreds of faces. End of the chain.</div></div></div>
+<div class="eq-what">Whitening divides each code by its spread so every kept direction has variance one.</div>
+<div class="eq-drop" data-equation="line1" id="pcaEqWhiten-line1-drop">
+<div class="eq-line eq-active" data-equation="line1">\(\displaystyle \tilde{z}_{j} = \frac{z_{j}}{\sqrt{\lambda_{j}}}\)</div>
+<button aria-expanded="false" aria-label="Toggle equation explanation" class="eq-drop-head" type="button"></button>
+<div class="eq-drop-body">
+<div class="eq-why-part" id="pcaEqWhiten-0-intuition" data-eqline="0" data-part="intuition">Without whitening, the top eigenfaces dominate any distance between codes. Whitening puts every kept direction on the same scale.</div>
+<div class="eq-why-part" id="pcaEqWhiten-0-mathematics" data-eqline="0" data-part="mathematics">The whitened code amount is <var>\(\tilde{z}_{j}\)</var>, read z tilde, where the tilde marks the rescaled version and <var>\(j\)</var> numbers the eigenface. The code amount before rescaling is <var>\(z_{j}\)</var>. Under the fraction bar, the square root of the eigenvalue <var>\(\lambda_{j}\)</var> is the spread, the standard deviation, of code amounts along eigenface <var>\(j\)</var>. Dividing by that spread leaves variance one when the eigenvalue uses the divide by <var>\(n-1\)</var> convention, as scikit-learn does, where <var>\(n\)</var> is the face count, 400 here. With the divide by <var>\(n\)</var> covariance used on this page, the whitened variance is <var>\(n\)</var> over <var>\(n-1\)</var>, about one, and the two conventions barely differ with hundreds of faces. A direction with a tiny eigenvalue gets boosted a lot, so whitening also boosts noise in low variance directions. Read together, each whitened code amount is the code amount divided by its spread.</div>
+<div class="eq-why-part" id="pcaEqWhiten-0-example" data-eqline="0" data-part="example">Two faces that differ only along a low variance eigenface look close in plain codes. After whitening that difference counts as much as a difference along the first eigenface.</div>
+</div></div>
+<div class="eq-sum">So whitened codes weigh every kept direction equally, at the price of boosting the noisy low variance directions.</div>
 </div>
-<p><strong>Kernel PCA</strong> runs PCA after a kernel lift, as on the <a href="svm.html">SVM</a> page, for curved data; <strong>randomized SVD</strong> (singular value decomposition) sketches a huge matrix with random projections first; <strong>robust PCA</strong> down-weights a few wild samples.</p>
-<p>Two variants in scikit-learn.</p>
-<pre class="cs" data-cs="3-4,5-6,7-9"><code class="language-python">from sklearn.preprocessing import StandardScaler
-from sklearn.decomposition import PCA, KernelPCA
+<p><strong>Kernel PCA</strong> runs PCA after a kernel lift, mapping points into a richer space where curved structure can straighten, as on the <a href="svm.html">SVM</a> page, for curved data. <strong>Randomized SVD</strong>, singular value decomposition by sketching, first multiplies a huge matrix by random projections, random weighted sums that shrink it while keeping its main directions, then decomposes the sketch. <strong>Robust PCA</strong> down-weights a few wild samples, giving outliers less pull on the directions.</p>
+<p>Two variants in scikit-learn on stated synthetic data, with the scaler and kernel named in the notes.</p>
+<pre class="cs" data-cs="6-12,13-14,15-19,20-26"><code class="language-python">import numpy as np
+from sklearn.preprocessing \
+ import StandardScaler
+from sklearn.decomposition \
+ import PCA, KernelPCA
+rng = np.random.default_rng(42)
+N, D, K = 400, 64, 10
+base = rng.normal(size=(N, 3))
+mix = rng.normal(size=(3, D))
+X = base @ mix
+X = X + 0.1 * rng.normal(
+ size=(N, D))
 sc = StandardScaler()
 Xs = sc.fit_transform(X)
-kpca = KernelPCA(K, kernel="rbf")
-z_kernel = kpca.fit_transform(Xs)
-rs = "randomized"
-fast = PCA(K, svd_solver=rs)
-z_fast = fast.fit_transform(Xs)</code></pre>
+kpca = KernelPCA(
+ n_components=K,
+ kernel="rbf")
+z_kernel = kpca.fit_transform(
+ Xs)
+fast = PCA(
+ n_components=K,
+ svd_solver="randomized",
+ random_state=42)
+z_fast = fast.fit_transform(Xs)
+print(z_kernel.shape)
+print(z_fast.shape)</code></pre>
 <ol class="cs-notes">
-<li><span class="cs-n">1</span>Standardizes the features.</li>
-<li><span class="cs-n">2</span>Kernel PCA for curved data.</li>
-<li><span class="cs-n">3</span>Randomized SVD for large data.</li>
+<li><span class="cs-n">1</span>Makes stated synthetic data, 400 samples and 64 features, seed 42. Scikit-learn must be installed and nothing is downloaded.</li>
+<li><span class="cs-n">2</span>Standardizes the features, rescaling each one to mean zero and spread one, so no feature wins by its units alone.</li>
+<li><span class="cs-n">3</span>Kernel PCA for curved data. The rbf kernel, radial basis function, scores similarity by distance, lifting points so curved structure can straighten.</li>
+<li><span class="cs-n">4</span>Randomized SVD for large data, sketching with random projections first, seeded with 42 so the sketch repeats. Prints both code shapes.</li>
 </ol>

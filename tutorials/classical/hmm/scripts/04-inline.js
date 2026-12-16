@@ -35,7 +35,9 @@
     var runS = 1 / (1 - s);
     function f(v){ return v >= 10 ? Math.round(v) : (Math.round(v * 10) / 10); }
 
-    document.getElementById('hwOut').innerHTML = '<strong style="color:#8a5a00">Sunny</strong> runs last <strong style="color:#8a5a00">' + f(runS) + '</strong> days on average';
+    document.getElementById('hwStayVal').textContent = s.toFixed(2);
+    sl.setAttribute('aria-valuetext', 'sunny stay chance ' + s.toFixed(2) + ', rainy stay chance ' + (2 * s - 1).toFixed(2));
+    document.getElementById('hwOut').innerHTML = 'Sunny stays <strong>' + s.toFixed(2) + '</strong>, rainy stays <strong>' + (2 * s - 1).toFixed(2) + '</strong>. Sunny runs last <strong>' + f(runS) + '</strong> days on average, rainy runs <strong>' + f(1 / (2 - 2 * s)) + '</strong> days. Long-run rainy share <strong>one third</strong> by construction.';
   }
   sl.addEventListener('input', draw); draw();
 })();
@@ -82,7 +84,9 @@
     }
     curve.setAttribute('d', d + ' L' + (cx(29) + TW / 2) + ',' + GY1 + ' L' + (cx(0) + TW / 2) + ',' + GY1 + ' Z');
 
-    document.getElementById('hcOut').innerHTML = 'Viterbi gets <strong>' + right + ' of 30</strong> rolls right';
+    document.getElementById('hcPVal').textContent = p.toFixed(2);
+    sl.setAttribute('aria-valuetext', 'q ' + p.toFixed(2) + ', return switch chance ' + (2 * p).toFixed(2));
+    document.getElementById('hcOut').innerHTML = 'Roll set <strong>' + (si + 1) + ' of 5</strong>. Expected switch chance q <strong>' + p.toFixed(2) + '</strong>, return chance <strong>' + (2 * p).toFixed(2) + '</strong>. Viterbi gets <strong>' + right + ' of 30</strong> rolls right.';
   }
   sl.addEventListener('input', draw);
   document.getElementById('hcNew').addEventListener('click', function(){ si = (si + 1) % SEEDS.length; draw(); });
@@ -129,7 +133,7 @@
     else if (traced) txt = 'Trace back from the better last cell: fair for six rolls, then loaded.';
     else if (tt === 7) txt = 'This roll is a 6. The best previous die for loaded is now fair.';
     else txt = 'This roll is a ' + R[S] + '. Each die’s best previous die is itself.';
-    document.getElementById('hvOut').textContent = txt;
+    document.getElementById('hvOut').textContent = 'State ' + (S + 1) + ' of 10. ' + txt;
     document.querySelectorAll('#hmmEqH4 [data-eqline]').forEach(function(l){ var ix = +l.getAttribute('data-eqline'); l.classList.toggle('eq-active', S === 0 ? ix === 0 : ix > 0); });
     document.getElementById('hvPrev').disabled = S === 0; document.getElementById('hvStep').disabled = S === MAX;
   }

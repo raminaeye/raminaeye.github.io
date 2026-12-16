@@ -175,8 +175,12 @@
        var cv = cumVar(kCur);
        if (!isFinite(err)) err = 0;
        if (!isFinite(cv)) cv = 0;
-       stats.innerHTML = '<span class="cm-blue">variance kept</span> <strong>' + (cv * 100).toFixed(1) + '%</strong>' +
+       stats.innerHTML = '<span class="cm-blue">variance kept</span> <strong>' + (cv * 100).toFixed(2) + '%</strong>' +
          '';
+       var kv = document.getElementById('kSliderVal'); if (kv) kv.textContent = String(kCur);
+       slider.setAttribute('aria-valuetext', 'k ' + kCur + ' of 1 to 24, variance kept ' + (cv * 100).toFixed(2) + ' percent');
+       var po = document.getElementById('facePersonOut');
+       if (po) po.textContent = 'Person ' + [20, 28, 3, 21][faceIdx] + ' at ' + kCur + (kCur === 1 ? ' component' : ' components') + ', variance kept ' + (cv * 100).toFixed(2) + ' percent.';
        draw(faceIdx, kCur);
      }
 
@@ -215,7 +219,7 @@
        var pk = document.getElementById('facePicker');
        if (pk) {
          var fbtns = pk.querySelectorAll('button');
-         for (var q = 0; q < fbtns.length; q++) fbtns[q].classList.toggle('active', q === 0);
+         for (var q = 0; q < fbtns.length; q++) { fbtns[q].classList.toggle('active', q === 0); fbtns[q].setAttribute('aria-pressed', q === 0 ? 'true' : 'false'); }
        }
        update();
      });
@@ -225,8 +229,8 @@
        var btns = picker.querySelectorAll('button');
        for (var b = 0; b < btns.length; b++) {
          btns[b].addEventListener('click', function () {
-           for (var q = 0; q < btns.length; q++) btns[q].classList.remove('active');
-           this.classList.add('active');
+           for (var q = 0; q < btns.length; q++) { btns[q].classList.remove('active'); btns[q].setAttribute('aria-pressed', 'false'); }
+           this.classList.add('active'); this.setAttribute('aria-pressed', 'true');
            faceIdx = parseInt(this.getAttribute('data-face'), 10) || 0;
            stop();
            shown = true;

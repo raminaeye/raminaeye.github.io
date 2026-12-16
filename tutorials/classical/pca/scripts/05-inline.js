@@ -22,7 +22,7 @@
          var b = document.createElement('button');
          b.type = 'button';
          b.className = 'eig-bar-btn';
-         b.setAttribute('aria-label', 'Eigenface ' + face + '; bar height is its share of the variance');
+         b.setAttribute('aria-label', 'Keep top ' + face + ' eigenfaces. Eigenface ' + face + ' holds ' + SHARES[face - 1].toFixed(2) + ' percent of the variance.'); b.setAttribute('aria-pressed', 'false');
          var bar = document.createElement('span');
          bar.className = 'eig-bar';
          bar.style.height = (SHARES[face - 1] / SHARES[0] * 100).toFixed(1) + '%';
@@ -45,7 +45,7 @@
          if (!empty) { b.type = 'button'; } else { b.setAttribute('role', 'img'); }
          b.className = 'hotcell' + (empty ? ' empty' : '');
          if (!empty) {
-           b.setAttribute('aria-label', 'Eigenface ' + faceOf(idx));
+           b.setAttribute('aria-label', 'Keep top ' + faceOf(idx) + ' eigenfaces, eigenface ' + faceOf(idx)); b.setAttribute('aria-pressed', 'false');
            var eBadge = document.createElement('span');
            eBadge.className = 'eig-badge';
            eBadge.setAttribute('aria-hidden', 'true');
@@ -91,21 +91,21 @@
      function selectFace(face) {
        setK(face);  /* picking a bar keeps the top k up to it, so both readouts agree */
        selFace = face;
-       for (var q = 0; q < cells.length; q++) cells[q].classList.remove('sel');
-       for (var r = 0; r < barBtns.length; r++) barBtns[r].classList.remove('sel');
+       for (var q = 0; q < cells.length; q++) { cells[q].classList.remove('sel'); if (cells[q].setAttribute) cells[q].setAttribute('aria-pressed', 'false'); }
+       for (var r = 0; r < barBtns.length; r++) { barBtns[r].classList.remove('sel'); barBtns[r].setAttribute('aria-pressed', 'false'); }
        var cellIdx = face <= 6 ? face - 1 : 7;
-       cells[cellIdx].classList.add('sel');
-       barBtns[face - 1].classList.add('sel');
+       cells[cellIdx].classList.add('sel'); cells[cellIdx].setAttribute('aria-pressed', 'true');
+       barBtns[face - 1].classList.add('sel'); barBtns[face - 1].setAttribute('aria-pressed', 'true');
        setEigVeil(cellIdx);
        /* the red swatch names the red (selected) bar in place */
-       info.innerHTML = '<span class="eig-sw" aria-hidden="true"></span>Eigenface ' + face + ' (red) ' +
+       info.innerHTML = '<span class="eig-sw" aria-hidden="true"></span>Eigenface ' + face + ' (red), holding ' + SHARES[face - 1].toFixed(2) + ' percent, ' +
          (face === 1 ? 'carries the most variance of any direction.' : 'adds less variance than every eigenface before it.');
      }
      /* Rest state: neutral, no cell pre-highlighted. The spotlight appears
         only on interaction (click a cell or bar). */
      function faceRest() {
-       for (var q = 0; q < cells.length; q++) cells[q].classList.remove('sel');
-       for (var r = 0; r < barBtns.length; r++) barBtns[r].classList.remove('sel');
+       for (var q = 0; q < cells.length; q++) { cells[q].classList.remove('sel'); if (cells[q].setAttribute) cells[q].setAttribute('aria-pressed', 'false'); }
+       for (var r = 0; r < barBtns.length; r++) { barBtns[r].classList.remove('sel'); barBtns[r].setAttribute('aria-pressed', 'false'); }
        document.getElementById('eigVeil').classList.remove('on');
        info.textContent = '';
        selFace = 0;
@@ -123,7 +123,9 @@
        }
        /* a selection outside the kept set would contradict the k readout */
        if (selFace > k) faceRest();
-       keptEl.innerHTML = 'The kept eigenfaces hold <strong>' + CUM[k - 1].toFixed(2) +
+       var ev = document.getElementById('eigKVal'); if (ev) ev.textContent = String(k);
+       kEl.setAttribute('aria-valuetext', 'k ' + k + ' of 1 to 7, kept share ' + CUM[k - 1].toFixed(2) + ' percent');
+       keptEl.innerHTML = 'Keeping top <strong>' + k + '</strong> eigenfaces holds <strong>' + CUM[k - 1].toFixed(2) +
          '%</strong> of the total variance.';
      }
      var timers = [];

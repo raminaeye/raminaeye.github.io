@@ -1,43 +1,61 @@
 <h2 id="practice"><span class="secnum">8</span> HMMs in practice</h2>
-<p>With <code>hmmlearn</code> the three questions are three calls on rolls stored as one column, and the fit runs from several starts as <a href="#failures">Section 10</a> advises; several sequences are stacked into one array, and <code>lengths</code> says where each one ends, so no step is counted across the join.</p>
-<pre class="cs" data-cs="3-6,7-10,11-17,18-19,20"><code class="language-python">import numpy as np
+<p>With <code>hmmlearn</code>, which must be installed, the three questions are three calls on rolls stored as one column. The snippet uses stated synthetic rolls sampled from the true casino, so nothing is downloaded. The fit runs from several starts and keeps the best, because a single start can stop at a local peak. Several sequences are stacked into one array, and <code>lengths</code> says where each one ends, so no step is counted across the join.</p>
+<pre class="cs" data-cs="3-12,13-19,20-31,32-36"><code class="language-python">import numpy as np
 from hmmlearn import hmm
-casino = hmm.CategoricalHMM(n_components=N_COMPONENTS)
-casino.startprob_ = np.array([PI_FAIR, PI_LOADED])
-casino.transmat_ = np.array([[A_FF, A_FL], [A_LF, A_LL]])
-casino.emissionprob_ = np.array([[P_FAIR] * N_FACES, [P_LOADED_LOW] * 5 + [P_LOADED_SIX]])
-rs = np.random.RandomState(SEED)
-X1, _ = casino.sample(N_FIRST, random_state=rs)
-X2, _ = casino.sample(N_SECOND, random_state=rs)
-X, lengths = np.concatenate([X1, X2]), [len(X1), len(X2)]
-best_score, model = -np.inf, None
-for seed in range(N_STARTS):
-    candidate = hmm.CategoricalHMM(n_components=N_COMPONENTS, n_iter=N_ITER, random_state=seed)
-    candidate.fit(X, lengths)
-    score = candidate.score(X, lengths)
-    if score &gt; best_score:
-        best_score, model = score, candidate
-log_prob, path = model.decode(X2)
-gamma = model.predict_proba(X2)
-print(model.transmat_.round(2), log_prob)</code></pre>
+A_TRUE = np.array([
+ [0.95, 0.05],
+ [0.10, 0.90]])
+B_TRUE = np.array([
+ [1/6] * 6,
+ [0.1] * 5 + [0.5]])
+true = hmm.CategoricalHMM(2)
+true.startprob_ = [0.5, 0.5]
+true.transmat_ = A_TRUE
+true.emissionprob_ = B_TRUE
+rs = np.random.RandomState(7)
+X1, _ = true.sample(300,
+ random_state=rs)
+X2, _ = true.sample(200,
+ random_state=rs)
+X = np.concatenate([X1, X2])
+lengths = [len(X1), len(X2)]
+best = None
+best_score = -np.inf
+for seed in range(5):
+ cand = hmm.CategoricalHMM(
+  n_components=2,
+  n_iter=50,
+  random_state=seed)
+ cand.fit(X, lengths)
+ score = cand.score(X, lengths)
+ if score > best_score:
+  best_score = score
+  best = cand
+log_prob, path = best.decode(X2)
+gamma = best.predict_proba(X2)
+print(best.transmat_.round(2))
+print(log_prob, path[:9])
+print(gamma[:2].round(2))</code></pre>
 <ol class="cs-notes">
-<li><span class="cs-n">1</span>Builds the true casino of <a href="#fig-4">Figure 4</a> to make toy data.</li>
-<li><span class="cs-n">2</span>Samples two different nights from one shared generator <code>rs</code> and records their <code>lengths</code>.</li>
-<li><span class="cs-n">3</span>Fits <var>\(A\)</var>, <var>\(B\)</var> and <var>\(\pi\)</var> with Baum-Welch from several random starts and keeps the one with the best training log-likelihood, eq card in <a href="#baum-welch">Section 7</a>.</li>
-<li><span class="cs-n">4</span>Decodes the best die per roll with Viterbi, eq card in <a href="#viterbi">Section 5</a>, and gets <var>\(\gamma _{t}(j)\)</var> per roll, eq card in <a href="#posterior">Section 6</a>.</li>
-<li><span class="cs-n">5</span>Prints the fitted <var>\(A\)</var> and the log chance of the best path.</li>
+<li><span class="cs-n">1</span>Builds the true casino to make stated synthetic data. Fair stays 0.95, loaded stays 0.90, and the face chances and even start match the demos. The hmmlearn library must be installed. No data is downloaded.</li>
+<li><span class="cs-n">2</span>Samples two synthetic sequences, 300 rolls and 200 rolls, from one seeded generator with seed 7, and records their lengths so no step is counted across the join.</li>
+<li><span class="cs-n">3</span>Fits two hidden states with Baum-Welch from five random starts, seeds zero to four, at most 50 rounds each, and keeps the fit with the best training log-likelihood.</li>
+<li><span class="cs-n">4</span>Decodes the best die per roll in the second sequence, gets the chance of each die per roll, and prints the fitted next-step table, the best path log chance with its first nine picks, and the first two posterior rows.</li>
 </ol>
 <table class="hp">
+<caption>Table 1. The three HMM calls and what each one costs.</caption>
 <tr><th>step</th><th>when, on what, and its cost</th></tr>
 <tr><td><code>fit</code></td><td>Once, in Baum-Welch rounds; each round runs the forward and backward pass over every sequence.</td></tr>
 <tr><td><code>decode</code>, <code>predict_proba</code>, <code>score</code></td><td>Per new sequence, one Viterbi pass, or one forward and backward pass.</td></tr>
 <tr><td>state</td><td><var>\(\pi\)</var>, <var>\(A\)</var> and <var>\(B\)</var> (<code>startprob_</code>, <code>transmat_</code>, <code>emissionprob_</code>).</td></tr>
 </table>
+<p>Table 1 reads by row. Fitting happens once on training sequences. Decoding, posterior chances, and scoring run per new sequence, each in one pass over that sequence. The stored state is the start, next-step, and emission tables.</p>
 <table class="hp">
+<caption>Table 2. HMM settings, what raising or lowering each one does, and the library default.</caption>
 <tr><th>setting</th><th>raise it, lower it</th><th>default</th></tr>
-<tr><td><code>n_components</code>, the hidden states <var>\(j\)</var> in <var>\(A\)</var> and <var>\(B\)</var></td><td>More states fit finer patterns and soon overfit; 1 state means no hidden switching at all, one die for every roll.</td><td>1</td></tr>
+<tr><td><code>n_components</code>, the hidden states <var>\(j\)</var> in <var>\(A\)</var> and <var>\(B\)</var></td><td>More states fit finer patterns and soon overfit. One state means no hidden switching at all, one die for every roll. The casino on this page uses 2 states.</td><td>1 in the library, 2 on this page</td></tr>
 <tr><td><code>n_iter</code>, <code>tol</code>, the Baum-Welch rounds</td><td>Fit stops after <code>n_iter</code> rounds or when a round gains less than <code>tol</code> in total log-likelihood. A smaller <code>tol</code> runs more rounds and lands closer to the peak; too few rounds stop short of it.</td><td>10, 0.01</td></tr>
 <tr><td><code>init_params</code>, the starting <var>\(\pi\)</var>, <var>\(A\)</var> and <var>\(B\)</var></td><td>Says which of <var>\(\pi\)</var>, <var>\(A\)</var> and <var>\(B\)</var> (letters <code>s</code>, <code>t</code>, <code>e</code>) <code>fit</code> sets fresh before the first Baum-Welch round, so it picks where the climb starts. With all three letters the <code>random_state</code> seed decides the start, so different seeds give different starts. Fewer letters keep the values you set yourself; an empty string starts every seed from your own <var>\(\pi\)</var>, <var>\(A\)</var> and <var>\(B\)</var>.</td><td><code>"ste"</code></td></tr>
 <tr><td><code>lengths</code></td><td>Without it, separate sequences are read as one chain with a false step at every join.</td><td>one sequence</td></tr>
 </table>
-<p>Defaults are from the <a href="https://hmmlearn.readthedocs.io/en/latest/api.html"><code>hmmlearn</code> API reference</a>. Gotchas are in <a href="#failures">Section 10</a>.</p>
+<p>Table 2 reads by row. The state count is the model size choice, the round count and tolerance stop the fitting, the starting letters choose where the climb starts, and lengths keeps separate sequences from being joined. Defaults are from the <a href="https://hmmlearn.readthedocs.io/en/latest/api.html"><code>hmmlearn</code> API reference</a>. The traps to watch are underflow, local peaks, and label switching, each stated with its fix in the common traps list.</p>

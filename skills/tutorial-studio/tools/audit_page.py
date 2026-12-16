@@ -60,16 +60,17 @@ def audit_page(repo: str, html_name: str):
         )
 
     # EQ-1 / EQ-2 / EQ-3: Equation cards must use Gen-4 .eq-drop and unique namespaced data-k
-    cards = body.find_all("div", class_="eq-card")
+    cards = body.find_all(class_="eq-card")
     for ci, card in enumerate(cards):
         cid = card.get("id") or f"eq-card-{ci}"
         if not card.get("id"):
             errors.append(f"EQ-1 {html_name}: eq-card #{ci + 1} has no id. Fix: add id=\"...\".")
-        drops = card.find_all("div", class_="eq-drop")
-        lines = card.find_all("div", class_="eq-line")
-        if lines and (not drops or not all(d.find("div", class_="eq-line") for d in drops)):
+        drops = card.find_all(class_="eq-drop")
+        lines = card.find_all(class_="eq-line")
+        whys_outside = [w for w in card.find_all(class_=["eq-why", "eq-why-part"]) if not w.find_parent(class_="eq-drop-body")]
+        if (lines and (not drops or not all(d.find(class_="eq-line") for d in drops))) or whys_outside:
             errors.append(
-                f"EQ-2 {html_name}: card '{cid}' is not Gen-4 .eq-drop (lines={len(lines)}, drops={len(drops)}). "
+                f"EQ-2 {html_name}: card '{cid}' is not Gen-4 .eq-drop (lines={len(lines)}, drops={len(drops)}, unwrapped_notes={len(whys_outside)}). "
                 f"Fix: run upgrade_eq_cards.py {html_name} --apply."
             )
         if card.find("p", class_="eq-what"):

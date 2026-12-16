@@ -81,11 +81,12 @@ def main():
     upgraded_cards = 0
     upgraded_lines = 0
 
-    for ci, card in enumerate(soup.find_all("div", class_="eq-card")):
+    for ci, card in enumerate(soup.find_all(class_="eq-card")):
         cid = card.get("id") or f"eqCard{ci + 1}"
-        # Skip cards already using Gen-4 (.eq-drop wrapping .eq-line)
-        drops = card.find_all("div", class_="eq-drop")
-        if drops and all(d.find("div", class_="eq-line") for d in drops):
+        # Skip cards already using Gen-4 (.eq-drop wrapping .eq-line and no unwrapped notes)
+        drops = card.find_all(class_="eq-drop")
+        whys_outside = [w for w in card.find_all(class_=["eq-why", "eq-why-part"]) if not w.find_parent(class_="eq-drop-body")]
+        if drops and all(d.find(class_="eq-line") for d in drops) and not whys_outside:
             continue
         # Unwrap any Gen-3 .eq-drop (which wrapped only notes, not .eq-line) so we never nest .eq-drop inside .eq-drop
         for old_d in drops:
@@ -95,13 +96,17 @@ def main():
                 old_b.unwrap()
             old_d.unwrap()
 
-        lines = card.find_all("div", class_="eq-line")
+        lines = card.find_all(class_="eq-line")
         if not lines:
             continue
+        for ln in lines:
+            if ln.name != "div":
+                ln.name = "div"
 
-        # Collect existing eq-why-part / eq-why siblings keyed by data-eqline
+        # Collect existing eq-why-part / eq-why siblings (any tag: div or p) keyed by data-eqline
         why_by_line = {}
-        for wp in card.find_all("div", class_=re.compile(r"\beq-why(-part)?\b")):
+        all_whys = list(card.find_all(class_=re.compile(r"\beq-why(-part)?\b")))
+        for wp in all_whys:
             ln = wp.get("data-eqline") or "0"
             why_by_line.setdefault(ln, []).append(wp)
 
@@ -111,6 +116,8 @@ def main():
         if not args.apply:
             continue
 
+        placed = set()
+        last_body = None
         for li, line in enumerate(lines):
             eq_key = line.get("data-equation") or f"line{li + 1}"
             ln_attr = line.get("data-eqline") or str(li)
@@ -126,8 +133,16 @@ def main():
 
             for wp in why_by_line.get(ln_attr, []):
                 body.append(wp.extract())
+                placed.add(id(wp))
             drop.append(body)
+            last_body = body
             upgraded_lines += 1
+
+        # Any remaining eq-why notes with mismatched data-eqline go into the last drop body
+        if last_body is not None:
+            for wp in all_whys:
+                if id(wp) not in placed and wp.parent is not None:
+                    last_body.append(wp.extract())
 
     if not args.apply:
         print(f"Dry-run: {upgraded_cards} card(s) would be upgraded. Re-run with --apply to write.")

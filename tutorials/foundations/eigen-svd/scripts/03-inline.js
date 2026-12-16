@@ -69,8 +69,8 @@
     lead2.setAttribute('x1', p2[0].toFixed(1)); lead2.setAttribute('y1', p2[1].toFixed(1));
     E('covLab1a').textContent=(rho===0)?'pixel axes':'both pixels up';
     E('covLab1b').textContent=(rho===0)?'nothing stretches':'long axis, stretched';
-    E('covLabMa').textContent=(rho===0)?'every direction':'one pixel';
-    E('covLabMb').textContent=(rho===0)?'stays put':'turned';
+    E('covLabMa').textContent=(rho===0)?'every direction':'input arrow';
+    E('covLabMb').textContent=(rho===0)?'stays put':'turns';
     E('covLab2a').textContent=(rho===0)?'both stretches':'one up, one down';
     E('covLab2b').textContent=(rho===0)?'are one':'short axis, shrunk';
     E('covRead').textContent='correlation rho = '+rho.toFixed(2)+', eigenvalues 1 + rho = '+g.l1.toFixed(2)+' and 1 - rho = '+g.l2.toFixed(2);

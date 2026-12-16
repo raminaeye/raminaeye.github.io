@@ -78,7 +78,8 @@
     "mcp.html": "https://notebooklm.google.com/notebook/52af737c-0179-42ce-ab3e-448fe9bf3dd1",
     "building-agents.html": "https://notebooklm.google.com/notebook/e12d7d2c-66a3-4d03-8661-788ac79457f9",
     "agents-intro.html": "https://notebooklm.google.com/notebook/4801a76f-d594-45c0-9b27-1164020d1a22",
-    "chain-of-thought.html": "https://notebooklm.google.com/notebook/bba20606-666f-4a8f-b619-24ad3348a6df"
+    "chain-of-thought.html": "https://notebooklm.google.com/notebook/bba20606-666f-4a8f-b619-24ad3348a6df",
+    "quantization.html": "https://notebooklm.google.com/notebook/63dadb8e-64ab-4539-a9fa-e33e1ca47459"
   };
   /* NOTEBOOKLM-END */
 

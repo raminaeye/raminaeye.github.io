@@ -581,3 +581,345 @@ site, phone and desktop, dropdown opens and closes on click and
 keyboard, and a fresh census shows 1261 figures with 1261 figure
 dropdowns and zero pages missing. Kurama sessions collect this
 only and do not fix it here.
+
+### 2026-12-16 full collection, Ramin and all sessions, overnight to morning
+
+Collected at Ramin order on 2026-12-16 morning, his words: collect
+all feedback from sessions and mine and push to the feedback.
+Routing is marked per item. Detailed entries already in this file
+above are the record for their class and are pointed to here, not
+duplicated. Nothing in this section was fixed by collecting it.
+No skill or player file was edited by Kurama sessions.
+
+Ramin feedback and orders, 2026-12-15 night to 2026-12-16 morning.
+
+1. Collect only for the Gemini agent. Equation dropdown messed up
+on rlhf, no dropdown and random l1 l2 letters, likely others.
+Detailed entry above. Census: rlhf 12 visible L labels and 4
+dropdown heads, constitutional-ai 4 labels, 168 pages with more
+equation lines than dropdowns, only rl, rl-policy-gradients, ppo
+and toolformer at one dropdown per line.
+2. Collect only for the Gemini agent. Figure notes would also be
+a dropdown. Detailed entry above. Census: 1261 numbered figures,
+141 figure dropdowns, 1121 figures on 166 pages with zero figure
+dropdowns, reference rl-policy-gradients 12 figures and zero.
+3. Kurama do here. Speed up work without overloading the server.
+Then a detailed feedback section on how work is being optimized,
+the issues, the fixes, what worked and what did not. Detailed
+entry above, pushed as 3c12c6a6.
+4. Kurama do here. Token pace roughly 1 percent of the weekly
+limit per hour, 38 percent by the next morning from 31 percent at
+12:38 AM ET, below that pace means not optimized. Actual pace:
+31 percent at 00:38, 31 at 01:56, 32 at 02:56, 32 at 03:56 and
+04:56, 33 at 05:56 and 06:56 ET. Cumulative 2 points in about
+6 hours against a 7 point target. Below pace, not optimized,
+plainly. Hourly check now records percent and hourly change,
+silent overnight, refills light lanes when behind, reports from
+8 AM.
+5. Kurama do here. Work not moving again, sessions not doing
+anything, why stuck. Diagnosis from the unblock run: server not
+overloaded at that check, load 2.26 and memory about 1.1 GB. The
+stall was sequencing. One serial slot owned heavy work and every
+push, LLM1 placement held it over 77 minutes, Math, dueling, SSL
+synthesis and NotebookLM waited behind it, and light lanes ran
+inventory audits that use tokens but push nothing, so sessions
+looked busy while nothing landed. Filters coordinator ran over
+5 hours. Fix in use: light token lanes full in parallel, exactly
+one heavy lane, pushes one at a time, prep packages expire with
+page bytes so a live md5 sweep runs before dispatch.
+6. Kurama do here. Assign more tasks to each session. Done:
+13 sessions, three task queue each, staggered one at a time,
+routing probe ack to main only. Queues cover monitor ledger and
+push sequencing, website dueling and term keys and marker census,
+podcast NotebookLM and part synthesis prep, shadow dueling audio
+and term sidecars and manifest rows, Agents 1 manifest and
+NotebookLM handoff and lessons, Agents 2 data-cs and transcripts,
+LLM1 placement and card census, LLM2 mapping pilot and touchups,
+Math push packages and modular ports, Deep Learning carried
+fixwave and transcripts, SSL synthesis queue, Audio adc and lti
+transcripts and filters port, Transformers data-cs and rounds.
+7. Standing routing restated. Feedback Ramin gives in main chat
+is do here or collect only for the Gemini agent as he says.
+Unrouted feedback is captured unclassified and nothing starts.
+Skills and player stay with the Gemini agent. Kurama focus stays
+token heavy generation: transcripts, audio in parts, NotebookLM,
+plus clear issue fixes and content.
+
+Session feedback, classes for the Gemini agent, collect only.
+
+8. Manifest hash warnings, six Agents pages, 118 warned rows,
+no sanctioned sidecar rebuild tool. Detailed entry above.
+Shadow evidence since: 59 warned rows per load, fallback resolves
+39 exact, 3 loose, 17 text fail, 10 likely wrong base target rows
+covering 29 segments, benign not proven, audible playback not
+proven headless. Ask stands: sanctioned paragraphs only rebuild
+validated on agents-intro first with measured timings preserved,
+or per row resolution evidence for all rows plus audible proof.
+9. Player targets terms empty even on Policy Gradients, eleven RL
+pages term walk blocked, 281 unique semantic keys package ready
+local. Detailed entry above.
+10. KaTeX CDN has no guard, equation term markers silently die
+when it fails. Detailed entry follows this section. Related:
+twelve code row topic anchors could never resolve, removed on the
+Kurama side, a code band topic kind in the player would let the
+second marker ring the exact code row.
+11. Dead dropdown heads class. Math batch 12 and 13 round 1:
+all equation dropdown heads dead by click and keyboard on ica,
+nmf, tsne and reco, zero figure dropdowns across their figures.
+Math batch 1 port: triangle heads present but 0 of 11 opened per
+page on linear-algebra and probability until dropdown handler
+wiring was ported, then 11 of 11 at all widths. Check the dead
+head class on every queued package at merge. Website marker
+census: LLM1 20 of 22 heads dead with blank list. A head that
+renders is not a head that opens, gate should click and keyboard
+every head, not count them.
+12. Code bands and data-cs mismatches, FOR-MUSE item 1 checks.
+Agents 1 nine blocks pass. Agents 2 exact on tool-r1, judging
+and mcp, none on fewer and building, mismatches torl note 3 band
+covers print line 17 and should end at 16, search-rl second
+think search information lines unbanded. LLM2 17 blocks, 14 pass,
+mismatches expert-parallelism block 1 bands shifted with fix
+shape named, mixture block 2 note 2 AdamW lines outside band,
+deepseek note 2 brace counting lines in no band. Transformers
+attention-masks three blocks align, transformer-cost has no code
+block. LLM1 26 of 27 blocks verified. Math batch 1 data-cs band
+correction ported. Dueling data-cs all match. Fix packages are
+modular with preflight and fingerprint, sequenced through main.
+13. Marker census, website lane. Agents 41 of 41 marker movement
+pass, term highlight absent, manifest warnings 17 in that census.
+Agents 1 seek movement proven all seven, check_markers 0
+failures, audible playback still unproven. Marker movement proof
+must stay rendered on exact site bytes at several audio times,
+phone and desktop after reload, sidecar data alone never proof.
+14. Skill contradictions collected, not improvised. Push approval
+text against Ramin standing direct main pull merge order. Music
+mute and unmute in stage 08 against volume only. Stage 07 cache
+path against main disk rule. Eq-card component and EQ-2 putting
+eq-line inside the button against Gen-4 outside with triangle
+only head. Routing read lists against stage read first lists, and
+routing done conditions weaker than stage done conditions. Code
+band narration has no defined transcript tag. Marker contract
+omits triangle, sentence highlight, centered markers, scroll and
+Play behavior, and absence of sentence anchors does not fail
+gates. Build fingerprint refresh can unhide stale audio before
+sidecar recheck. Gold page dropdown exception against one per
+card. Estimated timings, Chrome and ffmpeg portability, learning
+rate ban wording, and the missing R2 upload step in the publish
+route all need Gemini correction.
+
+Session feedback, Kurama work and lessons.
+
+15. Agents 1 rounds 12 to 14. Round 12 tally intro 7, chain 6,
+react 7, toolformer 1, mrkl 7, reasoning 7, retool 7. Round 13
+all 7 except retool 6. Round 14 all seven pages 7 of 7, zero
+deciding findings, one frozen byte set. Fixwaves 12, 13 and 14
+on the site verified, preflight exit 0, fingerprint refresh after
+each landing. Pages on the site still being checked, none done,
+none fully checked until manifest blocker clears. Lesson: byte
+drift mid round from autofix must be announced, freeze the set,
+no hook or autofix push mid round without announcement.
+16. Agents 1 spoken mismatches found in queue audit. Reasoning
+unit 28 brace claim contradicts code, chain unit 67 cut names
+spoken, mrkl 63 and reasoning cells language, no removed table
+narration, basic sentence candidates listed where audio reads
+sentences not on the page. Touchup is segment splice only, part
+synthesis, whisper base.en serial, anchor guard on, never whole
+regenerate. Ramin rule stands: basic sentences get added to the
+page so shown matches read, removed element audio gets cut.
+17. Math lane. All 26 pages have round 1 verdicts and a built
+fixwave package. Batch 11 hmm and pca, batch 12 ica and nmf,
+batch 13 tsne and reco all round 1 FAIL all three personas, 10
+blocking classes each, lessons files written per batch. Batch 13
+and 12 pushed to main and verified on the site, tsne, reco, ica
+and nmf on the site still being checked, audio NOT READY named.
+Batch 11 carries word heads against the triangle standard and
+drifted twice, head conversion and hmm term key ruling queued.
+Batches 1 to 10 are root HTML era and are a modular port queue,
+not a push queue, pushing them risks undoing Gemini work. Batch 1
+port done local, data-cs and dropdown wiring ported, sole
+blocking MK-1 zero term keys and sidecar 404. Lesson: prep
+packages expire when pages move, settle head standard at merge,
+rebase onto fresh main and remeasure md5 before push.
+18. LLM1 eight walkthroughs synthesized and staged, hashes
+verified, Drive backup 8 of 8 read back. Placement package built
+local with registry, manifest and nav token, preflight exit 0.
+Blockers: all eight R2 URLs 404, upload needs the signed-in
+device browser route in one batched session and the device
+browser was unavailable at 07:07 ET with the cloud stopped at
+sign in and no prompt to Ramin. Check_markers card failures were
+mostly a KaTeX CDN artifact in headless check, 426 of 431, real
+items were wordpiece segment 11 stale sym-s key remapped to
+tokWpEq-t1 and twelve code row topic anchors removed, topic
+failures now 0 on the five affected pages, tokenizers passes
+fully. Lesson: pushing registry before R2 verifies would show
+play bars with 404 audio, R2 first, hash verify, then push.
+19. LLM2 queue. Transcripts nine files, 554 units, anchor hints
+present, no paragraph ids yet. Designs mapping pilot done, 48
+units, 46 mapped, 2 partial, load groups named. Blip repository
+wording is unit 066 only, segment 196 is later split numbering.
+Fine-tuning transcript clean, owning lane must name the exact
+audio segment before any cut. NotebookLM one latest entry each
+on all nine on the site.
+20. SSL, Generative and Efficiency. Transcripts present 27 of 27,
+contrastive-learning script sits outside the lane tree, 90 units,
+12 student turns with no Lily audio yet, page move chrome only.
+Ssl 53 units, chrome only page move, manifest fixed, chunk 1
+sections 0 to 2 synthesized on artifact 14847, section 3 timed
+out four times, split finer and retry. Gans chunk 1 export
+verified in inbox and never re-synthesized, chunks 2 to 5 next,
+then gan-training, diffusion, diffusion-training,
+diffusion-sampling, quantization 180 units resume with
+fingerprint bookkeeping only. Lesson: a page md5 move is not a
+transcript rebuild until classified, chrome only moves need zero
+spoken unit changes.
+21. Dueling-dqn. Section 7 removed table audio cut is in the
+fixed base, 163 segments. Seven replacement units 104, 138, 146,
+150, 157, 159 and 160 not synthesized yet, my mentions at 104 and
+138, Figure 5 plain V fixed in page patch, data-cs all match,
+preflight and check markers pass on the package. Route: synthesize
+only the seven units, splice descending, fingerprint, preflight,
+R2 same filename upload through signed-in session, push, rendered
+marker proof. Pushing the page patch alone would put prose ahead
+of spoken audio.
+22. NotebookLM. Placed 54 of 193, 139 missing. Notes ready 37,
+all 37 checked, 36 pass as written, agents-intro header fix only
+with corrected copy prepared. Agents seven source links verified
+200, zero existing links, handoff order intro, mrkl, chain,
+reasoning, retool, react, toolformer. Generation needs the
+signed-in browser route. Latest only, short shape, seven minute
+floor, hosts never read equations or code aloud, link reads
+Opens in NotebookLM with no sign-in phrase. No new episodes
+placed overnight.
+23. Audio and Multitask. Adc round 15 all seven personas pass and
+lti-convolution fully checked page-local, both pushed to main in
+modular source with Gen-4 conversion, preflight PASS, verified on
+the site by curl md5, on the site still being checked, no
+walkthrough yet, one SVG figure with 0 part IDs each. Lesson:
+root HTML packets get synced into modular source, autofix, build,
+audit, preflight, never overwrite root HTML.
+24. Load and responding error overnight. Load mostly single
+digits after the 2026-12-15 peaks, memory available repeatedly
+under 1 GB, dipping to about 560 to 950 MB in several checks,
+swap about 480 to 590 MB, iowait spikes, whisper serialized one
+at a time held, heavy starts held on double digit load or memory
+under 1 GB, no session paused because CPU over 90 percent
+sustained 5 minutes never held. Morning spike when sessions woke:
+load 12.21 then 15.60 peak, easing after, two ffmpeg loudnorm
+jobs ran in parallel once against the serial rule. Lesson from
+the optimization entry stands: the watch reporting is not
+enforcement, one heavy slot with a named owner and start ledger
+needs tooling, and waking 13 sessions at once is a broadcast burst
+even when assignments are staggered.
+25. Pushes since the 2026-12-15 night update, on the site still
+being checked, none newly done or fully checked: Agents fixwave
+13 and 14, adc, lti-convolution, tsne, reco, ica, nmf, plus
+feedback pushes for rlhf, optimization, manifest, term targets
+and figure dropdowns. Hourly table with linked tutorial and one
+liner per push stays the progress contract, none pushed said
+plainly when none were.
+
+### 2026-12-16 KaTeX CDN has no guard, equation term markers silently die when it fails, feedback for the Gemini agent
+
+Collect only, nothing fixed here, no player or skill file edited.
+
+Evidence from the LLM1 eight walkthrough placement check on
+2026-12-16. check_markers --post failed on all eight pages with
+"data-k span not found in card" on the Gen-4 equation cards
+tokWpEq, tokBpeEq, spRoundEq, tokUniEq, decSoftmaxEq, beamWalkEq,
+decLenEq, decRepEq, decDrawEq, decTempEq, decToppEq, decMinpEq,
+and decRenormEq, while the agents-intro calibration page passed
+213 anchors with 0 failures in the same run. The keys themselves
+are present in modular source as htmlData k values, for example
+tokWpEq-t1 to tokWpEq-t4 on wordpiece. A data-k span only exists
+in the DOM after KaTeX renders the htmlData command, so every
+equation term anchor depends on the KaTeX CDN load succeeding.
+
+The guard is missing in two places. site-math.js loads KaTeX
+0.16.11 from cdn.jsdelivr.net with SRI hashes and no onerror
+handler on either script. If the CDN is unreachable, blocked, or
+the SRI hash mismatches, the load callback never fires, the
+typeset queue never flushes, sitemath:ready never dispatches,
+and the page keeps raw TeX with no data-k spans and no signal
+that anything failed. The player waitForKatex polls for a .katex
+element 25 times at 80 ms, about 2 seconds, then proceeds
+regardless, so a slow or failed CDN turns into hundreds of
+anchor failures that read as marker defects instead of one named
+KaTeX load failure. Readers on a network that blocks jsDelivr
+get the same silent failure in production, equations as raw TeX
+and term markers dead, with nothing on the page saying why.
+
+Ask for the Gemini agent. Add a guard to site-math.js: an
+onerror path on both KaTeX scripts that falls back to a second
+source or a vendored local copy, and a sitemath:error signal
+when every source fails. Make the player and check_markers wait
+for sitemath:ready, and when KaTeX has not loaded, report one
+named KaTeX load failure instead of per anchor data-k failures,
+so a CDN outage is never mistaken for broken markers. For local
+checks, serve the pinned KaTeX files from the local cache route
+so headless verification does not depend on CDN reachability.
+Proof after the fix: block cdn.jsdelivr.net, load a Gen-4 page,
+and show equations rendered from the fallback with data-k spans
+present and check_markers --post at 0 failures, or one named
+KaTeX error when every source is blocked.
+
+Related smaller gap from the same check. Twelve code row
+segments across tokenizers, wordpiece, subword-tokenization,
+sentencepiece, and beam-search carried topicAnchor sentence 1
+on a code block, which can never resolve because the player
+sentence map ignores pre and code text, and no topic kind
+addresses a code row or code band. Those twelve anchors were
+removed on the Kurama side, the main code band marker already
+targets the row, and the topic text was kept. A code band topic
+kind in the player would let the second marker ring the exact
+code row a Lily question is about.
+
+### 2026-12-16 figure notes would also be a dropdown, feedback for the Gemini agent
+
+Ramin, 2026-12-16 07:51 EST, collect only for the Gemini agent.
+His words: "a feedback for the Gemini agent that the note for the
+figures would also be a drop down"
+
+The note for each figure, the explanation of what the figure shows,
+should also be a dropdown, the same treatment as the equation
+dropdown. It should sit with the figure, minimized at rest, open
+and close on click and keyboard, and open when the walkthrough
+narration reaches that figure, with the marker following the figure
+itself and never the dropdown notes.
+
+Census of the modular source for all 193 tutorials, 2026-12-16,
+at main ba6a90c7. Counting numbered figures by their fignum
+captions and figure dropdowns by fig-drop containers in the
+section files. There are 1261 numbered figures on 190 pages, and
+only 141 figure dropdowns. Only 24 pages have a figure dropdown
+for every numbered figure: the seven Agents 1 pages, adc and
+lti-convolution with variant head classes, and 15 classical pages.
+The other 166 pages with figures have zero figure dropdowns, with
+1121 numbered figures and no dropdown note. No page is partial.
+A page either has the full set or none at all, so this is a sweep
+that never reached most of the site, not scattered misses.
+
+By category, pages with figures and zero figure dropdowns:
+reinforcement learning 29 of 29 pages with 270 figures, deep
+learning 40 pages with 167 figures, transformers 17 pages with 99
+figures, llms 15 pages with 104 figures, audio 11 pages, self
+supervised 10 pages, efficiency 10 pages, multitask 9 pages,
+generative 7 pages, agents 7 pages, foundations 6 pages, and
+classical 5 pages. The reference page rl-policy-gradients has 12
+numbered figures and zero figure dropdowns, so the reference
+format itself is missing this piece. The largest zero pages include
+ppo with 20 figures, probes and multi-agent-rl with 17 each, and
+reinforce with 16.
+
+Ask for the Gemini agent. Add a figure dropdown note to every
+numbered figure on every tutorial, one per figure, in the same
+format everywhere, triangle head, minimized at rest, narration
+auto opens it and the reader choice wins, marker follows the
+figure never the notes. Unify the adc and lti-convolution variant
+head classes into the standard fig-drop head while sweeping. Add
+the check to preflight or audit so a numbered figure without a
+fig-drop fails the gate, the same way equation dropdowns are
+checked, so the class cannot come back. Verify rendered on the
+site, phone and desktop, dropdown opens and closes on click and
+keyboard, and a fresh census shows 1261 figures with 1261 figure
+dropdowns and zero pages missing. Kurama sessions collect this
+only and do not fix it here.

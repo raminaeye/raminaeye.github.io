@@ -179,18 +179,22 @@
       var blk=new Float64Array(NBIN*NFR), si2=s[t2];
       for(b=0;b<NBIN;b++){ var ub2=U[b*NFR+t2]*si2; for(f=0;f<NFR;f++) blk[b*NFR+f]=ub2*V[f*NFR+t2]; }
       paint(tileCvs[t2], blk, true, amax(blk));
-      tileCvs[t2].style.opacity=(t2<k)?'1':'0.55';
+      tileCvs[t2].style.opacity=(t2<k)?'1':'0.35';
+      tileCvs[t2].classList.toggle('t2-kept', t2<k);
       tileCvs[t2].classList.toggle('t2-cur', t2===Math.min(k,NTILE)-1);
     }
     for(i=0;i<NBAR;i++){
-      var hgt=(s[i]/s[0])*70;
-      bars[i].setAttribute('y', (80-hgt).toFixed(1));
+      var hgt=(s[i]/s[0])*48;
+      bars[i].setAttribute('y', (58-hgt).toFixed(1));
       bars[i].setAttribute('height', Math.max(0.5, hgt).toFixed(1));
       bars[i].setAttribute('style', 'fill:'+(i===k-1?'#a04000':(i<k?'#0e6b59':GRAY)));
     }
     var share=100*kept/tot;
     fill.style.width=share.toFixed(1)+'%';
-    document.getElementById('t2Lab').textContent='share of the spectrogram kept: '+share.toFixed(1)+' percent';
+    document.getElementById('t2Lab').textContent='share of the spectrogram kept: '+share.toFixed(1)+' percent, rounded to one decimal';
+    var fmt=function(v){ return v>=100?v.toFixed(0):v.toFixed(2); };
+    var svals=[]; for(i=0;i<6;i++) svals.push(fmt(s[i]));
+    document.getElementById('t2Sums').textContent='Singular values s1 to s6 are '+svals.join(', ')+'. Squared, the first '+k+' add to '+fmt(kept)+' and all 92 add to '+fmt(tot)+', and '+fmt(kept)+' / '+fmt(tot)+' is the share above. The slider stops at 32 of 92 blocks, so a rounded 100.0 percent can still leave blocks dropped.';
     document.getElementById('t2Read').textContent='k = '+k+' blocks kept, kept share '+share.toFixed(1)+' percent.';
     document.getElementById('t2KVal').textContent='k = '+k;
     var kIn=document.getElementById('t2K');
@@ -237,6 +241,21 @@
     else if(ev.key==='End') k=NBAR;
     else used=false;
     if(used){ draw(); ev.preventDefault(); }
+  });
+  var playBtn=document.getElementById('t2Play'), audioCtx=null;
+  if(playBtn) playBtn.addEventListener('click', function(){
+    var AC=window.AudioContext||window.webkitAudioContext;
+    if(!AC){ playBtn.textContent='Audio is not available in this browser'; return; }
+    if(!audioCtx) audioCtx=new AC();
+    if(audioCtx.state==='suspended') audioCtx.resume();
+    var x=synth(sound), peak=0, n;
+    for(n=0;n<x.length;n++) peak=Math.max(peak,Math.abs(x[n]));
+    var buf=audioCtx.createBuffer(1,x.length,SR), ch=buf.getChannelData(0);
+    for(n=0;n<x.length;n++) ch[n]=0.8*x[n]/(peak||1);
+    var src=audioCtx.createBufferSource(); src.buffer=buf; src.connect(audioCtx.destination);
+    playBtn.disabled=true; playBtn.textContent='Playing the original phrase';
+    src.onended=function(){ playBtn.disabled=false; playBtn.textContent='Play the original phrase'; };
+    src.start();
   });
   draw();
 })();

@@ -67,7 +67,6 @@
   var FORMAT_VERSION = 1;
   var MAX_TOTAL_SECS = 4320;
   var SIDE_GATE_MS = 3000;
-  var STALE_GATE_MS = 5000;
   var OUTER_MS = 10000;
   var RESUME_MIN_SECS = 5;
   var SPEEDS = [1.0, 1.1, 1.2];
@@ -1845,48 +1844,26 @@
       if (!Array.isArray(sc.segments) || !sc.segments.length) throw new Error('sidecar has no segments');
       if (!Array.isArray(sc.paragraphs) && !Array.isArray(sc.paragraphManifest)) throw new Error('sidecar has no paragraph manifest');
       if (typeof sc.audioFingerprint !== 'string' || !sc.audioFingerprint) throw new Error('sidecar has no audio fingerprint');
-      if (typeof sc.sourceFingerprint !== 'string' || sc.sourceFingerprint !== entry.fingerprint) throw new Error('sidecar fingerprint does not match the registry');
+      /* Fingerprint mismatch never hides a walkthrough (Ramin, 2026-12-16).
+         A moved page or a stale registry fingerprint is a maintenance
+         signal, not a reason to take the audio away from the reader.
+         Warn and play; markers resolve against the current page. */
+      if (typeof sc.sourceFingerprint !== 'string' || sc.sourceFingerprint !== entry.fingerprint) {
+        console.warn('Walkthrough sidecar fingerprint does not match the registry; playing anyway.');
+      }
       return sc;
-    });
-  }
-
-  function stripStyleAndScript(html) {
-    return String(html || '')
-      .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, '')
-      .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '')
-      .replace(/<!--[\s\S]*?-->/g, '')
-      .replace(/\s+/g, ' ')
-      .trim();
-  }
-
-  function validateStale(entry) {
-    var url = location.pathname;
-    return fetchWithRetry(url, { cache: 'no-store' }, STALE_GATE_MS).then(function (res) { return res.text(); }).then(function (text) {
-      return Promise.all([
-        sha256Hex(text),
-        entry.contentFingerprint ? sha256Hex(stripStyleAndScript(text)) : Promise.resolve(null)
-      ]);
-    }).then(function (hashes) {
-      if (hashes[0] === entry.fingerprint) return true;
-      if (entry.contentFingerprint && hashes[1] === entry.contentFingerprint) return true;
-      throw new Error('page fingerprint mismatch');
     });
   }
 
   function validationFailed(row, wtSpan, reason) {
     console.warn('Walkthrough hidden: ' + reason);
     if (row) row.setAttribute('data-wt-failed', reason);
-    /* A fingerprint mismatch is permanent: the page moved, or the sidecar
-       no longer matches the registry, so this walkthrough will never load.
-       Remove the span at once instead of leaving a "Loading walkthrough…"
-       placeholder that waits for scroll-out. Any other failure (a fetch
-       that failed, a timeout) stays deferred, so a transient failure
-       never causes a layout shift while the reader is looking at the row. */
-    if (reason === 'page fingerprint mismatch' || reason === 'sidecar fingerprint does not match the registry') {
-      removeSpanNow(wtSpan);
-    } else {
-      removeSpanDeferred(wtSpan);
-    }
+    /* Fingerprint mismatch never reaches here: it warns and plays
+       (Ramin, 2026-12-16). Remaining failures are structural (bad
+       sidecar, fetch failure, timeout) and stay deferred, so a
+       transient failure never causes a layout shift while the
+       reader is looking at the row. */
+    removeSpanDeferred(wtSpan);
   }
 
   /* ---------- fingerprint precompute (plan section 4) ---------- */
@@ -7597,10 +7574,10 @@
         validationFailed(row, wtSpan, 'validation timed out after 10 seconds');
       }
     }, OUTER_MS);
-    Promise.all([validateSidecar(entry), validateStale(entry)]).then(function (results) {
+    validateSidecar(entry).then(function (sc) {
       clearTimeout(outerTimer);
       state.validationDone = true;
-      state.sidecar = results[0];
+      state.sidecar = sc;
       showLiveButton(wtSpan);
       startPrecompute();
     }).catch(function (e) {
@@ -7611,12 +7588,11 @@
   }
 
   /* A multi-part page. Each part validates its own sidecar
-     independently, so a failing part hides only its own span. The
-     staleness check runs once: all parts share the page
-     fingerprint, so a moved page hides every part. The 10-second
-     outer timer hides only the parts still unresolved when it
-     fires, and a part that resolves after the timer or after a
-     stale failure never shows a button on a removed span. Each
+     independently, so a failing part hides only its own span. A
+     fingerprint mismatch never hides a part (Ramin, 2026-12-16).
+     The 10-second outer timer hides only the parts still
+     unresolved when it fires, and a part that resolves after
+     the timer never shows a button on a removed span. Each
      part gets its own span (part 1 the walkthrough span, part N
      walkthrough-partN), so no part's button wipes another's. */
   function initMultiPart(entry, row, wtSpans) {
@@ -7655,7 +7631,7 @@
       });
     }, OUTER_MS);
     var settled = 0;
-    var total = state.parts.length + 1;
+    var total = state.parts.length;
     function oneSettled() {
       settled++;
       if (settled >= total && !state.validationDone) {
@@ -7663,19 +7639,6 @@
         clearTimeout(outerTimer);
       }
     }
-    validateStale(state.parts[0].entry).then(function () {
-      oneSettled();
-    }).catch(function (e) {
-      oneSettled();
-      var reason = e && e.message ? e.message : 'validation failed';
-      state.parts.forEach(function (p) {
-        if (!p.failed) {
-          p.failed = true;
-          p.resolved = true;
-          validationFailed(row, p.span, reason);
-        }
-      });
-    });
     state.parts.forEach(function (p) {
       validateSidecar(p.entry).then(function (sc) {
         p.sidecar = sc;

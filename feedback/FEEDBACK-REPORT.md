@@ -685,3 +685,44 @@ and marker proof above.
 Collect only for the player, marker, fingerprint, and skill
 mechanism. Kurama sessions do not edit the skill or shared
 player from this entry.
+
+## 2026-12-16 12:06 EST Ramin order, D5 reversed, never hide a walkthrough on fingerprint mismatch
+
+Ramin said a lot of the audio walkthroughs are hidden in RL
+and asked to get rid of the clause that hides them
+automatically. That reverses decision D5 in
+skills/tutorial-studio/DECISIONS.md, which said hide the
+walkthrough until fingerprint and sidecar are updated, and
+the live validateStale gate in walkthrough-player.js that
+implemented it. The spot check the same morning rendered 44
+placed walkthroughs and only 8 played. The other 36 were
+hidden by fingerprint mismatch with no play button, bar, or
+marker.
+
+Done here under his direct order, generic for every
+tutorial, not RL only. The player no longer fetches the
+page to compare its fingerprint, validateStale and
+stripStyleAndScript are deleted, a sidecar fingerprint that
+does not match the registry warns in the console and plays
+anyway, and validationFailed no longer removes the span at
+once for a fingerprint reason. Structural failures still
+hide, meaning a bad sidecar, no segments, no paragraph
+manifest, no audio fingerprint, a fetch failure, or the
+10 second validation timeout. tutorial-nav.js bumps the
+player query to 20261216i so phones pick up the new player.
+
+For the skills agent. Rewrite D5 to say a page edited after
+audio was built keeps its walkthrough visible and playing.
+Fingerprint refresh stays a maintenance task that keeps
+markers accurate, never a gate on whether the reader gets
+audio. Sweep every stage, contract, and tool that assumes
+hiding, including any audit or preflight check that treats
+a fingerprint mismatch as a reason a walkthrough may be
+absent, and replace it with the click gate from the entry
+above. A placed walkthrough missing its play bar in a
+rendered browser check is a failure with no fingerprint
+excuse. Keep the rolling browser check clicking play and
+following the marker on every tutorial, because markers on
+a moved page can still land wrong even though the audio
+now plays, and that drift is fixed by refresh and sidecar
+rebuild, not by hiding.

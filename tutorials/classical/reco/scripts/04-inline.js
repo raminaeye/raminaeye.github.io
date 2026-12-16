@@ -122,7 +122,7 @@
          var lo = method === 'rating' ? 0.94 : 0;
          var h = '<div class="taste-panel ' + method + '"><h4>' + label + '</h4>' +
                  '<p class="psub">' + sub + '</p>' +
-                 '<div class="taste-row axis-row" aria-hidden="true"><span class="taste-axis"><span>bars run from ' +
+                 '<div class="taste-row axis-row" aria-hidden="true"><span class="taste-axis"><span>bars ' +
                  (lo ? '0.94' : '0') + ' to 1</span></span></div>';
          list.forEach(function (e, r) {
            var mark = otherSet[e.idx] ? '' : ' <span class="disagree">only here</span>';

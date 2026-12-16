@@ -296,7 +296,7 @@
        '',
        'Each point spreads its neighbor probability over its neighbors: near points get most of it, far points almost none.',
        'Every point tunes its own width to hold the same number of effective neighbors. The two directions are averaged so the whole thing sums to 1.',
-       'The map starts from one fixed random scatter, the same on every visit. The heavy tail gives clusters room to separate instead of piling up in the middle, which is the crowding problem. By step 5 each stretch of the roll lands as its own patch of matching color.',
+       'The map starts from one fixed random scatter. The heavy tail gives clusters room to separate, which is the crowding problem.',
        'You pay most for broken true neighborhoods; far pairs barely matter.',
        'The points move until every pull and push balance.'
      ];

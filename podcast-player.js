@@ -91,7 +91,8 @@
     "non-contrastive-ssl.html": "https://notebooklm.google.com/notebook/551e3c9a-8cb1-4db6-bc5a-471954e3b045",
     "simsiam.html": "https://notebooklm.google.com/notebook/fc6a0e5a-54b6-44c6-a0ba-5af6e068cbc0",
     "clip.html": "https://notebooklm.google.com/notebook/1ac447bf-1feb-4dd3-b4aa-13ca9c9927f2",
-    "generative-models.html": "https://notebooklm.google.com/notebook/23ef9fda-938e-45bd-90af-46de993618d7"
+    "generative-models.html": "https://notebooklm.google.com/notebook/23ef9fda-938e-45bd-90af-46de993618d7",
+    "gans.html": "https://notebooklm.google.com/notebook/14f16b2f-1866-4422-a7d2-d53a9e06201d"
   };
   /* NOTEBOOKLM-END */
 

@@ -15,22 +15,22 @@
   function stretch(p){ return [S1*p[0], S2*p[1]]; }
   var STEPS=[
     {c:[140,124], f:function(p){return p;}, ell:[57,57,0], axes:'none', lab:['z'],
-     out:'Step 1, round cloud. Eigenvalues are lambda 1 = 1.90 and lambda 2 = 0.10. The highlighted point is z = (1.20, 0.30), and the dots sit inside the cloud at many distances, not on a ring.',
+     out:'Step 1, round cloud, eigenvalues 1.90 and 0.10. Highlighted z = (1.20, 0.30), dots inside the cloud, not on a ring.',
      lines:[0], terms:['w1Card-build-z-1']},
     {c:[140,124], f:vt, ell:[57,57,0], axes:'flat', lab:['vt'],
-     out:'Step 2, turn only. V transpose turns z onto the eigen-directions, giving (0.91, -0.84). The cloud is still round and no length has changed.',
+     out:'Step 2, turn only. V transpose turns z onto the eigen-directions, giving (0.91, -0.84). Still round, no length changed.',
      lines:[0], terms:['w1Card-build-vt-1']},
     {c:[140,124], f:function(p){return stretch(vt(p));}, ell:[78,18,0], axes:'flat', lab:['l1','l2'],
-     out:'Step 3, stretch only. Multiply by the square roots, 1.38 along the long axis and 0.32 along the short axis. The highlighted point becomes (1.38 x 0.91, 0.32 x -0.84) = (1.25, -0.27).',
+     out:'Step 3, stretch only, by 1.38 long and 0.32 short. Highlighted point (1.38 x 0.91, 0.32 x -0.84) = (1.25, -0.27).',
      lines:[0], terms:['w1Card-build-lambda-half-1']},
     {c:[140,124], f:function(p){return back(stretch(vt(p)));}, ell:[78,18,-56.87], axes:'tilt', lab:['v'],
-     out:'Step 4, turn back only. V turns the ellipse to the data tilt, and the highlighted point becomes (0.91, 0.90). The centre is still at zero, nothing has slid yet.',
+     out:'Step 4, turn back only. V tilts the ellipse, highlighted point (0.91, 0.90), centre still at zero.',
      lines:[0], terms:['w1Card-build-v-1']},
     {c:[180,124], f:function(p){return back(stretch(vt(p)));}, ell:[78,18,-56.87], axes:'tilt', lab:['x','mean'],
-     out:'Step 5, slide only. Add the mean x bar = (0.95, 0.00), so the highlighted point is x = (0.91 + 0.95, 0.90) = (1.86, 0.90), and the white dot at the cloud centre is the mean.',
+     out:'Step 5, slide only. Add mean x bar = (0.95, 0.00), so x = (1.86, 0.90). White centre dot is the mean.',
      lines:[0], terms:['w1Card-build-xbar-1','w1Card-build-x-1']},
     {c:[140,124], f:function(p){return p;}, ell:[57,57,0], axes:'none', lab:['w'],
-     out:'Step 6, whitening undoes the build. Subtract the mean, turn onto the eigen-directions and divide by 1.38 and 0.32. The highlighted point is w = (1.20, 0.30) again, in a round cloud centred at zero, so the mean is not its centre.',
+     out:'Step 6, whitening undoes it. Subtract mean, turn, divide by 1.38 and 0.32. w = (1.20, 0.30), round cloud centred at zero.',
      lines:[1], terms:['w1Card-whiten-w-1','w1Card-whiten-lambda-inv-half-1','w1Card-whiten-vt-1']}
   ];
   var LAB={z:'w1LabZ', vt:'w1LabVT', v:'w1LabV', l1:'w1LabL1', l2:'w1LabL2', w:'w1LabW', x:'w1LabX'};

@@ -94,7 +94,8 @@
     "generative-models.html": "https://notebooklm.google.com/notebook/23ef9fda-938e-45bd-90af-46de993618d7",
     "gans.html": "https://notebooklm.google.com/notebook/14f16b2f-1866-4422-a7d2-d53a9e06201d",
     "gan-training.html": "https://notebooklm.google.com/notebook/ddcbccc4-a90a-4877-936e-ab60c9991d87",
-    "diffusion.html": "https://notebooklm.google.com/notebook/6deba0f9-92b4-4a88-b14a-56cd0a6fe153"
+    "diffusion.html": "https://notebooklm.google.com/notebook/6deba0f9-92b4-4a88-b14a-56cd0a6fe153",
+    "diffusion-training.html": "https://notebooklm.google.com/notebook/0fe3d9f9-76cc-449f-b21d-1fd1c0ab2f1e"
   };
   /* NOTEBOOKLM-END */
 

@@ -83,7 +83,7 @@
     /* Play advances one state per tick, so E and M states alternate and each beat lights only the current step's lines (3 s). */
     if (S >= MAX) S = 0;
     playing = true; this.textContent = 'Pause'; draw();
-    timer = setInterval(function(){ if (S >= MAX) { stop(); return; } S = Math.min(MAX, S + 1); draw(); if (S >= MAX) stop(); }, 3000);
+    timer = setInterval(function(){ if (S >= MAX) { stop(); return; } S = Math.min(MAX, S + 1); draw(); if (S >= MAX) stop(); }, 1200);
   });
   draw();
 })();

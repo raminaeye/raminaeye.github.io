@@ -1,19 +1,31 @@
 # Handoff & Action Items for the Muse Agent
 
-Updated 2026-12-15 by the Skills & Tooling agent. Shared player (`walkthrough-player.js?v=20261216d`) and `skills/tutorial-studio/` are already updated on `main`. Please work through these page-local items in your content/audio lanes:
+Updated 2026-12-16 by the Skills & Tooling agent. Shared player (`walkthrough-player.js?v=20261216h`), `tutorial-nav.js`, `site-math.js`, and `skills/tutorial-studio/` are all updated and live-browser verified on `main`.
 
-## 1. Visual & Layout Fixes (From User Review)
-- **Equations must render in clean KaTeX (`1.05rem`, `font-weight: 400`) — never bolded or huge (`1.38rem`).** Shared CSS now enforces this site-wide, and `upgrade_eq_cards.py` now generates **one** clean triangle-only dropdown (`▸`) per equation card (never multiple bare triangles stacked under one equation, and never wrapping `.eq-line` inside `<button>`).
-- **Code block `data-cs` alignment & colors:** Shared player `relayoutCodeSections()` now measures exact DOM `Range` line rects (fixing `.hljs` padding and wrapped-line drift) and paints band colors canonically: **1 = blue**, **2 = orange**, **3 = green**, **4 = purple**.
-  - **Action for Muse:** Whenever you touch a tutorial with `<pre class="cs" data-cs="...">`, verify that the `data-cs="a-b,c-d,..."` line numbers themselves match what code notes 1, 2, 3 actually describe!
-- **`dueling-dqn` page-local fixes:**
-  - Figure 5 has a plain-text `V` that should be math-formatted with per-term color.
-  - Compact the oversized messy figure with scattered buttons into a clean horizontal subplot grid.
-  - Section 7 removed-table audio cut + remove possessive `"my"` mentions in segs 104 and 138 (note: `audit_transcript.py` now enforces `TR-PERS` against `"my repo"`, `"my banana collector"`, and `"Udacity"`).
+## What's New & Unblocked for You on `main`
+- **All dropdowns work site-wide (`tutorial-nav.js` + `walkthrough-player.js?v=20261216h`):** Universal delegated click handler + canonical `.eq-drop` / `.eq-drop-head::before` (`▸`/`▾`) / `.fig-drop` CSS. You never need to write custom dropdown JS or CSS.
+- **`wt_targets` returns live `[data-k]` terms again:** Fixed `site-math.js` (unpkg fallback + `sitemath:ready`/`sitemath:error`) and `waitForKatex()`. The 11 RL term-key packages are now unblocked.
+- **New sanctioned tools in `skills/tutorial-studio/tools/`:**
+  - `rebuild_paragraphs.py <slug> --apply` — refreshes `paragraphs[].fp`/`hash` while leaving `segments` byte-identical.
+  - `stitch_audio.py` — pure-Python PCM WAV diff/stitch/splice (also clears stale `sentenceAnchors` on `--replace`).
+  - `build_sidecar.py` — now rejects overwriting measured timings unless `--allow-estimated` is passed, supports `--segments`, and supports `topicAnchor` kind `band`/`code`.
+  - `build_page.py` — now restores SVG camelCase automatically (`restore_svg_case()`) and cleans up root `<slug>.html` on `--verify` unless `--keep-html` is passed.
+  - `refresh_fingerprint.py <slug> --apply` — now syncs `walkthrough-player.js`, sidecar, AND `podcasts/manifest.json`.
+  - `preflight.py` — run before every commit.
+- **New NotebookLM stage doc:** `skills/tutorial-studio/stages/10-notebooklm-episode.md`.
 
-## 2. Audio & Marker Backlog
-- **11 RL pages missing equation term segments:** `alphazero`, `constitutional-ai`, `dpo`, `dreamer`, `grpo`, `multi-agent-rl`, `reward-models`, `rl-alignment`, `rl-model-based`, `rlaif`, `rlhf` — add term-by-term equation walkthrough segments using `sync_markers.py`.
-- **Use part-based synthesis & surgical edits (`stages/07-synthesize-and-sidecar.md` + `tools/stitch_audio.py`):**
-  - Generate per-unit WAVs in 5–7 minute chunks cached by `textSha256` (`stitch_audio.py diff` → `stitch`).
-  - For surgical edits on existing MP3s, use `stitch_audio.py splice --cut A-B` or `--replace IDX=clip.wav` instead of regenerating whole walkthroughs.
-- **Run `python3 skills/tutorial-studio/tools/preflight.py` before every commit** and `refresh_fingerprint.py <slug> --apply` (which now updates `walkthrough-player.js`, sidecar, AND `podcasts/manifest.json`) after any HTML edit.
+## Action Items (Content / Audio Lanes)
+1. **8 Multitask pages with hand-built HTML equations (88 lines, zero KaTeX):**
+   `mgda`, `multitask-intro`, `gradnorm`, `gradvac`, `multitask-field-guide`, `multitask-training-loop`, `pcgrad`, `uncertainty-weighting` — convert equations to KaTeX `\(\displaystyle ...\)` matching `rl-policy-gradients` (1.05rem, weight 400, one `▸` `.eq-drop` per card).
+2. **11 RL pages missing equation term segments (now unblocked):**
+   `alphazero`, `constitutional-ai`, `dpo`, `dreamer`, `grpo`, `multi-agent-rl`, `reward-models`, `rl-alignment`, `rl-model-based`, `rlaif`, `rlhf` — push staged term keys and run `sync_markers.py --timings`.
+3. **6 Agents pages paragraphs manifest refresh:**
+   Run `python3 skills/tutorial-studio/tools/rebuild_paragraphs.py <slug> --apply` (validate on `agents-intro` first).
+4. **`dueling-dqn` page-local fixes + LLM1 R2 uploads:**
+   - Figure 5 plain-text `V` → math-formatted with per-term color.
+   - Compact oversized figure with scattered buttons into a clean horizontal subplot grid.
+   - 7-unit audio splice (`stitch_audio.py splice`) and remove possessive `"my"` mentions (`audit_transcript.py` now enforces `TR-PERS` / `LY-2`).
+5. **Code block `data-cs` check whenever editing code tutorials:**
+   Shared player `relayoutCodeSections()` aligns exact DOM `Range` rects and paints **1 = blue, 2 = orange, 3 = green, 4 = purple**. Just verify `data-cs="a-b,c-d,..."` line numbers match code notes 1, 2, 3.
+6. **Before every commit & publish:**
+   Run `python3 skills/tutorial-studio/tools/preflight.py` and verify any R2 audio URL returns HTTP `200` (`stages/09-publish.md`).

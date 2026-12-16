@@ -39,6 +39,9 @@ python3 $T/autofix_page.py <slug> --apply
 
 # 6. Auto-tag markers, compile sidecar with word + punctuation timestamps, and verify EVERY marker in Chrome
 python3 $T/sync_markers.py <slug> [--timings <words.json>] --apply
+
+# 7. Part-based audio diff, deterministic stitching, and surgical MP3 splicing (edit only changed units)
+python3 $T/stitch_audio.py diff|stitch|splice <slug> ...
 ```
 
 ## Routing Table (Read ONLY the files listed for your task)

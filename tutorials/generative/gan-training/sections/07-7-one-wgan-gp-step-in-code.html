@@ -1,0 +1,94 @@
+<h2 id="practice"><span class="secnum">7</span> One WGAN-GP step in code</h2>
+<nav aria-label="Builds on" class="prereq-sec">
+<p>Builds on <a href="adam.html#averages">Adam</a> (Adam: Momentum and RMSProp with Bias Correction, section 3) and <a href="rmsprop.html#how">root mean square propagation (RMSProp)</a> (RMSProp: Step Sizes from a Moving Average of Recent Gradients, section 4)</p>
+</nav>
+<p>Back to the gradient penalty loss. WGAN and WGAN-GP run <var>\(n_{\text{critic}}\)</var> critic steps per generator step. The code keeps four things between steps: the generator, the critic, and one optimizer for each. The penalty’s <code>create_graph=True</code> adds roughly another backward pass per critic step, because the penalty itself has to be differentiated.</p>
+<p>One WGAN-GP iteration on a random stand-in batch. The settings are set in the code itself: <code>lam = 10</code> is the penalty weight <var>\(\lambda\)</var> = 10 in the table after the code, and <code>n_critic = 5</code> is <var>\(n_{\text{critic}}\)</var> = 5 there. Adam uses learning rate 0.0001, the size of each update step, with betas (0.0, 0.9), the two numbers that set how far back Adam’s running averages look. Those are the values the gradient penalty paper trains with.</p>
+<pre aria-label="One WGAN-GP training step in PyTorch, with all sizes and settings set in the code" class="cs" data-cs="1-35,36-47,48-53,54-55,56-61,62-66"><code class="language-python">import torch
+import torch.nn as nn
+
+# sizes and settings
+nz, ch, half = 100, 64, 32
+s, img, batch = 8, 32, 64
+lam, n_critic = 10, 5
+lr = 1e-4
+betas = (0.0, 0.9)
+
+G = nn.Sequential(
+    nn.Linear(nz, ch * s * s),
+    nn.Unflatten(1, (ch, s, s)),
+    nn.ConvTranspose2d(
+        ch, half, 4, 2, 1),
+    nn.BatchNorm2d(half),
+    nn.ReLU(),
+    nn.ConvTranspose2d(
+        half, 1, 4, 2, 1),
+    nn.Tanh())
+f = nn.Sequential(
+    nn.Conv2d(1, half, 4, 2, 1),
+    nn.LeakyReLU(0.2),
+    nn.Conv2d(
+        half, ch, 4, 2, 1),
+    nn.GroupNorm(1, ch),
+    nn.LeakyReLU(0.2),
+    nn.Flatten(),
+    nn.Linear(ch * s * s, 1))
+opt_f = torch.optim.Adam(
+    f.parameters(),
+    lr=lr, betas=betas)
+opt_G = torch.optim.Adam(
+    G.parameters(),
+    lr=lr, betas=betas)
+for step in range(n_critic):
+    real = torch.rand(
+        batch, 1, img, img)
+    real = real * 2 - 1
+    noise = torch.randn(
+        batch, nz)
+    fake = G(noise).detach()
+    u = torch.rand(
+        batch, 1, 1, 1)
+    x_hat = u * real
+    x_hat += (1 - u) * fake
+    x_hat.requires_grad_()
+    score = f(x_hat).sum()
+    grad, = torch.autograd.grad(
+        score, x_hat,
+        create_graph=True)
+    slope = grad.flatten(1)
+    slope = slope.norm(dim=1)
+    penalty = (slope - 1) ** 2
+    penalty = penalty.mean()
+    loss_f = f(fake).mean()
+    loss_f -= f(real).mean()
+    loss_f += lam * penalty
+    opt_f.zero_grad()
+    loss_f.backward()
+    opt_f.step()
+noise = torch.randn(batch, nz)
+loss_G = -f(G(noise)).mean()
+opt_G.zero_grad()
+loss_G.backward()
+opt_G.step()</code></pre>
+<ol class="cs-notes">
+<li><span class="cs-n">1</span>Two small networks for 32 by 32 images. The generator grows an 8 by 8 grid to 16 by 16, then to 32 by 32. The critic shrinks 32 by 32 to 16 by 16, then to 8 by 8, so its flattened size <code>ch * s * s</code> matches its convolutions. The critic <var>\(f\)</var> returns a raw score with no sigmoid. Group normalization with one group over each image is layer normalization over each image. Adam for each network, with betas (0.0, 0.9) set in the code.</li>
+<li><span class="cs-n">2</span>A fresh real batch is drawn on each critic step, beside fresh noise. The mix point <var>\(\hat{x}\)</var> pairs them, with one weight <var>\(u\)</var> per image. The generated images, called <code>fake</code> in the code, are cut off from the generator graph, so this part trains only the critic.</li>
+<li><span class="cs-n">3</span>The slope with respect to <var>\(\hat{x}\)</var>, kept in the graph so the penalty can be backpropagated.</li>
+<li><span class="cs-n">4</span>The penalty, one slope size per image, the third term of the critic loss.</li>
+<li><span class="cs-n">5</span>The whole critic loss, and the critic step. This loop runs <code>n_critic = 5</code> times, the <var>\(n_{\text{critic}}\)</var> = 5 setting in the table.</li>
+<li><span class="cs-n">6</span>One generator step on the generator loss <var>\(L_{G}\)</var>.</li>
+</ol>
+<table class="gs">
+<caption>Table 1. Code settings, and original WGAN settings not used.</caption>
+<thead><tr><th>Setting</th><th>Value</th><th>Source</th><th>Raise or lower</th></tr></thead>
+<tbody>
+<tr><td data-label="Setting"><var>\(\lambda\)</var>, code <code>lam</code></td><td data-label="Value">10</td><td data-label="Source">WGAN-GP, used in the code</td><td data-label="Raise or lower">0 removes the slope limit. Very large lets the penalty swamp the score gap.</td></tr>
+<tr><td data-label="Setting"><var>\(n_{\text{critic}}\)</var>, code <code>n_critic</code></td><td data-label="Value">5</td><td data-label="Source">WGAN-GP, used in the code</td><td data-label="Raise or lower">More critic steps estimate <var>\(W\)</var> better at more cost. Fewer steps give a noisy signal.</td></tr>
+<tr><td data-label="Setting"><var>\(c\)</var>, the clip bound</td><td data-label="Value">0.01</td><td data-label="Source">Original WGAN, not in the code</td><td data-label="Raise or lower">A large clip bound is loose and slow to reach. A small clip bound makes gradients vanish.</td></tr>
+<tr><td data-label="Setting">RMSProp learning rate</td><td data-label="Value"><span class="eq-nw-num">5e-5</span></td><td data-label="Source">Original WGAN, not in the code</td><td data-label="Raise or lower">Higher trains faster but the critic estimate turns noisy. Lower is steadier and slower. The code uses Adam instead.</td></tr>
+</tbody>
+</table>
+<ul>
+<li>No batch normalization in a critic trained with a gradient penalty, because the penalty is per image and batch statistics, averages and spreads computed across the whole batch, mix images; use <a href="layer-normalization.html#layernorm">layer normalization</a> instead.</li>
+<li>The critic’s <var>\(W\)</var> estimate tracks sample quality, so log it.</li>
+</ul>

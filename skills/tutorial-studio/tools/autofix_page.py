@@ -69,6 +69,20 @@ def _apply_regex_fixes(src: str) -> tuple:
 
     out = re.sub(r"<figure\b[^>]*>", _add_fig_id, out)
 
+    # 3b. EQ-1: add missing id on <div class="eq-card"> tags
+    eq_counter = [0]
+
+    def _add_eq_id(m):
+        tag = m.group(0)
+        eq_counter[0] += 1
+        if re.search(r'\bid\s*=', tag):
+            return tag
+        eid = f"eq-card-auto-{eq_counter[0]}"
+        changes.append(f"EQ-1: added id=\"{eid}\" to un-ID'd .eq-card")
+        return tag[:-1] + f' id="{eid}">'
+
+    out = re.sub(r'<div\b[^>]*class="[^"]*\beq-card\b[^"]*"[^>]*>', _add_eq_id, out)
+
     # 4. Shared idempotent fixers: MATH-1, STRAY-1, EQ-5, FMT-3, CSS-1 (one managed tutorial-base.css block)
     out, shared_log = apply_all_text_fixes(out)
     changes.extend(shared_log)

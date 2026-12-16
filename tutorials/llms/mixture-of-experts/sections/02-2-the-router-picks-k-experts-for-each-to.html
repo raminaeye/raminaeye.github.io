@@ -1,113 +1,73 @@
 <h2 id="router"><span class="secnum">2</span> The router picks k experts for each token</h2>
-
-  <h3 id="router-softmax"><span class="secnum">2.1</span> Scores and softmax</h3>
-
-  <p>
+<h3 id="router-softmax"><span class="secnum">2.1</span> Scores and softmax</h3>
+<p>
     The router gives each expert a score for the token in front of it, and the softmax turns those scores into shares that add to one. A bigger share means the router wants that expert more for this token.
-    The running example is the prompt &ldquo;the cat has 3&rdquo;, tokens an LLM has read while predicting the next one.
+    The running example is the prompt “the cat has 3”, tokens an LLM has read while predicting the next one.
     The scores are illustrative values, set up so one expert already wins most tokens: <var>\(E_1\)</var> already wins the article, the noun and the verb, and only the digit pulls hard to a different expert.
   </p>
-  <figure class="figure mtd-fig" id="moeGridFig">
+<figure class="figure mtd-fig" id="moeGridFig">
 <!-- @include figures/03-fig-3.svg -->
-    <figcaption class="caption"><span class="fignum">Figure 3.</span> Illustrative scores z turning into shares p; each row of shares adds to 1.</figcaption>
-  </figure>
-  <p>
-    <a class="xref" href="#moeGridFig">Figure 3</a> shows the router's scores turning into shares for the running example tokens, with each row of shares adding to one. The left grid holds the scores, darker where the score is higher, and the right grid holds the shares, darker where the share is bigger, with the cat row outlined in both. Take the cat row: its darkest score sits under E1, and its largest share sits under E1 too.
+<figcaption class="caption"><span class="fignum">Figure 3.</span> Illustrative scores z turning into shares p; each row of shares adds to 1.</figcaption>
+</figure>
+<p>
+<a class="xref" href="#moeGridFig">Figure 3</a> shows the router's scores turning into shares for the running example tokens, with each row of shares adding to one. The left grid holds the scores, darker where the score is higher, and the right grid holds the shares, darker where the share is bigger, with the cat row outlined in both. Take the cat row: its darkest score sits under E1, and its largest share sits under E1 too.
   </p>
-
-
-
-  <div class="eq-card" id="moeRouterEq">
-    <p class="eq-what">Every token needs a router that picks its experts, or all <var>\(N\)</var> experts would run for every token. A model finishing the prompt the cat has 3 sends each token to the expert that handles its kind best.</p>
-    <div class="eq-line eq-active"><span class="eq-ln">1</span>\(\displaystyle \htmlStyle{color:#1f6aa5}{z} = \htmlStyle{color:#7d3c98}{x} W_{r}\)</div>
-    <div class="eq-why-part eq-active" data-eqline="0" data-part="intuition">One small matrix decides where each token goes: the router scores every expert before any of them runs.</div>
-    <div class="eq-why-part eq-active" data-eqline="0" data-part="mathematics">\(\htmlStyle{color:#1f6aa5}{z}\) is the scores, one per expert. \(\htmlStyle{color:#7d3c98}{x}\) is the token's vector after attention, the input the dense FFN would get. \(W_r\) is the only new weight matrix, with one column per expert, far smaller than one expert's full FFN. Multiplying \(\htmlStyle{color:#7d3c98}{x}\) by \(W_r\) is one matrix multiply, giving every expert its score for this token.</div>
-    <div class="eq-why-part eq-active" data-eqline="0" data-part="example">Take the token cat: its vector times the router matrix gives four scores, highest for E1.</div>
-    <div class="eq-line eq-active"><span class="eq-ln">2</span>\(\displaystyle \htmlStyle{color:#117a65}{p_{i}} = \frac{e^{\htmlStyle{color:#1f6aa5}{z_{i}}}}{\sum_{j} e^{\htmlStyle{color:#1f6aa5}{z_{j}}}}\)</div>
-    <div class="eq-why-part eq-active" data-eqline="1" data-part="intuition">Scores can be negative, so they are not shares yet: the softmax turns them into chances that add to one.</div>
-    <div class="eq-why-part eq-active" data-eqline="1" data-part="mathematics">\(\htmlStyle{color:#117a65}{p_i}\) is the share of expert \(i\), \(\htmlStyle{color:#1f6aa5}{z_i}\) its router score. Raising e to a score makes it positive. The sum over \(j\) adds those values over all the experts, so each share is its positive value as a fraction of that total. The shares are computed fresh for every token. This is the same softmax Decoding uses, with the experts in place of the vocabulary, and the top few shares are kept next. Together the two lines say one thing: the router scores every expert, then softmax turns the scores into shares.</div>
-    <div class="eq-why-part eq-active" data-eqline="1" data-part="example">Take the token cat: E1 takes the largest share, E2 the next, and the four shares add to one.</div>
-            
-  </div>
-
-
-  <h3 id="top-k"><span class="secnum">2.2</span> Top-k and the weighted sum</h3>
-  <nav class="prereq-sec" aria-label="Builds on"><p>Builds on <a href="backpropagation.html#walkthrough">the backward pass</a></p></nav>
-
-  <p>
+<div class="eq-card" id="moeRouterEq">
+<div class="eq-what">Every token needs a router that picks its experts, or all <var>\(N\)</var> experts would run for every token. A model finishing the prompt the cat has 3 sends each token to the expert that handles its kind best.</div>
+<div class="eq-drop" data-equation="line1" id="moeRouterEq-line1-drop"><button aria-expanded="false" class="eq-drop-head" type="button"><div class="eq-line eq-active" data-equation="line1"><span class="eq-ln">1</span>\(\displaystyle \htmlStyle{color:#1f6aa5}{z} = \htmlStyle{color:#7d3c98}{x} W_{r}\)</div></button><div class="eq-drop-body"><div class="eq-why-part eq-active" data-eqline="0" data-part="intuition">One small matrix decides where each token goes: the router scores every expert before any of them runs.</div><div class="eq-why-part eq-active" data-eqline="0" data-part="mathematics">\(\htmlStyle{color:#1f6aa5}{z}\) is the scores, one per expert. \(\htmlStyle{color:#7d3c98}{x}\) is the token's vector after attention, the input the dense FFN would get. \(W_r\) is the only new weight matrix, with one column per expert, far smaller than one expert's full FFN. Multiplying \(\htmlStyle{color:#7d3c98}{x}\) by \(W_r\) is one matrix multiply, giving every expert its score for this token.</div><div class="eq-why-part eq-active" data-eqline="0" data-part="example">Take the token cat: its vector times the router matrix gives four scores, highest for E1.</div></div></div>
+<div class="eq-drop" data-equation="line2" id="moeRouterEq-line2-drop"><button aria-expanded="false" class="eq-drop-head" type="button"><div class="eq-line eq-active" data-equation="line2"><span class="eq-ln">2</span>\(\displaystyle \htmlStyle{color:#117a65}{p_{i}} = \frac{e^{\htmlStyle{color:#1f6aa5}{z_{i}}}}{\sum_{j} e^{\htmlStyle{color:#1f6aa5}{z_{j}}}}\)</div></button><div class="eq-drop-body"><div class="eq-why-part eq-active" data-eqline="1" data-part="intuition">Scores can be negative, so they are not shares yet: the softmax turns them into chances that add to one.</div><div class="eq-why-part eq-active" data-eqline="1" data-part="mathematics">\(\htmlStyle{color:#117a65}{p_i}\) is the share of expert \(i\), \(\htmlStyle{color:#1f6aa5}{z_i}\) its router score. Raising e to a score makes it positive. The sum over \(j\) adds those values over all the experts, so each share is its positive value as a fraction of that total. The shares are computed fresh for every token. This is the same softmax Decoding uses, with the experts in place of the vocabulary, and the top few shares are kept next. Together the two lines say one thing: the router scores every expert, then softmax turns the scores into shares.</div><div class="eq-why-part eq-active" data-eqline="1" data-part="example">Take the token cat: E1 takes the largest share, E2 the next, and the four shares add to one.</div></div></div>
+</div>
+<h3 id="top-k"><span class="secnum">2.2</span> Top-k and the weighted sum</h3>
+<nav aria-label="Builds on" class="prereq-sec"><p>Builds on <a href="backpropagation.html#walkthrough">the backward pass</a></p></nav>
+<p>
     Keep the <var>\(k\)</var> largest shares, run only those experts, and blend their outputs by weights called <strong>gates</strong>.
   </p>
-  <figure class="figure mtd-fig" id="moePickFig">
+<figure class="figure mtd-fig" id="moePickFig">
 <!-- @include figures/04-fig-4.svg -->
-    <figcaption class="caption"><span class="fignum">Figure 4.</span> Illustrative gates; with two picks each token&rsquo;s gates add to 1.</figcaption>
-  </figure>
-  <p>
-    <a class="xref" href="#moePickFig">Figure 4</a> shows how the picks split each token across experts, with one pick running a single expert and scaling its output by the gate. With two picks two experts run, most weight on the first pick, and each pick wears an outlined pill with a dot on the second pick, and the fill is the gate. Take the token cat with two picks: it splits between E1 and E2, with most of it on E1.
+<figcaption class="caption"><span class="fignum">Figure 4.</span> Illustrative gates; with two picks each token’s gates add to 1.</figcaption>
+</figure>
+<p>
+<a class="xref" href="#moePickFig">Figure 4</a> shows how the picks split each token across experts, with one pick running a single expert and scaling its output by the gate. With two picks two experts run, most weight on the first pick, and each pick wears an outlined pill with a dot on the second pick, and the fill is the gate. Take the token cat with two picks: it splits between E1 and E2, with most of it on E1.
   </p>
-
-
-  
-
-  <figure class="figure mo-imgfig" id="moeSwitchFig">
-    <div class="mo-imgwrap"><img src="figures/papers/switch-fig2-right.png" alt="A Switch block read bottom to top: positional embedding, self-attention and Add + Normalize feed a router that sends the token More to FFN 2 of four experts with gate p = 0.65, and a second token Parameters to FFN 1 with gate p = 0.8." width="1100" height="760"></div>
-    <figcaption class="caption"><span class="fignum">Figure 5.</span> The router picks one expert and scales its output by the gate value.</figcaption>
-  </figure>
-  <p>
-    <a class="xref" href="#moeSwitchFig">Figure 5</a> shows the Switch paper's own example token, More, taking the Switch path, the one-pick design from the Switch model: the router picks a single expert and scales its output by the gate. The router sends More to the second expert at p 0.65, with a dotted line carrying the gate to a multiply sign above that expert. The right token, Parameters, takes the same path to the first expert, and x1, x2 are the two token vectors in, y1, y2 the outputs out. The labels around the router are the standard block parts: positional embedding adds each token's position, self-attention mixes tokens, and Add + Normalize is the residual add with normalization, read bottom to top in the full diagram. Take the token More: it runs the second expert alone, with its output scaled by the gate.
+<figure class="figure mo-imgfig" id="moeSwitchFig">
+<div class="mo-imgwrap"><img alt="A Switch block read bottom to top: positional embedding, self-attention and Add + Normalize feed a router that sends the token More to FFN 2 of four experts with gate p = 0.65, and a second token Parameters to FFN 1 with gate p = 0.8." height="760" src="figures/papers/switch-fig2-right.png" width="1100"/></div>
+<figcaption class="caption"><span class="fignum">Figure 5.</span> The router picks one expert and scales its output by the gate value.</figcaption>
+</figure>
+<p>
+<a class="xref" href="#moeSwitchFig">Figure 5</a> shows the Switch paper's own example token, More, taking the Switch path, the one-pick design from the Switch model: the router picks a single expert and scales its output by the gate. The router sends More to the second expert at p 0.65, with a dotted line carrying the gate to a multiply sign above that expert. The right token, Parameters, takes the same path to the first expert, and x1, x2 are the two token vectors in, y1, y2 the outputs out. The labels around the router are the standard block parts: positional embedding adds each token's position, self-attention mixes tokens, and Add + Normalize is the residual add with normalization, read bottom to top in the full diagram. Take the token More: it runs the second expert alone, with its output scaled by the gate.
   </p>
-
-
-  <p>
+<p>
     With one pick each token goes to its top expert. With two picks a token keeps its two best experts, and the rest do no work for it.
     Pick the <var>\(k\)</var> experts the router likes best for this token, run only those, and add their outputs weighted by their gates.
   </p>
-
-  <div class="eq-card" id="moeGateEq">
-    <p class="eq-what">Running every expert for every token costs the dense price, so each token must use only a few. A model finishing the prompt the cat has 3 sends cat to one or two experts, not all four.</p>
-    <div class="eq-line eq-active"><span class="eq-ln">1</span>\(\displaystyle S = \text{top-}k\ \text{indices of}\ \htmlStyle{color:#117a65}{p}\)</div>
-    <div class="eq-why-part eq-active" data-eqline="0" data-part="intuition">Only a few experts run for each token, so the router must name the chosen few before any expert runs.</div>
-    <div class="eq-why-part eq-active" data-eqline="0" data-part="mathematics">\(S\) is the chosen set. \(\htmlStyle{color:#117a65}{p}\) is the shares the router just produced. Top-\(k\) takes the \(k\) largest shares. Indices means the line names which experts they are, not the shares. An expert outside \(S\) never runs for this token. In training, when a one-pick router needs exploration, occasionally trying an expert it would not have picked, Switch multiplies \(\htmlStyle{color:#7d3c98}{x}\) by random numbers between one minus a small spread and one plus it, and the sparsely gated layer, the first design to pick only a few experts per token, adds noise to the scores, its noisy top-k gating, so an idle expert can win near a tie.</div>
-    <div class="eq-why-part eq-active" data-eqline="0" data-part="example">Take the token cat with two picks: the chosen set holds E1 and E2, and E3 and E4 sit idle.</div>
-    <div class="eq-line eq-active"><span class="eq-ln">2</span>\(\displaystyle \htmlStyle{color:#a85a14}{g_{i}} = \htmlStyle{color:#117a65}{p_{i}} (k = 1)\)</div>
-    <div class="eq-why-part eq-active" data-eqline="1" data-part="intuition">With one expert, the gate is the raw share, so an unsure router shrinks the output and the task loss can still reach it.</div>
-    <div class="eq-why-part eq-active" data-eqline="1" data-part="mathematics">\(\htmlStyle{color:#a85a14}{g_i}\) is the gate of expert \(i\), the weight its output gets. \(\htmlStyle{color:#117a65}{p_i}\) is the share the router gave it. Because the gate is that share itself, a change in the share changes the output size, and that change is the path the task loss uses to reach the router. A gate fixed at one would give the router no gradient, so it could never learn which expert to pick.</div>
-    <div class="eq-why-part eq-active" data-eqline="1" data-part="example">Take the token cat sent to E1 alone: its gate is its raw share, so a small share shrinks the output of E1.</div>
-    <div class="eq-line eq-active"><span class="eq-ln">3</span>\(\displaystyle \htmlStyle{color:#a85a14}{g_{i}} = \frac{\htmlStyle{color:#117a65}{p_{i}}}{\sum_{j\in S} \htmlStyle{color:#117a65}{p_{j}}} (k \ge 2)\)</div>
-    <div class="eq-why-part eq-active" data-eqline="2" data-part="intuition">With two or more experts, this design rescales the kept shares to add to one by dividing by their own sum. Some designs skip that rescaling.</div>
-    <div class="eq-why-part eq-active" data-eqline="2" data-part="mathematics">\(\htmlStyle{color:#a85a14}{g_i}\) is the gate of expert \(i\), \(\htmlStyle{color:#117a65}{p_i}\) its share from the router. The sum runs over \(j\) in \(S\), adding only the kept shares, so each kept share is rescaled by the same total. Mixtral, an open model with eight experts per layer and two picks per token, takes the softmax over only the kept scores, which gives the same numbers.</div>
-    <div class="eq-why-part eq-active" data-eqline="2" data-part="example">Take the token cat with two picks: E1 and E2 share the gate, divided by their sum so the two gates add to one.</div>
-    <div class="eq-line eq-active"><span class="eq-ln">4</span>\(\displaystyle y = \sum_{i\in S} \htmlStyle{color:#a85a14}{g_{i}} \htmlStyle{color:#1e8449}{E_{i}}(\htmlStyle{color:#7d3c98}{x})\)</div>
-    <div class="eq-why-part eq-active" data-eqline="3" data-part="intuition">The chosen experts each run the token, and their outputs add up by weight into the layer's answer.</div>
-    <div class="eq-why-part eq-active" data-eqline="3" data-part="mathematics">\(y\) is the layer's output, replacing the dense FFN on this token. The sum runs over \(i\) in \(S\), adding only the chosen experts. \(\htmlStyle{color:#a85a14}{g_i}\) is the gate of expert \(i\). \(\htmlStyle{color:#1e8449}{E_i}\) of \(\htmlStyle{color:#7d3c98}{x}\) is expert \(i\)'s FFN on this token. An unchosen expert is never computed. The residual still adds \(\htmlStyle{color:#7d3c98}{x}\) and \(y\). Together the four lines say one thing: keep the top shares as gates and add the chosen experts' outputs.</div>
-    <div class="eq-why-part eq-active" data-eqline="3" data-part="example">Take the token cat with two picks: E1 and E2 run it, and their outputs add by weight into the layer's answer.</div>
-                
-  </div>
-
-    <p>
+<div class="eq-card" id="moeGateEq">
+<div class="eq-what">Running every expert for every token costs the dense price, so each token must use only a few. A model finishing the prompt the cat has 3 sends cat to one or two experts, not all four.</div>
+<div class="eq-drop" data-equation="line1" id="moeGateEq-line1-drop"><button aria-expanded="false" class="eq-drop-head" type="button"><div class="eq-line eq-active" data-equation="line1"><span class="eq-ln">1</span>\(\displaystyle S = \text{top-}k\ \text{indices of}\ \htmlStyle{color:#117a65}{p}\)</div></button><div class="eq-drop-body"><div class="eq-why-part eq-active" data-eqline="0" data-part="intuition">Only a few experts run for each token, so the router must name the chosen few before any expert runs.</div><div class="eq-why-part eq-active" data-eqline="0" data-part="mathematics">\(S\) is the chosen set. \(\htmlStyle{color:#117a65}{p}\) is the shares the router just produced. Top-\(k\) takes the \(k\) largest shares. Indices means the line names which experts they are, not the shares. An expert outside \(S\) never runs for this token. In training, when a one-pick router needs exploration, occasionally trying an expert it would not have picked, Switch multiplies \(\htmlStyle{color:#7d3c98}{x}\) by random numbers between one minus a small spread and one plus it, and the sparsely gated layer, the first design to pick only a few experts per token, adds noise to the scores, its noisy top-k gating, so an idle expert can win near a tie.</div><div class="eq-why-part eq-active" data-eqline="0" data-part="example">Take the token cat with two picks: the chosen set holds E1 and E2, and E3 and E4 sit idle.</div></div></div>
+<div class="eq-drop" data-equation="line2" id="moeGateEq-line2-drop"><button aria-expanded="false" class="eq-drop-head" type="button"><div class="eq-line eq-active" data-equation="line2"><span class="eq-ln">2</span>\(\displaystyle \htmlStyle{color:#a85a14}{g_{i}} = \htmlStyle{color:#117a65}{p_{i}} (k = 1)\)</div></button><div class="eq-drop-body"><div class="eq-why-part eq-active" data-eqline="1" data-part="intuition">With one expert, the gate is the raw share, so an unsure router shrinks the output and the task loss can still reach it.</div><div class="eq-why-part eq-active" data-eqline="1" data-part="mathematics">\(\htmlStyle{color:#a85a14}{g_i}\) is the gate of expert \(i\), the weight its output gets. \(\htmlStyle{color:#117a65}{p_i}\) is the share the router gave it. Because the gate is that share itself, a change in the share changes the output size, and that change is the path the task loss uses to reach the router. A gate fixed at one would give the router no gradient, so it could never learn which expert to pick.</div><div class="eq-why-part eq-active" data-eqline="1" data-part="example">Take the token cat sent to E1 alone: its gate is its raw share, so a small share shrinks the output of E1.</div></div></div>
+<div class="eq-drop" data-equation="line3" id="moeGateEq-line3-drop"><button aria-expanded="false" class="eq-drop-head" type="button"><div class="eq-line eq-active" data-equation="line3"><span class="eq-ln">3</span>\(\displaystyle \htmlStyle{color:#a85a14}{g_{i}} = \frac{\htmlStyle{color:#117a65}{p_{i}}}{\sum_{j\in S} \htmlStyle{color:#117a65}{p_{j}}} (k \ge 2)\)</div></button><div class="eq-drop-body"><div class="eq-why-part eq-active" data-eqline="2" data-part="intuition">With two or more experts, this design rescales the kept shares to add to one by dividing by their own sum. Some designs skip that rescaling.</div><div class="eq-why-part eq-active" data-eqline="2" data-part="mathematics">\(\htmlStyle{color:#a85a14}{g_i}\) is the gate of expert \(i\), \(\htmlStyle{color:#117a65}{p_i}\) its share from the router. The sum runs over \(j\) in \(S\), adding only the kept shares, so each kept share is rescaled by the same total. Mixtral, an open model with eight experts per layer and two picks per token, takes the softmax over only the kept scores, which gives the same numbers.</div><div class="eq-why-part eq-active" data-eqline="2" data-part="example">Take the token cat with two picks: E1 and E2 share the gate, divided by their sum so the two gates add to one.</div></div></div>
+<div class="eq-drop" data-equation="line4" id="moeGateEq-line4-drop"><button aria-expanded="false" class="eq-drop-head" type="button"><div class="eq-line eq-active" data-equation="line4"><span class="eq-ln">4</span>\(\displaystyle y = \sum_{i\in S} \htmlStyle{color:#a85a14}{g_{i}} \htmlStyle{color:#1e8449}{E_{i}}(\htmlStyle{color:#7d3c98}{x})\)</div></button><div class="eq-drop-body"><div class="eq-why-part eq-active" data-eqline="3" data-part="intuition">The chosen experts each run the token, and their outputs add up by weight into the layer's answer.</div><div class="eq-why-part eq-active" data-eqline="3" data-part="mathematics">\(y\) is the layer's output, replacing the dense FFN on this token. The sum runs over \(i\) in \(S\), adding only the chosen experts. \(\htmlStyle{color:#a85a14}{g_i}\) is the gate of expert \(i\). \(\htmlStyle{color:#1e8449}{E_i}\) of \(\htmlStyle{color:#7d3c98}{x}\) is expert \(i\)'s FFN on this token. An unchosen expert is never computed. The residual still adds \(\htmlStyle{color:#7d3c98}{x}\) and \(y\). Together the four lines say one thing: keep the top shares as gates and add the chosen experts' outputs.</div><div class="eq-why-part eq-active" data-eqline="3" data-part="example">Take the token cat with two picks: E1 and E2 run it, and their outputs add by weight into the layer's answer.</div></div></div>
+</div>
+<p>
     That noise, added to the scores before the top-k pick, keeps every expert in play. The complete layer code on this page uses neither noise trick; it is the plain deterministic layer, the same picks every time for the same scores. The renormalized top-2, where the two kept shares are divided by their sum, comes from GShard, an early system that spread experts across many machines.
   </p>
-
-  <p>
-    Trained routers follow token type and syntax, the grammatical job a token does, more than topic, what the text is about. Mixtral shows a router with no clear expert per topic, while in Python, a programming language, the repeated word &ldquo;self&rdquo; and indentation, the spaces that start each line of code, keep returning to the same experts. ST-MoE, a follow-up to Switch, the one-pick design, that studied stable training, found its encoder experts, the experts in the reading half of the model, specialize in token groups, and its decoder experts far less.
+<p>
+    Trained routers follow token type and syntax, the grammatical job a token does, more than topic, what the text is about. Mixtral shows a router with no clear expert per topic, while in Python, a programming language, the repeated word “self” and indentation, the spaces that start each line of code, keep returning to the same experts. ST-MoE, a follow-up to Switch, the one-pick design, that studied stable training, found its encoder experts, the experts in the reading half of the model, specialize in token groups, and its decoder experts far less.
   </p>
-
 <div class="demo mo-tool" id="moeRoute">
-    <div class="mo-ctl">
-      <button type="button" id="mrPrev" aria-label="Previous step">Back</button>
-      <span class="mo-dots" id="mrDots" role="group" aria-label="Steps"></span>
-      <button type="button" id="mrNext" aria-label="Next step">Next</button>
-    </div>
-    <div class="mo-ctl" role="group" aria-label="Experts per token">
-      <span class="mo-lab">experts per token</span>
-      <button type="button" id="mrK1" aria-pressed="true">1</button>
-      <button type="button" id="mrK2" aria-pressed="false">2</button>
-    </div>
-    <!-- @include figures/05-mrsvg.svg -->
-    <p class="caption fig-caption"><span class="fignum">Figure 6.</span> Illustrative router scores z and shares p for the running example; step back to watch each token land.</p>
-    <p class="demo-stats" id="mrRead" aria-live="polite"></p>
-  </div>
-
-    <p>
-    <a class="xref" href="#moeRoute">Figure 6</a> walks the running example tokens through the router, from one token arriving to all of them routed. The router box scores cat, turns the scores into shares, runs the chosen experts, and ends with every token placed: E1 holds the, cat and has, E4 holds 3, and E2 and E3 get nothing. The two buttons switch between one and two experts per token, and the arrows widen with the gate. Take the same step with two experts per token: every token also runs its second pick, and E2 gains the and cat.
+<div class="mo-ctl">
+<button aria-label="Previous step" id="mrPrev" type="button">Back</button>
+<span aria-label="Steps" class="mo-dots" id="mrDots" role="group"></span>
+<button aria-label="Next step" id="mrNext" type="button">Next</button>
+</div>
+<div aria-label="Experts per token" class="mo-ctl" role="group">
+<span class="mo-lab">experts per token</span>
+<button aria-pressed="true" id="mrK1" type="button">1</button>
+<button aria-pressed="false" id="mrK2" type="button">2</button>
+</div>
+<!-- @include figures/05-mrsvg.svg -->
+<p class="caption fig-caption"><span class="fignum">Figure 6.</span> Illustrative router scores z and shares p for the running example; step back to watch each token land.</p>
+<p aria-live="polite" class="demo-stats" id="mrRead"></p>
+</div>
+<p>
+<a class="xref" href="#moeRoute">Figure 6</a> walks the running example tokens through the router, from one token arriving to all of them routed. The router box scores cat, turns the scores into shares, runs the chosen experts, and ends with every token placed: E1 holds the, cat and has, E4 holds 3, and E2 and E3 get nothing. The two buttons switch between one and two experts per token, and the arrows widen with the gate. Take the same step with two experts per token: every token also runs its second pick, and E2 gains the and cat.
   </p>
-

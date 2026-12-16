@@ -1,45 +1,40 @@
 <h2 id="decoder-only-gpt"><span class="secnum">4</span> Decoder-only predicts the next token at every position</h2>
-
-  <p>
+<p>
     A decoder-only model has one stack and one sequence, with no encoder and no separate source. GPT is the best-known example. Writing works by predicting the next token, adding it to the sequence, and predicting again. This way of generating is called <strong>autoregressive</strong> generation, because each new token becomes part of the input for the next.
   </p>
-
 <h3 id="decoder-score"><span class="secnum">4.1</span> Scoring every next token</h3>
-  <p>
+<p>
     Training uses ordinary text as its own answer key. Slide along a sentence and every position except the last poses the same question as a predictor: given the tokens so far, what comes next? The true next token, the target, is already in the text, so no labels are needed. The causal mask hides later tokens, which is what stops the model from reading the answer. Each guess is scored by <a href="crossentropy-loss.html"><strong>cross entropy</strong></a>, the negative log probability of the true token, and the scores are averaged.
   </p>
 <div class="eq-card" id="tfLossEq">
-      <div class="eq-what">This is the score decoder-only training lowers on plain text.</div>
-      <div class="eq-line eq-active" data-eqline="0"><span class="eq-ln">1</span>\(\displaystyle \htmlStyle{color:var(--sym-loss)}{L} = -\frac{1}{\htmlStyle{color:#1f618d}{T}-1}\sum_{t=2}^{\htmlStyle{color:#1f618d}{T}} \log P(x_{t} | x_{&lt;t})\)</div>
-        <div class="eq-why-part eq-active" data-eqline="0" data-part="intuition">Every target token except the first is scored at the predictor position just before it. That position has read every earlier token, so the context is all the words before the target, not only the word right before it.</div>
-        <div class="eq-why-part eq-active" data-eqline="0" data-part="mathematics">\(\htmlStyle{color:var(--sym-loss)}{L}\) is the loss for the sequence. \(x_{t}\) is the true token at position \(t\), and \(x_{&lt;t}\) means every token before position \(t\). \(P(x_{t} | x_{&lt;t})\) is the probability the model gives that true token after reading only the earlier tokens, which the causal mask enforces. The log and minus sign turn that probability into a cost. The cost is small when the true token was likely and large when it was not. It is the same cost for one guess as in the masked-token score. The sum starts at target position \(t\) equals 2 because the first token has no predictor before it and is never a target. \(\htmlStyle{color:#1f618d}{T}\) is the number of tokens in the sequence, so there are \(\htmlStyle{color:#1f618d}{T}-1\) target tokens. Dividing by \(\htmlStyle{color:#1f618d}{T}-1\) averages over exactly those targets. Read as one line, \(\htmlStyle{color:var(--sym-loss)}{L}\) equals minus one over \(\htmlStyle{color:#1f618d}{T}-1\) times the sum over target positions from 2 to \(\htmlStyle{color:#1f618d}{T}\) of the log probability of the target token given the tokens before it.</div>
-        <div class="eq-why-part eq-active" data-eqline="0" data-part="example">Take the sentence <var>The capital of France</var>. The three targets are <var>capital</var>, <var>of</var>, and <var>France</var>. The predictor position for <var>France</var> is the position of <var>of</var>, and that position has read <var>The capital of</var> together. The first word, <var>The</var>, is never a target.</div>
-    </div>
-  <p>
+<div class="eq-what">This is the score decoder-only training lowers on plain text.</div>
+<div class="eq-drop" data-equation="line1" id="tfLossEq-line1-drop"><button aria-expanded="false" class="eq-drop-head" type="button"><div class="eq-line eq-active" data-eqline="0" data-equation="line1"><span class="eq-ln">1</span>\(\displaystyle \htmlStyle{color:var(--sym-loss)}{L} = -\frac{1}{\htmlStyle{color:#1f618d}{T}-1}\sum_{t=2}^{\htmlStyle{color:#1f618d}{T}} \log P(x_{t} | x_{&lt;t})\)</div></button><div class="eq-drop-body"><div class="eq-why-part eq-active" data-eqline="0" data-part="intuition">Every target token except the first is scored at the predictor position just before it. That position has read every earlier token, so the context is all the words before the target, not only the word right before it.</div><div class="eq-why-part eq-active" data-eqline="0" data-part="mathematics">\(\htmlStyle{color:var(--sym-loss)}{L}\) is the loss for the sequence. \(x_{t}\) is the true token at position \(t\), and \(x_{&lt;t}\) means every token before position \(t\). \(P(x_{t} | x_{&lt;t})\) is the probability the model gives that true token after reading only the earlier tokens, which the causal mask enforces. The log and minus sign turn that probability into a cost. The cost is small when the true token was likely and large when it was not. It is the same cost for one guess as in the masked-token score. The sum starts at target position \(t\) equals 2 because the first token has no predictor before it and is never a target. \(\htmlStyle{color:#1f618d}{T}\) is the number of tokens in the sequence, so there are \(\htmlStyle{color:#1f618d}{T}-1\) target tokens. Dividing by \(\htmlStyle{color:#1f618d}{T}-1\) averages over exactly those targets. Read as one line, \(\htmlStyle{color:var(--sym-loss)}{L}\) equals minus one over \(\htmlStyle{color:#1f618d}{T}-1\) times the sum over target positions from 2 to \(\htmlStyle{color:#1f618d}{T}\) of the log probability of the target token given the tokens before it.</div><div class="eq-why-part eq-active" data-eqline="0" data-part="example">Take the sentence <var>The capital of France</var>. The three targets are <var>capital</var>, <var>of</var>, and <var>France</var>. The predictor position for <var>France</var> is the position of <var>of</var>, and that position has read <var>The capital of</var> together. The first word, <var>The</var>, is never a target.</div></div></div>
+</div>
+<p>
     Four steps walk through the three rows below. The steps point at the words each predictor may see, the hidden later words, and the orange target in each row.
   </p>
 <div class="demo" id="trainWalk">
-    <div class="step-controls">
-      <button type="button" class="play-btn" id="twPrev">Prev</button>
-      <div class="step-dots" id="twDots">
-        <button type="button" class="step-dot" aria-label="Step 1, the top row predictor and target">1 <span class="dot-word">Seen</span></button>
-        <button type="button" class="step-dot" aria-label="Step 2, the hidden later words">2 <span class="dot-word">Hidden</span></button>
-        <button type="button" class="step-dot" aria-label="Step 3, the orange target in each row">3 <span class="dot-word">Target</span></button>
-        <button type="button" class="step-dot" aria-label="Step 4, three targets scored in one pass">4 <span class="dot-word">All rows</span></button>
-      </div>
-      <button type="button" class="play-btn" id="twNext">Next</button>
-    </div>
+<div class="step-controls">
+<button class="play-btn" id="twPrev" type="button">Prev</button>
+<div class="step-dots" id="twDots">
+<button aria-label="Step 1, the top row predictor and target" class="step-dot" type="button">1 <span class="dot-word">Seen</span></button>
+<button aria-label="Step 2, the hidden later words" class="step-dot" type="button">2 <span class="dot-word">Hidden</span></button>
+<button aria-label="Step 3, the orange target in each row" class="step-dot" type="button">3 <span class="dot-word">Target</span></button>
+<button aria-label="Step 4, three targets scored in one pass" class="step-dot" type="button">4 <span class="dot-word">All rows</span></button>
+</div>
+<button class="play-btn" id="twNext" type="button">Next</button>
+</div>
 <figure class="figure mtd-fig" id="fig-in-three-positions"><!-- @include figures/04-fig-4.svg --></figure>
-    <p class="step-outcome" id="twOutcome" role="status" aria-live="polite">In the top row, the predictor has read only The and the orange target is capital. The bracket in each lower row spans every word that predictor has read.</p>
-    <p class="caption"><span class="fignum">Figure 5.</span> Orange marks the target in each row, and gray dashed words stay hidden.</p>
-  </div>
+<p aria-live="polite" class="step-outcome" id="twOutcome" role="status">In the top row, the predictor has read only The and the orange target is capital. The bracket in each lower row spans every word that predictor has read.</p>
+<p class="caption"><span class="fignum">Figure 5.</span> Orange marks the target in each row, and gray dashed words stay hidden.</p>
+</div>
 <p><a class="xref" href="#trainWalk">Figure 5</a> is one sentence seen from three predictor positions at once, which is why training is efficient: a single pass through the stack scores every target together, instead of running the model once per word.</p>
-  <script><!-- @include scripts/02-inline.js --></script>
+<script><!-- @include scripts/02-inline.js --></script>
 <h3 id="decoder-code"><span class="secnum">4.2</span> A toy decoder in PyTorch</h3>
-  <p>
+<p>
     MiniGPT is a toy decoder-only model written in Python with PyTorch, a library for tensor operations. A tensor is a grid of numbers. Its shape lists the size of each axis, and an axis is one direction in that grid, such as the batch direction or the sequence direction. A token id is the number that names one vocabulary token. An embedding table turns each token id into a vector, and that table is the token table here. A position table adds a vector for each position, and stacked blocks mix the vectors. The width is how many numbers each vector holds. A final LayerNorm rescales them, and the token table is reused to score every vocabulary word. Those raw scores are the logits.
   </p>
-  <p>
+<p>
     The model piece, training piece, and writing piece run in order as one program. A batch is a group of sequences processed together and is the first axis of each tensor. PyTorch calls one block <code>nn.TransformerEncoderLayer</code> because the same block can serve an encoder. The causal mask makes this stack decoder-only. A <code>True</code> mask entry means that position may not be attended to.
   </p>
 <pre class="cs" data-cs="1-10,11-27"><code class="language-python">import torch
@@ -70,10 +65,10 @@ class MiniGPT(nn.Module):
         self.ln = nn.LayerNorm(
             WIDTH)</code></pre>
 <ol class="cs-notes">
-  <li><span class="cs-n">1</span>The sizes are invented for a toy that stays small. <code>VOCAB</code> is the number of tokens, <code>WIDTH</code> the numbers per vector, <code>HEADS</code> the attention runs, <code>BLOCKS</code> the stacked blocks, and <code>MAX_LEN</code> the longest sequence. Raising <code>VOCAB</code>, <code>WIDTH</code>, <code>BLOCKS</code>, or <code>MAX_LEN</code> gives more room at more cost, and lowering any of those does the reverse. <code>HEADS</code> is different: at fixed <code>WIDTH</code>, more heads split the same width into narrower runs, so each head sees a thinner slice. The head count must divide the width evenly. The feed-forward size is four times the width. Raising that multiplier gives the model more room to fit patterns, at more cost, and lowering it removes both.</li>
-  <li><span class="cs-n">2</span>The import name <code>Stack</code> is short for <code>TransformerEncoder</code>, the stack of blocks. The import name <code>Layer</code> is short for <code>TransformerEncoderLayer</code>, one block. The class <code>MiniGPT</code> builds on <code>nn.Module</code>, the PyTorch base class for models, and <code>super().__init__()</code> runs that base setup first. The method <code>__init__</code> runs once when the model is created, and <code>self</code> stores its parts. The parts are <code>tok</code> the token table, <code>pos</code> the position table, <code>body</code> the block stack, and <code>ln</code> the final LayerNorm, which rescales each vector. <code>nn.Embedding</code> builds a table that turns an id into its vector, and <code>.weight</code> is that table of learned numbers. The setting <code>dropout=0.1</code> is set in the code. During training it randomly zeroes a tenth of the values, which makes the model less reliant on any one value. Raising dropout zeroes more and can slow learning, and lowering it zeroes fewer and holds the model back less. The setting <code>batch_first=True</code> puts the batch axis first in each tensor. The setting <code>norm_first=True</code> is Pre-LN, short for pre layer normalization, so norm runs before each part instead of after it. The feed-forward activation, the curve applied inside the FFN, is ReLU by default, and ReLU zeroes negative values. Other block settings stay at their PyTorch defaults and do not change the architecture idea.</li>
+<li><span class="cs-n">1</span>The sizes are invented for a toy that stays small. <code>VOCAB</code> is the number of tokens, <code>WIDTH</code> the numbers per vector, <code>HEADS</code> the attention runs, <code>BLOCKS</code> the stacked blocks, and <code>MAX_LEN</code> the longest sequence. Raising <code>VOCAB</code>, <code>WIDTH</code>, <code>BLOCKS</code>, or <code>MAX_LEN</code> gives more room at more cost, and lowering any of those does the reverse. <code>HEADS</code> is different: at fixed <code>WIDTH</code>, more heads split the same width into narrower runs, so each head sees a thinner slice. The head count must divide the width evenly. The feed-forward size is four times the width. Raising that multiplier gives the model more room to fit patterns, at more cost, and lowering it removes both.</li>
+<li><span class="cs-n">2</span>The import name <code>Stack</code> is short for <code>TransformerEncoder</code>, the stack of blocks. The import name <code>Layer</code> is short for <code>TransformerEncoderLayer</code>, one block. The class <code>MiniGPT</code> builds on <code>nn.Module</code>, the PyTorch base class for models, and <code>super().__init__()</code> runs that base setup first. The method <code>__init__</code> runs once when the model is created, and <code>self</code> stores its parts. The parts are <code>tok</code> the token table, <code>pos</code> the position table, <code>body</code> the block stack, and <code>ln</code> the final LayerNorm, which rescales each vector. <code>nn.Embedding</code> builds a table that turns an id into its vector, and <code>.weight</code> is that table of learned numbers. The setting <code>dropout=0.1</code> is set in the code. During training it randomly zeroes a tenth of the values, which makes the model less reliant on any one value. Raising dropout zeroes more and can slow learning, and lowering it zeroes fewer and holds the model back less. The setting <code>batch_first=True</code> puts the batch axis first in each tensor. The setting <code>norm_first=True</code> is Pre-LN, short for pre layer normalization, so norm runs before each part instead of after it. The feed-forward activation, the curve applied inside the FFN, is ReLU by default, and ReLU zeroes negative values. Other block settings stay at their PyTorch defaults and do not change the architecture idea.</li>
 </ol>
-  <p>The forward piece below runs the stack on one batch of token ids. It adds position vectors, builds the causal mask, and scores every vocabulary word at every position.</p>
+<p>The forward piece below runs the stack on one batch of token ids. It adds position vectors, builds the causal mask, and scores every vocabulary word at every position.</p>
 <pre class="cs" data-cs="1-16"><code class="language-python">    def forward(self, idx):
         t = idx.size(1)
         assert t &lt;= MAX_LEN
@@ -91,12 +86,12 @@ class MiniGPT(nn.Module):
         table = self.tok.weight.T
         return x @ table</code></pre>
 <ol class="cs-notes">
-  <li><span class="cs-n">3</span>The method <code>forward</code> runs when the model is called, as in <code>model(ids)</code>. The input <code>idx</code> is a grid of token ids with shape batch by <code>t</code>, where <code>t</code> is the sequence length. The call <code>idx.size(1)</code> reads the length axis, and <code>assert</code> stops the program if the sequence is longer than the position table. The token vectors <code>x</code> have shape batch by <code>t</code> by <code>WIDTH</code>. The slice <code>self.pos.weight[:t]</code> takes the first <code>t</code> position vectors, with shape <code>t</code> by <code>WIDTH</code>, and adding them lines each position vector up with every batch row. The call <code>torch.ones</code> makes a grid filled with the value one. The mask has shape <code>t</code> by <code>t</code>. Its entries are true-or-false values, which <code>dtype=torch.bool</code> requests, and <code>device=idx.device</code> builds it on the same hardware, the CPU, the main processor, or the graphics card, as <code>idx</code>. The call <code>torch.triu</code> keeps the entries above the diagonal, exactly the future positions the mask hides. The symbol <code>.T</code> turns the token table sideways, and <code>@</code> multiplies matrices. The result has shape batch by <code>t</code> by <code>VOCAB</code>, one logit per vocabulary word at every position.</li>
+<li><span class="cs-n">3</span>The method <code>forward</code> runs when the model is called, as in <code>model(ids)</code>. The input <code>idx</code> is a grid of token ids with shape batch by <code>t</code>, where <code>t</code> is the sequence length. The call <code>idx.size(1)</code> reads the length axis, and <code>assert</code> stops the program if the sequence is longer than the position table. The token vectors <code>x</code> have shape batch by <code>t</code> by <code>WIDTH</code>. The slice <code>self.pos.weight[:t]</code> takes the first <code>t</code> position vectors, with shape <code>t</code> by <code>WIDTH</code>, and adding them lines each position vector up with every batch row. The call <code>torch.ones</code> makes a grid filled with the value one. The mask has shape <code>t</code> by <code>t</code>. Its entries are true-or-false values, which <code>dtype=torch.bool</code> requests, and <code>device=idx.device</code> builds it on the same hardware, the CPU, the main processor, or the graphics card, as <code>idx</code>. The call <code>torch.triu</code> keeps the entries above the diagonal, exactly the future positions the mask hides. The symbol <code>.T</code> turns the token table sideways, and <code>@</code> multiplies matrices. The result has shape batch by <code>t</code> by <code>VOCAB</code>, one logit per vocabulary word at every position.</li>
 </ol>
-  <p>
+<p>
     Reusing the token table as the output layer is <strong>weight tying</strong>: one table does both jobs, so the model carries fewer weights.
   </p>
-  <p>
+<p>
     Training feeds batches of random token ids. Random ids teach nothing about language and only prove the shapes line up, while real training uses tokenized text. An optimizer is the rule that nudges every weight to lower the loss. A gradient says how the loss would change if one weight moved a little. AdamW is the optimizer used here. Its weight decay shrinks weights separately from the gradient step. Larger batches give steadier averages at more cost. Smaller batches step more often on noisier averages.
   </p>
 <pre class="cs" data-cs="1-12,13-20,21-23"><code class="language-python">import torch
@@ -123,25 +118,22 @@ for ids in batches:
     loss.backward()
     opt.step()</code></pre>
 <ol class="cs-notes">
-  <li><span class="cs-n">1</span>The name <code>F</code> is short for <code>torch.nn.functional</code>, the module of plain functions. The name <code>opt</code> holds the AdamW optimizer. In the batch list, <code>_</code> is a throwaway loop name because the loop count itself is not used. The call <code>model.train()</code> turns dropout on. The call <code>model.parameters()</code> hands the optimizer every learned weight. The setting <code>lr=3e-4</code> is the learning rate, how large each nudge is. It is a chosen toy value. A larger learning rate learns faster and risks overshooting, and a smaller one learns slower and steadier. The setting <code>weight_decay=0.01</code> is written in the code. Each step, AdamW shrinks every weight toward zero by an amount scaled by the learning rate times the weight decay. Raising weight decay shrinks harder, and lowering it shrinks less. The call <code>torch.randint</code> makes four batches of 8 sequences with 32 tokens each, so each batch of ids has shape 8 by 32.</li>
-  <li><span class="cs-n">2</span>The model returns logits with shape batch by 32 by <code>VOCAB</code>. The slice <code>logits[:, :-1]</code> keeps the predictor positions, all but the last. The slice <code>ids[:, 1:]</code> keeps the target one step later, all but the first, so the first token is never a target. The name <code>pred</code> holds predictor logits and <code>target</code> holds true next ids. The call <code>reshape(-1, VOCAB)</code> flattens predictor rows into one long list, and <code>-1</code> means PyTorch works out that axis size from the total count. The other <code>reshape</code> flattens targets to match. That function takes raw logits, not probabilities, and averages the cost over all rows by default.</li>
-  <li><span class="cs-n">3</span>The call <code>opt.zero_grad()</code> clears old gradients. The call <code>loss.backward()</code> computes new gradients from the loss. The call <code>opt.step()</code> applies the nudge to every weight.</li>
+<li><span class="cs-n">1</span>The name <code>F</code> is short for <code>torch.nn.functional</code>, the module of plain functions. The name <code>opt</code> holds the AdamW optimizer. In the batch list, <code>_</code> is a throwaway loop name because the loop count itself is not used. The call <code>model.train()</code> turns dropout on. The call <code>model.parameters()</code> hands the optimizer every learned weight. The setting <code>lr=3e-4</code> is the learning rate, how large each nudge is. It is a chosen toy value. A larger learning rate learns faster and risks overshooting, and a smaller one learns slower and steadier. The setting <code>weight_decay=0.01</code> is written in the code. Each step, AdamW shrinks every weight toward zero by an amount scaled by the learning rate times the weight decay. Raising weight decay shrinks harder, and lowering it shrinks less. The call <code>torch.randint</code> makes four batches of 8 sequences with 32 tokens each, so each batch of ids has shape 8 by 32.</li>
+<li><span class="cs-n">2</span>The model returns logits with shape batch by 32 by <code>VOCAB</code>. The slice <code>logits[:, :-1]</code> keeps the predictor positions, all but the last. The slice <code>ids[:, 1:]</code> keeps the target one step later, all but the first, so the first token is never a target. The name <code>pred</code> holds predictor logits and <code>target</code> holds true next ids. The call <code>reshape(-1, VOCAB)</code> flattens predictor rows into one long list, and <code>-1</code> means PyTorch works out that axis size from the total count. The other <code>reshape</code> flattens targets to match. That function takes raw logits, not probabilities, and averages the cost over all rows by default.</li>
+<li><span class="cs-n">3</span>The call <code>opt.zero_grad()</code> clears old gradients. The call <code>loss.backward()</code> computes new gradients from the loss. The call <code>opt.step()</code> applies the nudge to every weight.</li>
 </ol>
 <h3 id="decoder-writing"><span class="secnum">4.3</span> Writing one token at a time</h3>
-  <p>
+<p>
     To write, the model reads a prompt, the starting text, and scores the next token. Always taking the most likely token is <strong>greedy</strong> choice. Drawing one at random in proportion to its probability is <strong>sampling</strong>. Sampling gives varied text, at the risk of wandering.
   </p>
-  <p>
-    <strong>Temperature</strong>, written <var>\(\tau\)</var> and read as tau, is the setting that reshapes the probabilities before sampling. The card below shows the rule it follows.
+<p>
+<strong>Temperature</strong>, written <var>\(\tau\)</var> and read as tau, is the setting that reshapes the probabilities before sampling. The card below shows the rule it follows.
   </p>
 <div class="eq-card" id="tempEq">
-      <div class="eq-what">Temperature controls how surprising sampled text is.</div>
-      <div class="eq-line eq-active" data-eqline="0"><span class="eq-ln">1</span>\(\displaystyle \htmlStyle{color:var(--sym-prob)}{p} = \operatorname{softmax}\left(\frac{\htmlStyle{color:var(--sym-logit)}{z}}{\htmlStyle{color:var(--sym-temp)}{\tau}}\right)\)</div>
-        <div class="eq-why-part eq-active" data-eqline="0" data-part="intuition">Dividing by a small temperature makes the leading token stand further ahead, so sampling almost always picks it. Dividing by a large temperature pulls every token closer together, so sampling picks more evenly.</div>
-        <div class="eq-why-part eq-active" data-eqline="0" data-part="mathematics">\(\htmlStyle{color:var(--sym-logit)}{z}\) is the whole list of logits, one raw score for every vocabulary word at the last position. \(\htmlStyle{color:var(--sym-temp)}{\tau}\) is the temperature, one positive number shared by every word. Dividing the whole list by \(\htmlStyle{color:var(--sym-temp)}{\tau}\) divides every entry. Softmax then raises <var>e</var>, the constant about 2.718 that exponential growth uses, to each divided logit. Raising e to a number makes bigger inputs grow much faster than smaller ones, so the largest logit gets the largest weight. Softmax divides each weight by the sum of all the weights. That gives the probability list \(\htmlStyle{color:var(--sym-prob)}{p}\). Its entry for word \(i\) is the probability of that word, and the entries add to one. Because every logit is divided by the same positive number, their order never changes. Only the gaps grow or shrink. Read as one line, \(\htmlStyle{color:var(--sym-prob)}{p}\) equals Softmax of \(\htmlStyle{color:var(--sym-logit)}{z}\) divided by \(\htmlStyle{color:var(--sym-temp)}{\tau}\).</div>
-        <div class="eq-why-part eq-active" data-eqline="0" data-part="example">Take the prompt <var>The capital of</var>, where <var>France</var> leads the candidates. A low temperature makes <var>France</var> nearly certain on the next draw. A high temperature gives <var>Germany</var> and <var>Italy</var> a real chance. That chance is how sampled text surprises, for better and worse.</div>
-    </div>
-  <p>
+<div class="eq-what">Temperature controls how surprising sampled text is.</div>
+<div class="eq-drop" data-equation="line1" id="tempEq-line1-drop"><button aria-expanded="false" class="eq-drop-head" type="button"><div class="eq-line eq-active" data-eqline="0" data-equation="line1"><span class="eq-ln">1</span>\(\displaystyle \htmlStyle{color:var(--sym-prob)}{p} = \operatorname{softmax}\left(\frac{\htmlStyle{color:var(--sym-logit)}{z}}{\htmlStyle{color:var(--sym-temp)}{\tau}}\right)\)</div></button><div class="eq-drop-body"><div class="eq-why-part eq-active" data-eqline="0" data-part="intuition">Dividing by a small temperature makes the leading token stand further ahead, so sampling almost always picks it. Dividing by a large temperature pulls every token closer together, so sampling picks more evenly.</div><div class="eq-why-part eq-active" data-eqline="0" data-part="mathematics">\(\htmlStyle{color:var(--sym-logit)}{z}\) is the whole list of logits, one raw score for every vocabulary word at the last position. \(\htmlStyle{color:var(--sym-temp)}{\tau}\) is the temperature, one positive number shared by every word. Dividing the whole list by \(\htmlStyle{color:var(--sym-temp)}{\tau}\) divides every entry. Softmax then raises <var>e</var>, the constant about 2.718 that exponential growth uses, to each divided logit. Raising e to a number makes bigger inputs grow much faster than smaller ones, so the largest logit gets the largest weight. Softmax divides each weight by the sum of all the weights. That gives the probability list \(\htmlStyle{color:var(--sym-prob)}{p}\). Its entry for word \(i\) is the probability of that word, and the entries add to one. Because every logit is divided by the same positive number, their order never changes. Only the gaps grow or shrink. Read as one line, \(\htmlStyle{color:var(--sym-prob)}{p}\) equals Softmax of \(\htmlStyle{color:var(--sym-logit)}{z}\) divided by \(\htmlStyle{color:var(--sym-temp)}{\tau}\).</div><div class="eq-why-part eq-active" data-eqline="0" data-part="example">Take the prompt <var>The capital of</var>, where <var>France</var> leads the candidates. A low temperature makes <var>France</var> nearly certain on the next draw. A high temperature gives <var>Germany</var> and <var>Italy</var> a real chance. That chance is how sampled text surprises, for better and worse.</div></div></div>
+</div>
+<p>
     The writing code samples each new token by these probabilities and appends it before scoring again. It calls <code>model.eval()</code> to turn dropout off while writing. It restores training mode afterwards if the model was training, even if writing fails partway, so training afterwards still drops values as training expects. The line <code>@torch.no_grad()</code> sits above the function and changes how it runs. It says no gradients are needed, because writing changes no weights.
   </p>
 <pre class="cs" data-cs="1-13,14-21,22-25"><code class="language-python">import torch
@@ -151,9 +143,9 @@ def generate(model, ids, n_new,
              tau=1.0,
              max_len=MAX_LEN):
     assert ids.dim() == 2
-    assert tau > 0
-    assert n_new >= 0
-    assert 1 <= max_len <= MAX_LEN
+    assert tau &gt; 0
+    assert n_new &gt;= 0
+    assert 1 &lt;= max_len &lt;= MAX_LEN
     was_training = model.training
     model.eval()
     try:
@@ -170,15 +162,15 @@ def generate(model, ids, n_new,
             model.train()
     return ids</code></pre>
 <ol class="cs-notes">
-  <li><span class="cs-n">1</span>The input <code>ids</code> must be a two-axis grid, batch by sequence, and the first assert checks that shape. The argument <code>n_new</code> says how many tokens to write. Zero writes nothing, and the assert rejects a negative count. The argument <code>tau</code> is the temperature, and its assert rejects zero or negative values because the card divides by it. The argument <code>max_len</code> is the window length. Its assert keeps it at least 1 and at most <code>MAX_LEN</code>, so the window is never empty and never outgrows the position table. The call <code>model.eval()</code> turns dropout off for writing, and <code>was_training</code> remembers the old mode.</li>
-  <li><span class="cs-n">2</span>The throwaway loop name <code>_</code> counts writing steps without being used. <code>ctx</code> is the context window, the most recent tokens kept by the slice <code>ids[:, -max_len:]</code>, so older tokens fall out of the window. The slice <code>[:, -1]</code> keeps only the last position, whose logits choose the next token. Temperature divides those logits, and Softmax makes probabilities. The argument <code>dim=-1</code> means Softmax runs over the last axis, the vocabulary axis. The argument <code>dim=1</code> in <code>torch.cat</code> means the drawn token joins along the sequence axis.</li>
-  <li><span class="cs-n">3</span><code>nxt</code> is the newly drawn token. The call <code>multinomial</code> draws one token per row in proportion to its probability. The call <code>torch.cat</code> joins the drawn token to the sequence. The <code>finally</code> part runs whether writing finishes or fails, and it restores training mode if it was on.</li>
+<li><span class="cs-n">1</span>The input <code>ids</code> must be a two-axis grid, batch by sequence, and the first assert checks that shape. The argument <code>n_new</code> says how many tokens to write. Zero writes nothing, and the assert rejects a negative count. The argument <code>tau</code> is the temperature, and its assert rejects zero or negative values because the card divides by it. The argument <code>max_len</code> is the window length. Its assert keeps it at least 1 and at most <code>MAX_LEN</code>, so the window is never empty and never outgrows the position table. The call <code>model.eval()</code> turns dropout off for writing, and <code>was_training</code> remembers the old mode.</li>
+<li><span class="cs-n">2</span>The throwaway loop name <code>_</code> counts writing steps without being used. <code>ctx</code> is the context window, the most recent tokens kept by the slice <code>ids[:, -max_len:]</code>, so older tokens fall out of the window. The slice <code>[:, -1]</code> keeps only the last position, whose logits choose the next token. Temperature divides those logits, and Softmax makes probabilities. The argument <code>dim=-1</code> means Softmax runs over the last axis, the vocabulary axis. The argument <code>dim=1</code> in <code>torch.cat</code> means the drawn token joins along the sequence axis.</li>
+<li><span class="cs-n">3</span><code>nxt</code> is the newly drawn token. The call <code>multinomial</code> draws one token per row in proportion to its probability. The call <code>torch.cat</code> joins the drawn token to the sequence. The <code>finally</code> part runs whether writing finishes or fails, and it restores training mode if it was on.</li>
 </ol>
-  <p>
-    Step through the greedy choice below. The three buttons choose the starting prompt, and each bar shows a word&#8217;s probability. Sampling with the writing code would sometimes add a different word from the same bars.
+<p>
+    Step through the greedy choice below. The three buttons choose the starting prompt, and each bar shows a word’s probability. Sampling with the writing code would sometimes add a different word from the same bars.
   </p>
-  <div class="demo" id="generateStepper">
-    <style>
+<div class="demo" id="generateStepper">
+<style>
       #generateStepper .gs-sentence { font-weight: 600; color: #2c3e50; margin: .4rem 0 .8rem; font-size: 1.05em; }
       #generateStepper .gs-note { font-size: .9em; color: #555; margin: .4rem 0 .8rem; }
       #generateStepper .gs-row { display: flex; align-items: center; gap: .6em; margin: .45rem 0; }
@@ -190,43 +182,41 @@ def generate(model, ids, n_new,
       #generateStepper .gs-done { font-weight: 600; color: #1e8449; margin: .5rem 0 0; text-align: center; }
       @media (prefers-reduced-motion: reduce) { #generateStepper .gs-fill { transition: none; } }
     </style>
-    <p class="gs-sentence" id="gsSentence" aria-live="polite">The capital of</p>
-    <p class="gs-pick-label">Choose a starting prompt</p>
-    <div class="demo-buttons" role="group" aria-label="Choose a starting prompt">
-      <button type="button" data-p="0" class="active" aria-pressed="true">The capital of</button>
-      <button type="button" data-p="1" aria-pressed="false">Plants turn sunlight into</button>
-      <button type="button" data-p="2" aria-pressed="false">The Sahara Desert</button>
-    </div>
-    <p class="gs-note" id="gsNote">Five likeliest words, scored by invented logits. The last bar is every other word together.</p>
-    <div class="gs-bars" id="gsBars" role="img" aria-label="The five likeliest next words by probability, with the rest of the vocabulary holding the remaining probability"></div>
-    <div class="gs-scale" aria-hidden="true"><span>0</span><span>probability</span><span>100%</span></div>
-    <div class="step-controls">
-      <button type="button" class="play-btn" id="gsNext">Add the most likely word</button>
-      <button type="button" class="play-btn" id="gsReset">Reset</button>
-    </div>
-    <p class="gs-done" id="gsDone" role="status" aria-live="polite" hidden></p>
-    <p class="caption" id="gsCaption"><span class="fignum">Figure 6.</span> Each press adds the longest bar&#8217;s word to the sentence.</p>
-  </div>
+<p aria-live="polite" class="gs-sentence" id="gsSentence">The capital of</p>
+<p class="gs-pick-label">Choose a starting prompt</p>
+<div aria-label="Choose a starting prompt" class="demo-buttons" role="group">
+<button aria-pressed="true" class="active" data-p="0" type="button">The capital of</button>
+<button aria-pressed="false" data-p="1" type="button">Plants turn sunlight into</button>
+<button aria-pressed="false" data-p="2" type="button">The Sahara Desert</button>
+</div>
+<p class="gs-note" id="gsNote">Five likeliest words, scored by invented logits. The last bar is every other word together.</p>
+<div aria-label="The five likeliest next words by probability, with the rest of the vocabulary holding the remaining probability" class="gs-bars" id="gsBars" role="img"></div>
+<div aria-hidden="true" class="gs-scale"><span>0</span><span>probability</span><span>100%</span></div>
+<div class="step-controls">
+<button class="play-btn" id="gsNext" type="button">Add the most likely word</button>
+<button class="play-btn" id="gsReset" type="button">Reset</button>
+</div>
+<p aria-live="polite" class="gs-done" hidden="" id="gsDone" role="status"></p>
+<p class="caption" id="gsCaption"><span class="fignum">Figure 6.</span> Each press adds the longest bar’s word to the sentence.</p>
+</div>
 <p><a class="xref" href="#generateStepper">Figure 6</a> shows the sentence growing one word at a time, with the bars refreshed after each addition. The greedy choice is predictable, which is also its weakness: it can repeat itself, because the same context always leads to the same next word.</p>
 <h3 id="decoder-sampling-cache"><span class="secnum">4.4</span> Sampling choices and reusing keys and values</h3>
-  <p>Sampling draws from the probability list. Three settings first restrict which words may be drawn, and the kept probabilities are then rescaled to add to one. This page only names what each setting does and when it helps. The <a href="sampling.html">Sampling the Next Token</a> page teaches the settings with a tool.</p>
-  <div class="cache-rows" role="img" aria-label="Three sampling restrictions. Top-k keeps a fixed count of likeliest words. Top-p keeps likeliest words until their probabilities reach a chosen total. Min-p keeps words whose probability reaches a chosen fraction of the top probability.">
-    <div class="cache-row"><strong>Top-k</strong><span>Keeps a fixed count of the likeliest words. A larger count lets more words in. A count of one is the greedy choice. It helps when a hard cap on choices is wanted.</span></div>
-    <div class="cache-row"><strong>Top-p</strong><span>Keeps likeliest words until their probabilities reach a chosen total. A total near one keeps nearly every word. A smaller total keeps only the likeliest few. It helps when the candidate set should grow and shrink with confidence.</span></div>
-    <div class="cache-row"><strong>Min-p</strong><span>Keeps every word whose probability reaches a chosen fraction of the top probability. A larger fraction keeps fewer words. A fraction near zero keeps nearly every word. It helps when weak words should drop out relative to a strong leader.</span></div>
-  </div>
-  <p>Writing has a second cost. At every step, attention compares the new token with every earlier token, so the comparison work grows with the number of earlier tokens. Without help, the keys and values of earlier tokens are also recomputed at every step. An <strong>attention head</strong> is one parallel attention run. Its <strong>query head</strong> makes queries, its <strong>key head</strong> makes keys, and its <strong>value head</strong> makes values. The <strong>key-value cache</strong>, or KV cache, stores earlier keys and values so each step reuses them and only the new token needs new ones. Reuse is exact while token positions stay fixed, because an earlier token&#8217;s keys and values do not change when a new token is appended. The stored size grows with layers, heads, sequence length, and numbers per head, so a long sequence can make the cache the memory limit. <strong>Memory traffic</strong> is the data moved between memory and the processor, and reuse cuts both recomputation and repeated loading.</p>
-  <figure class="diagram" id="fig-kv-cache">
-  <div class="cache-rows" role="img" aria-label="Key-value cache choices. Without a cache, earlier keys and values are recomputed at every writing step. With a cache, stored keys and values are reused and only the new token needs new keys and values. Grouped-query attention shares one key head and one value head across a group of query heads. Multi-query attention shares one key head and one value head across all query heads.">
-    <div class="cache-row"><strong>No cache</strong><span>Recompute keys and values for every earlier token at each step.</span></div>
-    <div class="cache-row"><strong>Key-value cache</strong><span>Store earlier keys and values and reuse them. Only the new token needs new keys and values.</span></div>
-    <div class="cache-row"><strong>Grouped-query attention</strong><span>Each group of query heads shares one key head and one value head, so fewer copies are stored and loaded, with a possible quality cost.</span></div>
-    <div class="cache-row"><strong>Multi-query attention</strong><span>All query heads share one key head and one value head, so the fewest copies are stored and loaded, with a possible quality cost.</span></div>
-  </div>
-  <figcaption class="caption"><span class="fignum">Figure 7.</span> The cache reuses stored keys and values. Sharing key and value heads stores fewer copies.</figcaption>
-  </figure>
-  <p>The writing code keeps only the most recent <code>max_len</code> tokens. That fixed-size recent window is a <strong>sliding window</strong>. Once it slides, token positions change, so a cache built before the slide no longer matches. The <a href="kv-cache.html">KV Cache</a> page teaches the storage in full, and the <a href="grouped-query-attention.html">Grouped-Query Attention</a> page teaches head sharing.</p>
-
-  <script><!-- @include scripts/03-inline.js --></script>
-  <hr>
-
+<p>Sampling draws from the probability list. Three settings first restrict which words may be drawn, and the kept probabilities are then rescaled to add to one. This page only names what each setting does and when it helps. The <a href="sampling.html">Sampling the Next Token</a> page teaches the settings with a tool.</p>
+<div aria-label="Three sampling restrictions. Top-k keeps a fixed count of likeliest words. Top-p keeps likeliest words until their probabilities reach a chosen total. Min-p keeps words whose probability reaches a chosen fraction of the top probability." class="cache-rows" role="img">
+<div class="cache-row"><strong>Top-k</strong><span>Keeps a fixed count of the likeliest words. A larger count lets more words in. A count of one is the greedy choice. It helps when a hard cap on choices is wanted.</span></div>
+<div class="cache-row"><strong>Top-p</strong><span>Keeps likeliest words until their probabilities reach a chosen total. A total near one keeps nearly every word. A smaller total keeps only the likeliest few. It helps when the candidate set should grow and shrink with confidence.</span></div>
+<div class="cache-row"><strong>Min-p</strong><span>Keeps every word whose probability reaches a chosen fraction of the top probability. A larger fraction keeps fewer words. A fraction near zero keeps nearly every word. It helps when weak words should drop out relative to a strong leader.</span></div>
+</div>
+<p>Writing has a second cost. At every step, attention compares the new token with every earlier token, so the comparison work grows with the number of earlier tokens. Without help, the keys and values of earlier tokens are also recomputed at every step. An <strong>attention head</strong> is one parallel attention run. Its <strong>query head</strong> makes queries, its <strong>key head</strong> makes keys, and its <strong>value head</strong> makes values. The <strong>key-value cache</strong>, or KV cache, stores earlier keys and values so each step reuses them and only the new token needs new ones. Reuse is exact while token positions stay fixed, because an earlier token’s keys and values do not change when a new token is appended. The stored size grows with layers, heads, sequence length, and numbers per head, so a long sequence can make the cache the memory limit. <strong>Memory traffic</strong> is the data moved between memory and the processor, and reuse cuts both recomputation and repeated loading.</p>
+<figure class="diagram" id="fig-kv-cache">
+<div aria-label="Key-value cache choices. Without a cache, earlier keys and values are recomputed at every writing step. With a cache, stored keys and values are reused and only the new token needs new keys and values. Grouped-query attention shares one key head and one value head across a group of query heads. Multi-query attention shares one key head and one value head across all query heads." class="cache-rows" role="img">
+<div class="cache-row"><strong>No cache</strong><span>Recompute keys and values for every earlier token at each step.</span></div>
+<div class="cache-row"><strong>Key-value cache</strong><span>Store earlier keys and values and reuse them. Only the new token needs new keys and values.</span></div>
+<div class="cache-row"><strong>Grouped-query attention</strong><span>Each group of query heads shares one key head and one value head, so fewer copies are stored and loaded, with a possible quality cost.</span></div>
+<div class="cache-row"><strong>Multi-query attention</strong><span>All query heads share one key head and one value head, so the fewest copies are stored and loaded, with a possible quality cost.</span></div>
+</div>
+<figcaption class="caption"><span class="fignum">Figure 7.</span> The cache reuses stored keys and values. Sharing key and value heads stores fewer copies.</figcaption>
+</figure>
+<p>The writing code keeps only the most recent <code>max_len</code> tokens. That fixed-size recent window is a <strong>sliding window</strong>. Once it slides, token positions change, so a cache built before the slide no longer matches. The <a href="kv-cache.html">KV Cache</a> page teaches the storage in full, and the <a href="grouped-query-attention.html">Grouped-Query Attention</a> page teaches head sharing.</p>
+<script><!-- @include scripts/03-inline.js --></script>
+<hr/>

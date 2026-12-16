@@ -1,36 +1,25 @@
 <h2 id="mgda-when"><span class="secnum">7</span> When MGDA runs and what it costs</h2>
-<nav class="prereq-sec" aria-label="Builds on">
-  <p>Builds on the <a href="mlp.html#backward">backward pass</a> (Multilayer Perceptrons, <a href="mlp.html#backward">Section 4.1</a>)</p>
+<nav aria-label="Builds on" class="prereq-sec">
+<p>Builds on the <a href="mlp.html#backward">backward pass</a> (Multilayer Perceptrons, <a href="mlp.html#backward">Section 4.1</a>)</p>
 </nav>
-
-    <ul>
-      <li>MGDA solves the weights afresh on every batch from its mean losses and keeps no state, so they can change from batch to batch.</li>
-      <li>Only the gradients on the shared weights enter <var>G</var> (MGDA-UB in <a href="#mgda-ub">Section 7.1</a> uses <var>Z</var>). <var>G</var> is only <var>K</var> by <var>K</var>, so the solve takes negligible time. Memory goes to the <var>K</var> by <var>P</var> task-gradient matrix, where <var>P</var>, the shared-weight count, is often in the millions.</li>
-      <li>In the official code each head's gradient is multiplied by its task weight; the pseudocode leaves it unscaled (<a href="multitask-training-loop.html#task-gradients">how each head's gradient is scaled</a>).</li>
-      <li>In the official code each step needs one extra forward and one extra backward pass per task (<a href="#fig-mg-passes">Figure 8</a>).</li>
-    </ul>
-
+<ul>
+<li>MGDA solves the weights afresh on every batch from its mean losses and keeps no state, so they can change from batch to batch.</li>
+<li>Only the gradients on the shared weights enter <var>G</var> (MGDA-UB in <a href="#mgda-ub">Section 7.1</a> uses <var>Z</var>). <var>G</var> is only <var>K</var> by <var>K</var>, so the solve takes negligible time. Memory goes to the <var>K</var> by <var>P</var> task-gradient matrix, where <var>P</var>, the shared-weight count, is often in the millions.</li>
+<li>In the official code each head's gradient is multiplied by its task weight; the pseudocode leaves it unscaled (<a href="multitask-training-loop.html#task-gradients">how each head's gradient is scaled</a>).</li>
+<li>In the official code each step needs one extra forward and one extra backward pass per task (<a href="#fig-mg-passes">Figure 8</a>).</li>
+</ul>
 <h3 id="mgda-ub"><span class="secnum">7.1</span> MGDA-UB, gradients at the representation</h3>
-
-    <p>MGDA-UB (UB for upper bound) takes each task's gradient at <var>Z</var> (<a href="#fig-mg-map">Figure 1</a>) instead of at <var>θ<sub>sh</sub></var>.</p>
-    <p>On NYUv2 with a shared encoder output <var>Z</var>, plain MGDA runs the encoder backward once per task to get each <var>g<sub>i</sub></var> (<a href="#fig-mg-passes">Figure 8</a>); MGDA-UB needs one <a href="backpropagation.html#vjp">backward pass</a> through each head, none through the encoder, and then one encoder pass for the chosen blend.</p>
-
-    <div class="eq-card" id="mgEqUB">
-        <div class="eq-what">MGDA-UB solves on gradients taken at the shared representation instead of the shared weights, which is cheap; the bound ties that blend to the real one but does not guarantee a safe step. &#8711; means gradient, so &#8711;<sub><var>θ</var>sh</sub> <var>L<sub>i</sub></var> is <var>g<sub>i</sub></var>.</div>
-        <div class="eq-line eq-active" data-eqline="0">&#8214;&#931;<sub>i</sub> <span class="eqt" style="color:#7d6608">w<sub>i</sub></span> &#8711;<sub>&#952;sh</sub> L<sub>i</sub>&#8214;<sup>2</sup></div>
-        <div class="eq-why eq-active" data-eqline="0">This is the squared length that MGDA makes small with the Frank-Wolfe solve of <a href="#mgda-loop">Section 6</a>, built from gradients on the shared weights.</div>
-        <div class="eq-line eq-active" data-eqline="1">&#8804; &#8214;<span class="frac"><span class="top">&#8706;Z</span><span class="bot">&#8706;&#952;<sub>sh</sub></span></span>&#8214;<sup>2</sup></div>
-        <div class="eq-why eq-active" data-eqline="1">The fraction is the Jacobian of <var>Z</var>, the matrix of how each entry of <var>Z</var> changes with each shared weight. On a matrix the double bars mean its norm, the most it can stretch the length of any vector it multiplies. It does not depend on the weights <var>w<sub>i</sub></var>.</div>
-        <div class="eq-line eq-active" data-eqline="2">&#215; &#8214;&#931;<sub>i</sub> <span class="eqt" style="color:#117a65">w<sub>i</sub></span> &#8711;<sub>Z</sub> L<sub>i</sub>&#8214;<sup>2</sup></div>
-        <div class="eq-why eq-active" data-eqline="2">The same combination at <var>Z</var>. MGDA-UB minimizes this second factor instead of the left side.</div>
-        <div class="eq-why eq-active eq-sum">So MGDA-UB buys a cheap solve, the head-only backward passes of <a href="#fig-mg-passes">Figure 8</a>, and gives up the guarantee.</div>
-    </div>
-    <p>MGDA-UB might still lower every loss or stop at a Pareto-stationary point when the Jacobian of <var>Z</var> has full rank, meaning the weights can move <var>Z</var> in every direction. This does not hold in general, as an illustrative two-weight counterexample shows. Let the gradients at <var>Z</var> be two equal, perpendicular directions and the Jacobian have full rank. The gradients on the shared weights are then <var>g<sub>1</sub></var> and <var>g<sub>2</sub></var>. MGDA-UB sees two equal, perpendicular gradients and splits the weight evenly, which gives a direction against <var>g<sub>1</sub></var>; its dot product with <var>g<sub>1</sub></var> is negative, so a small step against it raises task 1's loss. The closed form of <a href="#blend-by-hand">Section 3.1</a> on <var>g<sub>1</sub></var> and <var>g<sub>2</sub></var> gives exact MGDA&#8217;s weights, and both tasks then score the same.</p>
-
-    <figure class="figure mg-fig" id="fig-mg-passes">
-      <!-- @include figures/08-fig-8.svg -->
-      <figcaption class="caption"><span class="fignum">Figure 8.</span> Passes per step, three tasks. &#9312; repeats the encoder; &#9313; only the heads.</figcaption>
-    </figure>
-
-    <p>MGDA-UB skips most of the backward passes MGDA needs, so it trains faster, and the gap grows with the number of tasks.</p>
-
+<p>MGDA-UB (UB for upper bound) takes each task's gradient at <var>Z</var> (<a href="#fig-mg-map">Figure 1</a>) instead of at <var>θ<sub>sh</sub></var>.</p>
+<p>On NYUv2 with a shared encoder output <var>Z</var>, plain MGDA runs the encoder backward once per task to get each <var>g<sub>i</sub></var> (<a href="#fig-mg-passes">Figure 8</a>); MGDA-UB needs one <a href="backpropagation.html#vjp">backward pass</a> through each head, none through the encoder, and then one encoder pass for the chosen blend.</p>
+<div class="eq-card" id="mgEqUB">
+<div class="eq-what">MGDA-UB solves on gradients taken at the shared representation instead of the shared weights, which is cheap; the bound ties that blend to the real one but does not guarantee a safe step. ∇ means gradient, so ∇<sub><var>θ</var>sh</sub> <var>L<sub>i</sub></var> is <var>g<sub>i</sub></var>.</div>
+<div class="eq-drop" data-equation="line1" id="mgEqUB-line1-drop"><button aria-expanded="false" class="eq-drop-head" type="button"><div class="eq-line eq-active" data-eqline="0" data-equation="line1">‖Σ<sub>i</sub> <span class="eqt" style="color:#7d6608">w<sub>i</sub></span> ∇<sub>θsh</sub> L<sub>i</sub>‖<sup>2</sup></div></button><div class="eq-drop-body"><div class="eq-why eq-active" data-eqline="0">This is the squared length that MGDA makes small with the Frank-Wolfe solve of <a href="#mgda-loop">Section 6</a>, built from gradients on the shared weights.</div><div class="eq-why eq-active eq-sum">So MGDA-UB buys a cheap solve, the head-only backward passes of <a href="#fig-mg-passes">Figure 8</a>, and gives up the guarantee.</div></div></div>
+<div class="eq-drop" data-equation="line2" id="mgEqUB-line2-drop"><button aria-expanded="false" class="eq-drop-head" type="button"><div class="eq-line eq-active" data-eqline="1" data-equation="line2">≤ ‖<span class="frac"><span class="top">∂Z</span><span class="bot">∂θ<sub>sh</sub></span></span>‖<sup>2</sup></div></button><div class="eq-drop-body"><div class="eq-why eq-active" data-eqline="1">The fraction is the Jacobian of <var>Z</var>, the matrix of how each entry of <var>Z</var> changes with each shared weight. On a matrix the double bars mean its norm, the most it can stretch the length of any vector it multiplies. It does not depend on the weights <var>w<sub>i</sub></var>.</div></div></div>
+<div class="eq-drop" data-equation="line3" id="mgEqUB-line3-drop"><button aria-expanded="false" class="eq-drop-head" type="button"><div class="eq-line eq-active" data-eqline="2" data-equation="line3">× ‖Σ<sub>i</sub> <span class="eqt" style="color:#117a65">w<sub>i</sub></span> ∇<sub>Z</sub> L<sub>i</sub>‖<sup>2</sup></div></button><div class="eq-drop-body"><div class="eq-why eq-active" data-eqline="2">The same combination at <var>Z</var>. MGDA-UB minimizes this second factor instead of the left side.</div></div></div>
+</div>
+<p>MGDA-UB might still lower every loss or stop at a Pareto-stationary point when the Jacobian of <var>Z</var> has full rank, meaning the weights can move <var>Z</var> in every direction. This does not hold in general, as an illustrative two-weight counterexample shows. Let the gradients at <var>Z</var> be two equal, perpendicular directions and the Jacobian have full rank. The gradients on the shared weights are then <var>g<sub>1</sub></var> and <var>g<sub>2</sub></var>. MGDA-UB sees two equal, perpendicular gradients and splits the weight evenly, which gives a direction against <var>g<sub>1</sub></var>; its dot product with <var>g<sub>1</sub></var> is negative, so a small step against it raises task 1's loss. The closed form of <a href="#blend-by-hand">Section 3.1</a> on <var>g<sub>1</sub></var> and <var>g<sub>2</sub></var> gives exact MGDA’s weights, and both tasks then score the same.</p>
+<figure class="figure mg-fig" id="fig-mg-passes">
+<!-- @include figures/08-fig-8.svg -->
+<figcaption class="caption"><span class="fignum">Figure 8.</span> Passes per step, three tasks. ① repeats the encoder; ② only the heads.</figcaption>
+</figure>
+<p>MGDA-UB skips most of the backward passes MGDA needs, so it trains faster, and the gap grows with the number of tasks.</p>

@@ -1,10 +1,10 @@
 <h2 id="training-loop"><span class="secnum">11</span> CAGrad in a PyTorch training step</h2>
-<nav class="prereq-sec" aria-label="Builds on">
-  <p>Builds on <a href="multitask-training-loop.html#task-gradients">per-task gradients in one step</a> (Gradient Balancing Inside the Training Loop, <a href="multitask-training-loop.html#task-gradients">Section 3</a>), <a href="optimizers.html#gd-and-sgd">SGD and mini-batches</a> (SGD, Momentum and Nesterov, <a href="optimizers.html#gd-and-sgd">Section 1</a>) and <a href="adaptive-optimizers.html#adam">Adam</a> (Adaptive Optimizers: AdaGrad, RMSProp and Adam, <a href="adaptive-optimizers.html#adam">Section 4</a>)</p>
+<nav aria-label="Builds on" class="prereq-sec">
+<p>Builds on <a href="multitask-training-loop.html#task-gradients">per-task gradients in one step</a> (Gradient Balancing Inside the Training Loop, <a href="multitask-training-loop.html#task-gradients">Section 3</a>), <a href="optimizers.html#gd-and-sgd">SGD and mini-batches</a> (SGD, Momentum and Nesterov, <a href="optimizers.html#gd-and-sgd">Section 1</a>) and <a href="adaptive-optimizers.html#adam">Adam</a> (Adaptive Optimizers: AdaGrad, RMSProp and Adam, <a href="adaptive-optimizers.html#adam">Section 4</a>)</p>
 </nav>
-    <figure class="t1f-wrap" id="fig-loop"><!-- @include figures/10-fig-10.svg --><figcaption class="t1f-cap"><span class="fignum">Figure 10.</span> CAGrad acts after the backward pass, before clipping and the optimizer step.</figcaption></figure>
-    <p>The listing stacks the task gradients into <var>\(G\)</var> (<a href="multitask-training-loop.html#task-gradients">Section 3 of Gradient Balancing Inside the Training Loop</a> shows how each is computed), calls <code>solve_weights</code> (<a href="#the-dual">Section 4</a>), and writes <var>\(d^{*}\)</var> into the <code>.grad</code> of <code>body</code>, the shared backbone&#8217;s parameters. <code>heads</code>, each task&#8217;s output layers, get the average loss&#8217;s gradient.</p>
-    <pre class="cs" data-cs="7-9,11-17,22-23,24-26,27-32,33-38"><code class="language-python">import torch
+<figure class="t1f-wrap" id="fig-loop"><!-- @include figures/10-fig-10.svg --><figcaption class="t1f-cap"><span class="fignum">Figure 10.</span> CAGrad acts after the backward pass, before clipping and the optimizer step.</figcaption></figure>
+<p>The listing stacks the task gradients into <var>\(G\)</var> (<a href="multitask-training-loop.html#task-gradients">Section 3 of Gradient Balancing Inside the Training Loop</a> shows how each is computed), calls <code>solve_weights</code> (<a href="#the-dual">Section 4</a>), and writes <var>\(d^{*}\)</var> into the <code>.grad</code> of <code>body</code>, the shared backbone’s parameters. <code>heads</code>, each task’s output layers, get the average loss’s gradient.</p>
+<pre class="cs" data-cs="7-9,11-17,22-23,24-26,27-32,33-38"><code class="language-python">import torch
 from torch.nn.utils import clip_grad_norm_
 
 c = RADIUS  # the ball radius, kept below the full step
@@ -43,20 +43,18 @@ def cagrad(losses, parts, opt):
     clip_grad_norm_(body + heads, max_norm=CLIP_CAP)
     opt.step()</code></pre>
 <ol class="cs-notes">
-  <li><span class="cs-n">1</span>One task&#8217;s body gradient <var>\(g_{i}\)</var>, line 1 of the objective in <a href="#four-choices">Section 3</a>, as one row of <var>\(G\)</var>.</li>
-  <li><span class="cs-n">2</span>Writes a flat vector into the <code>.grad</code> of <code>body</code>, which box 5 of <a href="#fig-loop">Figure 10</a> reads.</li>
-  <li><span class="cs-n">3</span>One backward pass per task, box 2 of <a href="#fig-loop">Figure 10</a>, stacked into <var>\(G\)</var>.</li>
-  <li><span class="cs-n">4</span><code>GG</code> and <var>\(w^{*}\)</var>, the solver of <a href="#the-dual">Section 4</a>.</li>
-  <li><span class="cs-n">5</span><var>\(d^{*}\)</var>, the update of <a href="#the-update">Section 5</a>.</li>
-  <li><span class="cs-n">6</span><var>\(d^{*}\)</var> to the body, the average loss&#8217;s gradient to the heads, clip, step (<a href="#fig-loop">Figure 10</a>).</li>
+<li><span class="cs-n">1</span>One task’s body gradient <var>\(g_{i}\)</var>, line 1 of the objective in <a href="#four-choices">Section 3</a>, as one row of <var>\(G\)</var>.</li>
+<li><span class="cs-n">2</span>Writes a flat vector into the <code>.grad</code> of <code>body</code>, which box 5 of <a href="#fig-loop">Figure 10</a> reads.</li>
+<li><span class="cs-n">3</span>One backward pass per task, box 2 of <a href="#fig-loop">Figure 10</a>, stacked into <var>\(G\)</var>.</li>
+<li><span class="cs-n">4</span><code>GG</code> and <var>\(w^{*}\)</var>, the solver of <a href="#the-dual">Section 4</a>.</li>
+<li><span class="cs-n">5</span><var>\(d^{*}\)</var>, the update of <a href="#the-update">Section 5</a>.</li>
+<li><span class="cs-n">6</span><var>\(d^{*}\)</var> to the body, the average loss’s gradient to the heads, clip, step (<a href="#fig-loop">Figure 10</a>).</li>
 </ol>
-    <p>Global-norm clipping rescales all gradients together when their combined length exceeds <code>max_norm</code>, keeping their direction. A larger <code>max_norm</code> clips less often, a huge one never. A modest cap is a common choice. <a href="multitask-training-loop.html#clipping">Gradient Balancing Inside the Training Loop</a> compares other clipping types.</p>
-    <ul>
-        <li><strong>Log each task&#8217;s unweighted loss and its improvement <var>\(\langle g_{i}, d^{*}\rangle\)</var>.</strong> The smallest marks the least-helped task.</li>
-        <li><strong>Each kept graph costs memory.</strong> <code>retain_graph=True</code> keeps every task&#8217;s graph in memory; the final backward pass, for the heads, frees them all.</li>
-        <li><strong>Many tasks need a different solver.</strong> For many tasks the official README suggests writing the weights as a <strong>softmax</strong> of free numbers (positive, adding up to 1) and taking a few SGD steps on them. The official Meta-World code does this, taking a few SGD steps on them per training step.</li>
-        <li><strong>Implementations differ.</strong> The official NYUv2 code divides the update by a factor that grows with <var>c</var> squared and multiplies by <var>\(K\)</var>, the toy code divides by a factor that grows with <var>c</var>, and LibMTL rescales by default; this page uses none. Under Adam a constant scale barely matters; under SGD it rescales the learning rate.</li>
-    </ul>
-    <p>The <a href="https://github.com/Cranial-XIX/CAGrad">official CAGrad repository</a> holds the code; <a href="https://github.com/median-research-group/LibMTL">LibMTL</a>, an open-source PyTorch multitask library, ships it as <code>--weighting CAGrad</code>.</p>
-
-    
+<p>Global-norm clipping rescales all gradients together when their combined length exceeds <code>max_norm</code>, keeping their direction. A larger <code>max_norm</code> clips less often, a huge one never. A modest cap is a common choice. <a href="multitask-training-loop.html#clipping">Gradient Balancing Inside the Training Loop</a> compares other clipping types.</p>
+<ul>
+<li><strong>Log each task’s unweighted loss and its improvement <var>\(\langle g_{i}, d^{*}\rangle\)</var>.</strong> The smallest marks the least-helped task.</li>
+<li><strong>Each kept graph costs memory.</strong> <code>retain_graph=True</code> keeps every task’s graph in memory; the final backward pass, for the heads, frees them all.</li>
+<li><strong>Many tasks need a different solver.</strong> For many tasks the official README suggests writing the weights as a <strong>softmax</strong> of free numbers (positive, adding up to 1) and taking a few SGD steps on them. The official Meta-World code does this, taking a few SGD steps on them per training step.</li>
+<li><strong>Implementations differ.</strong> The official NYUv2 code divides the update by a factor that grows with <var>c</var> squared and multiplies by <var>\(K\)</var>, the toy code divides by a factor that grows with <var>c</var>, and LibMTL rescales by default; this page uses none. Under Adam a constant scale barely matters; under SGD it rescales the learning rate.</li>
+</ul>
+<p>The <a href="https://github.com/Cranial-XIX/CAGrad">official CAGrad repository</a> holds the code; <a href="https://github.com/median-research-group/LibMTL">LibMTL</a>, an open-source PyTorch multitask library, ships it as <code>--weighting CAGrad</code>.</p>

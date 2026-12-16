@@ -87,9 +87,10 @@
             if (!allTried) F.el('rect', { x: X0 + cc * CELL, y: Y0 + r * CELL, width: CELL, height: CELL, fill: startIdx === 0 ? 'url(#qtHatchT)' : '#d5d8dc', opacity: startIdx === 0 ? '1' : '0.6' }, svg);
           }
         }
-        /* the episode path and its falls, while a run plays */
+        /* the episode path and its falls, while a run plays (always keep #qtWalk
+           present in the SVG so walkthrough part anchors resolve at rest too) */
+        var walkG = F.el('g', { id: 'qtWalk' }, svg);
         if (lastSegs) {
-          var walkG = F.el('g', { id: 'qtWalk' }, svg);
           lastSegs.forEach(function (seg) {
             if (seg.length > 1) F.el('polyline', { 'class': 'qf-walk', points: seg.map(function (s) { return f.cx(s % 12) + ',' + f.cy(Math.floor(s / 12)); }).join(' ') }, walkG);
           });

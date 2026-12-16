@@ -1,71 +1,47 @@
 <h2 id="rollout"><span class="secnum">2</span> The rollout that pauses for code</h2>
-
-    <p>The rollout has four moves, and thinking before answering is the first of them. The model thinks in words, writes a block of code, the sandbox runs it, and the model reads the result back before thinking on. The loop repeats until the model writes its final answer.</p>
-
-    <p>Code goes between markers that say where it starts and ends. When the closing marker appears, generation pauses, the code is parsed out and sent to the sandbox, and the sandbox output is pasted back between output markers for the model to read. A rollout is a chain of thoughts, code blocks and interpreter outputs, ending in the final answer. That chain is the trajectory, and section 3 scores it by its final answer.</p>
-
-    <figure id="fig-1" class="figure mtd-fig"><!-- @include figures/01-fig-1.svg --><figcaption class="caption"><span class="fignum">Figure 1.</span> The repeat arrow returns to reasoning in words, so each new thought starts from the output just pasted back.</figcaption></figure>
-
-    <p>The pause is the point. Generation stops at the closing code marker, so the model never writes past a result it has not seen. The interpreter output joins the reasoning as feedback, not as an appendix at the end, and the next thought starts from what the code actually did. That is the same shape as the <a href="react.html#loop">Thought Action Observation loop</a>, with a code block as the action and the interpreter output as the observation. When code fails, the error message comes back too, so the model can see what broke.</p>
-
-    <h3 id="trajectory"><span class="secnum">2.1</span> The trajectory</h3>
-
-    <p>Each step of the rollout adds three pieces to the history: a stretch of reasoning, a block of code, and the output that code produced. The trajectory after step <var>k</var> is the whole history so far, and the next step is written given the question and that history.</p>
-
-    <div class="eq-card" id="eq-tl-traj">
-        <div class="eq-what"><b>The trajectory.</b> After step k the history holds the reasoning, code and output from every step so far.</div>
-        <div class="eq-line eq-active" data-eqline="0">\(\displaystyle \begin{aligned}&amp;\htmlClass{eqt sym-x}{\htmlStyle{color:var(--sym-x)}{s_k}} = \{ \htmlClass{eqt sym-x}{\htmlStyle{color:var(--sym-x)}{r_1}}, \htmlClass{eqt sym-p}{\htmlStyle{color:var(--sym-p)}{c_1}}, \htmlClass{eqt sym-y}{\htmlStyle{color:var(--sym-y)}{o_1}}, \dots, \\&amp;\; \htmlClass{eqt sym-x}{\htmlStyle{color:var(--sym-x)}{r_k}}, \htmlClass{eqt sym-p}{\htmlStyle{color:var(--sym-p)}{c_k}}, \htmlClass{eqt sym-y}{\htmlStyle{color:var(--sym-y)}{o_k}} \}\end{aligned}\)</div>
-        <div class="eq-why-part eq-active" data-eqline="0" data-part="intuition">Nothing the model tried is thrown away. Each attempt leaves its reasoning, its code and the sandbox reply in one growing record, and that record is what the next step reads.</div>
-        <div class="eq-why-part eq-active" data-eqline="0" data-part="mathematics"><var>\(s_k\)</var> is the history after step <var>\(k\)</var>, the whole record up to that point. Inside it, <var>\(r_i\)</var> is the reasoning in words at step <var>\(i\)</var>, <var>\(c_i\)</var> is the code written at that step, and <var>\(o_i\)</var> is the output that code produced. The braces gather the triples in order, from the first step to step <var>\(k\)</var>, so <var>\(s_k\)</var> equals the list of reasoning, code and output triples the rollout has made so far.</div>
-        <div class="eq-why-part eq-active" data-eqline="0" data-part="example">Take a contest problem where the model reasons about the intersections, writes code to solve for them, and reads the printed sum back: those three pieces form the first triple in the history, and a recheck later adds another triple after it.</div>
-        <div class="eq-legend">
-          <span class="eq-item"><span class="eq-sw" style="background:var(--sym-x)"></span><var>\(r_i\)</var> reasoning in words</span>
-          <span class="eq-item"><span class="eq-sw" style="background:var(--sym-p)"></span><var>\(c_i\)</var> code written</span>
-          <span class="eq-item"><span class="eq-sw" style="background:var(--sym-y)"></span><var>\(o_i\)</var> output of the code</span>
-          <span class="eq-item"><span class="eq-sw" style="background:var(--sym-x)"></span><var>\(s_k\)</var> the history so far</span>
-          <span class="eq-item"><span class="eq-sw" style="background:var(--sym-x)"></span><var>\(k\)</var> the step reached</span>
-          <span class="eq-item"><span class="eq-sw" style="background:var(--sym-x)"></span><var>\(i\)</var> one step in the history</span>
-          <span class="eq-item"><span class="eq-sw" style="background:var(--sym-x)"></span><var>\(=\)</var> equals</span>
-          <span class="eq-item"><span class="eq-sw" style="background:var(--sym-x)"></span><var>\(\{\,\}\)</var> the gathered list</span>
-          <span class="eq-item"><span class="eq-sw" style="background:var(--sym-x)"></span><var>\(\dots\)</var> the steps in between</span>
-        </div>
-    </div>
-
-    <h3 id="step-update"><span class="secnum">2.2</span> One step of the rollout</h3>
-
-    <p>At each step the model writes the next reasoning and the next code block given the question and the history, the sandbox runs the code, and the three new pieces join the history. The model is the <strong>policy</strong>, its current way of choosing what to write next, and the sandbox is the interpreter.</p>
-
-    <div class="eq-card" id="eq-tl-step">
-        <div class="eq-what"><b>The step update and the interpreter step.</b> The model writes the next step, the sandbox runs it, and the history grows.</div>
-        <div class="eq-line eq-active" data-eqline="0">\(\displaystyle (\htmlClass{eqt sym-x}{\htmlStyle{color:var(--sym-x)}{r_k}}, \htmlClass{eqt sym-p}{\htmlStyle{color:var(--sym-p)}{c_k}}) = \htmlClass{eqt sym-x}{\htmlStyle{color:var(--sym-x)}{M}}(\htmlClass{eqt sym-r}{\htmlStyle{color:var(--sym-r)}{Q}} \oplus \htmlClass{eqt sym-x}{\htmlStyle{color:var(--sym-x)}{s_{k-1}}})\)</div>
-        <div class="eq-why-part eq-active" data-eqline="0" data-part="intuition">The model never writes from the question alone once a rollout is under way. It writes the next thought and the next code block with everything it already tried in front of it.</div>
-        <div class="eq-why-part eq-active" data-eqline="0" data-part="mathematics"><var>\(M\)</var> is the model, <var>\(Q\)</var> is the question, and <var>\(s_{k-1}\)</var> is the history before this step. The join sign <var>\(\oplus\)</var> puts the question and that history together as the text the model reads. What comes out is the pair <var>\(r_k\)</var> and <var>\(c_k\)</var>, this step's reasoning and this step's code, so the pair equals what the model writes when it reads the question joined with the history so far.</div>
-        <div class="eq-why-part eq-active" data-eqline="0" data-part="example">Take the parabolas problem after a first code run disagreed with the hand answer: the question plus that disagreement is what the model reads, and the recheck it writes next is this step's reasoning and code.</div>
-        <div class="eq-line eq-active" data-eqline="1">\(\displaystyle \htmlClass{eqt sym-y}{\htmlStyle{color:var(--sym-y)}{o_k}} = \htmlClass{eqt sym-y}{\htmlStyle{color:var(--sym-y)}{I}}(\htmlClass{eqt sym-p}{\htmlStyle{color:var(--sym-p)}{c_k}})\)</div>
-        <div class="eq-why-part eq-active" data-eqline="1" data-part="intuition">This is the one move in the loop the model does not make. The sandbox, not the model, decides what the code actually does.</div>
-        <div class="eq-why-part eq-active" data-eqline="1" data-part="mathematics"><var>\(I\)</var> is the code interpreter, the sandbox, and <var>\(c_k\)</var> is the code block the model just wrote. Running that code through the interpreter gives <var>\(o_k\)</var>, the output it prints, or the error when it fails, so <var>\(o_k\)</var> equals the interpreter applied to this step's code.</div>
-        <div class="eq-why-part eq-active" data-eqline="1" data-part="example">Take code that solves for the intersection points and prints their sum: the sandbox runs it away from the model and hands back the printed sum, which the model then has to reckon with.</div>
-        <div class="eq-line eq-active" data-eqline="2">\(\displaystyle \htmlClass{eqt sym-x}{\htmlStyle{color:var(--sym-x)}{s_k}} = \htmlClass{eqt sym-x}{\htmlStyle{color:var(--sym-x)}{s_{k-1}}} \oplus \htmlClass{eqt sym-x}{\htmlStyle{color:var(--sym-x)}{r_k}} \oplus \htmlClass{eqt sym-p}{\htmlStyle{color:var(--sym-p)}{c_k}} \oplus \htmlClass{eqt sym-y}{\htmlStyle{color:var(--sym-y)}{o_k}}\)</div>
-        <div class="eq-why-part eq-active" data-eqline="2" data-part="intuition">A finished step becomes part of the record instead of being forgotten. That is what lets a later thought react to an earlier result instead of starting over.</div>
-        <div class="eq-why-part eq-active" data-eqline="2" data-part="mathematics"><var>\(s_{k-1}\)</var> is the history before this step. The join sign <var>\(\oplus\)</var> appends, in order, this step's reasoning <var>\(r_k\)</var>, its code <var>\(c_k\)</var> and the sandbox output <var>\(o_k\)</var>. The result is <var>\(s_k\)</var>, the longer history the next step starts from.</div>
-        <div class="eq-why-part eq-active" data-eqline="2" data-part="example">Take the recheck on the parabolas problem: once the recheck code prints its sum, that reasoning, code and output sit at the end of the history, and the final answer is written with the agreement in view.</div>
-        <div class="eq-legend">
-          <span class="eq-item"><span class="eq-sw" style="background:var(--sym-x)"></span><var>\(M\)</var> the model</span>
-          <span class="eq-item"><span class="eq-sw" style="background:var(--sym-y)"></span><var>\(I\)</var> the interpreter</span>
-          <span class="eq-item"><span class="eq-sw" style="background:var(--sym-r)"></span><var>\(Q\)</var> the question</span>
-          <span class="eq-item"><span class="eq-sw" style="background:var(--sym-x)"></span><var>\(\oplus\)</var> joined together</span>
-          <span class="eq-item"><span class="eq-sw" style="background:var(--sym-x)"></span><var>\(r_k\)</var> this step reasoning</span>
-          <span class="eq-item"><span class="eq-sw" style="background:var(--sym-p)"></span><var>\(c_k\)</var> this step code</span>
-          <span class="eq-item"><span class="eq-sw" style="background:var(--sym-y)"></span><var>\(o_k\)</var> this step output</span>
-          <span class="eq-item"><span class="eq-sw" style="background:var(--sym-x)"></span><var>\(s_k\)</var> the history after this step</span>
-          <span class="eq-item"><span class="eq-sw" style="background:var(--sym-x)"></span><var>\(s_{k-1}\)</var> the history before this step</span>
-          <span class="eq-item"><span class="eq-sw" style="background:var(--sym-x)"></span><var>\(k\)</var> this step number</span>
-          <span class="eq-item"><span class="eq-sw" style="background:var(--sym-x)"></span><var>\(=\)</var> equals</span>
-        </div>
-    </div>
-
-    <p>The sandbox output is left out of the <strong>loss</strong>, the number training pushes down: tokens in the loss are the ones the model learns from, so masking the feedback means the model never learns to write interpreter output itself.</p>
-
+<p>The rollout has four moves, and thinking before answering is the first of them. The model thinks in words, writes a block of code, the sandbox runs it, and the model reads the result back before thinking on. The loop repeats until the model writes its final answer.</p>
+<p>Code goes between markers that say where it starts and ends. When the closing marker appears, generation pauses, the code is parsed out and sent to the sandbox, and the sandbox output is pasted back between output markers for the model to read. A rollout is a chain of thoughts, code blocks and interpreter outputs, ending in the final answer. That chain is the trajectory, and section 3 scores it by its final answer.</p>
+<figure class="figure mtd-fig" id="fig-1"><!-- @include figures/01-fig-1.svg --><figcaption class="caption"><span class="fignum">Figure 1.</span> The repeat arrow returns to reasoning in words, so each new thought starts from the output just pasted back.</figcaption></figure>
+<p>The pause is the point. Generation stops at the closing code marker, so the model never writes past a result it has not seen. The interpreter output joins the reasoning as feedback, not as an appendix at the end, and the next thought starts from what the code actually did. That is the same shape as the <a href="react.html#loop">Thought Action Observation loop</a>, with a code block as the action and the interpreter output as the observation. When code fails, the error message comes back too, so the model can see what broke.</p>
+<h3 id="trajectory"><span class="secnum">2.1</span> The trajectory</h3>
+<p>Each step of the rollout adds three pieces to the history: a stretch of reasoning, a block of code, and the output that code produced. The trajectory after step <var>k</var> is the whole history so far, and the next step is written given the question and that history.</p>
+<div class="eq-card" id="eq-tl-traj">
+<div class="eq-what"><strong>The trajectory.</strong> After step k the history holds the reasoning, code and output from every step so far.</div>
+<div class="eq-drop" data-equation="line1" id="eq-tl-traj-line1-drop"><button aria-expanded="false" class="eq-drop-head" type="button"><div class="eq-line eq-active" data-eqline="0" data-equation="line1">\(\displaystyle \begin{aligned}&amp;\htmlClass{eqt sym-x}{\htmlStyle{color:var(--sym-x)}{s_k}} = \{ \htmlClass{eqt sym-x}{\htmlStyle{color:var(--sym-x)}{r_1}}, \htmlClass{eqt sym-p}{\htmlStyle{color:var(--sym-p)}{c_1}}, \htmlClass{eqt sym-y}{\htmlStyle{color:var(--sym-y)}{o_1}}, \dots, \\&amp;\; \htmlClass{eqt sym-x}{\htmlStyle{color:var(--sym-x)}{r_k}}, \htmlClass{eqt sym-p}{\htmlStyle{color:var(--sym-p)}{c_k}}, \htmlClass{eqt sym-y}{\htmlStyle{color:var(--sym-y)}{o_k}} \}\end{aligned}\)</div></button><div class="eq-drop-body"><div class="eq-why-part eq-active" data-eqline="0" data-part="intuition">Nothing the model tried is thrown away. Each attempt leaves its reasoning, its code and the sandbox reply in one growing record, and that record is what the next step reads.</div><div class="eq-why-part eq-active" data-eqline="0" data-part="mathematics"><var>\(s_k\)</var> is the history after step <var>\(k\)</var>, the whole record up to that point. Inside it, <var>\(r_i\)</var> is the reasoning in words at step <var>\(i\)</var>, <var>\(c_i\)</var> is the code written at that step, and <var>\(o_i\)</var> is the output that code produced. The braces gather the triples in order, from the first step to step <var>\(k\)</var>, so <var>\(s_k\)</var> equals the list of reasoning, code and output triples the rollout has made so far.</div><div class="eq-why-part eq-active" data-eqline="0" data-part="example">Take a contest problem where the model reasons about the intersections, writes code to solve for them, and reads the printed sum back: those three pieces form the first triple in the history, and a recheck later adds another triple after it.</div></div></div>
+<div class="eq-legend">
+<span class="eq-item"><span class="eq-sw" style="background:var(--sym-x)"></span><var>\(r_i\)</var> reasoning in words</span>
+<span class="eq-item"><span class="eq-sw" style="background:var(--sym-p)"></span><var>\(c_i\)</var> code written</span>
+<span class="eq-item"><span class="eq-sw" style="background:var(--sym-y)"></span><var>\(o_i\)</var> output of the code</span>
+<span class="eq-item"><span class="eq-sw" style="background:var(--sym-x)"></span><var>\(s_k\)</var> the history so far</span>
+<span class="eq-item"><span class="eq-sw" style="background:var(--sym-x)"></span><var>\(k\)</var> the step reached</span>
+<span class="eq-item"><span class="eq-sw" style="background:var(--sym-x)"></span><var>\(i\)</var> one step in the history</span>
+<span class="eq-item"><span class="eq-sw" style="background:var(--sym-x)"></span><var>\(=\)</var> equals</span>
+<span class="eq-item"><span class="eq-sw" style="background:var(--sym-x)"></span><var>\(\{\,\}\)</var> the gathered list</span>
+<span class="eq-item"><span class="eq-sw" style="background:var(--sym-x)"></span><var>\(\dots\)</var> the steps in between</span>
+</div>
+</div>
+<h3 id="step-update"><span class="secnum">2.2</span> One step of the rollout</h3>
+<p>At each step the model writes the next reasoning and the next code block given the question and the history, the sandbox runs the code, and the three new pieces join the history. The model is the <strong>policy</strong>, its current way of choosing what to write next, and the sandbox is the interpreter.</p>
+<div class="eq-card" id="eq-tl-step">
+<div class="eq-what"><strong>The step update and the interpreter step.</strong> The model writes the next step, the sandbox runs it, and the history grows.</div>
+<div class="eq-drop" data-equation="line1" id="eq-tl-step-line1-drop"><button aria-expanded="false" class="eq-drop-head" type="button"><div class="eq-line eq-active" data-eqline="0" data-equation="line1">\(\displaystyle (\htmlClass{eqt sym-x}{\htmlStyle{color:var(--sym-x)}{r_k}}, \htmlClass{eqt sym-p}{\htmlStyle{color:var(--sym-p)}{c_k}}) = \htmlClass{eqt sym-x}{\htmlStyle{color:var(--sym-x)}{M}}(\htmlClass{eqt sym-r}{\htmlStyle{color:var(--sym-r)}{Q}} \oplus \htmlClass{eqt sym-x}{\htmlStyle{color:var(--sym-x)}{s_{k-1}}})\)</div></button><div class="eq-drop-body"><div class="eq-why-part eq-active" data-eqline="0" data-part="intuition">The model never writes from the question alone once a rollout is under way. It writes the next thought and the next code block with everything it already tried in front of it.</div><div class="eq-why-part eq-active" data-eqline="0" data-part="mathematics"><var>\(M\)</var> is the model, <var>\(Q\)</var> is the question, and <var>\(s_{k-1}\)</var> is the history before this step. The join sign <var>\(\oplus\)</var> puts the question and that history together as the text the model reads. What comes out is the pair <var>\(r_k\)</var> and <var>\(c_k\)</var>, this step's reasoning and this step's code, so the pair equals what the model writes when it reads the question joined with the history so far.</div><div class="eq-why-part eq-active" data-eqline="0" data-part="example">Take the parabolas problem after a first code run disagreed with the hand answer: the question plus that disagreement is what the model reads, and the recheck it writes next is this step's reasoning and code.</div></div></div>
+<div class="eq-drop" data-equation="line2" id="eq-tl-step-line2-drop"><button aria-expanded="false" class="eq-drop-head" type="button"><div class="eq-line eq-active" data-eqline="1" data-equation="line2">\(\displaystyle \htmlClass{eqt sym-y}{\htmlStyle{color:var(--sym-y)}{o_k}} = \htmlClass{eqt sym-y}{\htmlStyle{color:var(--sym-y)}{I}}(\htmlClass{eqt sym-p}{\htmlStyle{color:var(--sym-p)}{c_k}})\)</div></button><div class="eq-drop-body"><div class="eq-why-part eq-active" data-eqline="1" data-part="intuition">This is the one move in the loop the model does not make. The sandbox, not the model, decides what the code actually does.</div><div class="eq-why-part eq-active" data-eqline="1" data-part="mathematics"><var>\(I\)</var> is the code interpreter, the sandbox, and <var>\(c_k\)</var> is the code block the model just wrote. Running that code through the interpreter gives <var>\(o_k\)</var>, the output it prints, or the error when it fails, so <var>\(o_k\)</var> equals the interpreter applied to this step's code.</div><div class="eq-why-part eq-active" data-eqline="1" data-part="example">Take code that solves for the intersection points and prints their sum: the sandbox runs it away from the model and hands back the printed sum, which the model then has to reckon with.</div></div></div>
+<div class="eq-drop" data-equation="line3" id="eq-tl-step-line3-drop"><button aria-expanded="false" class="eq-drop-head" type="button"><div class="eq-line eq-active" data-eqline="2" data-equation="line3">\(\displaystyle \htmlClass{eqt sym-x}{\htmlStyle{color:var(--sym-x)}{s_k}} = \htmlClass{eqt sym-x}{\htmlStyle{color:var(--sym-x)}{s_{k-1}}} \oplus \htmlClass{eqt sym-x}{\htmlStyle{color:var(--sym-x)}{r_k}} \oplus \htmlClass{eqt sym-p}{\htmlStyle{color:var(--sym-p)}{c_k}} \oplus \htmlClass{eqt sym-y}{\htmlStyle{color:var(--sym-y)}{o_k}}\)</div></button><div class="eq-drop-body"><div class="eq-why-part eq-active" data-eqline="2" data-part="intuition">A finished step becomes part of the record instead of being forgotten. That is what lets a later thought react to an earlier result instead of starting over.</div><div class="eq-why-part eq-active" data-eqline="2" data-part="mathematics"><var>\(s_{k-1}\)</var> is the history before this step. The join sign <var>\(\oplus\)</var> appends, in order, this step's reasoning <var>\(r_k\)</var>, its code <var>\(c_k\)</var> and the sandbox output <var>\(o_k\)</var>. The result is <var>\(s_k\)</var>, the longer history the next step starts from.</div><div class="eq-why-part eq-active" data-eqline="2" data-part="example">Take the recheck on the parabolas problem: once the recheck code prints its sum, that reasoning, code and output sit at the end of the history, and the final answer is written with the agreement in view.</div></div></div>
+<div class="eq-legend">
+<span class="eq-item"><span class="eq-sw" style="background:var(--sym-x)"></span><var>\(M\)</var> the model</span>
+<span class="eq-item"><span class="eq-sw" style="background:var(--sym-y)"></span><var>\(I\)</var> the interpreter</span>
+<span class="eq-item"><span class="eq-sw" style="background:var(--sym-r)"></span><var>\(Q\)</var> the question</span>
+<span class="eq-item"><span class="eq-sw" style="background:var(--sym-x)"></span><var>\(\oplus\)</var> joined together</span>
+<span class="eq-item"><span class="eq-sw" style="background:var(--sym-x)"></span><var>\(r_k\)</var> this step reasoning</span>
+<span class="eq-item"><span class="eq-sw" style="background:var(--sym-p)"></span><var>\(c_k\)</var> this step code</span>
+<span class="eq-item"><span class="eq-sw" style="background:var(--sym-y)"></span><var>\(o_k\)</var> this step output</span>
+<span class="eq-item"><span class="eq-sw" style="background:var(--sym-x)"></span><var>\(s_k\)</var> the history after this step</span>
+<span class="eq-item"><span class="eq-sw" style="background:var(--sym-x)"></span><var>\(s_{k-1}\)</var> the history before this step</span>
+<span class="eq-item"><span class="eq-sw" style="background:var(--sym-x)"></span><var>\(k\)</var> this step number</span>
+<span class="eq-item"><span class="eq-sw" style="background:var(--sym-x)"></span><var>\(=\)</var> equals</span>
+</div>
+</div>
+<p>The sandbox output is left out of the <strong>loss</strong>, the number training pushes down: tokens in the loss are the ones the model learns from, so masking the feedback means the model never learns to write interpreter output itself.</p>
 <pre class="cs" data-cs="3-9,10-12,13-17"><code>for prob, answer in problems:
   trace = model.generate(prob)
   while trace.has_code():
@@ -84,10 +60,8 @@
   loss.backward()
   print(reward)
 # one right answer prints: 1</code></pre>
-    <ol class="cs-notes">
-      <li><span class="cs-n">1</span> The loop pauses at each code block, and the block goes to the sandbox and its output joins the trace before the model writes on. <var>problems</var> are the training questions with known answers; <var>trace</var> is the rollout so far; <var>sandbox</var> is the code interpreter.</li>
-      <li><span class="cs-n">2</span> The reward judges only the final answer, paying plus one when it matches and minus one otherwise. <var>matches</var> is the program check that the predicted answer and the known answer match in meaning.</li>
-      <li><span class="cs-n">3</span> The loss learns from the model&rsquo;s own words only, so interpreter output is masked out of it. <var>grpo_loss</var> is the group update from GRPO, group relative policy optimization, taught on the <a href="grpo.html#equations">GRPO page</a>; <var>feedback</var> marks the interpreter&rsquo;s words in the trace.</li>
-    </ol>
-
-    
+<ol class="cs-notes">
+<li><span class="cs-n">1</span> The loop pauses at each code block, and the block goes to the sandbox and its output joins the trace before the model writes on. <var>problems</var> are the training questions with known answers; <var>trace</var> is the rollout so far; <var>sandbox</var> is the code interpreter.</li>
+<li><span class="cs-n">2</span> The reward judges only the final answer, paying plus one when it matches and minus one otherwise. <var>matches</var> is the program check that the predicted answer and the known answer match in meaning.</li>
+<li><span class="cs-n">3</span> The loss learns from the model’s own words only, so interpreter output is masked out of it. <var>grpo_loss</var> is the group update from GRPO, group relative policy optimization, taught on the <a href="grpo.html#equations">GRPO page</a>; <var>feedback</var> marks the interpreter’s words in the trace.</li>
+</ol>

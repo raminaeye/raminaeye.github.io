@@ -1,15 +1,10 @@
 <h2 id="ctc">Connectionist Temporal Classification (CTC)</h2>
-
-   <p>CTC adds a <strong>blank token</strong> to the vocabulary: a frame that outputs blank outputs no symbol. Each of the T frames, a feature vector such as the MFCCs (mel-frequency cepstral coefficients, a compact summary of each frame's spectrum) on the audio features page<!-- link-pending: audio-features.html -->, then gets one probability per symbol:</p>
-
-   <div class="eq-card" id="ctcSoftEq">
-       <div class="eq-what">Each frame turns its raw scores into probabilities over the V tokens plus the blank.</div>
-       <div class="eq-line eq-active" data-eqline="0">\(\displaystyle \htmlStyle{color:var(--sym-prob)}{p_{t}(k)} = \frac{\exp(\htmlStyle{color:var(--sym-logit)}{z_{t,k}})}{\sum_{j} \exp(\htmlStyle{color:var(--sym-logit)}{z_{t,j}})}\)</div>
-        <div class="eq-why eq-active" data-eqline="0">This is softmax. <span class="eqt" style="color:var(--sym-logit)">\(z_{t,k}\)</span> is the model's raw score for symbol k at frame t. exp(z) means e raised to the power z, which makes every score positive, and dividing by the sum over all V+1 symbols j makes the probabilities <span class="eqt" style="color:var(--sym-prob)">\(p_t(k)\)</span> add up to 1. V is the number of tokens; the +1 is the blank.</div>
-     </div>
-
-   <p>To read a transcription off the frames, <em>merge repeated tokens, then remove blanks</em>:</p>
-
+<p>CTC adds a <strong>blank token</strong> to the vocabulary: a frame that outputs blank outputs no symbol. Each of the T frames, a feature vector such as the MFCCs (mel-frequency cepstral coefficients, a compact summary of each frame's spectrum) on the audio features page<!-- link-pending: audio-features.html -->, then gets one probability per symbol:</p>
+<div class="eq-card" id="ctcSoftEq">
+<div class="eq-what">Each frame turns its raw scores into probabilities over the V tokens plus the blank.</div>
+<div class="eq-drop" data-equation="line1" id="ctcSoftEq-line1-drop"><button aria-expanded="false" class="eq-drop-head" type="button"><div class="eq-line eq-active" data-eqline="0" data-equation="line1">\(\displaystyle \htmlStyle{color:var(--sym-prob)}{p_{t}(k)} = \frac{\exp(\htmlStyle{color:var(--sym-logit)}{z_{t,k}})}{\sum_{j} \exp(\htmlStyle{color:var(--sym-logit)}{z_{t,j}})}\)</div></button><div class="eq-drop-body"><div class="eq-why eq-active" data-eqline="0">This is softmax. <span class="eqt" style="color:var(--sym-logit)">\(z_{t,k}\)</span> is the model's raw score for symbol k at frame t. exp(z) means e raised to the power z, which makes every score positive, and dividing by the sum over all V+1 symbols j makes the probabilities <span class="eqt" style="color:var(--sym-prob)">\(p_t(k)\)</span> add up to 1. V is the number of tokens; the +1 is the blank.</div></div></div>
+</div>
+<p>To read a transcription off the frames, <em>merge repeated tokens, then remove blanks</em>:</p>
 <pre><code class="language-python">from itertools import groupby
 
 def collapse(path, blank="_"):
@@ -22,79 +17,62 @@ def collapse(path, blank="_"):
 collapse(list("cc_att"))
 # ['c', 'a', 't']
 </code></pre>
-
-   <div class="diagram">
-     <p class="diag-label">Input frames, one prediction per frame</p>
-     <div class="frames">
-       <div class="frame">c</div><div class="frame">c</div><div class="frame blank">_</div><div class="frame blank">_</div><div class="frame">a</div><div class="frame">a</div><div class="frame blank">_</div><div class="frame">t</div><div class="frame">t</div><div class="frame blank">_</div>
-     </div>
-     <div class="collapse-arrow"><span><var>\(B(\pi)\)</var>: merge repeats, drop blanks</span><div class="collapse-arrows"><span class="ca-slot"><!-- @include figures/02-fig-2.svg --></span><span class="ca-slot"><!-- @include figures/03-fig-3.svg --></span><span class="ca-slot"><!-- @include figures/04-fig-4.svg --></span></div></div>
-     <div class="tokens">
-       <div class="token">c</div><div class="token">a</div><div class="token">t</div>
-     </div>
-     <p class="diag-label">Output tokens</p>
-     <p class="caption"><var>\(\pi\)</var> is one path: the prediction picked at each frame. <var>\(B(\pi)\)</var> is that path after the collapse rule is applied to it. The blank token soaks up the extra frames. The noisy frames collapse to a few real tokens, so the model never needs to know where each letter starts or ends.</p>
-   </div>
-
-   
-   <p>Training never trusts one path. It adds up every path that collapses to the ground truth y (the known correct transcript), then takes the negative log:</p>
-
-   <div class="eq-card" id="ctcProbEq">
-       <div class="eq-what">One path's probability, every path that collapses to the truth added up, then the loss.</div>
-       <div class="eq-line eq-active" data-eqline="0">\(\displaystyle \htmlClass{eqt}{\htmlData{k=P}{\htmlStyle{color:#7d3c98}{P(\pi \mid x)}}} = \prod_{t} \htmlClass{eqt}{\htmlData{k=pt}{\htmlStyle{color:var(--sym-prob)}{p_{t}(\pi_{t})}}}\)</div>
-        <div class="eq-why eq-active" data-eqline="0">Pick one alignment path, multiply the model's per-frame probabilities along it. <var>\(\prod\)</var>, the product sign, means multiply over t, over every frame, and the bar in <var>\(P(\pi \mid x)\)</var> reads given: the probability of the path given the input x. <var>\(\pi\)</var> is one path: the prediction picked at each frame. <span class="eqt" style="color:var(--sym-prob)">\(p_t(\pi_t)\)</span> is frame t's probability for the symbol <var>\(\pi_t\)</var> the path picks at that frame.</div>
-       <div class="eq-line eq-active" data-eqline="1">\(\displaystyle \htmlClass{eqt}{\htmlData{k=P}{\htmlStyle{color:#7d3c98}{P(y \mid x)}}} = \sum_{\pi \in A(y)} \htmlClass{eqt}{\htmlData{k=P}{\htmlStyle{color:#7d3c98}{P(\pi \mid x)}}}\)</div>
-        <div class="eq-why eq-active" data-eqline="1">Do that for every path that collapses to the ground truth and add them up. <var>\(A(y)\)</var> is the set of all paths that collapse to y, every path <var>\(\pi\)</var> with <var>\(B(\pi) = y\)</var>, and <var>\(\in\)</var> means is one of. <var>\(\sum\)</var>, sigma, means add over every such path. <var>\(y\)</var> is the ground truth and <var>\(x\)</var> is the input, so <span class="eqt" style="color:#7d3c98">\(P(y \mid x)\)</span> is the total probability of the ground truth given the input.</div>
-       <div class="eq-line eq-active" data-eqline="2">\(\displaystyle \htmlClass{eqt}{\htmlData{k=loss}{\htmlStyle{color:var(--sym-loss)}{L}}} = -\log \htmlClass{eqt}{\htmlData{k=P}{\htmlStyle{color:#7d3c98}{P(y \mid x)}}}\)</div>
-        <div class="eq-why eq-active" data-eqline="2"><span class="eqt" style="color:var(--sym-loss)">\(L\)</span> is the CTC loss, the negative log of that total probability: a total near 1 gives a loss near 0, and a small total gives a large loss, so the loss punishes the model most for the transcripts it rated unlikely.</div>
-     </div>
-   <p>The path c c _ a t t is one term of that sum.</p>
-
-   <div class="demo" id="ctcDemo">
-     <div class="btn-row" style="justify-content:center">
-       <button type="button" id="ctcPlay">Play path build</button>
-       <button type="button" id="ctcReset" class="ghost">Reset</button>
-       <button type="button" id="ctcClear" class="ghost">Clear</button>
-     </div>
-     <div class="demo-legend post-ramp"><span>probability 0</span><span class="post-ramp-bar"></span><span>1</span></div>
-     <div class="ctc-grid-wrap canvas-wrap">
-       <table class="ctc-grid" id="ctcGrid"></table>
-     </div>
-     <div class="ctc-readout" id="ctcReadout"></div>
-   </div>
+<div class="diagram">
+<p class="diag-label">Input frames, one prediction per frame</p>
+<div class="frames">
+<div class="frame">c</div><div class="frame">c</div><div class="frame blank">_</div><div class="frame blank">_</div><div class="frame">a</div><div class="frame">a</div><div class="frame blank">_</div><div class="frame">t</div><div class="frame">t</div><div class="frame blank">_</div>
+</div>
+<div class="collapse-arrow"><span><var>\(B(\pi)\)</var>: merge repeats, drop blanks</span><div class="collapse-arrows"><span class="ca-slot"><!-- @include figures/02-fig-2.svg --></span><span class="ca-slot"><!-- @include figures/03-fig-3.svg --></span><span class="ca-slot"><!-- @include figures/04-fig-4.svg --></span></div></div>
+<div class="tokens">
+<div class="token">c</div><div class="token">a</div><div class="token">t</div>
+</div>
+<p class="diag-label">Output tokens</p>
+<p class="caption"><var>\(\pi\)</var> is one path: the prediction picked at each frame. <var>\(B(\pi)\)</var> is that path after the collapse rule is applied to it. The blank token soaks up the extra frames. The noisy frames collapse to a few real tokens, so the model never needs to know where each letter starts or ends.</p>
+</div>
+<p>Training never trusts one path. It adds up every path that collapses to the ground truth y (the known correct transcript), then takes the negative log:</p>
+<div class="eq-card" id="ctcProbEq">
+<div class="eq-what">One path's probability, every path that collapses to the truth added up, then the loss.</div>
+<div class="eq-drop" data-equation="line1" id="ctcProbEq-line1-drop"><button aria-expanded="false" class="eq-drop-head" type="button"><div class="eq-line eq-active" data-eqline="0" data-equation="line1">\(\displaystyle \htmlClass{eqt}{\htmlData{k=ctcProbEq-P-1}{\htmlStyle{color:#7d3c98}{P(\pi \mid x)}}} = \prod_{t} \htmlClass{eqt}{\htmlData{k=ctcProbEq-pt-1}{\htmlStyle{color:var(--sym-prob)}{p_{t}(\pi_{t})}}}\)</div></button><div class="eq-drop-body"><div class="eq-why eq-active" data-eqline="0">Pick one alignment path, multiply the model's per-frame probabilities along it. <var>\(\prod\)</var>, the product sign, means multiply over t, over every frame, and the bar in <var>\(P(\pi \mid x)\)</var> reads given: the probability of the path given the input x. <var>\(\pi\)</var> is one path: the prediction picked at each frame. <span class="eqt" style="color:var(--sym-prob)">\(p_t(\pi_t)\)</span> is frame t's probability for the symbol <var>\(\pi_t\)</var> the path picks at that frame.</div></div></div>
+<div class="eq-drop" data-equation="line2" id="ctcProbEq-line2-drop"><button aria-expanded="false" class="eq-drop-head" type="button"><div class="eq-line eq-active" data-eqline="1" data-equation="line2">\(\displaystyle \htmlClass{eqt}{\htmlData{k=ctcProbEq-P-2}{\htmlStyle{color:#7d3c98}{P(y \mid x)}}} = \sum_{\pi \in A(y)} \htmlClass{eqt}{\htmlData{k=ctcProbEq-P-3}{\htmlStyle{color:#7d3c98}{P(\pi \mid x)}}}\)</div></button><div class="eq-drop-body"><div class="eq-why eq-active" data-eqline="1">Do that for every path that collapses to the ground truth and add them up. <var>\(A(y)\)</var> is the set of all paths that collapse to y, every path <var>\(\pi\)</var> with <var>\(B(\pi) = y\)</var>, and <var>\(\in\)</var> means is one of. <var>\(\sum\)</var>, sigma, means add over every such path. <var>\(y\)</var> is the ground truth and <var>\(x\)</var> is the input, so <span class="eqt" style="color:#7d3c98">\(P(y \mid x)\)</span> is the total probability of the ground truth given the input.</div></div></div>
+<div class="eq-drop" data-equation="line3" id="ctcProbEq-line3-drop"><button aria-expanded="false" class="eq-drop-head" type="button"><div class="eq-line eq-active" data-eqline="2" data-equation="line3">\(\displaystyle \htmlClass{eqt}{\htmlData{k=ctcProbEq-loss-1}{\htmlStyle{color:var(--sym-loss)}{L}}} = -\log \htmlClass{eqt}{\htmlData{k=ctcProbEq-P-4}{\htmlStyle{color:#7d3c98}{P(y \mid x)}}}\)</div></button><div class="eq-drop-body"><div class="eq-why eq-active" data-eqline="2"><span class="eqt" style="color:var(--sym-loss)">\(L\)</span> is the CTC loss, the negative log of that total probability: a total near 1 gives a loss near 0, and a small total gives a large loss, so the loss punishes the model most for the transcripts it rated unlikely.</div></div></div>
+</div>
+<p>The path c c _ a t t is one term of that sum.</p>
+<div class="demo" id="ctcDemo">
+<div class="btn-row" style="justify-content:center">
+<button id="ctcPlay" type="button">Play path build</button>
+<button class="ghost" id="ctcReset" type="button">Reset</button>
+<button class="ghost" id="ctcClear" type="button">Clear</button>
+</div>
+<div class="demo-legend post-ramp"><span>probability 0</span><span class="post-ramp-bar"></span><span>1</span></div>
+<div class="ctc-grid-wrap canvas-wrap">
+<table class="ctc-grid" id="ctcGrid"></table>
+</div>
+<div class="ctc-readout" id="ctcReadout"></div>
+</div>
 <p class="caption">One path carries only a share of <var>\(P(\text{cat} \mid x)\)</var>; the loss sums every path that collapses to "cat".</p>
-
-   <script><!-- @include scripts/02-inline.js --></script>
-
-
-   <h3 id="loss-sums-paths">The loss sums over every alignment</h3>
-   
-   <p>The catch is the count. Each frame spreads its probability over every symbol, so the alignments explode:</p>
-
-   <div class="eq-card" id="ctcCountEq">
-       <div class="eq-what">Every frame multiplies the choices, so the paths cannot be listed.</div>
-       <div class="eq-line eq-active" data-eqline="0">\(\displaystyle \text{paths} = (V+1)^{T}\)</div>
-        <div class="eq-why eq-active" data-eqline="0">This counts every frame sequence: T frames, each picking one of V+1 symbols. With dozens of symbols per frame and a hundred frames, the count is astronomically large, and only the ones that collapse to the ground truth count.</div>
-     </div>
-
-   <p>For the toy target "cat", many paths collapse to "cat"; their probabilities add up to the model's total belief in "cat" over every timing. <em>No single alignment is ever chosen during training.</em></p>
-
-   <p>Here is that count of valid paths for four words as the number of frames grows.</p>
-
-   <div class="demo" id="cntDemo">
-     <div class="btn-row cnt-words" style="justify-content:center" role="group" aria-label="target word">
-       <button type="button" data-w="cat" class="active">cat</button>
-       <button type="button" data-w="ab">ab</button>
-       <button type="button" data-w="too">too</button>
-       <button type="button" data-w="hello">hello</button>
-     </div>
-     <div class="demo-controls" style="justify-content:center;margin-bottom:.4rem">
-       <label for="cntT">frames T <input type="range" id="cntT" min="1" max="12" step="1" value="6"> <span class="pval" id="cntTV">6</span></label>
-     </div>
-     <!-- @include figures/05-cntsvg.svg -->
-   </div>
+<script><!-- @include scripts/02-inline.js --></script>
+<h3 id="loss-sums-paths">The loss sums over every alignment</h3>
+<p>The catch is the count. Each frame spreads its probability over every symbol, so the alignments explode:</p>
+<div class="eq-card" id="ctcCountEq">
+<div class="eq-what">Every frame multiplies the choices, so the paths cannot be listed.</div>
+<div class="eq-drop" data-equation="line1" id="ctcCountEq-line1-drop"><button aria-expanded="false" class="eq-drop-head" type="button"><div class="eq-line eq-active" data-eqline="0" data-equation="line1">\(\displaystyle \text{paths} = (V+1)^{T}\)</div></button><div class="eq-drop-body"><div class="eq-why eq-active" data-eqline="0">This counts every frame sequence: T frames, each picking one of V+1 symbols. With dozens of symbols per frame and a hundred frames, the count is astronomically large, and only the ones that collapse to the ground truth count.</div></div></div>
+</div>
+<p>For the toy target "cat", many paths collapse to "cat"; their probabilities add up to the model's total belief in "cat" over every timing. <em>No single alignment is ever chosen during training.</em></p>
+<p>Here is that count of valid paths for four words as the number of frames grows.</p>
+<div class="demo" id="cntDemo">
+<div aria-label="target word" class="btn-row cnt-words" role="group" style="justify-content:center">
+<button class="active" data-w="cat" type="button">cat</button>
+<button data-w="ab" type="button">ab</button>
+<button data-w="too" type="button">too</button>
+<button data-w="hello" type="button">hello</button>
+</div>
+<div class="demo-controls" style="justify-content:center;margin-bottom:.4rem">
+<label for="cntT">frames T <input id="cntT" max="12" min="1" step="1" type="range" value="6"/> <span class="pval" id="cntTV">6</span></label>
+</div>
+<!-- @include figures/05-cntsvg.svg -->
+</div>
 <p class="caption">Every extra frame multiplies the timings; a double letter needs a blank between its two copies.</p>
-   <style>
+<style>
     .cnt-words button.active, .t3-words button.active, .t4-ctl button.active { background: #2471a3; }
     .cnt-words button:not(.active), .t3-words button:not(.active) { background: #eaf0f6; color: #2c3e50; }
     .cnt-svg, .t3-svg, .t4-svg { display: block; width: 100%; max-width: 480px; height: auto; margin: 0 auto; }
@@ -105,20 +83,14 @@ collapse(list("cc_att"))
     .cnt-svg .c-axis, .t4-svg .c-axis { stroke: #7f8c8d; stroke-width: 1.4px; }
     .cnt-svg .c-red { fill: #c0392b; }
    </style>
-   <script><!-- @include scripts/03-inline.js --></script>
-
-   <p>It is the same negative-log trick as <a href="crossentropy-loss.html#categorical-ce">categorical cross-entropy</a>, one level up:</p>
-
-   <div class="eq-card" id="ctcCeEq">
-       <div class="eq-what">Same negative-log trick as cross-entropy, one level up.</div>
-       <div class="eq-line eq-active" data-eqline="0">\(\displaystyle \text{CE} = -\log \htmlStyle{color:var(--sym-prob)}{p}(\text{correct class})\)</div>
-        <div class="eq-why eq-active" data-eqline="0">CE, cross-entropy, scores one prediction by the negative log of the probability it gave the correct class.</div>
-       <div class="eq-line eq-active" data-eqline="1">\(\displaystyle \htmlStyle{color:var(--sym-loss)}{L} = -\log \htmlStyle{color:#7d3c98}{P(y \mid x)}\)</div>
-        <div class="eq-why eq-active" data-eqline="1">CTC takes the same negative log, of the total over every alignment. Mass on alignments of the right transcript pushes the total toward 1 and the loss toward 0; mass leaking onto wrong transcripts grows the loss.</div>
-     </div>
-
-   <p>In PyTorch the whole loss is one call; the rest of this page is what that call computes:</p>
-
+<script><!-- @include scripts/03-inline.js --></script>
+<p>It is the same negative-log trick as <a href="crossentropy-loss.html#categorical-ce">categorical cross-entropy</a>, one level up:</p>
+<div class="eq-card" id="ctcCeEq">
+<div class="eq-what">Same negative-log trick as cross-entropy, one level up.</div>
+<div class="eq-drop" data-equation="line1" id="ctcCeEq-line1-drop"><button aria-expanded="false" class="eq-drop-head" type="button"><div class="eq-line eq-active" data-eqline="0" data-equation="line1">\(\displaystyle \text{CE} = -\log \htmlStyle{color:var(--sym-prob)}{p}(\text{correct class})\)</div></button><div class="eq-drop-body"><div class="eq-why eq-active" data-eqline="0">CE, cross-entropy, scores one prediction by the negative log of the probability it gave the correct class.</div></div></div>
+<div class="eq-drop" data-equation="line2" id="ctcCeEq-line2-drop"><button aria-expanded="false" class="eq-drop-head" type="button"><div class="eq-line eq-active" data-eqline="1" data-equation="line2">\(\displaystyle \htmlStyle{color:var(--sym-loss)}{L} = -\log \htmlStyle{color:#7d3c98}{P(y \mid x)}\)</div></button><div class="eq-drop-body"><div class="eq-why eq-active" data-eqline="1">CTC takes the same negative log, of the total over every alignment. Mass on alignments of the right transcript pushes the total toward 1 and the loss toward 0; mass leaking onto wrong transcripts grows the loss.</div></div></div>
+</div>
+<p>In PyTorch the whole loss is one call; the rest of this page is what that call computes:</p>
 <pre><code class="language-python">import torch
 
 # frames, batch, symbols
@@ -138,46 +110,34 @@ loss = ctc(
     log_probs, y,
     input_lengths, target_lengths)
 </code></pre>
-
-   <p>CTC never lists the alignments. It sums them with <strong>dynamic programming</strong>, reusing smaller sums: the <strong>forward-backward</strong> algorithm, one sweep from the first frame and one from the last.</p>
-
-   <h3 id="dynamic-programming">Dynamic programming for CTC</h3>
-
-   <p>A <strong>valid alignment</strong> is any frame sequence that collapses to the ground truth. Count those paths first, then swap the counts for probabilities.</p>
-
-   <p>So CTC builds an extended target:</p>
-
-   <div class="eq-card" id="ctcExtEq">
-       <div class="eq-what">CTC puts a blank between every two characters and one at each end.</div>
-       <div class="eq-line eq-active" data-eqline="0">\(\displaystyle l' = (\_, y_{1}, \_, y_{2}, \dots , y_{U}, \_)\)</div>
-        <div class="eq-why eq-active" data-eqline="0"><var>\(y_1\)</var> to <var>\(y_U\)</var> are the <var>\(U\)</var> target tokens and _ is the blank, also between every two tokens the dots skip over. <var>\(l'_s\)</var> is the symbol in column <var>\(s\)</var>, counting from 1.</div>
-       <div class="eq-line eq-active" data-eqline="1">\(\displaystyle S = 2U + 1\)</div>
-        <div class="eq-why eq-active" data-eqline="1">S is the number of columns, twice the target length plus one: <em>Blanks are guard rails</em>: they allow variable timing and separate repeated letters.</div>
-     </div>
-
-   <p>Aligning the frames to the columns, each frame can stay on its column, step forward by one, or skip forward by two over a blank between different symbols.</p>
-   <p>That gives a <strong>lattice</strong>: node (t, s) means frame t has matched up to column s, one row per frame and one column per symbol. <em>A path through this grid is one alignment</em>, and each cell of the DP table holds the probability (or count) of every path reaching it.</p>
-
-   <div class="diagram" id="ctcPaperFig">
-     <p class="caption">Figure 3. <a href="https://dl.acm.org/doi/10.1145/1143844.1143891">doi:10.1145/1143844.1143891</a></p>
-     <div class="fig3-axes"><span class="fig3-y">extended target &#8594;</span><div class="fig3-main"><span class="fig3-x">time (frames) &#8594;</span>
-     <img src="figures/papers/ctc-fig3-forward-backward.png" alt="Figure 3: the forward-backward lattice for the labelling CAT. Black circles are labels, white circles are blanks, and arrows show the allowed transitions across time steps 1 through T." style="max-width:100%;height:auto;"></div></div>
-     <p class="caption">Figure 3. &#8230; Black circles represent labels, and white circles represent blanks. &#8230;</p>
-   </div>
-
-   <h3 id="transition-rules">Each cell is reached by staying, stepping or skipping</h3>
-
-   <p>Of the three moves only the skip has a rule: it may jump over a blank only between two different letters, so a blank never skips to the next blank and a double letter keeps its blank.</p>
-
-   <div class="demo" id="t3Demo">
-     <div class="btn-row t3-words" style="justify-content:center" role="group" aria-label="target word">
-       <button type="button" data-w="cat" class="active" aria-pressed="true">cat</button>
-       <button type="button" data-w="too" aria-pressed="false">too</button>
-     </div>
-     <!-- @include figures/06-t3svg.svg -->
-   </div>
+<p>CTC never lists the alignments. It sums them with <strong>dynamic programming</strong>, reusing smaller sums: the <strong>forward-backward</strong> algorithm, one sweep from the first frame and one from the last.</p>
+<h3 id="dynamic-programming">Dynamic programming for CTC</h3>
+<p>A <strong>valid alignment</strong> is any frame sequence that collapses to the ground truth. Count those paths first, then swap the counts for probabilities.</p>
+<p>So CTC builds an extended target:</p>
+<div class="eq-card" id="ctcExtEq">
+<div class="eq-what">CTC puts a blank between every two characters and one at each end.</div>
+<div class="eq-drop" data-equation="line1" id="ctcExtEq-line1-drop"><button aria-expanded="false" class="eq-drop-head" type="button"><div class="eq-line eq-active" data-eqline="0" data-equation="line1">\(\displaystyle l' = (\_, y_{1}, \_, y_{2}, \dots , y_{U}, \_)\)</div></button><div class="eq-drop-body"><div class="eq-why eq-active" data-eqline="0"><var>\(y_1\)</var> to <var>\(y_U\)</var> are the <var>\(U\)</var> target tokens and _ is the blank, also between every two tokens the dots skip over. <var>\(l'_s\)</var> is the symbol in column <var>\(s\)</var>, counting from 1.</div></div></div>
+<div class="eq-drop" data-equation="line2" id="ctcExtEq-line2-drop"><button aria-expanded="false" class="eq-drop-head" type="button"><div class="eq-line eq-active" data-eqline="1" data-equation="line2">\(\displaystyle S = 2U + 1\)</div></button><div class="eq-drop-body"><div class="eq-why eq-active" data-eqline="1">S is the number of columns, twice the target length plus one: <em>Blanks are guard rails</em>: they allow variable timing and separate repeated letters.</div></div></div>
+</div>
+<p>Aligning the frames to the columns, each frame can stay on its column, step forward by one, or skip forward by two over a blank between different symbols.</p>
+<p>That gives a <strong>lattice</strong>: node (t, s) means frame t has matched up to column s, one row per frame and one column per symbol. <em>A path through this grid is one alignment</em>, and each cell of the DP table holds the probability (or count) of every path reaching it.</p>
+<div class="diagram" id="ctcPaperFig">
+<p class="caption">Figure 3. <a href="https://dl.acm.org/doi/10.1145/1143844.1143891">doi:10.1145/1143844.1143891</a></p>
+<div class="fig3-axes"><span class="fig3-y">extended target →</span><div class="fig3-main"><span class="fig3-x">time (frames) →</span>
+<img alt="Figure 3: the forward-backward lattice for the labelling CAT. Black circles are labels, white circles are blanks, and arrows show the allowed transitions across time steps 1 through T." src="figures/papers/ctc-fig3-forward-backward.png" style="max-width:100%;height:auto;"/></div></div>
+<p class="caption">Figure 3. … Black circles represent labels, and white circles represent blanks. …</p>
+</div>
+<h3 id="transition-rules">Each cell is reached by staying, stepping or skipping</h3>
+<p>Of the three moves only the skip has a rule: it may jump over a blank only between two different letters, so a blank never skips to the next blank and a double letter keeps its blank.</p>
+<div class="demo" id="t3Demo">
+<div aria-label="target word" class="btn-row t3-words" role="group" style="justify-content:center">
+<button aria-pressed="true" class="active" data-w="cat" type="button">cat</button>
+<button aria-pressed="false" data-w="too" type="button">too</button>
+</div>
+<!-- @include figures/06-t3svg.svg -->
+</div>
 <p class="caption">A skip is blocked from a blank, and between two copies of the same letter.</p>
-   <style>
+<style>
     .t3-svg .t3-node { fill: #fbfcfd; stroke: #bdc3c7; stroke-width: 1.4px; }
     .t3-svg .t3-node.t3-pick { cursor: pointer; }
     .t3-svg .t3-node.t3-pick:hover { stroke: #7d3c98; }
@@ -194,28 +154,18 @@ loss = ctc(
     .t3-svg .t3-pick:focus { outline: none; }
     .t3-svg g.t3-hit:focus-visible .t3-node { stroke: #2471a3; stroke-width: 3px; }
    </style>
-   <script><!-- @include scripts/04-inline.js --></script>
-
-   <p>The forward algorithm fills each cell with the ways to reach it, using exactly those moves.</p>
-
-   <div class="eq-card" id="ctcFwdEq">
-       <div class="eq-what">Each cell adds the paths that flow in from the row above, times this frame's probability.</div>
-       <div class="eq-line eq-active" data-eqline="0">\(\displaystyle \htmlStyle{color:#2471a3}{\alpha_{t}(s)} = \htmlStyle{color:var(--sym-prob)}{p_{t}(l'_{s})} \cdot (\htmlStyle{color:#2471a3}{\alpha_{t-1}(s)}\)</div>
-        <div class="eq-why eq-active" data-eqline="0"><span class="eqt" style="color:#2471a3">\(\alpha_t(s)\)</span>, alpha, is the total probability of every path that reaches column s at frame t: this frame's probability <span class="eqt" style="color:var(--sym-prob)">\(p_t(l'_s)\)</span> for the column's symbol, times what flows in from frame t &#8722; 1. Stay: a path already in column s stays there.</div>
-       <div class="eq-line eq-active" data-eqline="1">\(\displaystyle + \htmlStyle{color:#2471a3}{\alpha_{t-1}(s-1)}\)</div>
-        <div class="eq-why eq-active" data-eqline="1">Step: a path moves on from the column before.</div>
-       <div class="eq-line eq-active" data-eqline="2">\(\displaystyle + \htmlStyle{color:#2471a3}{\alpha_{t-1}(s-2)})\)</div>
-        <div class="eq-why eq-active" data-eqline="2">Skip: a path jumps two columns, counted only when <var>\(l'_s \neq l'_{s-2}\)</var> (<var>\(\neq\)</var> means differs from). Blanks sit in every odd column, so this one test blocks a blank-to-blank skip and a skip between two copies of the same letter. Columns outside the grid count as 0.</div>
-       <div class="eq-line eq-active" data-eqline="3">\(\displaystyle \htmlStyle{color:#2471a3}{\alpha_{1}(1)} = \htmlStyle{color:var(--sym-prob)}{p_{1}(\_)}\)</div>
-        <div class="eq-why eq-active" data-eqline="3">A path can start on the leading blank, so frame 1 seeds column 1 with the blank's probability.</div>
-       <div class="eq-line eq-active" data-eqline="4">\(\displaystyle \htmlStyle{color:#2471a3}{\alpha_{1}(2)} = \htmlStyle{color:var(--sym-prob)}{p_{1}(y_{1})}\)</div>
-        <div class="eq-why eq-active" data-eqline="4">It can also start on the first letter <var>\(y_1\)</var>, so column 2 is seeded too; every other column starts at 0.</div>
-       <div class="eq-line eq-active" data-eqline="5">\(\displaystyle \htmlClass{eqt}{\htmlData{k=P}{\htmlStyle{color:#7d3c98}{P(y \mid x)}}} = \htmlStyle{color:#2471a3}{\alpha_{T}(S)} + \htmlStyle{color:#2471a3}{\alpha_{T}(S - 1)}\)</div>
-        <div class="eq-why eq-active" data-eqline="5">A path ends on the trailing blank or on the last letter, so the total adds those two cells of the last frame T. <var>\(S = 2U + 1\)</var> is the number of columns.</div>
-     </div>
-
-   <p>ext is the extended target, blank then letter then blank, and col[s] is the column of probs that holds ext[s] (blank first, then the letters). The listings count frames and columns from 0, as Python does; the equations count from 1.</p>
-
+<script><!-- @include scripts/04-inline.js --></script>
+<p>The forward algorithm fills each cell with the ways to reach it, using exactly those moves.</p>
+<div class="eq-card" id="ctcFwdEq">
+<div class="eq-what">Each cell adds the paths that flow in from the row above, times this frame's probability.</div>
+<div class="eq-drop" data-equation="line1" id="ctcFwdEq-line1-drop"><button aria-expanded="false" class="eq-drop-head" type="button"><div class="eq-line eq-active" data-eqline="0" data-equation="line1">\(\displaystyle \htmlStyle{color:#2471a3}{\alpha_{t}(s)} = \htmlStyle{color:var(--sym-prob)}{p_{t}(l'_{s})} \cdot (\htmlStyle{color:#2471a3}{\alpha_{t-1}(s)}\)</div></button><div class="eq-drop-body"><div class="eq-why eq-active" data-eqline="0"><span class="eqt" style="color:#2471a3">\(\alpha_t(s)\)</span>, alpha, is the total probability of every path that reaches column s at frame t: this frame's probability <span class="eqt" style="color:var(--sym-prob)">\(p_t(l'_s)\)</span> for the column's symbol, times what flows in from frame t − 1. Stay: a path already in column s stays there.</div></div></div>
+<div class="eq-drop" data-equation="line2" id="ctcFwdEq-line2-drop"><button aria-expanded="false" class="eq-drop-head" type="button"><div class="eq-line eq-active" data-eqline="1" data-equation="line2">\(\displaystyle + \htmlStyle{color:#2471a3}{\alpha_{t-1}(s-1)}\)</div></button><div class="eq-drop-body"><div class="eq-why eq-active" data-eqline="1">Step: a path moves on from the column before.</div></div></div>
+<div class="eq-drop" data-equation="line3" id="ctcFwdEq-line3-drop"><button aria-expanded="false" class="eq-drop-head" type="button"><div class="eq-line eq-active" data-eqline="2" data-equation="line3">\(\displaystyle + \htmlStyle{color:#2471a3}{\alpha_{t-1}(s-2)})\)</div></button><div class="eq-drop-body"><div class="eq-why eq-active" data-eqline="2">Skip: a path jumps two columns, counted only when <var>\(l'_s \neq l'_{s-2}\)</var> (<var>\(\neq\)</var> means differs from). Blanks sit in every odd column, so this one test blocks a blank-to-blank skip and a skip between two copies of the same letter. Columns outside the grid count as 0.</div></div></div>
+<div class="eq-drop" data-equation="line4" id="ctcFwdEq-line4-drop"><button aria-expanded="false" class="eq-drop-head" type="button"><div class="eq-line eq-active" data-eqline="3" data-equation="line4">\(\displaystyle \htmlStyle{color:#2471a3}{\alpha_{1}(1)} = \htmlStyle{color:var(--sym-prob)}{p_{1}(\_)}\)</div></button><div class="eq-drop-body"><div class="eq-why eq-active" data-eqline="3">A path can start on the leading blank, so frame 1 seeds column 1 with the blank's probability.</div></div></div>
+<div class="eq-drop" data-equation="line5" id="ctcFwdEq-line5-drop"><button aria-expanded="false" class="eq-drop-head" type="button"><div class="eq-line eq-active" data-eqline="4" data-equation="line5">\(\displaystyle \htmlStyle{color:#2471a3}{\alpha_{1}(2)} = \htmlStyle{color:var(--sym-prob)}{p_{1}(y_{1})}\)</div></button><div class="eq-drop-body"><div class="eq-why eq-active" data-eqline="4">It can also start on the first letter <var>\(y_1\)</var>, so column 2 is seeded too; every other column starts at 0.</div></div></div>
+<div class="eq-drop" data-equation="line6" id="ctcFwdEq-line6-drop"><button aria-expanded="false" class="eq-drop-head" type="button"><div class="eq-line eq-active" data-eqline="5" data-equation="line6">\(\displaystyle \htmlClass{eqt}{\htmlData{k=ctcFwdEq-P-1}{\htmlStyle{color:#7d3c98}{P(y \mid x)}}} = \htmlStyle{color:#2471a3}{\alpha_{T}(S)} + \htmlStyle{color:#2471a3}{\alpha_{T}(S - 1)}\)</div></button><div class="eq-drop-body"><div class="eq-why eq-active" data-eqline="5">A path ends on the trailing blank or on the last letter, so the total adds those two cells of the last frame T. <var>\(S = 2U + 1\)</var> is the number of columns.</div></div></div>
+</div>
+<p>ext is the extended target, blank then letter then blank, and col[s] is the column of probs that holds ext[s] (blank first, then the letters). The listings count frames and columns from 0, as Python does; the equations count from 1.</p>
 <pre><code class="language-python">import numpy as np
 
 def ctc_forward(probs, ext, col):
@@ -238,13 +188,13 @@ def ctc_forward(probs, ext, col):
     total = alpha[-1, -2:].sum()
     return alpha, total
 </code></pre>
-   <p>Build ext and col once, before the call:</p>
+<p>Build ext and col once, before the call:</p>
 <pre><code class="language-python">ext = ["_"] + [x for ch in target
                for x in (ch, "_")]
 col = [vocab.index(ch)
        for ch in ext]
 </code></pre>
-   <style>
+<style>
     #dpDemo td.cell.dp-spot { outline: 3px solid #1a252f; outline-offset: -3px; font-weight: bold; }
     #dpDemo td.cell.dp-src { outline: 3px solid #2471a3; outline-offset: -3px; }
     #dpDemo td.cell.dp-zero { background: #e9ebec; }
@@ -276,32 +226,19 @@ col = [vocab.index(ch)
       #dpDemo .ctc-grid td.rowlab { padding-right: 6px; font-size: 0.85em; }
     }
    </style>
-
-   <h3 id="forward-algorithm">The forward algorithm</h3>
-
-   <p>Each cell of the forward table adds what flows in from its three neighbors in the row above, times this frame's probability. The same forward recursion runs a hidden Markov model; the HMM page builds it from scratch<!-- link-pending: hmm.html -->.</p>
-
-
-   <div class="demo" id="dpDemo">
+<h3 id="forward-algorithm">The forward algorithm</h3>
+<p>Each cell of the forward table adds what flows in from its three neighbors in the row above, times this frame's probability. The same forward recursion runs a hidden Markov model; the HMM page builds it from scratch<!-- link-pending: hmm.html -->.</p>
+<div class="demo" id="dpDemo">
 <div class="btn-row" style="justify-content:center">
-       <button type="button" id="dpPlay">Play</button>
-       <button type="button" id="dpReset" class="ghost">Reset</button>
-       <button type="button" id="dpStep" class="ghost">Step</button>
-     </div>
+<button id="dpPlay" type="button">Play</button>
+<button class="ghost" id="dpReset" type="button">Reset</button>
+<button class="ghost" id="dpStep" type="button">Step</button>
+</div>
 <div class="ctc-grid-wrap canvas-wrap">
-       <table class="ctc-grid" id="dpGrid"></table>
-     </div>
+<table class="ctc-grid" id="dpGrid"></table>
+</div>
 <div class="ctc-readout worked" id="dpRead"></div>
 <div class="demo-stats" id="dpTotal"></div>
-
 </div>
 <p class="caption">Six rows of local sums hold the total over every alignment without listing a single one.</p>
-
-   
-   <script><!-- @include scripts/05-inline.js --></script>
-
-
-
-   
-
-   
+<script><!-- @include scripts/05-inline.js --></script>

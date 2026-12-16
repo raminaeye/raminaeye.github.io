@@ -1,10 +1,10 @@
 <h2 id="failure-modes"><span class="secnum">7</span> Recognizing checkpoint settings</h2>
-  <p>
+<p>
     A <strong>checkpoint</strong> is a saved set of model weights. It travels with a <strong>config</strong>, a settings file. The code above runs plain RoPE. This section only helps you recognize whether a Llama checkpoint matches it. It does not teach the longer-text forms. If a setting does not match, change the code or use library code that reads it.
   </p>
-  <div class="config-card" role="img" aria-label="A small config. At the top level sit hidden size, number of heads, and head size. Inside it, a rope parameters entry holds the form name and the base.">
-    <strong>A small config, pictured</strong>
-    <pre>{
+<div aria-label="A small config. At the top level sit hidden size, number of heads, and head size. Inside it, a rope parameters entry holds the form name and the base." class="config-card" role="img">
+<strong>A small config, pictured</strong>
+<pre>{
   "hidden_size": 4096,
   "num_attention_heads": 32,
   "head_dim": 128,
@@ -13,44 +13,42 @@
     "rope_theta": 10000
   }
 }</pre>
-    <p class="cfg-note">Top-level means at the outer level. An entry is one set of RoPE settings, here <code>rope_parameters</code>. <code>hidden_size</code> is each token list length before heads. <code>num_attention_heads</code> is the head count. <code>head_dim</code> is each query size in one head, the <var>\(d\)</var> of the formula. <code>rope_type</code> names the form. <code>rope_theta</code> is the base. <code>null</code> means a name with no value.</p>
-  </div>
-  <p>
+<p class="cfg-note">Top-level means at the outer level. An entry is one set of RoPE settings, here <code>rope_parameters</code>. <code>hidden_size</code> is each token list length before heads. <code>num_attention_heads</code> is the head count. <code>head_dim</code> is each query size in one head, the <var>\(d\)</var> of the formula. <code>rope_type</code> names the form. <code>rope_theta</code> is the base. <code>null</code> means a name with no value.</p>
+</div>
+<p>
     Five things must match: form name, pairing, base, head size, and generating position. A name the library does not read in that form does not change the turn. A name it does read must match.
   </p>
-  <h3 id="form-pairing"><span class="secnum">7.1</span> Form name and pairing</h3>
-  <p>
+<h3 id="form-pairing"><span class="secnum">7.1</span> Form name and pairing</h3>
+<p>
     A present, nonempty top-level <code>rope_scaling</code> entry wins, and <code>rope_parameters</code> is ignored. Otherwise the library reads <code>rope_parameters</code>. Absent, null, or an empty set means plain RoPE. Text or a list entry is rejected, including an empty list.
   </p>
-  <p>
+<p>
     Inside the entry, <code>rope_type</code> is read first. Older <code>type</code> counts only when it is absent. Absent or <code>default</code> is plain RoPE. Null, unknown, or <code>axial</code> is rejected. Axial turns along more than one axis, as for images.
   </p>
-  <p>
+<p>
     The longer-text names are <code>linear</code>, <code>dynamic</code>, <code>yarn</code>, <code>llama3</code>, <code>longrope</code>, and <code>proportional</code>. Each generally changes the speeds. A few exact settings still give plain speeds. These names decide them. <code>partial_rotary_factor</code> is the fraction of each list that turns. <code>factor</code> is a number each form uses to stretch the speeds or the lengths. <code>attention_factor</code> multiplies the cosine and sine tables. <code>max_position_embeddings</code> is the longest text length the config declares. <code>original_max_position_embeddings</code> is the longest length the model was first trained for. For <code>yarn</code>, <code>longrope</code>, and <code>llama3</code>, a top-level <code>original_max_position_embeddings</code> overwrites the entry value. When neither place has one, the library fills it from <code>max_position_embeddings</code>.
   </p>
-  <p>
+<p>
     In every longer-text form, <code>partial_rotary_factor</code> in the entry must be absent or 1, so the whole list turns. Null in the entry fails, because the library multiplies by it. A top-level value fills only an absent entry name. It never replaces a null entry value, and a top-level null is not copied.
   </p>
-  <div class="rule-cards">
-    <div class="rule"><strong>linear</strong><p>Plain speeds only when <code>factor</code> is 1.</p><p>A missing or null <code>factor</code> fails.</p></div>
-    <div class="rule"><strong>proportional</strong><p>Plain speeds only when <code>factor</code> is absent or 1.</p></div>
-    <div class="rule"><strong>yarn</strong><p>Plain speeds only when <code>factor</code> is 1, or null with <code>max_position_embeddings</code> equal to <code>original_max_position_embeddings</code>.</p><p><code>attention_factor</code> must be absent, null, or 1.</p><p>The original length must be a usable positive number. <code>beta_fast</code> and <code>beta_slow</code> set where the form blends two speed sets. After defaults of 32 and 1, <code>beta_fast</code> must be greater than <code>beta_slow</code>, and both must be usable numbers.</p><p>A missing <code>factor</code> fails.</p></div>
-    <div class="rule"><strong>llama3</strong><p>Plain speeds only when <code>factor</code> is 1.</p><p><code>low_freq_factor</code> and <code>high_freq_factor</code> mark slow and fast pairs. Both must be present, nonzero, and different from each other, because the library divides by them and by their difference.</p><p>The original length must be a usable positive number. A missing or null <code>factor</code> fails.</p></div>
-    <div class="rule"><strong>longrope</strong><p><code>short_factor</code> is the list used at or below the original length. <code>long_factor</code> is the list used past it. Each list must hold one number per pair, and every number must be 1.</p><p><code>attention_factor</code> must be 1. It may be absent or null only when <code>factor</code> is absent or at most 1, and the longest length is at most the original length.</p><p>The original length must be a usable positive number.</p></div>
-    <div class="rule"><strong>dynamic</strong><p>Plain speeds only while the text has never grown past <code>max_position_embeddings</code>.</p><p><code>factor</code> must be a finite number. Not a number and infinity both fail to give usable speeds.</p><p>The head size must not be 2, where its formula divides by zero.</p><p>Once text has grown past that length, the base changes, even at <code>factor</code> 1. Returning to exactly that length does not reset it. Only dropping strictly below it does.</p></div>
-  </div>
-  <p>
+<div class="rule-cards">
+<div class="rule"><strong>linear</strong><p>Plain speeds only when <code>factor</code> is 1.</p><p>A missing or null <code>factor</code> fails.</p></div>
+<div class="rule"><strong>proportional</strong><p>Plain speeds only when <code>factor</code> is absent or 1.</p></div>
+<div class="rule"><strong>yarn</strong><p>Plain speeds only when <code>factor</code> is 1, or null with <code>max_position_embeddings</code> equal to <code>original_max_position_embeddings</code>.</p><p><code>attention_factor</code> must be absent, null, or 1.</p><p>The original length must be a usable positive number. <code>beta_fast</code> and <code>beta_slow</code> set where the form blends two speed sets. After defaults of 32 and 1, <code>beta_fast</code> must be greater than <code>beta_slow</code>, and both must be usable numbers.</p><p>A missing <code>factor</code> fails.</p></div>
+<div class="rule"><strong>llama3</strong><p>Plain speeds only when <code>factor</code> is 1.</p><p><code>low_freq_factor</code> and <code>high_freq_factor</code> mark slow and fast pairs. Both must be present, nonzero, and different from each other, because the library divides by them and by their difference.</p><p>The original length must be a usable positive number. A missing or null <code>factor</code> fails.</p></div>
+<div class="rule"><strong>longrope</strong><p><code>short_factor</code> is the list used at or below the original length. <code>long_factor</code> is the list used past it. Each list must hold one number per pair, and every number must be 1.</p><p><code>attention_factor</code> must be 1. It may be absent or null only when <code>factor</code> is absent or at most 1, and the longest length is at most the original length.</p><p>The original length must be a usable positive number.</p></div>
+<div class="rule"><strong>dynamic</strong><p>Plain speeds only while the text has never grown past <code>max_position_embeddings</code>.</p><p><code>factor</code> must be a finite number. Not a number and infinity both fail to give usable speeds.</p><p>The head size must not be 2, where its formula divides by zero.</p><p>Once text has grown past that length, the base changes, even at <code>factor</code> 1. Returning to exactly that length does not reset it. Only dropping strictly below it does.</p></div>
+</div>
+<p>
     Outside these settings, a longer-text name is a mismatch. Inside a plain entry, only the base is read. The three deciding names above are ignored at any value.
   </p>
-  <p>
+<p>
     Pairing must match the stored weights: neighbors or halves. The config does not say which, so check the code or notes that made the checkpoint.
   </p>
-  <h3 id="base-head-position"><span class="secnum">7.2</span> Base, head size, generating position</h3>
-  <div class="rule-cards">
-    <div class="rule"><strong>Base</strong><p>Read <code>rope_theta</code> inside the entry found above. Only when the entry has none, or there is no entry, read the top-level <code>rope_theta</code>. Only when neither place has one does the library use 10000, its default.</p><p>A null in the place that supplies the base is rejected, not replaced by 10000. The base must be positive. At 1 every pair turns at the same speed. Below 1 the order flips but the library still computes. Zero or negative gives no usable speeds. Set <code>BASE</code> in the code to the value this order gives.</p></div>
-    <div class="rule"><strong>Head size</strong><p>It must be a positive even whole number equal to <code>d_k</code> in the code. It is <code>head_dim</code> when given. Null counts as not given.</p><p>When not given, it is the whole part of <code>hidden_size</code> divided by <code>num_attention_heads</code>, with any remainder dropped. The library also checks the config shape while reading it and fails on a mismatch, instead of quietly fixing it. That check rejects a hidden size that is not a multiple of the number of heads, whether <code>head_dim</code> is given or not.</p><p>An odd size, or zero or less, cannot be paired up. A given <code>head_dim</code> of zero is rejected. Unless the base is 1, a different head size makes every speed after the first pair wrong, because the formula divides by this size.</p></div>
-    <div class="rule"><strong>Generating position</strong><p>This is in the running code, not the config. Each new token must be turned by its own position number, so each stored key keeps its own turn. Restarting at 0 gives every new token the wrong turn.</p></div>
-  </div>
-  <hr>
-
-  
+<h3 id="base-head-position"><span class="secnum">7.2</span> Base, head size, generating position</h3>
+<div class="rule-cards">
+<div class="rule"><strong>Base</strong><p>Read <code>rope_theta</code> inside the entry found above. Only when the entry has none, or there is no entry, read the top-level <code>rope_theta</code>. Only when neither place has one does the library use 10000, its default.</p><p>A null in the place that supplies the base is rejected, not replaced by 10000. The base must be positive. At 1 every pair turns at the same speed. Below 1 the order flips but the library still computes. Zero or negative gives no usable speeds. Set <code>BASE</code> in the code to the value this order gives.</p></div>
+<div class="rule"><strong>Head size</strong><p>It must be a positive even whole number equal to <code>d_k</code> in the code. It is <code>head_dim</code> when given. Null counts as not given.</p><p>When not given, it is the whole part of <code>hidden_size</code> divided by <code>num_attention_heads</code>, with any remainder dropped. The library also checks the config shape while reading it and fails on a mismatch, instead of quietly fixing it. That check rejects a hidden size that is not a multiple of the number of heads, whether <code>head_dim</code> is given or not.</p><p>An odd size, or zero or less, cannot be paired up. A given <code>head_dim</code> of zero is rejected. Unless the base is 1, a different head size makes every speed after the first pair wrong, because the formula divides by this size.</p></div>
+<div class="rule"><strong>Generating position</strong><p>This is in the running code, not the config. Each new token must be turned by its own position number, so each stored key keeps its own turn. Restarting at 0 gives every new token the wrong turn.</p></div>
+</div>
+<hr/>

@@ -1,0 +1,18 @@
+<h2 id="in-practice"><span class="secnum">7</span> Baking the mask in and saving</h2>
+<p>In a real project pruning is a short stage between training and export. Prune, fine-tune the survivors, then bake the masks in with <code>pr.remove</code>, which stores each masked weight as a plain parameter again. A parameter is a weight the optimizer can update. In the code, <code>state_dict</code> is the dictionary of a model's saved weights, <code>sd</code> holds that dictionary, and <code>torch.save</code> writes it to a file, and <code>k</code> in the check is each saved key.</p>
+<pre aria-label="Python listing that bakes in every mask and saves the pruned weights" class="cs" data-cs="1-3,4-8"><code class="language-python">for layer in model.modules():
+    if isinstance(layer, KINDS):
+        pr.remove(layer, "weight")
+sd = model.state_dict()
+torch.save(sd, "pruned.pt")
+has_mask = any("mask" in k
+               for k in sd)
+print("mask keys left", has_mask)</code></pre>
+<ol class="cs-notes">
+<li><span class="cs-n">1</span>Each mask is baked into its weight and the mask storage is removed.</li>
+<li><span class="cs-n">2</span>The plain pruned weights are saved. It prints mask keys left False.</li>
+</ol>
+<p>While a mask is attached, each pruned layer stores both the original weights and the mask. A forward pre-hook, code PyTorch runs just before a layer, multiplies them on every forward pass. Memory for those weights therefore roughly doubles until the mask is baked in.</p>
+<p>The pruning step itself costs one sort of each layer's weights per round. That is small next to one epoch of fine-tuning, so the fine-tuning epochs dominate the cost.</p>
+<p>Per-layer pruning cuts the same share from every chosen layer. Global pruning ranks all chosen layers together with <span style="white-space:nowrap"><code>pr.global_unstructured</code>,</span> so at a given overall sparsity it can leave one layer barely pruned and another heavily pruned.</p>
+<p>Save only after baking the masks in. A state dict saved earlier carries original-weight and mask keys that an unpruned model will not load.</p>

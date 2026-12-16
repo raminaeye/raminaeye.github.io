@@ -87,6 +87,13 @@ def main():
         drops = card.find_all("div", class_="eq-drop")
         if drops and all(d.find("div", class_="eq-line") for d in drops):
             continue
+        # Unwrap any Gen-3 .eq-drop (which wrapped only notes, not .eq-line) so we never nest .eq-drop inside .eq-drop
+        for old_d in drops:
+            for old_h in old_d.find_all(class_="eq-drop-head"):
+                old_h.decompose()
+            for old_b in old_d.find_all(class_="eq-drop-body"):
+                old_b.unwrap()
+            old_d.unwrap()
 
         lines = card.find_all("div", class_="eq-line")
         if not lines:

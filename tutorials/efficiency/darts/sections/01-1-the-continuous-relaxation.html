@@ -1,0 +1,61 @@
+<h2 id="nas-darts"><span class="secnum">1</span> The continuous relaxation</h2>
+<p>A cell is a small graph whose nodes are feature maps, the outputs of one layer, and whose edges each apply one op, one candidate operation such as a 3x3 convolution or a skip connection that passes its input through unchanged. The network stacks copies of the cell. The search runs once, before the final model is trained, and it holds every candidate op at once in one network, the supernet. Two kinds of weights learn together: the ordinary network weights, and the architecture weights, one learnable number per candidate op on each edge.</p>
+<p>A hard choice is the problem: each edge must pick one op, and a hard pick has no gradient, no slope that says how a small change would change the loss, so <a href="gradient-descent.html">gradient descent</a> cannot train it. Differentiable Architecture Search (DARTS) replaces the pick with a soft average over all the ops. This is a <strong>continuous relaxation</strong>: every edge blends its candidate ops through a softmax, which turns numbers into positive shares that add to 1, of the <strong>architecture weights</strong> <var>\(\alpha\)</var>, one learnable number <var>\(\alpha _{o}\)</var> per candidate op <var>\(o\)</var> on each edge. Here <var>\(\alpha\)</var> is not a learning rate. Softmax itself is taught in <a href="crossentropy-loss.html#squash-compete">Cross-Entropy Loss</a>. When the search ends, each edge keeps only its strongest op, and that single-op network is the architecture the search found.</p>
+<div class="eq-card" id="dartsMixEq">
+<div class="eq-what">Each DARTS edge runs every candidate op at once and blends the outputs by a softmax of the architecture weights.</div>
+<div class="eq-drop" data-equation="line1" id="dartsMixEq-line1-drop"><button aria-expanded="false" class="eq-drop-head" type="button"><div class="eq-line eq-active" data-eqline="0" data-equation="line1">\(\displaystyle \bar{o}(x) = \sum_{o} \frac{e^{\alpha _{o}}}{\sum_{o'} e^{\alpha _{o'}}} \cdot o(x)\)</div></button><div class="eq-drop-body"><div class="eq-why-part eq-active" data-eqline="0" data-part="intuition">Every op runs at once; the architecture weights set how much each output counts.</div><div class="eq-why-part eq-active" data-eqline="0" data-part="mathematics">The bar over <var>\(o\)</var> is the blended output on input <var>\(x\)</var>. The sum runs over every op <var>\(o\)</var>; <var>\(o'\)</var> names the same set, so the denominator adds every weight. Exp makes weights positive, shares add to 1, and <var>\(o(x)\)</var> is that op alone. Smooth in <var>\(\alpha\)</var>, so gradients tune it.</div><div class="eq-why-part eq-active" data-eqline="0" data-part="example">Weights 1, 0 and -1 give shares 66.5, 24.5 and 9.0 percent: the first op mostly speaks.</div></div></div>
+<div class="eq-drop" data-equation="line2" id="dartsMixEq-line2-drop"><button aria-expanded="false" class="eq-drop-head" type="button"><div class="eq-line eq-active" data-eqline="1" data-equation="line2">\(\displaystyle \text{final op} = \operatorname{argmax}_{o} \alpha _{o}\)</div></button><div class="eq-drop-body"><div class="eq-why-part eq-active" data-eqline="1" data-part="intuition">At the end each edge keeps one op: a concrete architecture.</div><div class="eq-why-part eq-active" data-eqline="1" data-part="mathematics">Argmax over <var>\(o\)</var> picks the op with the biggest <var>\(\alpha _{o}\)</var>. It picks an op, not a number.</div><div class="eq-why-part eq-active" data-eqline="1" data-part="example">Weights 1, 0 and -1 keep the weight-1 op, the 66.5 percent share.</div></div></div>
+<figure class="nas-plot eq-plot" id="fig-auto-1"><!-- @include figures/01-fig-1.svg --><figcaption class="caption">A weight 1 higher than a rival gets about 2.7 times its share, because exp(1) is about 2.7.</figcaption></figure>
+</div>
+<p>The DARTS paper, posted on arXiv, the preprint server where papers appear before formal publication, draws the whole method in four panels. Panel (a) starts with unknown operations on the edges of a cell. Panel (b) places a mixture of candidate operations on every edge, the continuous relaxation. Panel (c) learns the mixing shares and the network weights together. Panel (d) keeps the strongest operation on each surviving edge, giving the final architecture.</p>
+<figure class="diagram" id="fig-8" style="margin:1.75rem 0;">
+<div style="max-width:680px;margin:0 auto;">
+<picture><source media="(max-width: 520px)" srcset="figures/papers/darts-fig1-phone.png">
+<img alt="Figure 1: four panels showing the same 4-node cell. Panel (a) has dashed edges marked with question marks, operations unknown. Panel (b) has every edge carrying parallel red, green, and blue edges, a mixture of candidate operations. Panel (c) has some edges bold and others faded as the mixing shares and network weights learn together. Panel (d) has one solid edge per surviving pair, the final architecture." src="figures/papers/darts-fig1.png" style="width:100%;height:auto;display:block;"/></source></picture>
+</div>
+<figcaption class="caption"><span class="fignum">Figure 1.</span> An overview of DARTS. (a) Operations on the edges are initially unknown. (b) Continuous relaxation of the search space by placing a mixture of candidate operations on each edge. (c) Joint optimization of the mixing probabilities and the network weights by solving a bilevel optimization problem, two nested problems. (d) Inducing the final architecture from the learned mixing probabilities. <a href="https://arxiv.org/abs/1806.09055">arXiv:1806.09055</a></figcaption>
+</figure>
+<p>The code uses PyTorch, a machine learning library. In it, <code>nn</code> is the neural-network module, holding layers such as <code>nn.Conv2d</code>, a 2-D convolution, and <code>nn.Identity</code>, which returns its input unchanged, the skip op. <code>F</code> is the functional module, holding operations such as <code>F.softmax</code>. <code>nn.ModuleList</code> registers a list of layers so their weights are tracked, and <code>nn.Parameter</code> marks a tensor, a multi-dimensional array of numbers, as learnable. A channel is one feature map in a stack of them. The listing builds one edge with three candidate ops on 8 channels, runs a batch of 2 inputs through the blend, and prints the output shape, the shares, and the kept op. All architecture weights start at 0, so the shares start equal and the first op wins the tie.</p>
+<pre aria-label="Code listing, one DARTS edge blending three candidate operations" class="cs" data-cs="5-12,14-21,23-35" role="region" tabindex="0"><code class="language-python">import torch
+import torch.nn as nn
+import torch.nn.functional as F
+
+class DartsBlock(nn.Module):
+    def __init__(self, c, ops):
+        super().__init__()
+        self.ops = nn.ModuleList(
+            ops)
+        a = torch.zeros(len(ops))
+        self.alpha = nn.Parameter(
+            a)
+
+    def forward(self, x):
+        w = F.softmax(
+            self.alpha, dim=0)
+        outs = [op(x)
+            for op in self.ops]
+        return sum(
+            wi * o
+        for wi, o in zip(w, outs))
+
+torch.manual_seed(0)
+ops = [nn.Conv2d(8, 8, 3,
+                 padding=1),
+       nn.Conv2d(8, 8, 5,
+                 padding=2),
+       nn.Identity()]
+block = DartsBlock(8, ops)
+x = torch.randn(2, 8, 8, 8)
+print(block(x).shape)
+print(F.softmax(block.alpha,
+                dim=0))
+kept = ops[block.alpha.argmax()]
+print(type(kept).__name__)</code></pre>
+<ol class="cs-notes">
+<li><span class="cs-n">1</span>The candidate operations and one architecture weight <var>\(\alpha\)</var> per operation, starting at 0.</li>
+<li><span class="cs-n">2</span>Softmax over <var>\(\alpha\)</var>, then the weighted sum of every operation output.</li>
+<li><span class="cs-n">3</span>Builds the edge, runs it, and prints the shape, the equal shares, and the kept op.</li>
+</ol>
+<div class="output">torch.Size([2, 8, 8, 8])<br/>tensor([0.3333, 0.3333, 0.3333])<br/>Conv2d</div>
+<p>What did this buy? The setup first. CIFAR-10 is an image dataset with 10 classes, and ImageNet is a much larger image dataset with 1000 classes. Penn Treebank and WikiText-2 are text datasets for language modelling, predicting the next word. Test error is the percent of test images classified wrong, top-1 error is the percent where the single best guess is wrong, and perplexity scores next-word prediction, lower meaning less surprised by the true next word. Search cost is counted in GPU-days, one graphics processing unit, the chip that trains these networks, running for one day. NASNet-A is an earlier architecture found by reinforcement learning (RL), where a controller learns from reward which architecture to propose.</p>
+<p>With that setup, the DARTS paper reports a cell searched on CIFAR-10 reaching 2.76 percent test error with 3.3 million parameters, after a search costing 4 GPU-days in its second-order form, the form that uses one look-ahead gradient step in place of fully trained weights, and 1.5 GPU-days in its first-order form, which drops that step. NASNet-A reached 2.65 percent test error after a 2000 GPU-day search. The same CIFAR-10 cell, stacked into a bigger network and retrained on ImageNet in the mobile setting, a small-model budget of 4.7 million parameters, reached 26.7 percent top-1 error. A recurrent cell, a cell for sequence data such as text, searched on Penn Treebank reached 55.7 test perplexity there, and transferred to WikiText-2 it reached 69.6 test perplexity.</p>

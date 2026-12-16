@@ -1,16 +1,16 @@
 <h2 id="blip"><span class="secnum">2</span> One text model, three objectives, almost all weights shared</h2>
-  <p>
+<p>
     BLIP trains one <strong>multimodal mix of encoder-decoder</strong> (<strong>MED</strong>) on image-caption pairs.
     One text Transformer, started from BERT-base (a 12-layer text encoder), runs in three modes.
   </p>
-  <h3><span class="secnum">2.1</span> The three modes</h3>
-  <p>
+<h3><span class="secnum">2.1</span> The three modes</h3>
+<p>
     The <strong>unimodal encoder</strong> reads the caption alone and trains with the <strong>image-text contrastive</strong> loss (<strong>ITC</strong>), which pulls a matched image vector and caption vector together and pushes the batch's other captions apart, as in <a href="clip.html">Image-Text Contrastive Learning (CLIP)</a>.
     The <strong>image-grounded encoder</strong> also reads the image and trains with the <strong>image-text matching</strong> loss (<strong>ITM</strong>), a head that says matched or not.
     The <strong>image-grounded decoder</strong> writes the caption under <a href="attention-masks.html#causal-mask">causal</a> self-attention and trains with the <strong>language modeling</strong> loss (<strong>LM</strong>). In the figure, FFN is the feed-forward network inside each block, and [CLS] is a special first token whose output summarizes the whole caption. Each column ends in its own small head, not drawn: a projection that makes the ITC summary, a matching head that outputs the ITM probability, and a word head that scores the next word for LM. Orange marks the image side, not shared weights.
   </p>
 <figure class="figure mtd-fig" id="fig-blip-s-three"><!-- @include figures/01-fig-1.svg --><figcaption class="caption"><span class="fignum">the opening figure.</span> Encoder and decoder share everything except self-attention; a first token picks the mode.</figcaption></figure>
-  <p><a class="xref" href="#fig-blip-s-three">the opening figure</a> shows one text model doing three jobs, with the columns sharing everything except self-attention. The left column scores a caption against the image without reading it, the middle column reads the image to judge the match, and the right column reads the image to write the next word. Take the dog photo: the same weights score 'a dog runs on the sand', judge the changed caption 'a dog runs on the grass' not matched, and write the sand caption word by word.</p>
+<p><a class="xref" href="#fig-blip-s-three">the opening figure</a> shows one text model doing three jobs, with the columns sharing everything except self-attention. The left column scores a caption against the image without reading it, the middle column reads the image to judge the match, and the right column reads the image to write the next word. Take the dog photo: the same weights score 'a dog runs on the sand', judge the changed caption 'a dog runs on the grass' not matched, and write the sand caption word by word.</p>
 <p>The toy code below shows only the attention passes, not the whole model. In the full model the embedding, cross-attention and feed-forward weights are shared across modes, self-attention is not, and the first token, [CLS] for ITC, [Encode] for ITM or [Decode] for LM, picks the mode. The code omits the embedding, feed-forward layers and first token, and its ITM line shows cross-attention only, although the full ITM pass also runs self-attention first, as the figure draws. The heads and losses sit on top and are taught below.</p>
 <!-- C1: 15 lines, over the 12-line P55 default; kept because it is one three-pass function, P80-sectioned like C2. -->
 <pre class="cs" data-cs="4-10,12,13,14-15"><code class="language-python">import torch
@@ -29,87 +29,62 @@ itm, _ = cross(txt, img, img)      # ITM, separate pass, reads img
 y, _ = causal_self_attn(txt, txt, txt, attn_mask=causal)
 lm, _ = cross(y, img, img)         # LM, causal, reads img</code></pre>
 <ol class="cs-notes">
-  <li><span class="cs-n">1</span> Image features, caption tokens, the shared layers and the decoder's own causal self-attention, the three columns of <a class="xref" href="#fig-blip-s-three">the opening figure</a>.</li>
-  <li><span class="cs-n">2</span> ITC, text attends only to itself, the left column of <a class="xref" href="#fig-blip-s-three">the opening figure</a>.</li>
-  <li><span class="cs-n">3</span> ITM, text also reads the image, the middle column of <a class="xref" href="#fig-blip-s-three">the opening figure</a>.</li>
-  <li><span class="cs-n">4</span> LM, causal text reading the image, the right column of <a class="xref" href="#fig-blip-s-three">the opening figure</a>.</li>
+<li><span class="cs-n">1</span> Image features, caption tokens, the shared layers and the decoder's own causal self-attention, the three columns of <a class="xref" href="#fig-blip-s-three">the opening figure</a>.</li>
+<li><span class="cs-n">2</span> ITC, text attends only to itself, the left column of <a class="xref" href="#fig-blip-s-three">the opening figure</a>.</li>
+<li><span class="cs-n">3</span> ITM, text also reads the image, the middle column of <a class="xref" href="#fig-blip-s-three">the opening figure</a>.</li>
+<li><span class="cs-n">4</span> LM, causal text reading the image, the right column of <a class="xref" href="#fig-blip-s-three">the opening figure</a>.</li>
 </ol>
-  <h3><span class="secnum">2.2</span> What is shared and what is not</h3>
-  <p>
+<h3><span class="secnum">2.2</span> What is shared and what is not</h3>
+<p>
     The encoder and the decoder share all parameters except for self-attention: the embedding layers, the cross-attention layers and the feed-forward networks are one set of weights.
     Self-attention stays separate because encoding looks both ways while decoding may only look back.
     A first token tells the model which mode it is in: <strong>[CLS]</strong> for contrastive scoring, <strong>[Encode]</strong> for matching, <strong>[Decode]</strong> for writing.
   </p>
-  <h3><span class="secnum">2.3</span> The three losses</h3>
-  <p>
+<h3><span class="secnum">2.3</span> The three losses</h3>
+<p>
     Each image-caption pair needs one forward pass through the image encoder and three through the text model, one per loss.
     The contrastive loss compares the image and caption summaries. It is the coarse job: one vector per side, ranked against the whole batch, which is what makes retrieval fast. It learns from a momentum encoder, a slow copy of the model whose weights move a small step toward the training weights each update, so it changes smoothly, whose soft targets, graded match scores instead of hard yes or no, keep captions that may also match from being fully punished.
     The matching loss is the fine job ITC cannot do: the caption reads the image through cross-attention, then a head outputs one probability that the pair matches, so a single wrong word can flip the verdict. It trains on hard negatives, wrong captions that scored high under ITC, because easy wrong captions teach the head nothing.
     The captioning loss predicts each word from the image and the words so far, with label smoothing of 0.1, which moves a tenth of the target weight off the true word onto the rest, so the model never puts all its weight on one word.
   </p>
-  <div class="eq-card" id="blipItcEq">
-    <div class="eq-what">An image and a caption score as high as the match between their two summary vectors.</div>
-    <div class="eq-line eq-active"><span class="eq-ln">1</span>\(\displaystyle s(I, C) = \operatorname{sim}(\htmlStyle{color:#1f618d}{v}, \htmlStyle{color:#2c3e50}{t})\)</div>
-    <div class="eq-why-part eq-active" data-eqline="0" data-part="intuition">A caption that fits the dog photo points the same way as the photo, so their match is one number.</div>
-    <div class="eq-why-part eq-active" data-eqline="0" data-part="mathematics">\(\htmlStyle{color:#1f618d}{v}\) is the image summary, the image [CLS] vector after its projection, a small learned layer that maps it to the comparison space, normalized to length 1. \(\htmlStyle{color:#2c3e50}{t}\) is the caption summary, the text [CLS] vector after its projection, the matching small learned layer, normalized to length 1. \(s\) is the match score, \(I\) is the image and \(C\) is the caption. \(\operatorname{sim}\) is the cosine comparison, the dot of two length-1 vectors, so its value is the cosine of the angle between them. Training raises this score for matched pairs, and through the momentum soft targets it does not fully punish captions that may also match, because some nominal negatives, captions labelled wrong only because they came from another image, may actually match.</div>
-    <div class="eq-why-part eq-active" data-eqline="0" data-part="example">Take the dog photo with 'a dog runs on the sand': the two summaries point nearly the same way, so the score is high.</div>
-    
-  </div>
-  <div class="eq-card" id="blipItmEq">
-    <div class="eq-what">The matching head reads image and caption together and outputs one probability that they match.</div>
-    <div class="eq-line eq-active"><span class="eq-ln">2</span>\(\displaystyle p_{\mathrm{match}} = \sigma(\mathrm{head}(\htmlStyle{color:#7d3c98}{h_{[Encode]}}))\)</div>
-    <div class="eq-why-part eq-active" data-eqline="0" data-part="intuition">Unlike the coarse ITC score, this verdict is made after the caption has read the picture, so one wrong word can sink it.</div>
-    <div class="eq-why-part eq-active" data-eqline="0" data-part="mathematics">\(p_{\mathrm{match}}\) is the probability the pair matches. \(\htmlStyle{color:#7d3c98}{h_{[Encode]}}\) is the [Encode] token output after cross-attention to the image. The head is one small learned layer turning that vector into one score, and \(\sigma\) is the sigmoid squashing the score into a probability. Matched means the probability reaches one half, the threshold CapFilt later uses to keep or drop a caption.</div>
-    <div class="eq-why-part eq-active" data-eqline="0" data-part="example">Take the dog photo with the changed caption about grass: the head sees sand in the picture and grass in the words, so the probability falls below one half and the verdict is not matched.</div>
-  </div>
-  <div class="eq-card" id="blipLmEq">
-    <div class="eq-what">The captioning loss is low when the decoder, reading the image, predicts each caption word well.</div>
-    <div class="eq-line eq-active"><span class="eq-ln">3</span>\(\displaystyle L = -\frac{1}{T}\sum_{t=1}^{T} \log P(\htmlStyle{color:#2c3e50}{w_{t}} | \htmlStyle{color:#a04000}{I}, \htmlStyle{color:#2c3e50}{w_{&lt;t}})\)</div>
-    <div class="eq-why-part eq-active" data-eqline="0" data-part="intuition">The picture has to help choose each next word, not just match the caption as a whole, so a word the photo does not support is charged where it occurs.</div>
-    <div class="eq-why-part eq-active" data-eqline="0" data-part="mathematics">\(L\) is the loss for one caption and \(P\) is the probability the decoder gives a word. Here \(t\) is a word position, a different use of the letter from the caption summary in the ITC card. \(T\) is the caption length. \(\htmlStyle{color:#2c3e50}{w_{t}}\) is the true word at position \(t\). \(\htmlStyle{color:#a04000}{I}\) is the image the decoder reads through cross-attention. \(\htmlStyle{color:#2c3e50}{w_{\lt t}}\) is the words written so far. The minus sign turns higher probabilities into lower loss. The sum adds one term per caption word, and log turns each word probability into a score where a probability of 1 is best. Dividing by \(T\) keeps long and short captions on one scale. The targets are softened by 0.1.</div>
-    <div class="eq-why-part eq-active" data-eqline="0" data-part="example">Take the dog photo and the caption 'a dog runs on the sand': the decoder predicts 'dog' after 'a', then 'runs', then the rest, each word read against the photo.</div>
-    
-  </div>
-  <h3><span class="secnum">2.4</span> One image-caption pair through the three passes</h3>
-  <p>One set of weights, three jobs, switched by the mask and the first token.</p>
-  <div class="demo" id="blipWalk">
-    <div class="demo-controls">
-      <button type="button" class="bv-btn" id="blipWalkPrev">Prev</button>
-      <button type="button" class="bv-btn" id="blipWalkNext">Next</button>
-      <button type="button" class="bv-btn" id="blipWalkReset">Reset</button>
-      <button type="button" class="bv-btn" id="blipWalkPlay" aria-pressed="false">Play</button>
-      <span class="walk-lbl" id="blipWalkLbl">Step 1 of 4</span>
-    </div>
-    <div class="demo-controls">
-      <label class="sl-lab" for="blipStep">Step <span id="blipStepV">1, image forward</span></label>
-      <input type="range" id="blipStep" min="1" max="4" step="1" value="1" aria-label="Walkthrough step">
-    </div>
-    <div class="demo-buttons" role="group" aria-label="Text mode">
-      <button type="button" data-step="2" aria-pressed="false">ITC</button>
-      <button type="button" data-step="3" aria-pressed="false">ITM</button>
-      <button type="button" data-step="4" aria-pressed="false">LM</button>
-    </div>
+<div class="eq-card" id="blipItcEq">
+<div class="eq-what">An image and a caption score as high as the match between their two summary vectors.</div>
+<div class="eq-drop" data-equation="line1" id="blipItcEq-line1-drop"><button aria-expanded="false" class="eq-drop-head" type="button"><div class="eq-line eq-active" data-equation="line1"><span class="eq-ln">1</span>\(\displaystyle s(I, C) = \operatorname{sim}(\htmlStyle{color:#1f618d}{v}, \htmlStyle{color:#2c3e50}{t})\)</div></button><div class="eq-drop-body"><div class="eq-why-part eq-active" data-eqline="0" data-part="intuition">A caption that fits the dog photo points the same way as the photo, so their match is one number.</div><div class="eq-why-part eq-active" data-eqline="0" data-part="mathematics">\(\htmlStyle{color:#1f618d}{v}\) is the image summary, the image [CLS] vector after its projection, a small learned layer that maps it to the comparison space, normalized to length 1. \(\htmlStyle{color:#2c3e50}{t}\) is the caption summary, the text [CLS] vector after its projection, the matching small learned layer, normalized to length 1. \(s\) is the match score, \(I\) is the image and \(C\) is the caption. \(\operatorname{sim}\) is the cosine comparison, the dot of two length-1 vectors, so its value is the cosine of the angle between them. Training raises this score for matched pairs, and through the momentum soft targets it does not fully punish captions that may also match, because some nominal negatives, captions labelled wrong only because they came from another image, may actually match.</div><div class="eq-why-part eq-active" data-eqline="0" data-part="example">Take the dog photo with 'a dog runs on the sand': the two summaries point nearly the same way, so the score is high.</div></div></div>
+</div>
+<div class="eq-card" id="blipItmEq">
+<div class="eq-what">The matching head reads image and caption together and outputs one probability that they match.</div>
+<div class="eq-drop" data-equation="line1" id="blipItmEq-line1-drop"><button aria-expanded="false" class="eq-drop-head" type="button"><div class="eq-line eq-active" data-equation="line1"><span class="eq-ln">2</span>\(\displaystyle p_{\mathrm{match}} = \sigma(\mathrm{head}(\htmlStyle{color:#7d3c98}{h_{[Encode]}}))\)</div></button><div class="eq-drop-body"><div class="eq-why-part eq-active" data-eqline="0" data-part="intuition">Unlike the coarse ITC score, this verdict is made after the caption has read the picture, so one wrong word can sink it.</div><div class="eq-why-part eq-active" data-eqline="0" data-part="mathematics">\(p_{\mathrm{match}}\) is the probability the pair matches. \(\htmlStyle{color:#7d3c98}{h_{[Encode]}}\) is the [Encode] token output after cross-attention to the image. The head is one small learned layer turning that vector into one score, and \(\sigma\) is the sigmoid squashing the score into a probability. Matched means the probability reaches one half, the threshold CapFilt later uses to keep or drop a caption.</div><div class="eq-why-part eq-active" data-eqline="0" data-part="example">Take the dog photo with the changed caption about grass: the head sees sand in the picture and grass in the words, so the probability falls below one half and the verdict is not matched.</div></div></div>
+</div>
+<div class="eq-card" id="blipLmEq">
+<div class="eq-what">The captioning loss is low when the decoder, reading the image, predicts each caption word well.</div>
+<div class="eq-drop" data-equation="line1" id="blipLmEq-line1-drop"><button aria-expanded="false" class="eq-drop-head" type="button"><div class="eq-line eq-active" data-equation="line1"><span class="eq-ln">3</span>\(\displaystyle L = -\frac{1}{T}\sum_{t=1}^{T} \log P(\htmlStyle{color:#2c3e50}{w_{t}} | \htmlStyle{color:#a04000}{I}, \htmlStyle{color:#2c3e50}{w_{&lt;t}})\)</div></button><div class="eq-drop-body"><div class="eq-why-part eq-active" data-eqline="0" data-part="intuition">The picture has to help choose each next word, not just match the caption as a whole, so a word the photo does not support is charged where it occurs.</div><div class="eq-why-part eq-active" data-eqline="0" data-part="mathematics">\(L\) is the loss for one caption and \(P\) is the probability the decoder gives a word. Here \(t\) is a word position, a different use of the letter from the caption summary in the ITC card. \(T\) is the caption length. \(\htmlStyle{color:#2c3e50}{w_{t}}\) is the true word at position \(t\). \(\htmlStyle{color:#a04000}{I}\) is the image the decoder reads through cross-attention. \(\htmlStyle{color:#2c3e50}{w_{\lt t}}\) is the words written so far. The minus sign turns higher probabilities into lower loss. The sum adds one term per caption word, and log turns each word probability into a score where a probability of 1 is best. Dividing by \(T\) keeps long and short captions on one scale. The targets are softened by 0.1.</div><div class="eq-why-part eq-active" data-eqline="0" data-part="example">Take the dog photo and the caption 'a dog runs on the sand': the decoder predicts 'dog' after 'a', then 'runs', then the rest, each word read against the photo.</div></div></div>
+</div>
+<h3><span class="secnum">2.4</span> One image-caption pair through the three passes</h3>
+<p>One set of weights, three jobs, switched by the mask and the first token.</p>
+<div class="demo" id="blipWalk">
+<div class="demo-controls">
+<button class="bv-btn" id="blipWalkPrev" type="button">Prev</button>
+<button class="bv-btn" id="blipWalkNext" type="button">Next</button>
+<button class="bv-btn" id="blipWalkReset" type="button">Reset</button>
+<button aria-pressed="false" class="bv-btn" id="blipWalkPlay" type="button">Play</button>
+<span class="walk-lbl" id="blipWalkLbl">Step 1 of 4</span>
+</div>
+<div class="demo-controls">
+<label class="sl-lab" for="blipStep">Step <span id="blipStepV">1, image forward</span></label>
+<input aria-label="Walkthrough step" id="blipStep" max="4" min="1" step="1" type="range" value="1"/>
+</div>
+<div aria-label="Text mode" class="demo-buttons" role="group">
+<button aria-pressed="false" data-step="2" type="button">ITC</button>
+<button aria-pressed="false" data-step="3" type="button">ITM</button>
+<button aria-pressed="false" data-step="4" type="button">LM</button>
+</div>
 <!-- @include figures/02-blipwtsvg.svg -->
-
-    <p class="demo-read" id="blipWalkRead" aria-live="polite"></p>
-    <div class="eq-card eq-stepped" id="blipWalkCard">
-      <div class="eq-what">One image pass feeds all three jobs. The image is read once: its features feed all three passes, and the [CLS] summary feeds ITC only. This walkthrough steps through the three passes in turn.</div>
-      <div class="eq-line" data-eqline="1"><span class="eq-ln">1</span>\(\displaystyle s(I, C) = \operatorname{sim}(\htmlStyle{color:#1f618d}{v}, \htmlStyle{color:#2c3e50}{t})\)</div>
-      <div class="eq-why-part" data-eqline="1" data-part="intuition">A caption that fits the dog photo points the same way as the photo, so their match is one number.</div>
-      <div class="eq-why-part" data-eqline="1" data-part="mathematics">\(\htmlStyle{color:#1f618d}{v}\) is the image summary, the image [CLS] vector after its projection, a small learned layer that maps it to the comparison space, normalized to length 1. \(\htmlStyle{color:#2c3e50}{t}\) is the caption summary, the text [CLS] vector after its projection, the matching small learned layer, normalized to length 1. \(s\) is the match score, \(I\) is the image and \(C\) is the caption. \(\operatorname{sim}\) is the cosine comparison, the dot of two length-1 vectors, so its value is the cosine of the angle between them. Training raises this score for matched pairs, and through the momentum soft targets it does not fully punish captions that may also match, because some nominal negatives may be positives.</div>
-      <div class="eq-why-part" data-eqline="1" data-part="example">Take the dog photo with 'a dog runs on the sand': the two summaries point nearly the same way, so the score is high.</div>
-      <div class="eq-line" data-eqline="2"><span class="eq-ln">2</span>\(\displaystyle p_{\mathrm{match}} = \sigma(\mathrm{head}(\htmlStyle{color:#7d3c98}{h_{[Encode]}}))\)</div>
-      <div class="eq-why-part" data-eqline="2" data-part="intuition">The matching head judges the pair after the caption has read the picture.</div>
-      <div class="eq-why-part" data-eqline="2" data-part="mathematics">\(p_{\mathrm{match}}\) is the match probability, the head turns the [Encode] output into one score, and \(\sigma\) squashes it into a probability. Matched means at least one half.</div>
-      <div class="eq-why-part" data-eqline="2" data-part="example">The grass caption against the sand photo falls below one half, so not matched.</div>
-      <div class="eq-line" data-eqline="3"><span class="eq-ln">3</span>\(\displaystyle L = -\frac{1}{T}\sum_{t=1}^{T} \log P(\htmlStyle{color:#2c3e50}{w_{t}} | \htmlStyle{color:#a04000}{I}, \htmlStyle{color:#2c3e50}{w_{&lt;t}})\)</div>
-      <div class="eq-why-part" data-eqline="3" data-part="intuition">The picture has to help choose each next word, not just match the caption as a whole, so a word the photo does not support is charged where it occurs.</div>
-      <div class="eq-why-part" data-eqline="3" data-part="mathematics">\(L\) is the loss for one caption and \(P\) is the probability the decoder gives a word. Here \(t\) is a word position, a different use of the letter from the caption summary in the ITC card. \(T\) is the caption length. \(\htmlStyle{color:#2c3e50}{w_{t}}\) is the true word at position \(t\). \(\htmlStyle{color:#a04000}{I}\) is the image the decoder reads through cross-attention. \(\htmlStyle{color:#2c3e50}{w_{\lt t}}\) is the words written so far. The minus sign turns higher probabilities into lower loss. The sum adds one term per caption word, and log turns each word probability into a score where a probability of 1 is best. Dividing by \(T\) keeps long and short captions on one scale. The targets are softened by 0.1.</div>
-      <div class="eq-why-part" data-eqline="3" data-part="example">Take the dog photo and the caption 'a dog runs on the sand': the decoder predicts 'dog' after 'a', then 'runs', then the rest, each word read against the photo.</div>
-    </div>
-  </div>
-
-
-  <hr>
-
-  
+<p aria-live="polite" class="demo-read" id="blipWalkRead"></p>
+<div class="eq-card eq-stepped" id="blipWalkCard">
+<div class="eq-what">One image pass feeds all three jobs. The image is read once: its features feed all three passes, and the [CLS] summary feeds ITC only. This walkthrough steps through the three passes in turn.</div>
+<div class="eq-drop" data-equation="line1" id="blipWalkCard-line1-drop"><button aria-expanded="false" class="eq-drop-head" type="button"><div class="eq-line" data-eqline="1" data-equation="line1"><span class="eq-ln">1</span>\(\displaystyle s(I, C) = \operatorname{sim}(\htmlStyle{color:#1f618d}{v}, \htmlStyle{color:#2c3e50}{t})\)</div></button><div class="eq-drop-body"><div class="eq-why-part" data-eqline="1" data-part="intuition">A caption that fits the dog photo points the same way as the photo, so their match is one number.</div><div class="eq-why-part" data-eqline="1" data-part="mathematics">\(\htmlStyle{color:#1f618d}{v}\) is the image summary, the image [CLS] vector after its projection, a small learned layer that maps it to the comparison space, normalized to length 1. \(\htmlStyle{color:#2c3e50}{t}\) is the caption summary, the text [CLS] vector after its projection, the matching small learned layer, normalized to length 1. \(s\) is the match score, \(I\) is the image and \(C\) is the caption. \(\operatorname{sim}\) is the cosine comparison, the dot of two length-1 vectors, so its value is the cosine of the angle between them. Training raises this score for matched pairs, and through the momentum soft targets it does not fully punish captions that may also match, because some nominal negatives may be positives.</div><div class="eq-why-part" data-eqline="1" data-part="example">Take the dog photo with 'a dog runs on the sand': the two summaries point nearly the same way, so the score is high.</div></div></div>
+<div class="eq-drop" data-equation="line2" id="blipWalkCard-line2-drop"><button aria-expanded="false" class="eq-drop-head" type="button"><div class="eq-line" data-eqline="2" data-equation="line2"><span class="eq-ln">2</span>\(\displaystyle p_{\mathrm{match}} = \sigma(\mathrm{head}(\htmlStyle{color:#7d3c98}{h_{[Encode]}}))\)</div></button><div class="eq-drop-body"><div class="eq-why-part" data-eqline="2" data-part="intuition">The matching head judges the pair after the caption has read the picture.</div><div class="eq-why-part" data-eqline="2" data-part="mathematics">\(p_{\mathrm{match}}\) is the match probability, the head turns the [Encode] output into one score, and \(\sigma\) squashes it into a probability. Matched means at least one half.</div><div class="eq-why-part" data-eqline="2" data-part="example">The grass caption against the sand photo falls below one half, so not matched.</div></div></div>
+<div class="eq-drop" data-equation="line3" id="blipWalkCard-line3-drop"><button aria-expanded="false" class="eq-drop-head" type="button"><div class="eq-line" data-eqline="3" data-equation="line3"><span class="eq-ln">3</span>\(\displaystyle L = -\frac{1}{T}\sum_{t=1}^{T} \log P(\htmlStyle{color:#2c3e50}{w_{t}} | \htmlStyle{color:#a04000}{I}, \htmlStyle{color:#2c3e50}{w_{&lt;t}})\)</div></button><div class="eq-drop-body"><div class="eq-why-part" data-eqline="3" data-part="intuition">The picture has to help choose each next word, not just match the caption as a whole, so a word the photo does not support is charged where it occurs.</div><div class="eq-why-part" data-eqline="3" data-part="mathematics">\(L\) is the loss for one caption and \(P\) is the probability the decoder gives a word. Here \(t\) is a word position, a different use of the letter from the caption summary in the ITC card. \(T\) is the caption length. \(\htmlStyle{color:#2c3e50}{w_{t}}\) is the true word at position \(t\). \(\htmlStyle{color:#a04000}{I}\) is the image the decoder reads through cross-attention. \(\htmlStyle{color:#2c3e50}{w_{\lt t}}\) is the words written so far. The minus sign turns higher probabilities into lower loss. The sum adds one term per caption word, and log turns each word probability into a score where a probability of 1 is best. Dividing by \(T\) keeps long and short captions on one scale. The targets are softened by 0.1.</div><div class="eq-why-part" data-eqline="3" data-part="example">Take the dog photo and the caption 'a dog runs on the sand': the decoder predicts 'dog' after 'a', then 'runs', then the rest, each word read against the photo.</div></div></div>
+</div>
+</div>
+<hr/>

@@ -1,105 +1,65 @@
 <h2 id="how"><span class="secnum">2</span> The t-SNE algorithm</h2>
-<nav class="prereq-sec" aria-label="Builds on">
-  <p>Builds on <a href="kl-divergence.html#kl-uses">KL divergence</a> (KL Divergence, section 5) and <a href="optimizers.html#momentum">momentum</a> (SGD, Momentum and Nesterov, section 2)</p>
+<nav aria-label="Builds on" class="prereq-sec">
+<p>Builds on <a href="kl-divergence.html#kl-uses">KL divergence</a> (KL Divergence, section 5) and <a href="optimizers.html#momentum">momentum</a> (SGD, Momentum and Nesterov, section 2)</p>
 </nav>
-
-   <p>Four parts build the map: neighbor probabilities in the data, matching probabilities on the map, a cost comparing them, and its gradient.</p>
-
-   <h3 id="tsne-p"><span class="secnum">2.1</span> Neighbor probabilities in the data</h3>
-
-   <p>Point <var>\(i\)</var> puts a Gaussian bump on its distances, so near points get high probability. Each width <var>\(\sigma _{i}\)</var> is tuned so the point's <strong>perplexity</strong>, roughly how many neighbors it counts, hits one setting: narrow in dense regions, wide in sparse ones. On the MNIST digits of <a href="#paper">Section 4</a>, the usual perplexity of 30 means each point spreads its probability over roughly 30 neighbors; typical values run 5 to 50.</p>
-
-   <div class="eq-card" id="tsneEqP">
-       <div class="eq-what">t-SNE first turns distances between points into probabilities that they are neighbors.</div>
-       <div class="eq-line eq-active">\(\displaystyle \htmlClass{eqt}{\htmlData{k=a}{\htmlStyle{color:#566573}{a_{j|i}}}} = \exp\!\left(\frac{-d_{ij}^{2}}{2\htmlClass{eqt}{\htmlData{k=sig}{\htmlStyle{color:#2c3e50}{\sigma _{i}^{\htmlStyle{color:#2c3e50}{2}}}}}}\right)\)</div>
-       <div class="eq-why eq-active">A Gaussian bump of width <var>\(\sigma _{i}\)</var> measures how close <var>\(j\)</var> is to <var>\(i\)</var>, where <var>\(d_{ij}\)</var> is their distance in the original space.</div>
-       <div class="eq-line eq-active">\(\displaystyle \htmlClass{eqt}{\htmlData{k=p}{\htmlStyle{color:var(--sym-prob)}{p_{j|i}}}} = \frac{\htmlClass{eqt}{\htmlData{k=a}{\htmlStyle{color:#566573}{a_{j|i}}}}}{\sum_{k\ne i} a_{k|i}}\)</div>
-       <div class="eq-why eq-active">Divide by the row total so point <var>\(i\)</var>'s neighbor probabilities add up to one; the bar reads given.</div>
-       <div class="eq-line eq-active">\(\displaystyle \operatorname{Perp}(P_{i}) = 2^{H(P_{i})}\)</div>
-       <div class="eq-line eq-active">\(\displaystyle H(P_{i}) = -\sum_{j} \htmlClass{eqt}{\htmlData{k=p}{\htmlStyle{color:var(--sym-prob)}{p_{j|i}}}} \log _{2} \htmlClass{eqt}{\htmlData{k=p}{\htmlStyle{color:var(--sym-prob)}{p_{j|i}}}}\)</div>
-       <div class="eq-why eq-active"><var>\(P_{i}\)</var> is point <var>\(i\)</var>'s row of probabilities and <var>\(H\)</var> its entropy in bits, which grows as <var>\(\sigma _{i}\)</var> widens. Spread evenly over <var>\(k\)</var> neighbors, <var>\(H = \log_{2} k\)</var> and the perplexity is exactly <var>\(k\)</var>. A binary search sets each <var>\(\sigma _{i}\)</var> to hit the chosen perplexity; typical values run 5 to 50.</div>
-       <div class="eq-line eq-active">\(\displaystyle \htmlClass{eqt}{\htmlData{k=pij}{\htmlStyle{color:var(--sym-prob)}{p_{ij}}}} = \frac{\htmlClass{eqt}{\htmlData{k=p}{\htmlStyle{color:var(--sym-prob)}{p_{j|i}}}} + \htmlStyle{color:var(--sym-prob)}{p_{i|j}}}{2N}\)</div>
-       <div class="eq-why eq-active">Average the two directions into one joint distribution <var>\(P\)</var> over all <var>\(N\)</var> points, symmetric and still adding up to one.</div>
-        <div class="eq-why eq-active eq-sum">So <var>\(p_{ij}\)</var> is the data&#8217;s neighbor map: close neighbors get most of the probability. The eq card in <a href="#tsne-q">Section 2.2</a> builds the matching map in 2D.</div>
-     </div>
-
-   <h3 id="tsne-q"><span class="secnum">2.2</span> Neighbor probabilities on the map</h3>
-
-   <p>On the map, closeness uses a <strong>Student-t distribution</strong>, whose tail is much heavier than a Gaussian's. 2D has too little room to keep every medium distance, the <strong>crowding problem</strong>; the heavy tail lets moderately far pairs sit far apart on the map, so clusters do not pile into the middle.</p>
-
-   <div class="eq-card" id="tsneEqQ">
-       <div class="eq-what">In the 2D map, neighbor probabilities use a heavy-tailed curve so far points can sit far apart.</div>
-       <div class="eq-line eq-active">\(\displaystyle \htmlClass{eqt}{\htmlData{k=b}{\htmlStyle{color:#7d3c98}{b_{ij}}}} = (1 + \lVert y_{i} - y_{j}\rVert ^{2})^{-1}\)</div>
-       <div class="eq-why eq-active"><var>\(b_{ij}\)</var> mirrors the Gaussian bump of the eq card in <a href="#tsne-p">Section 2.1</a>, with a heavier tail. Closeness of map spots <var>\(y_{i}\)</var> and <var>\(y_{j}\)</var>; it falls off slowly with distance, so far pairs can stay far.</div>
-       <div class="eq-line eq-active">\(\displaystyle \htmlClass{eqt}{\htmlData{k=qij}{\htmlStyle{color:#1f618d}{q_{ij}}}} = \frac{\htmlClass{eqt}{\htmlData{k=b}{\htmlStyle{color:#7d3c98}{b_{ij}}}}}{\sum_{k\ne l} b_{kl}}\)</div>
-       <div class="eq-why eq-active">Divided by the total over all pairs, <var>\(Q\)</var> adds up to one like <var>\(P\)</var>, so the two compare entry by entry.</div>
-        <div class="eq-why eq-active eq-sum">So <var>\(q_{ij}\)</var> is the map&#8217;s version of <var>\(p_{ij}\)</var>: as map distance grows, the Student-t closeness falls off far more slowly than a Gaussian would, so the map can spread clusters without paying much. The eq card in <a href="#tsne-cost">Section 2.3</a> compares the two.</div>
-     </div>
-
-   <h3 id="tsne-cost"><span class="secnum">2.3</span> The cost and its gradient</h3>
-
-   <p>The cost adds up the mismatch over all pairs, and its gradient moves each map point.</p>
-
-   <div class="eq-card" id="tsneEqCost">
-       <div class="eq-what">t-SNE moves the map points to make the two neighbor maps match, measured by KL divergence.</div>
-       <div class="eq-line eq-active" data-eqline="0">\(\displaystyle \htmlClass{eqt}{\htmlData{k=C}{\htmlStyle{color:#7a6a00}{C}}} = \sum_{i\ne j} \htmlClass{eqt}{\htmlData{k=pij}{\htmlStyle{color:var(--sym-prob)}{p_{ij}}}}\cdot \log \frac{\htmlClass{eqt}{\htmlData{k=pij}{\htmlStyle{color:var(--sym-prob)}{p_{ij}}}}}{\htmlClass{eqt}{\htmlData{k=qij}{\htmlStyle{color:#1f618d}{q_{ij}}}}}\)</div>
-       <div class="eq-why eq-active" data-eqline="0"><var>\(p_{ij}\)</var> comes from the eq card in <a href="#tsne-p">Section 2.1</a>, and <var>\(q_{ij}\)</var> and <var>\(b_{ij}\)</var> from the eq card in <a href="#tsne-q">Section 2.2</a>. The cost <var>\(C\)</var> is the KL divergence from the data's distribution <var>\(P\)</var> to the map's distribution <var>\(Q\)</var>. A pair with a big <var>\(p_{ij}\)</var> but a small <var>\(q_{ij}\)</var>, true neighbors placed far apart, costs a lot; far pairs placed close cost little. The log ratio is zero when the two distributions agree on a pair and grows as <var>\(q_{ij}\)</var> falls below <var>\(p_{ij}\)</var>; weighting it by <var>\(p_{ij}\)</var> means mistakes on true neighbors dominate the cost.</div>
-       <div class="eq-line eq-active" data-eqline="1">\(\displaystyle \frac{\partial \htmlStyle{color:#7a6a00}{C}}{\partial y_{i}} = 4\cdot \sum_{j} \htmlClass{eqt}{\htmlData{k=F}{\htmlStyle{color:#117a65}{F_{ij}}}}\)</div>
-       <div class="eq-why eq-active" data-eqline="1">The gradient that moves map point <var>\(y_{i}\)</var> adds up one force <var>\(F_{ij}\)</var> from every other point <var>\(j\)</var>.</div>
-       <div class="eq-line eq-active" data-eqline="2">\(\displaystyle \htmlClass{eqt}{\htmlData{k=F}{\htmlStyle{color:#117a65}{F_{ij}}}} = {(\htmlClass{eqt}{\htmlData{k=pij}{\htmlStyle{color:var(--sym-prob)}{p_{ij}}}} - \htmlClass{eqt}{\htmlData{k=qij}{\htmlStyle{color:#1f618d}{q_{ij}}}})\cdot \htmlClass{eqt}{\htmlData{k=b}{\htmlStyle{color:#7d3c98}{b_{ij}}}}\cdot (y_{i} - y_{j})}\)</div>
-       <div class="eq-why eq-active" data-eqline="2">The force between <var>\(i\)</var> and <var>\(j\)</var>. When <var>\(p_{ij} > q_{ij}\)</var> the pair is pulled together; when <var>\(q_{ij} > p_{ij}\)</var> it is pushed apart. <var>\(b_{ij}\)</var> weakens the force for pairs already far apart on the map.</div>
-        <div class="eq-why eq-active eq-sum">So the cost punishes splitting real neighbors, and its slope is a sum of pulls and pushes: true neighbors placed too far apart have <var>\(p_{ij}\)</var> above <var>\(q_{ij}\)</var>, so they are pulled together. The card under <a href="#tsneSteps">Figure 2</a> runs the whole loop.</div>
-    </div>
-
-
-   <h3 id="tsne-steps-h"><span class="secnum">2.4</span> The steps on a toy Swiss roll</h3>
-
-   <p>The Swiss roll is a toy. On the MNIST digits the same steps run unchanged, and <a href="#tsne-fig5">Figure 4</a> shows what they give.</p>
-
-   <div class="demo" id="tsneSteps">
-     <div class="demo-controls">
-       <button id="tsnePrev" type="button">Prev</button>
-       <button id="tsneNext" type="button">Next</button>
-       <span class="step-dots" role="group" aria-label="Steps">
-         <button type="button" class="step-dot" id="tsneDot1">1</button>
-         <button type="button" class="step-dot" id="tsneDot2">2</button>
-         <button type="button" class="step-dot" id="tsneDot3">3</button>
-         <button type="button" class="step-dot" id="tsneDot4">4</button>
-         <button type="button" class="step-dot" id="tsneDot5">5</button>
-       </span>
-       <button id="tsneReplay" type="button" style="visibility:hidden">Replay</button>
-     </div>
-     
-     <!-- @include figures/02-tsnestepssvg.svg -->
+<p>Four parts build the map: neighbor probabilities in the data, matching probabilities on the map, a cost comparing them, and its gradient.</p>
+<h3 id="tsne-p"><span class="secnum">2.1</span> Neighbor probabilities in the data</h3>
+<p>Point <var>\(i\)</var> puts a Gaussian bump on its distances, so near points get high probability. Each width <var>\(\sigma _{i}\)</var> is tuned so the point's <strong>perplexity</strong>, roughly how many neighbors it counts, hits one setting: narrow in dense regions, wide in sparse ones. On the MNIST digits of <a href="#paper">Section 4</a>, the usual perplexity of 30 means each point spreads its probability over roughly 30 neighbors; typical values run 5 to 50.</p>
+<div class="eq-card" id="tsneEqP">
+<div class="eq-what">t-SNE first turns distances between points into probabilities that they are neighbors.</div>
+<div class="eq-drop" data-equation="line1" id="tsneEqP-line1-drop"><button aria-expanded="false" class="eq-drop-head" type="button"><div class="eq-line eq-active" data-equation="line1">\(\displaystyle \htmlClass{eqt}{\htmlData{k=tsneEqP-a-1}{\htmlStyle{color:#566573}{a_{j|i}}}} = \exp\!\left(\frac{-d_{ij}^{2}}{2\htmlClass{eqt}{\htmlData{k=tsneEqP-sig-1}{\htmlStyle{color:#2c3e50}{\sigma _{i}^{\htmlStyle{color:#2c3e50}{2}}}}}}\right)\)</div></button><div class="eq-drop-body"><div class="eq-why eq-active">A Gaussian bump of width <var>\(\sigma _{i}\)</var> measures how close <var>\(j\)</var> is to <var>\(i\)</var>, where <var>\(d_{ij}\)</var> is their distance in the original space.</div><div class="eq-why eq-active">Divide by the row total so point <var>\(i\)</var>'s neighbor probabilities add up to one; the bar reads given.</div><div class="eq-why eq-active"><var>\(P_{i}\)</var> is point <var>\(i\)</var>'s row of probabilities and <var>\(H\)</var> its entropy in bits, which grows as <var>\(\sigma _{i}\)</var> widens. Spread evenly over <var>\(k\)</var> neighbors, <var>\(H = \log_{2} k\)</var> and the perplexity is exactly <var>\(k\)</var>. A binary search sets each <var>\(\sigma _{i}\)</var> to hit the chosen perplexity; typical values run 5 to 50.</div><div class="eq-why eq-active">Average the two directions into one joint distribution <var>\(P\)</var> over all <var>\(N\)</var> points, symmetric and still adding up to one.</div><div class="eq-why eq-active eq-sum">So <var>\(p_{ij}\)</var> is the data’s neighbor map: close neighbors get most of the probability. The eq card in <a href="#tsne-q">Section 2.2</a> builds the matching map in 2D.</div></div></div>
+<div class="eq-drop" data-equation="line2" id="tsneEqP-line2-drop"><button aria-expanded="false" class="eq-drop-head" type="button"><div class="eq-line eq-active" data-equation="line2">\(\displaystyle \htmlClass{eqt}{\htmlData{k=tsneEqP-p-1}{\htmlStyle{color:var(--sym-prob)}{p_{j|i}}}} = \frac{\htmlClass{eqt}{\htmlData{k=tsneEqP-a-2}{\htmlStyle{color:#566573}{a_{j|i}}}}}{\sum_{k\ne i} a_{k|i}}\)</div></button><div class="eq-drop-body"></div></div>
+<div class="eq-drop" data-equation="line3" id="tsneEqP-line3-drop"><button aria-expanded="false" class="eq-drop-head" type="button"><div class="eq-line eq-active" data-equation="line3">\(\displaystyle \operatorname{Perp}(P_{i}) = 2^{H(P_{i})}\)</div></button><div class="eq-drop-body"></div></div>
+<div class="eq-drop" data-equation="line4" id="tsneEqP-line4-drop"><button aria-expanded="false" class="eq-drop-head" type="button"><div class="eq-line eq-active" data-equation="line4">\(\displaystyle H(P_{i}) = -\sum_{j} \htmlClass{eqt}{\htmlData{k=tsneEqP-p-2}{\htmlStyle{color:var(--sym-prob)}{p_{j|i}}}} \log _{2} \htmlClass{eqt}{\htmlData{k=tsneEqP-p-3}{\htmlStyle{color:var(--sym-prob)}{p_{j|i}}}}\)</div></button><div class="eq-drop-body"></div></div>
+<div class="eq-drop" data-equation="line5" id="tsneEqP-line5-drop"><button aria-expanded="false" class="eq-drop-head" type="button"><div class="eq-line eq-active" data-equation="line5">\(\displaystyle \htmlClass{eqt}{\htmlData{k=tsneEqP-pij-1}{\htmlStyle{color:var(--sym-prob)}{p_{ij}}}} = \frac{\htmlClass{eqt}{\htmlData{k=tsneEqP-p-4}{\htmlStyle{color:var(--sym-prob)}{p_{j|i}}}} + \htmlStyle{color:var(--sym-prob)}{p_{i|j}}}{2N}\)</div></button><div class="eq-drop-body"></div></div>
+</div>
+<h3 id="tsne-q"><span class="secnum">2.2</span> Neighbor probabilities on the map</h3>
+<p>On the map, closeness uses a <strong>Student-t distribution</strong>, whose tail is much heavier than a Gaussian's. 2D has too little room to keep every medium distance, the <strong>crowding problem</strong>; the heavy tail lets moderately far pairs sit far apart on the map, so clusters do not pile into the middle.</p>
+<div class="eq-card" id="tsneEqQ">
+<div class="eq-what">In the 2D map, neighbor probabilities use a heavy-tailed curve so far points can sit far apart.</div>
+<div class="eq-drop" data-equation="line1" id="tsneEqQ-line1-drop"><button aria-expanded="false" class="eq-drop-head" type="button"><div class="eq-line eq-active" data-equation="line1">\(\displaystyle \htmlClass{eqt}{\htmlData{k=tsneEqQ-b-1}{\htmlStyle{color:#7d3c98}{b_{ij}}}} = (1 + \lVert y_{i} - y_{j}\rVert ^{2})^{-1}\)</div></button><div class="eq-drop-body"><div class="eq-why eq-active"><var>\(b_{ij}\)</var> mirrors the Gaussian bump of the eq card in <a href="#tsne-p">Section 2.1</a>, with a heavier tail. Closeness of map spots <var>\(y_{i}\)</var> and <var>\(y_{j}\)</var>; it falls off slowly with distance, so far pairs can stay far.</div><div class="eq-why eq-active">Divided by the total over all pairs, <var>\(Q\)</var> adds up to one like <var>\(P\)</var>, so the two compare entry by entry.</div><div class="eq-why eq-active eq-sum">So <var>\(q_{ij}\)</var> is the map’s version of <var>\(p_{ij}\)</var>: as map distance grows, the Student-t closeness falls off far more slowly than a Gaussian would, so the map can spread clusters without paying much. The eq card in <a href="#tsne-cost">Section 2.3</a> compares the two.</div></div></div>
+<div class="eq-drop" data-equation="line2" id="tsneEqQ-line2-drop"><button aria-expanded="false" class="eq-drop-head" type="button"><div class="eq-line eq-active" data-equation="line2">\(\displaystyle \htmlClass{eqt}{\htmlData{k=tsneEqQ-qij-1}{\htmlStyle{color:#1f618d}{q_{ij}}}} = \frac{\htmlClass{eqt}{\htmlData{k=tsneEqQ-b-2}{\htmlStyle{color:#7d3c98}{b_{ij}}}}}{\sum_{k\ne l} b_{kl}}\)</div></button><div class="eq-drop-body"></div></div>
+</div>
+<h3 id="tsne-cost"><span class="secnum">2.3</span> The cost and its gradient</h3>
+<p>The cost adds up the mismatch over all pairs, and its gradient moves each map point.</p>
+<div class="eq-card" id="tsneEqCost">
+<div class="eq-what">t-SNE moves the map points to make the two neighbor maps match, measured by KL divergence.</div>
+<div class="eq-drop" data-equation="line1" id="tsneEqCost-line1-drop"><button aria-expanded="false" class="eq-drop-head" type="button"><div class="eq-line eq-active" data-eqline="0" data-equation="line1">\(\displaystyle \htmlClass{eqt}{\htmlData{k=tsneEqCost-C-1}{\htmlStyle{color:#7a6a00}{C}}} = \sum_{i\ne j} \htmlClass{eqt}{\htmlData{k=tsneEqCost-pij-1}{\htmlStyle{color:var(--sym-prob)}{p_{ij}}}}\cdot \log \frac{\htmlClass{eqt}{\htmlData{k=tsneEqCost-pij-2}{\htmlStyle{color:var(--sym-prob)}{p_{ij}}}}}{\htmlClass{eqt}{\htmlData{k=tsneEqCost-qij-1}{\htmlStyle{color:#1f618d}{q_{ij}}}}}\)</div></button><div class="eq-drop-body"><div class="eq-why eq-active" data-eqline="0"><var>\(p_{ij}\)</var> comes from the eq card in <a href="#tsne-p">Section 2.1</a>, and <var>\(q_{ij}\)</var> and <var>\(b_{ij}\)</var> from the eq card in <a href="#tsne-q">Section 2.2</a>. The cost <var>\(C\)</var> is the KL divergence from the data's distribution <var>\(P\)</var> to the map's distribution <var>\(Q\)</var>. A pair with a big <var>\(p_{ij}\)</var> but a small <var>\(q_{ij}\)</var>, true neighbors placed far apart, costs a lot; far pairs placed close cost little. The log ratio is zero when the two distributions agree on a pair and grows as <var>\(q_{ij}\)</var> falls below <var>\(p_{ij}\)</var>; weighting it by <var>\(p_{ij}\)</var> means mistakes on true neighbors dominate the cost.</div><div class="eq-why eq-active eq-sum">So the cost punishes splitting real neighbors, and its slope is a sum of pulls and pushes: true neighbors placed too far apart have <var>\(p_{ij}\)</var> above <var>\(q_{ij}\)</var>, so they are pulled together. The card under <a href="#tsneSteps">Figure 2</a> runs the whole loop.</div></div></div>
+<div class="eq-drop" data-equation="line2" id="tsneEqCost-line2-drop"><button aria-expanded="false" class="eq-drop-head" type="button"><div class="eq-line eq-active" data-eqline="1" data-equation="line2">\(\displaystyle \frac{\partial \htmlStyle{color:#7a6a00}{C}}{\partial y_{i}} = 4\cdot \sum_{j} \htmlClass{eqt}{\htmlData{k=tsneEqCost-F-1}{\htmlStyle{color:#117a65}{F_{ij}}}}\)</div></button><div class="eq-drop-body"><div class="eq-why eq-active" data-eqline="1">The gradient that moves map point <var>\(y_{i}\)</var> adds up one force <var>\(F_{ij}\)</var> from every other point <var>\(j\)</var>.</div></div></div>
+<div class="eq-drop" data-equation="line3" id="tsneEqCost-line3-drop"><button aria-expanded="false" class="eq-drop-head" type="button"><div class="eq-line eq-active" data-eqline="2" data-equation="line3">\(\displaystyle \htmlClass{eqt}{\htmlData{k=tsneEqCost-F-2}{\htmlStyle{color:#117a65}{F_{ij}}}} = {(\htmlClass{eqt}{\htmlData{k=tsneEqCost-pij-3}{\htmlStyle{color:var(--sym-prob)}{p_{ij}}}} - \htmlClass{eqt}{\htmlData{k=tsneEqCost-qij-2}{\htmlStyle{color:#1f618d}{q_{ij}}}})\cdot \htmlClass{eqt}{\htmlData{k=tsneEqCost-b-1}{\htmlStyle{color:#7d3c98}{b_{ij}}}}\cdot (y_{i} - y_{j})}\)</div></button><div class="eq-drop-body"><div class="eq-why eq-active" data-eqline="2">The force between <var>\(i\)</var> and <var>\(j\)</var>. When <var>\(p_{ij} > q_{ij}\)</var> the pair is pulled together; when <var>\(q_{ij} > p_{ij}\)</var> it is pushed apart. <var>\(b_{ij}\)</var> weakens the force for pairs already far apart on the map.</div></div></div>
+</div>
+<h3 id="tsne-steps-h"><span class="secnum">2.4</span> The steps on a toy Swiss roll</h3>
+<p>The Swiss roll is a toy. On the MNIST digits the same steps run unchanged, and <a href="#tsne-fig5">Figure 4</a> shows what they give.</p>
+<div class="demo" id="tsneSteps">
+<div class="demo-controls">
+<button id="tsnePrev" type="button">Prev</button>
+<button id="tsneNext" type="button">Next</button>
+<span aria-label="Steps" class="step-dots" role="group">
+<button class="step-dot" id="tsneDot1" type="button">1</button>
+<button class="step-dot" id="tsneDot2" type="button">2</button>
+<button class="step-dot" id="tsneDot3" type="button">3</button>
+<button class="step-dot" id="tsneDot4" type="button">4</button>
+<button class="step-dot" id="tsneDot5" type="button">5</button>
+</span>
+<button id="tsneReplay" style="visibility:hidden" type="button">Replay</button>
+</div>
+<!-- @include figures/02-tsnestepssvg.svg -->
 <p class="caption"><span class="fignum">Figure 2.</span> A toy Swiss roll, one piece per step; colors that stay together mean the map kept the neighbors.</p>
-     <p class="tsne-steps-stepcap" id="tsneStepsStepCap"></p>
-     <div class="tsne-steps-readout" id="tsneStepsReadout"></div>
+<p class="tsne-steps-stepcap" id="tsneStepsStepCap"></p>
+<div class="tsne-steps-readout" id="tsneStepsReadout"></div>
 <div class="eq-card" id="tsneStepsEq">
-       <div class="eq-what">The stepper runs the whole loop in order: the data&#8217;s neighbor chances, the map&#8217;s, the cost, and the forces that move the map.</div>
-       <div class="eq-line" data-eqline="0">\(\displaystyle \htmlClass{eqt}{\htmlData{k=a}{\htmlStyle{color:#566573}{a_{j|i}}}} = \exp\!\left(\frac{-d_{ij}^{2}}{2\htmlClass{eqt}{\htmlData{k=sig}{\htmlStyle{color:#2c3e50}{\sigma _{i}^{\htmlStyle{color:#2c3e50}{2}}}}}}\right)\)</div>
-        <div class="eq-why" data-eqline="0">Each line reads as in its own card, from the eq card in <a href="#tsne-p">Section 2.1</a>; the last three repeat the cost and forces of the eq card in <a href="#tsne-cost">Section 2.3</a>. A Gaussian bump of width <var>\(\sigma _{i}\)</var> measures how close <var>\(j\)</var> is to <var>\(i\)</var>, where <var>\(d_{ij}\)</var> is their distance in the original space. Perplexity sets each <var>\(\sigma _{i}\)</var>, wide in a sparse region and narrow in a dense one.</div>
-       <div class="eq-line" data-eqline="1">\(\displaystyle \htmlClass{eqt}{\htmlData{k=p}{\htmlStyle{color:var(--sym-prob)}{p_{j|i}}}} = \frac{\htmlClass{eqt}{\htmlData{k=a}{\htmlStyle{color:#566573}{a_{j|i}}}}}{\sum_{k\ne i} a_{k|i}}\)</div>
-        <div class="eq-why" data-eqline="1">Divide by the row total so point <var>\(i\)</var>'s neighbor chances add up to one; the bar reads given.</div>
-       <div class="eq-line" data-eqline="2">\(\displaystyle \htmlClass{eqt}{\htmlData{k=pij}{\htmlStyle{color:var(--sym-prob)}{p_{ij}}}} = \frac{\htmlClass{eqt}{\htmlData{k=p}{\htmlStyle{color:var(--sym-prob)}{p_{j|i}}}} + \htmlStyle{color:var(--sym-prob)}{p_{i|j}}}{2N}\)</div>
-        <div class="eq-why" data-eqline="2">Average the two directions into one joint distribution <var>\(P\)</var> over all <var>\(N\)</var> points, symmetric and still adding up to one.</div>
-       <div class="eq-line" data-eqline="3">\(\displaystyle \htmlClass{eqt}{\htmlData{k=b}{\htmlStyle{color:#7d3c98}{b_{ij}}}} = (1 + \lVert y_{i} - y_{j}\rVert ^{2})^{-1}\)</div>
-        <div class="eq-why" data-eqline="3">On the map, closeness is a heavy-tailed bump of the map distance between spots <var>\(y_{i}\)</var> and <var>\(y_{j}\)</var>, so far pairs can stay far and clusters separate.</div>
-       <div class="eq-line" data-eqline="4">\(\displaystyle \htmlClass{eqt}{\htmlData{k=qij}{\htmlStyle{color:#1f618d}{q_{ij}}}} = \frac{\htmlClass{eqt}{\htmlData{k=b}{\htmlStyle{color:#7d3c98}{b_{ij}}}}}{\sum_{k\ne l} b_{kl}}\)</div>
-        <div class="eq-why" data-eqline="4">The map's neighbor distribution <var>\(Q\)</var> is pair <var>\(ij\)</var>'s closeness <var>\(b_{ij}\)</var> divided by the total over all pairs, so <var>\(Q\)</var> adds up to one like <var>\(P\)</var> and the two compare entry by entry. Moving one pair closer raises its share and lowers every other pair's.</div>
-       <div class="eq-line" data-eqline="5">\(\displaystyle \htmlClass{eqt}{\htmlData{k=C}{\htmlStyle{color:#7a6a00}{C}}} = \sum_{i\ne j} \htmlClass{eqt}{\htmlData{k=pij}{\htmlStyle{color:var(--sym-prob)}{p_{ij}}}}\cdot \log \frac{\htmlClass{eqt}{\htmlData{k=pij}{\htmlStyle{color:var(--sym-prob)}{p_{ij}}}}}{\htmlClass{eqt}{\htmlData{k=qij}{\htmlStyle{color:#1f618d}{q_{ij}}}}}\)</div>
-        <div class="eq-why" data-eqline="5">The cost <var>\(C\)</var> adds up, over every pair, <var>\(p_{ij}\)</var> times the log of <var>\(p_{ij}\)</var> over <var>\(q_{ij}\)</var>. The log is large when a true neighbor pair (big <var>\(p_{ij}\)</var>) gets little closeness on the map, so broken neighborhoods cost the most; a pair far apart in the data has a tiny <var>\(p_{ij}\)</var> and barely counts wherever it lands.</div>
-       <div class="eq-line" data-eqline="6">\(\displaystyle \frac{\partial \htmlStyle{color:#7a6a00}{C}}{\partial y_{i}} = 4\cdot \sum_{j} \htmlClass{eqt}{\htmlData{k=F}{\htmlStyle{color:#117a65}{F_{ij}}}}\)</div>
-        <div class="eq-why" data-eqline="6">Each map point <var>\(y_{i}\)</var> moves by the sum of its forces <var>\(F_{ij}\)</var>.</div>
-       <div class="eq-line" data-eqline="7">\(\displaystyle \htmlClass{eqt}{\htmlData{k=F}{\htmlStyle{color:#117a65}{F_{ij}}}} = {(\htmlClass{eqt}{\htmlData{k=pij}{\htmlStyle{color:var(--sym-prob)}{p_{ij}}}} - \htmlClass{eqt}{\htmlData{k=qij}{\htmlStyle{color:#1f618d}{q_{ij}}}})\cdot \htmlClass{eqt}{\htmlData{k=b}{\htmlStyle{color:#7d3c98}{b_{ij}}}}\cdot (y_{i} - y_{j})}\)</div>
-        <div class="eq-why" data-eqline="7">Pull when <var>\(p_{ij} > q_{ij}\)</var>, push when <var>\(q_{ij} > p_{ij}\)</var>, until the forces balance.</div>
-        <div class="eq-why eq-active eq-sum" data-eqline="7">So the map settles where <var>\(p_{ij}\)</var> and <var>\(q_{ij}\)</var> agree, and colors that stay together mean the map kept the neighbors. End of the chain.</div>
-       <div class="eq-legend"><span class="eq-item" data-lines="0,1"><span class="eq-sw" style="background:#566573"></span><var>\(a_{j|i}\)</var> raw closeness of <var>\(j\)</var> to <var>\(i\)</var></span><span class="eq-item" data-lines="0"><span class="eq-sw" style="background:#2c3e50"></span><var>\(\sigma _{i}\)</var> point <var>\(i\)</var>'s width, set by perplexity</span><span class="eq-item" data-lines="1,2,5,6"><span class="eq-sw" style="background:var(--sym-prob)"></span><var>\(p\)</var> neighbor chances in the original space</span><span class="eq-item" data-lines="3,4,6"><span class="eq-sw" style="background:#7d3c98"></span><var>\(b_{ij}\)</var> heavy-tailed closeness on the map</span><span class="eq-item" data-lines="4,5,6"><span class="eq-sw" style="background:#1f618d"></span><var>\(q_{ij}\)</var> neighbor chances on the map</span><span class="eq-item" data-lines="3,6"><var>\(y_{i}\)</var> point <var>\(i\)</var>'s spot on the map</span></div>
-     </div>   </div>
-
-
-
-   <p>The core loop takes the joint probabilities <var>\(P\)</var> and returns the map <var>\(Y\)</var>. In the first steps it multiplies <var>\(P\)</var> by a factor, <strong>early exaggeration</strong>, so true neighbors pull together hard and clusters form early; this loop keeps the factor on for the early steps so the motion stays visible. <strong>Momentum</strong> carries part of the last move into the next, which speeds up the layout, and it rises partway through the run. The loop keeps a fixed learning rate.</p>
-
+<div class="eq-what">The stepper runs the whole loop in order: the data’s neighbor chances, the map’s, the cost, and the forces that move the map.</div>
+<div class="eq-drop" data-equation="line1" id="tsneStepsEq-line1-drop"><button aria-expanded="false" class="eq-drop-head" type="button"><div class="eq-line" data-eqline="0" data-equation="line1">\(\displaystyle \htmlClass{eqt}{\htmlData{k=tsneStepsEq-a-1}{\htmlStyle{color:#566573}{a_{j|i}}}} = \exp\!\left(\frac{-d_{ij}^{2}}{2\htmlClass{eqt}{\htmlData{k=tsneStepsEq-sig-1}{\htmlStyle{color:#2c3e50}{\sigma _{i}^{\htmlStyle{color:#2c3e50}{2}}}}}}\right)\)</div></button><div class="eq-drop-body"><div class="eq-why" data-eqline="0">Each line reads as in its own card, from the eq card in <a href="#tsne-p">Section 2.1</a>; the last three repeat the cost and forces of the eq card in <a href="#tsne-cost">Section 2.3</a>. A Gaussian bump of width <var>\(\sigma _{i}\)</var> measures how close <var>\(j\)</var> is to <var>\(i\)</var>, where <var>\(d_{ij}\)</var> is their distance in the original space. Perplexity sets each <var>\(\sigma _{i}\)</var>, wide in a sparse region and narrow in a dense one.</div></div></div>
+<div class="eq-drop" data-equation="line2" id="tsneStepsEq-line2-drop"><button aria-expanded="false" class="eq-drop-head" type="button"><div class="eq-line" data-eqline="1" data-equation="line2">\(\displaystyle \htmlClass{eqt}{\htmlData{k=tsneStepsEq-p-1}{\htmlStyle{color:var(--sym-prob)}{p_{j|i}}}} = \frac{\htmlClass{eqt}{\htmlData{k=tsneStepsEq-a-2}{\htmlStyle{color:#566573}{a_{j|i}}}}}{\sum_{k\ne i} a_{k|i}}\)</div></button><div class="eq-drop-body"><div class="eq-why" data-eqline="1">Divide by the row total so point <var>\(i\)</var>'s neighbor chances add up to one; the bar reads given.</div></div></div>
+<div class="eq-drop" data-equation="line3" id="tsneStepsEq-line3-drop"><button aria-expanded="false" class="eq-drop-head" type="button"><div class="eq-line" data-eqline="2" data-equation="line3">\(\displaystyle \htmlClass{eqt}{\htmlData{k=tsneStepsEq-pij-1}{\htmlStyle{color:var(--sym-prob)}{p_{ij}}}} = \frac{\htmlClass{eqt}{\htmlData{k=tsneStepsEq-p-2}{\htmlStyle{color:var(--sym-prob)}{p_{j|i}}}} + \htmlStyle{color:var(--sym-prob)}{p_{i|j}}}{2N}\)</div></button><div class="eq-drop-body"><div class="eq-why" data-eqline="2">Average the two directions into one joint distribution <var>\(P\)</var> over all <var>\(N\)</var> points, symmetric and still adding up to one.</div></div></div>
+<div class="eq-drop" data-equation="line4" id="tsneStepsEq-line4-drop"><button aria-expanded="false" class="eq-drop-head" type="button"><div class="eq-line" data-eqline="3" data-equation="line4">\(\displaystyle \htmlClass{eqt}{\htmlData{k=tsneStepsEq-b-1}{\htmlStyle{color:#7d3c98}{b_{ij}}}} = (1 + \lVert y_{i} - y_{j}\rVert ^{2})^{-1}\)</div></button><div class="eq-drop-body"><div class="eq-why" data-eqline="3">On the map, closeness is a heavy-tailed bump of the map distance between spots <var>\(y_{i}\)</var> and <var>\(y_{j}\)</var>, so far pairs can stay far and clusters separate.</div></div></div>
+<div class="eq-drop" data-equation="line5" id="tsneStepsEq-line5-drop"><button aria-expanded="false" class="eq-drop-head" type="button"><div class="eq-line" data-eqline="4" data-equation="line5">\(\displaystyle \htmlClass{eqt}{\htmlData{k=tsneStepsEq-qij-1}{\htmlStyle{color:#1f618d}{q_{ij}}}} = \frac{\htmlClass{eqt}{\htmlData{k=tsneStepsEq-b-2}{\htmlStyle{color:#7d3c98}{b_{ij}}}}}{\sum_{k\ne l} b_{kl}}\)</div></button><div class="eq-drop-body"><div class="eq-why" data-eqline="4">The map's neighbor distribution <var>\(Q\)</var> is pair <var>\(ij\)</var>'s closeness <var>\(b_{ij}\)</var> divided by the total over all pairs, so <var>\(Q\)</var> adds up to one like <var>\(P\)</var> and the two compare entry by entry. Moving one pair closer raises its share and lowers every other pair's.</div></div></div>
+<div class="eq-drop" data-equation="line6" id="tsneStepsEq-line6-drop"><button aria-expanded="false" class="eq-drop-head" type="button"><div class="eq-line" data-eqline="5" data-equation="line6">\(\displaystyle \htmlClass{eqt}{\htmlData{k=tsneStepsEq-C-1}{\htmlStyle{color:#7a6a00}{C}}} = \sum_{i\ne j} \htmlClass{eqt}{\htmlData{k=tsneStepsEq-pij-2}{\htmlStyle{color:var(--sym-prob)}{p_{ij}}}}\cdot \log \frac{\htmlClass{eqt}{\htmlData{k=tsneStepsEq-pij-3}{\htmlStyle{color:var(--sym-prob)}{p_{ij}}}}}{\htmlClass{eqt}{\htmlData{k=tsneStepsEq-qij-2}{\htmlStyle{color:#1f618d}{q_{ij}}}}}\)</div></button><div class="eq-drop-body"><div class="eq-why" data-eqline="5">The cost <var>\(C\)</var> adds up, over every pair, <var>\(p_{ij}\)</var> times the log of <var>\(p_{ij}\)</var> over <var>\(q_{ij}\)</var>. The log is large when a true neighbor pair (big <var>\(p_{ij}\)</var>) gets little closeness on the map, so broken neighborhoods cost the most; a pair far apart in the data has a tiny <var>\(p_{ij}\)</var> and barely counts wherever it lands.</div></div></div>
+<div class="eq-drop" data-equation="line7" id="tsneStepsEq-line7-drop"><button aria-expanded="false" class="eq-drop-head" type="button"><div class="eq-line" data-eqline="6" data-equation="line7">\(\displaystyle \frac{\partial \htmlStyle{color:#7a6a00}{C}}{\partial y_{i}} = 4\cdot \sum_{j} \htmlClass{eqt}{\htmlData{k=tsneStepsEq-F-1}{\htmlStyle{color:#117a65}{F_{ij}}}}\)</div></button><div class="eq-drop-body"><div class="eq-why" data-eqline="6">Each map point <var>\(y_{i}\)</var> moves by the sum of its forces <var>\(F_{ij}\)</var>.</div></div></div>
+<div class="eq-drop" data-equation="line8" id="tsneStepsEq-line8-drop"><button aria-expanded="false" class="eq-drop-head" type="button"><div class="eq-line" data-eqline="7" data-equation="line8">\(\displaystyle \htmlClass{eqt}{\htmlData{k=tsneStepsEq-F-2}{\htmlStyle{color:#117a65}{F_{ij}}}} = {(\htmlClass{eqt}{\htmlData{k=tsneStepsEq-pij-4}{\htmlStyle{color:var(--sym-prob)}{p_{ij}}}} - \htmlClass{eqt}{\htmlData{k=tsneStepsEq-qij-3}{\htmlStyle{color:#1f618d}{q_{ij}}}})\cdot \htmlClass{eqt}{\htmlData{k=tsneStepsEq-b-3}{\htmlStyle{color:#7d3c98}{b_{ij}}}}\cdot (y_{i} - y_{j})}\)</div></button><div class="eq-drop-body"><div class="eq-why" data-eqline="7">Pull when <var>\(p_{ij} > q_{ij}\)</var>, push when <var>\(q_{ij} > p_{ij}\)</var>, until the forces balance.</div><div class="eq-why eq-active eq-sum" data-eqline="7">So the map settles where <var>\(p_{ij}\)</var> and <var>\(q_{ij}\)</var> agree, and colors that stay together mean the map kept the neighbors. End of the chain.</div></div></div>
+<div class="eq-legend"><span class="eq-item" data-lines="0,1"><span class="eq-sw" style="background:#566573"></span><var>\(a_{j|i}\)</var> raw closeness of <var>\(j\)</var> to <var>\(i\)</var></span><span class="eq-item" data-lines="0"><span class="eq-sw" style="background:#2c3e50"></span><var>\(\sigma _{i}\)</var> point <var>\(i\)</var>'s width, set by perplexity</span><span class="eq-item" data-lines="1,2,5,6"><span class="eq-sw" style="background:var(--sym-prob)"></span><var>\(p\)</var> neighbor chances in the original space</span><span class="eq-item" data-lines="3,4,6"><span class="eq-sw" style="background:#7d3c98"></span><var>\(b_{ij}\)</var> heavy-tailed closeness on the map</span><span class="eq-item" data-lines="4,5,6"><span class="eq-sw" style="background:#1f618d"></span><var>\(q_{ij}\)</var> neighbor chances on the map</span><span class="eq-item" data-lines="3,6"><var>\(y_{i}\)</var> point <var>\(i\)</var>'s spot on the map</span></div>
+</div> </div>
+<p>The core loop takes the joint probabilities <var>\(P\)</var> and returns the map <var>\(Y\)</var>. In the first steps it multiplies <var>\(P\)</var> by a factor, <strong>early exaggeration</strong>, so true neighbors pull together hard and clusters form early; this loop keeps the factor on for the early steps so the motion stays visible. <strong>Momentum</strong> carries part of the last move into the next, which speeds up the layout, and it rises partway through the run. The loop keeps a fixed learning rate.</p>
 <pre class="cs" data-cs="2-8,10-12,13-16,17-19,20-21"><code class="language-python">import numpy as np
 T, EARLY = N_STEPS, N_EARLY
 EXAG, LR = EXAGGERATION, LEARNING_RATE
@@ -122,16 +82,9 @@ for it in range(T):
     V = mom * V - LR * grad
     Y = Y + V</code></pre>
 <ol class="cs-notes">
-  <li><span class="cs-n">1</span>Settings and a tiny random start <var>\(Y\)</var>.</li>
-  <li><span class="cs-n">2</span>Exaggeration and a smaller momentum for the early steps, then a larger momentum.</li>
-  <li><span class="cs-n">3</span>Student-t values <var>\(b_{ij}\)</var> for every pair.</li>
-  <li><span class="cs-n">4</span>Forces <var>\(F_{ij}\)</var> and the gradient, the card in <a href="#how">Section 2</a>.</li>
-  <li><span class="cs-n">5</span>Momentum step.</li>
+<li><span class="cs-n">1</span>Settings and a tiny random start <var>\(Y\)</var>.</li>
+<li><span class="cs-n">2</span>Exaggeration and a smaller momentum for the early steps, then a larger momentum.</li>
+<li><span class="cs-n">3</span>Student-t values <var>\(b_{ij}\)</var> for every pair.</li>
+<li><span class="cs-n">4</span>Forces <var>\(F_{ij}\)</var> and the gradient, the card in <a href="#how">Section 2</a>.</li>
+<li><span class="cs-n">5</span>Momentum step.</li>
 </ol>
-
-
-
-
-
-
-   

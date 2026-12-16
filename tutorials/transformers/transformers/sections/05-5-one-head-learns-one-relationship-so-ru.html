@@ -1,40 +1,27 @@
 <h2 id="multi-head-attention"><span class="secnum">5</span> One head learns one relationship, so run several in parallel</h2>
-  <p>
+<p>
     One set of attention weights captures <strong>one type of relationship</strong>. But "cat" relates to "the" by
     grammar and to "sat" by meaning. <em>One head can't do both well.</em>
-  </p>
-  <p>
-    <strong>Multi-head attention</strong> runs several copies of attention side by side, called <strong>heads</strong>,
+</p>
+<p>
+<strong>Multi-head attention</strong> runs several copies of attention side by side, called <strong>heads</strong>,
     each with its own projections into a smaller <strong>subspace</strong>, a slice of the model's dimensions. The transformer splits its model width <var>\(d_{\text{model}}\)</var> across <var>\(h\)</var> heads, so each head
     works in a narrower slice. The base Transformer runs 8 heads, each with a slice 64 wide.
   </p>
 <figure class="figure mtd-fig" id="headSplit"><!-- @include figures/06-fig-6.svg --><figcaption class="caption"><span class="fignum">Figure 7.</span> Split and concat only reshape; the learning lives in each head's projections and in <var>\(W_{O}\)</var>, which mixes the heads.</figcaption></figure>
-  <p><a class="xref" href="#headSplit">Figure 7</a> shows how multi-head attention splits one token vector and joins the heads back. The top bar cuts model width into one slice per head, and the bottom bars join the head outputs side by side before <var>\(W_{O}\)</var> mixes them. Splitting and joining only reshape; the learning lives in the projections and <var>\(W_{O}\)</var>. In the cat sat sentence, one head's slice can track the subject while another tracks the verb.</p>
-
-  <p>
+<p><a class="xref" href="#headSplit">Figure 7</a> shows how multi-head attention splits one token vector and joins the heads back. The top bar cuts model width into one slice per head, and the bottom bars join the head outputs side by side before <var>\(W_{O}\)</var> mixes them. Splitting and joining only reshape; the learning lives in the projections and <var>\(W_{O}\)</var>. In the cat sat sentence, one head's slice can track the subject while another tracks the verb.</p>
+<p>
     Each head runs the attention line from <a href="#how-it-works-the-equation">Section 3</a>
     on its own projections:
   </p>
-  <div class="eq-card" id="tfHeadEq">
-      <div class="eq-what">One head learns one kind of relationship, so the page now runs several side by side. A translator that must track both word order and word sense faces the same split.</div>
-      <div class="eq-line eq-active" data-eqline="0"><span class="eq-ln">1</span>\(\displaystyle \text{head}_{i} = \operatorname{Attention}(\htmlStyle{color:#7d3c98}{Q}_{i}, \htmlStyle{color:#a04000}{K}_{i}, \htmlStyle{color:var(--sym-value)}{V}_{i})\)</div>
-        <div class="eq-why-part eq-active" data-eqline="0" data-part="intuition">One head is one whole attention run, on its own narrow slice of the model.</div>
-        <div class="eq-why-part eq-active" data-eqline="0" data-part="mathematics">This line says head \(i\) equals Attention of \(\htmlStyle{color:#7d3c98}{Q}_{i}\), \(\htmlStyle{color:#a04000}{K}_{i}\) and \(\htmlStyle{color:var(--sym-value)}{V}_{i}\). Head \(i\) is one head's output, one row per token in that head's slice. Attention is the operation from Section 3, run here on head \(i\)'s own queries \(\htmlStyle{color:#7d3c98}{Q}_{i}\), keys \(\htmlStyle{color:#a04000}{K}_{i}\) and values \(\htmlStyle{color:var(--sym-value)}{V}_{i}\), in that order. The \(i\) below marks which head this is.</div>
-        <div class="eq-why-part eq-active" data-eqline="0" data-part="example">Take sat in the cat sat sentence: one head runs attention on its own slice, and its output row for sat mixes the values its weights favour.</div>
-      <div class="eq-line eq-active" data-eqline="0"><span class="eq-ln">2</span>\(\displaystyle \htmlStyle{color:#7d3c98}{Q}_{i} = \htmlStyle{color:#1f618d}{X}W_{Q,i}\)</div>
-        <div class="eq-why-part eq-active" data-eqline="0" data-part="intuition">Each head gets its own narrow queries, cut from the same token matrix.</div>
-        <div class="eq-why-part eq-active" data-eqline="0" data-part="mathematics">This line says \(\htmlStyle{color:#7d3c98}{Q}_{i}\) equals \(\htmlStyle{color:#1f618d}{X}\) times \(W_{Q,i}\). \(\htmlStyle{color:#7d3c98}{Q}_{i}\) is head \(i\)'s query matrix, one row per token in that head's slice. \(\htmlStyle{color:#1f618d}{X}\) is the token matrix, one row per token as wide as the model, and \(W_{Q,i}\) is head \(i\)'s own query matrix, narrower than the model is wide. The \(i\) below marks which head this is. Projecting once with all the heads' matrices stacked side by side, then cutting the result into column blocks, gives every head's queries at once.</div>
-        <div class="eq-why-part eq-active" data-eqline="0" data-part="example">Take sat: its query row passes through one head's query matrix, giving narrow queries that look for the words sat relates to.</div>
-      <div class="eq-line eq-active" data-eqline="1"><span class="eq-ln">3</span>\(\displaystyle H = \text{Concat}(\text{head}_{1}, \dots , \text{head}_{h})\)</div>
-        <div class="eq-why-part eq-active" data-eqline="1" data-part="intuition">The heads' outputs sit side by side again, back to the width of the model.</div>
-        <div class="eq-why-part eq-active" data-eqline="1" data-part="mathematics">This line says \(H\) equals Concat of head \(1\) through head \(h\). \(H\) is the joined output, one row per token as wide as the model. In that join, the \(h\) narrow head outputs keep head order, head \(1\) first through head \(h\) last, and the dots stand for the heads in between. On its own that would leave each head's findings in separate columns, which is why the next line mixes them.</div>
-        <div class="eq-why-part eq-active" data-eqline="1" data-part="example">Take the heads' outputs for sat: they join side by side into one row for sat, each head's slice in its own columns.</div>
-      <div class="eq-line eq-active" data-eqline="1"><span class="eq-ln">4</span>\(\displaystyle \text{MultiHead}(\htmlStyle{color:#1f618d}{X}) = H W_{O}\)</div>
-        <div class="eq-why-part eq-active" data-eqline="1" data-part="intuition">One mixing step turns the joined heads into a single output per token.</div>
-        <div class="eq-why-part eq-active" data-eqline="1" data-part="mathematics">This line says MultiHead of \(\htmlStyle{color:#1f618d}{X}\) equals \(H\) times \(W_{O}\). MultiHead of \(\htmlStyle{color:#1f618d}{X}\) is the layer's output for the token matrix \(\htmlStyle{color:#1f618d}{X}\), one row per token as wide as the model. \(H\) is the joined head outputs from the line before, and \(W_{O}\) is the learned output matrix that mixes the columns, so one head's finding can shape every output dimension. Together the four lines say one thing: run attention in each head on its own slice, join the heads side by side, and mix them into one output.</div>
-        <div class="eq-why-part eq-active" data-eqline="1" data-part="example">Take the output row for sat: after mixing, what one head found about the subject and what another found about the verb both shape it.</div>
-    </div>
-  <p>Multi-head attention in PyTorch: one projection per role, cut into <var>\(h\)</var> heads, then the built-in <code>scaled_dot_product_attention</code> runs the attention equation of <a href="#how-it-works-the-equation">Section 3</a> in every head.</p>
+<div class="eq-card" id="tfHeadEq">
+<div class="eq-what">One head learns one kind of relationship, so the page now runs several side by side. A translator that must track both word order and word sense faces the same split.</div>
+<div class="eq-drop" data-equation="line1" id="tfHeadEq-line1-drop"><button aria-expanded="false" class="eq-drop-head" type="button"><div class="eq-line eq-active" data-eqline="0" data-equation="line1"><span class="eq-ln">1</span>\(\displaystyle \text{head}_{i} = \operatorname{Attention}(\htmlStyle{color:#7d3c98}{Q}_{i}, \htmlStyle{color:#a04000}{K}_{i}, \htmlStyle{color:var(--sym-value)}{V}_{i})\)</div></button><div class="eq-drop-body"></div></div>
+<div class="eq-drop" data-equation="line2" id="tfHeadEq-line2-drop"><button aria-expanded="false" class="eq-drop-head" type="button"><div class="eq-line eq-active" data-eqline="0" data-equation="line2"><span class="eq-ln">2</span>\(\displaystyle \htmlStyle{color:#7d3c98}{Q}_{i} = \htmlStyle{color:#1f618d}{X}W_{Q,i}\)</div></button><div class="eq-drop-body"><div class="eq-why-part eq-active" data-eqline="0" data-part="intuition">One head is one whole attention run, on its own narrow slice of the model.</div><div class="eq-why-part eq-active" data-eqline="0" data-part="mathematics">This line says head \(i\) equals Attention of \(\htmlStyle{color:#7d3c98}{Q}_{i}\), \(\htmlStyle{color:#a04000}{K}_{i}\) and \(\htmlStyle{color:var(--sym-value)}{V}_{i}\). Head \(i\) is one head's output, one row per token in that head's slice. Attention is the operation from Section 3, run here on head \(i\)'s own queries \(\htmlStyle{color:#7d3c98}{Q}_{i}\), keys \(\htmlStyle{color:#a04000}{K}_{i}\) and values \(\htmlStyle{color:var(--sym-value)}{V}_{i}\), in that order. The \(i\) below marks which head this is.</div><div class="eq-why-part eq-active" data-eqline="0" data-part="example">Take sat in the cat sat sentence: one head runs attention on its own slice, and its output row for sat mixes the values its weights favour.</div><div class="eq-why-part eq-active" data-eqline="0" data-part="intuition">Each head gets its own narrow queries, cut from the same token matrix.</div><div class="eq-why-part eq-active" data-eqline="0" data-part="mathematics">This line says \(\htmlStyle{color:#7d3c98}{Q}_{i}\) equals \(\htmlStyle{color:#1f618d}{X}\) times \(W_{Q,i}\). \(\htmlStyle{color:#7d3c98}{Q}_{i}\) is head \(i\)'s query matrix, one row per token in that head's slice. \(\htmlStyle{color:#1f618d}{X}\) is the token matrix, one row per token as wide as the model, and \(W_{Q,i}\) is head \(i\)'s own query matrix, narrower than the model is wide. The \(i\) below marks which head this is. Projecting once with all the heads' matrices stacked side by side, then cutting the result into column blocks, gives every head's queries at once.</div><div class="eq-why-part eq-active" data-eqline="0" data-part="example">Take sat: its query row passes through one head's query matrix, giving narrow queries that look for the words sat relates to.</div></div></div>
+<div class="eq-drop" data-equation="line3" id="tfHeadEq-line3-drop"><button aria-expanded="false" class="eq-drop-head" type="button"><div class="eq-line eq-active" data-eqline="1" data-equation="line3"><span class="eq-ln">3</span>\(\displaystyle H = \text{Concat}(\text{head}_{1}, \dots , \text{head}_{h})\)</div></button><div class="eq-drop-body"></div></div>
+<div class="eq-drop" data-equation="line4" id="tfHeadEq-line4-drop"><button aria-expanded="false" class="eq-drop-head" type="button"><div class="eq-line eq-active" data-eqline="1" data-equation="line4"><span class="eq-ln">4</span>\(\displaystyle \text{MultiHead}(\htmlStyle{color:#1f618d}{X}) = H W_{O}\)</div></button><div class="eq-drop-body"><div class="eq-why-part eq-active" data-eqline="1" data-part="intuition">The heads' outputs sit side by side again, back to the width of the model.</div><div class="eq-why-part eq-active" data-eqline="1" data-part="mathematics">This line says \(H\) equals Concat of head \(1\) through head \(h\). \(H\) is the joined output, one row per token as wide as the model. In that join, the \(h\) narrow head outputs keep head order, head \(1\) first through head \(h\) last, and the dots stand for the heads in between. On its own that would leave each head's findings in separate columns, which is why the next line mixes them.</div><div class="eq-why-part eq-active" data-eqline="1" data-part="example">Take the heads' outputs for sat: they join side by side into one row for sat, each head's slice in its own columns.</div><div class="eq-why-part eq-active" data-eqline="1" data-part="intuition">One mixing step turns the joined heads into a single output per token.</div><div class="eq-why-part eq-active" data-eqline="1" data-part="mathematics">This line says MultiHead of \(\htmlStyle{color:#1f618d}{X}\) equals \(H\) times \(W_{O}\). MultiHead of \(\htmlStyle{color:#1f618d}{X}\) is the layer's output for the token matrix \(\htmlStyle{color:#1f618d}{X}\), one row per token as wide as the model. \(H\) is the joined head outputs from the line before, and \(W_{O}\) is the learned output matrix that mixes the columns, so one head's finding can shape every output dimension. Together the four lines say one thing: run attention in each head on its own slice, join the heads side by side, and mix them into one output.</div><div class="eq-why-part eq-active" data-eqline="1" data-part="example">Take the output row for sat: after mixing, what one head found about the subject and what another found about the verb both shape it.</div></div></div>
+</div>
+<p>Multi-head attention in PyTorch: one projection per role, cut into <var>\(h\)</var> heads, then the built-in <code>scaled_dot_product_attention</code> runs the attention equation of <a href="#how-it-works-the-equation">Section 3</a> in every head.</p>
 <pre class="cs" data-cs="5-8,10-14,15,16,17"><code class="language-python">import torch
 import torch.nn as nn
 import torch.nn.functional as F
@@ -53,77 +40,66 @@ H = F.scaled_dot_product_attention(Qh, Kh, Vh)
 H = H.transpose(1, 2).reshape(B, T, d)  # concat the heads
 out = W_O(H)                            # (B, T, d)</code></pre>
 <ol class="cs-notes">
-  <li><span class="cs-n">1</span>The tokens <var>\(X\)</var> and the four learned matrices, eq card in <a href="#multi-head-attention">Section 5</a>, lines 2 and 4.</li>
-  <li><span class="cs-n">2</span>Projects <var>\(X\)</var> once per role and slices the columns into <var>\(h\)</var> heads; slice <var>\(i\)</var> is <var>\(XW_{Q,i}\)</var>, eq card in <a href="#multi-head-attention">Section 5</a>, line 2.</li>
-  <li><span class="cs-n">3</span>Runs attention in every head at once, eq card in <a href="#multi-head-attention">Section 5</a>, line 1.</li>
-  <li><span class="cs-n">4</span>Joins the heads back side by side, eq card in <a href="#multi-head-attention">Section 5</a>, line 3.</li>
-  <li><span class="cs-n">5</span>Mixes them with <var>\(W_{O}\)</var>, eq card in <a href="#multi-head-attention">Section 5</a>, line 4.</li>
+<li><span class="cs-n">1</span>The tokens <var>\(X\)</var> and the four learned matrices, eq card in <a href="#multi-head-attention">Section 5</a>, lines 2 and 4.</li>
+<li><span class="cs-n">2</span>Projects <var>\(X\)</var> once per role and slices the columns into <var>\(h\)</var> heads; slice <var>\(i\)</var> is <var>\(XW_{Q,i}\)</var>, eq card in <a href="#multi-head-attention">Section 5</a>, line 2.</li>
+<li><span class="cs-n">3</span>Runs attention in every head at once, eq card in <a href="#multi-head-attention">Section 5</a>, line 1.</li>
+<li><span class="cs-n">4</span>Joins the heads back side by side, eq card in <a href="#multi-head-attention">Section 5</a>, line 3.</li>
+<li><span class="cs-n">5</span>Mixes them with <var>\(W_{O}\)</var>, eq card in <a href="#multi-head-attention">Section 5</a>, line 4.</li>
 </ol>
-  <p>
+<p>
     Because each head scores in its own subspace, two heads can attend to different tokens. In "The animal didn't
     cross the street because it was too tired", "it" needs <strong>coreference</strong>, finding which noun a pronoun
     refers to, and the local clause around it.
   </p>
-  <div class="demo" id="headRoles">
-    
-    <div class="play-row"><button type="button" class="play-btn" id="headPlay">Play</button><button type="button" class="play-btn" id="headReset">Reset</button></div>
-    <div class="head-key" aria-label="Head key">
-      <span><span class="sw blue"></span>Head A, coreference</span>
-      <span><span class="sw orange"></span>Head B, local syntax</span>
-    </div>
-    <div class="canvas-wrap">
-      <div class="attn-bars" id="headBars"></div>
-    </div>
-    <p class="caption"><span class="fignum">Figure 8.</span> <em>With illustrative weights, Head A puts its weight on "animal"; Head B stays on the clause around "it".</em></p>
-    <p class="demo-stats" id="headStats"></p>  </div>
-  <p><a class="xref" href="#headRoles">Figure 8</a> shows two heads attending to different tokens for the same query word it. Rows carry two bars, blue for Head A and orange for Head B, and the outlined row is the query word it. Head A puts most of its weight on animal, while Head B stays on the clause around it. In the animal sentence, it needs both the noun it refers to and the words around it, and the two heads supply one each.</p>
-  <script><!-- @include scripts/03-inline.js --></script>
-
-  <p>
+<div class="demo" id="headRoles">
+<div class="play-row"><button class="play-btn" id="headPlay" type="button">Play</button><button class="play-btn" id="headReset" type="button">Reset</button></div>
+<div aria-label="Head key" class="head-key">
+<span><span class="sw blue"></span>Head A, coreference</span>
+<span><span class="sw orange"></span>Head B, local syntax</span>
+</div>
+<div class="canvas-wrap">
+<div class="attn-bars" id="headBars"></div>
+</div>
+<p class="caption"><span class="fignum">Figure 8.</span> <em>With illustrative weights, Head A puts its weight on "animal"; Head B stays on the clause around "it".</em></p>
+<p class="demo-stats" id="headStats"></p> </div>
+<p><a class="xref" href="#headRoles">Figure 8</a> shows two heads attending to different tokens for the same query word it. Rows carry two bars, blue for Head A and orange for Head B, and the outlined row is the query word it. Head A puts most of its weight on animal, while Head B stays on the clause around it. In the animal sentence, it needs both the noun it refers to and the words around it, and the two heads supply one each.</p>
+<script><!-- @include scripts/03-inline.js --></script>
+<p>
     More heads do not mean more parameters: with model width <var>\(d\)</var> (short for <var>\(d_{\text{model}}\)</var>), each head's slice <var>\(d_{k}\)</var> is
     <var>\(d\)</var> divided by the head count <var>\(h\)</var>.
   </p>
-  <div class="eq-card" id="tfTotalEq">
-      <div class="eq-what">More heads slice the same width into narrower pieces, yet the parameter count does not move. A builder choosing how many heads to run needs to know the cost before paying for a wider model.</div>
-      <div class="eq-line eq-active" data-eqline="0"><span class="eq-ln">1</span>\(\displaystyle \text{total} = 3\htmlStyle{color:#1f618d}{d}^{2} + \htmlStyle{color:#1f618d}{d}^{2}\)</div>
-        <div class="eq-why-part eq-active" data-eqline="0" data-part="intuition">The count has no head count in it, because slicing the same matrices adds nothing.</div>
-        <div class="eq-why-part eq-active" data-eqline="0" data-part="mathematics">This line says \(\text{total}\) equals 3 \(\htmlStyle{color:#1f618d}{d}^{2}\) plus \(\htmlStyle{color:#1f618d}{d}^{2}\). Total is the attention layer's parameter count, ignoring biases. \(\htmlStyle{color:#1f618d}{d}\) is the model width, and \(\htmlStyle{color:#1f618d}{d}^{2}\) is one square projection of that width. The 3 counts the query, key and value projections, and the last \(\htmlStyle{color:#1f618d}{d}^{2}\) counts the output matrix from the card before. The head count is nowhere in this line: each head owns a slice of each projection, so doubling the heads halves each slice and the total stays put. Only a wider \(\htmlStyle{color:#1f618d}{d}\) adds parameters, and it adds them quadratically.</div>
-        <div class="eq-why-part eq-active" data-eqline="0" data-part="example">Take a layer with more heads: each head's slice gets narrower, and the count does not move.</div>
-    </div>
-  <div class="demo" id="headParams">
-    <p><strong>More heads, same parameter count</strong></p>
-    
-    <div class="play-row"><button type="button" class="play-btn" id="hpPlay">Play</button><button type="button" class="play-btn" id="hpReset">Reset</button></div>
-    <div class="demo-controls">
-      <label for="headCount"><var>\(h\)</var> heads</label>
-      <input type="range" id="headCount" min="0" max="4" step="1" value="3">
-    </div>
-    <div class="canvas-wrap">
-      <div class="slice-wrap">
-        <div class="bar-lbl">the model dimensions, one numbered shade per head</div>
-        <div class="slice-bar" id="hpSlices" aria-label="How the model dimensions are sliced across heads"></div>
-      </div>
-      <div class="slice-wrap">
-        <div class="bar-lbl">attention parameters in all <span class="hp-lock" aria-hidden="true"><!-- @include figures/07-fig-7.svg --></span></div>
-        <div class="bill-bar" id="hpBill" aria-label="The parameter total stays the same length at every head count">
-          <div class="bill-seg" id="hpBillQkv" style="width:75%;background:#f5eef8;"><i style="color:#7d3c98">Q</i>,&nbsp;<i style="color:#a04000">K</i>,&nbsp;<i style="color:var(--sym-value)">V</i>&nbsp;projections</div>
-          <div class="bill-seg" id="hpBillOut" style="width:25%;background:#e8f6f3;border-left:2px solid #2c3e50;"><var>\(W_{O}\)</var></div>
-        </div>
-      </div>
-    </div>
-    <p class="caption"><span class="fignum">Figure 9.</span> Many narrow heads or one wide head: the slices change, the parameter count does not.</p>
-  </div>
-  <p><a class="xref" href="#headParams">Figure 9</a> shows that more heads slice the same model width without adding parameters. The slider cuts the model dimensions into more, narrower slices, one shade per head, while the parameter bar stays the same length. The bar's two parts, the <var>\(Q\)</var>, <var>\(K\)</var> and <var>\(V\)</var> projections and <var>\(W_{O}\)</var>, never change length. With sixteen heads instead of one, each slice is narrower and the total does not move.</p>
-  <script><!-- @include scripts/04-inline.js --></script>
-
-
-
-  <p>
+<div class="eq-card" id="tfTotalEq">
+<div class="eq-what">More heads slice the same width into narrower pieces, yet the parameter count does not move. A builder choosing how many heads to run needs to know the cost before paying for a wider model.</div>
+<div class="eq-drop" data-equation="line1" id="tfTotalEq-line1-drop"><button aria-expanded="false" class="eq-drop-head" type="button"><div class="eq-line eq-active" data-eqline="0" data-equation="line1"><span class="eq-ln">1</span>\(\displaystyle \text{total} = 3\htmlStyle{color:#1f618d}{d}^{2} + \htmlStyle{color:#1f618d}{d}^{2}\)</div></button><div class="eq-drop-body"><div class="eq-why-part eq-active" data-eqline="0" data-part="intuition">The count has no head count in it, because slicing the same matrices adds nothing.</div><div class="eq-why-part eq-active" data-eqline="0" data-part="mathematics">This line says \(\text{total}\) equals 3 \(\htmlStyle{color:#1f618d}{d}^{2}\) plus \(\htmlStyle{color:#1f618d}{d}^{2}\). Total is the attention layer's parameter count, ignoring biases. \(\htmlStyle{color:#1f618d}{d}\) is the model width, and \(\htmlStyle{color:#1f618d}{d}^{2}\) is one square projection of that width. The 3 counts the query, key and value projections, and the last \(\htmlStyle{color:#1f618d}{d}^{2}\) counts the output matrix from the card before. The head count is nowhere in this line: each head owns a slice of each projection, so doubling the heads halves each slice and the total stays put. Only a wider \(\htmlStyle{color:#1f618d}{d}\) adds parameters, and it adds them quadratically.</div><div class="eq-why-part eq-active" data-eqline="0" data-part="example">Take a layer with more heads: each head's slice gets narrower, and the count does not move.</div></div></div>
+</div>
+<div class="demo" id="headParams">
+<p><strong>More heads, same parameter count</strong></p>
+<div class="play-row"><button class="play-btn" id="hpPlay" type="button">Play</button><button class="play-btn" id="hpReset" type="button">Reset</button></div>
+<div class="demo-controls">
+<label for="headCount"><var>\(h\)</var> heads</label>
+<input id="headCount" max="4" min="0" step="1" type="range" value="3"/>
+</div>
+<div class="canvas-wrap">
+<div class="slice-wrap">
+<div class="bar-lbl">the model dimensions, one numbered shade per head</div>
+<div aria-label="How the model dimensions are sliced across heads" class="slice-bar" id="hpSlices"></div>
+</div>
+<div class="slice-wrap">
+<div class="bar-lbl">attention parameters in all <span aria-hidden="true" class="hp-lock"><!-- @include figures/07-fig-7.svg --></span></div>
+<div aria-label="The parameter total stays the same length at every head count" class="bill-bar" id="hpBill">
+<div class="bill-seg" id="hpBillQkv" style="width:75%;background:#f5eef8;"><i style="color:#7d3c98">Q</i>, <i style="color:#a04000">K</i>, <i style="color:var(--sym-value)">V</i> projections</div>
+<div class="bill-seg" id="hpBillOut" style="width:25%;background:#e8f6f3;border-left:2px solid #2c3e50;"><var>\(W_{O}\)</var></div>
+</div>
+</div>
+</div>
+<p class="caption"><span class="fignum">Figure 9.</span> Many narrow heads or one wide head: the slices change, the parameter count does not.</p>
+</div>
+<p><a class="xref" href="#headParams">Figure 9</a> shows that more heads slice the same model width without adding parameters. The slider cuts the model dimensions into more, narrower slices, one shade per head, while the parameter bar stays the same length. The bar's two parts, the <var>\(Q\)</var>, <var>\(K\)</var> and <var>\(V\)</var> projections and <var>\(W_{O}\)</var>, never change length. With sixteen heads instead of one, each slice is narrower and the total does not move.</p>
+<script><!-- @include scripts/04-inline.js --></script>
+<p>
     Every head on this page takes its queries, keys and values from the same sequence, which makes it
     <strong>self-attention</strong>. When the queries come from one stream and the keys and values from another, say
     text asking about an image, it becomes cross-attention, covered in
     <a href="cross-attention.html">Cross-Attention</a>.
   </p>
-
-  <hr>
-  
+<hr/>

@@ -10,14 +10,15 @@
   var NS = 'http://www.w3.org/2000/svg', TEAL = '#0e6b59', TEALT = '#117864';
   var fig = document.getElementById('t-copies'); if (!fig) return;
   var sv = fig.querySelector('svg'), rd = document.getElementById('t-copies-read');
-  var XB = 116, XU = 24, HTL = 164, HB = 234, HU = 42, CTL = 282, BT = 290, CB = [360, 455, 550], CU = 14,
-      YTL = 592, YB = 719, AX = 741, LEG = 769, BAND = 2, MINH = 2.5;
+  var XB = 116, XU = 24, HTL = 164, HB = 234, HU = 42, CTL = 276, BT = 284, CB = [348, 420, 492], CU = 14,
+      YTL = 528, YB = 660, AX = 682, LEG = 710, BAND = 2, MINH = 2.5;
   var ECHO = ['the direct sound', 'the first echo', 'the second echo'];
   function col(n) { return 96 + n * 68; }
   function el(tag, at, parent) { var e = document.createElementNS(NS, tag); for (var a in at) e.setAttribute(a, at[a]); (parent || sv).appendChild(e); return e; }
   function txt(x, y, s, st, anchor, parent, cls) { var at = { x: x, y: y, 'font-size': 18, 'text-anchor': anchor || 'middle', 'font-family': 'sans-serif', style: st || 'fill:#2c3e50' }; if (cls) at['class'] = cls; var e = el('text', at, parent); e.textContent = s; return e; }
   function base(x0, x1, y, p) { el('line', { x1: x0, y1: y, x2: x1, y2: y, style: 'stroke:#bdc3c7;stroke-width:1.2px' }, p); }
-  function ht(v) { return v > 0 ? Math.max(v * CU, MINH) : 0; }   /* a non-zero product never shrinks to a hairline */
+  function ht(v) { return v > 0 ? Math.max(v * CU, MINH) : 0; }
+  function fmt(v) { return String(Math.round(v * 100) / 100); }   /* a non-zero product never shrinks to a hairline */
   var layer = el('g', {}), hits = el('g', {});
   var cg, sg, xg, hg, sel = null;
   function draw() {
@@ -32,21 +33,21 @@
     xg = [];
     for (k = 0; k < 3; k++) {
       xg[k] = el('g', {}, L);
-      el('rect', { x: col(k) - 12, y: XB - 3 * XU, width: 24, height: 3 * XU, style: 'fill:none;stroke:#bdc3c7;stroke-width:1px;stroke-dasharray:3 3' }, xg[k]);
       el('rect', { x: col(k) - 8, y: XB - X[k] * XU, width: 16, height: X[k] * XU, style: 'fill:' + C[k] }, xg[k]);
       el('rect', { x: col(k) - 10, y: XB - X[k] * XU - 2, width: 20, height: 4, rx: 1.5, style: 'fill:#2c3e50' }, xg[k]);
       txt(col(k), XB + 19, 'x[' + k + ']', 'fill:' + CT[k], 'middle', L);
+      txt(col(k), XB - X[k] * XU - 10, fmt(X[k]), 'fill:' + CT[k] + ';font-weight:bold', 'middle', L);
     }
     /* row h: draggable, tap index under each bar */
-    txt(8, HTL, 'h, direct sound and two echoes', GREY, 'start', L);
+    txt(8, HTL - 6, 'h, direct sound and two echoes', GREY, 'start', L);
     base(col(0) - 22, col(2) + 22, HB, L);
     hg = [];
     for (j = 0; j < 3; j++) {
       hg[j] = el('g', {}, L);
-      el('rect', { x: col(j) - 12, y: HB - HU, width: 24, height: HU, style: 'fill:none;stroke:#bdc3c7;stroke-width:1px;stroke-dasharray:3 3' }, hg[j]);
       el('rect', { x: col(j) - 8, y: HB - H[j] * HU, width: 16, height: H[j] * HU, style: 'fill:' + TEAL }, hg[j]);
       el('rect', { x: col(j) - 10, y: HB - H[j] * HU - 2, width: 20, height: 4, rx: 1.5, style: 'fill:#2c3e50' }, hg[j]);
       txt(col(j), HB + 19, 'h[' + j + ']', 'fill:' + TEALT, 'middle', L);
+      txt(col(j), HB - H[j] * HU - 10, fmt(H[j]), 'fill:' + TEALT + ';font-weight:bold', 'middle', L);
     }
     /* copy rows; the band bars carry their tap, h[2], h[1], h[0] top to bottom */
     txt(8, CTL, 'copies of h, one per sample of x', GREY, 'start', L);
@@ -71,6 +72,7 @@
         var w = ht(X[k] * H[j]); sg[n][k] = el('rect', { x: col(n) - 7, y: top - w, width: 14, height: w, style: 'fill:' + C[k] }, L); top -= w;
       }
       txt(col(n), AX, String(n), 'fill:#5d6d7e', 'middle', L);
+      txt(col(n), top - 8, fmt(Y[n]), 'fill:#2c3e50;font-weight:bold', 'middle', L);
     }
     for (k = 0; k < 3; k++) if (H[0] * X[k] > 0) el('rect', { x: col(k) - 11, y: YB - H[0] * X[k] * CU, width: 22, height: H[0] * X[k] * CU, style: 'fill:none;stroke:#2c3e50;stroke-width:1.5px;stroke-dasharray:4 3' }, L);
     txt(8, AX, 'n', 'fill:#5d6d7e;font-style:italic', 'start', L);
@@ -98,7 +100,8 @@
       dim(sg[a][b], !on);
     }
     /* The readout names the band column in words: one bar from each copy, with h read backwards. */
-    rd.textContent = 'The band column adds one bar from each copy, with h read backwards.';
+    var state = 'Now x is ' + X.map(fmt).join(', ') + ' and h is ' + H.map(fmt).join(', ') + ', so the highlighted column y[2] is ' + fmt(Y[BAND]) + '.';
+    rd.textContent = s ? ('You are holding ' + s.r + '[' + s.i + '] at ' + fmt((s.r === 'x' ? X : H)[s.i]) + '. ' + state) : state;
     if (window.siteMath) siteMath.typeset(rd);
   }
   /* draggable bars: pointer drag (touch-action none on these six zones only) and keyboard.
@@ -108,9 +111,9 @@
     var isX = r === 'x', yb = isX ? XB : HB, unit = isX ? XU : HU, mx = isX ? 3 : 1, st = isX ? 0.5 : 0.25, arr = isX ? X : H;
     var zt = isX ? 20 : HB - HU - 22, zb = yb + 6;
     var z = el('rect', { x: col(i) - 34, y: zt, width: 68, height: zb - zt, 'class': 'tc-hit tc-drag', tabindex: 0, role: 'slider',
-      'aria-label': isX ? 'x[' + i + '], input sample ' + i : 'h[' + i + '], ' + ECHO[i], 'aria-valuemin': 0, 'aria-valuemax': mx, 'aria-orientation': 'vertical' }, hits);
+      'aria-label': (isX ? 'x[' + i + '], input sample ' + i + ', from 0 to 3' : 'h[' + i + '], ' + ECHO[i] + ', from 0 to 1'), 'aria-valuemin': 0, 'aria-valuemax': mx, 'aria-orientation': 'vertical' }, hits);
   function hword(v, mx) { if (v <= 0) return 'flat'; var r = v / mx; if (r <= 1 / 3) return 'short bar'; if (r <= 2 / 3) return 'tall bar'; return 'tallest bar'; }
-    function aria() { z.setAttribute('aria-valuenow', arr[i]); z.setAttribute('aria-valuetext', hword(arr[i], mx)); }
+    function aria() { z.setAttribute('aria-valuenow', arr[i]); z.setAttribute('aria-valuetext', fmt(arr[i])); }
     function set(v) { v = Math.max(0, Math.min(mx, Math.round(v / st) * st)); if (!isFinite(v)) return; if (v !== arr[i]) { arr[i] = v; aria(); draw(); } }
     function fromY(cy) { var p = sv.createSVGPoint(); p.x = 0; p.y = cy; var m = sv.getScreenCTM(); if (!m) return; set((yb - p.matrixTransform(m.inverse()).y) / unit); }
     var drag = null;

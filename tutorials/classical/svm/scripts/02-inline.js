@@ -46,12 +46,15 @@
        return Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
      }
 
-     /* Two overlapping blobs, standardized to zero mean and unit variance. */
+     /* Two overlapping blobs, standardized to zero mean and unit variance.
+        Hockey (label +1) sits low on window words and high on game words;
+        windows (label -1) sits high on window words and low on game words,
+        matching the axis labels and the running example. */
      var N = 400, X = [], Y = [];
      (function () {
        var i, j;
-       for (i = 0; i < N / 2; i++) { X.push([1.35 + 1.05 * gauss(), 1.15 + 1.05 * gauss()]); Y.push(1); }
-       for (i = 0; i < N / 2; i++) { X.push([-1.35 + 1.05 * gauss(), -1.15 + 1.05 * gauss()]); Y.push(-1); }
+       for (i = 0; i < N / 2; i++) { X.push([-1.35 + 1.05 * gauss(), 1.15 + 1.05 * gauss()]); Y.push(1); }
+       for (i = 0; i < N / 2; i++) { X.push([1.35 + 1.05 * gauss(), -1.15 + 1.05 * gauss()]); Y.push(-1); }
        var mx = 0, my = 0;
        for (j = 0; j < N; j++) { mx += X[j][0]; my += X[j][1]; }
        mx /= N; my /= N;
@@ -303,7 +306,7 @@
         height. Follows the r3scroll reserve pattern. */
      function reserveMarginStats() {
        var prev = stats.innerHTML, max = 0, i;
-       var samples = ['C = <strong>1000</strong>. Margin width <strong>0.56</strong>. Support vectors <strong>400 of 400</strong>. Misclassified <strong>19 of 400</strong>.'];
+       var samples = ['C = <strong>1000</strong>. Margin width <strong>0.60</strong>. Support vectors <strong>400 of 400</strong>. Misclassified <strong>19 of 400</strong>.'];
        for (i = 0; i < samples.length; i++) {
          stats.innerHTML = samples[i];
          max = Math.max(max, stats.getBoundingClientRect().height);

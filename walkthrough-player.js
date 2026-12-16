@@ -157,6 +157,13 @@
     '.eq-card .eq-line{font-size:1.05rem!important;font-weight:400!important;line-height:1.85}' +
     '.eq-card .eq-line .katex{font-size:1.02em;font-weight:400}' +
     '@media (max-width:480px){.eq-card .eq-line{font-size:1rem!important}}' +
+    '.eq-drop{margin:.4rem 0 .2rem;border-top:1px solid #e2e8f0;padding-top:.45rem;text-align:left}' +
+    '.eq-drop-head{display:block;width:100%;background:none;border:0;padding:.25rem .1rem;cursor:pointer;font:inherit;font-size:.9rem;font-weight:500;color:#475569;text-align:left}' +
+    '.eq-drop-head::before{content:"\\25b8  "}' +
+    '.eq-drop.eq-open .eq-drop-head::before{content:"\\25be  "}' +
+    '.eq-drop-body{display:none;font-size:.92em;margin-top:.35rem}' +
+    '.eq-drop.eq-open .eq-drop-body{display:block}' +
+    '.eq-drop:has(.eq-drop-body:empty) .eq-drop-head{display:none}' +
     '.fig-drop{margin:.4rem 0 0;border-top:1px solid #e2e8f0;padding-top:.35rem;text-align:left}' +
     '.fig-drop-head{display:block;width:100%;background:none;border:0;padding:.2rem .1rem;cursor:pointer;font:inherit;font-size:.88rem;font-weight:500;color:#475569;text-align:left}' +
     '.fig-drop-head::before{content:"\\25b8  "}' +

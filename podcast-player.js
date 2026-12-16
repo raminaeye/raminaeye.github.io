@@ -76,7 +76,8 @@
     "fewer-calls.html": "https://notebooklm.google.com/notebook/ca9a0492-aeb7-4269-9492-ae21d2e33137",
     "judging-tools.html": "https://notebooklm.google.com/notebook/6948f7f3-cce4-4617-8252-1e742882940a",
     "mcp.html": "https://notebooklm.google.com/notebook/52af737c-0179-42ce-ab3e-448fe9bf3dd1",
-    "building-agents.html": "https://notebooklm.google.com/notebook/e12d7d2c-66a3-4d03-8661-788ac79457f9"
+    "building-agents.html": "https://notebooklm.google.com/notebook/e12d7d2c-66a3-4d03-8661-788ac79457f9",
+    "agents-intro.html": "https://notebooklm.google.com/notebook/4801a76f-d594-45c0-9b27-1164020d1a22"
   };
   /* NOTEBOOKLM-END */
 

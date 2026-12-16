@@ -102,7 +102,7 @@
        svg.setAttribute('viewBox', '0 0 400 ' + (470 + dy));
        svg.innerHTML = strip(n) + '<g transform="translate(0,' + dy + ')">' + plane(n) + '</g>';
        outcome.textContent = OUT[n - 1];
-       dots.forEach(function (d) { d.classList.toggle('active', parseInt(d.getAttribute('data-step'), 10) === n); });
+       dots.forEach(function (d) { var on = parseInt(d.getAttribute('data-step'), 10) === n; d.classList.toggle('active', on); if (on) d.setAttribute('aria-current', 'step'); else d.removeAttribute('aria-current'); });
        prevBtn.disabled = (n === 1); nextBtn.disabled = (n === 5);
        syncEq(EQ[n - 1]);
      }

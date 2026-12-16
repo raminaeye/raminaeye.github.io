@@ -139,7 +139,7 @@
        edgeKey.setAttribute('visibility', anyLit ? 'visible' : 'hidden');
        out.innerHTML = OUTCOMES[k];
        if (window.siteMath) siteMath.typeset(out);
-       dots.forEach(function (d, i) { d.classList.toggle('active', i === k); });
+       dots.forEach(function (d, i) { d.classList.toggle('active', i === k); if (i === k) d.setAttribute('aria-current', 'step'); else d.removeAttribute('aria-current'); });
        prevBtn.disabled = (k === 0);
        nextBtn.disabled = (k === 4);
        syncEq('fwStepEq', EQMAP[k].lines, EQMAP[k].terms);

@@ -125,7 +125,7 @@
          var v = null;
          for (var q = k; q >= 0 && v == null; q--) if (VALS[q][n.id] != null) v = VALS[q][n.id];
          n.val.textContent = (v != null) ? v : '';
-         n.val.setAttribute('fill', (dead || !lit) ? '#95a5a6' : '#2c3e50');
+         n.val.setAttribute('fill', (dead || !lit) ? '#4d5656' : '#2c3e50');
        });
        edgeEls.forEach(function (e) {
          var on = LIT_EDGES[k].some(function (p) { return p[0] === e.a && p[1] === e.b; });

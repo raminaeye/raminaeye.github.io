@@ -101,7 +101,8 @@
     "normalization-quantization.html": "https://notebooklm.google.com/notebook/b0a61736-4537-4e9d-9632-efe5890a508e",
     "quantization-ptq-qat.html": "https://notebooklm.google.com/notebook/fd97b311-10d8-4930-8cb6-427b7653d6e7",
     "qat.html": "https://notebooklm.google.com/notebook/d024e372-bc0d-4153-be49-1f4bcdd89c2b",
-    "quantization-debugging.html": "https://notebooklm.google.com/notebook/f5b6cb9e-6204-49b0-8101-4b6a3ba085f1"
+    "quantization-debugging.html": "https://notebooklm.google.com/notebook/f5b6cb9e-6204-49b0-8101-4b6a3ba085f1",
+    "prune.html": "https://notebooklm.google.com/notebook/51480823-fdde-4232-83fc-a6fb3553995a"
   };
   /* NOTEBOOKLM-END */
 

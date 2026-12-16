@@ -530,3 +530,54 @@ spots, with paragraph beginning and figure spots checked on the same
 pass. Until targets terms is non-empty, the 281 key package stays
 local and unpushed and no term anchors can be generated for these
 eleven pages.
+
+### 2026-12-16 figure notes would also be a dropdown, feedback for the Gemini agent
+
+Ramin, 2026-12-16 07:51 EST, collect only for the Gemini agent.
+His words: "a feedback for the Gemini agent that the note for the
+figures would also be a drop down"
+
+The note for each figure, the explanation of what the figure shows,
+should also be a dropdown, the same treatment as the equation
+dropdown. It should sit with the figure, minimized at rest, open
+and close on click and keyboard, and open when the walkthrough
+narration reaches that figure, with the marker following the figure
+itself and never the dropdown notes.
+
+Census of the modular source for all 193 tutorials, 2026-12-16,
+at main ba6a90c7. Counting numbered figures by their fignum
+captions and figure dropdowns by fig-drop containers in the
+section files. There are 1261 numbered figures on 190 pages, and
+only 141 figure dropdowns. Only 24 pages have a figure dropdown
+for every numbered figure: the seven Agents 1 pages, adc and
+lti-convolution with variant head classes, and 15 classical pages.
+The other 166 pages with figures have zero figure dropdowns, with
+1121 numbered figures and no dropdown note. No page is partial.
+A page either has the full set or none at all, so this is a sweep
+that never reached most of the site, not scattered misses.
+
+By category, pages with figures and zero figure dropdowns:
+reinforcement learning 29 of 29 pages with 270 figures, deep
+learning 40 pages with 167 figures, transformers 17 pages with 99
+figures, llms 15 pages with 104 figures, audio 11 pages, self
+supervised 10 pages, efficiency 10 pages, multitask 9 pages,
+generative 7 pages, agents 7 pages, foundations 6 pages, and
+classical 5 pages. The reference page rl-policy-gradients has 12
+numbered figures and zero figure dropdowns, so the reference
+format itself is missing this piece. The largest zero pages include
+ppo with 20 figures, probes and multi-agent-rl with 17 each, and
+reinforce with 16.
+
+Ask for the Gemini agent. Add a figure dropdown note to every
+numbered figure on every tutorial, one per figure, in the same
+format everywhere, triangle head, minimized at rest, narration
+auto opens it and the reader choice wins, marker follows the
+figure never the notes. Unify the adc and lti-convolution variant
+head classes into the standard fig-drop head while sweeping. Add
+the check to preflight or audit so a numbered figure without a
+fig-drop fails the gate, the same way equation dropdowns are
+checked, so the class cannot come back. Verify rendered on the
+site, phone and desktop, dropdown opens and closes on click and
+keyboard, and a fresh census shows 1261 figures with 1261 figure
+dropdowns and zero pages missing. Kurama sessions collect this
+only and do not fix it here.

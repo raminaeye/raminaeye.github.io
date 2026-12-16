@@ -509,7 +509,7 @@
         } else if (S.step >= S.iters) {
           h = 'Walk end, step ' + S.step + ' of ' + S.iters + ' at learning rate ' + lr.toFixed(3) +
               ': w1 = <strong>' + fmtW(S.w1) + '</strong>, w2 = <strong>' + fmtW(S.w2) + '</strong>, b = <strong>' + fmtW(S.b) +
-              '</strong> at marker <span class="pmk">2</span> with cost <var>\\(J\\)</var> = <strong>' + fmtJ(S.costs[S.costs.length - 1]) + '</strong>. Press Play to replay from zero weights.';
+              '</strong> ' + ((Math.abs(S.w1 - 5) < 0.001 && Math.abs(S.w2 - 2) < 0.001 && Math.abs(S.b - 2) < 0.001) ? 'at the bottom, marker <span class="pmk">2</span>,' : 'at the walk end, marker <span class="pmk">2</span>, still short of the bottom,') + ' with cost <var>\\(J\\)</var> = <strong>' + fmtJ(S.costs[S.costs.length - 1]) + '</strong>. Press Play to replay from zero weights.';
         } else {
           h = 'Step ' + S.step + ' of ' + S.iters + ' at learning rate ' + lr.toFixed(3) +
               ': w1 = <strong>' + fmtW(S.w1) + '</strong>, w2 = <strong>' + fmtW(S.w2) + '</strong>, b = <strong>' + fmtW(S.b) +

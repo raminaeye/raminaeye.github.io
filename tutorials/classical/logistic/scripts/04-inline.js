@@ -16,7 +16,7 @@
       var M = PX.length;
 
       var S = { cls: 1, t: 0.5, pick: 0 };
-      var PICKS = [0, 4, 6]; /* the ringed, hockey and windows posts */
+      var PICKS = [0, 4, 6]; /* the game-only, hockey and windows posts */
       var classBtns = [document.getElementById('sqC0'), document.getElementById('sqC1'), document.getElementById('sqC2')];
 
       function thr() {
@@ -53,7 +53,7 @@
         }
         var t = S.t, cc;
         /* points: every post in its true group colour; filled when called hockey
-           (p >= t), a ring in its colour when called windows.x; the picked post ringed in ink */
+           (p >= t), hollow in its colour when called windows.x; the picked post circled in ink */
         /* the boundary at t */
         var seg = boundarySeg(1, t);
         if (seg) {
@@ -99,7 +99,7 @@
         /* Give the canvas a real aspect ratio instead of the fixed 720x180
            buffer: on narrow screens the SC-scaled padding ate the whole
            plot height and the y-tick labels stacked into a jumble. */
-        var targetH = Math.round(sigC.width * 0.45);
+        var targetH = Math.round(sigC.width * 0.37);
         if (sigC.height !== targetH) { sigC.height = targetH; SH = targetH; }
         measure(sigC);
         var padL = 46 * SC, padR = 12 * SC, padT = 12 * SC, padB = 44 * SC;

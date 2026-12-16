@@ -122,7 +122,7 @@
 
       function drawScatter(g, k) {
         g.appendChild(tx(A.sT[0], A.sT[1], 'the posts', A.fs, 'start', MUT, 700));
-        g.appendChild(tx(A.sT[0] + 66, A.sT[1], '(ringed: our post)', A.fs, 'start', VER, 700));
+        g.appendChild(tx(A.sT[0] + 66, A.sT[1], '(circled: our post)', A.fs, 'start', VER, 700));
         var PX0 = A.P[0], PX1 = A.P[1], PY0 = A.P[2], PY1 = A.P[3];
         function SX(x) { return PX0 + (x - bd.x0) / (bd.x1 - bd.x0) * (PX1 - PX0); }
         function SY(y) { return PY1 - (y - bd.y0) / (bd.y1 - bd.y0) * (PY1 - PY0); }
@@ -137,6 +137,7 @@
           if (!isPick) d.setAttribute('opacity', '0.7');
           g.appendChild(d);
         }
+        g.appendChild(el('circle', { cx: SX(x1v).toFixed(1), cy: SY(x2v).toFixed(1), r: 11, fill: 'none', stroke: INK, 'stroke-width': 2 }));
         var seg = L.boundarySeg(CLS, 0.5);
         if (seg) {
           g.appendChild(el('line', {

@@ -9,9 +9,9 @@
 2. Confirm the tutorial HTML has not changed since the transcript was written (`refresh_fingerprint.py <slug>` matches the script's recorded page hash). If the page moved, update the transcript before spending TTS tokens.
 
 ## 2. Generate Audio in Parts (Never Monolithic)
-Always synthesize **per-unit WAVs** (24 kHz mono PCM) into a persistent cache directory (e.g. `/tmp/wt-parts/<slug>/`) rather than one monolithic 40-minute file:
+Always synthesize **per-unit WAVs** (24 kHz mono PCM) into a persistent cache directory (e.g. `~/.cache/wt-parts/<slug>/`) rather than one monolithic 40-minute file:
 - Strip `[[...]]` tags cleanly with `align_words.strip_tags()` before TTS (Helio `avocado_v2:MAI_03`, Lily `avocado_v2:Lily`, target 175 wpm).
-- Key every unit by `textSha256 = sha256(voice + "|" + clean_spoken)` in `parts-manifest.json` (`u000.wav`, `u001.wav`, ...).
+- Key every unit by `textSha256 = sha256(voice + "|" + clean_spoken)` in `parts-manifest.json` (`u0000.wav`, `u0001.wav`, ... — 4-digit zero-padded).
 - Run TTS in **5–7 minute chunks** (or unit-by-unit) so any interruption resumes from the manifest without regenerating finished units.
 - Run `faster-whisper` (`base.en`, **strictly serial — 1 whisper process at a time**) per unit WAV and store per-unit relative timestamps in `timings.json` (`{"0": [{"word": ..., "start": ..., "end": ...}], ...}`).
 
@@ -20,12 +20,12 @@ Always synthesize **per-unit WAVs** (24 kHz mono PCM) into a persistent cache di
 T=skills/tutorial-studio/tools
 
 # Inspect which units are missing or changed vs the cache (0 wasted TTS tokens)
-python3 $T/stitch_audio.py diff <slug> --cache /tmp/wt-parts/<slug>
+python3 $T/stitch_audio.py diff <slug> --cache ~/.cache/wt-parts/<slug>
 
 # Stitch all cached unit WAVs with 12ms anti-click fades, deterministic gaps
 # (0.35s same speaker, 0.45s speaker switch, 0.85s new section), loudnorm (-16 LUFS),
 # and emit exact per-unit startSeconds/durationSeconds into a timing skeleton:
-python3 $T/stitch_audio.py stitch <slug> --cache /tmp/wt-parts/<slug> \
+python3 $T/stitch_audio.py stitch <slug> --cache ~/.cache/wt-parts/<slug> \
   --out-mp3 /tmp/<slug>-walkthrough.mp3 \
   --out-segments /tmp/<slug>-segments.json
 ```
@@ -35,7 +35,7 @@ Never regenerate a whole walkthrough to fix 1–5 units or cut a removed section
 
 ### Case A: Per-unit WAV cache exists (preferred)
 1. Edit only the affected unit(s) in `podcasts/<slug>-walkthrough-script.json` and run `audit_transcript.py <slug>`.
-2. Run `stitch_audio.py diff <slug> --cache /tmp/wt-parts/<slug>` — it prints **only** the unit indices whose `textSha256` changed.
+2. Run `stitch_audio.py diff <slug> --cache ~/.cache/wt-parts/<slug>` — it prints **only** the unit indices whose `textSha256` changed.
 3. Re-synthesize and run `faster-whisper` (`base.en`) **only** on those changed unit WAVs, updating their entries in `timings.json`.
 4. Re-run `stitch_audio.py stitch` (reuses all unchanged WAVs verbatim, applies consistent `-16 LUFS` loudnorm and 12 ms fades so seams are inaudible).
 5. Re-compile markers and verify in Chrome (Step 5 below).
@@ -59,7 +59,7 @@ python3 $T/stitch_audio.py splice <slug> --in-mp3 /tmp/<slug>-old.mp3 \
 
 ## 5. Sync Markers & Verify in Headless Chrome
 ```bash
-python3 $T/sync_markers.py <slug> --timings /tmp/wt-parts/<slug>/timings.json --apply
+python3 $T/sync_markers.py <slug> --timings ~/.cache/wt-parts/<slug>/timings.json --apply
 python3 $T/refresh_fingerprint.py <slug> --apply
 python3 $T/check_markers.py --post <slug>
 ```

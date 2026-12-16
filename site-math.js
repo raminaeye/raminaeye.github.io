@@ -47,12 +47,25 @@
     if (ready) render(el || document.body); else queue.push(el || document.body);
   }
 
-  window.siteMath = { typeset: typeset, options: OPTS };
+  window.siteMath = { typeset: typeset, options: OPTS, ready: false, error: null };
 
-  function load(file, cb) {
+  var FALLBACK_BASE = 'https://unpkg.com/katex@0.16.11/dist/';
+
+  function load(file, cb, onerr) {
     var s = document.createElement('script');
     s.src = BASE + file; s.integrity = SRI[file]; s.crossOrigin = 'anonymous'; s.async = false;
     s.onload = cb || null;
+    s.onerror = function () {
+      var s2 = document.createElement('script');
+      s2.src = FALLBACK_BASE + file; s2.integrity = SRI[file]; s2.crossOrigin = 'anonymous'; s2.async = false;
+      s2.onload = cb || null;
+      s2.onerror = function () {
+        window.siteMath.error = 'KaTeX failed to load: ' + file;
+        document.dispatchEvent(new CustomEvent('sitemath:error', { detail: { file: file } }));
+        if (onerr) onerr();
+      };
+      document.head.appendChild(s2);
+    };
     document.head.appendChild(s);
   }
 
@@ -60,6 +73,13 @@
   css.rel = 'stylesheet'; css.crossOrigin = 'anonymous';
   css.integrity = SRI['katex.min.css'];
   css.href = BASE + 'katex.min.css';
+  css.onerror = function () {
+    var css2 = document.createElement('link');
+    css2.rel = 'stylesheet'; css2.crossOrigin = 'anonymous';
+    css2.integrity = SRI['katex.min.css'];
+    css2.href = FALLBACK_BASE + 'katex.min.css';
+    document.head.appendChild(css2);
+  };
   document.head.appendChild(css);
 
   /* Contain KaTeX's hidden accessibility span (2026-11-13, contrast-leftovers).
@@ -89,6 +109,7 @@
   load('contrib/auto-render.min.js', function () {
     function go() {
       ready = true;
+      window.siteMath.ready = true;
       render(document.body);
       var q = queue; queue = [];
       for (var i = 0; i < q.length; i++) if (q[i] !== document.body) render(q[i]);

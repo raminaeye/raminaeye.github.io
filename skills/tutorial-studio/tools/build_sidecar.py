@@ -61,6 +61,8 @@ def _parse_about(about) -> Optional[Dict]:
             return {"kind": "card", "card": v}
         if k == "line":
             return {"kind": "line", "line": int(v)}
+        if k == "band":
+            return {"kind": "band", "band": int(v)}
         if k == "sentence":
             return {"kind": "sentence", "sentence": int(v)}
     return None
@@ -231,9 +233,11 @@ def main():
     ap.add_argument("--repo", default=os.getcwd(), help="Repo root")
     ap.add_argument("--script", required=True, help="Tagged transcript/script JSON")
     ap.add_argument("--timings", default="", help="Optional per-segment word timings JSON")
+    ap.add_argument("--segments", default="", help="Optional segments.json from stitch_audio.py stitch")
     ap.add_argument("--base-sidecar", default="", help="Optional existing sidecar to preserve audio/paragraph metadata")
     ap.add_argument("--targets", default="", help="Optional targets.json from wt_targets.py for fail-closed sentenceAnchors")
     ap.add_argument("--allow-anchor-drop", action="store_true", help="Override anchor-collapse regression guard")
+    ap.add_argument("--allow-estimated", action="store_true", help="Allow overwriting a measured sidecar without --timings")
     ap.add_argument("--out", required=True, help="Output sidecar JSON path")
     args = ap.parse_args()
 
@@ -241,6 +245,17 @@ def main():
     slug = args.slug[:-5] if args.slug.endswith(".html") else args.slug
     script = json.load(open(args.script, encoding="utf-8"))
     base = json.load(open(args.base_sidecar, encoding="utf-8")) if args.base_sidecar else None
+    if args.segments:
+        stitched = json.load(open(args.segments, encoding="utf-8"))
+        base = dict(base or {})
+        base["segments"] = stitched.get("segments", base.get("segments", []))
+        if "totalSeconds" in stitched:
+            base["totalSeconds"] = stitched["totalSeconds"]
+    if base and not args.timings and not args.allow_estimated:
+        prev_src = (base.get("compilerMeta") or {}).get("timingSources") or []
+        if "measured" in prev_src:
+            print("ERROR: Refusing to overwrite a measured sidecar without --timings (pass --allow-estimated to override).", file=sys.stderr)
+            sys.exit(2)
     targets = json.load(open(args.targets, encoding="utf-8")) if args.targets else None
     tmap = None
     if args.timings:

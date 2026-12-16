@@ -41,6 +41,53 @@ def protect_math_for_bs4(html: str):
 def restore_math_from_bs4(html: str, saved) -> str:
     for idx, orig in enumerate(saved):
         html = html.replace(f"__WT_MATH_TOKEN_{idx}__", orig)
+    return restore_svg_case(html)
+
+
+SVG_CASE_MAP = [
+    ("viewbox=", "viewBox="),
+    ("preserveaspectratio=", "preserveAspectRatio="),
+    ("markerwidth=", "markerWidth="),
+    ("markerheight=", "markerHeight="),
+    ("refx=", "refX="),
+    ("refy=", "refY="),
+    ("markerunits=", "markerUnits="),
+    ("gradientunits=", "gradientUnits="),
+    ("gradienttransform=", "gradientTransform="),
+    ("patternunits=", "patternUnits="),
+    ("patterntransform=", "patternTransform="),
+    ("clippathunits=", "clipPathUnits="),
+    ("spreadmethod=", "spreadMethod="),
+    ("textlength=", "textLength="),
+    ("lengthadjust=", "lengthAdjust="),
+    ("startoffset=", "startOffset="),
+    ("stddeviation=", "stdDeviation="),
+    ("<clippath", "<clipPath"),
+    ("</clippath>", "</clipPath>"),
+    ("<lineargradient", "<linearGradient"),
+    ("</lineargradient>", "</linearGradient>"),
+    ("<radialgradient", "<radialGradient"),
+    ("</radialgradient>", "</radialGradient>"),
+    ("<foreignobject", "<foreignObject"),
+    ("</foreignobject>", "</foreignObject>"),
+    ("<fegaussianblur", "<feGaussianBlur"),
+    ("</fegaussianblur>", "</feGaussianBlur>"),
+    ("<feoffset", "<feOffset"),
+    ("</feoffset>", "</feOffset>"),
+    ("<femerge", "<feMerge"),
+    ("</femerge>", "</feMerge>"),
+    ("<femergenode", "<feMergeNode"),
+    ("</femergenode>", "</feMergeNode>"),
+    ("<fedropshadow", "<feDropShadow"),
+    ("</fedropshadow>", "</feDropShadow>"),
+]
+
+
+def restore_svg_case(html: str) -> str:
+    """Restore SVG camelCase tags/attributes lowercased by BeautifulSoup lxml."""
+    for lo, cc in SVG_CASE_MAP:
+        if lo in html:
+            html = html.replace(lo, cc)
     return html
 
 
@@ -126,6 +173,7 @@ def main():
     ap.add_argument("--repo", default=os.getcwd(), help="Repo root")
     ap.add_argument("--force", action="store_true", help="Override .built-sha256 external-edit guard")
     ap.add_argument("--verify", action="store_true", help="Run audit_page, refresh_fingerprint, and Chrome --post check")
+    ap.add_argument("--keep-html", action="store_true", help="Keep compiled root <slug>.html after --verify (default: clean up so preflight ROOT-1 stays clean)")
     args = ap.parse_args()
 
     repo = os.path.abspath(args.repo)
@@ -140,10 +188,15 @@ def main():
     print(f"Built {slug}.html (sha256={new_sha[:12]})")
 
     if args.verify:
-        subprocess.run([sys.executable, os.path.join(TOOLS_DIR, "audit_page.py"), slug, "--repo", repo], check=False)
-        subprocess.run([sys.executable, os.path.join(TOOLS_DIR, "refresh_fingerprint.py"), slug, "--repo", repo, "--apply"], check=False)
-        res = subprocess.run([sys.executable, os.path.join(TOOLS_DIR, "check_markers.py"), "--post", slug, "--repo", repo])
-        sys.exit(res.returncode)
+        try:
+            subprocess.run([sys.executable, os.path.join(TOOLS_DIR, "audit_page.py"), slug, "--repo", repo], check=False)
+            res = subprocess.run([sys.executable, os.path.join(TOOLS_DIR, "check_markers.py"), "--post", slug, "--repo", repo])
+            rc = res.returncode
+        finally:
+            out_path = os.path.join(repo, f"{slug}.html")
+            if not args.keep_html and os.path.isfile(out_path):
+                os.remove(out_path)
+        sys.exit(rc)
 
 
 if __name__ == "__main__":

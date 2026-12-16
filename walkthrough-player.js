@@ -13,7 +13,7 @@
   var WALKTHROUGHS = {
     "actor-critic.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/actor-critic-walkthrough.mp3?v=676a546b", "sidecar": "podcasts/actor-critic-walkthrough-sidecar.json?v=676a546b", "script": "podcasts/actor-critic-walkthrough-script.json?v=676a546b", "version": "676a546b", "fingerprint": "a50d97f8b896611e82a1017af5e42bbd20358127658b1f253ae172602c9bcae7", "contentFingerprint": "6fda845b91824ad072573aca36787866698e747954e3e62237ecb21cb06ee8d3", "formatVersion": 1, "totalSecs": 2637},
     "alphazero.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/alphazero-walkthrough.mp3?v=c289f86d", "sidecar": "podcasts/alphazero-walkthrough-sidecar.json?v=c289f86d", "script": "podcasts/alphazero-walkthrough-script.json?v=c289f86d", "version": "c289f86d", "fingerprint": "44eefd0c00ffd39ae8b77dd1cda3652ec7323ec729fbd08e97533a99644a9b79", "contentFingerprint": "2eef6011c21412899800aeed14cc629eebf75de5af91d0928e0fab2bd94bbfd6", "formatVersion": 1, "totalSecs": 2397},
-    "constitutional-ai.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/constitutional-ai-walkthrough.mp3?v=0d297280", "sidecar": "podcasts/constitutional-ai-walkthrough-sidecar.json?v=0d297280", "script": "podcasts/constitutional-ai-walkthrough-script.json?v=0d297280", "version": "0d297280", "fingerprint": "551d221bb5216ebc2944774a134c5818fcf787fa208014f3fb40c07088942053", "contentFingerprint": "a1f5c225587e9131b3836dfaa335d6b10137ea40e22928ce38daf1f103b70a01", "formatVersion": 1, "totalSecs": 1461},
+    "constitutional-ai.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/constitutional-ai-walkthrough.mp3?v=0d297280", "sidecar": "podcasts/constitutional-ai-walkthrough-sidecar.json?v=0d297280", "script": "podcasts/constitutional-ai-walkthrough-script.json?v=0d297280", "version": "0d297280", "fingerprint": "25bc9ab67ec2af9034af28d1a213dc608c46e0ff6af8155f639b182e85958e14", "contentFingerprint": "c34c62f599f35e1addb13b59775f2a53a79678e71dd49decba6a7d440c864876", "formatVersion": 1, "totalSecs": 1461},
     "ddpg-training.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/ddpg-training-walkthrough.mp3?v=41c0a7a4", "sidecar": "podcasts/ddpg-training-walkthrough-sidecar.json?v=41c0a7a4", "script": "podcasts/ddpg-training-walkthrough-script.json?v=41c0a7a4", "version": "41c0a7a4", "fingerprint": "c05fd7292085bc35b2a7349bd176e046513aa456c71a209644439c34ba79524e", "contentFingerprint": "4311e7e78e157f5f62e9792381f0ac4863640ce8cba16f2ed8c263fc1249fd8a", "formatVersion": 1, "totalSecs": 2374},
     "ddpg.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/ddpg-walkthrough.mp3?v=06fbe332", "sidecar": "podcasts/ddpg-walkthrough-sidecar.json?v=06fbe332", "script": "podcasts/ddpg-walkthrough-script.json?v=06fbe332", "version": "06fbe332", "fingerprint": "815da54827803ddc8d84445bfd8d491b27324c603d0cb0c85037b690762cf1f5", "contentFingerprint": "3c2811cdbdb1c1b0b339c60f146786cdb8d20d069a646cf2edc0ef78ff79fda1", "formatVersion": 1, "totalSecs": 2944},
     "double-dqn.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/double-dqn-walkthrough.mp3?v=b1118114", "sidecar": "podcasts/double-dqn-walkthrough-sidecar.json?v=b1118114", "script": "podcasts/double-dqn-walkthrough-script.json?v=b1118114", "version": "b1118114", "fingerprint": "fac7f927d85c84957ce0b11799f023ddeb473540b30d28398c87e653f1b60aea", "contentFingerprint": "9b4352aa5cd74036d134e21f9693d438d54efa81a7836525c3bca58f5f2471c6", "formatVersion": 1, "totalSecs": 2331},
@@ -35,7 +35,7 @@
     "rl-policy-gradients.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/rl-policy-gradients-walkthrough.mp3?v=d1573d9e", "sidecar": "podcasts/rl-policy-gradients-walkthrough-sidecar.json?v=d1573d9e", "script": "podcasts/rl-policy-gradients-walkthrough-script.json?v=d1573d9e", "version": "d1573d9e", "fingerprint": "b220ccfbc06b6541cdfe84a9c581bc741769b385c0c8ba4db4776d4884699b7a", "contentFingerprint": "d9a0d373c619d1ca59bb72b6d610c1886e58aa379b81f93d1afd1004b6d17dc6", "formatVersion": 1, "totalSecs": 3795},
     "rl.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/rl-walkthrough.mp3?v=89a814d9", "sidecar": "podcasts/rl-walkthrough-sidecar.json?v=89a814d9", "script": "podcasts/rl-walkthrough-script.json?v=89a814d9", "version": "89a814d9", "fingerprint": "75d21dafedb39d6b2e7a82feab946ac4bb6aa8ee6ec037f057c07110b6710e0e", "contentFingerprint": "9906428cc964452a615a9acab856d5b8a608a4890f6a63f20ac7e954338b4c0a", "formatVersion": 1, "totalSecs": 3984},
     "rlaif.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/rlaif-walkthrough.mp3?v=a690f788", "sidecar": "podcasts/rlaif-walkthrough-sidecar.json?v=a690f788", "script": "podcasts/rlaif-walkthrough-script.json?v=a690f788", "version": "a690f788", "fingerprint": "ae63a92177cf4ab197c1bf2efec686abb437ded9b589c551d2827366e8e83cae", "contentFingerprint": "c771d842e4cc4026f2a270c2cee263e6016e9068f8f18092fd14fc86861ae5d1", "formatVersion": 1, "totalSecs": 1864},
-    "rlhf.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/rlhf-walkthrough.mp3?v=4242c8f8", "sidecar": "podcasts/rlhf-walkthrough-sidecar.json?v=4242c8f8", "script": "podcasts/rlhf-walkthrough-script.json?v=4242c8f8", "version": "4242c8f8", "fingerprint": "8004e626fcefa4dbccabb2a27f9da4b7d112bf5d56b662a16f2e37ca8dbe261c", "contentFingerprint": "1e68bb54d0b16ac5b80eb62b2ac7afd3403ee496c6628b6175f961bbe5525796", "formatVersion": 1, "totalSecs": 2501},
+    "rlhf.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/rlhf-walkthrough.mp3?v=4242c8f8", "sidecar": "podcasts/rlhf-walkthrough-sidecar.json?v=4242c8f8", "script": "podcasts/rlhf-walkthrough-script.json?v=4242c8f8", "version": "4242c8f8", "fingerprint": "1cf9890f87264f33c2f3b697ed8251862772bbac34a2b33994e562da933481f0", "contentFingerprint": "35592aa30aad63bb1ee4addc645c00b3e1cf6763a4258a3e1b6060e099c5e01e", "formatVersion": 1, "totalSecs": 2501},
     "sac.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/sac-walkthrough.mp3?v=23d58db6", "sidecar": "podcasts/sac-walkthrough-sidecar.json?v=23d58db6", "script": "podcasts/sac-walkthrough-script.json?v=23d58db6", "version": "23d58db6", "fingerprint": "62c07b4a66f6565bf09140460554639e6b8ae6038e21657e21ba3c8d001be464", "contentFingerprint": "18358f185248a649f7a3360ba2d2bf71c7d8b9154a0fe7653cfcc8119b7f9a32", "formatVersion": 1, "totalSecs": 4181},
     "sarsa.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/sarsa-walkthrough.mp3?v=c081e220", "sidecar": "podcasts/sarsa-walkthrough-sidecar.json?v=c081e220", "script": "podcasts/sarsa-walkthrough-script.json?v=c081e220", "version": "c081e220", "fingerprint": "23dafc3aa4fadf9cc75d9aa6a85db7dd2b4acf84cd24d972ef23f1b36153c11a", "contentFingerprint": "ba68eac7297f7424fe4037aad86cbee821e8452864f65e0dd428752cb1e9b6ae", "formatVersion": 1, "totalSecs": 2349},
     "td3.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/td3-walkthrough.mp3?v=b5c1862b", "sidecar": "podcasts/td3-walkthrough-sidecar.json?v=b5c1862b", "script": "podcasts/td3-walkthrough-script.json?v=b5c1862b", "version": "b5c1862b", "fingerprint": "74c5709a19d6b2976ad9ce6775c924fab73bf41ebb3741e2a3310f6bf81b2bed", "contentFingerprint": "ad66720604d3e58bac5de5a3c0348b4b39ef62fb1bc9d4f4a8d79659db30561d", "formatVersion": 1, "totalSecs": 3186},
@@ -157,6 +157,12 @@
     '.eq-card .eq-line{font-size:1.05rem!important;font-weight:400!important;line-height:1.85}' +
     '.eq-card .eq-line .katex{font-size:1.02em;font-weight:400}' +
     '@media (max-width:480px){.eq-card .eq-line{font-size:1rem!important}}' +
+    '.fig-drop{margin:.4rem 0 0;border-top:1px solid #e2e8f0;padding-top:.35rem;text-align:left}' +
+    '.fig-drop-head{display:block;width:100%;background:none;border:0;padding:.2rem .1rem;cursor:pointer;font:inherit;font-size:.88rem;font-weight:500;color:#475569;text-align:left}' +
+    '.fig-drop-head::before{content:"\\25b8  "}' +
+    '.fig-drop.fig-open .fig-drop-head::before{content:"\\25be  "}' +
+    '.fig-drop-body{display:none;font-size:.88rem;color:#334155;margin-top:.3rem;line-height:1.55}' +
+    '.fig-drop.fig-open .fig-drop-body{display:block}' +
     '.code-drop{margin:-.25rem 0 1rem;border:1px solid #e2e8f0;border-radius:8px;padding:.35rem .65rem;background:#f8fafc}' +
     '.code-drop-head{display:flex;align-items:center;justify-content:space-between;width:100%;background:none;border:0;padding:.15rem 0;cursor:pointer;font:inherit;font-size:.86rem;font-weight:600;color:#334155;text-align:left}' +
     '.code-drop-head::after{content:"\\25BE";font-size:.85em;color:#64748b;transition:transform .15s ease}' +
@@ -3600,6 +3606,19 @@
       if (!lineEl) return null;
       return { kind: 'line', el: lineEl, cardId: topic.card || cardEl2.id };
     }
+    if (topic.kind === 'band' || topic.kind === 'code') {
+      var preEl = null;
+      if (topic.code) preEl = document.getElementById(topic.code);
+      if (!preEl && unit && unit.el) {
+        preEl = (unit.el.tagName && unit.el.tagName.toLowerCase() === 'pre') ? unit.el
+          : (unit.el.closest ? (unit.el.closest('pre') || preForCodeNotes(unit.el)) : null);
+      }
+      if (!preEl) return null;
+      var bNo = Number(topic.band || topic.line || 1);
+      var bandEl = ensureCodeBandOverlay(preEl, isNaN(bNo) ? 1 : bNo, 1);
+      if (!bandEl) return null;
+      return { kind: 'code', el: bandEl, band: bNo };
+    }
     return null;
   }
 
@@ -4122,12 +4141,15 @@
       cardEl = n;
     }
     var drop = null;
-    if (eq && cardEl) {
-      drop = document.getElementById((cardEl.id || '') + '-' + eq + '-drop');
-      if (!drop && cardEl.querySelector) {
-        var esc = (window.CSS && CSS.escape) ? CSS.escape(eq) : String(eq).replace(/"/g, '\\"');
-        drop = cardEl.querySelector('.eq-drop[data-equation="' + esc + '"]');
+    if (cardEl && !drop && cardEl.querySelector) {
+      if (eq) {
+        drop = document.getElementById((cardEl.id || '') + '-' + eq + '-drop');
+        if (!drop) {
+          var esc = (window.CSS && CSS.escape) ? CSS.escape(eq) : String(eq).replace(/"/g, '\\"');
+          drop = cardEl.querySelector('.eq-drop[data-equation="' + esc + '"]');
+        }
       }
+      if (!drop) drop = cardEl.querySelector('.eq-drop');
     }
     if (state.playerDrop && state.playerDrop !== drop) {
       state.playerDrop.removeAttribute('data-wt-reader');
@@ -4147,6 +4169,44 @@
     else drop.classList.remove('fig-open');
     var head = drop.querySelector && drop.querySelector('.fig-drop-head');
     if (head) head.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+
+  function enhanceFigDrops() {
+    if (state.figDropsEnhanced) return;
+    state.figDropsEnhanced = true;
+    var figs = document.querySelectorAll('figure');
+    for (var i = 0; i < figs.length; i++) {
+      var fig = figs[i];
+      if (fig.querySelector('.fig-drop')) continue;
+      var cap = fig.querySelector('figcaption');
+      if (!cap) continue;
+      var fullTxt = (cap.textContent || '').trim();
+      if (fullTxt.length < 75) continue;
+      /* Split after the first sentence following "Figure N." so the short
+         figure title stays visible and the explanatory note collapses into
+         a minimized triangle .fig-drop. */
+      var html = cap.innerHTML;
+      var m = html.match(/^([\s\S]*?(?:Figure\s+\d+[\.\:]?\s*(?:<\/span>)?\s*)?[^\.!\?]{15,220}[\.!\?])\s+([\s\S]{25,})$/i);
+      if (!m) continue;
+      var titlePart = m[1];
+      var notePart = m[2];
+      /* Avoid breaking inside an open HTML tag */
+      if ((titlePart.match(/</g) || []).length !== (titlePart.match(/>/g) || []).length) continue;
+      cap.innerHTML = titlePart;
+      var drop = document.createElement('div');
+      drop.className = 'fig-drop wt-ui';
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'fig-drop-head';
+      btn.setAttribute('aria-expanded', 'false');
+      btn.setAttribute('aria-label', 'Toggle figure notes');
+      var body = document.createElement('div');
+      body.className = 'fig-drop-body';
+      body.innerHTML = notePart;
+      drop.appendChild(btn);
+      drop.appendChild(body);
+      cap.parentNode.insertBefore(drop, cap.nextSibling);
+    }
   }
 
   function bindFigDropReaderState() {
@@ -4340,6 +4400,7 @@
 
   function openCodeDrop(unit, seg) {
     enhanceCodeDrops();
+    enhanceFigDrops();
     bindFigDropReaderState();
     relayoutCodeSections();
     window.addEventListener('load', relayoutCodeSections);
@@ -6429,9 +6490,9 @@
 
   /* The track picker, opened from the bar's Music button: the
      tracks and No music, the same list as the top row, plus the
-     volume slider. Picking a track switches the music at
-     once and saves the choice, as selectMusic does, and closes the
-     picker. No mute item: the volume alone governs. */
+     volume slider and a Mute/Unmute toggle. Picking a track switches
+     the music at once and saves the choice, as selectMusic does, and
+     closes the picker. */
   function toggleMusicSheet(btn) {
     if (state.musicSheet) { closeSheets(true); return; }
     closeSheets(false);
@@ -7200,17 +7261,38 @@
 
   function waitForKatex(cb) {
     var rawMath = /\\\(/.test((document.body && document.body.textContent) || '');
+    if (!rawMath) { cb(null); return; }
+    if ((window.siteMath && window.siteMath.ready) || document.querySelector('.katex')) { cb(null); return; }
+    if (window.siteMath && window.siteMath.error) { cb(window.siteMath.error); return; }
+    var done = false;
+    function finish(err) {
+      if (done) return;
+      done = true;
+      document.removeEventListener('sitemath:ready', onReady);
+      document.removeEventListener('sitemath:error', onErr);
+      cb(err || null);
+    }
+    function onReady() { finish(null); }
+    function onErr(e) { finish((e && e.detail && e.detail.file) ? ('KaTeX failed to load: ' + e.detail.file) : 'KaTeX failed to load'); }
+    document.addEventListener('sitemath:ready', onReady);
+    document.addEventListener('sitemath:error', onErr);
     var tries = 0;
     function poll() {
-      if (!rawMath || document.querySelector('.katex') || tries >= 25) { cb(); return; }
+      if (done) return;
+      if ((window.siteMath && window.siteMath.ready) || document.querySelector('.katex')) { finish(null); return; }
+      if (tries >= 50) { finish('KaTeX did not render within wait window (CDN slow/blocked)'); return; }
       tries++;
-      setTimeout(poll, 80);
+      setTimeout(poll, 100);
     }
     poll();
   }
 
   function runCheckTargets(slug) {
-    waitForKatex(function () {
+    waitForKatex(function (katexErr) {
+      if (katexErr) {
+        emitCheckOutput({ mode: 'targets', slug: slug, error: katexErr, cards: {}, figures: {}, tools: {}, paragraphs: {}, codes: {} });
+        return;
+      }
       state.units = enumerateUnits();
       state.unitsById = {};
       for (var i = 0; i < state.units.length; i++) state.unitsById[state.units[i].id] = state.units[i];
@@ -7218,6 +7300,7 @@
       cst.textContent = CSS;
       (document.head || document.documentElement).appendChild(cst);
       enhanceCodeDrops();
+    enhanceFigDrops();
     bindFigDropReaderState();
     relayoutCodeSections();
     window.addEventListener('load', relayoutCodeSections);
@@ -7324,7 +7407,11 @@
   }
 
   function runCheckAnchors(slug) {
-    waitForKatex(function () {
+    waitForKatex(function (katexErr) {
+      if (katexErr) {
+        emitCheckOutput({ mode: 'anchors', slug: slug, error: katexErr });
+        return;
+      }
       state.units = enumerateUnits();
       state.unitsById = {};
       for (var i = 0; i < state.units.length; i++) state.unitsById[state.units[i].id] = state.units[i];
@@ -7332,6 +7419,7 @@
       cst.textContent = CSS;
       (document.head || document.documentElement).appendChild(cst);
       enhanceCodeDrops();
+    enhanceFigDrops();
     bindFigDropReaderState();
     relayoutCodeSections();
     window.addEventListener('load', relayoutCodeSections);
@@ -7468,6 +7556,7 @@
     st.textContent = CSS;
     (document.head || document.documentElement).appendChild(st);
     enhanceCodeDrops();
+    enhanceFigDrops();
     bindFigDropReaderState();
     relayoutCodeSections();
     window.addEventListener('load', relayoutCodeSections);

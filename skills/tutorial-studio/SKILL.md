@@ -55,15 +55,16 @@ python3 $T/stitch_audio.py diff|stitch|splice <slug> ...
 | Write or tag a walkthrough transcript | `stages/05-write-transcript.md`, `contracts/narration-contract.md`, `examples/` | `audit_transcript.py` + `check_markers.py --pre` exit 0 |
 | Audit a transcript | `stages/06-audit-transcript.md`, `contracts/narration-contract.md` | Report written (no edits) |
 | Sync markers & compile sidecar | `stages/07-synthesize-and-sidecar.md`, `ENV.md` | `sync_markers.py` exits 0 |
-| Verify playback & visual polish | `stages/08-verify-playback.md`, `contracts/marker-contract.md` | `audit_all.py` exits 0 |
-| Publish to GitHub Pages | `stages/09-publish.md`, `ENV.md` | User approved push + live verified |
+| Verify playback & visual polish | `stages/08-verify-playback.md`, `contracts/marker-contract.md` | `audit_all.py` exits 0 + live desktop/phone/reload check |
+| Publish to GitHub Pages | `stages/09-publish.md`, `ENV.md` | R2 200 verified + `git pull --rebase` + pushed to `main` + live verified |
+| Generate NotebookLM episode | `stages/10-notebooklm-episode.md`, `contracts/narration-contract.md` | 8–10 min (>=7 min floor), `Opens in NotebookLM` link, Drive readback verified |
 | Anything else | **Stop and ask the user** | — |
 
 ## Global Stop Rules
 
 1. **Always run `python3 skills/tutorial-studio/tools/preflight.py` before every commit.** Do not commit if it reports blocking errors.
-2. **Never push to `main` or delete files without explicit user approval.** Before any approved push, run `git pull --rebase origin main`.
+2. **Work directly on `main` (single-branch workflow); always `git pull --rebase origin main` before pushing one package at a time.** Never revert another agent's commits.
 3. **Never install packages or download models/datasets without asking the user first.**
-4. **Never ship audio if `sync_markers.py` or `check_markers.py --post` exits non-zero.** For non-audio pages, report the `preflight.py` readiness status (`READY` / `NOT READY`).
-5. **Never hand-type anchor timestamps or write per-slug `build-<slug>-sidecar.py` scripts.** Always use `sync_markers.py`.
+4. **Never ship audio if `sync_markers.py` or `check_markers.py --post` exits non-zero, or before R2 returns HTTP 200.** For non-audio pages, report the `preflight.py` readiness status (`READY` / `NOT READY`).
+5. **Never hand-type anchor timestamps, overwrite measured timings with estimates, or write per-slug `build-<slug>-sidecar.py` scripts.** Always use `sync_markers.py` + `stitch_audio.py` + `rebuild_paragraphs.py`.
 6. **Never edit `walkthrough-player.js` by hand** (`refresh_fingerprint.py --apply` is the only sanctioned write to the `WALKTHROUGHS` hash registry).

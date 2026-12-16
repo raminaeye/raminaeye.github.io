@@ -137,9 +137,12 @@ def shift_sidecar_for_edit(sidecar: dict, seg_start_idx: int, seg_end_idx: int, 
         for s in new_segs[seg_start_idx:]:
             s["startSeconds"] = round(max(0.0, float(s["startSeconds"]) + delta), 3)
     else:
-        # Replace single segment (or collapse range into seg_start_idx) with new_dur
+        # Replace single segment (or collapse range into seg_start_idx) with new_dur;
+        # clear stale anchors from the old audio so they cannot drift on the new clip.
         rep = copy.deepcopy(segs[seg_start_idx])
         rep["durationSeconds"] = round(new_dur, 3)
+        for stale_key in ("sentenceAnchors", "termAnchors", "partAnchors", "lineAnchors", "punctAnchors", "commaAnchors"):
+            rep.pop(stale_key, None)
         new_segs = segs[:seg_start_idx] + [rep] + segs[seg_end_idx + 1:]
         for s in new_segs[seg_start_idx + 1:]:
             s["startSeconds"] = round(max(0.0, float(s["startSeconds"]) + delta), 3)

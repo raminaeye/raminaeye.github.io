@@ -7,7 +7,8 @@
 ## Steps
 1. Run `python3 skills/tutorial-studio/tools/preflight.py` and confirm 0 blocking errors.
 2. Confirm `audit_all.py <slug>` exited 0 on the final files (and `refresh_fingerprint.py <slug> --apply` updated player, sidecar, and `podcasts/manifest.json`).
-3. Pull and rebase first (another agent may also push to `main`), then push one package at a time:
+3. **If shipping new or edited audio:** upload the MP3 to Cloudflare R2 FIRST and verify its public R2 URL returns **HTTP 200** before pushing the registry/sidecar commit (prevents 404 audio on the live site).
+4. Pull and rebase first (another agent may also push to `main`), then push one package at a time:
    ```bash
    git pull --rebase origin main
    git push origin main

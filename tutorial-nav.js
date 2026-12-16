@@ -421,10 +421,51 @@
      busts the cache; the registry is baked into the script. */
   try {
     var wts = document.createElement('script');
-    wts.src = href('walkthrough-player.js?v=20261216f');
+    wts.src = href('walkthrough-player.js?v=20261216g');
     wts.async = true;
     (document.head || document.documentElement).appendChild(wts);
   } catch (e) { /* nav keeps working */ }
+
+  /* UNIVERSAL-DROPDOWNS: Guarantee .eq-drop-head and .fig-drop-head buttons work
+     on ALL 193 tutorials (even pages without walkthroughs or local JS), without
+     double-toggling pages that already bind their own click handler. */
+  (function () {
+    if (window.__wtUniversalDropsBound) return;
+    window.__wtUniversalDropsBound = true;
+    var capState = null;
+    function findDropInfo(target) {
+      if (!target || !target.closest) return null;
+      var eqHead = target.closest('.eq-drop-head');
+      if (eqHead) {
+        var eqDrop = eqHead.closest('.eq-drop');
+        if (eqDrop) return { head: eqHead, drop: eqDrop, cls: 'eq-open' };
+      }
+      var figHead = target.closest('.fig-drop-head, .adc-drop-head, .lti-drop-head');
+      if (figHead) {
+        var figDrop = figHead.closest('.fig-drop');
+        if (figDrop) return { head: figHead, drop: figDrop, cls: 'fig-open' };
+      }
+      return null;
+    }
+    document.addEventListener('click', function (e) {
+      var info = findDropInfo(e.target);
+      capState = info ? { drop: info.drop, head: info.head, cls: info.cls, wasOpen: info.drop.classList.contains(info.cls) } : null;
+    }, true);
+    document.addEventListener('click', function () {
+      if (!capState) return;
+      var st = capState;
+      capState = null;
+      /* Wait one tick so any page-local click listener on document finishes first;
+         if it did not change the open class, toggle it here. */
+      setTimeout(function () {
+        if (st.drop.classList.contains(st.cls) === st.wasOpen) {
+          var nextOpen = !st.wasOpen;
+          st.drop.classList.toggle(st.cls, nextOpen);
+          st.head.setAttribute('aria-expanded', nextOpen ? 'true' : 'false');
+        }
+      }, 0);
+    }, false);
+  })();
 
   function pageName(pathname) {
     var p = String(pathname || '');

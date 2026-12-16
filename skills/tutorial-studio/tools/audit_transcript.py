@@ -62,8 +62,8 @@ def audit_transcript(script_path: str):
             errors.append(f"TR-2 unit {idx}: contains em/en dash. Fix: replace with comma or period.")
         if "\\(" in clean or "\\frac" in clean or "\\sum" in clean:
             errors.append(f"TR-2 unit {idx}: contains raw TeX in spoken text. Fix: spell math in plain spoken words.")
-        if re.search(r"\b(my repo|my repository|my github|my banana collector|udacity)\b", clean, re.I):
-            errors.append(f"TR-PERS unit {idx}: possessive personal repo/project reference is banned. Teach concepts only.")
+        if re.search(r"\b(my repo|my repository|my github|my banana collector|udacity|salesforce blip repository)\b", clean, re.I):
+            errors.append(f"TR-PERS unit {idx}: possessive/external repo or course reference is banned. Teach concepts only.")
 
         cw = _content_words(clean)
         if prev_kind == "figure" and kind == "prose" and cw and prev_words:
@@ -78,7 +78,7 @@ def audit_transcript(script_path: str):
 
         if speaker in ("questioner", "student"):
             q = clean.lower().strip(" ?!.")
-            if q in ("yeah", "yes", "yep", "got it", "makes sense", "ok", "okay"):
+            if q in ("yeah", "yes", "yep", "got it", "makes sense", "ok", "okay") or "does that make sense" in q:
                 errors.append(f"LY-2 unit {idx}: bare yes/no check-in ('{clean}') is banned.")
             if not (u.get("about") or u.get("topicAnchor")):
                 warnings.append(f"LY-1 unit {idx}: Lily turn missing 'about' target for red-ring marker.")

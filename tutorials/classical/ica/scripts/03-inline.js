@@ -32,14 +32,21 @@
       var tl = el('text', { x: px + (Z[0][i] >= 0 ? 10 : -10), y: py + (Z[1][i] >= 0 ? -8 : 18), 'text-anchor': 'middle', style: 'font-size:13px' }); tl.textContent = String(i + 1); svg.appendChild(tl);
     }
     while (bars.firstChild) bars.removeChild(bars.firstChild);
-    bars.appendChild(el('line', { x1: 0, y1: 22, x2: 150, y2: 22, 'class': 'mtd-zero' }));
+    var zeroY = 60;
+    bars.appendChild(el('line', { x1: 44, y1: zeroY, x2: 332, y2: zeroY, 'class': 'mtd-zero' }));
+    [['+1.5', 20], ['0', zeroY + 5], ['-1.5', 104]].forEach(function (q) {
+      var ax = el('text', { x: 40, y: q[1], 'text-anchor': 'end', 'class': 'fa-bar-lab' }); ax.textContent = q[0]; bars.appendChild(ax);
+    });
+    var cap = el('text', { x: 188, y: 14, 'text-anchor': 'middle', 'class': 'fa-bar-lab' }); cap.textContent = 'output y'; bars.appendChild(cap);
     for (var j = 0; j < 4; j++) {
-      var y = w[0] * Z[0][j] + w[1] * Z[1][j], hgt = Math.abs(y) / 1.5 * 20;
-      bars.appendChild(el('rect', { x: 12 + j * 36, y: y >= 0 ? 22 - hgt : 22, width: 22, height: Math.max(hgt, 1), 'class': 'fa-bar' + (done ? ' done' : '') }));
+      var y = w[0] * Z[0][j] + w[1] * Z[1][j], hgt = Math.abs(y) / 1.5 * 42, cx = 84 + j * 70;
+      bars.appendChild(el('rect', { x: cx - 22, y: y >= 0 ? zeroY - hgt : zeroY, width: 44, height: Math.max(hgt, 2), 'class': 'fa-bar' + (done ? ' done' : '') }));
+      var vt = el('text', { x: cx, y: y >= 0 ? zeroY - hgt - 5 : zeroY + hgt + 16, 'text-anchor': 'middle', 'class': 'fa-bar-val' }); vt.textContent = y.toFixed(2); bars.appendChild(vt);
+      var pt = el('text', { x: cx, y: 134, 'text-anchor': 'middle', 'class': 'fa-bar-lab' }); pt.textContent = 'point ' + (j + 1); bars.appendChild(pt);
     }
     var ys=[0,1,2,3].map(function(j){return (w[0]*Z[0][j]+w[1]*Z[1][j]).toFixed(2);});
     var my=ys.reduce(function(a,b){return a+ +b;},0)/4, vy=ys.reduce(function(a,b){return a+(b-my)*(b-my);},0)/4, qy=ys.reduce(function(a,b){return a+Math.pow(b-my,4);},0)/4;
-    lab.textContent = 'Step '+step+' of 4, angle '+a.toFixed(1)+' degrees, outputs '+ys.join(', ')+', kurtosis '+(qy/(vy*vy)-3).toFixed(2)+'. '+(done ? 'The line sits on a source.' : 'The line turns toward a source.');
+    lab.textContent = 'Step '+step+' of 4, angle '+a.toFixed(1)+' degrees, outputs '+ys.join(', ')+', kurtosis '+(qy/(vy*vy)-3).toFixed(2)+'. '+(done ? 'The line sits on a source.' : 'The line turns toward a source.')+(w[0] < 0 ? ' The arrow points opposite the printed line angle because w flipped sign at this step. Flipping w flips every output sign and leaves the line, the printed angle and the kurtosis unchanged, so it is the same direction line.' : '');
     back.disabled = step === 0; reset.disabled = step === 0; next.disabled = step === 4;
     dots.forEach(function (d) { d.classList.toggle('active', +d.getAttribute('data-s') === step); });
     if (card) {

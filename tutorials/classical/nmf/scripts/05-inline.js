@@ -175,7 +175,7 @@
   var R = [1, 0.5, 0.25];
   function draw() {
     var beta = parseFloat(slider.value);
-    val.textContent = 'β = ' + beta.toFixed(1); var rr=document.getElementById('nmfRoomRead'); if(rr){var Rb2=R.map(function(r){return Math.pow(r,beta);}); var s2=[0,0,0,0,0,0]; for(var j2=0;j2<6;j2++)for(var t2=0;t2<3;t2++)s2[j2+t2]+=HD[j2]*Rb2[t2]; rr.textContent='Dry row 1, 0, 0, 0.5, 0, 0. Smeared row '+s2.map(function(v){return v.toFixed(2);}).join(', ')+'.';}
+    val.textContent = 'β = ' + beta.toFixed(1); var rr=document.getElementById('nmfRoomRead'); if(rr){var Rb2=R.map(function(r){return Math.pow(r,beta);}); var s2=[0,0,0,0,0,0]; for(var j2=0;j2<6;j2++)for(var t2=0;t2<3;t2++)if(j2+t2<6)s2[j2+t2]+=HD[j2]*Rb2[t2]; rr.textContent='Dry row 1, 0, 0, 0.5, 0, 0. Smeared row '+s2.map(function(v){return v.toFixed(2);}).join(', ')+'.';}
     var Rb = R.map(function (r) { return Math.pow(r, beta); });
     var s = [0, 0, 0, 0, 0, 0];
     for (var j = 0; j < 6; j++) for (var t = 0; t < 3; t++) s[j + t] += HD[j] * Rb[t];

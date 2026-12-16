@@ -48,7 +48,7 @@ document.addEventListener('click', function (e) {
 
 /* Slider values for assistive tech: name, value and unit on every range. */
 (function () {
-  function upd(s) {
+  function upd(s) { if (s.getAttribute('data-custom-valuetext')) return;
     var name = s.getAttribute('aria-label') || s.id;
     var unit = s.getAttribute('data-unit') || '';
     s.setAttribute('aria-valuetext', name + ': ' + s.value + unit + ' (from ' + s.min + ' to ' + s.max + ')');

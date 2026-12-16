@@ -166,8 +166,8 @@ var TL = (function () {
   function bars(el, items) {
     el.innerHTML = items.map(function (it) {
       return '<div class="tl-bar"><span class="tl-bl">' + it.label + '</span><span class="tl-bt"><span class="tl-bf" style="width:' +
-        Math.max(0, Math.min(100, it.v * 100)).toFixed(1) + '%;background:' + it.color + '"></span></span><span class="tl-bv">' +
-        (it.v * 100).toFixed(1) + '%</span></div>';
+        Math.max(0, Math.min(100, (it.v || 0) * 100)).toFixed(1) + '%;background:' + it.color + '"></span></span><span class="tl-bv">' +
+        (it.v == null ? 'not yet' : (it.v * 100).toFixed(1) + '%') + '</span></div>';
     }).join('');
   }
   return { rng: rng32, gauss: gauss, har: har, tree: tree, leafOf: leafOf, prob: prob, range: range, acc: acc,

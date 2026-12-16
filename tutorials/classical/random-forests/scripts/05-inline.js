@@ -59,13 +59,13 @@
     f.te.concat(f.oob).forEach(function (v) { if (v != null) lo = Math.min(lo, v); });
     lo = Math.max(0, lo - 0.03); var hi = 1;
     var xs = function (i) { return i / (BMAX - 1); };
-    TL.chart(c2, R, [{ ys: f.te, color: '#148f77', width: 2.8 }, { ys: f.oob, color: '#7d3c98', dash: [7, 5], width: 2.6 }], { lo: lo, hi: hi, xs: xs });
+    if (B > 0) TL.chart(c2, R, [{ ys: f.te, color: '#148f77', width: 2.8 }, { ys: f.oob, color: '#7d3c98', dash: [7, 5], width: 2.6 }], { lo: lo, hi: hi, xs: xs });
+    else { c2.strokeStyle = '#7f8c8d'; c2.lineWidth = 1; c2.beginPath(); c2.moveTo(R.x0, R.y0); c2.lineTo(R.x0, R.y1); c2.lineTo(R.x1, R.y1); c2.stroke(); c2.fillStyle = '#2c3e50'; c2.font = '700 15px sans-serif'; c2.textAlign = 'center'; c2.textBaseline = 'middle'; c2.fillText('no trees yet, no accuracy yet', (R.x0 + R.x1) / 2, (R.y0 + R.y1) / 2); }
     function yv(v) { return R.y1 - (v - lo) / (hi - lo) * (R.y1 - R.y0); }
     var yt = yv(f.te[BMAX - 1]), yo = yv(f.oob[BMAX - 1]);
     if (Math.abs(yt - yo) < 16 * k) { var mid = (yt + yo) / 2; if (yt < yo) { yt = mid - 8 * k; yo = mid + 8 * k; } else { yt = mid + 8 * k; yo = mid - 8 * k; } }
     c2.font = '700 14px sans-serif'; c2.textAlign = 'left'; c2.textBaseline = 'middle';
-    c2.fillStyle = '#0e6655'; c2.fillText('test', R.x1 + 8, yt);
-    c2.fillStyle = '#7d3c98'; c2.fillText('out-of-bag', R.x1 + 8, yo);
+    if (B > 0) { c2.fillStyle = '#0e6655'; c2.fillText('test', R.x1 + 8, yt); c2.fillStyle = '#7d3c98'; c2.fillText('out-of-bag', R.x1 + 8, yo); }
     if (B > 0) {
       var cx = R.x0 + xs(B - 1) * (R.x1 - R.x0);
       c2.strokeStyle = '#2c3e50'; c2.lineWidth = 2.5; c2.setLineDash([6, 4]); c2.beginPath(); c2.moveTo(cx, R.y0); c2.lineTo(cx, R.y1); c2.stroke(); c2.setLineDash([]);
@@ -79,7 +79,7 @@
   function draw() {
     var B = +nT.value, d = +dep.value, f = forest(d);
     drawMap(B, f); drawCurve(B, f);
-    if (B === 0) TL.bars(barsEl, [{ label: 'train accuracy', v: 0, color: '#7f8c8d' }, { label: 'test accuracy', v: 0, color: '#148f77' }]);
+    if (B === 0) TL.bars(barsEl, [{ label: 'train accuracy', v: null, color: '#7f8c8d' }, { label: 'test accuracy', v: null, color: '#148f77' }]);
     else TL.bars(barsEl, [{ label: 'train accuracy', v: f.tr[B - 1], color: '#7f8c8d' }, { label: 'test accuracy', v: f.te[B - 1], color: '#148f77' }]);
     document.getElementById('rfTreesVal').textContent = String(B);
     document.getElementById('rfDepthVal').textContent = String(d);
@@ -94,7 +94,7 @@
           Math.round(f.oob[B - 1] * N) + ' of ' + N + ' (' + (f.oob[B - 1] * 100).toFixed(1) + '%)') + '.';
     }
     var msg;
-    if (B === 0) msg = 'No trees yet, so every window is gray and depth ' + d + ' has nothing to act on. Press Play to add trees one at a time.';
+    if (B === 0) msg = 'No trees yet, so every window is gray, there is no accuracy yet, and depth ' + d + ' has nothing to act on. Press Play to add trees one at a time.';
     else if (d <= 2) msg = 'Shallow trees all miss the same structure, so their average stays biased however many vote.';
     else if (B <= 3) msg = 'A few trees: the boundary is still jagged around stray windows.';
     else if (B < 20) msg = 'The quirks of single trees are averaging out; the test curve is still climbing.';

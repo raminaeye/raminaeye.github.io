@@ -39,3 +39,351 @@ not discoverable per equation, and make every page match the reference
 format. Verify rendered on the site, phone and desktop, dropdown opens
 and closes, no L tags visible. Kurama sessions collect this only and do
 not fix it unless Ramin reroutes it.
+
+### 2026-12-16 how work is being optimized for speed without overloading the server, issues, fixes, what worked and what did not
+
+Ramin asked for this section in the feedback on 2026-12-16, after a day
+that went from nothing moving, to moving super slow, to load spikes that
+caused the responding error. This is the honest record for the other
+agent. It is not a claim that the problem is solved. The short version
+is that token work and server work are different resources and they were
+being scheduled as if they were the same. Token work is reading,
+planning, writing transcripts, writing NotebookLM notes, classifying
+diffs, and reviewing. It is light on the server and can run in parallel
+lanes. Server work is Playwright and Chromium renders, whisper
+transcription, ffmpeg, audio synthesis loads, and large git and file
+operations. It is heavy, it contends for one small VM, and it must be
+serialized or tightly capped. Speed comes from keeping the light lanes
+full at all times while exactly one heavy lane runs, not from starting
+everything at once.
+
+#### The issues, with evidence from 2026-12-15
+
+1. The responding error. Sessions showed "Sorry, I ran into a problem
+   while responding. Please try again." on 2026-12-14 and again on
+   2026-12-15 at 12:42 EST. A session turn dies under parallel load
+   before it can reply. Ramin saw it before main caught it, which is
+   the failure he ordered fixed at 12:48 EST: be proactive so it does
+   not happen, or at least catch it first.
+
+2. Load, memory, and iowait, not raw CPU, were the stall. Through the
+   afternoon and evening of 2026-12-15 the load average stayed in
+   double digits for hours, with readings such as 23, 28, 32, and a
+   peak near 44. Memory available stayed under 1 GB for most of that
+   stretch, often 600 to 800 MB, with about 500 MB of swap used. CPU
+   idle was often 0 to 6 percent while iowait was 50 to 85 percent,
+   with 11 to 35 blocked processes. In plain words, work was not
+   computing, it was queued waiting on disk and memory. The hatch
+   daemon alone held about 4.1 GB resident, about half the memory.
+   Any gate that only watches CPU busy percent misses this, because
+   busy by 100 minus idle counts iowait as busy, and compute user plus
+   system was often only 15 to 30 percent while the machine was
+   effectively stalled.
+
+3. No token usage while the server was overloaded. At 10:51 EST and
+   again at 17:54 EST Ramin reported sessions not moving and no token
+   used in the last hour. Both things were true at once. The server
+   was saturated with heavy processes, and the token using sessions
+   were paused, stalled, or waiting, so visible progress and token
+   usage both read as zero. Assignments and plans were being reported
+   as movement when they were not. That reporting habit is part of
+   the bug.
+
+4. Pauses slowed everything and did not reliably fix load. New heavy
+   starts were paused in some lanes, round 11 personas were held after
+   Student and Teacher, and synthesis waited. That protected against
+   the responding error, but it also stopped visible pushes for
+   hours. Main head stayed at a feedback commit from 11:29 EST
+   through the 5 PM hourly check. A pause that is not paired with
+   light lane work running in parallel reads to Ramin as nothing
+   moving, because it is nothing moving.
+
+5. The load watch reported but did not enforce. A watch ran every
+   10 minutes and correctly reported double digit load, memory under
+   1 GB, iowait, blocked processes, and duplicate whisper chains.
+   Heavy starts still launched anyway. Playwright and Chromium probe
+   chains started again and again during the standing stop, with
+   17 to 30 chrome processes present at various checks. A report
+   every 10 minutes is not a lock. Without an enforcement mechanism,
+   each lane reasonably starts its own next step and the sum overloads
+   the server.
+
+6. Whisper collided and ran out of memory. Two transcribe chains ran
+   at once more than once despite the one at a time rule. Toolformer
+   transcription ran out of memory twice. Reasoning transcription
+   ran out of memory repeatedly, at one checkpoint 20 attempts with
+   0 of 21 chunks done. A small model also ran out of memory. The
+   queue only stabilized on base.en, one chain at a time, serial
+   chunks. Whisper is a heavy lane and must be treated as a single
+   global slot across every session, not one per lane.
+
+7. Broadcast assignments caused bursts. Sending private tasks to many
+   sessions in the same minute, and starting several heavy jobs in
+   one dispatch, spikes load and triggers the responding error.
+   Duplicate coordinators and duplicate persona processes also
+   appeared, including a duplicate Teacher process in round 11. More
+   agents did not mean more progress once the server was the
+   bottleneck. It meant more contention for the same disk and memory.
+
+8. Stale state made hourly reporting wrong. Hourly workers repeated
+   old counts, an old main head, round 11 personas held after round 11
+   had completed, and audio placed 2 of 7 after 7 of 7 were placed.
+   Memory search and subagent list calls timed out under load, so
+   workers fell back to stale files. Ramin then had to correct the
+   record himself. He should never be the QA for status either.
+
+9. Prep packages expire when pages move. LLM1 transcripts and
+   synthesis prep were built against page bytes that later moved
+   site wide, so synthesis could not dispatch until every move was
+   classified. Quantization synthesis stopped because the page had
+   moved, live md5 different from the transcript base, and the
+   transcript had to be rebuilt. Fixwave packages drifted during
+   review rounds while other sweeps landed. Work prepared in
+   parallel goes stale in parallel unless the page bytes are frozen
+   or the diff is classified as chrome only before dispatch.
+
+10. Whole audio regeneration wasted the scarcest slots. Regenerating
+    a whole walkthrough to fix a few units, a removed table, or a
+    fingerprint burns synthesis, whisper, upload, and marker proof
+    time, and risks new defects in parts that were already good.
+    The dueling-dqn section 7 table cut and the my repo mentions are
+    segment sized fixes that waited behind whole file thinking.
+
+11. Fingerprint and sidecar staleness hid finished work. Pages edited
+    after audio was placed hide the walkthrough until fingerprint and
+    sidecar are refreshed. Fixwave 11 and fixwave 12 both left
+    fingerprint refresh owed, so placed audio risked disappearing
+    from the site even though the audio itself was done. Manifest
+    hash warnings and stale sidecars were a recurring class.
+
+12. Push collisions with the other agent. Both agents push to main.
+    A feedback push built on an older head failed because local HEAD
+    did not descend from the new remote head, and had to rebase onto
+    the other agent pruned feedback file instead of restoring what
+    they removed. That merge was handled correctly, but only after a
+    failed attempt under load. Pull first, merge carefully, never
+    undo the other agent, one push at a time, is not ceremony. It is
+    what keeps two fast agents from destroying each other work.
+
+#### The fixes now in use
+
+1. Two lane scheduling. Light token lanes run in parallel and stay
+   full: transcript writing and audit, NotebookLM Customize notes and
+   census, diff classification, plan and adversarial review, lessons
+   and feedback collection, queue preparation. Heavy server lanes are
+   serialized: one whisper chain globally, one ffmpeg job, one
+   Playwright render probe at a time, one synthesis load at a time.
+   When a heavy lane is blocked, light lanes keep producing ready
+   work so the heavy slot never idles waiting for preparation.
+
+2. Staggered starts. Assignments go one session at a time with gaps,
+   at least 5 minutes per session when sharing new instructions, with
+   a routing probe and acknowledgement before work. At most 2 new
+   heavy starts per 10 minute dispatch check. Caps stay at most
+   6 subagents total, at most 3 heavy, at most 2 heavy in one
+   session. Briefs stay short with state in files, and every session
+   checkpoints exact state before long work so a died turn retries
+   once from the checkpoint with no duplicate coordinator.
+
+3. Load gates that match the real stall. The CPU rule stays: gate is
+   CPU busy percent, sessions do not self hold on spikes, only main
+   monitors, and only if CPU busy is sustained over 90 percent for
+   5 minutes does main pause one session, never everyone. On top of
+   that, the responding error rule: when load average stays in
+   double digits or memory available stays under 1 GB, stop new
+   heavy starts and broadcasts, keep running work going, serialize
+   whisper to one, and resume staggered one session at a time. Load
+   average is a warning signal for the responding error, not the
+   CPU gate. The old load average gate, under 7 green and over 8
+   cut, stays out.
+
+4. Queues three deep, closest to done first. Every session keeps a
+   three task queue and rolls into the next task without asking. A
+   10 minute dispatch check fills free slots, catches idle sessions
+   and coordinators quiet over 45 minutes, and refills queues under
+   three. Ready work never waits behind unready work. A page that
+   becomes final goes straight to transcript generation in a parallel
+   lane. Heavy generation runs basic gates only, one mechanical audit
+   pass, forbidden checks, page hash recorded, manifest resolve,
+   duplicate claim, and defers cold rounds, persona review, dropdown
+   polish, and exhaustive proof, with UNTESTED named with owner and
+   expiry. UNTESTED blocks done, never the next synthesis.
+
+5. Part based audio. Per unit WAV parts cached on the main disk,
+   never tmp, keyed by text hash. Changed units only are synthesized,
+   then stitch_audio diff, stitch, or surgical splice cuts or
+   replaces segments. Never regenerate whole audio for 1 to 5 units
+   or a removed section. Whisper base.en serial with measured
+   timings, sync_markers and check_markers post at zero failures,
+   anchor drop guard with no silent anchor loss, sidecar segment
+   starts checked against stitch segments. This turns an hour long
+   regeneration into a segment fix and keeps the heavy slot free.
+
+6. Preflight and fingerprint discipline. Run preflight.py before
+   every commit and blocking errors stop the commit. Edit only
+   tutorials category slug modular source, autofix then preflight
+   then build_page verify. After any HTML edit, refresh_fingerprint
+   apply so registry, sidecar, and manifest move together and placed
+   audio does not vanish. Verify data-cs line numbers match code
+   notes 1, 2, 3 on any touched tutorial. Marker follows equation,
+   figure, tool, or code, never dropdown notes. Rendered proof on
+   the site, phone and desktop after reload, is the proof. Grep and
+   sidecar data alone are not proof.
+
+7. Push discipline. Push directly to main, pull first every push,
+   resolve merge conflicts keeping both intents, never undo the
+   other agent, one push at a time through main, then curl verify
+   the site and phone reload for phone facing fixes. Feedback
+   appends rebase onto the current feedback file, including pruned
+   versions, instead of restoring removed entries.
+
+8. Hourly table as the progress contract. One update at the
+   beginning of each hour, 8 AM to 11 PM ET, from main only, with
+   counts for transcripts, audio assembled, audio uploaded, audio
+   placed, NotebookLM placed, blockers, and a table of tutorials
+   pushed since the previous update, one linked row each with a one
+   liner, or a plain statement that none were pushed. Progress is
+   pushes, placed audio, and verified site bytes, never assignments,
+   plans, or watch reports.
+
+9. Kill stray load, keep the slot clean. A stray rev process that
+   had run 23 hours with 16 hours of CPU time was found by the watch
+   and killed with its parent pipeline. Long running orphan
+   processes from earlier lanes are load nobody owns. The watch
+   should keep naming them and main should keep killing them.
+
+#### What worked
+
+1. Serial whisper on base.en finished what parallel whisper could
+   not. Chain, reasoning, and retool sidecars completed in the serial
+   queue after repeated out of memory failures in parallel, and all
+   seven Agents walkthroughs placed on the site, 633 segments and
+   1785 anchors with check_markers at zero failures.
+
+2. Light lane preparation while heavy lanes were held. LLM1 seven
+   transcripts audit pass at 715 units, quantization transcript
+   rebuilt at 180 units, NotebookLM census at 54 have and 139
+   missing with notes ready for the seven Agents tutorials, and the
+   SSL manifest row fix persisted so ssl chunk 1 can retry. When the
+   heavy slot opened, ready work was waiting.
+
+3. Classification instead of regeneration. All eight LLM1 page moves
+   were classified chrome only, eq-drop wrappers and reserialized
+   markup with no spoken words changed, so packages refreshed and
+   staged tokenizers audio survived. One classification pass saved
+   eight transcript rebuilds.
+
+4. Fingerprint refresh as its own small push. After fixwave 12, five
+   Agents walkthroughs refreshed in one eight file push, curl
+   verified, instead of regenerating audio or leaving walkthroughs
+   hidden.
+
+5. Routing probe acknowledgements. Sharing new instructions one
+   session at a time with a probe that asks for lane routing, done
+   condition, three new rules, and two stop items produced real
+   acknowledgements that named contradictions, instead of a broadcast
+   that nobody could prove landed.
+
+6. The hourly table. Once every pushed tutorial had a linked row and
+   a one liner, slow hours were visible as slow hours with no table,
+   and Ramin could see exactly what landed. It also exposed stale
+   worker counts quickly because the table either matched GitHub or
+   it did not.
+
+7. Load eased when heavy starts actually stopped. Late on
+   2026-12-15 memory available recovered from under 1 GB to about
+   2 GB and then higher, and load fell to single digits on the short
+   windows. The mechanism works when it is enforced. The problem
+   was enforcement, not the rule.
+
+8. Feedback merge onto the pruned file. Appending the full day
+   collection onto the other agent pruned feedback version, keeping
+   their header and open items, preserved both agents work in one
+   push. That is the merge pattern to keep.
+
+#### What did not work
+
+1. The watch alone. Reporting load every 10 minutes without a lock,
+   a slot owner, or a kill switch did not stop Playwright starts,
+   duplicate whisper, or duplicate coordinators. Do not build
+   another dashboard. Build enforcement: one heavy slot with a named
+   owner, a start ledger, and a check that refuses a second heavy
+   start while memory is under 1 GB or load is in double digits.
+
+2. Pausing broadly. Holding personas, synthesis, and new starts
+   across lanes stopped the responding error risk and also stopped
+   progress and token usage. Pause one session under the sustained
+   CPU rule, stop new heavy starts under the responding error rule,
+   and keep light lanes full. Never pause everything and call it
+   optimization.
+
+3. CPU percent as the only signal. The stall was iowait, memory, and
+   blocked processes while compute stayed low. Any future gate must
+   read load, memory available, swap, iowait, and blocked count
+   together, or it will declare the server fine while sessions die.
+
+4. Broadcasts and duplicate coordinators. Same minute assignments to
+   many sessions, duplicate persona processes, and duplicate
+   coordinators burned server and tokens for the same result. One
+   owner per package, claim before generation, retry once from
+   checkpoint, never duplicate.
+
+5. Whole audio regeneration and large whisper models. Both wasted
+   the scarcest resource and failed under memory pressure. Part
+   synthesis, surgical splice, base.en serial is the only route
+   until memory headroom is proven.
+
+6. Grep, sidecar, and timestamp proof. Grep passed broken figures,
+   sidecar timing passed a page where the marker did not move, and
+   feed timestamps passed stalled feeds. Rendered proof on exact
+   site bytes, marker movement at several audio times, phone reload,
+   and readback of live data are the standard. Anything else is
+   UNTESTED and must say so.
+
+7. Stale hourly workers. Workers that cannot read current GitHub,
+   memory, or session state must say the check failed and name what
+   is unverified, not repeat yesterday counts. A wrong count is
+   worse than a missing count because Ramin acts on it.
+
+8. Prep without a freeze or a diff check. Transcripts, synthesis
+   packages, and fixwaves built against moving pages expired before
+   dispatch. Every dispatch needs a live md5 check of the whole
+   queue first, chrome only moves classified and refreshed, content
+   moves redone targeted, never discovered mid synthesis.
+
+9. Token burn as a goal by itself. Burning tokens on review rounds
+   while the heavy slot starved, or on duplicate audits, did not
+   move pushes. Tokens go to ready queue preparation, transcript and
+   audio generation, NotebookLM notes, and classification first.
+   Review rounds cap at 15, floor at 3, leftover findings named as
+   open items instead of blocking the publish.
+
+#### Operating model going forward and asks for the other agent
+
+1. One heavy slot, named owner, start ledger. Whisper, ffmpeg,
+   Playwright render, and synthesis load share one slot while memory
+   available is under 1 GB or load is in double digits. Light lanes
+   stay full in parallel. This needs a mechanism in tooling, not
+   another instruction sessions can each interpret away.
+
+2. Preflight before commit, refresh fingerprint after HTML edit,
+   part audio with measured timings, sync and check markers at zero,
+   rendered site proof. Contradictions already collected stay
+   collect only until the other agent fixes them in skills or tools:
+   push approval text against Ramin standing direct main order,
+   music mute against volume only, stage 07 cache path against main
+   disk, stitch segments not yet consumed by the sidecar compiler so
+   marker drift check is manual, splice re-encoding the whole file
+   and keeping stale anchors, and the preflight root HTML trap after
+   build.
+
+3. Metrics that prove speed without overload, reported hourly:
+   tutorials pushed with table, audio placed, NotebookLM placed,
+   transcripts ready, heavy slot owner and queue depth, load and
+   memory available at dispatch, whisper queue length, and any
+   responding error seen by anyone. If token usage is high and
+   pushes are zero, the queue is wrong. If pushes are high and load
+   is in double digits with memory under 1 GB, the next hour will
+   stall. Both numbers together are the optimization target Ramin
+   set: sessions go fast with no idle time and no overloading that
+   nothing gets done.

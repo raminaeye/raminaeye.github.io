@@ -247,7 +247,7 @@ function rkReadout(round, err) { return 'squared error ' + rkErrText(err); }   /
     }
     if (keyOn !== B.key) { if (keyOn) topG.removeChild(keyOn); topG.appendChild(B.key); keyOn = B.key; }
     if (recolKey) for (k = 0; k < K; k++) B.sw[k].setAttribute('style', 'fill:' + cc[k]);
-    read.textContent = rkReadout(s.round, s.err);
+    read.textContent = 'Rank K = ' + K + ', round ' + s.round + ', ' + rkReadout(s.round, s.err); var rv=document.getElementById('rkRoundVal'); if(rv) rv.textContent=String(s.round); slider.setAttribute('aria-valuetext','Rounds: '+s.round+' (from 0 to 300)');
 
     btns.forEach(function (bt) { var on = +bt.getAttribute('data-k') === K; bt.classList.toggle('active', on); bt.setAttribute('aria-pressed', on ? 'true' : 'false'); });
   }

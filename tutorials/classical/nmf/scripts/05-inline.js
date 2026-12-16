@@ -40,10 +40,10 @@
       for (k = 0; k < 2; k++) if (on[k]) rv += W[i][k] * H[k][j];
       r.setAttribute('style', 'fill:' + G + ';fill-opacity:' + opV(rv));
     }
-    read.textContent = on[0] && on[1] ? 'Rebuild matches the data'
-      : on[0] ? 'Rebuild is missing the high note'
-      : on[1] ? 'Rebuild is missing the low note'
-      : 'Rebuild is empty, both parts off';
+    read.textContent = (on[0] && on[1] ? 'Rebuild matches the data, last frame 2, 1, 1, 2'
+      : on[0] ? 'Rebuild is missing the high note, last frame 2, 1, 0, 0'
+      : on[1] ? 'Rebuild is missing the low note, last frame 0, 0, 1, 2'
+      : 'Rebuild is empty, both parts off, last frame 0, 0, 0, 0');
     btns.forEach(function (b, k) {
       b.classList.toggle('active', on[k]);
       b.setAttribute('aria-pressed', on[k] ? 'true' : 'false');
@@ -175,7 +175,7 @@
   var R = [1, 0.5, 0.25];
   function draw() {
     var beta = parseFloat(slider.value);
-    val.textContent = 'β = ' + beta.toFixed(1);
+    val.textContent = 'β = ' + beta.toFixed(1); var rr=document.getElementById('nmfRoomRead'); if(rr){var Rb2=R.map(function(r){return Math.pow(r,beta);}); var s2=[0,0,0,0,0,0]; for(var j2=0;j2<6;j2++)for(var t2=0;t2<3;t2++)s2[j2+t2]+=HD[j2]*Rb2[t2]; rr.textContent='Dry row 1, 0, 0, 0.5, 0, 0. Smeared row '+s2.map(function(v){return v.toFixed(2);}).join(', ')+'.';}
     var Rb = R.map(function (r) { return Math.pow(r, beta); });
     var s = [0, 0, 0, 0, 0, 0];
     for (var j = 0; j < 6; j++) for (var t = 0; t < 3; t++) s[j + t] += HD[j] * Rb[t];

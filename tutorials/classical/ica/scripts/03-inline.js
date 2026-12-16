@@ -37,7 +37,9 @@
       var y = w[0] * Z[0][j] + w[1] * Z[1][j], hgt = Math.abs(y) / 1.5 * 20;
       bars.appendChild(el('rect', { x: 12 + j * 36, y: y >= 0 ? 22 - hgt : 22, width: 22, height: Math.max(hgt, 1), 'class': 'fa-bar' + (done ? ' done' : '') }));
     }
-    lab.textContent = done ? 'the line sits on a source' : 'the line turns toward a source';
+    var ys=[0,1,2,3].map(function(j){return (w[0]*Z[0][j]+w[1]*Z[1][j]).toFixed(2);});
+    var my=ys.reduce(function(a,b){return a+ +b;},0)/4, vy=ys.reduce(function(a,b){return a+(b-my)*(b-my);},0)/4, qy=ys.reduce(function(a,b){return a+Math.pow(b-my,4);},0)/4;
+    lab.textContent = 'Step '+step+' of 4, angle '+a.toFixed(1)+' degrees, outputs '+ys.join(', ')+', kurtosis '+(qy/(vy*vy)-3).toFixed(2)+'. '+(done ? 'The line sits on a source.' : 'The line turns toward a source.');
     back.disabled = step === 0; reset.disabled = step === 0; next.disabled = step === 4;
     dots.forEach(function (d) { d.classList.toggle('active', +d.getAttribute('data-s') === step); });
     if (card) {

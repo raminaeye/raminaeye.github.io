@@ -45,3 +45,15 @@ document.addEventListener('click', function (e) {
     head.setAttribute('aria-expanded', 'true');
   }
 });
+
+/* Slider values for assistive tech: name, value and unit on every range. */
+(function () {
+  function upd(s) {
+    var name = s.getAttribute('aria-label') || s.id;
+    var unit = s.getAttribute('data-unit') || '';
+    s.setAttribute('aria-valuetext', name + ': ' + s.value + unit + ' (from ' + s.min + ' to ' + s.max + ')');
+  }
+  document.querySelectorAll('input[type="range"]').forEach(function (s) {
+    upd(s); s.addEventListener('input', function () { upd(s); });
+  });
+})();

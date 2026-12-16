@@ -75,8 +75,10 @@
     pcaBtn.setAttribute('aria-pressed', String(mode === 'pca'));
     icaBtn.setAttribute('aria-pressed', String(mode === 'ica'));
   }
-  pcaBtn.addEventListener('click', function () { mode = (mode === 'pca') ? 'both' : 'pca'; applyMode(); });
-  icaBtn.addEventListener('click', function () { mode = (mode === 'ica') ? 'both' : 'ica'; applyMode(); });
-  slider.addEventListener('input', draw);
-  draw(); applyMode();
+  pcaBtn.addEventListener('click', function () { mode = (mode === 'pca') ? 'both' : 'pca'; applyMode(); cloudText(); });
+  icaBtn.addEventListener('click', function () { mode = (mode === 'ica') ? 'both' : 'ica'; applyMode(); cloudText(); });
+  var cval=document.getElementById('cloudShapeVal'), cread=document.getElementById('cloudRead');
+  function cloudText(){ var v=+slider.value; if(cval)cval.textContent=String(v); if(cread)cread.textContent='Shape '+v+', edge angle '+Math.round(90-84*v/100)+' degrees, '+(mode==='both'?'both readings shown':mode==='pca'?'PCA reading lit, ICA dimmed':'ICA reading lit, PCA dimmed'); }
+  slider.addEventListener('input', function(){draw();cloudText();});
+  draw(); applyMode(); cloudText();
 })();

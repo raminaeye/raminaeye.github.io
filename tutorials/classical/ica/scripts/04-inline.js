@@ -54,7 +54,7 @@
     });
     dyn.appendChild(text(2, 285, 'output 1', c1)); dyn.appendChild(trace(y1, 262, c1));
     dyn.appendChild(text(2, 327, 'output 2', c2)); dyn.appendChild(trace(y2, 304, c2));
-    lab.innerHTML = '<var>\\(\\phi\\)</var> ' + (ok ? 'on a source' : 'between sources'); if (window.siteMath) siteMath.typeset(lab);
+    lab.innerHTML = '<var>\\(\\phi\\)</var> = ' + t.toFixed(1) + ' degrees, kurtosis ' + kurt(y1).toFixed(2) + ', ' + (ok ? 'on a source' : 'between sources') + ' (sources near ' + best.toFixed(1) + ' and ' + ((best+90)%180).toFixed(1) + ' degrees)'; if (window.siteMath) siteMath.typeset(lab);
   }
   rng.value = '0';
   rng.addEventListener('input', draw);

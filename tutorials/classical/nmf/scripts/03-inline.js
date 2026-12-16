@@ -38,8 +38,9 @@
     bar.appendChild(el('rect', { x: X0, y: 24, width: wv, height: 12, rx: 3, 'class': 'mtd-bar' + (step === 4 ? ' nmf-bad' : '') }));
     [0, 3.68, 5.56, 11].forEach(function (t) { bar.appendChild(el('line', { x1: X0 + t * sc, y1: 21, x2: X0 + t * sc, y2: 39, 'class': 'mtd-zero' })); });
     var cx = Math.max(34, Math.min(X1 - 14, X0 + wv)), txt = step === 3 ? 'about 0' : s.c.toFixed(s.c === 11 ? 1 : 2).replace(/\.00$/, '.0');
-    bar.appendChild(el('text', { x: X0, y: 16, 'text-anchor': 'start', style: 'font-size:17px;font-weight:700' }, 'squared error'));   /* P87: the bar length is the outcome */
-    lab.innerHTML = s.t; if (window.siteMath) siteMath.typeset(lab);
+    bar.appendChild(el('text', { x: X0, y: 16, 'text-anchor': 'start', style: 'font-size:17px;font-weight:700' }, 'squared error'));
+    bar.appendChild(el('text', { x: X1, y: 16, 'text-anchor': 'end', style: 'font-size:17px;font-weight:700' }, txt));   /* P87: the bar length is the outcome */
+    lab.innerHTML = s.t + '. Squared error ' + (step===3 ? 'about 0' : s.c.toFixed(2)) + '.'; if (window.siteMath) siteMath.typeset(lab);
     back.disabled = step === 0; reset.disabled = step === 0; next.disabled = step === 4;
     dots.forEach(function (d) { d.classList.toggle('active', +d.getAttribute('data-s') === step); });
     if (card) {

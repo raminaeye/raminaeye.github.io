@@ -30,6 +30,7 @@
     mic1.setAttribute('points', tracePts(a[0], a[1], 22, 42));
     mic2.setAttribute('points', tracePts(a[2], a[3], 22, 106));
     ids.forEach(function (id) { document.getElementById(id + 'v').textContent = document.getElementById(id).value; });
+    var mr=document.getElementById('mixRead'); if(mr){var v=ids.map(function(id){return document.getElementById(id).value;}); mr.textContent='Each slider runs 0 to 4. Mixing matrix rows are '+v[0]+', '+v[1]+' and '+v[2]+', '+v[3]+', so mic 1 is '+v[0]+' times voice 1 plus '+v[1]+' times voice 2.';}
   }
   ids.forEach(function (id) { document.getElementById(id).addEventListener('input', draw); });
   draw();

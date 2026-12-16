@@ -28,13 +28,13 @@
       SD.txt(hd ? 'H' : 'T', {x: cx, y: cy + 5, 'text-anchor': 'middle', style: 'font-size:14px;font-weight:700;fill:' + (hd ? '#fff' : '#5d6d7e')}, gData);
     }
     var dim = (S === 0);
-    var gCurve = SD.el('g', {style: dim ? 'opacity:.35' : ''}, gPlot);
+    var gCurve = SD.el('g', {}, gPlot); /* dim shapes only, labels keep full contrast */
     SD.el('line', {x1: X0, y1: PB, x2: X1, y2: PB, style: 'stroke:#5d6d7e;stroke-width:1.5px'}, gCurve);
-    SD.el('line', {x1: X0, y1: PT, x2: X1, y2: PT, style: 'stroke:#0e6b59;stroke-width:1.5px;stroke-dasharray:5 4'}, gCurve);
+    SD.el('line', {x1: X0, y1: PT, x2: X1, y2: PT, style: 'stroke:#0e6b59;stroke-width:1.5px;stroke-dasharray:5 4' + (dim ? ';opacity:.35' : '')}, gCurve);
     SD.txt('peak', {x: X1, y: PT - 6, 'text-anchor': 'end', style: 'font-size:14px;fill:#117a65;font-weight:600'}, gCurve);
     var top = logL(0.7), d = '';
     for (var j = 0; j <= 196; j++) { var u = 0.01 + j * 0.005, v = Math.exp(logL(u) - top); d += (j ? ' L' : 'M') + X(u).toFixed(1) + ',' + (PB - (PB - PT) * v).toFixed(1); }
-    SD.el('path', {d: d, style: 'fill:none;stroke:#7d3c98;stroke-width:3px'}, gCurve);
+    SD.el('path', {d: d, style: 'fill:none;stroke:#7d3c98;stroke-width:3px' + (dim ? ';opacity:.35' : '')}, gCurve);
     function bar(th, opacity){
       var share = Math.exp(logL(th) - top), yb = PB - (PB - PT) * share;
       SD.el('rect', {x: X(th) - 5, y: yb, width: 10, height: Math.max(0, PB - yb), style: 'fill:#7d3c98;opacity:' + opacity}, gPlot);

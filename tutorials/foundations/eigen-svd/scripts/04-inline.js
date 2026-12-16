@@ -57,8 +57,8 @@
     else {
       a1.style.display=''; a2.style.display='';
       var d1=(st.axes==='flat')?[1,0]:U1, d2=(st.axes==='flat')?[0,1]:U2;
-      var p1=screen(st.c,[2.3*d1[0],2.3*d1[1]]), p2=screen(st.c,[-2.3*d1[0],-2.3*d1[1]]);
-      var p3=screen(st.c,[2.3*d2[0],2.3*d2[1]]), p4=screen(st.c,[-2.3*d2[0],-2.3*d2[1]]);
+      var p1=screen(st.c,[1.95*d1[0],1.95*d1[1]]), p2=screen(st.c,[-1.95*d1[0],-1.95*d1[1]]);
+      var p3=screen(st.c,[1.95*d2[0],1.95*d2[1]]), p4=screen(st.c,[-1.95*d2[0],-1.95*d2[1]]);
       a1.setAttribute('x1',p2[0]); a1.setAttribute('y1',p2[1]); a1.setAttribute('x2',p1[0]); a1.setAttribute('y2',p1[1]);
       a2.setAttribute('x1',p4[0]); a2.setAttribute('y1',p4[1]); a2.setAttribute('x2',p3[0]); a2.setAttribute('y2',p3[1]);
     }

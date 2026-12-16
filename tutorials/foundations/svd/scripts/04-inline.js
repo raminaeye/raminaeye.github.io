@@ -192,9 +192,9 @@
     }
     var share=100*kept/tot;
     fill.style.width=share.toFixed(1)+'%';
-    document.getElementById('t2Lab').textContent='kept share '+share.toFixed(1)+' percent, rounded to one decimal';
+    document.getElementById('t2Lab').textContent='kept share '+share.toFixed(1)+' percent (rounded)';
     var svals=[]; for(i=0;i<6;i++) svals.push(Math.round(s[i]));
-    document.getElementById('t2Sums').textContent='Singular values s1 to s6: '+svals.join(', ')+'. Squared sums in thousands, first '+k+': '+(kept/1000).toFixed(1)+', all 92: '+(tot/1000).toFixed(1)+'. Their ratio is the share. Slider stops at 32 of 92, so rounded 100.0 can leave blocks dropped.';
+    document.getElementById('t2Sums').textContent='s1 to s6: '+svals.join(', ')+'. Squared sums (thousands) first '+k+': '+(kept/1000).toFixed(1)+', all 92: '+(tot/1000).toFixed(1)+'. Ratio is the share. Max k is 32, so rounded 100.0 can drop blocks.';
     document.getElementById('t2Read').textContent='k = '+k+' blocks kept, kept share '+share.toFixed(1)+' percent.';
     document.getElementById('t2KVal').textContent='k = '+k;
     var kIn=document.getElementById('t2K');

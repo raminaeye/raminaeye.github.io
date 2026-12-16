@@ -2,7 +2,7 @@
 /* Figure 2 walkthrough: build the bell from one value. Words on the axis, never numbers. */
 (function(){
   var svg = document.getElementById('gwSvg'); if (!svg) return;
-  var BLUE = '#1f618d', OR = '#ca6f1e', PU = '#7d3c98', INK = '#2c3e50';
+  var BLUE = '#1f618d', OR = '#a04000', PU = '#7d3c98', INK = '#2c3e50';
   var C = 150, S = 46, Y0 = 176, X = 1.4, step = 0;
   function px(r){ return C + r * S; }
   function path(f, a, b){ var d = ''; for (var i = 0; i <= 120; i++) { var r = a + (b - a) * i / 120, y = f(r); if (y === null) continue; d += (d ? ' L' : 'M') + px(r).toFixed(1) + ',' + y.toFixed(1); } return d; }

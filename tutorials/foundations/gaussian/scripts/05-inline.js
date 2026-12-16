@@ -3,7 +3,7 @@
    Plain distance |p|; cloud distance r = sqrt(p' Sigma^-1 p). Bars only, no digits. */
 (function(){
   var svg = document.getElementById('gcSvg'); if (!svg) return;
-  var BLUE = '#1f618d', OR = '#ca6f1e', PU = '#7d3c98', TEAL = '#148f77', INK = '#2c3e50';
+  var BLUE = '#1f618d', OR = '#a04000', PU = '#7d3c98', TEAL = '#117864', INK = '#2c3e50';
   var CX = 170, CY = 136, U = 26, B = 0.45, A = 1.8, TH = Math.PI / 4, P = [-0.85, 0.75];
   var PX0 = 4, PY0 = 4, PW = 332, PH = 264;
   var rnd = SD.rng(11), Z = [];
@@ -24,19 +24,21 @@
   SD.el('circle', {r: 16, style: 'fill:transparent'}, ax); SD.el('circle', {r: 8, style: 'fill:#fff;stroke:' + PU + ';stroke-width:3px'}, ax);
   var tp = SD.el('g', {'class': 'gc-tp tl-handle', style: 'touch-action:none;cursor:grab', tabindex: '0', role: 'slider',
     'aria-label': 'Orange test point. Arrow keys move it across and up.',
-    'aria-valuemin': '-5.96', 'aria-valuemax': '5.96'}, svg);
+    'aria-valuemin': '-3', 'aria-valuemax': '3'}, svg);
   SD.el('circle', {r: 16, style: 'fill:transparent'}, tp); SD.el('circle', {r: 7, style: 'fill:' + OR + ';stroke:#fff;stroke-width:2px'}, tp);
   SD.txt('plain distance', {x: 4, y: 296, style: 'font-size:14px;fill:#5d6d7e'}, svg);
   SD.txt('cloud distance', {x: 4, y: 326, style: 'font-size:14px;font-weight:600;fill:' + TEAL}, svg);
   var bp = SD.el('rect', {x: 112, y: 284, height: 16, 'class': 'gc-bar', style: 'fill:#95a5a6'}, svg);
   var bc = SD.el('rect', {x: 112, y: 314, height: 16, 'class': 'gc-bar', style: 'fill:' + TEAL}, svg);
   var BU = 34, BMAX = 222;
-  /* the test point is clamped to the plot rectangle, dot included: across -5.96 to 5.96 and up -4.65 to 4.65
-     put its centre 11 px inside the 332 by 264 frame, so the 7 px dot never leaves the visible plot */
-  function clampP(q){ return [Math.max(-5.96, Math.min(5.96, q[0])), Math.max(-4.65, Math.min(4.65, q[1]))]; }
+  /* the test point is clamped well inside the plot, across -3 to 3 and up -2.4 to 2.4,
+     so the dot and its rings stay in the cloud picture instead of clipping at the frame */
+  function clampP(q){ return [Math.max(-3, Math.min(3, q[0])), Math.max(-2.4, Math.min(2.4, q[1]))]; }
+  /* tilt is clamped to -80 to 80 degrees, where the long axis reading stays intuitive */
+  function clampTH(){ var lim = 80 * Math.PI / 180; TH = Math.max(-lim, Math.min(lim, TH)); }
   function sx(x){ return CX + x * U; } function sy(y){ return CY - y * U; }
   function draw(){
-    TH = Math.atan2(Math.sin(TH), Math.cos(TH));
+    TH = Math.atan2(Math.sin(TH), Math.cos(TH)); clampTH();
     var c = Math.cos(TH), s = Math.sin(TH), deg = -TH * 180 / Math.PI;
     Z.forEach(function(z, i){ var x = A * z[0] * c - B * z[1] * s, y = A * z[0] * s + B * z[1] * c; dots[i].setAttribute('cx', sx(x).toFixed(1)); dots[i].setAttribute('cy', sy(y).toFixed(1)); });
     rings.forEach(function(e, k){ e.setAttribute('cx', CX); e.setAttribute('cy', CY); e.setAttribute('rx', (k + 1) * A * U); e.setAttribute('ry', (k + 1) * B * U); e.setAttribute('transform', 'rotate(' + deg + ' ' + CX + ' ' + CY + ')'); });

@@ -21,7 +21,7 @@
   var pickA = k ? ends[k - 1] : 0;
   SD.el('rect', {x: X0 + pickA * L, y: SY - 3, width: P[k] * L, height: SH + 6, style: 'fill:none;stroke:' + PU + ';stroke-width:3.5px'}, g.pick);
   SD.el('rect', {x: cx[k] - 19, y: 92 - P[k] / P[0] * 70 - 3, width: 38, height: P[k] / P[0] * 70 + 6, style: 'fill:none;stroke:' + PU + ';stroke-width:3px'}, g.pick);
-  SD.el('rect', {x: X0, y: KY, width: Q * L, height: 22, style: 'fill:#148f77;opacity:.75;stroke:#fff;stroke-width:1.5px'}, g.keep);
+  SD.el('rect', {x: X0, y: KY, width: Q * L, height: 22, style: 'fill:#117864;stroke:#fff;stroke-width:1.5px'}, g.keep);
   SD.el('rect', {x: X0 + Q * L, y: KY, width: (1 - Q) * L, height: 22, style: 'fill:#95a5a6;stroke:#fff;stroke-width:1.5px'}, g.keep);
   SD.txt('keep 0.9', {x: X0 + Q * L / 2, y: KY + 16, 'text-anchor': 'middle', style: 'font-size:13px;font-weight:700;fill:#fff'}, g.keep);
   SD.txt('drop 0.1', {x: X0 + L, y: KY - 2, 'text-anchor': 'end', style: 'font-size:13px'}, g.keep);

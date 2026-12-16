@@ -84,7 +84,8 @@
     "reasoning-models.html": "https://notebooklm.google.com/notebook/4eb65072-84ea-4f7b-bcbe-4301bbd250df",
     "retool.html": "https://notebooklm.google.com/notebook/473eaeab-032c-464d-9eef-97a7b716c7c1",
     "react.html": "https://notebooklm.google.com/notebook/3765a117-18fe-4c53-96f9-40cf8c8c178f",
-    "toolformer.html": "https://notebooklm.google.com/notebook/86269e89-8819-4edb-b811-c2469e7972ed"
+    "toolformer.html": "https://notebooklm.google.com/notebook/86269e89-8819-4edb-b811-c2469e7972ed",
+    "ssl.html": "https://notebooklm.google.com/notebook/3330357f-4e48-4a37-ad79-6e10385c08b4"
   };
   /* NOTEBOOKLM-END */
 

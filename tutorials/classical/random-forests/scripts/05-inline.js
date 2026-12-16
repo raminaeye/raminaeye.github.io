@@ -60,7 +60,7 @@
     lo = Math.max(0, lo - 0.03); var hi = 1;
     var xs = function (i) { return i / (BMAX - 1); };
     if (B > 0) TL.chart(c2, R, [{ ys: f.te, color: '#148f77', width: 2.8 }, { ys: f.oob, color: '#7d3c98', dash: [7, 5], width: 2.6 }], { lo: lo, hi: hi, xs: xs });
-    else { c2.strokeStyle = '#7f8c8d'; c2.lineWidth = 1; c2.beginPath(); c2.moveTo(R.x0, R.y0); c2.lineTo(R.x0, R.y1); c2.lineTo(R.x1, R.y1); c2.stroke(); c2.fillStyle = '#2c3e50'; c2.font = '700 15px sans-serif'; c2.textAlign = 'center'; c2.textBaseline = 'middle'; c2.fillText('no trees yet, no accuracy yet', (R.x0 + R.x1) / 2, (R.y0 + R.y1) / 2); }
+    else { c2.strokeStyle = '#7f8c8d'; c2.lineWidth = 1; c2.beginPath(); c2.moveTo(R.x0, R.y0); c2.lineTo(R.x0, R.y1); c2.lineTo(R.x1, R.y1); c2.stroke(); c2.fillStyle = '#2c3e50'; c2.font = '700 15px sans-serif'; c2.textAlign = 'center'; c2.textBaseline = 'middle'; c2.fillText('no trees yet', (R.x0 + R.x1) / 2, (R.y0 + R.y1) / 2); }
     function yv(v) { return R.y1 - (v - lo) / (hi - lo) * (R.y1 - R.y0); }
     var yt = yv(f.te[BMAX - 1]), yo = yv(f.oob[BMAX - 1]);
     if (Math.abs(yt - yo) < 16 * k) { var mid = (yt + yo) / 2; if (yt < yo) { yt = mid - 8 * k; yo = mid + 8 * k; } else { yt = mid + 8 * k; yo = mid - 8 * k; } }
@@ -74,6 +74,7 @@
     }
     c2.fillStyle = '#2c3e50'; c2.font = '600 13px sans-serif'; c2.textBaseline = 'top'; c2.textAlign = 'center';
     c2.textAlign = 'center'; [1, 25, 50].forEach(function (v) { c2.fillText(String(v), R.x0 + xs(v - 1) * (R.x1 - R.x0), R.y1 + 8); });
+    if (B === 0) return;
     c2.textAlign = 'left'; c2.lineJoin = 'round'; c2.strokeStyle = '#ffffff'; c2.lineWidth = 4; c2.textBaseline = 'bottom'; c2.strokeText(Math.round(lo * 100) + '%', R.x0, R.y1 - 2); c2.fillText(Math.round(lo * 100) + '%', R.x0, R.y1 - 2); c2.textBaseline = 'top'; c2.strokeText('100%', R.x0, R.y0 + 2); c2.fillText('100%', R.x0, R.y0 + 2);
   }
   function draw() {

@@ -29,6 +29,8 @@
     ring.setAttribute('x', RECT[step-1][0]); ring.setAttribute('y', RECT[step-1][1]);
     var full=(rank==='full');
     E('w2e3').style.display=full?'':'none';
+    E('w2a3').style.display=full?'':'none';
+    E('w2a4').style.display=full?'':'none';
     E('w2s3').style.display=full?'none':'';
     E('w2e4').style.display=full?'':'none';
     E('w2s4').style.display=full?'none':'';

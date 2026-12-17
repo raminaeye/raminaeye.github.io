@@ -18,7 +18,7 @@
         route: {
           stop: 2,
           pattern: 'Routing',
-          verdict: 'The tickets fall into distinct types, so each type gets its own followup.'
+          verdict: 'The tickets fall into distinct types, so each type gets its own follow-up.'
         },
         parallel: {
           stop: 3,

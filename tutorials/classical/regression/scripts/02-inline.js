@@ -377,7 +377,7 @@
         cctx.fillStyle = '#fbfcfd';
         cctx.fillRect(0, 0, CW, CH);
         var n = S.costs.length, i;
-        var hi = C_HI, lo = costLo(), stride = 4; /* labeled ticks always step 4 decades, as the prose states */
+        var hi = C_HI, lo = costLo(), stride = 5; /* labeled ticks always step 5 decades, as the prose states */
         function CX(k) { return padL + Math.min(k, X_MAX) / X_MAX * (CW - padL - padR); }
         function CY(c) {
           var l = isFinite(c) ? Math.log10(Math.max(c, 1e-300)) : hi + 1;

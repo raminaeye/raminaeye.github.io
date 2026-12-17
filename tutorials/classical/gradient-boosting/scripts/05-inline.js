@@ -44,14 +44,14 @@
     R.trL.concat(R.teL).forEach(function (v) { lo = Math.min(lo, v); }); lo = Math.max(0, lo - 0.02); hi = Math.min(hi, lo + (hi - lo));
     var xs = function (i) { return i / M; };
     c2.save(); c2.beginPath(); c2.rect(Rr.x0 - 2, Rr.y0 - 4, Rr.x1 - Rr.x0 + 4, Rr.y1 - Rr.y0 + 6); c2.clip();
-    TL.chart(c2, Rr, [{ ys: R.trL, color: '#7f8c8d', width: 2.4 }, { ys: R.teL.map(function (v) { return Math.min(v, hi); }), color: '#148f77', width: 2.8 }], { lo: lo, hi: hi, xs: xs });
+    TL.chart(c2, Rr, [{ ys: R.trL, color: '#5d6d7e', width: 2.4 }, { ys: R.teL.map(function (v) { return Math.min(v, hi); }), color: '#0e6655', width: 2.8 }], { lo: lo, hi: hi, xs: xs });
     c2.restore();
     function yv(v) { return Rr.y1 - (v - lo) / (hi - lo) * (Rr.y1 - Rr.y0); }
     var yt = yv(R.trL[M]), ye = yv(Math.min(hi, R.teL[M])); if (Math.abs(yt - ye) < 16 * k) { var mid = (yt + ye) / 2; if (yt > ye) { yt = mid + 8 * k; ye = mid - 8 * k; } else { yt = mid - 8 * k; ye = mid + 8 * k; } }
     c2.font = '700 14px sans-serif'; c2.textAlign = 'left'; c2.textBaseline = 'middle';
     c2.fillStyle = '#475569'; c2.fillText('train', Rr.x1 + 6, yt); c2.fillStyle = '#0e6655'; c2.fillText('held-out', Rr.x1 + 6, ye);
     var bx = Rr.x0 + xs(R.best) * (Rr.x1 - Rr.x0), by = yv(R.teL[R.best]);
-    c2.fillStyle = '#148f77'; c2.beginPath(); c2.arc(bx, by, 5.5 * Math.sqrt(k), 0, 2 * Math.PI); c2.fill();
+    c2.fillStyle = '#0e6655'; c2.beginPath(); c2.arc(bx, by, 5.5 * Math.sqrt(k), 0, 2 * Math.PI); c2.fill();
     c2.font = '700 13px sans-serif'; c2.textBaseline = 'top';
     /* place the label where neither curve passes: scan the whole plot, keep a clear margin
        around the ink (descenders and halo included), keep off the marker,
@@ -102,7 +102,7 @@
   function draw() {
     var R = run(nuK), m = +rounds.value;
     drawMap(m, R); drawCurve(m, R);
-    TL.bars(barsEl, [{ label: 'train accuracy', v: R.trA[m], color: '#7f8c8d' }, { label: 'held-out accuracy', v: R.teA[m], color: '#148f77' }]);
+    TL.bars(barsEl, [{ label: 'train accuracy', v: R.trA[m], color: '#5d6d7e' }, { label: 'held-out accuracy', v: R.teA[m], color: '#0e6655' }]);
     document.getElementById('gbRoundsVal').textContent = String(m);
     rounds.setAttribute('aria-valuetext', m + (m === 1 ? ' round' : ' rounds') + ' at learning rate ' + R.nu);
     var vals = ' Learning rate ' + R.nu + ', round ' + m + ' of 0 to 200, held-out minimum at round ' + R.best +

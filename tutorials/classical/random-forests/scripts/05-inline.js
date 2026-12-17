@@ -59,8 +59,8 @@
     f.te.concat(f.oob).forEach(function (v) { if (v != null) lo = Math.min(lo, v); });
     lo = Math.max(0, lo - 0.03); var hi = 1;
     var xs = function (i) { return i / (BMAX - 1); };
-    if (B > 0) TL.chart(c2, R, [{ ys: f.te, color: '#148f77', width: 2.8 }, { ys: f.oob, color: '#7d3c98', dash: [7, 5], width: 2.6 }], { lo: lo, hi: hi, xs: xs });
-    else { c2.strokeStyle = '#7f8c8d'; c2.lineWidth = 1; c2.beginPath(); c2.moveTo(R.x0, R.y0); c2.lineTo(R.x0, R.y1); c2.lineTo(R.x1, R.y1); c2.stroke(); c2.fillStyle = '#2c3e50'; c2.font = '700 15px sans-serif'; c2.textAlign = 'center'; c2.textBaseline = 'middle'; c2.fillText('no trees yet', (R.x0 + R.x1) / 2, (R.y0 + R.y1) / 2); }
+    if (B > 0) TL.chart(c2, R, [{ ys: f.te, color: '#0e6655', width: 2.8 }, { ys: f.oob, color: '#7d3c98', dash: [7, 5], width: 2.6 }], { lo: lo, hi: hi, xs: xs });
+    else { c2.strokeStyle = '#5d6d7e'; c2.lineWidth = 1; c2.beginPath(); c2.moveTo(R.x0, R.y0); c2.lineTo(R.x0, R.y1); c2.lineTo(R.x1, R.y1); c2.stroke(); c2.fillStyle = '#2c3e50'; c2.font = '700 15px sans-serif'; c2.textAlign = 'center'; c2.textBaseline = 'middle'; c2.fillText('no trees yet', (R.x0 + R.x1) / 2, (R.y0 + R.y1) / 2); }
     function yv(v) { return R.y1 - (v - lo) / (hi - lo) * (R.y1 - R.y0); }
     var yt = yv(f.te[BMAX - 1]), yo = yv(f.oob[BMAX - 1]);
     if (Math.abs(yt - yo) < 16 * k) { var mid = (yt + yo) / 2; if (yt < yo) { yt = mid - 8 * k; yo = mid + 8 * k; } else { yt = mid + 8 * k; yo = mid - 8 * k; } }
@@ -101,8 +101,8 @@
   function draw() {
     var B = +nT.value, d = +dep.value, f = forest(d);
     drawMap(B, f); drawCurve(B, f);
-    if (B === 0) TL.bars(barsEl, [{ label: 'train accuracy', v: null, color: '#7f8c8d' }, { label: 'test accuracy', v: null, color: '#148f77' }]);
-    else TL.bars(barsEl, [{ label: 'train accuracy', v: f.tr[B - 1], color: '#7f8c8d' }, { label: 'test accuracy', v: f.te[B - 1], color: '#148f77' }]);
+    if (B === 0) TL.bars(barsEl, [{ label: 'train accuracy', v: null, color: '#5d6d7e' }, { label: 'test accuracy', v: null, color: '#0e6655' }]);
+    else TL.bars(barsEl, [{ label: 'train accuracy', v: f.tr[B - 1], color: '#5d6d7e' }, { label: 'test accuracy', v: f.te[B - 1], color: '#0e6655' }]);
     document.getElementById('rfTreesVal').textContent = String(B);
     document.getElementById('rfDepthVal').textContent = String(d);
     nT.setAttribute('aria-valuetext', B + (B === 1 ? ' tree' : ' trees') + ' voting');

@@ -27,7 +27,7 @@
         TL.point(ctx, F, D.X[i], D.y[i], { r: c === 0 ? 5 : 4 + 2.6 * (c - 1) + 1, hollow: c === 0 });
       } else TL.point(ctx, F, D.X[i], D.y[i], { r: opt.r || 5, ring: opt.ring === i });
     }
-    ctx.strokeStyle = '#7f8c8d'; ctx.lineWidth = 1.2; ctx.strokeRect(F.x0, F.y0, F.x1 - F.x0, F.y1 - F.y0);
+    ctx.strokeStyle = '#5d6d7e'; ctx.lineWidth = 1.2; ctx.strokeRect(F.x0, F.y0, F.x1 - F.x0, F.y1 - F.y0);
   }
   function star(ctx, F, x) {
     var X = TL.px(F, x[0]), Y = TL.py(F, x[1]);

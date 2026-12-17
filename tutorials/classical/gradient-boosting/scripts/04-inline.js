@@ -53,7 +53,7 @@
     txt(ctx, m === 0 ? 'first guess' : (step === 6 ? 'many rounds later' : 'after round ' + (m === 1 ? 'one' : 'two')), P.x0, 28, { c: '#1f618d', w: 700, max: 560 });
     txt(ctx, 'shake \u2192', (P.x0 + P.x1) / 2, P.y1 + 34, { a: 'center', s: 15 });
     /* strip: the tree's step */
-    ctx.strokeStyle = '#7f8c8d'; ctx.lineWidth = 1; ctx.strokeRect(S.x0, S.y0, S.x1 - S.x0, S.y1 - S.y0);
+    ctx.strokeStyle = '#5d6d7e'; ctx.lineWidth = 1; ctx.strokeRect(S.x0, S.y0, S.x1 - S.x0, S.y1 - S.y0);
     ctx.beginPath(); ctx.moveTo(S.x0, sy(0)); ctx.lineTo(S.x1, sy(0)); ctx.stroke();
     var tk = step === 3 || step === 4 ? 0 : step === 5 ? 1 : step === 6 ? 29 : -1;
     if (tk >= 0) {

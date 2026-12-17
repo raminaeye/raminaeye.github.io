@@ -251,6 +251,14 @@
         ang = XA.PRESET[f][0]; len = XA.PRESET[f][1]; active = f; draw();
       });
     });
+    /* walkthrough stages: the French presets in narration order, then the centre */
+    root.wtStep = function (ordinal) {
+      var stages = ['noir', 'chat', 'le', 'dort', null];
+      var f = stages[Math.max(0, Math.min(stages.length - 1, ordinal | 0))];
+      if (f) { ang = XA.PRESET[f][0]; len = XA.PRESET[f][1]; active = f; }
+      else { len = 0; active = null; }
+      draw();
+    };
     draw();
   })();
   

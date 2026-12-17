@@ -60,5 +60,13 @@
     for (var k = 0; k < mBtns.length; k++) mBtns[k].classList.toggle('active', mBtns[k] === this);
     draw(true);
   });
+  /* walkthrough stages: cache off, cache on, longer reply held */
+  document.getElementById('kvTool').wtStep = function (ordinal) {
+    var stages = [[false, 8], [true, 8], [true, 14]];
+    var s = stages[Math.max(0, Math.min(stages.length - 1, ordinal | 0))];
+    stop(); on = s[0]; T.value = s[1];
+    for (var k = 0; k < mBtns.length; k++) mBtns[k].classList.toggle('active', (mBtns[k].getAttribute('data-m') === '1') === on);
+    draw(false);
+  };
   draw(false);
 })();

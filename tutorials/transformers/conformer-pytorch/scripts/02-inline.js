@@ -119,6 +119,14 @@
           t = -1; render();
         });
       });
+      /* walkthrough stages: small chunk, large chunk, more look-ahead, default state */
+      document.getElementById('streamDemo').wtStep = function (ordinal) {
+        var stages = [[2, 2, 6], [12, 2, 6], [4, 4, 6], [4, 2, 6]];
+        var s = stages[Math.max(0, Math.min(stages.length - 1, ordinal | 0))];
+        stopPlay(600); C = s[0]; L = s[1]; t = s[2];
+        cbtns.forEach(function (x) { x.classList.toggle('active', x.getAttribute('data-c') === String(C)); });
+        lEl.value = String(L); render();
+      };
       render();
     })();
     

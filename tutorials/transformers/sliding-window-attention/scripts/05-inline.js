@@ -34,5 +34,11 @@
     read.innerHTML = msg;
   }
   Ws.addEventListener('input', draw); Ks.addEventListener('input', draw);
+  /* walkthrough stages: one narrow window, wider window, more layers, default reach */
+  document.getElementById('swReach').wtStep = function (ordinal) {
+    var stages = [[4, 1], [12, 1], [4, 6], [4, 5]];
+    var s = stages[Math.max(0, Math.min(stages.length - 1, ordinal | 0))];
+    Ws.value = s[0]; Ks.value = s[1]; draw();
+  };
   draw();
 })();

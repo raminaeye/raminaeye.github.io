@@ -47,7 +47,7 @@
     if (y === null) { hit.style.display = 'none'; hp.style.display = 'none'; } else { hit.style.display = ''; hp.style.display = ''; hit.setAttribute('x1', px(X)); hit.setAttribute('x2', px(X)); hit.setAttribute('y1', Y0); hit.setAttribute('y2', y); hp.setAttribute('cx', px(X)); hp.setAttribute('cy', y); }
     document.getElementById('gwRead').textContent = READ[step];
     back.disabled = step === 0; reset.disabled = step === 0; next.disabled = step === 5;
-    dots.forEach(function(d){ d.classList.toggle('active', +d.getAttribute('data-s') === step); });
+    dots.forEach(function(d){ var on = +d.getAttribute('data-s') === step; d.classList.toggle('active', on); if (on) d.setAttribute('aria-current', 'step'); else d.removeAttribute('aria-current'); });
     if (card) card.querySelectorAll('.eq-line,.eq-why-part').forEach(function(e){ e.classList.toggle('eq-active', +e.getAttribute('data-eqline') === step); });
   }
   back.addEventListener('click', function(){ if (step > 0) { step--; show(); } });

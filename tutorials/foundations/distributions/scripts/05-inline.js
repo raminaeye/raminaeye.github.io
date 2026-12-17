@@ -21,7 +21,7 @@
   var segG = SD.el('g', {}, svg), mkG = SD.el('g', {}, svg), hG = SD.el('g', {}, svg);
   var segs = W.map(function(w, i){ return SD.el('rect', {y: SY, height: SH, 'class': 'dt-seg', style: 'fill:' + BLUE + ';opacity:' + (0.95 - i * 0.15) + ';stroke:#fff;stroke-width:1.5px'}, segG); });
   var handles = [0,1,2,3].map(function(i){ var h = SD.el('g', {'class': 'tl-handle', style: 'touch-action:none', tabindex: '0', role: 'slider',
-    'aria-label': 'Divider between ' + W[i] + ' and ' + W[i + 1] + ', chance boundary',
+    'aria-label': 'Divider between ' + W[i] + ' and ' + W[i + 1] + ', chance boundary. Arrow keys move it, Home and End jump to its ends.',
     'aria-valuemin': '0', 'aria-valuemax': '100'}, hG); SD.el('rect', {x: -11, y: SY - 6, width: 22, height: SH + 26, style: 'fill:transparent'}, h); SD.el('line', {x1: 0, y1: SY - 4, x2: 0, y2: SY + SH + 4, style: 'stroke:' + INK + ';stroke-width:3px'}, h); SD.el('circle', {cx: 0, cy: SY + SH + 12, r: 8, style: 'fill:#fff;stroke:' + INK + ';stroke-width:2.5px'}, h); return h; });
   SD.txt('drag a divider', {x: 170, y: SY + SH + 34, 'text-anchor': 'middle', style: 'font-size:13px;fill:#5d6d7e'}, svg);
   function ends(){ var e = [], a = 0; P.forEach(function(p){ a += p; e.push(a); }); return e; }
@@ -82,11 +82,12 @@
   handles.forEach(function(h, i){
     h.addEventListener('keydown', function(ev){
       var step = ev.shiftKey ? 0.05 : 0.01, d = 0;
-      if (ev.key === 'ArrowLeft') d = -step; else if (ev.key === 'ArrowRight') d = step; else return;
+      if (ev.key === 'ArrowLeft') d = -step; else if (ev.key === 'ArrowRight') d = step;
+      else if (ev.key !== 'Home' && ev.key !== 'End') return;
       ev.preventDefault();
       var pair = P[i] + P[i + 1];
       var lo = Math.max(MIN, pair - CAP), hi = Math.min(pair - MIN, CAP);
-      var next = Math.max(lo, Math.min(hi, P[i] + d));
+      var next = ev.key === 'Home' ? lo : ev.key === 'End' ? hi : Math.max(lo, Math.min(hi, P[i] + d));
       if (next === P[i]) return;
       P[i] = next; P[i + 1] = pair - P[i];
       counts = [0,0,0,0,0]; total = 0; queue = 0;

@@ -19,11 +19,11 @@
   var axl = SD.el('line', {style: 'stroke:' + PU + ';stroke-width:2px'}, g);
   SD.el('circle', {cx: CX, cy: CY, r: 3.5, style: 'fill:' + INK}, g);
   var ax = SD.el('g', {'class': 'gc-ax tl-handle', style: 'touch-action:none;cursor:grab', tabindex: '0', role: 'slider',
-    'aria-label': 'Purple handle, cloud long axis and tilt. Left and right arrows tilt, up and down arrows stretch.',
+    'aria-label': 'Purple handle, cloud long axis and tilt. Left and right arrows tilt, up and down arrows stretch, Home and End jump the long axis to its ends.',
     'aria-valuemin': '0.7', 'aria-valuemax': '2.4'}, svg);
   SD.el('circle', {r: 16, style: 'fill:transparent'}, ax); SD.el('circle', {r: 8, style: 'fill:#fff;stroke:' + PU + ';stroke-width:3px'}, ax);
   var tp = SD.el('g', {'class': 'gc-tp tl-handle', style: 'touch-action:none;cursor:grab', tabindex: '0', role: 'slider',
-    'aria-label': 'Orange test point. Arrow keys move it across and up.',
+    'aria-label': 'Orange test point. Arrow keys move it across and up, Home and End jump it across to its ends.',
     'aria-valuemin': '-3', 'aria-valuemax': '3'}, svg);
   SD.el('circle', {r: 16, style: 'fill:transparent'}, tp); SD.el('circle', {r: 7, style: 'fill:' + OR + ';stroke:#fff;stroke-width:2px'}, tp);
   SD.txt('plain distance', {x: 4, y: 296, style: 'font-size:14px;fill:#5d6d7e'}, svg);
@@ -82,6 +82,8 @@
     else if (ev.key === 'ArrowRight') TH += 2 * Math.PI / 180;
     else if (ev.key === 'ArrowUp') A = Math.min(2.4, A + 0.05);
     else if (ev.key === 'ArrowDown') A = Math.max(0.7, A - 0.05);
+    else if (ev.key === 'Home') A = 0.7;
+    else if (ev.key === 'End') A = 2.4;
     else used = false;
     if (used) { ev.preventDefault(); draw(); }
   });
@@ -91,6 +93,8 @@
     else if (ev.key === 'ArrowRight') q[0] += 0.1;
     else if (ev.key === 'ArrowUp') q[1] += 0.1;
     else if (ev.key === 'ArrowDown') q[1] -= 0.1;
+    else if (ev.key === 'Home') q[0] = -3;
+    else if (ev.key === 'End') q[0] = 3;
     else used = false;
     if (used) { ev.preventDefault(); P = clampP(q); draw(); }
   });

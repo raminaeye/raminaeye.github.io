@@ -27,7 +27,7 @@
   SD.txt('gray, before hearing', {x: 2, y: PY + PH + 66, style: 'font-size:14px;fill:#5d6d7e'}, svg);
   SD.txt('purple, given Y', {x: 298, y: PY + PH + 66, 'text-anchor': 'end', style: 'font-size:14px;font-weight:600;fill:#7d3c98'}, svg);
   var handle = SD.el('polygon', {style: 'fill:#7d3c98;touch-action:none', 'class': 'tl-handle', tabindex: '0', role: 'slider',
-    'aria-label': 'Heard value. Left and right arrow keys move it.', 'aria-valuemin': '-4', 'aria-valuemax': '4'}, svg);
+    'aria-label': 'Heard value. Left and right arrow keys move it, Home and End jump to its ends.', 'aria-valuemin': '-4', 'aria-valuemax': '4'}, svg);
   var xi = document.getElementById('slXi'), Y0 = 2.0, HALF = 0.3;
   function curve(mu, sd){
     var d = '';
@@ -69,6 +69,8 @@
   handle.addEventListener('keydown', function(ev){
     if (ev.key === 'ArrowLeft') Y0 = Math.max(-4, Math.round((Y0 - 0.1) * 10) / 10);
     else if (ev.key === 'ArrowRight') Y0 = Math.min(4, Math.round((Y0 + 0.1) * 10) / 10);
+    else if (ev.key === 'Home') Y0 = -4;
+    else if (ev.key === 'End') Y0 = 4;
     else return;
     ev.preventDefault(); draw();
   });

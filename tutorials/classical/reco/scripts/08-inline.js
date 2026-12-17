@@ -178,6 +178,7 @@ function hoNear0(snap) {
     var rs = hoReadout(f, pos); rtx.nodeValue = rs;
     near0.style.display = hoNear0(s) ? '' : 'none';
     slider.setAttribute('aria-valuetext', 'step ' + step + ' of 0 to 1500');
+    slider.setAttribute('aria-valuenow', String(step));
     var sv = document.getElementById('hoStepVal'); if (sv) sv.textContent = step;
     btns.forEach(function (bt) { var on = +bt.getAttribute('data-l') === li; bt.classList.toggle('active', on); bt.setAttribute('aria-pressed', on ? 'true' : 'false'); });
   }

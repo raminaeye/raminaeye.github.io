@@ -146,7 +146,7 @@
          eqels[q].classList.toggle('eq-hl',
            m.terms.indexOf(eqels[q].getAttribute('data-eqk')) >= 0);
        }
-       dots.forEach(function (d) { d.classList.toggle('active', +d.getAttribute('data-s') === s); });
+       dots.forEach(function (d) { var on = +d.getAttribute('data-s') === s; d.classList.toggle('active', on); d.setAttribute('aria-current', on ? 'true' : 'false'); });
        prev.disabled = (s === 0);
        next.disabled = (s === 3);
        outcome.innerHTML = OUT[s];

@@ -634,12 +634,12 @@
        var s;
        if (pProgress !== null) {
          s = 'Computing neighbor probabilities... ' + Math.round(pProgress * 100) + '%';
-       } else if (statsNote) {
-         s = statsNote;
        } else if (mode === 'pca') {
          s = (pcaProgress < 1)
            ? 'In the PCA replay, the points glide from the random scatter into the PCA projection.'
            : 'PCA shows the same points in one linear projection.';
+       } else if (statsNote) {
+         s = statsNote;
        } else if (stage === 'rest') {
          s = 'Random start at iteration 0 of ' + MAX_ITER + '.';
        } else if (stage === 's1' || stage === 's2' || stage === 's3') {

@@ -86,14 +86,15 @@
          var b = document.createElement('button');
          b.type = 'button';
          b.className = 'ghost' + (mi === 0 ? ' active' : '');
+         b.setAttribute('aria-pressed', mi === 0 ? 'true' : 'false');
          b.textContent = short(titles[mi]);
          b.title = titles[mi];
          b.addEventListener('click', function () {
            stop();
            movieIdx = mi;
            var btns = picker.querySelectorAll('button');
-           for (var q = 0; q < btns.length; q++) btns[q].classList.remove('active');
-           b.classList.add('active');
+           for (var q = 0; q < btns.length; q++) { btns[q].classList.remove('active'); btns[q].setAttribute('aria-pressed', 'false'); }
+           b.classList.add('active'); b.setAttribute('aria-pressed', 'true');
            render();
          });
          picker.appendChild(b);
@@ -142,7 +143,7 @@
        stats.innerHTML = '<strong>' + short(titles[i]) + '</strong>: <span class="cm-blue">rating-cosine</span> top pick ' +
          '<strong>' + short(titles[top5(ratingSim, i)[0].idx]) + '</strong>, <span class="cm-purple">genre-cosine</span> top pick <strong>' +
          short(titles[top5(genreSim, i)[0].idx]) + '</strong> &nbsp;|&nbsp; ' +
-         '<strong>' + d + '</strong> slots disagree';
+         '<strong>' + d + '</strong> movies appear in only one of the two top-five lists';
      }
 
      function stop() {
@@ -154,6 +155,7 @@
        var btns = picker.querySelectorAll('button');
        for (var q = 0; q < btns.length; q++) {
          btns[q].classList.toggle('active', q === movieIdx);
+         btns[q].setAttribute('aria-pressed', q === movieIdx ? 'true' : 'false');
        }
        render();
      }
@@ -189,7 +191,7 @@
        playCount = 0;
        movieIdx = 0;
        var mbtns = picker.querySelectorAll('button');
-       for (var q = 0; q < mbtns.length; q++) mbtns[q].classList.toggle('active', q === 0);
+       for (var q = 0; q < mbtns.length; q++) { mbtns[q].classList.toggle('active', q === 0); mbtns[q].setAttribute('aria-pressed', q === 0 ? 'true' : 'false'); }
        render();
      });
 

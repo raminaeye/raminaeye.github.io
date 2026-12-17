@@ -394,8 +394,8 @@
      var STEP_KEYS = [
        [['dot', '#a04000', 'sample points, linked to neighbors'],
         ['line', '#a5571a', 'thicker link = likelier neighbor']],
-       [['ring', '#a04000', 'narrow kernel ring in a dense region'],
-        ['ring', '#16a085', 'wide kernel ring in a sparse stretch'],
+       [['ring', '#a04000', 'narrow kernel ring (tight bump) in a dense region'],
+        ['ring', '#16a085', 'wide kernel ring (broad bump) in a sparse stretch'],
         ['', '', 'both rings at the same perplexity']],
        [['', '', 'inset plots similarity (up) by distance'],
         ['line', '#5d6d7e', 'Gaussian tail'],
@@ -565,6 +565,7 @@
        replayBtn.style.visibility = (step === 5) ? 'visible' : 'hidden';
        for (var d = 0; d < dotEls.length; d++) {
          dotEls[d].setAttribute('class', 'step-dot' + (d === step - 1 ? ' active' : ''));
+         dotEls[d].setAttribute('aria-current', d === step - 1 ? 'true' : 'false');
        }
        capEl.textContent = STEP_CAPS[step];
        var sigMin = Math.min.apply(null, Array.prototype.slice.call(sSig));

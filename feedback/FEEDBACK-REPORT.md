@@ -31,3 +31,11 @@ _Processed 2026-12-17 06:45 EST (full audit of 2026-12-16 23:56–23:57 & 2026-1
 - Source check on current main confirms the defect shape: the `figcaption` closes the `figure` element, then the full discussion sits in a plain paragraph after it. There is no figure notes dropdown holding that discussion.
 - Fix requested for the Gemini agent: put the entire figure discussion into the figure dropdown, minimized at rest and auto-opened by narration, following the settled figure dropdown rule. Sweep the same class across tutorials, not only this figure, and prove it rendered at phone width by tapping the dropdown, not only by counting elements in source.
 - Collect only for Kurama. No tutorial, skill, player, or audit file was edited for this entry.
+
+## Dropdowns everywhere, no extra text outside them (Ramin, 2026-12-17 08:03 EST, collect only)
+
+Ramin said, in full: "It's not just like that one instance the issue is I need supply everywhere I don't want to have like extra text in my figures and diagrams and codes and equations it should all be a drop down and then the marker should just work by opening the drop down when it talks about them."
+
+This is a class rule for every tutorial, not only the Policy Gradients Figure 11 instance filed just before it. There must be no extra explanatory text sitting outside the dropdown for any figure, diagram, code block, or equation. The entire discussion of each one belongs inside its dropdown, said once, with the caption and discussion merged rather than repeated. When the walkthrough narration talks about a figure, diagram, code block, or equation, the marker must open that dropdown automatically and follow the part being talked about, then close or move on cleanly as narration moves on.
+
+Please sweep the whole class across all tutorials, not one page. Count, per page and in total, figures, diagrams, code blocks, and equation cards whose discussion text still sits outside a dropdown, and fix the generic mechanism so new pages cannot ship that way. Prove it rendered at phone width on multiple tutorials across categories: tap each kind of dropdown and confirm it opens non-empty with the full discussion, then play the walkthrough and confirm the marker opens the right dropdown when narration reaches it and follows the term, line, or part being discussed. Source counts alone are not proof.

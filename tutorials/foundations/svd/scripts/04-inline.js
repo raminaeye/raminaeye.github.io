@@ -214,7 +214,7 @@
     var m=barsSvg.getScreenCTM(); if(!m) return null;
     var pt=barsSvg.createSVGPoint(); pt.x=ev.clientX; pt.y=ev.clientY;
     var p=pt.matrixTransform(m.inverse());
-    return Math.max(1, Math.min(NBAR, Math.floor((p.x-36)/(312/NBAR))+1));
+    return Math.max(1, Math.min(NBAR, Math.floor((((p.x-20)*360/600)-36)/(312/NBAR))+1));
   }
   barsSvg.addEventListener('pointerdown', function(ev){
     var kk=kFromEvent(ev); if(kk===null) return;

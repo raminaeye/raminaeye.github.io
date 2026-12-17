@@ -90,7 +90,7 @@
     var m=svg.getScreenCTM(); if(!m) return null;
     var pt2=svg.createSVGPoint(); pt2.x=ev.clientX; pt2.y=ev.clientY;
     var p=pt2.matrixTransform(m.inverse());
-    return Math.atan2(OY-p.y, p.x-OX);
+    return Math.atan2(OY-(p.y-20)/1.5, (p.x-20)/1.5-OX);
   }
   svg.addEventListener('pointerdown', function(ev){
     var a=angleFromEvent(ev); if(a===null) return;

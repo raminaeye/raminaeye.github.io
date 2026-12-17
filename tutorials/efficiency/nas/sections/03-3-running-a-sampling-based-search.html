@@ -1,7 +1,7 @@
 <h2 id="running-search"><span class="secnum">3</span> Running a sampling-based search</h2>
 <p><em>The strategy is an outer loop, and each child is an ordinary short training job on a proxy</em>, meaning a cheap stand-in such as a small subset of the training data. The child validation score goes back to the strategy. A toy evolution loop over architecture indices cannot be reused here, because it rescores the whole population every round, so the scoring bill runs far past the budget, and its mutation moves an index along a line instead of changing a choice inside an architecture.</p>
-<p>One child trains as follows. An architecture is a list of <var>\(L\)</var> choices from the five ops named in the search space, and <code>score</code> trains it briefly on <code>proxy_loader</code>, a loader over a small training subset, then returns accuracy on held-out data from <code>val_loader</code>. Its optimizer is SGD (stochastic gradient descent, the step-by-step optimizer that updates weights from small batches) with momentum. The call at the end builds one child and prints its output shape and parameter count, which can be checked from the layer sizes without training.</p>
-<pre aria-label="Code listing, building and scoring one child network. Scroll sideways with the arrow keys, Home and End" class="cs" data-cs="5-17,18-24,26-42,44-48" role="region" tabindex="0"><code class="language-python">import torch
+<p>One child trains as follows. An architecture is a list of <var>\(L\)</var> choices from the five ops named in the search space, and <code>score</code> trains it briefly on <code>proxy_loader</code>, a loader over a small training subset, then returns accuracy on held-out data from <code>val_loader</code>.</p>
+<pre aria-label="Code listing, building and scoring one child network. Scroll sideways with the arrow keys, Home and End" class="cs" data-cs="1-17,18-24,26-42,44-48" role="region" tabindex="0"><code class="language-python">import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
@@ -49,14 +49,14 @@ net = build(arch, c=8)
 print(net(torch.zeros(2, 3, 8, 8)).shape)
 print(sum(p.numel() for p in net.parameters()))
 # prints: torch.Size([2, 10]) then 1050</code></pre>
-<ol class="cs-notes">
-<li><span class="cs-n">1</span>The five ops and <code>build</code>, which stacks one op per layer between a first convolution and a classifier for ten classes. Convolution and max pooling are taught in <a href="cnn.html#mechanics">CNN Basics: Convolution, Stride and Pooling</a>. The <code>sep3</code> op is the separable convolution, one filter per channel through <code>groups=c</code> and then a <code>1 by 1</code> mix, taught in <a href="efficient-cnns.html#depthwise-separable">Depthwise Separable Convolutions: MobileNet and MobileNetV2</a>.</li>
+<div class="code-drop"><button type="button" class="code-drop-head" aria-expanded="false">Code notes</button><div class="code-drop-body"><p>Its optimizer is SGD (stochastic gradient descent, the step-by-step optimizer that updates weights from small batches) with momentum. The call at the end builds one child and prints its output shape and parameter count, which can be checked from the layer sizes without training.</p><ol class="cs-notes">
+<li><span class="cs-n">1</span>The imports bring in <code>torch</code>, its layers as <code>nn</code> and plain functions as <code>F</code>. The five ops and <code>build</code>, which stacks one op per layer between a first convolution and a classifier for ten classes. Convolution and max pooling are taught in <a href="cnn.html#mechanics">CNN Basics: Convolution, Stride and Pooling</a>. The <code>sep3</code> op is the separable convolution, one filter per channel through <code>groups=c</code> and then a <code>1 by 1</code> mix, taught in <a href="efficient-cnns.html#depthwise-separable">Depthwise Separable Convolutions: MobileNet and MobileNetV2</a>.</li>
 <li><span class="cs-n">2</span><code>build</code> turns a list of op names into a network with <code>c</code> channels, here eight channels, ending in ten class scores.</li>
-<li><span class="cs-n">3</span><code>score</code> trains the child briefly on the proxy subset. The optimizer is SGD with momentum, taught in <a href="optimizers.html#momentum">SGD, Momentum and Nesterov</a>, and the learning rate, momentum and epoch count are the per-child budget settings. It returns validation accuracy, the only signal the strategy sees.</li>
+<li><span class="cs-n">3</span><code>score</code> trains the child briefly on the proxy subset. The optimizer is SGD with momentum, taught in <a href="optimizers.html#momentum">SGD, Momentum and Nesterov</a>, and the step size, momentum and epoch count are the per-child budget settings. It returns validation accuracy, the only signal the strategy sees.</li>
 <li><span class="cs-n">4</span>The printed shape is two images by ten class scores. The parameter count 1050 adds the stem, the conv3 op, the two sep3 convolutions and the classifier, and the skip op adds none.</li>
-</ol>
-<p>Aging evolution is the AmoebaNet search. Members keep their scores, so each child trains once. Each cycle samples <var>\(S\)</var> members, mutates the best of them and drops the oldest member of the population of <var>\(P\)</var>. The toy score here is a stored value per op, averaged over the layers, standing in for training a child.</p>
-<pre aria-label="Code listing, aging evolution over architecture choices. Scroll sideways with the arrow keys, Home and End" class="cs" data-cs="3-8,10-17,19-33,35-40" role="region" tabindex="0"><code class="language-python">import random, collections
+</ol></div></div>
+<p>Aging evolution is the AmoebaNet search. Members keep their scores, so each child trains once. Each cycle samples <var>\(S\)</var> members, mutates the best of them and drops the oldest member of the population of <var>\(P\)</var>.</p>
+<pre aria-label="Code listing, aging evolution over architecture choices. Scroll sideways with the arrow keys, Home and End" class="cs" data-cs="1-8,10-17,19-33,35-40" role="region" tabindex="0"><code class="language-python">import random, collections
 
 OPS = ["conv3", "conv5", "sep3", "pool", "skip"]
 VALUE = {"conv3": 0.71, "conv5": 0.74, "sep3": 0.73,
@@ -96,12 +96,12 @@ best_arch, best_acc = aging_evolution(
     sample_size=4, budget=40)
 print(best_arch, round(best_acc, 3))
 # prints: ['conv5', 'conv5', 'conv5', 'conv5'] 0.74</code></pre>
-<ol class="cs-notes">
-<li><span class="cs-n">1</span>The five ops carry stored toy values, and the score of an architecture is the average of its op values.</li>
+<div class="code-drop"><button type="button" class="code-drop-head" aria-expanded="false">Code notes</button><div class="code-drop-body"><p>The toy score here is a stored value per op, averaged over the layers, standing in for training a child. Watch the printed line for the architecture the search returns after forty scored children.</p><ol class="cs-notes">
+<li><span class="cs-n">1</span>The imports bring in <code>random</code> for the draws and <code>collections</code> for the population queue. The five ops carry stored toy values, and the score of an architecture is the average of its op values.</li>
 <li><span class="cs-n">2</span><code>mutate</code> changes one layer to a different op. A larger sample size <var>\(S\)</var> picks parents more greedily, and a sample size of one is random search.</li>
 <li><span class="cs-n">3</span>The population fills with random architectures, each scored once. Each cycle then mutates the best of the sampled members, scores the child and drops the oldest member, so <code>score</code> runs once per child. A larger population <var>\(P\)</var> remembers more but adapts more slowly.</li>
 <li><span class="cs-n">4</span>The toy call uses four layers, a population of 12, a sample size of 4 and a budget of 40 scored children, and prints four conv5 ops at 0.74, the highest stored op value in every layer.</li>
-</ol>
+</ol></div></div>
 <p>The <a href="https://nni.readthedocs.io/en/v2.8/reference/nas/strategy.html">NNI</a> toolkit (Neural Network Intelligence, a ready-made library for running architecture searches) provides RegularizedEvolution, which defaults to a population of 100 and a sample size of 25, far larger than the toy call. Repeat architectures are retrained on purpose, so only those that retrain well survive.</p>
 <p>The per-child budget sets the bill. The first NAS trained every child for many epochs. MnasNet trained each sampled model briefly on ImageNet, with a reward that also charged for latency, the time one prediction takes on the target hardware.</p>
 <p>Implementations include MnasNet's code (<a href="https://github.com/tensorflow/tpu/tree/master/models/official/mnasnet">tensorflow/tpu</a>) and NNI's ready-made random, evolution and RL (PolicyBasedRL) strategies.</p>

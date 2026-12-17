@@ -20,7 +20,7 @@
   function show(){
     for(var i=0;i<4;i++){
       panels[i].style.visibility=(i<=step-1)?'visible':'hidden';
-      panels[i].style.opacity=(i===step-1)?'1':'0.55';
+      panels[i].style.opacity='1'; /* completed panels stay at full contrast, the ring marks the current panel */
       var wait=E('w2wait'+(i+1));
       if(wait) wait.style.display=(i>step-1)?'':'none';
     }

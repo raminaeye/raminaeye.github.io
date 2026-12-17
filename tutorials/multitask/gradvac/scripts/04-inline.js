@@ -218,10 +218,14 @@
                 }
                 items[i].classList.toggle('eq-active', show);
               }
-              var ts = card.querySelectorAll('.eqt');
-              for(var j = 0; j < ts.length; j++)
-                ts[j].classList.toggle('eqt-active',
-                  terms.indexOf(ts[j].getAttribute('data-k')) >= 0);
+              /* KaTeX puts data-k on the inner span; .eqt is its wrapper. */
+              var ts = card.querySelectorAll('.eq-line [data-k]');
+              for(var j = 0; j < ts.length; j++){
+                var dk = ts[j].getAttribute('data-k') || '';
+                var wrap = ts[j].closest('.eqt') || ts[j];
+                wrap.classList.toggle('eqt-active',
+                  terms.some(function(t){ return dk === t || dk.indexOf('-' + t + '-') >= 0; }));
+              }
             }
         function render(n) {
             cur = n;
@@ -309,5 +313,9 @@
         el.next.addEventListener('click', function () { if (cur < 5) render(cur + 1); });
         init();
         render(1);
+        /* KaTeX builds the .eqt spans after this script runs; re-sync then. */
+        document.addEventListener('sitemath:ready', function () {
+            syncEq('wvDemoEq', EQMAP[cur - 1].lines, EQMAP[cur - 1].terms);
+        });
     })();
     

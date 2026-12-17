@@ -42,7 +42,10 @@
     }
     if (prev !== null) bar(prev, '.25');
     if (t !== null) { bar(t, '.55');
-      SD.txt(t.toFixed(2), {x: X(t) + 10, y: PB - (PB - PT) * Math.exp(logL(t) - top) + 5, 'text-anchor': 'start', style: 'font-size:14px;font-weight:700;fill:#7d3c98'}, gPlot); }
+      var share = Math.exp(logL(t) - top), yb = PB - (PB - PT) * share;
+      /* Near the peak the dashed peak line would strike through a label beside the dot, so the label goes above and left of the dot, clear of the line. */
+      if (share > 0.9) SD.txt(t.toFixed(2), {x: X(t) - 10, y: yb - 8, 'text-anchor': 'end', style: 'font-size:14px;font-weight:700;fill:#7d3c98'}, gPlot);
+      else SD.txt(t.toFixed(2), {x: X(t) + 10, y: yb + 5, 'text-anchor': 'start', style: 'font-size:14px;font-weight:700;fill:#7d3c98'}, gPlot); }
     [0, 0.5, 1].forEach(function(v){ SD.txt(String(v), {x: X(v), y: PB + 18, 'text-anchor': 'middle', style: 'font-size:14px'}, gPlot); });
     SD.txt('\u03b8', {x: X(0.75), y: PB + 18, 'text-anchor': 'middle', 'class': 'mvar', style: 'font-size:14px;font-style:italic'}, gPlot);
     SD.txt('likelihood share', {x: X0, y: PT - 6, style: 'font-size:14px;fill:#7d3c98'}, gPlot);

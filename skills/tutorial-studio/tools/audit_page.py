@@ -148,10 +148,11 @@ def audit_page(repo: str, html_name: str):
             f"(never paste tutorial-base.css by hand)."
         )
 
-    # MATH-2: MathJax script or doubled LaTeX backslashes (e.g. \\frac, \\sum)
+    # MATH-2: MathJax script or doubled LaTeX backslashes (e.g. \\frac, \\sum) in rendered HTML (excluding <script>/<style>)
     if re.search(r"mathjax", raw, re.I):
         errors.append(f"MATH-2 {html_name}: page loads MathJax instead of site-math.js (KaTeX).")
-    dbl_tex = re.findall(r"\\\\(?:frac|sum|int|prod|sqrt|left|right|theta|pi|alpha|beta|gamma|lambda|sigma|mathbb|mathcal|text|htmlData|htmlClass)\b", raw)
+    html_no_scripts = re.sub(r"<(script|style)\b[^>]*>[\s\S]*?</\1>", "", raw, flags=re.I)
+    dbl_tex = re.findall(r"\\\\(?:frac|sum|int|prod|sqrt|left|right|theta|pi|alpha|beta|gamma|lambda|sigma|mathbb|mathcal|text|htmlData|htmlClass)\b", html_no_scripts)
     if dbl_tex:
         errors.append(f"MATH-2 {html_name}: {len(dbl_tex)} doubled-backslash LaTeX command(s) (e.g. {dbl_tex[:3]}) will render as literal text.")
 
@@ -180,6 +181,13 @@ def audit_page(repo: str, html_name: str):
     for det in body.find_all("details", class_="prereq"):
         if not det.has_attr("open"):
             warnings.append(f"PREREQ-1 {html_name}: <details class=\"prereq\"> is closed at rest; add open attribute.")
+
+    # DROP-1: Never ship an empty .eq-drop-body, .fig-drop-body, or .code-drop-body
+    for dcls, bsel in (("eq-drop", ".eq-drop-body"), ("fig-drop", ".fig-drop-body, .adc-drop-body, .lti-drop-body"), ("code-drop", ".code-drop-body")):
+        for d in body.find_all(class_=dcls):
+            b = d.select_one(bsel)
+            if not b or not b.get_text(strip=True):
+                errors.append(f"DROP-1 {html_name}: .{dcls} '{d.get('id') or '?'}' has an empty dropdown body — never ship a button that opens nothing.")
 
     # CODE-1 / CODE-2 / CODE-3 / CODE-4: data-cs existence, parity, bounds, and coverage
     for pi, pre in enumerate(body.find_all("pre", class_="cs"), 1):

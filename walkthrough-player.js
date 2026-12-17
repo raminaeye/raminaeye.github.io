@@ -172,13 +172,15 @@
     '.eq-drop.eq-open .eq-drop-head::before{content:"\\25be  "}' +
     '.eq-drop-body{display:none;font-size:.92em;margin-top:.35rem}' +
     '.eq-drop.eq-open .eq-drop-body{display:block}' +
+    '.eq-drop.eq-open .eq-drop-body:not(:has(.eq-why-part.eq-active)) .eq-why-part{display:block}' +
     '.eq-drop:has(.eq-drop-body:empty) .eq-drop-head{display:none}' +
     '.fig-drop{margin:.4rem 0 0;border-top:1px solid #e2e8f0;padding-top:.35rem;text-align:left}' +
     '.fig-drop-head{display:block;width:100%;background:none;border:0;padding:.2rem .1rem;cursor:pointer;font:inherit;font-size:.88rem;font-weight:500;color:#475569;text-align:left}' +
     '.fig-drop-head::before{content:"\\25b8  "}' +
     '.fig-drop.fig-open .fig-drop-head::before{content:"\\25be  "}' +
     '.fig-drop-body{display:none;font-size:.88rem;color:#334155;margin-top:.3rem;line-height:1.55}' +
-    '.fig-drop.fig-open .fig-drop-body{display:block}' +
+    '.fig-drop.fig-open .fig-drop-body,.fig-drop.fig-open .adc-drop-body,.fig-drop.fig-open .lti-drop-body{display:block}' +
+    '.fig-drop:has(.fig-drop-body:empty) .fig-drop-head,.code-drop:has(.code-drop-body:empty) .code-drop-head{display:none}' +
     '.code-drop{margin:-.25rem 0 1rem;border:1px solid #e2e8f0;border-radius:8px;padding:.35rem .65rem;background:#f8fafc}' +
     '.code-drop-head{display:flex;align-items:center;justify-content:space-between;width:100%;background:none;border:0;padding:.15rem 0;cursor:pointer;font:inherit;font-size:.86rem;font-weight:600;color:#334155;text-align:left}' +
     '.code-drop-head::after{content:"\\25BE";font-size:.85em;color:#64748b;transition:transform .15s ease}' +
@@ -4199,7 +4201,7 @@
         if (!next || /\s|<\/?(?:p|div|br|span)\b/i.test(html.slice(i + 1, i + 10))) {
           var rest = html.slice(i + 1).trim();
           var restPlain = rest.replace(/<[^>]+>/g, '').trim();
-          if (restPlain.length >= 20) {
+          if (restPlain.length >= 35) {
             return [html.slice(0, i + 1).trim(), rest];
           }
         }
@@ -4262,6 +4264,29 @@
       drop.appendChild(btn);
       drop.appendChild(body);
       cap.parentNode.insertBefore(drop, cap.nextSibling);
+    }
+    pruneEmptyDrops();
+  }
+
+  /* Guarantee zero dead/empty dropdown buttons anywhere on the page:
+     if an .eq-drop, .fig-drop, or .code-drop body has no text and no media,
+     hide its toggle button so readers never click a dropdown that opens nothing. */
+  function pruneEmptyDrops() {
+    var specs = [
+      ['.eq-drop', '.eq-drop-head', '.eq-drop-body'],
+      ['.fig-drop', '.fig-drop-head, .adc-drop-head, .lti-drop-head', '.fig-drop-body, .adc-drop-body, .lti-drop-body'],
+      ['.code-drop', '.code-drop-head', '.code-drop-body']
+    ];
+    for (var s = 0; s < specs.length; s++) {
+      var drops = document.querySelectorAll(specs[s][0]);
+      for (var i = 0; i < drops.length; i++) {
+        var d = drops[i];
+        var head = d.querySelector(specs[s][1]);
+        var body = d.querySelector(specs[s][2]);
+        if (!head) continue;
+        var hasContent = !!(body && ((body.textContent || '').trim().length > 0 || body.querySelector('img,svg,table,pre,canvas,video,audio')));
+        if (!hasContent) head.style.display = 'none';
+      }
     }
   }
 

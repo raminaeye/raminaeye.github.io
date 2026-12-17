@@ -176,7 +176,7 @@
     '.eq-drop-body{display:none;font-size:.92em;margin-top:.35rem}' +
     '.eq-drop.eq-open .eq-drop-body{display:block}' +
     '.eq-drop.eq-open .eq-drop-body:not(:has(.eq-why-part.eq-active,.eq-why.eq-active)) .eq-why-part,' +
-    '.eq-drop.eq-open .eq-drop-body:not(:has(.eq-why-part.eq-active,.eq-why.eq-active)) .eq-why{display:block!important}' +
+    '.eq-drop.eq-open .eq-drop-body:not(:has(.eq-why-part.eq-active,.eq-why.eq-active)) .eq-why{display:block!important;visibility:visible!important;opacity:1!important}' +
     '.eq-drop:has(.eq-drop-body:empty) .eq-drop-head{display:none}' +
     '.fig-drop{margin:.4rem 0 0;border-top:1px solid #e2e8f0;padding-top:.35rem;text-align:left}' +
     '.fig-drop-head{display:block;width:100%;background:none;border:0;padding:.2rem .1rem;cursor:pointer;font:inherit;font-size:.88rem;font-weight:500;color:#475569;text-align:left}' +

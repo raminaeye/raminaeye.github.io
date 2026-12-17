@@ -5,7 +5,9 @@
      theta with a bar at the theta being tried, and on step 3 the previous
      bar dimmed beside the current one. States S0..S3. */
   var svg = document.getElementById('emWalkSvg'); if (!svg) return;
-  var gData = SD.el('g', {}, svg), gPlot = SD.el('g', {}, svg);
+  function plate(svgEl, id, W, H2) { var defs = SD.el('defs', {}, svgEl), grad = SD.el('linearGradient', { id: id, x1: 0, y1: 0, x2: 0, y2: 1 }, defs); SD.el('stop', { offset: '0%', 'stop-color': '#ffffff' }, grad); SD.el('stop', { offset: '100%', 'stop-color': '#fbfcfd' }, grad); SD.el('rect', { x: 1, y: 1, width: 638, height: H2 - 2, rx: 14, style: 'fill:url(#' + id + ');stroke:#e2e8f0;stroke-width:1.2' }, svgEl); return SD.el('g', { transform: 'translate(20 20) scale(' + (600 / W) + ')' }, svgEl); }
+  var root = plate(svg, 'f2-plate', 300, 572);
+  var gData = SD.el('g', {}, root), gPlot = SD.el('g', {}, root);
   var X0 = 24, X1 = 290, PT = 136, PB = 244;
   function X(t){ return X0 + t * (X1 - X0); }
   function logL(t){ return 7 * Math.log(t) + 3 * Math.log(1 - t); }

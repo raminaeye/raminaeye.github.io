@@ -2,6 +2,8 @@
 (function(){
   /* T2: two coins EM, values computed exactly as toys/coins.py. */
   var svg = document.getElementById('emCoinSvg'); if (!svg) return;
+  function plate(svgEl, id, W, H2) { var defs = SD.el('defs', {}, svgEl), grad = SD.el('linearGradient', { id: id, x1: 0, y1: 0, x2: 0, y2: 1 }, defs); SD.el('stop', { offset: '0%', 'stop-color': '#ffffff' }, grad); SD.el('stop', { offset: '100%', 'stop-color': '#fbfcfd' }, grad); SD.el('rect', { x: 1, y: 1, width: 638, height: H2 - 2, rx: 14, style: 'fill:url(#' + id + ');stroke:#e2e8f0;stroke-width:1.2' }, svgEl); return SD.el('g', { transform: 'translate(20 20) scale(' + (600 / W) + ')' }, svgEl); }
+  var root = plate(svg, 'f2-plate', 300, 684);
   var H = [5, 9, 8, 4, 7], n = 10;
   function binom(k, p){ var c = 1; for (var j = 0; j < k; j++) c = c * (n - j) / (j + 1); return c * Math.pow(p, k) * Math.pow(1 - p, n - k); }
   var TA = [0.6], TB = [0.5], R = [], LL = [];
@@ -14,7 +16,7 @@
   }
   /* state s: 0..19. Even s = 2k: E step of round k+1 done with theta_k. Odd s = 2k+1: M step done, theta_{k+1}. */
   var S = 0, MAX = 19, timer = null, playing = false;
-  var gRows = SD.el('g', {}, svg), bars = [];
+  var gRows = SD.el('g', {}, root), bars = [];
   for (i = 0; i < 5; i++) {
     var y = 6 + i * 26;
     for (var k = 0; k < 10; k++) {
@@ -26,30 +28,30 @@
     var rp = SD.txt('', {x: 192, y: y + 15, 'text-anchor': 'end', style: 'font-size:13px;font-weight:700;fill:#1f618d'}, gRows);
     bars.push([ra, rb, rp]);
   }
-  SD.txt('dark circles are heads', {x: 2, y: 152, style: 'font-size:14px;fill:#2c3e50'}, svg);
-  SD.txt('A share', {x: 196, y: 152, style: 'font-size:14px;font-weight:700;fill:#1f618d'}, svg);
-  SD.txt('B', {x: 298, y: 152, 'text-anchor': 'end', style: 'font-size:14px;font-weight:700;fill:#a04000'}, svg);
+  SD.txt('dark circles are heads', {x: 2, y: 152, style: 'font-size:14px;fill:#2c3e50'}, root);
+  SD.txt('A share', {x: 196, y: 152, style: 'font-size:14px;font-weight:700;fill:#1f618d'}, root);
+  SD.txt('B', {x: 298, y: 152, 'text-anchor': 'end', style: 'font-size:14px;font-weight:700;fill:#a04000'}, root);
   /* bias line */
   var LY = 196, LX0 = 14, LX1 = 286;
   function LX(v){ return LX0 + v * (LX1 - LX0); }
-  SD.el('line', {x1: LX0, y1: LY, x2: LX1, y2: LY, style: 'stroke:#5d6d7e;stroke-width:1.5px'}, svg);
-  [0, 0.5, 1].forEach(function(v){ SD.el('line', {x1: LX(v), y1: LY - 4, x2: LX(v), y2: LY + 4, style: 'stroke:#5d6d7e;stroke-width:1.5px'}, svg); if (v !== 0.5) SD.txt(String(v), {x: LX(v), y: LY + 19, 'text-anchor': 'middle', style: 'font-size:14px'}, svg); });
-  SD.txt('chance of heads', {x: 150, y: LY + 19, 'text-anchor': 'middle', style: 'font-size:14px;fill:#5d6d7e'}, svg);
-  var trail = SD.el('g', {}, svg);
-  var dA = SD.el('circle', {cy: LY, r: 7, style: 'fill:#1f618d'}, svg), dB = SD.el('circle', {cy: LY, r: 7, style: 'fill:#a04000'}, svg);
-  var tA = SD.txt('', {y: LY - 12, 'text-anchor': 'start', style: 'font-size:14px;font-weight:700;fill:#1f618d'}, svg);
-  var tB = SD.txt('', {y: LY - 12, 'text-anchor': 'end', style: 'font-size:14px;font-weight:700;fill:#a04000'}, svg);
+  SD.el('line', {x1: LX0, y1: LY, x2: LX1, y2: LY, style: 'stroke:#5d6d7e;stroke-width:1.5px'}, root);
+  [0, 0.5, 1].forEach(function(v){ SD.el('line', {x1: LX(v), y1: LY - 4, x2: LX(v), y2: LY + 4, style: 'stroke:#5d6d7e;stroke-width:1.5px'}, root); if (v !== 0.5) SD.txt(String(v), {x: LX(v), y: LY + 19, 'text-anchor': 'middle', style: 'font-size:14px'}, root); });
+  SD.txt('chance of heads', {x: 150, y: LY + 19, 'text-anchor': 'middle', style: 'font-size:14px;fill:#5d6d7e'}, root);
+  var trail = SD.el('g', {}, root);
+  var dA = SD.el('circle', {cy: LY, r: 7, style: 'fill:#1f618d'}, root), dB = SD.el('circle', {cy: LY, r: 7, style: 'fill:#a04000'}, root);
+  var tA = SD.txt('', {y: LY - 12, 'text-anchor': 'start', style: 'font-size:14px;font-weight:700;fill:#1f618d'}, root);
+  var tB = SD.txt('', {y: LY - 12, 'text-anchor': 'end', style: 'font-size:14px;font-weight:700;fill:#a04000'}, root);
   /* log-likelihood line */
   var GY0 = 232, GY1 = 272, GX0 = 108, GX1 = 290;
-  SD.txt('log-likelihood', {x: 2, y: 256, style: 'font-size:14px;fill:#7d3c98'}, svg);
-  SD.el('line', {x1: GX0, y1: GY1, x2: GX1, y2: GY1, style: 'stroke:#d5dbdf;stroke-width:1px'}, svg);
-  var gl = SD.el('path', {style: 'fill:none;stroke:#7d3c98;stroke-width:2.5px'}, svg), glDot = SD.el('circle', {r: 4, style: 'fill:#7d3c98'}, svg);
+  SD.txt('log-likelihood', {x: 2, y: 256, style: 'font-size:14px;fill:#7d3c98'}, root);
+  SD.el('line', {x1: GX0, y1: GY1, x2: GX1, y2: GY1, style: 'stroke:#d5dbdf;stroke-width:1px'}, root);
+  var gl = SD.el('path', {style: 'fill:none;stroke:#7d3c98;stroke-width:2.5px'}, root), glDot = SD.el('circle', {r: 4, style: 'fill:#7d3c98'}, root);
   function GX(k){ return GX0 + k * (GX1 - GX0) / 10; }
   function GY(v){ return GY1 - (v - LL[0]) / (LL[10] - LL[0]) * (GY1 - GY0); }
-  SD.txt('-11.3', {x: GX0, y: GY1 + 15, style: 'font-size:13px;fill:#7d3c98'}, svg);
-  SD.txt('-9.8', {x: 262, y: GY0 - 6, 'text-anchor': 'middle', style: 'font-size:13px;fill:#7d3c98'}, svg);
-  var pips = []; for (k = 0; k < 10; k++) pips.push(SD.el('circle', {cx: 60 + k * 20, cy: 300, r: 6}, svg));
-  SD.txt('rounds 1 to 10', {x: 150, y: 318, 'text-anchor': 'middle', style: 'font-size:13px;fill:#5d6d7e'}, svg);
+  SD.txt('-11.3', {x: GX0, y: GY1 + 15, style: 'font-size:13px;fill:#7d3c98'}, root);
+  SD.txt('-9.8', {x: 262, y: GY0 - 6, 'text-anchor': 'middle', style: 'font-size:13px;fill:#7d3c98'}, root);
+  var pips = []; for (k = 0; k < 10; k++) pips.push(SD.el('circle', {cx: 60 + k * 20, cy: 300, r: 6}, root));
+  SD.txt('rounds 1 to 10', {x: 150, y: 318, 'text-anchor': 'middle', style: 'font-size:13px;fill:#5d6d7e'}, root);
   var card = document.getElementById('emEqL7'), lines = card.querySelectorAll('[data-eqline]');
   function draw(){
     var k = Math.floor(S / 2), mDone = S % 2 === 1, th = mDone ? k + 1 : k, r = R[k];

@@ -56,6 +56,9 @@
     var TICK = 1000;
     /* The strip: forty columns, four stacked segments each, built once. */
     var stripCols = [];
+    var kindGroups = ['r1tool-right-tags', 'r1tool-right-no-tags', 'r1tool-wrong-tags', 'r1tool-wrong-no-tags'].map(function (id) {
+      var grp = document.getElementById(id); if (!grp) { grp = document.createElementNS(SVGNS, 'g'); grp.setAttribute('id', id); strip.appendChild(grp); } return grp;
+    });
     for (var g = 0; g < 40; g++) {
       var col = [];
       for (var k = 0; k < 4; k++) {
@@ -63,16 +66,17 @@
         r.setAttribute('x', g * 8); r.setAttribute('width', 7);
         r.setAttribute('y', 120); r.setAttribute('height', 0);
         r.setAttribute('fill', STRONG[k]);
-        strip.appendChild(r);
+        kindGroups[k].appendChild(r);
         col.push(r);
       }
       stripCols.push(col);
     }
+    var gBase = document.getElementById('r1tool-baseline'); if (!gBase) { gBase = document.createElementNS(SVGNS, 'g'); gBase.setAttribute('id', 'r1tool-baseline'); strip.appendChild(gBase); }
     var base = document.createElementNS(SVGNS, 'line');
     base.setAttribute('x1', 0); base.setAttribute('y1', 119.5);
     base.setAttribute('x2', 320); base.setAttribute('y2', 119.5);
     base.setAttribute('stroke', '#7f8c8d'); base.setAttribute('stroke-width', 1);
-    strip.appendChild(base);
+    gBase.appendChild(base);
     function regen() {
       trace = runLive(seedIdx, fmt ? 1 : 0, acc ? 1 : 0);
       u = 0;

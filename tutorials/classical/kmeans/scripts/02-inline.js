@@ -249,18 +249,22 @@
         ctx.beginPath(); ctx.arc(X(pts[i][0]), Y(pts[i][1]), pr, 0, 2 * Math.PI); ctx.fill();
       }
       ctx.restore();
-      ctx.save();
-      ctx.globalAlpha = (beat === 'assign') ? 0.32 : 1;
+      /* Centers stay fully dark-ringed and on top in every state, rest and
+         assign included, so the main actors are always findable. The dark
+         outer ring matches the legend swatch; the inner ring keeps the
+         cluster color. */
       for (var c = 0; c < k; c++) {
         var cx = X(centers[c][0]), cy = Y(centers[c][1]);
         ctx.beginPath(); ctx.arc(cx, cy, Math.round(10 * SC), 0, 2 * Math.PI);
         ctx.fillStyle = '#ffffff'; ctx.fill();
+        ctx.lineWidth = Math.max(2.5, Math.round(3.5 * SC));
+        ctx.strokeStyle = '#2c3e50'; ctx.stroke();
+        ctx.beginPath(); ctx.arc(cx, cy, Math.max(3, Math.round(5.5 * SC)), 0, 2 * Math.PI);
         ctx.lineWidth = Math.max(2, Math.round(3 * SC));
         ctx.strokeStyle = PALETTE[c % PALETTE.length]; ctx.stroke();
         ctx.beginPath(); ctx.arc(cx, cy, Math.max(1.5, 2.5 * SC), 0, 2 * Math.PI);
         ctx.fillStyle = '#2c3e50'; ctx.fill();
       }
-      ctx.restore();
       ctx.font = FS + 'px sans-serif'; ctx.fillStyle = '#5d6d7e';
       ctx.textAlign = 'center';
       for (gx = -4; gx <= 4; gx += 2) ctx.fillText(String(gx).replace('-', '\u2212'), X(gx), H - padB + Math.round(18 * SC));

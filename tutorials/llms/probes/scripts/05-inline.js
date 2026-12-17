@@ -44,5 +44,6 @@
     $("dilStep").textContent = "Start: a short prompt.";
   });
   $("dilSlider").addEventListener("input", function () { if (playing) stop(); var r = render(); $("dilStep").textContent = "Context length " + r.t.toLocaleString() + " tokens."; });
+  var demo=document.getElementById('dilDemo'); if(demo) demo.wtStep=function(o){stop();var i=Math.max(0,Math.min(SWEEP.length-1,o|0));$("dilSlider").value=SWEEP[i];render();};
   render();
 })();

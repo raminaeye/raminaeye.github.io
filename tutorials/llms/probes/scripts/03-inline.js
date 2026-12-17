@@ -105,5 +105,6 @@
       stop(); setStage(4);
     });
   });
+  var demo=document.getElementById('probeDemoA'); if(demo) demo.wtStep=function(o){stop();setStage(Math.max(0,Math.min(4,o|0)));};
   drawBlocks(); setStage(4);
 })();

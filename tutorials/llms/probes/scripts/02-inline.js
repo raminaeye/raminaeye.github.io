@@ -120,5 +120,6 @@
   }
   prev.addEventListener('click', function () { if (step > 0) { step--; render(); } });
   next.addEventListener('click', function () { if (step < 3) { step++; render(); } });
+  var demo=document.getElementById('probeTrain'); if(demo) demo.wtStep=function(o){step=Math.max(0,Math.min(3,o|0));render();};
   render();
 })();

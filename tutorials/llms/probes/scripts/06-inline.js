@@ -99,5 +99,6 @@
       stop(); renderDoc(); setStage(0);
     });
   });
+  var demo=document.getElementById('probeDemoB'); if(demo) demo.wtStep=function(o){stop();setStage(Math.max(0,Math.min(3,o|0)));};
   renderDoc(); setStage(0);
 })();

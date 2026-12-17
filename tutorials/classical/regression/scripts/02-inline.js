@@ -192,12 +192,26 @@
 
       /* ---- Play: 12 ticks, 800ms each, live GD per tick ---- */
       var TICKS = 12, TICK_MS = 800, STATS_EVERY = 3, tickN = 0, lastStatsT = 0, endT = null;
-      function statsNow() { lastStatsT = performance.now(); updateStats(); }
+      function statsNow() { updateStats(); }
+      /* Every Play readout text holds at least 2000 ms, final included:
+         a stats change due sooner waits until 2100 ms after the last one. */
+      function playStats(final) {
+        var wait = 2100 - (performance.now() - lastStatsT);
+        if (wait <= 0) { if (final) playLabel(); statsNow(); return; }
+        if (endT) return;
+        endT = setTimeout(function () { endT = null; if (final) playLabel(); statsNow(); }, wait);
+      }
       function playLabel() { if (playBtn) playBtn.textContent = 'Play'; }
       /* deferLabel: the walk just finished; the button turns back to Play
          together with the final readout, not before it (P35). */
       function stop(deferLabel) {
         if (S && S.timer) { clearTimeout(S.timer); S.timer = null; }
+        if (deferLabel) {
+          /* walk finished: final readout and Play label wait out the hold */
+          if (S && !S.diverged) { refreshPreview(); draw(); }
+          playStats(true);
+          return;
+        }
         if (endT) { clearTimeout(endT); endT = null; }
         playLabel();
         if (S && !S.diverged) { refreshPreview(); draw(); }
@@ -213,8 +227,8 @@
         S.costs.push(S.diverged ? Infinity : cost()); S.steps.push(S.step + (S.diverged ? 1 : 0));
         draw();
         tickN++;
-        if (!ok || S.step >= S.iters) { if (!ok) statsNow(); stop(true); return; }
-        if ((tickN - 1) % STATS_EVERY === 0) statsNow();
+        if (!ok || S.step >= S.iters) { stop(true); return; }
+        if ((tickN - 1) % STATS_EVERY === 0) playStats();
         S.timer = setTimeout(tick, TICK_MS);
       }
 
@@ -527,6 +541,7 @@
         stats.innerHTML = h;
         if (window.siteMath) siteMath.typeset(stats);
         reserveFitStats();
+        lastStatsT = performance.now();
       }
 
       /* Scroll-stability (2026-10-09): the stats line is tallest at rest (the

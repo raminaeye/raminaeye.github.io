@@ -29,3 +29,29 @@ _Processed 2026-12-16 23:50 EST (2-agent audit of all 1,256 lines + 193-tutorial
 - **Expected behavior:** At every step, including step 1 where no line lights, the reader should see a clearly labeled dropdown for each equation line, or the settled single-card equivalent if Gemini rules this stepped card is an exception, and tapping it should open the matching explanation. The two explanations already in source are the pair-score and sigmoid chance explanation for line 1, and the loss pushes winner up and loser down explanation for line 2. Neither should be hidden behind a tiny unlabeled triangle.
 - **Sweep request with examples:** Do not fix only this screenshot. Render and tap every dropdown in stepped equation cards on phone width, starting with `reward-models` Figure 7 step 1, then the same stepped-card pattern wherever an `.eq-drop` contains more than one `.eq-line`, an empty `.eq-drop-head`, or a step state that hides all equation lines. Report exact page, figure, step, dropdown label, and whether the body opened with the matching line explanation. A static count of dropdown elements is not proof, because this one exists in source and still looks broken to Ramin.
 - **Collect only:** Kurama did not edit the tutorial, player, audit, or skills for this item. This entry is feedback for Gemini to fix and verify on the rendered site, including after reload at phone width.
+
+## New feedback 2026-12-16 23:57 EST, collect only for Gemini
+
+Ramin added this right after the broken dropdown screenshot on Reward Models Figure 7. His exact words and exact example were:
+
+> and all of this for the figure
+>
+> Figure 7. One ranking, 
+> 4
+> 4 replies, 
+> 6
+> 6 pairs, followed through the chance and the loss.
+> Figure 7 shows how a ranking becomes a trained scorer, 
+> 1
+> 1 step at a time.
+>
+> should become one thing we dont need to day twice for every figure just once like we do with the code
+
+The point is that the figure caption and the sentence that discusses the figure repeat the same setup. On Reward Models Figure 7, the caption already says one ranking, 4 replies, 6 pairs, followed through the chance and the loss. The next sentence then starts again with Figure 7 shows how a ranking becomes a trained scorer, 1 step at a time. Those should become one thing. Say it once for every figure, the same way code is handled once instead of being introduced twice.
+
+Please sweep this as a class, not only Reward Models Figure 7. For every figure, check the caption together with the first sentence or paragraph that discusses that figure. When both restate the same objects, counts, flow, or conclusion, merge them into one clear caption or one clear discussion block, whichever matches the settled figure dropdown pattern, and remove the duplicate restatement. Keep any genuinely new teaching that only appears in one of the two places. Do not lose the explanation of what the figure teaches, and do not leave a caption that only names parts while the prose repeats the same parts again.
+
+Done proof should name examples across multiple tutorials, with before and after text for each changed figure, and should show the rendered page at phone width so the caption and discussion read as one thing with no repeated setup. A grep count of captions is not proof. The reader should not have to read the same figure introduction twice.
+
+Collect only. Kurama did not edit the tutorial, figure system, audit, or skills for this item. This entry is feedback for Gemini to fix in the mechanism and sweep the class.
+

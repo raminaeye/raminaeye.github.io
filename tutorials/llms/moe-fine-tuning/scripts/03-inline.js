@@ -94,5 +94,7 @@ var FT = (function () {
       ('and the token passes trained layers at ' + lit + ' of its 24 steps.');
   }
   btns.forEach(function (bt) { bt.addEventListener('click', function () { cur = bt.getAttribute('data-g'); btns.forEach(function (o) { var on = o === bt; o.classList.toggle('active', on); o.setAttribute('aria-pressed', on ? 'true' : 'false'); }); draw(); }); });
+  var demo = document.getElementById('ftTool');
+  if (demo) demo.wtStep = function (ordinal) { var order = ['all', 'non', 'moe', 'att', 'ffn']; cur = order[Math.max(0, Math.min(4, ordinal | 0))]; btns.forEach(function (o) { var on = o.getAttribute('data-g') === cur; o.classList.toggle('active', on); o.setAttribute('aria-pressed', on ? 'true' : 'false'); }); draw(); };
   draw();
 })();

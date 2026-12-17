@@ -21,6 +21,7 @@
     }
     function render() {
       var h = HS[+slider.value];
+      slider.setAttribute('aria-valuetext', h + (h === 1 ? ' head' : ' heads'));
       var qkvn = 3 * D * D;
       var outn = D * D;
       for (var i = 0; i < 16; i++) {

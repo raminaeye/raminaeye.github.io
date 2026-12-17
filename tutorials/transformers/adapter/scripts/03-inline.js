@@ -18,6 +18,7 @@
         bar.setAttribute('height', h);
         bar.setAttribute('y', 95 - h / 2);
         statsEl.textContent = verdicts[i];
+        slider.setAttribute('aria-valuetext', 'width ' + widths[i]);
       }
       slider.addEventListener('input', update);
       /* walkthrough stages: narrowest stop, widest stop, default middle stop */

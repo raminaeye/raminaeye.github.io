@@ -79,7 +79,7 @@
       lab.innerHTML = '<var>\\(N\\)</var> blocks';
       if (window.siteMath) siteMath.typeset(lab);
       stat.textContent = 'Post-LN\'s top gradient is larger than Pre-LN\'s.';   /* sits right under the toy label */
-      range.setAttribute('aria-valuetext', 'Post-LN\u2019s top gradient is larger than Pre-LN\u2019s in the toy');
+      range.setAttribute('aria-valuetext', N + ' blocks');
       btns.forEach(function (bt) {
         var on = +bt.getAttribute('data-n') === N;
         bt.classList.toggle('active', on); bt.setAttribute('aria-pressed', on ? 'true' : 'false');

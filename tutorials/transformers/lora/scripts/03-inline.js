@@ -329,6 +329,7 @@
       var revealed = true;
 
       function stopPlay() {
+        statsEl.setAttribute('aria-live', 'polite');
         if (playTimer) { clearTimeout(playTimer); playTimer = null; }
         playBtn.textContent = 'Play';
         playBtn.classList.remove('playing');
@@ -340,6 +341,7 @@
           revealed = true; slider.value = 6; update(); return;
         }
         /* Always start the sweep from the lowest rank. */
+        statsEl.setAttribute('aria-live', 'off');
         revealed = true;
         slider.value = 0;
         update();
@@ -378,6 +380,7 @@
         if (i > 6) i = 6;
         var r = ranks[i];
         if (rankValueEl) rankValueEl.textContent = String(r);
+        slider.setAttribute('aria-valuetext', 'rank ' + r);
         var X = geom.X, Y = geom.Y;
         dyn.selLine.setAttribute('x1', X(i));
         dyn.selLine.setAttribute('x2', X(i));

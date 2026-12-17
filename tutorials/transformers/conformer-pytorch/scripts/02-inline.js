@@ -76,6 +76,7 @@
         document.getElementById('streamStep').disabled = (t >= NFR - 1);
       }
       function stopPlay(hideMs) {
+        statsEl.setAttribute('aria-live', 'polite');
         playing = false;
         if (timer) { clearTimeout(timer); timer = null; }
         playBtn.textContent = 'Play';
@@ -94,6 +95,7 @@
       playBtn.addEventListener('click', function () {
         if (playing) { stopPlay(2000); return; }
         playing = true; playBtn.textContent = 'Stop';
+        statsEl.setAttribute('aria-live', 'off');
         showHowto();
         if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) { stopPlay(); t = NFR - 1; render(); return; }
         t = -1; render();

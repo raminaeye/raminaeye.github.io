@@ -25,8 +25,8 @@
   setArrow(aq, q); var pq = P(q);
   var ql = tx('query q', {x: pq.x - 14, y: pq.y + 6, 'text-anchor': 'end', style: 'font-size:16px;font-weight:600;fill:#1f618d'});
   var kl = tx('', {'text-anchor': 'middle', style: 'font-size:16px;font-weight:600;fill:#a04000;paint-order:stroke;stroke:#fbfcfd;stroke-width:4px'});
-  var sq = el('rect', {width: 18, height: 18, rx: 2, tabindex: 0, role: 'slider', 'aria-label': 'Stretch the key. Arrow keys change its length', style: 'fill:#fff;stroke:#a04000;stroke-width:2.5px;pointer-events:none'});
-  var tip = el('circle', {r: 11, tabindex: 0, role: 'slider', 'aria-label': 'Turn the key. Arrow keys change its angle', style: 'fill:#a04000;fill-opacity:.25;stroke:#a04000;stroke-width:2.5px;pointer-events:none'});
+  var sq = el('rect', {width: 18, height: 18, rx: 2, tabindex: 0, role: 'slider', 'aria-label': 'Stretch the key. Arrow keys change its length, Home and End jump to its ends', style: 'fill:#fff;stroke:#a04000;stroke-width:2.5px;pointer-events:none'});
+  var tip = el('circle', {r: 11, tabindex: 0, role: 'slider', 'aria-label': 'Turn the key. Arrow keys change its angle, Home and End jump to its ends', style: 'fill:#a04000;fill-opacity:.25;stroke:#a04000;stroke-width:2.5px;pointer-events:none'});
   /* transparent touch targets, about 45 px across at 360 px; the grip's is drawn last so it is on top */
   var tipHit = el('circle', {r: HIT, 'class': 'hitc', 'aria-hidden': 'true', style: 'fill:#a04000;fill-opacity:0;pointer-events:all;cursor:grab'});
   var sqHit = el('circle', {r: HIT, 'class': 'hitc', 'aria-hidden': 'true', style: 'fill:#a04000;fill-opacity:0;pointer-events:all;cursor:grab'});
@@ -79,17 +79,18 @@
     var n = d <= 0 ? {x: u.y, y: -u.x} : {x: -u.y, y: u.x};
     kl.textContent = 'key';
     placeKey(pk, pg, u, n, L);
+    /* d is normalised to -pi..pi above, so the arc is always the short way between the arrows and theta, its size, is at most 180 degrees */
     var r = 58, x0 = O.x + r * Math.cos(aQ), y0 = O.y - r * Math.sin(aQ), x1 = O.x + r * Math.cos(aK), y1 = O.y - r * Math.sin(aK);
-    arc.setAttribute('d', 'M ' + x0 + ' ' + y0 + ' A ' + r + ' ' + r + ' 0 0 ' + (d > 0 ? 0 : 1) + ' ' + x1 + ' ' + y1);
+    arc.setAttribute('d', 'M ' + x0 + ' ' + y0 + ' A ' + r + ' ' + r + ' 0 ' + (Math.abs(d) > Math.PI ? 1 : 0) + ' ' + (d > 0 ? 0 : 1) + ' ' + x1 + ' ' + y1);
     var am = aQ + d / 2; th.setAttribute('x', O.x + 44 * Math.cos(am)); th.setAttribute('y', O.y - 44 * Math.sin(am) + 5);
     th.style.display = Math.abs(d) < Math.PI / 9 ? 'none' : '';
     var s = q.x * k.x + q.y * k.y, c = s / (len(q) * L);
     setBar(bS, s / SMAX, s.toFixed(2).replace('-', '\u2212')); setBar(bC, c, c.toFixed(2).replace('-', '\u2212'));
     tip.setAttribute('aria-valuemin', '-180'); tip.setAttribute('aria-valuemax', '180'); tip.setAttribute('aria-valuenow', String(Math.round(Math.atan2(k.y, k.x) * 180 / Math.PI)));
-    tip.setAttribute('aria-valuetext', 'angle ' + Math.round(Math.atan2(k.y, k.x) * 180 / Math.PI) + ' degrees, from -180 to 180');
+    tip.setAttribute('aria-valuetext', 'key direction ' + Math.round(Math.atan2(k.y, k.x) * 180 / Math.PI) + ' degrees, from -180 to 180; angle between query and key ' + Math.round(Math.abs(d) * 180 / Math.PI) + ' degrees');
     sq.setAttribute('aria-valuemin', '1'); sq.setAttribute('aria-valuemax', '2'); sq.setAttribute('aria-valuenow', L.toFixed(1));
     sq.setAttribute('aria-valuetext', 'key length ' + L.toFixed(1) + ', from 1 to 2');
-    out.textContent = 'Key length ' + L.toFixed(2) + ' at ' + Math.round(Math.atan2(k.y, k.x) * 180 / Math.PI) + ' degrees. Score ' + s.toFixed(2).replace('-', '\u2212') + ', cosine ' + c.toFixed(2).replace('-', '\u2212') + '.';
+    out.textContent = 'Key length ' + L.toFixed(2) + '. Angle \u03b8 between query and key ' + Math.round(Math.abs(d) * 180 / Math.PI) + ' degrees. Score ' + s.toFixed(2).replace('-', '\u2212') + ', cosine ' + c.toFixed(2).replace('-', '\u2212') + '.';
   }
   function withLen(c){ var L = len(k); c = Math.max(KMIN, Math.min(KMAX, c)); return {x: k.x / L * c, y: k.y / L * c}; }
   function toV(ev){ var pt = svg.createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY; var m = svg.getScreenCTM(); if (!m) return null; var p = pt.matrixTransform(m.inverse()); return {x: (p.x - O.x) / S, y: (O.y - p.y) / S}; }
@@ -104,8 +105,8 @@
   function end(){ mode = null; }
   tipHit.addEventListener('pointerdown', start('tip')); sqHit.addEventListener('pointerdown', start('sq'));
   [tipHit, sqHit].forEach(function(h){ h.addEventListener('pointermove', move); h.addEventListener('pointerup', end); h.addEventListener('pointercancel', end); });
-  tip.addEventListener('keydown', function(ev){ var s = ev.key === 'ArrowLeft' || ev.key === 'ArrowUp' ? 1 : (ev.key === 'ArrowRight' || ev.key === 'ArrowDown' ? -1 : 0); if (!s) return; ev.preventDefault(); var L = len(k), a = Math.atan2(k.y, k.x) + s * Math.PI / 36; k = {x: L * Math.cos(a), y: L * Math.sin(a)}; moved = true; draw(); });
-  sq.addEventListener('keydown', function(ev){ var s = ev.key === 'ArrowRight' || ev.key === 'ArrowUp' ? 1 : (ev.key === 'ArrowLeft' || ev.key === 'ArrowDown' ? -1 : 0); if (!s) return; ev.preventDefault(); k = withLen(len(k) + s * 0.1); moved = true; draw(); });
+  tip.addEventListener('keydown', function(ev){ var L = len(k), a = Math.atan2(k.y, k.x); if (ev.key === 'ArrowRight' || ev.key === 'ArrowUp') a += Math.PI / 36; else if (ev.key === 'ArrowLeft' || ev.key === 'ArrowDown') a -= Math.PI / 36; else if (ev.key === 'Home') a = -Math.PI; else if (ev.key === 'End') a = Math.PI; else return; ev.preventDefault(); k = {x: L * Math.cos(a), y: L * Math.sin(a)}; moved = true; draw(); });
+  sq.addEventListener('keydown', function(ev){ if (ev.key === 'Home') k = withLen(KMIN); else if (ev.key === 'End') k = withLen(KMAX); else { var s = ev.key === 'ArrowRight' || ev.key === 'ArrowUp' ? 1 : (ev.key === 'ArrowLeft' || ev.key === 'ArrowDown' ? -1 : 0); if (!s) return; k = withLen(len(k) + s * 0.1); } ev.preventDefault(); moved = true; draw(); });
   var resetBtn = document.getElementById('laQkReset');
   if (resetBtn) resetBtn.addEventListener('click', function(){ k = {x: 1, y: 0}; moved = false; draw(); });
   draw();
@@ -154,8 +155,8 @@
   var lab = [el('text', {'text-anchor': 'middle', style: 'font-size:16px;font-weight:600;fill:' + BLUE + ';paint-order:stroke;stroke:#fbfcfd;stroke-width:4px;stroke-linejoin:round'}, top),
              el('text', {'text-anchor': 'middle', style: 'font-size:16px;font-weight:600;fill:' + ORANGE + ';paint-order:stroke;stroke:#fbfcfd;stroke-width:4px;stroke-linejoin:round'}, top)];
   /* tip rings (focusable, arrow keys move them) and, on top, transparent touch circles */
-  var ring = [el('circle', {r: 9, tabindex: 0, role: 'slider', 'aria-label': 'Column 1 tip, w11 and w21. Arrow keys move it', style: 'fill:' + BLUE + ';fill-opacity:.25;stroke:' + BLUE + ';stroke-width:2.5px;pointer-events:none'}),
-              el('circle', {r: 9, tabindex: 0, role: 'slider', 'aria-label': 'Column 2 tip, w12 and w22. Arrow keys move it', style: 'fill:' + ORANGE + ';fill-opacity:.25;stroke:' + ORANGE + ';stroke-width:2.5px;pointer-events:none'})];
+  var ring = [el('circle', {r: 9, tabindex: 0, role: 'slider', 'aria-label': 'Column 1 tip, w11 and w21. Arrow keys move it, Home and End jump it across to its ends', style: 'fill:' + BLUE + ';fill-opacity:.25;stroke:' + BLUE + ';stroke-width:2.5px;pointer-events:none'}),
+              el('circle', {r: 9, tabindex: 0, role: 'slider', 'aria-label': 'Column 2 tip, w12 and w22. Arrow keys move it, Home and End jump it across to its ends', style: 'fill:' + ORANGE + ';fill-opacity:.25;stroke:' + ORANGE + ';stroke-width:2.5px;pointer-events:none'})];
   var hit = [el('circle', {r: HIT, 'class': 'hitc', 'aria-hidden': 'true', style: 'fill:#000;fill-opacity:0;pointer-events:all;cursor:grab'}), el('circle', {r: HIT, 'class': 'hitc', 'aria-hidden': 'true', style: 'fill:#000;fill-opacity:0;pointer-events:all;cursor:grab'})];
   /* a touch that starts on a tip never scrolls the page; anywhere else on the plot the page scrolls (pan-y) */
   hit.forEach(function(h){ h.addEventListener('touchstart', function(ev){ ev.preventDefault(); }, {passive: false}); });
@@ -263,10 +264,10 @@
     var exact = [c1[0], c1[1], c2[0], c2[1]].every(onGrid), D = flat ? 0 : det;
     function fd(x){ return exact ? trim(x, 4) : (Math.abs(x) < 0.1 ? trim(x, 3) : trim(x, 2)); }
     areaT.textContent = 'determinant ' + fd(D); areaT.style.fill = cc;
-    ring[0].setAttribute('aria-valuemin', '-4'); ring[0].setAttribute('aria-valuemax', '4'); ring[0].setAttribute('aria-valuenow', trim(c1[0], 2));
-    ring[0].setAttribute('aria-valuetext', 'column 1 at ' + trim(c1[0], 2) + ', ' + trim(c1[1], 2) + ', each coordinate from -4 to 4');
-    ring[1].setAttribute('aria-valuemin', '-4'); ring[1].setAttribute('aria-valuemax', '4'); ring[1].setAttribute('aria-valuenow', trim(c2[0], 2));
-    ring[1].setAttribute('aria-valuetext', 'column 2 at ' + trim(c2[0], 2) + ', ' + trim(c2[1], 2) + ', each coordinate from -4 to 4');
+    ring[0].setAttribute('aria-valuemin', '-4.04'); ring[0].setAttribute('aria-valuemax', '4.04'); ring[0].setAttribute('aria-valuenow', (c1[0] + c1[1] / 100).toFixed(4));
+    ring[0].setAttribute('aria-valuetext', 'column 1 at x ' + trim(c1[0], 2) + ', y ' + trim(c1[1], 2) + ', each coordinate from -4 to 4');
+    ring[1].setAttribute('aria-valuemin', '-4.04'); ring[1].setAttribute('aria-valuemax', '4.04'); ring[1].setAttribute('aria-valuenow', (c2[0] + c2[1] / 100).toFixed(4));
+    ring[1].setAttribute('aria-valuetext', 'column 2 at x ' + trim(c2[0], 2) + ', y ' + trim(c2[1], 2) + ', each coordinate from -4 to 4');
     stateT.textContent = flat ? 'no inverse' : (flip ? 'mirrored' : ''); stateT.style.fill = flip ? RED : '#2c3e50';
     var isP = function(k){ return same(col, PRE[k]); }, msg;
     if (flat && lc1 < 1e-9 && lc2 < 1e-9) msg = 'The plane lands on one point, so no inverse can undo it.';
@@ -276,7 +277,7 @@
     else if (Math.abs(det) > 1) msg = 'Every area grows by the same factor, the size of the determinant' + (flip ? ', and the plane is mirrored.' : '.');
     else if (Math.abs(det) < 1) msg = 'Every area shrinks by the same factor, the size of the determinant' + (flip ? ', and the plane is mirrored.' : '.');
     else msg = 'Every area keeps the same size' + (flip ? ', and the plane is mirrored.' : '.');
-    out.textContent = msg;
+    out.textContent = 'Determinant ' + fd(D) + '. ' + msg;
     Array.prototype.forEach.call(btns, function(x){ var on = isP(x.getAttribute('data-m')); x.classList.toggle('on', on); x.setAttribute('aria-pressed', on ? 'true' : 'false'); });
   }
   /* a tip may go where it and the far corner c1 + c2 both stay in the box x -XMAX..XMAX, y YMIN..YMAX, so the whole cell is always on the panel;
@@ -301,9 +302,13 @@
   hit.forEach(function(h){ h.addEventListener('pointerdown', down); h.addEventListener('pointermove', move); h.addEventListener('pointerup', up); h.addEventListener('pointercancel', up); });
   ring.forEach(function(rg, j){ rg.addEventListener('keydown', function(ev){
     var dx = ev.key === 'ArrowRight' ? 1 : (ev.key === 'ArrowLeft' ? -1 : 0), dy = ev.key === 'ArrowUp' ? 1 : (ev.key === 'ArrowDown' ? -1 : 0);
-    if (!dx && !dy) return; ev.preventDefault();
-    /* only the axis the key moves is snapped, so an off-grid start keeps its other coordinate */
-    col[j] = put(j, dx ? col[j][0] + dx * SNAP : null, dy ? col[j][1] + dy * SNAP : null); moved = true; draw(); }); });
+    if (!dx && !dy && ev.key !== 'Home' && ev.key !== 'End') return; ev.preventDefault();
+    /* only the axis the key moves is snapped, so an off-grid start keeps its other coordinate;
+       Home and End jump across to the x ends the other column allows, keeping y */
+    if (ev.key === 'Home') col[j] = put(j, -XMAX, null);
+    else if (ev.key === 'End') col[j] = put(j, XMAX, null);
+    else col[j] = put(j, dx ? col[j][0] + dx * SNAP : null, dy ? col[j][1] + dy * SNAP : null);
+    moved = true; draw(); }); });
   var btns = demo.querySelectorAll('.seg button');
   var matReset = document.getElementById('laMatReset');
   if (matReset) matReset.addEventListener('click', function(){ var m = PRE.gamma; col = [m[0].slice(), m[1].slice()]; draw(); });

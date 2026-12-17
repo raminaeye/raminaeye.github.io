@@ -11,13 +11,14 @@ n = torch.randint(MIN_FRAMES, MAX_FRAMES + 1, (BATCH,))
 T = int(n.max())
 x = torch.randn(BATCH, T, 256)
 out, n_out = enc(x, n)</code></pre>
-<ol class="cs-notes">
+<div class="code-drop"><button type="button" class="code-drop-head" aria-expanded="false">Code notes</button><div class="code-drop-body"><ol class="cs-notes">
 <li><span class="cs-n">1</span>torchaudio's Conformer at Conformer (M) settings: width 256, 4 heads, 16 layers, and the depthwise kernel.</li>
 <li><span class="cs-n">2</span>A padded batch of utterances with their true lengths.</li>
-</ol>
+</ol></div></div>
 <p>In a training loop the whole path runs every batch; a transducer loss (RNN-T, which also feeds the tokens already output back in, see <a href="ctc-loss.html#beyond-ctc">Beyond CTC</a>) can take the place of CTC.</p>
-<figure class="figure mtd-fig" id="fig-train-step"><!-- @include figures/02-fig-2.svg --><figcaption class="caption"><span class="fignum">Figure 2.</span> One training step; the band numbers match the train_step listing.</figcaption></figure>
-<p><a class="xref" href="#fig-train-step">Figure 2</a> shows one training step as four bands: the batch moves down the picture and the loop returns for the next batch. Band 1 subsamples the filterbank batch, band 2 runs the encoder and the head, band 3 scores the text with the CTC loss, and band 4 runs backward, the optimizer step, and the schedule step. Take one batch of utterances: it drops through all four bands and returns as the next batch, with the weights updated once along the way.</p>
+<figure class="figure mtd-fig" id="fig-train-step"><!-- @include figures/02-fig-2.svg --><figcaption class="caption"><span class="fignum">Figure 2.</span> One training step; the band numbers match the train_step listing.</figcaption><div class="fig-drop" id="fig-train-step-drop"><button type="button" class="fig-drop-head" aria-expanded="false">Notes</button><div class="fig-drop-body"><p><a class="xref" href="#fig-train-step">Figure 2</a> shows one training step as four bands: the batch moves down the picture and the loop returns for the next batch. Band 1 subsamples the filterbank batch, band 2 runs the encoder and the head, band 3 scores the text with the CTC loss, and band 4 runs backward, the optimizer step, and the schedule step. Take one batch of utterances: it drops through all four bands and returns as the next batch, with the weights updated once along the way.</p></div></div>
+</figure>
+
 <pre class="cs" data-cs="3-5,7-13,14-15,16-19"><code class="language-python">import torch.nn as nn
 
 # bands to model width, fewer frames
@@ -38,12 +39,12 @@ def train_step(fb, n, tgt, tn):
     opt.step()
     sched.step()
     return loss.item()</code></pre>
-<ol class="cs-notes">
+<div class="code-drop"><button type="button" class="code-drop-head" aria-expanded="false">Code notes</button><div class="code-drop-body"><ol class="cs-notes">
 <li><span class="cs-n">1</span>The one-layer front end of <a href="conformer.html#subsampling">Strided subsampling</a>, with stride 4, so four 10 ms frames become one 40 ms frame. <a href="https://espnet.github.io/espnet/">ESPnet</a>, an end-to-end speech processing toolkit, does the same job with its Conv2dSubsampling layer, which stacks stride-2 convolutions.</li>
 <li><span class="cs-n">2</span>Forward through the front end, the torchaudio encoder with each length divided by the stride, and the head's log-probabilities.</li>
 <li><span class="cs-n">3</span>CTC loss, which wants time first.</li>
 <li><span class="cs-n">4</span><code>zero_grad</code>, <code>backward</code>, <code>step</code>: one optimizer update, then one schedule tick per batch.</li>
-</ol>
+</ol></div></div>
 <p>The optimizer covers every trained module, the front end, the encoder and the head. <code>train_loader</code> is a DataLoader that yields filterbank batches padded to their longest utterance, with their lengths and padded targets.</p>
 <pre class="cs" data-cs="1-3,4-6,7-12,13-14"><code class="language-python">params = [*front.parameters(),
           *enc.parameters(),
@@ -59,12 +60,12 @@ lrs = torch.optim.lr_scheduler
 sched = lrs.LambdaLR(opt, warmup)
 for batch in train_loader:
     train_step(*batch)</code></pre>
-<ol class="cs-notes">
+<div class="code-drop"><button type="button" class="code-drop-head" aria-expanded="false">Code notes</button><div class="code-drop-body"><ol class="cs-notes">
 <li><span class="cs-n">1</span>Every trained module, the front end, encoder and CTC head.</li>
 <li><span class="cs-n">2</span><a href="adam.html">Adam</a> at a peak rate with betas near one.</li>
 <li><span class="cs-n">3</span>Warm-up first, then a decay with the inverse square root of the step (schedules in <a href="lr-schedules.html#warmup">Learning Rate Schedules</a>).</li>
 <li><span class="cs-n">4</span>Each batch is <code>(fb, n, tgt, tn)</code>, the filterbank frames, their lengths, the padded targets and their lengths; one training step per batch.</li>
-</ol>
+</ol></div></div>
 <ul>
 <li>Cost per step is one forward and one backward pass; attention grows with <var>\(T^{2}\)</var> and the other modules with <var>\(T\)</var>, so subsampling cuts the attention cost by the square of the subsampling factor.</li>
 <li>Training uses dropout on each module, Adam betas near one, a tiny epsilon guard and a warm-up then decay schedule.</li>

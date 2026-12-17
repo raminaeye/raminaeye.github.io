@@ -9,13 +9,13 @@
            [1.5,-0.7],[-1.6,0.2],[0.1,1.4],[-0.9,-1.2],[1.8,0.1],[0,-1.7]];
   var DOTS=PTS.map(function(_,i){ return E('w1d'+i); });
   var TH=56.87*Math.PI/180, U1=[Math.cos(TH),Math.sin(TH)], U2=[-Math.sin(TH),Math.cos(TH)];
-  var S1=Math.sqrt(1.9), S2=Math.sqrt(0.1), SC=42;
+  var S1=Math.sqrt(1.9), S2=Math.sqrt(0.1), SC=57; /* one unit is 57px, so the dashed circle of radius 57 is one standard spread and the ellipse semi-axes 78 and 18 are 1.38 and 0.32 units */
   function vt(p){ return [U1[0]*p[0]+U1[1]*p[1], U2[0]*p[0]+U2[1]*p[1]]; }
   function back(p){ return [p[0]*U1[0]+p[1]*U2[0], p[0]*U1[1]+p[1]*U2[1]]; }
   function stretch(p){ return [S1*p[0], S2*p[1]]; }
   var STEPS=[
     {c:[140,124], f:function(p){return p;}, ell:[57,57,0], axes:'none', lab:['z'],
-     out:'Step 1, round cloud, eigenvalues 1.90 and 0.10. Highlighted z = (1.20, 0.30), dots inside the cloud, not on a ring.',
+     out:'Step 1, round cloud, eigenvalues 1.90 and 0.10. Highlighted z = (1.20, 0.30). The dashed circle marks one standard spread, so dots outside it are ordinary sample points, not errors.',
      lines:[0], terms:['w1Card-build-z-1']},
     {c:[140,124], f:vt, ell:[57,57,0], axes:'flat', lab:['vt'],
      out:'Step 2, turn only. V transpose turns z onto the eigen-directions, giving (0.91, -0.84). Still round, no length changed.',
@@ -30,7 +30,7 @@
      out:'Step 5, slide only. Add mean x bar = (0.95, 0.00), so x = (1.86, 0.90). White centre dot is the mean.',
      lines:[0], terms:['w1Card-build-xbar-1','w1Card-build-x-1']},
     {c:[140,124], f:vt, ell:[57,57,0], axes:'none', lab:['w'],
-     out:'Step 6, whitening makes it round again. Subtract the mean, turn onto the eigen-directions, divide by 1.38 and 0.32. w = (0.91, -0.84). The cloud is round, turned from where it started, with spread one in every direction.',
+     out:'Step 6, whitening makes it round again. Subtract the mean, turn onto the eigen-directions, divide by 1.38 and 0.32. w = (0.91, -0.84). The cloud is round, turned from where it started, with spread one in every direction. The dashed circle marks that one standard spread, and dots outside it are ordinary.',
      lines:[1], terms:['w1Card-whiten-w-1','w1Card-whiten-lambda-inv-half-1','w1Card-whiten-vt-1']}
   ];
   var LAB={z:'w1LabZ', vt:'w1LabVT', v:'w1LabV', l1:'w1LabL1', l2:'w1LabL2', w:'w1LabW', x:'w1LabX'};
@@ -52,6 +52,9 @@
     var ci=E('w1Circle');
     ci.setAttribute('cx',st.c[0]); ci.setAttribute('cy',st.c[1]);
     ci.style.display=(step===1||step===6)?'':'none';
+    var cl=E('w1CircleLab');
+    cl.style.display=(step===1||step===6)?'':'none';
+    cl.setAttribute('x',st.c[0]); cl.setAttribute('y',st.c[1]+76);
     var a1=E('w1Ax1'), a2=E('w1Ax2');
     if(st.axes==='none'){ a1.style.display='none'; a2.style.display='none'; }
     else {

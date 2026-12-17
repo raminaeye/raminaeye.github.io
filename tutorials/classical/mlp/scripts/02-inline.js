@@ -111,7 +111,7 @@
        }
        ctx.stroke(); ctx.setLineDash([]);
        /* labels */
-       ctx.fillStyle = '#777'; ctx.textAlign = 'center';
+       ctx.fillStyle = '#4d5656'; ctx.textAlign = 'center';
        ctx.fillText('-2', xPix(-2), H - padB + Math.round(18 * SC));
        ctx.fillText('0', xPix(0), H - padB + Math.round(18 * SC));
        ctx.fillText('2', xPix(2), H - padB + Math.round(18 * SC));
@@ -131,7 +131,7 @@
        ctx.beginPath(); ctx.moveTo(padL, yPix(0)); ctx.lineTo(W - padR, yPix(0)); ctx.stroke();
        ctx.beginPath(); ctx.moveTo(xPix(0), padT); ctx.lineTo(xPix(0), H - padB); ctx.stroke();
        /* kink ticks */
-       ctx.fillStyle = '#e74c3c';
+       ctx.fillStyle = '#c0392b';
        fit.ts.forEach(function (t) {
          ctx.fillRect(xPix(t) - Math.round(1 * SC), H - padB - Math.round(7 * SC), Math.round(2 * SC), Math.round(7 * SC));
        });
@@ -156,7 +156,7 @@
        }
        ctx.stroke();
        /* labels */
-       ctx.fillStyle = '#777'; ctx.textAlign = 'center';
+       ctx.fillStyle = '#4d5656'; ctx.textAlign = 'center';
        ctx.fillText('-2', xPix(-2), H - padB + Math.round(18 * SC));
        ctx.fillText('0', xPix(0), H - padB + Math.round(18 * SC));
        ctx.fillText('2', xPix(2), H - padB + Math.round(18 * SC));
@@ -179,7 +179,7 @@
        ctx.strokeStyle = '#7a6a00'; /* f(x), page-local */ ctx.lineWidth = Math.max(2.5, Math.round(3.5 * SC));
        ctx.beginPath(); ctx.moveTo(kx, ky + gap - FS * 0.35); ctx.lineTo(kx + kl, ky + gap - FS * 0.35); ctx.stroke();
        ctx.fillStyle = '#7a6a00'; ctx.fillText('hinge fit', kx + kl + Math.round(6 * SC), ky + gap);
-       ctx.fillStyle = '#e74c3c';
+       ctx.fillStyle = '#c0392b';
        ctx.fillRect(kx + kl / 2 - Math.round(1 * SC), ky + 2 * gap - Math.round(7 * SC), Math.round(2 * SC), Math.round(7 * SC));
        ctx.fillText('kinks', kx + kl + Math.round(6 * SC), ky + 2 * gap);
        return fit;

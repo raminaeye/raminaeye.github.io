@@ -193,7 +193,7 @@
        ctx.stroke();
        drawKey();
        ctx.font = FS + 'px sans-serif';
-       ctx.fillStyle = '#777'; ctx.textAlign = 'center';
+       ctx.fillStyle = '#4d5656'; ctx.textAlign = 'center';
        ctx.fillText('x1', (padL + W - padR) / 2, H - Math.round(6 * SC));
        ctx.save();
        ctx.translate(Math.round(12 * SC), (padT + H - padB) / 2);
@@ -241,7 +241,7 @@
          ctx.stroke();
        }
        ctx.font = FS + 'px sans-serif';
-       ctx.fillStyle = '#777'; ctx.textAlign = 'center';
+       ctx.fillStyle = '#4d5656'; ctx.textAlign = 'center';
        ctx.fillText('x1', (padL + W - padR) / 2, H - Math.round(6 * SC));
        ctx.save();
        ctx.translate(Math.round(12 * SC), (padT + H - padB) / 2);

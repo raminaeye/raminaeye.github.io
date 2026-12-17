@@ -42,7 +42,7 @@
       for (var a = 0; a < CELLS; a++) for (var b = 0; b < CELLS; b++) {
         var s = 0; for (k = 0; k < B; k++) s += f.grid[k][a * CELLS + b];
         var p = s / B, al = Math.abs(p - 0.5) * 2;
-        ctx.fillStyle = p > 0.5 ? 'rgba(31,95,153,' + (0.05 + 0.25 * al).toFixed(3) + ')' : 'rgba(211,84,0,' + (0.05 + 0.25 * al).toFixed(3) + ')';
+        ctx.fillStyle = p > 0.5 ? 'rgba(31,95,153,' + (0.16 + 0.46 * al).toFixed(3) + ')' : 'rgba(160,64,0,' + (0.16 + 0.46 * al).toFixed(3) + ')';
         ctx.fillRect(F.x0 + a * cw, F.y0 + b * ch, cw + 0.6, ch + 0.6);
       }
     }

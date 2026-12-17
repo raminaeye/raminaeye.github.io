@@ -80,7 +80,7 @@ var TL = (function () {
     return X.length ? ok / X.length : 0;
   }
   /* Drawing. Plot area in canvas pixels; data live in [0,1] x [0,1]. */
-  var C1 = '#1f5f99', C0 = '#d35400';
+  var C1 = '#1f5f99', C0 = '#a04000';
   function frame(ctx, W, H, pad) { var k = K(ctx); return { x0: pad.l * k, x1: W - pad.r, y0: pad.t, y1: H - pad.b * k }; }
   function px(F, v) { return F.x0 + v * (F.x1 - F.x0); }
   function py(F, v) { return F.y1 - v * (F.y1 - F.y0); }
@@ -91,7 +91,7 @@ var TL = (function () {
       if (gray) { ctx.fillStyle = '#eef1f4'; }
       else {
         var p = pFn(x), a = Math.abs(p - 0.5) * 2;
-        ctx.fillStyle = p >= 0.5 ? 'rgba(31,95,153,' + (0.06 + 0.22 * a).toFixed(3) + ')' : 'rgba(211,84,0,' + (0.06 + 0.22 * a).toFixed(3) + ')';
+        ctx.fillStyle = p >= 0.5 ? 'rgba(31,95,153,' + (0.16 + 0.46 * a).toFixed(3) + ')' : 'rgba(160,64,0,' + (0.16 + 0.46 * a).toFixed(3) + ')';
       }
       ctx.fillRect(F.x0 + i * w, F.y0 + j * h, w + 0.6, h + 0.6);
     }

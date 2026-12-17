@@ -54,7 +54,7 @@
       for (var k = 0; k <= 300; k++) { var x = k / 300, Y = sy(GBT.pred(T[tk], [x])); if (k) ctx.lineTo(px(x), Y); else ctx.moveTo(px(x), Y); }
       ctx.stroke();
       txt(ctx, step === 6 ? 'latest tree, now tiny' : 'small tree on the sticks', S.x0, S.y0 - 8, { c: '#196f3d', w: 700, s: 15 });
-    } else txt(ctx, 'no tree yet', S.x0, S.y0 - 8, { c: '#7f8c8d', s: 15 });
+    } else txt(ctx, 'no tree yet', S.x0, S.y0 - 8, { c: '#475569', s: 15 });
   }
   var OUT = [
     'The first guess is one constant for every window. On these 26 synthetic windows, 13 moving and 13 still, the mean label is 0.5, so moving windows are under-called and still ones over-called.',

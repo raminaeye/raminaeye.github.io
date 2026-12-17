@@ -29,8 +29,8 @@
     {c:[180,124], f:function(p){return back(stretch(vt(p)));}, ell:[78,18,-56.87], axes:'tilt', lab:['x','mean'],
      out:'Step 5, slide only. Add mean x bar = (0.95, 0.00), so x = (1.86, 0.90). White centre dot is the mean.',
      lines:[0], terms:['w1Card-build-xbar-1','w1Card-build-x-1']},
-    {c:[140,124], f:function(p){return p;}, ell:[57,57,0], axes:'none', lab:['w'],
-     out:'Step 6, whitening undoes it. Subtract mean, turn, divide by 1.38 and 0.32. w = (1.20, 0.30), round cloud centred at zero.',
+    {c:[140,124], f:vt, ell:[57,57,0], axes:'none', lab:['w'],
+     out:'Step 6, whitening makes it round again. Subtract the mean, turn onto the eigen-directions, divide by 1.38 and 0.32. w = (0.91, -0.84). The cloud is round, turned from where it started, with spread one in every direction.',
      lines:[1], terms:['w1Card-whiten-w-1','w1Card-whiten-lambda-inv-half-1','w1Card-whiten-vt-1']}
   ];
   var LAB={z:'w1LabZ', vt:'w1LabVT', v:'w1LabV', l1:'w1LabL1', l2:'w1LabL2', w:'w1LabW', x:'w1LabX'};

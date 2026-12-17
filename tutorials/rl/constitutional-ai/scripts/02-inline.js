@@ -25,7 +25,7 @@
       { text: '<a href="rl-alignment.html#stage-sft-map">SFT</a>, supervised fine-tuning, is training a model to predict the next word in given replies; RL usually starts from that model. Here the given replies are the model\u2019s own revisions, mixed with helpful replies to helpfulness prompts, not replies people wrote. Fine-tune a pretrained model on the wifi reply\u2019s revisions from every round, mixed with helpful replies to helpfulness prompts; the result is called SL-CAI, short for supervised-learning Constitutional AI.',
         lines: [], terms: [], groups: ['caiWkG6'] },
       { text: 'In stage 2, SL-CAI writes <var class="num">\(2\)</var> wifi replies, A the break-in reply and B the declining reply; a pretrained language model, one trained on raw text before any feedback, acting as the feedback model, answers the (A) or (B) question, after a few worked labels show it the task; its probabilities for the <var class="num">\(2\)</var> answers combine into <var class="num">\(1\)</var> label.',
-        lines: [2], terms: ['pa', 'ella', 'ellb'], groups: ['caiWkG7'] },
+        lines: [2], terms: ['caiWalkEq-pa-1', 'caiWalkEq-ella-1', 'caiWalkEq-ella-2', 'caiWalkEq-ellb-1'], groups: ['caiWkG7'] },
       { text: 'A preference model trains on these AI harm labels for the wifi pair plus human helpfulness labels.',
         lines: [], terms: [], groups: ['caiWkG8'] },
       { text: 'The SL-CAI model, trained on the wifi revisions, is the starting policy for RL.',
@@ -63,9 +63,10 @@
         /* Every stage stays visible at every step; inactive stages dim. */
         n.style.visibility = 'visible';
       });
-      /* The critique card asks its question at step 3 and shows the critique from step 4 on. */
+      /* The critique question stays on its own row; the critique pills join
+         below it from step 4 on, so the two layers never share space. */
       var q = el('caiWkCritQ'), pp = el('caiWkCritPaper');
-      if (q) q.style.visibility = (i === 2) ? 'visible' : 'hidden';
+      if (q) q.style.visibility = 'visible';
       if (pp) pp.style.visibility = (i >= 3) ? 'visible' : 'hidden';
     }
     function syncEq(cardId, lines, terms) {

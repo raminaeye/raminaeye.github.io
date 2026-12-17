@@ -8,10 +8,10 @@
      (2 layers deep); bottleneck with inner width C/4 about 1.06 (3 layers deep). Budget 25 to 100 C^2 per pixel.
      Layers on a log axis from 0.5 to 1,000. */
   var COLS = [
-    { cost: 25, lpb: 1, x: 90, col: '#7f8c8d' },
-    { cost: 9, lpb: 1, x: 176, col: '#1f618d' },
-    { cost: 0.25 + 0.375 + 9 * 0.375 * 0.5 + 0.0625 + 25 * 0.0625 * 0.125 + 0.125, lpb: 2, x: 262, col: '#117a65', inc: true },
-    { cost: 0.25 + 9 / 16 + 0.25, lpb: 3, x: 348, col: '#b35806' }];
+    { name: 'alexnet', cost: 25, lpb: 1, x: 90, col: '#7f8c8d' },
+    { name: 'vgg', cost: 9, lpb: 1, x: 176, col: '#1f618d' },
+    { cost: 0.25 + 0.375 + 9 * 0.375 * 0.5 + 0.0625 + 25 * 0.0625 * 0.125 + 0.125, lpb: 2, x: 262, col: '#117a65', inc: true, name: 'inception' },
+    { name: 'bottleneck', cost: 0.25 + 9 / 16 + 0.25, lpb: 3, x: 348, col: '#b35806' }];
   var TOP = 36, FLOOR = 256, LMIN = 0.5, LMAX = 1000, CW = 52;
   function y(layers) { return FLOOR - (Math.log(layers / LMIN) / Math.log(LMAX / LMIN)) * (FLOOR - TOP); }
   function layersAt(c, budget) { return Math.max(1, Math.floor(budget / c.cost + 1e-9)) * c.lpb; }
@@ -20,7 +20,7 @@
     var t = el('text', { x: 44, y: y(L) + 4, 'text-anchor': 'end', 'class': 'mtd-sub bt-tick' }, gG); t.textContent = String(L); });
   var sl = fig.querySelector('#btSlider'), rd = fig.querySelector('.bt-read');
   COLS.forEach(function (c) {
-    c.g = el('g', {}, gC);
+    c.g = el('g', { id: 'budgetFig-' + c.name }, gC);
     if (c.inc) { c.parts = [0, 1, 2, 3].map(function (b) { return el('rect', { x: c.x - CW / 2 + b * 13.5, width: 11, 'class': 'bt-col', style: 'fill:' + c.col }, c.g); }); }
     else c.parts = [el('rect', { x: c.x - CW / 2, width: CW, 'class': 'bt-col', style: 'fill:' + c.col }, c.g)];
     c.bd = el('g', {}, c.g); c.lab = el('text', { x: c.x, 'text-anchor': 'middle', 'class': 'mtd-sub', style: 'font-size:15px;font-weight:700' }, c.g);
@@ -45,5 +45,10 @@
     rd.textContent = READ[band] + ' Layers bought: 5x5 ' + COLS[0].layers + ', VGG ' + COLS[1].layers + ', Inception ' + COLS[2].layers + ', bottleneck ' + COLS[3].layers + '.';
   }
   sl.addEventListener('input', draw);
+  fig.wtStep = function (ordinal) {
+    var stages = [0, 47, 100];
+    sl.value = String(stages[Math.max(0, Math.min(stages.length - 1, ordinal | 0))]);
+    draw();
+  };
   draw();
 })();

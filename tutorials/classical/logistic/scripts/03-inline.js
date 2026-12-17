@@ -173,7 +173,7 @@
           g.appendChild(el('line', { x1: (lcx + R * Math.cos(ang)).toFixed(1), y1: (lcy + R * Math.sin(ang)).toFixed(1),
             x2: (pxS - Math.max(rr, 6) * Math.cos(ang)).toFixed(1), y2: (pyS - Math.max(rr, 6) * Math.sin(ang)).toFixed(1),
             stroke: INK, 'stroke-width': 1, 'stroke-dasharray': '2 3' }));
-          var cid = 'lrLens' + (A === LAY.phone ? 'P' : 'W');
+          var cid = 'f2-lens' + (A === LAY.phone ? 'P' : 'W');
           var defs = el('defs', {}), cp = el('clipPath', { id: cid });
           cp.appendChild(el('circle', { cx: lcx, cy: lcy, r: R }));
           defs.appendChild(cp); g.appendChild(defs);
@@ -299,8 +299,15 @@
       function render(k) {
         A = isPhone() ? LAY.phone : LAY.wide;
         curLay = A;
-        svg.setAttribute('viewBox', '0 0 ' + A.W + ' ' + A.H);
+        var H2 = Math.round(40 + A.H * 600 / A.W);
+        svg.setAttribute('viewBox', '0 0 640 ' + H2);
         while (svg.firstChild) svg.removeChild(svg.firstChild);
+        var defs = el('defs', {}), grad = el('linearGradient', { id: 'f2-plate', x1: 0, y1: 0, x2: 0, y2: 1 }, );
+        var st1 = el('stop', { offset: '0%', 'stop-color': '#ffffff' }); grad.appendChild(st1);
+        var st2 = el('stop', { offset: '100%', 'stop-color': '#fbfcfd' }); grad.appendChild(st2);
+        defs.appendChild(grad); svg.appendChild(defs);
+        svg.appendChild(el('rect', { x: 1, y: 1, width: 638, height: H2 - 2, rx: 14, style: 'fill:url(#f2-plate);stroke:#e2e8f0;stroke-width:1.2' }));
+        var root = el('g', { transform: 'translate(20 20) scale(' + (600 / A.W) + ')' });
         var gPost = el('g', {}), gSquash = el('g', {}), gScore = el('g', {});
         drawScatter(gPost, k);
         drawSigmoid(gSquash, k);
@@ -308,9 +315,10 @@
         gScore.classList.toggle('eq-dim', k !== 0);
         gSquash.classList.toggle('eq-dim', k !== 1 && k !== 2);
         gPost.classList.toggle('eq-dim', k !== 3);
-        svg.appendChild(gPost);
-        svg.appendChild(gSquash);
-        svg.appendChild(gScore);
+        root.appendChild(gPost);
+        root.appendChild(gSquash);
+        root.appendChild(gScore);
+        svg.appendChild(root);
         /* an outcome is plain text or a list of text and [tag, text] parts; built with DOM nodes, never HTML */
         out.textContent = '';
         [].concat(outcomes[k]).forEach(function (part) {

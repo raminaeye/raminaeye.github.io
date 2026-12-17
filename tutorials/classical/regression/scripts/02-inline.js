@@ -197,9 +197,9 @@
          a stats change due sooner waits until 2100 ms after the last one. */
       function playStats(final) {
         var wait = 2100 - (performance.now() - lastStatsT);
-        if (wait <= 0) { if (final) playLabel(); statsNow(); return; }
+        if (wait <= 0) { if (final) { playLabel(); if (stats) stats.setAttribute('aria-live', 'polite'); } statsNow(); return; }
         if (endT) return;
-        endT = setTimeout(function () { endT = null; if (final) playLabel(); statsNow(); }, wait);
+        endT = setTimeout(function () { endT = null; if (final) { playLabel(); if (stats) stats.setAttribute('aria-live', 'polite'); } statsNow(); }, wait);
       }
       function playLabel() { if (playBtn) playBtn.textContent = 'Play'; }
       /* deferLabel: the walk just finished; the button turns back to Play
@@ -214,6 +214,7 @@
         }
         if (endT) { clearTimeout(endT); endT = null; }
         playLabel();
+        if (stats) stats.setAttribute('aria-live', 'polite');
         if (S && !S.diverged) { refreshPreview(); draw(); }
         if (S) statsNow();
       }
@@ -578,6 +579,7 @@
             restart(); S.rmNote = true; finishWalk(); return;
           }
           playBtn.textContent = 'Pause';
+          if (stats) stats.setAttribute('aria-live', 'off');
           /* Round 8: a paused walk resumes without firing an immediate step:
              re-arm the 2250ms schedule so the next tick lands a full tick
              after the resume click. Fresh starts keep their immediate first

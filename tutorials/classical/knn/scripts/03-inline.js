@@ -99,10 +99,10 @@
        var d = img.data, i, lab;
        for (i = 0; i < G * G; i++) {
          lab = labels[i];
-         d[4 * i] = lab === 0 ? 30 : 235;
-         d[4 * i + 1] = lab === 0 ? 110 : 120;
-         d[4 * i + 2] = lab === 0 ? 180 : 18;
-         d[4 * i + 3] = 200;
+         d[4 * i] = lab === 0 ? 174 : 250;
+         d[4 * i + 1] = lab === 0 ? 214 : 219;
+         d[4 * i + 2] = lab === 0 ? 241 : 177;
+         d[4 * i + 3] = 255;
        }
        octx.putImageData(img, 0, 0);
      }
@@ -179,7 +179,7 @@
       var j, px, py, r = Math.max(2, Math.round((phone ? 2.6 : 4.5) * SC));
        for (j = 0; j < N; j++) {
          px = xPix(X[j][0]); py = yPix(X[j][1]);
-         ctx.fillStyle = Y[j] === 0 ? '#2a7fbf' : '#f08c1a';
+         ctx.fillStyle = Y[j] === 0 ? '#1a5276' : '#b03a00';
          ctx.beginPath(); ctx.arc(px, py, r, 0, 2 * Math.PI); ctx.fill();
          ctx.strokeStyle = '#ffffff';
          ctx.lineWidth = Math.max(1, Math.round(1.2 * SC));
@@ -203,7 +203,7 @@
          var nr = Math.max(4, Math.round((phone ? 4.5 : 6.5) * SC));
          for (n = 0; n < nb.length; n++) {
            j = nb[n][1];
-           ctx.fillStyle = Y[j] === 0 ? '#2a7fbf' : '#f08c1a';
+           ctx.fillStyle = Y[j] === 0 ? '#1a5276' : '#b03a00';
            ctx.beginPath();
            ctx.arc(xPix(X[j][0]), yPix(X[j][1]), nr, 0, 2 * Math.PI);
            ctx.fill();
@@ -218,7 +218,7 @@
        if (computed) {
          var qc0 = 0;
          for (n = 0; n < nb.length; n++) if (Y[nb[n][1]] === 0) qc0++;
-         qFill = (qc0 * 2 >= nb.length) ? '#2a7fbf' : '#f08c1a';
+         qFill = (qc0 * 2 >= nb.length) ? '#1a5276' : '#b03a00';
        }
        ctx.fillStyle = qFill; ctx.strokeStyle = '#2c3e50';
        ctx.lineWidth = Math.max(2, Math.round(2.5 * SC));
@@ -269,7 +269,7 @@
        var winner = c0 >= c1 ? 'blue' : 'orange';
        stats.innerHTML = curK + (curK === 1 ? ' voter, ' : ' voters, ') + c0 + ' blue and ' + c1 + ' orange, so the query votes <strong>' + winner + '</strong>';
        var kv = document.getElementById('kVal');
-       if (kv) kv.textContent = String(curK);
+       if (kv) kv.textContent = curK + (curK === 1 ? ' voter' : ' voters');
        slider.setAttribute('aria-valuetext', curK + (curK === 1 ? ' neighbor who votes, ' : ' neighbors who vote, ') + c0 + ' blue and ' + c1 + ' orange, ' + winner + ' wins');
        canvas.setAttribute('aria-label', 'Boundary plot for 400 synthetic points. The query diamond sits at feature 1 ' + qx.toFixed(2) + ' and feature 2 ' + qy.toFixed(2) + ', with ' + curK + (curK === 1 ? ' voter, ' : ' voters, ') + c0 + ' blue and ' + c1 + ' orange, so ' + winner + ' wins. Drag the diamond, click a spot, or focus here and use the arrow keys to move the query.');
        reserveKStats();
@@ -279,7 +279,11 @@
         nearest vote orange") wraps 1->2 lines at 390px while the rest
         text fits on one line, moving the page at the first Play tick. Reserve
         the tallest variant's height. Follows the r3scroll reserve pattern. */
+     var reserveW = 0;
      function reserveKStats() {
+       var w = stats.clientWidth || 0;
+       if (w && w === reserveW && stats.style.minHeight) return;
+       reserveW = w;
        var prev = stats.innerHTML, max = 0, i;
        var samples = [
          '25 voters, 22 blue and 3 orange, so the query votes <strong>orange</strong>'
@@ -294,17 +298,25 @@
 
      function refresh() { draw(); updateStats(); }
 
-     /* Play: sweep 6 values of k at 3000 ms each (about 18 s) so each
+     /* Play: sweep 6 values of k at 2000 ms each (about 12 s) so each
         verdict line holds long enough to read. */
      var PLAY_KS = [1, 3, 5, 9, 17, 25];   /* odd k: no tied votes with two classes */
-     var playTimer = null, playK = 1, playIdx = 0;
-     var PLAY_TICK = 3000;
-     function playStop() {
+     var playTimer = null, playK = 1, playIdx = 0, playing = false;
+     var PLAY_TICK = 2000;
+     function playStop(announceSettled) {
+       var wasPlaying = playing;
        if (playTimer) { clearTimeout(playTimer); playTimer = null; }
+       playing = false;
+       stats.setAttribute('aria-live', 'polite');
        playBtn.textContent = 'Play';
+       if (announceSettled && wasPlaying) {
+         var settled = stats.innerHTML;
+         stats.innerHTML = '';
+         setTimeout(function () { if (!playing) stats.innerHTML = settled; }, 60);
+       }
      }
      function playTick() {
-       if (playIdx >= PLAY_KS.length) { playStop(); return; }
+       if (playIdx >= PLAY_KS.length) { playStop(true); return; }
        playK = PLAY_KS[playIdx++];
        curK = playK;
        slider.value = String(playK);
@@ -320,7 +332,7 @@
        playStop(); playK = 1;
        var v = parseInt(slider.value, 10);
       var kv0 = document.getElementById('kVal');
-      if (kv0 && isFinite(v)) kv0.textContent = String(v);
+      if (kv0 && isFinite(v)) kv0.textContent = v + (v === 1 ? ' voter' : ' voters');
       if (isFinite(v)) slider.setAttribute('aria-valuetext', v + ' neighbors who vote');
        if (!isFinite(v)) v = 17;
        v = Math.min(25, Math.max(1, v));
@@ -370,10 +382,12 @@
      });
 
      playBtn.addEventListener('click', function () {
-       if (playTimer) { playStop(); return; }
+       if (playTimer) { playStop(true); return; }
        var demo = document.getElementById('kDemo');
        if (demo) playScrollEnsure(demo);
        playK = 1; playIdx = 0;
+       playing = true;
+       stats.setAttribute('aria-live', 'off');
        playBtn.textContent = 'Stop';
        playTick();
      });

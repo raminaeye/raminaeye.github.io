@@ -32,7 +32,7 @@
      function measure() {
        var cssW = canvas.clientWidth || W;
        SC = W / cssW;
-       padL = Math.round(14 * SC); padR = Math.round(14 * SC);
+       padL = Math.round(26 * SC); padR = Math.round(14 * SC);
        padT = Math.round(34 * SC); padB = Math.round(22 * SC);
        /* one scale on both axes, so equal distances look equal and the
           radius circle is a true circle */
@@ -137,7 +137,7 @@
      function withAlpha(a, fn) {
        ctx.save(); ctx.globalAlpha = a; fn(); ctx.restore();
      }
-     function dim(group, hi) { return hi.indexOf(group) >= 0 ? 1 : 0.32; }
+     function dim(group, hi) { return hi.indexOf(group) >= 0 ? 1 : 0.62; }
      var HI = [
        ['query'],
        ['query', 'links', 'voters'],
@@ -219,8 +219,18 @@
          ctx.lineTo(qpx, qpy + ds); ctx.lineTo(qpx - ds, qpy);
          ctx.closePath(); ctx.fill(); ctx.stroke();
        });
-       ctx.fillStyle = '#555'; ctx.textAlign = 'center'; ctx.font = Math.round(12 * SC) + 'px sans-serif';
+       /* axes through the origin, so the query position can be checked */
+       ctx.strokeStyle = 'rgba(44,62,80,0.45)'; ctx.lineWidth = Math.max(1, Math.round(1.2 * SC));
+       ctx.beginPath(); ctx.moveTo(padL, yPix(0)); ctx.lineTo(W - padR, yPix(0)); ctx.stroke();
+       ctx.beginPath(); ctx.moveTo(xPix(0), padT); ctx.lineTo(xPix(0), H - padB); ctx.stroke();
+       ctx.fillStyle = '#2c3e50'; ctx.textAlign = 'left'; ctx.font = Math.round(12 * SC) + 'px sans-serif';
+       ctx.fillText('origin (0, 0)', xPix(0) + Math.round(16 * SC), yPix(0) + Math.round(22 * SC));
+       ctx.fillStyle = '#2c3e50'; ctx.textAlign = 'center'; ctx.font = Math.round(12 * SC) + 'px sans-serif';
        ctx.fillText('feature 1', (padL + W - padR) / 2, H - Math.round(6 * SC));
+       ctx.save();
+       ctx.translate(Math.round(13 * SC), padT + (H - padT - padB) / 2); ctx.rotate(-Math.PI / 2);
+       ctx.fillText('feature 2', 0, 0);
+       ctx.restore();
        /* the step's label, in the top band above the plot */
        ctx.font = '600 ' + Math.round(13 * SC) + 'px sans-serif';
        ctx.fillStyle = (beat === 2) ? '#1a5276' : (beat === 3 ? '#a04000' : DARK);
@@ -233,7 +243,7 @@
        var nb = nearest(k);
        var b = countBlue(nb), o = k - b, w = winner(b, k);
        if (beat === 1) return k + ' voters inside the circle, ' + b + ' blue and ' + o + ' orange';
-       return k + ' voters, ' + b + ' blue and ' + o + ' orange, so the nearest vote <strong>' + w + '</strong>';
+       return k + ' voters, ' + b + ' blue and ' + o + ' orange, so the nearest voters vote <strong>' + w + '</strong>';
      }
 
      function setBeat(b) {
@@ -242,13 +252,19 @@
        if (window.siteMath) siteMath.typeset(titleEl);
        descEl.textContent = descs[beat];
        tallyEl.innerHTML = tallyHtml();
-       dots.forEach(function (d, i) { d.classList.toggle('active', i === beat); });
+       dots.forEach(function (d, i) { d.classList.toggle('active', i === beat); if (i === beat) d.setAttribute('aria-current', 'step'); else d.removeAttribute('aria-current'); });
        prevBtn.disabled = (beat === 0);
        nextBtn.disabled = (beat === 3);
-       canvas.setAttribute('aria-label', 'Step ' + (beat + 1) + ' of 4. ' + descs[beat] + ' ' + tallyEl.textContent + '.');
+       canvas.setAttribute('aria-label', 'Step ' + (beat + 1) + ' of 4. ' + descs[beat] + ' ' + tallyEl.textContent + '. Use the left and right arrow keys to step.');
        draw();
      }
 
+     canvas.addEventListener('keydown', function (ev) {
+       if (ev.key === 'ArrowRight') { ev.preventDefault(); setBeat(beat + 1); }
+       else if (ev.key === 'ArrowLeft') { ev.preventDefault(); setBeat(beat - 1); }
+       else if (ev.key === 'Home') { ev.preventDefault(); setBeat(0); }
+       else if (ev.key === 'End') { ev.preventDefault(); setBeat(3); }
+     });
      prevBtn.addEventListener('click', function () { setBeat(beat - 1); });
      nextBtn.addEventListener('click', function () { setBeat(beat + 1); });
      dots.forEach(function (d) {

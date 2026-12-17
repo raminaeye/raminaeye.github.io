@@ -115,7 +115,7 @@
     var rowsBox = document.getElementById('nbRows');
     rowsBox.innerHTML = CLASSES.map(function (name, idx) {
       return '<div class="gradbar-row nb-row">' +
-        '<span class="glabel">' + name.replace(/\./g, '.<wbr>') + '</span>' +
+        '<span class="glabel">' + name + '</span>' +
         '<div class="nb-col"><div class="gradbar-track"><div class="gradbar-fill" id="nbFill' + idx + '" style="background:#2471a3"></div>' +
         '<span class="nb-zero" id="nbZero' + idx + '"></span></div></div>' +
         '<span class="gradbar-val" id="nbVal' + idx + '"></span></div>';
@@ -176,8 +176,8 @@
           /* Rest state stays neutral: no winner color until words arrive. */
           fill.style.background = rest ? '#bdc3c7' : ((c === best) ? '#27ae60' : '#2471a3');
         }
-        if (val) val.textContent = probs[c].toFixed(2);
-        if (zr) zr.textContent = r.zeroed[c] ? 'zeroed' : '';
+        if (val) val.textContent = probs[c].toFixed(3);
+        if (zr) zr.textContent = '';
       }
       var stats = document.getElementById('nbStats');
       if (stats) {
@@ -188,7 +188,7 @@
         } else if (alive === 0) {
           html = activeWords.length + ' words on at alpha ' + alpha.toFixed(2) + ', and all 20 classes are zeroed, so no class can win';
         } else {
-          html = activeWords.length + (activeWords.length === 1 ? ' word' : ' words') + ' on at alpha ' + alpha.toFixed(2) + ', winner <strong style="color:#1e8449">' + CLASSES[best] + '</strong> with probability ' + probs[best].toFixed(2);
+          html = activeWords.length + (activeWords.length === 1 ? ' word' : ' words') + ' on at alpha ' + alpha.toFixed(2) + ', winner <strong style="color:#145a32">' + CLASSES[best] + '</strong> with probability ' + probs[best].toFixed(3);
           if (zc > 0) html += ', and ' + zc + ' of 20 classes zeroed';
         }
         stats.innerHTML = html;
@@ -196,32 +196,45 @@
       var av = document.getElementById('nbAlphaVal');
       if (av) av.textContent = alpha.toFixed(2);
       var sl = document.getElementById('nbAlpha');
-      if (sl) sl.setAttribute('aria-valuetext', 'alpha ' + alpha.toFixed(2) + (rest ? ', no words on, bars are the priors' : (alive === 0 ? ', all 20 classes zeroed' : ', winner ' + CLASSES[best] + ' with probability ' + probs[best].toFixed(2))));
+      if (sl) sl.setAttribute('aria-valuetext', 'alpha ' + alpha.toFixed(2) + (rest ? ', no words on, bars are the priors' : (alive === 0 ? ', all 20 classes zeroed' : ', winner ' + CLASSES[best] + ' with probability ' + probs[best].toFixed(3))));
       renderChips();
     }
 
     var playBtn = document.getElementById('nbPlay');
     var resetBtn = document.getElementById('nbReset');
     var alphaSlider = document.getElementById('nbAlpha');
-    var playTimer = null, playIdx = 0;
-    function stopPlay() {
+    var playTimer = null, playIdx = 0, playing = false;
+    function statsEl() { return document.getElementById('nbStats'); }
+    function stopPlay(announceSettled) {
+      var wasPlaying = playing;
       if (playTimer) { clearTimeout(playTimer); playTimer = null; }
+      playing = false;
+      var st = statsEl();
+      if (st) st.setAttribute('aria-live', 'polite');
       if (playBtn) playBtn.textContent = 'Play';
+      if (announceSettled && wasPlaying && st) {
+        var settled = st.innerHTML;
+        st.innerHTML = '';
+        setTimeout(function () { if (!playing) st.innerHTML = settled; }, 60);
+      }
     }
     function playTick() {
-      if (playIdx >= PLAY_WORDS.length) { stopPlay(); return; }
+      if (playIdx >= PLAY_WORDS.length) { stopPlay(true); return; }
       activeWords.push(PLAY_WORDS[playIdx]);
       lastAdded = PLAY_WORDS[playIdx];
       playIdx++;
       render();
-      /* each added word holds 3000 ms so the bars and readout can be read */
-      playTimer = setTimeout(playTick, 3000);
+      /* each added word holds 2100 ms so the bars and readout can be read */
+      playTimer = setTimeout(playTick, 2100);
     }
     if (playBtn) {
       playBtn.addEventListener('click', function () {
-        if (playTimer) { stopPlay(); return; }
+        if (playTimer) { stopPlay(true); return; }
         playScrollEnsure(demo);
         activeWords = []; playIdx = 0; lastAdded = null;
+        playing = true;
+        var st0 = statsEl();
+        if (st0) st0.setAttribute('aria-live', 'off');
         playBtn.textContent = 'Stop';
         playTick();
       });

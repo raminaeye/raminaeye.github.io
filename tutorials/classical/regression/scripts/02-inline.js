@@ -428,7 +428,7 @@
         var c0 = (S.costs.length ? S.costs[0] : (S.prev && S.prev.path ? S.prev.path[0] : null));
         if (c0 !== null && isFinite(c0)) pmk('1', CX(0) + 14 * SC, Math.min(CH - padB - 12 * SC, CY(c0) + 16 * SC));
         if (ex !== null) pmk('2', ex, Math.min(CH - padB - 12 * SC, ey + 20 * SC));
-        else if (S.closed && S.costs.length === 2) pmk('2', CX(1) + 2 * SC, Math.min(CH - padB - 12 * SC, CY(S.costs[1]) + 20 * SC));
+
         /* title sits at the plot's top-right */
         cctx.fillStyle = '#2c3e50'; cctx.textAlign = 'right';
         cctx.font = 'bold ' + FS + 'px sans-serif';
@@ -451,7 +451,7 @@
           var sx = CX(1), sy = CY(S.costs[1]);
           cctx.fillStyle = '#a04000'; cctx.beginPath(); cctx.arc(sx, sy, 5 * SC, 0, 2 * Math.PI); cctx.fill();
           cctx.font = 'bold ' + FS + 'px sans-serif'; cctx.textAlign = 'left';
-          cctx.fillText('one solve', sx + 9 * SC, Math.max(padT + FS, sy - 10 * SC));
+          cctx.fillText('one solve', sx + 12 * SC, Math.max(padT + FS, sy - 14 * SC));
         }
         if (S.diverged) {
           cctx.fillStyle = 'rgba(231,76,60,0.92)';
@@ -505,7 +505,16 @@
         } else if (S.closed) {
           h = 'Closed form weights w1 = <strong>' + fmtW(S.w1) + '</strong>, w2 = <strong>' + fmtW(S.w2) +
               '</strong>, b = <strong>' + fmtW(S.b) + '</strong>; <var>\\(J\\)</var> = <strong>' + fmtJ(S.costs[S.costs.length - 1]) +
-              '</strong>. The walk at these settings ends at the same weights to the digits shown.';
+              '</strong>. ';
+          if (S.prev && S.prev.diverged) {
+            h += 'The walk at these settings diverges, so it never reaches these weights. Lower the learning rate to walk to the bottom.';
+          } else if (S.prev && fmtW(S.prev.w1) === fmtW(S.w1) && fmtW(S.prev.w2) === fmtW(S.w2) && fmtW(S.prev.b) === fmtW(S.b)) {
+            h += 'The walk at these settings ends at the same weights to the digits shown.';
+          } else if (S.prev) {
+            h += 'The walk at these settings ends short of them at w1 = <strong>' + fmtW(S.prev.w1) + '</strong>, w2 = <strong>' + fmtW(S.prev.w2) +
+                 '</strong>, b = <strong>' + fmtW(S.prev.b) + '</strong> with cost <var>\\(J\\)</var> = <strong>' + fmtJ(S.prev.cost) + '</strong>.';
+          }
+
         } else if (S.step >= S.iters) {
           h = 'Walk end, step ' + S.step + ' of ' + S.iters + ' at learning rate ' + lr.toFixed(3) +
               ': w1 = <strong>' + fmtW(S.w1) + '</strong>, w2 = <strong>' + fmtW(S.w2) + '</strong>, b = <strong>' + fmtW(S.b) +

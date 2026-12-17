@@ -6,30 +6,33 @@ var DZ = (function () {
   function lgC(n, r) { var s = 0; for (var i = 0; i < r; i++) s += Math.log10((n - i) / (i + 1)); return s; }
   function draw(svg, o) {
     while (svg.firstChild) svg.removeChild(svg.firstChild);
-    svg.appendChild(el('rect', { 'class': 'dz-tok', x: 150, y: 4, width: 60, height: 24, rx: 12 }));
-    svg.appendChild(el('text', { x: 180, y: 21, 'text-anchor': 'middle' }, 'token'));
-    svg.appendChild(el('path', { 'class': 'dz-ar', d: 'M180 28 V40' }));
-    if (!o.dense) { svg.appendChild(el('rect', { 'class': 'dz-router', x: 130, y: 40, width: 100, height: 22, rx: 5 })); svg.appendChild(el('text', { x: 180, y: 56, 'text-anchor': 'middle' }, 'router')); }
+    var P = svg.id === 'dwSvg' ? 'moedesignfig' : 'moedesigntool';
+    function grp(name) { var g = el('g', { id: P + '-' + name }); svg.appendChild(g); return g; }
+    var gTok = grp('token'), gRouter = grp('router'), gExp = grp('experts');
+    gTok.appendChild(el('rect', { 'class': 'dz-tok', x: 150, y: 4, width: 60, height: 24, rx: 12 }));
+    gTok.appendChild(el('text', { x: 180, y: 21, 'text-anchor': 'middle' }, 'token'));
+    gTok.appendChild(el('path', { 'class': 'dz-ar', d: 'M180 28 V40' }));
+    if (!o.dense) { gRouter.appendChild(el('rect', { 'class': 'dz-router', x: 130, y: 40, width: 100, height: 22, rx: 5 })); gRouter.appendChild(el('text', { x: 180, y: 56, 'text-anchor': 'middle' }, 'router')); }
     var X0 = 20, Y0 = 72, W = 320, H = 104;
     if (o.dense) {
-      svg.appendChild(el('rect', { 'class': 'dz-dense', x: 140, y: Y0, width: 40, height: H, rx: 3 }));
-      svg.appendChild(el('text', { 'class': 'dz-s', x: 190, y: Y0 + H / 2 + 4 }, 'one dense FFN'));
+      gExp.appendChild(el('rect', { 'class': 'dz-dense', x: 140, y: Y0, width: 40, height: H, rx: 3 }));
+      gExp.appendChild(el('text', { 'class': 'dz-s', x: 190, y: Y0 + H / 2 + 4 }, 'one dense FFN'));
     } else {
       var cols = 8, rows = o.m, tw = W / cols, th = H / rows;
       for (var r = 0; r < rows; r++) for (var c = 0; c < cols; c++) {
         var idx = r * cols + c, cls = 'dz-t';
         if (idx < o.ks) cls += ' dz-sh'; else if (o.lit.indexOf(idx) >= 0) cls += ' dz-on';
-        svg.appendChild(el('rect', { 'class': cls, x: (X0 + c * tw + 1).toFixed(1), y: (Y0 + r * th + 1).toFixed(1), width: (tw - 2).toFixed(1), height: Math.max(1, th - 2).toFixed(1), rx: 2 }));
+        gExp.appendChild(el('rect', { 'class': cls, x: (X0 + c * tw + 1).toFixed(1), y: (Y0 + r * th + 1).toFixed(1), width: (tw - 2).toFixed(1), height: Math.max(1, th - 2).toFixed(1), rx: 2 }));
       }
     }
     var groups = o.dense ? 0 : lgC(o.m * 8 - o.ks, o.m * o.k - o.ks);
-    var bars = [['work per token', 'dz-bw', o.dense ? 1 : o.k], ['weights stored', 'dz-bs', o.dense ? 1 : 8], ['possible groups', 'dz-bc', null]];
+    var bars = [['work per token', 'dz-bw', o.dense ? 1 : o.k, 'bar-work'], ['weights stored', 'dz-bs', o.dense ? 1 : 8, 'bar-weights'], ['possible groups', 'dz-bc', null, 'bar-groups']];
     bars.forEach(function (bb, i) {
-      var y = 190 + i * 26;
-      svg.appendChild(el('text', { 'class': 'dz-s', x: 20, y: y + 12 }, bb[0]));
-      svg.appendChild(el('rect', { 'class': 'dz-bar0', x: 130, y: y, width: 210, height: 15, rx: 2 }));
+      var y = 190 + i * 26, gBar = grp(bb[3]);
+      gBar.appendChild(el('text', { 'class': 'dz-s', x: 20, y: y + 12 }, bb[0]));
+      gBar.appendChild(el('rect', { 'class': 'dz-bar0', x: 130, y: y, width: 210, height: 15, rx: 2 }));
       var w = bb[2] === null ? Math.max(4, 210 * groups / 15) : 210 * bb[2] / 8;
-      svg.appendChild(el('rect', { 'class': bb[1], x: 130, y: y, width: w.toFixed(1), height: 15, rx: 2 }));
+      gBar.appendChild(el('rect', { 'class': bb[1], x: 130, y: y, width: w.toFixed(1), height: 15, rx: 2 }));
     });
   }
   function pick(n, r, ks, seed) {

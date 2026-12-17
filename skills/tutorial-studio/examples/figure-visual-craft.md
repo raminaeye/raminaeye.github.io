@@ -59,12 +59,14 @@ When upgrading an existing figure on a page with audio:
   <linearGradient id="fN-blue" x1="0" y1="0" x2="0" y2="1">
     <stop offset="0%" stop-color="#60a5fa"/><stop offset="100%" stop-color="#2563eb"/>
   </linearGradient>
-  <!-- Clean arrowhead marker -->
+  <!-- Clean arrowhead marker (ALWAYS use inline style="fill:..." to beat .mtd-svg path { fill: none } in page.css!) -->
   <marker id="fN-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-    <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#475569"/>
+    <path d="M 1 1.5 L 9 5 L 1 8.5 z" style="fill:#475569;stroke:none"/>
   </marker>
 </defs>
 ```
+
+> **CRITICAL CSS GOTCHA (`.mtd-svg path { fill: none }`):** Most tutorial `page.css` files set `.mtd-svg line, .mtd-svg path { fill: none; }`, which silently overrides SVG presentation attributes (`fill="..."`) on `<path>` elements — erasing `<marker>` arrowheads and shaded area fills under curves! **Always use inline `style="fill:...;stroke:none"`** on `<marker><path>` arrowheads and filled area `<path>` elements.
 
 ---
 
@@ -74,3 +76,4 @@ When upgrading an existing figure on a page with audio:
 3. **Route connectors cleanly behind cards:** Place `<line>` / rounded `<path Q ...>` connectors **before** card `<g>` elements in SVG order, with `<marker>` arrowheads — never harsh 3px black right-angle lines or colliding text.
 4. **Use pill callouts instead of floating bare text:** Wrap dense annotations (`move: The`, `Paris (2×)`, `δ is negative`) in rounded tinted pills (`rx="10"–"12"`) with short dashed leader lines when needed.
 5. **No text-only boxes (`DIAG-9`):** Removing text must leave real visual geometry (bars, curves, arrows, tracks, number lines). If it's just text in boxes, cut the figure and write prose instead.
+6. **Iterate visually on the live web (3 passes):** Never ship after a single code-only pass. Inspect rendered screenshots at both desktop (`1280px`) and phone (`390px`) widths, checking: (a) all `<marker>` arrowheads & area fills actually render, (b) zero leader lines or vertical reference lines slicing through text, (c) zero curve-over-pill or label-over-footer collisions, (d) physical contact alignment (wheels resting on rails, not sinking through), and (e) crisp 2px separation when a curve runs along an axis (`y = 0`).

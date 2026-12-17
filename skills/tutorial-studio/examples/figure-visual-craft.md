@@ -77,3 +77,12 @@ When upgrading an existing figure on a page with audio:
 4. **Use pill callouts instead of floating bare text:** Wrap dense annotations (`move: The`, `Paris (2×)`, `δ is negative`) in rounded tinted pills (`rx="10"–"12"`) with short dashed leader lines when needed.
 5. **No text-only boxes (`DIAG-9`):** Removing text must leave real visual geometry (bars, curves, arrows, tracks, number lines). If it's just text in boxes, cut the figure and write prose instead.
 6. **Iterate visually on the live web (3 passes):** Never ship after a single code-only pass. Inspect rendered screenshots at both desktop (`1280px`) and phone (`390px`) widths, checking: (a) all `<marker>` arrowheads & area fills actually render, (b) zero leader lines or vertical reference lines slicing through text, (c) zero curve-over-pill or label-over-footer collisions, (d) physical contact alignment (wheels resting on rails, not sinking through), and (e) crisp 2px separation when a curve runs along an axis (`y = 0`).
+
+---
+
+## 6. Automatic Audio-Synced & Interactive Spotlight (`walkthrough-player.js`)
+Every `<svg class="mtd-svg">` with semantic part `id`s automatically gets **living interactive behavior** from the shared player (zero per-page JS needed):
+- **Modern card elevation:** Subtle rounded card shadow (`0 2px 14px`) that lifts gently on hover.
+- **Audio-synced spotlight:** When the walkthrough narrates `[[part:ID]]`, the active part glows (`wt-part-active`, blue glow — or crimson glow when Lily asks via `topicAnchor`) while non-active sibling parts gently soften (`opacity: 0.42`) so the reader's eye locks straight onto the narrated piece.
+- **Tactile click/tap exploration:** Even without audio playing, hovering or clicking/tapping any named `<g id="...">` / `<rect id="...">` / `<circle id="...">` / `<path id="...">` spotlights that part interactively (tap again or outside to clear).
+- **Why semantic `<g id="...">` grouping matters:** Wrap each conceptual unit (box + label, bar + value, arrow + caption) inside ONE `<g id="...">` so the spotlight illuminates the whole concept cleanly!

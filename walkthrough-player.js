@@ -194,6 +194,21 @@
     '.code-drop.code-open .code-drop-body{display:block}' +
     '.code-drop ol.cs-notes{margin:0}' +
     '.wt-code-band{position:absolute;left:0;right:0;pointer-events:none;border-left:4px solid rgb(121,184,255);background:rgba(121,184,255,0.22);box-sizing:border-box;z-index:2}' +
+    /* Living interactive diagrams (all tutorials): modern card elevation,
+       tactile hover/tap spotlight, and smooth audio-synced part focus. */
+    'figure svg.mtd-svg{border-radius:14px;box-shadow:0 2px 14px rgba(15,23,42,0.06);transition:box-shadow .22s ease}' +
+    'figure svg.mtd-svg:hover{box-shadow:0 6px 22px rgba(15,23,42,0.10)}' +
+    'svg.mtd-svg g[id],svg.mtd-svg rect[id],svg.mtd-svg circle[id],svg.mtd-svg path[id],svg.mtd-svg line[id]{transition:opacity .24s ease,filter .24s ease;cursor:pointer}' +
+    'svg.mtd-svg g[id]:hover,svg.mtd-svg rect[id]:hover,svg.mtd-svg circle[id]:hover,svg.mtd-svg path[id]:hover{filter:drop-shadow(0 0 6px rgba(37,99,235,0.34))}' +
+    'svg.wt-svg-focus g[id]:not(.wt-part-active):not(.wt-part-topic):not(:has(.wt-part-active)):not(:has(.wt-part-topic)),' +
+    'svg.wt-svg-focus rect[id]:not(.wt-part-active):not(.wt-part-topic),' +
+    'svg.wt-svg-focus circle[id]:not(.wt-part-active):not(.wt-part-topic),' +
+    'svg.wt-svg-focus path[id]:not(.wt-part-active):not(.wt-part-topic),' +
+    'svg.wt-svg-focus line[id]:not(.wt-part-active):not(.wt-part-topic){opacity:.42}' +
+    'svg.wt-svg-focus .wt-part-active,svg.wt-svg-focus .wt-part-active [id]{opacity:1!important}' +
+    'svg.wt-svg-focus .wt-part-active{filter:drop-shadow(0 0 8px rgba(37,99,235,0.52))!important}' +
+    'svg.wt-svg-focus .wt-part-topic,svg.wt-svg-focus .wt-part-topic [id]{opacity:1!important}' +
+    'svg.wt-svg-focus .wt-part-topic{filter:drop-shadow(0 0 9px rgba(220,38,38,0.52))!important}' +
     /* Reading highlight (Ramin, 2026-12-14): the words being read
        carry a translucent amber wash, from the current marker to
        the next. The Custom Highlight API paints the Range with no
@@ -2919,6 +2934,7 @@
     state.markedLinesRegion = false;
     state.readingRange = null;
     clearReadingPaint();
+    clearSvgPartHighlight('active');
     /* The second marker clears whenever the main marker clears:
        part switch, audio end, seek, chapter jump, teardown. The
        caller re-shows it in the same pass when the new segment
@@ -3733,6 +3749,7 @@
       state.topicEl = m;
     }
     state.topicTarget = topic;
+    setSvgPartHighlight(topic && topic.el ? topic.el : null, 'topic');
     positionTopicMarker();
     if ('ResizeObserver' in window) {
       if (state.topicObs) { state.topicObs.disconnect(); state.topicObs = null; }
@@ -3749,6 +3766,7 @@
     state.topicEl = null;
     state.topicTarget = null;
     state.topicSeg = null;
+    clearSvgPartHighlight('topic');
     if (state.topicObs) { state.topicObs.disconnect(); state.topicObs = null; }
   }
 
@@ -3846,6 +3864,7 @@
     state.markedKind = unit.kind || null;
     state.markedLinesRegion = !!unit.linesRegion;
     targetEl.setAttribute('aria-current', 'true');
+    setSvgPartHighlight(targetEl, 'active');
     setReadingRange(useRange ? readingRangeForUnit(unit) : null);
     positionMarker();
     if ('ResizeObserver' in window) {
@@ -4272,6 +4291,51 @@
     }
     enhanceEqDrops();
     pruneEmptyDrops();
+    bindInteractiveSvgParts();
+  }
+
+  /* Audio-synced SVG spotlight + tactile click-to-inspect on all .mtd-svg figures. */
+  function clearSvgPartHighlight(mode) {
+    var cls = mode === 'topic' ? 'wt-part-topic' : 'wt-part-active';
+    var prev = document.querySelectorAll('.' + cls);
+    for (var i = 0; i < prev.length; i++) prev[i].classList.remove(cls);
+    var svgs = document.querySelectorAll('svg.wt-svg-focus');
+    for (var s = 0; s < svgs.length; s++) {
+      if (!svgs[s].querySelector('.wt-part-active, .wt-part-topic')) {
+        svgs[s].classList.remove('wt-svg-focus');
+      }
+    }
+  }
+
+  function setSvgPartHighlight(el, mode) {
+    clearSvgPartHighlight(mode);
+    if (!el || !el.closest) return;
+    var svg = el.closest('svg');
+    if (!svg || el === svg || el.closest('defs')) return;
+    var cls = mode === 'topic' ? 'wt-part-topic' : 'wt-part-active';
+    svg.classList.add('wt-svg-focus');
+    el.classList.add(cls);
+  }
+
+  function bindInteractiveSvgParts() {
+    if (state.svgInteractiveBound) return;
+    state.svgInteractiveBound = true;
+    document.addEventListener('click', function (ev) {
+      if (state.audio && !state.audio.paused) return;
+      var t = ev.target;
+      var part = t && t.closest ? t.closest('svg.mtd-svg g[id], svg.mtd-svg rect[id], svg.mtd-svg circle[id], svg.mtd-svg path[id], svg.mtd-svg line[id]') : null;
+      if (part && !part.closest('defs')) {
+        if (part.classList.contains('wt-part-active')) {
+          clearSvgPartHighlight('active');
+        } else {
+          setSvgPartHighlight(part, 'active');
+        }
+        return;
+      }
+      if (!t || !t.closest || !t.closest('svg.mtd-svg')) {
+        clearSvgPartHighlight('active');
+      }
+    });
   }
 
   /* Guarantee every visible .eq-drop-head has a clear label (never an unlabeled

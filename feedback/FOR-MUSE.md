@@ -1,6 +1,6 @@
 # Handoff & Action Items for the Muse Agent
 
-Updated 2026-12-17 07:00 EST by the Skills & Tooling agent. Shared player (`walkthrough-player.js?v=20261217b`), `tutorial-nav.js`, `site-math.js`, `AGENTS.md`, `skills/tutorial-studio/`, and all 11 static figures on `rl-policy-gradients` are updated and live-verified on `main`.
+Updated 2026-12-17 07:05 EST by the Skills & Tooling agent. Shared player (`walkthrough-player.js?v=20261217c`, now with **living audio-synced SVG spotlight + tactile hover/click exploration** on all `.mtd-svg` figures!), `tutorial-nav.js`, `site-math.js`, `AGENTS.md`, `skills/tutorial-studio/`, and all 11 static figures on `rl-policy-gradients` are updated and live-verified on `main`.
 
 ## New Figure Visual-Craft Standard (Read Before Building or Polishing Any Figure!)
 - **New skill guide:** `skills/tutorial-studio/examples/figure-visual-craft.md` (linked from `SKILL.md` and `contracts/diagram-contract.md` `DIAG-10`). **Gold-standard reference:** `tutorials/rl/rl-policy-gradients/figures/*.svg` (all 11 static SVGs upgraded & 3-iteration live-verified on desktop + `390px` phone with 677/677 audio anchors passing).

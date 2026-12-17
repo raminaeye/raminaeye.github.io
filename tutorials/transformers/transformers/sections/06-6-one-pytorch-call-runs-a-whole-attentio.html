@@ -1,5 +1,6 @@
 <h2 id="in-practice"><span class="secnum">6</span> One PyTorch call runs a whole attention layer</h2>
 <p>One self-attention layer on a padded batch, first as PyTorch's module, then by hand with the module's own projection weights and the fused function, so <code>out2</code> matches <code>out</code>.</p>
+<p>A padded batch pads shorter sequences to one length and marks pad positions. The fused function is PyTorch scaled_dot_product_attention. Dropout randomly zeroes activations in training only; train and eval mode switch that behavior in modules, not in the bare function.</p>
 <pre class="cs" data-cs="5-7,9-10,12-14,15-16,17"><code class="language-python">import torch
 import torch.nn as nn
 import torch.nn.functional as F
@@ -18,11 +19,11 @@ keep = ~pad[:, None, None, :]  # True = may attend
 heads = F.scaled_dot_product_attention(q, k, v, attn_mask=keep)
 out2 = mha.out_proj(heads.transpose(1, 2).reshape(B, n, d_model))</code></pre>
 <div class="code-drop"><button type="button" class="code-drop-head" aria-expanded="false">Code notes</button><div class="code-drop-body"><ol class="cs-notes">
-<li><span class="cs-n">1</span>A batch of sequences, the input <var>\(X\)</var> of eq card 1 in <a href="#how-it-works-the-equation">Section 3</a>, line 1; True marks the padding tokens in the shorter one.</li>
-<li><span class="cs-n">2</span>The module runs the projections, all heads and <var>\(W_{O}\)</var> in one call, eq card in <a href="#multi-head-attention">Section 5</a>, lines 1 to 4.</li>
-<li><span class="cs-n">3</span>The same projections by hand with the module's weights, cut into heads, eq card in <a href="#multi-head-attention">Section 5</a>, line 2.</li>
-<li><span class="cs-n">4</span>The fused function runs attention in every head, eq card in <a href="#multi-head-attention">Section 5</a>, line 1; <code>keep</code> is True where attending is allowed.</li>
-<li><span class="cs-n">5</span>Joins the heads and mixes them with the module's <code>out_proj</code>, eq card in <a href="#multi-head-attention">Section 5</a>, lines 3 and 4.</li>
+<li><span class="cs-n">1</span>Padding gives shorter sequences filler positions so the batch forms one rectangle, and the boolean pad mask records which positions are filler rather than real tokens.</li>
+<li><span class="cs-n">2</span>Passing the same tensor as query, key and value makes this self-attention, <code>batch_first</code> keeps batch before sequence, and <code>need_weights=False</code> lets the module skip returning averaged weights.</li>
+<li><span class="cs-n">3</span>Chunking the packed projection output into three equal parts recovers queries, keys and values from the module's own weights, and the view and transpose cut each part into heads.</li>
+<li><span class="cs-n">4</span><code>keep</code> is True where attending is allowed because the fused function boolean mask uses True for keep, the opposite polarity from <code>key_padding_mask</code> where True hides a pad key.</li>
+<li><span class="cs-n">5</span>Joining the heads before <code>out_proj</code> restores model width, and reusing the module output projection is what makes the by-hand result match the module result.</li>
 </ol></div></div>
 <table aria-label="When it runs, what it keeps, its settings and code" class="when-table">
 <caption>Table 1. When each part runs, what it keeps, its settings and code.</caption>
@@ -32,7 +33,7 @@ out2 = mha.out_proj(heads.transpose(1, 2).reshape(B, n, d_model))</code></pre>
 <tr><th scope="row"><a href="#tfAttnEq"><var>\(\sqrt{d_{k}}\)</var></a></th><td>Divides every score (<a href="#how-it-works-the-equation">Section 3</a> explains why). With no divisor a large <var>\(d_{k}\)</var> gives one winner per row; a much larger divisor flattens the softmax toward a plain average. The base Transformer uses a <var>\(d_{k}\)</var> of 64, whose square root is 8, and PyTorch scales by <var>\(\frac{1}{\sqrt{d_{k}}}\)</var> by default.</td></tr>
 <tr><th scope="row">Code</th><td><a href="https://docs.pytorch.org/docs/2.15/generated/torch.nn.MultiheadAttention.html"><code>nn.MultiheadAttention</code></a>, <a href="https://docs.pytorch.org/docs/2.15/generated/torch.nn.functional.scaled_dot_product_attention.html"><code>F.<wbr>scaled_dot_<wbr>product_attention</wbr></wbr></code></a> (PyTorch docs).</td></tr>
 </table>
-<p>Table 1 gathers when each part of attention runs and what its settings do. Each row names one part and reads across to when it runs, what it keeps and how its setting behaves. The rows on the head count and the divisor say what raising and lowering each one does. In the cat sat sentence, the self-attention row is the reason sat can reach cat on every pass.</p>
+<p>Use the table to choose head count and check scaling: at fixed model width, more heads make each head narrower, with head dimension equal to model width divided by head count. Dividing scores by the square root of head dimension keeps large dot products from saturating softmax and shrinking its gradients.</p>
 <ul class="gotchas">
 <li><code>batch_first</code> defaults to False, meaning (sequence, batch, feature).</li>
 <li><code>need_weights=False</code> is needed for the fused path; returned weights are averaged over heads.</li>
@@ -41,7 +42,7 @@ out2 = mha.out_proj(heads.transpose(1, 2).reshape(B, n, d_model))</code></pre>
 <li>The function ignores train and eval mode, so pass <code>dropout_p</code> only during training.</li>
 </ul>
 <p>
-    Attention as built here has no idea which token came first. How does it learn order, and how does a decoder avoid
-    seeing later tokens? <a href="transformer-position-masking.html">Positional Encoding and Masking</a>.
+    Attention as built here has no idea which token came first. How does it learn order?
+    <a href="transformer-position-masking.html">Positional Encoding: Sinusoidal, Learned and ALiBi</a>.
   </p>
 <hr/>

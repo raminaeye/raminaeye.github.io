@@ -1,14 +1,14 @@
 <h2 id="multi-head-attention"><span class="secnum">5</span> One head learns one relationship, so run several in parallel</h2>
 <p>
     One set of attention weights captures <strong>one type of relationship</strong>. But "cat" relates to "the" by
-    grammar and to "sat" by meaning. <em>One head can't do both well.</em>
+    grammar and to "sat" by meaning. <em>One weight pattern per query must compromise between grammar and meaning; separate heads can keep separate patterns.</em>
 </p>
 <p>
 <strong>Multi-head attention</strong> runs several copies of attention side by side, called <strong>heads</strong>,
     each with its own projections into a smaller <strong>subspace</strong>, a slice of the model's dimensions. The transformer splits its model width <var>\(d_{\text{model}}\)</var> across <var>\(h\)</var> heads, so each head
     works in a narrower slice. The base Transformer runs 8 heads, each with a slice 64 wide.
   </p>
-<figure class="figure mtd-fig" id="headSplit"><!-- @include figures/06-fig-6.svg --><figcaption class="caption"><span class="fignum">Figure 7.</span> Split and concat only reshape.</figcaption><div class="fig-drop" id="headSplit-drop"><button type="button" class="fig-drop-head" aria-expanded="false">Notes</button><div class="fig-drop-body"><p>The learning lives in each head's projections and in \(W_O\), which mixes the heads.</p><p><a class="xref" href="#headSplit">Figure 7</a> shows how multi-head attention splits one token vector and joins the heads back. The top bar cuts model width into one slice per head, and the bottom bars join the head outputs side by side before <var>\(W_{O}\)</var> mixes them. Splitting and joining only reshape; the learning lives in the projections and <var>\(W_{O}\)</var>. In the cat sat sentence, one head's slice can track the subject while another tracks the verb.</p></div></div></figure>
+<figure class="figure mtd-fig" id="headSplit"><!-- @include figures/06-fig-6.svg --><figcaption class="caption"><span class="fignum">Figure 7.</span> Split and concat only reshape.</figcaption><div class="fig-drop" id="headSplit-drop"><button type="button" class="fig-drop-head" aria-expanded="false">Notes</button><div class="fig-drop-body"><p><a class="xref" href="#headSplit">Figure 7</a> shows how multi-head attention splits one token vector and joins the heads back. The top bar cuts model width into one slice per head, and the bottom bars join the head outputs side by side before <var>\(W_{O}\)</var> mixes them. Splitting and joining only reshape; the learning lives in the projections and <var>\(W_{O}\)</var>. In the cat sat sentence, one head's slice can track the subject while another tracks the verb.</p></div></div></figure>
 
 
 <p>
@@ -41,17 +41,18 @@ H = F.scaled_dot_product_attention(Qh, Kh, Vh)
 H = H.transpose(1, 2).reshape(B, T, d)  # concat the heads
 out = W_O(H)                            # (B, T, d)</code></pre>
 <div class="code-drop"><button type="button" class="code-drop-head" aria-expanded="false">Code notes</button><div class="code-drop-body"><ol class="cs-notes">
-<li><span class="cs-n">1</span>The tokens <var>\(X\)</var> and the four learned matrices, eq card in <a href="#multi-head-attention">Section 5</a>, lines 2 and 4.</li>
-<li><span class="cs-n">2</span>Projects <var>\(X\)</var> once per role and slices the columns into <var>\(h\)</var> heads; slice <var>\(i\)</var> is <var>\(XW_{Q,i}\)</var>, eq card in <a href="#multi-head-attention">Section 5</a>, line 2.</li>
-<li><span class="cs-n">3</span>Runs attention in every head at once, eq card in <a href="#multi-head-attention">Section 5</a>, line 1.</li>
-<li><span class="cs-n">4</span>Joins the heads back side by side, eq card in <a href="#multi-head-attention">Section 5</a>, line 3.</li>
-<li><span class="cs-n">5</span>Mixes them with <var>\(W_{O}\)</var>, eq card in <a href="#multi-head-attention">Section 5</a>, line 4.</li>
+<li><span class="cs-n">1</span>Width must divide evenly into heads because each head takes an equal slice, and the four bias-free projections are full width so slicing them, not shrinking them, creates the heads.</li>
+<li><span class="cs-n">2</span>Viewing the width as head count by head size and then transposing moves the head axis next to the batch, so each head becomes its own attention problem over the same tokens.</li>
+<li><span class="cs-n">3</span>The fused call treats batch and head as separate leading axes, so every head scores its own slice in parallel without a loop over heads.</li>
+<li><span class="cs-n">4</span>Transposing back puts the heads side by side along the width again, and reshape joins those slices in head order into one model-width row per token.</li>
+<li><span class="cs-n">5</span>The output projection mixes columns across head slices, which is the first place one head finding can shape dimensions another head wrote.</li>
 </ol></div></div>
 <p>
     Because each head scores in its own subspace, two heads can attend to different tokens. In "The animal didn't
     cross the street because it was too tired", "it" needs <strong>coreference</strong>, finding which noun a pronoun
     refers to, and the local clause around it.
   </p>
+<p>Play animates the two heads putting weight on different tokens; Reset returns to the start.</p>
 <div class="demo" id="headRoles">
 <div class="play-row"><button class="play-btn" id="headPlay" type="button">Play</button><button class="play-btn" id="headReset" type="button">Reset</button></div>
 <div aria-label="Head key" class="head-key">
@@ -61,7 +62,7 @@ out = W_O(H)                            # (B, T, d)</code></pre>
 <div class="canvas-wrap">
 <div class="attn-bars" id="headBars"></div>
 </div>
-<p class="caption"><span class="fignum">Figure 8.</span> Two heads, two places to put weight on it.</p><div class="fig-drop" id="headRoles-drop"><button type="button" class="fig-drop-head" aria-expanded="false">Notes</button><div class="fig-drop-body"><p>With illustrative weights, Head A puts its weight on animal; Head B stays on the clause around it.</p><p><a class="xref" href="#headRoles">Figure 8</a> shows two heads attending to different tokens for the same query word it. Rows carry two bars, blue for Head A and orange for Head B, and the outlined row is the query word it. Head A puts most of its weight on animal, while Head B stays on the clause around it. In the animal sentence, it needs both the noun it refers to and the words around it, and the two heads supply one each.</p></div></div>
+<p class="caption"><span class="fignum">Figure 8.</span> Two heads, two places to put weight on it.</p><div class="fig-drop" id="headRoles-drop"><button type="button" class="fig-drop-head" aria-expanded="false">Notes</button><div class="fig-drop-body"><p><a class="xref" href="#headRoles">Figure 8</a> shows two heads attending to different tokens for the same query word it. Rows carry two bars, blue for Head A and orange for Head B, and the outlined row is the query word it. Head A puts most of its weight on animal, while Head B stays on the clause around it. In the animal sentence, it needs both the noun it refers to and the words around it, and the two heads supply one each.</p></div></div>
 <p class="demo-stats" id="headStats"></p> </div>
 
 
@@ -74,6 +75,7 @@ out = W_O(H)                            # (B, T, d)</code></pre>
 <div class="eq-what">More heads, same parameter count.</div>
 <div class="eq-drop" data-equation="line1" id="tfTotalEq-line1-drop"><button type="button" class="eq-drop-head" aria-expanded="false">Parameter count has no head count</button><div class="eq-line eq-active" data-eqline="0" data-equation="line1"><span class="eq-ln">1</span>\(\displaystyle \htmlClass{eqt}{\htmlData{k=tfTotalEq-total-1}{\text{total}}} = 3\htmlStyle{color:#1f618d}{d}^{2} + \htmlStyle{color:#1f618d}{d}^{2}\)</div><div class="eq-drop-body"><div class="eq-why-part eq-active" data-eqline="0" data-part="intuition">The count has no head count in it, because slicing the same matrices adds nothing.</div><div class="eq-why-part eq-active" data-eqline="0" data-part="mathematics">This line says \(\text{total}\) equals 3 \(\htmlStyle{color:#1f618d}{d}^{2}\) plus \(\htmlStyle{color:#1f618d}{d}^{2}\). Total is the attention layer's parameter count, ignoring biases. \(\htmlStyle{color:#1f618d}{d}\) is the model width, and \(\htmlStyle{color:#1f618d}{d}^{2}\) is one square projection of that width. The 3 counts the query, key and value projections, and the last \(\htmlStyle{color:#1f618d}{d}^{2}\) counts the output matrix from the card before. The head count is nowhere in this line: each head owns a slice of each projection, so doubling the heads halves each slice and the total stays put. Only a wider \(\htmlStyle{color:#1f618d}{d}\) adds parameters, and it adds them quadratically.</div><div class="eq-why-part eq-active" data-eqline="0" data-part="example">Take a layer with more heads: each head's slice gets narrower, and the count does not move.</div></div></div>
 </div>
+<p>Move the head count control to slice the same model width into more or fewer heads; Play animates the change and Reset returns to the start.</p>
 <div class="demo" id="headParams">
 <p><strong>More heads, same parameter count</strong></p>
 <div class="play-row"><button class="play-btn" id="hpPlay" type="button">Play</button><button class="play-btn" id="hpReset" type="button">Reset</button></div>
@@ -94,7 +96,7 @@ out = W_O(H)                            # (B, T, d)</code></pre>
 </div>
 </div>
 </div>
-<p class="caption"><span class="fignum">Figure 9.</span> Many narrow heads or one wide head.</p><div class="fig-drop" id="headParams-drop"><button type="button" class="fig-drop-head" aria-expanded="false">Notes</button><div class="fig-drop-body"><p>The slices change, the parameter count does not.</p><p><a class="xref" href="#headParams">Figure 9</a> shows that more heads slice the same model width without adding parameters. The slider cuts the model dimensions into more, narrower slices, one shade per head, while the parameter bar stays the same length. The bar's two parts, the <var>\(Q\)</var>, <var>\(K\)</var> and <var>\(V\)</var> projections and <var>\(W_{O}\)</var>, never change length. With sixteen heads instead of one, each slice is narrower and the total does not move.</p></div></div>
+<p class="caption"><span class="fignum">Figure 9.</span> Many narrow heads or one wide head.</p><div class="fig-drop" id="headParams-drop"><button type="button" class="fig-drop-head" aria-expanded="false">Notes</button><div class="fig-drop-body"><p><a class="xref" href="#headParams">Figure 9</a> shows that more heads slice the same model width without adding parameters. The slider cuts the model dimensions into more, narrower slices, one shade per head, while the parameter bar stays the same length. The bar's two parts, the <var>\(Q\)</var>, <var>\(K\)</var> and <var>\(V\)</var> projections and <var>\(W_{O}\)</var>, never change length. With sixteen heads instead of one, each slice is narrower and the total does not move.</p></div></div>
 </div>
 
 

@@ -124,13 +124,6 @@
     }
 
     var REGION_IDS = ['alRegTokens', 'alRegScores', 'alRegWeights', 'alRegBlend'];
-    var EQMAP = [
-      {lines:[0], terms:['X','Q','K','V']},
-      {lines:[1], terms:['S','Q','K']},
-      {lines:[2], terms:['A','S']},
-      {lines:[3], terms:['out','A','V']}
-    ];
-
     /* The scene rebuilds on every step: regions before their step render
        in the neutral pre-reveal state, the current region is lit, later
        regions stay drawn but dimmed. Nothing is ever display:none. */
@@ -143,47 +136,6 @@
         '</div>';
     }
 
-        function syncEq(cardId, lines, terms){
-          var card = document.getElementById(cardId);
-          if(!card) return;
-          lines = lines || []; terms = terms || [];
-          var stepped = lines.length > 0;
-          card.classList.toggle('eq-stepped', stepped);
-          var ls = card.querySelectorAll('.eq-line');
-          for(var i = 0; i < ls.length; i++){
-            var li = parseInt(ls[i].getAttribute('data-eqline'), 10);
-            ls[i].classList.toggle('eq-active', !stepped || lines.indexOf(li) >= 0);
-          }
-          var ws = card.querySelectorAll('.eq-why, .eq-why-part');
-          for(var i = 0; i < ws.length; i++){
-            var ln = parseInt(ws[i].getAttribute('data-eqline'), 10);
-            ws[i].classList.toggle('eq-active', stepped && lines.indexOf(ln) >= 0);
-          }
-          var items = card.querySelectorAll('.eq-item');
-          for(var i = 0; i < items.length; i++){
-            var show = !stepped;
-            if(stepped){
-              var dt = items[i].getAttribute('data-terms');
-              var dl = items[i].getAttribute('data-lines');
-              if(dt){
-                var itemTerms = dt.split(',');
-                show = terms.some(function(t){ return itemTerms.indexOf(t) >= 0; });
-              } else if(dl){
-                var itemLines = dl.split(',').map(function(x){ return parseInt(x, 10); });
-                show = lines.some(function(l){ return itemLines.indexOf(l) >= 0; });
-              } else { show = true; }
-            }
-            items[i].classList.toggle('eq-active', show);
-          }
-          var ts = card.querySelectorAll('.eqt');
-          for(var j = 0; j < ts.length; j++)
-          {
-            /* KaTeX puts htmlData on an inner span, so read the key there */
-            var kEl = ts[j].hasAttribute('data-k') ? ts[j] : ts[j].querySelector('[data-k]');
-            ts[j].classList.toggle('eqt-active',
-              !!kEl && terms.indexOf(kEl.getAttribute('data-k')) >= 0);
-          }
-        }
 
     var cur = 0;
     var canvas = document.getElementById("attnLayerCanvas");
@@ -209,7 +161,6 @@
       for (var i = 0; i < dots.length; i++) {
         dots[i].classList.toggle("active", i === cur);
       }
-      syncEq('attnLayerEq', EQMAP[cur].lines, EQMAP[cur].terms);
     }
     prevBtn.addEventListener("click", function() { go(cur - 1); });
     nextBtn.addEventListener("click", function() { go(cur + 1); });

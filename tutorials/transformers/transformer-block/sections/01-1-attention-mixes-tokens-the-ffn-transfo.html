@@ -4,10 +4,11 @@
     Each sublayer adds its result back onto the token's vector instead of replacing it, so that running vector, the <a href="resnet.html#residual"><strong>residual stream</strong></a>, flows straight up through every block.
   </p>
 <p>
-<strong>LayerNorm</strong> (LN) rescales a token's vector to mean 0 and variance 1 using only that token's numbers (<a href="layer-normalization.html#layernorm">LayerNorm</a> has the details).
+LayerNorm (LN) first rescales a token vector to mean 0 and variance 1 using only that token numbers, then applies a learned gain and bias of size d.
     With LN before each sublayer, a layout called <strong>Pre-LN</strong>, one block is two lines plus one final LayerNorm:
   </p>
 <div class="demo" id="blockWalk">
+<p>Step through one Pre-LN block: attention branch, FFN branch, then final LayerNorm. Prev and Next move one step; the numbers jump to a step.</p>
 <div class="step-controls">
 <button class="play-btn" id="bwPrev" type="button">Prev</button>
 <div class="step-dots" id="bwDots">
@@ -40,6 +41,7 @@
 
 </div>
 <p>The Pre-LN block in PyTorch; shape (<var>\(B\)</var>, <var>\(T\)</var>, <var>\(d\)</var>) goes in and comes out.</p>
+<p>Here B is the batch count, T is the token count, d is the model width, and mask, when given, blocks forbidden query and key pairs such as later tokens in a decoder.</p>
 <pre class="cs" data-cs="5-12,14-17,18-19"><code class="language-python">import torch
 import torch.nn as nn
 from torch.nn import MultiheadAttention as MHA
@@ -60,9 +62,9 @@ class Block(nn.Module):
         u = self.W1(self.ln2(x)).relu()  # (B, T, d_ff)
         return x + self.W2(u)            # x + FFN(LN(x))</code></pre>
 <div class="code-drop"><button type="button" class="code-drop-head" aria-expanded="false">Code notes</button><div class="code-drop-body"><ol class="cs-notes">
-<li><span class="cs-n">1</span>The block's layers, two LayerNorms, attention and the FFN matrices <var>\(W_{1}\)</var> and <var>\(W_{2}\)</var> of the FFN card in <a href="#the-full-block">Section 1</a>, lines 1 and 2.</li>
-<li><span class="cs-n">2</span>Attention sublayer, line 1 of the Pre-LN card in <a href="#the-full-block">Section 1</a>.</li>
-<li><span class="cs-n">3</span>FFN sublayer, line 2 of the Pre-LN card, with <var>\(u\)</var> from line 1 of the FFN card.</li>
+<li><span class="cs-n">1</span>Two separate LayerNorms are needed because attention and FFN each read a normalized copy of the stream; sharing one norm would tie two different branch inputs to the same gain and bias.</li>
+<li><span class="cs-n">2</span>Normalizing once and passing the same y as query, key, and value makes attention read one consistent view of each token, while adding out to the untouched x keeps the original stream available to later blocks.</li>
+<li><span class="cs-n">3</span>The FFN reads a fresh normalized copy of the updated stream, widens it so ReLU can select features, then narrows back to width d so its result can be added to the stream.</li>
 </ol></div></div>
 <p>Passing one normalized tensor as query, key and value makes this self-attention.</p>
 <hr/>

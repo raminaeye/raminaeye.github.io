@@ -1,5 +1,5 @@
 <h2 id="the-bottleneck-adapter"><span class="secnum">2</span> Bottleneck adapters</h2>
-<p>The original idea is simple. Each transformer layer has an attention block, where each position mixes in information from the other positions, and a feed-forward block, which processes each position on its own. After each one you insert a small two-layer <a href="mlp.html#how">MLP</a> with a <strong>bottleneck</strong>: the hidden state, the vector that carries one position through the layer, is 768 numbers wide, and the adapter projects it down to 64 numbers and back up to 768.</p>
+<p>The original idea is simple. Each transformer layer has an attention block, where each position mixes in information from the other positions, and a feed-forward block, which processes each position on its own. After each one you insert a small two-layer perceptron, a tiny stack of two learned linear maps with a bend between them, with a <strong>bottleneck</strong>: the hidden state, the vector that carries one position through the layer, is 768 numbers wide, and the adapter projects it down to 64 numbers and back up to 768.</p>
 <figure class="diagram mtd-fig" id="fig-2">
 <div class="box frozen" id="fig-2-input">Input hidden states</div>
 <div class="arrow"><!-- @include figures/03-fig-3.svg --></div>
@@ -19,7 +19,7 @@
 <p class="caption"><span class="fignum">Figure 3.</span> Only the orange adapters learn; blue stays frozen.</p>
 <div class="fig-drop" id="fig-2-drop"><button type="button" class="fig-drop-head" aria-expanded="false">Notes</button><div class="fig-drop-body"><p><a class="xref" href="#fig-2">Figure 3</a> shows where the adapters plug in: one after the attention block and one after the feed-forward block, in every layer. The blue boxes stay frozen and never update, while the two orange boxes are the only trainable parts, so the signal flows down through frozen and trainable layers in turn. Take one RoBERTa-base layer on a GLUE sentence: the hidden states pass through frozen attention, then Adapter 1 learns its correction, then frozen feed-forward, then Adapter 2.</p></div></div></figure>
 
-<p>Transferring RoBERTa-base to GLUE (a standard suite of language-understanding tests), adapters train only a small share of parameters per task.</p>
+<p>Transferring BERT to GLUE, adapters add 3.6 percent of the parameters per task and land within 0.4 percent of full fine-tuning, which trains 100 percent per task.</p>
 <p>The listing is the whole module, kept whole at 18 lines; input and output are both <code>hidden_dim</code> wide.</p>
 <pre class="cs" data-cs="6-9,10-12,15-18"><code class="language-python">import torch.nn as nn
 
@@ -48,6 +48,7 @@ class SimpleAdapter(nn.Module):
 <p>Adapters start near the identity: the up-projection starts at zero and the adapter carries its own internal skip connection, so the frozen model is almost unchanged at step one.</p>
 <figure class="figure mtd-fig" id="fig-bn-count"><!-- @include figures/08-fig-8.svg --><figcaption class="caption"><span class="fignum">Figure 4.</span> Bottleneck adapters at hidden size 768, bottleneck 64.</figcaption><div class="fig-drop" id="fig-bn-count-drop"><button type="button" class="fig-drop-head" aria-expanded="false">Notes</button><div class="fig-drop-body"><p><a class="xref" href="#fig-bn-count">Figure 4</a> counts what one adapter costs: a down projection, an up projection, and their biases. The top row names the pieces, and a bias is one learned number added to each output. The bar below adds up every layer and adapter, and shows their combined trained share as a thin orange slice against the frozen rest. Take RoBERTa-base on a GLUE task: training only that thin slice leaves the rest where pretraining put it, and that is why the model does not forget.</p></div></div></figure>
 
+<p>Step through one adapter pass with Prev and Next, and watch the 768 numbers squeeze to 64, bend, lift back to 768, and add to the input.</p>
 <div class="demo" id="stepDemo">
 <style>
       /* Shared walkthrough equation-card contract (verbatim, all pages) */
@@ -159,7 +160,7 @@ svg text.mvar,svg tspan.mvar{font-family:Georgia,'Times New Roman','Nimbus Roman
 </div>
 </div>
 <p class="caption"><span class="fignum">Figure 5.</span> Most trainable parameters sit in the two projections.</p>
-<div class="fig-drop" id="stepDemo-drop"><button type="button" class="fig-drop-head" aria-expanded="false">Notes</button><div class="fig-drop-body"><p>The layer norms and the head train too.</p><p><a class="xref" href="#stepDemo">Figure 5</a> walks one adapter step by step: the frozen features squeeze down, bend, lift back up, and add to the input. The five steps run down the flow from frozen features to the added update, and <a class="xref" href="#stepDemoEq">the equation card below</a> stays visible at rest while each step highlights the line its stage belongs to. Take one RoBERTa-base position: at step 2 its 768 numbers squeeze into 64, and at step 5 the lifted update joins the frozen input.</p></div></div>
+<div class="fig-drop" id="stepDemo-drop"><button type="button" class="fig-drop-head" aria-expanded="false">Notes</button><div class="fig-drop-body"><p><a class="xref" href="#stepDemo">Figure 5</a> walks one adapter step by step: the frozen features squeeze down, bend, lift back up, and add to the input. The five steps run down the flow from frozen features to the added update, and <a class="xref" href="#stepDemoEq">the equation card below</a> stays visible at rest while each step highlights the line its stage belongs to. Take one RoBERTa-base position: at step 2 its 768 numbers squeeze into 64, and at step 5 the lifted update joins the frozen input.</p></div></div>
 <div class="step-outcome" id="stepOutcome"></div>
 <div class="step-tally" id="stepTally"></div>
 <div class="eq-card" id="stepDemoEq">
@@ -173,6 +174,7 @@ svg text.mvar,svg tspan.mvar{font-family:Georgia,'Times New Roman','Nimbus Roman
 
 <script><!-- @include scripts/02-inline.js --></script>
 <p>Wider bottleneck, more room to learn, more parameters to train.</p>
+<p>The slider has three stops, and each stop changes the bar and the verdict below it, from a narrow squeeze that can underfit to a roomier one that costs more.</p>
 <div class="demo" id="widthDemo">
 <div class="demo-controls">
 <label for="widthSlider">Bottleneck width</label>
@@ -182,7 +184,7 @@ svg text.mvar,svg tspan.mvar{font-family:Georgia,'Times New Roman','Nimbus Roman
 <div class="bw-labels"><span style="left:16.4%">768 in</span><span style="left:50%">bottleneck</span><span style="left:72.7%">768 out</span></div>
 <div class="demo-stats" id="widthStats">Room to learn at a small cost.</div>
 <p class="caption"><span class="fignum">Figure 6.</span> The bottleneck width sets how much room the update has.</p>
-<div class="fig-drop" id="widthDemo-drop"><button type="button" class="fig-drop-head" aria-expanded="false">Notes</button><div class="fig-drop-body"><p><a class="xref" href="#widthDemo">Figure 6</a> shows the bottleneck width as a slider: the 768-wide signal squeezes through a bar whose height follows the width. The slider has three stops, and each stop changes the bar and the verdict below it, from a narrow squeeze that can underfit to a roomier one that costs more. Take a small GLUE task on RoBERTa-base: the middle stop gives room to learn at a small cost, while the narrow stop risks underfitting it.</p></div></div>
+<div class="fig-drop" id="widthDemo-drop"><button type="button" class="fig-drop-head" aria-expanded="false">Notes</button><div class="fig-drop-body"><p><a class="xref" href="#widthDemo">Figure 6</a> shows the bottleneck width as a slider: the 768-wide signal squeezes through a bar whose height follows the width. Take a small GLUE task on RoBERTa-base: the middle stop gives room to learn at a small cost, while the narrow stop risks underfitting it.</p></div></div>
 </div>
 
 <script><!-- @include scripts/03-inline.js --></script>

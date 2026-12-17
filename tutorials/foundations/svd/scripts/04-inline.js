@@ -182,26 +182,26 @@
       tileCvs[t2].style.opacity=(t2<k)?'1':'0.55';
       tileCvs[t2].style.outline=(t2<k)?'':'1px solid #bdc3c7';
       tileCvs[t2].classList.toggle('t2-kept', t2<k);
-      tileCvs[t2].classList.toggle('t2-cur', t2===Math.min(k,NTILE)-1);
+      tileCvs[t2].classList.toggle('t2-cur', k<=NTILE && t2===k-1);
     }
     for(i=0;i<NBAR;i++){
       var hgt=(s[i]/s[0])*48;
       bars[i].setAttribute('y', (58-hgt).toFixed(1));
       bars[i].setAttribute('height', Math.max(0.5, hgt).toFixed(1));
-      bars[i].setAttribute('style', 'fill:'+(i===k-1?'#a04000':(i<k?'#0e6b59':GRAY)));
+      bars[i].setAttribute('style', 'fill:'+(i===k-1?'#1d4e89':(i<k?'#0e6b59':GRAY)));
     }
     var share=100*kept/tot;
     fill.style.width=share.toFixed(1)+'%';
     document.getElementById('t2Lab').textContent='kept share '+share.toFixed(1)+' percent (rounded)';
     var svals=[]; for(i=0;i<6;i++) svals.push(Math.round(s[i]));
-    document.getElementById('t2Sums').textContent='s1 to s6: '+svals.join(', ')+'. Squared sums (thousands) first '+k+': '+(kept/1000).toFixed(1)+', all 92: '+(tot/1000).toFixed(1)+'. Ratio is the share. Max k is 32, so rounded 100.0 can drop blocks.';
-    document.getElementById('t2Read').textContent='k = '+k+' blocks kept, kept share '+share.toFixed(1)+' percent.';
+    document.getElementById('t2Sums').textContent='s1 to s6 (rounded to whole numbers, sums use unrounded values): '+svals.join(', ')+'. Squared sums (thousands) first '+k+': '+(kept/1000).toFixed(1)+', all 92: '+(tot/1000).toFixed(1)+'. Ratio is the share. Max k is 32, so rounded 100.0 can drop blocks.';
+    document.getElementById('t2Read').textContent='k = '+k+(k===1?' block':' blocks')+' kept, kept share '+share.toFixed(1)+' percent.';
     document.getElementById('t2KVal').textContent='k = '+k;
     var kIn=document.getElementById('t2K');
     if(+kIn.value!==k) kIn.value=k;
-    kIn.setAttribute('aria-valuetext', 'k equals '+k+' blocks kept, kept share '+share.toFixed(1)+' percent');
+    kIn.setAttribute('aria-valuetext', 'k equals '+k+(k===1?' block':' blocks')+' kept, kept share '+share.toFixed(1)+' percent');
     barsSvg.setAttribute('aria-valuenow', k);
-    barsSvg.setAttribute('aria-valuetext', 'k equals '+k+' blocks kept, kept share '+share.toFixed(1)+' percent');
+    barsSvg.setAttribute('aria-valuetext', 'k equals '+k+(k===1?' block':' blocks')+' kept, kept share '+share.toFixed(1)+' percent');
   }
   var soundBtns=document.querySelectorAll('#t2Sound button');
   for(var q=0;q<soundBtns.length;q++) soundBtns[q].addEventListener('click', function(){

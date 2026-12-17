@@ -41,7 +41,7 @@
     for(i=0;i<PTS.length;i++){ q=screen(st.c, st.f(PTS[i]));
       DOTS[i].setAttribute('cx',q[0].toFixed(1)); DOTS[i].setAttribute('cy',q[1].toFixed(1));
       DOTS[i].setAttribute('r', i===0?'6':'5');
-      DOTS[i].style.fill=(i===0)?'#c0392b':'#2c3e50';
+      DOTS[i].style.fill=(i===0)?'#a93226':'#2c3e50';
     }
     q=screen(st.c, st.f(PTS[0]));
     var ring=E('w1Ring'); ring.setAttribute('cx',q[0]); ring.setAttribute('cy',q[1]);

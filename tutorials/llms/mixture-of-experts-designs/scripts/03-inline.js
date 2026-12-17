@@ -69,5 +69,7 @@ var DZ = (function () {
   mS.addEventListener('input', upd); on.addEventListener('click', function () { setShared(true); }); off.addEventListener('click', function () { setShared(false); });
   function tick() { seed++; upd(); }
   if (!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) timer = null;
+  var demo = document.getElementById('moeDesignTool');
+  if (demo) demo.wtStep = function (ordinal) { mS.value = String(Math.max(0, Math.min(3, ordinal | 0))); setShared(true); };
   upd();
 })();

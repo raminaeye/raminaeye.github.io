@@ -294,7 +294,7 @@
          keeps its space before the first assignment so nothing below moves */
       var scored = assign.length && assign[0] >= 0;
       var pct = (scored && wref > 0) ? Math.max(2, Math.min(100, 100 * wcss() / wref)) : 0;
-      html += '<span class="km-wrow" style="visibility:' + (scored ? 'visible' : 'hidden') + '">WCSS <strong>' + Math.round(wcss()) + '</strong> against round one <strong>' + Math.round(wref) + '</strong> <span class="km-wbar"><i style="width:' + pct.toFixed(1) + '%"></i></span></span>';
+      html += '<span class="km-wrow" style="visibility:' + (scored ? 'visible' : 'hidden') + '">WCSS <strong>' + Math.round(wcss()) + '</strong>, bar scaled to round one <strong>' + Math.round(wref) + '</strong> <span class="km-wbar" role="img" aria-label="WCSS bar scaled to round one"><i style="width:' + pct.toFixed(1) + '%"></i></span></span>';
       el.innerHTML = html;
     }
 
@@ -388,7 +388,7 @@
       }
       reserveH(document.getElementById('kmNarr'), ['The 4 centers sit at random starts and no point has a cluster yet.',
         'In round 10 every point joined its nearest center.', 'In round 10 every center jumped to the middle of its members.', 'Nobody moves anymore. Finished after 10 rounds.']);
-      var row = '<span class="km-wrow">WCSS <strong>3806</strong> against round one <strong>3806</strong> <span class="km-wbar"><i style="width:100%"></i></span></span>';
+      var row = '<span class="km-wrow">WCSS <strong>3806</strong>, bar scaled to round one <strong>3806</strong> <span class="km-wbar"><i style="width:100%"></i></span></span>';
       reserveH(document.getElementById('kmStats'), ['round <strong>10</strong> &nbsp;&middot;&nbsp; next the <strong>points pick centers</strong>' + row,
         '<strong>converged</strong> after 10 rounds (tolerance 0.01)' + row]);
       var lg4 = ''; for (var c4 = 0; c4 < 4; c4++) lg4 += '<span><span class="sw"></span>' + NAMES[c4 % NAMES.length] + ' cluster</span>';

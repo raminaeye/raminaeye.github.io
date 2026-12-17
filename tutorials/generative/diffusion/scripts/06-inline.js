@@ -35,7 +35,8 @@
 })();
 (function(){
   // Tool: the 7 noised to step t with one fixed noise image
-  var svg = document.getElementById('dfToolSvg');
+  var svgRoot = document.getElementById('dfToolSvg');
+  var svg = document.getElementById('dfToolInner') || svgRoot;
   if (!svg) return;
   function dec(id){ var s = atob(document.getElementById(id).textContent.trim()), a = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); return a; }
   var dig = dec('df-digits'), epsb = dec('df-eps'), N = 784, x0 = new Float64Array(N), eps = new Float64Array(N), i;
@@ -82,7 +83,7 @@
     mL.setAttribute('cx', x); mL.setAttribute('cy', py(abL[t])); mC.setAttribute('cx', x); mC.setAttribute('cy', py(abC[t]));
     pL.style.opacity = sched ? 0.45 : 1; pC.style.opacity = sched ? 1 : 0.45; lL.style.opacity = lgL.style.opacity = pL.style.opacity; lC.style.opacity = lgC.style.opacity = pC.style.opacity;
     if (val) val.textContent = t;
-    svg.setAttribute('aria-label', 'Top: the handwritten 7 noised to step ' + t + ' with one fixed noise image. Bottom: alpha-bar against the step for the linear and cosine schedules, with a marker at step ' + t + ' on each. The ' + (sched ? 'cosine' : 'linear') + ' schedule is selected and its alpha-bar at step ' + t + ' is ' + (t === 0 ? '1' : f3(ab)) + '.');
+    svgRoot.setAttribute('aria-label', 'Top: the handwritten 7 noised to step ' + t + ' with one fixed noise image. Bottom: alpha-bar against the step for the linear and cosine schedules, with a marker at step ' + t + ' on each. The ' + (sched ? 'cosine' : 'linear') + ' schedule is selected and its alpha-bar at step ' + t + ' is ' + (t === 0 ? '1' : f3(ab)) + '.');
     var sentence = 'At step ' + t + ' the ' + (sched ? 'cosine' : 'linear') + ' schedule has alpha-bar at ' + (t === 0 ? '1' : f3(ab)) + '.';
     out.textContent = sentence;
     clearTimeout(draw.liveTimer);

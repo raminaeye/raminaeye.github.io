@@ -39,7 +39,7 @@
     var R = { x0: 12 + 16 * k, x1: 590, y0: 10, y1: Hh - 14 * k - 14 - band };
     function X(v) { return R.x0 + v * (R.x1 - R.x0); }
     function Y(v) { v = Math.max(-YR, Math.min(YR, v)); return (R.y0 + R.y1) / 2 - v / YR * (R.y1 - R.y0) / 2; }
-    ctx.strokeStyle = '#7f8c8d'; ctx.lineWidth = 1; ctx.strokeRect(R.x0, R.y0, R.x1 - R.x0, R.y1 - R.y0);
+    ctx.strokeStyle = '#5d6d7e'; ctx.lineWidth = 1; ctx.strokeRect(R.x0, R.y0, R.x1 - R.x0, R.y1 - R.y0);
     ctx.strokeStyle = '#aab7c4'; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(R.x0, Y(0)); ctx.lineTo(R.x1, Y(0)); ctx.stroke(); ctx.setLineDash([]);
     for (var i = 0; i < N; i++) {
       var st = -g[i] / h[i];

@@ -56,7 +56,7 @@
     }
     txt(ctx, 'shake \u2192', (P.x0 + P.x1) / 2, py(0) + 14 * k2 + 16 * kk, { a: 'center', s: 15 });
     /* lower strip */
-    ctx.strokeStyle = '#7f8c8d'; ctx.lineWidth = 1; ctx.strokeRect(S.x0, S.y0, S.x1 - S.x0, S.y1 - S.y0);
+    ctx.strokeStyle = '#5d6d7e'; ctx.lineWidth = 1; ctx.strokeRect(S.x0, S.y0, S.x1 - S.x0, S.y1 - S.y0);
     var lab = '';
     if (step === 2) {
       lab = 'curvature of each window';
@@ -72,13 +72,13 @@
         ctx.fillStyle = v[2]; ctx.fillRect(x0, Math.min(mid, mid - hh), bw * 0.5, Math.abs(hh));
         txt(ctx, v[1], x0, S.y1 - 6, { s: 13, w: 600 });
       });
-      ctx.strokeStyle = '#7f8c8d'; ctx.beginPath(); ctx.moveTo(S.x0, mid); ctx.lineTo(S.x1, mid); ctx.stroke();
+      ctx.strokeStyle = '#5d6d7e'; ctx.beginPath(); ctx.moveTo(S.x0, mid); ctx.lineTo(S.x1, mid); ctx.stroke();
     }
     if (step === 4) {
       lab = 'gain at each gap';
       var gm = Math.max.apply(null, gaps.map(function (q) { return q.gain; })), gl = Math.min(0, Math.min.apply(null, gaps.map(function (q) { return q.gain; })));
       var zy = S.y1 - 8 - (0 - gl) / (gm - gl) * (S.y1 - S.y0 - 24);
-      ctx.strokeStyle = '#7f8c8d'; ctx.beginPath(); ctx.moveTo(S.x0, zy); ctx.lineTo(S.x1, zy); ctx.stroke();
+      ctx.strokeStyle = '#5d6d7e'; ctx.beginPath(); ctx.moveTo(S.x0, zy); ctx.lineTo(S.x1, zy); ctx.stroke();
       gaps.forEach(function (q) {
         var X = px(q.x), Y = S.y1 - 8 - (q.gain - gl) / (gm - gl) * (S.y1 - S.y0 - 24);
         ctx.fillStyle = q.gain < 0 ? '#bdc3c7' : (q === B ? '#0e6655' : '#1f618d');
@@ -90,7 +90,7 @@
     if (step === 5 || step === 6) {
       lab = step === 5 ? 'leaf scores of the new tree' : 'the tree, scaled by the learning rate';
       var wm = Math.max(Math.abs(wL), Math.abs(wR)), zy2 = (S.y0 + S.y1) / 2 + 6, sc = (S.y1 - S.y0 - 40) / 2 / wm * (step === 6 ? NU : 1);
-      ctx.strokeStyle = '#7f8c8d'; ctx.beginPath(); ctx.moveTo(S.x0, zy2); ctx.lineTo(S.x1, zy2); ctx.stroke();
+      ctx.strokeStyle = '#5d6d7e'; ctx.beginPath(); ctx.moveTo(S.x0, zy2); ctx.lineTo(S.x1, zy2); ctx.stroke();
       [[S.x0, px(B.x), wL], [px(B.x), S.x1, wR]].forEach(function (s2) {
         var Y = zy2 - s2[2] * sc; ctx.strokeStyle = '#196f3d'; ctx.lineWidth = 4 * k2; ctx.beginPath(); ctx.moveTo(s2[0] + 6, Y); ctx.lineTo(s2[1] - 6, Y); ctx.stroke();
         var mx2 = (s2[0] + s2[1]) / 2; ctx.lineWidth = 2.5 * k2; ctx.beginPath(); ctx.moveTo(mx2, zy2); ctx.lineTo(mx2, Y); ctx.stroke();

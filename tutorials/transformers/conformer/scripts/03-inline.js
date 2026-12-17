@@ -138,6 +138,36 @@ function syncEq(cardId, lines, terms){
       });
       /* ---- Reset: stop the walk, back to step 1 ---- */
       resetBtn.addEventListener('click', function () { stopPlay(); step = 0; render(); });
+      /* Walkthrough step: the ordinal is the walk step itself, clamped to
+         the six steps, so seeking lands on the exact stage. */
+      document.getElementById('stepDemo').wtStep = function (ordinal) {
+        stopPlay();
+        step = Math.max(0, Math.min(STEPS.length - 1, ordinal | 0));
+        render();
+      };
       render();
+    })();
+
+    (function () {
+      var root = document.getElementById('cf1Static');
+      if (!root) return;
+      /* Static paper figure with no controls: wtStep highlights one part
+         overlay at a time, bottom to top in narration order, and changes
+         nothing else on the page. */
+      var parts = [
+        'cf1Static-half-feed-forward-first',
+        'cf1Static-attention',
+        'cf1Static-convolution',
+        'cf1Static-half-feed-forward-second',
+        'cf1Static-layernorm',
+        'cf1Static-residual-lines'
+      ];
+      root.wtStep = function (ordinal) {
+        var n = Math.max(0, Math.min(parts.length - 1, ordinal | 0));
+        parts.forEach(function (id, i) {
+          var el = document.getElementById(id);
+          if (el) el.classList.toggle('wt-on', i === n);
+        });
+      };
     })();
     

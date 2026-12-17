@@ -200,6 +200,14 @@
         probe = 12;
         render();
       });
+      /* Walkthrough stages in narration order: probe inside the vowel, then
+         probe on the silence frame at the edge. */
+      document.getElementById('locDemo').wtStep = function (ordinal) {
+        var stages = [8, 0];
+        stopPlay(600);
+        probe = stages[Math.max(0, Math.min(stages.length - 1, ordinal | 0))];
+        render();
+      };
       function locSchedule() {
         timer = setTimeout(function () {
           probe++;

@@ -34,6 +34,16 @@
         draw();
       });
     });
+    /* walkthrough stages: fast pair far out, slow pair at the same place, default fast pair */
+    root.wtStep = function (ordinal) {
+      var stages = [['fast', 15], ['slow', 15], ['fast', 5]];
+      var st = stages[Math.max(0, Math.min(stages.length - 1, ordinal | 0))];
+      pair = st[0]; s.value = String(st[1]);
+      Array.prototype.forEach.call(root.querySelectorAll('button[data-pair]'), function (x) {
+        x.classList.toggle('active', x.getAttribute('data-pair') === pair);
+      });
+      draw();
+    };
     draw();
   })();
   

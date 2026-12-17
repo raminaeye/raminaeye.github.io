@@ -21,8 +21,8 @@
       return g;
     }
     /* static parts */
-    el('text', { x: 100, y: 22, 'text-anchor': 'middle', style: 'font-weight:700' }, svg, 'Post-LN (original)');
-    el('text', { x: 300, y: 22, 'text-anchor': 'middle', style: 'font-weight:700' }, svg, 'Pre-LN (today)');
+    el('text', { id: 'lnPostTitle', x: 100, y: 22, 'text-anchor': 'middle', style: 'font-weight:700' }, svg, 'Post-LN (original)');
+    el('text', { id: 'lnPreTitle', x: 300, y: 22, 'text-anchor': 'middle', style: 'font-weight:700' }, svg, 'Pre-LN (today)');
     var sep = el('line', { x1: 200, y1: 86, x2: 200, y2: 480, style: 'stroke:#d5d8dc;stroke-width:1.5px' }, svg);
     el('text', { x: 8, y: 52, style: 'fill:#c0392b' }, svg, 'red bar, size of the gradient reaching');
     var r2 = el('text', { x: 8, y: 76, style: 'fill:#c0392b' }, svg);
@@ -32,15 +32,15 @@
     var red = [];
     for (var c = 0; c < 2; c++) {
       el('rect', { x: G.x0[c], y: G.redY, width: G.bar, height: G.redH, rx: 4, style: 'fill:#eef1f4' }, svg);
-      red.push(el('rect', { x: G.x0[c], y: G.redY, width: 0, height: G.redH, rx: 4, style: 'fill:#c0392b' }, svg));
+      red.push(el('rect', { id: c === 0 ? 'lnPostGradientBar' : 'lnPreGradientBar', x: G.x0[c], y: G.redY, width: 0, height: G.redH, rx: 4, style: 'fill:#c0392b' }, svg));
     }
     /* Pre-LN: one final LayerNorm above the top block, so the gradient passes it before reaching block N.
        Post-LN: no top box; a purple tick on every row is the LN after each add. */
-    el('rect', { x: G.x0[1], y: G.lnY, width: G.bar, height: G.lnH, rx: 6, style: 'fill:#f4ecf7;stroke:#7d3c98;stroke-width:1.2px' }, svg);
+    el('rect', { id: 'lnPreFinalNorm', x: G.x0[1], y: G.lnY, width: G.bar, height: G.lnH, rx: 6, style: 'fill:#f4ecf7;stroke:#7d3c98;stroke-width:1.2px' }, svg);
     el('rect', { x: G.x0[0] + G.bar - 18, y: G.lnY + 9, width: 5, height: 14, rx: 1, style: 'fill:#7d3c98' }, svg);
     el('text', { x: G.x0[0] + G.bar - 22, y: G.lnY + 21, 'text-anchor': 'end', style: 'font-weight:400' }, svg, 'LN after each add');
     el('text', { x: G.x0[1] + G.bar / 2, y: G.lnY + 21, 'text-anchor': 'middle', style: 'font-weight:400' }, svg, 'final LayerNorm');
-    var rows = el('g', {}, svg), ref = el('g', {}, svg);
+    var rows = el('g', { id: 'lnStreamRows' }, svg), ref = el('g', { id: 'lnInputRef' }, svg);
     var bl = el('text', { x: 8, y: 506, style: 'fill:#1f618d' }, svg, 'blue bar, size (RMS) of the stream ');
     el('tspan', { style: 'font-style:italic' }, bl, 'x');
     var leg = [bl, el('text', { x: 8, y: 530 }, svg, 'leaving each block, block 1 lowest'),
@@ -88,6 +88,14 @@
     range.addEventListener('input', draw);
     range.addEventListener('keydown', function (e) { if (e.key === ' ' || e.key === 'Spacebar') e.preventDefault(); });   /* Space must not scroll the page; arrows keep their native steps */
     btns.forEach(function (bt) { bt.addEventListener('click', function () { range.value = bt.getAttribute('data-n'); draw(); }); });
+    /* Walkthrough try units, in narration order: drag to the deep extreme,
+       then the deepest preset (BERT-large, same depth, its button active
+       via draw), then back to the rest depth. No animation to stop. */
+    root.wtStep = function (ordinal) {
+      var stages = [LN.NMAX, LN.NMAX, LN.REST];
+      range.value = stages[Math.max(0, Math.min(stages.length - 1, ordinal | 0))];
+      draw();
+    };
     range.value = LN.REST;   /* rest state on every load, including back/forward restores */
     draw();
   })();

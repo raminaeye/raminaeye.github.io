@@ -312,6 +312,23 @@
         noteEl.textContent = '';
         render();
       });
+      /* Walkthrough stages in narration order: relative mode with the query
+         on a vowel frame after the utterance shifts, then absolute mode with
+         the same query and the same shift. */
+      document.getElementById('attnDemo').wtStep = function (ordinal) {
+        var stages = [
+          { mode: 'rel', query: 5, shift: 2 },
+          { mode: 'abs', query: 5, shift: 2 }
+        ];
+        var s = stages[Math.max(0, Math.min(stages.length - 1, ordinal | 0))];
+        stopPlay(600);
+        mode = s.mode; query = s.query; shift = s.shift; flashUntil = 0;
+        noteEl.innerHTML = mode === 'rel'
+          ? 'Shifting the utterance leaves the bars where they are: same sounds, same distances, same answer.'
+          : 'Shifting the utterance moves the bars: same sounds, different answer, just because the clock moved.';
+        render();
+        reserveAttnShiftNote();
+      };
       render();
       reserveAttnShiftNote();
     })();

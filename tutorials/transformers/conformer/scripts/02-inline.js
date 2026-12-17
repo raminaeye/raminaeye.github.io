@@ -94,6 +94,17 @@
         btns.forEach(function (x) { x.classList.toggle('active', x.getAttribute('data-s') === '2'); });
         render();
       });
+      /* Walkthrough stages in narration order: fours, where the short t
+         burst vanishes inside one merged frame, then reset to pairs. */
+      document.getElementById('subDemo').wtStep = function (ordinal) {
+        var stages = [4, 2];
+        stopPlay(600);
+        stride = stages[Math.max(0, Math.min(stages.length - 1, ordinal | 0))];
+        btns.forEach(function (x) {
+          x.classList.toggle('active', parseInt(x.getAttribute('data-s'), 10) === stride);
+        });
+        render();
+      };
       render();
     })();
     

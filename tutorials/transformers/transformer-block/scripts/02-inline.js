@@ -72,6 +72,11 @@
     });
     prev.addEventListener('click', function () { if (cur > 0) { cur--; render(); } });
     next.addEventListener('click', function () { if (cur < groups.length - 1) { cur++; render(); } });
+    /* Walkthrough try units: ordinal 0 is the attention step, 1 the FFN step
+       the narration returns to with Prev, 2 the final LayerNorm. */
+    root.wtStep = function (ordinal) {
+      cur = Math.max(0, Math.min(groups.length - 1, ordinal | 0)); render();
+    };
     render();
   })();
   

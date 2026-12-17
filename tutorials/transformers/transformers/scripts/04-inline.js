@@ -76,5 +76,12 @@
       slider.value = 3;
       render();
     });
+    /* walkthrough stages: sixteen heads, one head, default eight heads */
+    document.getElementById("headParams").wtStep = function (ordinal) {
+      var stages = [4, 0, 3];
+      stopPlay();
+      slider.value = stages[Math.max(0, Math.min(stages.length - 1, ordinal | 0))];
+      render();
+    };
   })();
   

@@ -135,6 +135,13 @@
         }, 2200);
       }
     });
+    /* walkthrough stages: Head A only, Head B only, both heads at rest */
+    document.getElementById("headRoles").wtStep = function (ordinal) {
+      var stages = [0, 1, -1];
+      var s = stages[Math.max(0, Math.min(stages.length - 1, ordinal | 0))];
+      stopPlay(false);
+      if (s < 0) { neutral(); } else { zero(); showHead(s); }
+    };
     draw();
     neutral();
   })();

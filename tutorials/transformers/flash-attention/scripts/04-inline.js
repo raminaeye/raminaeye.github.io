@@ -103,5 +103,13 @@
     for (var k = 0; k < sBtns.length; k++) sBtns[k].classList.toggle('active', sBtns[k] === this);
     setMax(); J.value = "1"; draw(true);
   });
+  /* walkthrough stages: medium tiles all landed, large tiles all landed, default medium first tile */
+  document.getElementById('faTool').wtStep = function (ordinal) {
+    var stages = [[1, 4], [2, 2], [1, 1]];
+    var s = stages[Math.max(0, Math.min(stages.length - 1, ordinal | 0))];
+    sIdx = s[0]; setMax(); J.value = String(s[1]);
+    for (var k = 0; k < sBtns.length; k++) sBtns[k].classList.toggle('active', +sBtns[k].getAttribute('data-s') === sIdx);
+    draw(false);
+  };
   setMax(); J.value = "1"; draw(false);
 })();

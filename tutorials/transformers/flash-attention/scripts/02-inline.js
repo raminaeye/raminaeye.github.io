@@ -56,5 +56,6 @@ function tcWalk(rootId, steps) {
   }
   prev.addEventListener('click', function () { show(cur - 1); });
   next.addEventListener('click', function () { show(cur + 1); });
+  root.wtStep = function (ordinal) { show(ordinal | 0); };
   show(0);
 }

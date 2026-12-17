@@ -216,6 +216,8 @@
     for (var d = 0; d < dots.length; d++) {
       (function(i) { dots[i].addEventListener("click", function() { go(i); }); })(d);
     }
+    /* walkthrough: ordinal steps tokens, scores, weights, output; go clamps */
+    document.getElementById("attnLayer").wtStep = function (ordinal) { go(ordinal | 0); };
     // Keep one stable height in every step: reserve the tallest scene and outcome.
     function reserve() {
       var keep = cur, mc = 0, mo = 0;

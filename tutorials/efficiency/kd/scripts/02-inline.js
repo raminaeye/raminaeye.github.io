@@ -1,7 +1,8 @@
 
    (function () {
     var NS = 'http://www.w3.org/2000/svg';
-    var svg = document.getElementById('kdSvg');
+    var svgRoot = document.getElementById('kdSvg');
+    var svg = document.getElementById('kdSvgInner') || svgRoot;
     var out = document.getElementById('kdOutcome');
     var prev = document.getElementById('kdPrev');
     var next = document.getElementById('kdNext');
@@ -20,7 +21,7 @@
     var TX0 = 50, TGW = 124, SX0 = 200, SGW = 124, YT = 72, YB = 180;
 
     // Font scale: keep every glyph at 12px or larger on screen, desktop and 390px.
-    var FS = Math.max(12, Math.ceil(12 * 340 / (svg.clientWidth || 340)));
+    var FS = Math.max(12, Math.ceil(12 * 363 / ((svgRoot && svgRoot.clientWidth) || 363)));
 
     var titles = ["The teacher's soft targets", "The student's guess", "Two targets, one loss", "The student updates"];
     var outcomes = [
@@ -131,10 +132,10 @@
           }
         }
     var KDEQMAP = [
-      { lines: [2], terms: ['T'] },
-      { lines: [2], terms: ['T'] },
-      { lines: [0, 1], terms: ['alpha', 'Lce', 'Lkl'] },
-      { lines: [0, 1], terms: ['alpha', 'Lce', 'Lkl'] }
+      { lines: [2], terms: ['kdStepEq-softShares-T-2'] },
+      { lines: [2], terms: ['kdStepEq-softShares-T-2'] },
+      { lines: [0, 1], terms: ['kdStepEq-hardLabel-alpha-1', 'kdStepEq-softTarget-alpha-2', 'kdStepEq-hardLabel-Lce-1', 'kdStepEq-softTarget-Lkl-1'] },
+      { lines: [0, 1], terms: ['kdStepEq-hardLabel-alpha-1', 'kdStepEq-softTarget-alpha-2', 'kdStepEq-hardLabel-Lce-1', 'kdStepEq-softTarget-Lkl-1'] }
     ];
     function render(k) {
       while (svg.firstChild) svg.removeChild(svg.firstChild);
@@ -144,7 +145,7 @@
       svg.appendChild(tx(262, 34, 'student', FS + 1, 'middle', INK, 700));
       var i;
       if (k === 0) {
-        group(TX0, TGW, teacherF, teacherCols, ['64.5%','19.4%','9.6%','6.5%'], false, 'T', '#9b59b6');
+        group(TX0, TGW, teacherF, teacherCols, ['64.5%','19.4%','9.6%','6.5%'], false, 'kdStepEq-softShares-T-2', '#9b59b6');
         group(SX0, SGW, flatF, studentCols, ['25%','25%','25%','25%'], true);
       } else if (k === 1) {
         group(TX0, TGW, teacherF, teacherCols, ['64.5%','19.4%','9.6%','6.5%'], true);
@@ -155,11 +156,11 @@
         group(SX0, SGW, flatF, studentCols, ['25%','25%','25%','25%'], false);
         svg.appendChild(tx(175, 56, 'soft ranking from the teacher', FS, 'middle', MUT));
         var softArrow = arrow(135, 65, 240, 65, '#1f618d');
-        softArrow.setAttribute('data-eqk', 'Lkl');
+        softArrow.setAttribute('data-eqk', 'kdStepEq-softTarget-Lkl-1');
         softArrow.setAttribute('style', 'color:#1f618d');
         svg.appendChild(softArrow);
         var ox = SX0 + (SGW / 4 - 20) / 2 - 6;
-        svg.appendChild(el('rect', { x: ox, y: YT, width: 32, height: YB - YT, fill: 'none', stroke: '#7f8c8d', 'stroke-width': 2, 'stroke-dasharray': '6 4', 'data-eqk': 'Lce', 'style': 'color:#7f8c8d' }));
+        svg.appendChild(el('rect', { x: ox, y: YT, width: 32, height: YB - YT, fill: 'none', stroke: '#7f8c8d', 'stroke-width': 2, 'stroke-dasharray': '6 4', 'data-eqk': 'kdStepEq-hardLabel-Lce-1', 'style': 'color:#7f8c8d' }));
       } else {
         group(TX0, TGW, teacherF, teacherCols, ['64.5%','19.4%','9.6%','6.5%'], true);
         group(SX0, SGW, stepF, studentCols, ['45.1%','20.4%','17.7%','16.8%'], false);
@@ -173,7 +174,7 @@
           var upArrow;
           if (top < base - 4) upArrow = arrow(cx, base - 7, cx, top + 7, INK);
           else upArrow = arrow(cx, base + 3, cx, top + 5, INK);
-          upArrow.setAttribute('data-eqk', 'Lkl');
+          upArrow.setAttribute('data-eqk', 'kdStepEq-softTarget-Lkl-1');
           upArrow.setAttribute('style', 'color:' + INK);
           svg.appendChild(upArrow);
         }

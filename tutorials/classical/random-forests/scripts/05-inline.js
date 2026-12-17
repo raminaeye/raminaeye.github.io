@@ -55,7 +55,7 @@
   }
   function drawCurve(B, f) {
     var c2 = TL.canvasFit(curCv, 600, 160), k = c2._k; c2.fillStyle = '#ffffff'; c2.fillRect(0, 0, 600, 160);
-    var R = { x0: 12, x1: 600 - 80 * k, y0: 10 + 15 * k, y1: 160 - 13 * k - 12 }, lo = 1;
+    var R = { x0: 46 * k, x1: 600 - 80 * k, y0: 10 + 15 * k, y1: 160 - 13 * k - 12 }, lo = 1;
     f.te.concat(f.oob).forEach(function (v) { if (v != null) lo = Math.min(lo, v); });
     lo = Math.max(0, lo - 0.03); var hi = 1;
     var xs = function (i) { return i / (BMAX - 1); };
@@ -75,7 +75,7 @@
     c2.fillStyle = '#2c3e50'; c2.font = '600 13px sans-serif'; c2.textBaseline = 'top'; c2.textAlign = 'center';
     c2.textAlign = 'center'; [1, 25, 50].forEach(function (v) { c2.fillText(String(v), R.x0 + xs(v - 1) * (R.x1 - R.x0), R.y1 + 8); });
     if (B === 0) return;
-    c2.textAlign = 'left'; c2.lineJoin = 'round'; c2.strokeStyle = '#ffffff'; c2.lineWidth = 4; c2.textBaseline = 'bottom'; c2.strokeText(Math.round(lo * 100) + '%', R.x0, R.y1 - 2); c2.fillText(Math.round(lo * 100) + '%', R.x0, R.y1 - 2); c2.textBaseline = 'top'; c2.strokeText('100%', R.x0, R.y0 + 2); c2.fillText('100%', R.x0, R.y0 + 2);
+    c2.textAlign = 'right'; c2.textBaseline = 'bottom'; c2.fillText(Math.round(lo * 100) + '%', R.x0 - 6, R.y1); c2.textBaseline = 'top'; c2.fillText('100%', R.x0 - 6, R.y0);
   }
   var timer = null, lastOutT = 0, outTimer = null, latestOut = '', endPending = false;
   /* Live region quiet during Play: the readout text holds at least 2100 ms

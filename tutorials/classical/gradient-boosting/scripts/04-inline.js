@@ -20,7 +20,14 @@
   function py(v) { return P.y1 - (v + 0.15) / 1.3 * (P.y1 - P.y0); }
   function sy(v) { return (S.y0 + S.y1) / 2 - v * (S.y1 - S.y0) / 2.2; }
   var dots = Array.prototype.slice.call(document.querySelectorAll('#gbWalk .gdot'));
-  function txt(ctx, s, x, y, o) { o = o || {}; ctx.font = (o.w || 600) + ' ' + (o.s || 16) + 'px sans-serif'; ctx.fillStyle = o.c || '#2c3e50'; ctx.textAlign = o.a || 'left'; ctx.textBaseline = 'alphabetic'; ctx.fillText(s, x, y); }
+  function txt(ctx, s, x, y, o) {
+    o = o || {}; var size = o.s || 16;
+    ctx.font = (o.w || 600) + ' ' + size + 'px sans-serif';
+    while (o.max && size > 9 && ctx.measureText(s).width > o.max) {
+      size -= 0.5; ctx.font = (o.w || 600) + ' ' + size + 'px sans-serif';
+    }
+    ctx.fillStyle = o.c || '#2c3e50'; ctx.textAlign = o.a || 'left'; ctx.textBaseline = 'alphabetic'; ctx.fillText(s, x, y);
+  }
   function curve(ctx, m, col, wdt) {
     ctx.strokeStyle = col; ctx.lineWidth = wdt * Math.sqrt(ctx._k); ctx.beginPath();
     for (var k = 0; k <= 300; k++) { var x = k / 300, Y = py(Fat(m, x)); if (k) ctx.lineTo(px(x), Y); else ctx.moveTo(px(x), Y); }
@@ -43,7 +50,7 @@
     if (step === 4 || step === 5) curve(ctx, step - 4, '#aab4bd', 2.5);
     curve(ctx, m, '#1f618d', 4);
     for (i = 0; i < N; i++) TL.point(ctx, { x0: px(X[i][0]), x1: px(X[i][0]) + 1, y0: py(y[i]), y1: py(y[i]) + 1 }, [0, 1], y[i], { r: 5 });
-    txt(ctx, m === 0 ? 'first guess' : (step === 6 ? 'many rounds later' : 'after round ' + (m === 1 ? 'one' : 'two')), P.x0, 28, { c: '#1f618d', w: 700 });
+    txt(ctx, m === 0 ? 'first guess' : (step === 6 ? 'many rounds later' : 'after round ' + (m === 1 ? 'one' : 'two')), P.x0, 28, { c: '#1f618d', w: 700, max: 560 });
     txt(ctx, 'shake \u2192', (P.x0 + P.x1) / 2, P.y1 + 34, { a: 'center', s: 15 });
     /* strip: the tree's step */
     ctx.strokeStyle = '#7f8c8d'; ctx.lineWidth = 1; ctx.strokeRect(S.x0, S.y0, S.x1 - S.x0, S.y1 - S.y0);
@@ -53,8 +60,8 @@
       ctx.strokeStyle = '#196f3d'; ctx.lineWidth = 4 * Math.sqrt(ctx._k); ctx.beginPath();
       for (var k = 0; k <= 300; k++) { var x = k / 300, Y = sy(GBT.pred(T[tk], [x])); if (k) ctx.lineTo(px(x), Y); else ctx.moveTo(px(x), Y); }
       ctx.stroke();
-      txt(ctx, step === 6 ? 'latest tree, now tiny' : 'small tree on the sticks', S.x0, S.y0 - 8, { c: '#196f3d', w: 700, s: 15 });
-    } else txt(ctx, 'no tree yet', S.x0, S.y0 - 8, { c: '#475569', s: 15 });
+      txt(ctx, step === 6 ? 'latest tree, now tiny' : 'small tree on the sticks', S.x0, S.y0 - 8, { c: '#196f3d', w: 700, s: 15, max: 560 });
+    } else txt(ctx, 'no tree yet', S.x0, S.y0 - 8, { c: '#475569', s: 15, max: 560 });
   }
   var OUT = [
     'The first guess is one constant for every window. On these 26 synthetic windows, 13 moving and 13 still, the mean label is 0.5, so moving windows are under-called and still ones over-called.',

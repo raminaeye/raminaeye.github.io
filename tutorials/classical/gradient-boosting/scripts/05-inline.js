@@ -40,7 +40,7 @@
   }
   function drawCurve(m, R) {
     var c2 = TL.canvasFit(curCv, 600, 160), k = c2._k; c2.fillStyle = '#ffffff'; c2.fillRect(0, 0, 600, 160);
-    var Rr = { x0: 10 + 16 * k, x1: 600 - 70 * k, y0: 8 + 14 * k, y1: 160 - 13 * k - 12 }, hi = Math.max(R.trL[0], R.teL[0]) * 1.05, lo = Infinity;
+    var Rr = { x0: 54 * k, x1: 600 - 70 * k, y0: 8 + 14 * k, y1: 160 - 13 * k - 12 }, hi = Math.max(R.trL[0], R.teL[0]) * 1.05, lo = Infinity;
     R.trL.concat(R.teL).forEach(function (v) { lo = Math.min(lo, v); }); lo = Math.max(0, lo - 0.02); hi = Math.min(hi, lo + (hi - lo));
     var xs = function (i) { return i / M; };
     c2.save(); c2.beginPath(); c2.rect(Rr.x0 - 2, Rr.y0 - 4, Rr.x1 - Rr.x0 + 4, Rr.y1 - Rr.y0 + 6); c2.clip();
@@ -63,10 +63,8 @@
       [R.trL, R.teL].forEach(function (ys) { for (var i = ia; i <= ib; i++) { var ya = yv(Math.min(hi, ys[i - 1])), yb = yv(Math.min(hi, ys[i])); if (Math.max(ya, yb) > tp - pad && Math.min(ya, yb) < tp + lh + pad) n++; } });
       return n;
     }
-    var pick = [bx + 8 * k, Math.max(Rr.y0 - 4, by - 5 * k - lh)], best = Infinity;
-    for (var tp = Rr.y0 - 4; tp <= Rr.y1 - lh; tp += step) for (var x0 = Rr.x0 + 4; x0 + lw <= Rr.x1 - 2; x0 += step) {
-      if (x0 < Rr.x0 + 205 * k && tp < Rr.y0 + 24 * k) continue;
-      if (x0 < Rr.x0 + 56 * k && tp > Rr.y1 - 26 * k) continue;
+    var pick = [bx + 8 * k, Math.max(Rr.y0 + 2, by - 5 * k - lh)], best = Infinity;
+    for (var tp = Rr.y0 + 2; tp <= Rr.y1 - lh; tp += step) for (var x0 = Rr.x0 + 4; x0 + lw <= Rr.x1 - 2; x0 += step) {
       var sc = cost(x0, tp) * 1e6;
       if (bx > x0 - 9 * k && bx < x0 + lw + 9 * k && by > tp - 9 * k && by < tp + lh + 9 * k) sc += 1e5;
       sc += Math.hypot(x0 + lw / 2 - bx, tp + lh / 2 - by);
@@ -77,8 +75,8 @@
     c2.strokeStyle = '#2c3e50'; c2.lineWidth = 2.5; c2.setLineDash([6, 4]); c2.beginPath(); c2.moveTo(cx, Rr.y0); c2.lineTo(cx, Rr.y1); c2.stroke(); c2.setLineDash([]);
     c2.fillStyle = '#2c3e50'; c2.font = '600 13px sans-serif'; c2.textBaseline = 'top'; c2.textAlign = 'center';     
     [0, 100, 200].forEach(function (v) { c2.fillText(String(v), Rr.x0 + xs(v) * (Rr.x1 - Rr.x0), Rr.y1 + 8); });
-    c2.textAlign = 'left'; c2.textBaseline = 'bottom'; c2.fillText(lo.toFixed(2), Rr.x0, Rr.y1 - 2); c2.textBaseline = 'top'; c2.fillText(hi.toFixed(2), Rr.x0, Rr.y0 + 2);
-    c2.font = '700 13px sans-serif'; c2.textBaseline = 'top'; c2.fillText('log loss', Rr.x0 + 56 * k, Rr.y0 + 2);
+    c2.textAlign = 'right'; c2.textBaseline = 'bottom'; c2.fillText(lo.toFixed(2), Rr.x0 - 6, Rr.y1); c2.textBaseline = 'top'; c2.fillText(hi.toFixed(2), Rr.x0 - 6, Rr.y0);
+    c2.font = '700 13px sans-serif'; c2.textAlign = 'left'; c2.textBaseline = 'top'; c2.fillText('log loss', Rr.x0, 2);
   }
   var timer = null, lastOutT = 0, outTimer = null, latestOut = '', endPending = false;
   /* Live region quiet during Play: the readout text holds at least 2100 ms

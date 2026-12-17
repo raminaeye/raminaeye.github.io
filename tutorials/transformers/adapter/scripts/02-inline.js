@@ -97,6 +97,10 @@
           dots[idx].addEventListener('click', function() { cur = idx; render(); });
         })(k);
       }
+      /* walkthrough stages: the five adapter stages in narration order */
+      document.getElementById('stepDemo').wtStep = function (ordinal) {
+        cur = Math.max(0, Math.min(outcomes.length - 1, ordinal | 0)); render();
+      };
       render();
       document.addEventListener('sitemath:ready', function(){ render(); });
     })();

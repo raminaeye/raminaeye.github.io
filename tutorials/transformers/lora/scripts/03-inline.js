@@ -420,6 +420,13 @@
         statsEl.style.minHeight = Math.ceil(max) + 'px';
       }
       slider.addEventListener('input', function() { stopPlay(); revealed = true; update(); });
+      /* walkthrough stages: lowest rank, highest rank, default rank 8 */
+      document.getElementById('rankDemo').wtStep = function (ordinal) {
+        var stages = [0, 6, 3];
+        stopPlay(); revealed = true;
+        slider.value = String(stages[Math.max(0, Math.min(stages.length - 1, ordinal | 0))]);
+        update();
+      };
       /* Reset: stop the sweep and put the slider back on r = 8, chart cleared. */
       document.getElementById('rankReset').addEventListener('click', function() {
         stopPlay();

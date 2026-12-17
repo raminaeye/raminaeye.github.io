@@ -20,6 +20,12 @@
         statsEl.textContent = verdicts[i];
       }
       slider.addEventListener('input', update);
+      /* walkthrough stages: narrowest stop, widest stop, default middle stop */
+      document.getElementById('widthDemo').wtStep = function (ordinal) {
+        var stages = [0, 2, 1];
+        slider.value = String(stages[Math.max(0, Math.min(stages.length - 1, ordinal | 0))]);
+        update();
+      };
       update();
     })();
     

@@ -72,5 +72,12 @@
     for (var k = 0; k < sBtns.length; k++) sBtns[k].classList.toggle('active', sBtns[k] === this);
     draw();
   });
+  /* walkthrough stages: no sinks kept, four sinks kept, one sink kept */
+  document.getElementById('snTool').wtStep = function (ordinal) {
+    var stages = [0, 4, 1];
+    stop(); S = stages[Math.max(0, Math.min(stages.length - 1, ordinal | 0))]; t = 30;
+    for (var k = 0; k < sBtns.length; k++) sBtns[k].classList.toggle('active', +sBtns[k].getAttribute('data-s') === S);
+    draw();
+  };
   draw();
 })();

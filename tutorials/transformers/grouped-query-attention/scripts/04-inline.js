@@ -72,5 +72,12 @@
   document.getElementById('gqaPlus').addEventListener('click', function () { if (gi < GS.length - 1) { gi++; run(); } });
   /* heartbeat: a stalled rAF chain is restarted */
   setInterval(function () { if (raf && Date.now() - beat > 1500) { raf = 0; run(); } }, 1000);
+  /* walkthrough stages: one group, every head its own group, default eight groups */
+  document.getElementById('gqaTool').wtStep = function (ordinal) {
+    var stages = [0, 5, 3];
+    if (raf) cancelAnimationFrame(raf); raf = 0;
+    gi = stages[Math.max(0, Math.min(stages.length - 1, ordinal | 0))];
+    build(); fill.setAttribute('width', 336); mark.textContent = 'step done';
+  };
   build(); fill.setAttribute('width', 336); mark.textContent = 'step done';
 })();

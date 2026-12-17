@@ -37,7 +37,7 @@
     ["A", "B"].forEach(function (p) {
       var g = el("sposChecks" + p); if (g) g.style.opacity = (st.checks.indexOf(p) !== -1) ? "1" : "0";
     });
-    el("sposClass").style.opacity = st.cls ? "1" : ".35";
+    el("sposClass").style.opacity = "1";
     el("sposWinner").style.opacity = st.winner ? "1" : "0";
     dots.forEach(function (d, j) {
       d.classList.toggle("active", j === i);

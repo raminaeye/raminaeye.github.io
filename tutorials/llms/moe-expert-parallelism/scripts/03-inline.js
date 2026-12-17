@@ -150,5 +150,7 @@ var EP = (function () {
   function loop() { tick++; draw(); }
   if ('IntersectionObserver' in window) new IntersectionObserver(function (en) { visible = en[0].isIntersecting; }).observe(svg);
   if (!reduce) setInterval(function () { if (!document.hidden && visible) loop(); }, 60);
+  var demo = document.getElementById('epTool');
+  if (demo) demo.wtStep = function (ordinal) { var o = Math.max(0, Math.min(3, ordinal | 0)); set(o >= 1, o >= 2); };
   draw();
 })();

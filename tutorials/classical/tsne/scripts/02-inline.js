@@ -29,6 +29,7 @@
 
      var canvas = document.getElementById('tsneCanvas');
      var statsEl = document.getElementById('tsneStats');
+     var statsLiveEl = document.getElementById('tsneStatsLive');
      var playBtn = document.getElementById('tsnePlay');
      var resetBtn = document.getElementById('tsneReset');
      var pcaBtn = document.getElementById('tsnePca');
@@ -654,6 +655,11 @@
        }
        if (blewUp) s += ' (The map diverged, so it restarted.)';
        statsEl.textContent = s;
+       /* Settled announcements only: computing percentages and running
+          iteration counts stay visual, so a screen reader hears the
+          finished, paused, PCA, and reset states, not every tick. */
+       if (statsLiveEl && /^(Done\.|Finished map|PCA shows|Random start|Paused at|Replayed all)/.test(s) &&
+           statsLiveEl.textContent !== s) statsLiveEl.textContent = s;
      }
 
      /* Reserve the tallest stats string up front so Play/Reset never changes
@@ -743,7 +749,7 @@
      function ensurePThen(fn) {
        if (S && !pStale) { fn(); return; }
        stopTimer();
-       playBtn.disabled = true;
+       playBtn.disabled = true; playBtn.textContent = 'Play';
        pProgress = 0; updateStats();
        computePChunked(perp,
          function (frac) { pProgress = frac; updateStats(); },
@@ -765,10 +771,10 @@
      function computeFinished(note) {
        var tok = ++runToken;
        stopTimer();
-       playBtn.disabled = true; pcaBtn.disabled = true;
+       playBtn.disabled = true; playBtn.textContent = 'Play'; pcaBtn.disabled = true;
        ensurePThen(function () {
          if (tok !== runToken) return;
-         playBtn.disabled = true;
+         playBtn.disabled = true; playBtn.textContent = 'Play';
          freshStart(2026); stage = 's1';
          var guard = 0;
          (function chunk() {
@@ -876,7 +882,7 @@
        S = null; pStale = true;
        stopTimer();
        mode = 'tsne'; pcaBtn.textContent = 'Show PCA';
-       playBtn.disabled = true; pcaBtn.disabled = true;
+       playBtn.disabled = true; playBtn.textContent = 'Play'; pcaBtn.disabled = true;
        statsNote = 'Computing the finished map at perplexity ' + perp + '... 0%';
        updateStats();
        if (perpT) clearTimeout(perpT);

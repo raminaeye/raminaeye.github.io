@@ -309,8 +309,8 @@
      }
      var STEP_CAPS = [
        '',
-       'Each point spreads its neighbor probability over its neighbors: near points get most of it, far points almost none.',
-       'Every point tunes its own width to hold the same number of effective neighbors. The two directions are averaged so the whole thing sums to 1.',
+       'Each point spreads its neighbor probability over its neighbors: near points get most of it, far points almost none. The right panel previews the random scatter the map starts from at step 3.',
+       'Every point tunes its own width to hold the same number of effective neighbors. The two directions are averaged so the whole thing sums to 1. The right panel still previews the starting scatter.',
        'The map starts from one fixed random scatter. The heavy tail gives clusters room to separate, which is the crowding problem.',
        'You pay most for broken true neighborhoods; far pairs barely matter.',
        'The points move until every pull and push balance.'
@@ -571,8 +571,8 @@
        var sigMin = Math.min.apply(null, Array.prototype.slice.call(sSig));
        var sigMax = Math.max.apply(null, Array.prototype.slice.call(sSig));
        var READS = ['',
-         'Step 1 of 5. 60 points, perplexity 8, seed 20261011.',
-         'Step 2 of 5. Widths run from ' + sigMin.toFixed(2) + ' in dense stretches to ' + sigMax.toFixed(2) + ' in sparse ones, all at perplexity 8.',
+         'Step 1 of 5. 60 points, perplexity 8, seed 20261011. Right panel: preview of the starting scatter.',
+         'Step 2 of 5. Widths run from ' + sigMin.toFixed(2) + ' in dense stretches to ' + sigMax.toFixed(2) + ' in sparse ones, all at perplexity 8. Right panel: preview of the starting scatter.',
          'Step 3 of 5. KL divergence at the random scatter is ' + sKlScatter.toFixed(2) + '.',
          'Step 4 of 5. KL divergence at this scatter is ' + sKlScatter.toFixed(2) + '; it falls as torn neighbors are pulled together.',
          'Step 5 of 5. KL divergence after settling is ' + sKlSettled.toFixed(2) + ', down from ' + sKlScatter.toFixed(2) + ' at the scatter. The view zooms to fit the map as it settles, so same-color stretches land as patches.'];

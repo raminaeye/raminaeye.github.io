@@ -229,23 +229,27 @@
           drop out once the margin has picked one of them */
        var lvl = { seps: 0, sv: 1, margin: 2, hinge: 3 }[hi];
        ctx.font = 'bold ' + FS + 'px sans-serif';
-       if (lvl <= 1) withAlpha(dim('seps', hi), function () {
-         dashed(0, -3, 0, 3, '#5d6d7e', 1.6);
-         dashed(-0.35, 2.9, 0.35, -2.9, '#5d6d7e', 1.6);
-         dashed(0.4, 2.9, -0.25, -2.9, '#5d6d7e', 1.6);
-         ctx.fillStyle = '#5d6d7e'; ctx.textAlign = 'left';
+       if (lvl <= 1) {
+         withAlpha(dim('seps', hi), function () {
+           dashed(0, -3, 0, 3, '#5d6d7e', 1.6);
+           dashed(-0.35, 2.9, 0.35, -2.9, '#5d6d7e', 1.6);
+           dashed(0.4, 2.9, -0.25, -2.9, '#5d6d7e', 1.6);
+         });
+         ctx.fillStyle = '#334155'; ctx.textAlign = 'left';
          haloText('candidate lines', px(0.55), py(2.55));
-       });
-       if (lvl >= 2) withAlpha(lvl === 3 ? 0.6 : dim('margin', hi), function () {
-         ctx.fillStyle = 'rgba(42,127,191,0.22)';
-         ctx.fillRect(px(-1.5), V.padT, px(1.5) - px(-1.5), H - V.padT - V.padB);
-         dashed(-1.5, -3, -1.5, 3, '#5d6d7e', 1.6);
-         dashed(1.5, -3, 1.5, 3, '#5d6d7e', 1.6);
-         solid(0, -3, 0, 3, '#2c3e50', 2.5);
+       }
+       if (lvl >= 2) {
+         withAlpha(lvl === 3 ? 0.6 : dim('margin', hi), function () {
+           ctx.fillStyle = 'rgba(42,127,191,0.22)';
+           ctx.fillRect(px(-1.5), V.padT, px(1.5) - px(-1.5), H - V.padT - V.padB);
+           dashed(-1.5, -3, -1.5, 3, '#5d6d7e', 1.6);
+           dashed(1.5, -3, 1.5, 3, '#5d6d7e', 1.6);
+           solid(0, -3, 0, 3, '#2c3e50', 2.5);
+         });
          ctx.fillStyle = '#1f618d'; ctx.textAlign = 'center';
          haloText('margin', px(-0.75), py(-2.55));
          haloText('margin', px(0.75), py(-2.55));
-       });
+       }
        if (lvl >= 1) withAlpha(lvl === 1 ? 1 : 0.6, function () {
          solid(SVA.x, SVA.y, SVB.x, SVB.y, '#2c3e50', 2.2);
          ring(SVA, r + Math.round(3.5 * SC));

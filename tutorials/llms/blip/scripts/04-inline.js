@@ -54,6 +54,7 @@
     Array.prototype.forEach.call(modeBtns, function (b) {
       b.addEventListener('click', function () { stop(); show(+b.getAttribute('data-step') - 1); });
     });
+    if (root) root.wtStep = function (ordinal) { stop(); show(ordinal); };
     show(0);
   }
   makeWalk({
@@ -74,6 +75,18 @@
     var webV = document.getElementById('cfWebV'), synV = document.getElementById('cfSynV');
     var out = document.getElementById('cfRead'), btn = document.getElementById('cfRun');
     var t = 0;
+    root.wtStep = function (ordinal) {
+      if (t) { clearTimeout(t); t = 0; }
+      if ((ordinal | 0) >= 1) {
+        web.classList.add('dropped'); syn.classList.add('kept');
+        webV.textContent = 'ITM head: match probability below one half, unmatched, dropped';
+        synV.textContent = 'ITM head: match probability at least one half, matched, kept';
+        out.textContent = 'Kept: the synthetic caption. Dropped: the web caption.';
+      } else {
+        web.classList.remove('dropped'); syn.classList.remove('kept');
+        webV.textContent = ''; synV.textContent = ''; out.textContent = 'The picture is a lake at sunset with birds over it. Predict each verdict, then run the filter. Keep means match probability at least one half.';
+      }
+    };
     btn.addEventListener('click', function () {
       if (t) return;
       web.classList.remove('dropped'); syn.classList.remove('kept');

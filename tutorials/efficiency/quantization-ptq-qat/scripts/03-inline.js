@@ -57,8 +57,17 @@
               {
                 /* KaTeX puts htmlData on an inner span, so read the key there */
                 var kEl = ts[j].hasAttribute('data-k') ? ts[j] : ts[j].querySelector('[data-k]');
+                /* Term keys are meaningful (ptqWalkEq-storedCode-1); EQMAP and
+                   the legend use short aliases (xq), so map key to alias. */
+                var alias = {storedCode:'xq', floatValue:'x', gridStep:'s',
+                             zeroPoint:'z', candidateRange:'r', readBackValue:'xhat'};
+                var key = kEl ? kEl.getAttribute('data-k') : '';
+                var term = key.replace(/^ptqWalkEq-/, '').replace(/-\d+$/, '');
+                var lineEl = ts[j].closest ? ts[j].closest('.eq-line') : null;
+                var lineNo = lineEl ? parseInt(lineEl.getAttribute('data-eqline'), 10) : -1;
                 ts[j].classList.toggle('eqt-active',
-                  !!kEl && terms.indexOf(kEl.getAttribute('data-k')) >= 0);
+                  !!kEl && lines.indexOf(lineNo) >= 0 &&
+                  terms.indexOf(alias[term] || term) >= 0);
               }
             }
 

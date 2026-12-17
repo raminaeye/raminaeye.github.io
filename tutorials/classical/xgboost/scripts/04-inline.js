@@ -65,7 +65,7 @@
     }
     if (step === 3) {
       lab = 'sums left and right of the cut';
-      var q = demo, vals = [[-q.GL, 'push left', '#c0392b'], [q.HL, 'curvature left', '#7d6608'], [-(Gt - q.GL), 'push right', '#c0392b'], [Ht - q.HL, 'curvature right', '#7d6608']];
+      var q = demo, vals = [[-q.GL, 'push left', '#c0392b'], [q.HL, 'bend left', '#7d6608'], [-(Gt - q.GL), 'push right', '#c0392b'], [Ht - q.HL, 'bend right', '#7d6608']];
       var mx = Math.max.apply(null, vals.map(function (v) { return Math.abs(v[0]); })), mid = (S.y0 + S.y1) / 2 + 6;
       vals.forEach(function (v, j) {
         var x0 = S.x0 + 14 + j * 138, bw = 110 * Math.min(1, 1.6 / ctx._k), hh = v[0] / mx * (S.y1 - S.y0 - 44) / 2;
@@ -102,7 +102,7 @@
   var OUT = [
     'Step 1 of 6. Thirty synthetic windows, seventeen moving and thirteen still, seed sixty five. Three earlier stumps are already in the model and the curve is its predicted chance of moving along shake.',
     'Step 2 of 6. Each window gets a slope and a curvature. Slopes run from minus zero point seven eight to plus zero point eight seven and curvatures from zero point one one to zero point two four, tall bars for unsure windows.',
-    'Step 3 of 6. The shown cut at shake zero point three seven puts ten windows left, with slope sum zero point six zero and curvature sum one point eight six, and twenty right, with slope sum minus zero point seven four and curvature sum three point one nine. The red push bars are minus the slope sums and the brown bars are the curvature sums. Its gain after the leaf price is zero point zero seven.',
+    'Step 3 of 6. The shown cut at shake zero point three seven puts ten windows left, with slope sum zero point six zero and curvature sum one point eight six, and twenty right, with slope sum minus zero point seven four and curvature sum three point one nine. The red push bars are minus the slope sums and the brown bend bars are the curvature sums. Its gain after the leaf price is zero point zero seven.',
     'Step 4 of 6. Every gap gets a gain at penalty one and price zero point zero six. The best gap at shake zero point two seven, with four windows left, gains zero point two six. Fifteen of the twenty nine gaps gain less than zero and would never be kept.',
     'Step 5 of 6. The left leaf score is minus zero point five two and the right leaf score is plus zero point one nine, each the total push of its windows over its total curvature plus the penalty.',
     'Step 6 of 6. The tree is added scaled by the learning rate one half, so left windows move by minus zero point two six and right windows by plus zero point one zero in raw score.'

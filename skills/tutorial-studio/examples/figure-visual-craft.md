@@ -1,0 +1,76 @@
+# Figure Visual-Craft Guide (`figure-visual-craft.md`)
+
+How to turn flat, cramped textbook SVGs into clean, Distill.pub-grade diagrams **without changing the story, colors, numbers, or audio markers**. Gold-standard reference: `tutorials/rl/rl-policy-gradients/figures/*.svg`.
+
+---
+
+## 1. The Audio-Safe Upgrade Rule (Non-Negotiable)
+When upgrading an existing figure on a page with audio:
+1. **Preserve 100% of existing `id="..."` attributes** (`old_ids.issubset(new_ids)`). Never rename or delete a part ID that `podcasts/<slug>-walkthrough-sidecar.json` targets.
+2. **Preserve the exact visual story** spoken in the walkthrough (same running-example entities, same order left→right / top→bottom, same semantic colors, same numerical takeaways).
+3. **Prefix every `<defs>` ID per figure** (`id="f9-shadow"`, `id="f9-arr-violet"`). All SVGs on a page are inlined into one HTML document — unprefixed `id="arrow"` or `id="grad"` causes silent cross-figure collisions!
+4. After editing, run:
+   ```bash
+   python3 skills/tutorial-studio/tools/audit_page.py <slug>
+   python3 skills/tutorial-studio/tools/refresh_fingerprint.py <slug> --apply
+   python3 skills/tutorial-studio/tools/check_markers.py --post <slug>
+   ```
+   Done means **0 errors and 0 marker failures**.
+
+---
+
+## 2. Canonical Canvas, Surfaces & Typography
+- **Canvas size:** `viewBox="0 0 640 H"` with `style="max-width:640px;width:100%;height:auto;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif"`. Never use cramped `340px` canvases or put text within `20px` of the edge.
+- **Outer card plate:**
+  ```xml
+  <rect x="1" y="1" width="638" height="H-2" rx="14" fill="#fbfcfd" stroke="#e2e8f0" stroke-width="1.2"/>
+  ```
+- **Inner plot / comparison panels:** `fill="#ffffff" stroke="#e2e8f0" rx="10"`, faint horizontal gridlines `stroke="#f1f5f9" stroke-dasharray="3 4"`.
+- **Typography scale (all legible at `390px` phone width):**
+  - Panel title: `font-size="14" font-weight="700" fill="#0f172a"`
+  - Axis & row labels: `font-size="12.5"–"13.5" fill="#334155"`
+  - Pill badges / callouts: `font-size="12" font-weight="700"` inside `rx="11"–"12"` tinted pills
+  - Math symbols: `font-family="Georgia, 'Times New Roman', serif" font-style="italic"`
+
+---
+
+## 3. Semantic Color Tokens (WCAG ≥ 4.5:1 Text Contrast)
+
+| Role | Stroke / Bar | Soft Fill Tint | Text Ink (≥ 4.5:1) |
+|---|---|---|---|
+| Entity 1 (`Paris`) / Critic / `λ=1` | `#2563eb` | `#eff6ff` (border `#93c5fd`) | `#1d4ed8` |
+| Entity 2 (`The`) / Actor / `λ=0.5` | `#d97706` | `#fffbeb` (border `#fcd34d`) | `#b45309` |
+| Entity 3 (`London`) / World / Neutral | `#475569` | `#f1f5f9` (border `#cbd5e1`) | `#334155` |
+| Positive (`+`) / Push Up / Real Reward | `#059669` | `#ecfdf5` (border `#a7f3d0`) | `#047857` |
+| Negative (`−`) / Push Down / Loss | `#dc2626` | `#fef2f2` (border `#fecaca`) | `#b91c1c` |
+| TD Error (`δ`) / Bracket / Average / `λ=0` | `#7c3aed` | `#f5f3ff` (border `#c4b5fd`) | `#6d28d9` |
+
+---
+
+## 4. Copy-Paste `<defs>` Building Blocks (Always Prefix `fN-`!)
+
+```xml
+<defs>
+  <!-- Subtle card elevation for flow/architecture boxes -->
+  <filter id="fN-shadow" x="-6%" y="-6%" width="112%" height="124%">
+    <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.08"/>
+  </filter>
+  <!-- Soft vertical bar gradient -->
+  <linearGradient id="fN-blue" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#60a5fa"/><stop offset="100%" stop-color="#2563eb"/>
+  </linearGradient>
+  <!-- Clean arrowhead marker -->
+  <marker id="fN-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+    <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#475569"/>
+  </marker>
+</defs>
+```
+
+---
+
+## 5. Five Visual-Craft Upgrades That Make Every Figure Easier to Read
+1. **Highlight the takeaway zone:** Put the key conclusion (e.g. *Average push*, *Even (max)*, *n-step return*) in a softly tinted panel or pill (`#f5f3ff` / `#eff6ff`) so the reader's eye lands on the lesson in 1 second.
+2. **Use white-haloed dots on curves:** Draw plotted dots as `r="6"` colored fill with `stroke="#ffffff" stroke-width="2.2"` (or hollow white-filled rings at intersections) so data points pop cleanly off curves and axes.
+3. **Route connectors cleanly behind cards:** Place `<line>` / rounded `<path Q ...>` connectors **before** card `<g>` elements in SVG order, with `<marker>` arrowheads — never harsh 3px black right-angle lines or colliding text.
+4. **Use pill callouts instead of floating bare text:** Wrap dense annotations (`move: The`, `Paris (2×)`, `δ is negative`) in rounded tinted pills (`rx="10"–"12"`) with short dashed leader lines when needed.
+5. **No text-only boxes (`DIAG-9`):** Removing text must leave real visual geometry (bars, curves, arrows, tracks, number lines). If it's just text in boxes, cut the figure and write prose instead.

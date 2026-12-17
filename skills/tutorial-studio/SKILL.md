@@ -51,6 +51,7 @@ python3 $T/stitch_audio.py diff|stitch|splice <slug> ...
 | Plan a new tutorial | `stages/01-intake-and-plan.md`, `contracts/page-contract.md` | Plan approved |
 | Build a new tutorial page | `stages/02-build-page.md`, `contracts/page-contract.md`, `contracts/diagram-contract.md`, `contracts/failure-modes.md` | `preflight.py` + `audit_page.py` exit 0 |
 | Upgrade or fix an existing page | `stages/03-upgrade-legacy-page.md`, `contracts/page-contract.md`, `contracts/diagram-contract.md`, `contracts/failure-modes.md` | `autofix_page.py` + `preflight.py` exit 0 |
+| Polish / redesign figures visually (audio-safe) | `examples/figure-visual-craft.md`, `contracts/diagram-contract.md` | 100% part IDs preserved + `audit_page.py` + `check_markers.py --post` exit 0 + rendered desktop/phone check |
 | Audit a page | `stages/04-audit-page.md`, `contracts/page-contract.md` | Report written (no edits) |
 | Write or tag a walkthrough transcript | `stages/05-write-transcript.md`, `contracts/narration-contract.md`, `examples/` | `audit_transcript.py` + `check_markers.py --pre` exit 0 |
 | Audit a transcript | `stages/06-audit-transcript.md`, `contracts/narration-contract.md` | Report written (no edits) |

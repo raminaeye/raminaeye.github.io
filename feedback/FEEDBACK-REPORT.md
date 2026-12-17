@@ -39,3 +39,19 @@ Ramin said, in full: "It's not just like that one instance the issue is I need s
 This is a class rule for every tutorial, not only the Policy Gradients Figure 11 instance filed just before it. There must be no extra explanatory text sitting outside the dropdown for any figure, diagram, code block, or equation. The entire discussion of each one belongs inside its dropdown, said once, with the caption and discussion merged rather than repeated. When the walkthrough narration talks about a figure, diagram, code block, or equation, the marker must open that dropdown automatically and follow the part being talked about, then close or move on cleanly as narration moves on.
 
 Please sweep the whole class across all tutorials, not one page. Count, per page and in total, figures, diagrams, code blocks, and equation cards whose discussion text still sits outside a dropdown, and fix the generic mechanism so new pages cannot ship that way. Prove it rendered at phone width on multiple tutorials across categories: tap each kind of dropdown and confirm it opens non-empty with the full discussion, then play the walkthrough and confirm the marker opens the right dropdown when narration reaches it and follows the term, line, or part being discussed. Source counts alone are not proof.
+
+## Policy Gradients Figure 2 discussion outside dropdown (Ramin, 2026-12-17 09:03 EST, collect only)
+
+Ramin sent a phone screenshot of Policy Gradients and said: "another example of something that would be a drop down".
+
+The screenshot shows the Figure 2 caption, then a long discussion paragraph sitting outside any dropdown:
+
+"Figure 2. One over the token's chance against the token's chance: rarer tokens carry a larger factor."
+
+"Figure 2 plots one over the token’s chance against the token’s chance. The bottom axis is the token’s chance, from 0 to 1; the left axis is one over that chance, from 0 to 20. Read it left to right: the rarer the token, the further left and the higher it sits. One over the token’s chance falls as the chance grows: a rare token’s push is scaled by a large factor and a common token’s by a small one. London at 0.2 sits at 5, The at 0.3 at about 3, Paris at 0.5 at 2. The curve keeps rising past the left edge: tokens rarer than chance 0.05 would sit higher than 20, so 20 is the top of the plotted range, not the largest factor. The average push is weighted by chance because the tokens are sampled by chance, while one over the chance scales what each sample contributes."
+
+Source check on current main confirms the shape: `tutorials/rl/rl-policy-gradients/sections/01-1-policy-based-methods.html`, figure id `rpgInvFig`. The `figcaption` closes the `figure` element, then the full discussion sits in a plain paragraph after it. There is no figure dropdown holding that discussion.
+
+Fix requested for the Gemini agent: put the entire Figure 2 discussion into the figure dropdown, minimized at rest, said once with the caption rather than repeated outside it. This is the same class as the Figure 11 example and the 08:03 everywhere rule, not a one-off. Sweep every tutorial for figure, diagram, code, and equation discussion text sitting outside its dropdown, fix the generic mechanism, and prove it rendered at phone width on multiple tutorials: tap the dropdown and confirm the full discussion is inside, then play the walkthrough and confirm the marker opens that dropdown automatically when narration talks about it and follows the part being discussed. Source counts alone are not proof.
+
+Collect only for Kurama. No tutorial, skill, player, or audit file was edited for this entry.

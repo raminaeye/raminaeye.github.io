@@ -55,3 +55,23 @@ Done proof should name examples across multiple tutorials, with before and after
 
 Collect only. Kurama did not edit the tutorial, figure system, audit, or skills for this item. This entry is feedback for Gemini to fix in the mechanism and sweep the class.
 
+## New feedback 2026-12-16 23:57 EST, collect only for Gemini
+
+Ramin added another exact example right after the Reward Models Figure 7 duplicate caption feedback. His exact words were:
+
+> save here
+>
+> Figure 8. The overoptimization study in 
+> 4
+> 4 stages: gold labels, proxies, the push, and the measure.
+> Figure 8 shows the study’s shape: each stage hands its output to the next.
+
+This is the same class as Figure 7, on the same page. Page identified from the exact caption and source as `reward-models.html`, source `tutorials/rl/reward-models/sections/11-over-optimization.html`, Figure 8.
+
+The caption already says the overoptimization study has 4 stages and names them: gold labels, proxies, the push, and the measure. The next sentence then starts again with Figure 8 shows the study shape and says each stage hands its output to the next. Those should become one thing. Say it once for every figure, like code, instead of a caption that names the stages followed by prose that restates that there are stages in sequence.
+
+Keep the genuinely useful part, that each stage hands its output to the next, inside the one merged caption or discussion block. Do not lose the stage names or the handoff idea. Remove only the duplicate Figure 8 introduction.
+
+Please treat Figure 7 and Figure 8 as two examples of one sweep. For every figure, read the caption together with the first sentence or paragraph that discusses it. When both restate the same objects, counts, stages, flow, or conclusion, merge them into one clear caption or one clear discussion block, whichever matches the settled figure dropdown pattern. Done proof should give before and after text for examples across multiple tutorials and rendered phone width proof that the caption and discussion read as one thing.
+
+Collect only. Kurama did not edit the tutorial, figure system, audit, or skills for this item. This entry is feedback for Gemini to fix in the mechanism and sweep the class.

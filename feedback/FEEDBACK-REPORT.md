@@ -21,3 +21,13 @@ _Processed 2026-12-17 06:45 EST (full audit of 2026-12-16 23:56–23:57 & 2026-1
 1. **DL lane:** Place `resnet` (unblocked) & `gru-lstm`; start `gru` synthesis under `TR-8` underscore rule; fix DL NotebookLM audit tree + `Listen on NotebookLM` wording.
 2. **Site-wide `FIG-DUP` sweep (214 figures):** Merge remaining duplicate figure caption + `"Figure N shows..."` intros across lanes.
 3. **Agents, LLM 1, SSL/Gen/Eff, Multitask/Practice, RL & NotebookLM lanes:** See exact ordered checklist in `feedback/FOR-MUSE.md`.
+
+## Collect only: Policy Gradients Figure 11 discussion is not a dropdown (Ramin, 2026-12-17 08:00 EST)
+
+- Ramin sent a phone screenshot and said in words: "here the figure seven is the text under it is not a drop down and needs to be fixed." Record both numbers exactly as given: he said "figure seven" in words, and the screenshot itself says Figure 11. Do not silently renumber either one.
+- Page identified first hand from the exact screenshot text: Policy Gradients, `rl-policy-gradients.html`, modular source `tutorials/rl/rl-policy-gradients/sections/03-3-ppo-clipping.html`, figure id `fig-11`.
+- Screenshot caption, exact: "Figure 11. The ratio r against the objective, times the advantage A."
+- Screenshot discussion under the figure, exact: "Figure 11 shows the clipped objective in two panels: the top for a move with a positive advantage, the bottom for a negative one. Take Paris: past the ratio 1.2 its line goes flat, while The, scored badly and made more likely, keeps counting in full."
+- Source check on current main confirms the defect shape: the `figcaption` closes the `figure` element, then the full discussion sits in a plain paragraph after it. There is no figure notes dropdown holding that discussion.
+- Fix requested for the Gemini agent: put the entire figure discussion into the figure dropdown, minimized at rest and auto-opened by narration, following the settled figure dropdown rule. Sweep the same class across tutorials, not only this figure, and prove it rendered at phone width by tapping the dropdown, not only by counting elements in source.
+- Collect only for Kurama. No tutorial, skill, player, or audit file was edited for this entry.

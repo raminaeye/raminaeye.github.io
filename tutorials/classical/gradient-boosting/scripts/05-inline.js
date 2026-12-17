@@ -80,6 +80,27 @@
     c2.textAlign = 'left'; c2.textBaseline = 'bottom'; c2.fillText(lo.toFixed(2), Rr.x0, Rr.y1 - 2); c2.textBaseline = 'top'; c2.fillText(hi.toFixed(2), Rr.x0, Rr.y0 + 2);
     c2.font = '700 13px sans-serif'; c2.textBaseline = 'top'; c2.fillText('log loss', Rr.x0 + 56 * k, Rr.y0 + 2);
   }
+  var timer = null, lastOutT = 0, outTimer = null, latestOut = '', endPending = false;
+  /* Live region quiet during Play: the readout text holds at least 2100 ms
+     between changes, aria-live is off while playing, and the settled state
+     is announced when Play pauses or ends. */
+  function flushOut() {
+    outTimer = null; lastOutT = performance.now();
+    if (out.textContent !== latestOut) out.textContent = latestOut;
+    if (endPending) { endPending = false; out.setAttribute('aria-live', 'polite'); lbl(); }
+  }
+  function setOut(text) {
+    latestOut = text;
+    if (!timer) {
+      if (outTimer) { clearTimeout(outTimer); outTimer = null; }
+      endPending = false; lastOutT = performance.now(); out.setAttribute('aria-live', 'polite');
+      if (out.textContent !== text) out.textContent = text;
+      return;
+    }
+    var wait = 2100 - (performance.now() - lastOutT);
+    if (wait <= 0) { lastOutT = performance.now(); if (out.textContent !== text) out.textContent = text; }
+    else if (!outTimer) outTimer = setTimeout(flushOut, wait);
+  }
   function draw() {
     var R = run(nuK), m = +rounds.value;
     drawMap(m, R); drawCurve(m, R);
@@ -97,21 +118,35 @@
     else if (near) msg = 'At the held-out minimum: stop here. More rounds would fit the training windows better and new windows worse.';
     else if (m < R.best) msg = 'Still improving: each round fixes more of the hard windows and both losses fall.';
     else msg = 'Past the stopping point: the training loss keeps falling, but the held-out loss has turned up.';
-    out.textContent = msg + vals;
+    setOut(msg + vals);
   }
-  var timer = null;
-  function lbl() { play.textContent = timer ? 'Pause' : (+rounds.value >= M ? 'Replay' : 'Play'); }
-  function stop() { if (timer) clearInterval(timer); timer = null; lbl(); }
+  function lbl() { play.textContent = (timer || endPending) ? 'Pause' : (+rounds.value >= M ? 'Replay' : 'Play'); }
+  function stop(finished) {
+    if (timer) clearInterval(timer); timer = null;
+    if (finished) {
+      var wait = 2100 - (performance.now() - lastOutT);
+      if (wait > 0 && out.textContent !== latestOut) {
+        endPending = true;
+        if (!outTimer) outTimer = setTimeout(flushOut, wait);
+        lbl(); return;
+      }
+    }
+    if (outTimer) { clearTimeout(outTimer); outTimer = null; }
+    endPending = false; lastOutT = performance.now(); out.setAttribute('aria-live', 'polite');
+    if (latestOut && out.textContent !== latestOut) out.textContent = latestOut;
+    lbl();
+  }
   play.addEventListener('click', function () {
     if (timer) { stop(); return; }
     if (+rounds.value >= M || play.dataset.fresh !== '0') rounds.value = 0;
-    play.dataset.fresh = '0';
-    timer = setInterval(function () { var m = Math.min(M, +rounds.value + 2); rounds.value = m; draw(); if (m >= M) stop(); }, 105);
+    play.dataset.fresh = '0'; out.setAttribute('aria-live', 'off'); lastOutT = 0; endPending = false; if (outTimer) { clearTimeout(outTimer); outTimer = null; }
+    timer = setInterval(function () { var m = Math.min(M, +rounds.value + 2); rounds.value = m; draw(); if (m >= M) stop(true); }, 105);
     lbl();
   });
   rounds.addEventListener('input', function () { play.dataset.fresh = '0'; if (timer) stop(); draw(); lbl(); });
   nuBtns.forEach(function (b, k) {
     b.addEventListener('click', function () {
+      if (endPending) stop();
       nuK = k; nuBtns.forEach(function (c, j) { c.setAttribute('aria-pressed', j === k); });
       if (play.dataset.fresh !== '0') rounds.value = run(k).best;
       draw(); lbl();

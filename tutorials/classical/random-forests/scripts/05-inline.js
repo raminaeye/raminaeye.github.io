@@ -77,6 +77,27 @@
     if (B === 0) return;
     c2.textAlign = 'left'; c2.lineJoin = 'round'; c2.strokeStyle = '#ffffff'; c2.lineWidth = 4; c2.textBaseline = 'bottom'; c2.strokeText(Math.round(lo * 100) + '%', R.x0, R.y1 - 2); c2.fillText(Math.round(lo * 100) + '%', R.x0, R.y1 - 2); c2.textBaseline = 'top'; c2.strokeText('100%', R.x0, R.y0 + 2); c2.fillText('100%', R.x0, R.y0 + 2);
   }
+  var timer = null, lastOutT = 0, outTimer = null, latestOut = '', endPending = false;
+  /* Live region quiet during Play: the readout text holds at least 2100 ms
+     between changes, aria-live is off while playing, and the settled state
+     is announced when Play pauses or ends. */
+  function flushOut() {
+    outTimer = null; lastOutT = performance.now();
+    if (out.textContent !== latestOut) out.textContent = latestOut;
+    if (endPending) { endPending = false; out.setAttribute('aria-live', 'polite'); setPlay(+nT.value >= BMAX ? 'Replay' : 'Play'); }
+  }
+  function setOut(text) {
+    latestOut = text;
+    if (!timer) {
+      if (outTimer) { clearTimeout(outTimer); outTimer = null; }
+      endPending = false; lastOutT = performance.now(); out.setAttribute('aria-live', 'polite');
+      if (out.textContent !== text) out.textContent = text;
+      return;
+    }
+    var wait = 2100 - (performance.now() - lastOutT);
+    if (wait <= 0) { lastOutT = performance.now(); if (out.textContent !== text) out.textContent = text; }
+    else if (!outTimer) outTimer = setTimeout(flushOut, wait);
+  }
   function draw() {
     var B = +nT.value, d = +dep.value, f = forest(d);
     drawMap(B, f); drawCurve(B, f);
@@ -102,24 +123,37 @@
     else if (B < 10) msg = 'The quirks of single trees are averaging out and the test curve is still climbing.';
     else if (B < 20) msg = 'The test curve has mostly levelled off; more trees mainly steady the vote.';
     else msg = 'The vote has settled: more trees barely move the boundary, and the out-of-bag line agrees with the test line.';
-    out.textContent = msg + vals;
+    setOut(msg + vals);
   }
-  var timer = null;
   function setPlay(lbl) { play.textContent = lbl; }
-  function stop() { if (timer) { clearInterval(timer); timer = null; } setPlay(+nT.value >= BMAX ? 'Replay' : 'Play'); }
+  function stop(finished) {
+    if (timer) { clearInterval(timer); timer = null; }
+    if (finished) {
+      var wait = 2100 - (performance.now() - lastOutT);
+      if (wait > 0 && out.textContent !== latestOut) {
+        endPending = true;
+        if (!outTimer) outTimer = setTimeout(flushOut, wait);
+        return;
+      }
+    }
+    if (outTimer) { clearTimeout(outTimer); outTimer = null; }
+    endPending = false; lastOutT = performance.now(); out.setAttribute('aria-live', 'polite');
+    if (latestOut && out.textContent !== latestOut) out.textContent = latestOut;
+    setPlay(+nT.value >= BMAX ? 'Replay' : 'Play');
+  }
   play.addEventListener('click', function () {
     if (timer) { stop(); return; }
     if (+nT.value >= BMAX || play.dataset.fresh !== '0') nT.value = 0;
     play.dataset.fresh = '0';
-    setPlay('Pause');
+    setPlay('Pause'); out.setAttribute('aria-live', 'off'); lastOutT = 0; endPending = false; if (outTimer) { clearTimeout(outTimer); outTimer = null; }
     timer = setInterval(function () {
       var B = +nT.value + 1; nT.value = B; draw();
-      if (B >= BMAX) stop();
+      if (B >= BMAX) stop(true);
     }, 200);
   });
   play.dataset.fresh = '1';
   nT.addEventListener('input', function () { play.dataset.fresh = '0'; if (timer) stop(); draw(); setPlay(+nT.value >= BMAX ? 'Replay' : 'Play'); });
-  dep.addEventListener('input', function () { play.dataset.fresh = '0'; draw(); });
+  dep.addEventListener('input', function () { play.dataset.fresh = '0'; if (endPending) stop(); draw(); });
   window.addEventListener('resize', draw);
   draw();
 })();

@@ -134,10 +134,19 @@
             }
             items[i].classList.toggle('eq-active', show);
           }
-          var ts = card.querySelectorAll('.eqt');
-          for(var j = 0; j < ts.length; j++)
-            ts[j].classList.toggle('eqt-active',
-              terms.indexOf(ts[j].getAttribute('data-k')) >= 0);
+          /* KaTeX puts data-k on the inner span; .eqt is its wrapper, and
+             keys are namespaced (gsStepEq-line1-Gw-1), so match the term
+             segment, scoped to the active lines. */
+          var ts = card.querySelectorAll('.eq-line [data-k]');
+          for(var j = 0; j < ts.length; j++){
+            var dk = ts[j].getAttribute('data-k') || '';
+            var wrap = ts[j].closest('.eqt') || ts[j];
+            var lineEl = ts[j].closest('.eq-line');
+            var ln2 = lineEl ? parseInt(lineEl.getAttribute('data-eqline'), 10) : -1;
+            wrap.classList.toggle('eqt-active',
+              (!stepped || lines.indexOf(ln2) >= 0) &&
+              terms.some(function(t){ return dk === t || dk.indexOf('-' + t + '-') >= 0; }));
+          }
         }
 
     function render(k) {
@@ -243,6 +252,10 @@
       d.addEventListener('click', function () { go(parseInt(d.getAttribute('data-s'), 10)); });
     });
     render(0);
+    /* KaTeX builds the .eqt spans after this script runs; re-sync then. */
+    document.addEventListener('sitemath:ready', function () {
+      syncEq('gsStepEq', EQMAP[cur].lines, EQMAP[cur].terms);
+    });
     var lastLY = LY;
     window.addEventListener('resize', function () {
       var w = svg.getBoundingClientRect().width || window.innerWidth;

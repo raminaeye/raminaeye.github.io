@@ -78,7 +78,7 @@
     c2.textAlign = 'right'; c2.textBaseline = 'bottom'; c2.fillText(Math.round(lo * 100) + '%', R.x0 - 6, R.y1); c2.textBaseline = 'top'; c2.fillText('100%', R.x0 - 6, R.y0);
   }
   var timer = null, lastOutT = 0, outTimer = null, latestOut = '', endPending = false;
-  /* Live region quiet during Play: the readout text holds at least 2100 ms
+  /* Live region quiet during Play: the readout text holds at least 2150 ms
      between changes, aria-live is off while playing, and the settled state
      is announced when Play pauses or ends. */
   function flushOut() {
@@ -94,7 +94,7 @@
       if (out.textContent !== text) out.textContent = text;
       return;
     }
-    var wait = 2100 - (performance.now() - lastOutT);
+    var wait = 2150 - (performance.now() - lastOutT);
     if (wait <= 0) { lastOutT = performance.now(); if (out.textContent !== text) out.textContent = text; }
     else if (!outTimer) outTimer = setTimeout(flushOut, wait);
   }
@@ -129,7 +129,7 @@
   function stop(finished) {
     if (timer) { clearInterval(timer); timer = null; }
     if (finished) {
-      var wait = 2100 - (performance.now() - lastOutT);
+      var wait = 2150 - (performance.now() - lastOutT);
       if (wait > 0 && out.textContent !== latestOut) {
         endPending = true;
         if (!outTimer) outTimer = setTimeout(flushOut, wait);

@@ -59,6 +59,7 @@
     setArrow(il, ih, phi, SC);
     var tip=pt(phi, SC);
     hd.setAttribute('cx', tip[0].toFixed(1)); hd.setAttribute('cy', tip[1].toFixed(1));
+    var hdot=E('covHandleDot'); if(hdot){ hdot.setAttribute('cx', tip[0].toFixed(1)); hdot.setAttribute('cy', tip[1].toFixed(1)); }
     hit.setAttribute('cx', tip[0].toFixed(1)); hit.setAttribute('cy', tip[1].toFixed(1));
     out.textContent=(rho===0)?'Nothing stretches: every direction stays on its line with stretch one, and the eigen-directions are the pixel axes.'
       :(which==='first')?'This direction only stretches: it is the direction the data spreads most.'

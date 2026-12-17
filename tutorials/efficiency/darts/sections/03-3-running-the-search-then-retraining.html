@@ -1,7 +1,8 @@
 <h2 id="in-practice"><span class="secnum">3</span> Running the search, then retraining</h2>
 <p>A DARTS search is its own training job, run before the real model exists. Each step takes one batch for <var>\(w\)</var> and one held-out batch for <var>\(\alpha\)</var>, so each step costs about two forward and backward passes, one per level, and every edge runs all its candidate ops, so memory grows with the number of candidates. That cost is why the search runs on a small proxy network, a smaller version of the final network, and the final network is larger. After the search, each edge keeps its strongest op and that network is trained from scratch, from random weights, with an ordinary training loop at full size.</p>
 <p>The official search script, in the <a href="https://github.com/quark0/darts">quark0/darts</a> repository, splits the CIFAR-10 training set in half: one half trains <var>\(w\)</var> and the other half trains <var>\(\alpha\)</var>. It searches for 50 epochs with batches of 64 images. The op weights train by SGD with learning rate 0.025, momentum 0.9, which keeps part of the previous step direction so steps smooth out, and weight decay 0.0003, which pulls weights gently toward zero. A cosine schedule lowers that learning rate smoothly to 0.001 over the 50 epochs, taught in <a href="lr-schedules.html">Learning Rate Schedules: Warmup, Decay, Cosine and Restarts</a>. The architecture weights train by Adam with learning rate 0.0003, betas 0.5 and 0.999, so the gradient average forgets fast while the squared-gradient average remembers many steps, and weight decay 0.001. Before each <var>\(w\)</var> step, <code>clip_grad_norm_</code> rescales the gradient if its norm, its overall size, exceeds 5, so one wild batch cannot throw the weights far. Momentum and Adam are taught in <a href="optimizers.html#momentum">SGD, Momentum and Nesterov</a>.</p>
-<p>The listing runs that setup on one edge. The model is one <code>DartsBlock</code>, the criterion is cross-entropy loss, and each batch holds 64 inputs. In the code, <code>cos</code> shortens the cosine schedule class name. It prints the batch shape and the op-weight learning rate after one cosine schedule step, which moves it from 0.025 toward 0.001.</p>
+
+<p class="code-lead">The official DARTS optimizer setup and one search step.</p>
 <pre aria-label="Code listing, the official DARTS optimizer setup and one search step" class="cs" data-cs="1-14,16-35,37-50" role="region" tabindex="0"><code class="language-python">torch.manual_seed(0)
 ops = [nn.Conv2d(8, 8, 3,
                  padding=1),
@@ -52,10 +53,10 @@ w_opt.step()
 sched.step()
 lr = w_opt.param_groups[0]["lr"]
 print(x.shape, round(lr, 5))</code></pre>
-<ol class="cs-notes">
+<div class="code-drop"><button type="button" class="code-drop-head" aria-expanded="false">Code notes</button><div class="code-drop-body"><p>The listing runs that setup on one edge. The model is one <code>DartsBlock</code>, the criterion is cross-entropy loss, and each batch holds 64 inputs. In the code, <code>cos</code> shortens the cosine schedule class name. It prints the batch shape and the op-weight learning rate after one cosine schedule step, which moves it from 0.025 toward 0.001.</p><ol class="cs-notes">
 <li><span class="cs-n">1</span>Builds one edge, the loss, and one training batch and one validation batch of 64 inputs.</li>
 <li><span class="cs-n">2</span>SGD with momentum for <var>\(w\)</var>, a cosine schedule over 50 epochs, and Adam with betas 0.5 and 0.999, moving <var>\(\alpha\)</var>.</li>
 <li><span class="cs-n">3</span>One <var>\(\alpha\)</var> step on the validation batch, one <var>\(w\)</var> step on the training batch with the gradient norm clipped at 5, one schedule step, then the printed shape and learning rate.</li>
-</ol>
+</ol></div></div>
 <div class="output">torch.Size([64, 8, 4, 4]) 0.02498</div>
 <p>Two cautions belong to the running, not the settings. The search validation accuracy does not predict the final accuracy, because the searched network is a blend and the shipped network keeps one op per edge, so the chosen cell must be retrained from scratch at full size and judged there. And the random starting point, the seed, and the data order differ from run to run, so different seeds end in different cells. The search is repeated with several seeds and the best cell is kept after a short retraining. These pitfalls are taught in <a href="nas.html#caveats">Neural Architecture Search Basics</a>.</p>

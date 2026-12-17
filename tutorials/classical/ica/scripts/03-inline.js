@@ -9,40 +9,43 @@
   if (!svg || !bars) return;
   var C = 130, S = 90 / Math.SQRT2;
   function el(n, a) { var e = document.createElementNS(NS, n); for (var k in a) e.setAttribute(k, a[k]); return e; }
+  function plate(svgEl, id, W, H2) { var defs = el('defs', {}), grad = el('linearGradient', { id: id, x1: 0, y1: 0, x2: 0, y2: 1 }); grad.appendChild(el('stop', { offset: '0%', 'stop-color': '#ffffff' })); grad.appendChild(el('stop', { offset: '100%', 'stop-color': '#fbfcfd' })); defs.appendChild(grad); svgEl.appendChild(defs); svgEl.appendChild(el('rect', { x: 1, y: 1, width: 638, height: H2 - 2, rx: 14, style: 'fill:url(#' + id + ');stroke:#e2e8f0;stroke-width:1.2' })); var root = el('g', { transform: 'translate(20 20) scale(' + (600 / W) + ')' }); svgEl.appendChild(root); return root; }
   function ang(w) { var a = Math.atan2(w[1], w[0]) * 180 / Math.PI; a = ((a % 180) + 180) % 180; return a; }
   function line(a, L, cls) { var r = a * Math.PI / 180; return el('line', { x1: C - L * Math.cos(r), y1: C + L * Math.sin(r), x2: C + L * Math.cos(r), y2: C - L * Math.sin(r), 'class': cls }); }
   function draw() {
     while (svg.firstChild) svg.removeChild(svg.firstChild);
-    svg.appendChild(el('circle', { cx: C, cy: C, r: 90, 'class': 'mtd-guide', style: 'fill:none' }));
-    svg.appendChild(line(41.44, 122, 'fa-tgt2')); svg.appendChild(line(131.44, 122, 'fa-tgt1'));
-    for (var k = 0; k < step; k++) svg.appendChild(line(ang(W[k]), 112, 'fa-old'));
+    var root = plate(svg, 'f8-plate', 260, 640);
+    root.appendChild(el('circle', { cx: C, cy: C, r: 90, 'class': 'mtd-guide', style: 'fill:none' }));
+    root.appendChild(line(41.44, 122, 'fa-tgt2')); root.appendChild(line(131.44, 122, 'fa-tgt1'));
+    for (var k = 0; k < step; k++) root.appendChild(line(ang(W[k]), 112, 'fa-old'));
     var w = W[step], a = ang(w), done = step === 4, r = a * Math.PI / 180;
     var ar = 30, p = 'M ' + (C + ar) + ' ' + C + ' A ' + ar + ' ' + ar + ' 0 0 0 ' + (C + ar * Math.cos(r)) + ' ' + (C - ar * Math.sin(r));
-    if (a > 0.5) svg.appendChild(el('path', { d: p, 'class': 'fa-arc' }));
-    svg.appendChild(line(a, 112, 'fa-w' + (done ? ' done' : '')));
+    if (a > 0.5) root.appendChild(el('path', { d: p, 'class': 'fa-arc' }));
+    root.appendChild(line(a, 112, 'fa-w' + (done ? ' done' : '')));
     var t = Math.atan2(w[1], w[0]), hx = C + 118 * Math.cos(t), hy = C - 118 * Math.sin(t), h = 11;
     var bx = hx - h * Math.cos(t), by = hy + h * Math.sin(t);
-    svg.appendChild(el('polygon', { points: hx + ',' + hy + ' ' + (bx - 5 * Math.sin(t)) + ',' + (by - 5 * Math.cos(t)) + ' ' + (bx + 5 * Math.sin(t)) + ',' + (by + 5 * Math.cos(t)), 'class': 'fa-wh' + (done ? ' done' : '') }));
+    root.appendChild(el('polygon', { points: hx + ',' + hy + ' ' + (bx - 5 * Math.sin(t)) + ',' + (by - 5 * Math.cos(t)) + ' ' + (bx + 5 * Math.sin(t)) + ',' + (by + 5 * Math.cos(t)), 'class': 'fa-wh' + (done ? ' done' : '') }));
     var dx = Math.cos(t), dy = -Math.sin(t), nx = -dy, ny = dx; if (ny > 0 || (ny === 0 && nx > 0)) { nx = -nx; ny = -ny; }
     var tx = hx + 6 * dx + 16 * nx, ty = hy + 6 * dy + 16 * ny;
-    var wl = el('text', { x: Math.max(10, Math.min(250, tx)), y: Math.max(16, Math.min(252, ty + 5)), 'text-anchor': 'middle', style: 'font-size:15px;font-weight:700;font-style:italic' }); wl.textContent = 'w'; svg.appendChild(wl);
+    var wl = el('text', { x: Math.max(10, Math.min(250, tx)), y: Math.max(16, Math.min(252, ty + 5)), 'text-anchor': 'middle', style: 'font-size:15px;font-weight:700;font-style:italic' }); wl.textContent = 'w'; root.appendChild(wl);
     for (var i = 0; i < 4; i++) {
       var px = C + Z[0][i] * S, py = C - Z[1][i] * S;
-      svg.appendChild(el('circle', { cx: px, cy: py, r: 6, 'class': 'ica-gdot' }));
-      var tl = el('text', { x: px + (Z[0][i] >= 0 ? 10 : -10), y: py + (Z[1][i] >= 0 ? -8 : 18), 'text-anchor': 'middle', style: 'font-size:13px' }); tl.textContent = String(i + 1); svg.appendChild(tl);
+      root.appendChild(el('circle', { cx: px, cy: py, r: 6, 'class': 'ica-gdot' }));
+      var tl = el('text', { x: px + (Z[0][i] >= 0 ? 10 : -10), y: py + (Z[1][i] >= 0 ? -8 : 18), 'text-anchor': 'middle', style: 'font-size:13px' }); tl.textContent = String(i + 1); root.appendChild(tl);
     }
     while (bars.firstChild) bars.removeChild(bars.firstChild);
+    var broot = plate(bars, 'f8-bars-plate', 340, 287);
     var zeroY = 60;
-    bars.appendChild(el('line', { x1: 44, y1: zeroY, x2: 332, y2: zeroY, 'class': 'mtd-zero' }));
+    broot.appendChild(el('line', { x1: 44, y1: zeroY, x2: 332, y2: zeroY, 'class': 'mtd-zero' }));
     [['+1.5', 20], ['0', zeroY + 5], ['-1.5', 104]].forEach(function (q) {
-      var ax = el('text', { x: 40, y: q[1], 'text-anchor': 'end', 'class': 'fa-bar-lab' }); ax.textContent = q[0]; bars.appendChild(ax);
+      var ax = el('text', { x: 40, y: q[1], 'text-anchor': 'end', 'class': 'fa-bar-lab' }); ax.textContent = q[0]; broot.appendChild(ax);
     });
-    var cap = el('text', { x: 188, y: 14, 'text-anchor': 'middle', 'class': 'fa-bar-lab' }); cap.textContent = 'output y'; bars.appendChild(cap);
+    var cap = el('text', { x: 188, y: 14, 'text-anchor': 'middle', 'class': 'fa-bar-lab' }); cap.textContent = 'output y'; broot.appendChild(cap);
     for (var j = 0; j < 4; j++) {
       var y = w[0] * Z[0][j] + w[1] * Z[1][j], hgt = Math.abs(y) / 1.5 * 42, cx = 84 + j * 70;
-      bars.appendChild(el('rect', { x: cx - 22, y: y >= 0 ? zeroY - hgt : zeroY, width: 44, height: Math.max(hgt, 2), 'class': 'fa-bar' + (done ? ' done' : '') }));
-      var vt = el('text', { x: cx, y: y >= 0 ? zeroY - hgt - 5 : zeroY + hgt + 16, 'text-anchor': 'middle', 'class': 'fa-bar-val' }); vt.textContent = y.toFixed(2); bars.appendChild(vt);
-      var pt = el('text', { x: cx, y: 134, 'text-anchor': 'middle', 'class': 'fa-bar-lab' }); pt.textContent = 'point ' + (j + 1); bars.appendChild(pt);
+      broot.appendChild(el('rect', { x: cx - 22, y: y >= 0 ? zeroY - hgt : zeroY, width: 44, height: Math.max(hgt, 2), 'class': 'fa-bar' + (done ? ' done' : '') }));
+      var vt = el('text', { x: cx, y: y >= 0 ? zeroY - hgt - 5 : zeroY + hgt + 16, 'text-anchor': 'middle', 'class': 'fa-bar-val' }); vt.textContent = y.toFixed(2); broot.appendChild(vt);
+      var pt = el('text', { x: cx, y: 134, 'text-anchor': 'middle', 'class': 'fa-bar-lab' }); pt.textContent = 'point ' + (j + 1); broot.appendChild(pt);
     }
     var ys=[0,1,2,3].map(function(j){return (w[0]*Z[0][j]+w[1]*Z[1][j]).toFixed(2);});
     var my=ys.reduce(function(a,b){return a+ +b;},0)/4, vy=ys.reduce(function(a,b){return a+(b-my)*(b-my);},0)/4, qy=ys.reduce(function(a,b){return a+Math.pow(b-my,4);},0)/4;

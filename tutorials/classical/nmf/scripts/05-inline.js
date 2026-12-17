@@ -120,6 +120,7 @@
     if (t !== undefined) e.textContent = t;
     return e;
   }
+  function plate(svgEl, id, W, H2) { var defs = el('defs', {}), grad = el('linearGradient', { id: id, x1: 0, y1: 0, x2: 0, y2: 1 }); grad.appendChild(el('stop', { offset: '0%', 'stop-color': '#ffffff' })); grad.appendChild(el('stop', { offset: '100%', 'stop-color': '#fbfcfd' })); defs.appendChild(grad); svgEl.appendChild(defs); svgEl.appendChild(el('rect', { x: 1, y: 1, width: 638, height: H2 - 2, rx: 14, style: 'fill:url(#' + id + ');stroke:#e2e8f0;stroke-width:1.2' })); var root = el('g', { transform: 'translate(20 20) scale(' + (600 / W) + ')' }); svgEl.appendChild(root); return root; }
   var G = '#5d6d7e', B = '#1f618d', O = '#a04000';
   var CW = 24, CH = 16, X0 = 94, Y0 = [24, 168, 312];
   var LAB = ['noisy recording', 'speech rebuild', 'noise rebuild'];
@@ -127,16 +128,17 @@
   var cells = [[], [], []];
   function op(v) { return (0.10 + 0.85 * Math.min(v, VMAX) / VMAX).toFixed(2); }
   var i, j, g;
+  var root = plate(svg, 'f6-plate', 380, 719);
   for (g = 0; g < 3; g++) {
-    svg.appendChild(el('text', { x: 190, y: Y0[g] - 8, 'text-anchor': 'middle', style: 'font-size:16px;font-weight:700' }, LAB[g]));
+    root.appendChild(el('text', { x: 190, y: Y0[g] - 8, 'text-anchor': 'middle', style: 'font-size:16px;font-weight:700' }, LAB[g]));
     for (i = 0; i < 6; i++) for (j = 0; j < 8; j++) {
       var c = el('rect', { x: X0 + j * CW, y: Y0[g] + (5 - i) * CH, width: CW, height: CH, 'class': 'nmf-cell', style: 'fill:' + COL[g] + ';fill-opacity:0.10' });
-      svg.appendChild(c);
+      root.appendChild(c);
       cells[g].push(c);
     }
-    svg.appendChild(el('text', { x: X0 - 6, y: Y0[g] + 16, 'text-anchor': 'end', 'class': 'mtd-sub', style: 'font-size:15px' }, 'high'));
-    svg.appendChild(el('text', { x: X0 - 6, y: Y0[g] + 96, 'text-anchor': 'end', 'class': 'mtd-sub', style: 'font-size:15px' }, 'low'));
-    for (j = 0; j < 8; j++) svg.appendChild(el('text', { x: X0 + j * CW + CW / 2, y: Y0[g] + 112, 'text-anchor': 'middle', 'class': 'mtd-sub', style: 'font-size:14px' }, String(j + 1)));
+    root.appendChild(el('text', { x: X0 - 6, y: Y0[g] + 16, 'text-anchor': 'end', 'class': 'mtd-sub', style: 'font-size:15px' }, 'high'));
+    root.appendChild(el('text', { x: X0 - 6, y: Y0[g] + 96, 'text-anchor': 'end', 'class': 'mtd-sub', style: 'font-size:15px' }, 'low'));
+    for (j = 0; j < 8; j++) root.appendChild(el('text', { x: X0 + j * CW + CW / 2, y: Y0[g] + 112, 'text-anchor': 'middle', 'class': 'mtd-sub', style: 'font-size:14px' }, String(j + 1)));
   }
   function draw() {
     var Ws = W.map(function (r) { return [r[0], r[1]]; });

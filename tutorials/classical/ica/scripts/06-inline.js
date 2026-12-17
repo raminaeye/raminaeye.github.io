@@ -9,19 +9,21 @@
   var rnd = mulberry32(7), PTS = [];
   for (var i = 0; i < 150; i++) PTS.push([rnd() * 2 - 1, rnd() * 2 - 1]);
   function el(n, at) { var e = document.createElementNS(NS, n); for (var k in at) e.setAttribute(k, at[k]); return e; }
+  function plate(svgEl, id, W, H2) { var defs = el('defs', {}), grad = el('linearGradient', { id: id, x1: 0, y1: 0, x2: 0, y2: 1 }); grad.appendChild(el('stop', { offset: '0%', 'stop-color': '#ffffff' })); grad.appendChild(el('stop', { offset: '100%', 'stop-color': '#fbfcfd' })); defs.appendChild(grad); svgEl.appendChild(defs); svgEl.appendChild(el('rect', { x: 1, y: 1, width: 638, height: H2 - 2, rx: 14, style: 'fill:url(#' + id + ');stroke:#e2e8f0;stroke-width:1.2' })); var root = el('g', { transform: 'translate(20 20) scale(' + (600 / W) + ')' }); svgEl.appendChild(root); return root; }
   function text(x, y, s, cls) { var t = el('text', { x: x, y: y, 'class': cls }); t.textContent = s; return t; }
-  function marker(id, cls) {
+  function marker(id, fill) {
     var m = el('marker', { id: id, markerWidth: 7, markerHeight: 7, refX: 5, refY: 2.5, orient: 'auto-start-reverse' });
-    m.appendChild(el('path', { d: 'M0,0 L6,2.5 L0,5 Z', 'class': cls }));
+    m.appendChild(el('path', { d: 'M0,0 L6,2.5 L0,5 Z', style: 'fill:' + fill + ';stroke:none' }));
     return m;
   }
   var defs = el('defs', {});
-  defs.appendChild(marker('clArR', 'cl-mkr-r'));
-  defs.appendChild(marker('clArB', 'cl-mkr-b'));
-  defs.appendChild(marker('clArO', 'cl-mkr-o'));
+  defs.appendChild(marker('f2-arr-r', '#c0392b'));
+  defs.appendChild(marker('f2-arr-b', '#1f618d'));
+  defs.appendChild(marker('f2-arr-o', '#a04000'));
+  var root = plate(svg, 'f2-plate', 340, 569);
   svg.appendChild(defs);
   var ptsG = el('g', {}), pcaG = el('g', {}), icaG = el('g', {}), pcaLabG = el('g', {}), icaLabG = el('g', {});
-  svg.appendChild(ptsG); svg.appendChild(pcaG); svg.appendChild(icaG); svg.appendChild(pcaLabG); svg.appendChild(icaLabG);
+  root.appendChild(ptsG); root.appendChild(pcaG); root.appendChild(icaG); root.appendChild(pcaLabG); root.appendChild(icaLabG);
   var CX = 170, CY = 150;
   var mode = 'both';
   var pcaLab = null, icaLab = null;
@@ -58,15 +60,15 @@
     while (pcaLabG.firstChild) pcaLabG.removeChild(pcaLabG.firstChild);
     while (icaLabG.firstChild) icaLabG.removeChild(icaLabG.firstChild);
     var r1 = reach(v);
-    var pl = el('line', { x1: X(-v[0] * r1), y1: Y(-v[1] * r1), x2: X(v[0] * r1), y2: Y(v[1] * r1), 'class': 'mtd-s mtd-cr', style: 'stroke-width:2.6px', 'marker-start': 'url(#clArR)', 'marker-end': 'url(#clArR)' });
+    var pl = el('line', { x1: X(-v[0] * r1), y1: Y(-v[1] * r1), x2: X(v[0] * r1), y2: Y(v[1] * r1), 'class': 'mtd-s mtd-cr', style: 'stroke-width:2.6px', 'marker-start': 'url(#f2-arr-r)', 'marker-end': 'url(#f2-arr-r)' });
     pcaG.appendChild(pl);
     var pp = labPos([-v[0], -v[1]], r1, 1.18, 16);
     var plt = text(pp[0], pp[1], 'PCA', 'mtd-red');
     plt.setAttribute('style', 'font-size:14px;font-weight:700'); plt.setAttribute('text-anchor', 'middle');
     pcaLabG.appendChild(plt); pcaLab = plt;
     var rb = reach(e1), ro = reach(e2);
-    icaG.appendChild(el('line', { x1: CX, y1: CY, x2: X(e1[0] * rb), y2: Y(e1[1] * rb), 'class': 'mtd-s mtd-c1', style: 'stroke-width:2.6px', 'marker-end': 'url(#clArB)' }));
-    icaG.appendChild(el('line', { x1: CX, y1: CY, x2: X(e2[0] * ro), y2: Y(e2[1] * ro), 'class': 'mtd-s mtd-c2', style: 'stroke-width:2.6px', 'marker-end': 'url(#clArO)' }));
+    icaG.appendChild(el('line', { x1: CX, y1: CY, x2: X(e1[0] * rb), y2: Y(e1[1] * rb), 'class': 'mtd-s mtd-c1', style: 'stroke-width:2.6px', 'marker-end': 'url(#f2-arr-b)' }));
+    icaG.appendChild(el('line', { x1: CX, y1: CY, x2: X(e2[0] * ro), y2: Y(e2[1] * ro), 'class': 'mtd-s mtd-c2', style: 'stroke-width:2.6px', 'marker-end': 'url(#f2-arr-o)' }));
     var ip = labPos(e1, rb, 1.06);
     var ilt = text(ip[0], ip[1], 'ICA', '');
     ilt.setAttribute('style', 'font-size:14px;font-weight:700'); ilt.setAttribute('text-anchor', 'middle');

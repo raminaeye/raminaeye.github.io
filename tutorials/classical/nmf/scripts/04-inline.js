@@ -136,6 +136,7 @@ function rkReadout(round, err) { return 'squared error ' + rkErrText(err); }   /
   }
   V.forEach(function (r) { r.forEach(function (v) { HMAX = Math.max(HMAX, v); }); });
   function el(n, a, t) { var e = document.createElementNS(NS, n); for (var q in a) e.setAttribute(q, a[q]); if (t !== undefined) e.textContent = t; return e; }
+  function plate(svgEl, id, W, H2) { var defs = el('defs', {}), grad = el('linearGradient', { id: id, x1: 0, y1: 0, x2: 0, y2: 1 }); grad.appendChild(el('stop', { offset: '0%', 'stop-color': '#ffffff' })); grad.appendChild(el('stop', { offset: '100%', 'stop-color': '#fbfcfd' })); defs.appendChild(grad); svgEl.appendChild(defs); svgEl.appendChild(el('rect', { x: 1, y: 1, width: 638, height: H2 - 2, rx: 14, style: 'fill:url(#' + id + ');stroke:#e2e8f0;stroke-width:1.2' })); var root = el('g', { transform: 'translate(20 20) scale(' + (600 / W) + ')' }); svgEl.appendChild(root); return root; }
   var CW = 180 / N, CH = 3.5, Y0 = 26;
   function heat(x0, A) {
     var g = el('g', {});
@@ -149,32 +150,33 @@ function rkReadout(round, err) { return 'squared error ' + rkErrText(err); }   /
   var EX0 = 60, EY0 = 316, EY1 = 366, STEP = 17.5, XLAST = 362, GAP0 = 340, GAP1 = 355;
   function ex(p) { return p < P ? EX0 + p * STEP : XLAST; }
   function ey(e) { return EY1 - (EY1 - EY0) * Math.min(e, RK.ERR_TOP) / RK.ERR_TOP; }
-  svg.appendChild(el('text', { x: 94, y: 18, 'text-anchor': 'middle', style: B17 }, 'V, illustrative'));
-  svg.appendChild(el('text', { x: 286, y: 18, 'text-anchor': 'middle', style: B17 }, 'W H, rebuild'));
-  svg.appendChild(el('rect', { x: 4, y: Y0, width: 180, height: M * CH, 'class': 'mtd-pic' }));
-  svg.appendChild(el('rect', { x: 196, y: Y0, width: 180, height: M * CH, 'class': 'mtd-pic' }));
-  svg.appendChild(heat(4, V));
-  svg.appendChild(el('text', { x: 190, y: 140, 'text-anchor': 'middle', 'class': 'mtd-sub', style: T17 }, 'frequency up, time to the right'));
-  svg.appendChild(el('text', { x: 190, y: 162, 'text-anchor': 'middle', 'class': 'mtd-sub', style: T17 }, 'darker is louder'));
-  svg.appendChild(el('circle', { cx: 13, cy: 192, r: 11, 'class': 'pm-c' }));
-  svg.appendChild(el('text', { x: 13, y: 198, 'class': 'pm-t' }, '1'));
-  svg.appendChild(el('text', { x: 30, y: 198, style: B17 }, 'W'));
-  svg.appendChild(el('text', { x: 140, y: 198, style: B17 }, 'H'));
-  svg.appendChild(el('text', { x: 4, y: 346, style: T17 }, 'error'));
+  var root = plate(svg, 'f5-plate', 380, 741);
+  root.appendChild(el('text', { x: 94, y: 18, 'text-anchor': 'middle', style: B17 }, 'V, illustrative'));
+  root.appendChild(el('text', { x: 286, y: 18, 'text-anchor': 'middle', style: B17 }, 'W H, rebuild'));
+  root.appendChild(el('rect', { x: 4, y: Y0, width: 180, height: M * CH, 'class': 'mtd-pic' }));
+  root.appendChild(el('rect', { x: 196, y: Y0, width: 180, height: M * CH, 'class': 'mtd-pic' }));
+  root.appendChild(heat(4, V));
+  root.appendChild(el('text', { x: 190, y: 140, 'text-anchor': 'middle', 'class': 'mtd-sub', style: T17 }, 'frequency up, time to the right'));
+  root.appendChild(el('text', { x: 190, y: 162, 'text-anchor': 'middle', 'class': 'mtd-sub', style: T17 }, 'darker is louder'));
+  root.appendChild(el('circle', { cx: 13, cy: 192, r: 11, 'class': 'pm-c' }));
+  root.appendChild(el('text', { x: 13, y: 198, 'class': 'pm-t' }, '1'));
+  root.appendChild(el('text', { x: 30, y: 198, style: B17 }, 'W'));
+  root.appendChild(el('text', { x: 140, y: 198, style: B17 }, 'H'));
+  root.appendChild(el('text', { x: 4, y: 346, style: T17 }, 'error'));
   /* error box cut at GAP0 to GAP1, so the break mark sits in a real gap (rounds 16 to 299 are not drawn) */
-  svg.appendChild(el('rect', { x: EX0 - 4, y: EY0 - 4, width: GAP0 - EX0 + 4, height: EY1 - EY0 + 8, 'class': 'mtd-pic' }));
-  svg.appendChild(el('rect', { x: GAP1, y: EY0 - 4, width: 376 - GAP1, height: EY1 - EY0 + 8, 'class': 'mtd-pic' }));
-  svg.appendChild(el('line', { x1: EX0, y1: EY1, x2: GAP0, y2: EY1, 'class': 'mtd-zero' }));
-  svg.appendChild(el('line', { x1: GAP1, y1: EY1, x2: 376, y2: EY1, 'class': 'mtd-zero' }));
-  svg.appendChild(el('line', { x1: 342, y1: EY1 + 6, x2: 348, y2: EY1 - 6, 'class': 'rk-brk' }));
-  svg.appendChild(el('line', { x1: 347, y1: EY1 + 6, x2: 353, y2: EY1 - 6, 'class': 'rk-brk' }));
-  svg.appendChild(el('text', { x: 4, y: 386, 'class': 'mtd-sub', style: T17 }, 'round'));
-  [[0, '0'], [5, '5'], [10, '10'], [15, '15']].forEach(function (t) { svg.appendChild(el('text', { x: ex(t[0]), y: 386, 'text-anchor': 'middle', 'class': 'mtd-sub', style: T17 }, t[1])); });
-  svg.appendChild(el('text', { x: XLAST, y: 386, 'text-anchor': 'middle', 'class': 'mtd-sub', style: T17 }, '300'));
-  svg.appendChild(el('circle', { cx: 13, cy: 404, r: 11, 'class': 'pm-c' }));
-  svg.appendChild(el('text', { x: 13, y: 410, 'class': 'pm-t' }, '2'));
-  svg.appendChild(el('text', { x: 30, y: 410, style: T17 }, 'each template ends as'));
-  var dyn = el('g', {}); svg.appendChild(dyn);
+  root.appendChild(el('rect', { x: EX0 - 4, y: EY0 - 4, width: GAP0 - EX0 + 4, height: EY1 - EY0 + 8, 'class': 'mtd-pic' }));
+  root.appendChild(el('rect', { x: GAP1, y: EY0 - 4, width: 376 - GAP1, height: EY1 - EY0 + 8, 'class': 'mtd-pic' }));
+  root.appendChild(el('line', { x1: EX0, y1: EY1, x2: GAP0, y2: EY1, 'class': 'mtd-zero' }));
+  root.appendChild(el('line', { x1: GAP1, y1: EY1, x2: 376, y2: EY1, 'class': 'mtd-zero' }));
+  root.appendChild(el('line', { x1: 342, y1: EY1 + 6, x2: 348, y2: EY1 - 6, 'class': 'rk-brk' }));
+  root.appendChild(el('line', { x1: 347, y1: EY1 + 6, x2: 353, y2: EY1 - 6, 'class': 'rk-brk' }));
+  root.appendChild(el('text', { x: 4, y: 386, 'class': 'mtd-sub', style: T17 }, 'round'));
+  [[0, '0'], [5, '5'], [10, '10'], [15, '15']].forEach(function (t) { root.appendChild(el('text', { x: ex(t[0]), y: 386, 'text-anchor': 'middle', 'class': 'mtd-sub', style: T17 }, t[1])); });
+  root.appendChild(el('text', { x: XLAST, y: 386, 'text-anchor': 'middle', 'class': 'mtd-sub', style: T17 }, '300'));
+  root.appendChild(el('circle', { cx: 13, cy: 404, r: 11, 'class': 'pm-c' }));
+  root.appendChild(el('text', { x: 13, y: 410, 'class': 'pm-t' }, '2'));
+  root.appendChild(el('text', { x: 30, y: 410, style: T17 }, 'each template ends as'));
+  var dyn = el('g', {}); root.appendChild(dyn);
   /* fix 1: persistent cells. The W H heat cells are built once and only their opacity changes; each rank's bars are built
      once (on its first visit) and only their sizes and colours change. */
   var heatG = el('g', {}), cells = [], cellOp = [], a, b;

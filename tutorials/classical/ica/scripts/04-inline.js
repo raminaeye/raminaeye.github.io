@@ -22,6 +22,7 @@
   for (i = 0; i < n; i++) maxz = Math.max(maxz, Math.abs(z1[i]), Math.abs(z2[i]));
   var CX = 170, CY = 171, R = 80, SC = 80 / maxz;
   function el(nm, at) { var e = document.createElementNS(NS, nm); for (var k in at) e.setAttribute(k, at[k]); return e; }
+  function plate(svgEl, id, W, H2) { var defs = el('defs', {}), grad = el('linearGradient', { id: id, x1: 0, y1: 0, x2: 0, y2: 1 }); grad.appendChild(el('stop', { offset: '0%', 'stop-color': '#ffffff' })); grad.appendChild(el('stop', { offset: '100%', 'stop-color': '#fbfcfd' })); defs.appendChild(grad); svgEl.appendChild(defs); svgEl.appendChild(el('rect', { x: 1, y: 1, width: 638, height: H2 - 2, rx: 14, style: 'fill:url(#' + id + ');stroke:#e2e8f0;stroke-width:1.2' })); var root = el('g', { transform: 'translate(20 20) scale(' + (600 / W) + ')' }); svgEl.appendChild(root); return root; }
   function trace(y, top, cls) {
     var mx = 0, k, pts = []; for (k = 0; k < n; k++) mx = Math.max(mx, Math.abs(y[k]));
     for (k = 0; k < n; k++) pts.push((76 + k * 262 / (n - 1)).toFixed(1) + ',' + (top + 19 - y[k] / mx * 17).toFixed(1));
@@ -36,8 +37,8 @@
   stat.appendChild(el('polygon', { points: rp.join(' '), 'class': 'tl-ring' }));
   for (i = 0; i < n; i++) stat.appendChild(el('circle', { cx: (CX + z1[i] * SC).toFixed(1), cy: (CY - z2[i] * SC).toFixed(1), r: 1.6, 'class': 'tl-pt' }));
   for (i = 0; i < 4; i++) { var bt = (best + 90 * i) * Math.PI / 180, br = Math.abs(K[Math.round(((best + 90 * i) % 180) * 2) % 360]) / kabs * R; stat.appendChild(el('circle', { cx: (CX + br * Math.cos(bt)).toFixed(1), cy: (CY - br * Math.sin(bt)).toFixed(1), r: 5, 'class': 'tl-tgt' })); }
-  svg.appendChild(stat);
-  var dyn = document.createElementNS(NS, 'g'); svg.appendChild(dyn);
+  var root = plate(svg, 'f9-plate', 340, 651); root.appendChild(stat);
+  var dyn = document.createElementNS(NS, 'g'); root.appendChild(dyn);
   function near(t, ref) { var dd = Math.abs(((t - ref) % 180 + 180) % 180); return Math.min(dd, 180 - dd); }
   function draw() {
     var t = +rng.value; if (!(t >= 0 && t <= 180)) t = best;

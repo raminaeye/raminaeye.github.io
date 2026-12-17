@@ -7,6 +7,7 @@
   var N = S1.length;
   var srcSvg = document.getElementById('mixSrcSvg'), micSvg = document.getElementById('mixMicSvg');
   function el(n, at) { var e = document.createElementNS(NS, n); for (var k in at) e.setAttribute(k, at[k]); return e; }
+  function plate(svgEl, id, W, H2) { var defs = el('defs', {}), grad = el('linearGradient', { id: id, x1: 0, y1: 0, x2: 0, y2: 1 }); grad.appendChild(el('stop', { offset: '0%', 'stop-color': '#ffffff' })); grad.appendChild(el('stop', { offset: '100%', 'stop-color': '#fbfcfd' })); defs.appendChild(grad); svgEl.appendChild(defs); svgEl.appendChild(el('rect', { x: 1, y: 1, width: 638, height: H2 - 2, rx: 14, style: 'fill:url(#' + id + ');stroke:#e2e8f0;stroke-width:1.2' })); var root = el('g', { transform: 'translate(20 20) scale(' + (600 / W) + ')' }); svgEl.appendChild(root); return root; }
   function text(x, y, s, cls) { var t = el('text', { x: x, y: y, 'class': cls }); t.textContent = s; return t; }
   function zeroLine(svg, cy) { svg.appendChild(el('line', { x1: 8, y1: cy, x2: 372, y2: cy, 'class': 'mtd-zero' })); }
   function tracePts(a, b, scale, cy) {
@@ -14,16 +15,17 @@
     for (var i = 0; i < N; i++) pts.push((8 + 364 * i / (N - 1)).toFixed(1) + ',' + (cy - 22 * (a * S1[i] + b * S2[i]) / scale).toFixed(1));
     return pts.join(' ');
   }
-  zeroLine(srcSvg, 42); zeroLine(srcSvg, 106);
-  srcSvg.appendChild(text(8, 16, 'voice 1', 'tl-lab m1'));
-  srcSvg.appendChild(text(8, 80, 'voice 2', 'tl-lab m2'));
-  srcSvg.appendChild(el('polyline', { points: tracePts(1, 0, 5.5, 42), 'class': 'tl-tr m1' }));
-  srcSvg.appendChild(el('polyline', { points: tracePts(0, 1, 5.5, 106), 'class': 'tl-tr m2' }));
-  zeroLine(micSvg, 42); zeroLine(micSvg, 106);
-  micSvg.appendChild(text(8, 16, 'mic 1', 'tl-lab'));
-  micSvg.appendChild(text(8, 80, 'mic 2', 'tl-lab'));
+  var srcRoot = plate(srcSvg, 'f4-src-plate', 380, 248), micRoot = plate(micSvg, 'f4-mic-plate', 380, 248);
+  zeroLine(srcRoot, 42); zeroLine(srcRoot, 106);
+  srcRoot.appendChild(text(8, 16, 'voice 1', 'tl-lab m1'));
+  srcRoot.appendChild(text(8, 80, 'voice 2', 'tl-lab m2'));
+  srcRoot.appendChild(el('polyline', { points: tracePts(1, 0, 5.5, 42), 'class': 'tl-tr m1' }));
+  srcRoot.appendChild(el('polyline', { points: tracePts(0, 1, 5.5, 106), 'class': 'tl-tr m2' }));
+  zeroLine(micRoot, 42); zeroLine(micRoot, 106);
+  micRoot.appendChild(text(8, 16, 'mic 1', 'tl-lab'));
+  micRoot.appendChild(text(8, 80, 'mic 2', 'tl-lab'));
   var mic1 = el('polyline', { 'class': 'tl-tr' }), mic2 = el('polyline', { 'class': 'tl-tr' });
-  micSvg.appendChild(mic1); micSvg.appendChild(mic2);
+  micRoot.appendChild(mic1); micRoot.appendChild(mic2);
   var ids = ['mixA11', 'mixA12', 'mixA21', 'mixA22'];
   function draw() {
     var a = ids.map(function (id) { return +document.getElementById(id).value; });

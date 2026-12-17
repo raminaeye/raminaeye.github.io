@@ -54,6 +54,7 @@
     Array.prototype.forEach.call(modeBtns, function (b) {
       b.addEventListener('click', function () { stop(); show(+b.getAttribute('data-step') - 1); });
     });
+    if (root) root.wtStep = function (ordinal) { stop(); show(ordinal); };
     show(0);
   }
   makeWalk({

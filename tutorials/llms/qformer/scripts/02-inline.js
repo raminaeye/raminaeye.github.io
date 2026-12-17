@@ -80,6 +80,7 @@
       out.style.minHeight = Math.ceil(max) + 'px';
     }
     reserve(); window.addEventListener('resize', function () { var t = out.textContent; reserve(); out.textContent = t; });
+    root.wtStep = function (ordinal) { show(['contrast','gen','match'][Math.max(0,Math.min(2,ordinal|0))]); };
     show('contrast');
   })();
   

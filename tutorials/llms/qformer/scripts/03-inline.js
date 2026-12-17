@@ -215,6 +215,7 @@
     if (ev.key === ' ' || ev.key === 'Spacebar') return;
     ang = r[0]; len = r[1]; draw();
   });
+  root.wtStep = function (ordinal) { px = [QF.PX_MIN,364,QF.PX_MAX][Math.max(0,Math.min(2,ordinal|0))]; slider.value = String(px); buildGrid(); draw(); };
   buildGrid(); draw();
   /* B major: after Back or a bfcache restore, redraw from the slider the reader sees */
   window.addEventListener('pageshow', function () { var v = +slider.value || QF.PX_MIN; if (v !== px) { px = v; buildGrid(); } draw(); });

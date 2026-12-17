@@ -33,6 +33,7 @@
       out.style.minHeight = Math.ceil(max) + 'px';
     }
     reserve(); window.addEventListener('resize', function () { var t = out.textContent; reserve(); out.textContent = t; });
+    root.wtStep = function (ordinal) { show(Math.max(1,Math.min(2,(ordinal|0)+1))); };
     show(1);
   })();
   

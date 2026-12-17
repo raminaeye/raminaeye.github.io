@@ -66,7 +66,7 @@
       var w = v === null ? 0 : lp(v);
       var verdict = v === null ? "" :
         (v >= 0.5 ? '<span class="sverdict hit">attack FLAGGED</span>' : '<span class="sverdict miss">attack MISSED</span>');
-        var pPart = (true) ? '\\(p\\) = <b>' + (v === null ? "?" : (1 / (1 + Math.exp(0.5 - v))).toFixed(2)) + "</b> &nbsp;" : '';
+        var pPart = (true) ? '<var>\\(p\\)</var> = <b>' + (v === null ? "?" : (1 / (1 + Math.exp(0.5 - v))).toFixed(2)) + "</b> &nbsp;" : '';
       html += '<div class="strat"><div class="sname">' + STRATS[k][0] + "</div>" +
         '<div class="sbar"><div class="sfill" style="width:' + w.toFixed(1) + '%"></div><div class="stick" style="left:' + lp(0.5).toFixed(1) + '%"></div><div class="stick-lab" style="left:' + lp(0.5).toFixed(1) + '%">&#9662; flagging tick</div></div>' +
         '<div class="sscale"><span style="left:0">0.1</span><span style="left:' + lp(1).toFixed(1) + '%">1</span><span style="left:' + lp(10).toFixed(1) + '%">10</span></div>' +

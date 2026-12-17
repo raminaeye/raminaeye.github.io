@@ -40,12 +40,12 @@ class MoELayer(nn.Module):
             y = y.index_add(
                 0, tok, out.to(x.dtype))
         return y, z, p, idx</code></pre>
-<ol class="cs-notes">
+<div class="code-drop"><button type="button" class="code-drop-head" aria-expanded="false">Code notes</button><div class="code-drop-body"><ol class="cs-notes">
 <li><span class="cs-n">1</span>The router matrix <var>\(W_{r}\)</var>, which scores every expert for a token, and the <var>\(N\)</var> experts <var>\(E_{i}\)</var>, each the dense FFN’s Linear, ReLU, Linear.</li>
 <li><span class="cs-n">2</span>Scores <var>\(z\)</var> and shares <var>\(p\)</var>, the router scores turned into chances by the softmax, computed from float32 copies of <var>\(x\)</var> and <var>\(W_{r}\)</var>; under autocast (automatic mixed precision, which runs the model in a faster low-precision format), wrap these lines in autocast disabled. The layer takes a flat token list, so a block flattens batch and sequence first and reshapes back after.</li>
 <li><span class="cs-n">3</span>The chosen set <var>\(S\)</var> and gates <var>\(g\)</var>, the kept shares used as weights; renormalized only when <var>\(k\)</var> &gt; 1.</li>
 <li><span class="cs-n">4</span>Each expert runs only on its tokens: tok names the tokens that picked this expert and slot names which pick each one was, so each output row lands back on its own token, scaled by its gate and added in place.</li>
-</ol>
+</ol></div></div>
 <h3 id="code-step"><span class="secnum">6.2</span> Losses and one training step</h3>
 <p class="code-lead">The two extra losses and one optimizer step with them.</p>
 <pre class="cs" data-cs="1-5,7-9,23-28"><code class="language-python">def load_balance_loss(p, idx, n):
@@ -76,11 +76,11 @@ loss = task + ALPHA * lb + BETA * zl
 opt.zero_grad()
 loss.backward()
 opt.step()</code></pre>
-<ol class="cs-notes">
+<div class="code-drop"><button type="button" class="code-drop-head" aria-expanded="false">Code notes</button><div class="code-drop-body"><ol class="cs-notes">
 <li><span class="cs-n">1</span><var>\(f\)</var> counts where tokens went, with one-hot rows marking each token's top expert, <var>\(P\)</var> averages where the router wanted them, and <var>\(L_{aux}\)</var> charges the uneven split, with the top-1 pick in column 0.</li>
-<li><span class="cs-n">2</span><var>\(L_{z}\)</var> charges the squared size of each token’s score list, averaged over the batch. The logsumexp call is the size a of a token’s scores, and AdamW is the optimizer that takes the step.</li>
+<li><span class="cs-n">2</span><var>\(L_{z}\)</var> charges the squared size of each token’s score list, averaged over the batch. The logsumexp call is the size a of a token’s scores,.</li>
 <li><span class="cs-n">3</span>The total loss, task plus balance plus z-loss, then one optimizer step.</li>
-</ol>
+</ol></div></div>
 <h3 id="code-capacity"><span class="secnum">6.3</span> Dropping tokens past capacity</h3>
 <p class="code-lead">A mask of the tokens each expert keeps, in arrival order, for <var>\(k\)</var> = 1.</p>
 <pre class="cs" data-cs="1-7"><code class="language-python">def capacity_mask(top1, n, cf):
@@ -90,9 +90,9 @@ opt.step()</code></pre>
     pos = onehot.cumsum(0) * onehot
     keep = pos.sum(-1) &lt;= C
     return keep</code></pre>
-<ol class="cs-notes">
+<div class="code-drop"><button type="button" class="code-drop-head" aria-expanded="false">Code notes</button><div class="code-drop-body"><ol class="cs-notes">
 <li><span class="cs-n">1</span>With one pick per token, the one-hot rows mark each token's expert, the cumulative sum down those rows counts arrivals in each expert queue, and multiplying by the one-hot rows again leaves each token with its own place in its expert's queue. The mask keeps the tokens whose place fits the slot count and drops the later ones.</li>
-</ol>
+</ol></div></div>
 <h3 id="settings"><span class="secnum">6.4</span> Where it plugs in and what the settings do</h3>
 <p>
     The layer replaces the FFN call inside each MoE block, and the two losses join the task loss before backward. Capacity dropping plugs into the forward pass inside the expert loop: the keep mask is checked for each tok and slot pair before the expert runs, so a dropped pick adds nothing and its gate is lost, while a kept pick runs and adds back as usual. A token dropped from every chosen expert keeps only the residual. The balance loss here counts only the first pick, the Switch choice, even though the layer runs two picks. The router runs in float32 even when the rest runs in bfloat16.

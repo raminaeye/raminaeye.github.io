@@ -25,7 +25,7 @@
   function argmax(a) { var b = 0; for (var i = 1; i < a.length; i++) if (a[i] > a[b]) b = i; return b; }
   function draw() {
     var t = cut.value / 100;
-    var W = 600, H = 330, ctx = TL.canvasFit(mapCv, W, H);
+    var W = 600, H = 290, ctx = TL.canvasFit(mapCv, W, H);
     ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H);
     var F = TL.frame(ctx, W, H, { l: 30, r: 10, t: 10, b: 30 }); LAST = F;
     var c = sideCounts(feat, t);
@@ -51,7 +51,7 @@
         '%;border-radius:7px;overflow:hidden;border:1px solid #1b2631"><span style="width:' + m.toFixed(1) + '%;background:#1f5f99"></span><span style="flex:1;background:#d35400"></span></span></span><span>' + n + ' windows</span></div>';
     }).join('');
     /* gain curves */
-    var g = GA[feat], W2 = 600, H2 = 180, c2 = TL.canvasFit(gainCv, W2, H2), k = c2._k;
+    var g = GA[feat], W2 = 600, H2 = 160, c2 = TL.canvasFit(gainCv, W2, H2), k = c2._k;
     c2.fillStyle = '#ffffff'; c2.fillRect(0, 0, W2, H2);
     var R = { x0: 12, x1: 588, y0: 14 + 15 * k, y1: H2 - 14 * k - 12 };
     var eM = Math.max.apply(null, g.E) || 1, gM = Math.max.apply(null, g.G) || 1;

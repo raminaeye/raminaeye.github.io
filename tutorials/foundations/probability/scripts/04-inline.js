@@ -2,26 +2,28 @@
 (function(){
   /* T1: 1,000 audio clips for an always-on keyword spotter. Counts are whole dots; the readout is computed from the drawn dots. */
   var svg = document.getElementById('pbSvg'); if (!svg) return;
+  /* draw inside the 640 plate group so the old coordinates fill the plate */
+  var root = svg.querySelector('g');
   var STOPS = [0.01, 0.02, 0.05, 0.10, 0.20, 0.50];
   var COLS = 40, ROWS = 25, P = 7.5, X0 = 0, Y0 = 26;
   var r = SD.rng(11), order = [];
   for (var i = 0; i < 1000; i++) order.push(i);
   for (i = 999; i > 0; i--) { var j = Math.floor(r() * (i + 1)); var t = order[i]; order[i] = order[j]; order[j] = t; }
   var hOrder = []; for (i = 0; i < 1000; i++) hOrder.push(order[(i * 389) % 1000]);
-  SD.txt('red holds the word', {x: 2, y: 16, style: 'font-size:14px;font-weight:600;fill:#c0392b'}, svg);
-  SD.txt('a ring is a firing', {x: 298, y: 16, 'text-anchor': 'end', style: 'font-size:14px;fill:#2c3e50'}, svg);
+  SD.txt('red holds the word', {x: 2, y: 16, style: 'font-size:14px;font-weight:600;fill:#c0392b'}, root);
+  SD.txt('a ring is a firing', {x: 298, y: 16, 'text-anchor': 'end', style: 'font-size:14px;fill:#2c3e50'}, root);
   var dots = [];
   for (i = 0; i < 1000; i++) {
     var cx = X0 + (i % COLS) * P + P / 2, cy = Y0 + Math.floor(i / COLS) * P + P / 2;
-    var ring = SD.el('circle', {cx: cx, cy: cy, r: 3.5, style: 'fill:none;stroke:#2c3e50;stroke-width:1.3px'}, svg);
-    var dot = SD.el('circle', {cx: cx, cy: cy, r: 2.5}, svg);
+    var ring = SD.el('circle', {cx: cx, cy: cy, r: 3.5, style: 'fill:none;stroke:#2c3e50;stroke-width:1.3px'}, root);
+    var dot = SD.el('circle', {cx: cx, cy: cy, r: 2.5}, root);
     dots.push({ring: ring, dot: dot});
   }
   var barY = Y0 + ROWS * P + 8;
-  var barS = SD.el('rect', {x: 0, y: barY, height: 22, style: 'fill:#c0392b'}, svg);
-  var barH = SD.el('rect', {x: 0, y: barY, height: 22, style: 'fill:#aab4bc'}, svg);
-  SD.txt('real', {x: 0, y: barY + 39, style: 'font-size:14px;font-weight:600;fill:#c0392b'}, svg);
-  SD.txt('false alarms', {x: 300, y: barY + 39, 'text-anchor': 'end', style: 'font-size:14px;fill:#5d6d7e'}, svg);
+  var barS = SD.el('rect', {x: 0, y: barY, height: 22, style: 'fill:#c0392b'}, root);
+  var barH = SD.el('rect', {x: 0, y: barY, height: 22, style: 'fill:#aab4bc'}, root);
+  SD.txt('real', {x: 0, y: barY + 39, style: 'font-size:14px;font-weight:600;fill:#c0392b'}, root);
+  SD.txt('false alarms', {x: 300, y: barY + 39, 'text-anchor': 'end', style: 'font-size:14px;fill:#5d6d7e'}, root);
   var prev = document.getElementById('pbPrev'), fpr = document.getElementById('pbFpr');
   function draw(){
     var pr = STOPS[+prev.value], f = (+fpr.value) / 100;

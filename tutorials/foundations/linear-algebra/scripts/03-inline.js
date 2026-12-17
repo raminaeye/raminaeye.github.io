@@ -3,8 +3,10 @@
 (function(){
   var svg = document.getElementById('laQkSvg'), out = document.getElementById('laQkOut');
   if (!svg) return;
+  /* draw inside the 640 plate group so the old coordinates fill the plate */
+  var root = svg.querySelector('g');
   var NS = 'http://www.w3.org/2000/svg';
-  function el(t, a, p){ var e = document.createElementNS(NS, t); for (var n in a) e.setAttribute(n, a[n]); (p || svg).appendChild(e); return e; }
+  function el(t, a, p){ var e = document.createElementNS(NS, t); for (var n in a) e.setAttribute(n, a[n]); (p || root).appendChild(e); return e; }
   function tx(s, a, p){ var e = el('text', a, p); e.textContent = s; return e; }
   /* 78 units per unit; the key runs from 1 (the rest key "the") to 2 (doubled); the stretch grip sits GRIP units behind the tip, so the handles never meet */
   var O = {x: 172, y: 180}, S = 78, q = {x: 2, y: 2}, k = {x: 1, y: 0}, KMAX = 2, KMIN = 1, GRIP = 60, HIT = 30;
@@ -93,7 +95,7 @@
     out.textContent = 'Key length ' + L.toFixed(2) + '. Angle \u03b8 between query and key ' + Math.round(Math.abs(d) * 180 / Math.PI) + ' degrees. Score ' + s.toFixed(2).replace('-', '\u2212') + ', cosine ' + c.toFixed(2).replace('-', '\u2212') + '.';
   }
   function withLen(c){ var L = len(k); c = Math.max(KMIN, Math.min(KMAX, c)); return {x: k.x / L * c, y: k.y / L * c}; }
-  function toV(ev){ var pt = svg.createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY; var m = svg.getScreenCTM(); if (!m) return null; var p = pt.matrixTransform(m.inverse()); return {x: (p.x - O.x) / S, y: (O.y - p.y) / S}; }
+  function toV(ev){ var pt = svg.createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY; var m = root.getScreenCTM(); if (!m) return null; var p = pt.matrixTransform(m.inverse()); return {x: (p.x - O.x) / S, y: (O.y - p.y) / S}; }
   var mode = null, off = 0;
   function start(m){ return function(ev){ ev.preventDefault(); var v = toV(ev); mode = m;
     if (m === 'sq' && v) { var L = len(k); off = L - (v.x * k.x + v.y * k.y) / L; }
@@ -116,8 +118,10 @@
 (function(){
   var svg = document.getElementById('laMatSvg'), out = document.getElementById('laMatOut'), demo = document.getElementById('laMatDemo');
   if (!svg || !demo) return;
+  /* draw inside the 640 plate group so the old coordinates fill the plate */
+  var root = svg.querySelector('g');
   var NS = 'http://www.w3.org/2000/svg';
-  function el(t, a, p){ var e = document.createElementNS(NS, t); for (var n in a) e.setAttribute(n, a[n]); (p || svg).appendChild(e); return e; }
+  function el(t, a, p){ var e = document.createElementNS(NS, t); for (var n in a) e.setAttribute(n, a[n]); (p || root).appendChild(e); return e; }
   /* 40 svg units per unit; tips snap to 0.25 and stay inside the panel with their rings, and so does the far corner of the cell (see put); HIT is the touch radius (about 45 css px across at 360, where the svg is about 270 px wide) */
   var O = {x: 180, y: 180}, S = 40, XMAX = 4, YMIN = -3.5, YMAX = 4, HIT = 30, SNAP = 0.25;
   var rc = Math.cos(40 * Math.PI / 180), rs = Math.sin(40 * Math.PI / 180);
@@ -287,7 +291,7 @@
     if (x !== null) v[0] = Math.max(rx[0], Math.min(rx[1], Math.round(x / SNAP) * SNAP));
     if (y !== null) v[1] = Math.max(ry[0], Math.min(ry[1], Math.round(y / SNAP) * SNAP));
     return v; }
-  function toV(ev){ var pt = svg.createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY; var m = svg.getScreenCTM(); if (!m) return null; var p = pt.matrixTransform(m.inverse()); return {x: (p.x - O.x) / S, y: (O.y - p.y) / S}; }
+  function toV(ev){ var pt = svg.createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY; var m = root.getScreenCTM(); if (!m) return null; var p = pt.matrixTransform(m.inverse()); return {x: (p.x - O.x) / S, y: (O.y - p.y) / S}; }
   var drag = -1;
   function down(ev){ ev.preventDefault(); var v = toV(ev); if (!v) return;
     /* the nearer tip moves; when the tips sit on one point, column 2 (drawn on top) moves */

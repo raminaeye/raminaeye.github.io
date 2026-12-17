@@ -74,7 +74,7 @@
     document.getElementById('emPrev').disabled = S === 0;
     document.getElementById('emStep').disabled = S === MAX;
   }
-  function stop(){ var was = playing; if (timer) { clearInterval(timer); timer = null; } playing = false; document.getElementById('emPlay').textContent = 'Play'; if (was) draw(); }
+  function stop(){ var was = playing; if (timer) { clearInterval(timer); timer = null; } playing = false; document.getElementById('emPlay').textContent = 'Play'; var out = document.getElementById('emCoinOut'); if (out) out.setAttribute('aria-live', 'polite'); if (was) draw(); }
   document.getElementById('emStep').addEventListener('click', function(){ stop(); if (S < MAX) { S++; draw(); } });
   document.getElementById('emPrev').addEventListener('click', function(){ stop(); if (S > 0) { S--; draw(); } });
   document.getElementById('emReset').addEventListener('click', function(){ stop(); S = 0; draw(); });
@@ -82,8 +82,11 @@
     if (timer) { stop(); return; }
     /* Play advances one state per tick, so E and M states alternate and each beat lights only the current step's lines (3 s). */
     if (S >= MAX) S = 0;
-    playing = true; this.textContent = 'Pause'; draw();
-    timer = setInterval(function(){ if (S >= MAX) { stop(); return; } S = Math.min(MAX, S + 1); draw(); if (S >= MAX) stop(); }, 1200);
+    playing = true; this.textContent = 'Pause';
+    /* Hold each sentence readout 3000 ms so it can be read, and keep the live region quiet during Play so a screen reader is not flooded; stop() restores polite and announces the resting state. */
+    var out = document.getElementById('emCoinOut'); if (out) out.setAttribute('aria-live', 'off');
+    draw();
+    timer = setInterval(function(){ if (S >= MAX) { stop(); return; } S = Math.min(MAX, S + 1); draw(); if (S >= MAX) stop(); }, 3000);
   });
   draw();
 })();

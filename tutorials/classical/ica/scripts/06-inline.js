@@ -20,10 +20,11 @@
   defs.appendChild(marker('clArB', 'cl-mkr-b'));
   defs.appendChild(marker('clArO', 'cl-mkr-o'));
   svg.appendChild(defs);
-  var ptsG = el('g', {}), pcaG = el('g', {}), icaG = el('g', {});
-  svg.appendChild(ptsG); svg.appendChild(pcaG); svg.appendChild(icaG);
+  var ptsG = el('g', {}), pcaG = el('g', {}), icaG = el('g', {}), pcaLabG = el('g', {}), icaLabG = el('g', {});
+  svg.appendChild(ptsG); svg.appendChild(pcaG); svg.appendChild(icaG); svg.appendChild(pcaLabG); svg.appendChild(icaLabG);
   var CX = 170, CY = 150;
   var mode = 'both';
+  var pcaLab = null, icaLab = null;
   function draw() {
     var s = +slider.value / 100;
     var between = (90 - 84 * s) * Math.PI / 180;
@@ -54,24 +55,28 @@
     }
     while (pcaG.firstChild) pcaG.removeChild(pcaG.firstChild);
     while (icaG.firstChild) icaG.removeChild(icaG.firstChild);
+    while (pcaLabG.firstChild) pcaLabG.removeChild(pcaLabG.firstChild);
+    while (icaLabG.firstChild) icaLabG.removeChild(icaLabG.firstChild);
     var r1 = reach(v);
     var pl = el('line', { x1: X(-v[0] * r1), y1: Y(-v[1] * r1), x2: X(v[0] * r1), y2: Y(v[1] * r1), 'class': 'mtd-s mtd-cr', style: 'stroke-width:2.6px', 'marker-start': 'url(#clArR)', 'marker-end': 'url(#clArR)' });
     pcaG.appendChild(pl);
     var pp = labPos([-v[0], -v[1]], r1, 1.18, 16);
     var plt = text(pp[0], pp[1], 'PCA', 'mtd-red');
     plt.setAttribute('style', 'font-size:14px;font-weight:700'); plt.setAttribute('text-anchor', 'middle');
-    pcaG.appendChild(plt);
+    pcaLabG.appendChild(plt); pcaLab = plt;
     var rb = reach(e1), ro = reach(e2);
     icaG.appendChild(el('line', { x1: CX, y1: CY, x2: X(e1[0] * rb), y2: Y(e1[1] * rb), 'class': 'mtd-s mtd-c1', style: 'stroke-width:2.6px', 'marker-end': 'url(#clArB)' }));
     icaG.appendChild(el('line', { x1: CX, y1: CY, x2: X(e2[0] * ro), y2: Y(e2[1] * ro), 'class': 'mtd-s mtd-c2', style: 'stroke-width:2.6px', 'marker-end': 'url(#clArO)' }));
     var ip = labPos(e1, rb, 1.06);
     var ilt = text(ip[0], ip[1], 'ICA', '');
     ilt.setAttribute('style', 'font-size:14px;font-weight:700'); ilt.setAttribute('text-anchor', 'middle');
-    icaG.appendChild(ilt);
+    icaLabG.appendChild(ilt); icaLab = ilt;
   }
   function applyMode() {
     pcaG.style.opacity = (mode === 'ica') ? 0.25 : 1;
     icaG.style.opacity = (mode === 'pca') ? 0.25 : 1;
+    if (pcaLab) { pcaLab.style.opacity = 1; pcaLab.style.fill = (mode === 'ica') ? '#5d6d7e' : ''; pcaLab.style.fontWeight = (mode === 'ica') ? '600' : '700'; }
+    if (icaLab) { icaLab.style.opacity = 1; icaLab.style.fill = (mode === 'pca') ? '#5d6d7e' : ''; icaLab.style.fontWeight = (mode === 'pca') ? '600' : '700'; }
     pcaBtn.setAttribute('aria-pressed', String(mode === 'pca'));
     icaBtn.setAttribute('aria-pressed', String(mode === 'ica'));
   }
@@ -79,6 +84,6 @@
   icaBtn.addEventListener('click', function () { mode = (mode === 'ica') ? 'both' : 'ica'; applyMode(); cloudText(); });
   var cval=document.getElementById('cloudShapeVal'), cread=document.getElementById('cloudRead');
   function cloudText(){ var v=+slider.value; if(cval)cval.textContent=String(v); if(cread)cread.textContent='Shape '+v+', edge angle '+Math.round(90-84*v/100)+' degrees, '+(mode==='both'?'both readings shown':mode==='pca'?'PCA reading lit, ICA dimmed':'ICA reading lit, PCA dimmed'); }
-  slider.addEventListener('input', function(){draw();cloudText();});
+  slider.addEventListener('input', function(){draw();applyMode();cloudText();});
   draw(); applyMode(); cloudText();
 })();

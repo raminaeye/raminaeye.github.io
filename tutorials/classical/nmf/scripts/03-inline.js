@@ -42,7 +42,7 @@
     bar.appendChild(el('text', { x: X1, y: 16, 'text-anchor': 'end', style: 'font-size:17px;font-weight:700' }, txt));   /* P87: the bar length is the outcome */
     lab.innerHTML = s.t + '. Squared error ' + (step===3 ? 'about 0' : s.c.toFixed(2)) + '.'; if (window.siteMath) siteMath.typeset(lab);
     back.disabled = step === 0; reset.disabled = step === 0; next.disabled = step === 4;
-    dots.forEach(function (d) { d.classList.toggle('active', +d.getAttribute('data-s') === step); });
+    dots.forEach(function (d) { var on = +d.getAttribute('data-s') === step; d.classList.toggle('active', on); if (on) d.setAttribute('aria-current', 'step'); else d.removeAttribute('aria-current'); });
     if (card) {
       var act = { 0: true, 1: true };
       card.querySelectorAll('.eq-line,.eq-why').forEach(function (e) { e.classList.toggle('eq-active', !!act[+e.getAttribute('data-eqline')]); });

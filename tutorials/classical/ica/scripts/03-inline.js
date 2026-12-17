@@ -46,9 +46,9 @@
     }
     var ys=[0,1,2,3].map(function(j){return (w[0]*Z[0][j]+w[1]*Z[1][j]).toFixed(2);});
     var my=ys.reduce(function(a,b){return a+ +b;},0)/4, vy=ys.reduce(function(a,b){return a+(b-my)*(b-my);},0)/4, qy=ys.reduce(function(a,b){return a+Math.pow(b-my,4);},0)/4;
-    lab.textContent = 'Step '+step+' of 4, angle '+a.toFixed(1)+' degrees, outputs '+ys.join(', ')+', kurtosis '+(qy/(vy*vy)-3).toFixed(2)+'. '+(done ? 'The line sits on a source.' : 'The line turns toward a source.')+(w[0] < 0 ? ' The arrow points opposite the printed line angle because w flipped sign at this step. Flipping w flips every output sign and leaves the line, the printed angle and the kurtosis unchanged, so it is the same direction line.' : '');
+    lab.textContent = 'Step '+step+' of 4, angle '+a.toFixed(1)+' degrees, outputs '+ys.join(', ')+', kurtosis '+(qy/(vy*vy)-3).toFixed(2)+'. '+(done ? 'The line sits on a source.' : 'The line turns toward a source.')+(w[0] < 0 ? ' w flipped sign here, so the arrow points opposite the line angle and every output sign flips. The line, printed angle and kurtosis are unchanged.' : '');
     back.disabled = step === 0; reset.disabled = step === 0; next.disabled = step === 4;
-    dots.forEach(function (d) { d.classList.toggle('active', +d.getAttribute('data-s') === step); });
+    dots.forEach(function (d) { var on = +d.getAttribute('data-s') === step; d.classList.toggle('active', on); if (on) d.setAttribute('aria-current', 'step'); else d.removeAttribute('aria-current'); });
     if (card) {
       var act = { 0: true, 1: true };
       card.querySelectorAll('.eq-line,.eq-why').forEach(function (e) { e.classList.toggle('eq-active', !!act[+e.getAttribute('data-eqline')]); });

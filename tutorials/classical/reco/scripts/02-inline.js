@@ -138,7 +138,7 @@
               '<text x="12" y="254" font-size="16" fill="#2c3e50">then laid end to end into one bar</text>';
        }
        h += zoneC(s);
-       svg.innerHTML = h;
+       svg.innerHTML = '<defs><linearGradient id="f2-plate" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffffff"/><stop offset="100%" stop-color="#fbfcfd"/></linearGradient></defs><rect x="1" y="1" width="638" height="585" rx="14" style="fill:url(#f2-plate);stroke:#e2e8f0;stroke-width:1.2"/><g transform="scale(1.7778)">' + h + '</g>';
        var m = MFEQMAP[s];
        syncEq('mfStepEq', m.lines, m.terms);
        var eqels = svg.querySelectorAll('[data-eqk]');

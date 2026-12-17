@@ -144,11 +144,8 @@
        for (k = 0; k < right.length; k++) if (!leftSet[right[k].idx]) d++;
        var gTop = top5(genreSim, i);
        var gTied = gTop.filter(function (e) { return Math.abs(e.sim - gTop[0].sim) < 1e-9; });
-       var gNames = gTied.map(function (e) { return short(titles[e.idx]); }).join(' and ');
-       var gLabel = gTied.length > 1
-         ? 'genre-cosine top pick tied between <strong>' + gNames + '</strong> at ' + gTop[0].sim.toFixed(3) +
-           ', earlier in the list first'
-         : 'genre-cosine top pick <strong>' + gNames + '</strong>';
+       var gLabel = 'genre-cosine top pick <strong>' + short(titles[gTop[0].idx]) + '</strong>' +
+         (gTied.length > 1 ? ' (tied at ' + gTop[0].sim.toFixed(3) + ')' : '');
        stats.innerHTML = '<strong>' + short(titles[i]) + '</strong>: <span class="cm-blue">rating-cosine</span> top pick ' +
          '<strong>' + short(titles[top5(ratingSim, i)[0].idx]) + '</strong>, <span class="cm-purple">' + gLabel + '</span> &nbsp;|&nbsp; ' +
          '<strong>' + d + '</strong> movies appear in only one of the two top-five lists';

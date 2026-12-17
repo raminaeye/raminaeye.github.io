@@ -309,8 +309,8 @@
      }
      var STEP_CAPS = [
        '',
-       'Each point spreads its neighbor probability over its neighbors: near points get most of it, far points almost none. The right panel previews the random scatter the map starts from at step 3.',
-       'Every point tunes its own width to hold the same number of effective neighbors. The two directions are averaged so the whole thing sums to 1. The right panel still previews the starting scatter.',
+       'Each point spreads its neighbor probability over its neighbors: near points get most of it, far points almost none. Right panel: preview of the starting scatter.',
+       'Every point tunes its own width to hold the same number of effective neighbors. The two directions are averaged so the whole thing sums to 1. Right panel: still the starting scatter.',
        'The map starts from one fixed random scatter. The heavy tail gives clusters room to separate, which is the crowding problem.',
        'You pay most for broken true neighborhoods; far pairs barely matter.',
        'The points move until every pull and push balance.'

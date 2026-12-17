@@ -284,7 +284,7 @@
       var el = document.getElementById('kmStats');
       if (!el) return;
       var shown = (phase === 'move') ? iter + 1 : iter;
-      var html = converged ? '<strong>converged</strong> after ' + iter + ' rounds' :
+      var html = converged ? '<strong>converged</strong> after ' + iter + ' rounds (tolerance ' + THR + ')' :
         'round <strong>' + shown + '</strong> &nbsp;&middot;&nbsp; next the <strong>' + (phase === 'assign' ? 'points pick centers' : 'centers move') + '</strong>';
       /* fix wave 2: WCSS as a bar against round 1 instead of a raw number; the row
          keeps its space before the first assignment so nothing below moves */
@@ -386,7 +386,7 @@
         'In round 10 every point joined its nearest center.', 'In round 10 every center jumped to the middle of its members.', 'Nobody moves anymore. Finished after 10 rounds.']);
       var row = '<span class="km-wrow">WCSS <strong>3806</strong> against round one <strong>3806</strong> <span class="km-wbar"><i style="width:100%"></i></span></span>';
       reserveH(document.getElementById('kmStats'), ['round <strong>10</strong> &nbsp;&middot;&nbsp; next the <strong>points pick centers</strong>' + row,
-        '<strong>converged</strong> after 10 rounds' + row]);
+        '<strong>converged</strong> after 10 rounds (tolerance 0.01)' + row]);
       var lg4 = ''; for (var c4 = 0; c4 < 4; c4++) lg4 += '<span><span class="sw"></span>' + NAMES[c4 % NAMES.length] + ' cluster</span>';
       reserveH(document.getElementById('kmLegend'), [lg4 + '<span><span class="ctr"></span>center</span>']);
       render();

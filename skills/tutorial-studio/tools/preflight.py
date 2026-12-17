@@ -54,7 +54,20 @@ def audio_readiness(repo: str, slug: str):
     if demos and "wtStep" not in raw:
         gaps.append(f"READY-1 {slug}: {len(demos)} interactive .demo tool(s) but no wtStep(ordinal) hook")
     figs_svg = [f for f in body.find_all("figure") if f.find("svg")]
-    unlabeled = [f.get("id") or "?" for f in figs_svg if not f.find("svg").find(id=True)]
+    script_text = "\n".join(s.get_text() for s in soup.find_all("script"))
+    unlabeled = []
+    for f in figs_svg:
+        svg = f.find("svg")
+        if svg.find(id=True):
+            continue
+        fid = f.get("id") or ""
+        sid = svg.get("id") or ""
+        # Skip false READY-2 when inline script dynamically builds SVG part IDs
+        if (sid and sid in script_text and ("setAttribute" in script_text or "id=" in script_text)) or (
+            fid and fid in script_text and ("setAttribute" in script_text or "id=" in script_text)
+        ):
+            continue
+        unlabeled.append(fid or "?")
     if unlabeled:
         gaps.append(f"READY-2 {slug}: {len(unlabeled)} SVG figure(s) have 0 part IDs ({unlabeled[:4]})")
     return gaps

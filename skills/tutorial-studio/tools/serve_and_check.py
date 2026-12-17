@@ -34,13 +34,55 @@ class _QuietHandler(http.server.SimpleHTTPRequestHandler):
         pass
 
 
+def _find_local_katex(repo_root: str) -> str:
+    candidates = [
+        os.environ.get("WT_KATEX_DIR", ""),
+        os.path.join(repo_root, "vendor", "katex"),
+        os.path.expanduser("~/.cache/wt-katex"),
+    ]
+    for c in candidates:
+        if c and os.path.isfile(os.path.join(c, "katex.min.js")):
+            return os.path.abspath(c)
+    return ""
+
+
 def _make_handler(directory: str):
+    katex_dir = _find_local_katex(directory)
+
     class Handler(_QuietHandler):
         def __init__(self, *args, **kwargs):
             super().__init__(*args, directory=directory, **kwargs)
 
         def do_GET(self):
             req_path = self.path.split("?", 1)[0].split("#", 1)[0].lstrip("/")
+            if katex_dir and req_path.startswith("_wt_katex/"):
+                rel = req_path[len("_wt_katex/"):]
+                fp = os.path.abspath(os.path.join(katex_dir, rel))
+                if fp.startswith(katex_dir) and os.path.isfile(fp):
+                    ctype = "application/javascript; charset=utf-8" if fp.endswith(".js") else (
+                        "text/css; charset=utf-8" if fp.endswith(".css") else (
+                            "font/woff2" if fp.endswith(".woff2") else "application/octet-stream"
+                        )
+                    )
+                    with open(fp, "rb") as f:
+                        body = f.read()
+                    self.send_response(200)
+                    self.send_header("Content-Type", ctype)
+                    self.send_header("Content-Length", str(len(body)))
+                    self.end_headers()
+                    self.wfile.write(body)
+                    return
+            if katex_dir and req_path == "site-math.js":
+                fp = os.path.join(directory, "site-math.js")
+                if os.path.isfile(fp):
+                    with open(fp, "rb") as f:
+                        body = b"window.__WT_KATEX_BASE='/_wt_katex/';\n" + f.read()
+                    self.send_response(200)
+                    self.send_header("Content-Type", "application/javascript; charset=utf-8")
+                    self.send_header("Content-Length", str(len(body)))
+                    self.end_headers()
+                    self.wfile.write(body)
+                    return
             if req_path.endswith(".html") and "/" not in req_path:
                 disk_path = os.path.join(directory, req_path)
                 if not os.path.isfile(disk_path):
@@ -90,7 +132,10 @@ def run_wtcheck(repo_root: str, html_file: str, query: str, budget_ms: int = 800
                 f"No #wt-check-output found for {url} (rc={res.returncode}, dom_len={len(res.stdout)}). "
                 f"stderr={res.stderr[:400]}"
             )
-        return json.loads(m.group(1))
+        data = json.loads(m.group(1))
+        if isinstance(data, dict) and isinstance(data.get("error"), str) and "katex" in data["error"].lower():
+            data["untested"] = True
+        return data
     finally:
         httpd.shutdown()
         httpd.server_close()

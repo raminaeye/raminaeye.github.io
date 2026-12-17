@@ -57,7 +57,7 @@ python3 $T/stitch_audio.py diff|stitch|splice <slug> ...
 | Sync markers & compile sidecar | `stages/07-synthesize-and-sidecar.md`, `ENV.md` | `sync_markers.py` exits 0 |
 | Verify playback & visual polish | `stages/08-verify-playback.md`, `contracts/marker-contract.md` | `audit_all.py` exits 0 + live desktop/phone/reload check |
 | Publish to GitHub Pages | `stages/09-publish.md`, `ENV.md` | R2 200 verified + `git pull --rebase` + pushed to `main` + live verified |
-| Generate NotebookLM episode | `stages/10-notebooklm-episode.md`, `contracts/narration-contract.md` | 8–10 min (>=7 min floor), `Opens in NotebookLM` link, Drive readback verified |
+| Generate NotebookLM episode | `stages/10-notebooklm-episode.md`, `contracts/narration-contract.md` | Exact `[Category][Number]Exact Tutorial Title` on notebook + Studio audio, `Default` length (8–10 min, >=7 min floor), `Listen on NotebookLM` link, Drive readback verified |
 | Anything else | **Stop and ask the user** | — |
 
 ## Global Stop Rules

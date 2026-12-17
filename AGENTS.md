@@ -5,9 +5,9 @@ There is **one** active skill for this repository:
 - **[skills/tutorial-studio/SKILL.md](skills/tutorial-studio/SKILL.md)**
 
 **How to use it:**
-1. Read `skills/tutorial-studio/SKILL.md` first (under 400 words).
-2. Use its **Routing Table** to open **only** the 1 stage card (`skills/tutorial-studio/stages/01..09`) and the contract(s) listed for your task.
-3. Follow the numbered steps and run the Python tools in `skills/tutorial-studio/tools/`. **Done means the validator scripts exit 0.**
+1. Read `skills/tutorial-studio/SKILL.md` first (concise routing hub).
+2. Use its **Routing Table** to open **only** the 1 stage card (`skills/tutorial-studio/stages/01..10`) and the contract(s) listed for your task.
+3. Follow the numbered steps and run the Python tools in `skills/tutorial-studio/tools/`. **Done means the validator scripts exit 0 AND rendered checks pass.**
 
 ## 2. Where Tutorial Source Files Live & The Core Commands
 Every tutorial's editable source lives in **`tutorials/<category>/<slug>/`** (`page.css`, `sections/*.html`, `figures/*.svg`, `scripts/*.js`). Root tutorial `<slug>.html` files are **build outputs** compiled automatically by `.github/workflows/static.yml` (`build_page.py --all`) when deploying to GitHub Pages (and gitignored locally so the repo root stays clean).
@@ -47,4 +47,4 @@ python3 $T/sync_markers.py <slug> --timings <words.json> --apply
   - Read `skills/tutorial-studio/SKILL.md` and the routed stage/contract files carefully before editing.
   - Whenever the user asks a design or architecture question, **plan carefully** before editing.
   - Always run `python3 skills/tutorial-studio/tools/preflight.py` before committing.
-  - Never push to `main` until the user explicitly asks; always run `git pull --rebase origin main` before pushing.
+  - Work directly on `main` (single-branch workflow). Always run `git pull --rebase origin main` before pushing one verified package at a time; never ask for push approval and never revert another agent's commits.

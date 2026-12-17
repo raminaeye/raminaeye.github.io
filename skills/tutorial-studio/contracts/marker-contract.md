@@ -3,7 +3,7 @@
 Single source of truth for marker syntax, compiler rules, and player behavior. Enforced by `tools/wt_targets.py`, `tools/check_markers.py`, `tools/build_sidecar.py`, and `walkthrough-player.js`.
 
 ## Rules (`MK-*`)
-- **MK-1:** Every equation term has a **unique, namespaced** `\htmlData{k=<card>-<eq>-<term>-<n>}` inside `\htmlClass{eqt}{...}` (run `tools/fix_term_keys.py`).
+- **MK-1:** Every distinct mathematical symbol or factor narrated in an equation card has a **unique, namespaced** `\htmlData{k=<card>-<eq>-<term>-<n>}` inside `\htmlClass{eqt}{...}` (run `tools/fix_term_keys.py`). Do **not** wrap bare operators (`+`, `=`, `,`) or isolated subscripts — wrap the meaningful conceptual terms that the narrator points to.
 - **MK-2:** Never place two tags of the same kind on the same word. Tags appear in reading order.
 - **MK-3:** Every `[[part:ID]]` tag must exist in `targets.json` (dumped by `wt_targets.py`).
 - **MK-4:** Every `[[term:KEY]]` tag must exist in `targets.json`.

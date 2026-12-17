@@ -28,7 +28,15 @@ def _content_words(text: str):
     return {w for w in re.findall(r"[a-z]{3,}", text.lower()) if w not in STOPWORDS}
 
 
-def audit_transcript(script_path: str):
+BARE_ACK_RE = re.compile(
+    r"^(?:yeah|yes|yep|right|sure|okay|ok|got\s+it)[,.\s!]*(?:that\s+)?(?:makes?\s+sense|got\s+it|i\s+see)?[.!?]*$",
+    re.I,
+)
+CHECKIN_RE = re.compile(r"\b(?:does\s+that\s+make\s+sense|make\s+sense\s+so\s+far|are\s+you\s+with\s+me)\b", re.I)
+JARGON_RE = re.compile(r"\b(?:corrected\s+to|setup\s+unit|code\s+listing|code\s+snippet|equation\s+card)\b", re.I)
+
+
+def audit_transcript(script_path: str, repo_root: str = "", slug: str = ""):
     if not os.path.isfile(script_path):
         return [f"FILE-1 {script_path} not found"], []
     data = json.load(open(script_path, encoding="utf-8"))
@@ -45,9 +53,22 @@ def audit_transcript(script_path: str):
     if units and ("paragraphId" in units[0] or "sectionIndex" in units[0]):
         warnings.append("TR-5 script uses legacy camelCase keys (paragraphId/sectionIndex); standard is snake_case (paragraph_id/section_index).")
 
+    max_fig = 0
+    max_tbl = 0
+    if repo_root and slug:
+        try:
+            from build_page import load_page_html
+            html_raw = load_page_html(repo_root, slug)
+            max_fig = len(re.findall(r"<figure\b", html_raw, re.I))
+            max_tbl = len(re.findall(r"<table\b", html_raw, re.I))
+        except Exception:
+            pass
+
     prev_kind = ""
     prev_words = set()
     prev_clean = ""
+    lily_turns = 0
+    string_eref_count = 0
 
     for idx, u in enumerate(units):
         spoken = u.get("spoken") or u.get("text") or ""
@@ -55,6 +76,9 @@ def audit_transcript(script_path: str):
         wlist = clean.split()
         kind = u.get("kind", "")
         speaker = u.get("speaker", "narrator")
+
+        if isinstance(u.get("element_ref"), str):
+            string_eref_count += 1
 
         if len(wlist) > 200:
             errors.append(f"TR-1 unit {idx}: {len(wlist)} words (>200 limit). Fix: split into two units before load.")
@@ -64,6 +88,19 @@ def audit_transcript(script_path: str):
             errors.append(f"TR-2 unit {idx}: contains raw TeX in spoken text. Fix: spell math in plain spoken words.")
         if re.search(r"\b(my repo|my repository|my github|my banana collector|udacity|salesforce blip repository)\b", clean, re.I):
             errors.append(f"TR-PERS unit {idx}: possessive/external repo or course reference is banned. Teach concepts only.")
+        if CHECKIN_RE.search(clean):
+            errors.append(f"LY-2 unit {idx} ({speaker}): bare check-in ('{clean[:80]}') is banned across all speakers.")
+        if JARGON_RE.search(clean):
+            warnings.append(f"TR-JARGON unit {idx}: production/editorial phrasing ('{JARGON_RE.search(clean).group(0)}') in spoken text.")
+
+        if max_fig:
+            for fm in re.finditer(r"\bFigure\s+(\d+)\b", clean):
+                if int(fm.group(1)) > max_fig:
+                    errors.append(f"TR-REF unit {idx}: speaks 'Figure {fm.group(1)}' but page only has {max_fig} <figure> element(s).")
+        if max_tbl:
+            for tm in re.finditer(r"\bTable\s+(\d+)\b", clean):
+                if int(tm.group(1)) > max_tbl:
+                    errors.append(f"TR-REF unit {idx}: speaks 'Table {tm.group(1)}' but page only has {max_tbl} <table> element(s).")
 
         cw = _content_words(clean)
         if prev_kind == "figure" and kind == "prose" and cw and prev_words:
@@ -76,16 +113,21 @@ def audit_transcript(script_path: str):
         if prev_clean and len(clean) > 60 and clean == prev_clean:
             errors.append(f"TR-4 unit {idx}: verbatim duplicate of previous unit {idx - 1}.")
 
-        if speaker in ("questioner", "student"):
-            q = clean.lower().strip(" ?!.")
-            if q in ("yeah", "yes", "yep", "got it", "makes sense", "ok", "okay") or "does that make sense" in q:
-                errors.append(f"LY-2 unit {idx}: bare yes/no check-in ('{clean}') is banned.")
+        if speaker in ("questioner", "student", "lily"):
+            lily_turns += 1
+            if BARE_ACK_RE.match(clean.strip()):
+                errors.append(f"LY-2 unit {idx}: bare yes/no agreement ('{clean}') is banned.")
             if not (u.get("about") or u.get("topicAnchor")):
-                warnings.append(f"LY-1 unit {idx}: Lily turn missing 'about' target for red-ring marker.")
+                errors.append(f"LY-1 unit {idx}: Lily turn missing 'about' target for red-ring marker.")
 
         prev_kind = kind
         prev_words = cw
         prev_clean = clean
+
+    if len(units) >= 15 and lily_turns == 0:
+        warnings.append(f"LY-0 script has {len(units)} units and 0 Lily (questioner) turns — add genuine student questions.")
+    if string_eref_count:
+        warnings.append(f"TR-SCHEMA {string_eref_count} unit(s) use string 'element_ref' instead of canonical 'elementRef' dict.")
 
     return errors, warnings
 
@@ -98,8 +140,9 @@ def main():
     args = ap.parse_args()
 
     slug = args.slug[:-5] if args.slug.endswith(".html") else args.slug
-    sp = args.script or os.path.join(os.path.abspath(args.repo), "podcasts", f"{slug}-walkthrough-script.json")
-    errors, warnings = audit_transcript(sp)
+    repo = os.path.abspath(args.repo)
+    sp = args.script or os.path.join(repo, "podcasts", f"{slug}-walkthrough-script.json")
+    errors, warnings = audit_transcript(sp, repo_root=repo, slug=slug)
     print(f"audit_transcript {slug}: {len(errors)} errors, {len(warnings)} warnings")
     for e in errors[:40]:
         print(f"  ERROR: {e}")

@@ -80,7 +80,7 @@ def audit_page(repo: str, html_name: str):
         bare_heads = [b for b in card.find_all("button", class_="eq-drop-head") if not b.get_text(strip=True)]
         if len(bare_heads) > 1:
             errors.append(
-                f"EQ-6 {html_name}: card '{cid}' has {len(bare_heads)} stacked bare triangle dropdowns; consolidate to ONE .eq-drop per card."
+                f"EQ-6 {html_name}: card '{cid}' has {len(bare_heads)} stacked bare triangle dropdowns; give each line a distinct named heading (like rl-policy-gradients) or use one .eq-drop for a single-line card."
             )
         if any(b.get_text(strip=True).lower() == "explanation" for b in card.find_all("button", class_="eq-drop-head")):
             warnings.append(
@@ -148,7 +148,14 @@ def audit_page(repo: str, html_name: str):
             f"(never paste tutorial-base.css by hand)."
         )
 
-    # FIG-2: long captions belong in a .fig-drop notes dropdown
+    # MATH-2: MathJax script or doubled LaTeX backslashes (e.g. \\frac, \\sum)
+    if re.search(r"mathjax", raw, re.I):
+        errors.append(f"MATH-2 {html_name}: page loads MathJax instead of site-math.js (KaTeX).")
+    dbl_tex = re.findall(r"\\\\(?:frac|sum|int|prod|sqrt|left|right|theta|pi|alpha|beta|gamma|lambda|sigma|mathbb|mathcal|text|htmlData|htmlClass)\b", raw)
+    if dbl_tex:
+        errors.append(f"MATH-2 {html_name}: {len(dbl_tex)} doubled-backslash LaTeX command(s) (e.g. {dbl_tex[:3]}) will render as literal text.")
+
+    # FIG-2 / FIG-5 / DIAG-9: long captions, orphan .fig-notes, text-only SVG figures
     for fig in body.find_all("figure"):
         cap = fig.find("figcaption")
         if cap and len(cap.get_text(" ", strip=True).split()) > 45 and not fig.find(class_="fig-drop"):
@@ -157,21 +164,64 @@ def audit_page(repo: str, html_name: str):
                 f"{len(cap.get_text(' ', strip=True).split())} words. Keep the caption to one sentence and move the "
                 f"explanation into a .fig-drop (components/figure-svg.html)."
             )
+        svg = fig.find("svg")
+        if svg:
+            ntext = len(svg.find_all("text"))
+            nvis = len(svg.find_all(["path", "circle", "polyline", "polygon", "ellipse", "line"]))
+            if ntext >= 8 and nvis <= 2:
+                warnings.append(
+                    f"DIAG-9 {html_name}: figure '{fig.get('id') or '?'}' has {ntext} <text> nodes and only {nvis} non-box visual primitives — verify it is a real diagram, not text in boxes."
+                )
+    for ol in body.find_all("ol", class_="fig-notes"):
+        if not ol.find_parent("figure"):
+            errors.append(f"FIG-5 {html_name}: orphan <ol class=\"fig-notes\"> sits outside <figure>/.fig-drop.")
 
-    # CODE-3: data-cs line numbers must stay within the <pre> code line count
+    # PREREQ-1: Prerequisites details block must be open at rest
+    for det in body.find_all("details", class_="prereq"):
+        if not det.has_attr("open"):
+            warnings.append(f"PREREQ-1 {html_name}: <details class=\"prereq\"> is closed at rest; add open attribute.")
+
+    # CODE-1 / CODE-2 / CODE-3 / CODE-4: data-cs existence, parity, bounds, and coverage
     for pi, pre in enumerate(body.find_all("pre", class_="cs"), 1):
         dcs = (pre.get("data-cs") or "").strip()
         if not dcs:
+            if not pre.has_attr("data-cs-allow-unbanded"):
+                errors.append(f"CODE-1 {html_name}: <pre class=\"cs\"> #{pi} has no data-cs line ranges.")
             continue
         code_el = pre.find("code") or pre
-        nlines = max(1, len(code_el.get_text().split("\n")))
-        for r in [x.strip() for x in dcs.split(",") if x.strip()]:
+        code_lines = code_el.get_text().split("\n")
+        nlines = max(1, len(code_lines))
+        ranges = [x.strip() for x in dcs.split(",") if x.strip()]
+        covered = set()
+        for r in ranges:
             m_cs = re.match(r"^(\d+)(?:-(\d+))?$", r)
-            if m_cs and int(m_cs.group(2) or m_cs.group(1)) > nlines:
-                errors.append(
-                    f"CODE-3 {html_name}: <pre class=\"cs\"> #{pi} data-cs='{dcs}' references line {m_cs.group(2) or m_cs.group(1)} > {nlines} code lines."
+            if m_cs:
+                a = int(m_cs.group(1))
+                b = int(m_cs.group(2) or a)
+                if b > nlines:
+                    errors.append(
+                        f"CODE-3 {html_name}: <pre class=\"cs\"> #{pi} data-cs='{dcs}' references line {b} > {nlines} code lines."
+                    )
+                    break
+                covered.update(range(a, b + 1))
+        # Check parity against immediately following .code-drop / ol.cs-notes
+        nxt = pre.find_next_sibling()
+        notes_ol = nxt.find("ol", class_="cs-notes") if nxt and getattr(nxt, "name", None) else None
+        if nxt and getattr(nxt, "name", None) == "ol" and "cs-notes" in (nxt.get("class") or []):
+            notes_ol = nxt
+        if notes_ol:
+            n_notes = len(notes_ol.find_all("li", recursive=False))
+            if n_notes and n_notes != len(ranges):
+                errors.append(f"CODE-2 {html_name}: <pre class=\"cs\"> #{pi} has {len(ranges)} data-cs range(s) but {n_notes} ol.cs-notes items.")
+        if not pre.has_attr("data-cs-allow-unbanded"):
+            unbanded = [
+                ln_idx for ln_idx, ln in enumerate(code_lines, 1)
+                if ln.strip() and not ln.strip().startswith("#") and ln_idx not in covered
+            ]
+            if unbanded:
+                warnings.append(
+                    f"CODE-4 {html_name}: <pre class=\"cs\"> #{pi} has {len(unbanded)} unbanded executable line(s) (e.g. lines {unbanded[:5]})."
                 )
-                break
 
     return errors, warnings
 

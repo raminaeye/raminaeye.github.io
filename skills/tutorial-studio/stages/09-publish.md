@@ -5,15 +5,18 @@
 - **Output:** Clean commit pushed directly to `origin/main` (only `main` is used; old feature branches are retired).
 
 ## Steps
-1. Run `python3 skills/tutorial-studio/tools/preflight.py` and confirm 0 blocking errors.
+1. Run `python3 skills/tutorial-studio/tools/preflight.py` and confirm 0 blocking errors (note: `preflight.py` alone does not verify R2 HTTP 200, NotebookLM links, or live playback).
 2. Confirm `audit_all.py <slug>` exited 0 on the final files (and `refresh_fingerprint.py <slug> --apply` updated player, sidecar, and `podcasts/manifest.json`).
-3. **If shipping new or edited audio:** upload the MP3 to Cloudflare R2 FIRST and verify its public R2 URL returns **HTTP 200** before pushing the registry/sidecar commit (prevents 404 audio on the live site).
-4. Pull and rebase first (another agent may also push to `main`), then push one package at a time:
+3. **If shipping new or edited audio (R2 HTTP 200 gate):**
+   - Upload `<slug>-walkthrough.mp3` to Cloudflare R2 (`podcasts/<slug>-walkthrough.mp3`) using the single signed-in Cloudflare session (batch uploads; never spam repeated sign-in prompts — if Cloudflare sign-in blocks, leave the package staged locally and report the blocker to the main session only).
+   - Verify `curl -sI https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/<slug>-walkthrough.mp3` returns **HTTP 200** BEFORE pushing the registry/sidecar commit.
+   - Never bulk-copy `podcasts/` across worktrees; merge `podcasts/manifest.json` entry-by-entry against fresh `origin/main`.
+4. Pull and rebase first (another agent may also push to `main`), then push one verified package directly to `main` (never ask for push approval):
    ```bash
    git pull --rebase origin main
    git push origin main
    ```
-4. Verify GitHub Actions (`static.yml`) succeeds and check the live page on `https://raminaeye.github.io/<slug>.html` (including phone width and after reload).
+5. Verify GitHub Actions (`static.yml`) succeeds and check the live page on `https://raminaeye.github.io/<slug>.html` (desktop + phone 390px + after reload, verifying content markers live).
 
 ## Done when
 - Push succeeds, GitHub Actions is green, and live rendered verification passes.

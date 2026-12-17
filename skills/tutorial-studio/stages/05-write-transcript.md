@@ -4,13 +4,34 @@
 - **Input:** Final `<slug>.html` (`audit_page.py` exits 0).
 - **Output:** `podcasts/<slug>-walkthrough-script.json` passing `audit_transcript.py` and `check_markers.py --pre`.
 
+## Canonical Unit JSON Schema (Copy-Paste — NEVER use string `element_ref`)
+```json
+{
+  "paragraph_id": "s2-eq1",
+  "section_index": 2,
+  "speaker": "narrator",
+  "kind": "eq",
+  "element": "eq-policy",
+  "elementRef": { "kind": "card", "id": "eq-policy", "line": 1 },
+  "spoken": "Here [[term:eq-policy-l1-grad-1]] the policy gradient pushes up moves with positive advantage."
+},
+{
+  "paragraph_id": "s2-eq1-q1",
+  "section_index": 2,
+  "speaker": "questioner",
+  "kind": "question",
+  "about": "term:eq-policy-l1-grad-1",
+  "spoken": "Why take the log of the chance instead of pushing the raw chance directly?"
+}
+```
+
 ## Steps
 1. Write the natural two-voice transcript (`Helio` narrator + `Lily` questioner) in `snake_case`, following `narration-contract.md`:
-   - Natural spoken math (`TR-8`, `examples/spoken-math.md`)—never subscript soup.
-   - Zero figure→prose repetition (`TR-3`) and zero verbatim duplicates (`TR-4`).
+   - Natural spoken math (`TR-8`, `examples/spoken-math.md`)—re-name every symbol in plain words inside **every** equation unit (definitions do not carry across units).
+   - Zero figure→prose repetition (`TR-3`), zero verbatim duplicates (`TR-4`), zero production jargon (`TR-JARGON`), zero possessive repo/course mentions (`TR-PERS`), and every `Figure N` / `Table N` matches the actual page (`TR-REF`).
    - Equation choreography (`TR-9`): `groupTalk` overview → term walk → Intuition / Mathematics / Example (marker stays on the equation).
    - Interactive tool pacing (`TR-10`): 1 `[[step:N]]` per stage, ending with `tryIt`.
-   - High-value Lily questions (`LY-1`..`LY-5`) on **both** complex equations and diagrams—never `"Does that make sense? / Yeah."`.
+   - High-value Lily questions (`LY-0`..`LY-5`) on **both** complex equations and diagrams—every Lily turn carries `"about"`, Helio never leaks her answer in the prior unit, and `"Does that make sense?"` / `"Yeah"` check-ins are banned across **all** speakers.
 2. Let the automatic marker syncer tag parts, terms, lines, steps, and Lily `"about"` targets for you (dry-run first):
    ```bash
    python3 skills/tutorial-studio/tools/sync_markers.py <slug>

@@ -4160,33 +4160,95 @@
     if (head) head.setAttribute('aria-expanded', open ? 'true' : 'false');
   }
 
+  function splitFirstSentenceHtml(html) {
+    /* Walk HTML outside tags to find the first real sentence boundary after
+       optional "Figure N." / "Figure N:" prefix, without ever splitting
+       inside <var>, <code>, <span class="katex">, or decimal numbers. */
+    var plain = html.replace(/<[^>]+>/g, '');
+    var startOffset = 0;
+    var lead = html.match(/^(\s*(?:<[^>]+>\s*)*Figure\s+\d+[\.\:]?\s*(?:<\/[^>]+>\s*)*)/i);
+    if (lead) startOffset = lead[1].length;
+    var inTag = false;
+    var depth = 0;
+    var visChars = 0;
+    for (var i = startOffset; i < html.length; i++) {
+      var ch = html[i];
+      if (ch === '<') {
+        inTag = true;
+        var closeTag = html[i + 1] === '/';
+        var selfClose = /<[^>]+\/>/.test(html.slice(i, html.indexOf('>', i) + 1));
+        if (closeTag) depth = Math.max(0, depth - 1);
+        else if (!selfClose && !/^<(br|hr|img|input)\b/i.test(html.slice(i, i + 8))) depth++;
+        continue;
+      }
+      if (ch === '>') { inTag = false; continue; }
+      if (inTag) continue;
+      visChars++;
+      if (depth === 0 && visChars >= 12 && (ch === '.' || ch === '!' || ch === '?')) {
+        var next = html[i + 1] || '';
+        var prev = html[i - 1] || '';
+        /* Skip decimal numbers like 0.5 and common abbreviations */
+        if (ch === '.' && /\d/.test(prev) && /\d/.test(next)) continue;
+        var before = html.slice(Math.max(0, i - 6), i + 1).toLowerCase();
+        if (/(?:\bfig\.|\be\.g\.|\bi\.e\.|\bvs\.|\betc\.|\bno\.|\bdr\.)$/.test(before)) continue;
+        if (!next || /\s|<\/?(?:p|div|br|span)\b/i.test(html.slice(i + 1, i + 10))) {
+          var rest = html.slice(i + 1).trim();
+          var restPlain = rest.replace(/<[^>]+>/g, '').trim();
+          if (restPlain.length >= 20) {
+            return [html.slice(0, i + 1).trim(), rest];
+          }
+        }
+      }
+    }
+    return null;
+  }
+
   function enhanceFigDrops() {
     if (state.figDropsEnhanced) return;
     state.figDropsEnhanced = true;
     var figs = document.querySelectorAll('figure');
     for (var i = 0; i < figs.length; i++) {
       var fig = figs[i];
+      /* Absorb an immediately following orphan <ol class="fig-notes"> outside <figure> */
+      var nextSib = fig.nextElementSibling;
+      if (nextSib && nextSib.tagName === 'OL' && nextSib.classList.contains('fig-notes')) {
+        var existingDrop = fig.querySelector('.fig-drop');
+        if (existingDrop) {
+          var eb = existingDrop.querySelector('.fig-drop-body');
+          if (eb) eb.appendChild(nextSib);
+        } else {
+          var ndrop = document.createElement('div');
+          ndrop.className = 'fig-drop wt-ui';
+          var nbtn = document.createElement('button');
+          nbtn.type = 'button';
+          nbtn.className = 'fig-drop-head';
+          nbtn.textContent = 'Notes';
+          nbtn.setAttribute('aria-expanded', 'false');
+          nbtn.setAttribute('aria-label', 'Toggle figure notes');
+          var nbody = document.createElement('div');
+          nbody.className = 'fig-drop-body';
+          nbody.appendChild(nextSib);
+          ndrop.appendChild(nbtn);
+          ndrop.appendChild(nbody);
+          fig.appendChild(ndrop);
+        }
+      }
       if (fig.querySelector('.fig-drop')) continue;
       var cap = fig.querySelector('figcaption');
       if (!cap) continue;
       var fullTxt = (cap.textContent || '').trim();
       if (fullTxt.length < 75) continue;
-      /* Split after the first sentence following "Figure N." so the short
-         figure title stays visible and the explanatory note collapses into
-         a minimized triangle .fig-drop. */
-      var html = cap.innerHTML;
-      var m = html.match(/^([\s\S]*?(?:Figure\s+\d+[\.\:]?\s*(?:<\/span>)?\s*)?[^\.!\?]{15,220}[\.!\?])\s+([\s\S]{25,})$/i);
-      if (!m) continue;
-      var titlePart = m[1];
-      var notePart = m[2];
-      /* Avoid breaking inside an open HTML tag */
-      if ((titlePart.match(/</g) || []).length !== (titlePart.match(/>/g) || []).length) continue;
+      var parts = splitFirstSentenceHtml(cap.innerHTML);
+      if (!parts) continue;
+      var titlePart = parts[0];
+      var notePart = parts[1];
       cap.innerHTML = titlePart;
       var drop = document.createElement('div');
       drop.className = 'fig-drop wt-ui';
       var btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'fig-drop-head';
+      btn.textContent = 'Notes';
       btn.setAttribute('aria-expanded', 'false');
       btn.setAttribute('aria-label', 'Toggle figure notes');
       var body = document.createElement('div');
@@ -7367,31 +7429,46 @@
         out.tools[did] = { wtStep: typeof dm.wtStep === 'function', parts: dparts };
       }
 
-      /* Enumerated paragraphs & sentence counts using player's exact sentenceTextMap */
+      /* Enumerated paragraphs, fingerprints & sentence counts using player's exact helpers */
       out.codes = {};
+      var fpPromises = [];
       for (var u = 0; u < state.units.length; u++) {
-        var un = state.units[u];
-        if (un.kind === 'code' && un.el) {
-          var cranges = parseCodeRanges(un.el);
-          var cbands = [];
-          for (var cb = 0; cb < Math.max(1, cranges.length); cb++) cbands.push(cb + 1);
-          out.codes[un.id] = { bands: cbands, ranges: cranges };
-        }
-        var scnt = 0;
-        try {
-          if (un.el && (un.kind === 'prose' || un.kind === 'subhead' || un.kind === 'eqwhy' || un.kind === 'intuition' || un.kind === 'intro')) {
-            scnt = sentenceTextMap(un.el).bounds.length;
+        (function (un) {
+          if (un.kind === 'code' && un.el) {
+            var cranges = parseCodeRanges(un.el);
+            var cbands = [];
+            for (var cb = 0; cb < Math.max(1, cranges.length); cb++) cbands.push(cb + 1);
+            out.codes[un.id] = { bands: cbands, ranges: cranges };
           }
-        } catch (e) {}
-        out.paragraphs[un.id] = {
-          kind: un.kind,
-          section: un.section,
-          ordinal: un.ordinal,
-          domId: un.domId || null,
-          sentences: scnt
-        };
+          var scnt = 0;
+          try {
+            if (un.el && (un.kind === 'prose' || un.kind === 'subhead' || un.kind === 'eqwhy' || un.kind === 'intuition' || un.kind === 'intro')) {
+              scnt = sentenceTextMap(un.el).bounds.length;
+            }
+          } catch (e) {}
+          var fpStr = '';
+          try { fpStr = un.el ? fingerprintInput(un.el, un.kind).slice(0, 64) : ''; } catch (e) {}
+          out.paragraphs[un.id] = {
+            kind: un.kind,
+            section: un.section,
+            ordinal: un.ordinal,
+            domId: un.domId || null,
+            sentences: scnt,
+            fp: fpStr,
+            hash: null
+          };
+          if (un.el) {
+            fpPromises.push(
+              fingerprintHash(un.el, un.kind).then(function (h) {
+                out.paragraphs[un.id].hash = h;
+              }).catch(function () {})
+            );
+          }
+        })(state.units[u]);
       }
-      emitCheckOutput(out);
+      Promise.all(fpPromises).then(function () {
+        emitCheckOutput(out);
+      });
     });
   }
 

@@ -43,6 +43,10 @@ def main():
     paras = targets.get("paragraphs") or {}
     old_paras = sc.get("paragraphs") or []
 
+    if paras and not any((v.get("fp") or v.get("hash")) for v in paras.values()):
+        print("ERROR: wtcheck=targets did not emit fp/hash fields — update walkthrough-player.js first.", file=sys.stderr)
+        sys.exit(2)
+
     # Refresh existing paragraph rows in-place where id matches, preserving schema keys
     updated = 0
     for row in old_paras:

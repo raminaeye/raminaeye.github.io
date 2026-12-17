@@ -9,7 +9,9 @@
 (function () {
   'use strict';
   var V = '0.16.11';
-  var BASE = 'https://cdn.jsdelivr.net/npm/katex@' + V + '/dist/';
+  var isLocal = (location.hostname === '127.0.0.1' || location.hostname === 'localhost');
+  var LOCAL_BASE = (isLocal && window.__WT_KATEX_BASE) ? String(window.__WT_KATEX_BASE) : '';
+  var BASE = LOCAL_BASE || ('https://cdn.jsdelivr.net/npm/katex@' + V + '/dist/');
   var SRI = {
     'katex.min.css': 'sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+',
     'katex.min.js': 'sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg',
@@ -53,7 +55,7 @@
 
   function load(file, cb, onerr) {
     var s = document.createElement('script');
-    s.src = BASE + file; s.integrity = SRI[file]; s.crossOrigin = 'anonymous'; s.async = false;
+    s.src = BASE + file; if (!LOCAL_BASE) { s.integrity = SRI[file]; s.crossOrigin = 'anonymous'; } s.async = false;
     s.onload = cb || null;
     s.onerror = function () {
       var s2 = document.createElement('script');
@@ -70,8 +72,8 @@
   }
 
   var css = document.createElement('link');
-  css.rel = 'stylesheet'; css.crossOrigin = 'anonymous';
-  css.integrity = SRI['katex.min.css'];
+  css.rel = 'stylesheet';
+  if (!LOCAL_BASE) { css.crossOrigin = 'anonymous'; css.integrity = SRI['katex.min.css']; }
   css.href = BASE + 'katex.min.css';
   css.onerror = function () {
     var css2 = document.createElement('link');

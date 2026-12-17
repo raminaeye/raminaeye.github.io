@@ -1,7 +1,7 @@
 # Stage 03: Upgrade a Legacy Tutorial Page
 
 - **Read first:** `contracts/page-contract.md`, `components/inline-formatting.md`
-- **Input:** Existing `<slug>.html` on a work branch.
+- **Input:** Existing modular tutorial in `tutorials/<category>/<slug>/` on `main`.
 - **Output:** Upgraded `<slug>.html` passing `audit_page.py` with 0 errors.
 
 ## Steps
@@ -22,7 +22,7 @@
 4. Re-run `python3 skills/tutorial-studio/tools/audit_page.py <slug>` until it exits 0.
 
 ## Done when
-- `audit_page.py <slug>` exits 0.
+- `autofix_page.py <slug>` + `audit_page.py <slug>` + `preflight.py` exit 0.
 
 ## Stop and ask the user if
 - Upgrading requires rewriting prose on a page that already has live audio.

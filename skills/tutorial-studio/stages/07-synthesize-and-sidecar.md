@@ -65,6 +65,13 @@ python3 $T/check_markers.py --post <slug>
 ```
 If only a monolithic `splice` was run (no full re-compile), run `check_markers.py --post <slug>` + `refresh_fingerprint.py <slug> --apply` and upload the new MP3 to R2.
 
+## VM & Synthesis Guardrails (Read Before Running)
+- **Serial heavy work (max 1 at a time):** Keep TTS synthesis and `faster-whisper` strictly serial (1 process at a time). Keep at least 1 audio task running continuously across checked tutorials, but stop new heavy starts if load is double-digit or available RAM `< 1 GB`.
+- **`faster-whisper` `av` bug:** Pass a decoded `float32` numpy array (not a raw file path) to `faster-whisper` when `av` decoding fails on the VM.
+- **Load-args format:** Every TTS load-args payload must carry the real `paragraph_id` from the script so cache keys and sidecar mapping stay exact.
+- **No bulk `podcasts/` worktree copies:** Extract only verified files by SHA / `totalSeconds`, merge `podcasts/manifest.json` entry-by-entry against fresh `origin/main`, and quarantine superseded audio files explicitly.
+- **Fingerprint & paragraphs refresh (Option B):** After any page edit, run `rebuild_paragraphs.py <slug> --apply` (keeps `segments` byte-identical) and `refresh_fingerprint.py <slug> --apply` (syncs `walkthrough-player.js`, sidecar, script header, and `podcasts/manifest.json`) in the same pass.
+
 ## Done when
 - `sync_markers.py` / `check_markers.py --post` exits 0 (`0 failures` on anchors and `topicAnchors`).
 - `compilerMeta.timingSources` is `["measured"]` and integrated loudness is `-16 LUFS` (±1 LU).

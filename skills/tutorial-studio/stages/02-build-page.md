@@ -1,23 +1,26 @@
 # Stage 02: Build a New Tutorial Page
 
-- **Read first:** `contracts/page-contract.md`, `components/inline-formatting.md`
+- **Read first:** `contracts/page-contract.md`, `contracts/diagram-contract.md`, `contracts/failure-modes.md`, `components/inline-formatting.md`
 - **Input:** Approved plan from Stage 01.
-- **Output:** `<slug>.html` passing `audit_page.py` with 0 errors.
+- **Output:** Modular tutorial folder `tutorials/<category>/<slug>/` passing `audit_page.py` and `preflight.py` with 0 errors.
 
 ## Steps
-1. Scaffold a 0-error starting page (already includes `site.css`, `site-math.js`, `tutorial-nav.js`, `tutorial-base.css`, Gen-4 `.eq-drop`, addressable SVG figure, and idempotent `wtStep(ordinal)` tool):
+1. Scaffold a 0-error starting page (already includes `site.css`, `site-math.js`, `tutorial-nav.js`, `tutorial-base.css`, Gen-4 `.eq-drop`, `DIAG-10` SVG figure, and idempotent `wtStep(ordinal)` tool):
    ```bash
    python3 skills/tutorial-studio/tools/new_page.py <slug> --title "Your Title"
    ```
 2. Fill in the sections in `ORD-1` order, duplicating the `.eq-card`, `<figure>`, and `.demo` blocks already in the file.
-3. Run the one-command autofixer and auditor:
+3. Run the autofixer, modularize into `tutorials/<category>/<slug>/`, remove the temporary root `<slug>.html`, and run `preflight.py`:
    ```bash
    python3 skills/tutorial-studio/tools/autofix_page.py <slug> --apply
+   python3 skills/tutorial-studio/tools/split_page.py <slug> --sync
+   rm -f <slug>.html
+   python3 skills/tutorial-studio/tools/preflight.py <slug>
    ```
-4. Fix any remaining reported errors and re-run `audit_page.py <slug>` until it exits 0.
+4. Fix any remaining reported errors until `audit_page.py <slug>` and `preflight.py <slug>` exit 0.
 
 ## Done when
-- `audit_page.py <slug>` exits 0.
+- `audit_page.py <slug>` and `preflight.py <slug>` exit 0 (and no stray root `<slug>.html` remains).
 
 ## Stop and ask the user if
 - You need to install packages or download datasets/models.

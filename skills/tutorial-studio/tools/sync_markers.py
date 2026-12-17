@@ -37,6 +37,7 @@ def main():
     ap.add_argument("--repo", default=os.getcwd(), help="Repo root")
     ap.add_argument("--script", default="", help="Override input script JSON")
     ap.add_argument("--timings", default="", help="Optional measured word timings JSON (faster-whisper or TTS)")
+    ap.add_argument("--segments", default="", help="Optional stitched segments duration JSON (from stitch_audio.py stitch --out-segments)")
     ap.add_argument("--apply", action="store_true", help="Write tagged script & compiled sidecar into podcasts/")
     args = ap.parse_args()
 
@@ -73,6 +74,8 @@ def main():
                 build_cmd += ["--base-sidecar", base_sidecar]
             if args.timings:
                 build_cmd += ["--timings", args.timings]
+            if args.segments:
+                build_cmd += ["--segments", args.segments]
             _run(build_cmd)
 
             # 5. Post-synthesis headless Chrome check against the live player

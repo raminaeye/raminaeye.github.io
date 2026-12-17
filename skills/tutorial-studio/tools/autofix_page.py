@@ -43,7 +43,7 @@ def _apply_regex_fixes(src: str) -> tuple:
             changes.append(f"FMT-2: changed {n} blue <strong> CSS rule(s) to dark #1e293b")
         return new_css
 
-    out = re.sub(r"<style\b[^>]*>.*?</style>", _fix_style, out, count=1, flags=re.S)
+    out = re.sub(r"<style\b[^>]*>.*?</style>", _fix_style, out, flags=re.S)
 
     # 2. EQ-3: <p class="eq-what"> -> <div class="eq-what">
     out, n_eqw = re.subn(

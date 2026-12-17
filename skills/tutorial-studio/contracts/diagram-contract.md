@@ -4,14 +4,14 @@ Single source of truth for producing clean, publication-grade, overlap-free diag
 
 ## Visual Craft & Clarity (`DIAG-*`)
 - **DIAG-1 (One insight per figure):** Every figure teaches **one** concrete idea. If a figure tries to explain two mechanisms, split it into two focused figures (or a clean compact subplot grid such as `2×2` or `2×3` instead of a tall vertical stack).
-- **DIAG-2 (Design tokens & contrast):** Use the light site palette directly as hex values (never `fill="var(...)"` in SVG attributes):
-  - Outer canvas: `#ffffff`; figure plate: `#fbfcfd` with `#bdc3c7` border
-  - Primary accent: `#455CE9`; secondary dark ink: `#1d4e89`; body text: `#2c3e50` (all text ≥ 4.5:1 contrast)
-  - Running-example entities use the **exact same colors** as prose (e.g. `#1f618d`, `#af601a`, `#5f6b6d`).
+- **DIAG-2 (Design tokens & contrast):** Use the light site palette directly as hex values (never `fill="var(...)"` in SVG attributes; see `examples/figure-visual-craft.md` for the full semantic token table):
+  - Outer canvas: `#ffffff`; figure plate: `#fbfcfd` with `#e2e8f0` border (`rx="14"`)
+  - All text ≥ 4.5:1 **composited** contrast across resting, dimmed, ghost, hover, disabled, and `<canvas>` states
+  - Running-example entities use the **exact same semantic colors** as prose across every figure.
 - **DIAG-3 (Zero text overlap at desktop & phone widths):**
-  - Use a clean `viewBox="0 0 600 H"` (or paired wide `600` + narrow `320` for dense diagrams) with `font-size >= 13` so labels remain legible at `390px` phone width.
-  - Keep `>= 12px` padding inside every box, center labels with `text-anchor="middle"` and `dominant-baseline="middle"`, and route arrows (`<path>` + `<marker>`) around boxes so lines never cross through text.
-  - Use hollow rings (`fill="#ffffff"` with colored stroke) for dots plotted on curves so the curve remains visible underneath.
+  - Use a clean `viewBox="0 0 640 H"` with `>= 20px` outer margin and `font-size >= 12` so labels remain crisp at `390px` phone width.
+  - Keep `>= 12px` padding inside every box, center labels with `text-anchor="middle"` and `dominant-baseline="central"`, and route arrows (`<path>` + `<marker>` with inline `style="fill:...;stroke:none"`) behind cards so lines never cross text.
+  - Use white-haloed dots (`stroke="#ffffff" stroke-width="2.2"`) or hollow rings for points plotted on curves.
 - **DIAG-4 (Group each visual part with a semantic `<g id="...">`):**
   - Wrap each conceptual unit (box + label, bar + value, curve + callout, arrow + caption) inside `<g id="fig-<name>-<part>">` so `walkthrough-player.js` centers the marker cleanly on the whole visual part.
   - Never leave a narrated SVG part at `0×0` size (`display:none` or empty `<path d="">`) at rest.

@@ -189,9 +189,10 @@ def main():
 
     if args.verify:
         try:
-            subprocess.run([sys.executable, os.path.join(TOOLS_DIR, "audit_page.py"), slug, "--repo", repo], check=False)
-            res = subprocess.run([sys.executable, os.path.join(TOOLS_DIR, "check_markers.py"), "--post", slug, "--repo", repo])
-            rc = res.returncode
+            r_aud = subprocess.run([sys.executable, os.path.join(TOOLS_DIR, "audit_page.py"), slug, "--repo", repo])
+            subprocess.run([sys.executable, os.path.join(TOOLS_DIR, "refresh_fingerprint.py"), slug, "--repo", repo, "--apply"], check=False)
+            r_chk = subprocess.run([sys.executable, os.path.join(TOOLS_DIR, "check_markers.py"), "--post", slug, "--repo", repo])
+            rc = r_aud.returncode or r_chk.returncode
         finally:
             out_path = os.path.join(repo, f"{slug}.html")
             if not args.keep_html and os.path.isfile(out_path):

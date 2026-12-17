@@ -7,7 +7,7 @@ description: Build, autofix, audit, and narrate interactive tutorials with synch
 
 Single skill for tutorials, audio walkthroughs, and markers. **Run the scripts first—they do the formatting, equation dropdowns, figure IDs, marker tagging, and Chrome verification automatically.**
 
-## Where to Edit Tutorials (All 193 Pages Are Modularized)
+## Where to Edit Tutorials (All Tutorials Are Modularized)
 
 Every tutorial's editable source lives in **`tutorials/<category>/<slug>/`**:
 - `sections/*.html` — small section files (edit prose, equations, callouts here)
@@ -54,11 +54,11 @@ python3 $T/stitch_audio.py diff|stitch|splice <slug> ...
 | Polish / redesign figures visually (audio-safe) | `examples/figure-visual-craft.md`, `contracts/diagram-contract.md` | 100% part IDs preserved + `audit_page.py` + `check_markers.py --post` exit 0 + rendered desktop/phone check |
 | Audit a page | `stages/04-audit-page.md`, `contracts/page-contract.md` | Report written (no edits) |
 | Write or tag a walkthrough transcript | `stages/05-write-transcript.md`, `contracts/narration-contract.md`, `examples/` | `audit_transcript.py` + `check_markers.py --pre` exit 0 |
-| Audit a transcript | `stages/06-audit-transcript.md`, `contracts/narration-contract.md` | Report written (no edits) |
-| Sync markers & compile sidecar | `stages/07-synthesize-and-sidecar.md`, `ENV.md` | `sync_markers.py` exits 0 |
-| Verify playback & visual polish | `stages/08-verify-playback.md`, `contracts/marker-contract.md` | `audit_all.py` exits 0 + live desktop/phone/reload check |
+| Audit a transcript | `stages/06-audit-transcript.md`, `contracts/narration-contract.md`, `contracts/marker-contract.md` | Report written (no edits) |
+| Sync markers & compile sidecar | `stages/07-synthesize-and-sidecar.md`, `contracts/marker-contract.md`, `ENV.md` | `sync_markers.py` exits 0 |
+| Verify playback & visual polish | `stages/08-verify-playback.md`, `contracts/marker-contract.md`, `contracts/failure-modes.md` | `audit_all.py` exits 0 + live desktop/phone/reload check |
 | Publish to GitHub Pages | `stages/09-publish.md`, `ENV.md` | R2 200 verified + `git pull --rebase` + pushed to `main` + live verified |
-| Generate NotebookLM episode | `stages/10-notebooklm-episode.md`, `contracts/narration-contract.md` | Exact `[Category][Number]Exact Tutorial Title` on notebook + Studio audio, `Default` length (8–10 min, >=7 min floor), `Listen on NotebookLM` link, Drive readback verified |
+| Generate NotebookLM episode | `stages/10-notebooklm-episode.md`, `ENV.md`, `contracts/narration-contract.md` | Episode verified, linked (`Listen on NotebookLM`), and backed up per Stage 10 |
 | Anything else | **Stop and ask the user** | — |
 
 ## Global Stop Rules

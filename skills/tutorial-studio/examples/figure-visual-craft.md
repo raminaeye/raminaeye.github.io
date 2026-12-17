@@ -70,7 +70,7 @@ When upgrading an existing figure on a page with audio:
 
 ---
 
-## 5. Five Visual-Craft Upgrades That Make Every Figure Easier to Read
+## 5. Six Visual-Craft Upgrades That Make Every Figure Easier to Read
 1. **Highlight the takeaway zone:** Put the key conclusion (e.g. *Average push*, *Even (max)*, *n-step return*) in a softly tinted panel or pill (`#f5f3ff` / `#eff6ff`) so the reader's eye lands on the lesson in 1 second.
 2. **Use white-haloed dots on curves:** Draw plotted dots as `r="6"` colored fill with `stroke="#ffffff" stroke-width="2.2"` (or hollow white-filled rings at intersections) so data points pop cleanly off curves and axes.
 3. **Route connectors cleanly behind cards:** Place `<line>` / rounded `<path Q ...>` connectors **before** card `<g>` elements in SVG order, with `<marker>` arrowheads — never harsh 3px black right-angle lines or colliding text.

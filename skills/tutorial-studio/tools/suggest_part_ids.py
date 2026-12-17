@@ -45,8 +45,8 @@ def main():
         svg = fig.find("svg")
         if not svg:
             continue
-        existing_in_fig = [el.get("id") for el in fig.find_all(id=True)]
-        if existing_in_fig:
+        existing_in_svg = [el.get("id") for el in svg.find_all(id=True)]
+        if existing_in_svg:
             continue
 
         prefix = _slugify(fid)

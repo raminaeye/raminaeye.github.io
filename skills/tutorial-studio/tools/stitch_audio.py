@@ -207,9 +207,11 @@ def cmd_stitch(args):
 
         if idx + 1 < len(units):
             nxt = units[idx + 1]
+            is_q_cur = u.get("speaker") in ("questioner", "student", "lily")
+            is_q_nxt = nxt.get("speaker") in ("questioner", "student", "lily")
             if nxt.get("section_index") != u.get("section_index"):
                 gap = GAP_SECTION_BREAK
-            elif (nxt.get("speaker") == "student") != (u.get("speaker") == "student"):
+            elif is_q_nxt != is_q_cur:
                 gap = GAP_SPEAKER_SWITCH
             else:
                 gap = GAP_SAME_SPEAKER
@@ -263,6 +265,8 @@ def cmd_splice(args):
         mid = []
         if rep_wav:
             rep_samples, rep_sr = _read_pcm16(rep_wav)
+            if rep_sr != sr:
+                raise ValueError(f"Replacement WAV sample rate {rep_sr}Hz does not match base audio {sr}Hz; resample first.")
             target_rms = _rms(base_samples[:i0] + base_samples[i1:])
             mid = _fade_samples(_match_rms(rep_samples, target_rms), rep_sr, 0.015)
             new_dur = len(mid) / float(rep_sr)

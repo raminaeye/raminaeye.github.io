@@ -68,7 +68,7 @@ def audit_page(repo: str, html_name: str):
         drops = card.find_all(class_="eq-drop")
         lines = card.find_all(class_="eq-line")
         whys_outside = [w for w in card.find_all(class_=["eq-why", "eq-why-part"]) if not w.find_parent(class_="eq-drop-body")]
-        if (lines and (not drops or not all(d.find(class_="eq-line") for d in drops))) or whys_outside:
+        if (lines and (not drops or not all(ln.find_parent(class_="eq-drop") for ln in lines))) or whys_outside:
             errors.append(
                 f"EQ-2 {html_name}: card '{cid}' is not Gen-4 .eq-drop (lines={len(lines)}, drops={len(drops)}, unwrapped_notes={len(whys_outside)}). "
                 f"Fix: run upgrade_eq_cards.py {html_name} --apply."
@@ -113,7 +113,7 @@ def audit_page(repo: str, html_name: str):
             errors.append(f"FIG-1 {html_name}: <figure> #{fi + 1} has no id attribute.")
             continue
         svg = fig.find("svg")
-        if svg and not fig.find(id=True):
+        if svg and not svg.find(id=True):
             warnings.append(f"FIG-3 {html_name}: figure '{fid}' has an <svg> with 0 addressable part IDs. Run suggest_part_ids.py {html_name} --apply.")
 
     # Chrome / scripts check

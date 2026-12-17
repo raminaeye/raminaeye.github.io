@@ -12,7 +12,7 @@
   "speaker": "narrator",
   "kind": "eq",
   "element": "eq-policy",
-  "elementRef": { "kind": "card", "id": "eq-policy", "line": 1 },
+  "elementRef": { "card": "eq-policy", "line": 1 },
   "spoken": "Here [[term:eq-policy-l1-grad-1]] the policy gradient pushes up moves with positive advantage."
 },
 {

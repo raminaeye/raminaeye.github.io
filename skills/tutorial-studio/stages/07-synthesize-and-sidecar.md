@@ -59,7 +59,7 @@ python3 $T/stitch_audio.py splice <slug> --in-mp3 /tmp/<slug>-old.mp3 \
 
 ## 5. Sync Markers & Verify in Headless Chrome
 ```bash
-python3 $T/sync_markers.py <slug> --timings ~/.cache/wt-parts/<slug>/timings.json --apply
+python3 $T/sync_markers.py <slug> --timings ~/.cache/wt-parts/<slug>/timings.json --segments /tmp/<slug>-segments.json --apply
 python3 $T/refresh_fingerprint.py <slug> --apply
 python3 $T/check_markers.py --post <slug>
 ```
@@ -70,7 +70,7 @@ If only a monolithic `splice` was run (no full re-compile), run `check_markers.p
 - **`faster-whisper` `av` bug:** Pass a decoded `float32` numpy array (not a raw file path) to `faster-whisper` when `av` decoding fails on the VM.
 - **Load-args format:** Every TTS load-args payload must carry the real `paragraph_id` from the script so cache keys and sidecar mapping stay exact.
 - **No bulk `podcasts/` worktree copies:** Extract only verified files by SHA / `totalSeconds`, merge `podcasts/manifest.json` entry-by-entry against fresh `origin/main`, and quarantine superseded audio files explicitly.
-- **Fingerprint & paragraphs refresh (Option B):** After any page edit, run `rebuild_paragraphs.py <slug> --apply` (keeps `segments` byte-identical) and `refresh_fingerprint.py <slug> --apply` (syncs `walkthrough-player.js`, sidecar, script header, and `podcasts/manifest.json`) in the same pass.
+- **Fingerprint & paragraphs refresh (Option B):** After any page edit, run `rebuild_paragraphs.py <slug> --apply` (keeps `segments` byte-identical) and `refresh_fingerprint.py <slug> --apply` (syncs `walkthrough-player.js`, sidecar, and `podcasts/manifest.json`) in the same pass.
 
 ## Done when
 - `sync_markers.py` / `check_markers.py --post` exits 0 (`0 failures` on anchors and `topicAnchors`).

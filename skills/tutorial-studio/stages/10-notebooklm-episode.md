@@ -1,7 +1,7 @@
 # Stage 10: NotebookLM Episode Prompt & Publishing
 
 - **Read first:** `ENV.md`, `contracts/narration-contract.md`
-- **Authorization gate:** Generate NotebookLM episodes only when Ramin asks. Never delete existing notebooks, sources, or episodes without Ramin's direct order, and never remove or replace a placed top-of-page NotebookLM link without Ramin's direct order.
+- **Authorization gate:** Generate NotebookLM episodes only when the user explicitly asks. Never delete existing notebooks, sources, or episodes without explicit user approval, and never remove or replace a placed top-of-page NotebookLM link without explicit user approval.
 - **Input:** Audited tutorial page (`tutorials/<category>/<slug>/`) **AND** audited walkthrough transcript (plus teaching notes and series context).
 - **Output:** One verified NotebookLM audio overview (`8–10 min` target, **`>= 7 min` floor**, `<= 15 min` cap) titled **`[Category][Number]Exact Tutorial Title`** on **both** the notebook and the Studio audio + top-of-page link reading **`Listen on NotebookLM`** (no redundant `"Opens in NotebookLM."` sub-line) + Google Drive backup verified by read-back before VM cleanup.
 
@@ -25,3 +25,10 @@
 2. Link text atop the tutorial page reads **`Listen on NotebookLM`** (`podcast-player.js`, no redundant `"Opens in NotebookLM."` sub-line and no sign-in phrase). Verify the link before and after placement.
 3. Verify the Google Drive backup by read-back **after** the link is placed on the page and before cleaning up local VM files.
 4. **Never report a pending device/browser approval as `DONE`** — report it explicitly as `PENDING`.
+
+## Done when
+- Notebook and Studio audio both carry exact `[Category][Number]Exact Tutorial Title` (verified by read-back).
+- Episode duration is `7–15 min` (target `8–10 min`), zero equations/code read aloud, `Listen on NotebookLM` link verified live, and Google Drive backup verified by read-back.
+
+## Stop and ask the user if
+- A catalog numbering conflict exists (e.g. `[7]` vs `[9]`) or deleting/replacing an existing episode is needed.

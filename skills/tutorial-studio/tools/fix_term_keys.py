@@ -14,7 +14,11 @@ import os
 import re
 import sys
 
-CARD_RE = re.compile(r'(<div\b[^>]*class="[^"]*\beq-card\b[^"]*"[^>]*id="([^"]+)"[^>]*>.*?)(?=<div\b[^>]*class="[^"]*\beq-card\b|</section>|\Z)', re.S)
+CARD_RE = re.compile(
+    r'(<div\b[^>]*(?:class="[^"]*\beq-card\b[^"]*"[^>]*id="([^"]+)"|id="([^"]+)"[^>]*class="[^"]*\beq-card\b[^"]*")[^>]*>.*?)'
+    r'(?=<div\b[^>]*class="[^"]*\beq-card\b|</section>|\Z)',
+    re.S,
+)
 DATA_K_RE = re.compile(r'\\htmlData\{k=([^}]+)\}')
 
 
@@ -53,7 +57,7 @@ def main():
 
     def _rewrite_card(m):
         block = m.group(1)
-        card_id = m.group(2)
+        card_id = m.group(2) or m.group(3)
         per_key_n = {}
 
         def _repl(km):

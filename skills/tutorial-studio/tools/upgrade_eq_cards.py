@@ -116,22 +116,42 @@ def main():
         if not args.apply:
             continue
 
-        # Consolidate into ONE clean .eq-drop per card: all .eq-line(s) stay visible above ONE triangle button + ONE .eq-drop-body
-        drop = soup.new_tag("div", attrs={"class": "eq-drop", "id": f"{cid}-drop"})
-        btn = soup.new_tag("button", attrs={"type": "button", "class": "eq-drop-head", "aria-expanded": "false", "aria-label": "Toggle equation explanation"})
-        body = soup.new_tag("div", attrs={"class": "eq-drop-body"})
-
-        lines[0].insert_before(drop)
-        for li, line in enumerate(lines):
-            eq_key = line.get("data-equation") or f"line{li + 1}"
+        # D9 contract: single-line card -> one triangle-only .eq-drop; multi-line card -> one named .eq-drop per .eq-line.
+        # DROP-1: never emit a button + empty .eq-drop-body when a line has no notes.
+        if len(lines) == 1:
+            line = lines[0]
+            eq_key = line.get("data-equation") or "line1"
             line["data-equation"] = eq_key
+            drop = soup.new_tag("div", attrs={"class": "eq-drop", "data-equation": eq_key, "id": f"{cid}-{eq_key}-drop"})
+            line.insert_before(drop)
             drop.append(line.extract())
+            if all_whys:
+                btn = soup.new_tag("button", attrs={"type": "button", "class": "eq-drop-head", "aria-expanded": "false", "aria-label": "Toggle equation explanation"})
+                body = soup.new_tag("div", attrs={"class": "eq-drop-body"})
+                for wp in all_whys:
+                    if wp.parent is not None:
+                        body.append(wp.extract())
+                drop.append(btn)
+                drop.append(body)
             upgraded_lines += 1
-        drop.append(btn)
-        for wp in all_whys:
-            if wp.parent is not None:
-                body.append(wp.extract())
-        drop.append(body)
+        else:
+            for li, line in enumerate(lines):
+                eq_key = line.get("data-equation") or f"line{li + 1}"
+                line["data-equation"] = eq_key
+                drop = soup.new_tag("div", attrs={"class": "eq-drop", "data-equation": eq_key, "id": f"{cid}-{eq_key}-drop"})
+                line.insert_before(drop)
+                drop.append(line.extract())
+                line_whys = why_by_line.get(str(li)) or (all_whys if li == len(lines) - 1 else [])
+                line_whys = [w for w in line_whys if w.parent is not None]
+                if line_whys:
+                    btn = soup.new_tag("button", attrs={"type": "button", "class": "eq-drop-head", "aria-expanded": "false", "aria-label": f"Toggle Line {li + 1} explanation"})
+                    btn.string = f"Line {li + 1} explanation"
+                    body = soup.new_tag("div", attrs={"class": "eq-drop-body"})
+                    for wp in line_whys:
+                        body.append(wp.extract())
+                    drop.append(btn)
+                    drop.append(body)
+                upgraded_lines += 1
 
     if not args.apply:
         print(f"Dry-run: {upgraded_cards} card(s) would be upgraded. Re-run with --apply to write.")

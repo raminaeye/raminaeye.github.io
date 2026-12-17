@@ -44,14 +44,14 @@ var BB = (function () {
     }
   }
   var S = [
-    { text: 'The router scores one token against every expert, each between zero and one (equation (1)).', lines: [0], terms: ['sym-s', 'sym-z'], d: { top: 'one token\u2019s scores' } },
-    { text: 'Each expert&rsquo;s bias is added on top, and the two highest totals are picked (equation (2)).', lines: [1], terms: ['sym-b'], d: { top: 'scores plus bias', bias: 1, pick: 1 } },
-    { text: 'Weights come from the green scores alone; the orange bias is ignored (equation (3)).', lines: [2], terms: ['sym-g', 'sym-s'], d: { top: 'gates use the green part only', bias: 1, pick: 1 } },
+    { text: 'The router scores one token against every expert, each between zero and one, the sigmoid score line.', lines: [0], terms: ['sym-s', 'sym-z'], d: { top: 'one token\u2019s scores' } },
+    { text: 'Each expert&rsquo;s bias is added on top, and the two highest totals are picked, the bias pick line.', lines: [1], terms: ['sym-b'], d: { top: 'scores plus bias', bias: 1, pick: 1 } },
+    { text: 'Weights come from the green scores alone; the orange bias is ignored, the gate line.', lines: [2], terms: ['sym-g', 'sym-s'], d: { top: 'gates use the green part only', bias: 1, pick: 1 } },
     { text: 'The step ends. Counting every token&rsquo;s picks gives each load: the first experts are swamped.', lines: [5], terms: ['sym-l'], d: { top: 'scores plus bias', bias: 1, pick: 1, loads: L1, loadsLabel: 'load in this step' } },
     { text: 'The dashed line is the average load. Red experts are above it, blue ones below.', lines: [5], terms: ['sym-l'], d: { top: 'scores plus bias', bias: 1, pick: 1, loads: L1, loadsLabel: 'load in this step', avg: 1, colour: 1 } },
     { text: 'Every bias moves one notch: down for red experts, up for blue ones (the bias update line).', lines: [3], terms: ['sym-b'], d: { top: 'biases after the update', bias: 1, bias2: 1, arrows: 1, loads: L1, loadsLabel: 'load in this step', avg: 1, colour: 1 } },
     { text: 'Next step, the same kind of tokens spread to idle experts; loads close in on the average.', lines: [1], terms: ['sym-b'], d: { top: 'scores plus bias, next step', bias: 1, bias2: 1, pick: 1, loads: L2, loadsLabel: 'load in the next step', avg: 1, colour: 1 } },
-    { text: 'MaxVio measures the tallest bar&rsquo;s excess over the average; it has now shrunk (equation (5)).', lines: [4], terms: ['sym-l'], d: { top: 'scores plus bias, next step', bias: 1, bias2: 1, pick: 1, loads: L2, loadsLabel: 'load in the next step', avg: 1, gap: 1 } }
+    { text: 'MaxVio measures the tallest bar&rsquo;s excess over the average; it has now shrunk, by the MaxVio measure.', lines: [4], terms: ['sym-l'], d: { top: 'scores plus bias, next step', bias: 1, bias2: 1, pick: 1, loads: L2, loadsLabel: 'load in the next step', avg: 1, gap: 1 } }
   ];
   mdWalk('biasWalkFig', S, function (i) { draw(S[i].d); });
 })();

@@ -118,7 +118,7 @@ var TL = (function () {
     }
   }
   function axes(ctx, F, xl, yl) {
-    ctx.strokeStyle = '#7f8c8d'; ctx.lineWidth = 1.2;
+    ctx.strokeStyle = '#5d6d7e'; ctx.lineWidth = 1.2;
     ctx.strokeRect(F.x0, F.y0, F.x1 - F.x0, F.y1 - F.y0);
     ctx.fillStyle = '#2c3e50'; ctx.font = '600 15px sans-serif';
     ctx.textAlign = 'center'; ctx.textBaseline = 'top';
@@ -148,7 +148,7 @@ var TL = (function () {
   function chart(ctx, R, series, opt) {
     opt = opt || {};
     var lo = opt.lo, hi = opt.hi;
-    ctx.strokeStyle = '#7f8c8d'; ctx.lineWidth = 1;
+    ctx.strokeStyle = '#5d6d7e'; ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(R.x0, R.y0); ctx.lineTo(R.x0, R.y1); ctx.lineTo(R.x1, R.y1); ctx.stroke();
     series.forEach(function (s) {
       var n = s.ys.length; if (!n) return;

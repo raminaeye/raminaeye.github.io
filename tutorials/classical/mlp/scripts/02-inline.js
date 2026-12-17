@@ -102,7 +102,7 @@
        ctx.beginPath(); ctx.moveTo(padL, yPix(0)); ctx.lineTo(W - padR, yPix(0)); ctx.stroke();
        ctx.beginPath(); ctx.moveTo(xPix(0), padT); ctx.lineTo(xPix(0), H - padB); ctx.stroke();
        /* true curve */
-       ctx.strokeStyle = '#95a5a6'; ctx.lineWidth = Math.max(1.5, Math.round(2 * SC));
+       ctx.strokeStyle = '#5d6d7e'; ctx.lineWidth = Math.max(1.5, Math.round(2 * SC));
        ctx.setLineDash([Math.round(6 * SC), Math.round(5 * SC)]);
        ctx.beginPath();
        for (var i = 0; i <= 200; i++) {
@@ -136,7 +136,7 @@
          ctx.fillRect(xPix(t) - Math.round(1 * SC), H - padB - Math.round(7 * SC), Math.round(2 * SC), Math.round(7 * SC));
        });
        /* true curve */
-       ctx.strokeStyle = '#95a5a6'; ctx.lineWidth = Math.max(1.5, Math.round(2 * SC));
+       ctx.strokeStyle = '#5d6d7e'; ctx.lineWidth = Math.max(1.5, Math.round(2 * SC));
        ctx.setLineDash([Math.round(6 * SC), Math.round(5 * SC)]);
        ctx.beginPath();
        for (var i = 0; i <= 200; i++) {
@@ -169,7 +169,7 @@
        ctx.textAlign = 'left'; ctx.font = FS + 'px sans-serif';
        /* centred over x = 0, the widest gap between the parabola's arms */
        var kx = xPix(0) - (kl + Math.round(6 * SC) + ctx.measureText('true curve, y = x\u00b2').width) / 2;
-       ctx.strokeStyle = '#95a5a6'; ctx.lineWidth = Math.max(1.5, Math.round(2 * SC));
+       ctx.strokeStyle = '#5d6d7e'; ctx.lineWidth = Math.max(1.5, Math.round(2 * SC));
        ctx.setLineDash([Math.round(6 * SC), Math.round(5 * SC)]);
        ctx.beginPath(); ctx.moveTo(kx, ky - FS * 0.35); ctx.lineTo(kx + kl, ky - FS * 0.35); ctx.stroke();
        ctx.setLineDash([]);
@@ -190,6 +190,13 @@
      function stop() {
        if (playTimer) { clearTimeout(playTimer); playTimer = null; }
        if (playBtn) playBtn.textContent = 'Play';
+       if (stats) {
+         var settled = stats.textContent;
+         stats.setAttribute('aria-live', 'polite');
+         if (settled) setTimeout(function () {
+           if (stats.textContent === settled) { stats.textContent = ''; stats.textContent = settled; }
+         }, 60);
+       }
      }
           function update() {
        var n = parseInt(slider.value, 10);
@@ -240,6 +247,7 @@
        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) { stop(); playN = 1; slider.value = '8'; update(); return; }
        playN = 1;
        playBtn.textContent = 'Stop';
+       if (stats) stats.setAttribute('aria-live', 'off');
        tick();
      });
      slider.addEventListener('input', function () { stop(); playN = 1; shown = true; update(); });

@@ -24,7 +24,7 @@
      function box(cx, cy, w, h, fill, stroke, sw) {
        return '<rect x="' + (cx - w / 2) + '" y="' + (cy - h / 2) + '" width="' + w + '" height="' + h + '" rx="6" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + sw + '"/>';
      }
-     function tedge(x1, y1, x2, y2) { return '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="#7f8c8d" stroke-width="3.5"/>'; }
+     function tedge(x1, y1, x2, y2) { return '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="#5d6d7e" stroke-width="3.5"/>'; }
      function elabel(x, y, anchor, str) { return '<text x="' + x + '" y="' + y + '" text-anchor="' + anchor + '" font-size="15" font-weight="700" fill="#5d6d7e">' + str + '</text>'; }
      function nm(f) { return f === 0 ? 'shake' : 'tilt'; }
      function q(node) { return nm(node.f) + ' low?'; }
@@ -99,8 +99,13 @@
        step = n;
        /* The plot sits just under the tree drawn so far, so step 1 has no empty band. */
        var top = n <= 2 ? 52 : (n === 3 ? 114 : 176), dy = top - PY0;
-       svg.setAttribute('viewBox', '0 0 400 ' + (470 + dy));
-       svg.innerHTML = strip(n) + '<g transform="translate(0,' + dy + ')">' + plane(n) + '</g>';
+       var plateH = Math.round(40 + 1.5 * (470 + dy));
+       svg.setAttribute('viewBox', '0 0 640 ' + plateH);
+       svg.innerHTML = '<defs><linearGradient id="f4-plate" x1="0" y1="0" x2="0" y2="1">' +
+         '<stop offset="0%" stop-color="#ffffff"/><stop offset="100%" stop-color="#fbfcfd"/></linearGradient></defs>' +
+         '<rect x="1" y="1" width="638" height="' + (plateH - 2) + '" rx="14" style="fill:url(#f4-plate);stroke:#e2e8f0;stroke-width:1.2"/>' +
+         '<g transform="translate(20 20) scale(1.5)">' + strip(n) +
+         '<g transform="translate(0,' + dy + ')">' + plane(n) + '</g></g>';
        outcome.textContent = OUT[n - 1];
        dots.forEach(function (d) { var on = parseInt(d.getAttribute('data-step'), 10) === n; d.classList.toggle('active', on); if (on) d.setAttribute('aria-current', 'step'); else d.removeAttribute('aria-current'); });
        prevBtn.disabled = (n === 1); nextBtn.disabled = (n === 5);

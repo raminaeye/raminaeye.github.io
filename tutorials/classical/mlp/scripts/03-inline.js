@@ -1,7 +1,7 @@
 
    (function () {
      var NS = 'http://www.w3.org/2000/svg';
-     var svg = document.getElementById('fwSvg');
+     var svg = document.getElementById('f5-root');
      var out = document.getElementById('fwOutcome');
      var prevBtn = document.getElementById('fwPrev');
      var nextBtn = document.getElementById('fwNext');
@@ -32,7 +32,7 @@
        return {a: e[0], b: e[1], el: el('line', {x1: a.cx, y1: a.cy, x2: b.cx, y2: b.cy, stroke: '#d5dbdb', 'stroke-width': 2})};
      });
      NODES.forEach(function (n) {
-       n.circle = el('circle', {cx: n.cx, cy: n.cy, r: 27, fill: '#ffffff', stroke: '#95a5a6', 'stroke-width': 2});
+       n.circle = el('circle', {cx: n.cx, cy: n.cy, r: 27, fill: '#ffffff', stroke: '#5d6d7e', 'stroke-width': 2});
        var nm = el('text', {x: n.cx, y: n.cy - 37, 'text-anchor': 'middle', 'font-size': 16, fill: n.id[0] === 'x' ? '#1f618d' : (n.id[0] === 'h' ? '#8e44ad' : '#5d6d7e')}); /* node names: x row blue, h row hidden purple, out grey */
        nm.textContent = n.name;
        n.val = el('text', {x: n.cx, y: n.cy + 6, 'text-anchor': 'middle', 'font-size': 16, 'font-weight': 'bold', fill: '#2c3e50'});
@@ -120,7 +120,7 @@
          var lit = LIT[k].indexOf(n.id) >= 0;
          var dead = DEAD[k].indexOf(n.id) >= 0;
          n.circle.setAttribute('fill', dead ? '#eef1f4' : (lit ? '#eaf4fb' : '#ffffff'));
-         n.circle.setAttribute('stroke', dead ? '#bdc3c7' : (lit ? '#2a7fbf' : '#95a5a6'));
+         n.circle.setAttribute('stroke', dead ? '#bdc3c7' : (lit ? '#2a7fbf' : '#5d6d7e'));
          /* a node keeps its latest value after its step, in grey */
          var v = null;
          for (var q = k; q >= 0 && v == null; q--) if (VALS[q][n.id] != null) v = VALS[q][n.id];

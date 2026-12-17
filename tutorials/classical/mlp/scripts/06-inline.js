@@ -1,7 +1,7 @@
 
    (function () {
      var NS = 'http://www.w3.org/2000/svg';
-     var svg = document.getElementById('actSvg');
+     var svg = document.getElementById('f9-root');
      if (!svg) return;
      var panels = [
        {name: 'ReLU', fn: function (x) { return Math.max(0, x); }, lo: -1, hi: 2.5, color: '#2a7fbf'},

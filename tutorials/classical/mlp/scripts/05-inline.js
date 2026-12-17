@@ -220,6 +220,13 @@
      function stop() {
        if (playTimer) { clearTimeout(playTimer); playTimer = null; }
        if (playBtn) playBtn.textContent = 'Play';
+       if (stats) {
+         var settled = stats.textContent;
+         stats.setAttribute('aria-live', 'polite');
+         if (settled) setTimeout(function () {
+           if (stats.textContent === settled) { stats.textContent = ''; stats.textContent = settled; }
+         }, 60);
+       }
      }
      /* Rest frame: the labeled points only. Same geometry as draw(t), minus
         the tint wash and the boundary. */
@@ -299,6 +306,7 @@
        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) { stop(); stopIdx = 0; slider.value = '4'; update(); return; }
        stopIdx = 0;
        playBtn.textContent = 'Stop';
+       if (stats) stats.setAttribute('aria-live', 'off');
        tick();
      });
      slider.addEventListener('input', function () { stop(); stopIdx = 0; shown = true; update(); });

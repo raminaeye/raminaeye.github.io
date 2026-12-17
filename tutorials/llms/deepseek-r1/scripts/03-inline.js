@@ -189,6 +189,8 @@
     });
     /* Rest state: both checks on, seed 0. The whole run is drawn at once,
        so the strip reads as a picture before anything is pressed. */
+    var demo=document.getElementById('r1Tool');
+    if(demo) demo.wtStep=function(o){stop();var s=[[true,true],[false,true],[true,false],[false,false]][Math.max(0,Math.min(3,o|0))];fmt=s[0];acc=s[1];fmtBtns.forEach(function(x){x.setAttribute('aria-pressed',x.getAttribute('data-fmt')===(fmt?'on':'off')?'true':'false');});accBtns.forEach(function(x){x.setAttribute('aria-pressed',x.getAttribute('data-acc')===(acc?'on':'off')?'true':'false');});regen();u=40;render();};
     regen();
     u = 40;
     render();

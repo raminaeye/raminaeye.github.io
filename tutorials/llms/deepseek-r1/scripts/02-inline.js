@@ -203,6 +203,7 @@
     });
     document.addEventListener('sitemath:ready', reserveR1Heights);
     window.addEventListener('load', reserveR1Heights);
+    var demo=document.getElementById('r1-walkthrough'); if(demo) demo.wtStep=function(o){stop();show(Math.max(0,Math.min(STAGES.length-1,o|0)));};
     show(0);
   })();
   

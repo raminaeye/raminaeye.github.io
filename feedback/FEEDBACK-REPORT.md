@@ -63,3 +63,9 @@ Ramin said: "One note also that I mentioned before is that when talking about fi
 Fix requested for the Gemini agent: when narration talks about a figure, the marker must focus on the figure itself, on the visual part being discussed, not on the caption, discussion text, or dropdown text. The dropdown may open automatically when narration talks about the figure, as in the 08:03 everywhere rule, but opening it must not move marker focus onto its text. Sweep every tutorial for this class, fix the generic marker mechanism rather than one page, and prove it rendered at phone width and desktop width on multiple tutorials across categories: play the walkthrough through figure narration, confirm the marker sits on the figure visual and follows the part being discussed, and confirm it never sits on caption, discussion, or dropdown text during figure talk. Source counts or sidecar data alone are not proof.
 
 Collect only for Kurama. No tutorial, skill, player, or audit file was edited for this entry.
+
+## Series map chain removal mechanism gap (2026-12-17 14:40 EST, collect only)
+
+Ramin sent an AlexNet phone screenshot showing the series chain above Before you start and said he had asked for these to be removed, done for RL but the rest still had them. Census on site bytes found nav.sermap on 100 of 193 catalog pages and the audio equivalent nav.aud-map on 13 more. The markup and its CSS and JS were removed from modular source site wide, fingerprints refreshed, Before you start and On this page kept.
+
+Collect only for the skills and chrome agent. site.css still carries the now dead nav.sermap display none hide rule from 2026-11-27, and no audit or autofix detector stops nav.sermap or nav.aud-map from being re-added by a future page build. Please remove the dead hide rule and add a detector for both classes so the chain cannot come back. No skill, player, or site.css file was edited for this entry.

@@ -139,7 +139,7 @@
        for (j = 0; j < 8; j++) {
          var h = Math.abs(z[j]) / mx * hh, x = x0 + j * (bw + gap);
          var y = z[j] >= 0 ? zy - h : zy;
-         R.fillStyle = z[j] >= 0 ? '#2980b9' : '#a04000';
+         R.fillStyle = z[j] >= 0 ? '#1f618d' : '#a04000';
          R.fillRect(x, y, bw, h);
          /* part number at the bar's root, on the side the bar leaves free */
          label(String(j + 1), x + bw / 2, z[j] >= 0 ? zy + F(15) : zy - F(5), 13, '#5d6d7e');
@@ -148,7 +148,7 @@
        R.strokeStyle = '#5d6d7e'; R.lineWidth = 1.5;
        R.beginPath(); R.moveTo(x0 - 14, zy + 0.5); R.lineTo(x0 + 8 * (bw + gap), zy + 0.5); R.stroke();
        /* sign marks at the baseline: blue bars add the part, orange bars subtract it */
-       label('+', x0 - 40, zy - F(8), 20, '#2980b9', true);
+       label('+', x0 - 40, zy - F(8), 20, '#1f618d', true);
        label('\u2212', x0 - 40, zy + F(22), 20, '#a04000', true);
        label('part', x0 - 40, zy + F(5), 12, '#5d6d7e');
        var tx = x0 + topJ * (bw + gap), th = Math.abs(z[topJ]) / mx * hh;
@@ -288,7 +288,7 @@
        if (wide) {
          for (var k = 0; k < 6; k++) {
            var tx = pad + k * (tw + gap);
-           ctx.globalAlpha = (k === stage - 1) ? 1 : 0.32;
+           ctx.globalAlpha = (k === stage - 1) ? 1 : 0.65;
            ctx.drawImage(psThumbs[k], tx, ty, tw, th);
            ctx.globalAlpha = 1;
            ctx.strokeStyle = (k === stage - 1) ? '#2c3e50' : '#d5dbdb';

@@ -140,10 +140,10 @@
          var ev = eig[e], mn = Infinity, mx = -Infinity, p;
          for (p = 0; p < N * N; p++) { if (ev[p] < mn) mn = ev[p]; if (ev[p] > mx) mx = ev[p]; }
          ctx.save();
-         if (e >= k) ctx.globalAlpha = 0.28;
+         if (e >= k) ctx.globalAlpha = 0.6;
          drawGray(ev, cx, cy, cell, mn, mx);
          ctx.restore();
-         ctx.strokeStyle = e < k ? '#2980b9' : '#d5dbdb';
+         ctx.strokeStyle = e < k ? '#1f618d' : '#d5dbdb';
          ctx.lineWidth = e < k ? 2 : 1;
          ctx.strokeRect(cx + 0.5, cy + 0.5, cell, cell);
        }

@@ -1,7 +1,7 @@
 
 (function(){
   /* T1: sticky weather. sunny stays s, rainy stays 2s - 1. One random stream (seed 132) for every slider value. */
-  var svg = document.getElementById('hmmWeatherSvg'); if (!svg) return;
+  var svg = document.getElementById('hmmWeatherSvg'); if (!svg) return; svg = document.getElementById('fig3-plate-content') || svg;
   var r = SD.rng(132), U = []; for (var i = 0; i < 5000; i++) U.push(r());
   var sl = document.getElementById('hwStay');
   var loopS = SD.el('path', {d: 'M58,52 C34,8 102,8 78,52', style: 'fill:none;stroke:#a04000'}, svg);
@@ -46,7 +46,7 @@
 })();
 (function(){
   /* T2: catch the loaded die. Model: fair->loaded p, loaded->fair 2p, start 1/2 each. Viterbi and posterior computed live. */
-  var svg = document.getElementById('hmmCasinoSvg'); if (!svg) return;
+  var svg = document.getElementById('hmmCasinoSvg'); if (!svg) return; svg = document.getElementById('fig8-plate-content') || svg;
   var SEEDS = [[[4, 1, 4, 1, 6, 5, 2, 2, 4, 6, 6, 3, 6, 6, 2, 6, 3, 1, 6, 6, 6, 6, 5, 1, 6, 2, 2, 4, 3, 2], "FFFFFFFFFLLLLLLLLLLLLLFFFFFFFF"], [[3, 2, 1, 2, 4, 5, 3, 6, 5, 5, 3, 5, 1, 1, 4, 6, 6, 6, 6, 3, 1, 6, 6, 6, 3, 2, 4, 5, 5, 5], "FFFFFFFFFFFFFFFLLLLLLLLLLFFFFF"], [[1, 2, 5, 4, 3, 6, 4, 5, 5, 1, 6, 5, 6, 6, 6, 6, 6, 6, 6, 6, 6, 2, 3, 1, 1, 3, 6, 1, 1, 1], "FFFFFFFFFLLLLLLLLLLLFFFFFFFFFF"], [[4, 1, 4, 2, 4, 2, 3, 6, 6, 6, 2, 6, 6, 6, 2, 4, 3, 4, 6, 4, 1, 3, 1, 5, 4, 3, 6, 5, 4, 1], "FFFFFFFFLLLLLLFFFFFFFFFFFFFFFF"], [[2, 4, 1, 4, 2, 4, 2, 2, 1, 3, 6, 6, 6, 6, 6, 6, 6, 6, 5, 6, 6, 6, 6, 2, 2, 3, 5, 1, 5, 6], "FFFFFFFFFFFFLLLLLLLLLLLFFFFFFF"]], si = 0, sl = document.getElementById('hcP');
   var B = [[1/6, 1/6, 1/6, 1/6, 1/6, 1/6], [0.1, 0.1, 0.1, 0.1, 0.1, 0.5]];
   var X0 = 16, CW = 9, TW = 8;
@@ -99,7 +99,7 @@
 })();
 (function(){
   /* T3: Viterbi trellis, rolls 3 1 4 2 5 3 6 6 6 with the casino numbers. */
-  var svg = document.getElementById('hmmViterbiSvg'); if (!svg) return;
+  var svg = document.getElementById('hmmViterbiSvg'); if (!svg) return; svg = document.getElementById('fig7-plate-content') || svg;
   var R = [3, 1, 4, 2, 5, 3, 6, 6, 6], A = [[0.95, 0.05], [0.10, 0.90]], B = [[1/6, 1/6, 1/6, 1/6, 1/6, 1/6], [0.1, 0.1, 0.1, 0.1, 0.1, 0.5]];
   var D = [[Math.log(0.5 / 6), Math.log(0.5 * B[1][R[0] - 1])]], W = [null];
   for (var t = 1; t < 9; t++) { var row = [], win = []; for (var j = 0; j < 2; j++) { var a = D[t-1][0] + Math.log(A[0][j]), b = D[t-1][1] + Math.log(A[1][j]); win.push(a >= b ? 0 : 1); row.push(Math.max(a, b) + Math.log(B[j][R[t] - 1])); } D.push(row); W.push(win); }

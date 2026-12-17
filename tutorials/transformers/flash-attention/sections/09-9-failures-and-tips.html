@@ -1,17 +1,12 @@
 <h2 id="failures"><span class="secnum">9</span> Failures and tips</h2>
-<div class="table-scroll"><table class="datatable fail-table" style="width:100%;font-size:.9rem">
-<caption>Table 2. What breaks it, and the fix for each.</caption>
-<thead><tr><th scope="col">cause</th><th scope="col">symptom</th><th scope="col">fix</th></tr></thead>
-<tbody>
-<tr><td>fp32 inputs on an NVIDIA GPU</td><td>FlashAttention does not run and PyTorch uses another backend; with the flash backend forced, the call fails, and PyTorch warns why</td><td>cast to fp16 or bf16</td></tr>
-<tr><td>forcing the flash backend with another unsupported input, such as a head size above what the kernels take (up to 256 in the Dao-AILab kernels)</td><td>the call fails, and PyTorch warns why</td><td>drop the force, or change the input</td></tr>
-<tr><td>expecting fewer FLOPs (floating-point operations)</td><td>the profiler shows more arithmetic</td><td>expected: the traffic drops and the backward pass recomputes</td></tr>
-<tr><td>comparing outputs bit for bit with the standard kernel</td><td>tiny differences</td><td>the math is exact but the summation order differs; compare with a tolerance</td></tr>
-</tbody>
-</table>
-<p>Match the symptom first: forced-backend failure means change inputs or drop the force; extra arithmetic alone is expected.</p></div>
+<ul>
+<li>With fp32 inputs on an NVIDIA GPU, FlashAttention silently does not run and PyTorch falls back to another backend, because the kernels only take 16-bit inputs. Cast to fp16 or bf16 to get the fast path, and know that forcing the flash backend on fp32 fails the call instead of falling back.</li>
+<li>Forcing the flash backend with any other unsupported input, such as a head size above what the kernels take, fails the call with a warning that says why. Drop the force and let PyTorch pick, or change the input to one the kernels accept.</li>
+<li>Expecting fewer FLOPs misleads: the profiler shows more arithmetic, and that is expected. FlashAttention saves memory traffic, and the backward pass recomputes the scores instead of reading them back, which is the trade that makes it faster.</li>
+<li>Outputs will not match the standard kernel bit for bit, only tiny differences, because the math is exact but the summation order differs. Compare with a tolerance, not exact equality.</li>
+</ul>
 <p>
-    FlashAttention keeps all of attention's arithmetic, which still grows with the square of the length; for very long inputs, combine it with a <a href="sliding-window-attention.html">sliding window</a>, where each token attends only to a fixed number of nearby earlier tokens, as Mistral 7B does.
+    FlashAttention keeps all of attention's arithmetic, which still grows with the square of the length; for very long inputs, combine it with a <a href="sliding-window-attention.html">sliding window</a>, as Mistral 7B does.
   </p>
 <p>
     Training is fixed; but when the model writes one token at a time, why does each new token still redo the whole prompt? <a href="kv-cache.html">The KV Cache</a>.

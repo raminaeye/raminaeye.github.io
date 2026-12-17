@@ -1,6 +1,5 @@
 <h2 id="in-practice"><span class="secnum">8</span> Using it</h2>
 <p>PyTorch's fused attention call routes to FlashAttention-2 when the inputs allow it.</p>
-<p>The listing uses bf16, a 16-bit floating-point format, on a CUDA GPU and forces the flash backend; is_causal blocks later tokens.</p>
 <pre class="cs" data-cs="5,6,7"><code class="language-python">import torch
 import torch.nn.functional as F
 from torch.nn.attention import sdpa_kernel, SDPBackend
@@ -13,13 +12,5 @@ with sdpa_kernel(SDPBackend.FLASH_ATTENTION):
 <li><span class="cs-n">2</span>Forces the flash backend. If it cannot run on these inputs, the call fails, and PyTorch warns why.</li>
 <li><span class="cs-n">3</span>One fused call computes the three lines of the first card without storing <var>\(S\)</var> or <var>\(P\)</var>. is_causal=True means each token attends only to itself and earlier tokens, never to later ones.</li>
 </ol></div></div>
-<table aria-label="When it runs, what it keeps, its settings and code" class="when-table">
-<caption>Table 1. When FlashAttention runs, and what it keeps.</caption>
-<tr><th scope="row">When</th><td>In training forward and backward passes and in inference passes over a whole prompt at once, when PyTorch routes the call to this backend.</td></tr>
-<tr><th scope="row">Keeps</th><td>One number per row, the logsumexp, for the backward pass, so this memory grows in a straight line with <var>\(n\)</var>. The original kept two, <var>\(m\)</var> and <var>\(\ell\)</var>.</td></tr>
-<tr><th scope="row">Kernel</th><td>PyTorch's scaled dot-product attention picks among FlashAttention-2, memory-efficient attention and a C++ math path; its docs say it "attempts to automatically select the most optimal implementation". On NVIDIA GPUs the FlashAttention-2 kernels take fp16 and bf16.</td></tr>
-<tr><th scope="row">Block size</th><td>Block size is chosen by the kernel, not by the PyTorch call shown here. Larger on-chip blocks reduce HBM trips until SRAM capacity, registers, or occupancy limit the gain.</td></tr>
-<tr><th scope="row">Code</th><td><a href="https://docs.pytorch.org/docs/2.15/generated/torch.nn.functional.scaled_dot_product_attention.html"><code>F.scaled_dot_product_attention</code></a> (PyTorch docs), <a href="https://github.com/Dao-AILab/flash-attention"><code>flash-attention</code></a> (Dao-AILab).</td></tr>
-</table>
-<p>Use the table as a routing check: dtype, device, head size, and mask shape decide whether the flash backend can run.</p>
+<p>FlashAttention runs inside every attention call PyTorch routes to it, in training and in full-prompt passes, and for the backward pass it keeps one number per row, the logsumexp, so that memory grows in a straight line with sequence length instead of with its square. PyTorch picks the backend itself among FlashAttention-2, memory-efficient attention, and a plain math path, and on NVIDIA GPUs the FlashAttention-2 kernels take the 16-bit formats fp16 and bf16. The block size is the kernel's own choice: bigger blocks run faster until they stop fitting on chip.</p>
 <hr/>

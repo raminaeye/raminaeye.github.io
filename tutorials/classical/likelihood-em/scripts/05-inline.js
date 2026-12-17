@@ -61,14 +61,17 @@
     document.getElementById('emWalkPrev').disabled = S === 0;
     document.getElementById('emWalkStep').disabled = S === MAX;
   }
-  function stop(){ var was = playing; if (timer) { clearInterval(timer); timer = null; } playing = false; document.getElementById('emWalkPlay').textContent = 'Play'; if (was) draw(); }
+  function stop(){ var was = playing; if (timer) { clearInterval(timer); timer = null; } playing = false; document.getElementById('emWalkPlay').textContent = 'Play'; var out = document.getElementById('emWalkOut'); if (out) out.setAttribute('aria-live', 'polite'); if (was) draw(); }
   document.getElementById('emWalkStep').addEventListener('click', function(){ stop(); if (S < MAX) { S++; draw(); } });
   document.getElementById('emWalkPrev').addEventListener('click', function(){ stop(); if (S > 0) { S--; draw(); } });
   document.getElementById('emWalkReset').addEventListener('click', function(){ stop(); S = 0; draw(); });
   document.getElementById('emWalkPlay').addEventListener('click', function(){
     if (timer) { stop(); return; }
     if (S >= MAX) S = 0;
-    playing = true; this.textContent = 'Pause'; draw();
+    playing = true; this.textContent = 'Pause';
+    /* Keep the live region quiet during Play, as on em-algorithm; stop() restores polite and announces the resting state. */
+    var out = document.getElementById('emWalkOut'); if (out) out.setAttribute('aria-live', 'off');
+    draw();
     timer = setInterval(function(){ if (S >= MAX) { stop(); return; } S++; draw(); if (S >= MAX) stop(); }, 3000);
   });
   draw();

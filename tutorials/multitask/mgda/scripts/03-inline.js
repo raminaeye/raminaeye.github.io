@@ -1,370 +1,261 @@
 
-  /* ============ MGDA loop walkthrough: one panel, five steps ============ */
-  (function () {
-    var svg = document.getElementById('msSvg');
-    var dots = document.querySelectorAll('#mgdaStep .ms-dot');
-    var prevBtn = document.getElementById('msPrev');
-    var nextBtn = document.getElementById('msNext');
-    var outcome = document.getElementById('msOutcome');
-    var lenBar = document.getElementById('msLen');
-    var lenFill = document.getElementById('msLenFill');
-    var CX = 170, CY = 150, SCALE = 62;
-    /* Phone view (round 13): the gradients span about three units sideways and
-       the upper part of the desktop frame stays empty, so on narrow screens
-       the frame is cropped to the drawn content and the scale goes up, which
-       makes the short gold blend and the step arrow readable. Every training
-       step keeps the same relative zoom, so the step tags stay true. */
-    var PHONE_MQ = window.matchMedia ? window.matchMedia('(max-width: 480px)') : null;
-    var VB = { x0: 60, y0: 20, x1: 340, y1: 200, ym: 200 }, BW = 2.5, SW = 2, PHONE = false;
-    function setLayout() {
-      if (PHONE_MQ && PHONE_MQ.matches) {
-        CX = 148; CY = 150; SCALE = 80; VB = { x0: 32, y0: 46, x1: 344, y1: 426, ym: 206 }; BW = 3.4; SW = 2.6; PHONE = true;
-      } else {
-        CX = 170; CY = 150; SCALE = 62; VB = { x0: 60, y0: 20, x1: 340, y1: 200, ym: 200 }; BW = 2.5; SW = 2; PHONE = false;
-      }
-      svg.setAttribute('viewBox', VB.x0 + ' ' + VB.y0 + ' ' + (VB.x1 - VB.x0) + ' ' + (VB.y1 - VB.y0));
-    }
-    var PURPLE = '#8e44ad', GREEN = '#196f3d', GOLD = '#7d6608', GRAY = '#5d6d7e', SLATE = '#2c3e50';
+  /* Blend tool ported from multitask-intro.html; REST/END descs rewritten to outcome language. */
+    (function () {
+        var g1 = { x: 2, y: 0 }, g2 = { x: -1, y: 0.5 };
+        /* Hand-verified min-norm weight: <g2,g2-g1>/||g1-g2||^2 = 3.25/9.25 */
+        var WSTAR = (function () {
+            var num = g2.x * (g2.x - g1.x) + g2.y * (g2.y - g1.y);
+            var dx = g1.x - g2.x, dy = g1.y - g2.y;
+            var w = num / (dx * dx + dy * dy);
+            return Math.min(1, Math.max(0, w));
+        })();
+        var SCALE = 62, CX = 170, CY = 150;
+        var slider = document.getElementById('pbSlider');
+        var normEl = document.getElementById('pbNorm');
+        /* Display form of a formatted score: true minus sign, and no negative zero. */
+        function mzM(s) { return /^-0(\.0+)?$/.test(s) ? s.slice(1) : s.replace('-', '\u2212'); }
+        var blendLine = document.getElementById('pbBlendLine');
+        var blendLabel = document.getElementById('pbBlendLabel');
+        var mgdaRing = document.getElementById('pbMgdaRing');
+        var stageTitle = document.getElementById('pbStageTitle');
+        var stageDesc = document.createElement('p'); /* detached: stage text is one line now */
+        var playBtn = document.getElementById('pbPlay');
+        var resetBtn = document.getElementById('pbReset');
+        var diamond = document.getElementById('pbDiamond');
+        var tickwrap = document.getElementById('pbTickwrap');
+        var legendStar = document.getElementById('pbLegendStar');
+        var rightMark = document.getElementById('pbRight');
+        var readouts = document.querySelector('#paretoDemo .pb-readouts');
+        var RM = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+        /* The min-norm point (diamond on the line, tick under the slider) is
+           marked at every slider position, at rest too, so the reader can
+           see where the blend is heading. */
+        var found = false;
+        var curW = 0;
 
-    /* Shared walkthrough equation-card sync (verbatim, all pages). */
-        function syncEq(cardId, lines, terms){
-          var card = document.getElementById(cardId);
-          if(!card) return;
-          lines = lines || []; terms = terms || [];
-          var stepped = lines.length > 0;
-          card.classList.toggle('eq-stepped', stepped);
-          var ls = card.querySelectorAll('.eq-line');
-          for(var i = 0; i < ls.length; i++)
-            ls[i].classList.toggle('eq-active', !stepped || lines.indexOf(i) >= 0);
-          var ws = card.querySelectorAll('.eq-why');
-          for(var i = 0; i < ws.length; i++){
-            var ln = parseInt(ws[i].getAttribute('data-eqline'), 10);
-            ws[i].classList.toggle('eq-active', stepped && lines.indexOf(ln) >= 0);
-          }
-          var items = card.querySelectorAll('.eq-item');
-          for(var i = 0; i < items.length; i++){
-            var show = !stepped;
-            if(stepped){
-              var dt = items[i].getAttribute('data-terms');
-              var dl = items[i].getAttribute('data-lines');
-              if(dt){
-                var itemTerms = dt.split(',');
-                show = terms.some(function(t){ return itemTerms.indexOf(t) >= 0; });
-              } else if(dl){
-                var itemLines = dl.split(',').map(function(x){ return parseInt(x, 10); });
-                show = lines.some(function(l){ return itemLines.indexOf(l) >= 0; });
-              } else { show = true; }
+        function render(w, readW) {
+            var bx = w * g1.x + (1 - w) * g2.x;
+            var by = w * g1.y + (1 - w) * g2.y;
+            var px = CX + bx * SCALE, py = CY - by * SCALE;
+            /* Near w = 0 or 1 the blend's tip reaches g2's or g1's tip. The
+               gold arrow is then drawn just short of that head, along its own
+               line, so both arrowheads stay in view. */
+            [g1, g2].forEach(function (g) {
+                var vx = g.x * SCALE, vy = -g.y * SCALE, L = Math.hypot(px - CX, py - CY);
+                if (L < 1 || Math.hypot(px - CX - vx, py - CY - vy) >= 22) return;
+                var ux = (px - CX) / L, uy = (py - CY) / L, along = ux * vx + uy * vy;
+                var perp = vx * vx + vy * vy - along * along;
+                var r = Math.max(0, Math.min(L, along - Math.sqrt(Math.max(0, 22 * 22 - perp))));
+                px = CX + ux * r; py = CY + uy * r;
+            });
+            blendLine.setAttribute('x2', px.toFixed(1));
+            blendLine.setAttribute('y2', py.toFixed(1));
+            /* The "blend" label rides the tip in every frame, offset
+               perpendicular to the dashed line so it never sits on the line
+               or the arrows. */
+            blendLabel.setAttribute('x', (px + 9.9).toFixed(1));
+            blendLabel.setAttribute('y', (py - 18.5).toFixed(1));
+            var norm = Math.sqrt(bx * bx + by * by);
+            if (document.activeElement !== slider) { slider.value = w.toFixed(3); }
+            /* Readouts always describe the drawn blend. During Play the
+               moving stages grey them (pure visual steps); the held stages
+               carry the text the reader needs (P33). */
+            readouts.classList.toggle('pb-moving', !!readW);
+            {
+                normEl.textContent = norm.toFixed(2);
             }
-            items[i].classList.toggle('eq-active', show);
-          }
-          var ts = card.querySelectorAll('.eqt');
-          for(var j = 0; j < ts.length; j++)
-            ts[j].classList.toggle('eqt-active',
-              terms.indexOf(ts[j].getAttribute('data-k')) >= 0);
+            /* The ring and the Stage 2 text belong to the min-norm point itself,
+               where both scores are equal; the diamond, tick and legend entry
+               appear only once the blend has reached that point. */
+            curW = w;
+            var near = Math.abs(w - WSTAR) < 1e-9;
+            blendLabel.innerHTML = near ? '<tspan class="mvar">d</tspan>*' : '<tspan class="mvar">d</tspan>';
+            /* The fixed "all blends" tag steps aside (fades out) only while
+               the riding label passes over it; the gold tip then sits on the
+               line itself. */
+            var ab = document.getElementById('pbAllBlends');
+            if (ab) {
+                /* Two spots along the dashed line, right end and left end; the
+                   tag takes the first one the riding label does not cover. */
+                var spots = [[268, 138], [148, 119.5]], placedAt = -1;
+                for (var si = 0; si < spots.length && placedAt < 0; si++) {
+                    ab.setAttribute('x', spots[si][0]); ab.setAttribute('y', spots[si][1]);
+                    ab.setAttribute('transform', 'rotate(9.5 ' + spots[si][0] + ' ' + spots[si][1] + ')');
+                    var q = blendLabel.getBoundingClientRect(), z = ab.getBoundingClientRect();
+                    var hit = q.width > 0 && !(q.right < z.left - 3 || q.left > z.right + 3 || q.bottom < z.top - 3 || q.top > z.bottom + 3);
+                    if (!hit) { placedAt = si; }
+                }
+                ab.style.opacity = placedAt < 0 ? '0' : '1';
+            }
+            mgdaRing.style.display = 'none';
+            rightMark.style.display = near ? '' : 'none';
+            found = true; /* the MGDA pick is marked at every slider position */
+            diamond.style.display = (found && !near) ? '' : 'none';
+            tickwrap.style.visibility = found ? 'visible' : 'hidden';
+            legendStar.style.visibility = found ? 'visible' : 'hidden';
         }
-    /* Step map: S1 gradients on the min-norm line; S2-S4 min-norm line; S5 step-near-zero line. */
-    var EQMAP = [
-      { lines: [0],   terms: ['gi'] },
-      { lines: [0],   terms: ['w', 'blend'] },
-      { lines: [0],   terms: ['w', 'blend'] },
-      { lines: [0],   terms: ['w', 'blend'] },
-      { lines: [1],   terms: ['ds'] }
-    ];
-    /* Diagram groups highlighted per step. S5 keeps the blend visible too:
-       the stop ring marks the blend shrinking to zero. */
-    var DKEYS = [['grads'], ['blend'], ['blend'], ['blend'], ['blend', 'stop']];
 
-    function minNorm(g1, g2) {
-      var num = g2[0] * (g2[0] - g1[0]) + g2[1] * (g2[1] - g1[1]);
-      var dx = g1[0] - g2[0], dy = g1[1] - g2[1];
-      var w = num / (dx * dx + dy * dy);
-      w = Math.min(1, Math.max(0, w));
-      return [w * g1[0] + (1 - w) * g2[0], w * g1[1] + (1 - w) * g2[1]];
-    }
-    /* ZOOM magnifies the later training steps, whose gradients are too short to see at
-       step-1 scale. The step tag says how much each panel is zoomed. */
-    var ZOOM = 1;
-    function px(x) { return (CX + x * SCALE * ZOOM).toFixed(1); }
-    function py(y) { return (CY - y * SCALE * ZOOM).toFixed(1); }
-    function arrow(x1, y1, x2, y2, color, width, marker) {
-      return '<line x1="' + px(x1) + '" y1="' + py(y1) + '" x2="' + px(x2) + '" y2="' + py(y2) +
-        '" stroke="' + color + '" stroke-width="' + width + '" marker-end="url(#' + marker + ')"/>';
-    }
+        var ZERO_TITLE = '<var>d</var> is all <var>g<sub>2</sub></var>, so task 1\'s loss rises';
+        var REST_DESC = '';
+        var STAGES = [
+            { dur: 2200, from: 0, to: 0,
+              title: ZERO_TITLE,
+              desc: '' },
+            { dur: 2600, from: 0, to: WSTAR,
+              title: '<var>d</var> gets shorter',
+              desc: '' },
+            { dur: 2600, from: WSTAR, to: WSTAR,
+              title: '<var>d*</var> has equal dot products',
+              desc: '' },
+            { dur: 2600, from: WSTAR, to: 1,
+              title: '<var>d</var> gets longer',
+              desc: '' }
+        ];
+        var HOLD_IDX = 2;
+        /* Slider and Pause narrate where d is, not which way it moves: a drag
+           can go either way, so "gets shorter" could be false (recheck-2 M1). */
+        var LEFT_TITLE = '<var>d</var> leans toward <var>g<sub>2</sub></var>';
+        var RIGHT_TITLE = '<var>d</var> leans toward <var>g<sub>1</sub></var>';
+        var END_TITLE = '<var>d</var> is all <var>g<sub>1</sub></var>, so task 2\'s loss rises';
+        var REST_TITLE = STAGES[HOLD_IDX].title;
+        var END_DESC = '';
+        var totalDur = STAGES.reduce(function (a, s) { return a + s.dur; }, 0);
 
-    var TSTEPS = [
-      { g1: [2, 0],       g2: [-1, 0.5],    tag: 'training step 1', zoom: 1 },
-      { g1: [1.2, 0.1],   g2: [-0.9, 0.45], tag: 'training step 2', zoom: 1 },
-      { g1: [0.5, 0.05],  g2: [-0.35, 0.4], tag: 'training step 3, zoomed in', zoom: 2 },
-      { g1: [0.14, 0.02], g2: [-0.13, 0.05], tag: 'training step 4, zoomed in', zoom: 8 }
-    ];
-
-    var STEPS = [
-      { k: 0, blend: false,
-        outcome: 'At step 1 each task has a gradient.' },
-      { k: 0, blend: true, step: true,
-        outcome: 'A step against <var>d*</var> cuts both losses.' },
-      { k: 1, blend: true, step: true,
-        outcome: 'New gradients at step 2, new weights.' },
-      { k: 2, blend: true, step: true,
-        outcome: 'At step 3 the gradients and <var>d*</var> shrink.' },
-      { k: 3, blend: true, stop: true,
-        outcome: 'By step 4 <var>d*</var> is about a tenth as long.' }
-    ];
-
-    /* Phone close-up (round 15). The panel above must fit three units
-       sideways, so on a phone the shortest blend and the step come out
-       short. This box redraws the middle of the same panel at a larger
-       scale, with the same dimming, so what MGDA picks reads clearly. */
-    var INSET = { x: 44, y: 216, w: 288, h: 204, cx: 176, cy: 318, k: 2 };
-    function closeUp(st, r, b) {
-      var sCX = CX, sCY = CY, sZ = ZOOM, o = '';
-      var box = ' x="' + INSET.x + '" y="' + INSET.y + '" width="' + INSET.w + '" height="' + INSET.h + '" rx="8"';
-      o += '<clipPath id="msClip"><rect' + box + '/></clipPath>';
-      o += '<rect' + box + ' fill="#fbfcfd" stroke="#cfd8dc" stroke-width="1"/>';
-      CX = INSET.cx; CY = INSET.cy; ZOOM = sZ * INSET.k;
-      o += '<g clip-path="url(#msClip)">';
-      o += '<line x1="' + INSET.x + '" y1="' + CY + '" x2="' + (INSET.x + INSET.w) + '" y2="' + CY + '" stroke="#dfe6ea" stroke-width="1"/>';
-      /* The vertical guide stops above the caption band, so it never runs
-         through the caption in the bottom corner (round 22). */
-      o += '<line x1="' + CX + '" y1="' + INSET.y + '" x2="' + CX + '" y2="' + (INSET.y + INSET.h - 26) + '" stroke="#dfe6ea" stroke-width="1"/>';
-      o += '<g data-eqk="grads">';
-      o += arrow(0, 0, r.g1[0], r.g1[1], PURPLE, 2.5, 'msArrP');
-      o += arrow(0, 0, r.g2[0], r.g2[1], GREEN, 2.5, 'msArrG');
-      o += '<circle cx="' + CX + '" cy="' + CY + '" r="3" fill="' + GRAY + '"/>';
-      o += '</g>';
-      if (st.step) {
-        var sx = parseFloat(px(-b[0])), sy = parseFloat(py(-b[1]));
-        o += '<g data-eqk="blend"><line x1="' + CX + '" y1="' + CY + '" x2="' + sx.toFixed(1) + '" y2="' + sy.toFixed(1) +
-          '" stroke="' + SLATE + '" stroke-width="' + SW + '" stroke-dasharray="4 3" marker-end="url(#msArrS)"/>' +
-          '<text x="' + (sx - 9).toFixed(1) + '" y="' + (sy + 4).toFixed(1) + '" font-size="12" fill="' + SLATE +
-          '" font-weight="700" text-anchor="end" stroke="#fff" stroke-width="3" paint-order="stroke">step</text></g>';
-      }
-      if (st.blend) {
-        var dmx = px(b[0]), dmy = py(b[1]);
-        o += '<g data-eqk="blend">';
-        o += '<line x1="' + px(r.g1[0]) + '" y1="' + py(r.g1[1]) + '" x2="' + px(r.g2[0]) + '" y2="' + py(r.g2[1]) +
-          '" stroke="' + GOLD + '" stroke-width="1.5" stroke-dasharray="5 5" opacity="0.6"/>';
-        o += '<path d="M' + dmx + ',' + (parseFloat(dmy) - 5) + ' L' + (parseFloat(dmx) + 5) + ',' + dmy +
-          ' L' + dmx + ',' + (parseFloat(dmy) + 5) + ' L' + (parseFloat(dmx) - 5) + ',' + dmy +
-          ' Z" fill="#fff" stroke="' + GOLD + '" stroke-width="2"/>';
-        if (st.stop) {
-          o += '<line x1="' + CX + '" y1="' + CY + '" x2="' + dmx + '" y2="' + dmy + '" stroke="' + GOLD + '" stroke-width="' + BW + '"/>';
-        } else {
-          o += arrow(0, 0, b[0], b[1], GOLD, BW, 'msArrB');
+        /* Manual drags narrate too: pick the text from the w position so it
+           never goes stale (it used to say "Start here (w = 0)" with the
+           arrow sitting at full g1). */
+        function narrateFor(w) {
+            if (w <= 0) { stageTitle.innerHTML = ZERO_TITLE; stageDesc.innerHTML = REST_DESC; }
+            else if (w >= 1) { stageTitle.innerHTML = END_TITLE; stageDesc.innerHTML = END_DESC; }
+            else if (Math.abs(w - WSTAR) < 1e-9) { stageTitle.innerHTML = STAGES[2].title; stageDesc.innerHTML = STAGES[2].desc; }
+            else if (w < WSTAR) { stageTitle.innerHTML = LEFT_TITLE; stageDesc.innerHTML = STAGES[1].desc; }
+            else { stageTitle.innerHTML = RIGHT_TITLE; stageDesc.innerHTML = STAGES[3].desc; }
         }
-        /* Keep the label off the dashed line of blends: it sits above the
-           diamond when that line falls to the right (but never above the
-           close-up's top edge), below when it rises. */
-        var lslope = (parseFloat(py(r.g2[1])) - parseFloat(py(r.g1[1]))) / (parseFloat(px(r.g2[0])) - parseFloat(px(r.g1[0])));
-        var ly = lslope >= 0 ? Math.max(parseFloat(dmy) - 6, INSET.y + 14) : parseFloat(dmy) + 16;
-        o += '<text x="' + (parseFloat(dmx) + (st.stop ? 22 : 11)).toFixed(1) + '" y="' + ly.toFixed(1) +
-          '" font-size="12" fill="' + GOLD + '" font-weight="700" text-anchor="start" stroke="#fff" stroke-width="3" paint-order="stroke">' + (st.stop ? 'nearly zero' : '<tspan class="mvar">d</tspan>*') + '</text>';
-        o += '</g>';
-        if (st.stop) {
-          o += '<g data-eqk="stop"><circle cx="' + dmx + '" cy="' + dmy + '" r="16" fill="none" stroke="' + GOLD + '" stroke-width="2.5" opacity="0.9"/></g>';
-        }
-      }
-      o += '</g>';
-      o += '<text x="' + (INSET.x + INSET.w - 10) + '" y="' + (INSET.y + INSET.h - 10) + '" font-size="12" fill="' + GRAY +
-        '" font-weight="700" text-anchor="end">inset, close-up</text>';
-      CX = sCX; CY = sCY; ZOOM = sZ;
-      return o;
-    }
 
-    /* Names the dashed line of allowed blends on the figure itself. The label
-       rides the line, rotated with it; placeAllBlends() then tries spots
-       along both halves of the line, on both sides, and keeps the first one
-       clear of every other label, arrow and ring. */
-    function allBlendsLabel(r, b) {
-      return '<text class="ms-allb" data-ax="' + px(r.g1[0]) + '" data-ay="' + py(r.g1[1]) + '" data-bx="' + px(r.g2[0]) +
-        '" data-by="' + py(r.g2[1]) + '" data-dx="' + px(b[0]) + '" data-dy="' + py(b[1]) + '" font-size="12" fill="' + GOLD +
-        '" font-weight="600" text-anchor="middle" dominant-baseline="middle" stroke="#fff" stroke-width="3" paint-order="stroke">convex hull</text>';
-    }
-    function placeAllBlends(root) {
-      var t = root.querySelector('.ms-allb');
-      if (!t) return;
-      var A = [+t.getAttribute('data-ax'), +t.getAttribute('data-ay')], B = [+t.getAttribute('data-bx'), +t.getAttribute('data-by')];
-      var D = [+t.getAttribute('data-dx'), +t.getAttribute('data-dy')];
-      var ang = Math.atan2(A[1] - B[1], A[0] - B[0]);
-      if (ang > Math.PI / 2) ang -= Math.PI; if (ang < -Math.PI / 2) ang += Math.PI;
-      var nx = -Math.sin(ang), ny = Math.cos(ang);
-      t.setAttribute('x', 0); t.setAttribute('y', 0); t.removeAttribute('transform');
-      var bb = t.getBBox(), hw = bb.width / 2 + 3, hh = bb.height / 2 + 1;
-      var pts = [];
-      root.querySelectorAll('line').forEach(function (ln) {
-        var x1 = +ln.getAttribute('x1'), y1 = +ln.getAttribute('y1'), x2 = +ln.getAttribute('x2'), y2 = +ln.getAttribute('y2');
-        if (ln.getAttribute('stroke') === '#dfe6ea') return;
-        var n = Math.max(2, Math.ceil(Math.hypot(x2 - x1, y2 - y1) / 2));
-        for (var k = 0; k <= n; k++) pts.push([x1 + (x2 - x1) * k / n, y1 + (y2 - y1) * k / n]);
-      });
-      root.querySelectorAll('circle').forEach(function (c) {
-        var cx = +c.getAttribute('cx'), cy = +c.getAttribute('cy'), rr = +c.getAttribute('r');
-        for (var k = 0; k < 24; k++) pts.push([cx + rr * Math.cos(k * Math.PI / 12), cy + rr * Math.sin(k * Math.PI / 12)]);
-      });
-      for (var dk = 0; dk < 16; dk++) pts.push([D[0] + 7 * Math.cos(dk * Math.PI / 8), D[1] + 7 * Math.sin(dk * Math.PI / 8)]);
-      pts.push(D);
-      /* Other labels are sampled as filled grids and weigh far more than a
-         line, so the tag crosses an arrow before it covers a label (recheck-2 M2). */
-      var tpts = [];
-      root.querySelectorAll('text').forEach(function (o) {
-        if (o === t) return;
-        var q = o.getBBox();
-        for (var i = 0; i <= 8; i++) for (var j = 0; j <= 4; j++) tpts.push([q.x - 2 + (q.width + 4) * i / 8, q.y - 1 + (q.height + 2) * j / 4]);
-      });
-      var vb = root.viewBox.baseVal;
-      var sides = [A, B].sort(function (u, v) { return Math.hypot(v[0] - D[0], v[1] - D[1]) - Math.hypot(u[0] - D[0], u[1] - D[1]); });
-      var best = null, bestHits = 1e9;
-      sides.forEach(function (E) {
-        [0.5, 0.6, 0.4, 0.7, 0.3, 0.8, 0.9, 0.2].forEach(function (f) {
-          [10, -10, 13, -13, 16, -16, 20, -20].forEach(function (off) {
-            var cx = D[0] + f * (E[0] - D[0]) + nx * off, cy = D[1] + f * (E[1] - D[1]) + ny * off;
-            var hits = 0, ca = Math.cos(-ang), sa = Math.sin(-ang);
-            pts.forEach(function (p) {
-              var dx = p[0] - cx, dy = p[1] - cy, lx = dx * ca - dy * sa, ly = dx * sa + dy * ca;
-              if (Math.abs(lx) < hw && Math.abs(ly) < hh) hits++;
-            });
-            tpts.forEach(function (p) {
-              var dx = p[0] - cx, dy = p[1] - cy, lx = dx * ca - dy * sa, ly = dx * sa + dy * ca;
-              if (Math.abs(lx) < hw && Math.abs(ly) < hh) hits += 40;
-            });
-            if (cx - hw < vb.x || cx + hw > vb.x + vb.width || cy - hh < vb.y || cy + hh > vb.y + vb.height) hits += 50;
-            if (hits < bestHits) { bestHits = hits; best = [cx, cy]; }
-          });
+        var rafId = null, playStart = 0, playing = false;
+        /* pausedEl holds the elapsed time of a paused run (null when there is
+           nothing to resume); lastEl is the elapsed time of the last frame. */
+        var pausedEl = null, lastEl = 0;
+
+        function stopPlay() {
+            if (rafId) { cancelAnimationFrame(rafId); }
+            rafId = null;
+            playing = false;
+            playBtn.textContent = 'Play';
+            playBtn.classList.remove('playing');
+        }
+
+        /* Pause holds the frame on the slider's own 0.01 grid, so the slider,
+           the readouts and the stage text all describe the same blend. */
+        function pausePlay() {
+            stopPlay();
+            pausedEl = lastEl;
+            var w = Math.round(curW * 100) / 100;
+            if (Math.abs(w - WSTAR) < 0.005) { w = WSTAR; }
+            narrateFor(w);
+            render(w);
+        }
+
+        function tick(ts) {
+            if (!playStart) { playStart = ts - (pausedEl || 0); pausedEl = null; }
+            var el = ts - playStart;
+            lastEl = el;
+            var acc = 0, si = STAGES.length - 1;
+            for (var i = 0; i < STAGES.length; i++) {
+                if (el < acc + STAGES[i].dur) { si = i; break; }
+                acc += STAGES[i].dur;
+            }
+            var st = STAGES[si];
+            var p = Math.min(1, Math.max(0, (el - acc) / st.dur));
+            var w = st.from + (st.to - st.from) * p;
+            /* Every frame sits on the 0.01 grid the header prints, so the
+               length and both scores are computed from the shown w1. Near the
+               min-norm point the frame snaps to it, as Pause does. */
+            if (st.from !== st.to) {
+                w = Math.round(w * 100) / 100;
+                /* Moving stages never land on the min-norm point itself, so the
+                   gold "shortest blend" tag appears with its own stage text. */
+                if (Math.abs(w - WSTAR) < 0.005) { w = WSTAR + (si === 1 ? -0.01 : 0.01); w = Math.round(w * 100) / 100; }
+            }
+            stageTitle.innerHTML = st.title;
+            stageDesc.innerHTML = st.desc;
+            render(w, st.from !== st.to);
+            if (el < totalDur) {
+                rafId = requestAnimationFrame(tick);
+            } else {
+                stopPlay();
+                stageTitle.innerHTML = END_TITLE;
+                stageDesc.innerHTML = END_DESC;
+                render(1);
+            }
+        }
+
+        playBtn.addEventListener('click', function () {
+            if (playing) { pausePlay(); return; }
+            /* Reduced motion: no sweep, jump to the end state at once. */
+            if (RM && RM.matches) {
+                pausedEl = null;
+                stageTitle.innerHTML = END_TITLE;
+                stageDesc.innerHTML = END_DESC;
+                render(1);
+                return;
+            }
+            playing = true;
+            playStart = 0;
+            if (pausedEl === null) {
+                /* A fresh run starts at stage 1 with its first frame drawn at
+                   once; the min-norm marker is found again by the sweep. */
+                found = false;
+                lastEl = 0;
+                stageTitle.innerHTML = STAGES[0].title;
+                stageDesc.innerHTML = STAGES[0].desc;
+                render(0);
+            }
+            playBtn.textContent = 'Pause';
+            playBtn.classList.add('playing');
+            rafId = requestAnimationFrame(tick);
         });
-      });
-      t.setAttribute('x', best[0].toFixed(1)); t.setAttribute('y', best[1].toFixed(1));
-      t.setAttribute('transform', 'rotate(' + (ang * 180 / Math.PI).toFixed(1) + ' ' + best[0].toFixed(1) + ' ' + best[1].toFixed(1) + ')');
-    }
 
-    function render(s) {
-      var st = STEPS[s], r = TSTEPS[st.k];
-      setLayout();
-      ZOOM = r.zoom;
-      var b = minNorm(r.g1, r.g2);
-      var h = '', ghostLabel = '';
-      h += '<defs>'
-        + '<marker id="msArrP" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="' + PURPLE + '"/></marker>'
-        + '<marker id="msArrG" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="' + GREEN + '"/></marker>'
-        + '<marker id="msArrA" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="' + GOLD + '"/></marker>'
-        + '<marker id="msArrB" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="' + GOLD + '"/></marker>'
-        + '<marker id="msArrS" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="' + SLATE + '"/></marker>'
-        + '</defs>';
-      h += '<line x1="' + VB.x0 + '" y1="' + CY + '" x2="' + VB.x1 + '" y2="' + CY + '" stroke="#dfe6ea" stroke-width="1"/>';
-      h += '<line x1="' + CX + '" y1="' + VB.y0 + '" x2="' + CX + '" y2="' + VB.ym + '" stroke="#dfe6ea" stroke-width="1"/>';
-      if (r.tag) {
-        h += '<text x="' + (VB.x1 - 20) + '" y="' + (VB.y0 + 20) + '" font-size="12" fill="' + GRAY + '" font-weight="700" text-anchor="end">' + r.tag + '</text>';
-      }
-      h += '<g data-eqk="grads">';
-      h += arrow(0, 0, r.g1[0], r.g1[1], PURPLE, 2.5, 'msArrP');
-      h += arrow(0, 0, r.g2[0], r.g2[1], GREEN, 2.5, 'msArrG');
-      h += '<circle cx="' + CX + '" cy="' + CY + '" r="3" fill="' + GRAY + '"/>';
-      h += '</g>';
-      /* Labels ride the arrow tips; tiny arrows get pushed further out so the
-         two labels never collide at the origin (step 5). */
-      function gLabel(g, name, color, anchor) {
-        var tipX = parseFloat(px(g[0])), tipY = parseFloat(py(g[1]));
-        var alen = Math.sqrt(g[0] * g[0] + g[1] * g[1]) * SCALE * ZOOM || 1e-9;
-        var push = Math.max(14, 34 - alen);
-        var lx = tipX + (g[0] * SCALE * ZOOM / alen) * push;
-        var ly = tipY - (g[1] * SCALE * ZOOM / alen) * push - 4;
-        /* Keep the label and its subscript clear of the x-axis line (round 10). */
-        if (ly > CY - 12 && ly < CY + 18) ly = CY - 12;
-        return '<text x="' + lx.toFixed(1) + '" y="' + ly.toFixed(1) + '" font-size="12" fill="' + color +
-          '" font-weight="700" text-anchor="' + anchor + '">' + name + '</text>';
-      }
-      h += gLabel(r.g1, '<tspan class="mvar">g</tspan><tspan baseline-shift="sub" font-size="12">1</tspan>', PURPLE, 'start');
-      h += gLabel(r.g2, '<tspan class="mvar">g</tspan><tspan baseline-shift="sub" font-size="12">2</tspan>', GREEN, 'end');
-      /* The labels stay outside the dimmed group, so they read at full
-         strength in every view; only the arrows dim. */
-      if (st.step) {
-        /* The step goes against the shortest blend: draw -b, dashed and dark,
-           labelled just past its tip. */
-        var sx = parseFloat(px(-b[0])), sy = parseFloat(py(-b[1]));
-        ghostLabel = '<g data-eqk="blend"><line x1="' + CX + '" y1="' + CY + '" x2="' + sx.toFixed(1) + '" y2="' + sy.toFixed(1) +
-          '" stroke="' + SLATE + '" stroke-width="' + SW + '" stroke-dasharray="4 3" marker-end="url(#msArrS)"/>' +
-          /* The label sits on the side of the tip away from the vertical
-             axis line, so it never crosses it (round 10). */
-          '<text x="' + (sx < CX ? sx - 9 : sx + 9).toFixed(1) + '" y="' + (sy + 4).toFixed(1) + '" font-size="12" fill="' + SLATE +
-          '" font-weight="700" text-anchor="' + (sx < CX ? 'end' : 'start') + '" stroke="#fff" stroke-width="3" paint-order="stroke">step</text></g>';
-      }
-      if (st.blend) {
-        h += '<g data-eqk="blend">';
-        h += '<line x1="' + px(r.g1[0]) + '" y1="' + py(r.g1[1]) + '" x2="' + px(r.g2[0]) + '" y2="' + py(r.g2[1]) +
-          '" stroke="' + GOLD + '" stroke-width="1.5" stroke-dasharray="5 5" opacity="0.6"/>';
-        var dmx = px(b[0]), dmy = py(b[1]);
-        h += '<path d="M' + dmx + ',' + (parseFloat(dmy) - 5) + ' L' + (parseFloat(dmx) + 5) + ',' + dmy +
-          ' L' + dmx + ',' + (parseFloat(dmy) + 5) + ' L' + (parseFloat(dmx) - 5) + ',' + dmy +
-          ' Z" fill="#fff" stroke="' + GOLD + '" stroke-width="2"/>';
-        /* The shortest blend is short, so it gets a small head; at the stop
-           round it is drawn as a bare stub so the ring and diamond stay clear. */
-        if (st.stop) {
-          h += '<line x1="' + CX + '" y1="' + CY + '" x2="' + dmx + '" y2="' + dmy + '" stroke="' + GOLD + '" stroke-width="' + BW + '"/>';
-        } else {
-          h += arrow(0, 0, b[0], b[1], GOLD, BW, 'msArrB');
-        }
-        h += allBlendsLabel(r, b);
-        /* Name the orange arrow on the main panel too; on a phone the
-           close-up below carries this label. */
-        if (!PHONE && !st.stop) {
-          var mslope = (parseFloat(py(r.g2[1])) - parseFloat(py(r.g1[1]))) / (parseFloat(px(r.g2[0])) - parseFloat(px(r.g1[0])));
-          var mly = mslope >= 0 ? parseFloat(dmy) - 6 : parseFloat(dmy) + 16;
-          h += '<text x="' + (parseFloat(dmx) + 11).toFixed(1) + '" y="' + mly.toFixed(1) +
-            '" font-size="12" fill="' + GOLD + '" font-weight="700" text-anchor="start" stroke="#fff" stroke-width="3" paint-order="stroke"><tspan class="mvar">d</tspan>*</text>';
-        }
-        h += '</g>';
-        if (st.stop) {
-          h += '<g data-eqk="stop">';
-          h += '<circle cx="' + dmx + '" cy="' + dmy + '" r="16" fill="none" stroke="' + GOLD + '" stroke-width="2.5" opacity="0.9"/>';
-          /* Below the x-axis and right of the vertical axis line, clear of
-             both lines and of the ring (round 10). */
-          h += '<text x="' + (CX + 8) + '" y="' + Math.max(parseFloat(dmy) + 32, CY + 20).toFixed(1) + '" font-size="12" fill="' + GOLD + '" font-weight="700" text-anchor="start" stroke="#fff" stroke-width="3" paint-order="stroke">nearly zero</text>';
-          h += '</g>';
-        }
-      }
-      if (PHONE) {
-        /* On a phone the close-up below carries the step label. At step 1 it
-           shows only the two gradients, so its frame is never an empty band. */
-        ghostLabel = ghostLabel.replace(/<text[^>]*>step<\/text>/, '');
-        h += closeUp(st, r, b);
-      }
-      h += ghostLabel;
-      svg.innerHTML = h;
-      placeAllBlends(svg);
-      outcome.innerHTML = st.outcome;
-      for (var i = 0; i < dots.length; i++) {
-        if (i === s) { dots[i].classList.add('active'); }
-        else { dots[i].classList.remove('active'); }
-      }
-      prevBtn.disabled = (s === 0);
-      nextBtn.disabled = (s === STEPS.length - 1);
-      /* Equation-diagram sync: dim non-active groups for this step. */
-      var dkeys = DKEYS[s];
-      var keyed = svg.querySelectorAll('[data-eqk]');
-      for (var qi = 0; qi < keyed.length; qi++) {
-        keyed[qi].classList.toggle('eq-dim',
-          dkeys.indexOf(keyed[qi].getAttribute('data-eqk')) < 0);
-      }
-      syncEq('mgdaStepEq', EQMAP[s].lines, EQMAP[s].terms);
-      /* One scale for every view: the bar is d*'s length as a share of
-         training step 1's, so the shrinking shows whatever the zoom. */
-      var b0 = minNorm(TSTEPS[0].g1, TSTEPS[0].g2);
-      var frac = Math.hypot(b[0], b[1]) / Math.hypot(b0[0], b0[1]);
-      lenFill.style.width = (Math.min(1, frac) * 100).toFixed(1) + '%';
-      lenBar.classList.toggle('eq-dim', !st.blend);
-    }
+        slider.addEventListener('input', function () {
+            if (playing) { stopPlay(); }
+            pausedEl = null;
+            var w = parseFloat(slider.value);
+            /* The slider moves in 0.01 steps; at 0.35 it sits on the
+               min-norm point, so read out the exact point (scores equal). */
+            if (Math.abs(w - WSTAR) < 0.005) { w = WSTAR; }
+            narrateFor(w);
+            render(w);
+        });
 
-    var cur = 0;
-    for (var i = 0; i < dots.length; i++) {
-      (function (k) {
-        dots[k].addEventListener('click', function () { cur = k; render(cur); });
-      })(i);
-    }
-    prevBtn.addEventListener('click', function () { if (cur > 0) { cur--; render(cur); } });
-    nextBtn.addEventListener('click', function () { if (cur < STEPS.length - 1) { cur++; render(cur); } });
-    if (PHONE_MQ) {
-      var onMq = function () { render(cur); };
-      if (PHONE_MQ.addEventListener) PHONE_MQ.addEventListener('change', onMq);
-      else if (PHONE_MQ.addListener) PHONE_MQ.addListener(onMq);
-    }
-    render(0);
-  })();
+        resetBtn.addEventListener('click', function () {
+            stopPlay();
+            pausedEl = null;
+            found = false;
+            stageTitle.innerHTML = REST_TITLE;
+            stageDesc.innerHTML = REST_DESC;
+            render(WSTAR);
+        });
+
+        /* Reserve the tallest stage text so the demo never grows while it
+           plays or while the slider moves. Re-measured on resize. */
+        function reserveStageHeight() {
+            var t0 = stageTitle.innerHTML, d0 = stageDesc.innerHTML;
+            var titleP = stageTitle.parentNode;
+            titleP.style.minHeight = ''; stageDesc.style.minHeight = '';
+            var titles = [ZERO_TITLE, END_TITLE], descs = [REST_DESC, END_DESC];
+            STAGES.forEach(function (st) { titles.push(st.title); descs.push(st.desc); });
+            var th = 0, dh = 0;
+            titles.forEach(function (t) { stageTitle.innerHTML = t; th = Math.max(th, titleP.getBoundingClientRect().height); });
+            descs.forEach(function (d) { stageDesc.innerHTML = d; dh = Math.max(dh, stageDesc.getBoundingClientRect().height); });
+            titleP.style.minHeight = Math.ceil(th) + 'px';
+            stageDesc.style.minHeight = Math.ceil(dh) + 'px';
+            stageTitle.innerHTML = t0; stageDesc.innerHTML = d0;
+        }
+        reserveStageHeight();
+        window.addEventListener('resize', reserveStageHeight);
+        if (document.fonts && document.fonts.ready) { document.fonts.ready.then(reserveStageHeight); }
+
+        stageTitle.innerHTML = REST_TITLE;
+        render(WSTAR);
+    })();
+    

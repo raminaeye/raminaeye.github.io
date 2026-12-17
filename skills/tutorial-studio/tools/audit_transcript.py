@@ -59,8 +59,10 @@ def audit_transcript(script_path: str, repo_root: str = "", slug: str = ""):
         try:
             from build_page import load_page_html
             html_raw = load_page_html(repo_root, slug)
-            max_fig = len(re.findall(r"<figure\b", html_raw, re.I))
-            max_tbl = len(re.findall(r"<table\b", html_raw, re.I))
+            fig_nums = [int(n) for n in re.findall(r"class=[\"']fignum[\"'][^>]*>\s*Figure\s+(\d+)", html_raw, re.I)]
+            tbl_nums = [int(n) for n in re.findall(r"Table\s+(\d+)\.", html_raw, re.I)]
+            max_fig = max([len(re.findall(r"<figure\b", html_raw, re.I))] + fig_nums)
+            max_tbl = max([len(re.findall(r"<table\b", html_raw, re.I))] + tbl_nums)
         except Exception:
             pass
 

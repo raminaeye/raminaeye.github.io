@@ -14,7 +14,7 @@
    - **Code blocks:** `.code-drop` notes start minimized; side numbers `1, 2, 3, 4` and highlight bands align within ~2px of the actual code lines (after `highlight.js` + fonts settle) in canonical colors (**1 = blue, 2 = orange, 3 = green, 4 = purple**).
    - **Figures & tools:** interactive tools fit within one phone screen (`<= 740px` at `390px`), show exercised states cleanly (no clipped controls or spoiled picks), cold seeks replay the latest numeric `toolStep`, and markers stay on the visual (never `.fig-drop-body`).
    - **Mobile & player chrome:** tapping Play/dropdowns/buttons never kills auto-scroll; Music picker is **volume slider only** (no mute button per Ramin's 2026-12-13 order) and closes when minimizing the bar; walkthrough play bar is visible and clickable even if a page was edited (`DECISIONS.md` D5: never hide on fingerprint mismatch).
-   - **Live landing proof:** verify live landings by content markers on `https://raminaeye.github.io/<slug>.html`, never `git merge-base --is-ancestor` (cherry-picks break ancestry checks).
+   - **Live landing & `UNTESTED` honesty:** verify live landings by content markers / site md5 on `https://raminaeye.github.io/<slug>.html`, never `git merge-base --is-ancestor`. Keep **page pushed**, **walkthrough ready**, and **marker movement verified** separate — R2 HTTP 200 + sidecar + registry do NOT prove markers move on a phone; if Chrome cannot verify markers in an environment, report `UNTESTED` plainly and never round up to verified.
 3. If `walkthrough-player.js` changed, confirm `tutorial-nav.js` bumped `?v=...` so offline service workers (`wt-sw.js`) fetch the fresh player.
 
 ## Done when

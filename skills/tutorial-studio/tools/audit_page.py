@@ -82,6 +82,12 @@ def audit_page(repo: str, html_name: str):
             errors.append(
                 f"EQ-6 {html_name}: card '{cid}' has {len(bare_heads)} stacked bare triangle dropdowns; give each line a distinct named heading (like rl-policy-gradients) or use one .eq-drop for a single-line card."
             )
+        for d in drops:
+            dh = d.find("button", class_="eq-drop-head")
+            if dh and not dh.get_text(strip=True) and (len(d.find_all(class_="eq-line")) > 1 or "eq-stepped" in (card.get("class") or [])):
+                warnings.append(
+                    f"EQ-7 {html_name}: stepped/multi-line .eq-drop '{d.get('id') or cid}' has an unlabeled .eq-drop-head; give each equation line its own named .eq-drop-head."
+                )
         if any(b.get_text(strip=True).lower() == "explanation" for b in card.find_all("button", class_="eq-drop-head")):
             warnings.append(
                 f"EQ-6 {html_name}: card '{cid}' has literal 'Explanation' text in .eq-drop-head; use a triangle-only button with aria-label."
@@ -165,6 +171,16 @@ def audit_page(repo: str, html_name: str):
                 f"{len(cap.get_text(' ', strip=True).split())} words. Keep the caption to one sentence and move the "
                 f"explanation into a .fig-drop (components/figure-svg.html)."
             )
+        if cap:
+            ct = cap.get_text(" ", strip=True)
+            m_fnum = re.match(r"^Figure\s+(\d+)\.", ct)
+            nxt_p = fig.find_next_sibling("p")
+            if m_fnum and nxt_p:
+                pt = nxt_p.get_text(" ", strip=True)
+                if re.match(rf"^Figure\s+{m_fnum.group(1)}\s+(?:shows|illustrates|maps|traces|plots|compares|displays|lays out|walks|tracks|summarizes|captures|depicts|presents)\b", pt, re.I):
+                    warnings.append(
+                        f"FIG-DUP {html_name}: Figure {m_fnum.group(1)} caption is immediately restated by 'Figure {m_fnum.group(1)} ...' in the next paragraph. Say it once (merge caption and setup)."
+                    )
         svg = fig.find("svg")
         if svg:
             ntext = len(svg.find_all("text"))

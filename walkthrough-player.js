@@ -175,7 +175,8 @@
     '.eq-drop.eq-open .eq-drop-head::before{content:"\\25be  "}' +
     '.eq-drop-body{display:none;font-size:.92em;margin-top:.35rem}' +
     '.eq-drop.eq-open .eq-drop-body{display:block}' +
-    '.eq-drop.eq-open .eq-drop-body:not(:has(.eq-why-part.eq-active)) .eq-why-part{display:block}' +
+    '.eq-drop.eq-open .eq-drop-body:not(:has(.eq-why-part.eq-active,.eq-why.eq-active)) .eq-why-part,' +
+    '.eq-drop.eq-open .eq-drop-body:not(:has(.eq-why-part.eq-active,.eq-why.eq-active)) .eq-why{display:block!important}' +
     '.eq-drop:has(.eq-drop-body:empty) .eq-drop-head{display:none}' +
     '.fig-drop{margin:.4rem 0 0;border-top:1px solid #e2e8f0;padding-top:.35rem;text-align:left}' +
     '.fig-drop-head{display:block;width:100%;background:none;border:0;padding:.2rem .1rem;cursor:pointer;font:inherit;font-size:.88rem;font-weight:500;color:#475569;text-align:left}' +
@@ -4268,7 +4269,23 @@
       drop.appendChild(body);
       cap.parentNode.insertBefore(drop, cap.nextSibling);
     }
+    enhanceEqDrops();
     pruneEmptyDrops();
+  }
+
+  /* Guarantee every visible .eq-drop-head has a clear label (never an unlabeled
+     bare triangle on phones, especially on stepped or multi-line cards). */
+  function enhanceEqDrops() {
+    var drops = document.querySelectorAll('.eq-drop');
+    for (var i = 0; i < drops.length; i++) {
+      var d = drops[i];
+      var head = d.querySelector('.eq-drop-head');
+      if (!head) continue;
+      if (!(head.textContent || '').trim()) {
+        var multi = d.querySelectorAll('.eq-line').length > 1 || !!d.closest('.eq-stepped');
+        head.textContent = multi ? 'Equation explanation' : 'Explanation';
+      }
+    }
   }
 
   /* Guarantee zero dead/empty dropdown buttons anywhere on the page:

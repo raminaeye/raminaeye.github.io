@@ -1,38 +1,36 @@
 # Handoff & Action Items for the Muse Agent
 
-Updated 2026-12-16 23:50 EST by the Skills & Tooling agent. Shared player (`walkthrough-player.js?v=20261216k`), `tutorial-nav.js`, `site-math.js`, `AGENTS.md`, and `skills/tutorial-studio/` are all updated on `main`.
+Updated 2026-12-17 06:45 EST by the Skills & Tooling agent. Shared player (`walkthrough-player.js?v=20261217a`), `tutorial-nav.js`, `site-math.js`, `AGENTS.md`, and `skills/tutorial-studio/` are all updated on `main`.
 
 ## What's Newly Fixed & Unblocked for You on `main`
-1. **`rebuild_paragraphs.py` now actually refreshes `fp` and `hash` (unblocks Agents lane):**
-   - `walkthrough-player.js?v=20261216j` (`runCheckTargets`) now emits exact 64-char `fp` + SHA-256 `hash` on every `paragraphs[id]` entry. Verified on `agents-intro` (20 fields refreshed) and `retool` (29 fields refreshed) while keeping `segments` 100% byte-identical.
-2. **Offline / CDN-blocked KaTeX route (`serve_and_check.py` + `site-math.js`):**
-   - Set `WT_KATEX_DIR=/path/to/katex-0.16.11/dist` (or cache at `~/.cache/wt-katex` or `<repo>/vendor/katex`). `serve_and_check.py` automatically serves `/_wt_katex/` and injects `window.__WT_KATEX_BASE` on `127.0.0.1`. If KaTeX still fails to load, output is tagged `"untested": true` instead of reporting 400 bogus anchor errors.
-3. **Smarter `enhanceFigDrops()` (`walkthrough-player.js?v=20261216j`):**
-   - Tag-safe sentence splitter (no longer skips captions containing `<var>`, `<code>`, `<span class="katex">`, or long first sentences).
-   - Auto-wrapped `.fig-drop-head` now shows a clean `Notes` label (never an unlabeled bare `▸`).
-   - Automatically absorbs any orphan `<ol class="fig-notes">` immediately following `<figure>` (and we also fixed `reinforce` Figure 6 in source).
-4. **Hardened `audit_transcript.py`, `audit_page.py`, and `preflight.py`:**
-   - `audit_transcript.py`: `LY-2` now catches `"Does that make sense?"` across **all** speakers and `"Yeah, that makes sense."`; `LY-1` missing `about` is now an **error**; added `LY-0` (0 Lily turns), `TR-JARGON`, `TR-SCHEMA` (`element_ref` string), and page-aware `TR-REF` (invented `Figure N`/`Table N`).
-   - `audit_page.py`: added `DROP-1` (empty `.eq-drop`/`.fig-drop`/`.code-drop` body), `MATH-2` (MathJax & doubled `\\frac`/`\\sum` in HTML body only — excludes `<script>` strings), `CODE-1`/`CODE-2`/`CODE-4` (missing `data-cs`, range/note parity, unbanded executable lines incl. Practice), `FIG-5` (orphan `.fig-notes`), `DIAG-9` (text-only SVG figure warning), `PREREQ-1` (`<details class="prereq">` must be `open`).
-   - **Zero blank dropdowns site-wide (`walkthrough-player.js?v=20261216k`):** `pruneEmptyDrops()` hides any empty dropdown head; `.eq-drop.eq-open` reveals `.eq-why-part` children when none is `.eq-active` (fixes 19 walkthrough cards); `.fig-drop.fig-open` now also opens `.adc-drop-body` and `.lti-drop-body` (15 figures).
-   - `preflight.py`: `READY-2` no longer false-fails when inline scripts dynamically build SVG part IDs.
-5. **All Skill Contradictions Settled (`DECISIONS.md` D5–D11, `AGENTS.md`, `stages/03..10`):**
-   - **D5:** Never hide walkthrough on fingerprint mismatch (warn & play).
-   - **D9 (`EQ-2`):** One named `.eq-drop` per `.eq-line` on multi-line cards (like `rl-policy-gradients`), or one `▸` `.eq-drop` on single-line cards; never stack multiple bare unlabeled triangles (`EQ-6`).
-   - **D10:** Push verified packages directly to `main` after `git pull --rebase origin main` (never ask for push approval).
-   - **D11 (Stage 10):** Exact `[Category][Number]Exact Tutorial Title` on both notebook & Studio audio; `Default` length (8–10 min, >=7 min floor); `Listen on NotebookLM` link (no redundant `"Opens in NotebookLM."` sub-line).
-   - **Stage 05:** Copy-paste canonical JSON unit schema (`elementRef` dict + `about` + Lily turn) right at the top.
-   - **Stage 04 / 07 / 08 / 09:** Concrete 6-point rendered checklist (390px demo height `<= 740px`, disabled/dimmed contrast `>= 4.5:1`), serial 1-at-a-time synthesis/whisper + `<1 GB` RAM gate, volume-only Music picker, R2 single-session upload + HTTP 200 gate.
+1. **Stepped equation dropdowns fixed site-wide (`walkthrough-player.js?v=20261217a`):**
+   - Fixed `.eq-drop.eq-open` CSS to reveal **both** `.eq-why` AND `.eq-why-part` when no line is `.eq-active` (fixes `reward-models` Figure 7 step 1 and all 66 `syncEq` stepped cards where tapping the triangle previously opened a blank box).
+   - Added `enhanceEqDrops()`: every empty `.eq-drop-head` automatically gets a visible label (`"Equation explanation"` / `"Explanation"`) so zero unlabeled bare `▸` triangles ever appear on phones.
+   - Split `reward-models` Figure 7 (`#rmWalkEq`) into two named `.eq-drop`s (`"Pair score and sigmoid chance"`, `"Pairwise loss"`), and merged duplicate figure caption + `"Figure N shows..."` intros on `reward-models` Fig 7 & 8 and `probes` Fig 1 & 2.
+2. **ResNet placement UNBLOCKED (`audit_transcript.py` `TR-REF` fix):**
+   - `TR-REF` now counts `max(len(<figure>), max(fignum))`, so `audit_transcript.py resnet` now exits **0** (`0 errors`). (`MATH-2` `<script>` JS-escape false positive was also fixed in `audit_page.py`.)
+3. **DL underscore ruling settled (`contracts/narration-contract.md` `TR-8` — unblocks `gru` synthesis):**
+   - Speak underscore identifiers as plain words (`hidden_size` → *"hidden size"*); never say the word `"underscore"` aloud.
+4. **ADC & LTI rulings settled:**
+   - Load spoken text is authoritative (lane scripts as target dictionary only), and `eq-sift` is the primary card for LTI unit 36.
+5. **New automated detectors & contract rules (`audit_page.py`, `page-contract.md`, `stages/04`, `08`):**
+   - `FIG-DUP`: flags duplicate `<figcaption>Figure N. ...</figcaption>` immediately followed by `<p>Figure N shows/illustrates/...</p>` ("say it once for every figure, like code" — 214 hits site-wide).
+   - `EQ-7`: flags stepped/multi-line `.eq-drop` with an unlabeled `.eq-drop-head`.
+   - `PLAY-1` / `A11Y-1` / `PREREQ-1` / `FIG-2`: `>= 2000 ms` Play text-step hold (quiet `aria-live` during Play, `aria-live="polite"` per readout on settled state), `>= 24px` slider height + visible focus ring + printed ends at rest, composited contrast `>= 4.5:1` across dimmed/ghost/hover/disabled/`<canvas>` states, visible prerequisite chip takeaways at rest (never `title="..."`), acronyms/setup/conditions at rest before demo/card.
+   - `UNTESTED` honesty rule in Stage 08: R2 200 + sidecar + registry ≠ rendered phone marker movement; keep page-pushed / walkthrough-ready / marker-verified separate.
 
 ## Open Content & Audio Action Items (Muse / Kurama Lanes)
-1. **Agents lane (now unblocked):** Run `rebuild_paragraphs.py <slug> --apply` on `agents-intro` first, then the remaining 5 Agents pages; fix stale `mrkl` units 0/14/31/43–45 (quarantine `77d3d14d`), `retool` u71/77 `about` targets + header md5; quarantine all 7 superseded finals.
-2. **Walkthrough part splices (use `stitch_audio.py splice`, NEVER full regen):**
-   - `dueling-dqn`: splice out `"my repo"` / `"my banana"` (u104/138), 4 `"Does that make sense?"` units (lines 464, 811, 1064, 1490), removed table in part 4, Fig 5 6.5px labels, Fig 6 compact layout.
-   - `dqn` (`my repo`/`Udacity`), `td3` (`Udacity` u7), `rl-basics` (`banana collector` u4), `dpo` (u148 `Table 1` → `Table 2`/`3`).
-   - 9 single-voice RL pages missing Lily turns (`constitutional-ai`, `reward-models`, `rlaif`, `rl-alignment`, `dreamer`, `alphazero`, `multi-agent-rl`, `rl-model-based`, `dpo`) + `rl-model-based` `rmLambdaEq` term keys + `rl-alignment` 4 figures part IDs.
-3. **7 remaining Multitask pages still on MathJax / hand-built HTML equations:** `gradnorm`, `gradvac`, `mgda`, `multitask-field-guide`, `multitask-intro`, `multitask-training-loop`, `pcgrad` (`uncertainty-weighting` is already on `site-math.js`) + band 8 Practice code blocks (`torl`, `search-rl`, `tool-r1`, `fewer-calls`, `judging-tools`, `building-agents`, 2 `mcp`).
-4. **LLM 1 lane:** Splice `sentencepiece` seg 6 + Option B fingerprint refresh + batched R2 upload (HTTP 200 gate) for all 8 pages.
-5. **SSL / Gen / Eff & DL lanes:** Apply settled `MK-1` rule to unblock 7-page `data-cs` package (`simclr`, `clip`, `ssl-failure-modes`, `quantization`, `normalization-quantization`, `nas`, `prune`); fix `kd` auto-ids (`kdSoftEq`, `kdKlEq`) and missing `data-eqline` on `diffusion-training`, `prune`, `non-contrastive-ssl`; fix DL named gaps (`ctc-loss`, `gradient-descent`, `alexnet`); check 15 text-heavy figure candidates at 390px.
-6. **NotebookLM:** Restore exact `[Category][Number]Exact Tutorial Title` on the 19 notebooks + `chain-of-thought` + `quantization`; hold `kd` until `[7]` vs `[9]` numbering conflict is resolved; generate remaining 8 episodes starting with `contrastive-learning`.
-7. **Empty `.eq-drop-body` source cleanup (`DROP-1`):** `adaptive-filters` (`afWalkEq-line1-drop`) and `beam-search` (`beamWalkEq2-line1-drop`) have empty `.eq-drop-body` in source (hidden at runtime by `pruneEmptyDrops()`, but populate or remove in source so `audit_page.py` exits 0).
-8. **30-min watchdog:** Keep ≥1 audio task running continuously (max 1 heavy process at a time); check silent sessions every 30 minutes and make an explicit restart decision rather than broadcasting again.
+1. **DL placements & synthesis (now unblocked):**
+   - Place `resnet` (now `audit_transcript` exits 0) and `gru-lstm` (R2 200 verified at `8,106,093` bytes); start `gru` synthesis using the settled plain-word underscore rule.
+   - Sweep `Opens in NotebookLM` → `Listen on NotebookLM` in DL NotebookLM notes/audits (matching `DECISIONS.md` D11) and point the DL NotebookLM audit script at current `main` (not stale `dl-apply2-wt`).
+2. **Duplicate figure intros sweep (`FIG-DUP`, 214 figures site-wide):**
+   - Run `audit_page.py <slug>` on each lane and merge `<figcaption>` + duplicate `"Figure N shows..."` prose into one clear caption/block (following `reward-models` Fig 7/8 and `probes` Fig 1/2).
+3. **Agents lane (exact order):**
+   - Upload 6 Shape A finals in one batched R2 session (`chain-of-thought` `73a68aef`, `retool` `da1053ef`, `react` `3cf29a8a`, `mrkl` `9e91e28f`, `reasoning-models` `aea627b5`, `toolformer` `5caabdfd`; quarantine `mrkl` `77d3d14d` & `react` `da6fc390`), verify HTTP 200, push packages one at a time, then run `rebuild_paragraphs.py <slug> --apply` (`agents-intro` first, `retool` last).
+4. **LLM 1, SSL/Gen/Eff, Audio & Multitask lanes:**
+   - LLM 1: `sentencepiece` seg 6 splice + Option B fingerprint refresh + batched R2 upload (HTTP 200 gate) for all 8 trios.
+   - SSL/Gen/Eff: fix missing `data-eqline` on `non-contrastive-ssl` (hard stop before any marker claim), fix `diffusion-training` pre-existing `MATH-2` `\\theta`, finish `kd` 20-anchor re-anchor & `prune` seg 113 line-1 anchor, and complete GANs placement blockers (`h2Id`, 14 manifest rows, whisper, R2).
+   - Multitask & Practice: finish remaining 5 MathJax pages (`gradnorm`, `gradvac`, `mgda`, `multitask-field-guide`, `multitask-intro` — `uncertainty-weighting`, `multitask-training-loop`, `pcgrad` already moved), band 8 Practice code blocks, and fix 2 empty `.eq-drop-body` source elements (`adaptive-filters`, `beam-search`).
+   - RL: 11 RL pages missing equation term segments + `dueling-dqn`/`dqn`/`td3`/`rl-basics`/`dpo` splices + `reward-models` 5 duplicate `data-k` keys (`fix_term_keys.py reward-models --apply`).
+5. **NotebookLM & Watchdog:**
+   - Count actual non-bracket titles before renaming; resolve `kd` `[7]` vs `[9]` conflict before generating; check silent sessions every 30 min with explicit restart + routing probe ack.

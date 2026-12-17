@@ -1,5 +1,5 @@
 <h2 id="in-practice"><span class="secnum">4</span> Cross-attention is the same PyTorch module fed two streams</h2>
-<p>Here a decoder reads a wider encoder; decoder rows go in and rows of the decoder's width come out.</p>
+<p>Here the decoder reads an encoder whose rows are wider than the decoder rows. Decoder rows go in as queries, and rows of the decoder width come out. BLIP-2 uses a Q-Former, a small transformer with 32 learned queries, to pass image features to a language model whose weights do not train. Here <code>embed_dim</code> is the decoder width, and each attention head computes its own score grid.</p>
 <pre class="cs" data-cs="4-6,8-11,13-14"><code class="language-python">import torch
 import torch.nn as nn
 
@@ -16,23 +16,21 @@ out, _ = cross(dec, memory, memory, key_padding_mask=mem_pad, need_weights=False
 print(out.shape)  # (B, n, D_DEC)</code></pre>
 <div class="code-drop"><button type="button" class="code-drop-head" aria-expanded="false">Code notes</button><div class="code-drop-body"><ol class="cs-notes">
 <li><span class="cs-n">1</span>A module with wider keys and values than the decoder, the <var>\(W_{K}\)</var> and <var>\(W_{V}\)</var> of the cross card in <a href="#one-stream-asks">Section 1</a>, line 2.</li>
-<li><span class="cs-n">2</span>Decoder rows (stream A), encoder rows (stream B) and a mask for the padded ones, the two streams of <a class="xref" href="#fig-in-cross-attention">Figure 1</a>.</li>
+<li><span class="cs-n">2</span>Decoder rows are stream A and encoder rows are stream B, the two streams of <a class="xref" href="#fig-in-cross-attention">Figure 1</a>. <code>mem_pad[1, N_REAL:]</code> marks the padding in batch item 2, the second item, from its first padded row at <code>N_REAL</code> onward. In <code>key_padding_mask</code>, True means ignore that encoder row.</li>
 <li><span class="cs-n">3</span>One call; the output keeps the decoder's rows and width, the cross card in <a href="#one-stream-asks">Section 1</a>, line 3.</li>
 </ol></div></div>
 <table aria-label="When it runs, what it keeps, its settings and code" class="when-table">
 <caption>Table 1. When each variant runs, what it keeps, its settings, and the code that runs it.</caption>
-<tr><th scope="row">Cross-attention</th><td>Every decoder layer, between self-attention and the FFN, every forward pass; queries from stream A, keys and values from stream B; <var>\(n \times m\)</var> scores per head.</td></tr>
-<tr><th scope="row">Learned queries</th><td>A fixed set of query vectors, trained like weights and the same for every input; they replace <var>\(X_{A} W_{Q}\)</var> as <var>\(Q\)</var>. Their count <var>\(N\)</var> fixes the number of output rows: more keep more detail at <var>\(N \times M\)</var> scores, fewer compress the input more. At <var>\(N = M\)</var> the saving is gone; at <var>\(N = 1\)</var> the whole input squeezes into one vector. The Perceiver uses 512 on ImageNet, the Q-Former 32.</td></tr>
-<tr><th scope="row">Settings</th><td>In the base model each of the 6 decoder layers has one, 8 heads, width 512.</td></tr>
-<tr><th scope="row">Encoder side</th><td>Fixed while the decoder generates, so its keys and values can be computed once per input.</td></tr>
-<tr><th scope="row">Code</th><td><a href="https://docs.pytorch.org/docs/2.15/generated/torch.nn.MultiheadAttention.html"><code>nn.MultiheadAttention</code></a> with <code>kdim</code> and <code>vdim</code> (PyTorch docs).</td></tr>
+<tr><th scope="row">Cross-attention</th><td>Cross-attention runs in every decoder layer, between self-attention and the FFN, on every forward pass. Its queries come from stream A, and its keys and values come from stream B. Each head computes <var>\(n \times m\)</var> scores.</td></tr>
+<tr><th scope="row">Learned queries</th><td>Learned queries are a fixed set of query vectors. They are trained like weights, stay the same for every input, and replace <var>\(X_{A} W_{Q}\)</var> as <var>\(Q\)</var>. Their count <var>\(N\)</var> fixes the number of output rows: more keep more detail at <var>\(N \times M\)</var> scores, fewer compress the input more. At <var>\(N = M\)</var> the saving is gone; at <var>\(N = 1\)</var> the whole input squeezes into one vector. The Perceiver uses 512 latents on ImageNet, and the Q-Former uses 32 learned queries.</td></tr>
+<tr><th scope="row">Settings</th><td>In the original Transformer base model, each of the 6 decoder layers has one cross-attention sublayer. That sublayer has 8 heads, and the model width is 512.</td></tr>
+<tr><th scope="row">Encoder side</th><td>The encoder side stays fixed while the decoder generates. Its keys and values can therefore be computed once per input.</td></tr>
+<tr><th scope="row">Code</th><td>The code uses <a href="https://docs.pytorch.org/docs/2.15/generated/torch.nn.MultiheadAttention.html"><code>nn.MultiheadAttention</code></a> with <code>kdim</code> and <code>vdim</code>, as the PyTorch docs describe.</td></tr>
 </table>
-<p>Table 1 gathers when each variant of cross-attention runs, what it keeps, and the code that runs it, the whole operating picture in one place. Each row names one part of the picture and says when it runs and what it keeps, with the last row pointing to the PyTorch module that runs it. Take the Encoder side row: it says the encoder side stays fixed while the decoder writes, so its keys and values are computed once and reused.</p>
+<p>The encoder side is the reusable part; learned queries are the part that fixes the output length.</p>
 <ul class="gotchas">
 <li>Mask only the memory's padding; the whole source is known, so no causal mask.</li>
 <li><code>kdim</code> is the key dimension, the size of each key, and <code>vdim</code> is the value dimension, the size of each value. A <code>kdim</code> unlike <code>embed_dim</code> turns off the fused fast path that <code>nn.MultiheadAttention</code> uses at inference, a single combined step that does the work in one go.</li>
 </ul>
-<p>
-<a href="qformer.html">BLIP-2 and the Q-Former</a> use 32 learned queries to let a frozen language model read a frozen image model.
-  </p>
+<p>See <a href="qformer.html">BLIP-2 and the Q-Former</a> for the full model, whose image encoder also has weights that do not train.</p>
 <hr/>

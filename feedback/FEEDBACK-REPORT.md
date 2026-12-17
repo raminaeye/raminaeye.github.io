@@ -55,3 +55,11 @@ Source check on current main confirms the shape: `tutorials/rl/rl-policy-gradien
 Fix requested for the Gemini agent: put the entire Figure 2 discussion into the figure dropdown, minimized at rest, said once with the caption rather than repeated outside it. This is the same class as the Figure 11 example and the 08:03 everywhere rule, not a one-off. Sweep every tutorial for figure, diagram, code, and equation discussion text sitting outside its dropdown, fix the generic mechanism, and prove it rendered at phone width on multiple tutorials: tap the dropdown and confirm the full discussion is inside, then play the walkthrough and confirm the marker opens that dropdown automatically when narration talks about it and follows the part being discussed. Source counts alone are not proof.
 
 Collect only for Kurama. No tutorial, skill, player, or audit file was edited for this entry.
+
+## Figure narration marker focus (Ramin, 2026-12-17 09:04 EST)
+
+Ramin said: "One note also that I mentioned before is that when talking about figures the markers should not go on the text it should focus on the figure."
+
+Fix requested for the Gemini agent: when narration talks about a figure, the marker must focus on the figure itself, on the visual part being discussed, not on the caption, discussion text, or dropdown text. The dropdown may open automatically when narration talks about the figure, as in the 08:03 everywhere rule, but opening it must not move marker focus onto its text. Sweep every tutorial for this class, fix the generic marker mechanism rather than one page, and prove it rendered at phone width and desktop width on multiple tutorials across categories: play the walkthrough through figure narration, confirm the marker sits on the figure visual and follows the part being discussed, and confirm it never sits on caption, discussion, or dropdown text during figure talk. Source counts or sidecar data alone are not proof.
+
+Collect only for Kurama. No tutorial, skill, player, or audit file was edited for this entry.

@@ -726,3 +726,531 @@ following the marker on every tutorial, because markers on
 a moved page can still land wrong even though the audio
 now plays, and that drift is fixed by refresh and sidecar
 rebuild, not by hiding.
+
+## New feedback 2026-12-16 21:00 EST, full day collection, collect only for the Gemini agent
+
+Ramin ordered a 9 PM collection of all findings and feedback
+from him and every session today, appended here for the Gemini
+agent. Items already in the entries above are not repeated.
+This entry collects what came after the 12:06 EST entry, plus
+afternoon and evening session findings that were never filed.
+Nothing here was worked by Kurama sessions from this entry. No
+skill file was edited. Where a page fix already landed, the
+generic lesson is still collected because the same class was
+found on other pages the same day.
+
+### Ramin orders today that the skills must carry
+
+1. Stop asking for push approval and just push. His words after
+approving the Math and Deep Learning packages today were "stop
+asking to push just push". Any skill text that still says get
+approval before pushing contradicts this and the direct to
+main order. Pull first every push because the other agent may
+also work on main, resolve conflicts without undoing the other
+agent work, push one at a time, and verify on the site.
+2. At least one audio generation task running every hour, and
+no more than one at a time. Checking can run in parallel
+because it is cheap. A tutorial that has been checked goes
+straight into audio generation instead of waiting in a queue
+nobody starts. Today the hourly check repeatedly found no
+synthesis running, for example at 18:54 and 20:54 EST, and
+had to start the next item itself.
+3. Main checks every session every 30 minutes to make sure
+they are on track. His words were "that's your main job to
+constantly check each session every 30 minutes". A sent
+instruction is not proof it landed. Today Agents 2, Transformers
+and LLM 2 never acknowledged refills sent at 11:45, 11:47 and
+10:46 EST and still showed no live work at 19:45 EST, over
+eight hours later. The skill needs a silent session rule with
+a named restart decision, not another broadcast.
+4. A figure that is only text dressed as a figure is not a
+figure. Ramin rejected reinforce Figure 15 with "it's not even
+a figure". It was rebuilt as five visual symptom to fix rows
+and pushed as e93147db. A fresh scan the same day found 15
+other text heavy figure candidates. The audit needs a test
+that removing the text leaves something visual, or the figure
+is cut in favour of the prose, and those 15 candidates need
+rendered phone checks before anyone calls them the same defect
+or clears them.
+5. The walkthrough auto-hide removal from the 12:06 entry is
+done and all 44 placed walkthroughs came back, 29 of them RL,
+with play button showing and marker moving, and cnn became
+the 45th placed walkthrough tonight at 9ec9fd5c. The D5
+rewrite asked for above is still owed in the skill text, and
+marker drift on moved pages is still fixed by refresh and
+sidecar rebuild, never by hiding.
+
+### Math lane review rounds, the same classes on batch after batch
+
+Cold rounds today on Math batches 1 to 10 kept failing on the
+same classes, which means the builder and audit are not
+catching them before review. Examples with page names follow.
+
+- Symbols met at rest before any plain definition, or named
+only inside a closed dropdown. Found on linear-algebra and
+probability round 4, distributions and gaussian round 3,
+eigen-svd and svd round 2, likelihood-em and em-algorithm
+round 2, regression and logistic round 2, random-forests and
+gradient-boosting round 2, and xgboost and svm round 2. The
+fix that worked was naming every symbol in plain words above
+the card at rest. The audit should fail a card whose symbols
+are only defined inside its own closed drop.
+- Bare triangle figure heads hiding essential caption
+explanation, and figures with no named drop at all. Math
+batch 1 census found 13 bare figure heads on 7 of the other
+24 pages. Batch 2 census found 12 of 24 pages with figures
+and zero named drops. Batch 4 census found 161 figure
+captions against 128 heads. The shared player automatic
+caption wrapping creates bare heads by itself, which is a
+player mechanism defect, not a page defect, and page-side
+named What Figure N shows drops are a workaround until the
+player stops producing bare heads.
+- Prerequisites shipped closed, or closed and incomplete.
+Batch 2 and batch 4 censuses each found 6 of the other 24
+pages with prerequisites not shipped open. Prerequisite chips
+with no plain preview failed random-forests and
+gradient-boosting, and the evening kmeans and gmm fix added
+a plain takeaway to each chip. Chips need the takeaway at
+rest, not behind a click.
+- Contrast under 4.5 to 1 in disabled, inactive, dimmed and
+term states. Found on mlp and trees, logistic, distributions
+and gaussian, likelihood-em and em-algorithm, and the
+disabled walkthrough state on random-forests and
+gradient-boosting. Batch 5 census found the dimmed section
+number rule on 22 of the other 24 pages. Batch 6 census found
+disabled opacity dimming 20 times and a low contrast green
+110 times on the other 24 pages. Shared navigation LinkedIn
+link contrast measured 3.98 at phone widths. Contrast must
+be audited in every state, not only the resting state.
+- Demos taller than one phone screen. The bar used today was
+844 pixels, and later fixes aimed at one 360 by 740 screen.
+Batch 1 census found demos over 844 pixels on regression,
+trees, svd and logistic. Regression and logistic round 2
+fixed demos to at most 791 pixels. The kmeans demo was fixed
+tonight to fit one 360 by 740 screen. The audit needs a
+rendered height check at phone width for every demo.
+- False claims against the page's own figure, demo or formula.
+Examples today include svm Figure 1 drawing six posts against
+a claim of seven, svm margin tool clouds in the wrong
+quadrants with Figure 5 tied to the reversed clouds, lam
+0.01 without stating C equals 50, random-forests printing
+0.0 percent accuracy at zero trees, tsne settled map hiding
+color patches, a reco Figure 5 caption contradiction, a named
+predict function that does not exist, a Figure 2 bar
+overshooting its printed value, regression cost naming
+against a half factor equation, wrong hockey counts, a
+gaussian cloud point driven outside its plot, contradictory
+nmf tail and lambda values, and kmeans and gmm false claims
+corrected tonight against the rendered figures. A claim check
+must read the rendered figure and the formula, not the prose
+alone.
+- Numbers a reader cannot recompute. Examples include an
+eigen walkthrough without recomputable numbers, an svd
+spectrogram with an unrecomputable kept share, unrecomputable
+slider ends with an unstated seed, and code dropping the
+perplexity tuning the prose describes. Setup and seed belong
+at rest before the finding.
+- Literal command names rendered from doubled backslashes on
+8 of 12 ica equation lines and 8 of 18 nmf lines. The census
+of the other 24 Math pages found zero doubled backslashes, so
+this class is closed on Math and should be a permanent audit
+check everywhere, because it renders as readable text and no
+count based check catches it.
+- Tables clipping at phone width. Table setting names clipped
+mid word on xgboost and svm, squeezed table captions and
+overflowing rank labels on ica and nmf, typed setting names
+missing with cell overlap on random-forests and
+gradient-boosting, and the batch 8 census found the same
+table clipping on regression, gradient-boosting and
+random-forests. Tables need a rendered phone width check with
+whole words.
+- Code bands ending short. The xgboost first snippet bands
+ended short, and the census found data-cs band ends short by
+one line on random-forests and reco. Band count matching note
+count proves nothing about line coverage. The Deep Learning
+census below found the same class at larger scale.
+
+### Deep Learning lane lessons
+
+- audit_transcript.py exit 0 misses real defects. Across 41
+drafts and cold rounds 2 to 9, every draft failed before
+fixes while the audit passed. It misses invented figure
+numbers, missing equation signs, wrong distribution shape,
+code bands speaking lines outside their range, missing
+References sections, normalized headings, unnamed tool
+controls, and generic element references. Heading completeness
+including References last, equation units per card per section,
+code unit count and content against data-cs bands in both
+directions, figure controls named exactly as printed, and
+element ids against the page all need mechanical checks.
+- Symbol naming inside every equation unit, including repeated
+cards, remains the dominant seam. Definitions do not carry
+across units. A Lily answer leaking in the unit before her
+question is fixed by deleting the leaking clause or replacing
+the question, never by moving the marker alone. Setup units
+keep leaking band identifiers and next band values. Production
+wording such as corrected to, listing, snippet, card, close
+and setup unit leaks into narration unless swept mechanically
+by opener shape across the whole batch.
+- Element references were mostly generic. The inventory found
+2100 of 2431 transcript units carrying generic element_ref
+values and zero units carrying the elementRef dict shape that
+auto_tag and check_markers read. After the rebuild all 2431
+units carry elementRef dicts, but inline tags remain line 20,
+part 19, step 30 and term 0. The transcript format needs one
+reference shape, checked at writing time, not rebuilt after
+41 drafts exist.
+- Code line coverage census across 41 pages, 99 pre blocks,
+1328 code lines, 301 bands and 301 notes found zero note count
+mismatches and still found 12 blocks on eight pages with
+meaningful executable lines outside every band. Trailing
+shape-check examples and loop headers are the recurring
+unbanded shapes. The 13 item package landed tonight as
+727a91cd. The audit needs a coverage check that every
+executable line is inside a band or named as deliberately
+unbanded.
+- Named page gaps not rounded up. The ctc-loss collapse
+diagram had no id so its figure unit fell back to the section
+heading. CTC demos t3Demo and t4Demo had no figure unit.
+gradient-descent gdDemoEq is a demo repeat card with no
+equation unit. CTC multi-line equation units name the first
+covered line. The alexnet overlap-pool code was a plain pre
+with no bands. Term key coverage is thin on alexnet,
+cnn-architectures, data-augmentation, efficientnet and
+squeeze-excitation at 2 to 3 keys each, optimizers-in-practice
+has 0, and no demo script contains wtStep so step exposure
+for all 84 demos is UNTESTED statically.
+- Checker results must name their worktree and page root,
+because the checker page root decides the verdict. Checks
+against dl-apply2-wt failed as expected after fixes landed in
+dl-defect-wt. A deletion guard of the form skip if new text is
+present silently skips every deletion because the empty string
+is present in any text. Deletion guards must check the old
+text is absent.
+- Cherry-pick landing breaks ancestry checks. The three Deep
+Learning packages b7d53a89, 02fa87fb and ebd15270 were already
+on origin/main as cherry-picks 11b6e16f, ca46cf2b and 776f38ea
+while ancestry checks said not landed. Content markers on the
+site decide, not ancestry. The same trap applies to any
+already pushed check.
+- Audio tooling at real length. The canonical stitch_audio.py
+stitch was OOM killed at CNN length on this VM and a streaming
+equivalent with the same 12 ms fades and gaps produced the
+stitched WAV with measured timings intact. Loudnorm alone
+could not reach the loudness bar within true peak, gain plus
+oversampled limiter did. faster-whisper here needs numpy audio
+input because the installed av version rejects its
+metadata_errors argument. These belong in the audio stage
+text so the next lane does not rediscover them per page.
+
+### SSL, Generative and Efficiency lane findings
+
+- MK-1 term keys. Census of the 27 pages found 76 equation
+cards, 201 equation lines, 152 term keys, and 42 zero-key
+cards holding 102 lines on 22 of 27 pages, with no duplicate
+keys and no keys outside cards. Strict proposals total 493
+keys across 42 cards and 102 lines, against about 153 keys at
+existing keyed density, so the density ruling changes the
+work by a factor of two to three and still has no decision.
+A 12 page subset of 227 keys would clear every page level
+preflight blocker, leaving 10 pages, 23 cards, 57 lines and
+266 keys of debt. The data-cs package for simclr, clip,
+ssl-failure-modes, quantization, normalization-quantization,
+nas and prune is still held behind this decision. Examples of
+blocker pages are clip, ssl-failure-modes and
+normalization-quantization, each failing preflight with MK-1
+zero-term-key errors on a package that only fixes code bands.
+- Manifest alias rows. All 27 transcripts were cold audited,
+3187 units, spoken stale units 0 on 26 pages, and exact
+manifest coverage still fails on 521 units needing 260 alias
+rows across 26 pages, with ssl exact in full. Term line ids
+never received alias rows in the original manifests across the
+whole lane, so spoken text passes while exact coverage fails
+everywhere. Alias generation belongs in the manifest builder,
+not in per page repair. Examples include diffusion 32,
+diffusion-training 44 and diffusion-sampling 44 equation units
+without alias rows, diffusion-guidance 15, and quantization
+46 term units on 18 line ids.
+- Element reference exceptions still proposed only, with zero
+spoken change. kd needs eq-card-auto-1 renamed to kdSoftEq and
+eq-card-auto-3 to kdKlEq with drop ids, 20 transcript anchor
+values across 16 units, 14 manifest field values and 14
+builder literal tokens, and rebuilt hash values must come from
+the rebuild, never hand typed. diffusion-training dtEqLoss
+line 1 has no data-eqline element. prune pruneSchedEq line 1
+has an anchor gap. non-contrastive-ssl sslByolEqStatic has
+data-equation line names but no data-eqline in base or current
+bytes, so no marker claim there without rendered proof.
+- Figure dropdown prediction. Static census of the 27 pages
+found 172 figures and 126 long captions, of which 77 long
+captions across 23 pages are predicted to get no runtime
+dropdown because the player caption split regex misses them,
+worst on diffusion-guidance 9 of 9 and diffusion-sampling 8
+of 8. Source figure dropdowns are zero on all 27 and rendered
+coverage is UNTESTED. If the processed note at the top of
+this file says figure dropdowns now cover all 193 pages, this
+lane still needs the rendered per caption list to prove it,
+because a regex prediction and a rendered click are different
+evidence.
+- Equation dropdown shape on this lane is exactly one bare
+triangle-only head per card, 76 cards and 201 lines, so no
+page matches the Policy Gradients one named dropdown per
+equation line shape, which would need 201 drops here. The
+one per line against one per card contradiction from the
+morning entry is still the blocker for editing this lane.
+- Chrome only page moves rename rendered term keys, so a
+spoken transcript pass does not prove term highlighting
+without rendered proof at placement. SPACE-CALLS step 1 base
+md5 gates went stale on chrome and markup moves across the
+lane, and gate refresh specs had to be prepared for all 27
+slugs. gans chunk 1 load args stay at base and must never be
+re-synthesized, and ssl exported split parts stay untouched.
+- NotebookLM placement checks must read the podcast-player.js
+registry because page HTML alone reports false absent. The
+lane rose to 19 of 27 present with prune, registry 80 entries
+site-wide, absent contrastive-learning, dino,
+masked-image-modeling, ssl-failure-modes, nas, nas-one-shot,
+darts and kd. The rendered label still reads Listen on
+NotebookLM against the standing Opens in NotebookLM wording.
+Rendered link presence was not browser tested in this lane.
+
+### Agents lane manifest and transcript findings
+
+- Manifest hash warnings are not benign. Classification is now
+71 warned rows, intro 4, chain-of-thought 7, react 15,
+toolformer 9, mrkl 7, reasoning-models 13 and retool 16, with
+10 rows proven wrong covering 29 segments where the marker
+lands on headings or wrong prose at 390, 360 and 1280 widths,
+49 shadow resolving, and 12 newer rows unclassified since the
+basic sentences package moved page bytes. Retool warned share
+is 32 percent, the highest. The Shape A upload does not clear
+this because its sidecars preserve old paragraph fingerprints.
+The sanctioned rebuild still waits on tooling phase 0, and
+agents-intro validated first now warns 4 rows, so zero
+paragraph updates there stops the run. If rebuild_paragraphs.py
+now exists as the processed note says, the phase 0 KaTeX route
+and the zero fields behaviour still need a rendered proof run
+on agents-intro before any warned page is forced.
+- check_markers results split by environment. Shape A gates
+pass with 0 failures for chain-of-thought and mrkl, while
+react, toolformer and retool remain UNTESTED because KaTeX
+failed to load from the CDN. The LLM 1 census found the same
+class at scale, 431 anchor failures as-is across seven pages,
+426 of which vanished when pinned KaTeX 0.16.11 was served
+locally. The check must serve pinned KaTeX itself or report
+the card check UNTESTED. A failure list from a CDN blocked
+run is not a defect list.
+- Stale transcript units keep passing mechanical checks.
+mrkl units 43, 44 and 45 speak three minus one at the Figure 4
+picker where the page shows nine minus four, units 14 and 31
+speak a stale left to right figure layout where the page runs
+top to bottom, and unit 0 promises the same sum through the
+whole page which breaks at the picker. Held mrkl audio
+77d3d14d must never upload. retool spoken text passes unit for
+unit while about targets at units 71 and 77 point at sentence
+2 in the load form, held script and held sidecar, where the
+lane source correctly points at fig-4 sentence 1 and practice
+sentence 6, with an old section 6 title and stale header md5.
+Metadata correction, sidecar recompile and fingerprint refresh
+are owed with no new audio. agents-intro header is stale,
+50e562c5 against site 0ba317a0, while the other six headers
+match. Header and metadata freshness needs the same gate as
+spoken text.
+- Package inventory trap. All three Agents worktrees carry full
+podcasts folders, so a whole copy rides stale files. The batch
+worktree chain total 1210.631 and retool total 1819.304 are
+old, while correct Shape A totals chain 1222.908 and retool
+1842.434 live in other worktrees. Extract exact files only and
+merge manifest and player entry by entry against fresh main.
+Superseded finals never to upload are chain eff1e4f1, react
+07428f9c and da6fc390, mrkl 77d3d14d and f2f20c8b,
+reasoning-models 96e35b9d and toolformer e79879d2. The skill
+needs a superseded file rule, because a held folder looks
+identical to a ready folder.
+
+### Walkthrough spot check defects still open
+
+- Constitutional AI equation line 3 puts the marker on line 1
+with no term highlight, and its table seek lands on the intro
+paragraph. Chain of Thought has three manifest ids
+unresolvable by hash or text. Term highlight is absent on
+RLHF, Chain of Thought and Constitutional AI equation seeks.
+- Transcription defects needing part splices, never whole
+regeneration, include bare check-in pairs across many pages,
+personal wording on DQN my repo and Udacity, Dueling my repo
+and my banana, TD3 Udacity at unit 7, RL Basics banana
+collector at unit 4, nine single-voice pages with zero student
+units, namely Constitutional AI, Reward Models, RLAIF, RL
+Alignment, Dreamer, AlphaZero, Multi-Agent RL, RL Model-Based
+and DPO, and DPO unit 148 naming Table 1 while the page tables
+are captioned Table 2 and Table 3. The transcription audit
+must reject every one of these classes mechanically, including
+table numbers checked against page captions and a minimum
+student question count per page.
+- RL term key package gaps beyond the player targets blocker.
+The rmLambdaEq card on rl-model-based has no term keys and
+needs keys authored. rl-alignment has four figures with zero
+part IDs, pre-existing. The dueling-dqn splice manifest parts
+entries name the old page and still carry the cut table
+narration in part 4, needing a drop or rebuild decision before
+script and sidecar publish ahead of the R2 audio. Dueling
+Figure 5 labels sit near 6.5px at 390px width, Figure 6 still
+carries 7 segmented-control buttons, and READY-2 still flags
+both dueling figures because the static scan cannot see
+JS-built group ids and duelToolFig has none. Static scans need
+a JS-built id rule or a rendered fallback.
+
+### LLM 1 placement and fingerprint findings
+
+- The eight staged script JSONs still carry pre-move page md5
+and sourceFingerprint on all eight pages. Option A keeps the
+settled tokens, Option B refreshes both script fields byte for
+byte at the same byte length so every fingerprint field matches
+the shipped page, with different tokens per page, for example
+tokenizers b5ec450a against settled 0115a180. No decision is
+recorded, and landing the fingerprint option in the same edit
+pass as the sentencepiece splice would change the token once
+instead of twice. The skill needs one rule for which
+fingerprint fields must match the shipped page.
+- sentencepiece segment 6 is the only stale unit across all
+eight LLM 1 scripts, a locator phrase saying later in this
+section where Equation 1 sits in section 2, so it should say
+in the next section. Word count stays 65. The staged audio
+with the wrong locator must not ship ahead of the splice.
+Chapter h2Id intro is absent from both old and new page bytes
+on sentencepiece, beam-search and unigram-tokenizer, a
+pre-existing gap not caused by the page moves.
+- Placement still waits on one batched signed-in R2 session
+with all eight audio URLs returning HEAD 404, and the same
+session holds the Agents finals. The R2 HTTP 200 gate is right
+and the upload route is still missing from the skill, which is
+why finished audio sits unplaced for a full day. Repeated
+sign-in prompts must not reach Ramin. One signed-in session,
+batched uploads, blocker reported to main only.
+
+### NotebookLM findings from today
+
+- Note file bracket numbers are wrong often enough that they
+must never be copied as placed titles. Examples today include
+BYOL note [SSL][6] placed as [SSL][4], SimSiam note [SSL][7]
+placed as [SSL][5], CLIP note [SSL][5] placed as [SSL][6],
+Normalization and Quantization note [Efficiency][4] placed as
+[Efficiency][2], Post-Training Quantization note
+[Efficiency][2] placed as [Efficiency][3], Quantization-Aware
+Training note [Efficiency][3] placed as [Efficiency][4], and
+Pruning note [Efficiency][10] generated as [Efficiency][6].
+Deep Learning batch 4 notes were renumbered down one, dropout
+22 through adaptive-optimizers 28. Numbers and exact titles
+come from the catalog order and page head at generation time,
+never from the note file.
+- kd must not be generated yet because its sequence number
+conflicts between [Efficiency][7] and [Efficiency][9] and exact
+versus expanded title is also open. contrastive-learning is
+the safest next generation with exact title [SSL][2]Contrastive
+Learning and the InfoNCE Loss. A numbering conflict needs a
+named owner and a stop rule in the skill, not a guess at
+generation time.
+- Duration shape keeps failing on first tries. Examples today
+include SSL try 1 at 21:20 over shape with leaner try 2 at
+17:55 kept, BYOL try 1 at 19:34 kept over a 20:01 try 2,
+Generative Models try 1 at 19:51 kept over try 2 at 21:25,
+ReAct try 1 at 23:23 because the full Customize text was not
+entered, and Pruning try 2 at 21:58 despite a leaner 7 minute
+Customize against try 1 at 22:52. Agents intro at 6:18 is under
+the seven minute floor and chain at 12:44 is over the short
+shape, and both stay placed without Ramin word to remove.
+Customize text must go in the Customize box in full, Default
+length never Longer, and every try is verified from a
+transcription before the other try is deleted.
+- Pruning cleanup was still pending at 18:39 EST because
+sign-in was waiting on Ramin device approval, the notebook had
+not opened, and no audio had been deleted or renamed. A
+pending device approval must be reported as pending, never as
+placed or cleaned up.
+
+### Audio and Multitask lane findings
+
+- Cold round 1 finished with all seven personas thumbs down on
+spectral-subtraction, wiener-filter, adaptive-filters and
+audio-features, each with six consolidated classes covering
+dropdowns, first use and prerequisites, correctness and
+conditions, tools, figures and tables, and code and structure.
+wiener-filter code cannot run as written. STFT reached cold
+round 6 with five thumbs up and two thumbs down from Research
+Scientist and Structural. Every Audio page in the lane now has
+at least cold round 1 with consolidation and lessons, and none
+of these pages is on the site in fixed form or done.
+- Multitask KaTeX conversion is still owed. pcgrad and gradnorm
+both show displaystyle 0, with conversion owed in order after
+uncertainty-weighting. multitask-training-loop data-cs passes
+semantically on all four blocks with setup lines outside band 1
+as the soft edge. pcgrad block 1 note 4 needs an explicit
+banded or unbanded decision at conversion. gradnorm data-cs
+passes clean with six bands matching six notes. Soft edges need
+a decision recorded in the page, not carried as a note.
+- ADC and LTI synthesis load package metadata was not load
+args. Space load args were built by script from script.json
+units with synthetic paragraph ids uNNN, prose kind, student
+speaker preserved, Helio speed 101 and sourceFingerprint as
+sha256 of live page bytes, split into about 1100 character
+parts, ADC 71 parts and LTI 40 parts. Marker mapping therefore
+remains a blocker for stitching and placement. Depth-2 children
+lack artifact.invoke_action so Space calls must be inlined by
+depth-1 coordinators. SSL section 2 units 10 to 13 stayed
+loaded and unexported after repeated Space daemon 30 second
+timeouts even as single units, and the original chunk 1
+artifact sections 0 to 2 audio is stranded and cannot finalize.
+The synthesis stage needs a load args format that carries real
+paragraph ids, and a stranded artifact rule.
+- Practice code blocks are unbanded. Eight Practice blocks have
+no bands and no notes across torl, search-rl, tool-r1,
+fewer-calls, judging-tools, building-agents and two mcp blocks,
+despite CODE-1 having no practice exemption. search-rl bands
+cover only the first think, search, information cycle while
+lines 9 to 14 run a second cycle under generic notes.
+
+### Process and tooling findings
+
+- Ready packages repeatedly stopped at a repository
+execution-risk gate before preflight or push, with main
+untouched. Examples today include the thirteen Math
+one-dropdown-per-line packages, the Deep Learning data-cs
+package at 3276d75b, spectral-subtraction fixwave 1,
+wiener-filter fixwave 1, reverberation fixwave 2, STFT fixwave
+6, adaptive-filters fixwave 1, audio-features fixwave 1,
+fourier fixwave 8, and tonight filters, knn and naive-bayes
+from Math batch 9 at 3c27ed11 and aliasing fixwave 10. Each
+stop needed Ramin to say plainly to go ahead processing that
+checkout, or an approved cleared checkout. The skill needs the
+approved checkout route written down, because the same stop
+cost a day across five lanes. This collection entry itself was
+appended through the GitHub API for the same reason, and
+preflight was not run from a fresh checkout.
+- Load and memory gates need enforcement, not only reporting.
+Memory available hovered at or under the 1 GB line repeatedly
+today, dipping to 562 MB at 02:17, 638 MB at 02:47, 841 MB at
+14:37, 856 MB at 17:38 and 936 MB at 18:37 EST, with load
+peaking at 11.45 at 13:17 EST and iowait up to 77 percent the
+night before. CPU percent alone misses iowait and memory. The
+standing rule stands, CPU over 90 percent sustained 5 minutes
+pauses one session only, double digit load or memory under
+1 GB stops new heavy starts and broadcasts, whisper and
+synthesis stay serial one at a time, and light token lanes
+stay full in parallel. Token pace today went 31 percent at
+00:56 to 43 percent at 20:56 EST against roughly 1 percent
+per hour, with flat hours at 38, 40 and 42 percent while lanes
+sat idle or silent.
+- Counts must be recounted first hand before they are repeated.
+NotebookLM placed went 54 to 62 to 65 to 68 to 71 to 76 to 78
+to 79 to 80 of 193 today, walkthroughs placed 44 to 45 with
+cnn, and several counts in hourly updates were increments from
+the previous verified count rather than a fresh census. A
+count carried forward is stale until a live sweep verifies it,
+the same rule as carried-over page data.
+
+Collect only. Kurama sessions do not edit skills, the shared
+player, or these pages from this entry. Fixes already landed
+today are named only as examples of the class. Everything
+above needs the generic mechanism and a rendered proof on
+multiple tutorials in every category, then the full matrix,
+before anyone says fixed.

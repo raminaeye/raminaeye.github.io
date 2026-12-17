@@ -37,8 +37,13 @@
   function draw(snap){
     var rho=+rhoIn.value, g=eig(rho), th=g.th;
     var which=null;
-    if(rho>0 && lineDist(phi, th)<12*DEG){ if(snap!==false) phi=th+Math.round((phi-th)/Math.PI)*Math.PI; which='first'; }
-    else if(rho>0 && lineDist(phi, th+Math.PI/2)<12*DEG){ if(snap!==false) phi=th+Math.PI/2+Math.round((phi-th-Math.PI/2)/Math.PI)*Math.PI; which='second'; }
+    /* Dragging snaps onto an axis within 12 degrees. The verdict itself
+       is exact: only a direction on the axis counts as only stretching,
+       so one keyboard step off the axis reads as turning. */
+    if(rho>0 && snap!==false && lineDist(phi, th)<12*DEG){ phi=th+Math.round((phi-th)/Math.PI)*Math.PI; }
+    else if(rho>0 && snap!==false && lineDist(phi, th+Math.PI/2)<12*DEG){ phi=th+Math.PI/2+Math.round((phi-th-Math.PI/2)/Math.PI)*Math.PI; }
+    if(rho>0 && lineDist(phi, th)<1e-9) which='first';
+    else if(rho>0 && lineDist(phi, th+Math.PI/2)<1e-9) which='second';
     var c=Math.cos(phi), s=Math.sin(phi);
     var cvx=c+rho*s, cvy=rho*c+s;
     var cvLen=Math.sqrt(cvx*cvx+cvy*cvy), cvAng=Math.atan2(cvy, cvx);
@@ -69,8 +74,9 @@
     lead2.setAttribute('x1', p2[0].toFixed(1)); lead2.setAttribute('y1', p2[1].toFixed(1));
     E('covLab1a').textContent=(rho===0)?'pixel axes':'both pixels up';
     E('covLab1b').textContent=(rho===0)?'nothing stretches':'long axis, stretched';
-    E('covLabMa').textContent=(rho===0)?'every direction':'input arrow';
-    E('covLabMb').textContent=(rho===0)?'stays put':'turns';
+    E('covLabMa').textContent='input arrow, blue';
+    E('covLabMb').textContent=(rho===0||which)?'output, same line':'output arrow, turned';
+    E('covLabMc').textContent='pale band, spread';
     E('covLab2a').textContent=(rho===0)?'both stretches':'one up, one down';
     E('covLab2b').textContent=(rho===0)?'are one':'short axis, shrunk';
     E('covRead').textContent='correlation rho = '+rho.toFixed(2)+', eigenvalues 1 + rho = '+g.l1.toFixed(2)+' and 1 - rho = '+g.l2.toFixed(2);

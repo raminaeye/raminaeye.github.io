@@ -2,10 +2,12 @@
 /* Figure 6 walkthrough: chances to one draw. Six steps, full diagram every step. */
 (function(){
   var svg = document.getElementById('dwSvg'); if (!svg) return;
+  function plate(svgEl, id, W, H2) { var defs = SD.el('defs', {}, svgEl), grad = SD.el('linearGradient', { id: id, x1: 0, y1: 0, x2: 0, y2: 1 }, defs); SD.el('stop', { offset: '0%', 'stop-color': '#ffffff' }, grad); SD.el('stop', { offset: '100%', 'stop-color': '#fbfcfd' }, grad); SD.el('rect', { x: 1, y: 1, width: 638, height: H2 - 2, rx: 14, style: 'fill:url(#' + id + ');stroke:#e2e8f0;stroke-width:1.2' }, svgEl); return SD.el('g', { transform: 'translate(20 20) scale(' + (600 / W) + ')' }, svgEl); }
+  var root = plate(svg, 'f6-plate', 340, 502);
   var W = ["mat", "floor", "sofa", "rug", "bed"], P = [0.41,0.25,0.16,0.11,0.07], U = 0.52, Q = 0.9;
   var BLUE = '#1f618d', PU = '#7d3c98', INK = '#2c3e50';
   var X0 = 20, L = 300, SY = 150, SH = 28, KY = 226, step = 0, raf = 0;
-  var g = {}; ['bars','links','strip','ticks','u','pick','keep'].forEach(function(k){ g[k] = SD.el('g', {}, svg); });
+  var g = {}; ['bars','links','strip','ticks','u','pick','keep'].forEach(function(k){ g[k] = SD.el('g', {}, root); });
   var cx = W.map(function(w, i){ return 50 + i * 60; });
   var ends = [], acc = 0; P.forEach(function(p){ acc += p; ends.push(acc); });
   SD.txt('chances', {x: 6, y: 16, style: 'font-size:13px;fill:#5d6d7e'}, g.bars);

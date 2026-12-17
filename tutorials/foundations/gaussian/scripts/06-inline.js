@@ -3,6 +3,8 @@
   /* Slice tool: speech S ~ N(0, xi), noise D ~ N(0, 1), heard Y = S + D. fixed standard-normal pairs.
      The bell on the right is S given the heard value in the band: mean G*Y, spread sqrt(xi/(1+xi)), G = xi/(1+xi). */
   var svg = document.getElementById('slSvg'); if (!svg) return;
+  function plate(svgEl, id, W, H2) { var defs = SD.el('defs', {}, svgEl), grad = SD.el('linearGradient', { id: id, x1: 0, y1: 0, x2: 0, y2: 1 }, defs); SD.el('stop', { offset: '0%', 'stop-color': '#ffffff' }, grad); SD.el('stop', { offset: '100%', 'stop-color': '#fbfcfd' }, grad); SD.el('rect', { x: 1, y: 1, width: 638, height: H2 - 2, rx: 14, style: 'fill:url(#' + id + ');stroke:#e2e8f0;stroke-width:1.2' }, svgEl); return SD.el('g', { transform: 'translate(20 20) scale(' + (600 / W) + ')' }, svgEl); }
+  var root = plate(svg, 'f9-plate', 300, 664);
   var STOPS = [0.1, 0.2, 1/3, 0.5, 1, 2, 3, 5];
   var r = SD.rng(5), U = [], V = [];
   function gauss(){ var a = r() || 1e-9, b = r(); return Math.sqrt(-2 * Math.log(a)) * Math.cos(2 * Math.PI * b); }
@@ -10,24 +12,24 @@
   var PX = 4, PY = 4, PW = 236, PH = 236, SX = 248, SW = 48, LIM = 6;
   function sx(x){ return PX + (x + LIM) / (2 * LIM) * PW; }
   function sy(y){ return PY + (LIM - y) / (2 * LIM) * PH; }
-  SD.el('rect', {x: PX, y: PY, width: PW, height: PH, style: 'fill:#fbfcfd;stroke:#e1e4e8'}, svg);
-  SD.el('line', {x1: PX, y1: sy(0), x2: PX + PW, y2: sy(0), style: 'stroke:#d5dbdf;stroke-width:1px'}, svg);
-  SD.el('line', {x1: sx(0), y1: PY, x2: sx(0), y2: PY + PH, style: 'stroke:#d5dbdf;stroke-width:1px'}, svg);
-  var band = SD.el('rect', {y: PY, height: PH, style: 'fill:#7d3c98;opacity:.10'}, svg);
-  var cp = SD.el('clipPath', {id: 'slClip'}, SD.el('defs', {}, svg)); SD.el('rect', {x: PX, y: PY, width: PW, height: PH}, cp);
-  var g = SD.el('g', {'clip-path': 'url(#slClip)'}, svg);
+  SD.el('rect', {x: PX, y: PY, width: PW, height: PH, style: 'fill:#fbfcfd;stroke:#e1e4e8'}, root);
+  SD.el('line', {x1: PX, y1: sy(0), x2: PX + PW, y2: sy(0), style: 'stroke:#d5dbdf;stroke-width:1px'}, root);
+  SD.el('line', {x1: sx(0), y1: PY, x2: sx(0), y2: PY + PH, style: 'stroke:#d5dbdf;stroke-width:1px'}, root);
+  var band = SD.el('rect', {y: PY, height: PH, style: 'fill:#7d3c98;opacity:.10'}, root);
+  var cp = SD.el('clipPath', {id: 'f9-clip'}, SD.el('defs', {}, svg)); SD.el('rect', {x: PX, y: PY, width: PW, height: PH}, cp);
+  var g = SD.el('g', {'clip-path': 'url(#f9-clip)'}, root);
   var pts = []; for (i = 0; i < 400; i++) pts.push(SD.el('circle', {r: 2.4}, g));
   var slope = SD.el('line', {style: 'stroke:#7d3c98;stroke-width:2.5px;stroke-dasharray:6 4'}, g);
-  SD.el('rect', {x: SX, y: PY, width: SW, height: PH, style: 'fill:#fbfcfd;stroke:#e1e4e8'}, svg);
-  var marg = SD.el('path', {style: 'fill:none;stroke:#95a5a6;stroke-width:2.5px'}, svg);
-  var cond = SD.el('path', {style: 'fill:#7d3c98;fill-opacity:.18;stroke:#7d3c98;stroke-width:3px'}, svg);
-  SD.txt('heard Y, drag across', {x: PX + PW / 2, y: PY + PH + 46, 'text-anchor': 'middle', style: 'font-size:14px'}, svg);
-  SD.txt('\u2191 speech S', {x: PX + 6, y: PY + 18, style: 'font-size:14px;fill:#5d6d7e'}, svg);
-  SD.txt('speech S', {x: 296, y: PY + PH + 26, 'text-anchor': 'end', style: 'font-size:14px'}, svg);
-  SD.txt('gray, before hearing', {x: 2, y: PY + PH + 66, style: 'font-size:14px;fill:#5d6d7e'}, svg);
-  SD.txt('purple, given Y', {x: 298, y: PY + PH + 66, 'text-anchor': 'end', style: 'font-size:14px;font-weight:600;fill:#7d3c98'}, svg);
+  SD.el('rect', {x: SX, y: PY, width: SW, height: PH, style: 'fill:#fbfcfd;stroke:#e1e4e8'}, root);
+  var marg = SD.el('path', {style: 'fill:none;stroke:#95a5a6;stroke-width:2.5px'}, root);
+  var cond = SD.el('path', {style: 'fill:#7d3c98;fill-opacity:.18;stroke:#7d3c98;stroke-width:3px'}, root);
+  SD.txt('heard Y, drag across', {x: PX + PW / 2, y: PY + PH + 46, 'text-anchor': 'middle', style: 'font-size:14px'}, root);
+  SD.txt('\u2191 speech S', {x: PX + 6, y: PY + 18, style: 'font-size:14px;fill:#5d6d7e'}, root);
+  SD.txt('speech S', {x: 296, y: PY + PH + 26, 'text-anchor': 'end', style: 'font-size:14px'}, root);
+  SD.txt('gray, before hearing', {x: 2, y: PY + PH + 66, style: 'font-size:14px;fill:#5d6d7e'}, root);
+  SD.txt('purple, given Y', {x: 298, y: PY + PH + 66, 'text-anchor': 'end', style: 'font-size:14px;font-weight:600;fill:#7d3c98'}, root);
   var handle = SD.el('polygon', {style: 'fill:#7d3c98;touch-action:none', 'class': 'tl-handle', tabindex: '0', role: 'slider',
-    'aria-label': 'Heard value. Left and right arrow keys move it, Home and End jump to its ends.', 'aria-valuemin': '-4', 'aria-valuemax': '4'}, svg);
+    'aria-label': 'Heard value. Left and right arrow keys move it, Home and End jump to its ends.', 'aria-valuemin': '-4', 'aria-valuemax': '4'}, root);
   var xi = document.getElementById('slXi'), Y0 = 2.0, HALF = 0.3;
   function curve(mu, sd){
     var d = '';
@@ -55,7 +57,7 @@
       ', heard ' + Y0.toFixed(1) + ', guess ' + (G * Y0).toFixed(2) + ', remaining spread ' + sp.toFixed(2) + '.';
   }
   function setY(evt){
-    var b = svg.getBoundingClientRect(), vx = (evt.clientX - b.left) / b.width * 300;
+    var b = svg.getBoundingClientRect(), vx = ((evt.clientX - b.left) / b.width * 640 - 20) * 300 / 600;
     var y = (vx - PX) / PW * 2 * LIM - LIM; Y0 = Math.round(Math.max(-4, Math.min(4, y)) * 10) / 10; draw();
   }
   var dragging = false;

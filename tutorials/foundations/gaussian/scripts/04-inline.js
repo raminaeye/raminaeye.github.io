@@ -2,11 +2,13 @@
 /* Figure 2 walkthrough: build the bell from one value. Words on the axis, never numbers. */
 (function(){
   var svg = document.getElementById('gwSvg'); if (!svg) return;
+  function plate(svgEl, id, W, H2) { var defs = SD.el('defs', {}, svgEl), grad = SD.el('linearGradient', { id: id, x1: 0, y1: 0, x2: 0, y2: 1 }, defs); SD.el('stop', { offset: '0%', 'stop-color': '#ffffff' }, grad); SD.el('stop', { offset: '100%', 'stop-color': '#fbfcfd' }, grad); SD.el('rect', { x: 1, y: 1, width: 638, height: H2 - 2, rx: 14, style: 'fill:url(#' + id + ');stroke:#e2e8f0;stroke-width:1.2' }, svgEl); return SD.el('g', { transform: 'translate(20 20) scale(' + (600 / W) + ')' }, svgEl); }
+  var root = plate(svg, 'f2-plate', 340, 456);
   var BLUE = '#1f618d', OR = '#a04000', PU = '#7d3c98', INK = '#2c3e50';
   var C = 150, S = 46, Y0 = 176, X = 1.4, step = 0;
   function px(r){ return C + r * S; }
   function path(f, a, b){ var d = ''; for (var i = 0; i <= 120; i++) { var r = a + (b - a) * i / 120, y = f(r); if (y === null) continue; d += (d ? ' L' : 'M') + px(r).toFixed(1) + ',' + y.toFixed(1); } return d; }
-  var g = {}; ['axis','dist','units','para','bell','area'].forEach(function(k){ g[k] = SD.el('g', {}, svg); });
+  var g = {}; ['axis','dist','units','para','bell','area'].forEach(function(k){ g[k] = SD.el('g', {}, root); });
   SD.el('line', {x1: 6, y1: Y0, x2: 334, y2: Y0, style: 'stroke:#7f8c8d;stroke-width:1.5px'}, g.axis);
   SD.el('line', {x1: C, y1: Y0 - 6, x2: C, y2: Y0 + 6, style: 'stroke:' + BLUE + ';stroke-width:3px'}, g.axis);
   var cl = SD.txt('centre', {x: C, y: Y0 + 24, 'text-anchor': 'middle', style: 'font-size:14px;font-weight:600;fill:' + BLUE}, g.axis);
@@ -29,8 +31,8 @@
   var H2 = 92;
   SD.el('path', {d: path(function(r){ return Y0 - Math.exp(-r * r / 2) * H2; }, -3.2, 3.9) + ' L' + px(3.9) + ',' + Y0 + ' L' + px(-3.2) + ',' + Y0 + ' Z', style: 'fill:' + BLUE + ';fill-opacity:.22;stroke:' + BLUE + ';stroke-width:3px'}, g.area);
   SD.txt('area one', {x: C, y: Y0 - 30, 'text-anchor': 'middle', style: 'font-size:14px;font-weight:700;fill:' + INK}, g.area);
-  var hit = SD.el('line', {style: 'stroke:' + OR + ';stroke-width:1.6px;stroke-dasharray:3 3'}, svg);
-  var hp = SD.el('circle', {r: 5.5, style: 'fill:' + OR}, svg);
+  var hit = SD.el('line', {style: 'stroke:' + OR + ';stroke-width:1.6px;stroke-dasharray:3 3'}, root);
+  var hp = SD.el('circle', {r: 5.5, style: 'fill:' + OR}, root);
   var READ = ['A value x and the centre of its bell.',
     'Subtract the centre: what matters is how far x sits from it.',
     'Divide by the spread: the axis is now counted in spreads, so every bell shares one scale. This value sits at 1.4 spreads.',

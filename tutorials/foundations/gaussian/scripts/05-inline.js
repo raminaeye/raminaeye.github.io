@@ -3,15 +3,17 @@
    Plain distance |p|; cloud distance r = sqrt(p' Sigma^-1 p). Bars only, no digits. */
 (function(){
   var svg = document.getElementById('gcSvg'); if (!svg) return;
+  function plate(svgEl, id, W, H2) { var defs = SD.el('defs', {}, svgEl), grad = SD.el('linearGradient', { id: id, x1: 0, y1: 0, x2: 0, y2: 1 }, defs); SD.el('stop', { offset: '0%', 'stop-color': '#ffffff' }, grad); SD.el('stop', { offset: '100%', 'stop-color': '#fbfcfd' }, grad); SD.el('rect', { x: 1, y: 1, width: 638, height: H2 - 2, rx: 14, style: 'fill:url(#' + id + ');stroke:#e2e8f0;stroke-width:1.2' }, svgEl); return SD.el('g', { transform: 'translate(20 20) scale(' + (600 / W) + ')' }, svgEl); }
+  var root = plate(svg, 'f8-plate', 340, 640);
   var BLUE = '#1f618d', OR = '#a04000', PU = '#7d3c98', TEAL = '#117864', INK = '#2c3e50';
   var CX = 170, CY = 136, U = 26, B = 0.45, A = 1.8, TH = Math.PI / 4, P = [-0.85, 0.75];
   var PX0 = 4, PY0 = 4, PW = 332, PH = 264;
   var rnd = SD.rng(11), Z = [];
   function gauss(){ var a = rnd() || 1e-9, b = rnd(); return Math.sqrt(-2 * Math.log(a)) * Math.cos(2 * Math.PI * b); }
   for (var i = 0; i < 260; i++) Z.push([gauss(), gauss()]);
-  SD.el('rect', {x: PX0, y: PY0, width: PW, height: PH, style: 'fill:#fbfcfd;stroke:#e1e4e8'}, svg);
-  var cp = SD.el('clipPath', {id: 'gcClip'}, SD.el('defs', {}, svg)); SD.el('rect', {x: PX0, y: PY0, width: PW, height: PH}, cp);
-  var g = SD.el('g', {'clip-path': 'url(#gcClip)'}, svg);
+  SD.el('rect', {x: PX0, y: PY0, width: PW, height: PH, style: 'fill:#fbfcfd;stroke:#e1e4e8'}, root);
+  var cp = SD.el('clipPath', {id: 'f8-clip'}, SD.el('defs', {}, svg)); SD.el('rect', {x: PX0, y: PY0, width: PW, height: PH}, cp);
+  var g = SD.el('g', {'clip-path': 'url(#f8-clip)'}, root);
   var dots = Z.map(function(){ return SD.el('circle', {r: 2.2, style: 'fill:' + BLUE + ';opacity:.32'}, g); });
   var rings = [1, 2].map(function(k){ return SD.el('ellipse', {style: 'fill:none;stroke:' + TEAL + ';stroke-width:1.2px;opacity:' + (0.75 - k * 0.15) + ';stroke-dasharray:5 4'}, g); });
   var plain = SD.el('circle', {style: 'fill:none;stroke:#7f8c8d;stroke-width:2.5px'}, g);
@@ -20,16 +22,16 @@
   SD.el('circle', {cx: CX, cy: CY, r: 3.5, style: 'fill:' + INK}, g);
   var ax = SD.el('g', {'class': 'gc-ax tl-handle', style: 'touch-action:none;cursor:grab', tabindex: '0', role: 'slider',
     'aria-label': 'Purple handle, cloud long axis and tilt. Left and right arrows tilt, up and down arrows stretch, Home and End jump the long axis to its ends.',
-    'aria-valuemin': '0.7', 'aria-valuemax': '2.4'}, svg);
+    'aria-valuemin': '0.7', 'aria-valuemax': '2.4'}, root);
   SD.el('circle', {r: 16, style: 'fill:transparent'}, ax); SD.el('circle', {r: 8, style: 'fill:#fff;stroke:' + PU + ';stroke-width:3px'}, ax);
   var tp = SD.el('g', {'class': 'gc-tp tl-handle', style: 'touch-action:none;cursor:grab', tabindex: '0', role: 'slider',
     'aria-label': 'Orange test point. Arrow keys move it across and up, Home and End jump it across to its ends.',
-    'aria-valuemin': '-3', 'aria-valuemax': '3'}, svg);
+    'aria-valuemin': '-3', 'aria-valuemax': '3'}, root);
   SD.el('circle', {r: 16, style: 'fill:transparent'}, tp); SD.el('circle', {r: 7, style: 'fill:' + OR + ';stroke:#fff;stroke-width:2px'}, tp);
-  SD.txt('plain distance', {x: 4, y: 296, style: 'font-size:14px;fill:#5d6d7e'}, svg);
-  SD.txt('cloud distance', {x: 4, y: 326, style: 'font-size:14px;font-weight:600;fill:' + TEAL}, svg);
-  var bp = SD.el('rect', {x: 112, y: 284, height: 16, 'class': 'gc-bar', style: 'fill:#95a5a6'}, svg);
-  var bc = SD.el('rect', {x: 112, y: 314, height: 16, 'class': 'gc-bar', style: 'fill:' + TEAL}, svg);
+  SD.txt('plain distance', {x: 4, y: 296, style: 'font-size:14px;fill:#5d6d7e'}, root);
+  SD.txt('cloud distance', {x: 4, y: 326, style: 'font-size:14px;font-weight:600;fill:' + TEAL}, root);
+  var bp = SD.el('rect', {x: 112, y: 284, height: 16, 'class': 'gc-bar', style: 'fill:#95a5a6'}, root);
+  var bc = SD.el('rect', {x: 112, y: 314, height: 16, 'class': 'gc-bar', style: 'fill:' + TEAL}, root);
   var BU = 34, BMAX = 222;
   /* the test point is clamped well inside the plot, across -3 to 3 and up -2.4 to 2.4,
      so the dot and its rings stay in the cloud picture instead of clipping at the frame */
@@ -63,7 +65,7 @@
       '. Plain distance ' + d.toFixed(2) + ', cloud distance ' + r.toFixed(2) + '.';
   }
   var drag = null;
-  function local(e){ var b = svg.getBoundingClientRect(); return [((e.clientX - b.left) / b.width * 340 - CX) / U, (CY - (e.clientY - b.top) / b.height * 340) / U]; }
+  function local(e){ var b = svg.getBoundingClientRect(); return [(((e.clientX - b.left) / b.width * 640 - 20) * 340 / 600 - CX) / U, (CY - ((e.clientY - b.top) / b.height * 640 - 20) * 340 / 600) / U]; }
   [[ax, 'ax'], [tp, 'tp']].forEach(function(h){
     h[0].addEventListener('pointerdown', function(e){ drag = h[1]; svg.setPointerCapture(e.pointerId); e.preventDefault(); e.stopPropagation(); });
     h[0].addEventListener('touchstart', function(e){ e.preventDefault(); }, {passive: false});

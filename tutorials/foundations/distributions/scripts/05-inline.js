@@ -4,26 +4,28 @@
    a press or drag that changes nothing never recounts. Markers start below the word labels. */
 (function(){
   var svg = document.getElementById('dtSvg'); if (!svg) return;
+  function plate(svgEl, id, W, H2) { var defs = SD.el('defs', {}, svgEl), grad = SD.el('linearGradient', { id: id, x1: 0, y1: 0, x2: 0, y2: 1 }, defs); SD.el('stop', { offset: '0%', 'stop-color': '#ffffff' }, grad); SD.el('stop', { offset: '100%', 'stop-color': '#fbfcfd' }, grad); SD.el('rect', { x: 1, y: 1, width: 638, height: H2 - 2, rx: 14, style: 'fill:url(#' + id + ');stroke:#e2e8f0;stroke-width:1.2' }, svgEl); return SD.el('g', { transform: 'translate(20 20) scale(' + (600 / W) + ')' }, svgEl); }
+  var root = plate(svg, 'f7-plate', 340, 513);
   var W = ["mat", "floor", "sofa", "rug", "bed"], P = [0.41,0.25,0.16,0.11,0.07].slice();
   var BLUE = '#1f618d', PU = '#7d3c98', INK = '#2c3e50';
   var X0 = 20, L = 300, SY = 196, SH = 30, BY = 132, BH = 104, SC = BH / 0.6, MIN = 0.03, CAP = 0.6;
   var cx = W.map(function(w, i){ return 50 + i * 60; });
   var rnd = SD.rng(7), counts = [0,0,0,0,0], total = 0, queue = 0, raf = 0, last = 0, markers = [];
-  SD.el('line', {x1: 18, y1: BY, x2: 322, y2: BY, style: 'stroke:#7f8c8d;stroke-width:1.5px'}, svg);
+  SD.el('line', {x1: 18, y1: BY, x2: 322, y2: BY, style: 'stroke:#7f8c8d;stroke-width:1.5px'}, root);
   var fill = [], tally = [];
   W.forEach(function(w, i){
-    fill.push(SD.el('rect', {x: cx[i] - 20, width: 18, style: 'fill:' + BLUE + ';opacity:.85'}, svg));
-    tally.push(SD.el('rect', {x: cx[i] + 2, width: 18, style: 'fill:none;stroke:' + INK + ';stroke-width:2.5px'}, svg));
-    SD.txt(w, {x: cx[i], y: BY + 18, 'text-anchor': 'middle', style: 'font-size:14px'}, svg);
+    fill.push(SD.el('rect', {x: cx[i] - 20, width: 18, style: 'fill:' + BLUE + ';opacity:.85'}, root));
+    tally.push(SD.el('rect', {x: cx[i] + 2, width: 18, style: 'fill:none;stroke:' + INK + ';stroke-width:2.5px'}, root));
+    SD.txt(w, {x: cx[i], y: BY + 18, 'text-anchor': 'middle', style: 'font-size:14px'}, root);
   });
-  SD.txt('chance', {x: 8, y: 14, style: 'font-size:13px;fill:' + BLUE + ';font-weight:600'}, svg);
-  SD.txt('share of draws', {x: 332, y: 14, 'text-anchor': 'end', style: 'font-size:13px;fill:' + INK + ';font-weight:600'}, svg);
-  var segG = SD.el('g', {}, svg), mkG = SD.el('g', {}, svg), hG = SD.el('g', {}, svg);
+  SD.txt('chance', {x: 8, y: 14, style: 'font-size:13px;fill:' + BLUE + ';font-weight:600'}, root);
+  SD.txt('share of draws', {x: 332, y: 14, 'text-anchor': 'end', style: 'font-size:13px;fill:' + INK + ';font-weight:600'}, root);
+  var segG = SD.el('g', {}, root), mkG = SD.el('g', {}, root), hG = SD.el('g', {}, root);
   var segs = W.map(function(w, i){ return SD.el('rect', {y: SY, height: SH, 'class': 'dt-seg', style: 'fill:' + BLUE + ';opacity:' + (0.95 - i * 0.15) + ';stroke:#fff;stroke-width:1.5px'}, segG); });
   var handles = [0,1,2,3].map(function(i){ var h = SD.el('g', {'class': 'tl-handle', style: 'touch-action:none', tabindex: '0', role: 'slider',
     'aria-label': 'Divider between ' + W[i] + ' and ' + W[i + 1] + ', chance boundary. Arrow keys move it, Home and End jump to its ends.',
     'aria-valuemin': '0', 'aria-valuemax': '100'}, hG); SD.el('rect', {x: -11, y: SY - 6, width: 22, height: SH + 26, style: 'fill:transparent'}, h); SD.el('line', {x1: 0, y1: SY - 4, x2: 0, y2: SY + SH + 4, style: 'stroke:' + INK + ';stroke-width:3px'}, h); SD.el('circle', {cx: 0, cy: SY + SH + 12, r: 8, style: 'fill:#fff;stroke:' + INK + ';stroke-width:2.5px'}, h); return h; });
-  SD.txt('drag a divider', {x: 170, y: SY + SH + 34, 'text-anchor': 'middle', style: 'font-size:13px;fill:#5d6d7e'}, svg);
+  SD.txt('drag a divider', {x: 170, y: SY + SH + 34, 'text-anchor': 'middle', style: 'font-size:13px;fill:#5d6d7e'}, root);
   function ends(){ var e = [], a = 0; P.forEach(function(p){ a += p; e.push(a); }); return e; }
   function draw(){
     var e = ends();
@@ -63,7 +65,7 @@
   document.getElementById('dtOne').addEventListener('click', function(){ burst(1); });
   document.getElementById('dtMany').addEventListener('click', function(){ burst(1500); });
   var drag = -1, dragStart = null;
-  function vx(evt){ var b = svg.getBoundingClientRect(); return (evt.clientX - b.left) / b.width * 340; }
+  function vx(evt){ var b = svg.getBoundingClientRect(); return ((evt.clientX - b.left) / b.width * 640 - 20) * 340 / 600; }
   handles.forEach(function(h, i){
     h.addEventListener('pointerdown', function(e){ drag = i; dragStart = {p: P.slice(), counts: counts.slice(), total: total}; queue = 0; counts = [0,0,0,0,0]; total = 0; svg.setPointerCapture(e.pointerId); e.preventDefault(); draw(); });
     h.addEventListener('touchstart', function(e){ e.preventDefault(); }, {passive: false});

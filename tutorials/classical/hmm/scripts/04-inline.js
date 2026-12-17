@@ -20,7 +20,10 @@
   SD.el('line', {x1: GX0, y1: gy(1 / 3), x2: GX1, y2: gy(1 / 3), style: 'stroke:#0e6b59;stroke-width:2px;stroke-dasharray:6 4'}, svg);
   SD.txt('long-run share', {x: GX1 - 3, y: gy(1 / 3) - 8, 'text-anchor': 'end', style: 'font-size:14px;fill:#117a65;font-weight:700'}, svg);
   SD.txt('rainy share so far', {x: GX0, y: GY0 - 6, style: 'font-size:14px;fill:#1f618d'}, svg);
-  SD.txt('days', {x: GX1, y: GY1 + 17, 'text-anchor': 'end', style: 'font-size:14px;fill:#5d6d7e'}, svg);
+  SD.txt('0', {x: GX0 - 2, y: GY1 + 17, style: 'font-size:14px;fill:#5d6d7e'}, svg);
+  SD.txt('5000 days', {x: GX1, y: GY1 + 17, 'text-anchor': 'end', style: 'font-size:14px;fill:#5d6d7e'}, svg);
+  SD.txt('0.6', {x: GX0, y: GY0 + 14, style: 'font-size:14px;fill:#5d6d7e;stroke:#fff;stroke-width:3px;paint-order:stroke'}, svg);
+  SD.txt('0', {x: GX0, y: GY1 - 4, style: 'font-size:14px;fill:#5d6d7e'}, svg);
   var line = SD.el('path', {style: 'fill:none;stroke:#1f618d;stroke-width:2.5px'}, svg);
   function draw(){
     var s = +sl.value, st = 0, rain = 0, d = '';
@@ -56,7 +59,9 @@
   var GY0 = 160, GY1 = 214;
   SD.el('line', {x1: X0, y1: GY1, x2: cx(29) + TW, y2: GY1, style: 'stroke:#5d6d7e;stroke-width:1px'}, svg);
   SD.el('line', {x1: X0, y1: (GY0 + GY1) / 2, x2: cx(29) + TW, y2: (GY0 + GY1) / 2, style: 'stroke:#d5dbdf;stroke-width:1px;stroke-dasharray:4 3'}, svg);
-  SD.txt('one half', {x: cx(29) + TW, y: GY0 - 6, 'text-anchor': 'end', style: 'font-size:14px;fill:#5d6d7e'}, svg);
+  SD.txt('1', {x: X0, y: GY0 + 14, style: 'font-size:14px;fill:#5d6d7e'}, svg);
+  SD.txt('one half', {x: cx(29) + TW, y: (GY0 + GY1) / 2 - 6, 'text-anchor': 'end', style: 'font-size:14px;fill:#5d6d7e'}, svg);
+  SD.txt('0', {x: X0, y: GY1 - 4, style: 'font-size:14px;fill:#5d6d7e;stroke:#fff;stroke-width:3px;paint-order:stroke'}, svg);
   var curve = SD.el('path', {style: 'fill:#a04000;fill-opacity:.15;stroke:#a04000;stroke-width:2.5px'}, svg);
   SD.txt('fair', {x: 226, y: 14, 'text-anchor': 'end', style: 'font-size:14px;font-weight:700;fill:#1f618d'}, svg);
   SD.txt('loaded', {x: 284, y: 14, 'text-anchor': 'end', style: 'font-size:14px;font-weight:700;fill:#c0392b'}, svg);
@@ -133,19 +138,24 @@
     else if (traced) txt = 'Trace back from the better last cell: fair for six rolls, then loaded.';
     else if (tt === 7) txt = 'This roll is a 6. The best previous die for loaded is now fair.';
     else txt = 'This roll is a ' + R[S] + '. Each die’s best previous die is itself.';
-    document.getElementById('hvOut').textContent = 'State ' + (S + 1) + ' of 10. ' + txt;
-    document.querySelectorAll('#hmmEqH4 [data-eqline]').forEach(function(l){ var ix = +l.getAttribute('data-eqline'); l.classList.toggle('eq-active', S === 0 ? ix === 0 : ix > 0); });
+    var dc = D[Math.min(S, 8)];
+    document.getElementById('hvOut').textContent = 'State ' + (S + 1) + ' of 10. ' + txt + ' Best path log chances at this roll are fair ' + dc[0].toFixed(2) + ' and loaded ' + dc[1].toFixed(2) + '.';
+    document.querySelectorAll('#hmmEqH4 .eq-line').forEach(function(l){ l.classList.add('eq-active'); });
     document.getElementById('hvPrev').disabled = S === 0; document.getElementById('hvStep').disabled = S === MAX;
   }
-  function stop(){ if (timer) { clearInterval(timer); timer = null; } document.getElementById('hvPlay').textContent = 'Play'; }
+  var hvLive = document.getElementById('hvOut');
+  function stop(announce){ var was = !!timer; if (timer) { clearInterval(timer); timer = null; } document.getElementById('hvPlay').textContent = 'Play';
+    hvLive.setAttribute('aria-live', 'polite');
+    if (was && announce) { var t = hvLive.textContent; hvLive.textContent = ''; hvLive.textContent = t; } }
   document.getElementById('hvStep').addEventListener('click', function(){ stop(); if (S < MAX) { S++; draw(); } });
   document.getElementById('hvPrev').addEventListener('click', function(){ stop(); if (S > 0) { S--; draw(); } });
   document.getElementById('hvReset').addEventListener('click', function(){ stop(); S = 0; draw(); });
   document.getElementById('hvPlay').addEventListener('click', function(){
-    if (timer) { stop(); return; }
+    if (timer) { stop(true); return; }
     if (S >= MAX) S = 0;
-    this.textContent = 'Pause'; draw();
-    timer = setInterval(function(){ if (S >= MAX) { stop(); return; } S++; draw(); }, 3000);
+    this.textContent = 'Pause';
+    hvLive.setAttribute('aria-live', 'off'); draw();
+    timer = setInterval(function(){ if (S >= MAX) { stop(true); return; } S++; draw(); }, 3000);
   });
   draw();
 })();

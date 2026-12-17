@@ -89,22 +89,19 @@
      }
      var selFace = 0;
      function selectFace(face) {
-       setK(face);  /* picking a bar keeps the top k up to it, so both readouts agree */
        selFace = face;
-       for (var q = 0; q < cells.length; q++) { cells[q].classList.remove('sel'); if (cells[q].setAttribute) cells[q].setAttribute('aria-pressed', 'false'); }
-       for (var r = 0; r < barBtns.length; r++) { barBtns[r].classList.remove('sel'); barBtns[r].setAttribute('aria-pressed', 'false'); }
+       setK(face);  /* picking a bar keeps the top k up to it, so both readouts agree */
        var cellIdx = face <= 6 ? face - 1 : 7;
-       cells[cellIdx].classList.add('sel'); cells[cellIdx].setAttribute('aria-pressed', 'true');
-       barBtns[face - 1].classList.add('sel'); barBtns[face - 1].setAttribute('aria-pressed', 'true');
        setEigVeil(cellIdx);
        /* the red swatch names the red (selected) bar in place */
        info.innerHTML = '<span class="eig-sw" aria-hidden="true"></span>Eigenface ' + face + ' (red), holding ' + SHARES[face - 1].toFixed(2) + ' percent, ' +
          (face === 1 ? 'carries the most variance of any direction.' : 'adds less variance than every eigenface before it.');
      }
-     /* Rest state: neutral, no cell pre-highlighted. The spotlight appears
-        only on interaction (click a cell or bar). */
+     /* Clear the spotlight veil and its note. The pressed and selected
+        state is then set by setK, so rest at k 7 names top 7 as selected
+        while the veil spotlight appears only on a cell or bar click. */
      function faceRest() {
-       for (var q = 0; q < cells.length; q++) { cells[q].classList.remove('sel'); if (cells[q].setAttribute) cells[q].setAttribute('aria-pressed', 'false'); }
+       for (var q = 0; q < cells.length; q++) { cells[q].classList.remove('sel'); if (q !== 6 && q !== 8) cells[q].setAttribute('aria-pressed', 'false'); }
        for (var r = 0; r < barBtns.length; r++) { barBtns[r].classList.remove('sel'); barBtns[r].setAttribute('aria-pressed', 'false'); }
        document.getElementById('eigVeil').classList.remove('on');
        info.textContent = '';
@@ -121,8 +118,21 @@
        for (var r = 0; r < barBtns.length; r++) {
          barBtns[r].classList.toggle('dimmed', r + 1 > k);
        }
-       /* a selection outside the kept set would contradict the k readout */
-       if (selFace > k) faceRest();
+       /* a spotlight on a face other than the current k would contradict
+          the readout, so moving k away from a clicked face clears it */
+       if (selFace && selFace !== k) faceRest();
+       /* pressed state always names the current k, at rest and in every
+          state the slider, Play, and Reset can reach */
+       for (var q2 = 0; q2 < cells.length; q2++) {
+         if (q2 === 6 || q2 === 8) continue;
+         var cellOn = faceOf(q2) === k;
+         cells[q2].classList.toggle('sel', cellOn);
+         cells[q2].setAttribute('aria-pressed', cellOn ? 'true' : 'false');
+       }
+       for (var r2 = 0; r2 < barBtns.length; r2++) {
+         barBtns[r2].classList.toggle('sel', r2 + 1 === k);
+         barBtns[r2].setAttribute('aria-pressed', r2 + 1 === k ? 'true' : 'false');
+       }
        var ev = document.getElementById('eigKVal'); if (ev) ev.textContent = String(k);
        kEl.setAttribute('aria-valuetext', 'k ' + k + ' of 1 to 7, kept share ' + CUM[k - 1].toFixed(2) + ' percent');
        keptEl.innerHTML = 'Keeping top <strong>' + k + '</strong> eigenfaces holds <strong>' + CUM[k - 1].toFixed(2) +
@@ -130,16 +140,20 @@
      }
      var timers = [];
      var playing = false;
-     function stopPlay() {
+     function stopPlay(announce) {
+       var was = playing;
        timers.forEach(function (t) { clearTimeout(t); });
        timers = [];
        playing = false;
        playBtn.textContent = 'Play';
+       keptEl.setAttribute('aria-live', 'polite');
+       if (was && announce) { var h = keptEl.innerHTML; keptEl.innerHTML = ''; keptEl.innerHTML = h; }
      }
      playBtn.addEventListener('click', function () {
-       if (playing) { stopPlay(); return; }
+       if (playing) { stopPlay(true); return; }
        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) { faceRest(); setK(7); info.innerHTML = 'Counted <var>\\(k\\)</var> from 1 to 7 at once, and each added eigenface adds less.'; if (window.siteMath) siteMath.typeset(info); return; }
        playing = true;
+       keptEl.setAttribute('aria-live', 'off');
        faceRest();
        playBtn.textContent = 'Stop';
        if (typeof playScrollEnsure === 'function') { try { playScrollEnsure(document.getElementById('eigFigDemo')); } catch (e) {} }
@@ -151,16 +165,16 @@
            timers.push(setTimeout(function () { if (playing) setK(k); }, at));
          })(seq[i], i * STEP_MS);
        }
-       timers.push(setTimeout(function () { stopPlay(); }, seq.length * STEP_MS));
+       timers.push(setTimeout(function () { stopPlay(true); }, seq.length * STEP_MS));
      });
      kEl.addEventListener('input', function () { stopPlay(); setK(parseInt(kEl.value, 10)); });
      var eigResetBtn = document.getElementById('eigReset');
      if (eigResetBtn) eigResetBtn.addEventListener('click', function () {
        stopPlay();
-       setK(7);
        faceRest();
+       setK(7);
      });
-     setK(7);
      faceRest();
+     setK(7);
    })();
    

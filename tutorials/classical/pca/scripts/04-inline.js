@@ -174,22 +174,22 @@
 
      var STAGES = [
        { title: 'the mean face',
-         narr: 'Every rebuild starts from the mean face, the pixel-by-pixel average of the faces.',
+         narr: 'Every rebuild starts from the mean face, the pixel-by-pixel average of the 400 faces at 32 by 32 pixels. Its pixel values run from 0.26 to 0.74 on a 0 to 1 brightness scale.',
          draw: drawS1 },
        { title: 'center the face',
-         narr: "Subtract the mean. What is left is this face's difference from average.",
+         narr: "Subtract the mean from Person 20. What is left is this face's difference from average, running from -0.39 at the darkest pixel to 0.27 at the brightest.",
          draw: drawS2 },
        { title: 'which pixels vary together',
-         narr: 'PCA records which pixels vary together across the faces.',
+         narr: 'PCA records which pixels vary together across the 400 faces. At 32 by 32 pixels the covariance table holds 1024 rows and 1024 columns, one row and column per pixel.',
          draw: drawS3 },
        { title: 'the eigenfaces',
-         narr: 'The directions of biggest variation. Reshaped into images, they look like ghostly faces.',
+         narr: 'The directions of biggest variation. Reshaped into images, they look like ghostly faces. The first four hold 25.39, 14.88, 8.39, and 5.23 percent of the variance.',
          draw: drawS4 },
        { title: 'the code, as bars',
-         narr: "This face's code says how much of each eigenface it holds.",
+         narr: "This face's code says how much of each eigenface it holds. Person 20 has code amounts 0.80, 2.81, -0.35, 0.09, -0.25, -0.14, -0.43, and 0.16 on the first eight eigenfaces.",
          draw: drawS5 },
        { title: 'rebuild',
-         narr: 'Mean plus the weighted eigenfaces gives the face back. The tool in Section 5 runs this sum for any <var>\\(k\\)</var>.',
+         narr: 'Mean plus the eight weighted eigenfaces gives the face back, keeping 65.48 percent of the variance. The average squared pixel gap to the original is 0.0041.',
          draw: drawS6 }
      ];
 
@@ -327,14 +327,20 @@
        backBtn.disabled = (stage === 1);
        nextBtn.disabled = (stage === 6);
        dots.forEach(function (d) {
-         d.classList.toggle('active', parseInt(d.getAttribute('data-s'), 10) === stage);
+         var on = parseInt(d.getAttribute('data-s'), 10) === stage;
+         d.classList.toggle('active', on);
+         d.setAttribute('aria-pressed', on ? 'true' : 'false');
+         if (on) d.setAttribute('aria-current', 'step'); else d.removeAttribute('aria-current');
        });
        var m = PS_EQ[stage - 1];
        syncEq('pcaStepEq', m.lines, m.terms);
      }
-     function stop() {
+     function stop(announce) {
+       var was = !!timer;
        if (timer) { clearTimeout(timer); timer = null; }
        playBtn.textContent = 'Play';
+       narr.setAttribute('aria-live', 'polite');
+       if (was && announce) { var t = narr.textContent; narr.textContent = ''; narr.textContent = t; }
      }
      function go(n) {
        stop();
@@ -347,14 +353,15 @@
          render();
          timer = setTimeout(tick, STEP_MS);
        } else {
-         stop();
+         stop(true);
        }
      }
      backBtn.addEventListener('click', function () { go(stage - 1); });
      nextBtn.addEventListener('click', function () { go(stage + 1); });
      playBtn.addEventListener('click', function () {
-       if (timer) { stop(); return; }
+       if (timer) { stop(true); return; }
        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) { go(6); return; }
+       narr.setAttribute('aria-live', 'off');
        if (stage >= 6) { stage = 1; render(); }
        playBtn.textContent = 'Stop';
        timer = setTimeout(tick, STEP_MS);

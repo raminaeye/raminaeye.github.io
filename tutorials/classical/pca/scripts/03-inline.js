@@ -184,14 +184,19 @@
        draw(faceIdx, kCur);
      }
 
-     function stop() {
+     function stop(announce) {
+       var was = !!timer;
        if (timer) { clearTimeout(timer); timer = null; }
        playBtn.textContent = 'Play';
+       stats.setAttribute('aria-live', 'polite');
+       var po = document.getElementById('facePersonOut');
+       if (po) { po.setAttribute('aria-live', 'polite');
+         if (was && announce) { var t = po.textContent; po.textContent = ''; po.textContent = t; } }
      }
      var STEP_MS = 3000;
      var FACE_SEQ = [1, 2, 4, 7, 10, 16, 24], faceI = 0;
      function tick() {
-       if (faceI >= FACE_SEQ.length) { stop(); return; }
+       if (faceI >= FACE_SEQ.length) { stop(true); return; }
        kCur = FACE_SEQ[faceI++];
        shown = true;
        slider.value = String(kCur);
@@ -199,12 +204,14 @@
        timer = setTimeout(tick, STEP_MS);
      }
      playBtn.addEventListener('click', function () {
-       if (timer) { stop(); return; }
+       if (timer) { stop(true); return; }
        var demo = document.getElementById('faceToyDemo');
        if (demo) playScrollEnsure(demo);
        shown = true;
        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) { kCur = 24; slider.value = '24'; update(); return; }
        faceI = 0;
+       stats.setAttribute('aria-live', 'off');
+       var po2 = document.getElementById('facePersonOut'); if (po2) po2.setAttribute('aria-live', 'off');
        playBtn.textContent = 'Stop';
        tick();
      });

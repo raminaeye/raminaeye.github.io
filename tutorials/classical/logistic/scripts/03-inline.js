@@ -317,7 +317,7 @@
           if (typeof part === 'string') { out.appendChild(document.createTextNode(part)); return; }
           var pe = document.createElement(part[0]); pe.textContent = part[1]; out.appendChild(pe);
         });
-        dots.forEach(function (d, i) { d.classList.toggle('active', i === k); });
+        dots.forEach(function (d, i) { d.classList.toggle('active', i === k); if (i === k) d.setAttribute('aria-current', 'step'); else d.removeAttribute('aria-current'); });
         prev.disabled = (k === 0);
         next.disabled = (k === 3);
         syncEq('lrStepEq', EQMAP[k].lines, EQMAP[k].terms);

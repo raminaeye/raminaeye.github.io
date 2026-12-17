@@ -41,5 +41,6 @@ function mdWalk(rootId, steps, onStep) {
   }
   prev.addEventListener('click', function () { show(cur - 1); });
   next.addEventListener('click', function () { show(cur + 1); });
+  root.wtStep = function (ordinal) { show(ordinal); };
   show(0);
 }

@@ -144,5 +144,7 @@ var BB = (function () {
   function start() { if (+tS.value >= STEPS - 1) tS.value = 0; last = performance.now(); draw(); playing = true; play.innerHTML = '&#10074;&#10074;'; requestAnimationFrame(frame); }
   play.addEventListener('click', function () { if (playing && Date.now() - beat < 500) { playing = false; play.innerHTML = '&#9654;'; } else start(); });
   gS.addEventListener('input', draw); tS.addEventListener('input', function () { playing = false; play.innerHTML = '&#9654;'; draw(); });
+  var demo = document.getElementById('moeBias');
+  if (demo) demo.wtStep = function (ordinal) { playing = false; tS.value = String([0, 50, 120, 199][Math.max(0, Math.min(3, ordinal | 0))]); draw(); };
   draw();
 })();

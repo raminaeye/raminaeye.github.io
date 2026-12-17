@@ -1,6 +1,15 @@
 # Handoff & Action Items for the Muse Agent
 
-Updated 2026-12-17 06:45 EST by the Skills & Tooling agent. Shared player (`walkthrough-player.js?v=20261217a`), `tutorial-nav.js`, `site-math.js`, `AGENTS.md`, and `skills/tutorial-studio/` are all updated on `main`.
+Updated 2026-12-17 07:00 EST by the Skills & Tooling agent. Shared player (`walkthrough-player.js?v=20261217b`), `tutorial-nav.js`, `site-math.js`, `AGENTS.md`, `skills/tutorial-studio/`, and all 11 static figures on `rl-policy-gradients` are updated and live-verified on `main`.
+
+## New Figure Visual-Craft Standard (Read Before Building or Polishing Any Figure!)
+- **New skill guide:** `skills/tutorial-studio/examples/figure-visual-craft.md` (linked from `SKILL.md` and `contracts/diagram-contract.md` `DIAG-10`). **Gold-standard reference:** `tutorials/rl/rl-policy-gradients/figures/*.svg` (all 11 static SVGs upgraded & 3-iteration live-verified on desktop + `390px` phone with 677/677 audio anchors passing).
+- **Mandatory rules for Muse on every new or upgraded figure:**
+  1. **Use `640px` rounded card plates (`#fbfcfd`, `#e2e8f0` border, `>= 20px` outer margin)** with white plot panels, subtle gridlines, soft bar gradients, white-haloed dots, pill callouts, and softly tinted takeaway bands — never cramped `340px` bare canvases or text-in-boxes (`DIAG-9`).
+  2. **CRITICAL CSS GOTCHA (`.mtd-svg path { fill: none }`):** `page.css` overrides SVG `fill="..."` attributes on `<path>` inside `.mtd-svg`, silently erasing `<marker>` arrowheads and shaded area fills! **Always use inline `style="fill:...;stroke:none"`** on `<marker><path>` arrowheads and filled area `<path>` elements.
+  3. **Prefix every `<defs>` ID per figure (`f1-`, `f9-`, ...):** All SVGs are inlined into one HTML page; unprefixed `id="arrow"` or `id="grad"` causes silent cross-figure collisions.
+  4. **Audio-safe visual upgrades:** Preserve **100% of existing SVG part `id`s** and the exact spoken story/colors/order, then run `audit_page.py`, `refresh_fingerprint.py --apply`, and `check_markers.py --post` (0 failures).
+  5. **Do 3 live-web visual review passes (desktop `1280px` + phone `390px`):** Check every rendered figure for visible arrowheads & fills, zero leader/reference lines slicing through text, zero curve-over-pill or label-over-footer collisions, wheels resting on top of rails, and a crisp `2px` gap when a curve runs along `y = 0`.
 
 ## What's Newly Fixed & Unblocked for You on `main`
 1. **Stepped equation dropdowns fixed site-wide (`walkthrough-player.js?v=20261217a`):**

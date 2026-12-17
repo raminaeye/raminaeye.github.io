@@ -3,17 +3,20 @@
 <p>Builds on <a href="optimizers.html#gd-and-sgd">SGD</a> (SGD, Momentum and Nesterov, section 1) and <a href="adaptive-optimizers.html#adam">Adam</a> (Adaptive Optimizers: AdaGrad, RMSProp and Adam, section 4)</p>
 </nav>
 <p>The full training loop in PyTorch lowers the cost <var>\(J\)</var> from <a href="#factor">Section 2</a>, predicting with the average <var>\(\mu\)</var> written out, the trained form of that section. In code <code>mu</code> is the mean of the known ratings, fixed during training and never penalized, so the biases learn only offsets from it. The inputs <code>users</code>, <code>items</code> and <code>ratings</code> hold one entry per known rating, with user and movie ids already mapped to rows 0 to <var>\(n - 1\)</var>.</p>
-<pre class="cs" data-cs="7-21,22-24,29-33,34-37,38-40"><code class="language-python">import torch
+<pre class="cs" data-cs="7-24,25-27,28-36,37-40,41-43"><code class="language-python">import torch
 from torch import nn
 import torch.nn.functional as F
 from torch.optim import Adam
 from torch.utils.data import (
     DataLoader, TensorDataset)
-users = torch.tensor([0, 0, 1, 1])
-items = torch.tensor([0, 1, 0, 1])
-ratings = torch.tensor(
-    [2.5, 3.5, 3.0, 4.0])
-n_users, n_items, K = 2, 2, 4
+users = torch.tensor(
+    [0, 0, 1, 1, 1, 1])
+items = torch.tensor(
+    [0, 1, 0, 1, 2, 3])
+ratings = torch.tensor([
+    2.5, 3.5, 3.0,
+    4.0, 4.5, 3.5])
+n_users, n_items, K = 2, 4, 4
 lam = 0.02
 mu = ratings.mean()
 P = nn.Embedding(n_users, K)
@@ -44,17 +47,18 @@ for epoch in range(20):
         loss.backward()
         opt.step()</code></pre>
 <ol class="cs-notes">
-<li><span class="cs-n">1</span>Synthetic ratings and their mean mu, then vector and bias tables with K = 4 and Adam.</li>
-<li><span class="cs-n">2</span>Shuffled batches of 2 known ratings.</li>
-<li><span class="cs-n">3</span>Trained prediction line of Section 2, mu plus dot plus biases, then mean squared error.</li>
+<li><span class="cs-n">1</span>Synthetic ratings for 2 users and 4 movies and their mean mu, then vector and bias tables with K = 4 and Adam. User 0 rated only movies 0 and 1.</li>
+<li><span class="cs-n">2</span>Shuffled batches of 2 of the 6 known ratings.</li>
+<li><span class="cs-n">3</span>20 epochs of batches. Each prediction is the trained line of Section 2, mu plus dot plus biases, then mean squared error.</li>
 <li><span class="cs-n">4</span>Penalty lambda 0.02 on vectors and biases, divided by batch size.</li>
-<li><span class="cs-n">5</span>One Adam step per batch, 20 epochs.</li>
+<li><span class="cs-n">5</span>One Adam step per batch.</li>
 </ol>
 <p id="when-it-runs">Training takes one <strong>Adam</strong> step (gradient descent with a per-weight step size) per batch of ratings, for many epochs. A step costs about twice a prediction (scores, then gradients) for each rating in the batch; once trained, one prediction is one dot product of length <var>\(K\)</var>.</p>
-<p id="fill-blanks">Recommending scores every movie for one user with the trained prediction line, average included, hides the ones already rated, and returns the <var>\(k\)</var> highest. It reuses the trained tables above; <code>R</code> is the rating table with rows and columns in the same order, 0 where unrated.</p>
-<pre class="cs" data-cs="2-9,10-12,13-14,15-16"><code class="language-python">import numpy as np
-R = np.array([[2.5, 3.5],
-              [3.0, 4.0]])
+<p id="fill-blanks">Recommending scores every movie for one user with the trained prediction line, average included, hides the ones already rated, and returns the <var>\(k\)</var> highest. It reuses the trained tables above; <code>R</code> is the rating table with rows and columns in the same order, 0 where unrated. User 0 rated movies 0 and 1 and has not rated movies 2 and 3, so the printed top 2 are movies 2 and 3, in predicted order, both unseen.</p>
+<pre class="cs" data-cs="2-10,11-13,14-15,16-17"><code class="language-python">import numpy as np
+R = np.array([
+    [2.5, 3.5, 0.0, 0.0],
+    [3.0, 4.0, 4.5, 3.5]])
 def arr(emb):
     w = emb.weight.detach()
     return w.numpy()
@@ -69,10 +73,10 @@ s = np.where(seen, -np.inf, s)
 top_k = np.argsort(-s)[:k]
 print(top_k)</code></pre>
 <ol class="cs-notes">
-<li><span class="cs-n">1</span>Synthetic rating table and trained tables as NumPy arrays.</li>
+<li><span class="cs-n">1</span>Rating table, 0 where unrated, and trained tables as NumPy arrays. User 0 has zeros at movies 2 and 3.</li>
 <li><span class="cs-n">2</span>Predicted rating for every movie for user 0, average mu included.</li>
-<li><span class="cs-n">3</span>Hides movies the user already rated.</li>
-<li><span class="cs-n">4</span>Top 2 predictions.</li>
+<li><span class="cs-n">3</span>Hides movies 0 and 1, the ones user 0 already rated.</li>
+<li><span class="cs-n">4</span>Top 2 predictions: movies 2 and 3 in predicted order, both unseen by user 0.</li>
 </ol>
 <p>Adam, an optimizer that keeps a per-weight step size, keeps two running averages per weight, three copies of every vector in all. <a href="https://surprise.readthedocs.io/en/stable/matrix_factorization.html">Surprise</a>, a Python library for recommenders, ships the same model, average term included, under the name SVD, short for singular value decomposition (a historical name; it is this factorization, not the SVD of the PCA page), and trains it by plain SGD, stochastic gradient descent, which updates on one small batch of ratings at a time:</p>
 <p>Table 1 lists the Surprise settings for the same model, average term included, so its biases are offsets from the average like the loop above. Read each row across: where the setting enters, what raising it does, what lowering it does, and the default. Here n_factors is K, reg_all is lambda, lr_all is the step size, and n_epochs is the number of passes.</p><table class="diag-table"><colgroup><col style="width:26%"/><col style="width:17%"/><col style="width:18%"/><col style="width:17%"/><col style="width:22%"/></colgroup><caption>Table 1. Surprise matrix factorization settings and defaults.</caption><thead><tr><th>Setting</th><th>Where it enters</th><th>Raise it</th><th>Lower it</th><th>Default</th></tr></thead><tbody><tr><td><code>n_factors</code></td><td>Length of <var>\(p_{u}\)</var> and <var>\(q_{i}\)</var></td><td>Finer patterns, more overfitting</td><td>Coarser; 1 is one shared axis</td><td>100</td></tr><tr><td><code>reg_all</code>, <var>\(\lambda\)</var></td><td>Adds <var>\(\lambda\)</var> times every squared vector and bias to the error</td><td>Vectors shrink toward 0</td><td>0 means no penalty; rare users overfit</td><td>0.02</td></tr><tr><td><code>lr_all</code></td><td>Step size of each SGD update</td><td>Too high diverges</td><td>Too low fits slowly</td><td>0.005</td></tr><tr><td><code>n_epochs</code></td><td>Passes over the ratings</td><td>Fits training ratings closer</td><td>Underfits</td><td>20</td></tr></tbody></table>

@@ -1,6 +1,6 @@
 # Handoff & Action Items for the Muse Agent
 
-Updated 2026-12-16 22:45 EST by the Skills & Tooling agent. Shared player (`walkthrough-player.js?v=20261216j`), `tutorial-nav.js`, `site-math.js`, `AGENTS.md`, and `skills/tutorial-studio/` are all updated on `main`.
+Updated 2026-12-16 23:50 EST by the Skills & Tooling agent. Shared player (`walkthrough-player.js?v=20261216k`), `tutorial-nav.js`, `site-math.js`, `AGENTS.md`, and `skills/tutorial-studio/` are all updated on `main`.
 
 ## What's Newly Fixed & Unblocked for You on `main`
 1. **`rebuild_paragraphs.py` now actually refreshes `fp` and `hash` (unblocks Agents lane):**
@@ -13,7 +13,8 @@ Updated 2026-12-16 22:45 EST by the Skills & Tooling agent. Shared player (`walk
    - Automatically absorbs any orphan `<ol class="fig-notes">` immediately following `<figure>` (and we also fixed `reinforce` Figure 6 in source).
 4. **Hardened `audit_transcript.py`, `audit_page.py`, and `preflight.py`:**
    - `audit_transcript.py`: `LY-2` now catches `"Does that make sense?"` across **all** speakers and `"Yeah, that makes sense."`; `LY-1` missing `about` is now an **error**; added `LY-0` (0 Lily turns), `TR-JARGON`, `TR-SCHEMA` (`element_ref` string), and page-aware `TR-REF` (invented `Figure N`/`Table N`).
-   - `audit_page.py`: added `MATH-2` (MathJax & doubled `\\frac`/`\\sum`), `CODE-1`/`CODE-2`/`CODE-4` (missing `data-cs`, range/note parity, unbanded executable lines incl. Practice), `FIG-5` (orphan `.fig-notes`), `DIAG-9` (text-only SVG figure warning), `PREREQ-1` (`<details class="prereq">` must be `open`).
+   - `audit_page.py`: added `DROP-1` (empty `.eq-drop`/`.fig-drop`/`.code-drop` body), `MATH-2` (MathJax & doubled `\\frac`/`\\sum` in HTML body only — excludes `<script>` strings), `CODE-1`/`CODE-2`/`CODE-4` (missing `data-cs`, range/note parity, unbanded executable lines incl. Practice), `FIG-5` (orphan `.fig-notes`), `DIAG-9` (text-only SVG figure warning), `PREREQ-1` (`<details class="prereq">` must be `open`).
+   - **Zero blank dropdowns site-wide (`walkthrough-player.js?v=20261216k`):** `pruneEmptyDrops()` hides any empty dropdown head; `.eq-drop.eq-open` reveals `.eq-why-part` children when none is `.eq-active` (fixes 19 walkthrough cards); `.fig-drop.fig-open` now also opens `.adc-drop-body` and `.lti-drop-body` (15 figures).
    - `preflight.py`: `READY-2` no longer false-fails when inline scripts dynamically build SVG part IDs.
 5. **All Skill Contradictions Settled (`DECISIONS.md` D5–D11, `AGENTS.md`, `stages/03..10`):**
    - **D5:** Never hide walkthrough on fingerprint mismatch (warn & play).
@@ -33,4 +34,5 @@ Updated 2026-12-16 22:45 EST by the Skills & Tooling agent. Shared player (`walk
 4. **LLM 1 lane:** Splice `sentencepiece` seg 6 + Option B fingerprint refresh + batched R2 upload (HTTP 200 gate) for all 8 pages.
 5. **SSL / Gen / Eff & DL lanes:** Apply settled `MK-1` rule to unblock 7-page `data-cs` package (`simclr`, `clip`, `ssl-failure-modes`, `quantization`, `normalization-quantization`, `nas`, `prune`); fix `kd` auto-ids (`kdSoftEq`, `kdKlEq`) and missing `data-eqline` on `diffusion-training`, `prune`, `non-contrastive-ssl`; fix DL named gaps (`ctc-loss`, `gradient-descent`, `alexnet`); check 15 text-heavy figure candidates at 390px.
 6. **NotebookLM:** Restore exact `[Category][Number]Exact Tutorial Title` on the 19 notebooks + `chain-of-thought` + `quantization`; hold `kd` until `[7]` vs `[9]` numbering conflict is resolved; generate remaining 8 episodes starting with `contrastive-learning`.
-7. **30-min watchdog:** Keep ≥1 audio task running continuously (max 1 heavy process at a time); check silent sessions every 30 minutes and make an explicit restart decision rather than broadcasting again.
+7. **Empty `.eq-drop-body` source cleanup (`DROP-1`):** `adaptive-filters` (`afWalkEq-line1-drop`) and `beam-search` (`beamWalkEq2-line1-drop`) have empty `.eq-drop-body` in source (hidden at runtime by `pruneEmptyDrops()`, but populate or remove in source so `audit_page.py` exits 0).
+8. **30-min watchdog:** Keep ≥1 audio task running continuously (max 1 heavy process at a time); check silent sessions every 30 minutes and make an explicit restart decision rather than broadcasting again.

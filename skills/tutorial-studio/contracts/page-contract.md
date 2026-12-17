@@ -30,6 +30,7 @@ Single source of truth for tutorial structure, formatting, equations, figures, a
 - **EQ-1:** Every `.eq-card` has a unique `id`.
 - **EQ-2:** Every `.eq-card` uses clean KaTeX (`1.05rem`, `font-weight: 400`, never bolded or oversized). Multi-line cards give **each `.eq-line` its own named `.eq-drop`** (matching `rl-policy-gradients.html`); single-line cards use one triangle-only `▸` `.eq-drop`. All `.eq-line` equations stay **outside** `<button>` (untouched and always visible). Never stack multiple bare unlabeled `▸` triangles under one card (`EQ-6`), and name every symbol in plain words at rest above any closed dropdown (`EQ-7`). During narration, the marker **follows the equation** (`termAnchors`/`lineAnchors`/`.eq-line`), never the notes text below it.
 - **EQ-3:** Use `<div class="eq-what">`, never `<p class="eq-what">`.
+- **DROP-1:** Never ship an empty `.eq-drop-body`, `.fig-drop-body`, or `.code-drop-body` — every visible dropdown button must open real, non-empty content (enforced by `audit_page.py` `DROP-1` and `pruneEmptyDrops()` in `walkthrough-player.js`).
 
 ## Figures & Interactive Tools (`FIG-*`, `TOOL-*`, see also `contracts/diagram-contract.md`)
 - **FIG-1:** Every `<figure>` has a unique `id` and sequential `Figure N` caption.

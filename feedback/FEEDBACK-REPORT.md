@@ -2,7 +2,8 @@
 
 Collected for the separate skills model. Sessions do not change skills. They follow `skills/tutorial-studio/SKILL.md` and record new feedback here.
 
-_Processed 2026-12-16 22:45 EST (2-agent audit of all 1,256 lines from 08:56–21:00 EST → implemented & verified on `main`, `walkthrough-player.js?v=20261216j`):_
+_Processed 2026-12-16 23:50 EST (2-agent audit of all 1,256 lines + 193-tutorial dropdown sweep → implemented & verified on `main`, `walkthrough-player.js?v=20261216k`):_
+- **Zero blank/empty dropdowns site-wide (`walkthrough-player.js?v=20261216k` + `audit_page.py` `DROP-1`):** Added `pruneEmptyDrops()` to hide empty dropdown buttons, fixed 19 walkthrough equation cards whose `.eq-why-part` children were hidden when opened (`.eq-drop.eq-open` fallback CSS), fixed 15 `.adc-drop-body`/`.lti-drop-body` figure drops, raised `enhanceFigDrops()` minimum note length to 35 chars, and added `DROP-1` to `audit_page.py` (plus fixed `MATH-2` to exclude `<script>` JS string literals).
 - **`rebuild_paragraphs.py` 0-fields bug (Lane B #4):** Fixed `runCheckTargets()` in `walkthrough-player.js?v=20261216j` to emit exact 64-char `fp` + SHA-256 `hash` on every `paragraphs[id]` entry; verified on `agents-intro` (20 fields) and `retool` (29 fields) with `segments` byte-identical.
 - **Offline / CDN-blocked KaTeX route (Lane B #3):** Added `WT_KATEX_DIR` / `~/.cache/wt-katex` / `vendor/katex` local `/_wt_katex/` serving in `serve_and_check.py` + `window.__WT_KATEX_BASE` hook in `site-math.js` + `untested: true` flag on KaTeX load failure.
 - **`enhanceFigDrops()` coverage & bare `▸` head (Lane A #2, Math/SSL lanes):** Replaced fragile regex with tag-safe sentence splitter (`splitFirstSentenceHtml`), added visible `Notes` label on auto-created `.fig-drop-head`, absorbed orphan sibling `<ol class="fig-notes">` at runtime, and moved `reinforce` Figure 6 `<ol class="fig-notes">` into `.fig-drop` in source.
@@ -16,4 +17,4 @@ _Processed 2026-12-16 22:45 EST (2-agent audit of all 1,256 lines from 08:56–2
 1. **Agents lane:** Run `rebuild_paragraphs.py <slug> --apply` across the 6 Agents pages (`agents-intro` first) + quarantine superseded finals + fix `mrkl`/`retool` unit defects.
 2. **Walkthrough splices & RL gaps:** `dueling-dqn`, `dqn`, `td3`, `rl-basics`, `dpo` splices; 9 single-voice RL pages missing Lily; `rl-model-based` `rmLambdaEq` keys; `rl-alignment` 4 figures part IDs.
 3. **7 Multitask pages (MathJax → KaTeX)** + **8 Practice code blocks** + **SSL/Gen/Eff `data-cs`/`kd`/`data-eqline`** + **DL named gaps** + **15 text-heavy figure phone checks**.
-4. **LLM 1 batched R2 upload** (HTTP 200 gate) & **NotebookLM bracketed title restoration / remaining 8 episodes**.
+4. **LLM 1 batched R2 upload** (HTTP 200 gate), **NotebookLM bracketed title restoration / remaining 8 episodes**, and **2 empty `.eq-drop-body` source elements** (`adaptive-filters`, `beam-search` — `DROP-1`).

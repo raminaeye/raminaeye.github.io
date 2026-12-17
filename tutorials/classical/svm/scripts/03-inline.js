@@ -384,7 +384,7 @@
          draw: function () { drawLinear('margin'); }
        },
        {
-         caption: 'Step 4 of 4. A new green point at horizontal position minus zero point six and height minus one point two lands inside the margin. Its score is minus zero point four against a target of plus one, so its hinge charge is one point four.',
+         caption: 'Step 4 of 4. A new green point at horizontal position minus zero point six and height minus one point two lands inside the margin. Its score is plus zero point four, on the correct side but inside the margin, against a target of plus one, so its hinge charge is one minus zero point four, which is zero point six.',
          draw: function () {
            drawLinear('hinge');
            var q = { x: -0.6, y: -1.2, cls: 1 }, r = Math.max(2, Math.round(3.4 * SC));

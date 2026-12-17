@@ -152,6 +152,8 @@
       if (raf) { stop(); settle(Math.floor(pos)); return; }
       play();
     });
+    var demo2 = document.getElementById('moeBalance');
+    if (demo2) demo2.wtStep = function (ordinal) { stop(); settle([0, 10, 20, 40][Math.max(0, Math.min(3, ordinal | 0))]); };
     bReset.addEventListener('click', function () { stop(); settle(0); });
     slider.addEventListener('input', function () {
       stop();

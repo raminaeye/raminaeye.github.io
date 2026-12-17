@@ -175,6 +175,8 @@
       read.style.minHeight = mx + 'px';
       read.textContent = keep;
     }
+    var demo = document.getElementById('moeRoute');
+    if (demo) demo.wtStep = function (ordinal) { show(Math.max(0, Math.min(4, ordinal | 0))); };
     show(4);
     fitRead();
     window.addEventListener('resize', fitRead);

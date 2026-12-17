@@ -11,9 +11,10 @@
   var RECT=[[5,5],[201,5],[5,137],[201,137]];
   var OUTS=['Step 1, a circle of inputs of radius 1 goes in, with the blue and orange directions marked. Later panels build one step at a time.',
     'Step 2, the first turn lines the marked directions up with the axes. Both arrows still have length 1, a turn changes no length.',
-    'Step 3, the stretch pulls the blue axis to s1 = 2.83 times its length and shortens the orange axis to s2 = 0.44, so the circle becomes an ellipse with semi-axes 2.83 and 0.44.',
+    'Step 3, the stretch pulls the blue axis to s1 = 2.83 times its length and shortens the orange axis to s2 = 0.44, so the circle becomes an ellipse whose half-widths, its semi-axes, are 2.83 and 0.44.',
     'Step 3, rank one keeps only s1 = 2.83 and sets s2 = 0, so the orange axis flattens away entirely and the ellipse becomes a segment of half-length 2.83.',
-    'Step 4, the last turn puts the stretched shape in the output space. The longest stretch s1 = 2.83 is the spectral norm, the most any input arrow can grow.'];
+    'Step 4, the last turn puts the stretched shape in the output space. The longest stretch s1 = 2.83 is the spectral norm, the most any input arrow can grow.',
+    'Step 4, rank one, the last turn puts the segment in the output space. Only s1 = 2.83 is kept and s2 = 0, so the turned segment has half-length 2.83, the spectral norm, and the orange direction stays flattened to the centre.'];
   var TERMS=[['esEqSvd-split-m-1'],['esEqSvd-split-vt-1'],['esEqSvd-split-s-1','esEqSvd-largest-s1-1'],['esEqSvd-split-u-1','esEqSvd-split-s-1','esEqSvd-split-vt-1','esEqSvd-largest-s1-1']];
   var step=1, rank='full';
   function show(){
@@ -33,7 +34,7 @@
     E('w2s4').style.display=full?'none':'';
     E('w2s1').style.display=(step===4)?'':'none';
     E('w2s1').textContent='s\u2081 = 2.83, the spectral norm';
-    E('w2Out').textContent=(!full&&step>=3)?OUTS[3]:OUTS[step===4?4:step-1];
+    E('w2Out').textContent=(!full&&step===3)?OUTS[3]:(!full&&step===4)?OUTS[5]:OUTS[step===4?4:step-1];
     var card=E('esEqSvd');
     /* Full reading at rest: stepping highlights only. Steps 1 to 3
        highlight the first line and its parts, step 4 highlights all. */

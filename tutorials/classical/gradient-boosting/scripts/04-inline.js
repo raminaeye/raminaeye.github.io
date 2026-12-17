@@ -67,7 +67,7 @@
     'The first guess is one constant for every window. On these 26 synthetic windows, 13 moving and 13 still, the mean label is 0.5, so moving windows are under-called and still ones over-called.',
     'Each residual stick runs from the guess to the truth. Moving sticks are +0.5 and still sticks are -0.5 at the start, red where the guess is too low and purple where it is too high.',
     'A one-split tree with at least 3 windows per leaf is fitted to the sticks. Each leaf states its mean stick, positive on one side of the cut and negative on the other.',
-    'The guess moves one half of the way toward the tree step, the learning rate here, and gray is the old guess. Every stick shortens.',
+    'The guess moves one half of the way toward the tree step, the learning rate here, and gray is the old guess. Most sticks shorten, though a window the step pushes the wrong way gets a longer stick.',
     'Round two: new sticks from the new guess, a new small tree, another partial step.',
     'After 30 rounds the guess is a staircase that hugs the windows, the sticks are short, and each new tree adds little.'
   ];

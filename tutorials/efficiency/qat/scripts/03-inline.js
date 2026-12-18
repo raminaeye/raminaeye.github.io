@@ -21,9 +21,9 @@ function qatText(bits, step, right, floatRight, right0) {
   var wrong = 120 - right;
   var steps = step === 1 ? '1 QAT step' : step + ' QAT steps';
   var readout = 'At ' + bits + ' bits, ' + (step === 0 ? 'rounded only (PTQ), ' : 'after ' + steps + ', ' + (right === right0 ? 'still ' : '')) + right + ' of 120 right';
-  var rings = wrong === 0 ? 'No digit is ringed.' : 'Rings mark the ' + wrong + (wrong === 1 ? ' digit' : ' digits') + ' it gets wrong.';
+  var rings = wrong === 0 ? 'No digit is ringed.' : 'Rings mark the digits it gets wrong.';
   var aria = 'Weights rounded to ' + bits + ' bits. ' + (step === 0 ? 'With no QAT steps, rounded only' : 'After ' + steps) +
-    ', the rounded network gets ' + right + ' of 120 digits right and the float network gets ' + floatRight + ' of 120. ' + rings;
+    ', the rounded network gets ' + (wrong === 0 ? 'every digit' : wrong <= 3 ? 'nearly every digit' : 'most digits') + ' right. ' + rings;
   return { readout: readout, aria: aria };
 }
 /* qat-model-end */
@@ -115,7 +115,7 @@ function qatText(bits, step, right, floatRight, right0) {
     liveTimer = setTimeout(function () {
       liveTimer = null;
       var live = document.getElementById('qatLive');
-      if (live && live.textContent !== s.readout) live.textContent = s.readout;
+      if (live && live.textContent !== s.aria) live.textContent = s.aria;
     }, 700);
     shownKey = key;
   }

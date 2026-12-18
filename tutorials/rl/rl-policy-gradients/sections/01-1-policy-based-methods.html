@@ -82,7 +82,9 @@
 
     <figure id="rpgCartGif" class="figure mtd-fig"><img src="figures/rl/cartpole-play.gif" alt="CartPole being played: the cart slides left and right to keep the pole upright." style="max-width:360px;width:100%;display:block;margin:0 auto" /><figcaption class="caption">CartPole being played: the cart slides to keep the pole upright. This is the game the REINFORCE episode plays.</figcaption></figure>
 
-    <pre class="cs" data-cs="5-10,12-20,21-26,27-30"><code class="language-python">import gymnasium as gym
+    <p>This code runs one <var>REINFORCE</var> episode on CartPole, the smallest control problem here.</p>
+<p><strong>Imports, the game, the policy network, and the reset.</strong></p>
+<pre class="cs" data-cs="1-3,5-6,7-9,10,12-13"><code class="language-python">import gymnasium as gym
 import torch
 from torch.distributions import Categorical  # turns scores into chances to draw from
 
@@ -94,33 +96,68 @@ policy = torch.nn.Sequential(
 optimizer = torch.optim.Adam(policy.parameters(), lr=0.01)
 
 s, info = env.reset()
-log_probs, rewards, done = [], [], False
-while not done:
+log_probs, rewards, done = [], [], False</code></pre>
+<div class="code-drop">
+<button type="button" class="code-drop-head" aria-expanded="false">Code notes</button>
+<div class="code-drop-body">
+<ol class="cs-notes">
+<li><span class="cs-n">1</span><code>gymnasium</code> provides the CartPole game, <code>torch</code> builds and trains the policy network, and <code>Categorical</code> turns scores into chances to draw from.</li>
+<li><span class="cs-n">2</span>Sets <var>\(\gamma\)</var> to <var class="num">\(0.99\)</var>, so a reward one step later counts almost as much as a reward now, and opens CartPole.</li>
+<li><span class="cs-n">3</span>Builds a small policy network from the four CartPole inputs through one hundred and twenty eight hidden units to two moves. The network includes <code>Dropout(p=0.6)</code>, a layer that drops units at random as regularization, and <code>ReLU</code>, which passes positive scores through and sets negative scores to zero.</li>
+<li><span class="cs-n">4</span>Sets up <a href="adam.html">Adam</a>, an optimizer that adjusts the step size as it learns, over the policy weights.</li>
+<li><span class="cs-n">5</span>Resets the game to its starting state and starts empty lists for the log chance of each move taken and the reward each move earns.</li>
+</ol>
+</div>
+</div>
+<p><strong>Playing one full episode.</strong></p>
+<pre class="cs" data-cs="1-3,4,5-7"><code class="language-python">while not done:
     dist = Categorical(logits=policy(torch.as_tensor(s)))
     a = dist.sample()
     s, r, terminated, truncated, info = env.step(a.item())
     log_probs.append(dist.log_prob(a))
     rewards.append(r)
-    done = terminated or truncated
-G, returns = 0.0, []
+    done = terminated or truncated</code></pre>
+<div class="code-drop">
+<button type="button" class="code-drop-head" aria-expanded="false">Code notes</button>
+<div class="code-drop-body">
+<ol class="cs-notes">
+<li><span class="cs-n">1</span>Plays until the episode ends. Each round the policy scores the state, <code>Categorical</code> turns those scores into chances to draw from, taking <code>logits</code>, the raw scores, from the policy, and one move is sampled from the chances.</li>
+<li><span class="cs-n">2</span>Takes the sampled move in the game and gets the next state and reward, plus flags for the pole falling and for the episode running out of steps.</li>
+<li><span class="cs-n">3</span>Keeps each move log-probability and reward, then ends the loop when either flag is set.</li>
+</ol>
+</div>
+</div>
+<p><strong>Returns from the last reward backward.</strong></p>
+<pre class="cs" data-cs="1-4,5-6"><code class="language-python">G, returns = 0.0, []
 for r in reversed(rewards):
     G = r + gamma * G
     returns.insert(0, G)
 G_t = torch.tensor(returns)
-G_t = (G_t - G_t.mean()) / (G_t.std() + 1e-9)
-loss = -(torch.stack(log_probs) * G_t).sum()
+G_t = (G_t - G_t.mean()) / (G_t.std() + 1e-9)</code></pre>
+<div class="code-drop">
+<button type="button" class="code-drop-head" aria-expanded="false">Code notes</button>
+<div class="code-drop-body">
+<ol class="cs-notes">
+<li><span class="cs-n">1</span>Computes the return <var>\(G_{t}\)</var> backward from the last reward, shrinking each later reward by <var>\(\gamma\)</var> once per step it sits ahead, and puts each return back in episode order.</li>
+<li><span class="cs-n">2</span>Turns the returns into a tensor, then subtracts the batch mean from each return, a baseline that is the same for every step in the episode, and divides by their spread, so the weights in the loss sit on one scale.</li>
+</ol>
+</div>
+</div>
+<p><strong>The loss and one gradient step.</strong></p>
+<pre class="cs" data-cs="1,2-4"><code class="language-python">loss = -(torch.stack(log_probs) * G_t).sum()
 optimizer.zero_grad()
 loss.backward()
 optimizer.step()
 </code></pre>
-    <p>This code runs one <var>REINFORCE</var> episode on CartPole, the smallest control problem here.</p>
-
-    <ol class="cs-notes">
-      <li id="pg-code-1-l1"><span class="cs-n">1</span>Sets <var>\(\gamma\)</var> to <var class="num">\(0.99\)</var>, opens CartPole, and builds a small policy network with <a href="adam.html">Adam</a>, an optimizer that adjusts the step size as it learns. The network includes <code>Dropout(p=0.6)</code>, a layer that drops units at random as regularization.</li>
-      <li id="pg-code-1-l2"><span class="cs-n">2</span>Plays one full episode, keeping each move&#8217;s log-probability and reward. <code>Categorical</code> turns the scores into chances to draw from, taking <code>logits</code>, the raw scores, from the policy.</li>
-      <li id="pg-code-1-l3"><span class="cs-n">3</span>Computes the return <var>\(G_{t}\)</var> backward from the last reward. The next line subtracts the batch mean from each return, a baseline that is the same for every step in the episode.</li>
-      <li id="pg-code-1-l4"><span class="cs-n">4</span>The loss is minus the sum over the steps of log chance times the standardized return, then take one gradient step. Taking the gradient of this loss gives the direction the policy gradient names, one sampled token's push times its return.</li>
-    </ol>
+<div class="code-drop">
+<button type="button" class="code-drop-head" aria-expanded="false">Code notes</button>
+<div class="code-drop-body">
+<ol class="cs-notes">
+<li><span class="cs-n">1</span>The loss is minus the sum over the steps of log chance times the standardized return. Taking the gradient of this loss gives the direction the policy gradient names, one sampled token's push times its return.</li>
+<li><span class="cs-n">2</span>Clears the old gradients, computes the new gradients from the loss, and takes one gradient step on the policy weights.</li>
+</ol>
+</div>
+</div>
 
     <p>Its weakness is noise: <var>\(G_{t}\)</var> includes the luck of every later reward, so updates vary a lot between episodes. Subtract what the state usually returns, the average <var>\(J\)</var>, and the push keeps its direction with far smaller swings.</p>
     <p>The code takes the batch mean, the average of the returns just played, as a simple stand-in for the usual return.</p>

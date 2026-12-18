@@ -134,6 +134,10 @@
   dots.forEach(function (d) { d.addEventListener('click', function () { render(+d.getAttribute('data-step')); }); });
   prev.addEventListener('click', function () { if (step > 1) render(step - 1); });
   next.addEventListener('click', function () { if (step < 6) render(step + 1); });
+  var demoEl = document.getElementById('rfWalk');
+  if (demoEl) demoEl.wtStep = function (ordinal) {
+    render(Math.max(1, Math.min(6, (Math.round(ordinal) || 0) + 1)));
+  };
   window.addEventListener('resize', draw);
   render(1);
 })();

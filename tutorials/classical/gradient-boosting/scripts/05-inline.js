@@ -4,7 +4,7 @@
   var mapCv = document.getElementById('gbMap'), curCv = document.getElementById('gbCurve');
   var rounds = document.getElementById('gbRounds'), play = document.getElementById('gbPlay');
   var nuBtns = Array.prototype.slice.call(document.querySelectorAll('#gbNu button'));
-  var out = document.getElementById('gbOut'), barsEl = document.getElementById('gbBars');
+  var out = document.getElementById('gbOut'), barsEl = document.getElementById('gbBars'), live = document.getElementById('gbLive');
   if (!mapCv || !curCv || !rounds || !play || !window.TL) return;
   var Tr = TL.har(51, 240, 0.06), Te = TL.har(52, 300, 0.06), M = 200, NUS = [0.03, 0.1, 0.5], CELLS = 64;
   var cache = {};
@@ -88,26 +88,32 @@
     c2.textAlign = 'right'; c2.textBaseline = 'bottom'; c2.fillText(lo.toFixed(2), Rr.x0 - 6, Rr.y1); c2.textBaseline = 'top'; c2.fillText(hi.toFixed(2), Rr.x0 - 6, Rr.y0);
     c2.font = '700 13px sans-serif'; c2.textAlign = 'left'; c2.textBaseline = 'top'; c2.fillText('log loss', Rr.x0, 2);
   }
-  var timer = null, lastOutT = 0, outTimer = null, latestOut = '', endPending = false;
-  /* Live region quiet during Play: the readout text holds at least 2150 ms
-     between changes, aria-live is off while playing, and the settled state
-     is announced when Play pauses or ends. */
-  function flushOut() {
-    outTimer = null; lastOutT = performance.now();
-    if (out.textContent !== latestOut) out.textContent = latestOut;
-    if (endPending) { endPending = false; out.setAttribute('aria-live', 'polite'); lbl(); }
+  var timer = null, lastAnnT = 0, annTimer = null, latestOut = '', latestPhase = '', lastPhase = '', endPending = false;
+  /* Visual readout updates at every Play tick so it always agrees with the
+     slider and bars. The separate live region announces settled phases
+     only, at least 2150 ms apart, and the full settled state on pause,
+     on Play end, and on any non-Play change. */
+  function announce(text) {
+    if (live && live.textContent !== text) live.textContent = text;
+    lastAnnT = performance.now();
   }
-  function setOut(text) {
-    latestOut = text;
+  function flushAnn() {
+    annTimer = null;
+    if (endPending) { endPending = false; lastPhase = latestPhase; announce(latestOut); }
+    else if (latestPhase !== lastPhase) { lastPhase = latestPhase; announce(latestPhase); }
+  }
+  function setOut(text, phase) {
+    latestOut = text; latestPhase = phase;
+    if (out.textContent !== text) out.textContent = text;
     if (!timer) {
-      if (outTimer) { clearTimeout(outTimer); outTimer = null; }
-      endPending = false; lastOutT = performance.now(); out.setAttribute('aria-live', 'polite');
-      if (out.textContent !== text) out.textContent = text;
+      if (annTimer) { clearTimeout(annTimer); annTimer = null; }
+      endPending = false; lastPhase = phase; announce(text);
       return;
     }
-    var wait = 2150 - (performance.now() - lastOutT);
-    if (wait <= 0) { lastOutT = performance.now(); if (out.textContent !== text) out.textContent = text; }
-    else if (!outTimer) outTimer = setTimeout(flushOut, wait);
+    if (phase === lastPhase) return;
+    var wait = 2150 - (performance.now() - lastAnnT);
+    if (wait <= 0) { lastPhase = phase; announce(phase); }
+    else if (!annTimer) annTimer = setTimeout(flushAnn, wait);
   }
   function draw() {
     var R = run(nuK), m = +rounds.value;
@@ -126,35 +132,35 @@
     else if (near) msg = 'At the held-out minimum: stop here. More rounds would fit the training windows better and new windows worse.';
     else if (m < R.best) msg = 'Still improving: each round fixes more of the hard windows and both losses fall.';
     else msg = 'Past the stopping point: the training loss keeps falling, but the held-out loss has turned up.';
-    setOut(msg + vals);
+    setOut(msg + vals, msg);
   }
-  function lbl() { play.textContent = (timer || endPending) ? 'Pause' : (+rounds.value >= M ? 'Replay' : 'Play'); }
-  function stop(finished) {
+  function lbl() { play.textContent = timer ? 'Pause' : (+rounds.value >= M ? 'Replay' : 'Play'); }
+  function stop(finished, silent) {
     if (timer) clearInterval(timer); timer = null;
-    if (finished) {
-      var wait = 2150 - (performance.now() - lastOutT);
-      if (wait > 0 && out.textContent !== latestOut) {
+    if (finished && !silent) {
+      var wait = 2150 - (performance.now() - lastAnnT);
+      if (wait > 0) {
         endPending = true;
-        if (!outTimer) outTimer = setTimeout(flushOut, wait);
+        if (!annTimer) annTimer = setTimeout(flushAnn, wait);
         lbl(); return;
       }
     }
-    if (outTimer) { clearTimeout(outTimer); outTimer = null; }
-    endPending = false; lastOutT = performance.now(); out.setAttribute('aria-live', 'polite');
-    if (latestOut && out.textContent !== latestOut) out.textContent = latestOut;
+    if (annTimer) { clearTimeout(annTimer); annTimer = null; }
+    endPending = false;
+    if (!silent && latestOut) { lastPhase = latestPhase; announce(latestOut); }
     lbl();
   }
   play.addEventListener('click', function () {
     if (timer) { stop(); return; }
     if (+rounds.value >= M || play.dataset.fresh !== '0') rounds.value = 0;
-    play.dataset.fresh = '0'; out.setAttribute('aria-live', 'off'); lastOutT = 0; endPending = false; if (outTimer) { clearTimeout(outTimer); outTimer = null; }
+    play.dataset.fresh = '0'; lastPhase = ''; endPending = false; if (annTimer) { clearTimeout(annTimer); annTimer = null; }
     timer = setInterval(function () { var m = Math.min(M, +rounds.value + 2); rounds.value = m; draw(); if (m >= M) stop(true); }, 105);
     lbl();
   });
-  rounds.addEventListener('input', function () { play.dataset.fresh = '0'; if (timer) stop(); draw(); lbl(); });
+  rounds.addEventListener('input', function () { play.dataset.fresh = '0'; if (timer || endPending) stop(false, true); draw(); lbl(); });
   nuBtns.forEach(function (b, k) {
     b.addEventListener('click', function () {
-      if (endPending) stop();
+      if (endPending) stop(false, true);
       nuK = k; nuBtns.forEach(function (c, j) { c.setAttribute('aria-pressed', j === k); });
       if (play.dataset.fresh !== '0') rounds.value = run(k).best;
       draw(); lbl();
@@ -163,6 +169,15 @@
   play.dataset.fresh = '1';
   rounds.max = String(M);
   rounds.value = run(1).best;
+  var demoEl = document.getElementById('boostDemo');
+  if (demoEl) demoEl.wtStep = function (ordinal) {
+    var stages = [[1, run(1).best], [1, 0], [1, run(1).best], [1, M], [0, run(0).best], [2, run(2).best]];
+    var o = Math.max(0, Math.min(stages.length - 1, Math.round(ordinal) || 0));
+    if (timer || endPending) stop(false, true);
+    nuK = stages[o][0];
+    nuBtns.forEach(function (c, j) { c.setAttribute('aria-pressed', j === nuK); });
+    rounds.value = stages[o][1]; draw(); lbl();
+  };
   window.addEventListener('resize', draw);
   draw(); lbl();
 })();

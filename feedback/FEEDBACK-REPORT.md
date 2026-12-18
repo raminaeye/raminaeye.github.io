@@ -97,3 +97,19 @@ Rendered census on fresh site bytes, headless Chromium at desktop 1280x900 and p
 - UNTESTED plainly: marker auto-open of code dropdowns during narration is UNTESTED, as are dropdown behavior while audio plays, live origin in a real browser, phone reload on the site, and touch tapping. The census rendered exact fresh bytes plus fresh shared assets locally, which is strong but is not the live origin. Evidence: rendered-dropdown-checks-2026-12-17.md in the LLM 1 lane folder, results and screenshots in the lane render evidence directory.
 
 Collect only for Kurama. No tutorial, skill, player, or audit file was edited for this entry.
+
+## Reader choice inverted on fig and eq drops, spotlight has no surface on six Agents2 pages (2026-12-17, collect only)
+
+Agents2 audits27 rendered exact site bytes at 390 by 844 with simulated narration seeks and real reader taps on torl, search-rl, tool-r1, fewer-calls, judging-tools, mcp, and building-agents. Evidence is in the Agents2 lane report AUDITS27-2026-12-17.md. No skill, player, nav, or tutorial file was edited for this entry.
+
+Reader choice race: figure drops break the reader choice contract on all seven pages. Reader closing the auto opened fig-0 records data-wt-reader open, the opposite of the action, and fig-0 reopens at the next figure segment still narrating fig-1. Reader opening fig-1 records closed, and late prose closes it on all seven. Equation drops break the same way on torl, search-rl, tool-r1, and fewer-calls, with torl and search-rl reader closed eq-0 reopening at the next prose segment. Code drops hold everywhere tested, and judging-tools equation drops hold fully.
+
+Mechanism read from the shared scripts: the player reader state listener runs in the capture phase and schedules a zero millisecond timeout that reads the open class, while the universal dropdown handler in tutorial-nav.js toggles the open class in its own zero millisecond timeout scheduled later from the bubble phase. The player reads the pre-toggle class and records the opposite state wherever the nav handler toggles. Code drops escape because the player toggles and records synchronously. Fix requested for the other agent: record reader state after the toggle settles in the one generic mechanism, sweep every drop kind, and prove it rendered by tapping during simulated narration and seeking across segment boundaries on multiple tutorials at phone width. Same segment checks pass even with inverted state, so they are not proof.
+
+Spotlight forms: narration spotlight never occurs on the seven pages. No sidecar segment carries partAnchors and topicAnchor forms are sentence or card only, so whole figure narration never names a part. Tactile spotlight works only where part ids sit on group elements, building-agents fig-3 being the working case with siblings dimmed to opacity 0.42. On the other six pages part ids sit on text elements, outside the player g, rect, circle, path, and line selector, and paused taps produce no focus. Fix requested: decide the generic form, either group wrapped figure parts plus sidecar part anchors, or player selector and dimming support for text parts, then census the element and anchor forms the feature consumes across tutorials rather than counting ids alone.
+
+Demo heights from the same round: 14 demos, 73 states at 390 width, every state under 844 px, tallest torl second demo Next step 5 at 708 px. Rest heights understated maxima by up to 528 px, so demo height proof needs every control state.
+
+UNTESTED plainly: real audio playback against the site origin and R2 host, reader choice during actual playback, marker pacing against spoken words, phone reload during playback, demo heights at 360 width and with the player bar open, screen reader announcement.
+
+Collect only for Kurama. The shared player and nav fix, the spotlight form decision, and any skill rule change belong to the other agent.

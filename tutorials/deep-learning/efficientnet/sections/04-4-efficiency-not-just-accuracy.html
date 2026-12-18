@@ -22,7 +22,8 @@ model = efficientnet_b4(
 <p>
         The block in code shows the inverted residual with three changes: SiLU in place of ReLU6, a squeeze-and-excitation gate that scores each channel and multiplies it by its score, and stochastic depth, which randomly skips the block during training.
     </p>
-<pre class="cs" data-cs="19-21,22-25,26-31,32-35,37-44,46-49"><code class="language-python">import torch
+<p><strong>Short names and the expand step.</strong></p>
+<pre class="cs" data-cs="1-11,13-21"><code class="language-python">import torch
 import torch.nn as nn
 from functools import partial
 from torchvision.ops import (
@@ -42,8 +43,18 @@ class MBConv(nn.Module):
         h = c * t  # wide middle
         self.expand = Seq(
             C2(c, h, 1), BN(h),
-            nn.SiLU())
-        self.depthwise = Seq(
+            nn.SiLU())</code></pre>
+<div class="code-drop">
+<button type="button" class="code-drop-head" aria-expanded="false">Code notes</button>
+<div class="code-drop-body">
+<ol class="cs-notes">
+<li><span class="cs-n">1</span>Imports, then short names for the layers used again and again, so the block below reads as its stages.</li>
+<li><span class="cs-n">2</span>The block widens the narrow input first. Expanding with a one by one convolution gives the cheap depthwise step a wide map to work on.</li>
+</ol>
+</div>
+</div>
+<p><strong>Depthwise, squeeze and excite, project.</strong></p>
+<pre class="cs" data-cs="1-4,5-10,11-14"><code class="language-python">        self.depthwise = Seq(
             C2(h, h, 3, 1, 1,
                groups=h),
             BN(h), nn.SiLU())
@@ -56,9 +67,19 @@ class MBConv(nn.Module):
         self.project = Seq(
             C2(h, c, 1), BN(c))
         self.drop = SD(
-            p, mode="row")
-
-    def forward(self, x):
+            p, mode="row")</code></pre>
+<div class="code-drop">
+<button type="button" class="code-drop-head" aria-expanded="false">Code notes</button>
+<div class="code-drop-body">
+<ol class="cs-notes">
+<li><span class="cs-n">1</span>Filters the wide map depthwise, one filter per channel. This is the cheap half of the split.</li>
+<li><span class="cs-n">2</span>Squeeze and excite: pool each channel to one number, score the channels, and rescale them so useful channels count more.</li>
+<li><span class="cs-n">3</span>Projects back to the narrow width with no activation, and prepares stochastic depth, which drops the whole branch at random while training.</li>
+</ol>
+</div>
+</div>
+<p><strong>Forward, shortcut, printed check.</strong></p>
+<pre class="cs" data-cs="1-8,10-13"><code class="language-python">    def forward(self, x):
         y = self.expand(x)
         y = self.depthwise(y)
         y = y * self.se(y)
@@ -70,14 +91,14 @@ class MBConv(nn.Module):
 block = MBConv(32)
 x = torch.randn(2, 32, 28, 28)
 print(block(x).shape)
-# [2, 32, 28, 28]
-</code></pre>
+# [2, 32, 28, 28]</code></pre>
+<div class="code-drop">
+<button type="button" class="code-drop-head" aria-expanded="false">Code notes</button>
+<div class="code-drop-body">
 <ol class="cs-notes">
-<li><span class="cs-n">1</span>Expands with a 1×1 convolution and SiLU, widening the narrow input before the depthwise step.</li>
-<li><span class="cs-n">2</span>Filters the wide map depthwise, the cheap half of the split.</li>
-<li><span class="cs-n">3</span>The SE call: squeeze to a quarter of the channels, score them, rescale (<a href="squeeze-excitation.html">Squeeze-and-Excitation</a>).</li>
-<li><span class="cs-n">4</span>Projects back with no activation, then stochastic depth drops the whole branch at random with probability up to 0.2 while training.</li>
-<li><span class="cs-n">5</span>Adds the shortcut around the branch; it applies when stride is 1 and the width is unchanged.</li>
-<li><span class="cs-n">6</span>Builds MBConv(32), runs it on a 2×32×28×28 input, and prints the unchanged output shape.</li>
+<li><span class="cs-n">1</span>Expand, filter depthwise, rescale channels, project back, then add the shortcut around the branch. The shortcut applies when stride is one and width is unchanged.</li>
+<li><span class="cs-n">2</span>Builds the block, runs a random input through it, and prints the unchanged output shape.</li>
 </ol>
+</div>
+</div>
 <hr/>

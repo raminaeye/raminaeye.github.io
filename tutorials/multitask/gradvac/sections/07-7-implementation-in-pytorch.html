@@ -3,7 +3,8 @@
 <p>Builds on <a href="multitask-training-loop.html#task-gradients">per-task gradients in one step</a> (Gradient Balancing Inside the Training Loop, <a href="multitask-training-loop.html#task-gradients">Section 3</a>)</p>
 </nav>
 <p>Two listings, setup then method, make one GradVac step for a shared trunk with task heads. As in LibMTL, only the trunk is edited; the original model shares every parameter.</p>
-<pre class="cs" data-cs="11-22,24-37"><code class="language-python">import math
+<p><strong>Settings and the two gradient helpers.</strong></p>
+<pre class="cs" data-cs="1-9,11-14,16-22"><code class="language-python">import math
 import random
 import torch
 from torch.autograd import grad
@@ -24,9 +25,19 @@ def fill_grads(params, vec):
         n = p.numel()
         part = vec[i:i + n]
         p.grad = part.view_as(p)
-        i += n
-
-kids = trunk.children()
+        i += n</code></pre>
+<div class="code-drop">
+<button type="button" class="code-drop-head" aria-expanded="false">Code notes</button>
+<div class="code-drop-body">
+<ol class="cs-notes">
+<li><span class="cs-n">1</span>The averaging rate, kept small, the tiny guard against a zero denominator, keeping each task graph for the other backward passes, and the cosine similarity used to compare gradients.</li>
+<li><span class="cs-n">2</span>Flat per-task trunk gradients, as in Section 3 of Gradient Balancing Inside the Training Loop.</li>
+<li><span class="cs-n">3</span>The write-back: a flat vector sliced back into each parameter gradient slot.</li>
+</ol>
+</div>
+</div>
+<p><strong>One slice per layer, targets at zero.</strong></p>
+<pre class="cs" data-cs="1-14"><code class="language-python">kids = trunk.children()
 layers = [m for m in kids if list(m.parameters())]
 slices, i = [], 0
 body = []
@@ -40,10 +51,14 @@ C = len(slices)
 head_ps = list(heads.parameters())
 phi_hat = torch.zeros(K, K, C)
 EDIT = range(K)</code></pre>
+<div class="code-drop">
+<button type="button" class="code-drop-head" aria-expanded="false">Code notes</button>
+<div class="code-drop-body">
 <ol class="cs-notes">
-<li><span class="cs-n">1</span>Flat per-task trunk gradients and the write-back, as in <a href="multitask-training-loop.html#task-gradients">Section 3 of Gradient Balancing Inside the Training Loop</a>.</li>
-<li><span class="cs-n">2</span>One slice per layer (each trunk child with weights) and the targets <var>\(\hat{\phi}_{ij}\)</var> per pair per layer, starting at 0.</li>
+<li><span class="cs-n">1</span>One slice per layer (each trunk child with weights) and the targets <var>\(\hat{\phi}_{ij}\)</var> per pair per layer, starting at 0.</li>
 </ol>
+</div>
+</div>
 <p><strong>The coefficient and one edit.</strong></p>
 <pre class="cs" data-cs="1-7,9-18"><code class="language-python">def coef(g_i, g_j, phi, tgt):
     s = math.sqrt(1 - phi * phi)

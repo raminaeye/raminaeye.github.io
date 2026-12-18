@@ -1,5 +1,6 @@
 <h2 id="in-practice"><span class="secnum">9</span> Inception in PyTorch</h2>
-<pre class="cs" data-cs="1-24,26-33,35-44"><code class="language-python">class InceptionBlock(nn.Module):
+<p><strong>The four branches are built side by side.</strong></p>
+<pre class="cs" data-cs="1-5,6-9,10-13,14-17"><code class="language-python">class InceptionBlock(nn.Module):
     def __init__(self, c_in, c1, c3r,
                  c3, c5r, c5, cp):
         super().__init__()
@@ -15,25 +16,48 @@
         self.bp = nn.Sequential(
             nn.MaxPool2d(3, stride=1,
                          padding=1),
-        nn.Conv2d(c_in, cp, 1))
-    # x: (N, c_in, H, W)
+        nn.Conv2d(c_in, cp, 1))</code></pre>
+<div class="code-drop"><button type="button" class="code-drop-head" aria-expanded="false">Code notes</button><div class="code-drop-body"><p><code>torchvision.models.googlenet</code> builds each module as <code>Inception(
+    in_channels,
+    ch1x1,
+    ch3x3red,
+    ch3x3,
+    ch5x5red,
+    ch5x5,
+    pool_proj
+)</code>: the 1×1 branch width; the reduce width and output width of the 3×3 branch; the same two for the 5×5 branch; and the pool projection width. It keeps the 2014 shape, with no BatchNorm. The code here puts a ReLU after each reduce layer and one ReLU after the branches join, with none on the 1×1 or pool branch.</p><ol class="cs-notes">
+<li><span class="cs-n">1</span>The block takes the input width <code>c_in</code>, then the output widths in branch order: <code>c1</code> for the 1x1 branch, the reduce and output widths <code>c3r</code> and <code>c3</code> for the 3x3 branch, <code>c5r</code> and <code>c5</code> for the 5x5 branch, and <code>cp</code> for the pool projection. The first branch is one 1x1 convolution, which mixes channels and keeps height and width.</li>
+<li><span class="cs-n">2</span>The 3x3 branch first reduces channels with a 1x1 convolution to <code>c3r</code>, applies ReLU, then runs the 3x3 convolution out to <code>c3</code>. Padding of 1 keeps height and width unchanged.</li>
+<li><span class="cs-n">3</span>The 5x5 branch has the same shape at a wider kernel: reduce to <code>c5r</code> with a 1x1 convolution, ReLU, then a 5x5 convolution out to <code>c5</code>. Padding of 2 keeps height and width unchanged, so this branch lines up with the others.</li>
+<li><span class="cs-n">4</span>The pool branch max pools with a 3x3 window at stride 1 and padding 1, so height and width stay fixed, then a 1x1 convolution projects the pooled channels to <code>cp</code>.</li>
+</ol></div></div>
+<p><strong>Forward runs every branch, then joins on channels.</strong></p>
+<pre class="cs" data-cs="2-4,6-7"><code class="language-python">    # x: (N, c_in, H, W)
     def forward(self, x):
         outs = [self.b1(x), self.b3(x),
                 self.b5(x), self.bp(x)]
         # (N, c1 + c3 + c5 + cp, H, W)
         joined = torch.cat(outs, dim=1)
-        return torch.relu(joined)
-
-# module 3a widths: 192 in,
+        return torch.relu(joined)</code></pre>
+<div class="code-drop"><button type="button" class="code-drop-head" aria-expanded="false">Code notes</button><div class="code-drop-body"><ol class="cs-notes">
+<li><span class="cs-n">1</span>The input <code>x</code> has shape batch, <code>c_in</code> channels, height, width. The same <code>x</code> goes through all four branches, and the list holds their outputs in branch order, each at the same height and width.</li>
+<li><span class="cs-n">2</span><code>torch.cat</code> joins the four outputs along dimension 1, the channel dimension, giving <code>c1 + c3 + c5 + cp</code> channels at the original height and width. One ReLU after the join is the block output.</li>
+</ol></div></div>
+<p><strong>Module 3a at its real widths.</strong></p>
+<pre class="cs" data-cs="3-4,5-7"><code class="language-python"># module 3a widths: 192 in,
 # 64 + 128 + 32 + 32 = 256 out
 block_3a = InceptionBlock(
     192, 64, 96, 128, 16, 32, 32)
 x = torch.randn(1, 192, 28, 28)
 y = block_3a(x)
 print(y.shape)
-# [1, 256, 28, 28]
-
-def n_params(m):
+# [1, 256, 28, 28]</code></pre>
+<div class="code-drop"><button type="button" class="code-drop-head" aria-expanded="false">Code notes</button><div class="code-drop-body"><ol class="cs-notes">
+<li><span class="cs-n">1</span>Module 3a takes 192 channels in. Its widths are 64 from the 1x1 branch, reduce 96 then 128 from the 3x3 branch, reduce 16 then 32 from the 5x5 branch, and 32 from the pool projection, for 64 + 128 + 32 + 32 = 256 channels out.</li>
+<li><span class="cs-n">2</span>A random input of one image, 192 channels, 28 by 28, runs through the block and the printed shape is 1, 256, 28, 28. Height and width survive every branch, so the channel join is the only size change.</li>
+</ol></div></div>
+<p><strong>The reduce layer makes the 5x5 branch smaller.</strong></p>
+<pre class="cs" data-cs="1-3,4-8,10"><code class="language-python">def n_params(m):
     return sum(p.numel()
                for p in m.parameters())
 c_in, c5r, c5 = 192, 16, 32
@@ -43,24 +67,10 @@ reduced = n_params(nn.Sequential(
 unreduced = n_params(nn.Conv2d(c_in, c5, 5))
 # the reduce layer makes the 5x5 branch smaller
 assert reduced &lt; unreduced</code></pre>
-<div class="code-drop">
-<button aria-expanded="false" class="code-drop-head" type="button">Code notes</button>
-<div class="code-drop-body">
-<p><code>torchvision.models.googlenet</code> builds each module as <code>Inception(
-    in_channels,
-    ch1x1,
-    ch3x3red,
-    ch3x3,
-    ch5x5red,
-    ch5x5,
-    pool_proj
-)</code>: the 1×1 branch width; the reduce width and output width of the 3×3 branch; the same two for the 5×5 branch; and the pool projection width. It keeps the 2014 shape, with no BatchNorm. The code here puts a ReLU after each reduce layer and one ReLU after the branches join, with none on the 1×1 or pool branch.</p>
-<ol class="cs-notes">
-<li><span class="cs-n">1</span>The four branches, each keeping height and width, joined with <code>torch.cat</code> along channels.</li>
-<li><span class="cs-n">2</span>Module 3a at its real widths, 192 channels in and 256 out, run on a 28 by 28 input so the printed shape keeps height and width.</li>
-<li><span class="cs-n">3</span>A 1×1 reduce before the 5×5, compared with the 5×5 alone.</li>
-</ol>
-</div>
-</div>
+<div class="code-drop"><button type="button" class="code-drop-head" aria-expanded="false">Code notes</button><div class="code-drop-body"><ol class="cs-notes">
+<li><span class="cs-n">1</span><code>n_params</code> counts the weights in a module by adding up the number of entries in every parameter tensor it holds.</li>
+<li><span class="cs-n">2</span>At the module 3a widths, 192 in, reduced to 16, then 32 out, the reduced branch is a 1x1 convolution down to 16 channels followed by the 5x5 convolution, so the expensive 5x5 kernel multiplies only 16 input channels. The unreduced branch runs the 5x5 convolution straight from 192 channels to 32.</li>
+<li><span class="cs-n">3</span>The assert checks the saving in code: the reduced branch holds fewer weights than the 5x5 alone.</li>
+</ol></div></div>
 <p>GoogLeNet trained 22 layers with helper heads. Why did plain networks deeper than about 20 layers get worse even on their training data? <a href="resnet.html">ResNet</a> answers it.</p>
 <hr/>

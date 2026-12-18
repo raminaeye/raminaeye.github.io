@@ -82,5 +82,6 @@ Array.prototype.forEach.call(box.querySelectorAll('button[data-p]'),function(b){
    if(j===i){x.classList.add(j===1?'right':'wrong');x.textContent=x.textContent+', your pick';}});
   fb.hidden=false;
   fb.textContent='Ones 3 plus 6 is 9, so no carry forms. Pass 2 needs tens alone, and the state is what tells it so.';
+  fb.focus();
  };});
 })();

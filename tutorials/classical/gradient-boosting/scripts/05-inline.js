@@ -70,6 +70,16 @@
       sc += Math.hypot(x0 + lw / 2 - bx, tp + lh / 2 - by);
       if (sc < best) { best = sc; pick = [x0, tp]; }
     }
+    /* leader from the label box edge nearest the dot to the dot edge,
+       so the label stays attached to the held-out minimum at any step */
+    var ax = Math.max(pick[0], Math.min(pick[0] + lw, bx)), ay = Math.max(pick[1], Math.min(pick[1] + lh, by));
+    var dx = bx - ax, dy = by - ay, dl = Math.hypot(dx, dy);
+    if (dl > 9 * k) {
+      var ex = bx - dx / dl * 7 * Math.sqrt(k), ey = by - dy / dl * 7 * Math.sqrt(k);
+      c2.lineCap = 'round';
+      c2.strokeStyle = '#ffffff'; c2.lineWidth = 4.5; c2.beginPath(); c2.moveTo(ax, ay); c2.lineTo(ex, ey); c2.stroke();
+      c2.strokeStyle = '#0e6655'; c2.lineWidth = 2; c2.beginPath(); c2.moveTo(ax, ay); c2.lineTo(ex, ey); c2.stroke();
+    }
     c2.textAlign = 'left'; c2.lineJoin = 'round'; c2.strokeStyle = '#ffffff'; c2.lineWidth = 4; c2.strokeText('stop here', pick[0], pick[1]); c2.fillStyle = '#0e6655'; c2.fillText('stop here', pick[0], pick[1]);
     var cx = Rr.x0 + xs(m) * (Rr.x1 - Rr.x0);
     c2.strokeStyle = '#2c3e50'; c2.lineWidth = 2.5; c2.setLineDash([6, 4]); c2.beginPath(); c2.moveTo(cx, Rr.y0); c2.lineTo(cx, Rr.y1); c2.stroke(); c2.setLineDash([]);

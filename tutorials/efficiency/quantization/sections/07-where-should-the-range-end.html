@@ -18,7 +18,8 @@
 <div class="fig-drop" id="fig-5-drop"><button aria-expanded="false" class="fig-drop-head" type="button">Notes</button><div class="fig-drop-body"><p><span class="fignum">Figure 5.</span> "Per (output) channel weight ranges of the first depthwise-separable layer in MobileNetV2 after BN folding. The boxplots show the min and max value, the 2nd and 3rd quartile and the median are plotted for each channel." BN is batch norm. Channels are counted from 1, as labelled. Channel 28 reaches about 95 and channel 30 spans about −57 to 94, channels 5, 15, 16 and 29 are also wide, while most channels span only a few units around zero. <a href="https://arxiv.org/abs/2106.08295">arXiv:2106.08295</a></p><p>Most channels span only a few units around zero, while channel 28 reaches about 95 and channel 30 spans about −57 to 94. Channels 5, 15 and 16 are also wide, spanning about −25 to 67, −46 to 60 and −60 to 63, and channel 29 spans about −45 to 55. One global min-max range set by those outlier channels costs every normal channel rounding error. The remedy is one scale per output channel, per-channel quantization, so each channel range is set by its own weights and a wide channel does not widen the bins of the others.</p></div></div></figure>
 
 
-<pre class="cs" data-cs="3-7,9-13,15-17,19-28,30-33"><code class="language-python">import numpy as np
+<p><strong>The weights, the round trip, and its error score.</strong></p>
+<pre class="cs" data-cs="1-7,9-13,15-17"><code class="language-python">import numpy as np
 
 w = np.concatenate([
     np.linspace(-0.4, 0.4, 2000),
@@ -34,9 +35,19 @@ def rt(x, lo, hi):
 
 def mse(w, lo, hi):
     return np.mean(
-        (w - rt(w, lo, hi))**2)
-
-def compare(w, t_min,
+        (w - rt(w, lo, hi))**2)</code></pre>
+<div class="code-drop">
+<button type="button" class="code-drop-head" aria-expanded="false">Code notes</button>
+<div class="code-drop-body">
+<ol class="cs-notes">
+<li><span class="cs-n">1</span>Illustrative weights stand in for a real tensor: 2000 evenly spaced values between −0.4 and 0.4, plus outliers at −2.6 and 3.0. The search bounds name the shrink factors tried, from 0.05 to 1 in 381 steps.</li>
+<li><span class="cs-n">2</span>Quantize and read back on the full 16-level grid, 0 to 15, from lo to hi: the step is the range over 15, each weight rounds to a level, clips into the grid, and reads back at that level.</li>
+<li><span class="cs-n">3</span>Score the round trip by its MSE, the mean squared gap between each weight and its read-back value.</li>
+</ol>
+</div>
+</div>
+<p><strong>Try every shrink factor, then print the winner.</strong></p>
+<pre class="cs" data-cs="1-4,5-10,12-15"><code class="language-python">def compare(w, t_min,
             t_max, n_steps):
     mm = mse(w, w.min(), w.max())
     ts = np.linspace(t_min, t_max,
@@ -50,13 +61,17 @@ def compare(w, t_min,
 mm, t_best, best = compare(
     w, t_min, t_max, n_steps)
 print(f"{mm:.6f} {t_best:.3f} "
-      f"{best:.6f}")</code></pre><div class="code-drop"><button aria-expanded="false" class="code-drop-head" type="button">Code notes</button><div class="code-drop-body"><p>The listing runs both strategies on the full 16-level grid, 0 to 15. Illustrative weights stand in for a real tensor: 2000 evenly spaced values between −0.4 and 0.4, plus two outliers. The search tries shrink factors from 0.05 to 1, and the printed line gives the min-max error, the best shrink factor, and its error.</p><ol class="cs-notes">
-<li><span class="cs-n">1</span>Illustrative weights stand in for a real tensor, and the search bounds name the shrink factors tried.</li>
-<li><span class="cs-n">2</span>Quantize and read back on the 16-level grid from lo to hi.</li>
-<li><span class="cs-n">3</span>Score the round trip by its MSE, the mean squared gap.</li>
-<li><span class="cs-n">4</span>Min-max uses the tensor’s own extremes. The MSE strategy shrinks the range by each factor and keeps the lowest error.</li>
-<li><span class="cs-n">5</span>The printed line gives the min-max error 0.010852, the best shrink factor 0.463, and its error 0.004559, less than half the min-max error.</li>
-</ol></div></div>
+      f"{best:.6f}")</code></pre>
+<div class="code-drop">
+<button type="button" class="code-drop-head" aria-expanded="false">Code notes</button>
+<div class="code-drop-body">
+<ol class="cs-notes">
+<li><span class="cs-n">1</span>Min-max uses the tensor’s own extremes for its error, and the shrink factors are spread evenly between the search bounds.</li>
+<li><span class="cs-n">2</span>The MSE strategy shrinks the range by each factor, scores every shrunk range, and keeps the factor with the lowest error.</li>
+<li><span class="cs-n">3</span>Runs both strategies and prints the min-max error 0.010852, the best shrink factor 0.463, and its error 0.004559, less than half the min-max error.</li>
+</ol>
+</div>
+</div>
 
 <div class="output">0.010852 0.463 0.004559</div>
 <h3><span class="secnum">4.1</span> Wider range, wider bins</h3>

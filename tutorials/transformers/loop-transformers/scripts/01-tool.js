@@ -38,8 +38,8 @@ function pick(i){
  if(picked)return;picked=true;var e=EX[mode];
  document.querySelector("#loop-tool-demo .tool-q").textContent="Your prediction, kept below";
  Array.prototype.forEach.call(document.querySelectorAll("#loop-tool-choices button"),function(b,j){
-  if(j===e.right){b.classList.add("right");b.setAttribute("aria-label",e.choices[j]+", correct");}
-  else if(j===i){b.classList.add("wrong");b.setAttribute("aria-label",e.choices[j]+", your pick, wrong");}
+  if(j===e.right){b.classList.add("right");b.textContent=e.choices[j]+", correct";b.setAttribute("aria-label",e.choices[j]+", correct");}
+  else if(j===i){b.classList.add("wrong");b.textContent=e.choices[j]+", your pick";b.setAttribute("aria-label",e.choices[j]+", your pick, wrong");}
   b.setAttribute("aria-pressed",j===i?"true":"false");b.disabled=true;});
  $("loop-tool-steptext").textContent=i===e.right?"Right. Now watch the same block do that job, one step at a time."
   :"Not quite. The state already holds the manager, so the query moves on. Step through and see.";

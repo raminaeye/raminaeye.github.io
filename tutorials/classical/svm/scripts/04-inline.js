@@ -191,8 +191,8 @@
 
      function fmtG(g) {
        if (g >= 10) return String(Math.round(g));
-       if (g >= 1) return g.toFixed(1);
-       return g < 0.1 ? g.toFixed(2) : g.toFixed(1);
+       var t = g >= 1 ? g.toFixed(2) : g.toFixed(3);
+       return t.replace(/0+$/, '').replace(/\.$/, '');
      }
 
      /* Slider: log gamma from 0.01 (underfit) to 64. Drags collapse through
@@ -236,6 +236,16 @@
      if (typeof window !== 'undefined' && window.addEventListener) {
        window.addEventListener('resize', draw);
      }
+
+     /* Narration stages, idempotent: 0 low gamma, 1 rest, 2 high, 3 max. */
+     var kernelDemoEl = document.getElementById('kernelDemo');
+     if (kernelDemoEl) kernelDemoEl.wtStep = function (ordinal) {
+       var stops = [0, 168, 300, 400];
+       var v = stops[Math.max(0, Math.min(stops.length - 1, Math.round(ordinal)))];
+       slider.value = String(v);
+       gamma = Math.pow(10, LOGMIN + LOGSPAN * v / 400);
+       showGamma();
+     };
 
      gamma = Math.pow(10, LOGMIN + LOGSPAN * 168 / 400);
      showGamma();

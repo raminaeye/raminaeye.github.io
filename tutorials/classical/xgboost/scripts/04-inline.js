@@ -40,7 +40,7 @@
     ctx.strokeStyle = '#d5dde5'; ctx.lineWidth = 1; [0, 1].forEach(function (v) { ctx.beginPath(); ctx.moveTo(P.x0, py(v)); ctx.lineTo(P.x1, py(v)); ctx.stroke(); });
     var kk = ctx._k;
     txt(ctx, 'moving', P.x1, py(1) - 9 * k2, { a: 'right', s: 14, c: '#5d6d7e' }); txt(ctx, 'still', P.x1, py(0) + 14 * k2 + 16 * kk, { a: 'right', s: 14, c: '#5d6d7e' });
-    if (step === 6) pcurve(ctx, Fprev, '#aab4bd', 2.5);
+    if (step === 6) { ctx.setLineDash([7, 5]); pcurve(ctx, Fprev, '#5d6d7e', 2.5); ctx.setLineDash([]); txt(ctx, 'before, dashed', P.x0, 52, { c: '#5d6d7e', w: 700, s: 14 }); }
     pcurve(ctx, step === 6 ? newF : Fprev, '#1f618d', 4);
     txt(ctx, step === 6 ? 'after this round' : 'current prediction', P.x0, 28, { c: '#1f618d', w: 700 });
     if (step === 2) for (i = 0; i < N; i++) {
@@ -81,7 +81,7 @@
       ctx.strokeStyle = '#5d6d7e'; ctx.beginPath(); ctx.moveTo(S.x0, zy); ctx.lineTo(S.x1, zy); ctx.stroke();
       gaps.forEach(function (q) {
         var X = px(q.x), Y = S.y1 - 8 - (q.gain - gl) / (gm - gl) * (S.y1 - S.y0 - 24);
-        ctx.fillStyle = q.gain < 0 ? '#bdc3c7' : (q === B ? '#0e6655' : '#1f618d');
+        ctx.fillStyle = q.gain < 0 ? '#5d6d7e' : (q === B ? '#0e6655' : '#1f618d');
         ctx.beginPath(); ctx.arc(X, Y, (q === B ? 6 : 4) * k2, 0, 2 * Math.PI); ctx.fill();
       });
       var bY = S.y1 - 8 - (B.gain - gl) / (gm - gl) * (S.y1 - S.y0 - 24), bR = px(B.x) > 380;
@@ -114,6 +114,8 @@
     prev.disabled = n === 1; next.disabled = n === 6;
   }
   dots.forEach(function (d) { d.addEventListener('click', function () { render(+d.getAttribute('data-step')); }); });
+  var xgWalkEl = document.getElementById('xgWalk');
+  if (xgWalkEl) xgWalkEl.wtStep = function (ordinal) { render(Math.max(1, Math.min(6, Math.round(ordinal) + 1))); };
   prev.addEventListener('click', function () { if (step > 1) render(step - 1); });
   next.addEventListener('click', function () { if (step < 6) render(step + 1); });
   window.addEventListener('resize', draw);

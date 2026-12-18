@@ -434,6 +434,8 @@
        canvas.setAttribute('aria-label', 'SVM margin walkthrough. ' + steps[cur].caption);
        syncEq('walkDemoEq', EQMAP[cur].lines, EQMAP[cur].terms);
      }
+     var walkDemoEl = document.getElementById('walkDemo');
+     if (walkDemoEl) walkDemoEl.wtStep = function (ordinal) { go(Math.round(ordinal)); };
      prevBtn.addEventListener('click', function () { go(cur - 1); });
      nextBtn.addEventListener('click', function () { go(cur + 1); });
      document.addEventListener('sitemath:ready', function () { syncEq('walkDemoEq', EQMAP[cur].lines, EQMAP[cur].terms); });

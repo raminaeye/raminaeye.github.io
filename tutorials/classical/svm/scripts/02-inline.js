@@ -252,7 +252,7 @@
            if (m <= 1 + 1e-9) {
              nSV++;
              if (showSV) {
-               ctx.strokeStyle = 'rgba(93,109,126,0.55)'; ctx.lineWidth = Math.max(1, Math.round(1.2 * SC));
+               ctx.strokeStyle = '#5d6d7e'; ctx.lineWidth = Math.max(1, Math.round(1.2 * SC));
                ctx.beginPath(); ctx.arc(px, py, r + Math.round(2.5 * SC), 0, 2 * Math.PI); ctx.stroke();
              }
            }
@@ -284,10 +284,15 @@
        var e = Math.log10(C), er = Math.round(e);
        var map = { '-2': '0.01', '-1': '0.1', '0': '1', '1': '10', '2': '100', '3': '1000' };
        if (map[String(er)] && Math.abs(e - er) < 0.01) return map[String(er)];
-       return C.toPrecision(2);
+       if (C >= 100) return String(Math.round(C));
+       if (C >= 10) return C.toFixed(1);
+       if (C >= 1) return C.toFixed(2);
+       return C.toFixed(3);
      }
 
+     var announceTimer = null;
      function update() {
+       if (announceTimer) { clearTimeout(announceTimer); announceTimer = null; }
        var counts = draw();
        var nw = Math.hypot(w[0], w[1]);
        var margin = nw > 1e-9 ? 2 / nw : Infinity;
@@ -322,9 +327,17 @@
      var PLAY_EXP = [-0.5, 0, 0.5, 1, 2, 3];
      var PLAY_STEPS = PLAY_EXP.length, PLAY_TICK = 3000;
      var REDUCED = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-     function playStop() {
+     function playStop(announce) {
        if (playTimer) { clearTimeout(playTimer); playTimer = null; }
        playBtn.textContent = 'Play';
+       stats.setAttribute('aria-live', 'polite');
+       if (announce) {
+         /* settled state announced once, after the quiet Play sweep */
+         var html = stats.innerHTML;
+         if (announceTimer) clearTimeout(announceTimer);
+         stats.innerHTML = '';
+         announceTimer = setTimeout(function () { stats.innerHTML = html; }, 60);
+       }
      }
      function playTick() {
        if (playIdx >= PLAY_STEPS) { playStop(); return; }
@@ -338,8 +351,8 @@
        update();
        playIdx++;
        if (playIdx >= PLAY_STEPS) {
-         if (REDUCED) { playStop(); return; }
-         playTimer = setTimeout(playStop, PLAY_TICK);
+         if (REDUCED) { playStop(true); return; }
+         playTimer = setTimeout(function () { playStop(true); }, PLAY_TICK);
          return;
        }
        playTimer = setTimeout(playTick, PLAY_TICK);
@@ -357,7 +370,7 @@
        update();
      }
      slider.addEventListener('input', function () {
-       playStop(); playIdx = 0;
+       playStop(false); playIdx = 0;
        var v = parseFloat(slider.value);
        if (!isFinite(v)) v = 50;
        v = Math.min(350, Math.max(0, v));
@@ -370,7 +383,8 @@
      });
      svToggle.addEventListener('change', function () { draw(); });
      playBtn.addEventListener('click', function () {
-       if (playTimer) { playStop(); return; }
+       if (playTimer) { playStop(true); return; }
+       stats.setAttribute('aria-live', 'off');
        var demo = document.getElementById('marginDemo');
        if (demo) playScrollEnsure(demo);
        playIdx = 0;
@@ -378,7 +392,7 @@
        playTick();
      });
      if (resetBtn) resetBtn.addEventListener('click', function () {
-       playStop(); playIdx = 0;
+       playStop(false); playIdx = 0;
        slider.value = '50';
        if (svToggle) svToggle.checked = true;
        w = [0, 0]; b = 0;
@@ -386,6 +400,20 @@
        setC(1);
        update();
      });
+
+     /* Narration stages, idempotent: the six Play stops, C from about
+        0.32 to 1000. Stops any Play sweep first. */
+     var marginDemoEl = document.getElementById('marginDemo');
+     if (marginDemoEl) marginDemoEl.wtStep = function (ordinal) {
+       playStop(false); playIdx = 0;
+       var k = Math.max(0, Math.min(PLAY_STEPS - 1, Math.round(ordinal)));
+       var exp = PLAY_EXP[k];
+       slider.value = String(Math.round(100 * (exp + 0.5)));
+       trained = true;
+       train(Math.pow(10, exp), 200);
+       curC = Math.pow(10, exp);
+       update();
+     };
 
      /* Init: the model trained at C = 1, so the fence shows at rest. */
      w = [0, 0]; b = 0;

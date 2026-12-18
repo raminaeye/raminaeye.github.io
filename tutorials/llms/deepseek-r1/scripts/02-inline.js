@@ -35,7 +35,7 @@
         text: 'R1-Zero\u2019s reasoning mixes languages and is hard to read, so the recipe adds the stages below to fix it.',
         lines: [], terms: [], groups: ['r1WkG5'], what: '', note: '' },
       { title: 'Cold-start SFT',
-        text: 'Fine-tune the base model on thousands of long, readable chains of thought like the long answer, with a short summary of the reasoning after the boxed answer.',
+        text: 'Fine-tune the base model on thousands of long, readable chains of thought like the long answer, with a short summary of the reasoning after the boxed answer, the readable short form of the reasoning for the reader and for the helpfulness scorer that reads it later.',
         lines: [], terms: [], groups: ['r1WkG6'], what: '', note: '' },
       { title: 'Reasoning RL',
         text: 'GRPO runs again on chains like the long answer, with the rule rewards plus a language-consistency reward. Its reference model is also replaced by the current policy every few hundred steps.',

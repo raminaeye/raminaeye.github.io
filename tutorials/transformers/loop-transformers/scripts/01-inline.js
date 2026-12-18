@@ -22,7 +22,7 @@ function render(p,announce){
   s+='<text x="'+(x+56)+'" y="'+(y+27)+'" text-anchor="middle" dominant-baseline="central" font-size="20" font-weight="700" fill="'+ink+'">'+label+'</text>';
   if(i>0){var px=52+((i-1)%4)*142,py=64+Math.floor((i-1)/4)*88;
    if(py===y)s+='<line x1="'+(x-4)+'" y1="'+(y+26)+'" x2="'+(px+120)+'" y2="'+(py+26)+'" stroke="#d97706" stroke-width="3.5"/><path d="M '+(px+112)+' '+(py+18)+' L '+(px+124)+' '+(py+26)+' L '+(px+112)+' '+(py+34)+' z" fill="#d97706"/>';
-   else s+='<path d="M '+(x+56)+' '+(y-4)+' L '+(x+56)+' 140 L '+(px+56)+' 140 L '+(px+56)+' '+(py+60)+'" fill="none" stroke="#d97706" stroke-width="3.5"/><path d="M '+(px+48)+' '+(py+64)+' L '+(px+56)+' '+(py+52)+' L '+(px+64)+' '+(py+64)+' z" fill="#d97706"/><rect x="156" y="121" width="88" height="30" rx="8" fill="#fbfcfd" stroke="#e2e8f0"/><text x="200" y="142" text-anchor="middle" font-size="20" font-weight="700" fill="#b45309">e to d</text>';}
+   else s+='<path d="M '+(x+56)+' '+(y-4)+' L '+(x+56)+' 140 L '+(px+56)+' 140 L '+(px+56)+' '+(py+60)+'" fill="none" stroke="#d97706" stroke-width="3.5"/><path d="M '+(px+48)+' '+(py+64)+' L '+(px+56)+' '+(py+52)+' L '+(px+64)+' '+(py+64)+' z" fill="#d97706"/><rect x="116" y="121" width="88" height="30" rx="8" fill="#fbfcfd" stroke="#e2e8f0"/><text x="160" y="142" text-anchor="middle" font-size="20" font-weight="700" fill="#b45309">e to d</text>';}
  }
  s+='<text x="320" y="262" text-anchor="middle" font-size="20" font-weight="700" fill="'+(cur>=3?'#047857':'#334155')+'">'+(cur>=3?'h = 7 \u2713':'h cannot see 7 yet')+'</text>';
  svg.innerHTML=s;

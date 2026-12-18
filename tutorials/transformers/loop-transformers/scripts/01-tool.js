@@ -22,19 +22,20 @@ function render(){
  $("loop-tool-tokens").innerHTML=e.toks.map(function(t,i){return '<span class="tool-tok'+(i===e.toks.length-1?" q":"")+'" data-i="'+i+'">'+t+"</span>";}).join("");
  $("loop-tool-state").innerHTML=e.state;
  $("loop-tool-choices").innerHTML=e.choices.map(function(c,i){return '<button type="button" aria-pressed="false" data-c="'+i+'">'+c+"</button>";}).join("");
- Array.prototype.forEach.call(document.querySelectorAll("#loop-tool-choices button"),function(b){b.onclick=function(){pick(+b.getAttribute("data-c"));};});
+ Array.prototype.forEach.call(document.querySelectorAll("#loop-tool-choices button"),function(b){b.onclick=function(){pick(+b.getAttribute("data-c"),true);};});
  step=0;picked=false;$("loop-tool-step").disabled=true;$("loop-tool-step").textContent="Pick first";
  $("loop-tool-statelab").textContent="Workspace state entering pass 2";
  $("loop-tool-takeaway").hidden=true;
  Array.prototype.forEach.call(document.querySelectorAll(".tool-eq [data-k]"),function(s){s.classList.remove("on");});
  $("loop-tool-steptext").textContent="Pick a prediction first. Then step through the pass.";
  document.querySelector("#loop-tool-demo .tool-q").textContent="What does the block look for next?";
+ $("loop-tool-sub").textContent="Pass 1 ran. Predict the pass 2 query.";
  $("loop-tool-seen").classList.toggle("sel",mode==="seen");
  $("loop-tool-unseen").classList.toggle("sel",mode==="unseen");
  $("loop-tool-seen").setAttribute("aria-pressed",mode==="seen"?"true":"false");
  $("loop-tool-unseen").setAttribute("aria-pressed",mode==="unseen"?"true":"false");
 }
-function pick(i){
+function pick(i,focusIt){
  if(picked)return;picked=true;var e=EX[mode];
  document.querySelector("#loop-tool-demo .tool-q").textContent="Your prediction, kept below";
  Array.prototype.forEach.call(document.querySelectorAll("#loop-tool-choices button"),function(b,j){
@@ -44,10 +45,12 @@ function pick(i){
  $("loop-tool-steptext").textContent=i===e.right?"Right. Now watch the same block do that job, one step at a time."
   :"Not quite. The state already holds the manager, so the query moves on. Step through and see.";
  $("loop-tool-step").disabled=false;$("loop-tool-step").textContent="Step";
+ $("loop-tool-sub").textContent="Prediction kept. Step through pass 2.";
+ if(focusIt)$("loop-tool-step").focus();
  Array.prototype.forEach.call(document.querySelectorAll("#loop-tool-choices button"),function(b,j){
   if(j!==i&&j!==e.right)b.style.display="none";});
 }
-function advance(){
+function advance(focusIt){
  var e=EX[mode];if(step>=e.steps.length)return;
  var term=e.steps[step][0],text=e.steps[step][1],hot=e.steps[step][2];
  Array.prototype.forEach.call(document.querySelectorAll(".tool-eq [data-k]"),function(s){s.classList.toggle("on",s.getAttribute("data-k")===term);});
@@ -57,9 +60,9 @@ function advance(){
  if(step===2){$("loop-tool-state").innerHTML="<strong>manager is "+e.manager+"</strong>, office gathered, kept";}
  if(step===3){$("loop-tool-state").innerHTML="<strong>manager is "+e.manager+", office is "+e.answer+"</strong>, writing";}
  if(step>=4){$("loop-tool-state").innerHTML="<strong>manager is "+e.manager+", office is "+e.answer+"</strong>";$("loop-tool-statelab").textContent="Workspace state after pass 2";}
- if(step>=e.steps.length){$("loop-tool-step").disabled=true;$("loop-tool-step").textContent="Done";$("loop-tool-takeaway").hidden=false;}
+ if(step>=e.steps.length){$("loop-tool-step").disabled=true;$("loop-tool-step").textContent="Done";$("loop-tool-takeaway").hidden=false;$("loop-tool-sub").textContent="Pass 2 ran. Same block, new job.";if(focusIt)$("loop-tool-reset").focus();}
 }
-$("loop-tool-step").onclick=advance;
+$("loop-tool-step").onclick=function(){advance(true);};
 $("loop-tool-reset").onclick=function(){mode="unseen";render();};
 $("loop-tool-seen").onclick=function(){mode="seen";render();};
 $("loop-tool-unseen").onclick=function(){mode="unseen";render();};
@@ -68,7 +71,7 @@ demo.wtStep=function(ordinal){
  var n=Math.max(0,Math.min(5,ordinal));
  mode="unseen";render();
  if(n===0)return;
- pick(EX[mode].right);
+ pick(EX[mode].right,false);
  for(var i=1;i<n;i++)advance();
 };
 render();

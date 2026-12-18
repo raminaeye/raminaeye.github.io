@@ -1,6 +1,7 @@
 <h2 id="in-practice"><span class="secnum">4</span> MoCo in practice</h2>
-<p class="code-lead">The snippet below runs one complete MoCo training step in PyTorch.</p>
-<pre class="cs" data-cs="1-12,14-26,28-42,43-45,47-55,56-58"><code class="language-python">import copy
+<p class="code-lead">The code below runs one complete MoCo training step in PyTorch, in five pieces in the order it runs. Each piece carries its own notes.</p>
+<p class="code-lead">Imports and toy values.</p>
+<pre class="cs" data-cs="1-4,6-12"><code class="language-python">import copy
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
@@ -11,9 +12,19 @@ K = 64  # toy queue size
 M = 0.999  # momentum m
 TAU = 0.07  # temperature
 B = 8  # toy batch size
-IMG = 8  # toy image side
-
-enc_q = nn.Sequential(
+IMG = 8  # toy image side</code></pre>
+<div class="code-drop">
+<button type="button" class="code-drop-head" aria-expanded="false">Code notes</button>
+<div class="code-drop-body">
+<p>PyTorch is the library imported as <code>torch</code>. In it, <code>nn</code> holds network layers and <code>F</code> holds functions such as <code>normalize</code> and <code>cross_entropy</code>. The queue, batch, and image size are shrunk to toy sizes so the step is small. The key size, temperature, and momentum keep the values He et al. used. Watch the order: encode, score, update the query encoder, move the key encoder slowly, then refresh the queue.</p>
+<ol class="cs-notes">
+<li><span class="cs-n">1</span>Imports. <code>copy</code> makes the exact copy of the query encoder that becomes the key encoder in the next piece.</li>
+<li><span class="cs-n">2</span>The seed fixes the random draws so the step repeats. <code>D</code> is 128 numbers per key, <code>TAU</code> is the temperature 0.07, and <code>M</code> is the momentum <var>\(m = 0.999\)</var>. The toy queue holds <code>K = 64</code> keys and the toy batch holds <code>B = 8</code> images of side <code>IMG = 8</code>.</li>
+</ol>
+</div>
+</div>
+<p class="code-lead">Query encoder, key encoder, queue, optimizer.</p>
+<pre class="cs" data-cs="1-7,8-9,10-13"><code class="language-python">enc_q = nn.Sequential(
     nn.Flatten(),
     nn.Linear(3 * IMG * IMG, D),
 )
@@ -25,9 +36,19 @@ queue = F.normalize(
 opt = torch.optim.SGD(
     enc_q.parameters(), lr=0.03,
     momentum=0.9,
-    weight_decay=1e-4)
-
-x1 = torch.rand(B, 3, IMG, IMG)
+    weight_decay=1e-4)</code></pre>
+<div class="code-drop">
+<button type="button" class="code-drop-head" aria-expanded="false">Code notes</button>
+<div class="code-drop-body">
+<ol class="cs-notes">
+<li><span class="cs-n">1</span>The query encoder <code>enc_q</code> flattens each toy image and maps it to 128 numbers. The key encoder <code>enc_k</code> starts as an exact copy with gradients turned off.</li>
+<li><span class="cs-n">2</span>The queue starts as random keys, and <code>F.normalize</code> scales each key row to the same length, so a dot product compares direction rather than size.</li>
+<li><span class="cs-n">3</span>The optimizer is SGD, short for stochastic gradient descent, with learning rate 0.03. Its own momentum, 0.9, smooths the gradient steps and is a different setting from MoCo momentum <var>\(m\)</var>. Its <code>weight_decay</code> of 1e-4 pulls every query encoder weight a little toward zero at each step, which keeps weights from growing without&nbsp;bound.</li>
+</ol>
+</div>
+</div>
+<p class="code-lead">Two views, scores and the InfoNCE loss.</p>
+<pre class="cs" data-cs="1-6,7-11,12-15"><code class="language-python">x1 = torch.rand(B, 3, IMG, IMG)
 x2 = torch.rand(B, 3, IMG, IMG)
 q = F.normalize(enc_q(x1), dim=1)
 with torch.no_grad():
@@ -41,12 +62,31 @@ logits = torch.cat(
 labels = torch.zeros(
     B, dtype=torch.long)
 loss = F.cross_entropy(
-    logits, labels)
-opt.zero_grad()
+    logits, labels)</code></pre>
+<div class="code-drop">
+<button type="button" class="code-drop-head" aria-expanded="false">Code notes</button>
+<div class="code-drop-body">
+<ol class="cs-notes">
+<li><span class="cs-n">1</span><code>x1</code> and <code>x2</code> are random tensors. They stand in for the two augmented views, so this toy step shows the MoCo machinery without an image pipeline. <code>q</code> holds 8 queries and <code>k</code> holds 8 keys, each of 128 numbers, and <code>F.normalize</code> scales every query row and key row to that same length before the dot products, matching the queue rows.</li>
+<li><span class="cs-n">2</span><code>pos</code> scores each query against its own key, <code>neg</code> scores it against all 64 queued keys, and dividing by <code>TAU</code> applies the temperature.</li>
+<li><span class="cs-n">3</span>Column 0 is the positive, so every label is 0. That is what makes <code>F.cross_entropy(logits, labels)</code> the InfoNCE loss: cross entropy rewards the score in column 0, the own key, for beating every queued key in the other columns, after the temperature has divided every&nbsp;score.</li>
+</ol>
+</div>
+</div>
+<p class="code-lead">One gradient step, query encoder only.</p>
+<pre class="cs" data-cs="1-3"><code class="language-python">opt.zero_grad()
 loss.backward()
-opt.step()
-
-with torch.no_grad():
+opt.step()</code></pre>
+<div class="code-drop">
+<button type="button" class="code-drop-head" aria-expanded="false">Code notes</button>
+<div class="code-drop-body">
+<ol class="cs-notes">
+<li><span class="cs-n">1</span>The gradient step updates the query encoder only, because the key encoder has gradients turned off and its keys were made under <code>no_grad</code>.</li>
+</ol>
+</div>
+</div>
+<p class="code-lead">Momentum update, queue roll, printed check.</p>
+<pre class="cs" data-cs="1-7,8-9,10-12"><code class="language-python">with torch.no_grad():
     pairs = zip(
         enc_k.parameters(),
         enc_q.parameters())
@@ -58,15 +98,16 @@ with torch.no_grad():
 print("loss", loss.item())
 print("q", tuple(q.shape))
 print("queue", tuple(queue.shape))</code></pre>
-<div class="code-drop"><button type="button" class="code-drop-head" aria-expanded="false">Code notes</button><div class="code-drop-body"><p>PyTorch is the library imported as <code>torch</code>. In it, <code>nn</code> holds network layers and <code>F</code> holds functions such as <code>normalize</code> and <code>cross_entropy</code>. The queue, batch, and image size are shrunk to toy sizes so the step is small. The key size, temperature, and momentum keep the values He et al. used. Watch the order: encode, score, update the query encoder, move the key encoder slowly, then refresh the queue.</p>
+<div class="code-drop">
+<button type="button" class="code-drop-head" aria-expanded="false">Code notes</button>
+<div class="code-drop-body">
 <ol class="cs-notes">
-<li><span class="cs-n">1</span>Imports and values. <code>D</code> is 128 numbers per key, <code>TAU</code> is the temperature 0.07, and <code>M</code> is the momentum <var>\(m = 0.999\)</var>. The toy queue holds <code>K = 64</code> keys and the toy batch holds <code>B = 8</code> images of side <code>IMG = 8</code>.</li>
-<li><span class="cs-n">2</span>The query encoder <code>enc_q</code> flattens each toy image and maps it to 128 numbers. The key encoder <code>enc_k</code> starts as an exact copy with gradients turned off. The queue starts as random keys, and <code>F.normalize</code> scales each key row to the same length, so a dot product compares direction rather than size. The optimizer is SGD, short for stochastic gradient descent, with learning rate 0.03. Its own momentum, 0.9, smooths the gradient steps and is a different setting from MoCo momentum <var>\(m\)</var>. Its <code>weight_decay</code> of 1e-4 pulls every query encoder weight a little toward zero at each step, which keeps weights from growing without bound.</li>
-<li><span class="cs-n">3</span><code>x1</code> and <code>x2</code> are random tensors. They stand in for the two augmented views, so this toy step shows the MoCo machinery without an image pipeline. <code>q</code> holds 8 queries and <code>k</code> holds 8 keys, each of 128 numbers, and <code>F.normalize</code> scales every query row and key row to that same length before the dot products, matching the queue rows. <code>pos</code> scores each query against its own key, <code>neg</code> scores it against all 64 queued keys, and dividing by <code>TAU</code> applies the temperature. Column 0 is the positive, so every label is 0. That is what makes <code>F.cross_entropy(logits, labels)</code> the InfoNCE loss: cross entropy rewards the score in column 0, the own key, for beating every queued key in the other columns, after the temperature has divided every score.</li>
-<li><span class="cs-n">4</span>The gradient step updates the query encoder only, because the key encoder has gradients turned off and its keys were made under <code>no_grad</code>.</li>
-<li><span class="cs-n">5</span>Each key encoder weight keeps the share <code>M</code> of its old value and takes the share <code>1 - M</code> from the matching query encoder weight. Then the 8 new keys join the front of the queue and the 8 oldest keys drop off the end, so the queue still holds 64 keys.</li>
-<li><span class="cs-n">6</span>The output prints one loss number, then the shapes. The query shape prints as (8, 128) and the queue shape prints as (64, 128), matching the toy batch, key size, and queue size set at the top.</li>
-</ol></div></div>
+<li><span class="cs-n">1</span>Each key encoder weight keeps the share <code>M</code> of its old value and takes the share <code>1 - M</code> from the matching query encoder weight.</li>
+<li><span class="cs-n">2</span>Then the 8 new keys join the front of the queue and the 8 oldest keys drop off the end, so the queue still holds 64&nbsp;keys.</li>
+<li><span class="cs-n">3</span>The output prints one loss number, then the shapes. The query shape prints as (8, 128) and the queue shape prints as (64, 128), matching the toy batch, key size, and queue size set at the top.</li>
+</ol>
+</div>
+</div>
 <p>One trap needs care when the encoder uses <strong>BatchNorm</strong>, a layer that normalizes each channel using the average and spread of the current batch. Those averages and spreads are the batch statistics. If a query and its key are normalized with statistics from the same small group of images, they can match through the statistics instead of through the image content. He et al. therefore shuffled the images across graphics processors before the key encoder saw them, and shuffled them back after encoding, so each query and its key used statistics from different groups.</p>
 <p>The settings below are the ones He et al. reported for ImageNet training with a ResNet-50 encoder, a batch of 256 images, and 200 passes over the training set. Each setting says what raising it and lowering it does.</p>
 <p>The temperature <var>\(\tau\)</var> divides every score <var>\(s_{i,j}\)</var> and was set to 0.07. Raising it spreads the push more evenly across negatives, including easy ones that are already far away. Lowering it concentrates the push on the closest negatives, the ones the query most nearly matches by mistake.</p>

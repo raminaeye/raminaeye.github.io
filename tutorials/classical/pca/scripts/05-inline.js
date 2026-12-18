@@ -174,6 +174,11 @@
        faceRest();
        setK(7);
      });
+     var eigFigDemoEl = document.getElementById('eigFigDemo');
+     if (eigFigDemoEl) eigFigDemoEl.wtStep = function (ordinal) {
+       stopPlay(); faceRest();
+       setK(Math.max(1, Math.min(7, Math.round(ordinal) + 1)));
+     };
      faceRest();
      setK(7);
    })();

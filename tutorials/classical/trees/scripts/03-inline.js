@@ -100,5 +100,13 @@
   });
   mapCv.addEventListener('pointercancel', function () { dragging = false; });
   window.addEventListener('resize', draw);
+  /* Narration stages, idempotent: 0 rest shake cut, 1 best shake cut,
+     2 tilt at the rest cut, 3 best tilt cut. */
+  var splitDemoEl = document.getElementById('splitDemo');
+  if (splitDemoEl) splitDemoEl.wtStep = function (ordinal) {
+    var stages = [[0, 22], [0, argmax(GA[0].E) / 2], [1, 22], [1, argmax(GA[1].E) / 2]];
+    var st = stages[Math.max(0, Math.min(stages.length - 1, Math.round(ordinal)))];
+    cut.value = String(Math.round(st[1])); setFeat(st[0]);
+  };
   draw();
 })();

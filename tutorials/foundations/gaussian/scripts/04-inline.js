@@ -56,5 +56,7 @@
   next.addEventListener('click', function(){ if (step < 5) { step++; show(); } });
   reset.addEventListener('click', function(){ step = 0; show(); });
   dots.forEach(function(d){ d.addEventListener('click', function(){ step = +d.getAttribute('data-s'); show(); }); });
+  var gwDemoEl = document.getElementById('gwDemo');
+  if (gwDemoEl) gwDemoEl.wtStep = function (ordinal) { step = Math.max(0, Math.min(5, Math.round(ordinal))); show(); };
   show();
 })();

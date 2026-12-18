@@ -345,6 +345,8 @@
       dots.forEach(function (d) {
         d.addEventListener('click', function () { go(parseInt(d.getAttribute('data-s'), 10)); });
       });
+      var lrStepEl = document.getElementById('lrStep');
+      if (lrStepEl) lrStepEl.wtStep = function (ordinal) { go(Math.round(ordinal)); };
       render(0);
     })();
     

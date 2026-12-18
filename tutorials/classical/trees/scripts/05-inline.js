@@ -83,5 +83,9 @@
   }
   sl.addEventListener('input', draw);
   window.addEventListener('resize', draw);
+  var pruneDemoEl = document.getElementById('pruneDemo');
+  if (pruneDemoEl) pruneDemoEl.wtStep = function (ordinal) {
+    sl.value = String(Math.max(0, Math.min(STOPS, Math.round(ordinal)))); draw();
+  };
   draw();
 })();

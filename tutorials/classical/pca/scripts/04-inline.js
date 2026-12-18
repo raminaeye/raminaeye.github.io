@@ -370,6 +370,10 @@
      dots.forEach(function (d) {
        d.addEventListener('click', function () { go(parseInt(d.getAttribute('data-s'), 10) || 1); });
      });
+     var pcaStepDemoEl = document.getElementById('pcaStepDemo');
+     if (pcaStepDemoEl) pcaStepDemoEl.wtStep = function (ordinal) {
+       go(Math.max(1, Math.min(6, Math.round(ordinal) + 1)));
+     };
      render();
    })();
    

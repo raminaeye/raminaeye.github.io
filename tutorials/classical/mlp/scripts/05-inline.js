@@ -316,6 +316,12 @@
        slider.value = '2';
        update();
      });
+     var capDemoEl = document.getElementById('capDemo');
+     if (capDemoEl) capDemoEl.wtStep = function (ordinal) {
+       stop(); stopIdx = 0; shown = true;
+       slider.value = String(STOPS[Math.max(0, Math.min(STOPS.length - 1, Math.round(ordinal)))]);
+       update();
+     };
      update();
    })();
    

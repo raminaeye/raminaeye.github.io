@@ -187,6 +187,14 @@
         S.t = thr();
         draw(); updateStats();
       });
+      /* Narration stages, idempotent: 0 rest, 1 low threshold, 2 high
+         threshold, 3 and 4 the other picked posts at the rest threshold. */
+      var sqDemoEl = document.getElementById('sqDemo');
+      if (sqDemoEl) sqDemoEl.wtStep = function (ordinal) {
+        var stages = [[0.5, 0], [0.1, 0], [0.9, 0], [0.5, 1], [0.5, 2]];
+        var st = stages[Math.max(0, Math.min(stages.length - 1, Math.round(ordinal)))];
+        thrSlider.value = String(st[0]); S.t = st[0]; setPick(st[1]);
+      };
       setPick(0);
     })();
     

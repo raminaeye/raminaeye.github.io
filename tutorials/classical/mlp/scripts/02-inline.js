@@ -257,6 +257,12 @@
        slider.value = '3';
        update();
      });
+     var hingeDemoEl = document.getElementById('hingeDemo');
+     if (hingeDemoEl) hingeDemoEl.wtStep = function (ordinal) {
+       stop(); playN = 1; shown = true;
+       slider.value = String(HSEQ[Math.max(0, Math.min(HSEQ.length - 1, Math.round(ordinal)))]);
+       update();
+     };
      update();
    })();
    

@@ -114,6 +114,10 @@
      dots.forEach(function (d) { d.addEventListener('click', function () { render(parseInt(d.getAttribute('data-step'), 10)); }); });
      prevBtn.addEventListener('click', function () { if (step > 1) render(step - 1); });
      nextBtn.addEventListener('click', function () { if (step < 5) render(step + 1); });
+     var growStepEl = document.getElementById('growStep');
+     if (growStepEl) growStepEl.wtStep = function (ordinal) {
+       render(Math.max(1, Math.min(5, Math.round(ordinal) + 1)));
+     };
      render(1);
    })();
    

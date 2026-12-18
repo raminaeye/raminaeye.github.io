@@ -76,5 +76,11 @@
     else return;
     ev.preventDefault(); draw();
   });
-  xi.addEventListener('input', draw); draw();
+  xi.addEventListener('input', draw);
+  var slDemoEl = document.getElementById('slDemo');
+  if (slDemoEl) slDemoEl.wtStep = function (ordinal) {
+    xi.value = String(Math.max(0, Math.min(STOPS.length - 1, Math.round(ordinal))));
+    Y0 = 2.0; draw();
+  };
+  draw();
 })();

@@ -100,5 +100,18 @@
     else used = false;
     if (used) { ev.preventDefault(); P = clampP(q); draw(); }
   });
+  /* Narration stages, idempotent: 0 rest, 1 same plain distance along the
+     tilt, 2 same plain distance across it, 3 a longer cloud along the tilt. */
+  var gcDemoEl = document.getElementById('gcDemo');
+  if (gcDemoEl) gcDemoEl.wtStep = function (ordinal) {
+    var stages = [
+      { a: 1.8, p: [-0.85, 0.75] },
+      { a: 1.8, p: [0.85, 0.85] },
+      { a: 1.8, p: [-0.85, 0.85] },
+      { a: 2.4, p: [1.7, 1.7] }
+    ];
+    var st = stages[Math.max(0, Math.min(stages.length - 1, Math.round(ordinal)))];
+    A = st.a; TH = Math.PI / 4; P = [st.p[0], st.p[1]]; draw();
+  };
   draw();
 })();

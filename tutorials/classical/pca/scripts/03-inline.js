@@ -255,6 +255,12 @@
          draw(faceIdx, kk, !shown);
        }, 150);
      });
+     var faceToyDemoEl = document.getElementById('faceToyDemo');
+     if (faceToyDemoEl) faceToyDemoEl.wtStep = function (ordinal) {
+       stop(); shown = true;
+       slider.value = String(FACE_SEQ[Math.max(0, Math.min(FACE_SEQ.length - 1, Math.round(ordinal)))]);
+       update();
+     };
      update();
    })();
    

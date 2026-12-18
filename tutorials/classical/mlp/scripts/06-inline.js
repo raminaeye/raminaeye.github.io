@@ -16,7 +16,8 @@
        parent.appendChild(n);
        return n;
      }
-     panels.forEach(function (p, i) {
+     var frames = [];
+    panels.forEach(function (p, i) {
        var col = i % 2, row = Math.floor(i / 2);
        var g = el('g', {transform: 'translate(' + (GX + col * (PW + GAP)) + ',' + (GY + row * ROW) + ')'}, svg);
        var X = function (x) { return (x + 3) / 6 * PW; };
@@ -34,6 +35,13 @@
        el('circle', {'class': 'pm-c', cx: 12, cy: 12, r: 11}, g);
        var mt = el('text', {'class': 'pm-t', x: 12, y: 17.5}, g);
        mt.textContent = String(i + 1);
+       frames.push(el('rect', {x: -6, y: -6, width: PW + 12, height: PH + 42, rx: 10,
+         fill: 'none', stroke: '#c0392b', 'stroke-width': 3, visibility: 'hidden'}, g));
      });
+     var actFigEl = document.getElementById('actFig');
+     if (actFigEl) actFigEl.wtStep = function (ordinal) {
+       var k = Math.max(0, Math.min(frames.length - 1, Math.round(ordinal)));
+       frames.forEach(function (f, i) { f.setAttribute('visibility', i === k ? 'visible' : 'hidden'); });
+     };
    })();
    

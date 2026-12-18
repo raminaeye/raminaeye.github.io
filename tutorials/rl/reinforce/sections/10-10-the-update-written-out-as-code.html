@@ -1,5 +1,5 @@
 <h2 id="code"><span class="secnum">10</span> The update written out as code</h2>
-<p>The whole update is <var class="num">\(1\)</var> short script, a toy REINFORCE for Pong to read rather than run, in <var class="num">\(6\)</var> stages. It makes Pong with <code>ale_py</code>, the Atari plugin. The listing stays whole on purpose: it is the complete one-step implementation, and its six stages match the pipeline tool in Figure 12 and the six numbered notes under the listing, so cutting it to the update step alone would drop the stages the section teaches. Step through the stages in Figure 12.</p>
+<p>The whole update is <var class="num">\(1\)</var> short script, a toy REINFORCE for Pong to read rather than run, in <var class="num">\(6\)</var> stages. It makes Pong with <code>ale_py</code>, the Atari plugin. The code comes in six pieces in the order it runs, and each piece carries its own notes. Step through the stages in Figure 12.</p>
 <figure class="figure pipe-fig" id="fig-12">
 <div class="demo" id="rfPipe">
 <div class="qw-row">
@@ -21,7 +21,7 @@
 </figure>
 <script><!-- @include scripts/02-inline.js --></script>
 <p><a class="xref" href="#fig-12">Figure 12</a> shows the order the code follows: the game is made before any move is picked, and the return and the advantage are worked out before any push happens, so a mistake early on rides through to the push.</p>
-<pre class="cs" data-cs="24-29,78-83,84-93,89-96,97-101,18-22"><code class="language-python">import gymnasium as gym, ale_py
+<pre class="cs" data-cs="1-5,7-16,17-23"><code class="language-python">import gymnasium as gym, ale_py
 import torch
 from torch import nn
 from torch.distributions import (
@@ -43,15 +43,32 @@ FRAMES, C1, C2 = 4, 32, 64
 FLAT, HIDDEN = 5184, 512
 N_MOVES, LEARNING_RATE = 3, 0.0001
 N_EPISODES = 10
-gamma, c_h = DISCOUNT, C_ENTROPY
-def returns_to_go(rewards, gamma):
+gamma, c_h = DISCOUNT, C_ENTROPY</code></pre>
+<div class="code-drop">
+<button aria-expanded="false" class="code-drop-head" type="button">Code notes</button>
+<div class="code-drop-body">
+<ol class="cs-notes">
+<li><span class="cs-n">1</span>Imports: <code>gymnasium</code> makes the game, <code>ale_py</code> is the Atari plugin, and <code>Categorical</code> is the move picker that draws a move from the policy chances.</li>
+<li><span class="cs-n">2</span>Makes Pong, then wraps it twice. The first wrapper grays and shrinks each frame and repeats each move over <var class="num">\(4\)</var> frames, so one move is one step. The second stacks <var class="num">\(4\)</var> frames so the network sees which way the ball moves.</li>
+<li><span class="cs-n">3</span>The settings in one place: the kept moves up, stay, and down, the discount, the entropy weight, the frame and filter counts, the flattened size, the hidden size, the move count, the step size, and how many games run. The last line gives the discount and entropy weight their short names.</li>
+</ol>
+</div>
+</div>
+<pre class="cs" data-cs="1-6"><code class="language-python">def returns_to_go(rewards, gamma):
     G, out = 0.0, []
     for r in reversed(rewards):
         G = r + gamma * G
         out.insert(0, G)
-    return torch.tensor(out)
-
-def body():
+    return torch.tensor(out)</code></pre>
+<div class="code-drop">
+<button aria-expanded="false" class="code-drop-head" type="button">Code notes</button>
+<div class="code-drop-body">
+<ol class="cs-notes">
+<li><span class="cs-n">1</span>The <a href="#rmReinforceEq">return</a> of every step, added up backward from the last reward. Walking the rewards in reverse means each return reuses the one after it, discounted by <var>\(\gamma\)</var>.</li>
+</ol>
+</div>
+</div>
+<pre class="cs" data-cs="1-11,13-18,19-23"><code class="language-python">def body():
     return nn.Sequential(
         nn.Conv2d(FRAMES, C1, 8,
                   stride=4),
@@ -73,9 +90,18 @@ value = nn.Sequential(
 opt = torch.optim.Adam(
     [*policy.parameters(),
      *value.parameters()],
-    lr=LEARNING_RATE)
-
-for episode in range(N_EPISODES):
+    lr=LEARNING_RATE)</code></pre>
+<div class="code-drop">
+<button aria-expanded="false" class="code-drop-head" type="button">Code notes</button>
+<div class="code-drop-body">
+<ol class="cs-notes">
+<li><span class="cs-n">1</span>The shared body that reads the stacked frames. The first layer scans them with <code>C1</code> filters, the second scans that result with <code>C2</code> filters, flattening stacks the result into one long list, and the last layer turns that list into the hidden numbers. <code>nn.ReLU()</code> keeps only the positive part of each number.</li>
+<li><span class="cs-n">2</span>Two heads on the same body shape. The policy head turns the hidden numbers into one score per move. The value head turns them into one number, its guess of the return from that state.</li>
+<li><span class="cs-n">3</span>One optimizer over both networks, so a single step updates the policy and the value guess together.</li>
+</ol>
+</div>
+</div>
+<pre class="cs" data-cs="1-5,6-23"><code class="language-python">for episode in range(N_EPISODES):
     # repeat: one game, one update
     s, info = env.reset()
     states, moves = [], []
@@ -97,8 +123,17 @@ for episode in range(N_EPISODES):
         rewards.append(r)
     # r_{t+1}: reward after move t
         done = terminated or \
-            truncated
-    S, M = torch.cat(states), \
+            truncated</code></pre>
+<div class="code-drop">
+<button aria-expanded="false" class="code-drop-head" type="button">Code notes</button>
+<div class="code-drop-body">
+<ol class="cs-notes">
+<li><span class="cs-n">1</span>One game per pass. The game resets, and three empty lists wait for the states, the moves, and the rewards.</li>
+<li><span class="cs-n">2</span>Plays the whole game. Each state becomes a batch of one with pixels scaled to <var class="num">\(0\)</var> to <var class="num">\(1\)</var>, the policy scores the moves, <code>Categorical</code> draws one under <code>no_grad</code> so choosing builds no gradient graph, the game steps, and the state, move, and reward are stored. The loop ends when the game ends.</li>
+</ol>
+</div>
+</div>
+<pre class="cs" data-cs="1-6,7-11,12-14"><code class="language-python">    S, M = torch.cat(states), \
         torch.cat(moves)
     dist = Categorical(
         logits=policy(S))
@@ -115,22 +150,32 @@ for episode in range(N_EPISODES):
     # adv: mean 0,
     # standard deviation 1
     # 1e-8 is a tiny number added so
-    # division never divides by 0
-    pg_loss = -(logp * adv).sum()
+    # division never divides by 0</code></pre>
+<div class="code-drop">
+<button aria-expanded="false" class="code-drop-head" type="button">Code notes</button>
+<div class="code-drop-body">
+<ol class="cs-notes">
+<li><span class="cs-n">1</span>Stacks the stored states and moves, scores every state again in one batch, and takes <code>logp</code>, the log chance of each move that was actually taken.</li>
+<li><span class="cs-n">2</span>The return of every step beside the value network guess for every state. The <a href="#rmBaselineEq">value loss</a> is the squared gap between them, summed over the game.</li>
+<li><span class="cs-n">3</span>The advantage is the return minus the value guess, held fixed by <code>detach()</code>, then shifted and scaled to mean <var class="num">\(0\)</var> and standard deviation <var class="num">\(1\)</var> so one game with huge returns cannot swamp the others. That shift and scale is for the policy push only.</li>
+</ol>
+</div>
+</div>
+<pre class="cs" data-cs="1-3,4-6"><code class="language-python">    pg_loss = -(logp * adv).sum()
     loss = pg_loss + value_loss \
         - c_h * dist.entropy().sum()
     opt.zero_grad()
     loss.backward()
-    opt.step()
-</code></pre>
+    opt.step()</code></pre>
+<div class="code-drop">
+<button aria-expanded="false" class="code-drop-head" type="button">Code notes</button>
+<div class="code-drop-body">
 <ol class="cs-notes">
-<li><span class="cs-n">1</span>The <a href="#rmReinforceEq">return</a> of every step, added up backward from the last reward.</li>
-<li><span class="cs-n">2</span>The policy network’s logits, its raw outputs before the softmax; <code>logp</code> is the log chance of each move taken.</li>
-<li><span class="cs-n">3</span>The advantage is first worked out as the return minus the value network’s guess, then shifted and scaled to mean <var class="num">\(0\)</var> and standard deviation <var class="num">\(1\)</var>, a typical distance of <var class="num">\(1\)</var> from the average. That shift and scale is for the policy push only, so one game with huge returns cannot swamp the others. The <a href="#rmBaselineEq">value loss</a> uses the raw return <var>\(G\)</var>: the value network’s guess for every state and its squared gap to the return.</li>
-<li><span class="cs-n">4</span>The advantage and the baseline loss: <code>adv</code> is <var>\(\hat A_t\)</var>, the return minus the value network’s guess, shifted and scaled to mean <var class="num">\(0\)</var> and standard deviation <var class="num">\(1\)</var> and held fixed by <code>detach()</code>, and <code>pg_loss</code> is <var>\(\mathcal{L}_{\hat A}\)</var>.</li>
-<li><span class="cs-n">5</span>The <a href="#rpgEntropyEq">total loss</a>, with the entropy of the move distribution as its entropy line; zero_grad clears the last update’s gradients, the backward call works out every gradient, which is the rate each weight must change to lower the loss, and the optimizer update is <var class="num">\(1\)</var> <a href="adam.html#adam">Adam update</a>, a step that gives each weight its own step size from its past gradients.</li>
-<li><span class="cs-n">6</span>The settings, the learning rate, the discount, the entropy weight, and the episode, frame and move counts, assigned in the code. The first layer scans the stacked frames with <code>C1</code> <var class="num">\(32\)</var> filters, each filter looking for one kind of pattern, and the second layer scans that result with <code>C2</code> <var class="num">\(64\)</var> filters. <code>Conv2d</code> is the layer that scans: the <var class="num">\(8\)</var> is the width of each filter’s window and stride <var class="num">\(4\)</var> is how far it steps each time. <code>nn.ReLU()</code> is the layer that keeps only the positive part of each number: a positive number passes through unchanged, and a negative number becomes zero. Flattening stacks the result into <var class="num">\(1\)</var> long list of <code>FLAT</code> <var class="num">\(5184\)</var> numbers, because the frames are 84 by 84 and the second layer leaves 64 maps of 9 by 9; the next layer turns that list into <code>HIDDEN</code> <var class="num">\(512\)</var> numbers, and the last layer turns those numbers into the move scores.</li>
+<li><span class="cs-n">1</span>The <a href="#rpgEntropyEq">total loss</a>: the policy push, which raises the log chance of moves with positive advantage and lowers it for the rest, plus the value loss, minus the entropy weight times the entropy so the paddle stays undecided enough to keep trying.</li>
+<li><span class="cs-n">2</span>Clears the last gradients, works out every gradient with the backward call, and takes one optimizer step. That step is the whole update.</li>
 </ol>
+</div>
+</div>
 <p>Figure 13 shows three curves, one per key setting: the learning rate, the discount, and the entropy weight. Each curve runs from the low end of its setting to the high end, and the height of a curve is how much of the effect its subtitle names.</p>
 <figure class="figure mtd-fig" id="fig-13"><!-- @include figures/12-fig-12.svg --><figcaption class="caption"><span class="fignum">Figure 13.</span> Three curves, one per key setting. The curves show direction only, with no numbers on either axis.</figcaption></figure>
 <p>The learning rate curve rises fast at first and then almost stops rising. Raising the learning rate takes bigger steps, so the run learns faster at first, but steps too big make the updates jump around instead of settling, so the extra speed buys little. Lowering the learning rate takes smaller steps, so learning is steadier but slower.</p>

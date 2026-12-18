@@ -38,7 +38,7 @@ python3 $T/sync_markers.py <slug> --timings <words.json> --apply
 ## 3. Non-Negotiable Quality Rules
 - **Pedagogy, code & references:** Look inside the architecture (process-first, why it helps); cut experiment scores/counts/dates/bizarre trivia unless a number teaches a mechanism; split code by section into annotated runnable/`Sketch` pieces (`CODE-1..5`); follow `components/inline-formatting.md` consistently; zero filler list intros and never explain what arXiv is (`REF-1`).
 - **Equations & figures:** Notes under every equation live in `.eq-drop`; notes under every figure/interactive figure live in `.fig-drop` (minimized at rest). **During audio, the marker ALWAYS follows the equation or figure/tool, never the dropdown notes text below it.**
-- **Diagrams:** Follow `skills/tutorial-studio/contracts/diagram-contract.md` (one insight per figure, ≥4.5:1 contrast, zero text overlap, grouped `<g id="...">` parts, idempotent `wtStep(ordinal)` on interactive tools).
+- **Diagrams:** Follow `skills/tutorial-studio/contracts/diagram-contract.md` (one insight per figure, ≥4.5:1 contrast, zero text overlap, grouped `<g id="...">` parts, per-figure `<marker orient="auto-start-reverse">` arrowheads connecting exact source→target edges with zero hand-coded diagonal `<polygon>` triangles (`DIAG-12`), idempotent `wtStep(ordinal)` on interactive tools).
 - **Transcriptions:** Follow `skills/tutorial-studio/contracts/narration-contract.md` and `examples/spoken-math.md` (natural spoken math, zero figure→prose repetition, real conceptual Lily Q&A on equations and figures, never `"Does that make sense? / Yeah."`).
 
 ## 4. Multi-Agent Ownership & Feedback Loop

@@ -7,6 +7,7 @@ Usage:
   python3 audit_page.py <slug-or-html> [--repo <dir>]
 """
 import argparse
+import math
 import os
 import re
 import sys
@@ -275,6 +276,125 @@ def audit_page(repo: str, html_name: str):
     for ol in body.find_all("ol", class_="cs-notes"):
         if not ol.find_parent(class_="code-drop"):
             warnings.append(f"CODE-DROP-1 {html_name}: <ol class=\"cs-notes\"> sits outside .code-drop in source; wrap in .code-drop.")
+
+    # DIAG-12: SVG arrow & marker geometry (disconnected arrows, skewed polygon arrowheads, duplicate/unstyled markers)
+    seen_marker_ids = set()
+    for si, svg in enumerate(body.find_all("svg"), 1):
+        svg_label = (svg.find_parent("figure").get("id") if svg.find_parent("figure") else None) or svg.get("id") or f"svg#{si}"
+        for mk in svg.find_all("marker"):
+            mid = (mk.get("id") or "").strip()
+            if mid:
+                if mid in seen_marker_ids:
+                    warnings.append(
+                        f"DIAG-12 {html_name}: duplicate <marker id='{mid}'> in '{svg_label}'. Prefix <defs> IDs per figure (fN-...)."
+                    )
+                seen_marker_ids.add(mid)
+            for mp in mk.find_all("path"):
+                if "fill" not in (mp.get("style") or "").lower():
+                    warnings.append(
+                        f"DIAG-12 {html_name}: <marker id='{mid or '?'}'> in '{svg_label}' uses <path> without inline style='fill:...;stroke:none'."
+                    )
+        # Collect non-background target shapes (rects, circles, 4+ point polygons)
+        boxes = []
+        for el in svg.find_all(["rect", "circle", "polygon"]):
+            if el.name == "rect":
+                try:
+                    x = float(el.get("x", 0))
+                    y = float(el.get("y", 0))
+                    w = float(el.get("width", 0))
+                    h = float(el.get("height", 0))
+                    if w >= 550 and h >= 200:
+                        continue
+                    if w >= 20 and h >= 15:
+                        boxes.append((x, y, x + w, y + h))
+                except (TypeError, ValueError):
+                    pass
+            elif el.name == "circle":
+                try:
+                    cx, cy, r = float(el.get("cx", 0)), float(el.get("cy", 0)), float(el.get("r", 0))
+                    if r >= 10:
+                        boxes.append((cx - r, cy - r, cx + r, cy + r))
+                except (TypeError, ValueError):
+                    pass
+            elif el.name == "polygon":
+                pts_raw = (el.get("points") or "").strip()
+                pts = []
+                for pair in pts_raw.split():
+                    if "," in pair:
+                        try:
+                            a, b = pair.split(",", 1)
+                            pts.append((float(a), float(b)))
+                        except ValueError:
+                            pass
+                if len(pts) >= 4:
+                    xs, ys = [p[0] for p in pts], [p[1] for p in pts]
+                    if max(xs) - min(xs) >= 25 and max(ys) - min(ys) >= 25:
+                        boxes.append((min(xs), min(ys), max(xs), max(ys)))
+
+        def _dist_box(px, py, b):
+            dx = max(b[0] - px, 0.0, px - b[2])
+            dy = max(b[1] - py, 0.0, py - b[3])
+            return math.hypot(dx, dy)
+
+        def _ray_hits(px, py, ux, uy, max_d=18.0):
+            for step in range(0, int(max_d) + 1, 2):
+                rx, ry = px + ux * step, py + uy * step
+                for b in boxes:
+                    if b[0] - 3.0 <= rx <= b[2] + 3.0 and b[1] - 3.0 <= ry <= b[3] + 3.0:
+                        return True
+            return False
+
+        for ln in svg.find_all("line"):
+            try:
+                x1, y1 = float(ln.get("x1")), float(ln.get("y1"))
+                x2, y2 = float(ln.get("x2")), float(ln.get("y2"))
+            except (TypeError, ValueError):
+                continue
+            L = math.hypot(x2 - x1, y2 - y1)
+            if L < 5.0:
+                continue
+            ux, uy = (x2 - x1) / L, (y2 - y1) / L
+            has_marker = bool(ln.get("marker-end"))
+            nxt = ln.find_next_sibling()
+            poly_pts = None
+            if nxt and getattr(nxt, "name", None) == "polygon":
+                pts_raw = (nxt.get("points") or "").strip()
+                pts = []
+                for pair in pts_raw.split():
+                    if "," in pair:
+                        try:
+                            a, b = pair.split(",", 1)
+                            pts.append((float(a), float(b)))
+                        except ValueError:
+                            pass
+                if len(pts) == 3:
+                    poly_pts = pts
+            if not (has_marker or poly_pts):
+                continue
+            tip_x, tip_y = x2, y2
+            if poly_pts:
+                tip_x, tip_y = poly_pts[0]
+                d1 = math.hypot(poly_pts[1][0] - tip_x, poly_pts[1][1] - tip_y)
+                d2 = math.hypot(poly_pts[2][0] - tip_x, poly_pts[2][1] - tip_y)
+                bx = (poly_pts[1][0] + poly_pts[2][0]) / 2.0
+                by = (poly_pts[1][1] + poly_pts[2][1]) / 2.0
+                ax, ay = tip_x - bx, tip_y - by
+                cos = (ux * ax + uy * ay) / max(1e-6, math.hypot(ax, ay))
+                if abs(d1 - d2) > 2.5 or cos < 0.92:
+                    errors.append(
+                        f"DIAG-12 {html_name}: skewed hand-drawn <polygon> arrowhead in '{svg_label}' "
+                        f"at ({x1:.0f},{y1:.0f})->({x2:.0f},{y2:.0f}); use <defs><marker orient='auto-start-reverse'>."
+                    )
+            if len(boxes) >= 2:
+                # Skip long purely horizontal/vertical chart axes (e.g. X/Y plot axes >= 200px)
+                is_axis = L >= 200.0 and (abs(x2 - x1) < 1.0 or abs(y2 - y1) < 1.0)
+                if not is_axis:
+                    d_start = min(_dist_box(x1, y1, b) for b in boxes)
+                    if d_start <= 12.0 and not _ray_hits(tip_x, tip_y, ux, uy, max_d=18.0):
+                        errors.append(
+                            f"DIAG-12 {html_name}: disconnected arrow in '{svg_label}' "
+                            f"({x1:.0f},{y1:.0f})->({x2:.0f},{y2:.0f}) tip=({tip_x:.0f},{tip_y:.0f}) misses all target boxes."
+                        )
 
     return errors, warnings
 

@@ -124,6 +124,57 @@ class TestAuditPageGates(unittest.TestCase):
             errs, _ = audit_page(tmp, "t-body.html")
             self.assertTrue(any(e.startswith("STRAY-1") and "body" in e for e in errs), errs)
 
+    def test_diag12_catches_disconnected_and_skewed_svg_arrows(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            # Disconnected arrow pointing into empty space (agents-intro fig-1 regression)
+            _make_page(
+                tmp,
+                "t-arr-bad",
+                '<figure id="fig-1"><svg viewBox="0 0 400 260">'
+                '<rect x="125" y="182" width="150" height="48"/>'
+                '<rect x="10" y="106" width="115" height="48"/>'
+                '<line x1="125" y1="206" x2="137" y2="166"/>'
+                '<polygon points="140,156 132,168 143,172"/>'
+                '</svg><figcaption>Figure 1. Loop.</figcaption></figure>',
+            )
+            errs, _ = audit_page(tmp, "t-arr-bad.html")
+            self.assertTrue(any(e.startswith("DIAG-12") and "disconnected" in e for e in errs), errs)
+
+            # Skewed hand-drawn polygon arrowhead (mrkl/react regression)
+            _make_page(
+                tmp,
+                "t-arr-skew",
+                '<figure id="fig-1"><svg viewBox="0 0 400 260">'
+                '<rect x="120" y="80" width="160" height="46"/>'
+                '<rect x="10" y="150" width="120" height="52"/>'
+                '<line x1="160" y1="126" x2="80" y2="150"/>'
+                '<polygon points="75,158 88,148 84,160"/>'
+                '</svg><figcaption>Figure 1. Router.</figcaption></figure>',
+            )
+            errs_s, _ = audit_page(tmp, "t-arr-skew.html")
+            self.assertTrue(any(e.startswith("DIAG-12") and "skewed" in e for e in errs_s), errs_s)
+
+            # Clean marker orient="auto-start-reverse" passes with 0 DIAG-12 errors/warnings
+            _make_page(
+                tmp,
+                "t-arr-ok",
+                '<figure id="fig-1"><svg viewBox="0 0 400 260">'
+                '<defs><marker id="f1-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">'
+                '<path d="M 1 1.5 L 9 5 L 1 8.5 z" style="fill:#1f618d;stroke:none"/></marker></defs>'
+                '<g id="p1"><rect x="125" y="182" width="150" height="48"/></g>'
+                '<g id="p2"><rect x="10" y="106" width="115" height="48"/></g>'
+                '<line x1="125" y1="206" x2="71" y2="157" marker-end="url(#f1-arr)"/>'
+                '</svg><figcaption>Figure 1. Clean.</figcaption></figure>',
+            )
+            errs_ok, warns_ok = audit_page(tmp, "t-arr-ok.html")
+            self.assertFalse(any("DIAG-12" in m for m in errs_ok + warns_ok), errs_ok + warns_ok)
+
+    def test_diag12_agents_fixed_pages_have_zero_arrow_errors(self):
+        for slug in ("agents-intro", "react", "mrkl"):
+            errs, _ = audit_page(REPO_ROOT, f"{slug}.html")
+            diag12 = [e for e in errs if e.startswith("DIAG-12")]
+            self.assertEqual(diag12, [], f"{slug} still has DIAG-12 errors: {diag12}")
+
 
 class TestAuditTranscriptGates(unittest.TestCase):
     def test_ly2_all_speakers_and_ly1_error_and_tr8_underscore(self):

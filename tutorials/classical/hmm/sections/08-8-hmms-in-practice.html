@@ -1,6 +1,7 @@
 <h2 id="practice"><span class="secnum">8</span> HMMs in practice</h2>
 <p>With <code>hmmlearn</code>, which must be installed, the three questions are three calls on rolls stored as one column.</p>
-<pre class="cs" data-cs="1-12,13-19,20-31,32-36"><code class="language-python">import numpy as np
+<p><strong>The true casino, stated in code.</strong></p>
+<pre class="cs" data-cs="1-2,3-8,9-12"><code class="language-python">import numpy as np
 from hmmlearn import hmm
 A_TRUE = np.array([
  [0.95, 0.05],
@@ -11,15 +12,37 @@ B_TRUE = np.array([
 true = hmm.CategoricalHMM(2)
 true.startprob_ = [0.5, 0.5]
 true.transmat_ = A_TRUE
-true.emissionprob_ = B_TRUE
-rs = np.random.RandomState(7)
+true.emissionprob_ = B_TRUE</code></pre>
+<div class="code-drop">
+<button type="button" class="code-drop-head" aria-expanded="false">Code notes</button>
+<div class="code-drop-body">
+<ol class="cs-notes">
+<li><span class="cs-n">1</span>NumPy for the tables and sampling, and <code>hmmlearn</code> for the model. The library must be installed. Nothing is downloaded, the rolls below are sampled from the true casino stated here.</li>
+<li><span class="cs-n">2</span><code>A_TRUE</code> is the next-step table. The fair die stays fair with chance 0.95 and switches with chance 0.05. The loaded die switches back with chance 0.10 and stays loaded with chance 0.90. <code>B_TRUE</code> is the face table. The fair die gives each face one sixth. The loaded die gives faces one to five one tenth each and six one half.</li>
+<li><span class="cs-n">3</span>Builds the true casino as a two-state categorical HMM and sets its start, next-step, and face tables by hand. The start is even, one half for each die, matching the demos. The trailing underscores mark fitted values in <code>hmmlearn</code>, here set to the truth so data can be sampled from them.</li>
+</ol>
+</div>
+</div>
+<p><strong>Sample two sequences of rolls.</strong></p>
+<pre class="cs" data-cs="1,2-5,6-7"><code class="language-python">rs = np.random.RandomState(7)
 X1, _ = true.sample(300,
  random_state=rs)
 X2, _ = true.sample(200,
  random_state=rs)
 X = np.concatenate([X1, X2])
-lengths = [len(X1), len(X2)]
-best = None
+lengths = [len(X1), len(X2)]</code></pre>
+<div class="code-drop">
+<button type="button" class="code-drop-head" aria-expanded="false">Code notes</button>
+<div class="code-drop-body">
+<ol class="cs-notes">
+<li><span class="cs-n">1</span>One seeded generator with seed 7, so the sampled rolls are the same on every run.</li>
+<li><span class="cs-n">2</span>Samples 300 rolls, then 200 more rolls from the same generator. The underscore throws away the true hidden path that sampling also returns, since fitting must not see which die made each roll.</li>
+<li><span class="cs-n">3</span>Stacks the two sequences into one array, as <code>hmmlearn</code> expects. <code>lengths</code> records where each sequence ends, so no step is counted across the join between them.</li>
+</ol>
+</div>
+</div>
+<p><strong>Fit from five starts, keep the best.</strong></p>
+<pre class="cs" data-cs="1-2,3-7,8-9,10-12"><code class="language-python">best = None
 best_score = -np.inf
 for seed in range(5):
  cand = hmm.CategoricalHMM(
@@ -30,8 +53,20 @@ for seed in range(5):
  score = cand.score(X, lengths)
  if score > best_score:
   best_score = score
-  best = cand
-log_prob, path = best.decode(X2)
+  best = cand</code></pre>
+<div class="code-drop">
+<button type="button" class="code-drop-head" aria-expanded="false">Code notes</button>
+<div class="code-drop-body">
+<ol class="cs-notes">
+<li><span class="cs-n">1</span>Starts with no winner yet. The best score starts at minus infinity, so the first fit always beats it.</li>
+<li><span class="cs-n">2</span>Five random starts, seeds 0 to 4. Each candidate has two hidden states, one per die, and at most 50 Baum-Welch rounds. Several starts matter because a single start can stop at a local peak.</li>
+<li><span class="cs-n">3</span>Fits the candidate on both sequences, with <code>lengths</code> keeping them separate, then scores it by its training log-likelihood, the log chance it gives the rolls it was fitted on.</li>
+<li><span class="cs-n">4</span>Keeps the candidate only when its score beats every earlier start, so <code>best</code> ends as the fit with the best training log-likelihood.</li>
+</ol>
+</div>
+</div>
+<p><strong>Decode, posteriors, and the printed check.</strong></p>
+<pre class="cs" data-cs="1-2,3-5"><code class="language-python">log_prob, path = best.decode(X2)
 gamma = best.predict_proba(X2)
 print(best.transmat_.round(2))
 print(log_prob, path[:9])
@@ -39,12 +74,9 @@ print(gamma[:2].round(2))</code></pre>
 <div class="code-drop">
 <button type="button" class="code-drop-head" aria-expanded="false">Code notes</button>
 <div class="code-drop-body">
-<p>The snippet uses stated synthetic rolls sampled from the true casino, so nothing is downloaded. The true constants are <code>A_TRUE</code> with fair stays 0.95 and switches 0.05, loaded switches back 0.10 and stays 0.90, and <code>B_TRUE</code> with fair faces each one sixth, loaded faces one tenth for faces one to five and one half for six, with an even start of one half each. The sample sizes are 300 rolls and 200 rolls from one generator with seed 7. The fit uses two hidden states, five random starts with seeds 0 to 4, and at most 50 Baum-Welch rounds each, and keeps the best, because a single start can stop at a local peak. Several sequences are stacked into one array, and <code>lengths</code> says where each one ends, so no step is counted across the join.</p>
 <ol class="cs-notes">
-<li><span class="cs-n">1</span>Builds the true casino to make stated synthetic data. Fair stays 0.95, loaded stays 0.90, and the face chances and even start match the demos. The hmmlearn library must be installed. No data is downloaded.</li>
-<li><span class="cs-n">2</span>Samples two synthetic sequences, 300 rolls and 200 rolls, from one seeded generator with seed 7, and records their lengths so no step is counted across the join.</li>
-<li><span class="cs-n">3</span>Fits two hidden states with Baum-Welch from five random starts, seeds zero to four, at most 50 rounds each, and keeps the fit with the best training log-likelihood.</li>
-<li><span class="cs-n">4</span>Decodes the best die per roll in the second sequence, gets the chance of each die per roll, and prints the fitted next-step table, the best path log chance with its first nine picks, and the first two posterior rows.</li>
+<li><span class="cs-n">1</span><code>decode</code> finds the single best die path for the second sequence and its log chance. <code>predict_proba</code> gives the chance of each die at each roll, the posterior rows.</li>
+<li><span class="cs-n">2</span>Prints the fitted next-step table to compare with <code>A_TRUE</code>, the best path log chance with its first nine picks, and the first two posterior rows. The fitted table is read up to swapping the two dice, since the labels can switch.</li>
 </ol>
 </div>
 </div>

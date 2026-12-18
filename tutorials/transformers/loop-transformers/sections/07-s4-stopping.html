@@ -1,41 +1,12 @@
-<section id="s4-stopping"><h2><span class="secnum">4</span> Stopping is a learned budget with a price</h2>
-<p>Fixed count is the simplest rule. Learned rules spend passes where needed. A gate is a learned stop signal. Ouro loops 24 layers to a trained maximum of 4 passes at 1.4 billion parameters, and its exit gate learns when to stop. Adaptive Computation Time, ACT, accumulates halting votes instead.</p>
-<figure class="figure" id="fig5-halting">
-<!-- @include figures/06-fig-6.svg -->
-<figcaption>Figure 5. Schematic fixed count, learned halting, and exit gate rules.</figcaption>
-<div class="fig-drop" id="fig5-notes"><button type="button" class="fig-drop-head" aria-expanded="false">halting designs and failure modes</button><div class="fig-drop-body"><p>Fixed count gives every token the same passes, wasting passes on easy tokens and starving hard ones. The halting curve is the total chance stopped by each pass, and the gate bars are the share stopping on each pass. Adaptive Computation Time, ACT, from Graves accumulates a halting probability and pays a ponder cost, and its hand chosen penalty weight is sensitive. PonderNet explores all depths during training and exploration costs compute. The Ouro exit gate trains with a goal that keeps exit choices spread out, starting all depths equally likely, then a focused stage trains the gate against measured loss improvement, loss being the training error score, with tiny gains treated as not worth a pass, and gates can collapse to shallow exits. Mixture-of-Recursions routes each token to a different depth, and dead tokens and load balancing are its failure modes. Huginn threshold exit stops a token when the KL divergence, Kullback Leibler distance between one output distribution and the next, falls below a tiny threshold, so the output distribution barely moved. Oracle stopping peeks at the answer and is a diagnostic, never a method.</p></div></div>
+<section id="s4-sharing"><h2><span class="secnum">4</span> Why sharing helps and costs</h2>
+<p>Every claim needs its baseline. Against one block run once, looping adds serial steps and chained queries, where each result selects the next fetch. That is mechanism reasoning, not a performance claim.</p>
+<figure class="figure" id="fig4-sharing">
+<!-- @include figures/04-fig-sharing.svg -->
+<figcaption>Figure 4. Three distinct blocks against one shared block, same input, same serial steps.</figcaption>
+<div class="fig-drop" id="fig4-notes"><button type="button" class="fig-drop-head" aria-expanded="false">what sharing saves and costs</button><div class="fig-drop-body"><p>Against three distinct blocks at same executed depth, serial compute is the same, only block storage saved. Embeddings, head, activations, optimizer state are separate. Identical structure is not shared weights. Sharing is same label and fill repeated, never an arrow.</p></div></div>
 </figure>
-<p>Sigmoid squashes a score to a probability from 0 to 1, and ponder cost is a penalty per extra pass.</p>
-<div class="eq-card" id="eq-halt">
-<div class="eq-what">Adaptive Computation Time halting, schematic, votes accumulate to a stop.</div>
-<div class="eq-drop" data-equation="line1" id="eq-halt-drop1"><button type="button" class="eq-drop-head" aria-expanded="false">Halting probability</button>
-<div class="eq-line eq-active" data-eqline="0" data-equation="line1"><span class="eq-ln">1</span>\({\displaystyle \htmlClass{eqt}{\htmlData{k=haltEq-prob-prob-1}{\htmlStyle{color:#b45309}{p_t}}}=\sigma(\htmlClass{eqt}{\htmlData{k=haltEq-prob-weights-1}{\htmlStyle{color:#334155}{w}}}\cdot \htmlClass{eqt}{\htmlData{k=haltEq-prob-state-1}{\htmlStyle{color:#1d4ed8}{h_t}}}+\htmlClass{eqt}{\htmlData{k=haltEq-prob-weights-2}{\htmlStyle{color:#334155}{b}}})}\)</div>
-<div class="eq-drop-body">
-<div class="eq-why-part eq-active" id="eq-halt-l1-intuition" data-eqline="0" data-part="intuition">Each pass votes on whether this position has computed enough.</div>
-<div class="eq-why-part eq-active" id="eq-halt-l1-mathematics" data-eqline="0" data-part="mathematics">p sub t is the halting probability on pass t. Sigmoid squashes a score to a probability between 0 and 1. w and b are learned halting weights reading hidden state h sub t.</div>
-<div class="eq-why-part eq-active" id="eq-halt-l1-example" data-eqline="0" data-part="example">An easy token can vote to stop early while a hard token keeps looping. Larger p on early passes means fewer passes taken.</div>
-</div></div>
-<div class="eq-drop" data-equation="line2" id="eq-halt-drop2"><button type="button" class="eq-drop-head" aria-expanded="false">Accumulate to threshold</button>
-<div class="eq-line eq-active" data-eqline="1" data-equation="line2"><span class="eq-ln">2</span>\({\displaystyle \sum_{\htmlClass{eqt}{\htmlData{k=haltEq-prob-index-1}{\htmlStyle{color:#334155}{i}}}=1}^{\htmlClass{eqt}{\htmlData{k=haltEq-prob-steps-1}{\htmlStyle{color:#334155}{N}}}} \htmlClass{eqt}{\htmlData{k=haltEq-prob-prob-2}{\htmlStyle{color:#b45309}{p_i}}}\ge 1-\htmlClass{eqt}{\htmlData{k=haltEq-prob-threshold-1}{\htmlStyle{color:#334155}{\epsilon}}},\quad \htmlClass{eqt}{\htmlData{k=haltEq-prob-remainder-1}{\htmlStyle{color:#b45309}{R}}}=1-\sum_{i=1}^{N-1} p_i}\)</div>
-<div class="eq-drop-body">
-<div class="eq-why-part eq-active" id="eq-halt-l2-intuition" data-eqline="1" data-part="intuition">Votes accumulate until they cross a threshold, and that crossing chooses the step count.</div>
-<div class="eq-why-part eq-active" id="eq-halt-l2-mathematics" data-eqline="1" data-part="mathematics">The sum of p sub i up to step N reaches 1 minus epsilon, where epsilon is a small leftover allowance. R is the remainder, the share assigned to the final step so shares sum to one.</div>
-<div class="eq-why-part eq-active" id="eq-halt-l2-example" data-eqline="1" data-part="example">Votes 0.2, 0.3, 0.49 cross a 0.99 threshold on the third pass. Smaller epsilon demands votes closer to one before stopping.</div>
-</div></div>
-<div class="eq-drop" data-equation="line3" id="eq-halt-drop3"><button type="button" class="eq-drop-head" aria-expanded="false">Ponder cost</button>
-<div class="eq-line eq-active" data-eqline="2" data-equation="line3"><span class="eq-ln">3</span>\({\displaystyle \htmlClass{eqt}{\htmlData{k=haltEq-prob-ponder-1}{\htmlStyle{color:#b45309}{\mathrm{ponder}}}}=\htmlClass{eqt}{\htmlData{k=haltEq-prob-steps-2}{\htmlStyle{color:#334155}{N}}}+\htmlClass{eqt}{\htmlData{k=haltEq-prob-remainder-2}{\htmlStyle{color:#b45309}{R}}},\quad \mathrm{loss}\;{+}=\;\htmlClass{eqt}{\htmlData{k=haltEq-prob-tau-1}{\htmlStyle{color:#6d28d9}{\tau}}}\,\mathrm{ponder}}\)</div>
-<div class="eq-drop-body">
-<div class="eq-why-part eq-active" id="eq-halt-l3-intuition" data-eqline="2" data-part="intuition">Extra steps cost loss, so the model must earn each pass it takes.</div>
-<div class="eq-why-part eq-active" id="eq-halt-l3-mathematics" data-eqline="2" data-part="mathematics">Ponder equals N passes plus remainder R. Tau scales the ponder term added to the total loss, the training error score, so tau is the price of one extra pass. It was hand chosen and sensitive in the original Adaptive Computation Time work.</div>
-<div class="eq-why-part eq-active" id="eq-halt-l3-example" data-eqline="2" data-part="example">Raise tau and the model stops sooner, lower it and accuracy can rise at compute cost. Growing N grows ponder one for one.</div>
-</div></div>
-<div class="eq-drop" data-equation="line4" id="eq-halt-drop4"><button type="button" class="eq-drop-head" aria-expanded="false">Weighted output</button>
-<div class="eq-line eq-active" data-eqline="3" data-equation="line4"><span class="eq-ln">4</span>\({\displaystyle \htmlClass{eqt}{\htmlData{k=haltEq-prob-weighted-1}{\htmlStyle{color:#047857}{y}}}=\sum_t \htmlClass{eqt}{\htmlData{k=haltEq-prob-alpha-1}{\htmlStyle{color:#b45309}{\alpha_t}}} \htmlClass{eqt}{\htmlData{k=haltEq-prob-state-2}{\htmlStyle{color:#1d4ed8}{h_t}}}}\)</div>
-<div class="eq-drop-body">
-<div class="eq-why-part eq-active" id="eq-halt-l4-intuition" data-eqline="3" data-part="intuition">The output blends states from every pass, weighted by how much each pass voted to stop.</div>
-<div class="eq-why-part eq-active" id="eq-halt-l4-mathematics" data-eqline="3" data-part="mathematics">y is the weighted mean output. Alpha sub t is the halting share of pass t. Before the final step alpha sub t equals p sub t, and on the final step alpha equals the remainder R, so the shares sum to one. h sub t is that pass hidden state.</div>
-<div class="eq-why-part eq-active" id="eq-halt-l4-example" data-eqline="3" data-part="example">A position stopping mostly on pass 3 takes most of its output from pass 3 state. Shares always sum to one, so later passes take share from earlier ones.</div>
-</div></div>
-</div>
-<p>The halting decision runs inside the loop. Each pass, every position votes with a probability, the votes accumulate, and crossing the threshold ends that position run while the weighted output blends the states it visited. The ponder price in the loss is what teaches the vote to spend passes only where they earn their cost.</p>
+<p>Against a wider single block, width adds capacity inside one pass, but all queries in that pass form from the same entering state. No result created mid pass can redirect gathering until another pass runs.</p>
+<p>Against written intermediate tokens, the loop keeps scratch work latent in the full state grid, positions by width, instead of spending generated tokens to write it out. The cost is visibility. Written steps can be read, latent state cannot.</p>
+<p>Costs stay mechanism level. One block serves early and late stages, so it cannot specialize per stage. Shared capacity must hold every subroutine the passes need. Without reinjection, the original input can wash out as other positions drift. First and last layers play a special role, which is why some designs loop only the middle.</p>
+<p>What if the stages were unrelated? Distinct blocks fit separate jobs with separate weights. Sharing wins its storage only when one repeated operator matches the task structure, like columns or chained lookups.</p>
 </section>

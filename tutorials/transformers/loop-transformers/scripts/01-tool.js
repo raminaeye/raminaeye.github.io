@@ -39,11 +39,9 @@ function pick(i,focusIt){
  if(picked)return;picked=true;var e=EX[mode];
  document.querySelector("#loop-tool-demo .tool-q").textContent="Your prediction, kept below";
  Array.prototype.forEach.call(document.querySelectorAll("#loop-tool-choices button"),function(b,j){
-  if(j===e.right){b.classList.add("right");b.textContent=e.choices[j]+", correct";b.setAttribute("aria-label",e.choices[j]+", correct");}
-  else if(j===i){b.classList.add("wrong");b.textContent=e.choices[j]+", your pick";b.setAttribute("aria-label",e.choices[j]+", your pick, wrong");}
+  if(j===i){b.classList.add("wrong");b.textContent=e.choices[j]+", your pick";b.setAttribute("aria-label",e.choices[j]+", your pick");}
   b.setAttribute("aria-pressed",j===i?"true":"false");b.disabled=true;});
- $("loop-tool-steptext").textContent=i===e.right?"Right. Now watch the same block do that job, one step at a time."
-  :"Not quite. The state already holds the manager, so the query moves on. Step through and see.";
+ $("loop-tool-steptext").textContent="Prediction kept. Step through the pass and watch what the block gathers.";
  $("loop-tool-step").disabled=false;$("loop-tool-step").textContent="Step";
  $("loop-tool-sub").textContent="Prediction kept. Step through pass 2.";
  if(focusIt)$("loop-tool-step").focus();
@@ -58,7 +56,7 @@ function advance(focusIt){
  if(step===2){$("loop-tool-state").innerHTML="<strong>manager is "+e.manager+"</strong>, office gathered, kept";}
  if(step===3){$("loop-tool-state").innerHTML="<strong>manager is "+e.manager+", office is "+e.answer+"</strong>, writing";}
  if(step>=4){$("loop-tool-state").innerHTML="<strong>manager is "+e.manager+", office is "+e.answer+"</strong>";$("loop-tool-statelab").textContent="Workspace state after pass 2";}
- if(step>=e.steps.length){$("loop-tool-step").disabled=true;$("loop-tool-step").textContent="Done";$("loop-tool-takeaway").hidden=false;$("loop-tool-sub").textContent="Pass 2 ran. Same block, new job.";if(focusIt)$("loop-tool-reset").focus();}
+ if(step>=e.steps.length){Array.prototype.forEach.call(document.querySelectorAll("#loop-tool-choices button"),function(b,j){if(j===e.right){b.classList.add("right");b.textContent=e.choices[j]+", correct";b.setAttribute("aria-label",e.choices[j]+", correct");}});$("loop-tool-step").disabled=true;$("loop-tool-step").textContent="Done";$("loop-tool-takeaway").hidden=false;$("loop-tool-sub").textContent="Pass 2 ran. Same block, new job.";if(focusIt)$("loop-tool-reset").focus();}
 }
 $("loop-tool-step").onclick=function(){advance(true);};
 $("loop-tool-reset").onclick=function(){mode="unseen";render();};

@@ -40,7 +40,7 @@
     barS.setAttribute('width', ws.toFixed(1)); barH.setAttribute('x', ws.toFixed(1)); barH.setAttribute('width', (300 - ws).toFixed(1));
     var share = tot ? 100 * sickPos / tot : 0;
     var pct = (sickPos > 0 && share < 0.5) ? 'under 1%' : Math.round(share) + '%';
-    document.getElementById('pbOut').innerHTML = '<strong style="color:#c0392b">' + pct + '</strong> of firings hold the word';
+    document.getElementById('pbOut').innerHTML = '<span style="color:#c0392b;font-weight:400">' + pct + '</span> of firings hold the word';
     document.getElementById('pbPrevVal').textContent = Math.round(1000 * pr) + ' clips';
     document.getElementById('pbFprVal').textContent = (+fpr.value) + ' of 100';
     prev.setAttribute('aria-valuetext', Math.round(1000 * pr) + ' of 1000 clips hold the word');

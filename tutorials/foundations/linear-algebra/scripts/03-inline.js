@@ -129,7 +129,7 @@
   var root = svg.querySelector('g');
   var NS = 'http://www.w3.org/2000/svg';
   function el(t, a, p){ var e = document.createElementNS(NS, t); for (var n in a) e.setAttribute(n, a[n]); (p || root).appendChild(e); return e; }
-  /* 40 svg units per unit; tips snap to 0.25 and stay inside the panel with their rings, and so does the far corner of the cell (see put); HIT is the touch radius (about 45 css px across at 360, where the svg is about 270 px wide) */
+  /* 40 svg units per unit; each tip snaps to 0.25 and stays inside the panel with its ring, on its own range (see put), so Home and End reach the x ends from any state of the other column; the far corner of the cell may leave the panel at the extremes and the cell is clipped there; HIT is the touch radius (about 45 css px across at 360, where the svg is about 270 px wide) */
   var O = {x: 180, y: 180}, S = 40, XMAX = 4, YMIN = -3.5, YMAX = 4, HIT = 30, SNAP = 0.25;
   var rc = Math.cos(40 * Math.PI / 180), rs = Math.sin(40 * Math.PI / 180);
   /* starting matrices as columns: column 1 is (w11, w21), column 2 is (w12, w22) */
@@ -276,9 +276,9 @@
     function fd(x){ return exact ? trim(x, 4) : (Math.abs(x) < 0.1 ? trim(x, 3) : trim(x, 2)); }
     areaT.textContent = 'determinant ' + fd(D); areaT.style.fill = cc;
     ring[0].setAttribute('aria-valuemin', '-4.04'); ring[0].setAttribute('aria-valuemax', '4.04'); ring[0].setAttribute('aria-valuenow', (c1[0] + c1[1] / 100).toFixed(4));
-    ring[0].setAttribute('aria-valuetext', 'column 1 at x ' + trim(c1[0], 2) + ', y ' + trim(c1[1], 2) + ', each coordinate from -4 to 4');
+    ring[0].setAttribute('aria-valuetext', 'column 1 at x ' + trim(c1[0], 2) + ', y ' + trim(c1[1], 2) + ', x from minus 4 to 4, y from minus 3.5 to 4');
     ring[1].setAttribute('aria-valuemin', '-4.04'); ring[1].setAttribute('aria-valuemax', '4.04'); ring[1].setAttribute('aria-valuenow', (c2[0] + c2[1] / 100).toFixed(4));
-    ring[1].setAttribute('aria-valuetext', 'column 2 at x ' + trim(c2[0], 2) + ', y ' + trim(c2[1], 2) + ', each coordinate from -4 to 4');
+    ring[1].setAttribute('aria-valuetext', 'column 2 at x ' + trim(c2[0], 2) + ', y ' + trim(c2[1], 2) + ', x from minus 4 to 4, y from minus 3.5 to 4');
     stateT.textContent = flat ? 'no inverse' : (flip ? 'mirrored' : ''); stateT.style.fill = flip ? RED : '#2c3e50';
     var isP = function(k){ return same(col, PRE[k]); }, msg;
     if (flat && lc1 < 1e-9 && lc2 < 1e-9) msg = 'The plane lands on one point, so no inverse can undo it.';
@@ -291,12 +291,12 @@
     out.textContent = 'Determinant ' + fd(D) + '. ' + msg;
     Array.prototype.forEach.call(btns, function(x){ var on = isP(x.getAttribute('data-m')); x.classList.toggle('on', on); x.setAttribute('aria-pressed', on ? 'true' : 'false'); });
   }
-  /* a tip may go where it and the far corner c1 + c2 both stay in the box x -XMAX..XMAX, y YMIN..YMAX, so the whole cell is always on the panel;
-     the range is the box cut by the box shifted by the other tip, snapped inward to the grid (it always holds 0) */
-  function rng(lo, hi, o){ return [Math.ceil(Math.max(lo, lo - o) / SNAP - 1e-9) * SNAP, Math.floor(Math.min(hi, hi - o) / SNAP + 1e-9) * SNAP]; }
-  function put(j, x, y){ var o = col[1 - j], rx = rng(-XMAX, XMAX, o[0]), ry = rng(YMIN, YMAX, o[1]), v = col[j].slice();
-    if (x !== null) v[0] = Math.max(rx[0], Math.min(rx[1], Math.round(x / SNAP) * SNAP));
-    if (y !== null) v[1] = Math.max(ry[0], Math.min(ry[1], Math.round(y / SNAP) * SNAP));
+  /* each tip moves on its own range, x -XMAX..XMAX and y YMIN..YMAX, snapped to the grid, whatever the other column holds,
+     so Home and End always land on the x ends and the arrows always reach the y ends; at the extremes the far corner
+     c1 + c2 leaves the panel and the shaded cell is clipped at the panel edge, while both tips and rings stay on it */
+  function put(j, x, y){ var v = col[j].slice();
+    if (x !== null) v[0] = Math.max(-XMAX, Math.min(XMAX, Math.round(x / SNAP) * SNAP));
+    if (y !== null) v[1] = Math.max(YMIN, Math.min(YMAX, Math.round(y / SNAP) * SNAP));
     return v; }
   function toV(ev){ var pt = svg.createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY; var m = root.getScreenCTM(); if (!m) return null; var p = pt.matrixTransform(m.inverse()); return {x: (p.x - O.x) / S, y: (O.y - p.y) / S}; }
   var drag = -1;
@@ -315,7 +315,7 @@
     var dx = ev.key === 'ArrowRight' ? 1 : (ev.key === 'ArrowLeft' ? -1 : 0), dy = ev.key === 'ArrowUp' ? 1 : (ev.key === 'ArrowDown' ? -1 : 0);
     if (!dx && !dy && ev.key !== 'Home' && ev.key !== 'End') return; ev.preventDefault();
     /* only the axis the key moves is snapped, so an off-grid start keeps its other coordinate;
-       Home and End jump across to the x ends the other column allows, keeping y */
+       Home and End jump across to the x ends, minus 4 and 4, keeping y, from any state of the other column */
     if (ev.key === 'Home') col[j] = put(j, -XMAX, null);
     else if (ev.key === 'End') col[j] = put(j, XMAX, null);
     else col[j] = put(j, dx ? col[j][0] + dx * SNAP : null, dy ? col[j][1] + dy * SNAP : null);

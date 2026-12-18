@@ -18,7 +18,8 @@
 </div>
 <p>Plain k-NN scans every stored point per query, which is exact and slow when the stored set is large. Faster search stores the points in a structure that skips most of that scan. A KD-tree, short for k-dimensional tree, splits the points by one feature at a time into nested boxes, and a ball tree groups them into nested balls, so whole groups far from the query can be skipped without changing the answer. A graph index such as HNSW, hierarchical navigable small world, links each point to a few near points and walks those links toward the query, which is much faster and can occasionally miss a true neighbor, trading a little accuracy for a lot of speed.</p>
 <p>This snippet builds four variants on the same synthetic points. It imports numpy as <code>np</code> and uses three short names for scikit-learn pieces. <code>KNN</code> is the k-nearest neighbors classifier class, <code>pipe</code> builds a pipeline, a chain of steps run in order, and <code>Scaler</code> is the standard scaler that standardizes each feature. The data are 400 synthetic points with four features drawn from a normal distribution, a bell curve with mean 0 and standard deviation 1, using seed 2 so the draw repeats. The first 200 points carry label 0 and the last 200 carry label 1, and every feature of the label 1 points is shifted up by 1.2, so the two classes overlap but sit apart. The split holds out one quarter, 100 points, for testing with seed 3, leaving 300 training points. Three different arguments change across the variants, the weighting, the distance and the search method, while the voter count stays fixed at five. Each variant sits behind a scaler in a pipeline, meaning the scaler standardizes the features first using the training points and the classifier then votes on the standardized points. The snippet prints each variant accuracy on the held-out points, the share called correctly. Weighted voting prints 0.88, Manhattan distance prints 0.88, cosine distance prints 0.89 and the KD-tree search prints 0.88, so on these points the choice of distance barely moves the score and the search method changes only speed, not the answer.</p>
-<pre class="cs" data-cs="1-24,25-34,35-40"><code class="language-python">import numpy as np
+<p><strong>Imports and the short names.</strong></p>
+<pre class="cs" data-cs="1-7,8-13"><code class="language-python">import numpy as np
 from sklearn import (
     model_selection,
     neighbors,
@@ -30,8 +31,18 @@ KNN = (neighbors
 pipe = (pipeline
         .make_pipeline)
 Scaler = (preprocessing
-          .StandardScaler)
-rng = (np.random
+          .StandardScaler)</code></pre>
+<div class="code-drop">
+<button type="button" class="code-drop-head" aria-expanded="false">Code notes</button>
+<div class="code-drop-body">
+<ol class="cs-notes">
+<li><span class="cs-n">1</span>NumPy comes in as <code>np</code>, and scikit-learn brings in the four parts the snippet uses: <code>model_selection</code> for the split, <code>neighbors</code> for the classifier, <code>pipeline</code> for chaining steps, and <code>preprocessing</code> for the scaler.</li>
+<li><span class="cs-n">2</span>The next lines give those parts short names: <code>KNN</code> is the k-nearest neighbors classifier class, <code>pipe</code> builds a pipeline of steps that run in order, and <code>Scaler</code> is the standard scaler that standardizes each feature.</li>
+</ol>
+</div>
+</div>
+<p><strong>Four hundred synthetic points, then the split.</strong></p>
+<pre class="cs" data-cs="1-6,7-11"><code class="language-python">rng = (np.random
        .default_rng(2))
 X = rng.normal(0, 1, (400, 4))
 y = np.array([0] * 200
@@ -41,8 +52,18 @@ parts = (model_selection
          .train_test_split(
              X, y, test_size=0.25,
              random_state=3))
-Xtr, Xte, ytr, yte = parts
-variants = {
+Xtr, Xte, ytr, yte = parts</code></pre>
+<div class="code-drop">
+<button type="button" class="code-drop-head" aria-expanded="false">Code notes</button>
+<div class="code-drop-body">
+<ol class="cs-notes">
+<li><span class="cs-n">1</span>The random generator uses seed 2 so the draw repeats. <code>X</code> holds 400 synthetic points with four normal features, a bell curve with mean 0 and standard deviation 1. The first 200 points carry label 0 and the last 200 carry label 1, and every feature of the label 1 points is shifted up by 1.2, so the two classes overlap but sit apart.</li>
+<li><span class="cs-n">2</span>The split holds out a test share of one quarter, 100 points, for testing with seed 3, leaving 300 training points. The four results are unpacked as the training points, test points, training labels and test labels.</li>
+</ol>
+</div>
+</div>
+<p><strong>Four variants, five voters each.</strong></p>
+<pre class="cs" data-cs="1-3,4-7,8-10"><code class="language-python">variants = {
     "weighted": KNN(
         5, weights="distance"),
     "manhattan": KNN(
@@ -51,8 +72,19 @@ variants = {
         5, metric="cosine"),
     "kd-tree": KNN(5,
         algorithm="kd_tree"),
-}
-for name in variants:
+}</code></pre>
+<div class="code-drop">
+<button type="button" class="code-drop-head" aria-expanded="false">Code notes</button>
+<div class="code-drop-body">
+<ol class="cs-notes">
+<li><span class="cs-n">1</span>The dictionary holds the four variants, each with five voters. The weighted variant sets <code>weights</code> to distance, so closer voters get more weight in the vote instead of every voter counting the same.</li>
+<li><span class="cs-n">2</span>The manhattan and cosine variants change only the <code>metric</code> argument, which picks how distance between points is measured: Manhattan distance adds up the absolute gaps feature by feature, and cosine distance compares the direction of the two feature lists.</li>
+<li><span class="cs-n">3</span>The kd-tree variant changes only the <code>algorithm</code> argument, which picks the KD-tree search for finding the nearest points. That choice changes how the search runs, not which points count as nearest.</li>
+</ol>
+</div>
+</div>
+<p><strong>Each variant scaled, fitted and scored.</strong></p>
+<pre class="cs" data-cs="1-2,3-4,5-6"><code class="language-python">for name in variants:
     clf = variants[name]
     model = pipe(Scaler(), clf)
     model.fit(Xtr, ytr)
@@ -62,9 +94,9 @@ for name in variants:
 <button type="button" class="code-drop-head" aria-expanded="false">Code notes</button>
 <div class="code-drop-body">
 <ol class="cs-notes">
-<li><span class="cs-n">1</span>Numpy as np and the short names KNN, pipe and Scaler, then four hundred synthetic points with four normal features from seed two, two hundred points per label with the label one points shifted up by one point two on every feature, split with test share one quarter and seed three so one hundred points are held out for testing.</li>
-<li><span class="cs-n">2</span>Four variants at five voters. The weights argument gives closer voters more weight, the metric argument picks Manhattan or cosine distance, and the algorithm argument picks the KD-tree search.</li>
-<li><span class="cs-n">3</span>Each variant sits behind a scaler in a pipeline, so features are standardized on the training points before voting, and the printed score is accuracy on the held-out points.</li>
+<li><span class="cs-n">1</span>The loop walks the dictionary by name and picks out one variant at a time, so the same three lines run for all four variants.</li>
+<li><span class="cs-n">2</span>Each variant sits behind a scaler in a pipeline, so features are standardized on the training points before voting. Fitting the pipeline learns the scaling from the training points and stores the training points the votes will use.</li>
+<li><span class="cs-n">3</span>The printed score is accuracy on the held-out points, the share called correctly. Weighted voting prints 0.88, Manhattan distance prints 0.88, cosine distance prints 0.89 and the KD-tree search prints 0.88, so on these points the choice of distance barely moves the score.</li>
 </ol>
 </div>
 </div>

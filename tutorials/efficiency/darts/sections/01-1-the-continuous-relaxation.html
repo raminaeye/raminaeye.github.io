@@ -17,7 +17,8 @@
 <div class="fig-drop" id="fig-8-drop"><button type="button" class="fig-drop-head" aria-expanded="false">Notes</button><div class="fig-drop-body"><p>The DARTS paper draws the whole method in four panels. Panel (a) starts with unknown operations on the edges of a cell. Panel (b) places a mixture of candidate operations on every edge, the continuous relaxation. Panel (c) learns the mixing shares and the network weights together. Panel (d) keeps the strongest operation on each surviving edge, giving the final architecture.</p><p>Panel (c) is joint optimization of the mixing probabilities and the network weights by solving a bilevel optimization problem, two nested problems. Panel (d) induces the final architecture from the learned mixing probabilities.</p></div></div></figure>
 
 <p class="code-lead">One DARTS edge blending three candidate operations.</p>
-<pre aria-label="Code listing, one DARTS edge blending three candidate operations" class="cs" data-cs="5-12,14-21,23-35" role="region" tabindex="0"><code class="language-python">import torch
+<p><strong>The edge and its architecture weights.</strong></p>
+<pre class="cs" data-cs="1-3,5-8,9-12"><code class="language-python">import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
@@ -28,18 +29,39 @@ class DartsBlock(nn.Module):
             ops)
         a = torch.zeros(len(ops))
         self.alpha = nn.Parameter(
-            a)
-
-    def forward(self, x):
+            a)</code></pre>
+<div class="code-drop">
+<button type="button" class="code-drop-head" aria-expanded="false">Code notes</button>
+<div class="code-drop-body">
+<p>The code uses PyTorch, a machine learning library. In it, <code>nn</code> is the neural-network module, holding layers such as <code>nn.Conv2d</code>, a 2-D convolution, and <code>nn.Identity</code>, which returns its input unchanged, the skip op. <code>F</code> is the functional module, holding operations such as <code>F.softmax</code>. <code>nn.ModuleList</code> registers a list of layers so their weights are tracked, and <code>nn.Parameter</code> marks a tensor, a multi-dimensional array of numbers, as learnable. A channel is one feature map in a stack of them.</p>
+<ol class="cs-notes">
+<li><span class="cs-n">1</span>PyTorch, its neural-network module <code>nn</code>, and its functional module <code>F</code>, which holds <code>F.softmax</code>.</li>
+<li><span class="cs-n">2</span>The block holds the candidate operations in an <code>nn.ModuleList</code>, so their weights are tracked.</li>
+<li><span class="cs-n">3</span>One architecture weight <var>\(\alpha\)</var> per operation, starting at 0, marked learnable with <code>nn.Parameter</code>.</li>
+</ol>
+</div>
+</div>
+<p><strong>Blending the operation outputs.</strong></p>
+<pre class="cs" data-cs="1-3,4-5,6-8"><code class="language-python">    def forward(self, x):
         w = F.softmax(
             self.alpha, dim=0)
         outs = [op(x)
             for op in self.ops]
         return sum(
             wi * o
-        for wi, o in zip(w, outs))
-
-torch.manual_seed(0)
+        for wi, o in zip(w, outs))</code></pre>
+<div class="code-drop">
+<button type="button" class="code-drop-head" aria-expanded="false">Code notes</button>
+<div class="code-drop-body">
+<ol class="cs-notes">
+<li><span class="cs-n">1</span>Softmax over <var>\(\alpha\)</var> turns the architecture weights into shares that add to 1.</li>
+<li><span class="cs-n">2</span>Every candidate operation runs on the same input <code>x</code>.</li>
+<li><span class="cs-n">3</span>The weighted sum of every operation output, the blended output of the equation above.</li>
+</ol>
+</div>
+</div>
+<p><strong>Running the edge and keeping one op.</strong></p>
+<pre class="cs" data-cs="1-6,7-9,10-13"><code class="language-python">torch.manual_seed(0)
 ops = [nn.Conv2d(8, 8, 3,
                  padding=1),
        nn.Conv2d(8, 8, 5,
@@ -52,11 +74,16 @@ print(F.softmax(block.alpha,
                 dim=0))
 kept = ops[block.alpha.argmax()]
 print(type(kept).__name__)</code></pre>
-<div class="code-drop"><button type="button" class="code-drop-head" aria-expanded="false">Code notes</button><div class="code-drop-body"><p>The code uses PyTorch, a machine learning library. In it, <code>nn</code> is the neural-network module, holding layers such as <code>nn.Conv2d</code>, a 2-D convolution, and <code>nn.Identity</code>, which returns its input unchanged, the skip op. <code>F</code> is the functional module, holding operations such as <code>F.softmax</code>. <code>nn.ModuleList</code> registers a list of layers so their weights are tracked, and <code>nn.Parameter</code> marks a tensor, a multi-dimensional array of numbers, as learnable. A channel is one feature map in a stack of them. The listing builds one edge with three candidate ops on 8 channels, runs a batch of 2 inputs through the blend, and prints the output shape, the shares, and the kept op. All architecture weights start at 0, so the shares start equal and the first op wins the tie.</p><ol class="cs-notes">
-<li><span class="cs-n">1</span>The candidate operations and one architecture weight <var>\(\alpha\)</var> per operation, starting at 0.</li>
-<li><span class="cs-n">2</span>Softmax over <var>\(\alpha\)</var>, then the weighted sum of every operation output.</li>
-<li><span class="cs-n">3</span>Builds the edge, runs it, and prints the shape, the equal shares, and the kept op.</li>
-</ol></div></div>
+<div class="code-drop">
+<button type="button" class="code-drop-head" aria-expanded="false">Code notes</button>
+<div class="code-drop-body">
+<ol class="cs-notes">
+<li><span class="cs-n">1</span>Three candidate ops on 8 channels, two convolutions and the skip op <code>nn.Identity</code>, which returns its input unchanged.</li>
+<li><span class="cs-n">2</span>Builds the edge and runs a batch of 2 inputs through the blend, printing the output shape.</li>
+<li><span class="cs-n">3</span>The shares start equal, because every architecture weight starts at 0, so the first op wins the tie and is the kept op.</li>
+</ol>
+</div>
+</div>
 <div class="output">torch.Size([2, 8, 8, 8])<br/>tensor([0.3333, 0.3333, 0.3333])<br/>Conv2d</div>
 <p>What did this buy? The setup first. CIFAR-10 is an image dataset with 10 classes, and ImageNet is a much larger image dataset with 1000 classes. Penn Treebank and WikiText-2 are text datasets for language modelling, predicting the next word. Test error is the percent of test images classified wrong, top-1 error is the percent where the single best guess is wrong, and perplexity scores next-word prediction, lower meaning less surprised by the true next word. Search cost is counted in GPU-days, one graphics processing unit, the chip that trains these networks, running for one day. NASNet-A is an earlier architecture found by reinforcement learning (RL), where a controller learns from reward which architecture to propose.</p>
 <p>With that setup, the DARTS paper reports a cell searched on CIFAR-10 reaching 2.76 percent test error with 3.3 million parameters, after a search costing 4 GPU-days in its second-order form, the form that uses one look-ahead gradient step in place of fully trained weights, and 1.5 GPU-days in its first-order form, which drops that step. NASNet-A reached 2.65 percent test error after a 2000 GPU-day search. The same CIFAR-10 cell, stacked into a bigger network and retrained on ImageNet in the mobile setting, a small-model budget of 4.7 million parameters, reached 26.7 percent top-1 error. A recurrent cell, a cell for sequence data such as text, searched on Penn Treebank reached 55.7 test perplexity there, and transferred to WikiText-2 it reached 69.6 test perplexity.</p>

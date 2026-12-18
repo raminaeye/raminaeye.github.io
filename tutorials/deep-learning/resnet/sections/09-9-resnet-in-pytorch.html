@@ -1,7 +1,8 @@
 <h2 id="in-practice"><span class="secnum">9</span> ResNet in PyTorch</h2>
 <p><code>torchvision.models.resnet50(weights=...)</code> loads a pretrained model. torchvision puts a bottleneck's stride on the 3×3 instead of the first 1×1, the variant often called ResNet v1.5; <code>zero_init_residual=True</code> zeroes the last batch-norm <var>\(\gamma\)</var> in each block, so every block starts as the identity like the toy's residual version; it is off by default. Training used SGD, BatchNorm after every convolution and no dropout.</p>
 <p>A complete bottleneck as torchvision builds it. <code>Conv</code> is <code>Conv2d</code> with <code>bias=False</code>, since batch norm follows every convolution; <code>self.f</code> is <var>\(\mathcal{F}(x)\)</var> with <var>\(i\)</var> channels in and middle width <var>\(m\)</var>; the 3×3 carries the stride <var>\(s\)</var>, and the output is <var>\(4m\)</var> wide.</p>
-<pre class="cs" data-cs="6-11,16-22,23-27,29-32,34-36"><code class="language-python">import torch
+<p><strong>A convolution with batch norm, as one helper.</strong></p>
+<pre class="cs" data-cs="1-4,6-11"><code class="language-python">import torch
 import torch.nn as nn
 from torch.nn import Conv2d
 from functools import partial
@@ -11,9 +12,18 @@ Conv = partial(Conv2d, bias=False)
 def conv_bn(i, o, k, s=1):
     c = Conv(i, o, k, s, k // 2)
     bn = nn.BatchNorm2d(o)
-    return nn.Sequential(c, bn)
-
-class Bottleneck(nn.Module):
+    return nn.Sequential(c, bn)</code></pre>
+<div class="code-drop">
+<button type="button" class="code-drop-head" aria-expanded="false">Code notes</button>
+<div class="code-drop-body">
+<ol class="cs-notes">
+<li><span class="cs-n">1</span>PyTorch, its neural network module as <code>nn</code>, the two-dimensional convolution, and <code>partial</code>, which fixes one argument of a function in advance.</li>
+<li><span class="cs-n">2</span><code>Conv</code> is <code>Conv2d</code> with <code>bias=False</code> fixed in advance, since batch norm follows every convolution and would cancel a bias. <code>conv_bn</code> builds one such convolution followed by batch norm, used for every layer. It takes channels in <var>\(i\)</var>, channels out <var>\(o\)</var>, kernel size <var>\(k\)</var>, and stride <var>\(s\)</var>, and pads by <code>k // 2</code>, so a 3×3 kernel pads by one and keeps the map size while a 1×1 kernel pads by zero.</li>
+</ol>
+</div>
+</div>
+<p><strong>The bottleneck block and its shortcut.</strong></p>
+<pre class="cs" data-cs="1-3,4-10,11-15"><code class="language-python">class Bottleneck(nn.Module):
     def __init__(self, i, m, s=1):
         super().__init__()
         o = 4 * m
@@ -27,9 +37,19 @@ class Bottleneck(nn.Module):
         skip = conv_bn(i, o, 1, s)
         if s == 1 and i == o:
             skip = nn.Identity()
-        self.skip = skip
-
-    def forward(self, x):
+        self.skip = skip</code></pre>
+<div class="code-drop">
+<button type="button" class="code-drop-head" aria-expanded="false">Code notes</button>
+<div class="code-drop-body">
+<ol class="cs-notes">
+<li><span class="cs-n">1</span>The block as a PyTorch module. It takes <var>\(i\)</var> channels in, middle width <var>\(m\)</var>, and stride <var>\(s\)</var>, which defaults to one, and registers its layers with the parent module.</li>
+<li><span class="cs-n">2</span><var>\(\mathcal{F}(x)\)</var>, the change path. The output width is <var>\(4m\)</var>. A 1×1 convolution narrows to <var>\(m\)</var>, ReLU follows, a 3×3 convolution carrying the stride works in the narrow space, ReLU follows, and a 1×1 convolution widens back to <var>\(4m\)</var>. No ReLU sits after that last convolution inside the change path, because the addition comes next.</li>
+<li><span class="cs-n">3</span>The shortcut. It starts as a 1×1 projection with batch norm, carrying the stride, out to the same <var>\(4m\)</var> width. When the stride is one and the channels in already equal the output width, it is replaced by the identity, passing the input through unchanged with no weights.</li>
+</ol>
+</div>
+</div>
+<p><strong>Forward pass and one example block.</strong></p>
+<pre class="cs" data-cs="1-4,6-8"><code class="language-python">    def forward(self, x):
         h = self.f(x)  # F(x)
         y = h + self.skip(x)
         return torch.relu(y)
@@ -37,12 +57,14 @@ class Bottleneck(nn.Module):
 block = Bottleneck(64, 64)
 x = torch.randn(1, 64, 56, 56)
 y = block(x)  # (1, 256, 56, 56)</code></pre>
+<div class="code-drop">
+<button type="button" class="code-drop-head" aria-expanded="false">Code notes</button>
+<div class="code-drop-body">
 <ol class="cs-notes">
-<li><span class="cs-n">1</span>A convolution with no bias followed by batch norm, used for every layer.</li>
-<li><span class="cs-n">2</span><var>\(\mathcal{F}(x)\)</var>, the three convolutions: 1×1 narrow, 3×3 with the stride, 1×1 back to <var>\(4m\)</var>.</li>
-<li><span class="cs-n">3</span>The shortcut: the identity when shapes match, otherwise a 1×1 projection.</li>
-<li><span class="cs-n">4</span>Adds the shortcut input to the change, then ReLU.</li>
-<li><span class="cs-n">5</span>The first block of stage 1: 64 channels in, 256 out.</li>
+<li><span class="cs-n">1</span>Runs the change path on the input, adds the shortcut output to that change, then applies ReLU to the sum. That order, add first and bend after, is the block.</li>
+<li><span class="cs-n">2</span>The first block of stage 1. Sixty-four channels in and a middle width of 64 give 256 channels out. One random image of 64 channels at 56 by 56 comes out at 256 channels and the same 56 by 56 size, because the stride is one.</li>
 </ol>
+</div>
+</div>
 <p>ResNet-50 is heavy. How do phone-sized networks keep the accuracy with far fewer? <a href="efficient-cnns.html">Depthwise Separable Convolutions: MobileNet and MobileNetV2</a> answers that.</p>
 <hr/>

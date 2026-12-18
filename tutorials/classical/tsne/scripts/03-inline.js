@@ -571,7 +571,7 @@
        var sigMin = Math.min.apply(null, Array.prototype.slice.call(sSig));
        var sigMax = Math.max.apply(null, Array.prototype.slice.call(sSig));
        var READS = ['',
-         'Step 1 of 5. 60 points, perplexity 8, seed 20261011. Right panel: preview of the starting scatter.',
+         'Step 1 of 5. 60 points, perplexity 8. Right panel: preview of the starting scatter.',
          'Step 2 of 5. Widths run from ' + sigMin.toFixed(2) + ' in dense stretches to ' + sigMax.toFixed(2) + ' in sparse ones, all at perplexity 8. Right panel: preview of the starting scatter.',
          'Step 3 of 5. KL divergence at the random scatter is ' + sKlScatter.toFixed(2) + '.',
          'Step 4 of 5. KL divergence at this scatter is ' + sKlScatter.toFixed(2) + '; it falls as torn neighbors are pulled together.',

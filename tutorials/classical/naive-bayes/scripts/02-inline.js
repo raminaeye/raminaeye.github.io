@@ -260,6 +260,16 @@
         render();
       });
     }
+    demo.wtStep = function (ordinal) {
+      var o = Math.max(0, Math.min(PLAY_WORDS.length, Math.round(ordinal) || 0));
+      stopPlay();
+      activeWords = PLAY_WORDS.slice(0, o);
+      lastAdded = o > 0 ? PLAY_WORDS[o - 1] : null;
+      playIdx = o;
+      alpha = 0.1;
+      if (alphaSlider) alphaSlider.value = '0.1';
+      render();
+    };
     render();
     window.__nb = {
       CLASSES: CLASSES, DOCS: DOCS, PLAY_WORDS: PLAY_WORDS,

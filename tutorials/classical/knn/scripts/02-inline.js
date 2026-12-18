@@ -273,6 +273,11 @@
        });
      });
 
+     var stDemoEl = document.getElementById('stDemo');
+     if (stDemoEl) stDemoEl.wtStep = function (ordinal) {
+       var o = Math.max(0, Math.min(3, Math.round(ordinal) || 0));
+       setBeat(o);
+     };
      setBeat(0);
      /* fix wave 2: title, description, tally and card keep the height of
         their longest step, so stepping never moves what sits below */

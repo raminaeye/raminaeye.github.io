@@ -402,6 +402,18 @@
        refresh();
      });
 
+     var kDemoEl = document.getElementById('kDemo');
+     if (kDemoEl) kDemoEl.wtStep = function (ordinal) {
+       var o = Math.max(0, Math.min(PLAY_KS.length - 1, Math.round(ordinal) || 0));
+       playStop(); playK = PLAY_KS[o]; playIdx = o;
+       curK = PLAY_KS[o];
+       slider.value = String(curK);
+       qx = QX0; qy = QY0;
+       computed = true;
+       computeBoundary(curK);
+       refresh();
+     };
+
      /* Init at the resting voter count, the smooth-boundary value. */
      computeBoundary(17);
      refresh();

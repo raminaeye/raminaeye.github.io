@@ -39,7 +39,8 @@
 </div>
 </div>
 <p>This snippet runs one EM round on seeded synthetic blobs, with every constant stated in the code, and prints the new weights and means. After the starting guess, its steps follow the EM round taught above in order.</p>
-<pre class="cs" data-cs="1-12,13-19,20-26,27-28,29-35,36-38"><code class="language-python">import numpy as np
+<p><strong>272 synthetic eruption points.</strong></p>
+<pre class="cs" data-cs="1-5,6-8,9-12"><code class="language-python">import numpy as np
 from scipy.stats import (
     multivariate_normal
     as mvn)
@@ -50,22 +51,54 @@ a_pts = rng.normal(
 b_pts = rng.normal(
     [4.3, 80.0], [0.5, 6.0],
     (172, 2))
-X = np.vstack([a_pts, b_pts])
-w = np.array([0.5, 0.5])
+X = np.vstack([a_pts, b_pts])</code></pre>
+<div class="code-drop">
+<button type="button" class="code-drop-head" aria-expanded="false">Code notes</button>
+<div class="code-drop-body">
+<ol class="cs-notes">
+<li><span class="cs-n">1</span>NumPy comes in as <code>np</code> and the multivariate normal density comes in as <code>mvn</code>, the two-dimensional bell each component uses. The random generator uses seed 7 so the draw repeats and nothing is downloaded.</li>
+<li><span class="cs-n">2</span>The short eruption points are 100 points drawn around eruption 2.0 and wait 54, with spreads 0.4 across and 5.0 up. Each point is a pair, so the draw shape is 100 rows of 2 numbers.</li>
+<li><span class="cs-n">3</span>The long eruption points are 172 points drawn around eruption 4.3 and wait 80, with spreads 0.5 across and 6.0 up. Stacking the two groups gives <code>X</code> with 272 points in all, short group first.</li>
+</ol>
+</div>
+</div>
+<p><strong>The starting guess.</strong></p>
+<pre class="cs" data-cs="1,2-4,5-7"><code class="language-python">w = np.array([0.5, 0.5])
 mu = np.array(
     [[3.0, 65.0],
      [3.6, 75.0]])
 cov = np.array(
     [np.diag([0.5, 80.0]),
-     np.diag([0.5, 80.0])])
-cols = []
+     np.diag([0.5, 80.0])])</code></pre>
+<div class="code-drop">
+<button type="button" class="code-drop-head" aria-expanded="false">Code notes</button>
+<div class="code-drop-body">
+<ol class="cs-notes">
+<li><span class="cs-n">1</span>The starting weights are equal, one half for each of the two components, so neither component starts ahead of the other.</li>
+<li><span class="cs-n">2</span>The two starting centers sit between the groups, at eruption 3.0 and wait 65 for the first component and eruption 3.6 and wait 75 for the second. The round that follows moves both centers toward the points they claim.</li>
+<li><span class="cs-n">3</span>Each starting covariance is round in the sense the section teaches: variance 0.5 across and 80 up, with no tilt, the same for both components. The diagonal builder puts those two variances on the diagonal and zeros elsewhere.</li>
+</ol>
+</div>
+</div>
+<p><strong>E-step shares for every point.</strong></p>
+<pre class="cs" data-cs="1-5,6-7"><code class="language-python">cols = []
 for j in range(2):
     bump = mvn(mu[j], cov[j])
     cols.append(
         w[j] * bump.pdf(X))
 a = np.column_stack(cols)
-r = a / a.sum(1, keepdims=True)
-n_k = r.sum(axis=0)
+r = a / a.sum(1, keepdims=True)</code></pre>
+<div class="code-drop">
+<button type="button" class="code-drop-head" aria-expanded="false">Code notes</button>
+<div class="code-drop-body">
+<ol class="cs-notes">
+<li><span class="cs-n">1</span>The loop runs once per component. Each pass builds that component bell from its center and covariance, then stores the raw score for every point as the component weight times the bell height at that point.</li>
+<li><span class="cs-n">2</span>Stacking the two score columns side by side and dividing each row by its row total rescales the scores into E-step shares that add to one per point. A point deep in the short group gets a share near one for the first component, and a point between the groups splits its share.</li>
+</ol>
+</div>
+</div>
+<p><strong>M-step centers and covariances.</strong></p>
+<pre class="cs" data-cs="1-2,3-8,9"><code class="language-python">n_k = r.sum(axis=0)
 mu = r.T @ X / n_k[:, None]
 covs = []
 for j in range(2):
@@ -73,13 +106,27 @@ for j in range(2):
     top = (r[:, j][:, None]
            * gap).T @ gap
     covs.append(top / n_k[j])
-cov = np.stack(covs)
-w = n_k / len(X)
+cov = np.stack(covs)</code></pre>
+<div class="code-drop">
+<button type="button" class="code-drop-head" aria-expanded="false">Code notes</button>
+<div class="code-drop-body">
+<ol class="cs-notes">
+<li><span class="cs-n">1</span>Counting each component effective size as the sum of its shares over all points gives <code>n_k</code>. Each center then moves to the share-weighted average of the points, so a point counted at share one half pulls the center half as much as a point counted in full.</li>
+<li><span class="cs-n">2</span>The covariance loop runs once per component. The gap is every point minus the new center of that component, and the top line adds up each gap times that gap transposed, weighted by the point share for this component. Dividing by the effective size refits the covariance as the share-weighted average of those gap products, using the new center exactly as the ellipse equation states. That is the same quantity a weighted covariance routine with the shares as weights and no small-sample correction would return.</li>
+<li><span class="cs-n">3</span>Stacking the two refitted covariances gives <code>cov</code> in the same shape the starting guess had, one covariance per component, ready for the next round.</li>
+</ol>
+</div>
+</div>
+<p><strong>New weights and the printed round.</strong></p>
+<pre class="cs" data-cs="1,2-3"><code class="language-python">w = n_k / len(X)
 print(w.round(2))
 print(mu.round(2))</code></pre>
 <div class="code-drop">
 <button type="button" class="code-drop-head" aria-expanded="false">Code notes</button>
 <div class="code-drop-body">
-<ol class="cs-notes"><li><span class="cs-n">1</span>Draws 272 synthetic points with seed 7, 100 short eruption points near eruption 2.0 and wait 54 and 172 long eruption points near eruption 4.3 and wait 80, with the stated spreads. Nothing is downloaded.</li><li><span class="cs-n">2</span>Sets the starting guess, equal weights, two stated starting centers, and round covariances with variance 0.5 across and 80 up.</li><li><span class="cs-n">3</span>Computes each raw score as weight times bump height, then rescales the scores into E-step shares that add to one per point.</li><li><span class="cs-n">4</span>Counts each component effective size as the sum of its shares, then moves each center to the share-weighted average of the points.</li><li><span class="cs-n">5</span>Refits each covariance as the share-weighted average of each point gap from the new center times that gap transposed, using the new center exactly as the ellipse equation states. That is the same quantity a weighted covariance routine with the shares as weights and no small-sample correction would return.</li><li><span class="cs-n">6</span>Resets each weight to its average share and prints the result of one round. The weights print as 0.44 and 0.56, and the centers print near eruption 2.32 and wait 57.36, and eruption 4.26 and wait 78.58.</li></ol>
+<ol class="cs-notes">
+<li><span class="cs-n">1</span>Each weight resets to its average share, the effective size of the component divided by the total number of points. The two weights add to one because the shares of each point add to one.</li>
+<li><span class="cs-n">2</span>The prints show the result of one round, rounded to two decimals. The weights print as 0.44 and 0.56, and the centers print near eruption 2.32 and wait 57.36, and eruption 4.26 and wait 78.58, already close to the two groups the data were drawn from.</li>
+</ol>
 </div>
 </div>

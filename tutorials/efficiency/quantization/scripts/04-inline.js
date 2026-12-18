@@ -316,8 +316,7 @@
        $("crpMseOpt").setAttribute("aria-pressed", atOpt ? "true" : "false");
        var r = quantize(state.qmin, state.qmax);
        $("crpTotal").textContent = fmt(r.total);
-       var stateTxt = 'Range ' + state.qmin.toFixed(2) + ' to ' +
-         state.qmax.toFixed(2) + ', total MSE ' + fmt(r.total);
+       var stateTxt = 'Range ' + state.qmin.toFixed(2) + ' to ' + state.qmax.toFixed(2);
        histCv.setAttribute('aria-valuenow', state.qmax.toFixed(2));
       histCv.setAttribute('aria-valuetext', stateTxt);
       histCv.setAttribute('aria-label',
@@ -326,9 +325,7 @@
          'and Shift with those keys to move the left end.');
        curveCv.setAttribute('aria-label',
          'Error against range width: total, clipping and rounding mean ' +
-         'squared error, each a mean over all 2002 weights. ' + stateTxt +
-         '. MSE-optimal total MSE ' +
-         fmt(OPT.total) + ', min-max total MSE ' + fmt(MM.total) + '.');
+         'squared error, each a mean over all the weights. ' + stateTxt + '.');
        drawHist();
        drawCurve();
        if (crpFirst) { crpFirst = false; return; }

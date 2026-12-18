@@ -118,10 +118,10 @@
          snrBar.style.width = (100 * snrFrac).toFixed(1) + '%';
         snrBar.style.backgroundColor = 'hsl(' + Math.round(125 * snrFrac) + ', 60%, 42%)';
         var levels = Math.pow(2, n);
-        var stateTxt = n + ' bits, ' + levels + ' levels, SNR ' + snr.toFixed(2) + ' dB';
+        var stateTxt = n + ' bits, ' + levels + ' levels';
         slider.setAttribute('aria-valuetext', stateTxt);
         canvas.setAttribute('aria-label',
-          'Quantization levels across an illustrative range from -1.2 to 1.2 at ' + stateTxt);
+          'Quantization levels across an illustrative range at ' + stateTxt);
         draw(n);
         if (typeof playing !== 'undefined' && !playing) {
           var pb2 = document.getElementById('bwPlay');

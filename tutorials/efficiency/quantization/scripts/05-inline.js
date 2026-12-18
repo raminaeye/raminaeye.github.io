@@ -219,10 +219,9 @@
       document.getElementById('rfhMse').textContent = fmtMSE(curStats.mse);
       var stateTxt = (excludeOutlier
         ? 'Largest weight excluded from the scale, the rest get finer quantization bins; the histogram bars stay the same'
-        : 'Largest weight included, it sets the scale for the rest') +
-        ', round-trip MSE ' + fmtMSE(curStats.mse);
+        : 'Largest weight included, it sets the scale for the rest');
       canvas.setAttribute('aria-label',
-        'Histogram of 288 first-layer weights on a 4-bit grid. ' + stateTxt +
+        'Histogram of first-layer weights on a 4-bit grid. ' + stateTxt +
         '. The histogram bars stay the same in both states; only the quantization bins narrow.');
       if (typeof rfhPlaying !== 'undefined' && !rfhPlaying) {
         var pb = document.getElementById('rfhPlay');

@@ -116,6 +116,16 @@ opt.step()</code></pre>
 <div class="code-drop"><button type="button" class="code-drop-head" aria-expanded="false">Code notes</button><div class="code-drop-body"><ol class="cs-notes">
 <li><span class="cs-n">1</span>With one pick per token, the one-hot rows mark each token's expert, the cumulative sum down those rows counts arrivals in each expert queue, and multiplying by the one-hot rows again leaves each token with its own place in its expert's queue. The mask keeps the tokens whose place fits the slot count and drops the later ones.</li>
 </ol></div></div>
+<p><strong>Apply the mask inside the expert loop.</strong></p>
+<pre class="cs" data-cs="1-6"><code class="language-python">keep = capacity_mask(
+    idx[:, 0], n_experts, cf)
+tok, slot = (idx == e).nonzero(
+    as_tuple=True)
+kept = keep[tok]
+tok, slot = tok[kept], slot[kept]</code></pre>
+<div class="code-drop"><button type="button" class="code-drop-head" aria-expanded="false">Code notes</button><div class="code-drop-body"><ol class="cs-notes">
+<li><span class="cs-n">1</span>Inside the expert loop, with <code>e</code> naming the current expert, <code>n_experts</code> the expert count and <code>cf</code> the capacity factor, the keep mask is checked for each tok and slot pair before the expert runs. In this one-pick case a dropped token leaves both lists, so its expert never runs it and its gate adds nothing.</li>
+</ol></div></div>
 <h3 id="settings"><span class="secnum">6.4</span> Where it plugs in and what the settings do</h3>
 <p>
     The layer replaces the FFN call inside each MoE block, and the two losses join the task loss before backward. Capacity dropping plugs into the forward pass inside the expert loop: the keep mask is checked for each tok and slot pair before the expert runs, so a dropped pick adds nothing and its gate is lost, while a kept pick runs and adds back as usual. A token dropped from every chosen expert keeps only the residual. The balance loss here counts only the first pick, the Switch choice, even though the layer runs two picks. The router runs in float32 even when the rest runs in bfloat16.

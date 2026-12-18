@@ -72,3 +72,15 @@ demo.wtStep=function(ordinal){
 };
 render();
 })();
+(function(){
+var box=document.getElementById('s1-predict');if(!box)return;
+var fb=document.getElementById('s1-predict-feedback');var done=false;
+Array.prototype.forEach.call(box.querySelectorAll('button[data-p]'),function(b){
+ b.onclick=function(){if(done)return;done=true;var i=+b.getAttribute('data-p');
+  Array.prototype.forEach.call(box.querySelectorAll('button[data-p]'),function(x,j){
+   x.disabled=true;x.setAttribute('aria-pressed',j===i?'true':'false');
+   if(j===i){x.classList.add(j===1?'right':'wrong');x.textContent=x.textContent+', your pick';}});
+  fb.hidden=false;
+  fb.textContent='Ones 3 plus 6 is 9, so no carry forms. Pass 2 needs tens alone, and the state is what tells it so.';
+ };});
+})();

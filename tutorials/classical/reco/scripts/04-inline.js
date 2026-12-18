@@ -200,6 +200,19 @@
        render();
      });
 
+     /* Narration stages, idempotent and clamped: ordinal 0 to 7 picks that
+        query movie in picker order and stops Play. */
+     var tasteEl = document.getElementById('tasteToyDemo');
+     if (tasteEl) tasteEl.wtStep = function (ordinal) {
+       stop(); playCount = 0;
+       movieIdx = Math.max(0, Math.min(NM - 1, Math.round(ordinal) || 0));
+       var btns = picker.querySelectorAll('button');
+       for (var q = 0; q < btns.length; q++) {
+         btns[q].classList.toggle('active', q === movieIdx);
+         btns[q].setAttribute('aria-pressed', q === movieIdx ? 'true' : 'false');
+       }
+       render();
+     };
      render();
      reserveTaste();
 

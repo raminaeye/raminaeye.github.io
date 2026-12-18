@@ -46,12 +46,17 @@
      }
      function zoneC(s) {
        var h = '<rect x="132" y="284" width="204" height="22" rx="4" fill="#eef1f4"/>' +
-               '<text x="132" y="322" font-size="16" fill="#5d6d7e">0 stars</text>' +
-               '<text x="336" y="322" font-size="16" fill="#5d6d7e" text-anchor="end">3</text>' +
+               (s < 2 ? '' : '<text x="132" y="322" font-size="16" fill="#5d6d7e">0 stars</text>' +
+               '<text x="336" y="322" font-size="16" fill="#5d6d7e" text-anchor="end">3</text>') +
                '<polygon points="' + starPts(302, 250, 9) + '" fill="#f1c40f" stroke="#b7950b" stroke-width="1.5"/>' +
                '<text x="302" y="270" font-size="16" fill="#5d6d7e" text-anchor="middle">actual</text>';
        if (s < 2) {
-         h += '<text x="12" y="300" font-size="16" fill="#5d6d7e">predicted</text>';
+         /* finished prediction previewed at rest, faded, so the result is
+            visible before stepping; steps 3 and 4 build it for real */
+         h += '<rect x="132" y="284" width="95" height="22" fill="#2c3e50" fill-opacity="0.35"/>' +
+              '<rect x="227" y="284" width="75" height="22" fill="#27ae60" fill-opacity="0.35"/>' +
+              '<text x="12" y="300" font-size="16" fill="#2c3e50">predicted 2.50</text>' +
+              '<text x="132" y="322" font-size="16" fill="#5d6d7e">finished prediction, preview</text>';
        }
        if (s === 2) {
          h += '<rect x="132" y="284" width="95" height="22" rx="4" fill="#2c3e50" data-eqk="dot" style="color:#2c3e50"/>' +
@@ -157,6 +162,12 @@
      });
      prev.addEventListener('click', function () { if (cur > 0) { cur--; render(cur); } });
      next.addEventListener('click', function () { if (cur < 3) { cur++; render(cur); } });
+     /* Narration stages, idempotent and clamped: ordinal 0 to 3 is step 1 to 4. */
+     var mfStepEl = document.getElementById('mfStep');
+     if (mfStepEl) mfStepEl.wtStep = function (ordinal) {
+       cur = Math.max(0, Math.min(3, Math.round(ordinal) || 0));
+       render(cur);
+     };
      render(0);
    })();
    

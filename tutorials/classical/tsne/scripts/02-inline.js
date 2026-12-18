@@ -53,7 +53,8 @@
      /* ---- camera: zoom-to-fit so the cloud fills the frame.
         Snapped at rest (dead still); eased while the dots crawl so it follows
         the spread smoothly instead of jumping. No motion streaks, ever. ---- */
-     var view = { cx: 0, cy: 0, half: 1 };
+     var view = { cx: 0, cy: 0, half: 1, halfX: 1, halfY: 1 };
+     var MAP_W = 404; /* main map width; the right strip is the reserved zoom panel, so the zoom never covers map points */
      function fitBounds(gx, gy, halfMin) {
        var mnx = Infinity, mxx = -Infinity, mny = Infinity, mxy = -Infinity, i, x, y;
        for (i = 0; i < N; i++) {
@@ -61,16 +62,17 @@
          if (x < mnx) mnx = x; if (x > mxx) mxx = x;
          if (y < mny) mny = y; if (y > mxy) mxy = y;
        }
-       var half = Math.max(mxx - mnx, mxy - mny) / 2 * 1.30;
-       if (!(half >= halfMin)) half = halfMin;
-       if (half > 85) half = 85;
-       return { cx: (mnx + mxx) / 2, cy: (mny + mxy) / 2, half: half };
+       var halfX = Math.max((mxx - mnx) / 2 * 1.12, halfMin);
+       var halfY = Math.max((mxy - mny) / 2 * 1.12, halfMin);
+       var half = Math.max(halfX, halfY);
+       if (half > 85) { half = 85; halfX = Math.min(halfX, 85); halfY = Math.min(halfY, 85); }
+       return { cx: (mnx + mxx) / 2, cy: (mny + mxy) / 2, half: half, halfX: halfX, halfY: halfY };
      }
      function snapTsneView(halfMin) {
        function gx(i) { return Y[2 * i]; }
        function gy(i) { return Y[2 * i + 1]; }
        var t = fitBounds(gx, gy, halfMin);
-       view.cx = t.cx; view.cy = t.cy; view.half = t.half;
+       view.cx = t.cx; view.cy = t.cy; view.half = t.half; view.halfX = t.halfX; view.halfY = t.halfY;
      }
      function easeView() {
        function gx(i) { return Y[2 * i]; }
@@ -81,6 +83,8 @@
        view.cx += (t.cx - view.cx) * f;
        view.cy += (t.cy - view.cy) * f;
        view.half += (t.half - view.half) * f;
+       view.halfX += (t.halfX - view.halfX) * f;
+       view.halfY += (t.halfY - view.halfY) * f;
      }
 
      /* ---- data: 4 clusters in 24-D, each with 3 sub-clusters (fixed seed) ---- */
@@ -169,7 +173,7 @@
          for (var a = 0; a < N; a++) for (var b = 0; b < N; b++) {
            if (a !== b) SJ[a * N + b] = (P[a * N + b] + P[b * N + a]) / (2 * N);
          }
-         S = SJ;
+         S = SJ; sCache[perpV] = SJ;
          onDone();
        }
        chunk();
@@ -187,12 +191,14 @@
      var stage = 'rest';           /* rest | s1 | s2 | s3 | done */
      var colorFade = 0;            /* 0 = all gray, 1 = full label colors */
      var previewKind = null;       /* null | 'perp' */
+     var computingPerp = null;     /* perplexity whose finished map is computing; canvas shows a computing panel, never the old map under the new label */
+     var finishedCache = {};       /* perplexity -> finished Y, so returning to a value is instant */
+     var sCache = {};              /* perplexity -> neighbor probabilities S */
      var statsNote = null;         /* one-shot message overriding the stage text */
      var pProgress = null;         /* null when the P matrix is ready */
      var pStale = false;
      var timer = null;
-     var STEP_MS = 50, ITERS_PER_TICK = 9; /* smooth motion: 9 iterations per 50 ms frame, 1500 iterations in about 10 s. The status text is refreshed at most every 2.2 s (STATS_HOLD_MS) so it stays readable. */
-     var STATS_HOLD_MS = 2200, lastStatsAt = 0, lastStage = '';
+     var STEP_MS = 50, ITERS_PER_TICK = 9; /* smooth motion: 9 iterations per 50 ms frame, 1500 iterations in about 10 s. The visual status updates every tick so the printed iteration agrees with the canvas; the aria-live region announces settled states only. */
      var S1_END = 250, S2_END = 1000, MAX_ITER = 1500;
      var TRACK = 0;                /* the ringed dot: the one focal highlight per stage */
 
@@ -231,19 +237,20 @@
          var e = (iter < 250) ? exagg : 1; /* early exaggeration only */
          var alpha = (iter < 250) ? 0.5 : 0.8;
          var Z = 0, i, j, k;
-         for (i = 0; i < N; i++) for (j = 0; j < N; j++) {
-           if (i === j) continue;
+         /* symmetric pairs only: S and the Student-t values are symmetric,
+            so each pair is computed once and its force applied to both ends */
+         for (i = 0; i < N; i++) for (j = i + 1; j < N; j++) {
            var dx = Y[2 * i] - Y[2 * j], dy = Y[2 * i + 1] - Y[2 * j + 1];
            var w = 1 / (1 + dx * dx + dy * dy);
-           num[i * N + j] = w; Z += w;
+           num[i * N + j] = w; Z += 2 * w;
          }
          for (k = 0; k < 2 * N; k++) grad[k] = 0;
-         for (i = 0; i < N; i++) for (j = 0; j < N; j++) {
-           if (i === j) continue;
+         for (i = 0; i < N; i++) for (j = i + 1; j < N; j++) {
            var pij = S[i * N + j] * e, q = num[i * N + j] / Z;
            var f = 4 * (pij - q) * num[i * N + j];
-           grad[2 * i] += f * (Y[2 * i] - Y[2 * j]);
-           grad[2 * i + 1] += f * (Y[2 * i + 1] - Y[2 * j + 1]);
+           var fx = f * (Y[2 * i] - Y[2 * j]), fy = f * (Y[2 * i + 1] - Y[2 * j + 1]);
+           grad[2 * i] += fx; grad[2 * i + 1] += fy;
+           grad[2 * j] -= fx; grad[2 * j + 1] -= fy;
          }
          for (k = 0; k < 2 * N; k++) {
            /* gradient DESCENT: step down the gradient */
@@ -307,7 +314,7 @@
        function gx(i) { return pcaCurX[i]; }
        function gy(i) { return pcaCurY[i]; }
        var t = fitBounds(gx, gy, 8);
-       view.cx = t.cx; view.cy = t.cy; view.half = t.half;
+       view.cx = t.cx; view.cy = t.cy; view.half = t.half; view.halfX = t.halfX; view.halfY = t.halfY;
      }
 
      /* ---- PCA view animation: Play runs the same random scatter the t-SNE
@@ -354,6 +361,8 @@
        view.cx += (t.cx - view.cx) * f;
        view.cy += (t.cy - view.cy) * f;
        view.half += (t.half - view.half) * f;
+       view.halfX += (t.halfX - view.halfX) * f;
+       view.halfY += (t.halfY - view.halfY) * f;
      }
      function stopPcaTimer() {
        if (pcaTimer) { clearTimeout(pcaTimer); pcaTimer = null; }
@@ -457,7 +466,7 @@
        if (opts && opts.avoid) {
          /* Pick the corner with the fewest points under the card, so the
             card never sits on a cluster wherever the clusters landed. */
-         var corners = [[12, H - ch - 12], [W - cw - 12, H - ch - 12], [12, 12], [W - cw - 12, 12]];
+         var corners = [[12, H - ch - 12], [MAP_W - cw - 12, H - ch - 12], [12, 12], [MAP_W - cw - 12, 12]];
          var best = Infinity, ci, pi, cnt, cx0, cy0;
          for (ci = 0; ci < corners.length; ci++) {
            cx0 = corners[ci][0]; cy0 = corners[ci][1]; cnt = 0;
@@ -486,37 +495,27 @@
         sub-group shades read at phone width (fix wave 2026-11-02). Placed
         where the fewest dots sit, clear of the corner card. ---- */
      function drawZoom(gx, gy, pts) {
-       /* Smaller box, placed by a grid search: fewest covered points, with a
-          heavy penalty for covering any label's center, so no whole group
-          (label A at rest, most of the map at perplexity 100) hides behind
-          the box that is meant to magnify one group. */
-       var bw = 158, bh = 158, tl = FSZ + 10, i;
-       var cents = [], lb, cnt;
-       for (lb = 0; lb < NB; lb++) { cents.push([0, 0]); }
-       cnt = [0, 0, 0, 0];
-       for (i = 0; i < N; i++) { cents[lab[i]][0] += pts[i][0]; cents[lab[i]][1] += pts[i][1]; cnt[lab[i]]++; }
-       for (lb = 0; lb < NB; lb++) { cents[lb][0] /= cnt[lb]; cents[lb][1] /= cnt[lb]; }
-       var bx = 12, by = 12, best = Infinity, cx, cy, n, k;
-       for (cy = 12; cy <= H - bh - 12; cy += 14) for (cx = 12; cx <= W - bw - 12; cx += 14) {
-         if (lastCard && cx < lastCard[0] + lastCard[2] + 6 && cx + bw > lastCard[0] - 6 &&
-             cy < lastCard[1] + lastCard[3] + 6 && cy + bh > lastCard[1] - 6) continue;
-         n = 0;
-         for (k = 0; k < pts.length; k++) if (pts[k][0] > cx - 4 && pts[k][0] < cx + bw + 4 && pts[k][1] > cy - 4 && pts[k][1] < cy + bh + 4) n++;
-         for (lb = 0; lb < NB; lb++) {
-           if (cents[lb][0] > cx - 10 && cents[lb][0] < cx + bw + 10 &&
-               cents[lb][1] > cy - 10 && cents[lb][1] < cy + bh + 10) n += 1000;
-         }
-         if (n < best) { best = n; bx = cx; by = cy; }
-       }
+       /* Reserved right panel: label A's 75 points refit to fill it, so its
+          three sub-group shades read at phone width and the panel never
+          covers a map point, at any perplexity. */
+       var bw = W - MAP_W - 24, bh = H - 24, tl = FSZ + 10, i;
+       var bx = MAP_W + 12, by = 12;
        var mnx = Infinity, mxx = -Infinity, mny = Infinity, mxy = -Infinity, x, y;
        for (i = 0; i < 75; i++) {
          x = gx(i); y = gy(i);
          if (x < mnx) mnx = x; if (x > mxx) mxx = x; if (y < mny) mny = y; if (y > mxy) mxy = y;
        }
-       var half = Math.max(mxx - mnx, mxy - mny) / 2 || 1, ccx = (mnx + mxx) / 2, ccy = (mny + mxy) / 2;
-       var ih = bh - tl - 16, s = (ih / 2) / half;
+       var halfX = Math.max((mxx - mnx) / 2, 1e-9), halfY = Math.max((mxy - mny) / 2, 1e-9);
+       var ccx = (mnx + mxx) / 2, ccy = (mny + mxy) / 2;
+       var ih = bh - tl - 44;
+       /* fixed scale across perplexities in t-SNE mode, so a packed label A
+          really looks packed and a split one really looks split; PCA units
+          differ, so that view refits */
+       var sc = (mode === 'pca')
+         ? Math.min((bw - 20) / (2 * halfX), ih / (2 * halfY))
+         : Math.min((bw - 20) / 9, ih / 9);
        var ox = bx + bw / 2, oy = by + tl + 8 + ih / 2;
-       ctx.fillStyle = 'rgba(255,255,255,0.97)'; ctx.strokeStyle = '#5d6d7e'; ctx.lineWidth = 2;
+       ctx.fillStyle = '#fbfcfd'; ctx.strokeStyle = '#5d6d7e'; ctx.lineWidth = 2;
        roundRectPath(bx, by, bw, bh, 10); ctx.fill(); ctx.stroke();
        ctx.fillStyle = '#2c3e50';
        var tfs = FSZ;
@@ -526,12 +525,19 @@
        }
        ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
        ctx.fillText('label A, zoomed', bx + bw / 2, by + FSZ + 4);
+       ctx.save();
+       roundRectPath(bx + 2, by + tl + 2, bw - 4, bh - tl - 42, 8); ctx.clip();
        for (i = 0; i < 75; i++) {
          ctx.fillStyle = dotColor(i);
          ctx.beginPath();
-         ctx.arc(ox + (gx(i) - ccx) * s, oy - (gy(i) - ccy) * s, 5, 0, 6.2832);
+         ctx.arc(ox + (gx(i) - ccx) * sc, oy - (gy(i) - ccy) * sc, 5, 0, 6.2832);
          ctx.fill();
        }
+       ctx.restore();
+       ctx.font = '600 ' + Math.max(14, FSZ - 6) + 'px sans-serif';
+       ctx.fillStyle = '#2c3e50';
+       ctx.fillText('75 points,', bx + bw / 2, by + bh - 28);
+       ctx.fillText(mode === 'pca' ? 'refit here' : 'same scale', bx + bw / 2, by + bh - 6);
      }
      /* ---- drawing: gray dots, one ringed beacon, preview ghosts, stage cards ---- */
      function draw() {
@@ -539,12 +545,24 @@
        fitCanvas();
        ctx.fillStyle = '#ffffff';
        ctx.fillRect(0, 0, W, H);
+       if (computingPerp !== null) {
+         /* Label, legend, and picture agree while computing: the canvas
+            names the perplexity being computed and shows no old map. */
+         ctx.fillStyle = '#f4f6f8'; ctx.strokeStyle = '#bdc3c7'; ctx.lineWidth = 2;
+         roundRectPath(12, 12, W - 24, H - 24, 12); ctx.fill(); ctx.stroke();
+         ctx.fillStyle = '#2c3e50'; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+         ctx.font = '700 ' + FSZ + 'px sans-serif';
+         ctx.fillText('Computing the finished map', W / 2, H / 2 - 16);
+         ctx.font = '600 ' + FSZ + 'px sans-serif';
+         ctx.fillText('at perplexity ' + computingPerp + '...', W / 2, H / 2 + 22);
+         return;
+       }
        var usePca = (mode === 'pca' && pcaXY);
        if (usePca) syncPcaPositions();
        function gx(i) { return usePca ? pcaCurX[i] : Y[2 * i]; }
        function gy(i) { return usePca ? pcaCurY[i] : Y[2 * i + 1]; }
-       var sc = (Math.min(W, H) / 2 * 0.94) / view.half;
-       function X_(x) { return W / 2 + (x - view.cx) * sc; }
+       var sc = Math.min(MAP_W * 0.96 / (2 * view.halfX), H * 0.96 / (2 * view.halfY));
+       function X_(x) { return MAP_W / 2 + (x - view.cx) * sc; }
        function Y_(y) { return H / 2 - (y - view.cy) * sc; }
        var i;
        var pts = [];
@@ -557,7 +575,7 @@
        }
        if (usePca) {
          drawCard([{ t: 'PCA projection', b: true }], { fs: FSZ, avoid: pts });
-         if (pcaProgress >= 1) drawZoom(gx, gy, pts);
+         drawZoom(gx, gy, pts);
          return;
        }
        var tx = X_(Y[2 * TRACK]), ty = Y_(Y[2 * TRACK + 1]);
@@ -594,7 +612,7 @@
        }
        /* one short tag names the view; the reveal itself lives in the legend */
        drawCard([{ t: 't-SNE map', b: true }], { fs: FSZ, avoid: pts });
-       if (stage === 'done') drawZoom(gx, gy, pts);
+       drawZoom(gx, gy, pts);
        /* name the beacon (or the perplexity preview rings) on the canvas,
           placed clear of the corner card */
        if (stage !== 'done') {
@@ -606,7 +624,7 @@
          /* pick the clear spot with the fewest dots under the label */
          var bx = cands[0][0], by = cands[0][1], ci2, bestN = Infinity;
          for (ci2 = 0; ci2 < cands.length; ci2++) {
-           var cx2 = Math.max(8, Math.min(W - 8 - bw, cands[ci2][0])), cy2 = Math.max(bh + 6, Math.min(H - 8, cands[ci2][1]));
+           var cx2 = Math.max(8, Math.min(MAP_W - 8 - bw, cands[ci2][0])), cy2 = Math.max(bh + 6, Math.min(H - 8, cands[ci2][1]));
            var hitCard = lastCard && (cx2 < lastCard[0] + lastCard[2] && cx2 + bw > lastCard[0] && cy2 - bh < lastCard[1] + lastCard[3] && cy2 + 4 > lastCard[1]);
            if (hitCard) continue;
            var nUnder = 0;
@@ -624,6 +642,11 @@
      }
 
      function updateLegend() {
+       if (computingPerp !== null) {
+         legendGray.style.visibility = 'hidden';
+         legendColors.style.visibility = 'hidden';
+         return;
+       }
        /* PCA mode shows the label colors, so its legend is the color one;
           in t-SNE mode the colors count as revealed only at full fade. */
        var revealed = (mode === 'pca') || colorFade >= 0.4;   /* switch keys once the label colors are plainly visible */
@@ -633,7 +656,9 @@
 
      function updateStats() {
        var s;
-       if (pProgress !== null) {
+       if (computingPerp !== null && statsNote) {
+         s = statsNote;
+       } else if (pProgress !== null) {
          s = 'Computing neighbor probabilities... ' + Math.round(pProgress * 100) + '%';
        } else if (mode === 'pca') {
          s = (pcaProgress < 1)
@@ -720,17 +745,8 @@
        /* reschedule BEFORE draw/updateStats: the readout must describe the
           running stage, not flash "Paused" on every tick */
        if (keepGoing) timer = setTimeout(tick, STEP_MS);
-       draw(); updateLegend();
-       var now = Date.now();
-       if (!keepGoing && stage === 'done') {
-         /* hold the last running readout its full 2.2 s, then show Done and
-            turn the button back to Play in the same frame */
-         var wait = STATS_HOLD_MS - (now - lastStatsAt);
-         var fin = function () { if (!timer && stage === 'done') { updateStats(); lastStatsAt = Date.now(); playBtn.textContent = 'Play'; } };
-         if (wait > 0) setTimeout(fin, wait); else fin();
-       } else if (!keepGoing || now - lastStatsAt >= STATS_HOLD_MS) {
-         updateStats(); lastStatsAt = now; lastStage = stage;
-       }
+       draw(); updateLegend(); updateStats();
+       if (!keepGoing && stage === 'done') playBtn.textContent = 'Play';
      }
      function beginPlay() {
        stopTimer();
@@ -741,12 +757,13 @@
        /* schedule BEFORE draw/updateStats: the readout must say Stage 1,
           never "Paused", while the run is going */
        timer = setTimeout(tick, STEP_MS);
-       draw(); updateStats(); lastStatsAt = Date.now(); lastStage = stage;
+       draw(); updateStats();
      }
 
      /* Run P for the current perplexity, then call fn. Play stays disabled
         while the matrix builds; nothing autoplays. */
      function ensurePThen(fn) {
+       if (sCache[perp]) { S = sCache[perp]; pStale = false; fn(); return; }
        if (S && !pStale) { fn(); return; }
        stopTimer();
        playBtn.disabled = true; playBtn.textContent = 'Play';
@@ -771,19 +788,37 @@
      function computeFinished(note) {
        var tok = ++runToken;
        stopTimer();
+       computingPerp = perp;
        playBtn.disabled = true; playBtn.textContent = 'Play'; pcaBtn.disabled = true;
+       draw(); updateLegend();
+       if (finishedCache[perp]) {
+         var cached = finishedCache[perp];
+         freshStart(2026);
+         for (var k = 0; k < 2 * N; k++) { Y[k] = cached[k]; V[k] = 0; }
+         iter = MAX_ITER; stage = 'done'; colorFade = 1;
+         computingPerp = null;
+         snapTsneView(1e-9);
+         statsNote = note;
+         playBtn.disabled = false; pcaBtn.disabled = false; playBtn.textContent = 'Play';
+         draw(); updateStats(); updateLegend();
+         return;
+       }
        ensurePThen(function () {
          if (tok !== runToken) return;
          playBtn.disabled = true; playBtn.textContent = 'Play';
          freshStart(2026); stage = 's1';
-         var guard = 0;
+         computingPerp = perp;
+         draw(); updateLegend();
          (function chunk() {
            if (tok !== runToken) return;
-           stepTsne(60); guard++;
+           var t0 = Date.now();
+           while (iter < MAX_ITER && Date.now() - t0 < 24) stepTsne(30);
            statsNote = 'Computing the finished map at perplexity ' + perp + '... ' + Math.min(99, Math.round(iter / MAX_ITER * 100)) + '%';
            updateStats();
-           if (iter < MAX_ITER && guard < 400) { setTimeout(chunk, 0); return; }
+           if (iter < MAX_ITER) { setTimeout(chunk, 0); return; }
            stage = 'done'; colorFade = 1; snapTsneView(1e-9);
+           finishedCache[perp] = Y.slice();
+           computingPerp = null;
            statsNote = note;
            playBtn.disabled = false; pcaBtn.disabled = false; playBtn.textContent = 'Play';
            draw(); updateStats(); updateLegend();
@@ -826,7 +861,7 @@
      });
 
      resetBtn.addEventListener('click', function () {
-       runToken++; pcaBtn.disabled = false;
+       runToken++; computingPerp = null; pcaBtn.disabled = false;
        if (perpT) { clearTimeout(perpT); perpT = null; }
        cancelP();
        mode = 'tsne';
@@ -883,8 +918,9 @@
        stopTimer();
        mode = 'tsne'; pcaBtn.textContent = 'Show PCA';
        playBtn.disabled = true; playBtn.textContent = 'Play'; pcaBtn.disabled = true;
+       computingPerp = perp;
        statsNote = 'Computing the finished map at perplexity ' + perp + '... 0%';
-       updateStats();
+       draw(); updateLegend(); updateStats();
        if (perpT) clearTimeout(perpT);
        perpT = setTimeout(function () {
          perpT = null;
@@ -892,12 +928,54 @@
        }, 250);
      });
 
+     /* Narration stages, idempotent and clamped: 0 finished map at
+        perplexity 30 (rest), 1 random start, 2 finished map at the current
+        perplexity, 3 PCA projection. Repeating a stage changes nothing. */
+     var tsneDemoEl = document.getElementById('tsneDemo');
+     if (tsneDemoEl) tsneDemoEl.wtStep = function (ordinal) {
+       var stageN = Math.max(0, Math.min(3, Math.round(ordinal) || 0));
+       if (stageN === 0) {
+         if (mode === 'tsne' && stage === 'done' && perp === 30 && computingPerp === null) return;
+         runToken++; computingPerp = null; cancelP();
+         mode = 'tsne'; pcaBtn.textContent = 'Show PCA';
+         perpSlider.value = '30'; perp = 30;
+         var pv = document.getElementById('perpVal'); if (pv) pv.textContent = '30';
+         perpSlider.setAttribute('aria-valuetext', 'perplexity 30 of 5 to 100');
+         seedCount = 0; restFinished(); statsNote = null;
+         playBtn.disabled = false; pcaBtn.disabled = false;
+         draw(); updateStats(); updateLegend();
+       } else if (stageN === 1) {
+         if (mode === 'tsne' && stage === 'rest' && iter === 0 && computingPerp === null) return;
+         runToken++; computingPerp = null; cancelP();
+         mode = 'tsne'; pcaBtn.textContent = 'Show PCA';
+         seedCount = 0; freshStart(2026); statsNote = null;
+         playBtn.disabled = false; pcaBtn.disabled = false;
+         draw(); updateStats(); updateLegend();
+       } else if (stageN === 2) {
+         if (mode === 'tsne' && stage === 'done' && computingPerp === null) return;
+         if (computingPerp === perp) return;
+         mode = 'tsne'; pcaBtn.textContent = 'Show PCA';
+         computeFinished('Finished map at perplexity ' + perp + '. Play replays the run.');
+       } else {
+         if (mode === 'pca' && pcaProgress >= 1) return;
+         runToken++; computingPerp = null; cancelP();
+         if (!pcaXY) computePCA();
+         mode = 'pca'; stopTimer();
+         playBtn.textContent = 'Play'; pcaBtn.textContent = 'Back to t-SNE';
+         playBtn.disabled = false; pcaBtn.disabled = false;
+         previewKind = null; pcaProgress = 1; syncPcaPositions();
+         snapPcaView();
+         draw(); updateStats(); updateLegend();
+       }
+     };
+
      /* ---- init: draw the rest frame immediately. The P matrix builds in the
         background; nothing moves until Play is pressed. No autoplay, ever. ---- */
      buildData();
      buildDist();
      seedCount = 0;
      restFinished();
+     finishedCache[30] = Y.slice();
      draw(); updateStats(); updateLegend();
      /* Reserve stats space after layout so Play/Reset never moves the page. */
      reserveStatsSpace();

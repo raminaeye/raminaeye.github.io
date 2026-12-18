@@ -397,14 +397,14 @@
        [['ring', '#a04000', 'narrow kernel ring (tight bump) in a dense region'],
         ['ring', '#16a085', 'wide kernel ring (broad bump) in a sparse stretch'],
         ['', '', 'both rings at the same perplexity']],
-       [['', '', 'inset plots similarity (up) by distance'],
+       [['', '', 'inset: similarity (up) by distance, square-root scale'],
         ['line', '#5d6d7e', 'Gaussian tail'],
         ['line', '#e74c3c', 'heavy Student-t tail'],
         ['ramp', '', 'dot color = place along the roll']],
        [['line', '#e74c3c', 'true neighbors, torn apart'],
         ['line', '#2c3e50', 'non-neighbors, too close']],
-       [['line', '#16a085', 'the gradient pulls true neighbors together'],
-        ['dash', '#2c3e50', 'non-neighbors placed too close are pushed apart']]
+       [['line', '#16a085', 'springs pull true neighbors together, then fade'],
+        ['ramp', '', 'dot color = place along the roll']]
      ];
      function keySvg() {
        var rows = STEP_KEYS[step - 1], s = '', k, y, r;
@@ -461,25 +461,39 @@
      }
 
      function mapDotsSvg(Y) {
-       var s = '', i, r = (step === 5) ? 7 : 5;
+       var s = '', i, r = (step === 5) ? 5.5 : 5;
        for (i = 0; i < S_N; i++) s += sCircle(Y[2 * i], Y[2 * i + 1], r, sTColor[i], '');
        return s;
      }
 
      function insetSvg() {
-       var s = '<rect x="240" y="252" width="108" height="114" rx="10" fill="#ffffff" stroke="#bdc3c7" stroke-width="1.5"/>';
-       s += sLine(252, 348, 336, 348, '#bdc3c7', 2, '');
-       s += sLine(252, 348, 252, 282, '#bdc3c7', 2, '');
+       /* Similarity by distance on a square-root vertical scale, so the
+          heavy Student-t tail stays visibly above the Gaussian tail at
+          distance 3 and 4 instead of both hugging the axis. Axis values
+          are printed on both axes. */
+       var s = '<rect x="168" y="214" width="180" height="168" rx="10" fill="#ffffff" stroke="#bdc3c7" stroke-width="1.5"/>';
+       var x0 = 204, x1 = 336, y0 = 348, y1 = 240;
+       s += sLine(x0, y0, x1, y0, '#5d6d7e', 2, '');
+       s += sLine(x0, y0, x0, y1, '#5d6d7e', 2, '');
        function curve(fn, color) {
          var d = '', x, v;
          for (x = 0; x <= 4.0001; x += 0.1) {
-           v = fn(x);
-           d += (x === 0 ? 'M' : 'L') + (252 + x * 21).toFixed(1) + ' ' + (348 - v * 62).toFixed(1);
+           v = Math.sqrt(fn(x));
+           d += (x === 0 ? 'M' : 'L') + (x0 + x * (x1 - x0) / 4).toFixed(1) + ' ' + (y0 - v * (y0 - y1)).toFixed(1);
          }
-         return '<path d="' + d + '" fill="none" stroke="' + color + '" stroke-width="3"/>';
+         return '<path d="' + d + '" fill="none" stroke="' + color + '" stroke-width="3.5"/>';
        }
        s += curve(function (x) { return Math.exp(-x * x / 2); }, '#5d6d7e');
        s += curve(function (x) { return 1 / (1 + x * x); }, '#e74c3c');
+       /* axis values: distance 0, 2, 4 below; similarity 0, 0.25, 1 at left
+          (0.25 sits halfway up on the square-root scale) */
+       s += sText(x0, y0 + 24, 20, '#2c3e50', 'middle', '0');
+       s += sText((x0 + x1) / 2, y0 + 24, 20, '#2c3e50', 'middle', '2');
+       s += sText(x1, y0 + 24, 20, '#2c3e50', 'middle', '4');
+       s += sText(x0 - 8, y0 + 7, 20, '#2c3e50', 'end', '0');
+       s += sText(x0 - 8, (y0 + y1) / 2 + 7, 20, '#2c3e50', 'end', '0.25');
+       s += sText(x0 - 8, y1 + 7, 20, '#2c3e50', 'end', '1');
+       s += sText(258, 236, 18, '#2c3e50', 'middle', 'similarity by distance');
        return s;
      }
 
@@ -502,7 +516,10 @@
        /* springs fade as the map settles: balanced springs stop pulling, so
           the settled map is left nearly clear (faint traces stay named by the key) */
        var prog = sFramesPx.length > 1 ? animFrame / (sFramesPx.length - 1) : 1;
-       var op = (0.18 + 0.6 * Math.pow(1 - prog, 1.5)).toFixed(2);
+       /* springs fade to nothing as the map settles, so the settled map
+          reads as same-color patches, not blobs joined by lines */
+       var op = (0.78 * Math.pow(Math.max(0, 1 - prog / 0.85), 1.5)).toFixed(2);
+       if (prog >= 0.85) return '';
        var s = '', k, L, c;
        for (k = 0; k < sLinkPairs.length; k++) {
          L = sLinkPairs[k];
@@ -587,6 +604,19 @@
        })(dn);
      }
      replayBtn.addEventListener('click', function () { if (step === 5) playSettle(); });
+     /* Narration stages, idempotent and clamped: ordinal 0 to 4 is step 1
+        to 5. Repeating the settled step lands on the settled map without
+        replaying the animation. */
+     var tsneStepsEl = document.getElementById('tsneSteps');
+     if (tsneStepsEl) tsneStepsEl.wtStep = function (ordinal) {
+       var target = Math.max(1, Math.min(5, (Math.round(ordinal) || 0) + 1));
+       if (target === step) {
+         if (step === 5) { stopAnim(); animFrame = sFramesPx.length - 1; draw(); }
+         return;
+       }
+       go(target);
+       if (target === 5) { stopAnim(); animFrame = sFramesPx.length - 1; draw(); }
+     };
      go(1);
    })();
    

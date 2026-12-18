@@ -12,9 +12,9 @@
    script fit on 48 real ratings), and the figure says so. */
 var HO = {
   K: 2,
-  LR: 0.04,
+  LR: 0.001,
   POS: [0, 1, 2, 3, 5, 8, 12, 20, 35, 50, 75, 125, 250, 500, 1000, 1500],
-  LAMS: [0, 0.02, 0.2, 1],
+  LAMS: [0, 0.02, 0.2, 5],
   SEED: 7,
   /* a cell (movie i, user u) is hidden from J when (i * 6 + u) % 5 === 2:
      10 of the 48 ratings, at least one per movie and one per user */
@@ -28,7 +28,7 @@ function hoMu(R) {
   for (var i = 0; i < R.length; i++) for (var u = 0; u < R[0].length; u++) if (!HO.hidden(i, u)) { s += R[i][u]; n++; }
   return s / n;
 }
-/* One fit for one lambda (K = 2, unrolled), 1500 full-batch steps of size 0.04.
+/* One fit for one lambda (K = 2, unrolled), 1500 full-batch steps of size 0.001.
    Returns the misses (root mean square of predicted minus real, on rated and on
    hidden cells) and snapshots of every vector, bias and prediction at HO.POS.
    The page calls hoFit(R, lam): misses only at HO.POS steps (cheap). The sim
@@ -92,7 +92,7 @@ function hoAll(R) { return HO.LAMS.map(function (l) { return hoFit(R, l); }); }
    the rated error from the text (P87 readout sweep, 2026-11-10). */
 function hoReadout(fit, p) {
   var s = HO.POS[p];
-  return 'hidden error ' + fit.errHo[s].toFixed(2);
+  return 'rated error ' + fit.errTr[s].toFixed(2) + ', hidden error ' + fit.errHo[s].toFixed(2);
 }
 /* rev 2: true when every user and movie vector is shorter than HO.NEAR0, so the
    plane shows the note "all shrunk flat" instead of looking empty (lambda 1) */
@@ -133,7 +133,7 @@ function hoNear0(snap) {
   [1, 5].forEach(function (v) { root.appendChild(el('text', { x: sx(v), y: 220, 'text-anchor': 'middle', 'class': 'mtd-sub', style: T17 }, String(v))); });
   root.appendChild(el('text', { x: sx(3), y: 220, 'text-anchor': 'middle', style: B17 }, 'real \u2192'));
   root.appendChild(el('line', { x1: sx(1), y1: sy(1), x2: sx(5), y2: sy(5), 'class': 'ho-diag' }));
-  root.appendChild(el('text', { x: 4, y: 244, style: B17 }, 'miss, uneven step scale, illustrative'));
+  root.appendChild(el('text', { x: 4, y: 244, style: B17 }, 'miss by step, uneven step scale'));
   root.appendChild(el('line', { x1: 44, y1: 338, x2: 372, y2: 338, 'class': 'mtd-axis' }));
   [0, 1, 2].forEach(function (v) { root.appendChild(el('text', { x: 34, y: ey(v) + 6, 'text-anchor': 'end', 'class': 'mtd-sub', style: T17 }, String(v))); });
   [[0, '0'], [4, '5'], [9, '50'], [12, '250'], [15, '1500']].forEach(function (t) { root.appendChild(el('text', { x: ex(t[0]), y: 358, 'text-anchor': t[0] === 15 ? 'end' : 'middle', 'class': 'mtd-sub', style: T17 }, t[1])); });
@@ -191,6 +191,15 @@ function hoNear0(snap) {
   btns.forEach(function (bt) { bt.addEventListener('click', function () { li = +bt.getAttribute('data-l'); draw(); }); });
   slider.addEventListener('keydown', function (e) { if (e.key === ' ' || e.key === 'Spacebar') e.preventDefault(); });
   slider.addEventListener('input', sync);
+  /* Narration stages, idempotent and clamped: 0 small lambda at step 1500
+     (rest), 1 none, 2 tiny, 3 large, all at step 1500, 4 small at step 0. */
+  var hoEl = document.getElementById('hoDemo');
+  if (hoEl) hoEl.wtStep = function (ordinal) {
+    var stages = [[2, NP - 1], [0, NP - 1], [1, NP - 1], [3, NP - 1], [2, 0]];
+    var st = stages[Math.max(0, Math.min(stages.length - 1, Math.round(ordinal) || 0))];
+    li = st[0]; pos = st[1]; slider.value = String(pos);
+    draw();
+  };
   window.addEventListener('pageshow', function () { if (fits[li]) sync(); });
   if ('IntersectionObserver' in window) {
     var io = new IntersectionObserver(function (es) { if (es.some(function (e) { return e.isIntersecting; })) { io.disconnect(); sync(); } }, { rootMargin: '600px 0px' });

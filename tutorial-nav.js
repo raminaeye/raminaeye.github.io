@@ -421,17 +421,27 @@
      busts the cache; the registry is baked into the script. */
   try {
     var wts = document.createElement('script');
-    wts.src = href('walkthrough-player.js?v=20261217c');
+    wts.src = href('walkthrough-player.js?v=20261217d');
     wts.async = true;
     (document.head || document.documentElement).appendChild(wts);
   } catch (e) { /* nav keeps working */ }
 
-  /* UNIVERSAL-DROPDOWNS: Guarantee .eq-drop-head and .fig-drop-head buttons work
-     on ALL 193 tutorials (even pages without walkthroughs or local JS), without
-     double-toggling pages that already bind their own click handler. */
+  /* UNIVERSAL-DROPDOWNS: Guarantee .eq-drop-head, .fig-drop-head, and .code-drop-head
+     buttons work on ALL tutorials (even pages without walkthroughs or local JS),
+     record settled data-wt-reader state after toggle, and ship base collapsed CSS. */
   (function () {
     if (window.__wtUniversalDropsBound) return;
     window.__wtUniversalDropsBound = true;
+    try {
+      var stEl = document.createElement('style');
+      stEl.textContent =
+        '.eq-drop-body{display:none}.eq-drop.eq-open .eq-drop-body{display:block}' +
+        '.fig-drop-body,.adc-drop-body,.lti-drop-body{display:none}' +
+        '.fig-drop.fig-open .fig-drop-body,.fig-drop.fig-open .adc-drop-body,.fig-drop.fig-open .lti-drop-body,' +
+        '.adc-drop.fig-open .adc-drop-body,.lti-drop.fig-open .lti-drop-body{display:block}' +
+        '.code-drop-body{display:none}.code-drop.code-open .code-drop-body{display:block}';
+      (document.head || document.documentElement).appendChild(stEl);
+    } catch (e) {}
     var capState = null;
     function findDropInfo(target) {
       if (!target || !target.closest) return null;
@@ -442,8 +452,13 @@
       }
       var figHead = target.closest('.fig-drop-head, .adc-drop-head, .lti-drop-head');
       if (figHead) {
-        var figDrop = figHead.closest('.fig-drop');
+        var figDrop = figHead.closest('.fig-drop, .adc-drop, .lti-drop');
         if (figDrop) return { head: figHead, drop: figDrop, cls: 'fig-open' };
+      }
+      var codeHead = target.closest('.code-drop-head');
+      if (codeHead) {
+        var codeDrop = codeHead.closest('.code-drop');
+        if (codeDrop) return { head: codeHead, drop: codeDrop, cls: 'code-open' };
       }
       return null;
     }
@@ -456,13 +471,14 @@
       var st = capState;
       capState = null;
       /* Wait one tick so any page-local click listener on document finishes first;
-         if it did not change the open class, toggle it here. */
+         if it did not change the open class, toggle it here, then record settled reader state. */
       setTimeout(function () {
         if (st.drop.classList.contains(st.cls) === st.wasOpen) {
           var nextOpen = !st.wasOpen;
           st.drop.classList.toggle(st.cls, nextOpen);
           st.head.setAttribute('aria-expanded', nextOpen ? 'true' : 'false');
         }
+        st.drop.setAttribute('data-wt-reader', st.drop.classList.contains(st.cls) ? 'open' : 'closed');
       }, 0);
     }, false);
   })();

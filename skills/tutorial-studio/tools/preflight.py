@@ -146,6 +146,29 @@ def main():
         if res.returncode != 0:
             hard_errors += 1
 
+        for slug in sorted(slugs):
+            sc_path = os.path.join(repo, "podcasts", f"{slug}-walkthrough-sidecar.json")
+            if os.path.isfile(sc_path):
+                import json as _json
+                try:
+                    sc = _json.load(open(sc_path, encoding="utf-8"))
+                    sc_errs = []
+                    if sc.get("formatVersion") != 1:
+                        sc_errs.append("formatVersion != 1")
+                    if not sc.get("segments"):
+                        sc_errs.append("empty segments")
+                    if not (isinstance(sc.get("paragraphs"), list) or isinstance(sc.get("paragraphManifest"), list)):
+                        sc_errs.append("missing paragraphs manifest")
+                    if not (isinstance(sc.get("audioFingerprint"), str) and sc.get("audioFingerprint")):
+                        sc_errs.append("missing audioFingerprint")
+                    if sc_errs:
+                        hard_errors += len(sc_errs)
+                        _emit("warning" if args.ci else "error",
+                              f"SIDECAR-1 {slug}: invalid sidecar ({', '.join(sc_errs)}). Run rebuild_paragraphs.py / sync_markers.py.")
+                except Exception as exc:
+                    hard_errors += 1
+                    _emit("warning" if args.ci else "error", f"SIDECAR-1 {slug}: unreadable sidecar ({exc})")
+
     print(f"\npreflight summary: {len(slugs)} tutorial(s) checked, {hard_errors} blocking error(s)")
     sys.exit(0 if args.ci else (1 if hard_errors else 0))
 

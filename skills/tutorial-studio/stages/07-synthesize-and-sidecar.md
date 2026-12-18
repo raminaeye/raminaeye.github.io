@@ -65,12 +65,14 @@ python3 $T/check_markers.py --post <slug>
 ```
 If only a monolithic `splice` was run (no full re-compile), run `check_markers.py --post <slug>` + `refresh_fingerprint.py <slug> --apply` and upload the new MP3 to R2.
 
-## VM & Synthesis Guardrails (Read Before Running)
-- **Serial heavy work (max 1 at a time):** Keep TTS synthesis and `faster-whisper` strictly serial (1 process at a time). Keep at least 1 audio task running continuously across checked tutorials, but stop new heavy starts if load is double-digit or available RAM `< 1 GB`.
+## VM & Parallel-Throughput Guardrails (Read Before Running)
+- **Proven parallel-throughput method:** Run **many light lanes in parallel** (keep queues 3-deep, wake idle lanes on completion with staggered verified assignments) while keeping **heavy work strictly 1 at a time server-wide** (TTS synthesis or `faster-whisper`).
+- **Memory & CPU gates:** Available RAM `< 1 GB` holds **only new heavy starts** — never hold light lane refills. Pause sessions only on sustained CPU `> 90%` for 5 minutes. Push strictly 1 verified package at a time.
+- **Sidecar structural completeness (`SIDECAR-1`):** Every shipped sidecar must have `formatVersion: 1`, non-empty `segments`, a populated `paragraphs` manifest, and a non-empty `audioFingerprint` matching `podcasts/manifest.json` (enforced by `preflight.py` and `check_markers.py --post`).
 - **`faster-whisper` `av` bug:** Pass a decoded `float32` numpy array (not a raw file path) to `faster-whisper` when `av` decoding fails on the VM.
 - **Load-args format:** Every TTS load-args payload must carry the real `paragraph_id` from the script so cache keys and sidecar mapping stay exact.
 - **No bulk `podcasts/` worktree copies:** Extract only verified files by SHA / `totalSeconds`, merge `podcasts/manifest.json` entry-by-entry against fresh `origin/main`, and quarantine superseded audio files explicitly.
-- **Fingerprint & paragraphs refresh (Option B):** After any page edit, run `rebuild_paragraphs.py <slug> --apply` (keeps `segments` byte-identical) and `refresh_fingerprint.py <slug> --apply` (syncs `walkthrough-player.js`, sidecar, and `podcasts/manifest.json`) in the same pass.
+- **Fingerprint & paragraphs refresh (Option B):** After any page edit, run `rebuild_paragraphs.py <slug> --apply` (keeps `segments` byte-identical, never degrades `measured` to `estimated`) and `refresh_fingerprint.py <slug> --apply` (syncs `walkthrough-player.js`, sidecar, and `podcasts/manifest.json`) in the same pass.
 
 ## Done when
 - `sync_markers.py` / `check_markers.py --post` exits 0 (`0 failures` on anchors and `topicAnchors`).

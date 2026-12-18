@@ -36,7 +36,7 @@
     "rl-continuous-actions.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/rl-continuous-actions-walkthrough.mp3?v=27f0fa50", "sidecar": "podcasts/rl-continuous-actions-walkthrough-sidecar.json?v=27f0fa50", "script": "podcasts/rl-continuous-actions-walkthrough-script.json?v=27f0fa50", "version": "27f0fa50", "fingerprint": "505d007987a56446b5a0c9602ea96e4be32d42312a7a391d504a9c4a1fac6380", "contentFingerprint": "0f0534791823639fa557c354dcb06685ec780da8e34bd4a57e508a5754da04fd", "formatVersion": 1, "totalSecs": 2239},
     "rl-methods.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/rl-methods-walkthrough.mp3?v=80a5c2e0", "sidecar": "podcasts/rl-methods-walkthrough-sidecar.json?v=80a5c2e0", "script": "podcasts/rl-methods-walkthrough-script.json?v=80a5c2e0", "version": "80a5c2e0", "fingerprint": "54f10e81aa725bd33a8b0866f8fadb48220efc071a18b238d178bc1c8501a6cb", "contentFingerprint": "66de621b093dd56deb699fd39802055675a7830caa7b10ed16f23792722eb7fd", "formatVersion": 1, "totalSecs": 2746},
     "rl-model-based.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/rl-model-based-walkthrough.mp3?v=45615b21", "sidecar": "podcasts/rl-model-based-walkthrough-sidecar.json?v=45615b21", "script": "podcasts/rl-model-based-walkthrough-script.json?v=45615b21", "version": "45615b21", "fingerprint": "18f76f87dde8026246aa0142cfce279d6abc320257a8901d63175126f70f56e3", "contentFingerprint": "64cb7c6aa23ce7d1ed220f9e88c3a3ab82dae1415cfd55a5591e921b51e29722", "formatVersion": 1, "totalSecs": 1565},
-    "rl-policy-gradients.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/rl-policy-gradients-walkthrough.mp3?v=d1573d9e", "sidecar": "podcasts/rl-policy-gradients-walkthrough-sidecar.json?v=d1573d9e", "script": "podcasts/rl-policy-gradients-walkthrough-script.json?v=d1573d9e", "version": "d1573d9e", "fingerprint": "cb15dd9da936c40229bc9fcb2054bd9eb45a60e1bca98a6ef3792fd2d243b262", "contentFingerprint": "9169fe7d9fc5d88946ebdaa930e2826b83b552530d54cf8c91b06e1c9c99d1ec", "formatVersion": 1, "totalSecs": 3795},
+    "rl-policy-gradients.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/rl-policy-gradients-walkthrough.mp3?v=d1573d9e", "sidecar": "podcasts/rl-policy-gradients-walkthrough-sidecar.json?v=d1573d9e", "script": "podcasts/rl-policy-gradients-walkthrough-script.json?v=d1573d9e", "version": "d1573d9e", "fingerprint": "cbe02b2d119ec16f8618dbb58578fcc4e8766ff75d9144fe5506edb93fa0d592", "contentFingerprint": "fd0b07187ffb5c7cda00a8ba027722ce1de9948151385ef39489e9e869c388f5", "formatVersion": 1, "totalSecs": 3795},
     "rl.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/rl-walkthrough.mp3?v=89a814d9", "sidecar": "podcasts/rl-walkthrough-sidecar.json?v=89a814d9", "script": "podcasts/rl-walkthrough-script.json?v=89a814d9", "version": "89a814d9", "fingerprint": "06ff32df88bc47c08bdb2afc190668cd215999cbc870a9505c01af1fc998018a", "contentFingerprint": "d5e3f40ec7df5b4bc8f61d64cf9d67a4a6906170e14799f02d5ff5b6ad944821", "formatVersion": 1, "totalSecs": 3984},
     "rlaif.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/rlaif-walkthrough.mp3?v=a690f788", "sidecar": "podcasts/rlaif-walkthrough-sidecar.json?v=a690f788", "script": "podcasts/rlaif-walkthrough-script.json?v=a690f788", "version": "a690f788", "fingerprint": "810599a28e39fc65d16bc6f4f7ec20ce3ff59572618a324c646a5761fcf1d852", "contentFingerprint": "ad8509c2c847d29a3e9f90eb6ce28fe7e388e800e0614de882d3fb1c08df1394", "formatVersion": 1, "totalSecs": 1864},
     "rlhf.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/rlhf-walkthrough.mp3?v=4242c8f8", "sidecar": "podcasts/rlhf-walkthrough-sidecar.json?v=4242c8f8", "script": "podcasts/rlhf-walkthrough-script.json?v=4242c8f8", "version": "4242c8f8", "fingerprint": "f5d786b327a200c64f99adba669c50ca3f494412f14a2e83c9295dd9833b2a02", "contentFingerprint": "126c7d6f9e096d71faa4243b1ada71ba2d0c78d39441f76204f96e00653b6e40", "formatVersion": 1, "totalSecs": 2501},
@@ -218,13 +218,17 @@
        tactile hover/tap spotlight, and smooth audio-synced part focus. */
     'figure svg.mtd-svg{border-radius:14px;box-shadow:0 2px 14px rgba(15,23,42,0.06);transition:box-shadow .22s ease}' +
     'figure svg.mtd-svg:hover{box-shadow:0 6px 22px rgba(15,23,42,0.10)}' +
-    'svg.mtd-svg g[id],svg.mtd-svg rect[id],svg.mtd-svg circle[id],svg.mtd-svg path[id],svg.mtd-svg line[id]{transition:opacity .24s ease,filter .24s ease;cursor:pointer}' +
-    'svg.mtd-svg g[id]:hover,svg.mtd-svg rect[id]:hover,svg.mtd-svg circle[id]:hover,svg.mtd-svg path[id]:hover{filter:drop-shadow(0 0 6px rgba(37,99,235,0.34))}' +
+    'svg.mtd-svg g[id],svg.mtd-svg rect[id],svg.mtd-svg circle[id],svg.mtd-svg path[id],svg.mtd-svg line[id],svg.mtd-svg text[id],svg.mtd-svg polygon[id],svg.mtd-svg ellipse[id],svg.mtd-svg polyline[id]{transition:opacity .24s ease,filter .24s ease;cursor:pointer}' +
+    'svg.mtd-svg g[id]:hover,svg.mtd-svg rect[id]:hover,svg.mtd-svg circle[id]:hover,svg.mtd-svg path[id]:hover,svg.mtd-svg text[id]:hover,svg.mtd-svg polygon[id]:hover,svg.mtd-svg ellipse[id]:hover{filter:drop-shadow(0 0 6px rgba(37,99,235,0.34))}' +
     'svg.wt-svg-focus g[id]:not(.wt-part-active):not(.wt-part-topic):not(:has(.wt-part-active)):not(:has(.wt-part-topic)),' +
     'svg.wt-svg-focus rect[id]:not(.wt-part-active):not(.wt-part-topic),' +
     'svg.wt-svg-focus circle[id]:not(.wt-part-active):not(.wt-part-topic),' +
     'svg.wt-svg-focus path[id]:not(.wt-part-active):not(.wt-part-topic),' +
-    'svg.wt-svg-focus line[id]:not(.wt-part-active):not(.wt-part-topic){opacity:.42}' +
+    'svg.wt-svg-focus line[id]:not(.wt-part-active):not(.wt-part-topic),' +
+    'svg.wt-svg-focus text[id]:not(.wt-part-active):not(.wt-part-topic),' +
+    'svg.wt-svg-focus polygon[id]:not(.wt-part-active):not(.wt-part-topic),' +
+    'svg.wt-svg-focus ellipse[id]:not(.wt-part-active):not(.wt-part-topic),' +
+    'svg.wt-svg-focus polyline[id]:not(.wt-part-active):not(.wt-part-topic){opacity:.62}' +
     'svg.wt-svg-focus .wt-part-active,svg.wt-svg-focus .wt-part-active [id]{opacity:1!important}' +
     'svg.wt-svg-focus .wt-part-active{filter:drop-shadow(0 0 8px rgba(37,99,235,0.52))!important}' +
     'svg.wt-svg-focus .wt-part-topic,svg.wt-svg-focus .wt-part-topic [id]{opacity:1!important}' +
@@ -4141,7 +4145,7 @@
   }
 
   function bindEqDropReaderState() {
-    if (state.eqDropBound) return;
+    if (window.__wtUniversalDropsBound || state.eqDropBound) return;
     state.eqDropBound = true;
     document.addEventListener('click', function (ev) {
       var head = ev.target && ev.target.closest ? ev.target.closest('.eq-drop-head') : null;
@@ -4343,7 +4347,7 @@
     document.addEventListener('click', function (ev) {
       if (state.audio && !state.audio.paused) return;
       var t = ev.target;
-      var part = t && t.closest ? t.closest('svg.mtd-svg g[id], svg.mtd-svg rect[id], svg.mtd-svg circle[id], svg.mtd-svg path[id], svg.mtd-svg line[id]') : null;
+      var part = t && t.closest ? t.closest('svg.mtd-svg g[id], svg.mtd-svg rect[id], svg.mtd-svg circle[id], svg.mtd-svg path[id], svg.mtd-svg line[id], svg.mtd-svg text[id], svg.mtd-svg polygon[id], svg.mtd-svg ellipse[id], svg.mtd-svg polyline[id]') : null;
       if (part && !part.closest('defs')) {
         if (part.classList.contains('wt-part-active')) {
           clearSvgPartHighlight('active');
@@ -4396,7 +4400,7 @@
   }
 
   function bindFigDropReaderState() {
-    if (state.figDropBound) return;
+    if (window.__wtUniversalDropsBound || state.figDropBound) return;
     state.figDropBound = true;
     document.addEventListener('click', function (ev) {
       var head = ev.target && ev.target.closest ? ev.target.closest('.fig-drop-head') : null;
@@ -4482,15 +4486,16 @@
     return null;
   }
 
-  /* If a unit points inside .fig-drop-body (notes under a figure/tool),
-     redirect the marker back to the figure's visual (<svg> / .demo / <figure>). */
+  /* If a unit points inside .fig-drop, figcaption, .caption, or <figure> itself,
+     redirect the marker back to the figure's visual (.demo / <svg> / <img> / <canvas>). */
   function visualTargetForFigDrop(unit, seg) {
     if (!unit || !unit.el || !unit.el.closest) return null;
-    var fbody = unit.el.closest('.fig-drop-body');
-    if (!fbody) return null;
-    var container = fbody.closest('figure') || fbody.closest('.demo');
+    var el = unit.el;
+    var isFigText = !!(el.closest('.fig-drop-body, .fig-drop, figcaption, .caption') || el.tagName === 'FIGURE');
+    if (!isFigText) return null;
+    var container = el.tagName === 'FIGURE' ? el : (el.closest('figure') || el.closest('.demo'));
     if (!container) return null;
-    var vis = container.querySelector('.demo') || container.querySelector('svg') || container;
+    var vis = container.querySelector('.demo') || container.querySelector('svg, img, canvas') || container;
     return unitForElement(vis, vis.classList && vis.classList.contains('demo') ? 'tool' : 'figure', seg ? seg.sectionIndex : unit.section, unit.ordinal);
   }
 
@@ -4505,7 +4510,7 @@
   }
 
   function bindCodeDropReaderState() {
-    if (state.codeDropBound) return;
+    if (window.__wtUniversalDropsBound || state.codeDropBound) return;
     state.codeDropBound = true;
     document.addEventListener('click', function (ev) {
       var head = ev.target && ev.target.closest ? ev.target.closest('.code-drop-head') : null;
@@ -5199,7 +5204,11 @@
       return cbDefault ? { unit: cbDefault, idx: 0 } : null;
     }
     var isEqNotes = unit && (unit.kind === 'eqwhy' || !!(unit.el && unit.el.closest && unit.el.closest('.eq-drop-body')));
-    var isFigNotes = !!(unit && unit.el && unit.el.closest && unit.el.closest('.fig-drop-body'));
+    var isFigNotes = !!(
+      (unit && unit.kind === 'figure') ||
+      (seg && seg.kind === 'figure') ||
+      (unit && unit.el && unit.el.closest && unit.el.closest('.fig-drop-body, .fig-drop, figcaption, .caption'))
+    );
     var anchors = isEqNotes
       ? ((seg.termAnchors && seg.termAnchors.length) ? seg.termAnchors : (seg.lineAnchors && seg.lineAnchors.length) ? seg.lineAnchors : null)
       : isFigNotes
@@ -5627,7 +5636,7 @@
         } else if (isEqDropUnit) {
           var eqFallback = eqLineForEqWhy(unit, seg);
           if (eqFallback) displayUnit = eqFallback;
-        } else if (unit.el && unit.el.closest && unit.el.closest('.fig-drop-body')) {
+        } else if (unit.kind === 'figure' || (seg && seg.kind === 'figure') || (unit.el && unit.el.closest && unit.el.closest('.fig-drop-body, .fig-drop, figcaption, .caption'))) {
           var figFallback = visualTargetForFigDrop(unit, seg);
           if (figFallback) displayUnit = figFallback;
         }
@@ -5742,7 +5751,7 @@
         if (displayUnit.el.closest('.eq-drop-body')) {
           var safeEq = eqLineForEqWhy(displayUnit, seg);
           if (safeEq) displayUnit = safeEq;
-        } else if (displayUnit.el.closest('.fig-drop-body')) {
+        } else if (displayUnit.el.closest('.fig-drop-body, figcaption, .caption') || displayUnit.el.tagName === 'FIGURE') {
           var safeFig = visualTargetForFigDrop(displayUnit, seg);
           if (safeFig) displayUnit = safeFig;
         } else if (displayUnit.el.closest('.code-drop-body')) {
@@ -6455,7 +6464,32 @@
       minBtn.textContent = '▴';
       minBtn.setAttribute('aria-label', 'Expand player');
     }
+    syncBarSpacer();
+    if ('ResizeObserver' in window) {
+      if (state.barSpacerObs) { try { state.barSpacerObs.disconnect(); } catch (e) {} }
+      state.barSpacerObs = new ResizeObserver(function () { syncBarSpacer(); });
+      state.barSpacerObs.observe(bar);
+    }
     return bar;
+  }
+
+  function syncBarSpacer() {
+    if (!document.body) return;
+    var need = (state.bar && state.bar.parentNode && !state.minimized) ? barHeight() : 0;
+    if (need > 0) {
+      if (!state.barSpacer) {
+        var sp = document.createElement('div');
+        sp.className = 'wt-bar-spacer wt-ui';
+        sp.setAttribute('aria-hidden', 'true');
+        sp.style.pointerEvents = 'none';
+        document.body.appendChild(sp);
+        state.barSpacer = sp;
+      }
+      state.barSpacer.style.height = (need + 12) + 'px';
+    } else if (state.barSpacer && state.barSpacer.parentNode) {
+      state.barSpacer.parentNode.removeChild(state.barSpacer);
+      state.barSpacer = null;
+    }
   }
 
   function toggleMinimize() {
@@ -6487,6 +6521,7 @@
        during a try-it pause would strand the reader. */
     if (state.chaptersSheet && state.chaptersSheet.parentNode) state.chaptersSheet.style.bottom = barHeight() + 'px';
     if (state.transcriptPanel && state.transcriptPanel.parentNode) state.transcriptPanel.style.bottom = barHeight() + 'px';
+    syncBarSpacer();
     if (state.following && state.markedEl) scrollToElement(state.markedEl);
   }
 
@@ -7079,6 +7114,8 @@
       state.currentSection = -1;
       if (state.bar && state.bar.parentNode) state.bar.parentNode.removeChild(state.bar);
       state.bar = null;
+      if (state.barSpacerObs) { try { state.barSpacerObs.disconnect(); } catch (e) {} state.barSpacerObs = null; }
+      syncBarSpacer();
       state.audio = null;
       askCachedOnInit();
       refreshTopButton();
@@ -7315,6 +7352,8 @@
     }
     if (state.bar && state.bar.parentNode) state.bar.parentNode.removeChild(state.bar);
     state.bar = null;
+    if (state.barSpacerObs) { try { state.barSpacerObs.disconnect(); } catch (e) {} state.barSpacerObs = null; }
+    syncBarSpacer();
     state.barMid = null;
     state.barMidFill = null;
     state.barElem = null;
@@ -7634,6 +7673,16 @@
         if (!r.ok) throw new Error('HTTP ' + r.status + ' fetching ' + sidecarUrl);
         return r.json();
       }).then(function (sc) {
+        if (!sc || sc.formatVersion !== 1 || !Array.isArray(sc.segments) || !sc.segments.length ||
+            (!Array.isArray(sc.paragraphs) && !Array.isArray(sc.paragraphManifest)) ||
+            typeof sc.audioFingerprint !== 'string' || !sc.audioFingerprint) {
+          emitCheckOutput({
+            mode: 'anchors',
+            slug: slug,
+            error: 'Sidecar structural validation failed (missing formatVersion/segments/paragraphs/audioFingerprint).'
+          });
+          return;
+        }
         state.sidecar = sc;
         state.following = false;
         state.misses = [];

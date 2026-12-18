@@ -47,18 +47,34 @@ def main():
         print("ERROR: wtcheck=targets did not emit fp/hash fields — update walkthrough-player.js first.", file=sys.stderr)
         sys.exit(2)
 
-    # Refresh existing paragraph rows in-place where id matches, preserving schema keys
+    # If paragraphs manifest is missing/empty (e.g. legacy 6-key sidecar), build it from targets
     updated = 0
-    for row in old_paras:
-        pid = row.get("id")
-        if pid and pid in paras:
-            pinfo = paras[pid]
-            if pinfo.get("fp") and row.get("fp") != pinfo["fp"]:
-                row["fp"] = pinfo["fp"]
-                updated += 1
-            if pinfo.get("hash") and row.get("hash") != pinfo["hash"]:
-                row["hash"] = pinfo["hash"]
-                updated += 1
+    if not old_paras and paras:
+        built = []
+        for pid, pinfo in paras.items():
+            built.append({
+                "id": pid,
+                "kind": pinfo.get("kind"),
+                "section": pinfo.get("section"),
+                "ordinal": pinfo.get("ordinal"),
+                "domId": pinfo.get("domId"),
+                "fp": pinfo.get("fp") or "",
+                "hash": pinfo.get("hash"),
+            })
+        sc["paragraphs"] = built
+        old_paras = built
+        updated = len(built)
+    else:
+        for row in old_paras:
+            pid = row.get("id")
+            if pid and pid in paras:
+                pinfo = paras[pid]
+                if pinfo.get("fp") and row.get("fp") != pinfo["fp"]:
+                    row["fp"] = pinfo["fp"]
+                    updated += 1
+                if pinfo.get("hash") and row.get("hash") != pinfo["hash"]:
+                    row["hash"] = pinfo["hash"]
+                    updated += 1
 
     assert json.dumps(sc.get("segments", []), sort_keys=True) == orig_segs, "Invariant violated: segments mutated!"
     print(f"rebuild_paragraphs {slug}: {len(old_paras)} rows checked, {updated} field(s) refreshed (segments untouched)")

@@ -95,8 +95,9 @@ def audit_page(repo: str, html_name: str):
         if card.find("p", class_="eq-what"):
             errors.append(f"EQ-3 {html_name}: card '{cid}' uses <p class=\"eq-what\"> instead of <div class=\"eq-what\">.")
 
-    # MK-1: Unique namespaced data-k keys
-    keys = DATA_K_RE.findall(raw)
+    # MK-1: Unique namespaced data-k keys (strip <script>/<style> first)
+    raw_no_scripts = re.sub(r"<(script|style)\b[^>]*>[\s\S]*?</\1>", "", raw, flags=re.I)
+    keys = DATA_K_RE.findall(raw_no_scripts)
     seen = {}
     for k in keys:
         seen[k] = seen.get(k, 0) + 1
@@ -116,11 +117,13 @@ def audit_page(repo: str, html_name: str):
         if svg and not svg.find(id=True):
             warnings.append(f"FIG-3 {html_name}: figure '{fid}' has an <svg> with 0 addressable part IDs. Run suggest_part_ids.py {html_name} --apply.")
 
-    # Chrome / scripts check
+    # Chrome / scripts / series-map check
     if "tutorial-nav.js" not in raw:
         errors.append(f"SKEL-1 {html_name}: missing tutorial-nav.js script.")
     if "site-math.js" not in raw:
         errors.append(f"SKEL-2 {html_name}: missing site-math.js script.")
+    if body.select("nav.sermap, nav.aud-map"):
+        errors.append(f"NAV-1 {html_name}: leftover series-map chain (nav.sermap / nav.aud-map) above 'Before you start'. Remove it.")
 
     # MATH-1: Raw unescaped <[a-zA-Z] inside KaTeX math spans (can be mangled by HTML parsers into fake tags)
     raw_lt = math_spans_with_raw_lt(raw)
@@ -246,6 +249,11 @@ def audit_page(repo: str, html_name: str):
                 warnings.append(
                     f"CODE-4 {html_name}: <pre class=\"cs\"> #{pi} has {len(unbanded)} unbanded executable line(s) (e.g. lines {unbanded[:5]})."
                 )
+
+    # CODE-DROP-1: ol.cs-notes should sit inside .code-drop in source
+    for ol in body.find_all("ol", class_="cs-notes"):
+        if not ol.find_parent(class_="code-drop"):
+            warnings.append(f"CODE-DROP-1 {html_name}: <ol class=\"cs-notes\"> sits outside .code-drop in source; wrap in .code-drop.")
 
     return errors, warnings
 

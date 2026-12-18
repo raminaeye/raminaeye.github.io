@@ -10,6 +10,7 @@ Single source of truth for tutorial structure, formatting, equations, figures, a
 ## Skeleton (`SKEL-*`)
 - **SKEL-1:** Include `<script src="tutorial-nav.js"></script>` right after `<p class="crumb">`.
 - **SKEL-2:** Include `site.css` and `site-math.js` (KaTeX, never MathJax). Never emit doubled LaTeX backslashes (`\\frac`, `\\sum`) inside KaTeX spans (`MATH-2`).
+- **NAV-1:** Never include a series-map chain (`nav.sermap` or `nav.aud-map`) above "Before you start".
 - **PREREQ-1:** `<details class="prereq">` must include the `open` attribute at rest, and every prerequisite chip must carry a visible plain takeaway sentence at rest (never hidden inside a `title="..."` attribute). Expand acronyms (`GELU`, `tanh`, `ReLU`) and state setup/seed/conditions at rest **before** the demo or equation card they explain.
 
 ## Intuitive Teaching Order & Quality (`ORD-*`)
@@ -38,7 +39,7 @@ Single source of truth for tutorial structure, formatting, equations, figures, a
 - **FIG-2:** Keep `<figcaption>` to one concise sentence (`<= 45` words); move longer explanatory notes into a collapsible `.fig-drop` (`components/figure-svg.html`). Follow `DIAG-2` / `DIAG-3` for light palette, ≥4.5:1 **composited** contrast in every exercised state (resting, dimmed, ghost, disabled, hover, settled, `<canvas>`), and zero label overlap at 1280px and 390px.
 - **FIG-DUP:** Say it **once** for every figure, like code. Never repeat the `<figcaption>` setup in an immediately following `"Figure N shows..."` paragraph — merge caption and setup into one clear caption or discussion block without losing unique teaching.
 - **FIG-3:** Every `<svg>` figure narrated part-by-part must have unique semantic `id`s on every named part (run `tools/suggest_part_ids.py`).
-- **FIG-4 / FIG-5:** Notes under every figure and interactive figure sit inside a collapsible `.fig-drop` (`FIG-4`), minimized at rest. Never leave an orphan `<ol class="fig-notes">` outside `<figure>` (`FIG-5`). During narration, the marker follows the figure/tool (`D1`, `MK-11`).
+- **FIG-4 / FIG-5:** Dropdowns everywhere — notes and discussion under every figure and interactive figure sit inside a collapsible `.fig-drop` (`FIG-4`), minimized at rest, with no duplicate discussion paragraph outside the dropdown. Never leave an orphan `<ol class="fig-notes">` outside `<figure>` (`FIG-5`). During narration, the marker follows the figure/tool (`D1`, `MK-11`).
 - **DIAG-9:** No text-only `<figure>` ("text in boxes"). Removing the text must leave real visual geometry (curves, bars, arrows, plotted data); otherwise cut the figure and teach in prose.
 - **TOOL-1 / PLAY-1:** Every interactive `.demo` exposes an **idempotent** `demoEl.wtStep = function(ordinal) { ... }` (see `components/interactive-tool.html`), uses a deterministic seeded RNG, and fits within one phone screen (`<= 740px` height at `390px` width). Text-bearing `Play` steps must hold **`>= 2000 ms`** per step (quiet `aria-live` during Play, announce settled state `aria-live="polite"` **per readout**). Custom sliders must be `>= 24px` target height with a visible focus ring and printed ends at rest. One moving plot per tool; at most 2 controls.
 

@@ -94,6 +94,8 @@ def audit_transcript(script_path: str, repo_root: str = "", slug: str = ""):
             errors.append(f"LY-2 unit {idx} ({speaker}): bare check-in ('{clean[:80]}') is banned across all speakers.")
         if JARGON_RE.search(clean):
             warnings.append(f"TR-JARGON unit {idx}: production/editorial phrasing ('{JARGON_RE.search(clean).group(0)}') in spoken text.")
+        if re.search(r"\b[a-zA-Z0-9]+_[a-zA-Z0-9_]+\b|\bunderscore\b|__[a-zA-Z0-9]+__", clean, re.I):
+            warnings.append(f"TR-8 unit {idx}: underscore/dunder identifier in spoken text; speak identifiers as plain words (never say 'underscore').")
 
         if max_fig:
             for fm in re.finditer(r"\bFigure\s+(\d+)\b", clean):

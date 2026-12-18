@@ -78,7 +78,8 @@
 <div class="eq-legend"><span class="eq-item" data-lines="0,1"><span class="eq-sw" style="background:#566573"></span><var>\(a_{j|i}\)</var> raw closeness of <var>\(j\)</var> to <var>\(i\)</var></span><span class="eq-item" data-lines="0"><span class="eq-sw" style="background:#2c3e50"></span><var>\(\sigma _{i}\)</var> point <var>\(i\)</var>'s width, set by perplexity</span><span class="eq-item" data-lines="1,2,5,6"><span class="eq-sw" style="background:var(--sym-prob)"></span><var>\(p\)</var> neighbor chances in the original space</span><span class="eq-item" data-lines="3,4,6"><span class="eq-sw" style="background:#7d3c98"></span><var>\(b_{ij}\)</var> heavy-tailed closeness on the map</span><span class="eq-item" data-lines="4,5,6"><span class="eq-sw" style="background:#1f618d"></span><var>\(q_{ij}\)</var> neighbor chances on the map</span><span class="eq-item" data-lines="3,6"><var>\(y_{i}\)</var> point <var>\(i\)</var>'s spot on the map</span></div>
 </div>
 <p>The snippet uses the stepper's own random generator with seed 20261011, so it builds the same 60-point Swiss roll, tunes each point's width to perplexity 8 by binary search, forms the joint probabilities <var>\(P\)</var>, and starts from the stepper's scatter, drawn with seed 20261012. Run as printed, it prints widths from 0.96 to 3.47, the step 2 readout, and a final KL divergence of 0.18, the step 5 readout. In the clustered demo of Section 3 the exaggeration factor is 4 for the first 250 steps, momentum is 0.5 then 0.8, and the step size is 200.</p>
-<pre class="cs" data-cs="1-10,11-19,20-31,32-39,40-43,44-49,50-52,53-59"><code class="language-python">import numpy as np
+<p><strong>The stepper random generator and the Swiss roll.</strong></p>
+<pre class="cs" data-cs="1-10,11-17,18-19"><code class="language-python">import numpy as np
 def rng(seed):  # stepper's
     a = seed
     while True:
@@ -96,8 +97,19 @@ X = np.c_[t * np.cos(t),
           1.8 * u[:, 1] - 0.9,
           t * np.sin(t)]
 D = X[:, None] - X[None]
-d2 = (D**2).sum(-1)
-lo = np.full(60, 1e-3)
+d2 = (D**2).sum(-1)</code></pre>
+<div class="code-drop">
+<button type="button" class="code-drop-head" aria-expanded="false">Code notes</button>
+<div class="code-drop-body">
+<ol class="cs-notes">
+<li><span class="cs-n">1</span>NumPy, and the stepper's own random generator copied into the listing, so the same seed gives the same numbers here as in the demo. This generator is not a t-SNE step.</li>
+<li><span class="cs-n">2</span>Seed 20261011 draws the same Swiss roll as the stepper, 60 points.</li>
+<li><span class="cs-n">3</span>Every pairwise difference between points, and the squared distance for every pair.</li>
+</ol>
+</div>
+</div>
+<p><strong>Widths tuned to perplexity 8, joint probabilities.</strong></p>
+<pre class="cs" data-cs="1-3,4-8,9-12"><code class="language-python">lo = np.full(60, 1e-3)
 hi = np.full(60, 1e3)
 for _ in range(40):
     sig = np.sqrt(lo * hi)
@@ -108,16 +120,37 @@ for _ in range(40):
     wide = 2**H > 8
     hi = np.where(wide, sig, hi)
     lo = np.where(wide, lo, sig)
-P = (P + P.T) / 120
-r = rng(20261012)
+P = (P + P.T) / 120</code></pre>
+<div class="code-drop">
+<button type="button" class="code-drop-head" aria-expanded="false">Code notes</button>
+<div class="code-drop-body">
+<ol class="cs-notes">
+<li><span class="cs-n">1</span>Each point's width starts between a low and a high bound, and the search gets 40 tries.</li>
+<li><span class="cs-n">2</span>The Gaussian bump from each point at its current width, zero on the diagonal so a point is never its own neighbor, row probabilities, and the entropy of each row in bits.</li>
+<li><span class="cs-n">3</span>Each width is widened or narrowed until its perplexity is 8, halving the range each try, then the two directions are averaged over 120, which is 2 times the 60 points, into the joint neighbor probabilities P.</li>
+</ol>
+</div>
+</div>
+<p><strong>Starting scatter and zero velocity.</strong></p>
+<pre class="cs" data-cs="1-7,8"><code class="language-python">r = rng(20261012)
 u = np.array([[next(r), next(r)]
               for _ in range(60)])
 rad = np.sqrt(-2*np.log(u[:, 0]))
 th = 2*np.pi*u[:, 1]
 Y = 8*np.c_[rad*np.cos(th),
             rad*np.sin(th)]
-V = np.zeros_like(Y)
-for it in range(1000):
+V = np.zeros_like(Y)</code></pre>
+<div class="code-drop">
+<button type="button" class="code-drop-head" aria-expanded="false">Code notes</button>
+<div class="code-drop-body">
+<ol class="cs-notes">
+<li><span class="cs-n">1</span>Seed 20261012 draws the stepper's starting scatter Y, spread by a factor of 8.</li>
+<li><span class="cs-n">2</span>Zero velocity, so the first momentum step starts from rest.</li>
+</ol>
+</div>
+</div>
+<p><strong>The loop, exaggeration, forces and the momentum step.</strong></p>
+<pre class="cs" data-cs="1-4,5-10,11-13"><code class="language-python">for it in range(1000):
     ramp = min(max((it-150)/100,0),1)
     e = 4 - 3*ramp
     mom = 0.5 + 0.3*ramp
@@ -129,21 +162,31 @@ for it in range(1000):
     grad = 4*(F[..., None]*D).sum(1)
     V = mom * V - 150 * grad
     V = np.clip(V, -0.2, 0.2)
-    Y = Y + V
-D = Y[:, None] - Y[None]
+    Y = Y + V</code></pre>
+<div class="code-drop">
+<button type="button" class="code-drop-head" aria-expanded="false">Code notes</button>
+<div class="code-drop-body">
+<ol class="cs-notes">
+<li><span class="cs-n">1</span>One thousand steps. Early exaggeration multiplies <var>\(P\)</var> by a factor so true neighbors pull together hard and clusters form early; it eases from 4 to 1 across steps 150 to 250, and momentum, carrying part of the last move into the next to speed up the layout, eases from 0.5 to 0.8 over the same steps.</li>
+<li><span class="cs-n">2</span>Map distances, Student-t values for every pair on the map with zero on the diagonal, the pair forces, and the gradient they add up to.</li>
+<li><span class="cs-n">3</span>The momentum step with step size 150, each move capped at 0.2, as in the stepper, then the map moves.</li>
+</ol>
+</div>
+</div>
+<p><strong>Final map chances, KL and the printed check.</strong></p>
+<pre class="cs" data-cs="1-4,5-7"><code class="language-python">D = Y[:, None] - Y[None]
 W = 1 / (1 + (D**2).sum(-1))
 np.fill_diagonal(W, 0)
 Q = W / W.sum()
 kl = (P*np.log((P+1e-12) /
                (Q+1e-12))).sum()
 print(sig.min(), sig.max(), kl)</code></pre>
+<div class="code-drop">
+<button type="button" class="code-drop-head" aria-expanded="false">Code notes</button>
+<div class="code-drop-body">
 <ol class="cs-notes">
-<li><span class="cs-n">1</span>The stepper's own random generator, so the same seed gives the same numbers here as in the demo.</li>
-<li><span class="cs-n">2</span>Seed 20261011 draws the same Swiss roll as the stepper, 60 points, and every squared distance.</li>
-<li><span class="cs-n">3</span>Each width tuned by binary search, halving the range each try, until its perplexity is 8, then the joint neighbor probabilities P.</li>
-<li><span class="cs-n">4</span>Seed 20261012 draws the stepper's starting scatter Y, spread by a factor of 8, and zero velocity.</li>
-<li><span class="cs-n">5</span>Early exaggeration multiplies <var>\(P\)</var> by a factor so true neighbors pull together hard and clusters form early; it eases from 4 to 1 across steps 150 to 250, and momentum, carrying part of the last move into the next to speed up the layout, eases from 0.5 to 0.8 over the same steps.</li>
-<li><span class="cs-n">6</span>Student-t values for every pair on the map, the pair forces, and the gradient they add up to.</li>
-<li><span class="cs-n">7</span>The momentum step with step size 150, each move capped at 0.2, as in the stepper, then the map moves.</li>
-<li><span class="cs-n">8</span>The final map chances Q, the KL divergence, and a print of the width range and KL to check against the stepper readouts.</li>
+<li><span class="cs-n">1</span>Final map distances, Student-t values with zero on the diagonal, and the map chances Q, adding to one over all pairs.</li>
+<li><span class="cs-n">2</span>The KL divergence, and a print of the width range and KL to check against the stepper readouts.</li>
 </ol>
+</div>
+</div>

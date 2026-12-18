@@ -9,7 +9,7 @@
 
     var PALETTE = ['#2471a3', '#e74c3c', '#2ecc71', '#8e44ad'];
     var NAMES = ['blue', 'red', 'green', 'purple'];
-    var THR = 0.01, PLAY_MS = 3000;   /* every beat and its narration hold 3 s */
+    var THR = 0.01, PLAY_MS = 2100;   /* text beats hold 2.1 s, above the 2 s floor */
     var DATASETS = {
       zones:  { label: 'compact clusters', k: 3, make: makeZones },
       routes: { label: 'elongated clusters', k: 2, make: makeRoutes }
@@ -331,18 +331,11 @@
       playBtn.addEventListener('click', function () {
         if (playTimer) { stopPlay(); return; }
         playScrollEnsure(demo);
-        /* Round 8: a paused run resumes without firing an immediate beat:
-           re-arm the 3000ms schedule so the next beat lands a full tick
-           after the resume click. Fresh starts keep their immediate first
-           beat. */
-        var resuming = !converged && (iter > 0 || phase !== 'assign');
-        if (converged) reset(k);
+        /* First change lands at once on every Play press, fresh, resumed,
+           or replaying after convergence from the round zero start. */
+        if (converged) { reset(k); stepBack(); }
         playBtn.textContent = 'Pause';
-        if (resuming) {
-          playTimer = setTimeout(playTick, PLAY_MS);
-        } else {
-          playTick();
-        }
+        playTick();
       });
     }
     if (prevBtn) {
@@ -359,7 +352,7 @@
     }
     if (resetBtn) {
       resetBtn.addEventListener('click', function () {
-        dataset = 'zones'; if (zonesBtn) zonesBtn.setAttribute('aria-pressed', 'true'); if (routesBtn) routesBtn.setAttribute('aria-pressed', 'false'); if (kSlider) kSlider.value = '3'; stopPlay(); reset(3);   /* full initial state: compact, k = 3, round one, Prev reaches round zero */
+        dataset = 'zones'; if (zonesBtn) zonesBtn.setAttribute('aria-pressed', 'true'); if (routesBtn) routesBtn.setAttribute('aria-pressed', 'false'); if (kSlider) kSlider.value = '3'; stopPlay(); reset(3); stepBack();   /* true start: compact, k = 3, gray round zero, no point assigned yet */
       });
     }
     if (kSlider) {
@@ -400,6 +393,18 @@
     window.addEventListener('resize', function () { if (window.innerWidth !== kmRW) { kmRW = window.innerWidth; reserveEq(); } });
     /* P88: KaTeX changes the card's height, so reserve again once math has typeset */
     document.addEventListener('sitemath:ready', reserveEq);
+    /* Idempotent ordinal for narration: 0 is the resting round one assign
+       state, each higher ordinal adds one existing assign or move beat.
+       Replaying from the seeded reset makes repeats land identically and
+       leaves the resting state on load unchanged. */
+    demo.wtStep = function (ordinal) {
+      var n = Math.round(Number(ordinal));
+      if (!isFinite(n)) n = 0;
+      n = Math.max(0, Math.min(24, n));
+      stopPlay();
+      reset(k);
+      for (var s = 0; s < n && !converged; s++) stepOnce();
+    };
     window.__km = {
       makeZones: makeZones, makeRoutes: makeRoutes, dist2: dist2, nearest: nearest, mean: mean,
       step: stepOnce, back: stepBack,

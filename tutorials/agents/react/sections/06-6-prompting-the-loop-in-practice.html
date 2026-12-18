@@ -24,7 +24,8 @@ page, cursor = [], 0</code></pre>
 </div>
 </div>
 <p>Next, search and lookup. Search opens a named page, or returns similar page names when no page matches. Lookup walks the opened page from the cursor, a marker for how far through the opened page the lookup has reached, so repeated lookups move forward instead of starting again.</p>
-<pre class="cs" data-cs="1-33"><code class="language-python">URL = ("https://en.wikipedia.org"
+<p><strong>The wiki helper and search.</strong></p>
+<pre class="cs" data-cs="1-6,7-19"><code class="language-python">URL = ("https://en.wikipedia.org"
        "/w/api.php")
 def wiki(**params):
     reply = requests.get(
@@ -42,8 +43,18 @@ def search(name):
             text.split(". ")
             if s.strip()]
     cursor = 0
-    if page: return " ".join(page[:5])
-    data = wiki(action="query",
+    if page: return " ".join(page[:5])</code></pre>
+<div class="code-drop">
+<button type="button" class="code-drop-head" aria-expanded="false">Code notes</button>
+<div class="code-drop-body">
+<ol class="cs-notes">
+<li><span class="cs-n">1</span>The <var>wiki</var> helper sends one Wikipedia API request and returns the query part of the reply.</li>
+<li><span class="cs-n">2</span><var>search</var> returns the first five sentences of a page. The page text is split into sentences, so <var>lookup</var> walks through them one at a time.</li>
+</ol>
+</div>
+</div>
+<p><strong>No match fallback, then lookup.</strong></p>
+<pre class="cs" data-cs="1-7,8-14"><code class="language-python">    data = wiki(action="query",
         list="search", srsearch=name,
         srlimit=5, format="json")
     names = [h["title"]
@@ -61,12 +72,14 @@ def lookup(term):
 <button type="button" class="code-drop-head" aria-expanded="false">Code notes</button>
 <div class="code-drop-body">
 <ol class="cs-notes">
-<li><span class="cs-n">1</span><var>search</var> returns the first five sentences of a page, or the top five similar page names when no page matches. <var>lookup</var> returns the next sentence containing its term, and repeated lookups walk through the matches in order. The <var>wiki</var> helper sends one Wikipedia API request and returns the query part of the reply. The page text is split into sentences, so <var>lookup</var> walks through them one at a time.</li>
+<li><span class="cs-n">1</span>When no page matches, <var>search</var> returns the top five similar page names instead.</li>
+<li><span class="cs-n">2</span><var>lookup</var> returns the next sentence containing its term, and repeated lookups walk through the matches in order.</li>
 </ol>
 </div>
 </div>
 <p>Last, the loop. Each round writes a thought and an action, runs the action, and appends what came back to the context.</p>
-<pre class="cs" data-cs="1-32"><code class="language-python">context = TRACES + "\n" + question
+<p><strong>One round: generate, cut, parse.</strong></p>
+<pre class="cs" data-cs="1-13,14-18"><code class="language-python">context = TRACES + "\n" + question
 answer = ""
 for _ in range(MAX_STEPS):
     ids = tok(context + "\nThought:",
@@ -83,8 +96,18 @@ for _ in range(MAX_STEPS):
         r"Action: (\w+)\[(.*)\]", step)
     if not match:
         obs = ("Use Search, Lookup "
-               "or Finish[...].")
-    else:
+               "or Finish[...].")</code></pre>
+<div class="code-drop">
+<button type="button" class="code-drop-head" aria-expanded="false">Code notes</button>
+<div class="code-drop-body">
+<ol class="cs-notes">
+<li><span class="cs-n">1</span>Each round keeps only the new tokens the model wrote. Output is cut at the first observation marker, so an invented observation never joins the context.</li>
+<li><span class="cs-n">2</span>A malformed action, with either bracket missing, earns a corrective observation instead of crashing the loop.</li>
+</ol>
+</div>
+</div>
+<p><strong>Run the action, grow the context.</strong></p>
+<pre class="cs" data-cs="1-14"><code class="language-python">    else:
         name, arg = match.groups()
         if name == "Finish":
             answer = arg; break
@@ -102,7 +125,7 @@ print(answer)</code></pre>
 <button type="button" class="code-drop-head" aria-expanded="false">Code notes</button>
 <div class="code-drop-body">
 <ol class="cs-notes">
-<li><span class="cs-n">1</span>Each round keeps only the new tokens the model wrote. Output is cut at the first observation marker, so an invented observation never joins the context. A malformed action, with either bracket missing, earns a corrective observation instead of crashing the loop.</li>
+<li><span class="cs-n">1</span>Finish ends the loop with the answer, Lookup and Search call the tools from the piece above, and any other name earns a corrective observation. The step and its observation join the context for the next round.</li>
 </ol>
 </div>
 </div>

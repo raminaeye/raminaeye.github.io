@@ -89,8 +89,8 @@
      var GN = 50;
      var STAGES = [
        { name: 'linear model, one straight cut', short: 'linear', acc: D.acc[0], train: D.train_acc[0] },
-       { name: 'small MLP, hidden layers 128 then 64 units, curves smoothly', short: 'small MLP', acc: D.acc[1], train: D.train_acc[1] },
-       { name: 'large MLP, hidden layers narrowing from 512 to 32 units, overfits', short: 'large MLP', acc: D.acc[2], train: D.train_acc[2] },
+       { name: 'small MLP, curves smoothly', short: 'small MLP', acc: D.acc[1], train: D.train_acc[1] },
+       { name: 'large MLP, overfits', short: 'large MLP', acc: D.acc[2], train: D.train_acc[2] },
        { name: 'large MLP plus L2 penalty smooths the boundary', short: 'large + L2', acc: D.acc[3], train: D.train_acc[3] }
      ];
      var field = new Float32Array(GN * GN);

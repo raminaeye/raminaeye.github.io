@@ -1,6 +1,7 @@
 <h2 id="dino-in-practice"><span class="secnum">3</span> One DINO training step, in code</h2>
 <p>The code runs three toy steps so the settings visibly move. The settings are the DINO values: student temperature 0.1, teacher temperature 0.04, 65,536 projection head outputs, teacher blend starting at 0.996, and center rate 0.9. The toy backbone is a small <strong>convolution</strong>, a layer that slides small learned filters across the image to spot local patterns, followed by <strong>pooling</strong>, which averages each pattern map down to one number, so the smaller local views fit through the same student as the global views. A final straight-line layer is the toy projection head, turning the 16 backbone embedding numbers into the 65,536 outputs. Views are random noise, standing in for crops of real images. Training uses <strong>AdamW</strong>, the optimizer that updates the student weights, with <strong>weight decay</strong>, a pull of the weights toward zero. The teacher blend and the weight decay both follow a <strong>cosine schedule</strong>, a smooth curve from a start value to an end value. It prints the step, the number of loss terms, the teacher blend and the weight decay at each step.</p>
-<pre class="cs" data-cs="6-10,12-18,20-32,34-46,47-59,60-74"><code class="language-python">import copy, math
+<p><strong>DINO settings at toy size.</strong></p>
+<pre class="cs" data-cs="1-4,6-10"><code class="language-python">import copy, math
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
@@ -9,17 +10,35 @@ tau_s, tau_t = 0.1, 0.04
 K_OUT = 65536
 lam0, m_c = 0.996, 0.9
 steps, batch = 3, 4
-torch.manual_seed(0)
-
-def loss(s, t, c):
+torch.manual_seed(0)</code></pre>
+<div class="code-drop">
+<button aria-expanded="false" class="code-drop-head" type="button">Code notes</button>
+<div class="code-drop-body">
+<ol class="cs-notes">
+<li><span class="cs-n">1</span>Imports: <code>copy</code> makes the teacher copy, <code>math</code> gives the cosine for the schedules, and <code>torch</code> with its neural-network layers (<code>nn</code>) and functions (<code>F</code>) builds and runs the networks.</li>
+<li><span class="cs-n">2</span>The names hold the DINO values: <code>tau_s</code> and <code>tau_t</code> are the student and teacher temperatures, 0.1 and 0.04; <code>K_OUT</code> is the 65,536 projection head outputs; <code>lam0</code> is the teacher blend at the start, 0.996; and <code>m_c</code> is the center rate, 0.9. Three toy steps and a batch of four keep the run tiny, and the seed fixes the random views.</li>
+</ol>
+</div>
+</div>
+<p><strong>The loss for one pair of views.</strong></p>
+<pre class="cs" data-cs="1-3,4-7"><code class="language-python">def loss(s, t, c):
   pt = F.softmax(
     (t - c) / tau_t, -1)
   log_ps = F.log_softmax(
     s / tau_s, -1)
   return -(pt * log_ps
-    ).sum(-1).mean()
-
-student = nn.Sequential(
+    ).sum(-1).mean()</code></pre>
+<div class="code-drop">
+<button aria-expanded="false" class="code-drop-head" type="button">Code notes</button>
+<div class="code-drop-body">
+<ol class="cs-notes">
+<li><span class="cs-n">1</span>Teacher shares come from softmax of the centered projection head outputs, <code>t - c</code>, divided by the teacher temperature.</li>
+<li><span class="cs-n">2</span>Student shares come from log softmax of the student projection head outputs at the student temperature, and the loss is the negative sum of teacher share times log student share, averaged over the batch. That sum is cross entropy.</li>
+</ol>
+</div>
+</div>
+<p><strong>Student, teacher, center and optimizer.</strong></p>
+<pre class="cs" data-cs="1-6,7-10,11-13"><code class="language-python">student = nn.Sequential(
   nn.Conv2d(3, 16, 3,
     padding=1),
   nn.AdaptiveAvgPool2d(1),
@@ -31,9 +50,19 @@ teacher.requires_grad_(False)
 c = torch.zeros(K_OUT)
 opt = torch.optim.AdamW(
   student.parameters(),
-  lr=0.001, weight_decay=0.04)
-
-for k in range(steps):
+  lr=0.001, weight_decay=0.04)</code></pre>
+<div class="code-drop">
+<button aria-expanded="false" class="code-drop-head" type="button">Code notes</button>
+<div class="code-drop-body">
+<ol class="cs-notes">
+<li><span class="cs-n">1</span>The convolution and pooling layers are the student backbone, so global and local views of different sizes both fit and end as 16 embedding numbers. The final straight-line layer is the projection head, ending in 65,536 outputs.</li>
+<li><span class="cs-n">2</span>The teacher starts as an exact copy of the student with gradients switched off, which is the stop-gradient: no training signal flows into it. The center starts at zero.</li>
+<li><span class="cs-n">3</span>AdamW runs on the student only, and it applies weight decay separately from the gradient step.</li>
+</ol>
+</div>
+</div>
+<p><strong>Schedules, then global and local views.</strong></p>
+<pre class="cs" data-cs="1-7,8-13"><code class="language-python">for k in range(steps):
   f = (math.cos(
     math.pi * k / steps) + 1) / 2
   lam = 1 - (1 - lam0) * f
@@ -45,8 +74,18 @@ for k in range(steps):
     for _ in range(2)]
   locals_ = [torch.rand(
     batch, 3, 4, 4)
-    for _ in range(4)]
-  with torch.no_grad():
+    for _ in range(4)]</code></pre>
+<div class="code-drop">
+<button aria-expanded="false" class="code-drop-head" type="button">Code notes</button>
+<div class="code-drop-body">
+<ol class="cs-notes">
+<li><span class="cs-n">1</span>Each step first sets the two schedules. The cosine factor <code>f</code> falls as the step count rises, so the teacher blend rises from 0.996 toward 1 and the weight decay rises from 0.04 toward 0.4. The new weight decay is written into the optimizer groups, where AdamW reads it.</li>
+<li><span class="cs-n">2</span>Then two global views and four local views are drawn as random noise, standing in for crops of real images. The global views are the larger ones and the local views are the smaller ones.</li>
+</ol>
+</div>
+</div>
+<p><strong>Teacher reads globals, student reads all views.</strong></p>
+<pre class="cs" data-cs="1-5,6-13"><code class="language-python">  with torch.no_grad():
     tg = [teacher(x)
       for x in globals_]
   sv = [student(x) for x in
@@ -58,8 +97,18 @@ for k in range(steps):
         terms.append(
           loss(s, t, c))
   total = torch.stack(
-    terms).mean()
-  opt.zero_grad()
+    terms).mean()</code></pre>
+<div class="code-drop">
+<button aria-expanded="false" class="code-drop-head" type="button">Code notes</button>
+<div class="code-drop-body">
+<ol class="cs-notes">
+<li><span class="cs-n">1</span>The teacher reads only the two global views, with gradients off. The student reads all six views, the two globals and the four locals.</li>
+<li><span class="cs-n">2</span>Every student view is matched against each teacher global view except the identical crop, and the loss terms are averaged. That gives ten terms: each of the two global student views matches the other global teacher view, and each of the four local student views matches both teacher views.</li>
+</ol>
+</div>
+</div>
+<p><strong>Student step, teacher average, center move.</strong></p>
+<pre class="cs" data-cs="1-3,4-9,10-12,13-15"><code class="language-python">  opt.zero_grad()
   total.backward()
   opt.step()
   with torch.no_grad():
@@ -74,14 +123,17 @@ for k in range(steps):
   print(k, len(terms),
     round(lam, 4),
     round(wd, 4))</code></pre>
-<div class="code-drop"><button type="button" class="code-drop-head" aria-expanded="false">Code notes</button><div class="code-drop-body"><ol class="cs-notes">
-<li><span class="cs-n">1</span>The DINO settings in plain numbers: student temperature 0.1, teacher temperature 0.04, 65,536 projection head outputs, teacher blend starting at 0.996, and center rate 0.9. Three toy steps and a batch of four keep the run tiny, and the seed fixes the random views.</li>
-<li><span class="cs-n">2</span>The loss for one pair of views. Teacher shares come from softmax of the centered projection head outputs divided by the teacher temperature. Student shares come from log softmax of the student projection head outputs at the student temperature, and the loss is the negative sum of teacher share times log student share, averaged over the batch. That sum is cross entropy.</li>
-<li><span class="cs-n">3</span>The convolution and pooling layers are the student backbone, so global and local views of different sizes both fit and end as 16 embedding numbers. The final straight-line layer is the projection head, ending in 65,536 outputs. The teacher starts as an exact copy with gradients switched off, which is the stop-gradient: no training signal flows into it. The center starts at zero. AdamW applies weight decay separately from the gradient step.</li>
-<li><span class="cs-n">4</span>Each step first sets the two schedules. The teacher blend rises from 0.996 toward 1 on a cosine schedule, and the weight decay rises from 0.04 toward 0.4 on a cosine schedule too. Then two global views and four local views are drawn as random noise.</li>
-<li><span class="cs-n">5</span>The teacher reads only the two global views, with gradients off. The student reads all six views. Every student view is matched against each teacher global view except the identical crop, which gives ten loss terms: each global student view matches the other global teacher view, and each of the four local student views matches both teacher views.</li>
-<li><span class="cs-n">6</span>Only the student is updated by gradient. Then the teacher moves toward the student by the blend rate, the exponential moving average step, and the center moves a small step toward the mean of the teacher projection head outputs on the global views. The printout shows the step, the ten loss terms, and the blend and weight decay for that step.</li>
-</ol></div></div>
+<div class="code-drop">
+<button aria-expanded="false" class="code-drop-head" type="button">Code notes</button>
+<div class="code-drop-body">
+<ol class="cs-notes">
+<li><span class="cs-n">1</span>Only the student is updated by gradient: the old gradients are cleared, the backward call works out the new ones, and the optimizer steps.</li>
+<li><span class="cs-n">2</span>Then the teacher moves toward the student by the blend rate, the exponential moving average step. Each teacher weight keeps the blend share of itself and takes the rest from the matching student weight, with gradients off.</li>
+<li><span class="cs-n">3</span>The center moves a small step toward the mean of the teacher projection head outputs on the global views, keeping the center rate share of its old value.</li>
+<li><span class="cs-n">4</span>The printout shows the step, the number of loss terms, and the blend and weight decay for that step, matching the output below.</li>
+</ol>
+</div>
+</div>
 <div class="output"><span class="label">Output:</span><br/>0 10 0.996 0.04<br/>1 10 0.997 0.13<br/>2 10 0.999 0.31</div>
 <p>Real DINO training runs far longer, with two global crops at 224 by 224 pixels and local crops at 96 by 96, and the teacher temperature warms up over the early training, as the settings below describe. The toy keeps the same pairing rule at a size that runs anywhere.</p>
 <h3 id="dino-at-a-glance"><span class="secnum">3.1</span> The settings that matter</h3>

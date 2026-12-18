@@ -1,10 +1,11 @@
 <h2 id="code"><span class="secnum">6</span> PPO training in PyTorch</h2>
 
-    <p>This is a toy <span class="imp">PPO</span> training loop for <span class="imp">Pong</span> in PyTorch, to read rather than run. The values are the <span class="imp">Atari</span> ones from the settings list. The four loss-line comments name the equation lines they compute: the ratio line, the clipped ratio line, the clipped objective, and the full objective equation. Code names map to the equations and the settings list; the notes after the code explain each block. <code>N_ENVS</code>, <code>N_STEPS</code> and <code>N_EPOCHS</code> are workers, steps and passes; <code>CLIP_EPS</code> is <var>\(\epsilon_{\text{clip}}\)</var>; <code>DISCOUNT</code> is <var>\(\gamma\)</var>; <code>LAMBDA</code> is <var>\(\lambda\)</var>; <code>GRAD_CAP</code> is the gradient-norm cap. <span class="imp">Pong</span> has <var class="num">\(6\)</var> buttons; the code keeps the <var class="num">\(3\)</var> that move the paddle. The network outputs <var class="num">\(3\)</var> logits, the raw outputs <var>\(z\)</var>; the softmax turns raw outputs into move chances.</p>
+    <p>This is a toy <span class="imp">PPO</span> training loop for <span class="imp">Pong</span> in PyTorch, to read rather than run. The values are the <span class="imp">Atari</span> ones from the settings list. The four loss-line comments name the equation lines they compute: the ratio line, the clipped ratio line, the clipped objective, and the full objective equation. Code names map to the equations and the settings list; the code comes in pieces and the notes with each piece explain that piece. <code>N_ENVS</code>, <code>N_STEPS</code> and <code>N_EPOCHS</code> are workers, steps and passes; <code>CLIP_EPS</code> is <var>\(\epsilon_{\text{clip}}\)</var>; <code>DISCOUNT</code> is <var>\(\gamma\)</var>; <code>LAMBDA</code> is <var>\(\lambda\)</var>; <code>GRAD_CAP</code> is the gradient-norm cap. <span class="imp">Pong</span> has <var class="num">\(6\)</var> buttons; the code keeps the <var class="num">\(3\)</var> that move the paddle. The network outputs <var class="num">\(3\)</var> logits, the raw outputs <var>\(z\)</var>; the softmax turns raw outputs into move chances.</p>
 
     <figure id="fig-12" class="figure mtd-fig"><img src="figures/rl/pong-play.gif" alt="Pong being played: the paddles trade the ball back and forth." style="max-width:360px;width:100%;display:block;margin:0 auto"><figcaption class="caption"><span class="fignum">Figure 12.</span> <span class="imp">Pong</span> being played: the paddles trade the ball back and forth. This is the game the training loop plays.</figcaption></figure>
 
-    <pre class="cs" data-cs="40-43,50-61,62-72,80-82,83-86,87-88,89-94"><code class="language-python">import gymnasium as gym, ale_py
+    <p><strong>Settings and the three paddle moves.</strong></p>
+<pre class="cs" data-cs="1-4,6-8,10-12,14-17"><code class="language-python">import gymnasium as gym, ale_py
 import torch
 from torch import nn
 from torch.distributions import Categorical
@@ -20,9 +21,20 @@ n_envs, n_steps = N_ENVS, N_STEPS   # workers, each plays a batch of steps
 FRAMES, C1, C2, C3, HIDDEN, N_MOVES = 4, 32, 64, 64, 512, 3
 FLAT = C3 * 7 * 7   # 64 channels on a 7 by 7 map: 3136
 MINIBATCH_SIZE = 256   # the batch of 1024 steps cut into 4 minibatches
-EPS_GUARD = 1e-8   # a tiny guard so a flat minibatch never divides by zero
-
-def make_pong():
+EPS_GUARD = 1e-8   # a tiny guard so a flat minibatch never divides by zero</code></pre>
+<div class="code-drop">
+<button type="button" class="code-drop-head" aria-expanded="false">Code notes</button>
+<div class="code-drop-body">
+<ol class="cs-notes">
+<li><span class="cs-n">1</span>Imports: <code>gymnasium</code> makes the games, <code>ale_py</code> is the Atari plugin, and <code>Categorical</code> draws a move from the policy chances.</li>
+<li><span class="cs-n">2</span>How much play fills one batch, how many passes reuse it, how far the ratio may move before the clip holds it, the critic and entropy weights, the step size, the discount, the GAE weight, and the gradient cap. More workers fill a batch faster. A longer batch waits longer between updates but learns from more play.</li>
+<li><span class="cs-n">3</span>Registers the Atari games and keeps the three moves that move the paddle, up, stay, and down.</li>
+<li><span class="cs-n">4</span>Network shapes: stacked frames in, three scanning layers, the flattened map, the hidden size, and one score per move. The minibatch size cuts the batch into pieces, and the tiny guard keeps a flat minibatch from dividing by zero.</li>
+</ol>
+</div>
+</div>
+<p><strong>Pong workers and the shared network.</strong></p>
+<pre class="cs" data-cs="1-6,8-17,18-20"><code class="language-python">def make_pong():
     env = gym.make("ALE/Pong-v5", frameskip=1)   # the emulator itself skips no frames
     env = gym.wrappers.AtariPreprocessing(env, frame_skip=4)   # each move repeats for 4 frames
     return gym.wrappers.FrameStackObservation(env, 4)
@@ -41,9 +53,19 @@ class ActorCritic(nn.Module):
         self.value_head = nn.Linear(HIDDEN, 1)    # critic: V_phi(s)
     def forward(self, x):
         h = self.body(x)
-        return self.policy_head(h), self.value_head(h).squeeze(-1)   # squeeze: one guess per state
-
-settings = {"clip_eps": CLIP_EPS, "n_epochs": N_EPOCHS, "minibatch_size": MINIBATCH_SIZE,
+        return self.policy_head(h), self.value_head(h).squeeze(-1)   # squeeze: one guess per state</code></pre>
+<div class="code-drop">
+<button type="button" class="code-drop-head" aria-expanded="false">Code notes</button>
+<div class="code-drop-body">
+<ol class="cs-notes">
+<li><span class="cs-n">1</span>Makes one Pong game with frames repeated and stacked, then runs copies side by side. A finished game restarts at the next step, so every step is a real move.</li>
+<li><span class="cs-n">2</span>The shared body scans the stacked frames down to a small map, flattens it, and turns it into hidden numbers. Two heads read those numbers: the policy head scores the moves, the value head guesses the return.</li>
+<li><span class="cs-n">3</span>Forward returns both at once, the move scores and one value guess per state.</li>
+</ol>
+</div>
+</div>
+<p><strong>Settings dict, agent and optimizer.</strong></p>
+<pre class="cs" data-cs="1-4,6-7,9"><code class="language-python">settings = {"clip_eps": CLIP_EPS, "n_epochs": N_EPOCHS, "minibatch_size": MINIBATCH_SIZE,
             "c_v": C_V, "c_h": C_H, "lr": LEARNING_RATE, "max_grad_norm": GRAD_CAP}
 clip_eps, n_epochs, mb_size = settings["clip_eps"], settings["n_epochs"], settings["minibatch_size"]
 c_v, c_h, max_grad_norm = settings["c_v"], settings["c_h"], settings["max_grad_norm"]
@@ -51,8 +73,19 @@ c_v, c_h, max_grad_norm = settings["c_v"], settings["c_h"], settings["max_grad_n
 agent = ActorCritic()
 opt = torch.optim.Adam(agent.parameters(), lr=settings["lr"])
 
-obs, _ = envs.reset()
-while True:
+obs, _ = envs.reset()</code></pre>
+<div class="code-drop">
+<button type="button" class="code-drop-head" aria-expanded="false">Code notes</button>
+<div class="code-drop-body">
+<ol class="cs-notes">
+<li><span class="cs-n">1</span>The same settings gathered under the names the update uses, then unpacked into short names.</li>
+<li><span class="cs-n">2</span>Builds the agent and its optimizer at the settings step size.</li>
+<li><span class="cs-n">3</span>Resets the workers for the first observation.</li>
+</ol>
+</div>
+</div>
+<p><strong>Collect one batch of play.</strong></p>
+<pre class="cs" data-cs="1-2,3-11,12-13"><code class="language-python">while True:
     obs_b, act_b, logp_b, rew_b, done_b, val_b = [], [], [], [], [], []
     for _ in range(n_steps):                          # each worker plays a batch of steps
         x = torch.as_tensor(obs, dtype=torch.float32) / 255
@@ -64,8 +97,19 @@ while True:
         rew_b.append(torch.as_tensor(r, dtype=torch.float32))   # r_{t+1}: the reward after move t
         done_b.append(torch.as_tensor(term | trunc, dtype=torch.float32))   # game ended at move t
     with torch.no_grad():
-        _, v_last = agent(torch.as_tensor(obs, dtype=torch.float32) / 255)   # next state's guess
-    values = torch.stack(val_b).detach()
+        _, v_last = agent(torch.as_tensor(obs, dtype=torch.float32) / 255)   # next state's guess</code></pre>
+<div class="code-drop">
+<button type="button" class="code-drop-head" aria-expanded="false">Code notes</button>
+<div class="code-drop-body">
+<ol class="cs-notes">
+<li><span class="cs-n">1</span>The loop runs forever, one batch per pass. Six empty buffers wait for observations, actions, log chances, rewards, done flags, and values.</li>
+<li><span class="cs-n">2</span>Every worker plays its steps with the same network. Pixels scale to <var class="num">\(0\)</var> to <var class="num">\(1\)</var>, a move is drawn from the policy chances, the games step, and everything is stored. Done marks the step at which a game ended, so nothing after it is counted.</li>
+<li><span class="cs-n">3</span>The critic guess for the state after the batch, with gradients off, so GAE can bootstrap from it.</li>
+</ol>
+</div>
+</div>
+<p><strong>GAE advantages, then flatten the batch.</strong></p>
+<pre class="cs" data-cs="1-10,11-18"><code class="language-python">    values = torch.stack(val_b).detach()
     # GAE, built backward from the rewards, the critic's guesses and the done flags
     advantages = torch.zeros_like(values)
     gae = 0.0
@@ -82,8 +126,18 @@ while True:
     advantages = advantages.reshape(-1)
     returns = returns.reshape(-1)
     old_logp = old_logp.reshape(-1)
-    actions = actions.reshape(-1)
-    for epoch in range(n_epochs):
+    actions = actions.reshape(-1)</code></pre>
+<div class="code-drop">
+<button type="button" class="code-drop-head" aria-expanded="false">Code notes</button>
+<div class="code-drop-body">
+<ol class="cs-notes">
+<li><span class="cs-n">1</span>GAE, the advantage estimate, built backward from the rewards, the critic guesses, and the done flags. When a game ends, the next guess is dropped. Returns are advantages plus values.</li>
+<li><span class="cs-n">2</span>Stacks and flattens every tensor, so each minibatch index picks one step from any worker.</li>
+</ol>
+</div>
+</div>
+<p><strong>Minibatches, the ratio and the clipped objective.</strong></p>
+<pre class="cs" data-cs="1-3,4-7,8-9"><code class="language-python">    for epoch in range(n_epochs):
         for mb in torch.randperm(len(obs_f)).split(mb_size):
             adv_mb = (advantages[mb] - advantages[mb].mean()) / (advantages[mb].std() + EPS_GUARD)
             new_logits, new_value = agent(obs_f[mb])
@@ -91,22 +145,32 @@ while True:
             new_logp = dist_mb.log_prob(actions[mb])
             ratio = (new_logp - old_logp[mb]).exp()   # the ratio line
             clipped = ratio.clamp(1 - clip_eps, 1 + clip_eps)   # the clipped ratio line
-            pg_loss = -torch.min(ratio * adv_mb, clipped * adv_mb).mean()   # the clipped objective
-            v_loss = (new_value - returns[mb]).pow(2).mean()
+            pg_loss = -torch.min(ratio * adv_mb, clipped * adv_mb).mean()   # the clipped objective</code></pre>
+<div class="code-drop">
+<button type="button" class="code-drop-head" aria-expanded="false">Code notes</button>
+<div class="code-drop-body">
+<ol class="cs-notes">
+<li><span class="cs-n">1</span>An epoch is one pass over the whole batch. The batch is shuffled and cut into minibatches, and each minibatch advantage is shifted and scaled so no minibatch dominates.</li>
+<li><span class="cs-n">2</span>New move scores from the updated network, the new log chance of each move taken, and the ratio line: new chance divided by old chance.</li>
+<li><span class="cs-n">3</span>The clipped ratio held between its two edges, and the clipped objective: the smaller of the plain and clipped terms, averaged. The minus flips the sign, since training minimizes the loss.</li>
+</ol>
+</div>
+</div>
+<p><strong>Full loss and one optimizer step.</strong></p>
+<pre class="cs" data-cs="1-3,4-6"><code class="language-python">            v_loss = (new_value - returns[mb]).pow(2).mean()
             entropy = dist_mb.entropy().mean()
             loss = pg_loss + c_v * v_loss - c_h * entropy   # the full objective equation
             opt.zero_grad(); loss.backward()
             nn.utils.clip_grad_norm_(agent.parameters(), max_grad_norm)   # not the ratio clip
-            opt.step()
-</code></pre>
-    <ol class="cs-notes">
-      <li><span class="cs-n">1</span>The other settings, the same on both test suites except where noted: steps per batch <var class="num">\(128\)</var> on <span class="imp">Atari</span> and <var class="num">\(2048\)</var> on <span class="imp">MuJoCo</span> robots; minibatches of <var class="num">\(256\)</var> on <span class="imp">Atari</span> and <var class="num">\(64\)</var> on <span class="imp">MuJoCo</span> robots; <var class="num">\(8\)</var> workers on <span class="imp">Atari</span>, not listed for <span class="imp">MuJoCo</span> robots; the discount <var>\(\gamma\)</var>, how much a reward one step later still counts, and the GAE weight <var>\(\lambda\)</var>, how quickly long stretches of real reward fade, are <var class="num">\(0.99\)</var> and <var class="num">\(0.95\)</var>. A larger minibatch steadies each update; a smaller one is noisier but updates more often. A longer horizon, more steps in each batch, waits longer between updates but learns from more play; a shorter one updates sooner on less play. More workers fill a batch faster; fewer are slower to fill it. The gradient-norm clip is <var class="num">\(0.5\)</var>, a separate cap on the size of each gradient step, unrelated to the ratio clip. The loop holds the clip range fixed at <var class="num">\(0.1\)</var>, while the <span class="imp">PPO</span> paper shrinks it from <var class="num">\(0.1\)</var> to <var class="num">\(0\)</var> over training.</li>
-      <li><span class="cs-n">2</span>Copies of <span class="imp">Pong</span> in <var class="num">\(1\)</var> batch, each played by the same network for a batch of steps; a finished game restarts at the next step, so every step is a real move. Done marks the step at which a game ended, so nothing after it is counted.</li>
-      <li><span class="cs-n">3</span>GAE, the advantage estimate, built backward from the rewards, the critic&#8217;s guesses and the done flags. When a game ends, the next guess is dropped, so a game that ended contributes nothing after it. This loop reads the flag for the step itself: the flag stored with step <var>\(t\)</var> says whether the game ended right after move <var>\(t\)</var>.</li>
-      <li><span class="cs-n">4</span>Epochs and minibatches: an epoch is <var class="num">\(1\)</var> pass over the whole batch. The batch tensors are flattened first, so each minibatch index picks <var class="num">\(1\)</var> step; the batch is shuffled and cut into minibatches, and the update runs over each minibatch several times.</li>
-      <li><span class="cs-n">5</span>The ratio line of the clip equation: the new chance of each move taken, divided by its old chance.</li>
-      <li><span class="cs-n">6</span>The clipped ratio and the clipped objective lines of the clip equation: the ratio held between the <var class="num">\(2\)</var> edges, and the smaller of the plain and clipped terms, averaged over the minibatch. The minus in front flips the signs, since training minimizes the loss.</li>
-      <li><span class="cs-n">7</span>The full objective equation: the critic&#8217;s loss, the squared gap between its guess and the return it is trained to predict, plus the entropy bonus.</li>
-    </ol>
+            opt.step()</code></pre>
+<div class="code-drop">
+<button type="button" class="code-drop-head" aria-expanded="false">Code notes</button>
+<div class="code-drop-body">
+<ol class="cs-notes">
+<li><span class="cs-n">1</span>The full objective: the clipped policy loss, plus the critic loss, the squared gap between its guess and the return, minus the entropy bonus that keeps the paddle trying moves.</li>
+<li><span class="cs-n">2</span>Clears gradients, works them out, caps their total size, and steps. The gradient cap is separate from the ratio clip.</li>
+</ol>
+</div>
+</div>
 
     

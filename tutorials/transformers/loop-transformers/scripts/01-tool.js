@@ -47,8 +47,6 @@ function pick(i,focusIt){
  $("loop-tool-step").disabled=false;$("loop-tool-step").textContent="Step";
  $("loop-tool-sub").textContent="Prediction kept. Step through pass 2.";
  if(focusIt)$("loop-tool-step").focus();
- Array.prototype.forEach.call(document.querySelectorAll("#loop-tool-choices button"),function(b,j){
-  if(j!==i&&j!==e.right)b.style.display="none";});
 }
 function advance(focusIt){
  var e=EX[mode];if(step>=e.steps.length)return;

@@ -53,7 +53,9 @@ function advance(){
  Array.prototype.forEach.call(document.querySelectorAll(".tool-tok"),function(t){t.classList.toggle("hot",hot.indexOf(+t.getAttribute("data-i"))>=0);});
  $("loop-tool-steptext").textContent=text;step++;
  if(step===1){$("loop-tool-state").innerHTML="<strong>manager is "+e.manager+"</strong>, office gathering";$("loop-tool-statelab").textContent="Workspace state during pass 2";}
- if(step>=3){$("loop-tool-state").innerHTML="<strong>manager is "+e.manager+", office is "+e.answer+"</strong>";$("loop-tool-statelab").textContent="Workspace state after pass 2";}
+ if(step===2){$("loop-tool-state").innerHTML="<strong>manager is "+e.manager+"</strong>, office gathered, kept";}
+ if(step===3){$("loop-tool-state").innerHTML="<strong>manager is "+e.manager+", office is "+e.answer+"</strong>, writing";}
+ if(step>=4){$("loop-tool-state").innerHTML="<strong>manager is "+e.manager+", office is "+e.answer+"</strong>";$("loop-tool-statelab").textContent="Workspace state after pass 2";}
  if(step>=e.steps.length){$("loop-tool-step").disabled=true;$("loop-tool-step").textContent="Done";$("loop-tool-takeaway").hidden=false;}
 }
 $("loop-tool-step").onclick=advance;

@@ -73,7 +73,7 @@
               '<rect x="142" y="234" width="12" height="12" fill="#27ae60"/>' +
               '<text x="158" y="246" font-size="16" fill="#2c3e50">+ item bias 1.15</text>' +
               '<rect x="12" y="256" width="12" height="12" fill="#e74c3c"/>' +
-              '<text x="28" y="268" font-size="16" fill="#2c3e50">+ user bias -0.05 (red cut)</text>';
+              '<text x="28" y="268" font-size="16" fill="#2c3e50">user bias -0.05 (red cut)</text>';
        }
        return h;
      }

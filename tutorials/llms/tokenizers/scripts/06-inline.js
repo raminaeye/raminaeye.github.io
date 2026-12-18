@@ -43,7 +43,7 @@
     var val = document.getElementById('fig3-vocab-val');
     if (val) val.textContent = fmt(v);
     var note = document.getElementById('fig3-vocab-note');
-    var sec4 = ' The 1,000,000 and 10,000,000 settings run past the largest vocabulary in <span class="nw"><a class="xref" href="#models">Section 4, Current models and their encodings</a>,</span> 201,088.';
+    var sec4 = ' The largest settings run past the vocabularies in <span class="nw"><a class="xref" href="#models">Section 4, Current models and their encodings</a>.</span>';
     var notes = {
       3: 'Smallest here, 1,000. The ringed green mark sits on the BPE subword curve at about 300, three times word length. Drag right and the mark slides down.' + sec4,
       4: 'The ringed green mark sits on the BPE subword curve at about 200, twice word length. A larger vocabulary still shortens the subword text from here.' + sec4,

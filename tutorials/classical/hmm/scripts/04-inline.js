@@ -61,7 +61,7 @@
   SD.el('line', {x1: X0, y1: (GY0 + GY1) / 2, x2: cx(29) + TW, y2: (GY0 + GY1) / 2, style: 'stroke:#d5dbdf;stroke-width:1px;stroke-dasharray:4 3'}, svg);
   SD.txt('1', {x: X0, y: GY0 + 14, style: 'font-size:14px;fill:#5d6d7e'}, svg);
   SD.txt('one half', {x: cx(29) + TW, y: (GY0 + GY1) / 2 - 6, 'text-anchor': 'end', style: 'font-size:14px;fill:#5d6d7e'}, svg);
-  SD.txt('0', {x: X0, y: GY1 - 4, style: 'font-size:14px;fill:#5d6d7e;stroke:#fff;stroke-width:3px;paint-order:stroke'}, svg);
+  SD.txt('0', {x: X0, y: GY1 + 15, style: 'font-size:14px;fill:#5d6d7e;stroke:#fff;stroke-width:3px;paint-order:stroke'}, svg);
   var curve = SD.el('path', {style: 'fill:#a04000;fill-opacity:.15;stroke:#a04000;stroke-width:2.5px'}, svg);
   SD.txt('fair', {x: 226, y: 14, 'text-anchor': 'end', style: 'font-size:14px;font-weight:700;fill:#1f618d'}, svg);
   SD.txt('loaded', {x: 284, y: 14, 'text-anchor': 'end', style: 'font-size:14px;font-weight:700;fill:#c0392b'}, svg);

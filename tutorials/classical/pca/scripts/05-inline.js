@@ -135,8 +135,8 @@
        }
        var ev = document.getElementById('eigKVal'); if (ev) ev.textContent = String(k);
        kEl.setAttribute('aria-valuetext', 'k ' + k + ' of 1 to 7, kept share ' + CUM[k - 1].toFixed(2) + ' percent');
-       keptEl.innerHTML = 'Keeping top <strong>' + k + '</strong> eigenfaces holds <strong>' + CUM[k - 1].toFixed(2) +
-         '%</strong> of the total variance.';
+       keptEl.innerHTML = 'Keeping top <strong>' + k + '</strong> ' + (k === 1 ? 'eigenface holds' : 'eigenfaces holds') + ' <strong>' + CUM[k - 1].toFixed(2) +
+         '%</strong> of the total variance. The red bar marks the last one kept.';
      }
      var timers = [];
      var playing = false;

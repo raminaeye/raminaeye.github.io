@@ -1,20 +1,42 @@
 <section>
 <h2 id="mu-code"><span class="secnum">5</span> MuZero in PyTorch</h2>
 <p>The three MuZero functions and one unrolled training loss; the search is AlphaZero’s. The MuZero paper’s networks carry <var>\(256\)</var> planes, each a flat sheet of numbers tracking one feature.</p>
-<pre class="cs" data-cs="4-4,5-5,7-36,37-39"><code class="language-python">import torch
+<p><strong>Imports, short names and the two sizes.</strong></p>
+<pre class="cs" data-cs="1-3,4,5-6"><code class="language-python">import torch
 import torch.nn.functional as F
 from torch import nn
 L, R = nn.Linear, nn.ReLU
 HIDDEN = 256  # hidden width, 256 planes
-N_MOVES = 4  # Breakout moves
-class Repr(nn.Module):
+N_MOVES = 4  # Breakout moves</code></pre>
+<div class="code-drop">
+<button type="button" class="code-drop-head" aria-expanded="false">Code notes</button>
+<div class="code-drop-body">
+<ol class="cs-notes">
+<li><span class="cs-n">1</span>PyTorch comes in as <code>torch</code>, its functional helpers as <code>F</code> for the one-hot move encoding in the dynamics piece, and its layers as <code>nn</code>, which every class below builds on.</li>
+<li><span class="cs-n">2</span><code>L</code> and <code>R</code> stand for the Linear layer and the ReLU step. The snippet builds each function from plain Linear layers, while the paper uses convolutions and residual blocks. A convolution slides a small window across the screens to spot local patterns, and a residual block is a layer with a shortcut that adds its input back to its output, so a deep network still trains.</li>
+<li><span class="cs-n">3</span><code>HIDDEN</code> is the hidden width, <var>\(256\)</var> planes, and <var>\(256\)</var> planes means <var>\(256\)</var> sheets carried side by side, one per feature the network tracks. <code>N_MOVES</code> is <var>\(4\)</var>, the number of Breakout moves the dynamics takes in and the prediction scores.</li>
+</ol>
+</div>
+</div>
+<p><strong>Repr turns one frame into a hidden state.</strong></p>
+<pre class="cs" data-cs="1-5,6-7"><code class="language-python">class Repr(nn.Module):
     def __init__(self, obs_dim, h=256):
         super().__init__()
         self.trunk = nn.Sequential(
             L(obs_dim, h), R())
     def forward(self, obs):
-        return self.trunk(obs)
-class Dyn(nn.Module):
+        return self.trunk(obs)</code></pre>
+<div class="code-drop">
+<button type="button" class="code-drop-head" aria-expanded="false">Code notes</button>
+<div class="code-drop-body">
+<ol class="cs-notes">
+<li><span class="cs-n">1</span><code>Repr</code> is the representation function, the first of the three lines of the model equation. Its trunk is one Linear layer from the observation size <code>obs_dim</code> up to the hidden width <code>h</code>, which defaults to <var>\(256\)</var>, followed by a ReLU step.</li>
+<li><span class="cs-n">2</span>Forward runs the trunk on the observation and returns the hidden state. Everything after this piece works on that hidden state, never on the raw frame again.</li>
+</ol>
+</div>
+</div>
+<p><strong>Dyn predicts the reward and the next hidden state.</strong></p>
+<pre class="cs" data-cs="1-7,8-12"><code class="language-python">class Dyn(nn.Module):
     def __init__(self, h=HIDDEN):
         super().__init__()
         self.trunk = nn.Sequential(
@@ -25,8 +47,18 @@ class Dyn(nn.Module):
         o = F.one_hot(a, N_MOVES).float()
         x = torch.cat([s, o], dim=-1)
         h = self.trunk(x)
-        return self.reward(h), self.next(h)
-class Pred(nn.Module):
+        return self.reward(h), self.next(h)</code></pre>
+<div class="code-drop">
+<button type="button" class="code-drop-head" aria-expanded="false">Code notes</button>
+<div class="code-drop-body">
+<ol class="cs-notes">
+<li><span class="cs-n">1</span><code>Dyn</code> is the dynamics function, the second line of the model equation. Its trunk takes the hidden state plus the <var>\(4\)</var> move slots, so its input width is <code>h + N_MOVES</code>, and returns to width <code>h</code> after a ReLU step. Two heads read the trunk output: <code>reward</code> gives one number and <code>next</code> gives the next hidden state at full width <code>h</code>.</li>
+<li><span class="cs-n">2</span>Forward turns the move <code>a</code> into a one-hot list of length <code>N_MOVES</code>, one slot per move with a single 1 in the played move slot, and joins it to the hidden state <code>s</code> along the last axis. The trunk reads that joined list, and the two heads return the predicted reward and the next hidden state as a pair.</li>
+</ol>
+</div>
+</div>
+<p><strong>Pred reads a hidden state for moves and value.</strong></p>
+<pre class="cs" data-cs="1-7,8-11"><code class="language-python">class Pred(nn.Module):
     def __init__(self, h=HIDDEN):
         super().__init__()
         self.trunk = nn.Sequential(
@@ -36,23 +68,40 @@ class Pred(nn.Module):
     def forward(self, s):
         h = self.trunk(s)
         p = self.policy(h)
-        return p, self.value(h)
-repr_ = Repr(obs_dim)
+        return p, self.value(h)</code></pre>
+<div class="code-drop">
+<button type="button" class="code-drop-head" aria-expanded="false">Code notes</button>
+<div class="code-drop-body">
+<ol class="cs-notes">
+<li><span class="cs-n">1</span><code>Pred</code> is the prediction function, the third line of the model equation. Its trunk keeps the hidden width <code>h</code> through one Linear layer and a ReLU step. The <code>policy</code> head gives one score per move, <code>N_MOVES</code> scores in all, and the <code>value</code> head gives one number.</li>
+<li><span class="cs-n">2</span>Forward runs the trunk on the hidden state <code>s</code>, reads the move scores <code>p</code> off the policy head, and returns those scores with the value head reading as a pair. The scores are raw move scores before they become chances.</li>
+</ol>
+</div>
+</div>
+<p><strong>One of each function, made before training.</strong></p>
+<pre class="cs" data-cs="1-3"><code class="language-python">repr_ = Repr(obs_dim)
 dyn = Dyn()
 pred = Pred()</code></pre>
+<div class="code-drop">
+<button type="button" class="code-drop-head" aria-expanded="false">Code notes</button>
+<div class="code-drop-body">
 <ol class="cs-notes">
-<li><span class="cs-n">1</span><code>L</code> and <code>R</code> stand for the Linear layer and the ReLU step. The snippet builds each function from plain Linear layers, while the paper uses convolutions and residual blocks. A convolution slides a small window across the screens to spot local patterns, and a residual block is a layer with a shortcut that adds its input back to its output, so a deep network still trains.</li>
-<li><span class="cs-n">2</span><var>\(256\)</var> planes means <var>\(256\)</var> sheets carried side by side, one per feature the network tracks.</li>
-<li><span class="cs-n">3</span>The three lines of the model equation. The Repr, Dyn and Pred classes in the code carry these three lines.</li>
-<li><span class="cs-n">4</span><code>repr_</code>, <code>pred</code> and <code>dyn</code> are one of each class in this snippet, made once before training; this toy snippet collapses the <var>\(32\)</var>-frame history to one frame, so <code>obs_dim</code> is the size of one frame, and <code>obs[t]</code> is the observation at step t.</li>
+<li><span class="cs-n">1</span><code>repr_</code>, <code>dyn</code> and <code>pred</code> are one of each class in this snippet, made once before training. This toy snippet collapses the <var>\(32\)</var>-frame history to one frame, so <code>obs_dim</code> is the size of one frame, and <code>obs[t]</code> in the loss piece below is the observation at step t. The dynamics and prediction pieces take their hidden width from <code>HIDDEN</code>, so no size is passed here.</li>
 </ol>
+</div>
+</div>
 <pre class="cs" data-cs="1-4"><code class="language-python">y = [sum(gamma**i * r[t + k + 1 + i]
          for i in range(n))
      + gamma**n * nu[t + k + n]
      for k in range(K + 1)]</code></pre>
+<div class="code-drop">
+<button type="button" class="code-drop-head" aria-expanded="false">Code notes</button>
+<div class="code-drop-body">
 <ol class="cs-notes">
 <li>The value target adds the next few real rewards, then the search value after them.</li>
 </ol>
+</div>
+</div>
 <pre class="cs" data-cs="1-3,5-16"><code class="language-python">def scale_grad(x, frac):
     return (x * frac
             + x.detach() * (1 - frac))
@@ -69,9 +118,14 @@ for k in range(K + 1):
         r_hat, s = dyn(s, a[t + k])
         loss += mse(r_hat,
                     r[t + k + 1]) / K</code></pre>
+<div class="code-drop">
+<button type="button" class="code-drop-head" aria-expanded="false">Code notes</button>
+<div class="code-drop-body">
 <ol class="cs-notes">
 <li><span class="cs-n">1</span>The gradient scaler, used where the loss loop hands the hidden state to the dynamics: it passes the value through unchanged but lets only a fraction of the gradient back. That fraction, <code>GRAD_FRAC</code>, equals <var>\(1/2\)</var>.</li>
 <li><span class="cs-n">2</span>The loss adds a reward, value and policy check at each unrolled step. <code>STEP_WEIGHT</code> equals <var>\(1\)</var>, so every loss at every step counts by <var>\(1/K\)</var>. The snippet uses squared error for value and reward as a simplification; the Atari form uses cross-entropy over buckets for both. The loss equation’s L2 penalty is left out of this snippet. <code>ce</code> is cross-entropy, <code>mse</code> is squared error, <code>pi</code> is the search policy at that step, and <code>logits</code> are the raw move scores before they become chances.</li>
 </ol>
+</div>
+</div>
 <p><code>a[t + k]</code> is the move played at step t + k and <code>r[t + k + 1]</code> the reward that followed it. In board games the reward term is dropped.</p>
 </section>

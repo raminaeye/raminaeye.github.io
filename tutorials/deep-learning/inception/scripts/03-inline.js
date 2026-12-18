@@ -35,7 +35,7 @@
     b5.setAttribute('width', (380 * cost5 / UN5).toFixed(1));
     segs[2][2] = cost5; var xx = 10;
     segs.forEach(function (s, i) { var w = 380 * s[2] / MOD_UN; segR[i].setAttribute('x', xx.toFixed(1)); segR[i].setAttribute('width', w.toFixed(1)); xx += w; });
-    sl.setAttribute('aria-valuetext', none ? 'no reduction' : v < 50 ? 'wide reduce' : 'narrow reduce');
+    sl.setAttribute('aria-valuetext', none ? 'no reduction' : r + ' channels, ' + (v < 50 ? 'wide reduce' : 'narrow reduce') + (r === 16 ? ', like module 3a' : ''));
     rd.textContent = none ? 'Without a reduce, the 5\u00d75 runs on every input channel: the full cost; the output shape is the same.'
       : 'With a 1\u00d71 reduce, the 5\u00d75 branch costs about a tenth of the unreduced one; the output shape is unchanged.';
   }

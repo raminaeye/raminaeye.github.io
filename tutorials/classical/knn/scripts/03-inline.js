@@ -271,7 +271,7 @@
        var kv = document.getElementById('kVal');
        if (kv) kv.textContent = curK + (curK === 1 ? ' voter' : ' voters');
        slider.setAttribute('aria-valuetext', curK + (curK === 1 ? ' neighbor who votes, ' : ' neighbors who vote, ') + c0 + ' blue and ' + c1 + ' orange, ' + winner + ' wins');
-       canvas.setAttribute('aria-label', 'Boundary plot for 400 synthetic points. The query diamond sits at feature 1 ' + qx.toFixed(2) + ' and feature 2 ' + qy.toFixed(2) + ', with ' + curK + (curK === 1 ? ' voter, ' : ' voters, ') + c0 + ' blue and ' + c1 + ' orange, so ' + winner + ' wins. Drag the diamond, click a spot, or focus here and use the arrow keys to move the query.');
+       canvas.setAttribute('aria-label', 'Boundary plot for synthetic points in four clusters. The query diamond votes with ' + curK + (curK === 1 ? ' voter, ' : ' voters, ') + c0 + ' blue and ' + c1 + ' orange, so ' + winner + ' wins. Drag the diamond, click a spot, or focus here and use the arrow keys to move the query.');
        reserveKStats();
      }
 

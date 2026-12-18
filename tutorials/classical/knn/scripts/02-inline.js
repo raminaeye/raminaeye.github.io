@@ -70,7 +70,7 @@
        'Step 4. Widen to 15 voters'
      ];
      var descs = [
-       'The query diamond sits at the origin among 11 blue and 15 orange points. Press Next or a numbered dot to step.',
+       'The query diamond sits at the origin among blue and orange points. Press Next or a numbered dot to step.',
        'Lines join the query to its 5 nearest points inside the dashed circle, 4 blue and 1 orange.',
        'Each of the 5 voters counts once, and the most common label among them wins.',
        'The data never moved. Widening the circle to 15 voters, 6 blue and 9 orange, changes who gets a say.'
@@ -239,7 +239,7 @@
 
      function tallyHtml() {
        var k = beatK[beat];
-       if (k === 0) return 'query placed among 26 points, no vote yet';
+       if (k === 0) return 'query placed among the training points, no vote yet';
        var nb = nearest(k);
        var b = countBlue(nb), o = k - b, w = winner(b, k);
        if (beat === 1) return k + ' voters inside the circle, ' + b + ' blue and ' + o + ' orange';

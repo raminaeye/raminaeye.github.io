@@ -170,10 +170,10 @@ class TestAuditPageGates(unittest.TestCase):
             self.assertFalse(any("DIAG-12" in m for m in errs_ok + warns_ok), errs_ok + warns_ok)
 
     def test_diag12_agents_fixed_pages_have_zero_arrow_errors(self):
-        for slug in ("agents-intro", "react", "mrkl"):
-            errs, _ = audit_page(REPO_ROOT, f"{slug}.html")
-            diag12 = [e for e in errs if e.startswith("DIAG-12")]
-            self.assertEqual(diag12, [], f"{slug} still has DIAG-12 errors: {diag12}")
+        for slug in ("agents-intro", "react", "mrkl", "grpo"):
+            errs, warns = audit_page(REPO_ROOT, f"{slug}.html")
+            diag12 = [e for e in errs + warns if e.startswith("DIAG-12")]
+            self.assertEqual(diag12, [], f"{slug} still has DIAG-12 issues: {diag12}")
 
 
 class TestAuditTranscriptGates(unittest.TestCase):

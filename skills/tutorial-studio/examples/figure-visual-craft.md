@@ -1,6 +1,6 @@
 # Figure Visual-Craft Guide (`figure-visual-craft.md`)
 
-How to turn flat, cramped textbook SVGs into clean, Distill.pub-grade diagrams **without changing the story, colors, numbers, or audio markers**. Gold-standard reference: `tutorials/rl/rl-policy-gradients/figures/*.svg`.
+How to turn flat, cramped textbook SVGs into clean, Distill.pub-grade diagrams **without changing the story, colors, numbers, or audio markers**. Gold-standard references: `tutorials/rl/rl-policy-gradients/figures/*.svg` and `tutorials/rl/grpo/figures/*.svg`.
 
 ---
 
@@ -20,7 +20,8 @@ When upgrading an existing figure on a page with audio:
 ---
 
 ## 2. Canonical Canvas, Surfaces & Typography
-- **Canvas size:** `viewBox="0 0 640 H"` with `style="max-width:640px;width:100%;height:auto;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif"`. Never use cramped `340px` canvases or put text within `20px` of the edge.
+- **Canvas size:** `viewBox="0 0 640 H"` with `style="max-width:640px;width:100%;height:auto;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif"`. Never use cramped `340px` canvases, wasted right-hand whitespace (`x=300..440` blank), or text within `20px` of the edge.
+- **Avoid legacy `stat-svg` mobile font blowups:** Drop legacy `stat-svg` / `.ntitle` / `.nsub` classes on upgraded figures (older `page.css` `@media (max-width: 600px)` rules blow `.ntitle` up to `22px`, overflowing cards). Use self-contained `class="mtd-svg"` with explicit `font-size` attributes (`12`–`15.5`).
 - **Outer card plate:**
   ```xml
   <rect x="1" y="1" width="638" height="H-2" rx="14" fill="#fbfcfd" stroke="#e2e8f0" stroke-width="1.2"/>
@@ -77,6 +78,10 @@ When upgrading an existing figure on a page with audio:
 4. **Use pill callouts instead of floating bare text:** Wrap dense annotations (`move: The`, `Paris (2×)`, `δ is negative`) in rounded tinted pills (`rx="10"–"12"`) with short dashed leader lines when needed.
 5. **No text-only boxes (`DIAG-9`):** Removing text must leave real visual geometry (bars, curves, arrows, tracks, number lines). If it's just text in boxes, cut the figure and write prose instead.
 6. **Iterate visually on the live web (3 passes):** Never ship after a single code-only pass. Inspect rendered screenshots at both desktop (`1280px`) and phone (`390px`) widths, checking: (a) all `<marker>` arrowheads & area fills actually render, (b) zero leader lines or vertical reference lines slicing through text, (c) zero curve-over-pill or label-over-footer collisions, (d) physical contact alignment (wheels resting on rails, not sinking through), and (e) crisp 2px separation when a curve runs along an axis (`y = 0`).
+7. **Reusable publication patterns (GRPO & Policy Gradients):**
+   - **2D function/threshold plots:** Span the full `640px` card width (`x=76..600` plot panel), tint semantic quadrants/zones (positive emerald vs negative amber, clipped zone right of `clip edge`, translucent gradient area washes under growth curves), show dashed unclipped continuations where helpful, and place white-haloed dots at key anchors/kinks.
+   - **Side-by-side architecture comparison (e.g. PPO vs GRPO):** Wrap each architecture in its own white lane card with a top-left pill badge; mark removed components with a dashed amber card, translucent cross (`opacity="0.55"`), and a `"removed in ..."` pill so the title stays readable.
+   - **Multi-step vertical pipelines (e.g. `grpoWalkSvg`):** Use numbered circular step badges (`1`–`N`), semantic stage color coding (blue=sample, emerald=score/advantage, purple=ratio, amber=clip/KL, slate=loop), and compact right-aligned micro-icons while preserving 100% of JS-animated `<g id="...">` IDs.
 
 ---
 

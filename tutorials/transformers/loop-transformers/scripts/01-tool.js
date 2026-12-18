@@ -28,6 +28,7 @@ function render(){
  $("loop-tool-takeaway").hidden=true;
  Array.prototype.forEach.call(document.querySelectorAll(".tool-eq span"),function(s){s.classList.remove("on");});
  $("loop-tool-steptext").textContent="Pick a prediction first. Then step through the pass.";
+ document.querySelector("#loop-tool-demo .tool-q").textContent="What does the block look for next?";
  $("loop-tool-seen").classList.toggle("sel",mode==="seen");
  $("loop-tool-unseen").classList.toggle("sel",mode==="unseen");
  $("loop-tool-seen").setAttribute("aria-pressed",mode==="seen"?"true":"false");
@@ -35,6 +36,7 @@ function render(){
 }
 function pick(i){
  if(picked)return;picked=true;var e=EX[mode];
+ document.querySelector("#loop-tool-demo .tool-q").textContent="Prediction";
  Array.prototype.forEach.call(document.querySelectorAll("#loop-tool-choices button"),function(b,j){
   if(j===e.right){b.classList.add("right");b.setAttribute("aria-label",e.choices[j]+", correct");}
   else if(j===i){b.classList.add("wrong");b.setAttribute("aria-label",e.choices[j]+", your pick, wrong");}

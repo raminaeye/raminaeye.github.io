@@ -4,17 +4,17 @@ var EX={
  seen:{toks:["B","manager","A","A","office","Paris","office of B manager?"],answer:"Paris",manager:"A",
   state:"<strong>manager is A</strong>, office still missing",
   choices:["manager of B again","office of A","office of B"],right:1,
-  steps:[["loop-tool-tAttn","Gather. The query now asks for the office of A, so attention pulls from A office Paris.",[3,4,5]],
-         ["loop-tool-tH","Residual add. The gathered office joins the state without erasing manager is A.",[3,4,5]],
-         ["loop-tool-tFfn","Transform. The feed-forward writes the answer feature, office is Paris.",[5]],
-         ["loop-tool-tA","Residual add. The next state now holds manager is A and office is Paris.",[5]]]},
+  steps:[["toolEq-attn","Gather. The query now asks for the office of A, so attention pulls from A office Paris.",[3,4,5]],
+         ["toolEq-state","Residual add. The gathered office joins the state without erasing manager is A.",[3,4,5]],
+         ["toolEq-ffn","Transform. The feed-forward writes the answer feature, office is Paris.",[5]],
+         ["toolEq-mid","Residual add. The next state now holds manager is A and office is Paris.",[5]]]},
  unseen:{toks:["D","manager","C","C","office","Rome","office of D manager?"],answer:"Rome",manager:"C",
   state:"<strong>manager is C</strong>, office still missing",
   choices:["manager of D again","office of C","office of D"],right:1,
-  steps:[["loop-tool-tAttn","Gather. The query now asks for the office of C, so attention pulls from C office Rome.",[3,4,5]],
-         ["loop-tool-tH","Residual add. The gathered office joins the state without erasing manager is C.",[3,4,5]],
-         ["loop-tool-tFfn","Transform. The feed-forward writes the answer feature, office is Rome.",[5]],
-         ["loop-tool-tA","Residual add. The next state now holds manager is C and office is Rome.",[5]]]}};
+  steps:[["toolEq-attn","Gather. The query now asks for the office of C, so attention pulls from C office Rome.",[3,4,5]],
+         ["toolEq-state","Residual add. The gathered office joins the state without erasing manager is C.",[3,4,5]],
+         ["toolEq-ffn","Transform. The feed-forward writes the answer feature, office is Rome.",[5]],
+         ["toolEq-mid","Residual add. The next state now holds manager is C and office is Rome.",[5]]]}};
 var mode="unseen",step=0,picked=false;
 function $(id){return document.getElementById(id);}
 function render(){
@@ -26,7 +26,7 @@ function render(){
  step=0;picked=false;$("loop-tool-step").disabled=true;$("loop-tool-step").textContent="Pick first";
  $("loop-tool-statelab").textContent="Workspace state entering pass 2";
  $("loop-tool-takeaway").hidden=true;
- Array.prototype.forEach.call(document.querySelectorAll(".tool-eq span"),function(s){s.classList.remove("on");});
+ Array.prototype.forEach.call(document.querySelectorAll(".tool-eq [data-k]"),function(s){s.classList.remove("on");});
  $("loop-tool-steptext").textContent="Pick a prediction first. Then step through the pass.";
  document.querySelector("#loop-tool-demo .tool-q").textContent="What does the block look for next?";
  $("loop-tool-seen").classList.toggle("sel",mode==="seen");
@@ -36,7 +36,7 @@ function render(){
 }
 function pick(i){
  if(picked)return;picked=true;var e=EX[mode];
- document.querySelector("#loop-tool-demo .tool-q").textContent="Prediction";
+ document.querySelector("#loop-tool-demo .tool-q").textContent="Your prediction, kept below";
  Array.prototype.forEach.call(document.querySelectorAll("#loop-tool-choices button"),function(b,j){
   if(j===e.right){b.classList.add("right");b.setAttribute("aria-label",e.choices[j]+", correct");}
   else if(j===i){b.classList.add("wrong");b.setAttribute("aria-label",e.choices[j]+", your pick, wrong");}
@@ -44,12 +44,13 @@ function pick(i){
  $("loop-tool-steptext").textContent=i===e.right?"Right. Now watch the same block do that job, one step at a time."
   :"Not quite. The state already holds the manager, so the query moves on. Step through and see.";
  $("loop-tool-step").disabled=false;$("loop-tool-step").textContent="Step";
- $("loop-tool-choices").innerHTML='<div class="tool-picked">Prediction: '+e.choices[e.right]+'</div>';
+ Array.prototype.forEach.call(document.querySelectorAll("#loop-tool-choices button"),function(b,j){
+  if(j!==i&&j!==e.right)b.style.display="none";});
 }
 function advance(){
  var e=EX[mode];if(step>=e.steps.length)return;
  var term=e.steps[step][0],text=e.steps[step][1],hot=e.steps[step][2];
- Array.prototype.forEach.call(document.querySelectorAll(".tool-eq span"),function(s){s.classList.toggle("on",s.id===term);});
+ Array.prototype.forEach.call(document.querySelectorAll(".tool-eq [data-k]"),function(s){s.classList.toggle("on",s.getAttribute("data-k")===term);});
  Array.prototype.forEach.call(document.querySelectorAll(".tool-tok"),function(t){t.classList.toggle("hot",hot.indexOf(+t.getAttribute("data-i"))>=0);});
  $("loop-tool-steptext").textContent=text;step++;
  if(step===1){$("loop-tool-state").innerHTML="<strong>manager is "+e.manager+"</strong>, office gathering";$("loop-tool-statelab").textContent="Workspace state during pass 2";}

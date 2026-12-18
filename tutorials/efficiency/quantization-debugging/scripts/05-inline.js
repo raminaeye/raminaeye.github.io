@@ -46,7 +46,7 @@ function qdText(r,ki,keep){
   if(f>=0){name=N[f];tail=' falls first, '+Math.round(r.sqnr[f-1]-r.sqnr[f])+' dB below '+N[f-1];}
   else{tail='No layer falls 6 dB or more';}
   var fl=keep<0?'nothing in float':(keep===2?'conv3 in float, grid not used':N[keep]+' in float');
-  var fall=(f>=0?(', '+name+' falls first, '+Math.round(r.sqnr[f-1]-r.sqnr[f])+' dB below '+N[f-1]):', no layer falls 6 dB or more');
+  var fall=(f>=0?(', '+name+' falls first, by at least 6 dB below '+N[f-1]):', no layer falls 6 dB or more');
   var rangeText=(k===1?'at its data':kt+' times its data');
   return {label:'conv3 observer range, ', rangeText:rangeText,
           valuetext:'conv3 observer range, '+rangeText+fall,

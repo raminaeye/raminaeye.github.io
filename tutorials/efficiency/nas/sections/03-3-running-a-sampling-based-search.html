@@ -84,25 +84,42 @@ print(sum(p.numel() for p in net.parameters()))
 </div>
 </div>
 <p>Aging evolution is the AmoebaNet search. Members keep their scores, so each child trains once. Each cycle samples <var>\(S\)</var> members, mutates the best of them and drops the oldest member of the population of <var>\(P\)</var>.</p>
-<pre aria-label="Code listing, aging evolution over architecture choices. Scroll sideways with the arrow keys, Home and End" class="cs" data-cs="1-8,10-17,19-33,35-40" role="region" tabindex="0"><code class="language-python">import random, collections
+<p><strong>Toy operation values and a toy score.</strong></p>
+<pre class="cs" data-cs="1-8"><code class="language-python">import random, collections
 
 OPS = ["conv3", "conv5", "sep3", "pool", "skip"]
 VALUE = {"conv3": 0.71, "conv5": 0.74, "sep3": 0.73,
          "pool": 0.60, "skip": 0.65}
 
 def toy_score(arch):
-    return sum(VALUE[op] for op in arch) / len(arch)
-
-def aging_evolution(score, n_layers, population,
+    return sum(VALUE[op] for op in arch) / len(arch)</code></pre>
+<div class="code-drop">
+<button type="button" class="code-drop-head" aria-expanded="false">Code notes</button>
+<div class="code-drop-body">
+<ol class="cs-notes">
+<li><span class="cs-n">1</span>The imports bring in <code>random</code> for the draws and <code>collections</code> for the population queue. The five ops carry stored toy values, and the score of an architecture is the average of its op values.</li>
+</ol>
+</div>
+</div>
+<p><strong>Mutate one layer.</strong></p>
+<pre class="cs" data-cs="1-8"><code class="language-python">def aging_evolution(score, n_layers, population,
                     sample_size, budget):
     def mutate(arch):
         child = list(arch)
         i = random.randrange(n_layers)
         others = [op for op in OPS if op != arch[i]]
         child[i] = random.choice(others)
-        return child
-
-    # each member is (arch, acc), trained once and kept
+        return child</code></pre>
+<div class="code-drop">
+<button type="button" class="code-drop-head" aria-expanded="false">Code notes</button>
+<div class="code-drop-body">
+<ol class="cs-notes">
+<li><span class="cs-n">1</span><code>mutate</code> changes one layer to a different op. A larger sample size <var>\(S\)</var> picks parents more greedily, and a sample size of one is random search.</li>
+</ol>
+</div>
+</div>
+<p><strong>Fill the population, then age it.</strong></p>
+<pre class="cs" data-cs="1-15"><code class="language-python">    # each member is (arch, acc), trained once and kept
     pop = collections.deque()
     history = []
     while len(pop) &lt; population:
@@ -116,20 +133,30 @@ def aging_evolution(score, n_layers, population,
         pop.append((child, score(child)))
         history.append(pop[-1])
         pop.popleft()  # drop the oldest
-    return max(history, key=lambda m: m[1])
-
-random.seed(11)
+    return max(history, key=lambda m: m[1])</code></pre>
+<div class="code-drop">
+<button type="button" class="code-drop-head" aria-expanded="false">Code notes</button>
+<div class="code-drop-body">
+<ol class="cs-notes">
+<li><span class="cs-n">1</span>The population fills with random architectures, each scored once. Each cycle then mutates the best of the sampled members, scores the child and drops the oldest member, so <code>score</code> runs once per child. A larger population <var>\(P\)</var> remembers more but adapts more slowly.</li>
+</ol>
+</div>
+</div>
+<p><strong>Run the toy search.</strong></p>
+<pre class="cs" data-cs="1-6"><code class="language-python">random.seed(11)
 best_arch, best_acc = aging_evolution(
     toy_score, n_layers=4, population=12,
     sample_size=4, budget=40)
 print(best_arch, round(best_acc, 3))
 # prints: ['conv5', 'conv5', 'conv5', 'conv5'] 0.74</code></pre>
-<div class="code-drop"><button type="button" class="code-drop-head" aria-expanded="false">Code notes</button><div class="code-drop-body"><p>The toy score here is a stored value per op, averaged over the layers, standing in for training a child. Watch the printed line for the architecture the search returns after forty scored children.</p><ol class="cs-notes">
-<li><span class="cs-n">1</span>The imports bring in <code>random</code> for the draws and <code>collections</code> for the population queue. The five ops carry stored toy values, and the score of an architecture is the average of its op values.</li>
-<li><span class="cs-n">2</span><code>mutate</code> changes one layer to a different op. A larger sample size <var>\(S\)</var> picks parents more greedily, and a sample size of one is random search.</li>
-<li><span class="cs-n">3</span>The population fills with random architectures, each scored once. Each cycle then mutates the best of the sampled members, scores the child and drops the oldest member, so <code>score</code> runs once per child. A larger population <var>\(P\)</var> remembers more but adapts more slowly.</li>
-<li><span class="cs-n">4</span>The toy call uses four layers, a population of 12, a sample size of 4 and a budget of 40 scored children, and prints four conv5 ops at 0.74, the highest stored op value in every layer.</li>
-</ol></div></div>
+<div class="code-drop">
+<button type="button" class="code-drop-head" aria-expanded="false">Code notes</button>
+<div class="code-drop-body">
+<ol class="cs-notes">
+<li><span class="cs-n">1</span>The toy call uses four layers, a population of 12, a sample size of 4 and a budget of 40 scored children, and prints four conv5 ops at 0.74, the highest stored op value in every layer.</li>
+</ol>
+</div>
+</div>
 <p>The <a href="https://nni.readthedocs.io/en/v2.8/reference/nas/strategy.html">NNI</a> toolkit (Neural Network Intelligence, a ready-made library for running architecture searches) provides RegularizedEvolution, which defaults to a population of 100 and a sample size of 25, far larger than the toy call. Repeat architectures are retrained on purpose, so only those that retrain well survive.</p>
 <p>The per-child budget sets the bill. The first NAS trained every child for many epochs. MnasNet trained each sampled model briefly on ImageNet, with a reward that also charged for latency, the time one prediction takes on the target hardware.</p>
 <p>Implementations include MnasNet's code (<a href="https://github.com/tensorflow/tpu/tree/master/models/official/mnasnet">tensorflow/tpu</a>) and NNI's ready-made random, evolution and RL (PolicyBasedRL) strategies.</p>

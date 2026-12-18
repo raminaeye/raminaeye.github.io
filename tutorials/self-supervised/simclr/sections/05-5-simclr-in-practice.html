@@ -1,6 +1,7 @@
 <h2 id="in-practice"><span class="secnum">5</span> SimCLR in practice</h2>
 <p class="code-lead">This snippet runs one SimCLR training step with SGD, stochastic gradient descent.</p>
-<pre class="cs" data-cs="7-21,22-26,27-35,36-38"><code class="language-python">def run(n, d, tau, lr):
+<p><strong>Imports, the encoder and the projection head.</strong></p>
+<pre class="cs" data-cs="1-5,7-10,11-14"><code class="language-python">def run(n, d, tau, lr):
     import torch
     import torch.nn as nn
     from torch.nn import (
@@ -13,8 +14,14 @@
     g = nn.Sequential(
         nn.Linear(32, 32),
         nn.ReLU(),
-        nn.Linear(32, d))
-    params = list(
+        nn.Linear(32, d))</code></pre>
+<div class="code-drop"><button type="button" class="code-drop-head" aria-expanded="false">Code notes</button><div class="code-drop-body"><p>It imports PyTorch as <code>torch</code>, its neural network layers as <code>nn</code> and its functional helpers as <code>F</code>, the names the code then uses. Both views pass through the encoder <var>\(f\)</var> and then the head <var>\(g\)</var>, and the loss reads only <var>\(z\)</var>. <var>\(D\)</var> is the size of each embedding, the number of values <span style="white-space:nowrap">in one <var>\(z\)</var>.</span></p><ol class="cs-notes">
+<li><span class="cs-n">1</span>The whole step is one function of the batch size, the embedding size, the temperature and the step size. The imports sit inside it: torch, its layers as nn, and its functional helpers as F.</li>
+<li><span class="cs-n">2</span>Encoder <var>\(f\)</var> flattens each view, maps it to 32 numbers and applies ReLU, the rectifier that keeps positive values and zeroes negative ones.</li>
+<li><span class="cs-n">3</span>Head <var>\(g\)</var> maps those 32 numbers through a second 32 wide layer to the embedding size <code>d</code>, the size of <var>\(z\)</var> that the loss reads.</li>
+</ol></div></div>
+<p><strong>One optimizer, then both views through.</strong></p>
+<pre class="cs" data-cs="1-7,8-12"><code class="language-python">    params = list(
         f.parameters())
     params += list(
         g.parameters())
@@ -25,8 +32,13 @@
     x2 = torch.rand(n,3,4,4)
     both = torch.cat([x1, x2])
     z = F.normalize(
-        g(f(both)), dim=1)
-    s = z @ z.T / tau
+        g(f(both)), dim=1)</code></pre>
+<div class="code-drop"><button type="button" class="code-drop-head" aria-expanded="false">Code notes</button><div class="code-drop-body"><ol class="cs-notes">
+<li><span class="cs-n">1</span>One optimizer for the encoder and the head together, gathering both parameter lists. SimCLR trains with LARS, layer-wise adaptive rate scaling, which sets a separate step size for each layer from the size of that layer’s weights (You et al., 2017); the snippet uses SGD, stochastic gradient descent, which PyTorch provides directly. Its momentum of 0.9 keeps most of the previous step direction: raise it toward 1 and the steps smooth out but turn more slowly, lower it and each step follows the current gradient more and shakes more.</li>
+<li><span class="cs-n">2</span>The two random tensors stand in for edited views, so they are not a real positive pair. Stacked together, both views pass through <var>\(f\)</var> then <var>\(g\)</var>, and normalize makes each row of <var>\(z\)</var> unit length, one row per view.</li>
+</ol></div></div>
+<p><strong>NT-Xent scores, the loss and one step.</strong></p>
+<pre class="cs" data-cs="1-5,6-9,10-13"><code class="language-python">    s = z @ z.T / tau
     eye = torch.eye(2 * n)
     s = s.masked_fill(
         eye.bool(),
@@ -38,18 +50,20 @@
     opt.zero_grad()
     loss.backward()
     opt.step()
-    return z, t
-
-z, t = run(4, 8, 0.1, 0.01)
+    return z, t</code></pre>
+<div class="code-drop"><button type="button" class="code-drop-head" aria-expanded="false">Code notes</button><div class="code-drop-body"><ol class="cs-notes">
+<li><span class="cs-n">1</span>Every pair of the <var>\(2N\)</var> views is scored by a dot product divided by the temperature. The diagonal, each view scored against itself, is masked to minus infinity so it can never be picked.</li>
+<li><span class="cs-n">2</span>The positive index <var>\(t\)</var> names the other view of the same image: rolling the row numbers by the batch size pairs each first view with its second view and back. Cross entropy turns the scores into shares and punishes a small positive share. This is the NT-Xent loss.</li>
+<li><span class="cs-n">3</span>One gradient step on <var>\(f\)</var> and <var>\(g\)</var> together, pulling positives closer and pushing negatives apart, then the embeddings and the positive index are returned for the printed check.</li>
+</ol></div></div>
+<p><strong>The printed check.</strong></p>
+<pre class="cs" data-cs="1-3"><code class="language-python">z, t = run(4, 8, 0.1, 0.01)
 print(z.shape)
 print(t.tolist())
 # torch.Size([8, 8])
 # [4, 5, 6, 7, 0, 1, 2, 3]</code></pre>
-<div class="code-drop"><button type="button" class="code-drop-head" aria-expanded="false">Code notes</button><div class="code-drop-body"><p>It imports PyTorch as <code>torch</code>, its neural network layers as <code>nn</code> and its functional helpers as <code>F</code>, the names the code then uses. Both views pass through the encoder <var>\(f\)</var> and then the head <var>\(g\)</var>, and the loss reads only <var>\(z\)</var>. <var>\(D\)</var> is the size of each embedding, the number of values <span style="white-space:nowrap">in one <var>\(z\)</var>.</span></p><ol class="cs-notes">
-<li><span class="cs-n">1</span>Encoder <var>\(f\)</var>, head <var>\(g\)</var> and one optimizer for both. SimCLR trains with LARS, layer-wise adaptive rate scaling, which sets a separate step size for each layer from the size of that layer’s weights (You et al., 2017); the snippet uses SGD, which PyTorch provides directly. Its momentum of 0.9 keeps most of the previous step direction: raise it toward 1 and the steps smooth out but turn more slowly, lower it and each step follows the current gradient more and shakes more.</li>
-<li><span class="cs-n">2</span>Both views through <var>\(f\)</var> then <var>\(g\)</var>, giving unit-length <var>\(z\)</var> with one row per view. The two random tensors stand in for edited views, so they are not a real positive pair.</li>
-<li><span class="cs-n">3</span>NT-Xent on all <var>\(2N\)</var> views: every pair is scored, each view’s own score is masked out, the positive index <var>\(t\)</var> names the other view of the same image, and cross entropy turns the scores into shares and punishes a small positive share. The printed <var>\(t\)</var> shows each row pointing at its pair.</li>
-<li><span class="cs-n">4</span>One gradient step on <var>\(f\)</var> and <var>\(g\)</var> together, pulling positives closer and pushing negatives apart.</li>
+<div class="code-drop"><button type="button" class="code-drop-head" aria-expanded="false">Code notes</button><div class="code-drop-body"><ol class="cs-notes">
+<li><span class="cs-n">1</span>The call runs a batch of 4 images with embedding size 8, temperature 0.1 and step size 0.01. The prints show 8 embedding rows of 8 values, and <var>\(t\)</var> pointing each row at its pair, matching the comments.</li>
 </ol></div></div>
 <p>One trap to avoid: BatchNorm, which normalizes each feature with its batch’s mean and variance (Ioffe and Szegedy, 2015), must pool those statistics across all devices. With per-device statistics, a positive pair on one device can leak its match through the shared statistics and the task gets easier than it should; pooling across devices, called Global BN, global batch normalization, in the SimCLR recipe, closes that leak (Chen et al., 2020).</p>
 <p>The temperature <var>\(\tau\)</var> divides every score. In the SimCLR temperature ablation, where each view was scored against a pool of 4,096 candidates, <var>\(\tau = 0.1\)</var> reached 64.4% probe accuracy against 60.7% at <var>\(\tau = 0.5\)</var> (Chen et al., 2020). That 4,096 counts candidates in the ablation pool, not images in the default batch: the default recipe below batches 4,096 images, which makes 8,192 views. Raise <var>\(\tau\)</var> and the shares flatten, so very high, every negative is pushed about equally. Lower <var>\(\tau\)</var> and the push gathers on the closest negatives, so near 0, only the single closest negative matters.</p>

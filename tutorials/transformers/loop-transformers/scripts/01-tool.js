@@ -23,7 +23,7 @@ function render(){
  $("loop-tool-state").innerHTML=e.state;
  $("loop-tool-choices").innerHTML=e.choices.map(function(c,i){return '<button type="button" aria-pressed="false" data-c="'+i+'">'+c+"</button>";}).join("");
  Array.prototype.forEach.call(document.querySelectorAll("#loop-tool-choices button"),function(b){b.onclick=function(){pick(+b.getAttribute("data-c"));};});
- step=0;picked=false;$("loop-tool-step").disabled=true;$("loop-tool-step").textContent="Step";
+ step=0;picked=false;$("loop-tool-step").disabled=true;$("loop-tool-step").textContent="Pick first";
  $("loop-tool-statelab").textContent="Workspace state entering pass 2";
  $("loop-tool-takeaway").hidden=true;
  Array.prototype.forEach.call(document.querySelectorAll(".tool-eq span"),function(s){s.classList.remove("on");});
@@ -41,7 +41,8 @@ function pick(i){
   b.setAttribute("aria-pressed",j===i?"true":"false");b.disabled=true;});
  $("loop-tool-steptext").textContent=i===e.right?"Right. Now watch the same block do that job, one step at a time."
   :"Not quite. The state already holds the manager, so the query moves on. Step through and see.";
- $("loop-tool-step").disabled=false;
+ $("loop-tool-step").disabled=false;$("loop-tool-step").textContent="Step";
+ $("loop-tool-choices").innerHTML='<div class="tool-picked">Prediction: '+e.choices[e.right]+'</div>';
 }
 function advance(){
  var e=EX[mode];if(step>=e.steps.length)return;

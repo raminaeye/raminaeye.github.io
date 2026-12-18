@@ -24,6 +24,7 @@ function render(){
  $("loop-tool-choices").innerHTML=e.choices.map(function(c,i){return '<button type="button" aria-pressed="false" data-c="'+i+'">'+c+"</button>";}).join("");
  Array.prototype.forEach.call(document.querySelectorAll("#loop-tool-choices button"),function(b){b.onclick=function(){pick(+b.getAttribute("data-c"));};});
  step=0;picked=false;$("loop-tool-step").disabled=true;$("loop-tool-step").textContent="Step";
+ $("loop-tool-statelab").textContent="Workspace state entering pass 2";
  $("loop-tool-takeaway").hidden=true;
  Array.prototype.forEach.call(document.querySelectorAll(".tool-eq span"),function(s){s.classList.remove("on");});
  $("loop-tool-steptext").textContent="Pick a prediction first. Then step through the pass.";
@@ -48,8 +49,8 @@ function advance(){
  Array.prototype.forEach.call(document.querySelectorAll(".tool-eq span"),function(s){s.classList.toggle("on",s.id===term);});
  Array.prototype.forEach.call(document.querySelectorAll(".tool-tok"),function(t){t.classList.toggle("hot",hot.indexOf(+t.getAttribute("data-i"))>=0);});
  $("loop-tool-steptext").textContent=text;step++;
- if(step===1)$("loop-tool-state").innerHTML="<strong>manager is "+e.manager+"</strong>, office gathering";
- if(step>=3)$("loop-tool-state").innerHTML="<strong>manager is "+e.manager+", office is "+e.answer+"</strong>";
+ if(step===1){$("loop-tool-state").innerHTML="<strong>manager is "+e.manager+"</strong>, office gathering";$("loop-tool-statelab").textContent="Workspace state during pass 2";}
+ if(step>=3){$("loop-tool-state").innerHTML="<strong>manager is "+e.manager+", office is "+e.answer+"</strong>";$("loop-tool-statelab").textContent="Workspace state after pass 2";}
  if(step>=e.steps.length){$("loop-tool-step").disabled=true;$("loop-tool-step").textContent="Done";$("loop-tool-takeaway").hidden=false;}
 }
 $("loop-tool-step").onclick=advance;

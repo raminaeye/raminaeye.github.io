@@ -133,12 +133,33 @@ def audit_page(repo: str, html_name: str):
             f"Fix: run autofix_page.py {html_name[:-5]} --apply (writes \\lt / \\gt)."
         )
 
-    # STRAY-1: bogus closing tags (e.g. </t>) left behind when an HTML parser mangled math
+    # STRAY-1: bogus closing tags (e.g. </t>) or duplicate </body>/</html> left behind
     stray = stray_close_tags(raw)
     if stray:
         errors.append(
-            f"STRAY-1 {html_name}: {len(stray)} bogus closing tag(s) {sorted(set(stray))[:5]}. "
-            f"Fix: run autofix_page.py {html_name[:-5]} --apply, then re-read the equation text around them."
+            f"STRAY-1 {html_name}: {len(stray)} bogus/duplicate closing tag(s) {sorted(set(stray))[:5]}. "
+            f"Fix: remove stray closing tag(s) in modular sections and rebuild."
+        )
+
+    # DROP-OWNER-1: page-local dropdown toggle scripts or legacy dual-owner CSS (.fig-drop.eq-open, .adc-drop.adc-open, .lti-drop.lti-open)
+    dual_owner_hits = []
+    for st in soup.find_all("style"):
+        css_txt = st.get_text()
+        if re.search(r"\.(?:fig-drop\.eq-open|adc-drop\.adc-open|lti-drop\.lti-open)\b", css_txt):
+            dual_owner_hits.append("legacy CSS (.fig-drop.eq-open / .adc-open / .lti-open)")
+            break
+    for sc in soup.find_all("script"):
+        if sc.get("src"):
+            continue
+        js_txt = sc.get_text()
+        if re.search(r"\.(?:eq-drop-head|fig-drop-head|adc-drop-head|lti-drop-head|code-drop-head)\b", js_txt) and \
+           re.search(r"classList\.(?:toggle|add|remove)\s*\(\s*['\"](?:eq-open|fig-open|code-open|adc-open|lti-open)['\"]", js_txt):
+            dual_owner_hits.append("page-local dropdown toggle script")
+            break
+    if dual_owner_hits:
+        errors.append(
+            f"DROP-OWNER-1 {html_name}: dual dropdown open-state owner ({'; '.join(dual_owner_hits)}). "
+            f"Remove page-local drop script/legacy open class; tutorial-nav.js owns all dropdown toggles."
         )
 
     # EQ-5: doubled \htmlClass{eqt}{\htmlClass{eqt}{...}} wrappers

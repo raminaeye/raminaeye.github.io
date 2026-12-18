@@ -421,7 +421,7 @@
      busts the cache; the registry is baked into the script. */
   try {
     var wts = document.createElement('script');
-    wts.src = href('walkthrough-player.js?v=20261217d');
+    wts.src = href('walkthrough-player.js?v=20261218a');
     wts.async = true;
     (document.head || document.documentElement).appendChild(wts);
   } catch (e) { /* nav keeps working */ }
@@ -464,21 +464,25 @@
     }
     document.addEventListener('click', function (e) {
       var info = findDropInfo(e.target);
-      capState = info ? { drop: info.drop, head: info.head, cls: info.cls, wasOpen: info.drop.classList.contains(info.cls) } : null;
+      if (!info) { capState = null; return; }
+      var isOpen = info.drop.classList.contains(info.cls) ||
+        (info.cls === 'fig-open' && (info.drop.classList.contains('eq-open') || info.drop.classList.contains('adc-open') || info.drop.classList.contains('lti-open')));
+      capState = { drop: info.drop, head: info.head, cls: info.cls, wasOpen: isOpen };
     }, true);
     document.addEventListener('click', function () {
       if (!capState) return;
       var st = capState;
       capState = null;
-      /* Wait one tick so any page-local click listener on document finishes first;
-         if it did not change the open class, toggle it here, then record settled reader state. */
+      /* Wait one tick so any page-local click listener on document finishes first,
+         then normalize to one canonical open class and record settled reader state. */
       setTimeout(function () {
-        if (st.drop.classList.contains(st.cls) === st.wasOpen) {
-          var nextOpen = !st.wasOpen;
-          st.drop.classList.toggle(st.cls, nextOpen);
-          st.head.setAttribute('aria-expanded', nextOpen ? 'true' : 'false');
+        var nextOpen = !st.wasOpen;
+        if (st.cls === 'fig-open') {
+          st.drop.classList.remove('eq-open', 'adc-open', 'lti-open');
         }
-        st.drop.setAttribute('data-wt-reader', st.drop.classList.contains(st.cls) ? 'open' : 'closed');
+        st.drop.classList.toggle(st.cls, nextOpen);
+        st.head.setAttribute('aria-expanded', nextOpen ? 'true' : 'false');
+        st.drop.setAttribute('data-wt-reader', nextOpen ? 'open' : 'closed');
       }, 0);
     }, false);
   })();
@@ -717,6 +721,18 @@
         return function (open) { if (open) { s.classList.remove('collapsed'); } else { s.classList.add('collapsed'); } };
       })(strip));
       tabLabel.parentNode.replaceChild(btn, tabLabel);
+    }
+    /* Accessible skip-to-content link in shared chrome for every page lacking one. */
+    if (!document.querySelector('a.skip-link, a[href="#main-content"], a[href="#main"]')) {
+      var mainTarget = document.querySelector('main, article, .container, h1');
+      if (mainTarget) {
+        if (!mainTarget.id) mainTarget.id = 'main-content';
+        var skip = document.createElement('a');
+        skip.className = 'skip-link';
+        skip.href = '#' + mainTarget.id;
+        skip.textContent = 'Skip to main content';
+        if (document.body) document.body.insertBefore(skip, document.body.firstChild);
+      }
     }
   }
 

@@ -71,6 +71,7 @@ def audit_transcript(script_path: str, repo_root: str = "", slug: str = ""):
     prev_clean = ""
     lily_turns = 0
     string_eref_count = 0
+    tr8_counts = {"underscore_char": 0, "underscore_word": 0, "bracket_key": 0}
 
     for idx, u in enumerate(units):
         spoken = u.get("spoken") or u.get("text") or ""
@@ -94,8 +95,15 @@ def audit_transcript(script_path: str, repo_root: str = "", slug: str = ""):
             errors.append(f"LY-2 unit {idx} ({speaker}): bare check-in ('{clean[:80]}') is banned across all speakers.")
         if JARGON_RE.search(clean):
             warnings.append(f"TR-JARGON unit {idx}: production/editorial phrasing ('{JARGON_RE.search(clean).group(0)}') in spoken text.")
-        if re.search(r"\b[a-zA-Z0-9]+_[a-zA-Z0-9_]+\b|\bunderscore\b|__[a-zA-Z0-9]+__", clean, re.I):
-            warnings.append(f"TR-8 unit {idx}: underscore/dunder identifier in spoken text; speak identifiers as plain words (never say 'underscore').")
+        if re.search(r"\b[a-zA-Z0-9]+_[a-zA-Z0-9_]+\b|__[a-zA-Z0-9]+__", clean):
+            tr8_counts["underscore_char"] += 1
+            warnings.append(f"TR-8a unit {idx}: raw underscore/dunder identifier in spoken text; speak identifiers as plain words.")
+        if re.search(r"\bunderscore\b", clean, re.I):
+            tr8_counts["underscore_word"] += 1
+            warnings.append(f"TR-8b unit {idx}: spoken word 'underscore' in narration; speak identifiers as plain words.")
+        if re.search(r"\[['\"][^'\"\]]+['\"]\]", clean):
+            tr8_counts["bracket_key"] += 1
+            warnings.append(f"TR-8c unit {idx}: bracket-quoted dictionary key in spoken text; speak the key name in plain words.")
 
         if max_fig:
             for fm in re.finditer(r"\bFigure\s+(\d+)\b", clean):
@@ -133,6 +141,11 @@ def audit_transcript(script_path: str, repo_root: str = "", slug: str = ""):
     if string_eref_count:
         warnings.append(f"TR-SCHEMA {string_eref_count} unit(s) use string 'element_ref' instead of canonical 'elementRef' dict.")
 
+    if any(tr8_counts.values()):
+        warnings.append(
+            f"TR-8-SUMMARY underscore_char={tr8_counts['underscore_char']}, "
+            f"underscore_word={tr8_counts['underscore_word']}, bracket_key={tr8_counts['bracket_key']}"
+        )
     return errors, warnings
 
 

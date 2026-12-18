@@ -51,10 +51,22 @@ def audio_readiness(repo: str, slug: str):
     body = soup.body or soup
     gaps = []
     demos = body.find_all(class_="demo")
-    if demos and "wtStep" not in raw:
-        gaps.append(f"READY-1 {slug}: {len(demos)} interactive .demo tool(s) but no wtStep(ordinal) hook")
-    figs_svg = [f for f in body.find_all("figure") if f.find("svg")]
     script_text = "\n".join(s.get_text() for s in soup.find_all("script"))
+    if demos:
+        missing_demos = []
+        for idx, d in enumerate(demos):
+            did = d.get("id") or ""
+            if "wtStep" not in script_text:
+                missing_demos.append(did or f"demo#{idx + 1}")
+            elif did and did not in script_text:
+                missing_demos.append(did)
+            elif not did:
+                missing_demos.append(f"demo#{idx + 1}(no-id)")
+        if missing_demos:
+            gaps.append(
+                f"READY-1 {slug}: {len(missing_demos)}/{len(demos)} interactive .demo tool(s) missing wtStep(ordinal) hook ({missing_demos[:4]})"
+            )
+    figs_svg = [f for f in body.find_all("figure") if f.find("svg")]
     unlabeled = []
     for f in figs_svg:
         svg = f.find("svg")
@@ -146,29 +158,17 @@ def main():
         if res.returncode != 0:
             hard_errors += 1
 
+    from check_markers import validate_sidecar_schema
     for slug in sorted(slugs):
         sc_path = os.path.join(repo, "podcasts", f"{slug}-walkthrough-sidecar.json")
         if os.path.isfile(sc_path):
-            import json as _json
-            try:
-                with open(sc_path, encoding="utf-8") as _sf:
-                    sc = _json.load(_sf)
-                sc_errs = []
-                if sc.get("formatVersion") != 1:
-                    sc_errs.append("formatVersion != 1")
-                if not sc.get("segments"):
-                    sc_errs.append("empty segments")
-                if not (isinstance(sc.get("paragraphs"), list) or isinstance(sc.get("paragraphManifest"), list)):
-                    sc_errs.append("missing paragraphs manifest")
-                if not (isinstance(sc.get("audioFingerprint"), str) and sc.get("audioFingerprint")):
-                    sc_errs.append("missing audioFingerprint")
-                if sc_errs:
-                    hard_errors += len(sc_errs)
-                    _emit("warning" if args.ci else "error",
-                          f"SIDECAR-1 {slug}: invalid sidecar ({', '.join(sc_errs)}). Run rebuild_paragraphs.py / sync_markers.py.")
-            except Exception as exc:
-                hard_errors += 1
-                _emit("warning" if args.ci else "error", f"SIDECAR-1 {slug}: unreadable sidecar ({exc})")
+            sc_errs, sc_warns = validate_sidecar_schema(sc_path, slug)
+            for w in sc_warns:
+                _emit("warning", w)
+            if sc_errs:
+                hard_errors += len(sc_errs)
+                for e in sc_errs:
+                    _emit("warning" if args.ci else "error", e)
 
     print(f"\npreflight summary: {len(slugs)} tutorial(s) checked, {hard_errors} blocking error(s)")
     sys.exit(0 if args.ci else (1 if hard_errors else 0))

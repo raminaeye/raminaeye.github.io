@@ -220,18 +220,17 @@
     'figure svg.mtd-svg:hover{box-shadow:0 6px 22px rgba(15,23,42,0.10)}' +
     'svg.mtd-svg g[id],svg.mtd-svg rect[id],svg.mtd-svg circle[id],svg.mtd-svg path[id],svg.mtd-svg line[id],svg.mtd-svg text[id],svg.mtd-svg polygon[id],svg.mtd-svg ellipse[id],svg.mtd-svg polyline[id]{transition:opacity .24s ease,filter .24s ease;cursor:pointer}' +
     'svg.mtd-svg g[id]:hover,svg.mtd-svg rect[id]:hover,svg.mtd-svg circle[id]:hover,svg.mtd-svg path[id]:hover,svg.mtd-svg text[id]:hover,svg.mtd-svg polygon[id]:hover,svg.mtd-svg ellipse[id]:hover{filter:drop-shadow(0 0 6px rgba(37,99,235,0.34))}' +
-    'svg.wt-svg-focus g[id]:not(.wt-part-active):not(.wt-part-topic):not(:has(.wt-part-active)):not(:has(.wt-part-topic)),' +
+    'svg.wt-svg-focus g[id]:not(.wt-part-active):not(.wt-part-topic):not(:has(.wt-part-active)):not(:has(.wt-part-topic)) :is(rect,circle,path,line,polygon,ellipse,polyline),' +
     'svg.wt-svg-focus rect[id]:not(.wt-part-active):not(.wt-part-topic),' +
     'svg.wt-svg-focus circle[id]:not(.wt-part-active):not(.wt-part-topic),' +
     'svg.wt-svg-focus path[id]:not(.wt-part-active):not(.wt-part-topic),' +
     'svg.wt-svg-focus line[id]:not(.wt-part-active):not(.wt-part-topic),' +
-    'svg.wt-svg-focus text[id]:not(.wt-part-active):not(.wt-part-topic),' +
     'svg.wt-svg-focus polygon[id]:not(.wt-part-active):not(.wt-part-topic),' +
     'svg.wt-svg-focus ellipse[id]:not(.wt-part-active):not(.wt-part-topic),' +
-    'svg.wt-svg-focus polyline[id]:not(.wt-part-active):not(.wt-part-topic){opacity:.62}' +
-    'svg.wt-svg-focus .wt-part-active,svg.wt-svg-focus .wt-part-active [id]{opacity:1!important}' +
+    'svg.wt-svg-focus polyline[id]:not(.wt-part-active):not(.wt-part-topic){opacity:.55}' +
+    'svg.wt-svg-focus .wt-part-active,svg.wt-svg-focus .wt-part-active *{opacity:1!important}' +
     'svg.wt-svg-focus .wt-part-active{filter:drop-shadow(0 0 8px rgba(37,99,235,0.52))!important}' +
-    'svg.wt-svg-focus .wt-part-topic,svg.wt-svg-focus .wt-part-topic [id]{opacity:1!important}' +
+    'svg.wt-svg-focus .wt-part-topic,svg.wt-svg-focus .wt-part-topic *{opacity:1!important}' +
     'svg.wt-svg-focus .wt-part-topic{filter:drop-shadow(0 0 9px rgba(220,38,38,0.52))!important}' +
     /* Reading highlight (Ramin, 2026-12-14): the words being read
        carry a translucent amber wash, from the current marker to
@@ -555,10 +554,21 @@
     if (typeof v !== 'number' || isNaN(v)) return;
     if (v < 0) v = 0;
     if (v > MUSIC_VOLUME_MAX) v = MUSIC_VOLUME_MAX;
+    if (v > 0) state.musicLastNonZeroVol = v;
     state.musicVolume = v;
     saveMusic();
     if (state.musicVol) state.musicVol.value = String(Math.round(v * 500));
     if (state.musicVolSheet) state.musicVolSheet.value = String(Math.round(v * 500));
+    var muteLabel = v > 0 ? 'Mute' : 'Unmute';
+    var mutePressed = v === 0 ? 'true' : 'false';
+    if (state.musicMuteBtn) {
+      state.musicMuteBtn.textContent = muteLabel;
+      state.musicMuteBtn.setAttribute('aria-pressed', mutePressed);
+    }
+    if (state.musicMuteBtnSheet) {
+      state.musicMuteBtnSheet.textContent = muteLabel;
+      state.musicMuteBtnSheet.setAttribute('aria-pressed', mutePressed);
+    }
     /* Moving the volume is an explicit music action: start the
        music so the new level is heard at once, narration or not.
        Volume 0 pauses the element, so raising the volume again
@@ -638,6 +648,23 @@
     });
     wrap.appendChild(vol);
     state.musicVol = vol;
+    var muteBtn = document.createElement('button');
+    muteBtn.type = 'button';
+    muteBtn.className = 'wt-music-mute';
+    muteBtn.style.cssText = 'margin-left:.35rem;padding:.15rem .5rem;font-size:.75rem;border:1px solid #1f618d;border-radius:6px;background:#fff;color:#1f618d;cursor:pointer;width:auto';
+    muteBtn.textContent = state.musicVolume > 0 ? 'Mute' : 'Unmute';
+    muteBtn.setAttribute('aria-label', 'Mute background music');
+    muteBtn.setAttribute('aria-pressed', state.musicVolume === 0 ? 'true' : 'false');
+    muteBtn.addEventListener('click', function () {
+      if (state.musicVolume > 0) {
+        state.musicLastNonZeroVol = state.musicVolume;
+        setMusicVolume(0);
+      } else {
+        setMusicVolume(state.musicLastNonZeroVol || 0.08);
+      }
+    });
+    wrap.appendChild(muteBtn);
+    state.musicMuteBtn = muteBtn;
     span.appendChild(wrap);
     if (wtSpan && wtSpan.parentNode === row && wtSpan.nextSibling) row.insertBefore(span, wtSpan.nextSibling);
     else if (wtSpan && wtSpan.parentNode === row) row.appendChild(span);
@@ -4164,7 +4191,7 @@
     for (var i = 0; i < open.length; i++) {
       if (!force && open[i].getAttribute('data-wt-reader') === 'open') continue;
       setEqDropOpen(open[i], false);
-      open[i].removeAttribute('data-wt-reader');
+      if (force) open[i].removeAttribute('data-wt-reader');
     }
   }
 
@@ -4195,9 +4222,6 @@
       }
       if (!drop) drop = cardEl.querySelector('.eq-drop');
     }
-    if (state.playerDrop && state.playerDrop !== drop) {
-      state.playerDrop.removeAttribute('data-wt-reader');
-    }
     closeAllEqDrops(false);
     state.playerDrop = drop;
     if (!drop) return;
@@ -4209,9 +4233,15 @@
      Same open/close + reader-state contract as .eq-drop. */
   function setFigDropOpen(drop, open) {
     if (!drop) return;
-    if (open) drop.classList.add('fig-open');
-    else drop.classList.remove('fig-open');
-    var head = drop.querySelector && drop.querySelector('.fig-drop-head');
+    if (open) {
+      drop.classList.add('fig-open');
+    } else {
+      drop.classList.remove('fig-open');
+      drop.classList.remove('eq-open');
+      drop.classList.remove('adc-open');
+      drop.classList.remove('lti-open');
+    }
+    var head = drop.querySelector && drop.querySelector('.fig-drop-head, .adc-drop-head, .lti-drop-head');
     if (head) head.setAttribute('aria-expanded', open ? 'true' : 'false');
   }
 
@@ -4414,11 +4444,11 @@
   }
 
   function closeAllFigDrops(force) {
-    var open = document.querySelectorAll('.fig-drop.fig-open');
+    var open = document.querySelectorAll('.fig-drop.fig-open, .adc-drop.fig-open, .lti-drop.fig-open');
     for (var i = 0; i < open.length; i++) {
       if (!force && open[i].getAttribute('data-wt-reader') === 'open') continue;
       setFigDropOpen(open[i], false);
-      open[i].removeAttribute('data-wt-reader');
+      if (force) open[i].removeAttribute('data-wt-reader');
     }
   }
 
@@ -4435,10 +4465,7 @@
     if (!container && seg && (seg.domId || seg.element)) {
       container = document.getElementById(seg.domId || seg.element);
     }
-    var drop = (container && container.querySelector) ? container.querySelector('.fig-drop') : null;
-    if (state.playerFigDrop && state.playerFigDrop !== drop) {
-      state.playerFigDrop.removeAttribute('data-wt-reader');
-    }
+    var drop = (container && container.querySelector) ? container.querySelector('.fig-drop, .adc-drop, .lti-drop') : null;
     closeAllFigDrops(false);
     state.playerFigDrop = drop;
     if (!drop) return;
@@ -4495,7 +4522,10 @@
     if (!isFigText) return null;
     var container = el.tagName === 'FIGURE' ? el : (el.closest('figure') || el.closest('.demo'));
     if (!container) return null;
-    var vis = container.querySelector('.demo') || container.querySelector('svg, img, canvas') || container;
+    var vis = container.querySelector('.demo') ||
+              container.querySelector('svg, img, canvas, table') ||
+              container.querySelector(':scope > :not(figcaption):not(.caption):not(.fig-drop):not(.adc-drop):not(.lti-drop)') ||
+              container;
     return unitForElement(vis, vis.classList && vis.classList.contains('demo') ? 'tool' : 'figure', seg ? seg.sectionIndex : unit.section, unit.ordinal);
   }
 
@@ -4585,7 +4615,7 @@
     for (var i = 0; i < open.length; i++) {
       if (!force && open[i].getAttribute('data-wt-reader') === 'open') continue;
       setCodeDropOpen(open[i], false);
-      open[i].removeAttribute('data-wt-reader');
+      if (force) open[i].removeAttribute('data-wt-reader');
     }
   }
 
@@ -4605,9 +4635,6 @@
         var pre = (unit.el.tagName && unit.el.tagName.toLowerCase() === 'pre') ? unit.el : (unit.el.closest ? unit.el.closest('pre') : null);
         if (pre) drop = dropForPre(pre);
       }
-    }
-    if (state.playerCodeDrop && state.playerCodeDrop !== drop) {
-      state.playerCodeDrop.removeAttribute('data-wt-reader');
     }
     closeAllCodeDrops(false);
     state.playerCodeDrop = drop;
@@ -5686,9 +5713,11 @@
            still walks, from sentences derived from its own reading
            scope (see derivedSentenceUnit). Topic segments keep the
            topic branch below. */
+        var isHeadingEl = !!(unit.el && /^(H1|H2|H3)$/.test(unit.el.tagName || ''));
         var isDerivedText = !hasAnchorData && !seg.topicAnchor &&
                             !isCodeUnit &&
                             !isEqDropUnit &&
+                            !isHeadingEl &&
                             !(unit.el && unit.el.closest && unit.el.closest('.fig-drop-body')) &&
                             (seg.kind === 'prose' || seg.kind === 'subhead' || seg.kind === 'intuition' ||
                              seg.kind === 'intro');
@@ -6747,26 +6776,25 @@
     });
     var muteBtn = document.createElement('button');
     muteBtn.type = 'button';
+    muteBtn.className = 'wt-music-mute';
     muteBtn.style.cssText = 'margin-left:.5rem;padding:.15rem .5rem;font-size:.75rem;border:1px solid #1f618d;border-radius:6px;background:#fff;color:#1f618d;cursor:pointer;width:auto';
     muteBtn.textContent = state.musicVolume > 0 ? 'Mute' : 'Unmute';
+    muteBtn.setAttribute('aria-label', 'Mute background music');
+    muteBtn.setAttribute('aria-pressed', state.musicVolume === 0 ? 'true' : 'false');
     muteBtn.addEventListener('click', function () {
       if (state.musicVolume > 0) {
         state.musicLastNonZeroVol = state.musicVolume;
         setMusicVolume(0);
-        vol.value = '0';
-        muteBtn.textContent = 'Unmute';
       } else {
-        var restore = state.musicLastNonZeroVol || 0.08;
-        setMusicVolume(restore);
-        vol.value = String(Math.round(restore * 500));
-        muteBtn.textContent = 'Mute';
+        setMusicVolume(state.musicLastNonZeroVol || 0.08);
       }
     });
     volLab.appendChild(vol);
-    volLab.appendChild(muteBtn);
     volLi.appendChild(volLab);
+    volLi.appendChild(muteBtn);
     ul.appendChild(volLi);
     state.musicVolSheet = vol;
+    state.musicMuteBtnSheet = muteBtn;
     var tracks = [{ title: 'No music', index: -1 }].concat(MUSIC_TRACKS.map(function (t, i) { return { title: t.title, index: i }; }));
     tracks.forEach(function (tr) {
       var li = document.createElement('li');

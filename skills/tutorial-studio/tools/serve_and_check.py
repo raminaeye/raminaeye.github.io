@@ -102,7 +102,7 @@ def _make_handler(directory: str):
     return Handler
 
 
-def run_wtcheck(repo_root: str, html_file: str, query: str, budget_ms: int = 8000, timeout_s: int = 45) -> dict:
+def run_wtcheck(repo_root: str, html_file: str, query: str, budget_ms: int = 8000, timeout_s: int = 45, window_size: str = "1280,900") -> dict:
     """Serve repo_root on an ephemeral localhost port (assembling modular tutorials in-memory when root HTML is absent), run Chrome --dump-dom with ?query, and parse #wt-check-output."""
     chrome = find_chrome()
     handler = _make_handler(repo_root)
@@ -121,7 +121,7 @@ def run_wtcheck(repo_root: str, html_file: str, query: str, budget_ms: int = 800
                 "--no-sandbox",
                 f"--user-data-dir={ud}",
                 f"--virtual-time-budget={budget_ms}",
-                "--window-size=1280,900",
+                f"--window-size={window_size}",
                 "--dump-dom",
                 url,
             ]

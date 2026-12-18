@@ -6,11 +6,11 @@ Single source of truth for producing clean, publication-grade, overlap-free diag
 - **DIAG-1 (One insight per figure):** Every figure teaches **one** concrete idea. If a figure tries to explain two mechanisms, split it into two focused figures (or a clean compact subplot grid such as `2×2` or `2×3` instead of a tall vertical stack).
 - **DIAG-2 (Design tokens & contrast):** Use the light site palette directly as hex values (never `fill="var(...)"` in SVG attributes; see `examples/figure-visual-craft.md` for the full semantic token table):
   - Outer canvas: `#ffffff`; figure plate: `#fbfcfd` with `#e2e8f0` border (`rx="14"`)
-  - All text ≥ 4.5:1 **composited** contrast across resting, dimmed, ghost, hover, disabled, and `<canvas>` states
-  - Running-example entities use the **exact same semantic colors** as prose across every figure.
-- **DIAG-3 (Zero text overlap at desktop & phone widths):**
-  - Use a clean `viewBox="0 0 640 H"` with `>= 20px` outer margin and `font-size >= 12` so labels remain crisp at `390px` phone width.
-  - Keep `>= 12px` padding inside every box, center labels with `text-anchor="middle"` and `dominant-baseline="central"`, and route arrows (`<path>` + `<marker>` with inline `style="fill:...;stroke:none"`) behind cards so lines never cross text.
+  - All text ≥ 4.5:1 **composited** contrast across resting, dimmed, ghost, hover, disabled, and `<canvas>` states. Spotlight dims non-text shapes only; keep SVG `<text>` at full strength (`D12`).
+  - Running-example entities and semantic colors stay consistent across every figure on the page.
+- **DIAG-3 (Zero text overlap & zero visual disconnect at desktop & phone widths):**
+  - Use a clean `viewBox="0 0 640 H"` with `>= 20px` outer margin and `font-size >= 12` user units (`D12`) so labels remain crisp at `390px` phone width.
+  - Zero floating unattached boxes and zero labels wider than their containing box. Keep `>= 12px` padding inside every box, center labels with `text-anchor="middle"` and `dominant-baseline="central"`, and route arrows (`<path>` + `<marker>` with inline `style="fill:...;stroke:none"`) behind cards so lines never cross text.
   - Use white-haloed dots (`stroke="#ffffff" stroke-width="2.2"`) or hollow rings for points plotted on curves.
 - **DIAG-4 (Group each visual part with a semantic `<g id="...">`):**
   - Wrap each conceptual unit (box + label, bar + value, curve + callout, arrow + caption) inside `<g id="fig-<name>-<part>">` so `walkthrough-player.js` centers the marker cleanly on the whole visual part.
@@ -24,3 +24,4 @@ Single source of truth for producing clean, publication-grade, overlap-free diag
 - **DIAG-8 (Idempotent `wtStep(ordinal)`):** Every interactive `.demo` exposes `demoEl.wtStep = function(ordinal) { ... }` jumping directly to 0-based stage `ordinal` (never `step++`), so continuous playback and seeking both land on the exact frame.
 - **DIAG-9 (No text-only figures):** Removing text from any `<figure>` SVG must leave real visual geometry (curves, bars, arrows, plotted data, physical diagrams). Never dress up text-in-boxes as a figure.
 - **DIAG-10 (Publication visual craft & audio-safe upgrades):** Follow `examples/figure-visual-craft.md` (gold standard: `tutorials/rl/rl-policy-gradients/figures/*.svg`): `640px` rounded card canvas (`#fbfcfd`, `#e2e8f0` border, `>= 20px` outer margin), white plot panels, subtle card shadows, white-haloed dots, pill callouts, **per-figure `<defs>` ID prefixes (`fN-...`)** to prevent inline SVG collisions, and **100% preservation of existing part `id`s** when upgrading figures on pages with audio.
+- **DIAG-11 (Load-bearing figure parts inventory):** Drawing, caption, and nearby prose are three separate lists. Every load-bearing drawn part (including paper `<img>` boxes via `alt` text) must be named in at least one of caption or nearby prose — **zero drawn parts named nowhere**.

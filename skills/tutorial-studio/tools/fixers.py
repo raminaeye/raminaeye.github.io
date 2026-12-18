@@ -77,7 +77,12 @@ def fix_math_lt_gt(html: str) -> Tuple[str, int]:
 def stray_close_tags(html: str) -> List[str]:
     body, _ = _hide_scripts(html)
     body = MATH_SPAN_RE.sub("", body)
-    return [t for t in CLOSE_TAG_RE.findall(body) if "-" not in t and t.lower() not in KNOWN_TAGS]
+    bad = [t for t in CLOSE_TAG_RE.findall(body) if "-" not in t and t.lower() not in KNOWN_TAGS]
+    if len(re.findall(r"</body\s*>", body, re.I)) > 1:
+        bad.append("body")
+    if len(re.findall(r"</html\s*>", body, re.I)) > 1:
+        bad.append("html")
+    return bad
 
 
 def fix_stray_close_tags(html: str) -> Tuple[str, int]:

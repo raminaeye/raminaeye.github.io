@@ -17,6 +17,8 @@ sys.path.insert(0, TOOLS_DIR)
 
 from audit_page import audit_page
 from audit_transcript import audit_transcript
+from check_markers import validate_sidecar_schema
+from rebuild_paragraphs import reconcile_paragraphs
 
 
 def _make_page(tmpdir: str, slug: str, body_html: str, head_extra: str = ""):
@@ -96,6 +98,32 @@ class TestAuditPageGates(unittest.TestCase):
             _, warns = audit_page(tmp, "t-svg.html")
             self.assertTrue(any(w.startswith("FIG-3") for w in warns), warns)
 
+    def test_drop_owner1_blocks_dual_owner_script_and_css(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            _make_page(
+                tmp,
+                "t-dual-js",
+                '<figure id="f1"><div class="fig-drop"><button class="fig-drop-head"></button>'
+                '<div class="fig-drop-body">Text</div></div></figure>'
+                "<script>document.querySelectorAll('.fig-drop-head').forEach(b=>b.addEventListener('click',()=>b.parentElement.classList.toggle('eq-open')));</script>",
+            )
+            errs_js, _ = audit_page(tmp, "t-dual-js.html")
+            self.assertTrue(any(e.startswith("DROP-OWNER-1") for e in errs_js), errs_js)
+
+            _make_page(
+                tmp,
+                "t-dual-css",
+                '<style>.fig-drop.eq-open .fig-drop-body{display:block}</style><p>Hi</p>',
+            )
+            errs_css, _ = audit_page(tmp, "t-dual-css.html")
+            self.assertTrue(any(e.startswith("DROP-OWNER-1") for e in errs_css), errs_css)
+
+    def test_stray1_catches_duplicate_closing_body(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            _make_page(tmp, "t-body", "<p>Intro</p></body><section><h2>S1</h2></section>")
+            errs, _ = audit_page(tmp, "t-body.html")
+            self.assertTrue(any(e.startswith("STRAY-1") and "body" in e for e in errs), errs)
+
 
 class TestAuditTranscriptGates(unittest.TestCase):
     def test_ly2_all_speakers_and_ly1_error_and_tr8_underscore(self):
@@ -114,6 +142,25 @@ class TestAuditTranscriptGates(unittest.TestCase):
             self.assertTrue(any("LY-2" in e and "Yeah, that makes sense." in e for e in errs), errs)
             self.assertTrue(any("LY-1" in e for e in errs), errs)
             self.assertTrue(any("TR-8" in w for w in warns), warns)
+
+    def test_tr8_splits_underscore_char_word_and_bracket_keys(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            sp = os.path.join(tmp, "tr8-script.json")
+            script = {
+                "units": [
+                    {"speaker": "narrator", "kind": "prose", "spoken": "We update learning_rate and state['v'] using my underscore key."}
+                ]
+            }
+            with open(sp, "w", encoding="utf-8") as f:
+                json.dump(script, f)
+            _, warns = audit_transcript(sp)
+            self.assertTrue(any(w.startswith("TR-8a") for w in warns), warns)
+            self.assertTrue(any(w.startswith("TR-8b") for w in warns), warns)
+            self.assertTrue(any(w.startswith("TR-8c") for w in warns), warns)
+            self.assertTrue(
+                any("underscore_char=1, underscore_word=1, bracket_key=1" in w for w in warns),
+                warns,
+            )
 
     def test_tr_ref_counts_fignum_for_resnet(self):
         sp = os.path.join(REPO_ROOT, "podcasts", "resnet-walkthrough-script.json")
@@ -152,6 +199,64 @@ class TestSidecarAndSkillsGates(unittest.TestCase):
             )
             self.assertNotEqual(res.returncode, 0, res.stdout + res.stderr)
             self.assertIn("SIDECAR-1", res.stdout + res.stderr)
+
+    def test_validate_sidecar_schema_catches_unknown_kind_and_heading_prose(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            sc_path = os.path.join(tmp, "toy-walkthrough-sidecar.json")
+            sc = {
+                "formatVersion": 1,
+                "audioFingerprint": "abc123",
+                "paragraphs": [{"id": "s0-title", "kind": "section_title", "fp": "Title"}],
+                "segments": [
+                    {"kind": "prose", "paragraphId": "s0-title"},
+                    {"kind": "mystery_branch"},
+                ],
+            }
+            with open(sc_path, "w", encoding="utf-8") as f:
+                json.dump(sc, f)
+            errs, warns = validate_sidecar_schema(sc_path, "toy")
+            self.assertTrue(any("SIDECAR-KIND-1" in e and "mystery_branch" in e for e in errs), errs)
+            self.assertTrue(any("SIDECAR-KIND-1" in w and "s0-title" in w for w in warns), warns)
+
+    def test_rebuild_paragraphs_adds_new_figure_and_split_code_and_protects_shift(self):
+        sc = {
+            "segments": [
+                {"id": 0, "kind": "prose", "paragraphId": "s6-p5", "startSeconds": 10.0},
+                {"id": 1, "kind": "code", "paragraphId": "s6-c2", "startSeconds": 20.0},
+            ],
+            "paragraphs": [
+                {"id": "s6-p5", "kind": "prose", "domId": None, "fp": "Original discussion of client errors and retries", "hash": "h-old-p5"},
+                {"id": "s6-c2", "kind": "code", "domId": "code-1", "fp": "def connect(): pass", "hash": "h-old-c2"},
+            ],
+        }
+        # New figure + split code piece added, AND a new lead-in paragraph shifted into s6-p5!
+        new_targets = {
+            "s6-p5": {"kind": "prose", "section": 6, "ordinal": 5, "domId": None, "fp": "Brand new short lead-in before envelope diagram", "hash": "h-new-lead"},
+            "s6-f6": {"kind": "figure", "section": 6, "ordinal": 6, "domId": "fig-message-envelope", "fp": "Message envelope figure", "hash": "h-fig6"},
+            "s6-c2": {"kind": "code", "section": 6, "ordinal": 2, "domId": "code-1", "fp": "def connect(): pass", "hash": "h-old-c2"},
+            "s6-c3": {"kind": "code", "section": 6, "ordinal": 3, "domId": "code-2", "fp": "def call_tool(): pass", "hash": "h-new-c3"},
+        }
+        updated, added, collisions = reconcile_paragraphs(sc, new_targets, allow_shift=False)
+        self.assertEqual(added, 2, "Expected new figure s6-f6 and split code s6-c3 to be added")
+        self.assertEqual(len(collisions), 1, "Expected shift collision on segment-referenced s6-p5")
+        ids = {r["id"]: r for r in sc["paragraphs"]}
+        self.assertIn("s6-f6", ids)
+        self.assertIn("s6-c3", ids)
+        # Legacy s6-p5 must be preserved untouched
+        self.assertEqual(ids["s6-p5"]["hash"], "h-old-p5")
+
+    def test_player_invariants_spotlight_mute_and_reader_choice(self):
+        with open(os.path.join(REPO_ROOT, "walkthrough-player.js"), encoding="utf-8") as f:
+            js = f.read()
+        # 1. Spotlight must not dim text[id] directly
+        self.assertNotIn("svg.wt-svg-focus text[id]:not(.wt-part-active)", js)
+        # 2. Music mute button must not be appended inside volLab (<label>)
+        self.assertNotIn("volLab.appendChild(muteBtn)", js)
+        self.assertIn("state.musicMuteBtn = muteBtn", js)
+        # 3. Leaving a narrated drop must not strip data-wt-reader
+        self.assertNotIn("state.playerDrop.removeAttribute('data-wt-reader')", js)
+        self.assertNotIn("state.playerFigDrop.removeAttribute('data-wt-reader')", js)
+        self.assertNotIn("state.playerCodeDrop.removeAttribute('data-wt-reader')", js)
 
 
 if __name__ == "__main__":

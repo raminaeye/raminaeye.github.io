@@ -18,6 +18,69 @@ from serve_and_check import run_wtcheck
 
 SENT_SPLIT_RE = re.compile(r"(?<=[.!?])\s+(?=[A-Z0-9\"'(])")
 
+# Segment kinds handled by walkthrough-player.js target/display branches
+VALID_SEGMENT_KINDS = {
+    "prose", "section_title", "subhead", "figure", "figure-part",
+    "equation", "eqwhy", "term", "tool", "intuition", "example",
+    "code", "code-narration", "table", "step_list", "intro",
+}
+
+
+def validate_sidecar_schema(sc_path: str, slug: str):
+    """Validate SIDECAR-1 structure and SIDECAR-KIND-1 segment kinds. Returns (errors, warnings)."""
+    errors = []
+    warnings = []
+    try:
+        with open(sc_path, encoding="utf-8") as sf:
+            sc = json.load(sf)
+    except Exception as exc:
+        return [f"SIDECAR-1 {slug}: unreadable sidecar ({exc})"], []
+
+    sc_errs = []
+    if sc.get("formatVersion") != 1:
+        sc_errs.append("formatVersion != 1")
+    segs = sc.get("segments")
+    if not isinstance(segs, list) or not segs:
+        sc_errs.append("empty segments")
+    paras = sc.get("paragraphs") if isinstance(sc.get("paragraphs"), list) else sc.get("paragraphManifest")
+    if not isinstance(paras, list):
+        sc_errs.append("missing paragraphs manifest")
+    if not (isinstance(sc.get("audioFingerprint"), str) and sc.get("audioFingerprint")):
+        sc_errs.append("missing audioFingerprint")
+    if sc_errs:
+        errors.append(
+            f"SIDECAR-1 {slug}: invalid sidecar ({', '.join(sc_errs)}). Run rebuild_paragraphs.py / sync_markers.py."
+        )
+
+    para_kinds = {}
+    if isinstance(paras, list):
+        for row in paras:
+            if isinstance(row, dict) and row.get("id"):
+                para_kinds[row["id"]] = row.get("kind")
+
+    if isinstance(segs, list):
+        for i, seg in enumerate(segs):
+            if not isinstance(seg, dict):
+                continue
+            kind = seg.get("kind") or ""
+            pid = seg.get("paragraphId")
+            has_topic = bool(seg.get("topicAnchor"))
+            if kind and kind not in VALID_SEGMENT_KINDS:
+                if not pid and not has_topic:
+                    errors.append(
+                        f"SIDECAR-KIND-1 {slug} seg {i}: unknown segment kind '{kind}' with no paragraphId and no topicAnchor."
+                    )
+                else:
+                    warnings.append(
+                        f"SIDECAR-KIND-1 {slug} seg {i}: unknown segment kind '{kind}' (not in walkthrough-player.js branch list)."
+                    )
+            if kind == "prose" and pid:
+                if para_kinds.get(pid) == "section_title" or str(pid).endswith("-title"):
+                    warnings.append(
+                        f"SIDECAR-KIND-1 {slug} seg {i}: kind='prose' targets heading paragraph '{pid}' (use kind='section_title')."
+                    )
+    return errors, warnings
+
 
 def _suggest(needle: str, pool) -> str:
     hits = difflib.get_close_matches(needle, list(pool), n=3, cutoff=0.45)
@@ -187,6 +250,15 @@ def check_pre(repo: str, slug: str, script_path: str, targets_path: str, script_
 
 def check_post(repo: str, slug: str, sidecar_path: str) -> int:
     html = f"{slug}.html"
+    sc_file = sidecar_path or os.path.join(repo, "podcasts", f"{slug}-walkthrough-sidecar.json")
+    if os.path.isfile(sc_file):
+        sc_errs, sc_warns = validate_sidecar_schema(sc_file, slug)
+        for w in sc_warns[:20]:
+            print(f"  WARN:  {w}")
+        if sc_errs:
+            for e in sc_errs[:20]:
+                print(f"  ERROR: {e}", file=sys.stderr)
+            return 1
     q = "wtcheck=anchors"
     if sidecar_path:
         rel = os.path.relpath(os.path.abspath(sidecar_path), repo)

@@ -10,7 +10,7 @@
 3. For every equation card, list its lines and namespaced term keys (`<card>-<eq>-<term>-1`).
 4. For every figure, list the addressable SVG part IDs narration will point to.
 5. For every interactive tool, list its 0-based `wtStep(ordinal)` stages.
-6. Run a cold plan check against `ORD-1`..`ORD-3` and `FMT-6` before writing HTML.
+6. Run a cold plan check against `PED-1`, `PED-2` (cut non-teaching metrics/trivia), `ORD-1`..`ORD-5` (`<= 3` representations per section before mechanism opens), `CODE-1` (code split by section), and `FMT-6` before writing HTML.
 
 ## Done when
 - Every section follows `ORD-1` (no >2 equation cards stacked without a visual).

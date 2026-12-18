@@ -257,6 +257,11 @@ class TestSidecarAndSkillsGates(unittest.TestCase):
         self.assertNotIn("state.playerDrop.removeAttribute('data-wt-reader')", js)
         self.assertNotIn("state.playerFigDrop.removeAttribute('data-wt-reader')", js)
         self.assertNotIn("state.playerCodeDrop.removeAttribute('data-wt-reader')", js)
+        # 4. tutorial-nav.js injects skip-link & secnum contrast CSS for pages without site.css
+        with open(os.path.join(REPO_ROOT, "tutorial-nav.js"), encoding="utf-8") as f:
+            nav_js = f.read()
+        self.assertIn("a.skip-link{position:absolute;left:-9999px", nav_js)
+        self.assertIn("body .tab-strip .secnum{opacity:1}", nav_js)
 
 
 if __name__ == "__main__":

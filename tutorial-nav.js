@@ -439,7 +439,11 @@
         '.fig-drop-body,.adc-drop-body,.lti-drop-body{display:none}' +
         '.fig-drop.fig-open .fig-drop-body,.fig-drop.fig-open .adc-drop-body,.fig-drop.fig-open .lti-drop-body,' +
         '.adc-drop.fig-open .adc-drop-body,.lti-drop.fig-open .lti-drop-body{display:block}' +
-        '.code-drop-body{display:none}.code-drop.code-open .code-drop-body{display:block}';
+        '.code-drop-body{display:none}.code-drop.code-open .code-drop-body{display:block}' +
+        'body .crumb a:hover,body .panel-social a,body .panel-social a:hover{color:#0056b3;border-color:#0056b3}' +
+        'body .tab-strip .secnum{opacity:1}' +
+        'a.skip-link{position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden}' +
+        'a.skip-link:focus{position:fixed;left:8px;top:8px;width:auto;height:auto;overflow:visible;z-index:1000;background:#0056b3;color:#fff;padding:.5rem .85rem;border-radius:6px;text-decoration:none;font-weight:600;outline:2px solid #fff;outline-offset:2px}';
       (document.head || document.documentElement).appendChild(stEl);
     } catch (e) {}
     var capState = null;

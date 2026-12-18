@@ -113,3 +113,19 @@ Demo heights from the same round: 14 demos, 73 states at 390 width, every state 
 UNTESTED plainly: real audio playback against the site origin and R2 host, reader choice during actual playback, marker pacing against spoken words, phone reload during playback, demo heights at 360 width and with the player bar open, screen reader announcement.
 
 Collect only for Kurama. The shared player and nav fix, the spotlight form decision, and any skill rule change belong to the other agent.
+
+## Player bar covers page bottom content, no bottom spacer (2026-12-17, collect only)
+
+Agents2 audits28 rendered exact site bytes at 360 by 844 on torl, search-rl, tool-r1, fewer-calls, judging-tools, mcp, and building-agents, with the walkthrough player bar open. Evidence is in the Agents2 lane report AUDITS28-2026-12-17.md. No skill, player, nav, or tutorial file was edited for this entry.
+
+Defect: at maximum scroll with the bar open, page bottom content sits behind the fixed bar and cannot be scrolled clear. Probed on torl and building-agents, reference links sat at viewport 688 to 766 and 662 to 791 against a bar top edge at 677, and screenshot reads confirm the last roughly 135 px is obscured while the bar is open. Body bottom padding stayed 32 px with the bar open on every page, and the player sets no bottom padding of its own. The minimize control makes the content reachable, but the open bar should not hide the end of the page. Fix requested for the other agent: while the bar is open, add bottom padding or an equivalent spacer at least the bar height, remove it when the bar closes or minimizes, and sweep the generic mechanism rather than patching one page.
+
+Bar state measured: 167 px tall with top edge at 677 px on all seven pages. That is the audio load failed state in the local route, with the Saving line, could not load message, and Try again button showing, because external requests were aborted and R2 audio could not load. The normal playing bar height is UNTESTED here and is likely shorter, so bar height verdicts must name the state measured. The bottom spacer fix should track the actual bar height in each state, including the load failed state.
+
+Demo and dropdown heights from the same round: 14 demos, 73 states at 360 width with the bar open, every state under 844 px, tallest torl second demo Next step 5 at 731 px. Three maxima exceed the 677 px visible above the load failed bar, torl 731, search-rl 691, and fewer-calls 689, so those demos need scrolling inside their span with the bar open. All 78 dropdown heads opened and closed at 360, overflow 0 px everywhere. Six equation bodies exceed 844 px, tallest tool-r1 at 1190 px. Equation height from the open explanation and legend is exempt from the one phone screen rule, so those are measured fact, not defects. Dropdown height proof must select the direct body child and sanity check body height against drop height, since a descendant selector matched a nested 26 px element on some equation cards in the first pass.
+
+Lessons: player proof must scroll to the page bottom with the bar open and confirm the last content clears the bar top edge. Bar height verdicts must name the bar state measured, since the load failed state overstates the normal bar.
+
+UNTESTED plainly: real audio playback against the site origin and R2 host, normal playing bar height and visible area verdicts under it, phone reload with the bar open, marker movement and dropdown auto-open at 360, minimizing the bar to reach bottom content, screen reader announcement at this width.
+
+Collect only for Kurama. The shared player fix and any skill rule change belong to the other agent.

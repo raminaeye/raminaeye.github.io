@@ -49,5 +49,12 @@
   prev.addEventListener('input', draw); fpr.addEventListener('input', draw);
   var pbReset = document.getElementById('pbReset');
   if (pbReset) pbReset.addEventListener('click', function(){ prev.value = 0; fpr.value = 9; draw(); });
+  /* wtStep stages reuse slider states: rest, word common, false alarms high */
+  var pbDemo = document.getElementById('pbDemo');
+  if (pbDemo) pbDemo.wtStep = function(ordinal){
+    var stages = [[0, 9], [5, 9], [0, 20]];
+    var st = stages[Math.max(0, Math.min(stages.length - 1, Math.round(+ordinal) || 0))];
+    prev.value = st[0]; fpr.value = st[1]; draw();
+  };
   draw();
 })();

@@ -111,6 +111,13 @@
   sq.addEventListener('keydown', function(ev){ if (ev.key === 'Home') k = withLen(KMIN); else if (ev.key === 'End') k = withLen(KMAX); else { var s = ev.key === 'ArrowRight' || ev.key === 'ArrowUp' ? 1 : (ev.key === 'ArrowLeft' || ev.key === 'ArrowDown' ? -1 : 0); if (!s) return; k = withLen(len(k) + s * 0.1); } ev.preventDefault(); moved = true; draw(); });
   var resetBtn = document.getElementById('laQkReset');
   if (resetBtn) resetBtn.addEventListener('click', function(){ k = {x: 1, y: 0}; moved = false; draw(); });
+  /* wtStep stages reuse existing states: rest key, stretched key, key turned onto the query */
+  var qkDemo = document.getElementById('laQkDemo');
+  if (qkDemo) qkDemo.wtStep = function(ordinal){
+    var stages = [{x: 1, y: 0}, {x: 2, y: 0}, {x: Math.SQRT2, y: Math.SQRT2}];
+    k = stages[Math.max(0, Math.min(stages.length - 1, Math.round(+ordinal) || 0))];
+    moved = false; draw();
+  };
   draw();
 })();
 
@@ -318,5 +325,11 @@
   if (matReset) matReset.addEventListener('click', function(){ var m = PRE.gamma; col = [m[0].slice(), m[1].slice()]; draw(); });
   Array.prototype.forEach.call(btns, function(b){ b.addEventListener('click', function(){
     var m = PRE[b.getAttribute('data-m')]; col = [m[0].slice(), m[1].slice()]; draw(); }); });
+  /* wtStep stages are the three existing starts: LayerNorm, RoPE turn, LoRA update */
+  demo.wtStep = function(ordinal){
+    var starts = [PRE.gamma, PRE.rope, PRE.lora];
+    var m = starts[Math.max(0, Math.min(starts.length - 1, Math.round(+ordinal) || 0))];
+    col = [m[0].slice(), m[1].slice()]; moved = false; draw();
+  };
   draw();
 })();

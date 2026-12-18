@@ -30,3 +30,9 @@ Collect only, narration spotlight surface. Narration spotlight still never occur
 Lessons. Reader choice proof must report recorded state, same segment state, prose boundary state, and reverse seek state as four separate observations. Spotlight proof must separate the tap surface from the narration anchor surface. Bottom clearance proof must measure content position against bar top at maximum scroll, not the mechanism, since the spacer is an element and body padding stayed 32 px.
 
 UNTESTED plainly: real audio playback against the site origin and R2 host, marker pacing against spoken words, reader choice during actual playback, phone reload, normal playing bar height, 360 width this round, music volume, screen reader announcement. No skill, player, nav, or tutorial edit was made for this entry.
+
+## What makes a good tutorial, architecture inside and process first (2026-12-17 21:51 to 21:52 EST, collect only for Gemini)
+
+Ramin ordered real research into what makes a good tutorial. He said tutorial writing has generally been pretty good, but Loop Transformers was definitely not very well written. He cares about looking inside architectures and really understanding how the process works, how the loop works, what is inside the transformer, why it is useful, and why it helps. Tutorials should give those insights with equations, plotted figures, and diagrams. Actual performance is not important.
+
+Main research and a Loop Transformers audit are running separately, and splice placement is held until the researched rewrite plan lands. Gemini should fold this architecture inside, process first, why useful standard into the tutorial skills and checks. Performance and metrics stay out unless a number teaches the mechanism.

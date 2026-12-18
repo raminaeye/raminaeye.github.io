@@ -1,5 +1,6 @@
 <h2 id="in-practice"><span class="secnum">9</span> AlexNet in PyTorch</h2>
-<pre class="cs" data-cs="1-17,18-38"><code class="language-python"># (N, 3, 224, 224)
+<p><strong>The feature stack reads the image in five convolutions.</strong></p>
+<pre class="cs" data-cs="1-5,6-8,9-17"><code class="language-python"># (N, 3, 224, 224)
 features = nn.Sequential(
     nn.Conv2d(3, 64, 11, stride=4, padding=2),
     nn.ReLU(inplace=True),
@@ -15,8 +16,20 @@ features = nn.Sequential(
     nn.ReLU(inplace=True),
     nn.MaxPool2d(3, 2),
 # -&gt; (N, 256, 6, 6)
-)
-# -&gt; (N, flat_size)
+)</code></pre>
+<div class="code-drop">
+<button aria-expanded="false" class="code-drop-head" type="button">Code notes</button>
+<div class="code-drop-body">
+<p><code>torchvision.models.alexnet(weights=...)</code> loads a pretrained model; torchvision's version is the one-GPU variant, not the two-lane original.</p>
+<ol class="cs-notes">
+<li><span class="cs-n">1</span>The input is a batch of <code>N</code> images with 3 channels at 224 by 224. The first convolution uses an 11-wide kernel at stride 4 with padding 2 and writes 64 maps, ReLU follows it, and the overlapping 3-wide pool at stride 2 shrinks the maps.</li>
+<li><span class="cs-n">2</span>The second convolution takes the 64 maps to 192 maps with a 5-wide kernel and padding 2. ReLU and another overlapping 3-wide pool follow, in torchvision's one-GPU widths.</li>
+<li><span class="cs-n">3</span>The last three convolutions are all 3-wide with padding 1, going 192 to 384 maps, then 384 to 256, then 256 to 256, with ReLU after every conv. The final pool leaves 256 maps of 6 by 6 for each image in the batch.</li>
+</ol>
+</div>
+</div>
+<p><strong>Flatten the maps, then the classifier decides.</strong></p>
+<pre class="cs" data-cs="1-6,7-12"><code class="language-python"># -&gt; (N, flat_size)
 flat = nn.Flatten()
 classifier = nn.Sequential(
     nn.Dropout(0.5),
@@ -27,8 +40,18 @@ classifier = nn.Sequential(
     nn.ReLU(inplace=True),
     # -&gt; (N, 1000) class scores
         nn.Linear(4096, 1000),
-)
-model = nn.Sequential(
+)</code></pre>
+<div class="code-drop">
+<button aria-expanded="false" class="code-drop-head" type="button">Code notes</button>
+<div class="code-drop-body">
+<ol class="cs-notes">
+<li><span class="cs-n">1</span><code>nn.Flatten()</code> turns each image's 256 maps of 6 by 6 into one list of <code>256 * 6 * 6</code> numbers. The classifier starts with dropout at 0.5, then a fully connected layer to 4096 units and ReLU.</li>
+<li><span class="cs-n">2</span>Dropout at 0.5 comes again before the second fully connected layer, which keeps 4096 units and applies ReLU. The last layer writes 1000 class scores, one per class, with no ReLU after it.</li>
+</ol>
+</div>
+</div>
+<p><strong>Assemble the model and switch dropout on or off.</strong></p>
+<pre class="cs" data-cs="1-5,6-9"><code class="language-python">model = nn.Sequential(
     features,
     flat,
     classifier
@@ -40,10 +63,9 @@ model.eval()</code></pre>
 <div class="code-drop">
 <button aria-expanded="false" class="code-drop-head" type="button">Code notes</button>
 <div class="code-drop-body">
-<p><code>torchvision.models.alexnet(weights=...)</code> loads a pretrained model; torchvision's version is the one-GPU variant, not the two-lane original.</p>
 <ol class="cs-notes">
-<li><span class="cs-n">1</span>The feature stack in torchvision's one-GPU widths: ReLU after every conv, overlapping 3-wide pools.</li>
-<li><span class="cs-n">2</span>The classifier with dropout in the first two fully connected layers, switched by <code>train()</code> and <code>eval()</code>.</li>
+<li><span class="cs-n">1</span>The model is the three pieces in order, feature stack, flattening, then classifier, so an image flows through the convolutions, into one list, and out as class scores.</li>
+<li><span class="cs-n">2</span><code>train()</code> switches dropout on, so random units are zeroed each step in the first two fully connected layers. <code>eval()</code> switches dropout off for evaluation, so every unit counts.</li>
 </ol>
 </div>
 </div>

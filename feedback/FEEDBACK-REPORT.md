@@ -16,3 +16,17 @@ _Processed 2026-12-17 20:20 EST (2-agent audit of all 259 lines from 2026-12-17 
 1. **Sidecar rebuilds (`SIDECAR-1`):** 31 six-key DL sidecars + Agents 1/2 paragraph & fingerprint refreshes + Loop Transformers Round 5 medium fixes.
 2. **Respawn gate-stopped packages & surgical splices:** DL underscore speech (61 units), Agents 2 student turns (47 units), LLM1/LLM2/SSL/Audio/Transformers splices & alias rows.
 3. **Visual craft, contrast, Play pacing & NotebookLM:** Policy Gradients Turbo figure polish queue, page-local contrast/slider/Play fixes, and `DARTS` / NotebookLM collision holds.
+
+## Playback gates fixed proof, Agents2 (2026-12-17, collect only)
+
+Rendered proof on exact site bytes at 390 by 844, player v20261217d, seven Agents2 pages (torl, search-rl, tool-r1, fewer-calls, judging-tools, mcp, building-agents), narration simulated by stubbing currentTime at segment midpoints, reader and spotlight taps real clicks. Full report in the Agents2 lane folder as PLAYBACK-GATES-2026-12-17.md.
+
+Fixed and proven. Reader choice inversion is gone: reader close records closed and reader open records open in 19 of 19 kind and page tests, closed drops stayed closed across the prose boundary in 19 of 19, reader opened drops stayed open to late prose in 17 of 17. Tactile spotlight on text part ids works on all seven pages, siblings dim to 0.62 with none at the old 0.42, second tap clears everywhere. Player bar bottom spacer works on all seven, leaf content behind the bar at maximum scroll counts 0, overflow 0 px in every snapshot. Bar state measured was the audio load failed state at 183 px tall, so normal playing bar height stays UNTESTED.
+
+Collect only, contract ruling needed. Reverse seek back to the original narrated segment after prose reopened the reader closed drop in 11 of 19 tests and left it closed in 8 of 19. Forward playback behavior held everywhere, but whether return should reopen or stay closed needs a ruling before it can be called pass or fail.
+
+Collect only, narration spotlight surface. Narration spotlight still never occurs on these seven pages: focus count 0 at the first figure segment on all seven, because sidecars carry partAnchors on 0 of 1052 segments. The marker sat on the figure visual, never caption or dropdown text. Whether these sidecars should carry part anchors is for the transcript and player owners.
+
+Lessons. Reader choice proof must report recorded state, same segment state, prose boundary state, and reverse seek state as four separate observations. Spotlight proof must separate the tap surface from the narration anchor surface. Bottom clearance proof must measure content position against bar top at maximum scroll, not the mechanism, since the spacer is an element and body padding stayed 32 px.
+
+UNTESTED plainly: real audio playback against the site origin and R2 host, marker pacing against spoken words, reader choice during actual playback, phone reload, normal playing bar height, 360 width this round, music volume, screen reader announcement. No skill, player, nav, or tutorial edit was made for this entry.

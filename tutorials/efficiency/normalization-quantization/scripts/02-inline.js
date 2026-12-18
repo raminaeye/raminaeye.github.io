@@ -18,12 +18,13 @@
     gw.setAttribute('width',ww); gw.style.width=ww+'px';
     var msg='Alpha '+a+'. Activation channel 2 gets '+d.la+' of 256 levels. Weight row 2 gets '+d.lw+' of 256 levels.';
     read.textContent=msg;
+    var dirMsg='Alpha '+a+'. '+(d.la===d.lw?'The smaller activation channel and weight row get equal shares of the levels.':d.la>d.lw?'The smaller activation channel gets more levels than the smaller weight row.':'The smaller weight row gets more levels than the smaller activation channel.');
     if(liveTimer) clearTimeout(liveTimer);
-    liveTimer=setTimeout(function(){ liveTimer=null; if(live && live.textContent!==msg) live.textContent=msg; },700);
+    liveTimer=setTimeout(function(){ liveTimer=null; if(live && live.textContent!==dirMsg) live.textContent=dirMsg; },700);
     val.textContent=a;
-    sl.setAttribute('aria-valuetext','alpha '+a+', activation channel 2 gets '+d.la+' of 256 levels, weight row 2 gets '+d.lw+' of 256 levels');
-    svg.setAttribute('aria-label','At alpha '+a+', activation channel 2 gets '+d.la+' of 256 levels and weight row 2 gets '+d.lw+' of 256 levels');
-    cap.textContent='At alpha '+a+' activation channel 2 gets '+d.la+' of 256 levels and weight row 2 gets '+d.lw+' of 256 levels.';
+    sl.setAttribute('aria-valuetext','alpha '+a+', '+(d.la===d.lw?'equal shares of the levels for the smaller channels':d.la>d.lw?'more levels for the smaller activation channel':'more levels for the smaller weight row'));
+    svg.setAttribute('aria-label','At alpha '+a+', '+(d.la===d.lw?'the smaller activation channel and weight row get equal shares of the levels':d.la>d.lw?'the smaller activation channel gets more levels than the smaller weight row':'the smaller weight row gets more levels than the smaller activation channel'));
+    cap.textContent='At alpha '+a+' '+(d.la===d.lw?'the two smaller channels get equal shares of the levels.':d.la>d.lw?'the smaller activation channel gets the larger share of the levels.':'the smaller weight row gets the larger share of the levels.');
   }
   sl.addEventListener('input',draw);
   if(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) fig.classList.add('nm-still');

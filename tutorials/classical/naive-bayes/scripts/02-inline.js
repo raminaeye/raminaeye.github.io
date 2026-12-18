@@ -157,6 +157,13 @@
       for (c = 0; c < C; c++) {
         if (!r.zeroed[c]) { alive++; if (r.scores[c] > bestS) { bestS = r.scores[c]; best = c; } }
       }
+      /* log score lead: winner log score minus runner up log score. It keeps
+         moving on every word after the winner probability rounds to 1.000. */
+      var secondS = -Infinity;
+      for (c = 0; c < C; c++) {
+        if (!r.zeroed[c] && c !== best && r.scores[c] > secondS) secondS = r.scores[c];
+      }
+      var lead = (alive > 1 && isFinite(secondS)) ? (bestS - secondS) : null;
       var probs = [];
       for (c = 0; c < C; c++) probs.push(0);
       if (alive > 0) {
@@ -184,11 +191,12 @@
         var html;
         var zc = C - alive;
         if (rest) {
-          html = 'no words on at alpha ' + alpha.toFixed(2) + ', so the bars are the priors, 4 of 61 posts for comp.windows.x and 3 of 61 for each other class';
+          html = 'no words on at alpha ' + alpha.toFixed(2) + ', so the bars are the priors, 4 of 61 posts for comp.windows.x and 3 of 61 for each other class, log score lead ' + lead.toFixed(2);
         } else if (alive === 0) {
           html = activeWords.length + ' words on at alpha ' + alpha.toFixed(2) + ', and all 20 classes are zeroed, so no class can win';
         } else {
           html = activeWords.length + (activeWords.length === 1 ? ' word' : ' words') + ' on at alpha ' + alpha.toFixed(2) + ', winner <strong style="color:#145a32">' + CLASSES[best] + '</strong> with probability ' + probs[best].toFixed(3);
+          html += (lead === null) ? ', the only class left standing' : ', log score lead ' + lead.toFixed(2);
           if (zc > 0) html += ', and ' + zc + ' of 20 classes zeroed';
         }
         stats.innerHTML = html;

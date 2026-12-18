@@ -223,8 +223,13 @@
        ctx.strokeStyle = 'rgba(44,62,80,0.45)'; ctx.lineWidth = Math.max(1, Math.round(1.2 * SC));
        ctx.beginPath(); ctx.moveTo(padL, yPix(0)); ctx.lineTo(W - padR, yPix(0)); ctx.stroke();
        ctx.beginPath(); ctx.moveTo(xPix(0), padT); ctx.lineTo(xPix(0), H - padB); ctx.stroke();
-       ctx.fillStyle = '#2c3e50'; ctx.textAlign = 'left'; ctx.font = Math.round(12 * SC) + 'px sans-serif';
-       ctx.fillText('origin (0, 0)', xPix(0) + Math.round(16 * SC), yPix(0) + Math.round(22 * SC));
+       /* origin label sits upper left of the query with a white halo, drawn
+          after points, voter circles and joining lines, so no step covers it */
+       ctx.font = Math.round(12 * SC) + 'px sans-serif'; ctx.textAlign = 'right';
+       ctx.strokeStyle = '#ffffff'; ctx.lineWidth = Math.round(5 * SC); ctx.lineJoin = 'round';
+       ctx.strokeText('origin (0, 0)', xPix(0) - Math.round(16 * SC), yPix(0) - Math.round(16 * SC));
+       ctx.fillStyle = '#2c3e50';
+       ctx.fillText('origin (0, 0)', xPix(0) - Math.round(16 * SC), yPix(0) - Math.round(16 * SC));
        ctx.fillStyle = '#2c3e50'; ctx.textAlign = 'center'; ctx.font = Math.round(12 * SC) + 'px sans-serif';
        ctx.fillText('feature 1', (padL + W - padR) / 2, H - Math.round(6 * SC));
        ctx.save();

@@ -1,6 +1,7 @@
 <h2 id="code"><span class="secnum">9</span> Actor-Critic in PyTorch</h2>
-<p>A toy A2C for Pong, to read rather than run; Pong offers six actions: stay, fire, up, down, up with fire, and down with fire. We keep the three paddle moves: up, stay, and down. The code uses gymnasium, the library that runs the games, and ale_py, the Atari game set it loads. Some of its settings follow the Stable-Baselines3 A2C defaults; Stable-Baselines3 is a library of ready-made reinforcement learning algorithms. The listing stays whole on purpose: it is the complete one-step implementation, and its six parts match the six notes, so cutting it to the update step alone would drop the stages the section teaches.</p>
-<pre class="cs" data-cs="6-20,22-33,35-43,45-60,61-66,67-70"><code class="language-python">import gymnasium as gym, ale_py
+<p>A toy A2C for Pong, to read rather than run; Pong offers six actions: stay, fire, up, down, up with fire, and down with fire. We keep the three paddle moves: up, stay, and down. The code uses gymnasium, the library that runs the games, and ale_py, the Atari game set it loads. Some of its settings follow the Stable-Baselines3 A2C defaults; Stable-Baselines3 is a library of ready-made reinforcement learning algorithms. The code comes in six pieces in the order it runs, each with its own notes.</p>
+<p><strong>Settings and Pong workers.</strong></p>
+<pre class="cs" data-cs="1-4,6-13,15-20"><code class="language-python">import gymnasium as gym, ale_py
 import torch
 from torch import nn
 from torch.distributions import Categorical
@@ -19,9 +20,19 @@ def make_pong():
     env = gym.wrappers.AtariPreprocessing(env, frame_skip=4)   # each chosen move repeats for 4 frames
     return gym.wrappers.FrameStackObservation(env, 4)   # stacks the last 4 screens into one state
 envs = gym.vector.SyncVectorEnv([make_pong] * n_envs,   # steps all the games together, one after another
-    autoreset_mode=gym.vector.AutoresetMode.SAME_STEP)
-
-class ActorCritic(nn.Module):
+    autoreset_mode=gym.vector.AutoresetMode.SAME_STEP)</code></pre>
+<div class="code-drop">
+<button aria-expanded="false" class="code-drop-head" type="button">Code notes</button>
+<div class="code-drop-body">
+<ol class="cs-notes">
+<li><span class="cs-n">1</span>Imports: <code>gymnasium</code> runs the games, <code>ale_py</code> is the Atari set, and <code>Categorical</code> draws a move from the policy chances.</li>
+<li><span class="cs-n">2</span>The kept moves, how many games run side by side, how many steps each plays before an update, the discount, the GAE weight, the critic and entropy weights, the gradient cap, the network shapes, and the step size.</li>
+<li><span class="cs-n">3</span>Copies of Pong in one batch, each played by the same network. Frames repeat and stack so the network sees motion, and a finished game restarts within the same step, so every step is a real move.</li>
+</ol>
+</div>
+</div>
+<p><strong>One shared body, two heads.</strong></p>
+<pre class="cs" data-cs="1-7,8-9,10-12"><code class="language-python">class ActorCritic(nn.Module):
     def __init__(self):
         super().__init__()
         self.body = nn.Sequential(
@@ -32,9 +43,19 @@ class ActorCritic(nn.Module):
         self.value_head = nn.Linear(HIDDEN, 1)    # critic: V_phi(s)
     def forward(self, x):
         h = self.body(x)
-        return self.policy_head(h), self.value_head(h).squeeze(-1)   # squeeze drops the extra size-one axis, so each screen gets one guess
-
-def compute_gae(rewards, values, dones, gamma, lam):
+        return self.policy_head(h), self.value_head(h).squeeze(-1)   # squeeze drops the extra size-one axis, so each screen gets one guess</code></pre>
+<div class="code-drop">
+<button aria-expanded="false" class="code-drop-head" type="button">Code notes</button>
+<div class="code-drop-body">
+<ol class="cs-notes">
+<li><span class="cs-n">1</span>One shared body scans the stacked screens down to a small map, flattens it, and turns it into hidden numbers. Each <code>Conv2d</code> slides a small window over the screens and learns one pattern per channel.</li>
+<li><span class="cs-n">2</span>Two heads read the hidden numbers: the actor scores the three moves, the critic guesses the return.</li>
+<li><span class="cs-n">3</span>Forward returns both, with the critic guess squeezed to one number per screen.</li>
+</ol>
+</div>
+</div>
+<p><strong>GAE, added up backward.</strong></p>
+<pre class="cs" data-cs="1-4,5-9"><code class="language-python">def compute_gae(rewards, values, dones, gamma, lam):
     # dones[t] = 1 if the game ended right after move t
     # values has one extra entry: the guess of the screen after the last move
     adv, gae = torch.zeros_like(rewards), 0.0
@@ -42,9 +63,18 @@ def compute_gae(rewards, values, dones, gamma, lam):
         delta = rewards[t] + gamma * values[t + 1] * (1 - dones[t]) - values[t]
         gae = delta + gamma * lam * (1 - dones[t]) * gae
         adv[t] = gae
-    return adv
-
-net = ActorCritic()
+    return adv</code></pre>
+<div class="code-drop">
+<button aria-expanded="false" class="code-drop-head" type="button">Code notes</button>
+<div class="code-drop-body">
+<ol class="cs-notes">
+<li><span class="cs-n">1</span><a href="#acGaeEq">GAE</a> takes the rewards, the critic guesses, and the done flags. The guesses carry one extra entry, the screen after the last move.</li>
+<li><span class="cs-n">2</span>Walking backward, each step surprise blends into the running advantage. The mask drops the next guess when the game ended, so nothing leaks across games.</li>
+</ol>
+</div>
+</div>
+<p><strong>Build, then collect a stretch of play.</strong></p>
+<pre class="cs" data-cs="1-3,4-5,6-14,15-16"><code class="language-python">net = ActorCritic()
 opt = torch.optim.RMSprop(net.parameters(), lr=LEARNING_RATE, eps=EPS_FLOOR)   # eps is a tiny floor that keeps the update from dividing by zero
 obs, info = envs.reset()
 while True:
@@ -59,23 +89,45 @@ while True:
         R.append(torch.as_tensor(r, dtype=torch.float32))   # r_{t+1}: the reward after move t
         D.append(torch.as_tensor(term | trunc, dtype=torch.float32))
     with torch.no_grad():
-        _, v_last = net(torch.as_tensor(obs, dtype=torch.float32) / 255)
-    V = torch.stack(Vs)
+        _, v_last = net(torch.as_tensor(obs, dtype=torch.float32) / 255)</code></pre>
+<div class="code-drop">
+<button aria-expanded="false" class="code-drop-head" type="button">Code notes</button>
+<div class="code-drop-body">
+<ol class="cs-notes">
+<li><span class="cs-n">1</span>Builds the network and its RMSProp optimizer, then resets the games.</li>
+<li><span class="cs-n">2</span>The loop runs forever. Five empty lists wait for rewards, done flags, log chances, values, and entropies.</li>
+<li><span class="cs-n">3</span>Every game plays a few steps with the same network. A move is drawn from the policy chances, the games step, and the log chance, value, entropy, reward, and done flag are stored.</li>
+<li><span class="cs-n">4</span>The critic guess for the screen after the stretch, with gradients off, so GAE can bootstrap from it.</li>
+</ol>
+</div>
+</div>
+<p><strong>Advantages and the two losses.</strong></p>
+<pre class="cs" data-cs="1-4,5-6"><code class="language-python">    V = torch.stack(Vs)
     values = torch.cat([V.detach(), v_last.unsqueeze(0)])
     adv = compute_gae(torch.stack(R), values, torch.stack(D), gamma, lam)
     returns = adv + V.detach()
     actor_loss = -(torch.stack(logps) * adv.detach()).mean()
-    critic_loss = (returns.detach() - V).pow(2).mean()
-    loss = actor_loss + c_v * critic_loss - c_h * torch.stack(ents).mean()
+    critic_loss = (returns.detach() - V).pow(2).mean()</code></pre>
+<div class="code-drop">
+<button aria-expanded="false" class="code-drop-head" type="button">Code notes</button>
+<div class="code-drop-body">
+<ol class="cs-notes">
+<li><span class="cs-n">1</span>Stacks the values with the extra entry, works out GAE, and returns are advantages plus values.</li>
+<li><span class="cs-n">2</span>The <a href="#acLossEq">two losses</a>. <code>detach()</code> holds the advantage and return fixed while each loss trains its own head. The code averages over steps where the equations add, the same total divided by the step count.</li>
+</ol>
+</div>
+</div>
+<p><strong>Whole loss and one optimizer step.</strong></p>
+<pre class="cs" data-cs="1,2-4"><code class="language-python">    loss = actor_loss + c_v * critic_loss - c_h * torch.stack(ents).mean()
     opt.zero_grad(); loss.backward()
     nn.utils.clip_grad_norm_(net.parameters(), GRAD_CAP)
-    opt.step()
-</code></pre>
+    opt.step()</code></pre>
+<div class="code-drop">
+<button aria-expanded="false" class="code-drop-head" type="button">Code notes</button>
+<div class="code-drop-body">
 <ol class="cs-notes">
-<li><span class="cs-n">1</span>Copies of Pong in one batch, each played by the same network; a finished game restarts within the same step, so every step is a real move.</li>
-<li><span class="cs-n">2</span>One shared body with two outputs: the actor’s raw outputs, called <code>logits</code>, for the three moves, and the critic’s guess <var>\(V_\phi(s)\)</var>. Each <code>Conv2d</code> is a convolution layer: it slides a small window over the screens and learns one pattern per channel. AtariPreprocessing shrinks each screen to 84 by 84 by default, so the first layer turns those 84 by 84 screens into a 20 by 20 map, its window 8 wide moved 4 pixels at a time, which is stride 4; the second turns that map into a 9 by 9 map, its window 4 wide moved 2 at a time, stride 2. So the body ends with 32 channels on a 9 by 9 map, 2592 numbers.</li>
-<li><span class="cs-n">3</span><a href="#acGaeEq">GAE</a>, added up backward: each step’s surprise, then the blend; the mask is one minus <code>dones</code>, which drops the next guess when the game ended.</li>
-<li><span class="cs-n">4</span>The stretch of play: the network and its RMSProp (root mean square propagation) optimizer are built first, then each game plays a few steps and the moves, rewards and guesses are collected for the <a href="#acLossEq">two losses</a>.</li>
-<li><span class="cs-n">5</span>The <a href="#acLossEq">two losses</a>: <code>returns</code> is <var>\(\hat R_t\)</var>, and <code>detach()</code> holds <var>\(\hat A_t\)</var> and <var>\(\hat R_t\)</var> fixed. The equations add over steps; the code takes the average over steps instead, which is the same total divided by the number of steps.</li>
-<li><span class="cs-n">6</span>The <a href="#acTotalEq">whole loss</a>, then one step with the optimizer built in note 4; <code>clip_grad_norm_</code> caps the size of <a href="backpropagation.html#autograd">the gradient</a>.</li>
+<li><span class="cs-n">1</span>The <a href="#acTotalEq">whole loss</a>: actor loss, plus the weighted critic loss, minus the entropy bonus.</li>
+<li><span class="cs-n">2</span>Clears gradients, works them out, caps their total size, and takes one RMSProp step.</li>
 </ol>
+</div>
+</div>

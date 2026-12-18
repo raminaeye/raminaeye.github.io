@@ -2,7 +2,7 @@
 <nav aria-label="Builds on" class="prereq-sec"><p>Builds on <a href="gradient-descent.html#in-practice">the gradient step in PyTorch</a></p></nav>
 <h3 id="code-layer"><span class="secnum">6.1</span> The layer</h3>
 <p class="code-lead">Router, top-k, dispatch and combine in one module: dispatch sends each token to its chosen experts, and combine adds their weighted outputs back. The code names the token vector width and the expert hidden width where they first appear.</p>
-<pre class="cs" data-cs="5-17,19-23,24-26,27-38"><code class="language-python">import torch
+<pre class="cs" data-cs="1-17,19-23,24-26,27-38"><code class="language-python">import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
@@ -41,14 +41,14 @@ class MoELayer(nn.Module):
                 0, tok, out.to(x.dtype))
         return y, z, p, idx</code></pre>
 <div class="code-drop"><button type="button" class="code-drop-head" aria-expanded="false">Code notes</button><div class="code-drop-body"><ol class="cs-notes">
-<li><span class="cs-n">1</span>The router matrix <var>\(W_{r}\)</var>, which scores every expert for a token, and the <var>\(N\)</var> experts <var>\(E_{i}\)</var>, each the dense FFN’s Linear, ReLU, Linear.</li>
+<li><span class="cs-n">1</span>The torch imports, then the router matrix <var>\(W_{r}\)</var>, which scores every expert for a token, and the <var>\(N\)</var> experts <var>\(E_{i}\)</var>, each the dense FFN’s Linear, ReLU, Linear.</li>
 <li><span class="cs-n">2</span>Scores <var>\(z\)</var> and shares <var>\(p\)</var>, the router scores turned into chances by the softmax, computed from float32 copies of <var>\(x\)</var> and <var>\(W_{r}\)</var>; under autocast (automatic mixed precision, which runs the model in a faster low-precision format), wrap these lines in autocast disabled. The layer takes a flat token list, so a block flattens batch and sequence first and reshapes back after.</li>
 <li><span class="cs-n">3</span>The chosen set <var>\(S\)</var> and gates <var>\(g\)</var>, the kept shares used as weights; renormalized only when <var>\(k\)</var> &gt; 1.</li>
 <li><span class="cs-n">4</span>Each expert runs only on its tokens: tok names the tokens that picked this expert and slot names which pick each one was, so each output row lands back on its own token, scaled by its gate and added in place.</li>
 </ol></div></div>
 <h3 id="code-step"><span class="secnum">6.2</span> Losses and one training step</h3>
 <p class="code-lead">The two extra losses and one optimizer step with them.</p>
-<pre class="cs" data-cs="1-5,7-9,23-28"><code class="language-python">def load_balance_loss(p, idx, n):
+<pre class="cs" data-cs="1-5,7-9,11-28"><code class="language-python">def load_balance_loss(p, idx, n):
     f = F.one_hot(idx[:, 0], n).float()
     f = f.mean(0)  # top-1 counts
     P = p.mean(0)
@@ -79,7 +79,7 @@ opt.step()</code></pre>
 <div class="code-drop"><button type="button" class="code-drop-head" aria-expanded="false">Code notes</button><div class="code-drop-body"><ol class="cs-notes">
 <li><span class="cs-n">1</span><var>\(f\)</var> counts where tokens went, with one-hot rows marking each token's top expert, <var>\(P\)</var> averages where the router wanted them, and <var>\(L_{aux}\)</var> charges the uneven split, with the top-1 pick in column 0.</li>
 <li><span class="cs-n">2</span><var>\(L_{z}\)</var> charges the squared size of each token’s score list, averaged over the batch. The logsumexp call measures the overall size of a token’s scores.</li>
-<li><span class="cs-n">3</span>The total loss, task plus balance plus z-loss, then one optimizer step.</li>
+<li><span class="cs-n">3</span>The setup sizes and loss weights, a small layer with its AdamW optimizer, random tokens and a random target, one forward pass and the stand-in task loss, then the total loss, task plus balance plus z-loss, and one optimizer step.</li>
 </ol></div></div>
 <h3 id="code-capacity"><span class="secnum">6.3</span> Dropping tokens past capacity</h3>
 <p class="code-lead">A mask of the tokens each expert keeps, in arrival order, for <var>\(k\)</var> = 1.</p>

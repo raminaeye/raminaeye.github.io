@@ -1,5 +1,5 @@
 <h2 id="implementation"><span class="secnum">1</span> Half feed-forward, attention, convolution, half feed-forward</h2>
-<p>The block piece by piece, starting with the macaron FFN. Each half is a two-layer MLP, a multilayer perceptron made of stacked linear layers, whose residual is scaled by <var class="num">\(0.5\)</var>, so two of them add up to one full FFN. In every listing below, KERNEL is 31, STRIDE is 4, and MODEL_WIDTH is 256.</p>
+<p>The block piece by piece, starting with the <var class="term">macaron</var> FFN. Each half is a two-layer MLP, a multilayer perceptron made of stacked linear layers, whose <var class="term">residual</var> is scaled by <var class="num">\(0.5\)</var>, so two of them add up to one full FFN. In every listing below, KERNEL is 31, STRIDE is 4, and MODEL_WIDTH is 256.</p>
 <pre class="cs" data-cs="7-13,15-17"><code class="language-python">import torch.nn as nn
 P = 0.1  # dropout rate
 
@@ -21,7 +21,7 @@ class FFN(nn.Module):
 <li><span class="cs-n">1</span>LayerNorm, expand <var>\(4\times\)</var>, Swish, dropout, project back. Swish, also called SiLU, is a smooth activation: each value is scaled by the sigmoid of itself, so large values pass through nearly unchanged while small ones shrink toward zero. <a href="dropout.html#dropout">Dropout</a> zeroes a random share <code>P</code> of values in training only; a higher rate fights overfitting, a lower one fits faster.</li>
 <li><span class="cs-n">2</span>Half-step residual: only half the output is added.</li>
 </ol></div></div>
-<p>Next, self-attention. <code>MHSA</code> wraps PyTorch's built-in <code>nn.MultiheadAttention</code> with a pre-norm and a residual. It leaves out the relative-position bonus, which is in <a href="conformer.html#mhsa">Attention with relative positions</a> (The Conformer Block). Its mask <code>m</code> is True where a key is hidden, PyTorch's convention.</p>
+<p>Next, <var class="term">self-attention</var>. <code>MHSA</code> wraps PyTorch's built-in <code>nn.MultiheadAttention</code> with a pre-norm and a <var class="term">residual</var>. It leaves out the relative-position bonus, which is in <a href="conformer.html#mhsa">Attention with relative positions</a> (The <var class="term">Conformer</var> Block). Its mask <code>m</code> is True where a key is hidden, PyTorch's convention.</p>
 <pre class="cs" data-cs="6-9,12-17"><code class="language-python">MHA = nn.MultiheadAttention
 
 class MHSA(nn.Module):
@@ -43,7 +43,7 @@ class MHSA(nn.Module):
 <li><span class="cs-n">1</span>Pre-norm and PyTorch multi-head attention.</li>
 <li><span class="cs-n">2</span>Query, key and value are all the normed frames <code>q</code>, which makes it self-attention. <code>m</code> must broadcast to one score grid per head; True hides that key. The output is added back as a residual.</li>
 </ol></div></div>
-<p>Now the convolution module, the class <code>Conv</code>, named after the Conv term of the block. Conv1d wants channels first, hence the transposes. The padding keeps the length only for an odd kernel <var>\(k\)</var>, so PyTorch ports use an odd kernel. BatchNorm, short for batch normalization, rescales each channel using statistics measured over the batch. The depthwise kernel is 31 encoder frames wide; Section 3 derives why each such frame covers 40 ms, making the span about <var class="num">\(1.24\)</var> seconds.</p>
+<p>Now the <var class="term">convolution</var> module, the class <code>Conv</code>, named after the Conv term of the block. Conv1d wants channels first, hence the transposes. The padding keeps the length only for an odd kernel <var>\(k\)</var>, so PyTorch ports use an odd kernel. BatchNorm, short for <var class="term">batch normalization</var>, rescales each channel using statistics measured over the batch. The <var class="term">depthwise</var> kernel is 31 encoder frames wide; Section 3 derives why each such frame covers 40 ms, making the span about <var class="num">\(1.24\)</var> seconds.</p>
 <pre class="cs" data-cs="7-8,9-13,14-17,19-25"><code class="language-python">class Conv(nn.Module):
     def __init__(self, d, k):
         super().__init__()
@@ -75,7 +75,7 @@ class MHSA(nn.Module):
 <li><span class="cs-n">3</span><a href="batch-normalization.html#batchnorm">BatchNorm</a>, Swish, pointwise convolution and dropout.</li>
 <li><span class="cs-n">4</span>Transposes to channels first and back, with a residual around the module.</li>
 </ol></div></div>
-<p><code>ConformerBlock</code> puts the three classes together; its <code>forward</code> runs the lines from <a href="conformer.html#conformer-block">Inside the block</a> (The Conformer Block) in order.</p>
+<p><code>ConformerBlock</code> puts the three classes together; its <code>forward</code> runs the lines from <a href="conformer.html#conformer-block">Inside the block</a> (The <var class="term">Conformer</var> Block) in order.</p>
 <pre class="cs" data-cs="4-15,17-18"><code class="language-python">class ConformerBlock(nn.Module):
     def __init__(self, d, n, k):
         super().__init__()
@@ -99,7 +99,7 @@ blk = ConformerBlock(256, 4, KERNEL)</code></pre>
 <li><span class="cs-n">2</span>One block at Conformer (M) width 256, 4 heads, with the depthwise kernel 31 wide.</li>
 </ol></div></div>
 <hr/>
-<p>One linear layer gives each frame a score per vocabulary item, and softmax turns those scores (logits) into probabilities. A <strong><a href="ctc-loss.html">CTC loss</a></strong> (connectionist temporal classification) then aligns them with the text without anyone marking which frame belongs to which character: it lets frames emit a blank, collapses repeats, and adds up the probability of every frame-by-frame path that collapses to the right text.</p>
+<p>One linear layer gives each frame a score per vocabulary item, and <var class="term">softmax</var> turns those scores (logits) into probabilities. A <strong><a href="ctc-loss.html">CTC loss</a></strong> (connectionist temporal classification) then aligns them with the text without anyone marking which frame belongs to which character: it lets frames emit a blank, collapses repeats, and adds up the probability of every frame-by-frame path that collapses to the right text.</p>
 <pre class="cs" data-cs="3-6,7-10,11-14"><code class="language-python">import torch, torch.nn as nn
 B, T, V = BATCH, SEQ_LEN, VOCAB_SIZE
 enc_out = torch.randn(B, T, 256)

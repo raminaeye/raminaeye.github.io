@@ -98,10 +98,10 @@
   var chips = [];
   QF.KEY_DEG.forEach(function (d, i) {
     var R = S * QF.KN - 8, c = Math.cos(d * RAD), s = -Math.sin(d * RAD);
-    gK.appendChild(el('line', { x1: CX, y1: CY, x2: f1(CX + R * c), y2: f1(CY + R * s), style: 'stroke:#a04000;stroke-width:2.5px' }));
-    var bx = CX + (R - 2) * c, by = CY + (R - 2) * s, tx = CX + (R + 8) * c, ty = CY + (R + 8) * s;
-    gHeads.appendChild(el('path', { d: 'M' + f1(tx) + ',' + f1(ty) + ' L' + f1(bx - 5 * s) + ',' + f1(by + 5 * c) +
-      ' L' + f1(bx + 5 * s) + ',' + f1(by - 5 * c) + ' z', style: 'fill:#a04000;stroke:#ffffff;stroke-width:1px;stroke-linejoin:round' }));
+    gK.appendChild(el('line', { x1: CX, y1: CY, x2: f1(CX + (R - 2) * c), y2: f1(CY + (R - 2) * s), style: 'stroke:#a04000;stroke-width:2.5px' }));
+    /* carrier segment above the handle carries the marker head, tip on the drag limit circle at R + 8 */
+    gHeads.appendChild(el('line', { x1: f1(CX + (R - 2) * c), y1: f1(CY + (R - 2) * s), x2: f1(CX + (R + 6) * c), y2: f1(CY + (R + 6) * s),
+      'marker-end': 'url(#f-qfread-arr-orange)', style: 'stroke:#a04000;stroke-width:2.5px' }));
     var lc = Math.cos(d * RAD), ls = Math.sin(d * RAD);
     var x = CX + QF.LAB_R * lc, y = CY - QF.LAB_R * ls + 6, anc = Math.abs(lc) < 0.3 ? 'middle' : (lc > 0 ? 'start' : 'end');
     var t = el('text', { id: 'xq-k_' + QF.RG[i], x: 0, y: f1(y), style: 'fill:#2c3e50' }, QF.RG[i]); gK.appendChild(t);

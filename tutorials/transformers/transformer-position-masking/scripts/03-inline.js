@@ -1,49 +1,82 @@
 
-  (function () {
-    var root = document.getElementById('clockTool'); if (!root) return;
-    var s = document.getElementById('clockPos');
-    var hand = document.getElementById('clockHand'), marker = document.getElementById('clockMarker');
-    var readout = document.getElementById('clockReadout'), pairLabel = document.getElementById('clockPairLabel');
-    var pair = 'fast';
-    var CX = 200, CY = 110, R = 70;
-    var PTS = [[52.0,60.0],[74.1,76.5],[96.3,112.4],[118.4,138.8],[140.5,138.3],[162.7,119.8],[184.8,109.9],[206.9,127.6],[229.1,166.0],[251.2,197.7],[273.3,199.7],[295.5,174.0],[317.6,145.6],[339.7,139.7],[361.9,158.9],[384.0,181.3]];
-    function draw() {
-      var p = +s.value;
-      var speed = pair === 'fast' ? 1 : Math.pow(10000, -14 / 16);
-      var a = p * speed;
-      hand.setAttribute('x2', (CX + R * Math.cos(a)).toFixed(1));
-      hand.setAttribute('y2', (CY - R * Math.sin(a)).toFixed(1));
-      marker.setAttribute('cx', PTS[p][0]);
-      marker.setAttribute('cy', PTS[p][1]);
-      pairLabel.textContent = pair === 'fast' ? 'first dims (fast)' : 'last dims (slow)';
-      var sim = 0.4 + (214 - PTS[p][1]) / 154 * 0.6;
-      if (pair === 'slow') {
-        readout.textContent = 'The slow pair barely turns, so this hand stays near where it started. The marker below follows the Figure 3 curve for the whole encoding.';
-      } else {
-        readout.textContent = 'On the Figure 3 curve, the whole encoding ' +
-          (sim >= 0.7 ? 'still points near position 0.' : 'points away from position 0.');
-      }
-    }
-    s.addEventListener('input', draw);
-    Array.prototype.forEach.call(root.querySelectorAll('button[data-pair]'), function (b) {
-      b.addEventListener('click', function () {
-        pair = b.getAttribute('data-pair');
-        Array.prototype.forEach.call(root.querySelectorAll('button[data-pair]'), function (x) {
-          x.classList.toggle('active', x === b);
-        });
-        draw();
-      });
-    });
-    /* walkthrough stages: fast pair far out, slow pair at the same place, default fast pair */
-    root.wtStep = function (ordinal) {
-      var stages = [['fast', 15], ['slow', 15], ['fast', 5]];
-      var st = stages[Math.max(0, Math.min(stages.length - 1, ordinal | 0))];
-      pair = st[0]; s.value = String(st[1]);
-      Array.prototype.forEach.call(root.querySelectorAll('button[data-pair]'), function (x) {
-        x.classList.toggle('active', x.getAttribute('data-pair') === pair);
-      });
-      draw();
-    };
-    draw();
-  })();
-  
+        (function () {
+            var nav = document.querySelector('.topnav');
+            function onNavScroll() {
+                nav.classList.toggle('scrolled', window.scrollY > 4);
+            }
+            window.addEventListener('scroll', onNavScroll, { passive: true });
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape') {
+                    document.getElementById('navPanel').classList.remove('open');
+                    document.getElementById('navToggle').setAttribute('aria-expanded', 'false');
+                }
+            });
+            window.addEventListener('resize', function () {
+                if (window.innerWidth > 768) {
+                    document.getElementById('navPanel').classList.remove('open');
+                    document.getElementById('navToggle').setAttribute('aria-expanded', 'false');
+                }
+            });
+            onNavScroll();
+            var toggle = document.getElementById('navToggle');
+            var panel = document.getElementById('navPanel');
+            if (toggle && panel) {
+                toggle.addEventListener('click', function () {
+                    var open = panel.classList.toggle('open');
+                    toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+                });
+                panel.addEventListener('click', function (e) {
+                    if (e.target && e.target.classList && e.target.classList.contains('panel-link')) {
+                        panel.classList.remove('open');
+                        toggle.setAttribute('aria-expanded', 'false');
+                    }
+                });
+            }
+            var links = Array.prototype.slice.call(document.querySelectorAll('.tab-strip a.tab-chip[href^="#"]'));
+            if (!links.length) return;
+            var tabMap = {};
+            links.forEach(function (a) { tabMap[a.getAttribute('href').slice(1)] = a; });
+            var current = null;
+            function centerTab(tab) {
+                var strip = tab.parentElement;
+                if (!strip || !strip.classList.contains('tab-strip')) return;
+                var sr = strip.getBoundingClientRect();
+                var pr = tab.getBoundingClientRect();
+                strip.scrollLeft += (pr.width >= sr.width) ? (pr.left - sr.left) : (pr.left - sr.left) - (sr.width - pr.width) / 2;
+            }
+            function setActive(id) {
+                if (!tabMap[id] || id === current) return;
+                current = id;
+                links.forEach(function (a) {
+                    a.classList.toggle('active', a.getAttribute('href') === '#' + id);
+                });
+                centerTab(tabMap[id]);
+            }
+            links.forEach(function (a) {
+                a.addEventListener('click', function () {
+                    setActive(a.getAttribute('href').slice(1));
+                });
+            });
+            setActive(links[0].getAttribute('href').slice(1));
+            if ('IntersectionObserver' in window) {
+                var obs = new IntersectionObserver(function (entries) {
+                    entries.forEach(function (en) {
+                        if (en.isIntersecting) setActive(en.target.id);
+                    });
+                }, { rootMargin: '-35% 0px -55% 0px' });
+                Object.keys(tabMap).forEach(function (id) {
+                    var el = document.getElementById(id);
+                    if (el) obs.observe(el);
+                });
+                window.addEventListener('scroll', function () {
+                    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) {
+                        setActive(links[links.length - 1].getAttribute('href').slice(1));
+                    }
+                }, { passive: true });
+            }
+            window.addEventListener('load', function () {
+                var act = document.querySelector('.tab-strip a.active');
+                if (act) centerTab(act);
+            });
+        })();
+    

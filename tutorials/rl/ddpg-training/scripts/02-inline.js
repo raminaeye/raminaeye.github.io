@@ -251,9 +251,8 @@
       dots.forEach(function (d, i) { d.classList.toggle('active', i === k); });
       prev.disabled = (k === 0);
       next.disabled = (k === 5);
-      var walkCard = document.getElementById('ddpgTrainEq');
-      if (walkCard) walkCard.style.display = (k < 4) ? 'none' : '';
-      if (eqWhat) eqWhat.style.display = (k < 4) ? 'none' : '';
+      /* The soft-update card stays visible at every step so its dropdown
+         can open and the walkthrough marker can land on the equation. */
       if (finalLine) finalLine.style.display = (k === 5) ? '' : 'none';
     }
 

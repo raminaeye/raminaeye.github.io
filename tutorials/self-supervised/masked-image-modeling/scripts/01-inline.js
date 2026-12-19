@@ -1,1 +1,2 @@
-if (typeof hljs !== 'undefined') hljs.highlightAll();
+/* page: canvas text takes the darker text shades so it reaches 4.5:1 (fills keep the palette) */
+(function(){var M={'#ca6f1e':'#a3520f','#148f77':'#117a65','#7f8c8d':'#616a6b','#e67e22':'#a3520f','#2980b9':'#1f6fa8','#2a7fbf':'#1f6fa8','#3498db':'#1f6fa8','#d35400':'#a84300','#95a5a6':'#616a6b','#5dade2':'#1f6fa8'};if(!window.CanvasRenderingContext2D)return;var P=CanvasRenderingContext2D.prototype,f=P.fillText;P.fillText=function(){var s=this.fillStyle,d=typeof s==='string'&&M[s.toLowerCase()];if(d)this.fillStyle=d;var r=f.apply(this,arguments);if(d)this.fillStyle=s;return r;};})();

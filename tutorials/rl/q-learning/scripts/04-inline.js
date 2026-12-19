@@ -90,6 +90,13 @@
         /* the episode path and its falls, while a run plays (always keep #qtWalk
            present in the SVG so walkthrough part anchors resolve at rest too) */
         var walkG = F.el('g', { id: 'qtWalk' }, svg);
+        if (!lastSegs) {
+          /* At rest no brown episode line is drawn, but the walkthrough part
+             anchor for qtWalk still needs a non-zero box to land on. An
+             invisible floor-sized rect gives the group that box without
+             changing what the reader sees. */
+          F.el('rect', { x: X0, y: Y0, width: CELL * 12, height: CELL * 4, fill: 'none', stroke: 'none' }, walkG);
+        }
         if (lastSegs) {
           lastSegs.forEach(function (seg) {
             if (seg.length > 1) F.el('polyline', { 'class': 'qf-walk', points: seg.map(function (s) { return f.cx(s % 12) + ',' + f.cy(Math.floor(s / 12)); }).join(' ') }, walkG);

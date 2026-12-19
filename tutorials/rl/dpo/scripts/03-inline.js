@@ -89,11 +89,11 @@
     };
     /* Push arrows on the policy bars. */
     var push = {
-      chosen: mk('line', { x1: BAR.chosen.pol + 62, y1: 187, x2: BAR.chosen.pol + 62, y2: 161, stroke: DARK, 'stroke-width': 3, 'marker-end': 'url(#dpoarrDark)' }),
+      chosen: mk('line', { x1: BAR.chosen.pol + 62, y1: 163, x2: BAR.chosen.pol + 62, y2: 137, stroke: DARK, 'stroke-width': 3, 'marker-end': 'url(#dpoarrDark)' }),
       rejected: mk('line', { x1: BAR.rejected.pol + 62, y1: 207, x2: BAR.rejected.pol + 62, y2: 235, stroke: DARK, 'stroke-width': 3, 'marker-end': 'url(#dpoarrDark)' })
     };
     var pushLabels = {
-      chosen: text(BAR.chosen.pol + 86, 157, 'start', 'elabel', 26, '#5d6d7e', 'push'),
+      chosen: text(BAR.chosen.pol + 86, 151, 'start', 'elabel', 26, '#5d6d7e', 'push'),
       rejected: text(BAR.rejected.pol + 86, 199, 'start', 'elabel', 26, '#5d6d7e', 'push')
     };
     /* Margin bar between the pairs. */
@@ -172,11 +172,11 @@
       push.chosen.setAttribute('stroke-width', th.toFixed(2));
       push.rejected.setAttribute('stroke-width', th.toFixed(2));
       var tc = BASE - hc, tr = BASE - hr;
-      push.chosen.setAttribute('y1', tc + 10);
-      push.chosen.setAttribute('y2', tc - 16);
+      push.chosen.setAttribute('y1', tc - 14);
+      push.chosen.setAttribute('y2', tc - 40);
       push.rejected.setAttribute('y1', tr - 36);
       push.rejected.setAttribute('y2', tr - 8);
-      pushLabels.chosen.setAttribute('y', tc - 20);
+      pushLabels.chosen.setAttribute('y', tc - 26);
       pushLabels.rejected.setAttribute('y', tr - 44);
       /* Margin bar: chosen implicit reward minus rejected, from the centre
          toward the chosen end. */

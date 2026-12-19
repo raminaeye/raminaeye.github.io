@@ -257,5 +257,23 @@
     src.onended=function(){ playBtn.disabled=false; playBtn.textContent='Play original'; };
     src.start();
   });
+  var demo=document.getElementById('specTool');
+  if(demo) demo.wtStep=function(ordinal){
+    var states=[
+      {sound:'keys', k:2},   /* rest */
+      {sound:'keys', k:1},   /* one block */
+      {sound:'keys', k:8},   /* steady keys rebuilt */
+      {sound:'glide', k:8},  /* glide at the same count */
+      {sound:'glide', k:32}  /* every block kept */
+    ];
+    var st=states[Math.max(0,Math.min(states.length-1,ordinal))];
+    sound=st.sound; k=st.k;
+    for(var z=0;z<soundBtns.length;z++){
+      var on=soundBtns[z].getAttribute('data-s')===sound;
+      soundBtns[z].classList.toggle('on', on);
+      soundBtns[z].setAttribute('aria-pressed', on?'true':'false');
+    }
+    draw();
+  };
   draw();
 })();

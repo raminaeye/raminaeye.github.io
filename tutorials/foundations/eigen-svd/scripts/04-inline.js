@@ -71,7 +71,10 @@
     E('w1MeanLab').style.display=onMean?'':'none';
     E('w1MeanDot').setAttribute('cx',st.c[0]); E('w1MeanDot').setAttribute('cy',st.c[1]);
     E('w1MeanLab').setAttribute('x',st.c[0]); E('w1MeanLab').setAttribute('y',st.c[1]+30);
-    E('w1Arrow').style.display='none'; E('w1ArrowH').style.display='none';
+    var arr=E('w1Arrow');
+    arr.style.display=onMean?'':'none';
+    arr.setAttribute('x1',140); arr.setAttribute('y1',124);
+    arr.setAttribute('x2',172); arr.setAttribute('y2',124);
     Object.keys(LAB).forEach(function(k){
       var t=E(LAB[k]);
       t.style.display=(st.lab.indexOf(k)>=0)?'':'none';

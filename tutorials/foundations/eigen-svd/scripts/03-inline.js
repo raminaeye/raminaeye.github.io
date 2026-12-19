@@ -9,8 +9,8 @@
   var OX=118, OY=122, SC=52;
   var rhoIn=document.getElementById('covRho'), out=document.getElementById('covOut');
   function E(id){ return document.getElementById(id); }
-  var e1=E('covE1'), e2=E('covE2'), sh=E('covShadow'), ol=E('covOutL'), oh=E('covOutH'),
-      il=E('covInL'), ih=E('covInH'), hd=E('covHandle'), hit=E('covHit');
+  var e1=E('covE1'), e2=E('covE2'), sh=E('covShadow'), ol=E('covOutL'),
+      il=E('covInL'), hd=E('covHandle'), hit=E('covHit');
   var phi=60*Math.PI/180, dragging=false, DEG=Math.PI/180;
   function eig(rho){
     return {th:(rho>0?Math.PI/4:0), l1:1+rho, l2:1-rho};
@@ -21,14 +21,9 @@
     el.setAttribute('x1', OX); el.setAttribute('y1', OY);
     el.setAttribute('x2', p[0].toFixed(1)); el.setAttribute('y2', p[1].toFixed(1));
   }
-  function setArrow(line, head, ang, len){
-    setLine(line, ang, len);
-    var p=pt(ang, len+9), q=pt(ang, len);
-    var ax=Math.cos(ang), ay=-Math.sin(ang), px=-ay, py=ax;
-    head.setAttribute('points',
-      p[0].toFixed(1)+','+p[1].toFixed(1)+' '+
-      (q[0]+4.5*px).toFixed(1)+','+(q[1]+4.5*py).toFixed(1)+' '+
-      (q[0]-4.5*px).toFixed(1)+','+(q[1]-4.5*py).toFixed(1));
+  function setArrow(line, ang, len){
+    /* marker-end in the SVG draws the head, tip at the line end */
+    setLine(line, ang, len+9);
   }
   function lineDist(a, b){
     var d=Math.abs(a-b)%Math.PI;
@@ -55,8 +50,8 @@
     var sp=pt(phi, spread*SC), sm=pt(phi+Math.PI, spread*SC);
     sh.setAttribute('x1', sm[0].toFixed(1)); sh.setAttribute('y1', sm[1].toFixed(1));
     sh.setAttribute('x2', sp[0].toFixed(1)); sh.setAttribute('y2', sp[1].toFixed(1));
-    setArrow(ol, oh, cvAng, cvLen*SC);
-    setArrow(il, ih, phi, SC);
+    setArrow(ol, cvAng, cvLen*SC);
+    setArrow(il, phi, SC);
     var tip=pt(phi, SC);
     hd.setAttribute('cx', tip[0].toFixed(1)); hd.setAttribute('cy', tip[1].toFixed(1));
     var hdot=E('covHandleDot'); if(hdot){ hdot.setAttribute('cx', tip[0].toFixed(1)); hdot.setAttribute('cy', tip[1].toFixed(1)); }
@@ -114,5 +109,17 @@
     else used=false;
     if(used){ draw(false); ev.preventDefault(); }
   });
+  var demo=document.getElementById('covTool');
+  if(demo) demo.wtStep=function(ordinal){
+    var states=[
+      {rho:0.45, phi:60*DEG},   /* rest, off axis */
+      {rho:0, phi:60*DEG},      /* round cloud, nothing stretches */
+      {rho:0.45, phi:Math.PI/4},/* long eigen-direction */
+      {rho:0.45, phi:3*Math.PI/4},/* short eigen-direction */
+      {rho:0.9, phi:60*DEG}     /* together, thin cloud */
+    ];
+    var st=states[Math.max(0,Math.min(states.length-1,ordinal))];
+    rhoIn.value=st.rho; phi=st.phi; draw(false);
+  };
   draw();
 })();

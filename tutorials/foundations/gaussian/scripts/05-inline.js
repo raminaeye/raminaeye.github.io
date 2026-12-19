@@ -100,14 +100,19 @@
     else used = false;
     if (used) { ev.preventDefault(); P = clampP(q); draw(); }
   });
-  /* Narration stages, idempotent: 0 rest, 1 same plain distance along the
-     tilt, 2 same plain distance across it, 3 a longer cloud along the tilt. */
+  /* Narration stages, idempotent and clamped. Ordinal map, each step visibly
+     distinct in cloud shape, point position and both bars:
+     0 rest, long axis 1.8, point across the tilt near the centre;
+     1 long axis 1.8, point moved along the tilt, cloud bar short;
+     2 long axis 1.2, point across the tilt at the same plain distance as
+       step 1, cloud bar long and the cloud itself shorter;
+     3 long axis 2.4, point far along the tilt of the longer cloud. */
   var gcDemoEl = document.getElementById('gcDemo');
   if (gcDemoEl) gcDemoEl.wtStep = function (ordinal) {
     var stages = [
       { a: 1.8, p: [-0.85, 0.75] },
       { a: 1.8, p: [0.85, 0.85] },
-      { a: 1.8, p: [-0.85, 0.85] },
+      { a: 1.2, p: [-0.85, 0.85] },
       { a: 2.4, p: [1.7, 1.7] }
     ];
     var st = stages[Math.max(0, Math.min(stages.length - 1, Math.round(ordinal)))];

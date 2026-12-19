@@ -8,10 +8,20 @@ var DZ = (function () {
     while (svg.firstChild) svg.removeChild(svg.firstChild);
     var P = svg.id === 'dwSvg' ? 'moedesignfig' : 'moedesigntool';
     function grp(name) { var g = el('g', { id: P + '-' + name }); svg.appendChild(g); return g; }
+    var defs = el('defs', {}), mk = el('marker', { id: P + '-arr-grey', markerHeight: 5, markerUnits: 'userSpaceOnUse', markerWidth: 5, orient: 'auto-start-reverse', refX: 9, refY: 5, viewBox: '0 0 10 10' });
+    mk.appendChild(el('path', { d: 'M0 0 L10 5 L0 10 z', style: 'fill:#7f8c8d;stroke:none' }));
+    defs.appendChild(mk); svg.appendChild(defs);
+    var gConn = grp('connectors');
     var gTok = grp('token'), gRouter = grp('router'), gExp = grp('experts');
+    var ar = 'url(#' + P + '-arr-grey)';
+    if (o.dense) {
+      gConn.appendChild(el('path', { 'class': 'dz-ar', d: 'M180 28 V50 H160 V71.5', 'marker-end': ar }));
+    } else {
+      gConn.appendChild(el('path', { 'class': 'dz-ar', d: 'M180 28 V39.5', 'marker-end': ar }));
+      gConn.appendChild(el('path', { 'class': 'dz-ar', d: 'M180 62 V71.5', 'marker-end': ar }));
+    }
     gTok.appendChild(el('rect', { 'class': 'dz-tok', x: 150, y: 4, width: 60, height: 24, rx: 12 }));
     gTok.appendChild(el('text', { x: 180, y: 21, 'text-anchor': 'middle' }, 'token'));
-    gTok.appendChild(el('path', { 'class': 'dz-ar', d: 'M180 28 V40' }));
     if (!o.dense) { gRouter.appendChild(el('rect', { 'class': 'dz-router', x: 130, y: 40, width: 100, height: 22, rx: 5 })); gRouter.appendChild(el('text', { x: 180, y: 56, 'text-anchor': 'middle' }, 'router')); }
     var X0 = 20, Y0 = 72, W = 320, H = 104;
     if (o.dense) {

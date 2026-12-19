@@ -78,6 +78,10 @@ var FT = (function () {
   function draw() {
     FT.clear(svg);
     var tr = TRAIN[cur];
+    var defs = FT.el('defs', {}); svg.appendChild(defs);
+    var mk = FT.el('marker', { id: 'fttool-arr-green', viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 8, markerHeight: 8, markerUnits: 'userSpaceOnUse', orient: 'auto-start-reverse' });
+    mk.appendChild(FT.el('path', { d: 'M0 0 L10 5 L0 10 z', style: 'fill:#117864' }));
+    defs.appendChild(mk);
     var gW = FT.el('g', { id: 'fttool-weights' }); svg.appendChild(gW);
     gW.appendChild(FT.el('text', { 'class': 'ft-b', x: 4, y: 14 }, 'all weights'));
     var y = 24, H = 252, order = ['moe', 'att', 'ffn', 'rest'], names = { moe: 'experts', att: 'attention', ffn: 'dense FFN', rest: 'embeddings, routers' };
@@ -85,8 +89,15 @@ var FT = (function () {
       var h = H * AREA[g], on = tr.indexOf(g) >= 0;
       gW.appendChild(FT.el('rect', { 'class': on ? 'ft-area-t' : 'ft-area-f', x: 4, y: y.toFixed(1), width: 54, height: (h - 2).toFixed(1), rx: 2 }));
       if (h > 14) gW.appendChild(FT.el('text', { 'class': 'ft-s', x: 62, y: (y + Math.min(h / 2 + 4, 16)).toFixed(1) }, names[g]));
+      if (g === 'rest') {
+        gW.appendChild(FT.el('text', { 'class': 'ft-s', x: 62, y: 272 }, 'embeddings,'));
+        gW.appendChild(FT.el('text', { 'class': 'ft-s', x: 62, y: 284 }, 'routers'));
+      }
       y += h;
     });
+    var gTok = FT.el('g', { id: 'fttool-token' }); svg.appendChild(gTok);
+    gTok.appendChild(FT.el('path', { 'class': 'ft-path', d: 'M142 280 V32 H149.2', 'marker-end': 'url(#fttool-arr-green)' }));
+    gTok.appendChild(FT.el('circle', { 'class': 'ft-tok', cx: 142, cy: 284, r: 5 }));
     svg.appendChild(FT.el('text', { 'class': 'ft-b', id: 'fttool-path-label', x: 150, y: 14 }, 'one token\u2019s path'));
     var rows = FT.stack(svg, 150, 24, { idp: 'fttool', train: function (g) { return tr.indexOf(g) >= 0; }, path: true, ring: true });
     var lit = 0;
@@ -94,9 +105,6 @@ var FT = (function () {
       if (tr.indexOf('att') >= 0) lit++;
       if (r.moe ? tr.indexOf('moe') >= 0 : tr.indexOf('ffn') >= 0) lit++;
     });
-    var gTok = FT.el('g', { id: 'fttool-token' }); svg.appendChild(gTok);
-    gTok.appendChild(FT.el('path', { 'class': 'ft-path', d: 'M142 280 V30' }));
-    gTok.appendChild(FT.el('circle', { 'class': 'ft-tok', cx: 142, cy: 284, r: 5 }));
     var gOut = FT.el('g', { id: 'fttool-outcome' }); svg.appendChild(gOut);
     gOut.appendChild(FT.el('text', { 'class': 'ft-b', x: 4, y: 300 }, 'ST-MoE outcome'));
     gOut.appendChild(FT.el('text', { x: 4, y: 320 }, OUT[cur]));

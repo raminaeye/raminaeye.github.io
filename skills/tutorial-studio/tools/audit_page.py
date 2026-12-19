@@ -46,10 +46,10 @@ def audit_page(repo: str, html_name: str):
     if re.search(r"(^|[}\s])strong\s*\{[^}]*color\s*:\s*#(2980b9|007bff|0056b3)", style_text, re.I):
         errors.append(f"FMT-2 {html_name}: inline CSS styles <strong> blue (blue is link-only). Fix: remove color from strong rule or use tutorial-base.css.")
 
-    # FMT-3: Avoid <b> in prose; use <strong> for key terms
+    # FMT-3: Avoid <b> in prose; use <var class="term"> for technical terms/algorithms and <strong> only for structural lead-ins
     b_tags = body.find_all("b")
     if b_tags:
-        warnings.append(f"FMT-3 {html_name}: {len(b_tags)} <b> tag(s) found; prefer <strong> for first-mention key terms.")
+        warnings.append(f"FMT-3 {html_name}: {len(b_tags)} <b> tag(s) found; use <var class=\"term\"> for technical terms/algorithms or <strong> only for structural lead-ins.")
 
     # FMT-4: Inline math should be wrapped in <var>
     all_math = len(re.findall(r"\\\(", str(body_clone)))
@@ -223,12 +223,17 @@ def audit_page(repo: str, html_name: str):
         if not det.has_attr("open"):
             warnings.append(f"PREREQ-1 {html_name}: <details class=\"prereq\"> is closed at rest; add open attribute.")
 
-    # DROP-1: Never ship an empty .eq-drop-body, .fig-drop-body, or .code-drop-body
+    # DROP-1 / DROP-2: Never ship an empty dropdown body, and flag oversized bodies (> 200 words)
     for dcls, bsel in (("eq-drop", ".eq-drop-body"), ("fig-drop", ".fig-drop-body, .adc-drop-body, .lti-drop-body"), ("code-drop", ".code-drop-body")):
         for d in body.find_all(class_=dcls):
             b = d.select_one(bsel)
-            if not b or not b.get_text(strip=True):
+            btxt = b.get_text(" ", strip=True) if b else ""
+            if not b or not btxt:
                 errors.append(f"DROP-1 {html_name}: .{dcls} '{d.get('id') or '?'}' has an empty dropdown body — never ship a button that opens nothing.")
+            else:
+                wc = len(btxt.split())
+                if wc > 200:
+                    warnings.append(f"DROP-2 {html_name}: .{dcls} '{d.get('id') or '?'}' body is {wc} words (> 200 cap); trim repetition or split by group.")
 
     # CODE-1 / CODE-2 / CODE-3 / CODE-4: data-cs existence, parity, bounds, and coverage
     for pi, pre in enumerate(body.find_all("pre", class_="cs"), 1):
@@ -277,13 +282,15 @@ def audit_page(repo: str, html_name: str):
         if not ol.find_parent(class_="code-drop"):
             warnings.append(f"CODE-DROP-1 {html_name}: <ol class=\"cs-notes\"> sits outside .code-drop in source; wrap in .code-drop.")
 
-    # DIAG-12: SVG arrow & marker geometry (disconnected arrows, skewed polygon arrowheads, duplicate/unstyled markers)
+    # DIAG-12: SVG arrow & marker geometry (disconnected arrows, skewed polygon arrowheads, duplicate/unstyled/missing-local markers)
     seen_marker_ids = set()
     for si, svg in enumerate(body.find_all("svg"), 1):
         svg_label = (svg.find_parent("figure").get("id") if svg.find_parent("figure") else None) or svg.get("id") or f"svg#{si}"
+        local_marker_ids = set()
         for mk in svg.find_all("marker"):
             mid = (mk.get("id") or "").strip()
             if mid:
+                local_marker_ids.add(mid)
                 if mid in seen_marker_ids:
                     warnings.append(
                         f"DIAG-12 {html_name}: duplicate <marker id='{mid}'> in '{svg_label}'. Prefix <defs> IDs per figure (fN-...)."
@@ -293,6 +300,15 @@ def audit_page(repo: str, html_name: str):
                 if "fill" not in (mp.get("style") or "").lower():
                     warnings.append(
                         f"DIAG-12 {html_name}: <marker id='{mid or '?'}'> in '{svg_label}' uses <path> without inline style='fill:...;stroke:none'."
+                    )
+        # Check every marker-end/marker-start url(#...) is defined inside THIS SVG (no cross-SVG global marker leaks)
+        for mel in svg.find_all(["line", "path", "polyline"]):
+            for attr in ("marker-end", "marker-start"):
+                mref = mel.get(attr) or ""
+                mm = re.search(r"url\(\s*#([^)\s]+)\s*\)", mref)
+                if mm and mm.group(1) not in local_marker_ids:
+                    warnings.append(
+                        f"DIAG-12 {html_name}: '{svg_label}' {attr}='{mref}' references a marker not defined inside this SVG."
                     )
         # Collect non-background target shapes (rects, circles, 4+ point polygons)
         boxes = []
@@ -390,11 +406,21 @@ def audit_page(repo: str, html_name: str):
                 is_axis = L >= 200.0 and (abs(x2 - x1) < 1.0 or abs(y2 - y1) < 1.0)
                 if not is_axis:
                     d_start = min(_dist_box(x1, y1, b) for b in boxes)
-                    if d_start <= 12.0 and not _ray_hits(tip_x, tip_y, ux, uy, max_d=18.0):
-                        errors.append(
-                            f"DIAG-12 {html_name}: disconnected arrow in '{svg_label}' "
-                            f"({x1:.0f},{y1:.0f})->({x2:.0f},{y2:.0f}) tip=({tip_x:.0f},{tip_y:.0f}) misses all target boxes."
-                        )
+                    if d_start <= 12.0:
+                        if not _ray_hits(tip_x, tip_y, ux, uy, max_d=18.0):
+                            errors.append(
+                                f"DIAG-12 {html_name}: disconnected arrow in '{svg_label}' "
+                                f"({x1:.0f},{y1:.0f})->({x2:.0f},{y2:.0f}) tip=({tip_x:.0f},{tip_y:.0f}) misses all target boxes."
+                            )
+                        elif not _ray_hits(tip_x, tip_y, ux, uy, max_d=8.0):
+                            warnings.append(
+                                f"DIAG-12 {html_name}: arrow gap in '{svg_label}' "
+                                f"({x1:.0f},{y1:.0f})->({x2:.0f},{y2:.0f}) tip stops >8 units short of target edge."
+                            )
+
+    # TAIL-1: Warn if built HTML is missing closing </body> or </html>
+    if not re.search(r"</body\s*>", raw, re.I) or not re.search(r"</html\s*>", raw, re.I):
+        warnings.append(f"TAIL-1 {html_name}: missing closing </body> or </html> tag.")
 
     return errors, warnings
 

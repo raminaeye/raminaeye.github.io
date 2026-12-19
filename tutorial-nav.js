@@ -421,7 +421,7 @@
      busts the cache; the registry is baked into the script. */
   try {
     var wts = document.createElement('script');
-    wts.src = href('walkthrough-player.js?v=20261218a');
+    wts.src = href('walkthrough-player.js?v=20261218b');
     wts.async = true;
     (document.head || document.documentElement).appendChild(wts);
   } catch (e) { /* nav keeps working */ }
@@ -442,6 +442,9 @@
         '.code-drop-body{display:none}.code-drop.code-open .code-drop-body{display:block}' +
         'body .crumb a:hover,body .panel-social a,body .panel-social a:hover{color:#0056b3;border-color:#0056b3}' +
         'body .tab-strip .secnum{opacity:1}' +
+        'var,.mvar{font-family:Georgia,"Times New Roman",serif;font-style:italic;font-weight:400;font-size:1em;color:#1d4e89;background:#edf3fa;padding:0 .18em;border-radius:3px}' +
+        'var.term{font-family:inherit;font-style:normal;font-weight:400;color:#1d4e89;background:#edf3fa;padding:0 .18em;border-radius:3px;white-space:normal}' +
+        'pre var,code var,.eq-line var{font:inherit;color:inherit;background:none;padding:0}' +
         'a.skip-link{position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden}' +
         'a.skip-link:focus{position:fixed;left:8px;top:8px;width:auto;height:auto;overflow:visible;z-index:1000;background:#0056b3;color:#fff;padding:.5rem .85rem;border-radius:6px;text-decoration:none;font-weight:600;outline:2px solid #fff;outline-offset:2px}';
       (document.head || document.documentElement).appendChild(stEl);

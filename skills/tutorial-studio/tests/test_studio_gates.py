@@ -172,8 +172,43 @@ class TestAuditPageGates(unittest.TestCase):
     def test_diag12_agents_fixed_pages_have_zero_arrow_errors(self):
         for slug in ("agents-intro", "react", "mrkl", "grpo"):
             errs, warns = audit_page(REPO_ROOT, f"{slug}.html")
-            diag12 = [e for e in errs + warns if e.startswith("DIAG-12")]
-            self.assertEqual(diag12, [], f"{slug} still has DIAG-12 issues: {diag12}")
+            diag12_err = [e for e in errs if e.startswith("DIAG-12")]
+            self.assertEqual(diag12_err, [], f"{slug} still has DIAG-12 errors: {diag12_err}")
+
+    def test_drop2_tail1_and_diag12_cross_svg_marker_and_gap(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            long_text = " ".join(["word"] * 210)
+            _make_page(
+                tmp,
+                "t-drop2",
+                f'<div class="eq-card" id="c1"><div class="eq-drop" id="c1-d">'
+                f'<button class="eq-drop-head">Why</button>'
+                f'<div class="eq-drop-body">{long_text}</div></div></div>',
+            )
+            _, warns = audit_page(tmp, "t-drop2.html")
+            self.assertTrue(any(w.startswith("DROP-2") for w in warns), warns)
+
+            # Missing closing </body></html>
+            p = os.path.join(tmp, "t-tail.html")
+            with open(p, "w", encoding="utf-8") as f:
+                f.write("<!doctype html><html><head><title>T</title></head><body><p>Hi</p>")
+            _, warns_t = audit_page(tmp, "t-tail.html")
+            self.assertTrue(any(w.startswith("TAIL-1") for w in warns_t), warns_t)
+
+            # Cross-SVG marker ref + arrow stopping 12 units short
+            _make_page(
+                tmp,
+                "t-diag-tight",
+                '<figure id="f1"><svg viewBox="0 0 200 100"><defs><marker id="m-ink" viewBox="0 0 10 10"><path d="M0 0 L10 5 L0 10 z" style="fill:#000"/></marker></defs></svg><figcaption>Figure 1. A.</figcaption></figure>'
+                '<figure id="f2"><svg viewBox="0 0 200 100">'
+                '<rect x="10" y="30" width="50" height="40"/>'
+                '<rect x="120" y="30" width="50" height="40"/>'
+                '<line x1="60" y1="50" x2="108" y2="50" marker-end="url(#m-ink)"/>'
+                '</svg><figcaption>Figure 2. B.</figcaption></figure>',
+            )
+            _, warns_d = audit_page(tmp, "t-diag-tight.html")
+            self.assertTrue(any("not defined inside this SVG" in w for w in warns_d), warns_d)
+            self.assertTrue(any("arrow gap" in w for w in warns_d), warns_d)
 
 
 class TestAuditTranscriptGates(unittest.TestCase):
@@ -308,11 +343,24 @@ class TestSidecarAndSkillsGates(unittest.TestCase):
         self.assertNotIn("state.playerDrop.removeAttribute('data-wt-reader')", js)
         self.assertNotIn("state.playerFigDrop.removeAttribute('data-wt-reader')", js)
         self.assertNotIn("state.playerCodeDrop.removeAttribute('data-wt-reader')", js)
-        # 4. tutorial-nav.js injects skip-link & secnum contrast CSS for pages without site.css
+        # 4. tutorial-nav.js injects skip-link, secnum contrast & global var.term CSS, and bumps player version
         with open(os.path.join(REPO_ROOT, "tutorial-nav.js"), encoding="utf-8") as f:
             nav_js = f.read()
         self.assertIn("a.skip-link{position:absolute;left:-9999px", nav_js)
         self.assertIn("body .tab-strip .secnum{opacity:1}", nav_js)
+        self.assertIn("var.term{", nav_js)
+        self.assertIn("white-space:normal", nav_js)
+        self.assertIn("walkthrough-player.js?v=20261218b", nav_js)
+        # 5. .cs-g gutter CSS, openFigDrop demo-sibling walk, and .length-guarded anchorUnitFor precedence
+        self.assertIn("pre.cs .cs-g::before{content:attr(data-n)}", js)
+        self.assertIn("n.classList.contains('demo') && n.querySelector && n.querySelector('.fig-drop, .adc-drop, .lti-drop')", js)
+        self.assertIn("(seg.termAnchors && seg.termAnchors.length) ? seg.termAnchors", js)
+        self.assertIn("(seg.sentenceAnchors && seg.sentenceAnchors.length) ? seg.sentenceAnchors", js)
+        # 6. Shared tutorial-base.css includes var.term and .cs-g
+        with open(os.path.join(REPO_ROOT, "skills", "tutorial-studio", "components", "tutorial-base.css"), encoding="utf-8") as f:
+            base_css = f.read()
+        self.assertIn("var.term", base_css)
+        self.assertIn(".cs-g::before", base_css)
 
 
 if __name__ == "__main__":

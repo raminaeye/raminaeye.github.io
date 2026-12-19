@@ -2,7 +2,7 @@
 """One-command mechanical autofixer for tutorial pages.
 
 Fixes all basic formatting, equation, and figure-ID defects in one pass:
-  1. FMT-2: Removes blue `strong { color: #2980b9 }` and ensures tutorial-base.css rules.
+  1. FMT-2: Keeps structural `<strong>` dark (`#1e293b`, never blue) and ensures shared tutorial-base.css rules (incl. `var.term`).
   2. EQ-3:  Rewrites `<p class="eq-what">` -> `<div class="eq-what">`.
   3. FIG-1: Adds missing `id="fig-N"` on any `<figure>` without an id.
   4. EQ-2:  Upgrades legacy Gen-1/2/3 `.eq-card` blocks into Gen-4 `.eq-drop` dropdowns.

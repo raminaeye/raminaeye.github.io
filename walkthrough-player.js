@@ -213,6 +213,9 @@
     '.code-drop-body{display:none;margin-top:.45rem;font-size:.88rem}' +
     '.code-drop.code-open .code-drop-body{display:block}' +
     '.code-drop ol.cs-notes{margin:0}' +
+    'pre.cs{position:relative}' +
+    'pre.cs .cs-g{position:absolute;left:5px;width:16px;font:700 10px/13px ui-monospace,SFMono-Regular,Menlo,monospace;text-align:center;pointer-events:none;user-select:none}' +
+    'pre.cs .cs-g::before{content:attr(data-n)}' +
     '.wt-code-band{position:absolute;left:0;right:0;pointer-events:none;border-left:4px solid rgb(121,184,255);background:rgba(121,184,255,0.22);box-sizing:border-box;z-index:2}' +
     /* Living interactive diagrams (all tutorials): modern card elevation,
        tactile hover/tap spotlight, and smooth audio-synced part focus. */
@@ -4457,7 +4460,10 @@
     var container = null;
     if (unit && unit.el) {
       var n = unit.el;
-      while (n && !(n.tagName && n.tagName.toLowerCase() === 'figure') && !(n.classList && n.classList.contains('demo'))) {
+      while (n) {
+        var tag = n.tagName ? n.tagName.toLowerCase() : '';
+        if (tag === 'figure') break;
+        if (n.classList && n.classList.contains('demo') && n.querySelector && n.querySelector('.fig-drop, .adc-drop, .lti-drop')) break;
         n = n.parentNode;
       }
       container = n;
@@ -5236,11 +5242,18 @@
       (seg && seg.kind === 'figure') ||
       (unit && unit.el && unit.el.closest && unit.el.closest('.fig-drop-body, .fig-drop, figcaption, .caption'))
     );
+    var isToolTarget = !!(unit && unit.kind === 'tool') || !!(seg && seg.kind === 'tool');
     var anchors = isEqNotes
       ? ((seg.termAnchors && seg.termAnchors.length) ? seg.termAnchors : (seg.lineAnchors && seg.lineAnchors.length) ? seg.lineAnchors : null)
       : isFigNotes
       ? ((seg.partAnchors && seg.partAnchors.length) ? seg.partAnchors : null)
-      : (seg.termAnchors || seg.sentenceAnchors || seg.partAnchors || seg.lineAnchors);
+      : isToolTarget && seg.partAnchors && seg.partAnchors.length
+      ? seg.partAnchors
+      : ((seg.termAnchors && seg.termAnchors.length) ? seg.termAnchors
+        : (seg.sentenceAnchors && seg.sentenceAnchors.length) ? seg.sentenceAnchors
+        : (seg.partAnchors && seg.partAnchors.length) ? seg.partAnchors
+        : (seg.lineAnchors && seg.lineAnchors.length) ? seg.lineAnchors
+        : null);
     if (!anchors || !anchors.length) {
       if (isEqNotes) {
         var eqTarget = eqLineForEqWhy(unit, seg);

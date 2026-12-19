@@ -24,7 +24,12 @@ var EP = (function () {
       }
     }
   }
-  return { el: el, clear: clear, COL: COL, gx: gx, frame: frame };
+  function marker(id, size, fill, op) {
+    var m = el('marker', { id: id, markerHeight: size, markerUnits: 'userSpaceOnUse', markerWidth: size, orient: 'auto-start-reverse', refX: 8, refY: 5, viewBox: '0 0 10 10' });
+    m.appendChild(el('path', { d: 'M0 0 L10 5 L0 10 z', style: 'fill:' + fill + ';stroke:none' + (op ? ';opacity:' + op : '') }));
+    return m;
+  }
+  return { el: el, clear: clear, COL: COL, gx: gx, frame: frame, marker: marker };
 })();
 
 /* Walkthrough: 16 tokens, 4 per GPU, top-1 for clarity of the picture */
@@ -44,6 +49,10 @@ var EP = (function () {
   function draw(st) {
     EP.clear(svg);
     var dest = st.nl ? NL : DEST;
+    var defs = EP.el('defs', {});
+    defs.appendChild(EP.marker('epwalkfig-arr-in', 6, '#117864', '.55'));
+    defs.appendChild(EP.marker('epwalkfig-arr-x', 8, '#c0392b', '.7'));
+    svg.appendChild(defs);
     EP.frame(svg, Y0, H, { run: st.run });
     var gArr = EP.el('g', { id: 'epwalkfig-arrows' }); svg.appendChild(gArr);
     gTok = EP.el('g', { id: 'epwalkfig-tokens' }); svg.appendChild(gTok);
@@ -53,7 +62,12 @@ var EP = (function () {
         var a = home(t), z = slot(t, dest), cross = (t >> 3) !== (dest[t] >> 2);
         if ((t >> 2) === (dest[t] >> 1)) continue;
         var p1 = st.back ? z : a, p2 = st.back ? a : z;
-        gArr.appendChild(EP.el('path', { 'class': cross ? 'ep-x' : 'ep-in', d: 'M' + p1.x + ' ' + p1.y + ' Q' + ((p1.x + p2.x) / 2) + ' ' + (Y0 + H + 40) + ' ' + p2.x + ' ' + p2.y }));
+        var cx = (p1.x + p2.x) / 2, cy = Y0 + H + 40;
+        var d1 = Math.hypot(cx - p1.x, cy - p1.y), d2 = Math.hypot(p2.x - cx, p2.y - cy);
+        var sx = p1.x + (cx - p1.x) / d1 * 7, sy = p1.y + (cy - p1.y) / d1 * 7;
+        var back = 7 + (cross ? 1.6 : 1.2);
+        var ex = p2.x - (p2.x - cx) / d2 * back, ey = p2.y - (p2.y - cy) / d2 * back;
+        gArr.appendChild(EP.el('path', { 'class': cross ? 'ep-x' : 'ep-in', 'marker-end': 'url(#epwalkfig-arr-' + (cross ? 'x' : 'in') + ')', d: 'M' + sx.toFixed(1) + ' ' + sy.toFixed(1) + ' Q' + cx + ' ' + cy + ' ' + ex.toFixed(1) + ' ' + ey.toFixed(1) }));
       }
     }
     for (var t2 = 0; t2 < 16; t2++) {
@@ -103,8 +117,13 @@ var EP = (function () {
     var Y0 = 46, H = 112, inN = 0, crossN = 0, load = [0, 0, 0, 0];
     EP.clear(svg);
     svg.appendChild(EP.el('text', { 'class': 'ep-b', id: 'eptool-label', x: 10, y: 14 }, 'one batch of tokens on its way to its experts'));
+    var defs = EP.el('defs', {});
+    EP.COL.forEach(function (c, i) { defs.appendChild(EP.marker('eptool-arr-' + i, 6, c, '.28')); });
+    svg.appendChild(defs);
+    var seenPath = {};
     var gNodes = EP.el('g', { id: 'eptool-nodes' }); svg.appendChild(gNodes);
     var gExp = EP.el('g', { id: 'eptool-experts' }); svg.appendChild(gExp);
+    var gPaths = EP.el('g', { id: 'eptool-paths' }); svg.appendChild(gPaths);
     var gTok = EP.el('g', { id: 'eptool-tokens' }); svg.appendChild(gTok);
     for (var n = 0; n < 2; n++) { gNodes.appendChild(EP.el('rect', { 'class': 'ep-node', x: EP.gx(2 * n) - 7, y: Y0 - 12, width: 174, height: H + 20, rx: 6 })); gNodes.appendChild(EP.el('text', { 'class': 'ep-s', x: EP.gx(2 * n) - 2, y: Y0 - 16 }, 'node ' + (n + 1))); }
     for (var g = 0; g < 4; g++) {
@@ -120,6 +139,14 @@ var EP = (function () {
         var s = place(e), dg = s >> 1;
         load[dg]++;
         if ((dg >> 1) === (tk.home >> 1)) inN++; else crossN++;
+        var pk = tk.home + '-' + s;
+        if (!seenPath[pk]) {
+          seenPath[pk] = 1;
+          var hx = EP.gx(tk.home) + 38, hy = Y0 + 34;
+          var tx = EP.gx(dg) + 22 + (s & 1) * 32, ty = Y0 + H - 30;
+          var pd = Math.hypot(tx - hx, ty - hy);
+          gPaths.appendChild(EP.el('path', { 'class': 'ep-pick', stroke: EP.COL[e], 'marker-end': 'url(#eptool-arr-' + e + ')', d: 'M' + hx + ' ' + hy + ' L' + (tx - (tx - hx) / pd * 1.2).toFixed(1) + ' ' + (ty - (ty - hy) / pd * 1.2).toFixed(1) }));
+        }
         var x1 = EP.gx(tk.home) + 38, x2 = EP.gx(dg) + 38, y = Y0 + 34 + (i % 5) * 10;
         var x = x1 + (x2 - x1) * phase;
         gTok.appendChild(EP.el('circle', { 'class': 'ep-chip', cx: x.toFixed(1), cy: y, r: 4.5, fill: EP.COL[e] }));

@@ -298,7 +298,7 @@
        var margin = nw > 1e-9 ? 2 / nw : Infinity;
        var mtxt = isFinite(margin) ? margin.toFixed(2) : 'n/a';
        var cTxt = fmtC(curC);
-       stats.innerHTML = 'C = <strong>' + cTxt + '</strong>. <span class="cm-blue">Margin width</span> <strong>' + mtxt + '</strong>. Support vectors <strong>' + counts.nSV + ' of 400</strong>. Misclassified <strong>' + counts.nWrong + ' of 400</strong>.';
+       stats.innerHTML = 'C = <span class="cm-blue">' + cTxt + '</span>. <span class="cm-blue">Margin width</span> <span class="cm-blue">' + mtxt + '</span>. Support vectors <span class="cm-blue">' + counts.nSV + ' of 400</span>. Misclassified <span class="cm-blue">' + counts.nWrong + ' of 400</span>.';
        var cv2 = document.getElementById('cVal'); if (cv2) cv2.textContent = cTxt;
        slider.setAttribute('aria-valuetext', 'C ' + cTxt + ', margin width ' + mtxt + ', support vectors ' + counts.nSV + ' of 400, misclassified ' + counts.nWrong + ' of 400');
        canvas.setAttribute('aria-label', 'Margin tool. C ' + cTxt + ', margin width ' + mtxt + ', support vectors ' + counts.nSV + ' of 400, misclassified ' + counts.nWrong + ' of 400.');
@@ -311,7 +311,7 @@
         height. Follows the r3scroll reserve pattern. */
      function reserveMarginStats() {
        var prev = stats.innerHTML, max = 0, i;
-       var samples = ['C = <strong>1000</strong>. Margin width <strong>0.60</strong>. Support vectors <strong>400 of 400</strong>. Misclassified <strong>19 of 400</strong>.'];
+       var samples = ['C = <span class="cm-blue">1000</span>. Margin width <span class="cm-blue">0.60</span>. Support vectors <span class="cm-blue">400 of 400</span>. Misclassified <span class="cm-blue">19 of 400</span>.'];
        for (i = 0; i < samples.length; i++) {
          stats.innerHTML = samples[i];
          max = Math.max(max, stats.getBoundingClientRect().height);

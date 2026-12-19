@@ -1,5 +1,5 @@
 <h2 id="in-practice"><span class="secnum">4</span> Merge the change back and serving stays one model</h2>
-<p>A LoRA fine-tune is an ordinary training loop on a model whose chosen projections were swapped for <code>LoRALinear</code>, with an optimizer that holds only <var>\(A\)</var>, <var>\(B\)</var> and the task head. Microsoft's <a href="https://github.com/microsoft/LoRA">loralib</a> packages the same steps: build the layer with <code>lora.Linear</code> (shown for one projection), freeze everything else in <code>model</code>, and save only the LoRA weights.</p>
+<p>A LoRA fine-tune is an ordinary training loop on a model whose chosen projections were swapped for <code>LoRALinear</code>, with an <var class="term">optimizer</var> that holds only <var>\(A\)</var>, <var>\(B\)</var> and the task head. Microsoft's <a href="https://github.com/microsoft/LoRA">loralib</a> packages the same steps: build the layer with <code>lora.Linear</code> (shown for one projection), freeze everything else in <code>model</code>, and save only the LoRA weights.</p>
 <p>The replacement line swaps one query projection for a lora.Linear layer, and the snippet assumes the rest of the model already carries lora.Linear layers. It keeps all 19 lines because it is the whole flow from layer to save, and <code>train_data</code> is the task's training batches.</p>
 <pre class="cs" data-cs="4-7,8-15,16-19"><code class="language-python">import torch
 import loralib as lora
@@ -25,7 +25,7 @@ torch.save(model.classifier.state_dict(), "head.pt")</code></pre>
 <li><span class="cs-n">2</span>AdamW, a version of Adam, as the optimizer over the LoRA factors and the classifier head, and the loop that trains them.</li>
 <li><span class="cs-n">3</span>Saves the LoRA factors to lora.pt and the classifier head to head.pt.</li>
 </ol></div></div>
-<p>Before serving, fold <var>\(BA\)</var> into <var>\(W\)</var> once and call the plain layer, so inference costs nothing extra. Here <code>layer</code> is one <code>LoRALinear</code> layer from section 1:</p>
+<p>Before <var class="term">serving</var>, fold <var>\(BA\)</var> into <var>\(W\)</var> once and call the plain layer, so inference costs nothing extra. Here <code>layer</code> is one <code>LoRALinear</code> layer from section 1:</p>
 <pre class="cs" data-cs="1-2,3-6"><code class="language-python"># (k, r) @ (r, d) = (k, d)
 delta = layer.scale * (layer.B @ layer.A)
 with torch.no_grad():
@@ -36,11 +36,11 @@ merged = layer.linear</code></pre>
 <li><span class="cs-n">1</span>Forms the full update <var>\(BA\)</var>, scaled.</li>
 <li><span class="cs-n">2</span>Adds it into <var>\(W\)</var> once, so serving uses one plain layer.</li>
 </ol></div></div>
-<p>After the merge, <em>the model runs exactly as fast as the original;</em> <a href="adapter.html">bottleneck adapters</a> cannot merge, because their nonlinearity blocks it, so their extra layers stay forever.</p>
+<p>After the <var class="term">merge</var>, <em>the model runs exactly as fast as the original;</em> <a href="adapter.html">bottleneck adapters</a> cannot <var class="term">merge</var>, because their nonlinearity blocks it, so their extra layers stay forever.</p>
 <ul>
-<li>A step still runs the full forward and backward pass (<a class="xref" href="#fig-train-serve">Figure 2</a>), so it costs most of a full fine-tuning step; the big saving is memory: no gradients or Adam state for the frozen weights.</li>
+<li>A step still runs the full forward and backward pass (<a class="xref" href="#fig-train-serve">Figure 2</a>), so it costs most of a <var class="term">full fine-tuning</var> step; the big saving is memory: no gradients or Adam state for the <var class="term">frozen</var> weights.</li>
 <li>The loralib examples adapt only the query and value projections; on RoBERTa-base that trains only a small share of the model. The classifier head trains additionally. <a class="xref" href="#fig-lora-count">Figure 5</a> shows the small trained share.</li>
-<li>A LoRA checkpoint holds only <var>\(A\)</var> and <var>\(B\)</var>, so load the pretrained weights first and then the LoRA file, both with <code>strict=False</code>, which lets the LoRA file load into the pretrained model even though most weights are missing from it. The trained classifier head is saved on a separate line, in head.pt; it is not in the LoRA file.</li>
+<li>A LoRA checkpoint holds only <var>\(A\)</var> and <var>\(B\)</var>, so load the <var class="term">pretrained</var> weights first and then the LoRA file, both with <code>strict=False</code>, which lets the LoRA file load into the <var class="term">pretrained</var> model even though most weights are missing from it. The trained classifier head is saved on a separate line, in head.pt; it is not in the LoRA file.</li>
 <li>In loralib, <code>model.eval()</code> merges <var>\(BA\)</var> into <var>\(W\)</var> and <code>model.train()</code> splits it out again, so evaluation in the middle of training is safe.</li>
 <li>A fused <code>qkv</code> projection, one matrix computing query, key and value together, needs <code>lora.MergedLinear</code> with <code>enable_lora</code>, or each part gets one shared update instead of its own.</li>
 </ul>

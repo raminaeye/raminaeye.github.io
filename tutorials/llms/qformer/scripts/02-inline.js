@@ -3,7 +3,7 @@
   (function () {
     var root = document.getElementById('maskSwitch');
     if (!root) return;
-    var NQ = 4, NT = 4, N = NQ + NT, C = 30, X0 = 48, Y0 = 48;
+    var NQ = 4, NT = 4, N = NQ + NT, C = 27, X0 = 88, Y0 = 104;
     var NS = 'http://www.w3.org/2000/svg';
     var g = document.getElementById('msCells');
     var labels = ['q1', 'q2', 'q3', 'q4', 't1', 't2', 't3', 't4'];
@@ -15,8 +15,8 @@
       return e;
     }
     for (var j = 0; j < N; j++) {
-      g.appendChild(el('text', { x: X0 + j * C + C / 2, y: 40, 'text-anchor': 'middle', 'class': 'ms-tok' }, labels[j]));
-      g.appendChild(el('text', { x: X0 - 6, y: Y0 + j * C + C / 2 + 4, 'text-anchor': 'end', 'class': 'ms-tok' }, labels[j]));
+      g.appendChild(el('text', { x: X0 + j * C + C / 2, y: 94, 'text-anchor': 'middle', 'class': 'ms-tok' }, labels[j]));
+      g.appendChild(el('text', { x: X0 - 8, y: Y0 + j * C + C / 2 + 7, 'text-anchor': 'end', 'class': 'ms-tok' }, labels[j]));
     }
     for (var i = 0; i < N; i++) {
       cells.push([]);
@@ -33,17 +33,17 @@
     var MODES = {
       contrast: {
         allowed: function (i, j) { return (i < NQ) === (j < NQ); },
-        qt: false, tq: false, tt: 'text sees text',
+        qt: false, tq: false, tt: ['text sees', 'text'],
         say: 'Queries and text stay apart, so each side builds its own summary to compare.'
       },
       gen: {
         allowed: function (i, j) { return i < NQ ? j < NQ : (j < NQ || j <= i); },
-        qt: true, tq: false, tt: 'text sees earlier text',
+        qt: true, tq: false, tt: ['text sees', 'earlier text'],
         say: 'Text sees queries and earlier text, so the queries must carry everything the caption needs from the image.'
       },
       match: {
         allowed: function () { return true; },
-        qt: true, tq: true, tt: 'text sees text',
+        qt: true, tq: true, tt: ['text sees', 'text'],
         say: 'Everything sees everything, so each query can check the caption against the image.'
       }
     };
@@ -63,7 +63,7 @@
       qtt[1].textContent = m.qt ? 'queries' : 'see queries';
       tqt[0].textContent = m.tq ? 'queries' : 'queries cannot';
       tqt[1].textContent = m.tq ? 'see text' : 'see text';
-      ttLab.textContent = m.tt;
+      var ttl = ttLab.querySelectorAll('tspan'); ttl[0].textContent = m.tt[0]; ttl[1].textContent = m.tt[1];
       out.textContent = m.say;
       Array.prototype.forEach.call(btns, function (b) {
         var on = b.getAttribute('data-mode') === mode;

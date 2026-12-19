@@ -25,10 +25,13 @@ var BB = (function () {
 /* Walkthrough */
 (function () {
   var svg = document.getElementById('bwkSvg'); if (!svg) return;
-  var SCORE = [.78, .74, .5, .46, .35, .3, .26, .2], BIAS = [-.02, -.02, .03, .03, .05, .05, .06, .06], BIAS2 = [-.07, -.07, .06, .06, .1, .1, .11, .11];
+  var SCORE = [.78, .74, .5, .46, .35, .3, .26, .2], BIAS = [-.02, -.02, .03, .03, .05, .05, .06, .06], BIAS2 = [-.07, -.07, .08, .08, .1, .1, .11, .11];
   var L1 = [70, 62, 20, 14, 8, 6, 4, 2], L2 = [26, 25, 23, 22, 21, 20, 22, 21];
   function draw(st) {
     BB.clear(svg);
+    var defs = BB.el('defs', {}), mk = BB.el('marker', { id: 'fig-biaswalk-arr', markerHeight: 6, markerUnits: 'userSpaceOnUse', markerWidth: 6, orient: 'auto-start-reverse', refX: 9, refY: 5, viewBox: '0 0 10 10' });
+    mk.appendChild(BB.el('path', { d: 'M0 0 L10 5 L0 10 z', style: 'fill:#a85a14;stroke:none' }));
+    defs.appendChild(mk); svg.appendChild(defs);
     function grp(name) { var g = BB.el('g', { id: 'biaswalkfig-' + name }); svg.appendChild(g); return g; }
     var gLabel = grp('label'), gScores = grp('scores'), gBias = grp('bias'), gPicked = grp('picked'), gArrows = grp('arrows'), gLoads = grp('loads');
     gLabel.appendChild(BB.el('text', { 'class': 'bb-b', x: 10, y: 16 }, st.top));
@@ -37,13 +40,14 @@ var BB = (function () {
     SCORE.forEach(function (s, i) {
       var x = 22 + i * 42, h = 100 * s, y = 128 - h;
       gScores.appendChild(BB.el('rect', { 'class': 'bb-score', x: x, y: y.toFixed(1), width: 30, height: h.toFixed(1), rx: 2 }));
+      gScores.appendChild(BB.el('text', { 'class': 'bb-s', x: x + 15, y: 142, 'text-anchor': 'middle' }, 'E' + (i + 1)));
       if (st.bias) { var bh = 100 * Math.abs(bias[i]); gBias.appendChild(BB.el('rect', { 'class': 'bb-bias', x: x, y: (bias[i] > 0 ? y - bh : y).toFixed(1), width: 30, height: bh.toFixed(1) })); }
       if (st.pick && order.indexOf(i) >= 0) gPicked.appendChild(BB.el('rect', { 'class': 'bb-pick', x: x - 3, y: (y - 3 - (st.bias && bias[i] > 0 ? 100 * bias[i] : 0)).toFixed(1), width: 36, height: (128 - y + 6 + (st.bias && bias[i] > 0 ? 100 * bias[i] : 0)).toFixed(1), rx: 3 }));
-      if (st.arrows) gArrows.appendChild(BB.el('path', { 'class': 'bb-tri', d: bias[i] > 0 ? 'M' + (x + 9) + ' 146 l6 -10 l6 10 z' : 'M' + (x + 9) + ' 136 l6 10 l6 -10 z' }));
+      if (st.arrows) gArrows.appendChild(BB.el('path', { 'class': 'bb-nudge', d: BIAS2[i] > BIAS[i] ? 'M' + (x + 15) + ' 170 V148.6' : 'M' + (x + 15) + ' 148 V169.4', 'marker-end': 'url(#fig-biaswalk-arr)' }));
     });
     if (st.loads) {
-      gLoads.appendChild(BB.el('text', { 'class': 'bb-b', x: 10, y: 166 }, st.loadsLabel));
-      BB.loads(svg, st.loads, 176, 96, { avg: st.avg, colour: st.colour, gap: st.gap, max: 77, parent: gLoads });
+      gLoads.appendChild(BB.el('text', { 'class': 'bb-b', x: 10, y: 186 }, st.loadsLabel));
+      BB.loads(svg, st.loads, 196, 96, { avg: st.avg, colour: st.colour, gap: st.gap, max: 77, parent: gLoads });
     }
   }
   var S = [

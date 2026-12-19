@@ -78,7 +78,7 @@
       }
       /* The real step's green arrow, shown only while the robot acts. */
       if (i === 0) {
-        mk('line', { 'class': 'wk-movearr', x1: 275, y1: 58, x2: 275, y2: 42, 'marker-end': 'url(#wkArrG)' });
+        mk('line', { 'class': 'wk-movearr', x1: 275, y1: 58, x2: 275, y2: 50, 'marker-end': 'url(#wkArrG)' });
       }
       /* The ghost robot on the recalled cell, stages 4 and 5. */
       if (i >= 4 && i <= 5) {
@@ -146,7 +146,9 @@
       card.querySelectorAll('.eqt').forEach(function (el2) {
         var inner = el2.querySelector('[data-k]');
         var k = inner ? inner.getAttribute('data-k') : el2.getAttribute('data-k');
-        el2.classList.toggle('eqt-active', terms.indexOf(k) !== -1);
+        /* Term keys are namespaced (dynaWalkEq-y-1); stages name the bare term. */
+        var bare = (k || '').replace(cardId + '-', '').replace(/-\d+$/, '');
+        el2.classList.toggle('eqt-active', terms.indexOf(k) !== -1 || terms.indexOf(bare) !== -1);
       });
     }
     function show(i) {

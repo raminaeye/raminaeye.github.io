@@ -18,6 +18,19 @@ At 11:28 EST Ramin ordered, in his words, "can you push your changes everything 
 
 Ramin corrected the important words coloring work at 13:13 EST on 2026-12-19, in his exact words. "these words are not completed and I think I prefer that you color different words based on their category say name of a variable or an algorithm etc different colors and just a different font no need for highlight". This is recorded as collect only for Gemini and as the new coloring rule. Important words are colored by category, such as variable names and algorithm names getting different colors, with a different font and no highlight. At 13:14 EST Ramin said this category color preference goes to feedback only with no action on it, and the held pushes resumed as originally briefed, single color packages included. The category palette needs his approval before any recoloring, and nothing is recolored yet. Pages already pushed with single color wraps are not complete under this rule and wait for the approved palette.
 
+At 16:02 EST on 2026-12-19 Ramin asked for a feedback item for adding a GitHub hygiene skill, in his words, "okay I need you to add a feedback for adding skill for GitHub hygeine which is basically based on what we did today". This is collect only for the Skills and Tooling agent. The skill should capture the practice used today, 2026-12-19, so branch and push hygiene runs as part of wrap up and branches never accumulate again.
+
+- Push everything held, serially through the single push slot. Pull first, run the gates to exit 0, never bypass a failing gate, verify the site bytes match the built bytes, render desktop and phone widths after reload, and report one row per tutorial with its link and a one liner. A package whose gates fail stays held with the exact blocker named.
+- Feedback stays structured. One heading per session, feedback separate from the remaining task list in every section, his words verbatim where he gave them.
+- Take a branch census before any cleanup. Count local merged, local unmerged, and remote branches, and record the counts.
+- Delete merged branches and their clean worktrees. A merged branch checked out in a worktree is removed with that worktree only when the worktree is clean.
+- Audit unmerged branches for relevance before deleting any of them. Empty branches with no file changes against their merge base are not relevant. Branches whose content is already in main in substance, patch equivalent, content identical, or superseded by a newer landed version, are not relevant. Delete the not relevant ones, local and remote.
+- A branch with unique relevant content missing from main is not kept sitting there. It gets landed the same day through the same gates and site checks, then the branch and its worktree are deleted.
+- Dirty worktrees are skipped and listed by name with what is modified, never forced, never stashed, never deleted. Their branches stay until the dirty content is checked.
+- Check the remote against GitHub itself, not only local tracking refs. Stale tracking refs for branches that no longer exist on GitHub get pruned.
+- Record counts before and after in the checkpoint. Today local branches went from 661 to 25 and the remote holds only main. The remaining local branches are tied to dirty worktrees skipped and listed.
+- Hygiene is part of wrap up, not a separate rescue job. Every wrap up ends with pushes landed, feedback structured and pushed, branches censused and cleaned, relevant work landed, dirty worktrees listed, and counts recorded.
+
 #### Remaining task list
 
 Finish the held package pushes that pass gates, append and push this feedback collection, clean up old branches fully merged into main and list unmerged old branches instead of deleting them, then sessions stay stopped until the Dec 20 9:41 PM EST reset.

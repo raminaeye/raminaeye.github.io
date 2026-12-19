@@ -53,11 +53,16 @@
       textEl.appendChild(ts);
       return textEl;
     }
-    function arrowEl(g, x1, y1, x2, y2, w, cls, hcls) {
+    function markerEl(id, w, h, fill, refX) {
+      var m = el('marker', { id: id, markerHeight: h, markerUnits: 'userSpaceOnUse', markerWidth: w, orient: 'auto-start-reverse', refX: refX == null ? 8 : refX, refY: 5, viewBox: '0 0 10 10' });
+      var mp = el('path', { d: 'M0 0 L10 5 L0 10 z' });
+      mp.setAttribute('style', 'fill:' + fill);
+      m.appendChild(mp);
+      return m;
+    }
+    function arrowEl(g, x1, y1, x2, y2, w, cls, marker, over) {
       var dx = x2 - x1, dy = y2 - y1, L = Math.sqrt(dx * dx + dy * dy), ux = dx / L, uy = dy / L;
-      var hd = 8 + w, bx = x2 - ux * hd, by = y2 - uy * hd, px = -uy * (4 + w), py = ux * (4 + w);
-      g.appendChild(el('line', { x1: x1, y1: y1, x2: bx, y2: by, 'stroke-width': w }, null, cls));
-      g.appendChild(el('polygon', { points: x2 + ',' + y2 + ' ' + (bx + px) + ',' + (by + py) + ' ' + (bx - px) + ',' + (by - py) }, null, hcls));
+      g.appendChild(el('line', { x1: x1, y1: y1, x2: x2 - ux * over, y2: y2 - uy * over, 'stroke-width': w, 'marker-end': 'url(#' + marker + ')' }, null, cls));
     }
     function chip(g, x, y, w, label, cls) {
       g.appendChild(el('rect', { x: x, y: y, width: w, height: 30, rx: 15 }, null, cls || 'mo-chip'));
@@ -68,11 +73,16 @@
       while (svg.firstChild) svg.removeChild(svg.firstChild);
       var g = el('g', {});
       svg.appendChild(g);
+      var defs = el('defs', {});
+      defs.appendChild(markerEl('f-moeroute-arr', 6, 7, '#7f8c8d'));
+      defs.appendChild(markerEl('f-moeroute-arr-dim', 6, 7, '#d5dbdb'));
+      defs.appendChild(markerEl('f-moeroute-arr-gate', 8, 9, '#ca6f1e', 0));
+      g.appendChild(defs);
       var fade = function (node) { if (!reduce) node.setAttribute('class', (node.getAttribute('class') || '') + ' mo-in'); return node; };
       // tokens
       if (step < 4) {
         var gt = el('g', {}); chip(gt, 150, 6, 60, 'cat'); g.appendChild(step === 0 ? fade(gt) : gt);
-        arrowEl(g, 180, 36, 180, 62, 1.8, 'mo-ar', 'mo-ah');
+        arrowEl(g, 180, 36, 180, 62, 1.8, 'mo-ar', 'f-moeroute-arr', 1.2);
       } else {
         var gt4 = el('g', {});
         for (var i = 0; i < 4; i++) chip(gt4, 24 + i * 84, 6, 60, TOK[i]);
@@ -102,6 +112,12 @@
         }
         g.appendChild(step === 2 ? fade(gb) : gb);
       }
+      // rest state: faint route from the router to each lit expert, behind the boxes
+      if (step === 4) {
+        ROUTED[k].forEach(function (lst, e) {
+          if (lst.length) arrowEl(g, 180 + (BOX[e][0] === 4 ? -20 : 20), 214, BOX[e][0] + 86, BOX[e][1], 1.4, 'mo-dimar', 'f-moeroute-arr-dim', 1.2);
+        });
+      }
       // experts
       var lit = [false, false, false, false];
       if (step === 3) GATE[k].forEach(function (pr) { lit[pr[0]] = true; });
@@ -117,7 +133,7 @@
       if (step === 3) {
         GATE[k].forEach(function (pr) {
           var e = pr[0], gv = parseFloat(pr[1]), tx = BOX[e][0] + 86, ga = el('g', {});
-          arrowEl(ga, 180 + (e === 0 ? -20 : 20), 214, tx, 244, 2 + 12 * gv, 'mo-gar', 'mo-gah');
+          arrowEl(ga, 180 + (e === 0 ? -20 : 20), 214, tx, 246, 2 + 12 * gv, 'mo-gar', 'f-moeroute-arr-gate', 8);
           g.appendChild((fadeK && e === 1) || !fadeK ? fade(ga) : ga);
         });
       }

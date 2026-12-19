@@ -97,6 +97,28 @@
       draw();
     });
   });
+  /* Narration steps, idempotent and clamped, deterministic from the fixed seed:
+     0 starting chances with 1,500 draws, 1 one more draw, 2 3,000 draws,
+     3 the first divider moved so floor leads, recounted with 1,500 draws.
+     Repeating an ordinal rebuilds the same counts, so nothing drifts. */
+  var dtDemoEl = document.getElementById('dtDemo');
+  if (dtDemoEl) dtDemoEl.wtStep = function (ordinal) {
+    var n = Number(ordinal);
+    if (!isFinite(n)) return;
+    var stages = [
+      { p: [0.41, 0.25, 0.16, 0.11, 0.07], draws: 1500 },
+      { p: [0.41, 0.25, 0.16, 0.11, 0.07], draws: 1501 },
+      { p: [0.41, 0.25, 0.16, 0.11, 0.07], draws: 3000 },
+      { p: [0.25, 0.41, 0.16, 0.11, 0.07], draws: 1500 }
+    ];
+    var st = stages[Math.max(0, Math.min(stages.length - 1, Math.round(n)))];
+    P = st.p.slice();
+    rnd = SD.rng(7); counts = [0, 0, 0, 0, 0]; total = 0; queue = 0;
+    markers.forEach(function(m){ if (m.el.parentNode) m.el.parentNode.removeChild(m.el); });
+    markers = [];
+    for (var i = 0; i < st.draws; i++) one(false);
+    draw();
+  };
   for (var i = 0; i < 1500; i++) one(false);
   draw();
 })();

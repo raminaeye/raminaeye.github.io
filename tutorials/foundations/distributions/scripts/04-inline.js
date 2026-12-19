@@ -53,5 +53,14 @@
   next.addEventListener('click', function(){ if (step < 5) { step++; show(); } });
   reset.addEventListener('click', function(){ step = 0; show(); });
   dots.forEach(function(d){ d.addEventListener('click', function(){ step = +d.getAttribute('data-s'); show(); }); });
+  /* Narration steps, idempotent and clamped: ordinal 0 to 5 maps to the six stepper states. */
+  var dwDemoEl = document.getElementById('dwDemo');
+  if (dwDemoEl) dwDemoEl.wtStep = function (ordinal) {
+    var n = Number(ordinal);
+    if (!isFinite(n)) return;
+    n = Math.max(0, Math.min(5, Math.round(n)));
+    if (n === step) return;
+    step = n; show();
+  };
   show();
 })();

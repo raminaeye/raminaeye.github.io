@@ -1,8 +1,9 @@
 # Agent Instructions (`raminaeye.github.io`)
 
 ## 1. How to Read the Skills (Start Here)
-There is **one** active skill for this repository:
-- **[skills/tutorial-studio/SKILL.md](skills/tutorial-studio/SKILL.md)**
+There are **two** active skills for this repository:
+- **[skills/tutorial-studio/SKILL.md](skills/tutorial-studio/SKILL.md)** for tutorials
+- **[skills/making-videos-that-hold-together/SKILL.md](skills/making-videos-that-hold-together/SKILL.md)** for videos
 
 **How to use it:**
 1. Read `skills/tutorial-studio/SKILL.md` first (concise routing hub).

@@ -1,0 +1,136 @@
+---
+name: making-videos-that-hold-together
+description: Plan, generate, review, and repair AI videos so characters, scale, rooms, objects, eyelines, action, music, and story stay continuous and interesting. Use for any multi-scene or multi-clip AI video, animated short, fight, story video, or revision where continuity defects would be visible to a viewer.
+---
+
+# Making Videos That Hold Together
+
+## Always apply
+
+- One continuous piece, not a pile of clips. Continuity of character, scale, place, objects, damage, eyelines, and story outranks any single pretty frame.
+- Plan and adversarially review the plan before generating. Review every stage before generating the next.
+- A defect a viewer spots in one viewing blocks delivery. Name known defects plainly, never present a partial cut as complete.
+- Anchor generation to references and actual frames, never text alone when continuity matters.
+- Interesting is a requirement, not decoration. A correct but dull video also fails.
+
+## Route by task
+
+- New multi-scene video: sections 1 to 11 in order.
+- Revision or repair of an existing cut: section 7 audit first, then 8 repair, then recheck both joints and redeliver by section 11. Reuse the existing plan, locks, and defect log when they exist.
+- Single clip: sections 1, 2, 4, 6, 7, 10, 11, scaled down. Still lock style, subject, and ending frame.
+- Review only: section 7, report defects by stage with frame evidence, fix nothing unless asked.
+- Exact counts, exact text, or beat-synced motion: do not trust a generator. Render programmatically or composite those elements, and use generation only for what it can hold.
+
+## Core rule
+
+A video is not a pile of good clips. It is one continuous piece that a viewer watches in motion. Every stage must agree with every other stage on who the characters are, how big they are, where they are, what objects exist, what has been damaged, who is looking at whom, and what just happened. If a viewer can spot a defect in one viewing, the cut is not done, however good individual frames look.
+
+## 1. Intake before generation
+
+Write down, in the project folder, before generating anything:
+
+- The story in beats, in order, with the ending known.
+- What the viewer must understand without dialogue.
+- Duration target and how the time is allocated per beat. Extra time means new action or new beats, never loops, slow motion filler, repeated footage, or held frames.
+- Style lock in concrete terms: medium, shading, line, lighting, camera language, what the style is not.
+- Music and sound design per world or mood, including exact cue points such as a beep, a door, or a hard music cut.
+- Hard constraints from the user, quoted, and standing rules that apply.
+
+## 2. Reference lock
+
+When real people, pets, places, or products appear, collect reference photos first and extract a written design lock from them. Do not rely on a generic description when photos exist.
+
+For each character record:
+
+- Face shape, eyes and eye color, nose, ears, markings, fur or hair, build, and distinguishing details.
+- Clothing or accessories that are part of the character, and clothing that must never appear.
+- Relative scale against every other character and against furniture, doors, and props. State it in plain comparisons a generator can hold, such as head height against a couch arm, body length against the other character, or paw size against a bowl.
+- States the character can be in, such as normal versus transformed, and exactly when each state is allowed. A costume, form, or effect that belongs to one world, dream, or imagination must never leak into another.
+
+Build a character sheet image from the references and check it against the photos before any video work. A wrong adjective in the sheet propagates to every clip.
+
+## 3. Geography and object ledger
+
+Draw or describe one locked map of the location before generating:
+
+- Room layout, camera-safe angles, doors, windows, and where each major object lives.
+- One instance of each fixture. One sink has one faucet in one place. Objects do not multiply, move between rooms, or appear from nowhere.
+- Props that matter to the story, their exact form, and their home position. A robot vacuum is a round disc with a dock, not an upright vacuum, if that is what the story says.
+- A damage and state ledger that accumulates across stages and never resets. Broken, spilled, torn, tilted, opened, emptied, and moved things stay that way, and the final wide shot must match the ledger.
+- Text and screens: what text is allowed, where it appears, and on which surface. A phone number belongs on the front screen a character taps, never printed on the back of the phone. Check every readable surface for physical plausibility.
+
+The room must never become a different room. If a stage needs a new angle, it must still be recognizably the same place with the same furniture, floor, walls, and light direction.
+
+## 4. Eyelines and action geography
+
+- A character fighting, talking to, chasing, or watching something must face it. Head, eyes, and body orientation point at the subject. Backs to the subject are allowed only as a brief dodge, turn, or reveal that immediately resolves.
+- Establish who is where before action starts, and keep screen direction consistent across cuts. If a character moves left to right, the next shot does not reverse them without a visible turn.
+- Action needs a readable chain: intention, action, contact or effect, reaction, new position. Poses, standoffs, and aftermath do not count as action.
+- Opponents and obstacles act back. A fight where only one side does anything reads as posing.
+- Fantasy, dream, memory, and reality versions of the same action should match pose and position at the cut when the joke or meaning depends on the contrast.
+
+## 5. Plan, then adversarial review of the plan
+
+Write the stage plan before generating: each stage's beats, start frame, end frame, characters and states, location angle, objects and damage added, eyelines, music cue, and transition into the next stage.
+
+Then attack the plan in separate adversarial passes, each pass hunting one class of failure:
+
+- Continuity pass: scale drift, room changes, object multiplication, damage resets, costume or state leaks, clock or time errors.
+- Character pass: face and body drift from references, wrong markings, wrong relative size, missing or extra characters.
+- Action pass: facing away from the subject, unreadable choreography, no contact, no reaction, screen direction reversals.
+- Story pass: beats out of order, unclear cause and effect, ending not set up, jokes that need dialogue to land.
+- Sound pass: missing cue sounds, music in the wrong world, transitions that should be abrupt but are planned soft, dialogue or narration that was not asked for.
+- Physical plausibility pass: screens, text, hands and paws, doors, gravity, liquids, and how objects actually work.
+
+Fix the plan after each pass. Do not generate while a known plan defect is unresolved. Record what each pass found and changed.
+
+## 6. Generate one stage at a time
+
+- Anchor every stage to the master keyframe, character sheet, or the previous stage's actual final frame. Text-only continuation drifts.
+- Describe only what changes in this stage. Restate the locks that stage could break: scale, costume state, room, object positions, eyelines.
+- Keep stages short enough to review. A stage that cannot be checked cannot be trusted.
+- After each stage, extract frames across its duration and review them before generating the next stage. Check the start frame against the previous stage's end frame, and the end frame against the next stage's planned start.
+
+## 7. Review like a viewer, then like an auditor
+
+Watch or sample the stitched cut in motion at the size the viewer will use. Then audit with frame sheets:
+
+- Every character's face, body, markings, and relative size in every stage.
+- Every room angle against the geography map. Flag any frame that could be a different room.
+- Every fixture and prop count. Flag duplicates, disappearances, and wrong forms.
+- Eyelines in every action frame. Flag any frame where a character faces away from what they are fighting, chasing, or watching without a story reason.
+- Costume and state ledger per stage.
+- Damage ledger against the final wide shot.
+- Clocks, text, screens, and numbers for correctness and physical placement.
+- Audio cues at their exact story moments, music world per scene, and abrupt transitions landing abruptly.
+- Joints between stages: position, pose, screen direction, light, and music.
+
+A defect anyone can spot in one viewing outranks a defect only a frame audit finds. Fix the obvious first, and never deliver a cut with a known obvious defect described as minor.
+
+## 8. Repair
+
+- Regenerate only the broken stage, from its anchor, with the defect named in the prompt as a positive instruction for what must be true.
+- Recheck both joints after any repair. A fix that breaks a neighboring stage is a regression.
+- If the generator repeatedly fails one class of shot, redesign that beat into a shot the generator can hold, and say so. Do not stitch over a known break.
+- Keep a defect and repair log in the project folder so later sessions do not reintroduce fixed problems.
+
+## 9. Music and sound
+
+- Give each world, mood, or character a distinct musical identity and cut hard between them when the story contrasts them.
+- Name instruments and energy, not just genre. For Japanese anime battle music, specify taiko drums, shamisen, shakuhachi, koto, choir, and electric guitar as appropriate, and generate an original score in that spirit rather than using a copyrighted track.
+- Story-critical sounds are cues, not decoration: feeder beeps, doors, phones, alarms, and impacts must be audible, correctly timed, and paired with the visual shift they trigger.
+- Verify the final audio by listening or transcription where possible. No narration or dialogue unless the user asked for it.
+
+## 10. Make it interesting
+
+- Open on the strongest readable image or question in the first seconds. Setup that only explains is cut or shown in action.
+- Every beat changes something: position, knowledge, stakes, mood, or who is winning. A beat that changes nothing is filler.
+- Vary shot size and angle on purpose, wide to establish, close for reaction, and return wide so the viewer re-reads the geography and the damage ledger.
+- Contrast carries interest: quiet against loud, still against fast, reality against imagination, with hard cuts where the contrast is the joke or the point.
+- End on a payoff the opening set up, then stop. No trailing loops or repeated final beats to fill duration.
+
+## 11. Delivery
+
+- Normalize to the delivery format the viewer needs, probe the exact file being sent, and use a new filename for every re-encode so a cached broken copy is never served.
+- Report exact duration and what was verified. Name missing beats and known defects plainly. Never present a partial or defective cut as complete.
+- Keep the plan, references, stage map, frame sheets, defect log, and assembly script together in the project folder so the next revision starts from evidence, not memory.

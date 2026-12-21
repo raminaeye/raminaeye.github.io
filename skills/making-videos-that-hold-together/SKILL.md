@@ -14,7 +14,7 @@ description: Plan, generate, review, and repair AI videos so characters, scale, 
 - Interesting is a requirement, not decoration. A correct but dull video also fails.
 - Correctness must never trade away motion, timing, humor, details, or soundtrack energy. A repair that fixes continuity but degrades any of those is a regression. The best earlier cut is the floor on those axes, and every revision is compared against it side by side in motion before delivery.
 - Scale is measured in frame, not written in a lock. Check characters at the same depth against each other and against furniture and props in every stage.
-- Motion quality, set piece variety, transition abruptness, music level, and prop function are named review gates, not taste. Sections 5, 7, 9, and 10 define them.
+- Motion quality, set piece variety, transition abruptness, music level and musical quality, and prop function are named review gates, not taste. Sections 5, 7, 9, and 10 define them. Loudness is not quality. A score can pass every level measurement and still be terrible.
 
 ## Route by task
 
@@ -85,7 +85,7 @@ Then attack the plan in separate adversarial passes, each pass hunting one class
 - Character pass: face and body drift from references, wrong markings, wrong relative size, missing or extra characters.
 - Action pass: facing away from the subject, unreadable choreography, no contact, no reaction, screen direction reversals.
 - Story pass: beats out of order, unclear cause and effect, ending not set up, jokes that need dialogue to land.
-- Sound pass: missing cue sounds, music in the wrong world, music level per world, dialogue or narration that was not asked for.
+- Sound pass: missing cue sounds, music in the wrong world, music level and musical quality per world, dialogue or narration that was not asked for. Section 9 defines the musical quality pass.
 - Motion pass: anticipation, follow-through, chained action with strike, block, and counter, camera movement such as whip pans, push-ins, and parallax, impact frames, afterimages, speed variation, and varied angles. Static profile staging that makes eyelines readable but kills movement fails this pass. Painterly morphing and still-image zoompan inserts fail it too.
 - Set piece pass: each fight or set piece has at least three brainstormed concepts before choosing, and the chosen set differs by mechanics, rhythm, camera, and silhouette, each with its own win condition and its own reality or reaction joke. If two set pieces could swap opponents without changing the choreography, one gets redesigned.
 - Transition pass: abruptness is a dial. Hard cuts serve one sudden story shift. Every other transition needs a motion and sound bridge, such as a wipe made of scene material, a whip pan, a matched pose and position, a brief video crossfade, and a brief music crossfade with a reverb tail. Contrast between worlds stays readable through pose matching while the bridge removes the jolt.
@@ -123,6 +123,7 @@ A defect anyone can spot in one viewing outranks a defect only a frame audit fin
 - Regenerate only the broken stage, from its anchor, with the defect named in the prompt as a positive instruction for what must be true.
 - Recheck both joints after any repair. A fix that breaks a neighboring stage is a regression.
 - Keep only what a repair actually improved and restore the best earlier cut's motion, timing, humor, details, and soundtrack energy with the defect fixes on top. Never ship a revision that is more correct and less alive.
+- When the animation is approved and only the sound fails, replace only the music and mix. Copy the video stream unchanged, never re-encode or regenerate it, and verify the picture is untouched by video stream hash or frame comparison before delivery.
 - If the generator repeatedly fails one class of shot, redesign that beat into a shot the generator can hold, and say so. Do not stitch over a known break.
 - Keep a defect and repair log in the project folder so later sessions do not reintroduce fixed problems.
 
@@ -130,9 +131,14 @@ A defect anyone can spot in one viewing outranks a defect only a frame audit fin
 
 - Give each world, mood, or character a distinct musical identity. Cut hard only for the one sudden story shift. Bridge other world changes with a brief music crossfade and reverb tail, and land world cuts on downbeats where the contrast allows.
 - Music level is a measured delivery gate. Report integrated loudness and true peak on the final file. The driving score sits clearly above effects, the quieter world sits clearly below it, and nothing clips. Music hits synchronize with action, and story cue sounds cut or duck the score on purpose.
+- Musical quality is a separate pass beside the level gate, and loudness is not quality. A cut measured minus 16.01 LUFS integrated and minus 0.38 dBTP true peak and the soundtrack was still terrible, while the animation was approved as great and top notch. Passing loudness never passes the score.
+- Brainstorm at least three score directions before choosing, generate or sketch candidates for each, and listen to the candidates against the picture. Judge by listening criteria named in advance: a memorable motif a listener can hum back, harmony that moves with intent, rhythm that drives the action instead of marking time, instrumentation that sounds like real instruments in the named tradition, dynamics that rise and fall with the stakes, and hits that land on impacts and jokes.
+- Reject generic loops, cheap synth imitation of real instruments, random notes with no motif, and flat walls of sound at one intensity. Any of those fails the musical quality pass however clean the mix measures.
+- Require structure per set piece: intensity rises across the piece, a returning motif ties the score together, the climax is punctuated, and impacts and jokes get musical punctuation. A score with no arc under a rising fight fails.
+- The quieter world gets a simple memorable melody, not noodling. Sparse means clear, a short tune with space around it, never aimless notes filling silence.
 - Name instruments and energy, not just genre. For Japanese anime battle music, specify taiko drums, shamisen, shakuhachi, koto, choir, and electric guitar as appropriate, and generate an original score in that spirit rather than using a copyrighted track.
 - Story-critical sounds are cues, not decoration: feeder beeps, doors, phones, alarms, and impacts must be audible, correctly timed, and paired with the visual shift they trigger.
-- Verify the final audio by listening or transcription where possible. No narration or dialogue unless the user asked for it.
+- Verify the final audio by listening, against the musical quality criteria above and not only the level measurements, and by transcription where speech exists. No narration or dialogue unless the user asked for it.
 
 ## 10. Make it interesting
 

@@ -15,6 +15,7 @@ description: Plan, generate, review, and repair AI videos so characters, scale, 
 - Correctness must never trade away motion, timing, humor, details, or soundtrack energy. A repair that fixes continuity but degrades any of those is a regression. The best earlier cut is the floor on those axes, and every revision is compared against it side by side in motion before delivery.
 - Scale is measured in frame, not written in a lock. Check characters at the same depth against each other and against furniture and props in every stage.
 - Motion quality, set piece variety, transition abruptness, music level and musical quality, and prop function are named review gates, not taste. Sections 5, 7, 9, and 10 define them. Loudness is not quality. A score can pass every level measurement and still be terrible.
+- Keep audio stems separate from the start. Music per world, effects, cue sounds, and ambience live as separate tracks, so a soundtrack replacement never costs the effects layer.
 
 ## Route by task
 
@@ -36,7 +37,7 @@ Write down, in the project folder, before generating anything:
 - What the viewer must understand without dialogue.
 - Duration target and how the time is allocated per beat. Extra time means new action or new beats, never loops, slow motion filler, repeated footage, or held frames.
 - Style lock in concrete terms: medium, shading, line, lighting, camera language, what the style is not.
-- Music and sound design per world or mood, including exact cue points such as a beep, a door, or a hard music cut.
+- Music and sound design per world or mood, including exact cue points such as a beep, a door, or a hard music cut. Plan the stems here too: music per world, effects, cue sounds, and ambience as separate tracks in the project folder, never baked into one mix.
 - Hard constraints from the user, quoted, and standing rules that apply.
 
 ## 2. Reference lock
@@ -88,7 +89,7 @@ Then attack the plan in separate adversarial passes, each pass hunting one class
 - Sound pass: missing cue sounds, music in the wrong world, music level and musical quality per world, dialogue or narration that was not asked for. Section 9 defines the musical quality pass.
 - Motion pass: anticipation, follow-through, chained action with strike, block, and counter, camera movement such as whip pans, push-ins, and parallax, impact frames, afterimages, speed variation, and varied angles. Static profile staging that makes eyelines readable but kills movement fails this pass. Painterly morphing and still-image zoompan inserts fail it too.
 - Set piece pass: each fight or set piece has at least three brainstormed concepts before choosing, and the chosen set differs by mechanics, rhythm, camera, and silhouette, each with its own win condition and its own reality or reaction joke. If two set pieces could swap opponents without changing the choreography, one gets redesigned.
-- Transition pass: abruptness is a dial. Hard cuts serve one sudden story shift. Every other transition needs a motion and sound bridge, such as a wipe made of scene material, a whip pan, a matched pose and position, a brief video crossfade, and a brief music crossfade with a reverb tail. Contrast between worlds stays readable through pose matching while the bridge removes the jolt.
+- Transition pass: abruptness is a dial. Hard cuts serve one sudden story shift. Every other transition needs a motion and sound bridge, such as a wipe made of scene material, a whip pan, a matched pose and position, a brief video crossfade, and a brief music crossfade with a reverb tail. Contrast between worlds stays readable through pose matching while the bridge removes the jolt. Give every world transition a timestamp in the plan, center the audio crossfade on the visual transition with overlap and reverb tail, and name the verification for that joint in section 9.
 - Physical plausibility pass: screens, text, hands and paws, doors, gravity, liquids, and how objects actually work, including prop function and the reaction beat each story-critical prop triggers.
 
 Fix the plan after each pass. Do not generate while a known plan defect is unresolved. Record what each pass found and changed.
@@ -113,7 +114,7 @@ Watch or sample the stitched cut in motion at the size the viewer will use. Revi
 - Costume and state ledger per stage.
 - Damage ledger against the final wide shot.
 - Clocks, text, screens, and numbers for correctness and physical placement.
-- Audio cues at their exact story moments, music world and level per scene, the one sudden story shift landing abruptly, and every other transition bridged in motion and sound.
+- Audio cues at their exact story moments, music world and level per scene, the one sudden story shift landing abruptly, and every other transition bridged in motion and sound. Check every world transition joint for delay or gap by waveform or loudness sampling around its timestamp plus listening, and check effects land on the visible action.
 - Joints between stages: position, pose, screen direction, light, and music.
 
 A defect anyone can spot in one viewing outranks a defect only a frame audit finds. Fix the obvious first, and never deliver a cut with a known obvious defect described as minor.
@@ -123,7 +124,7 @@ A defect anyone can spot in one viewing outranks a defect only a frame audit fin
 - Regenerate only the broken stage, from its anchor, with the defect named in the prompt as a positive instruction for what must be true.
 - Recheck both joints after any repair. A fix that breaks a neighboring stage is a regression.
 - Keep only what a repair actually improved and restore the best earlier cut's motion, timing, humor, details, and soundtrack energy with the defect fixes on top. Never ship a revision that is more correct and less alive.
-- When the animation is approved and only the sound fails, replace only the music and mix. Copy the video stream unchanged, never re-encode or regenerate it, and verify the picture is untouched by video stream hash or frame comparison before delivery.
+- When the animation is approved and only the sound fails, replace only the music and mix. Copy the video stream unchanged, never re-encode or regenerate it, and verify the picture is untouched by video stream hash or frame comparison before delivery. Rebuild the mix from the separate stems so effects, cue sounds, and ambience survive. An audio-only repair must never have to choose between a new score and the effects layer. If the stems were baked and effects were lost, say so plainly and rebuild the effects layer as its own track before delivery.
 - If the generator repeatedly fails one class of shot, redesign that beat into a shot the generator can hold, and say so. Do not stitch over a known break.
 - Keep a defect and repair log in the project folder so later sessions do not reintroduce fixed problems.
 
@@ -138,6 +139,9 @@ A defect anyone can spot in one viewing outranks a defect only a frame audit fin
 - The quieter world gets a simple memorable melody, not noodling. Sparse means clear, a short tune with space around it, never aimless notes filling silence.
 - Name instruments and energy, not just genre. For Japanese anime battle music, specify taiko drums, shamisen, shakuhachi, koto, choir, and electric guitar as appropriate, and generate an original score in that spirit rather than using a copyrighted track.
 - Story-critical sounds are cues, not decoration: feeder beeps, doors, phones, alarms, and impacts must be audible, correctly timed, and paired with the visual shift they trigger.
+- Keep audio stems separate from the start: music per world, effects, cue sounds, and ambience as separate tracks in the project folder. Baking music into a single mix forces a later soundtrack replacement to lose meows, purring, phone sounds, and ambience. With stems kept separate, any world score can be replaced and remixed while the effects layer stays intact.
+- Transition synchronization is measured, not assumed. Every world transition gets a timestamp. Center the audio crossfade on the visual transition with overlap and a reverb tail, then verify the joint by waveform or loudness sampling around that timestamp plus listening. A delay or gap at a joint is a defect with a cause to diagnose: late crossfade, a segment ending early, silence between segments, or a cue landing after the picture. Fix the cause and re-measure the joint, never just nudge by ear.
+- Effects are a designed synced layer, not decoration added at the end. Each effect lands on the visible action it belongs to, ducked under the score but audible. An effect that cannot be synced confidently is left out and named on delivery rather than placed late.
 - Verify the final audio by listening, against the musical quality criteria above and not only the level measurements, and by transcription where speech exists. No narration or dialogue unless the user asked for it.
 
 ## 10. Make it interesting
@@ -154,4 +158,4 @@ A defect anyone can spot in one viewing outranks a defect only a frame audit fin
 - Normalize to the delivery format the viewer needs, probe the exact file being sent for size, codec, pixel format, audio, faststart, duration, integrated loudness, and true peak, and use a new filename for every re-encode so a cached broken copy is never served.
 - Report exact duration and what was verified, including loudness and true peak. Name missing beats, reused footage, and known defects plainly. Never present a partial or defective cut as complete.
 - Cleanup after approval only. List old stage clips and superseded cuts with sizes first, delete only on approval after the new cut is delivered and verified, keep the previous final until the new cut is approved, and verify deletions are gone.
-- Keep the plan, references, stage map, frame sheets, defect log, and assembly script together in the project folder so the next revision starts from evidence, not memory.
+- Keep the plan, references, stage map, frame sheets, defect log, assembly script, and separate audio stems together in the project folder so the next revision starts from evidence, not memory, and a later soundtrack replacement never costs the effects.

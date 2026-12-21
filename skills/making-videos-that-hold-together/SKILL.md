@@ -12,6 +12,9 @@ description: Plan, generate, review, and repair AI videos so characters, scale, 
 - A defect a viewer spots in one viewing blocks delivery. Name known defects plainly, never present a partial cut as complete.
 - Anchor generation to references and actual frames, never text alone when continuity matters.
 - Interesting is a requirement, not decoration. A correct but dull video also fails.
+- Correctness must never trade away motion, timing, humor, details, or soundtrack energy. A repair that fixes continuity but degrades any of those is a regression. The best earlier cut is the floor on those axes, and every revision is compared against it side by side in motion before delivery.
+- Scale is measured in frame, not written in a lock. Check characters at the same depth against each other and against furniture and props in every stage.
+- Motion quality, set piece variety, transition abruptness, music level, and prop function are named review gates, not taste. Sections 5, 7, 9, and 10 define them.
 
 ## Route by task
 
@@ -45,6 +48,8 @@ For each character record:
 - Face shape, eyes and eye color, nose, ears, markings, fur or hair, build, and distinguishing details.
 - Clothing or accessories that are part of the character, and clothing that must never appear.
 - Relative scale against every other character and against furniture, doors, and props. State it in plain comparisons a generator can hold, such as head height against a couch arm, body length against the other character, or paw size against a bowl.
+- A measured scale chart built from the reference photos, with all characters at the same depth, stating shoulder height, head height, and body length against each other and against furniture and props. A written relative scale lock alone is not enough.
+- Camera rules that protect scale. Ban foreground hero framing and low close angles that inflate one character. Default to wide and medium-wide shots. Enemies and set pieces may be huge, the hero never grows to meet them.
 - States the character can be in, such as normal versus transformed, and exactly when each state is allowed. A costume, form, or effect that belongs to one world, dream, or imagination must never leak into another.
 
 Build a character sheet image from the references and check it against the photos before any video work. A wrong adjective in the sheet propagates to every clip.
@@ -56,6 +61,7 @@ Draw or describe one locked map of the location before generating:
 - Room layout, camera-safe angles, doors, windows, and where each major object lives.
 - One instance of each fixture. One sink has one faucet in one place. Objects do not multiply, move between rooms, or appear from nowhere.
 - Props that matter to the story, their exact form, and their home position. A robot vacuum is a round disc with a dock, not an upright vacuum, if that is what the story says.
+- Prop function and reaction beats are correctness. A story-critical prop must work the way the real object works, with its exact sound, and the character reaction to that sound is a story beat. A feeder with its bowl attached in front pours kibble from its chute into that front bowl, never a separate bowl, the kibble rattle is audible, and the character drops what they are doing on hearing it. The same class covers one faucet only, a round robot vacuum never upright, and a number shown on the front touchscreen on speakerphone with nothing printed on the back.
 - A damage and state ledger that accumulates across stages and never resets. Broken, spilled, torn, tilted, opened, emptied, and moved things stay that way, and the final wide shot must match the ledger.
 - Text and screens: what text is allowed, where it appears, and on which surface. A phone number belongs on the front screen a character taps, never printed on the back of the phone. Check every readable surface for physical plausibility.
 
@@ -79,8 +85,11 @@ Then attack the plan in separate adversarial passes, each pass hunting one class
 - Character pass: face and body drift from references, wrong markings, wrong relative size, missing or extra characters.
 - Action pass: facing away from the subject, unreadable choreography, no contact, no reaction, screen direction reversals.
 - Story pass: beats out of order, unclear cause and effect, ending not set up, jokes that need dialogue to land.
-- Sound pass: missing cue sounds, music in the wrong world, transitions that should be abrupt but are planned soft, dialogue or narration that was not asked for.
-- Physical plausibility pass: screens, text, hands and paws, doors, gravity, liquids, and how objects actually work.
+- Sound pass: missing cue sounds, music in the wrong world, music level per world, dialogue or narration that was not asked for.
+- Motion pass: anticipation, follow-through, chained action with strike, block, and counter, camera movement such as whip pans, push-ins, and parallax, impact frames, afterimages, speed variation, and varied angles. Static profile staging that makes eyelines readable but kills movement fails this pass. Painterly morphing and still-image zoompan inserts fail it too.
+- Set piece pass: each fight or set piece has at least three brainstormed concepts before choosing, and the chosen set differs by mechanics, rhythm, camera, and silhouette, each with its own win condition and its own reality or reaction joke. If two set pieces could swap opponents without changing the choreography, one gets redesigned.
+- Transition pass: abruptness is a dial. Hard cuts serve one sudden story shift. Every other transition needs a motion and sound bridge, such as a wipe made of scene material, a whip pan, a matched pose and position, a brief video crossfade, and a brief music crossfade with a reverb tail. Contrast between worlds stays readable through pose matching while the bridge removes the jolt.
+- Physical plausibility pass: screens, text, hands and paws, doors, gravity, liquids, and how objects actually work, including prop function and the reaction beat each story-critical prop triggers.
 
 Fix the plan after each pass. Do not generate while a known plan defect is unresolved. Record what each pass found and changed.
 
@@ -93,16 +102,18 @@ Fix the plan after each pass. Do not generate while a known plan defect is unres
 
 ## 7. Review like a viewer, then like an auditor
 
-Watch or sample the stitched cut in motion at the size the viewer will use. Then audit with frame sheets:
+Watch or sample the stitched cut in motion at the size the viewer will use. Review motion in motion, not from stills alone, and sample frame differences only as supporting evidence, never as the verdict. Compare every revision in motion against the best earlier cut, which is the floor for motion, timing, humor, details, and soundtrack energy. Then audit with frame sheets:
 
-- Every character's face, body, markings, and relative size in every stage.
+- Every character's face, body, markings, and relative size in every stage. Check head height, shoulder height, and body length against furniture and props in every stage frame sheet, and flag any foreground framing that inflates one character.
+- Motion quality per stage: anticipation, follow-through, chained action, camera movement, impact, and speed variation. Static staging and still-image inserts fail even when every still is correct.
+- Set piece sameness across the cut: mechanics, rhythm, camera, and silhouette differ per set piece, or one gets redesigned.
 - Every room angle against the geography map. Flag any frame that could be a different room.
 - Every fixture and prop count. Flag duplicates, disappearances, and wrong forms.
 - Eyelines in every action frame. Flag any frame where a character faces away from what they are fighting, chasing, or watching without a story reason.
 - Costume and state ledger per stage.
 - Damage ledger against the final wide shot.
 - Clocks, text, screens, and numbers for correctness and physical placement.
-- Audio cues at their exact story moments, music world per scene, and abrupt transitions landing abruptly.
+- Audio cues at their exact story moments, music world and level per scene, the one sudden story shift landing abruptly, and every other transition bridged in motion and sound.
 - Joints between stages: position, pose, screen direction, light, and music.
 
 A defect anyone can spot in one viewing outranks a defect only a frame audit finds. Fix the obvious first, and never deliver a cut with a known obvious defect described as minor.
@@ -111,12 +122,14 @@ A defect anyone can spot in one viewing outranks a defect only a frame audit fin
 
 - Regenerate only the broken stage, from its anchor, with the defect named in the prompt as a positive instruction for what must be true.
 - Recheck both joints after any repair. A fix that breaks a neighboring stage is a regression.
+- Keep only what a repair actually improved and restore the best earlier cut's motion, timing, humor, details, and soundtrack energy with the defect fixes on top. Never ship a revision that is more correct and less alive.
 - If the generator repeatedly fails one class of shot, redesign that beat into a shot the generator can hold, and say so. Do not stitch over a known break.
 - Keep a defect and repair log in the project folder so later sessions do not reintroduce fixed problems.
 
 ## 9. Music and sound
 
-- Give each world, mood, or character a distinct musical identity and cut hard between them when the story contrasts them.
+- Give each world, mood, or character a distinct musical identity. Cut hard only for the one sudden story shift. Bridge other world changes with a brief music crossfade and reverb tail, and land world cuts on downbeats where the contrast allows.
+- Music level is a measured delivery gate. Report integrated loudness and true peak on the final file. The driving score sits clearly above effects, the quieter world sits clearly below it, and nothing clips. Music hits synchronize with action, and story cue sounds cut or duck the score on purpose.
 - Name instruments and energy, not just genre. For Japanese anime battle music, specify taiko drums, shamisen, shakuhachi, koto, choir, and electric guitar as appropriate, and generate an original score in that spirit rather than using a copyrighted track.
 - Story-critical sounds are cues, not decoration: feeder beeps, doors, phones, alarms, and impacts must be audible, correctly timed, and paired with the visual shift they trigger.
 - Verify the final audio by listening or transcription where possible. No narration or dialogue unless the user asked for it.
@@ -126,11 +139,13 @@ A defect anyone can spot in one viewing outranks a defect only a frame audit fin
 - Open on the strongest readable image or question in the first seconds. Setup that only explains is cut or shown in action.
 - Every beat changes something: position, knowledge, stakes, mood, or who is winning. A beat that changes nothing is filler.
 - Vary shot size and angle on purpose, wide to establish, close for reaction, and return wide so the viewer re-reads the geography and the damage ledger.
-- Contrast carries interest: quiet against loud, still against fast, reality against imagination, with hard cuts where the contrast is the joke or the point.
+- Contrast carries interest: quiet against loud, still against fast, reality against imagination, with one hard cut where the sudden shift is the joke or the point and bridged transitions elsewhere.
+- Brainstorm at least three concepts for each fight or set piece before choosing, then run the sameness test on mechanics, rhythm, camera, and silhouette. A set piece that could swap opponents with another without changing choreography gets redesigned. Name any reused footage plainly on delivery.
 - End on a payoff the opening set up, then stop. No trailing loops or repeated final beats to fill duration.
 
 ## 11. Delivery
 
-- Normalize to the delivery format the viewer needs, probe the exact file being sent, and use a new filename for every re-encode so a cached broken copy is never served.
-- Report exact duration and what was verified. Name missing beats and known defects plainly. Never present a partial or defective cut as complete.
+- Normalize to the delivery format the viewer needs, probe the exact file being sent for size, codec, pixel format, audio, faststart, duration, integrated loudness, and true peak, and use a new filename for every re-encode so a cached broken copy is never served.
+- Report exact duration and what was verified, including loudness and true peak. Name missing beats, reused footage, and known defects plainly. Never present a partial or defective cut as complete.
+- Cleanup after approval only. List old stage clips and superseded cuts with sizes first, delete only on approval after the new cut is delivered and verified, keep the previous final until the new cut is approved, and verify deletions are gone.
 - Keep the plan, references, stage map, frame sheets, defect log, and assembly script together in the project folder so the next revision starts from evidence, not memory.

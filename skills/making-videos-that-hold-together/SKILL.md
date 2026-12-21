@@ -16,6 +16,7 @@ description: Plan, generate, review, and repair AI videos so characters, scale, 
 - Scale is measured in frame, not written in a lock. Check characters at the same depth against each other and against furniture and props in every stage.
 - Motion quality, set piece variety, transition abruptness, music level and musical quality, and prop function are named review gates, not taste. Sections 5, 7, 9, and 10 define them. Loudness is not quality. A score can pass every level measurement and still be terrible.
 - Keep audio stems separate from the start. Music per world, effects, cue sounds, and ambience live as separate tracks, so a soundtrack replacement never costs the effects layer.
+- World transitions leave no residue. Fantasy enemies, effects, aura, costume, and clones never leak into reality, character count is exact on both sides of every transition, and the contrast reads instantly.
 
 ## Route by task
 
@@ -51,7 +52,7 @@ For each character record:
 - Relative scale against every other character and against furniture, doors, and props. State it in plain comparisons a generator can hold, such as head height against a couch arm, body length against the other character, or paw size against a bowl.
 - A measured scale chart built from the reference photos, with all characters at the same depth, stating shoulder height, head height, and body length against each other and against furniture and props. A written relative scale lock alone is not enough.
 - Camera rules that protect scale. Ban foreground hero framing and low close angles that inflate one character. Default to wide and medium-wide shots. Enemies and set pieces may be huge, the hero never grows to meet them.
-- States the character can be in, such as normal versus transformed, and exactly when each state is allowed. A costume, form, or effect that belongs to one world, dream, or imagination must never leak into another.
+- States the character can be in, such as normal versus transformed, and exactly when each state is allowed. A costume, form, or effect that belongs to one world, dream, or imagination must never leak into another. Record the ordinary reality form of every fantasy enemy, object, and effect too, so the return transition has a target: the snake goes back to the ordinary object it came from, aura and effects vanish, and clones collapse to exactly one hero.
 
 Build a character sheet image from the references and check it against the photos before any video work. A wrong adjective in the sheet propagates to every clip.
 
@@ -74,7 +75,7 @@ The room must never become a different room. If a stage needs a new angle, it mu
 - Establish who is where before action starts, and keep screen direction consistent across cuts. If a character moves left to right, the next shot does not reverse them without a visible turn.
 - Action needs a readable chain: intention, action, contact or effect, reaction, new position. Poses, standoffs, and aftermath do not count as action.
 - Opponents and obstacles act back. A fight where only one side does anything reads as posing.
-- Fantasy, dream, memory, and reality versions of the same action should match pose and position at the cut when the joke or meaning depends on the contrast.
+- Fantasy, dream, memory, and reality versions of the same action should match pose and position at the cut when the joke or meaning depends on the contrast. The contrast is the joke and must read instantly: complete chaos on one side, one goofy ordinary character in the same pose and position on the other, bridged in motion and sound with no residue. If a viewer needs a second look to tell which world they are in, the transition fails.
 
 ## 5. Plan, then adversarial review of the plan
 
@@ -89,7 +90,7 @@ Then attack the plan in separate adversarial passes, each pass hunting one class
 - Sound pass: missing cue sounds, music in the wrong world, music level and musical quality per world, dialogue or narration that was not asked for. Section 9 defines the musical quality pass.
 - Motion pass: anticipation, follow-through, chained action with strike, block, and counter, camera movement such as whip pans, push-ins, and parallax, impact frames, afterimages, speed variation, and varied angles. Static profile staging that makes eyelines readable but kills movement fails this pass. Painterly morphing and still-image zoompan inserts fail it too.
 - Set piece pass: each fight or set piece has at least three brainstormed concepts before choosing, and the chosen set differs by mechanics, rhythm, camera, and silhouette, each with its own win condition and its own reality or reaction joke. If two set pieces could swap opponents without changing the choreography, one gets redesigned.
-- Transition pass: abruptness is a dial. Hard cuts serve one sudden story shift. Every other transition needs a motion and sound bridge, such as a wipe made of scene material, a whip pan, a matched pose and position, a brief video crossfade, and a brief music crossfade with a reverb tail. Contrast between worlds stays readable through pose matching while the bridge removes the jolt. Give every world transition a timestamp in the plan, center the audio crossfade on the visual transition with overlap and reverb tail, and name the verification for that joint in section 9.
+- Transition pass: abruptness is a dial. Hard cuts serve one sudden story shift. Every other transition needs a motion and sound bridge, such as a wipe made of scene material, a whip pan, a matched pose and position, a brief video crossfade, and a brief music crossfade with a reverb tail. Contrast between worlds stays readable through pose matching while the bridge removes the jolt. Give every world transition a timestamp in the plan, center the audio crossfade on the visual transition with overlap and reverb tail, and name the verification for that joint in section 9. Run a residue audit in both directions for every transition: fantasy elements must not leak into reality, so enemies return to ordinary object form, effects, aura, costume, and clones vanish, and no half-morphed frames linger during the bridge; reality elements must not leak into fantasy either. Character count is a named transition gate: exactly one hero in reality, clones only when clearly intentional inside fantasy or a named dash, and extra duplicates anywhere fail. State the chaos to goofy contrast as a readability test in the plan: complete chaos on one side, one goofy ordinary character in the same pose and position on the other.
 - Physical plausibility pass: screens, text, hands and paws, doors, gravity, liquids, and how objects actually work, including prop function and the reaction beat each story-critical prop triggers.
 
 Fix the plan after each pass. Do not generate while a known plan defect is unresolved. Record what each pass found and changed.
@@ -116,6 +117,7 @@ Watch or sample the stitched cut in motion at the size the viewer will use. Revi
 - Clocks, text, screens, and numbers for correctness and physical placement.
 - Audio cues at their exact story moments, music world and level per scene, the one sudden story shift landing abruptly, and every other transition bridged in motion and sound. Check every world transition joint for delay or gap by waveform or loudness sampling around its timestamp plus listening, and check effects land on the visible action.
 - Joints between stages: position, pose, screen direction, light, and music.
+- Every world transition with its timestamp and frame sheets on both sides of the bridge: residue audit in both directions, enemies back in ordinary object form in reality, effects, aura, costume, and clones gone, no half-morphed frames lingering, and character count exact, one hero in reality and duplicates anywhere failing. Sweep the whole cut for count and residue, not only the flagged moment, because one leaked snake or extra cat means the class is broken everywhere it can occur.
 
 A defect anyone can spot in one viewing outranks a defect only a frame audit finds. Fix the obvious first, and never deliver a cut with a known obvious defect described as minor.
 
@@ -149,7 +151,7 @@ A defect anyone can spot in one viewing outranks a defect only a frame audit fin
 - Open on the strongest readable image or question in the first seconds. Setup that only explains is cut or shown in action.
 - Every beat changes something: position, knowledge, stakes, mood, or who is winning. A beat that changes nothing is filler.
 - Vary shot size and angle on purpose, wide to establish, close for reaction, and return wide so the viewer re-reads the geography and the damage ledger.
-- Contrast carries interest: quiet against loud, still against fast, reality against imagination, with one hard cut where the sudden shift is the joke or the point and bridged transitions elsewhere.
+- Contrast carries interest: quiet against loud, still against fast, reality against imagination, with one hard cut where the sudden shift is the joke or the point and bridged transitions elsewhere. Fight to no-fight transitions land the joke by contrast alone: complete chaos, then one goofy ordinary character in the same pose and position, no enemy, effect, costume, or clone residue left behind to blur which world the viewer is in.
 - Brainstorm at least three concepts for each fight or set piece before choosing, then run the sameness test on mechanics, rhythm, camera, and silhouette. A set piece that could swap opponents with another without changing choreography gets redesigned. Name any reused footage plainly on delivery.
 - End on a payoff the opening set up, then stop. No trailing loops or repeated final beats to fill duration.
 

@@ -105,7 +105,8 @@
     "prune.html": "https://notebooklm.google.com/notebook/51480823-fdde-4232-83fc-a6fb3553995a",
     "darts.html": "https://notebook.google.com/notebook/fbb4c749-0be1-4a7e-b1ef-b9844eaf9708",
     "kd.html": "https://notebook.google.com/notebook/7caef845-afea-4e2e-b80f-fd93115fe922",
-    "masked-image-modeling.html": "https://notebook.google.com/notebook/9488b35f-454e-4873-b3b1-e1eb8cf1bb8a"
+    "masked-image-modeling.html": "https://notebook.google.com/notebook/9488b35f-454e-4873-b3b1-e1eb8cf1bb8a",
+    "dino.html": "https://notebook.google.com/notebook/f7d0b1c0-1ab6-48da-aa05-3ee9d18c96f6"
   };
   /* NOTEBOOKLM-END */
 

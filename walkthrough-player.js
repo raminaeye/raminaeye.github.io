@@ -29,7 +29,7 @@
     "grpo.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/grpo-walkthrough.mp3?v=a0205964", "sidecar": "podcasts/grpo-walkthrough-sidecar.json?v=a0205964", "script": "podcasts/grpo-walkthrough-script.json?v=a0205964", "version": "a0205964", "fingerprint": "ea47c2ad21ba54c836c8bde1bf75185460bff31d75932206c5de897f5905f469", "contentFingerprint": "6dedff3f77c0baf66b9dbd6f68fba397f45142803ee6aa07b49585ec823388cb", "formatVersion": 1, "totalSecs": 3371},
     "multi-agent-rl.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/multi-agent-rl-walkthrough.mp3?v=eec48297", "sidecar": "podcasts/multi-agent-rl-walkthrough-sidecar.json?v=eec48297", "script": "podcasts/multi-agent-rl-walkthrough-script.json?v=eec48297", "version": "eec48297", "fingerprint": "ef3610c396a7dd0e24d9145e4368efef45d1e18796f925f0eddc997bdd216af3", "contentFingerprint": "3076fdf2b8ad1c5dfddad5f632257446e161cef36aa7aad6a086e579c29a5e91", "formatVersion": 1, "totalSecs": 4243},
     "ppo.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/ppo-walkthrough.mp3?v=c5659609", "sidecar": "podcasts/ppo-walkthrough-sidecar.json?v=c5659609", "script": "podcasts/ppo-walkthrough-script.json?v=c5659609", "version": "c5659609", "fingerprint": "d5d82dcd88e9c1c763b1f18b2ac72ad4f37e7dc4af61c284c5f89117da9316c5", "contentFingerprint": "d0cbc20980ffe5d24da1c8971b61cea71ae4bc10498e5b593d70769156f369d3", "formatVersion": 1, "totalSecs": 3180},
-    "q-learning.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/q-learning-walkthrough.mp3?v=4ce800ac", "sidecar": "podcasts/q-learning-walkthrough-sidecar.json?v=4ce800ac", "script": "podcasts/q-learning-walkthrough-script.json?v=4ce800ac", "version": "4ce800ac", "fingerprint": "4f17aefa9a15bcf08d4d5728e60713c881310208a81eb86c958bd3f84c15652e", "contentFingerprint": "402a20b42770dd2880f629b853f661603779e5e47f199d47fcc599630259d27c", "formatVersion": 1, "totalSecs": 3168},
+    "q-learning.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/q-learning-walkthrough.mp3?v=4ce800ac", "sidecar": "podcasts/q-learning-walkthrough-sidecar.json?v=4ce800ac", "script": "podcasts/q-learning-walkthrough-script.json?v=4ce800ac", "version": "4ce800ac", "fingerprint": "f5884aa485243464a7fca523e9c5ed0ab5b46241d368d5fdaa57688d72aae0db", "contentFingerprint": "76a8f90c37a5e718b36f44c6ec88c71ac3adc560400263bd2f8ff68f3c5817c6", "formatVersion": 1, "totalSecs": 3168},
     "reinforce.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/reinforce-walkthrough.mp3?v=4dfead9c", "sidecar": "podcasts/reinforce-walkthrough-sidecar.json?v=4dfead9c", "script": "podcasts/reinforce-walkthrough-script.json?v=4dfead9c", "version": "4dfead9c", "fingerprint": "7031c6de2d1b48485a8571b0d9c509a65609566c18c2f95ba63465d6597bc299", "contentFingerprint": "81379a4ffb7b6e764668ae77f469d8d639b1ccfc89c234d0942d6f934beeeb73", "formatVersion": 1, "totalSecs": 3619},
     "reward-models.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/reward-models-walkthrough.mp3?v=578e4c3a", "sidecar": "podcasts/reward-models-walkthrough-sidecar.json?v=578e4c3a", "script": "podcasts/reward-models-walkthrough-script.json?v=578e4c3a", "version": "578e4c3a", "fingerprint": "00570d1debf635f5386a7e8f34fa0f9d8cee508ecc0c0d1d4aaf3dfe210caef9", "contentFingerprint": "c77d624ca9279b57d8a1e9de2167b8343a03791bd92cf061456b9e08e1f9158d", "formatVersion": 1, "totalSecs": 1773},
     "rl-alignment.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/rl-alignment-walkthrough.mp3?v=3aee3f12", "sidecar": "podcasts/rl-alignment-walkthrough-sidecar.json?v=3aee3f12", "script": "podcasts/rl-alignment-walkthrough-script.json?v=3aee3f12", "version": "3aee3f12", "fingerprint": "6946a39d3960d6bf4a332b6c66de90e7b2871b256eac2dfaa64caba9ab281ec0", "contentFingerprint": "eb0b3a53de9c39c02a7299e5397aa5e4cfeb96443de6db8f63ae394ec913c185", "formatVersion": 1, "totalSecs": 2064},
@@ -7573,7 +7573,7 @@
     window.addEventListener('resize', relayoutCodeSections);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(relayoutCodeSections);
     setTimeout(relayoutCodeSections, 400);
-      var out = { mode: 'targets', slug: slug, cards: {}, figures: {}, tools: {}, paragraphs: {} };
+      var out = { mode: 'targets', slug: slug, cards: {}, figures: {}, tools: {}, paragraphs: {}, paragraphRows: [] };
 
       /* Equation cards, lines, dropdowns, terms */
       var cards = document.querySelectorAll('.eq-card');
@@ -7647,8 +7647,9 @@
       /* Enumerated paragraphs, fingerprints & sentence counts using player's exact helpers */
       out.codes = {};
       var fpPromises = [];
+      var seenParaOcc = {};
       for (var u = 0; u < state.units.length; u++) {
-        (function (un) {
+        (function (un, uIdx) {
           if (un.kind === 'code' && un.el) {
             var cranges = parseCodeRanges(un.el);
             var cbands = [];
@@ -7663,7 +7664,12 @@
           } catch (e) {}
           var fpStr = '';
           try { fpStr = un.el ? fingerprintInput(un.el, un.kind).slice(0, 64) : ''; } catch (e) {}
-          out.paragraphs[un.id] = {
+          var occ = (seenParaOcc[un.id] || 0);
+          seenParaOcc[un.id] = occ + 1;
+          var row = {
+            index: uIdx,
+            id: un.id,
+            occurrence: occ,
             kind: un.kind,
             section: un.section,
             ordinal: un.ordinal,
@@ -7672,14 +7678,16 @@
             fp: fpStr,
             hash: null
           };
+          out.paragraphRows.push(row);
+          if (occ === 0) out.paragraphs[un.id] = row;
           if (un.el) {
             fpPromises.push(
               fingerprintHash(un.el, un.kind).then(function (h) {
-                out.paragraphs[un.id].hash = h;
+                row.hash = h;
               }).catch(function () {})
             );
           }
-        })(state.units[u]);
+        })(state.units[u], u);
       }
       Promise.all(fpPromises).then(function () {
         emitCheckOutput(out);

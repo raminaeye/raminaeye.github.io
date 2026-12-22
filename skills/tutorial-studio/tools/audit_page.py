@@ -418,6 +418,20 @@ def audit_page(repo: str, html_name: str):
                                 f"({x1:.0f},{y1:.0f})->({x2:.0f},{y2:.0f}) tip stops >8 units short of target edge."
                             )
 
+        # DIAG-13: Visual density budget on non-plot box diagrams (>7 boxes or >10 non-numeric labels)
+        if svg.find_parent("figure") and not svg.find_parent(class_="demo"):
+            # Count card-like boxes (width >= 50, height >= 28, excluding full-canvas plates)
+            card_boxes = [b for b in boxes if (b[2] - b[0]) >= 50 and (b[3] - b[1]) >= 28 and not ((b[2] - b[0]) >= 500 and (b[3] - b[1]) >= 160)]
+            non_num_labels = [
+                t for t in svg.find_all("text")
+                if t.get_text(strip=True) and not re.match(r"^[+-]?\d+(?:\.\d+)?%?$", t.get_text(strip=True))
+            ]
+            if len(card_boxes) > 7 and len(non_num_labels) > 10:
+                warnings.append(
+                    f"DIAG-13 {html_name}: dense figure '{svg_label}' has {len(card_boxes)} boxes (>7) and "
+                    f"{len(non_num_labels)} text labels (>10); split or simplify so it stays crisp at 390px."
+                )
+
     # TAIL-1: Warn if built HTML is missing closing </body> or </html>
     if not re.search(r"</body\s*>", raw, re.I) or not re.search(r"</html\s*>", raw, re.I):
         warnings.append(f"TAIL-1 {html_name}: missing closing </body> or </html> tag.")

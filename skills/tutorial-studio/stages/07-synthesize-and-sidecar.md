@@ -26,8 +26,8 @@ python3 $T/stitch_audio.py diff <slug> --cache ~/.cache/wt-parts/<slug>
 # (0.35s same speaker, 0.45s speaker switch, 0.85s new section), loudnorm (-16 LUFS),
 # and emit exact per-unit startSeconds/durationSeconds into a timing skeleton:
 python3 $T/stitch_audio.py stitch <slug> --cache ~/.cache/wt-parts/<slug> \
-  --out-mp3 /tmp/<slug>-walkthrough.mp3 \
-  --out-segments /tmp/<slug>-segments.json
+  --out-mp3 ~/.cache/wt-work/<slug>-walkthrough.mp3 \
+  --out-segments ~/.cache/wt-work/<slug>-segments.json
 ```
 
 ## 4. Surgical Partial Edits (Edit Only What Changed)
@@ -44,22 +44,22 @@ Never regenerate a whole walkthrough to fix 1–5 units or cut a removed section
 Use `stitch_audio.py splice` to cut or replace exact segment index range(s) in the existing MP3 without touching untouched audio:
 ```bash
 # Cut removed segment(s) 120..124 (e.g. removed table) and shift all downstream sidecar timestamps automatically:
-python3 $T/stitch_audio.py splice <slug> --in-mp3 /tmp/<slug>-old.mp3 \
+python3 $T/stitch_audio.py splice <slug> --in-mp3 ~/.cache/wt-work/<slug>-old.mp3 \
   --sidecar podcasts/<slug>-walkthrough-sidecar.json \
   --cut 120-124 \
-  --out-mp3 /tmp/<slug>-new.mp3 --out-sidecar podcasts/<slug>-walkthrough-sidecar.json
+  --out-mp3 ~/.cache/wt-work/<slug>-new.mp3 --out-sidecar podcasts/<slug>-walkthrough-sidecar.json
 
 # Or replace segment 104 with a newly synthesized replacement WAV (loudness-matched + 15ms crossfade):
-python3 $T/stitch_audio.py splice <slug> --in-mp3 /tmp/<slug>-old.mp3 \
+python3 $T/stitch_audio.py splice <slug> --in-mp3 ~/.cache/wt-work/<slug>-old.mp3 \
   --sidecar podcasts/<slug>-walkthrough-sidecar.json \
-  --replace 104=/tmp/u104-new.wav \
-  --out-mp3 /tmp/<slug>-new.mp3 --out-sidecar podcasts/<slug>-walkthrough-sidecar.json
+  --replace 104=~/.cache/wt-work/u104-new.wav \
+  --out-mp3 ~/.cache/wt-work/<slug>-new.mp3 --out-sidecar podcasts/<slug>-walkthrough-sidecar.json
 ```
 `splice` measures surrounding loudness, matches the replacement clip via `ffmpeg loudnorm`, applies 15 ms crossfades at both seams, shifts every downstream `startSeconds` by `delta = newDur - oldDur`, and updates `totalSeconds`.
 
 ## 5. Sync Markers & Verify in Headless Chrome
 ```bash
-python3 $T/sync_markers.py <slug> --timings ~/.cache/wt-parts/<slug>/timings.json --segments /tmp/<slug>-segments.json --apply
+python3 $T/sync_markers.py <slug> --timings ~/.cache/wt-parts/<slug>/timings.json --segments ~/.cache/wt-work/<slug>-segments.json --apply
 python3 $T/refresh_fingerprint.py <slug> --apply
 python3 $T/check_markers.py --post <slug>
 ```

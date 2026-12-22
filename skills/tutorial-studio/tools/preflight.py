@@ -109,6 +109,7 @@ def main():
 
     slugs = set(s[:-5] if s.endswith(".html") else s for s in args.slugs)
     changed_scripts = set()
+    changed_sidecars = set()
     if not slugs:
         for f in changed:
             m = re.match(r"^tutorials/[^/]+/([^/]+)/", f)
@@ -117,6 +118,9 @@ def main():
             ms = re.match(r"^podcasts/([a-z0-9-]+)-walkthrough-script\.json$", f)
             if ms:
                 changed_scripts.add(ms.group(1))
+            msc = re.match(r"^podcasts/([a-z0-9-]+)-walkthrough-sidecar\.json$", f)
+            if msc:
+                changed_sidecars.add(msc.group(1))
 
     def _emit(level: str, msg: str):
         if args.ci:
@@ -131,7 +135,7 @@ def main():
             _emit("warning" if args.ci else "error",
                   f"ROOT-1 unsynced root HTML '{fn}' in repo root. Run split_page.py {fn[:-5]} --sync and delete root {fn}.")
 
-    if not slugs and not changed_scripts:
+    if not slugs and not changed_scripts and not changed_sidecars:
         print("preflight: 0 changed tutorials to check — OK")
         sys.exit(0 if (args.ci or hard_errors == 0) else 1)
 
@@ -159,7 +163,7 @@ def main():
             hard_errors += 1
 
     from check_markers import validate_sidecar_schema
-    for slug in sorted(slugs):
+    for slug in sorted(slugs | changed_sidecars):
         sc_path = os.path.join(repo, "podcasts", f"{slug}-walkthrough-sidecar.json")
         if os.path.isfile(sc_path):
             sc_errs, sc_warns = validate_sidecar_schema(sc_path, slug)

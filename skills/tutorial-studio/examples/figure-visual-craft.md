@@ -61,7 +61,7 @@ When upgrading an existing figure on a page with audio:
     <stop offset="0%" stop-color="#60a5fa"/><stop offset="100%" stop-color="#2563eb"/>
   </linearGradient>
   <!-- Clean arrowhead marker (ALWAYS use inline style="fill:..." to beat .mtd-svg path { fill: none } in page.css!) -->
-  <marker id="fN-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+  <marker id="fN-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
     <path d="M 1 1.5 L 9 5 L 1 8.5 z" style="fill:#475569;stroke:none"/>
   </marker>
 </defs>

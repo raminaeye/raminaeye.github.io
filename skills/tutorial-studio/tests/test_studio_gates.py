@@ -170,10 +170,26 @@ class TestAuditPageGates(unittest.TestCase):
             self.assertFalse(any("DIAG-12" in m for m in errs_ok + warns_ok), errs_ok + warns_ok)
 
     def test_diag12_agents_fixed_pages_have_zero_arrow_errors(self):
-        for slug in ("agents-intro", "react", "mrkl", "grpo"):
+        for slug in ("agents-intro", "react", "mrkl", "grpo", "q-learning"):
             errs, warns = audit_page(REPO_ROOT, f"{slug}.html")
             diag12_err = [e for e in errs if e.startswith("DIAG-12")]
             self.assertEqual(diag12_err, [], f"{slug} still has DIAG-12 errors: {diag12_err}")
+
+    def test_q_learning_fig3_preserves_all_sidecar_part_ids(self):
+        svg_path = os.path.join(REPO_ROOT, "tutorials", "rl", "q-learning", "figures", "03-fig-3.svg")
+        svg = open(svg_path, encoding="utf-8").read()
+        for pid in ("qTableFig", "qTableTris", "qTableBright", "qTableLedge", "qTableDock", "qTableRows"):
+            self.assertIn(f'id="{pid}"', svg, f"Missing required sidecar part id {pid} in q-learning 03-fig-3.svg")
+
+    def test_diag13_warns_on_over_dense_diagram(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            boxes = "".join(
+                f'<rect x="{10 + i * 70}" y="20" width="60" height="40"/><text x="{40 + i * 70}" y="40">Box{i}</text><text x="{40 + i * 70}" y="52">Sub{i}</text>'
+                for i in range(8)
+            )
+            _make_page(tmp, "t-dense", f'<figure id="f1"><svg viewBox="0 0 640 120">{boxes}</svg><figcaption>Figure 1. Dense.</figcaption></figure>')
+            _, warns = audit_page(tmp, "t-dense.html")
+            self.assertTrue(any(w.startswith("DIAG-13") for w in warns), warns)
 
     def test_drop2_tail1_and_diag12_cross_svg_marker_and_gap(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -343,19 +359,23 @@ class TestSidecarAndSkillsGates(unittest.TestCase):
         self.assertNotIn("state.playerDrop.removeAttribute('data-wt-reader')", js)
         self.assertNotIn("state.playerFigDrop.removeAttribute('data-wt-reader')", js)
         self.assertNotIn("state.playerCodeDrop.removeAttribute('data-wt-reader')", js)
-        # 4. tutorial-nav.js injects skip-link, secnum contrast & global var.term CSS, and bumps player version
+        # 4. tutorial-nav.js injects skip-link (z-index:10001 + tabindex=-1), secnum contrast & global var.term CSS, and versioned player URL
         with open(os.path.join(REPO_ROOT, "tutorial-nav.js"), encoding="utf-8") as f:
             nav_js = f.read()
         self.assertIn("a.skip-link{position:absolute;left:-9999px", nav_js)
+        self.assertIn("z-index:10001", nav_js)
+        self.assertIn("setAttribute('tabindex', '-1')", nav_js)
         self.assertIn("body .tab-strip .secnum{opacity:1}", nav_js)
         self.assertIn("var.term{", nav_js)
         self.assertIn("white-space:normal", nav_js)
-        self.assertIn("walkthrough-player.js?v=20261218b", nav_js)
-        # 5. .cs-g gutter CSS, openFigDrop demo-sibling walk, and .length-guarded anchorUnitFor precedence
+        self.assertRegex(nav_js, r"walkthrough-player\.js\?v=\d{8}[a-z]?")
+        # 5. .cs-g gutter CSS, openFigDrop demo-sibling walk, .length-guarded anchorUnitFor, and race-free runCheckTargets paragraphRows
         self.assertIn("pre.cs .cs-g::before{content:attr(data-n)}", js)
         self.assertIn("n.classList.contains('demo') && n.querySelector && n.querySelector('.fig-drop, .adc-drop, .lti-drop')", js)
         self.assertIn("(seg.termAnchors && seg.termAnchors.length) ? seg.termAnchors", js)
         self.assertIn("(seg.sentenceAnchors && seg.sentenceAnchors.length) ? seg.sentenceAnchors", js)
+        self.assertIn("out.paragraphRows.push(row)", js)
+        self.assertIn("row.hash = h;", js)
         # 6. Shared tutorial-base.css includes var.term and .cs-g
         with open(os.path.join(REPO_ROOT, "skills", "tutorial-studio", "components", "tutorial-base.css"), encoding="utf-8") as f:
             base_css = f.read()

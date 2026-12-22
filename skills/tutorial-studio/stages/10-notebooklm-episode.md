@@ -12,9 +12,9 @@
 - Count packages from **INDEX-named files** (never a raw glob), distinguishing unique packages from file instances. If a catalog numbering conflict exists (e.g. `[7]` vs `[9]`), **stop and report** before generating.
 
 ## 2. Episode Shape & Customize Prompt (~150 words)
-- **Length setting:** Always select **`Default`** length (never `Longer`). Target `8–10 minutes` (strict **7-minute floor**; reject `< 7 min` or `> 15 min`).
+- **Length setting:** Always select **`Default`** length (never `Longer`). Target `8–12 minutes` (strict **`>= 7 min` floor**; `Default` cuts up to `~22 min` are acceptable when pacing is tight and equation-free — reject `< 7 min` or rambly equation readings).
 - **Arc:** ~1.5 min intuitive setup → **1 big idea / <= 1 core mechanism** → ~1 min crisp recap summarizing this tutorial first.
-- **Hard bans & paste source:** **Fixed package files are the only Customize paste source** (never execution indices or verify packets). State explicitly what Customize character counts exclude (e.g. both fence lines and trailing newline) and stop on any mismatch. Hosts **never** read equations, symbols, or code lines aloud, never recite author names/dates trivia or hyperparameter tables, and never point back to numbered equations, figures, or tables.
+- **Hard bans & paste source:** **Fixed package files are the only Customize paste source** (never execution indices or verify packets). Never include meta-instructions about titles, links, or filenames inside Customize text (they leak into spoken host dialogue). State explicitly what Customize character counts exclude (e.g. both fence lines and trailing newline) and stop on any mismatch. Hosts **never** read equations, symbols, or code lines aloud, never recite author names/dates trivia or hyperparameter tables, and never point back to numbered equations, figures, or tables.
 
 ### Good vs. Bad Customize Prompt Example
 - **Bad:** *"Cover every equation, code block, and table in this tutorial in detail."* (produces 18-min monotone equation reading).

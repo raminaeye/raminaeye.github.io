@@ -1,6 +1,6 @@
 # Stage 02: Build a New Tutorial Page
 
-- **Read first:** `contracts/page-contract.md`, `contracts/diagram-contract.md`, `contracts/failure-modes.md`, `components/inline-formatting.md`
+- **Read first:** `DECISIONS.md`, `contracts/page-contract.md`, `contracts/diagram-contract.md`, `contracts/failure-modes.md`, `components/inline-formatting.md`, `components/eq-card.html`, `components/figure-svg.html`, `components/code-listing.html`, `components/interactive-tool.html`
 - **Input:** Approved plan from Stage 01.
 - **Output:** Modular tutorial folder `tutorials/<category>/<slug>/` passing `audit_page.py` and `preflight.py` with 0 errors.
 

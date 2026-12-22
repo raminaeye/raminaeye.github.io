@@ -1,35 +1,40 @@
 # Diagram & Interactive Figure Contract (`diagram-contract.md`)
 
-Single source of truth for producing clean, publication-grade, overlap-free diagrams and interactive figures.
+Single source of truth for clean, publication-grade, overlap-free diagrams and interactive figures. Enforced by `tools/audit_page.py` and rendered desktop/phone checks.
 
 ## Visual Craft & Clarity (`DIAG-*`)
-- **DIAG-1 (One insight per figure):** Every figure teaches **one** concrete idea. If a figure tries to explain two mechanisms, split it into two focused figures (or a clean compact subplot grid such as `2×2` or `2×3` instead of a tall vertical stack).
-- **DIAG-2 (Design tokens & contrast):** Use the light site palette directly as hex values (never `fill="var(...)"` in SVG attributes; see `examples/figure-visual-craft.md` for the full semantic token table):
-  - Outer canvas: `#ffffff`; figure plate: `#fbfcfd` with `#e2e8f0` border (`rx="14"`)
-  - All text ≥ 4.5:1 **composited** contrast across resting, dimmed, ghost, hover, disabled, and `<canvas>` states. Spotlight dims non-text shapes only; keep SVG `<text>` at full strength (`D12`).
-  - Running-example entities and semantic colors stay consistent across every figure on the page.
-- **DIAG-3 (Zero text overlap & zero visual disconnect at desktop & phone widths):**
-  - Use a clean `viewBox="0 0 640 H"` with `>= 20px` outer margin and `font-size >= 12` user units (`D12`) so labels remain crisp at `390px` phone width.
-  - Zero floating unattached boxes and zero labels wider than their containing box. Keep `>= 12px` padding inside every box, center labels with `text-anchor="middle"` and `dominant-baseline="central"`, and route arrows (`<path>` + `<marker>` with inline `style="fill:...;stroke:none"`) behind cards so lines never cross text.
-  - Use white-haloed dots (`stroke="#ffffff" stroke-width="2.2"`) or hollow rings for points plotted on curves.
-- **DIAG-4 (Group each visual part with a semantic `<g id="...">`):**
-  - Wrap each conceptual unit (box + label, bar + value, curve + callout, arrow + caption) inside `<g id="fig-<name>-<part>">` so `walkthrough-player.js` centers the marker cleanly on the whole visual part.
-  - Never leave a narrated SVG part at `0×0` size (`display:none` or empty `<path d="">`) at rest.
-- **DIAG-5 (Collapsible `.fig-drop` notes):** Place walkthrough notes under every figure and interactive figure inside `.fig-drop` (`components/figure-svg.html`), minimized at rest. During audio, the marker follows the figure's `<g id="...">` parts (never the notes text).
-- **DIAG-6 (Visual before code & equations):** Show the intuitive diagram *before* the dense equation or Python code that implements it.
-- **DIAG-7 (Interactive figures):**
-  - One live moving plot per tool (never a static slideshow behind Prev/Next); at most 2 controls.
-  - Seeded deterministic RNG (`mulberry32`) so replays and walkthroughs match every time.
-  - Never dim inactive labels below 4.5:1 contrast during Play.
-- **DIAG-8 (Idempotent `wtStep(ordinal)`):** Every interactive `.demo` exposes `demoEl.wtStep = function(ordinal) { ... }` jumping directly to 0-based stage `ordinal` (never `step++`), so continuous playback and seeking both land on the exact frame.
-- **DIAG-9 (No text-only figures):** Removing text from any `<figure>` SVG must leave real visual geometry (curves, bars, arrows, plotted data, physical diagrams). Never dress up text-in-boxes as a figure.
-- **DIAG-10 (Publication visual craft & audio-safe upgrades):** Follow `examples/figure-visual-craft.md` (gold standard: `tutorials/rl/rl-policy-gradients/figures/*.svg`): `640px` rounded card canvas (`#fbfcfd`, `#e2e8f0` border, `>= 20px` outer margin), white plot panels, subtle card shadows, white-haloed dots, pill callouts, **per-figure `<defs>` ID prefixes (`fN-...`)** to prevent inline SVG collisions, and **100% preservation of existing part `id`s** when upgrading figures on pages with audio.
-- **DIAG-11 (Load-bearing figure parts inventory):** Drawing, caption, and nearby prose are three separate lists. Every load-bearing drawn part (including paper `<img>` boxes via `alt` text) must be named in at least one of caption or nearby prose — **zero drawn parts named nowhere**.
-- **DIAG-12 (Connector thickness, arrowhead & contact geometry — enforced by `audit_page.py`):**
-  - **NEVER hand-code diagonal `<polygon>` arrowheads** (agents consistently skew leg lengths or swap start/end coordinates). Always define a **local per-figure prefixed** `<defs><marker id="fN-arr-..." viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 1 1.5 L 9 5 L 1 8.5 z" style="fill:#HEX;stroke:none"/></marker></defs>` inside the **same** `<svg>` (never rely on another SVG's global marker ID).
-  - **Thin, crisp connector shafts:** Draw box-to-box connector lines at `stroke-width="1.5"`–`"2.2"` (so the line reads as a clean line, never a thick bar). Intentional thick marks (robot arm links, bell curves, progress bars, checkmarks) are exempt from shaft-width limits — judge visually in screenshots.
-  - **Clean tip-to-edge contact:** Every connector starts at the source box edge and its arrowhead tip (`refX` at tip) touches the target box edge cleanly (no gap > 8 units, no overshoot past the edge, zero disconnected arrows).
-  - Place connector `<line>`/`<path>` elements **before** box `<rect>`/`<g>` elements in SVG order so lines route cleanly behind cards and never cross labels. Note: SVG `getBBox()` height includes ~1.35× font padding, so confirm real text strikes in screenshots rather than bbox counts alone.
-- **DIAG-13 (Visual density & grid/table clarity budget — enforced by `audit_page.py`):**
-  - Keep every non-plot box diagram within **`<= 7` boxes** and **`<= 10` non-numeric labels** (split into two figures if exceeded), with `>= 16px` clear space at phone width, `>= 11px` rendered labels at `390px`, one flow direction, and zero arrow crossings.
-  - Never split small grid cells into 4 unlabelled shaded triangles or render 4px-tall unlabelled barcode rows (like legacy Q-Learning Fig 3). Instead: enlarge **one** cell to show all 4 directions/scores explicitly, show **one** clear best-move arrow per cell across the grid, and show a legible 3–4 row sample table with numbers.
+
+- **DIAG-1 (One insight per figure):** Every figure teaches `1` concrete mechanism. Split multi-mechanism figures into two focused figures or a compact `2x2` / `2x3` subplot grid.
+- **DIAG-2 (Design tokens & contrast):** Use explicit hex tokens (`examples/figure-visual-craft.md`, never `fill="var(...)"` in SVG attributes): `#ffffff` canvas, `#fbfcfd` plate with `#e2e8f0` border (`rx="14"`), and `>= 4.5:1` composited text contrast across all states. Spotlight dims non-text shapes only (`opacity: 0.55`); SVG `<text>` stays at `opacity: 1` (`D12`).
+- **DIAG-3 (Phone SVG font math & zero overlap at `1280px` and `390px`):**
+  - Rendered phone font size follows: `rendered_px = svg_font_size * (rendered_svg_width / viewBox_width)`.
+  - On a `390px` phone (`~358px` content width = `0.56x` scale on `viewBox="0 0 640 H"`), author primary labels at **`font-size >= 18` user units** in `640`-wide SVGs (or use `viewBox="0 0 420 H"` with **`font-size >= 13`**) so rendered phone text meets `>= 11px` (`font-size >= 12` applies only when `rendered_px >= 11px`).
+  - Keep `>= 20px` outer margin, `>= 12px` inner box padding, `text-anchor="middle"` + `dominant-baseline="central"`, white-haloed curve dots (`stroke="#ffffff" stroke-width="2.2"`), and `0` floating unattached boxes or overflowing labels.
+- **DIAG-4 (Semantic `<g id="...">` parts):** Wrap each conceptual unit (`box + label`, `bar + value`, `curve + callout`) inside `<g id="fig-<name>-<part>">` with non-zero bounding box at rest.
+- **DIAG-5 (`.fig-drop` notes):** Place walkthrough notes inside `.fig-drop` (`components/figure-svg.html`), minimized at rest. Narration markers follow SVG `<g id="...">` parts, never `.fig-drop` text.
+- **DIAG-6 (Visual before math/code):** Place the intuitive figure *before* dense equations or code listings.
+- **DIAG-7 / DIAG-8 (Interactive `.demo` tools & idempotent `wtStep`):** One live plot per tool, `<= 2` controls, deterministic seeded RNG (`mulberry32`), `>= 4.5:1` active/inactive contrast, and idempotent `demoEl.wtStep = function(ordinal) { ... }` jumping directly to 0-based stage `ordinal`.
+- **DIAG-9 (No text-only figures):** Removing text from any `<figure>` must leave real geometry (curves, bars, arrows, tracks, plotted points).
+- **DIAG-10 (Publication craft & audio-safe ID preservation):** Prefix every `<defs>` ID per figure (`fN-...`), use inline `style="fill:#HEX;stroke:none"` on `<marker><path>` and area fills (beating `.mtd-svg path { fill: none }`), and preserve **`100%` of existing `id`s** (`old_ids.issubset(new_ids)`) on pages with audio.
+- **DIAG-11 (Load-bearing parts inventory):** Every load-bearing drawn part (including paper `<img>` boxes via `alt`) must be named in caption or nearby prose (`0` drawn parts named nowhere).
+- **DIAG-12 (Arrowhead & tip-to-edge contact — `audit_page.py` error):**
+  - Never hand-code diagonal `<polygon>` arrowheads. Use a same-SVG prefixed `<defs><marker id="fN-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 1 1.5 L 9 5 L 1 8.5 z" style="fill:#HEX;stroke:none"/></marker></defs>`.
+  - Use crisp `stroke-width="1.5"`-`"2.2"` connector shafts placed **before** card `<g>` elements in SVG order, starting on the source edge and touching the target edge cleanly (`<= 8` units gap, `0` disconnected arrows).
+- **DIAG-13 (Visual density budget & 10-second cold-reader test — `audit_page.py`):**
+  - Non-plot box diagrams must stay within **`<= 7` card boxes** and **`<= 10` non-numeric labels**, `>= 16px` clear gap at `390px`, `>= 11px` rendered phone text, `1` flow direction, and `0` arrow crossings. Never split small grid cells into `4` unlabelled shaded triangles or `4px` barcode rows.
+  - `audit_page.py` warns when `boxes > 7` **or** `(boxes >= 4 and non_numeric_labels > 10)` on legacy sweeps, and promotes `DIAG-13` to a **blocking exit-`1` error under `--strict-density`** (mandatory for all new or redesigned figures).
+  - **10-Second Cold Reader Test & Before/After Proof:** A cold reader viewing the figure at `390px` for `10` seconds must state its `1` takeaway without zooming. Every diagram redesign requires **Before and After rendered screenshots at both `1280px` and `390px`**.
+
+## Dense-Diagram Fail-to-Remedy Table (`DIAG-13`)
+
+| Fail Condition | Mechanical Fix | Action |
+|---|---|---|
+| `> 7` boxes in one diagram | **`split`** | Split into 2 sequential figures (`Overview` + `Zoomed Step`) |
+| `> 10` non-numeric text labels | **`cut` / `rename`** | Move prose sentences to `.fig-drop`; shorten box labels to `1-3` words |
+| Rendered text `< 11px` at `390px` | **`respacing`** | Narrow `viewBox` (`0 0 420 H`, `font >= 13`) or raise `font-size >= 18` in `640`-wide SVG |
+| Crossing or wrap-around arrows | **`reroute`** | Reorder nodes into `1` top-to-bottom or left-to-right spine; route `<path>` behind cards |
+| Disconnected or skewed `<polygon>` arrow | **`reroute`** | Replace `<polygon>` with `<marker orient="auto-start-reverse">`; snap endpoints to box edges |
+| Text-in-boxes with zero visual encoding | **`cut`** | Delete `<figure>` and express as clean prose or a `3-4` row HTML table |
+| Cramped multi-cell `4`-triangle / barcode grid | **`split`** | Show `1` enlarged 4-direction callout cell + `1` best-move arrow per grid cell + `3-4` row sample table |
+| Duplicate caption + first prose sentence | **`cut`** | State setup once (`FIG-DUP`); advance immediately to the mechanism insight |
+| Missing `id` after visual upgrade | **`rename`** | Restore `100%` of sidecar-targeted `id`s (`check_markers.py --post` must exit `0`) |

@@ -4,13 +4,13 @@
 - **Input:** Final `<slug>.html` (`audit_page.py` exits 0).
 - **Output:** `podcasts/<slug>-walkthrough-script.json` passing `audit_transcript.py` and `check_markers.py --pre`.
 
-## Canonical Unit JSON Schema (Copy-Paste — NEVER use string `element_ref`)
+## Canonical Unit JSON Schema (Copy-Paste — Valid `kind` Only, NEVER `"eq"`, `"question"`, or String `element_ref`)
 ```json
 {
   "paragraph_id": "s2-eq1",
   "section_index": 2,
   "speaker": "narrator",
-  "kind": "eq",
+  "kind": "equation",
   "element": "eq-policy",
   "elementRef": { "card": "eq-policy", "line": 1 },
   "spoken": "Here [[term:eq-policy-l1-grad-1]] the policy gradient pushes up moves with positive advantage."
@@ -19,7 +19,9 @@
   "paragraph_id": "s2-eq1-q1",
   "section_index": 2,
   "speaker": "questioner",
-  "kind": "question",
+  "kind": "equation",
+  "element": "eq-policy",
+  "elementRef": { "card": "eq-policy", "line": 1 },
   "about": "term:eq-policy-l1-grad-1",
   "spoken": "Why take the log of the chance instead of pushing the raw chance directly?"
 }

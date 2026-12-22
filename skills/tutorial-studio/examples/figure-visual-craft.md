@@ -9,13 +9,14 @@ When upgrading an existing figure on a page with audio:
 1. **Preserve 100% of existing `id="..."` attributes** (`old_ids.issubset(new_ids)`). Never rename or delete a part ID that `podcasts/<slug>-walkthrough-sidecar.json` targets.
 2. **Preserve the exact visual story** spoken in the walkthrough (same running-example entities, same order left→right / top→bottom, same semantic colors, same numerical takeaways).
 3. **Prefix every `<defs>` ID per figure** (`id="f9-shadow"`, `id="f9-arr-violet"`). All SVGs on a page are inlined into one HTML document — unprefixed `id="arrow"` or `id="grad"` causes silent cross-figure collisions!
-4. After editing, run:
+4. After editing, capture **Before and After rendered screenshots at `1280px` and `390px`**, verify the **10-second Cold Reader Test** (`contracts/diagram-contract.md`), and run:
    ```bash
-   python3 skills/tutorial-studio/tools/audit_page.py <slug>
+   python3 skills/tutorial-studio/tools/audit_page.py <slug> --strict-density
+   python3 skills/tutorial-studio/tools/rebuild_paragraphs.py <slug> --apply
    python3 skills/tutorial-studio/tools/refresh_fingerprint.py <slug> --apply
    python3 skills/tutorial-studio/tools/check_markers.py --post <slug>
    ```
-   Done means **0 errors and 0 marker failures**.
+   Done means **0 errors, 0 density violations, updated paragraph hashes, and 0 marker failures**.
 
 ---
 
@@ -27,10 +28,8 @@ When upgrading an existing figure on a page with audio:
   <rect x="1" y="1" width="638" height="H-2" rx="14" fill="#fbfcfd" stroke="#e2e8f0" stroke-width="1.2"/>
   ```
 - **Inner plot / comparison panels:** `fill="#ffffff" stroke="#e2e8f0" rx="10"`, faint horizontal gridlines `stroke="#f1f5f9" stroke-dasharray="3 4"`.
-- **Typography scale (all legible at `390px` phone width):**
-  - Panel title: `font-size="14" font-weight="700" fill="#0f172a"`
-  - Axis & row labels: `font-size="12.5"–"13.5" fill="#334155"`
-  - Pill badges / callouts: `font-size="12" font-weight="700"` inside `rx="11"–"12"` tinted pills
+- **Phone SVG font math (`>= 11px` rendered at `390px`, `D12`):**
+  - Rendered size follows `rendered_px = svg_font_size * (rendered_svg_w / viewBox_w)`. Because `viewBox="0 0 640 H"` renders at `~358px` wide (`0.56x`) on a `390px` phone, author primary labels at **`font-size="18"`-`"20"`** in `640`-wide SVGs (or use `viewBox="0 0 420 H"` with **`font-size="13"`-`"15"`**) when targeting strict `>= 11px` phone legibility, and keep diagrams within `<= 7` boxes and `<= 10` non-numeric labels (`contracts/diagram-contract.md` Fail-to-Remedy Table).
   - Math symbols: `font-family="Georgia, 'Times New Roman', serif" font-style="italic"`
 
 ---

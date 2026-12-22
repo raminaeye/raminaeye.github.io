@@ -20,7 +20,7 @@ from fixers import count_double_eqt, css_status, math_spans_with_raw_lt, stray_c
 DATA_K_RE = re.compile(r"\\htmlData\{k=([^}]+)\}")
 
 
-def audit_page(repo: str, html_name: str):
+def audit_page(repo: str, html_name: str, strict_density: bool = False):
     try:
         raw = load_page_html(repo, html_name)
     except FileNotFoundError:
@@ -418,7 +418,7 @@ def audit_page(repo: str, html_name: str):
                                 f"({x1:.0f},{y1:.0f})->({x2:.0f},{y2:.0f}) tip stops >8 units short of target edge."
                             )
 
-        # DIAG-13: Visual density budget on non-plot box diagrams (>7 boxes or >10 non-numeric labels)
+        # DIAG-13: Visual density budget on non-plot box diagrams (>7 boxes or (>=4 boxes and >10 non-numeric labels))
         if svg.find_parent("figure") and not svg.find_parent(class_="demo"):
             # Count card-like boxes (width >= 50, height >= 28, excluding full-canvas plates)
             card_boxes = [b for b in boxes if (b[2] - b[0]) >= 50 and (b[3] - b[1]) >= 28 and not ((b[2] - b[0]) >= 500 and (b[3] - b[1]) >= 160)]
@@ -426,11 +426,15 @@ def audit_page(repo: str, html_name: str):
                 t for t in svg.find_all("text")
                 if t.get_text(strip=True) and not re.match(r"^[+-]?\d+(?:\.\d+)?%?$", t.get_text(strip=True))
             ]
-            if len(card_boxes) > 7 and len(non_num_labels) > 10:
-                warnings.append(
-                    f"DIAG-13 {html_name}: dense figure '{svg_label}' has {len(card_boxes)} boxes (>7) and "
-                    f"{len(non_num_labels)} text labels (>10); split or simplify so it stays crisp at 390px."
+            if len(card_boxes) > 7 or (len(card_boxes) >= 4 and len(non_num_labels) > 10):
+                msg = (
+                    f"DIAG-13 {html_name}: dense figure '{svg_label}' has {len(card_boxes)} boxes (cap <=7) and "
+                    f"{len(non_num_labels)} text labels (cap <=10); split or simplify so it stays crisp at 390px."
                 )
+                if strict_density:
+                    errors.append(msg)
+                else:
+                    warnings.append(msg)
 
     # TAIL-1: Warn if built HTML is missing closing </body> or </html>
     if not re.search(r"</body\s*>", raw, re.I) or not re.search(r"</html\s*>", raw, re.I):
@@ -443,10 +447,11 @@ def main():
     ap = argparse.ArgumentParser(description="Audit a tutorial HTML page against page-contract.md.")
     ap.add_argument("page", help="Tutorial slug or .html filename")
     ap.add_argument("--repo", default=os.getcwd(), help="Repo root")
+    ap.add_argument("--strict-density", action="store_true", help="Promote DIAG-13 dense-diagram warnings to blocking exit-1 errors")
     args = ap.parse_args()
 
     html_name = args.page if args.page.endswith(".html") else f"{args.page}.html"
-    errors, warnings = audit_page(os.path.abspath(args.repo), html_name)
+    errors, warnings = audit_page(os.path.abspath(args.repo), html_name, strict_density=args.strict_density)
     print(f"audit_page {html_name}: {len(errors)} errors, {len(warnings)} warnings")
     for e in errors:
         print(f"  ERROR: {e}")

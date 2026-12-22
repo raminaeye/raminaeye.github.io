@@ -5,67 +5,52 @@ description: Build, autofix, audit, and narrate interactive tutorials with synch
 
 # Tutorial Studio (`raminaeye.github.io`)
 
-Single skill for tutorials, audio walkthroughs, and markers. **Run the scripts first—they do the formatting, equation dropdowns, figure IDs, marker tagging, and Chrome verification automatically.**
+Single canonical skill for tutorials, diagrams, two-voice audio walkthroughs, markers, and NotebookLM episodes. **Run the studio tools first—they handle formatting, equation dropdowns, figure IDs, marker tagging, and headless Chrome verification automatically.**
 
 ## Where to Edit Tutorials (All Tutorials Are Modularized)
 
-Every tutorial's editable source lives in **`tutorials/<category>/<slug>/`**:
-- `sections/*.html` — small section files (edit prose, equations, callouts here)
-- `figures/*.svg` — standalone SVGs (edit diagrams and part `id`s here)
-- `scripts/*.js` — standalone interactive tool scripts (`wtStep(ordinal)`)
-- `page.css` — page-specific CSS
+Edit inside **`tutorials/<category>/<slug>/`** (`sections/*.html`, `figures/*.svg`, `scripts/*.js`, `page.css`), then run `build_page.py <slug> --verify`. Root tutorial `*.html` files are gitignored build artifacts compiled by `.github/workflows/static.yml` on push to `main` (remove any temporary local root `<slug>.html` before committing).
 
-**Always edit inside `tutorials/<category>/<slug>/`, then run `build_page.py <slug> --verify`** locally to compile `<slug>.html`, refresh `fingerprint` + `contentFingerprint`, and verify every marker in headless Chrome. Root tutorial `*.html` files are gitignored build artifacts compiled automatically by `.github/workflows/static.yml` on every push to `main`.
-
-## Core Commands (run from repo root)
+## Core Commands (Run from Repo Root)
 
 ```bash
 T=skills/tutorial-studio/tools
-
-# 1. Pre-commit gate (run BEFORE every commit — checks changed tutorials, root HTMLs, readiness)
-python3 $T/preflight.py
-
-# 2. Rebuild root <slug>.html after editing tutorials/<category>/<slug>/ + refresh hash + Chrome check
-python3 $T/build_page.py <slug> --verify
-
-# 3. Sync root <slug>.html back into tutorials/<category>/<slug>/ if edited externally
-python3 $T/split_page.py <slug> --sync
-
-# 4. Start a new tutorial (0 errors on line 1)
-python3 $T/new_page.py <slug> --title "My Title"
-
-# 5. Autofix formatting, dark <strong>, MATH-1/STRAY-1/EQ-5/CSS-1, Gen-4 .eq-drop, term keys, and SVG part IDs
-python3 $T/autofix_page.py <slug> --apply
-
-# 6. Auto-tag markers, compile sidecar with word + punctuation timestamps, and verify EVERY marker in Chrome
-python3 $T/sync_markers.py <slug> [--timings <words.json>] --apply
-
-# 7. Part-based audio diff, deterministic stitching, and surgical MP3 splicing (edit only changed units)
-python3 $T/stitch_audio.py diff|stitch|splice <slug> ...
+python3 $T/preflight.py                                   # 1. Pre-commit gate (run BEFORE every commit)
+python3 $T/build_page.py <slug> --verify                  # 2. Compile modular page + refresh hash + Chrome check
+python3 $T/split_page.py <slug> --sync                    # 3. Sync external root HTML back into modular folder
+python3 $T/new_page.py <slug> --title "My Title"          # 4. Scaffold a 0-error tutorial
+python3 $T/autofix_page.py <slug> --apply                 # 5. Autofix formatting, .eq-drop, term keys, SVG IDs
+python3 $T/sync_markers.py <slug> [--timings w.json] --apply # 6. Auto-tag, compile sidecar, verify markers in Chrome
+python3 $T/stitch_audio.py diff|stitch|splice <slug> ...  # 7. Per-unit WAV diff, stitch (-16 LUFS), or MP3 splice
 ```
 
-## Routing Table (Read ONLY the files listed for your task)
+## Routing Table (Read `DECISIONS.md` + ONLY the Files Listed for Your Task)
 
-| If the task is… | Read exactly | Done when |
+| Task | Read Exactly | Done When |
 |---|---|---|
-| Plan a new tutorial | `stages/01-intake-and-plan.md`, `contracts/page-contract.md` | Plan approved |
-| Build a new tutorial page | `stages/02-build-page.md`, `contracts/page-contract.md`, `contracts/diagram-contract.md`, `contracts/failure-modes.md` | `preflight.py` + `audit_page.py` exit 0 |
-| Upgrade or fix an existing page | `stages/03-upgrade-legacy-page.md`, `contracts/page-contract.md`, `contracts/diagram-contract.md`, `contracts/failure-modes.md` | `autofix_page.py` + `preflight.py` exit 0 |
-| Polish / redesign figures visually (audio-safe) | `examples/figure-visual-craft.md`, `contracts/diagram-contract.md` | 100% part IDs preserved + `audit_page.py` + `check_markers.py --post` exit 0 + rendered desktop/phone check |
-| Audit a page | `stages/04-audit-page.md`, `contracts/page-contract.md` | Report written (no edits) |
-| Write or tag a walkthrough transcript | `stages/05-write-transcript.md`, `contracts/narration-contract.md`, `examples/` | `audit_transcript.py` + `check_markers.py --pre` exit 0 |
-| Audit a transcript | `stages/06-audit-transcript.md`, `contracts/narration-contract.md`, `contracts/marker-contract.md` | Report written (no edits) |
-| Sync markers & compile sidecar | `stages/07-synthesize-and-sidecar.md`, `contracts/marker-contract.md`, `ENV.md` | `sync_markers.py` exits 0 |
-| Verify playback & visual polish | `stages/08-verify-playback.md`, `contracts/marker-contract.md`, `contracts/failure-modes.md` | `audit_all.py` exits 0 + live desktop/phone/reload check |
-| Publish to GitHub Pages | `stages/09-publish.md`, `ENV.md` | R2 200 verified + `git pull --rebase` + pushed to `main` + live verified |
-| Generate NotebookLM episode | `stages/10-notebooklm-episode.md`, `ENV.md`, `contracts/narration-contract.md` | Episode verified, linked (`Listen on NotebookLM`), and backed up per Stage 10 |
-| Anything else | **Stop and ask the user** | — |
+| Plan a new tutorial | `DECISIONS.md`, `stages/01-intake-and-plan.md`, `contracts/page-contract.md` | Plan approved |
+| Build a new tutorial page | `DECISIONS.md`, `stages/02-build-page.md`, `contracts/page-contract.md`, `contracts/diagram-contract.md`, `contracts/failure-modes.md`, `components/inline-formatting.md` | `preflight.py` + `audit_page.py --strict-density` exit `0` |
+| Upgrade or fix an existing page | `DECISIONS.md`, `stages/03-upgrade-legacy-page.md`, `contracts/page-contract.md`, `contracts/diagram-contract.md`, `contracts/failure-modes.md`, `components/inline-formatting.md` | `autofix_page.py` + `audit_page.py` + `preflight.py` exit `0` |
+| Redesign or polish SVG figures | `DECISIONS.md`, `examples/figure-visual-craft.md`, `contracts/diagram-contract.md`, `components/figure-svg.html` | `100%` part IDs kept + `audit_page.py --strict-density` + `check_markers.py --post` exit `0` + `1280px`/`390px` before/after screenshots |
+| Audit a page (read-only) | `DECISIONS.md`, `stages/04-audit-page.md`, `contracts/page-contract.md`, `contracts/diagram-contract.md` | Structured report written (`0` file edits) |
+| Write or tag a walkthrough transcript | `DECISIONS.md`, `stages/05-write-transcript.md`, `contracts/narration-contract.md`, `examples/spoken-math.md`, `examples/lily-questions.md`, `examples/equation-walkthrough.md`, `examples/figure-walkthrough.md`, `examples/tool-walkthrough.md` | `audit_transcript.py` + `check_markers.py --pre` exit `0` |
+| Audit a transcript (read-only) | `DECISIONS.md`, `stages/06-audit-transcript.md`, `contracts/narration-contract.md`, `contracts/marker-contract.md` | Structured report written (`0` file edits) |
+| Synthesize, stitch/splice & sync sidecar | `DECISIONS.md`, `stages/07-synthesize-and-sidecar.md`, `contracts/marker-contract.md`, `ENV.md` | `sync_markers.py` + `check_markers.py --post` exit `0` (`measured` timings preserved) |
+| Verify playback & rendered polish | `DECISIONS.md`, `stages/08-verify-playback.md`, `contracts/marker-contract.md`, `contracts/failure-modes.md` | `audit_all.py` exits `0` + `1280px` & `390px` post-reload browser proof |
+| Publish to GitHub Pages | `DECISIONS.md`, `stages/09-publish.md`, `ENV.md`, `../github-hygiene/SKILL.md` | R2 HTTP `200` + loader `?v=` bumped if player changed + rebased & pushed serially to `main` |
+| Generate NotebookLM episode | `DECISIONS.md`, `stages/10-notebooklm-episode.md`, `ENV.md`, `contracts/narration-contract.md` | `7-22 min` verified (`0` meta/math/direction errors), exact `[Cat][N]Title`, link + Drive backup read-back |
+| Anything else | **Stop and ask the user** | User clarifies scope |
+
+## Component Templates & Worked Examples Index
+
+- **HTML/CSS Components:** `components/eq-card.html` (Gen-4 `.eq-card` + `.eq-drop`), `components/figure-svg.html` (`<figure>` + `.mtd-svg` + `.fig-drop`), `components/code-listing.html` (`<pre class="cs" data-cs>` + `.code-drop`), `components/interactive-tool.html` (`.demo` + idempotent `wtStep(ordinal)`), `components/inline-formatting.md` (`FMT-1..7` tags), `components/tutorial-base.css` (shared CSS).
+- **Narration & Visual Examples:** `examples/figure-visual-craft.md`, `examples/spoken-math.md`, `examples/lily-questions.md`, `examples/equation-walkthrough.md`, `examples/figure-walkthrough.md`, `examples/tool-walkthrough.md`.
 
 ## Global Stop Rules
 
-1. **Always run `python3 skills/tutorial-studio/tools/preflight.py` before every commit.** Do not commit if it reports blocking errors.
-2. **Work directly on `main` (single-branch workflow); always `git pull --rebase origin main` before pushing one package at a time.** Never revert another agent's commits.
+1. **Run `python3 skills/tutorial-studio/tools/preflight.py` before every commit.** Never commit across a blocking error.
+2. **Work directly on `main`; always `git pull --rebase origin main` before pushing 1 verified package at a time** (`../github-hygiene/SKILL.md`). Never revert another agent's commits.
 3. **Never install packages or download models/datasets without asking the user first.**
-4. **Never ship audio if `sync_markers.py` or `check_markers.py --post` exits non-zero, or before R2 returns HTTP 200.** For non-audio pages, report the `preflight.py` readiness status (`READY` / `NOT READY`).
-5. **Never hand-type anchor timestamps, overwrite measured timings with estimates, or write per-slug `build-<slug>-sidecar.py` scripts.** Always use `sync_markers.py` + `stitch_audio.py` + `rebuild_paragraphs.py`.
-6. **Never edit `walkthrough-player.js` by hand** (`refresh_fingerprint.py --apply` is the only sanctioned write to the `WALKTHROUGHS` hash registry).
+4. **Never ship audio before R2 returns HTTP `200` and `check_markers.py --post` exits `0`.** Whenever `walkthrough-player.js` changes (including `WALKTHROUGHS` additions), bump `walkthrough-player.js?v=...` in `tutorial-nav.js` in the same commit (`D14`).
+5. **Never hand-type anchor timestamps, degrade a fuller `measured` sidecar with estimated dry-run output, or write per-slug sidecar builders.**
+6. **Never edit `walkthrough-player.js` logic by hand** outside sanctioned registry updates (`refresh_fingerprint.py --apply`).

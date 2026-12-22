@@ -1,34 +1,41 @@
 # Stage 10: NotebookLM Episode Prompt & Publishing
 
-- **Read first:** `ENV.md`, `contracts/narration-contract.md`
-- **Authorization gate:** Generate NotebookLM episodes only when the user explicitly asks. **Deleting or renaming** any existing notebook, source, episode, or placed link requires a **direct user order naming the exact item(s)** — a slot grant, "keep latest", or "exactly one audio" placement gate is never delete authority.
-- **Input:** Audited tutorial page (`tutorials/<category>/<slug>/`) **AND** audited walkthrough transcript (plus teaching notes and series context).
-- **Output:** One verified NotebookLM audio overview (`8–10 min` target, **`>= 7 min` floor**, `<= 15 min` cap) titled **`[Category][Number]Exact Tutorial Title`** on **both** the notebook and the Studio audio + top-of-page link reading **`Listen on NotebookLM`** (no redundant `"Opens in NotebookLM."` sub-line) + Google Drive backup verified by read-back before VM cleanup.
+- **Read first:** `DECISIONS.md`, `ENV.md`, `contracts/narration-contract.md`
+- **Authorization gate:** Generate NotebookLM episodes only when the user explicitly asks. **Deleting or renaming** any existing notebook, source, episode, or placed link requires a **direct user order naming the exact item(s)** (slot grants or `"keep latest"` placement rules never authorize deletion).
+- **Input:** Final tutorial page (`tutorials/<category>/<slug>/`) + audited walkthrough transcript + series context.
+- **Output:** Verified NotebookLM audio overview (`7-22 min` accepted range; `8-12 min` target) titled **`[Category][Number]Exact Tutorial Title`** on **both** notebook and Studio audio + top-of-page **`Listen on NotebookLM`** link (`podcast-player.js` + `tutorial-nav.js` `?v=` bump) + Google Drive backup verified by read-back.
 
-## 1. Exact Naming Rule (Mandatory Read-Back)
-- Always compute the title from the **live catalog order + exact page `<title>`** (check `<title>` and `<h1>` separately, and verify catalog number AND title text together) — **never** trust bracket numbers from a note file.
-- Format: **`[Category][Number]Exact Tutorial Title`** (e.g. `[RL][2]Value-Based RL`, never bare `Quantization`, never strip brackets).
-- Apply this exact title to **both** the notebook AND the generated audio item in the Studio panel, and confirm by read-back before marking done. Any applied relabel must update all category packages, execution index occurrences, and verify packets in one pass.
-- Count packages from **INDEX-named files** (never a raw glob), distinguishing unique packages from file instances. If a catalog numbering conflict exists (e.g. `[7]` vs `[9]`), **stop and report** before generating.
+## 1. Exact Naming & Series Context Rules
 
-## 2. Episode Shape & Customize Prompt (~150 words)
-- **Length setting:** Always select **`Default`** length (never `Longer`). Target `8–12 minutes` (strict **`>= 7 min` floor**; `Default` cuts up to `~22 min` are acceptable when pacing is tight and equation-free — reject `< 7 min` or rambly equation readings).
-- **Arc:** ~1.5 min intuitive setup → **1 big idea / <= 1 core mechanism** → ~1 min crisp recap summarizing this tutorial first.
-- **Hard bans & paste source:** **Fixed package files are the only Customize paste source** (never execution indices or verify packets). Never include meta-instructions about titles, links, or filenames inside Customize text (they leak into spoken host dialogue). State explicitly what Customize character counts exclude (e.g. both fence lines and trailing newline) and stop on any mismatch. Hosts **never** read equations, symbols, or code lines aloud, never recite author names/dates trivia or hyperparameter tables, and never point back to numbered equations, figures, or tables.
+- Compute the title strictly from **live catalog order + exact page `<title>`** (check `<title>` and `<h1>` separately; never trust bracket numbers in draft notes):
+  **`[Category][Number]Exact Tutorial Title`** (e.g., `[RL][2]Value-Based RL`).
+- Apply this exact title to **both** the notebook and the Studio audio item, and verify by authenticated read-back. Stop and report if any catalog numbering conflict exists.
+- Reference series context naturally as **`"on the <Exact Index Title> tutorial"`** (never bare slugs or draft working titles).
 
-### Good vs. Bad Customize Prompt Example
-- **Bad:** *"Cover every equation, code block, and table in this tutorial in detail."* (produces 18-min monotone equation reading).
-- **Good (~150 words):** *"Create a 9-minute intuitive conversation focused on the single core idea of [topic]: why [problem] happens and how [mechanism] solves it using the [running example]. Spend the first 90 seconds setting up the everyday puzzle, walk through the main intuition cleanly, and close with a 1-minute takeaway summarizing this tutorial first. Skip all LaTeX equations, code blocks, author/date trivia, hyperparameter tables, and references to numbered figures or equations — explain the concepts in plain spoken English."*
+## 2. Single Canonical Duration Table, Customize Prompt & 3-Try Ladder
 
-## 3. Verification, Placement & Cleanup Rules
-1. Transcribe and verify the new episode (duration `7–15 min`, zero equations/code read aloud) **before** ever deleting an alternate try.
-2. Link text atop the tutorial page reads **`Listen on NotebookLM`** (`podcast-player.js`, no redundant `"Opens in NotebookLM."` sub-line and no sign-in phrase). Verify the link before and after placement.
-3. Verify the Google Drive backup by read-back **after** the link is placed on the page and before cleaning up local VM files.
-4. **Separate readiness, generation clearance, and placement:** Package readiness is not generation clearance, and an unauthenticated HTTP 200 Google sign-in redirect proves only the redirect — notebook interiors, live titles, sharing, and single-audio stay `UNTESTED` until authenticated read-back. Re-check fresh site bytes at the head of a run. **Never report a pending device/browser approval as `DONE`** — report it explicitly as `PENDING`.
+| Parameter | Canonical Rule (Single Home — Zero `15 min` Cap) |
+|---|---|
+| **Studio length setting** | Always select **`Default`** (never `Longer`) |
+| **Hard minimum floor** | **`>= 7:00`** (reject `< 7:00` cuts) |
+| **Target sweet spot** | **`8-12 min`**, **accepted up to `22:30` (`7-22 min` window)** whenever pacing stays tight, accurate, and equation-free (never remake a clean `17-22 min` `Default` cut solely for duration!) |
+| **Regeneration & rate limit** | Up to **3 tries** when an episode fails accuracy, meta-leakage, or math reading; on generation rate limits, pause **2 hours** before retrying |
+| **VM memory & transcription** | Hold new heavy transcription starts when available RAM `< 1 GB` (`../../daily-wrap-and-limits/references/vm-parallel-load.md`); use `faster-whisper` `base.en` when `small` cannot fit in `1-2 GB` RAM, recording the `base.en` fallback plainly |
 
-## Done when
-- Notebook and Studio audio both carry exact `[Category][Number]Exact Tutorial Title` (verified by read-back).
-- Episode duration is `7–15 min` (target `8–10 min`), zero equations/code read aloud, `Listen on NotebookLM` link verified live, and Google Drive backup verified by read-back.
+- **Customize prompt discipline (~150 words from fixed package file only):**
+  - Arc: `~90s` everyday puzzle setup -> **`1` core mechanism** -> `~60s` takeaway summarizing this tutorial first.
+  - **Zero speakable meta-instructions:** Never mention titles, links, filenames, `"Default"`, `"Customize"`, or length instructions inside Customize text—hosts read steering sentences aloud! State explicitly what Customize character counts exclude (fence lines + trailing newline).
+  - **Zero spoken math/code/trivia:** Hosts never read equations, symbols, code lines, author/date trivia, hyperparameter tables, or numbered `Figure N` / `Equation N` back-references.
 
-## Stop and ask the user if
-- A catalog numbering conflict exists (e.g. `[7]` vs `[9]`) or deleting/replacing an existing episode is needed.
+## 3. Transcript Verification, Link Placement & Drive Backup
+
+1. **Transcribe and run 3 mandatory transcript gates before placing or deleting tries:**
+   - **Duration & math gate:** Duration within **`7-22 min`** (`>= 7:00` floor) and `0` equations or code lines read aloud.
+   - **Meta-leakage gate:** Reject any episode speaking `"title"`, `"link"`, `"Default"`, `"Customize"`, or prompt steering phrases.
+   - **Schedule & monotonic direction gate (`TR-11`):** Check every directional claim (`rises`, `falls`, `faster`, `slower`, `warmer`, `cooler`) against the tutorial page (e.g., EMA blend rising toward `1` means the target updates **more slowly**, never faster).
+2. **Place link & bump loader version (`D11`, `D14`):** Add `<slug>.html` to `podcast-player.js` (`Listen on NotebookLM`, `0` `"Opens in NotebookLM."` sub-line) **and bump `podcast-player.js?v=...` in `tutorial-nav.js`**.
+3. **Authenticated read-back & Drive backup:** Verify Google Drive backup by read-back before local VM cleanup. An unauthenticated HTTP `200` Google sign-in redirect proves only the redirect (`UNTESTED` for interior titles/sharing); never report pending browser/device approvals as `DONE` (mark `PENDING`).
+
+## Done When
+
+- Notebook + Studio audio titles match `[Category][Number]Exact Tutorial Title` by read-back, transcript passes `7-22 min` + meta + direction gates, `Listen on NotebookLM` + `tutorial-nav.js` `?v=` bump are live, and Drive backup is verified by read-back.

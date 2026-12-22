@@ -1,29 +1,55 @@
 # Narration Contract (`narration-contract.md`)
 
-Single source of truth for high-quality walkthrough transcripts and Lily (second narrator) Q&A. Checked by `tools/audit_transcript.py` and `tools/check_markers.py --pre`.
+Single source of truth for walkthrough transcripts and Lily (second narrator) Q&A. Enforced by `tools/audit_transcript.py` and `tools/check_markers.py --pre`.
 
 ## Transcript Quality & Structure (`TR-*`)
-- **TR-1:** Every unit is **≤ 200 words**. Split longer explanations before synthesis.
-- **TR-2:** Zero em/en dashes, zero raw TeX (`\(`, `\frac`, `\sum`), zero structural labels (`What`, `How`, `Why`), zero production jargon (`"corrected to"`, `"setup unit"`, `"code listing"`, `"code snippet"`, `"equation card"` — `TR-JARGON`), zero raw code read aloud (explain code in plain words). Speak `"Intuition"`, `"Mathematics"`, `"Example"` as one-word boundaries.
-- **TR-PERS:** Zero possessive or external course/repo references (`"my repo"`, `"my GitHub"`, `"my banana collector"`, `"Udacity"`, `"Salesforce BLIP repository"`). Teach concepts only.
-- **TR-REF:** Every spoken `"Figure N"`, `"Table N"`, or factual claim must match an actual element/fact on the current page (never narrate removed tables or state facts absent from the page, and never use spoken hedging like `"check whether"`). Lock/freeze transcript edits only after the page is final.
-- **TR-3:** **Zero figure→prose double narration** (< 70% content-word overlap). The figure unit walks the visual (`[[part:ID]]`) and teaches what each part means; the following prose unit must advance to the next idea instead of re-describing the same bars, curves, or arrows.
-- **TR-4:** Zero verbatim duplicate units (never copy `term` text into `The mathematics.`).
-- **TR-5:** Use `snake_case` schema (`paragraph_id`, `section_index`, `speaker: "narrator" | "questioner"`, `spoken`, `kind`, `element`, `elementRef` dict — never string `element_ref` — and `about`). See the copy-paste unit example in `stages/05-write-transcript.md`.
-- **TR-6:** Verbatim prose & section titles (include intro before Section 1; exclude "Before you start" and References). Every sentence must have a finite main verb.
-- **TR-7:** Open every figure with `"Let's take a look at figure N."` and walk its parts using `[[part:ID]]` tags.
-- **TR-8 (Natural spoken math & identifiers — no subscript soup):** Translate dense symbol chains into plain teacher speech (see `examples/spoken-math.md`). Say *"the new policy's chance for that move divided by the old policy's chance"* instead of *"pi sub theta of a sub t given s sub t divided by pi sub theta old of a sub t given s sub t"*. Keep one canonical spoken name per symbol across the entire tutorial (`s` = state, `a` = action), **re-name every symbol in plain words inside every equation unit** (definitions do not carry across units), and **speak underscore identifiers and bracket-quoted dictionary keys as plain words** (`hidden_size` → *"hidden size"*, `state['v']` → *"state entry v"* — never say `"underscore"` or read brackets/quotes aloud; `audit_transcript.py` reports `TR-8a` char, `TR-8b` word, and `TR-8c` bracket-key counts per page). Speak actual demo anchor values (never *"the readout prints values"*) and never speak a computed value absent from the page.
-- **TR-9 (Equation choreography):** For multi-line cards, start with a `groupTalk: true` overview walking `[[line:1]]`..`[[line:N]]`, then walk each line's terms (`[[term:KEY]]`), then Intuition, Mathematics, and Example—keeping `[[term:KEY]]` tags on the notes so the marker stays on the equation.
-- **TR-10 (Interactive tool pacing):** Give each interactive step its own `[[step:N]]` tag (never cram two stages into one untagged unit), announce transitions naturally (*"Now step forward to see..."*), and end with a `tryIt` pause inviting the learner to experiment with the controls.
+
+- **TR-1:** Keep units to **`<= 200` words** (target guidance cap: split longer explanations cleanly at sentence boundaries during authoring and routed repairs).
+- **TR-2:** Include `0` em/en dashes, `0` raw TeX (`\(`, `\frac`, `\sum`), `0` structural labels (`What`, `How`, `Why`), `0` production jargon (`"corrected to"`, `"setup unit"`, `"code listing"`, `"code snippet"`, `"equation card"` — `TR-JARGON`), and `0` raw code read aloud. Speak `"Intuition"`, `"Mathematics"`, and `"Example"` as one-word boundaries.
+- **TR-PERS:** Include `0` possessive or external course/repo mentions (`"my repo"`, `"my GitHub"`, `"my banana collector"`, `"Udacity"`, `"Salesforce BLIP repository"`). Teach concepts only.
+- **TR-REF:** Every spoken `"Figure N"`, `"Table N"`, or factual claim must match the current page (`0` removed tables or off-page facts, and `0` verification hedges like `"check whether"`, distinguishing true mathematical diagnostics from page-uncertainty hedges). Freeze transcript locks only after final page bytes settle.
+- **TR-3:** **Zero figure-to-prose double narration** (`< 70%` content-word overlap). The figure unit walks `[[part:ID]]`; the next prose unit advances the argument rather than re-describing the same visual.
+- **TR-4:** Zero verbatim duplicate units (never paste `term` text into `Mathematics`).
+- **TR-5:** Use `snake_case` unit fields (`paragraph_id`, `section_index`, `speaker: "narrator" | "questioner"`, `spoken`, `kind`, `element`, `elementRef` dict — never string `element_ref` — and `about`).
+- **TR-6:** Keep verbatim prose & section titles (include intro before Section 1; exclude `Before you start` and `References`). Every sentence requires a finite main verb.
+- **TR-7:** Open every figure with `"Let's take a look at figure N."` and walk its parts via `[[part:ID]]`.
+- **TR-8 (Natural spoken math & identifiers — `examples/spoken-math.md`):**
+  - Translate symbol chains into plain teacher speech (*"the new policy's chance for that move divided by the old policy's chance"*, never *"pi sub theta of a sub t..."*).
+  - Keep `1` canonical spoken name per symbol across the tutorial and **re-name every symbol in plain words inside every equation unit** (definitions do not carry across units).
+  - Speak underscore identifiers and bracket keys as plain words (`hidden_size` -> *"hidden size"*, `state['v']` -> *"state entry v"*; `0` spoken `"underscore"` or bracket/quote syntax — checked by `TR-8a/b/c`).
+  - Speak actual demo anchor values (never *"the readout prints values"*) and never state unshown computed values.
+- **TR-9 (Equation choreography):** Multi-line cards open with a `groupTalk: true` overview walking `[[line:1]]..[[line:N]]`, then walk each line's terms (`[[term:KEY]]`), then `Intuition`, `Mathematics`, and `Example` while keeping `[[term:KEY]]` tags so the marker stays on the equation.
+- **TR-10 (Interactive tool pacing):** Give each stage its own `[[step:N]]` tag (`1` stage per tag), announce transitions naturally, and end with a `tryIt` pause.
+- **TR-11 (Monotonic direction & dependent-value accuracy):** Check every directional or schedule claim (`rises`, `falls`, `faster`, `slower`, `warmer`, `cooler`, `higher`, `lower`) directly against page truth (for example, an EMA blend rising toward `1` makes the teacher move **more slowly**, never faster). Whenever an exact number is cut or rounded in one unit, sweep **both narrator and questioner units** for dependent arithmetic using that number.
+
+## Canonical Transcript `kind` Schema Table (`VALID_SEGMENT_KINDS`)
+
+Use **only** the 16 `kind` strings below (`"eq"` and `"question"` are **invalid** and fail `SIDECAR-KIND-1`! Lily questions use the target unit's `kind` — such as `"equation"`, `"figure"`, or `"prose"` — paired with `"speaker": "questioner"` and `"about"`):
+
+| `kind` | Target Surface | Required / Typical Fields |
+|---|---|---|
+| `intro` | Lead prose before Section 1 | `paragraph_id`, `section_index: 0`, `spoken` |
+| `section_title` | `<h2>` section heading | `paragraph_id`, `section_index`, `spoken` |
+| `subhead` | `<h3>` subheading | `paragraph_id`, `section_index`, `spoken` |
+| `prose` | Body `<p>` paragraph (or Lily question on prose) | `paragraph_id`, `section_index`, `spoken` (+ `about` if Lily) |
+| `step_list` | Ordered/unordered conceptual list | `paragraph_id`, `section_index`, `spoken` |
+| `table` | HTML `<table>` walkthrough | `paragraph_id`, `section_index`, `element`, `spoken` |
+| `figure` | Full `<figure>` walkthrough (or Lily question on figure) | `element: "<fig-id>"`, `elementRef: {"figure": "<fig-id>"}`, `[[part:ID]]` |
+| `figure-part` | Single targeted part of a `<figure>` | `element: "<fig-id>"`, `[[part:ID]]` |
+| `equation` | `.eq-card` overview, line walk, or Lily question on equation | `element: "<card-id>"`, `elementRef: {"card": "<card-id>", "line": 1}`, `[[term:KEY]]` |
+| `term` | Dedicated term-by-term `.eq-card` walk | `element: "<card-id>"`, `elementRef`, `[[term:KEY]]` |
+| `eqwhy` | Equation motivation / derivation note | `element: "<card-id>"`, `elementRef`, `[[term:KEY]]` |
+| `intuition` | `.eq-drop` Intuition block | `element: "<card-id>"`, `elementRef`, `[[term:KEY]]` |
+| `example` | `.eq-drop` or worked numeric Example block | `element: "<card-id>"`, `elementRef`, `[[term:KEY]]` |
+| `tool` | Interactive `.demo` tool walkthrough | `element: "<demo-id>"`, `[[step:N]]`, `tryIt: true` on final unit |
+| `code` | `<pre class="cs">` code band walkthrough | `element: "<pre-id>"`, `[[line:N]]` (1-based band index) |
+| `code-narration` | Follow-up explanation tied to `<pre class="cs">` | `element: "<pre-id>"`, `[[line:N]]` |
 
 ## Second Narrator — Lily (`LY-*`)
-- **LY-1:** Every Lily turn (`speaker: "questioner"`) **must** carry an `"about"` target (`"term:KEY"`, `"part:ID"`, `"card:ID"`, `"line:N"`, or `"sentence:N"`) so the red-ring marker shows what she is asking about (`audit_transcript.py` error). Every tutorial walkthrough (`>= 15` units) must include Lily (`LY-0`).
-- **LY-2:** Bare `"Does that make sense?"` → `"Yeah."` / `"Yeah, that makes sense."` / `"Got it."` check-ins are **banned across ALL speakers** (narrator and Lily).
-- **LY-3 (Direct answer & no answer-leak discipline):** Every Lily question must be a genuine conceptual question from one of four high-value categories:
-  1. **Why this math?** (*"Why take the log of a chance instead of pushing the chance directly?"*)
-  2. **Sign-flip / boundary case:** (*"What happens if the advantage is negative and the ratio drops below the clip edge?"*)
-  3. **Visual reading on a diagram:** (*"Why does the same surprise arrow feed into both the actor and the critic?"*)
-  4. **One-more-time re-explanation** on the hardest mechanism in the section.
-  Helio's immediately following unit **must directly answer the exact question she asked**, and **must NOT leak the answer in the unit BEFORE she asks it** (delete the leaking clause or rewrite her question — never just shift a marker).
-- **LY-4:** Include Lily on **both** complex equations **and** complex diagrams—never leave an entire major section or all figures without her.
-- **LY-5:** Never repeat the same explanation immediately after a Lily Q&A resolves it—cut any redundant standalone unit.
+
+- **LY-0 / LY-1:** Every walkthrough (`>= 15` units) must include Lily (`LY-0`), and every Lily turn (`speaker: "questioner"`) **must** carry `"about"` (`"term:KEY"`, `"part:ID"`, `"card:ID"`, `"line:N"`, or `"sentence:N"`) so the crimson ring marks her question target (`LY-1`).
+- **LY-2:** Bare `"Does that make sense?"` / `"Yeah"` / `"Got it"` check-ins are **banned across all speakers**.
+- **LY-3 (Direct answer & setup-withholds-answer test):** Every Lily question asks a real conceptual question (1. *Why this math?*, 2. *Sign-flip / boundary case*, 3. *Visual reading on a diagram*, or 4. *One-more-time on the hardest step*). Read `[setup unit, Lily question, Helio answer]` together as one triad:
+  - Setup **must not leak** the answer before Lily asks.
+  - Helio's answer opening must match her question grammar (`How/Why` questions never open with `"Yes,"`) and answer directly (`0` opening hedges).
+- **LY-4 / LY-5:** Include Lily on **both** complex equations and complex diagrams (`LY-4`), and cut any redundant unit that repeats an explanation right after her Q&A (`LY-5`).

@@ -1,0 +1,52 @@
+---
+name: interactive-resume
+description: Design, build, revise, and cold-verify an interactive web and three-page printable resume with editorial dark and light tokens, self-playing SVG plates, converging k-means plots, and accessible pinned-scene scroll stages.
+---
+
+# Interactive Resume
+
+## Scope Banner
+
+This skill governs the candidate resume (`cv.html`) and standalone visual mockup files. Self-playing resume plates have `0` internal controls and `0` `.fig-drop` drawers, keeping them strictly separate from interactive tutorial tools (`tutorial-studio`) and tutorial catalog toggles (`catalog-motion-design`).
+
+## Global Non-Negotiables
+
+- **Record truth first:** Every claim, metric, date, and skill traces to a verified record file. The record file's own verb outranks researched verb tiers.
+- **Hook-first closed surfaces:** Every section displays real content at rest. Reveal buttons show short action or count labels with `0` narrative preview teasers.
+- **Editorial tokens and borders:** Use Editorial dark and light tokens (`#08090C` / `#F7F6F2` ground), active `1px` borders (`#7A8899` dark, `#66788A` light), and the strict 6-step `Work Sans` + `IBM Plex Mono` type scale.
+- **Self-playing plates:** Every role plate loops continuously over `10-14s` with `0` controls, `0px` 6-pair overlap, and `>= 11.6px` rendered SVG text at `390px`.
+- **100% k-means annotation:** Both k-means plots (Skills and Tutorials) converge over `25-45s` and annotate `100%` of circles by the settled state (`0` unannotated circles).
+- **Safe pinned-scene scroll:** Pinned stages use native scroll, `position: sticky`, `transform`/`opacity` only, real raw-HTML numbers, keyboard/anchor parity, reduced-motion stacking, and JS-off readability.
+- **Exact 3-page print:** `@media print` unpins and expands the complete resume into **3 exact PDF pages** with every fact appearing once.
+
+## Global Stop Rules
+
+1. **Never edit `cv.html` to explore visual directions.** Render `2-3` standalone HTML mockups at `1280px` and `390px` in dark and light first, and wait for the user's pick.
+2. **Never invent unsupported facts, dates, metrics, or frameworks.** Park unresolved factual questions as explicit open items in the delivery report.
+3. **Never reintroduce any item from the 15-item Banned UI and Copy Table** in `contracts/copy-and-structure.md`.
+4. **Never deliver an unverified build.** `tools/audit_resume.py` must exit `0` and all 3 independent cold reviewers in `stages/03-cold-verify-gate.md` must pass across at least 3 post-build waves.
+5. **Never install packages or fetch remote fonts at runtime** without asking the user first. Vendor local font assets with `0` 404 errors.
+
+## Core Validation Command
+
+```bash
+python3 skills/interactive-resume/tools/audit_resume.py --html cv.html
+```
+
+## Pinned Routing Table
+
+Read only the files listed for the active route.
+
+| Route | Task | Read Exactly | Copy-Paste / Run | Done When |
+|---|---|---|---|---|
+| **Mockup** | Explore or revise visual look before touching `cv.html` | `stages/01-visual-mockups.md`, `contracts/design-tokens.md` | `components/resume-tokens.css` | `2-3` standalone mockups rendered at `1280px` and `390px` dark/light with `0px` overflow and user pick recorded |
+| **Build / Revise** | Build or update `cv.html` copy, layout, plates, k-means plots, or pinned scenes | `stages/02-build-or-revise.md`, `contracts/design-tokens.md`, `contracts/copy-and-structure.md`, `contracts/plates-and-motion.md` | `components/resume-tokens.css`, `components/pinned-scene.html`, `components/kmeans-converge.js`, `tools/audit_resume.py` | Claim ledger complete, `tools/audit_resume.py` exits `0`, 3-page PDF verified, orphan-word check passes |
+| **Verify & Cold Gate** | Run post-build audit and 3-agent cold review gate | `stages/03-cold-verify-gate.md`, `contracts/copy-and-structure.md`, `contracts/plates-and-motion.md` | `tools/audit_resume.py` | `tools/audit_resume.py` exits `0` + 3 independent cold reviewers pass across `>= 3` waves |
+| **Other** | Request outside resume scope | **Stop and ask the user** | None | User clarifies scope |
+
+## Skill File Index
+
+- Contracts: `contracts/design-tokens.md`, `contracts/copy-and-structure.md`, `contracts/plates-and-motion.md`
+- Components: `components/resume-tokens.css`, `components/pinned-scene.html`, `components/kmeans-converge.js`
+- Stages: `stages/01-visual-mockups.md`, `stages/02-build-or-revise.md`, `stages/03-cold-verify-gate.md`
+- Tools: `tools/audit_resume.py`

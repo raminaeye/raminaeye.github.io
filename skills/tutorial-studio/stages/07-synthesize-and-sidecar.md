@@ -31,7 +31,10 @@ python3 $T/stitch_audio.py stitch <slug> --cache ~/.cache/wt-parts/<slug> \
 ```
 
 ## 4. Surgical Partial Edits (Edit Only What Changed)
-Never regenerate a whole walkthrough to fix 1–5 units or cut a removed section. Every apply sheet must name its **counting base** (`0-based` vs `1-based`, site indices vs post-cut indices — never apply post-cut indices to site bytes). Take splice snapshots and Drive backups of sidecars from **live site copies** (not stale local trios), and if a late rebase moves any shipped byte, re-run fingerprint → gate → version → upload → push.
+Never regenerate a whole walkthrough to fix 1–5 units or cut a removed section.
+- **Mandatory 6-field splice brief:** Before synthesizing, state **counting base** (`0-based` vs `1-based`), `0-based segmentIndex`, `1-based unit position`, `section-local index`, `startSeconds`, and `durationSeconds` against fresh **live site copies** (never apply post-cut indices to site bytes).
+- **Never degrade a fuller `measured` sidecar:** Passing a dry run without full measured timings does not authorize overwriting a shipped sidecar; compare total anchor count and `compilerMeta.timingSources` (`["measured"]`) before and after compile so a partial run never drops measured anchors to estimated.
+- **Late-rebase guard:** If a rebase moves any shipped page, sidecar, or shared loader byte, re-run `rebuild_paragraphs.py` → `refresh_fingerprint.py` → `check_markers.py --post` → loader `?v=` check (`D14`) → upload → push.
 
 ### Case A: Per-unit WAV cache exists (preferred)
 1. Edit only the affected unit(s) in `podcasts/<slug>-walkthrough-script.json` and run `audit_transcript.py <slug>`.
@@ -65,14 +68,12 @@ python3 $T/check_markers.py --post <slug>
 ```
 If only a monolithic `splice` was run (no full re-compile), run `check_markers.py --post <slug>` + `refresh_fingerprint.py <slug> --apply` and upload the new MP3 to R2.
 
-## VM & Parallel-Throughput Guardrails (Read Before Running)
-- **Proven parallel-throughput method:** Run **many light lanes in parallel** (keep queues 3-deep, wake idle lanes on completion with staggered verified assignments) while keeping **heavy work strictly 1 at a time server-wide** (TTS synthesis or `faster-whisper`).
-- **Memory & CPU gates:** Available RAM `< 1 GB` holds **only new heavy starts** — never hold light lane refills. Pause sessions only on sustained CPU `> 90%` for 5 minutes. Push strictly 1 verified package at a time.
-- **Sidecar structural completeness (`SIDECAR-1` & `SIDECAR-KIND-1`):** Every shipped sidecar must have `formatVersion: 1`, non-empty `segments`, a populated `paragraphs` manifest, a non-empty `audioFingerprint` matching `podcasts/manifest.json`, and valid player segment `kind` branches (enforced by both `preflight.py` and `check_markers.py --post`).
-- **`faster-whisper` `av` bug:** Pass a decoded `float32` numpy array (not a raw file path) to `faster-whisper` when `av` decoding fails on the VM.
-- **Load-args format:** Every TTS load-args payload must carry the real `paragraph_id` from the script so cache keys and sidecar mapping stay exact.
-- **No bulk `podcasts/` worktree copies:** Extract only verified files by SHA / `totalSeconds`, merge `podcasts/manifest.json` entry-by-entry against fresh `origin/main`, and quarantine superseded audio files explicitly.
-- **Fingerprint & paragraphs refresh (Option B):** After any page edit, run `rebuild_paragraphs.py <slug> --apply` (adds new figures/split code/paragraphs, protects segment-referenced legacy rows on positional shifts, keeps `segments` byte-identical, never degrades `measured` to `estimated`) and `refresh_fingerprint.py <slug> --apply` (syncs `walkthrough-player.js`, sidecar, and `podcasts/manifest.json`) in the same pass.
+## VM & Sidecar Integrity Guardrails (Read Before Running)
+- **VM concurrency & memory gates:** Follow `../../daily-wrap-and-limits/references/vm-parallel-load.md` (many light lanes in parallel with 3-deep queues; **strictly `1` heavy TTS / `faster-whisper` job server-wide**, holding new heavy starts whenever available RAM `< 1 GB`).
+- **Sidecar structural completeness (`SIDECAR-1` & `SIDECAR-KIND-1`):** Every shipped sidecar requires `formatVersion: 1`, non-empty `segments`, a populated `paragraphs` manifest with up-to-date `hash` values, a non-empty `audioFingerprint` matching `podcasts/manifest.json`, and valid `VALID_SEGMENT_KINDS` (`contracts/narration-contract.md`).
+- **`faster-whisper` `av` & OOM guard:** Pass a decoded `float32` numpy array when PyAV decoding fails on the VM, and use `base.en` (recording any fallback from `small` plainly when available RAM sits near `1-2 GB`).
+- **Exact `paragraph_id` & manifest diffing:** Carry the real `paragraph_id` in every TTS payload, never bulk-copy `podcasts/` across worktrees, and print `added / removed / changed` slug lists beside total counts whenever updating `podcasts/manifest.json` (equal totals can hide a modified slug).
+- **4-leg refresh after figure/page redesigns:** Run `rebuild_paragraphs.py <slug> --apply` (refreshes individual `paragraphs` row `fp`/`hash` values so stale pre-redesign text hashes never linger under a refreshed top-level `sourceFingerprint`) and `refresh_fingerprint.py <slug> --apply` in the same pass, and bump `walkthrough-player.js?v=...` in `tutorial-nav.js` (`D14`).
 
 ## Done when
 - `sync_markers.py` / `check_markers.py --post` exits 0 (`0 failures` on anchors and `topicAnchors`).

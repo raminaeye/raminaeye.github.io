@@ -109,7 +109,25 @@ def compile_sidecar(
         cursor = start_s + dur_s
 
         measured = timings_map.get(idx) if timings_map else None
-        starts, interp, tsrc = align_words_to_timings(clean_words, measured, dur_s)
+        base_was_measured = "measured" in (((base_sidecar or {}).get("compilerMeta") or {}).get("timingSources") or [])
+        ev_parts = [int(e["id"]) if e["kind"] == "step" else e["id"] for e in events if e["kind"] in ("part", "step")]
+        ev_terms = [e["id"] for e in events if e["kind"] == "term"]
+        ev_lines = [int(e["id"]) for e in events if e["kind"] == "line"]
+        b_parts = [a.get("part") for a in (bseg.get("partAnchors") or [])]
+        b_terms = [a.get("term") for a in (bseg.get("termAnchors") or [])]
+        b_lines = [a.get("line") for a in (bseg.get("lineAnchors") or [])]
+        preserve_base_measured = (
+            measured is None
+            and bool(bseg)
+            and base_was_measured
+            and ev_parts == b_parts
+            and ev_terms == b_terms
+            and ev_lines == b_lines
+        )
+        if preserve_base_measured:
+            starts, interp, tsrc = [], [], "measured"
+        else:
+            starts, interp, tsrc = align_words_to_timings(clean_words, measured, dur_s)
         timing_sources.add(tsrc)
         interpolated_total += len(interp)
 
@@ -144,6 +162,13 @@ def compile_sidecar(
         topic = _parse_about(u.get("about") or u.get("topicAnchor") or bseg.get("topicAnchor"))
         if topic:
             seg["topicAnchor"] = topic
+
+        if preserve_base_measured:
+            for ak in ("partAnchors", "termAnchors", "lineAnchors", "sentenceAnchors", "punctAnchors"):
+                if bseg.get(ak):
+                    seg[ak] = bseg[ak]
+            segments.append(seg)
+            continue
 
         # Compile inline [[...]] tags into anchor arrays
         part_a, term_a, line_a = [], [], []
@@ -217,13 +242,36 @@ def compile_sidecar(
     return out
 
 
-def check_anchor_regression(base_sidecar: Optional[dict], compiled: dict) -> Optional[str]:
+def _count_all_anchors(sidecar: dict) -> int:
+    total = 0
+    for s in sidecar.get("segments", []):
+        for k in ("partAnchors", "termAnchors", "lineAnchors", "sentenceAnchors"):
+            total += len(s.get(k) or [])
+    return total
+
+
+def check_anchor_regression(
+    base_sidecar: Optional[dict],
+    compiled: dict,
+    allow_estimated: bool = False,
+) -> Optional[str]:
     if not base_sidecar:
         return None
+    prev_src = (base_sidecar.get("compilerMeta") or {}).get("timingSources") or []
+    new_src = (compiled.get("compilerMeta") or {}).get("timingSources") or []
+    if not allow_estimated and prev_src == ["measured"] and "estimated" in new_src:
+        return (
+            f"TIMING PROVENANCE GUARD: sidecar degraded from {prev_src} to {new_src} "
+            "(supply measured timings for changed units or pass --allow-estimated)."
+        )
     old_sa = sum(len(s.get("sentenceAnchors") or []) for s in base_sidecar.get("segments", []))
     new_sa = sum(len(s.get("sentenceAnchors") or []) for s in compiled.get("segments", []))
     if old_sa >= 20 and (old_sa - new_sa) > max(10, int(0.2 * old_sa)):
         return f"ANCHOR REGRESSION GUARD: sentenceAnchors collapsed from {old_sa} to {new_sa} (pass --allow-anchor-drop to override)."
+    old_all = _count_all_anchors(base_sidecar)
+    new_all = _count_all_anchors(compiled)
+    if old_all >= 20 and (old_all - new_all) > max(10, int(0.15 * old_all)):
+        return f"ANCHOR REGRESSION GUARD: total anchors dropped from {old_all} to {new_all} (pass --allow-anchor-drop to override)."
     return None
 
 
@@ -283,7 +331,7 @@ def main():
 
     sc = compile_sidecar(repo, slug, script, tmap, base, targets)
     if not args.allow_anchor_drop:
-        err = check_anchor_regression(base, sc)
+        err = check_anchor_regression(base, sc, allow_estimated=args.allow_estimated)
         if err:
             print(f"ERROR: {err}", file=sys.stderr)
             sys.exit(2)

@@ -35,6 +35,8 @@ def _is_positional_shift(row: dict, pinfo: dict) -> bool:
     new_dom = pinfo.get("domId")
     if old_dom and new_dom and old_dom != new_dom:
         return True
+    if old_dom and new_dom and old_dom == new_dom and (not old_kind or not new_kind or old_kind == new_kind):
+        return False
     old_fp = (row.get("fp") or "").strip()
     new_fp = (pinfo.get("fp") or "").strip()
     if old_fp and new_fp and old_fp != new_fp and row.get("hash") != pinfo.get("hash"):

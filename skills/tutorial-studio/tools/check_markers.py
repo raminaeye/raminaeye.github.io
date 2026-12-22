@@ -74,6 +74,16 @@ def validate_sidecar_schema(sc_path: str, slug: str):
                     warnings.append(
                         f"SIDECAR-KIND-1 {slug} seg {i}: unknown segment kind '{kind}' (not in walkthrough-player.js branch list)."
                     )
+            if pid and para_kinds and pid not in para_kinds and not re.search(r"-l\d+$", str(pid)):
+                errors.append(
+                    f"SIDECAR-PID-1 {slug} seg {i}: paragraphId '{pid}' is absent from sidecar paragraphs "
+                    f"(use the ids from wt_targets.py, never invent sequential s<N>-p<k> ids)."
+                )
+            elif pid and kind in ("section_title", "equation", "figure", "tool", "code") and para_kinds.get(pid) == "prose":
+                errors.append(
+                    f"SIDECAR-KIND-2 {slug} seg {i}: kind='{kind}' carries paragraphId '{pid}' whose row is prose "
+                    f"(marker would park on the wrong paragraph)."
+                )
             if kind == "prose" and pid:
                 if para_kinds.get(pid) == "section_title" or str(pid).endswith("-title"):
                     warnings.append(

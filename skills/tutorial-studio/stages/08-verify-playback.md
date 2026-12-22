@@ -1,24 +1,28 @@
 # Stage 08: Verify Playback, Visual Polish, and Live Render
 
-- **Read first:** `contracts/marker-contract.md`, `contracts/failure-modes.md`
-- **Input:** Compiled modular page + sidecar + audio.
-- **Output:** Verified rendered page (desktop + phone width + after reload) with 0 marker or visual regressions.
+- **Read first:** `DECISIONS.md`, `contracts/marker-contract.md`, `contracts/failure-modes.md`
+- **Input:** Compiled modular page + sidecar + R2 audio.
+- **Output:** Verified rendered page (`1280px` desktop + `390px`/`360px` phone + post-reload) with `0` marker or visual regressions.
 
 ## Steps
-1. Run the full automated gate:
+
+1. Run the full automated gate (setting `WT_CHROME` explicitly if Playwright Chromium is installed outside `$PATH`):
    ```bash
    python3 skills/tutorial-studio/tools/audit_all.py <slug>
    ```
-2. **Never trust static HTML alone — verify all 4 separate playback gates in a real browser (desktop 1280px and phone 390px / 360px, including after reload):**
-   - **Gate 1 — Play & audio load:** Require an explicit **completion signal** (an empty console can mean the player never ran). Walkthrough play bar is visible (`DECISIONS.md` D5), audio loads without error, report **registry vs placed vs visible** separately, report **manifest warnings count**, and confirm `.wt-bar-spacer` keeps **leaf content bottom <= bar top at max scroll** (measure rendered position, not CSS padding, including taller load-failed state).
-   - **Gate 2 — Marker movement:** Verify across **prose (early/mid/late)**, **equation `term` & `mathematics`**, **figure** (stays on visual/SVG parts, never caption or `.fig-drop-body`), and **code bands** (`.wt-code-band` aligned within ~2px in **1=blue, 2=orange, 3=green, 4=purple**).
-   - **Gate 3 — Dropdown auto-open & reader choice:** Tap every `.eq-drop`, `.fig-drop`, and `.code-drop` twice and verify closed state by **screenshot + computed body height (`0px`)**, never class-closed alone. Report reader-choice proof (`D2`) as **4 separate observations**: recorded state, same-segment state, prose-boundary state (naming both current drop and landing segment identities), and reverse-seek state.
-   - **Gate 4 — Term & SVG spotlight highlight:** Separate **tap spotlight** from **narration spotlight (`partAnchors`)**. Verify active `.eqt` yellow highlight and `.wt-svg-focus` / `.wt-part-active` glow by screenshot (not just CSS class count), confirm spotlight dims non-text shapes only with SVG `<text>` at full strength (`>= 4.5:1` composited contrast), **inspect every visible diagram in the screenshot for disconnected arrows or broken geometry (`DIAG-12`)**, verify Music `Mute`/`Unmute` control works beside the volume slider (in both top row and bottom sheet) and closes on minimize, check contrast in active/hover/focus/disabled states (not rest only), and confirm page/table/cell `scrollWidth <= clientWidth` at `360px` & `390px`.
-   - **Live landing & `UNTESTED` honesty:** Follow `stages/04-audit-page.md` Census & Proof Discipline (3-leg fingerprint check, stop recount loops after stability). Verify live landings by content markers / site md5 on `https://raminaeye.github.io/<slug>.html`, never `git merge-base --is-ancestor`. Keep **page pushed**, **walkthrough ready**, and **marker movement verified** separate — R2 HTTP 200 + sidecar + registry do NOT prove markers move on a phone; if Chrome cannot verify markers in an environment, report `UNTESTED` plainly and never round up to verified.
-3. If `walkthrough-player.js` changed, confirm `tutorial-nav.js` bumped `?v=...` so offline service workers (`wt-sw.js`) fetch the fresh player.
+2. Verify all **4 rendered playback gates** in a real browser at `1280px`, `390px`, and `360px` (fresh load and after reload):
 
-## Done when
-- `audit_all.py <slug>` exits 0 and live rendered checks pass on desktop and phone width.
+| Gate | Required Rendered Proof |
+|---|---|
+| **1. Bar load & clearance** | Require an explicit completion signal (never an empty console). Confirm play bar is visible (`D5`), audio returns HTTP `200`, report **registry vs placed vs visible** and **manifest warnings count** separately, and verify `.wt-bar-spacer` keeps leaf content bottom `<=` bar top at max scroll. *(Note: shared player Music `Mute` vs volume-only chrome simplification is a held shared-player decision — record current shared state as-is without inventing page-local hides.)* |
+| **2. Marker movement** | Verify marker motion in reading order across **prose (early/mid/late)**, **equation `term` & `mathematics`**, **figure** (stays on SVG `<g id>` parts, never caption or `.fig-drop-body`), **interactive tool (`wtStep`)**, and **code bands** (`.wt-code-band` within `~2px` in `1`=blue, `2`=orange, `3`=green, `4`=purple). |
+| **3. Dropdowns & reader choice** | Tap every `.eq-drop`, `.fig-drop`, and `.code-drop` twice; confirm closed body height is `0px` by computed style + screenshot. Record reader-choice (`D2`) across **4 observations**: immediate toggled state, settled same-segment state, prose-boundary crossing (naming drop + landing segment), and reverse-seek state. |
+| **4. Spotlight & mobile fit** | Verify `.eqt` yellow highlight and `.wt-part-active` SVG spotlight by screenshot (separating tap spotlight from `partAnchors` narration spotlight); confirm non-text shapes dim to `0.55` while SVG `<text>` stays `1.0` (`>= 4.5:1` contrast); inspect visible diagrams for `DIAG-12` arrow contact; confirm `scrollWidth <= clientWidth` at `360px` & `390px`. |
 
-## Stop and ask the user if
-- Marker checks report `UNTESTED` (no Chrome / offline KaTeX) and you cannot run live verification.
+3. **Loader cache-bust & `UNTESTED` honesty (`D14`):**
+   - Whenever `walkthrough-player.js` or `podcast-player.js` changed (including new `WALKTHROUGHS` or `NOTEBOOKLM` entries), verify `tutorial-nav.js` bumped the corresponding `?v=...` query token so returning browsers and `wt-sw.js` fetch the new registry!
+   - Keep **page pushed**, **walkthrough placed**, and **rendered marker proof** strictly separate; mark any unrun browser check `UNTESTED`.
+
+## Done When
+
+- `audit_all.py <slug>` exits `0`, `tutorial-nav.js` loader `?v=` matches current player bytes, and all 4 rendered gates pass at desktop and phone widths.

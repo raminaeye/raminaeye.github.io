@@ -3,6 +3,7 @@
 
 Requires only Python 3 standard library + Google Chrome on macOS/Linux.
 """
+import glob
 import http.server
 import json
 import os
@@ -19,11 +20,21 @@ CHROME_CANDIDATES = [
     "/Applications/Chromium.app/Contents/MacOS/Chromium",
     "google-chrome",
     "chromium",
+    "chromium-browser",
 ]
 
 
 def find_chrome() -> str:
-    for c in CHROME_CANDIDATES:
+    pw_candidates = sorted(
+        glob.glob(os.path.expanduser("~/.cache/ms-playwright/chromium-*/chrome-linux*/chrome"))
+        + glob.glob(
+            os.path.expanduser(
+                "~/Library/Caches/ms-playwright/chromium-*/chrome-mac*/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing"
+            )
+        ),
+        reverse=True,
+    )
+    for c in CHROME_CANDIDATES + pw_candidates:
         if c and (os.path.isfile(c) or (os.sep not in c and subprocess.run(["which", c], capture_output=True).returncode == 0)):
             return c
     raise RuntimeError("Google Chrome not found. Set WT_CHROME=/path/to/chrome.")

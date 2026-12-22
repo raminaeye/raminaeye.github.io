@@ -1,0 +1,53 @@
+---
+name: feedback-and-governance
+description: Govern the two-agent feedback loop, work versus collect-only routing, first-hand reading, single-owner skill edits synced to GitHub, verified session transfers, multi-agent adversarial review rounds, and the 4-step irreversible action guard.
+---
+
+# Feedback Loop, Skill Governance, Review Process, and Safety Guard
+
+Close the daily loop between the Content & Audio agent, the Skills & Tooling agent, the coordinator (`main`), and worker sessions so feedback is structured, read first-hand, planned with multi-agent review, verified rendered, cleared once absorbed, and adopted across every session without losing work or deleting unapproved files.
+
+## Stop Checks
+
+- **Unrouted or contradictory items:** Never assume unrouted feedback is actionable work. Hold unrouted items and contradictions as `collect only` until the user rules.
+- **Single skill editor:** Only the Skills & Tooling agent edits files under `skills/`. Worker sessions and the Content & Audio agent never edit skill files.
+- **Irreversible action stop:** Pause before any deletion, overwrite, emptying, disk/cache cleanup, or unrecallable publish. Ambiguous `"clean up"`, `"tidy"`, or `"clear"` phrasing never authorizes deletion.
+
+## Routing Table
+
+| Task | Read in full before acting | Done when |
+|---|---|---|
+| Leave feedback or handoff items for the other agent | `references/feedback-loop.md`, `../github-hygiene/SKILL.md` | Structured per session, `Feedback` separate from `Remaining task list`, verbatim user quotes + timestamps, routed `work` vs `collect only`, bugs framed as whole defect classes |
+| Receive, plan, absorb, and clear feedback | `references/feedback-loop.md`, `references/default-review-and-safety.md` | Read first-hand in full, item-by-item plan + coverage check + review rounds passed, verified at `1280px` & `390px`, absorbed items cleared empty in same pass |
+| Read, edit, sync, or transfer skill updates across sessions | `references/feedback-loop.md`, `../skill-authoring-and-testing/SKILL.md` | Slim index + routed refs read in full; superseded text deleted; secret-scanned & synced to GitHub `main`; 1 transfer packet verified 1-by-1 via routing probe + first render |
+| Start first-time work or answer an architecture/correction ask | `references/default-review-and-safety.md`, `../daily-wrap-and-limits/references/vm-parallel-load.md` | `>= 2` search agents on live sources -> plan + adversarial review (default `10` rounds, cap `15`, `0`-issue early stop) -> implement + `>= 3` cold review rounds |
+| Execute any delete, overwrite, cache purge, or cleanup | `references/default-review-and-safety.md` | All 4 steps of Irreversible Destructive-Action Guard completed with explicit user target confirmation and post-action surface readback |
+
+## Always Apply
+
+1. Route every feedback item explicitly as `work` or `collect only`; treat unrouted items and contradictions as `collect only` until the user rules (`references/feedback-loop.md`).
+2. Frame every single user-flagged bug as the whole defect class so one shared mechanism and detector fix every occurrence (`references/feedback-loop.md`).
+3. Read received feedback and cited skills first-hand in full; a summary or relay report is never a read (`references/feedback-loop.md`).
+4. Plan item-by-item with an explicit coverage check against every verbatim user ask and standing rule before editing (`references/feedback-loop.md`).
+5. Clear absorbed feedback items empty in the same pass as the verified `1280px` and `390px` fix, keeping blocked items with exact blockers named (`references/feedback-loop.md`).
+6. Only the Skills & Tooling agent edits `skills/`, deleting superseded text and syncing one secret-scanned canonical copy to GitHub `main` in the same pass (`references/feedback-loop.md`).
+7. Deliver learnings across sessions in one file-backed transfer packet, verified `1`-by-`1` per session with acknowledgement, a routing probe, and first rendered output (`references/feedback-loop.md`).
+8. Follow the default first-time process unless the user overrides: `>= 2` live-source search agents, multi-agent plan + adversarial review (default `10` rounds, cap `15`, early stop on `0`-issue full round), and `>= 3` cold implementation review rounds (`references/default-review-and-safety.md`).
+9. Run the 4-step Irreversible Destructive-Action Guard before any deletion, overwrite, or cache/folder cleanup (`references/default-review-and-safety.md`).
+
+## Where Things Live
+
+- Feedback ledger: `feedback/FEEDBACK-REPORT.md` (plus agent handoff notes under `feedback/`).
+- Push gates, live byte verification, and branch hygiene: `../github-hygiene/SKILL.md`.
+- Skill fleet audit (`SK-1..SK-12`), testing traps, and 7 role cards: `../skill-authoring-and-testing/SKILL.md` and `../tutorial-studio/tools/audit_skills.py`.
+- VM load and stagger rules bounding multi-agent rounds: `../daily-wrap-and-limits/references/vm-parallel-load.md`.
+
+## Pointer List
+
+- `references/feedback-loop.md`: Read when leaving feedback, receiving and absorbing feedback, reading or editing skills, syncing skills to GitHub, or proving cross-session adoption.
+- `references/default-review-and-safety.md`: Read before starting first-time or design-review work, running multi-agent search/plan/build rounds, or performing any potentially destructive cleanup or overwrite.
+
+## Failure Rules
+
+- If the user ever has to repeat an already-written rule, treat session adoption as failed and re-run the transfer packet and routing probe across every affected session.
+- If a deletion or cleanup affects anything outside the explicitly confirmed target list, stop immediately, report the exact scope honestly, and never minimize the loss.

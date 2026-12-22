@@ -1,8 +1,8 @@
 # Stage 03: Upgrade a Legacy Tutorial Page
 
-- **Read first:** `contracts/page-contract.md`, `components/inline-formatting.md`
+- **Read first:** `DECISIONS.md`, `contracts/page-contract.md`, `contracts/diagram-contract.md`, `components/inline-formatting.md`, `components/eq-card.html`, `components/figure-svg.html`, `components/code-listing.html`, `components/interactive-tool.html`
 - **Input:** Existing modular tutorial in `tutorials/<category>/<slug>/` on `main`.
-- **Output:** Upgraded `<slug>.html` passing `audit_page.py` with 0 errors.
+- **Output:** Upgraded modular tutorial folder `tutorials/<category>/<slug>/` passing `audit_page.py` and `preflight.py` with `0` errors (and `0` stray root `<slug>.html` files left untracked).
 
 ## Steps
 1. Locate the modular source folder at **`tutorials/<category>/<slug>/`** (`sections/`, `figures/`, `scripts/`, `page.css`). If root `<slug>.html` was edited directly since the last build, sync first:
@@ -19,7 +19,7 @@
    ```bash
    python3 skills/tutorial-studio/tools/build_page.py <slug> --verify
    ```
-4. Re-run `python3 skills/tutorial-studio/tools/audit_page.py <slug>` until it exits 0.
+4. Re-run `python3 skills/tutorial-studio/tools/audit_page.py <slug>` and `python3 skills/tutorial-studio/tools/preflight.py <slug>` until both exit `0`, then remove any temporary local root `<slug>.html` (`rm -f <slug>.html`) if git status shows it untracked.
 
 ## Done when
 - `autofix_page.py <slug>` + `audit_page.py <slug>` + `preflight.py` exit 0.

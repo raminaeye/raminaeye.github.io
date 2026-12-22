@@ -181,15 +181,19 @@ class TestAuditPageGates(unittest.TestCase):
         for pid in ("qTableFig", "qTableTris", "qTableBright", "qTableLedge", "qTableDock", "qTableRows"):
             self.assertIn(f'id="{pid}"', svg, f"Missing required sidecar part id {pid} in q-learning 03-fig-3.svg")
 
-    def test_diag13_warns_on_over_dense_diagram(self):
+    def test_diag13_warns_on_over_dense_diagram_and_errors_in_strict_mode(self):
         with tempfile.TemporaryDirectory() as tmp:
+            # 8 boxes (>7 cap) even with <=10 labels triggers DIAG-13 ('or' condition)
             boxes = "".join(
-                f'<rect x="{10 + i * 70}" y="20" width="60" height="40"/><text x="{40 + i * 70}" y="40">Box{i}</text><text x="{40 + i * 70}" y="52">Sub{i}</text>'
+                f'<rect x="{10 + i * 70}" y="20" width="60" height="40"/><text x="{40 + i * 70}" y="40">B{i}</text>'
                 for i in range(8)
             )
             _make_page(tmp, "t-dense", f'<figure id="f1"><svg viewBox="0 0 640 120">{boxes}</svg><figcaption>Figure 1. Dense.</figcaption></figure>')
-            _, warns = audit_page(tmp, "t-dense.html")
-            self.assertTrue(any(w.startswith("DIAG-13") for w in warns), warns)
+            errs_def, warns_def = audit_page(tmp, "t-dense.html")
+            self.assertFalse(any(e.startswith("DIAG-13") for e in errs_def), errs_def)
+            self.assertTrue(any(w.startswith("DIAG-13") for w in warns_def), warns_def)
+            errs_strict, _ = audit_page(tmp, "t-dense.html", strict_density=True)
+            self.assertTrue(any(e.startswith("DIAG-13") for e in errs_strict), errs_strict)
 
     def test_drop2_tail1_and_diag12_cross_svg_marker_and_gap(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -280,6 +284,90 @@ class TestSidecarAndSkillsGates(unittest.TestCase):
             text=True,
         )
         self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
+        self.assertIn("12 skills checked, 0 errors", res.stdout)
+
+    def test_audit_skills_catches_orphan_prose_wall_invalid_kind_and_duration_conflict(self):
+        from audit_skills import audit_all_skills
+
+        with tempfile.TemporaryDirectory() as tmp:
+            # 1. Toy general skill with broken link (SK-6), orphan file (SK-7), and >120w prose wall (SK-9)
+            s1 = os.path.join(tmp, "skills", "toy-ops")
+            os.makedirs(os.path.join(s1, "references"))
+            with open(os.path.join(s1, "SKILL.md"), "w", encoding="utf-8") as f:
+                f.write(
+                    "---\nname: toy-ops\ndescription: Clean operational skill for testing fleet gates.\n---\n\n"
+                    "# Toy Ops\n\nRead `references/missing.md`.\n"
+                )
+            wall = " ".join(["word"] * 125)
+            with open(os.path.join(s1, "references", "orphan.md"), "w", encoding="utf-8") as f:
+                f.write(f"# Orphan\n\n- {wall}\n")
+
+            # 2. Toy tutorial-studio with invalid JSON kind (SK-11) and 15 vs 22 min conflict (SK-12)
+            s2 = os.path.join(tmp, "skills", "tutorial-studio")
+            os.makedirs(os.path.join(s2, "stages"))
+            with open(os.path.join(s2, "SKILL.md"), "w", encoding="utf-8") as f:
+                f.write(
+                    "---\nname: tutorial-studio\ndescription: Clean tutorial studio skill for testing JSON and duration gates.\n---\n\n"
+                    "# Studio\n\nRead `stages/05-write-transcript.md` and `stages/10-notebooklm-episode.md`.\n"
+                )
+            with open(os.path.join(s2, "stages", "05-write-transcript.md"), "w", encoding="utf-8") as f:
+                f.write('# S05\n\n```json\n{"paragraph_id": "s1-e1", "kind": "eq", "spoken": "Hi"}\n```\n')
+            with open(os.path.join(s2, "stages", "10-notebooklm-episode.md"), "w", encoding="utf-8") as f:
+                f.write("# S10\n\nCap <= 15 min, but Default up to 22 min is ok.\n")
+
+            skills, errs = audit_all_skills(os.path.join(tmp, "skills"))
+            self.assertEqual(skills, 2)
+            self.assertTrue(any("SK-6" in e for e in errs), errs)
+            self.assertTrue(any("SK-7" in e for e in errs), errs)
+            self.assertTrue(any("SK-9" in e for e in errs), errs)
+            self.assertTrue(any("SK-11" in e for e in errs), errs)
+            self.assertTrue(any("SK-12" in e for e in errs), errs)
+
+    def test_resume_and_catalog_validators(self):
+        resume_tool = os.path.join(REPO_ROOT, "skills", "interactive-resume", "tools", "audit_resume.py")
+        catalog_tool = os.path.join(REPO_ROOT, "skills", "catalog-motion-design", "tools", "audit_catalog.py")
+        with tempfile.TemporaryDirectory() as tmp:
+            bad_cv = os.path.join(tmp, "bad-cv.html")
+            with open(bad_cv, "w", encoding="utf-8") as f:
+                f.write(
+                    "<html><head><style>body{font-family:Inter;border:1px solid #4A5768}@media print{}</style></head>"
+                    '<body><p>NOW PASSING — Beautiful Soup</p>'
+                    '<div data-kmeans-plot="skills"><circle data-dot-id="s1"/><circle data-dot-id="s2"/><text data-label-id="s1">PyTorch</text></div>'
+                    "</body></html>"
+                )
+            r_bad = subprocess.run([sys.executable, resume_tool, "--html", bad_cv, "--static-only"], capture_output=True, text=True)
+            self.assertNotEqual(r_bad.returncode, 0)
+            self.assertIn("RES-1", r_bad.stdout)
+            self.assertIn("RES-2", r_bad.stdout)
+            self.assertIn("RES-5", r_bad.stdout)
+
+            ok_cv = os.path.join(tmp, "ok-cv.html")
+            with open(ok_cv, "w", encoding="utf-8") as f:
+                f.write(
+                    '<html><head><style>body{font-family:"Work Sans";border:1px solid #7A8899}@media print{}</style></head>'
+                    '<body><div data-role-plate><svg></svg></div>'
+                    '<div data-kmeans-plot="skills"><circle data-dot-id="s1"/><text data-label-id="s1">PyTorch</text></div>'
+                    '<div data-kmeans-plot="tutorials"><circle data-dot-id="t1"/><text data-label-id="t1">PPO</text></div>'
+                    "</body></html>"
+                )
+            r_ok = subprocess.run([sys.executable, resume_tool, "--html", ok_cv, "--static-only"], capture_output=True, text=True)
+            self.assertEqual(r_ok.returncode, 0, r_ok.stdout + r_ok.stderr)
+
+            cat_json = os.path.join(tmp, "tutorials.json")
+            with open(cat_json, "w", encoding="utf-8") as f:
+                json.dump([{"slug": "ppo"}, {"slug": "grpo"}], f)
+            cat_html = os.path.join(tmp, "tutorial.html")
+            with open(cat_html, "w", encoding="utf-8") as f:
+                f.write(
+                    '<div data-catalog-view="list"><button data-set-view="gallery" aria-pressed="false">GALLERY</button>'
+                    '<a href="ppo.html">PPO</a><a href="grpo.html">GRPO</a>'
+                    "<script>history.replaceState(null,'','?view=list');/* prefers-reduced-motion */</script></div>"
+                )
+            c_ok = subprocess.run([sys.executable, catalog_tool, "--catalog", cat_json, "--html", cat_html], capture_output=True, text=True)
+            self.assertEqual(c_ok.returncode, 0, c_ok.stdout + c_ok.stderr)
+            c_read = subprocess.run([sys.executable, catalog_tool, "--html", cat_html, "--reading-page"], capture_output=True, text=True)
+            self.assertNotEqual(c_read.returncode, 0)
+            self.assertIn("CAT-3", c_read.stdout)
 
     def test_preflight_sidecar1_rejects_six_key_sidecar(self):
         with tempfile.TemporaryDirectory() as tmp:

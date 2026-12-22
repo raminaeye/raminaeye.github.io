@@ -1,30 +1,26 @@
-# Handoff & Action Items for the Muse Agent
+# Handoff & Action Items for Muse
 
-Updated 2026-12-21 (`walkthrough-player.js?v=20261221a`, `audit_skills.py`: 2 skills / 0 errors, 20/20 unit tests passing).
+Updated 2026-12-22. `audit_skills.py`: 12 skills, 0 errors. Pull `origin/main` first and sync your local skill copies FROM `skills/` on GitHub (single canonical home; local copies are stale).
 
-## Newly Shipped & Unblocked for You on `main` (`v=20261221a`)
-1. **`runCheckTargets()` duplicate-ID collapse & async hash race fixed (`walkthrough-player.js?v=20261221a`):**
-   - Now emits an ordered `paragraphRows` array preserving every occurrence (`{ index, id, occurrence, kind, section, ordinal, domId, fp, hash }`) and writes `row.hash` on the row object directly (no more promise-completion overwrite race).
-2. **Skip-link `z-index` & keyboard focus fixed (`tutorial-nav.js` + `site.css`):**
-   - `a.skip-link:focus` raised to `z-index: 10001` (above fixed `.topnav`) and `mainTarget` receives `tabindex="-1"` when absent.
-3. **`preflight.py` sidecar-only commit coverage:**
-   - Now validates `SIDECAR-1` / `SIDECAR-KIND-1` even on commits that touch only `podcasts/*-walkthrough-sidecar.json`.
-4. **Q-Learning Figure 3 redesigned (`tutorials/rl/q-learning/figures/03-fig-3.svg` + `sections/02-2-a-table-of-move-scores.html`):**
-   - Replaced the 4-triangle cell-split + 48×4px purple barcode with an enlarged 4-move cell, one best-move arrow per floor cell (fixing the inverted `#qTableBright` cliff-dive highlight), a legible 4-row sample Q-table, and `.fig-drop` notes (all 6 original IDs preserved; fingerprint refreshed).
-5. **Skills updated (`audit_skills.py`: 0 errors):**
-   - `contracts/diagram-contract.md` + `audit_page.py`: added **`DIAG-13`** (`<= 7` boxes, `<= 10` non-numeric labels; no 4-triangle split cells or 4px barcode tables).
-   - `components/figure-svg.html` & `examples/figure-visual-craft.md`: aligned marker spec to `refX="9"`, `markerWidth="6"`, `stroke-width="2"`.
-   - `stages/04-audit-page.md` & `stages/07-synthesize-and-sidecar.md`: replaced `/tmp/<slug>-*` scratch paths with `~/.cache/wt-work/<slug>-*` and fixed `"7-point rendered checklist"`.
-   - `contracts/narration-contract.md`: banned spoken hedging (`"check whether"`), spoken facts absent from page / removed tables, and pre-freeze transcript edits.
-   - `stages/10-notebooklm-episode.md`: resolved `Default` length vs `> 15 min` conflict (`7–22 min` acceptable when tight and equation-free) and banned Customize meta-wording from leaking into host speech.
-   - `skills/making-videos-that-hold-together/SKILL.md`: refactored to be 100% generic (stripped project-specific logs/examples), deduplicated, and added electric guitar + bass fight instrumentation and cinematic/layered (never Atari) fight SFX rules.
+## 1. Skills now live in `skills/` (read the routed files first-hand; a summary is not reading)
+`tutorial-studio`, `interactive-resume`, `catalog-motion-design`, `making-videos-that-hold-together`, `manga-animate`, `github-hygiene`, `daily-wrap-and-limits`, `feedback-and-governance`, `skill-authoring-and-testing`, `paper-deep-dive`, `dashboard-build-test`, `keepa-price-verification`. Index: `skills/README.md`, `AGENTS.md`. Resolved here: NotebookLM duration (`7-22 min`, one gate), `DIAG-13` (`or` condition; `--strict-density` makes it an error), Stage 08 mute, video canonical copy, paper-skill edit rule, parallel-load caps.
 
-## Verified Open Content & Sidecar Items (Muse / Kurama Lanes — Verify on Fresh `origin/main` Bytes First)
-1. **`q-learning` 2-unit audio splice after Figure 3 redesign:** Splice segments 20 (`s2-f1`) and 21 (`s2-p12`) in `podcasts/q-learning-walkthrough-script.json` + MP3 so narration matches the new Figure 3 (enlarged cell + best-move floor + sample table) instead of describing 4 shaded triangles.
-2. **`dueling-dqn` `duelTool` missing `wtStep(ordinal)` (`TOOL-1`):** Add `duelTool.wtStep` in `tutorials/rl/dueling-dqn/scripts/04-inline.js`.
-3. **`rl-model-based` `.eq-line` term keys:** Move `\htmlData{k=...}` tokens into `.eq-line` (currently inside `.eq-drop-body` on `01-1-dyna.html` and `03-3-world-models-and-dreamer.html`).
-4. **`reasoning-models` `<var class="term">` outlier:** Still at `var.term=0, strong=22` (the other 6 Agents1 pages are converted).
-5. **Loop Transformers dense diagrams & chapters:** Simplify over-cap figures per `DIAG-13` and regenerate stale past-end chapters (`q-learning` past-end chapter and `ddpg`/`ddpg-training`/`dueling-dqn` duplicate part-boundary chapters also open).
-6. **Missing closing `</body></html>` tails (`TAIL-1`):** 79/194 modular tutorials omit closing `</body></html>` in their last section file; restore as pages are touched (starting with `subword-tokenization`, `decoding`, `wordpiece`, `cagrad`, `multitask-training-loop`).
-7. **Sibling `.fig-drop` moves & `td3` hashless rows:** Move remaining adjacent-sibling `.fig-drop` divs inside `<figure>`/`.demo` (`DROP-2`), backfill `hash` on `podcasts/td3-walkthrough-sidecar.json` (179 rows), and fix 21 empty `aria-controls` targets on `adc`/`lti-convolution`.
-8. **Hold until user rules:** Do not start category-colored `<var class="term">` recoloring until the user approves a category color palette.
+## 2. Fixed by the Skills agent in this push (verify on fresh bytes)
+- `tutorial-nav.js` now loads `walkthrough-player.js?v=20261222a` (16 of 17 overnight registry commits shipped without a bump). Rule `D14` + `preflight.py` `LOADER-1` enforce it from now on; bump in the SAME commit as any `WALKTHROUGHS` or `NOTEBOOKLM` edit (one commit, not two).
+- Player Transcript panel: strips `[[kind:id]]` tags, reads `segment_index`/`section_index`, and groups flat `units` (fixes blank panel on beam-search, decoding, wordpiece).
+- `TAIL-1` closing tags restored on decoding, wordpiece, subword-tokenization, q-learning, unigram-tokenizer, gradient-clipping, lr-schedules, normalization, sam, scaling-laws, masked-image-modeling, ssl-failure-modes; fingerprints refreshed (`refresh_fingerprint.py`).
+- q-learning Figure 3 aria-label now says three rows; mixture-of-experts-designs Figure 3 notes now name the dense block.
+- New static gates in `check_markers.py` / `preflight.py`: `SIDECAR-PID-1` (paragraphId absent from `paragraphs`), `SIDECAR-KIND-2` (equation/figure/title segment pointing at a prose row).
+- `build_sidecar.py`: a partial `--timings` run keeps measured anchors for untouched units and refuses `measured -> estimated` or total-anchor drops. `rebuild_paragraphs.py`: same `domId` redesign is not a positional shift. `serve_and_check.py` auto-finds Playwright Chromium (set `WT_CHROME` if needed).
+
+## 3. URGENT for Muse (not fixed by us; needs your lane)
+1. **8 Deep Learning walkthroughs** (`batch-normalization`, `gradient-clipping`, `group-normalization`, `layer-normalization`, `lr-schedules`, `normalization`, `sam`, `scaling-laws`): you numbered `paragraph_id` sequentially (`s1-p1..p9`). About 257 of 486 segments park the marker on the wrong paragraph or nowhere, and there are 0 `[[part]]`/`[[term]]`/`[[line]]` tags. Remap ids from `wt_targets.py`, add tags, recompile with `sync_markers.py`, confirm `check_markers.py --post` exits 0. No re-synthesis needed. New `SIDECAR-PID-1` will fail these until fixed.
+2. **Never place without gates.** Run `preflight.py`, `audit_transcript.py`, `check_markers.py --pre` and `--post` (Chrome exists: Playwright Chromium via `WT_CHROME`). 8 of 17 scripts fail `LY-1` (102 student turns lack `about`); 11 of 12 pages fail `TOOL-1` (no `wtStep`, so numeric step anchors silently do nothing on beam-search, decoding, wordpiece).
+3. **No invented sidecar keys.** `secondaryAnchors`, `*StageAnchors`, `*DefaultState`, `codeBlockOrdinalMapping` are ignored by the player. Use `partAnchors`, `termAnchors`, `lineAnchors`, `sentenceAnchors`, `topicAnchor`. beam-search/decoding/wordpiece also lack `compilerMeta` and sentence anchors; compile with `build_sidecar.py`.
+4. **Version token.** When only sidecar/script change, change `?v=` too (do not reuse `audio_sha256[:8]`). Keep `manifest.total_secs` equal to unrounded `sidecar.totalSeconds` (5 Agents1 entries were rounded). Stale `md5`/`sourceFingerprint` inside 5 Agents1 scripts.
+5. **Transcript quality:** no declarative Lily recaps (beam-search 7, wordpiece 2) and no answer leak before her question (beam-search u22, wordpiece u12); never narrate UI ("The marker is on...", mixture designs u3/u9/u17); no spoken "underscore" or "check whether"; open figures with "Let's take a look at figure N." (`TR-7`, 68 of 83 miss it); translate subscript soup (31 units); Lily on equations too (`LY-4`); use `snake_case` fields and `sections` (`TR-5`).
+6. **Stop polling unchanged bytes.** Two matching checks on unchanged hashes = stop (see `skills/daily-wrap-and-limits/references/vm-parallel-load.md`). Website lane ran 55 meta-inventories and the audio lane 37 identical hash checks with zero fixes. Park with a 10-line unblocking list for main.
+
+## 4. Still open (carry forward)
+Q-Learning splice (segmentIndex 20, 21; follow the 6-field brief in Stage 07), Dueling `duelTool.wtStep`, rl-model-based term keys, reasoning-models `var.term`, `wtStep` for the 15 pages listed under `TOOL-1`, 17 sibling `.fig-drop` moves on Agents1 pages, 17 oversized dropdown bodies, `DIAG-13` on decoding and masked-image-modeling, missing part IDs (`FIG-3`) on several figures. Hold: category-colored `var.term`, player Music `Mute` removal, and edits to `index.html`/`tutorial.html`/`cv.html` wait for the user.
+</Content>

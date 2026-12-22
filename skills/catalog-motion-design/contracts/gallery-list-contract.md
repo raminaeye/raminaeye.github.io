@@ -1,0 +1,28 @@
+# Dual-Mode Gallery and List Catalog Contract
+
+## View Architecture and URL Sync
+
+1. **Segmented `GALLERY | LIST` control:** Render an accessible two-button segmented control (`role="group"`, `aria-label="Catalog view mode"`) using `aria-pressed="true" | "false"` on `GALLERY` and `LIST`.
+2. **URL state sync (`?view=gallery|list`):**
+   - Read `?view=` on load (`list` or `gallery`; default deterministically when absent).
+   - Update `?view=` via `history.replaceState` on toggle so deep links, browser back/forward, and hard reloads preserve the chosen mode.
+3. **Position preservation across mode switches:** Before flipping between `GALLERY` and `LIST`, record the `data-slug` (or `data-category`) nearest the viewport center and scroll its counterpart into view in the newly active layout (`0` disorienting jump back to item 1).
+4. **100% catalog parity (`tutorials.json`):**
+   - Every entry in `tutorials.json` (all `193` tutorials across all categories) must exist as a real `<a href="<slug>.html">` anchor with visible title, category index/badge, and keyboard focus ring in **both** modes (or in one shared DOM list restyled cleanly by `[data-catalog-view="gallery|list"]`).
+   - Never virtualize away offscreen anchors in a way that breaks `Ctrl/Cmd+F` browser text search on the catalog page.
+
+## Gallery Mode Invariants
+
+- **Active category heading sync:** Track the card whose center sits closest to the viewport reading focal line and update the active category pill/heading continuously (`aria-current="true"` on the active category chip).
+- **Category jump chips:** Clicking or pressing `Enter`/`Space` on a category chip glides (or jumps immediately under `prefers-reduced-motion: reduce`) to the first card of that category.
+- **Phone ergonomics (`390px`):** Cards fit cleanly inside `390px` width (`scrollWidth <= clientWidth` on `documentElement`), touch targets measure `>= 44x44px` on view toggles and category chips, and native vertical touch scrolling is never trapped.
+
+## List Mode Escape Hatch and Fallbacks
+
+| Requirement | Mandatory Behavior |
+|---|---|
+| **Native scroll** | `100%` native browser scroll (`0` wheel interception, `0` `rAF` scroll hijacking) |
+| **Keyboard navigation** | `Tab`, `Shift+Tab`, `Home`, `End`, `PageDown`, `PageUp`, `ArrowUp`, `ArrowDown` work natively with visible `:focus-visible` outlines |
+| **Sticky header clearance** | Set `scroll-padding-top` / `scroll-margin-top` `>= sticky_header_height + 16px` so `#category` and focus jumps have **`0px` clipped headings** |
+| **Reduced motion** | `prefers-reduced-motion: reduce` disables momentum throw, card hinge tilt, and stagger delays immediately |
+| **No-JS fallback** | Base HTML renders the complete clickable `<a href>` catalog list at `opacity: 1; transform: none` when JavaScript is disabled |

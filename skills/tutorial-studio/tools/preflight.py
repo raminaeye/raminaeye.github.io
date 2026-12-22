@@ -135,8 +135,22 @@ def main():
             _emit("warning" if args.ci else "error",
                   f"ROOT-1 unsynced root HTML '{fn}' in repo root. Run split_page.py {fn[:-5]} --sync and delete root {fn}.")
 
+    # LOADER-1: Enforce tutorial-nav.js ?v= cache-bust bump whenever walkthrough-player.js or podcast-player.js changes
+    for player_fn in ("walkthrough-player.js", "podcast-player.js"):
+        if player_fn in changed:
+            nav_diff = subprocess.run(
+                ["git", "-C", repo, "diff", args.base, "--", "tutorial-nav.js"],
+                capture_output=True, text=True,
+            )
+            if nav_diff.returncode == 0 and f"{player_fn}?v=" not in nav_diff.stdout:
+                hard_errors += 1
+                _emit(
+                    "warning" if args.ci else "error",
+                    f"LOADER-1 {player_fn} changed without bumping '{player_fn}?v=...' in tutorial-nav.js (D14 cache-bust rule).",
+                )
+
     if not slugs and not changed_scripts and not changed_sidecars:
-        print("preflight: 0 changed tutorials to check — OK")
+        print(f"preflight: 0 changed tutorials to check — {'OK' if hard_errors == 0 else f'FAIL ({hard_errors} error(s))'}")
         sys.exit(0 if (args.ci or hard_errors == 0) else 1)
 
     for slug in sorted(slugs):

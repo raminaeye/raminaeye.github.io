@@ -39,5 +39,11 @@
       next.addEventListener('click', function () { show(cur + 1); });
       approve.addEventListener('click', function () { show(cur + 1); });
       show(0);
+      var WT = [0, 1, 2, 2, 2, 2, 2, 3, 4];
+      document.getElementById('mcWalk').wtStep = function (n) {
+        if (typeof n !== 'number') return;
+        n = Math.max(0, Math.min(WT.length - 1, n));
+        show(WT[n]);
+      };
     })();
     

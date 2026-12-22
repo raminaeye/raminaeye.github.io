@@ -75,5 +75,23 @@
       });
       callBtn.addEventListener('click', function () { called = true; show(); });
       show();
+      var WT = [
+        ['get_weather', false],
+        ['search_docs', false],
+        ['search_docs', false],
+        ['search_docs', false],
+        ['search_docs', false],
+        ['search_docs', false],
+        ['translate', false],
+        ['get_weather', false],
+        ['get_weather', true]
+      ];
+      document.getElementById('mcTool').wtStep = function (n) {
+        if (typeof n !== 'number') return;
+        n = Math.max(0, Math.min(WT.length - 1, n));
+        current = WT[n][0];
+        called = WT[n][1];
+        show();
+      };
     })();
     

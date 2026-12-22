@@ -42,5 +42,12 @@
       }
       slider.addEventListener('input', show);
       show();
+      var WT = [0, 1, 2];
+      document.getElementById('fcTool').wtStep = function (n) {
+        if (typeof n !== 'number') return;
+        n = Math.max(0, Math.min(WT.length - 1, n));
+        slider.value = String(WT[n]);
+        show();
+      };
     })();
     

@@ -33,5 +33,12 @@
       }
       flip.addEventListener('click', function () { right = !right; show(); });
       show();
+      var WT = [true, false, false, false, false, true];
+      document.getElementById('jtTool').wtStep = function (n) {
+        if (typeof n !== 'number') return;
+        n = Math.max(0, Math.min(WT.length - 1, n));
+        right = WT[n];
+        show();
+      };
     })();
     

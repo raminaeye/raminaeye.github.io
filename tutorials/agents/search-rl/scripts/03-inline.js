@@ -30,5 +30,11 @@
       prev.addEventListener('click', function () { show(cur - 1); });
       next.addEventListener('click', function () { show(cur + 1); });
       show(0);
+      var WT = [0, 2, 3, 3, 4, 5, 5, 5];
+      document.getElementById('srWalk').wtStep = function (n) {
+        if (typeof n !== 'number') return;
+        n = Math.max(0, Math.min(WT.length - 1, n));
+        show(WT[n]);
+      };
     })();
     

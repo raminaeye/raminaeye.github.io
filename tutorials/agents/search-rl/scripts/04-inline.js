@@ -22,5 +22,11 @@
       btnOn.addEventListener('click', function () { show(true); });
       btnOff.addEventListener('click', function () { show(false); });
       show(true);
+      var WT = [true, false];
+      document.getElementById('srTool').wtStep = function (n) {
+        if (typeof n !== 'number') return;
+        n = Math.max(0, Math.min(WT.length - 1, n));
+        show(WT[n]);
+      };
     })();
     

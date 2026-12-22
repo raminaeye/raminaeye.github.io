@@ -103,7 +103,8 @@
     "qat.html": "https://notebooklm.google.com/notebook/d024e372-bc0d-4153-be49-1f4bcdd89c2b",
     "quantization-debugging.html": "https://notebooklm.google.com/notebook/f5b6cb9e-6204-49b0-8101-4b6a3ba085f1",
     "prune.html": "https://notebooklm.google.com/notebook/51480823-fdde-4232-83fc-a6fb3553995a",
-    "darts.html": "https://notebook.google.com/notebook/fbb4c749-0be1-4a7e-b1ef-b9844eaf9708"
+    "darts.html": "https://notebook.google.com/notebook/fbb4c749-0be1-4a7e-b1ef-b9844eaf9708",
+    "kd.html": "https://notebook.google.com/notebook/7caef845-afea-4e2e-b80f-fd93115fe922"
   };
   /* NOTEBOOKLM-END */
 

@@ -104,7 +104,8 @@
     "quantization-debugging.html": "https://notebooklm.google.com/notebook/f5b6cb9e-6204-49b0-8101-4b6a3ba085f1",
     "prune.html": "https://notebooklm.google.com/notebook/51480823-fdde-4232-83fc-a6fb3553995a",
     "darts.html": "https://notebook.google.com/notebook/fbb4c749-0be1-4a7e-b1ef-b9844eaf9708",
-    "kd.html": "https://notebook.google.com/notebook/7caef845-afea-4e2e-b80f-fd93115fe922"
+    "kd.html": "https://notebook.google.com/notebook/7caef845-afea-4e2e-b80f-fd93115fe922",
+    "masked-image-modeling.html": "https://notebook.google.com/notebook/9488b35f-454e-4873-b3b1-e1eb8cf1bb8a"
   };
   /* NOTEBOOKLM-END */
 

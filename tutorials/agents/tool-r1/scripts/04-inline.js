@@ -19,5 +19,11 @@
       btnJson.addEventListener('click', function () { show(false); });
       btnCode.addEventListener('click', function () { show(true); });
       show(true);
+      var WT = [false, true, true, true];
+      document.getElementById('trTool').wtStep = function (n) {
+        if (typeof n !== 'number') return;
+        n = Math.max(0, Math.min(WT.length - 1, n));
+        show(WT[n]);
+      };
     })();
     

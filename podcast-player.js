@@ -108,7 +108,8 @@
     "masked-image-modeling.html": "https://notebook.google.com/notebook/9488b35f-454e-4873-b3b1-e1eb8cf1bb8a",
     "dino.html": "https://notebook.google.com/notebook/f7d0b1c0-1ab6-48da-aa05-3ee9d18c96f6",
     "ssl-failure-modes.html": "https://notebook.google.com/notebook/1f0a7bd1-ecd0-4a25-af7d-20e7a933b065",
-    "wordpiece.html": "https://notebook.google.com/notebook/9d80fe3d-fcf5-41bf-aa70-4a4b4b08eb3a"
+    "wordpiece.html": "https://notebook.google.com/notebook/9d80fe3d-fcf5-41bf-aa70-4a4b4b08eb3a",
+    "unigram-tokenizer.html": "https://notebook.google.com/notebook/2bfe172e-c379-4f2f-8a30-9bb6bfa8f2ce"
   };
   /* NOTEBOOKLM-END */
 

@@ -43,5 +43,12 @@
       slider.addEventListener('input', function () { show(parseInt(slider.value, 10)); });
       slider.addEventListener('change', function () { show(parseInt(slider.value, 10)); });
       show(1);
+      var WT = [0, 1, 1, 1, 2];
+      document.getElementById('tlTool').wtStep = function (n) {
+        if (typeof n !== 'number') return;
+        n = Math.max(0, Math.min(WT.length - 1, n));
+        slider.value = String(WT[n]);
+        show(WT[n]);
+      };
     })();
     

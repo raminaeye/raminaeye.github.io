@@ -85,5 +85,12 @@
         });
       });
       show();
+      var WT = ['chain', 'single', 'chain', 'route', 'parallel', 'orch', 'eval', 'agent', 'agent', 'agent', 'agent', 'agent'];
+      document.getElementById('baTool').wtStep = function (n) {
+        if (typeof n !== 'number') return;
+        n = Math.max(0, Math.min(WT.length - 1, n));
+        current = WT[n];
+        show();
+      };
     })();
     

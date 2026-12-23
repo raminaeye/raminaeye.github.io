@@ -911,3 +911,11 @@ Loop feedback since 1db52b736, collect only, lane parked no build restart. No ne
 - Lesson for the skill: a placement report should name the deploy run, and when a verification command is interrupted the lane should recheck deploy state by commit before reporting, not leave the run number blank.
 - Lesson for the skill: keep the one entry rule mechanical, assert the previous last line occurs once, append after it, read the two line diff back, and never edit player logic during a link placement.
 - No other feedback, defects, or skill edits from this lane in this window.
+
+### Correction supplement, sample video study, collect only
+
+Correction arrived after 32d7785c0. This supplements the condensed sample line already pushed. Sample untouched, do nothing with the sample itself. Sample path is workspace/user/media_library/video/dd/dd1bb5f16296051de0b9ec075ba92e97df27e14d58a444b141fa05e548d93da5.mp4. Ramin said the sound effects and animation are much better than ours, study the door opening, the food coming out, and the shapes, even though Hapu is wrong. Learn how by comparing with our videos.
+Frame analysis lessons. Clean cel shapes with consistent room geography across door, couch, TV, robot vacuum, feeder, and bowls. Characters are solid volumes with readable silhouettes. Motion arcs carry greeting, petting, eating, begging, flop, paw reach, and sleep. Expressions are timed to the action. Camera stays stable with pushes instead of jumping. Lighting stays warm and consistent. Props stay correct, including feeder front, bowl, and the shape of kibble pouring. Eyelines face the object being acted on.
+Sound analysis lessons. Door latch and hinges, footsteps, kibble pour and rattle, bowl sounds, eating, purring, and ambient room tone are physical, sparse, and synced to visible cause. No generic whoosh, bang, or chirp. Music stays quiet under real sounds.
+Our failures to compare against. Static slideshow feel, morphing faces and scale, generic effects either buried or drowning the scene, and cluttered group shots.
+Skill lessons collect only. Add a reference sample study gate before generation, a shape and silhouette check per character, a prop to sound map recorded Foley style for every visible prop action, a stable camera rule, named expression beats, and a room lock so geography, props, and lighting do not drift between cuts.

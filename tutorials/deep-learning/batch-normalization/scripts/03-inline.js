@@ -15,20 +15,20 @@ siteWalk('bnWalk', { n: 5, eq: [[], [0], [1], [2], [3]], read: [
   for (var b = 0; b < NB; b++) { var row = []; for (var k = 0; k < 31; k++) row.push(S_IMG * gauss()); draws.push(row); }
   function bnOut(m, b) { var s = X_TEST, ss = X_TEST * X_TEST; for (var k = 0; k < m - 1; k++) { s += draws[b][k]; ss += draws[b][k] * draws[b][k]; }
     var mu = s / m, v = Math.max(ss / m - mu * mu, 0) + 0.5; return (X_TEST - mu) / Math.sqrt(v); }
-  function X(v) { return 200 + Math.max(-1.8, Math.min(1.8, v - 0.5)) * 100; }
+  function X(v) { return 320 + Math.max(-1.8, Math.min(1.8, v - 0.5)) * 160; }
   var gb = fig.querySelector('.nb2-b'), gg = fig.querySelector('.nb2-g'), gt = fig.querySelector('.nb2-tiles'), bd = [], gd = [];
   for (b = 0; b < NB; b++) {
-    var c = document.createElementNS(NS, 'circle'); c.setAttribute('r', '6'); c.setAttribute('cy', String(118 + (b * 7) % 24)); c.setAttribute('class', 'nb2-dot nb2-bn'); gb.appendChild(c); bd.push(c);
-    var d = document.createElementNS(NS, 'circle'); d.setAttribute('r', '6'); d.setAttribute('cy', String(198 + (b * 7) % 24)); d.setAttribute('cx', String(X(0.5))); d.setAttribute('class', 'nb2-dot nb2-gn'); gg.appendChild(d); gd.push(d);
+    var c = document.createElementNS(NS, 'circle'); c.setAttribute('r', '7'); c.setAttribute('cy', String(166 + (b * 11) % 36)); c.setAttribute('class', 'nb2-dot nb2-bn'); c.setAttribute('style', 'fill:var(--fig-blue);fill-opacity:.65;stroke:var(--fig-bg);stroke-width:1.5px'); gb.appendChild(c); bd.push(c);
+    var d = document.createElementNS(NS, 'circle'); d.setAttribute('r', '7'); d.setAttribute('cy', String(274 + (b * 11) % 36)); d.setAttribute('cx', String(X(0.5))); d.setAttribute('class', 'nb2-dot nb2-gn'); d.setAttribute('style', 'fill:var(--fig-teal);fill-opacity:.65;stroke:var(--fig-bg);stroke-width:1.5px'); gg.appendChild(d); gd.push(d);
   }
   function tiles(m) {
     while (gt.firstChild) gt.removeChild(gt.firstChild);
-    var w = Math.min(36, 372 / m - 3), h = 44;
+    var w = Math.min(56, 568 / m - 4), h = 56;
     for (var i = 0; i < m; i++) {
-      var r = document.createElementNS(NS, 'rect'); r.setAttribute('x', String(14 + i * (w + 3))); r.setAttribute('y', '22'); r.setAttribute('width', String(w)); r.setAttribute('height', String(h)); r.setAttribute('class', 'nb2-tile'); gt.appendChild(r);
-      var l = document.createElementNS(NS, 'rect'); l.setAttribute('x', String(14 + i * (w + 3))); l.setAttribute('y', '37'); l.setAttribute('width', String(w)); l.setAttribute('height', '12'); l.setAttribute('class', 'nb2-lit'); gt.appendChild(l);
+      var r = document.createElementNS(NS, 'rect'); r.setAttribute('x', String(36 + i * (w + 4))); r.setAttribute('y', '36'); r.setAttribute('width', String(w)); r.setAttribute('height', String(h)); r.setAttribute('rx', '4'); r.setAttribute('class', 'nb2-tile'); r.setAttribute('style', 'fill:var(--fig-panel);stroke:var(--fig-border);stroke-width:1.2px'); gt.appendChild(r);
+      var l = document.createElementNS(NS, 'rect'); l.setAttribute('x', String(36 + i * (w + 4))); l.setAttribute('y', '54'); l.setAttribute('width', String(w)); l.setAttribute('height', '16'); l.setAttribute('class', 'nb2-lit'); l.setAttribute('style', 'fill:var(--fig-amber-fill);stroke:var(--fig-amber);stroke-width:1.6px'); gt.appendChild(l);
     }
-    var t = document.createElementNS(NS, 'text'); t.setAttribute('x', '14'); t.setAttribute('y', '16'); t.setAttribute('font-size', '15'); t.setAttribute('class', 'mtd-sub');
+    var t = document.createElementNS(NS, 'text'); t.setAttribute('x', '36'); t.setAttribute('y', '24'); t.setAttribute('style', 'font-size:13.5px;font-weight:400;fill:var(--fig-muted)');
     t.textContent = 'the batch on one GPU: one channel lit in every image'; gt.appendChild(t);
   }
   var READ = { 32: 'Large batch: a steady mean, so BatchNorm\u2019s dots stay tight.',
@@ -51,8 +51,8 @@ siteWalk('bnWalk', { n: 5, eq: [[], [0], [1], [2], [3]], read: [
             'bnx30': [[0.211,191.9,394.1],[0.320,193.9,241.3],[0.640,199.9,200.3],[0.959,205.8,181.5],[1.279,211.8,169.7],[1.599,217.7,158.3],[1.919,223.7,150.3],[2.238,229.6,141.4],[2.558,235.5,136.7],[2.878,241.5,130.9],[3.198,247.4,126.1],[3.517,253.4,123.8],[3.837,259.3,121.6],[4.157,265.2,119.1],[4.477,271.2,116.2],[4.797,277.1,114.6],[5.116,283.1,113.6],[5.443,289.2,113.9],[5.763,295.1,113.2],[6.083,301.0,112.8],[6.403,307.0,112.8],[6.722,312.9,112.9]],
             'bnx5sig': [[0.363,194.8,394.1],[0.661,200.3,291.6],[0.981,206.2,244.6],[1.301,212.2,218.0],[1.621,218.1,200.3],[1.940,224.1,189.1],[2.260,230.0,179.8],[2.580,235.9,173.8],[2.900,241.9,169.5],[3.219,247.8,163.6],[3.539,253.8,160.6],[3.859,259.7,158.4],[4.186,265.8,157.2],[4.506,271.7,155.5],[4.826,277.7,155.5],[5.145,283.6,154.0],[5.465,289.6,156.2],[5.785,295.5,154.0],[6.105,301.4,154.7],[6.424,307.4,155.2],[6.744,313.3,154.8],[7.064,319.3,154.3],[7.384,325.2,155.0],[7.703,331.2,154.5]]
         };
-  var NAMES = { inception: ['Inception', '#2c3e50'], bnbase: ['BN-Baseline', '#d62728'], bnx5: ['BN-x5', '#1f77b4'], bnx30: ['BN-x30', '#1f77b4'], bnx5sig: ['BN-x5-Sigmoid', '#c012c0'] };
-  var PX0 = 44, PX1 = 388, PY0 = 176, PY1 = 16, MAXT = 31.0, svgNS = 'http://www.w3.org/2000/svg';
+  var NAMES = { inception: ['Inception', 'var(--fig-ink)'], bnbase: ['BN-Baseline', 'var(--fig-rose)'], bnx5: ['BN-x5', 'var(--fig-blue)'], bnx30: ['BN-x30', 'var(--fig-blue)'], bnx5sig: ['BN-x5-Sigmoid', 'var(--fig-violet)'] };
+  var PX0 = 72, PX1 = 604, PY0 = 292, PY1 = 36, MAXT = 31.0, svgNS = 'http://www.w3.org/2000/svg';
   function accOf(py) { return 0.40 + (394 - py) / 324 * 0.40; }
   var RATES = [
     { show: ['inception', 'bnbase'], xmax: MAXT, dead: '', note: 'At Inception\u2019s rate, BatchNorm hits Inception\u2019s best much sooner.' },
@@ -66,9 +66,9 @@ siteWalk('bnWalk', { n: 5, eq: [[], [0], [1], [2], [3]], read: [
     R.show.forEach(function (id, k) {
       var d = ''; CURVES[id].forEach(function (pt, i) { if (pt[0] <= R.xmax) d += (d ? ' L ' : 'M ') + sx(pt[0]).toFixed(1) + ' ' + sy(accOf(pt[2])).toFixed(1); });
       var p = document.createElementNS(svgNS, 'path'); p.setAttribute('d', d); p.setAttribute('style', 'fill:none;stroke:' + NAMES[id][1] + ';stroke-width:3'); g.appendChild(p);
-      var ky = 120 + 22 * k, sw = document.createElementNS(svgNS, 'line');
-      sw.setAttribute('x1', '226'); sw.setAttribute('x2', '248'); sw.setAttribute('y1', String(ky - 5)); sw.setAttribute('y2', String(ky - 5)); sw.setAttribute('style', 'stroke:' + NAMES[id][1] + ';stroke-width:3'); g.appendChild(sw);
-      var t = document.createElementNS(svgNS, 'text'); t.setAttribute('x', '254'); t.setAttribute('y', String(ky)); t.setAttribute('style', 'font-size:16px;fill:' + NAMES[id][1]); t.textContent = NAMES[id][0]; g.appendChild(t);
+      var ky = 196 + 32 * k, sw = document.createElementNS(svgNS, 'line');
+      sw.setAttribute('x1', '360'); sw.setAttribute('x2', '388'); sw.setAttribute('y1', String(ky - 5)); sw.setAttribute('y2', String(ky - 5)); sw.setAttribute('style', 'stroke:' + NAMES[id][1] + ';stroke-width:3'); g.appendChild(sw);
+      var t = document.createElementNS(svgNS, 'text'); t.setAttribute('x', '396'); t.setAttribute('y', String(ky)); t.setAttribute('style', 'font-size:13.5px;font-weight:400;fill:' + NAMES[id][1]); t.textContent = NAMES[id][0]; g.appendChild(t);
     });
     document.getElementById('bnsDeadText').textContent = R.dead;
     document.getElementById('bnsNote').textContent = R.note;

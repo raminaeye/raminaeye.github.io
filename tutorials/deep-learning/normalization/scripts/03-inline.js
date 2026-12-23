@@ -32,17 +32,18 @@ siteWalk('recipe-walk', { n: 4, read: ['① the slice\u2019s mean', '② its spr
     return out;
   }
   function col(v) {
-    var t = Math.max(-1, Math.min(1, v / 2.2)), a, b, f;
-    if (t < 0) { a = [255, 255, 255]; b = [33, 102, 172]; f = -t; } else { a = [255, 255, 255]; b = [179, 88, 6]; f = t; }
-    return 'rgb(' + Math.round(a[0] + (b[0] - a[0]) * f) + ',' + Math.round(a[1] + (b[1] - a[1]) * f) + ',' + Math.round(a[2] + (b[2] - a[2]) * f) + ')';
+    var t = Math.max(-1, Math.min(1, v / 2.2));
+    var accent = t < 0 ? 'var(--fig-blue)' : 'var(--fig-amber)';
+    var pct = Math.round(Math.abs(t) * 100);
+    return 'color-mix(in srgb, ' + accent + ' ' + pct + '%, var(--fig-panel))';
   }
   /* layout: 2 x 2 image panels; each panel: 6 channel rows of 9 cells */
-  var PW = 180, cw = 18, ch = 18, px0 = [14, 206], py0 = [24, 156];
+  var PW = 252, cw = 28, ch = 28, px0 = [44, 344], py0 = [52, 252];
   var gC = root.querySelector('.na2-cells'), gO = root.querySelector('.na2-out'), rects = [];
   function panelXY(i) { return [px0[i % 2], py0[Math.floor(i / 2)]]; }
   for (i = 0; i < NI; i++) {
     var xy = panelXY(i);
-    var t = document.createElementNS(NS, 'text'); t.setAttribute('x', xy[0] + 81); t.setAttribute('y', xy[1] - 6); t.setAttribute('text-anchor', 'middle'); t.setAttribute('class', 'na2-lab'); t.textContent = 'image ' + (i + 1); gC.appendChild(t);
+    var t = document.createElementNS(NS, 'text'); t.setAttribute('x', xy[0] + PW / 2); t.setAttribute('y', xy[1] - 14); t.setAttribute('dominant-baseline', 'central'); t.setAttribute('text-anchor', 'middle'); t.setAttribute('class', 'na2-lab'); t.textContent = 'image ' + (i + 1); gC.appendChild(t);
     rects.push([]);
     for (c = 0; c < NC; c++) { rects[i].push([]); for (p = 0; p < NP; p++) {
       var r = document.createElementNS(NS, 'rect'); r.setAttribute('x', xy[0] + p * cw); r.setAttribute('y', xy[1] + c * ch); r.setAttribute('width', cw - 1); r.setAttribute('height', ch - 1); r.setAttribute('class', 'na2-cell');

@@ -742,6 +742,9 @@
     'html[data-theme="dark"] .eqt.eqt-active{background:rgba(169,184,255,.22)!important;color:#FFFFFF!important;border-radius:4px}' +
     'html[data-theme="dark"] .t2-gauge .bar{background:#1E2633!important;border-color:#334054!important}' +
     'html[data-theme="dark"] .eq-line,html[data-theme="dark"] .katex,html[data-theme="dark"] .katex-display{color:#F2F4F7!important}' +
+    'html[data-theme="dark"] .eq-line,html[data-theme="dark"] .dc-quote,html[data-theme="dark"] .dc-quotes .dc-quote{background:#141922!important;color:#E6ECF4!important;border-color:#334054!important}' +
+    'html[data-theme="dark"] .dc-quote .dc-qhead{color:#FFFFFF!important}' +
+    'html[data-theme="dark"] .dc-quote .dc-loop{background:rgba(251,191,36,.28)!important;color:#FFE9B0!important}' +
     'html[data-theme="dark"] pre,html[data-theme="dark"] pre code{background:#0E131B!important;color:#E6ECF4!important;border-color:#2B3648!important;border-radius:12px!important}' +
     'html[data-theme="dark"] table,html[data-theme="dark"] .datatable{border-color:#334054!important}' +
     'html[data-theme="dark"] th,html[data-theme="dark"] .datatable th{background:#1B2230!important;color:#FFFFFF!important;border-color:#334054!important}' +

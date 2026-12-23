@@ -18,3 +18,5 @@ Equation dark mode defect, Ramin screenshot 2026-12-23 00:14 EST beam-search equ
 Equation dark mode defect, Ramin screenshot 2026-12-23 beam-search equation 2 white box pale symbols unreadable dark. Fix whole class, equations dark native readable both themes no white mat, rendered 390 reload check, skill guard.
 
 Same defect beam-search Figure 4 panels white with pale text unreadable dark, Ramin screenshot 2026-12-23. Figure panels, example boxes, highlights dark native readable both themes, whole class, rendered 390 reload.
+
+Ramin order fix unreadable dark text myself and Gemini fix skills. Root cause dark text on white equation and figure panels. Skill must require rendered dark check every panel equation figure at 390 reload, zero white boxes pale text.

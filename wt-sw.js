@@ -6,7 +6,7 @@
    own update: cache names change only when the stored format changes. */
 'use strict';
 
-var WT_SW_VERSION = 'wt-sw-10';
+var WT_SW_VERSION = 'wt-sw-11';
 var AUDIO_CACHE = 'wt-audio-v1';
 var STATIC_CACHE = 'wt-static-v8';
 var MUSIC_CACHE = 'wt-music-v1';

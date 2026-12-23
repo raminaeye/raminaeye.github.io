@@ -28,8 +28,9 @@ When upgrading an existing figure on a page with audio:
   <rect x="1" y="1" width="638" height="H-2" rx="14" fill="#fbfcfd" stroke="#e2e8f0" stroke-width="1.2"/>
   ```
 - **Inner plot / comparison panels:** `fill="#ffffff" stroke="#e2e8f0" rx="10"`, faint horizontal gridlines `stroke="#f1f5f9" stroke-dasharray="3 4"`.
-- **Phone SVG font math (`>= 11px` rendered at `390px`, `D12`):**
-  - Rendered size follows `rendered_px = svg_font_size * (rendered_svg_w / viewBox_w)`. Because `viewBox="0 0 640 H"` renders at `~358px` wide (`0.56x`) on a `390px` phone, author primary labels at **`font-size="18"`-`"20"`** in `640`-wide SVGs (or use `viewBox="0 0 420 H"` with **`font-size="13"`-`"15"`**) when targeting strict `>= 11px` phone legibility, and keep diagrams within `<= 7` boxes and `<= 10` non-numeric labels (`contracts/diagram-contract.md` Fail-to-Remedy Table).
+- **Normal Figure Typography (`DIAG-14` — NEVER bold, NEVER huge):**
+  - Keep every `<figure>` SVG `<text>` and `<tspan>` at **normal weight (`font-weight="400"`, never `600`/`700`/`bold`)** and **effective desktop size `12–13.5px`** (headings/takeaways `<= 14px`) after accounting for both `viewBox` ratio and any ancestor `<g transform="scale(...)">` (`effective_px = raw_font_size * ancestor_scale * (rendered_w / viewBox_w)`).
+  - Always set `max-width` on narrow `viewBox` SVGs (`viewBox_w < 480`) so they never blow up 2×–4× on desktop, and verify readable, zero-overlap rendering at `390px` phone width after reload.
   - Math symbols: `font-family="Georgia, 'Times New Roman', serif" font-style="italic"`
 
 ---

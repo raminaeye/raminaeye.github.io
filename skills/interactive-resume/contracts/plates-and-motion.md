@@ -52,12 +52,14 @@ Both `Skills` and `Tutorials` render live embedding-style k-means scatter plots 
 |---|---|
 | Convergence cycle | **`25-45s`** continuous cycle from lattice spread seed (minimizing path crossings) to gently drifting organic cluster centroids, short settled hold, then seamless re-seed |
 | **100% circle annotation** | **Mandatory on BOTH `Skills` and `Tutorials` plots:** labels accumulate progressively during convergence and **`100%` of circles in both plots MUST carry their visible text annotation at the settled state (`0` unannotated circles)** |
-| Continuity | Once shown in a cycle, a label tracks its own dot continuously and never blinks out; cross-cycle boundary preserves visible labels without snapping count to `0` |
+| **Fixed label side (`0` flips)** | **Settled owner requirement:** each label's side/quadrant relative to its circle (e.g., top-left, bottom-right) stays **fixed for the entire cycle** (`0` side flips during travel, convergence, selection, or restart; verified by rendered label-side census) |
+| **Converging circle colors** | **Settled owner requirement (BOTH plots):** on the start frame, every circle starts with a **very different distinct color**, smoothly transitioning into its **cluster color** as circles converge, settling `100%` cluster-colored (`prefers-reduced-motion` renders settled cluster colors immediately) |
+| Continuity | Once shown in a cycle, a label tracks its own dot continuously on its fixed side and never blinks out; cross-cycle boundary preserves visible labels without snapping count to `0` |
 | Resting label floor | **`0.55` minimum opacity** for non-spotlight labels (never hide crowded labels; resolve via repulsion/leader placement passing the 6-pair `0px` gate at live runtime width) |
 | Spotlight rotation | `1` slightly enlarged spotlight label per beat using a seeded shuffle + cross-cycle non-repeating history (never repeats until the full visible pool cycles) |
 | Selection & dim | Tap, hover, or keyboard activation dims unselected clusters to **`0.25` opacity** while keeping the selected cluster at `1.0` with a selection ring `>= 6px` wider than dot diameter |
-| Action semantics | First press selects (`Skills` highlights matching roles/plates; `Tutorials` highlights item/category); second press on a `Tutorials` circle opens its tutorial URL (hints name the noun explicitly: `"tap it again to open the tutorial"`) |
-| Reduced motion | Renders the settled **`100%`-annotated** frame immediately and locks the timer so observers or selection resets never clear annotations |
+| Action semantics & zero visible hints | First press selects (`Skills` highlights matching roles/plates; `Tutorials` highlights item/category); second press on a `Tutorials` circle opens its tutorial URL. **Zero visible instruction or hint lines on the page** — keep action hints strictly inside `aria-label` / `aria-live` |
+| Reduced motion | Renders the settled **`100%`-annotated, fully cluster-colored** frame immediately and locks the timer so observers or selection resets never clear annotations |
 
 ## Pinned-Scene Scroll Enhancement
 

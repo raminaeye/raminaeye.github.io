@@ -6,9 +6,9 @@ Single source of truth for clean, publication-grade, overlap-free diagrams and i
 
 - **DIAG-1 (One insight per figure):** Every figure teaches `1` concrete mechanism. Split multi-mechanism figures into two focused figures or a compact `2x2` / `2x3` subplot grid.
 - **DIAG-2 (Design tokens & contrast):** Use explicit hex tokens (`examples/figure-visual-craft.md`, never `fill="var(...)"` in SVG attributes): `#ffffff` canvas, `#fbfcfd` plate with `#e2e8f0` border (`rx="14"`), and `>= 4.5:1` composited text contrast across all states. Spotlight dims non-text shapes only (`opacity: 0.55`); SVG `<text>` stays at `opacity: 1` (`D12`).
-- **DIAG-3 (Phone SVG font math & zero overlap at `1280px` and `390px`):**
-  - Rendered phone font size follows: `rendered_px = svg_font_size * (rendered_svg_width / viewBox_width)`.
-  - On a `390px` phone (`~358px` content width = `0.56x` scale on `viewBox="0 0 640 H"`), author primary labels at **`font-size >= 18` user units** in `640`-wide SVGs (or use `viewBox="0 0 420 H"` with **`font-size >= 13`**) so rendered phone text meets `>= 11px` (`font-size >= 12` applies only when `rendered_px >= 11px`).
+- **DIAG-3 (Normal figure typography — NEVER bold, NEVER huge — `DIAG-14`):**
+  - **Figure text is NEVER huge and NEVER bold:** Author all `<figure>` SVG `<text>` and `<tspan>` elements at **normal weight (`font-weight="400"`, never `600`/`700`/`bold`)** and **effective desktop size `12–13.5px`** (headings/takeaways `<= 14px`), accounting for both `viewBox` scale and any ancestor `<g transform="scale(...)">` (`effective_desktop_px = raw_font_size * ancestor_scale * (rendered_desktop_w / viewBox_w) <= 14.0`).
+  - Never leave narrow `viewBox` SVGs (`viewBox_w < 480`) without an explicit `max-width` cap (prevents 2×–4× text blowups on desktop), and verify legible, zero-overlap rendering at both `1280px` and `390px` phone width after reload.
   - Keep `>= 20px` outer margin, `>= 12px` inner box padding, `text-anchor="middle"` + `dominant-baseline="central"`, white-haloed curve dots (`stroke="#ffffff" stroke-width="2.2"`), and `0` floating unattached boxes or overflowing labels.
 - **DIAG-4 (Semantic `<g id="...">` parts):** Wrap each conceptual unit (`box + label`, `bar + value`, `curve + callout`) inside `<g id="fig-<name>-<part>">` with non-zero bounding box at rest.
 - **DIAG-5 (`.fig-drop` notes):** Place walkthrough notes inside `.fig-drop` (`components/figure-svg.html`), minimized at rest. Narration markers follow SVG `<g id="...">` parts, never `.fig-drop` text.

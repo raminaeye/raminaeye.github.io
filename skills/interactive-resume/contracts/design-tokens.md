@@ -72,10 +72,10 @@ Assign each career era a distinct accent so consecutive roles never look like id
 - **Colourblind separation:** For `8-10px` plot circles, pairwise simulated Delta E must reach `>= 10` under both gamma-encoded sRGB and linear-space colour-vision simulations.
 - **Official logos:** Every employer and academic institution header carries its official mark. In dark mode, render multi-color logos on opaque light chips or use official reversed-white marks. For the University of Illinois Urbana-Champaign (UIUC), use the official unaltered Block I (`#FF5F07` orange and `#13294B` navy, or official reversed white on dark).
 
-## Ambient Background Gradient
+## Ambient Moving Background Gradient (Settled Owner Requirement)
 
-The page background carries a subtle, professional ambient color gradient with delicate geometric depth and light grain in both dark and light themes (never flat pitch black).
+The moving ambient background gradient is a **settled owner requirement**, never a defect for reviewers to calm or strip. Keep it at clearly visible strength with pointer parallax and hue travel over solid panels in both dark and light themes (never flat pitch black and never washed down to an invisible tint).
 
-1. **Time + scroll response:** The ambient background shifts gently over time (measurably different across two timestamps at `0` scroll) and responds smoothly to scroll progression.
-2. **Mid-page legibility gate:** Measure body text contrast over the rendered ambient background at mid-page on a `390px` phone, not just at top and bottom edges. Body copy contrast must remain `>= 15:1` everywhere.
+1. **Time + scroll + pointer response:** The ambient background shifts gently over time (measurably different across two timestamps at `0` scroll), travels through hue phases, and responds smoothly to pointer parallax and scroll progression.
+2. **Worst-pixel mid-page contrast gate (`>= 15:1`):** Measure worst-pixel body text contrast over the rendered moving ambient background across **every hue phase** in both dark and light themes (`>= 15:1` floor everywhere). Never weaken the gradient below visible strength when `>= 15:1` contrast already holds.
 3. **Reduced-motion and print:** Under `prefers-reduced-motion: reduce` and `@media print`, freeze the ambient layer into a calm static surface that never competes with text or consumes ink blocks.

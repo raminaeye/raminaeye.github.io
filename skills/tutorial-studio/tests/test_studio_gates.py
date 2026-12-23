@@ -195,6 +195,27 @@ class TestAuditPageGates(unittest.TestCase):
             errs_strict, _ = audit_page(tmp, "t-dense.html", strict_density=True)
             self.assertTrue(any(e.startswith("DIAG-13") for e in errs_strict), errs_strict)
 
+    def test_diag14_catches_bold_and_scaled_huge_svg_text(self):
+        from normalize_svg_text import normalize_svg_string
+
+        with tempfile.TemporaryDirectory() as tmp:
+            bad_svg = (
+                '<svg viewBox="0 0 640 240" style="max-width:640px;width:100%;height:auto">'
+                '<g transform="translate(20 20) scale(1.5)">'
+                '<text x="40" y="40" style="font-size:16.5px;font-weight:700">Huge Bold</text>'
+                '</g></svg>'
+            )
+            _make_page(tmp, "t-diag14", f'<figure id="f1">{bad_svg}<figcaption>Figure 1. Test.</figcaption></figure>')
+            errs_s, _ = audit_page(tmp, "t-diag14.html", strict_density=True)
+            self.assertTrue(any(e.startswith("DIAG-14") for e in errs_s), errs_s)
+
+            fixed_svg, bf, sf = normalize_svg_string(bad_svg)
+            self.assertGreater(bf, 0)
+            self.assertGreater(sf, 0)
+            _make_page(tmp, "t-diag14-ok", f'<figure id="f1">{fixed_svg}<figcaption>Figure 1. Test.</figcaption></figure>')
+            errs_ok, warns_ok = audit_page(tmp, "t-diag14-ok.html", strict_density=True)
+            self.assertFalse(any("DIAG-14" in m for m in errs_ok + warns_ok), errs_ok + warns_ok)
+
     def test_drop2_tail1_and_diag12_cross_svg_marker_and_gap(self):
         with tempfile.TemporaryDirectory() as tmp:
             long_text = " ".join(["word"] * 210)

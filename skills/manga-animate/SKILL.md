@@ -14,11 +14,11 @@ Deterministically animate manga pages into short MP4 clips. All motion uses crop
 - **Unusual panel layouts:** read `references/panel_fallback.md` whenever `--preview` shows borderless, overlapping, bleed, or splash-page panels.
 
 ## Workflow
-1. **Generate the annotated preview first:**
-   - Tour preview: `bin/manga_animate.py INPUT --preview /tmp/preview.png --mode tour`
-   - Dust preview on panel `N` (0-based reading order): `bin/manga_animate.py INPUT --preview /tmp/preview.png --mode dust --panel N`
+1. **Generate the annotated preview first (main disk scratch, never `/tmp`):**
+   - Tour preview: `bin/manga_animate.py INPUT --preview ~/.cache/manga-animate/preview.png --mode tour`
+   - Dust preview on panel `N` (0-based reading order): `bin/manga_animate.py INPUT --preview ~/.cache/manga-animate/preview.png --mode dust --panel N`
    - For colorized pages whose gutters are not white, pass `--panel-source BW_ORIGINAL` so panel splits come from clean black-and-white gutters.
-2. **Inspect `/tmp/preview.png` visually:**
+2. **Inspect `~/.cache/manga-animate/preview.png` visually:**
    - Confirm green panel boxes and reading-order indices (top to bottom, right to left within each row).
    - If panel boundaries or reading order are wrong, stop and follow `references/panel_fallback.md`.
 3. **Select dust sprites carefully (dust mode and `--tour-dust`):**

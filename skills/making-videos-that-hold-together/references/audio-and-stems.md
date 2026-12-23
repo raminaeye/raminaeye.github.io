@@ -26,15 +26,15 @@
   3. **Hard musical rejections:** Reject generic stock loops, cheap synth imitations of acoustic instruments, random motif-less notes, and flat single-intensity walls of sound.
 - **Concrete instrumentation (never bare genre labels):** Specify exact instruments and energy curves, and generate original scores (never copyrighted tracks). For high-intensity anime/action battle scenes, **electric guitar and driving bass** carry fight intensity alongside tradition-specific instruments (such as taiko drums, shamisen, shakuhachi, koto, and choir).
 
-## Scene Sound Map and Layered Foley Principles
+## Scene Sound Map and Physical-Cause Sound Realism
 
-- **Written Scene Sound Map before generating any SFX:** Complete the second-by-second Scene Sound Map (`references/templates-and-ffmpeg.md`) recording `timestamp`, `world`, `characters`, `objects`, `visible action`, `material struck/moved`, `chosen sound`, `layers`, `relative level`, and `rationale`.
-  - Any sound without a map row is **not generated**.
-  - Any visible action without a map row is a **deliberate silence**, named explicitly as silence.
-  - Omit and disclose any effect that cannot be synced with frame-accurate confidence rather than placing it late.
-- **Cinematic, layered, material-varied hits—never Atari:** Study reference sound-design principles only (such as anime fight dynamics: brief pre-impact dip/held breath, whoosh into `transient + body + tail` impact, charge-and-release on powered moves, and stark scale contrast between dry small room Foley and huge fantasy hits; never copy copyrighted audio).
-  - **Ban retro arcade/Atari beeps** and ban pasting one identical thud across a fight.
-  - **Vary impacts by target material, force, and angle:** Strikes on body, vine, wood, cardboard, cushion, fabric, floor, and wall must each carry distinct material timbre in the map and stem.
+- **Real physical-object sound realism (Hard Gate):** Every sound effect must be chosen strictly from **what is visibly happening on screen at that exact millisecond** — the specific **object, material, physical action, and camera distance** — and must sound like what that real physical object would actually make.
+  - **Ban generic whoosh/bang libraries pasted over action:** Never paste stock whooshes, generic thuds, or retro arcade/Atari beeps over movement.
+  - **Mandatory picture-locked listen check before delivery:** Watch the cut with audio and audit **effect by effect against the moving picture**, writing down the exact visible physical cause for every kept sound. Remove any sound that lacks a visible cause or does not sound like the real on-screen object.
+- **Written Scene Sound Map before generating any SFX:** Complete the second-by-second Scene Sound Map (`references/templates-and-ffmpeg.md`) recording `timestamp`, `world`, `characters`, `objects`, `visible action`, `material struck/moved`, `camera distance`, `chosen sound`, `layers`, `relative level`, and `rationale`.
+  - Any sound without a map row is **not generated**; any visible action without a map row is a **deliberate silence**.
+  - **Programmatic stem ducking:** Music generators do not reliably honor timed cut-to-silence instructions—always automate score ducking/cuts programmatically on the separate music stem in `ffmpeg` around story-critical cues.
+- **Layered, material-varied hits—never Atari:** Study reference sound-design principles only (brief pre-impact dip, `transient + body + tail` impact, charge-and-release on powered moves, dry small room Foley vs scaled fantasy hits; never copyrighted audio). Vary strikes across body, vine, wood, cardboard, cushion, fabric, floor, and wall by material, force, and distance.
 
 ## Eyes-Closed Test, Density Gate, and Measured Cue Margins
 

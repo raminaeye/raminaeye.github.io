@@ -32,7 +32,7 @@ Single source of truth for tutorial structure, formatting, equations, figures, a
 - **FMT-4:** Wrap inline variables/math in `<var>\(...\)</var>` (preserve subscripts; never flatten) and teaching/computed values in `<var class="num">...</var>` (structural ordinals like `Figure 2` or `two layers` stay plain text). After any notation cleanup, run a rendered symbol and punctuation sweep (catch flattened subscripts or doubled periods).
 - **FMT-5:** Keep one running example across the entire page; style recurring example entities consistently (e.g. `.tok-paris`, `.tok-the`, `.tok-london`) and match those exact colors in every diagram.
 - **FMT-6:** Never mention Udacity, personal repos, or "learning rate" in visible prose/UI (code identifier `lr` is fine). No coined nicknames.
-- **FMT-7 (Plain-English definition before first use):** Define every technical term (including foundational terms like `state` or `logit`) and every term inside a `<table>` in plain English **before or at first appearance**.
+- **FMT-7 (Plain-English definition before first use & card label spacing):** Define every technical term (including foundational terms like `state` or `logit`) and every term inside a `<table>` in plain English **before or at first appearance**. On card components where a short label sits beside a link title, place the label on its own line (`display: block`) or enforce an explicit gap, sweep every card of that shape, and verify rendered line separation at `390px` phone width after reload.
 
 ## Equation Cards (`EQ-*`)
 - **EQ-1:** Every `.eq-card` has a unique `id`.

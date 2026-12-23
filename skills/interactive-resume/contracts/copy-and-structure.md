@@ -74,6 +74,8 @@ Verify `0` substring matches across the entire shipped HTML (including collapsed
 | 13 | Banned fonts and low-contrast tokens (`Inter`, `Space Grotesk`, `#4A5768`, `#8A97A5`, `#999D9E`) | CSS & inline styles |
 | 14 | Reader-facing em-dashes (`—`), en-dash date ranges, or `Label:` colon bullet lead-ins | All visible text |
 | 15 | Weak openers (`worked on`, `responsible for`, `helped`, `supported`, `participated`, `utilized`, leading `rolled out`), filler (`various`, `multiple`, `successfully`, `effectively`, `results-driven`, `team player`, `detail-oriented`, `self-starter`, `the arc`, `the road here`, `the through-line`, `what it became`), and unmeasured `zero`/`no` loss claims | All prose & bullets |
+| 16 | Visible filler instruction or hint lines on the page (for example, `"select a circle so its roles light up"`, `"click/tap a circle to..."`, `"tap it again to open the tutorial"`); keep accessibility instructions strictly in `aria-label` / `aria-live` | Entire DOM & print |
+| 17 | Calming or stripping the moving ambient gradient, flipping k-means label sides mid-cycle, or starting k-means circles already in final cluster colors instead of distinct starting colors | Background & both k-means plots |
 
 ## Exact 3-Page Print Contract
 

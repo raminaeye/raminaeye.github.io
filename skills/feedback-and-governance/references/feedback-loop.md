@@ -62,8 +62,8 @@ A sent message is never proof that a rule landed. Transfer skill updates across 
 
 1. **Plan coverage first:** `main` lists every running or queued session whose work touches the changed rule and specifies what each session must do differently.
 2. **Send one transfer packet with full rule text:** Package the exact `skills/<skill>/<file>#<heading>` paths **and the verbatim text of every changed rule** into **one file-backed transfer packet** (never rule titles alone and never scattered ad-hoc notes).
-3. **Prove adoption `1`-by-`1`:** Before marking transfer complete, verify each affected session individually by requiring three proofs:
-   - Explicit receipt acknowledgement naming the packet file.
-   - A **first-hand routing probe** confirming the session opened the actual routed `skills/` files in `read_file` tool calls (reading a checkpoint summary never counts as reading the skill) and states the updated rule accurately.
-   - The session's **first rendered output** or artifact passing verification under the new rules.
+3. **Prove adoption `1`-by-`1` & 5-bullet plain-English reply cap:**
+   - Every session reply to `main` stays **`<= 5` bullets**, `1` short plain-English sentence per bullet (`0` em dashes, `0` `Label:` colon lead-ins); `main` sends long replies back once for reformatting and never forwards them to the user.
+   - Confirm explicit receipt naming only files the session read first-hand, a **first-hand reading proof** naming **`1` new rule and the exact `skills/` file it came from** (a summary never counts as reading), and **first rendered evidence** before claiming adoption.
+   - After any skill push on GitHub `main`, sync local VM skill copies from `main` immediately so stale local copies never override canonical repo skills.
 4. **Repeat-rule failure trigger:** If the user has to repeat a rule already written in a skill, adoption failed; re-run the transfer packet across all sessions immediately.

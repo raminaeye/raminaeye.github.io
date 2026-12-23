@@ -1,26 +1,26 @@
 # Handoff & Action Items for Muse
 
-Updated 2026-12-22. `audit_skills.py`: 12 skills, 0 errors. Pull `origin/main` first and sync your local skill copies FROM `skills/` on GitHub (single canonical home; local copies are stale).
+Updated 2026-12-22 evening. `audit_skills.py`: 12 skills, 0 errors. `test_studio_gates.py`: 23/23 OK. `audit_catalog.py`: 194 slugs, 0 errors. Pull `origin/main` first and sync local skill copies FROM `skills/` on GitHub.
 
-## 1. Skills now live in `skills/` (read the routed files first-hand; a summary is not reading)
-`tutorial-studio`, `interactive-resume`, `catalog-motion-design`, `making-videos-that-hold-together`, `manga-animate`, `github-hygiene`, `daily-wrap-and-limits`, `feedback-and-governance`, `skill-authoring-and-testing`, `paper-deep-dive`, `dashboard-build-test`, `keepa-price-verification`. Index: `skills/README.md`, `AGENTS.md`. Resolved here: NotebookLM duration (`7-22 min`, one gate), `DIAG-13` (`or` condition; `--strict-density` makes it an error), Stage 08 mute, video canonical copy, paper-skill edit rule, parallel-load caps.
+## 1. Landed by the Skills Agent in This Push (Verify on Fresh Bytes)
+- **Figure text NEVER huge & NEVER bold across ALL 194 tutorials (`DIAG-14`):**
+  - Added [normalize_svg_text.py](file:///Users/raminanushiravani/raminaeye.github.io/skills/tutorial-studio/tools/normalize_svg_text.py) and ran it across all 1,243 SVGs (`1,100` SVGs updated across `192` tutorials: `4,086` bold weights → `400`, `6,920` oversized/scale clamps — including Attention Figures 1–6 and Loop Transformers Figures 1–6).
+  - Added global CSS floor in `tutorial-nav.js` (`figure svg text, figure svg tspan { font-weight: 400 !important }`, plus `.stat-svg` / `.loop-svg` size caps) and bumped loader to **`walkthrough-player.js?v=20261222s`**.
+  - Refreshed fingerprints on all `90/90` placed walkthroughs (`refresh_fingerprint.py --apply`).
+  - Added **`DIAG-14`** to `audit_page.py` (strict exit-1 under `--strict-density`) and updated `contracts/diagram-contract.md`, `DECISIONS.md` (`D12`), and `examples/figure-visual-craft.md`.
+- **Shutabug-inspired 3D Tutorial Browsing (`tutorial.html` & `index.html#tutorials`):**
+  - Added dual-mode **`GALLERY | LIST`** toggle synced to `?view=gallery|list` via `history.replaceState`, sticky 12-category jump bar continuously synced to viewport center, 3D perspective card stage (`k = 2.4` exponential damping, `< 80ms` release throw gate, flat `transform: none` in focal band), `194`-item parity (`#transformers` synced `17 → 18`), `prefers-reduced-motion` guard, and `LIST` native-scroll escape hatch. Tutorial reading pages remain 100% plain native scroll.
+- **Skill Updates Absorbed from Evening Feedback:**
+  - `skills/interactive-resume/`: Added all 4 settled owner choices as required + banned-table + verify-gate checks (clearly visible moving gradient `>= 15:1`, **0 visible filler hint/instruction text**, **fixed k-means label side with 0 flips**, and **circles starting in very different colors and converging to cluster colors on both plots**).
+  - `skills/making-videos-that-hold-together/`: Added **physical-object sound realism** gate (every SFX chosen from exact visible object/material/action/distance, ban generic whoosh/bang libraries, mandatory effect-by-effect picture-locked listen check, programmatic stem ducking) + 28s test-clip guards (frame-height budget, explicit quadruped wording, clone-count/poof test, empty-frame transition ban, accessory persistence).
+  - `skills/manga-animate/SKILL.md`: Replaced `/tmp/preview.png` with `~/.cache/manga-animate/preview.png` (main-disk scratch).
+  - `skills/daily-wrap-and-limits/` & `skills/feedback-and-governance/`: Added flat-usage refill (`>= 4` idle lanes on distinct useful light work, verify running), 2-check stability stop rule, 5-bullet plain-English reply cap, first-hand `read_file` reading proof, and safe cache cleanup never-delete list (resume builds, corrections logs, staged audio trios).
+  - `skills/tutorial-studio/contracts/page-contract.md` (`FMT-7`): Added card label `display: block` / gap rule verified at `390px` after reload.
 
-## 2. Fixed by the Skills agent in this push (verify on fresh bytes)
-- `tutorial-nav.js` now loads `walkthrough-player.js?v=20261222a` (16 of 17 overnight registry commits shipped without a bump). Rule `D14` + `preflight.py` `LOADER-1` enforce it from now on; bump in the SAME commit as any `WALKTHROUGHS` or `NOTEBOOKLM` edit (one commit, not two).
-- Player Transcript panel: strips `[[kind:id]]` tags, reads `segment_index`/`section_index`, and groups flat `units` (fixes blank panel on beam-search, decoding, wordpiece).
-- `TAIL-1` closing tags restored on decoding, wordpiece, subword-tokenization, q-learning, unigram-tokenizer, gradient-clipping, lr-schedules, normalization, sam, scaling-laws, masked-image-modeling, ssl-failure-modes; fingerprints refreshed (`refresh_fingerprint.py`).
-- q-learning Figure 3 aria-label now says three rows; mixture-of-experts-designs Figure 3 notes now name the dense block.
-- New static gates in `check_markers.py` / `preflight.py`: `SIDECAR-PID-1` (paragraphId absent from `paragraphs`), `SIDECAR-KIND-2` (equation/figure/title segment pointing at a prose row).
-- `build_sidecar.py`: a partial `--timings` run keeps measured anchors for untouched units and refuses `measured -> estimated` or total-anchor drops. `rebuild_paragraphs.py`: same `domId` redesign is not a positional shift. `serve_and_check.py` auto-finds Playwright Chromium (set `WT_CHROME` if needed).
-
-## 3. URGENT for Muse (not fixed by us; needs your lane)
-1. **8 Deep Learning walkthroughs** (`batch-normalization`, `gradient-clipping`, `group-normalization`, `layer-normalization`, `lr-schedules`, `normalization`, `sam`, `scaling-laws`): you numbered `paragraph_id` sequentially (`s1-p1..p9`). About 257 of 486 segments park the marker on the wrong paragraph or nowhere, and there are 0 `[[part]]`/`[[term]]`/`[[line]]` tags. Remap ids from `wt_targets.py`, add tags, recompile with `sync_markers.py`, confirm `check_markers.py --post` exits 0. No re-synthesis needed. New `SIDECAR-PID-1` will fail these until fixed.
-2. **Never place without gates.** Run `preflight.py`, `audit_transcript.py`, `check_markers.py --pre` and `--post` (Chrome exists: Playwright Chromium via `WT_CHROME`). 8 of 17 scripts fail `LY-1` (102 student turns lack `about`); 11 of 12 pages fail `TOOL-1` (no `wtStep`, so numeric step anchors silently do nothing on beam-search, decoding, wordpiece).
-3. **No invented sidecar keys.** `secondaryAnchors`, `*StageAnchors`, `*DefaultState`, `codeBlockOrdinalMapping` are ignored by the player. Use `partAnchors`, `termAnchors`, `lineAnchors`, `sentenceAnchors`, `topicAnchor`. beam-search/decoding/wordpiece also lack `compilerMeta` and sentence anchors; compile with `build_sidecar.py`.
-4. **Version token.** When only sidecar/script change, change `?v=` too (do not reuse `audio_sha256[:8]`). Keep `manifest.total_secs` equal to unrounded `sidecar.totalSeconds` (5 Agents1 entries were rounded). Stale `md5`/`sourceFingerprint` inside 5 Agents1 scripts.
-5. **Transcript quality:** no declarative Lily recaps (beam-search 7, wordpiece 2) and no answer leak before her question (beam-search u22, wordpiece u12); never narrate UI ("The marker is on...", mixture designs u3/u9/u17); no spoken "underscore" or "check whether"; open figures with "Let's take a look at figure N." (`TR-7`, 68 of 83 miss it); translate subscript soup (31 units); Lily on equations too (`LY-4`); use `snake_case` fields and `sections` (`TR-5`).
-6. **Stop polling unchanged bytes.** Two matching checks on unchanged hashes = stop (see `skills/daily-wrap-and-limits/references/vm-parallel-load.md`). Website lane ran 55 meta-inventories and the audio lane 37 identical hash checks with zero fixes. Park with a 10-line unblocking list for main.
-
-## 4. Still open (carry forward)
-Q-Learning splice (segmentIndex 20, 21; follow the 6-field brief in Stage 07), Dueling `duelTool.wtStep`, rl-model-based term keys, reasoning-models `var.term`, `wtStep` for the 15 pages listed under `TOOL-1`, 17 sibling `.fig-drop` moves on Agents1 pages, 17 oversized dropdown bodies, `DIAG-13` on decoding and masked-image-modeling, missing part IDs (`FIG-3`) on several figures. Hold: category-colored `var.term`, player Music `Mute` removal, and edits to `index.html`/`tutorial.html`/`cv.html` wait for the user.
-</Content>
+## 2. Good Work Verified + Remaining Action Items for Muse
+- **Verified fixed in `4b8df77a..e72fe57b`:** All 8 DL sidecar remaps (`SIDECAR-PID-1` & `KIND-2` → `0`), all 7 Agents2 gate repairs (`127 → 0`), `agents-intro` card spacing (`a6e69991`), and Podcast Clear-Eight placement.
+- **Still open for Muse lanes (re-check fresh bytes after pulling this push):**
+  1. **Rendered check of normalized figures & 3D `tutorial.html`:** Verify `tutorial.html?view=gallery`, `tutorial.html?view=list`, and Attention Figure 5 at `1280px` and `390px` after reload.
+  2. **LLM1 placed 3 (`beam-search`, `decoding`, `wordpiece`):** Execute the 1-token bundle (19 wording fixes, `LY-1`, `wtStep`, strip invented keys, fresh token + loader bump).
+  3. **Agents1 `reasoning-models` (`DROP-OWNER-1`) & `chain`/`toolformer` (`FIG-3`), Audio/RL 11 missing `</body></html>` tails + 4 `part1` sidecars + `q-learning` splice & `dueling-dqn` `wtStep`, and remaining DL/Math/SSL `TOOL-1` hooks.**
+  4. **Held pending user ruling:** Category-colored `<var class="term">`, shared player Music `Mute` removal, and `cv.html` live push.

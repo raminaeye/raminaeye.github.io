@@ -17,9 +17,11 @@ Write in the project folder before generating any image or clip:
 3. **Stem & sound plan:** Define music per world/mood, exact cue points, separate stem files, and initial Scene Sound Map rows (`references/audio-and-stems.md`), plus verbatim user constraints.
 4. **Photo-measured character & scale lock:** When real people, pets, places, or products appear, extract locks directly from reference photos:
    - Face shape, eyes/eye color, nose, ears, markings, fur/hair, build (calibrate builds in exact roster terms: e.g., heavy vs. compact/stocky), allowed clothing/accessories, and banned items.
-   - **Measured scale chart at equal depth:** Measure shoulder height, head height, and body length against every other character and against furniture/props (e.g., head height vs. couch arm, paw size vs. bowl). Written relative adjectives alone fail.
+   - **Measured scale chart & frame-height budget:** Measure shoulder height, head height, and body length at equal depth against every other character and against furniture/props, and lock a **numeric frame-height percentage budget per character** for wide vs. action/close shots so close-ups never inflate a small character.
+   - **Quadruped & posture lock:** For four-legged characters, state explicit **quadruped stance wording** in every action prompt so generators never drift into brief biped human/ninja stances.
    - **Scale-protecting camera rules:** Default to wide and medium-wide shots. Ban foreground hero framing and low close angles that inflate one character; opponents and set pieces may be huge, while the hero never grows to meet them.
-   - **World-state & return-target lock:** List allowed states (normal vs. transformed) and the exact ordinary reality counterpart of every fantasy enemy, prop, and effect (e.g., fantasy snake returns to its ordinary household object, aura/effects vanish, clones collapse to `1` hero).
+   - **World-state, accessory & return-target lock:** List allowed states (normal vs. transformed), exact accessories (e.g., bow vs. collar, audited specifically in ending/resting poses so accessories never thin or morph), and the exact ordinary reality counterpart of every fantasy enemy, prop, and effect (`0` dual-world object leaks such as an ordinary object appearing beside its fantasy creature counterpart; clones collapse to `1` hero, and clone dashes pass a **clone-count & poof readability test** — a single blur streak is not multiple clones poofing).
+   - **Empty-frame ban at transitions:** Ban dead `~1s` empty prop/room frames at transition joints.
    - Generate and verify one **master keyframe / character sheet** showing the cast in the actual location against reference photos before generating any video.
 
 ## Geography, Prop Function, and Damage Ledger

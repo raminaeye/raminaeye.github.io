@@ -37,8 +37,9 @@ Check available memory (`MemAvailable` in `/proc/meminfo` or `vm_stat` / `free -
 
 ## Three-Task Session Queues and Hard Concurrency Caps
 
-- **3-task-deep queues:** Every worker session maintains a queue **`3` tasks deep** and rolls into its next queued task immediately on completion without waiting for a prompt.
-- **Two-check stability stop rule (zero make-work polling):** Once **two consecutive checks** on unchanged page, sidecar, or registry SHA/hashes match, **stop all stability, recount, and meta-inventory loops immediately**. Park the exhausted lane with a `<= 10`-line list of the exact unblocking facts owed by `main` instead of refilling queues with repeated byte-polling or meta-consolidations on unchanged files.
+- **3-task-deep queues & flat-usage refill rule:** Every worker session maintains a queue **`3` tasks deep** and rolls into its next queued task immediately on completion. If weekly token usage stays flat across `2` consecutive checks (or below pace for `1` hour) while under the token limit, `main` wakes **`>= 4` idle lanes** on **distinct useful light work** (closest to final first, `3`-deep queues) and **verifies each woken lane is actively running** (a sent message is not proof; retry once, then log its exact blocker; never invent empty work for gated lanes).
+- **Two-check stability stop rule (zero make-work polling):** Once **two consecutive checks** on unchanged page, sidecar, or registry SHA/hashes match, **stop all stability, recount, and meta-inventory loops immediately**. Park the exhausted lane with a `<= 5`-bullet plain-English blocker list for `main` instead of refilling queues with unchanged-byte polling.
+- **Safe cache cleanup never-delete list:** Automated VM cache cleanup (`3`-day schedule) must **never delete delivered resume builds, corrections logs, staged audio trios, or dirty patches** (archive whole trees first, and never leave expired date/token targets in schedule bodies).
 - **Zero duplicate coordinators:** Never spawn a second coordinator for an active or quiet lane. Recover a quiet coordinator from its saved on-disk checkpoint and output files.
 - **Session-level hard caps:**
   - **Audio / Podcast lane:** Run synthesis and backend loads `1` at a time; run transcript writers and text prep in batches of `2` to `3`.

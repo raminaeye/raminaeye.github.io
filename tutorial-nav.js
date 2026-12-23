@@ -421,7 +421,7 @@
      busts the cache; the registry is baked into the script. */
   try {
     var wts = document.createElement('script');
-    wts.src = href('walkthrough-player.js?v=20261222r');
+    wts.src = href('walkthrough-player.js?v=20261222s');
     wts.async = true;
     (document.head || document.documentElement).appendChild(wts);
   } catch (e) { /* nav keeps working */ }
@@ -445,6 +445,8 @@
         'var,.mvar{font-family:Georgia,"Times New Roman",serif;font-style:italic;font-weight:400;font-size:1em;color:#1d4e89;background:#edf3fa;padding:0 .18em;border-radius:3px}' +
         'var.term{font-family:inherit;font-style:normal;font-weight:400;color:#1d4e89;background:#edf3fa;padding:0 .18em;border-radius:3px;white-space:normal}' +
         'pre var,code var,.eq-line var{font:inherit;color:inherit;background:none;padding:0}' +
+        'figure svg text,figure svg tspan{font-weight:400 !important}' +
+        '.stat-svg .nhead,.stat-svg .ntitle,.stat-svg .nsub,.stat-svg .elabel,.stat-svg .bignum,.stat-svg .callnum,.loop-svg .ntitle,.loop-svg .nsub,.loop-svg .elabel{font-weight:400 !important;font-size:13px !important}' +
         'a.skip-link{position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden}' +
         'a.skip-link:focus{position:fixed;left:8px;top:8px;width:auto;height:auto;overflow:visible;z-index:10001;background:#0056b3;color:#fff;padding:.5rem .85rem;border-radius:6px;text-decoration:none;font-weight:600;outline:2px solid #fff;outline-offset:2px}';
       (document.head || document.documentElement).appendChild(stEl);

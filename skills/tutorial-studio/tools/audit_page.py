@@ -436,6 +436,55 @@ def audit_page(repo: str, html_name: str, strict_density: bool = False):
                 else:
                     warnings.append(msg)
 
+        # DIAG-14: Figure SVG text must never be bold (600/700/bold) or huge (>16px effective desktop px)
+        if svg.find_parent("figure"):
+            vb_parts = re.split(r"[\s,]+", (svg.get("viewBox") or "").strip())
+            vb_w = float(vb_parts[2]) if len(vb_parts) == 4 and re.match(r"^[0-9.]+$", vb_parts[2]) else 640.0
+            st_svg = svg.get("style") or ""
+            mw_m = re.search(r"max-width\s*:\s*([0-9.]+)\s*px", st_svg, re.I)
+            ren_w = min(640.0, float(mw_m.group(1))) if mw_m else (
+                min(640.0, float(re.match(r"([0-9.]+)", str(svg.get("width") or "")).group(1)))
+                if re.match(r"^[0-9.]+", str(svg.get("width") or ""))
+                else 640.0
+            )
+            base_sc = ren_w / max(1.0, vb_w)
+            bold_cnt = 0
+            huge_cnt = 0
+            for t in svg.find_all(["text", "tspan"]):
+                fw = (t.get("font-weight") or "").strip().lower()
+                st_t = t.get("style") or ""
+                fw_m = re.search(r"font-weight\s*:\s*([^;]+)", st_t, re.I)
+                if fw_m:
+                    fw = fw_m.group(1).strip().lower()
+                if fw in ("bold", "bolder", "600", "700", "800", "900"):
+                    bold_cnt += 1
+                fs_str = (t.get("font-size") or "").strip().rstrip("px")
+                fs_m = re.search(r"font-size\s*:\s*([0-9.]+)", st_t, re.I)
+                if fs_m:
+                    fs_str = fs_m.group(1)
+                if fs_str and re.match(r"^[0-9.]+$", fs_str):
+                    # Include any ancestor <g transform="scale(...)">
+                    g_sc = 1.0
+                    cur = t
+                    while cur and cur != svg:
+                        tr = cur.get("transform") or ""
+                        for sm in re.finditer(r"scale\(\s*([+-]?\d*\.?\d+)(?:\s*[,\s]\s*([+-]?\d*\.?\d+))?\s*\)", tr):
+                            sx = abs(float(sm.group(1)))
+                            sy = abs(float(sm.group(2))) if sm.group(2) else sx
+                            g_sc *= max(sx, sy)
+                        cur = cur.parent
+                    if float(fs_str) * base_sc * g_sc > 16.0:
+                        huge_cnt += 1
+            if bold_cnt or huge_cnt:
+                msg = (
+                    f"DIAG-14 {html_name}: figure '{svg_label}' has {bold_cnt} bold text(s) and "
+                    f"{huge_cnt} oversized (>16px effective) text(s); keep figure text normal weight (400) and <=14px effective."
+                )
+                if strict_density:
+                    errors.append(msg)
+                else:
+                    warnings.append(msg)
+
     # TAIL-1: Warn if built HTML is missing closing </body> or </html>
     if not re.search(r"</body\s*>", raw, re.I) or not re.search(r"</html\s*>", raw, re.I):
         warnings.append(f"TAIL-1 {html_name}: missing closing </body> or </html> tag.")

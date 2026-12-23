@@ -38,6 +38,7 @@ BANNED_COPY_PATTERNS = [
     (re.compile(r"\bBeautiful\s+Soup\b", re.I), "RES-2 withdrawn library name 'Beautiful Soup'"),
     (re.compile(r"\bECoG\b"), "RES-2 withdrawn term 'ECoG'"),
     (re.compile(r"\b\d+(?:st|nd|rd|th)\s+of\s+\d+\s+authors\b", re.I), "RES-2 banned author-position string"),
+    (re.compile(r"(?:select|click|tap)\s+a\s+circle\s+to\b|tap\s+it\s+again\s+to\s+open\s+the\s+tutorial", re.I), "RES-2 banned visible filler instruction/hint text (keep in aria-label only)"),
 ]
 
 

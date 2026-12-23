@@ -22,3 +22,13 @@ Same defect beam-search Figure 4 panels white with pale text unreadable dark, Ra
 Ramin order fix unreadable dark text myself and Gemini fix skills. Root cause dark text on white equation and figure panels. Skill must require rendered dark check every panel equation figure at 390 reload, zero white boxes pale text.
 
 Ramin 2026-12-23 fix everything dark unreadable, all sessions fix going forward, Gemini fix skills. Zero white panels, equations, figure mats, tool boxes, paper images redrawn dark, readable headings text both themes 390 reload rendered check every page.
+
+Project Atlas feedback for Gemini skills, Ramin order 2026-12-23.
+Music effects balance both ways, effects 18 dB under music garbage, effects over music no music, actual music leading effects accents, measure RMS per section cue peaks never counts.
+Leitmotifs per character blend, Snug comedic warm marimba soft strings not cartoonish.
+Chirp pings pure beeps banned, physical effect from visible object or silence, sweep track.
+Storyboard before video, one picture per scene numbered description individually, frame comments.
+Serious cinematic anime bright not gloomy gold black gray white, far inverted cone linear obstacles facing cone no cone behind obstacle scenes.
+Introductions pan names big, Atlas not first top four mixed Keystone Snug adjacent, Polaris feminine Apex sharp female Atlas Greek consistent no random armor.
+Continuity eliminated never reappear no duplicates identity sheet anchored.
+Exact arrival strategy order, trophy anatomic knee center internal distance, losers disappointed, audience names clear, podium order exact.

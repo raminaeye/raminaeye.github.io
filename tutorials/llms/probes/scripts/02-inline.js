@@ -63,20 +63,20 @@
   (function () {
     var i;
     for (i = 0; i < chipRects.length; i++) {
-      chipRects[i].dataset.origFill = chipRects[i].getAttribute('fill');
-      chipRects[i].dataset.origStroke = chipRects[i].getAttribute('stroke');
+      chipRects[i].dataset.origFill = chipRects[i].style.fill;
+      chipRects[i].dataset.origStroke = chipRects[i].style.stroke;
     }
-    for (i = 0; i < chipTypes.length; i++) chipTypes[i].dataset.origFill = chipTypes[i].getAttribute('fill');
+    for (i = 0; i < chipTypes.length; i++) chipTypes[i].dataset.origFill = chipTypes[i].style.fill;
     for (i = 0; i < chipVerdicts.length; i++) chipVerdicts[i].dataset.origText = chipVerdicts[i].textContent;
   })();
   function renderChips(tested) {
     var i;
     for (i = 0; i < chipRects.length; i++) {
-      chipRects[i].setAttribute('fill', tested ? chipRects[i].dataset.origFill : '#f1f3f5');
-      chipRects[i].setAttribute('stroke', tested ? chipRects[i].dataset.origStroke : '#ced4da');
+      chipRects[i].style.fill = tested ? chipRects[i].dataset.origFill : 'var(--fig-panel)';
+      chipRects[i].style.stroke = tested ? chipRects[i].dataset.origStroke : 'var(--fig-border)';
     }
     for (i = 0; i < chipTypes.length; i++)
-      chipTypes[i].setAttribute('fill', tested ? chipTypes[i].dataset.origFill : '#868e96');
+      chipTypes[i].style.fill = tested ? chipTypes[i].dataset.origFill : 'var(--fig-muted)';
     for (i = 0; i < chipVerdicts.length; i++)
       chipVerdicts[i].textContent = tested ? chipVerdicts[i].dataset.origText : '';
   }
@@ -104,14 +104,14 @@
     }
     var box = document.getElementById('ptReadBox'), rt = document.getElementById('ptReadText');
     if (step === 3) {
-      box.setAttribute('fill', '#e8f5e9');
-      box.setAttribute('stroke', '#27864a');
-      box.removeAttribute('stroke-dasharray');
+      box.style.fill = 'var(--fig-teal-fill)';
+      box.style.stroke = 'var(--fig-teal)';
+      box.style.strokeDasharray = 'none';
       rt.textContent = 'what the tapped block already knew';
     } else {
-      box.setAttribute('fill', '#e5e7eb');
-      box.setAttribute('stroke', '#9ca3af');
-      box.setAttribute('stroke-dasharray', '6 4');
+      box.style.fill = 'var(--fig-panel)';
+      box.style.stroke = 'var(--fig-border)';
+      box.style.strokeDasharray = '7 5';
       rt.textContent = '';
     }
   }

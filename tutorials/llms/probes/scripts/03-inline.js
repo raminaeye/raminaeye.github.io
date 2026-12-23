@@ -21,11 +21,11 @@
   function drawBlocks() {
     var g = $("probeABlocks"), ns = "http://www.w3.org/2000/svg", html = "";
     for (var i = 0; i < 12; i++) {
-      var y = 278 - i * 22, hot = (i === 7);
-      html += '<rect x="30" y="' + y + '" width="120" height="15" rx="4" class="blk' + (hot ? " hotblk" : "") + '" data-bi="' + i + '"/>';
-      if (hot) html += '<text x="90" y="' + (y + 12) + '" text-anchor="middle" font-size="16" font-weight="700" fill="#ffffff">tap here</text>';
-      if (i === 0) html += '<text x="158" y="' + (y + 12) + '" class="blklab">block 1</text>';
-      if (i === 11) html += '<text x="158" y="' + (y + 12) + '" class="blklab">block 12</text>';
+      var y = 422 - i * 32, hot = (i === 7);
+      html += '<rect x="60" y="' + y + '" width="168" height="24" rx="6" class="blk' + (hot ? " hotblk" : "") + '" data-bi="' + i + '"/>';
+      if (hot) html += '<text x="144" y="' + (y + 18) + '" text-anchor="middle" style="font-size:19px;font-weight:400;fill:var(--fig-blue)">tap here</text>';
+      if (i === 0) html += '<text x="240" y="' + (y + 18) + '" class="blklab">block 1</text>';
+      if (i === 11) html += '<text x="240" y="' + (y + 18) + '" class="blklab">block 12</text>';
     }
     g.innerHTML = html;
   }

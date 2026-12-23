@@ -70,7 +70,7 @@
       html += '<div class="strat"><div class="sname">' + STRATS[k][0] + "</div>" +
         '<div class="sbar"><div class="sfill" style="width:' + w.toFixed(1) + '%"></div><div class="stick" style="left:' + lp(0.5).toFixed(1) + '%"></div><div class="stick-lab" style="left:' + lp(0.5).toFixed(1) + '%">&#9662; flagging tick</div></div>' +
         '<div class="sscale"><span style="left:0">0.1</span><span style="left:' + lp(1).toFixed(1) + '%">1</span><span style="left:' + lp(10).toFixed(1) + '%">10</span></div>' +
-        '<div style="font-size:0.85em;color:#555">' + pPart + verdict + "</div></div>";
+        '<div style="font-size:0.85em;color:var(--fig-muted)">' + pPart + verdict + "</div></div>";
     }
     $("probeBPanels").innerHTML = html;
     if (window.siteMath) siteMath.typeset($("probeBPanels"));

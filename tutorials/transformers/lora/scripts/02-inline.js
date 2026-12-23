@@ -8,9 +8,9 @@
         "Before serving, the update is folded into W once and the plain layer serves. The folding listing is in section 4."
       ];
       var tally = [
-        'No trainable parameters yet',
-        'A now trainable',
-        'A and B now trainable',
+        'A, B, and the task head are the trainable parts',
+        'This stage uses trainable A',
+        'This stage uses trainable B',
         'The scaled side path joins the frozen path',
         'One plain layer serves; nothing extra to train'
       ];

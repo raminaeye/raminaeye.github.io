@@ -25,7 +25,7 @@
     for (var s2 = 0; s2 < ns; s2++) stream.push(el('rect', { x: 0, y: 0, width: Math.max(4, used / ns - 3), height: 6, rx: 1, style: 'fill:var(--fig-amber);opacity:0' }));
     el('rect', { x: x0 - 4, y: 172, width: W + 8, height: 30, rx: 6, style: 'fill:var(--fig-panel);stroke:var(--fig-ink);stroke-width:1.4px' });
     fill = el('rect', { x: x0 - 3, y: 173, width: 0, height: 28, rx: 5, style: 'fill:var(--fig-blue-fill)' });
-    el('text', { x: x0 + W / 2, y: 192, 'text-anchor': 'middle', style: 'font-size:14px;font-weight:400' }, 'compute');
+    el('text', { x: x0 + W / 2, y: 192, 'text-anchor': 'middle', style: 'font-size:14px;font-weight:400;fill:var(--fig-ink)' }, 'compute');
     el('text', { x: 4, y: 220, style: 'font-size:14px;fill:var(--fig-muted)' }, 'illustrative: the time to read the cache');
     /* 32 query-head rows with brackets */
     var ry = 244, rh = 6, gap = 2, per = H / g;

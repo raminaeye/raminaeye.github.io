@@ -8,10 +8,10 @@
         "The up-projected update is added to the frozen input."
       ];
       var tally = [
-        'No trainable parameters yet',
-        'Down-projection weights now trainable',
+        'The adapters, layer norms, and head are the trainable parts',
+        'This stage uses the trainable down projection',
         'ReLU adds no parameters',
-        'Up-projection weights now trainable',
+        'This stage uses the trainable up projection',
         'Both projections trainable; the layer norms and the head train too'
       ];
       var cur = 0;

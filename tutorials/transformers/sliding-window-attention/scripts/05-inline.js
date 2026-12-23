@@ -29,7 +29,8 @@
     el('text', { x: x0, y: yi + 32, style: 'font-size:14px;fill:var(--fig-muted)' }, 'dashed: one window');
     var span = 1 + k * (w - 1);
     var msg;
-    if (reachedStart) msg = 'Window ' + w + ', layers ' + k + ', exact span ' + span + ' tokens: reaches past the start of the text shown, so the stacked windows cover every input token drawn.';
+    if (w === 1) msg = 'Window 1, layers ' + k + ', exact span 1 token: each layer sees only itself, so stacking layers adds no reach.';
+    else if (reachedStart) msg = 'Window ' + w + ', layers ' + k + ', exact span ' + span + ' tokens: reaches past the start of the text shown, so the stacked windows cover every input token drawn.';
     else if (k === 1) msg = 'Window ' + w + ', layers ' + k + ', exact span ' + span + ' tokens: one layer reaches one window back. Add layers to step further.';
     else msg = 'Window ' + w + ', layers ' + k + ', exact span ' + span + ' tokens: reaches several windows back. Each lower window ends where the one above it starts, sharing that endpoint token.';
     Ws.setAttribute('aria-valuetext', 'window ' + w + ' tokens'); Ks.setAttribute('aria-valuetext', k + ' layers');

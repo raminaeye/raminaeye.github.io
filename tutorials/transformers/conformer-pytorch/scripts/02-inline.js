@@ -77,6 +77,7 @@
         audioBar.style.width = (100 * heard / NFR).toFixed(1) + '%';
         emitBar.style.width = (100 * em / NFR).toFixed(1) + '%';
         emitVal.textContent = em + ' / 12';
+        document.getElementById('streamAudioVal').textContent = heard + ' / 12';
         document.getElementById('streamStep').disabled = (t >= NFR - 1);
       }
       function stopPlay(hideMs) {

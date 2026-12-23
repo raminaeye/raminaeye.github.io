@@ -184,9 +184,9 @@
         var on = b.getAttribute('data-fr') === active;
         b.classList.toggle('active', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
       });
-      if (centre) out.innerHTML = 'at the centre every word gets an equal share, 20 percent each';
-      else if (T.length === 1) out.innerHTML = (active ? 'the ' + active + ' preset' : 'this query') + ' puts most on ' + strongWord(T[0]) + ', ' + p[T[0]] + ' percent';
-      else out.innerHTML = joinWords(T.map(strongWord)) + ' share most, ' + p[T[0]] + ' percent each';
+      if (centre) out.innerHTML = 'at the centre every word gets an equal share, 20 percent each, query length 0';
+      else if (T.length === 1) out.innerHTML = (active ? 'the ' + active + ' preset' : 'this query') + ' puts most on ' + strongWord(T[0]) + ', ' + p[T[0]] + ' percent, query length ' + len.toFixed(2);
+      else out.innerHTML = joinWords(T.map(strongWord)) + ' share most, ' + p[T[0]] + ' percent each, query length ' + len.toFixed(2);
       handle.setAttribute('aria-valuenow', String(Math.round(ang)));
       handle.setAttribute('aria-valuetext', (centre ? 'at the centre every word gets an equal share, 20 percent each' : readout(active, q)) +
         ', angle ' + Math.round(ang) + ' degrees, length ' + len.toFixed(2));

@@ -13,38 +13,40 @@
   var BL = 30, BW = 300, SMAX = 6, moved = false;
   function P(v){ return {x: O.x + v.x * S, y: O.y - v.y * S}; }
   function len(v){ return Math.sqrt(v.x * v.x + v.y * v.y); }
-  el('rect', {x: 10, y: 10, width: 340, height: 336, rx: 6, style: 'fill:#fbfcfd;stroke:#e1e4e8'});
-  el('line', {x1: 14, y1: O.y, x2: 346, y2: O.y, style: 'stroke:#bdc3c7;stroke-width:1.2px'});
-  el('line', {x1: O.x, y1: 14, x2: O.x, y2: 342, style: 'stroke:#bdc3c7;stroke-width:1.2px'});
-  var arc = el('path', {style: 'fill:none;stroke:#2c3e50;stroke-width:1.6px'});
-  var th = tx('\u03b8', {style: 'font-size:17px;font-style:italic;fill:#2c3e50', 'text-anchor': 'middle'});
-  function arrow(color){ return {l: el('line', {style: 'stroke:' + color + ';stroke-width:3.2px;stroke-linecap:round'}), h: el('polygon', {style: 'fill:' + color})}; }
-  function setArrow(a, tip){ var p = P(tip), dx = p.x - O.x, dy = p.y - O.y, L = Math.sqrt(dx * dx + dy * dy) || 1, ux = dx / L, uy = dy / L;
-    var bx = p.x - 12 * ux, by = p.y - 12 * uy;
-    a.l.setAttribute('x1', O.x); a.l.setAttribute('y1', O.y); a.l.setAttribute('x2', bx); a.l.setAttribute('y2', by);
-    a.h.setAttribute('points', p.x + ',' + p.y + ' ' + (bx - 6 * uy) + ',' + (by + 6 * ux) + ' ' + (bx + 6 * uy) + ',' + (by - 6 * ux)); }
-  var aq = arrow('#1f618d'), ak = arrow('#a04000');
+  el('rect', {x: 10, y: 10, width: 340, height: 336, rx: 6, style: 'fill:var(--fig-panel);stroke:var(--fig-border)'});
+  el('line', {x1: 14, y1: O.y, x2: 346, y2: O.y, style: 'stroke:var(--fig-border);stroke-width:1.2px'});
+  el('line', {x1: O.x, y1: 14, x2: O.x, y2: 342, style: 'stroke:var(--fig-border);stroke-width:1.2px'});
+  var arc = el('path', {style: 'fill:none;stroke:var(--fig-ink);stroke-width:1.6px'});
+  var th = tx('\u03b8', {style: 'font-size:11.9px;font-style:italic;fill:var(--fig-ink)', 'text-anchor': 'middle'});
+  var defs2 = el('defs', {});
+  function mkMarker(id, color){ var m = el('marker', {id: id, viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 11, markerHeight: 11, markerUnits: 'userSpaceOnUse', orient: 'auto-start-reverse'}, defs2);
+    el('path', {d: 'M 1 1.5 L 9 5 L 1 8.5 z', style: 'fill:' + color + ';stroke:none'}, m); }
+  mkMarker('f2-arr-blue', 'var(--fig-blue)'); mkMarker('f2-arr-amber', 'var(--fig-amber)');
+  function arrow(color, mid){ return {l: el('line', {style: 'stroke:' + color + ';stroke-width:3.2px;stroke-linecap:round', 'marker-end': 'url(#' + mid + ')'})}; }
+  function setArrow(a, tip){ var p = P(tip);
+    a.l.setAttribute('x1', O.x); a.l.setAttribute('y1', O.y); a.l.setAttribute('x2', p.x); a.l.setAttribute('y2', p.y); }
+  var aq = arrow('var(--fig-blue)', 'f2-arr-blue'), ak = arrow('var(--fig-amber)', 'f2-arr-amber');
   setArrow(aq, q); var pq = P(q);
-  var ql = tx('query q', {x: pq.x - 14, y: pq.y + 6, 'text-anchor': 'end', style: 'font-size:16px;font-weight:600;fill:#1f618d'});
-  var kl = tx('', {'text-anchor': 'middle', style: 'font-size:16px;font-weight:600;fill:#a04000;paint-order:stroke;stroke:#fbfcfd;stroke-width:4px'});
-  var sq = el('rect', {width: 18, height: 18, rx: 2, tabindex: 0, role: 'slider', 'aria-label': 'Stretch the key. Arrow keys change its length, Home and End jump to its ends', style: 'fill:#fff;stroke:#a04000;stroke-width:2.5px;pointer-events:none'});
-  var tip = el('circle', {r: 11, tabindex: 0, role: 'slider', 'aria-label': 'Turn the key. Arrow keys change its angle, Home and End jump to its ends', style: 'fill:#a04000;fill-opacity:.25;stroke:#a04000;stroke-width:2.5px;pointer-events:none'});
+  var ql = tx('query q', {x: pq.x - 14, y: pq.y + 6, 'text-anchor': 'end', style: 'font-size:11.9px;font-weight:400;fill:var(--fig-blue)'});
+  var kl = tx('', {'text-anchor': 'middle', style: 'font-size:11.9px;font-weight:400;fill:var(--fig-amber);paint-order:stroke;stroke:var(--fig-panel);stroke-width:4px'});
+  var sq = el('rect', {width: 18, height: 18, rx: 2, tabindex: 0, role: 'slider', 'aria-label': 'Stretch the key. Arrow keys change its length, Home and End jump to its ends', style: 'fill:var(--fig-panel);stroke:var(--fig-amber);stroke-width:2.5px;pointer-events:none'});
+  var tip = el('circle', {r: 11, tabindex: 0, role: 'slider', 'aria-label': 'Turn the key. Arrow keys change its angle, Home and End jump to its ends', style: 'fill:var(--fig-amber);fill-opacity:.25;stroke:var(--fig-amber);stroke-width:2.5px;pointer-events:none'});
   /* transparent touch targets, about 45 px across at 360 px; the grip's is drawn last so it is on top */
-  var tipHit = el('circle', {r: HIT, 'class': 'hitc', 'aria-hidden': 'true', style: 'fill:#a04000;fill-opacity:0;pointer-events:all;cursor:grab'});
-  var sqHit = el('circle', {r: HIT, 'class': 'hitc', 'aria-hidden': 'true', style: 'fill:#a04000;fill-opacity:0;pointer-events:all;cursor:grab'});
+  var tipHit = el('circle', {r: HIT, 'class': 'hitc', 'aria-hidden': 'true', style: 'fill:var(--fig-amber);fill-opacity:0;pointer-events:all;cursor:grab'});
+  var sqHit = el('circle', {r: HIT, 'class': 'hitc', 'aria-hidden': 'true', style: 'fill:var(--fig-amber);fill-opacity:0;pointer-events:all;cursor:grab'});
   /* a touch that starts on a handle never scrolls the page; anywhere else on the plot the page scrolls (pan-y) */
   [tipHit, sqHit].forEach(function(h){ h.addEventListener('touchstart', function(ev){ ev.preventDefault(); }, {passive: false}); });
   function bar(y, label, mk, lo, hi){
-    tx(lo, {x: BL, y: y + 40, 'text-anchor': 'middle', style: 'font-size:13px;fill:#5d6d7e'});
-    tx('0', {x: BL + BW / 2, y: y + 40, 'text-anchor': 'middle', style: 'font-size:13px;fill:#5d6d7e'});
-    tx(hi, {x: BL + BW, y: y + 40, 'text-anchor': 'middle', style: 'font-size:13px;fill:#5d6d7e'});
-    el('circle', {cx: 22, cy: y - 6, r: 11, style: 'fill:#2c3e50'});
-    tx(mk, {x: 22, y: y - 6, 'text-anchor': 'middle', 'dominant-baseline': 'central', style: 'font-size:16px;font-weight:700;fill:#fff'});
-    tx(label, {x: 39, y: y, style: 'font-size:16px;fill:#2c3e50'});
-    var val = tx('', {x: 350, y: y, 'text-anchor': 'end', style: 'font-size:16px;font-weight:600;fill:#2c3e50'});
-    el('rect', {x: BL, y: y + 8, width: BW, height: 16, rx: 3, style: 'fill:#eef1f4'});
-    var f = el('rect', {y: y + 8, height: 16, style: 'fill:#7d3c98'});
-    el('line', {x1: BL + BW / 2, y1: y + 4, x2: BL + BW / 2, y2: y + 28, style: 'stroke:#2c3e50;stroke-width:1.5px'});
+    tx(lo, {x: BL, y: y + 40, 'text-anchor': 'middle', style: 'font-size:11.9px;fill:var(--fig-muted)'});
+    tx('0', {x: BL + BW / 2, y: y + 40, 'text-anchor': 'middle', style: 'font-size:11.9px;fill:var(--fig-muted)'});
+    tx(hi, {x: BL + BW, y: y + 40, 'text-anchor': 'middle', style: 'font-size:11.9px;fill:var(--fig-muted)'});
+    el('circle', {cx: 22, cy: y - 6, r: 11, style: 'fill:var(--fig-ink)'});
+    tx(mk, {x: 22, y: y - 6, 'text-anchor': 'middle', 'dominant-baseline': 'central', style: 'font-size:11.9px;font-weight:400;fill:var(--fig-panel)'});
+    tx(label, {x: 39, y: y, style: 'font-size:11.9px;fill:var(--fig-ink)'});
+    var val = tx('', {x: 350, y: y, 'text-anchor': 'end', style: 'font-size:11.9px;font-weight:400;fill:var(--fig-ink)'});
+    el('rect', {x: BL, y: y + 8, width: BW, height: 16, rx: 3, style: 'fill:var(--fig-grid)'});
+    var f = el('rect', {y: y + 8, height: 16, style: 'fill:var(--fig-violet)'});
+    el('line', {x1: BL + BW / 2, y1: y + 4, x2: BL + BW / 2, y2: y + 28, style: 'stroke:var(--fig-ink);stroke-width:1.5px'});
     return {val: val, f: f};
   }
   var bS = bar(374, 'score q \u00b7 key', '1', '\u22126', '6'), bC = bar(440, 'cosine', '2', '\u22121', '1');
@@ -135,45 +137,47 @@
   /* starting matrices as columns: column 1 is (w11, w21), column 2 is (w12, w22) */
   var PRE = {gamma: [[2, 0], [0, 1]], rope: [[rc, rs], [-rs, rc]], lora: [[2, 1], [2, 1]]};
   var col = [PRE.gamma[0].slice(), PRE.gamma[1].slice()], moved = false;
-  var BLUE = '#1f618d', ORANGE = '#a04000', PURPLE = '#7d3c98', RED = '#c0392b';
+  var BLUE = 'var(--fig-blue)', ORANGE = 'var(--fig-amber)', PURPLE = 'var(--fig-violet)', RED = 'var(--fig-rose)';
   var defs = el('defs', {}); var cp = el('clipPath', {id: 'laMatClip'}, defs); el('rect', {x: 10, y: 10, width: 340, height: 320, rx: 6}, cp);
-  el('rect', {x: 10, y: 10, width: 340, height: 320, rx: 6, style: 'fill:#fbfcfd;stroke:#e1e4e8'});
+  el('rect', {x: 10, y: 10, width: 340, height: 320, rx: 6, style: 'fill:var(--fig-panel);stroke:var(--fig-border)'});
   var g = el('g', {'clip-path': 'url(#laMatClip)'});
   var base = el('g', {}, g), grid = el('g', {}, g), top = el('g', {}, g);
   for (var i = -5; i <= 5; i++) {
-    el('line', {x1: O.x + i * S, y1: 10, x2: O.x + i * S, y2: 330, style: 'stroke:#e5e8eb;stroke-width:1px'}, base);
-    el('line', {x1: 10, y1: O.y - i * S, x2: 350, y2: O.y - i * S, style: 'stroke:#e5e8eb;stroke-width:1px'}, base);
+    el('line', {x1: O.x + i * S, y1: 10, x2: O.x + i * S, y2: 330, style: 'stroke:var(--fig-grid);stroke-width:1px'}, base);
+    el('line', {x1: 10, y1: O.y - i * S, x2: 350, y2: O.y - i * S, style: 'stroke:var(--fig-grid);stroke-width:1px'}, base);
   }
-  el('polygon', {points: O.x + ',' + O.y + ' ' + (O.x + S) + ',' + O.y + ' ' + (O.x + S) + ',' + (O.y - S) + ' ' + O.x + ',' + (O.y - S), style: 'fill:none;stroke:#5d6d7e;stroke-width:1.4px;stroke-dasharray:4 4'}, base);
+  el('path', {d: 'M ' + O.x + ' ' + O.y + ' L ' + (O.x + S) + ' ' + O.y + ' L ' + (O.x + S) + ' ' + (O.y - S) + ' L ' + O.x + ' ' + (O.y - S) + ' Z', style: 'fill:none;stroke:var(--fig-muted);stroke-width:1.4px;stroke-dasharray:4 4'}, base);
   /* moved grid: enough lines of each family to reach every corner of the panel (half-diagonal R units from O), drawn long and clipped;
      near a flat matrix the lines crowd together (spacing of one family is S |det| / |b| svg units), so every stride-th line is drawn,
      stride a power of two so drawn lines stay at least GAP apart; the lines the next stride will drop fade out first, so density never jumps */
   var gl = [], R = Math.sqrt(170 * 170 + 170 * 170) / S + 0.2, GAP = 10.5;
-  function gline(j){ while (gl.length <= j) gl.push(el('line', {style: 'stroke:#a9cce3;stroke-width:1.2px'}, grid)); return gl[j]; }
-  var flatLine = el('line', {style: 'stroke:#a9cce3;stroke-width:2px'}, grid);
-  var sqP = el('polygon', {style: 'fill-opacity:.28;stroke-width:2px;stroke-linejoin:round'}, top);
+  function gline(j){ while (gl.length <= j) gl.push(el('line', {style: 'stroke:var(--fig-blue);stroke-width:1.2px;opacity:.32'}, grid)); return gl[j]; }
+  var flatLine = el('line', {style: 'stroke:var(--fig-blue);stroke-width:2px;opacity:.5'}, grid);
+  var sqP = el('path', {style: 'fill-opacity:.28;stroke-width:2px;stroke-linejoin:round'}, top);
   var dot = el('circle', {cx: O.x, cy: O.y, r: 4}, top);
-  var arc = el('path', {style: 'fill:none;stroke-width:1.8px'}, top), arcH = el('polygon', {}, top);
-  function arrow(color){ return {l: el('line', {style: 'stroke:' + color + ';stroke-width:3px;stroke-linecap:round'}, top), h: el('polygon', {style: 'fill:' + color}, top)}; }
+  var arc = el('path', {style: 'fill:none;stroke-width:1.8px'}, top);
+  function mkMarker5(id, color){ var m = el('marker', {id: id, viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 11, markerHeight: 11, markerUnits: 'userSpaceOnUse', orient: 'auto-start-reverse'}, defs);
+    el('path', {d: 'M 1 1.5 L 9 5 L 1 8.5 z', style: 'fill:' + color + ';stroke:none'}, m); }
+  mkMarker5('f5-arr-blue', BLUE); mkMarker5('f5-arr-amber', ORANGE);
+  mkMarker5('f5-arr-violet', PURPLE); mkMarker5('f5-arr-rose', RED);
+  function arrow(color, mid){ return {l: el('line', {style: 'stroke:' + color + ';stroke-width:3px;stroke-linecap:round', 'marker-end': 'url(#' + mid + ')'}, top)}; }
   function P(v){ return {x: O.x + v[0] * S, y: O.y - v[1] * S}; }
   function setArrow(a, v){ var p = P(v), dx = p.x - O.x, dy = p.y - O.y, L = Math.sqrt(dx * dx + dy * dy);
-    if (L < 14) { a.l.style.display = a.h.style.display = 'none'; return; }
-    a.l.style.display = a.h.style.display = '';
-    var ux = dx / L, uy = dy / L, bx = p.x - 11 * ux, by = p.y - 11 * uy;
-    a.l.setAttribute('x1', O.x); a.l.setAttribute('y1', O.y); a.l.setAttribute('x2', bx); a.l.setAttribute('y2', by);
-    a.h.setAttribute('points', p.x + ',' + p.y + ' ' + (bx - 5.5 * uy) + ',' + (by + 5.5 * ux) + ' ' + (bx + 5.5 * uy) + ',' + (by - 5.5 * ux)); }
-  var e1 = arrow(BLUE), e2 = arrow(ORANGE);
-  var lab = [el('text', {'text-anchor': 'middle', style: 'font-size:16px;font-weight:600;fill:' + BLUE + ';paint-order:stroke;stroke:#fbfcfd;stroke-width:4px;stroke-linejoin:round'}, top),
-             el('text', {'text-anchor': 'middle', style: 'font-size:16px;font-weight:600;fill:' + ORANGE + ';paint-order:stroke;stroke:#fbfcfd;stroke-width:4px;stroke-linejoin:round'}, top)];
+    if (L < 14) { a.l.style.display = 'none'; return; }
+    a.l.style.display = '';
+    a.l.setAttribute('x1', O.x); a.l.setAttribute('y1', O.y); a.l.setAttribute('x2', p.x); a.l.setAttribute('y2', p.y); }
+  var e1 = arrow(BLUE, 'f5-arr-blue'), e2 = arrow(ORANGE, 'f5-arr-amber');
+  var lab = [el('text', {'text-anchor': 'middle', style: 'font-size:11.9px;font-weight:400;fill:' + BLUE + ';paint-order:stroke;stroke:var(--fig-panel);stroke-width:4px;stroke-linejoin:round'}, top),
+             el('text', {'text-anchor': 'middle', style: 'font-size:11.9px;font-weight:400;fill:' + ORANGE + ';paint-order:stroke;stroke:var(--fig-panel);stroke-width:4px;stroke-linejoin:round'}, top)];
   /* tip rings (focusable, arrow keys move them) and, on top, transparent touch circles */
   var ring = [el('circle', {r: 9, tabindex: 0, role: 'slider', 'aria-label': 'Column 1 tip, w11 and w21. Arrow keys move it, Home and End jump it across to its ends', style: 'fill:' + BLUE + ';fill-opacity:.25;stroke:' + BLUE + ';stroke-width:2.5px;pointer-events:none'}),
               el('circle', {r: 9, tabindex: 0, role: 'slider', 'aria-label': 'Column 2 tip, w12 and w22. Arrow keys move it, Home and End jump it across to its ends', style: 'fill:' + ORANGE + ';fill-opacity:.25;stroke:' + ORANGE + ';stroke-width:2.5px;pointer-events:none'})];
-  var hit = [el('circle', {r: HIT, 'class': 'hitc', 'aria-hidden': 'true', style: 'fill:#000;fill-opacity:0;pointer-events:all;cursor:grab'}), el('circle', {r: HIT, 'class': 'hitc', 'aria-hidden': 'true', style: 'fill:#000;fill-opacity:0;pointer-events:all;cursor:grab'})];
+  var hit = [el('circle', {r: HIT, 'class': 'hitc', 'aria-hidden': 'true', style: 'fill:var(--fig-ink);fill-opacity:0;pointer-events:all;cursor:grab'}), el('circle', {r: HIT, 'class': 'hitc', 'aria-hidden': 'true', style: 'fill:var(--fig-ink);fill-opacity:0;pointer-events:all;cursor:grab'})];
   /* a touch that starts on a tip never scrolls the page; anywhere else on the plot the page scrolls (pan-y) */
   hit.forEach(function(h){ h.addEventListener('touchstart', function(ev){ ev.preventDefault(); }, {passive: false}); });
   /* band under the plot: the area on the left, the state on the right */
-  var areaT = el('text', {x: 20, y: 360, 'text-anchor': 'start', style: 'font-size:16px;font-weight:700'});
-  var stateT = el('text', {x: 340, y: 360, 'text-anchor': 'end', style: 'font-size:16px;font-weight:700'});
+  var areaT = el('text', {x: 20, y: 360, 'text-anchor': 'start', style: 'font-size:11.9px;font-weight:400'});
+  var stateT = el('text', {x: 340, y: 360, 'text-anchor': 'end', style: 'font-size:11.9px;font-weight:400'});
   function segHits(b, x1, y1, x2, y2, pad){ for (var i = 0; i <= 48; i++) { var x = x1 + (x2 - x1) * i / 48, y = y1 + (y2 - y1) * i / 48;
       if (x > b.x - pad && x < b.x + b.width + pad && y > b.y - pad && y < b.y + b.height + pad) return true; } return false; }
   function boxHits(a, b, pad){ return a.x < b.x + b.width + pad && b.x < a.x + a.width + pad && a.y < b.y + b.height + pad && b.y < a.y + a.height + pad; }
@@ -251,19 +255,18 @@
     }
     var flip = !flat && det < 0, cc = flip ? RED : PURPLE;
     cellPts = q.map(P);
-    sqP.setAttribute('points', cellPts.map(function(p){ return p.x + ',' + p.y; }).join(' '));
+    sqP.setAttribute('d', 'M ' + cellPts.map(function(p){ return p.x + ' ' + p.y; }).join(' L ') + ' Z');
     sqP.style.fill = cc; sqP.style.stroke = cc;
     dot.style.display = flat && lc1 < 1e-9 && lc2 < 1e-9 ? '' : 'none'; dot.style.fill = PURPLE;
     /* the turn from column 1 to column 2, counterclockwise when det > 0 and clockwise when det < 0 */
     var a1 = Math.atan2(c1[1], c1[0]), a2 = Math.atan2(c2[1], c2[0]), delta = flat ? 0 : Math.acos(Math.max(-1, Math.min(1, (c1[0] * c2[0] + c1[1] * c2[1]) / (lc1 * lc2))));
     var showArc = !flat && lc1 >= 0.75 && lc2 >= 0.75 && delta > 12 * Math.PI / 180, arcBox = null;
-    arc.style.display = arcH.style.display = showArc ? '' : 'none';
+    arc.style.display = showArc ? '' : 'none';
     if (showArc) {
       var r = 24, sg = det > 0 ? 1 : -1, ae = a1 + sg * (delta - 8 / r), x0 = O.x + r * Math.cos(a1), y0 = O.y - r * Math.sin(a1), x1 = O.x + r * Math.cos(ae), y1 = O.y - r * Math.sin(ae);
       arc.setAttribute('d', 'M ' + x0 + ' ' + y0 + ' A ' + r + ' ' + r + ' 0 0 ' + (sg > 0 ? 0 : 1) + ' ' + x1 + ' ' + y1);
-      var at = a1 + sg * delta, tx = O.x + r * Math.cos(at), ty = O.y - r * Math.sin(at), vx = -sg * Math.sin(ae), vy = -sg * Math.cos(ae);
-      arcH.setAttribute('points', tx + ',' + ty + ' ' + (x1 - 4.5 * vy) + ',' + (y1 + 4.5 * vx) + ' ' + (x1 + 4.5 * vy) + ',' + (y1 - 4.5 * vx));
-      arc.style.stroke = cc; arcH.style.fill = cc; arcBox = {x: O.x - r - 4, y: O.y - r - 4, width: 2 * r + 8, height: 2 * r + 8};
+      arc.setAttribute('marker-end', 'url(#' + (flip ? 'f5-arr-rose' : 'f5-arr-violet') + ')');
+      arc.style.stroke = cc; arcBox = {x: O.x - r - 4, y: O.y - r - 4, width: 2 * r + 8, height: 2 * r + 8};
     }
     setArrow(e1, c1); setArrow(e2, c2);
     var tips = [P(c1), P(c2)], both = Math.abs(c1[0] - c2[0]) + Math.abs(c1[1] - c2[1]) < 1e-9;
@@ -279,7 +282,7 @@
     ring[0].setAttribute('aria-valuetext', 'column 1 at x ' + trim(c1[0], 2) + ', y ' + trim(c1[1], 2) + ', x from minus 4 to 4, y from minus 3.5 to 4');
     ring[1].setAttribute('aria-valuemin', '-4.04'); ring[1].setAttribute('aria-valuemax', '4.04'); ring[1].setAttribute('aria-valuenow', (c2[0] + c2[1] / 100).toFixed(4));
     ring[1].setAttribute('aria-valuetext', 'column 2 at x ' + trim(c2[0], 2) + ', y ' + trim(c2[1], 2) + ', x from minus 4 to 4, y from minus 3.5 to 4');
-    stateT.textContent = flat ? 'no inverse' : (flip ? 'mirrored' : ''); stateT.style.fill = flip ? RED : '#2c3e50';
+    stateT.textContent = flat ? 'no inverse' : (flip ? 'mirrored' : ''); stateT.style.fill = flip ? RED : 'var(--fig-ink)';
     var isP = function(k){ return same(col, PRE[k]); }, msg;
     if (flat && lc1 < 1e-9 && lc2 < 1e-9) msg = 'The plane lands on one point, so no inverse can undo it.';
     else if (flat && isP('lora')) msg = 'The update alone flattens the plane onto a line, so it has no inverse.';

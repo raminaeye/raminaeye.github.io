@@ -20,15 +20,15 @@
          var rr = (k % 2 === 0) ? r : r * 0.45;
          pts.push((cx + rr * Math.cos(a)).toFixed(1) + ',' + (cy + rr * Math.sin(a)).toFixed(1));
        }
-       return pts.join(' ');
+       return 'M ' + pts.join(' L ') + ' z';
      }
      function bars(vals, y0, color) {
        var h = '';
        for (var i = 0; i < vals.length; i++) {
          h += '<rect x="150" y="' + (y0 + i * 24) + '" width="' + Math.round(vals[i] * 140) +
-              '" height="16" rx="3" fill="' + color + '"/>' +
+              '" height="16" rx="3" style="fill:' + color + '"/>' +
               '<text x="' + (156 + Math.round(vals[i] * 140)) + '" y="' + (y0 + i * 24 + 13) +
-              '" font-size="15" fill="#2c3e50">' + vals[i].toFixed(1) + '</text>';
+              '" style="font-size:13.4px;font-weight:400;fill:var(--fig-ink)">' + vals[i].toFixed(1) + '</text>';
        }
        return h;
      }
@@ -39,41 +39,41 @@
        for (var k = 0; k < U.length; k++) {
          var w = U[k] * Q[k] * 68;
          h += '<rect x="' + x.toFixed(1) + '" y="284" width="' + Math.max(1, w - 1.5).toFixed(1) +
-              '" height="22" fill="' + (k % 2 ? '#8e44ad' : '#2471a3') + '"/>';
+              '" height="22" style="fill:' + (k % 2 ? 'var(--fig-violet)' : 'var(--fig-blue)') + '"/>';
          x += w;
        }
        return h;
      }
      function zoneC(s) {
-       var h = '<rect x="132" y="284" width="204" height="22" rx="4" fill="#eef1f4"/>' +
-               (s < 2 ? '' : '<text x="132" y="322" font-size="16" fill="#5d6d7e">0 stars</text>' +
-               '<text x="336" y="322" font-size="16" fill="#5d6d7e" text-anchor="end">3</text>') +
-               '<polygon points="' + starPts(302, 250, 9) + '" fill="#f1c40f" stroke="#b7950b" stroke-width="1.5"/>' +
-               '<text x="302" y="270" font-size="16" fill="#5d6d7e" text-anchor="middle">actual</text>';
+       var h = '<rect x="132" y="284" width="204" height="22" rx="4" style="fill:var(--fig-grid)"/>' +
+               (s < 2 ? '' : '<text x="132" y="322" style="font-size:13.4px;font-weight:400;fill:var(--fig-muted)">0 stars</text>' +
+               '<text x="336" y="322" style="font-size:13.4px;font-weight:400;fill:var(--fig-muted)" text-anchor="end">3</text>') +
+               '<path d="' + starPts(302, 250, 9) + '" style="fill:var(--fig-amber);stroke:var(--fig-amber);stroke-width:1.5px"/>' +
+               '<text x="302" y="270" style="font-size:13.4px;font-weight:400;fill:var(--fig-muted)" text-anchor="middle">actual</text>';
        if (s < 2) {
          /* finished prediction previewed at rest, faded, so the result is
             visible before stepping; steps 3 and 4 build it for real */
-         h += '<rect x="132" y="284" width="95" height="22" fill="#2c3e50" fill-opacity="0.35"/>' +
-              '<rect x="227" y="284" width="75" height="22" fill="#27ae60" fill-opacity="0.35"/>' +
-              '<text x="12" y="300" font-size="16" fill="#2c3e50">predicted 2.50</text>' +
-              '<text x="132" y="322" font-size="16" fill="#5d6d7e">finished prediction, preview</text>';
+         h += '<rect x="132" y="284" width="95" height="22" style="fill:var(--fig-ink);fill-opacity:0.35"/>' +
+              '<rect x="227" y="284" width="75" height="22" style="fill:var(--fig-teal);fill-opacity:0.35"/>' +
+              '<text x="12" y="300" style="font-size:13.4px;font-weight:400;fill:var(--fig-ink)">predicted 2.50</text>' +
+              '<text x="132" y="322" style="font-size:13.4px;font-weight:400;fill:var(--fig-muted)">finished prediction, preview</text>';
        }
        if (s === 2) {
-         h += '<rect x="132" y="284" width="95" height="22" rx="4" fill="#2c3e50" data-eqk="dot" style="color:#2c3e50"/>' +
-              '<text x="12" y="300" font-size="16" fill="#2c3e50">affinity 1.40</text>' + prodSegs();
+         h += '<rect x="132" y="284" width="95" height="22" rx="4" data-eqk="dot" style="fill:var(--fig-ink);color:var(--fig-ink)"/>' +
+              '<text x="12" y="300" style="font-size:13.4px;font-weight:400;fill:var(--fig-ink)">affinity 1.40</text>' + prodSegs();
        }
        if (s === 3) {
-         h += '<rect x="132" y="284" width="95" height="22" fill="#2c3e50" data-eqk="rhat" style="color:#2c3e50"/>' +
-              '<rect x="227" y="284" width="75" height="22" fill="#27ae60" data-eqk="bi" style="color:#27ae60"/>' +
-              '<rect x="302" y="284" width="3.4" height="22" fill="#e74c3c" fill-opacity="0.35" stroke="#e74c3c" stroke-width="1.5" data-eqk="bu" style="color:#e74c3c"/>' +
-              '<rect x="300.5" y="280" width="3" height="30" fill="#e74c3c" data-eqk="bu" style="color:#e74c3c"/>' +
-              '<text x="12" y="300" font-size="16" fill="#2c3e50">predicted 2.50</text>' +
-              '<rect x="12" y="234" width="12" height="12" fill="#2c3e50"/>' +
-              '<text x="28" y="246" font-size="16" fill="#2c3e50">affinity 1.40</text>' +
-              '<rect x="142" y="234" width="12" height="12" fill="#27ae60"/>' +
-              '<text x="158" y="246" font-size="16" fill="#2c3e50">+ item bias 1.15</text>' +
-              '<rect x="12" y="256" width="12" height="12" fill="#e74c3c"/>' +
-              '<text x="28" y="268" font-size="16" fill="#2c3e50">user bias -0.05 (red cut)</text>';
+         h += '<rect x="132" y="284" width="95" height="22" data-eqk="rhat" style="fill:var(--fig-ink);color:var(--fig-ink)"/>' +
+              '<rect x="227" y="284" width="75" height="22" data-eqk="bi" style="fill:var(--fig-teal);color:var(--fig-teal)"/>' +
+              '<rect x="302" y="284" width="3.4" height="22" data-eqk="bu" style="fill:var(--fig-rose);fill-opacity:0.35;stroke:var(--fig-rose);stroke-width:1.5px;color:var(--fig-rose)"/>' +
+              '<rect x="300.5" y="280" width="3" height="30" data-eqk="bu" style="fill:var(--fig-rose);color:var(--fig-rose)"/>' +
+              '<text x="12" y="300" style="font-size:13.4px;font-weight:400;fill:var(--fig-ink)">predicted 2.50</text>' +
+              '<rect x="12" y="234" width="12" height="12" style="fill:var(--fig-ink)"/>' +
+              '<text x="28" y="246" style="font-size:13.4px;font-weight:400;fill:var(--fig-ink)">affinity 1.40</text>' +
+              '<rect x="142" y="234" width="12" height="12" style="fill:var(--fig-teal)"/>' +
+              '<text x="158" y="246" style="font-size:13.4px;font-weight:400;fill:var(--fig-ink)">+ item bias 1.15</text>' +
+              '<rect x="12" y="256" width="12" height="12" style="fill:var(--fig-rose)"/>' +
+              '<text x="28" y="268" style="font-size:13.4px;font-weight:400;fill:var(--fig-ink)">user bias -0.05 (red cut)</text>';
        }
        return h;
      }
@@ -125,25 +125,25 @@
      function render(s) {
        var h = '';
        var dimA = '';
-       h += '<g data-eqk="pu" style="color:#2471a3"' + dimA + '>' +
-            '<text x="12" y="26" font-size="16" font-weight="bold" fill="#2c3e50">the user</text>' +
-            '<text x="12" y="46" font-size="16" fill="#5d6d7e">user vector</text>' +
-            bars(U, 12, '#2471a3') + '</g>';
+       h += '<g data-eqk="pu" style="color:var(--fig-blue)"' + dimA + '>' +
+            '<text x="12" y="26" style="font-size:13.4px;font-weight:400;fill:var(--fig-ink)">the user</text>' +
+            '<text x="12" y="46" style="font-size:13.4px;font-weight:400;fill:var(--fig-muted)">user vector</text>' +
+            bars(U, 12, 'var(--fig-blue)') + '</g>';
        var dimB = '';
-       h += '<g data-eqk="qi" style="color:#8e44ad"' + dimB + '>' +
-            '<text x="12" y="126" font-size="16" font-weight="bold" fill="#2c3e50">Toy Story</text>' +
-            '<text x="12" y="146" font-size="16" fill="#5d6d7e">movie vector</text>' +
-            bars(Q, 112, '#8e44ad') + '</g>';
-       if (s === 0) h += '<rect x="144" y="6" width="172" height="100" fill="none" stroke="#2c3e50" stroke-width="2" rx="6"/>';
-       if (s === 1) h += '<rect x="144" y="106" width="172" height="100" fill="none" stroke="#2c3e50" stroke-width="2" rx="6"/>';
+       h += '<g data-eqk="qi" style="color:var(--fig-violet)"' + dimB + '>' +
+            '<text x="12" y="126" style="font-size:13.4px;font-weight:400;fill:var(--fig-ink)">Toy Story</text>' +
+            '<text x="12" y="146" style="font-size:13.4px;font-weight:400;fill:var(--fig-muted)">movie vector</text>' +
+            bars(Q, 112, 'var(--fig-violet)') + '</g>';
+       if (s === 0) h += '<rect x="144" y="6" width="172" height="100" style="fill:none;stroke:var(--fig-ink);stroke-width:2px" rx="6"/>';
+       if (s === 1) h += '<rect x="144" y="106" width="172" height="100" style="fill:none;stroke:var(--fig-ink);stroke-width:2px" rx="6"/>';
        if (s === 2) {
-         h += '<rect x="144" y="6" width="172" height="100" fill="none" stroke="#5d6d7e" stroke-width="1.5" rx="6"/>' +
-              '<rect x="144" y="106" width="172" height="100" fill="none" stroke="#5d6d7e" stroke-width="1.5" rx="6"/>' +
-              '<text x="12" y="234" font-size="16" fill="#2c3e50">each matching pair multiplied,</text>' +
-              '<text x="12" y="254" font-size="16" fill="#2c3e50">then laid end to end into one bar</text>';
+         h += '<rect x="144" y="6" width="172" height="100" style="fill:none;stroke:var(--fig-muted);stroke-width:1.5px" rx="6"/>' +
+              '<rect x="144" y="106" width="172" height="100" style="fill:none;stroke:var(--fig-muted);stroke-width:1.5px" rx="6"/>' +
+              '<text x="12" y="234" style="font-size:13.4px;font-weight:400;fill:var(--fig-ink)">each matching pair multiplied,</text>' +
+              '<text x="12" y="254" style="font-size:13.4px;font-weight:400;fill:var(--fig-ink)">then laid end to end into one bar</text>';
        }
        h += zoneC(s);
-       svg.innerHTML = '<defs><linearGradient id="f2-plate" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffffff"/><stop offset="100%" stop-color="#fbfcfd"/></linearGradient></defs><rect x="1" y="1" width="638" height="585" rx="14" style="fill:url(#f2-plate);stroke:#e2e8f0;stroke-width:1.2"/><g transform="scale(1.7778)">' + h + '</g>';
+       svg.innerHTML = '<defs><linearGradient id="f2-plate" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" style="stop-color:var(--fig-bg)"/><stop offset="100%" style="stop-color:var(--fig-bg)"/></linearGradient></defs><rect x="1" y="1" width="638" height="585" rx="14" style="fill:url(#f2-plate);stroke:var(--fig-border);stroke-width:1.2px"/><g transform="scale(1.7778)">' + h + '</g>';
        var m = MFEQMAP[s];
        syncEq('mfStepEq', m.lines, m.terms);
        var eqels = svg.querySelectorAll('[data-eqk]');

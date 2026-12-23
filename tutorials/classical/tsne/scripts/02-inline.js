@@ -23,8 +23,34 @@
      }
 
      var N = 300, D = 24, NB = 4;
-     var COLORS = ['#1f77b4', '#ff7f0e', '#2ca02c', '#d62728'];
-     var GRAY = '#9aa3ad';
+     /* Canvas colours come from the --fig-* theme tokens, read fresh on
+        every draw so a theme flip repaints in the new palette. The rgb
+        fallbacks only cover a page without the token sheet. */
+     function tokenRgb(name, fallback) {
+       var v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+       var m = v.match(/^#([0-9a-f]{6})$/i);
+       if (m) { var n = parseInt(m[1], 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; }
+       m = v.match(/rgba?\((\d+)[, ]+(\d+)[, ]+(\d+)/);
+       if (m) return [+m[1], +m[2], +m[3]];
+       return fallback;
+     }
+     function rgba(c, a) { return 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + a + ')'; }
+     function rgbStr(c) { return 'rgb(' + c[0] + ',' + c[1] + ',' + c[2] + ')'; }
+     var PAL = null;
+     function refreshPalette() {
+       PAL = {
+         bg: tokenRgb('--fig-bg', [248, 250, 252]),
+         panel: tokenRgb('--fig-panel', [255, 255, 255]),
+         border: tokenRgb('--fig-border', [203, 213, 225]),
+         ink: tokenRgb('--fig-ink', [30, 41, 59]),
+         muted: tokenRgb('--fig-muted', [100, 116, 139]),
+         violet: tokenRgb('--fig-violet', [109, 40, 217]),
+         labels: [tokenRgb('--fig-blue', [37, 99, 235]), tokenRgb('--fig-amber', [180, 83, 9]),
+                  tokenRgb('--fig-teal', [15, 118, 110]), tokenRgb('--fig-rose', [190, 18, 60])]
+       };
+       GRAYRGB = PAL.muted;
+       COLRGB = PAL.labels;
+     }
      var SCALE = 60; /* hard clamp on embedding coords; the camera auto-fits separately */
 
      var canvas = document.getElementById('tsneCanvas');
@@ -40,14 +66,14 @@
      if (!canvas || !canvas.getContext) return;
      var ctx = canvas.getContext('2d');
      var W = 560, H = 370;   /* logical drawing units; the backing store follows the displayed size x devicePixelRatio */
-     var FSZ = 22;           /* logical font size that renders about 12.5 css px at the current displayed width */
+     var FSZ = 22;           /* logical font size that renders about 12 css px at the current displayed width */
      function fitCanvas() {
        var cssW = canvas.clientWidth || W;
        var dpr = window.devicePixelRatio || 1;
        var bw = Math.round(cssW * dpr), bh = Math.round(cssW * H / W * dpr);
        if (canvas.width !== bw || canvas.height !== bh) { canvas.width = bw; canvas.height = bh; }
        ctx.setTransform(bw / W, 0, 0, bh / H, 0, 0);
-       FSZ = Math.max(14, Math.ceil(12.5 * W / cssW));
+       FSZ = Math.max(14, Math.ceil(12.0 * W / cssW));
      }
 
      /* ---- camera: zoom-to-fit so the cloud fills the frame.
@@ -399,11 +425,8 @@
      }
 
      /* ---- color: gray at the start; label colors fade in with cluster formation ---- */
-     function hexRgb(h) {
-       return [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
-     }
-     var GRAYRGB = hexRgb(GRAY);
-     var COLRGB = [hexRgb(COLORS[0]), hexRgb(COLORS[1]), hexRgb(COLORS[2]), hexRgb(COLORS[3])];
+     var GRAYRGB = [100, 116, 139];
+     var COLRGB = [[37, 99, 235], [180, 83, 9], [15, 118, 110], [190, 18, 60]];
      /* Each label hides 3 sub-groups (data order: 25 points per sub-group).
         Shade them dark / base / light so the drawing shows whether a view
         keeps the sub-groups apart (t-SNE) or blurs them together (PCA). */
@@ -418,7 +441,7 @@
           t-SNE run's fade: full label colors at rest, fading in with the
           eased progress as the replay forms the shadow. */
        var f = (mode === 'pca') ? pcaEase(pcaProgress) : colorFade;
-       if (f <= 0) return GRAY;
+       if (f <= 0) return rgbStr(GRAYRGB);
        var c = shadeRgb(COLRGB[lab[i]], subOf(i));
        if (f >= 1) return 'rgb(' + c[0] + ',' + c[1] + ',' + c[2] + ')';
        var r = Math.round(GRAYRGB[0] + (c[0] - GRAYRGB[0]) * f);
@@ -456,7 +479,7 @@
        ctx.font = fs + 'px sans-serif';
        var wMax = 0, i;
        for (i = 0; i < lines.length; i++) {
-         if (lines[i].b) ctx.font = '700 ' + fs + 'px sans-serif';
+         ctx.font = fs + 'px sans-serif';
          var w = ctx.measureText(lines[i].t).width;
          if (w > wMax) wMax = w;
        }
@@ -477,17 +500,17 @@
            if (cnt < best) { best = cnt; x0 = cx0; y0 = cy0; }
          }
        }
-       ctx.fillStyle = 'rgba(255,255,255,0.94)';
-       ctx.strokeStyle = '#d5dbdb';
+       ctx.fillStyle = rgba(PAL.panel, 0.94);
+       ctx.strokeStyle = rgbStr(PAL.border);
        ctx.lineWidth = 1;
        roundRectPath(x0, y0, cw, ch, 10);
        ctx.fill(); ctx.stroke();
        lastCard = [x0, y0, cw, ch];
-       ctx.fillStyle = '#2c3e50';
+       ctx.fillStyle = rgbStr(PAL.ink);
        ctx.textAlign = 'left';
        ctx.textBaseline = 'alphabetic';
        for (i = 0; i < lines.length; i++) {
-         ctx.font = (lines[i].b ? '700 ' : '') + fs + 'px sans-serif';
+         ctx.font = fs + 'px sans-serif';
          ctx.fillText(lines[i].t, x0 + pad, y0 + pad + (i + 1) * lh - 7);
        }
      }
@@ -515,16 +538,16 @@
          ? Math.min((bw - 20) / (2 * halfX), ih / (2 * halfY))
          : Math.min((bw - 20) / 9, ih / 9);
        var ox = bx + bw / 2, oy = by + tl + 8 + ih / 2;
-       ctx.fillStyle = '#fbfcfd'; ctx.strokeStyle = '#5d6d7e'; ctx.lineWidth = 2;
+       ctx.fillStyle = rgbStr(PAL.panel); ctx.strokeStyle = rgbStr(PAL.muted); ctx.lineWidth = 2;
        roundRectPath(bx, by, bw, bh, 10); ctx.fill(); ctx.stroke();
-       ctx.fillStyle = '#2c3e50';
+       ctx.fillStyle = rgbStr(PAL.ink);
        var tfs = FSZ;
-       ctx.font = '700 ' + tfs + 'px sans-serif';
-       while (ctx.measureText('label A, zoomed').width > bw - 12 && tfs > 12) {
-         tfs--; ctx.font = '700 ' + tfs + 'px sans-serif';
+       ctx.font = tfs + 'px sans-serif';
+       while (ctx.measureText('A, zoomed').width > bw - 12 && tfs > 12) {
+         tfs--; ctx.font = tfs + 'px sans-serif';
        }
        ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
-       ctx.fillText('label A, zoomed', bx + bw / 2, by + FSZ + 4);
+       ctx.fillText('A, zoomed', bx + bw / 2, by + FSZ + 4);
        ctx.save();
        roundRectPath(bx + 2, by + tl + 2, bw - 4, bh - tl - 42, 8); ctx.clip();
        for (i = 0; i < 75; i++) {
@@ -534,26 +557,27 @@
          ctx.fill();
        }
        ctx.restore();
-       ctx.font = '600 ' + Math.max(14, FSZ - 6) + 'px sans-serif';
-       ctx.fillStyle = '#2c3e50';
+       ctx.font = Math.max(14, FSZ - 2) + 'px sans-serif';
+       ctx.fillStyle = rgbStr(PAL.ink);
        ctx.fillText('75 points,', bx + bw / 2, by + bh - 28);
        ctx.fillText(mode === 'pca' ? 'refit here' : 'same scale', bx + bw / 2, by + bh - 6);
      }
      /* ---- drawing: gray dots, one ringed beacon, preview ghosts, stage cards ---- */
      function draw() {
        lastCard = null;
+       refreshPalette();
        fitCanvas();
-       ctx.fillStyle = '#ffffff';
+       ctx.fillStyle = rgbStr(PAL.bg);
        ctx.fillRect(0, 0, W, H);
        if (computingPerp !== null) {
          /* Label, legend, and picture agree while computing: the canvas
             names the perplexity being computed and shows no old map. */
-         ctx.fillStyle = '#f4f6f8'; ctx.strokeStyle = '#bdc3c7'; ctx.lineWidth = 2;
+         ctx.fillStyle = rgbStr(PAL.panel); ctx.strokeStyle = rgbStr(PAL.border); ctx.lineWidth = 2;
          roundRectPath(12, 12, W - 24, H - 24, 12); ctx.fill(); ctx.stroke();
-         ctx.fillStyle = '#2c3e50'; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
-         ctx.font = '700 ' + FSZ + 'px sans-serif';
+         ctx.fillStyle = rgbStr(PAL.ink); ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+         ctx.font = FSZ + 'px sans-serif';
          ctx.fillText('Computing the finished map', W / 2, H / 2 - 16);
-         ctx.font = '600 ' + FSZ + 'px sans-serif';
+         ctx.font = FSZ + 'px sans-serif';
          ctx.fillText('at perplexity ' + computingPerp + '...', W / 2, H / 2 + 22);
          return;
        }
@@ -588,7 +612,7 @@
            /* ring the beacon's `perp` nearest true neighbors: drag perplexity
               and watch the ringed neighbors multiply or shrink */
            idx = nearestK(TRACK, perp);
-           ctx.strokeStyle = '#5d6d7e';
+           ctx.strokeStyle = rgbStr(PAL.muted);
            ctx.lineWidth = 2;
            for (k = 0; k < idx.length; k++) {
              j = idx[k];
@@ -604,7 +628,7 @@
        /* the one focal highlight: the ringed tracking beacon (not at the end:
           the finished map belongs to the colors) */
        if (stage !== 'done') {
-         ctx.strokeStyle = '#8e44ad';
+         ctx.strokeStyle = rgbStr(PAL.violet);
          ctx.lineWidth = 3;
          ctx.beginPath();
          ctx.arc(tx, ty, 9, 0, 6.2832);
@@ -617,7 +641,7 @@
           placed clear of the corner card */
        if (stage !== 'done') {
          var blab = showGhost ? ('rings mark its ' + perp + ' nearest neighbors') : 'follow this dot';
-         ctx.font = '600 ' + FSZ + 'px sans-serif';
+         ctx.font = FSZ + 'px sans-serif';
          var bw = ctx.measureText(blab).width, bh = FSZ;
          var cands = [[tx + 16, ty - 14], [tx - 16 - bw, ty - 14], [tx - bw / 2, ty + 18 + bh], [tx - bw / 2, ty - 18],
                       [tx + 16, ty + bh + 8], [tx - 16 - bw, ty + bh + 8]];
@@ -634,9 +658,9 @@
            if (nUnder < bestN) { bestN = nUnder; bx = cx2; by = cy2; }
          }
          ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
-         ctx.lineJoin = 'round'; ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(255,255,255,0.92)';
+         ctx.lineJoin = 'round'; ctx.lineWidth = 5; ctx.strokeStyle = rgba(PAL.bg, 0.92);
          ctx.strokeText(blab, bx, by);
-         ctx.fillStyle = '#6c3483';
+         ctx.fillStyle = rgbStr(PAL.violet);
          ctx.fillText(blab, bx, by);
        }
      }
@@ -976,7 +1000,12 @@
      seedCount = 0;
      restFinished();
      finishedCache[30] = Y.slice();
+     canvas.setAttribute('data-theme-canvas', 'adaptive');
      draw(); updateStats(); updateLegend();
+     if (window.MutationObserver) {
+       new MutationObserver(function () { draw(); }).observe(document.documentElement,
+         { attributes: true, attributeFilter: ['data-theme'] });
+     }
      /* Reserve stats space after layout so Play/Reset never moves the page. */
      reserveStatsSpace();
      window.addEventListener('load', reserveStatsSpace);

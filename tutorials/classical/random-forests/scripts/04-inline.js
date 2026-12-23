@@ -27,40 +27,40 @@
         TL.point(ctx, F, D.X[i], D.y[i], { r: c === 0 ? 5 : 4 + 2.6 * (c - 1) + 1, hollow: c === 0 });
       } else TL.point(ctx, F, D.X[i], D.y[i], { r: opt.r || 5, ring: opt.ring === i });
     }
-    ctx.strokeStyle = '#5d6d7e'; ctx.lineWidth = 1.2; ctx.strokeRect(F.x0, F.y0, F.x1 - F.x0, F.y1 - F.y0);
+    ctx.strokeStyle = TL.col().muted; ctx.lineWidth = 1.2; ctx.strokeRect(F.x0, F.y0, F.x1 - F.x0, F.y1 - F.y0);
   }
   function star(ctx, F, x) {
     var X = TL.px(F, x[0]), Y = TL.py(F, x[1]);
-    ctx.fillStyle = '#f1c40f'; ctx.strokeStyle = '#1b2631'; ctx.lineWidth = 2; ctx.beginPath();
+    ctx.fillStyle = TL.col().amber; ctx.strokeStyle = TL.col().ink; ctx.lineWidth = 2; ctx.beginPath();
     for (var k = 0; k < 10; k++) { var a = -Math.PI / 2 + k * Math.PI / 5, rr = k % 2 ? 4.5 : 11; ctx.lineTo(X + rr * Math.cos(a), Y + rr * Math.sin(a)); }
     ctx.closePath(); ctx.fill(); ctx.stroke();
   }
   function text(ctx, s, x, y, o) {
     o = o || {}; var size = o.s || 17;
-    ctx.font = (o.w || 600) + ' ' + size + 'px sans-serif';
+    ctx.font = (o.w || 400) + ' ' + size + 'px sans-serif';
     /* Shrink to fit: canvas fonts scale up on narrow screens, so a label
        that fits at desktop width can clip its chip or panel at phone width. */
     while (o.max && size > 9 && ctx.measureText(s).width > o.max) {
-      size -= 0.5; ctx.font = (o.w || 600) + ' ' + size + 'px sans-serif';
+      size -= 0.5; ctx.font = (o.w || 400) + ' ' + size + 'px sans-serif';
     }
-    ctx.fillStyle = o.c || '#2c3e50';
+    ctx.fillStyle = o.c || TL.col().ink;
     ctx.textAlign = o.a || 'left'; ctx.textBaseline = 'alphabetic'; ctx.fillText(s, x, y);
   }
   function voteBar(ctx, y, calls, label, names) {
     var x0 = 40, w = 520, n = calls.length, ones = calls.filter(function (c) { return c === 1; }).length;
     text(ctx, label, x0, y - 10, { s: 16, max: w });
     for (var k = 0; k < n; k++) {
-      ctx.fillStyle = calls[k] === 1 ? TL.C1 : TL.C0; ctx.fillRect(x0 + k * w / n, y, w / n - 4, 30);
-      ctx.strokeStyle = '#1b2631'; ctx.lineWidth = 1.5; ctx.strokeRect(x0 + k * w / n, y, w / n - 4, 30);
-      text(ctx, (names ? names[k] + ' ' : '') + (calls[k] === 1 ? 'moving' : 'still'), x0 + k * w / n + (w / n - 4) / 2, y + 21, { a: 'center', c: '#ffffff', s: 15, w: 700, max: w / n - 16 });
+      ctx.fillStyle = calls[k] === 1 ? TL.col().blue : TL.col().amber; ctx.fillRect(x0 + k * w / n, y, w / n - 4, 30);
+      ctx.strokeStyle = TL.col().ink; ctx.lineWidth = 1.5; ctx.strokeRect(x0 + k * w / n, y, w / n - 4, 30);
+      text(ctx, (names ? names[k] + ' ' : '') + (calls[k] === 1 ? 'moving' : 'still'), x0 + k * w / n + (w / n - 4) / 2, y + 21, { a: 'center', c: TL.col().bg, s: 15, w: 400, max: w / n - 16 });
     }
-    ctx.strokeStyle = '#2c3e50'; ctx.lineWidth = 2.5; ctx.setLineDash([5, 4]);
+    ctx.strokeStyle = TL.col().ink; ctx.lineWidth = 2.5; ctx.setLineDash([5, 4]);
     ctx.beginPath(); ctx.moveTo(x0 + w / 2, y - 6); ctx.lineTo(x0 + w / 2, y + 36); ctx.stroke(); ctx.setLineDash([]);
     return ones * 2 > n ? 'moving' : 'still';
   }
   function draw() {
     var ctx = TL.canvasFit(cv, W, H);
-    ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = TL.col().bg; ctx.fillRect(0, 0, W, H);
     var big = { x0: 40, x1: 560, y0: 34, y1: 420 };
     if (step === 1) { text(ctx, 'training windows', 40, 26, { max: 520 }); panel(ctx, big, null); }
     if (step === 2) { text(ctx, 'tree 1\u2019s sample', 40, 26, { max: 520 }); panel(ctx, big, null, { boot: true }); }
@@ -69,14 +69,14 @@
       panel(ctx, big, 0, { cells: 80 });
       var n = T[0];
       if (!n.leaf) {
-        ctx.strokeStyle = '#2c3e50'; ctx.lineWidth = 4; ctx.beginPath();
+        ctx.strokeStyle = TL.col().ink; ctx.lineWidth = 4; ctx.beginPath();
         if (n.f === 0) { ctx.moveTo(TL.px(big, n.thr), big.y0); ctx.lineTo(TL.px(big, n.thr), big.y1); }
         else { ctx.moveTo(big.x0, TL.py(big, n.thr)); ctx.lineTo(big.x1, TL.py(big, n.thr)); }
         ctx.stroke();
         var lab = 'root offered: ' + (n.f === 0 ? 'shake' : 'tilt');
-        ctx.font = '700 16px sans-serif'; var tw = ctx.measureText(lab).width;
-        ctx.fillStyle = '#ffffff'; ctx.fillRect(big.x0 + 6, big.y1 - 30, tw + 12, 24);
-        text(ctx, lab, big.x0 + 12, big.y1 - 12, { s: 16, w: 700 });
+        ctx.font = '400 16px sans-serif'; var tw = ctx.measureText(lab).width;
+        ctx.fillStyle = TL.col().bg; ctx.fillRect(big.x0 + 6, big.y1 - 30, tw + 12, 24);
+        text(ctx, lab, big.x0 + 12, big.y1 - 12, { s: 16, w: 400 });
       }
     }
     if (step >= 4) {
@@ -87,27 +87,27 @@
         var dim = step === 6 && S[k][pick] > 0;
         panel(ctx, F, k, { r: 3.4, cells: 50, ring: step === 6 ? pick : null });
         if (step === 5) star(ctx, F, NEW);
-        if (dim) { ctx.fillStyle = 'rgba(255,255,255,0.72)'; ctx.fillRect(F.x0, F.y0, F.x1 - F.x0, F.y1 - F.y0); text(ctx, 'saw it', (F.x0 + F.x1) / 2, (F.y0 + F.y1) / 2 + 6, { a: 'center', s: 16, w: 700 }); }
+        if (dim) { ctx.fillStyle = TL.tokA('--fig-bg', [248, 250, 252], 0.72); ctx.fillRect(F.x0, F.y0, F.x1 - F.x0, F.y1 - F.y0); text(ctx, 'saw it', (F.x0 + F.x1) / 2, (F.y0 + F.y1) / 2 + 6, { a: 'center', s: 16, w: 400 }); }
         text(ctx, 'tree ' + (k + 1), (F.x0 + F.x1) / 2, 26, { a: 'center', max: 180 });
       }
       if (step === 4) {
-        text(ctx, 'three samples,', 40, 290, { s: 17, w: 600, max: 520 });
-        text(ctx, 'three different boundaries', 40, 330, { s: 17, w: 600, max: 520 });
+        text(ctx, 'three samples,', 40, 290, { s: 17, w: 400, max: 520 });
+        text(ctx, 'three different boundaries', 40, 330, { s: 17, w: 400, max: 520 });
       }
       if (step === 5) {
         var calls = T.map(function (tr) { return call(tr, NEW); });
         var v = voteBar(ctx, 290, calls, 'calls on the new window (star)', ['tree 1', 'tree 2', 'tree 3']);
-        text(ctx, 'forest says: ' + v, 40, 380, { s: 18, w: 700, max: 520 });
+        text(ctx, 'forest says: ' + v, 40, 380, { s: 18, w: 400, max: 520 });
       }
       if (step === 6) {
         var oc = [], onames = []; for (k = 0; k < 3; k++) if (S[k][pick] === 0) { oc.push(call(T[k], D.X[pick])); onames.push('tree ' + (k + 1)); }
         var vv = voteBar(ctx, 290, oc, 'trees that left out the ringed window', onames);
         var truth = D.y[pick] === 1 ? 'moving' : 'still';
-        text(ctx, 'out-of-bag call: ' + vv, 40, 380, { s: 18, w: 700, max: 520 });
-        text(ctx, 'truth: ' + truth + (vv === truth ? ', graded right' : ', graded wrong'), 40, 425, { s: 17, w: 600, max: 520 });
+        text(ctx, 'out-of-bag call: ' + vv, 40, 380, { s: 18, w: 400, max: 520 });
+        text(ctx, 'truth: ' + truth + (vv === truth ? ', graded right' : ', graded wrong'), 40, 425, { s: 17, w: 400, max: 520 });
       }
     }
-    if (step <= 3) { ctx.font = '600 15px sans-serif'; ctx.fillStyle = '#2c3e50'; ctx.textAlign = 'center'; ctx.textBaseline = 'top'; ctx.fillText('shake \u2192', 300, 428); ctx.save(); ctx.translate(34, 227); ctx.rotate(-Math.PI / 2); ctx.textBaseline = 'bottom'; ctx.fillText('tilt \u2192', 0, 0); ctx.restore(); }
+    if (step <= 3) { ctx.font = '400 15px sans-serif'; ctx.fillStyle = TL.col().ink; ctx.textAlign = 'center'; ctx.textBaseline = 'top'; ctx.fillText('shake \u2192', 300, 428); ctx.save(); ctx.translate(34, 227); ctx.rotate(-Math.PI / 2); ctx.textBaseline = 'bottom'; ctx.fillText('tilt \u2192', 0, 0); ctx.restore(); }
   }
   var OUT = [
     'The training windows: 44 synthetic windows, 18 moving as blue circles and 26 still as orange squares. Shake runs across and tilt runs up.',
@@ -138,6 +138,8 @@
   if (demoEl) demoEl.wtStep = function (ordinal) {
     render(Math.max(1, Math.min(6, (Math.round(ordinal) || 0) + 1)));
   };
+  cv.setAttribute('data-theme-canvas', 'adaptive');
   window.addEventListener('resize', draw);
+  TL.onTheme(draw);
   render(1);
 })();

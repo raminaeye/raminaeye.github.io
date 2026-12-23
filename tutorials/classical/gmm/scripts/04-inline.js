@@ -12,16 +12,16 @@
   var PX = 40, PY = 6, PW = 254, PH = 254, XL = [0.8, 5.8], YL = [34, 104];
   function sx(m){ return PX + (m - XL[0]) / (XL[1] - XL[0]) * PW; }
   function sy(m){ return PY + (YL[1] - m) / (YL[1] - YL[0]) * PH; }
-  SD.el('rect', {x: PX, y: PY, width: PW, height: PH, style: 'fill:#ffffff;stroke:#e1e4e8'}, gFrame);
-  [1, 2, 3, 4, 5].forEach(function(v){ SD.txt(String(v), {x: sx(v), y: PY + PH + 16, 'text-anchor': 'middle', style: 'font-size:15px'}, gFrame); });
-  [50, 70, 90].forEach(function(v){ SD.txt(String(v), {x: PX - 5, y: sy(v) + 5, 'text-anchor': 'end', style: 'font-size:15px'}, gFrame); });
-  SD.txt('eruption, minutes', {x: PX + PW / 2, y: PY + PH + 32, 'text-anchor': 'middle', style: 'font-size:15px;fill:#5d6d7e'}, gFrame);
-  SD.txt('wait, minutes', {x: 0, y: 0, transform: 'translate(13,' + (PY + PH / 2) + ') rotate(-90)', 'text-anchor': 'middle', style: 'font-size:15px;fill:#5d6d7e'}, gFrame);
+  SD.el('rect', {x: PX, y: PY, width: PW, height: PH, style: 'fill:var(--fig-panel);stroke:var(--fig-border)'}, gFrame);
+  [1, 2, 3, 4, 5].forEach(function(v){ SD.txt(String(v), {x: sx(v), y: PY + PH + 16, 'text-anchor': 'middle', style: 'font-size:11.7px;font-weight:400;fill:var(--fig-ink)'}, gFrame); });
+  [50, 70, 90].forEach(function(v){ SD.txt(String(v), {x: PX - 5, y: sy(v) + 4, 'text-anchor': 'end', style: 'font-size:11.7px;font-weight:400;fill:var(--fig-ink)'}, gFrame); });
+  SD.txt('eruption, minutes', {x: PX + PW / 2, y: PY + PH + 32, 'text-anchor': 'middle', style: 'font-size:11.7px;font-weight:400;fill:var(--fig-muted)'}, gFrame);
+  SD.txt('wait, minutes', {x: 0, y: 0, transform: 'translate(13,' + (PY + PH / 2) + ') rotate(-90)', 'text-anchor': 'middle', style: 'font-size:11.7px;font-weight:400;fill:var(--fig-muted)'}, gFrame);
   var cp = SD.el('clipPath', {id: 'f4-clip'}, SD.el('defs', {}, plate)); SD.el('rect', {x: PX, y: PY, width: PW, height: PH}, cp);
   var gE = SD.el('g', {'clip-path': 'url(#f4-clip)'}, gEll);
   var pts = X.map(function(p){ return SD.el('circle', {cx: sx(p[0]).toFixed(1), cy: sy(p[1]).toFixed(1), r: 3.1}, gPts); });
-  var ells = [SD.el('path', {style: 'fill:#1f618d;fill-opacity:.08;stroke:#1f618d;stroke-width:3px'}, gE), SD.el('path', {style: 'fill:#a04000;fill-opacity:.08;stroke:#a04000;stroke-width:3px'}, gE)];
-  var ctr = [SD.el('circle', {r: 5, style: 'fill:#1f618d;stroke:#fff;stroke-width:1.5px'}, gCtr), SD.el('circle', {r: 5, style: 'fill:#a04000;stroke:#fff;stroke-width:1.5px'}, gCtr)];
+  var ells = [SD.el('path', {style: 'fill:var(--fig-blue);fill-opacity:.08;stroke:var(--fig-blue);stroke-width:1.6px'}, gE), SD.el('path', {style: 'fill:var(--fig-amber);fill-opacity:.08;stroke:var(--fig-amber);stroke-width:1.6px'}, gE)];
+  var ctr = [SD.el('circle', {r: 5, style: 'fill:var(--fig-blue);stroke:var(--fig-bg);stroke-width:1.5px'}, gCtr), SD.el('circle', {r: 5, style: 'fill:var(--fig-amber);stroke:var(--fig-bg);stroke-width:1.5px'}, gCtr)];
   var pips = []; for (var k = 0; k < 10; k++) pips.push(SD.el('circle', {cx: 60 + k * 20, cy: 318, r: 6}, gPips));
   function pdf(z, m, S){ var a = S[0][0], b = S[0][1], d = S[1][1], det = a * d - b * b, u = z[0] - m[0], v = z[1] - m[1];
     return Math.exp(-0.5 * (d * u * u - 2 * b * u * v + a * v * v) / det) / (2 * Math.PI * Math.sqrt(det)); }
@@ -31,14 +31,15 @@
       var zx = m[0] + u * Math.cos(ang) - v * Math.sin(ang), zy = m[1] + u * Math.sin(ang) + v * Math.cos(ang);
       out += (j ? ' L' : 'M') + sx(MU0[0] + SD0[0] * zx).toFixed(1) + ',' + sy(MU0[1] + SD0[1] * zy).toFixed(1); }
     return out + ' Z'; }
-  function mix(r){ var b = [31, 97, 141], o = [202, 111, 30]; return 'rgb(' + b.map(function(c, i){ return Math.round((1 - r) * c + r * o[i]); }).join(',') + ')'; }
+  function tokenRgb(name){ var v = getComputedStyle(document.documentElement).getPropertyValue(name).trim(); if (v.charAt(0) === '#') { var n = parseInt(v.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; } var m = v.match(/[0-9.]+/g); return m ? m.slice(0, 3).map(Number) : [0, 0, 0]; }
+  function mix(r){ var b = tokenRgb('--fig-blue'), o = tokenRgb('--fig-amber'); return 'rgb(' + b.map(function(c, i){ return Math.round((1 - r) * c + r * o[i]); }).join(',') + ')'; }
   var Z = X.map(function(p){ return [(p[0] - MU0[0]) / SD0[0], (p[1] - MU0[1]) / SD0[1]]; });
   var S = 0, MAX = 19, timer = null, playing = false, card = document.getElementById('gmmEqT1'), lines = card.querySelectorAll('[data-eqline]');
   function draw(){
     var k = Math.floor(S / 2), mDone = S % 2 === 1, th = mDone ? k + 1 : k, P = TR[k], Q = TR[th];
     for (var i = 0; i < Z.length; i++) { var a = P.w[0] * pdf(Z[i], P.M[0], P.S[0]), b = P.w[1] * pdf(Z[i], P.M[1], P.S[1]); pts[i].setAttribute('style', 'fill:' + mix(b / (a + b))); }
     for (var c = 0; c < 2; c++) { ells[c].setAttribute('d', ellipse(Q.M[c], Q.S[c])); ctr[c].setAttribute('cx', sx(MU0[0] + SD0[0] * Q.M[c][0])); ctr[c].setAttribute('cy', sy(MU0[1] + SD0[1] * Q.M[c][1])); }
-    for (var j = 0; j < 10; j++) pips[j].setAttribute('style', j < th ? 'fill:#2c3e50' : (j === th && !mDone ? 'fill:#fff;stroke:#2c3e50;stroke-width:2px' : 'fill:#e1e4e8'));
+    for (var j = 0; j < 10; j++) pips[j].setAttribute('style', j < th ? 'fill:var(--fig-ink)' : (j === th && !mDone ? 'fill:var(--fig-bg);stroke:var(--fig-ink);stroke-width:2px' : 'fill:var(--fig-grid)'));
     card.querySelectorAll('[data-eqline]').forEach(function(l){ var ix = +l.getAttribute('data-eqline'); l.classList.toggle('eq-active', mDone ? ix > 0 : ix === 0); });
     var out = document.getElementById('gmOut');
     if (out) {
@@ -74,6 +75,7 @@
     var o = document.getElementById('gmOut'); if (o) o.setAttribute('aria-live', 'polite');
     S = Math.max(0, Math.min(MAX, Math.round(+ordinal || 0))); draw();
   };
+  new MutationObserver(function(){ draw(); }).observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme']});
   draw();
 })();
 (function(){
@@ -85,15 +87,15 @@
   var gBar = SD.el('g', {id: 'fig5-share-bar'}, plate);
   var sp = document.getElementById('gmSpread'), P = 0.2, LO = -2.6, HI = 2.6, BASE = 120;
   function sx(v){ return 10 + (v - LO) / (HI - LO) * 280; }
-  var cb = SD.el('path', {style: 'fill:#1f618d;fill-opacity:.12;stroke:#1f618d;stroke-width:3px'}, gBumps);
-  var co = SD.el('path', {style: 'fill:#a04000;fill-opacity:.12;stroke:#a04000;stroke-width:3px'}, gBumps);
-  SD.el('line', {x1: 10, y1: BASE, x2: 290, y2: BASE, style: 'stroke:#5d6d7e;stroke-width:1.5px'}, gBumps);
-  [-1, 0, 1].forEach(function(v){ SD.txt(String(v).replace('-', '−'), {x: sx(v), y: BASE + 18, 'text-anchor': 'middle', style: 'font-size:15px'}, gBumps); });
-  var probe = SD.el('circle', {cy: BASE, r: 8, style: 'fill:#2c3e50;stroke:#fff;stroke-width:2px;cursor:grab'}, gProbe);
-  var hb = SD.el('line', {style: 'stroke:#1f618d;stroke-width:4px'}, gProbe), ho = SD.el('line', {style: 'stroke:#a04000;stroke-width:4px'}, gProbe);
-  SD.txt('shares of the dark point', {x: 150, y: 158, 'text-anchor': 'middle', style: 'font-size:15px;fill:#2c3e50'}, gBar);
-  var bb = SD.el('rect', {x: 20, y: 164, height: 26, style: 'fill:#1f618d'}, gBar), bo = SD.el('rect', {y: 164, height: 26, style: 'fill:#a3520f'}, gBar);
-  var tb = SD.txt('', {y: 182, 'text-anchor': 'middle', style: 'font-size:16px;font-weight:700;fill:#fff'}, gBar), to = SD.txt('', {y: 182, 'text-anchor': 'middle', style: 'font-size:16px;font-weight:700;fill:#fff'}, gBar);
+  var cb = SD.el('path', {style: 'fill:var(--fig-blue);fill-opacity:.12;stroke:var(--fig-blue);stroke-width:1.6px'}, gBumps);
+  var co = SD.el('path', {style: 'fill:var(--fig-amber);fill-opacity:.12;stroke:var(--fig-amber);stroke-width:1.6px'}, gBumps);
+  SD.el('line', {x1: 10, y1: BASE, x2: 290, y2: BASE, style: 'stroke:var(--fig-muted);stroke-width:1.2px'}, gBumps);
+  [-1, 0, 1].forEach(function(v){ SD.txt(String(v).replace('-', '−'), {x: sx(v), y: BASE + 18, 'text-anchor': 'middle', style: 'font-size:11.7px;font-weight:400;fill:var(--fig-ink)'}, gBumps); });
+  var probe = SD.el('circle', {cy: BASE, r: 8, style: 'fill:var(--fig-ink);stroke:var(--fig-bg);stroke-width:2px;cursor:grab'}, gProbe);
+  var hb = SD.el('line', {style: 'stroke:var(--fig-blue);stroke-width:2.4px'}, gProbe), ho = SD.el('line', {style: 'stroke:var(--fig-amber);stroke-width:2.4px'}, gProbe);
+  SD.txt('shares of the probe point', {x: 150, y: 158, 'text-anchor': 'middle', style: 'font-size:11.7px;font-weight:400;fill:var(--fig-ink)'}, gBar);
+  var bb = SD.el('rect', {x: 20, y: 164, height: 26, style: 'fill:var(--fig-blue)'}, gBar), bo = SD.el('rect', {y: 164, height: 26, style: 'fill:var(--fig-amber)'}, gBar);
+  var tb = SD.txt('', {y: 182, 'text-anchor': 'middle', style: 'font-size:11.7px;font-weight:400;fill:var(--fig-bg)'}, gBar), to = SD.txt('', {y: 182, 'text-anchor': 'middle', style: 'font-size:11.7px;font-weight:400;fill:var(--fig-bg)'}, gBar);
   function bump(m, s){ var d = ''; for (var k = 0; k <= 160; k++) { var v = LO + k * (HI - LO) / 160; d += (k ? ' L' : 'M') + sx(v).toFixed(1) + ',' + (BASE - 96 * Math.exp(-0.5 * Math.pow((v - m) / s, 2))).toFixed(1); } return d + ' L' + sx(HI).toFixed(1) + ',' + BASE + ' L' + sx(LO).toFixed(1) + ',' + BASE + ' Z'; }
   function draw(){
     var s = +sp.value, r = 1 / (1 + Math.exp(-2 * P / (s * s)));
@@ -130,5 +132,7 @@
     var ix = Math.max(0, Math.min(stages.length - 1, Math.round(+ordinal || 0)));
     P = 0.2; sp.value = String(stages[ix]); draw();
   };
-  sp.addEventListener('input', draw); draw();
+  sp.addEventListener('input', draw);
+  new MutationObserver(function(){ draw(); }).observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme']});
+  draw();
 })();

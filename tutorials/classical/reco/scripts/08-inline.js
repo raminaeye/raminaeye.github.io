@@ -108,11 +108,11 @@ function hoNear0(snap) {
   var fits = [];
   function fit(li) { if (!fits[li]) fits[li] = hoFit(R, HO.LAMS[li]); return fits[li]; }
   function el(n, a, t) { var e = document.createElementNS(NS, n); for (var q in a) e.setAttribute(q, a[q]); if (t !== undefined) e.textContent = t; return e; }
-  var T17 = 'font-size:17px', B17 = 'font-size:17px;font-weight:700';
+  var T17 = 'font-size:14.1px;font-weight:400;fill:var(--fig-ink)', B17 = 'font-size:14.1px;font-weight:400;fill:var(--fig-ink)';
   var plate = el('defs', {}), grad = el('linearGradient', { id: 'f5-plate', x1: 0, y1: 0, x2: 0, y2: 1 });
-  grad.appendChild(el('stop', { offset: '0%', 'stop-color': '#ffffff' })); grad.appendChild(el('stop', { offset: '100%', 'stop-color': '#fbfcfd' }));
+  grad.appendChild(el('stop', { offset: '0%', style: 'stop-color:var(--fig-bg)' })); grad.appendChild(el('stop', { offset: '100%', style: 'stop-color:var(--fig-bg)' }));
   plate.appendChild(grad); svg.appendChild(plate);
-  svg.appendChild(el('rect', { x: 1, y: 1, width: 638, height: 732, rx: 14, style: 'fill:url(#f5-plate);stroke:#e2e8f0;stroke-width:1.2' }));
+  svg.appendChild(el('rect', { x: 1, y: 1, width: 638, height: 732, rx: 14, style: 'fill:url(#f5-plate);stroke:var(--fig-border);stroke-width:1.2px' }));
   var root = el('g', { transform: 'scale(1.6842)' }); svg.appendChild(root);
   /* left plane: centre (90, 116), radius 1.7 -> 80 units */
   var CX = 90, CY = 116, PS = 80 / 1.7;
@@ -126,30 +126,30 @@ function hoNear0(snap) {
   root.appendChild(el('rect', { x: 8, y: 34, width: 164, height: 164, rx: 6, 'class': 'mtd-pic' }));
   root.appendChild(el('line', { x1: 12, y1: CY, x2: 168, y2: CY, 'class': 'mtd-zero' }));
   root.appendChild(el('line', { x1: CX, y1: 38, x2: CX, y2: 194, 'class': 'mtd-zero' }));
-  root.appendChild(el('rect', { x: 229, y: sy(5), width: 147, height: sy(0.5) - sy(5), 'class': 'ho-band', style: 'fill:#e5e8e8' }));
+  root.appendChild(el('rect', { x: 229, y: sy(5), width: 147, height: sy(0.5) - sy(5), 'class': 'ho-band', style: 'fill:var(--fig-grid)' }));
   root.appendChild(el('line', { x1: 228, y1: 200, x2: 376, y2: 200, 'class': 'mtd-axis' }));
   root.appendChild(el('line', { x1: 228, y1: 32, x2: 228, y2: 200, 'class': 'mtd-axis' }));
-  [0, 4, 8].forEach(function (v) { root.appendChild(el('text', { x: 222, y: sy(v) + 6, 'text-anchor': 'end', 'class': 'mtd-sub', style: T17 }, String(v))); });
-  [1, 5].forEach(function (v) { root.appendChild(el('text', { x: sx(v), y: 220, 'text-anchor': 'middle', 'class': 'mtd-sub', style: T17 }, String(v))); });
+  [0, 4, 8].forEach(function (v) { root.appendChild(el('text', { x: 222, y: sy(v) + 6, 'text-anchor': 'end', 'class': 'mtd-sub', style: 'font-size:14.1px;font-weight:400;fill:var(--fig-muted)' }, String(v))); });
+  [1, 5].forEach(function (v) { root.appendChild(el('text', { x: sx(v), y: 220, 'text-anchor': 'middle', 'class': 'mtd-sub', style: 'font-size:14.1px;font-weight:400;fill:var(--fig-muted)' }, String(v))); });
   root.appendChild(el('text', { x: sx(3), y: 220, 'text-anchor': 'middle', style: B17 }, 'real \u2192'));
   root.appendChild(el('line', { x1: sx(1), y1: sy(1), x2: sx(5), y2: sy(5), 'class': 'ho-diag' }));
   root.appendChild(el('text', { x: 4, y: 244, style: B17 }, 'miss by step, uneven step scale'));
   root.appendChild(el('line', { x1: 44, y1: 338, x2: 372, y2: 338, 'class': 'mtd-axis' }));
-  [0, 1, 2].forEach(function (v) { root.appendChild(el('text', { x: 34, y: ey(v) + 6, 'text-anchor': 'end', 'class': 'mtd-sub', style: T17 }, String(v))); });
-  [[0, '0'], [4, '5'], [9, '50'], [12, '250'], [15, '1500']].forEach(function (t) { root.appendChild(el('text', { x: ex(t[0]), y: 358, 'text-anchor': t[0] === 15 ? 'end' : 'middle', 'class': 'mtd-sub', style: T17 }, t[1])); });
+  [0, 1, 2].forEach(function (v) { root.appendChild(el('text', { x: 34, y: ey(v) + 6, 'text-anchor': 'end', 'class': 'mtd-sub', style: 'font-size:14.1px;font-weight:400;fill:var(--fig-muted)' }, String(v))); });
+  [[0, '0'], [4, '5'], [9, '50'], [12, '250'], [15, '1500']].forEach(function (t) { root.appendChild(el('text', { x: ex(t[0]), y: 358, 'text-anchor': t[0] === 15 ? 'end' : 'middle', 'class': 'mtd-sub', style: 'font-size:14.1px;font-weight:400;fill:var(--fig-muted)' }, t[1])); });
   /* key */
   root.appendChild(el('circle', { cx: 13, cy: 384, r: 4.5, 'class': 'ho-dot' })); root.appendChild(el('text', { x: 23, y: 390, style: T17 }, 'rated'));
   root.appendChild(el('circle', { cx: 112, cy: 384, r: 11, 'class': 'pm-c' })); root.appendChild(el('text', { x: 112, y: 389.5, 'class': 'pm-t' }, '2'));
   root.appendChild(el('circle', { cx: 135, cy: 384, r: 5, 'class': 'ho-ring' })); root.appendChild(el('text', { x: 146, y: 390, style: T17 }, 'hidden'));
   root.appendChild(el('line', { x1: 218, y1: 392, x2: 236, y2: 376, 'class': 'ho-diag' })); root.appendChild(el('text', { x: 242, y: 390, style: T17 }, 'predicted = real'));
   root.appendChild(el('line', { x1: 8, y1: 412, x2: 30, y2: 412, 'class': 'ho-u' })); root.appendChild(el('circle', { cx: 30, cy: 412, r: 3.5, 'class': 'ho-uh' }));
-  function sub(x, y, a, v, b) { var t = el('text', { x: x, y: y, style: T17 }, a), w = el('tspan', { 'font-style': 'italic' }, v.charAt(0)), z = el('tspan', { 'font-style': 'italic', 'baseline-shift': 'sub', style: 'font-size:16px' }, v.charAt(1)); t.appendChild(w); t.appendChild(z); return t; }
+  function sub(x, y, a, v, b) { var t = el('text', { x: x, y: y, style: T17 }, a), w = el('tspan', { 'font-style': 'italic' }, v.charAt(0)), z = el('tspan', { 'font-style': 'italic', 'baseline-shift': 'sub', style: 'font-size:14.1px;font-weight:400' }, v.charAt(1)); t.appendChild(w); t.appendChild(z); return t; }
   root.appendChild(sub(38, 418, 'user ', 'pu'));
   root.appendChild(el('line', { x1: 118, y1: 412, x2: 140, y2: 412, 'class': 'ho-m' })); root.appendChild(el('circle', { cx: 140, cy: 412, r: 3.5, 'class': 'ho-mh' }));
   root.appendChild(sub(148, 418, 'movie ', 'qi'));
-  root.appendChild(el('rect', { x: 236, y: 404, width: 16, height: 16, 'class': 'ho-band', style: 'fill:#e5e8e8;stroke:#bdc3c7;stroke-width:1px' }));
+  root.appendChild(el('rect', { x: 236, y: 404, width: 16, height: 16, 'class': 'ho-band', style: 'fill:var(--fig-grid);stroke:var(--fig-border);stroke-width:1px' }));
   root.appendChild(el('text', { x: 258, y: 418, style: T17 }, 'rating range'));
-  var near0 = el('text', { x: 90, y: 160, 'text-anchor': 'middle', 'class': 'mtd-sub', style: T17 }, 'all shrunk flat'); root.appendChild(near0);
+  var near0 = el('text', { x: 90, y: 160, 'text-anchor': 'middle', 'class': 'mtd-sub', style: 'font-size:14.1px;font-weight:400;fill:var(--fig-muted)' }, 'all shrunk flat'); root.appendChild(near0);
   /* dynamic marks: built once here, then draw() only updates their attributes */
   var dyn = el('g', {}); root.appendChild(dyn);
   function set(e, a) { for (var q in a) e.setAttribute(q, a[q]); }

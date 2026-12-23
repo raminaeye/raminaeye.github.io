@@ -11,7 +11,7 @@
   function draw() {
     for (var k = 0; k < cvs.length; k++) {
       var ctx = TL.canvasFit(cvs[k], 200, 200);
-      ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, 200, 200);
+      ctx.fillStyle = TL.col().bg; ctx.fillRect(0, 0, 200, 200);
       var F = { x0: 2, x1: 198, y0: 2, y1: 198 };
       var fn = k < 3 ? (function (tr) { return function (x) { return TL.prob(tr, x) >= 0.5 ? 1 : 0; }; })(trees[k])
         : function (x) { var s = 0; for (var j = 0; j < trees.length; j++) s += TL.prob(trees[j], x) >= 0.5 ? 1 : 0; return s / trees.length; };
@@ -19,6 +19,8 @@
       for (var i = 0; i < N; i += 2) TL.point(ctx, F, D.X[i], D.y[i], { r: 3 });
     }
   }
+  for (var q = 0; q < cvs.length; q++) cvs[q].setAttribute('data-theme-canvas', 'adaptive');
   window.addEventListener('resize', draw);
+  TL.onTheme(draw);
   draw();
 })();

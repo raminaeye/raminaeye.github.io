@@ -297,15 +297,16 @@
 
      function sCircle(cx, cy, r, fill, extra) {
        return '<circle cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="' + r +
-         '" fill="' + fill + '"' + (extra || '') + '/>';
+         '" style="fill:' + fill + (extra ? ';' + extra : '') + '"/>';
      }
      function sLine(x1, y1, x2, y2, stroke, w, extra) {
        return '<line x1="' + x1.toFixed(1) + '" y1="' + y1.toFixed(1) + '" x2="' + x2.toFixed(1) +
-         '" y2="' + y2.toFixed(1) + '" stroke="' + stroke + '" stroke-width="' + w + '"' + (extra || '') + '/>';
+         '" y2="' + y2.toFixed(1) + '" style="stroke:' + stroke + ';stroke-width:' + w +
+         (extra ? ';' + extra : '') + '"/>';
      }
      function sText(x, y, size, fill, anchor, content) {
-       return '<text x="' + x + '" y="' + y + '" font-size="' + size + '" fill="' + fill +
-         '\" text-anchor=\"' + anchor + '\" font-family=\"sans-serif\">' + content + '</text>';
+       return '<text x="' + x + '" y="' + y + '" font-size="' + size + '" font-weight="400" style="fill:' + fill +
+         '" text-anchor="' + anchor + '" font-family="sans-serif">' + content + '</text>';
      }
      var STEP_CAPS = [
        '',
@@ -381,43 +382,44 @@
      function panelsSvg() {
        var s = '';
        s += '<defs><clipPath id="tsneRollClip"><rect x="10" y="10" width="344" height="372" rx="10"/></clipPath></defs>';
-       s += '<rect x="8" y="8" width="348" height="376" rx="12" fill="none" stroke="#dfe6ec" stroke-width="2"/>';
-       s += '<rect x="368" y="8" width="264" height="376" rx="12" fill="none" stroke="#dfe6ec" stroke-width="2"/>';
-       s += sText(22, 36, 26, '#2c3e50', 'start', '3D Swiss roll');
-       s += sText(382, 36, 26, '#2c3e50', 'start', 'the low-D map');
-       s += sText(182, 416, 26, '#5d6d7e', 'middle', 'drawn flat for illustration');
+       s += '<rect x="1" y="1" width="638" height="594" rx="14" style="fill:var(--fig-bg);stroke:var(--fig-border);stroke-width:1.2"/>';
+       s += '<rect x="8" y="8" width="348" height="376" rx="12" style="fill:var(--fig-panel);stroke:var(--fig-border);stroke-width:2"/>';
+       s += '<rect x="368" y="8" width="264" height="376" rx="12" style="fill:var(--fig-panel);stroke:var(--fig-border);stroke-width:2"/>';
+       s += sText(22, 36, 24, 'var(--fig-ink)', 'start', '3D Swiss roll');
+       s += sText(382, 36, 24, 'var(--fig-ink)', 'start', 'the low-D map');
+       s += sText(182, 416, 24, 'var(--fig-muted)', 'middle', 'drawn flat for illustration');
        return s;
      }
 
      /* On-figure key: names every mark this step draws, in 22-unit type so
         it stays legible on a phone. Rows: [swatch kind, color, text]. */
      var STEP_KEYS = [
-       [['dot', '#a04000', 'sample points, linked to neighbors'],
-        ['line', '#a5571a', 'thicker link = likelier neighbor']],
-       [['ring', '#a04000', 'narrow kernel ring (tight bump) in a dense region'],
-        ['ring', '#16a085', 'wide kernel ring (broad bump) in a sparse stretch'],
+       [['dot', 'var(--fig-amber)', 'sample points, linked to neighbors'],
+        ['line', 'var(--fig-amber)', 'thicker link = likelier neighbor']],
+       [['ring', 'var(--fig-amber)', 'narrow kernel ring (tight bump) in a dense region'],
+        ['ring', 'var(--fig-teal)', 'wide kernel ring (broad bump) in a sparse stretch'],
         ['', '', 'both rings at the same perplexity']],
        [['', '', 'inset: similarity (up) by distance, square-root scale'],
-        ['line', '#5d6d7e', 'Gaussian tail'],
-        ['line', '#e74c3c', 'heavy Student-t tail'],
+        ['line', 'var(--fig-muted)', 'Gaussian tail'],
+        ['line', 'var(--fig-rose)', 'heavy Student-t tail'],
         ['ramp', '', 'dot color = place along the roll']],
-       [['line', '#e74c3c', 'true neighbors, torn apart'],
-        ['line', '#2c3e50', 'non-neighbors, too close']],
-       [['line', '#16a085', 'springs pull true neighbors together, then fade'],
+       [['line', 'var(--fig-rose)', 'true neighbors, torn apart'],
+        ['line', 'var(--fig-ink)', 'non-neighbors, too close']],
+       [['line', 'var(--fig-teal)', 'springs pull true neighbors together, then fade'],
         ['ramp', '', 'dot color = place along the roll']]
      ];
      function keySvg() {
        var rows = STEP_KEYS[step - 1], s = '', k, y, r;
        for (k = 0; k < rows.length; k++) {
          r = rows[k]; y = 466 + k * 38;
-         if (r[0] === 'dot') s += sCircle(30, y - 9, 9, r[1], ' stroke="#2c3e50" stroke-width="1.5"');
-         else if (r[0] === 'line') s += sLine(14, y - 9, 46, y - 9, r[1], 5, ' stroke-linecap="round"');
-         else if (r[0] === 'dash') s += sLine(14, y - 9, 46, y - 9, r[1], 4, ' stroke-dasharray="6 5"');
-         else if (r[0] === 'ring') s += sCircle(30, y - 9, 12, 'none', ' stroke="' + r[1] + '" stroke-width="3" stroke-dasharray="5 4"');
+         if (r[0] === 'dot') s += sCircle(30, y - 9, 9, r[1], 'stroke:var(--fig-ink);stroke-width:1.5');
+         else if (r[0] === 'line') s += sLine(14, y - 9, 46, y - 9, r[1], 5, 'stroke-linecap:round');
+         else if (r[0] === 'dash') s += sLine(14, y - 9, 46, y - 9, r[1], 4, 'stroke-dasharray:6 5');
+         else if (r[0] === 'ring') s += sCircle(30, y - 9, 12, 'none', 'stroke:' + r[1] + ';stroke-width:3;stroke-dasharray:5 4');
          else if (r[0] === 'ramp') {
            for (var rk = 0; rk < 5; rk++) s += sCircle(14 + rk * 8, y - 9, 5, 'hsl(' + Math.round(28 + 250 * rk / 4) + ',72%,' + Math.round(50 - 6 * rk / 4) + '%)', '');
          }
-         s += sText(r[0] ? 58 : 14, y, 26, '#2c3e50', 'start', r[2]);
+         s += sText(r[0] ? 58 : 14, y, 24, 'var(--fig-ink)', 'start', r[2]);
        }
        return s;
      }
@@ -426,13 +428,13 @@
        var s = '', i;
        var colored = step >= 3;
        for (i = 0; i < S_N; i++) {
-         var fill = colored ? sTColor[i] : '#8b98a5', r = 5, ex = '';
+         var fill = colored ? sTColor[i] : 'var(--fig-muted)', r = 5, ex = '';
          if (step === 1 && sMark1.indexOf(i) >= 0) {
-           fill = '#a04000'; r = 9; ex = ' stroke="#2c3e50" stroke-width="1.5"';
+           fill = 'var(--fig-amber)'; r = 9; ex = 'stroke:var(--fig-ink);stroke-width:1.5';
          } else if (step === 2 && i === sDense) {
-           fill = '#a04000'; r = 9; ex = ' stroke="#2c3e50" stroke-width="1.5"';
+           fill = 'var(--fig-amber)'; r = 9; ex = 'stroke:var(--fig-ink);stroke-width:1.5';
          } else if (step === 2 && i === sSparse) {
-           fill = '#16a085'; r = 9; ex = ' stroke="#2c3e50" stroke-width="1.5"';
+           fill = 'var(--fig-teal)'; r = 9; ex = 'stroke:var(--fig-ink);stroke-width:1.5';
          }
          s += sCircle(sFlatPx[i], sFlatPy[i], r, fill, ex);
        }
@@ -444,7 +446,7 @@
        for (k = 0; k < sLinkPairs.length; k++) {
          L = sLinkPairs[k];
          s += sLine(sFlatPx[L.i], sFlatPy[L.i], sFlatPx[L.j], sFlatPy[L.j],
-           '#a5571a' /* p row: each link is a neighbour probability */, L.w, ' stroke-linecap="round" opacity="0.75"');
+           'var(--fig-amber)' /* p row: each link is a neighbour probability */, L.w, 'stroke-linecap:round;opacity:.75');
        }
        return s;
      }
@@ -453,10 +455,10 @@
        return '<g clip-path="url(#tsneRollClip)">' +
          sCircle(sFlatPx[sDense], sFlatPy[sDense],
            (sSig[sDense] * sFlatScale).toFixed(1), 'none',
-           ' stroke="#a04000" stroke-width="3" stroke-dasharray="9 7"') +
+           'stroke:var(--fig-amber);stroke-width:3;stroke-dasharray:9 7') +
          sCircle(sFlatPx[sSparse], sFlatPy[sSparse],
            (sSig[sSparse] * sFlatScale).toFixed(1), 'none',
-           ' stroke="#16a085" stroke-width="3" stroke-dasharray="9 7"') +
+           'stroke:var(--fig-teal);stroke-width:3;stroke-dasharray:9 7') +
          '</g>';
      }
 
@@ -471,29 +473,29 @@
           heavy Student-t tail stays visibly above the Gaussian tail at
           distance 3 and 4 instead of both hugging the axis. Axis values
           are printed on both axes. */
-       var s = '<rect x="168" y="214" width="180" height="168" rx="10" fill="#ffffff" stroke="#bdc3c7" stroke-width="1.5"/>';
-       var x0 = 204, x1 = 336, y0 = 348, y1 = 240;
-       s += sLine(x0, y0, x1, y0, '#5d6d7e', 2, '');
-       s += sLine(x0, y0, x0, y1, '#5d6d7e', 2, '');
+       var s = '<rect x="150" y="206" width="198" height="176" rx="10" style="fill:var(--fig-bg);stroke:var(--fig-border);stroke-width:1.5"/>';
+       var x0 = 196, x1 = 336, y0 = 348, y1 = 248;
+       s += sLine(x0, y0, x1, y0, 'var(--fig-muted)', 2, '');
+       s += sLine(x0, y0, x0, y1, 'var(--fig-muted)', 2, '');
        function curve(fn, color) {
          var d = '', x, v;
          for (x = 0; x <= 4.0001; x += 0.1) {
            v = Math.sqrt(fn(x));
            d += (x === 0 ? 'M' : 'L') + (x0 + x * (x1 - x0) / 4).toFixed(1) + ' ' + (y0 - v * (y0 - y1)).toFixed(1);
          }
-         return '<path d="' + d + '" fill="none" stroke="' + color + '" stroke-width="3.5"/>';
+         return '<path d="' + d + '" style="fill:none;stroke:' + color + ';stroke-width:3.5"/>';
        }
-       s += curve(function (x) { return Math.exp(-x * x / 2); }, '#5d6d7e');
-       s += curve(function (x) { return 1 / (1 + x * x); }, '#e74c3c');
+       s += curve(function (x) { return Math.exp(-x * x / 2); }, 'var(--fig-muted)');
+       s += curve(function (x) { return 1 / (1 + x * x); }, 'var(--fig-rose)');
        /* axis values: distance 0, 2, 4 below; similarity 0, 0.25, 1 at left
           (0.25 sits halfway up on the square-root scale) */
-       s += sText(x0, y0 + 24, 20, '#2c3e50', 'middle', '0');
-       s += sText((x0 + x1) / 2, y0 + 24, 20, '#2c3e50', 'middle', '2');
-       s += sText(x1, y0 + 24, 20, '#2c3e50', 'middle', '4');
-       s += sText(x0 - 8, y0 + 7, 20, '#2c3e50', 'end', '0');
-       s += sText(x0 - 8, (y0 + y1) / 2 + 7, 20, '#2c3e50', 'end', '0.25');
-       s += sText(x0 - 8, y1 + 7, 20, '#2c3e50', 'end', '1');
-       s += sText(258, 236, 18, '#2c3e50', 'middle', 'similarity by distance');
+       s += sText(x0, y0 + 24, 24, 'var(--fig-ink)', 'middle', '0');
+       s += sText((x0 + x1) / 2, y0 + 24, 24, 'var(--fig-ink)', 'middle', '2');
+       s += sText(x1, y0 + 24, 24, 'var(--fig-ink)', 'middle', '4');
+       s += sText(x0 - 8, y0 + 7, 24, 'var(--fig-ink)', 'end', '0');
+       s += sText(x0 - 8, (y0 + y1) / 2 + 7, 24, 'var(--fig-ink)', 'end', '.25');
+       s += sText(x0 - 8, y1 + 7, 24, 'var(--fig-ink)', 'end', '1');
+       s += sText(249, 232, 24, 'var(--fig-ink)', 'middle', 'similarity');
        return s;
      }
 
@@ -502,12 +504,12 @@
        for (k = 0; k < sMismatch.crowded.length; k++) {
          c = sMismatch.crowded[k];
          s += sLine(Y[2 * c.i], Y[2 * c.i + 1], Y[2 * c.j], Y[2 * c.j + 1],
-           '#2c3e50', 3, ' stroke-linecap="round" opacity="0.8"');
+           'var(--fig-ink)', 3, 'stroke-linecap:round;opacity:.8');
        }
        for (k = 0; k < sMismatch.stretched.length; k++) {
          st = sMismatch.stretched[k];
          s += sLine(Y[2 * st.i], Y[2 * st.i + 1], Y[2 * st.j], Y[2 * st.j + 1],
-           '#e74c3c', 3, ' stroke-linecap="round" opacity="0.8"');
+           'var(--fig-rose)', 3, 'stroke-linecap:round;opacity:.8');
        }
        return s;
      }
@@ -524,12 +526,12 @@
        for (k = 0; k < sLinkPairs.length; k++) {
          L = sLinkPairs[k];
          s += sLine(Y[2 * L.i], Y[2 * L.i + 1], Y[2 * L.j], Y[2 * L.j + 1],
-           '#16a085', 2, ' stroke-linecap="round" opacity="' + op + '"');
+           'var(--fig-teal)', 2, 'stroke-linecap:round;opacity:' + op);
        }
        for (k = 0; k < sMismatch.crowded.length && k < 10; k++) {
          c = sMismatch.crowded[k];
          s += sLine(Y[2 * c.i], Y[2 * c.i + 1], Y[2 * c.j], Y[2 * c.j + 1],
-           '#2c3e50', 2, ' stroke-dasharray="5 4" stroke-linecap="round" opacity="' + op + '"');
+           'var(--fig-ink)', 2, 'stroke-dasharray:5 4;stroke-linecap:round;opacity:' + op);
        }
        return s;
      }

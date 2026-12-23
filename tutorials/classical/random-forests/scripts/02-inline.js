@@ -80,7 +80,32 @@ var TL = (function () {
     return X.length ? ok / X.length : 0;
   }
   /* Drawing. Plot area in canvas pixels; data live in [0,1] x [0,1]. */
-  var C1 = '#1f5f99', C0 = '#a04000';
+  /* Canvas colours come from the --fig-* theme tokens, read at draw time
+     so a theme flip redraws in the new palette. Fallbacks are the light
+     token values as rgb triples, used only before the tokens load. */
+  function tokRgb(name, fb) {
+    var v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    var m = v.match(/^#([0-9a-f]{6})$/i);
+    if (!m) return fb;
+    var n = parseInt(m[1], 16);
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  }
+  function tok(name, fb) { var c = tokRgb(name, fb); return 'rgb(' + c[0] + ',' + c[1] + ',' + c[2] + ')'; }
+  function tokA(name, fb, a) { var c = tokRgb(name, fb); return 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + a + ')'; }
+  function col() {
+    return { blue: tok('--fig-blue', [37, 99, 235]), amber: tok('--fig-amber', [180, 83, 9]),
+      ink: tok('--fig-ink', [30, 41, 59]), muted: tok('--fig-muted', [100, 116, 139]),
+      bg: tok('--fig-bg', [248, 250, 252]), grid: tok('--fig-grid', [226, 232, 240]),
+      rose: tok('--fig-rose', [190, 18, 60]), teal: tok('--fig-teal', [15, 118, 110]),
+      violet: tok('--fig-violet', [124, 58, 237]) };
+  }
+  function shadeA(p, a) {
+    return p >= 0.5 ? tokA('--fig-blue', [37, 99, 235], a) : tokA('--fig-amber', [180, 83, 9], a);
+  }
+  function onTheme(fn) {
+    if (window.MutationObserver) new MutationObserver(fn).observe(document.documentElement,
+      { attributes: true, attributeFilter: ['data-theme'] });
+  }
   function frame(ctx, W, H, pad) { var k = K(ctx); return { x0: pad.l * k, x1: W - pad.r, y0: pad.t, y1: H - pad.b * k }; }
   function px(F, v) { return F.x0 + v * (F.x1 - F.x0); }
   function py(F, v) { return F.y1 - v * (F.y1 - F.y0); }
@@ -88,10 +113,10 @@ var TL = (function () {
     var nx = cells, ny = cells, w = (F.x1 - F.x0) / nx, h = (F.y1 - F.y0) / ny;
     for (var i = 0; i < nx; i++) for (var j = 0; j < ny; j++) {
       var x = [(i + 0.5) / nx, 1 - (j + 0.5) / ny];
-      if (gray) { ctx.fillStyle = '#eef1f4'; }
+      if (gray) { ctx.fillStyle = col().grid; }
       else {
         var p = pFn(x), a = Math.abs(p - 0.5) * 2;
-        ctx.fillStyle = p >= 0.5 ? 'rgba(31,95,153,' + (0.16 + 0.46 * a).toFixed(3) + ')' : 'rgba(160,64,0,' + (0.16 + 0.46 * a).toFixed(3) + ')';
+        ctx.fillStyle = shadeA(p, (0.12 + 0.38 * a).toFixed(3));
       }
       ctx.fillRect(F.x0 + i * w, F.y0 + j * h, w + 0.6, h + 0.6);
     }
@@ -99,28 +124,30 @@ var TL = (function () {
   function point(ctx, F, x, c, opt) {
     opt = opt || {};
     var k = Math.sqrt(K(ctx)), X = px(F, x[0]), Y = py(F, x[1]), r = (opt.r || 4.6) * k;
-    ctx.lineWidth = 2 * k; ctx.strokeStyle = '#1b2631';
-    ctx.fillStyle = opt.gray ? '#aab4bd' : (c === 1 ? C1 : C0);
-    if (opt.hollow) ctx.fillStyle = '#ffffff';
+    var pal = col();
+    ctx.lineWidth = 1.6 * k; ctx.strokeStyle = opt.hollow ? pal.ink : pal.bg;
+    ctx.fillStyle = opt.gray ? pal.muted : (c === 1 ? pal.blue : pal.amber);
+    if (opt.hollow) ctx.fillStyle = pal.bg;
     ctx.beginPath();
     if (c === 1) ctx.arc(X, Y, r, 0, 2 * Math.PI);
     else ctx.rect(X - r * 0.9, Y - r * 0.9, r * 1.8, r * 1.8);
     ctx.fill(); ctx.stroke();
     if (opt.hollow && !opt.gray) {
-      ctx.lineWidth = 2.2 * k; ctx.strokeStyle = c === 1 ? C1 : C0;
+      ctx.lineWidth = 2.2 * k; ctx.strokeStyle = c === 1 ? pal.blue : pal.amber;
       ctx.beginPath();
       if (c === 1) ctx.arc(X, Y, r - 1.6, 0, 2 * Math.PI); else ctx.rect(X - r * 0.9 + 1.6, Y - r * 0.9 + 1.6, r * 1.8 - 3.2, r * 1.8 - 3.2);
       ctx.stroke();
     }
     if (opt.ring) {
-      ctx.lineWidth = 2.4 * k; ctx.strokeStyle = '#c0392b';
+      ctx.lineWidth = 2.4 * k; ctx.strokeStyle = pal.rose;
       ctx.beginPath(); ctx.arc(X, Y, r + 4.2 * k, 0, 2 * Math.PI); ctx.stroke();
     }
   }
   function axes(ctx, F, xl, yl) {
-    ctx.strokeStyle = '#5d6d7e'; ctx.lineWidth = 1.2;
+    var pal = col();
+    ctx.strokeStyle = pal.muted; ctx.lineWidth = 1.2;
     ctx.strokeRect(F.x0, F.y0, F.x1 - F.x0, F.y1 - F.y0);
-    ctx.fillStyle = '#2c3e50'; ctx.font = '600 15px sans-serif';
+    ctx.fillStyle = pal.ink; ctx.font = '400 15px sans-serif';
     ctx.textAlign = 'center'; ctx.textBaseline = 'top';
     ctx.fillText(xl, (F.x0 + F.x1) / 2, F.y1 + 6);
     if (yl) {
@@ -148,7 +175,7 @@ var TL = (function () {
   function chart(ctx, R, series, opt) {
     opt = opt || {};
     var lo = opt.lo, hi = opt.hi;
-    ctx.strokeStyle = '#5d6d7e'; ctx.lineWidth = 1;
+    ctx.strokeStyle = col().muted; ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(R.x0, R.y0); ctx.lineTo(R.x0, R.y1); ctx.lineTo(R.x1, R.y1); ctx.stroke();
     series.forEach(function (s) {
       var n = s.ys.length; if (!n) return;
@@ -171,5 +198,5 @@ var TL = (function () {
     }).join('');
   }
   return { rng: rng32, gauss: gauss, har: har, tree: tree, leafOf: leafOf, prob: prob, range: range, acc: acc,
-    frame: frame, K: K, px: px, py: py, shade: shade, point: point, axes: axes, canvasFit: canvasFit, chart: chart, bars: bars, C1: C1, C0: C0 };
+    frame: frame, K: K, px: px, py: py, shade: shade, point: point, axes: axes, canvasFit: canvasFit, chart: chart, bars: bars, col: col, shadeA: shadeA, tokA: tokA, onTheme: onTheme };
 })();

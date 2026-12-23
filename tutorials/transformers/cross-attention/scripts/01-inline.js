@@ -157,7 +157,7 @@
       w.forEach(function (x, k) {
         var h = XA.BAR_H * x;
         barFill[k].setAttribute('y', f1(XA.BAR_TOP + XA.BAR_H - h)); barFill[k].setAttribute('height', f1(h));
-        barPct[k].textContent = '';
+        barPct[k].textContent = p[k] + '%';
       });
       o.forEach(function (x, c) { outCells[c].style.fillOpacity = x.toFixed(3); });
       XA.EN.forEach(function (word, k) {
@@ -176,9 +176,9 @@
         var on = b.getAttribute('data-fr') === active;
         b.classList.toggle('active', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
       });
-      if (centre) out.innerHTML = 'at the centre every word gets an equal share';
-      else if (T.length === 1) out.innerHTML = (active ? active : 'this query') + ' puts most on ' + strongWord(T[0]);
-      else out.innerHTML = joinWords(T.map(strongWord)) + ' share most';
+      if (centre) out.innerHTML = 'at the centre every word gets an equal share, 20 percent each';
+      else if (T.length === 1) out.innerHTML = (active ? active : 'this query') + ' puts most on ' + strongWord(T[0]) + ', ' + p[T[0]] + ' percent';
+      else out.innerHTML = joinWords(T.map(strongWord)) + ' share most, ' + p[T[0]] + ' percent each';
       handle.setAttribute('aria-valuenow', String(Math.max.apply(null, p)));
       handle.setAttribute('aria-valuetext', readout(active, q));
     }

@@ -70,7 +70,10 @@
         var heard = t < 0 ? 0 : Math.min(NFR, t + 1);
         var em = emittedCount();
         var firstWait = Math.max(0, C - 1 + L) * 40, lastWait = L * 40;
-        statsEl.textContent = 'Chunk ' + C + ', look-ahead ' + L + ': first frame waits ' + firstWait + ' ms, last frame waits ' + lastWait + ' ms in a full chunk. Heard ' + heard + ' of 12 frames, emitted ' + em + ' of 12. ' + msg;
+        var waitText = C === NFR ? 'first frame waits ' + ((NFR - 1) * 40) + ' ms and last frame waits 0 ms in this clip' : 'first frame waits ' + firstWait + ' ms, last frame waits ' + lastWait + ' ms in a full chunk';
+        statsEl.textContent = 'Chunk ' + C + ', look-ahead ' + L + ': ' + waitText + '. Heard ' + heard + ' of 12 frames, emitted ' + em + ' of 12. ' + msg;
+        lEl.setAttribute('aria-valuetext', L + ' look-ahead frames');
+        grid.setAttribute('aria-label', 'Streaming attention mask grid: rows are query frames 0 to 11, columns are key frames 0 to 11. Chunk ' + C + ', look-ahead ' + L + ', heard ' + heard + ' of 12 frames, emitted ' + em + ' of 12' + (t >= 0 ? ', frame ' + t + ' arriving now' : ', no frame arriving yet') + '.');
         audioBar.style.width = (100 * heard / NFR).toFixed(1) + '%';
         emitBar.style.width = (100 * em / NFR).toFixed(1) + '%';
         emitVal.textContent = em + ' / 12';

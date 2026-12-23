@@ -753,7 +753,7 @@
     /* Dark-native adaptive SVG tokens (--fig-*): unified with tutorial-base.css & diagram-contract.md */
     ':root{--fig-bg:#F8FAFC;--fig-panel:#FFFFFF;--fig-border:#CBD5E1;--fig-grid:#E2E8F0;--fig-ink:#1E293B;--fig-muted:#64748B;--fig-blue:#2563EB;--fig-blue-fill:#EFF6FF;--fig-amber:#B45309;--fig-amber-fill:#FFFBEB;--fig-teal:#0F766E;--fig-teal-fill:#F0FDFA;--fig-violet:#6D28D9;--fig-violet-fill:#F5F3FF;--fig-rose:#BE123C;--fig-rose-fill:#FFF1F2}' +
     'html[data-theme="dark"]{--fig-bg:#0F141D;--fig-panel:#161D29;--fig-border:#2C3748;--fig-grid:#222B3A;--fig-ink:#E6EAF0;--fig-muted:#98A4B3;--fig-blue:#60A5FA;--fig-blue-fill:rgba(96,165,250,0.14);--fig-amber:#FBBF24;--fig-amber-fill:rgba(251,191,36,0.14);--fig-teal:#2DD4BF;--fig-teal-fill:rgba(45,212,191,0.14);--fig-violet:#A78BFA;--fig-violet-fill:rgba(167,139,250,0.14);--fig-rose:#FB7185;--fig-rose-fill:rgba(251,113,133,0.14)}' +
-    'html[data-theme="dark"] figure svg:not([data-theme-svg="adaptive"]),html[data-theme="dark"] .diagram svg:not([data-theme-svg="adaptive"]),html[data-theme="dark"] .demo svg:not([data-theme-svg="adaptive"]),html[data-theme="dark"] .canvas-wrap:not(:has(svg[data-theme-svg="adaptive"])):not([data-theme-canvas="adaptive"]),html[data-theme="dark"] .demo canvas:not([data-theme-canvas="adaptive"]),html[data-theme="dark"] .diagram canvas:not([data-theme-canvas="adaptive"]){background:#F8FAFC!important;border-radius:14px!important;padding:10px;border:1px solid #334054!important;box-shadow:0 12px 32px -12px rgba(0,0,0,.75)}' +
+    'html[data-theme="dark"] figure svg:not([data-theme-svg="adaptive"]),html[data-theme="dark"] .diagram svg:not([data-theme-svg="adaptive"]),html[data-theme="dark"] .demo svg:not([data-theme-svg="adaptive"]),html[data-theme="dark"] .canvas-wrap:not(:has(svg[data-theme-svg="adaptive"])):not([data-theme-canvas="adaptive"]),html[data-theme="dark"] .demo canvas:not([data-theme-canvas="adaptive"]),html[data-theme="dark"] .diagram canvas:not([data-theme-canvas="adaptive"]){background:#0F141D!important;border-radius:14px!important;padding:10px;border:1px solid #334054!important;box-shadow:0 12px 32px -12px rgba(0,0,0,.75)}' +
     'html[data-theme="dark"] .canvas-wrap:has(svg[data-theme-svg="adaptive"]){background:transparent!important;border:0!important;padding:0!important;box-shadow:none!important}' +
     'html[data-theme="dark"] figure svg[data-theme-svg="adaptive"],html[data-theme="dark"] .diagram svg[data-theme-svg="adaptive"],html[data-theme="dark"] .demo svg[data-theme-svg="adaptive"]{background:var(--fig-bg)!important;border-radius:14px!important;border:1px solid var(--fig-border)!important;padding:6px;box-shadow:0 12px 32px -14px rgba(0,0,0,.65)}' +
     'html[data-theme="dark"] .canvas-wrap canvas{padding:0!important;border:0!important;box-shadow:none!important}' +
@@ -851,7 +851,7 @@
   }
   function fixDarkModeInlineColors() {
     var isDark = (document.documentElement.getAttribute('data-theme') || 'dark') === 'dark';
-    var els = document.querySelectorAll('[style*="color"], [style*="background"]');
+    var els = document.querySelectorAll('main *, article *, section *, div, p, span, button, td, th, li');
     for (var i = 0; i < els.length; i++) {
       var el = els[i];
       if (el.closest('svg, .canvas-wrap, canvas')) continue;
@@ -872,16 +872,13 @@
           }
         }
       }
-      if (el.style.backgroundColor) {
-        if (!el.hasAttribute('data-orig-bg')) el.setAttribute('data-orig-bg', el.style.backgroundColor);
-        if (!isDark) {
-          el.style.backgroundColor = el.getAttribute('data-orig-bg');
-        } else {
-          var bgRgb = parseRgb(getComputedStyle(el).backgroundColor);
-          if (bgRgb && relLum(bgRgb[0], bgRgb[1], bgRgb[2]) > 0.65) {
-            el.style.backgroundColor = '#141922';
-          }
-        }
+      var bgRgb = parseRgb(getComputedStyle(el).backgroundColor);
+      if (!isDark) {
+        if (el.hasAttribute('data-orig-bg')) el.style.backgroundColor = el.getAttribute('data-orig-bg');
+      } else if (bgRgb && relLum(bgRgb[0], bgRgb[1], bgRgb[2]) > 0.65) {
+        if (!el.hasAttribute('data-orig-bg')) el.setAttribute('data-orig-bg', el.style.backgroundColor || '');
+        el.style.backgroundColor = '#141922';
+        el.style.color = '#E6ECF4';
       }
     }
   }

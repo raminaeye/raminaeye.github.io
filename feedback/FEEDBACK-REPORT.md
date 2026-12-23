@@ -248,3 +248,14 @@ Episode length kept triggering remake pressure. Default length produced 22.31, 2
 Placed links do not match D11 form. Census found all 80 placed pages differ, Default length and bracket title missing, later 88 of 193 placed, phone proof UNTESTED. A shared player mechanism can make every link wrong the same way. The skill must enforce D11 form in the shared player contract, collect only for Kurama. The gate is census of every placed page rendered at phone width after reload showing exact bracket title and Default length.
 Memory limits stalled generation and whisper was OOM killed three times. The skill must carry a memory gate naming base.en fallback and sequencing. The gate is run log with available memory, model used, and no OOM kill across the batch.
 Duplicate handling has open items. Only latest episode per tutorial stays, deletion needs exact list checked and Ramin direct order. The skill must carry an exact list deletion gate naming winner, tries to delete, and readback after. The gate is before and after census matching bracket form.
+
+Video prompting and diffusion balance, Ramin 2026-12-23.
+Faces changing between scenes is the central failure to fix in the skill.
+A diffusion model changes image and video details completely from a small prompting difference, and it does not follow instructions well.
+The skill must teach how to prompt, how often to prompt, and how many scenes to generate at once.
+Generate smaller pieces, check each piece, and never regenerate the entire video from scratch for one defect.
+Name which part is diffusion and which part is deterministic stitching, timing, music, effects, names, and scale under editable control.
+Balance creativity, complexity, and beauty against cohesiveness and consistency, and choose cohesiveness when they conflict.
+Every clip is anchored to the identity sheet and approved board, one clip at a time.
+Frame check face, character count, identity, motion, geography, and scale before accepting a clip, and reject drift instead of hoping the next scene fixes it.
+Prompt templates carry identity locks, maximum characters in frame, environment, enemy, and interaction, repeated exactly every clip.

@@ -695,7 +695,7 @@
      here too so the download stores into the same caches; they only
      ever change when the stored format changes. */
   var DL_AUDIO_CACHE = 'wt-audio-v1';
-  var DL_STATIC_CACHE = 'wt-static-v18';
+  var DL_STATIC_CACHE = 'wt-static-v19';
   var DL_MUSIC_CACHE = 'wt-music-v1';
 
   /* What the download saves. One button caches the whole walkthrough:
@@ -4335,30 +4335,58 @@
           fig.appendChild(ndrop);
         }
       }
-      if (fig.querySelector('.fig-drop')) continue;
+      /* Figure description/discussion paragraphs sit inside the dropdown,
+         never outside it (FIG-4). A description block is the consecutive
+         <p> run right after the figure whose first paragraph links back to
+         this figure (a.xref) or opens with "Figure N". Units are enumerated
+         before enhanceFigDrops runs, so moving these nodes keeps narration
+         anchors and fingerprints intact; the marker redirects to the
+         figure visual for units inside .fig-drop-body. */
+      var descParas = [];
+      var sib = fig.nextElementSibling;
+      if (sib && sib.tagName === 'P' && fig.id) {
+        var firstTxt = (sib.textContent || '').trim();
+        var linksBack = !!(sib.querySelector && sib.querySelector('a.xref[href="#' + fig.id + '"]'));
+        if (linksBack || /^Figure\s+\d+\b/.test(firstTxt)) {
+          while (sib && sib.tagName === 'P' && descParas.length < 6 &&
+                 !sib.classList.contains('crumb') && !sib.classList.contains('tabs-label')) {
+            descParas.push(sib);
+            sib = sib.nextElementSibling;
+          }
+        }
+      }
+      var drop = fig.querySelector('.fig-drop');
       var cap = fig.querySelector('figcaption');
-      if (!cap) continue;
-      var fullTxt = (cap.textContent || '').trim();
-      if (fullTxt.length < 75) continue;
-      var parts = splitFirstSentenceHtml(cap.innerHTML);
-      if (!parts) continue;
-      var titlePart = parts[0];
-      var notePart = parts[1];
-      cap.innerHTML = titlePart;
-      var drop = document.createElement('div');
-      drop.className = 'fig-drop wt-ui';
-      var btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'fig-drop-head';
-      btn.textContent = 'Notes';
-      btn.setAttribute('aria-expanded', 'false');
-      btn.setAttribute('aria-label', 'Toggle figure notes');
-      var body = document.createElement('div');
-      body.className = 'fig-drop-body';
-      body.innerHTML = notePart;
-      drop.appendChild(btn);
-      drop.appendChild(body);
-      cap.parentNode.insertBefore(drop, cap.nextSibling);
+      if (!drop && cap) {
+        var fullTxt = (cap.textContent || '').trim();
+        var parts = fullTxt.length >= 75 ? splitFirstSentenceHtml(cap.innerHTML) : null;
+        if (parts || descParas.length) {
+          if (parts) cap.innerHTML = parts[0];
+          drop = document.createElement('div');
+          drop.className = 'fig-drop wt-ui';
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'fig-drop-head';
+          btn.textContent = 'Notes';
+          btn.setAttribute('aria-expanded', 'false');
+          btn.setAttribute('aria-label', 'Toggle figure notes');
+          var body = document.createElement('div');
+          body.className = 'fig-drop-body';
+          if (parts) body.innerHTML = parts[1];
+          drop.appendChild(btn);
+          drop.appendChild(body);
+          cap.parentNode.insertBefore(drop, cap.nextSibling);
+        }
+      }
+      if (drop && descParas.length) {
+        var dbody = drop.querySelector('.fig-drop-body');
+        if (dbody) {
+          for (var d = 0; d < descParas.length; d++) {
+            descParas[d].setAttribute('data-wt-fig-desc', '1');
+            dbody.appendChild(descParas[d]);
+          }
+        }
+      }
     }
     enhanceEqDrops();
     pruneEmptyDrops();

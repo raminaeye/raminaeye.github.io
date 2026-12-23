@@ -38,7 +38,7 @@
       }
       var notes = {
         none: P === 0 ? 'With no mask, every query sees every key, the whole sentence at once.' : 'With no mask, every query sees every key, including the ' + P + ' padding ' + (P === 1 ? 'key' : 'keys') + ' at the end.',
-        causal: 'With the causal mask, the third query cannot read the fourth or fifth key, because in generation those tokens do not exist yet when the third is being built.',
+        causal: 'With the causal mask, the third query cannot read the fourth or fifth key, because in generation those tokens do not exist yet when the third is being built.' + (P === 0 ? '' : ' This view has no padding mask, so later queries can still read the padding keys.'),
         padding: P === 0
           ? 'With 0 padding tokens, the padding mask blocks nothing.'
           : padNote(padNames)
@@ -56,7 +56,7 @@
       var prev = stats.textContent, max = 0, i, P;
       var samples = [
         'With no mask, every query sees every key, including the 4 padding keys at the end.',
-        'With the causal mask, the third query cannot read the fourth or fifth key, because in generation those tokens do not exist yet when the third is being built.'
+        'With the causal mask, the third query cannot read the fourth or fifth key, because in generation those tokens do not exist yet when the third is being built. This view has no padding mask, so later queries can still read the padding keys.'
       ];
       for (P = 0; P <= 4; P++) {
         if (P === 0) {

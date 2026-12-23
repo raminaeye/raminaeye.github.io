@@ -34,8 +34,13 @@
     return QF.RG[T[0]] + ' and ' + QF.RG[T[1]] + ' patches ' + (brightest(L).length > 1 ? 'tie' : 'nearly tie');
   }
   function hex(h) { return [1, 3, 5].map(function (i) { return parseInt(h.substr(i, 2), 16); }); }
+  function fadeRGB() {
+    var v = getComputedStyle(document.documentElement).getPropertyValue('--fig-bg').trim();
+    if (v.charAt(0) === '#') return hex(v.length === 4 ? '#' + v[1] + v[1] + v[2] + v[2] + v[3] + v[3] : v);
+    var m = v.match(/\d+/g); return m ? m.slice(0, 3).map(Number) : hex(QF.FADE);
+  }
   function cellColour(r, L) {
-    var d = QF.DIM * (1 - L), a = hex(QF.RCOL[r]), b = hex(QF.FADE);
+    var d = QF.DIM * (1 - L), a = hex(QF.RCOL[r]), b = fadeRGB();
     return '#' + a.map(function (v, i) { var c = Math.floor((1 - d) * v + d * b[i] + 0.5); return (c < 16 ? '0' : '') + c.toString(16); }).join('');
   }
   function gridLabel(p) { return 'patches'; }
@@ -86,37 +91,37 @@
     /* patch edges: one static path of grid lines over the fills */
     var gl = '', x0 = QF.GX, y0 = QF.GY, W = QF.GSIDE;
     for (var t = 0; t <= g; t++) { gl += 'M' + (x0 + t * c).toFixed(2) + ' ' + y0 + 'v' + W + 'M' + x0 + ' ' + (y0 + t * c).toFixed(2) + 'h' + W; }
-    gGrid.appendChild(el('path', { d: gl, style: 'fill:none;stroke:#fbfcfd;stroke-width:' + sw + 'px' }));
+    gGrid.appendChild(el('path', { d: gl, style: 'fill:none;stroke:var(--fig-bg);stroke-width:' + sw + 'px' }));
     gridN.textContent = gridLabel(px); var pv=document.getElementById('qrPxV'); if(pv) pv.textContent = px + ' px, ' + ((px/14)*(px/14)+1) + ' feature vectors'; slider.setAttribute('aria-valuetext', px + ' pixels, ' + ((px/14)*(px/14)+1) + ' feature vectors');
     inN.textContent = inLabel(px);
     inBar.setAttribute('width', (QF.IN_W * nFeat(px) / QF.N_MAX).toFixed(1));
   }
   /* the 32 output squares, query 1 purple */
   for (var j = 0; j < 32; j++) gSq.appendChild(el('rect', { x: QF.RX + (j % 8) * (QF.SQ + QF.SQ_GAP), y: QF.SQ_TOP + Math.floor(j / 8) * (QF.SQ + QF.SQ_GAP), width: QF.SQ, height: QF.SQ, rx: 2,
-    style: j === 0 ? 'fill:#7d3c98;stroke:#7d3c98;stroke-width:1px' : 'fill:#d6eaf8;stroke:#1f618d;stroke-width:1px' }));
+    style: j === 0 ? 'fill:var(--fig-violet);stroke:var(--fig-violet);stroke-width:1px' : 'fill:var(--fig-blue-fill);stroke:var(--fig-blue);stroke-width:1px' }));
   /* key shafts under the handle; their heads in a layer above it, so the handle never hides a head; labels with swatch and chip */
   var chips = [];
   QF.KEY_DEG.forEach(function (d, i) {
     var R = S * QF.KN - 8, c = Math.cos(d * RAD), s = -Math.sin(d * RAD);
-    gK.appendChild(el('line', { x1: CX, y1: CY, x2: f1(CX + (R - 2) * c), y2: f1(CY + (R - 2) * s), style: 'stroke:#a04000;stroke-width:2.5px' }));
+    gK.appendChild(el('line', { x1: CX, y1: CY, x2: f1(CX + (R - 2) * c), y2: f1(CY + (R - 2) * s), style: 'stroke:var(--fig-amber);stroke-width:2.5px' }));
     /* carrier segment above the handle carries the marker head, tip on the drag limit circle at R + 8 */
     gHeads.appendChild(el('line', { x1: f1(CX + (R - 2) * c), y1: f1(CY + (R - 2) * s), x2: f1(CX + (R + 6) * c), y2: f1(CY + (R + 6) * s),
-      'marker-end': 'url(#f-qfread-arr-orange)', style: 'stroke:#a04000;stroke-width:2.5px' }));
+      'marker-end': 'url(#f-qfread-arr-orange)', style: 'stroke:var(--fig-amber);stroke-width:2.5px' }));
     var lc = Math.cos(d * RAD), ls = Math.sin(d * RAD);
     var x = CX + QF.LAB_R * lc, y = CY - QF.LAB_R * ls + 6, anc = Math.abs(lc) < 0.3 ? 'middle' : (lc > 0 ? 'start' : 'end');
-    var t = el('text', { id: 'xq-k_' + QF.RG[i], x: 0, y: f1(y), style: 'fill:#2c3e50' }, QF.RG[i]); gK.appendChild(t);
+    var t = el('text', { id: 'xq-k_' + QF.RG[i], x: 0, y: f1(y), style: 'fill:var(--fig-ink);opacity:1' }, QF.RG[i]); gK.appendChild(t);
     var w = t.getComputedTextLength(), tot = w + QF.SW + 4, x0 = anc === 'start' ? x : (anc === 'middle' ? x - tot / 2 : x - tot);
     t.setAttribute('x', f1(x0 + QF.SW + 4));
-    var chip = el('rect', { x: f1(x0 - 3), y: f1(y - 16), width: f1(tot + 6), height: 21, rx: 4, style: 'fill:#d1f2eb;display:none' });
+    var chip = el('rect', { x: f1(x0 - 3), y: f1(y - 16), width: f1(tot + 6), height: 21, rx: 4, style: 'fill:var(--fig-teal-fill);display:none' });
     gK.insertBefore(chip, t); chips.push(chip);
-    gK.insertBefore(el('rect', { x: f1(x0), y: f1(y - 12), width: QF.SW, height: QF.SW, rx: 2, style: 'fill:' + QF.RCOL[i] + ';stroke:#2c3e50;stroke-width:1px' }), t);
+    gK.insertBefore(el('rect', { x: f1(x0), y: f1(y - 12), width: QF.SW, height: QF.SW, rx: 2, style: 'fill:' + QF.RCOL[i] + ';stroke:var(--fig-ink);stroke-width:1px' }), t);
   });
-  var qLine = el('line', { x1: CX, y1: CY, x2: CX, y2: CY, 'marker-end': 'url(#qrQm)', style: 'stroke:#7d3c98;stroke-width:3.5px;stroke-linecap:round' });
+  var qLine = el('line', { x1: CX, y1: CY, x2: CX, y2: CY, 'marker-end': 'url(#qrQm)', style: 'stroke:var(--fig-violet);stroke-width:3.5px;stroke-linecap:round' });
   gQ.appendChild(qLine);
   /* white direction stub inside the handle, for lengths too short for the purple arrow */
   var stub = el('line', { x1: CX, y1: CY, x2: CX, y2: CY, 'marker-end': 'url(#qrWm)',
-    style: 'stroke:#ffffff;stroke-width:2.5px;stroke-linecap:round;pointer-events:none;display:none' });
-  svg.insertBefore(stub, gHeads);
+    style: 'stroke:var(--fig-bg);stroke-width:2.5px;stroke-linecap:round;pointer-events:none;display:none' });
+  gHeads.parentNode.insertBefore(stub, gHeads);
   function stateQ() { return len > 0 ? [len * Math.cos(ang * RAD), len * Math.sin(ang * RAD)] : [0, 0]; }
   function draw() {
     var qq = stateQ(), L = lit(qq), T = len === 0 ? [] : named(L);
@@ -141,7 +146,7 @@
     var txt = readout(qq, L);
     if (txt !== out.getAttribute('data-txt')) {
       out.setAttribute('data-txt', txt);
-      out.innerHTML = len === 0 ? txt : txt.replace(/(window|wall|cat|sofa|floor)/g, '<strong style="color:#2c3e50">$1</strong>');
+      out.innerHTML = len === 0 ? txt : txt.replace(/(window|wall|cat|sofa|floor)/g, '<strong style="color:var(--fig-ink)">$1</strong>');
       handle.setAttribute('aria-valuetext', txt);
     }
     handle.setAttribute('aria-valuenow', String(Math.round(len * 50)));
@@ -159,7 +164,7 @@
      pointer really moves; a press anywhere else in the hit disc jumps the tip there and follows */
   var drag = null;
   function svgPt(ev) {
-    var m = svg.getScreenCTM(); if (!m) return null;
+    var m = gGrid.parentNode.getScreenCTM(); if (!m) return null;
     var p = svg.createSVGPoint(); p.x = ev.clientX; p.y = ev.clientY;
     return p.matrixTransform(m.inverse());
   }
@@ -173,7 +178,7 @@
   function down(ev) {
     if (ev.button !== undefined && ev.button > 0) return;
     ev.preventDefault();
-    var u = svgPt(ev), m = svg.getScreenCTM(); if (!u || !m) return;
+    var u = svgPt(ev), m = gGrid.parentNode.getScreenCTM(); if (!u || !m) return;
     var sc = Math.sqrt(m.a * m.a + m.b * m.b), q = stateQ();
     var hx = CX + S * q[0], hy = CY - S * q[1];
     var dpx = Math.sqrt((u.x - hx) * (u.x - hx) + (u.y - hy) * (u.y - hy)) * sc;
@@ -216,6 +221,7 @@
     ang = r[0]; len = r[1]; draw();
   });
   root.wtStep = function (ordinal) { px = [QF.PX_MIN,364,QF.PX_MAX][Math.max(0,Math.min(2,ordinal|0))]; slider.value = String(px); buildGrid(); draw(); };
+  if (window.MutationObserver) new MutationObserver(function () { lastFill = []; draw(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   buildGrid(); draw();
   /* B major: after Back or a bfcache restore, redraw from the slider the reader sees */
   window.addEventListener('pageshow', function () { var v = +slider.value || QF.PX_MIN; if (v !== px) { px = v; buildGrid(); } draw(); });

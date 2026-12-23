@@ -33,7 +33,8 @@
     var accBtns = Array.prototype.slice.call(document.querySelectorAll('#r1Tool [data-acc]'));
     var SVGNS = 'http://www.w3.org/2000/svg';
     var RIGHT = [1, 1, 0, 0], TAG = [1, 0, 1, 0], START = [0.05, 0.10, 0.15, 0.70];
-    var STRONG = ['#0e6b59', '#2471a3', '#ca6f1e', '#95a5a6'];
+    function themeColors(){var cs=getComputedStyle(document.documentElement);return ['--fig-teal','--fig-blue','--fig-amber','--fig-muted'].map(function(v){return cs.getPropertyValue(v).trim()||'#888';});}
+    var STRONG = themeColors();
     /* The sim, verbatim from the plan's S-R1c (sims_js.js). */
     function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
     function adv(r){const n=r.length,m=r.reduce((a,b)=>a+b,0)/n;const sd=Math.sqrt(r.reduce((a,b)=>a+(b-m)**2,0)/n);return r.map(x=>(x-m)/(sd+1e-6));}
@@ -63,8 +64,8 @@
       var col = [];
       for (var k = 0; k < 4; k++) {
         var r = document.createElementNS(SVGNS, 'rect');
-        r.setAttribute('x', g * 8); r.setAttribute('width', 7);
-        r.setAttribute('y', 120); r.setAttribute('height', 0);
+        r.setAttribute('x', 70 + g * 13.5); r.setAttribute('width', 11.5);
+        r.setAttribute('y', 224); r.setAttribute('height', 0);
         r.setAttribute('fill', STRONG[k]);
         kindGroups[k].appendChild(r);
         col.push(r);
@@ -73,9 +74,9 @@
     }
     var gBase = document.getElementById('r1tool-baseline'); if (!gBase) { gBase = document.createElementNS(SVGNS, 'g'); gBase.setAttribute('id', 'r1tool-baseline'); strip.appendChild(gBase); }
     var base = document.createElementNS(SVGNS, 'line');
-    base.setAttribute('x1', 0); base.setAttribute('y1', 119.5);
-    base.setAttribute('x2', 320); base.setAttribute('y2', 119.5);
-    base.setAttribute('stroke', '#7f8c8d'); base.setAttribute('stroke-width', 1);
+    base.setAttribute('x1', 70); base.setAttribute('y1', 224);
+    base.setAttribute('x2', 610); base.setAttribute('y2', 224);
+    base.setAttribute('style', 'stroke:var(--fig-muted);stroke-width:1.5px');
     gBase.appendChild(base);
     function regen() {
       trace = runLive(seedIdx, fmt ? 1 : 0, acc ? 1 : 0);
@@ -95,18 +96,18 @@
     function render() {
       var shown = Math.min(u, 40);
       for (var gg = 0; gg < 40; gg++) {
-        var top = 120;
+        var top = 224;
         if (gg < shown) {
           var sh = trace[gg].shares;
           for (var kk = 3; kk >= 0; kk--) {
-            var h = sh[kk] * 120;
+            var h = sh[kk] * 180;
             stripCols[gg][kk].setAttribute('y', (top - h).toFixed(1));
             stripCols[gg][kk].setAttribute('height', h.toFixed(1));
             top -= h;
           }
         } else {
           for (var kk2 = 0; kk2 < 4; kk2++) {
-            stripCols[gg][kk2].setAttribute('y', 120);
+            stripCols[gg][kk2].setAttribute('y', 224);
             stripCols[gg][kk2].setAttribute('height', 0);
           }
         }
@@ -195,6 +196,7 @@
        so the strip reads as a picture before anything is pressed. */
     var demo=document.getElementById('r1Tool');
     if(demo) demo.wtStep=function(o){stop();var s=[[true,true],[false,true],[true,false],[false,false]][Math.max(0,Math.min(3,o|0))];fmt=s[0];acc=s[1];fmtBtns.forEach(function(x){x.setAttribute('aria-pressed',x.getAttribute('data-fmt')===(fmt?'on':'off')?'true':'false');});accBtns.forEach(function(x){x.setAttribute('aria-pressed',x.getAttribute('data-acc')===(acc?'on':'off')?'true':'false');});regen();u=40;render();};
+    new MutationObserver(function(){STRONG=themeColors();stripCols.forEach(function(col){col.forEach(function(r,k){r.setAttribute('fill',STRONG[k]);});});render();}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
     regen();
     u = 40;
     render();

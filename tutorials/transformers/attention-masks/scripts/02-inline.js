@@ -47,14 +47,14 @@
     function renderStats() {
       reserveCausalStats();
       if (current < 0) {
-        stats.textContent = "Each row is one word being written, and it sees itself and the words before it.";
+        stats.textContent = "Each row is built once its word is known, and it reads that word and the words before it.";
         return;
       }
       var seenT = [], masked = [];
       for (var k = 0; k < TOK.length; k++) {
         (k <= current ? seenT : masked).push('"' + TOK[k] + '"');
       }
-      stats.textContent = 'Writing "' + TOK[current] + '", the model sees ' + seenT.join(", ") +
+      stats.textContent = 'Row for "' + TOK[current] + '", built once that word is known, reads ' + seenT.join(", ") +
         (masked.length ? '; ' + masked.join(", ") + (masked.length === 1 ? ' is' : ' are') + ' masked.' : '; nothing is masked, the sentence is complete.');
     }
 
@@ -65,7 +65,7 @@
     function reserveCausalStats() {
       var prev = stats.textContent;
       var all = TOK.map(function (t) { return '"' + t + '"'; }).join(", ");
-      stats.textContent = 'Writing "' + TOK[TOK.length - 1] + '", the model sees ' + all +
+      stats.textContent = 'Row for "' + TOK[TOK.length - 1] + '", built once that word is known, reads ' + all +
         '; nothing is masked, the sentence is complete.';
       var h = stats.getBoundingClientRect().height;
       stats.textContent = prev;
@@ -106,7 +106,7 @@
       }
       drawFlow();
     }
-    [["word being written", QY - 7], ["words it can see", KY + CHH + 20]].forEach(function(L) {
+    [["known word row", QY - 7], ["words it can read", KY + CHH + 20]].forEach(function(L) {
       var lt = document.createElementNS(NS, "text");
       lt.setAttribute("x", 2); lt.setAttribute("y", L[1]);
       lt.setAttribute("class", "rowlbl");
@@ -126,7 +126,7 @@
       g.appendChild(r); g.appendChild(tx);
       g.setAttribute("tabindex", "0");
       g.setAttribute("role", "button");
-      g.setAttribute("aria-label", "Write " + t);
+      g.setAttribute("aria-label", "Show row for " + t);
       g.addEventListener("click", function() { userSelect(i); });
       g.addEventListener("keydown", function(e) {
         if (e.key === "Enter" || e.key === " ") { e.preventDefault(); userSelect(i); }

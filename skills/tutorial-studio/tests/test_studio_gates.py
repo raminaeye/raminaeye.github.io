@@ -515,6 +515,12 @@ class TestSiteWideModernThemeAndPrivacyGates(unittest.TestCase):
         self.assertIn("project3D(", html)
         self.assertIn("is-orbiting", html)
         self.assertIn("smoothstep(0, 60,", html)
+        self.assertIn("hslToRgb(", html)
+        self.assertIn("left: 14px !important;", html)
+        # No smooth quadratic Bezier sinusoids in .gen-wave paths (must be realistic multi-burst audio waveforms)
+        import re as _re
+        for wm in _re.findall(r'<path\b[^>]*\bclass="[^"]*\bgen-wave2?\b[^"]*"[^>]*/>', html):
+            self.assertNotIn("Q", wm, f"Smooth sinusoid Q curve found in audio waveform plate: {wm[:120]}")
         res = subprocess.run(
             [sys.executable, os.path.join(REPO_ROOT, "skills", "interactive-resume", "tools", "audit_resume.py"),
              "--html", os.path.join(REPO_ROOT, "cv.html"), "--public-site", "--static-only"],

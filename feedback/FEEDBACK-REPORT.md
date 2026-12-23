@@ -919,3 +919,10 @@ Frame analysis lessons. Clean cel shapes with consistent room geography across d
 Sound analysis lessons. Door latch and hinges, footsteps, kibble pour and rattle, bowl sounds, eating, purring, and ambient room tone are physical, sparse, and synced to visible cause. No generic whoosh, bang, or chirp. Music stays quiet under real sounds.
 Our failures to compare against. Static slideshow feel, morphing faces and scale, generic effects either buried or drowning the scene, and cluttered group shots.
 Skill lessons collect only. Add a reference sample study gate before generation, a shape and silhouette check per character, a prop to sound map recorded Foley style for every visible prop action, a stable camera rule, named expression beats, and a room lock so geography, props, and lighting do not drift between cuts.
+
+### Second sample video feedback, collect only
+
+Second sample feedback for Gemini, collect only, sample untouched, do nothing with the sample itself. Sample is 9.6 seconds, 848x480, integrated loudness minus 18.76 LUFS, loudness range 8.7.
+Frame analysis lessons. Couch monster mouth overhead with room damage, ninja cat facing the monster, orb charge with silhouette inside the orb, explosion smoke spirals in a room wide shot with Hapu small in background, feeder kibble pour close, clones dash poof to bowl, normal cat eating, Hapu paw on phone dialing 911, cat asleep. Craft is clean shapes, warm sunset room, scale readable, action readable, eyelines clear, transitions carry chaos to calm.
+Sound analysis lessons. Physical sounds for orb charge, explosion, debris, feeder, kibble, poof, eating, phone, and room tone. Mix is dynamic, not loud compressed music with generic effects on top.
+Skill lessons collect only. Apply this craft to the epic redo. Study a reference sample frame by frame and by loudness dynamics before generating, lock room geography and character shapes, map every visible prop and action to its physical sound, keep silhouettes and scale readable in wide shots, and let quiet room tone and sparse synced effects carry beats instead of loud music.

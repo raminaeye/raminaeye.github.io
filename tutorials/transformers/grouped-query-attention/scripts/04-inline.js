@@ -4,37 +4,37 @@
   var NS = 'http://www.w3.org/2000/svg';
   var GS = [1, 2, 4, 8, 16, 32], gi = 3, H = 32, TOK = 10, RATE = 60;
   var gLab = document.getElementById('gqaG'), mark = document.getElementById('gqaMark'), read = document.getElementById('gqaRead');
-  var cols = ['#a04000', '#d35400', '#ca6f1e', '#873600'];
+  var cols = ['var(--fig-amber)', 'var(--fig-amber)', 'var(--fig-amber)', 'var(--fig-amber)'];
   var t0 = 0, raf = 0, beat = 0, blocks = [], fill, stream = [];
   function el(t, a, txt, p) { var e = document.createElementNS(NS, t); for (var k in a) e.setAttribute(k, a[k]); if (txt) e.textContent = txt; (p || svg).appendChild(e); return e; }
   function rnd(i, j) { var x = Math.sin(i * 12.9898 + j * 78.233) * 43758.5453; return x - Math.floor(x); }
   function build() {
     while (svg.firstChild) svg.removeChild(svg.firstChild);
     var g = GS[gi], W = 330, x0 = 22;
-    el('text', { x: 4, y: 14, style: 'font-size:14px;font-weight:700;fill:#34495e' }, 'GPU memory, sized for the multi-head cache');
-    el('rect', { x: x0 - 4, y: 22, width: W + 8, height: 104, rx: 8, style: 'fill:#ebf0f5;stroke:#5d6d7e;stroke-width:1.4px' });
+    el('text', { x: 4, y: 14, style: 'font-size:14px;font-weight:400;fill:var(--fig-ink)' }, 'GPU memory, sized for the multi-head cache');
+    el('rect', { x: x0 - 4, y: 22, width: W + 8, height: 104, rx: 8, style: 'fill:var(--fig-panel);stroke:var(--fig-muted);stroke-width:1.4px' });
     /* the box is the full multi-head cache (32 stored heads); g groups fill only g/32 of it */
     var cw = W / H, bh = 8.4, used = cw * g; blocks = [];
-    el('rect', { x: x0 + used, y: 26, width: Math.max(0, W - used), height: 96, rx: 4, style: 'fill:#fbfcfc;stroke:#aab7b8;stroke-width:1px;stroke-dasharray:4 3' });
+    el('rect', { x: x0 + used, y: 26, width: Math.max(0, W - used), height: 96, rx: 4, style: 'fill:var(--fig-bg);stroke:var(--fig-border);stroke-width:1px;stroke-dasharray:4 3' });
     for (var c = 0; c < g; c++) for (var t = 0; t < TOK; t++) {
       blocks.push(el('rect', { x: x0 + c * cw + 1, y: 30 + t * 9.2, width: cw - 2, height: bh, style: 'fill:' + cols[c % 4] }));
     }
-    if (g < H) el('text', { x: x0 + used + (W - used) / 2, y: 80, 'text-anchor': 'middle', style: 'font-size:14px;fill:#566573' }, 'not stored');
+    if (g < H) el('text', { x: x0 + used + (W - used) / 2, y: 80, 'text-anchor': 'middle', style: 'font-size:14px;fill:var(--fig-muted)' }, 'not stored');
     stream = [];
     var ns = Math.min(6, g);
-    for (var s2 = 0; s2 < ns; s2++) stream.push(el('rect', { x: 0, y: 0, width: Math.max(4, used / ns - 3), height: 6, rx: 1, style: 'fill:#d35400;opacity:0' }));
-    el('rect', { x: x0 - 4, y: 172, width: W + 8, height: 30, rx: 6, style: 'fill:#fff;stroke:#2c3e50;stroke-width:1.4px' });
-    fill = el('rect', { x: x0 - 3, y: 173, width: 0, height: 28, rx: 5, style: 'fill:#d6eaf8' });
-    el('text', { x: x0 + W / 2, y: 192, 'text-anchor': 'middle', style: 'font-size:14px;font-weight:700' }, 'compute');
-    el('text', { x: 4, y: 220, style: 'font-size:14px;fill:#566573' }, 'illustrative: the time to read the cache');
+    for (var s2 = 0; s2 < ns; s2++) stream.push(el('rect', { x: 0, y: 0, width: Math.max(4, used / ns - 3), height: 6, rx: 1, style: 'fill:var(--fig-amber);opacity:0' }));
+    el('rect', { x: x0 - 4, y: 172, width: W + 8, height: 30, rx: 6, style: 'fill:var(--fig-panel);stroke:var(--fig-ink);stroke-width:1.4px' });
+    fill = el('rect', { x: x0 - 3, y: 173, width: 0, height: 28, rx: 5, style: 'fill:var(--fig-blue-fill)' });
+    el('text', { x: x0 + W / 2, y: 192, 'text-anchor': 'middle', style: 'font-size:14px;font-weight:400' }, 'compute');
+    el('text', { x: 4, y: 220, style: 'font-size:14px;fill:var(--fig-muted)' }, 'illustrative: the time to read the cache');
     /* 32 query-head rows with brackets */
     var ry = 244, rh = 6, gap = 2, per = H / g;
-    el('text', { x: 4, y: 238, style: 'font-size:14px;font-weight:700;fill:#7d3c98' }, '32 query heads, each attending its own way');
+    el('text', { x: 4, y: 238, style: 'font-size:14px;font-weight:400;fill:var(--fig-violet)' }, '32 query heads, each attending its own way');
     for (var i = 0; i < H; i++) {
       var grp = Math.floor(i / per), y = ry + 6 + i * (rh + gap);
       for (var k = 0; k < TOK; k++) {
         var wv = rnd(i, k); wv = wv * wv;
-        el('rect', { x: x0 + k * (W / TOK), y: y, width: W / TOK - 1, height: rh, style: 'fill:#117a7a;opacity:' + (0.12 + 0.88 * wv).toFixed(2) });
+        el('rect', { x: x0 + k * (W / TOK), y: y, width: W / TOK - 1, height: rh, style: 'fill:var(--fig-teal);opacity:' + (0.12 + 0.88 * wv).toFixed(2) });
       }
     }
     for (var gq = 0; gq < g; gq++) {

@@ -90,14 +90,14 @@
         /* Dashed full-fine-tune lines, then their direct right-edge labels.
            Sweep (a): labels are drawn after the marks they annotate. */
         svg.appendChild(el('line', {x1: ML, y1: Y(easyFT), x2: VBW - MR, y2: Y(easyFT),
-                                   'class': 'ft-line', stroke: '#3498db'}));
+                                   'class': 'ft-line', stroke: 'var(--fig-blue)'}));
         svg.appendChild(el('line', {x1: ML, y1: Y(hardFT), x2: VBW - MR, y2: Y(hardFT),
-                                   'class': 'ft-line', stroke: '#e67e22'}));
+                                   'class': 'ft-line', stroke: 'var(--fig-amber)'}));
         var le = label(VBW - MR + 14, Y(easyFT) - 4, ftETxt, 'ft-label', 'start');
-        le.setAttribute('fill', '#2471a3');
+        le.setAttribute('fill', 'var(--fig-blue)');
         le.setAttribute('dominant-baseline', 'central');
         var lh = label(VBW - MR + 14, Y(hardFT) + 5, ftHTxt, 'ft-label', 'start');
-        lh.setAttribute('fill', '#b45309');
+        lh.setAttribute('fill', 'var(--fig-amber)');
         lh.setAttribute('dominant-baseline', 'central');
         svg.appendChild(le);
         svg.appendChild(lh);
@@ -114,8 +114,8 @@
         dyn.dotsH = [];
         for (i = 0; i < ranks.length; i++) {
           (function(idx) {
-            var dot1 = el('circle', {cx: X(idx), cy: Y(easy[idx]), r: 4.5, fill: '#3498db'});
-            var dot2 = el('circle', {cx: X(idx), cy: Y(hard[idx]), r: 4.5, fill: '#e67e22'});
+            var dot1 = el('circle', {cx: X(idx), cy: Y(easy[idx]), r: 4.5, fill: 'var(--fig-blue)'});
+            var dot2 = el('circle', {cx: X(idx), cy: Y(hard[idx]), r: 4.5, fill: 'var(--fig-amber)'});
             dot1.style.display = 'none';
             dot2.style.display = 'none';
             dyn.dotsE.push(dot1);
@@ -128,7 +128,7 @@
            dashed-line name sits above the dashed lines. On phones the
            legend sat on the FT labels baseline, so it moves to the
            bottom margin below the plot, clear of the FT labels. */
-        var halo = 'paint-order:stroke;stroke:#ffffff;stroke-width:4px;stroke-linejoin:round';
+        var halo = 'paint-order:stroke;stroke:var(--fig-panel);stroke-width:4px;stroke-linejoin:round';
         var ftKey = label(ML + 4, mobile ? VBH - 28 : Y(easyFT) - 8, 'dashed = full fine-tune' + (mobile ? ' (FT)' : ''), 'legend-text', 'start');
         ftKey.setAttribute('style', halo);
         svg.appendChild(ftKey);
@@ -141,9 +141,9 @@
           var te2 = el('tspan', {x: X(0) + 4, dy: 15}); te2.textContent = 'task';
           dyn.labE.appendChild(te1); dyn.labE.appendChild(te2);
         }
-        dyn.labE.setAttribute('style', 'fill:#2471a3;' + halo);
+        dyn.labE.setAttribute('style', 'fill:var(--fig-blue);' + halo);
         dyn.labH = label(X(3) + 8, Y(hard[3]) + 28, 'hard task', 'curve-name', 'start');
-        dyn.labH.setAttribute('style', 'fill:#b45309;' + halo);
+        dyn.labH.setAttribute('style', 'fill:var(--fig-amber);' + halo);
         dyn.labE.style.display = 'none';
         dyn.labH.style.display = 'none';
         svg.appendChild(dyn.labE);

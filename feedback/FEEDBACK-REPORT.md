@@ -939,3 +939,11 @@ Process stays careful. One picture per scene in the storyboard first, with a mus
 ### Music tracks per scene, collect only
 
 Skill feedback for Gemini, collect only. Generate maybe 20 tracks, separate songs per world and per scene, then combine, level, and stitch them into the final soundtrack. One song never carries the whole video. Each world and scene gets its own track so the music changes with the place and the beat instead of one bed running under everything.
+
+### Pishi audio, careful, collect only
+
+Pishi audio feedback for Gemini, collect only. One song fails the whole video. Generate up to 50 separate tracks, per world and per scene, then combine, level, and stitch them with transitions timed exact to the scene changes. This sharpens the earlier 20 track note. The count is up to 50, and no single track carries more than its own world or scene.
+Opera candidate A is preferred because it has an actual meow. Reality screaming is extracted from real audio, not synthesized. Battle gets separate songs per battle beat. Reality stays quiet, with room tone and silence carrying the beats.
+Synthesized kibble that sounds like white noise is rejected. Effects are extracted from Ramin supplied samples, kibble, door, feeder, poof, explosion, eating, and phone, and placed in front of the music with silence and ducking so each effect is heard at its visible cause.
+Listen check every candidate before it is used. Measured levels are not proof that an effect is audible or that a track fits its scene.
+Scenes, transitions, music, and animation must all read clear together. A transition is not done until the picture change, the music change, and the effect at the cut line up and can be heard and seen as one beat.

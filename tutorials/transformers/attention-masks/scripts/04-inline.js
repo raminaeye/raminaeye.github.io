@@ -37,7 +37,7 @@
           ' added so every sequence in the batch has the same length, ignored by every query.';
       }
       var notes = {
-        none: 'With no mask, every query sees every key, the whole sentence at once.',
+        none: P === 0 ? 'With no mask, every query sees every key, the whole sentence at once.' : 'With no mask, every query sees every key, including the ' + P + ' padding ' + (P === 1 ? 'key' : 'keys') + ' at the end.',
         causal: 'With the causal mask, the third query cannot read the fourth or fifth key, because in generation those tokens do not exist yet when the third is being built.',
         padding: P === 0
           ? 'With 0 padding tokens, the padding mask blocks nothing.'
@@ -55,7 +55,7 @@
     function reserveMaskStats() {
       var prev = stats.textContent, max = 0, i, P;
       var samples = [
-        'With no mask, every query sees every key, the whole sentence at once.',
+        'With no mask, every query sees every key, including the 4 padding keys at the end.',
         'With the causal mask, the third query cannot read the fourth or fifth key, because in generation those tokens do not exist yet when the third is being built.'
       ];
       for (P = 0; P <= 4; P++) {

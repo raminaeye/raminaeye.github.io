@@ -58,6 +58,7 @@
     else msg = 'Attention costs more. The square has passed the dashed outline and grows faster than the strip with every extra token.';
     slider.setAttribute('aria-valuetext', 'length ' + Math.round(n) + ' tokens');
     read.textContent = msg + ' Current length ' + Math.round(n) + ' tokens, current width ' + d + '.';
+    svg.setAttribute('aria-label', 'A square for attention and a strip for the feed-forward network, drawn to one scale. ' + msg + ' Current length ' + Math.round(n) + ' tokens, current width ' + d + '.');
   }
   slider.addEventListener('input', draw);
   for (var i = 0; i < dBtns.length; i++) dBtns[i].addEventListener('click', function () {

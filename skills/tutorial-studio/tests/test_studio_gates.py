@@ -532,13 +532,22 @@ class TestSiteWideModernThemeAndPrivacyGates(unittest.TestCase):
         with open(os.path.join(REPO_ROOT, "tutorial-nav.js"), encoding="utf-8") as f:
             nav = f.read()
         self.assertIn('html[data-theme="dark"] body{background:#08090C!important', nav)
-        self.assertIn('html[data-theme="dark"] var{background:#1E2633!important', nav)
+        self.assertIn('var,.mvar,var.num,var.term{background:transparent!important', nav)
+        self.assertIn('html[data-theme="dark"] :not(pre)>code{background:transparent!important', nav)
+        self.assertIn('nav.tut-seq a{', nav)
+        self.assertIn('padding:9px 18px!important', nav)
+        self.assertIn('function fixDarkModeInlineColors()', nav)
         self.assertIn('html[data-theme="dark"] figure svg', nav)
-        self.assertIn('id = \'tutThemeToggle\'', nav)
+        self.assertIn("id = 'tutThemeToggle'", nav)
         self.assertIn("href = 'cv.html'", nav)
         with open(os.path.join(REPO_ROOT, "wt-sw.js"), encoding="utf-8") as f:
             sw = f.read()
         self.assertIn("cache: 'no-cache'", sw)
+        res = subprocess.run(
+            [sys.executable, os.path.join(REPO_ROOT, "skills", "tutorial-studio", "tools", "audit_dark_mode.py")],
+            capture_output=True, text=True,
+        )
+        self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
 
 
 if __name__ == "__main__":

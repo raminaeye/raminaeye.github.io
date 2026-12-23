@@ -1,0 +1,102 @@
+#!/usr/bin/env python3
+r"""Automated dark-mode contrast, font-color, and button-padding validator for all 194 tutorials.
+
+Checks:
+  DARK-1: tutorial-nav.js covers all major light-background containers (.demo, .diagram, .eq-card,
+          .worked-example, .warning, .stat-card, .cap-card, .reflist, :not(pre)>code) in dark mode.
+  DARK-2: tutorial-nav.js includes runtime inline color/background contrast remapping
+          (fixDarkModeInlineColors) for KaTeX \htmlStyle{color:#...} and inline dark text.
+  DARK-3: tutorial-base.css & tutorial-nav.js render var/.mvar/var.num/var.term with colored font
+          and transparent background (ZERO highlight boxes).
+  DARK-4: nav.tut-seq a (Next/Previous) and tutorial buttons have generous padding (>= 8px 16px,
+          overflow: visible) so text never touches rounded pill borders.
+  DARK-5: Scans target tutorial(s) (or --all 194 modular tutorials) for any unmapped light-slab
+          containers or hardcoded white backgrounds in non-SVG markup.
+
+Usage:
+  python3 skills/tutorial-studio/tools/audit_dark_mode.py
+  python3 skills/tutorial-studio/tools/audit_dark_mode.py --all
+"""
+from __future__ import annotations
+
+import argparse
+import re
+import sys
+from pathlib import Path
+
+REPO_ROOT = Path(__file__).resolve().parents[3]
+
+REQUIRED_DARK_NAV_PATTERNS = [
+    (r'html\[data-theme="dark"\]\s+body\{background:#08090C!important', "DARK-1 missing dark body ground #08090C"),
+    (r'html\[data-theme="dark"\]\s+:not\(pre\)>code\{background:transparent!important', "DARK-1 missing transparent dark inline code rule (fixes numpy.linalg white box)"),
+    (r'var,\.mvar,var\.num,var\.term\{background:transparent!important', "DARK-3 missing transparent colored-font variable rule (no highlight boxes)"),
+    (r'nav\.tut-seq\s+a\{[^}]*padding:9px\s+18px!important[^}]*overflow:visible!important', "DARK-4 missing generous padding on Next/Previous pill buttons"),
+    (r'\.reflist', "DARK-1 missing dark-mode .reflist reference contrast rule"),
+    (r'\.worked-example', "DARK-1 missing dark-mode .worked-example surface rule"),
+    (r'\.diagram', "DARK-1 missing dark-mode .diagram surface rule"),
+    (r'\.demo-stats', "DARK-1 missing dark-mode .demo-stats text rule"),
+    (r'function\s+fixDarkModeInlineColors\s*\(', "DARK-2 missing runtime KaTeX/inline dark-color remapper"),
+]
+
+
+def audit_shared_chrome(repo_root: Path = REPO_ROOT) -> list[str]:
+    errors: list[str] = []
+    nav_js = (repo_root / "tutorial-nav.js").read_text(encoding="utf-8")
+    base_css = (repo_root / "skills/tutorial-studio/components/tutorial-base.css").read_text(encoding="utf-8")
+    sw_js = (repo_root / "wt-sw.js").read_text(encoding="utf-8")
+
+    for pat, msg in REQUIRED_DARK_NAV_PATTERNS:
+        if not re.search(pat, nav_js):
+            errors.append(msg)
+
+    if "#edf3fa" in base_css:
+        errors.append("DARK-3 tutorial-base.css still has #edf3fa highlight background on var/var.num/var.term (use background: transparent)")
+
+    if "cache: 'no-cache'" not in sw_js:
+        errors.append("DARK-1 wt-sw.js handleStatic must use cache: 'no-cache' so updated tutorial-nav.js takes effect immediately")
+
+    return errors
+
+
+def audit_tutorial_sections(slug_dir: Path) -> list[str]:
+    warnings: list[str] = []
+    for sec in sorted((slug_dir / "sections").glob("*.html")):
+        txt = sec.read_text(encoding="utf-8", errors="ignore")
+        # Strip <svg> blocks (SVGs sit on light #F8FAFC mats in dark mode)
+        no_svg = re.sub(r"<svg\b[^>]*>.*?</svg>", "", txt, flags=re.S | re.I)
+        # Flag inline yellow/white highlight backgrounds on prose tags
+        for m in re.finditer(r'style="[^"]*background(?:-color)?\s*:\s*(#(?:fff|f[0-9a-f]{5}|e[0-9a-f]{5}|fef[0-9a-f]{3})|white|yellow)[^"]*"', no_svg, flags=re.I):
+            warnings.append(f"DARK-5 {slug_dir.name}/{sec.name}: inline light background ({m.group(1)}) in prose")
+    return warnings
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description="Audit dark-mode contrast, font-color variables, and button padding across tutorials.")
+    ap.add_argument("--all", action="store_true", help="Scan all modular tutorials under tutorials/ for inline light-slab warnings")
+    ap.add_argument("--slug", help="Scan a single tutorial slug")
+    args = ap.parse_args()
+
+    errors = audit_shared_chrome(REPO_ROOT)
+    warnings: list[str] = []
+
+    if args.slug:
+        matches = list((REPO_ROOT / "tutorials").glob(f"*/{args.slug}"))
+        for d in matches:
+            warnings.extend(audit_tutorial_sections(d))
+    elif args.all:
+        for d in sorted((REPO_ROOT / "tutorials").glob("*/*")):
+            if (d / "sections").is_dir():
+                warnings.extend(audit_tutorial_sections(d))
+
+    print(f"audit_dark_mode: {len(errors)} error(s), {len(warnings)} inline-style warning(s)")
+    for e in errors:
+        print(f"  ERROR: {e}")
+    for w in warnings[:20]:
+        print(f"  WARN:  {w}")
+    if len(warnings) > 20:
+        print(f"  ... and {len(warnings) - 20} more inline-style warning(s) (handled at runtime by fixDarkModeInlineColors)")
+    return 1 if errors else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

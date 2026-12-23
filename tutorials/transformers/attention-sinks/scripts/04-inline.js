@@ -12,7 +12,7 @@
   function draw() {
     while (svg.firstChild) svg.removeChild(svg.firstChild);
     var st = state(t, S), cx = 160, cy = 128, R = 98, W = SLOTS - S;
-    el('text', { x: 4, y: 14, style: 'font-size:14px;font-weight:700;fill:#34495e' }, 'cache slots; the newest query in the centre');
+    el('text', { x: 4, y: 14, style: 'font-size:14px;font-weight:400;fill:var(--fig-ink)' }, 'cache slots; the newest query in the centre');
     var held = {};
     for (var id = Math.max(0, t - W); id < t; id++) held[slotOf(id, S)] = id;
     for (var p = 0; p < Math.min(S, t); p++) held[p] = p;
@@ -25,34 +25,34 @@
         else if (first || (sink && st === 'ok')) wgt = first ? 0.95 : 0.35;
         else wgt = 0.12 + 0.45 * Math.max(0, 1 - (t - 1 - tok) / 5);
         if (st === 'part' && first) wgt = 0.6;
-        el('line', { x1: cx, y1: cy, x2: x, y2: y, style: 'stroke:' + (st === 'bad' ? '#c0392b' : '#117a7a') + ';stroke-width:' + (0.8 + 7 * wgt).toFixed(1) + 'px;opacity:.7' });
+        el('line', { x1: cx, y1: cy, x2: x, y2: y, style: 'stroke:' + (st === 'bad' ? 'var(--fig-rose)' : 'var(--fig-teal)') + ';stroke-width:' + (0.8 + 7 * wgt).toFixed(1) + 'px;opacity:.7' });
       }
-      el('circle', { cx: x, cy: y, r: 15, style: 'fill:' + (tok === null ? '#f4f6f7' : sink ? '#f5b7b1' : '#d1f2eb') + ';stroke:' + (sink ? '#b03a2e' : '#117a7a') + ';stroke-width:1.6px' });
-      if (sink) el('text', { x: x, y: y + 4, 'text-anchor': 'middle', style: 'font-size:14px;font-weight:700;fill:#b03a2e' }, 'sink');
+      el('circle', { cx: x, cy: y, r: 15, style: 'fill:' + (tok === null ? 'var(--fig-panel)' : sink ? 'var(--fig-rose-fill)' : 'var(--fig-teal-fill)') + ';stroke:' + (sink ? 'var(--fig-rose)' : 'var(--fig-teal)') + ';stroke-width:1.6px' });
+      if (sink) el('text', { x: x, y: y + 4, 'text-anchor': 'middle', style: 'font-size:14px;font-weight:400;fill:var(--fig-rose)' }, 'sink');
     }
-    el('circle', { cx: cx, cy: cy, r: 26, style: 'fill:#f4ecf7;stroke:#7d3c98;stroke-width:2px' });
-    el('text', { x: cx, y: cy + 4, 'text-anchor': 'middle', style: 'font-size:14px;font-weight:700;fill:#7d3c98' }, 'newest');
+    el('circle', { cx: cx, cy: cy, r: 26, style: 'fill:var(--fig-violet-fill);stroke:var(--fig-violet);stroke-width:2px' });
+    el('text', { x: cx, y: cy + 4, 'text-anchor': 'middle', style: 'font-size:14px;font-weight:400;fill:var(--fig-violet)' }, 'newest');
     /* where the attention goes */
     var y0 = 252, BW = 312, parts;
-    if (st === 'ok') parts = [['parked on sinks', 0.5, '#e6b0aa'], ['recent window', 0.5, '#a3e4d7']];
-    else if (st === 'part') parts = [['parked', 0.25, '#e6b0aa'], ['misplaced', 0.25, '#f5cba7'], ['recent window', 0.5, '#a3e4d7']];
-    else parts = [['misplaced on recent', 0.5, '#f5cba7'], ['recent window', 0.5, '#a3e4d7']];
-    el('text', { x: 4, y: y0 - 6, style: 'font-size:14px;font-weight:700;fill:#34495e' }, 'where the newest query\u2019s attention goes');
+    if (st === 'ok') parts = [['parked on sinks', 0.5, 'var(--fig-rose-fill)'], ['recent window', 0.5, 'var(--fig-teal-fill)']];
+    else if (st === 'part') parts = [['parked', 0.25, 'var(--fig-rose-fill)'], ['misplaced', 0.25, 'var(--fig-amber-fill)'], ['recent window', 0.5, 'var(--fig-teal-fill)']];
+    else parts = [['misplaced on recent', 0.5, 'var(--fig-amber-fill)'], ['recent window', 0.5, 'var(--fig-teal-fill)']];
+    el('text', { x: 4, y: y0 - 6, style: 'font-size:14px;font-weight:400;fill:var(--fig-ink)' }, 'where the newest query\u2019s attention goes');
     var xb = 4;
     for (var q = 0; q < parts.length; q++) {
       var wd = BW * parts[q][1];
-      el('rect', { x: xb, y: y0, width: wd, height: 26, style: 'fill:' + parts[q][2] + ';stroke:#fff;stroke-width:1.5px' });
-      el('text', { x: xb + wd / 2, y: y0 + 17, 'text-anchor': 'middle', style: 'font-size:14px;fill:#2c3e50' }, parts[q][0]);
+      el('rect', { x: xb, y: y0, width: wd, height: 26, style: 'fill:' + parts[q][2] + ';stroke:var(--fig-panel);stroke-width:1.5px' });
+      el('text', { x: xb + wd / 2, y: y0 + 17, 'text-anchor': 'middle', style: 'font-size:14px;fill:var(--fig-ink)' }, parts[q][0]);
       xb += wd;
     }
     /* stream health, one cell per token */
     var y1 = 316, cw = BW / TMAX;
-    el('text', { x: 4, y: y1 - 6, style: 'font-size:14px;font-weight:700;fill:#34495e' }, 'stream health, one cell per token');
+    el('text', { x: 4, y: y1 - 6, style: 'font-size:14px;font-weight:400;fill:var(--fig-ink)' }, 'stream health, one cell per token');
     for (var k = 1; k <= TMAX; k++) {
-      var sk = state(k, S), col = k > t ? '#f4f6f7' : sk === 'ok' ? '#117a7a' : sk === 'part' ? '#d68910' : '#c0392b';
+      var sk = state(k, S), col = k > t ? 'var(--fig-panel)' : sk === 'ok' ? 'var(--fig-teal)' : sk === 'part' ? 'var(--fig-amber)' : 'var(--fig-rose)';
       el('rect', { x: 4 + (k - 1) * cw, y: y1, width: cw - 1, height: 18, style: 'fill:' + col });
     }
-    el('text', { x: 4, y: 368, style: 'font-size:14px;fill:#566573' }, 'Illustrative schematic of the finding');
+    el('text', { x: 4, y: 368, style: 'font-size:14px;fill:var(--fig-muted)' }, 'Illustrative schematic of the finding');
     var msg;
     if (st === 'bad') msg = '<strong>No sinks: the first token was overwritten.</strong> The attention it caught lands on tokens that never held it in training, and the output falls apart.';
     else if (st === 'part') msg = '<strong>One sink: only part of the parked attention has its anchor.</strong> One or two first tokens recover quality only partly.';

@@ -53,6 +53,7 @@
       count.textContent = st === 0 ? 'start' : st === LAST ? 'unknown character' : 'piece ' + st + ' of ' + PIECES.length;
       prev.disabled = st === 0; next.disabled = st === LAST;
     }
+    root.wtStep = function (i) { show(Math.max(0, Math.min(LAST, i))); };
     prev.addEventListener('click', function () { if (step > 0) show(step - 1); });
     next.addEventListener('click', function () { if (step < LAST) show(step + 1); });
     function fitRead() {
@@ -148,5 +149,10 @@
     minus.addEventListener('click', function () { range.value = Math.max(1, +range.value - 1); draw(); });
     plus.addEventListener('click', function () { range.value = Math.min(+range.max, +range.value + 1); draw(); });
     draw();
+    root.wtStep = function () {
+      cur = 'readme';
+      btns.forEach(function (bt) { bt.setAttribute('aria-pressed', bt.getAttribute('data-p') === cur ? 'true' : 'false'); });
+      range.value = '4'; draw();
+    };
   })();
   

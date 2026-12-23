@@ -213,6 +213,20 @@
     draw();
   });
   for (var t = 0; t < segs.length; t++) segs[t].setAttribute('aria-pressed', segs[t].classList.contains('active') ? 'true' : 'false');
+  root.wtStep = function (i) {
+    var table = [
+      ['sample',0,0],['greedy',0,0],['greedy',0,1],['greedy',0,2],
+      ['greedy',0,2],['greedy',0,3],['greedy',0,4],['greedy',4,4]
+    ];
+    var s = table[Math.max(0, Math.min(table.length - 1, i))];
+    mode = s[0]; pos = s[1]; st = s[2]; switchMsg = false; drawMsg = false;
+    for (var t = 0; t < segs.length; t++) {
+      var on = segs[t].getAttribute('data-m') === mode;
+      segs[t].classList.toggle('active', on);
+      segs[t].setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+    draw();
+  };
   pos = 0; st = 0;
   draw();
 })();

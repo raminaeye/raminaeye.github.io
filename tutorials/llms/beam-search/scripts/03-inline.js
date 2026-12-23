@@ -180,6 +180,12 @@ var BS = (function () {
       (alpha === 0 ? ' on the plain sum.' : plain === win ? ', and it also wins on the plain sum.' :
        ', while the plain sum would pick \u201c' + plain + '\u201d.');
   }
+  var btRoot = document.getElementById('beamTool');
+  if (btRoot) btRoot.wtStep = function (i) {
+    var table = [[2,2],[1,2],[3,0],[3,0],[3,0],[3,0]];
+    var s = table[Math.max(0, Math.min(table.length - 1, i))];
+    wS.value = String(s[0]); aS.value = String(s[1]); upd();
+  };
   wS.addEventListener('input', upd); aS.addEventListener('input', upd);
   upd();
 })();

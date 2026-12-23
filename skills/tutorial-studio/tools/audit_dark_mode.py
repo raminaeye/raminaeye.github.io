@@ -37,6 +37,10 @@ REQUIRED_DARK_NAV_PATTERNS = [
     (r'\.diagram', "DARK-1 missing dark-mode .diagram surface rule"),
     (r'\.demo-stats', "DARK-1 missing dark-mode .demo-stats text rule"),
     (r'function\s+fixDarkModeInlineColors\s*\(', "DARK-2 missing runtime KaTeX/inline dark-color remapper"),
+    (r'html\[data-theme="dark"\]\s+\.pc-row\{[^}]*background:#141922!important', "DARK-1 missing dark-mode .pc-row play bar rule"),
+    (r'html\[data-theme="dark"\]\s+\.wt-bar\{[^}]*background:rgba\(16,21,31', "DARK-1 missing dark-mode .wt-bar sticky player rule"),
+    (r'--fig-panel:#161D29', "DARK-1 tutorial-nav.js --fig-* tokens must match tutorial-base.css (--fig-panel)"),
+    (r'\.canvas-wrap:has\(svg\[data-theme-svg="adaptive"\]\)', "DARK-1 adaptive SVG inside .canvas-wrap must not sit on a white mat"),
 ]
 
 

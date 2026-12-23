@@ -747,12 +747,35 @@
     'html[data-theme="dark"] th,html[data-theme="dark"] .datatable th{background:#1B2230!important;color:#FFFFFF!important;border-color:#334054!important}' +
     'html[data-theme="dark"] td,html[data-theme="dark"] .datatable td{background:#11161F!important;color:#E6ECF4!important;border-color:#2B3648!important}' +
     'html[data-theme="dark"] .datatable tr:nth-child(even) td{background:#171D28!important}' +
-    /* Dark-native adaptive SVG tokens (--fig-*): Muse uses data-theme-svg="adaptive" on upgraded SVGs so they render natively on dark mode with ZERO white mat */
-    ':root{--fig-bg:#f8fafc;--fig-card:#ffffff;--fig-ink:#1e293b;--fig-muted:#475569;--fig-border:#cbd5e1;--fig-blue:#1f618d;--fig-blue-bg:#eef5fb;--fig-teal:#0f766e;--fig-teal-bg:#edf7f4;--fig-amber:#b45309;--fig-amber-bg:#fdf6ee;--fig-rose:#b91c1c;--fig-rose-bg:#fdf2f2;--fig-purple:#6c3483;--fig-purple-bg:#f5f0fa}' +
-    'html[data-theme="dark"]{--fig-bg:#0F141D;--fig-card:#161E2B;--fig-ink:#E6ECF4;--fig-muted:#9AA8BC;--fig-border:#334054;--fig-blue:#7CC4FA;--fig-blue-bg:#142235;--fig-teal:#5EEAD4;--fig-teal-bg:#112624;--fig-amber:#FDBA74;--fig-amber-bg:#291F14;--fig-rose:#FCA5A5;--fig-rose-bg:#2A1619;--fig-purple:#D8B4FE;--fig-purple-bg:#21172E}' +
-    'html[data-theme="dark"] figure svg:not([data-theme-svg="adaptive"]),html[data-theme="dark"] .diagram svg:not([data-theme-svg="adaptive"]),html[data-theme="dark"] .demo svg:not([data-theme-svg="adaptive"]),html[data-theme="dark"] .canvas-wrap,html[data-theme="dark"] .demo canvas,html[data-theme="dark"] .diagram canvas{background:#F8FAFC!important;border-radius:14px!important;padding:10px;border:1px solid #334054!important;box-shadow:0 12px 32px -12px rgba(0,0,0,.75)}' +
-    'html[data-theme="dark"] figure svg[data-theme-svg="adaptive"],html[data-theme="dark"] .diagram svg[data-theme-svg="adaptive"]{background:var(--fig-bg)!important;border-radius:14px!important;border:1px solid var(--fig-border)!important;padding:6px}' +
+    /* Dark-native adaptive SVG tokens (--fig-*): unified with tutorial-base.css & diagram-contract.md */
+    ':root{--fig-bg:#F8FAFC;--fig-panel:#FFFFFF;--fig-border:#CBD5E1;--fig-grid:#E2E8F0;--fig-ink:#1E293B;--fig-muted:#64748B;--fig-blue:#2563EB;--fig-blue-fill:#EFF6FF;--fig-amber:#B45309;--fig-amber-fill:#FFFBEB;--fig-teal:#0F766E;--fig-teal-fill:#F0FDFA;--fig-violet:#6D28D9;--fig-violet-fill:#F5F3FF;--fig-rose:#BE123C;--fig-rose-fill:#FFF1F2}' +
+    'html[data-theme="dark"]{--fig-bg:#0F141D;--fig-panel:#161D29;--fig-border:#2C3748;--fig-grid:#222B3A;--fig-ink:#E6EAF0;--fig-muted:#98A4B3;--fig-blue:#60A5FA;--fig-blue-fill:rgba(96,165,250,0.14);--fig-amber:#FBBF24;--fig-amber-fill:rgba(251,191,36,0.14);--fig-teal:#2DD4BF;--fig-teal-fill:rgba(45,212,191,0.14);--fig-violet:#A78BFA;--fig-violet-fill:rgba(167,139,250,0.14);--fig-rose:#FB7185;--fig-rose-fill:rgba(251,113,133,0.14)}' +
+    'html[data-theme="dark"] figure svg:not([data-theme-svg="adaptive"]),html[data-theme="dark"] .diagram svg:not([data-theme-svg="adaptive"]),html[data-theme="dark"] .demo svg:not([data-theme-svg="adaptive"]),html[data-theme="dark"] .canvas-wrap:not(:has(svg[data-theme-svg="adaptive"])):not([data-theme-canvas="adaptive"]),html[data-theme="dark"] .demo canvas:not([data-theme-canvas="adaptive"]),html[data-theme="dark"] .diagram canvas:not([data-theme-canvas="adaptive"]){background:#F8FAFC!important;border-radius:14px!important;padding:10px;border:1px solid #334054!important;box-shadow:0 12px 32px -12px rgba(0,0,0,.75)}' +
+    'html[data-theme="dark"] .canvas-wrap:has(svg[data-theme-svg="adaptive"]){background:transparent!important;border:0!important;padding:0!important;box-shadow:none!important}' +
+    'html[data-theme="dark"] figure svg[data-theme-svg="adaptive"],html[data-theme="dark"] .diagram svg[data-theme-svg="adaptive"],html[data-theme="dark"] .demo svg[data-theme-svg="adaptive"]{background:var(--fig-bg)!important;border-radius:14px!important;border:1px solid var(--fig-border)!important;padding:6px;box-shadow:0 12px 32px -14px rgba(0,0,0,.65)}' +
     'html[data-theme="dark"] .canvas-wrap canvas{padding:0!important;border:0!important;box-shadow:none!important}' +
+    /* Dark-mode Walkthrough & Podcast Play Bar, Play Options, Chapters Sheet & Transcript Panel */
+    'html[data-theme="dark"] .pc-row{color-scheme:dark!important;background:#141922!important;border-color:#334054!important;color:#E6ECF4!important;border-radius:14px!important;padding:10px 14px!important;gap:8px 10px!important}' +
+    'html[data-theme="dark"] .pc-btn{background:#1E2633!important;border-color:#3A4960!important;color:#E6ECF4!important;border-radius:999px!important;padding:8px 16px!important;min-height:36px!important}' +
+    'html[data-theme="dark"] .pc-btn:hover{background:#273244!important;border-color:#A9B8FF!important;color:#FFFFFF!important}' +
+    'html[data-theme="dark"] .pc-nb{color:#A9B8FF!important}' +
+    'html[data-theme="dark"] .pc-msg,html[data-theme="dark"] [data-wt-span="notebooklm"] .pc-msg,html[data-theme="dark"] .wt-part-cover{color:#B8C4D4!important}' +
+    'html[data-theme="dark"] .wt-music label,html[data-theme="dark"] .wt-saved{color:#CBD5E1!important}' +
+    'html[data-theme="dark"] .wt-music select{color-scheme:dark!important;background:#1E2633!important;border-color:#3A4960!important;color:#E6ECF4!important;border-radius:999px!important;padding:6px 14px!important;min-height:36px!important}' +
+    'html[data-theme="dark"] .wt-music input[type=range]{accent-color:#7D91FF!important}' +
+    'html[data-theme="dark"] .wt-bar{color-scheme:dark!important;background:rgba(16,21,31,.96)!important;backdrop-filter:blur(14px)!important;color:#E6ECF4!important;border-top-color:#334054!important;box-shadow:0 -12px 32px rgba(0,0,0,.55)!important}' +
+    'html[data-theme="dark"] .wt-bar button,html[data-theme="dark"] .wt-bar-speed{color-scheme:dark!important;background:#1E2633!important;color:#E6ECF4!important;border-color:#3A4960!important;border-radius:999px!important;padding:8px 16px!important;min-height:38px!important}' +
+    'html[data-theme="dark"] .wt-bar button:hover,html[data-theme="dark"] .wt-bar-speed:hover{background:#273244!important;border-color:#A9B8FF!important;color:#FFFFFF!important}' +
+    'html[data-theme="dark"] .wt-bar-track::before{background:#2C3748!important}' +
+    'html[data-theme="dark"] .wt-bar-trackfill{background:#7D91FF!important}' +
+    'html[data-theme="dark"] .wt-bar-scrubtime,html[data-theme="dark"] .wt-bar-save,html[data-theme="dark"] .wt-bar-elem{color:#B8C4D4!important}' +
+    'html[data-theme="dark"] .wt-sheet,html[data-theme="dark"] .wt-panel{color-scheme:dark!important;background:#141922!important;color:#E6ECF4!important;border-color:#334054!important}' +
+    'html[data-theme="dark"] .wt-sheet button{color:#A9B8FF!important}' +
+    'html[data-theme="dark"] .wt-sheet li.wt-chapter-current{background:#1E2633!important;border-left-color:#7D91FF!important}' +
+    'html[data-theme="dark"] .wt-sheet li.wt-chapter-current>button,html[data-theme="dark"] .wt-sheet .wt-now{color:#FFFFFF!important}' +
+    'html[data-theme="dark"] .wt-tr-expl{color:#B8C4D4!important}' +
+    'html[data-theme="dark"] .wt-tr-tag{color:#7FE3D0!important}' +
+    'html[data-theme="dark"] .eq-line.wt-term-line{background:rgba(125,145,255,.16)!important}' +
     'html[data-theme="dark"] footer{border-top-color:#263041!important;color:#B8C4D4!important}';
   (document.head || document.documentElement).appendChild(chromeStyle);
 

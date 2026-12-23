@@ -116,7 +116,7 @@
     rowsBox.innerHTML = CLASSES.map(function (name, idx) {
       return '<div class="gradbar-row nb-row">' +
         '<span class="glabel">' + name + '</span>' +
-        '<div class="nb-col"><div class="gradbar-track"><div class="gradbar-fill" id="nbFill' + idx + '" style="background:#2471a3"></div>' +
+        '<div class="nb-col"><div class="gradbar-track"><div class="gradbar-fill" id="nbFill' + idx + '" style="background:var(--fig-blue)"></div>' +
         '<span class="nb-zero" id="nbZero' + idx + '"></span></div></div>' +
         '<span class="gradbar-val" id="nbVal' + idx + '"></span></div>';
     }).join('');
@@ -181,7 +181,7 @@
         if (fill) {
           fill.style.width = w.toFixed(2) + '%';
           /* Rest state stays neutral: no winner color until words arrive. */
-          fill.style.background = rest ? '#bdc3c7' : ((c === best) ? '#27ae60' : '#2471a3');
+          fill.style.background = rest ? 'var(--fig-border)' : ((c === best) ? 'var(--fig-teal)' : 'var(--fig-blue)');
         }
         if (val) val.textContent = probs[c].toFixed(3);
         if (zr) zr.textContent = '';

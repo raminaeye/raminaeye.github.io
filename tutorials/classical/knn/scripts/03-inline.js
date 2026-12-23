@@ -24,6 +24,37 @@
      if (!canvas || !canvas.getContext) return;
      var ctx = canvas.getContext('2d');
      var W = canvas.width, H = canvas.height;
+     /* Dark-native adaptive colors: read the shared --fig tokens at draw
+        time so the canvas matches the page theme in both modes. */
+     var BLUE = '#2563EB', ORANGE = '#B45309', INK = '#1E293B';
+     var BG = '#F8FAFC', PANEL = '#FFFFFF', GRID = '#E2E8F0', MUTED = '#64748B', BORDER = '#CBD5E1';
+     function themeColors() {
+       var cs = getComputedStyle(document.documentElement);
+       function tok(name, fallback) {
+         var v = cs.getPropertyValue(name).trim();
+         return v || fallback;
+       }
+       BLUE = tok('--fig-blue', BLUE); ORANGE = tok('--fig-amber', ORANGE);
+       INK = tok('--fig-ink', INK); BG = tok('--fig-bg', BG);
+       PANEL = tok('--fig-panel', PANEL); GRID = tok('--fig-grid', GRID);
+       MUTED = tok('--fig-muted', MUTED); BORDER = tok('--fig-border', BORDER);
+     }
+     function rgbOf(hex) {
+       var m = String(hex).match(/^#([0-9a-f]{6})$/i);
+       if (!m) return [0, 0, 0];
+       var n = parseInt(m[1], 16);
+       return [n >> 16, (n >> 8) & 255, n & 255];
+     }
+     function inkAlpha(a) {
+       var c = rgbOf(INK);
+       return 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + a + ')';
+     }
+     /* Region wash: the accent blended into the ground, so the boundary
+        regions stay soft in light mode and visible in dark mode. */
+     function wash(accent) {
+       var a = rgbOf(accent), b = rgbOf(BG), t = 0.30;
+       return [0, 1, 2].map(function (i) { return Math.round(b[i] + (a[i] - b[i]) * t); });
+     }
 
      /* Seeded PRNG (mulberry32): the same four blobs on every load. */
      function mulberry32(a) {
@@ -96,12 +127,13 @@
      var octx = off.getContext('2d');
      var img = octx.createImageData(G, G);
      function renderBoundary() {
-       var d = img.data, i, lab;
+       var d = img.data, i, lab, wb = wash(BLUE), wo = wash(ORANGE), w;
        for (i = 0; i < G * G; i++) {
          lab = labels[i];
-         d[4 * i] = lab === 0 ? 174 : 250;
-         d[4 * i + 1] = lab === 0 ? 214 : 219;
-         d[4 * i + 2] = lab === 0 ? 241 : 177;
+         w = lab === 0 ? wb : wo;
+         d[4 * i] = w[0];
+         d[4 * i + 1] = w[1];
+         d[4 * i + 2] = w[2];
          d[4 * i + 3] = 255;
        }
        octx.putImageData(img, 0, 0);
@@ -142,12 +174,16 @@
 
      function draw() {
        measure();
+       themeColors();
        ctx.clearRect(0, 0, W, H);
+       ctx.fillStyle = BG; ctx.fillRect(0, 0, W, H);
+       ctx.strokeStyle = BORDER; ctx.lineWidth = Math.max(1, Math.round(SC));
+       ctx.strokeRect(0.5, 0.5, W - 1, H - 1);
        var pw = W - padL - padR, ph = H - padT - padB, t, x, y;
        /* grid and ticks */
        ctx.font = FS + 'px sans-serif';
-       ctx.strokeStyle = '#e1e4e8'; ctx.lineWidth = Math.max(1, Math.round(SC));
-       ctx.fillStyle = '#616a6b'; ctx.textAlign = 'center';
+       ctx.strokeStyle = GRID; ctx.lineWidth = Math.max(1, Math.round(SC));
+       ctx.fillStyle = MUTED; ctx.textAlign = 'center';
        for (t = -4; t <= 4; t += 2) {
          x = xPix(t);
          ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, H - padB); ctx.stroke();
@@ -179,9 +215,9 @@
       var j, px, py, r = Math.max(2, Math.round((phone ? 2.6 : 4.5) * SC));
        for (j = 0; j < N; j++) {
          px = xPix(X[j][0]); py = yPix(X[j][1]);
-         ctx.fillStyle = Y[j] === 0 ? '#1a5276' : '#b03a00';
+         ctx.fillStyle = Y[j] === 0 ? BLUE : ORANGE;
          ctx.beginPath(); ctx.arc(px, py, r, 0, 2 * Math.PI); ctx.fill();
-         ctx.strokeStyle = '#ffffff';
+         ctx.strokeStyle = BG;
          ctx.lineWidth = Math.max(1, Math.round(1.2 * SC));
          ctx.stroke();
        }
@@ -192,7 +228,7 @@
        var qpx = xPix(qx), qpy = yPix(qy);
        if (computed) {
          var nb = queryNeighbors(curK), n;
-         ctx.strokeStyle = 'rgba(44,62,80,0.38)'; ctx.lineWidth = Math.max(1, Math.round(1.5 * SC));
+         ctx.strokeStyle = inkAlpha(0.38); ctx.lineWidth = Math.max(1, Math.round(1.5 * SC));
          for (n = 0; n < nb.length; n++) {
            j = nb[n][1];
            ctx.beginPath();
@@ -203,35 +239,35 @@
          var nr = Math.max(4, Math.round((phone ? 4.5 : 6.5) * SC));
          for (n = 0; n < nb.length; n++) {
            j = nb[n][1];
-           ctx.fillStyle = Y[j] === 0 ? '#1a5276' : '#b03a00';
+           ctx.fillStyle = Y[j] === 0 ? BLUE : ORANGE;
            ctx.beginPath();
            ctx.arc(xPix(X[j][0]), yPix(X[j][1]), nr, 0, 2 * Math.PI);
            ctx.fill();
-           ctx.strokeStyle = '#2c3e50';
+           ctx.strokeStyle = INK;
            ctx.lineWidth = Math.max(2, Math.round(2.5 * SC));
            ctx.stroke();
          }
        }
        var ds = Math.round((phone ? 9 : 12) * SC);
        /* the diamond wears its verdict: filled with the winning class color */
-       var qFill = '#ffffff';
+       var qFill = PANEL;
        if (computed) {
          var qc0 = 0;
          for (n = 0; n < nb.length; n++) if (Y[nb[n][1]] === 0) qc0++;
-         qFill = (qc0 * 2 >= nb.length) ? '#1a5276' : '#b03a00';
+         qFill = (qc0 * 2 >= nb.length) ? BLUE : ORANGE;
        }
-       ctx.fillStyle = qFill; ctx.strokeStyle = '#2c3e50';
+       ctx.fillStyle = qFill; ctx.strokeStyle = INK;
        ctx.lineWidth = Math.max(2, Math.round(2.5 * SC));
        ctx.beginPath();
        ctx.moveTo(qpx, qpy - ds); ctx.lineTo(qpx + ds, qpy);
        ctx.lineTo(qpx, qpy + ds); ctx.lineTo(qpx - ds, qpy);
        ctx.closePath();
        /* white halo first so the diamond reads on top of its voters */
-       ctx.save(); ctx.strokeStyle = '#ffffff'; ctx.lineWidth = Math.max(5, Math.round(6 * SC)); ctx.stroke(); ctx.restore();
+       ctx.save(); ctx.strokeStyle = BG; ctx.lineWidth = Math.max(5, Math.round(6 * SC)); ctx.stroke(); ctx.restore();
        ctx.fill(); ctx.stroke();
        /* movable cue: four small arrowheads around the diamond, and its name */
        var ga = ds + Math.round(7 * SC), gh = Math.round(5 * SC);
-       ctx.fillStyle = '#2c3e50';
+       ctx.fillStyle = INK;
        [[0, -1], [1, 0], [0, 1], [-1, 0]].forEach(function (d) {
          var tx = qpx + d[0] * ga, ty = qpy + d[1] * ga;
          ctx.beginPath();
@@ -240,20 +276,20 @@
          ctx.lineTo(tx + d[1] * gh, ty - d[0] * gh);
          ctx.closePath(); ctx.fill();
        });
-       ctx.font = '600 ' + Math.round(13 * SC) + 'px sans-serif';
+       ctx.font = '400 ' + Math.round(13 * SC) + 'px sans-serif';
        var qlab = '', qw = ctx.measureText(qlab).width;
        var lx = Math.max(padL + Math.round(4 * SC), Math.min(W - padR - Math.round(4 * SC) - qw, qpx - qw / 2));
        var ly = qpy - ga - gh - Math.round(6 * SC);
        if (ly - Math.round(13 * SC) < padT) ly = qpy + ga + gh + Math.round(18 * SC);
        ctx.textAlign = 'left';
-       ctx.lineWidth = Math.round(4 * SC); ctx.strokeStyle = 'rgba(255,255,255,0.92)';
+       ctx.lineWidth = Math.round(4 * SC); ctx.strokeStyle = BG;
        ctx.lineJoin = 'round';
        ctx.strokeText(qlab, lx, ly);
-       ctx.fillStyle = '#2c3e50';
+       ctx.fillStyle = INK;
        ctx.fillText(qlab, lx, ly);
        ctx.font = FS + 'px sans-serif';
        ctx.restore(); /* end plot-area clip */
-       ctx.fillStyle = '#555'; ctx.textAlign = 'center';
+       ctx.fillStyle = MUTED; ctx.textAlign = 'center';
        ctx.fillText('feature 1', (padL + W - padR) / 2, H - Math.round(6 * SC));
        ctx.save();
        ctx.translate(Math.round(13 * SC), padT + ph / 2); ctx.rotate(-Math.PI / 2);
@@ -417,5 +453,7 @@
      /* Init at the resting voter count, the smooth-boundary value. */
      computeBoundary(17);
      refresh();
+     new MutationObserver(function () { draw(); }).observe(document.documentElement,
+       { attributes: true, attributeFilter: ['data-theme'] });
    })();
    

@@ -7,8 +7,18 @@
     var ctx = canvas.getContext('2d');
     var W = canvas.width, H = canvas.height;
 
-    var PALETTE = ['#2471a3', '#e74c3c', '#2ecc71', '#8e44ad'];
-    var NAMES = ['blue', 'red', 'green', 'purple'];
+    var NAMES = ['blue', 'amber', 'teal', 'violet'];
+    /* Cluster colors come from the shared --fig tokens, in the same order
+       as the static figures, so a theme flip recolors points, centers and
+       legend together. Fallbacks are the light token values. */
+    function tok(name, fallback) {
+      var v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+      return v || fallback;
+    }
+    function palette() {
+      return [tok('--fig-blue', '#2563EB'), tok('--fig-amber', '#B45309'),
+              tok('--fig-teal', '#0F766E'), tok('--fig-violet', '#6D28D9')];
+    }
     var THR = 0.01, PLAY_MS = 2100;   /* text beats hold 2.1 s, above the 2 s floor */
     var DATASETS = {
       zones:  { label: 'compact clusters', k: 3, make: makeZones },
@@ -230,9 +240,12 @@
     function Y(y) { return H - padB - (y - Y0) / (Y1 - Y0) * (H - padT - padB); }
     function draw() {
       measure();
+      var PALETTE = palette();
       ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = tok('--fig-bg', '#F8FAFC');
+      ctx.fillRect(0, 0, W, H);
       var lw = Math.max(1, Math.round(SC));
-      ctx.strokeStyle = '#eef1f4'; ctx.lineWidth = lw;
+      ctx.strokeStyle = tok('--fig-grid', '#E2E8F0'); ctx.lineWidth = lw;
       var gx, gy;
       for (gx = -4; gx <= 4; gx += 2) {
         ctx.beginPath(); ctx.moveTo(X(gx), padT); ctx.lineTo(X(gx), H - padB); ctx.stroke();
@@ -245,7 +258,7 @@
       ctx.save();
       ctx.globalAlpha = (beat === 'move') ? 0.32 : 1;
       for (i = 0; i < pts.length; i++) {
-        ctx.fillStyle = assign[i] < 0 ? '#95a5a6' : PALETTE[assign[i] % PALETTE.length];
+        ctx.fillStyle = assign[i] < 0 ? tok('--fig-muted', '#64748B') : PALETTE[assign[i] % PALETTE.length];
         ctx.beginPath(); ctx.arc(X(pts[i][0]), Y(pts[i][1]), pr, 0, 2 * Math.PI); ctx.fill();
       }
       ctx.restore();
@@ -256,16 +269,16 @@
       for (var c = 0; c < k; c++) {
         var cx = X(centers[c][0]), cy = Y(centers[c][1]);
         ctx.beginPath(); ctx.arc(cx, cy, Math.round(10 * SC), 0, 2 * Math.PI);
-        ctx.fillStyle = '#ffffff'; ctx.fill();
+        ctx.fillStyle = tok('--fig-panel', '#FFFFFF'); ctx.fill();
         ctx.lineWidth = Math.max(2.5, Math.round(3.5 * SC));
-        ctx.strokeStyle = '#2c3e50'; ctx.stroke();
+        ctx.strokeStyle = tok('--fig-ink', '#1E293B'); ctx.stroke();
         ctx.beginPath(); ctx.arc(cx, cy, Math.max(3, Math.round(5.5 * SC)), 0, 2 * Math.PI);
         ctx.lineWidth = Math.max(2, Math.round(3 * SC));
         ctx.strokeStyle = PALETTE[c % PALETTE.length]; ctx.stroke();
         ctx.beginPath(); ctx.arc(cx, cy, Math.max(1.5, 2.5 * SC), 0, 2 * Math.PI);
-        ctx.fillStyle = '#2c3e50'; ctx.fill();
+        ctx.fillStyle = tok('--fig-ink', '#1E293B'); ctx.fill();
       }
-      ctx.font = FS + 'px sans-serif'; ctx.fillStyle = '#5d6d7e';
+      ctx.font = FS + 'px sans-serif'; ctx.fillStyle = tok('--fig-muted', '#64748B');
       ctx.textAlign = 'center';
       for (gx = -4; gx <= 4; gx += 2) ctx.fillText(String(gx).replace('-', '\u2212'), X(gx), H - padB + Math.round(18 * SC));
       ctx.textAlign = 'right';
@@ -277,6 +290,7 @@
     function renderLegend() {
       var lg = document.getElementById('kmLegend');
       if (!lg) return;
+      var PALETTE = palette();
       var html = '';
       for (var c = 0; c < k; c++) {
         html += '<span><span class="sw" style="background:' + PALETTE[c % PALETTE.length] + '"></span>' + NAMES[c % NAMES.length] + ' cluster</span>';
@@ -367,6 +381,11 @@
     }
     canvas.addEventListener('keydown', function (e) { if (e.key === 'ArrowRight') { stopPlay(); stepOnce(); e.preventDefault(); } else if (e.key === 'ArrowLeft') { stopPlay(); stepBack(); e.preventDefault(); } });
     reset(3);
+    /* Redraw with fresh token values when the page theme flips. */
+    if (window.MutationObserver) {
+      new MutationObserver(function () { renderLegend(); render(); })
+        .observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    }
     /* keep the side column the same height in every beat: reserve the
        taller of the two equation states */
     function reserveEq() {

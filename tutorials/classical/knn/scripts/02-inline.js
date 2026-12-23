@@ -8,7 +8,27 @@
      if (!canvas || !canvas.getContext) return;
      var ctx = canvas.getContext('2d');
      var W = canvas.width, H = canvas.height;
-     var BLUE = '#2a7fbf', ORANGE = '#f08c1a', DARK = '#2c3e50';
+     /* Dark-native adaptive colors: read the shared --fig tokens at draw
+        time so the canvas matches the page theme in both modes. */
+     var BLUE = '#2563EB', ORANGE = '#B45309', DARK = '#1E293B';
+     var BG = '#F8FAFC', PANEL = '#FFFFFF', GRID = '#E2E8F0', MUTED = '#64748B', BORDER = '#CBD5E1';
+     function themeColors() {
+       var cs = getComputedStyle(document.documentElement);
+       function tok(name, fallback) {
+         var v = cs.getPropertyValue(name).trim();
+         return v || fallback;
+       }
+       BLUE = tok('--fig-blue', BLUE); ORANGE = tok('--fig-amber', ORANGE);
+       DARK = tok('--fig-ink', DARK); BG = tok('--fig-bg', BG);
+       PANEL = tok('--fig-panel', PANEL); GRID = tok('--fig-grid', GRID);
+       MUTED = tok('--fig-muted', MUTED); BORDER = tok('--fig-border', BORDER);
+     }
+     function inkAlpha(a) {
+       var m = DARK.match(/^#([0-9a-f]{6})$/i);
+       if (!m) return DARK;
+       var n = parseInt(m[1], 16);
+       return 'rgba(' + (n >> 16) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')';
+     }
      /* Frozen dataset: query at (0,0) sits in a blue pocket surrounded by orange. */
      /* fix wave 2: spread so the 5 voters sit 1.2 to 1.6 from the query, the
         next ring 2.0 to 2.55, the far clumps beyond 3.2 (same verdicts) */
@@ -160,10 +180,14 @@
 
      function draw() {
        measure();
+       themeColors();
        ctx.clearRect(0, 0, W, H);
+       ctx.fillStyle = BG; ctx.fillRect(0, 0, W, H);
+       ctx.strokeStyle = BORDER; ctx.lineWidth = Math.max(1, Math.round(SC));
+       ctx.strokeRect(0.5, 0.5, W - 1, H - 1);
        var t, x, y, i;
        /* faint grid */
-       ctx.strokeStyle = '#eef1f4'; ctx.lineWidth = 1;
+       ctx.strokeStyle = GRID; ctx.lineWidth = 1;
        for (t = -12; t <= 12; t += 1) {
          x = xPix(t); if (x < padL || x > W - padR) continue;
          ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, H - padB); ctx.stroke();
@@ -175,8 +199,8 @@
        /* training points */
        var hi = HI[beat];
        withAlpha(dim('pts', hi), function () {
-         for (i = 0; i < bluePts.length; i++) drawPoint(bluePts[i][0], bluePts[i][1], 5 * SC, BLUE, '#ffffff', 1.2 * SC);
-         for (i = 0; i < orangePts.length; i++) drawPoint(orangePts[i][0], orangePts[i][1], 5 * SC, ORANGE, '#ffffff', 1.2 * SC);
+         for (i = 0; i < bluePts.length; i++) drawPoint(bluePts[i][0], bluePts[i][1], 5 * SC, BLUE, BG, 1.2 * SC);
+         for (i = 0; i < orangePts.length; i++) drawPoint(orangePts[i][0], orangePts[i][1], 5 * SC, ORANGE, BG, 1.2 * SC);
        });
        var k = beatK[beat], nb = null;
        var qpx = xPix(qx), qpy = yPix(qy);
@@ -188,11 +212,11 @@
          var rk = Math.sqrt(nb[nb.length - 1].d) * U + 8 * SC;
          ctx.save();
          ctx.beginPath(); ctx.rect(padL, padT, W - padL - padR, H - padT - padB); ctx.clip();
-         ctx.setLineDash([6 * SC, 5 * SC]); ctx.strokeStyle = 'rgba(44,62,80,0.6)'; ctx.lineWidth = 1.6 * SC;
+         ctx.setLineDash([6 * SC, 5 * SC]); ctx.strokeStyle = inkAlpha(0.6); ctx.lineWidth = 1.6 * SC;
          ctx.beginPath(); ctx.arc(qpx, qpy, rk, 0, 2 * Math.PI); ctx.stroke();
          ctx.restore();
          if (beat === 1) withAlpha(dim('links', hi), function () {
-           ctx.strokeStyle = 'rgba(44,62,80,0.7)'; ctx.lineWidth = 2 * SC;
+           ctx.strokeStyle = inkAlpha(0.7); ctx.lineWidth = 2 * SC;
            for (i = 0; i < nb.length; i++) {
              ctx.beginPath();
              ctx.moveTo(qpx, qpy);
@@ -210,7 +234,7 @@
        /* the query diamond */
        withAlpha(dim('query', hi), function () {
          var ds = 11 * SC;
-         var fill = '#ffffff';
+         var fill = PANEL;
          if (beat === 2) fill = BLUE;
          if (beat === 3) fill = ORANGE;
          ctx.fillStyle = fill; ctx.strokeStyle = DARK; ctx.lineWidth = 2.5 * SC;
@@ -220,25 +244,25 @@
          ctx.closePath(); ctx.fill(); ctx.stroke();
        });
        /* axes through the origin, so the query position can be checked */
-       ctx.strokeStyle = 'rgba(44,62,80,0.45)'; ctx.lineWidth = Math.max(1, Math.round(1.2 * SC));
+       ctx.strokeStyle = inkAlpha(0.45); ctx.lineWidth = Math.max(1, Math.round(1.2 * SC));
        ctx.beginPath(); ctx.moveTo(padL, yPix(0)); ctx.lineTo(W - padR, yPix(0)); ctx.stroke();
        ctx.beginPath(); ctx.moveTo(xPix(0), padT); ctx.lineTo(xPix(0), H - padB); ctx.stroke();
        /* origin label sits upper left of the query with a white halo, drawn
           after points, voter circles and joining lines, so no step covers it */
        ctx.font = Math.round(12 * SC) + 'px sans-serif'; ctx.textAlign = 'right';
-       ctx.strokeStyle = '#ffffff'; ctx.lineWidth = Math.round(5 * SC); ctx.lineJoin = 'round';
+       ctx.strokeStyle = BG; ctx.lineWidth = Math.round(5 * SC); ctx.lineJoin = 'round';
        ctx.strokeText('origin (0, 0)', xPix(0) - Math.round(16 * SC), yPix(0) - Math.round(16 * SC));
-       ctx.fillStyle = '#2c3e50';
+       ctx.fillStyle = DARK;
        ctx.fillText('origin (0, 0)', xPix(0) - Math.round(16 * SC), yPix(0) - Math.round(16 * SC));
-       ctx.fillStyle = '#2c3e50'; ctx.textAlign = 'center'; ctx.font = Math.round(12 * SC) + 'px sans-serif';
+       ctx.fillStyle = MUTED; ctx.textAlign = 'center'; ctx.font = Math.round(12 * SC) + 'px sans-serif';
        ctx.fillText('feature 1', (padL + W - padR) / 2, H - Math.round(6 * SC));
        ctx.save();
        ctx.translate(Math.round(13 * SC), padT + (H - padT - padB) / 2); ctx.rotate(-Math.PI / 2);
        ctx.fillText('feature 2', 0, 0);
        ctx.restore();
        /* the step's label, in the top band above the plot */
-       ctx.font = '600 ' + Math.round(13 * SC) + 'px sans-serif';
-       ctx.fillStyle = (beat === 2) ? '#1a5276' : (beat === 3 ? '#a04000' : DARK);
+       ctx.font = '400 ' + Math.round(13 * SC) + 'px sans-serif';
+       ctx.fillStyle = (beat === 2) ? BLUE : (beat === 3 ? ORANGE : DARK);
        ctx.fillText(canvasLabels[beat], W / 2, Math.round(22 * SC));
      }
 
@@ -284,6 +308,8 @@
        setBeat(o);
      };
      setBeat(0);
+     new MutationObserver(function () { draw(); }).observe(document.documentElement,
+       { attributes: true, attributeFilter: ['data-theme'] });
      /* fix wave 2: title, description, tally and card keep the height of
         their longest step, so stepping never moves what sits below */
      function reserve() {

@@ -8,41 +8,40 @@ var DZ = (function () {
     while (svg.firstChild) svg.removeChild(svg.firstChild);
     var P = svg.id === 'dwSvg' ? 'moedesignfig' : 'moedesigntool';
     function grp(name) { var g = el('g', { id: P + '-' + name }); svg.appendChild(g); return g; }
-    var defs = el('defs', {}), mk = el('marker', { id: P + '-arr-grey', markerHeight: 5, markerUnits: 'userSpaceOnUse', markerWidth: 5, orient: 'auto-start-reverse', refX: 9, refY: 5, viewBox: '0 0 10 10' });
-    mk.appendChild(el('path', { d: 'M0 0 L10 5 L0 10 z', style: 'fill:#7f8c8d;stroke:none' }));
-    defs.appendChild(mk); svg.appendChild(defs);
-    var gConn = grp('connectors');
+    var defs = el('defs', {}), mk = el('marker', { id: P + '-arr-grey', markerHeight: 6, markerWidth: 6, orient: 'auto-start-reverse', refX: 9, refY: 5, viewBox: '0 0 10 10' });
+    mk.appendChild(el('path', { d: 'M 1 1.5 L 9 5 L 1 8.5 z', style: 'fill:var(--fig-muted);stroke:none' }));
+    defs.appendChild(mk); svg.appendChild(defs);    var gConn = grp('connectors');
     var gTok = grp('token'), gRouter = grp('router'), gExp = grp('experts');
     var ar = 'url(#' + P + '-arr-grey)';
     if (o.dense) {
-      gConn.appendChild(el('path', { 'class': 'dz-ar', d: 'M180 28 V50 H160 V71.5', 'marker-end': ar }));
+      gConn.appendChild(el('path', { 'class': 'dz-ar', d: 'M320 48 V140', 'marker-end': ar }));
     } else {
-      gConn.appendChild(el('path', { 'class': 'dz-ar', d: 'M180 28 V39.5', 'marker-end': ar }));
-      gConn.appendChild(el('path', { 'class': 'dz-ar', d: 'M180 62 V71.5', 'marker-end': ar }));
+      gConn.appendChild(el('path', { 'class': 'dz-ar', d: 'M320 48 V72', 'marker-end': ar }));
+      gConn.appendChild(el('path', { 'class': 'dz-ar', d: 'M320 112 V140', 'marker-end': ar }));
     }
-    gTok.appendChild(el('rect', { 'class': 'dz-tok', x: 150, y: 4, width: 60, height: 24, rx: 12 }));
-    gTok.appendChild(el('text', { x: 180, y: 21, 'text-anchor': 'middle' }, 'token'));
-    if (!o.dense) { gRouter.appendChild(el('rect', { 'class': 'dz-router', x: 130, y: 40, width: 100, height: 22, rx: 5 })); gRouter.appendChild(el('text', { x: 180, y: 56, 'text-anchor': 'middle' }, 'router')); }
-    var X0 = 20, Y0 = 72, W = 320, H = 104;
+    gTok.appendChild(el('rect', { 'class': 'dz-tok', x: 262, y: 8, width: 116, height: 40, rx: 20 }));
+    gTok.appendChild(el('text', { x: 320, y: 35, 'text-anchor': 'middle' }, 'token'));
+    if (!o.dense) { gRouter.appendChild(el('rect', { 'class': 'dz-router', x: 240, y: 72, width: 160, height: 40, rx: 9 })); gRouter.appendChild(el('text', { x: 320, y: 99, 'text-anchor': 'middle' }, 'router')); }
+    var X0 = 40, Y0 = 140, W = 560, H = 190;
     if (o.dense) {
-      gExp.appendChild(el('rect', { 'class': 'dz-dense', x: 140, y: Y0, width: 40, height: H, rx: 3 }));
-      gExp.appendChild(el('text', { 'class': 'dz-s', x: 190, y: Y0 + H / 2 + 4 }, 'one dense FFN'));
+      gExp.appendChild(el('rect', { 'class': 'dz-dense', x: 270, y: Y0, width: 100, height: H, rx: 6 }));
+      gExp.appendChild(el('text', { 'class': 'dz-s', x: 388, y: Y0 + H / 2 + 7 }, 'one dense FFN'));
     } else {
       var cols = 8, rows = o.m, tw = W / cols, th = H / rows;
       for (var r = 0; r < rows; r++) for (var c = 0; c < cols; c++) {
         var idx = r * cols + c, cls = 'dz-t';
         if (idx < o.ks) cls += ' dz-sh'; else if (o.lit.indexOf(idx) >= 0) cls += ' dz-on';
-        gExp.appendChild(el('rect', { 'class': cls, x: (X0 + c * tw + 1).toFixed(1), y: (Y0 + r * th + 1).toFixed(1), width: (tw - 2).toFixed(1), height: Math.max(1, th - 2).toFixed(1), rx: 2 }));
+        gExp.appendChild(el('rect', { 'class': cls, x: (X0 + c * tw + 2).toFixed(1), y: (Y0 + r * th + 2).toFixed(1), width: (tw - 4).toFixed(1), height: Math.max(2, th - 4).toFixed(1), rx: 4 }));
       }
     }
     var groups = o.dense ? 0 : lgC(o.m * 8 - o.ks, o.m * o.k - o.ks);
     var bars = [['work per token', 'dz-bw', o.dense ? 1 : o.k, 'bar-work'], ['weights stored', 'dz-bs', o.dense ? 1 : 8, 'bar-weights'], ['possible groups', 'dz-bc', null, 'bar-groups']];
     bars.forEach(function (bb, i) {
-      var y = 190 + i * 26, gBar = grp(bb[3]);
-      gBar.appendChild(el('text', { 'class': 'dz-s', x: 20, y: y + 12 }, bb[0]));
-      gBar.appendChild(el('rect', { 'class': 'dz-bar0', x: 130, y: y, width: 210, height: 15, rx: 2 }));
-      var w = bb[2] === null ? Math.max(4, 210 * groups / 15) : 210 * bb[2] / 8;
-      gBar.appendChild(el('rect', { 'class': bb[1], x: 130, y: y, width: w.toFixed(1), height: 15, rx: 2 }));
+      var y = 356 + i * 44, gBar = grp(bb[3]);
+      gBar.appendChild(el('text', { 'class': 'dz-s', x: 40, y: y + 19 }, bb[0]));
+      gBar.appendChild(el('rect', { 'class': 'dz-bar0', x: 228, y: y, width: 372, height: 26, rx: 4 }));
+      var w = bb[2] === null ? Math.max(6, 372 * groups / 15) : 372 * bb[2] / 8;
+      gBar.appendChild(el('rect', { 'class': bb[1], x: 228, y: y, width: w.toFixed(1), height: 26, rx: 4 }));
     });
   }
   function pick(n, r, ks, seed) {

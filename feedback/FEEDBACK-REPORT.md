@@ -76,3 +76,838 @@ Under that plan he ordered generation at 10:30 EST. V21 delivered at 10:51 EST a
 At 11:07 EST the pacing correction came. Spend more time identifying each character at the beginning, it goes way too fast, let the audience soak in each character before the race, speed up the race, give knockouts more time early or remove one, Keystone nudges Snug away instead of throwing him, key in the lock, Snug seeing the trophy through the crack, a rock knocking Atlas down before the others enter, Apex on top, Snug in the crack, Keystone entering the gate attached at the lift, surprise face close-ups at the shaking, no fighting inside, cone huge to the end, audience names given real time. Then the staging corrections that closed the morning. At 11:14 EST the trophy was still too easy to reach and the trio read as coming out when they should be going in. At 11:15 EST the door needed heavy guarding and a very complicated multi lock system, and the storyboard characters were changing again. At 11:30 and 11:31 EST they still faced the screen when they should face the object, the trophy is inside not outside, and the cone must not shrink when Atlas picks it up because it is a huge cone. Eyeline, facing, and travel direction are basic staging, and sheet crops facing camera read as coming out no matter what arrows say. V22 delivered about 11:51 EST at 128 seconds awaiting his verdict, race as a board montage after the generator blocked the race clip, defects named in chat, older v21 cut and clips deleted after verification with about 274 MB freed. At 12:34 EST he ordered all of this feedback provided to Gemini collect only, which is the full list above, and this journey section is the path behind that list.
 
 Skill lessons from the journey, collect only, no skill edit made here. One, feedback is cumulative and never resets. Every storyboard and every clip is checked against the full lock ledger from all prior rounds, tone, sound balance, geography, identity, counts, motion, facing, guard logic, pacing, and ending, because the repeated failure was fixing the newest note while an older lock silently broke. Two, a lock needs a mechanism, not a restatement. Faces locked means anchored sheet crops or anchored generation with a reject and regenerate rule on drift. Cone huge means a stated scale ratio held in the lift frame, not the word huge in a prompt. Guarded means visible guardians, barrier, and traps blocking every route, not a closed door. Identification time means seconds per character in the beat sheet. Three, diffusion generates small pieces for action and beauty, one scene at a time, at most two characters, checked for face, count, motion, direction, and scale before the next scene, and deterministic work owns stitching, timing, names, scale, and music. Four, motion is specified per scene for subject, background, and camera, because a still tornado and static background racers passed every text check. Five, staging direction is verified in the frame itself, backs to camera, eyeline on the trophy, movement inward, and a board that needs arrows to explain direction has already failed. Six, defects are named plainly on every delivery and older cuts are deleted only after a verified final, and neither habit substitutes for the lock check that should have caught the defect before delivery. Seven, when Ramin says basic stuff must be followed carefully, the gate is wrong, not his attention. The skill must carry the cumulative ledger and the per scene check so no round depends on him catching the same class twice.
+
+## All sessions feedback collected 2026-12-23 15:05 EST, collect only for Gemini
+
+Ramin ordered at 15:05 EST collect all feedback from all sessions and push for Gemini. This section collects work since the Atlas journey push 1db52b736 and the code clipping push 5f430d9bc. The dark figure mat section, the figure description dropdown section, the Atlas full list, the stop breaking things code section, and the Atlas journey section above are not repeated. Everything below is collect only. No skill file and no tutorial page was edited in this collection.
+
+Main chat today. At 11:20 EST the dark mat screenshot, at 11:34 EST the Q-Learning dropdown screenshot, at 12:35 EST the Cross-Attention code screenshot, and at 12:42 EST the order to push all feedback to Gemini and stop messing things up that were fine. The rule from those three screenshots is one rule. A shared mechanism change needs before and after rendered proof at 390 in both themes after reload, a whole class census, and the fallback coverage gap named in the same report. Counts, source greps, and desktop renders do not prove the phone page.
+
+Walkthrough placement held. KV-cache audio uploaded to R2 at 12:43 EST, 12075885 bytes, remote hash matching local. Sliding-window-attention audio uploaded at 13:38 EST, 10497357 bytes. Adapter audio uploaded at 14:34 EST, 14239341 bytes. None of the three is placed on its page yet. Placement waits for Ramin plain go ahead, asked at about 12:48 EST and repeated in the 1 PM, 2 PM, and 3 PM updates with no answer yet in main chat. The lesson is that uploaded is not placed, and an hourly update must keep saying placement waits instead of letting uploaded read as done. Dark audit errors on the scratch copies, 1 error and 21 warnings on kv-cache and the same shape on sliding and adapter, must be named in the same sentence as any ready claim. Ear check, dark playback, marker movement during real playback, real phone reload after service worker update, and backup are UNTESTED for all three.
+
+Audio blockers. Attention-sinks prep is done with candidate 83 units, 2785 words, 28 markers, 10 questions, and blockers named by the lane. Canonical transcript count differs, prior audio exists, repeated paragraph words, code marker and figure answer narration, and interface narration all need a ruling before synthesis. Adapter prep had the same shape, canonical prior audio, repeated paragraph words, code marker and figure blockers, and synthesis still ran in the hourly slot. The lesson is that the hourly audio slot must check the blocker list before synthesis, not after, and a prep packet that names a canonical mismatch is a stop, not a queue item. Synthesis without a canonical ruling creates audio that may need a part splice or a full redo.
+
+Code drafts since the code push, collect only, rendered clipping UNTESTED everywhere. Transformer drafted transformer-cost, attention-masks, conformer-pytorch, kv-cache, and sliding-window-attention, then residual wraps for conformer-pytorch and kv-cache with bands renumbered and marker ranges moving. Cross-attention stayed excluded under the stop order. LLM1 drafted beam, wordpiece, tokenizers, unigram, subword, sentencepiece, and sampling, with syntax trees matching and spoken change zero proven by the lane, and the lane code drafts are complete. LLM2 drafted blip, mixture, bias, expert, fine-tuning, and probes. Deep Learning drafted vgg, lr-schedules, resnet, gradient-clipping, normalization, batch-normalization, and layer-normalization. Math drafted tsne, gradient and eigen, ica and nmf, band coverage, note wording, and stacking order, with all 53 long lines drafted and ten import lines needing a main ruling. SSL drafted quantization-debugging, quantization-ptq-qat, qat, dino, masked, and kd. Agents2 code audit found 14 blocks with zero lines over the limit, defects inside the existing package.
+
+Code draft lessons, collect only. One, line shortening by breaks alone keeps syntax trees identical and spoken words unchanged, which is the safe draft shape, but it grows line count and comment lines, so the packet must price that growth. Two, residual lines that cannot break under 32 characters need a wrap decision from main or Gemini, not a silent long line. Three, wrapping renumbers bands and moves marker ranges, so a wrap packet must list every marker range move and the sidecar refresh owed, or the marker breaks in a new place. Four, import and setup lines above band 1 need one named rule, numbered band or named unbanded setup, applied whole class. Five, stacking order matters when packets overlap, stale order stacks are named in the Math and LLM1 packets, and landing out of order reintroduces fixed lines. Six, no draft is proof. Rendered inner code fit at 390 and 360, band gutter alignment on wrapped lines, marker landing, and reload proof are UNTESTED for every draft above.
+
+Resume stopped. The resume lane stopped at Ramin order 11:29 EST with r7 current local. Do not restart without his order. The encrypted resume stays on the cv.html Full Resume button with only the encrypted file on the site. The Gemini note to move it to R2 and never re-add the encrypted file to GitHub is held until Ramin rules. The Meta title conflict is also held. The earlier rule says never include Meta experience on the public website. Gemini notes allow a high level Meta role title with zero confidential details. Neither side was adopted silently.
+
+Atlas and video. V24 at 144 seconds with a 36 second race was delivered about 12:42 EST. Ramin replied cool in the video chat and ordered all feedback on where they started and how they got here sent to Gemini, which is the journey section above. The Pishi summary correction stands. When Ramin asks for all Hapu and Pishi prompts, directions, and feedback summarized, include everything with no dates and explain what to generate and how each stage should look in full detail. A summary that drops stages is not everything.
+
+Feeds. Boruto News, Paper deep dive, and Sale Tracker still return not found at the 14:42 EST watchdog run, unchanged and already reported, no new alert. Rebuild scope still waits for Ramin, Boruto and paper only or all three, with Sixpenny and Woot paused either way and stored data loss stated plainly. A missing feed is not a stalled feed, and the watchdog must keep those two states separate.
+
+Pace and load. Usage stayed 69 percent flat from 12:37 EST through the 3 PM update, below the roughly 1 point per hour pace and above the about 0.30 points per hour needed by the Dec 27 reset. Memory available stayed under 1 GB most of the afternoon, so heavy starts and broadcasts stayed held and light collect only drafts filled the lanes. The lesson is that flat usage plus a stop order produces draft volume, not shipped pages, and the hourly update must say that plainly instead of counting drafts as progress. No tutorials were pushed in the 1 PM, 2 PM, or 3 PM hours.
+
+What Gemini should codify, collect only. One, the before and after rendered proof rule for shared mechanisms, with the inner code fit gate at 390 and 360. Two, the code packet contract, breaks only or wrap with band renumber and marker range moves listed, import line rule, stacking order, sidecar refresh owed. Three, the audio placement contract, uploaded is not placed, dark audit error named with any ready claim, canonical blocker check before synthesis. Four, acknowledgement is not adoption, first rendered evidence per lane, missing lanes named. Five, a stop order freezes shared parts and turns lane work collect only until Ramin lifts it, and drafts made under a stop order need a landing order before any of them ships.
+
+
+### Lane feedback, transformer, collect only
+
+# Transformer lane feedback since 1db52b736, collect only for Gemini
+
+Collected 2026-12-23 15:05 EST at Ramin order to collect all feedback and push to Gemini. This file is collect only. No skill file and no tutorial page was edited to write it. It dedupes against the last feedback push 1db52b736 and the code clipping push 5f430d9bc inside it. Already pushed and not repeated here except where a later result changes the lesson: the dark figure mat defect, the figure description dropdown defect, the cross-attention code clipping screenshot, the stop messing things up that were fine regression rule, the Atlas feedback, and the checks587 census of 48 listings, 237 long lines, cross-attention final at 85 characters and LoRA at 105. What follows is the Transformer lane evidence and lessons gathered since that push, plus lane results from earlier on 2026-12-23 that were never in a feedback push.
+
+## Code line shortening drafts, checks588 to checks592, collect only, no landing
+
+Ramin order stands. Stop messing with things that were fine, so these are drafts only, nothing edited, nothing pushed, no landing without main giving the exact yes. Cross-attention stays with main and is excluded from every draft below. Each draft gives exact old line and new line per edit, keeps meaning and band notes unchanged, keeps every line number so bands and notes stay byte identical, and names spoken word, marker anchor, and sidecar effects. Cold audit exit 0 on every draft against source head 4b8df77ae. Rendered clipping at 390 in both themes, marker gutter landing, sidecar name check, running the listings, and audibility are UNTESTED on every draft.
+
+Transformer-cost, checks588. Five edits on lines 1, 2, 3, 4, and 8. Longest line drops 74 to 30 characters. Line count stays 8, bands 1 to 5 and 7 to 8 and both notes byte identical. No edit moves spoken words or marker anchors, function name kept, no part splice owed. Old and new listings print identical values in audit.
+
+Attention-masks, checks589. Fourteen edits across four listings. Nine lines land at or under 32 characters, longest drops 72 to 61, every line keeps its number so all bands and notes stay byte identical. Five residual lines stay over 32 after spacing trim, section 02 line 5 at 36, section 03 listing 1 line 5 at 35, section 03 listing 2 line 1 at 56, section 04 line 7 at 61, section 04 line 11 at 53. Closing those needs a wrap that renumbers lines and moves bands, notes, and marker anchors together, named as a separate main decision, not absorbed into the trim draft. No name changes, no spoken word moves, no part splice owed. Two form changes named, masked_fill becomes index assignment with the same mask and value, and triu diagonal becomes positional. Parse trees identical except those two named forms. One sheet defect fixed in drafting, the entity encoded less-than sign was missed on the first run, which is a lesson below.
+
+Conformer-pytorch, checks590. Ten listings, 29 lines over 32 characters, 28 exact edits plus 1 named no-op. Twenty three lines land at or under 32, longest drops 55 to 49, bands and notes byte identical. Six residual lines stay over 32, section 01 listing 5 line 8 at 34, section 02 listing 1 line 5 at 38 untouched and line 8 at 49, section 02 listing 2 line 5 at 45, section 03 listing 1 line 10 at 44, section 03 listing 2 line 5 at 44. No name changes, spacing and comment trim only, no spoken move, no splice owed. Canonical script checked for the ten constant and keyword names, none appears. Placed sidecar name check still owed before landing, UNTESTED.
+
+KV-cache, checks591. Three listings, 15 lines over 32, 15 exact edits. Eight lines land at or under 32, longest drops 90 to 84, bands and notes byte identical. Seven residual lines stay over 32, section 02 line 3 at 38, section 04 line 1 at 35 and line 4 at 84, section 06 line 4 at 38, line 6 at 63, line 10 at 36, and line 13 at 62. Section 04 line 4 is the worst line in the slug. No name changes, spacing trim plus comment shrink or drop where the band note already carries the meaning, no spoken move, no splice owed. Canonical script checked for seventeen names, none appears. Sidecar name check owed, UNTESTED.
+
+Sliding-window-attention, checks592. One listing, 3 lines over 32, 3 exact edits, all three land at or under 32, longest drops 59 to 30, zero residual lines, bands 3 to 4, 5, 6 to 8 and all three notes byte identical. No wrap decision owed. First drafted slug to close fully by trim alone. Batch 2 code drafts are now all written. No spoken move, no splice owed, sidecar check owed, UNTESTED.
+
+Lesson for the skill, collect only. Trim first, wrap second, and never mix them in one silent package. Spacing and comment trim that keeps line numbers is a zero risk class, bands, notes, marker anchors, and spoken words do not move, and it closes some slugs fully. Residual lines are a different class. A wrap renumbers lines, so bands, notes, data-cs ranges, and marker anchors move together or the marker lands on the wrong lines while every count still matches. The draft must name residual lines exact, slug, section, listing, line, and length, and must state the wrap as a separate decision with its own proof. A trim draft reported as code fixed while residual lines still clip is partial coverage reported as done, the same failure shape as the pushed regression rule. Second lesson. Code extracted from HTML must be unescaped before length counts and parse checks. The entity encoded less-than sign hid a character on the first run. Any gate that measures code line length from raw HTML bytes will miscount lines with entities and can pass a line that clips. Third lesson. Comment trim is only safe where the band note already carries the meaning, and the draft must say so per edit. Dropping a comment the note does not repeat deletes teaching content to fit width, which trades a layout defect for a content defect.
+
+## Residual wrap packets, checks593 and checks594, collect only
+
+Conformer-pytorch wrap, checks593. Six wraps across five listings on top of the checks590 trim draft, every wrapped line at or under 32 characters, slug closes with zero residual if trim and wrap land as one package. Renumbered bands 3 to 6, 7 to 11, 12 to 15 and 2 to 7, 8 to 13 and 3 to 6, 8 to 14, 15 to 16, 17 to 20 and 3 to 8, 10 to 12 and 4 to 7, 8 to 9. Note text unchanged everywhere. No name or value changes, parsed code trees identical, no spoken move, no splice owed. Marker anchors do move in source terms, five data-cs ranges change, band index per code unit stays the same. Placed sidecar name and band check owed, UNTESTED. Cold audit exit 0, renumbering recomputed from wrap positions matches.
+
+KV-cache wrap, checks594. Seven wraps across three listings on top of checks591, nine added lines, every wrapped line at or under 32, slug closes with zero residual if trim and wrap land as one package. Renumbered bands 3 to 7, 9 to 10, 11 to 12 and 1 to 3, 5 to 8 and 4 to 10, 12 to 19. Note text unchanged. No name or value changes, parsed trees identical, no spoken move, no splice owed, three data-cs ranges change, band index per code unit stays the same. Readability cost named, the two section 06 attention calls only fit by splitting after the module prefix inside grouping parentheses at a 3 space indent. An import alias would read better and is named as the separate main decision, not taken in the packet. Cold audit exit 0, renumbering recomputed matches, seventeen spoken names absent from canonical script. Rendered clipping, marker gutter landing at new ranges, sidecar check, running listings, audibility UNTESTED.
+
+Lesson for the skill, collect only. A wrap packet must carry the renumbered bands recomputed from wrap positions, not hand edited, and a cold audit must recompute them independently. Band index per narration code unit staying the same is the invariant that keeps the marker honest, and it must be stated and checked, because data-cs ranges changing while band index holds is exactly the case source counts cannot distinguish from a broken renumber. When fitting width forces an ugly split, name the readability cost and price the alias or rename as its own decision. A rename moves spoken words if narration says the name, so it can owe a part splice, while a wrap owes none. Never let a width fix silently become a rename.
+
+## Dark defect source audit and fix draft, checks585 and checks586, collect only
+
+These results were not in the pushed feedback file. The pushed file covered the shared dark mat mechanism. This is the lane page level residue after that fix.
+
+Checks585 audited the 15 lane pages in source for white panels and non-dark equations, figures, tools, and paper images. Raw hits 630, uncovered candidates 209, real hits 8 rules after cold audit removed false positives and dead copied CSS. Closest to final first, attention-masks masked chips, conformer-pytorch seg buttons, bar track and mask cells, adapter fig-2 frozen and trainable pastel boxes, conformer bar track and three token drawn canvas tools missing the adaptive marker so shared dark invert hits them again. Figures 84 of 84 adaptive. Equations, code, and tables covered by the shared dark block. Paper images 3 covered by invert. No real hit on the other 11 slugs. Existing packages already fix the rest. One new small fix package through main covers the 8 real rules. Dead copies named in the report should not be touched. Rendered proof at 390 both themes, canvas invert appearance, marker playback, synthesis UNTESTED. Nothing edited or pushed.
+
+Checks586 drafted the exact fix text collect only, eight edits with file, selector, old value, and new token or marker fix per edit. Masks chips to fig grid. Conformer-pytorch seg-btn copied from the conformer sibling plus bar-track and mask-cell to fig grid. Adapter frozen and trainable to fig blue and amber fill with legend swatches and bold drop. Conformer bar-track to fig grid. Conformer three canvases get the adaptive canvas marker plus a MutationObserver token refresh in both scripts because tokens are captured once at load. Dead copies named untouched, causalDemo rule on nine slugs, lora frozen trainable, attnLayer, kvbar, tok, mtd-svg, conformer-pytorch blk mode frame head step copies, conformer mask-cell, paper-card, hw-chart. Proof table twelve element rows plus page rows at 390 both themes after reload, seven step canvas invert checklist, including the locSpec heat ramp screenshot row, since removing the invert exposes its hardcoded light ramp and that follow up is named, not absorbed. Cold audit exit 0 against source head ede50444c, checks585 line numbers corrected off by one on five rules. Exact yes sentence for main in the report. Rendered proof and gates UNTESTED.
+
+Lessons for the skill, collect only. One, a source census overcounts by an order of magnitude without a cold audit pass. 630 raw hits became 8 real rules. Dead copied CSS, rules for elements the page does not render, and surfaces already covered by the shared dark block must be removed by checking the composed page, or the fix package touches dead code on nine slugs and risks breaking things that were fine. Dead copies must be named as untouched in the package, not silently skipped, so the next audit does not recount them as new hits. Two, canvas token capture at load is a dark mode defect class of its own. A canvas that reads fig tokens once and never redraws on theme change stays in the old theme after a toggle, and adding the adaptive marker alone does not fix it. The contract must require a theme change observer or redraw hook wherever tokens are captured, and proof must toggle theme after load, not only load fresh in each theme. Three, removing an invert exposes whatever the canvas hardcoded. The locSpec heat ramp is light by construction, so the adaptive marker fix can trade an inverted wrong ramp for a light ramp on dark. Every invert removal needs a screenshot row for the actual painted ramp, cells, and legend in dark, named before landing. Four, pastel category boxes and bold legend text are figure text defects too. Adapter frozen and trainable boxes carried pastel fills and bold, the same huge and bold class Ramin flagged on figures, hiding in div boxes instead of svg text. The figure text gate must census div figure boxes and legend swatches, not only svg text elements.
+
+## Reader, schema, and adapter landing lessons, checks567 to checks579
+
+These landed or were priced on 2026-12-23 and were not in a feedback push. Combined patch pushed at ede5044 with field refresh inside it. Reader patch rebased checks575, 6 files, gates exit 0, rendered 390 both themes overflow 0, and main put the reader fix on the site. Landed reader commit 39cf361d9, 6 files, content identical to the checks575 patch. Landed page proof is adapter only, 1 of 15. The other 14 pages have no landed page file and no page patch owed, because their schema and reader contract landed in the feedback append collect only. That distinction took three reconcile passes, checks576 to checks578, because a 15 page claim was made from a 6 file patch.
+
+Checks576 spoken audit. Reader patch holds zero transcript files, 880 units, zero spoken word changes, 40 field or tag changes total, part splice list empty. Tag only units adapter 17 to 23 and attention-sinks 45 and 55 owe measured marker retiming, synthesis held. Cold audit compared every unit, no changed spoken line missed, no unchanged line queued. Checks579 priced retiming, adapter 7 units 321 words, sinks 2 units 60 words, total 9 units 381 words, new audio 0, part splice none. Decision sheet accepts landed proof 1 of 15 with the other 14 needing no page patch, retiming in synthesis order, refusal parks retiming and closure proof and no patch is invented for the 14. Measured timings, marker playback, synthesis, audibility, site rendered proof UNTESTED.
+
+Adapter fig-2 lessons, checks568 to checks574. Option A page side ids resolved as already present, five div ids exist once each, empty patch, adding them would duplicate. The real gap was a counting rule that only counted svg part ids and missed div box ids, the same shape as earlier false gaps. Slot 5 Option B built the fig-2b internal bottleneck figure with six part ids exactly once, existing fig-2 ids untouched, zero duplicate ids, retag units 17 to 23 and Lily 28, spoken words unchanged. B2 stepDemo six ids was built as an alternative and later found already landed on main in ab000133b inside 4d66e6e, so its rebased patch was 0 bytes. Overlapping alternative patches, checks569, checks570, checks571, and checks572, must never be stacked blindly. Main owns landing order, and every patch built on an older head needs rebase and apply check against current main, because feedback and adapter files move under it. Schema and reader must land in the same package, never schema ahead. Attention-sinks check markers exits 1 on F2 tags until the reader lands, which is the concrete proof. 27 of 29 schema rows carry part_id null, so an old reader breaks 27 of 29 and a null guard alone leaves 27 silent missing landings.
+
+Fresh splice prep checks567 against main 73610f8, slots 1 to 13 sequential, part only, gates exit 0 all 13, audit transcript 0 errors, check markers pre 0 errors, null paragraph_id 0, Lily real questions throughout. Stale part splice candidates total 190 units, counts per slot 9, 6, 5, 6, 16, 16, 14, 17, 15, 20, 18, 22, 22, exact unit lists in part reports, no whole regenerate proposed. Adapter units 70, 71, 72 and lora unit 78 sit on removed paragraph ids and need fresh mapping in the splice pass. Synthesis held for the heavy slot after RL audio. Synthesis, audibility, marker movement, site reload, splice execution, measured timings UNTESTED.
+
+Lessons for the skill, collect only. One, a landed claim must name the landed file list. Reader on the site for all 15 pages was true as a contract and false as page files, and only a commit file list reconcile separated the two. Every landing report needs commit, file count, exact files, and which pages have page proof versus contract proof, or lanes will invent patches for pages that owe none. Two, part id counting must count every element kind that can carry a marker, div boxes, svg parts, tool stages, and runtime rows, parsed as elements, never substring counts and never svg only. A counting rule narrower than the marker surface manufactures missing id work and duplicate id defects. Three, alternative patches for one decision must be labeled alternatives with the pick named, and rebase must check whether the pick already landed before rebuilding it. An empty rebased patch is a result, not a failure, and must be reported as already landed with the commit. Four, schema ahead of reader is a breaking change even for one commit, and the gate that proves it, check markers exit 1 on the new tags, must run on the combined package bytes, not on each half alone. Five, tag only changes still owe measured retiming. Zero spoken change and zero new audio does not mean zero audio work, marker times must be measured from produced audio, never hand typed.
+
+## Adaptive gate adoption and proof sheets, checks580 to checks584
+
+Routed files read first hand at origin 26c50ac2, all 7 files, unread none, new rule CACHE-1 in feedback/FOR-MUSE.md keeps STATIC_CACHE and DL_STATIC_CACHE equal in the same commit. Routed files read first hand at dd15646cb, all 9 files, unread none, new rule in skills/tutorial-studio/tools/migrate_svg_dark.py is repo wide adaptive checking with check adaptive only and fix adaptive only modes. Meta title claim on the public site and encrypted resume upload held, not adopted, no edits. Acknowledgement is not adoption, first rendered evidence UNTESTED.
+
+Checks582 adoption sheet, dd15646cb adaptive gate, rendered proof owed per slug for all 15 lane slugs at 390 dark and light after reload on the site, collect only, no recount of unchanged bytes, rope and architectures excluded as lane 2. Owner sheet six pieces each with owner, blocker, and exact yes main must give, including reader landed proof 1 of 15 acceptance and retiming queue, refusal parks retiming and closure. Cold audit against checks581 exit 0, 43 of 43 checks pass. Checks583 landing runbook six pieces step order, verify adaptive stop point, cache re-read at head, site 390 rollback named, retiming adapter then sinks 9 units 381 words parks if refused, cold audit exit 0. Checks584 prefilled proof log 40 rows across six pieces, piece 1 is 15 slugs times dark and light at 390 after reload, each row selector, expected paint, negative row, evidence save place, stop if proof missing. Selector defect fixed in drafting, checks583 names no adaptive attribute, so rows record figure svg matches and every matched part id instead of an invented attribute. Retiming capture sheet adapter 17 to 23 then attention-sinks 45 and 55, exact WAV and measured timing fields from produced WAV only, join checks named, failed join parks that slug and fixes that part alone, never whole regenerate. Cold audit exit 0, 22 of 22 checks pass. Rendered proof, verify exit code, marker playback, measured timings, joins, synthesis, audibility, site reload UNTESTED.
+
+Lessons for the skill, collect only. One, never invent a selector or attribute in a proof sheet. If the contract names no adaptive attribute, the proof row records what the page actually exposes, figure svg matches and matched part ids, or the proof passes on a selector that matches nothing. A proof log row needs a negative row and a stop if proof is missing, so an empty match fails instead of passing silently. Two, cache parity is a same commit rule, not a cleanup. STATIC_CACHE and DL_STATIC_CACHE drifting is how a fixed page keeps serving old bytes after reload, which reads to Ramin as the fix not landing. Any loader or worker change must re-read both values at head in the same proof. Three, adoption sheets must name owner, blocker, and the exact yes per piece, plus what parks on refusal. Without the refusal branch, a held decision silently becomes invented work, like patches for the 14 pages that owed none.
+
+## Standing holds and UNTESTED, plain
+
+Meta title on the public site held, conflicts the never Meta on public website rule, collect only, not adopted. Encrypted resume upload and URL set held. No skill edits, no shared player edits, no tutorial edits in this collection. Packages one at a time through main only. Rendered proof at 390 both themes after reload on the site, marker playback and gutter landing, measured timings, synthesis, audibility, sidecar name and band checks, canvas invert appearance, and site reload after main pushes stay UNTESTED where named above. Nothing in this file claims a page is done or fully checked. Evidence folders checks567 to checks594 under ~/workspace/website-fix/transformers-2026-12-12/, each with REPORT.md, rows and audit beside it where named, checkpoint lines in CENSUS-QUEUE.md.
+
+
+### Lane feedback, llm1, collect only
+
+# LLM 1 feedback since 1db52b736
+
+Collect only for Gemini. Nothing here was landed, edited into a tutorial, or edited into a skill. Items already pushed in earlier feedback commits, including the Atlas journey feedback at 1db52b736 and the earlier December 23 feedback pushes, are deduped out and not repeated. What remains is the code listing work done after that push under Ramin's stop order, collect only with no landing, after he reported Cross-Attention code clipped at phone width with bands and marker messed up and the lane checked the whole class in its eight pages.
+
+## Evidence base
+
+The lane audit counted 28 pre blocks, 27 with data-cs, 82 bands, and 82 numbered code notes, with notes equal to bands on every slug. Lines over 32 characters totaled 107. Of those, 106 are code lines of 33 to 43 characters in 25 of 27 banded blocks, and one is the sentencepiece 182 character output block with no data-cs. Per slug long code lines are subword-tokenization 31 with max 43, wordpiece 16 with max 40, unigram-tokenizer 16 with max 39, tokenizers 14 with max 41, sampling 12 with max 36, sentencepiece 9 with max 42, beam-search 8 with max 43 in its first listing only, and decoding 0 and clean. Source CSS has overflow-x auto and pre.cs at 12.5px under 560px, so a 43 character line may just fit or scroll a few pixels at 390. Whether the absolute numbered gutter and marker band stay put while code scrolls is rendered proof owed and UNTESTED.
+
+Exact old and new reflow text was drafted collect only for wordpiece, tokenizers, unigram-tokenizer, subword-tokenization, sentencepiece, and sampling, plus the beam-search band fix. Drafted long lines sum to 98, not 106. The difference is the 8 beam-search long lines in its first listing, which no draft shortens. The lane is not clip free until main rules a beam-search shortening draft or leaves those lines. A census total and the sum of drafts against it must be reconciled in the open, or the undrafted remainder hides inside a green sounding lane total.
+
+## Lessons
+
+1. A band census that counts notes proves numbering, not that narration ever targets the band. Every banded block starts at line 1 except beam-search block 2, whose data-cs 3,4,5,6,7,8 leaves lines 1, 2, and 9 outside any numbered band. The drafted fix changes it to 1-3,4,5,6,7,8-9 with sidecar codeLines moving in the same bundle, segments 92, 98, 99, and 100 from 3 to 1-3 and segment 97 from 8 to 8-9. No code line changes and the six notes stay byte unchanged.
+
+2. A 32 character threshold is a source proxy. The clip itself is a rendered fact and stays UNTESTED until the phone proof runs at 390 in both themes after reload, with gutter and marker behaviour while code scrolls read from the rendered page, not inferred from character counts.
+
+3. Shortening by splitting moves every later band in the listing, so the sidecar and script range moves are part of the edit, not a follow-up. Keeping every identifier, string, and value is what keeps the numbered notes and the narration true without touching either. Spoken words change zero in every draft, so no synthesis, splice, or whisper is owed from the code work.
+
+4. A draft that grows a listing must name the scroll cost beside the clip fix. Wordpiece listings grow 12 to 15, 12 to 15, and 12 to 21 lines. Tokenizers listings grow 36 to 50 lines in total. Unigram-tokenizer grows 36 to 52. Subword-tokenization grows 66 to 96, the largest in the lane, because the largest long line count also pays the largest scroll cost. Sentencepiece grows 12 to 21. Sampling grows 40 to 52. The clip fix and its price land on the same page and both must be visible to whoever approves it.
+
+5. A syntax tree match proves a reflow kept the program, which a line count alone never proves. Unigram-tokenizer, subword-tokenization, sentencepiece, and sampling drafts carry parsed syntax tree equality old against new on every listing, and subword Code 1 to 5 plus sampling scratch runs printed identical output. Adjacent string literals and a line continuation both keep the syntax tree identical, which is what lets a reflow claim meaning unchanged instead of merely looking unchanged. Splitting a quoted string or key by concatenation keeps the value and the note true, but the split point must never break a name the note teaches. Splitting a comment across two lines keeps its words and its note true, but the second line must still read as part of the same comment at phone width.
+
+6. A marker census that counts only the singular field misses list form targets and invents a gap. Tokenizers has 13 bands and only 6 singular codeLines marker targets, which first read as nine untargeted bands. The codeLinesList field on segments 65, 66, 67, 72, and 73 covers the Code 1 to 5 bands, so whether the player reads codeLinesList is the open question and no nine new targets are priced. The player owner must answer which field is read before any target work is scoped.
+
+7. Ordinal fields that agree on single section pages hide a per-section convention until a second section carries code. Unigram-tokenizer practice sidecar ordinals are per-section, s7-c1 as 1 and s7-c2 as 2 against page-global blocks 2 and 3, harmless only if the player resolves by codeParagraphId before ordinal, which is UNTESTED and collect only for the player owner. Subword-tokenization listings spread over three sections and still carry page-global ordinals 1 to 7, so the ordinal convention must be read per slug, never assumed from the section count. Segment and paragraph id are the only safe keys for range moves until the player key is answered.
+
+8. A listing that already puts two arguments per line still clips when the argument names are long, so the unit of reflow is the setting name, not the line. Wrapping at the equals sign keeps a 24 character setting name whole where no indent makes the full assignment fit. An output block with no bands still scrolls at phone width, and excluding it from a code census does not fix what the reader sees. The sentencepiece 182 character printout block stays a named exclusion with no bands, still scrolling sideways, and needs its own ruling.
+
+9. Guard one-liners are the cheapest lines to shorten, since splitting the raise changes no band meaning and no note. The last slug in a census still needs its own cold recount, because the held repeat target makes 17 sampling code targets against 16 bands look like an error until the min-p repeat dwell is named.
+
+10. A code draft inside an audio bundle cannot name its marker moves by segment number when the same bundle inserts and cuts segments before the code. Key every such move by paragraphId, ordinal, and note, with segment numbers as staged locators only. Segment numbers are locators that expire inside their own bundle, so paragraph keying is the draft, not a nicety.
+
+11. A code draft and its audio bundle are one edit wearing two coats, because the compile that lands the audio can silently restore the old code ranges. Every code draft rides its own slug audio bundle in the same commit as its page, sidecar, and script moves, token changing once per slug, in bundle order wordpiece, decoding with no code draft, beam-search, unigram-tokenizer, subword-tokenization, tokenizers, sentencepiece, sampling. The combined beam-search plus wordpiece sheet splits into two slug yeses, wordpiece first and beam-search third. Code before audio spends token and fingerprints twice and the audio compile can overwrite new code ranges from pre-code staged script bytes, marker landing on wrong lines with band counts still green. Audio before code renumbers segments under the sheets by exact shifts per slug, wordpiece plus 2, beam-search plus 6, unigram-tokenizer plus 4, subword-tokenization plus 2 then plus 2 inside the code range, tokenizers plus 14 then plus 2 inside, sentencepiece zero, sampling minus 2 net. Page and sidecar halves in separate commits leave bands and ranges disagreeing on the site in between. Dark packages are free in order but void any fingerprint, loader, cache, or token value read before them.
+
+12. Staging counts must assert both units when they differ. Tokenizers eleven range edits count segments carrying seventeen range values, and staging must assert both. Unigram-tokenizer eight range edits are seven changed plus one unchanged, and staging must assert that split. Sampling carries 14 changed range edits and 3 unchanged in each of sidecar and script across 17 code targets. Subword-tokenization carries 18 changed sidecar codeLines edits and 2 unchanged across twenty code segments, plus seven script data_cs mapping edits. Sentencepiece carries five changed sidecar codeLines edits at segments 65 to 68 and 70, plus one data_cs mapping edit each in sidecar and script.
+
+## Open questions for main and the player owner
+
+Whether the player reads the list form code target field codeLinesList. Which key the player resolves code targets by, codeParagraphId or ordinal. Whether the beam-search first listing 8 long lines get a shortening draft or stay. Whether the sentencepiece unbanded printout block gets a ruling. Each code draft still needs its exact yes sentence from main, written in its checkpoint, before anything lands, and the stop order means collect only until Ramin lifts it.
+
+## Evidence files
+
+All in ~/workspace/website-fix/llm1-transcripts-2026-12-14/. The audit is code-clip-bands-marker-audit-2026-12-23-1237.md with reproducing scripts code-band-audit-2026-12-23-1237.py and code-marker-audit-2026-12-23-1237.py. Drafts are code-beam-band-wordpiece-draft-2026-12-23-1257.md, code-tokenizers-line-shortening-draft-2026-12-23-1317.md, code-unigram-line-shortening-draft-2026-12-23-1337.md, code-subword-line-shortening-draft-2026-12-23-1357.md, code-sentencepiece-line-shortening-draft-2026-12-23-1417.md, and code-sampling-line-shortening-draft-2026-12-23-1437.md. Stacking and bundle order is code-stacking-bundle-order-2026-12-23-1457.md.
+
+## UNTESTED
+
+UNTESTED plainly covers rendered clip and gutter behaviour at 390 in both themes after reload, marker landing during playback, which key the player resolves code targets by, whether the player reads the list form code target field, the real tiktoken, transformers, tokenizers, and SentencePiece library calls in the drafted listings, gates and verify_site_all including its adaptive check on merged bytes, site after each push, real phone Safari, and synthesis. No tutorials were pushed from this work and no page is done or fully checked on the back of it.
+
+
+### Lane feedback, llm2, collect only
+
+# LLM2 feedback collect, 2026-12-23 15:05 EST
+
+Collect only for Gemini. No skill edited, no tutorial edited, nothing landed from this lane in this window. Parent verifies each lesson first hand and files what is new. No number claimed by this lane.
+
+## Scope and dedupe
+
+Window is everything in this lane since commit 1db52b736, Atlas journey feedback for Gemini collect only, 2026-12-23 17:49 UTC. Anything at or before that commit is excluded as already pushed, including the dark readability order and patches, the diagram wave, the adaptive SVG gate adoption sheets, the checkout decision and landing runbook sheets, the dark source audit of the nine slugs, the blip plus qformer dark patch draft, and the stop messing with things that were fine order that put this lane on collect only. The one Ramin order inside the window is the 15:05 EST order to collect all feedback and push it to Gemini, which this file serves. No new Ramin page feedback reached this lane inside the window beyond that order.
+
+What the lane did inside the window was light text only. One code listings audit across the nine slugs, then exact line shortening drafts with effects sheets and cold audits for blip, mixture-of-experts, moe-bias-balancing, moe-expert-parallelism, moe-fine-tuning, and probes, in that order. No checkout, render, build, synthesis, whisper, edit, or push ran. Held items stayed held throughout. Meta title claim held, encrypted resume R2 upload and URL held, Music Mute held.
+
+## Evidence, code listings audit
+
+Source read from existing repository objects at origin main 5f430d9bc, no checkout opened. Twenty three listings across the nine slugs. One hundred nineteen lines over 32 characters, with exact slug, listing, file, line, length, and text per hit in code-listings-audit-nine-2026-12-23.md. Counts per slug. Designs 0, mixture 28, bias 12, expert 3, fine-tuning 4, probes 5, blip 11, qformer 43, deepseek-r1 13. Longest lines were blip 116, deepseek-r1 106, qformer 98. Eight lines sat outside numbered bands and all eight were blank separators, zero non-blank lines outside a band. Marker target named per band as heading code id plus listing ordinal plus band note number. Cold audit confirmed all 23 pre blocks are the listings, none missed, no tab or trailing space inflates any length, note numbers match band counts on all 23, and the blip heading then had no id so the transcript code id was named instead of inventing one. That heading id note later went stale, see lesson 6.
+
+Rank closest to final first. Designs clean and untouched. Existing wide band splits for mixture and probes and landed band splits for expert, fine-tuning, and deepseek-r1 cover band shape only and do not shorten lines. Line wrapping or shortening is new scope on every other slug. Qformer with 43 long lines and deepseek-r1 with 13 are not drafted yet and remain open collect only scope. No draft in this window was landed.
+
+## Evidence, shortening drafts
+
+Each draft gives old line and new line per edit, meaning and band notes unchanged, no wrapping, line counts and bands unchanged, spoken word, marker anchor, and sidecar effects named per edit, merged bytes gate list, exact yes sentence main must give before any landing, and a cold audit against source. All six drafts report zero spoken change, zero marker anchor movement, and no sidecar created, for the reasons in the lessons below. All old lines were rechecked character for character against origin main 1db52b736 in the cold audits, and new listings parse as Python where checked. Parsing is not running, see lesson 10.
+
+Blip. Twelve changed lines of fifteen, bands 1-10, 12, 13, 14-15 unchanged. Lines over 32 fall 11 to 6, longest 116 to 46, total 766 to 406 chars. Cost named plainly. Alias imports and short names enc, dec, NP, NT, MHA spend readability to meet the threshold on paper, and six residual lines stay over. Main owns or rejects that cost.
+
+Mixture-of-experts. Forty one changed lines across six listings. Lines over 32 fall 28 to 1, longest 41 to 35, total 2179 to 1898 chars. One residual at listing 3 line 4, set by twelve spaces of indent plus the nonzero call. A band note keeps a long name alive in one listing while sibling listings shorten it, deliberate unevenness named for main to own. Whole page occurrence check found no prose naming a renamed identifier except the slot and n_experts band notes.
+
+Moe-bias-balancing. Twenty changed lines across both listings, bands 1-4, 5-7, 8-12 and 1-2, 3, 4-5, 6-8 unchanged. Lines over 32 fall 12 to 9, longest 75 to 58, total 837 to 629 chars, nine residuals named per line. The bias only picks comment was kept word for word because the narration quotes it in full. Gamma kept. Four logged names, including max_vio, router_entropy, and z_loss, survive only as dict keys while prose names them as variables. Check markers pre carries the 9 pre-existing MK-3 errors, named unchanged.
+
+Moe-expert-parallelism. Seventeen lines in listing 2, three changed, all comment only, no rename, bands 1-9, 10-13, 14-17 unchanged. Lines over 32 fall 3 to 0, longest 42 to 32, total 435 to 406 chars. Comment cost named per line. Diagram redo transcript recheck owed at any future slot.
+
+Moe-fine-tuning. Twenty lines in listings 1 and 2, four changed, spacing only, no rename, bands 1-11 and 1-4, 5-9 unchanged, listing 3 clean and untouched. Lines over 32 fall 4 to 0, longest 34 to 32, total 455 to 447 chars. The worth it judgement on spacing churn for lines one or two chars over threshold is named as the real gate.
+
+Probes. Forty lines in listings 1 and 3, six changed, listing 2 clean and untouched, bands 1-5, 6, 7-11, 12-14, 15-17 and 1-8, 9-18, 19-23 unchanged, wide band split shape preserved. Lines over 32 fall 5 to 0, longest 36 to 32, total 897 to 876 chars. Cost is spacing on three lines, the append idiom on one line, and text renamed to txt on two lines. The quoted prompt string stays character for character. Whole section occurrence check shows text lives only on the two renamed code lines. The worth it judgement is named as the real gate. If main judges that churn as messing with something that was fine, the draft dies on that judgement, not on gates.
+
+## Lessons, collect only
+
+1. Line length is a listing property that band splits do not fix. Band shape and line fit need separate checks. Blank separators outside bands are correct and should not be reported as uncovered code. Wrapping renumbers a listing, so any wrap package must move bands, notes, and marker targets together or it breaks narration landing. Comments cause the longest lines, and moving a comment to the code notes often beats wrapping an expression.
+
+2. A line length threshold can be met on paper only by spending readability, alias imports and short names, when wrapping is banned by band anchors. Shortening drafts must price the name and comment cost beside the char count and name residual lines over threshold instead of claiming phone fit. Partly already a skill rule as far as this lane has read. Code in annotated pieces and band notes are standing, pricing alias cost against a char threshold is not a rule this lane has read.
+
+3. Prefer the edit class with the smallest blast radius first, spacing before comments, comments before renames, renames before wrapping, and say which class a draft uses. Spacing only edits make the spoken, marker, and sidecar checks trivially zero. Not already a skill rule in that ordered form as far as this lane has read.
+
+4. Near threshold lines need a worth it judgement before a fix. Lines one to four chars over the threshold can cost spacing, an idiom change, or a plainer name, and that churn can cost more readability than the overflow. The draft should name that judgement as the gate, and price each long line by what reaching the threshold actually costs before drafting. Partly standing through default to less and stop messing with things that were fine, the named judgement in shortening drafts is new.
+
+5. Deep indent, not long expressions, can set the floor. A line can stay over threshold because indent plus the call cannot shrink in place without cryptic names or wrapping. Drafts name the indent floor and the residual line instead of claiming the threshold is met. Some listings cannot reach a phone width target without wrapping, and the honest result is a named residual count per line, not a forced fit or an invented formula change.
+
+6. Cold audits recheck anchors at the current head, not the audit base. The blip heading id moved between audit base and cold audit head, making an audit note stale with no listing change. Already standing in shape through recheck fresh origin before acting and stop polling unchanged bytes.
+
+7. Next slug selection reads the rank sheet and the drafted set together. A brief guessed expert as next and the rank sheet said mixture, because blip had been drafted out of order as worst first. Closest to final first is standing, rank against drafted set bookkeeping is not a rule this lane has read.
+
+8. Identifier renames carry a whole page or whole section occurrence check, not a listing only check, prose and band notes included, every call site checked before constructor parameters are renamed. A band note can keep a long name alive in one listing while siblings shorten it, and that deliberate unevenness must be named for main to own. Dict keys and local variables are different surfaces. Renaming a local while keeping the key preserves logged output and the spoken concept, but prose naming the variable then points at a key, so the occurrence check must separate variable references from key references before a rename is called silent.
+
+9. Spoken surfaces are three, not one. Identifiers, quoted strings, and quoted comments need separate checks. A comment can be load bearing for the narration when a unit quotes it in full, as the bias only picks comment is quoted, so search the transcript for quoted comment text before shortening, not only for renamed identifiers. A prompt string can be quoted in narration while its variable name is never spoken, as on probes. Spoken units that name mechanisms in plain words, never identifiers, make code renames silent on the audio side, which is already standing through inline variables in plain words and narration teaches never just names.
+
+10. Parsing is not running. A shortened listing with no torch in the environment is a reading claim, and a listing that loads a pretrained model by name cannot be run as a gate without network or cache even when it parses. Gate lists name per listing which proof is owed, parse or run, with the limit named. Partly standing through report UNTESTED when a check cannot run, the per listing naming half is new.
+
+11. Comment arithmetic belongs in the draft. A bare line at 31 chars leaves no room for any comment under a 32 char target, so the choice is comment or fit, never both. When every long line carries a trailing comment, comment scope is the cheapest shortening, and the draft names what each comment carried, because identifiers carry prose and spoken references that comments usually do not.
+
+12. Every count in a draft sheet gets recomputed from the lines themselves in the audit pass, never carried from the draft. A hand summed total was off by one and only the cold audit recount caught it.
+
+## Open scope, collect only
+
+Qformer and deepseek-r1 shortening drafts are not written. Designs needs none. None of the six drafts is landed, and each needs the exact yes sentence in its cold audit file from main, merged bytes gates exit 0, and rendered proof owed below, one package at a time through main, pull first, verify on the site. Checkout stays gated. The worth it judgement on fine-tuning and probes may kill those drafts before gates, and that is a correct outcome under the stop order.
+
+## UNTESTED
+
+Rendered clipping at 390 dark and light after reload and desktop 1280 for every draft. Exact phone fit threshold on current shared CSS, including whether 33 to 36 char lines already fit the phone. Marker landing per band. KaTeX contrast with KaTeX loaded. Screen reader reading of short names, txt, and the plus-equals line. Running any listing under torch, transformers, or numpy. Merged bytes gates, apply check, selector diff, rollback, real phone host rendering, and pushed site bytes. No page is done and none is fully checked.
+
+## Source files in this lane
+
+code-listings-audit-nine-2026-12-23.md, code-listings-rank-2026-12-23.md, code-listings-cold-audit-2026-12-23.md, and per slug draft, effects-gates, and cold-audit files for blip, mixture, bias, expert, fine, and probes, all dated 2026-12-23 in the lane folder. Read the originals before reusing exact lines, counts, or yes sentences.
+
+
+### Lane feedback, deep-learning, collect only
+
+# Deep Learning feedback since 1db52b736, collect only
+
+This file collects Deep Learning lane feedback and lessons since commit 1db52b736 on 2026-12-23. Nothing here was landed. No page, skill, shared player, or tutorial edit ran for this collect. Rendered proof, build proof, synthesis, and push proof are UNTESTED plainly. No page in this lane is fully checked.
+
+Ramin ordered sessions to stop messing with things that were fine, so this lane stayed collect only with no landing. The general rule for Gemini is that a shared mechanism change must prove the surfaces it touches still read correctly before and after, in both themes at phone width after reload, or fine things break quietly. A gate passing on counts alone is not that proof.
+
+## Code listings audit, collect only
+
+The source audit at origin 1db52b736 covered all 41 Deep Learning pages in CODE-LISTINGS-AUDIT-41-2026-12-23.md. It found 108 code listings with 320 numbered bands and 320 band notes. It found 259 lines over about 32 characters on 74 listings, with the longest line at 173 characters on group-normalization. It found 216 nonblank lines outside numbered bands on 75 listings, mostly imports and setup above band 1. Marker units bind 298 of 320 bands, and 22 bands are unmarked on the final listings of inception, efficientnet, alexnet, resnet, and efficient-cnns. One placeholder listing was reconciled in the cold audit so the listing count closes.
+
+Existing dropdown, dark, and duplication packages cover none of line shortening, outside band naming, or unmarked band binding. Each of those three is new scope and needs an exact yes from main per slug before any landing. Rendered clipping at 390 and 360, marker movement on the band, and landing are UNTESTED.
+
+## Line shortening drafts, collect only
+
+Seven closest to final slugs were drafted exact, old line and new line per edit, meaning and band notes unchanged, in CODE-LINE-SHORTEN-VGG-DRAFT-2026-12-23.md, CODE-LINE-SHORTEN-LR-SCHEDULES-DRAFT-2026-12-23.md, CODE-LINE-SHORTEN-RESNET-DRAFT-2026-12-23.md, CODE-LINE-SHORTEN-GRADIENT-CLIPPING-DRAFT-2026-12-23.md, CODE-LINE-SHORTEN-NORMALIZATION-DRAFT-2026-12-23.md, CODE-LINE-SHORTEN-BATCH-NORMALIZATION-DRAFT-2026-12-23.md, and CODE-LINE-SHORTEN-LAYER-NORMALIZATION-DRAFT-2026-12-23.md. Sam needed no draft because it has zero long lines.
+
+VGG takes 7 lines over 32 with max 41 to zero over 32 with max 31, line breaks only. LR schedules takes 13 lines over 32 with max 87 to zero over 32 with max 32 across 3 listings, line breaks only. ResNet takes 4 lines over 32 with max 34 to zero over 32 with max 32, line breaks only. Gradient clipping takes 17 lines over 32 with max 90 to zero over 32 with max 31 across 2 listings, line breaks plus import and loader parentheses. Normalization takes 8 lines over 32 with max 83 to zero over 32 with max 31, line breaks plus assert parentheses. Batch normalization takes 11 lines over 32 with max 98 to zero over 32 with max 31, breaks plus three parenthesis pairs. Layer normalization takes 12 lines over 32 with max 98 to zero over 32 with max 31, breaks plus two parenthesis pairs and one semicolon split. Together the seven drafts cover 72 of the 259 long lines on paper.
+
+Every draft proves the parsed tree identical old against new and keeps comment words identical in order. Bands are renumbered in the same edit, notes stay unchanged, and marker band indexes stay unchanged on every drafted slug. No spoken words move and no audio splice is owed for any of the seven drafts. Fingerprint refresh and sidecar sourceFingerprint refresh are owed at landing on every drafted slug, with timings and audio unchanged. Fingerprint legs, merged bytes gates, and rendered proof at 390 and 360 in dark and light after reload are UNTESTED. Each packet names the exact yes sentence main must give for that slug, one package at a time through main.
+
+Two pre-existing sidecar gaps were named plainly and not folded into the drafts. Batch normalization sidecar has 59 segments against a 69 unit script, and layer normalization sidecar has 55 against 60, both from the separate diagram splice work. A code draft must not silently absorb or hide a transcript gap.
+
+## Lessons collect only, deduped
+
+Counts matching never proved the listing fits a phone. Bands and notes matched on every Deep Learning listing while 259 lines still ran past the safe length. The gate that matters measures the inner code element at 390 and 360 and renders the marker on its band.
+
+A padded trailing comment is most of the length on the worst lines. Gradient clipping had 90 characters of code plus comment against 31 of code alone, and normalization had max 83 of code plus comment against max 31 of code alone. Moving the comment to its own line inside the same band keeps every quoted word and the marker anchor. Deleting or shortening the comment would break the spoken quote, because the comment is content once the narration quotes it. The cost to name is listing height, not meaning. Normalization grows 8 to 24 lines, batch normalization 15 to 40, and layer normalization 15 to 46. Whether a taller listing still teaches better than a short one that scrolls sideways is a rendered judgment, UNTESTED here.
+
+A name too long for the phone does not need a shorter name. Splitting after the dot and at existing commas keeps every spoken token while the line fits, and the only real cost is band renumbering riding the same edit. Renaming to an alias reads cleaner and silently breaks the match between shown code and spoken names, and it buys the same width at the cost of an audio splice. The smallest overage is where renaming tempts most and helps least, since the break already fits. ResNet lines only two characters over the limit needed comma breaks, not new names.
+
+Long identifiers and deep indent set a floor no comment move can fix. A 23 character identifier and an eight space indent force after-dot breaks inside added parentheses, so the draft has to prove the parsed tree identical, not just count line lengths. At a 20 space indent a short closing call alone is 33 characters, so nested breaks need a shallower continuation indent than the nesting suggests. Indent counts as part of the line, not just the tokens. Cold audit caught a 33 character keepdim line in the layer draft and a 34 character ReLU line in the VGG draft, and caught an after-dot syntax error in the batch draft. A shortening draft needs its own cold audit against source before it is trusted, because the first pass reliably leaves one line over or one break invalid.
+
+Band renumbering must ride the same edit as the line breaks or the marker lands on the wrong lines. Splitting at existing commas and comment spaces shortens lines without touching a single spoken token, so audio and marker anchors survive untouched only when the band ranges move with the breaks in one package.
+
+Outside band lines and unmarked bands are separate defects from long lines. Imports and setup above band 1 are never named by a band note, and 22 final listing bands have no marker unit at all. Shortening lines does not fix either one, and a package that claims code is done after shortening alone would hide both.
+
+## Held and gated items, unchanged
+
+Meta title wording on the public site and any encrypted resume upload or URL set stay held for Ramin or main confirmation. Gated clearance, paper and clearance conflicts, parked ambiguous units, TR-8 execution behind ADC, LTI, and SSL heavy work plus a push slot, and NotebookLM generation beyond the clear eight all stand as before. Nothing in this collect reopens them. Diagram splice totals, dark landing order, and adaptive gate adoption were filed before 1db52b736 and are not repeated here.
+
+## Evidence state
+
+Evidence is source text and packet audits only. Rendered pages, phone fit, marker movement, merged bytes gates, fingerprint legs, synthesis, and push are UNTESTED. None of the 41 pages is fully checked.
+
+
+### Lane feedback, math, collect only
+
+# Math and Classical ML feedback since 1db52b736
+
+This file is collect only for Gemini skills. Nothing in it was landed from this collection pass. No skill file, tutorial page, shared player file, transcript, or audio file was edited while writing it. Earlier lane feedback already filed is not repeated here except where a later result changes its status, and those changes are named as status changes rather than new feedback.
+
+## What Ramin ordered in this stretch
+
+Ramin ordered the diagram redo wave on 2026-12-22 at 22:53 EST. Left work was to be pushed correctly first with gates exit 0 and one push at a time through main. Diagrams were then to be redone in parallel across multiple tutorials, RL first, dark native matching the new style, modern and intuitive, better explaining, at a new scale. Each diagram was to update the transcript narrator and student back and forth, regenerate that audio piece, and stitch it back.
+
+Ramin then ordered the dark unreadable class fixed going forward. His pages were to have zero white panels across equations, figures, tools, and paper images, readable in both themes at 390px after reload, with links sent as batches land.
+
+Ramin later ordered sessions to stop messing with things that were fine. From that point this lane treated code listing, band, note, and token work as collect only drafts with no landing.
+
+Ramin flagged cross-attention code clipped at phone width with bands and marker messed up. This lane checked that whole class in its own pages collect only.
+
+## Evidence from the diagram waves
+
+The diagram census on origin c568cffe8 across all 26 lane pages found 144 static figures, 0 dark-native adaptive, 22 with polygon arrowhead risk, 122 with banned hardcoded hexes, 34 canvases, 0 adaptive canvas, and every viewBox width 640. Bold figure text was 0 on the source basis at that point, so the older bold sweep list was retired as stale rather than carried forward.
+
+Wave A built svd, gaussian, distributions, knn, naive-bayes, and kmeans in parallel. All 27 static figures plus JS tool svgs and canvas demos became dark native adaptive with figure tokens. Independent reverification found zero hardcoded hex, zero polygon elements, zero bold text, and old ids a subset of new ids everywhere. Phone text rose from about 7.5px to 11.07 to 12.31px, with desktop 13.05 to 13.96px at weight 400. Screenshots totalled 208 before and after at 1280 and 390 in dark and light, viewed with zero overlap at 390. Preflight, strict density, and dark mode audits exited 0. Build verify exited 1 on all six from a pre-existing missing walkthrough sidecar returning HTTP 404, with page build and internal audit clean each run. Wave A was pushed by main at 9697f98.
+
+Wave B built reco, linear-algebra, gmm, tsne, probability, and random-forests in parallel. All 35 static figures became dark native adaptive. Hex, polygon, and bold counts reverified at 0, every edited svg parsed as XML, and old ids stayed a subset of new ids with missing 0. Phone rendered text was 11.04 to 12.32px at 390 and desktop effective text 13.09 to 14.0px at weight 400. Screenshots totalled 360 before and after per figure and tool at 1280 and 390 in dark and light, with zero overlap or clipping at 390 in both themes. Tsne Figure 4 is a paper image and was not redrawn. Its wrapper was reframed and its baked text stayed UNTESTED. Random-forests removed a strong tag after its final shot set and the reshoot hung under parallel load, so that label is regular weight in the page but bold in the after shots.
+
+## Diagram and dark lessons for skills
+
+Phone figure width is page dependent. Wave B pages render figures about 326px wide at 390 against about 358px on Wave A pages. A max-width cap copied from a prior wave silently breaks the 11px phone floor. The cap must be recomputed per page from measured content width so the phone floor and the desktop cap both hold. The adaptive rule adds padding and border around the svg, so element width overstates viewBox render width. Tool svgs inside demo padding render narrower than static figures and need their own cap.
+
+A desktop type cap can render unreadable at phone width. A 640 viewBox label at the DIAG-14 desktop cap renders near 7px at 390. Rendered size must be measured at both widths, never trusted from authoring size. A label under 11px at 390 gets respaced or split, never bolded and never made huge. The contradiction between the desktop cap and the removed phone floor stays collect only.
+
+Section 00 mtd class CSS carries half the figure colors on gaussian and distributions, so an inline only hex sweep ships dark ink on dark plates. Gradient stops need style stop-color to take a token. JS drawn parts must append into the same transformed group their axis uses. An unfilled link overlay rect renders black and can hide a whole panel. Translucent dark accent fills layered over another region can read olive gray. Token alpha shading needs lower alpha than legacy rgba because dark tokens are brighter. Ink strokes on small canvas points invert into white rings in dark mode, and a background halo is the safe stroke. Blended share colors need no hex because color-mix in static svgs and token interpolation in JS preserve blends in both themes.
+
+A scripted SVG rewrite can eat text closing brackets and can drop style only fills, even filling a fill-none arrow path. XML parse checks belong after any scripted rewrite, and rendered shots are what caught both failures here.
+
+Preserved ids can change meaning under new geometry. Id preservation needs part meaning readback, not only an id subset check.
+
+Tokenizing page.css inside the tutorial-base block triggers the CSS-1 stale base warning, and its suggested autofix would restore hex. That contradiction stays collect only. Legacy shared base hex remains in page.css on several pages exactly as the waves left it, while diagram and tool rules are tokenized.
+
+A port collision with another builder server silently served 404s. A unique port per builder matters, and serve identity needs a file unique to the serve directory. A fixed topnav paints into beyond-viewport clip screenshots at phone width.
+
+Build verify exit 1 with no sidecar does not signal a diagram defect. The stderr cause must travel with the exit code or the gate result misleads the next reader.
+
+MoCo canonical polygon arrowheads contradict DIAG-12. That stays collect only and was not copied.
+
+## Dark sweep evidence and its limit
+
+Dark sweep patches for all 26 lane pages were prepared, rebased, and then found already present on origin e1a9cee. All 338 patched files were byte identical there, so the exact push order for main was none. Build and dark mode audit exited 0 on all 26. Page audit exited 0 except pre-existing density findings on gradient-boosting, hmm, trees, and ica, plus an arrow finding on ica. Screenshots at 390 dark and light after reload were viewed as contact sheets with zero white panels seen in the viewed dark sheets, and pca and tsne paper images were treated.
+
+A later source audit on origin 8976758ca found the limit of that result. Two real hits remained. The svm code-band selector in tutorials/classical/svm/page.css line 642 and the xgboost code-band selector in tutorials/classical/xgboost/page.css line 673 still used a near white background, covering twelve used panels total, with no shared dark override and no later token rule. No existing package fixed them because the landed dark sweep left this selector.
+
+The lesson is that a landed dark sweep does not prove zero white panels. A page local panel class outside the shared list survives figure gates and known class gates. The gate needs a page local panel class sweep, not only a known selector list.
+
+The collect only fix draft changes two files and four lines total. Background, border, and code-head colour move to figure tokens together. Keeping the old head colour on the dark panel would give contrast 2.02 to 1, so a background only fix ships unreadable heads. Light theme stays readable because the light tokens give head contrast 5.17 to 1 and dark gives 6.65 to 1. Nothing landed from that draft.
+
+False positives removed in cold audit are worth keeping as method. Legacy light page.css on five pages was covered by shared dark rules, later token rules, or section overrides. Three selectors were dead. Canvas light hexes were token fallbacks. White figure fill was marker text on dark discs. Paper pngs invert under the shared rule, with baked text legibility still UNTESTED rendered.
+
+## Code listing, band, and marker lessons
+
+The code class audit on origin c4a327a30 covered all 26 pages, 134 listings, and 346 bands. Real hits were 53 lines over 32 characters in 21 listings on 9 slugs with longest 40, 10 import lines above band 1 in 5 listings, and 47 listings on 12 slugs with no pre id or wrapper id, leaving 131 bands with no source marker target name. Clean classes were proven in source. Zero bands overlapped, ran out of range, or were unsorted, and note counts matched band counts on all 134 listings. Twenty uncovered blank or comment lines were removed from the real hit count in cold audit.
+
+Existing package cover is narrow. Batch5 code owner ids cover regression and logistic only, 9 of the 47 unnamed listings, preparation only. Long lines, imports above band 1, and the other 38 unnamed listings need a new fix or an expanded scope ruling. Runtime assigned ids are not source ids. The narration contract naming element as pre id against wrapper id practice stays collect only.
+
+All 53 long lines now have collect only shortening drafts. The closest to final set covers svd, knn, naive-bayes, and reco. Tsne covers 16 lines. Gradient-boosting and eigen-svd cover 7. Ica and nmf cover 12. Every new line is at most 32 characters with meaning and band note wording unchanged. Spacing and indent edits keep line count and anchors unmoved. Wraps add one line each with mechanical data-cs range updates named per listing.
+
+One count defect matters for pricing. The closest to final sheet says 19 long lines but its named edits count to 18, and 18 is the count that reconciles to the audit total of 53. Any package priced at 19 is priced wrong.
+
+Wrapping a line renumbers line ranges inside data-cs. It does not renumber bands or notes. Band count, band order, note count, and line tags by band index do not move. An audit lessons line stating the wider claim is wrong as written and should not enter skills in that form.
+
+Band coverage drafts extend band 1 to line 1 on the five listings with imports above band 1. Only likelihood-em note 1 already describes its imports. The other four bands would widen past note 1 wording, so note wording drafts prepend one import sentence and keep the old note whole. Because numbered code notes are spoken verbatim, those sentences move spoken words on distributions, ica, and nmf transcripts. Page notes and transcript sentences must land in the same package, in markdown and JSON together, with part headroom rechecked and part splice only if audio exists by then.
+
+Stacking order is load bearing where drafts touch the same listing. Line shortening lands first. Band coverage and note wording land together with transcript sentences. Source owner ids come next if scope expands. Inline tags land last on final bytes. The svm and xgboost token patch is independent as its own package. Coverage then shortening silently reverts the band 1 extension on ica and the first nmf listing because shortening ranges overwrite the landed start, and no named gate catches it. Shortening then pre-shortening coverage ranges misaligns every band on those two listings. A coverage and line length reparse belongs after every package because the stale stack revert passes the named gates.
+
+Marker anchors by band index never renumber in any of these drafts since no draft adds, removes, or reorders a band or note. Inline tags before naming point at stale element names, and marker proof before naming proves nothing on unnamed listings.
+
+## Transcript and audio lessons
+
+Closure packets now cover all 26 slugs closest to final first, with exact remaining edits, blockers, gates owed on merged bytes, and rendered proof rows owed per slug. The all 26 cold audit named missing proof row types anywhere. Twelve row types were then added per slug and cold audited. Paper image rows are owed only on tsne Figure 4 and pca Figure 6. WtStep rows are UNTESTED by construction on hmm, likelihood-em, em-algorithm, regression, ica, and nmf because hooks are missing there. Controls are named from packets, with enumeration from source still owed and no name invented where the packet had none.
+
+The site verify checklist then gained the twelve proof columns per slug and cold audited clean at 26 of 26 rows. A checklist without columns for a proof type silently drops that proof, so new proof types need checklist columns in the same pass that names them.
+
+The audio unblock order covers all 26 slugs with the exact blocker per slug. Unblock packets are written through svm as the sixteenth slug, each cold audited against earlier packets so no blocker is copied wrong. Decision sheets cover random-forests and gradient-boosting, hmm, and eigen-svd rulings with the exact yes main must give and the holding cost per ruling.
+
+Per diagram audio read literally breaks the one heavy lane. Changed units batch into the page serial synthesis slot instead. Measured timings come from produced WAV only, with estimates barred. Fixes are part splice only, never whole regenerate. No placed audio exists in this lane to splice today, so joins and measured timings are owed per part when synthesis is granted.
+
+Label wording changes on gmm, tsne, and random-forests from the diagram waves must be matched in transcripts before synthesis. A diagram label change is a spoken word change until proven otherwise.
+
+Audio remains NOT READY on all 26 pages and no page is done. Synthesis stays held until main names one heavy lane free with podcast clear eight and a grant naming the page.
+
+## Process and governance lessons
+
+Real planning held up in this stretch. The diagram plan named every item measured, ordered, and owned, ran six adversarial rounds that changed the plan, and mapped coverage against every quoted ask and standing rule with eight gaps named. A summary plan would have missed the phone type contradiction, the id meaning gap, the per diagram audio conflict with the heavy lane, and the blocked batch grant scope question.
+
+A site wide order may not grant blocked batch scope. Grant scope must be named per wave instead of assuming. Waves D and E against blocked batch plain yes stayed a named gap.
+
+Census counts need their basis in the same table. Demo counts overcounted sub-elements in round 1 and would have sized waves wrong.
+
+Redoing everything before synthesis repeats the packet pileup. Finish complete packages at the queue head before opening the next wave.
+
+New rules read first hand in this stretch include CACHE-1 in feedback/FOR-MUSE.md at 26c50ac2, requiring the two static cache names to match in the same commit, and the adaptive only check and fix modes in skills/tutorial-studio/tools/migrate_svg_dark.py at dd15646cb. Verify site all runs before every push. Acknowledgement is not adoption and first rendered evidence is still owed.
+
+The Meta title claim on the public site and any encrypted resume upload or URL set stay held until Ramin or main confirms. The Gemini note allowing a high level Meta title conflicts with the earlier never Meta on the public website rule. That conflict stays collect only and was not adopted.
+
+Session replies to main stayed at most five bullets with one short plain sentence each. Long replies get sent back once for that format and are never forwarded to Ramin.
+
+## Contradictions collect only
+
+The DIAG-14 desktop cap against phone legibility stays collect only, with measured phone size as the working guard.
+
+The CSS-1 stale base warning against tokenized page.css stays collect only because its autofix would restore hex.
+
+Polygon arrowheads in canonical MoCo figures against DIAG-12 stay collect only.
+
+The narration contract pre id wording against wrapper id practice on 87 named listings stays collect only.
+
+Strict exactness with verbatim captions, heads, and code notes against duplicate narration cuts stays collect only until main names which basis wins per unit. Packet totals overlap and must be reparsed after whichever family lands first. Staged repairs that supersede earlier repairs at the same unit must never stack.
+
+The Meta title allowance against the never Meta rule stays held and collect only.
+
+## Remaining blockers named plainly
+
+Main push routing is owed for collect only drafts, one package at a time through main. Blocked batch plain yes is owed for batches 4, 5, 6, 11, and 12 preparation scope. Exactness rulings per unit are owed. Heavy grant and podcast clear eight are owed before synthesis. Rendered cold round 6 or a waiver is owed on svd, eigen-svd, svm, and xgboost. Tier B height and Figure 5 ownership rulings are owed on random-forests and gradient-boosting, with segment 11 labels on gradient-boosting. Missing wtStep hooks are owed on six pages. Fresh stop values are owed for all 26 pages on current bytes before exact byte claims.
+
+## UNTESTED plainly
+
+Site bytes after push, site md5, phone reload on the site, real phone touch, rendered dark and light at 390 and 1280 after reload for collect only drafts, computed colours on the site, rendered clipping at 390 and 360, band highlight on screen, note text on screen, marker movement, dropdown auto-open, reader choice, check markers exits on tagged text, synthesis, measured timings, joins, sidecar, registry, playback, screen reader, paper image baked text on tsne Figure 4 and pca Figure 6, tool states beyond rest, and every ruling outcome stay UNTESTED.
+
+Audio is NOT READY on all 26 pages. No page is done. Nothing in this file landed.
+
+
+### Lane feedback, ssl, collect only
+
+# SSL, Generative Models, and Model Efficiency lane feedback collect
+
+This file collects lane feedback since commit 1db52b736 for Gemini skills. It is collect only. No skill file was edited for this collect. No tutorial page was edited for this collect. Nothing in this file is a ruling. Items already filed in the Dec 22 19:12 lane feedback file are not repeated except where new evidence changes the lesson. Marker movement, phone width after reload, and rendered proof are UNTESTED in this lane unless a line below says otherwise with evidence.
+
+## Ramin feedback and the general rule each item teaches
+
+- Collect only for Gemini. Ramin ordered the diagram redo wave on Dec 22 at 22:53 EST. Left work is pushed correctly first with gates exit 0, one push at a time through main. Diagrams are then redone in parallel across multiple tutorials, RL first, dark native with background matching the new style, modern and intuitive, better explaining, at the new scale. Each diagram change updates the transcript narrator and student back and forth, regenerates that audio piece only, and stitches it back. The skill lesson is that a diagram is not a picture swap. It is a page, transcript, audio piece, marker, and gate change priced together before the first edit.
+- Collect only for Gemini. After midnight on Dec 23 Ramin reported equation and figure text unreadable and diagrams not dark from phone screenshots. He ordered the whole class fixed, zero white panels across equations, figures, tools, and paper images, readable in both themes at 390px after reload, feedback left for Gemini, and all sessions told. The skill lesson is that dark readability is a rendered property in both themes at phone width after reload. Served bytes, class names, and a passing static audit do not prove it.
+- Collect only for Gemini. Ramin later ordered sessions to stop messing with things that were fine. This lane then stayed collect only with no landing. The skill lesson is that a broad fix order does not license touching surfaces that already pass. Every fix wave needs a named hit list, a negative control list of surfaces left alone, and a stop rule when proof is missing.
+- Collect only for Gemini. Ramin flagged Cross-Attention code clipped at phone width with bands and marker messed up. This lane checked the same class in its own pages. The skill lesson is that code width, band coverage, and marker target are one check. A listing that scrolls sideways, starts bands mid listing, or leaves lines outside any band has no clean marker target for those lines.
+- Collect only for Gemini. Figure text is never huge and never bold. Normal size and weight, readable at phone width, whole class checked in every tutorial, with a rendered check. New lane evidence since the last collect is in the diagram and dark sections below. The older exact sweep list is not repeated here because it was already filed.
+
+## Diagram redo wave evidence from this lane
+
+- Collect only. Left work was packaged in diagram-redo-wave-package-plan-2026-12-22.md in the light report folder. There was no pushable page package. Gates were honestly not exit 0. The site checkout was stale and dirty with other work and was left untouched. Collect only reports go to main one push at a time.
+- Collect only. The lane figure census behind the wave plan is 172 figures, with bold text in 132 figures and huge text in 7 figures, named in the earlier sweep. Wave batches run closest to final first, with RL first stated. Per diagram the bar is dark native adaptive, font weight 400, at most 7 boxes and 10 non numeric labels, transcript narrator and student diff, and audio piece stitch only.
+- Collect only. The skill gap is sequencing. A redo that lands before adoption, term wrap, divergence, and gate refresh ordering is named will stale the gate again and reprice the audio piece. The skill should require one named order per slug covering page move, transcript diff, audio piece, manifest refresh, and rendered proof before the wave opens that slug.
+- UNTESTED. No redone diagram in this lane has rendered phone proof after reload in this collect. No transcript diff or audio stitch for a redone diagram is claimed here.
+
+## Dark and unreadable evidence from this lane
+
+- Collect only. The first lane audit covered 24 pages on served bytes, with simclr, moco, and clip stated only as main lane. Adaptive svg was 0 of 199. Canvas was 16 with adaptive 0. Paper images were 4. Inline white background was 0. Svg text with no fill attribute was 1535 of 1963. The defect read was white box fills and dark labels on the shared dark svg background. Equations were already covered by shared eq-card dark rules.
+- Collect only. A generic dark patch was packaged for main at ~/workspace/website-fix/ssl-gen-eff-2026-12-11/light-2026-12-16/dark-unreadable-nav.patch, with the full audit in dark-unreadable-audit-patch-2026-12-22.md in the same folder. The patch inverts only non adaptive svg, canvas, and paper diagram pngs in dark theme. Adaptive surfaces and light theme stay untouched. A masked photo jpg is excluded. Each figure leaves the rule when its redo lands adaptive. Patch dry run against served tutorial-nav.js exited 0. Main applies it with the service worker and static cache bump in the same commit, then the dark audit across all pages at 0 errors, one push through main. Nav stays main owned. No lane page, skill, or player edit was made.
+- Collect only. The later source audit at origin main 923d32c11 found svg 199 with adaptive 6 on contrastive-learning and simsiam, gate covered, and non adaptive 193 floor covered by the invert rule but gate uncovered. Canvas 15 of 16 was floor covered. Paper png 3 was floor covered. The mae jpg was excluded. Equations had 0 hits. Reports are dark-source-audit-ranked-2026-12-23.md and dark-source-cold-audit-lessons-2026-12-23.md in the light report folder.
+- Collect only. Uncovered real hits ranked closest to final first are the play button class on quantization-ptq-qat, qat, and quantization, the kd demo secondary button, the quantization snr wrap, prune mode toggle button and cycle dot and disabled cycle button, the simsiam canvas inside a figure escaping the floor, and the nav toggle hover chrome on all 24 pages. Exact selectors and files are in the ranked report. They are not repeated as a second list here.
+- Collect only. Cold audit removed false positives before filing. The removed classes were the bw demo, inline code, eq-card, var, cap-card, prereq chip, saturated badges, and unused rules. The skill lesson is that a dark audit must cold check its own hit list against source and name what it removed, or the fix wave will touch things that were fine.
+- Collect only. The skill gap is the floor rule itself. An invert floor keeps non adaptive surfaces readable while redos land, but it is not the same as dark native. The skill should say plainly that floor covered and gate covered are different states, that a figure leaves the floor only when its adaptive redo lands, and that canvas semantic colors and inner tool panels need their own rendered read because inversion can change meaning.
+- UNTESTED. Rendered proof is UNTESTED plain. Headless Playwright is absent here and this lane has no live browser route. Phone 390 and desktop 1280, dark and light, after reload, on ssl, quantization, masked-image-modeling, and one diffusion page is owed before any fixed or zero white panel claim. Inner tool panels and canvas semantic colors are included in that read.
+
+## Rendered proof sheets prepared collect only
+
+- Collect only. A prefilled rendered proof log holds 54 rows, 27 slugs by dark and light at 390 after reload, plus 4 negative controls. Each row carries selector surfaces, expected paint split adaptive gold against non adaptive floor, negative check, evidence save place, owner, and stop if proof is missing. The file is rendered-proof-log-prefilled-2026-12-23.md in the light report folder.
+- Collect only. A failure template names the exact fields main needs on a fail, who owns the fix, and what must never be fixed inside another lane package. The file is rendered-proof-failure-template-2026-12-23.md in the light report folder.
+- Collect only. Cold audit verified the gold examples moco, simclr, simsiam, and contrastive-learning exact at dd15646cb, the verify_site_all.py adaptive gate exact, and the held Meta title and encrypted resume items excluded. No sheet defects were found in counts, gold, gates, or held items. The file is rendered-proof-cold-audit-lessons-2026-12-23.md in the light report folder.
+- Collect only. The skill lesson is that proof sheets must be written before the render slot opens, with negative controls and a stop rule, so a missing screenshot can never be read as a pass. Acknowledgement of a rule is not adoption. First rendered evidence is still owed.
+- UNTESTED. Marker, phone, and rendered proof remain UNTESTED on all 58 rows. Pass count is 0. Blockers are the rendered grant, the push slot through main, and main rulings.
+
+## Code clipping, bands, and marker evidence from this lane
+
+- Collect only. The lane code audit covered 24 slugs on exact served bytes fetched twice, drift 0 on all 24, with simclr, moco, and clip stated only. Listings were 101 and bands were 268. Notes matched band count on every listing. Out of bounds was 0. Overlaps were 0. Reports are code-clip-band-marker-audit-ranked-2026-12-23.md and code-clip-band-marker-cold-audit-lessons-2026-12-23.md in the light report folder.
+- Collect only. Lines over 32 characters were 235. Lines over 40 characters were 80. The worst was nas listing 3 with 14 long lines and a maximum of 63 characters. Qat, quantization-debugging, and quantization-ptq-qat were next closest to final with severe lines.
+- Collect only. Nonblank lines outside any numbered band were 41. The split was quantization-debugging 13, quantization-ptq-qat 19, quantization 2, ssl 5, gan-training 1, and diffusion-guidance 1. Each hit is named by exact slug, listing, band ranges, and line numbers in the ranked report. Those lines have no band marker target.
+- Collect only. No existing lane package fixes code width or band coverage. Every hit needs a new generic fix. The exact yes sentence main must give is in the ranked report.
+- Collect only. The skill lesson is a single code gate with three parts measured together. Inner code width at 390 with no horizontal scroll. Every nonblank line inside a numbered band. A marker target per band that resolves on exact site bytes. Passing one part while another fails is still a fail.
+- UNTESTED. Marker movement at phone width is UNTESTED. Band counts and line lengths from served bytes do not prove the marker lands or that Code notes auto open.
+
+## Exact code shortening drafts prepared collect only
+
+- Collect only. Quantization-debugging draft gives exact old and new for all 38 lines over 32 characters, meaning and names unchanged, with three named 34 to 35 character API exceptions. First band extends to line 1 on listings 2, 3, 5, 7, and 8, so uncovered nonblank lines go 13 to 0 with bands 24 to 24 and notes unchanged. Pricing is spoken delta 0, marker range shift only, audio splice 0 expected, plus one fingerprint and manifest refresh chain and one gate refresh on merged bytes. Files are code-shortening-band-draft-quantization-debugging-2026-12-23.md and code-shortening-band-cold-audit-lessons-2026-12-23.md in the light report folder.
+- Collect only. Quantization-ptq-qat draft gives exact old and new for all 29 lines over 32 characters, with four named 33 to 35 character API exceptions. First band extends to line 1 on all 7 listings and listing 2 second band extends back over old line 12, so uncovered lines go 19 to 0 with bands 19 to 19 and notes 19 unchanged. Pricing is spoken delta 0 and audio splice 0 expected, sequenced before its split pilot synthesis turn. Files are code-shortening-band-draft-quantization-ptq-qat-2026-12-23.md and code-shortening-band-cold-audit-lessons-ptq-qat-2026-12-23.md in the light report folder.
+- Collect only. Qat draft gives exact old and new for all 18 lines over 32 characters, with three named 35 character API exceptions. Band coverage was already full, so uncovered lines stay 0 to 0 with bands 9 to 9 and notes 9 unchanged. Pricing is spoken delta 0 and audio splice 0 expected, sequenced with the chunk 5 divergence ruling. Files are code-shortening-band-draft-qat-2026-12-23.md and code-shortening-band-cold-audit-lessons-qat-2026-12-23.md in the light report folder.
+- Collect only. Dino draft gives exact old and new for the only line over 32 characters, listing 4 line 3 at 33 characters split into 23 and 14. Exceptions are 0. Bands stay 14 to 14 and notes 14 unchanged. Served bytes were 90833 with a different md5 from the Dec 21 refreshed gate at the same byte count, so the gate is stale on current bytes. Files are code-shortening-band-draft-dino-2026-12-23.md and code-shortening-band-cold-audit-lessons-dino-2026-12-23.md in the light report folder.
+- Collect only. Masked-image-modeling needs no code edit. All 8 listings are clean, longest line 31 characters, lines over 32 characters 0, uncovered lines 0, bands 21 to 21 and notes 21 unchanged. Served bytes were 118257 against the Dec 21 refreshed gate at 118200, so the gate is stale on current bytes. Files are code-shortening-band-draft-masked-image-modeling-2026-12-23.md and code-shortening-band-cold-audit-lessons-masked-image-modeling-2026-12-23.md in the light report folder.
+- Collect only. Kd draft gives exact old and new for all 4 lines over 32 characters, exceptions 0, uncovered lines 0 to 0, bands 7 to 7 and notes 7 unchanged. Cold audit caught and fixed a return continuation parse defect on the sheet only. Pricing is spoken delta 0 and audio splice 0 expected, sequenced with the adoption caption tag conversion. Files are code-shortening-band-draft-kd-2026-12-23.md and code-shortening-band-cold-audit-lessons-kd-2026-12-23.md in the light report folder.
+- Collect only. Every draft was cold audited against served bytes. Old lines were exact, new listings parse as Python, bands cover every nonblank line, notes match bands, and sheet defects were fixed on the sheet only. Nothing was edited on a page. Nothing was pushed. Nothing was synthesized.
+- Collect only. The skill lessons from the drafts are four. Name API exceptions instead of renaming a real API to fit a width rule. Extend the first band to line 1 instead of adding a band, so notes and spoken text stay unchanged. Price every code edit with transcript anchor check, because a unit naming a moved code line costs one splice for that unit only. Sequence the code move with adoption, divergence, term, and diagram moves on the same slug, or the gate refresh runs twice.
+- UNTESTED. Transcript anchor check is UNTESTED on every draft until a page move lands. Marker, phone, and rendered proof are UNTESTED on every draft. Each draft carries the exact yes sentence main must give before landing.
+
+## Skills and feedback reads since the last collect
+
+- Collect only. This lane read feedback/FOR-MUSE.md section 2 and skills/tutorial-studio/contracts/diagram-contract.md first hand from origin fffb5d4f5. Proof rule is DIAG-2. Every new or redesigned figure must be dark native with the adaptive marker and figure tokens, never a white background box on a dark page. MoCo figures are the canonical dark native adaptive example in both files.
+- Collect only. This lane studied final head c568cffe8 first hand. The final commit touched cv.html, one resume skill contract, and one studio gate test. Proof rule in skills/interactive-resume/contracts/plates-and-motion.md is that audio plates use real speech waveforms only, never smooth sinusoids. The same commit locks k-means labels to one fixed corner with zero flips and random to category color convergence over 60 seconds. That resume rule is stated here only as read proof. It is not lane work.
+- Collect only. This lane read seven routed files first hand at commit 26c50ac2. Proof rule in feedback/FOR-MUSE.md at 26c50ac2 is run verify_site_all.py before every push. CACHE-1 also requires the two static cache names to match in the same commit. The later origin commit a0e3dd9e1 and unrouted files were not read in that pass.
+- Collect only. This lane read nine routed files first hand at dd15646cb. Proof rule is that verify_site_all.py at dd15646cb gates every adaptive svg through the migrate check, not one slug. Gold SSL examples now include contrastive-learning beside moco, simclr, and simsiam in feedback/FOR-MUSE.md at dd15646cb. Unrouted files and commits after dd15646cb were not read in that pass.
+- Collect only. The skill lesson is that read proof must name one new rule with its exact file and commit, and name what was not read. A summary never counts as reading. Acknowledgement is not adoption. First rendered evidence is still owed.
+- Collect only. Held items stay held. The Meta title claim on the public site and any encrypted resume R2 upload or URL set wait for Ramin or main confirmation. Gemini note allowing a high level Meta title conflicts with the standing never Meta on the public website rule, so it is collected and flagged, not adopted silently.
+
+## Contradictions and open rulings, collect only
+
+- Collect only. Floor covered against gate covered is an open naming gap. Non adaptive surfaces can be readable under the invert floor while still failing the adaptive gate. The skill should keep both states named per figure so readable is never read as done.
+- Collect only. Broad fix orders against stop messing with things that were fine is an open scope gap. The working answer in this lane was exact hit lists, negative controls, cold audit removing false positives, and no landing without a named yes. The skill should state that order of operations plainly.
+- Collect only. Gate freshness against page movement is still open. Dino served md5 changed at the same byte count and masked-image-modeling served bytes moved past its refreshed gate, both found during collect only drafts. Any ruling that opens a page move must name gate refresh sequencing in the same ruling, or the refresh stale dates before synthesis.
+- Collect only. Manifest bundle rulings, divergence routes, adoption routes, term color census and ordering, trap and ceiling rulings, NotebookLM title and collision rulings, heavy queue order, and push slot order remain main rulings. Recommendations in lane packets are not rulings. Exact packet names are in the lane progress log and are not repeated here.
+- Collect only. Placement remains FAIL on the lane queue slugs until manifest refresh under ruled scope plus rendered marker and phone proof. Generative-models stays placed with gaps. Simclr, moco, and clip stay main lane stated only.
+
+## Remaining lane tasks, separate from feedback
+
+- Kurama work when routed. Forward each completed queue to main only in at most 5 bullets. Continue distinct light collect only work three deep only when main orders it. Park plainly when distinct useful work is exhausted. Do not repeat closed audits or poll unchanged bytes.
+- Kurama work when routed. Rendered proof on exact served bytes at phone 390 and desktop 1280 after reload, both themes, with marker movement at several audio times, before any placement or done claim.
+- Kurama work when routed. Gate refresh chains for stale slugs in synthesis order once sequencing is named, one slug at a time, with backup verified, identity rerun, plan regeneration dry, and spoken text check.
+- Kurama work when routed. Heavy synthesis through parent calls one chunk at a time under the heavy slot, quantization-debugging parts 10 and 11 first in this lane after ADC and LTI unless main rules a jump, with immediate pre call double re-curl and stop on any page move.
+- Collect only until routed. Diagram redo batches, dark uncovered selectors, and exact code shortening drafts land only on a named yes from main, one package at a time through main, gates exit 0, verify_site_all.py before every push.
+
+## UNTESTED summary
+
+- UNTESTED. Marker movement on every lane page.
+- UNTESTED. Phone 390 after reload in dark and light on every lane page.
+- UNTESTED. Rendered dark readability, zero white panels, canvas semantic colors, and inner tool panels.
+- UNTESTED. Code marker target per band and Code notes auto open at phone width.
+- UNTESTED. Transcript anchor effect of every code shortening draft until a page move lands.
+- UNTESTED. First rendered evidence of adoption after the skills reads at fffb5d4f5, c568cffe8, 26c50ac2, and dd15646cb.
+
+
+### Lane feedback, agents1, collect only
+
+# Agents1 feedback since 1db52b736, collect only
+
+Dark unreadable order, zero white panels equations figures tools paper images readable both themes, Kurama work, dark patch on the site at d990304, reasoning held DROP-OWNER-1.
+Diagram redo wave, dark native modern intuitive new scale, transcript exchange and audio piece per diagram, specs filed, synthesis held.
+Figure text never huge never bold, 29 figures checked, 17 svg, bold fix landed by Gemini on fresh origin.
+Family card spacing defect fixed on the site, label layout rule lesson collect only.
+FIG-3 chain and toolformer collect only, DROP-OWNER-1 reasoning collect only, category colors held.
+Rendered proof both themes and audible playback UNTESTED plain.
+
+
+### Lane feedback, agents2, collect only
+
+# Agents session 2 feedback collect, 2026-12-23 15:05 EST
+
+Collect only for Gemini. Nothing in this file authorizes a skill edit, a tutorial edit, synthesis, upload, or push. No F number is filed here. Main verifies skill state first hand before filing, since this lane has not read every rule at the current head.
+
+Scope is lane work since the feedback push at 1db52b736. Pages are torl, search-rl, tool-r1, fewer-calls, judging-tools, mcp, and building-agents. Repeated generic lessons across the item sheets are deduped into one entry each below, with the item specific evidence kept.
+
+## Ramin orders carried in this window
+
+1. Stop messing with things that were fine. Lanes collect only and do not land fixes. Readiness is not permission. A specced and audited package still waits for the recorded yes from main, and the exact yes sentence plus its partial yes price belong in the sheet before anything is recorded.
+2. Diagrams and dropdown descriptions were still messed up on Dec 23, white and dark surfaces both, with descriptions still outside on many figures. Shared fixes and table dropdowns were pushed by others, real phone proof still owed. This lane did not land anything under the stop order. Evidence is in the dark defect audit below.
+3. Zero white panels across equations, figures, tools, and paper images, readable in both themes at phone 390 after reload, figure text normal size and weight 400, never huge and never bold. This is the class bar the audits below measure against.
+
+## Dark defect class, evidence
+
+Source files in ~/workspace/website-fix/agents2-20261211/ are DARK-DEFECT-AUDIT-2026-12-23.md, DARK-HIT-RANK-2026-12-23.md, DARK-HIT-COLD-AUDIT-2026-12-23.md, LESSONS-DARK-DEFECT-2026-12-23.md, DEMO-PATCH-DRAFT-2026-12-23.md, DEMO-PROOF-GATES-2026-12-23.md, DEMO-PATCH-AUDIT-2026-12-23.md, and LESSONS-DEMO-PATCH-2026-12-23.md.
+
+1. Zero of 38 lane figures is dark native on the bytes read. Twenty six svg figures carry 122 white fill rects and 1500 hardcoded hex values. Bold svg text stands on 25 of 26 svg figures at 391 elements. Huge text stands on 3 figures at 18 elements. All svg hits sit inside the existing diagram packages, ranked torl first to building-agents last. New fix scope is owed only for shared css and demo surfaces.
+2. White rect count is a floor, not the class count. Building-agents fig-7 and fig-8 fail dark native with zero white rects. Count the class by the adaptive attribute and use white rects only as a floor.
+3. Equations, tools, and paper images could not be cleared from page bytes because their panel colors live in shared css and demo scripts this lane does not edit. UNTESTED is not clean. Shared surfaces need their own census, and a green master gate is not dark proof for tutorial sections while the dark section scan does not run in the gate.
+4. Demo colors live entirely in page style rules. Twelve html demo figures on six slugs carry zero inline figure hex and zero demo script hex, so the patch is css only with no demo logic, wtStep, or transcript move. Demo prefix color rules total 151 carrying 248 color values, plus page local wt-out outside the demo prefix. Census inline, script, and style surfaces separately before pricing a color patch, and keep a named exception list beside any prefix census.
+5. Pressed toggle white text breaks under a blind token swap in dark theme. Filled accent surfaces need an on-accent pair or a tinted shape. Token for token replacement is not a proof. The cold audit changed pressed toggles to tinted fill with accent text.
+6. Dark code cards read as hits in a hex census and are correct surfaces. A color census needs an intentional surface list with contrast proof owed, or the fix deletes the distinction the color carries.
+7. A page is readable only when page and shared surfaces land together. If only lane rules move, the shared demo frame stays near white. Report each verdict separately until both halves land, and a partial yes leaves pages not readable.
+8. State only colors hide from resting screenshots. Dark proof must drive every control and narration state, including wtStep map indexes. Resting state proof clears only resting state. Small muted tag text is the contrast risk, not body ink, so enumerate contrast pairs at the smallest text size first, measured at 4.5 to 1.
+9. Census gradients and rgba values beside hex. One judging-tools gradient hid inside flat background counts, and both stops need mapping or striped surfaces survive the sweep.
+10. Name zero move invariants in the gate list. The css only demo patch moves zero transcript, sidecar, and wtStep state, and a stray move should stop the package.
+11. Acknowledgement of new gate rules is not adoption. First rendered slug at phone 390, dark and light, after reload closes the loop. Seeded file paths mix current and stale paths, so enumeration at the frozen head is the only edit target source.
+
+## Code listings, evidence
+
+Source files are CODE-AUDIT-2026-12-23.md, CODE-HIT-RANK-2026-12-23.md, CODE-COLD-AUDIT-2026-12-23.md, and LESSONS-CODE-2026-12-23.md.
+
+1. Fourteen blocks, 165 printed lines, 45 bands, 45 notes. Zero lines over about 32 characters, with the longest line per block named. A zero needs its measured maximum beside it.
+2. Twenty uncovered lines split 19 furniture and 1 executable, torl s2-c1 line 17. Uncovered lines must split executable from furniture before anyone calls them defects or clean. Twenty uncovered lines held one defect, not twenty.
+3. Band count equal to note count can still hide a block with no narration unit, mcp s6-c3, and a print with no band. Report bands, notes, narration units per block, and uncovered executable lines side by side.
+4. Marker target per band is only as good as the player anchor test. Fifty one correct line anchors move nothing while lineAnchors stays out of the anchor test in the shared player. That omission is a shared owner item, collect only here.
+5. Both real code defects already sit inside splice item 3. Existing package cover must be named before new scope is priced, so no duplicate package gets opened.
+6. Closed generic Code notes dropdowns repeat the same shape on every page, with no plain words beside any line at rest. A class shape needs a class ruling, not seven page edits.
+
+## Splice item readiness sheets, evidence
+
+Sheets written in this window, all collect only, nothing edited, synthesized, uploaded, or pushed. Item 3 in ITEM3-READINESS-2026-12-23.md with effects, audit, and lessons beside it. Item 2 in NEXT-PACKAGE-READINESS-2026-12-23.md. Item 1 in NEXT2-READINESS-2026-12-23.md. Item 9 option A in NEXT3-READINESS-2026-12-23.md. Item 4 in NEXT4-READINESS-2026-12-23.md. Item 5 in NEXT5-READINESS-2026-12-23.md. Each has an effects and gates sheet, a cold audit, and a lessons note with the same prefix.
+
+Item facts, for the record. Item 3 is torl band 13 to 17 plus print clause and mcp unit 81 split into an s6-c2 replacement plus an inserted s6-c3 unit, 3 synthesized units, final units plus 1 on mcp only, meaning unchanged. Item 2 is prose listener instruction fixes at judging-tools 102 and 134 and mcp 44, 3 synthesized units. Item 1 is figure fixes at tool-r1 129, judging-tools 127, and fewer-calls 7, 3 gross units and 1 net synthesized unit after overlap. Item 9 option A is the search-rl step walk, units 35, 36, and 37 revised plus three inserted step units, 6 synthesized units, and it closes the floor at 139 listed, 133 audio touched, 126 synthesized, 1055 final. Item 4 is judging-tools whole readings, seven inserted units, past floor, final units 1055 to 1062. Item 5 is duplicate shortenings at torl unit 56 and judging-tools unit 90, 2 synthesized units, final units unchanged.
+
+Deduped generic lessons from these sheets.
+
+1. Listed, audio touched, synthesized, and final unit counts are four different numbers. Every sheet names which one it means, gross and net both, whenever insertions ride revisions or a unit sits in two classes. Overlap check against the live manifest before any number reaches main.
+2. Name the scenario that contains an item before pricing it. Floor approval cannot release an item past floor, and the last floor item must name the boundary the yes buys. Never credit one item with a scenario total that needs later items.
+3. Every yes sentence needs its partial yes price beside it. A partial yes reprices totals and leaves named defects, and readiness without the exact recording sentence is not ready.
+4. Identity is by kind, paragraph row, element, speaker, and opening words, never index alone. Indexes shift under cuts and insertions. Inserted units have no placed index, so their identity is anchor plus opening words, never a borrowed index.
+5. Assert per page synthesized and final units, not only lane totals. Floor totals matching in sum can hide a page trade. Cold audit reads source totals, not the draft totals.
+6. A shared item number never means a shared push. Both item 3 halves land in two packages in catalog order, and small two page items still route per page.
+7. Exact long spoken texts retyped into a readiness sheet drift from the spec. Short exact sentences can quote. Long exact texts point at the one source file. Two candidate texts for one unit hide inside one count, so the recording names the text, not only the unit. An optional sentence inside a counted unit still needs a ruling, since same count does not mean same text.
+8. State which surfaces do not move, not only which do. A spoken only fix owes no page fingerprint. Narration catching up to page text that already exists owes zero page move, stated explicitly. Separate audio scope from page scope per item.
+9. Marker truth and spoken truth are separate reads. One true narration unit anchored to the wrong block for half its length passed every count gate. A narration defect can be pure anchor truth with zero teaching change, and the sheet says meaning unchanged plainly.
+10. Readiness names the anchor gap closed, not only the spoken text changed. Step anchor gaps were the real defect in item 9. A closing sentence with no anchor still needs a named resting part. Insertion and revision proof includes where the marker sits, on line terms and never dropdown text, not only timing.
+11. A takeaway can sit on the page and never be spoken on its figure. Census takeaway spoken on the figure itself, not only nearby. Walk order can run against visual order while every fact stays true, so audit spoken order against part order as its own read. Inventing a part id to name a missing actor is a page edit, so price the page surface before promising the anchor.
+12. Page imperatives mirrored into speech lose their page anchor. Census listener instructions in prose units beside order and repeat counts. One unit can carry defects from two audits, so write the merged text before calling a package ready. Consent sentences survive descriptive rewrites verbatim, so name the sentence that must not change.
+13. An option blocked on another owner is not an alternative inside the package. Item 9 option B waits on the shared player lineAnchors fix and is a held item with its owner named. A ready package and a held shared surface can coexist, and the gate list names the held half so nobody claims band stepping.
+14. Duplicate fixes name which copy stays untouched. Only the second copy of each duplicate shortens in item 5. Whole readings restore parity other pages already have, and parity gaps are defects even when no single line is wrong alone.
+15. Name the untested input plainly. The item 4 anchor list was the one input staging did not re-derive, so the sheet says so instead of implying full staging. Fold totals prove order, not readiness. Readiness also needs identity fields and stop points.
+16. Cache and loader values from older sheets go stale between packages. Re-read at head in the same commit, CACHE-1 parity across all three cache pairs, and run verify_site_all.py on merged bytes as the stop point before any push.
+17. Closest to final follows recorded fold order with specs written, not package size or ease. Rank by readiness, which ships proof sooner and de-risks the wave.
+
+## Holds, exact
+
+Eleven exchange rulings, dropdown cap ruling at priced 180 general and 120 mathematics as priced not ruled, Phase 0 recordings 1 to 10, five caption wording recordings, sequence choice, frozen head enumeration, four staging checks, upload approval, and heavy and push grants through main. Demo patch main yes sentence including the shared css half, shared css owner landing, and frozen head enumeration. Meta title claim on the public site and any encrypted resume R2 upload or URL set stay held until Ramin or main confirms. Shared player lineAnchors omission and fig-drop enumeration stay shared owner items, collect only.
+
+## UNTESTED, plain
+
+Rendered proof in both themes at phone 390 after reload for all 38 figures and 12 demos. Contrast measurement. Marker landing, marker pacing, spotlight order, step landing, and equation landing during real playback. Demo state during playback and at every wtStep map index. Code band alignment and phone gutter. Splice joins and measured timings. A real master gate run on merged bytes and any migrator run on this lane. Fresh origin bytes at execution head. Drive read-back. NotebookLM account state. Nothing in this file is verified on the site, and no page here is done or fully checked.
+
+
+### Lane feedback, audio-walkthrough, collect only
+
+# Audio walkthrough feedback since 1db52b736, collect only
+
+This file is collect only for Gemini through main. No skill file, tutorial page, registry entry, manifest entry, loader token, or package byte was edited in this pass. Held Q-Learning work, held Dueling work, the Meta title item, and the encrypted resume item never started and stay held untouched.
+
+Dedupe was checked against main.md, transformer.md, agents1.md, and website.md in this same collect folder. The upload summary and the placement held lesson already sit in main.md, the code draft detail and the dark census detail already sit in transformer.md, and the dark order summary already sits in agents1.md and website.md. This file adds the lane package hashes, gate exits, blockers, and lessons that those files do not carry, and it corrects one dark audit wording difference named below. Nothing already collected there is repeated here as new.
+
+## Three packages uploaded to R2 with placement held
+
+Kv-cache, sliding-window-attention, and adapter audio were uploaded to R2 and none of the three is placed on its page. Placement for all three waits for Ramin plain go ahead through main, and uploaded must never read as placed or done. The package reports read first hand still show upload owed inside those package passes, and main.md in this folder records the later uploads, so package pass state and later upload state must stay separate in every report. Readback proof beyond what main.md records, registry placement, manifest placement, loader token bump, canonical script placement, ear check, dark playback proof, marker movement during real playback, real phone reload after a service worker update, and backup are UNTESTED plain for all three.
+
+Kv-cache package-final holds exactly three files. The audio is 12075885 bytes with sha256 8ba32aa40697095b1cedf71e38a004d70c8435a4099fa4125be5107da0dd3d6f. The sidecar is 52343 bytes with sha256 f87069baac7d93194bda65bd4df3e90407ccf2fe85ded2ec372ad70fbd4c3579 and totalSeconds 1006.244 across 88 segments with measured timings only and 37 interpolated words. The script is 56846 bytes with sha256 c286fe3b873c8a8aa6aba7bf523372000179807c88b7a908d15f1820f459e10a. Proof verification passed for 88 units, 2486 spoken words, 40 marker tags, and 8 questioner turns. Measured loudness is minus 16.61 LUFS integrated with true peak minus 1.37 dBTP. Gate exits were preflight 0, audit transcript 0, check markers pre 0 with 17 warnings, check markers post on the scratch site copy 0 with 128 anchors and 8 topic anchors at zero failures, sidecar schema 0, and dark audit 1 with 21 errors on the scratch site copy. Repeated paragraph_id ruling and code band metadata ruling remain owed to main beside the placement items above.
+
+Sliding-window-attention package-final holds exactly three files. The audio is 10497357 bytes with sha256 03ff91ec74fabfbe2d9f580e1c0c1994bf6bcbd338306f512a58add936d3fcb8. The sidecar is 56848 bytes with sha256 fb60bfecc7a22913aec47a7128196d5a2588a6d47cc6e2c056057328f6b46831 and totalSeconds 874.698 across 78 segments with measured timings only and 38 interpolated words. The script is 50173 bytes with sha256 b73b97a0b8d29b8e720bb40aa48087c7c91669089134bac800f791337b88eaed. Proof verification passed for 78 units, 2171 spoken words, 31 marker tags, and 7 questioner turns. Measured loudness is minus 16.71 LUFS integrated with true peak minus 1.41 dBTP. Gate exits were preflight 0, audit transcript 0, check markers pre 0 with 17 warnings, check markers post on the scratch site copy 0 with 113 anchors and 7 topic anchors at zero failures, sidecar schema 0, and dark audit 1 with 21 errors on the scratch site copy. Repeated paragraph_id ruling and listing 1 band metadata ruling remain owed to main beside the placement items above.
+
+Adapter package-final holds exactly three files. The audio is 14239341 bytes with sha256 fea692d80960a44dd8f735b2bac30ec184abd91c2b043a600e61defb63af9a4c. The sidecar is 77438 bytes with sha256 42c1bd02454b9ddc4402d5f5a92ea934176c63ee2c54d4ffe271cc2cabb7ac38 and totalSeconds 1186.516 across 90 segments with measured timings only and 70 interpolated words. The script is 64148 bytes with sha256 056c349ab018c232ea3b34b52f6cad292f4ec2469ca179a23a8071266b6a8d4c. Proof verification passed for 90 units, 3011 spoken words, 43 marker tags, and 7 questioner turns. Measured loudness is minus 16.60 LUFS integrated with true peak minus 1.06 dBTP. Gate exits were preflight 0 with 8 warnings and audio readiness not ready for 1 gap, audit transcript 0, check markers pre 0 with 14 warnings, check markers post on the scratch site copy 0 with 137 anchors and 7 topic anchors at zero failures, sidecar schema 0, and dark audit 1 with 21 errors on the scratch site copy. Blockers owed to main are canonical transcript home, repeated paragraph_id ruling for 24 values across 77 units, words field refresh on units 14 and 67 and 74, code band metadata refresh on listings 3 and 4, acceptance of the stepFlow and widthStats marker deviation at units 36 and 45, the figure lead in finding, and the preflight figure fig-2 readiness gap.
+
+Rendered proof for all three packages ran on scratch site copies at phone 390 and desktop 1280, fresh and after reload, with HTTP 200 and no horizontal overflow. Dark theme proof and playback bar proof are UNTESTED plain for all three because the scratch copies rendered light under both color schemes with no theme attribute to prove. A scratch overflow pass must never be reported as dark proof or as placed page proof.
+
+## Dark audit 21 errors on scratch copies
+
+Each gate dark log read first hand reports 21 errors and 0 inline style warnings with exit 1 on its scratch site copy, for kv-cache, sliding-window-attention, and adapter alike. The error set is the same shared shape across the three copies and covers missing dark body ground, missing transparent dark inline code and colored font rules, missing pill and button padding, missing dark rules for reference list, worked example, diagram, demo stats, play bar, music mute, and sticky player surfaces, missing KaTeX dark remapper, figure token mismatch, adaptive SVG white mat and legacy class and text fill gaps, missing theme change event and color poisoning guard, a highlight background still present in the base sheet, and a service worker cache rule gap. Main.md in this folder words this as 1 error and 21 warnings, which disagrees with the gate logs, and that line needs correction through main so the count is never averaged away or softened. The dark failure belongs to the scratch copy state and travels with every ready claim for these three packages until main proves the placed pages in both themes at phone width after reload. Placed page dark proof is UNTESTED plain.
+
+## Attention-sinks prep blockers with synthesis held
+
+Attention-sinks prep is collect only and synthesis stays held. The audited candidate carries 83 units, 2785 spoken words, 28 marker tags split part 13 and term 6 and line 5 and step 4, and 10 questioner turns that are all real questions with about targets and narrator answers after. The candidate file is 56338 bytes with sha256 60d112cb3196c653368b50ef1b06471bbefd27017ab84a21dfd5879bc01da205. An earlier copy carries 89 units at 59709 bytes, so canonical transcript home is ambiguous and main must name canonical bytes by exact path and hash before any synthesis. Prior audio and part cache existence also stay main rulings, because the prep listings found no attention-sinks part cache and first synthesis of every unit and part splice into existing audio are different jobs.
+
+Blockers for main before synthesis are canonical transcript home, prior audio and part cache existence, repeated paragraph_id ruling for 16 values repeating across 62 units, code band four metadata ruling at unit 74 where a spoken fourth band sits beside a data range list with no fourth range, acceptance of the asStep and about marker deviations, the figure lead in finding across 12 figure units with exact lead in wording counted zero, answer leak and direct answer findings at units 11 to 13 and 22 to 24 and 56 to 58 and 64 to 66, and narrated interface wording on tool units with tryIt absent on all 4 tool units. Page final proof, marker correctness against current page bytes, rendered proof, ear check, measured timings, and synthesis itself are UNTESTED plain. Attention-sinks sits at slot 6 in the order verified by the prep lane, after adapter and before grouped-query-attention, and its placement likewise waits for Ramin go ahead through main. A prep packet that names a canonical mismatch is a stop before synthesis, not a queue item, and the adapter shape in main.md shows the cost of running synthesis ahead of that ruling.
+
+## Session check sheets
+
+The session check sheets read first hand cover a cross-attention landing checklist, a backup and readback sheet, and a cold audit of both sheets against its package report. Those sheets are collect only for main and they mint nothing. Version tokens, loader tokens, added_at values, backup location, and rounding rules stay owed to main at slot time and guessing any of them would be false. Readback proof needs byte count plus hash beside HTTP 200, because HTTP 200 alone can hide a stale object. One slot check on unchanged bytes is enough, and two matching checks on unchanged hashes means stop and park with blockers named, with no recount loop. Upload, readback, registry placement, manifest placement, loader bump, backup, dark proof, playback bar proof, ear check, and on site verification in those sheets are UNTESTED plain.
+
+## Lessons collect only
+
+One lesson is that uploaded is not placed, and the hourly update must keep saying placement waits for Ramin go ahead instead of letting an R2 upload read as done. Whether the placement contract wording is already a skill rule is for the parent to verify, and adoption evidence is still owed either way.
+
+One lesson is that a dark audit count must be copied from the gate log exactly, with errors and warnings never swapped, and the scratch copy state named in the same sentence as any ready claim. The 21 errors and 0 warnings shape here against the softer wording in main.md is the concrete case.
+
+One lesson is that 24 kHz part audio must be resampled to 16 kHz before faster-whisper, or word timestamps scale by the sample rate ratio and short units can fail alignment. The kv-cache resampled rerun dropped interpolated words from 130 to 37, and the sliding lane carried the same route forward. Whisper can also append zero duration hallucinated tail words, seen on sliding unit 51, so word count differences need the tail checked before timing claims.
+
+One lesson is that loudnorm needs both bars measured on final package bytes after every attempt. A single pass landed outside the bar on kv-cache and sliding, and on adapter a measured pass passed loudness while failing true peak, then a stricter peak target failed loudness. The raw stitched WAV measured correction route fixed all three, and every attempt stays named in scratch.
+
+One lesson is that gate exit codes need their readiness lines beside them. Adapter preflight exited 0 while audio readiness still reported not ready for a figure with zero addressable part IDs, and check markers warning counts moved between a splice record and a later scratch rerun on the same script bytes, so warning counts belong to the rerun that produced them.
+
+One lesson is that synthesis verification must lock counting bases and hash conventions. Manifest keys are 0-based while unit numbers are 1-based on kv-cache, and the synthesis script text hash includes speed 101 between voice and cleaned text while stage wording omits speed, so verification must follow the script convention that produced the parts. A running serial synthesis job must never get a duplicate process.
+
+One lesson is that every heavy start needs its own fresh memory gate read, because memory cleared at first read on kv-cache and fell under 1 GB mid package. Gate routes also need scratch routing proof, since preflight needs user site packages, check markers post needs a served root, and one rebuild command writes outside scratch. Exact exit codes and exact reasons keep a blocked gate from reading as a pass.
+
+One lesson is that a spliced transcript can pass every gate log beside it while the setup still states the answer before the question is asked, so a cold question triad read has to sit beside the gate logs rather than trusting a real question count alone. Code band metadata needs a three way check across spoken wording, band fields, and the data range list before sidecar work. Interface wording and the try pause need checking together, because tool units carried press and button wording with no tryIt field at all. An earlier canonical copy and a later spliced copy can both sit in lane folders with the same slug, so a synthesis order must name canonical bytes by path and hash before any piece list is trusted.
+
+One lesson is that owed item names must be copied exactly from the package report into any landing sheet, because a loose paraphrase reads as a dropped item in a cold audit. The session check cold audit found three such sheet defects and fixed the sheet lines without touching package bytes.
+
+## UNTESTED plain summary
+
+Placement on the site for kv-cache, sliding-window-attention, and adapter is UNTESTED plain and held for Ramin go ahead. Registry entry, manifest entry, loader token bump, canonical script placement, backup, and ear check for all three are UNTESTED plain. Dark theme proof, playback bar proof, and marker movement during real playback for all three are UNTESTED plain. Attention-sinks synthesis, measured timings, page final proof, marker correctness, rendered proof, and ear check are UNTESTED plain. Cross-attention slot items in the session check sheets are UNTESTED plain until main runs that slot. Nothing in this file was deleted, pushed, uploaded, resynthesized, or placed in this pass.
+
+
+### Lane feedback, audio-multitask, collect only
+
+# Audio multitask feedback since 1db52b736
+
+Collect only for Gemini. Nothing here was edited into a skill or tutorial, and nothing was pushed by this lane. Rendered proof is UNTESTED plain for every item below. Evidence records are named in each item and live in the audio multitask lane folder.
+
+## Ramin order in this window
+
+Stop messing with things that were fine, collect only, and no landing. Every draft below is a sheet only, with an exact yes sentence for main before any edit lands. Routing collect only.
+
+## Lessons and evidence, deduplicated
+
+Code listings source audit lessons collect only 2026-12-23. Record CODE-LISTINGS-SOURCE-AUDIT-2026-12-23.md at origin 1db52b736 counts 69 listings, 61 pre.cs banded, 8 bare pre with no data-cs escaping audit_page.py which only scans pre.cs, 209 bands, 262 lines over 32 characters, 107 unbanded executable lines split 54 imports on banded listings, 21 non-import semantic misses on banded listings, and 32 on bare listings. Findings are a check kind hiding a whole element class, import lines burying semantic misses in one unbanded count, and a length threshold with no contract source turning working code into 262 hits. Generic lessons are name the element kind every check scanned, split unbanded counts by import against other executable before ranking, and state threshold plus its source before a count means anything. Whether already skill rules is for main to verify. No number filed, no skill edited, Meta title and encrypted resume held, no renders, builds, synthesis, whisper, edits, or push, rendered proof UNTESTED plain.
+
+Code band fix draft lessons collect only 2026-12-23. Record CODE-BAND-FIX-DRAFT-2026-12-23.md at origin 1db52b736 drafts 20 band widenings on 16 listings covering the 21 non-import unbanded lines with no code, note, band count, or spoken change, and 17 new bands with 17 new notes for the 8 bare listings covering 32 executable lines, allow-unbanded alternative named as a separate main ruling with no marker target. Findings are a note already describing a line its band does not cover, a widening draft that still left the def line outside, and two fixes passing the same audit check while differing in marker, spoken, and sidecar effects. Generic lessons are widen the band that already teaches the line before adding a band, recount coverage after drafting the widening, and name marker, spoken, and sidecar effects per option. Whether already skill rules is for main to verify. No number filed, no skill edited, Meta title and encrypted resume held, no renders, builds, synthesis, whisper, edits, or push, rendered proof UNTESTED plain.
+
+Code line shortening adc draft lessons collect only 2026-12-23. Record CODE-LINE-SHORTENING-ADC-DRAFT-2026-12-23.md at origin 1db52b736 drafts 22 wraps on 5 adc listings, rank 1 closest to final, zero lines over 32 after, 22 physical lines added, parsed meaning identical, notes and spoken words unchanged, data-cs ranges moved in the same edit per listing, sidecar line anchors rebuilt with same measured timings and fingerprint refreshed at placement, no splice owed, height cost named with six lines only 33 or 34 characters over an unruled threshold. Findings are band ranges as the one real defect risk, bracket aligned continuation indents eating saved width, and width gain without height cost hiding the trade. Generic lessons are a shortening edit and its band range move are one edit, hanging indent beats bracket alignment when width is the point, and name height cost beside width gain. Whether already skill rules is for main to verify. No number filed, no skill edited, Meta title and encrypted resume held, no renders, builds, synthesis, whisper, edits, or push, rendered proof UNTESTED plain.
+
+Code line shortening filters draft lessons collect only 2026-12-23. Record CODE-LINE-SHORTENING-FILTERS-DRAFT-2026-12-23.md at origin 1db52b736 drafts 12 wraps on 3 filters listings, rank 3 closest to final after adc drafted and lti-convolution zero long lines, zero lines over 32 after, 14 physical lines added, parsed meaning identical, comment text preserved, notes and spoken words unchanged, data-cs ranges moved in the same edit per listing, band draft order stated both ways with exact ranges, sidecar line anchors rebuilt with same measured timings and fingerprint refreshed at placement, no splice owed, height cost named. Findings are a grouping parenthesis wrap itself crossing the threshold, two drafts touching the same band ranges with sheet numbers fitting one order only, and a trailing comment forcing a three line wrap. Generic lessons are recount wrapped lines before claiming zero over threshold, state both landing orders when drafts share lines, and count comment text inside its line width budget. Whether already skill rules is for main to verify. No number filed, no skill edited, Meta title and encrypted resume held, no renders, builds, synthesis, whisper, edits, or push, rendered proof UNTESTED plain.
+
+Code line shortening fourier draft lessons collect only 2026-12-23. Record CODE-LINE-SHORTENING-FOURIER-DRAFT-2026-12-23.md at origin 1db52b736 drafts 21 wraps on 3 fourier listings, rank 5 closest to final after adc and filters drafted, lti-convolution zero long lines, and audio-signals zero listings, zero lines over 32 after, 47 physical lines added, parsed meaning identical, seven comment texts preserved with one at column 0, notes and spoken words unchanged, data-cs ranges moved in the same edit per listing, sidecar line anchors rebuilt with same measured timings and fingerprint refreshed at placement, no splice owed, height cost named. Findings are a comment whose exact text leaves no room for indent, trailing comments that cannot stay trailing under the threshold, and an added line count off by one moving later band ranges. Generic lessons are count comment text and indent in the width budget, name comment placement as its own edit kind, and recount added lines from new text per listing. Whether already skill rules is for main to verify. No number filed, no skill edited, Meta title and encrypted resume held, no renders, builds, synthesis, whisper, edits, or push, rendered proof UNTESTED plain.
+
+Code line shortening gradnorm draft lessons collect only 2026-12-23. Record CODE-LINE-SHORTENING-GRADNORM-DRAFT-2026-12-23.md at origin 1db52b736 drafts 6 wraps on 3 gradnorm listings, rank 6 closest to final after adc filters and fourier drafted, zero lines over 32 after, 6 physical lines added, parsed meaning identical, one comment text preserved, notes and spoken words unchanged, data-cs ranges moved in the same edit per listing, sidecar line anchors rebuilt with same measured timings and fingerprint refreshed at placement, no splice owed, height cost named against at most 3 characters of width gain per edit. Findings are long line numbers recalled from listing shape landing one line off twice, a line at exactly the threshold counted as over it, and added height buying almost no width. Generic lessons are recount line numbers and lengths from source before drafting, state over versus at least for any threshold, and name width gain per added line. Whether already skill rules is for main to verify. No number filed, no skill edited, Meta title and encrypted resume held, no renders, builds, synthesis, whisper, edits, or push, rendered proof UNTESTED plain.
+
+Code line shortening wiener-filter draft lessons collect only 2026-12-23. Record CODE-LINE-SHORTENING-WIENER-FILTER-DRAFT-2026-12-23.md at origin 1db52b736 drafts 17 wraps on 4 wiener-filter listings, rank 7 closest to final after adc filters fourier gradnorm drafted, zero lines over 32 after, 21 physical lines added, parsed meaning identical, comment words preserved, notes and spoken words unchanged, data-cs ranges moved in the same edit per listing, band draft order stated both ways for listing 3, sidecar line anchors rebuilt with same measured timings and fingerprint refreshed at placement, no splice owed, height cost named. Findings are a continuation indent itself crossing the threshold, a printed call argument count not matching its definition one listing above named collect only, and alignment spaces inflating comment lines. Generic lessons are measure wrapped lines with indent, read neighbouring listings for call and definition agreement, and count alignment spaces as width. Whether already skill rules is for main to verify. No number filed, no skill edited, Meta title and encrypted resume held, no renders, builds, synthesis, whisper, edits, or push, rendered proof UNTESTED plain.
+
+## State that bounds these drafts
+
+Code audit scope is 69 listings on the 22 lane pages at origin 1db52b736, with 262 lines over 32 characters, 21 non-import unbanded lines, 54 unbanded import lines, and 8 bare listings covering 32 executable lines. Drafts so far cover the band fixes plus line shortening for adc, filters, fourier, gradnorm, and wiener-filter. Remaining long line slugs are not drafted yet. No draft changes spoken words, so no part splice is owed, and sidecar line anchors rebuild with the same measured timings at placement. Gates on merged bytes, fingerprint refresh, and rendered proof at phone width in both themes after reload are all owed and UNTESTED plain.
+
+The 32 character threshold has no contract source found in this lane, so every shortening draft names height cost beside width gain and several edits buy at most a few characters. Whether that threshold is a rule at all is a main or Gemini ruling, collect only.
+
+Held items stay held. Meta title claim and encrypted resume upload wait for Ramin or main confirmation. Diagram packages and the pcgrad aliasing patch sheet from before this window stay collect only under the stop order, with landing one package at a time through main only. Pushed tutorials from this lane in this window are none.
+
+
+### Lane feedback, website, collect only
+
+# Website feedback collect only
+
+Basis dd15646cb adoption audits, parked after repeat loop stopped Dec 23 12:07 EST.
+Rendered proof owed 20 cells five surfaces homepage catalog tutorial reading resume publications at 390 and 1280 dark and light after reload.
+Gate proof owed eight gates verify_site_all before every push.
+Proof rule run verify_site_all.py before every push from feedback/FOR-MUSE.md at dd15646cb.
+Held Meta title claim and encrypted resume R2 upload or URL set until Ramin or main confirms.
+Dark rule zero white panels equations figure mats tool boxes readable both themes 390 reload from feedback/FEEDBACK-REPORT.md earlier basis.
+White census pure 9426 tutorials, light 12690, restore poisoning dark then light same DOM, all collect only earlier basis 5eeb8a690.
+Acknowledgement is not adoption.
+No skill edits, no tutorial edits, no push here.
+Rendered and gate proof UNTESTED plain.
+
+
+### Lane feedback, monitor, collect only
+
+# Monitor feedback collect, since 1db52b736
+
+Collect only for Gemini. No skill, tutorial, player, or markup edit was made for this file. Nothing was pushed from the monitor lane. Evidence below comes from monitor packets 482 to 507 and memory records read first hand on 2026-12-23. Duplicate items are merged once.
+
+## Diagram redo wave
+
+1. RL first means start from RL, not stay away from RL. Redo diagrams dark native in the new style, modern, intuitive, and better explaining, at the new scale. Evidence is the 2026-12-22 22:53 EST order and the after midnight clarification recorded 2026-12-23. Route is Kurama work for assigned pages, collect only for skill wording.
+2. Per changed diagram, update the narrator and student transcript back and forth, regenerate only that audio piece, stitch it back, and shift later starts by the measured duration delta. Never whole regenerate for a diagram change. Evidence is monitor files 484, 487, 493, and 504. Route is Kurama work after main grants the heavy lane.
+3. Every figure, equation, code block, and table discussion stays inside its dropdown with no extra explanatory text outside. The marker opens the matching dropdown and focuses on the figure itself, not caption or dropdown text. Evidence is monitor files 482, 486, and 504. Route is collect only for Gemini skills, Kurama work only where a page is assigned.
+4. Figure text is never huge and never bold. The numeric bar now on record is weight 400, effective desktop size 12 to 13.5px, headings at most 14px, readable at phone 390 and checked after reload. Evidence is the Attention Figure 5 report on 2026-12-22 and monitor files 483, 486, 504, and 506. Route is collect only for Gemini skills, Kurama work only where a page is assigned.
+5. New or redesigned figures are dark native with data-theme-svg adaptive and fig tokens, migrated with migrate_svg_dark.py, never converted by hand. verify_site_all.py checks every adaptive SVG through migrate_svg_dark.py --check-adaptive-only. Evidence is monitor files 506 and 507 at commits 26c50ac2 and dd15646cb. Route is collect only for Gemini skills.
+6. A diagram checklist that starts at binding assumes the main work is done. It must name who redraws each diagram, who builds or fixes its dropdown, and what rendered gate the new figure passes before transcript work starts. Evidence is monitor file 503 gap three. Route is collect only for Gemini skills.
+
+## Binding, transcript, and audio lessons
+
+7. Element alone is never a binding key. A diagram unit binds by section plus unit plus segment plus speaker plus element, anchored by sidecar start and duration. Repeats on record include sarsa-two three times, muLoopFig five times, and fig-sac-chain and fig-ddpg-loop three times each. Evidence is monitor files 489, 497, 500, and 502. Route is collect only for Gemini skills.
+8. No single id field binds a figure unit across pages. Paragraph id can be null, absent, prose form, or disagreeing between script and sidecar, and sidecar domId can be wrong or absent, seven ddpg figure segments on record. Cross check script against sidecar segment by segment before regeneration, and repair named fields only with a diff proving nothing else moved. Evidence is monitor files 496 and 502. Route is collect only for Gemini skills, Kurama work only where assigned.
+9. A totals block can describe an older part build while units and sidecar moved on, td3 claiming 46 units against 229 parsed. Gates read parsed units, never totals, until totals are refreshed metadata only with zero unit diffs. Evidence is monitor files 492, 495, and 502. Route is collect only for Gemini skills.
+10. Absence or presence of a transcript json proves nothing about binding. Twelve RL pages have script and sidecar with no transcript json, and the sarsa transcript json is stale with one older unit against three spoken occurrences. Freshness against the current script is the test, and script plus sidecar bind until a fresh transcript lands. Evidence is monitor files 489, 490, and 502. Route is collect only for Gemini skills.
+11. Kind plus segment separates a tool or equation unit from the figure it shares an element with, and speaker separates repeats that element and paragraph id cannot. Dropping speaker merges distinct narrator and student units. Evidence is monitor files 497, 500, and 502. Route is collect only for Gemini skills.
+12. Basis recheck must cover sidecar starts and durations, not only counts and stable keys, because a start can move while counts stay. Any moved count, key, start, or duration at the execution head rewrites that page binding order before work starts. Evidence is monitor files 503 and 505. Route is collect only for Gemini skills.
+13. Silent figures need a ruling before the wave starts. rl-policy-gradients has 16 figure svg files against 14 figure units, and grpo has 9 against 8, so those figures get new units, stay silent, or leave the wave by main ruling. Evidence is monitor files 503, 504, and 505. Route is unrouted until main rules.
+14. Audio gates belong in the page checklist beside sync_markers and check_markers exit 0. Whisper proof, loudness and true peak, a real listen check, R2 readback before registry, and Drive readback name, size, and sha256 before local audio removal all block a done claim. Evidence is monitor files 503, 504, and 505. Route is collect only for Gemini skills, Kurama work only where assigned.
+15. Every execution checklist needs a stop rule and restore point per page. A failed splice or rendered proof must say whether that page stops alone or the whole wave stops, with the untouched original kept until proof passes. Evidence is monitor file 503 gap eight. Route is collect only for Gemini skills.
+
+## Decisions still blank
+
+16. Thirteen decision lines in monitor file 505 are blank on monitor record and every blank defaults hold. The minimum blockers for the first page are wave order, owning lanes, silent figure ruling, and heavy grant. No lane builds on a blank. Route is main decision, not skill text.
+
+## Held claims and contradictions
+
+17. The Meta title claim in feedback/FOR-MUSE.md and AGENTS.md conflicts with the earlier never Meta on the public website rule. It stays held until Ramin or main confirms, and the stricter rule stands meanwhile. Evidence is monitor files 506 and 507. Route is collect only, flagged for Ramin.
+18. The encrypted resume R2 upload and encryptedUrl setting in feedback/FOR-MUSE.md stay held until Ramin or main confirms. No upload was made and no URL was set from this lane. Evidence is monitor files 506 and 507. Route is collect only, flagged for Ramin.
+
+## Adoption and proof
+
+19. Acknowledgement is not adoption. Reading routed files first hand with bytes named proves reading only, and adoption still needs first rendered evidence at desktop 1280 and phone 390 after reload. Evidence is monitor files 506 and 507, seven files and 47940 bytes at 26c50ac2, nine files and 72965 bytes at dd15646cb. Route is collect only for Gemini skills.
+20. STATIC_CACHE in wt-sw.js and DL_STATIC_CACHE in walkthrough-player.js stay equal in the same commit, and verify_site_all.py runs before every push. Evidence is monitor file 506 at commit 26c50ac2. Route is collect only for Gemini skills.
+
+## UNTESTED
+
+Rendered marker movement, dropdown opening, phone 390 reload, dark contrast, figure text after scaling, whisper proof, stitch check, audible playback, cache behavior, gate exit status at dd15646cb, and adoption by other lanes remain UNTESTED in monitor packets. UNREAD at dd15646cb are DECISIONS, ENV, feedback/FEEDBACK-REPORT.md, other stages and contracts, components, examples, other tool source, other skill folders, and changed website pages and figures.
+
+
+### Lane feedback, podcast, collect only
+
+# Podcast feedback since 1db52b736
+
+#### Feedback
+- Collect only. Clear eight complete registry88 of193 fresh Dec23, stop before Attention. No generation beyond without new Ramin ask and label ruling.
+- Collect only. Customize steering only no speakable meta, duration7-22 Default, direction TR-11, loader bump same commit. Evidence DINO leakage and reversals, Unigram23:06 over ceiling placed verified cut.
+- Collect only. Player renders Listen on NotebookLM no bracket title Default length. Decoding reload width540, phone390 desktop1280 UNTESTED.
+- Collect only. Verify href registry bytes, browser transcription suffix differed once.
+- Collect only. Dark native adaptive SVG, verify_site_all all adaptive, cache parity. Migrator var token in fill attribute needs rendered proof, CSS vars in presentation attributes historically fail.
+- Collect only. Meta title claim and encrypted resume R2 held pending confirmation, contradiction named.
+- Collect only. Short plain session replies max5 bullets, read routed files first hand proof rule file commit, ack not adoption.
+
+#### Remaining task list
+- Drive older60 plus DQN walkthrough filename owed.
+- Phone desktop rendered proof UNTESTED.
+- Attention label, prune exact delete order blocked.
+- No skill tutorial edits or push from lane.
+
+
+### Lane feedback, video, collect only
+
+Atlas feedback since journey push. V24 verdict cool. Lessons: identification soak, real race, name only no captions, Apex modest, animated only no slideshow, huge slab impact, backs facing trophy inward, guarded trophy and multi-lock gate, huge cone consistent, faces sheet locked, solo routes powers, cinematic leitmotif effects accents. Pishi summary correction: when asked all prompts directions feedback in one chat include everything no dates stage by stage detail. UNTESTED: none new.
+Sample video study, do nothing with sample: workspace/user/media_library/video/dd/dd1bb5f16296051de0b9ec075ba92e97df27e14d58a444b141fa05e548d93da5.mp4. Better sound effects and animation, door opening, food coming out, shapes, Hapu wrong but craft better. Lessons clean cel solid volumes readable silhouettes stable room camera expression beats eyelines props, physical sparse Foley door latch hinges footsteps kibble pour rattle bowl eating purring room tone, no generic whoosh bang chirp, music under real sounds. Compare failures morphing clutter slideshow effects buried drowning.
+
+
+### Lane feedback, resume, collect only
+
+# Resume feedback collect only, since 1db52b736, Dec 23 2026
+
+Resume work is stopped at Ramin order Dec 23 11:29 EST, local file r7. Nothing here restarts work. Lessons are collect only for Gemini skills. UNTESTED where a rendered check did not run.
+
+## Ramin words and rules
+
+- Dec 23 08:06 EST, local resume k-means: "there not forming a cluster it's a line". Clusters must settle as round blobs, spread in both axes, per-cluster roundness measured rendered. A line formation fails the gate.
+- Dec 23 08:12 EST: "leave feedback for Gemini to fix it cluster are a few points farther away in a nice cluster such that the text are readable". Points inside each cluster spread farther apart, minimum spacing tied to label size, labels readable settled, overlap pairs counted at 390 and 1280.
+- Dec 23 08:56 EST: "you changed it back to 2d axis". The 3D axis cube, X Y Z axes, depth, orbit, and pinch zoom must survive every cluster fix. 3D presentation and blob clusters both, neither traded for the other.
+- Dec 23 10:41 EST: "look at what Gemini did with my resume on my website learn from that to do the same things for my local resume". Website treatments port to the local file, public privacy cuts do not.
+
+## Defects found studying Gemini cv.html, collect only
+
+- Chapter island at 390: Gemini nav scrolls pills off the island and renders its theme toggle at zero width. Rule: every pill and toggle stays inside its container at phone width in every active state, per-child bounding box census zero crossing after reload.
+- Nav zoom and tilt in cv.html are dead CSS and a code comment, neither renders. Rule: a treatment claimed in code must be proven rendered, dead code named or removed.
+- Label flip classes lab-up lab-dn lab-l were present and used in the file Ramin sent, against his zero flips ruling. Rule: settled label side is fixed whole cycle, flips counted rendered zero.
+- Pinch zoom was absent in code, no touch handlers, against his zoom to the k-means by touch. Rule: pinch zoom with limits, reset, gesture arbitration, dot tap preserved, no scroll trap, all proven rendered at 390.
+- Pill containment was not provably closed, container wrapped but never clipped. Page level overflow can pass while one pill crosses its own container edge.
+
+## Mechanism lessons from the fixes, collect only
+
+- Re-projecting the previous frame screen positions is an iterated map that collapses points toward a line. Compute screen position each frame from stored 3D positions plus depth, never from the last frame transform.
+- Two transform writers fighting breaks layout truth. One writer owns dot transforms, overlays apply only zoom pan sway.
+- Settled shapes as ribbons crescents teardrops and centroids on macro curves read as lines. Golden angle round blobs on a jittered grid over the whole panel read as clusters.
+- Relaxation with minimum point spacing plus label box repulsion, taller panels, and assigned label sides cut tutorial label overlap from 193 pairs to 97 at 390. Remaining overlap is a geometry limit: 193 always shown labels in a phone panel cannot all clear. UNTESTED beyond r7 counts.
+- Reduced motion draw loop dying when a panel starts offscreen left the cube undrawn. Fallback modes need their own rendered check.
+- Audit passing does not prove cluster shape, label readability, or 3D presence. Those need rendered numbers: roundness ratio, spacing median, overlap pairs, depth scale range, orbit yaw change.
+
+
+### Lane feedback, rl2, collect only
+
+# RL lane 2 feedback collect only
+Baseline 1db52b736.
+No new Ramin feedback in this lane since baseline.
+Lesson. Diagram ledgers need exact figure ids in page order before redraw or transcript work.
+Lesson. TD3 has six figures and Double DQN has nine figures in the ledger written for this lane.
+Lesson. Per diagram narrator and student exchanges should teach the visible mechanism in plain words before synthesis.
+Lesson. Audio repair stays part splice only, never whole regenerate, with old start, old end, new duration, delta, cut silence, loudness, and peak measured per exchange.
+Lesson. Adaptive SVG checks belong in the master gate so every adaptive figure is checked, not only a named example.
+Lesson. R2 readback needs HTTP 200 plus Content-Length plus SHA-256 before registry push.
+UNTESTED rendered dark and light proof, marker movement, synthesis, splice joins, loudness, and phone playback.
+
+
+### Lane feedback, rl3, collect only
+
+# RL lane 3 feedback collect, Dec 23 15:05 EST
+
+Collect only for Gemini. No new Ramin feedback reached this lane since the last collection. Diagram spec work finished all 39 figures across Continuous, Dyna, SAC, TD3, and Double DQN. Every spec is dark native with zero white panels and normal figure text. Drawing, marker, and audio stay UNTESTED until rendered checks run. Part splice only, never whole regenerate. No page edit, synthesis, or push was done from these specs.
+
+
+### Lane feedback, rl-cloudflare, collect only
+
+# RL Cloudflare lane feedback collect only
+Since 1db52b736. Collect only for Gemini. No skill edits from this lane.
+Lesson one. R2 readback needs HTTP 200 plus Content-Length plus SHA-256 at exact plain key, because a similar suffixed key or stale cached object can look placed while player loads wrong bytes.
+Lesson two. Hard stop on second Cloudflare sign in or approval prompt, leave package staged, report blocker to main only, never loop prompts to Ramin.
+Lesson three. One file per device browser upload task in one signed in session, because multi file batch failed while single file tasks succeeded.
+Lesson four. Placement replaces only one manifest entry and one registry line on fresh main, never wholesale branch player or manifest, then nav token, then site verification.
+Lesson five. Diagram redo audio is part splice only, measured old and new timings, fingerprint refresh, marker checks named, never whole regenerate for a diagram change.
+Rendered evidence UNTESTED in this collection pass.
+
+
+### Lane feedback, loop, collect only
+
+Loop feedback since 1db52b736, collect only, lane parked no build restart. No new Ramin correction in lane. Standing exact, Loop messy dense ugly diagrams collect only. Figure text normal weight size now DIAG-14, origin figures weight 400 size 13.5 source census, rendered UNTESTED. Dark native adaptive tokens and migrate script preserve ids, rendered dark light UNTESTED. Verify site all before push, cache names same commit. Contradictions collect only arrow geometry, equation dropdown, music mute, chapter writer. Remaining fresh order scope packages archive NotebookLM ask. UNTESTED marker phone contrast playback cold readers.
+
+
+### Lane feedback, sarsa, collect only
+
+# SARSA lane feedback collect only
+
+- NotebookLM placements from this lane since the cutoff were DARTS, KD, Masked Image Modeling, DINO, SSL Failure Modes, WordPiece, Unigram, and Decoding, each one entry only from a fresh live copy with node check, nav tag bump, deploy poll, and curl verification.
+- Decoding landed at content commit b399c391 with nav commit cc9de96a, and a later curl check showed the entry present once with nav tag v=b399c391, but the deploy run number was not captured because that verification command was interrupted, so the deploy result is UNTESTED.
+- Rendered page and phone reload checks for these placements were UNTESTED in this lane, only curl entry, nav tag, and page status checks ran.
+- Lesson for the skill: a placement report should name the deploy run, and when a verification command is interrupted the lane should recheck deploy state by commit before reporting, not leave the run number blank.
+- Lesson for the skill: keep the one entry rule mechanical, assert the previous last line occurs once, append after it, read the two line diff back, and never edit player logic during a link placement.
+- No other feedback, defects, or skill edits from this lane in this window.

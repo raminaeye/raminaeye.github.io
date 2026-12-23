@@ -49,11 +49,11 @@
     el('text', { x: ix - 4, y: iy + 10, 'text-anchor': 'end', style: 'font-size:14px;fill:var(--fig-muted)' }, 'FLOPs,');
     el('text', { x: ix - 4, y: iy + 48, 'text-anchor': 'end', style: 'font-size:14px;fill:var(--fig-muted)' }, 'log scale');
     var r = n / (4 * d), msg;
-    if (r < 0.93) msg = 'The FFN costs more. The square is still smaller than the strip, so this length is FFN-bound.';
+    if (r < 0.93) msg = 'The feed-forward network costs more at this length. The square is still smaller than the strip.';
     else if (r <= 1.07) msg = 'The two are equal. The square has reached the dashed outline: the two costs match here.';
     else msg = 'Attention costs more. The square has passed the dashed outline and grows faster than the strip with every extra token.';
     slider.setAttribute('aria-valuetext', 'length ' + Math.round(n) + ' tokens');
-    read.textContent = msg + ' Current length ' + Math.round(n) + ', current width ' + d + '.';
+    read.textContent = msg + ' Current length ' + Math.round(n) + ' tokens, current width ' + d + '.';
   }
   slider.addEventListener('input', draw);
   for (var i = 0; i < dBtns.length; i++) dBtns[i].addEventListener('click', function () {

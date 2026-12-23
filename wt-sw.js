@@ -6,9 +6,9 @@
    own update: cache names change only when the stored format changes. */
 'use strict';
 
-var WT_SW_VERSION = 'wt-sw-3';
+var WT_SW_VERSION = 'wt-sw-4';
 var AUDIO_CACHE = 'wt-audio-v1';
-var STATIC_CACHE = 'wt-static-v1';
+var STATIC_CACHE = 'wt-static-v2';
 var MUSIC_CACHE = 'wt-music-v1';
 var STATIC_MAX_BYTES = 20 * 1024 * 1024;
 var DB_NAME = 'wt-meta';
@@ -420,7 +420,7 @@ function handleStatic(request) {
   var url = request.url;
   return caches.open(STATIC_CACHE).then(function (cache) {
     var res;
-    return fetch(request).then(function (r) {
+    return fetch(request, { cache: 'no-cache' }).then(function (r) {
       res = r;
       if (res && res.status === 200) {
         return responseBytes(res).then(function (bytes) {

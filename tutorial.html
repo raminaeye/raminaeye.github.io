@@ -341,6 +341,9 @@
       flex-direction: column;
       justify-content: space-between;
       gap: 12px;
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
       backface-visibility: hidden;
       will-change: transform, opacity;
     }
@@ -941,6 +944,8 @@
         var a = document.createElement('a');
         a.className = 'gal-plaque';
         a.href = '#';
+        a.setAttribute('draggable', 'false');
+        a.addEventListener('dragstart', function (e) { e.preventDefault(); });
         a.innerHTML =
           '<div class="gal-plaque-top"><span class="gal-plaque-badge"></span><span class="gal-plaque-num"></span></div>' +
           '<div class="gal-plaque-title"></div>' +
@@ -948,16 +953,17 @@
           '<div class="gal-plaque-foot"><span class="gal-plaque-cat-dot"></span><span>Read tutorial &rarr;</span></div>';
         (function (slotEl) {
           slotEl.addEventListener('click', function (e) {
+            if (justNavigated) { e.preventDefault(); justNavigated = false; return; }
             if (dragMoved) { e.preventDefault(); dragMoved = false; return; }
             var idx = parseInt(slotEl.getAttribute('data-item-index') || '0', 10);
-            var centered = wrapIdx(Math.round(currentPos), items.length);
+            var centered = wrapIdx(Math.round(targetPos), items.length);
             if (idx !== centered) {
-              /* Clicking a flanking 3D plaque glides smoothly along the curved wall to center it */
+              /* Clicking a flanking plaque glides smoothly to center it; clicking the centered plaque opens it immediately */
               e.preventDefault();
               var diff = idx - centered;
               if (diff > items.length / 2) diff -= items.length;
               if (diff < -items.length / 2) diff += items.length;
-              targetPos = Math.round(currentPos) + diff;
+              targetPos = Math.round(targetPos) + diff;
               startLoop();
             }
           });
@@ -1086,7 +1092,7 @@
         var isCenter = absD < 0.35;
 
         p.el.classList.toggle('is-center', isCenter);
-        p.el.style.zIndex = String(100 - Math.round(absD * 10));
+        p.el.style.zIndex = isCenter ? '200' : String(100 - Math.round(absD * 10));
         p.el.style.opacity = opacity.toFixed(3);
         p.el.style.pointerEvents = opacity < 0.08 ? 'none' : 'auto';
         if (absD < 0.008 && !reducedMotion && Math.abs(targetPos - currentPos) < 0.005) {
@@ -1128,26 +1134,32 @@
         startLoop();
       }, { passive: false });
 
+      var dragDownPlaque = null;
+      var justNavigated = false;
       viewport.addEventListener('pointerdown', function (e) {
         if (e.button !== 0 && e.pointerType === 'mouse') return;
         dragDown = true;
         dragMoved = false;
+        dragDownPlaque = e.target ? e.target.closest('.gal-plaque') : null;
         dragStartX = e.clientX;
         dragStartPos = targetPos;
         dragLastX = e.clientX;
         dragLastTs = performance.now();
         dragVel = 0;
-        viewport.classList.add('dragging');
       });
 
       window.addEventListener('pointermove', function (e) {
-        if (root.getAttribute('data-catalog-view') === 'gallery') {
+        if (root.getAttribute('data-catalog-view') === 'gallery' && !dragDown) {
           pointerX = (e.clientX / Math.max(1, window.innerWidth) - 0.5) * 2;
           pointerY = (e.clientY / Math.max(1, window.innerHeight) - 0.5) * 2;
         }
         if (!dragDown) return;
         var dx = e.clientX - dragStartX;
-        if (Math.abs(dx) > 6) dragMoved = true;
+        if (!dragMoved && Math.abs(dx) <= 14) return;
+        if (!dragMoved) {
+          dragMoved = true;
+          viewport.classList.add('dragging');
+        }
         var now = performance.now();
         var dt = Math.max(1, now - dragLastTs);
         var pxPerItem = window.innerWidth <= 600 ? 240 : 340;
@@ -1159,10 +1171,25 @@
         startLoop();
       }, { passive: true });
 
-      function endDrag() {
+      function endDrag(e) {
         if (!dragDown) return;
+        var wasMoved = dragMoved;
+        var clickedPlaque = dragDownPlaque;
         dragDown = false;
+        dragDownPlaque = null;
         viewport.classList.remove('dragging');
+        if (!wasMoved) {
+          /* Clean tap/click on a plaque: center if flanking, or open immediately if centered */
+          if (clickedPlaque && e && e.type === 'pointerup' && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
+            var idx = parseInt(clickedPlaque.getAttribute('data-item-index') || '0', 10);
+            var centered = wrapIdx(Math.round(targetPos), items.length);
+            if (idx === centered && clickedPlaque.href && !clickedPlaque.href.endsWith('#')) {
+              justNavigated = true;
+              window.location.href = clickedPlaque.href;
+            }
+          }
+          return;
+        }
         var throwV = window.CatalogDampedScroller.releaseThrow(dragVel, dragLastTs, performance.now());
         if (!reducedMotion && Math.abs(throwV) > 0.25) {
           targetPos += Math.max(-3.5, Math.min(3.5, throwV * 0.32));

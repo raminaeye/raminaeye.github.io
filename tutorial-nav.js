@@ -653,6 +653,23 @@
      prereq and tab-strip render, so the collapsed pills never flash. */
   document.documentElement.classList.add('js');
 
+  /* Unified Dark-Default Editorial Theme across all 194 tutorial pages (synced with site-theme) */
+  (function initSiteTheme() {
+    try {
+      var q = new URLSearchParams(location.search).get('theme');
+      var t = (q === 'light' || q === 'dark') ? q : (localStorage.getItem('site-theme') || 'dark');
+      document.documentElement.setAttribute('data-theme', t);
+    } catch (e) {
+      document.documentElement.setAttribute('data-theme', 'dark');
+    }
+    if (document.head && !document.querySelector('link[href*="Work+Sans"]')) {
+      var fl = document.createElement('link');
+      fl.rel = 'stylesheet';
+      fl.href = 'https://fonts.googleapis.com/css2?family=Work+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap';
+      document.head.appendChild(fl);
+    }
+  })();
+
   /* The toggle and contrast rules live in site.css, but most tutorial
      pages do not link site.css, so the buttons built below flipped aria
      state with no visible change and the active chip stayed at 3.98 to 1.
@@ -673,8 +690,95 @@
     'body .tab-strip a.tab-chip.active,body .tab-strip a.tab-link.active{background:#0056b3;color:#ffffff}' +
     'body .tab-strip a.tab-chip:hover,body .tab-strip a.tab-link:hover{color:#0056b3}' +
     'body .nav-links a.active,body .nav-links a:hover{color:#0056b3}' +
-    'body .nav-panel a.panel-link.active,body .nav-panel a.panel-link:hover{color:#0056b3}';
+    'body .nav-panel a.panel-link.active,body .nav-panel a.panel-link:hover{color:#0056b3}' +
+    '.tut-theme-btn{display:inline-flex;align-items:center;min-height:34px;padding:6px 12px;border-radius:999px;border:1px solid #cbd5e1;background:#f1f5f9;color:#334155;font:500 11.5px/1 "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.04em;text-transform:uppercase;cursor:pointer;margin-left:6px}' +
+    'body{font-family:"Work Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important}' +
+    'html[data-theme="dark"] body{background:#08090C!important;color:#E6ECF4!important}' +
+    'html[data-theme="dark"] h1,html[data-theme="dark"] h2,html[data-theme="dark"] h3,html[data-theme="dark"] h4,html[data-theme="dark"] strong{color:#FFFFFF!important}' +
+    'html[data-theme="dark"] h1{border-bottom-color:#334054!important}' +
+    'html[data-theme="dark"] h2{border-bottom-color:#263041!important}' +
+    'html[data-theme="dark"] a{color:#A9B8FF}' +
+    'html[data-theme="dark"] a:hover{color:#C8D3FF}' +
+    'html[data-theme="dark"] .topnav{background:rgba(12,15,22,.84)!important;border-bottom:1px solid rgba(51,64,84,.72)!important}' +
+    'html[data-theme="dark"] .topnav.scrolled{background:rgba(12,15,22,.95)!important;border-bottom-color:#334054!important}' +
+    'html[data-theme="dark"] .wordmark{color:#FFFFFF!important}' +
+    'html[data-theme="dark"] .nav-links a{color:#E6ECF4!important}' +
+    'html[data-theme="dark"] .nav-links a:hover,html[data-theme="dark"] .nav-links a.active{color:#A9B8FF!important;background:#1E2633!important}' +
+    'html[data-theme="dark"] .nav-toggle span{background:#FFFFFF!important}' +
+    'html[data-theme="dark"] .nav-panel-body{background:#141922!important;border-bottom-color:#334054!important}' +
+    'html[data-theme="dark"] .nav-panel a.panel-link{color:#E6ECF4!important}' +
+    'html[data-theme="dark"] .nav-panel a.panel-link.active,html[data-theme="dark"] .nav-panel a.panel-link:hover{background:#1E2633!important;color:#A9B8FF!important}' +
+    'html[data-theme="dark"] .tut-theme-btn{background:#1E2633;border-color:#334054;color:#E6ECF4}' +
+    'html[data-theme="dark"] .tut-theme-btn:hover{border-color:#A9B8FF;color:#FFFFFF}' +
+    'html[data-theme="dark"] button.chrome-toggle{color:#9AA8BC}' +
+    'html[data-theme="dark"] button.chrome-toggle:hover{color:#A9B8FF}' +
+    'html[data-theme="dark"] .tut-seq,html[data-theme="dark"] .prereq,html[data-theme="dark"] .tab-strip{border-color:#263041!important}' +
+    'html[data-theme="dark"] .tut-seq a,html[data-theme="dark"] .prereq-chip,html[data-theme="dark"] .tab-strip a.tab-chip,html[data-theme="dark"] .tab-strip a.tab-link{background:#141922!important;border-color:#334054!important;color:#E6ECF4!important;border-radius:999px!important}' +
+    'html[data-theme="dark"] .tab-strip a.tab-chip.active,html[data-theme="dark"] .tab-strip a.tab-link.active{background:#455CE9!important;border-color:#7D91FF!important;color:#FFFFFF!important}' +
+    'html[data-theme="dark"] .tut-seq a:hover,html[data-theme="dark"] .prereq-chip:hover{border-color:#A9B8FF!important;color:#FFFFFF!important}' +
+    'html[data-theme="dark"] .eq-card,html[data-theme="dark"] .demo,html[data-theme="dark"] .callout,html[data-theme="dark"] .note-box,html[data-theme="dark"] .fig-drop,html[data-theme="dark"] .code-drop,html[data-theme="dark"] .cap-card,html[data-theme="dark"] .info-box,html[data-theme="dark"] .warn-box,html[data-theme="dark"] .tip-box,html[data-theme="dark"] blockquote{background:#141922!important;border-color:#334054!important;color:#E6ECF4!important;border-radius:16px!important}' +
+    'html[data-theme="dark"] .eq-drop,html[data-theme="dark"] .eq-drop-body,html[data-theme="dark"] .fig-drop-body,html[data-theme="dark"] .code-drop-body{background:#141922!important;border-color:#2B3648!important;color:#E6ECF4!important}' +
+    'html[data-theme="dark"] .eq-drop-head,html[data-theme="dark"] .fig-drop-head,html[data-theme="dark"] .code-drop-head,html[data-theme="dark"] .demo-btn{background:#1E2633!important;border-color:#3A4960!important;color:#E6ECF4!important;border-radius:999px!important}' +
+    'html[data-theme="dark"] .demo-btn-play,html[data-theme="dark"] .demo-btn.active{background:#455CE9!important;border-color:#7D91FF!important;color:#FFFFFF!important}' +
+    'html[data-theme="dark"] .eq-line,html[data-theme="dark"] .katex,html[data-theme="dark"] .katex-display{color:#F2F4F7!important}' +
+    'html[data-theme="dark"] var{background:#1E2633!important;color:#A9B8FF!important;border-color:#334054!important}' +
+    'html[data-theme="dark"] var .katex{color:#A9B8FF!important}' +
+    'html[data-theme="dark"] .eq-what,html[data-theme="dark"] .caption,html[data-theme="dark"] figcaption,html[data-theme="dark"] .code-lead{color:#B8C4D4!important}' +
+    'html[data-theme="dark"] code{color:#A9B8FF!important}' +
+    'html[data-theme="dark"] pre,html[data-theme="dark"] pre code{background:#0E131B!important;color:#E6ECF4!important;border-color:#2B3648!important;border-radius:12px!important}' +
+    'html[data-theme="dark"] table{border-color:#334054!important}' +
+    'html[data-theme="dark"] th{background:#1B2230!important;color:#FFFFFF!important;border-color:#334054!important}' +
+    'html[data-theme="dark"] td{background:#11161F!important;color:#E6ECF4!important;border-color:#2B3648!important}' +
+    'html[data-theme="dark"] figure svg,html[data-theme="dark"] .canvas-wrap{background:#F8FAFC!important;border-radius:14px!important;padding:8px;box-shadow:0 12px 32px -12px rgba(0,0,0,.75)}' +
+    'html[data-theme="dark"] footer{border-top-color:#263041!important;color:#9AA8BC!important}';
   (document.head || document.documentElement).appendChild(chromeStyle);
+
+  function upgradeTutorialTopnav() {
+    var navLinks = document.querySelector('.topnav .nav-links');
+    if (navLinks && !navLinks.querySelector('a[href="cv.html"]')) {
+      var tutLink = navLinks.querySelector('a[href*="tutorial.html"]');
+      if (tutLink) tutLink.setAttribute('href', 'tutorial.html?view=gallery');
+      var resLink = document.createElement('a');
+      resLink.href = 'cv.html';
+      resLink.textContent = 'Resume';
+      if (tutLink && tutLink.nextSibling) navLinks.insertBefore(resLink, tutLink.nextSibling);
+      else navLinks.appendChild(resLink);
+    }
+    var panelBody = document.querySelector('.topnav .nav-panel-body');
+    if (panelBody && !panelBody.querySelector('a[href="cv.html"]')) {
+      var pTut = panelBody.querySelector('a[href*="tutorial.html"]');
+      if (pTut) pTut.setAttribute('href', 'tutorial.html?view=gallery');
+      var pRes = document.createElement('a');
+      pRes.className = 'panel-link';
+      pRes.href = 'cv.html';
+      pRes.textContent = 'Resume';
+      if (pTut && pTut.nextSibling) panelBody.insertBefore(pRes, pTut.nextSibling);
+      else panelBody.appendChild(pRes);
+    }
+    var navInner = document.querySelector('.topnav .nav-inner');
+    if (navInner && !document.getElementById('tutThemeToggle')) {
+      var tb = document.createElement('button');
+      tb.type = 'button';
+      tb.id = 'tutThemeToggle';
+      tb.className = 'tut-theme-btn';
+      tb.setAttribute('aria-label', 'Switch color theme');
+      function syncTb() {
+        var cur = document.documentElement.getAttribute('data-theme') || 'dark';
+        tb.textContent = cur === 'dark' ? 'Light' : 'Dark';
+      }
+      syncTb();
+      tb.addEventListener('click', function () {
+        var cur = document.documentElement.getAttribute('data-theme') || 'dark';
+        var next = cur === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        try { localStorage.setItem('site-theme', next); } catch (e) {}
+        syncTb();
+      });
+      var toggle = navInner.querySelector('.nav-toggle');
+      if (toggle) navInner.insertBefore(tb, toggle);
+      else navInner.appendChild(tb);
+    }
+  }
 
   function chromeToggle(labelText, expanded, onToggle) {
     var b = document.createElement('button');
@@ -696,6 +800,7 @@
   }
 
   function setupChromeDropdowns() {
+    upgradeTutorialTopnav();
     var i, nav, label, btn, strip, tabLabel, prev;
     /* "Before you start" pills: dropdown, defaults to minimized, unless the page ships the nav open. */
     var prereqs = document.querySelectorAll('nav.prereq');

@@ -947,3 +947,10 @@ Opera candidate A is preferred because it has an actual meow. Reality screaming 
 Synthesized kibble that sounds like white noise is rejected. Effects are extracted from Ramin supplied samples, kibble, door, feeder, poof, explosion, eating, and phone, and placed in front of the music with silence and ducking so each effect is heard at its visible cause.
 Listen check every candidate before it is used. Measured levels are not proof that an effect is audible or that a track fits its scene.
 Scenes, transitions, music, and animation must all read clear together. A transition is not done until the picture change, the music change, and the effect at the cut line up and can be heard and seen as one beat.
+
+### Pishi audio stitching and audition, careful, collect only
+
+Careful audio feedback for Gemini, collect only. This sharpens the up to 50 tracks note above. Audition tracks only after the plan and storyboard are set, so each track is chosen for a named scene and beat, not picked first and forced onto the picture. Audit and iterate every stitch, one join at a time, until each join passes a listen check.
+Layer tracks with overlap, tails, and crossfades. Never use butt joints where one track stops dead and the next starts cold. There must be no silence between tracks unless the scene itself calls for silence. Run silence detection on the stitched mix and fix every unintended gap.
+The opera candidate already preferred stays preferred. Reality meow runs longer and annoying enough that Hapu reacts to it, so the joke lands in sound before the picture explains it. The fight to cute transition must be audible, so the listener hears the battle end and the cute beat begin at the same moment the picture changes.
+Kibble hitting the bowl is extracted clean from supplied sample audio. White noise standing in for kibble is rejected. Levels are measured for every track and effect, and the listen verdict decides. A measured level alone is never proof that a stitch, effect, or transition works.

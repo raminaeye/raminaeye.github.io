@@ -16,6 +16,9 @@
       var levels = 3, mode = "list", t = 0, trail = [];
       var canvas = document.getElementById("rcaArm");
       var ctx = canvas.getContext("2d");
+      function tokF(n){var v=getComputedStyle(document.documentElement).getPropertyValue(n).trim();return v||'rgb(128,128,128)';}
+      function tokF(n){var v=getComputedStyle(document.documentElement).getPropertyValue(n).trim();return v||'rgb(128,128,128)';}
+      function tokF(n){var v=getComputedStyle(document.documentElement).getPropertyValue(n).trim();return v||'rgb(128,128,128)';}
       var out = document.getElementById("rcaOut");
       var gridWrap = document.getElementById("rcaGridWrap");
       var actorWrap = document.getElementById("rcaActorWrap");
@@ -27,24 +30,24 @@
       function drawArm() {
         var b = best(t), g = handPos(b).h, pos = handPos(commanded(t));
         ctx.clearRect(0, 0, 480, 300);
-        ctx.strokeStyle = "#85c1e9"; ctx.lineWidth = 2.5;
+        ctx.strokeStyle = tokF("--sym-blue"); ctx.lineWidth = 2.5;
         ctx.beginPath();
         for (var i = 1; i < trail.length; i++) {
           var dx = trail[i][0] - trail[i - 1][0], dy = trail[i][1] - trail[i - 1][1];
           if (dx * dx + dy * dy < 144) { ctx.moveTo(trail[i - 1][0], trail[i - 1][1]); ctx.lineTo(trail[i][0], trail[i][1]); }
         }
         ctx.stroke();
-        ctx.fillStyle = "#2471a3";
+        ctx.fillStyle = tokF("--sym-blue");
         for (var i = 0; i < trail.length; i++) { ctx.beginPath(); ctx.arc(trail[i][0], trail[i][1], 3, 0, Math.PI * 2); ctx.fill(); }
-        ctx.beginPath(); ctx.arc(g[0], g[1], 14, 0, Math.PI * 2); ctx.setLineDash([5, 4]); ctx.strokeStyle = "#148f77"; ctx.lineWidth = 2; ctx.stroke(); ctx.setLineDash([]);
-        ctx.beginPath(); ctx.arc(g[0], g[1], 2.5, 0, Math.PI * 2); ctx.fillStyle = "#148f77"; ctx.fill();
-        ctx.fillStyle = "#eef1f4"; ctx.strokeStyle = "#bdc3c7"; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.arc(g[0], g[1], 14, 0, Math.PI * 2); ctx.setLineDash([5, 4]); ctx.strokeStyle = tokF("--sym-teal"); ctx.lineWidth = 2; ctx.stroke(); ctx.setLineDash([]);
+        ctx.beginPath(); ctx.arc(g[0], g[1], 2.5, 0, Math.PI * 2); ctx.fillStyle = tokF("--sym-teal"); ctx.fill();
+        ctx.fillStyle = tokF("--fig-panel"); ctx.strokeStyle = tokF("--fig-muted"); ctx.lineWidth = 1;
         ctx.beginPath(); ctx.rect(BASE_X - 28, BASE_Y + 4, 56, 8); ctx.fill(); ctx.stroke();
         ctx.beginPath(); ctx.moveTo(BASE_X, BASE_Y); ctx.lineTo(pos.e[0], pos.e[1]); ctx.lineTo(pos.h[0], pos.h[1]);
-        ctx.strokeStyle = "#2c3e50"; ctx.lineWidth = 9; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.stroke();
-        ctx.beginPath(); ctx.arc(BASE_X, BASE_Y, 9, 0, Math.PI * 2); ctx.fillStyle = "#ffffff"; ctx.fill(); ctx.lineWidth = 2; ctx.stroke();
-        ctx.beginPath(); ctx.arc(pos.e[0], pos.e[1], 7, 0, Math.PI * 2); ctx.fillStyle = "#ffffff"; ctx.fill(); ctx.stroke();
-        ctx.beginPath(); ctx.arc(pos.h[0], pos.h[1], 6, 0, Math.PI * 2); ctx.fillStyle = "#1f618d"; ctx.fill(); ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1.5; ctx.stroke();
+        ctx.strokeStyle = tokF("--fig-ink"); ctx.lineWidth = 9; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.stroke();
+        ctx.beginPath(); ctx.arc(BASE_X, BASE_Y, 9, 0, Math.PI * 2); ctx.fillStyle = tokF("--fig-panel"); ctx.fill(); ctx.lineWidth = 2; ctx.stroke();
+        ctx.beginPath(); ctx.arc(pos.e[0], pos.e[1], 7, 0, Math.PI * 2); ctx.fillStyle = tokF("--fig-panel"); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.arc(pos.h[0], pos.h[1], 6, 0, Math.PI * 2); ctx.fillStyle = tokF("--sym-blue"); ctx.fill(); ctx.strokeStyle = tokF("--fig-bg"); ctx.lineWidth = 1.5; ctx.stroke();
       }
       function drawGrid() {
         var g = document.getElementById("rcaDots");
@@ -71,7 +74,7 @@
         bar.width = w; bar.style.width = w + "px";
         bar.setAttribute("aria-label", count + " combinations in the list over all four torques");
         var bctx = bar.getContext("2d");
-        bctx.fillStyle = "#7d3c98";
+        bctx.fillStyle = tokF("--sym-violet");
         var n = Math.floor(w / 7);
         for (var i = 0; i < n; i++) bctx.fillRect(i * 7, 3, 5, 20);
         var tooLong = document.getElementById("rcaTooLong");
@@ -116,6 +119,9 @@
         if (mode === "actor") updateArrows(cmd);
         requestAnimationFrame(frame);
       }
+      if ("MutationObserver" in window) new MutationObserver(function () { drawBar(); }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+      if ("MutationObserver" in window) new MutationObserver(function () { drawBar(); }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+      if ("MutationObserver" in window) new MutationObserver(function () { drawBar(); }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
       drawGrid(); drawBar(); rebuildTrail(); updateReadout(); frame();
     })();
     

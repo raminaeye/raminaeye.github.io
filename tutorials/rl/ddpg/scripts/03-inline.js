@@ -8,6 +8,9 @@
     var stepInput = document.getElementById('climbStep');
     var modeBtn = document.getElementById('climbMode');
     var ctx = canvas.getContext('2d');
+    function tokF(n){var v=getComputedStyle(document.documentElement).getPropertyValue(n).trim();return v||'rgb(128,128,128)';}
+    function tokF(n){var v=getComputedStyle(document.documentElement).getPropertyValue(n).trim();return v||'rgb(128,128,128)';}
+    function tokF(n){var v=getComputedStyle(document.documentElement).getPropertyValue(n).trim();return v||'rgb(128,128,128)';}
     /* Curves: the true score peaks at 0.55; the accurate critic sits just
        under it; the false-bump critic adds a broad hump peaking near -0.32.
        The slider's three stops are the step sizes. Two hundred ticks from -0.8,
@@ -47,38 +50,38 @@
       var x0 = padL, x1 = w - padR, y0 = padT, y1 = h - padB;
       var X = function (a) { return x0 + ((a + 1) / 2) * (x1 - x0); };
       var Y = function (v) { return y1 - ((v + 0.1) / 1.25) * (y1 - y0); };
-      ctx.strokeStyle = '#2c3e50'; ctx.lineWidth = 2;
+      ctx.strokeStyle = tokF('--fig-ink'); ctx.lineWidth = 2;
       ctx.beginPath(); ctx.moveTo(x0, y1); ctx.lineTo(x1, y1); ctx.stroke();
-      ctx.fillStyle = '#5d6d7e'; ctx.font = '14px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillStyle = tokF('--fig-muted'); ctx.font = '14px sans-serif'; ctx.textAlign = 'center';
       ctx.fillText('-1', X(-1), y1 + 20);
       ctx.fillText('1', X(1), y1 + 20);
-      ctx.strokeStyle = '#7f8c8d'; ctx.lineWidth = 2; ctx.setLineDash([6, 5]);
+      ctx.strokeStyle = tokF('--fig-muted'); ctx.lineWidth = 2; ctx.setLineDash([6, 5]);
       ctx.beginPath();
       for (var a = -1; a <= 1.0001; a += 0.02) { var px = X(a), py = Y(T(a)); if (a === -1) ctx.moveTo(px, py); else ctx.lineTo(px, py); }
       ctx.stroke(); ctx.setLineDash([]);
-      ctx.fillStyle = '#7f8c8d'; ctx.font = 'italic 14px sans-serif'; ctx.textAlign = 'right';
+      ctx.fillStyle = tokF('--fig-muted'); ctx.font = 'italic 14px sans-serif'; ctx.textAlign = 'right';
       ctx.fillText('true score', X(0.98), Y(T(0.62)) - 20);
-      ctx.strokeStyle = '#117864'; ctx.lineWidth = 3;
+      ctx.strokeStyle = tokF('--sym-teal'); ctx.lineWidth = 3;
       ctx.beginPath();
       for (var b = -1; b <= 1.0001; b += 0.02) { var qx = X(b), qy = Y(critic(b)); if (b === -1) ctx.moveTo(qx, qy); else ctx.lineTo(qx, qy); }
       ctx.stroke();
-      ctx.fillStyle = '#117864'; ctx.font = 'bold 14px sans-serif'; ctx.textAlign = 'left';
+      ctx.fillStyle = tokF('--sym-teal'); ctx.font = 'bold 14px sans-serif'; ctx.textAlign = 'left';
       ctx.fillText('critic\'s score', x0 + 2, y0 + 14);
       if (trail.length > 1) {
         for (var ti = 1; ti < trail.length; ti++) {
-          ctx.strokeStyle = 'rgba(230,126,34,' + (0.05 + 0.30 * (ti / (trail.length - 1))).toFixed(2) + ')';
+          ctx.strokeStyle = tokF('--sym-orange'); ctx.globalAlpha = 0.05 + 0.30 * (ti / (trail.length - 1));
           ctx.lineWidth = 2;
           ctx.beginPath();
           ctx.moveTo(X(trail[ti - 1]), Y(critic(trail[ti - 1])));
           ctx.lineTo(X(trail[ti]), Y(critic(trail[ti])));
-          ctx.stroke();
+          ctx.stroke(); ctx.globalAlpha = 1; ctx.globalAlpha = 1; ctx.globalAlpha = 1;
         }
       }
       var maxTrail = trail[0];
       for (var mi = 1; mi < trail.length; mi++) { if (trail[mi] > maxTrail) maxTrail = trail[mi]; }
       if (maxTrail > PEAK + 0.02) {
         ctx.beginPath(); ctx.arc(X(maxTrail), Y(critic(maxTrail)), 5, 0, 2 * Math.PI);
-        ctx.strokeStyle = '#e67e22'; ctx.lineWidth = 2; ctx.stroke();
+        ctx.strokeStyle = tokF('--sym-orange'); ctx.lineWidth = 2; ctx.stroke();
       }
       var s = slope(cur);
       var pxA = (x1 - x0) / 2, pxV = (y1 - y0) / 1.25;
@@ -87,16 +90,16 @@
       var cx = X(cur), cy = Y(critic(cur));
       var ax = cx + (dx / len) * 34, ay = cy + (dy / len) * 34;
       var ang = Math.atan2(ay - cy, ax - cx);
-      ctx.strokeStyle = '#e67e22'; ctx.lineWidth = 2.5;
+      ctx.strokeStyle = tokF('--sym-orange'); ctx.lineWidth = 2.5;
       ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(ax, ay); ctx.stroke();
       ctx.beginPath();
       ctx.moveTo(ax, ay);
       ctx.lineTo(ax - 9 * Math.cos(ang - 0.42), ay - 9 * Math.sin(ang - 0.42));
       ctx.lineTo(ax - 9 * Math.cos(ang + 0.42), ay - 9 * Math.sin(ang + 0.42));
-      ctx.closePath(); ctx.fillStyle = '#e67e22'; ctx.fill();
+      ctx.closePath(); ctx.fillStyle = tokF('--sym-orange'); ctx.fill();
       ctx.beginPath(); ctx.arc(cx, cy, 8, 0, 2 * Math.PI);
-      ctx.fillStyle = '#e67e22'; ctx.fill();
-      ctx.lineWidth = 2; ctx.strokeStyle = '#ffffff'; ctx.stroke();
+      ctx.fillStyle = tokF('--sym-orange'); ctx.fill();
+      ctx.lineWidth = 2; ctx.strokeStyle = tokF('--fig-bg'); ctx.stroke();
     }
     function setPlayLabel() { playBtn.textContent = timer ? 'Stop' : 'Play'; }
     function stopClimb() { if (timer) { cancelAnimationFrame(timer); timer = null; elapsedAtPause = playElapsed; } setPlayLabel(); }
@@ -208,6 +211,11 @@
       });
       obs.observe(canvas);
     }
+    /* Walkthrough stage hook. Ordinal 0 is the resting climb, 1 is the smallest step with the false bump on. */
+    document.getElementById('climbDemo').wtStep = function (ordinal) { var n = Math.round(Number(ordinal)); if (!isFinite(n)) n = 0; n = Math.max(0, Math.min(1, n)); played = true; bump = (n === 1); stepIdx = bump ? 0 : 1; stepInput.value = String(stepIdx); modeBtn.textContent = bump ? 'Remove the false bump' : 'Add a false bump'; modeBtn.setAttribute('aria-pressed', bump ? 'true' : 'false'); restState(); };
+    if ('MutationObserver' in window) new MutationObserver(function () { draw(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    if ('MutationObserver' in window) new MutationObserver(function () { draw(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    if ('MutationObserver' in window) new MutationObserver(function () { draw(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
     restState();
     maybePlay();
   })();

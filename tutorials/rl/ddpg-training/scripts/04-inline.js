@@ -21,6 +21,7 @@
     var demo = document.getElementById('armDemo');
     if (!canvas || !chart || !strip || !curve || !stripLine || !stripDots) return;
     var ctx = canvas.getContext('2d');
+    function figTok(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
     var NS = 'http://www.w3.org/2000/svg';
 
     var SEEDS = [1, 2, 3, 4, 5, 6, 7, 0];
@@ -76,7 +77,7 @@
       for (var j = 0; j < xs.length; j++) {
         var c = document.createElementNS(NS, 'circle');
         c.setAttribute('cx', xs[j]); c.setAttribute('cy', ys[j]); c.setAttribute('r', 2.5);
-        c.setAttribute('fill', '#8e44ad');
+        c.setAttribute('style', 'fill:var(--fig-violet)');
         stripDots.appendChild(c);
       }
     }
@@ -91,18 +92,18 @@
       var sx = 320, sy = 125, L = 105;
       var hx = sx + L * Math.cos(x), hy = sy - L * Math.sin(x);
       var gx = sx + L * Math.cos(g), gy = sy - L * Math.sin(g);
-      ctx.strokeStyle = '#148f77'; ctx.setLineDash([5, 4]); ctx.lineWidth = 2;
+      ctx.strokeStyle = figTok('--fig-teal'); ctx.setLineDash([5, 4]); ctx.lineWidth = 2;
       ctx.beginPath(); ctx.arc(gx, gy, 16, 0, 2 * Math.PI); ctx.stroke();
       ctx.setLineDash([]);
-      ctx.fillStyle = '#148f77'; ctx.font = '14px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillStyle = figTok('--fig-teal'); ctx.font = '14px sans-serif'; ctx.textAlign = 'center';
       ctx.fillText('goal', gx, gy - 24);
-      ctx.strokeStyle = '#2c3e50'; ctx.lineWidth = 10; ctx.lineCap = 'round';
+      ctx.strokeStyle = figTok('--fig-ink'); ctx.lineWidth = 10; ctx.lineCap = 'round';
       ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(hx, hy); ctx.stroke();
-      ctx.fillStyle = '#eef1f4'; ctx.strokeStyle = '#bdc3c7'; ctx.lineWidth = 1;
+      ctx.fillStyle = figTok('--fig-panel'); ctx.strokeStyle = figTok('--fig-border'); ctx.lineWidth = 1;
       ctx.fillRect(sx - 28, sy + 11, 56, 10); ctx.strokeRect(sx - 28, sy + 11, 56, 10);
-      ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#2c3e50'; ctx.lineWidth = 2;
+      ctx.fillStyle = figTok('--fig-panel'); ctx.strokeStyle = figTok('--fig-ink'); ctx.lineWidth = 2;
       ctx.beginPath(); ctx.arc(sx, sy, 11, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#1f618d';
+      ctx.fillStyle = figTok('--fig-blue');
       ctx.beginPath(); ctx.arc(hx, hy, 8, 0, 2 * Math.PI); ctx.fill();
     }
 
@@ -221,7 +222,7 @@
     });
     if (resetBtn) resetBtn.addEventListener('click', function () {
       seedIdx = 0; setSwitch(true);
-      runCurrent(SEEDS[0], true);
+    runCurrent(SEEDS[0], true);
     });
     if (swOn) swOn.addEventListener('click', function () {
       if (!on) { setSwitch(true); runCurrent(SEEDS[seedIdx], true); }
@@ -242,6 +243,9 @@
       }).observe(demo);
     }
 
+    /* Walkthrough stage hook. Ordinal 0 shows the finished run with slow copies on, 1 with them off. */
+    if (demo) demo.wtStep = function (ordinal) { var n = Math.round(Number(ordinal)); if (!isFinite(n)) n = 0; n = Math.max(0, Math.min(1, n)); seedIdx = 0; setSwitch(n === 0); runCurrent(SEEDS[0], n === 0); finishPlay(); };
     runCurrent(SEEDS[0], true);
+    if ('MutationObserver' in window) new MutationObserver(function () { drawArm(ambX, ambG); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   })();
   

@@ -1879,6 +1879,11 @@ html[data-theme="dark"] {
     pointer-events: none;
     z-index: 1;
   }
+  .skp-panel > svg, .tut-panel > svg,
+  .skp-panel .skp-gcap, .tut-panel .tut-gcap,
+  .skp-panel .skp-cap, .tut-panel .tut-cap {
+    display: none !important;
+  }
   .skp-panel .skp-pt, .tut-panel .tut-pt {
     z-index: 4;
     will-change: transform, opacity;
@@ -11037,6 +11042,10 @@ function mountTrue3DManifold(panel, ptSelector){
       if (!reduced) requestAnimationFrame(draw);
       return;
     }
+    /* Re-attach 3D canvas if legacy k-means layout rebuilt panel DOM */
+    if (!cvs.parentNode || cvs.parentNode !== panel) {
+      panel.insertBefore(cvs, panel.firstChild);
+    }
     var r = panel.getBoundingClientRect();
     var w = Math.max(200, Math.round(r.width));
     var h = Math.max(180, Math.round(r.height));
@@ -11060,17 +11069,31 @@ function mountTrue3DManifold(panel, ptSelector){
 
     var cy = Math.cos(yaw), sy = Math.sin(yaw);
     var cp = Math.cos(pitch), sp = Math.sin(pitch);
-    var cx = w * 0.5, cy0 = h * 0.52;
-    var scale = Math.min(w * 0.36, h * 0.38) * zoom;
+    var cx = w * 0.5, cy0 = h * 0.50;
+    var scale = Math.min(w * 0.42, h * 0.40) * zoom;
     var isLight = document.documentElement.getAttribute('data-theme') === 'light';
 
     /* 60-second graceful 3D convergence envelope (0..60s converges, 60..72s holds settled, then repeats) */
     var elapsedSec = reduced ? 60 : ((now - startTs) / 1000) % 72;
     var conv = reduced ? 1 : smoothstep(0, 60, Math.min(60, elapsedSec));
 
-    /* 1. Projected 3D Wireframe Cube */
+    /* 1. Subtle 3D Floor Grid + Wireframe Cube (Word-Embedding Projector space) */
+    ctx.strokeStyle = isLight ? 'rgba(71,85,105,0.08)' : 'rgba(148,163,184,0.08)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (var g = -4; g <= 4; g++) {
+      var u = g / 4;
+      var ga = project3D(u, 0.96, -1, cy, sy, cp, sp, cx, cy0, scale);
+      var gb = project3D(u, 0.96, 1, cy, sy, cp, sp, cx, cy0, scale);
+      ctx.moveTo(ga.sx, ga.sy); ctx.lineTo(gb.sx, gb.sy);
+      var gc = project3D(-1, 0.96, u, cy, sy, cp, sp, cx, cy0, scale);
+      var gd = project3D(1, 0.96, u, cy, sy, cp, sp, cx, cy0, scale);
+      ctx.moveTo(gc.sx, gc.sy); ctx.lineTo(gd.sx, gd.sy);
+    }
+    ctx.stroke();
+
     var pv = CUBE_V.map(function(v){ return project3D(v[0], v[1], v[2], cy, sy, cp, sp, cx, cy0, scale); });
-    ctx.strokeStyle = isLight ? 'rgba(71,85,105,0.14)' : 'rgba(148,163,184,0.15)';
+    ctx.strokeStyle = isLight ? 'rgba(71,85,105,0.13)' : 'rgba(148,163,184,0.13)';
     ctx.lineWidth = 1;
     ctx.beginPath();
     for (var e = 0; e < CUBE_E.length; e++) {
@@ -11082,14 +11105,14 @@ function mountTrue3DManifold(panel, ptSelector){
     /* 2. Projected 3D Coordinate Axes (X, Y, Z) */
     var o = project3D(0, 0, 0, cy, sy, cp, sp, cx, cy0, scale);
     var axes = [
-      { pt: project3D(1.18, 0, 0, cy, sy, cp, sp, cx, cy0, scale), col: isLight ? 'rgba(59,110,140,0.55)' : 'rgba(107,158,194,0.62)', lab: 'X' },
-      { pt: project3D(0, -1.18, 0, cy, sy, cp, sp, cx, cy0, scale), col: isLight ? 'rgba(77,117,92,0.55)' : 'rgba(125,163,130,0.62)', lab: 'Y' },
-      { pt: project3D(0, 0, 1.18, cy, sy, cp, sp, cx, cy0, scale), col: isLight ? 'rgba(111,86,143,0.55)' : 'rgba(154,132,196,0.62)', lab: 'Z' }
+      { pt: project3D(1.12, 0, 0, cy, sy, cp, sp, cx, cy0, scale), col: isLight ? 'rgba(59,110,140,0.55)' : 'rgba(107,158,194,0.62)', lab: 'X' },
+      { pt: project3D(0, -1.12, 0, cy, sy, cp, sp, cx, cy0, scale), col: isLight ? 'rgba(77,117,92,0.55)' : 'rgba(125,163,130,0.62)', lab: 'Y' },
+      { pt: project3D(0, 0, 1.12, cy, sy, cp, sp, cx, cy0, scale), col: isLight ? 'rgba(111,86,143,0.55)' : 'rgba(154,132,196,0.62)', lab: 'Z' }
     ];
     ctx.font = '600 11px "IBM Plex Mono", monospace';
     axes.forEach(function(ax){
       ctx.strokeStyle = ax.col;
-      ctx.lineWidth = 1.3;
+      ctx.lineWidth = 1.25;
       ctx.beginPath();
       ctx.moveTo(o.sx, o.sy); ctx.lineTo(ax.pt.sx, ax.pt.sy);
       ctx.stroke();
@@ -11097,41 +11120,54 @@ function mountTrue3DManifold(panel, ptSelector){
       ctx.fillText(ax.lab, ax.pt.sx + 5, ax.pt.sy + 4);
     });
 
-    /* 3. Project every k-means point in 3D space with 60-second scatter -> round 3D cluster convergence
-          (NEVER re-read our own overwritten transform; use stable immutable spherical 3D cluster targets!) */
+    /* 3. True 3D Word-Embedding Constellations: tight Fibonacci-sphere clusters, zero wall clamping */
     var pts = panel.querySelectorAll(ptSelector);
     if (baseCoords.length !== pts.length && pts.length > 0) {
       baseCoords = [];
-      /* Compute clean 3D cluster centroids evenly spaced on a 3D Fibonacci sphere */
+      panel._catMeta = {};
       var catSet = {};
       for (var ci = 0; ci < pts.length; ci++) catSet[pts[ci].getAttribute('data-c') || '0'] = true;
       var cats = Object.keys(catSet).sort(function(a, b){ return (+a) - (+b); });
-      var catCentroids = {};
+      /* Capture real category labels from legacy .skp-cap / .tut-cap / .skp-gcap / .tut-gcap DOM */
+      var gcaps = panel.querySelectorAll('.skp-cap, .tut-cap, .skp-gcap, .tut-gcap');
       var golden = Math.PI * (3 - Math.sqrt(5));
       for (var k = 0; k < cats.length; k++) {
-        var yy = 1 - (k / Math.max(1, cats.length - 1)) * 1.45 - 0.18;
-        var rad = Math.sqrt(Math.max(0.12, 1 - yy * yy));
-        var th = golden * k;
-        catCentroids[cats[k]] = [Math.cos(th) * rad * 0.72, yy * 0.68, Math.sin(th) * rad * 0.72];
+        var yy = cats.length === 1 ? 0 : (1 - (k / (cats.length - 1)) * 1.56 - 0.12);
+        var rad = Math.sqrt(Math.max(0.14, 1 - yy * yy));
+        var th = golden * k + 0.4;
+        var cname = (gcaps[k] && gcaps[k].textContent) ? gcaps[k].textContent.trim() : '';
+        panel._catMeta[cats[k]] = {
+          cx: Math.cos(th) * rad * 0.78,
+          cy: yy * 0.72,
+          cz: Math.sin(th) * rad * 0.78,
+          name: cname
+        };
       }
       for (var bi = 0; bi < pts.length; bi++) {
         var cKey = pts[bi].getAttribute('data-c') || '0';
-        var ctr = catCentroids[cKey] || [0, 0, 0];
-        /* Isotropic spherical jitter inside each cluster (zero line collapse!) */
+        var cm = panel._catMeta[cKey] || { cx: 0, cy: 0, cz: 0 };
+        /* Tight isotropic 3D word-embedding neighborhood around cluster centroid */
         var u1 = hashVal(bi, 5) * Math.PI * 2;
         var u2 = Math.acos(2 * hashVal(bi, 6) - 1);
-        var rr = 0.14 + 0.24 * Math.cbrt(hashVal(bi, 7));
+        var rr = 0.045 + 0.135 * Math.cbrt(hashVal(bi, 7));
+        /* Clean uniform 3D initial cloud strictly inside the cube (radius <= 0.84, zero wall clamping!) */
+        var s1 = hashVal(bi, 2) * Math.PI * 2;
+        var s2 = Math.acos(2 * hashVal(bi, 3) - 1);
+        var sr = 0.25 + 0.59 * Math.cbrt(hashVal(bi, 4));
         baseCoords.push({
-          tx: ctr[0] + rr * Math.sin(u2) * Math.cos(u1),
-          ty: ctr[1] + rr * Math.cos(u2),
-          tz: ctr[2] + rr * Math.sin(u2) * Math.sin(u1),
-          sx0: (hashVal(bi, 2) - 0.5) * 2.15,
-          sy0: (hashVal(bi, 3) - 0.5) * 1.95,
-          sz0: (hashVal(bi, 4) - 0.5) * 2.05
+          cat: cKey,
+          tx: cm.cx + rr * Math.sin(u2) * Math.cos(u1),
+          ty: cm.cy + rr * Math.cos(u2),
+          tz: cm.cz + rr * Math.sin(u2) * Math.sin(u1),
+          sx0: sr * Math.sin(s2) * Math.cos(s1),
+          sy0: sr * Math.cos(s2) * 0.88,
+          sz0: sr * Math.sin(s2) * Math.sin(s1)
         });
       }
     }
-    var projPts = [];
+
+    var themeKey = isLight ? 'light' : 'dark';
+    var catBuckets = {};
     for (var i = 0; i < pts.length; i++) {
       var el = pts[i];
       var bc = baseCoords[i];
@@ -11141,17 +11177,20 @@ function mountTrue3DManifold(panel, ptSelector){
       var nz = bc.sz0 + (bc.tz - bc.sz0) * conv;
 
       var pr = project3D(nx, ny, nz, cy, sy, cp, sp, cx, cy0, scale);
-      var orbScale = Math.max(0.72, Math.min(1.28, pr.p));
-      var px = Math.max(28, Math.min(w - 28, pr.sx));
-      var py = Math.max(24, Math.min(h - 24, pr.sy));
+      var orbScale = Math.max(0.68, Math.min(1.25, pr.p));
+      var px = Math.max(18, Math.min(w - 18, pr.sx));
+      var py = Math.max(18, Math.min(h - 18, pr.sy));
       el.style.transform = 'translate3d(' + (px - 12).toFixed(1) + 'px,' + (py - 12).toFixed(1) + 'px,0) scale(' + orbScale.toFixed(3) + ')';
       el.style.zIndex = String(Math.round(50 - pr.z * 20));
+      if (!el.classList.contains('r9-dim')) {
+        el.style.opacity = Math.max(0.45, Math.min(1.0, 0.78 - pr.z * 0.28)).toFixed(2);
+      }
 
       /* Random distinct start color -> smoothly converges to category color over 60 seconds */
+      var catIdx = parseInt(bc.cat, 10) || 0;
+      var tgtRgb = getCatRgb(catIdx, themeKey);
       var dotEl = el.querySelector(dotSel);
       if (dotEl) {
-        var catIdx = parseInt(el.getAttribute('data-c') || '0', 10) || 0;
-        var tgtRgb = getCatRgb(catIdx, isLight ? 'light' : 'dark');
         var randHue = (i * 137.508 + hashVal(i, 19) * 110) % 360;
         var srcRgb = hslToRgb(randHue, isLight ? 0.56 : 0.62, isLight ? 0.46 : 0.60);
         var cf = Math.pow(conv, 0.85);
@@ -11159,34 +11198,74 @@ function mountTrue3DManifold(panel, ptSelector){
         var cg = Math.round(srcRgb[1] + (tgtRgb[1] - srcRgb[1]) * cf);
         var cb = Math.round(srcRgb[2] + (tgtRgb[2] - srcRgb[2]) * cf);
         var cSolid = 'rgb(' + cr + ',' + cg + ',' + cb + ')';
-        var cGlow = 'rgba(' + cr + ',' + cg + ',' + cb + ',0.40)';
+        var cGlow = 'rgba(' + cr + ',' + cg + ',' + cb + ',0.42)';
         dotEl.style.background = 'radial-gradient(circle,' + cSolid + ' 0 54%,' + cGlow + ' 80%,transparent 100%)';
       }
-      projPts.push({ sx: px, sy: py, z: pr.z });
+      if (!catBuckets[bc.cat]) catBuckets[bc.cat] = [];
+      catBuckets[bc.cat].push({ sx: px, sy: py, z: pr.z, rgb: tgtRgb });
     }
 
-    /* 4. Live 3D intra-cluster k-NN proximity filaments emerging as clusters converge */
-    if (projPts.length > 3) {
-      var filAlpha = (0.06 + 0.18 * conv).toFixed(2);
-      ctx.strokeStyle = isLight ? ('rgba(74,93,158,' + filAlpha + ')') : ('rgba(124,143,214,' + filAlpha + ')');
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      var maxDist = Math.min(w, h) * 0.17;
-      var maxD2 = maxDist * maxDist;
-      var step = Math.max(1, Math.floor(projPts.length / 56));
-      for (var p1 = 0; p1 < projPts.length; p1 += step) {
-        var b1 = -1, d1 = maxD2, b2 = -1, d2 = maxD2;
-        for (var p2 = p1 + step; p2 < projPts.length; p2 += step) {
-          var ddx = projPts[p1].sx - projPts[p2].sx;
-          var ddy = projPts[p1].sy - projPts[p2].sy;
-          var dd = ddx * ddx + ddy * ddy;
-          if (dd < d1) { b2 = b1; d2 = d1; b1 = p2; d1 = dd; }
-          else if (dd < d2) { b2 = p2; d2 = dd; }
+    /* 4. Glowing 3D Same-Category Constellation Edges + Soft 3D Cluster Halos & Floating 3D Category Labels */
+    var catMeta = panel._catMeta || {};
+    var catDrawList = [];
+    Object.keys(catBuckets).forEach(function(ck){
+      var list = catBuckets[ck];
+      var cm = catMeta[ck];
+      if (!list.length || !cm) return;
+      var rgb = list[0].rgb;
+      /* Draw crisp intra-cluster edges ONLY between orbs of the SAME category as clusters form */
+      if (list.length > 1 && conv > 0.12) {
+        var edgeAlpha = Math.min(0.42, (conv - 0.12) * 0.48);
+        ctx.strokeStyle = 'rgba(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ',' + edgeAlpha.toFixed(2) + ')';
+        ctx.lineWidth = 1.05;
+        ctx.beginPath();
+        var stride = Math.max(1, Math.floor(list.length / 18));
+        for (var a1 = 0; a1 < list.length; a1 += stride) {
+          var n1 = -1, d1 = 1e9, n2 = -1, d2 = 1e9;
+          for (var a2 = 0; a2 < list.length; a2++) {
+            if (a1 === a2) continue;
+            var dx = list[a1].sx - list[a2].sx, dy = list[a1].sy - list[a2].sy;
+            var dd = dx * dx + dy * dy;
+            if (dd < d1) { n2 = n1; d2 = d1; n1 = a2; d1 = dd; }
+            else if (dd < d2) { n2 = a2; d2 = dd; }
+          }
+          if (n1 >= 0) { ctx.moveTo(list[a1].sx, list[a1].sy); ctx.lineTo(list[n1].sx, list[n1].sy); }
+          if (n2 >= 0) { ctx.moveTo(list[a1].sx, list[a1].sy); ctx.lineTo(list[n2].sx, list[n2].sy); }
         }
-        if (b1 >= 0) { ctx.moveTo(projPts[p1].sx, projPts[p1].sy); ctx.lineTo(projPts[b1].sx, projPts[b1].sy); }
-        if (b2 >= 0) { ctx.moveTo(projPts[p1].sx, projPts[p1].sy); ctx.lineTo(projPts[b2].sx, projPts[b2].sy); }
+        ctx.stroke();
       }
-      ctx.stroke();
+      /* Compute current projected 3D cluster centroid */
+      var cpr = project3D(cm.cx * conv, cm.cy * conv, cm.cz * conv, cy, sy, cp, sp, cx, cy0, scale);
+      catDrawList.push({ pr: cpr, rgb: rgb, name: cm.name });
+    });
+
+    /* Depth-sort 3D cluster halos & labels back-to-front */
+    catDrawList.sort(function(a, b){ return b.pr.z - a.pr.z; });
+    if (conv > 0.15) {
+      var haloFade = Math.min(1, (conv - 0.15) / 0.55);
+      catDrawList.forEach(function(item){
+        var cpr = item.pr, rgb = item.rgb;
+        var hRad = Math.max(26, 54 * cpr.p * zoom);
+        var grad = ctx.createRadialGradient(cpr.sx, cpr.sy, 2, cpr.sx, cpr.sy, hRad);
+        grad.addColorStop(0, 'rgba(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ',' + (0.20 * haloFade).toFixed(3) + ')');
+        grad.addColorStop(0.65, 'rgba(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ',' + (0.06 * haloFade).toFixed(3) + ')');
+        grad.addColorStop(1, 'rgba(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ',0)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(cpr.sx, cpr.sy, hRad, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (item.name) {
+          var lAlpha = Math.max(0.35, Math.min(0.95, (0.88 - cpr.z * 0.30) * haloFade));
+          ctx.font = '600 ' + Math.round(Math.max(10, Math.min(13, 11.5 * cpr.p))) + 'px "Work Sans", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillStyle = isLight
+            ? ('rgba(15,23,42,' + lAlpha.toFixed(2) + ')')
+            : ('rgba(' + Math.min(255, rgb[0] + 75) + ',' + Math.min(255, rgb[1] + 75) + ',' + Math.min(255, rgb[2] + 75) + ',' + lAlpha.toFixed(2) + ')');
+          ctx.fillText(item.name, cpr.sx, cpr.sy - hRad * 0.45);
+        }
+      });
+      ctx.textAlign = 'left';
     }
 
     if (!reduced) requestAnimationFrame(draw);

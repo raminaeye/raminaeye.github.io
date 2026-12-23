@@ -49,9 +49,9 @@ function tcWalk(rootId, steps) {
         ts[t].classList.toggle('eqt-active', hit);
       }
     }
-    read.innerHTML = '<strong>Step ' + (cur + 1) + ' of ' + steps.length + '.</strong> ' + s.text;
+    read.textContent = 'Step ' + (cur + 1) + ' of ' + steps.length + '. ' + s.text;
     if (window.siteMath) siteMath.typeset(read);
-    dots.forEach(function (d, j) { d.classList.toggle('active', j === cur); d.setAttribute('aria-pressed', j === cur ? 'true' : 'false'); });
+    dots.forEach(function (d, j) { d.classList.toggle('active', j === cur); d.setAttribute('aria-pressed', j === cur ? 'true' : 'false'); if (j === cur) d.setAttribute('aria-current', 'step'); else d.removeAttribute('aria-current'); });
     prev.disabled = cur === 0; next.disabled = cur === steps.length - 1;
   }
   prev.addEventListener('click', function () { show(cur - 1); });

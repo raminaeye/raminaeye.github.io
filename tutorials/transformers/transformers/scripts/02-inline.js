@@ -155,11 +155,12 @@
     function go(n) {
       cur = Math.max(0, Math.min(3, n));
       renderScene();
-      outcome.innerHTML = OUTCOMES[cur];
+      outcome.textContent = 'Step ' + (cur + 1) + ' of 4: ' + OUTCOMES[cur];
       prevBtn.disabled = (cur === 0);
       nextBtn.disabled = (cur === 3);
       for (var i = 0; i < dots.length; i++) {
         dots[i].classList.toggle("active", i === cur);
+        if (i === cur) dots[i].setAttribute("aria-current", "step"); else dots[i].removeAttribute("aria-current");
       }
     }
     prevBtn.addEventListener("click", function() { go(cur - 1); });

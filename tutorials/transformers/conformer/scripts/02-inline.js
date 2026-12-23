@@ -38,9 +38,9 @@
         var shift = 10 * stride;
         var phon = 20 / shift;
         var warn = phon < 1
-          ? 'the short <strong>t</strong> burst falls inside one merged frame and vanishes.'
-          : 'the short <strong>t</strong> burst still spans its own frame.';
-        statsEl.innerHTML = warn;
+          ? 'the short t burst falls inside one merged frame and can be hidden there.'
+          : 'the short t burst still spans its own frame.';
+        statsEl.textContent = 'Stride ' + stride + ': ' + NFR + ' frames in, ' + m + ' frames out, and ' + warn;
       }
       function later(fn, ms) { timers.push(setTimeout(fn, ms)); }
       function stopPlay(hideMs) {
@@ -80,8 +80,8 @@
       btns.forEach(function (b) {
         b.addEventListener('click', function () {
           stopPlay(600); render();
-          btns.forEach(function (x) { x.classList.remove('active'); });
-          b.classList.add('active');
+          btns.forEach(function (x) { x.classList.remove('active'); x.setAttribute('aria-pressed', 'false'); });
+          b.classList.add('active'); b.setAttribute('aria-pressed', 'true');
           stride = parseInt(b.getAttribute('data-s'), 10);
           render();
         });
@@ -91,7 +91,7 @@
       subResetBtn.addEventListener('click', function () {
         stopPlay(600);
         stride = 2;
-        btns.forEach(function (x) { x.classList.toggle('active', x.getAttribute('data-s') === '2'); });
+        btns.forEach(function (x) { var on = x.getAttribute('data-s') === '2'; x.classList.toggle('active', on); x.setAttribute('aria-pressed', on ? 'true' : 'false'); });
         render();
       });
       /* Walkthrough stages in narration order: fours, where the short t
@@ -101,7 +101,8 @@
         stopPlay(600);
         stride = stages[Math.max(0, Math.min(stages.length - 1, ordinal | 0))];
         btns.forEach(function (x) {
-          x.classList.toggle('active', parseInt(x.getAttribute('data-s'), 10) === stride);
+          var on = parseInt(x.getAttribute('data-s'), 10) === stride;
+          x.classList.toggle('active', on); x.setAttribute('aria-pressed', on ? 'true' : 'false');
         });
         render();
       };

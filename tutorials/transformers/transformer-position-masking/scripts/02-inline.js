@@ -16,11 +16,12 @@
       marker.setAttribute('cx', PTS[p][0]);
       marker.setAttribute('cy', PTS[p][1]);
       pairLabel.textContent = pair === 'fast' ? 'first dims (fast)' : 'last dims (slow)';
+      s.setAttribute('aria-valuetext', 'position ' + p);
       var sim = 0.4 + (214 - PTS[p][1]) / 154 * 0.6;
       if (pair === 'slow') {
-        readout.textContent = 'The slow pair barely turns, so this hand stays near where it started. The marker below follows the Figure 3 curve for the whole encoding.';
+        readout.textContent = 'Slow pair at position ' + p + ': this hand barely turns, so it stays near where it started. The marker below follows the Figure 3 curve for the whole encoding.';
       } else {
-        readout.textContent = 'On the Figure 3 curve, the whole encoding ' +
+        readout.textContent = 'Fast pair at position ' + p + ': on the Figure 3 curve, the whole encoding ' +
           (sim >= 0.7 ? 'still points near position 0.' : 'points away from position 0.');
       }
     }
@@ -29,7 +30,7 @@
       b.addEventListener('click', function () {
         pair = b.getAttribute('data-pair');
         Array.prototype.forEach.call(root.querySelectorAll('button[data-pair]'), function (x) {
-          x.classList.toggle('active', x === b);
+          x.classList.toggle('active', x === b); x.setAttribute('aria-pressed', x === b ? 'true' : 'false');
         });
         draw();
       });
@@ -40,7 +41,7 @@
       var st = stages[Math.max(0, Math.min(stages.length - 1, ordinal | 0))];
       pair = st[0]; s.value = String(st[1]);
       Array.prototype.forEach.call(root.querySelectorAll('button[data-pair]'), function (x) {
-        x.classList.toggle('active', x.getAttribute('data-pair') === pair);
+        x.classList.toggle('active', x.getAttribute('data-pair') === pair); x.setAttribute('aria-pressed', x.getAttribute('data-pair') === pair ? 'true' : 'false');
       });
       draw();
     };

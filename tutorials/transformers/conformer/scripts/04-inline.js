@@ -32,6 +32,10 @@
       var playBtn = document.getElementById('attnPlay');
       var canvas = document.getElementById('attnCanvas');
       var readEl = document.getElementById('attnRead'), noteEl = document.getElementById('attnShiftNote');
+      var cssVars = getComputedStyle(document.documentElement);
+      var INK = cssVars.getPropertyValue('--fig-ink').trim() || '#2c3e50';
+      var MUTED = cssVars.getPropertyValue('--fig-muted').trim() || '#777';
+      var PANEL = cssVars.getPropertyValue('--fig-panel').trim() || '#ffffff';
       function showHowto() {
         var demo = document.getElementById('attnDemo');
         if (demo && demo.scrollIntoView) { try { playScrollEnsure(demo); } catch (e) {} }
@@ -77,7 +81,7 @@
         var padR = Math.round(12 * S);
         var padT = Math.round(36 * S), padB = Math.round(64 * S);
         var plotW = W - padL - padR, plotH = H - padT - padB;
-        ctx.strokeStyle = '#bdc3c7'; ctx.lineWidth = 1;
+        ctx.strokeStyle = MUTED; ctx.lineWidth = 1;
         ctx.beginPath(); ctx.moveTo(padL, padT); ctx.lineTo(padL, H - padB); ctx.lineTo(W - padR, H - padB); ctx.stroke();
         var gw = plotW / 12, bw = Math.min(34 * S, gw * 0.58);
         function hatchSeg(x, y, w, h, baseColor) {
@@ -112,7 +116,7 @@
           if (j === query) {
             ctx.save();
             ctx.beginPath(); ctx.rect(padL, padT, plotW, plotH); ctx.clip();
-            ctx.strokeStyle = '#2c3e50'; ctx.lineWidth = Math.max(2, Math.round(2 * S));
+            ctx.strokeStyle = INK; ctx.lineWidth = Math.max(2, Math.round(2 * S));
             ctx.strokeRect(cx - bw / 2 - 3, base - h - 3, bw + 6, h + 6);
             ctx.restore();
           }
@@ -120,8 +124,8 @@
         /* In-canvas key in its own band above the bars. */
         (function () {
           var kx = padL, ky = Math.round(16 * S), sw = Math.round(12 * S), gap = Math.round(5 * S);
-          ctx.textAlign = 'left'; ctx.font = 'bold ' + FS + 'px sans-serif';
-          [['#2471a3', '#1f6391', 'content', false], ['#a04000', '#b85f10', 'position', false], ['#5d6d7e', '#555', 'negative', true]].forEach(function (k) {
+          ctx.textAlign = 'left'; ctx.font = FS + 'px sans-serif';
+          [['#2471a3', INK, 'content', false], ['#a04000', INK, 'position', false], [MUTED, INK, 'negative', true]].forEach(function (k) {
             if (k[3]) { hatchSeg(kx, ky - sw + Math.round(2 * S), sw, sw, k[0]); }
             else { ctx.fillStyle = k[0]; ctx.fillRect(kx, ky - sw + Math.round(2 * S), sw, sw); }
             kx += sw + gap;
@@ -136,7 +140,7 @@
           var cx2 = padL + gw * j + gw / 2;
           var base2 = H - padB;
           if (!small || j % 2 === 0) {
-            ctx.fillStyle = '#777';
+            ctx.fillStyle = MUTED;
             var lab = j + ' ' + segName(j);
             if (ctx.measureText(lab).width > gw * 1.6) {
               /* Two-line fallback for wide labels. */
@@ -176,7 +180,7 @@
           var fpw = W - 4;
           var fpx = 2, fpy = Math.round(3 * S);
           var fr = Math.min(Math.round(12 * S), fph / 2);
-          ctx.fillStyle = 'rgb(44, 62, 80)';
+          ctx.fillStyle = INK;
           ctx.beginPath();
           ctx.moveTo(fpx + fr, fpy);
           ctx.lineTo(fpx + fpw - fr, fpy);
@@ -189,7 +193,7 @@
           ctx.arc(fpx + fr, fpy + fr, fr, Math.PI, Math.PI * 1.5);
           ctx.closePath();
           ctx.fill();
-          ctx.fillStyle = '#ffffff';
+          ctx.fillStyle = PANEL;
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
           for (var flj = 0; flj < flines.length; flj++) {
@@ -216,10 +220,11 @@
         } else {
           posWord = t.r < -0.005 ? 'position pulls it down a little' : (t.r > 0.005 ? 'position adds a little for where it sits on the clock' : 'position adds nothing here');
         }
-        readEl.innerHTML = 'Frame <strong>' + top + ' (' + segName(top) + ')</strong> gets the top weight: ' +
+        qEl.setAttribute('aria-valuetext', 'query frame ' + query);
+        readEl.textContent = (mode === 'rel' ? 'Relative' : 'Absolute') + ' mode, query frame ' + query + ': frame ' + top + ' (' + segName(top) + ') gets the top weight, ' +
           contentLabel(query, top) + ' on content, and ' + posWord + '.';
-        relBtn.classList.toggle('active', mode === 'rel');
-        absBtn.classList.toggle('active', mode === 'abs');
+        relBtn.classList.toggle('active', mode === 'rel'); relBtn.setAttribute('aria-pressed', mode === 'rel' ? 'true' : 'false');
+        absBtn.classList.toggle('active', mode === 'abs'); absBtn.setAttribute('aria-pressed', mode === 'abs' ? 'true' : 'false');
       }
       function setQuery(q) { query = q; render(); }
       var playTimers = [];

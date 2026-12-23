@@ -101,6 +101,7 @@ function syncEq(cardId, lines, terms){
         syncEq('stepEq', EQMAP[step].lines, EQMAP[step].terms);
         for (var i = 0; i < dots.length; i++) {
           dots[i].classList.toggle('active', i === step);
+          if (i === step) dots[i].setAttribute('aria-current', 'step'); else dots[i].removeAttribute('aria-current');
         }
         prevBtn.disabled = (step === 0);
         nextBtn.disabled = (step === STEPS.length - 1);
@@ -108,7 +109,7 @@ function syncEq(cardId, lines, terms){
         bracketEl.classList.toggle('on', s.bracket);
         barEl.style.height = s.barH + '%';
         barEl.style.opacity = s.barO;
-        textEl.innerHTML = '<strong>' + s.title + '.</strong> ' + s.text;
+        textEl.textContent = 'Step ' + (step + 1) + ' of ' + STEPS.length + ', ' + s.title + '. ' + s.text;
       }
       function later(fn, ms) { timers.push(setTimeout(fn, ms)); }
       function stopPlay() {

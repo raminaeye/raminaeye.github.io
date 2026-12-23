@@ -76,7 +76,7 @@
     }
 
     function headStatsHtml(h) {
-      return "In <strong>" + HEADS[h].name + "</strong>, \"it\" attends most to " +
+      return "In " + HEADS[h].name + ", \"it\" attends most to " +
         top2(h).join(" and ") + ".";
     }
 

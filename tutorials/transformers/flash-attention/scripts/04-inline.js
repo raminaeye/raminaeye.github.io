@@ -86,12 +86,14 @@
     el('path', { d: 'M' + (gx + 2) + ' ' + ny + ' l10 -5 l0 10 z', style: 'fill:var(--fig-rose)', class: raised && animate ? 'tc-flash' : '' });
     el('text', { x: 2, y: gy0 + gh + 14, style: 'font-size:14px;fill:var(--fig-rose)' }, 'max');
     var msg = '';
-    if (big) msg = '<strong>This tile is too big for on-chip memory.</strong> ';
-    if (j === T) msg += '<strong>Last tile: the same answer as standard attention.</strong> The teal curve lies on the dashed one.';
-    else if (j === 1) msg += '<strong>First tile:</strong> weights from this tile alone. The sum so far is small, so they sit above the dashed curve.';
-    else msg += 'The sum grew, so earlier weights shrink, and the teal curve closes in on the dashed one.';
+    msg = 'Tile ' + j + ' of ' + T + ', ' + B + ' keys per tile. ';
+    if (big) msg += 'This tile is too big for on-chip memory. ';
+    if (j === T) msg += 'Last tile: the same answer as standard attention. The running curve lies on the dashed one.';
+    else if (j === 1) msg += 'First tile: weights from this tile alone. The sum so far is small, so they sit above the dashed curve.';
+    else msg += 'The sum grew, so earlier weights shrink, and the running curve closes in on the dashed one.';
     if (raised) msg += ' Bigger maximum: the stored sum and output were scaled down together; that alone leaves the weights unchanged.';
-    read.innerHTML = msg;
+    J.setAttribute('aria-valuetext', 'tile ' + j + ' of ' + T);
+    read.textContent = msg;
     last = { j: j, s: sIdx };
   }
   function setMax() { J.max = String(tiles()); }
@@ -100,7 +102,7 @@
   document.getElementById('faNext').addEventListener('click', function () { if (+J.value < tiles()) { J.value = +J.value + 1; draw(true); } });
   for (var i = 0; i < sBtns.length; i++) sBtns[i].addEventListener('click', function () {
     sIdx = +this.getAttribute('data-s');
-    for (var k = 0; k < sBtns.length; k++) sBtns[k].classList.toggle('active', sBtns[k] === this);
+    for (var k = 0; k < sBtns.length; k++) { sBtns[k].classList.toggle('active', sBtns[k] === this); sBtns[k].setAttribute('aria-pressed', sBtns[k] === this ? 'true' : 'false'); }
     setMax(); J.value = "1"; draw(true);
   });
   /* walkthrough stages: medium tiles all landed, large tiles all landed, default medium first tile */
@@ -108,7 +110,7 @@
     var stages = [[1, 4], [2, 2], [1, 1]];
     var s = stages[Math.max(0, Math.min(stages.length - 1, ordinal | 0))];
     sIdx = s[0]; setMax(); J.value = String(s[1]);
-    for (var k = 0; k < sBtns.length; k++) sBtns[k].classList.toggle('active', +sBtns[k].getAttribute('data-s') === sIdx);
+    for (var k = 0; k < sBtns.length; k++) { var on = +sBtns[k].getAttribute('data-s') === sIdx; sBtns[k].classList.toggle('active', on); sBtns[k].setAttribute('aria-pressed', on ? 'true' : 'false'); }
     draw(false);
   };
   setMax(); J.value = "1"; draw(false);

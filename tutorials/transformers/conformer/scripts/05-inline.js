@@ -46,6 +46,9 @@
       }
       var specC = document.getElementById('locSpec'), attnC = document.getElementById('locAttn');
       var noteEl = document.getElementById('locConvNote');
+      var cssVars = getComputedStyle(document.documentElement);
+      var INK = cssVars.getPropertyValue('--fig-ink').trim() || '#2c3e50';
+      var PANEL = cssVars.getPropertyValue('--fig-panel').trim() || '#ffffff';
       function lerp(a, b, t) { return Math.round(a + (b - a) * t); }
       function heatColor(v) {
         var r = lerp(238, 41, v), g = lerp(242, 128, v), b = lerp(248, 185, v);
@@ -72,10 +75,10 @@
            line is the shared probe marker, clipped to the plot rect. */
         ctx.save();
         ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.clip();
-        ctx.strokeStyle = '#2c3e50'; ctx.lineWidth = Math.max(2, Math.round(2 * S));
+        ctx.strokeStyle = INK; ctx.lineWidth = Math.max(2, Math.round(2 * S));
         ctx.strokeRect(x0, 1, x1 - x0, H - 2);
         var triTop = Math.round(30 * S), triH = Math.round(40 * S), k;
-        ctx.strokeStyle = '#2c3e50'; ctx.lineWidth = Math.max(2, Math.round(3 * S));
+        ctx.strokeStyle = INK; ctx.lineWidth = Math.max(2, Math.round(3 * S));
         ctx.beginPath();
         var first = true;
         for (k = -3; k <= 3; k++) {
@@ -87,7 +90,7 @@
           else ctx.lineTo(px, py);
         }
         ctx.stroke();
-        ctx.fillStyle = '#2c3e50';
+        ctx.fillStyle = INK;
         for (k = -3; k <= 3; k++) {
           var tt2 = probe + k;
           if (tt2 < 0 || tt2 >= NF) continue;
@@ -96,28 +99,28 @@
           ctx.beginPath(); ctx.arc(px2, py2, Math.max(2, Math.round(2.5 * S)), 0, 2 * Math.PI); ctx.fill();
         }
         var mx = probe * cw + cw / 2;
-        ctx.strokeStyle = '#2c3e50'; ctx.lineWidth = Math.max(1, Math.round(1.5 * S));
+        ctx.strokeStyle = INK; ctx.lineWidth = Math.max(1, Math.round(1.5 * S));
         ctx.setLineDash([Math.round(5 * S), Math.round(4 * S)]);
         ctx.beginPath(); ctx.moveTo(mx, 0); ctx.lineTo(mx, H); ctx.stroke();
         ctx.setLineDash([]);
         ctx.restore();
         /* Probe tag drawn after the marks it annotates. */
-        ctx.fillStyle = '#2c3e50';
+        ctx.fillStyle = INK;
         ctx.font = FS + 'px sans-serif'; ctx.textAlign = 'center';
         var ptw = ctx.measureText('probe').width;
         /* the tag sits on top of the dashed probe line it names */
         var ptx = Math.min(W - ptw / 2 - 3, Math.max(ptw / 2 + 3, mx));
-        ctx.fillStyle = 'rgba(255,255,255,0.95)';
+        ctx.fillStyle = PANEL;
         ctx.fillRect(ptx - ptw / 2 - 2, Math.round(2 * S), ptw + 4, FS + Math.round(3 * S));
-        ctx.fillStyle = '#2c3e50';
+        ctx.fillStyle = INK;
         ctx.fillText('probe', ptx, Math.round(14 * S));
         /* name the triangle: it is the conv's weight per frame */
         var wl = 'weights', wlw = ctx.measureText(wl).width;
         var wlx = Math.min(W - wlw / 2 - 3, Math.max(wlw / 2 + 3, (x0 + x1) / 2));
         var wly = triTop + triH + Math.round(18 * S);
-        ctx.fillStyle = 'rgba(255,255,255,0.95)';
+        ctx.fillStyle = PANEL;
         ctx.fillRect(wlx - wlw / 2 - 2, wly - FS, wlw + 4, FS + Math.round(4 * S));
-        ctx.fillStyle = '#2c3e50';
+        ctx.fillStyle = INK;
         ctx.fillText(wl, wlx, wly);
       }
       function drawAttn(ws) {
@@ -145,20 +148,20 @@
         ctx.save();
         ctx.beginPath(); ctx.rect(padL, padT, W - padL - padR, plotH); ctx.clip();
         var mx = padL + probe * bw + bw / 2;
-        ctx.strokeStyle = '#2c3e50'; ctx.lineWidth = Math.max(1, Math.round(1.5 * S));
+        ctx.strokeStyle = INK; ctx.lineWidth = Math.max(1, Math.round(1.5 * S));
         ctx.setLineDash([Math.round(5 * S), Math.round(4 * S)]);
         ctx.beginPath(); ctx.moveTo(mx, padT); ctx.lineTo(mx, H - padB); ctx.stroke();
         ctx.setLineDash([]);
         ctx.restore();
-        ctx.strokeStyle = '#2c3e50'; ctx.lineWidth = Math.max(2, Math.round(2 * S));
+        ctx.strokeStyle = INK; ctx.lineWidth = Math.max(2, Math.round(2 * S));
         var ph = maxW > 0 ? (ws[probe] / maxW) * plotH : 0;
         ctx.strokeRect(padL + probe * bw + bw * 0.2 - 2, H - padB - ph - 2, bw * 0.6 + 4, ph + 4);
         /* Labels drawn after the marks they annotate. */
-        ctx.fillStyle = '#2c3e50'; ctx.font = FS + 'px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillStyle = INK; ctx.font = FS + 'px sans-serif'; ctx.textAlign = 'center';
         var step = small ? 8 : 4;
         for (j = 0; j < NF; j += step) ctx.fillText(j, padL + j * bw + bw / 2, H - Math.round(8 * S));
         /* Segment names under each run of bars, in the run's colour (runs too narrow for the name stay unlabeled). */
-        ctx.font = 'bold ' + FS + 'px sans-serif';
+        ctx.font = FS + 'px sans-serif';
         var runStart = 0;
         for (j = 1; j <= NF; j++) {
           if (j === NF || segOf(j) !== segOf(runStart)) {
@@ -177,7 +180,8 @@
         pEl.value = probe;
         var ws = weights(probe);
         drawSpec(); drawAttn(ws);
-        noteEl.innerHTML = 'The window covers the probe and its close neighbors, with the weight highest at the probe and falling off to each side.';
+        pEl.setAttribute('aria-valuetext', 'probe frame ' + probe);
+        noteEl.textContent = 'Probe frame ' + probe + ': the window covers the probe and its close neighbors, with the weight highest at the probe and falling off to each side.';
       }
       function stopPlay(hideMs) {
         playing = false;

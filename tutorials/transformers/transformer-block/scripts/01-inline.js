@@ -60,9 +60,9 @@
       }
       for (var d = 0; d < dots.length; d++) {
         dots[d].classList.toggle('active', d === cur);
-        dots[d].setAttribute('aria-current', d === cur ? 'true' : 'false');
+        if (d === cur) dots[d].setAttribute('aria-current', 'step'); else dots[d].removeAttribute('aria-current');
       }
-      outcomeEl.textContent = outcomes[cur];
+      outcomeEl.textContent = 'Step ' + (cur + 1) + ' of ' + groups.length + ': ' + outcomes[cur].charAt(0).toLowerCase() + outcomes[cur].slice(1);
       prev.disabled = cur === 0;
       next.disabled = cur === groups.length - 1;
       syncEq('tbPreLnEq', [cur], []);

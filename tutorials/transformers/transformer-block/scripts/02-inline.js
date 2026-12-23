@@ -22,9 +22,9 @@
     }
     /* static parts */
     el('text', { id: 'lnPostTitle', x: 100, y: 22, 'text-anchor': 'middle', style: 'font-weight:400' }, svg, 'Post-LN (original)');
-    el('text', { id: 'lnPreTitle', x: 300, y: 22, 'text-anchor': 'middle', style: 'font-weight:400' }, svg, 'Pre-LN (today)');
+    el('text', { id: 'lnPreTitle', x: 300, y: 22, 'text-anchor': 'middle', style: 'font-weight:400' }, svg, 'Pre-LN');
     var sep = el('line', { x1: 200, y1: 86, x2: 200, y2: 480, style: 'stroke:var(--fig-border);stroke-width:1.5px' }, svg);
-    el('text', { x: 8, y: 52, style: 'fill:var(--fig-rose)' }, svg, 'rose bar, size of the gradient reaching');
+    el('text', { x: 8, y: 52, style: 'fill:var(--fig-rose)' }, svg, 'top bar, size of the gradient reaching');
     var r2 = el('text', { x: 8, y: 76, style: 'fill:var(--fig-rose)' }, svg);
     el('tspan', { style: 'font-style:italic' }, r2, 'W');
     el('tspan', { dy: 5, style: 'font-size:17px' }, r2, '2');
@@ -41,7 +41,7 @@
     el('text', { x: G.x0[0] + G.bar - 22, y: G.lnY + 21, 'text-anchor': 'end', style: 'font-weight:400' }, svg, 'LN after each add');
     el('text', { x: G.x0[1] + G.bar / 2, y: G.lnY + 21, 'text-anchor': 'middle', style: 'font-weight:400' }, svg, 'final LayerNorm');
     var rows = el('g', { id: 'lnStreamRows' }, svg), ref = el('g', { id: 'lnInputRef' }, svg);
-    var bl = el('text', { x: 8, y: 506, style: 'fill:var(--fig-blue)' }, svg, 'blue bar, size (RMS) of the stream ');
+    var bl = el('text', { x: 8, y: 506, style: 'fill:var(--fig-blue)' }, svg, 'stacked bars, size (RMS) of the stream ');
     el('tspan', { style: 'font-style:italic' }, bl, 'x');
     var leg = [bl, el('text', { x: 8, y: 530 }, svg, 'leaving each block, block 1 lowest'),
       el('text', { x: 8, y: 554 }, svg, 'dashed line, the size of the input'),
@@ -78,7 +78,7 @@
       svg.setAttribute('viewBox', '0 0 400 ' + (base + 30 + 72 + 8).toFixed(0));
       lab.innerHTML = '<var>\\(N\\)</var> blocks';
       if (window.siteMath) siteMath.typeset(lab);
-      stat.textContent = 'Post-LN\'s top gradient is larger than Pre-LN\'s.';   /* sits right under the toy label */
+      stat.textContent = 'At ' + N + ' blocks, Post-LN\'s top gradient is about ' + r1 + ' times Pre-LN\'s in this toy.';
       range.setAttribute('aria-valuetext', N + ' blocks');
       btns.forEach(function (bt) {
         var on = +bt.getAttribute('data-n') === N;

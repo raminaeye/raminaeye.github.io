@@ -73,7 +73,7 @@
 <div class="demo" id="stepDemo">
 <h3 class="demo-title" id="walk-frame" style="margin-top: 0;">Each module adds to one frame and keeps its shape</h3>
 <div class="btn-row">
-<p>Step through one frame as each module adds to it. Prev and Next move one stage, Play runs the walk and becomes Stop to halt it, and Reset returns to the start.</p>
+<p>Step through one frame as each module adds to it. Prev and Next move one stage, Play runs the walk and becomes Stop to halt it, Reset returns to the start, and with reduced motion Play jumps straight to the last stage instead of animating.</p>
 <button class="mode-btn" id="stepPrev" type="button">Prev</button>
 <div aria-label="Steps" class="step-dots" id="stepDots" role="group"></div>
 <button class="mode-btn" id="stepNext" type="button">Next</button>
@@ -117,7 +117,7 @@
 </div>
 <h3 id="mhsa"><span class="secnum">2.1</span> Relative positions and weights track distance, not clock time</h3>
 <p>For <var class="term">Conformer</var> (M), each frame is a 256-dimensional vector and attention runs as multi-head self-attention (MHSA), taught on the <a href="transformers.html">Attention</a> page, with queries, keys and values mixed by softmax weights in <em>4 heads of 64 dimensions each</em>; Table 1 gives the small and large sizes.</p>
-<p>Unlike a vanilla transformer, which adds absolute position encodings (sine and cosine waves, see <a href="transformer-position-masking.html">Position and Masking</a>) to each input, <var class="term">Conformer</var> uses <var class="term">relative positions</var>, which can generalize better to longer sequences because the term depends on relative timing rather than absolute clock time. The learned distance term can raise or lower a score, so it encodes distance rather than simply rewarding closeness.</p>
+<p>Unlike a vanilla transformer, which adds absolute position encodings (sine and cosine waves, see <a href="transformer-position-masking.html">Position and Masking</a>) to each input, <var class="term">Conformer</var> uses <var class="term">relative positions</var>, which can generalize better to longer sequences because the term depends on relative timing rather than absolute clock time, inside the clipped offset range the listing below sets; farther offsets all share the one edge vector and stop being told apart. The learned distance term can raise or lower a score, so it encodes distance rather than simply rewarding closeness.</p>
 <p>So no absolute position vector is added to the inputs, and the score gains a learned term for the distance between two frames. The relative encoding of <var class="term">Transformer-XL</var>, a long-context language model, builds each offset's vector from sine and cosine waves of the distance.</p>
 <p>This is a simplified teaching version. The paper uses <var class="term">Transformer-XL</var> <var class="term">relative positions</var> with learned content and position biases. This card keeps only content match plus a learned offset term so the distance idea is visible, and it leaves the position term unscaled while the content term is divided by the square root of the head size, so the balance between them shifts with head size. Do not copy it as the paper score.</p>
 <div class="eq-card" id="cfScoreEq">
@@ -126,7 +126,7 @@
 <div class="eq-drop" data-equation="line2" id="cfScoreEq-line2-drop"><button aria-expanded="false" class="eq-drop-head" type="button">Distance term</button><div class="eq-line eq-active" data-eqline="1" data-equation="line2"><span class="eq-ln">2</span>\(\displaystyle \htmlClass{eqt}{\htmlData{k=cfScoreEq-bonus-1}{+ \htmlStyle{color:var(--fig-blue)}{q_{i}} \cdot \htmlStyle{color:var(--fig-amber)}{r_{i-j}}}}\)</div><div class="eq-drop-body"><div class="eq-why-part eq-active" data-eqline="1" data-part="intuition">Distance adds its own learned term, which can raise or lower the score.</div><div class="eq-why-part eq-active" data-eqline="1" data-part="mathematics">This line says plus <var>\(\htmlStyle{color:var(--fig-blue)}{q_{i}}\)</var> dot <var>\(\htmlStyle{color:var(--fig-amber)}{r_{i-j}}\)</var>. <var>\(\htmlStyle{color:var(--fig-blue)}{q_{i}}\)</var> is the same query vector of frame <var>\(\htmlStyle{color:var(--fig-blue)}{i}\)</var> as the first line, and <var>\(\htmlStyle{color:var(--fig-amber)}{r_{i-j}}\)</var> is the learned vector for the offset <var>\(\htmlStyle{color:var(--fig-blue)}{i}\)</var> minus <var>\(\htmlStyle{color:var(--fig-blue)}{j}\)</var>, the signed distance between the two frames. The dot scores the query against that offset vector, so pairs sharing an offset share the term, wherever in the utterance they sit, within the clipped offset range the listing sets. Together the two lines say one thing: each pair's score is its content match plus its distance term.</div><div class="eq-why-part eq-active" data-eqline="1" data-part="example">The k and ae frames of cat sit one apart, so their pair gets the one-apart term, whatever sign learning gave it.</div></div></div>
 </div>
 <p>The score in PyTorch, for a batch of <var>\(B\)</var> utterances of <var>\(T\)</var> frames: <code>content</code> is the first eq line, <code>position</code> the second, and <code>rel</code> is the learned table of offset vectors in this teaching form, where the paper form builds offset vectors from sine and cosine waves and projects them, clipped at a fixed range <var>\(R\)</var>: raising R keeps far-apart frames distinct, while lowering R clips more offsets onto the two edge vectors.</p>
-<pre class="cs" data-cs="2-6,7-12,13-18"><code class="language-python">import torch, torch.nn as nn
+<pre class="cs" data-cs="2-6,7-11,12-17"><code class="language-python">import torch, torch.nn as nn
 BATCH, N_HEADS, SEQ_LEN, HEAD_DIM, CLIP_RANGE = 2, 4, 32, 64, 16
 B, H, T, dk = BATCH, N_HEADS, SEQ_LEN, HEAD_DIM
 R = CLIP_RANGE  # clip offsets
@@ -135,9 +135,8 @@ q, k, v = qkv
 rel = nn.Embedding(2*R + 1, dk)
 pos = torch.arange(T)
 d = pos[:, None] - pos[None, :]
-off = d.clamp(-R, R)
-# (T, T, dk), a vector per offset
-r = rel(off + R)
+off = d.clamp(-R, R)  # (T, T) clamped offsets
+r = rel(off + R)  # (T, T, dk), a vector per offset
 content = q @ k.transpose(-2, -1)
 qe = q.unsqueeze(-2)
 position = (qe * r).sum(-1)
@@ -149,7 +148,7 @@ out = score.softmax(-1) @ v</code></pre>
 <li><span class="cs-n">2</span>The signed distance <code>d</code> from frame <var>\(j\)</var> to frame <var>\(i\)</var>, clipped to <var>\(\pm R\)</var>, picks one learned vector from the relative-position table. That pair table holds a vector for every frame pair, so this teaching form spends memory growing with the square of the length times the head size.</li>
 <li><span class="cs-n">3</span>Score is content match plus position term, then softmax and the weighted sum of values.</li>
 </ol></div></div>
-<p>Move Query frame to choose the listening frame. Relative and Absolute switch the position rule; Play shifts the utterance and becomes Stop to halt it; Reset returns to the start.</p>
+<p>Move Query frame to choose the listening frame. Relative and Absolute switch the position rule; Play shifts the utterance and becomes Stop to halt it; Reset returns to the start; with reduced motion Play jumps straight to the shifted absolute view instead of animating.</p>
 <div class="demo" id="attnDemo">
 <div class="frame-strip static" id="attnStrip"></div>
 <div class="demo-controls">
@@ -174,7 +173,7 @@ out = score.softmax(-1) @ v</code></pre>
 <h3 id="conv-module"><span class="secnum">2.2</span> The convolution module sharpens nearby frames with a local filter</h3>
 <p>The <var class="term">convolution module</var> is a <var class="term">depthwise separable convolution</var> (see <a href="efficient-cnns.html#depthwise-separable">Depthwise Separable Convolutions: MobileNet and MobileNetV2</a>) that models local structure explicitly. Convolution itself, a small filter slid along the signal, is taught in <a href="cnn.html">Convolutions and Receptive Fields</a>; the depthwise separable form comes from MobileNet.</p>
 <figure class="figure mtd-fig" id="fig-8"><!-- @include figures/04-fig-4.svg --><figcaption class="caption"><span class="fignum">Figure 8.</span> The convolution module, top to bottom; the output keeps the input's shape.</figcaption><div class="fig-drop" id="fig-8-drop"><button aria-expanded="false" class="fig-drop-head" type="button">Notes</button><div class="fig-drop-body"><p>
-<a class="xref" href="#fig-8">Figure 8</a> lays the convolution module out top to bottom, so each step's job is visible in order. LayerNorm steadies the frame, a pointwise conv widens it, GLU, gated linear unit, a gate that multiplies one half by a sigmoid, a squashing curve that turns numbers into gates between 0 and 1, of the other half, halves it back, a depthwise conv mixes it over time, and a second pointwise conv returns it to the model width. A wider depthwise kernel lets the ae frame see more of its neighbors in cat, and a kernel of one sees none of them.</p></div></div></figure>
+<a class="xref" href="#fig-8">Figure 8</a> lays the convolution module out top to bottom, so each step's job is visible in order. LayerNorm steadies the frame, a pointwise conv widens it, GLU, gated linear unit, a gate that multiplies one half by a sigmoid, a squashing curve that turns numbers into gates between 0 and 1, of the other half, halves it back, a depthwise conv mixes it over time, BatchNorm and Swish steady and bend it with dropout inside, and a second pointwise conv returns it to the model width. A wider depthwise kernel lets the ae frame see more of its neighbors in cat, and a kernel of one sees none of them.</p></div></div></figure>
 <p>Take the edge from "k" to "ae" in "cat" (<a class="xref" href="#subDemo">Figure 3</a>): each frequency band changes over a few neighboring frames, so each channel needs its own filter over time. The three lines build that filter.</p>
 <div class="eq-card" id="cfConvEq">
 <div class="eq-what">This card keeps three of the Figure 8 steps, the widening mix, the gate, and the time filter. The gate halves a doubled width, and same padding keeps the length unchanged. It omits the LayerNorm, BatchNorm, Swish, dropout, and closing pointwise steps. In the gate line a and b are the two halves of the widened vector, and the depthwise tap m runs over the neighboring frames inside the kernel window. Convolution sharpens local edges in the frame.</div>
@@ -189,7 +188,7 @@ out = score.softmax(-1) @ v</code></pre>
 <p>After <var class="term">BatchNorm</var> and <var class="term">Swish</var>, a second <var class="term">pointwise convolution</var> (the last boxes of <a class="xref" href="#fig-8">Figure 8</a>) with dropout, randomly zeroing values in training so the block cannot lean on single values, maps the model dimension back to itself, and a <var class="term">residual</var> joins the module's start to its output.</p>
 <p>After the <var class="term">convolution module</var>, a second half-strength <var class="term">feed-forward</var> with its <var class="term">residual</var> completes the <var class="term">macaron</var>. Same shape in, same shape out, so blocks stack.</p>
 <p>The two modules split the work over time.</p>
-<p>Move Probe frame to choose the frame both panels inspect. Play sweeps the probe and becomes Stop to halt it; Reset returns to the start.</p>
+<p>Move Probe frame to choose the frame both panels inspect. Play sweeps the probe and becomes Stop to halt it; Reset returns to the start; with reduced motion Play jumps straight to probe frame 23 instead of animating.</p>
 <div class="demo" id="locDemo">
 <h3 class="demo-title" id="local-global" style="margin-top: 0;">Convolution sees nearby frames while attention reaches far ones</h3>
 <div class="demo-controls">

@@ -48,9 +48,13 @@
     el('text', { x: ix + iw / 2, y: iy + ih + 14, 'text-anchor': 'middle', style: 'font-size:14px;fill:var(--fig-muted)' }, 'length, log scale');
     el('text', { x: ix - 4, y: iy + 10, 'text-anchor': 'end', style: 'font-size:14px;fill:var(--fig-muted)' }, 'FLOPs,');
     el('text', { x: ix - 4, y: iy + 48, 'text-anchor': 'end', style: 'font-size:14px;fill:var(--fig-muted)' }, 'log scale');
+    el('rect', { x: ix + 1, y: iy + ih - 15, width: 26, height: 14, style: 'fill:var(--fig-panel);stroke:none' });
+    el('rect', { x: ix + iw - 31, y: iy + ih - 15, width: 30, height: 14, style: 'fill:var(--fig-panel);stroke:none' });
+    el('text', { x: ix + 2, y: iy + ih - 4, style: 'font-size:11px;font-weight:400;fill:var(--fig-muted)' }, '256');
+    el('text', { x: ix + iw - 2, y: iy + ih - 4, 'text-anchor': 'end', style: 'font-size:11px;font-weight:400;fill:var(--fig-muted)' }, '8192');
     var r = n / (4 * d), msg;
     if (r < 0.93) msg = 'The feed-forward network costs more at this length. The square is still smaller than the strip.';
-    else if (r <= 1.07) msg = 'The two are equal. The square has reached the dashed outline: the two costs match here.';
+    else if (r <= 1.07) msg = 'The two costs are about equal here, where the square reaches the dashed outline.';
     else msg = 'Attention costs more. The square has passed the dashed outline and grows faster than the strip with every extra token.';
     slider.setAttribute('aria-valuetext', 'length ' + Math.round(n) + ' tokens');
     read.textContent = msg + ' Current length ' + Math.round(n) + ' tokens, current width ' + d + '.';

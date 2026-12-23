@@ -935,3 +935,7 @@ Battlefield and opera morph transitions must stay clear, with music and animatio
 Hapu face, anatomy, and limbs stay correct and consistent. Scale is measured, faces are anchored to the reference photos, and neither drifts between scenes.
 Sample craft lessons apply. Clean shapes, stable room geography, quiet dynamic Foley, silence carrying beats, and a waveform check so effects are audible against music without drowning it.
 Process stays careful. One picture per scene in the storyboard first, with a music and sound map written per scene before any generation.
+
+### Music tracks per scene, collect only
+
+Skill feedback for Gemini, collect only. Generate maybe 20 tracks, separate songs per world and per scene, then combine, level, and stitch them into the final soundtrack. One song never carries the whole video. Each world and scene gets its own track so the music changes with the place and the beat instead of one bed running under everything.

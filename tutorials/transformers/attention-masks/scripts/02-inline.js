@@ -140,7 +140,7 @@
       var r = document.createElementNS(NS, "rect");
       r.setAttribute("x", chipX(i)); r.setAttribute("y", KY);
       r.setAttribute("width", CHW); r.setAttribute("height", CHH); r.setAttribute("rx", 6);
-      r.style.fill = "#ffffff"; r.style.stroke = "#bdc3c7";
+      r.style.fill = "var(--fig-panel)"; r.style.stroke = "var(--fig-border)";
       var tx = document.createElementNS(NS, "text");
       tx.setAttribute("x", chipCx(i)); tx.setAttribute("y", KY + 20);
       tx.setAttribute("text-anchor", "middle");
@@ -161,7 +161,7 @@
         for (var q = 0; q < TOK.length; q++) {
           qChips[q].setAttribute("class", "qchip");
           kChipGs[q].setAttribute("class", "kchip");
-          kChipGs[q].childNodes[0].style.fill = "#ffffff";
+          kChipGs[q].childNodes[0].style.fill = "var(--fig-panel)";
         }
         return;
       }
@@ -176,7 +176,7 @@
           p.style.display = "";
           p.setAttribute("d", "M " + qx + "," + y0 + " C " + qx + "," + mid +
             " " + kx + "," + mid + " " + kx + "," + y1);
-          p.style.stroke = "#8e44ad";
+          p.style.stroke = "var(--fig-violet)";
           p.style.strokeWidth = (0.5 + v * 9).toFixed(1) + "px";
           p.style.strokeOpacity = (0.06 + v * 0.94).toFixed(2);
         }

@@ -2,7 +2,7 @@
 
 ## View Architecture and URL Sync
 
-1. **Segmented `GALLERY | LIST` control:** Render an accessible two-button segmented control (`role="group"`, `aria-label="Catalog view mode"`) using `aria-pressed="true" | "false"` on `GALLERY` and `LIST`.
+1. **Segmented `GALLERY | LIST` control (say `Gallery`, never `3D`):** Render an accessible two-button segmented control (`role="group"`, `aria-label="Catalog view mode"`) using `aria-pressed="true" | "false"` on `GALLERY` and `LIST`. In all visible labels, eyebrows, buttons, and links, say **`Gallery`** (never `"3D"` or `"3D Gallery"`).
 2. **URL state sync (`?view=gallery|list`):**
    - Read `?view=` on load (`list` or `gallery`; default deterministically when absent).
    - Update `?view=` via `history.replaceState` on toggle so deep links, browser back/forward, and hard reloads preserve the chosen mode.

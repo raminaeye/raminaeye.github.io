@@ -100,7 +100,7 @@
     var qLine = el('line', { x1: CX, y1: CY, x2: CX, y2: CY, 'marker-end': 'url(#xaQ)',
       style: 'stroke:var(--fig-violet);stroke-width:3.5px;stroke-linecap:round' });
     gQ.appendChild(qLine);
-    /* white direction stub inside the handle, for lengths too short for the purple arrow */
+    /* white direction stub inside the handle, for lengths too short for the violet arrow */
     var stub = el('line', { x1: CX, y1: CY, x2: CX, y2: CY, 'marker-end': 'url(#xaW)',
       style: 'stroke:var(--fig-panel);stroke-width:2.5px;stroke-linecap:round;pointer-events:none;display:none' });
     svg.appendChild(stub);

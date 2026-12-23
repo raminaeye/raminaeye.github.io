@@ -22,7 +22,9 @@
       if (text != null) e.textContent = text;
       return e;
     }
-    function add(name, attrs, text, cls) { return svg.appendChild(el(name, attrs, text, cls)); }
+    svg.appendChild(el('rect', { x: 1, y: 1, width: 638, height: 659, rx: 16, style: 'fill:var(--fig-bg);stroke:var(--fig-border);stroke-width:1.2px' }));
+    var rootG = el('g', { transform: 'translate(-2,0) scale(1.7778)' }); svg.appendChild(rootG);
+    function add(name, attrs, text, cls) { return rootG.appendChild(el(name, attrs, text, cls)); }
     // legend: row 1 own expert / other type / alpha 0 outline, row 2 type size tick; then the y-axis title (the card's f)
     add('rect', { x: 4, y: 5, width: 14, height: 14, rx: 2 }, null, 'b-own');
     add('text', { x: 22, y: 17 }, 'own expert', 'mo-sm');
@@ -33,9 +35,9 @@
     add('line', { x1: 4, y1: 32, x2: 18, y2: 32 }, null, 'mo-gtick');
     add('text', { x: 22, y: 38 }, 'type size', 'mo-sm');
     var yt = el('text', { x: 4, y: 60 }, null, 'mo-sm mo-s');
-    yt.appendChild(el('tspan', { 'font-style': 'italic', 'font-weight': '700' }, 'f', 'c-f'));
+    yt.appendChild(el('tspan', { 'font-style': 'italic', 'font-weight': '400' }, 'f', 'c-f'));
     yt.appendChild(document.createTextNode(', share of tokens'));
-    svg.appendChild(yt);
+    rootG.appendChild(yt);
     function marker(cx, cy, n) {
       add('circle', { cx: cx, cy: cy, r: 11 }, null, 'mo-mkc');
       add('text', { x: cx, y: cy + 5.5, 'text-anchor': 'middle' }, n, 'mo-mkt');
@@ -61,8 +63,8 @@
       add('line', { x1: x, y1: tickY[i], x2: x + BW, y2: tickY[i] }, null, 'mo-gtick');
       var t = el('text', { x: x + BW / 2, y: YB + 20, 'text-anchor': 'middle' }, null, 'mo-sm c-e');
       t.appendChild(document.createTextNode('E'));
-      t.appendChild(el('tspan', { 'baseline-shift': 'sub', 'font-size': '16.5' }, String(i + 1)));
-      svg.appendChild(t);
+      t.appendChild(el('tspan', { 'baseline-shift': 'sub', 'font-size': '9.5' }, String(i + 1)));
+      rootG.appendChild(t);
     }
     // busiest-bar labels go last, over every outline, with a halo in the card colour so no dash crosses a glyph
     for (var i2 = 0; i2 < NE; i2++) {

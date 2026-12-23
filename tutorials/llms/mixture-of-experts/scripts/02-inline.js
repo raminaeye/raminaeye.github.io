@@ -49,7 +49,7 @@
     }
     function sub(textEl, base, s) {
       textEl.appendChild(document.createTextNode(base));
-      var ts = el('tspan', { 'baseline-shift': 'sub', 'font-size': '16.5' }, s);
+      var ts = el('tspan', { 'baseline-shift': 'sub', 'font-size': '9.5' }, s);
       textEl.appendChild(ts);
       return textEl;
     }
@@ -71,18 +71,19 @@
 
     function draw(fadeK) {
       while (svg.firstChild) svg.removeChild(svg.firstChild);
-      var g = el('g', {});
+      svg.appendChild(el('rect', { x: 1, y: 1, width: 638, height: 762, rx: 16, style: 'fill:var(--fig-bg);stroke:var(--fig-border);stroke-width:1.2px' }));
+      var g = el('g', { transform: 'scale(1.7778)' });
       svg.appendChild(g);
       var defs = el('defs', {});
-      defs.appendChild(markerEl('f-moeroute-arr', 6, 7, '#7f8c8d'));
-      defs.appendChild(markerEl('f-moeroute-arr-dim', 6, 7, '#d5dbdb'));
-      defs.appendChild(markerEl('f-moeroute-arr-gate', 8, 9, '#ca6f1e', 0));
+      defs.appendChild(markerEl('f-moeroute-arr', 5.6, 6.2, 'var(--fig-muted)'));
+      defs.appendChild(markerEl('f-moeroute-arr-dim', 5.6, 6.2, 'var(--fig-grid)'));
+      defs.appendChild(markerEl('f-moeroute-arr-gate', 6.5, 7.5, 'var(--fig-amber)', 0));
       g.appendChild(defs);
       var fade = function (node) { if (!reduce) node.setAttribute('class', (node.getAttribute('class') || '') + ' mo-in'); return node; };
       // tokens
       if (step < 4) {
         var gt = el('g', {}); chip(gt, 150, 6, 60, 'cat'); g.appendChild(step === 0 ? fade(gt) : gt);
-        arrowEl(g, 180, 36, 180, 62, 1.8, 'mo-ar', 'f-moeroute-arr', 1.2);
+        arrowEl(g, 180, 36, 180, 62, 1.0, 'mo-ar', 'f-moeroute-arr', 1.2);
       } else {
         var gt4 = el('g', {});
         for (var i = 0; i < 4; i++) chip(gt4, 24 + i * 84, 6, 60, TOK[i]);
@@ -115,7 +116,7 @@
       // rest state: faint route from the router to each lit expert, behind the boxes
       if (step === 4) {
         ROUTED[k].forEach(function (lst, e) {
-          if (lst.length) arrowEl(g, 180 + (BOX[e][0] === 4 ? -20 : 20), 214, BOX[e][0] + 86, BOX[e][1], 1.4, 'mo-dimar', 'f-moeroute-arr-dim', 1.2);
+          if (lst.length) arrowEl(g, 180 + (BOX[e][0] === 4 ? -20 : 20), 214, BOX[e][0] + 86, BOX[e][1], 0.85, 'mo-dimar', 'f-moeroute-arr-dim', 1.2);
         });
       }
       // experts
@@ -133,7 +134,7 @@
       if (step === 3) {
         GATE[k].forEach(function (pr) {
           var e = pr[0], gv = parseFloat(pr[1]), tx = BOX[e][0] + 86, ga = el('g', {});
-          arrowEl(ga, 180 + (e === 0 ? -20 : 20), 214, tx, 246, 2 + 12 * gv, 'mo-gar', 'f-moeroute-arr-gate', 8);
+          arrowEl(ga, 180 + (e === 0 ? -20 : 20), 214, tx, 246, 1.1 + 6.5 * gv, 'mo-gar', 'f-moeroute-arr-gate', 8);
           g.appendChild((fadeK && e === 1) || !fadeK ? fade(ga) : ga);
         });
       }

@@ -4,7 +4,7 @@
     var outcomes = [
       "The token now carries what attention found in the other tokens.",
       "The token now carries what the FFN computed from it alone.",
-      "The output is back at a standard scale."
+      "After the last block, the stack final LayerNorm puts the output back at a standard scale."
     ];
     var groups = [document.getElementById('fig1Attn'),
       document.getElementById('fig1Ffn'),
@@ -73,7 +73,7 @@
     prev.addEventListener('click', function () { if (cur > 0) { cur--; render(); } });
     next.addEventListener('click', function () { if (cur < groups.length - 1) { cur++; render(); } });
     /* Walkthrough try units: ordinal 0 is the attention step, 1 the FFN step
-       the narration returns to with Prev, 2 the final LayerNorm. */
+       the narration returns to with Prev, 2 the stack final LayerNorm after the last block. */
     root.wtStep = function (ordinal) {
       cur = Math.max(0, Math.min(groups.length - 1, ordinal | 0)); render();
     };

@@ -16,39 +16,39 @@
     }
     function marker(x, y, d) {
       var g = el('g', {}, svg);
-      el('circle', { cx: x, cy: y, r: 12, style: 'fill:#2c3e50' }, g);
-      el('text', { x: x, y: y + 6, 'text-anchor': 'middle', style: 'fill:#ffffff;font-weight:700' }, g, d);
+      el('circle', { cx: x, cy: y, r: 12, style: 'fill:var(--fig-ink)' }, g);
+      el('text', { x: x, y: y + 6, 'text-anchor': 'middle', style: 'fill:var(--fig-bg);font-weight:400' }, g, d);
       return g;
     }
     /* static parts */
-    el('text', { id: 'lnPostTitle', x: 100, y: 22, 'text-anchor': 'middle', style: 'font-weight:700' }, svg, 'Post-LN (original)');
-    el('text', { id: 'lnPreTitle', x: 300, y: 22, 'text-anchor': 'middle', style: 'font-weight:700' }, svg, 'Pre-LN (today)');
-    var sep = el('line', { x1: 200, y1: 86, x2: 200, y2: 480, style: 'stroke:#d5d8dc;stroke-width:1.5px' }, svg);
-    el('text', { x: 8, y: 52, style: 'fill:#c0392b' }, svg, 'red bar, size of the gradient reaching');
-    var r2 = el('text', { x: 8, y: 76, style: 'fill:#c0392b' }, svg);
+    el('text', { id: 'lnPostTitle', x: 100, y: 22, 'text-anchor': 'middle', style: 'font-weight:400' }, svg, 'Post-LN (original)');
+    el('text', { id: 'lnPreTitle', x: 300, y: 22, 'text-anchor': 'middle', style: 'font-weight:400' }, svg, 'Pre-LN (today)');
+    var sep = el('line', { x1: 200, y1: 86, x2: 200, y2: 480, style: 'stroke:var(--fig-border);stroke-width:1.5px' }, svg);
+    el('text', { x: 8, y: 52, style: 'fill:var(--fig-rose)' }, svg, 'rose bar, size of the gradient reaching');
+    var r2 = el('text', { x: 8, y: 76, style: 'fill:var(--fig-rose)' }, svg);
     el('tspan', { style: 'font-style:italic' }, r2, 'W');
     el('tspan', { dy: 5, style: 'font-size:17px' }, r2, '2');
     el('tspan', { dy: -5 }, r2, ' in the top block\u2019s FFN');
     var red = [];
     for (var c = 0; c < 2; c++) {
-      el('rect', { x: G.x0[c], y: G.redY, width: G.bar, height: G.redH, rx: 4, style: 'fill:#eef1f4' }, svg);
-      red.push(el('rect', { id: c === 0 ? 'lnPostGradientBar' : 'lnPreGradientBar', x: G.x0[c], y: G.redY, width: 0, height: G.redH, rx: 4, style: 'fill:#c0392b' }, svg));
+      el('rect', { x: G.x0[c], y: G.redY, width: G.bar, height: G.redH, rx: 4, style: 'fill:var(--fig-panel)' }, svg);
+      red.push(el('rect', { id: c === 0 ? 'lnPostGradientBar' : 'lnPreGradientBar', x: G.x0[c], y: G.redY, width: 0, height: G.redH, rx: 4, style: 'fill:var(--fig-rose)' }, svg));
     }
     /* Pre-LN: one final LayerNorm above the top block, so the gradient passes it before reaching block N.
-       Post-LN: no top box; a purple tick on every row is the LN after each add. */
-    el('rect', { id: 'lnPreFinalNorm', x: G.x0[1], y: G.lnY, width: G.bar, height: G.lnH, rx: 6, style: 'fill:#f4ecf7;stroke:#7d3c98;stroke-width:1.2px' }, svg);
-    el('rect', { x: G.x0[0] + G.bar - 18, y: G.lnY + 9, width: 5, height: 14, rx: 1, style: 'fill:#7d3c98' }, svg);
+       Post-LN: no top box; a violet tick on every row is the LN after each add. */
+    el('rect', { id: 'lnPreFinalNorm', x: G.x0[1], y: G.lnY, width: G.bar, height: G.lnH, rx: 6, style: 'fill:var(--fig-violet-fill);stroke:var(--fig-violet);stroke-width:1.2px' }, svg);
+    el('rect', { x: G.x0[0] + G.bar - 18, y: G.lnY + 9, width: 5, height: 14, rx: 1, style: 'fill:var(--fig-violet)' }, svg);
     el('text', { x: G.x0[0] + G.bar - 22, y: G.lnY + 21, 'text-anchor': 'end', style: 'font-weight:400' }, svg, 'LN after each add');
     el('text', { x: G.x0[1] + G.bar / 2, y: G.lnY + 21, 'text-anchor': 'middle', style: 'font-weight:400' }, svg, 'final LayerNorm');
     var rows = el('g', { id: 'lnStreamRows' }, svg), ref = el('g', { id: 'lnInputRef' }, svg);
-    var bl = el('text', { x: 8, y: 506, style: 'fill:#1f618d' }, svg, 'blue bar, size (RMS) of the stream ');
+    var bl = el('text', { x: 8, y: 506, style: 'fill:var(--fig-blue)' }, svg, 'blue bar, size (RMS) of the stream ');
     el('tspan', { style: 'font-style:italic' }, bl, 'x');
     var leg = [bl, el('text', { x: 8, y: 530 }, svg, 'leaving each block, block 1 lowest'),
       el('text', { x: 8, y: 554 }, svg, 'dashed line, the size of the input'),
-      el('text', { x: 8, y: 578, style: 'fill:#5d6d7e;font-weight:400' }, svg, 'Toy stacks at the start of training')];
+      el('text', { x: 8, y: 578, style: 'fill:var(--fig-muted);font-weight:400' }, svg, 'Toy stacks at the start of training')];
     var mk1 = marker(217, 0, '1');           /* beside the Pre-LN blue stream bars, at the top row (moved in draw) */
-    marker(217, G.redY + G.redH / 2, '2');   /* the Pre-LN red bar */
-    marker(17, G.redY + G.redH / 2, '3');    /* the Post-LN red bar */
+    marker(217, G.redY + G.redH / 2, '2');   /* the Pre-LN rose bar */
+    marker(17, G.redY + G.redH / 2, '3');    /* the Post-LN rose bar */
     function draw() {
       var N = +range.value, k = N - LN.NMIN;
       var post = LN.POST[k], pre = LN.PRE[k], ratio = post / pre;
@@ -60,17 +60,17 @@
       for (var i = 0; i < N; i++) {          /* i = 0 is block N, drawn at the top */
         var y = G.top + i * p, b = N - i;      /* block number */
         for (var c = 0; c < 2; c++) {
-          el('rect', { x: G.x0[c], y: y.toFixed(1), width: G.bar, height: (p - 2).toFixed(1), rx: 3, style: 'fill:#f4f6f7;stroke:#d5d8dc;stroke-width:1px' }, rows);
+          el('rect', { x: G.x0[c], y: y.toFixed(1), width: G.bar, height: (p - 2).toFixed(1), rx: 3, style: 'fill:var(--fig-panel);stroke:var(--fig-border);stroke-width:1px' }, rows);
           var s = c === 0 ? 1 : LN.STREAM[b];
-          el('rect', { x: G.x0[c], y: (y + (p - 2 - bh) / 2).toFixed(1), width: (G.bar * s / SMAX).toFixed(1), height: bh.toFixed(1), rx: 2, style: 'fill:#1f618d' }, rows);
+          el('rect', { x: G.x0[c], y: (y + (p - 2 - bh) / 2).toFixed(1), width: (G.bar * s / SMAX).toFixed(1), height: bh.toFixed(1), rx: 2, style: 'fill:var(--fig-blue)' }, rows);
         }
-        el('rect', { x: G.x0[0] + G.bar - 5, y: (y + (p - 2 - bh) / 2).toFixed(1), width: 3, height: bh.toFixed(1), style: 'fill:#7d3c98' }, rows);   /* Post-LN: LN after the add */
+        el('rect', { x: G.x0[0] + G.bar - 5, y: (y + (p - 2 - bh) / 2).toFixed(1), width: 3, height: bh.toFixed(1), style: 'fill:var(--fig-violet)' }, rows);   /* Post-LN: LN after the add */
       }
       mk1.setAttribute('transform', 'translate(0,' + (G.top + (p - 2) / 2).toFixed(1) + ')');
       var base = G.top + N * p;   /* the SVG ends just below the stack and its legend */
       for (var c2 = 0; c2 < 2; c2++) {
         var xr = (G.x0[c2] + X1).toFixed(1);
-        el('line', { x1: xr, y1: G.top - 4, x2: xr, y2: (base + 2).toFixed(1), style: 'stroke:#2c3e50;stroke-width:2px;stroke-dasharray:4 3' }, ref);
+        el('line', { x1: xr, y1: G.top - 4, x2: xr, y2: (base + 2).toFixed(1), style: 'stroke:var(--fig-ink);stroke-width:2px;stroke-dasharray:4 3' }, ref);
       }
       var r1 = (Math.floor(ratio * 10 + 0.5) / 10).toFixed(1);
       sep.setAttribute('y2', base.toFixed(1));   /* starts at y 86, the top of the red bars, below the red legend it would otherwise cross */

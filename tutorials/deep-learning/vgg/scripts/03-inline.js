@@ -12,9 +12,9 @@
     E: [[3, 3], [3, 3], [3, 3, 3, 3], [3, 3, 3, 3], [3, 3, 3, 3]] };
   var NAME = { A: 'VGG-11 (A)', B: 'VGG-13 (B)', C: 'Configuration C', D: 'VGG-16 (D)', E: 'VGG-19 (E)' };
   var WID = [64, 128, 256, 512, 512], SIDE = [224, 112, 56, 28, 14];
-  var SCOL = ['#1f618d', '#117a65', '#7d3c98', '#b35806', '#9a6a00'], FCOL = '#e59866';
+  var SCOL = ['var(--fig-blue)', 'var(--fig-teal)', 'var(--fig-violet)', 'var(--fig-amber)', 'var(--fig-rose)'], FCOL = 'var(--fig-amber)';
   var FC = [[25088, 4096], [4096, 4096], [4096, 1000]];
-  var ROWS = [{ base: 100, h: 74 }, { base: 204, h: 74 }, { base: 308, h: 74 }];
+  var ROWS = [{ base: 124, h: 64 }, { base: 252, h: 64 }, { base: 380, h: 64 }];
   var gB = root.querySelector('.vc-bars'), gL = root.querySelector('.vc-labels'), rd = root.querySelector('.vc-read');
   var bars = {};
   function layers(c) {
@@ -35,13 +35,13 @@
   var MAX = [0, 0, 0]; ALL.forEach(function (l) { MAX[0] = Math.max(MAX[0], l.v[0]); MAX[2] = Math.max(MAX[2], l.v[2]); });
   MAX[1] = 4096 * 4096;
   function draw(c) {
-    var L = layers(c), x = 10, seen = {}, prevS = 0, W = 13, G = 3, SG = 9;
-    var n = L.length, groups = 6, avail = 382 - 10 - (groups - 1) * SG;
-    W = Math.min(16, (avail - (n - groups) * G) / n);
+    var L = layers(c), x = 36, seen = {}, prevS = 0, W = 13, G = 4, SG = 14, spans = {};
+    var n = L.length, groups = 6, avail = 604 - 36 - (groups - 1) * SG;
+    W = Math.min(22, (avail - (n - groups) * G) / n);
     while (gL.firstChild) gL.removeChild(gL.firstChild);
     L.forEach(function (l, i) {
       if (i && l.s !== prevS) x += SG - G; prevS = l.s;
-      seen[l.key] = 1;
+      seen[l.key] = 1; if (!spans[l.s]) spans[l.s] = [x, x]; spans[l.s][1] = x + W;
       var b = bars[l.key];
       if (!b) { b = bars[l.key] = ROWS.map(function (r) { return el('rect', { x: x, width: W, y: r.base, height: 0, 'class': 'vc-bar', style: 'fill:' + l.col }, gB); }); }
       ROWS.forEach(function (r, k) {
@@ -50,14 +50,17 @@
         b[k].setAttribute('x', x.toFixed(1)); b[k].setAttribute('width', W.toFixed(1));
         b[k].setAttribute('y', (r.base - h).toFixed(1)); b[k].setAttribute('height', h.toFixed(1));
         if (broken) {
-          el('path', { d: 'M' + (x - 2) + ' ' + (r.base - h + 10) + 'l' + (W + 4) + ' -5M' + (x - 2) + ' ' + (r.base - h + 15) + 'l' + (W + 4) + ' -5', style: 'stroke:#fff;stroke-width:2.5px' }, gL);
-          el('text', { x: x - 4, y: r.base - h + 12, 'text-anchor': 'end', 'class': 'mtd-sub', style: 'font-size:13px' }, gL).textContent = 'continues';
+          el('path', { d: 'M' + (x - 2) + ' ' + (r.base - h + 10) + 'l' + (W + 4) + ' -5M' + (x - 2) + ' ' + (r.base - h + 15) + 'l' + (W + 4) + ' -5', style: 'stroke:var(--fig-bg);stroke-width:2.5px' }, gL);
+          el('text', { x: x - 4, y: r.base - h + 12, 'text-anchor': 'end', 'class': 'mtd-sub', style: 'font-size:12.5px;font-weight:400;fill:var(--fig-muted)' }, gL).textContent = 'continues';
         }
       });
       x += W + G;
     });
     Object.keys(bars).forEach(function (k) {
       if (!seen[k]) { bars[k].forEach(function (r) { r.parentNode.removeChild(r); }); delete bars[k]; }
+    });
+    ['1', '2', '3', '4', '5', 'FC'].forEach(function (lab, s) {
+      if (spans[s]) el('text', { x: ((spans[s][0] + spans[s][1]) / 2).toFixed(1), y: 408, 'text-anchor': 'middle', style: 'font-size:12.5px;font-weight:400;fill:var(--fig-muted)' }, gL).textContent = lab;
     });
     var T = { A: 'A (VGG-11): one layer in stages 1 and 2, two in stages 3 to 5. Every later configuration adds to this.',
       B: 'B (VGG-13): adds a second layer to stages 1 and 2.',
@@ -72,6 +75,11 @@
       draw(bt.getAttribute('data-c'));
     });
   });
+  root.wtStep = function (ordinal) {
+    var cs = ['A', 'B', 'C', 'D', 'E'], c = cs[Math.max(0, Math.min(4, ordinal | 0))];
+    [].forEach.call(root.querySelectorAll('.vc-seg button'), function (o) { o.setAttribute('aria-pressed', String(o.getAttribute('data-c') === c)); });
+    draw(c);
+  };
   draw('D');
 })();
 siteWalk('vggWalk', { n: 5, eq: [[0], [], [], [], []], read: [

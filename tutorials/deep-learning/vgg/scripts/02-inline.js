@@ -24,5 +24,6 @@ window.siteWalk = function (id, opts) {
   if (p) p.addEventListener('click', function () { if (step > 1) { step -= 1; show(); } });
   if (x) x.addEventListener('click', function () { if (step < n) { step += 1; show(); } });
   var r = root.querySelector('.wk-reset'); if (r) r.addEventListener('click', function () { step = 1; show(); });
+  root.wtStep = function (ordinal) { step = Math.max(1, Math.min(n, (ordinal | 0) + 1)); show(); };
   show();
 };

@@ -37,6 +37,7 @@ Flat dark or light pages without explicit boundaries fail visual QA. Structural 
 - Never use gradients as layout dividers.
 - Never remove a divider without adding a measured replacement border and surface step in the same edit.
 - On screen, number role bullets in the role's era accent with visible vertical spacing so bullets never merge into a paragraph block. Under `@media print`, use standard list dots.
+- **Modern button & text-boundary clearance:** Every interactive control (`.rr` reveal rows, `.exp-all-btn`, `.sk-f` filter pills, `.deck-tab` plate tabs, `.contact a`, `.chapter-nav a`) uses sleek rounded pill/capsule styling with generous internal padding (`>= 8px 16px`, `min-height >= 38–46px`) and `overflow-wrap: break-word` so text **never** touches or clips against a border at `1280px` or `390px`. Clamp 3D k-means projected orb coordinates inside `[28px, width-28px]` × `[24px, height-24px]` so orbs and labels never touch panel boundaries.
 
 ## Six-Step Typography Scale
 

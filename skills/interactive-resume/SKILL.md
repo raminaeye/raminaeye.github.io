@@ -11,7 +11,7 @@ This skill governs the candidate resume (`cv.html`) and standalone visual mockup
 
 ## Global Non-Negotiables
 
-- **Record truth first:** Every claim, metric, date, and skill traces to a verified record file. The record file's own verb outranks researched verb tiers.
+- **Record truth & frontier-AI positioning first:** Every claim, metric, date, and skill traces to a verified record file. The record file's own verb outranks researched verb tiers. **Top-of-resume positioning:** Lead the Hero role line and Summary with **multimodal foundation models, multitask learning, LLMs, and agentic systems** (target audience: frontier AI research labs such as OpenAI and Anthropic — never lead with `"signal processing"` or DSP framing at the top).
 - **Hook-first closed surfaces:** Every section displays real content at rest. Reveal buttons show short action or count labels with `0` narrative preview teasers.
 - **Editorial tokens and borders:** Use Editorial dark and light tokens (`#08090C` / `#F7F6F2` ground), active `1px` borders (`#7A8899` dark, `#66788A` light), and the strict 6-step `Work Sans` + `IBM Plex Mono` type scale.
 - **Self-playing plates:** Every role plate loops continuously over `10-14s` with `0` controls, `0px` 6-pair overlap, and `>= 11.6px` rendered SVG text at `390px`.

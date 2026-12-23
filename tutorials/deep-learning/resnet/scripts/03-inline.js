@@ -202,7 +202,7 @@ var RC = rdCore();
   var sD = document.getElementById('rdDepth'), sS = document.getElementById('rdStep');
   var oD = document.getElementById('rdDepthVal'), oS = document.getElementById('rdStepVal');
   var NS = 'http://www.w3.org/2000/svg', D = RC.DEPTHS;
-  var COL = { p: '#2c3e50', r: '#796e06', tgt: '#7b8a99', ink: '#2c3e50', grid: '#d5dbdf', pane: '#fbfcfd', band: '#e6ebef', bandEdge: '#c9d1d8', x: '#1f618d', lab: '#555' };
+  var COL = { p: 'var(--fig-ink)', r: 'var(--fig-amber)', tgt: 'var(--fig-muted)', ink: 'var(--fig-ink)', grid: 'var(--fig-grid)', pane: 'var(--fig-panel)', band: 'var(--fig-blue-fill)', bandEdge: 'var(--fig-blue)', x: 'var(--fig-blue)', lab: 'var(--fig-muted)' };
   var runs = {}, started = false, idle = false, raf = 0, worker = null, shim = null, mode = 'none', heard = false, ready = false;
   function later(fn) { if (window.requestIdleCallback) requestIdleCallback(fn, { timeout: 300 }); else setTimeout(fn, 0); }
   /* step-100 results of all 8 networks, made at build time by: node embed.js rc-core-orig.js (seed 6) */
@@ -217,13 +217,13 @@ var RC = rdCore();
     (parent || svg).appendChild(e); return e;
   }
   function txt(x, y, s, anchor, style, parent) {
-    return el('text', { x: x, y: y, 'text-anchor': anchor || 'start', style: 'font-size:14px;' + (style || '') }, parent, s);
+    return el('text', { x: x, y: y, 'text-anchor': anchor || 'start', style: 'font-size:13.5px;font-weight:400;' + (style || '') }, parent, s);
   }
   var ITAL = "font-family:Georgia,'Times New Roman',serif;font-style:italic;";
 
-  /* ---- layout (viewBox 340 x 380) ---- */
-  var FW = 158, FH = 112, FY = 30, FX = [6, 176], PMAX = 1.8;
-  var CX0 = 56, CX1 = 292, CY0 = 224, CY1 = 312, YMAX = 0.6, BW = 26;
+  /* ---- layout (viewBox 640 x 520) ---- */
+  var FW = 272, FH = 168, FY = 56, FX = [24, 344], PMAX = 1.8;
+  var CX0 = 110, CX1 = 520, CY0 = 318, CY1 = 428, YMAX = 0.6, BW = 44;
   function fx(i, x) { return FX[i] + 8 + (x + 1) / 2 * (FW - 16); }
   function fy(v) { return FY + FH / 2 - v * (FH / 2 - 6) / PMAX; }
   function cx(k) { return CX0 + k * (CX1 - CX0) / (D.length - 1); }
@@ -239,45 +239,45 @@ var RC = rdCore();
     el('polyline', { points: tp.join(' '), style: 'fill:none;stroke:' + COL.tgt + ';stroke-width:1.6px;stroke-dasharray:5 4' });
     for (k = 0; k < RC.N; k++) el('circle', { cx: fx(i, RC.X[k]).toFixed(1), cy: fy(RC.Y[k]).toFixed(1), r: 3, style: 'fill:' + COL.tgt });
     fitLine[i] = el('polyline', { points: '', style: 'fill:none;stroke:' + COL[m] + ';stroke-width:2.8px;stroke-linejoin:round' });
-    txt(FX[i] + 6, FY + 17, 'output', 'start', 'fill:' + COL.lab);
-    txt(FX[i] + 4, FY + FH + 16, '\u22121', 'start', 'fill:' + COL.lab);
-    txt(FX[i] + FW / 2, FY + FH + 16, 't', 'middle', 'fill:' + COL.ink + ';' + ITAL);
-    txt(FX[i] + FW - 4, FY + FH + 16, '1', 'end', 'fill:' + COL.lab);
-    txt(FX[i], 20, m === 'p' ? 'plain' : 'residual', 'start', 'font-weight:bold;fill:' + COL[m]);
+    txt(FX[i] + 10, FY + 22, 'output', 'start', 'fill:' + COL.lab);
+    txt(FX[i] + 6, FY + FH + 22, '\u22121', 'start', 'fill:' + COL.lab);
+    txt(FX[i] + FW / 2, FY + FH + 22, 't', 'middle', 'fill:' + COL.ink + ';' + ITAL);
+    txt(FX[i] + FW - 6, FY + FH + 22, '1', 'end', 'fill:' + COL.lab);
+    txt(FX[i], 38, m === 'p' ? 'plain' : 'residual', 'start', 'fill:' + COL[m]);
   });
   /* key row 1: the target */
-  el('circle', { cx: 12, cy: 177, r: 3.5, style: 'fill:' + COL.tgt });
-  el('line', { x1: 20, x2: 40, y1: 177, y2: 177, style: 'stroke:' + COL.tgt + ';stroke-width:1.6px;stroke-dasharray:5 4' });
-  var k1 = el('text', { x: 46, y: 182, style: 'font-size:14px;fill:' + COL.lab });
+  el('circle', { cx: 36, cy: 272, r: 3.5, style: 'fill:' + COL.tgt });
+  el('line', { x1: 48, x2: 76, y1: 272, y2: 272, style: 'stroke:' + COL.tgt + ';stroke-width:1.6px;stroke-dasharray:5 4' });
+  var k1 = el('text', { x: 84, y: 277, style: 'font-size:13.5px;font-weight:400;fill:' + COL.lab });
   el('tspan', {}, k1, 'target curve'); el('tspan', { style: 'fill:' + COL.ink + ';' + ITAL }, k1, 't'); el('tspan', {}, k1, ', training points');
   }
 
   /* chunk 2: depth chart and key row 2 */
   function buildChart() {
-  txt(6, 206, 'error (illustrative), lower is better', 'start', 'font-weight:bold');
+  txt(24, 306, 'error (illustrative), lower is better', 'start', 'fill:' + COL.ink);
   band = el('rect', { x: 0, y: CY0 - 6, width: BW, height: CY1 - CY0 + 12, rx: 4, style: 'fill:' + COL.band + ';stroke:' + COL.bandEdge + ';stroke-width:1px' });
   [0, 0.2, 0.4, 0.6].forEach(function (v) {
     el('line', { x1: CX0, x2: CX1, y1: cy(v), y2: cy(v), style: 'stroke:' + COL.grid + ';stroke-width:1px' });
   });
-  ticks = D.map(function (L, k) { return txt(cx(k), CY1 + 18, 'net ' + (k + 1), 'middle', 'fill:' + COL.lab); });
-  txt((CX0 + CX1) / 2, CY1 + 34, 'blocks, one network per dot', 'middle', 'fill:' + COL.lab);
+  ticks = D.map(function (L, k) { return txt(cx(k), CY1 + 22, 'net ' + (k + 1), 'middle', 'fill:' + COL.lab); });
+  txt((CX0 + CX1) / 2, CY1 + 46, 'blocks, one network per dot', 'middle', 'fill:' + COL.lab);
   cLine.p = el('path', { d: '', style: 'fill:none;stroke:' + COL.p + ';stroke-width:2.4px;stroke-linejoin:round;stroke-dasharray:6 3' });
   cLine.r = el('path', { d: '', style: 'fill:none;stroke:' + COL.r + ';stroke-width:2.4px;stroke-linejoin:round' });
-  cDots.p = D.map(function () { return el('circle', { cx: 0, cy: 0, r: 4, style: 'fill:' + COL.p + ';stroke:#fff;stroke-width:1.5px', visibility: 'hidden' }); });
+  cDots.p = D.map(function () { return el('circle', { cx: 0, cy: 0, r: 4, style: 'fill:' + COL.p + ';stroke:var(--fig-bg);stroke-width:1.5px', visibility: 'hidden' }); });
   cDots.r = D.map(function () { return el('circle', { cx: 0, cy: 0, r: 4.5, style: 'fill:none;stroke:' + COL.r + ';stroke-width:2px', visibility: 'hidden' }); });
   ['p', 'r'].forEach(function (m, i) {
     var g = el('g', { visibility: 'hidden' });
-    el('circle', { cx: 0, cy: 0, r: 10, style: 'fill:' + COL.ink + ';stroke:#fff;stroke-width:2px' }, g);
-    txt(0, 5, String(i + 1), 'middle', 'fill:#fff;font-weight:bold', g);
+    el('circle', { cx: 0, cy: 0, r: 11, style: 'fill:' + COL.ink + ';stroke:var(--fig-bg);stroke-width:2px' }, g);
+    txt(0, 5, String(i + 1), 'middle', 'fill:var(--fig-bg)', g);
     mk[m] = g;
   });
   /* key row 2: the band and the two dot styles */
-  el('rect', { x: 6, y: 359, width: 14, height: 14, rx: 3, style: 'fill:' + COL.band + ';stroke:' + COL.bandEdge + ';stroke-width:1px' });
-  txt(26, 371, 'Blocks setting', 'start', 'fill:' + COL.lab);
-  el('circle', { cx: 160, cy: 366, r: 4, style: 'fill:' + COL.p + ';stroke:#fff;stroke-width:1.5px' });
-  txt(170, 371, 'plain', 'start', 'fill:' + COL.p + ';font-weight:bold');
-  el('circle', { cx: 230, cy: 366, r: 4.5, style: 'fill:none;stroke:' + COL.r + ';stroke-width:2px' });
-  txt(240, 371, 'residual', 'start', 'fill:' + COL.r + ';font-weight:bold');
+  el('rect', { x: 24, y: 492, width: 16, height: 16, rx: 3, style: 'fill:' + COL.band + ';stroke:' + COL.bandEdge + ';stroke-width:1px' });
+  txt(48, 505, 'Blocks setting', 'start', 'fill:' + COL.lab);
+  el('circle', { cx: 196, cy: 500, r: 4.5, style: 'fill:' + COL.p + ';stroke:var(--fig-bg);stroke-width:1.5px' });
+  txt(208, 505, 'plain', 'start', 'fill:' + COL.p);
+  el('circle', { cx: 286, cy: 500, r: 5, style: 'fill:none;stroke:' + COL.r + ';stroke-width:2px' });
+  txt(298, 505, 'residual', 'start', 'fill:' + COL.r);
   }
 
   /* ---- state ---- */
@@ -305,7 +305,7 @@ var RC = rdCore();
       fitLine[i].setAttribute('points', sn ? sn.pred.map(function (v, k) { return fx(i, RC.X[k]).toFixed(1) + ',' + fy(v).toFixed(1); }).join(' ') : '');
     });
     band.setAttribute('x', (cx(di) - BW / 2).toFixed(1));
-    ticks.forEach(function (t, k) { t.setAttribute('style', 'font-size:14px;fill:' + (k === di ? COL.ink + ';font-weight:bold' : COL.lab)); });
+    ticks.forEach(function (t, k) { t.setAttribute('style', 'font-size:13.5px;font-weight:400;fill:' + (k === di ? COL.ink : COL.lab)); });
     var ys = {};
     ['p', 'r'].forEach(function (m) {
       var d = '', prev = false;
@@ -325,7 +325,7 @@ var RC = rdCore();
     var y1 = ys.p, y2 = ys.r;
     if (y1 != null && y2 != null && Math.abs(y1 - y2) < 22) { var mid = (y1 + y2) / 2, s = y1 <= y2 ? -1 : 1; y1 = mid + s * 11; y2 = mid - s * 11; }
     [['p', y1], ['r', y2]].forEach(function (a) {
-      if (a[1] != null) { mk[a[0]].setAttribute('transform', 'translate(' + (cx(D.length - 1) + 24).toFixed(1) + ',' + a[1].toFixed(1) + ')'); mk[a[0]].setAttribute('visibility', 'visible'); }
+      if (a[1] != null) { mk[a[0]].setAttribute('transform', 'translate(' + (cx(D.length - 1) + 36).toFixed(1) + ',' + a[1].toFixed(1) + ')'); mk[a[0]].setAttribute('visibility', 'visible'); }
       else mk[a[0]].setAttribute('visibility', 'hidden');
     });
     if (have.p && have.r) {

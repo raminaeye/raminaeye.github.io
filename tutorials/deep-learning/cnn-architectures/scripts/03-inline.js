@@ -8,26 +8,26 @@
      (2 layers deep); bottleneck with inner width C/4 about 1.06 (3 layers deep). Budget 25 to 100 C^2 per pixel.
      Layers on a log axis from 0.5 to 1,000. */
   var COLS = [
-    { name: 'alexnet', cost: 25, lpb: 1, x: 90, col: '#7f8c8d' },
-    { name: 'vgg', cost: 9, lpb: 1, x: 176, col: '#1f618d' },
-    { cost: 0.25 + 0.375 + 9 * 0.375 * 0.5 + 0.0625 + 25 * 0.0625 * 0.125 + 0.125, lpb: 2, x: 262, col: '#117a65', inc: true, name: 'inception' },
-    { name: 'bottleneck', cost: 0.25 + 9 / 16 + 0.25, lpb: 3, x: 348, col: '#b35806' }];
-  var TOP = 36, FLOOR = 256, LMIN = 0.5, LMAX = 1000, CW = 52;
+    { name: 'alexnet', cost: 25, lpb: 1, x: 160, col: 'var(--fig-muted)' },
+    { name: 'vgg', cost: 9, lpb: 1, x: 288, col: 'var(--fig-blue)' },
+    { cost: 0.25 + 0.375 + 9 * 0.375 * 0.5 + 0.0625 + 25 * 0.0625 * 0.125 + 0.125, lpb: 2, x: 416, col: 'var(--fig-teal)', inc: true, name: 'inception' },
+    { name: 'bottleneck', cost: 0.25 + 9 / 16 + 0.25, lpb: 3, x: 544, col: 'var(--fig-amber)' }];
+  var TOP = 64, FLOOR = 340, LMIN = 0.5, LMAX = 1000, CW = 72;
   function y(layers) { return FLOOR - (Math.log(layers / LMIN) / Math.log(LMAX / LMIN)) * (FLOOR - TOP); }
   function layersAt(c, budget) { return Math.max(1, Math.floor(budget / c.cost + 1e-9)) * c.lpb; }
   var gG = fig.querySelector('.bt-grid'), gC = fig.querySelector('.bt-cols'), gT = fig.querySelector('.bt-tiles');
-  [1, 10, 100, 1000].forEach(function (L) { el('line', { x1: 50, x2: 392, y1: y(L), y2: y(L), 'class': 'bt-gl' }, gG);
-    var t = el('text', { x: 44, y: y(L) + 4, 'text-anchor': 'end', 'class': 'mtd-sub bt-tick' }, gG); t.textContent = String(L); });
+  [1, 10, 100, 1000].forEach(function (L) { el('line', { x1: 92, x2: 596, y1: y(L), y2: y(L), 'class': 'bt-gl' }, gG);
+    var t = el('text', { x: 82, y: y(L) + 4, 'text-anchor': 'end', 'class': 'mtd-sub bt-tick' }, gG); t.textContent = String(L); });
   var sl = fig.querySelector('#btSlider'), rd = fig.querySelector('.bt-read');
   COLS.forEach(function (c) {
     c.g = el('g', { id: 'budgetFig-' + c.name }, gC);
-    if (c.inc) { c.parts = [0, 1, 2, 3].map(function (b) { return el('rect', { x: c.x - CW / 2 + b * 13.5, width: 11, 'class': 'bt-col', style: 'fill:' + c.col }, c.g); }); }
-    else c.parts = [el('rect', { x: c.x - CW / 2, width: CW, 'class': 'bt-col', style: 'fill:' + c.col }, c.g)];
-    c.bd = el('g', {}, c.g); c.lab = el('text', { x: c.x, 'text-anchor': 'middle', 'class': 'mtd-sub', style: 'font-size:15px;font-weight:700' }, c.g);
+    if (c.inc) { c.parts = [0, 1, 2, 3].map(function (b) { return el('rect', { x: c.x - CW / 2 + b * 19, width: 15, rx: 3, 'class': 'bt-col', style: 'fill:' + c.col }, c.g); }); }
+    else c.parts = [el('rect', { x: c.x - CW / 2, width: CW, rx: 5, 'class': 'bt-col', style: 'fill:' + c.col }, c.g)];
+    c.bd = el('g', {}, c.g); c.lab = el('text', { x: c.x, 'text-anchor': 'middle', 'class': 'mtd-sub', style: 'font-size:13.5px;font-weight:400;fill:var(--fig-ink)' }, c.g);
     var y0 = y(layersAt(c, 25));
-    el('rect', { x: c.x - CW / 2 - 3, y: y0, width: CW + 6, height: FLOOR - y0, 'class': 'bt-ghost' }, c.g);
-    var side = 11 * Math.sqrt(c.cost / 1.0625);
-    el('rect', { x: c.x - side / 2, y: 288, width: side, height: side, 'class': 'bt-tile', style: 'fill:' + c.col }, gT);
+    el('rect', { x: c.x - CW / 2 - 4, y: y0, width: CW + 8, rx: 5, height: FLOOR - y0, 'class': 'bt-ghost' }, c.g);
+    var side = 14 * Math.sqrt(c.cost / 1.0625);
+    el('rect', { x: c.x - side / 2, y: 422 - side / 2, width: side, height: side, rx: 3, 'class': 'bt-tile', style: 'fill:' + c.col }, gT);
   });
   var READ = ['Low budget: the 5\u00d75 design affords one layer; cheaper blocks already stack deeper.',
     'More budget: every column grows and the order holds. Cheaper blocks buy more layers.',
@@ -37,7 +37,7 @@
     sl.setAttribute('aria-valuetext', ['low budget', 'medium budget', 'high budget'][band]);
     COLS.forEach(function (c) {
       var blocks = Math.max(1, Math.floor(budget / c.cost + 1e-9)), layers = blocks * c.lpb, top = y(layers);
-      c.parts.forEach(function (r) { r.setAttribute('y', top); r.setAttribute('height', FLOOR - top); }); c.lab.setAttribute('y', top - 6); c.lab.textContent = layers + ' layers'; c.layers = layers;
+      c.parts.forEach(function (r) { r.setAttribute('y', top); r.setAttribute('height', FLOOR - top); }); c.lab.setAttribute('y', top - 9); c.lab.textContent = String(layers); c.layers = layers;
       while (c.bd.firstChild) c.bd.removeChild(c.bd.firstChild);
       var prev = FLOOR;
       for (var b = 1; b < blocks; b++) { var yb = y(b * c.lpb); if (prev - yb >= 3) { el('line', { x1: c.x - CW / 2, x2: c.x + CW / 2, y1: yb, y2: yb, 'class': 'bt-bd' }, c.bd); prev = yb; } }

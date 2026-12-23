@@ -68,6 +68,7 @@
     var gauge = document.getElementById('sacGauge');
     var read = document.getElementById('sacRead');
     var pctx = plot.getContext('2d');
+    function figTok(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
     var gctx = gauge.getContext('2d');
     var alpha = parseFloat(slider.value);
     var bell = SAC_BEST(alpha, 0);
@@ -125,8 +126,8 @@
         var ax = -1 + 2 * xi / 120, ay = 120 - SAC_Q(ax) / QMAX * 100;
         if (xi === 0) pctx.moveTo(X(ax), ay); else pctx.lineTo(X(ax), ay);
       }
-      pctx.strokeStyle = '#2c3e50'; pctx.lineWidth = 2; pctx.stroke();
-      pctx.fillStyle = '#5d6d7e'; pctx.font = '14px sans-serif'; pctx.textAlign = 'left';
+      pctx.strokeStyle = figTok('--fig-ink'); pctx.lineWidth = 2; pctx.stroke();
+      pctx.fillStyle = figTok('--fig-muted'); pctx.font = '14px sans-serif'; pctx.textAlign = 'left';
       pctx.fillText('critic score', 8, 20);
       /* Bell region: y 140 to 230. */
       var dmax = 0, di;
@@ -139,28 +140,28 @@
       }
       pctx.lineTo(X(1), 230);
       pctx.closePath();
-      pctx.fillStyle = 'rgba(164,64,0,0.28)'; pctx.fill();
+      pctx.fillStyle = figTok('--fig-amber-fill'); pctx.fill();
       pctx.beginPath();
       for (di = 0; di <= 120; di++) {
         var cx2 = -1 + 2 * di / 120, cy2 = 230 - bellDensity(cx2) / dmax * 76;
         if (di === 0) pctx.moveTo(X(cx2), cy2); else pctx.lineTo(X(cx2), cy2);
       }
-      pctx.strokeStyle = '#a04000'; pctx.lineWidth = 2; pctx.stroke();
+      pctx.strokeStyle = figTok('--fig-amber'); pctx.lineWidth = 2; pctx.stroke();
       /* White halo so the bell's top edge can never strike through the label;
          the bell top is also capped at y=154, below the label row. */
-      pctx.strokeStyle = '#ffffff'; pctx.lineWidth = 4;
+      pctx.strokeStyle = figTok('--fig-bg'); pctx.lineWidth = 4;
       pctx.strokeText('actor\'s bell', 8, 152);
-      pctx.fillStyle = '#5d6d7e'; pctx.fillText('actor\'s bell', 8, 152);
+      pctx.fillStyle = figTok('--fig-muted'); pctx.fillText('actor\'s bell', 8, 152);
       /* Falling sampled dots, y 235 to 284. */
-      pctx.fillStyle = '#2c3e50';
+      pctx.fillStyle = figTok('--fig-ink');
       DOTS.forEach(function (d) {
         if (!d.on) return;
         pctx.beginPath(); pctx.arc(X(d.a), d.y, 3, 0, 2 * Math.PI); pctx.fill();
       });
       /* Axis. */
-      pctx.strokeStyle = '#bdc3c7'; pctx.lineWidth = 1;
+      pctx.strokeStyle = figTok('--fig-border'); pctx.lineWidth = 1;
       pctx.beginPath(); pctx.moveTo(6, 292); pctx.lineTo(W - 6, 292); pctx.stroke();
-      pctx.fillStyle = '#5d6d7e'; pctx.textAlign = 'center';
+      pctx.fillStyle = figTok('--fig-muted'); pctx.textAlign = 'center';
       pctx.fillText('torque', W / 2, 299);
     }
     function drawGauge() {
@@ -172,22 +173,22 @@
       gctx.clearRect(0, 0, W, H);
       function Y(h) { return (1 - h) / 4 * H; }
       /* Rail the marker travels on, from wide at the top to narrow at the bottom. */
-      gctx.strokeStyle = '#95a5a6'; gctx.lineWidth = 2;
+      gctx.strokeStyle = figTok('--fig-muted'); gctx.lineWidth = 2;
       gctx.beginPath(); gctx.moveTo(16, 16); gctx.lineTo(16, 288); gctx.stroke();
       /* Target entropy band: -1.15 to -0.85. */
-      gctx.fillStyle = 'rgba(14,107,89,0.25)';
+      gctx.fillStyle = figTok('--fig-teal-fill');
       gctx.fillRect(4, Y(-0.85), 24, Y(-1.15) - Y(-0.85));
-      gctx.strokeStyle = '#0e6b59'; gctx.lineWidth = 1;
+      gctx.strokeStyle = figTok('--fig-teal'); gctx.lineWidth = 1;
       gctx.strokeRect(4, Y(-0.85), 24, Y(-1.15) - Y(-0.85));
       /* Marker at the current entropy. */
       var y = Y(Math.max(-3, Math.min(1, bell.H)));
       var inBand = bell.H >= -1.15 && bell.H <= -0.85;
-      gctx.strokeStyle = inBand ? '#0e6b59' : '#a04000'; gctx.lineWidth = 2.5;
+      gctx.strokeStyle = inBand ? figTok('--fig-teal') : figTok('--fig-amber'); gctx.lineWidth = 2.5;
       gctx.beginPath(); gctx.moveTo(2, y); gctx.lineTo(34, y); gctx.stroke();
-      gctx.fillStyle = '#5d6d7e'; gctx.font = '11px sans-serif'; gctx.textAlign = 'center';
+      gctx.fillStyle = figTok('--fig-muted'); gctx.font = '11px sans-serif'; gctx.textAlign = 'center';
       gctx.fillText('wide', W / 2, 12);
       gctx.fillText('narrow', W / 2, 296);
-      gctx.font = '9px sans-serif'; gctx.textAlign = 'left';
+      gctx.font = '11px sans-serif'; gctx.textAlign = 'left';
       var bandY = Y(-1) + 3;
       gctx.fillText('target band', 36, bandY);
       /* When the marker sits in the band, its label would print on top of
@@ -260,6 +261,7 @@
       sacRT = setTimeout(function () { drawPlot(); drawGauge(); }, 150);
     });
     draw();
+    if ('MutationObserver' in window) new MutationObserver(function () { drawPlot(); drawGauge(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
     requestAnimationFrame(tick);
     /* Handle for the build gate: rerun sac_view.py against this solver. */
     window.__sacSolver = { best: SAC_BEST, Q: SAC_Q, targetH: TARGET_H };

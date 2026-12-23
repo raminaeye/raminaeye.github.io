@@ -30,6 +30,7 @@
       var SEEDS = [54, 1, 2, 3, 4, 5];
       var EPS = 0.1, ALPHA = 0.5;
       var NS = 'http://www.w3.org/2000/svg';
+      function figTok(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
       var LEDGE = [];
       for (var lc = 1; lc <= 10; lc++) LEDGE.push({ s: 24 + lc, a: 2, c: lc });
       LEDGE.push({ s: 36, a: 1, c: 1 });
@@ -132,11 +133,13 @@
         el('polygon', { points: x2 + ',' + y2 + ' ' + (bx + px) + ',' + (by + py) + ' ' + (bx - px) + ',' + (by - py), 'class': headCls }, parent);
       }
       function mix(c1, c2, t) {
-        function ch(c, i) { return parseInt(c.substr(i, 2), 16); }
-        var r = Math.round(ch(c1, 1) + (ch(c2, 1) - ch(c1, 1)) * t);
-        var g = Math.round(ch(c1, 3) + (ch(c2, 3) - ch(c1, 3)) * t);
-        var b = Math.round(ch(c1, 5) + (ch(c2, 5) - ch(c1, 5)) * t);
-        return 'rgb(' + r + ',' + g + ',' + b + ')';
+        function rgb(c) {
+          var m = c.match(/\d+(\.\d+)?/g);
+          if (c.charAt(0) === '#' && m) return [parseInt(c.substr(1, 2), 16), parseInt(c.substr(3, 2), 16), parseInt(c.substr(5, 2), 16)];
+          return m ? [parseFloat(m[0]), parseFloat(m[1]), parseFloat(m[2])] : [0, 0, 0];
+        }
+        var a = rgb(c1), b = rgb(c2);
+        return 'rgb(' + a.map(function (v, i) { return Math.round(v + (b[i] - v) * t); }).join(',') + ')';
       }
       var gLedge2 = {}, gFloor2 = {}, gShade2 = {}, gHatch2 = {};
       function lazyGroup(holder, id) { if (!holder.g) holder.g = el('g', { id: id }, drawG); return holder.g; }
@@ -150,10 +153,10 @@
             else if (s === DOCK) { el('rect', { id: 'fig-2-dock', x: x, y: y, width: CELL, height: CELL, 'class': 'rmg-goal' }, drawG); }
             else if (view === 'values') {
               var untried = !(tried[s][0] && tried[s][1] && tried[s][2] && tried[s][3]);
-              if (untried) { var ha = { x: x, y: y, width: CELL, height: CELL, fill: 'url(#rmgHatch)', stroke: '#d5dbdb', 'stroke-width': 1 }; if (s === START) ha.id = 'fig-2-start'; el('rect', ha, lazyGroup(gHatch2, 'fig-2-untried')); }
+              if (untried) { var ha = { x: x, y: y, width: CELL, height: CELL, fill: 'url(#rmgHatch)', style: 'stroke:var(--fig-grid)', 'stroke-width': 1 }; if (s === START) ha.id = 'fig-2-start'; el('rect', ha, lazyGroup(gHatch2, 'fig-2-untried')); }
               else {
                 var t = Math.max(0, Math.min(1, (maxQ(Q, s) + 15) / 15));
-                var sa = { x: x, y: y, width: CELL, height: CELL, fill: mix('#eef4f8', '#154360', t), stroke: '#d5dbdb', 'stroke-width': 1 }; if (s === START) sa.id = 'fig-2-start'; el('rect', sa, lazyGroup(gShade2, 'fig-2-shades'));
+                var sa = { x: x, y: y, width: CELL, height: CELL, fill: mix(figTok('--fig-blue-fill'), figTok('--fig-blue'), t), style: 'stroke:var(--fig-grid)', 'stroke-width': 1 }; if (s === START) sa.id = 'fig-2-start'; el('rect', sa, lazyGroup(gShade2, 'fig-2-shades'));
               }
             }
             else if (s === START) { el('rect', { id: 'fig-2-start', x: x, y: y, width: CELL, height: CELL, 'class': 'rmg-start' }, drawG); }
@@ -322,5 +325,6 @@
          never at the finished run: Step must work from a fresh load. */
       applyTo(0);
       render();
+      if ('MutationObserver' in window) new MutationObserver(render).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
     })();
     

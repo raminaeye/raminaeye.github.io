@@ -23,16 +23,9 @@
         ['l4', 320], ['l6', 358],
         /* The static Figure 5 rebuild carries the same diagram under f4-
            prefixed ids, so it gets the same re-stack on phones. */
-        ['f4-tBatch', 56], ['f4-sBatch', 90],
-        ['f4-tActor', 56], ['f4-sActor', 90],
-        ['f4-tCriticsS', 56], ['f4-sCriticsS', 90],
-        ['f4-tDraw', 226], ['f4-sDraw', 260],
-        ['f4-tTarget', 244],
-        ['f4-tLower', 226], ['f4-sLower', 260],
-        ['f4-tLive', 396], ['f4-sLive', 430],
-        ['f4-tActorL', 396], ['f4-sActorL', 430],
-        ['f4-tCopies', 396], ['f4-sCopies', 430],
-        ['f4-l4', 320], ['f4-l6', 358]
+        ['f4-tBatch', 72], ['f4-tActor', 72], ['f4-tCriticsS', 72],
+        ['f4-tDraw', 242], ['f4-tTarget', 244], ['f4-tLower', 242],
+        ['f4-tLive', 412], ['f4-tActorL', 412], ['f4-tCopies', 412]
       ];
       vpos.forEach(function (pair) {
         var vel = document.getElementById(pair[0]);

@@ -79,6 +79,9 @@
     var twoCv = document.getElementById('td3Two');
     var readOne = document.getElementById('td3ReadOne');
     var readTwo = document.getElementById('td3ReadTwo');
+    function tokF(n){var v=getComputedStyle(document.documentElement).getPropertyValue(n).trim();return v||'rgb(128,128,128)';}
+    function tokF(n){var v=getComputedStyle(document.documentElement).getPropertyValue(n).trim();return v||'rgb(128,128,128)';}
+    function tokF(n){var v=getComputedStyle(document.documentElement).getPropertyValue(n).trim();return v||'rgb(128,128,128)';}
     function drawPanel(cv, curves, peakIdx, barVal, band) {
       var dpr = window.devicePixelRatio || 1;
       var W = cv.clientWidth, H = cv.clientHeight;
@@ -93,10 +96,10 @@
       var fs = Math.max(11, Math.min(14, W * 0.035));
       ctx.font = fs + 'px sans-serif';
       /* True-value line across the plot and bar zone. */
-      ctx.strokeStyle = '#148f77'; ctx.lineWidth = 1; ctx.setLineDash([5, 4]);
+      ctx.strokeStyle = tokF('--sym-teal'); ctx.lineWidth = 1; ctx.setLineDash([5, 4]);
       ctx.beginPath(); ctx.moveTo(X(-1), Y(1)); ctx.lineTo(W * 0.92, Y(1)); ctx.stroke();
       ctx.setLineDash([]);
-      ctx.fillStyle = '#148f77'; ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
+      ctx.fillStyle = tokF('--sym-teal'); ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
       ctx.fillText('true value', X(-1), Y(1) - 4);
       /* Curves. */
       curves.forEach(function (cvv) {
@@ -111,19 +114,19 @@
       });
       /* Actor dot on the peak the actor sees. */
       var px = X(TD3_A[peakIdx]), py = Y(curves[curves.length - 1].vals[peakIdx]);
-      ctx.fillStyle = '#2c3e50'; ctx.beginPath(); ctx.arc(px, py, 6, 0, 2 * Math.PI); ctx.fill();
-      ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(px, py, 2.5, 0, 2 * Math.PI); ctx.fill();
+      ctx.fillStyle = tokF('--fig-ink'); ctx.beginPath(); ctx.arc(px, py, 6, 0, 2 * Math.PI); ctx.fill();
+      ctx.fillStyle = tokF('--fig-bg'); ctx.beginPath(); ctx.arc(px, py, 2.5, 0, 2 * Math.PI); ctx.fill();
       /* Bar: the target after these rounds, beside the curves. */
       var bx = W * 0.73, bw = W * 0.10;
-      var barColor = band === 'above' ? '#c0392b' : (band === 'below' ? '#2471a3' : '#148f77');
+      var barColor = band === 'above' ? tokF('--sym-red') : (band === 'below' ? tokF('--sym-blue') : tokF('--sym-teal'));
       ctx.fillStyle = barColor;
       ctx.fillRect(bx, Y(barVal), bw, yBot - Y(barVal));
-      ctx.strokeStyle = '#2c3e50'; ctx.lineWidth = 1;
+      ctx.strokeStyle = tokF('--fig-ink'); ctx.lineWidth = 1;
       ctx.strokeRect(bx, Y(barVal), bw, yBot - Y(barVal));
-      ctx.fillStyle = '#2c3e50'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+      ctx.fillStyle = tokF('--fig-ink'); ctx.textAlign = 'center'; ctx.textBaseline = 'top';
       ctx.fillText('target after', bx + bw / 2, H * 0.84);
       ctx.fillText('these rounds', bx + bw / 2, H * 0.84 + fs + 2);
-      ctx.fillStyle = '#5d6d7e'; ctx.textAlign = 'center';
+      ctx.fillStyle = tokF('--fig-muted'); ctx.textAlign = 'center';
       ctx.fillText('torque', W * 0.34, H * 0.88);
     }
     function draw() {
@@ -144,14 +147,14 @@
       }
       var b1 = td3Band(r.e1, eps), b2 = td3Band(r.e2, eps);
       drawPanel(oneCv, [
-        { vals: TD3_TRUE, color: '#148f77', width: 2, dash: true },
-        { vals: q1, color: '#a04000', width: 2 }
+        { vals: TD3_TRUE, color: tokF('--sym-teal'), width: 2, dash: true },
+        { vals: q1, color: tokF('--sym-orange'), width: 2 }
       ], p1, TD3_TMAX + r.e1, b1);
       drawPanel(twoCv, [
-        { vals: TD3_TRUE, color: '#148f77', width: 2, dash: true },
-        { vals: qa, color: '#a04000', width: 1.5 },
-        { vals: qb, color: '#2471a3', width: 1.5 },
-        { vals: ql, color: '#8e44ad', width: 2.5 }
+        { vals: TD3_TRUE, color: tokF('--sym-teal'), width: 2, dash: true },
+        { vals: qa, color: tokF('--sym-orange'), width: 1.5 },
+        { vals: qb, color: tokF('--sym-blue'), width: 1.5 },
+        { vals: ql, color: tokF('--sym-violet'), width: 2.5 }
       ], pl, TD3_TMAX + r.e2, b2);
       readOne.textContent = 'this target sits ' + b1 + ' the true value';
       readTwo.textContent = 'this target sits ' + b2 + ' the true value';
@@ -170,6 +173,9 @@
       if (td3RT) clearTimeout(td3RT);
       td3RT = setTimeout(draw, 150);
     });
+    if ('MutationObserver' in window) new MutationObserver(function () { draw(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    if ('MutationObserver' in window) new MutationObserver(function () { draw(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    if ('MutationObserver' in window) new MutationObserver(function () { draw(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
     draw();
   })();
   

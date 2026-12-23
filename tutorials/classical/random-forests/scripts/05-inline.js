@@ -59,7 +59,7 @@
     f.te.concat(f.oob).forEach(function (v) { if (v != null) lo = Math.min(lo, v); });
     lo = Math.max(0, lo - 0.03); var hi = 1;
     var xs = function (i) { return i / (BMAX - 1); };
-    if (B > 0) TL.chart(c2, R, [{ ys: f.te, color: TL.col().teal, width: 2.8 }, { ys: f.oob, color: TL.col().violet, dash: [7, 5], width: 2.6 }], { lo: lo, hi: hi, xs: xs });
+    if (B > 0) TL.chart(c2, R, [{ ys: f.te, color:TL.col().teal, width: 2.8 }, { ys: f.oob, color:TL.col().violet, dash: [7, 5], width: 2.6 }], { lo: lo, hi: hi, xs: xs });
     else { c2.strokeStyle = TL.col().muted; c2.lineWidth = 1; c2.beginPath(); c2.moveTo(R.x0, R.y0); c2.lineTo(R.x0, R.y1); c2.lineTo(R.x1, R.y1); c2.stroke(); c2.fillStyle = TL.col().ink; c2.font = '400 15px sans-serif'; c2.textAlign = 'center'; c2.textBaseline = 'middle'; c2.fillText('no trees yet', (R.x0 + R.x1) / 2, (R.y0 + R.y1) / 2); }
     function yv(v) { return R.y1 - (v - lo) / (hi - lo) * (R.y1 - R.y0); }
     var yt = yv(f.te[BMAX - 1]), yo = yv(f.oob[BMAX - 1]);

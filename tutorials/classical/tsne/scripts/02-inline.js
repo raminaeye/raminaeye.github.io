@@ -41,7 +41,7 @@
        PAL = {
          bg: tokenRgb('--fig-bg', [248, 250, 252]),
          panel: tokenRgb('--fig-panel', [255, 255, 255]),
-         border: tokenRgb('--fig-border', [203, 213, 225]),
+         border:tokenRgb('--fig-border', [203, 213, 225]),
          ink: tokenRgb('--fig-ink', [30, 41, 59]),
          muted: tokenRgb('--fig-muted', [100, 116, 139]),
          violet: tokenRgb('--fig-violet', [109, 40, 217]),
@@ -424,7 +424,7 @@
        pcaTimer = setTimeout(pcaFrame, PCA_FRAME_MS);
      }
 
-     /* ---- color: gray at the start; label colors fade in with cluster formation ---- */
+     /* ---- color:gray at the start; label colors fade in with cluster formation ---- */
      var GRAYRGB = [100, 116, 139];
      var COLRGB = [[37, 99, 235], [180, 83, 9], [15, 118, 110], [190, 18, 60]];
      /* Each label hides 3 sub-groups (data order: 25 points per sub-group).
@@ -900,7 +900,7 @@
        restFinished();
        S = null; pStale = true;
        draw(); updateStats();
-       /* rebuild P for the default perplexity in the background: no autoplay */
+       /* rebuild P for the default perplexity in the background:no autoplay */
        ensurePThen(function () { /* P ready; the tool waits at rest */ });
      });
 

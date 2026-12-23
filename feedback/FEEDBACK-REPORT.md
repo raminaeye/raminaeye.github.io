@@ -16,3 +16,5 @@ Project Atlas music feedback collect for Gemini. Effects buried under music neve
 Equation dark mode defect, Ramin screenshot 2026-12-23 00:14 EST beam-search equation 2. Equation renders on white box with pale cyan and orange symbols unreadable in dark theme. Fix whole class everywhere. Equations must be dark native like diagrams, readable contrast both themes, no white mat, symbol colors readable at phone width. Add rendered check dark and light at 390 after reload, equation dropdown open, zero white boxes, zero pale unreadable symbols. Skill check must catch this class.
 
 Equation dark mode defect, Ramin screenshot 2026-12-23 beam-search equation 2 white box pale symbols unreadable dark. Fix whole class, equations dark native readable both themes no white mat, rendered 390 reload check, skill guard.
+
+Same defect beam-search Figure 4 panels white with pale text unreadable dark, Ramin screenshot 2026-12-23. Figure panels, example boxes, highlights dark native readable both themes, whole class, rendered 390 reload.

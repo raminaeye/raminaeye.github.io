@@ -96,7 +96,7 @@
     read.textContent = msg;
     last = { j: j, s: sIdx };
   }
-  function setMax() { J.max = String(tiles()); }
+  function setMax() { J.max = String(tiles()); J.setAttribute('aria-label', 'Key tile, from 1 to ' + tiles()); }
   J.addEventListener('input', function () { draw(true); });
   document.getElementById('faPrev').addEventListener('click', function () { if (+J.value > 1) { J.value = +J.value - 1; draw(true); } });
   document.getElementById('faNext').addEventListener('click', function () { if (+J.value < tiles()) { J.value = +J.value + 1; draw(true); } });

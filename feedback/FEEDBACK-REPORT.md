@@ -926,3 +926,12 @@ Second sample feedback for Gemini, collect only, sample untouched, do nothing wi
 Frame analysis lessons. Couch monster mouth overhead with room damage, ninja cat facing the monster, orb charge with silhouette inside the orb, explosion smoke spirals in a room wide shot with Hapu small in background, feeder kibble pour close, clones dash poof to bowl, normal cat eating, Hapu paw on phone dialing 911, cat asleep. Craft is clean shapes, warm sunset room, scale readable, action readable, eyelines clear, transitions carry chaos to calm.
 Sound analysis lessons. Physical sounds for orb charge, explosion, debris, feeder, kibble, poof, eating, phone, and room tone. Mix is dynamic, not loud compressed music with generic effects on top.
 Skill lessons collect only. Apply this craft to the epic redo. Study a reference sample frame by frame and by loudness dynamics before generating, lock room geography and character shapes, map every visible prop and action to its physical sound, keep silhouettes and scale readable in wide shots, and let quiet room tone and sparse synced effects carry beats instead of loud music.
+
+### Pishi redo update, collect only
+
+Pishi redo feedback for Gemini, collect only. Creative direction is a time loop with catnip, laser, hatred of water, a meow orchestra, a suit, and opera, with Hapu enjoying the fantasy. Ears, reality, emotion, and faces must read clearly in every beat, so fantasy and reality stay separate and expressions land before action moves on.
+Feeder prop shape stays locked across cuts. Duplicates and counts are exact, never extra cats or dogs, and eyelines face the object being acted on.
+Battlefield and opera morph transitions must stay clear, with music and animation timed together so the morph reads as one continuous change, not a jump.
+Hapu face, anatomy, and limbs stay correct and consistent. Scale is measured, faces are anchored to the reference photos, and neither drifts between scenes.
+Sample craft lessons apply. Clean shapes, stable room geography, quiet dynamic Foley, silence carrying beats, and a waveform check so effects are audible against music without drowning it.
+Process stays careful. One picture per scene in the storyboard first, with a music and sound map written per scene before any generation.

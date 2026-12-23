@@ -52,6 +52,7 @@
     if (r < 0.93) msg = 'The FFN costs more. The square is still smaller than the strip, so this length is FFN-bound.';
     else if (r <= 1.07) msg = 'The two are equal. The square has reached the dashed outline: the two costs match here.';
     else msg = 'Attention costs more. The square has passed the dashed outline and grows faster than the strip with every extra token.';
+    slider.setAttribute('aria-valuetext', 'length ' + Math.round(n) + ' tokens');
     read.textContent = msg + ' Current length ' + Math.round(n) + ', current width ' + d + '.';
   }
   slider.addEventListener('input', draw);

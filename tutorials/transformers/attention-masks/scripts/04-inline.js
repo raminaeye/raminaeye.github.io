@@ -23,6 +23,7 @@
           var isBlocked = (mode === 'causal' && j > i) || (mode === 'padding' && j >= 5 - P);
           cells[j].classList.toggle('mask-blocked', isBlocked);
           cells[j].classList.toggle('mask-allowed', !isBlocked);
+          cells[j].textContent = isBlocked ? '-\u221e' : '0';
         }
       }
       for (var k = 0; k < btns.length; k++) {

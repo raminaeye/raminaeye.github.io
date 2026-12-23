@@ -36,7 +36,7 @@
           } else {
             var a = Math.min(1, v * 1.6);
             if (a > 0.7) a = Math.max(a, 0.85);
-            html += '<td style="background: rgba(31,97,141,' + a.toFixed(2) + ');"></td>';
+            html += '<td style="background: rgba(31,97,141,' + a.toFixed(2) + ');color:' + (a >= 0.5 ? '#ffffff' : 'var(--fig-ink)') + ';">' + v.toFixed(2) + '</td>';
           }
         });
         html += "</tr>";
@@ -160,6 +160,7 @@
         for (var k = 0; k < TOK.length; k++) { arcPaths[k].style.display = "none"; }
         for (var q = 0; q < TOK.length; q++) {
           qChips[q].setAttribute("class", "qchip");
+          qChips[q].setAttribute("aria-pressed", "false");
           kChipGs[q].setAttribute("class", "kchip");
           kChipGs[q].childNodes[0].style.fill = "var(--fig-panel)";
         }
@@ -184,6 +185,7 @@
       for (var q = 0; q < TOK.length; q++) {
         var qc = qChips[q];
         qc.setAttribute("class", "qchip" + (q === current ? " active" : "") + (q > current ? " masked" : ""));
+        qc.setAttribute("aria-pressed", q === current ? "true" : "false");
         var kg = kChipGs[q];
         kg.setAttribute("class", "kchip" + (q > current ? " masked" : ""));
         if (q <= current) {

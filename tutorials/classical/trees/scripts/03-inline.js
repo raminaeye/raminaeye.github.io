@@ -26,20 +26,20 @@
   function draw() {
     var t = cut.value / 100;
     var W = 600, H = 290, ctx = TL.canvasFit(mapCv, W, H);
-    ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = TL.tok('--fig-bg', '#F8FAFC'); ctx.fillRect(0, 0, W, H);
     var F = TL.frame(ctx, W, H, { l: 30, r: 10, t: 10, b: 30 }); LAST = F;
     var c = sideCounts(feat, t);
     /* tint each side */
-    ctx.fillStyle = 'rgba(241,196,15,0.13)';
+    ctx.fillStyle = TL.tokA('--fig-amber', '#B45309', 0.16);
     if (feat === 0) ctx.fillRect(F.x0, F.y0, TL.px(F, t) - F.x0, F.y1 - F.y0); else ctx.fillRect(F.x0, TL.py(F, t), F.x1 - F.x0, F.y1 - TL.py(F, t));
-    ctx.fillStyle = 'rgba(26,188,156,0.11)';
+    ctx.fillStyle = TL.tokA('--fig-teal', '#0F766E', 0.14);
     if (feat === 0) ctx.fillRect(TL.px(F, t), F.y0, F.x1 - TL.px(F, t), F.y1 - F.y0); else ctx.fillRect(F.x0, F.y0, F.x1 - F.x0, TL.py(F, t) - F.y0);
     for (var i = 0; i < D.X.length; i++) TL.point(ctx, F, D.X[i], D.y[i]);
-    ctx.strokeStyle = '#2c3e50'; ctx.lineWidth = 3; ctx.setLineDash([8, 5]); ctx.beginPath();
+    ctx.strokeStyle = TL.tok('--fig-ink', '#1E293B'); ctx.lineWidth = 3; ctx.setLineDash([8, 5]); ctx.beginPath();
     if (feat === 0) { ctx.moveTo(TL.px(F, t), F.y0); ctx.lineTo(TL.px(F, t), F.y1); } else { ctx.moveTo(F.x0, TL.py(F, t)); ctx.lineTo(F.x1, TL.py(F, t)); }
     ctx.stroke(); ctx.setLineDash([]);
     TL.axes(ctx, F, 'how hard the phone shakes \u2192', 'tilt \u2192');
-    ctx.font = '700 15px sans-serif'; ctx.fillStyle = '#2c3e50'; ctx.textBaseline = 'top';
+    ctx.font = '400 15px sans-serif'; ctx.fillStyle = TL.tok('--fig-ink', '#1E293B'); ctx.textBaseline = 'top';
     if (feat === 0) { ctx.textAlign = 'left'; ctx.fillText('left', F.x0 + 6, F.y0 + 6); ctx.textAlign = 'right'; ctx.fillText('right', F.x1 - 6, F.y0 + 6); }
     else { ctx.textAlign = 'left'; ctx.fillText('upper', F.x0 + 6, F.y0 + 6); ctx.textBaseline = 'bottom'; ctx.fillText('lower', F.x0 + 6, F.y1 - 6); }
     /* purity bars: width by share, split by class */
@@ -48,20 +48,20 @@
       var n = c[s][0] + c[s][1], w = n / N * 100, m = n ? c[s][1] / n * 100 : 0;
       if (n === 0) return '<div class="tl-bar"><span class="tl-bl">' + names[s] + '</span><span class="tl-bt" style="background:none"></span><span>0 windows</span></div>';
       return '<div class="tl-bar"><span class="tl-bl">' + names[s] + '</span><span class="tl-bt" style="background:none"><span style="display:flex;height:100%;width:' + w.toFixed(1) +
-        '%;border-radius:7px;overflow:hidden;border:1px solid #1b2631"><span style="width:' + m.toFixed(1) + '%;background:#1f5f99"></span><span style="flex:1;background:#d35400"></span></span></span><span>' + n + ' windows</span></div>';
+        '%;border-radius:7px;overflow:hidden;border:1px solid var(--fig-ink)"><span style="width:' + m.toFixed(1) + '%;background:var(--fig-blue)"></span><span style="flex:1;background:var(--fig-amber)"></span></span></span><span>' + n + ' windows</span></div>';
     }).join('');
     /* gain curves */
     var g = GA[feat], W2 = 600, H2 = 160, c2 = TL.canvasFit(gainCv, W2, H2), k = c2._k;
-    c2.fillStyle = '#ffffff'; c2.fillRect(0, 0, W2, H2);
+    c2.fillStyle = TL.tok('--fig-bg', '#F8FAFC'); c2.fillRect(0, 0, W2, H2);
     var R = { x0: 12, x1: 588, y0: 14 + 15 * k, y1: H2 - 14 * k - 12 };
     var eM = Math.max.apply(null, g.E) || 1, gM = Math.max.apply(null, g.G) || 1;
     var en = g.E.map(function (v) { return v / eM; }), gn = g.G.map(function (v) { return v / gM; });
-    TL.chart(c2, R, [{ ys: en, color: '#1f618d' }, { ys: gn, color: '#1f618d', dash: [7, 5], width: 2 }], { lo: 0, hi: 1.05 });
+    TL.chart(c2, R, [{ ys: en, color: TL.tok('--fig-blue', '#2563EB') }, { ys: gn, color: TL.tok('--fig-blue', '#2563EB'), dash: [7, 5], width: 2 }], { lo: 0, hi: 1.05 });
     var pk = argmax(g.E), px = R.x0 + pk / G * (R.x1 - R.x0), cx = R.x0 + t * (R.x1 - R.x0);
-    c2.fillStyle = '#0e6655'; c2.beginPath(); c2.moveTo(px - 7 * k, R.y0 - 10 * k); c2.lineTo(px + 7 * k, R.y0 - 10 * k); c2.lineTo(px, R.y0); c2.fill();
-    c2.font = '700 14px sans-serif'; c2.textAlign = px > 420 ? 'right' : 'left'; c2.textBaseline = 'top'; c2.fillText('best cut', px + (px > 420 ? -10 * k : 10 * k), 2);
-    c2.strokeStyle = '#2c3e50'; c2.lineWidth = 2.5; c2.setLineDash([6, 4]); c2.beginPath(); c2.moveTo(cx, R.y0); c2.lineTo(cx, R.y1); c2.stroke(); c2.setLineDash([]);
-    c2.fillStyle = '#2c3e50'; c2.font = '600 14px sans-serif'; c2.textAlign = 'center'; c2.textBaseline = 'top'; c2.fillText('gain at each cut position', 300, R.y1 + 6);
+    c2.fillStyle = TL.tok('--fig-teal', '#0F766E'); c2.beginPath(); c2.moveTo(px - 7 * k, R.y0 - 10 * k); c2.lineTo(px + 7 * k, R.y0 - 10 * k); c2.lineTo(px, R.y0); c2.fill();
+    c2.font = '400 14px sans-serif'; c2.textAlign = px > 420 ? 'right' : 'left'; c2.textBaseline = 'top'; c2.fillText('best cut', px + (px > 420 ? -10 * k : 10 * k), 2);
+    c2.strokeStyle = TL.tok('--fig-ink', '#1E293B'); c2.lineWidth = 2.5; c2.setLineDash([6, 4]); c2.beginPath(); c2.moveTo(cx, R.y0); c2.lineTo(cx, R.y1); c2.stroke(); c2.setLineDash([]);
+    c2.fillStyle = TL.tok('--fig-ink', '#1E293B'); c2.font = '400 14px sans-serif'; c2.textAlign = 'center'; c2.textBaseline = 'top'; c2.fillText('gain at each cut position', 300, R.y1 + 6);
     var gi = Math.round(t * G), gpk = argmax(g.G);
     var featName = feat === 0 ? 'shake' : 'tilt';
     var cutVal = document.getElementById('spCutVal');
@@ -108,5 +108,7 @@
     var st = stages[Math.max(0, Math.min(stages.length - 1, Math.round(ordinal)))];
     cut.value = String(Math.round(st[1])); setFeat(st[0]);
   };
+  if (window.MutationObserver) new MutationObserver(function () { draw(); })
+    .observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   draw();
 })();

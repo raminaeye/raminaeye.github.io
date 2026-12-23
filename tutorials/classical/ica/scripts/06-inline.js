@@ -9,7 +9,7 @@
   var rnd = mulberry32(7), PTS = [];
   for (var i = 0; i < 150; i++) PTS.push([rnd() * 2 - 1, rnd() * 2 - 1]);
   function el(n, at) { var e = document.createElementNS(NS, n); for (var k in at) e.setAttribute(k, at[k]); return e; }
-  function plate(svgEl, id, W, H2) { var defs = el('defs', {}), grad = el('linearGradient', { id: id, x1: 0, y1: 0, x2: 0, y2: 1 }); grad.appendChild(el('stop', { offset: '0%', 'stop-color': '#ffffff' })); grad.appendChild(el('stop', { offset: '100%', 'stop-color': '#fbfcfd' })); defs.appendChild(grad); svgEl.appendChild(defs); svgEl.appendChild(el('rect', { x: 1, y: 1, width: 638, height: H2 - 2, rx: 14, style: 'fill:url(#' + id + ');stroke:#e2e8f0;stroke-width:1.2' })); var root = el('g', { transform: 'translate(20 20) scale(' + (600 / W) + ')' }); svgEl.appendChild(root); return root; }
+  function plate(svgEl, id, W, H2) { var defs = el('defs', {}), grad = el('linearGradient', { id: id, x1: 0, y1: 0, x2: 0, y2: 1 }); grad.appendChild(el('stop', { offset: '0%', style: 'stop-color:var(--fig-panel)' })); grad.appendChild(el('stop', { offset: '100%', style: 'stop-color:var(--fig-bg)' })); defs.appendChild(grad); svgEl.appendChild(defs); svgEl.appendChild(el('rect', { x: 1, y: 1, width: 638, height: H2 - 2, rx: 14, style: 'fill:url(#' + id + ');stroke:var(--fig-border);stroke-width:1.2' })); var root = el('g', { transform: 'translate(20 20) scale(' + (600 / W) + ')' }); svgEl.appendChild(root); return root; }
   function text(x, y, s, cls) { var t = el('text', { x: x, y: y, 'class': cls }); t.textContent = s; return t; }
   function marker(id, fill) {
     var m = el('marker', { id: id, markerWidth: 7, markerHeight: 7, refX: 5, refY: 2.5, orient: 'auto-start-reverse' });
@@ -17,9 +17,9 @@
     return m;
   }
   var defs = el('defs', {});
-  defs.appendChild(marker('f2-arr-r', '#c0392b'));
-  defs.appendChild(marker('f2-arr-b', '#1f618d'));
-  defs.appendChild(marker('f2-arr-o', '#a04000'));
+  defs.appendChild(marker('f2-arr-r', 'var(--fig-rose)'));
+  defs.appendChild(marker('f2-arr-b', 'var(--fig-blue)'));
+  defs.appendChild(marker('f2-arr-o', 'var(--fig-amber)'));
   var root = plate(svg, 'f2-plate', 340, 569);
   svg.appendChild(defs);
   var ptsG = el('g', {}), pcaG = el('g', {}), icaG = el('g', {}), pcaLabG = el('g', {}), icaLabG = el('g', {});
@@ -64,21 +64,21 @@
     pcaG.appendChild(pl);
     var pp = labPos([-v[0], -v[1]], r1, 1.18, 16);
     var plt = text(pp[0], pp[1], 'PCA', 'mtd-red');
-    plt.setAttribute('style', 'font-size:14px;font-weight:700'); plt.setAttribute('text-anchor', 'middle');
+    plt.setAttribute('style', 'font-size:14px;font-weight:400'); plt.setAttribute('text-anchor', 'middle');
     pcaLabG.appendChild(plt); pcaLab = plt;
     var rb = reach(e1), ro = reach(e2);
     icaG.appendChild(el('line', { x1: CX, y1: CY, x2: X(e1[0] * rb), y2: Y(e1[1] * rb), 'class': 'mtd-s mtd-c1', style: 'stroke-width:2.6px', 'marker-end': 'url(#f2-arr-b)' }));
     icaG.appendChild(el('line', { x1: CX, y1: CY, x2: X(e2[0] * ro), y2: Y(e2[1] * ro), 'class': 'mtd-s mtd-c2', style: 'stroke-width:2.6px', 'marker-end': 'url(#f2-arr-o)' }));
     var ip = labPos(e1, rb, 1.06);
     var ilt = text(ip[0], ip[1], 'ICA', '');
-    ilt.setAttribute('style', 'font-size:14px;font-weight:700'); ilt.setAttribute('text-anchor', 'middle');
+    ilt.setAttribute('style', 'font-size:14px;font-weight:400'); ilt.setAttribute('text-anchor', 'middle');
     icaLabG.appendChild(ilt); icaLab = ilt;
   }
   function applyMode() {
     pcaG.style.opacity = (mode === 'ica') ? 0.25 : 1;
     icaG.style.opacity = (mode === 'pca') ? 0.25 : 1;
-    if (pcaLab) { pcaLab.style.opacity = 1; pcaLab.style.fill = (mode === 'ica') ? '#5d6d7e' : ''; pcaLab.style.fontWeight = (mode === 'ica') ? '600' : '700'; }
-    if (icaLab) { icaLab.style.opacity = 1; icaLab.style.fill = (mode === 'pca') ? '#5d6d7e' : ''; icaLab.style.fontWeight = (mode === 'pca') ? '600' : '700'; }
+    if (pcaLab) { pcaLab.style.opacity = 1; pcaLab.style.fill = (mode === 'ica') ? 'var(--fig-muted)' : ''; pcaLab.style.fontWeight = '400'; }
+    if (icaLab) { icaLab.style.opacity = 1; icaLab.style.fill = (mode === 'pca') ? 'var(--fig-muted)' : ''; icaLab.style.fontWeight = '400'; }
     pcaBtn.setAttribute('aria-pressed', String(mode === 'pca'));
     icaBtn.setAttribute('aria-pressed', String(mode === 'ica'));
   }

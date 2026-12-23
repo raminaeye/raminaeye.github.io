@@ -66,14 +66,14 @@ function fitRounds(V, K, keepAll) {
 function rkNames(Wfinal, K) {
   var M = Wfinal.length, pure = [[], [], []], i, k;
   for (i = 0; i < M; i++) { pure[0].push(i >= 3 && i <= 5 ? (i === 4 ? 0.9 : 0.55) : 0); pure[1].push(i >= 16 && i <= 18 ? [0.7, 1, 0.6][i - 16] : 0); pure[2].push(1 - 0.4 * i / (M - 1)); }
-  var COL = [['#1f618d', '#5dade2'], ['#a04000', '#f0b27a'], ['#0e6b59', '#76d7c4']];
+  var COL = [['var(--fig-blue)', 'color-mix(in srgb, var(--fig-blue) 55%, white)'], ['var(--fig-amber)', 'color-mix(in srgb, var(--fig-amber) 55%, white)'], ['#0e6b59', 'color-mix(in srgb, var(--fig-teal) 55%, white)']];
   function cos(a, b) { var d = 0, x = 0, y = 0; for (var q = 0; q < a.length; q++) { d += a[q] * b[q]; x += a[q] * a[q]; y += b[q] * b[q]; } return d / Math.sqrt(x * y + 1e-12); }
   var used = [0, 0, 0], col = [], lab = [];
   for (k = 0; k < K; k++) {
     var w = Wfinal.map(function (r) { return r[k]; }), best = 0, bv = -1;
     for (var s = 0; s < 3; s++) { var cv = cos(w, pure[s]); if (cv > bv) { bv = cv; best = s; } }
     var u = used[best]++;
-    col.push(K === 1 ? '#5d6d7e' : COL[best][Math.min(u, 1)]);
+    col.push(K === 1 ? 'var(--fig-muted)' : COL[best][Math.min(u, 1)]);
     lab.push(K === 1 ? 'all three in one' : ['hum', 'speech', 'click'][best] + (u ? ', 2nd' : ''));
   }
   if (K > 1 && !used[2]) { var hi = lab.indexOf('hum'); if (hi >= 0) lab[hi] = 'hum + click'; }
@@ -83,7 +83,7 @@ function rkNames(Wfinal, K) {
    s_r = cosine of the template at round r to its own sound minus its cosine to the next-closest sound (the sounds of rkNames).
    t = clamp((s_r - s_1) / (s_end - s_1)) ^ TPOW, measured from round 1 (round 1 mostly removes the random floor, which earns
    no colour), kept monotone by a running max so a colour never slides back. t = 0 at rounds 0 and 1, 1 at round 300. Rank 1 stays grey. */
-var RK_GREY = '#95a5a6', RK_TPOW = 1.5;
+var RK_GREY = 'var(--fig-muted)', RK_TPOW = 1.5;
 function rkCos(a, b) { var d = 0, x = 0, y = 0; for (var q = 0; q < a.length; q++) { d += a[q] * b[q]; x += a[q] * a[q]; y += b[q] * b[q]; } return d / Math.sqrt(x * y + 1e-12); }
 function rkPure(M) { var pure = [[], [], []], i; for (i = 0; i < M; i++) { pure[0].push(i >= 3 && i <= 5 ? (i === 4 ? 0.9 : 0.55) : 0); pure[1].push(i >= 16 && i <= 18 ? [0.7, 1, 0.6][i - 16] : 0); pure[2].push(1 - 0.4 * i / (M - 1)); } return pure; }
 function rkProgress(pos, K) {
@@ -136,17 +136,17 @@ function rkReadout(round, err) { return 'squared error ' + rkErrText(err); }   /
   }
   V.forEach(function (r) { r.forEach(function (v) { HMAX = Math.max(HMAX, v); }); });
   function el(n, a, t) { var e = document.createElementNS(NS, n); for (var q in a) e.setAttribute(q, a[q]); if (t !== undefined) e.textContent = t; return e; }
-  function plate(svgEl, id, W, H2) { var defs = el('defs', {}), grad = el('linearGradient', { id: id, x1: 0, y1: 0, x2: 0, y2: 1 }); grad.appendChild(el('stop', { offset: '0%', 'stop-color': '#ffffff' })); grad.appendChild(el('stop', { offset: '100%', 'stop-color': '#fbfcfd' })); defs.appendChild(grad); svgEl.appendChild(defs); svgEl.appendChild(el('rect', { x: 1, y: 1, width: 638, height: H2 - 2, rx: 14, style: 'fill:url(#' + id + ');stroke:#e2e8f0;stroke-width:1.2' })); var root = el('g', { transform: 'translate(20 20) scale(' + (600 / W) + ')' }); svgEl.appendChild(root); return root; }
+  function plate(svgEl, id, W, H2) { var defs = el('defs', {}), grad = el('linearGradient', { id: id, x1: 0, y1: 0, x2: 0, y2: 1 }); grad.appendChild(el('stop', { offset: '0%', style: 'stop-color:var(--fig-panel)' })); grad.appendChild(el('stop', { offset: '100%', style: 'stop-color:var(--fig-bg)' })); defs.appendChild(grad); svgEl.appendChild(defs); svgEl.appendChild(el('rect', { x: 1, y: 1, width: 638, height: H2 - 2, rx: 14, style: 'fill:url(#' + id + ');stroke:var(--fig-border);stroke-width:1.2' })); var root = el('g', { transform: 'translate(20 20) scale(' + (600 / W) + ')' }); svgEl.appendChild(root); return root; }
   var CW = 180 / N, CH = 3.5, Y0 = 26;
   function heat(x0, A) {
     var g = el('g', {});
     for (var a = 0; a < M; a++) for (var b = 0; b < N; b++) {
       var v = Math.pow(Math.max(0, A[a][b]) / HMAX, RK.GAMMA); if (v < 0.04) continue;
-      g.appendChild(el('rect', { x: (x0 + b * CW).toFixed(2), y: (Y0 + (M - 1 - a) * CH).toFixed(2), width: (CW + 0.05).toFixed(2), height: CH + 0.05, style: 'fill:#1b2631;fill-opacity:' + Math.min(1, v).toFixed(2) }));
+      g.appendChild(el('rect', { x: (x0 + b * CW).toFixed(2), y: (Y0 + (M - 1 - a) * CH).toFixed(2), width: (CW + 0.05).toFixed(2), height: CH + 0.05, style: 'fill:var(--fig-ink);fill-opacity:' + Math.min(1, v).toFixed(2) }));
     }
     return g;
   }
-  var T17 = 'font-size:17px', B17 = 'font-size:17px;font-weight:700';
+  var T17 = 'font-size:17px', B17 = 'font-size:17px;font-weight:400';
   var EX0 = 60, EY0 = 316, EY1 = 366, STEP = 17.5, XLAST = 362, GAP0 = 340, GAP1 = 355;
   function ex(p) { return p < P ? EX0 + p * STEP : XLAST; }
   function ey(e) { return EY1 - (EY1 - EY0) * Math.min(e, RK.ERR_TOP) / RK.ERR_TOP; }
@@ -181,7 +181,7 @@ function rkReadout(round, err) { return 'squared error ' + rkErrText(err); }   /
      once (on its first visit) and only their sizes and colours change. */
   var heatG = el('g', {}), cells = [], cellOp = [], a, b;
   for (a = 0; a < M; a++) for (b = 0; b < N; b++) {
-    var c = el('rect', { x: (196 + b * CW).toFixed(2), y: (Y0 + (M - 1 - a) * CH).toFixed(2), width: (CW + 0.05).toFixed(2), height: CH + 0.05, fill: '#1b2631', 'fill-opacity': '0' });
+    var c = el('rect', { x: (196 + b * CW).toFixed(2), y: (Y0 + (M - 1 - a) * CH).toFixed(2), width: (CW + 0.05).toFixed(2), height: CH + 0.05, style: 'fill:var(--fig-ink);fill-opacity:0' });
     heatG.appendChild(c); cells.push(c); cellOp.push('0');
   }
   dyn.appendChild(heatG);

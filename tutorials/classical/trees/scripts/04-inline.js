@@ -12,33 +12,33 @@
      var PX0 = 10, PX1 = 390, PY0 = 176, PY1 = 460;
      function px(x) { return PX0 + x * (PX1 - PX0); }
      function py(y) { return PY1 - y * (PY1 - PY0); }
-     var C0 = '#d35400', C1 = '#1f5f99';
+     var C0 = 'var(--fig-amber)', C1 = 'var(--fig-blue)';
      function rect(x0, x1, y0, y1, fill) {
        return '<rect x="' + px(x0).toFixed(1) + '" y="' + py(y1).toFixed(1) + '" width="' + (px(x1) - px(x0)).toFixed(1) +
-         '" height="' + (py(y0) - py(y1)).toFixed(1) + '" fill="' + fill + '" opacity="0.16"/>';
+         '" height="' + (py(y0) - py(y1)).toFixed(1) + '" style="fill:' + fill + '" opacity="0.16"/>';
      }
      function wall(x1, y1, x2, y2) {
-       return '<line x1="' + px(x1).toFixed(1) + '" y1="' + py(y1).toFixed(1) + '" x2="' + px(x2).toFixed(1) + '" y2="' + py(y2).toFixed(1) + '" stroke="#2c3e50" stroke-width="3"/>';
+       return '<line x1="' + px(x1).toFixed(1) + '" y1="' + py(y1).toFixed(1) + '" x2="' + px(x2).toFixed(1) + '" y2="' + py(y2).toFixed(1) + '" style="stroke:var(--fig-ink)" stroke-width="3"/>';
      }
      var LEAF_X = [50, 150, 250, 350];
      function box(cx, cy, w, h, fill, stroke, sw) {
-       return '<rect x="' + (cx - w / 2) + '" y="' + (cy - h / 2) + '" width="' + w + '" height="' + h + '" rx="6" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + sw + '"/>';
+       return '<rect x="' + (cx - w / 2) + '" y="' + (cy - h / 2) + '" width="' + w + '" height="' + h + '" rx="6" style="fill:' + fill + ';stroke:' + stroke + '" stroke-width="' + sw + '"/>';
      }
-     function tedge(x1, y1, x2, y2) { return '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="#5d6d7e" stroke-width="3.5"/>'; }
-     function elabel(x, y, anchor, str) { return '<text x="' + x + '" y="' + y + '" text-anchor="' + anchor + '" font-size="15" font-weight="700" fill="#5d6d7e">' + str + '</text>'; }
+     function tedge(x1, y1, x2, y2) { return '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" style="stroke:var(--fig-muted)" stroke-width="3.5"/>'; }
+     function elabel(x, y, anchor, str) { return '<text x="' + x + '" y="' + y + '" text-anchor="' + anchor + '" font-size="15" font-weight="400" style="fill:var(--fig-muted)">' + str + '</text>'; }
      function nm(f) { return f === 0 ? 'shake' : 'tilt'; }
      function q(node) { return nm(node.f) + ' low?'; }
      function side(node, left) { return (left ? 'low ' : 'high ') + nm(node.f); }
-     function blabel(x, y, str) { return '<text x="' + x + '" y="' + y + '" text-anchor="middle" font-size="17" fill="#2c3e50">' + str + '</text>'; }
-     function plab(x, y, anchor, str) { return '<text x="' + x + '" y="' + y + '" text-anchor="' + anchor + '" font-size="17" font-weight="600" fill="#2c3e50" stroke="#ffffff" stroke-width="4" paint-order="stroke">' + str + '</text>'; }
+     function blabel(x, y, str) { return '<text x="' + x + '" y="' + y + '" text-anchor="middle" font-size="17" style="fill:var(--fig-ink)">' + str + '</text>'; }
+     function plab(x, y, anchor, str) { return '<text x="' + x + '" y="' + y + '" text-anchor="' + anchor + '" font-size="17" font-weight="400" style="fill:var(--fig-ink);stroke:var(--fig-panel)" stroke-width="4" paint-order="stroke">' + str + '</text>'; }
      function strip(step) {
        var s = '';
-       s += box(200, 30, 120, 32, step >= 2 ? '#eaf4fb' : '#ffffff', step >= 2 ? '#3498db' : '#bdc3c7', 2);
+       s += box(200, 30, 120, 32, step >= 2 ? 'var(--fig-blue-fill)' : 'var(--fig-panel)', step >= 2 ? 'var(--fig-blue)' : 'var(--fig-border)', 2);
        s += blabel(200, 36, step === 1 ? 'all windows' : q(T));
        if (step >= 3) {
          s += tedge(200, 46, 110, 76) + tedge(200, 46, 290, 76);
          s += elabel(146, 62, 'end', 'yes') + elabel(254, 62, 'start', 'no');
-         s += box(110, 92, 120, 32, '#ffffff', '#bdc3c7', 1.5) + box(290, 92, 120, 32, '#ffffff', '#bdc3c7', 1.5);
+         s += box(110, 92, 120, 32, 'var(--fig-panel)', 'var(--fig-border)', 1.5) + box(290, 92, 120, 32, 'var(--fig-panel)', 'var(--fig-border)', 1.5);
          if (step === 3) { s += blabel(110, 98, side(T, true)) + blabel(290, 98, side(T, false)); }
          else { s += blabel(110, 98, q(T.left)) + blabel(290, 98, q(T.right)); }
        }
@@ -46,7 +46,7 @@
          s += tedge(110, 108, 50, 138) + tedge(110, 108, 150, 138) + tedge(290, 108, 250, 138) + tedge(290, 108, 350, 138);
          for (var i = 0; i < 4; i++) {
            var mv = leafs[i].p >= 0.5;
-           s += box(LEAF_X[i], 154, 96, 32, step >= 5 ? (mv ? '#d6e4f0' : '#fbe3d1') : '#ffffff', '#bdc3c7', 1.5);
+           s += box(LEAF_X[i], 154, 96, 32, step >= 5 ? (mv ? 'var(--fig-blue-fill)' : 'var(--fig-amber-fill)') : 'var(--fig-panel)', 'var(--fig-border)', 1.5);
            s += blabel(LEAF_X[i], 160, step >= 5 ? (mv ? 'moving' : 'still') : '?');
          }
        }
@@ -65,15 +65,15 @@
      }
      function pt(x, c) {
        var X = px(x[0]).toFixed(1), Y = py(x[1]).toFixed(1);
-       if (c === 1) return '<circle cx="' + X + '" cy="' + Y + '" r="4.2" fill="' + C1 + '" stroke="#1b2631" stroke-width="1.6"/>';
-       return '<rect x="' + (X - 3.8).toFixed(1) + '" y="' + (Y - 3.8).toFixed(1) + '" width="7.6" height="7.6" fill="' + C0 + '" stroke="#1b2631" stroke-width="1.6"/>';
+       if (c === 1) return '<circle cx="' + X + '" cy="' + Y + '" r="4.2" style="fill:' + C1 + ';stroke:var(--fig-ink)" stroke-width="1.6"/>';
+       return '<rect x="' + (X - 3.8).toFixed(1) + '" y="' + (Y - 3.8).toFixed(1) + '" width="7.6" height="7.6" style="fill:' + C0 + ';stroke:var(--fig-ink)" stroke-width="1.6"/>';
      }
      function plane(step) {
        var s = '', i;
        if (step === 5) { var rg = []; regions(T, 0, 1, 0, 1, rg); rg.forEach(function (r) { s += rect(r[0], r[1], r[2], r[3], r[4]); }); }
        for (i = 0; i < D.X.length; i++) s += pt(D.X[i], D.y[i]);
        if (step >= 2) s += walls(T, 0, 1, 0, 1, 0, step >= 4 ? 2 : 1);
-       s += '<rect x="' + PX0 + '" y="' + PY0 + '" width="' + (PX1 - PX0) + '" height="' + (PY1 - PY0) + '" fill="none" stroke="#bdc3c7" stroke-width="1"/>';
+       s += '<rect x="' + PX0 + '" y="' + PY0 + '" width="' + (PX1 - PX0) + '" height="' + (PY1 - PY0) + '" fill="none" style="stroke:var(--fig-border)" stroke-width="1"/>';
        s += plab(PX1 - 6, PY1 - 8, 'end', 'shake \u2192');
        s += plab(PX0 + 6, PY0 + 18, 'start', 'tilt \u2191');
        return s;
@@ -102,8 +102,8 @@
        var plateH = Math.round(40 + 1.5 * (470 + dy));
        svg.setAttribute('viewBox', '0 0 640 ' + plateH);
        svg.innerHTML = '<defs><linearGradient id="f4-plate" x1="0" y1="0" x2="0" y2="1">' +
-         '<stop offset="0%" stop-color="#ffffff"/><stop offset="100%" stop-color="#fbfcfd"/></linearGradient></defs>' +
-         '<rect x="1" y="1" width="638" height="' + (plateH - 2) + '" rx="14" style="fill:url(#f4-plate);stroke:#e2e8f0;stroke-width:1.2"/>' +
+         '<stop offset="0%" style="stop-color:var(--fig-panel)"/><stop offset="100%" style="stop-color:var(--fig-bg)"/></linearGradient></defs>' +
+         '<rect x="1" y="1" width="638" height="' + (plateH - 2) + '" rx="14" style="fill:url(#f4-plate);stroke:var(--fig-border);stroke-width:1.2"/>' +
          '<g transform="translate(20 20) scale(1.5)">' + strip(n) +
          '<g transform="translate(0,' + dy + ')">' + plane(n) + '</g></g>';
        outcome.textContent = OUT[n - 1];

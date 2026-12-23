@@ -1,6 +1,8 @@
 
 /* trees-lab: shared helpers for this page's tools (seeded data, CART, drawing). */
 var TL = (function () {
+  function tok(name, fb) { var v = getComputedStyle(document.body || document.documentElement).getPropertyValue(name).trim(); return v || fb; }
+  function tokA(name, fb, a) { var c = tok(name, fb), m = c.match(/^#([0-9a-f]{6})$/i); if (!m) return c; var n = parseInt(m[1], 16); return 'rgba(' + (n >> 16) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')'; }
   function rng32(seed) {
     var a = seed >>> 0;
     return function () {
@@ -80,7 +82,7 @@ var TL = (function () {
     return X.length ? ok / X.length : 0;
   }
   /* Drawing. Plot area in canvas pixels; data live in [0,1] x [0,1]. */
-  var C1 = '#1f5f99', C0 = '#d35400';
+  function C1() { return tok('--fig-blue', '#2563EB'); } function C0() { return tok('--fig-amber', '#B45309'); }
   function frame(ctx, W, H, pad) { var k = K(ctx); return { x0: pad.l * k, x1: W - pad.r, y0: pad.t, y1: H - pad.b * k }; }
   function px(F, v) { return F.x0 + v * (F.x1 - F.x0); }
   function py(F, v) { return F.y1 - v * (F.y1 - F.y0); }
@@ -88,7 +90,7 @@ var TL = (function () {
     var nx = cells, ny = cells, w = (F.x1 - F.x0) / nx, h = (F.y1 - F.y0) / ny;
     for (var i = 0; i < nx; i++) for (var j = 0; j < ny; j++) {
       var x = [(i + 0.5) / nx, 1 - (j + 0.5) / ny];
-      if (gray) { ctx.fillStyle = '#eef1f4'; }
+      if (gray) { ctx.fillStyle = tok('--fig-grid', '#E2E8F0'); }
       else {
         var p = pFn(x), a = Math.abs(p - 0.5) * 2;
         ctx.fillStyle = p >= 0.5 ? 'rgba(31,95,153,' + (0.06 + 0.22 * a).toFixed(3) + ')' : 'rgba(211,84,0,' + (0.06 + 0.22 * a).toFixed(3) + ')';
@@ -99,9 +101,9 @@ var TL = (function () {
   function point(ctx, F, x, c, opt) {
     opt = opt || {};
     var k = Math.sqrt(K(ctx)), X = px(F, x[0]), Y = py(F, x[1]), r = (opt.r || 4.6) * k;
-    ctx.lineWidth = 2 * k; ctx.strokeStyle = '#1b2631';
-    ctx.fillStyle = opt.gray ? '#aab4bd' : (c === 1 ? C1 : C0);
-    if (opt.hollow) ctx.fillStyle = '#ffffff';
+    ctx.lineWidth = 2 * k; ctx.strokeStyle = tok('--fig-ink', '#1E293B');
+    ctx.fillStyle = opt.gray ? tok('--fig-border', '#CBD5E1') : (c === 1 ? C1() : C0());
+    if (opt.hollow) ctx.fillStyle = tok('--fig-bg', '#F8FAFC');
     ctx.beginPath();
     if (c === 1) ctx.arc(X, Y, r, 0, 2 * Math.PI);
     else ctx.rect(X - r * 0.9, Y - r * 0.9, r * 1.8, r * 1.8);
@@ -113,14 +115,14 @@ var TL = (function () {
       ctx.stroke();
     }
     if (opt.ring) {
-      ctx.lineWidth = 2.4 * k; ctx.strokeStyle = '#c0392b';
+      ctx.lineWidth = 2.4 * k; ctx.strokeStyle = tok('--fig-rose', '#BE123C');
       ctx.beginPath(); ctx.arc(X, Y, r + 4.2 * k, 0, 2 * Math.PI); ctx.stroke();
     }
   }
   function axes(ctx, F, xl, yl) {
-    ctx.strokeStyle = '#5d6d7e'; ctx.lineWidth = 1.2;
+    ctx.strokeStyle = tok('--fig-muted', '#64748B'); ctx.lineWidth = 1.2;
     ctx.strokeRect(F.x0, F.y0, F.x1 - F.x0, F.y1 - F.y0);
-    ctx.fillStyle = '#2c3e50'; ctx.font = '600 15px sans-serif';
+    ctx.fillStyle = tok('--fig-ink', '#1E293B'); ctx.font = '400 15px sans-serif';
     ctx.textAlign = 'center'; ctx.textBaseline = 'top';
     ctx.fillText(xl, (F.x0 + F.x1) / 2, F.y1 + 6);
     if (yl) {
@@ -148,7 +150,7 @@ var TL = (function () {
   function chart(ctx, R, series, opt) {
     opt = opt || {};
     var lo = opt.lo, hi = opt.hi;
-    ctx.strokeStyle = '#5d6d7e'; ctx.lineWidth = 1;
+    ctx.strokeStyle = tok('--fig-muted', '#64748B'); ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(R.x0, R.y0); ctx.lineTo(R.x0, R.y1); ctx.lineTo(R.x1, R.y1); ctx.stroke();
     series.forEach(function (s) {
       var n = s.ys.length; if (!n) return;
@@ -170,5 +172,5 @@ var TL = (function () {
     }).join('');
   }
   return { rng: rng32, gauss: gauss, har: har, tree: tree, leafOf: leafOf, prob: prob, range: range, acc: acc,
-    frame: frame, K: K, px: px, py: py, shade: shade, point: point, axes: axes, canvasFit: canvasFit, chart: chart, bars: bars, C1: C1, C0: C0 };
+    frame: frame, K: K, px: px, py: py, shade: shade, point: point, axes: axes, canvasFit: canvasFit, chart: chart, bars: bars, tok: tok, tokA: tokA, C1: C1, C0: C0 };
 })();

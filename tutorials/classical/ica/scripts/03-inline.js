@@ -9,7 +9,7 @@
   if (!svg || !bars) return;
   var C = 130, S = 90 / Math.SQRT2;
   function el(n, a) { var e = document.createElementNS(NS, n); for (var k in a) e.setAttribute(k, a[k]); return e; }
-  function plate(svgEl, id, W, H2) { var defs = el('defs', {}), grad = el('linearGradient', { id: id, x1: 0, y1: 0, x2: 0, y2: 1 }); grad.appendChild(el('stop', { offset: '0%', 'stop-color': '#ffffff' })); grad.appendChild(el('stop', { offset: '100%', 'stop-color': '#fbfcfd' })); defs.appendChild(grad); svgEl.appendChild(defs); svgEl.appendChild(el('rect', { x: 1, y: 1, width: 638, height: H2 - 2, rx: 14, style: 'fill:url(#' + id + ');stroke:#e2e8f0;stroke-width:1.2' })); var root = el('g', { transform: 'translate(20 20) scale(' + (600 / W) + ')' }); svgEl.appendChild(root); return root; }
+  function plate(svgEl, id, W, H2) { var defs = el('defs', {}), grad = el('linearGradient', { id: id, x1: 0, y1: 0, x2: 0, y2: 1 }); grad.appendChild(el('stop', { offset: '0%', style: 'stop-color:var(--fig-panel)' })); grad.appendChild(el('stop', { offset: '100%', style: 'stop-color:var(--fig-bg)' })); defs.appendChild(grad); svgEl.appendChild(defs); svgEl.appendChild(el('rect', { x: 1, y: 1, width: 638, height: H2 - 2, rx: 14, style: 'fill:url(#' + id + ');stroke:var(--fig-border);stroke-width:1.2' })); var root = el('g', { transform: 'translate(20 20) scale(' + (600 / W) + ')' }); svgEl.appendChild(root); return root; }
   function ang(w) { var a = Math.atan2(w[1], w[0]) * 180 / Math.PI; a = ((a % 180) + 180) % 180; return a; }
   function line(a, L, cls) { var r = a * Math.PI / 180; return el('line', { x1: C - L * Math.cos(r), y1: C + L * Math.sin(r), x2: C + L * Math.cos(r), y2: C - L * Math.sin(r), 'class': cls }); }
   function draw() {
@@ -21,13 +21,15 @@
     var w = W[step], a = ang(w), done = step === 4, r = a * Math.PI / 180;
     var ar = 30, p = 'M ' + (C + ar) + ' ' + C + ' A ' + ar + ' ' + ar + ' 0 0 0 ' + (C + ar * Math.cos(r)) + ' ' + (C - ar * Math.sin(r));
     if (a > 0.5) root.appendChild(el('path', { d: p, 'class': 'fa-arc' }));
-    root.appendChild(line(a, 112, 'fa-w' + (done ? ' done' : '')));
+    var mdefs = el('defs', {});
+    [['fa-arr', 'var(--fig-ink)'], ['fa-arr-done', 'var(--fig-teal)']].forEach(function (q) { var mk = el('marker', { id: q[0], viewBox: '0 0 10 10', refX: 8.6, refY: 5, markerWidth: 12, markerHeight: 12, markerUnits: 'userSpaceOnUse', orient: 'auto-start-reverse' }); mk.appendChild(el('path', { d: 'M 1 1.5 L 9 5 L 1 8.5 z', style: 'fill:' + q[1] + ';stroke:none' })); mdefs.appendChild(mk); });
+    root.appendChild(mdefs);
+    var wline = line(a, 118, 'fa-w' + (done ? ' done' : '')); wline.setAttribute('marker-end', 'url(#' + (done ? 'fa-arr-done' : 'fa-arr') + ')'); root.appendChild(wline);
     var t = Math.atan2(w[1], w[0]), hx = C + 118 * Math.cos(t), hy = C - 118 * Math.sin(t), h = 11;
     var bx = hx - h * Math.cos(t), by = hy + h * Math.sin(t);
-    root.appendChild(el('polygon', { points: hx + ',' + hy + ' ' + (bx - 5 * Math.sin(t)) + ',' + (by - 5 * Math.cos(t)) + ' ' + (bx + 5 * Math.sin(t)) + ',' + (by + 5 * Math.cos(t)), 'class': 'fa-wh' + (done ? ' done' : '') }));
     var dx = Math.cos(t), dy = -Math.sin(t), nx = -dy, ny = dx; if (ny > 0 || (ny === 0 && nx > 0)) { nx = -nx; ny = -ny; }
     var tx = hx + 6 * dx + 16 * nx, ty = hy + 6 * dy + 16 * ny;
-    var wl = el('text', { x: Math.max(10, Math.min(250, tx)), y: Math.max(16, Math.min(252, ty + 5)), 'text-anchor': 'middle', style: 'font-size:15px;font-weight:700;font-style:italic' }); wl.textContent = 'w'; root.appendChild(wl);
+    var wl = el('text', { x: Math.max(10, Math.min(250, tx)), y: Math.max(16, Math.min(252, ty + 5)), 'text-anchor': 'middle', style: 'font-size:15px;font-weight:400;font-style:italic' }); wl.textContent = 'w'; root.appendChild(wl);
     for (var i = 0; i < 4; i++) {
       var px = C + Z[0][i] * S, py = C - Z[1][i] * S;
       root.appendChild(el('circle', { cx: px, cy: py, r: 6, 'class': 'ica-gdot' }));

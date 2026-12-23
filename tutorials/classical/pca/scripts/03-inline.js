@@ -29,6 +29,7 @@
      var scopeNote = document.getElementById('kScopeNote');
      if (!slider || !canvas || !canvas.getContext || !P) return;
      var ctx = canvas.getContext('2d');
+     function tok(name, fb) { var v = getComputedStyle(document.body || document.documentElement).getPropertyValue(name).trim(); return v || fb; }
      var W = canvas.width, H = canvas.height;
 
      var faceIdx = 0, kCur = 10;
@@ -102,8 +103,9 @@
        }
        ctx.setTransform(kk, 0, 0, kk, 0, 0);
        ctx.clearRect(0, 0, W, H);
-       ctx.fillStyle = '#2c3e50';
-       ctx.font = 'bold ' + fs(15) + 'px sans-serif';
+       ctx.fillStyle = tok('--fig-bg', '#F8FAFC'); ctx.fillRect(0, 0, W, H);
+       ctx.fillStyle = tok('--fig-ink', '#1E293B');
+       ctx.font = '400 ' + fs(15) + 'px sans-serif';
        ctx.textAlign = 'center';
        ctx.fillText('original', 160, titleY);
        var rightTitle = 'reconstruction';
@@ -112,25 +114,25 @@
           label with a 10px margin so the whole word is readable. */
        var rightX = 480, titlePx = 15;
        if (SC > 1.3) { titlePx = 12; }
-       ctx.font = 'bold ' + fs(titlePx) + 'px sans-serif';
+       ctx.font = '400 ' + fs(titlePx) + 'px sans-serif';
        var rtw = ctx.measureText(rightTitle).width;
        if (rightX + rtw / 2 > W - 10) rightX = W - 10 - rtw / 2;
        ctx.fillText(rightTitle, rightX, titleY);
        ctx.font = fs(12) + 'px sans-serif';
-       ctx.fillStyle = '#5d6d7e';
+       ctx.fillStyle = tok('--fig-muted', '#64748B');
        ctx.fillText('all its pixels', 160, subY);
        ctx.fillText('just its code', 480, subY);
 
        drawGray(faces[fi], 60, faceTop, faceSize, 0, 1);
        var r = recon(fi, k);
        drawGray(r, 380, faceTop, faceSize, 0, 1);
-       ctx.strokeStyle = '#bdc3c7'; ctx.lineWidth = 1;
+       ctx.strokeStyle = tok('--fig-border', '#CBD5E1'); ctx.lineWidth = 1;
        ctx.strokeRect(60.5, faceTop + 0.5, faceSize, faceSize);
        ctx.strokeRect(380.5, faceTop + 0.5, faceSize, faceSize);
 
        /* eigenface strip: 24 cells, first k lit */
-       ctx.fillStyle = '#2c3e50';
-       ctx.font = 'bold ' + fs(14) + 'px sans-serif';
+       ctx.fillStyle = tok('--fig-ink', '#1E293B');
+       ctx.font = '400 ' + fs(14) + 'px sans-serif';
        ctx.textAlign = 'center';
        ctx.fillText('the 24 eigenfaces', W / 2, stripTitleY);
        var x0 = (W - (12 * (cell + gap) - gap)) / 2;
@@ -143,11 +145,11 @@
          if (e >= k) ctx.globalAlpha = 0.6;
          drawGray(ev, cx, cy, cell, mn, mx);
          ctx.restore();
-         ctx.strokeStyle = e < k ? '#1f618d' : '#d5dbdb';
+         ctx.strokeStyle = e < k ? tok('--fig-blue', '#2563EB') : tok('--fig-border', '#CBD5E1');
          ctx.lineWidth = e < k ? 2 : 1;
          ctx.strokeRect(cx + 0.5, cy + 0.5, cell, cell);
        }
-       ctx.fillStyle = '#5d6d7e';
+       ctx.fillStyle = tok('--fig-muted', '#64748B');
        ctx.font = fs(12) + 'px sans-serif';
        for (var li = 0; li < noteLines.length; li++) {
          ctx.fillText(noteLines[li], W / 2, noteY + li * Math.round(16 * SC));
@@ -261,6 +263,8 @@
        slider.value = String(FACE_SEQ[Math.max(0, Math.min(FACE_SEQ.length - 1, Math.round(ordinal)))]);
        update();
      };
-     update();
+     if (window.MutationObserver) new MutationObserver(function () { draw(faceIdx, shown ? kCur : 0, !shown); })
+    .observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  update();
    })();
    

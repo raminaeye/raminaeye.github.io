@@ -68,15 +68,15 @@
         stage units and lands at px CSS pixels on screen at any width. */
      var FSU = 1;
      function label(txt, x, y, px, color, bold) {
-       R.fillStyle = color || '#2c3e50';
-       R.font = (bold ? 'bold ' : '') + Math.round((px || 14) * FSU) + 'px sans-serif';
+       R.fillStyle = color || tok('--fig-ink', '#1E293B');
+       R.font = (bold ? '400 ' : '400 ') + Math.round((px || 14) * FSU) + 'px sans-serif';
        R.textAlign = 'center';
        R.fillText(txt, x, y);
      }
      function F(px) { return px * FSU; }
      function focal(x, y, w, h) {
        /* exactly one red box per frame: this stage's result (named in the key) */
-       R.strokeStyle = '#e74c3c'; R.lineWidth = 3;
+       R.strokeStyle = tok('--fig-rose', '#BE123C'); R.lineWidth = 3;
        R.strokeRect(x - 5.5, y - 5.5, w + 11, h + 11);
      }
 
@@ -85,22 +85,22 @@
      function drawS1() {
        drawGray(mean, 210, 90, 220, 0, 1);
        focal(210, 90, 220, 220);
-       label('average of the faces', 320, 330 + F(14), 14, '#5d6d7e');
+       label('average of the faces', 320, 330 + F(14), 14, tok('--fig-muted', '#64748B'));
      }
      function drawS2() {
        var c = centered(FI);
        drawGray(faces[FI], 40, 110, 150, 0, 1);
-       label('this face', 115, 270 + F(13), 13, '#5d6d7e');
-       label('\u2212', 220, 196, 30, '#2c3e50', true);
+       label('this face', 115, 270 + F(13), 13, tok('--fig-muted', '#64748B'));
+       label('\u2212', 220, 196, 30, tok('--fig-ink', '#1E293B'), true);
        drawGray(mean, 250, 110, 150, 0, 1);
-       label('mean face', 325, 270 + F(13), 13, '#5d6d7e');
-       label('=', 430, 196, 30, '#2c3e50', true);
+       label('mean face', 325, 270 + F(13), 13, tok('--fig-muted', '#64748B'));
+       label('=', 430, 196, 30, tok('--fig-ink', '#1E293B'), true);
        drawDiv(c, 460, 110, 150);
        focal(460, 110, 150, 150);
-       label('difference', 535, 270 + F(13), 13, '#5d6d7e');
+       label('difference', 535, 270 + F(13), 13, tok('--fig-muted', '#64748B'));
        var ly = 270 + F(13) + F(26);
-       label('red pixels are brighter than average', 320, ly, 13, '#c0392b');
-       label('blue pixels are darker than average', 320, ly + F(17), 13, '#2471a3');
+       label('red pixels are brighter than average', 320, ly, 13, tok('--fig-rose', '#BE123C'));
+       label('blue pixels are darker than average', 320, ly + F(17), 13, tok('--fig-blue', '#2563EB'));
      }
      function drawS3() {
        /* four faces with the same two pixels ringed in each: PCA records how
@@ -111,23 +111,23 @@
          drawGray(faces[j], xs[j], 110, sz, 0, 1);
          for (q = 0; q < 2; q++) {
            var cx = xs[j] + (px[q][0] + 0.5) * sz / N, cy = 110 + (px[q][1] + 0.5) * sz / N;
-           R.strokeStyle = '#f1c40f'; R.lineWidth = 3;
+           R.strokeStyle = tok('--fig-amber', '#B45309'); R.lineWidth = 3;
            R.beginPath(); R.arc(cx, cy, 7, 0, 2 * Math.PI); R.stroke();
          }
        }
        focal(34, 104, 572, 122);
-       label('the same two pixels in each face', 320, 262 + F(13), 13, '#5d6d7e');
-       label('PCA tracks how pairs move together', 320, 262 + F(13) + F(18), 13, '#5d6d7e');
+       label('the same two pixels in each face', 320, 262 + F(13), 13, tok('--fig-muted', '#64748B'));
+       label('PCA tracks how pairs move together', 320, 262 + F(13) + F(18), 13, tok('--fig-muted', '#64748B'));
      }
      function drawS4() {
        var xs = [36, 178, 320, 462], j, r;
        for (j = 0; j < 4; j++) {
          r = eigRange(eig[j]);
          drawGray(eig[j], xs[j], 110, 130, r[0], r[1]);
-         label('part ' + (j + 1), xs[j] + 65, 250 + F(13), 13, '#5d6d7e');
+         label('part ' + (j + 1), xs[j] + 65, 250 + F(13), 13, tok('--fig-muted', '#64748B'));
        }
        focal(xs[0], 110, 130, 130);
-       label('directions of biggest variation', 320, 250 + F(13) + F(26), 13, '#5d6d7e');
+       label('directions of biggest variation', 320, 250 + F(13) + F(26), 13, tok('--fig-muted', '#64748B'));
      }
      function drawS5() {
        var z = Z[FI].slice(0, 8), mx = 0, j;
@@ -135,41 +135,41 @@
        if (!(mx > 0)) mx = 1;
        var bw = 44, gap = 14, x0 = 110, zy = 250, hh = 110;
        var topJ = 0;
-       label('this face\u2019s amount of each part', 320, 96, 13, '#5d6d7e');
+       label('this face\u2019s amount of each part', 320, 96, 13, tok('--fig-muted', '#64748B'));
        for (j = 0; j < 8; j++) {
          var h = Math.abs(z[j]) / mx * hh, x = x0 + j * (bw + gap);
          var y = z[j] >= 0 ? zy - h : zy;
-         R.fillStyle = z[j] >= 0 ? '#1f618d' : '#a04000';
+         R.fillStyle = z[j] >= 0 ? tok('--fig-blue', '#2563EB') : tok('--fig-amber', '#B45309');
          R.fillRect(x, y, bw, h);
          /* part number at the bar's root, on the side the bar leaves free */
-         label(String(j + 1), x + bw / 2, z[j] >= 0 ? zy + F(15) : zy - F(5), 13, '#5d6d7e');
+         label(String(j + 1), x + bw / 2, z[j] >= 0 ? zy + F(15) : zy - F(5), 13, tok('--fig-muted', '#64748B'));
          if (Math.abs(z[j]) === mx) topJ = j;
        }
-       R.strokeStyle = '#5d6d7e'; R.lineWidth = 1.5;
+       R.strokeStyle = tok('--fig-muted', '#64748B'); R.lineWidth = 1.5;
        R.beginPath(); R.moveTo(x0 - 14, zy + 0.5); R.lineTo(x0 + 8 * (bw + gap), zy + 0.5); R.stroke();
        /* sign marks at the baseline: blue bars add the part, orange bars subtract it */
-       label('+', x0 - 40, zy - F(8), 20, '#1f618d', true);
-       label('\u2212', x0 - 40, zy + F(22), 20, '#a04000', true);
-       label('part', x0 - 40, zy + F(5), 12, '#5d6d7e');
+       label('+', x0 - 40, zy - F(8), 20, tok('--fig-blue', '#2563EB'), true);
+       label('\u2212', x0 - 40, zy + F(22), 20, tok('--fig-amber', '#B45309'), true);
+       label('part', x0 - 40, zy + F(5), 12, tok('--fig-muted', '#64748B'));
        var tx = x0 + topJ * (bw + gap), th = Math.abs(z[topJ]) / mx * hh;
        focal(tx, zy - (z[topJ] >= 0 ? th : 0), bw, th);
      }
      function drawS6() {
        drawGray(mean, 30, 150, 100, 0, 1);
-       label('mean', 80, 262 + F(13), 13, '#5d6d7e');
-       label('+', 155, 212, 26, '#2c3e50', true);
+       label('mean', 80, 262 + F(13), 13, tok('--fig-muted', '#64748B'));
+       label('+', 155, 212, 26, tok('--fig-ink', '#1E293B'), true);
        var j, r;
        for (j = 0; j < 3; j++) {
          r = eigRange(eig[j]);
          drawGray(eig[j], 175 + j * 92, 160, 80, r[0], r[1]);
-         label('w' + (j + 1) + ' \u00d7', 215 + j * 92, 262 + F(13), 13, '#5d6d7e');
+         label('w' + (j + 1) + ' \u00d7', 215 + j * 92, 262 + F(13), 13, tok('--fig-muted', '#64748B'));
        }
-       label('\u2026', 458, 212, 18, '#2c3e50', true);
-       label('=', 494, 212, 24, '#2c3e50', true);
+       label('\u2026', 458, 212, 18, tok('--fig-ink', '#1E293B'), true);
+       label('=', 494, 212, 24, tok('--fig-ink', '#1E293B'), true);
        drawGray(recon(FI, 8), 528, 144, 104, 0, 1);
        focal(528, 144, 104, 104);
-       label('rebuild', 580, 262 + F(13), 13, '#5d6d7e');
-       label('mean plus the weighted eigenfaces', 320, 262 + F(13) + F(28), 14, '#5d6d7e');
+       label('rebuild', 580, 262 + F(13), 13, tok('--fig-muted', '#64748B'));
+       label('mean plus the weighted eigenfaces', 320, 262 + F(13) + F(28), 14, tok('--fig-muted', '#64748B'));
      }
 
      var STAGES = [
@@ -257,7 +257,7 @@
          c.width = W; c.height = H;
          R = c.getContext('2d');
          FSU = 1.4;
-         R.fillStyle = '#fbfcfd';
+         R.fillStyle = tok('--fig-bg', '#F8FAFC');
          R.fillRect(0, 0, W, H);
          STAGES[s].draw();
          psThumbs.push(c);
@@ -277,7 +277,7 @@
        if (cv.width !== Math.round(W * kk) || cv.height !== Math.round(CH * kk)) { cv.width = Math.round(W * kk); cv.height = Math.round(CH * kk); }
        ctx.setTransform(kk, 0, 0, kk, 0, 0);
        ctx.clearRect(0, 0, W, CH);
-       ctx.fillStyle = '#fbfcfd';
+       ctx.fillStyle = tok('--fig-bg', '#F8FAFC');
        ctx.fillRect(0, 0, W, CH);
        var st = STAGES[stage - 1];
        if (!psThumbs) buildPsThumbs();
@@ -291,25 +291,25 @@
            ctx.globalAlpha = (k === stage - 1) ? 1 : 0.65;
            ctx.drawImage(psThumbs[k], tx, ty, tw, th);
            ctx.globalAlpha = 1;
-           ctx.strokeStyle = (k === stage - 1) ? '#2c3e50' : '#d5dbdb';
+           ctx.strokeStyle = (k === stage - 1) ? tok('--fig-ink', '#1E293B') : tok('--fig-border', '#CBD5E1');
            ctx.lineWidth = (k === stage - 1) ? 2.5 : 1;
            ctx.strokeRect(tx + 0.5, ty + 0.5, tw - 1, th - 1);
            label(PS_NAMES[k], tx + tw / 2, ty + th + 14, 12,
-             (k === stage - 1) ? '#2c3e50' : '#5d6d7e', k === stage - 1);
+             (k === stage - 1) ? tok('--fig-ink', '#1E293B') : tok('--fig-muted', '#64748B'), k === stage - 1);
          }
          titleY = ty + th + 34;
        } else {
          titleY = Math.round(18 * SCm);
        }
-       label(wide ? st.title + ' (stage ' + stage + ' of 6)' : st.title, 320, titleY, 15, '#2c3e50', true);
+       label(wide ? st.title + ' (stage ' + stage + ' of 6)' : st.title, 320, titleY, 15, tok('--fig-ink', '#1E293B'), true);
        /* key for the one red box */
        var keyY = CH - Math.round(10 * SCm);
        ctx.font = Math.round(12 * SCm) + 'px sans-serif';
        var keyTxt = 'this stage\u2019s result';
        var kw = ctx.measureText(keyTxt).width, sq = Math.round(11 * SCm), kx0 = (W - kw - sq - 6 * SCm) / 2;
-       ctx.strokeStyle = '#e74c3c'; ctx.lineWidth = 2;
+       ctx.strokeStyle = tok('--fig-rose', '#BE123C'); ctx.lineWidth = 2;
        ctx.strokeRect(kx0, keyY - sq + 1, sq, sq);
-       ctx.fillStyle = '#5d6d7e'; ctx.textAlign = 'left';
+       ctx.fillStyle = tok('--fig-muted', '#64748B'); ctx.textAlign = 'left';
        ctx.fillText(keyTxt, kx0 + sq + 6 * SCm, keyY);
        /* active stage below the title, framed in neutral grey */
        var ay = titleY + Math.round(10 * SCm), ah = keyY - Math.round(16 * SCm) - ay;
@@ -321,7 +321,7 @@
        st.draw();
        ctx.restore();
        FSU = SCm;
-       ctx.strokeStyle = '#d5dbdb'; ctx.lineWidth = 1.5;
+       ctx.strokeStyle = tok('--fig-border', '#CBD5E1'); ctx.lineWidth = 1.5;
        ctx.strokeRect(dx + 1, ay + 1, dw - 2, H * sc - 2);
        narr.innerHTML = st.narr; if (window.siteMath) siteMath.typeset(narr);
        backBtn.disabled = (stage === 1);
@@ -374,6 +374,8 @@
      if (pcaStepDemoEl) pcaStepDemoEl.wtStep = function (ordinal) {
        go(Math.max(1, Math.min(6, Math.round(ordinal) + 1)));
      };
-     render();
+     if (window.MutationObserver) new MutationObserver(function () { render(); })
+    .observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  render();
    })();
    

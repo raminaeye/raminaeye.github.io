@@ -15,20 +15,20 @@
   var card = document.getElementById('eqUpdate');
   if (!svg || !bar) return;
   function el(n, a, txt) { var e = document.createElementNS(NS, n); for (var k in a) e.setAttribute(k, a[k]); if (txt !== undefined) e.textContent = txt; return e; }
-  function plate(svgEl, id, W, H2) { var defs = el('defs', {}), grad = el('linearGradient', { id: id, x1: 0, y1: 0, x2: 0, y2: 1 }); grad.appendChild(el('stop', { offset: '0%', 'stop-color': '#ffffff' })); grad.appendChild(el('stop', { offset: '100%', 'stop-color': '#fbfcfd' })); defs.appendChild(grad); svgEl.appendChild(defs); svgEl.appendChild(el('rect', { x: 1, y: 1, width: 638, height: H2 - 2, rx: 14, style: 'fill:url(#' + id + ');stroke:#e2e8f0;stroke-width:1.2' })); var root = el('g', { transform: 'translate(20 20) scale(' + (600 / W) + ')' }); svgEl.appendChild(root); return root; }
+  function plate(svgEl, id, W, H2) { var defs = el('defs', {}), grad = el('linearGradient', { id: id, x1: 0, y1: 0, x2: 0, y2: 1 }); grad.appendChild(el('stop', { offset: '0%', style: 'stop-color:var(--fig-panel)' })); grad.appendChild(el('stop', { offset: '100%', style: 'stop-color:var(--fig-bg)' })); defs.appendChild(grad); svgEl.appendChild(defs); svgEl.appendChild(el('rect', { x: 1, y: 1, width: 638, height: H2 - 2, rx: 14, style: 'fill:url(#' + id + ');stroke:var(--fig-border);stroke-width:1.2' })); var root = el('g', { transform: 'translate(20 20) scale(' + (600 / W) + ')' }); svgEl.appendChild(root); return root; }
   function f2(v) { var s = (Math.round(v * 100) / 100).toFixed(2).replace(/0+$/, '').replace(/\.$/, ''); return s === '-0' ? '0' : s; }
   function cellg(g, x, y, w, h, col, a, v) {
     g.appendChild(el('rect', { x: x, y: y, width: w, height: h, 'class': 'nmf-cell', style: 'fill:' + col + ';fill-opacity:' + a.toFixed(2) }));
     /* P87: cells are shaded by value, with no numbers */
   }
-  var B = '#1f618d', O = '#a04000', G = '#5d6d7e', cw = 40, ch = 30;
+  var B = 'var(--fig-blue)', O = 'var(--fig-amber)', G = 'var(--fig-muted)', cw = 40, ch = 30;
   function draw() {
     var s = S[step], i, j;
     while (svg.firstChild) svg.removeChild(svg.firstChild);
     var root = plate(svg, 'f4-plate', 380, 286);
-    root.appendChild(el('text', { x: 44, y: 20, 'text-anchor': 'middle', style: 'font-size:17px;font-weight:700' }, 'W'));
-    root.appendChild(el('text', { x: 162, y: 50, 'text-anchor': 'middle', style: 'font-size:17px;font-weight:700' }, 'H'));
-    root.appendChild(el('text', { x: 312, y: 20, 'text-anchor': 'middle', style: 'font-size:17px;font-weight:700' }, 'W H'));
+    root.appendChild(el('text', { x: 44, y: 20, 'text-anchor': 'middle', style: 'font-size:17px;font-weight:400' }, 'W'));
+    root.appendChild(el('text', { x: 162, y: 50, 'text-anchor': 'middle', style: 'font-size:17px;font-weight:400' }, 'H'));
+    root.appendChild(el('text', { x: 312, y: 20, 'text-anchor': 'middle', style: 'font-size:17px;font-weight:400' }, 'W H'));
     root.appendChild(el('text', { x: 238, y: 96, 'text-anchor': 'middle', style: 'font-size:20px' }, '='));
     for (i = 0; i < 4; i++) for (j = 0; j < 2; j++) cellg(root, 4 + j * cw, 30 + (3 - i) * ch, cw, ch, j ? O : B, 0.1 + 0.42 * Math.min(s.W[i][j], 2), s.W[i][j]);
     for (i = 0; i < 2; i++) for (j = 0; j < 3; j++) cellg(root, 102 + j * cw, 60 + i * ch, cw, ch, i ? O : B, 0.1 + 0.35 * Math.min(s.H[i][j], 2), s.H[i][j]);
@@ -41,8 +41,8 @@
     broot.appendChild(el('rect', { x: X0, y: 24, width: wv, height: 12, rx: 3, 'class': 'mtd-bar' + (step === 4 ? ' nmf-bad' : '') }));
     [0, 3.68, 5.56, 11].forEach(function (t) { broot.appendChild(el('line', { x1: X0 + t * sc, y1: 21, x2: X0 + t * sc, y2: 39, 'class': 'mtd-zero' })); });
     var cx = Math.max(34, Math.min(X1 - 14, X0 + wv)), txt = step === 3 ? 'about 0' : s.c.toFixed(s.c === 11 ? 1 : 2).replace(/\.00$/, '.0');
-    broot.appendChild(el('text', { x: X0, y: 16, 'text-anchor': 'start', style: 'font-size:17px;font-weight:700' }, 'squared error'));
-    broot.appendChild(el('text', { x: X1, y: 16, 'text-anchor': 'end', style: 'font-size:17px;font-weight:700' }, txt));   /* P87: the bar length is the outcome */
+    broot.appendChild(el('text', { x: X0, y: 16, 'text-anchor': 'start', style: 'font-size:17px;font-weight:400' }, 'squared error'));
+    broot.appendChild(el('text', { x: X1, y: 16, 'text-anchor': 'end', style: 'font-size:17px;font-weight:400' }, txt));   /* P87: the bar length is the outcome */
     lab.innerHTML = s.t + '. Squared error ' + (step===3 ? 'about 0' : s.c.toFixed(2)) + '.'; if (window.siteMath) siteMath.typeset(lab);
     back.disabled = step === 0; reset.disabled = step === 0; next.disabled = step === 4;
     dots.forEach(function (d) { var on = +d.getAttribute('data-s') === step; d.classList.toggle('active', on); if (on) d.setAttribute('aria-current', 'step'); else d.removeAttribute('aria-current'); });

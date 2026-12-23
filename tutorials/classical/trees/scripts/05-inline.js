@@ -41,7 +41,7 @@
   function draw() {
     var k = stateAt(+sl.value); apply(k);
     var W = 600, H = 330, ctx = TL.canvasFit(mapCv, W, H);
-    ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = TL.tok('--fig-bg', '#F8FAFC'); ctx.fillRect(0, 0, W, H);
     var F = TL.frame(ctx, W, H, { l: 30, r: 10, t: 10, b: 30 });
     TL.shade(ctx, F, function (x) { return pred(x) >= 0.5 ? 1 : 0; }, 90);
     var i;
@@ -49,21 +49,21 @@
     for (i = 0; i < Te.X.length; i++) { var wrong = (pred(Te.X[i]) >= 0.5 ? 1 : 0) !== Te.y[i]; TL.point(ctx, F, Te.X[i], Te.y[i], { r: 4.4, hollow: true, ring: wrong }); }
     TL.axes(ctx, F, 'how hard the phone shakes \u2192', 'tilt \u2192');
     /* curve: x = pruning strength, full tree left, root only right, same way as the slider */
-    var c2 = TL.canvasFit(curCv, 600, 170), kf = c2._k; c2.fillStyle = '#ffffff'; c2.fillRect(0, 0, 600, 170);
+    var c2 = TL.canvasFit(curCv, 600, 170), kf = c2._k; c2.fillStyle = TL.tok('--fig-bg', '#F8FAFC'); c2.fillRect(0, 0, 600, 170);
     var R = { x0: 12, x1: 588, y0: 8 + 15 * kf, y1: 170 - 13 * kf - 12 }, Lmax = states[0].L;
     var lo = 1, hi = 1; states.forEach(function (s) { lo = Math.min(lo, s.tr, s.te); });
     lo = Math.max(0, lo - 0.03);
     function xs(i) { return 1 - (Math.log(states[i].L) / Math.log(Lmax)); }
-    TL.chart(c2, R, [{ ys: states.map(function (s) { return s.tr; }), color: '#4d5656' }, { ys: states.map(function (s) { return s.te; }), color: '#0e6655' }], { lo: lo, hi: hi, xs: xs });
+    TL.chart(c2, R, [{ ys: states.map(function (s) { return s.tr; }), color: TL.tok('--fig-muted', '#64748B') }, { ys: states.map(function (s) { return s.te; }), color: TL.tok('--fig-teal', '#0F766E') }], { lo: lo, hi: hi, xs: xs });
     var bx = R.x0 + xs(bestK) * (R.x1 - R.x0), by = R.y1 - (states[bestK].te - lo) / (hi - lo) * (R.y1 - R.y0);
-    c2.fillStyle = '#0e6655'; c2.beginPath(); c2.arc(bx, by, 5 * Math.sqrt(kf), 0, 2 * Math.PI); c2.fill();
-    c2.font = '700 13px sans-serif'; c2.textAlign = bx > 400 ? 'right' : 'left'; c2.textBaseline = 'bottom'; c2.fillText('best held-out', bx + (bx > 400 ? -8 : 8), Math.max(by - 4, 4 + 13 * kf));
+    c2.fillStyle = TL.tok('--fig-teal', '#0F766E'); c2.beginPath(); c2.arc(bx, by, 5 * Math.sqrt(kf), 0, 2 * Math.PI); c2.fill();
+    c2.font = '400 13px sans-serif'; c2.textAlign = bx > 400 ? 'right' : 'left'; c2.textBaseline = 'bottom'; c2.fillText('best held-out', bx + (bx > 400 ? -8 : 8), Math.max(by - 4, 4 + 13 * kf));
     var cx = R.x0 + xs(k) * (R.x1 - R.x0);
-    c2.strokeStyle = '#2c3e50'; c2.lineWidth = 2.5; c2.setLineDash([6, 4]); c2.beginPath(); c2.moveTo(cx, R.y0); c2.lineTo(cx, R.y1); c2.stroke(); c2.setLineDash([]);
-    c2.fillStyle = '#2c3e50'; c2.font = '600 13px sans-serif'; c2.textBaseline = 'top';
+    c2.strokeStyle = TL.tok('--fig-ink', '#1E293B'); c2.lineWidth = 2.5; c2.setLineDash([6, 4]); c2.beginPath(); c2.moveTo(cx, R.y0); c2.lineTo(cx, R.y1); c2.stroke(); c2.setLineDash([]);
+    c2.fillStyle = TL.tok('--fig-ink', '#1E293B'); c2.font = '400 13px sans-serif'; c2.textBaseline = 'top';
     c2.textAlign = 'left'; c2.fillText('full tree', R.x0, R.y1 + 6); c2.textAlign = 'right'; c2.fillText('root only', R.x1, R.y1 + 6);
     c2.textAlign = 'center'; c2.fillText('pruning strength \u2192', 300, R.y1 + 6);
-    TL.bars(barsEl, [{ label: 'train accuracy', v: states[k].tr, color: '#4d5656' }, { label: 'held-out accuracy', v: states[k].te, color: '#0e6655' }]);
+    TL.bars(barsEl, [{ label: 'train accuracy', v: states[k].tr, color: TL.tok('--fig-muted', '#64748B') }, { label: 'held-out accuracy', v: states[k].te, color: TL.tok('--fig-teal', '#0F766E') }]);
     var price = k === 0 ? 0 : alphas[k - 1];
     var prVal = document.getElementById('prVal');
     if (prVal) prVal.textContent = String(+sl.value);
@@ -87,5 +87,7 @@
   if (pruneDemoEl) pruneDemoEl.wtStep = function (ordinal) {
     sl.value = String(Math.max(0, Math.min(STOPS, Math.round(ordinal)))); draw();
   };
+  if (window.MutationObserver) new MutationObserver(function () { draw(); })
+    .observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   draw();
 })();

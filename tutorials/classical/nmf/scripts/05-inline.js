@@ -15,7 +15,7 @@
   var W = [[2, 0], [1, 0], [0, 1], [0, 2]];
   var H = [[1, 0, 1], [0, 1, 1]];
   var on = [true, true];
-  var B = '#1f618d', O = '#a04000', G = '#5d6d7e';
+  var B = 'var(--fig-blue)', O = 'var(--fig-amber)', G = 'var(--fig-muted)';
   function opW(v) { return (0.10 + 0.42 * v).toFixed(2); }   /* Figure 1's W scale */
   function opH(v) { return (0.10 + 0.70 * v).toFixed(2); }   /* Figure 1's H scale */
   function opV(v) { return (0.12 + 0.36 * v).toFixed(2); }   /* Figure 1's V scale */
@@ -120,8 +120,8 @@
     if (t !== undefined) e.textContent = t;
     return e;
   }
-  function plate(svgEl, id, W, H2) { var defs = el('defs', {}), grad = el('linearGradient', { id: id, x1: 0, y1: 0, x2: 0, y2: 1 }); grad.appendChild(el('stop', { offset: '0%', 'stop-color': '#ffffff' })); grad.appendChild(el('stop', { offset: '100%', 'stop-color': '#fbfcfd' })); defs.appendChild(grad); svgEl.appendChild(defs); svgEl.appendChild(el('rect', { x: 1, y: 1, width: 638, height: H2 - 2, rx: 14, style: 'fill:url(#' + id + ');stroke:#e2e8f0;stroke-width:1.2' })); var root = el('g', { transform: 'translate(20 20) scale(' + (600 / W) + ')' }); svgEl.appendChild(root); return root; }
-  var G = '#5d6d7e', B = '#1f618d', O = '#a04000';
+  function plate(svgEl, id, W, H2) { var defs = el('defs', {}), grad = el('linearGradient', { id: id, x1: 0, y1: 0, x2: 0, y2: 1 }); grad.appendChild(el('stop', { offset: '0%', style: 'stop-color:var(--fig-panel)' })); grad.appendChild(el('stop', { offset: '100%', style: 'stop-color:var(--fig-bg)' })); defs.appendChild(grad); svgEl.appendChild(defs); svgEl.appendChild(el('rect', { x: 1, y: 1, width: 638, height: H2 - 2, rx: 14, style: 'fill:url(#' + id + ');stroke:var(--fig-border);stroke-width:1.2' })); var root = el('g', { transform: 'translate(20 20) scale(' + (600 / W) + ')' }); svgEl.appendChild(root); return root; }
+  var G = 'var(--fig-muted)', B = 'var(--fig-blue)', O = 'var(--fig-amber)';
   var CW = 24, CH = 16, X0 = 94, Y0 = [24, 168, 312];
   var LAB = ['noisy recording', 'speech rebuild', 'noise rebuild'];
   var COL = [G, B, O];
@@ -130,7 +130,7 @@
   var i, j, g;
   var root = plate(svg, 'f6-plate', 380, 719);
   for (g = 0; g < 3; g++) {
-    root.appendChild(el('text', { x: 190, y: Y0[g] - 8, 'text-anchor': 'middle', style: 'font-size:16px;font-weight:700' }, LAB[g]));
+    root.appendChild(el('text', { x: 190, y: Y0[g] - 8, 'text-anchor': 'middle', style: 'font-size:16px;font-weight:400' }, LAB[g]));
     for (i = 0; i < 6; i++) for (j = 0; j < 8; j++) {
       var c = el('rect', { x: X0 + j * CW, y: Y0[g] + (5 - i) * CH, width: CW, height: CH, 'class': 'nmf-cell', style: 'fill:' + COL[g] + ';fill-opacity:0.10' });
       root.appendChild(c);

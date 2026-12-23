@@ -40,7 +40,7 @@ print(out.shape)                         # (B, T, d)</code></pre>
 <div class="code-drop"><button aria-expanded="false" class="code-drop-head" type="button">Code notes</button><div class="code-drop-body"><ol class="cs-notes">
 <li><span class="cs-n">1</span>Width must divide evenly into heads because each head takes an equal slice, and the four bias-free projections are full width so slicing them, not shrinking them, creates the heads. nn.Linear stores its weight transposed relative to the X times W form on the card, so copying shapes between card and listing flips the matrix.</li>
 <li><span class="cs-n">2</span>Viewing the width as head count by head size and then transposing moves the head axis next to the batch, so each head becomes its own attention problem over the same tokens.</li>
-<li><span class="cs-n">3</span>The fused call, one built-in operation instead of separate steps, treats batch, the sequences run together, and head as separate leading axes, so every head scores its own slice in parallel without a loop over heads.</li>
+<li><span class="cs-n">3</span>The fused call, one built-in operation instead of separate steps, treats batch, the sequences run together, and head as separate leading axes, so every head scores its own slice in parallel without a loop over heads. The call leaves the causal flag off, so copying it into a decoder without a mask lets later tokens leak in.</li>
 <li><span class="cs-n">4</span>Transposing back puts the heads side by side along the width again, and reshape joins those slices in head order into one model-width row per token.</li>
 <li><span class="cs-n">5</span>The output projection mixes columns across head slices, which is the first place one head finding can shape dimensions another head wrote.</li>
 </ol></div></div>
@@ -64,7 +64,7 @@ print(out.shape)                         # (B, T, d)</code></pre>
 <script><!-- @include scripts/03-inline.js --></script>
 <p>
     This count covers the four projection matrices with no biases, learned offsets added after a projection, and equal head slices, with value width equal to head slice width. More heads do not mean more parameters, and the query key arithmetic stays about the same at fixed width because each slice narrows, though the softmax entries grow with the head count as each head adds its own score grid: with <var class="term">model width</var> <var>\(d\)</var> (short for <var>\(d_{\text{model}}\)</var>), each head's slice <var>\(d_{k}\)</var> is
-    <var>\(d\)</var> divided by the <var class="term">head count</var> <var>\(h\)</var>.
+    <var>\(d\)</var> divided by the <var class="term">head count</var> <var>\(h\)</var>, so changing the head count also changes the score divisor and the softmax sharpness even while the parameter count stands still.
   </p>
 <div class="eq-card" id="tfTotalEq">
 <div class="eq-what">More heads, same parameter count.</div>

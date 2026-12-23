@@ -21,8 +21,8 @@
         var cells = rows[i].querySelectorAll('td');
         for (var j = 0; j < cells.length; j++) {
           var isBlocked = (mode === 'causal' && j > i) || (mode === 'padding' && j >= 5 - P);
-          cells[j].style.background = isBlocked
-            ? 'rgba(231,76,60,0.55)' : 'rgba(46,204,113,0.55)';
+          cells[j].classList.toggle('mask-blocked', isBlocked);
+          cells[j].classList.toggle('mask-allowed', !isBlocked);
         }
       }
       for (var k = 0; k < btns.length; k++) {

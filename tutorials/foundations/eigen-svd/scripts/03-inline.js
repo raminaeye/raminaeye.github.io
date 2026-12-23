@@ -121,5 +121,7 @@
     var st=states[Math.max(0,Math.min(states.length-1,ordinal))];
     rhoIn.value=st.rho; phi=st.phi; draw(false);
   };
+  if (window.MutationObserver) new MutationObserver(function(){ draw(false); }).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+
   draw();
 })();

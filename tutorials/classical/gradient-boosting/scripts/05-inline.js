@@ -28,7 +28,7 @@
   }
   var nuK = 1;
   function drawMap(m, R) {
-    var W = 600, H = 320, ctx = TL.canvasFit(mapCv, W, H); ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H);
+    var W = 600, H = 320, ctx = TL.canvasFit(mapCv, W, H); ctx.fillStyle = TL.tok('--fig-bg'); ctx.fillRect(0, 0, W, H);
     var F = TL.frame(ctx, W, H, { l: 30, r: 10, t: 10, b: 30 });
     TL.shade(ctx, F, function (x) { var z = R.F0; for (var k = 0; k < m; k++) z += R.nu * GBT.pred(R.trees[k], x); return GBT.sig(z); }, CELLS);
     var Fm = R.Fs[m];
@@ -39,20 +39,20 @@
     TL.axes(ctx, F, 'how hard the phone shakes \u2192', 'tilt \u2192');
   }
   function drawCurve(m, R) {
-    var c2 = TL.canvasFit(curCv, 600, 160), k = c2._k; c2.fillStyle = '#ffffff'; c2.fillRect(0, 0, 600, 160);
+    var c2 = TL.canvasFit(curCv, 600, 160), k = c2._k; c2.fillStyle = TL.tok('--fig-bg'); c2.fillRect(0, 0, 600, 160);
     var Rr = { x0: 54 * k, x1: 600 - 70 * k, y0: 8 + 14 * k, y1: 160 - 13 * k - 12 }, hi = Math.max(R.trL[0], R.teL[0]) * 1.05, lo = Infinity;
     R.trL.concat(R.teL).forEach(function (v) { lo = Math.min(lo, v); }); lo = Math.max(0, lo - 0.02); hi = Math.min(hi, lo + (hi - lo));
     var xs = function (i) { return i / M; };
     c2.save(); c2.beginPath(); c2.rect(Rr.x0 - 2, Rr.y0 - 4, Rr.x1 - Rr.x0 + 4, Rr.y1 - Rr.y0 + 6); c2.clip();
-    TL.chart(c2, Rr, [{ ys: R.trL, color: '#5d6d7e', width: 2.4 }, { ys: R.teL.map(function (v) { return Math.min(v, hi); }), color: '#0e6655', width: 2.8 }], { lo: lo, hi: hi, xs: xs });
+    TL.chart(c2, Rr, [{ ys: R.trL, color: TL.tok('--fig-muted'), width: 2.4 }, { ys: R.teL.map(function (v) { return Math.min(v, hi); }), color: TL.tok('--fig-teal'), width: 2.8 }], { lo: lo, hi: hi, xs: xs });
     c2.restore();
     function yv(v) { return Rr.y1 - (v - lo) / (hi - lo) * (Rr.y1 - Rr.y0); }
     var yt = yv(R.trL[M]), ye = yv(Math.min(hi, R.teL[M])); if (Math.abs(yt - ye) < 16 * k) { var mid = (yt + ye) / 2; if (yt > ye) { yt = mid + 8 * k; ye = mid - 8 * k; } else { yt = mid - 8 * k; ye = mid + 8 * k; } }
-    c2.font = '700 14px sans-serif'; c2.textAlign = 'left'; c2.textBaseline = 'middle';
-    c2.fillStyle = '#475569'; c2.fillText('train', Rr.x1 + 6, yt); c2.fillStyle = '#0e6655'; c2.fillText('held-out', Rr.x1 + 6, ye);
+    c2.font = '400 14px sans-serif'; c2.textAlign = 'left'; c2.textBaseline = 'middle';
+    c2.fillStyle = TL.tok('--fig-muted'); c2.fillText('train', Rr.x1 + 6, yt); c2.fillStyle = TL.tok('--fig-teal'); c2.fillText('held-out', Rr.x1 + 6, ye);
     var bx = Rr.x0 + xs(R.best) * (Rr.x1 - Rr.x0), by = yv(R.teL[R.best]);
-    c2.fillStyle = '#0e6655'; c2.beginPath(); c2.arc(bx, by, 5.5 * Math.sqrt(k), 0, 2 * Math.PI); c2.fill();
-    c2.font = '700 13px sans-serif'; c2.textBaseline = 'top';
+    c2.fillStyle = TL.tok('--fig-teal'); c2.beginPath(); c2.arc(bx, by, 5.5 * Math.sqrt(k), 0, 2 * Math.PI); c2.fill();
+    c2.font = '400 13px sans-serif'; c2.textBaseline = 'top';
     /* place the label where neither curve passes: scan the whole plot, keep a clear margin
        around the ink (descenders and halo included), keep off the marker,
        and take the clear spot nearest the marker */
@@ -77,16 +77,16 @@
     if (dl > 9 * k) {
       var ex = bx - dx / dl * 7 * Math.sqrt(k), ey = by - dy / dl * 7 * Math.sqrt(k);
       c2.lineCap = 'round';
-      c2.strokeStyle = '#ffffff'; c2.lineWidth = 4.5; c2.beginPath(); c2.moveTo(ax, ay); c2.lineTo(ex, ey); c2.stroke();
-      c2.strokeStyle = '#0e6655'; c2.lineWidth = 2; c2.beginPath(); c2.moveTo(ax, ay); c2.lineTo(ex, ey); c2.stroke();
+      c2.strokeStyle = TL.tok('--fig-bg'); c2.lineWidth = 4.5; c2.beginPath(); c2.moveTo(ax, ay); c2.lineTo(ex, ey); c2.stroke();
+      c2.strokeStyle = TL.tok('--fig-teal'); c2.lineWidth = 2; c2.beginPath(); c2.moveTo(ax, ay); c2.lineTo(ex, ey); c2.stroke();
     }
-    c2.textAlign = 'left'; c2.lineJoin = 'round'; c2.strokeStyle = '#ffffff'; c2.lineWidth = 4; c2.strokeText('stop here', pick[0], pick[1]); c2.fillStyle = '#0e6655'; c2.fillText('stop here', pick[0], pick[1]);
+    c2.textAlign = 'left'; c2.lineJoin = 'round'; c2.strokeStyle = TL.tok('--fig-bg'); c2.lineWidth = 4; c2.strokeText('stop here', pick[0], pick[1]); c2.fillStyle = TL.tok('--fig-teal'); c2.fillText('stop here', pick[0], pick[1]);
     var cx = Rr.x0 + xs(m) * (Rr.x1 - Rr.x0);
-    c2.strokeStyle = '#2c3e50'; c2.lineWidth = 2.5; c2.setLineDash([6, 4]); c2.beginPath(); c2.moveTo(cx, Rr.y0); c2.lineTo(cx, Rr.y1); c2.stroke(); c2.setLineDash([]);
-    c2.fillStyle = '#2c3e50'; c2.font = '600 13px sans-serif'; c2.textBaseline = 'top'; c2.textAlign = 'center';     
+    c2.strokeStyle = TL.tok('--fig-ink'); c2.lineWidth = 2.5; c2.setLineDash([6, 4]); c2.beginPath(); c2.moveTo(cx, Rr.y0); c2.lineTo(cx, Rr.y1); c2.stroke(); c2.setLineDash([]);
+    c2.fillStyle = TL.tok('--fig-ink'); c2.font = '400 13px sans-serif'; c2.textBaseline = 'top'; c2.textAlign = 'center';
     [0, 100, 200].forEach(function (v) { c2.fillText(String(v), Rr.x0 + xs(v) * (Rr.x1 - Rr.x0), Rr.y1 + 8); });
     c2.textAlign = 'right'; c2.textBaseline = 'bottom'; c2.fillText(lo.toFixed(2), Rr.x0 - 6, Rr.y1); c2.textBaseline = 'top'; c2.fillText(hi.toFixed(2), Rr.x0 - 6, Rr.y0);
-    c2.font = '700 13px sans-serif'; c2.textAlign = 'left'; c2.textBaseline = 'top'; c2.fillText('log loss', Rr.x0, 2);
+    c2.font = '400 13px sans-serif'; c2.textAlign = 'left'; c2.textBaseline = 'top'; c2.fillText('log loss', Rr.x0, 2);
   }
   var timer = null, lastAnnT = 0, annTimer = null, latestOut = '', latestPhase = '', lastPhase = '', endPending = false;
   /* Visual readout updates at every Play tick so it always agrees with the
@@ -118,7 +118,7 @@
   function draw() {
     var R = run(nuK), m = +rounds.value;
     drawMap(m, R); drawCurve(m, R);
-    TL.bars(barsEl, [{ label: 'train accuracy', v: R.trA[m], color: '#5d6d7e' }, { label: 'held-out accuracy', v: R.teA[m], color: '#0e6655' }]);
+    TL.bars(barsEl, [{ label: 'train accuracy', v: R.trA[m], color: TL.tok('--fig-muted') }, { label: 'held-out accuracy', v: R.teA[m], color: TL.tok('--fig-teal') }]);
     document.getElementById('gbRoundsVal').textContent = String(m);
     rounds.setAttribute('aria-valuetext', m + (m === 1 ? ' round' : ' rounds') + ' at learning rate ' + R.nu);
     var vals = ' Learning rate ' + R.nu + ', round ' + m + ' of 0 to 200, held-out minimum at round ' + R.best +
@@ -178,6 +178,7 @@
     nuBtns.forEach(function (c, j) { c.setAttribute('aria-pressed', j === nuK); });
     rounds.value = stages[o][1]; draw(); lbl();
   };
+    if (window.MutationObserver) new MutationObserver(function(){ draw(); }).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
   window.addEventListener('resize', draw);
   draw(); lbl();
 })();

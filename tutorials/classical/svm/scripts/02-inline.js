@@ -1,5 +1,7 @@
 
    (function () {
+  function tok(n){ var v=getComputedStyle(document.documentElement).getPropertyValue(n).trim(); return v||'#888888'; }
+  function tokA(n,a){ var v=tok(n), m=/^#([0-9a-f]{6})$/i.exec(v); if(!m) return v; var x=parseInt(m[1],16); return 'rgba('+((x>>16)&255)+','+((x>>8)&255)+','+(x&255)+','+a+')'; }
      var canvas = document.getElementById('marginCanvas');
      var slider = document.getElementById('cSlider');
 
@@ -154,8 +156,8 @@
        ctx.font = FS + 'px sans-serif';
        var t, x, y;
        /* grid and ticks */
-       ctx.strokeStyle = '#e1e4e8'; ctx.lineWidth = Math.max(1, Math.round(SC));
-       ctx.fillStyle = '#555555'; ctx.textAlign = 'center';
+       ctx.strokeStyle = tok('--fig-grid'); ctx.lineWidth = Math.max(1, Math.round(SC));
+       ctx.fillStyle = tok('--fig-muted'); ctx.textAlign = 'center';
        for (t = -2; t <= 2; t += 2) {
          x = xPix(t);
          ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, H - padB); ctx.stroke();
@@ -202,7 +204,7 @@
          poly = clipPlane(poly, 1);
          poly = clipPlane(poly, -1);
          if (poly.length > 2) {
-           ctx.fillStyle = 'rgba(42,127,191,0.22)';
+           ctx.fillStyle = tokA('--fig-blue',0.22);
            ctx.beginPath();
            ctx.moveTo(xPix(poly[0][0]), yPix(poly[0][1]));
            for (var i = 1; i < poly.length; i++) ctx.lineTo(xPix(poly[i][0]), yPix(poly[i][1]));
@@ -210,7 +212,7 @@
          }
        })();
        /* margin boundaries */
-       ctx.strokeStyle = '#5d6d7e'; ctx.lineWidth = Math.max(1, Math.round(1.5 * SC));
+       ctx.strokeStyle = tok('--fig-muted'); ctx.lineWidth = Math.max(1, Math.round(1.5 * SC));
        ctx.setLineDash([Math.round(6 * SC), Math.round(5 * SC)]);
        [g1, gm1].forEach(function (g) {
          if (!g) return;
@@ -223,7 +225,7 @@
        ctx.restore(); /* end plot-rectangle clip for the margin band and margin boundaries */
        /* decision line */
        if (g0) {
-         ctx.strokeStyle = '#2c3e50'; ctx.lineWidth = Math.max(2, Math.round(2.5 * SC));
+         ctx.strokeStyle = tok('--fig-ink'); ctx.lineWidth = Math.max(2, Math.round(2.5 * SC));
          ctx.beginPath();
          ctx.moveTo(xPix(g0[0][0]), yPix(g0[0][1]));
          ctx.lineTo(xPix(g0[1][0]), yPix(g0[1][1]));
@@ -238,7 +240,7 @@
          px = xPix(X[j][0]); py = yPix(X[j][1]);
          ctx.fillStyle = Y[j] === 1 ? COL_H : COL_W;
          ctx.beginPath(); ctx.arc(px, py, r, 0, 2 * Math.PI); ctx.fill();
-         ctx.strokeStyle = '#ffffff';
+         ctx.strokeStyle = tok('--fig-bg');
          ctx.lineWidth = Math.max(1, Math.round(1.2 * SC));
          ctx.stroke();
          if (trained) {
@@ -246,19 +248,19 @@
            m = Y[j] * f;
            if (m < 0) {
              nWrong++;
-             ctx.strokeStyle = '#17202a'; ctx.lineWidth = Math.max(3, Math.round(3.2 * SC));
+             ctx.strokeStyle = tok('--fig-ink'); ctx.lineWidth = Math.max(3, Math.round(3.2 * SC));
              ctx.stroke();
            }
            if (m <= 1 + 1e-9) {
              nSV++;
              if (showSV) {
-               ctx.strokeStyle = '#5d6d7e'; ctx.lineWidth = Math.max(1, Math.round(1.2 * SC));
+               ctx.strokeStyle = tok('--fig-muted'); ctx.lineWidth = Math.max(1, Math.round(1.2 * SC));
                ctx.beginPath(); ctx.arc(px, py, r + Math.round(2.5 * SC), 0, 2 * Math.PI); ctx.stroke();
              }
            }
          }
        }
-       ctx.fillStyle = '#555'; ctx.textAlign = 'center';
+       ctx.fillStyle = tok('--fig-muted'); ctx.textAlign = 'center';
        ctx.fillText('window and widget words, standardized', (padL + W - padR) / 2, H - Math.round(6 * SC));
        ctx.save();
        ctx.translate(Math.round(13 * SC), (padT + H - padB) / 2); ctx.rotate(-Math.PI / 2);
@@ -267,14 +269,14 @@
        if (trained && !lineSeg(1) && !lineSeg(-1)) {
          /* tiny C: the margin is wider than the plot, both boundaries off-chart */
          var note = 'margin wider than the plot, so both boundaries are off the chart';
-         ctx.font = 'bold ' + FS + 'px sans-serif';
+         ctx.font = '400 ' + FS + 'px sans-serif';
          if (ctx.measureText(note).width > W - padL - padR - 8 * SC) note = 'margin wider than the plot';
          ctx.textAlign = 'center';
          ctx.save();
-         ctx.strokeStyle = '#ffffff'; ctx.lineWidth = Math.round(4 * SC); ctx.lineJoin = 'round';
+         ctx.strokeStyle = tok('--fig-bg'); ctx.lineWidth = Math.round(4 * SC); ctx.lineJoin = 'round';
          ctx.strokeText(note, (padL + W - padR) / 2, padT + Math.round(16 * SC));
          ctx.restore();
-         ctx.fillStyle = '#1f618d';
+         ctx.fillStyle = tok('--fig-blue');
          ctx.fillText(note, (padL + W - padR) / 2, padT + Math.round(16 * SC));
        }
        return { nSV: nSV, nWrong: nWrong };
@@ -420,5 +422,7 @@
      trained = true;
      setC(1);
      update();
+  if (window.MutationObserver) new MutationObserver(function(){ COL_H = cssColour('post-h'); COL_W = cssColour('post-w'); draw(); }).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+
    })();
    

@@ -30,74 +30,74 @@
   var P = { x0: 20, x1: 580, y0: 80, y1: 250 }, S = { x0: 20, x1: 580, y0: 364, y1: 500 };
   function px(v) { return P.x0 + v * (P.x1 - P.x0); }
   function py(p) { return P.y1 - p * (P.y1 - P.y0); }
-  function txt(ctx, s, x, y, o) { o = o || {}; ctx.font = (o.w || 600) + ' ' + (o.s || 16) + 'px sans-serif'; ctx.fillStyle = o.c || '#2c3e50'; ctx.textAlign = o.a || 'left'; ctx.textBaseline = o.b || 'alphabetic'; ctx.fillText(s, x, y); }
+  function txt(ctx, s, x, y, o) { o = o || {}; ctx.font = (o.w || 400) + ' ' + (o.s || 16) + 'px sans-serif'; ctx.fillStyle = o.c || TL.tok('--fig-ink'); ctx.textAlign = o.a || 'left'; ctx.textBaseline = o.b || 'alphabetic'; ctx.fillText(s, x, y); }
   function pcurve(ctx, fn, col, wd) { ctx.strokeStyle = col; ctx.lineWidth = wd * Math.sqrt(ctx._k); ctx.beginPath(); for (var k = 0; k <= 300; k++) { var xv = k / 300, Y = py(XG.sig(fn(xv))); if (k) ctx.lineTo(px(xv), Y); else ctx.moveTo(px(xv), Y); } ctx.stroke(); }
   function newF(xv) { return Fprev(xv) + NU * (xv <= B.x ? wL : wR); }
   var dots = Array.prototype.slice.call(document.querySelectorAll('#xgWalk .gdot'));
   function draw() {
     var ctx = TL.canvasFit(cv, W, H), k2 = Math.sqrt(ctx._k), i;
-    ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H);
-    ctx.strokeStyle = '#d5dde5'; ctx.lineWidth = 1; [0, 1].forEach(function (v) { ctx.beginPath(); ctx.moveTo(P.x0, py(v)); ctx.lineTo(P.x1, py(v)); ctx.stroke(); });
+    ctx.fillStyle = TL.tok('--fig-bg'); ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = TL.tok('--fig-grid'); ctx.lineWidth = 1; [0, 1].forEach(function (v) { ctx.beginPath(); ctx.moveTo(P.x0, py(v)); ctx.lineTo(P.x1, py(v)); ctx.stroke(); });
     var kk = ctx._k;
-    txt(ctx, 'moving', P.x1, py(1) - 9 * k2, { a: 'right', s: 14, c: '#5d6d7e' }); txt(ctx, 'still', P.x1, py(0) + 14 * k2 + 16 * kk, { a: 'right', s: 14, c: '#5d6d7e' });
-    if (step === 6) { ctx.setLineDash([7, 5]); pcurve(ctx, Fprev, '#5d6d7e', 2.5); ctx.setLineDash([]); txt(ctx, 'before, dashed', P.x0, 52, { c: '#5d6d7e', w: 700, s: 14 }); }
-    pcurve(ctx, step === 6 ? newF : Fprev, '#1f618d', 4);
-    txt(ctx, step === 6 ? 'after this round' : 'current prediction', P.x0, 28, { c: '#1f618d', w: 700 });
+    txt(ctx, 'moving', P.x1, py(1) - 9 * k2, { a: 'right', s: 14, c: TL.tok('--fig-muted') }); txt(ctx, 'still', P.x1, py(0) + 14 * k2 + 16 * kk, { a: 'right', s: 14, c: TL.tok('--fig-muted') });
+    if (step === 6) { ctx.setLineDash([7, 5]); pcurve(ctx, Fprev, TL.tok('--fig-muted'), 2.5); ctx.setLineDash([]); txt(ctx, 'before, dashed', P.x0, 52, { c: TL.tok('--fig-muted'), w: 400, s: 14 }); }
+    pcurve(ctx, step === 6 ? newF : Fprev, TL.tok('--fig-blue'), 4);
+    txt(ctx, step === 6 ? 'after this round' : 'current prediction', P.x0, 28, { c: TL.tok('--fig-blue'), w: 400 });
     if (step === 2) for (i = 0; i < N; i++) {
       var X = px(D.x[i]), p = XG.sig(F[i]), Y0 = py(p), Y1 = py(p - g[i] * 0.85);
-      ctx.strokeStyle = '#c0392b'; ctx.lineWidth = 2.5 * k2; ctx.beginPath(); ctx.moveTo(X, Y0); ctx.lineTo(X, Y1); ctx.stroke();
-      var dir = Y1 < Y0 ? -1 : 1; ctx.fillStyle = '#c0392b'; ctx.beginPath(); ctx.moveTo(X, Y1 + dir * 2); ctx.lineTo(X - 5 * k2, Y1 - dir * 7 * k2); ctx.lineTo(X + 5 * k2, Y1 - dir * 7 * k2); ctx.fill();
+      ctx.strokeStyle = TL.tok('--fig-rose'); ctx.lineWidth = 2.5 * k2; ctx.beginPath(); ctx.moveTo(X, Y0); ctx.lineTo(X, Y1); ctx.stroke();
+      var dir = Y1 < Y0 ? -1 : 1; ctx.fillStyle = TL.tok('--fig-rose'); ctx.beginPath(); ctx.moveTo(X, Y1 + dir * 2); ctx.lineTo(X - 5 * k2, Y1 - dir * 7 * k2); ctx.lineTo(X + 5 * k2, Y1 - dir * 7 * k2); ctx.fill();
     }
     for (i = 0; i < N; i++) TL.point(ctx, { x0: px(D.x[i]), x1: px(D.x[i]) + 1, y0: py(D.y[i]), y1: py(D.y[i]) + 1 }, [0, 1], D.y[i], { r: 5 });
     if (step >= 3 && step <= 5) {
       var cx = px(step === 3 ? demo.x : B.x);
       /* the cut runs through both panels but breaks over the labels between them, so it never crosses the axis name, the panel title or the step 3 bar names */
-      ctx.strokeStyle = '#2c3e50'; ctx.lineWidth = 2.5 * k2; ctx.setLineDash([7, 5]); ctx.beginPath(); ctx.moveTo(cx, P.y0); ctx.lineTo(cx, P.y1 + 4); ctx.moveTo(cx, S.y0); ctx.lineTo(cx, step === 3 ? S.y1 - 6 - 16 * kk : S.y1); ctx.stroke(); ctx.setLineDash([]);
+      ctx.strokeStyle = TL.tok('--fig-ink'); ctx.lineWidth = 2.5 * k2; ctx.setLineDash([7, 5]); ctx.beginPath(); ctx.moveTo(cx, P.y0); ctx.lineTo(cx, P.y1 + 4); ctx.moveTo(cx, S.y0); ctx.lineTo(cx, step === 3 ? S.y1 - 6 - 16 * kk : S.y1); ctx.stroke(); ctx.setLineDash([]);
     }
     txt(ctx, 'shake \u2192', (P.x0 + P.x1) / 2, py(0) + 14 * k2 + 16 * kk, { a: 'center', s: 15 });
     /* lower strip */
-    ctx.strokeStyle = '#5d6d7e'; ctx.lineWidth = 1; ctx.strokeRect(S.x0, S.y0, S.x1 - S.x0, S.y1 - S.y0);
+    ctx.strokeStyle = TL.tok('--fig-muted'); ctx.lineWidth = 1; ctx.strokeRect(S.x0, S.y0, S.x1 - S.x0, S.y1 - S.y0);
     var lab = '';
     if (step === 2) {
       lab = 'curvature of each window';
       var hm = Math.max.apply(null, h);
-      for (i = 0; i < N; i++) { var bh = h[i] / hm * (S.y1 - S.y0 - 16); ctx.fillStyle = '#7d6608'; ctx.fillRect(px(D.x[i]) - 3 * k2, S.y1 - 4 - bh, 6 * k2, bh); }
+      for (i = 0; i < N; i++) { var bh = h[i] / hm * (S.y1 - S.y0 - 16); ctx.fillStyle = TL.tok('--fig-amber'); ctx.fillRect(px(D.x[i]) - 3 * k2, S.y1 - 4 - bh, 6 * k2, bh); }
     }
     if (step === 3) {
       lab = 'sums left and right of the cut';
-      var q = demo, vals = [[-q.GL, 'push left', '#c0392b'], [q.HL, 'bend left', '#7d6608'], [-(Gt - q.GL), 'push right', '#c0392b'], [Ht - q.HL, 'bend right', '#7d6608']];
+      var q = demo, vals = [[-q.GL, 'push left', TL.tok('--fig-rose')], [q.HL, 'bend left', TL.tok('--fig-amber')], [-(Gt - q.GL), 'push right', TL.tok('--fig-rose')], [Ht - q.HL, 'bend right', TL.tok('--fig-amber')]];
       var mx = Math.max.apply(null, vals.map(function (v) { return Math.abs(v[0]); })), mid = (S.y0 + S.y1) / 2 + 6;
       vals.forEach(function (v, j) {
         var x0 = S.x0 + 14 + j * 138, bw = 110 * Math.min(1, 1.6 / ctx._k), hh = v[0] / mx * (S.y1 - S.y0 - 44) / 2;
         ctx.fillStyle = v[2]; ctx.fillRect(x0, Math.min(mid, mid - hh), bw * 0.5, Math.abs(hh));
         txt(ctx, v[1], x0, S.y1 - 6, { s: 13, w: 600 });
       });
-      ctx.strokeStyle = '#5d6d7e'; ctx.beginPath(); ctx.moveTo(S.x0, mid); ctx.lineTo(S.x1, mid); ctx.stroke();
+      ctx.strokeStyle = TL.tok('--fig-muted'); ctx.beginPath(); ctx.moveTo(S.x0, mid); ctx.lineTo(S.x1, mid); ctx.stroke();
     }
     if (step === 4) {
       lab = 'gain at each gap';
       var gm = Math.max.apply(null, gaps.map(function (q) { return q.gain; })), gl = Math.min(0, Math.min.apply(null, gaps.map(function (q) { return q.gain; })));
       var zy = S.y1 - 8 - (0 - gl) / (gm - gl) * (S.y1 - S.y0 - 24);
-      ctx.strokeStyle = '#5d6d7e'; ctx.beginPath(); ctx.moveTo(S.x0, zy); ctx.lineTo(S.x1, zy); ctx.stroke();
+      ctx.strokeStyle = TL.tok('--fig-muted'); ctx.beginPath(); ctx.moveTo(S.x0, zy); ctx.lineTo(S.x1, zy); ctx.stroke();
       gaps.forEach(function (q) {
         var X = px(q.x), Y = S.y1 - 8 - (q.gain - gl) / (gm - gl) * (S.y1 - S.y0 - 24);
-        ctx.fillStyle = q.gain < 0 ? '#5d6d7e' : (q === B ? '#0e6655' : '#1f618d');
+        ctx.fillStyle = q.gain < 0 ? TL.tok('--fig-muted') : (q === B ? TL.tok('--fig-teal') : TL.tok('--fig-blue'));
         ctx.beginPath(); ctx.arc(X, Y, (q === B ? 6 : 4) * k2, 0, 2 * Math.PI); ctx.fill();
       });
       var bY = S.y1 - 8 - (B.gain - gl) / (gm - gl) * (S.y1 - S.y0 - 24), bR = px(B.x) > 380;
-      txt(ctx, 'best gap', px(B.x) + (bR ? -12 : 12) * k2, bY, { a: bR ? 'right' : 'left', b: 'middle', c: '#0e6655', w: 700, s: 14 });
+      txt(ctx, 'best gap', px(B.x) + (bR ? -12 : 12) * k2, bY, { a: bR ? 'right' : 'left', b: 'middle', c: TL.tok('--fig-teal'), w: 400, s: 14 });
     }
     if (step === 5 || step === 6) {
       lab = step === 5 ? 'leaf scores of the new tree' : 'the tree, scaled by the learning rate';
       var wm = Math.max(Math.abs(wL), Math.abs(wR)), zy2 = (S.y0 + S.y1) / 2 + 6, sc = (S.y1 - S.y0 - 40) / 2 / wm * (step === 6 ? NU : 1);
-      ctx.strokeStyle = '#5d6d7e'; ctx.beginPath(); ctx.moveTo(S.x0, zy2); ctx.lineTo(S.x1, zy2); ctx.stroke();
+      ctx.strokeStyle = TL.tok('--fig-muted'); ctx.beginPath(); ctx.moveTo(S.x0, zy2); ctx.lineTo(S.x1, zy2); ctx.stroke();
       [[S.x0, px(B.x), wL], [px(B.x), S.x1, wR]].forEach(function (s2) {
-        var Y = zy2 - s2[2] * sc; ctx.strokeStyle = '#196f3d'; ctx.lineWidth = 4 * k2; ctx.beginPath(); ctx.moveTo(s2[0] + 6, Y); ctx.lineTo(s2[1] - 6, Y); ctx.stroke();
+        var Y = zy2 - s2[2] * sc; ctx.strokeStyle = TL.tok('--fig-teal'); ctx.lineWidth = 4 * k2; ctx.beginPath(); ctx.moveTo(s2[0] + 6, Y); ctx.lineTo(s2[1] - 6, Y); ctx.stroke();
         var mx2 = (s2[0] + s2[1]) / 2; ctx.lineWidth = 2.5 * k2; ctx.beginPath(); ctx.moveTo(mx2, zy2); ctx.lineTo(mx2, Y); ctx.stroke();
       });
     }
     if (step === 1) lab = 'nothing computed yet';
-    txt(ctx, lab, S.x0, S.y0 - 8, { c: '#2c3e50', w: 700, s: 15 });
+    txt(ctx, lab, S.x0, S.y0 - 8, { c: TL.tok('--fig-ink'), w: 400, s: 15 });
   }
   var OUT = [
     'Step 1 of 6. Thirty synthetic windows, seventeen moving and thirteen still, seed sixty five. Three earlier stumps are already in the model and the curve is its predicted chance of moving along shake.',
@@ -118,6 +118,7 @@
   if (xgWalkEl) xgWalkEl.wtStep = function (ordinal) { render(Math.max(1, Math.min(6, Math.round(ordinal) + 1))); };
   prev.addEventListener('click', function () { if (step > 1) render(step - 1); });
   next.addEventListener('click', function () { if (step < 6) render(step + 1); });
+    if (window.MutationObserver) new MutationObserver(function(){ draw(); }).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
   window.addEventListener('resize', draw);
   render(1);
 })();

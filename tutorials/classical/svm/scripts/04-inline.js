@@ -7,6 +7,8 @@
       regression with an RBF kernel and a bias term, solved exactly on the
       20 training points. */
    (function () {
+  function tok(n){ var v=getComputedStyle(document.documentElement).getPropertyValue(n).trim(); return v||'#888888'; }
+  function tokA(n,a){ var v=tok(n), m=/^#([0-9a-f]{6})$/i.exec(v); if(!m) return v; var x=parseInt(m[1],16); return 'rgba('+((x>>16)&255)+','+((x>>8)&255)+','+(x&255)+','+a+')'; }
      var canvas = document.getElementById('kernelCanvas');
      var slider = document.getElementById('gSlider');
 
@@ -114,7 +116,7 @@
        var padL = Math.round((W - side) / 2), padT = Math.round((H - side) / 2);
        V = { padL: padL, padT: padT, side: side };
        ctx.clearRect(0, 0, W, H);
-       ctx.strokeStyle = '#bdc3c7';
+       ctx.strokeStyle = tok('--fig-grid');
        ctx.lineWidth = Math.max(1, Math.round(SC));
        ctx.strokeRect(padL, padT, side, side);
 
@@ -168,9 +170,9 @@
            }
          }
        }
-       ctx.fillStyle = 'rgba(106,143,20,0.18)';
+       ctx.fillStyle = tokA('--fig-teal',0.18);
        ctx.fill(fillP);
-       ctx.strokeStyle = '#2c3e50';
+       ctx.strokeStyle = tok('--fig-ink');
        ctx.lineWidth = Math.max(2, Math.round(2.4 * SC));
        ctx.stroke(lineP);
 
@@ -181,9 +183,9 @@
          ctx.beginPath();
          if (p.cls === 1) { ctx.arc(x, y, r, 0, 2 * Math.PI); }
          else { ctx.rect(x - r, y - r, 2 * r, 2 * r); }
-         ctx.fillStyle = p.cls === 1 ? '#6a8f14' : '#c71585';
+         ctx.fillStyle = p.cls === 1 ? tok('--fig-teal') : tok('--fig-rose');
          ctx.fill();
-         ctx.strokeStyle = '#ffffff';
+         ctx.strokeStyle = tok('--fig-bg');
          ctx.lineWidth = Math.max(1, Math.round(1.2 * SC));
          ctx.stroke();
        }
@@ -249,5 +251,7 @@
 
      gamma = Math.pow(10, LOGMIN + LOGSPAN * 168 / 400);
      showGamma();
+  if (window.MutationObserver) new MutationObserver(function(){ draw(); }).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+
    })();
    

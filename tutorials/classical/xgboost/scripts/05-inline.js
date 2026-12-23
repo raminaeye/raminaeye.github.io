@@ -35,56 +35,56 @@
     var l = lam(), gm = gam();
     XG.prune(T, l, gm);
     var W = 600, Hh = 260, ctx = TL.canvasFit(cv, W, Hh), k = ctx._k, k2 = Math.sqrt(k), band = 6 + 18 * k2;
-    ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, Hh);
+    ctx.fillStyle = TL.tok('--fig-bg'); ctx.fillRect(0, 0, W, Hh);
     var R = { x0: 12 + 16 * k, x1: 590, y0: 10, y1: Hh - 14 * k - 14 - band };
     function X(v) { return R.x0 + v * (R.x1 - R.x0); }
     function Y(v) { v = Math.max(-YR, Math.min(YR, v)); return (R.y0 + R.y1) / 2 - v / YR * (R.y1 - R.y0) / 2; }
-    ctx.strokeStyle = '#5d6d7e'; ctx.lineWidth = 1; ctx.strokeRect(R.x0, R.y0, R.x1 - R.x0, R.y1 - R.y0);
-    ctx.strokeStyle = '#5d6d7e'; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(R.x0, Y(0)); ctx.lineTo(R.x1, Y(0)); ctx.stroke(); ctx.setLineDash([]);
+    ctx.strokeStyle = TL.tok('--fig-muted'); ctx.lineWidth = 1; ctx.strokeRect(R.x0, R.y0, R.x1 - R.x0, R.y1 - R.y0);
+    ctx.strokeStyle = TL.tok('--fig-muted'); ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(R.x0, Y(0)); ctx.lineTo(R.x1, Y(0)); ctx.stroke(); ctx.setLineDash([]);
     for (var i = 0; i < N; i++) {
       var st = -g[i] / h[i];
-      ctx.fillStyle = D.y[i] ? 'rgba(31,95,153,0.92)' : 'rgba(180,64,0,0.95)';
+      ctx.fillStyle = D.y[i] ? TL.tokA('--fig-blue',0.92) : TL.tokA('--fig-amber',0.95);
       ctx.beginPath(); ctx.arc(X(D.x[i]), Y(st), 3.2 * k2, 0, 2 * Math.PI); ctx.fill();
     }
     /* pruned splits: their old children drawn faint */
     internals.forEach(function (n) {
       if (n.cut) [n.left, n.right].forEach(function (c) {
         if (!c.leaf && c.cut) return;
-        ctx.strokeStyle = 'rgba(25,111,61,0.92)'; ctx.lineWidth = 3 * k2; ctx.setLineDash([6, 5]);
+        ctx.strokeStyle = TL.tokA('--fig-teal',0.92); ctx.lineWidth = 3 * k2; ctx.setLineDash([6, 5]);
         ctx.beginPath(); ctx.moveTo(X(c.lo), Y(XG.w(c, l))); ctx.lineTo(X(c.hi), Y(XG.w(c, l))); ctx.stroke(); ctx.setLineDash([]);
       });
     });
     var Lv = XG.leaves(T, []), Hm = Math.max.apply(null, Lv.map(function (n) { return n.H; }));
     Lv.forEach(function (n) {
       var y = Y(XG.w(n, l));
-      ctx.strokeStyle = '#196f3d'; ctx.lineWidth = 5 * k2; ctx.beginPath(); ctx.moveTo(X(n.lo) - 3, y); ctx.lineTo(X(n.hi) + 3, y); ctx.stroke();
+      ctx.strokeStyle = TL.tok('--fig-teal'); ctx.lineWidth = 5 * k2; ctx.beginPath(); ctx.moveTo(X(n.lo) - 3, y); ctx.lineTo(X(n.hi) + 3, y); ctx.stroke();
       var bh = 4 + n.H / Hm * (band - 10);
-      ctx.fillStyle = '#7d6608'; ctx.fillRect(X(n.lo), R.y1 + 6, Math.max(3, X(n.hi) - X(n.lo)), bh);
+      ctx.fillStyle = TL.tok('--fig-amber'); ctx.fillRect(X(n.lo), R.y1 + 6, Math.max(3, X(n.hi) - X(n.lo)), bh);
     });
-    ctx.fillStyle = '#2c3e50'; ctx.font = '600 14px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    ctx.fillStyle = TL.tok('--fig-ink'); ctx.font = '400 14px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
     ctx.fillText('how hard the phone shakes \u2192', (R.x0 + R.x1) / 2, R.y1 + band + 8);
     ctx.save(); ctx.translate(R.x0 - 6 * k, (R.y0 + R.y1) / 2); ctx.rotate(-Math.PI / 2); ctx.textBaseline = 'bottom'; ctx.fillText('leaf score', 0, 0); ctx.restore();
     /* curve */
-    var CH = 130, c2 = TL.canvasFit(curCv, 600, CH), kk = c2._k; c2.fillStyle = '#ffffff'; c2.fillRect(0, 0, 600, CH);
+    var CH = 130, c2 = TL.canvasFit(curCv, 600, CH), kk = c2._k; c2.fillStyle = TL.tok('--fig-bg'); c2.fillRect(0, 0, 600, CH);
     var Rr = { x0: 12, x1: 588, y0: 10 + 15 * kk, y1: CH - 13 * kk - 14 }, cu = curves[+lamS.value], lo = Infinity, hi = -Infinity;
     cu.forEach(function (v) { lo = Math.min(lo, v); hi = Math.max(hi, v); });
     var rg = Math.max(hi - lo, 0.02 * lo); lo -= rg * 0.6; hi += rg * 0.1;
-    TL.chart(c2, Rr, [{ ys: cu, color: '#0e6655', width: 2.8 }], { lo: lo, hi: hi });
+    TL.chart(c2, Rr, [{ ys: cu, color: TL.tok('--fig-teal'), width: 2.8 }], { lo: lo, hi: hi });
     var bi = 0; cu.forEach(function (v, j) { if (v < cu[bi]) bi = j; });
     var bx = Rr.x0 + bi / 40 * (Rr.x1 - Rr.x0), by = Rr.y1 - (cu[bi] - lo) / (hi - lo) * (Rr.y1 - Rr.y0);
     var cx = Rr.x0 + (+gamS.value) / 100 * (Rr.x1 - Rr.x0);
-    c2.strokeStyle = '#2c3e50'; c2.lineWidth = 2.5; c2.setLineDash([6, 4]); c2.beginPath(); c2.moveTo(cx, Rr.y0); c2.lineTo(cx, Rr.y1); c2.stroke(); c2.setLineDash([]);
-    c2.fillStyle = '#0e6655'; c2.beginPath(); c2.arc(bx, by, 5 * Math.sqrt(kk), 0, 2 * Math.PI); c2.fill();
+    c2.strokeStyle = TL.tok('--fig-ink'); c2.lineWidth = 2.5; c2.setLineDash([6, 4]); c2.beginPath(); c2.moveTo(cx, Rr.y0); c2.lineTo(cx, Rr.y1); c2.stroke(); c2.setLineDash([]);
+    c2.fillStyle = TL.tok('--fig-teal'); c2.beginPath(); c2.arc(bx, by, 5 * Math.sqrt(kk), 0, 2 * Math.PI); c2.fill();
     var bRight = bx > 300;
-    c2.font = '700 13px sans-serif'; c2.textAlign = bRight ? 'right' : 'left'; c2.textBaseline = 'bottom'; c2.fillText('lowest ' + cu[bi].toFixed(3), bx + (bRight ? -6 : 6) * kk, by - 5 * kk);
-    c2.fillStyle = '#2c3e50'; c2.font = '700 13px sans-serif'; c2.textAlign = 'left'; c2.textBaseline = 'bottom'; c2.fillText('held-out loss, this penalty', Rr.x0, Rr.y0 - 4);
-    c2.font = '600 13px sans-serif'; c2.textBaseline = 'top'; c2.textAlign = 'center'; c2.fillText('leaf price slider, gamma 0 to ' + GMAX.toFixed(2) + ' \u2192', (Rr.x0 + Rr.x1) / 2, Rr.y1 + 6);
+    c2.font = '400 13px sans-serif'; c2.textAlign = bRight ? 'right' : 'left'; c2.textBaseline = 'bottom'; c2.fillText('lowest ' + cu[bi].toFixed(3), bx + (bRight ? -6 : 6) * kk, by - 5 * kk);
+    c2.fillStyle = TL.tok('--fig-ink'); c2.font = '400 13px sans-serif'; c2.textAlign = 'left'; c2.textBaseline = 'bottom'; c2.fillText('held-out loss, this penalty', Rr.x0, Rr.y0 - 4);
+    c2.font = '400 13px sans-serif'; c2.textBaseline = 'top'; c2.textAlign = 'center'; c2.fillText('leaf price slider, gamma 0 to ' + GMAX.toFixed(2) + ' \u2192', (Rr.x0 + Rr.x1) / 2, Rr.y1 + 6);
     var nL = Lv.length;
     var full = 0; (function cnt(n) { if (n.leaf) full++; else { cnt(n.left); cnt(n.right); } })(T);
     var curL = teLoss(l, gm), lmax = Math.max.apply(null, curves.map(function (c) { return Math.max.apply(null, c); }));
     barsEl.innerHTML = '<div class="tl-bar"><span class="tl-bl">leaves kept ' + nL + ' of ' + full + '</span><span class="tl-bt" style="background:none;display:flex;gap:4px">' +
-      Array.apply(null, Array(full)).map(function (_, j) { return '<span style="flex:1;border-radius:4px;border:1px solid #1b2631;background:' + (j < nL ? '#196f3d' : '#eef1f4') + '"></span>'; }).join('') + '</span></div>' +
-      '<div class="tl-bar"><span class="tl-bl">held-out loss ' + curL.toFixed(3) + '</span><span class="tl-bt"><span class="tl-bf" style="width:' + Math.max(4, Math.min(100, curL / lmax * 100)).toFixed(1) + '%;background:#0e6655"></span></span></div>';
+      Array.apply(null, Array(full)).map(function (_, j) { return '<span style="flex:1;border-radius:4px;border:1px solid var(--fig-ink);background:' + (j < nL ? TL.tok('--fig-teal') : TL.tok('--fig-grid')) + '"></span>'; }).join('') + '</span></div>' +
+      '<div class="tl-bar"><span class="tl-bl">held-out loss ' + curL.toFixed(3) + '</span><span class="tl-bt"><span class="tl-bf" style="width:' + Math.max(4, Math.min(100, curL / lmax * 100)).toFixed(1) + '%;background:var(--fig-teal)"></span></span></div>';
     XG.prune(T, l, gm);
     var lamVal = document.getElementById('lpLamVal'), gamVal = document.getElementById('lpGamVal');
     if (lamVal) lamVal.textContent = l.toFixed(2);
@@ -118,6 +118,7 @@
     lamS.value = st[0]; gamS.value = st[1]; draw();
   };
   lamS.value = 4; gamS.value = 8;
+    if (window.MutationObserver) new MutationObserver(function(){ draw(); }).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
   window.addEventListener('resize', draw);
   draw();
 })();

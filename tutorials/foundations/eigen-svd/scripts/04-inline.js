@@ -41,7 +41,7 @@
     for(i=0;i<PTS.length;i++){ q=screen(st.c, st.f(PTS[i]));
       DOTS[i].setAttribute('cx',q[0].toFixed(1)); DOTS[i].setAttribute('cy',q[1].toFixed(1));
       DOTS[i].setAttribute('r', i===0?'6':'5');
-      DOTS[i].style.fill=(i===0)?'#a93226':'#2c3e50';
+      DOTS[i].style.fill=(i===0)?'var(--fig-rose)':'var(--fig-ink)';
     }
     q=screen(st.c, st.f(PTS[0]));
     var ring=E('w1Ring'); ring.setAttribute('cx',q[0]); ring.setAttribute('cy',q[1]);
@@ -106,5 +106,7 @@
   if(demo) demo.wtStep=function(ordinal){ step=Math.max(1,Math.min(6,ordinal+1)); show(); };
   document.addEventListener('sitemath:ready', show);
   window.addEventListener('load', show);
+  if (window.MutationObserver) new MutationObserver(function(){ show(); }).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+
   show();
 })();

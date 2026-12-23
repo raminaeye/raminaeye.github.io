@@ -2,6 +2,8 @@
    /* Step-through walkthrough: the linear SVM on a small hand-set example.
       Four fixed steps, Prev/Next plus numbered dots, one panel, no sliders. */
    (function () {
+  function tok(n){ var v=getComputedStyle(document.documentElement).getPropertyValue(n).trim(); return v||'#888888'; }
+  function tokA(n,a){ var v=tok(n), m=/^#([0-9a-f]{6})$/i.exec(v); if(!m) return v; var x=parseInt(m[1],16); return 'rgba('+((x>>16)&255)+','+((x>>8)&255)+','+(x&255)+','+a+')'; }
      var canvas = document.getElementById('walkCanvas');
      var stepText = document.getElementById('walkStepText');
      var prevBtn = document.getElementById('walkPrev');
@@ -66,7 +68,7 @@
      }
      function haloText(t, x, y) {
        ctx.save();
-       ctx.strokeStyle = '#ffffff'; ctx.lineWidth = Math.max(3, Math.round(4 * SC)); ctx.lineJoin = 'round';
+       ctx.strokeStyle = tok('--fig-bg'); ctx.lineWidth = Math.max(3, Math.round(4 * SC)); ctx.lineJoin = 'round';
        ctx.strokeText(t, x, y);
        ctx.restore();
        ctx.fillText(t, x, y);
@@ -91,13 +93,13 @@
      function py(y) { return H - V.padB - (y - V.ymin) / (V.ymax - V.ymin) * (H - V.padT - V.padB); }
 
      function frame() {
-       ctx.strokeStyle = '#bdc3c7';
+       ctx.strokeStyle = tok('--fig-grid');
        ctx.lineWidth = Math.max(1, Math.round(SC));
        ctx.strokeRect(V.padL, V.padT, W - V.padL - V.padR, H - V.padT - V.padB);
      }
      function ticks(xs, ys) {
        ctx.font = FS + 'px sans-serif';
-       ctx.fillStyle = '#555555';
+       ctx.fillStyle = tok('--fig-muted');
        var i, v;
        ctx.textAlign = 'center';
        for (i = 0; i < xs.length; i++) {
@@ -115,16 +117,16 @@
        ctx.beginPath();
        if (p.cls === 1) { ctx.arc(x, y, r, 0, 2 * Math.PI); }
        else { ctx.rect(x - r, y - r, 2 * r, 2 * r); }
-       ctx.fillStyle = p.cls === 1 ? '#6a8f14' : '#c71585';
+       ctx.fillStyle = p.cls === 1 ? tok('--fig-teal') : tok('--fig-rose');
        ctx.fill();
-       ctx.strokeStyle = '#ffffff';
+       ctx.strokeStyle = tok('--fig-bg');
        ctx.lineWidth = Math.max(1, Math.round(1.2 * SC));
        ctx.stroke();
      }
      function ring(p, r) {
        ctx.beginPath();
        ctx.arc(px(p.x), py(p.y), r, 0, 2 * Math.PI);
-       ctx.strokeStyle = '#2c3e50';
+       ctx.strokeStyle = tok('--fig-ink');
        ctx.lineWidth = Math.max(2, Math.round(2.2 * SC));
        ctx.stroke();
      }
@@ -148,7 +150,7 @@
      }
      function axisLabels(xLab, yLab) {
        ctx.font = FS + 'px sans-serif';
-       ctx.fillStyle = '#555';
+       ctx.fillStyle = tok('--fig-muted');
        ctx.textAlign = 'center';
        ctx.fillText(xLab, (V.padL + W - V.padR) / 2, H - Math.round(6 * SC));
        ctx.save();
@@ -228,34 +230,34 @@
        /* cumulative reveal: each step adds its layer; the step 1 candidates
           drop out once the margin has picked one of them */
        var lvl = { seps: 0, sv: 1, margin: 2, hinge: 3 }[hi];
-       ctx.font = 'bold ' + FS + 'px sans-serif';
+       ctx.font = '400 ' + FS + 'px sans-serif';
        if (lvl <= 1) {
          withAlpha(dim('seps', hi), function () {
-           dashed(0, -3, 0, 3, '#5d6d7e', 1.6);
-           dashed(-0.35, 2.9, 0.35, -2.9, '#5d6d7e', 1.6);
-           dashed(0.4, 2.9, -0.25, -2.9, '#5d6d7e', 1.6);
+           dashed(0, -3, 0, 3, tok('--fig-muted'), 1.6);
+           dashed(-0.35, 2.9, 0.35, -2.9, tok('--fig-muted'), 1.6);
+           dashed(0.4, 2.9, -0.25, -2.9, tok('--fig-muted'), 1.6);
          });
-         ctx.fillStyle = '#334155'; ctx.textAlign = 'left';
+         ctx.fillStyle = tok('--fig-ink'); ctx.textAlign = 'left';
          haloText('candidate lines', px(0.55), py(2.55));
        }
        if (lvl >= 2) {
          withAlpha(lvl === 3 ? 0.6 : dim('margin', hi), function () {
-           ctx.fillStyle = 'rgba(42,127,191,0.22)';
+           ctx.fillStyle = tokA('--fig-blue',0.22);
            ctx.fillRect(px(-1.5), V.padT, px(1.5) - px(-1.5), H - V.padT - V.padB);
-           dashed(-1.5, -3, -1.5, 3, '#5d6d7e', 1.6);
-           dashed(1.5, -3, 1.5, 3, '#5d6d7e', 1.6);
-           solid(0, -3, 0, 3, '#2c3e50', 2.5);
+           dashed(-1.5, -3, -1.5, 3, tok('--fig-muted'), 1.6);
+           dashed(1.5, -3, 1.5, 3, tok('--fig-muted'), 1.6);
+           solid(0, -3, 0, 3, tok('--fig-ink'), 2.5);
          });
-         ctx.fillStyle = '#1f618d'; ctx.textAlign = 'center';
+         ctx.fillStyle = tok('--fig-blue'); ctx.textAlign = 'center';
          haloText('margin', px(-0.75), py(-2.55));
          haloText('margin', px(0.75), py(-2.55));
        }
        if (lvl >= 1) withAlpha(lvl === 1 ? 1 : 0.6, function () {
-         solid(SVA.x, SVA.y, SVB.x, SVB.y, '#2c3e50', 2.2);
+         solid(SVA.x, SVA.y, SVB.x, SVB.y, tok('--fig-ink'), 2.2);
          ring(SVA, r + Math.round(3.5 * SC));
          ring(SVB, r + Math.round(3.5 * SC));
          if (lvl === 1) {
-           ctx.fillStyle = '#2c3e50'; ctx.textAlign = 'center';
+           ctx.fillStyle = tok('--fig-ink'); ctx.textAlign = 'center';
            haloText('closest pair', px(0), py(0.1) - Math.round(12 * SC));
          }
        });
@@ -269,7 +271,7 @@
        var RG = showLift ? [0, 0, W / 2, H] : [0, 0, W, H];
        var LG = [W / 2, 0, W / 2, H];
        withAlpha(showLift ? 0.32 : 1, function () {
-         ctx.fillStyle = '#555';
+         ctx.fillStyle = tok('--fig-muted');
          ctx.font = FS + 'px sans-serif';
          ctx.textAlign = 'center';
          ctx.fillText('rings', RG[0] + RG[2] / 2, RG[1] + Math.round(14 * SC));
@@ -278,10 +280,10 @@
          var ox = RG[0] + padL + (RG[2] - padL - Math.round(12 * SC) - side) / 2, oy = RG[1] + padT;
          function qx(x) { return ox + (x + 3) / 6 * side; }
          function qy(y) { return oy + (3 - y) / 6 * side; }
-         ctx.strokeStyle = '#bdc3c7';
+         ctx.strokeStyle = tok('--fig-grid');
          ctx.lineWidth = Math.max(1, Math.round(SC));
          ctx.strokeRect(ox, oy, side, side);
-         ctx.fillStyle = '#555555';
+         ctx.fillStyle = tok('--fig-muted');
          var vs = [-2, 0, 2];
          ctx.textAlign = 'center';
          for (vi = 0; vi < vs.length; vi++) ctx.fillText(String(vs[vi]), qx(vs[vi]), oy + side + Math.round(16 * SC));
@@ -293,13 +295,13 @@
            ctx.beginPath();
            if (p.cls === 1) ctx.arc(X, Y, r, 0, 2 * Math.PI);
            else ctx.rect(X - r, Y - r, 2 * r, 2 * r);
-           ctx.fillStyle = p.cls === 1 ? '#6a8f14' : '#c71585';
+           ctx.fillStyle = p.cls === 1 ? tok('--fig-teal') : tok('--fig-rose');
            ctx.fill();
-           ctx.strokeStyle = '#ffffff';
+           ctx.strokeStyle = tok('--fig-bg');
            ctx.lineWidth = Math.max(1, Math.round(1.2 * SC));
            ctx.stroke();
          }
-         ctx.strokeStyle = '#5d6d7e';
+         ctx.strokeStyle = tok('--fig-muted');
          ctx.lineWidth = Math.max(1, Math.round(1.6 * SC));
          ctx.setLineDash([Math.round(6 * SC), Math.round(5 * SC)]);
          ctx.beginPath();
@@ -309,8 +311,8 @@
          ctx.setLineDash([]);
          /* name the dashed line on the line itself, in the empty band above
             the outer ring */
-         ctx.font = 'bold ' + FS + 'px sans-serif';
-         ctx.fillStyle = '#5d6d7e';
+         ctx.font = '400 ' + FS + 'px sans-serif';
+         ctx.fillStyle = tok('--fig-muted');
          var lab = 'straight cut fails', lw = ctx.measureText(lab).width;
          var ly0 = oy + Math.round(13 * SC);
          if (!showLift) {
@@ -319,7 +321,7 @@
          }
        });
        if (showLift) {
-         ctx.fillStyle = '#555';
+         ctx.fillStyle = tok('--fig-muted');
          ctx.font = FS + 'px sans-serif';
          ctx.textAlign = 'center';
          var padT = Math.round(24 * SC), padB = Math.round(40 * SC);
@@ -329,10 +331,10 @@
          ctx.fillText('lifted', ox + pw / 2, LG[1] + Math.round(14 * SC));
          function lx(x) { return ox + x / 2.9 * pw; }
          function ly(y) { return oy + ph - (y + 0.5) / 6.4 * ph; }
-         ctx.strokeStyle = '#bdc3c7';
+         ctx.strokeStyle = tok('--fig-grid');
          ctx.lineWidth = Math.max(1, Math.round(SC));
          ctx.strokeRect(ox, oy, pw, ph);
-         ctx.fillStyle = '#555555';
+         ctx.fillStyle = tok('--fig-muted');
          var xs = [0, 1, 2], ys = [0, 2, 4];
          ctx.textAlign = 'center';
          for (vi = 0; vi < xs.length; vi++) ctx.fillText(String(xs[vi]), lx(xs[vi]), oy + ph + Math.round(16 * SC));
@@ -344,23 +346,23 @@
            ctx.beginPath();
            if (q.cls === 1) ctx.arc(X, Y, r, 0, 2 * Math.PI);
            else ctx.rect(X - r, Y - r, 2 * r, 2 * r);
-           ctx.fillStyle = q.cls === 1 ? '#6a8f14' : '#c71585';
+           ctx.fillStyle = q.cls === 1 ? tok('--fig-teal') : tok('--fig-rose');
            ctx.fill();
-           ctx.strokeStyle = '#ffffff';
+           ctx.strokeStyle = tok('--fig-bg');
            ctx.lineWidth = Math.max(1, Math.round(1.2 * SC));
            ctx.stroke();
          }
-         ctx.strokeStyle = '#2c3e50';
+         ctx.strokeStyle = tok('--fig-ink');
          ctx.lineWidth = Math.max(2, Math.round(2.5 * SC));
          ctx.beginPath();
          ctx.moveTo(lx(0), ly(2.5));
          ctx.lineTo(lx(2.9), ly(2.5));
          ctx.stroke();
-         ctx.font = 'bold ' + FS + 'px sans-serif';
-         ctx.fillStyle = '#2c3e50'; ctx.textAlign = 'left';
+         ctx.font = '400 ' + FS + 'px sans-serif';
+         ctx.fillStyle = tok('--fig-ink'); ctx.textAlign = 'left';
          haloText('flat cut', lx(0) + Math.round(6 * SC), ly(2.5) - Math.round(7 * SC));
          ctx.font = FS + 'px sans-serif';
-         ctx.fillStyle = '#555';
+         ctx.fillStyle = tok('--fig-muted');
          ctx.textAlign = 'center';
          /* keep the axis title inside the canvas on narrow phones */
          var xtw = ctx.measureText('distance from center').width;
@@ -395,10 +397,10 @@
            dot(q, r + 1);
            ctx.beginPath();
            ctx.arc(px(q.x), py(q.y), r + Math.round(5 * SC), 0, 2 * Math.PI);
-           ctx.strokeStyle = '#c0392b'; ctx.lineWidth = Math.max(2, Math.round(2.4 * SC)); ctx.stroke();
-           dashed(q.x, q.y, -1.5, q.y, '#c0392b', 2);
-           ctx.font = 'bold ' + FS + 'px sans-serif';
-           ctx.fillStyle = '#c0392b'; ctx.textAlign = 'center';
+           ctx.strokeStyle = tok('--fig-rose'); ctx.lineWidth = Math.max(2, Math.round(2.4 * SC)); ctx.stroke();
+           dashed(q.x, q.y, -1.5, q.y, tok('--fig-rose'), 2);
+           ctx.font = '400 ' + FS + 'px sans-serif';
+           ctx.fillStyle = tok('--fig-rose'); ctx.textAlign = 'center';
            haloText('pays a hinge', px(-0.9), py(q.y) + Math.round(26 * SC));
          }
        }
@@ -443,5 +445,7 @@
        window.addEventListener('resize', draw);
      }
      go(0);
+  if (window.MutationObserver) new MutationObserver(function(){ draw(); }).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+
    })();
    

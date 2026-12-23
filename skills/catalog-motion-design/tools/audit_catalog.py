@@ -78,6 +78,17 @@ def audit_catalog_html(html: str, expected_slugs: set[str], is_reading_page: boo
         # CAT-DARK-1: Dark-default editorial theme check
         if 'data-theme="dark"' not in html:
             warnings.append("CAT-DARK-1 catalog page should default to data-theme='dark'")
+        # CAT-DARK-2: Animated color spotlight + particles + readable dark-mode plaques
+        if "gal-plaque" in html:
+            for tok, desc in [
+                ('id="galParticles"', "ambient drifting particles canvas"),
+                ("@keyframes galAuraShift", "animated color-shifting gallery spotlight"),
+                ('html[data-theme="dark"] .gal-plaque-badge', "dark-mode plaque badge contrast"),
+                ('html[data-theme="dark"] .gal-plaque-foot', "dark-mode plaque footer contrast"),
+                ('html[data-theme="dark"] .gal-plaque-cat-dot', "dark-mode category dot contrast"),
+            ]:
+                if tok not in html:
+                    errors.append(f"CAT-DARK-2 Gallery view missing {desc} ({tok})")
 
     return errors, warnings
 

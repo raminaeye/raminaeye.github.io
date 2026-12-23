@@ -50,4 +50,4 @@ Read only the files listed for the active route.
 - Contracts: `contracts/design-tokens.md`, `contracts/copy-and-structure.md`, `contracts/plates-and-motion.md`
 - Components: `components/resume-tokens.css`, `components/pinned-scene.html`, `components/kmeans-converge.js`
 - Stages: `stages/01-visual-mockups.md`, `stages/02-build-or-revise.md`, `stages/03-cold-verify-gate.md`
-- Tools: `tools/audit_resume.py`, `tools/encrypt_resume.py` (AES-256-GCM passcode encryption for external off-GitHub `Full Resume` hosting via `window.FULL_RESUME_CONFIG.encryptedUrl`)
+- Tools: `tools/audit_resume.py` (`RES-1..RES-10`), `tools/gen_waveform.py` (realistic speech/acoustic SVG waveform generator & zero-sinusoid checker), `tools/encrypt_resume.py` (AES-256-GCM passcode encryption for external off-GitHub `Full Resume` hosting via `window.FULL_RESUME_CONFIG.encryptedUrl` — **NEVER commit `*.enc.json` to GitHub**)

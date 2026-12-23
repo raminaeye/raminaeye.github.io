@@ -567,6 +567,81 @@ class TestSiteWideModernThemeAndPrivacyGates(unittest.TestCase):
         )
         self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
 
+    def test_no_encrypted_resume_or_pyc_tracked_in_git(self):
+        res = subprocess.run(
+            ["git", "-C", REPO_ROOT, "ls-files", "*.enc.json", "*__pycache__*", "*.pyc"],
+            capture_output=True, text=True,
+        )
+        self.assertEqual(res.returncode, 0)
+        self.assertEqual(res.stdout.strip(), "", f"Forbidden files tracked in git: {res.stdout}")
+
+    def test_migrate_svg_dark_script_preserves_ids_and_checks_moco(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location(
+            "migrate_svg_dark",
+            os.path.join(REPO_ROOT, "skills", "tutorial-studio", "tools", "migrate_svg_dark.py"),
+        )
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        sample = '<svg viewBox="0 0 100 100"><rect id="r1" data-part="box" style="fill:#f8fafc;stroke:#d5dde6"/><text id="t1" fill="#1e293b">Hi</text></svg>'
+        migrated, count, unmapped = mod.migrate_svg_text(sample)
+        self.assertGreater(count, 0)
+        self.assertIn('data-theme-svg="adaptive"', migrated)
+        self.assertIn('id="r1"', migrated)
+        self.assertIn('id="t1"', migrated)
+        self.assertIn('data-part="box"', migrated)
+        self.assertEqual(mod.check_svg_text(migrated), [])
+        self.assertTrue(mod.check_svg_text(sample))
+        res = subprocess.run(
+            [sys.executable, os.path.join(REPO_ROOT, "skills", "tutorial-studio", "tools", "migrate_svg_dark.py"), "moco", "--check"],
+            capture_output=True, text=True,
+        )
+        self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
+
+    def test_gen_waveform_script_generates_real_audio_and_checks_cv(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location(
+            "gen_waveform",
+            os.path.join(REPO_ROOT, "skills", "interactive-resume", "tools", "gen_waveform.py"),
+        )
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        d = mod.build_real_audio_wave(28, 114, 138, 18, 1)
+        self.assertTrue(d.startswith("M"))
+        self.assertNotIn("Q", d)
+        self.assertGreaterEqual(d.count("L"), 44)
+        toy_html = '<path class="s-era f-none gen-wave" d="M28,138 Q42,110 56,138 T84,138 T114,138" stroke-width="2"/>'
+        self.assertEqual(len(mod.find_sinusoid_waves(toy_html)), 1)
+        upgraded, n = mod.upgrade_html_waveforms(toy_html)
+        self.assertEqual(n, 1)
+        self.assertEqual(mod.find_sinusoid_waves(upgraded), [])
+        res = subprocess.run(
+            [sys.executable, os.path.join(REPO_ROOT, "skills", "interactive-resume", "tools", "gen_waveform.py"), "--check", os.path.join(REPO_ROOT, "cv.html")],
+            capture_output=True, text=True,
+        )
+        self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
+
+    def test_audit_storyboard_script_enforces_cast_and_census(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location(
+            "audit_storyboard",
+            os.path.join(REPO_ROOT, "skills", "making-videos-that-hold-together", "tools", "audit_storyboard.py"),
+        )
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        good = [{"scene": 1, "description": "Racer leaps gate", "image": "scene-01.png", "expected_count": 2, "visible_count": 2, "duplicates": 0, "missing": 0, "costume_match": True, "prop_match": True}]
+        self.assertEqual(mod.validate_storyboard(good, max_cast=2), [])
+        bad = [{"scene": 1, "description": "Pack shot", "image": "contact-grid.png", "expected_count": 5, "visible_count": 4, "duplicates": 1, "missing": 1, "costume_match": False, "prop_match": True, "carried": True}]
+        errs = mod.validate_storyboard(bad, max_cast=2)
+        self.assertGreaterEqual(len(errs), 5)
+
+    def test_sync_manifest_check_passes_zero_drift(self):
+        res = subprocess.run(
+            [sys.executable, os.path.join(REPO_ROOT, "skills", "tutorial-studio", "tools", "sync_manifest.py"), "--check"],
+            capture_output=True, text=True,
+        )
+        self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()

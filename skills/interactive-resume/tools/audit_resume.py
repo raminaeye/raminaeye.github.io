@@ -109,6 +109,33 @@ def audit_static_html(html: str, public_site: bool = False) -> tuple[list[str], 
         for pat, desc in forbidden_meta_details:
             if re.search(pat, html, flags=re.I):
                 errors.append(f"RES-7 public website cv.html must not contain confidential Meta details: found {desc}")
+        # RES-7b: Encrypted full resume blob must NEVER be hosted repo-relative on GitHub
+        m_enc = re.search(r'encryptedUrl\s*:\s*["\']([^"\']+)["\']', html)
+        if m_enc and not m_enc.group(1).startswith("https://"):
+            errors.append(f"RES-7b encryptedUrl must be empty or an external https:// URL (not repo-relative '{m_enc.group(1)}')")
+
+    # RES-8: Continuous native scroll with sticky .pin-track/.pin-stage (no trapped #dzTrack/#dzStage deck)
+    if 'id="dzTrack"' in html or 'id="dzStage"' in html:
+        errors.append("RES-8 trapped #dzTrack/#dzStage deck is banned; use continuous native-scroll .pin-track/.pin-stage")
+    if "pin-track" not in html or "pin-stage" not in html:
+        warnings.append("RES-8 missing .pin-track/.pin-stage sticky zoom wrappers")
+
+    # RES-9: Interactive 60s 3D k-means + pinch/zoom + fixed-corner labels + random-to-category color convergence
+    if "tsne3d-canvas" in html:
+        for tok, desc in [
+            ("smoothstep(0, 60,", "60-second convergence envelope"),
+            ("hslToRgb(", "random-to-category color convergence"),
+            ("left: 14px !important", "fixed single-corner k-means label lock"),
+            ("pinchStartDist", "2-finger pinch-to-zoom handler"),
+        ]:
+            if tok not in html:
+                errors.append(f"RES-9 3D k-means missing {desc} ({tok})")
+
+    # RES-10: Real audio waveforms on work plates (zero smooth Q sinusoids in .gen-wave paths)
+    for wm in re.findall(r'<path\b[^>]*\bclass="[^"]*\bgen-wave2?\b[^"]*"[^>]*/>', html):
+        if "Q" in wm:
+            errors.append(f"RES-10 smooth Q sinusoid found in audio waveform plate (run gen_waveform.py --upgrade-html): {wm[:100]}")
+            break
 
     return errors, warnings
 

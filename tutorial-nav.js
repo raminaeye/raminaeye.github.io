@@ -421,7 +421,7 @@
      busts the cache; the registry is baked into the script. */
   try {
     var wts = document.createElement('script');
-    wts.src = href('walkthrough-player.js?v=20261223f');
+    wts.src = href('walkthrough-player.js?v=20261223g');
     wts.async = true;
     (document.head || document.documentElement).appendChild(wts);
   } catch (e) { /* nav keeps working */ }
@@ -829,6 +829,7 @@
         try { localStorage.setItem('site-theme', next); } catch (e) {}
         syncTb();
         fixDarkModeInlineColors();
+        try { window.dispatchEvent(new CustomEvent('site-theme-change', { detail: { theme: next } })); } catch (e) {}
       });
       var toggle = navInner.querySelector('.nav-toggle');
       if (toggle) navInner.insertBefore(tb, toggle);
@@ -861,15 +862,15 @@
     for (var i = 0; i < els.length; i++) {
       var el = els[i];
       if (el.closest('svg, .canvas-wrap, canvas')) continue;
-      if (el.style.color) {
-        if (!el.hasAttribute('data-orig-color')) el.setAttribute('data-orig-color', el.style.color);
+      if (el.hasAttribute('data-orig-color') || el.style.color) {
+        if (!el.hasAttribute('data-orig-color')) el.setAttribute('data-orig-color', el.style.color || '');
         if (!isDark) {
           el.style.color = el.getAttribute('data-orig-color');
         } else {
-          var orig = el.getAttribute('data-orig-color').trim().toLowerCase();
+          var orig = (el.getAttribute('data-orig-color') || '').trim().toLowerCase();
           if (DARK_COLOR_MAP[orig]) {
             el.style.color = DARK_COLOR_MAP[orig];
-          } else {
+          } else if (orig) {
             var rgb = parseRgb(getComputedStyle(el).color);
             if (rgb && relLum(rgb[0], rgb[1], rgb[2]) < 0.22) {
               /* Lift dark inline color to crisp readable brightness while preserving hue */
@@ -883,6 +884,7 @@
         if (el.hasAttribute('data-orig-bg')) el.style.backgroundColor = el.getAttribute('data-orig-bg');
       } else if (bgRgb && relLum(bgRgb[0], bgRgb[1], bgRgb[2]) > 0.65) {
         if (!el.hasAttribute('data-orig-bg')) el.setAttribute('data-orig-bg', el.style.backgroundColor || '');
+        if (!el.hasAttribute('data-orig-color')) el.setAttribute('data-orig-color', el.style.color || '');
         el.style.backgroundColor = '#141922';
         el.style.color = '#E6ECF4';
       }

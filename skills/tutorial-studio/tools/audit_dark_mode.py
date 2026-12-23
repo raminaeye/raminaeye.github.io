@@ -41,6 +41,8 @@ REQUIRED_DARK_NAV_PATTERNS = [
     (r'html\[data-theme="dark"\]\s+\.wt-bar\{[^}]*background:rgba\(16,21,31', "DARK-1 missing dark-mode .wt-bar sticky player rule"),
     (r'--fig-panel:#161D29', "DARK-1 tutorial-nav.js --fig-* tokens must match tutorial-base.css (--fig-panel)"),
     (r'\.canvas-wrap:has\(svg\[data-theme-svg="adaptive"\]\)', "DARK-1 adaptive SVG inside .canvas-wrap must not sit on a white mat"),
+    (r'site-theme-change', "TOGGLE-1 tutorial-nav.js must dispatch site-theme-change CustomEvent on theme toggle"),
+    (r"el\.hasAttribute\('data-orig-color'\)\s*\|\|\s*el\.style\.color", "TOGGLE-1 fixDarkModeInlineColors must guard data-orig-color to prevent dark->light color poisoning"),
 ]
 
 
@@ -59,6 +61,22 @@ def audit_shared_chrome(repo_root: Path = REPO_ROOT) -> list[str]:
 
     if "cache: 'no-cache'" not in sw_js:
         errors.append("DARK-1 wt-sw.js handleStatic must use cache: 'no-cache' so updated tutorial-nav.js takes effect immediately")
+
+    # CACHE-1: Verify wt-sw.js cache names match walkthrough-player.js offline download cache names
+    wp_path = repo_root / "walkthrough-player.js"
+    if wp_path.exists():
+        wp_txt = wp_path.read_text(encoding="utf-8")
+        for sw_var, wp_var in [
+            ("AUDIO_CACHE", "DL_AUDIO_CACHE"),
+            ("STATIC_CACHE", "DL_STATIC_CACHE"),
+            ("MUSIC_CACHE", "DL_MUSIC_CACHE"),
+        ]:
+            m_sw = re.search(rf"var\s+{sw_var}\s*=\s*'([^']+)'", sw_js)
+            m_wp = re.search(rf"var\s+{wp_var}\s*=\s*'([^']+)'", wp_txt)
+            if m_sw and m_wp and m_sw.group(1) != m_wp.group(1):
+                errors.append(
+                    f"CACHE-1 cache mismatch: wt-sw.js {sw_var}='{m_sw.group(1)}' != walkthrough-player.js {wp_var}='{m_wp.group(1)}'"
+                )
 
     return errors
 

@@ -7,10 +7,11 @@
 ## Steps
 1. Run `python3 skills/tutorial-studio/tools/preflight.py` and confirm 0 blocking errors (note: `preflight.py` alone does not verify R2 HTTP 200, NotebookLM links, or live playback).
 2. Confirm `audit_all.py <slug>` exited 0 on the final files (and `refresh_fingerprint.py <slug> --apply` updated player, sidecar, and `podcasts/manifest.json`).
-3. **If shipping new or edited audio (R2 HTTP 200 gate):**
-   - Upload `<slug>-walkthrough.mp3` to Cloudflare R2 (`podcasts/<slug>-walkthrough.mp3`) using the single signed-in Cloudflare session (batch uploads; never spam repeated sign-in prompts — if Cloudflare sign-in blocks, leave the package staged locally and report the blocker to the main session only).
-   - Verify `curl -sI https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/<slug>-walkthrough.mp3` returns **HTTP 200** BEFORE pushing the registry/sidecar commit.
-   - Confirm `WALKTHROUGHS` entry form (`D14`): `audio` is the absolute R2 URL (`?v=<tok>`), `sidecar` and `script` are site-relative `podcasts/...` paths (`?v=<tok>`), `totalSecs` is an integer (`podcasts/manifest.json` stores float `total_secs`), and **`tutorial-nav.js` bumps `walkthrough-player.js?v=...`** (`LOADER-1`).
+3. **If shipping new or edited audio (Cloudflare R2 Runbook & Readback Gate):**
+   - **Target bucket & key:** Bucket `raminaeye-audio`, object key `podcasts/<slug>-walkthrough.mp3`, public URL `https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/<slug>-walkthrough.mp3`.
+   - **Single-prompt rule (Hard Stop on 2nd Prompt):** Batch all `.mp3` uploads in ONE signed-in Cloudflare session (`<= 1` approval card / `<= 1` sign-in prompt). If a 2nd approval/sign-in prompt appears or the connector hits a large-file (`~30 MB`) / `403` / base64 limit, **HARD STOP immediately** — leave the package staged locally and report the exact blocker instead of looping prompts.
+   - **Byte + SHA-256 readback (HTTP 200 alone is NOT enough):** After uploading, verify `HTTP 200` AND confirm the live R2 object's `Content-Length` and `SHA-256` match the local `.mp3` bytes (catches stale cached objects) BEFORE pushing the registry/sidecar commit.
+   - **Matched-set placement & manifest sync:** Run `python3 skills/tutorial-studio/tools/sync_manifest.py --apply && python3 skills/tutorial-studio/tools/sync_manifest.py --check` so `podcasts/manifest.json` `total_secs` matches every sidecar's unrounded `totalSeconds` (`0` drift). Confirm `WALKTHROUGHS` entry form (`D14`), bump `walkthrough-player.js?v=...` in `tutorial-nav.js` (`LOADER-1`), and keep `wt-sw.js` `STATIC_CACHE` == `walkthrough-player.js` `DL_STATIC_CACHE` (`CACHE-1`).
    - Never bulk-copy `podcasts/` across worktrees; merge `podcasts/manifest.json` entry-by-entry against fresh `origin/main` and report `added / removed / changed` slug lists beside total counts.
 4. **Ship verified chunks serially (`"live, not converged"` vs `7`-persona freeze/PDF):**
    - Push verified page builds, fixwaves, and walkthrough placements serially to `main` after `git pull --rebase origin main` (`../github-hygiene/SKILL.md`).

@@ -1783,6 +1783,15 @@ html[data-theme="dark"] {
     background: color-mix(in srgb, var(--surface) 88%, transparent) !important;
     border: 1px solid var(--border) !important;
   }
+  @media screen and (max-width: 640px) {
+    .sk-filters {
+      border-radius: 22px !important;
+      width: 100% !important;
+      flex-wrap: wrap !important;
+      justify-content: flex-start !important;
+      padding: 8px !important;
+    }
+  }
   .sk-f {
     border-radius: 999px !important;
     padding: 8px 16px !important;
@@ -10872,24 +10881,48 @@ function mountTrue3DManifold(panel, ptSelector){
   if (!ctx) return;
 
   var yaw = 0.45, pitch = 0.28, targetYaw = 0.45, targetPitch = 0.28;
+  var zoom = 1.0, targetZoom = 1.0;
   var velYaw = 0, velPitch = 0;
   var dragging = false, dragMoved = false, lastX = 0, lastY = 0, downX = 0, downY = 0;
+  var activePointers = {};
+  var pinchStartDist = 0, pinchStartZoom = 1.0;
   var userInteractedAt = 0;
   var startTs = performance.now();
   var inView = true;
+  var baseCoords = [];
 
   if (window.IntersectionObserver) {
     new IntersectionObserver(function(entries){ inView = entries[0].isIntersecting; }, { threshold: 0 }).observe(panel);
   }
 
-  /* Mouse & Touch Drag to Orbit 3D Axes Freely */
+  /* Mouse & Touch Drag to Orbit + 2-Finger Pinch-to-Zoom 3D Axes Freely */
   panel.addEventListener('pointerdown', function(e){
     if (e.button !== 0 && e.pointerType === 'mouse') return;
+    activePointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    var pids = Object.keys(activePointers);
+    if (pids.length === 2) {
+      dragging = false;
+      var pA = activePointers[pids[0]], pB = activePointers[pids[1]];
+      pinchStartDist = Math.hypot(pA.x - pB.x, pA.y - pB.y) || 1;
+      pinchStartZoom = targetZoom;
+      return;
+    }
     dragging = true; dragMoved = false;
     downX = lastX = e.clientX; downY = lastY = e.clientY;
     velYaw = 0; velPitch = 0;
   });
   window.addEventListener('pointermove', function(e){
+    if (activePointers[e.pointerId]) {
+      activePointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+      var pids = Object.keys(activePointers);
+      if (pids.length === 2 && pinchStartDist > 0) {
+        var pA = activePointers[pids[0]], pB = activePointers[pids[1]];
+        var dist = Math.hypot(pA.x - pB.x, pA.y - pB.y);
+        targetZoom = clamp(pinchStartZoom * (dist / pinchStartDist), 0.65, 2.2);
+        userInteractedAt = performance.now();
+        return;
+      }
+    }
     if (!dragging) return;
     var dx = e.clientX - lastX;
     var dy = e.clientY - lastY;
@@ -10906,25 +10939,32 @@ function mountTrue3DManifold(panel, ptSelector){
     }
     lastX = e.clientX; lastY = e.clientY;
   }, { passive: true });
-  window.addEventListener('pointerup', function(){
+  function endPointer(e){
+    delete activePointers[e.pointerId];
+    if (Object.keys(activePointers).length < 2) pinchStartDist = 0;
     if (!dragging) return;
     dragging = false;
     panel.classList.remove('is-orbiting');
     if (dragMoved) {
       targetYaw += velYaw * 6;
       targetPitch = clamp(targetPitch + velPitch * 6, -1.2, 1.2);
-      /* Suppress accidental dot click right after an orbit drag */
       setTimeout(function(){ dragMoved = false; }, 50);
     }
-  });
+  }
+  window.addEventListener('pointerup', endPointer);
+  window.addEventListener('pointercancel', endPointer);
   panel.addEventListener('click', function(e){
     if (dragMoved) { e.preventDefault(); e.stopPropagation(); dragMoved = false; }
   }, true);
 
-  /* Two-Finger Horizontal Trackpad Swipe (or Shift+Scroll) to Spin 3D Manifold */
+  /* Trackpad Pinch (ctrlKey+wheel) to Zoom + Two-Finger Horizontal Swipe (or Shift+Scroll) to Spin */
   panel.addEventListener('wheel', function(e){
     if (reduced) return;
-    if (Math.abs(e.deltaX) > Math.abs(e.deltaY) || e.shiftKey) {
+    if (e.ctrlKey || e.metaKey) {
+      e.preventDefault();
+      targetZoom = clamp(targetZoom * Math.exp(-e.deltaY * 0.004), 0.65, 2.2);
+      userInteractedAt = performance.now();
+    } else if (Math.abs(e.deltaX) > Math.abs(e.deltaY) || e.shiftKey) {
       e.preventDefault();
       var d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
       targetYaw += d * 0.0045;
@@ -11015,12 +11055,13 @@ function mountTrue3DManifold(panel, ptSelector){
       }
       yaw += (targetYaw - yaw) * 0.08;
       pitch += (targetPitch - pitch) * 0.08;
+      zoom += (targetZoom - zoom) * 0.12;
     }
 
     var cy = Math.cos(yaw), sy = Math.sin(yaw);
     var cp = Math.cos(pitch), sp = Math.sin(pitch);
     var cx = w * 0.5, cy0 = h * 0.52;
-    var scale = Math.min(w * 0.36, h * 0.38);
+    var scale = Math.min(w * 0.36, h * 0.38) * zoom;
     var isLight = document.documentElement.getAttribute('data-theme') === 'light';
 
     /* 60-second graceful 3D convergence envelope (0..60s converges, 60..72s holds settled, then repeats) */
@@ -11056,27 +11097,48 @@ function mountTrue3DManifold(panel, ptSelector){
       ctx.fillText(ax.lab, ax.pt.sx + 5, ax.pt.sy + 4);
     });
 
-    /* 3. Project every k-means point in 3D space with 60-second scatter -> cluster convergence */
+    /* 3. Project every k-means point in 3D space with 60-second scatter -> round 3D cluster convergence
+          (NEVER re-read our own overwritten transform; use stable immutable spherical 3D cluster targets!) */
     var pts = panel.querySelectorAll(ptSelector);
+    if (baseCoords.length !== pts.length && pts.length > 0) {
+      baseCoords = [];
+      /* Compute clean 3D cluster centroids evenly spaced on a 3D Fibonacci sphere */
+      var catSet = {};
+      for (var ci = 0; ci < pts.length; ci++) catSet[pts[ci].getAttribute('data-c') || '0'] = true;
+      var cats = Object.keys(catSet).sort(function(a, b){ return (+a) - (+b); });
+      var catCentroids = {};
+      var golden = Math.PI * (3 - Math.sqrt(5));
+      for (var k = 0; k < cats.length; k++) {
+        var yy = 1 - (k / Math.max(1, cats.length - 1)) * 1.45 - 0.18;
+        var rad = Math.sqrt(Math.max(0.12, 1 - yy * yy));
+        var th = golden * k;
+        catCentroids[cats[k]] = [Math.cos(th) * rad * 0.72, yy * 0.68, Math.sin(th) * rad * 0.72];
+      }
+      for (var bi = 0; bi < pts.length; bi++) {
+        var cKey = pts[bi].getAttribute('data-c') || '0';
+        var ctr = catCentroids[cKey] || [0, 0, 0];
+        /* Isotropic spherical jitter inside each cluster (zero line collapse!) */
+        var u1 = hashVal(bi, 5) * Math.PI * 2;
+        var u2 = Math.acos(2 * hashVal(bi, 6) - 1);
+        var rr = 0.14 + 0.24 * Math.cbrt(hashVal(bi, 7));
+        baseCoords.push({
+          tx: ctr[0] + rr * Math.sin(u2) * Math.cos(u1),
+          ty: ctr[1] + rr * Math.cos(u2),
+          tz: ctr[2] + rr * Math.sin(u2) * Math.sin(u1),
+          sx0: (hashVal(bi, 2) - 0.5) * 2.15,
+          sy0: (hashVal(bi, 3) - 0.5) * 1.95,
+          sz0: (hashVal(bi, 4) - 0.5) * 2.05
+        });
+      }
+    }
     var projPts = [];
     for (var i = 0; i < pts.length; i++) {
       var el = pts[i];
-      var tr = el.style.transform || '';
-      var m = tr.match(/translate3d\(\s*([-\d.]+)px\s*,\s*([-\d.]+)px/);
-      if (!m) continue;
-      var lx = parseFloat(m[1]), ly = parseFloat(m[2]);
-      if (isNaN(lx) || isNaN(ly)) continue;
-      /* Target 3D coordinates (cluster manifold) */
-      var tx = ((lx + 12) / w - 0.5) * 1.8;
-      var ty = ((ly + 12) / h - 0.5) * 1.65;
-      var tz = (hashVal(i, 1) - 0.5) * 1.2 + 0.22 * Math.sin(tx * 2.4 + ty * 1.9);
-      /* Start 3D coordinates (wide 3D scattered cloud) -> converge over 60 seconds */
-      var sx0 = (hashVal(i, 2) - 0.5) * 2.1;
-      var sy0 = (hashVal(i, 3) - 0.5) * 1.95;
-      var sz0 = (hashVal(i, 4) - 0.5) * 2.0;
-      var nx = sx0 + (tx - sx0) * conv;
-      var ny = sy0 + (ty - sy0) * conv;
-      var nz = sz0 + (tz - sz0) * conv;
+      var bc = baseCoords[i];
+      if (!bc) continue;
+      var nx = bc.sx0 + (bc.tx - bc.sx0) * conv;
+      var ny = bc.sy0 + (bc.ty - bc.sy0) * conv;
+      var nz = bc.sz0 + (bc.tz - bc.sz0) * conv;
 
       var pr = project3D(nx, ny, nz, cy, sy, cp, sp, cx, cy0, scale);
       var orbScale = Math.max(0.72, Math.min(1.28, pr.p));
@@ -11141,7 +11203,7 @@ mountTrue3DManifold(document.getElementById('tutPanel'), '.tut-pt');
 <script>
 /* Full Resume External Encrypted Blob Config (set by Muse after uploading .enc.json off-GitHub, e.g. R2) */
 window.FULL_RESUME_CONFIG = {
-  encryptedUrl: "full-resume.enc.json"
+  encryptedUrl: ""
 };
 (function(){
   var btn = document.getElementById('siteThemeToggle');

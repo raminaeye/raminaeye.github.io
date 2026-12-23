@@ -1,61 +1,68 @@
 # Handoff & Action Items for Muse
 
-Updated 2026-12-22 late evening. Pull `origin/main` first and sync local skill copies **FROM `skills/` on GitHub**. Every site-wide rule below is now enforced by `AGENTS.md`, the 12 canonical skills, `audit_skills.py`, `audit_catalog.py`, `audit_resume.py --public-site`, `audit_page.py --strict-density`, and `test_studio_gates.py`.
+Updated 2026-12-23 morning. Pull `origin/main` first and sync local skill copies **FROM `skills/` on GitHub**.
 
-## 1. Master File Ownership & Change Map (Read Before Editing Anything)
+> **CORE RULE FOR ALL AGENTS:** Skills are **executable scripts + automated tests, not just prose**. Never eyeball or hand-convert what a generic script already enforces. Before EVERY push, run the one-command master gate:
+> ```bash
+> python3 skills/tutorial-studio/tools/verify_site_all.py
+> ```
 
-| What you want to change | Exact file(s) to edit | Required verification command |
+---
+
+## 1. Critical Overnight Fixes We Just Shipped (Read Before Touching Anything)
+
+1. **SECURITY / PRIVACY FIX (`full-resume.enc.json` removed from GitHub!):**
+   - Commit `6039992d` accidentally committed `full-resume.enc.json` (1.54 MB) to public GitHub and wired `cv.html` to a repo-relative URL. Ramin explicitly requires that the encrypted full resume **NEVER live on GitHub**.
+   - We ran `git rm` on `full-resume.enc.json` AND `skills/interactive-resume/tools/__pycache__/encrypt_resume.cpython-312.pyc`, added `*.enc.json`, `__pycache__/`, `*.pyc` to `.gitignore`, reset `window.FULL_RESUME_CONFIG.encryptedUrl = ""` in `cv.html`, and added hard blocking gates in `preflight.py` (`SCOPE-1`), `audit_resume.py` (`RES-7b`), and `test_studio_gates.py`.
+   - **How Muse activates `Full Resume` safely:** Upload `full-resume.enc.json` to **external Cloudflare R2** (with CORS allowing `https://raminaeye.github.io`) in ONE signed-in session (hard stop if a 2nd approval prompt appears!) and set `window.FULL_RESUME_CONFIG.encryptedUrl = "https://pub-...r2.dev/..."` in `cv.html`.
+   - **Settled owner ruling on `Meta` title on public site:** Ramin explicitly ruled on 2026-12-22: *"you can say I work at meta in my website resume just don't put details on it."* High-level `AI Research Scientist · Meta` (logo + 1 public sentence) stays on `cv.html` & `index.html`; **ZERO** confidential Meta project details, bullets, metrics, or plates (`RES-7`).
+
+2. **Offline Cache Parity Bug Fixed (`CACHE-1` — `wt-sw.js` vs `walkthrough-player.js`):**
+   - `wt-sw.js` had `STATIC_CACHE = 'wt-static-v13'` while `walkthrough-player.js` still hardcoded `DL_STATIC_CACHE = 'wt-static-v1'`, causing `wt-sw.js` `activate` to delete downloaded offline files!
+   - Fixed both to `wt-static-v14` (`wt-sw-18`), bumped `walkthrough-player.js?v=20261223g` in `tutorial-nav.js`, and added **`CACHE-1`** in `audit_dark_mode.py` so cache-name drift fails immediately. **Rule:** Whenever you bump `STATIC_CACHE` in `wt-sw.js`, ALWAYS update `DL_STATIC_CACHE` in `walkthrough-player.js` in the same commit!
+
+3. **Dark→Light→Dark Inline-Color Toggle Poisoning Fixed (`TOGGLE-1` in `tutorial-nav.js`):**
+   - `fixDarkModeInlineColors()` previously wrote `el.style.color = '#E6ECF4'` without recording `data-orig-color`, poisoning elements with near-white text when toggled back to Light mode. Fixed!
+   - `tutorial-nav.js` now also dispatches `window.dispatchEvent(new CustomEvent('site-theme-change', { detail: { theme: next } }))` so `<canvas data-theme-canvas="adaptive">` demos can redraw cleanly on theme toggle.
+
+4. **Resume (`cv.html` + Local) Fixes Shipped:**
+   - **`.sk-filters` at `390px`:** Changed to `border-radius: 22px !important; width: 100%` at `<= 640px` so the `"All"` pill never crosses the left rounded border when pills wrap.
+   - **K-Means 3D Line-Collapse Bug Fixed + Pinch-to-Zoom Added:** `mountTrue3DManifold` now uses immutable Fibonacci-sphere isotropic 3D cluster targets (`baseCoords`, never re-reading its own overwritten `transform`) so clusters form clean round 3D clouds instead of collapsing linearly. Added **2-finger pinch-to-zoom** + `Ctrl/Meta+wheel` zoom, fixed top-right single-corner labels (`0` jumps/flips), 60-second random-to-category color convergence, and realistic multi-burst speech/acoustic audio waveforms (`0` smooth `Q` sinusoids!).
+
+5. **Manifest `total_secs` Drift Fixed (`18` entries synced):**
+   - Built `skills/tutorial-studio/tools/sync_manifest.py` (`--check` / `--apply`) and synced all drifted entries in `podcasts/manifest.json` (`0` drift).
+
+---
+
+## 2. New Generic Executable Scripts & Tests (USE THESE INSTEAD OF HAND-EDITING!)
+
+| Script | Exact Command | What It Enforces |
 |---|---|---|
-| **Homepage** (bio, buttons, layout, theme) | `index.html` | Dark-default (`data-theme="dark"`), floating glass island topnav. **NO inline `#tutorials` section** (top-nav & hero `Tutorials` → `tutorial.html?view=gallery`, `Resume` → `cv.html`), short plain labels (`Tutorials`, `Resume`). High-level `AI Research Scientist · Meta` allowed, **ZERO confidential Meta details**. |
-| **Tutorials Gallery / List catalog** | `tutorial.html` + `tutorials.json` | `python3 skills/catalog-motion-design/tools/audit_catalog.py --html tutorial.html` (`0` errors). Must default to `?view=gallery` + `data-theme="dark"`, set `draggable="false"` & `14px` drag deadzone on `.gal-plaque`, centered plaque `z-index: 200`, and say **`Gallery`** (never `"3D"`). |
-| **All-Tutorials dark theme, topnav, or chrome** | `tutorial-nav.js` **AND** `wt-sw.js` | `tutorial-nav.js` injects the unified dark-default editorial theme (`#08090C` ground, `#141922` cards/dropdowns, **colored-font `var`/`:not(pre)>code` with ZERO highlight boxes**, generous `9px 18px` padding on Next/Prev `nav.tut-seq a` pills, `#F8FAFC` light mats behind SVGs/canvases, runtime `fixDarkModeInlineColors()` for KaTeX & inline colors, `Resume` link, `Light`/`Dark` toggle) across all 194 tutorials. **CRITICAL:** Whenever `tutorial-nav.js` changes, bump `WT_SW_VERSION` and `STATIC_CACHE` in `wt-sw.js` (`cache: 'no-cache'`, NEVER wipe `AUDIO_CACHE` or `MUSIC_CACHE`), run `python3 skills/tutorial-studio/tools/audit_dark_mode.py --all` (`0` errors), AND verify a rich math/plot tutorial (`svd.html`) **top-to-bottom** (Hero, Before you start, inline code, equations, plots, code blocks, References, Next/Prev buttons) in dark mode! |
-| **Individual tutorial content, diagrams, code** | `tutorials/<category>/<slug>/` (`sections/`, `figures/`, `page.css`, `scripts/`) | Run `python3 skills/tutorial-studio/tools/build_page.py <slug>` + `audit_page.py --strict-density <slug>.html` (`0` errors, `0` warnings). Root `<slug>.html` files are gitignored and compiled by `.github/workflows/static.yml` on push to `main`. |
-| **Public Website Resume** | `cv.html` | `python3 skills/interactive-resume/tools/audit_resume.py --html cv.html --public-site --static-only` (`0` errors). **PRIVACY RULE (`RES-7`):** High-level current role (`AI Research Scientist at Meta`, official logo + 1 high-level sentence) IS allowed on `cv.html` & `index.html`, but **ZERO confidential Meta details, bullets, plates, or internal metrics**. Curtain says **ONLY `Ramin Anushiravani`**. Uses continuous native vertical document flow with sticky `.pin-track`/`.pin-stage` zoom & parallax stages (**ZERO trapped `100vh; overflow: hidden` decks or nested scrollbars**), crisp obsidian plate canvases (never wash out audio waveforms/spectrograms!), and **interactive mouse/touchpad-orbitable 3D `(x, y, z)` k-means converging over 60 seconds** (`.tsne3d-canvas` wireframe cube + `X/Y/Z` axes + depth-sorted orbs + live 3D filaments + refined low-saturation editorial mineral palette — ZERO kindergarten colors). |
-| **Private Full Resume (WITH Meta Details)** | Standalone local HTML only (`~/Desktop/resume-modern.html` / `~/Downloads/resume-round-13-modern.html`) | Identical modern style, curtain, Danilo zoom-in-place, and true 3D-axis k-means, WITH full Meta bullets & 3 Meta plates kept strictly off the public site. |
-| **Publications** | `pubs.html` | Unified dark-default editorial theme + synced topnav (`Tutorials` → `tutorial.html?view=gallery`, `Resume` → `cv.html`, `Publications`, `About`, `Light`/`Dark` toggle). |
+| **One-Command Master Gate** | `python3 skills/tutorial-studio/tools/verify_site_all.py` | Runs ALL 8 gates (`audit_skills`, `audit_dark_mode` + `CACHE-1`/`TOGGLE-1`, `audit_catalog` + `CAT-DARK-2`, `audit_resume` + `RES-7..10`, `gen_waveform --check`, `migrate_svg_dark moco --check`, `sync_manifest --check`, and all `32` unit tests). **Run before EVERY push.** |
+| **Dark-Native SVG Migrator** | `python3 skills/tutorial-studio/tools/migrate_svg_dark.py <slug> --apply` | Deterministically converts legacy light-mode SVGs to `data-theme-svg="adaptive"` + canonical `--fig-*` tokens while guaranteeing **100% `id` and `data-*-part` preservation**. Verify with `--check`. Canonical example: `moco` (`01-fig-1.svg`, `02-fig-2.svg`). |
+| **Audio Waveform Generator** | `python3 skills/interactive-resume/tools/gen_waveform.py --check cv.html` | Generates realistic multi-burst speech/acoustic SVG waveforms (`--x0 --x1 --y0 --amp --seed`) and rejects smooth `Q` sinusoids (`--upgrade-html --apply`). |
+| **Manifest Sync** | `python3 skills/tutorial-studio/tools/sync_manifest.py --apply` | Syncs `podcasts/manifest.json` `total_secs` from sidecar `totalSeconds` (`--check` fails on `> 0.02s` drift). |
+| **Video Storyboard Validator** | `python3 skills/making-videos-that-hold-together/tools/audit_storyboard.py storyboard.json --max-cast 2` | Enforces numbered scenes, 1 image/scene (no contact sheets), `expected_count == visible_count`, `duplicates == 0`, `missing == 0`, `<= 2` characters/racers per diffusion shot, and carried scenes re-checked. |
 
-## 2. How to Make Tutorial Figures Work Natively on Dark Mode (NO White-Background Mats!)
-The site defaults to dark mode (`#08090C` ground, `#141922` cards). Right now, legacy un-migrated SVGs sit on a temporary `#F8FAFC` light mat so their hardcoded `#1e293b` / `#2c3e50` dark ink stays readable. **When you create or redo any tutorial figure, do NOT leave it as a white-background box on a dark page.** Make it **dark-native & theme-adaptive** using the `--fig-*` CSS tokens now injected globally by `tutorial-nav.js` (v7) and `skills/tutorial-studio/components/tutorial-base.css`:
+---
 
-1. **Add `data-theme-svg="adaptive"` on the `<svg>` element.** This immediately turns off the legacy `#F8FAFC` white mat and gives the SVG a native dark `#0F141D` canvas (and `#F8FAFC` in light mode) with a `1px solid var(--fig-border)` frame.
-2. **Replace hardcoded white/dark hex colors with `--fig-*` CSS variables** (via inline `style="fill:var(--fig-...);stroke:var(--fig-...)"` or a scoped `<style>` inside the SVG; note CSS variables work in `style=""` and `<style>` everywhere in modern browsers):
-   - Canvas / background `<rect>`: `style="fill:var(--fig-bg)"` (or omit the background rect and let `svg[data-theme-svg="adaptive"]` supply `var(--fig-bg)`).
-   - Card / node boxes: `style="fill:var(--fig-panel);stroke:var(--fig-border)"` (or semantic tinted cards: `var(--fig-blue-fill)` + `var(--fig-blue)`, `var(--fig-amber-fill)` + `var(--fig-amber)`, `var(--fig-teal-fill)` + `var(--fig-teal)`, `var(--fig-violet-fill)` + `var(--fig-violet)`, `var(--fig-rose-fill)` + `var(--fig-rose)`).
-   - Gridlines & subtle dividers: `style="stroke:var(--fig-grid)"`.
-   - Primary labels, titles, axis ticks, arrows: `style="fill:var(--fig-ink)"` / `style="stroke:var(--fig-ink)"` (`#E6EAF0` in dark mode, `#1E293B` in light mode).
-   - Secondary captions / muted labels: `style="fill:var(--fig-muted)"` (`#98A4B3` in dark mode, `#64748B` in light mode).
-   - Arrow `<marker><path>`: `style="fill:var(--fig-ink);stroke:none"` (or the matching semantic accent `var(--fig-blue)` / `var(--fig-amber)`).
-   - Curve dot halos: `style="stroke:var(--fig-bg);stroke-width:2.2"` (NOT hardcoded `stroke="#ffffff"`!).
-3. **Interactive `<canvas>` demos:** Add `data-theme-canvas="adaptive"` on the `<canvas>` (and its `.canvas-wrap` if wrapped) to turn off the legacy `#F8FAFC` mat, read `const cs = getComputedStyle(document.documentElement);` (`--fig-bg`, `--fig-ink`, `--fig-grid`, `--fig-blue`, `--fig-amber`) inside `draw()`, and redraw on `MutationObserver` of `document.documentElement`'s `data-theme` attribute. (Adaptive SVGs inside `.canvas-wrap` automatically drop the white mat via `:has(svg[data-theme-svg="adaptive"])`.)
-4. **Canonical Dark-Native Example (Study & Copy This Pattern):** **`moco`** (`tutorials/self-supervised/moco/figures/01-fig-1.svg` & `02-fig-2.svg`) is now fully converted to `data-theme-svg="adaptive"` with the unified `--fig-*` tokens, `0 errors, 0 warnings` under `audit_page.py --strict-density moco.html`, and browser-verified in BOTH dark mode and light mode!
-5. **Verify BOTH themes (`data-theme="dark"` AND `data-theme="light"`) in Chrome** before pushing, and run `python3 skills/tutorial-studio/tools/audit_dark_mode.py` + `audit_page.py --strict-density <slug>.html`. (Remember: after `autofix_page.py <slug> --apply` refreshes `tutorial-base.css`, run `split_page.py <slug> --sync` before `build_page.py <slug>`.)
+## 3. Updated Skill Runbooks (Sync Local Copies From `skills/`!)
 
-## 2b. Gold-Standard SSL Tutorial Examples (Study Structure & Density)
-Use these three freshly upgraded, browser-verified SSL tutorials (`0 errors, 0 warnings` under `audit_page.py --strict-density`) as your **exact benchmark** for modern diagrams, typography, colors, and code banding across the rest of the site:
-1. **`moco` (`tutorials/self-supervised/moco/figures/01-fig-1.svg` & `02-fig-2.svg`):**
-   - Fixes `DIAG-12` (disconnected arrows) and `DIAG-13` (overcrowded labels).
-   - Clean `560x326` framed card (`#f8fafc` fill, `#d5dde6` border), soft tinted semantic boxes (`#fdf6ee`/`#b45309` for query encoder, `#eef5fb`/`#1f618d` for key encoder & FIFO queue), **every arrow tip touching a real box edge**, `font-weight: 400` on every `<text>`/`<tspan>` (`0` bold SVG text), crisp `12–13.5px` fonts, `<= 10` labels, and subtle semantic colors (**zero** highlighter-yellow fills).
-2. **`simclr` (`tutorials/self-supervised/simclr/figures/01-fig-1.svg` & `02-fig-2.svg`, `sections/02-2-one-batch-becomes-one-loss.html`):**
-   - Fixes `DIAG-9` (text-in-boxes chart → real horizontal bar chart with gridlines, dashed baseline, crisp bar-tip percentages, single warm accent `#b45309` for winner + calm slate `#64748b` for others), `DIAG-13` (`fig-4` simplified to 4 boxes & 8 non-bold labels with dashed discard box for `head g` and teal keep-branch for `linear probe`), `DROP-2` (equation dropdown under 200 words), and `CSS-1` (`autofix_page.py simclr --apply`).
-3. **`simsiam` (`tutorials/self-supervised/simsiam/figures/02-fig-2.svg`, `sections/03-3-one-simsiam-training-step-in-code.html`):**
-   - Fixes `DIAG-9` (`0`-primitive text-in-boxes → clean two-panel comparative chart: `Output spread` + `Linear probe top-1`, dashed gridlines, teal healthy vs muted crimson collapsed, `font-weight: 400`) and `CODE-4` (`data-cs="1-8,10-19,20-24"` covering 100% of executable lines).
+1. **Cloudflare R2 Audio Upload Runbook (`skills/tutorial-studio/stages/09-publish.md`):**
+   - Bucket `raminaeye-audio`, key `podcasts/<slug>-walkthrough.mp3`, max `1` approval/sign-in prompt (**hard stop on 2nd prompt** — never loop!), verify **HTTP 200 + `Content-Length` + `SHA-256`** against local bytes before pushing registry/sidecar, run `sync_manifest.py --apply`, and keep `STATIC_CACHE == DL_STATIC_CACHE`.
+2. **Dark-Native SVG Template Fixed (`skills/tutorial-studio/components/figure-svg.html` & `contracts/diagram-contract.md`):**
+   - Copy-paste template now uses `data-theme-svg="adaptive"`, `--fig-*` tokens, and `font-weight: 400` (`0` bold SVG text, `0` hardcoded `#fffbeb`/`#fbfcfd`). Use `moco` as your live dark-native gold benchmark.
+3. **Atlas / Video Diffusion / Music Rules (`skills/making-videos-that-hold-together/SKILL.md`):**
+   - Storyboard-before-video + `audit_storyboard.py` (`<= 2` racers per scene), diffusion for small anchored action clips / deterministic code for stitching/timing/music/SFX/text, background & hazard motion check every clip, music leads with natural leitmotifs while SFX are balanced physical-cause accents (zero pure sine beeps, never buried `-18 dB` or drowning music).
 
-## 3. Resume & Diagram Craft Upgrades Now in `skills/interactive-resume/`
-- **Passcode-Gated `Full Resume` Setup (Template Ready on `cv.html`):**
-  - `cv.html` now includes a sleek **`Full Resume`** button in the Hero bar that opens a passcode dialog (`#frModal`) and decrypts an external AES-256-GCM blob strictly in memory (`window.FULL_RESUME_CONFIG.encryptedUrl`). **NEVER commit the encrypted or unencrypted full resume to GitHub.**
-  - **How Muse activates it when ready:**
-    1. Run `python3 skills/interactive-resume/tools/encrypt_resume.py --in ~/Desktop/resume-modern.html --out /tmp/full-resume.enc.json --passcode "<OWNER_PASSCODE>"`.
-    2. Upload `/tmp/full-resume.enc.json` to external storage (e.g. Cloudflare R2 with CORS allowing `https://raminaeye.github.io`).
-    3. Set `window.FULL_RESUME_CONFIG.encryptedUrl = "https://<external-url>/full-resume.enc.json";` in `cv.html` and verify unlock in the browser.
-- **Keep Labels Concise:** Always use short, plain labels (`Tutorials`, `Resume`, `Full Resume`) — never verbose labels like `"Explore Tutorials Gallery"` or `"Interactive Resume"`.
-- **Frontier-AI Lab Positioning & Modern UI Polish:** Lead the top of the resume (`Hero` role line & `Summary`) with **multimodal foundation models, multitask learning, LLMs, and agentic systems** (tailored for frontier AI labs like OpenAI / Anthropic — **never** lead with `"signal processing"` or DSP framing at the top). Keep every button modernized (sleek pill/capsule radius, generous padding, hover lift) and ensure **zero text touches or clips against card/button/plot boundaries** at `1280px` and `390px`.
-- **Interactive 60-Second 3D `(x, y, z)` K-Means Manifolds (`contracts/plates-and-motion.md`):** Both `#skPanel` (Skills) and `#tutPanel` (Tutorials) render a real 3D rotating wireframe bounding cube + `X/Y/Z` coordinate axes (`.tsne3d-canvas`) projected through a 3D `(yaw, pitch)` rotation & perspective divide. Users can **freely orbit the 3D plot with mouse drag, touch drag, or two-finger horizontal trackpad swipe** (`> 6px` drag deadzone preserves dot clicks), and points **converge gracefully over 60 seconds (1 full minute)** (`smoothstep(0, 60, elapsedSec % 72)` + `12s` hold) in a refined low-saturation editorial mineral palette (zero kindergarten candy colors) — while preserving **all 4 settled owner choices** (moving ambient gradient `>= 15:1`, `0` visible filler hint text, fixed label side with `0` flips, distinct start colors converging to cluster colors + `100%` circle annotations on BOTH plots).
-- **Crisp Obsidian Role Plates:** Clean `#0D1118` dark studio / `#FFFFFF` light framing with zero muddy radial wash so audio waveforms and spectrograms stay razor-sharp (all cleanly unstyled/unpinned under `@media print`).
-- **Continuous Native-Scroll Sticky Zoom (`contracts/plates-and-motion.md`):** True continuous native vertical document flow with sticky `.pin-track` / `.pin-stage` zoom & parallax stages (`Hero + Summary`, `Skills`, `Tutorials`) and continuous `.z-card` scroll depth (**NEVER** trap sections in a `100vh; overflow: hidden` deck with nested scrollbars), floating glass island topnav + `.chapter-nav` + static `.sec-head`, and dramatic split-curtain entrance (`#cvCurtain`) displaying **only `Ramin Anushiravani`**.
-- **Real Planning Rule (`skills/feedback-and-governance/SKILL.md`):** Whenever planning is required, write an exact item-by-item plan (never a summary plan), run `>= 5` iterative adversarial review rounds where each round attacks the revised plan itself, and finish with an explicit coverage check mapping every quoted user ask and standing rule with zero unmapped gaps.
+---
 
-## 4. Remaining Open Muse Lanes (Re-check Fresh Bytes After Pulling)
-1. **Apply the `moco` / `simclr` / `simsiam` gold-standard diagram & color craft** to the remaining SSL tutorials with `DIAG-13`/`DIAG-9` (`ssl`, `clip`, `contrastive-learning`, `masked-image-modeling`, `ssl-failure-modes`, `dino`, `non-contrastive-ssl`).
-2. **LLM1 placed 3 (`beam-search`, `decoding`, `wordpiece`):** Execute the 1-token bundle (19 wording fixes, `LY-1`, `wtStep`, strip invented keys, fresh token + loader bump).
-3. **Agents1 `reasoning-models` (`DROP-OWNER-1`) & `chain`/`toolformer` (`FIG-3`), Audio/RL 11 missing `</body></html>` tails + 4 `part1` sidecars + `q-learning` splice & `dueling-dqn` `wtStep`, and remaining DL/Math/SSL `TOOL-1` hooks.**
-4. **Always run `python3 -m unittest discover -s skills/tutorial-studio/tests` and `audit_skills.py` before pushing.**
+## 4. Priority Open Muse Lanes (Actionable Next Steps)
+
+1. **Migrate legacy tutorial SVGs to dark-native adaptive SVGs using `migrate_svg_dark.py`:**
+   - Start with SSL (`simclr`, `simsiam`, `ssl`, `clip`, `contrastive-learning`, `dino`, `masked-image-modeling`, `non-contrastive-ssl`, `ssl-failure-modes`) and Math (`svd`, `linear-algebra`, `eigen-svd`): run `migrate_svg_dark.py <slug> --apply && migrate_svg_dark.py <slug> --check && autofix_page.py <slug> --apply && split_page.py <slug> --sync && build_page.py <slug> && audit_page.py --strict-density <slug>.html`, and visually verify BOTH dark & light themes!
+2. **External R2 Upload for `Full Resume` (Off-GitHub):**
+   - Encrypt `~/Desktop/resume-modern.html` locally with `encrypt_resume.py`, upload the `.enc.json` to external R2 (never GitHub!), and set `window.FULL_RESUME_CONFIG.encryptedUrl` in `cv.html`.
+3. **Continue Walkthrough Audio & Sidecar Placements:**
+   - Always run `sync_manifest.py --apply` + `verify_site_all.py` before pushing, and never copy stale local sidecars over placed site sidecars.
+4. **Always run `python3 skills/tutorial-studio/tools/verify_site_all.py` before pushing to `main`!**

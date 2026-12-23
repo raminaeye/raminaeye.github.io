@@ -96,7 +96,15 @@ def main():
     repo = os.path.abspath(args.repo)
     changed = _changed_files(repo, args.base)
 
-    # 1. Flag unsynced root tutorial *.html files
+    # 1. Flag unsynced root tutorial *.html files AND forbidden secret/bytecode files (SCOPE-1)
+    forbidden_files = [
+        f for f in changed
+        if f.endswith(".enc.json") or f.endswith(".pyc") or "__pycache__/" in f
+    ]
+    if forbidden_files:
+        print(f"ERROR SCOPE-1 forbidden encrypted/bytecode file(s) in change set: {forbidden_files}")
+        sys.exit(1)
+
     stray_root = [
         f for f in changed
         if "/" not in f and f.endswith(".html") and f not in NON_TUTORIAL_HTML

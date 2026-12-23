@@ -32,15 +32,17 @@ All **12 active skills** live in **`skills/`** on GitHub `main` (zero local-only
 
 ```bash
 T=skills/tutorial-studio/tools
-python3 $T/preflight.py                                   # 1. Run BEFORE every commit
+python3 $T/verify_site_all.py                             # 0. ONE-COMMAND master gate (run before EVERY push!)
+python3 $T/preflight.py                                   # 1. Run BEFORE every commit (blocks *.enc.json & __pycache__)
 python3 $T/build_page.py <slug> --verify                  # 2. Compile modular page + refresh hash + Chrome check
 python3 $T/split_page.py <slug> --sync                    # 3. Sync external root HTML back into modular folder
 python3 $T/new_page.py <slug> --title "Tutorial Title"    # 4. Scaffold a 0-error tutorial
 python3 $T/autofix_page.py <slug> --apply                 # 5. Autofix formatting, .eq-drop, term keys, SVG IDs
-python3 $T/sync_markers.py <slug> --timings w.json --apply # 6. Auto-tag, compile sidecar, verify markers in Chrome
-python3 $T/audit_skills.py                                # 7. Verify all 12 skills pass SK-1..SK-12 (0 errors)
-python3 skills/catalog-motion-design/tools/audit_catalog.py --html tutorial.html
-python3 skills/interactive-resume/tools/audit_resume.py --html cv.html --public-site --static-only
+python3 $T/migrate_svg_dark.py <slug> --apply             # 6. Generic ID-preserving dark-native SVG migrator (--check)
+python3 $T/sync_manifest.py --check                       # 7. Verify/sync podcasts/manifest.json total_secs (--apply)
+python3 $T/sync_markers.py <slug> --timings w.json --apply # 8. Auto-tag, compile sidecar, verify markers in Chrome
+python3 skills/interactive-resume/tools/gen_waveform.py --check cv.html
+python3 skills/making-videos-that-hold-together/tools/audit_storyboard.py storyboard.json
 ```
 
 ## 3. Non-Negotiable Quality Rules

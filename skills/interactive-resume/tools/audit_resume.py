@@ -49,7 +49,7 @@ def strip_scripts_and_comments(html: str) -> str:
     return no_styles
 
 
-def audit_static_html(html: str, public_site: bool = False) -> tuple[list[str], list[str]]:
+def audit_static_html(html: str, public_site: bool = False, extra_forbidden: list[str] | None = None) -> tuple[list[str], list[str]]:
     errors: list[str] = []
     warnings: list[str] = []
 
@@ -108,7 +108,10 @@ def audit_static_html(html: str, public_site: bool = False) -> tuple[list[str], 
         ]
         for pat, desc in forbidden_meta_details:
             if re.search(pat, html, flags=re.I):
-                errors.append(f"RES-7 public website cv.html must not contain confidential Meta details: found {desc}")
+                errors.append(f"RES-7 public website resume must not contain confidential employer details: found {desc}")
+        for custom_pat in (extra_forbidden or []):
+            if re.search(custom_pat, html, flags=re.I):
+                errors.append(f"RES-7 custom forbidden pattern matched: {custom_pat}")
         # RES-7b: Encrypted full resume blob must NEVER be hosted repo-relative on GitHub
         m_enc = re.search(r'encryptedUrl\s*:\s*["\']([^"\']+)["\']', html)
         if m_enc and not m_enc.group(1).startswith("https://"):
@@ -188,7 +191,8 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="Validate cv.html against interactive-resume gates.")
     ap.add_argument("--html", default="cv.html", help="Path to resume HTML file (default: cv.html)")
     ap.add_argument("--static-only", action="store_true", help="Run static HTML/CSS/SVG checks only")
-    ap.add_argument("--public-site", action="store_true", help="Enforce RES-7 public-website Meta-free check")
+    ap.add_argument("--public-site", action="store_true", help="Enforce RES-7 public-website privacy split (no confidential employer details or repo-relative encryptedUrl)")
+    ap.add_argument("--forbidden-pattern", action="append", default=[], help="Additional regex pattern banned under --public-site (repeatable for any employer/project)")
     args = ap.parse_args(argv)
 
     html_path = Path(args.html)
@@ -197,7 +201,7 @@ def main(argv: list[str] | None = None) -> int:
         return 2
 
     raw = html_path.read_text(encoding="utf-8")
-    errors, warnings = audit_static_html(raw, public_site=args.public_site)
+    errors, warnings = audit_static_html(raw, public_site=args.public_site, extra_forbidden=args.forbidden_pattern)
     notes: list[str] = []
 
     if args.static_only:

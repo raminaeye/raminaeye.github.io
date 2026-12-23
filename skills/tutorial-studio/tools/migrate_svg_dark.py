@@ -87,11 +87,13 @@ HEX_TO_TOKEN: dict[str, str] = {
     "#0f766e": "var(--fig-teal)",
     "#148f77": "var(--fig-teal)",
     "#1a6b3c": "var(--fig-teal)",
+    "#196f3d": "var(--fig-teal)",
     "#1e8449": "var(--fig-teal)",
     "#047857": "var(--fig-teal)",
     "#16a34a": "var(--fig-teal)",
     "#10b981": "var(--fig-teal)",
     "#f0fdfa": "var(--fig-teal-fill)",
+    "#e9f7ef": "var(--fig-teal-fill)",
     "#edf7f4": "var(--fig-teal-fill)",
     "#ecfdf5": "var(--fig-teal-fill)",
     "#d1fae5": "var(--fig-teal-fill)",
@@ -191,32 +193,70 @@ def check_svg_text(svg_text: str) -> list[str]:
     })
     if found_bad:
         errs.append(f"hardcoded light/dark hex still present: {', '.join(found_bad)}")
-    if "var(--fig-" not in svg_text:
-        errs.append("no --fig-* CSS tokens used in SVG")
+    has_static_shapes = bool(re.search(r"<(?:rect|circle|ellipse|path|line|polyline|polygon|text)\b", svg_text))
+    has_colors = bool(re.search(r"(?:fill|stroke)\s*[:=]", svg_text))
+    if has_static_shapes and has_colors and "var(--fig-" not in svg_text:
+        errs.append("no --fig-* CSS tokens used in colored static SVG")
     return errs
 
 
-def resolve_targets(target: str) -> list[Path]:
+def resolve_targets(target: str | None, all_tutorials: bool = False, category: str | None = None, repo_root: Path = REPO_ROOT) -> list[Path]:
+    if all_tutorials:
+        return sorted((repo_root / "tutorials").glob("*/*/figures/*.svg"))
+    if category:
+        matches = sorted((repo_root / "tutorials" / category).glob("*/figures/*.svg"))
+        if matches:
+            return matches
+        raise FileNotFoundError(f"No tutorial figures found under category: {category}")
+    if not target:
+        raise ValueError("Provide a target slug/path, --category <cat>, --all, or --check-adaptive-only")
     p = Path(target)
     if p.is_file():
         return [p]
     if p.is_dir():
         return sorted(p.rglob("*.svg"))
     # Treat as tutorial slug
-    matches = sorted((REPO_ROOT / "tutorials").glob(f"*/{target}/figures/*.svg"))
+    matches = sorted((repo_root / "tutorials").glob(f"*/{target}/figures/*.svg"))
     if matches:
         return matches
     raise FileNotFoundError(f"No SVG file or tutorial slug figures found for: {target}")
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Migrate or verify dark-native adaptive tutorial SVGs.")
-    ap.add_argument("target", help="Tutorial slug (e.g. moco), directory, or .svg file path")
+    ap = argparse.ArgumentParser(description="Generic, scalable dark-native adaptive SVG migrator & validator.")
+    ap.add_argument("target", nargs="?", default=None, help="Tutorial slug, directory, or .svg file path")
+    ap.add_argument("--all", action="store_true", help="Target all tutorial figures across tutorials/*/*/figures/*.svg")
+    ap.add_argument("--category", default=None, help="Target all tutorial figures in a category (e.g. self-supervised)")
+    ap.add_argument("--check-adaptive-only", action="store_true", help="Verify every SVG already tagged data-theme-svg='adaptive' across the repo")
+    ap.add_argument("--fix-adaptive-only", action="store_true", help="Migrate any failing SVG already tagged data-theme-svg='adaptive' across the repo")
     ap.add_argument("--apply", action="store_true", help="Write migrated SVGs in place")
     ap.add_argument("--check", action="store_true", help="Verify SVGs are dark-native (exit 1 on failure)")
     args = ap.parse_args()
 
-    files = resolve_targets(args.target)
+    if args.check_adaptive_only or args.fix_adaptive_only:
+        all_svgs = resolve_targets(None, all_tutorials=True)
+        adaptive = [f for f in all_svgs if 'data-theme-svg="adaptive"' in f.read_text(encoding="utf-8", errors="ignore")]
+        failures = 0
+        fixed = 0
+        for f in adaptive:
+            txt = f.read_text(encoding="utf-8")
+            errs = check_svg_text(txt)
+            if errs and args.fix_adaptive_only:
+                out, n, _ = migrate_svg_text(txt)
+                if n > 0:
+                    f.write_text(out, encoding="utf-8")
+                    fixed += 1
+                    errs = check_svg_text(out)
+            if errs:
+                failures += 1
+                print(f"FAIL {f.relative_to(REPO_ROOT)}: {'; '.join(errs)}")
+        if args.fix_adaptive_only:
+            print(f"migrate_svg_dark: fixed {fixed} adaptive SVG(s); {len(adaptive)} checked, {failures} remaining failure(s)")
+        else:
+            print(f"migrate_svg_dark: checked {len(adaptive)} adaptive SVG(s) across repo, {failures} failure(s)")
+        return 1 if failures else 0
+
+    files = resolve_targets(args.target, all_tutorials=args.all, category=args.category)
     if args.check:
         failures = 0
         for f in files:

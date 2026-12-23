@@ -1,5 +1,5 @@
 <h2 id="in-practice"><span class="secnum">8</span> Choose the pin count and the window size</h2>
-<p>The snippet below is a sink cache for one sequence at one stored width, as a small rolling buffer: the first slots stay <var class="term">pinned</var> as sinks while the window slots roll past them. Writes arrive one token at a time in stream order.</p>
+<p>The snippet below is a sink cache for one sequence at one stored width, as a small rolling buffer: the first slots stay <var class="term">pinned</var> as sinks while the window slots roll past them. Writes arrive one token at a time in stream order. Prefill still runs over the whole prompt first, since prompt tokens attend across the middle this cache later evicts, and chunking prefill through the rolling cache would change what they can see.</p>
 <pre class="cs" data-cs="4-8,10-16,18-22"><code class="language-python">import torch
 
 class SinkCache:
@@ -23,9 +23,9 @@ class SinkCache:
         # each token's position is its rank among the kept tokens
         return self.k[:used], self.v[:used], self.n</code></pre>
 <div class="code-drop"><button type="button" class="code-drop-head" aria-expanded="false">Code notes</button><div class="code-drop-body"><ol class="cs-notes">
-<li><span class="cs-n">1</span>One slot per sink plus one per window position, the two sets of the kept line.</li>
+<li><span class="cs-n">1</span>One slot per sink plus one per window position, the two sets of the kept line. A real cache is allocated on the model device and in its precision, not left as CPU float32 beside a GPU or half precision model.</li>
 <li><span class="cs-n">2</span>The first tokens fill the sink slots for good; every later token rolls through the window slots, a <a href="sliding-window-attention.html#rolling-buffer">rolling buffer</a> shifted past the sinks.</li>
 <li><span class="cs-n">3</span>Attention reads the sinks plus the recent window, never anything older. Read returns views into the cache, so use or copy them before the next write. The caller recovers token order from the returned write count together with the sink count and window size, then renumbers positions inside the cache and applies the rotary rotation.</li>
 </ol></div></div>
-<p>A sink cache is inference only, for a model trained with <var class="term">full attention</var> that must stream past its training length in a fixed cache, and it needs no retraining. It keeps the <var>\(s\)</var> sink tokens plus the last <var>\(w\)</var> tokens in every layer, with positions renumbered each step. Start with four sinks, or one if the model was pretrained with a <var class="term">sink token</var>, and keep sinks plus window within the training length, with a window of about half of it as a starting point to check. A window-trained model such as Mistral was trained for its rolling buffer, so pinning sinks there is a change to measure rather than a fix it needs.</p>
+<p>A sink cache is inference only, for a model trained with <var class="term">full attention</var> that must stream past its training length in a fixed cache, and it needs no retraining. It keeps the <var>\(s\)</var> sink tokens plus the last <var>\(w\)</var> tokens in every layer, with positions renumbered each step. Start with four sinks, remembering the pinned first tokens, often the system prompt, stay in context for the whole stream with no way to retire them, or one if the model was pretrained with a <var class="term">sink token</var>, and keep sinks plus window within the training length, with a window of about half of it as a starting point to check. A window-trained model such as Mistral was trained for its rolling buffer, so pinning sinks there is a change to measure rather than a fix it needs.</p>
 <hr/>

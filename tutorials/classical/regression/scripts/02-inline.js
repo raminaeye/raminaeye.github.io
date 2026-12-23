@@ -255,10 +255,10 @@
         function Yp(y) { return iy1 - (y - ymin) / (ymax - ymin) * (iy1 - iy0); }
         ctx.save();
         ctx.beginPath(); ctx.rect(x0, 0, pw, H); ctx.clip();
-        ctx.fillStyle = '#ffffff';
+        ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--fig-panel').trim();
         ctx.fillRect(x0, 0, pw, H);
         /* gridlines */
-        ctx.strokeStyle = '#eef1f4'; ctx.lineWidth = Math.max(1, SC);
+        ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--fig-blue-fill').trim(); ctx.lineWidth = Math.max(1, SC);
         var gx, gy;
         for (gx = -3; gx <= 3; gx += 3) {
           ctx.beginPath(); ctx.moveTo(X(gx), iy0); ctx.lineTo(X(gx), iy1); ctx.stroke();
@@ -268,7 +268,7 @@
           ctx.beginPath(); ctx.moveTo(ix0, Yp(yv)); ctx.lineTo(ix1, Yp(yv)); ctx.stroke();
         }
         /* ground truth x markers */
-        ctx.strokeStyle = '#5d6d7e'; /* y target row: the true targets */ ctx.lineWidth = Math.max(1, 1.4 * SC);
+        ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--fig-muted').trim(); /* y target row: the true targets */ ctx.lineWidth = Math.max(1, 1.4 * SC);
         var r = 3.2 * SC, i, px2, py2;
         ctx.beginPath();
         for (i = 0; i < M; i++) {
@@ -278,7 +278,7 @@
         }
         ctx.stroke();
         /* predicted dots */
-        ctx.fillStyle = '#2471a3'; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = Math.max(1, SC);
+        ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--fig-blue').trim(); ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--fig-bg').trim(); ctx.lineWidth = Math.max(1, SC);
         for (i = 0; i < M; i++) {
           px2 = X(xs[i]); py2 = Yp(S.z[i]);
           ctx.beginPath(); ctx.arc(px2, py2, 3.4 * SC, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
@@ -287,17 +287,17 @@
         var ya = wj * (-XR) + bEff, yb = wj * XR + bEff;
         ya = Math.min(ymax, Math.max(ymin, ya));
         yb = Math.min(ymax, Math.max(ymin, yb));
-        ctx.strokeStyle = '#e74c3c'; ctx.lineWidth = Math.max(2, 2.6 * SC);
+        ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--fig-rose').trim(); ctx.lineWidth = Math.max(2, 2.6 * SC);
         ctx.beginPath();
         ctx.moveTo(X(-XR), Yp(ya)); ctx.lineTo(X(XR), Yp(yb));
         ctx.stroke();
         /* P74 direct label on the fitted line, near its right end */
         ctx.save();
-        ctx.font = 'bold ' + FS + 'px sans-serif'; ctx.fillStyle = '#c0392b';
+        ctx.font = '' + FS + 'px sans-serif'; ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--fig-rose').trim();
         ctx.textAlign = 'right';
         var lyb = Yp(yb), lyLab = iy1 - 4 * SC;
         ctx.textAlign = 'left';
-        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 4 * SC; ctx.lineJoin = 'round';
+        ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--fig-bg').trim(); ctx.lineWidth = 4 * SC; ctx.lineJoin = 'round';
         ctx.textAlign = 'right'; ctx.strokeText('fitted line', ix1 - 4 * SC, lyLab);
         ctx.fillText('fitted line', ix1 - 4 * SC, lyLab);
         ctx.restore();
@@ -305,7 +305,7 @@
         if (pv && !pv.diverged) {
           var pya = Math.min(ymax, Math.max(ymin, pv.wj * (-XR) + pv.bEff));
           var pyb = Math.min(ymax, Math.max(ymin, pv.wj * XR + pv.bEff));
-          ctx.strokeStyle = '#e74c3c'; ctx.lineWidth = Math.max(1.5, 2 * SC);
+          ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--fig-rose').trim(); ctx.lineWidth = Math.max(1.5, 2 * SC);
           ctx.setLineDash([Math.round(7 * SC), Math.round(5 * SC)]);
           ctx.beginPath();
           ctx.moveTo(X(-XR), Yp(pya)); ctx.lineTo(X(XR), Yp(pyb));
@@ -313,12 +313,12 @@
           ctx.setLineDash([]);
         }
         /* axes */
-        ctx.strokeStyle = '#bdc3c7'; ctx.lineWidth = Math.max(1, SC);
+        ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--fig-muted').trim(); ctx.lineWidth = Math.max(1, SC);
         ctx.beginPath();
         ctx.moveTo(ix0, iy0); ctx.lineTo(ix0, iy1); ctx.lineTo(ix1, iy1);
         ctx.stroke();
         /* labels */
-        ctx.font = FS + 'px sans-serif'; ctx.fillStyle = '#777';
+        ctx.font = FS + 'px sans-serif'; ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--fig-muted').trim();
         ctx.textAlign = 'center';
         for (gx = -3; gx <= 3; gx += 3) ctx.fillText(String(gx), X(gx), iy1 + 17 * SC);
         ctx.textAlign = 'right';
@@ -328,14 +328,14 @@
         }
         /* axis names: y at the top of the y axis, the feature between the 0 and 3 ticks */
         ctx.font = 'italic bold ' + FS + 'px sans-serif'; /* axis names in their term colours (review m6): y the target grey, x1 and x2 the feature blue, as in the equations; see batch1-fw2/regression.md */
-        ctx.fillStyle = '#5d6d7e'; /* target row */
+        ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--fig-muted').trim(); /* target row */
         ctx.textAlign = 'right';
         ctx.fillText('y', ix0 - 6 * SC, iy0 + 6 * SC);
-        ctx.fillStyle = '#1f618d'; /* x row */
+        ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--fig-blue').trim(); /* x row */
         ctx.textAlign = 'center';
         ctx.fillText(title.split(' ')[1], X(1.5), iy1 + 17 * SC);
-        ctx.textAlign = 'center'; ctx.fillStyle = '#2c3e50';
-        ctx.font = 'bold ' + FS + 'px sans-serif';
+        ctx.textAlign = 'center'; ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--fig-blue').trim();
+        ctx.font = '' + FS + 'px sans-serif';
         ctx.fillText(title, x0 + pw / 2, 16 * SC);
         ctx.restore();
       }
@@ -375,7 +375,7 @@
         measure(costC);
         var padL = 50 * SC, padR = 12 * SC, padT = 22 * SC, padB = 38 * SC;
         cctx.clearRect(0, 0, CW, CH);
-        cctx.fillStyle = '#fbfcfd';
+        cctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--fig-blue-fill').trim();
         cctx.fillRect(0, 0, CW, CH);
         var n = S.costs.length, i;
         var hi = C_HI, lo = costLo(), stride = 5; /* labeled ticks always step 5 decades, as the prose states */
@@ -386,8 +386,8 @@
           return CH - padB - (l - lo) / (hi - lo) * (CH - padT - padB);
         }
         /* decade gridlines and labels; fewer when the range is long */
-        cctx.strokeStyle = '#eef1f4'; cctx.lineWidth = Math.max(1, SC);
-        cctx.font = FS + 'px sans-serif'; cctx.fillStyle = '#777'; cctx.textAlign = 'right';
+        cctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--fig-blue-fill').trim(); cctx.lineWidth = Math.max(1, SC);
+        cctx.font = FS + 'px sans-serif'; cctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--fig-muted').trim(); cctx.textAlign = 'right';
         var p;
         for (p = lo; p <= hi; p++) {
           var yy = CY(Math.pow(10, p)), lab0 = (hi - p) % stride === 0;
@@ -395,7 +395,7 @@
           cctx.beginPath(); cctx.moveTo(padL, yy); cctx.lineTo(CW - padR, yy); cctx.stroke();
           if (lab0) cctx.fillText('1e' + p, padL - 6 * SC, yy + 4 * SC);
         }
-        cctx.strokeStyle = '#bdc3c7'; cctx.lineWidth = Math.max(1, SC);
+        cctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--fig-muted').trim(); cctx.lineWidth = Math.max(1, SC);
         cctx.beginPath();
         cctx.moveTo(padL, padT); cctx.lineTo(padL, CH - padB); cctx.lineTo(CW - padR, CH - padB);
         cctx.stroke();
@@ -406,7 +406,7 @@
         /* the walk ahead at these settings: dashed, ending in a ring */
         if (showPrev && S.prev && S.prev.path) {
           var pp = S.prev.path;
-          cctx.strokeStyle = 'rgba(231,76,60,0.75)'; cctx.lineWidth = Math.max(1.5, 2 * SC);
+          cctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--fig-rose').trim(); cctx.lineWidth = Math.max(1.5, 2 * SC);
           cctx.setLineDash([Math.round(7 * SC), Math.round(5 * SC)]);
           cctx.beginPath();
           for (i = 0; i < pp.length; i++) {
@@ -416,7 +416,7 @@
           cctx.setLineDash([]);
         }
         /* the walk so far */
-        cctx.strokeStyle = '#2c3e50'; cctx.lineWidth = Math.max(2, 2.4 * SC);
+        cctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--fig-blue').trim(); cctx.lineWidth = Math.max(2, 2.4 * SC);
         cctx.beginPath();
         for (i = 0; i < n; i++) {
           var xx = CX(S.steps[i]), yy2 = CY(S.costs[i]);
@@ -427,15 +427,15 @@
         var ex = null, ey = null;
         if (showPrev && S.prev && S.prev.path) {
           ex = CX(S.prev.path.length - 1); ey = CY(S.prev.cost);
-          cctx.fillStyle = '#ffffff'; cctx.strokeStyle = '#e74c3c'; cctx.lineWidth = Math.max(2, 2.2 * SC);
+          cctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--fig-panel').trim(); cctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--fig-rose').trim(); cctx.lineWidth = Math.max(2, 2.2 * SC);
           cctx.beginPath(); cctx.arc(ex, ey, 5 * SC, 0, 2 * Math.PI); cctx.fill(); cctx.stroke();
         }
         /* P74 numbered markers: 1 at the start of the walk, 2 where it ends */
         function pmk(nm, mx, my) {
           cctx.save();
-          cctx.fillStyle = '#2c3e50'; cctx.strokeStyle = '#ffffff'; cctx.lineWidth = 2 * SC;
+          cctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--fig-blue').trim(); cctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--fig-bg').trim(); cctx.lineWidth = 2 * SC;
           cctx.beginPath(); cctx.arc(mx, my, 10 * SC, 0, 2 * Math.PI); cctx.fill(); cctx.stroke();
-          cctx.fillStyle = '#ffffff'; cctx.font = 'bold ' + FS + 'px sans-serif';
+          cctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--fig-panel').trim(); cctx.font = '' + FS + 'px sans-serif';
           cctx.textAlign = 'center'; cctx.textBaseline = 'middle';
           cctx.fillText(nm, mx, my + 0.5 * SC);
           cctx.restore();
@@ -445,16 +445,16 @@
         if (ex !== null) pmk('2', ex, Math.min(CH - padB - 12 * SC, ey + 20 * SC));
 
         /* title sits at the plot's top-right */
-        cctx.fillStyle = '#2c3e50'; cctx.textAlign = 'right';
-        cctx.font = 'bold ' + FS + 'px sans-serif';
+        cctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--fig-blue').trim(); cctx.textAlign = 'right';
+        cctx.font = '' + FS + 'px sans-serif';
         cctx.fillText('cost J (log scale)', CW - padR, 14 * SC);
-        cctx.font = FS + 'px sans-serif'; cctx.fillStyle = '#777';
+        cctx.font = FS + 'px sans-serif'; cctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--fig-muted').trim();
         cctx.textAlign = 'center';
         cctx.fillText('step', (padL + CW - padR) / 2, CH - 6 * SC);
         if (ex !== null) {
           var lab = 'walk ends', lw;
-          cctx.font = 'bold ' + FS + 'px sans-serif'; lw = cctx.measureText(lab).width;
-          cctx.fillStyle = '#c0392b';
+          cctx.font = '' + FS + 'px sans-serif'; lw = cctx.measureText(lab).width;
+          cctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--fig-rose').trim();
           var lx = ex + 9 * SC, ly = ey - 8 * SC;
           if (lx + lw > CW - padR) { lx = ex - 9 * SC - lw; }
           if (ly - FS < padT + 2 * SC) ly = ey + FS + 6 * SC;
@@ -464,24 +464,24 @@
         }
         if (S.closed && S.costs.length === 2) {
           var sx = CX(1), sy = CY(S.costs[1]);
-          cctx.fillStyle = '#a04000'; cctx.beginPath(); cctx.arc(sx, sy, 5 * SC, 0, 2 * Math.PI); cctx.fill();
-          cctx.font = 'bold ' + FS + 'px sans-serif'; cctx.textAlign = 'left';
+          cctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--fig-amber').trim(); cctx.beginPath(); cctx.arc(sx, sy, 5 * SC, 0, 2 * Math.PI); cctx.fill();
+          cctx.font = '' + FS + 'px sans-serif'; cctx.textAlign = 'left';
           cctx.fillText('one solve', sx + 12 * SC, Math.max(padT + FS, sy - 14 * SC));
         }
         if (S.diverged) {
-          cctx.fillStyle = 'rgba(231,76,60,0.92)';
+          cctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--fig-rose').trim();
           var bw = 150 * SC, bh = 30 * SC;
           cctx.fillRect(CW / 2 - bw / 2, CH / 2 - bh / 2, bw, bh);
-          cctx.fillStyle = '#fff'; cctx.textAlign = 'center';
-          cctx.font = 'bold ' + Math.ceil(13 * SC) + 'px sans-serif';
+          cctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--fig-panel').trim(); cctx.textAlign = 'center';
+          cctx.font = '' + Math.ceil(13 * SC) + 'px sans-serif';
           cctx.fillText('DIVERGED', CW / 2, CH / 2 + 5 * SC);
         } else if (S.prev && S.prev.diverged && !S.closed) {
           /* the current slider settings would diverge: say so */
-          cctx.fillStyle = 'rgba(231,76,60,0.92)';
+          cctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--fig-rose').trim();
           var bw2 = 200 * SC, bh2 = 30 * SC;
           cctx.fillRect(CW / 2 - bw2 / 2, CH / 2 - bh2 / 2, bw2, bh2);
-          cctx.fillStyle = '#fff'; cctx.textAlign = 'center';
-          cctx.font = 'bold ' + Math.ceil(13 * SC) + 'px sans-serif';
+          cctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--fig-panel').trim(); cctx.textAlign = 'center';
+          cctx.font = '' + Math.ceil(13 * SC) + 'px sans-serif';
           cctx.fillText('WOULD DIVERGE', CW / 2, CH / 2 + 5 * SC);
         }
       }
@@ -515,7 +515,7 @@
         var h, lr = lrFromSlider();
         syncSliderLabels();
         if (S.diverged || (S.prev && S.prev.diverged && !S.closed && S.step >= S.iters)) {
-          h = '<span style="color:#c0392b;font-weight:bold">DIVERGED</span>' +
+          h = '<span style="color:var(--fig-rose);font-weight:400">DIVERGED</span>' +
               ' at learning rate ' + lr.toFixed(3) + ' the steps overshoot the bottom and the cost grows without bound. Lower the learning rate or press Reset demo.';
         } else if (S.closed) {
           h = 'Closed form weights w1 = <strong>' + fmtW(S.w1) + '</strong>, w2 = <strong>' + fmtW(S.w2) +
@@ -554,7 +554,7 @@
         var prev = stats.innerHTML, max = 0, i;
         var samples = [
           'Walk end, step 200 of 200 at learning rate 0.102: w1 = <strong>5.0000</strong>, w2 = <strong>2.0000</strong>, b = <strong>2.0000</strong>; <var>\\(J\\)</var> = <strong>5.33e-16</strong>. Press Play to replay from zero weights.',
-          '<span style="color:#c0392b;font-weight:bold">DIVERGED</span> at learning rate 2.500 the steps overshoot the bottom and the cost grows without bound. Lower the learning rate or press Reset demo.'
+          '<span style="color:var(--fig-rose);font-weight:400">DIVERGED</span> at learning rate 2.500 the steps overshoot the bottom and the cost grows without bound. Lower the learning rate or press Reset demo.'
         ];
         for (i = 0; i < samples.length; i++) {
           stats.innerHTML = samples[i];
@@ -615,6 +615,7 @@
         if (!isFinite(v)) v = 200;
         restAtEnd();
       });
+      new MutationObserver(function(){ draw(); }).observe(document.documentElement, {attributes:true, attributeFilter:['data-theme']});
       reset();
     })();
     

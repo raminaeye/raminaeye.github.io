@@ -16,8 +16,8 @@
       return v || fallback;
     }
     function palette() {
-      return [tok('--fig-blue', '#2563EB'), tok('--fig-amber', '#B45309'),
-              tok('--fig-teal', '#0F766E'), tok('--fig-violet', '#6D28D9')];
+      return [tok('--fig-blue', 'var(--fig-blue)'), tok('--fig-amber', 'var(--fig-amber)'),
+              tok('--fig-teal', 'var(--fig-teal)'), tok('--fig-violet', 'var(--fig-violet)')];
     }
     var THR = 0.01, PLAY_MS = 2100;   /* text beats hold 2.1 s, above the 2 s floor */
     var DATASETS = {
@@ -242,10 +242,10 @@
       measure();
       var PALETTE = palette();
       ctx.clearRect(0, 0, W, H);
-      ctx.fillStyle = tok('--fig-bg', '#F8FAFC');
+      ctx.fillStyle = tok('--fig-bg', getComputedStyle(document.documentElement).getPropertyValue('--fig-blue-fill').trim());
       ctx.fillRect(0, 0, W, H);
       var lw = Math.max(1, Math.round(SC));
-      ctx.strokeStyle = tok('--fig-grid', '#E2E8F0'); ctx.lineWidth = lw;
+      ctx.strokeStyle = tok('--fig-grid', getComputedStyle(document.documentElement).getPropertyValue('--fig-blue-fill').trim()); ctx.lineWidth = lw;
       var gx, gy;
       for (gx = -4; gx <= 4; gx += 2) {
         ctx.beginPath(); ctx.moveTo(X(gx), padT); ctx.lineTo(X(gx), H - padB); ctx.stroke();
@@ -258,7 +258,7 @@
       ctx.save();
       ctx.globalAlpha = (beat === 'move') ? 0.32 : 1;
       for (i = 0; i < pts.length; i++) {
-        ctx.fillStyle = assign[i] < 0 ? tok('--fig-muted', '#64748B') : PALETTE[assign[i] % PALETTE.length];
+        ctx.fillStyle = assign[i] < 0 ? tok('--fig-muted', getComputedStyle(document.documentElement).getPropertyValue('--fig-muted').trim()) : PALETTE[assign[i] % PALETTE.length];
         ctx.beginPath(); ctx.arc(X(pts[i][0]), Y(pts[i][1]), pr, 0, 2 * Math.PI); ctx.fill();
       }
       ctx.restore();
@@ -269,16 +269,16 @@
       for (var c = 0; c < k; c++) {
         var cx = X(centers[c][0]), cy = Y(centers[c][1]);
         ctx.beginPath(); ctx.arc(cx, cy, Math.round(10 * SC), 0, 2 * Math.PI);
-        ctx.fillStyle = tok('--fig-panel', '#FFFFFF'); ctx.fill();
+        ctx.fillStyle = tok('--fig-panel', getComputedStyle(document.documentElement).getPropertyValue('--fig-panel').trim()); ctx.fill();
         ctx.lineWidth = Math.max(2.5, Math.round(3.5 * SC));
-        ctx.strokeStyle = tok('--fig-ink', '#1E293B'); ctx.stroke();
+        ctx.strokeStyle = tok('--fig-ink', getComputedStyle(document.documentElement).getPropertyValue('--fig-blue').trim()); ctx.stroke();
         ctx.beginPath(); ctx.arc(cx, cy, Math.max(3, Math.round(5.5 * SC)), 0, 2 * Math.PI);
         ctx.lineWidth = Math.max(2, Math.round(3 * SC));
         ctx.strokeStyle = PALETTE[c % PALETTE.length]; ctx.stroke();
         ctx.beginPath(); ctx.arc(cx, cy, Math.max(1.5, 2.5 * SC), 0, 2 * Math.PI);
-        ctx.fillStyle = tok('--fig-ink', '#1E293B'); ctx.fill();
+        ctx.fillStyle = tok('--fig-ink', getComputedStyle(document.documentElement).getPropertyValue('--fig-blue').trim()); ctx.fill();
       }
-      ctx.font = FS + 'px sans-serif'; ctx.fillStyle = tok('--fig-muted', '#64748B');
+      ctx.font = FS + 'px sans-serif'; ctx.fillStyle = tok('--fig-muted', getComputedStyle(document.documentElement).getPropertyValue('--fig-muted').trim());
       ctx.textAlign = 'center';
       for (gx = -4; gx <= 4; gx += 2) ctx.fillText(String(gx).replace('-', '\u2212'), X(gx), H - padB + Math.round(18 * SC));
       ctx.textAlign = 'right';

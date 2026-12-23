@@ -41,9 +41,9 @@
         function X(x) { return padL + (x - bd.x0) / (bd.x1 - bd.x0) * (W - padL - padR); }
         function Yp(y) { return H - padB - (y - bd.y0) / (bd.y1 - bd.y0) * (H - padT - padB); }
         ctx.clearRect(0, 0, W, H);
-        ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--fig-panel').trim(); ctx.fillRect(0, 0, W, H);
         /* gridlines */
-        ctx.strokeStyle = '#eef1f4'; ctx.lineWidth = Math.max(1, SC);
+        ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--fig-blue-fill').trim(); ctx.lineWidth = Math.max(1, SC);
         var gx, gy;
         for (gx = Math.ceil(bd.x0); gx <= bd.x1; gx++) {
           ctx.beginPath(); ctx.moveTo(X(gx), padT); ctx.lineTo(X(gx), H - padB); ctx.stroke();
@@ -57,7 +57,7 @@
         /* the boundary at t */
         var seg = boundarySeg(1, t);
         if (seg) {
-          ctx.strokeStyle = '#2c3e50'; ctx.lineWidth = Math.max(2, 2.8 * SC);
+          ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--fig-blue').trim(); ctx.lineWidth = Math.max(2, 2.8 * SC);
           ctx.beginPath(); ctx.moveTo(X(seg[0][0]), Yp(seg[0][1])); ctx.lineTo(X(seg[1][0]), Yp(seg[1][1])); ctx.stroke();
         }
         var k, p, cx, cy;
@@ -68,25 +68,25 @@
             ctx.fillStyle = COLS[PC[k]];
             ctx.beginPath(); ctx.arc(cx, cy, 7 * SC, 0, 2 * Math.PI); ctx.fill();
           } else {
-            ctx.fillStyle = '#ffffff'; ctx.strokeStyle = COLS[PC[k]]; ctx.lineWidth = Math.max(2, 2.6 * SC);
+            ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--fig-panel').trim(); ctx.strokeStyle = COLS[PC[k]]; ctx.lineWidth = Math.max(2, 2.6 * SC);
             ctx.beginPath(); ctx.arc(cx, cy, 6 * SC, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
           }
           if (k === PICKS[S.pick]) {
-            ctx.strokeStyle = '#2c3e50'; ctx.lineWidth = Math.max(1.5, 2 * SC);
+            ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--fig-blue').trim(); ctx.lineWidth = Math.max(1.5, 2 * SC);
             ctx.beginPath(); ctx.arc(cx, cy, 12 * SC, 0, 2 * Math.PI); ctx.stroke();
           }
         }
         /* axes */
-        ctx.strokeStyle = '#bdc3c7'; ctx.lineWidth = Math.max(1, SC);
+        ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--fig-muted').trim(); ctx.lineWidth = Math.max(1, SC);
         ctx.beginPath();
         ctx.moveTo(padL, padT); ctx.lineTo(padL, H - padB); ctx.lineTo(W - padR, H - padB);
         ctx.stroke();
-        ctx.font = FS + 'px sans-serif'; ctx.fillStyle = '#777';
+        ctx.font = FS + 'px sans-serif'; ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--fig-muted').trim();
         ctx.textAlign = 'center';
         for (gx = Math.ceil(bd.x0); gx <= bd.x1; gx++) ctx.fillText(String(gx), X(gx), H - padB + 17 * SC);
         ctx.textAlign = 'right';
         for (gy = Math.ceil(bd.y0); gy <= bd.y1; gy++) ctx.fillText(String(gy), padL - 6 * SC, Yp(gy) + 4 * SC);
-        ctx.textAlign = 'center'; ctx.fillStyle = '#555';
+        ctx.textAlign = 'center'; ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--fig-muted').trim();
         ctx.fillText('window count x1', (padL + W - padR) / 2, H - 8 * SC);
         ctx.save();
         ctx.translate(13 * SC, (padT + H - padB) / 2); ctx.rotate(-Math.PI / 2);
@@ -107,15 +107,15 @@
         function X(z) { return padL + (z + Z) / (2 * Z) * (SW - padL - padR); }
         function Yp(v) { return SH - padB - v * (SH - padT - padB); }
         sctx.clearRect(0, 0, SW, SH);
-        sctx.fillStyle = '#fbfcfd'; sctx.fillRect(0, 0, SW, SH);
-        sctx.strokeStyle = '#eef1f4'; sctx.lineWidth = Math.max(1, SC);
+        sctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--fig-blue-fill').trim(); sctx.fillRect(0, 0, SW, SH);
+        sctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--fig-blue-fill').trim(); sctx.lineWidth = Math.max(1, SC);
         var q;
         var yTicks = sigC.clientWidth >= 520 ? [0, 1, 2, 3, 4] : [0, 2, 4];
         for (q = 0; q < yTicks.length; q++) {
           sctx.beginPath(); sctx.moveTo(padL, Yp(yTicks[q] / 4)); sctx.lineTo(SW - padR, Yp(yTicks[q] / 4)); sctx.stroke();
         }
         /* sigmoid curve */
-        sctx.strokeStyle = '#2c3e50'; sctx.lineWidth = Math.max(2, 2.4 * SC);
+        sctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--fig-blue').trim(); sctx.lineWidth = Math.max(2, 2.4 * SC);
         sctx.beginPath();
         var i, z, first = true;
         for (i = 0; i <= 240; i++) {
@@ -126,26 +126,26 @@
         sctx.stroke();
         /* threshold line + marker at (logit(t), t) */
         var lt = logit(t);
-        sctx.strokeStyle = '#c0392b'; /* threshold t, page-local red as the cards */ sctx.lineWidth = Math.max(1, 1.6 * SC);
+        sctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--fig-rose').trim(); /* threshold t, page-local red as the cards */ sctx.lineWidth = Math.max(1, 1.6 * SC);
         sctx.setLineDash([Math.round(6 * SC), Math.round(5 * SC)]);
         sctx.beginPath(); sctx.moveTo(padL, Yp(t)); sctx.lineTo(SW - padR, Yp(t)); sctx.stroke();
         sctx.setLineDash([]);
-        sctx.fillStyle = '#c0392b';
+        sctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--fig-rose').trim();
         sctx.beginPath(); sctx.arc(X(lt), Yp(t), Math.max(3, 4.5 * SC), 0, 2 * Math.PI); sctx.fill();
         /* name the dashed line where it is drawn: above it while there is
            room, below it near the top (the curve is far from the right end) */
-        sctx.font = 'bold ' + FS + 'px sans-serif'; sctx.textAlign = 'right';
+        sctx.font = '' + FS + 'px sans-serif'; sctx.textAlign = 'right';
         sctx.fillText('threshold t', SW - padR - 4 * SC, t <= 0.6 ? Yp(t) - 7 * SC : Yp(t) + 17 * SC);
-        sctx.strokeStyle = '#bdc3c7'; sctx.lineWidth = Math.max(1, SC);
+        sctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--fig-muted').trim(); sctx.lineWidth = Math.max(1, SC);
         sctx.beginPath();
         sctx.moveTo(padL, padT); sctx.lineTo(padL, SH - padB); sctx.lineTo(SW - padR, SH - padB);
         sctx.stroke();
-        sctx.font = FS + 'px sans-serif'; sctx.fillStyle = '#777';
+        sctx.font = FS + 'px sans-serif'; sctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--fig-muted').trim();
         sctx.textAlign = 'center';
         for (q = -6; q <= 6; q += 3) sctx.fillText(String(q), X(q), SH - padB + 17 * SC);
         sctx.textAlign = 'right';
         for (q = 0; q < yTicks.length; q++) sctx.fillText((yTicks[q] / 4).toFixed(2), padL - 6 * SC, Yp(yTicks[q] / 4) + 4 * SC);
-        sctx.textAlign = 'center'; sctx.fillStyle = '#555';
+        sctx.textAlign = 'center'; sctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--fig-muted').trim();
         sctx.fillText('w1\u00b7x1 + w2\u00b7x2 + b', (padL + SW - padR) / 2, SH - 10 * SC);
         if (sigC.clientWidth >= 520) {
           sctx.save();
@@ -195,6 +195,7 @@
         var st = stages[Math.max(0, Math.min(stages.length - 1, Math.round(ordinal)))];
         thrSlider.value = String(st[0]); S.t = st[0]; setPick(st[1]);
       };
+      new MutationObserver(function(){ draw(); }).observe(document.documentElement, {attributes:true, attributeFilter:['data-theme']});
       setPick(0);
     })();
     

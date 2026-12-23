@@ -26,8 +26,8 @@
      var W = canvas.width, H = canvas.height;
      /* Dark-native adaptive colors: read the shared --fig tokens at draw
         time so the canvas matches the page theme in both modes. */
-     var BLUE = '#2563EB', ORANGE = '#B45309', INK = '#1E293B';
-     var BG = '#F8FAFC', PANEL = '#FFFFFF', GRID = '#E2E8F0', MUTED = '#64748B', BORDER = '#CBD5E1';
+     var BLUE = 'var(--fig-blue)', ORANGE = 'var(--fig-amber)', INK = 'var(--fig-blue)';
+     var BG = 'var(--fig-blue-fill)', PANEL = 'var(--fig-panel)', GRID = 'var(--fig-blue-fill)', MUTED = 'var(--fig-muted)', BORDER = 'var(--fig-blue-fill)';
      function themeColors() {
        var cs = getComputedStyle(document.documentElement);
        function tok(name, fallback) {

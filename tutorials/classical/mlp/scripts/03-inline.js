@@ -9,11 +9,11 @@
      if (!svg || !out || !prevBtn || !nextBtn || dots.length !== 5) return;
      function el(tag, attrs, parent) {
        var n = document.createElementNS(NS, tag);
-       for (var k in attrs) n.setAttribute(k, attrs[k]);
+       for (var k in attrs) { if ((k==='fill'||k==='stroke'||k==='stop-color'||k==='color') && String(attrs[k]).indexOf('var(')===0) n.style.setProperty(k, attrs[k]); else n.setAttribute(k, attrs[k]); }
        (parent || svg).appendChild(n);
        return n;
      }
-     var title = el('text', {x: 180, y: 17, 'text-anchor': 'middle', 'font-size': 16, 'font-style': 'italic', fill: '#555'});
+     var title = el('text', {x: 180, y: 17, 'text-anchor': 'middle', 'font-size': 16, 'font-style': 'italic', fill: 'var(--fig-muted)'});
      title.textContent = 'one point';
      var NODES = [
        {id: 'x1', cx: 62, cy: 100, name: 'x1'},
@@ -29,20 +29,20 @@
      }
      var edgeEls = EDGES.map(function (e) {
        var a = nodeById(e[0]), b = nodeById(e[1]);
-       return {a: e[0], b: e[1], el: el('line', {x1: a.cx, y1: a.cy, x2: b.cx, y2: b.cy, stroke: '#d5dbdb', 'stroke-width': 2})};
+       return {a: e[0], b: e[1], el: el('line', {x1: a.cx, y1: a.cy, x2: b.cx, y2: b.cy, stroke: 'var(--fig-grid)', 'stroke-width': 2})};
      });
      NODES.forEach(function (n) {
-       n.circle = el('circle', {cx: n.cx, cy: n.cy, r: 27, fill: '#ffffff', stroke: '#5d6d7e', 'stroke-width': 2});
-       var nm = el('text', {x: n.cx, y: n.cy - 37, 'text-anchor': 'middle', 'font-size': 16, fill: n.id[0] === 'x' ? '#1f618d' : (n.id[0] === 'h' ? '#8e44ad' : '#5d6d7e')}); /* node names: x row blue, h row hidden purple, out grey */
+       n.circle = el('circle', {cx: n.cx, cy: n.cy, r: 27, fill: 'var(--fig-panel)', stroke: 'var(--fig-muted)', 'stroke-width': 2});
+       var nm = el('text', {x: n.cx, y: n.cy - 37, 'text-anchor': 'middle', 'font-size': 16, fill:n.id[0] === 'x' ? 'var(--fig-blue)' : (n.id[0] === 'h' ? 'var(--fig-violet)' : 'var(--fig-muted)')}); /* node names: x row blue, h row hidden purple, out grey */
        nm.textContent = n.name;
-       n.val = el('text', {x: n.cx, y: n.cy + 6, 'text-anchor': 'middle', 'font-size': 16, 'font-weight': 'bold', fill: '#2c3e50'});
+       n.val = el('text', {x: n.cx, y: n.cy + 6, 'text-anchor': 'middle', 'font-size': 16, 'font-weight':'400', fill: 'var(--fig-blue)'});
      });
-     var classBadge = el('text', {x: 306, y: 214, 'text-anchor': 'middle', 'font-size': 16, 'font-weight': 'bold', fill: '#2c3e50'}); /* class word, ink: the class blue #2a7fbf sits beside x blue */
+     var classBadge = el('text', {x: 306, y: 214, 'text-anchor': 'middle', 'font-size': 16, 'font-weight':'400', fill: 'var(--fig-blue)'}); /* class word, ink: the class blue #2a7fbf sits beside x blue */
      /* what the output number is: a raw sum before the squash, a probability after */
-     var outNote = el('text', {x: 306, y: 190, 'text-anchor': 'middle', 'font-size': 16, fill: '#5d6d7e'});
+     var outNote = el('text', {x: 306, y: 190, 'text-anchor': 'middle', 'font-size': 16, fill: 'var(--fig-muted)'});
      /* key for the highlighted edges */
-     var edgeSw = el('line', {x1: 14, y1: 240, x2: 38, y2: 240, stroke: '#196f3d', 'stroke-width': 3.5}); /* W, table row W */
-     var edgeKey = el('text', {x: 44, y: 245, 'font-size': 16, fill: '#5d6d7e'});
+     var edgeSw = el('line', {x1: 14, y1: 240, x2: 38, y2: 240, stroke: 'var(--fig-teal)', 'stroke-width': 3.5}); /* W, table row W */
+     var edgeKey = el('text', {x: 44, y: 245, 'font-size': 16, fill: 'var(--fig-muted)'});
      edgeKey.textContent = 'green marks the weights in use';
      var OUTCOMES = [
        'One point from the top-left blue blob enters with inputs -1 and 1.',
@@ -119,17 +119,17 @@
        NODES.forEach(function (n) {
          var lit = LIT[k].indexOf(n.id) >= 0;
          var dead = DEAD[k].indexOf(n.id) >= 0;
-         n.circle.setAttribute('fill', dead ? '#eef1f4' : (lit ? '#eaf4fb' : '#ffffff'));
-         n.circle.setAttribute('stroke', dead ? '#bdc3c7' : (lit ? '#2a7fbf' : '#5d6d7e'));
+         n.circle.style.setProperty('fill', dead ? 'var(--fig-blue-fill)' : (lit ? 'var(--fig-blue-fill)' : 'var(--fig-panel)'));
+         n.circle.style.setProperty('stroke', dead ? 'var(--fig-muted)' : (lit ? 'var(--fig-blue)' : 'var(--fig-muted)'));
          /* a node keeps its latest value after its step, in grey */
          var v = null;
          for (var q = k; q >= 0 && v == null; q--) if (VALS[q][n.id] != null) v = VALS[q][n.id];
          n.val.textContent = (v != null) ? v : '';
-         n.val.setAttribute('fill', (dead || !lit) ? '#4d5656' : '#2c3e50');
+         n.val.style.setProperty('fill', (dead || !lit) ? 'var(--fig-ink)' : 'var(--fig-blue)');
        });
        edgeEls.forEach(function (e) {
          var on = LIT_EDGES[k].some(function (p) { return p[0] === e.a && p[1] === e.b; });
-         e.el.setAttribute('stroke', on ? '#196f3d' : '#d5dbdb'); /* W edges, table row W */
+         e.el.style.setProperty('stroke', on ? 'var(--fig-teal)' : 'var(--fig-grid)'); /* W edges, table row W */
          e.el.setAttribute('stroke-width', on ? 3.5 : 2);
        });
        classBadge.textContent = (k === 4) ? 'blue' : '';

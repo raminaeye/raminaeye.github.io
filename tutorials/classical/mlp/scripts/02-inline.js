@@ -98,11 +98,11 @@
        ctx.clearRect(0, 0, W, H);
        ctx.font = FS + 'px sans-serif';
        /* axes */
-       ctx.strokeStyle = '#d5dbdb'; ctx.lineWidth = Math.max(1, Math.round(1 * SC));
+       ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--fig-border').trim(); ctx.lineWidth = Math.max(1, Math.round(1 * SC));
        ctx.beginPath(); ctx.moveTo(padL, yPix(0)); ctx.lineTo(W - padR, yPix(0)); ctx.stroke();
        ctx.beginPath(); ctx.moveTo(xPix(0), padT); ctx.lineTo(xPix(0), H - padB); ctx.stroke();
        /* true curve */
-       ctx.strokeStyle = '#5d6d7e'; ctx.lineWidth = Math.max(1.5, Math.round(2 * SC));
+       ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--fig-muted').trim(); ctx.lineWidth = Math.max(1.5, Math.round(2 * SC));
        ctx.setLineDash([Math.round(6 * SC), Math.round(5 * SC)]);
        ctx.beginPath();
        for (var i = 0; i <= 200; i++) {
@@ -111,13 +111,13 @@
        }
        ctx.stroke(); ctx.setLineDash([]);
        /* labels */
-       ctx.fillStyle = '#4d5656'; ctx.textAlign = 'center';
+       ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--fig-ink').trim(); ctx.textAlign = 'center';
        ctx.fillText('-2', xPix(-2), H - padB + Math.round(18 * SC));
        ctx.fillText('0', xPix(0), H - padB + Math.round(18 * SC));
        ctx.fillText('2', xPix(2), H - padB + Math.round(18 * SC));
        ctx.textAlign = 'right';
        ctx.fillText('4', padL - Math.round(8 * SC), yPix(4) + Math.round(4 * SC));
-       ctx.textAlign = 'center'; ctx.fillStyle = '#1f618d'; /* x, table row x */
+       ctx.textAlign = 'center'; ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--fig-blue').trim(); /* x, table row x */
        ctx.fillText('x', (padL + W - padR) / 2, H - Math.round(8 * SC));
      }
 
@@ -127,16 +127,16 @@
        ctx.clearRect(0, 0, W, H);
        ctx.font = FS + 'px sans-serif';
        /* axes */
-       ctx.strokeStyle = '#d5dbdb'; ctx.lineWidth = Math.max(1, Math.round(1 * SC));
+       ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--fig-border').trim(); ctx.lineWidth = Math.max(1, Math.round(1 * SC));
        ctx.beginPath(); ctx.moveTo(padL, yPix(0)); ctx.lineTo(W - padR, yPix(0)); ctx.stroke();
        ctx.beginPath(); ctx.moveTo(xPix(0), padT); ctx.lineTo(xPix(0), H - padB); ctx.stroke();
        /* kink ticks */
-       ctx.fillStyle = '#c0392b';
+       ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--fig-rose').trim();
        fit.ts.forEach(function (t) {
          ctx.fillRect(xPix(t) - Math.round(1 * SC), H - padB - Math.round(7 * SC), Math.round(2 * SC), Math.round(7 * SC));
        });
        /* true curve */
-       ctx.strokeStyle = '#5d6d7e'; ctx.lineWidth = Math.max(1.5, Math.round(2 * SC));
+       ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--fig-muted').trim(); ctx.lineWidth = Math.max(1.5, Math.round(2 * SC));
        ctx.setLineDash([Math.round(6 * SC), Math.round(5 * SC)]);
        ctx.beginPath();
        for (var i = 0; i <= 200; i++) {
@@ -145,7 +145,7 @@
        }
        ctx.stroke(); ctx.setLineDash([]);
        /* hinge fit: the fitted curve f(x), page-local gold */
-       ctx.strokeStyle = '#7a6a00'; ctx.lineWidth = Math.max(2.5, Math.round(3.5 * SC));
+       ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--fig-amber').trim(); ctx.lineWidth = Math.max(2.5, Math.round(3.5 * SC));
        ctx.beginPath();
        for (i = 0; i <= 200; i++) {
          var xh = -2 + 4 * i / 200;
@@ -156,30 +156,30 @@
        }
        ctx.stroke();
        /* labels */
-       ctx.fillStyle = '#4d5656'; ctx.textAlign = 'center';
+       ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--fig-ink').trim(); ctx.textAlign = 'center';
        ctx.fillText('-2', xPix(-2), H - padB + Math.round(18 * SC));
        ctx.fillText('0', xPix(0), H - padB + Math.round(18 * SC));
        ctx.fillText('2', xPix(2), H - padB + Math.round(18 * SC));
        ctx.textAlign = 'right';
        ctx.fillText('4', padL - Math.round(8 * SC), yPix(4) + Math.round(4 * SC));
-       ctx.textAlign = 'center'; ctx.fillStyle = '#1f618d'; /* x, table row x */
+       ctx.textAlign = 'center'; ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--fig-blue').trim(); /* x, table row x */
        ctx.fillText('x', (padL + W - padR) / 2, H - Math.round(8 * SC));
        /* key in place, top centre (the parabola leaves that corner empty) */
        var ky = padT + FS, kl = Math.round(22 * SC), gap = Math.round(FS * 1.45);
        ctx.textAlign = 'left'; ctx.font = FS + 'px sans-serif';
        /* centred over x = 0, the widest gap between the parabola's arms */
        var kx = xPix(0) - (kl + Math.round(6 * SC) + ctx.measureText('true curve, y = x\u00b2').width) / 2;
-       ctx.strokeStyle = '#5d6d7e'; ctx.lineWidth = Math.max(1.5, Math.round(2 * SC));
+       ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--fig-muted').trim(); ctx.lineWidth = Math.max(1.5, Math.round(2 * SC));
        ctx.setLineDash([Math.round(6 * SC), Math.round(5 * SC)]);
        ctx.beginPath(); ctx.moveTo(kx, ky - FS * 0.35); ctx.lineTo(kx + kl, ky - FS * 0.35); ctx.stroke();
        ctx.setLineDash([]);
-       ctx.lineWidth = Math.round(4 * SC); ctx.strokeStyle = '#ffffff'; ctx.lineJoin = 'round';
+       ctx.lineWidth = Math.round(4 * SC); ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--fig-bg').trim(); ctx.lineJoin = 'round';
        ['true curve, y = x\u00b2', 'hinge fit', 'kinks'].forEach(function (t, i) { ctx.strokeText(t, kx + kl + Math.round(6 * SC), ky + i * gap); });
-       ctx.fillStyle = '#555'; ctx.fillText('true curve, y = x\u00b2', kx + kl + Math.round(6 * SC), ky);
-       ctx.strokeStyle = '#7a6a00'; /* f(x), page-local */ ctx.lineWidth = Math.max(2.5, Math.round(3.5 * SC));
+       ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--fig-muted').trim(); ctx.fillText('true curve, y = x\u00b2', kx + kl + Math.round(6 * SC), ky);
+       ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--fig-amber').trim(); /* f(x), page-local */ ctx.lineWidth = Math.max(2.5, Math.round(3.5 * SC));
        ctx.beginPath(); ctx.moveTo(kx, ky + gap - FS * 0.35); ctx.lineTo(kx + kl, ky + gap - FS * 0.35); ctx.stroke();
-       ctx.fillStyle = '#7a6a00'; ctx.fillText('hinge fit', kx + kl + Math.round(6 * SC), ky + gap);
-       ctx.fillStyle = '#c0392b';
+       ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--fig-amber').trim(); ctx.fillText('hinge fit', kx + kl + Math.round(6 * SC), ky + gap);
+       ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--fig-rose').trim();
        ctx.fillRect(kx + kl / 2 - Math.round(1 * SC), ky + 2 * gap - Math.round(7 * SC), Math.round(2 * SC), Math.round(7 * SC));
        ctx.fillText('kinks', kx + kl + Math.round(6 * SC), ky + 2 * gap);
        return fit;
@@ -263,6 +263,7 @@
        slider.value = String(HSEQ[Math.max(0, Math.min(HSEQ.length - 1, Math.round(ordinal)))]);
        update();
      };
+      new MutationObserver(function(){ update(); }).observe(document.documentElement, {attributes:true, attributeFilter:['data-theme']});
      update();
    })();
    

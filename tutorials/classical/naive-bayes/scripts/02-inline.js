@@ -195,7 +195,7 @@
         } else if (alive === 0) {
           html = activeWords.length + ' words on at alpha ' + alpha.toFixed(2) + ', and all 20 classes are zeroed, so no class can win';
         } else {
-          html = activeWords.length + (activeWords.length === 1 ? ' word' : ' words') + ' on at alpha ' + alpha.toFixed(2) + ', winner <strong style="color:#145a32">' + CLASSES[best] + '</strong> with probability ' + probs[best].toFixed(3);
+          html = activeWords.length + (activeWords.length === 1 ? ' word' : ' words') + ' on at alpha ' + alpha.toFixed(2) + ', winner <strong style="color:var(--fig-teal)">' + CLASSES[best] + '</strong> with probability ' + probs[best].toFixed(3);
           html += (lead === null) ? ', the only class left standing' : ', log score lead ' + lead.toFixed(2);
           if (zc > 0) html += ', and ' + zc + ' of 20 classes zeroed';
         }

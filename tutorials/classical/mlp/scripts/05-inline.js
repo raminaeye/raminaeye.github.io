@@ -25,10 +25,10 @@
      var W = canvas.width, H = canvas.height;
      var SC = 1, FS = 12, padL = 20, padR = 20, padT = 16, padB = 20, keyRows = [];
      var KEY = [
-       {t: 'orange class', k: 'dot', c: '#f08c1a'},
-       {t: 'blue class', k: 'dot', c: '#2a7fbf'},
-       {t: 'boundary', k: 'line', c: '#2c3e50'},
-       {t: 'tint = predicted class', k: 'tint', c: '#f6c48f'}
+       {t: 'orange class', k: 'dot', c: 'var(--fig-amber)'},
+       {t: 'blue class', k: 'dot', c: 'var(--fig-blue)'},
+       {t: 'boundary', k: 'line', c: 'var(--fig-blue)'},
+       {t: 'tint = predicted class', k: 'tint', c: 'var(--fig-amber-fill)'}
      ];
      function measure() {
        var cssW = canvas.clientWidth || W;
@@ -61,15 +61,15 @@
          row.forEach(function (e) {
            var it = e.it, cy = y - FS * 0.35;
            if (it.k === 'dot') {
-             ctx.fillStyle = it.c; ctx.beginPath(); ctx.arc(e.x + sw / 2, cy, Math.max(3, Math.round(5 * SC)), 0, 2 * Math.PI); ctx.fill();
+             ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue(it.c.slice(4,-1)).trim(); ctx.beginPath(); ctx.arc(e.x + sw / 2, cy, Math.max(3, Math.round(5 * SC)), 0, 2 * Math.PI); ctx.fill();
            } else if (it.k === 'line') {
-             ctx.strokeStyle = it.c; ctx.lineWidth = Math.max(2, Math.round(2.5 * SC));
+             ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue(it.c.slice(4,-1)).trim(); ctx.lineWidth = Math.max(2, Math.round(2.5 * SC));
              ctx.beginPath(); ctx.moveTo(e.x, cy); ctx.lineTo(e.x + sw, cy); ctx.stroke();
            } else {
-             ctx.fillStyle = '#f6c48f'; ctx.fillRect(e.x, cy - FS * 0.4, sw / 2, FS * 0.8);
-             ctx.fillStyle = '#9cc3e6'; ctx.fillRect(e.x + sw / 2, cy - FS * 0.4, sw / 2, FS * 0.8);
+             ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--fig-amber-fill').trim(); ctx.fillRect(e.x, cy - FS * 0.4, sw / 2, FS * 0.8);
+             ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--fig-blue-fill').trim(); ctx.fillRect(e.x + sw / 2, cy - FS * 0.4, sw / 2, FS * 0.8);
            }
-           ctx.fillStyle = '#2c3e50';
+           ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--fig-blue').trim();
            ctx.fillText(it.t, e.x + sw + Math.round(5 * SC), y);
          });
        });
@@ -173,17 +173,17 @@
        /* points */
        var r = Math.max(2, Math.round(4 * SC));
        for (var k = 0; k < NPTS; k++) {
-         ctx.fillStyle = labs[k] > 0.5 ? '#2a7fbf' : '#f08c1a';
+         ctx.fillStyle = labs[k] > 0.5 ? getComputedStyle(document.documentElement).getPropertyValue('--fig-blue').trim() : 'var(--fig-amber)';
          ctx.beginPath();
          ctx.arc(xPix(pts[2 * k]), yPix(pts[2 * k + 1]), r, 0, 2 * Math.PI);
          ctx.fill();
-         ctx.strokeStyle = '#ffffff';
+         ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--fig-bg').trim();
          ctx.lineWidth = Math.max(1, Math.round(1.3 * SC));
          ctx.stroke();
        }
        /* boundary */
        var segs = contourSegs();
-       ctx.strokeStyle = '#2c3e50';
+       ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--fig-blue').trim();
        ctx.lineWidth = Math.max(2, Math.round(2.5 * SC));
        ctx.beginPath();
        for (var s = 0; s < segs.length; s += 4) {
@@ -193,7 +193,7 @@
        ctx.stroke();
        drawKey();
        ctx.font = FS + 'px sans-serif';
-       ctx.fillStyle = '#4d5656'; ctx.textAlign = 'center';
+       ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--fig-ink').trim(); ctx.textAlign = 'center';
        ctx.fillText('x1', (padL + W - padR) / 2, H - Math.round(6 * SC));
        ctx.save();
        ctx.translate(Math.round(12 * SC), (padT + H - padB) / 2);
@@ -239,16 +239,16 @@
        ctx.clearRect(0, 0, W, H);
        var r = Math.max(2, Math.round(4 * SC));
        for (var k = 0; k < NPTS; k++) {
-         ctx.fillStyle = labs[k] > 0.5 ? '#2a7fbf' : '#f08c1a';
+         ctx.fillStyle = labs[k] > 0.5 ? getComputedStyle(document.documentElement).getPropertyValue('--fig-blue').trim() : 'var(--fig-amber)';
          ctx.beginPath();
          ctx.arc(xPix(pts[2 * k]), yPix(pts[2 * k + 1]), r, 0, 2 * Math.PI);
          ctx.fill();
-         ctx.strokeStyle = '#ffffff';
+         ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--fig-bg').trim();
          ctx.lineWidth = Math.max(1, Math.round(1.3 * SC));
          ctx.stroke();
        }
        ctx.font = FS + 'px sans-serif';
-       ctx.fillStyle = '#4d5656'; ctx.textAlign = 'center';
+       ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--fig-ink').trim(); ctx.textAlign = 'center';
        ctx.fillText('x1', (padL + W - padR) / 2, H - Math.round(6 * SC));
        ctx.save();
        ctx.translate(Math.round(12 * SC), (padT + H - padB) / 2);
@@ -322,6 +322,7 @@
        slider.value = String(STOPS[Math.max(0, Math.min(STOPS.length - 1, Math.round(ordinal)))]);
        update();
      };
+      new MutationObserver(function(){ update(); }).observe(document.documentElement, {attributes:true, attributeFilter:['data-theme']});
      update();
    })();
    

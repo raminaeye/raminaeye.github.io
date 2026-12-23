@@ -5,7 +5,7 @@
 </p>
 <p>
 <var class="term">Multi-head attention</var> here is self-attention, queries, keys and values from the same sequence, and runs several copies of attention side by side, called <var class="term">heads</var>, with the model width dividing evenly across heads,
-    each reading its own slice of the full-width <var class="term">projections</var>, a smaller <var class="term">subspace</var> of the model's dimensions. The transformer splits its <var class="term">model width</var> <var>\(d_{\text{model}}\)</var> across <var>\(h\)</var> heads, so each head
+    each projection reading the full token row and each head taking its own slice of the full-width <var class="term">projections</var> output columns, a smaller <var class="term">subspace</var> of the model's dimensions. The transformer splits its <var class="term">model width</var> <var>\(d_{\text{model}}\)</var> across <var>\(h\)</var> heads, so each head
     works in a narrower slice. The base Transformer, at model width 512, runs 8 heads, each with a slice 64 wide.
   </p>
 <figure class="figure mtd-fig" id="headSplit"><!-- @include figures/06-fig-6.svg -->
@@ -38,8 +38,8 @@ H = H.transpose(1, 2).reshape(B, T, d)  # concat the heads
 out = W_O(H)                            # (B, T, d)
 print(out.shape)                         # (B, T, d)</code></pre>
 <div class="code-drop"><button aria-expanded="false" class="code-drop-head" type="button">Code notes</button><div class="code-drop-body"><ol class="cs-notes">
-<li><span class="cs-n">1</span>Width must divide evenly into heads because each head takes an equal slice, and the four bias-free projections are full width so slicing them, not shrinking them, creates the heads. nn.Linear stores its weight transposed relative to the X times W form on the card, so copying shapes between card and listing flips the matrix.</li>
-<li><span class="cs-n">2</span>Viewing the width as head count by head size and then transposing moves the head axis next to the batch, so each head becomes its own attention problem over the same tokens.</li>
+<li><span class="cs-n">1</span>Width must divide evenly into heads because each head takes an equal slice, and the four bias-free projections are full width so slicing them, not shrinking them, creates the heads. nn.Linear stores its weight transposed against the card form, so copying shapes flips the matrix.</li>
+<li><span class="cs-n">2</span>Viewing the width as head count by head size and then transposing moves the head axis next to the batch, and that view needs a contiguous tensor. Each head then becomes its own attention problem over the same tokens.</li>
 <li><span class="cs-n">3</span>The fused call, one built-in operation instead of separate steps, treats batch, the sequences run together, and head as separate leading axes, so every head scores its own slice in parallel without a loop over heads. The call leaves the causal flag off, so copying it into a decoder without a mask lets later tokens leak in.</li>
 <li><span class="cs-n">4</span>Transposing back puts the heads side by side along the width again, and reshape joins those slices in head order into one model-width row per token.</li>
 <li><span class="cs-n">5</span>The output projection mixes columns across head slices, which is the first place one head finding can shape dimensions another head wrote.</li>

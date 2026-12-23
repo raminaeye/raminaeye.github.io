@@ -59,8 +59,12 @@ Updated 2026-12-23 morning. Pull `origin/main` first and sync local skill copies
 
 ## 4. Priority Open Muse Lanes (Actionable Next Steps)
 
-1. **Migrate legacy tutorial SVGs to dark-native adaptive SVGs using `migrate_svg_dark.py`:**
-   - Start with SSL (`simclr`, `simsiam`, `ssl`, `clip`, `contrastive-learning`, `dino`, `masked-image-modeling`, `non-contrastive-ssl`, `ssl-failure-modes`) and Math (`svd`, `linear-algebra`, `eigen-svd`): run `migrate_svg_dark.py <slug> --apply && migrate_svg_dark.py <slug> --check && autofix_page.py <slug> --apply && split_page.py <slug> --sync && build_page.py <slug> && audit_page.py --strict-density <slug>.html`, and visually verify BOTH dark & light themes!
+1. **Study & Match Our 4 Complete Dark-Native Gold-Standard Examples (`moco`, `simclr`, `simsiam`, `contrastive-learning`):**
+   - All 4 tutorials (`tutorials/self-supervised/{moco,simclr,simsiam,contrastive-learning}/`) are now fully migrated to dark-native adaptive SVGs (`0` unmapped hex, `0 errors, 0 warnings` under `audit_page.py --strict-density <slug>.html`, passing `migrate_svg_dark.py <slug> --check`) and visually verified in the browser.
+   - `tutorial-nav.js` (`wt-sw-21` / `wt-static-v17`) now also defaults `svg[data-theme-svg="adaptive"] text` to `var(--fig-ink)` and overrides legacy `.mtd-box` / `.mtd-barbg` / `.mtd-sub` classes in dark mode automatically (while letting inline `style="fill:var(--fig-...)"` win).
+   - **Replicate across the rest of the site with this exact 1-line recipe:**
+     `python3 skills/tutorial-studio/tools/migrate_svg_dark.py <slug> --apply && python3 skills/tutorial-studio/tools/migrate_svg_dark.py <slug> --check && python3 skills/tutorial-studio/tools/build_page.py <slug> --force && python3 skills/tutorial-studio/tools/autofix_page.py <slug> --apply && python3 skills/tutorial-studio/tools/split_page.py <slug> --sync && python3 skills/tutorial-studio/tools/build_page.py <slug> && python3 skills/tutorial-studio/tools/audit_page.py --strict-density <slug>.html`
+   - Start with remaining SSL (`ssl`, `clip`, `dino`, `masked-image-modeling`, `non-contrastive-ssl`, `ssl-failure-modes`) and Math (`linear-algebra`, `eigen-svd`, `probability`, `gaussian`). Visually verify BOTH dark and light themes before pushing!
 2. **External R2 Upload for `Full Resume` (Off-GitHub):**
    - Encrypt `~/Desktop/resume-modern.html` locally with `encrypt_resume.py`, upload the `.enc.json` to external R2 (never GitHub!), and set `window.FULL_RESUME_CONFIG.encryptedUrl` in `cv.html`.
 3. **Continue Walkthrough Audio & Sidecar Placements:**

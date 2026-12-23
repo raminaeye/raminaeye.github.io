@@ -421,7 +421,7 @@
      busts the cache; the registry is baked into the script. */
   try {
     var wts = document.createElement('script');
-    wts.src = href('walkthrough-player.js?v=20261223i');
+    wts.src = href('walkthrough-player.js?v=20261223j');
     wts.async = true;
     (document.head || document.documentElement).appendChild(wts);
   } catch (e) { /* nav keeps working */ }
@@ -756,6 +756,20 @@
     'html[data-theme="dark"] figure svg:not([data-theme-svg="adaptive"]),html[data-theme="dark"] .diagram svg:not([data-theme-svg="adaptive"]),html[data-theme="dark"] .demo svg:not([data-theme-svg="adaptive"]),html[data-theme="dark"] .canvas-wrap:not(:has(svg[data-theme-svg="adaptive"])):not([data-theme-canvas="adaptive"]),html[data-theme="dark"] .demo canvas:not([data-theme-canvas="adaptive"]),html[data-theme="dark"] .diagram canvas:not([data-theme-canvas="adaptive"]){background:#0F141D!important;border-radius:14px!important;padding:10px;border:1px solid #334054!important;box-shadow:0 12px 32px -12px rgba(0,0,0,.75)}' +
     'html[data-theme="dark"] .canvas-wrap:has(svg[data-theme-svg="adaptive"]){background:transparent!important;border:0!important;padding:0!important;box-shadow:none!important}' +
     'html[data-theme="dark"] figure svg[data-theme-svg="adaptive"],html[data-theme="dark"] .diagram svg[data-theme-svg="adaptive"],html[data-theme="dark"] .demo svg[data-theme-svg="adaptive"]{background:var(--fig-bg)!important;border-radius:14px!important;border:1px solid var(--fig-border)!important;padding:6px;box-shadow:0 12px 32px -14px rgba(0,0,0,.65)}' +
+    'svg[data-theme-svg="adaptive"] text,svg[data-theme-svg="adaptive"] tspan{fill:var(--fig-ink)}' +
+    /* High-specificity (non-!important) dark overrides for legacy .mtd-* SVG classes in page.css so inline style="fill:var(--fig-...)" still wins */
+    'html[data-theme="dark"] svg[data-theme-svg="adaptive"] .mtd-box,html[data-theme="dark"] svg[data-theme-svg="adaptive"] .mtd-pic{fill:var(--fig-panel);stroke:var(--fig-border)}' +
+    'html[data-theme="dark"] svg[data-theme-svg="adaptive"] .mtd-barbg,html[data-theme="dark"] svg[data-theme-svg="adaptive"] .mtd-note{fill:var(--fig-grid);stroke:var(--fig-border)}' +
+    'html[data-theme="dark"] svg[data-theme-svg="adaptive"] .mtd-sub{fill:var(--fig-muted)}' +
+    'html[data-theme="dark"] svg[data-theme-svg="adaptive"] .mtd-t1{fill:var(--fig-blue)}' +
+    'html[data-theme="dark"] svg[data-theme-svg="adaptive"] .mtd-t2{fill:var(--fig-amber)}' +
+    'html[data-theme="dark"] svg[data-theme-svg="adaptive"] .mtd-red{fill:var(--fig-rose)}' +
+    'html[data-theme="dark"] svg[data-theme-svg="adaptive"] .mtd-pu{fill:var(--fig-violet)}' +
+    'html[data-theme="dark"] svg[data-theme-svg="adaptive"] .mtd-cg{stroke:var(--fig-muted);fill:var(--fig-muted)}' +
+    'html[data-theme="dark"] svg[data-theme-svg="adaptive"] .mtd-cr{stroke:var(--fig-rose);fill:var(--fig-rose)}' +
+    'html[data-theme="dark"] svg[data-theme-svg="adaptive"] .mtd-c1{stroke:var(--fig-blue);fill:var(--fig-blue)}' +
+    'html[data-theme="dark"] svg[data-theme-svg="adaptive"] .mtd-s{fill:none}' +
+    'html[data-theme="dark"] svg[data-theme-svg="adaptive"] .mtd-f{stroke:none}' +
     'html[data-theme="dark"] .canvas-wrap canvas{padding:0!important;border:0!important;box-shadow:none!important}' +
     /* Dark readability floor: non-adaptive light-designed svg, canvas, and paper
        diagram images invert in dark theme only, so no white panel survives and

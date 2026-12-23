@@ -42,6 +42,8 @@ REQUIRED_DARK_NAV_PATTERNS = [
     (r'html\[data-theme="dark"\]\s+\.wt-bar\{[^}]*background:rgba\(16,21,31', "DARK-1 missing dark-mode .wt-bar sticky player rule"),
     (r'--fig-panel:#161D29', "DARK-1 tutorial-nav.js --fig-* tokens must match tutorial-base.css (--fig-panel)"),
     (r'\.canvas-wrap:has\(svg\[data-theme-svg="adaptive"\]\)', "DARK-1 adaptive SVG inside .canvas-wrap must not sit on a white mat"),
+    (r'svg\[data-theme-svg="adaptive"\]\s+\.mtd-barbg', "DARK-1 tutorial-nav.js must override legacy .mtd-box/.mtd-barbg classes for dark-native SVGs"),
+    (r'svg\[data-theme-svg="adaptive"\]\s+text', "DARK-1 tutorial-nav.js must default adaptive SVG <text> fill to var(--fig-ink)"),
     (r'site-theme-change', "TOGGLE-1 tutorial-nav.js must dispatch site-theme-change CustomEvent on theme toggle"),
     (r"el\.hasAttribute\('data-orig-color'\)\s*\|\|\s*el\.style\.color", "TOGGLE-1 fixDarkModeInlineColors must guard data-orig-color to prevent dark->light color poisoning"),
 ]

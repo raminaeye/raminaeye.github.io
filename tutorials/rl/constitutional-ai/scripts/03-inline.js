@@ -146,6 +146,8 @@
         render();
       });
     });
+    /* Walkthrough stage hook. Ordinal 0 to 8 shows that state under the first principle. */
+    document.getElementById('caiTool').wtStep = function (ordinal) { var n = Math.round(Number(ordinal)); if (!isFinite(n)) n = 0; stopPlay(); curP = 0; curS = Math.max(0, Math.min(8, n)); render(); };
     render();
     /* Test hook for the sim gate: the trail must reproduce the recorded sim
        outcomes (first revise largest, harm and helpfulness fall every round,

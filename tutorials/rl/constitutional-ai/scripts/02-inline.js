@@ -56,18 +56,23 @@
     function drawCai(i) {
       var hl = STAGES[i].groups;
       GROUPS.forEach(function (id) {
-        var n = el(id);
-        if (!n) return;
-        n.classList.toggle('eq-hl', hl.indexOf(id) !== -1);
-        n.classList.toggle('eq-dim', hl.indexOf(id) === -1);
-        /* Every stage stays visible at every step; inactive stages dim. */
-        n.style.visibility = 'visible';
+        [id, id + 'Phone'].forEach(function (gid) {
+          var n = el(gid);
+          if (!n) return;
+          n.classList.toggle('eq-hl', hl.indexOf(id) !== -1);
+          n.classList.toggle('eq-dim', hl.indexOf(id) === -1);
+          /* Every stage stays visible at every step; inactive stages dim. */
+          n.style.visibility = 'visible';
+        });
       });
       /* The critique question stays on its own row; the critique pills join
          below it from step 4 on, so the two layers never share space. */
       var q = el('caiWkCritQ'), pp = el('caiWkCritPaper');
       if (q) q.style.visibility = 'visible';
       if (pp) pp.style.visibility = (i >= 3) ? 'visible' : 'hidden';
+      var qp = el('caiWkCritQPhone'), ppp = el('caiWkCritPaperPhone');
+      if (qp) qp.style.visibility = 'visible';
+      if (ppp) ppp.style.visibility = (i >= 3) ? 'visible' : 'hidden';
     }
     function syncEq(cardId, lines, terms) {
       var card = document.getElementById(cardId);
@@ -127,6 +132,8 @@
       timers.push(setTimeout(stop, STAGES.length * STEP));
     });
     document.getElementById('caiReset').addEventListener('click', function () { stop(); show(0); });
+    /* Walkthrough stage hook. Ordinal 0 to 9 shows that stage directly. */
+    document.getElementById('cai-walkthrough').wtStep = function (ordinal) { var n = Math.round(Number(ordinal)); if (!isFinite(n)) n = 0; stop(); show(Math.max(0, Math.min(STAGES.length - 1, n))); };
     prevBtn.addEventListener('click', function () { stop(); if (cur > 0) show(cur - 1); });
     nextBtn.addEventListener('click', function () { stop(); if (cur < STAGES.length - 1) show(cur + 1); });
     dots.forEach(function (d, j) { d.addEventListener('click', function () { stop(); show(j); }); });

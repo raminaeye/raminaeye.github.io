@@ -159,6 +159,8 @@
       timers.push(setTimeout(stop, STAGES.length * STEP));
     });
     document.getElementById('azReset').addEventListener('click', function () { stop(); show(0); });
+    /* Walkthrough stage hook. Ordinal 0 to 7 shows that stage directly. */
+    document.getElementById('azWalk').wtStep = function (ordinal) { var n = Math.round(Number(ordinal)); if (!isFinite(n)) n = 0; stop(); show(Math.max(0, Math.min(STAGES.length - 1, n))); };
     prevBtn.addEventListener('click', function () { stop(); if (cur > 0) show(cur - 1); });
     nextBtn.addEventListener('click', function () { stop(); if (cur < STAGES.length - 1) show(cur + 1); });
     dots.forEach(function (d, j) { d.addEventListener('click', function () { stop(); show(j); }); });

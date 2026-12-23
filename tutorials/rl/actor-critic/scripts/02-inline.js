@@ -74,5 +74,8 @@
   document.getElementById('awPrev').addEventListener('click',function(){if(st>0){st--;draw();}});
   document.getElementById('awNext').addEventListener('click',function(){if(st<READ.length-1){st++;draw();}});
   document.getElementById('awReset').addEventListener('click',function(){st=0;draw();});
+  /* Walkthrough stage hook. Ordinal 0 to 6 shows that stage directly. */
+  var acWalkEl=document.getElementById('acWalk');
+  if(acWalkEl) acWalkEl.wtStep=function(ordinal){var n=Math.round(Number(ordinal));if(!isFinite(n))n=0;st=Math.max(0,Math.min(READ.length-1,n));draw();};
   draw();
 })();

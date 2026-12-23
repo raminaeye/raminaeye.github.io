@@ -104,5 +104,8 @@ function s3Faint(seed,n){var rnd=mulberry32(seed),a=[];for(var s=0;s<(n||30);s++
   slider.addEventListener('input',draw);
   document.getElementById('atResample').addEventListener('click',function(){seed=seed%8+1;draw();});
   document.getElementById('atReset').addEventListener('click',function(){seed=1;slider.value='0.9';draw();});
+  /* Walkthrough stage hook. Ordinal 0 is the resting lambda 0.9, 1 is lambda 0, 2 is lambda 1. */
+  var acToolEl=document.getElementById('acTool');
+  if(acToolEl) acToolEl.wtStep=function(ordinal){var presets=['0.9','0','1'];var n=Math.round(Number(ordinal));if(!isFinite(n))n=0;n=Math.max(0,Math.min(presets.length-1,n));seed=1;slider.value=presets[n];draw();};
   draw();
 })();

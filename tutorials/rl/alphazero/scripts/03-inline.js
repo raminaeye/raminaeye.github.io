@@ -277,7 +277,7 @@ if (typeof module !== 'undefined') {
         { from: [4, 0], to: [5, 0], key: 'other' }
       ];
       var out = [];
-      out.push('<svg viewBox="0 0 ' + (W + padL + 4) + ' ' + (W + padB + 4) + '" role="img" aria-label="The chess position with arrows for the candidate moves.">');
+      out.push('<svg data-theme-svg="adaptive" viewBox="0 0 ' + (W + padL + 4) + ' ' + (W + padB + 4) + '" role="img" aria-label="The chess position with arrows for the candidate moves.">');
       out.push('<defs><marker id="azToolArr" viewBox="0 0 10 10" refX="14" refY="7" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:#5d6d7e;stroke:none"/></marker><marker id="azToolArrO" viewBox="0 0 10 10" refX="14" refY="7" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:#e67e22;stroke:none"/></marker></defs>');
       for (var r0 = 0; r0 < 8; r0++) for (var f = 0; f < 8; f++) {
         var x = f * S, y = (7 - r0) * S;
@@ -320,10 +320,10 @@ if (typeof module !== 'undefined') {
       piece(4, 0, 'R', true);
       piece(0, 1, 'k', false);
       for (var fi = 0; fi < 8; fi++) {
-        out.push('<text x="' + (fi * S + padL + S / 2) + '" y="' + (W + 12) + '" text-anchor="middle" style="font-size:11px;fill:#2c3e50;font-family:sans-serif">' + AZ_FILES[fi] + '</text>');
+        out.push('<text x="' + (fi * S + padL + S / 2) + '" y="' + (W + 12) + '" text-anchor="middle" style="font-size:14px;fill:#2c3e50;font-family:sans-serif">' + AZ_FILES[fi] + '</text>');
       }
       for (var ri = 0; ri < 8; ri++) {
-        out.push('<text x="7" y="' + ((7 - ri) * S + S / 2) + '" text-anchor="middle" dominant-baseline="central" style="font-size:11px;fill:#2c3e50;font-family:sans-serif">' + (ri + 1) + '</text>');
+        out.push('<text x="7" y="' + ((7 - ri) * S + S / 2) + '" text-anchor="middle" dominant-baseline="central" style="font-size:14px;fill:#2c3e50;font-family:sans-serif">' + (ri + 1) + '</text>');
       }
       out.push('</svg>');
       return out.join('');
@@ -429,6 +429,8 @@ if (typeof module !== 'undefined') {
     });
     simsInput.addEventListener('input', function () { stopAnim(); setAria(); render(currentState()); syncPlay(); });
     exploreInput.addEventListener('input', function () { stopAnim(); setAria(); render(currentState()); syncPlay(); });
+    /* Walkthrough stage hook. Ordinal 0 to 4 sets the Simulations stop, exploration stays balanced. */
+    document.getElementById('azToolDemo').wtStep = function (ordinal) { var n = Math.round(Number(ordinal)); if (!isFinite(n)) n = 0; stopAnim(); simsInput.value = Math.max(0, Math.min(4, n)); exploreInput.value = REST_EXPLORE; setAria(); render(currentState()); syncPlay(); };
     setAria();
     render(currentState());
     syncPlay();

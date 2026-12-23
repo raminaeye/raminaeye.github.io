@@ -126,7 +126,7 @@
         gVals.appendChild(el('rect', { x: x - 33.5 + c2 * (XA.VAL_W + 1), y: XA.VAL_TOP, width: XA.VAL_W, height: XA.VAL_H,
           style: 'fill:var(--fig-teal);fill-opacity:' + v + ';stroke:var(--fig-border);stroke-width:1px' }));
         gVals.appendChild(el('text', { x: x - 33.5 + c2 * (XA.VAL_W + 1) + XA.VAL_W / 2, y: XA.VAL_TOP + XA.VAL_H / 2 + 3.5,
-          'text-anchor': 'middle', style: 'font-size:9.5px;font-weight:400;fill:var(--fig-ink);stroke:var(--fig-bg);stroke-width:2.5px;paint-order:stroke' },
+          'text-anchor': 'middle', style: 'font-size:10px;font-weight:400;fill:var(--fig-ink);stroke:var(--fig-bg);stroke-width:1.2px;paint-order:stroke' },
           v.toFixed(1).slice(1)));
       });
       return c;
@@ -138,7 +138,7 @@
     });
     var outNums = [0, 1, 2, 3].map(function (c) {
       var t = el('text', { x: XA.OUT_X0 + c * (XA.OUT_W + XA.OUT_GAP) + XA.OUT_W / 2, y: XA.OUT_TOP + XA.OUT_H / 2 + 3.5,
-        'text-anchor': 'middle', style: 'font-size:10px;font-weight:400;fill:var(--fig-ink);stroke:var(--fig-bg);stroke-width:2.5px;paint-order:stroke' }, '');
+        'text-anchor': 'middle', style: 'font-size:11.5px;font-weight:400;fill:var(--fig-ink);stroke:var(--fig-bg);stroke-width:1.2px;paint-order:stroke' }, '');
       gOut.appendChild(t); return t;
     });
     /* state: stored angle (degrees) and length; a preset name while one is active */

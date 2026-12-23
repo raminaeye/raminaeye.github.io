@@ -54,14 +54,14 @@
           }
         }
         var lastStart = Math.floor((NFR - 1) / C) * C;
-        var endNote = (C < NFR && lastStart + C - 1 + L > NFR - 1) ? ', except near the clip\'s end, where the look-ahead frames past the clip do not exist, so the last tokens wait less.' : '';
+        var endNote = (C < NFR && lastStart + C - 1 + L > NFR - 1) ? ', except near the clip\'s end, where the look-ahead frames past the clip do not exist, so the last frames wait less.' : '';
         var full = C - 1 + L, msg;
         if (full === 0) {
-          msg = 'Chunk 1, look-ahead 0: the true causal triangle. Each token leaves the moment its frame arrives, with 0 ms mask wait.';
+          msg = 'Chunk 1, look-ahead 0: the true causal triangle. Each frame becomes ready the moment it arrives, with 0 ms mask wait.';
         } else if (C === NFR) {
-          msg = 'Chunk 12 is the whole clip: every token waits for the last frame, so the first frame waits longest and the last waits nothing. Look-ahead has nothing left to wait for.';
+          msg = 'Chunk 12 is the whole clip: every frame waits for the last frame, so the first frame waits longest and the last waits nothing. Look-ahead has nothing left to wait for.';
         } else if (C === 1) {
-          msg = 'Chunk 1: each token waits only for its look-ahead frames.';
+          msg = 'Chunk 1: each frame waits only for its look-ahead frames.';
         } else {
           msg = 'In a full chunk the first frame waits longest, for the rest of its chunk plus the look-ahead, and the last frame waits only for the look-ahead.';
         }

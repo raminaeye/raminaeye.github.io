@@ -33,6 +33,7 @@
     else if (k === 1) msg = 'Window ' + w + ', layers ' + k + ', span ' + span + ' tokens: one layer reaches one window back. Add layers to step further.';
     else msg = 'Window ' + w + ', layers ' + k + ', span ' + span + ' tokens: reaches several windows back. Each layer\'s window starts where the one above it ended.';
     Ws.setAttribute('aria-valuetext', 'window ' + w + ' tokens'); Ks.setAttribute('aria-valuetext', k + ' layers');
+    svg.setAttribute('aria-label', 'Stacked layer rows, window ' + w + ', layers ' + k + ', exact span ' + span + ' tokens. Each layer steps back window minus one token, so neighbouring layer windows share the endpoint token, over an input strip showing how far back the top token reaches.');
     read.textContent = msg;
   }
   Ws.addEventListener('input', draw); Ks.addEventListener('input', draw);

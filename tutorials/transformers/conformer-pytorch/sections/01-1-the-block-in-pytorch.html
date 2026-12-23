@@ -1,5 +1,5 @@
 <h2 id="implementation"><span class="secnum">1</span> Half feed-forward, attention, convolution, half feed-forward</h2>
-<p>The block piece by piece, starting with the <var class="term">macaron</var> FFN. Each half is a two-layer MLP, a multilayer perceptron made of stacked linear layers, whose <var class="term">residual</var> is scaled by <var class="num">\(0.5\)</var>, so two of them add up to one full FFN.</p>
+<p>The block piece by piece, starting with the <var class="term">macaron</var> FFN. Each half is a two-layer MLP, a multilayer perceptron made of stacked linear layers, whose <var class="term">residual</var> is scaled by <var class="num">\(0.5\)</var>, so each half adds only half of its feed-forward output to the residual stream, which is the macaron design.</p>
 <pre class="cs" data-cs="8-14,16-18"><code class="language-python">import torch.nn as nn
 KERNEL, STRIDE, MODEL_WIDTH = 31, 4, 256
 P = 0.1  # dropout rate
@@ -44,7 +44,7 @@ class MHSA(nn.Module):
 <li><span class="cs-n">1</span>Pre-norm and PyTorch multi-head attention. <code>dropout=P</code> drops attention weights in training only, and <code>batch_first=True</code> keeps the batch as the first axis.</li>
 <li><span class="cs-n">2</span>Query, key and value are all the normed frames <code>q</code>, which makes it self-attention. A two-dimensional boolean <code>m</code> is shared by every batch item and head, with one entry per query and key pair; True hides that key. The output is added back as a residual.</li>
 </ol></div></div>
-<p>Now the <var class="term">convolution</var> module, the class <code>Conv</code>, named after the Conv term of the block. Conv1d wants channels first, hence the transposes. The padding keeps the length only for an odd kernel <var>\(k\)</var>, so PyTorch ports use an odd kernel. BatchNorm, short for <var class="term">batch normalization</var>, rescales each channel using statistics measured over the batch. The <var class="term">depthwise</var> kernel is 31 encoder frames wide; Section 3 derives why each such frame covers 40 ms, making the span about <var class="num">\(1.24\)</var> seconds.</p>
+<p>Now the <var class="term">convolution</var> module, the class <code>Conv</code>, named after the Conv term of the block. Conv1d wants channels first, hence the transposes. The padding keeps the length only for an odd kernel <var>\(k\)</var>, so PyTorch ports use an odd kernel. BatchNorm, short for <var class="term">batch normalization</var>, rescales each channel using statistics measured over the batch. The <var class="term">depthwise</var> kernel is 31 encoder frames wide; each such frame covers 40 ms, from the 10 ms filterbank hop and subsampling by four, making the span about <var class="num">\(1.24\)</var> seconds.</p>
 <pre class="cs" data-cs="7-8,9-13,14-17,19-25"><code class="language-python">class Conv(nn.Module):
     def __init__(self, d, k):
         super().__init__()

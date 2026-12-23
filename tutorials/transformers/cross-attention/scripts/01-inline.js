@@ -49,8 +49,8 @@
     function readout(name, q) {
       if (q[0] === 0 && q[1] === 0) return 'at the centre every word gets an equal share';
       var p = pcts(weights(q)), T = topSet(p);
-      if (T.length === 1) return (name ? name : 'this query') + ' puts most on ' + XA.EN[T[0]];
-      return joinWords(T.map(function (k) { return XA.EN[k]; })) + ' share most';
+      if (T.length === 1) return (name ? 'the ' + name + ' preset' : 'this query') + ' puts most on ' + XA.EN[T[0]] + ', ' + p[T[0]] + ' percent';
+      return joinWords(T.map(function (k) { return XA.EN[k]; })) + ' share most, ' + p[T[0]] + ' percent each';
     }
     /* keys on the handle: returns [angle, length], or null for a key the tool does not handle */
     function keyStep(ang, len, k) {
@@ -125,6 +125,9 @@
       XA.V[j].forEach(function (v, c2) {
         gVals.appendChild(el('rect', { x: x - 33.5 + c2 * (XA.VAL_W + 1), y: XA.VAL_TOP, width: XA.VAL_W, height: XA.VAL_H,
           style: 'fill:var(--fig-teal);fill-opacity:' + v + ';stroke:var(--fig-border);stroke-width:1px' }));
+        gVals.appendChild(el('text', { x: x - 33.5 + c2 * (XA.VAL_W + 1) + XA.VAL_W / 2, y: XA.VAL_TOP + XA.VAL_H / 2 + 3.5,
+          'text-anchor': 'middle', style: 'font-size:9.5px;font-weight:400;fill:var(--fig-ink);stroke:var(--fig-bg);stroke-width:2.5px;paint-order:stroke' },
+          v.toFixed(1).slice(1)));
       });
       return c;
     });
@@ -132,6 +135,11 @@
       var r = el('rect', { x: XA.OUT_X0 + c * (XA.OUT_W + XA.OUT_GAP), y: XA.OUT_TOP, width: XA.OUT_W, height: XA.OUT_H,
         style: 'fill:var(--fig-teal);fill-opacity:0.5;stroke:var(--fig-border);stroke-width:1px' });
       gOut.appendChild(r); return r;
+    });
+    var outNums = [0, 1, 2, 3].map(function (c) {
+      var t = el('text', { x: XA.OUT_X0 + c * (XA.OUT_W + XA.OUT_GAP) + XA.OUT_W / 2, y: XA.OUT_TOP + XA.OUT_H / 2 + 3.5,
+        'text-anchor': 'middle', style: 'font-size:10px;font-weight:400;fill:var(--fig-ink);stroke:var(--fig-bg);stroke-width:2.5px;paint-order:stroke' }, '');
+      gOut.appendChild(t); return t;
     });
     /* state: stored angle (degrees) and length; a preset name while one is active */
     var ang = XA.PRESET.chat[0], len = XA.PRESET.chat[1], active = 'chat';
@@ -159,7 +167,7 @@
         barFill[k].setAttribute('y', f1(XA.BAR_TOP + XA.BAR_H - h)); barFill[k].setAttribute('height', f1(h));
         barPct[k].textContent = p[k] + '%';
       });
-      o.forEach(function (x, c) { outCells[c].style.fillOpacity = x.toFixed(3); });
+      o.forEach(function (x, c) { outCells[c].style.fillOpacity = x.toFixed(3); outNums[c].textContent = x.toFixed(2); });
       XA.EN.forEach(function (word, k) {
         var on = T.indexOf(k) >= 0, bb = null;
         if (on) {
@@ -177,10 +185,11 @@
         b.classList.toggle('active', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
       });
       if (centre) out.innerHTML = 'at the centre every word gets an equal share, 20 percent each';
-      else if (T.length === 1) out.innerHTML = (active ? active : 'this query') + ' puts most on ' + strongWord(T[0]) + ', ' + p[T[0]] + ' percent';
+      else if (T.length === 1) out.innerHTML = (active ? 'the ' + active + ' preset' : 'this query') + ' puts most on ' + strongWord(T[0]) + ', ' + p[T[0]] + ' percent';
       else out.innerHTML = joinWords(T.map(strongWord)) + ' share most, ' + p[T[0]] + ' percent each';
-      handle.setAttribute('aria-valuenow', String(Math.max.apply(null, p)));
-      handle.setAttribute('aria-valuetext', readout(active, q));
+      handle.setAttribute('aria-valuenow', String(Math.round(ang)));
+      handle.setAttribute('aria-valuetext', (centre ? 'at the centre every word gets an equal share, 20 percent each' : readout(active, q)) +
+        ', angle ' + Math.round(ang) + ' degrees, length ' + len.toFixed(2));
     }
     var raf = 0;
     function schedule() { if (!raf) raf = requestAnimationFrame(function () { raf = 0; draw(); }); }

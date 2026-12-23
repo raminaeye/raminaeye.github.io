@@ -136,7 +136,7 @@
     /* state: stored angle (degrees) and length; a preset name while one is active */
     var ang = XA.PRESET.chat[0], len = XA.PRESET.chat[1], active = 'chat';
     function stateQ() { return len > 0 ? qpol(ang, len) : [0, 0]; }
-    function strongWord(k) { return '<strong style="color:var(--fig-amber)">' + XA.EN[k] + '</strong>'; }
+    function strongWord(k) { return '<span style="color:var(--fig-amber)">' + XA.EN[k] + '</span>'; }
     function draw() {
       var q = stateQ(), w = weights(q), o = output(w), centre = len === 0;
       var p = pcts(w), T = centre ? [] : topSet(p);
@@ -177,7 +177,7 @@
         b.classList.toggle('active', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
       });
       if (centre) out.innerHTML = 'at the centre every word gets an equal share';
-      else if (T.length === 1) out.innerHTML = (active ? '<strong>' + active + '</strong>' : 'this query') + ' puts most on ' + strongWord(T[0]);
+      else if (T.length === 1) out.innerHTML = (active ? active : 'this query') + ' puts most on ' + strongWord(T[0]);
       else out.innerHTML = joinWords(T.map(strongWord)) + ' share most';
       handle.setAttribute('aria-valuenow', String(Math.max.apply(null, p)));
       handle.setAttribute('aria-valuetext', readout(active, q));

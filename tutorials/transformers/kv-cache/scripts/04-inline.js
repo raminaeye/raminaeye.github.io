@@ -39,8 +39,8 @@
     if (!on) {
       el('text', { x: fx + fw / 2, y: fy + 50, 'text-anchor': 'middle', style: 'font-size:14px;fill:var(--fig-muted)' }, 'rebuilt, then freed');
     }
-    read.innerHTML = on ? '<strong>Cache on: one new row of work; memory held grows by one block.</strong> Earlier rows are reused, and the stack stays in memory between steps: that is the price of the saved work.'
-                        : '<strong>Cache off: the whole table is recomputed; nothing is held.</strong> Every row lights again, and the keys and values are rebuilt, used once and freed.';
+    read.textContent = (on ? 'Cache on at ' + n + ' tokens: one new row of work; memory held grows by one block. Earlier rows are reused, and the stack stays in memory between steps: that is the price of the saved work.'
+                        : 'Cache off at ' + n + ' tokens: the whole table is recomputed; nothing is held. Every row lights again, and the keys and values are rebuilt, used once and freed.');
   }
   function stop() { if (timer) clearTimeout(timer); timer = null; play.textContent = 'Play'; }
   function tick() {
@@ -57,7 +57,7 @@
   T.addEventListener('input', function () { stop(); draw(true); });
   for (var j = 0; j < mBtns.length; j++) mBtns[j].addEventListener('click', function () {
     on = this.getAttribute('data-m') === '1';
-    for (var k = 0; k < mBtns.length; k++) mBtns[k].classList.toggle('active', mBtns[k] === this);
+    for (var k = 0; k < mBtns.length; k++) { mBtns[k].classList.toggle('active', mBtns[k] === this); mBtns[k].setAttribute('aria-pressed', mBtns[k] === this ? 'true' : 'false'); }
     draw(true);
   });
   /* walkthrough stages: cache off, cache on, longer reply held */
@@ -65,7 +65,7 @@
     var stages = [[false, 8], [true, 8], [true, 14]];
     var s = stages[Math.max(0, Math.min(stages.length - 1, ordinal | 0))];
     stop(); on = s[0]; T.value = s[1];
-    for (var k = 0; k < mBtns.length; k++) mBtns[k].classList.toggle('active', (mBtns[k].getAttribute('data-m') === '1') === on);
+    for (var k = 0; k < mBtns.length; k++) { var mOn = (mBtns[k].getAttribute('data-m') === '1') === on; mBtns[k].classList.toggle('active', mOn); mBtns[k].setAttribute('aria-pressed', mOn ? 'true' : 'false'); }
     draw(false);
   };
   draw(false);

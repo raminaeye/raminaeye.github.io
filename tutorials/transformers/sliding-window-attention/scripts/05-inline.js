@@ -27,11 +27,12 @@
     var one = Math.max(0, newest - (w - 1));
     el('path', { d: 'M' + (x0 + one * tw) + ' ' + (yi + 22) + ' l0 6 L' + (x0 + 340) + ' ' + (yi + 28), style: 'fill:none;stroke:var(--fig-muted);stroke-width:1.2px;stroke-dasharray:3 2' });
     el('text', { x: x0, y: yi + 32, style: 'font-size:14px;fill:var(--fig-muted)' }, 'dashed: one window');
+    var span = Math.min(N, 1 + k * (w - 1));
     var msg;
-    if (reachedStart) msg = '<strong>Reaches the start of the text.</strong> The stacked windows cover every input token.';
-    else if (k === 1) msg = '<strong>One layer reaches one window back.</strong> Add layers to step further.';
-    else msg = '<strong>Reaches several windows back.</strong> Each layer\'s window starts where the one above it ended.';
-    read.innerHTML = msg;
+    if (reachedStart) msg = 'Window ' + w + ', layers ' + k + ', span ' + span + ' tokens: reaches the start of the text. The stacked windows cover every input token shown.';
+    else if (k === 1) msg = 'Window ' + w + ', layers ' + k + ', span ' + span + ' tokens: one layer reaches one window back. Add layers to step further.';
+    else msg = 'Window ' + w + ', layers ' + k + ', span ' + span + ' tokens: reaches several windows back. Each layer\'s window starts where the one above it ended.';
+    read.textContent = msg;
   }
   Ws.addEventListener('input', draw); Ks.addEventListener('input', draw);
   /* walkthrough stages: one narrow window, wider window, more layers, default reach */

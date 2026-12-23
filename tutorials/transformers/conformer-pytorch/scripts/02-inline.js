@@ -57,7 +57,7 @@
         var endNote = (C < NFR && lastStart + C - 1 + L > NFR - 1) ? ', except near the clip\'s end, where the look-ahead frames past the clip do not exist, so the last tokens wait less.' : '';
         var full = C - 1 + L, msg;
         if (full === 0) {
-          msg = 'Chunk 1, look-ahead 0: the true causal triangle. Each token leaves the moment its frame arrives, <strong>0 ms</strong> wait.';
+          msg = 'Chunk 1, look-ahead 0: the true causal triangle. Each token leaves the moment its frame arrives, with 0 ms mask wait.';
         } else if (C === NFR) {
           msg = 'Chunk 12 is the whole clip: every token waits for the last frame, so the first frame waits longest and the last waits nothing. Look-ahead has nothing left to wait for.';
         } else if (C === 1) {
@@ -66,10 +66,11 @@
           msg = 'In a full chunk the first frame waits longest, for the rest of its chunk plus the look-ahead, and the last frame waits only for the look-ahead.';
         }
         if (endNote) msg = msg.replace(/\.$/, '') + endNote;
-        statsEl.innerHTML = msg;
         lEl.disabled = (C === NFR);
         var heard = t < 0 ? 0 : Math.min(NFR, t + 1);
         var em = emittedCount();
+        var firstWait = Math.max(0, C - 1 + L) * 40, lastWait = L * 40;
+        statsEl.textContent = 'Chunk ' + C + ', look-ahead ' + L + ': first frame waits ' + firstWait + ' ms, last frame waits ' + lastWait + ' ms in a full chunk. Heard ' + heard + ' of 12 frames, emitted ' + em + ' of 12. ' + msg;
         audioBar.style.width = (100 * heard / NFR).toFixed(1) + '%';
         emitBar.style.width = (100 * em / NFR).toFixed(1) + '%';
         emitVal.textContent = em + ' / 12';
@@ -106,7 +107,7 @@
       document.getElementById('streamReset').addEventListener('click', function () {
         stopPlay(600);
         C = 4; L = 2; t = 6;
-        cbtns.forEach(function (x) { x.classList.toggle('active', x.getAttribute('data-c') === '4'); });
+        cbtns.forEach(function (x) { var on = x.getAttribute('data-c') === '4'; x.classList.toggle('active', on); x.setAttribute('aria-pressed', on ? 'true' : 'false'); });
         lEl.value = '2';
         render();
       });
@@ -115,8 +116,8 @@
       cbtns.forEach(function (b) {
         b.addEventListener('click', function () {
           stopPlay(600);
-          cbtns.forEach(function (x) { x.classList.remove('active'); });
-          b.classList.add('active');
+          cbtns.forEach(function (x) { x.classList.remove('active'); x.setAttribute('aria-pressed', 'false'); });
+          b.classList.add('active'); b.setAttribute('aria-pressed', 'true');
           C = parseInt(b.getAttribute('data-c'), 10);
           t = -1; render();
         });
@@ -126,7 +127,7 @@
         var stages = [[2, 2, 6], [12, 2, 6], [4, 4, 6], [4, 2, 6]];
         var s = stages[Math.max(0, Math.min(stages.length - 1, ordinal | 0))];
         stopPlay(600); C = s[0]; L = s[1]; t = s[2];
-        cbtns.forEach(function (x) { x.classList.toggle('active', x.getAttribute('data-c') === String(C)); });
+        cbtns.forEach(function (x) { var on = x.getAttribute('data-c') === String(C); x.classList.toggle('active', on); x.setAttribute('aria-pressed', on ? 'true' : 'false'); });
         lEl.value = String(L); render();
       };
       render();

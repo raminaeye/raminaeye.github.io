@@ -111,3 +111,5 @@ Collect only. NotebookLM generation beyond the authorized first eight clear item
 ## UNTESTED, plainly
 
 Site reload after main pushes, marker movement during playback, synthesis and audibility of every audio piece, sidecar placement, dropdown taps beyond exercised tool states, KaTeX typesetting in local file renders, conformer canvas theme redraw, and true phone layout on the site copy. No page is done and no page is fully checked. Done still means fixed totally with walkthrough placed and backup done. Fully checked still means a fresh review round on pushed bytes finds zero issues.
+
+Resume k-means feedback 2026-12-23. Circles are not forming a cluster, it is a line. Clusters must be nice round clusters with points farther apart inside each cluster so label text is readable. Skill needs per-cluster settled spread in both axes, minimum point spacing tied to label size, verified rendered at 390 and 1280. A line formation or unreadable packed labels fail the gate.

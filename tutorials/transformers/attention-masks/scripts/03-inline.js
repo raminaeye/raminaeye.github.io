@@ -55,7 +55,7 @@
     function render(k) {
       out.innerHTML = '<span class="wt-mk">' + (k + 1) + '</span> ' + titles[k] + ': ' + outcomes[k];
       if (window.siteMath) siteMath.typeset(out);
-      dots.forEach(function (d, i) { d.classList.toggle('active', i === k); });
+      dots.forEach(function (d, i) { d.classList.toggle('active', i === k); if (i === k) { d.setAttribute('aria-current', 'step'); } else { d.removeAttribute('aria-current'); } });
       prev.disabled = (k === 0);
       next.disabled = (k === dots.length - 1);
       var keyed = svg.querySelectorAll('[data-eqk]');

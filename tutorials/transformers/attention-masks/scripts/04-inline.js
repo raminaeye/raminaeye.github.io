@@ -27,6 +27,7 @@
       }
       for (var k = 0; k < btns.length; k++) {
         btns[k].classList.toggle('active', btns[k].getAttribute('data-mode') === mode);
+        btns[k].setAttribute('aria-pressed', btns[k].getAttribute('data-mode') === mode ? 'true' : 'false');
       }
       var padNames = [];
       for (var c = 5 - P; c < 5; c++) { padNames.push(ORD[c]); }

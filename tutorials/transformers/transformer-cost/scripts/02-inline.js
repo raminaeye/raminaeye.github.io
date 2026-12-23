@@ -38,26 +38,26 @@
     line(function (nv) { return 16 * nv * d * d; }, 'var(--fig-muted)');
     el('line', { x1: px(n), y1: iy, x2: px(n), y2: iy + ih, style: 'stroke:var(--fig-blue);stroke-width:1.5px' });
     /* inset legend: names the two curves and the vertical marker */
-    el('rect', { x: ix + 2, y: iy + 2, width: 78, height: 38, style: 'fill:var(--fig-panel);stroke:none' });
-    el('line', { x1: ix + 6, y1: iy + 10, x2: ix + 18, y2: iy + 10, style: 'stroke:var(--fig-amber);stroke-width:2px' });
-    el('text', { x: ix + 22, y: iy + 14, style: 'font-size:10px;fill:var(--fig-amber)' }, 'attention');
-    el('line', { x1: ix + 6, y1: iy + 20, x2: ix + 18, y2: iy + 20, style: 'stroke:var(--fig-muted);stroke-width:2px' });
-    el('text', { x: ix + 22, y: iy + 24, style: 'font-size:10px;fill:var(--fig-muted)' }, 'FFN');
-    el('line', { x1: ix + 12, y1: iy + 28, x2: ix + 12, y2: iy + 36, style: 'stroke:var(--fig-blue);stroke-width:1.5px' });
-    el('text', { x: ix + 22, y: iy + 34, style: 'font-size:10px;fill:var(--fig-blue)' }, 'this length');
+    el('rect', { x: ix + 2, y: iy + 2, width: 88, height: 44, style: 'fill:var(--fig-panel);stroke:none' });
+    el('line', { x1: ix + 6, y1: iy + 11, x2: ix + 18, y2: iy + 11, style: 'stroke:var(--fig-amber);stroke-width:2px' });
+    el('text', { x: ix + 22, y: iy + 15, style: 'font-size:11px;fill:var(--fig-amber)' }, 'attention');
+    el('line', { x1: ix + 6, y1: iy + 23, x2: ix + 18, y2: iy + 23, style: 'stroke:var(--fig-muted);stroke-width:2px' });
+    el('text', { x: ix + 22, y: iy + 27, style: 'font-size:11px;fill:var(--fig-muted)' }, 'FFN');
+    el('line', { x1: ix + 12, y1: iy + 33, x2: ix + 12, y2: iy + 41, style: 'stroke:var(--fig-blue);stroke-width:1.5px' });
+    el('text', { x: ix + 22, y: iy + 39, style: 'font-size:11px;fill:var(--fig-blue)' }, 'this length');
     el('text', { x: ix + iw / 2, y: iy + ih + 14, 'text-anchor': 'middle', style: 'font-size:14px;fill:var(--fig-muted)' }, 'length, log scale');
     el('text', { x: ix - 4, y: iy + 10, 'text-anchor': 'end', style: 'font-size:14px;fill:var(--fig-muted)' }, 'FLOPs,');
     el('text', { x: ix - 4, y: iy + 48, 'text-anchor': 'end', style: 'font-size:14px;fill:var(--fig-muted)' }, 'log scale');
     var r = n / (4 * d), msg;
-    if (r < 0.93) msg = '<strong>The FFN costs more.</strong> The square is still smaller than the strip, so this length is FFN-bound.';
-    else if (r <= 1.07) msg = '<strong>The two are equal.</strong> The square has reached the dashed outline: the two costs match here.';
-    else msg = '<strong>Attention costs more.</strong> The square has passed the dashed outline and grows faster than the strip with every extra token.';
-    read.innerHTML = msg;
+    if (r < 0.93) msg = 'The FFN costs more. The square is still smaller than the strip, so this length is FFN-bound.';
+    else if (r <= 1.07) msg = 'The two are equal. The square has reached the dashed outline: the two costs match here.';
+    else msg = 'Attention costs more. The square has passed the dashed outline and grows faster than the strip with every extra token.';
+    read.textContent = msg + ' Current length ' + Math.round(n) + ', current width ' + d + '.';
   }
   slider.addEventListener('input', draw);
   for (var i = 0; i < dBtns.length; i++) dBtns[i].addEventListener('click', function () {
     dIdx = +this.getAttribute('data-d');
-    for (var j = 0; j < dBtns.length; j++) dBtns[j].classList.toggle('active', dBtns[j] === this);
+    for (var j = 0; j < dBtns.length; j++) { dBtns[j].classList.toggle('active', dBtns[j] === this); dBtns[j].setAttribute('aria-pressed', dBtns[j] === this ? 'true' : 'false'); }
     draw();
   });
   draw();

@@ -2,10 +2,10 @@
 (function () {
   var NS = 'http://www.w3.org/2000/svg';
   function el(n, a, p) { var e = document.createElementNS(NS, n); for (var k in a) e.setAttribute(k, String(a[k])); if (p) p.appendChild(e); return e; }
-  var GC = ['#1f618d', '#b35806', '#117a65', '#7d3c98'];
+  var GC = ['var(--fig-blue)', 'var(--fig-amber)', 'var(--fig-teal)', 'var(--fig-violet)'];
   function col(v) { v = Math.max(-2.2, Math.min(2.2, v)) / 2.2; var a = Math.abs(v);
-    var c = v >= 0 ? [230, 126, 34] : [41, 128, 185];
-    return 'rgb(' + [0, 1, 2].map(function (i) { return Math.round(255 + (c[i] - 255) * a); }).join(',') + ')'; }
+    var c = v >= 0 ? 'var(--fig-amber)' : 'var(--fig-blue)';
+    return 'color-mix(in srgb, ' + c + ' ' + Math.round(a * 90) + '%, var(--fig-panel))'; }
   /* one image: 16 channels, each a 3x3 pattern with its own offset and scale (illustrative) */
   var P = [[1, 0, -1, 1, 0, -1, 1, 0, -1], [1, 1, 1, 0, 0, 0, -1, -1, -1], [0, 1, 0, 1, -2, 1, 0, 1, 0], [1, -1, 1, -1, 1, -1, 1, -1, 1]];
   var OFF = [1.6, 1.2, 0.9, 1.4, -1.3, -0.9, -1.6, -1.1, 0.4, 0.2, 0.6, 0.1, -0.3, 1.8, -1.8, 0.0];
@@ -24,14 +24,16 @@
   /* Figure 2: family rows */
   (function () { var g = document.getElementById('gnFamRows'); if (!g) return;
     var rows = [['G = 1: LayerNorm', 1], ['GroupNorm', 4], ['G = C: InstanceNorm', 8]];
-    rows.forEach(function (r, k) { var y = 30 + k * 62, t = el('text', { x: 8, y: y - 8, style: 'font-weight:700' }, g); t.textContent = r[0];
-      for (var c = 0; c < 8; c++) { el('rect', { x: 14 + c * 47, y: y, width: 36, height: 24, rx: 3, style: 'fill:#eef1f4;stroke:#7f8c8d;stroke-width:1px' }, g); }
-      var per = 8 / r[1]; for (var q = 0; q < r[1]; q++) el('rect', { x: 10 + q * per * 47, y: y - 4, width: per * 47 - 3, height: 32, rx: 6, 'class': 'gn-br', style: 'stroke:' + GC[q % 4] }, g); });
+    var rowIds = ['gn-fam-ln', 'gn-fam-gn', 'gn-fam-in'];
+    rows.forEach(function (r, k) { var y = 56 + k * 96, rg = el('g', { id: rowIds[k] }, g);
+      var t = el('text', { x: 32, y: y - 14, style: 'fill:var(--fig-ink);font-size:13.5px;font-weight:400' }, rg); t.textContent = r[0];
+      for (var c = 0; c < 8; c++) { el('rect', { x: 32 + c * 72, y: y, width: 56, height: 36, rx: 5, style: 'fill:var(--fig-panel);stroke:var(--fig-border);stroke-width:1px' }, rg); }
+      var per = 8 / r[1]; for (var q = 0; q < r[1]; q++) el('rect', { x: 28 + q * per * 72, y: y - 6, width: per * 72 - 8, height: 48, rx: 8, 'class': 'gn-br', style: 'stroke:' + GC[q % 4] }, rg); });
   })();
   /* Walkthrough */
   (function () { var g = document.getElementById('gnWalkSheets'); if (!g) return;
     var x8 = X.slice(0, 4).concat(X.slice(4, 8)), cells = [];
-    for (var c = 0; c < 8; c++) cells.push(sheet(g, 14 + c * 47 + (c >= 4 ? 4 : 0), 50, 13));
+    for (var c = 0; c < 8; c++) cells.push(sheet(g, 28 + c * 72 + (c >= 4 ? 16 : 0), 84, 20));
     var raw = x8, nrm = norm(x8, 2);
     function show(v) { cells.forEach(function (cs, c) { paint(cs, v[c]); }); }
     show(raw);
@@ -46,10 +48,10 @@
   (function () { var fig = document.getElementById('gnGroupFig'); if (!fig) return;
     var Gs = [1, 2, 4, 8, 16], gS = fig.querySelector('.gt-sheets'), gB = fig.querySelector('.gt-br'), gO = fig.querySelector('.gt-other');
     var sl = fig.querySelector('#gnG'), bt = fig.querySelector('.gn-norm'), rd = fig.querySelector('.gt-read'), gv = fig.querySelector('.gn-gv');
-    var S = 18, W = 3 * S, GAP = 16, X0 = 12, Y0 = 16, cells = [], brs = [];
+    var S = 26, W = 3 * S, GAP = 20, X0 = 28, Y0 = 28, cells = [], brs = [];
     for (var c = 0; c < 16; c++) cells.push(sheet(gS, X0 + (c % 4) * (W + GAP), Y0 + Math.floor(c / 4) * (W + GAP + 6), S));
     for (var k = 0; k < 16; k++) brs.push(el('rect', { rx: 6, 'class': 'gn-br' }, gB));
-    for (c = 0; c < 16; c++) { var r = el('rect', { x: 312 + (c % 4) * 17, y: 60 + Math.floor(c / 4) * 17, width: 14, height: 14, style: 'fill:' + col(OFF[(c * 7) % 16] * 0.8) + ';stroke:#95a5a6;stroke-width:1px' }, gO); }
+    for (c = 0; c < 16; c++) { var r = el('rect', { x: 472 + (c % 4) * 26, y: 84 + Math.floor(c / 4) * 26, width: 22, height: 22, style: 'fill:' + col(OFF[(c * 7) % 16] * 0.8) + ';stroke:var(--fig-border);stroke-width:1px' }, gO); }
     gO.setAttribute('class', 'gn-off');
     var normed = true;
     function boxOf(c0, c1) { var r0 = Math.floor(c0 / 4), r1 = Math.floor(c1 / 4), x0 = (r0 === r1) ? c0 % 4 : 0, x1 = (r0 === r1) ? c1 % 4 : 3;
@@ -72,10 +74,10 @@
     var dim = [0.2, 0.3, 0.25, 0.35, 0.3, 0.2, 0.25, 0.3, 0.35].map(function (v) { return v - 1.0; });
     var hi = [2.0, -1.8, 1.6, -1.5, 1.9, -1.7, 1.4, -2.0, 1.8];
     function inorm(v) { var mu = v.reduce(function (a, b) { return a + b; }, 0) / 9, sd = Math.sqrt(v.reduce(function (a, b) { return a + (b - mu) * (b - mu); }, 0) / 9 + 1e-5); return v.map(function (x) { return (x - mu) / sd; }); }
-    [['before', [dim, hi], 20], ['after InstanceNorm', [inorm(dim), inorm(hi)], 220]].forEach(function (p) {
-      var t = el('text', { x: p[2] + 80, y: 20, 'text-anchor': 'middle', style: 'font-weight:700' }, g); t.textContent = p[0];
-      p[1].forEach(function (v, j) { var cs = sheet(g, p[2] + j * 90, 40, 24); paint(cs, v); var l = el('text', { x: p[2] + j * 90 + 36, y: 135, 'text-anchor': 'middle', 'class': 'mtd-sub' }, g); l.textContent = j ? 'channel 2' : 'channel 1'; });
+    [['before', [dim, hi], 32, 'gn-style-before'], ['after InstanceNorm', [inorm(dim), inorm(hi)], 352, 'gn-style-after']].forEach(function (p) {
+      var pg = el('g', { id: p[3] }, g);
+      var t = el('text', { x: p[2] + 126, y: 40, 'text-anchor': 'middle', style: 'fill:var(--fig-ink);font-size:13.5px;font-weight:400' }, pg); t.textContent = p[0];
+      p[1].forEach(function (v, j) { var cs = sheet(pg, p[2] + j * 144, 64, 36); paint(cs, v); var l = el('text', { x: p[2] + j * 144 + 54, y: 202, 'text-anchor': 'middle', 'class': 'mtd-sub', style: 'font-size:13.5px;font-weight:400' }, pg); l.textContent = j ? 'channel 2' : 'channel 1'; });
     });
-    var a = el('text', { x: 200, y: 92, 'text-anchor': 'middle', style: 'font-size:22px' }, g); a.textContent = '\u2192';
   })();
 })();

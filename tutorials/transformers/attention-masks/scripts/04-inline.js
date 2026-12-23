@@ -34,7 +34,7 @@
       for (var c = 5 - P; c < 5; c++) { padNames.push(ORD[c]); }
       function padNote(n) {
         return (n.length === 1 ? 'The ' + n[0] + ' key is padding' : 'The ' + ordJoin(n) + ' keys are padding') +
-          ' added so every sequence in the batch has the same length, ignored by every query.';
+          ' added so every sequence in the batch has the same length, ignored by every query. Padding query outputs still need leaving out of the loss and any pooling.';
       }
       var notes = {
         none: P === 0 ? 'With no mask, every query sees every key, the whole sentence at once.' : 'With no mask, every query sees every key, including the ' + P + ' padding ' + (P === 1 ? 'key' : 'keys') + ' at the end.',
@@ -66,7 +66,7 @@
         } else {
           var names = [];
           for (i = 5 - P; i < 5; i++) names.push(ORD[i]);
-          samples.push((names.length === 1 ? 'The ' + names[0] + ' key is padding' : 'The ' + ordJoin(names) + ' keys are padding') + ' added so every sequence in the batch has the same length, ignored by every query.');
+          samples.push((names.length === 1 ? 'The ' + names[0] + ' key is padding' : 'The ' + ordJoin(names) + ' keys are padding') + ' added so every sequence in the batch has the same length, ignored by every query. Padding query outputs still need leaving out of the loss and any pooling.');
         }
       }
       for (i = 0; i < samples.length; i++) {

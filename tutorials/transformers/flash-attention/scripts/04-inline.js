@@ -26,7 +26,7 @@
     el('text', { x: 10, y: 36, style: 'font-size:14px;font-weight:400;fill:var(--fig-ink)' }, 'HBM');
     for (var r = 0; r < 4; r++) for (var c = 0; c < N; c++) el('rect', { x: x0 + c * cw, y: 42 + r * 9, width: cw - 1, height: 8, style: 'fill:var(--fig-amber-fill)' });
     el('rect', { x: x0 - 1, y: 41, width: seen * cw + 1, height: 37, style: 'fill:none;stroke:var(--fig-blue);stroke-width:1.8px' });
-    el('text', { x: 10, y: 98, style: 'font-size:14px;fill:var(--fig-ink)' }, 'trips to HBM:');
+    el('text', { x: 10, y: 98, style: 'font-size:14px;fill:var(--fig-ink)' }, 'table trips:');
     for (var k = 0; k < 24; k++) el('rect', { x: 96 + k * 10, y: 89, width: 6, height: 13, rx: 1, style: 'fill:var(--fig-muted)' });
     /* lane 2: tiled */
     var y2 = 124;
@@ -57,7 +57,7 @@
     /* pulse arrow from the HBM tile to SRAM */
     var ax = x0 + ((j - 1) * B + B / 2) * cw;
     var ar = el('path', { d: 'M' + ax + ' ' + (y2 + 44) + ' L' + Math.min(ax, 10 + tw / 2 + 4) + ' ' + (sy + 20), style: 'stroke:var(--fig-teal);stroke-width:3px;fill:none', class: animate ? 'tc-flash' : '' });
-    el('text', { x: sw + 8, y: sy + 52, style: 'font-size:14px;fill:var(--fig-ink)' }, 'trips to HBM:');
+    el('text', { x: sw + 8, y: sy + 52, style: 'font-size:14px;fill:var(--fig-ink)' }, 'tile loads:');
     for (var k2 = 0; k2 < j; k2++) el('rect', { x: sw + 8 + k2 * 10, y: sy + 58, width: 6, height: 13, rx: 1, style: 'fill:var(--fig-teal)' });
     /* curve panel with gauge */
     var py0 = 312, ph = 112, px0 = x0, pw = N * cw;

@@ -16,7 +16,7 @@
         { title: 'Half feed-forward boosts it', text: 'The frame gets richer on its own. Nothing mixes across time yet.', barH: 56, barO: 0.6, arcs: false, bracket: false },
         { title: 'Attention borrows from far away', text: 'The frame now carries context from across the utterance.', barH: 56, barO: 0.6, arcs: true, bracket: false },
         { title: 'Convolution sharpens the edge', text: 'Local edges get crisper. Only the close neighbors on each side are involved.', barH: 56, barO: 0.6, arcs: false, bracket: true },
-        { title: 'Second half feed-forward boosts again', text: 'Two halves add up to one full feed-forward worth of capacity.', barH: 76, barO: 0.85, arcs: false, bracket: false },
+        { title: 'Second half feed-forward boosts again', text: 'The second half-step contribution joins the first; each feed-forward keeps its own weights.', barH: 76, barO: 0.85, arcs: false, bracket: false },
         { title: 'Layer norm steadies it', text: 'Same shape out as in. The frame is ready for the next block.', barH: 48, barO: 0.5, arcs: false, bracket: false }
       ];
       var step = 0, playing = false, timers = [];
@@ -39,7 +39,7 @@
         stripEl.innerHTML = html;
         cells = stripEl.children;
         for (var i = 0; i < STEPS.length; i++) {
-          dh += '<button type="button" class="step-dot" data-n="' + i + '" aria-label="Step ' + (i + 1) + '">' + (i + 1) + '</button>';
+          dh += '<button type="button" class="step-dot" data-n="' + i + '" aria-label="Step ' + (i + 1) + ', ' + STEPS[i].title + '">' + (i + 1) + '</button>';
         }
         dotsEl.innerHTML = dh;
         var dd = dotsEl.children;

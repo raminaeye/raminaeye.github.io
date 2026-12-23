@@ -77,14 +77,14 @@
           if (revealed) {
             var v = SCORES[q][TOK.indexOf(k)];
             var a = 0.06 + 0.9 * (v - min) / span;
-            h += '<td' + (q === "sat" ? ' class="al-seq" style="animation-delay:' + (ki * 900) + 'ms;' : ' style="') + 'background: rgba(44,62,80,' + a.toFixed(2) + ')"></td>';
+            h += '<td' + (q === "sat" ? ' class="al-seq" style="animation-delay:' + (ki * 900) + 'ms;' : ' style="') + 'background: rgba(44,62,80,' + a.toFixed(2) + ');color:var(--fig-panel)">' + v.toFixed(1) + '</td>';
           } else {
             h += '<td style="background: var(--fig-panel)"></td>';
           }
         });
         h += '</tr>';
       });
-      h += '</table><p class="al-note">Rows are queries, columns are keys. Darker cells are stronger matches.</p>';
+      h += '</table><p class="al-note">Rows are queries, columns are keys. Each cell shows its score; darker cells are stronger matches.</p>';
       return h;
     }
 
@@ -95,7 +95,7 @@
         h += '<tr class="' + (q === "sat" ? "follow" : "") + '"><th class="rowhead al-qh">"' + q + '"</th>';
         TOK.forEach(function(k) {
           var v = revealed ? WEIGHTS[q][TOK.indexOf(k)] : 0;
-          h += '<td><span class="al-wtrack"><span class="al-wfill" style="width:' + Math.round(v * 100) + '%"></span></span></td>';
+          h += '<td><span class="al-wtrack"><span class="al-wfill" style="width:' + Math.round(v * 100) + '%"></span></span>' + (revealed ? Math.round(v * 100) + '%' : '') + '</td>';
         });
         h += '</tr>';
       });

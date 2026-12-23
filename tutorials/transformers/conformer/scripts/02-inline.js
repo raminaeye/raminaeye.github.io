@@ -28,6 +28,8 @@
         el.innerHTML = html;
       }
       function render() {
+        inEl.setAttribute('role','img'); inEl.setAttribute('aria-label','Input frames: silence, k, ae, t, silence');
+        outEl.setAttribute('role','img'); outEl.setAttribute('aria-label','Output frames after folding by stride ' + stride);
         buildStrip(inEl, NFR,
           function (t) { return segOf(t)[3]; },
           function (t) { return 'input frame ' + t + ' (' + segOf(t)[2] + ')'; });

@@ -757,6 +757,12 @@
     'html[data-theme="dark"] .canvas-wrap:has(svg[data-theme-svg="adaptive"]){background:transparent!important;border:0!important;padding:0!important;box-shadow:none!important}' +
     'html[data-theme="dark"] figure svg[data-theme-svg="adaptive"],html[data-theme="dark"] .diagram svg[data-theme-svg="adaptive"],html[data-theme="dark"] .demo svg[data-theme-svg="adaptive"]{background:var(--fig-bg)!important;border-radius:14px!important;border:1px solid var(--fig-border)!important;padding:6px;box-shadow:0 12px 32px -14px rgba(0,0,0,.65)}' +
     'html[data-theme="dark"] .canvas-wrap canvas{padding:0!important;border:0!important;box-shadow:none!important}' +
+    /* Dark readability floor: non-adaptive light-designed svg, canvas, and paper
+       diagram images invert in dark theme only, so no white panel survives and
+       dark labels turn light. Adaptive surfaces and light theme are untouched.
+       Each figure leaves this rule when its redo lands data-theme-svg adaptive.
+       Paper photo jpgs are excluded, paper diagram pngs invert. */
+    'html[data-theme="dark"] figure svg:not([data-theme-svg="adaptive"]),html[data-theme="dark"] .diagram svg:not([data-theme-svg="adaptive"]),html[data-theme="dark"] .demo svg:not([data-theme-svg="adaptive"]),html[data-theme="dark"] .demo canvas:not([data-theme-canvas="adaptive"]),html[data-theme="dark"] .diagram canvas:not([data-theme-canvas="adaptive"]),html[data-theme="dark"] figure img[src*="figures/papers/"][src$=".png"],html[data-theme="dark"] .demo img[src*="figures/papers/"][src$=".png"]{filter:invert(0.92) hue-rotate(180deg)}' +
     /* Dark-mode Walkthrough & Podcast Play Bar, Play Options, Chapters Sheet & Transcript Panel */
     'html[data-theme="dark"] .pc-row{color-scheme:dark!important;background:#141922!important;border-color:#334054!important;color:#E6ECF4!important;border-radius:14px!important;padding:10px 14px!important;gap:8px 10px!important}' +
     'html[data-theme="dark"] .pc-btn{background:#1E2633!important;border-color:#3A4960!important;color:#E6ECF4!important;border-radius:999px!important;padding:8px 16px!important;min-height:36px!important}' +

@@ -9,7 +9,8 @@ description: Plan, generate, review, and repair AI videos so characters, scale, 
 
 ## Stop Checks
 
-1. **Never generate a continuation clip from text alone:** Every stage must carry an image anchor (master keyframe, character sheet, or previous stage's actual final frame).
+1. **Never start generation without a real item-by-item plan (summary plans are banned):** Every multi-scene video plan must contain exact cast locks with scale budgets, set lock, beat sheet with exact timestamps, stage list with anchors, joint list, timed music map, second-by-second sound map with counts and distances, damage ledger, and exact text spec — refined through **`>= 5` iterative adversarial review rounds** (each round attacking the newly revised plan, never folded into a summary) plus a **coverage check** mapping every quoted ask and standing rule with zero unmapped gaps, approved by the user before generation starts.
+2. **Never generate a continuation clip from text alone:** Every stage must carry an image anchor (master keyframe, character sheet, or previous stage's actual final frame).
 2. **Never use violence/harm prompt vocabulary:** Frame action prompts strictly as stylized choreography and spectacle (`references/continuity-and-action.md`); never repeat a refused design during generator refusal waves.
 3. **Never bake audio into one track or judge quality by LUFS alone:** Keep music per world, SFX, story cues, and ambience as separate stems (`references/audio-and-stems.md`).
 4. **Never delete superseded cuts without explicit user approval:** List superseded files with sizes first and retain the previous final until the new cut is approved (`references/templates-and-ffmpeg.md`).

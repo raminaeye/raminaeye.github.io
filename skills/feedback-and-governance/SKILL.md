@@ -28,7 +28,7 @@ Close the daily loop between the Content & Audio agent, the Skills & Tooling age
 1. Route every feedback item explicitly as `work` or `collect only`; treat unrouted items and contradictions as `collect only` until the user rules (`references/feedback-loop.md`).
 2. Frame every single user-flagged bug as the whole defect class so one shared mechanism and detector fix every occurrence (`references/feedback-loop.md`).
 3. Read received feedback and cited skills first-hand in full; a summary or relay report is never a read (`references/feedback-loop.md`).
-4. Plan item-by-item with an explicit coverage check against every verbatim user ask and standing rule before editing (`references/feedback-loop.md`).
+4. **Real planning (summary plans are banned):** Produce an exact item-by-item plan (every item named, measured, ordered, and owned — never a summary paragraph), run `>= 5` iterative adversarial review rounds where each round attacks the newly revised plan, and pass an explicit coverage check mapping every quoted user ask and standing rule (`0` unmapped gaps) before building or generating (`references/feedback-loop.md`).
 5. Clear absorbed feedback items empty in the same pass as the verified `1280px` and `390px` fix, keeping blocked items with exact blockers named (`references/feedback-loop.md`).
 6. Only the Skills & Tooling agent edits `skills/`, deleting superseded text and syncing one secret-scanned canonical copy to GitHub `main` in the same pass (`references/feedback-loop.md`).
 7. Deliver learnings across sessions in one file-backed transfer packet, verified `1`-by-`1` per session with acknowledgement, a routing probe, and first rendered output (`references/feedback-loop.md`).

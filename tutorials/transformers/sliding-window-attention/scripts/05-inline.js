@@ -8,7 +8,7 @@
   function draw() {
     while (svg.firstChild) svg.removeChild(svg.firstChild);
     var w = +Ws.value, k = +Ks.value, rowH = 24, top = 30, newest = N - 1;
-    el('text', { x: 4, y: 16, style: 'font-size:14px;font-weight:400;fill:var(--fig-blue)' }, 'layers, top first');
+    el('text', { x: 4, y: 16, style: 'font-size:14px;font-weight:400;fill:var(--fig-blue)' }, 'last layer at top');
     var start = newest, reachedStart = false;
     for (var r = 0; r < k; r++) {
       var y = top + r * rowH;
@@ -34,7 +34,7 @@
     else if (k === 1) msg = 'Window ' + w + ', layers ' + k + ', exact span ' + span + ' tokens: one layer reaches one window back. Add layers to step further.';
     else msg = 'Window ' + w + ', layers ' + k + ', exact span ' + span + ' tokens: reaches several windows back. Each lower window ends where the one above it starts, sharing that endpoint token.';
     Ws.setAttribute('aria-valuetext', 'window ' + w + ' tokens'); Ks.setAttribute('aria-valuetext', k + ' layers');
-    svg.setAttribute('aria-label', 'Stacked layer rows, window ' + w + ', layers ' + k + ', exact span ' + span + ' tokens. Each layer steps back window minus one token, so neighbouring layer windows share the endpoint token, over an input strip showing how far back the top token reaches.');
+    svg.setAttribute('aria-label', 'Stacked layer rows, last layer at the top and earlier layers below stepping back, window ' + w + ', layers ' + k + ', exact span ' + span + ' tokens. Each layer steps back window minus one token, so neighbouring layer windows share the endpoint token, over an input strip showing how far back the top token reaches.');
     read.textContent = msg;
   }
   Ws.addEventListener('input', draw); Ks.addEventListener('input', draw);

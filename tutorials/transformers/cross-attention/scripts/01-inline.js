@@ -42,13 +42,13 @@
     }
     function topSet(p) {
       var m = Math.max.apply(null, p), t = [];
-      for (var i = 0; i < p.length; i++) if (p[i] === m) t.push(i);
+      for (var i = 0; i < p.length; i++) if (p[i] >= m - 1e-12) t.push(i);
       return t;
     }
     function joinWords(a) { return a.length === 1 ? a[0] : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; }
     function readout(name, q) {
       if (q[0] === 0 && q[1] === 0) return 'at the centre every word gets an equal share';
-      var p = pcts(weights(q)), T = topSet(p);
+      var w = weights(q), p = pcts(w), T = topSet(w);
       if (T.length === 1) return (name ? 'the ' + name + ' preset' : 'this query') + ' puts most on ' + XA.EN[T[0]] + ', ' + p[T[0]] + ' percent';
       return joinWords(T.map(function (k) { return XA.EN[k]; })) + ' share most, ' + p[T[0]] + ' percent each';
     }
@@ -147,7 +147,7 @@
     function strongWord(k) { return '<span style="color:var(--fig-amber)">' + XA.EN[k] + '</span>'; }
     function draw() {
       var q = stateQ(), w = weights(q), o = output(w), centre = len === 0;
-      var p = pcts(w), T = centre ? [] : topSet(p);
+      var p = pcts(w), T = centre ? [] : topSet(w);
       var L = S * len, ux = Math.cos(ang * RAD), uy = -Math.sin(ang * RAD);
       var hx = CX + S * q[0], hy = CY - S * q[1];
       handle.setAttribute('cx', f1(hx)); handle.setAttribute('cy', f1(hy));

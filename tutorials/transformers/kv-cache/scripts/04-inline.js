@@ -40,7 +40,7 @@
       el('text', { x: fx + fw / 2, y: fy + 50, 'text-anchor': 'middle', style: 'font-size:14px;fill:var(--fig-muted)' }, 'rebuilt, then freed');
     }
     T.setAttribute('aria-valuetext', n + ' total tokens');
-    read.textContent = (on && n === 1 ? 'Cache on at 1 total token: one score computed this step, and no earlier row exists to reuse yet. The stack stays in memory between steps: that is the price of the saved work.' : on ? 'Cache on at ' + n + ' total tokens: one new row of work, ' + n + ' scores computed this step; memory held grows by one block. Earlier rows are reused, and the stack stays in memory between steps: that is the price of the saved work.'
+    read.textContent = (!on && n === 1 ? 'Cache off at 1 total token: one score computed this step, the same work as cache on, since no earlier row exists yet. Nothing is held between steps.' : on && n === 1 ? 'Cache on at 1 total token: one score computed this step, and no earlier row exists to reuse yet. The stack stays in memory between steps: that is the price of the saved work.' : on ? 'Cache on at ' + n + ' total tokens: one new row of work, ' + n + ' scores computed this step; memory held grows by one block. Earlier rows are reused, and the stack stays in memory between steps: that is the price of the saved work.'
                         : 'Cache off at ' + n + ' total tokens: the whole table is recomputed, ' + (n * (n + 1) / 2) + ' scores computed this step; nothing is held between steps. Every row lights again, and the keys and values are rebuilt, held only for that step, and freed.');
   }
   function stop() { if (timer) clearTimeout(timer); timer = null; play.textContent = 'Play'; }

@@ -127,7 +127,7 @@
           style: 'fill:var(--fig-teal);fill-opacity:' + v + ';stroke:var(--fig-border);stroke-width:1px' }));
         gVals.appendChild(el('text', { x: x - 33.5 + c2 * (XA.VAL_W + 1) + XA.VAL_W / 2, y: XA.VAL_TOP + XA.VAL_H / 2 + 3.5,
           'text-anchor': 'middle', style: 'font-size:10px;font-weight:400;fill:var(--fig-ink);stroke:var(--fig-bg);stroke-width:1.2px;paint-order:stroke' },
-          v.toFixed(1).slice(1)));
+          v.toFixed(2).slice(1)));
       });
       return c;
     });

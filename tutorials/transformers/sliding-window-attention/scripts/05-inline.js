@@ -31,7 +31,7 @@
     var msg;
     if (reachedStart) msg = 'Window ' + w + ', layers ' + k + ', exact span ' + span + ' tokens: reaches past the start of the text shown, so the stacked windows cover every input token drawn.';
     else if (k === 1) msg = 'Window ' + w + ', layers ' + k + ', exact span ' + span + ' tokens: one layer reaches one window back. Add layers to step further.';
-    else msg = 'Window ' + w + ', layers ' + k + ', exact span ' + span + ' tokens: reaches several windows back. Each layer\'s window starts where the one above it ended.';
+    else msg = 'Window ' + w + ', layers ' + k + ', exact span ' + span + ' tokens: reaches several windows back. Each lower window ends where the one above it starts, sharing that endpoint token.';
     Ws.setAttribute('aria-valuetext', 'window ' + w + ' tokens'); Ks.setAttribute('aria-valuetext', k + ' layers');
     svg.setAttribute('aria-label', 'Stacked layer rows, window ' + w + ', layers ' + k + ', exact span ' + span + ' tokens. Each layer steps back window minus one token, so neighbouring layer windows share the endpoint token, over an input strip showing how far back the top token reaches.');
     read.textContent = msg;

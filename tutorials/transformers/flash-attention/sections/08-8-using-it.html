@@ -1,16 +1,17 @@
-<h2 id="in-practice"><span class="secnum">8</span> Using it</h2>
+<h2 id="in-practice"><span class="secnum">8</span> One PyTorch call routes to the flash backend</h2>
 <p>PyTorch's fused attention call routes to FlashAttention-2 when the inputs allow it.</p>
+<p>The listing uses bf16, a 16-bit floating-point format, on a CUDA GPU and forces the flash backend; is_causal blocks later tokens.</p>
 <pre class="cs" data-cs="5,6,7"><code class="language-python">import torch
 import torch.nn.functional as F
 from torch.nn.attention import sdpa_kernel, SDPBackend
-
+N_QKV, BATCH, HEADS, SEQ_LEN, HEAD_DIM = 3, 2, 4, 32, 64
 q, k, v = torch.randn(N_QKV, BATCH, HEADS, SEQ_LEN, HEAD_DIM, device="cuda", dtype=torch.bfloat16)
 with sdpa_kernel(SDPBackend.FLASH_ATTENTION):
     out = F.scaled_dot_product_attention(q, k, v, is_causal=True)</code></pre>
 <div class="code-drop"><button type="button" class="code-drop-head" aria-expanded="false">Code notes</button><div class="code-drop-body"><ol class="cs-notes">
-<li><span class="cs-n">1</span>Queries, keys and values in bf16 on the GPU; N_QKV is 3, one slot each for the queries, keys and values. The FlashAttention-2 CUDA kernels take fp16 and bf16, the two 16-bit number formats.</li>
-<li><span class="cs-n">2</span>Forces the flash backend. If it cannot run on these inputs, the call fails, and PyTorch warns why.</li>
-<li><span class="cs-n">3</span>One fused call computes the three lines of the first card without storing <var>\(S\)</var> or <var>\(P\)</var>. is_causal=True means each token attends only to itself and earlier tokens, never to later ones.</li>
+<li><span class="cs-n">1</span>Queries, keys and values in bf16 on the GPU; N_QKV is 3, one slot each for the queries, keys and values. The FlashAttention-2 CUDA kernels, CUDA being the GPU programming platform, take fp16 and bf16, the two 16-bit number formats.</li>
+<li><span class="cs-n">2</span>Forcing the flash backend makes a wrong setup fail loudly instead of silently falling back. If it cannot run on these inputs, the call fails, and PyTorch warns why.</li>
+<li><span class="cs-n">3</span>One fused call is the whole point, since it computes the three lines of the first card without storing <var>\(S\)</var> or <var>\(P\)</var>. is_causal=True means each token attends only to itself and earlier tokens, never to later ones.</li>
 </ol></div></div>
-<p>FlashAttention runs inside every attention call PyTorch routes to it, in training and in full-prompt passes, and for the backward pass it keeps one number per row, the <var class="term">logsumexp</var>, so that memory grows in a straight line with sequence length instead of with its square. PyTorch picks the backend itself among FlashAttention-2, memory-efficient attention, and a plain math path, and on NVIDIA GPUs the FlashAttention-2 kernels take the 16-bit formats fp16 and bf16. The block size is the kernel's own choice: bigger blocks run faster until they stop fitting on chip.</p>
+<p>FlashAttention runs inside every attention call PyTorch routes to it, in training and in inference passes over a whole prompt at once, and for the backward pass it keeps one number per row, the <var class="term">logsumexp</var>, so that memory grows in a straight line with sequence length instead of with its square. PyTorch picks the backend, the kernel implementation that runs the call, itself among FlashAttention-2, memory-efficient attention, and a plain math path, and on NVIDIA GPUs the FlashAttention-2 kernels take the 16-bit formats fp16 and bf16. The block size is the kernel's own choice: bigger blocks run faster on long sequences until they stop fitting on chip.</p>
 <hr/>

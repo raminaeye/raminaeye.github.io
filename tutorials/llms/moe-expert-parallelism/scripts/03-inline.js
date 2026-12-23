@@ -3,33 +3,45 @@ var EP = (function () {
   var NS = 'http://www.w3.org/2000/svg';
   function el(t, a, txt) { var e = document.createElementNS(NS, t); for (var k in a) e.setAttribute(k, a[k]); if (txt) e.textContent = txt; return e; }
   function clear(s) { while (s.firstChild) s.removeChild(s.firstChild); }
-  var COL = ['#117864', '#48c9b0', '#1f6aa5', '#85c1e9', '#a85a14', '#f0b27a', '#7d3c98', '#c39bd3'];
-  /* gpu g in 0..3: node = g >> 1; box geometry */
-  function gx(g) { return 14 + g * 84 + (g >> 1) * 8; }
-  function frame(svg, y0, h, opt) {
+  /* Dark-native adaptive: fig tokens only, in style attributes.
+     Expert pairs share a hue, solid then lighter, so colour names the pair. */
+  var COL = ['var(--fig-teal)', 'var(--fig-teal)', 'var(--fig-blue)', 'var(--fig-blue)',
+             'var(--fig-amber)', 'var(--fig-amber)', 'var(--fig-violet)', 'var(--fig-violet)'];
+  var OP = [1, .55, 1, .55, 1, .55, 1, .55];
+  /* gpu g in 0..3: node = g >> 1; 640-unit canvas, GPU card width 128 */
+  function gx(g) { return 36 + g * 140 + (g >> 1) * 28; }
+  function plate(svg, h) {
+    svg.appendChild(el('rect', { x: 1, y: 1, width: 638, height: h - 2, rx: 16,
+      style: 'fill:var(--fig-bg);stroke:var(--fig-border);stroke-width:1.4px' }));
+  }
+  function frame(svg, opt) {
     opt = opt || {};
     var gNodes = el('g', { id: 'epwalkfig-nodes' }); svg.appendChild(gNodes);
     var gExp = el('g', { id: 'epwalkfig-experts' }); svg.appendChild(gExp);
     for (var n = 0; n < 2; n++) {
-      gNodes.appendChild(el('rect', { 'class': 'ep-node', x: gx(2 * n) - 7, y: y0 - 22, width: 168 + 6, height: h + 30, rx: 6 }));
-      gNodes.appendChild(el('text', { 'class': 'ep-s', x: gx(2 * n) - 2, y: y0 - 9 }, 'node ' + (n + 1)));
+      gNodes.appendChild(el('rect', { 'class': 'ep-node', x: 20 + n * 308, y: 58, width: 292, height: 292, rx: 16 }));
+      gNodes.appendChild(el('text', { 'class': 'ep-s', x: 36 + n * 308, y: 82, 'dominant-baseline': 'central' }, 'node ' + (n + 1)));
     }
     for (var g = 0; g < 4; g++) {
-      gExp.appendChild(el('rect', { 'class': 'ep-gpu', x: gx(g), y: y0, width: 76, height: h, rx: 4 }));
-      gExp.appendChild(el('text', { 'class': 'ep-s', x: gx(g) + 38, y: y0 + 14, 'text-anchor': 'middle' }, 'GPU ' + (g + 1)));
+      gExp.appendChild(el('rect', { 'class': 'ep-gpu', x: gx(g), y: 104, width: 128, height: 228, rx: 12 }));
+      gExp.appendChild(el('text', { 'class': 'ep-s', x: gx(g) + 64, y: 128, 'text-anchor': 'middle', 'dominant-baseline': 'central' }, 'GPU ' + (g + 1)));
       for (var e = 0; e < 2; e++) {
         var ex = 2 * g + e;
-        gExp.appendChild(el('rect', { 'class': 'ep-exp' + (opt.run ? ' ep-run' : ''), x: gx(g) + 8 + e * 32, y: y0 + h - 30, width: 28, height: 22, rx: 3, fill: COL[ex], 'fill-opacity': opt.run ? 1 : .35 }));
-        var lab = el('text', { 'class': 'ep-s', x: gx(g) + 22 + e * 32, y: y0 + h - 15, 'text-anchor': 'middle' }, 'E' + (ex + 1)); if (opt.run) { lab.style.fill = '#ffffff'; lab.style.fontWeight = '700'; } gExp.appendChild(lab);
+        gExp.appendChild(el('rect', { 'class': 'ep-exp' + (opt.run ? ' ep-run' : ''), x: gx(g) + 10 + e * 56, y: 282, width: 52, height: 34, rx: 10,
+          style: 'fill:' + COL[ex] + ';fill-opacity:' + (opt.run ? OP[ex] : .3) + ';stroke:' + COL[ex] }));
+        var lab = el('text', { 'class': 'ep-s', x: gx(g) + 36 + e * 56, y: 299, 'text-anchor': 'middle', 'dominant-baseline': 'central' }, 'E' + (ex + 1));
+        if (opt.run) { lab.style.fill = 'var(--fig-bg)'; lab.style.fontWeight = '400'; }
+        else { lab.style.fill = 'var(--fig-ink)'; }
+        gExp.appendChild(lab);
       }
     }
   }
   function marker(id, size, fill, op) {
-    var m = el('marker', { id: id, markerHeight: size, markerUnits: 'userSpaceOnUse', markerWidth: size, orient: 'auto-start-reverse', refX: 8, refY: 5, viewBox: '0 0 10 10' });
-    m.appendChild(el('path', { d: 'M0 0 L10 5 L0 10 z', style: 'fill:' + fill + ';stroke:none' + (op ? ';opacity:' + op : '') }));
+    var m = el('marker', { id: id, markerHeight: size, markerUnits: 'userSpaceOnUse', markerWidth: size, orient: 'auto-start-reverse', refX: 9, refY: 5, viewBox: '0 0 10 10' });
+    m.appendChild(el('path', { d: 'M1 1.5 L9 5 L1 8.5 z', style: 'fill:' + fill + ';stroke:none' + (op ? ';opacity:' + op : '') }));
     return m;
   }
-  return { el: el, clear: clear, COL: COL, gx: gx, frame: frame, marker: marker };
+  return { el: el, clear: clear, COL: COL, OP: OP, gx: gx, plate: plate, frame: frame, marker: marker };
 })();
 
 /* Walkthrough: 16 tokens, 4 per GPU, top-1 for clarity of the picture */
@@ -37,49 +49,53 @@ var EP = (function () {
   var svg = document.getElementById('epwSvg'); if (!svg) return;
   var DEST = [5, 0, 3, 6, 1, 7, 2, 4, 0, 6, 3, 5, 7, 2, 4, 1];   /* expert per token */
   var NL = [1, 0, 3, 3, 1, 2, 2, 0, 0, 1, 3, 2, 3, 2, 0, 1];      /* same tokens restricted to experts on fewer nodes */
-  var Y0 = 40, H = 150;
   var gTok = null;
-  function chip(x, y, c, cls) { gTok.appendChild(EP.el('circle', { 'class': cls || 'ep-chip', cx: x.toFixed(1), cy: y.toFixed(1), r: 7, fill: c })); }
-  function home(t) { return { x: EP.gx(t >> 2) + 12 + (t % 4) * 17, y: Y0 + 34 }; }
+  function chip(x, y, c, op, cls) {
+    gTok.appendChild(EP.el('circle', { 'class': cls || 'ep-chip', cx: x.toFixed(1), cy: y.toFixed(1), r: 11,
+      style: 'fill:' + c + ';opacity:' + op }));
+  }
+  function home(t) { return { x: EP.gx(t >> 2) + 26 + (t % 4) * 24, y: 168 }; }
   function slot(t, dest) {
     var ex = dest[t], g = ex >> 1, e = ex & 1, rank = 0;
     for (var u = 0; u < t; u++) if (dest[u] === ex) rank++;
-    return { x: EP.gx(g) + 22 + e * 32 + (rank % 2 ? 8 : -8), y: Y0 + 68 + Math.floor(rank / 2) * 16 };
+    return { x: EP.gx(g) + 36 + e * 56 + (rank % 2 ? 14 : -14), y: 228 };
   }
   function draw(st) {
     EP.clear(svg);
     var dest = st.nl ? NL : DEST;
+    EP.plate(svg, 430);
     var defs = EP.el('defs', {});
-    defs.appendChild(EP.marker('epwalkfig-arr-in', 6, '#117864', '.55'));
-    defs.appendChild(EP.marker('epwalkfig-arr-x', 8, '#c0392b', '.7'));
+    defs.appendChild(EP.marker('epwalkfig-arr-in', 11, 'var(--fig-teal)', '.8'));
+    defs.appendChild(EP.marker('epwalkfig-arr-x', 13, 'var(--fig-rose)', '.9'));
     svg.appendChild(defs);
-    EP.frame(svg, Y0, H, { run: st.run });
+    EP.frame(svg, { run: st.run });
+    /* Arrows sit over the opaque GPU cards they travel inside, under the chips:
+       the documented exception to connectors behind cards. */
     var gArr = EP.el('g', { id: 'epwalkfig-arrows' }); svg.appendChild(gArr);
     gTok = EP.el('g', { id: 'epwalkfig-tokens' }); svg.appendChild(gTok);
-    if (st.sorted) { for (var g2 = 0; g2 < 4; g2++) { var seen = {}; for (var u2 = g2 * 4; u2 < g2 * 4 + 4; u2++) seen[dest[u2] >> 1] = 1; var nb = Object.keys(seen).length; for (var b2 = 1; b2 < nb; b2++) svg.appendChild(EP.el('line', { x1: EP.gx(g2) + 4 + b2 * (68 / nb), y1: Y0 + 22, x2: EP.gx(g2) + 4 + b2 * (68 / nb), y2: Y0 + 48, stroke: '#7f8c8d', 'stroke-width': 1, 'stroke-dasharray': '3 2' })); } }
+    if (st.sorted) { for (var g2 = 0; g2 < 4; g2++) { var seen = {}; for (var u2 = g2 * 4; u2 < g2 * 4 + 4; u2++) seen[dest[u2] >> 1] = 1; var nb = Object.keys(seen).length; for (var b2 = 1; b2 < nb; b2++) gArr.appendChild(EP.el('line', { x1: EP.gx(g2) + 8 + b2 * (112 / nb), y1: 146, x2: EP.gx(g2) + 8 + b2 * (112 / nb), y2: 190, style: 'stroke:var(--fig-muted);stroke-width:1.4px;stroke-dasharray:4 4' })); } }
     if (st.arrows) {
       for (var t = 0; t < 16; t++) {
         var a = home(t), z = slot(t, dest), cross = (t >> 3) !== (dest[t] >> 2);
         if ((t >> 2) === (dest[t] >> 1)) continue;
         var p1 = st.back ? z : a, p2 = st.back ? a : z;
-        var cx = (p1.x + p2.x) / 2, cy = Y0 + H + 40;
+        var cx = (p1.x + p2.x) / 2, cy = 302;
         var d1 = Math.hypot(cx - p1.x, cy - p1.y), d2 = Math.hypot(p2.x - cx, p2.y - cy);
-        var sx = p1.x + (cx - p1.x) / d1 * 7, sy = p1.y + (cy - p1.y) / d1 * 7;
-        var back = 7 + (cross ? 1.6 : 1.2);
-        var ex = p2.x - (p2.x - cx) / d2 * back, ey = p2.y - (p2.y - cy) / d2 * back;
+        var sx = p1.x + (cx - p1.x) / d1 * 11, sy = p1.y + (cy - p1.y) / d1 * 11;
+        var ex = p2.x - (p2.x - cx) / d2 * 21, ey = p2.y - (p2.y - cy) / d2 * 21;
         gArr.appendChild(EP.el('path', { 'class': cross ? 'ep-x' : 'ep-in', 'marker-end': 'url(#epwalkfig-arr-' + (cross ? 'x' : 'in') + ')', d: 'M' + sx.toFixed(1) + ' ' + sy.toFixed(1) + ' Q' + cx + ' ' + cy + ' ' + ex.toFixed(1) + ' ' + ey.toFixed(1) }));
       }
     }
     for (var t2 = 0; t2 < 16; t2++) {
-      var c = st.colour ? EP.COL[dest[t2]] : '#95a5a6', p;
+      var p;
       if (st.at === 'home') { p = home(t2); if (st.sorted) { var mine = [], g0 = t2 >> 2; for (var u = g0 * 4; u < g0 * 4 + 4; u++) mine.push(u); mine.sort(function (a, b) { return dest[a] - dest[b]; }); p = home(g0 * 4 + mine.indexOf(t2)); } }
       else p = slot(t2, dest);
-      chip(p.x, p.y, c, st.out ? 'ep-chip ep-out' : 'ep-chip');
+      if (st.colour) chip(p.x, p.y, EP.COL[dest[t2]], EP.OP[dest[t2]], st.out ? 'ep-chip ep-out' : 'ep-chip');
+      else chip(p.x, p.y, 'var(--fig-muted)', .55, 'ep-chip');
     }
-    var lab = st.label;
-    svg.appendChild(EP.el('text', { 'class': 'ep-b', id: 'epwalkfig-label', x: 10, y: 16 }, lab));
-    if (st.sum) svg.appendChild(EP.el('text', { 'class': 'ep-s', x: 10, y: Y0 + H + 60 }, 'outputs weighted by gates and added, in token order'));
-    if (st.nl) svg.appendChild(EP.el('text', { 'class': 'ep-s', x: 10, y: Y0 + H + 60 }, 'each token now reaches experts on fewer nodes: fewer thick arrows'));
+    svg.appendChild(EP.el('text', { 'class': 'ep-b', id: 'epwalkfig-label', x: 28, y: 30, 'dominant-baseline': 'central' }, st.label));
+    if (st.sum) svg.appendChild(EP.el('text', { 'class': 'ep-s', x: 28, y: 392, 'dominant-baseline': 'central' }, 'outputs weighted by gates and added, in token order'));
+    if (st.nl) svg.appendChild(EP.el('text', { 'class': 'ep-s', x: 28, y: 392, 'dominant-baseline': 'central' }, 'each token now reaches experts on fewer nodes: fewer thick arrows'));
   }
   var S = [
     { text: 'Each GPU starts with its own tokens, the pieces of text it is processing. Every chip is one token vector.', d: { label: 'tokens on their own GPUs', at: 'home' } },
@@ -114,22 +130,35 @@ var EP = (function () {
   var cur = batch();
   function place(ex) { return (packed ? PACK : SPREAD)[ex]; }
   function draw() {
-    var Y0 = 46, H = 112, inN = 0, crossN = 0, load = [0, 0, 0, 0];
+    var inN = 0, crossN = 0, load = [0, 0, 0, 0];
     EP.clear(svg);
-    svg.appendChild(EP.el('text', { 'class': 'ep-b', id: 'eptool-label', x: 10, y: 14 }, 'one batch of tokens on its way to its experts'));
+    EP.plate(svg, 600);
+    svg.appendChild(EP.el('text', { 'class': 'ep-b', id: 'eptool-label', x: 28, y: 30, 'dominant-baseline': 'central' }, 'one batch of tokens on its way to its experts'));
     var defs = EP.el('defs', {});
-    EP.COL.forEach(function (c, i) { defs.appendChild(EP.marker('eptool-arr-' + i, 6, c, '.28')); });
+    EP.COL.forEach(function (c, i) { defs.appendChild(EP.marker('eptool-arr-' + i, 10, c, '.55')); });
     svg.appendChild(defs);
     var seenPath = {};
     var gNodes = EP.el('g', { id: 'eptool-nodes' }); svg.appendChild(gNodes);
-    var gExp = EP.el('g', { id: 'eptool-experts' }); svg.appendChild(gExp);
+    var gGpu = EP.el('g', {}); svg.appendChild(gGpu);
+    /* Paths run over the opaque GPU cards, behind the expert pills they touch. */
     var gPaths = EP.el('g', { id: 'eptool-paths' }); svg.appendChild(gPaths);
+    var gExp = EP.el('g', { id: 'eptool-experts' }); svg.appendChild(gExp);
     var gTok = EP.el('g', { id: 'eptool-tokens' }); svg.appendChild(gTok);
-    for (var n = 0; n < 2; n++) { gNodes.appendChild(EP.el('rect', { 'class': 'ep-node', x: EP.gx(2 * n) - 7, y: Y0 - 12, width: 174, height: H + 20, rx: 6 })); gNodes.appendChild(EP.el('text', { 'class': 'ep-s', x: EP.gx(2 * n) - 2, y: Y0 - 16 }, 'node ' + (n + 1))); }
+    for (var n = 0; n < 2; n++) {
+      gNodes.appendChild(EP.el('rect', { 'class': 'ep-node', x: 20 + n * 308, y: 58, width: 292, height: 252, rx: 16 }));
+      gNodes.appendChild(EP.el('text', { 'class': 'ep-s', x: 36 + n * 308, y: 82, 'dominant-baseline': 'central' }, 'node ' + (n + 1)));
+    }
     for (var g = 0; g < 4; g++) {
-      gExp.appendChild(EP.el('rect', { 'class': 'ep-gpu', x: EP.gx(g), y: Y0, width: 76, height: H, rx: 4 }));
-      gExp.appendChild(EP.el('text', { 'class': 'ep-s', x: EP.gx(g) + 38, y: Y0 + 14, 'text-anchor': 'middle' }, 'GPU ' + (g + 1)));
-      for (var e2 = 0; e2 < 2; e2++) { var slot = g * 2 + e2, exid = (packed ? PACK : SPREAD).indexOf(slot); gExp.appendChild(EP.el('rect', { 'class': 'ep-exp', x: EP.gx(g) + 8 + e2 * 32, y: Y0 + H - 30, width: 28, height: 22, rx: 3, fill: EP.COL[exid], 'fill-opacity': .35 })); gExp.appendChild(EP.el('text', { 'class': 'ep-s', x: EP.gx(g) + 22 + e2 * 32, y: Y0 + H - 15, 'text-anchor': 'middle' }, 'E' + (exid + 1))); }
+      gGpu.appendChild(EP.el('rect', { 'class': 'ep-gpu', x: EP.gx(g), y: 104, width: 128, height: 188, rx: 12 }));
+      gGpu.appendChild(EP.el('text', { 'class': 'ep-s', x: EP.gx(g) + 64, y: 128, 'text-anchor': 'middle', 'dominant-baseline': 'central' }, 'GPU ' + (g + 1)));
+      for (var e2 = 0; e2 < 2; e2++) {
+        var slot = g * 2 + e2, exid = (packed ? PACK : SPREAD).indexOf(slot);
+        gExp.appendChild(EP.el('rect', { 'class': 'ep-exp', x: EP.gx(g) + 10 + e2 * 56, y: 240, width: 52, height: 34, rx: 10,
+          style: 'fill:' + EP.COL[exid] + ';fill-opacity:.3;stroke:' + EP.COL[exid] }));
+        var lab = EP.el('text', { 'class': 'ep-s', x: EP.gx(g) + 36 + e2 * 56, y: 257, 'text-anchor': 'middle', 'dominant-baseline': 'central' }, 'E' + (exid + 1));
+        lab.style.fill = 'var(--fig-ink)';
+        gExp.appendChild(lab);
+      }
     }
     var phase = (tick % 40) / 40;
     cur.forEach(function (tk, i) {
@@ -139,35 +168,39 @@ var EP = (function () {
         var s = place(e), dg = s >> 1;
         load[dg]++;
         if ((dg >> 1) === (tk.home >> 1)) inN++; else crossN++;
+        var hx = EP.gx(tk.home) + 64, hy = 168;
+        var tx = EP.gx(dg) + 36 + (s & 1) * 56, ty = 240;
         var pk = tk.home + '-' + s;
         if (!seenPath[pk]) {
           seenPath[pk] = 1;
-          var hx = EP.gx(tk.home) + 38, hy = Y0 + 34;
-          var tx = EP.gx(dg) + 22 + (s & 1) * 32, ty = Y0 + H - 30;
           var pd = Math.hypot(tx - hx, ty - hy);
-          gPaths.appendChild(EP.el('path', { 'class': 'ep-pick', stroke: EP.COL[e], 'marker-end': 'url(#eptool-arr-' + e + ')', d: 'M' + hx + ' ' + hy + ' L' + (tx - (tx - hx) / pd * 1.2).toFixed(1) + ' ' + (ty - (ty - hy) / pd * 1.2).toFixed(1) }));
+          gPaths.appendChild(EP.el('path', { 'class': 'ep-pick', style: 'stroke:' + EP.COL[e], 'marker-end': 'url(#eptool-arr-' + e + ')',
+            d: 'M' + hx + ' ' + hy + ' L' + (tx - (tx - hx) / pd * 11).toFixed(1) + ' ' + (ty - (ty - hy) / pd * 11).toFixed(1) }));
         }
-        var x1 = EP.gx(tk.home) + 38, x2 = EP.gx(dg) + 38, y = Y0 + 34 + (i % 5) * 10;
-        var x = x1 + (x2 - x1) * phase;
-        gTok.appendChild(EP.el('circle', { 'class': 'ep-chip', cx: x.toFixed(1), cy: y, r: 4.5, fill: EP.COL[e] }));
+        var x = hx + (tx - hx) * phase;
+        var y = hy + (ty - hy) * phase + ((i % 3) - 1) * 7 * Math.sin(phase * Math.PI);
+        gTok.appendChild(EP.el('circle', { 'class': 'ep-chip', cx: x.toFixed(1), cy: y.toFixed(1), r: 7,
+          style: 'fill:' + EP.COL[e] + ';opacity:' + EP.OP[e] }));
       });
     });
-    var by = Y0 + H + 34, tot = Math.max(1, inN + crossN), maxL = Math.max.apply(null, load);
+    var maxL = Math.max.apply(null, load);
     var gTraffic = EP.el('g', { id: 'eptool-traffic' }); svg.appendChild(gTraffic);
     var gBusy = EP.el('g', { id: 'eptool-busy' }); svg.appendChild(gBusy);
-    gTraffic.appendChild(EP.el('text', { 'class': 'ep-b', x: 10, y: by }, 'traffic'));
-    gTraffic.appendChild(EP.el('text', { 'class': 'ep-s', x: 10, y: by + 20 }, 'inside a node'));
-    gTraffic.appendChild(EP.el('rect', { 'class': 'ep-barin', x: 110, y: by + 9, width: (230 * inN / 48).toFixed(1), height: 14, rx: 3 }));
-    gTraffic.appendChild(EP.el('text', { 'class': 'ep-s', x: 10, y: by + 42 }, 'between nodes'));
-    gTraffic.appendChild(EP.el('rect', { 'class': 'ep-barx', x: 110, y: by + 31, width: (230 * crossN / 48).toFixed(1), height: 14, rx: 3 }));
-    gBusy.appendChild(EP.el('text', { 'class': 'ep-b', x: 10, y: by + 72 }, 'GPU busy time'));
+    gTraffic.appendChild(EP.el('text', { 'class': 'ep-b', x: 28, y: 350, 'dominant-baseline': 'central' }, 'traffic'));
+    gTraffic.appendChild(EP.el('text', { 'class': 'ep-s', x: 28, y: 386, 'dominant-baseline': 'central' }, 'inside a node'));
+    gTraffic.appendChild(EP.el('rect', { 'class': 'ep-barin', x: 196, y: 374, width: (384 * inN / 48).toFixed(1), height: 24, rx: 7 }));
+    gTraffic.appendChild(EP.el('text', { 'class': 'ep-s', x: 196 + 384 * inN / 48 + 12, y: 386, 'dominant-baseline': 'central' }, String(inN)));
+    gTraffic.appendChild(EP.el('text', { 'class': 'ep-s', x: 28, y: 430, 'dominant-baseline': 'central' }, 'between nodes'));
+    gTraffic.appendChild(EP.el('rect', { 'class': 'ep-barx', x: 196, y: 418, width: (384 * crossN / 48).toFixed(1), height: 24, rx: 7 }));
+    gTraffic.appendChild(EP.el('text', { 'class': 'ep-s', x: 196 + 384 * crossN / 48 + 12, y: 430, 'dominant-baseline': 'central' }, String(crossN)));
+    gBusy.appendChild(EP.el('text', { 'class': 'ep-b', x: 28, y: 482, 'dominant-baseline': 'central' }, 'GPU busy time'));
     for (g = 0; g < 4; g++) {
-      var bx = 10 + g * 87;
-      gBusy.appendChild(EP.el('rect', { 'class': 'ep-wait', x: bx, y: by + 80, width: 78, height: 12, rx: 3 }));
-      gBusy.appendChild(EP.el('rect', { 'class': 'ep-busy', x: bx, y: by + 80, width: (78 * load[g] / maxL).toFixed(1), height: 12, rx: 3 }));
-      gBusy.appendChild(EP.el('text', { 'class': 'ep-s', x: bx + 39, y: by + 106, 'text-anchor': 'middle' }, 'GPU ' + (g + 1)));
+      var bx = EP.gx(g);
+      gBusy.appendChild(EP.el('rect', { 'class': 'ep-wait', x: bx, y: 500, width: 128, height: 22, rx: 7 }));
+      gBusy.appendChild(EP.el('rect', { 'class': 'ep-busy', x: bx, y: 500, width: (128 * load[g] / maxL).toFixed(1), height: 22, rx: 7 }));
+      gBusy.appendChild(EP.el('text', { 'class': 'ep-s', x: bx + 64, y: 544, 'text-anchor': 'middle', 'dominant-baseline': 'central' }, 'GPU ' + (g + 1)));
     }
-    gBusy.appendChild(EP.el('text', { 'class': 'ep-s', x: 10, y: by + 124 }, 'grey: waiting for the busiest GPU'));
+    gBusy.appendChild(EP.el('text', { 'class': 'ep-s', x: 28, y: 576, 'dominant-baseline': 'central' }, 'grey: waiting for the busiest GPU'));
     var x = crossN / 48;
     var msg = (x > .3 ? 'About half the traffic crosses between nodes over the slow links.' : x > .05 ? 'Only a little traffic crosses between nodes. The rest stays on the fast links.' : 'No traffic crosses between nodes. Every pick stays on the fast links.') +
       (Math.min.apply(null, load) < maxL * .7 ? ' The GPUs holding the popular experts are busier; the rest wait.' : '');

@@ -19,9 +19,16 @@ All **12 active skills** live in **`skills/`** on GitHub `main` (zero local-only
 | | [`skills/dashboard-build-test/SKILL.md`](skills/dashboard-build-test/SKILL.md) | Building and testing live data dashboards and recurring feed pipelines |
 | | [`skills/keepa-price-verification/SKILL.md`](skills/keepa-price-verification/SKILL.md) | Verifying Amazon/Keepa price histories and product deal claims from first-hand records |
 
-## 2. Where Tutorial Source Files Live & Core Commands
+## 2. Site-Wide File Ownership & Change Map (Where Everything Lives)
 
-Every tutorial's editable source lives in **`tutorials/<category>/<slug>/`** (`page.css`, `sections/*.html`, `figures/*.svg`, `scripts/*.js`). Root `<slug>.html` files are gitignored build artifacts compiled automatically by `.github/workflows/static.yml` on push to `main`.
+| Surface | Editable Source File(s) | How to Change & Key Invariants |
+|---|---|---|
+| **Homepage** | `index.html` | Dark-default (`data-theme="dark"`, synced via `localStorage['site-theme']`). **NO inline tutorials section** — topnav `Tutorials` links to `tutorial.html?view=gallery`; `Resume` links to `cv.html`. **ZERO Meta experience.** |
+| **Tutorials Catalog** | `tutorial.html` + `tutorials.json` | Curved Gallery Corridor (`?view=gallery` default, `GALLERY \| LIST` toggle, dark-default). Plaques MUST set `draggable="false"`, `14px` drag deadzone, and centered `z-index: 200` so direct clicks open tutorials (`audit_catalog.py` exit `0`). |
+| **194 Tutorial Pages** | `tutorials/<category>/<slug>/` (`sections/`, `figures/`, `page.css`, `scripts/`) | Root `<slug>.html` files are gitignored build artifacts compiled by `.github/workflows/static.yml` (or locally via `build_page.py <slug>`). Reference gold examples: `moco`, `simclr`, `simsiam` (`audit_page.py --strict-density` `0` errors). |
+| **All-Tutorials Theme & Nav** | `tutorial-nav.js` + `wt-sw.js` | `tutorial-nav.js` injects the unified **dark-default editorial theme** (`#08090C` ground, `#141922` cards, `#1E2633`/`#A9B8FF` `<var>` inline math pills, `#F8FAFC` light mats behind SVGs/canvases, `Resume` link, `Light`/`Dark` toggle) across all 194 tutorials. **Whenever `tutorial-nav.js` changes, bump `WT_SW_VERSION` & `STATIC_CACHE` in `wt-sw.js` (`cache: 'no-cache'`, keep `AUDIO_CACHE`/`MUSIC_CACHE`)** so returning visitors never load stale cached JS. |
+| **Public Resume** | `cv.html` | Dramatic split-curtain entrance + scroll-in-place zoom stages + modernized role plates + **3D t-SNE/UMAP-style converging k-means manifolds** (`#skPanel`, `#tutPanel`) + dark-default theme + exact 3-page print. **STRICT PRIVACY RULE: ZERO Meta experience anywhere on `cv.html`, `index.html`, or `pubs.html`** (`audit_resume.py --html cv.html --public-site` exit `0`). Full resume WITH Meta stays only in separate local HTML (`~/Desktop/resume-modern.html`). |
+| **Publications** | `pubs.html` | Unified dark-default editorial theme, topnav (`Tutorials` → `tutorial.html?view=gallery`, `Resume`, `Publications`, `About`, `Light`/`Dark` toggle). |
 
 ```bash
 T=skills/tutorial-studio/tools
@@ -32,6 +39,8 @@ python3 $T/new_page.py <slug> --title "Tutorial Title"    # 4. Scaffold a 0-erro
 python3 $T/autofix_page.py <slug> --apply                 # 5. Autofix formatting, .eq-drop, term keys, SVG IDs
 python3 $T/sync_markers.py <slug> --timings w.json --apply # 6. Auto-tag, compile sidecar, verify markers in Chrome
 python3 $T/audit_skills.py                                # 7. Verify all 12 skills pass SK-1..SK-12 (0 errors)
+python3 skills/catalog-motion-design/tools/audit_catalog.py --html tutorial.html
+python3 skills/interactive-resume/tools/audit_resume.py --html cv.html --public-site --static-only
 ```
 
 ## 3. Non-Negotiable Quality Rules

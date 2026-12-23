@@ -16,7 +16,8 @@ This skill governs the candidate resume (`cv.html`) and standalone visual mockup
 - **Editorial tokens and borders:** Use Editorial dark and light tokens (`#08090C` / `#F7F6F2` ground), active `1px` borders (`#7A8899` dark, `#66788A` light), and the strict 6-step `Work Sans` + `IBM Plex Mono` type scale.
 - **Self-playing plates:** Every role plate loops continuously over `10-14s` with `0` controls, `0px` 6-pair overlap, and `>= 11.6px` rendered SVG text at `390px`.
 - **100% k-means annotation:** Both k-means plots (Skills and Tutorials) converge over `25-45s` and annotate `100%` of circles by the settled state (`0` unannotated circles).
-- **Safe pinned-scene scroll:** Pinned stages use native scroll, `position: sticky`, `transform`/`opacity` only, real raw-HTML numbers, keyboard/anchor parity, reduced-motion stacking, and JS-off readability.
+- **Safe pinned-scene scroll & dramatic entrance:** Desktop uses a full-viewport (`100vh`) Danilo De Marco-style sticky zoom-through-chapters stage (`.dz-track`/`.dz-stage`/`.dz-scene`, with `Zoom: On | Flow` toggle, real raw-HTML numbers, keyboard/anchor parity, reduced-motion/phone unpinning, and JS-off readability). Opening `cv.html` uses a non-blocking split-curtain reveal showing **ONLY the candidate's name** (never `"CURRICULUM VITAE"`), auto-skipped under `prefers-reduced-motion: reduce` and `@media print`.
+- **Public website privacy split (`RES-7`):** Public `cv.html` and `index.html` may show the high-level current title (`AI Research Scientist at Meta`, Dec 2025–Present, official Meta logo + 1 high-level sentence) but **MUST NOT** include confidential Meta project details, bullets, internal metrics, or Meta plates. Keep the full detailed Meta experience strictly in separate local HTML (`~/Desktop/resume-modern.html`). Verify public `cv.html` with `audit_resume.py --html cv.html --public-site`.
 - **Exact 3-page print:** `@media print` unpins and expands the complete resume into **3 exact PDF pages** with every fact appearing once.
 
 ## Global Stop Rules
@@ -30,7 +31,7 @@ This skill governs the candidate resume (`cv.html`) and standalone visual mockup
 ## Core Validation Command
 
 ```bash
-python3 skills/interactive-resume/tools/audit_resume.py --html cv.html
+python3 skills/interactive-resume/tools/audit_resume.py --html cv.html --public-site
 ```
 
 ## Pinned Routing Table

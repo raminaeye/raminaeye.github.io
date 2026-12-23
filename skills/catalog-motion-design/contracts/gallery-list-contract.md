@@ -13,6 +13,9 @@
 
 ## Gallery Mode Invariants
 
+- **Direct plaque click-to-open (`CAT-CLICK-1`):** Every `.gal-plaque` anchor MUST set `draggable="false"` (plus `dragstart` `preventDefault`) and use a **`>= 14px` horizontal drag deadzone** so trackpad micro-movements never cancel a click. Keep the centered plaque on top (`z-index: 200`): clicking a flanking plaque glides it smoothly to center; clicking the centered plaque opens its tutorial URL immediately with zero double-navigation.
+- **Dark-default editorial theme (`CAT-DARK-1`):** Default `html[data-theme="dark"]` synced via `localStorage['site-theme'] || 'dark'` (with `?theme=light|dark` override and topnav `Light`/`Dark` toggle).
+- **Homepage navigation rule:** `index.html` carries **no inline tutorials section**; its top-nav `Tutorials` link opens `tutorial.html?view=gallery` directly.
 - **Active category heading sync:** Track the card whose center sits closest to the viewport reading focal line and update the active category pill/heading continuously (`aria-current="true"` on the active category chip).
 - **Category jump chips:** Clicking or pressing `Enter`/`Space` on a category chip glides (or jumps immediately under `prefers-reduced-motion: reduce`) to the first card of that category.
 - **Phone ergonomics (`390px`):** Cards fit cleanly inside `390px` width (`scrollWidth <= clientWidth` on `documentElement`), touch targets measure `>= 44x44px` on view toggles and category chips, and native vertical touch scrolling is never trapped.

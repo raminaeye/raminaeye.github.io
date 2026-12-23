@@ -693,13 +693,15 @@
     'body .nav-panel a.panel-link.active,body .nav-panel a.panel-link:hover{color:#0056b3}' +
     '.tut-theme-btn{display:inline-flex;align-items:center;min-height:34px;padding:6px 12px;border-radius:999px;border:1px solid #cbd5e1;background:#f1f5f9;color:#334155;font:500 11.5px/1 "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.04em;text-transform:uppercase;cursor:pointer;margin-left:6px}' +
     'body{font-family:"Work Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important}' +
+    '.topnav{top:12px!important;left:50%!important;transform:translateX(-50%)!important;width:min(1020px,calc(100vw - 24px))!important;border-radius:999px!important;border:1px solid rgba(203,213,225,.75)!important;box-shadow:0 14px 36px -18px rgba(15,23,42,.22)!important}' +
+    '.topnav .nav-inner{height:54px!important;padding:0 14px 0 20px!important;max-width:none!important}' +
     'html[data-theme="dark"] body{background:#08090C!important;color:#E6ECF4!important}' +
     'html[data-theme="dark"] h1,html[data-theme="dark"] h2,html[data-theme="dark"] h3,html[data-theme="dark"] h4,html[data-theme="dark"] strong{color:#FFFFFF!important}' +
     'html[data-theme="dark"] h1{border-bottom-color:#334054!important}' +
     'html[data-theme="dark"] h2{border-bottom-color:#263041!important}' +
     'html[data-theme="dark"] a{color:#A9B8FF}' +
     'html[data-theme="dark"] a:hover{color:#C8D3FF}' +
-    'html[data-theme="dark"] .topnav{background:rgba(12,15,22,.84)!important;border-bottom:1px solid rgba(51,64,84,.72)!important}' +
+    'html[data-theme="dark"] .topnav{background:rgba(14,18,27,.84)!important;border:1px solid rgba(58,73,96,.85)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 16px 40px -18px rgba(0,0,0,.72)!important}' +
     'html[data-theme="dark"] .topnav.scrolled{background:rgba(12,15,22,.95)!important;border-bottom-color:#334054!important}' +
     'html[data-theme="dark"] .wordmark{color:#FFFFFF!important}' +
     'html[data-theme="dark"] .nav-links a{color:#E6ECF4!important}' +

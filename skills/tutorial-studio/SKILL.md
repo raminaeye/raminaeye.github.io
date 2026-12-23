@@ -11,6 +11,9 @@ Single canonical skill for tutorials, diagrams, two-voice audio walkthroughs, ma
 
 Edit inside **`tutorials/<category>/<slug>/`** (`sections/*.html`, `figures/*.svg`, `scripts/*.js`, `page.css`), then run `build_page.py <slug> --verify`. Root tutorial `*.html` files are gitignored build artifacts compiled by `.github/workflows/static.yml` on push to `main` (remove any temporary local root `<slug>.html` before committing).
 
+- **Shared dark-default theme & nav (`tutorial-nav.js` + `wt-sw.js`):** `tutorial-nav.js` injects the unified dark-default editorial theme (`#08090C` ground, `#141922` cards/dropdowns, `#1E2633`/`#A9B8FF` `<var>` inline math pills, `#F8FAFC` light mats behind SVGs/canvases, `Resume` nav link, and `Light`/`Dark` toggle) across all 194 tutorials. **Whenever `tutorial-nav.js` changes, bump `WT_SW_VERSION` and `STATIC_CACHE` in `wt-sw.js` (`cache: 'no-cache'`, preserving `AUDIO_CACHE` & `MUSIC_CACHE`)** so returning browsers never stay on stale cached JS.
+- **Gold-standard reference tutorials:** Study **`tutorials/self-supervised/moco/`**, **`simclr/`**, and **`simsiam/`** (`0 errors, 0 warnings` under `audit_page.py --strict-density`) for modern visual-first SVG craft (`font-weight: 400`, soft semantic tints with zero loud yellow highlights, `<= 7` boxes & `<= 10` labels, every arrow connected to a real box edge, and 100% banded `<pre class="cs">`).
+
 ## Core Commands (Run from Repo Root)
 
 ```bash

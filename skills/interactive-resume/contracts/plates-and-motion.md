@@ -44,13 +44,14 @@ Run geometric collision probes after `document.fonts.ready` across the **entire 
      `nominal_px * (rendered_svg_width / viewBox_width) >= 11.6`
    - Ship a paired narrow vertical-stack SVG composition for `390px` rather than scaling a wide desktop `viewBox` below `11.6px`, keeping all factual values identical across both SVGs.
 
-## K-Means Convergence Plots (Skills and Tutorials)
+## K-Means Convergence Plots (3D t-SNE / UMAP-Style Manifold on Skills and Tutorials)
 
-Both `Skills` and `Tutorials` render live embedding-style k-means scatter plots (inspired by t-SNE / UMAP projections: borderless soft-hued dots, static `0.22`-opacity structural guides, `0` prose legend or readout block underneath).
+Both `Skills` (`#skPanel`) and `Tutorials` (`#tutPanel`) render live **3D t-SNE / UMAP-style converging embedding manifolds** with perspective floor coordinate rings, subtle pointer-driven 3D camera orbit + ambient breathing, intra-cluster k-NN proximity filaments that emerge gracefully as clusters crystallize, specular 3D-shaded glowing orbs, and `0` prose legend or readout blocks underneath.
 
 | Invariant | Specification |
 |---|---|
-| Convergence cycle | **`25-45s`** continuous cycle from lattice spread seed (minimizing path crossings) to gently drifting organic cluster centroids, short settled hold, then seamless re-seed |
+| Convergence cycle | **`25-45s`** continuous graceful convergence from lattice spread seed (minimizing path crossings) to gently drifting organic cluster centroids, short settled hold, then seamless re-seed |
+| **3D t-SNE visual depth** | Perspective stage (`perspective: 920px`), concentric 3D elliptical coordinate floor rings (`.tsne3d-floor`) with subtle pointer/breathing orbit, live intra-cluster k-NN proximity filaments (`.tsne3d-filaments`) fading in as points converge, and 3D specular orb lighting (`inset` highlight + soft cluster glow) — all hidden under `@media print` and calmed under `prefers-reduced-motion: reduce` |
 | **100% circle annotation** | **Mandatory on BOTH `Skills` and `Tutorials` plots:** labels accumulate progressively during convergence and **`100%` of circles in both plots MUST carry their visible text annotation at the settled state (`0` unannotated circles)** |
 | **Fixed label side (`0` flips)** | **Settled owner requirement:** each label's side/quadrant relative to its circle (e.g., top-left, bottom-right) stays **fixed for the entire cycle** (`0` side flips during travel, convergence, selection, or restart; verified by rendered label-side census) |
 | **Converging circle colors** | **Settled owner requirement (BOTH plots):** on the start frame, every circle starts with a **very different distinct color**, smoothly transitioning into its **cluster color** as circles converge, settling `100%` cluster-colored (`prefers-reduced-motion` renders settled cluster colors immediately) |

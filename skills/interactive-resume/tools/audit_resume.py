@@ -49,7 +49,7 @@ def strip_scripts_and_comments(html: str) -> str:
     return no_styles
 
 
-def audit_static_html(html: str) -> tuple[list[str], list[str]]:
+def audit_static_html(html: str, public_site: bool = False) -> tuple[list[str], list[str]]:
     errors: list[str] = []
     warnings: list[str] = []
 
@@ -96,6 +96,19 @@ def audit_static_html(html: str) -> tuple[list[str], list[str]]:
             errors.append(
                 f"RES-5 k-means plot '{plot_name}' has {len(missing)}/{len(dots)} circle(s) without matching [data-label-id]: {missing[:5]}"
             )
+
+    # RES-7: Public website privacy check (--public-site): high-level Meta role title is allowed,
+    # but confidential Meta project details, bullets, plates, and internal metrics are banned.
+    if public_site:
+        forbidden_meta_details = [
+            (r'id=["\']rr-meta["\']', "Meta expandable bullets/plates container (#rr-meta)"),
+            (r'data-tool=["\']meta(?:-agents|-sensorllm)?["\']', "Meta interactive plate"),
+            (r'\bSensorLLM\b', "internal Meta project name 'SensorLLM'"),
+            (r'over\s+100\s+engineers|grew\s+from\s+1\s+to\s+90\s+users', "internal Meta adoption metrics"),
+        ]
+        for pat, desc in forbidden_meta_details:
+            if re.search(pat, html, flags=re.I):
+                errors.append(f"RES-7 public website cv.html must not contain confidential Meta details: found {desc}")
 
     return errors, warnings
 
@@ -148,6 +161,7 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="Validate cv.html against interactive-resume gates.")
     ap.add_argument("--html", default="cv.html", help="Path to resume HTML file (default: cv.html)")
     ap.add_argument("--static-only", action="store_true", help="Run static HTML/CSS/SVG checks only")
+    ap.add_argument("--public-site", action="store_true", help="Enforce RES-7 public-website Meta-free check")
     args = ap.parse_args(argv)
 
     html_path = Path(args.html)
@@ -156,7 +170,7 @@ def main(argv: list[str] | None = None) -> int:
         return 2
 
     raw = html_path.read_text(encoding="utf-8")
-    errors, warnings = audit_static_html(raw)
+    errors, warnings = audit_static_html(raw, public_site=args.public_site)
     notes: list[str] = []
 
     if args.static_only:

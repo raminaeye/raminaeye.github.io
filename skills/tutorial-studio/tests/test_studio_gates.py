@@ -492,5 +492,54 @@ class TestSidecarAndSkillsGates(unittest.TestCase):
         self.assertIn(".cs-g::before", base_css)
 
 
+class TestSiteWideModernThemeAndPrivacyGates(unittest.TestCase):
+    def test_homepage_dark_default_no_inline_tutorials_no_meta_details(self):
+        with open(os.path.join(REPO_ROOT, "index.html"), encoding="utf-8") as f:
+            html = f.read()
+        self.assertIn('data-theme="dark"', html)
+        self.assertNotIn('id="tutorials"', html)
+        self.assertIn('href="tutorial.html?view=gallery"', html)
+        self.assertIn('href="cv.html"', html)
+        self.assertNotIn("SensorLLM", html)
+        self.assertNotIn("100 engineers", html)
+
+    def test_public_cv_dramatic_curtain_danilo_zoom_3d_axes_and_no_meta_details(self):
+        with open(os.path.join(REPO_ROOT, "cv.html"), encoding="utf-8") as f:
+            html = f.read()
+        self.assertIn('id="cvCurtain"', html)
+        self.assertNotIn("CURRICULUM VITAE", html)
+        self.assertIn('id="dzTrack"', html)
+        self.assertIn('id="dzStage"', html)
+        self.assertIn("tsne3d-canvas", html)
+        self.assertIn("project3D(", html)
+        res = subprocess.run(
+            [sys.executable, os.path.join(REPO_ROOT, "skills", "interactive-resume", "tools", "audit_resume.py"),
+             "--html", os.path.join(REPO_ROOT, "cv.html"), "--public-site", "--static-only"],
+            capture_output=True, text=True,
+        )
+        self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
+
+    def test_catalog_gallery_click_fix_and_dark_default(self):
+        res = subprocess.run(
+            [sys.executable, os.path.join(REPO_ROOT, "skills", "catalog-motion-design", "tools", "audit_catalog.py"),
+             "--html", os.path.join(REPO_ROOT, "tutorial.html"),
+             "--catalog", os.path.join(REPO_ROOT, "tutorials.json")],
+            capture_output=True, text=True,
+        )
+        self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
+
+    def test_tutorial_nav_dark_theme_and_sw_nocache(self):
+        with open(os.path.join(REPO_ROOT, "tutorial-nav.js"), encoding="utf-8") as f:
+            nav = f.read()
+        self.assertIn('html[data-theme="dark"] body{background:#08090C!important', nav)
+        self.assertIn('html[data-theme="dark"] var{background:#1E2633!important', nav)
+        self.assertIn('html[data-theme="dark"] figure svg', nav)
+        self.assertIn('id = \'tutThemeToggle\'', nav)
+        self.assertIn("href = 'cv.html'", nav)
+        with open(os.path.join(REPO_ROOT, "wt-sw.js"), encoding="utf-8") as f:
+            sw = f.read()
+        self.assertIn("cache: 'no-cache'", sw)
+
+
 if __name__ == "__main__":
     unittest.main()

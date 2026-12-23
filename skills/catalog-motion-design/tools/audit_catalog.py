@@ -72,6 +72,12 @@ def audit_catalog_html(html: str, expected_slugs: set[str], is_reading_page: boo
             errors.append("CAT-2 GALLERY | LIST toggle must sync '?view=gallery|list' via history.replaceState")
         if "prefers-reduced-motion" not in html:
             warnings.append("CAT-2 inline styles/scripts should reference prefers-reduced-motion (ensure linked CSS covers it)")
+        # CAT-CLICK-1: Gallery plaque click-to-open guard
+        if "gal-plaque" in html and "draggable" not in html:
+            errors.append("CAT-CLICK-1 Gallery plaques must set draggable='false' so trackpad clicks never trigger native link-drag")
+        # CAT-DARK-1: Dark-default editorial theme check
+        if 'data-theme="dark"' not in html:
+            warnings.append("CAT-DARK-1 catalog page should default to data-theme='dark'")
 
     return errors, warnings
 

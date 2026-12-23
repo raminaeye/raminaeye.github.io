@@ -53,9 +53,9 @@
     el('text', { x: ix + 2, y: iy + ih - 4, style: 'font-size:11px;font-weight:400;fill:var(--fig-muted)' }, '256');
     el('text', { x: ix + iw - 2, y: iy + ih - 4, 'text-anchor': 'end', style: 'font-size:11px;font-weight:400;fill:var(--fig-muted)' }, '8192');
     var r = n / (4 * d), msg;
-    if (r < 0.93) msg = 'The feed-forward network costs more at this length. The square is still smaller than the strip.';
-    else if (r <= 1.07) msg = 'The two costs are about equal here, where the square reaches the dashed outline.';
-    else msg = 'Attention costs more. The square has passed the dashed outline and grows faster than the strip with every extra token.';
+    if (r < 0.93) msg = 'Of the two parts counted here, the feed-forward network costs more at this length. The square is still smaller than the strip.';
+    else if (r <= 1.07) msg = 'The two counted costs are about equal here, where the square reaches the dashed outline.';
+    else msg = 'Of the two parts counted here, attention costs more. The square has passed the dashed outline and grows faster than the strip with every extra token.';
     slider.setAttribute('aria-valuetext', 'length ' + Math.round(n) + ' tokens');
     read.textContent = msg + ' Current length ' + Math.round(n) + ' tokens, current width ' + d + '.';
     svg.setAttribute('aria-label', 'A square for attention and a strip for the feed-forward network, drawn to one scale. ' + msg + ' Current length ' + Math.round(n) + ' tokens, current width ' + d + '.');

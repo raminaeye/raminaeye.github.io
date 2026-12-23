@@ -7,7 +7,21 @@
    SVD by Jacobi eigendecomposition of M^T M (92x92), as in the base svdDemo. */
 (function(){
   var SR=8000, DUR=1.5, NSAMP=12000, FRAME=256, HOP=128, NBIN=129, NFR=92, NBAR=32, NTILE=6, DBIN=64;
-  var TEAL=[14,107,89], ORANGE=[160,64,0], GRAY='#c8ced3';
+  /* Canvas colours come from the --fig-* theme tokens so the spectrograms
+     are dark native; rgb fallbacks only cover a missing token. */
+  function tokenRgb(name, fallback){
+    var v=getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    var m=v.match(/^#([0-9a-f]{6})$/i);
+    if(m){ var n=parseInt(m[1],16); return [(n>>16)&255,(n>>8)&255,n&255]; }
+    m=v.match(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/);
+    if(m) return [+m[1],+m[2],+m[3]];
+    return fallback;
+  }
+  function themeColors(){
+    return { bg:tokenRgb('--fig-bg',[248,250,252]),
+             teal:tokenRgb('--fig-teal',[15,118,110]),
+             amber:tokenRgb('--fig-amber',[180,83,9]) };
+  }
   var origCv=document.getElementById('t2Orig'), rebCv=document.getElementById('t2Reb');
   if(!origCv) return;
   function synth(sound){
@@ -120,21 +134,21 @@
     if(!cache[sound]) cache[sound]=svdMag(stft(synth(sound)));
     return cache[sound];
   }
-  function mixWhite(rgb, t){
-    return [Math.round(255+(rgb[0]-255)*t), Math.round(255+(rgb[1]-255)*t), Math.round(255+(rgb[2]-255)*t)];
+  function mixBg(base, rgb, t){
+    return [Math.round(base[0]+(rgb[0]-base[0])*t), Math.round(base[1]+(rgb[1]-base[1])*t), Math.round(base[2]+(rgb[2]-base[2])*t)];
   }
   function paint(canvas, vals, signed, norm){
     /* Display shows bins 0..DBIN-1 (0-2000 Hz); both sounds put all their
        energy below 2000 Hz, so the empty top bins are not drawn. The SVD
        still runs on the full 129-bin spectrogram. */
     var ctx=canvas.getContext('2d'), w=canvas.width, h=canvas.height;
-    var im=ctx.createImageData(w, h), d=im.data, x, y, v, c;
+    var im=ctx.createImageData(w, h), d=im.data, x, y, v, c, TC=themeColors();
     for(y=0; y<h; y++){
       var bin=DBIN-1-y;
       for(x=0; x<w; x++){
         v=vals[bin*NFR+x]/norm;
-        if(signed){ c=v>=0?mixWhite(TEAL, v):mixWhite(ORANGE, -v); }
-        else c=mixWhite(TEAL, Math.max(0, Math.min(1, v)));
+        if(signed){ c=v>=0?mixBg(TC.bg, TC.teal, v):mixBg(TC.bg, TC.amber, -v); }
+        else c=mixBg(TC.bg, TC.teal, Math.max(0, Math.min(1, v)));
         var idx=4*(y*w+x);
         d[idx]=c[0]; d[idx+1]=c[1]; d[idx+2]=c[2]; d[idx+3]=255;
       }
@@ -147,12 +161,12 @@
   var NS='http://www.w3.org/2000/svg';
   var bars=[];
   (function(){
-    var X0=36, BW=312/NBAR;
+    var X0=36, BW=312/NBAR, host=document.getElementById('f5-bars')||barsSvg;
     for(var i=0;i<NBAR;i++){
       var r=document.createElementNS(NS, 'rect');
       r.setAttribute('x', (X0+i*BW+BW*0.15).toFixed(1));
       r.setAttribute('width', (BW*0.7).toFixed(1));
-      barsSvg.appendChild(r);
+      host.appendChild(r);
       bars.push(r);
     }
   })();
@@ -160,6 +174,7 @@
   for(var ti=0; ti<NTILE; ti++){
     var cv=document.createElement('canvas');
     cv.width=NFR; cv.height=DBIN;
+    cv.setAttribute('data-theme-canvas','adaptive');
     tilesEl.appendChild(cv);
     tileCvs.push(cv);
   }
@@ -180,7 +195,7 @@
       for(b=0;b<NBIN;b++){ var ub2=U[b*NFR+t2]*si2; for(f=0;f<NFR;f++) blk[b*NFR+f]=ub2*V[f*NFR+t2]; }
       paint(tileCvs[t2], blk, true, amax(blk));
       tileCvs[t2].style.opacity=(t2<k)?'1':'0.55';
-      tileCvs[t2].style.outline=(t2<k)?'':'1px solid #bdc3c7';
+      tileCvs[t2].style.outline=(t2<k)?'':'1px solid var(--fig-border)';
       tileCvs[t2].classList.toggle('t2-kept', t2<k);
       tileCvs[t2].classList.toggle('t2-cur', k<=NTILE && t2===k-1);
     }
@@ -188,7 +203,7 @@
       var hgt=(s[i]/s[0])*48;
       bars[i].setAttribute('y', (58-hgt).toFixed(1));
       bars[i].setAttribute('height', Math.max(0.5, hgt).toFixed(1));
-      bars[i].setAttribute('style', 'fill:'+(i===k-1?'#1d4e89':(i<k?'#0e6b59':GRAY)));
+      bars[i].setAttribute('style', 'fill:'+(i===k-1?'var(--fig-blue)':(i<k?'var(--fig-teal)':'var(--fig-muted);opacity:.45')));
     }
     var share=100*kept/tot;
     fill.style.width=share.toFixed(1)+'%';
@@ -276,4 +291,9 @@
     draw();
   };
   draw();
+  /* Repaint canvas pixels from the new tokens when the theme flips. */
+  if(window.MutationObserver){
+    new MutationObserver(function(){ draw(); }).observe(document.documentElement,
+      {attributes:true, attributeFilter:['data-theme']});
+  }
 })();

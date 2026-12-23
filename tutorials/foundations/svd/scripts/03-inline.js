@@ -35,7 +35,7 @@
     E('w2e4').style.display=full?'':'none';
     E('w2s4').style.display=full?'none':'';
     E('w2s1').style.display=(step===4)?'':'none';
-    E('w2s1').textContent='s\u2081 = 2.83, the spectral norm';
+    E('w2s1').textContent='s\u2081 = 2.83, spectral norm';
     E('w2Out').textContent=(!full&&step===3)?OUTS[3]:(!full&&step===4)?OUTS[5]:OUTS[step===4?4:step-1];
     var card=E('esEqSvd');
     /* Full reading at rest: stepping highlights only. Steps 1 to 3

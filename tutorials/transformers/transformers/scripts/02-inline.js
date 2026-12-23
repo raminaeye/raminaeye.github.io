@@ -79,7 +79,7 @@
             var a = 0.06 + 0.9 * (v - min) / span;
             h += '<td' + (q === "sat" ? ' class="al-seq" style="animation-delay:' + (ki * 900) + 'ms;' : ' style="') + 'background: rgba(44,62,80,' + a.toFixed(2) + ')"></td>';
           } else {
-            h += '<td style="background: #eef1f4"></td>';
+            h += '<td style="background: var(--fig-panel)"></td>';
           }
         });
         h += '</tr>';
@@ -112,7 +112,7 @@
         src += '<div class="al-src">' +
           '<span class="al-srclbl">"' + t + '"</span>' +
           (revealed ? strip(scaled, "val") : flatStrip(scaled.length)) +
-          '<span class="al-srcw">&#215; ' + (weighed ? 'weight' : '?') + '</span>' +
+          '<span class="al-srcw">&var(--fig-blue); ' + (weighed ? 'weight' : '?') + '</span>' +
           (i < TOK.length - 1 ? '<span class="al-op">+</span>' : '') +
           '</div>';
       });

@@ -12,12 +12,12 @@
       segs.push(sg);
     }
     function fmt(n) { return n.toLocaleString("en-US"); }
-    /* neutral slate ramp, head 1 darkest #17202a to the last head #85929e (3:1 on white); label white or black, 4.5:1 or more */
+    /* neutral slate ramp, head 1 darkest var(--fig-ink) to the last head var(--fig-muted) (3:1 on white); label white or black, 4.5:1 or more */
     function slate(t) {
       var lo = [23, 32, 42], hi = [133, 146, 158], c = [0, 1, 2].map(function (k) { return Math.round(lo[k] + (hi[k] - lo[k]) * t); });
       var L = c.map(function (v) { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
       var Y = 0.2126 * L[0] + 0.7152 * L[1] + 0.0722 * L[2];
-      return { bg: "rgb(" + c.join(",") + ")", fg: (1.05 / (Y + 0.05) >= 4.5) ? "#ffffff" : "#000000" };
+      return { bg: "rgb(" + c.join(",") + ")", fg: (1.05 / (Y + 0.05) >= 4.5) ? "var(--fig-panel)" : "var(--fig-ink)" };
     }
     function render() {
       var h = HS[+slider.value];

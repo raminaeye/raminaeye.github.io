@@ -1,7 +1,8 @@
 <h2 id="in-practice"><span class="secnum">6</span> Prefill fills the cache, decode adds one token</h2>
 <p>Generation runs once over the prompt, then once per token against the cache.</p>
-<pre class="cs" data-cs="4-7,9-13"><code class="language-python">import torch
+<pre class="cs" data-cs="5-8,10-14"><code class="language-python">import torch
 import torch.nn.functional as F
+BATCH, HEADS, SEQ_LEN, HEAD_DIM = 2, 4, 8, 16
 
 B, h, T, d_k = BATCH, HEADS, SEQ_LEN, HEAD_DIM
 q, K, V = torch.randn(3, B, h, T, d_k)  # the prompt
@@ -15,7 +16,7 @@ V = torch.cat([V, v_new], dim=2)
 step_out = F.scaled_dot_product_attention(q_new, K, V)  # no is_causal here</code></pre>
 <div class="code-drop"><button type="button" class="code-drop-head" aria-expanded="false">Code notes</button><div class="code-drop-body"><ol class="cs-notes">
 <li><span class="cs-n">1</span>Prefill runs the whole prompt in one causal pass, so each prompt token attends only to earlier prompt tokens, and the prompt keys and values become the cache. <code>BATCH</code>, <code>HEADS</code>, <code>SEQ_LEN</code> and <code>HEAD_DIM</code> are placeholder constants to set for your model: sequences run together, attention heads, prompt tokens, and entries per head.</li>
-<li><span class="cs-n">2</span>One decode step appends the new token's key and value to the cache, in every layer, then attends from the single new query. There is no <code>is_causal</code> here, because that one query must see every stored key. Inside the call, scores are scaled, softmax turns them into weights that add to one, and the weights average the values into the output.</li>
+<li><span class="cs-n">2</span>One decode step appends the new token's key and value to the cache, in every layer, then attends from the single new query. There is no <code>is_causal</code> here, because that one query must see every stored key. Inside the call, scores are scaled, softmax turns them into weights that add to one, and the weights average the values into the output. <code>torch.cat</code> copies the stored keys and values into a new tensor each step, so real systems preallocate or page the cache instead of concatenating.</li>
 </ol></div></div>
 <p>The cache lives for one generation, and each new token adds one <var class="term">key</var> and one <var class="term">value</var> for each stored head in each layer, so a longer cache remembers more and costs more in direct proportion, capped by the context the model was trained on. Hugging Face's default <code>DynamicCache</code> grows token by token, while the static cache preallocates the full length so tensor shapes stay fixed, which is what <code>torch.compile</code> needs.</p>
 <p>Take a chat that keeps a user talking for an hour: the cache type is the thing to check first, since the two choices behave differently as the reply grows.</p>

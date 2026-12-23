@@ -1,6 +1,7 @@
 <h2 id="in-practice"><span class="secnum">2</span> Every batch runs frames to a CTC loss and updates the weights</h2>
 <p>Training teaches the encoder to transcribe: every batch runs <a href="audio-features.html">filterbank frames</a> through the front end and the encoder, scores the text with <var class="term">CTC</var>, and updates every weight. torchaudio ships the block stack ready-made as <code>torchaudio.models.Conformer</code>. It takes frames that are already subsampled and projected to the model width, plus each utterance's valid length, and returns the encoded frames and their lengths; padded frames past a length are masked out of attention.</p>
-<pre class="cs" data-cs="2-6,7-11"><code class="language-python">import torch, torchaudio
+<pre class="cs" data-cs="3-7,8-12"><code class="language-python">import torch, torchaudio
+BATCH, MIN_FRAMES, MAX_FRAMES = 2, 50, 100
 enc = torchaudio.models.Conformer(
     input_dim=256, num_heads=4,
     ffn_dim=1024, num_layers=16,
@@ -19,7 +20,9 @@ out, n_out = enc(x, n)</code></pre>
 <figure class="figure mtd-fig" id="fig-train-step"><!-- @include figures/02-fig-2.svg --><figcaption class="caption"><span class="fignum">Figure 2.</span> One training step; the band numbers match the train_step listing.</figcaption><div class="fig-drop" id="fig-train-step-drop"><button type="button" class="fig-drop-head" aria-expanded="false">Notes</button><div class="fig-drop-body"><p><a class="xref" href="#fig-train-step">Figure 2</a> shows one training step as four bands: the batch moves down the picture and the loop returns for the next batch. Band 1 subsamples the filterbank batch, band 2 runs the encoder and the head, band 3 scores the text with the CTC loss, and band 4 runs backward, the optimizer step, and the schedule step. Take one batch of utterances: it drops through all four bands and returns as the next batch, with the weights updated once along the way.</p></div></div>
 </figure>
 
-<pre class="cs" data-cs="3-5,7-13,14-15,16-19"><code class="language-python">import torch.nn as nn
+<pre class="cs" data-cs="5-7,9-15,16-17,18-21"><code class="language-python">import torch.nn as nn
+N_BANDS = 80
+# opt and sched are set up in the next listing
 
 # bands to model width, fewer frames
 front = nn.Conv1d(
@@ -46,7 +49,9 @@ def train_step(fb, n, tgt, tn):
 <li><span class="cs-n">4</span><code>zero_grad</code>, <code>backward</code>, <code>step</code>: one optimizer update, then one schedule tick per batch.</li>
 </ol></div></div>
 <p>The optimizer covers every trained module, the front end, the encoder and the head. <code>train_loader</code> is a DataLoader that yields filterbank batches padded to their longest utterance, with their lengths and padded targets.</p>
-<pre class="cs" data-cs="1-3,4-6,7-12,13-14"><code class="language-python">params = [*front.parameters(),
+<pre class="cs" data-cs="3-5,6-8,9-14,15-16"><code class="language-python">LR_PEAK, WARMUP_STEPS = 0.05, 25000
+# train_loader is set up for your data
+params = [*front.parameters(),
           *enc.parameters(),
           *head.parameters()]
 opt = torch.optim.Adam(params,
@@ -66,6 +71,7 @@ for batch in train_loader:
 <li><span class="cs-n">3</span>Warm-up first, then a decay with the inverse square root of the step (schedules in <a href="lr-schedules.html#warmup">Learning Rate Schedules</a>).</li>
 <li><span class="cs-n">4</span>Each batch is <code>(fb, n, tgt, tn)</code>, the filterbank frames, their lengths, the padded targets and their lengths; one training step per batch.</li>
 </ol></div></div>
+<p>Three settings are easy to get wrong in this training loop.</p>
 <ul>
 <li>Cost per step is one forward and one backward pass; attention grows with <var>\(T^{2}\)</var> and the other modules with <var>\(T\)</var>, so <var class="term">subsampling</var> cuts the attention cost by the square of the <var class="term">subsampling</var> factor.</li>
 <li>Training uses <var class="term">dropout</var> on each module and a warm-up followed by inverse-square-root decay.</li>

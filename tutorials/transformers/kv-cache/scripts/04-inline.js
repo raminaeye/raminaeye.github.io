@@ -9,35 +9,35 @@
   function draw(anim) {
     while (svg.firstChild) svg.removeChild(svg.firstChild);
     var n = +T.value, x0 = 14, y0 = 40;
-    el('text', { x: x0, y: 22, style: 'font-size:14px;font-weight:700' }, 'scores computed this step');
+    el('text', { x: x0, y: 22, style: 'font-size:14px;font-weight:400' }, 'scores computed this step');
     for (var r = 0; r < TMAX; r++) for (var c = 0; c <= r; c++) {
-      if (r >= n) { el('rect', { x: x0 + c * cell, y: y0 + r * cell, width: cell - 1, height: cell - 1, style: 'fill:none;stroke:#eaecee;stroke-width:.8px' }); continue; }
+      if (r >= n) { el('rect', { x: x0 + c * cell, y: y0 + r * cell, width: cell - 1, height: cell - 1, style: 'fill:none;stroke:var(--fig-panel);stroke-width:.8px' }); continue; }
       var lit = !on || r === n - 1;
       el('rect', { x: x0 + c * cell, y: y0 + r * cell, width: cell - 1, height: cell - 1, class: lit && anim ? 'tc-flash' : '',
-        style: lit ? 'fill:#f39c12;stroke:#b9770e;stroke-width:.8px' : 'fill:#e5e8e8;stroke:#ccd1d1;stroke-width:.8px' });
+        style: lit ? 'fill:var(--fig-amber);stroke:var(--fig-amber);stroke-width:.8px' : 'fill:var(--fig-panel);stroke:var(--fig-border);stroke-width:.8px' });
     }
     if (on && n > 1) {
-      el('path', { d: 'M' + x0 + ' ' + y0 + ' L' + (x0 + cell) + ' ' + y0 + ' L' + (x0 + n * cell) + ' ' + (y0 + (n - 1) * cell) + ' L' + (x0 + n * cell) + ' ' + (y0 + n * cell) + ' L' + x0 + ' ' + (y0 + n * cell) + ' Z', style: 'fill:none;stroke:#b9770e;stroke-width:1.2px;stroke-dasharray:4 3;opacity:.7' });
-      el('text', { x: x0 + 4, y: y0 + (n - 1) * cell - 4 > y0 + 10 ? y0 + Math.max(12, (n - 1) * cell / 2) : y0 + 12, style: 'font-size:14px;fill:#566573' }, 'reused');
+      el('path', { d: 'M' + x0 + ' ' + y0 + ' L' + (x0 + cell) + ' ' + y0 + ' L' + (x0 + n * cell) + ' ' + (y0 + (n - 1) * cell) + ' L' + (x0 + n * cell) + ' ' + (y0 + n * cell) + ' L' + x0 + ' ' + (y0 + n * cell) + ' Z', style: 'fill:none;stroke:var(--fig-amber);stroke-width:1.2px;stroke-dasharray:4 3;opacity:.7' });
+      el('text', { x: x0 + 4, y: y0 + (n - 1) * cell - 4 > y0 + 10 ? y0 + Math.max(12, (n - 1) * cell / 2) : y0 + 12, style: 'font-size:14px;fill:var(--fig-muted)' }, 'reused');
     }
     /* GPU memory frame: what is HELD between steps. Cache on: the stack stays; cache off: rebuilt, used, then freed */
     var fx = 238, fy = 30, fw = 116, fh = 270;
-    el('rect', { x: fx, y: fy, width: fw, height: fh, rx: 8, style: 'fill:#f8f9f9;stroke:#5d6d7e;stroke-width:1.6px' });
-    el('text', { x: fx + fw / 2, y: fy + 18, 'text-anchor': 'middle', style: 'font-size:14px;font-weight:700;fill:#34495e' }, 'GPU memory');
-    el('text', { x: fx + fw / 2, y: fy + 34, 'text-anchor': 'middle', style: 'font-size:14px;fill:#34495e' }, on ? 'held: the cache' : 'held: nothing');
-    el('text', { x: fx + 30, y: fy + fh - 8, 'text-anchor': 'middle', style: 'font-size:14px;fill:#a04000' }, 'K');
-    el('text', { x: fx + 86, y: fy + fh - 8, 'text-anchor': 'middle', style: 'font-size:14px;fill:#a04000' }, 'V');
+    el('rect', { x: fx, y: fy, width: fw, height: fh, rx: 8, style: 'fill:var(--fig-panel);stroke:var(--fig-muted);stroke-width:1.6px' });
+    el('text', { x: fx + fw / 2, y: fy + 18, 'text-anchor': 'middle', style: 'font-size:14px;font-weight:400;fill:var(--fig-ink)' }, 'GPU memory');
+    el('text', { x: fx + fw / 2, y: fy + 34, 'text-anchor': 'middle', style: 'font-size:14px;fill:var(--fig-ink)' }, on ? 'held: the cache' : 'held: nothing');
+    el('text', { x: fx + 30, y: fy + fh - 8, 'text-anchor': 'middle', style: 'font-size:14px;fill:var(--fig-amber)' }, 'K');
+    el('text', { x: fx + 86, y: fy + fh - 8, 'text-anchor': 'middle', style: 'font-size:14px;fill:var(--fig-amber)' }, 'V');
     var bh = 13, by = fy + fh - 26;
     for (var i = 0; i < n; i++) {
       var newest = on ? (i === n - 1) : true;
       var cls = on ? (newest && anim ? 'tc-flash' : '') : (anim ? 'tc-fade' : 'tc-gone');
       var a = { y: by - (i + 1) * bh, height: bh - 2, rx: 2, class: cls,
-        style: (on ? 'fill:' + (i < n - 1 ? '#f0b27a' : '#d35400') + ';stroke:#a04000;stroke-width:1px' : 'fill:#f5cba7;stroke:#a04000;stroke-width:1px;stroke-dasharray:3 2') };
+        style: (on ? 'fill:' + (i < n - 1 ? 'var(--fig-amber-fill)' : 'var(--fig-amber)') + ';stroke:var(--fig-amber);stroke-width:1px' : 'fill:var(--fig-amber-fill);stroke:var(--fig-amber);stroke-width:1px;stroke-dasharray:3 2') };
       a.x = fx + 10; a.width = 40; el('rect', a);
       var b2 = {}; for (var k in a) b2[k] = a[k]; b2.x = fx + 66; el('rect', b2);
     }
     if (!on) {
-      el('text', { x: fx + fw / 2, y: fy + 50, 'text-anchor': 'middle', style: 'font-size:14px;fill:#566573' }, 'rebuilt, then freed');
+      el('text', { x: fx + fw / 2, y: fy + 50, 'text-anchor': 'middle', style: 'font-size:14px;fill:var(--fig-muted)' }, 'rebuilt, then freed');
     }
     read.innerHTML = on ? '<strong>Cache on: one new row of work; memory held grows by one block.</strong> Earlier rows are reused, and the stack stays in memory between steps: that is the price of the saved work.'
                         : '<strong>Cache off: the whole table is recomputed; nothing is held.</strong> Every row lights again, and the keys and values are rebuilt, used once and freed.';

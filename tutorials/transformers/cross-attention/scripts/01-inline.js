@@ -91,52 +91,52 @@
     XA.KEY_DEG.forEach(function (a) {
       var R = S * XA.KN - 8, c = Math.cos(a * RAD), s = -Math.sin(a * RAD);
       gKeys.appendChild(el('line', { x1: CX, y1: CY, x2: f1(CX + R * c), y2: f1(CY + R * s),
-        style: 'stroke:#a04000;stroke-width:2.5px' }));
+        style: 'stroke:var(--fig-amber);stroke-width:2.5px' }));
       var bx = CX + (R - 2) * c, by = CY + (R - 2) * s, tx = CX + (R + 8) * c, ty = CY + (R + 8) * s;
       gHeads.appendChild(el('path', { d: 'M' + f1(tx) + ',' + f1(ty) + ' L' + f1(bx - 5 * s) + ',' + f1(by + 5 * c) +
         ' L' + f1(bx + 5 * s) + ',' + f1(by - 5 * c) + ' z', 'class': 'xa-head',
-        style: 'fill:#a04000;stroke:#ffffff;stroke-width:1px;stroke-linejoin:round' }));
+        style: 'fill:var(--fig-amber);stroke:var(--fig-panel);stroke-width:1px;stroke-linejoin:round' }));
     });
     var qLine = el('line', { x1: CX, y1: CY, x2: CX, y2: CY, 'marker-end': 'url(#xaQ)',
-      style: 'stroke:#7d3c98;stroke-width:3.5px;stroke-linecap:round' });
+      style: 'stroke:var(--fig-violet);stroke-width:3.5px;stroke-linecap:round' });
     gQ.appendChild(qLine);
     /* white direction stub inside the handle, for lengths too short for the purple arrow */
     var stub = el('line', { x1: CX, y1: CY, x2: CX, y2: CY, 'marker-end': 'url(#xaW)',
-      style: 'stroke:#ffffff;stroke-width:2.5px;stroke-linecap:round;pointer-events:none;display:none' });
+      style: 'stroke:var(--fig-panel);stroke-width:2.5px;stroke-linecap:round;pointer-events:none;display:none' });
     svg.appendChild(stub);
     var chips = XA.EN.map(function () {
-      var c = el('rect', { x: 0, y: 0, width: 0, height: 0, rx: 4, style: 'fill:#d1f2eb;display:none' });
+      var c = el('rect', { x: 0, y: 0, width: 0, height: 0, rx: 4, style: 'fill:var(--fig-teal-fill);display:none' });
       gChip.appendChild(c); return c;
     });
     var barFill = [], barPct = [];
     XA.COLX.forEach(function (x) {
-      gBars.appendChild(el('rect', { x: x - XA.BAR_W / 2, y: XA.BAR_TOP, width: XA.BAR_W, height: XA.BAR_H, style: 'fill:#eef1f4' }));
-      var b = el('rect', { x: x - XA.BAR_W / 2, y: XA.BAR_TOP + XA.BAR_H, width: XA.BAR_W, height: 0, style: 'fill:#117a65' });
-      var p = el('text', { x: x, y: XA.BAR_TOP + XA.BAR_H + 20, 'text-anchor': 'middle', 'class': 'xa-b', style: 'fill:#117a65' }, '');
+      gBars.appendChild(el('rect', { x: x - XA.BAR_W / 2, y: XA.BAR_TOP, width: XA.BAR_W, height: XA.BAR_H, style: 'fill:var(--fig-panel)' }));
+      var b = el('rect', { x: x - XA.BAR_W / 2, y: XA.BAR_TOP + XA.BAR_H, width: XA.BAR_W, height: 0, style: 'fill:var(--fig-teal)' });
+      var p = el('text', { x: x, y: XA.BAR_TOP + XA.BAR_H + 20, 'text-anchor': 'middle', 'class': 'xa-b', style: 'fill:var(--fig-teal)' }, '');
       gBars.appendChild(b); gBars.appendChild(p); barFill.push(b); barPct.push(p);
     });
     /* value rows: the same chip frames the top word's row; a card-coloured underlay keeps the cell shading true */
     var P = XA.VCH_PAD;
     var vchips = XA.COLX.map(function (x, j) {
       var c = el('rect', { x: x - 33.5 - P, y: XA.VAL_TOP - P, width: 67 + 2 * P, height: XA.VAL_H + 2 * P, rx: 4,
-        style: 'fill:#d1f2eb;display:none' });
+        style: 'fill:var(--fig-teal-fill);display:none' });
       gVals.appendChild(c);
-      gVals.appendChild(el('rect', { x: x - 33.5, y: XA.VAL_TOP, width: 67, height: XA.VAL_H, style: 'fill:#fbfcfd' }));
+      gVals.appendChild(el('rect', { x: x - 33.5, y: XA.VAL_TOP, width: 67, height: XA.VAL_H, style: 'fill:var(--fig-bg)' }));
       XA.V[j].forEach(function (v, c2) {
         gVals.appendChild(el('rect', { x: x - 33.5 + c2 * (XA.VAL_W + 1), y: XA.VAL_TOP, width: XA.VAL_W, height: XA.VAL_H,
-          style: 'fill:#1e8449;fill-opacity:' + v + ';stroke:#c8d6cc;stroke-width:1px' }));
+          style: 'fill:var(--fig-teal);fill-opacity:' + v + ';stroke:var(--fig-border);stroke-width:1px' }));
       });
       return c;
     });
     var outCells = [0, 1, 2, 3].map(function (c) {
       var r = el('rect', { x: XA.OUT_X0 + c * (XA.OUT_W + XA.OUT_GAP), y: XA.OUT_TOP, width: XA.OUT_W, height: XA.OUT_H,
-        style: 'fill:#1e8449;fill-opacity:0.5;stroke:#c8d6cc;stroke-width:1px' });
+        style: 'fill:var(--fig-teal);fill-opacity:0.5;stroke:var(--fig-border);stroke-width:1px' });
       gOut.appendChild(r); return r;
     });
     /* state: stored angle (degrees) and length; a preset name while one is active */
     var ang = XA.PRESET.chat[0], len = XA.PRESET.chat[1], active = 'chat';
     function stateQ() { return len > 0 ? qpol(ang, len) : [0, 0]; }
-    function strongWord(k) { return '<strong style="color:#a04000">' + XA.EN[k] + '</strong>'; }
+    function strongWord(k) { return '<strong style="color:var(--fig-amber)">' + XA.EN[k] + '</strong>'; }
     function draw() {
       var q = stateQ(), w = weights(q), o = output(w), centre = len === 0;
       var p = pcts(w), T = centre ? [] : topSet(p);

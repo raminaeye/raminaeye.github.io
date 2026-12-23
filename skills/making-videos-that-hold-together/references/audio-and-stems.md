@@ -3,8 +3,8 @@
 ## Contents
 
 - [Separate Stems and Transition Sync](#separate-stems-and-transition-sync)
-- [Musical Quality Pass vs Loudness Gate](#musical-quality-pass-vs-loudness-gate)
-- [Scene Sound Map and Layered Foley Principles](#scene-sound-map-and-layered-foley-principles)
+- [Scene-Relevant Soundtrack and Musical Quality](#scene-relevant-soundtrack-and-musical-quality)
+- [Scene Sound Map and Physical-Cause Sound Realism](#scene-sound-map-and-physical-cause-sound-realism)
 - [Eyes-Closed Test, Density Gate, and Measured Cue Margins](#eyes-closed-test-density-gate-and-measured-cue-margins)
 
 ## Separate Stems and Transition Sync
@@ -16,15 +16,19 @@
   - Bridge all other world transitions on musical downbeats with a brief centered audio crossfade and reverb tail overlapping the visual motion bridge.
   - Verify every transition joint by **waveform/loudness sampling around the timestamp plus listening**—diagnose and fix root causes of any gap or lag (late crossfade, clipped tail, inter-clip silence, or late cue) rather than nudging blindly by ear.
 
-## Musical Quality Pass vs Loudness Gate
+## Scene-Relevant Soundtrack and Musical Quality
 
-- **Measured level gate:** Probe and report integrated loudness (`LUFS`) and true peak (`dBTP`) on the delivered file. The driving action score sits clearly above effects, the quieter reality world sits clearly below it, `0` samples clip, and story cues duck or cut the score deliberately.
-- **Loudness is NOT musical quality (calibration proof):** In a real production cut whose animation was approved as top-notch, the mix measured an ideal **`-16.01 LUFS` integrated and `-0.38 dBTP` true peak** while the soundtrack itself sounded terrible. Passing `LUFS`/`dBTP` never passes a score.
-- **Mandatory 3-direction musical listening pass:**
-  1. Brainstorm `>= 3` distinct score directions and sketch/generate candidates before choosing.
-  2. Audition candidates **against the moving picture** for: a hummable motif, purposeful harmonic movement, driving rhythm, authentic instrument timbre, rising dynamic arc across each set piece with punctuated climaxes/impacts/jokes, and a clear simple melody with breathing room (never aimless note noodling) in quiet reality scenes.
-  3. **Hard musical rejections:** Reject generic stock loops, cheap synth imitations of acoustic instruments, random motif-less notes, and flat single-intensity walls of sound.
-- **Concrete instrumentation (never bare genre labels):** Specify exact instruments and energy curves, and generate original scores (never copyrighted tracks). For high-intensity anime/action battle scenes, **electric guitar and driving bass** carry fight intensity alongside tradition-specific instruments (such as taiko drums, shamisen, shakuhachi, koto, and choir).
+Music is storytelling, not background filler. **Scene fit and genuine musical quality always come BEFORE loudness or technical mixing:**
+
+1. **Write a beat-by-beat Scene Music Map before generating any track:** For every scene/beat, lock four answers:
+   - **Emotional & narrative mood:** What should the viewer *feel* here (cozy domestic calm, escalating mythic tension, deadpan visual comedy, triumphant payoff)?
+   - **Relevant musical world & concrete instrumentation:** Pick music that genuinely belongs to that world—never bare genre labels or mismatched stock tracks (e.g., for high-intensity anime/action fights, **electric guitar and driving bass** carry fight intensity alongside tradition-specific instruments like taiko drums, shamisen, shakuhachi, koto, and choir; for a quiet ordinary room, a clean, simple, memorable acoustic/plucked melody with breathing room—never epic orchestra over a mundane moment or aimless noodling).
+   - **Visual beat reaction (arc & phrasing):** Music must react to what happens on screen—build tension into the setup, dip/hold breath before a major impact, hit on climaxes and visual jokes, shift cleanly at world cuts, and resolve on the ending payoff (never one flat loop pasted unchanged across shifting beats).
+   - **Real-track craft:** Require a hummable returning motif that unifies the video, purposeful harmonic movement, driving groove, and authentic instrument timbre. Generate original scores (never copyrighted tracks).
+2. **Mandatory 3-direction brainstorm & picture-locked taste check:**
+   - Brainstorm `>= 3` distinct soundtrack directions, audition candidates **against the moving picture**, and ask scene by scene: *"Does this music belong to this exact scene and make it more exciting, funnier, or more alive?"*
+   - **Hard musical rejections:** Reject any track that feels disconnected from the on-screen world, generic stock loops, cheap synth imitations of real instruments, random motif-less notes, or flat single-intensity walls of sound.
+3. **Technical level gate (checked AFTER musical relevance passes):** Probe integrated loudness (`LUFS`) and true peak (`dBTP`) so driving action sits clearly above effects, quieter worlds sit clearly below it, `0` samples clip, and cues duck the score cleanly. *Calibration proof:* A cut measured an ideal **`-16.01 LUFS` / `-0.38 dBTP`** while the soundtrack was still terrible—clean levels never excuse a boring or scene-mismatched track.
 
 ## Scene Sound Map and Physical-Cause Sound Realism
 

@@ -78,9 +78,9 @@
         }
         for (i = 0; i < dots.length; i++) {
           dots[i].classList.toggle('active', i === cur);
-          dots[i].setAttribute('aria-current', i === cur ? 'true' : 'false');
+          if (i === cur) { dots[i].setAttribute('aria-current', 'step'); } else { dots[i].removeAttribute('aria-current'); }
         }
-        outcomeEl.textContent = outcomes[cur];
+        outcomeEl.textContent = 'Step ' + (cur + 1) + ' of ' + outcomes.length + '. ' + outcomes[cur];
         tallyEl.innerHTML = tally[cur];
         document.getElementById('stepPrev').disabled = (cur === 0);
         document.getElementById('stepNext').disabled = (cur === outcomes.length - 1);

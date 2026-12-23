@@ -58,25 +58,25 @@
     else if (st === 'part') msg = 'With <var class="term">one sink</var>, only part of the parked attention has its anchor. One or two first tokens recover quality only partly.';
     else if (t <= SLOTS && S < 4) msg = 'The cache is not full yet. The first tokens are still stored, so the stream still works.';
     else msg = 'With <var class="term">sinks</var> in place, the parked attention keeps its anchor. The window rolls behind them and the stream stays stable.';
-    read.innerHTML = msg;
+    read.innerHTML = S + (S === 1 ? ' first token' : ' first tokens') + ' kept, token ' + t + ' of ' + TMAX + '. ' + msg;
   }
-  function stop() { if (timer) clearTimeout(timer); timer = null; play.textContent = 'Play'; }
+  function stop() { if (timer) clearTimeout(timer); timer = null; play.textContent = 'Play'; read.setAttribute('aria-live', 'polite'); }
   function tick() { beat = Date.now(); if (t >= TMAX) { stop(); return; } t++; draw(); timer = setTimeout(tick, 450); }
   play.addEventListener('click', function () {
     if (timer && Date.now() - beat < 2000) { stop(); return; }
-    stop(); if (t >= TMAX) { t = 1; draw(); } play.textContent = 'Pause'; beat = Date.now(); timer = setTimeout(tick, 300);
+    stop(); if (t >= TMAX) { t = 1; draw(); } read.setAttribute('aria-live', 'off'); play.textContent = 'Pause'; beat = Date.now(); timer = setTimeout(tick, 300);
   });
   reset.addEventListener('click', function () { stop(); t = 1; draw(); });
   for (var i = 0; i < sBtns.length; i++) sBtns[i].addEventListener('click', function () {
     S = +this.getAttribute('data-s');
-    for (var k = 0; k < sBtns.length; k++) sBtns[k].classList.toggle('active', sBtns[k] === this);
+    for (var k = 0; k < sBtns.length; k++) { sBtns[k].classList.toggle('active', sBtns[k] === this); sBtns[k].setAttribute('aria-pressed', sBtns[k] === this ? 'true' : 'false'); }
     draw();
   });
   /* walkthrough stages: no sinks kept, four sinks kept, one sink kept */
   document.getElementById('snTool').wtStep = function (ordinal) {
     var stages = [0, 4, 1];
     stop(); S = stages[Math.max(0, Math.min(stages.length - 1, ordinal | 0))]; t = 30;
-    for (var k = 0; k < sBtns.length; k++) sBtns[k].classList.toggle('active', +sBtns[k].getAttribute('data-s') === S);
+    for (var k = 0; k < sBtns.length; k++) { sBtns[k].classList.toggle('active', +sBtns[k].getAttribute('data-s') === S); sBtns[k].setAttribute('aria-pressed', +sBtns[k].getAttribute('data-s') === S ? 'true' : 'false'); }
     draw();
   };
   draw();

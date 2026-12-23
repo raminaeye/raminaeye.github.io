@@ -45,6 +45,7 @@
     var msg = g === 32 ? '<var class="term">Multi-head</var> means every query head reads its own stored head. The box is full, so there is the most to read every step.'
             : g === 1 ? '<var class="term">MQA</var> means one stored head serves every query head. There is the least to read, and the rows still differ.'
             : '<var class="term">' + gLab.textContent + '</var> means each stored head serves a group of query heads. Rows inside a bracket still differ, because each query head keeps its own question.';
+    msg += ' Each stored head serves ' + (H / g) + (H / g === 1 ? ' query head' : ' query heads') + ', and the cache read is ' + g + ' over ' + H + ' of the multi-head cache.';
     if (g === 8) msg += ' This is Mistral 7B\'s configuration (32 query heads, 8 key-value heads).';
     read.innerHTML = msg;
     document.getElementById('gqaMinus').disabled = gi === 0; document.getElementById('gqaPlus').disabled = gi === GS.length - 1;

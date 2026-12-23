@@ -247,7 +247,7 @@
            in-column labels used to sit on top of the corridor and its dots. */
         hw.appendChild(label(inX + colW / 2, top + S + 20, '768 in', 'hw-label'));
         hw.appendChild(label(oX + colW / 2, top + S + 20, '768 out', 'hw-label'));
-        var corrLab = label(cX + cLen / 2, top + S + 38, (mobile ? 'orange width grows with r' : 'trainable, orange width grows with r (log scale)'), 'hw-tag');
+        var corrLab = label(cX + cLen / 2, top + S + 38, (mobile ? 'corridor width grows with r' : 'trainable corridor, width grows with r (log scale)'), 'hw-tag');
         hw.appendChild(corrLab);
 
         /* largest-rank punchline tag above the corridor; two lines on mobile. */
@@ -405,7 +405,7 @@
         reserveRankStats();
       }
       function rankStatsHtml(i) {
-        return verdict(ranks[i]);
+        return 'Rank r = ' + ranks[i] + '. ' + verdict(ranks[i]);
       }
       /* Scroll-stability (2026-10-09): the revealed stats grow as r sweeps
          and the div grows with them, moving the page mid-Play. Reserve

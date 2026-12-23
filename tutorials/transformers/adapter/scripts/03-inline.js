@@ -17,7 +17,7 @@
         var h = heights[i];
         bar.setAttribute('height', h);
         bar.setAttribute('y', 95 - h / 2);
-        statsEl.textContent = verdicts[i];
+        statsEl.textContent = 'Bottleneck width ' + widths[i] + '. ' + verdicts[i];
         slider.setAttribute('aria-valuetext', 'width ' + widths[i]);
       }
       slider.addEventListener('input', update);

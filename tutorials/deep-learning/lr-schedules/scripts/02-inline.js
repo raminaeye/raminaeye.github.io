@@ -16,6 +16,8 @@ window.OPWALK = function (id, n, draw, reads, lines) {
     });
     prev.disabled = cur === 0; next.disabled = cur === n - 1;
   }
+  var demoEl = document.getElementById(id);
+  if (demoEl) demoEl.wtStep = function (ordinal) { cur = Math.max(0, Math.min(n - 1, ordinal | 0)); show(); };
   prev.addEventListener('click', function () { if (cur > 0) { cur--; show(); } });
   next.addEventListener('click', function () { if (cur < n - 1) { cur++; show(); } });
   reset.addEventListener('click', function () { cur = 0; show(); });

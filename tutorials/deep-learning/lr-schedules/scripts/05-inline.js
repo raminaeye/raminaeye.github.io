@@ -2,7 +2,7 @@
 (function () {
   var svg = document.getElementById('slSvg'); if (!svg) return;
   var K = window.OPK, seg = document.getElementById('slFam'), pk = document.getElementById('slPeak'), rd = document.getElementById('slRead');
-  var fam = 'wcos', st = {}, N = 300, X0 = 40, X1 = 332;
+  var fam = 'wcos', st = {}, N = 300, X0 = 72, X1 = 600;
   function rate(u, P) {
     if (fam === 'const') return P;
     if (fam === 'step') return P * (u < 0.4 ? 1 : (u < 0.75 ? 0.3 : 0.08));
@@ -26,19 +26,22 @@
     return o;
   }
   function draw(o, u) {
-    var h = K.tx(4, 16, 'learning rate', 15.5, 'start', '#555');
+    var h = '<rect x="1" y="1" width="638" height="558" rx="14" style="fill:var(--fig-bg);stroke:var(--fig-border);stroke-width:1.2px"/>'
+      + '<rect x="56" y="48" width="560" height="164" rx="10" style="fill:var(--fig-panel);stroke:var(--fig-border);stroke-width:1.2px"/>'
+      + '<rect x="56" y="256" width="560" height="236" rx="10" style="fill:var(--fig-panel);stroke:var(--fig-border);stroke-width:1.2px"/>';
+    h += K.tx(32, 36, 'learning rate', 13.5, 'start', 'var(--fig-muted)');
     function X(t) { return X0 + t / N * (X1 - X0); }
-    function YR(a) { return 108 - a * 82; }
-    function YL(l) { return 268 - Math.min(1.25, l) / 1.25 * 128; }
-    h += K.ln(X0, 108, X1, 108, '#7f8c8d', 1.5) + K.ln(X0, 22, X0, 108, '#7f8c8d', 1.5);
+    function YR(a) { return 196 - a * 124; }
+    function YL(l) { return 476 - Math.min(1.25, l) / 1.25 * 196; }
+    h += K.ln(X0, 196, X1, 196, 'var(--fig-muted)', 1.5) + K.ln(X0, 64, X0, 196, 'var(--fig-muted)', 1.5);
     var p = []; for (var t = 0; t <= u; t++) p.push([X(t), YR(o.r[t])]);
-    if (p.length > 1) h += K.pl(p, '#7d3c98', 3);
-    h += K.tx(4, 134, 'training loss', 15.5, 'start', '#555');
-    h += K.ln(X0, 268, X1, 268, '#7f8c8d', 1.5) + K.ln(X0, 140, X0, 268, '#7f8c8d', 1.5);
+    if (p.length > 1) h += K.pl(p, 'var(--fig-violet)', 3);
+    h += K.tx(32, 244, 'training loss', 13.5, 'start', 'var(--fig-muted)');
+    h += K.ln(X0, 476, X1, 476, 'var(--fig-muted)', 1.5) + K.ln(X0, 272, X0, 476, 'var(--fig-muted)', 1.5);
     var top = [], bot = [], mid = [];
     for (var t = 0; t <= u; t += 2) { top.push([X(t), YL(o.m[t] + o.w[t])]); bot.push([X(t), YL(Math.max(0, o.m[t] - o.w[t]))]); mid.push([X(t), YL(o.m[t])]); }
-    if (mid.length > 1) { h += K.ar(top.concat(bot.reverse()), '#1f618d', 0.2) + K.pl(mid, '#1f618d', 2.6); }
-    h += K.tx(X1, 290, 'training steps', 15.5, 'end', '#555');
+    if (mid.length > 1) { h += K.ar(top.concat(bot.reverse()), 'var(--fig-blue)', 0.18) + K.pl(mid, 'var(--fig-blue)', 2.6); }
+    h += K.tx(X1, 516, 'training steps', 13.5, 'end', 'var(--fig-muted)');
     svg.innerHTML = h;
   }
   var pkV = document.getElementById('slPeakVal');
@@ -51,5 +54,7 @@
   }
   Array.prototype.forEach.call(seg.querySelectorAll('button'), function (b) { b.addEventListener('click', function () { fam = b.getAttribute('data-v'); go(); }); });
   pk.addEventListener('input', go);
+  var fams = ['const', 'step', 'cos', 'wcos', 'sgdr', 'one'];
+  document.getElementById('optScheduleLab').wtStep = function (ordinal) { fam = fams[Math.max(0, Math.min(fams.length - 1, ordinal | 0))]; go(); };
   go();
 })();

@@ -1,18 +1,20 @@
 
 (function () {
-  var K = window.OPK, X0 = 30, X1 = 330, Y0 = 30, Y1 = 190;
+  var K = window.OPK, X0 = 72, X1 = 600, Y0 = 64, Y1 = 280;
   function r(u) { return u < 0.1 ? u / 0.1 : 0.1 + 0.45 * (1 + Math.cos(Math.PI * (u - 0.1) / 0.9)); }
   var PH = [[0, 0.1], [0.08, 0.2], [0.2, 0.88], [0.88, 1]];
   function draw(s) {
-    var h = K.tx(4, 18, 'learning rate', 15.5, 'start', '#555');
-    h += K.ln(X0, Y1, X1, Y1, '#7f8c8d', 1.5) + K.ln(X0, Y0, X0, Y1, '#7f8c8d', 1.5);
+    var h = '<rect x="1" y="1" width="638" height="358" rx="14" style="fill:var(--fig-bg);stroke:var(--fig-border);stroke-width:1.2px"/>'
+      + '<rect x="56" y="52" width="560" height="244" rx="10" style="fill:var(--fig-panel);stroke:var(--fig-border);stroke-width:1.2px"/>';
+    h += K.tx(32, 36, 'learning rate', 13.5, 'start', 'var(--fig-muted)');
+    h += K.ln(X0, Y1, X1, Y1, 'var(--fig-muted)', 1.5) + K.ln(X0, Y0, X0, Y1, 'var(--fig-muted)', 1.5);
     var a = PH[s];
-    h += '<rect x="' + K.n(X0 + a[0] * (X1 - X0)) + '" y="' + Y0 + '" width="' + K.n((a[1] - a[0]) * (X1 - X0)) + '" height="' + (Y1 - Y0) + '" style="fill:#7d3c98;fill-opacity:.12"/>';
+    h += '<rect x="' + K.n(X0 + a[0] * (X1 - X0)) + '" y="' + Y0 + '" width="' + K.n((a[1] - a[0]) * (X1 - X0)) + '" height="' + (Y1 - Y0) + '" style="fill:var(--fig-violet-fill)"/>';
     var p = [], q = [];
     for (var i = 0; i <= 200; i++) { var u = i / 200; p.push([X0 + u * (X1 - X0), Y1 - r(u) * (Y1 - Y0)]); if (u >= a[0] && u <= a[1]) q.push(p[p.length - 1]); }
-    h += K.pl(p, '#bdc3c7', 2.5) + K.pl(q, '#7d3c98', 4);
+    h += K.pl(p, 'var(--fig-muted)', 2.5) + K.pl(q, 'var(--fig-violet)', 4);
     var names = ['warmup', 'peak', 'cosine fall', 'floor'], cx = X0 + (PH[s][0] + PH[s][1]) / 2 * (X1 - X0);
-    h += K.tx(Math.max(X0 + 34, Math.min(X1 - 48, cx)), Y1 + 24, names[s], 15.5, 'middle', '#7d3c98', 1);
+    h += K.tx(Math.max(X0 + 40, Math.min(X1 - 56, cx)), Y1 + 40, names[s], 13.5, 'middle', 'var(--fig-violet)');
     return h;
   }
   window.OPWALK('lrWalk', 4, draw, [

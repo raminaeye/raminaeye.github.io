@@ -61,18 +61,27 @@ Both `Skills` and `Tutorials` render live embedding-style k-means scatter plots 
 | Action semantics & zero visible hints | First press selects (`Skills` highlights matching roles/plates; `Tutorials` highlights item/category); second press on a `Tutorials` circle opens its tutorial URL. **Zero visible instruction or hint lines on the page** — keep action hints strictly inside `aria-label` / `aria-live` |
 | Reduced motion | Renders the settled **`100%`-annotated, fully cluster-colored** frame immediately and locks the timer so observers or selection resets never clear annotations |
 
-## Pinned-Scene Scroll Enhancement
+## Pinned-Scene Scroll Enhancement (Scroll-in-Place Zoom Pattern)
 
-Pinned-scene stages hold a clean viewport stage (such as a role timeline beat or Summary plate) while native vertical scroll scrubs gentle layered transitions—never delaying recruiter scanning or trapping facts.
+Inspired by modern editorial storytelling portfolios (scroll-in-place depth transitions — inspiration only, never copied literally), pinned-scene and zoom stages give the resume tactile architectural depth as the reader scrolls naturally, without ever delaying recruiter scanning or trapping facts.
 
-1. **Native scroll + CSS `position: sticky` only:** Use a `.pin-track` (`150-250vh` desktop; `120-160vh` or unpinned static flow on `390px` phone whenever stage content is tall) containing a `position: sticky` stage. Never hijack `wheel` events, lock scroll, use decorative WebGL, or load smooth-scroll libraries that alter `Ctrl/Cmd+F` or keyboard scroll steps.
+1. **Native scroll + CSS `position: sticky` only:**
+   - **Floating chapter rail (`.chapter-nav`):** Pin a sleek translucent chapter pill nav (`position: sticky; top: 12px; z-index: 60;`) with direct `#anchor` pills for every section and a live horizontal scroll-progress bar. Because `.chapter-nav` serves as the sticky orientation header, set `.sec-head { position: static; }` so section headers never collide with or slide over the floating nav.
+   - **Scroll-scrubbed zoom-in / zoom-out cards (`.z-card`):** Map each section/role card's viewport focal progress `v ∈ [-1, 1]` through a damped `requestAnimationFrame` native-scroll loop (`lerp ≈ 0.12–0.14`) to a **3-zone curve**:
+     - *Entering bottom (`v` from `+1.0` to `+0.42`):* zoom in smoothly (`scale(0.925) → scale(1.0)`, `translate3d(0, 22px, 0) → 0`, `opacity: 0.56 → 1.0`).
+     - *Reading sweet spot (`|v| <= 0.42`):* **flat still reading plateau** at exact `scale(1.0); opacity: 1.0; transform: none`.
+     - *Exiting top (`v` from `-0.42` to `-1.0`):* zoom out softly (`scale(1.0) → scale(0.925)`, `translate3d(0, -14px, 0)`, `opacity: 1.0 → 0.56`).
+     - *Zero empty frames:* Enforce an **opacity floor `>= 0.48`** everywhere so fast scrolling, `PageDown`, or `End` never lands on a blank/black/blue frame.
+     - *Subtle multi-layer parallax:* Keep foreground logo chips (`.tile`) within `±7px` (`~1.06x` relative to the card) so motion feels sculptural without seasickness.
+   - **Sticky pinned showcase tracks (`.z-pin-track` / `.z-pin-stage`):** On desktop (`>= 900px`), wrap showcase sections (`Skills` and `Tutorials` k-means plots) in a `125–150vh` `.z-pin-track` with a `position: sticky; top: 72px;` `.z-pin-stage` that holds in place while zooming gently (`0.955 → 1.01 → 0.965`) with a subtle `ZOOM` progress meter, then releases jump-free into normal flow. Unpin cleanly (`position: static; min-height: auto`) at `<= 899px` phone widths so tall content never clips.
+   - Never hijack `wheel` events, lock scroll, use decorative WebGL, or load smooth-scroll libraries that alter `Ctrl/Cmd+F` or keyboard scroll steps.
 2. **Single DOM truth & real raw-HTML numbers:** Every role, bullet, metric, and date exists **once** in normal document flow. **Raw HTML must contain real numbers at byte 0** (never `0` waiting for a JavaScript counter).
-3. **Compositor budget (`transform` and `opacity` only):** Smooth progress with either `0.6-1.0s` scrub or `0.08-0.12` per-frame damping (never both stacked), tight parallax (`0.85x` back, `1.0x` mid, `1.1x` fore), `60-120ms` card stagger, still reading beats at pin entry/exit, and jump-free release refreshed after `document.fonts.ready`.
+3. **Compositor budget (`transform` and `opacity` only):** Never animate `top`, `left`, `width`, or `height`. Refresh geometry after `document.fonts.ready` and `resize`.
 4. **Instant navigation & keyboard parity:**
    - Screen 1 delivers Name, Role, Summary hook, and Contact immediately with `0` theatrical scroll gate.
-   - Visible skip-scene controls and `#anchor` links land directly in the exact target pin state with `scroll-margin-top` clearing sticky chrome (`0px` clipped headings).
-   - `Tab`, `Shift+Tab`, `Home`, `End`, `PageDown`, `PageUp`, and Arrow keys work cleanly with visible `:focus-visible` outlines. Toggle `inert` on offstage layers so focus **never** lands inside hidden (`opacity: 0`) content.
+   - Floating `.chapter-nav` pills and `#anchor` links land directly on the target section with `scroll-margin-top >= 76px` clearing sticky chrome (`0px` clipped headings).
+   - `Tab`, `Shift+Tab`, `Home`, `End`, `PageDown`, `PageUp`, and Arrow keys work cleanly with visible `:focus-visible` outlines. On `focusin`, snap the focused card/stage immediately to `scale(1.0); opacity: 1.0`. Toggle `inert` on any offstage layer if a multi-slide pin hides inactive steps.
 5. **Mandatory fallbacks:**
-   - `prefers-reduced-motion: reduce`: unpins stages into plain stacked sections.
-   - `@media print`: unpins and expands all stages into the exact 3-page print layout.
-   - JavaScript disabled: base CSS renders all stages unpinned at `opacity: 1; transform: none` so the complete resume reads top to bottom.
+   - `prefers-reduced-motion: reduce`: disables all zoom/parallax transforms and unpins all `.z-pin-track` stages (`transform: none !important; opacity: 1 !important`).
+   - `@media print`: hides `.chapter-nav` and `.z-stage-meter`, unpins and expands all stages with `transform: none !important; opacity: 1 !important`, preserving the exact 3-page print layout.
+   - JavaScript disabled (`html.no-js`): base CSS renders all stages unpinned at `opacity: 1; transform: none` so the complete resume reads top to bottom.

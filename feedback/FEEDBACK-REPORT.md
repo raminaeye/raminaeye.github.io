@@ -259,3 +259,59 @@ Balance creativity, complexity, and beauty against cohesiveness and consistency,
 Every clip is anchored to the identity sheet and approved board, one clip at a time.
 Frame check face, character count, identity, motion, geography, and scale before accepting a clip, and reject drift instead of hoping the next scene fixes it.
 Prompt templates carry identity locks, maximum characters in frame, environment, enemy, and interaction, repeated exactly every clip.
+
+## Feedback since video diffusion, 2026-12-23 morning
+
+## Video Atlas v18 rejection feedback
+
+Ramin rejected the extended v18 cut for static background characters, duplicate characters, and a still tornado. Motion that reads as a frozen backdrop fails even when the foreground action is correct. A tornado or hazard must move, churn, and affect the scene, or it reads as a prop pasted into the frame. Duplicates remain a hard failure after many rounds, so identity counting cannot be a spot check.
+His correction is binding and changes the structure. Use solo scenes or two racer scenes only, never pack scenes. Each character story runs separate at its own pace. Every racer interacts meaningfully with the environment and with enemies, so powers are shown against something, not displayed in empty space. Faces stay unchanged from the original character sheet in every scene.
+The ending geography changed and must be locked in the plan. The cone is a giant building that Atlas cannot enter. The other three racers fight interior obstacles and each other inside for the heavily guarded trophy. Atlas lifts and throws the whole cone with them inside, then grabs the trophy. Everyone ends happy with confetti and fireworks except grumpy Osiris.
+Plan before generating, one scene at a time. Frame check each scene and regenerate that scene only when it fails. Diffusion carries action and beauty. Deterministic work carries stitching, timing, names, scale, and music for cohesiveness. Music stays cinematic leitmotif work, never bland backing.
+The diffusion balance already pushed in this report is not repeated. The new lesson is scene composition as a consistency tool. Fewer characters per frame, separate arcs, and environment interaction reduce drift more than longer prompts do. The skill must require a per scene character count cap, a background motion check, a hazard motion check, and a face match check against the sheet before a clip is accepted.
+
+## Resume feedback, axis and clusters
+
+The 3D k-means axis was flattened and then restored. A flattened axis destroys the depth reading that the plot exists to show, so axis proportions are a locked design value, not a tuning knob a fix may quietly change. Any change to axis scale, camera, or projection needs a rendered before and after check at phone and desktop width.
+Clusters formed a line instead of round clusters, and labels were packed and unreadable. A cluster must read as a round blob with points farther apart inside it, so label text stays readable. The skill must require per cluster settled spread in both axes, minimum point spacing tied to label size, and a rendered check at 390 and 1280. A line formation fails. Packed unreadable labels fail. Settled state is checked, not only the animation path.
+
+## Transformer session feedback, retiming refusal
+
+Retiming was priced at 9 units and 381 words with zero new audio, cold audit passed with no missed unit, and the lane refused to invent a patch. Landed proof covered 1 of 15 pages with 14 named as having no proof. Marker playback stayed UNTESTED.
+The lesson is that a refusal with exact pricing is useful work. The skill must say that when the sanctioned route cannot produce a patch, the lane prices the work, names the missing proof per page, and stops, instead of fabricating a patch or claiming all pages from one page of proof. A claim covering 15 pages needs proof rows for 15 pages.
+
+## LLM session 1 feedback, U3 packet
+
+The U3 packet of 336 edits was built as text, landed U2 overlap was proven zero, a U1 dependency stop was named, and slot order with loader handling was written. Render and gates stayed UNTESTED.
+The lesson is dependency honesty. A packet that depends on an earlier unit must name that dependency as a stop, not build past it. Overlap zero against landed work is proven before a packet is offered for landing, and loader bumps happen once in the landing commit, not per packet.
+
+## Math session feedback, proof rows
+
+Proof rows were added for all 26 slugs, with cold audit and audio unblock order ready, and every added row stayed UNTESTED. Closure packets for all 26 slugs were complete with a full set audit and landing sheet.
+The lesson is that a proof row is a claim slot, not proof. The skill must keep row existence, rendered proof, and gate proof as separate states, so a complete table never reads as a complete verification. Audio unblock order belongs in the same sheet, since transcript splice work depends on landing order.
+
+## Deep Learning session feedback, splice correction
+
+A splice correction covered six files with 217 cumulative steps named, totals audited to patch 106 and grand total 323, and landing stayed UNTESTED. GRU and LSTM had zero parks, with exchanges carried by diagrams. Zero cost items needed no synthesis, and reopening happened only for a renamed label.
+The lesson is that splice arithmetic must reconcile in public. Steps per file, cumulative steps, and grand total must sum exactly, and a correction restates the whole chain, not only the changed file. A renamed label is a spoken text change and reopens synthesis for that unit only.
+
+## Agents session 2 feedback, branch orders
+
+Approved branch order and refused branch order were both written, branch audit sums reconciled, and a lessons note carried ten findings. Frozen enumeration proof stayed UNTESTED. Eleven exchange rulings and the dropdown cap remain owed from main.
+The lesson is that both branches of a ruling get written before the ruling lands, so either answer ships without a rebuild. Audit sums reconcile across branches. Work gated on a ruling names the gate plainly instead of filling time with packet loops.
+
+## LLM session 2 feedback, residue
+
+Residue extension covered the remaining six slugs, cold audit found no double fix, shared items were routed, and all nine slot order packages were merged. Checkout approval stayed a named blocker and rendered merged KaTeX at phone width stayed UNTESTED.
+The lesson is residue discipline. After a main fix lands, the remaining slugs get a residue scan for the same defect class, double fixes are audited out, and shared surface items route to the shared owner instead of being fixed per page. A checkout or approval gate is named as a blocker, never worked around.
+
+## Audio session feedback, quantization placement and drift
+
+Quantization Debugging audio uploaded to R2 with size and hash matching, placement patch built with sidecar, script, registry row, and manifest row, loader bumped once, gates passed, and the walkthrough reached the site. Rendered marker movement and ear check stayed UNTESTED. A pre-existing TOOL-1 failure on the page tool stayed named instead of blocking placement silently.
+Nine drift rows were found where local package sidecars differed from placed site sidecars, and the placed site sidecars matched. Local stale copies must never overwrite placed bytes. The skill must require a drift check between local package and placed site before any re-placement, with the placed bytes winning unless a new matched set is proven.
+The lesson is matched set placement. Audio on R2 with HTTP 200 readback first, then sidecar, registry, manifest, and loader in one commit. Script never goes ahead of audio readback. Drift rows are named with the winning side stated.
+
+## Session pace and memory gate feedback
+
+Usage sat flat at 61 percent across three checks, then rose to 62 percent. Four idle lanes were woken one at a time on distinct light work queued three deep and verified running, per the flat usage rule. Memory available fell under 1 GB, so new heavy starts and broadcasts held, whisper stayed serialized with none running, and no session was paused because CPU was not sustained over 90 percent.
+The lesson is that pace and load gates work together. Flat usage wakes light lanes, memory under 1 GB holds heavy starts, and neither gate cancels the other. A sent wake message is not proof of running work. Verification of running state closes the loop. Gated lanes get their gate named instead of invented empty work.

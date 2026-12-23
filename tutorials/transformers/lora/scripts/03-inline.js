@@ -366,10 +366,10 @@
       });
 
       function verdict(r) {
-        if (r <= 2) return 'Here the lowest ranks leave even the easy task short; on GPT-3, LoRA found the lowest ranks enough.';
+        if (r <= 2) return 'Here the lowest ranks leave even the easy task short; in the paper GPT-3 setting, LoRA found the lowest ranks enough.';
                 if (r === 4) return 'The easy task has levelled off. The hard task is still well short of full fine-tuning.';
         if (r === 8) return 'The easy task sits next to full fine-tuning. The hard task still wants more rank.';
-        if (r === 64) return 'As many trained weights as a bottleneck adapter, still only a fraction of the dense matrix.';
+        if (r === 64) return 'Per square 768 matrix, as many trained weights as one bottleneck adapter of width 64, still only a fraction of the dense matrix.';
         var n = Math.round(Math.log(r / 4) / Math.LN2);
         return 'The easy task stopped improving ' + (n === 2 ? 'two' : 'three') + ' settings ago; the hard task still gains accuracy.';
       }

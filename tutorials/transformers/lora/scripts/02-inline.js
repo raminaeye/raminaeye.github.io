@@ -79,7 +79,7 @@
           dots[i].classList.toggle('active', i === cur);
           if (i === cur) { dots[i].setAttribute('aria-current', 'step'); } else { dots[i].removeAttribute('aria-current'); }
         }
-        outcomeEl.textContent = 'Step ' + (cur + 1) + ' of ' + outcomes.length + '. ' + outcomes[cur];
+        outcomeEl.textContent = 'Step ' + (cur + 1) + ' of ' + outcomes.length + '. ' + outcomes[cur] + ' ' + tally[cur] + '.';
         tallyEl.innerHTML = tally[cur];
         document.getElementById('loraPrev').disabled = (cur === 0);
         document.getElementById('loraNext').disabled = (cur === outcomes.length - 1);

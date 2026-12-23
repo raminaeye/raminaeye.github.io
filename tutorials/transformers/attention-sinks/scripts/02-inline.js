@@ -11,7 +11,7 @@ function tcWalk(rootId, steps) {
   var cur = 0, dots = [];
   steps.forEach(function (s, i) {
     var b = document.createElement('button'); b.type = 'button'; b.className = 'wt-dot';
-    b.textContent = String(i + 1); b.setAttribute('aria-label', 'Step ' + (i + 1));
+    b.textContent = String(i + 1); b.setAttribute('aria-label', 'Step ' + (i + 1) + ': ' + s.text);
     b.addEventListener('click', function () { show(i); });
     dotsBox.appendChild(b); dots.push(b);
   });

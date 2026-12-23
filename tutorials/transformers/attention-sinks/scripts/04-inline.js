@@ -54,10 +54,10 @@
     }
     el('text', { x: 4, y: 368, style: 'font-size:14px;fill:var(--fig-muted)' }, 'Illustrative schematic of the finding');
     var msg;
-    if (st === 'bad') msg = '<strong>No sinks: the first token was overwritten.</strong> The attention it caught lands on tokens that never held it in training, and the output falls apart.';
-    else if (st === 'part') msg = '<strong>One sink: only part of the parked attention has its anchor.</strong> One or two first tokens recover quality only partly.';
-    else if (t <= SLOTS && S < 4) msg = '<strong>The cache is not full yet.</strong> The first tokens are still stored, so the stream still works.';
-    else msg = '<strong>Sinks in place: the parked attention keeps its anchor.</strong> The window rolls behind them and the stream stays stable.';
+    if (st === 'bad') msg = 'With <var class="term">no sinks</var>, the first token was overwritten. The attention it caught lands on tokens that never held it in training, and the output falls apart.';
+    else if (st === 'part') msg = 'With <var class="term">one sink</var>, only part of the parked attention has its anchor. One or two first tokens recover quality only partly.';
+    else if (t <= SLOTS && S < 4) msg = 'The cache is not full yet. The first tokens are still stored, so the stream still works.';
+    else msg = 'With <var class="term">sinks</var> in place, the parked attention keeps its anchor. The window rolls behind them and the stream stays stable.';
     read.innerHTML = msg;
   }
   function stop() { if (timer) clearTimeout(timer); timer = null; play.textContent = 'Play'; }

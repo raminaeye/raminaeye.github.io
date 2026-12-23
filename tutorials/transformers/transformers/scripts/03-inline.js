@@ -119,6 +119,7 @@
     });
     playBtn.addEventListener("click", function() {
       if (playTimer) { stopPlay(true); return; }
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) { neutral(); return; }
       playBtn.textContent = "Stop";
       playBtn.classList.add("stop");
       playScrollEnsure(document.getElementById("headRoles"));

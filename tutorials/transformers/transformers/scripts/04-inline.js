@@ -50,6 +50,7 @@
     slider.addEventListener("input", function () { stopPlay(600); });
     playBtn.addEventListener("click", function() {
       if (playTimer) { stopPlay(2000); return; }
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) { slider.value = HS.length - 1; render(); return; }
       playBtn.textContent = "Stop";
       playBtn.classList.add("stop");
       playScrollEnsure(document.getElementById("headParams"));

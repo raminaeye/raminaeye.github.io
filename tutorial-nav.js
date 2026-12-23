@@ -421,7 +421,7 @@
      busts the cache; the registry is baked into the script. */
   try {
     var wts = document.createElement('script');
-    wts.src = href('walkthrough-player.js?v=20261223g');
+    wts.src = href('walkthrough-player.js?v=20261223h');
     wts.async = true;
     (document.head || document.documentElement).appendChild(wts);
   } catch (e) { /* nav keeps working */ }
@@ -765,8 +765,8 @@
     'html[data-theme="dark"] figure svg:not([data-theme-svg="adaptive"]),html[data-theme="dark"] .diagram svg:not([data-theme-svg="adaptive"]),html[data-theme="dark"] .demo svg:not([data-theme-svg="adaptive"]),html[data-theme="dark"] .demo canvas:not([data-theme-canvas="adaptive"]),html[data-theme="dark"] .diagram canvas:not([data-theme-canvas="adaptive"]),html[data-theme="dark"] figure img[src*="figures/papers/"][src$=".png"],html[data-theme="dark"] .demo img[src*="figures/papers/"][src$=".png"]{filter:invert(0.92) hue-rotate(180deg)}' +
     /* Dark-mode Walkthrough & Podcast Play Bar, Play Options, Chapters Sheet & Transcript Panel */
     'html[data-theme="dark"] .pc-row{color-scheme:dark!important;background:#141922!important;border-color:#334054!important;color:#E6ECF4!important;border-radius:14px!important;padding:10px 14px!important;gap:8px 10px!important}' +
-    'html[data-theme="dark"] .pc-btn{background:#1E2633!important;border-color:#3A4960!important;color:#E6ECF4!important;border-radius:999px!important;padding:8px 16px!important;min-height:36px!important}' +
-    'html[data-theme="dark"] .pc-btn:hover{background:#273244!important;border-color:#A9B8FF!important;color:#FFFFFF!important}' +
+    'html[data-theme="dark"] .pc-btn,html[data-theme="dark"] .wt-music-mute{background:#1E2633!important;border-color:#3A4960!important;color:#E6ECF4!important;border-radius:999px!important;padding:8px 16px!important;min-height:36px!important}' +
+    'html[data-theme="dark"] .pc-btn:hover,html[data-theme="dark"] .wt-music-mute:hover{background:#273244!important;border-color:#A9B8FF!important;color:#FFFFFF!important}' +
     'html[data-theme="dark"] .pc-nb{color:#A9B8FF!important}' +
     'html[data-theme="dark"] .pc-msg,html[data-theme="dark"] [data-wt-span="notebooklm"] .pc-msg,html[data-theme="dark"] .wt-part-cover{color:#B8C4D4!important}' +
     'html[data-theme="dark"] .wt-music label,html[data-theme="dark"] .wt-saved{color:#CBD5E1!important}' +

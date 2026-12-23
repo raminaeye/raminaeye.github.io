@@ -45,7 +45,6 @@
       };
       stats.textContent = notes[mode];
       document.getElementById('padCountOut').textContent = P;
-      document.getElementById('padRow').style.visibility = mode === 'padding' ? 'visible' : 'hidden';
       reserveMaskStats();
     }
 

@@ -508,10 +508,13 @@ class TestSiteWideModernThemeAndPrivacyGates(unittest.TestCase):
             html = f.read()
         self.assertIn('id="cvCurtain"', html)
         self.assertNotIn("CURRICULUM VITAE", html)
-        self.assertIn('id="dzTrack"', html)
-        self.assertIn('id="dzStage"', html)
+        self.assertIn("pin-track", html)
+        self.assertIn("pin-stage", html)
+        self.assertNotIn('id="dzTrack"', html)
         self.assertIn("tsne3d-canvas", html)
         self.assertIn("project3D(", html)
+        self.assertIn("is-orbiting", html)
+        self.assertIn("smoothstep(0, 60,", html)
         res = subprocess.run(
             [sys.executable, os.path.join(REPO_ROOT, "skills", "interactive-resume", "tools", "audit_resume.py"),
              "--html", os.path.join(REPO_ROOT, "cv.html"), "--public-site", "--static-only"],
@@ -520,6 +523,12 @@ class TestSiteWideModernThemeAndPrivacyGates(unittest.TestCase):
         self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
 
     def test_catalog_gallery_click_fix_and_dark_default(self):
+        with open(os.path.join(REPO_ROOT, "tutorial.html"), encoding="utf-8") as f:
+            html = f.read()
+        self.assertIn('id="galParticles"', html)
+        self.assertIn("@keyframes galAuraShift", html)
+        self.assertIn('html[data-theme="dark"] .gal-plaque-foot', html)
+        self.assertIn('html[data-theme="dark"] .gal-plaque-badge', html)
         res = subprocess.run(
             [sys.executable, os.path.join(REPO_ROOT, "skills", "catalog-motion-design", "tools", "audit_catalog.py"),
              "--html", os.path.join(REPO_ROOT, "tutorial.html"),
@@ -535,8 +544,11 @@ class TestSiteWideModernThemeAndPrivacyGates(unittest.TestCase):
         self.assertIn('var,.mvar,var.num,var.term{background:transparent!important', nav)
         self.assertIn('html[data-theme="dark"] :not(pre)>code{background:transparent!important', nav)
         self.assertIn('nav.tut-seq a{', nav)
-        self.assertIn('padding:9px 18px!important', nav)
+        self.assertIn('padding:11px 22px!important', nav)
+        self.assertIn('.tbtn,.seg button,.demo-btn', nav)
         self.assertIn('function fixDarkModeInlineColors()', nav)
+        self.assertIn('data-theme-svg="adaptive"', nav)
+        self.assertIn('--fig-bg:#0F141D', nav)
         self.assertIn('html[data-theme="dark"] figure svg', nav)
         self.assertIn("id = 'tutThemeToggle'", nav)
         self.assertIn("href = 'cv.html'", nav)

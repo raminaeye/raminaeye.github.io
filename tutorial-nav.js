@@ -697,11 +697,11 @@
     '.topnav .nav-inner{height:54px!important;padding:0 14px 0 20px!important;max-width:none!important}' +
     /* Global colored-font variables (NO highlight boxes in either light or dark mode) */
     'var,.mvar,var.num,var.term{background:transparent!important;border:0!important;padding:0!important;border-radius:0!important}' +
-    /* Generous pill padding on Prev/Next & all tutorial buttons so text never touches borders */
-    'nav.tut-seq{gap:10px!important;flex-wrap:wrap!important}' +
-    'nav.tut-seq a{height:auto!important;min-height:40px!important;line-height:1.35!important;padding:9px 18px!important;overflow:visible!important;text-overflow:clip!important;white-space:normal!important;border-radius:999px!important}' +
-    '.demo-btn,.demo-buttons button,.attn-toggle button,.tab-strip a.tab-chip,.tab-strip a.tab-link,.prereq-chip,.crumb a{padding:8px 16px!important;min-height:38px!important;line-height:1.35!important;border-radius:999px!important}' +
-    '.eq-drop-head,.fig-drop-head,.code-drop-head{padding:8px 14px!important;min-height:38px!important;line-height:1.35!important;border-radius:12px!important}' +
+    /* Generous pill padding on Prev/Next & ALL boxed tutorial buttons/chips so text is always comfortably away from box edges */
+    'nav.tut-seq{gap:12px!important;flex-wrap:wrap!important;align-items:center!important;margin:12px 0 18px!important}' +
+    'nav.tut-seq a{display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;box-sizing:border-box!important;height:auto!important;min-height:44px!important;line-height:1.4!important;padding:11px 22px!important;overflow:visible!important;text-overflow:clip!important;white-space:normal!important;border-radius:999px!important;text-decoration:none!important}' +
+    '.tbtn,.seg button,.demo-btn,.demo-buttons button,.attn-toggle button,.tab-strip a.tab-chip,.tab-strip a.tab-link,.prereq-chip,.crumb a{display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;box-sizing:border-box!important;height:auto!important;min-height:40px!important;line-height:1.4!important;padding:10px 18px!important;border-radius:999px!important}' +
+    '.eq-drop-head,.fig-drop-head,.code-drop-head{box-sizing:border-box!important;padding:10px 16px!important;min-height:40px!important;line-height:1.4!important;border-radius:12px!important}' +
     /* Comprehensive Dark-Default Editorial Theme across ALL 194 tutorials */
     'html[data-theme="dark"] body{background:#08090C!important;color:#E6ECF4!important}' +
     'html[data-theme="dark"] h1,html[data-theme="dark"] h2,html[data-theme="dark"] h3,html[data-theme="dark"] h4,html[data-theme="dark"] strong,html[data-theme="dark"] b{color:#FFFFFF!important}' +
@@ -747,7 +747,11 @@
     'html[data-theme="dark"] th,html[data-theme="dark"] .datatable th{background:#1B2230!important;color:#FFFFFF!important;border-color:#334054!important}' +
     'html[data-theme="dark"] td,html[data-theme="dark"] .datatable td{background:#11161F!important;color:#E6ECF4!important;border-color:#2B3648!important}' +
     'html[data-theme="dark"] .datatable tr:nth-child(even) td{background:#171D28!important}' +
-    'html[data-theme="dark"] figure svg,html[data-theme="dark"] .diagram svg,html[data-theme="dark"] .demo svg,html[data-theme="dark"] .canvas-wrap,html[data-theme="dark"] .demo canvas,html[data-theme="dark"] .diagram canvas{background:#F8FAFC!important;border-radius:14px!important;padding:10px;border:1px solid #334054!important;box-shadow:0 12px 32px -12px rgba(0,0,0,.75)}' +
+    /* Dark-native adaptive SVG tokens (--fig-*): Muse uses data-theme-svg="adaptive" on upgraded SVGs so they render natively on dark mode with ZERO white mat */
+    ':root{--fig-bg:#f8fafc;--fig-card:#ffffff;--fig-ink:#1e293b;--fig-muted:#475569;--fig-border:#cbd5e1;--fig-blue:#1f618d;--fig-blue-bg:#eef5fb;--fig-teal:#0f766e;--fig-teal-bg:#edf7f4;--fig-amber:#b45309;--fig-amber-bg:#fdf6ee;--fig-rose:#b91c1c;--fig-rose-bg:#fdf2f2;--fig-purple:#6c3483;--fig-purple-bg:#f5f0fa}' +
+    'html[data-theme="dark"]{--fig-bg:#0F141D;--fig-card:#161E2B;--fig-ink:#E6ECF4;--fig-muted:#9AA8BC;--fig-border:#334054;--fig-blue:#7CC4FA;--fig-blue-bg:#142235;--fig-teal:#5EEAD4;--fig-teal-bg:#112624;--fig-amber:#FDBA74;--fig-amber-bg:#291F14;--fig-rose:#FCA5A5;--fig-rose-bg:#2A1619;--fig-purple:#D8B4FE;--fig-purple-bg:#21172E}' +
+    'html[data-theme="dark"] figure svg:not([data-theme-svg="adaptive"]),html[data-theme="dark"] .diagram svg:not([data-theme-svg="adaptive"]),html[data-theme="dark"] .demo svg:not([data-theme-svg="adaptive"]),html[data-theme="dark"] .canvas-wrap,html[data-theme="dark"] .demo canvas,html[data-theme="dark"] .diagram canvas{background:#F8FAFC!important;border-radius:14px!important;padding:10px;border:1px solid #334054!important;box-shadow:0 12px 32px -12px rgba(0,0,0,.75)}' +
+    'html[data-theme="dark"] figure svg[data-theme-svg="adaptive"],html[data-theme="dark"] .diagram svg[data-theme-svg="adaptive"]{background:var(--fig-bg)!important;border-radius:14px!important;border:1px solid var(--fig-border)!important;padding:6px}' +
     'html[data-theme="dark"] .canvas-wrap canvas{padding:0!important;border:0!important;box-shadow:none!important}' +
     'html[data-theme="dark"] footer{border-top-color:#263041!important;color:#B8C4D4!important}';
   (document.head || document.documentElement).appendChild(chromeStyle);

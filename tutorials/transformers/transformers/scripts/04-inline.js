@@ -25,7 +25,7 @@
       var qkvn = 3 * D * D;
       var outn = D * D;
       var hpReadout = document.getElementById("hpReadout");
-      if (hpReadout) hpReadout.textContent = h + (h === 1 ? " head" : " heads") + ", each slice " + (D / h) + " wide, " + fmt(qkvn + outn) + " attention parameters in all.";
+      if (hpReadout) hpReadout.textContent = "At model width " + D + ", " + h + (h === 1 ? " head" : " heads") + ", each slice " + (D / h) + " wide, " + fmt(qkvn + outn) + " attention parameters in all.";
       for (var i = 0; i < 16; i++) {
         segs[i].style.display = "flex";
         var sh = slate(h === 1 ? 0 : Math.min(1, i / (h - 1)));

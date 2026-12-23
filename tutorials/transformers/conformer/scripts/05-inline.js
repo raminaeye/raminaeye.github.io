@@ -181,7 +181,7 @@
         var ws = weights(probe);
         drawSpec(); drawAttn(ws);
         pEl.setAttribute('aria-valuetext', 'probe frame ' + probe);
-        noteEl.textContent = 'Probe frame ' + probe + ': the window covers the probe and its close neighbors, with the weight highest at the probe and falling off to each side.';
+        noteEl.textContent = 'Probe frame ' + probe + ': the convolution window covers the probe and its close neighbors, with its weight highest at the probe and falling off to each side, while the attention bars give the same top weight to frames of the same sound.';
       }
       function stopPlay(hideMs) {
         playing = false;

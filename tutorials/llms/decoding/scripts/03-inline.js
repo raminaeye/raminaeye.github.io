@@ -213,7 +213,11 @@
     draw();
   });
   for (var t = 0; t < segs.length; t++) segs[t].setAttribute('aria-pressed', segs[t].classList.contains('active') ? 'true' : 'false');
-  root.wtStep = function (i) {
+  /* Indexed by narration segment ordinal (the player's second
+     wtStep argument), not by stage: stage 2 and stage 4 each span
+     two segments, and the chooser switches between them. */
+  root.wtStep = function (stage, ordinal) {
+    var i = typeof ordinal === 'number' ? ordinal : stage;
     var table = [
       ['sample',0,0],['greedy',0,0],['greedy',0,1],['greedy',0,2],
       ['greedy',0,2],['greedy',0,3],['greedy',0,4],['greedy',4,4]

@@ -182,7 +182,10 @@ var BS = (function () {
   }
   var btRoot = document.getElementById('beamTool');
   if (btRoot) btRoot.wtStep = function (i) {
-    var table = [[2,2],[1,2],[3,0],[3,0],[3,0],[3,0]];
+    /* [beam width, length-power slider index] per narration
+       segment: width 2 at power 0.5, width 1, width 3 on the plain
+       sum, then width 3 at length power 1 for the finished rows. */
+    var table = [[2,2],[1,2],[3,0],[3,4],[3,4],[3,4]];
     var s = table[Math.max(0, Math.min(table.length - 1, i))];
     wS.value = String(s[0]); aS.value = String(s[1]); upd();
   };

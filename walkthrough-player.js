@@ -15,14 +15,14 @@
     "alexnet.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/alexnet-walkthrough.mp3?v=2215c17c", "sidecar": "podcasts/alexnet-walkthrough-sidecar.json?v=2215c17c", "script": "podcasts/alexnet-walkthrough-script.json?v=2215c17c", "version": "2215c17c", "fingerprint": "f6bc72b6f31577f0c39e0662932246c53ccfebb9d66a59a5cc1837e17dc2304e", "contentFingerprint": "f6bc72b6f31577f0c39e0662932246c53ccfebb9d66a59a5cc1837e17dc2304e", "formatVersion": 1, "totalSecs": 1070 },
     "alphazero.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/alphazero-walkthrough.mp3?v=c1beac92", "sidecar": "podcasts/alphazero-walkthrough-sidecar.json?v=c1beac92", "script": "podcasts/alphazero-walkthrough-script.json?v=c1beac92", "version": "c1beac92", "fingerprint": "08db952ebf216c4869b5a45735bebc75c9d5a1bf3b16412e2178e03fd31d2ee4", "contentFingerprint": "e312752dc9bff128fcd20ad19cc973dfcd38a6f24e45168aefd0454213a2a693", "formatVersion": 1, "totalSecs": 2350},
     "batch-normalization.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/batch-normalization-walkthrough.mp3?v=48ca8816", "sidecar": "podcasts/batch-normalization-walkthrough-sidecar.json?v=48ca8816", "script": "podcasts/batch-normalization-walkthrough-script.json?v=48ca8816", "version": "48ca8816", "fingerprint": "fa5415129edde7d97fad946c5b6dea7cc4a690d021f5ed03f5fa95a18e915cef", "contentFingerprint": "fa5415129edde7d97fad946c5b6dea7cc4a690d021f5ed03f5fa95a18e915cef", "formatVersion": 1, "totalSecs": 1587 },
-    "beam-search.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/beam-search-walkthrough.mp3?v=20261226r", "sidecar": "podcasts/beam-search-walkthrough-sidecar.json?v=20261226r", "script": "podcasts/beam-search-walkthrough-script.json?v=20261226r", "version": "20261226r", "fingerprint": "9a6c46b4488aa1eb450ad9a38d34a3eb370aad8287df7dd52c9f037c0a79d103", "contentFingerprint": "eaa92abc0338a1ea7013363c25eb4738be5f445a34885ad65869fdb89cf4c8e6", "formatVersion": 1, "totalSecs": 2282},
+    "beam-search.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/beam-search-walkthrough.mp3?v=20261226r", "sidecar": "podcasts/beam-search-walkthrough-sidecar.json?v=20261226r", "script": "podcasts/beam-search-walkthrough-script.json?v=20261226r", "version": "20261226r", "fingerprint": "55ece0e8340c3e45e4138276b9fb482b4cd0cf3c7c57c17e1b053ba87aa73b0b", "contentFingerprint": "eaa92abc0338a1ea7013363c25eb4738be5f445a34885ad65869fdb89cf4c8e6", "formatVersion": 1, "totalSecs": 2282},
     "cnn-architectures.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/cnn-architectures-walkthrough.mp3?v=00e00ff6", "sidecar": "podcasts/cnn-architectures-walkthrough-sidecar.json?v=00e00ff6", "script": "podcasts/cnn-architectures-walkthrough-script.json?v=00e00ff6", "version": "00e00ff6", "fingerprint": "820894a8c41c336b59d569fb1774116c17b4b3c2d690a6044772953e3cdf30de", "contentFingerprint": "820894a8c41c336b59d569fb1774116c17b4b3c2d690a6044772953e3cdf30de", "formatVersion": 1, "totalSecs": 456 },
     "cnn-receptive-fields.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/cnn-receptive-fields-walkthrough.mp3?v=12e2c3db", "sidecar": "podcasts/cnn-receptive-fields-walkthrough-sidecar.json?v=12e2c3db", "script": "podcasts/cnn-receptive-fields-walkthrough-script.json?v=12e2c3db", "version": "12e2c3db", "fingerprint": "3c797dc83d022e65a0c7ed5cdd59c4a5a5fbf73091ed149ada0c4f6925531102", "contentFingerprint": "3c797dc83d022e65a0c7ed5cdd59c4a5a5fbf73091ed149ada0c4f6925531102", "formatVersion": 1, "totalSecs": 1611 },
     "cnn.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/cnn-walkthrough.mp3?v=403dcdbe", "sidecar": "podcasts/cnn-walkthrough-sidecar.json?v=403dcdbe", "script": "podcasts/cnn-walkthrough-script.json?v=403dcdbe", "version": "403dcdbe", "fingerprint": "5446828b21efa891565d0d1ed6b9fe136c33179831df5a58fecbabe4f3f3a10d", "contentFingerprint": "5446828b21efa891565d0d1ed6b9fe136c33179831df5a58fecbabe4f3f3a10d", "formatVersion": 1, "totalSecs": 1664 },
     "constitutional-ai.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/constitutional-ai-walkthrough.mp3?v=121ea1f5", "sidecar": "podcasts/constitutional-ai-walkthrough-sidecar.json?v=121ea1f5", "script": "podcasts/constitutional-ai-walkthrough-script.json?v=121ea1f5", "version": "121ea1f5", "fingerprint": "85aac9bc0e7bdec1b4f417214b9cbdaadb9c572abdbb26df2ac2c57c529325dc", "contentFingerprint": "7f83658fadf4b2dbff1ca129207077123a3d54b727961491467fb90f730c6474", "formatVersion": 1, "totalSecs": 1513},
     "ddpg-training.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/ddpg-training-walkthrough.mp3?v=ea861c31", "sidecar": "podcasts/ddpg-training-walkthrough-sidecar.json?v=ea861c31", "script": "podcasts/ddpg-training-walkthrough-script.json?v=ea861c31", "version": "ea861c31", "fingerprint": "06b523388d125747e175639b301e6e163767947da6414fa6cc5ae166af7b6de6", "contentFingerprint": "a8da295e27165054d43540a7ffce93a470a3f7fba53eda4e369fba7b1ffbcfca", "formatVersion": 1, "totalSecs": 2380},
     "ddpg.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/ddpg-walkthrough.mp3?v=2b049ce2", "sidecar": "podcasts/ddpg-walkthrough-sidecar.json?v=2b049ce2", "script": "podcasts/ddpg-walkthrough-script.json?v=2b049ce2", "version": "2b049ce2", "fingerprint": "32fbfdc31b1aa596d71c298ceac1b8f7bf32cbf3ccb5078d7602c183b6574064", "contentFingerprint": "6cfb4c5ee803f077972846ea679708ce6970acf0fc338e61a0c0e4dd7020ab88", "formatVersion": 1, "totalSecs": 2950},
-    "decoding.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/decoding-walkthrough.mp3?v=2538b5e1", "sidecar": "podcasts/decoding-walkthrough-sidecar.json?v=2538b5e1", "script": "podcasts/decoding-walkthrough-script.json?v=2538b5e1", "version": "2538b5e1", "fingerprint": "28fe0a7214f68e23ea5f72aefe75b93202fefeae605d85881fe23206bd25e54d", "contentFingerprint": "a991d6a083969e0d730a308b5c1703cf2d3647b63a1d254f8cdb50c8692fc436", "formatVersion": 1, "totalSecs": 2151},
+    "decoding.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/decoding-walkthrough.mp3?v=2538b5e1", "sidecar": "podcasts/decoding-walkthrough-sidecar.json?v=2538b5e1", "script": "podcasts/decoding-walkthrough-script.json?v=2538b5e1", "version": "2538b5e1", "fingerprint": "8ede260a8952a0757b0b0a7a740f03459b920244819fde232784aae90fa1f196", "contentFingerprint": "a991d6a083969e0d730a308b5c1703cf2d3647b63a1d254f8cdb50c8692fc436", "formatVersion": 1, "totalSecs": 2151},
     "double-dqn.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/double-dqn-walkthrough.mp3?v=b1118114", "sidecar": "podcasts/double-dqn-walkthrough-sidecar.json?v=b1118114", "script": "podcasts/double-dqn-walkthrough-script.json?v=b1118114", "version": "b1118114", "fingerprint": "ced293f8329e0ad8fa18d86f2ca4f605c8a90455edccd4756a0ed6b0f8c946cf", "contentFingerprint": "b904dec4e0e6a45c4075a711b0722d6a959259c0b5aeb0b9d5ae848a0bb83a77", "formatVersion": 1, "totalSecs": 2331},
     "dpo.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/dpo-walkthrough.mp3?v=719471ab", "sidecar": "podcasts/dpo-walkthrough-sidecar.json?v=719471ab", "script": "podcasts/dpo-walkthrough-script.json?v=719471ab", "version": "719471ab", "fingerprint": "b5a1ae351efc286e74850f666e79d388c4ddf12890aec2ca9eed0bfb6e6a8512", "contentFingerprint": "22c1004538c6a58460561bb1365669b752792249c7b9845b1cabbad824ec297b", "formatVersion": 1, "totalSecs": 2285},
     "dqn.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/dqn-walkthrough.mp3?v=897a6d48", "sidecar": "podcasts/dqn-walkthrough-sidecar.json?v=897a6d48", "script": "podcasts/dqn-walkthrough-script.json?v=897a6d48", "version": "897a6d48", "fingerprint": "38fa34716c98896a62c94e499d8401637dd875164b5a7ae38336bb600b5141aa", "contentFingerprint": "6db6415beb6d03a4eef212021a5848b3bcaa9c8fd1edda16bb78bd81c9f51f5e", "formatVersion": 1, "totalSecs": 2767},
@@ -708,7 +708,7 @@
      here too so the download stores into the same caches; they only
      ever change when the stored format changes. */
   var DL_AUDIO_CACHE = 'wt-audio-v1';
-  var DL_STATIC_CACHE = 'wt-static-v123';
+  var DL_STATIC_CACHE = 'wt-static-v124';
   var DL_MUSIC_CACHE = 'wt-music-v1';
 
   /* What the download saves. One button caches the whole walkthrough:
@@ -5525,11 +5525,16 @@
 
   /* The demo's tool-segment ordinal for the current segment: the
      count of earlier tool segments for the same demo in the loaded
-     sidecar, 0-based. A tool segment is one whose resolved unit is
-     a tool or a figure part inside the demo. The demo's wtStep
-     takes that ordinal and shows the stage the narration is on;
-     the player never advances by one blindly, which would fire on
-     the controls tour and on "Step one" and land a stage off. */
+     sidecar, 0-based. A tool segment is one whose sidecar kind is
+     tool, or whose resolved unit is a tool or a figure part inside
+     the demo. The sidecar kind matters because a figure.demo tool
+     enumerates as a figure unit, never a tool unit, so counting
+     resolved kinds alone left its ordinal at zero forever and the
+     tool never advanced (decLoop, beamWalkFig, beamTool). The
+     demo's wtStep takes that ordinal and shows the stage the
+     narration is on; the player never advances by one blindly,
+     which would fire on the controls tour and on "Step one" and
+     land a stage off. */
   function toolOrdinal(seg, demoEl) {
     var segs = (state.sidecar && state.sidecar.segments) || [];
     var count = 0;
@@ -5537,7 +5542,7 @@
       if (segs[i] === seg) break;
       var u = null;
       try { u = resolveSegment(segs[i]); } catch (e) { u = null; }
-      if (u && (u.kind === 'tool' || u.kind === 'figure-part') && demoForUnit(u) === demoEl) count++;
+      if (u && (segs[i].kind === 'tool' || u.kind === 'tool' || u.kind === 'figure-part') && demoForUnit(u) === demoEl) count++;
     }
     return count;
   }
@@ -5561,7 +5566,16 @@
     if (btn && toolIsPlaying(btn)) {
       try { btn.click(); } catch (e) { /* the interval keeps running */ }
     }
-    try { demoEl.wtStep(typeof explicitStep === 'number' ? explicitStep : toolOrdinal(seg, demoEl)); } catch (e) { /* the demo stays at rest */ }
+    /* wtStep(stage, segmentOrdinal): the first argument keeps its
+       historic meaning, the numeric partAnchor stage when the
+       segment names one, else the segment ordinal. The second
+       argument is always the segment ordinal, for tools whose
+       state table is indexed by narration segment rather than by
+       stage (decLoop repeats a stage across two segments and
+       switches chooser between them, so stage alone cannot name
+       its state). Tools that take one argument ignore it. */
+    var ordinal = toolOrdinal(seg, demoEl);
+    try { demoEl.wtStep(typeof explicitStep === 'number' ? explicitStep : ordinal, ordinal); } catch (e) { /* the demo stays at rest */ }
   }
 
   function activateEqLine(unit) {
@@ -5860,12 +5874,17 @@
       }
       var samePara = state.markedEl === displayUnit.el;
       updateActiveTerm(displayUnit, seg);
+      /* A figure.demo tool resolves to a figure unit, so gating on
+         the resolved kind alone never stepped it. The sidecar
+         segment kind is the authority that this segment drives a
+         tool; stepTool itself no-ops when the demo has no wtStep. */
+      var segDrivesTool = seg.kind === 'tool';
       if (changed) {
         if (topicOnly) {
-          if (displayUnit.kind === 'tool' || displayUnit.kind === 'figure-part') stepTool(displayUnit, seg, toolAnchorStep);
-        } else if (unit.kind === 'tool' || unit.kind === 'figure-part') stepTool(unit, seg, toolAnchorStep);
+          if (segDrivesTool || displayUnit.kind === 'tool' || displayUnit.kind === 'figure-part') stepTool(displayUnit, seg, toolAnchorStep);
+        } else if (segDrivesTool || unit.kind === 'tool' || unit.kind === 'figure-part') stepTool(unit, seg, toolAnchorStep);
         else stopTool();
-      } else if (anchorChanged && toolAnchorStep !== null && unit.kind === 'tool') {
+      } else if (anchorChanged && toolAnchorStep !== null && (segDrivesTool || unit.kind === 'tool')) {
         /* A tool segment naming its next step mid-segment: step the
            tool to the anchored stage as the narration reaches it. */
         stepTool(unit, seg, toolAnchorStep);

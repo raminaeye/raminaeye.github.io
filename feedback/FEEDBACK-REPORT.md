@@ -111,3 +111,5 @@ Collect only, 2026-12-24. AdamW walkthrough replacement placed after figure and 
 Collect only, 2026-12-24. Class imbalance walkthrough replacement placed after figure and transcript update, marker post 0 failures, verify 9 of 9. Preexisting TOOL-1 weightTool, fixStep and focalTool wtStep debt remains collect only, no skill edit.
 
 Collect only, 2026-12-24. Optimizers walkthrough replacement placed after figure and transcript update, marker post 0 failures, verify 9 of 9. Preexisting TOOL-1 optMomTool wtStep debt remains collect only, no skill edit.
+
+Collect only, 2026-12-24. Adam walkthrough replacement placed after figure and transcript update, marker post 0 failures, verify 9 of 9. Preexisting TOOL-1 adamSteps and optAdamInside wtStep debt remains collect only, no skill edit.

@@ -125,3 +125,5 @@ Collect only, 2026-12-24. L1 L2 regularization walkthrough replacement placed af
 Collect only, 2026-12-24. Adagrad walkthrough replacement placed after figure and transcript update, marker post 0 failures, verify 9 of 9. Preexisting TOOL-1 agWalk and optAdagradRare wtStep debt remains collect only, no skill edit.
 
 Collect only, 2026-12-24. CNN walkthrough replacement placed after figure and transcript update, marker post 0 failures, verify 9 of 9. Preexisting TOOL-1 ksToy and lenetWalkToy wtStep debt remains collect only, no skill edit.
+
+Collect only, 2026-12-24. CNN receptive fields walkthrough replacement placed after figure and transcript update, marker post 0 failures, verify 9 of 9. Preexisting TOOL-1 archToy and seeToy wtStep debt remains collect only, no skill edit.

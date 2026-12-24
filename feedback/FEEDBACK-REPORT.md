@@ -533,3 +533,5 @@ Collect only, 2026-12-24. Transformers lane checks678 headline resolved and land
 - Transformer-cost and attention-masks anchor ids collect only lesson, draft walkthrough scripts pointed at dek, failTable, wrong-tool, intro, and maskWalkEq ids missing from source sections, ids added at the remap targets so synthesis can proceed, ear phone marker movement UNTESTED.
 
 - Efficientnet code notes dropdown package collect only lesson, one notes list wrapped in code-drop with items unchanged, zero code lines over 44, stale base css refreshed by autofix, preexisting EQ-7 DIAG-9 CODE-4 SIDECAR-KIND-1 warnings named, ear phone marker movement UNTESTED.
+
+- Transformer-cost walkthrough placement collect only lesson, unit 26 spoke Figure 4 on a three figure page so the opening was changed to This list gathers before synthesis, stale paragraph ids retargeted without changing spoken text, measured sidecar only, ear phone marker movement UNTESTED.

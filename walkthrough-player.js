@@ -113,6 +113,7 @@
     "transformers.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/transformers-walkthrough.mp3?v=cc11e362", "sidecar": "podcasts/transformers-walkthrough-sidecar.json?v=cc11e362", "script": "podcasts/transformers-walkthrough-script.json?v=cc11e362", "version": "cc11e362", "fingerprint": "a7387b2b57f78f10eaf3f1eb700b88f067fa882cd4a6421abba2ce9f2602bb5e", "contentFingerprint": "a7387b2b57f78f10eaf3f1eb700b88f067fa882cd4a6421abba2ce9f2602bb5e", "formatVersion": 1, "totalSecs": 894 },
     "transformer-block.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/transformer-block-walkthrough.mp3?v=37035e21", "sidecar": "podcasts/transformer-block-walkthrough-sidecar.json?v=37035e21", "script": "podcasts/transformer-block-walkthrough-script.json?v=37035e21", "version": "37035e21", "fingerprint": "9d8402fb4e0c6c43ee80bf2f83ffbd978791823f1ba4d205d0ed23f188994225", "contentFingerprint": "9d8402fb4e0c6c43ee80bf2f83ffbd978791823f1ba4d205d0ed23f188994225", "formatVersion": 1, "totalSecs": 790 },
     "attention-sinks.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/attention-sinks-walkthrough.mp3?v=2de0422e", "sidecar": "podcasts/attention-sinks-walkthrough-sidecar.json?v=2de0422e", "script": "podcasts/attention-sinks-walkthrough-script.json?v=2de0422e", "version": "2de0422e", "fingerprint": "d59c866da2782cd601c3e4781c21d65459b8f85ec3122755299d6ae9b754fc0c", "contentFingerprint": "d59c866da2782cd601c3e4781c21d65459b8f85ec3122755299d6ae9b754fc0c", "formatVersion": 1, "totalSecs": 1075 },
+    "grouped-query-attention.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/grouped-query-attention-walkthrough.mp3?v=995b08e7", "sidecar": "podcasts/grouped-query-attention-walkthrough-sidecar.json?v=995b08e7", "script": "podcasts/grouped-query-attention-walkthrough-script.json?v=995b08e7", "version": "995b08e7", "fingerprint": "106c9b35f6ce5f3333290b454fc0c068fb4afe7c03df29bd74edf27705f63636", "contentFingerprint": "106c9b35f6ce5f3333290b454fc0c068fb4afe7c03df29bd74edf27705f63636", "formatVersion": 1, "totalSecs": 1033 },
   };
   /* WALKTHROUGHS-END */
 
@@ -705,7 +706,7 @@
      here too so the download stores into the same caches; they only
      ever change when the stored format changes. */
   var DL_AUDIO_CACHE = 'wt-audio-v1';
-  var DL_STATIC_CACHE = 'wt-static-v34';
+  var DL_STATIC_CACHE = 'wt-static-v35';
   var DL_MUSIC_CACHE = 'wt-music-v1';
 
   /* What the download saves. One button caches the whole walkthrough:

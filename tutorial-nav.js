@@ -421,7 +421,7 @@
      busts the cache; the registry is baked into the script. */
   try {
     var wts = document.createElement('script');
-    wts.src = href('walkthrough-player.js?v=20261226j');
+    wts.src = href('walkthrough-player.js?v=20261226k');
     wts.async = true;
     (document.head || document.documentElement).appendChild(wts);
   } catch (e) { /* nav keeps working */ }
@@ -970,8 +970,68 @@
     'html[data-theme="dark"] .wt-tr-expl{color:#B8C4D4!important}' +
     'html[data-theme="dark"] .wt-tr-tag{color:#7FE3D0!important}' +
     'html[data-theme="dark"] .eq-line.wt-term-line{background:rgba(125,145,255,.16)!important}' +
-    'html[data-theme="dark"] footer{border-top-color:#263041!important;color:#B8C4D4!important}';
+    'html[data-theme="dark"] footer{border-top-color:#263041!important;color:#B8C4D4!important}' +
+    /* Readable modern code font everywhere, inline and blocks. The old
+       page rules fell back to Courier at a tiny size on phones. */
+    'code,pre code,kbd,samp{font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace!important;letter-spacing:-.01em!important}' +
+    ':not(pre)>code{font-size:.92em!important;font-weight:500!important;color:#0F766E!important;background:transparent!important;border:0!important;padding:0 1px!important}' +
+    'html[data-theme="dark"] :not(pre)>code{color:#7FE3D0!important}' +
+    'pre code{font-size:13px!important;font-weight:400!important}' +
+    'html:not([data-theme="dark"]) pre,html:not([data-theme="dark"]) pre code{background:#F6F8FA!important;color:#24292F!important;border-color:#D0D7DE!important}' +
+    /* Python syntax colors, light theme. Local highlight.min.js below
+       emits these hljs classes; no CDN is involved. */
+    'pre code .hljs-keyword,pre code .hljs-doctag,pre code .hljs-meta .hljs-keyword,pre code .hljs-template-tag,pre code .hljs-type,pre code .hljs-variable.language_{color:#CF222E!important}' +
+    'pre code .hljs-title,pre code .hljs-title.class_,pre code .hljs-title.function_{color:#8250DF!important}' +
+    'pre code .hljs-string,pre code .hljs-regexp{color:#0A3069!important}' +
+    'pre code .hljs-number,pre code .hljs-literal{color:#0550AE!important}' +
+    'pre code .hljs-comment,pre code .hljs-quote{color:#6A737D!important;font-style:italic}' +
+    'pre code .hljs-built_in,pre code .hljs-symbol{color:#953800!important}' +
+    'pre code .hljs-attr,pre code .hljs-attribute,pre code .hljs-variable,pre code .hljs-template-variable{color:#953800!important}' +
+    'pre code .hljs-name,pre code .hljs-selector-tag{color:#116329!important}' +
+    'pre code .hljs-meta{color:#0550AE!important}' +
+    /* Python syntax colors, dark theme. */
+    'html[data-theme="dark"] pre code .hljs-keyword,html[data-theme="dark"] pre code .hljs-doctag,html[data-theme="dark"] pre code .hljs-meta .hljs-keyword,html[data-theme="dark"] pre code .hljs-template-tag,html[data-theme="dark"] pre code .hljs-type,html[data-theme="dark"] pre code .hljs-variable.language_{color:#FF7B72!important}' +
+    'html[data-theme="dark"] pre code .hljs-title,html[data-theme="dark"] pre code .hljs-title.class_,html[data-theme="dark"] pre code .hljs-title.function_{color:#D2A8FF!important}' +
+    'html[data-theme="dark"] pre code .hljs-string,html[data-theme="dark"] pre code .hljs-regexp{color:#A5D6FF!important}' +
+    'html[data-theme="dark"] pre code .hljs-number,html[data-theme="dark"] pre code .hljs-literal{color:#79C0FF!important}' +
+    'html[data-theme="dark"] pre code .hljs-comment,html[data-theme="dark"] pre code .hljs-quote{color:#8B949E!important;font-style:italic}' +
+    'html[data-theme="dark"] pre code .hljs-built_in,html[data-theme="dark"] pre code .hljs-symbol{color:#FFA657!important}' +
+    'html[data-theme="dark"] pre code .hljs-attr,html[data-theme="dark"] pre code .hljs-attribute,html[data-theme="dark"] pre code .hljs-variable,html[data-theme="dark"] pre code .hljs-template-variable{color:#FFA657!important}' +
+    'html[data-theme="dark"] pre code .hljs-name,html[data-theme="dark"] pre code .hljs-selector-tag{color:#7EE787!important}' +
+    'html[data-theme="dark"] pre code .hljs-meta{color:#79C0FF!important}';
   (document.head || document.documentElement).appendChild(chromeStyle);
+
+  /* Syntax highlighting for every tutorial code block. Root cause of the
+     one-color code Ramin saw: 189 pages carried the highlight.js CDN
+     link and script tags inside page.css, where the browser treats them
+     as CSS text and never runs them. The vendored local copy at the
+     site root is loaded here instead, once, from the same origin, so
+     no CDN failure can blank the colors. Highlighting only wraps code
+     text in spans; band gutters (.cs-g) live outside the code element,
+     dropdowns and markers are untouched, and text is preserved. */
+  (function () {
+    function runHighlight() {
+      if (!window.hljs) return;
+      var blocks = document.querySelectorAll('pre code[class*="language-"]');
+      for (var i = 0; i < blocks.length; i++) {
+        if (blocks[i].dataset.highlighted) continue;
+        try { window.hljs.highlightElement(blocks[i]); } catch (e) { /* plain code stays readable */ }
+      }
+    }
+    function whenReady() {
+      if (window.hljs) { runHighlight(); return; }
+      var s = document.createElement('script');
+      s.src = href('highlight.min.js?v=20261224');
+      s.async = true;
+      s.onload = runHighlight;
+      (document.head || document.documentElement).appendChild(s);
+    }
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', whenReady);
+    } else {
+      whenReady();
+    }
+  })();
 
   function upgradeTutorialTopnav() {
     var navLinks = document.querySelector('.topnav .nav-links');

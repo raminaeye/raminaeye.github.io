@@ -66,5 +66,13 @@
     for (var j = 0; j < dBtns.length; j++) { dBtns[j].classList.toggle('active', dBtns[j] === this); dBtns[j].setAttribute('aria-pressed', dBtns[j] === this ? 'true' : 'false'); }
     draw();
   });
+  var root = document.getElementById('sqStrip');
+  root.wtStep = function (ordinal) {
+    var step = Math.max(0, Math.min(1, ordinal | 0));
+    dIdx = step ? 2 : 1;
+    slider.value = step ? 100 : 76;
+    for (var j = 0; j < dBtns.length; j++) { dBtns[j].classList.toggle('active', j === dIdx); dBtns[j].setAttribute('aria-pressed', j === dIdx ? 'true' : 'false'); }
+    draw();
+  };
   draw();
 })();

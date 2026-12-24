@@ -954,3 +954,765 @@ Careful audio feedback for Gemini, collect only. This sharpens the up to 50 trac
 Layer tracks with overlap, tails, and crossfades. Never use butt joints where one track stops dead and the next starts cold. There must be no silence between tracks unless the scene itself calls for silence. Run silence detection on the stitched mix and fix every unintended gap.
 The opera candidate already preferred stays preferred. Reality meow runs longer and annoying enough that Hapu reacts to it, so the joke lands in sound before the picture explains it. The fight to cute transition must be audible, so the listener hears the battle end and the cute beat begin at the same moment the picture changes.
 Kibble hitting the bowl is extracted clean from supplied sample audio. White noise standing in for kibble is rejected. Levels are measured for every track and effect, and the listen verdict decides. A measured level alone is never proof that a stitch, effect, or transition works.
+
+## Feedback collect 2026-12-23 18:59 EST, collect only
+
+Ramin ordered collect all feedback and push to Gemini at 18:59 EST on 2026-12-23. This append covers feedback since 46c1fcbf6 from all 20 session lanes plus main. Collect only. No skill edits, no tutorial edits, no page edits, no code landing, no audio placement. Rendered proof stays UNTESTED plain where lanes name it.
+
+### Main lane
+
+Code wrap ruling is wrap all 86 residual lines with no renames, because rename buys no closure and wrap audio cost is zero with bands renumbered and notes unchanged.
+Transformer residual closure reached 86 complete with zero undrafted lane slugs, added lines total 115 against a low estimate, rendered clipping UNTESTED plain.
+Transformer Block base 42 untouched units route to the next hourly synthesis slot with no whole regenerate, splice 30 pieces stay verified.
+Repeated paragraph ids are accepted occurrence aware, and the sidecar schema must carry occurrence so marker movement proves itself through gates.
+Marker units 42 and 54 confirm the page element first, then apply in scratch only, lnStreamRows and lrateFig confirmed, spoken words unchanged, placement still held.
+Session check repeatedly reported Agents1 not running after three wakes while the lane had replied parked with zero ungated slugs, so a wake report must read lane replies to main first hand before declaring a lane dead, and parked zero is a valid state with named blockers, not a stall.
+Placement for KV Cache, Sliding Window, Adapter, Sinks, Grouped, and Position Masking still waits for Ramin go ahead, and the stop order collect only stays held with no landing code or audio.
+
+### Transformer lane
+
+# Transformer lane feedback since 46c1fcbf6, collect only for Gemini
+
+Collected 2026-12-23 18:59 EST at Ramin order to collect all feedback and push to Gemini. This file is collect only. No skill file, no tutorial page, and no shared player file was edited to write it. It dedupes against pushed feedback through 46c1fcbf6, which already carries the checks567 to checks594 material from the 15:05 collection. Not repeated here except where a later result changes the lesson: the code clipping census, the batch 1 and batch 2 trim drafts checks588 to checks592, the conformer-pytorch and kv-cache wrap packets checks593 and checks594, the dark defect audit and fix draft checks585 and checks586, the reader and schema landing lessons, and the adaptive gate adoption sheets. What follows is checks595 to checks614, gathered after that push, all collect only, no landing, under Ramin stop order to stop messing with things that were fine. Cross-attention stays with main and is excluded from every draft. Rope and transformer-architectures are lane 2 and excluded.
+
+## Batch 3 code line shortening drafts, checks595 to checks598
+
+Each draft gives exact old line and new line per edit, keeps meaning and band notes unchanged, keeps every line number so bands and notes stay byte identical, names spoken word, marker anchor, and sidecar effects, and prices transcript and audio at zero units and zero words with no part splice owed. Cold audit exit 0 on every draft against source head 4b8df77ae. Rendered clipping at 390 in both themes, marker gutter landing, sidecar name check, running the listings, and audibility are UNTESTED on every draft.
+
+Adapter, checks595. Seventeen edits plus 2 named no-ops across four listings, 19 lines over 32 characters. Longest line drops 57 to 49. Seven lines land at or under 32, 12 residual lines stay over 32 and need a separate wrap or rename decision.
+
+Attention-sinks, checks596. One listing, 12 lines over 32, 12 exact edits. Longest drops 77 to 52. Three lines land at or under 32, 9 residual lines stay over 32, lines 4, 5, 6, 7, 10, 14, 15, 19, 22. Their length is name length and class indent. Line 10 could land only by dropping the pre-rotary warning comment, which the draft does not propose. No name changes. Sink, window, slot, and rotary appear as spoken concepts and none changes.
+
+Grouped-query-attention, checks597. Two listings, 10 lines over 32, 10 exact edits. Longest drops 78 to 72. Four lines land at or under 32, 6 residual lines stay over 32, section 01 lines 3, 10, 11, 12 and section 07 lines 4 and 8. Their length is API and constant name length. Section 07 line 8 at 72 could land only by aliasing the attention call as section 01 already does, a name change, or by wrapping. No name changes in the draft.
+
+LoRA, checks598. Four listings, 23 lines over 32, 21 exact edits plus 2 named no-ops. Longest drops 105 to 100, the worst line in the lane. Five lines land at or under 32, 18 residual lines stay over 32. Their length is class indent, RoBERTa attribute paths, and API names. One sheet defect fixed in drafting: the section 04 line 4 comment is the only place defining WIDTH, RANK, ALPHA, and LEARNING_RATE, so the draft keeps shortened definitions instead of dropping them. LoRA was the last undrafted batch 3 slug.
+
+Lesson for the skill, collect only. Comment trim has a hard floor. A comment that is the only definition of a constant, or the only warning about ordering such as the pre-rotary warning, is teaching content, not width filler. The trim gate must check whether the band note or surrounding prose repeats the comment before dropping or shortening it, and must keep a shortened form when nothing else carries it. Second lesson. Residual length after trim is usually name length and indent, not sloppy spacing. Spacing trim alone closes almost nothing on class based listings, adapter 7 of 19, sinks 3 of 12, grouped 4 of 10, LoRA 5 of 23. A trim draft must report the residual count and worst residual length in its first lines, so nobody reads trim drafted as clipping fixed. Third lesson. Named no-ops belong in the draft. Lines already spacing minimal must be listed as no-ops covered exactly once, or the cold audit cannot prove every long line was considered.
+
+## LoRA residual wrap, batch 3 landing order, pre-landing checklist, checks599 to checks601
+
+LoRA wrap, checks599. All 18 residual lines wrap to at or under 32 characters, 23 added lines, zero residual if checks598 trim and this packet land as one package. Renumbered bands 8 to 12, 13 to 19, 22 to 25 and 1 to 5, 6 to 12 and 4 to 15, 16 to 25, 26 to 31 and 1 to 3, 4 to 7. Note text unchanged. No name or value changes, parsed code trees identical, transcript zero, audio zero, no splice owed. Marker anchors move in source terms only, four data-cs ranges renumber, band index per code unit unchanged. Section 04 line 5 wraps to five lines and line 6 to three, grouping parentheses carry the attribute path wraps, and the section 02 line 1 comment wraps mid name across two comment lines, named in the report. Cold audit exit 0, all 18 residuals covered exactly once, renumbering recomputed matches. Rendered clipping, marker gutter landing at new ranges, sidecar check, running listings, audibility UNTESTED.
+
+Batch 3 landing order, checks600. Adapter, attention-sinks, grouped-query-attention, then LoRA trim plus wrap as one package. Totals 60 trim edits, 18 wraps, residual lines 12, 9, 6 named on the first three, LoRA zero residual. Shared manifest, sha, and base css conflicts named, sequential rebase per package, fingerprint and placed sidecar checks per slug. Transcript and audio zero whole order, no splice. Cold audit exit 0, 27 of 27 checks.
+
+Pre-landing checklist, checks601. Each of the four packages carries rebase inputs, shared file conflict handling by regeneration, fingerprint and sidecar checks, gate commands, and its own rollback point. Merged bytes gate list in landing order with residual counts 12, 9, 6, 0. Cold audit exit 0, 28 of 28 checks. Ungated light work was not zero at that point, batch 4 drafts and three residual wraps remained, stated plainly instead of parking.
+
+Lesson for the skill, collect only. Trim plus wrap for one slug is one package, never two landings. Landing trim alone strands the wrap sheet, leaves residual lines clipping, and forces a second rebase over moved bands. The landing order must say so per slug and must name shared file conflicts, manifest, sha, and base css, as regenerate on rebase, never hand merge, because those files move under every package in the queue. Rollback is per slug package to its recorded head, not whole queue, so one bad package does not unwind landed siblings. Second lesson. A comment wrapped mid name across two comment lines is a readability cost that must be named in the packet, same as an ugly code split. Width closure bought with unreadable comments is a trade main should see before the yes, not after.
+
+## Batch 4 code line shortening drafts, checks602 to checks606
+
+Same draft contract as batch 3. Exact old and new per edit, line numbers kept, bands and notes byte identical, no name changes, transcript zero, audio zero, no splice owed, cold audit exit 0 against source head 4b8df77ae, rendered clipping and marker and sidecar and audibility UNTESTED.
+
+Transformer-position-masking, checks602. Three listings, 12 lines over 32, 12 exact edits. Longest drops 59 to 53. Seven lines land at or under 32, 5 residual lines stay over 32, section 01 line 14, section 02 lines 11 and 13, section 04 lines 8 and 9. Length is function and constant name length.
+
+Transformer-block, checks603. Three listings, 26 lines over 32, 24 exact edits plus 2 named no-ops, the MultiheadAttention import and the parameter count generator, both already spacing minimal. Longest drops 65 to 61. Eight lines land at or under 32, 18 residual lines stay over 32. Length is class indent, API and constant name length, and kept formula and shape comments. Spoken names LayerNorm, ReLU, lrate, warmup, dropout, forward, mask, encoder, attention, residual, and norm unchanged.
+
+Conformer, checks604. Three listings, 12 lines over 32, 12 exact edits. Longest drops 84 to 57. Eight lines land at or under 32, 4 residual lines stay over 32, section 01 listing 1 line 4 at 36, section 01 listing 2 line 4 at 38, section 02 line 2 at 39, section 02 line 16 at 57 with its kept simplification comment.
+
+Flash-attention, checks605. Two listings, 10 lines over 32, 9 exact edits plus 1 named no-op. Longest drops 98 to 88. Two lines land at or under 32, 8 residual lines stay over 32, section 03 lines 4 and 5 at 33, line 9 at 45, line 11 at 40, section 08 line 3 at 53, line 5 at 88, line 6 at 45, line 7 at 60. Length is API and constant name length plus function indent.
+
+Transformers, checks606. Four listings, 25 lines over 32, 25 exact edits. Longest drops 89 to 69. Six lines land at or under 32, 19 residual lines stay over 32. Four comments drop where a band note already carries the words, shape comments stay shortened where no note states them. Transformers was the last batch 4 slug. Batch 4 shortening drafts are now all written.
+
+Lesson for the skill, collect only. The 32 character phone width budget is below the natural width of real PyTorch API names plus class indent. Flash-attention trim closes 2 of 10, transformers 6 of 25, transformer-block 8 of 26. Any code listing contract that promises phone fit by spacing alone will fail on real code. The contract needs a wrap rule as the primary mechanism, with trim as a first pass, and must price added lines honestly. Second lesson. Shape comments are teaching content in transformer code. Where no band note states the shape, the comment stays shortened, never dropped, same floor rule as constant definitions and ordering warnings. The draft must say per comment whether the note carries it.
+
+## Census zero and residual decision, checks607 and checks608
+
+Census, checks607. Zero undrafted lane slugs outside batch 4 that this lane may draft. Fourteen of fifteen lane slugs drafted. The one undrafted lane slug is cross-attention and main owns its fix. Park blockers named, residual wraps for 9 slugs and 86 lines total, attention-masks 5, adapter 12, attention-sinks 9, grouped-query-attention 6, transformer-position-masking 5, transformer-block 18, conformer 4, flash-attention 8, transformers 19, plus main lifting the stop order before any landing. Transcript and audio zero. Cold audit exit 0, 35 of 35 checks.
+
+Decision packet, checks608. One decision for main, wrap all 86 lines or rename. Lane recommended wrap everywhere, because rename cannot close adapter, grouped, flash, transformers, or attention-masks, and renames teaching names where it can. Wrap priced at about 89 added lines, 24 listings, 24 band attributes renumbered with band index unchanged, transcript zero, audio zero, no splice. Rename priced with spoken cost only on attention-sinks, where sink and window are spoken, exact splice units owed there, and full wrap gates still owed on slugs rename leaves open, so rename buys no closure. Cold audit exit 0, 41 checks. Main ruling followed: wrap all 86 residual lines, no renames.
+
+Lesson for the skill, collect only. Zero remaining is a result. A census by report title and residual count closes a class cleanly and stops duplicate drafts, and the lane parks with named blockers instead of inventing work. Second lesson. A decision packet must price the losing option honestly enough to kill it. Rename looked cheaper per line and was not, because it cannot close five of nine slugs at any price and owes a part splice where spoken names change. Pricing must include closure, does this option reach zero residual, not only cost per edit. Third lesson. Estimates of added lines from wrap counts run low. Checks608 estimated about 89 added lines, the drafted packets total 115. Price wraps from drafted packets, not from residual counts, before committing a landing order.
+
+## Residual wrap drafts, all 86 lines, checks609 to checks611
+
+Wrap only, no renames, under main ruling. Basis is each slug trim draft at source head 4b8df77ae. Every wrapped line at or under 32 characters. Note text unchanged everywhere. No name or value changes, parsed code trees identical to trimmed listings, transcript zero, audio zero, no part splice owed, marker anchors move in source terms only with band index per code unit unchanged. Cold audit exit 0 on each packet against source and trim sheets, residual sets exact, renumbering recomputed from wrap positions, zero long lines in every final listing. Rendered clipping at 390 both themes, marker gutter landing at new ranges, sidecar name and band checks, running listings, synthesis, audibility UNTESTED on all three packets. Nothing edited or pushed, no landing under the stop order.
+
+Checks609, attention-masks, adapter, attention-sinks. All 26 residual lines wrap, 31 added lines, attention-masks 8, adapter 13, attention-sinks 10. Each slug closes zero residual if trim and wrap land as one package. Readability costs named, attention-masks section 03 splits after the module prefix inside grouping parentheses, attention-sinks line 10 moves the pre-rotary comment to its own line with words unchanged. Two sheet defects fixed in drafting, an unparenthesized split after the module prefix that did not parse, and one 34 character wrapped line reindented to 30. Cold audit exit 0, 38 of 38 checks.
+
+Checks610, grouped-query-attention, transformer-position-masking, transformer-block. All 29 residual lines wrap, 38 added lines, grouped 9, position-masking 7, transformer-block 22. Readability costs named, grouped splits after the module prefix inside grouping parentheses twice, transformer-block splits after the module prefix once, four comments move to their own lines with text unchanged. Cold audit exit 0, 49 of 49 checks, no sheet defect found.
+
+Checks611, conformer, flash-attention, transformers. All 31 residual lines wrap, 46 added lines, conformer 4, flash-attention 11, transformers 31. Readability costs named, three splits after the module prefix inside grouping parentheses at a 1 space indent, the conformer score comment moves to its own line, two transformers comments split across two comment lines, three attribute chains split before the dot. Closure count complete, 26 plus 29 plus 31 equals 86, zero residual lines remain undrafted. Added lines across the three packets total 115 against the checks608 estimate of about 89, so that estimate was low, recorded in the packet itself. Cold audit exit 0, 50 of 50 checks.
+
+Lesson for the skill, collect only. One, every wrap packet must be parse checked, not only length checked. The first attention-masks split after the module prefix did not parse without grouping parentheses, and a length only gate would have shipped broken code that fits. Wrap drafting needs a parse tree identity check against the trimmed listing on every listing. Two, splits after a module prefix and before a dot are the readability floor of wrap only. They are legal, they fit, and they read badly. The packet must name each one so main sees the trade, and the skill should state when an import alias is the better answer even though it is a rename with spoken cost. Three, comments moving to their own lines change line counts and band ranges exactly like code wraps. They must be counted in added lines and renumbering, never treated as free. Four, closure arithmetic must be recomputed from packet rows, 26 plus 29 plus 31 equals 86, and the estimate error, 115 added lines against about 89 estimated, must be recorded where the next estimate will read it.
+
+## Merged landing order and decision sheets, checks612 to checks614
+
+Merged landing order, checks612. Nine push slots closest to final first, attention-masks, adapter, attention-sinks, grouped-query-attention, transformer-position-masking, transformer-block, conformer, flash-attention, transformers. Trim plus wrap as one package per slug. Totals 140 trim rows, 86 wraps, 115 added lines, 24 listings, 24 band attributes renumber, ruling wrap only with no renames on every slug. Serial pricing per slot, sequential rebase on the landed head with verbatim old line recheck, shared manifest, sha, and base css conflict handling by regeneration, fingerprint and manifest refresh inside each slot only, marker band checks at renumbered ranges with band index unchanged, placed sidecar check as a stop condition per slot, rollback revert of that slug package only to its recorded head, transcript zero, audio zero, splice none. Cold audit against checks608 to checks611 exit 0, 86 of 86 checks, per slug wraps exact at 5, 12, 9, 6, 5, 18, 4, 8, 19 and added lines exact at 8, 13, 10, 9, 7, 22, 4, 11, 31. One wording defect fixed in drafting on adapter wrap touched listings. Landing gated on main lifting the stop order.
+
+Decision sheets slots 1 to 6, checks613. Each sheet names the per slug landing yes main must give, options A land trim plus wrap, B trim alone, C rename, D hold with costs, and what parks whole without the yes. Option A recommended on all six. Totals 93 trim rows, 55 residual wraps, 69 added lines, 16 listings, transcript zero, audio zero, splice none. Cold audit against checks612 exit 0, 28 of 28 checks, one exact yes sentence per slug in the report. Main gave yes option A slots 1 to 6 as sheeted, collect only, no landing or push under the stop order.
+
+Decision sheets slots 7 to 9, checks614. Same option pricing, A recommended on conformer, flash-attention, and transformers, B strands the wrap sheet and leaves residual lines clipping, C rename rejected under the no rename ruling and cannot close flash or transformers, D hold costs nothing and leaves lines clipping. Without the per slug yes the slug parks whole and later slots still land in order. Main yes on slots 1 to 6 recorded in the same packet as choice of option only. It does not lift the stop order, grant a push slot, or authorize building or landing any package. Each package still needs its own landing yes and push slot from main when the stop order lifts, with exact yes sentences as written in checks613 and checks614.
+
+Lesson for the skill, collect only. One, a yes on an option is not a yes to land. The packet must record exactly what the yes covers, option choice only, and what it does not cover, stop order lift, push slot, build, land, or the next lane will read approval wider than it was given. This is the same shape as the landed file list lesson from the reader patch. Two, decision sheets per slug with options and costs beat one queue wide yes. A slug that parks whole does not block later slots, and that independence must be written per sheet or one held slug stalls nine packages. Three, verbatim old line recheck on rebase is a stop condition, not a formality. Trim and wrap sheets were drafted at source head 4b8df77ae, and any page edit since then invalidates exact old lines. The landing slot must recheck every old line against the landed head before applying, and stop the slot on mismatch instead of fuzzy applying. Four, fingerprint and manifest refresh inside each slot only. Refreshing shared files once for the whole queue makes every later slot conflict on stale shared bytes.
+
+## Standing holds and UNTESTED, plain
+
+Stop order stands. No landing, no push, no page edits from these packets until main lifts it and gives a per slug landing yes and push slot. Cross-attention fix stays with main. Rope and transformer-architectures stay lane 2. Meta title on the public site held, conflicts the never Meta on public website rule, collect only, not adopted. Encrypted resume upload and URL set held. No skill edits, no shared player edits, no tutorial edits in this collection. Packages one at a time through main only. Rendered clipping at 390 both themes after reload, marker gutter landing at renumbered ranges, sidecar name and band checks, running the listings, synthesis, and audibility stay UNTESTED where named above. Nothing in this file claims a page is done or fully checked. Evidence folders checks595 to checks614 under ~/workspace/website-fix/transformers-2026-12-12/, each with REPORT.md, rows.json, and audit.py beside it, checkpoint lines in CENSUS-QUEUE.md.
+
+### LLM1 lane
+
+# LLM 1 feedback since 46c1fcbf6
+
+Collect only for Gemini. Nothing here was landed, edited into a tutorial, or edited into a skill. Feedback already pushed through 46c1fcbf6 is deduped out and not repeated, including the December 23 code listing audit, the six slug shortening drafts, the beam-search band fix, and the stacking and bundle order packet. What remains is the one draft done after that push under the stop order, collect only with no landing.
+
+## The remaining beam-search lines
+
+The stacking packet named the remainder plain. Drafted long lines summed to 98 against the audit census of 106, and the difference was 8 long lines in beam-search Code 1 that no draft shortened, because the earlier beam-search half was the Code 2 band fix only. Beam-search is a placed page and third in audio bundle order, so it was the closest to final slug with undrafted long lines.
+
+The draft reflows all 8 lines exact old and new. Old long lines are 4, 6, 7, 8, 9, 10, 11, and 12, at 38, 36, 42, 33, 43, 33, 35, and 35 characters. Line 5 is exactly 32 characters and stays byte unchanged. Every identifier, value, and operator is preserved, including defaults w=2 and a=1, the 20 step cap, and the negated score sort. The listing grows 12 to 21 lines, and that scroll cost is named beside the clip fix. Data-cs moves from 1-3,4-7,8-10,11-12 to 1-3,4-11,12-17,18-21. Four bands and four notes stay, every statement stays in the same band as before, and all four code notes stay byte unchanged and still true.
+
+Sidecar moves are named, not made. Three codeLines ranges change and one stays, segments 88, 89, and 90 moving to 4-11, 12-17, and 18-21 while segment 87 stays 1-3. Staging must assert three changed plus one unchanged. The script carries code_note only there, so no script code field moves. Stacked with the Code 2 band fix, the beam-search bundle carries eight changed plus one unchanged sidecar ranges across nine code targets in one commit, notes ten across both listings byte unchanged.
+
+Spoken words change zero. Code is never read aloud, and no heading, caption, prose, note, or transcript text changes, so no synthesis, splice, or whisper is owed from this draft. Marker ranges move only where named, in the same commit as the page edit and the audio bundle. Segment numbers are locators only, because the bundle diagram exchanges raise final code segment numbers by six, so the applier keys by paragraph id, ordinal, and code note. Fingerprints and a fresh token refresh once in that commit with cache parity held, values re-read at landing.
+
+With this draft the lane census closes. Drafted 98 plus these 8 equals the 106 long code lines the audit counted, decoding clean. The sentencepiece 182 character printout block stays the named unbanded exclusion under its own ruling, still scrolling sideways, and excluding it from the census does not fix what the reader sees.
+
+## Lessons
+
+1. The undrafted remainder of a census is a draft of its own. Naming the 8 beam-search lines in the stacking packet, instead of letting 98 drafted hide inside a 106 census, is what made this sheet possible. A census total and the sum of drafts against it must be reconciled in the open every time.
+
+2. A carried line at exactly the threshold must be named as carried. Line 5 at exactly 32 characters is not long and stays byte unchanged, and naming it stops the next audit recounting it as a miss or a defect.
+
+3. Splitting a semicolon line into two statements is the one edit here that improves reading instead of only shortening. The sort and the live reset each get their own line in the same order, the reset no longer hides after a semicolon, and it still costs zero spoken words because band membership never moved.
+
+4. A reflow that splits inside parentheses carries an applier trap. The dest ternary splits inside parentheses, so the parenthesised form must be copied whole or the listing stops parsing. The syntax tree check at staging is what catches that, which is why a syntax tree match, not a line count, is the proof a reflow kept the program.
+
+5. Band membership is the invariant that keeps notes and narration true through a reflow. Every statement stayed in its old band, so notes, spoken words, and marker meaning held while every later line number moved. When band membership cannot hold, the note and narration cost must be priced in the same draft.
+
+## Evidence
+
+The parsed syntax tree of new matches old exactly, verified in scratch. Four scratch runs old against new returned identical replies, covering default width, width one, width three with length power zero, and a reply that never ends inside twenty steps. Band arithmetic closes at 3 plus 8 plus 6 plus 4 equals 21 lines, four bands, four notes. Sidecar targets recount from placed bytes at segments 87 to 90 with ranges matching the old data-cs exact. Cold audit against source found no sheet defect. The full draft with exact old and new text, gate list, and the exact yes sentence main must give is code-beam-remaining-lines-draft-2026-12-23-1517.md in ~/workspace/website-fix/llm1-transcripts-2026-12-14/.
+
+## UNTESTED
+
+UNTESTED plainly covers rendered clip and gutter behaviour at 390 in both themes after reload, marker landing during playback at all ten beam-search code notes, gates and verify_site_all including its adaptive check on merged bytes, site after push, real phone Safari, and synthesis. No tutorials were pushed from this work and no page is done or fully checked on the back of it. Meta title and encrypted resume stay held.
+
+### LLM2 lane
+
+# LLM2 feedback collect, 2026-12-23 18:59 EST
+
+Collect only for Gemini. No skill file edited. No tutorial page edited. No push from this lane. No page is done and none is fully checked.
+
+## Scope and dedupe
+
+Scope is everything in this lane since commit 46c1fcbf6. That boundary sits after the 15:05 EST feedback collect in feedback-collect-2026-12-23-1505/llm2.md, which already carried the nine slug code listings audit and the blip, mixture, bias, expert, fine-tuning, and probes shortening drafts with their lessons. None of that is repeated here. Dark, diagram, and Atlas feedback already pushed is also not repeated. What is new since the boundary is the qformer and deepseek-r1 code shortening drafts, their effects and gate sheets, and their cold audits. With deepseek-r1 drafted, zero slugs remain in the long code line class in this lane, so the lane parks on held items and main grants instead of inventing work.
+
+Both drafts were written under the stop order. Ramin ordered stop messing with things that were fine, so both are collect only and neither lands without an exact yes from main naming the package. Each draft sheet carries that exact yes sentence. Checkout stays gated on main.
+
+## Evidence, qformer draft
+
+Qformer was rank eight, the next closest to final slug not already drafted. The draft covers all 67 lines across four listings, 43 changed, no wrapping. Line counts, bands, and band notes are unchanged. Bands are 1-7,9-13,15-17,18-19,20-21 in listing 1, 1-6,7-8,9-10 in listing 2, 1-9,11-14,15-16,17-18 in listing 3, and 1-10,12-16,17-18 in listing 4. Lines over 32 chars fall 43 to 20. Longest line falls 98 to 77. Total chars fall 2463 to 1747. Twenty residuals are named per line. Rename, spacing, and comment cost is named plainly in the draft.
+
+Effects pricing found zero spoken change per edit. Code units 26 to 30, 59 to 61, 79 to 82, and 93 to 95 are named. Dropped comments were each already spoken in narration or band notes. Visual drift on the short names proc and inp is priced. Marker anchor movement is zero across all fifteen bands. No sidecar exists and none is created. The gate list runs twelve gates from exact yes through site verify and rollback. The 24 pre-existing MK-3 errors are named unchanged.
+
+Cold audit rechecked all 67 old lines against origin main 1db52b736 character for character, read from existing repository objects with no checkout opened. Bands and note counts match. Every name the band notes carry survives the draft character for character, so no band note needs an edit. Renamed identifiers occur nowhere in prose. The words labels, ids, processor, question, inputs, and image occur in prose as plain English, never as identifier readings, so renaming strands no prose reference and visual drift is the whole cost. New listings parse as Python. Three sheet defects were found and fixed in the sheets only, a residual count of nineteen corrected to twenty with listing 3 line 14 named, an in-place addition description corrected to a plain rebind, and a changed line count corrected by recount.
+
+## Evidence, deepseek-r1 draft
+
+Deepseek-r1 was rank nine and the last slug not already drafted. The draft covers all 19 lines in the one listing, 18 changed, no wrapping. Line count, bands 1-3, 4-12, 13-15, 16-17, 18-19, and all five band notes are unchanged. Lines over 32 chars fall 13 to 6. Longest line falls 106 to 69. Total chars fall 1037 to 616. Six residuals are named per line on lines 3, 9, 12, 15, 16, and 17. The names boxed, cot_words, is_target_lang, and depth are kept character for character because prose and band notes name them.
+
+Effects pricing found zero spoken change per edit. Code units 56 to 63 are named. No unit speaks a renamed identifier. Visual drift on fmt and acc is priced. Marker anchor movement is zero across five bands. No sidecar exists and none is created. The gate list runs twelve gates from exact yes through site verify and rollback. The 24 pre-existing MK-3 errors and 3 warnings are named unchanged.
+
+Cold audit rechecked all 19 old lines against origin main 1db52b736 character for character in tutorials/llms/deepseek-r1/sections/09-code.html, no checkout opened. Bands and note counts match. The new listing parses as Python. Whole section occurrence check separates identifiers from prose, so the short names strand no prose or band note reference, while note-named parameters stay and pin lines 9, 16, and 17 as residuals. Edge guards were run locally. An empty boxed answer against an empty known answer returns 1.0, same as the old line, because the is not None guard was kept. The empty word list guard returns 0.0. Those runs are sheet evidence only, not page gates. One sheet defect was found and fixed in the sheet only, total chars corrected 618 to 616 after recomputing from the final draft lines. The worth it judgement is named as the real gate. Six residuals remain because the think pattern, the brace depth walk, the strip comparison, and the two note-named parameters cannot shrink without wrapping, renaming note-named identifiers, or changing meaning. Main must own whether the short names plus shrunk comments are worth the clipping gain, or reject the draft and keep the readable names.
+
+## Lessons, collect only
+
+Whether each lesson is already a skill rule is for main to verify first hand. No skill edited and no number claimed.
+
+One, imports and library class names set a floor no spacing or rename can cross. Three of the twenty qformer residuals are import lines that only wrapping or aliasing could move, both costing more than they save. A line length audit should separate reducible lines from floor lines before drafting, so the residual count is known before the churn is priced.
+
+Two, a comment is removable at zero teaching cost only when a named narration unit or band note already says it. The draft should cite that unit per dropped comment, as the qformer effects sheet does.
+
+Three, rename pricing has three parts, spoken, prose, and visual drift against generic English nouns. Plain English prose nouns that match variable names create visual drift when the variable is renamed, even with zero spoken change. The third part is easy to miss.
+
+Four, a hand folded rename after a generated draft drifts the totals. Recompute every count from the final sheet lines, not from the pre-rename draft. The deepseek-r1 total drifted 618 to 616 exactly this way.
+
+Five, note-named parameters set a floor on line length. Residual lines should name the band note that pins them, so a reviewer does not try to shrink a line the notes hold in place.
+
+Six, edge guards are meaning, not decoration. A shortening draft should run the edge case, not only the happy path. The empty answer and empty word list guards in deepseek-r1 are the worked example.
+
+Seven, when a defect class runs out of slugs, say zero plainly and park with blockers. Inventing work after the last slug is how fine pages get messed with. This lane now parks on held items and main grants.
+
+## Held items
+
+Meta title claim on the public site held until Ramin or main confirms. Encrypted resume R2 upload and URL set held. Music Mute removal held for Ramin, volume only rule standing, no shared player edit and no local hide. Checkout approval held with main. Designs splice, mixture synthesis, and later heavy synthesis held behind their grants. Density, grid, repeated card, code completeness, unused keys, cold audit repairs, and aria-controls stay collect only until main cites per-item routing.
+
+## UNTESTED
+
+Rendered clipping at 390 dark and light after reload is UNTESTED for both drafts. Desktop 1280 is UNTESTED. Marker landing per band is UNTESTED. KaTeX contrast with KaTeX loaded is UNTESTED. Screen reader reading of the short names is UNTESTED. Running the qformer listings under torch and transformers is UNTESTED, they were only parsed. Merged bytes gates are UNTESTED. Rollback on merged bytes is UNTESTED. Real phone host rendering is UNTESTED. Pushed site bytes are UNTESTED because nothing was pushed. Whether each lesson is already a skill rule is UNTESTED from this lane.
+
+## Source files in this lane
+
+All under workspace/website-fix/llm-session2-2026-12-11/. Qformer draft qformer-code-shortening-draft-2026-12-23.md, effects qformer-code-shortening-effects-gates-2026-12-23.md, cold audit qformer-code-shortening-cold-audit-2026-12-23.md. Deepseek-r1 draft deepseek-code-shortening-draft-2026-12-23.md, effects deepseek-code-shortening-effects-gates-2026-12-23.md, cold audit deepseek-code-shortening-cold-audit-2026-12-23.md.
+
+### Deep Learning lane
+
+# Deep Learning feedback since 46c1fcbf6, collect only
+
+This file collects Deep Learning lane feedback and lessons since commit 46c1fcbf6 on 2026-12-23. It is deduped against the pushed 15:05 collect, so the code audit totals, the first seven shortening drafts, and their lessons are not repeated. Nothing here was landed. No page, skill, shared player, or tutorial edit ran. Rendered proof, build proof, synthesis, and push proof are UNTESTED plainly. No page in this lane is fully checked. Ramin ordered stop messing with things that were fine, so the lane stayed collect only with no landing.
+
+## Twenty two more shortening drafts, collect only
+
+Exact old line and new line drafts were written for the next closest to final slugs, meaning and band notes unchanged, in CODE-LINE-SHORTEN-GROUP-NORMALIZATION-DRAFT-2026-12-23.md, CODE-LINE-SHORTEN-SCALING-LAWS-DRAFT-2026-12-23.md, CODE-LINE-SHORTEN-ADAPTIVE-OPTIMIZERS-DRAFT-2026-12-23.md, CODE-LINE-SHORTEN-OPTIMIZERS-IN-PRACTICE-DRAFT-2026-12-23.md, CODE-LINE-SHORTEN-DROPOUT-DRAFT-2026-12-23.md, CODE-LINE-SHORTEN-MIXUP-DRAFT-2026-12-23.md, CODE-LINE-SHORTEN-RMSPROP-DRAFT-2026-12-23.md, CODE-LINE-SHORTEN-REGULARIZATION-DRAFT-2026-12-23.md, CODE-LINE-SHORTEN-L1-L2-REGULARIZATION-DRAFT-2026-12-23.md, CODE-LINE-SHORTEN-ADAMW-DRAFT-2026-12-23.md, CODE-LINE-SHORTEN-CLASS-IMBALANCE-DRAFT-2026-12-23.md, CODE-LINE-SHORTEN-OPTIMIZERS-DRAFT-2026-12-23.md, CODE-LINE-SHORTEN-ADAM-DRAFT-2026-12-23.md, CODE-LINE-SHORTEN-DATA-AUGMENTATION-DRAFT-2026-12-23.md, CODE-LINE-SHORTEN-ADAGRAD-DRAFT-2026-12-23.md, CODE-LINE-SHORTEN-CNN-DRAFT-2026-12-23.md, CODE-LINE-SHORTEN-CNN-RECEPTIVE-FIELDS-DRAFT-2026-12-23.md, CODE-LINE-SHORTEN-ALEXNET-DRAFT-2026-12-23.md, CODE-LINE-SHORTEN-INCEPTION-DRAFT-2026-12-23.md, CODE-LINE-SHORTEN-EFFICIENT-CNNS-DRAFT-2026-12-23.md, CODE-LINE-SHORTEN-SQUEEZE-EXCITATION-DRAFT-2026-12-23.md, and CODE-LINE-SHORTEN-RNN-DRAFT-2026-12-23.md. EfficientNet needed no draft because it has zero long lines.
+
+Group normalization takes 12 lines over 32 with max 173 to zero over 32 with max 31. Scaling laws takes 8 over 32 with max 64 to zero with max 31 across 4 listings. Adaptive optimizers takes 4 over 32 with max 48 to zero with max 30. Optimizers in practice takes 19 over 32 with max 52 to zero with max 32 across 3 listings. Dropout takes 1 over 32 with max 35 to zero with max 30. Mixup takes 2 over 32 with max 37 to zero with max 32. RMSProp takes 5 over 32 with max 76 to zero with max 30. Regularization takes 5 over 32 with max 47 to zero with max 32 across 3 listings. L1 L2 regularization takes 5 over 32 with max 46 to zero with max 32. AdamW takes 5 over 32 with max 72 to zero with max 31. Class imbalance takes 1 over 32 with max 35 to zero with max 32. Optimizers takes 1 over 32 with max 33 to zero with max 30. Adam takes 10 over 32 with max 81 to zero with max 31 across 2 listings. Data augmentation takes 8 over 32 with max 46 to zero with max 32 across 5 of 8 listings. Adagrad takes 4 over 32 with max 76 to zero with max 28. CNN takes 8 over 32 with max 55 to zero with max 32 across 5 listings. CNN receptive fields takes 6 over 32 with max 42 to zero with max 32 across 4 of 5 listings. AlexNet takes 8 over 32 with max 46 to zero with max 31 across 4 listings. Inception takes 19 over 32 with max 47 to zero with max 32 across 4 listings. Efficient CNNs takes 5 over 32 with max 34 to zero with max 32. Squeeze excitation takes 6 over 32 with max 34 to zero with max 32. RNN takes 1 over 32 with max 62 to zero with max 32.
+
+Together these 22 drafts cover 143 long lines on paper. With the 72 already filed, 215 of the 259 long lines now have an exact draft, and 44 remain undrafted. Every draft proves the parsed tree identical old against new, renumbers bands in the same edit, keeps notes unchanged, and keeps marker anchors unchanged. No spoken tokens move and no splice is owed for any of these drafts themselves. Fingerprint refresh and sidecar sourceFingerprint refresh are owed at landing, timings unchanged. Fingerprint legs, merged bytes gates, and rendered proof at 390 and 360 in dark and light after reload are UNTESTED. Each packet names the exact yes sentence main must give for that slug, one package at a time through main.
+
+## New lessons collect only, deduped
+
+A shortening edit can make true words false without moving a single spoken token. Group normalization comment position words go stale, with an optional 3 unit part splice priced. Adaptive optimizers one line swapping prose and Lily unit 34 go stale, optional 1 unit priced. Data augmentation unit 24 trailing word goes stale, optional 1 unit priced. Adagrad needs a companion prose edit because the shown lines 2 and 3 sentence stops being true, and no narration speaks it, so prose alone fixes it. RNN needs its setup note changed from lines 1 to 9 to lines 1 to 11. The rule for Gemini is that every line shortening package must search shown prose, band notes, comments, and narration for line numbers, position words, and trailing or below words before it claims no splice owed. CNN and receptive fields were checked and have no such sentence, which is the proof that closes the question, not silence.
+
+Cap exact lines are a stop point, not a pass to celebrate. Mixup, regularization, class imbalance, optimizers, CNN, receptive fields, inception, efficient CNNs, squeeze excitation, and RNN all keep untouched or new lines at exactly 32 characters. One later indent or comment change pushes them over. Cold audit rejected a one space comment trim on optimizers and receptive fields because it lands cap exact and breaks comment spacing convention to buy nothing. A draft that only fits by trimming a space has not solved the line.
+
+Breaks after a dot, after an equals sign, and after the word in do not parse bare. Cold audit caught that failure on RMSProp, AdamW, and squeeze excitation, and each fix was a parenthesis pair in the sheet. A shortening draft is not trusted until the new listing parses and the parsed tree matches the old tree. Line length counting alone would have shipped invalid code three times in one afternoon.
+
+Splitting a comment can create new outside band lines. Inception outside lines 6 to 8 and efficient CNNs outside lines 8 to 9 come from split comments, so the fix for one defect class feeds another unless the new comment lines land inside a band. Unmarked bands also stay unmarked through every draft, 5 on AlexNet, 8 on inception, and both listing 3 bands on efficient CNNs. Shortening must never be reported as code done while outside lines and unmarked bands stand.
+
+Separate gated work must stay separate and hash bound. Adagrad unit 41, receptive fields unit 46, inception units 41 and 42, efficient CNNs unit 45, squeeze excitation unit 29, and RNN units 5, 12, and 49 keep their gated TR-8 splices, never synthesized twice because a code draft touched nearby lines. Diagram splices shift code unit positions on several slugs if they land first, so binding stays by stable id and spoken hash, never position alone. Gated clearance naming the slug is still owed on efficient CNNs, and clearance with its conflict on squeeze excitation. Group normalization sidecar has 56 segments against a 66 unit script from the separate diagram work, named plainly and not absorbed by the code draft.
+
+Listing height is the standing cost and it compounds. Group normalization grows 17 to 46 lines, RMSProp 7 to 17, Adagrad 7 to 16, scaling laws 47 to 58. Split dict keys, lone argument lines, lone continuation lines, comments below their statements, and same indent Sequential lines are named costs in the packets, not hidden. Whether the taller listing teaches better at phone width is a rendered judgment, UNTESTED here.
+
+## Held and gated items, unchanged
+
+Meta title wording on the public site and any encrypted resume upload or URL set stay held for Ramin or main confirmation. Gated clearance, paper and clearance conflicts, parked ambiguous units, TR-8 execution behind ADC, LTI, and SSL heavy work plus a push slot, and NotebookLM generation beyond the clear eight all stand as before. Nothing in this collect reopens them.
+
+## Evidence state
+
+Evidence is source text and packet cold audits only. Rendered pages, phone fit, marker movement, merged bytes gates, fingerprint legs, synthesis, and push are UNTESTED. None of the 41 pages is fully checked.
+
+### Math lane
+
+# Math and Classical ML feedback since 46c1fcbf6
+
+Collect only for Gemini. This file is deduped against the pushed 15:05 math feedback. It carries only what is new since that file. No skill, tutorial, player, transcript, or audio edit ran in this stretch. Nothing landed. Audio is NOT READY on all 26 lane pages and no page is done.
+
+## What is new
+
+The code draft set closed out. All 53 long code lines and all 10 uncovered import lines already have drafted fixes, so the next slug count is zero, plainly. No new draft was invented to fill a queue slot. A cold reparse matched 134 listings and 346 bands across the 26 pages, with zero lane drift to the newer origin checked.
+
+The drafted fixes were then priced as one merged landing order. Thirteen drafted slugs sit closest to final first in fifteen serial push slots through main. Each slot names its gate refresh, its ruling, and its rollback unit. The serial price is fifteen pull and rebase points, fifteen core gate refreshes, three transcript refreshes, one svd comment check, two computed colour refreshes, and fifteen rendered proof sets. Fingerprint and manifest refresh cost is zero today only because no lane walkthrough exists yet. The conditional price after placement is named per slug in the packet.
+
+Per slot decision sheets now cover slots 1 to 10. Each sheet names the exact ruling main must give, the options with costs, and what stays held without it. One exact yes stands per slot. No yes grants a later slot, source owner ids, inline tags, naming, synthesis, or any held item. Separate page rulings stay outside each code yes and are named per slot, including the svd comment check, the naive-bayes coloured pair, the reco picker and cosine items, the tsne unit 86 and precision items, gradient segment 11 and Tier B, and round 6 or waiver on eigen-svd, svm, and xgboost.
+
+## Lessons for skills, collect only
+
+A merged order is priced in push slots, gate refreshes, rebase points, and rollback units, not in drafted edits alone.
+
+Dependency order and closest to final order can both hold when independent slots interleave and only true dependencies stay hard. Here only ica and nmf shortening before coverage is a hard dependency.
+
+Splitting a drafted two slug package into per slug slots is a real price change that the exact yes must name, because rollback scope changes with it.
+
+Zero fingerprint and manifest cost today is a fact about missing walkthroughs, not a property of the edits. The conditional price belongs in the packet before placement changes it.
+
+A per slot decision sheet must price holding and combining, not only landing. The cheapest looking option often moves rollback scope or breaks closest to final order.
+
+Separate page rulings belong in the sheet as outside the yes, named per slot, or a code yes silently reads as a page yes.
+
+An option the packet does not price must be labelled an amendment, even when its cost is honestly stated. The cold audit found combine options for neighbouring shortening slots that read wider than the packet merge rule, which allows only the svm and xgboost token slots to combine. Those options state their two slug rollback cost, but main should treat them as packet amendments needing their own naming, not as packet priced slots.
+
+Inherited sheet defects should be priced correctly in the packet and named, not silently edited in place. Three were carried this way: a scope count of 19 where named edits count to 18, a lessons line wrongly saying wrapping renumbers bands and notes when only line ranges move, and a gate list undercounting section files at three instead of four.
+
+When two draft sheets allow halves of one change to land alone, and a stacking proof shows either half alone breaks the exactness basis, the packet must follow the narrower form. Coverage, note wording, and transcript sentences land together on distributions, ica, and nmf. Likelihood-em alone lands coverage without a note change because its note already covers the imports.
+
+Zero remaining work is a valid queue result. Saying zero plainly, with a cold reparse as evidence, beats inventing a next draft.
+
+## Evidence
+
+Evidence files in the lane adoption folder are CODE-NEXT-SLUG-ZERO-2026-12-23.md, CODE-MERGED-LANDING-ORDER-PACKET-2026-12-23.md, CODE-SLOT-DECISION-SHEETS-1-5-2026-12-23.md, CODE-SLOT-DECISION-SHEETS-6-10-2026-12-23.md, and CODE-SLOT-DECISION-SHEETS-COLD-AUDIT-2026-12-23.md. The cold audit matched slot order, slugs, edit counts, ranges, and token panels against the packet, and found no sheet defect needing a fix beyond the combine wording caution above.
+
+## Held and UNTESTED
+
+Held plainly: every landing slot waits on its own exact yes through main under the stop order. Source owner ids, inline tags, and naming stay outside every yes. Meta title claim and encrypted resume upload stay held.
+
+UNTESTED plainly are every ruling outcome, rendered clipping, band highlight, note text, computed colours, marker movement, playback, site bytes, and phone reload. No renders, builds, synthesis, whisper, page edits, or push ran.
+
+### SSL lane
+
+
+This file collects lane feedback since commit 46c1fcbf6 for Gemini skills. It is collect only. No skill file was edited for this collect. No tutorial page was edited for this collect. Nothing here is a ruling except the main yes for positions 7 to 12 named below, and that yes was collect only with no landing under the stop order. Items already pushed in the Dec 23 15:05 lane feedback file are not repeated. That earlier file already carries the diagram redo order, the dark unreadable order and audits, the rendered proof sheets, the code clipping audit, the first six exact code drafts, the skills read proof, and the contradictions then open. This file carries only what is new since that push. Marker movement, phone width after reload, and rendered proof are UNTESTED in this lane unless a line below says otherwise with evidence. Evidence files named below sit in ~/workspace/website-fix/ssl-gen-eff-2026-12-11/light-2026-12-16/ unless a full path is given.
+
+## What changed since the last push
+
+- Collect only. The exact code shortening and band draft queue finished. All 24 lane slugs outside the main lane now have a draft sheet. Undrafted lane slugs are zero and the draft queue parks. Simclr, moco, and clip stay main lane stated only.
+- Collect only. A merged landing order packet and serial push price were written for all 24 drafted slugs. Page moves are 19 and clean no move slugs are 5. Nothing landed.
+- Collect only. Per slug ruling decision sheets were written for synthesis positions 1 to 12, each with the exact ruling, options with costs, held state, and one exact yes sentence. Main said yes to positions 7 to 12 as sheeted, collect only, no landing and no push under the stop order. Positions 1 to 6 still wait for a main yes.
+- UNTESTED. No draft in this file has landed, so no marker, phone, rendered, transcript anchor, or audio result is claimed for any of it.
+
+## Exact code drafts finished since the last push
+
+- Collect only. Darts draft gives exact old and new for all 8 lines over 32 characters across listings 1, 2, 6, 7, and 8, exceptions 0, bands 24 to 24 and notes 24 unchanged. Served bytes were 126688 with drift 0. Files are code-shortening-band-draft-darts-2026-12-23.md and code-shortening-band-cold-audit-lessons-darts-2026-12-23.md.
+- Collect only. Nas-one-shot draft gives exact old and new for all 8 lines over 32 characters across both listings, exceptions 0, bands 6 to 6 and notes 6 unchanged. Cold audit caught and fixed one character count on the sheet only. Served bytes were 105687 with drift 0.
+- Collect only. Normalization-quantization draft gives exact old and new for all 7 lines over 32 characters across both listings, exceptions 0, bands 6 to 6 and notes 6 unchanged, sequenced with the divergence ruling on units 71, 73, 119, and 121. Served bytes were 106667 with drift 0 and the gate is stale STOP on current bytes.
+- Collect only. Nas draft gives full exact old and new text for all 11 listings, 69 lines over 32 characters to 0, exceptions 0, bands 18 to 18 and notes 18 unchanged, sequenced with the divergence ruling on 7 units and its audio basis. Cold audit caught and fixed one band range on the sheet only. Served bytes were 146551 with drift 0 and the gate is stale STOP.
+- Collect only. Quantization draft gives exact old and new for all 3 listings, 8 lines over 32 characters to 0, exceptions 0, uncovered nonblank lines 2 to 0, bands 11 to 11 and notes 11 unchanged, sequenced with the adoption slot 1 Tier C route C move. Served bytes were 155102 with drift 0 and the gate is stale STOP.
+- Collect only. Contrastive-learning needs no code edit. The one listing has 22 lines, longest line 32 characters, lines over 32 characters 0, bands 4 to 4 and notes 4 unchanged, and the only line outside a band is blank. Served bytes were 100242 with drift 0 and the gate is stale STOP. Pricing still names the adoption slot 2 Tier C route C refresh sequencing, because a clean code read does not settle the gate.
+- Collect only. Ssl-failure-modes draft gives exact old and new for all 3 listings, 8 lines over 32 characters to 0, exceptions 0, bands 9 to 9 and notes 9 unchanged, sequenced with adoption slot 3 route B and the chunk 4 divergence ruling. Cold audit caught and fixed two dropped decimal points and one 33 character drafted line on the sheet only. Served bytes were 117143 with drift 0 and the gate is stale STOP.
+- Collect only. Prune draft gives exact old and new for all 6 listings, 13 lines over 32 characters to 0, exceptions 0, bands 15 to 15 and notes 15 unchanged, sequenced with adoption slot 6 route B and the eqLine schedule ruling on units 113, 115, and 116. Cold audit caught and fixed one import statement shape defect on the sheet only. Served bytes were 182258 with drift 0 and the gate is stale STOP.
+- Collect only. Non-contrastive-ssl draft gives exact old and new for all 5 listings, 11 lines over 32 characters to 0, exceptions 0, bands 17 to 17 and notes 17 unchanged, sequenced with the held pair manifest treatment ruling and the divergence route on units 51, 52, 66, 67, 87, 94, 95, and 96. Served bytes were 100688 with drift 0 and the gate is stale STOP.
+- Collect only. Simsiam draft gives exact old and new for the only listing, 2 lines over 32 characters to 0, exceptions 0, bands 3 to 3 and notes 3 unchanged, sequenced with the held pair manifest treatment ruling, divergence route E on 10 units, and the eqwhy stopped rows. Served bytes were 90363 with drift 0 and the gate is stale STOP.
+- Collect only. Ssl draft gives exact old and new for the only listing, 5 lines over 32 characters to 1 named 35 character import exception, uncovered nonblank lines 5 to 0 by extending the first band back to line 1, bands 5 to 5 and notes 5 unchanged, sequenced with the trap ruling. Served bytes were 109564 with drift 0 and the gate is stale STOP.
+- Collect only. Gans needs no code edit. All 4 listings are clean, 51 lines, longest line 32 characters, bands 8 to 8 and notes 8 unchanged. Served bytes were 166909 with drift 0 and the gate is stale STOP. Chunk 1 export must never be re-synthesized.
+- Collect only. Gan-training needs no line shortening. Listings are 6, lines are 66, longest line is 32 characters. The one exact edit extends a band over the heading comment it heads, uncovered nonblank lines 1 to 0, bands 13 to 13 and notes 13 unchanged, sequenced with the ceiling ruling and the TR-8 splice of exactly 5 units in chunk 4. Served bytes were 370086 with drift 0 and the gate is stale STOP.
+- Collect only. Diffusion needs no code edit. Listings are 2, lines are 34, longest lines are 27 and 29 characters, bands 4 to 4 and notes 4 unchanged. Served bytes were 141202 with drift 0 and the gate is stale STOP by 4 bytes against the earlier gate.
+- Collect only. Diffusion-training draft gives exact old and new for both lines over 32 characters, listing 3 lines 8 and 10 at 33 characters each split at the call opening, exceptions 0, bands 13 to 13 and notes 13 unchanged, sequenced with the ceiling ruling and the unit 111 currency check. Served bytes were 144115 with drift 0 and the gate is stale STOP.
+- Collect only. Diffusion-sampling draft gives exact old and new for both lines over 32 characters, split into three lines at the square root call boundary, exceptions 0, bands 5 to 5 and notes 5 unchanged, sequenced with the ceiling ruling, the chunk 3 keep decision, and the chunk 5 divergence route with its unit 119 currency check. Served bytes were 255894 with drift 0 and the gate is stale STOP.
+- Collect only. Diffusion-guidance draft gives exact old and new for both lines over 32 characters, exceptions 0, uncovered nonblank lines 1 to 0 by extending a band over the printed shape comment, bands 11 to 11 and notes 11 unchanged, sequenced with the ceiling ruling and the chunks 4 and 5 divergence route. Served bytes were 169907 with drift 0 and the gate is stale STOP.
+- Collect only. Generative-models needs no code edit. Listings are 0, lines are 0, bands are 0, notes are 0, and pre, code, data-cs, cs-notes, and code-drop counts are all 0 in served bytes. Served bytes were 120031 with drift 0 and the gate is stale STOP. The page stays placed with gaps and frozen for page local edits without a routed order.
+- Collect only. Every draft above was cold audited against served bytes fetched twice at start and again at close. Old lines were exact, new listings parse as Python where a listing exists, parsed trees match old where the audit could compare them, bands cover every nonblank line, notes match bands, and sheet defects were fixed on the sheet only. Pricing on every edit draft is spoken delta 0, band and note count unchanged, marker range shift only, audio splice 0 expected, plus one page move through main and one fingerprint, manifest, and gate refresh chain on merged bytes before that slug synthesis turn. Clean slugs price no page move for code and still owe gate refresh sequencing with their ruling.
+- UNTESTED. Transcript anchor check is UNTESTED on every draft until a page move lands. A unit naming a moved code line costs one splice for that unit only if found. Marker, phone, and rendered proof are UNTESTED on every draft.
+
+## Lessons from the finished draft queue
+
+- Collect only for Gemini. A clean slug still owes a named zero edit draft with counts beside the zero. Silence reads as not checked, and a zero listing slug without its own sheet leaves the census unable to prove the class closed rather than skipped. Zero is a finding, never a reason to invent a listing, a band, or churn under the stop order.
+- Collect only for Gemini. A clean code read does not settle the slug. Diffusion code is clean while its gate is stale by 4 bytes, and contrastive-learning, gans, and generative-models are clean with stale gates. Every draft must name gate state beside code state, and a clean slug still needs its ruling sheet because gate refresh sequencing is the decision even when the code edit is zero.
+- Collect only for Gemini. Comment lines are nonblank lines and need a band home like any statement. A heading comment belongs to the band it heads, a trailing printed shape comment needs coverage, and band audits must count comment lines, not only code statements. Blank lines outside bands are not marker misses and must be named as blank so they are never counted as uncovered.
+- Collect only for Gemini. Measure the rendered indent as part of the line. Continuation indent alone pushed lines over the cap on darts, ssl-failure-modes, and diffusion-sampling, and reindenting or regrouping existing lines can fix width with zero band range shift. Every physical line needs the 32 character screen, including continuation lines whose statement head fits. A line at exactly 32 characters passes the screen with no margin, so rendered phone proof still decides clipping.
+- Collect only for Gemini. Parsed tree equality is the cheap proof that a shortening split kept meaning, and it catches what eyeballing misses. Cold audits caught dropped decimal points, an import statement shape change, a return continuation parse defect in the earlier queue, and a drafted line still over the cap. A split that adds an opening parenthesis must name the closing line edit in the same edit, and character counts on continuation lines need machine checking, not hand counting.
+- Collect only for Gemini. Band ranges must be recomputed from the new line map after every added line, never shifted by a single slug total, because splits land in different bands. Full coverage does not mean data-cs unchanged. A two line break inside one function can shift every later band range while band count and notes stay fixed.
+- Collect only for Gemini. A large listing set needs full old and new text per listing, not per line fragments, so the cold audit can parse both sides whole. Nas carried 69 long lines across 11 listings and one band range start was still off by one until the cold audit recomputed it.
+- Collect only for Gemini. Split inside existing parentheses or added parentheses at an expression, call, attribute, or tuple boundary so names, values, notes, and spoken words stay unchanged. A trailing result comment moves to its own line rather than renaming a value. An import that cannot split without changing its form is a named exception with its exact length, never a silent rename.
+- Collect only for Gemini. Same byte count does not mean same bytes, and byte count alone cannot prove a gate. Drift checks must compare hash and size, fetched twice at start and again at close, and any move stops that slug for redraft instead of landing a stale sheet.
+
+## Merged landing order and serial push price
+
+- Collect only. The packet is code-landing-order-serial-push-packet-2026-12-23.md with cold audit in code-landing-order-cold-audit-lessons-2026-12-23.md. It orders all 24 drafted slugs closest to final first, synthesis positions 1 to 14, then held pair, trap pair, ceiling group, and generative-models. Each row carries draft byte count, page move yes or no, named ruling, gate refresh sequencing, and push slot need. Totals reconcile at page moves 19, clean no move 5, main lane stated only 3, lane total 27.
+- Collect only. Serial price is 19 one slug pushes through main in packet order. Rebase immediately before each push with double curl against the draft byte count as tripwire. A moved page stops that slug for redraft. Fingerprint, manifest, and gate refresh run after the move on merged bytes in one pass before synthesis, because refreshing before the move stale dates on the move itself. Rollback reverts that slug commit only with its refresh chain rerun. The sequence stops at the first failure so later slugs never rebase over an unlanded predecessor. Spoken delta is 0 and audio splice is 0 expected for code alone.
+- Collect only for Gemini. A merged landing order is only as fresh as its byte counts. Clean slugs still owe a gate refresh sequenced with their ruling, so no page move does not mean no landing work. Serial one slug pushes keep rollback to one commit.
+- UNTESTED. No push in this sequence has run. Verify_site_all.py before every push, gates exit 0, rendered phone proof after reload, and marker proof are all still owed at landing time and are UNTESTED here.
+
+## Ruling decision sheets positions 1 to 12
+
+- Collect only. Sheets for positions 1 to 3 cover quantization-debugging, quantization-ptq-qat, and dino in ruling-decision-sheets-positions-1-3-2026-12-23.md. Sheets for positions 4 to 6 cover masked-image-modeling with no code edit, kd, and darts in ruling-decision-sheets-positions-4-6-2026-12-23.md. Cold audit is ruling-decision-sheets-positions-1-6-cold-audit-lessons-2026-12-23.md. It checked 6 slugs, 6 matching byte counts, page move yes on 5 and no on masked-image-modeling, 6 exact yes sentences, and fixed 8 sheet defects in the ruling sheets only.
+- Collect only. Sheets for positions 7 to 9 cover nas-one-shot with adoption slot 8 confirmation, qat with chunk 5 divergence sequencing, and normalization-quantization with divergence on units 71, 73, 119, and 121, in ruling-decision-sheets-positions-7-9-2026-12-23.md. Sheets for positions 10 to 12 cover nas with divergence on 7 units and its audio basis, quantization with adoption slot 1 route C, and contrastive-learning with no code edit and adoption slot 2 route C refresh sequencing, in ruling-decision-sheets-positions-10-12-2026-12-23.md. Cold audit is ruling-decision-sheets-positions-7-12-cold-audit-lessons-2026-12-23.md. It checked 6 slugs, byte counts matching packet, draft, and ruling sheet, page move yes on 5 and no on contrastive-learning, exactly 6 exact yes sentences, and fixed 2 sheet defects in the ruling sheets only.
+- Collect only. Main said yes to positions 7 to 12 as sheeted. That yes is collect only. No landing and no push follow from it under the stop order. The queue continues collect only. Positions 1 to 6 have no main yes yet in this lane record.
+- Collect only for Gemini. A draft exact yes sentence can omit the sequencing its own pricing section requires. The qat yes sentence was missing its divergence sequencing until cold audit. The yes sentence must be checked against the packet row and the pricing section, not copied on trust.
+- Collect only for Gemini. A ruling sheet that names its sources must hold to them. Detail remembered from earlier packets does not belong in the sheet even when true, because the sheet is the record main signs. The nas sheet carried detail from outside its named sources until cold audit removed it.
+- Collect only for Gemini. Recount named exception lines from the drafted code blocks themselves during cold audit, not only prose against prose. A prose length range copied from a draft can disagree with the code blocks beside it.
+- Collect only for Gemini. Price each joined path separately when an option joins two paths with or and the costs differ, even when both paths are refused options. One path cost must never be assigned to the other path.
+- Collect only for Gemini. Current bytes and settled bytes are different states once a sequenced move can land between draft and refresh. Every refresh sentence must name which byte state it means and match the sequencing rule in the same sentence. State the stale date direction plainly for the option in hand. Refresh before settled bytes stale dates. Refresh on settled bytes does not.
+- Collect only for Gemini. Compare the held state partner list against the exact ruling partner list name by name for every slug. A held state list that names only the first sequencing partner drops the rest of what stays held without the ruling.
+- UNTESTED. Ruling sheets are paper only. No position 1 to 12 slug has landed, refreshed its gate on merged bytes, synthesized, or shown rendered marker and phone proof in this collect.
+
+
+- Collect only. The stop order against the finished draft queue is the live scope tension. Drafts, landing packet, and ruling sheets are complete collect only, main yes on positions 7 to 12 is collect only, and no landing follows until main lifts the stop order for a named slug and push slot. The skill should state that a yes on a sheet and a yes to land are different decisions.
+- Collect only. Gate freshness against page movement is still open and now measured on more slugs. Most drafted slugs carry a stale STOP gate on current bytes, including clean code slugs. Any ruling that opens a page move must name gate refresh sequencing in the same ruling, or the refresh stale dates before synthesis.
+- Collect only. Manifest bundle rulings, held pair treatment, trap and ceiling rulings, divergence routes beyond the sequencing named in the sheets, adoption routes beyond the slots named in the sheets, term color census and ordering, diagram redo ordering, NotebookLM title and collision rulings, heavy queue order, and push slot order remain main rulings. Recommendations in lane packets are not rulings.
+- Collect only. Held items stay held. The Meta title claim on the public site and any encrypted resume R2 upload or URL set wait for Ramin or main confirmation and are not adopted in this lane.
+
+
+- Kurama work when routed. Continue the queue collect only three deep when main orders it, next ruling sheets beyond position 12 or the next distinct light item main names. Park plainly when distinct useful work is exhausted. Do not repeat closed drafts, audits, or sheets, and do not poll unchanged bytes.
+- Kurama work when routed. Land code drafts only on a named yes to land per slug, one package at a time through main, rebase with double curl tripwire first, gates exit 0, verify_site_all.py before every push, then fingerprint, manifest, and gate refresh on merged bytes before synthesis.
+
+## UNTESTED summary
+
+- UNTESTED. Code marker target per band and Code notes auto open at phone width for every drafted slug.
+- UNTESTED. Landing, gate refresh on merged bytes, synthesis, and placement for positions 1 to 12 and every other drafted slug.
+
+### Agents1 lane
+
+
+
+### Agents2 lane
+
+# Agents session 2 feedback collect, 2026-12-23 18:59 EST
+
+Collect only for Gemini. Nothing was edited on any skill or tutorial, nothing was synthesized or uploaded, and nothing was pushed from this lane. This file covers only work since commit 46c1fcbf6. The dark defect class, demo patch, code audit, and splice items 1, 2, 3, 9, 4, and 5 readiness sheets were already in the 15:05 EST feedback collect and are not repeated here. Their totals appear only where the new items close them.
+
+## What is new in this window
+
+Two readiness packages were drafted and cold audited. They are splice item 6 and splice item 7. After item 7, no splice item readiness remains undrafted in this lane. The lane parks on recordings and grants instead of inventing more readiness work. Ramin stop messing with things that were fine order still stands, so both packages are collect only and no landing was attempted.
+
+## Splice item 6, evidence
+
+Item 6 is the PED-2 preferred cuts. It sits past floor in fold order 1, 2, 3, 9, then 4, 5, 6, 7, so only the recommended scenario releases it. Floor alone parks it whole.
+
+Scope is four spoken replacements. Torl unit 148 at s6-p3 drops the tested cap values. Judging-tools unit 146 at s5-p3 drops the repeated eta value. Judging-tools unit 147 at s5-p4 replaces dataset provenance with the plain pair and benchmark sentence. Building-agents unit 76 at s4-p3 drops the final SWE-bench anecdote sentence. Replacement page and spoken text is already specced in PED-SPECS-2026-12-18.md. Meaning and mechanism stay unchanged. Only settings, provenance, and anecdote detail leave. No unit is inserted or cut.
+
+Page text rides with it. The four paired page paragraphs change with their spoken units so shown matches read. Judging-tools gains two reference items for FC-RewardBench and ToolRM training data after the ToolRM paper item, since the names and links leave the body. Three repository address cuts ride page text only, torl s6-p4, search-rl s5-p4, and tool-r1 s5-p4. Each keeps its paragraph row and leaves its spoken unit unchanged because narration never spoke the address. Spoken hashes on torl unit 149, search-rl unit 153, and tool-r1 unit 142 must read unchanged at execution.
+
+What does not move was named plainly in the sheet. No code listing line shortens and no numbered band changes, so code notes, data-cs bands, and marker band targets stay as shipped. The tool-r1 pass rate band stays whole in prose, figure, and narration because the axis shows the threshold acting. The three stage taxonomy stays held for its class ruling on all four pages. Mcp and fewer-calls carry no item 6 edit.
+
+Pricing is exact. Item 6 adds 4 listed, 4 audio touched, and 4 synthesized units, part splice only, never whole audio regeneration, with final units unchanged. Fold totals move from after item 5 at 148 listed, 142 audio touched, 135 synthesized, and 1062 final to 152, 146, 139, and 1062. Torl synthesized reaches its recommended 13 at item 6. Judging-tools moves to 37 toward 40 and building-agents moves to 28 toward 30, with item 7 supplying the rest. Students stay 84 and student questions stay 84. Census zeros hold for underscore word, underscore character, student declarative, and bare check-in.
+
+Two sheet defects were fixed in drafting and are worth carrying as lessons. An early line priced item 6 inside floor, corrected because fold order puts item 6 after floor. An early line counted the three repository cuts as synthesized units, corrected because narration never spoke those addresses.
+
+Source files are NEXT6-READINESS-2026-12-23.md, NEXT6-EFFECTS-GATES-2026-12-23.md, NEXT6-AUDIT-2026-12-23.md, and LESSONS-NEXT6-2026-12-23.md in the agents2 lane folder.
+
+## Splice item 7, evidence
+
+Item 7 is the ORD-6 spoken mirror shortenings. It is the last fold step, so it exists only inside the recommended scenario and reaches it.
+
+Scope is two spoken replacements. Judging-tools unit 18 at s2-s1 and building-agents unit 93 at s6-p3 each speak the fuller form of a page trim, so the spoken unit shortens to match the trimmed page form. Replacement text is already specced with the ORD-6 package. Meaning and mechanism stay unchanged. Only the repeated fuller wording leaves. No unit is inserted or cut, and no other slug carries an item 7 edit.
+
+What does not move was named plainly again. No code listing line, numbered band, figure, caption, heading, or dropdown body moves inside item 7 itself. The paired page trims ride the page text condition in their own packages, never ahead of the narrated audio.
+
+Pricing is exact. Item 7 adds 2 listed, 2 audio touched, and 2 synthesized units, part splice only, with final units unchanged. Fold totals move from 152 listed, 146 audio touched, 139 synthesized, and 1062 final after item 6 to 154, 148, 141, and 1062, the recommended scenario reached. Per page synthesized counts reach judging-tools 40 and building-agents 30, with torl 13, search-rl 19, tool-r1 10, fewer-calls 2, and mcp 27 unchanged by this item. Students stay 84 and all 84 stay questions. Census zeros hold.
+
+Partial yes is priced. Floor alone at 139 listed, 133 audio touched, 126 synthesized, and 1055 final leaves items 4 to 7 unreleased, and adding them later costs a second synthesis pass of 15 units over judging-tools, torl, and building-agents. Refusing item 7 alone keeps the two fuller spoken forms against trimmed pages and drops the fold to 152, 146, 139, and 1062.
+
+Two sheet defects were fixed in drafting. The first draft priced audio touched from an older scenario table that counts item 8 and not item 9, corrected to the fold order totals that include item 9 option A and exclude item 8. The first draft also implied the paired page trims land inside item 7, corrected to page text riding their own packages.
+
+Source files are NEXT7-READINESS-2026-12-23.md, NEXT7-EFFECTS-GATES-2026-12-23.md, NEXT7-AUDIT-2026-12-23.md, and LESSONS-NEXT7-2026-12-23.md in the agents2 lane folder.
+
+## Gate list both items share
+
+Frozen head enumeration comes first, with identity matched by kind, paragraphId, element, speaker, and opening words, never index alone, and stop on mismatch with no nearest match repair. Helper fold dry must print the exact totals named above with errors and warnings empty, and execute mode still refuses. Cold audit of the replacement spoken texts passes before synthesis. Per slug gates exit 0 on merged bytes. CACHE-1 parity holds across all three cache pairs with the loader bump in the same commit, cache values re-read at head and never copied from a stale sheet. One verify_site_all run from the repo copy on merged bytes stops the package on any FAIL with exact output to main. R2 confirmation at the new versioned URL comes before registry push. Site verification after reload at phone 390 in dark and light, rendered marker proof, then Drive backup read-back. One package at a time through main. Rollback is re-upload of preserved old audio and registry version revert.
+
+## Lessons, deduped
+
+Main verifies each lesson first hand and files any new ones. No number was filed from this lane and no skill file was edited.
+
+1. One package can hold three shapes, spoken replacement, page text only, and stay whole. Name the shape per flag before pricing, since each shape costs differently.
+2. A repeated address narration never spoke leaves at zero audio cost. Check what the ear hears before pricing a page cut as synthesis.
+3. Numbers that show a crossing are mechanism and stay. Numbers that restate a setting are trivia and leave.
+4. Names leaving a body need a reference home in the same package. A cut that orphans a link is two edits, not one.
+5. Price every package against the scenario that releases it, not the nearest total. Items 6 and 7 exist only inside recommended, never floor.
+6. Per page counts close at different items. Lane totals alone hide open pages.
+7. Name what does not move in every sheet. It stops a reader pricing band, figure, or caption work that is not there.
+8. A shape read once is a claim to re-prove at enumeration, not a standing fact. Reference items carrying no paragraph row still owe a row diff proof.
+9. Cutting one copy of a repeated framing makes the series inconsistent, not cleaner. The taxonomy sentence waits for one class ruling on all four pages.
+10. A cut is a new text. Shorter spoken text earns the same cold audit, census, and rendered landing gates as added text.
+11. A closing fold item carries the total it closes. Its sheet must state the reached scenario, not only its own delta.
+12. Price from the fold order in force, never from a superseded scenario table. The older table counted a different item set and nearly priced item 7 wrong.
+13. Spoken mirror trims only make sense beside their paired page trims. Name the pairing and the never ahead order in the same sheet.
+14. Small scope does not collapse push slots. Two units on two pages still need per page package routing.
+15. Price refusal and partial acceptance beside the yes sentence. Partial yes here has an exact second pass price of 15 units.
+16. After the last item the queue is empty by design. Park with blockers named instead of inventing readiness work.
+17. No duration is estimated, however small the splice. Measured timings stay owed even for two units.
+18. Text readiness never upgrades to rendered evidence.
+
+## Holds, exact
+
+Recordings still block execution. Main must record decision 2 cut and renumber, the recommended scenario at 154 listed, 148 audio touched, 141 synthesized, and 1062 final with items 4 to 7 and item 9 option A inside it and item 8 and item 9 option B carved out, and the page text riding condition. Heavy slot, single push slot per page package, and upload approval are separate grants through main. Item 8 taxonomy class cut, item 9 option B, the eleven exchange rulings, dropdown cap ruling, five caption recordings, sequence choice, frozen head enumeration, and staging checks stay held. Meta title claim on the public site and any encrypted resume R2 upload stay held. Shared player and skill files are not edited by this lane.
+
+## UNTESTED, plain
+
+Fresh origin bytes are UNTESTED. Rendered marker pacing and paragraph landing at phone 390 in dark and light after reload are UNTESTED. Joins and measured timings are UNTESTED. Playback is UNTESTED. A real master gate run on merged bytes is UNTESTED. Drive read-back is UNTESTED. Nothing in this file is rendered evidence.
+
+### Audio walkthrough lane
+
+# Audio walkthrough feedback since 46c1fcbf6, collect only
+
+This file is collect only for Gemini through main and it records only what changed since commit 46c1fcbf6 in the audio walkthrough lane.
+No skill file and no tutorial page and no shared player file and no registry entry and no manifest entry and no loader token and no package byte was edited in this pass.
+This pass ran light text only with no synthesis and no whisper and no stitch and no render and no build and no upload and no push.
+Every item below is collect only and every owed ruling or placement item is unrouted and owed to main and no item below is claimed as Kurama work.
+Unrouted feedback is not assumed to be Kurama work anywhere in this file.
+Held Q-Learning Figure 3 splice and held Dueling DQN TOOL-1 and the Meta title claim and the encrypted resume R2 upload and Loop Transformers and LoRA parked never started and stay held untouched.
+Placement waits for Ramin go ahead through main on kv-cache and sliding-window-attention and adapter and attention-sinks and grouped-query-attention and transformer-position-masking and transformer-block and every one of those placements stayed untouched.
+
+Dedupe was checked first hand against the 15.05 audio walkthrough file at 13994 bytes and against pushed feedback read at commit 46c1fcbf6 itself.
+The commit was read first hand in the local repo copy and it appends Pishi audio stitching feedback to feedback/FEEDBACK-REPORT.md.
+The feedback file at that commit already carries the 15.05 audio walkthrough collection inside it, so the kv-cache and sliding-window-attention and adapter uploads to R2 with placement held and dark audit 21 errors on each scratch copy are already collected there and in the 15.05 file and they are cited here once as deduped and never repeated as new.
+The attention-sinks prep blockers also already sit in both baselines, so this file records only the later package state change for attention-sinks.
+Coverage here is bounded by the lane evidence folders read first hand for sinks and grouped and masking and block and the session check and base42 prep and marker apply folders, and anything outside that evidence and the two dedupe baselines is outside the verified coverage of this file.
+
+## Attention-sinks package built with shipping blocked and placement held
+
+Attention-sinks moved from prep with synthesis held in the earlier collection to a built package in scratch, and that state change is the new fact here.
+Package-final holds exactly three files under ~/.cache/sinks-audio-2026-12-23/package-final.
+The audio is 12902445 bytes with sha256 2de0422eb2efdda160a476f703d721b781a56e0b5af867062c25142db3035bc8.
+The sidecar is 55757 bytes with sha256 d3f66e2079c5c78a213825838aae3544b20531f5237f850ed19c3fee8dc97a89 and totalSeconds 1075.109 across 83 segments with measured timings only and 54 interpolated words.
+The script is 56338 bytes with sha256 60d112cb3196c653368b50ef1b06471bbefd27017ab84a21dfd5879bc01da205.
+Proof verification passed for 83 units and 2785 spoken words and 28 marker tags split part 13 and term 6 and line 5 and step 4 and 10 questioner turns.
+Measured loudness is minus 16.49 LUFS integrated with true peak minus 1.11 dBTP on final package bytes.
+Gate exits were preflight 0 with 2 warnings and audio readiness READY and audit transcript 0 and check markers pre 0 with 18 warnings and check markers post on the scratch site copy 1 with 121 anchors at zero failures and 10 topicAnchors at 1 failure on segment 50 and sidecar schema 0 and dark audit 1 with 21 errors on the scratch site copy.
+The segment 50 failure is the part pin topicAnchor at unit 51 not resolving, and shipping stays blocked on that post gate failure and on the dark audit failure until main rules.
+Rendered proof at phone 390 and desktop 1280 fresh and after reload returned HTTP 200 with no horizontal overflow on the scratch copy, while dark theme proof and playback bar proof are UNTESTED plain because the scratch copy rendered light under both color schemes with no registry entry to drive a play bar.
+Blockers still owed to main are canonical transcript home against the 89 unit earlier copy and repeated paragraph_id ruling for 16 values across 62 units and code band four metadata at unit 74 and marker deviation acceptance including the unresolved topicAnchor and the figure lead in finding and answer leak findings and narrated interface wording with absent tryIt and the dark audit failure on the scratch copy.
+Registry entry and manifest entry and loader token bump and canonical script placement and upload and readback and ear check and backup and placement are UNTESTED plain for attention-sinks and placement stays held for Ramin go ahead.
+
+## Grouped-query-attention package built with shipping blocked and placement held
+
+Grouped-query-attention is a new package since the earlier collection and nothing about it sits in either dedupe baseline.
+Package-final holds exactly three files under ~/.cache/grouped-audio-2026-12-23/package-final.
+The audio is 12391821 bytes with sha256 995b08e74c929b9443002374e3af60573cbf665c7c0ab1a12c8b37f4f537eb42.
+The sidecar is 50114 bytes with sha256 2b3038b8ecc0e87f3037e17c994a86133dd3640d6564aa4378840dc438abd5de and totalSeconds 1032.564 across 79 segments with measured timings only and 60 interpolated words.
+The script is 54274 bytes with sha256 8fc42457c8003d9a610fcd08a99dcf421749d66785fe8e0ce1d4b64658e3dd69.
+Proof verification passed for 79 units and 2705 spoken words and 27 marker tags split part 14 and term 7 and line 2 and step 4 and 9 questioner turns.
+Measured loudness is minus 16.50 LUFS integrated with true peak minus 1.35 dBTP on final package bytes.
+Gate exits were preflight 0 with 2 warnings and audio readiness READY and audit transcript 0 and check markers pre 0 with 17 warnings and check markers post on the scratch site copy 1 with 106 anchors at zero failures and 9 topicAnchors at 1 failure on segment 40 and sidecar schema 0 and dark audit 1 with 21 errors on the scratch site copy.
+The segment 40 failure is the part gqaStep-up topicAnchor at unit 41 not resolving, and shipping stays blocked on the nonzero post and dark gates until main rules.
+Rendered proof at phone 390 and desktop 1280 fresh and after reload returned HTTP 200 with no horizontal overflow on the scratch copy, while dark theme proof and playback bar proof are UNTESTED plain for the same scratch copy reasons named for attention-sinks.
+Blockers owed to main are the unresolved topicAnchor and the dark audit failure and canonical transcript home against the earlier 83 unit copy and repeated paragraph_id ruling for 19 values across 67 units and code band metadata differing on both listings and marker deviation acceptance at units 39 and 40 and 52 and 56.
+Registry entry and manifest entry and loader token bump and canonical script placement and placement and upload and readback and ear check and backup are UNTESTED plain for grouped-query-attention and placement stays held for Ramin go ahead.
+
+## Transformer-position-masking package built with every gate at exit 0 and placement held
+
+Transformer-position-masking is a new package since the earlier collection and nothing about it sits in either dedupe baseline.
+Package-final holds exactly three files under ~/.cache/masking-audio-2026-12-23/package-final.
+The audio is 9338733 bytes with sha256 309f0dc9c3ceb64dbd2830ae68a0bb49fd62ee108b2cf8e856627d262eda9a2c.
+The sidecar is 68508 bytes with sha256 8919648f461747f6f732d5b1e8889783dc622ee69b68fd681f9fe9314b642b32 and totalSeconds 778.131 across 69 segments with measured timings only and 36 interpolated words.
+The script is 41917 bytes with sha256 f862dd08002c60f366ceb2070c48667520e131e7e81886ffd67871a96764b5ee.
+Proof verification passed for 69 units and 1997 spoken words and 29 marker tags split part 12 and term 10 and line 3 and step 4 and 7 questioner turns.
+Measured loudness is minus 16.26 LUFS integrated with true peak minus 1.30 dBTP on final package bytes.
+Gate exits were preflight 0 with 4 warnings and audio readiness READY and audit transcript 0 and check markers pre 0 with 13 warnings and check markers post on the scratch site copy 0 with 101 anchors at zero failures and 7 topicAnchors at zero failures and sidecar schema 0 and dark audit 0 with zero errors on the scratch site copy.
+No gate blocks shipping from that package pass, and placement still waits for Ramin go ahead through main, so a clean gate set must never read as placed.
+Rendered proof at phone 390 and desktop 1280 fresh and after reload returned HTTP 200 with no horizontal overflow and zero white panels among 36 panels in dark render on the scratch copy, while light theme render and playback bar proof are UNTESTED plain.
+Blockers owed to main are canonical transcript home and repeated paragraph_id ruling for 14 values across 52 units and marker deviation acceptance at units 30 and 36 and 54 and 62.
+Registry entry and manifest entry and loader token bump and canonical script placement and placement and upload and readback and ear check and backup are UNTESTED plain for transformer-position-masking.
+LoRA stayed parked and untouched through that pass and through this collection.
+
+## Transformer-block splice package with no verified base for 42 units
+
+Transformer-block is a new package state since the earlier collection and nothing about it sits in either dedupe baseline.
+Proof verification passed for 72 units and 1982 spoken words and 953 splice words and 26 marker tags split line 15 and part 6 and step 4 and term 1 and 7 questioner turns.
+Only the 30 splice parts were synthesized and verified at 18091708 part bytes and 376.883 part seconds, and no verified base audio exists in the checked roots for the other 42 untouched units.
+The base hunt checked wt-parts and tutorial-podcasts and the site podcasts folder and the splice parts folder and found zero transformer-block walkthrough entries among 90 manifest entries and no walkthrough audio and no sidecar.
+Package-final therefore holds exactly one file, the script at 43133 bytes with sha256 37078c52471a2a8ceb9ec465d5df594e80463a19f020bcc7ed7deeb396a7cec6, and the missing audio and sidecar are named rather than faked.
+Audio size and sidecar size and totalSeconds and loudness and true peak are UNTESTED plain for transformer-block and none gets invented.
+Gate exits were preflight 0 with 4 warnings and audio readiness READY and audit transcript 0 and check markers pre 0 with 13 warnings and check markers post 1 on an HTTP 404 fetching the missing sidecar and sidecar schema UNTESTED plain for lack of a sidecar and dark audit 0 with zero errors on the scratch site copy.
+Rendered proof at phone 390 and desktop 1280 fresh and after reload returned HTTP 200 with no horizontal overflow and zero white panels among 33 panels in dark render on the scratch copy, while light theme proof and playback bar proof and marker movement proof are UNTESTED plain.
+Shipping stays blocked on the missing base and the nonzero post gate, and stitch and loudnorm and sidecar compile stay blocked with them.
+Registry entry and manifest entry and loader token bump and canonical script placement and placement and upload and readback and ear check and backup are UNTESTED plain for transformer-block and placement stays held for Ramin go ahead.
+
+## Transformer-block rulings and marker acceptance after the splice package
+
+Later lane sheets record main rulings that change the transformer-block state without starting held work, and those rulings are the new fact here.
+Main routed the base 42 units to the next hourly synthesis slot with no whole regenerate, so the 30 verified splice parts stay the base for the remaining work and the hourly slot name itself is still owed to main.
+Main accepted the repeated paragraph ids occurrence aware, with 14 repeated values across 52 units and 34 distinct values and zero null values recorded in the lane sheets.
+Main confirmed marker units 42 and 54, and the acceptance was applied in a scratch script only under ~/.cache/block-marker-apply-2026-12-23/package-for-main with spoken text unchanged.
+Unit 42 acceptance as written holds part_id lnStreamRows as the SVG group part inside the lnPlace tool, and the rendered scratch page holds lnStreamRows as a g element with nonzero size at phone 390 and desktop 1280.
+Unit 54 acceptance as written holds the about field in the exact written form part:lrateFig as the learning rate figure element, and the rendered scratch page holds lrateFig as a FIGURE element with nonzero size at both widths.
+Before and after script bytes both read 43133 bytes with sha256 37078c52471a2a8ceb9ec465d5df594e80463a19f020bcc7ed7deeb396a7cec6 and the diff summary is zero differing bytes across all 72 units and 1982 spoken words, because acceptance as written is a recorded decision and not a tag edit.
+Fresh gate reruns on the scratch bytes read audit transcript 0 and check markers pre 0 with 13 warnings and preflight 0 with 4 warnings and dark audit 0 with zero errors and check markers post 1 on the missing sidecar.
+Sidecar schema carrying SIDECAR-PID-1 and SIDECAR-KIND-2 is UNTESTED plain because no sidecar exists, and the internal definition of those two checks beyond their names is UNTESTED plain in the sheets read.
+Rendered marker movement at units 42 and 54 is UNTESTED plain because no sidecar and no registry entry and no package audio exist to drive playback, and element presence alone must never read as movement proof.
+Hourly synthesis and stitch and sidecar compile for the 42 units are UNTESTED plain until main names the hourly slot and that slot runs.
+Placement for transformer-block stays held for Ramin go ahead and the original script stayed preserved untouched beside the scratch copy.
+
+## Dark audit wording at gate log strength across the new scratch copies
+
+The dark audit class recurs across scratch copies and it must be worded at gate log strength and never softer.
+Attention-sinks dark audit exited 1 with 21 errors on its scratch site copy.
+Grouped-query-attention dark audit exited 1 with 21 errors on its scratch site copy.
+Transformer-position-masking dark audit exited 0 with zero errors on its scratch site copy.
+Transformer-block dark audit exited 0 with zero errors on its scratch site copy, and the marker apply rerun on scratch bytes also exited 0 with zero errors.
+The split follows the scratch copy state each package was checked against, so a dark pass or a dark failure belongs to that scratch copy and travels with every ready claim for that package until main proves the placed page in both themes at phone width after reload.
+Placed page dark proof is UNTESTED plain for every package in this file.
+The earlier collection already flagged softer dark wording against gate logs reading 21 errors and 0 warnings with exit 1, and that flag is cited here as deduped context for why the counts above are copied exactly and never averaged away.
+
+## Lessons collect only
+
+One lesson is that check markers pre can exit 0 while check markers post still finds a topicAnchor that does not resolve, seen on attention-sinks segment 50 and grouped-query-attention segment 40, so the post gate with an explicit sidecar path has to run before any package is called ready.
+Whether pre should catch unresolved about targets is for the parent to verify against the routed files, and adoption evidence is still owed either way.
+
+One lesson is that the sidecar path route itself can fail before the marker check starts, with a player derived sidecar name returning 404 on attention-sinks and a package-final sidecar path returning 404 on grouped-query-attention while the explicit scratch site path resolved.
+The failed first attempt and the explicit path that resolved both belong in evidence, because a 404 exit and a marker failure exit are different findings wearing the same exit code.
+
+One lesson is that a figure id about target can still resolve in the post gate, seen with peHeat on transformer-position-masking, so a splice report warning needs the rendered post check before any ruling is asked for.
+Element presence at both widths can settle page shape, seen at transformer-block units 42 and 54, while marker movement still stays UNTESTED plain without a sidecar and playback.
+
+One lesson is that scratch isolation for temporary files must not move the whisper model cache home, because overriding HF_HOME into scratch broke the local model cache and failed the masking whisper start with no timings claimed from that attempt.
+The failed start log stays preserved beside the successful run in that lane folder.
+
+One lesson is that a splice only proof needs a verified base location named in the proof itself, because sibling full synthesis packages hide the missing base assumption until stitch time, and folder name trust is not verification since untouched units need a spoken text hash match against the new script before any stitch claim.
+Routing the missing units needs the exact unit list and voice rows locked before the slot starts, because a batch default can drift speaker or scope.
+
+One lesson is that accepting repeated paragraph ids occurrence aware settles the decision without proving player jumps, and distinct id counts can pass while occurrences vanish, so every repeated value needs its count and ascending unit list checked line for line.
+Named schema checks without a definition in the source files must carry their evidence row and an UNTESTED plain definition gap rather than an invented definition.
+
+One lesson is that applying an accept as written marker draft is a recorded decision with a zero byte diff proof and not a search for a tag edit to make, and fresh gate exits on scratch bytes separate a real rerun from a prior lane log even when both read the same.
+Naming the missing sidecar beside the nonzero post gate keeps a clean marker close from reading as a shipping pass.
+
+One lesson is that a memory read can clear the heavy gate and the next shell read can dip under it before a heavy start, seen on the attention-sinks stitch start dipping under the gate and named in that evidence rather than hidden.
+The start read itself needs recording beside the earlier read, and whether that guard is already a skill rule is for the parent to verify.
+
+The generic loudnorm and resampling lessons already sit in the earlier collection and are deduped here, with only the new instances named beside the packages above where each measured attempt stayed preserved in its lane folder.
+
+## UNTESTED plain summary
+
+Placement on the site is UNTESTED plain and held for Ramin go ahead for attention-sinks and grouped-query-attention and transformer-position-masking and transformer-block, and the earlier kv-cache and sliding-window-attention and adapter placements stay held and deduped as already collected.
+Registry entry and manifest entry and loader token bump and canonical script placement and upload and readback and ear check and backup are UNTESTED plain for all four new packages.
+Dark theme proof and playback bar proof and marker movement during real playback are UNTESTED plain for attention-sinks and grouped-query-attention, and light theme proof and playback bar proof are UNTESTED plain for transformer-position-masking and transformer-block.
+Transformer-block package audio and sidecar and totalSeconds and loudness and true peak and sidecar schema and rendered marker movement at units 42 and 54 are UNTESTED plain.
+Hourly synthesis and stitch and sidecar compile for the transformer-block base 42 units are UNTESTED plain until main names the slot and that slot runs.
+Nothing in this file was deleted or pushed or uploaded or resynthesized or placed in this pass, and held items stayed held and untouched.
+
+### Audio multitask lane
+
+# Audio multitask feedback since 46c1fcbf6
+
+Collect only for Gemini. Nothing here was edited into a skill or tutorial, and nothing was pushed by this lane. Rendered proof is UNTESTED plain for every item below. Evidence records are named in each item and live in the audio multitask lane folder. This file is deduplicated against the 15:05 collect file, so the code audit, the band fix draft, and the adc, filters, fourier, gradnorm, and wiener-filter shortening drafts are not repeated here.
+
+## Ramin order bounding this window
+
+Stop messing with things that were fine, collect only, and no landing. Every draft below is a sheet only, with an exact yes sentence for main before any edit lands. Routing collect only. Held items stay held, the Meta title claim and the encrypted resume upload wait for Ramin or main confirmation.
+
+## Evidence, fourteen more shortening drafts and the closure
+
+Fourteen drafts cover 184 long lines, and with the 78 long lines in the five drafts already collected at 15:05 that is all 262 lines over 32 characters from the audit, with 316 physical lines added across these fourteen. Every draft keeps parsed meaning, existing notes, comment words, and spoken words unchanged, moves data-cs ranges in the same edit, states both landing orders where a widening or bare banding shares lines, and prices transcript work at zero synthesis, zero whisper, and zero splice for shortening, with sidecar line anchors rebuilt on the same measured timings and fingerprint refreshed at placement. Part splice is owed only where a spoken unit is added for a new bare note, on multitask-training-loop and multitask-field-guide.
+
+Aliasing, CODE-LINE-SHORTENING-ALIASING-DRAFT-2026-12-23.md, 18 wraps on 3 listings, 29 lines added, five comments moved to own lines inside their statement bands, widenings in both orders.
+
+CAGrad, CODE-LINE-SHORTENING-CAGRAD-DRAFT-2026-12-23.md, 14 edits covering 15 long lines on 5 listings, 23 lines added, one comment split at its comma, the listing 2 band widening in both orders. Edit count and long line count differ because one call was already split over two long lines.
+
+Uncertainty-weighting, CODE-LINE-SHORTENING-UNCERTAINTY-WEIGHTING-DRAFT-2026-12-23.md, 4 edits on 1 listing, 4 lines added, band 3 widening in both orders. Three of four long lines sit 1 character over the threshold.
+
+PCGrad, CODE-LINE-SHORTENING-PCGRAD-DRAFT-2026-12-23.md, 6 edits on 4 listings, 6 lines added, no widening owed. All 6 lines sit 1 or 2 characters over, buying a 34 to 32 width gain, and one listing bands its import while another on the same slug does not.
+
+Reverberation, CODE-LINE-SHORTENING-REVERBERATION-DRAFT-2026-12-23.md, 17 edits on 2 listings, 28 lines added doubling both listings, two named statement splits, three widenings in both orders.
+
+Audio-features, CODE-LINE-SHORTENING-AUDIO-FEATURES-DRAFT-2026-12-23.md, 15 edits on 2 listings, 31 lines added, no widening owed, two comments split at word boundaries. One constants line runs 122 characters and its comment is most of the width.
+
+Adaptive-filters, CODE-LINE-SHORTENING-ADAPTIVE-FILTERS-DRAFT-2026-12-23.md, 10 edits on 1 listing, 31 lines added more than tripling the listing, band 3 widening in both orders. An import line cannot take a parenthesised wrap and needs a named statement split, a semicolon split changes statement count without changing meaning, and alignment spaces inflate one comment line to 90 characters.
+
+Multitask-training-loop, CODE-LINE-SHORTENING-MULTITASK-TRAINING-LOOP-DRAFT-2026-12-23.md, 22 edits on 10 of 11 listings, 19 lines added, widenings on listings 9 and 11, and 4 bare listings banded with 9 new bands and 9 new notes in both orders. Four long lines clear by comment spacing alone at zero added height.
+
+GradVac, CODE-LINE-SHORTENING-GRADVAC-DRAFT-2026-12-23.md, 12 edits on 5 listings, 14 lines added, no widening and no bare listing. Two trailing comments each need two lines of their own, so added lines exceed edit count.
+
+MGDA, CODE-LINE-SHORTENING-MGDA-DRAFT-2026-12-23.md, 8 edits on 3 listings, 8 lines added, three listing 1 widenings in both orders, grouping parentheses named on listing 1 line 3. Seven of eight long lines sit 1 or 2 characters over.
+
+Multitask-field-guide, CODE-LINE-SHORTENING-MULTITASK-FIELD-GUIDE-DRAFT-2026-12-23.md, 20 edits on listings 1 and 6, 28 lines added, 4 bare listings banded with 8 new bands and 8 new notes in both orders. A wrapped import above a band moves the band start before any in-band wrap counts.
+
+STFT, CODE-LINE-SHORTENING-STFT-DRAFT-2026-12-23.md, 14 edits on 2 listings, 38 lines added, two widenings in both orders, five comments moved to own lines. One listing is long on every statement line and triples in height at this threshold, and cold audit fixed three continuation lines still over threshold after the first wrap.
+
+Spectral-subtraction, CODE-LINE-SHORTENING-SPECTRAL-SUBTRACTION-DRAFT-2026-12-23.md, 11 edits on 2 listings, 30 lines added, one widening in both orders.
+
+PSD, CODE-LINE-SHORTENING-PSD-DRAFT-2026-12-23.md, 12 edits on 2 listings, 27 lines added, one widening in both orders.
+
+Closure, CODE-LINE-SHORTENING-ZERO-REMAINING-CLOSURE-2026-12-23.md at origin main 46c1fcbf6. Nineteen slugs are drafted and zero remain. Lti-convolution has 1 listing, 5 bands, 5 notes, 0 long lines with longest line 30 characters, and unbanded lines 1 and 2 are both imports. Audio-signals and multitask-intro have 0 listings, so edits and transcript pricing are zero. Cold audit fixed the lti-convolution note count from 1 by substring count to 5 by the cs-n spans, matching the 5 bands. The queue parks on the stop order, the threshold ruling, slot order, and rendered proof.
+
+## Lessons, deduplicated across these drafts
+
+Whether each is already a skill rule is for main to verify. No number was filed and no skill was edited.
+
+Measure the first wrapped line, not only continuations, because a long function name or a first argument riding with it crosses the threshold on line one.
+
+Measure a moved comment on its own before moving it, and split long comments at word boundaries inside their statement band, because moving a comment up unsplit trades one long line for another.
+
+Remeasure every continuation line a wrap creates, since the widest calls stay over threshold after the first wrap.
+
+Check every wrap sits inside an open bracket or adds grouping parentheses, covering return tuples and breaks after a dot.
+
+Name statement splits separately from wraps and state the parsed statement count change, covering imports that cannot take a parenthesised wrap and semicolon lines.
+
+Flatten import names before claiming parsed meaning identical.
+
+Check comment spacing before wrapping a line 1 character over, since spacing alone cleared four lines at zero height.
+
+State over versus at least before counting, because lines at exactly 32 characters kept being counted as long.
+
+Name width gain per added line and price height as a ratio of listing lines beside every shortening draft, because many edits buy 1 or 2 characters and several listings double or triple in height.
+
+Count added lines per physical line and per edit kind, not per edit, because trailing comments and wide calls add more lines than the edit count.
+
+State edit count and long line count as separate kinds when one edit covers a line pair.
+
+Grow a band whose own statement wraps instead of only shifting it, include moved comments inside statement bands when recomputing ranges, and shift band starts for wraps above the band, not only inside it.
+
+Restate widenings and shared ranges in final line numbers for both landing orders, counting comment lines, because a widening target moves twice when a comment split lands above it and bare ranges in old line numbers go stale.
+
+Recount a band range from every physical line the band will hold, comments included.
+
+Measure the post wrap maximum over the whole listing, not only the edited lines, because untouched lines at exactly the threshold stay widest.
+
+State import banding per listing, because the pattern varies inside one slug, and route a pattern that repeats on every page, unbanded imports, to one lane wide ruling instead of per page drafts.
+
+Close a drafting queue with a zero sheet naming every remaining slug and its exact source state, and count notes by their own element class rather than a shared substring.
+
+## State that bounds these drafts
+
+The 32 character threshold still has no contract source found in this lane, so whether it is a rule at all, and what height cost it may impose, is a main or Gemini ruling, collect only. No draft changes spoken words, so no part splice is owed for shortening, and sidecar line anchors rebuild with the same measured timings at placement. Gates on merged bytes, fingerprint refresh, and rendered proof at 390 dark and light after reload are owed per slug at a main opened slot, one slug at a time through main, and are UNTESTED plain. Diagram packages and the pcgrad aliasing patch sheet from before this window stay collect only under the stop order. Pushed tutorials from this lane in this window are none.
+
+### Website lane
+
+# Website feedback collect only
+
+Gate proof owed eight gates skills-lint, dark-mode-chrome, catalog-gallery, resume-public-privacy, resume-real-waveforms, adaptive-dark-svgs, manifest-secs-sync, studio-unit-tests via verify_site_all.py before every push.
+Acknowledgement is not adoption.
+Rendered and gate proof UNTESTED plain.
+
+Parked checklist Dec 23 17:53 EST, 20 cells owed, yes sentence main grants rendered slots on dd15646cb after reload or provides new bytes.
+
+### Podcast lane
+
+# Podcast feedback since 46c1fcbf6
+
+#### Feedback
+- Collect only. No new Ramin podcast feedback in this lane since prior collect. Clear eight registry88 stop before Attention deduped, no generation beyond without new ask label ruling.
+- Collect only. Customize steering only, duration7-22 Default, direction checks, loader same commit, player bracket gap, phone desktop UNTESTED. Already pushed dedupe.
+- Collect only. Dark adaptive verify all, migrator fill var rendered proof owed, Meta encrypted resume held.
+
+#### Remaining task list
+- Drive older60 DQN filename, rendered proof, Attention label, prune exact order.
+- No skill tutorial edits push.
+
+### Video lane
+
+Video feedback since 46c1fcbf6, collect only.
+Audition after planning and storyboard. Audit and iterate every stitch carefully. Opera candidate A locked restored. Reality after opera longer annoying enough Hapu, one cat meowing not two, later shorter. Fight to cute transition audible. No silence between, silence detection. Kibble hitting wrong, extract clean. Layer songs overlaps tails. Cute goofy calm between front not buried. Effects front. Do not spit versions fast, thorough audit first. Fight harmonizing cinematic A and C layered. Plan 50 scenes based music. Audio video sync meow singing mouth. Hapu cartoon face locked. Flat 2D anime no random 3D toaster appliances out. Cool beats represented. Opera beginning. Catnip smell green powers destroying house. Ending begging empty bowl mouth. Bigger laser taijutsu closeups TV fight vacuum riding scared Hapu explosions. Feeder objects never move start place. Opera sound match animation.
+UNTESTED ear identity timbre sync exact.
+
+### Resume lane
+
+# Resume feedback collect only, since 46c1fcbf6, Dec 23 2026 18:59 EST
+
+Resume work stays stopped at Ramin order Dec 23 11:29 EST, local file r7. No new Ramin feedback on the resume since the 15:05 collect. Nothing here restarts work.
+
+Items from earlier today were already collected in the 15:05 file and are not repeated: cluster line formation, points farther apart so text is readable, 2D axis regression, chapter island pill and toggle overflow at 390, dead nav zoom and tilt in cv.html, label flip classes, missing pinch zoom, pill containment, iterated projection collapse, single transform writer, round blob layout, label overlap geometry limit.
+
+UNTESTED: no rendered checks ran in this pass, light text only.
+
+### Loop lane
+
+Loop feedback since 46c1fcbf6, collect only, parked. No new Ramin correction in lane, deduped against pushed feedback. Standing Loop messy dense ugly diagrams collect only. Lessons already filed, rendered proof over source, one meaning per color, exact rule version scope funding, counting surfaces, checks commit before reveal. Evidence origin figures weight 400 size 13.5 source only. UNTESTED rendered dark light phone desktop marker contrast playback cold readers. Remaining fresh order scope packages archive NotebookLM ask.
+
+### SARSA lane
+
+# SARSA lane feedback collect only
+
+- Since the cutoff this lane only wrote the earlier collect file at ~/workspace/feedback-collect-2026-12-23-1505/sarsa.md and sent main a three bullet reply naming that path.
+- No new placements, tutorial edits, skill edits, defects, or Ramin feedback reached this lane in this window.
+- The Decoding deploy run number remains UNTESTED from the earlier interrupted verification, and rendered page plus phone reload checks for the recent placements remain UNTESTED in this lane.
+- Lesson already collected earlier and not repeated as new: recheck deploy state by commit after an interrupted verification before reporting a placement.
+
+### RL lane2 lane
+
+# RL lane 2 feedback collect only
+Baseline 46c1fcbf6.
+Evidence. Diagram ledger file covers TD3 six figures then Double DQN nine figures with exact ids.
+Evidence. TD3 transcript draft covers six narrator and student exchanges in plain words.
+Evidence. TD3 splice plan is part splice only and names measured timings needed per exchange.
+Lesson. Exact figure ids in page order prevent redraw and transcript work from drifting to the wrong diagram.
+Lesson. Part splice planning needs old start, old end, new duration, delta, cut silence, loudness, and peak per exchange.
+Lesson. Adaptive SVG checking belongs in the master gate for every adaptive figure.
+Dedupe. Items already sent in the 15:05 collect file are not repeated as new feedback.
+
+### RL lane3 lane
+
+# RL lane 3 feedback collect, Dec 23 18:59 EST
+
+Collect only for Gemini. No new Ramin feedback reached this lane since the 15:05 collection. Diagram spec work finished all 39 figures across Continuous, Dyna, SAC, TD3, and Double DQN, dark native, zero white panels, normal figure text. Drawing, marker, and audio stay UNTESTED until rendered checks run. Part splice only, never whole regenerate. Local site copy lagged Gemini commits 26c50ac2 and dd15646cb, so routed files at those bytes were unread here and named plainly to main. No page edit, synthesis, push, skill edit, or tutorial edit was done from these specs.
+
+### RL Cloudflare lane
+
+Since 46c1fcbf6. Collect only for Gemini. Deduped against pushed feedback. No skill or tutorial edits from this lane.
+Evidence from this lane in window is light text prep only, no new upload, synthesis, whisper, sign in, or push.
+Lesson. Keep R2 queue staged with exact plain keys, hashes, sizes, sidecar and script paths before any signed in session starts, so one session can upload back to back with one file per task.
+Lesson. Verify exact key by HTTP 200, Content-Length, and SHA-256 before registry placement, and hard stop on second Cloudflare prompt.
+Lesson. Placement is one manifest entry and one registry line on fresh main, then nav token, then site and phone verification, pushes one at a time through main.
+Lesson. Diagram audio changes are part splice only with measured timings, fingerprint refresh, and marker checks, never whole regenerate.
+Rendered evidence UNTESTED plain.
+
+### Monitor lane
+
+# Monitor feedback collect, since 46c1fcbf6
+
+Collect only for Gemini. No skill, tutorial, player, or markup edit was made for this file. Nothing was pushed from the monitor lane.
+
+## New items since 46c1fcbf6
+
+None. Origin main was still 46c1fcbf6 when checked for this collection, and no monitor packet landed after file 507. The twenty deduped monitor items in the 15:05 collection are not repeated here.
+
+## Still open, not new feedback
+
+1. Thirteen decision lines in monitor file 505 stay blank on monitor record, and every blank defaults hold. Minimum blockers for the first binding page are wave order, owning lanes, silent figure ruling, and heavy grant.
+2. The Meta title claim and the encrypted resume R2 upload and URL setting stay held until Ramin or main confirms. The stricter never Meta on the public website rule stands meanwhile.
+3. Acknowledgement is not adoption. First rendered evidence at desktop 1280 and phone 390 after reload is still owed.
+
+## UNTESTED
+
+Rendered marker movement, dropdown opening, phone 390 reload, dark contrast, figure text after scaling, whisper proof, stitch check, audible playback, cache behavior, gate exit status at dd15646cb, and adoption by other lanes remain UNTESTED in monitor packets.
+

@@ -1,19 +1,32 @@
 <h2 id="in-practice"><span class="secnum">4</span> Cross-attention is the same PyTorch module fed two streams</h2>
 <p>Here the decoder reads an encoder whose rows are narrower than the decoder rows, 48 wide against the decoder width of 64. Decoder rows go in as queries, and rows of the decoder width come out. <var class="term">BLIP-2</var> uses a <var class="term">Q-Former</var>, a small transformer with 32 <var class="term">learned queries</var>, to pass image features to a language model whose weights do not train. The listing below is the generic cross-attention module, not the Q-Former, which also alternates self-attention among its queries. Here <code>embed_dim</code> is the decoder width, and each attention head computes its own score grid. The head outputs are then joined and passed through an output projection to reach decoder width, a step the single head formula in Section 1 leaves out.</p>
-<pre class="cs" data-cs="5-7,9-12,14-15"><code class="language-python">import torch
+<pre class="cs" data-cs="7-13,15-23,25-28"><code class="language-python">import torch
 import torch.nn as nn
-BATCH, N_DEC, N_ENC, DEC_WIDTH, ENC_WIDTH, N_HEADS, N_REAL = 2, 5, 7, 64, 48, 4, 5
+(BATCH, N_DEC, N_ENC, DEC_WIDTH,
+ ENC_WIDTH, N_HEADS, N_REAL) = (
+ 2, 5, 7, 64, 48, 4, 5)
 
-B, n, m = BATCH, N_DEC, N_ENC  # batch, decoder rows, encoder rows
-D_DEC, D_ENC, HEADS = DEC_WIDTH, ENC_WIDTH, N_HEADS
-cross = nn.MultiheadAttention(D_DEC, HEADS, kdim=D_ENC, vdim=D_ENC, batch_first=True)
+B, n, m = BATCH, N_DEC, N_ENC
+# batch, decoder rows, encoder rows
+D_DEC, D_ENC, HEADS = (DEC_WIDTH,
+    ENC_WIDTH, N_HEADS)
+cross = nn.MultiheadAttention(
+    D_DEC, HEADS, kdim=D_ENC,
+    vdim=D_ENC, batch_first=True)
 
-dec = torch.randn(B, n, D_DEC)     # stream A, queries
-memory = torch.randn(B, m, D_ENC)  # stream B, keys/values
-mem_pad = torch.zeros(B, m, dtype=torch.bool)
-mem_pad[1, N_REAL:] = True  # last rows of item 2 are padding, so BATCH must be at least 2
+dec = torch.randn(B, n, D_DEC)
+# stream A, queries
+memory = torch.randn(B, m, D_ENC)
+# stream B, keys/values
+mem_pad = torch.zeros(
+    B, m, dtype=torch.bool)
+mem_pad[1, N_REAL:] = True
+# last rows of item 2 are padding,
+# so BATCH must be at least 2
 
-out, _ = cross(dec, memory, memory, key_padding_mask=mem_pad, need_weights=False)
+out, _ = cross(dec, memory, memory,
+    key_padding_mask=mem_pad,
+    need_weights=False)
 print(out.shape)  # (B, n, D_DEC)</code></pre>
 <div class="code-drop"><button type="button" class="code-drop-head" aria-expanded="false">Code notes</button><div class="code-drop-body"><ol class="cs-notes">
 <li><span class="cs-n">1</span>A module with narrower keys and values than the decoder, the <var>\(W_{K}\)</var> and <var>\(W_{V}\)</var> of the cross card in <a href="#one-stream-asks">Section 1</a>, line 2. The listing sets no dropout rate, so it stays at the module default of zero; training that wants attention dropout must set it.</li>

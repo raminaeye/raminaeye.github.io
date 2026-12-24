@@ -64,3 +64,8 @@ Collect only. No skill edits in this append.
 Transformer-block walkthrough paragraphs manifest was compiled against older page prose, 45 dry field updates, 0 added, and 0 shift collisions. Allow-shift was not passed, since a clean page needs the guard. Rewritten closing prose at s4-p1 and s5-s1 cleared the last segment markers until the rebuild. Fix was rebuild_paragraphs.py transformer-block --apply, sidecar paragraphs only, segments byte identical, token 20261224k, loader 20261224k, wt-sw-49, wt-static-v45 parity.
 Lesson for skills: rewritten closing prose breaks the last segment markers with zero collisions, so zero collisions never means healthy. Remaining stale order is attention-sinks, grouped-query-attention.
 Collect only. No skill edits in this append.
+
+## LR schedules walkthrough replacement, 2026-12-24, collect only
+LR schedules walkthrough audio was replaced on R2 with the figure and transcription redo splice version, 1670.237 seconds, sidecar and registry updated to version 6d0e0879, marker post and verify_site_all 9 of 9 passed before push.
+Lesson for skills: splice replacements must land sidecar and registry together with the R2 overwrite, or site audio and timings drift apart. Ear check and real phone playback stay UNTESTED.
+Collect only. No skill edits in this append.

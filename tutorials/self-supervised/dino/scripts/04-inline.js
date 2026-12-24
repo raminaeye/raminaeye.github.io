@@ -35,23 +35,23 @@
         var t = e.reduce(function(a, b){ return a + b; }, 0), p = e.map(function(v){ return v / t; });
         ownSum += p[OWN[r]]; sharedSum += p[SHARED];
         var y0 = 4 + r * 76;
-        el('text', {x: 6, y: y0 + 15, 'class': 'dino-lab', style: 'font-weight:700;fill:#2c3e50'}, 'image ' + 'ABC'[r]);
-        el('line', {x1: 6, y1: y0 + 68, x2: 474, y2: y0 + 68, style: 'stroke:#bdc3c7;stroke-width:1px'});
+        el('text', {x: 6, y: y0 + 15, 'class': 'dino-lab', style: 'font-weight:400;fill:var(--fig-ink)'}, 'image ' + 'ABC'[r]);
+        el('line', {x1: 6, y1: y0 + 68, x2: 474, y2: y0 + 68, style: 'stroke:var(--fig-border);stroke-width:1px'});
         for (var k = 0; k < K; k++){
-          var hh = p[k] * 44, col = k === SHARED ? '#ca6f1e' : (k === OWN[r] ? '#1f618d' : '#bdc3c7');
+          var hh = p[k] * 44, col = k === SHARED ? 'var(--fig-amber)' : (k === OWN[r] ? 'var(--fig-blue)' : 'var(--fig-grid)');
           el('rect', {x: 6 + k * 59, y: (y0 + 68 - Math.max(hh, 1)).toFixed(1), width: 46, height: Math.max(hh, 1).toFixed(1), rx: 2, style: 'fill:' + col});
           if (k === SHARED || k === OWN[r]) {
-            el('text', {x: Math.max(6 + k * 59 + 23, 106), y: (y0 + 68 - Math.max(hh, 1) - 4).toFixed(1), 'text-anchor': 'middle', 'class': 'dino-val', style: 'font-weight:700;fill:' + (k === SHARED ? '#a3520f' : '#1f618d')}, Math.round(p[k] * 100) + '%');
+            el('text', {x: Math.max(6 + k * 59 + 23, 106), y: (y0 + 68 - Math.max(hh, 1) - 4).toFixed(1), 'text-anchor': 'middle', 'class': 'dino-val', style: 'font-weight:400;fill:' + (k === SHARED ? 'var(--fig-amber)' : 'var(--fig-blue)')}, Math.round(p[k] * 100) + '%');
           }
         }
       });
-      el('rect', {x: 6, y: 236, width: 16, height: 16, rx: 2, style: 'fill:#ca6f1e'});
-      el('text', {x: 28, y: 250, 'class': 'dino-leg', style: 'font-weight:600;fill:#a3520f'}, 'shared output');
-      el('rect', {x: 240, y: 236, width: 16, height: 16, rx: 2, style: 'fill:#1f618d'});
-      el('text', {x: 262, y: 250, 'class': 'dino-leg', style: 'font-weight:600;fill:#1f618d'}, 'each image\u2019s own');
+      el('rect', {x: 6, y: 236, width: 16, height: 16, rx: 2, style: 'fill:var(--fig-amber)'});
+      el('text', {x: 28, y: 250, 'class': 'dino-leg', style: 'font-weight:400;fill:var(--fig-amber)'}, 'shared output');
+      el('rect', {x: 240, y: 236, width: 16, height: 16, rx: 2, style: 'fill:var(--fig-blue)'});
+      el('text', {x: 262, y: 250, 'class': 'dino-leg', style: 'font-weight:400;fill:var(--fig-blue)'}, 'each image\u2019s own');
       var own = Math.round(ownSum / 3 * 100), shared = Math.round(sharedSum / 3 * 100);
-      var ORG = '<span style="color:#a3520f">orange shared output</span>';
-      var BLU = '<span style="color:#1f618d">blue own output</span>';
+      var ORG = '<span style="color:var(--fig-amber)">orange shared output</span>';
+      var BLU = '<span style="color:var(--fig-blue)">blue own output</span>';
       var verdict;
       if (shared > own) {
         if (shared >= 90) verdict = 'Nearly all the weight sits on the ' + ORG + ', the same peak for every image';
@@ -83,6 +83,7 @@
       draw();
     });
     sl.addEventListener('input', draw);
+    window.addEventListener('site-theme-change', draw);
     draw();
     if (liveTimer) { clearTimeout(liveTimer); liveTimer = null; }
     live.textContent = stats.textContent;

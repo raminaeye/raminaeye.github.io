@@ -43,7 +43,9 @@
     function el(tag, attrs, text){ var e = document.createElementNS(NS, tag); for (var k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; return e; }
     function shade(v){
       v = Math.max(0, Math.min(1, v));
-      var a = [244, 246, 248], b = [31, 97, 141];
+      var dark = (document.documentElement.getAttribute('data-theme') || 'dark') === 'dark';
+      var a = dark ? [22, 29, 41] : [244, 246, 248];
+      var b = dark ? [96, 165, 250] : [31, 97, 141];
       return 'rgb(' + a.map(function(c, i){ return Math.round(c + (b[i]-c)*v); }).join(',') + ')';
     }
     function argmaxRow(r){ var m = 0; for (var j = 1; j < r.length; j++) if (r[j] > r[m]) m = j; return m; }
@@ -56,27 +58,27 @@
       else if (stage === 1){ V = softRows(S); win = V.map(function(r, i){ return [i, argmaxRow(r)]; }); }
       else { var Pc = transpose(softRows(transpose(S))); V = Pc; win = transpose(Pc).map(function(c, j){ return [argmaxRow(c), j]; }); }
       while (svg.firstChild) svg.removeChild(svg.firstChild);
-      for (var j = 0; j < N; j++) svg.appendChild(el('text', {x: X0 + j*CS + CS/2, y: 22, 'text-anchor': 'middle', style: 'font-size:16px;font-weight:600;fill:#2c3e50'}, 'a ' + NAMES[j]));
+      for (var j = 0; j < N; j++) svg.appendChild(el('text', {x: X0 + j*CS + CS/2, y: 22, 'text-anchor': 'middle', style: 'font-size:13.5px;font-weight:400;fill:var(--fig-ink)'}, 'a ' + NAMES[j]));
       for (var i = 0; i < N; i++){
         var g = el('g', {transform: 'translate(6,' + (Y0 + i*CS + 8) + ')'});
         g.innerHTML = ICONS[NAMES[i]] || '';
         svg.appendChild(g);
         for (j = 0; j < N; j++){
-          svg.appendChild(el('rect', {x: X0 + j*CS + 1, y: Y0 + i*CS + 1, width: CS - 2, height: CS - 2, rx: 4, style: 'fill:' + shade(V[i][j]) + ';stroke:#d5dbe0;stroke-width:1px'}));
-          if (i === j) svg.appendChild(el('rect', {x: X0 + j*CS + 4, y: Y0 + i*CS + 4, width: CS - 8, height: CS - 8, rx: 3, style: 'fill:none;stroke:#1e8449;stroke-width:2px;stroke-dasharray:5 3'}));
+          svg.appendChild(el('rect', {x: X0 + j*CS + 1, y: Y0 + i*CS + 1, width: CS - 2, height: CS - 2, rx: 4, style: 'fill:' + shade(V[i][j]) + ';stroke:var(--fig-border);stroke-width:1px'}));
+          if (i === j) svg.appendChild(el('rect', {x: X0 + j*CS + 4, y: Y0 + i*CS + 4, width: CS - 8, height: CS - 8, rx: 3, style: 'fill:none;stroke:var(--fig-teal);stroke-width:2px;stroke-dasharray:5 3'}));
         }
       }
       win.forEach(function(w){
         var ok = w[0] === w[1];
-        svg.appendChild(el('circle', {cx: X0 + w[1]*CS + CS/2, cy: Y0 + w[0]*CS + CS/2, r: 15, style: 'fill:#ffffff;fill-opacity:.25;stroke:' + (ok ? '#1e8449' : '#c0392b') + ';stroke-width:4px'}));
+        svg.appendChild(el('circle', {cx: X0 + w[1]*CS + CS/2, cy: Y0 + w[0]*CS + CS/2, r: 15, style: 'fill:var(--fig-panel);fill-opacity:.25;stroke:' + (ok ? 'var(--fig-teal)' : 'var(--fig-rose)') + ';stroke-width:4px'}));
       });
       var key = ['dashed cells are the true pairs', 'each ring is a photo\u2019s pick', 'each ring is a caption\u2019s pick'][stage];
-      var keyEl = el('text', {x: 170, y: Y0 + N*CS + 22, 'text-anchor': 'middle', style: 'font-size:16px;font-weight:600;fill:#555'}, key);
-      if (stage === 0) svg.appendChild(el('text', {x: 170, y: Y0 + N*CS + 42, 'text-anchor': 'middle', style: 'font-size:16px;font-weight:600;fill:#555'}, 'darker scores higher within its row'));
+      var keyEl = el('text', {x: 170, y: Y0 + N*CS + 22, 'text-anchor': 'middle', style: 'font-size:13.5px;font-weight:400;fill:var(--fig-muted)'}, key);
+      if (stage === 0) svg.appendChild(el('text', {x: 170, y: Y0 + N*CS + 42, 'text-anchor': 'middle', style: 'font-size:13.5px;font-weight:400;fill:var(--fig-muted)'}, 'stronger color scores higher within its row'));
       if (stage > 0){
-        var k2 = el('text', {x: 170, y: Y0 + N*CS + 42, 'text-anchor': 'middle', style: 'font-size:16px;font-weight:600'}, '');
-        var t1 = document.createElementNS('http://www.w3.org/2000/svg', 'tspan'); t1.setAttribute('style', 'fill:#1e8449'); t1.textContent = 'green ring, right';
-        var t2 = document.createElementNS('http://www.w3.org/2000/svg', 'tspan'); t2.setAttribute('style', 'fill:#c0392b'); t2.textContent = '; red ring, wrong';
+        var k2 = el('text', {x: 170, y: Y0 + N*CS + 42, 'text-anchor': 'middle', style: 'font-size:13.5px;font-weight:400'}, '');
+        var t1 = document.createElementNS('http://www.w3.org/2000/svg', 'tspan'); t1.setAttribute('style', 'fill:var(--fig-teal)'); t1.textContent = 'green ring, right';
+        var t2 = document.createElementNS('http://www.w3.org/2000/svg', 'tspan'); t2.setAttribute('style', 'fill:var(--fig-rose)'); t2.textContent = '; red ring, wrong';
         k2.appendChild(t1); k2.appendChild(t2); svg.appendChild(k2);
       }
       svg.appendChild(keyEl);
@@ -101,6 +103,7 @@
     }
     stageBtns.forEach(function(b){ b.addEventListener('click', function(){ stage = +b.getAttribute('data-stage'); draw(); }); });
     slider.addEventListener('input', draw);
+    window.addEventListener('site-theme-change', draw);
     window.__clipFrames = frames;
     draw();
   })();

@@ -91,3 +91,5 @@ Lesson for skills: heading rewrites break fingerprints even when narration never
 Collect only. No skill edits in this append.
 
 Collect only 2026-12-24 batch-normalization walkthrough replacement placed through main. Preexisting TOOL-1 bnWalk, unid-demo-1, bnStressToy and FIG-3 fig-bn-paper named collect only, marker post 0 failures, verify 9 of 9. Ear check, real phone, marker movement during playback UNTESTED.
+
+Collect only 2026-12-24 layer-normalization walkthrough replacement placed through main. Preexisting TOOL-1 lnWalk and unid-demo-1 named collect only, marker post 0 failures, verify 9 of 9. Ear check, real phone, marker movement during playback UNTESTED.

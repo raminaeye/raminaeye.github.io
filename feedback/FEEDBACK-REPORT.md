@@ -529,3 +529,5 @@ Collect only, 2026-12-24. Transformers lane checks678 headline resolved and land
 - Resume plate header collect only, Ramin asked IN, PLATE 0 TRANSFORMER 4 STAGES, and OUT out of the resume, header row removed from cv.html with the diagram kept, ear phone marker movement UNTESTED.
 
 - Squeeze-excitation package collect only lesson, notes list already inside code-drop on fresh origin so the sheeted wrap was stale, one disconnected arrow moved to hit its target bar so DIAG-12 passes and stale base css refreshed by autofix, ear phone marker movement UNTESTED.
+
+- Transformer-cost and attention-masks anchor ids collect only lesson, draft walkthrough scripts pointed at dek, failTable, wrong-tool, intro, and maskWalkEq ids missing from source sections, ids added at the remap targets so synthesis can proceed, ear phone marker movement UNTESTED.

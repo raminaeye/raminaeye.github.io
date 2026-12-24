@@ -519,3 +519,5 @@ Collect only, 2026-12-24. Transformers lane checks678 headline resolved and land
 - Adagrad code notes dropdown package collect only lesson, four code lines over 44 split inside parentheses with trailing comments moved above their statements and bands renumbered in the same edit, shown line number prose updated with the reflow, one notes list wrapped in code-drop with items unchanged, ear phone marker movement UNTESTED.
 
 - Cnn code fit package collect only lesson, three code lines over 44 split at comment and inside parentheses with bands renumbered in the same edit, five notes lists already inside code-drop left untouched, ear phone marker movement UNTESTED.
+
+- Alexnet code fit package collect only lesson, one code line over 44 split inside parentheses with bands renumbered in the same edit, notes lists already inside code-drop left untouched, ear phone marker movement UNTESTED.

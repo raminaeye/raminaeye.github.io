@@ -232,6 +232,11 @@
       }
     });
 
+    document.getElementById("causalDemo").wtStep = function (ordinal) {
+      stopPlay(0);
+      seen = ALL.slice();
+      select(Math.max(0, Math.min(TOK.length - 1, ordinal | 0)));
+    };
     buildTable();
     select(current);
     layoutFlow();

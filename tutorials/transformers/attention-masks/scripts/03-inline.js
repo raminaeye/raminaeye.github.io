@@ -68,6 +68,7 @@
     prev.addEventListener('click', function () { go(cur - 1); });
     next.addEventListener('click', function () { go(cur + 1); });
     dots.forEach(function (d) { d.addEventListener('click', function () { go(parseInt(d.getAttribute('data-s'), 10)); }); });
+    root.wtStep = function (ordinal) { go(ordinal | 0); };
     render(0);
     /* KaTeX renders the eq-card terms after this script runs, so the term
        spans do not exist on first paint and the load path highlights

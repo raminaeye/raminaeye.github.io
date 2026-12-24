@@ -106,6 +106,11 @@
         }, 2200);
       }
     });
+    document.getElementById('maskDemo').wtStep = function (ordinal) {
+      stopPlay(0);
+      padSlider.value = "2";
+      render(MODES[Math.max(0, Math.min(MODES.length - 1, ordinal | 0))]);
+    };
     render('causal');
   })();
   

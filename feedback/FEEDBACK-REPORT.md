@@ -79,3 +79,8 @@ Collect only. No skill edits in this append.
 Normalization walkthrough audio was replaced on R2 with the figure and transcription redo splice version, 1290.471 seconds, sidecar and registry updated to version 3c821d65, marker post and verify_site_all 9 of 9 passed before push. Marker pre still fails TOOL-1 on the recipe tool element, a preexisting page tool gap, not caused by this placement.
 Lesson for skills: a preexisting TOOL-1 gap should be named and tracked, and should not strand a synced sidecar when marker post passes. Ear check and real phone playback stay UNTESTED.
 Collect only. No skill edits in this append.
+
+## Attention-sinks marker stale paragraphs manifest, 2026-12-24, collect only
+Attention-sinks walkthrough paragraphs manifest was compiled against older page prose, 55 dry field updates, 0 added, and 0 shift collisions. Allow-shift was not passed, since a clean page needs the guard. Rewritten prose and caption rows from s0-p1 through s9-s1 cleared their segment markers until the rebuild, and the earlier sidecar-only anchor fix had skipped the paragraphs rebuild. Fix was rebuild_paragraphs.py attention-sinks --apply, sidecar paragraphs only, segments byte identical, token 20261224o, loader 20261224o, wt-sw-53, wt-static-v49 parity.
+Lesson for skills: a sidecar-only anchor fix that skips the paragraphs rebuild leaves prose markers broken with green gates, so anchor fixes and manifest rebuilds ride together. Remaining stale order is grouped-query-attention.
+Collect only. No skill edits in this append.

@@ -439,3 +439,7 @@ Collect only, 2026-12-24. VGG walkthrough replacement placed after figure and tr
 Collect only, 2026-12-24. ResNet walkthrough replacement placed after figure and transcript update, marker post 0 failures, verify 9 of 9. Preexisting TOOL-1 resWalk and resDepthToy wtStep debt remains collect only, no skill edit.
 
 Collect only, 2026-12-24. CTC loss walkthrough replacement placed after figure and transcript update, sidecar figure rows s2-f1 and s2-f2 added for diagram segments 13, 37, 38, and 39, marker post 0 failures, verify 9 of 9. Diagram divs ctcCollapseDiagram and ctcPaperFig were missing from the paragraphs manifest, so figure segments carried prose caption rows. Preexisting TOOL-1 ctcDemo, cntDemo, t3Demo, dpDemo, t4Demo, postDemo, and beamDemo wtStep debt remains collect only, no skill edit.
+
+Collect only, 2026-12-24. SAM code notes wrapped in source code-drop, autofix refreshed stale tutorial-base CSS, marker post 0 failures, verify 9 of 9. Lesson, build verify rewrites podcasts/manifest.json indentation wholesale, restore and edit the slug entry surgically. Preexisting EQ-7, CODE-4, SIDECAR-KIND-1, and TOOL-1 wtStep debt remains collect only, no skill edit.
+
+Collect only, 2026-12-24. GRU LSTM walkthrough replacement placed after figure and transcript update, marker post 0 failures, verify 9 of 9. Preexisting TOOL-1 tripleToy wtStep debt and s3-p1 positional collision preserved legacy row remain collect only, no skill edit.

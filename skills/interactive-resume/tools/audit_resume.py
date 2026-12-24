@@ -123,7 +123,7 @@ def audit_static_html(html: str, public_site: bool = False, extra_forbidden: lis
     if "pin-track" not in html or "pin-stage" not in html:
         warnings.append("RES-8 missing .pin-track/.pin-stage sticky zoom wrappers")
 
-    # RES-9: Interactive 30s 3D k-means (viewport-triggered) + pinch/zoom + fixed-corner labels + random-to-category color convergence
+    # RES-9: Interactive 30s 3D k-means (viewport-triggered, no axes/grid/lines) + pinch/zoom + fixed-corner labels + color convergence
     if "tsne3d-canvas" in html:
         for tok, desc in [
             ("smoothstep(0, 30,", "30-second convergence envelope"),
@@ -134,6 +134,12 @@ def audit_static_html(html: str, public_site: bool = False, extra_forbidden: lis
         ]:
             if tok not in html:
                 errors.append(f"RES-9 3D k-means missing {desc} ({tok})")
+        for banned, desc in [
+            ("CUBE_E", "3D wireframe cube lines (banned: circles in 3D only)"),
+            ("Projected 3D Coordinate Axes", "3D XYZ axis lines (banned: circles in 3D only)"),
+        ]:
+            if banned in html:
+                errors.append(f"RES-9 3D k-means contains {desc} ({banned})")
 
     # RES-10: Real audio waveforms on work plates (zero smooth Q sinusoids in .gen-wave paths)
     for wm in re.findall(r'<path\b[^>]*\bclass="[^"]*\bgen-wave2?\b[^"]*"[^>]*/>', html):

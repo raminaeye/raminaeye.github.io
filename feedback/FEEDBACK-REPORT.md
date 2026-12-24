@@ -115,3 +115,5 @@ Collect only, 2026-12-24. Optimizers walkthrough replacement placed after figure
 Collect only, 2026-12-24. Adam walkthrough replacement placed after figure and transcript update, marker post 0 failures, verify 9 of 9. Preexisting TOOL-1 adamSteps and optAdamInside wtStep debt remains collect only, no skill edit.
 
 Collect only, 2026-12-24. Data augmentation walkthrough replacement placed after figure and transcript update, marker post 0 failures, verify 9 of 9. Preexisting TOOL-1 augStep and specTool wtStep debt remains collect only, no skill edit.
+
+Collect only, 2026-12-24. RMSProp walkthrough replacement placed after figure and transcript update, marker post 0 failures, verify 9 of 9. Preexisting TOOL-1 rmsWalk and optAdaRms wtStep debt remains collect only, no skill edit.

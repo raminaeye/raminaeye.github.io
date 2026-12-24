@@ -141,3 +141,5 @@ Collect only, 2026-12-24. squeeze-excitation walkthrough replacement placed afte
 Collect only, 2026-12-24. efficientnet walkthrough replacement placed after figure and transcript update, marker post 0 failures, verify 9 of 9. Preexisting TOOL-1 wtStep debt remains collect only, no skill edit.
 
 Collect only, 2026-12-24. rnn walkthrough replacement placed after figure and transcript update, marker post 0 failures, verify 9 of 9. Preexisting TOOL-1 wtStep debt remains collect only, no skill edit.
+
+Collect only, 2026-12-24. GRU walkthrough replacement placed after figure and transcript update, marker post 0 failures, verify 9 of 9. Preexisting TOOL-1 gruToy wtStep debt and FIG-3 gruFig part id debt remain collect only, no skill edit.

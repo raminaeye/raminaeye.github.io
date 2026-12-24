@@ -443,3 +443,8 @@ Collect only, 2026-12-24. CTC loss walkthrough replacement placed after figure a
 Collect only, 2026-12-24. SAM code notes wrapped in source code-drop, autofix refreshed stale tutorial-base CSS, marker post 0 failures, verify 9 of 9. Lesson, build verify rewrites podcasts/manifest.json indentation wholesale, restore and edit the slug entry surgically. Preexisting EQ-7, CODE-4, SIDECAR-KIND-1, and TOOL-1 wtStep debt remains collect only, no skill edit.
 
 Collect only, 2026-12-24. GRU LSTM walkthrough replacement placed after figure and transcript update, marker post 0 failures, verify 9 of 9. Preexisting TOOL-1 tripleToy wtStep debt and s3-p1 positional collision preserved legacy row remain collect only, no skill edit.
+
+## Designs marker stale paragraphs manifest, 2026-12-24, collect only
+Designs walkthrough paragraphs manifest was compiled against older page prose, 130 rows, 5 updates, 3 added, and 0 shift collisions. Allow-shift was not passed, since a clean page needs the guard. The Figure 3 tool row s5-f1 hash moved in the diagram redo wave, so its segment markers cleared silently with zero collisions. Fix was rebuild_paragraphs.py mixture-of-experts-designs --apply, sidecar paragraphs only, segments byte identical, token 20261226c, loader 20261226c, wt-sw-94, wt-static-v90 parity.
+Lesson for skills: the stale manifest class was reported closed while designs still carried 5 updates, so a class close needs a per slug dry rebuild census, and zero collisions never means healthy.
+Collect only. No skill edits in this append.

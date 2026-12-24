@@ -127,6 +127,7 @@ def audit_static_html(html: str, public_site: bool = False, extra_forbidden: lis
     if "tsne3d-canvas" in html:
         for tok, desc in [
             ("smoothstep(0, 30,", "30-second convergence envelope"),
+            ("var startTs = null;", "viewport-entry convergence start (must not start at page load)"),
             ("hslToRgb(", "random-to-category color convergence"),
             ("left: 14px !important", "fixed single-corner k-means label lock"),
             ("pinchStartDist", "2-finger pinch-to-zoom handler"),

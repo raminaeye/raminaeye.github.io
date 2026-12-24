@@ -12,14 +12,16 @@ Updated 2026-12-23 evening. Pull `origin/main` first and sync local skill copies
 
 ## 1. Evening Fixes Just Shipped (Responding to Today's 1,718-Line Feedback)
 
-1. **Shared Dark-Mode Chrome Fixes (`tutorial-nav.js` + `wt-sw.js` `wt-sw-25` / `wt-static-v21` + `walkthrough-player.js?v=20261223m`):**
+1. **Shared Dark-Mode Chrome, Code-Band Markers & Dropdown Fixes (`tutorial-nav.js` + `wt-sw.js` `wt-sw-26` / `wt-static-v22` + `walkthrough-player.js?v=20261223n`):**
    - Added `html[data-theme="dark"] figure canvas:not([data-theme-canvas="adaptive"])` to both the transparent no-mat rule and the `filter:invert(0.92) hue-rotate(180deg)` readability floor (fixes SimSiam & any non-adaptive `<canvas>` inside `<figure>`).
    - Added dark-mode overrides for page-local light panel classes `.code-band`, `.code-band .code-head`, `.bar-track`, `.step-bar-track`, and `.mask-cell` (fixes `svm`, `xgboost`, `conformer`, `conformer-pytorch` white panels in dark mode).
+   - Fixed `.wt-code-band` active audio marker width in `walkthrough-player.js` (`Math.max(preEl.clientWidth, preEl.scrollWidth)`) so highlights span the full scrolled width of long code lines, and enforced clean `pre.cs` horizontal scrolling (`overflow-x:auto`, `line-height:1.65`) in `tutorial-nav.js`.
+   - Upgraded `optimizers-in-practice` so **194/194** tutorials now have `.eq-drop` equation dropdowns.
    - Added automated `DARK-6` (ban dark mat before invert), `DARK-7` (`.code-band`), and `DARK-8` (`figure canvas`, `a.xref`, `[class*="legend"]`) checks in `skills/tutorial-studio/tools/audit_dark_mode.py`.
 2. **`enhanceFigDrops()` Edge-Case Fix (`walkthrough-player.js`):**
    - Now absorbs following `Figure N ...` description paragraphs even when `<figure>` has no `id`, and creates `.fig-drop` even when `<figure>` has no `<figcaption>` (when `descParas.length > 0`).
-3. **Resume (`cv.html` + Local) Reduced-Motion 3D Draw Fix:**
-   - Fixed `mountTrue3DManifold`'s `IntersectionObserver` so when `prefers-reduced-motion: reduce` is active and `#skPanel`/`#tutPanel` starts offscreen, scrolling it into view draws the 3D word-embedding cube & clusters cleanly once.
+3. **Resume (`cv.html` + Local) 30-Second Viewport-Triggered 3D Clusters:**
+   - **Critical rule (`RES-9`):** 3D K-Means clusters (`#skPanel` and `#tutPanel`) MUST NOT start their clock at page load (`var startTs = null;`). Instead, `IntersectionObserver` (`threshold: 0.05`) resets `startTs = performance.now()` when the panel scrolls into view so clusters ALWAYS start completely scattered with random mixed colors (`conv = 0`) and converge gracefully over **30 seconds** (`smoothstep(0, 30, Math.min(30, elapsedSec))`, 12s settled hold, 42s cycle), using a single deduplicated `rafId` loop that pauses off-screen and draws once under `prefers-reduced-motion: reduce`. Enforced by `audit_resume.py` (`RES-9`) and `test_studio_gates.py`.
 4. **471/471 Adaptive Dark-Native SVGs Passing Across the Entire Repo:**
    - Generalized `migrate_svg_dark.py` (`--all`, `--category`, `--check-adaptive-only`, `--fix-adaptive-only`) and auto-fixed 34 broken RL adaptive SVGs (`actor-critic`, `alphazero`, `constitutional-ai`, `ddpg`, `ddpg-training`, `rl-methods`, `sac`, `td3`). All **471 adaptive SVGs** now pass `migrate_svg_dark.py --check-adaptive-only` with `0` failures.
 
@@ -65,5 +67,6 @@ Updated 2026-12-23 evening. Pull `origin/main` first and sync local skill copies
 
 1. **Migrate remaining SSL & Math tutorials** matching our **6 verified dark-native gold examples (`moco`, `simclr`, `simsiam`, `contrastive-learning`, `clip`, `dino`)** — all `0 errors, 0 warnings` under `--strict-density`, `0` unmapped hex, `<= 44` chars code width, and `clip/scripts/04-inline.js` + `dino/scripts/04-inline.js` show the exact `site-theme-change` + `var(--fig-*)` pattern for interactive JS-drawn SVGs:
    `python3 skills/tutorial-studio/tools/migrate_svg_dark.py <slug> --apply && python3 skills/tutorial-studio/tools/migrate_svg_dark.py <slug> --check && python3 skills/tutorial-studio/tools/build_page.py <slug> --force && python3 skills/tutorial-studio/tools/autofix_page.py <slug> --apply && python3 skills/tutorial-studio/tools/split_page.py <slug> --sync && python3 skills/tutorial-studio/tools/build_page.py <slug> && python3 skills/tutorial-studio/tools/audit_page.py --strict-density <slug>.html && python3 skills/tutorial-studio/tools/check_code_reflow.py --html <slug>.html --max-cols 44`
-2. **Video / Pishi Redo:** Follow the upgraded `skills/making-videos-that-hold-together/SKILL.md` (reference sample study, per-scene `1..N` music tracks with overlapping tails, zero butt joints, front-of-mix quiet/cute interludes, clean extracted Foley, listen verdict per join) and gate every cut with `audit_storyboard.py` + `audit_audio_stitch.py`.
-3. **Run `python3 skills/tutorial-studio/tools/verify_site_all.py` before EVERY push to `main`!**
+2. **Source Cleanup for Code Blocks & Code Dropdowns:** 83 legacy tutorials still have `<pre class="cs">` lines `> 44` chars and 70 have `<ol class="cs-notes">` outside `.code-drop` in source (already runtime-wrapped by `walkthrough-player.js`). Clean them in source using `check_code_reflow.py --html <slug>.html --max-cols 44` and `autofix_page.py <slug> --apply && split_page.py <slug> --sync`.
+3. **Video / Pishi Redo:** Follow the upgraded `skills/making-videos-that-hold-together/SKILL.md` (reference sample study, per-scene `1..N` music tracks with overlapping tails, zero butt joints, front-of-mix quiet/cute interludes, clean extracted Foley, listen verdict per join) and gate every cut with `audit_storyboard.py` + `audit_audio_stitch.py`.
+4. **Run `python3 skills/tutorial-studio/tools/verify_site_all.py` before EVERY push to `main`!**

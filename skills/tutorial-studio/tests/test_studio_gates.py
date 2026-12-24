@@ -515,6 +515,7 @@ class TestSiteWideModernThemeAndPrivacyGates(unittest.TestCase):
         self.assertIn("project3D(", html)
         self.assertIn("is-orbiting", html)
         self.assertIn("smoothstep(0, 30,", html)
+        self.assertIn("var startTs = null;", html)
         self.assertIn("hslToRgb(", html)
         self.assertIn("left: 14px !important;", html)
         # No smooth quadratic Bezier sinusoids in .gen-wave paths (must be realistic multi-burst audio waveforms)

@@ -17,16 +17,19 @@ print(fb.shape)  # batch by frames by bands</code></pre>
 <h3 id="subsampling"><span class="secnum">1.1</span> Folding frames shortens the timeline before attention</h3>
 <p>Before the blocks, the encoder (the part that reads the frames and turns them into learned representations) shrinks time with a convolution subsampling layer.</p>
 <p><var class="term">Strided subsampling</var> folds each group of <var>\(s\)</var> neighboring frames, the stride, into one wider output frame, so <var>\(T\)</var> frames become about <var>\(T/s\)</var> frames. A common implementation in ESPnet, an open speech toolkit (its Conv2dSubsampling) stacks stride-2 convolutions over time and frequency, so each frame then covers a longer stretch of speech and the mel bands shrink too before a projection restores the model width. Two stride-2 layers fold time by about four in total, before padding details. This listing is the one-layer version, a <code>Conv1d</code> whose kernel and stride are both <var>\(s\)</var>, with <var>\(s\)</var> set to 2 in the listing, so the output length is about <var>\(T/s\)</var>.</p>
-<pre class="cs" data-cs="3-5,6-9"><code class="language-python">import torch, torch.nn as nn
-N_FRAMES, N_BANDS, MODEL_WIDTH = 100, 80, 256
+<pre class="cs" data-cs="4-7,8-11"><code class="language-python">import torch, torch.nn as nn
+(N_FRAMES, N_BANDS,
+ MODEL_WIDTH) = 100, 80, 256
 fb = torch.randn(N_FRAMES, N_BANDS)
-s = 2  # kernel and stride; output length is about T over s
+s = 2  # kernel and stride; output
+# length is about T over s
 sub = nn.Conv1d(N_BANDS, MODEL_WIDTH, s, s)
 # Conv1d wants (B, channels, T)
 x = fb.T.unsqueeze(0)
 # channels first, then frames first
 y = sub(x).transpose(1, 2)
-print(y.shape)  # batch by folded frames by model width</code></pre>
+print(y.shape)
+# batch by folded frames by model width</code></pre>
 <div class="code-drop"><button aria-expanded="false" class="code-drop-head" type="button">Code notes</button><div class="code-drop-body"><ol class="cs-notes">
 <li><span class="cs-n">1</span>Setting kernel equal to stride makes each output frame read one non-overlapping group of input frames, and the same convolution projects the bands up to the model width.</li>
 <li><span class="cs-n">2</span>Conv1d expects channels before time, so the transpose is a layout change only; the stride, not the transpose, is what shortens the utterance. A padded batch must carry each utterance length through the fold so padding does not leak into real frames and the CTC loss knows the true output length, which must also cover the label count plus a blank frame between any two copies of a repeated label, or no valid alignment exists.</li>

@@ -153,3 +153,281 @@ Collect only, 2026-12-24. KL divergence walkthrough replacement placed after fig
 Collect only, 2026-12-24. Gradient descent walkthrough replacement placed after figure and transcript update, marker post 0 failures, verify 9 of 9. Preexisting TOOL-1 gdDemo and landDemo wtStep debt remains collect only, no skill edit.
 
 Collect only, 2026-12-24. Backpropagation walkthrough replacement placed after figure and transcript update, marker post 0 failures, verify 9 of 9. Preexisting TOOL-1 bpDemo and bpLong wtStep debt remains collect only, no skill edit.
+
+## All lanes and main collect, 2026-12-24 11:39 EST, collect only
+Ramin asked to collect and push feedback for Gemini. This append covers all 20 lanes plus main since 84e8bc23b to 007b5dafd. Walkthrough TOOL-1 notes, stale manifest lessons, and the dropdown minimized lesson already appended in placement commits are not repeated. Nothing here authorizes a landing, a skill edit, or a shared player edit. Gated packets stay gated on their named exact yes. Rendered proof, ear check, and marker movement stay UNTESTED where each lane names them.
+
+This file carries only new lessons and gated packet state from the Transformer, LLM1, LLM2, Website, and Monitor lanes.
+Lessons already in the existing feedback report are not repeated here.
+Nothing here authorizes a landing, a push, an upload, a placement, a render, or a skill edit.
+
+## Transformer
+
+Sources are ~/workspace/website-fix/transformers-2026-12-12/checks660-2026-12-24/REPORT.md through checks666-2026-12-24/REPORT.md in that same folder.
+The gated packet is six slots in the order checks645, checks646, checks654, checks656, checks657, then checks644, one push at a time through main, with a separate exact yes and a stop order lift and a push slot owed per slot.
+Dry runs are sheeted for slot 1 in checks661, slots 2 and 3 in checks663, slots 4 and 5 in checks664, and slot 6 in checks665, and checks666 carries the consolidated grant packet with clean and blocked close forms for all six slots.
+No slot remains after slot 6 in this order, and closing slot 6 closes this order only because rope stays unaudited in lane 2 and architectures D1 to D6 still block outside it.
+A decision packet must name which exact yes wording is operative per slot and what it supersedes, because slot 6 gained its slot position after its packet was sheeted and two yes wordings then existed for one packet.
+Slot close verification belongs in clean and blocked forms sheeted before landing, with the blocked form naming the exact failing cell and holding later slots, so a green gate run is never read as a closed slot.
+Lessons mined by deduped generic form with a finding count read as convergence evidence, and only the new wording reaches main as collect only, which is how 26 findings across checks644 to checks660 collapsed to twelve generic lessons in checks661.
+A dry run names gate order and expected exit codes from prior sheets and main confirms argument forms from tool help at run time, so a sheet never invents a command line.
+A clean slug is a result worth sheeting once with zero plainly reported for both censuses, and it takes no landing slot and adds no collision surface, so the run does not re-audit it next wake and main does not reserve a push for it.
+Every wrap and closing sheet names the remaining catalog slugs and their owner gate, so a lane wrap is never read as catalog complete and no lane audits another lane page unrouted.
+Landing order is decided on shared file regeneration, because packets collide through shared manifest, loader, and cache files even when source never collides, packet pairs are not split by a third packet, and shared files are regenerated from merged bytes inside the slot and never copied from a stale base.
+A one word form fix still needs the full gate list, because the rebuild is where drift enters, so packets price the rebuild and rendered proof and not the diff size.
+Apply packets carry verbatim old text and exact old counts so drift after a main move is a fixed string count check with stop on drift, not a re-derivation.
+A packet with a folded rename sheets the fold as an explicit never both step, with pre-apply counts proving which form is on disk, because applying both renames as separate steps would double apply one line.
+The final slot dry run sheets what a failure leaves standing, landed earlier slots and the pair whole, so a last slot retry is never read as reopening the order.
+Close forms are re-sheeted when a new rule lands between packet and landing, with the new cells named per slot including slots sheeted before the rule, so grant order never decides which rules a slot closes under.
+Rendered proof, ear check, and marker movement are UNTESTED for all six slots.
+
+## LLM1
+
+Sources are ~/workspace/website-fix/llm1-transcripts-2026-12-14/lessons-intro-c1-dryrun-2026-12-24-0957.md, c2-c3-dryrun-cf-rules-2026-12-24-1027.md, c4-c5-dryrun-cf-rules-2026-12-24-1047.md, and intro-c1c5-grant-close-forms-2026-12-24-1057.md in that same folder.
+The gated packet runs intro 93 first, then five page.css rulings recorded on paper, then C1, C2, C3, C4, and C5, then one closing pass, one packet at a time through main with one unbundled exact yes per packet after the prior packet verifies on the site after reload.
+A no, a blank ruling, or a failed gate unlocks nothing downstream and voids no closed packet upstream, and scope owner collect only would void C1 to C5 and the closing pass while the intro close stands untouched.
+Occurrences, canonical selectors, changed lines, field updates, and selector edits are different counts, and each packet names which one prices the commit, with occurrences never priced as edits and a subset inside a packet carrying its already landed case as a stop sign so the remainder never lands under the full count.
+A boundary gate guards a page the packet must never touch, so the untouched page still gets a proof row at close.
+A start packet written under assumed answers is safe only when step one reads the closed ruling form against those assumptions and stops on any other answer, and branch sheets name what does not change, including a ruling that changes nothing inside the next packet.
+Consolidation never becomes bundled approval, and a grant packet earns consolidation only by keeping every yes unbundled and every no consequence named, so one read never becomes one approval.
+Clean and blocked close forms sit side by side so a leftover close is never read as clean by silence, an unnamed leftover stops the next start, and ear and marker words appear in both forms so rendered rows never imply listening proof.
+Loader, cache, token, and fingerprint values are re-read at landing and never sheet commitments, and cache parity broken at head is never repaired inside a packet.
+A blocked next packet names what stands untouched, so one failure never reads as a whole serial void, and resume re-enters at the failed step on fresh head without absorbing variance or bundling the fix into the next packet diff.
+The last packet close read names the ruling recorded first again, since no later packet remains to catch a lost answer, and a ruling that reprices a packet without blocking it is named as a reprice and never as a failure.
+A closing pass closes a census and never a page, and done words stay with walkthrough on the site plus backup.
+Rendered proof, ear check, marker movement, and real phone Safari are UNTESTED for intro and C1 to C5.
+
+## LLM2
+
+Sources are ~/workspace/website-fix/llm-session2-2026-12-11/nine-item-lessons-mined-2026-12-24.md, item1-designs-stale-dry-run-2026-12-24.md through item9-deepseek-dry-run-2026-12-24.md, the item pair dry run cold audits in that same folder, nine-item-consolidated-grant-packet-2026-12-24.md, nine-item-close-verification-forms-2026-12-24.md, and nine-item-grant-close-cold-audit-2026-12-24.md.
+The gated packet is nine serial slots carrying ten exact yes sentences because designs stale manifest and designs splice are separate grants, and one yes unlocks only its named slot while silence and a neighbouring yes and a held draft never count as approval.
+Item 1b designs splice has no dry run sheet, and both consolidated sheets name that gap plainly and invent no splice command.
+A consolidation packet carries approval wording verbatim by extraction and diff against its source sheet, never retyped, because one changed word changes what was approved.
+One yes unlocks one named slot, and a heavy lane grant is never hidden inside a light slot approval on the same page.
+Failure branches are written by failure class with slug samples riding inside the shared branch, because park and retry rules belong to the failure class and not the slug.
+A shared mandatory sample list needs a per slug completeness check against each slug sheet, because the shared list is exactly where one slug silently drops out, as blip student turns 10 to 12 did before the cold audit caught it.
+Held items are named inside every approval and every failure branch that could absorb them, because implication is how a hold gets lost.
+Token values, gate counts, and dry counts are re-read at the slot head and never copied, because a sheet carries order and stop signs while the slot head carries values.
+Retry starts from a fresh slot head and reruns the full gate order and not only the failed gate, because a fix inside one gate can break another.
+Running past the hour is a checkpoint and not a failure and not a push claim, and the clock never overrides a gate.
+Later serial slots do not start on a failed slot without a jump, flip, or park ruling in plain words, because shared surfaces make serial order a dependency and not a preference, and each item sheet names its predecessor failure state inside itself so a reader holding only that sheet cannot start it early.
+When a later sheet strengthens a gate, the strengthening is named as a judgement for main to own, never left as two sheets disagreeing quietly, which is the open reconcile on unconditional verify_site_all before push against weaker checklist wording.
+A dry run that drops predecessor steps must say why in place so a shorter command list reads as a named difference and not a skipped gate, and a dry run that adds one settling step renumbers every later step so internal step references are rechecked and never copied from the previous item.
+A ruling named at two different times in two sheets is a slot blocker in waiting, so the stricter timing governs the dry run and the split is named for main before the slot.
+Exact slug prefix checks belong in the entry recheck step itself, since a substring search that returns a sibling page proves nothing and reads as a pass.
+A held draft that changes code bands must name which band set is in force before audio exists, because sample mapping depends on the ruling and not on the draft.
+A governing copy ruling belongs ahead of entry recheck, because every later hash, unit, and sample reads exactly one copy and a ruling discovered mid slot invalidates the recheck.
+A named accepted error count must never absorb a defect class the sheet forbids outright, so carrier reuse with a renamed target parks the slot even inside the accepted count.
+The last item in a serial order carries its closeout only after site verify passes, because a closeout claimed on a failed final slot would name the whole order done on unverified bytes.
+A shared close form must qualify gates that only some items run, because an unqualified shared gate silently invents work for the items that never had it.
+Rendered proof, ear check, and marker movement are UNTESTED for all nine items.
+
+## Website
+
+Sources are ~/workspace/website-fix/learn-cf3b55d5-2026-12-24/consolidation.md and lane3-cold-audit.md, ~/workspace/website-fix/grant-cf3b55d5-2026-12-24/consolidation.md, lane1-grant-packet.md, lane2-close-order.md, and lane3-cold-audit.md, and ~/workspace/website-fix/hourly-input-2026-12-24/consolidation.md, lane1-hourly-input.md, and lane2-lessons.md.
+The gated packet asks main to grant one sampled rendered proof run at cf3b55d5 and nothing else, covering eight sampled cells at 390px in both themes plus two named gate tools, and it stops before rendering if main does not confirm the assembled page and the on-site URL and the on-site byte tie for each sampled page in the grant reply.
+A clean form from that run would close only the sampled cells and the two named gate tools on those exact bytes, and proof beyond the sampled cells across the other markup variants stays held.
+The hourly input carries all 34 exact yes sentences from the cross lane index, with pushed rows since 08:57 EST reading none in sources read, and nothing in it grants a yes.
+A not read list must be checked against the actual tree, because a routed read sheet omitted files that exist until the cold audit fixed the sheet.
+A rendered state lesson must never read as rendered proof, and scope numbers belong in the claim so a scoped claim is never generalized past its source.
+A lane change sheet must carry every new rule the read sheet found, and exact tool paths and the exact push target belong in proof owed sentences because a bare tool name cannot be rerun cold without guessing.
+A grant packet naming section files must also name the assembled page for each cell, because citation and anchor auto-open cannot be proved on a section fragment alone.
+An on-site byte match needs a named checking method in the grant reply, because a stop condition without a method cannot be run cold.
+A reuse path and an add command must not contradict each other, because a second run would fail on a tree the packet said could be reused.
+A sampled grant must say sampled in its first sentence, because proof on every distinct variant is still owed beyond the sample.
+An index or plan that depends on exact wording must quote every exact sentence in full, because a template is not the sentence main must give and a sheet without the sentence cannot be checked on its own.
+A shared gate must be counted across every packet that names it and not only the lanes where it was first noticed, and any hard stop form of that gate travels with the count.
+Slots and grants are different counts when one slot carries two grants, a step that lands is not automatically a push slot, and reserving a slot stays separate from clearance to use that slot on every sheet.
+Each packet term is named as that packet sheets it, undefined terms are flagged instead of carrying clearance, comparison words carry their comparison set in the same sheet, and page names keep one exact spelling everywhere.
+A combined sheet and any sendable text inside it must carry every exclusion it depends on, with cleared and running items named as taking no slot and getting no duplicate work, because notes around sendable text may not travel with the send.
+Each blocker and page starts on its own answer, total answer counts are never worded as a holding gate, per blocker starts stay separate from per page clocks, and a missing answer for another page does not hold a cleared page.
+Every sheet in a set needs its own full scope guard and every collision it is part of, because sheets get opened one at a time and the sheet without the guard or collision reads as permission or as sole owner of the slot.
+Sendable text carries every rule and condition inside itself, sending with a slot unfilled is barred in plain words, and open item wording needs one slot per open item with a separate state per page.
+A carryover record names every state the closeout later claims, completed work is barred from running or being taken again, every carried incomplete step needs a window in the next hour, and a second page run needs its own run after the first push verifies on the site after reload.
+Clean conditions and blocked triggers mirror each other item for item including push order and verification order, or a breach can fall between the two forms.
+An unnamed owner stays unnamed with one exact yes sentence for main to answer, a blocker stays held while its owner is unnamed or its exact fix is unconfirmed even if an acknowledgement is recorded, and separate recording never bars main from naming the same owner twice.
+A slot sheet states the current state it assumes and what happens if that state has changed, asserted inputs need a named source or a hold, ready means an explicit named list with named exclusions, a base hash needs a recheck after earlier pushes, and every failure loop needs a stopping rule or a return to main for a named next step.
+Checks meant to gate a push belong before the push in the written order on the sheet itself, with verification on the site after reload kept separate and last.
+Combining sheets must preserve allowed interleaves and queue place rules as well as bars, or a later sheet quietly removes a permitted path or lets another page overtake.
+Exact copying of names and counts plus restated carried state is the clean pattern to repeat, and a zero defect round is recorded as zero instead of inventing a fix.
+Rendered proof, ear proof, and marker proof are UNTESTED in every Website sheet named here.
+
+## Monitor
+
+Sources are ~/workspace/website-fix/monitor-census-2026-12-18/511-learn-other-agent-cf3b55d5.md through 520-cold-audit-512-519.md in that same folder.
+The gated packet is a sampled dropdown evidence run that monitor cannot run alone, because monitor owns zero tutorial pages and each sample needs owning lane confirmation at a basis head main names before any render grant.
+Samples named from records are policy-gradients for equation, code, and references, attention for figure, and dueling-dqn for table, with three lane answers, the main basis head recheck, and the main render grant all still owed.
+Auto-open rules need a tap target named before rendering, or proof stalls at grant time.
+Sample from records first and recount only when the basis moves, and pass and blocked forms belong in one sheet per width.
+A sample from records needs lane confirmation at the named basis head before rendering, and a moved byte answer sends the sample back for a fresh record and never a silent swap or a substitute slug picked from memory.
+A recheck order names who runs each step in order, basis head first, then sampled slugs present at that head, then named gates exit 0, then the render grant, or the grant stalls unnamed.
+Gate names in a recheck order come only from routed files main read first hand, never invented by the sheet that orders the recheck.
+Rendered proof, ear check, marker movement, gate exit, and adoption are UNTESTED in files 511 to 520.
+
+## Deep Learning
+
+Sources read first hand are ~/workspace/website-fix/dl-fundamentals-2026-12-11/CONSOLIDATED-GRANT-C-A-B-CLOSE-VERIFICATION-AUDIT-LESSONS-2026-12-24.md and ~/workspace/website-fix/dl-fundamentals-2026-12-11/GROUP-A-B-DRYRUN-CF3B55D5-AUDIT-LESSONS-2026-12-24.md.
+The gated packet state is landing ready 0 of 41 and none fully checked.
+Main is asked for three separate yeses in C then A then B order, with C naming 8 slugs, A carrying 27 nonzero splice slugs and 170 units, and B carrying 14 zero splice slugs, counted as 41 slugs once because C overlaps A and B.
+No yes in that packet replaces Ramin go ahead where a package requires it, and ear and marker proof stay UNTESTED.
+A consolidated grant packet should state what stays blocked on a no and on a failed gate beside every exact yes, because a parked heavy group can block light groups through shared slots and a naming group can block packages in two later groups at once.
+Clean and blocked close forms should be paired per group with counts that still close on paper, and each group should name the proof leg it actually owes so ear proof is not copied onto a zero synthesis group.
+A stale paragraphs manifest should be checked in dry form on every slug before synthesis or landing and again after any sidecar redo, because zero collisions can still hide broken prose markers and inserted units can stale the manifest after a first check passed.
+A serial order should name slot blocks, shared path blocks, and content blocks per failure form, with the first slug to move on release named.
+
+## Math
+
+Sources read first hand are ~/workspace/website-fix/math-classical-2026-12-11/adoption-2026-12-17/CONSOLIDATED-GRANT-PACKET-2026-12-24.md, ~/workspace/website-fix/math-classical-2026-12-11/adoption-2026-12-17/GROUP1-SLOTS2-5-DRY-RUN-COLD-AUDIT-2026-12-24.md, and ~/workspace/website-fix/math-classical-2026-12-11/adoption-2026-12-17/ELEMENT-PACKET-LESSONS-MINED-2026-12-24.md.
+The gated packet state is all 26 slugs carrying a collect only element fix packet and a per slug execution dry run on paper, with audio NOT READY for all 26, no page done, and nothing landed.
+Closing the group 1 slots 2 to 5 dry run gap on paper authorizes no landing, and each slug still needs its owner gate cleared in plain words, common gates exit 0, and rendered proof after reload.
+Rendered proof, marker movement, ear check, playback, site bytes, and phone reload stay UNTESTED.
+A slug whose packet carries no missing element units still needs its dry run slot with the real scope named, or a gap note can close over a hole.
+A gap named in a grant packet closes only when the missing sheets exist and a second method reparses them against the packets, never when a later sheet merely mentions the gap.
+Element field values should be checked against page ids by a named gate, because tag existence rules do not yet reach the element field itself.
+A consolidated decision packet should restate what its yes excludes and sheet clean and blocked verification forms before landing, because element packet completion is not synthesis readiness.
+Part boundaries recorded against one exact wording go stale when wording changes, even when every part still fits.
+
+## SSL
+
+Sources read first hand are ~/workspace/website-fix/ssl-gen-eff-2026-12-11/light-2026-12-16/code-proof-tripwire-cold-audit-lessons-2026-12-24.md, ~/workspace/website-fix/ssl-gen-eff-2026-12-11/light-2026-12-16/contrastive-learning-divergence-confirmation-cold-audit-lessons-2026-12-24.md, and ~/workspace/website-fix/ssl-gen-eff-2026-12-11/light-2026-12-16/gans-divergence-confirmation-cold-audit-lessons-2026-12-24.md.
+The gated packet state is collect only divergence and confirmation sheets through gans at packet position 18, with marker, phone, rendered, and ear proof UNTESTED and landing held by main confirmation, sequencing, stop order lift with Ramin go ahead, and rendered grant.
+The contrastive learning staged transcript folder at its recorded path does not exist on disk, so its staged numbers are prior record only and locating or restoring that folder gates refresh, splice, and synthesis.
+A missing staged folder is a gate finding and not a footnote, and the sheet must say plainly that numbers priced from that folder were not recomputed.
+A tripwire sheet proves only that the old side of a draft still matches served bytes at one moment, and it does not prove the new side renders, the marker moves, or the phone fits.
+Byte delta and code verdict should stay in separate columns, because page bytes can move outside code while the code verdict holds and a clean code slug can still carry a stale gate.
+Gold status must never be read as adoption closed or divergence cleared, because each ledger keeps its own verdict.
+When a series queue runs out inside its named family, remaining main lane slugs should be named as stated only and the next packet slug sheeted under its own family name, never relabeled to fit the queue wording.
+An export that must never be re-synthesized belongs in the confirmation sentence itself, not only in a pricing sheet.
+
+## Agents1
+
+The source read first hand is ~/workspace/website-fix/agents1-2026-12-11/HELD-SHEET-2026-12-23-2018.md.
+The gated packet state is held without Ramin go ahead for FIG-3, DROP-OWNER-1, Shape A placement, and synthesis, with rendered proof UNTESTED.
+The sheet records code width 44 with check_code_reflow as the new rule from the learn packet and gives main one exact yes sentence to land the held packages in order with gates exit 0.
+A held sheet should keep the exact yes sentence, the held items by name, and the UNTESTED proof state together in one place so a later yes cannot be read wider than the packages named.
+
+## Agents2
+
+Sources read first hand are ~/workspace/website-fix/agents2-20261211/MAIN-GRANT-PACKET-2026-12-24.md, ~/workspace/website-fix/agents2-20261211/DRY-RUN-AUDIT3-2026-12-24.md, and ~/workspace/website-fix/agents2-20261211/PACKET-LESSONS-2026-12-24.md.
+The gated packet state is seven dry run packages totaling 141 recommended synthesized units and 1062 final units, collect only, with no page done or fully checked from the packet.
+No step yes can skip main recording the decision 2 cut and renumber and the decision 1 recommended scenario with its page text condition, and each step still needs final text cold audit, heavy lane grant, a single push slot, and recorded upload approval for that page alone.
+Rendered proof in both themes at phone 390 after reload, ear check, marker pacing, joins, measured timings, dropdown minimized state per markup variant, stale manifest behavior on real bytes, R2 confirmation, Drive read-back, and a real master gate run stay UNTESTED.
+A heavy grant alone is not a release when a scenario choice changes the synthesized set, so the scenario must be recorded by content before synthesis counts are treated as settled.
+A blocked close form should name the next package as not started and carry scenario deltas beside the decision form, because a clean form is a report shape and not evidence.
+Split units and named tripwires should put count change and marker target change in the same checklist step before synthesis, since both are cheaper to settle there than after joins are measured.
+Rollback should be written per stage reached for the failing package only, with earlier verified packages left untouched and no hand fix forcing a count.
+
+## Shadow audio, audio walkthrough lane
+
+Ramin said go and stop asking at 10:06 EST today, and walkthrough replacements were then placed serially through backpropagation at 007b5dafd.
+The collect only lesson is to take one clear go as covering the named serial queue and to stop re-asking per slug while that queue runs.
+The per page TOOL-1 collect notes for those placements already sit in feedback/FEEDBACK-REPORT.md at ~/.cache/feedback-push-2026-12-22-evening/feedback/FEEDBACK-REPORT.md and are not repeated here.
+The hourly log at ~/workspace/goals/tutorial-audio-walkthroughs/hidden_files/audio-hourly-log.md shows the heavy lane stayed serial, with no second synthesis, whisper, stitch, splice, normalize, upload, or push started while memory sat under the 1 GB heavy gate.
+That log also shows a placement can finish its package and upload readback and still stop before page changes on an execution risk notice, so package done never means placement done.
+Ear proof and marker movement proof stay UNTESTED plain until a rendered check on the site shows them.
+
+## Audio Multitask lane
+
+The recent dry runs in ~/workspace/website-fix/audio-multitask-lane-2026-12-11/TRANSCRIPT-PACKETS-1-2-DRY-RUN-CF3B-2026-12-24.md through TRANSCRIPT-PACKETS-15-16-DRY-RUN-CF3B-2026-12-24.md ran nothing and authorized nothing.
+Each dry run keeps the stop order in force and needs an exact yes for one named slug, and that yes still does not authorize synthesis, upload, or placement.
+Packets that replace sentences inside existing units insert no spoken unit, so no paragraphId remap is owed by the packet itself.
+A remap becomes owed only when a page unit is inserted before a narrated unit between freeze and sidecar compile, or after compile, or when a ruling adds a spoken unit.
+The manifest rules bind at first sidecar compile and at every later page prose edit for slugs that have no walkthrough, sidecar, or paragraphs manifest yet.
+Zero shift collisions never means healthy, because a stale paragraphs manifest breaks prose markers silently while figure markers keep passing.
+Every segment referenced manifest hash must match an enumerated page unit even when the dry rebuild reports zero collisions.
+Allow-shift is a per collision human decision and never a default flag, and each collision read covers the narration, the domId, and the part anchors against the shifted target.
+Same unit grown may pass allow-shift, while an inserted unit before a narrated unit stops the run for paragraphId remap in the script units and sidecar segments plus legacy domId correction before a fresh dry run.
+Dropdown minimized is a rendered state audited per markup variant at 390px, and R2 overwrite plus sidecar plus registry land together and never one ahead of the other.
+Preexisting TOOL-1 findings are named and tracked and never silently absorbed into a packet.
+The packets stay gated on page freeze, named rulings, figure and code drop coverage, named heads and term keys, marker ids, artifact id and storage key, and the stop order.
+Ear proof, marker proof, and rendered proof stay UNTESTED plain.
+
+## Podcast lane
+
+NotebookLM work stays stopped before Attention, with the first eight clear items done and 88 of 193 placed at the last report.
+Going beyond those eight needs a new ask from Ramin, and the walkthrough go at 10:06 EST today does not by itself lift the NotebookLM stop.
+The collect only lesson is to keep a stopped queue stopped and to name its exact resume point instead of treating nearby audio permission as podcast permission.
+Ear proof and marker proof for any future episode placement stay UNTESTED plain until the link lands and is checked on the site.
+
+## SARSA lane
+
+The sheet at ~/workspace/feedback-collect-2026-12-24-0817/sarsa-next-sheet.md says no next RL slug remains in this lane placement order after SARSA, because the SARSA walkthrough and NotebookLM link are already on the site and later placements in this lane were non RL NotebookLM links.
+Nothing is queued here for synthesis, upload, or placement, and any new slug needs a fresh package from the podcast lane plus Ramin go ahead under the stop order.
+Serial order stays one push at a time through main, with podcast-player.js and tutorial-nav.js named as the collision files.
+Ear proof and marker proof stay UNTESTED plain for any future package until it lands and is checked.
+
+## RL lane2
+
+The sheet at ~/workspace/website-fix/diagram-wave-lane2/AUDIO-ORDER-84e8bc23b.md puts TD3 diagram exchanges first and Double DQN diagram exchanges second, serial and closest first.
+Its gate order is rendered proof, transcript audit, part synthesis, splice, marker check, and placement only with Ramin go ahead.
+The sheet at ~/workspace/website-fix/diagram-wave-lane2/TD3-SLUG-SHEET-cf3b55d5.md adds that the stale paragraphs manifest check runs even at zero collisions and that each allow-shift collision is read by a human before use.
+That sheet also says to remap paragraphId when an inserted unit shifts a narrated unit, and its gate order is dry rebuild, human collision read, sidecar rebuild, marker post, verify all, then rendered seeks.
+Rollback restores the old sidecar, script, registry, and R2 audio together, never one piece alone.
+Acknowledgement of a rule is not adoption of it, and lessons here stay collect only.
+Rendered proof, ear proof, marker movement, synthesis, splice joins, and phone playback stay UNTESTED plain.
+
+## RL lane3
+
+The sheet at ~/workspace/rl-audio-lane3/LEARN-AD6E568D3-AND-AUDIO-ORDER-2026-12-23.md says routed files at the named bytes were unread in this lane because the local site copy lagged origin, so the lane named the gap instead of claiming the read.
+Acknowledgement is not adoption, and rendered proof stays UNTESTED plain.
+Diagram specs for all 39 figures across Continuous, Dyna, SAC, TD3, and Double DQN are written in ~/workspace/rl-audio-lane3/, and audio part splices are keyed per spec.
+Part splice only stays the rule, never whole regeneration, and placement stays held without Ramin go ahead.
+Ear proof and marker proof stay UNTESTED plain until a part splice lands and is checked rendered.
+
+## RL Cloudflare lane
+
+The sheets in ~/workspace/website-fix/rl-cloudflare-check-2026-12-24-1137/01-learn-cf3b55d5.md, 02-upload-order-changes.md, and 03-cold-audit.md are collect only and ran no upload or placement.
+Before the next upload order, the paragraphs rebuild runs dry first and a human reads every collision across narration, domId, and part anchors.
+Zero collisions still needs the referenced hash match check plus opening, middle, and late prose marker seeks at phone width in both themes after reload.
+Allow-shift applies only when the same unit grew, and paragraphId remap applies when an inserted unit moved a narrated unit.
+R2 overwrite, sidecar, registry, and nav land together, with exact key HTTP 200, Content-Length, and SHA-256 readback before the registry entry.
+A preexisting TOOL-1 finding is named and tracked and does not strand a synced sidecar when marker post passes.
+Green gates and zero collisions do not prove prose markers, and rendered seeks are the proof.
+Unread routed stage contract component example files beyond the named files stay named as unread, and the Meta title claim stays held.
+Ear proof and marker proof stay UNTESTED plain.
+
+This file covers Resume, Loop, Video, and main for the period since 84e8bc23b to 007b5dafd, as of 2026-12-24 11:39 EST.
+It is collect only feedback for Gemini.
+Anything not checked in this pass is UNTESTED.
+
+## Resume
+
+Ramin ruled on 2026-12-23 at 22:35 EST that Gemini was correct on the resume clusters.
+The clusters have no axes, no grid, no cube, and no lines.
+The resume lane stopped at r7.
+The encrypted full resume is hosted on R2 only and never in GitHub.
+Ramin reset the password and then changed it himself.
+Password values are never recorded.
+
+## Loop
+
+Loop is parked.
+The diagrams are dense.
+The work is held until Ramin gives a fresh order.
+
+## Video
+
+Atlas V26 has female coverage in place, with Monarch covered everywhere.
+The Atlas end face is locked.
+The known defects are a small cone in the throw and a cup-like trophy.
+Atlas V26 is awaiting Ramin's verdict.
+The Pishi scratch redo is 150 seconds with a completely new score.
+The Pishi scratch redo is awaiting Ramin's verdict.
+Sample videos are untouched and collect only.
+
+## Main
+
+The dropdown minimized fix landed in 7435f541c.
+The census counted 160 prereq navs, 624 chips, and 38 shipped open.
+The lesson from that fix is already in FEEDBACK-REPORT.md and is not repeated here.
+Twelve walkthroughs were placed after midnight on Dec 24, plus SAM through backpropagation replacements.
+The stale manifest class is closed.
+Hourly updates were sent at 8, 9, 10, and 11 AM.
+Usage was 90 percent and flat.
+Ramin said go and stop asking at 10:06 EST, so placement no longer asks per package.
+The feed rebuild scope is still awaiting Ramin.
+The watchdog reported no new issue.
+The Meta title claim in FOR-MUSE is held against the standing rule until Ramin confirms it.
+Session checks repeatedly misread Agents1 and Podcast handoff replies as no reply.
+Those were false reads.
+Parked lanes should not be woken on that basis.

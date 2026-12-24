@@ -52,6 +52,7 @@ REQUIRED_DARK_NAV_PATTERNS = [
     (r'\.code-band', "DARK-7 tutorial-nav.js must cover page-local .code-band panels in dark mode"),
     (r'figure svg:not\(\[data-theme-svg="adaptive"\]\)[^}]*background:transparent!important', "DARK-6 inverted non-adaptive SVG/canvas must have transparent background (no dark mat before invert)"),
     (r'function\s+enhanceRefDrops\s*\(', "REF-DROP-1 tutorial-nav.js must auto-collapse References sections into .ref-drop dropdowns on all pages"),
+    (r'function\s+enhanceDropStructure\s*\(', "DROP-STYLE-1 tutorial-nav.js must structure and color-badge .eq-why-part dropdown bodies"),
     (r'html\[data-theme="dark"\]\s+\.eq-drop-head,html\[data-theme="dark"\]\s+\.fig-drop-head,html\[data-theme="dark"\]\s+\.code-drop-head,html\[data-theme="dark"\]\s+\.ref-drop-head', "REF-DROP-1 tutorial-nav.js must style .ref-drop-head in dark mode"),
 ]
 

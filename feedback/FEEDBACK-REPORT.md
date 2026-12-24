@@ -493,3 +493,5 @@ Collect only, 2026-12-24. Transformers lane transformer-cost Option B landed as 
 
 
 - Dropout code notes dropdown package collect only lesson, notes lists outside code-drop wrap with items unchanged and fingerprint refresh in the same package, ear phone marker movement UNTESTED.
+
+- Mixup code notes dropdown package collect only lesson, one notes list outside code-drop wraps with items unchanged and fingerprint refresh in the same package, ear phone marker movement UNTESTED.

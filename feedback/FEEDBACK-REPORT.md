@@ -435,3 +435,5 @@ Parked lanes should not be woken on that basis.
 Collect only, 2026-12-24. Errors walkthrough replacement placed after figure and transcript update, marker post 0 failures, verify 9 of 9. Preexisting TOOL-1 bvToy wtStep debt remains collect only, no skill edit.
 
 Collect only, 2026-12-24. VGG walkthrough replacement placed after figure and transcript update, marker post 0 failures, verify 9 of 9. No skill edit.
+
+Collect only, 2026-12-24. ResNet walkthrough replacement placed after figure and transcript update, marker post 0 failures, verify 9 of 9. Preexisting TOOL-1 resWalk and resDepthToy wtStep debt remains collect only, no skill edit.

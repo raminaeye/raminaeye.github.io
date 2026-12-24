@@ -37,3 +37,9 @@ Collect only. No skill edits in this append.
 Adapter walkthrough paragraphs manifest was compiled against older page prose, 94 dry updates and 2 shift collisions. The s5-c1 collision is the same Code 3 listing with import header lines added, safe to allow-shift. The s2-f2 collision is different: a new Figure 4 inside one adapter was inserted before the narrated bottleneck count figure, which is now Figure 5 at positional id s2-f3, and the player tries the manifest hash before the segment domId, so a blind allow-shift would mark the wrong figure. Fix remapped segments and script units 29 to 32 paragraphId s2-f2 to s2-f3, then rebuild_paragraphs.py adapter --apply --allow-shift, corrected the rebuilt s2-f2 row domId to fig-2b, token 20261224f, loader 20261224f, wt-sw-44, wt-static-v40 parity.
 Lesson for skills: a shift collision needs a human read of narration, domId, and part anchors against the shifted target. Same unit grown is allow-shift, inserted unit before a narrated unit is a paragraphId remap, and the rebuild tool preserving a legacy domId on a shifted row is a tool defect to collect.
 Collect only. No skill edits in this append.
+
+
+## Transformer position masking marker stale paragraphs manifest, 2026-12-24, collect only
+Transformer position masking walkthrough paragraphs manifest was compiled against older page prose, 53 dry updates, 0 added, and 0 shift collisions. Allow-shift was not passed, since a clean page needs the guard. Fix was rebuild_paragraphs.py transformer-position-masking --apply, sidecar paragraphs only, segments byte identical, token 20261224g, loader 20261224g, wt-sw-45, wt-static-v41 parity.
+Lesson for skills: zero collisions is not a severity rank, referenced prose markers still break when fingerprints go stale, and allow-shift is a per collision human decision never a default flag.
+Collect only. No skill edits in this append.

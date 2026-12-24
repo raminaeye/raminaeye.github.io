@@ -59,3 +59,8 @@ Collect only. No skill edits in this append.
 Transformers walkthrough paragraphs manifest was compiled against older page prose, 75 dry field updates, 0 added, and 0 shift collisions. Allow-shift was not passed, since a clean page needs the guard. Rewritten figure captions at s2-f1 and s5-f1 cleared their segment markers until the rebuild. Fix was rebuild_paragraphs.py transformers --apply, sidecar paragraphs only, segments byte identical, token 20261224j, loader 20261224j, wt-sw-48, wt-static-v44 parity.
 Lesson for skills: a caption rewrite in place breaks the figure marker with zero collisions, so zero collisions never means healthy. Remaining stale order is transformer-block, attention-sinks, grouped-query-attention.
 Collect only. No skill edits in this append.
+
+## Transformer-block marker stale paragraphs manifest, 2026-12-24, collect only
+Transformer-block walkthrough paragraphs manifest was compiled against older page prose, 45 dry field updates, 0 added, and 0 shift collisions. Allow-shift was not passed, since a clean page needs the guard. Rewritten closing prose at s4-p1 and s5-s1 cleared the last segment markers until the rebuild. Fix was rebuild_paragraphs.py transformer-block --apply, sidecar paragraphs only, segments byte identical, token 20261224k, loader 20261224k, wt-sw-49, wt-static-v45 parity.
+Lesson for skills: rewritten closing prose breaks the last segment markers with zero collisions, so zero collisions never means healthy. Remaining stale order is attention-sinks, grouped-query-attention.
+Collect only. No skill edits in this append.

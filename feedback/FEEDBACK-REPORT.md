@@ -121,3 +121,5 @@ Collect only, 2026-12-24. RMSProp walkthrough replacement placed after figure an
 Collect only, 2026-12-24. Regularization walkthrough replacement placed after figure and transcript update, marker post 0 failures, verify 9 of 9. Preexisting TOOL-1 regLoop and regStrength wtStep debt remains collect only, no skill edit.
 
 Collect only, 2026-12-24. L1 L2 regularization walkthrough replacement placed after figure and transcript update, marker post 0 failures, verify 9 of 9. Preexisting TOOL-1 penStep and penGeo wtStep debt remains collect only, no skill edit.
+
+Collect only, 2026-12-24. Adagrad walkthrough replacement placed after figure and transcript update, marker post 0 failures, verify 9 of 9. Preexisting TOOL-1 agWalk and optAdagradRare wtStep debt remains collect only, no skill edit.

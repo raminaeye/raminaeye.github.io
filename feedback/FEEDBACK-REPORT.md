@@ -437,3 +437,5 @@ Collect only, 2026-12-24. Errors walkthrough replacement placed after figure and
 Collect only, 2026-12-24. VGG walkthrough replacement placed after figure and transcript update, marker post 0 failures, verify 9 of 9. No skill edit.
 
 Collect only, 2026-12-24. ResNet walkthrough replacement placed after figure and transcript update, marker post 0 failures, verify 9 of 9. Preexisting TOOL-1 resWalk and resDepthToy wtStep debt remains collect only, no skill edit.
+
+Collect only, 2026-12-24. CTC loss walkthrough replacement placed after figure and transcript update, sidecar figure rows s2-f1 and s2-f2 added for diagram segments 13, 37, 38, and 39, marker post 0 failures, verify 9 of 9. Diagram divs ctcCollapseDiagram and ctcPaperFig were missing from the paragraphs manifest, so figure segments carried prose caption rows. Preexisting TOOL-1 ctcDemo, cntDemo, t3Demo, dpDemo, t4Demo, postDemo, and beamDemo wtStep debt remains collect only, no skill edit.

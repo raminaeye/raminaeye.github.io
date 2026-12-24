@@ -74,3 +74,8 @@ Collect only. No skill edits in this append.
 Gradient clipping walkthrough audio was replaced on R2 with the figure and transcription redo splice version, 1232.813 seconds, sidecar and registry updated to version 07f3d39f, marker post and verify_site_all 9 of 9 passed before push. Marker pre still fails TOOL-1 because clipWalk and optClipFig do not expose wtStep, a preexisting page tool gap, not caused by this placement.
 Lesson for skills: a preexisting TOOL-1 gap should be named and tracked, and should not strand a synced sidecar when marker post passes. Ear check and real phone playback stay UNTESTED.
 Collect only. No skill edits in this append.
+
+## Normalization walkthrough replacement and TOOL-1 preexisting blocker, 2026-12-24, collect only
+Normalization walkthrough audio was replaced on R2 with the figure and transcription redo splice version, 1290.471 seconds, sidecar and registry updated to version 3c821d65, marker post and verify_site_all 9 of 9 passed before push. Marker pre still fails TOOL-1 on the recipe tool element, a preexisting page tool gap, not caused by this placement.
+Lesson for skills: a preexisting TOOL-1 gap should be named and tracked, and should not strand a synced sidecar when marker post passes. Ear check and real phone playback stay UNTESTED.
+Collect only. No skill edits in this append.

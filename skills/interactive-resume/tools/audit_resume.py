@@ -123,10 +123,10 @@ def audit_static_html(html: str, public_site: bool = False, extra_forbidden: lis
     if "pin-track" not in html or "pin-stage" not in html:
         warnings.append("RES-8 missing .pin-track/.pin-stage sticky zoom wrappers")
 
-    # RES-9: Interactive 60s 3D k-means + pinch/zoom + fixed-corner labels + random-to-category color convergence
+    # RES-9: Interactive 30s 3D k-means (viewport-triggered) + pinch/zoom + fixed-corner labels + random-to-category color convergence
     if "tsne3d-canvas" in html:
         for tok, desc in [
-            ("smoothstep(0, 60,", "60-second convergence envelope"),
+            ("smoothstep(0, 30,", "30-second convergence envelope"),
             ("hslToRgb(", "random-to-category color convergence"),
             ("left: 14px !important", "fixed single-corner k-means label lock"),
             ("pinchStartDist", "2-finger pinch-to-zoom handler"),

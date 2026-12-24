@@ -10875,7 +10875,7 @@ window.addEventListener('scroll', tickScroll, { passive: true });
 window.addEventListener('resize', tickScroll, { passive: true });
 tickScroll();
 
-/* --- D. Interactive 3D (X, Y, Z) Axis-Projected K-Means with Mouse/Touchpad Orbit & 60s Graceful Convergence --- */
+/* --- D. Interactive 3D (X, Y, Z) Axis-Projected K-Means with Mouse/Touchpad Orbit & 30s Graceful Convergence --- */
 function mountTrue3DManifold(panel, ptSelector){
   if (!panel) return;
   var cvs = document.createElement('canvas');
@@ -10892,17 +10892,32 @@ function mountTrue3DManifold(panel, ptSelector){
   var activePointers = {};
   var pinchStartDist = 0, pinchStartZoom = 1.0;
   var userInteractedAt = 0;
-  var startTs = performance.now();
-  var inView = true;
+  var startTs = null;
+  var inView = false;
+  var rafId = 0;
   var baseCoords = [];
+
+  function scheduleDraw(){
+    if (!rafId) rafId = requestAnimationFrame(draw);
+  }
 
   if (window.IntersectionObserver) {
     new IntersectionObserver(function(entries){
       var wasIn = inView;
       inView = entries[0].isIntersecting;
-      if (inView && !wasIn && reduced) requestAnimationFrame(draw);
-    }, { threshold: 0 }).observe(panel);
+      if (inView && !wasIn) {
+        startTs = performance.now();
+        scheduleDraw();
+      }
+    }, { threshold: 0.05 }).observe(panel);
+  } else {
+    inView = true;
+    startTs = performance.now();
+    setTimeout(scheduleDraw, 200);
   }
+  document.addEventListener('visibilitychange', function(){
+    if (!document.hidden && inView) scheduleDraw();
+  });
 
   /* Mouse & Touch Drag to Orbit + 2-Finger Pinch-to-Zoom 3D Axes Freely */
   panel.addEventListener('pointerdown', function(e){
@@ -11042,10 +11057,8 @@ function mountTrue3DManifold(panel, ptSelector){
   ];
 
   function draw(now){
-    if (!inView || document.hidden) {
-      if (!reduced) requestAnimationFrame(draw);
-      return;
-    }
+    rafId = 0;
+    if (!inView || document.hidden) return;
     /* Re-attach 3D canvas if legacy k-means layout rebuilt panel DOM */
     if (!cvs.parentNode || cvs.parentNode !== panel) {
       panel.insertBefore(cvs, panel.firstChild);
@@ -11077,9 +11090,10 @@ function mountTrue3DManifold(panel, ptSelector){
     var scale = Math.min(w * 0.42, h * 0.40) * zoom;
     var isLight = document.documentElement.getAttribute('data-theme') === 'light';
 
-    /* 60-second graceful 3D convergence envelope (0..60s converges, 60..72s holds settled, then repeats) */
-    var elapsedSec = reduced ? 60 : ((now - startTs) / 1000) % 72;
-    var conv = reduced ? 1 : smoothstep(0, 60, Math.min(60, elapsedSec));
+    /* 30-second graceful 3D convergence starting when scrolled into view (0..30s converges, 30..42s holds settled, then repeats) */
+    if (startTs === null) startTs = now;
+    var elapsedSec = reduced ? 30 : ((now - startTs) / 1000) % 42;
+    var conv = reduced ? 1 : smoothstep(0, 30, Math.min(30, elapsedSec));
 
     /* 1. Subtle 3D Floor Grid + Wireframe Cube (Word-Embedding Projector space) */
     ctx.strokeStyle = isLight ? 'rgba(71,85,105,0.08)' : 'rgba(148,163,184,0.08)';
@@ -11190,7 +11204,7 @@ function mountTrue3DManifold(panel, ptSelector){
         el.style.opacity = Math.max(0.45, Math.min(1.0, 0.78 - pr.z * 0.28)).toFixed(2);
       }
 
-      /* Random distinct start color -> smoothly converges to category color over 60 seconds */
+      /* Random distinct start color -> smoothly converges to category color over 30 seconds */
       var catIdx = parseInt(bc.cat, 10) || 0;
       var tgtRgb = getCatRgb(catIdx, themeKey);
       var dotEl = el.querySelector(dotSel);
@@ -11272,9 +11286,8 @@ function mountTrue3DManifold(panel, ptSelector){
       ctx.textAlign = 'left';
     }
 
-    if (!reduced) requestAnimationFrame(draw);
+    if (!reduced) scheduleDraw();
   }
-  setTimeout(function(){ requestAnimationFrame(draw); }, 200);
 }
 
 mountTrue3DManifold(document.getElementById('skPanel'), '.skp-pt');

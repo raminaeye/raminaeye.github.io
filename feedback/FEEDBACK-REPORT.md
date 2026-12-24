@@ -508,3 +508,4 @@ Collect only, 2026-12-24. Transformers lane checks678 headline resolved and land
 - L1-l2-regularization code notes dropdown package collect only lesson, one code line over 44 split inside braces with bands renumbered and one notes list wrapped in code-drop with items unchanged, ear phone marker movement UNTESTED.
 
 - Class-imbalance code notes dropdown package collect only lesson, three notes lists outside code-drop wrap with items unchanged and fingerprint refresh in the same package, ear phone marker movement UNTESTED.
+- Adamw code notes dropdown package collect only lesson, three code lines over 44 split inside parentheses with a trailing comment moved above its statement and bands renumbered in the same edit, two notes lists wrapped in code-drop with items unchanged, ear phone marker movement UNTESTED.

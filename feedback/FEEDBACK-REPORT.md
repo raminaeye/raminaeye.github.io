@@ -89,3 +89,5 @@ Collect only. No skill edits in this append.
 Grouped-query-attention walkthrough paragraphs manifest was compiled against older page prose, 60 dry field updates, 0 added, and 0 shift collisions. Allow-shift was not passed, since a clean page needs the guard. Rewritten prose, heading, and caption rows cleared their segment markers until the rebuild. Fix was rebuild_paragraphs.py grouped-query-attention --apply, sidecar paragraphs only, segments byte identical, token 20261224p, loader 20261224p, wt-sw-54, wt-static-v50 parity.
 Lesson for skills: heading rewrites break fingerprints even when narration never speaks the heading, and a retained legacy row can make sidecar rows exceed emitted targets without being a collision. This closes the stale manifest class in this queue.
 Collect only. No skill edits in this append.
+
+Collect only 2026-12-24 batch-normalization walkthrough replacement placed through main. Preexisting TOOL-1 bnWalk, unid-demo-1, bnStressToy and FIG-3 fig-bn-paper named collect only, marker post 0 failures, verify 9 of 9. Ear check, real phone, marker movement during playback UNTESTED.

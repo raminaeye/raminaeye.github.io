@@ -147,3 +147,5 @@ Collect only, 2026-12-24. GRU walkthrough replacement placed after figure and tr
 Collect only, 2026-12-24. LSTM walkthrough replacement placed after figure and transcript update, marker post 0 failures, verify 9 of 9. Preexisting TOOL-1 lstmToy and sfToy wtStep debt and FIG-3 lstmFig part id debt remain collect only, no skill edit.
 
 Collect only, 2026-12-24. Crossentropy loss walkthrough replacement placed after figure and transcript update, marker post 0 failures, verify 9 of 9. Preexisting TOOL-1 squashDemo, bceMseDemo and pipeDemo wtStep debt remains collect only, no skill edit.
+
+Collect only, 2026-12-24. KL divergence walkthrough replacement placed after figure and transcript update, marker post 0 failures, verify 9 of 9. Preexisting TOOL-1 klAsym wtStep debt remains collect only, no skill edit.

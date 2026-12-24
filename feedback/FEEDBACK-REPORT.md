@@ -43,3 +43,8 @@ Collect only. No skill edits in this append.
 Transformer position masking walkthrough paragraphs manifest was compiled against older page prose, 53 dry updates, 0 added, and 0 shift collisions. Allow-shift was not passed, since a clean page needs the guard. Fix was rebuild_paragraphs.py transformer-position-masking --apply, sidecar paragraphs only, segments byte identical, token 20261224g, loader 20261224g, wt-sw-45, wt-static-v41 parity.
 Lesson for skills: zero collisions is not a severity rank, referenced prose markers still break when fingerprints go stale, and allow-shift is a per collision human decision never a default flag.
 Collect only. No skill edits in this append.
+
+## SAM walkthrough replacement and TOOL-1 preexisting blocker, 2026-12-24, collect only
+SAM walkthrough audio was replaced on R2 with the figure and transcription redo version, 1183.954 seconds, sidecar and registry updated to version 419044f1, loader 20261224h, wt-static-v42 parity, marker post 62 segments 192 anchors 0 failures, verify_site_all 9 of 9. Marker pre still fails TOOL-1 because samWalk and optSamTool do not expose wtStep, a preexisting page tool gap, not caused by this placement.
+Lesson for skills: when R2 audio is overwritten before the registry push, reverting placement leaves site audio and sidecar timings out of sync, so upload and registry placement must land together or the old audio must be restored. A preexisting TOOL-1 gap should be named and tracked, and should not strand a synced sidecar when marker post passes.
+Collect only. No skill edits in this append.

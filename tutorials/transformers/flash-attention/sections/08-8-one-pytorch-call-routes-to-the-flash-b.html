@@ -1,14 +1,21 @@
 <h2 id="in-practice"><span class="secnum">8</span> One PyTorch call routes to the flash backend</h2>
 <p>PyTorch's fused attention call routes to FlashAttention-2 when the inputs allow it.</p>
 <p>The listing uses bf16, a 16-bit floating-point format, on a CUDA GPU and forces the flash backend, while the scores and running sums accumulate in 32-bit inside the kernel and the finished output is rounded back to bf16, so wider accumulation does not make the stored result 32-bit; it needs a CUDA GPU and fails without one, because the flash backend runs there. is_causal blocks later tokens. The call also leaves scale at its default, one over the square root of the query head size, which the equal head sizes in the listing hide.</p>
-<pre class="cs" data-cs="5,6,7"><code class="language-python">import torch
+<pre class="cs" data-cs="7-10,11-12,13-14"><code class="language-python">import torch
 import torch.nn.functional as F
-from torch.nn.attention import sdpa_kernel, SDPBackend
-N_QKV, BATCH, HEADS, SEQ_LEN, HEAD_DIM = 3, 2, 4, 32, 64
-q, k, v = torch.randn(N_QKV, BATCH, HEADS, SEQ_LEN, HEAD_DIM, device="cuda", dtype=torch.bfloat16)
-with sdpa_kernel(SDPBackend.FLASH_ATTENTION):
-    out = F.scaled_dot_product_attention(q, k, v, is_causal=True)
-print(out.shape)  # batch by heads by sequence by head size</code></pre>
+from torch.nn.attention import (
+    sdpa_kernel, SDPBackend)
+(N_QKV, BATCH, HEADS, SEQ_LEN,
+ HEAD_DIM) = (3, 2, 4, 32, 64)
+q, k, v = torch.randn(
+    N_QKV, BATCH, HEADS, SEQ_LEN,
+    HEAD_DIM, device="cuda",
+    dtype=torch.bfloat16)
+with sdpa_kernel(
+        SDPBackend.FLASH_ATTENTION):
+    out = F.scaled_dot_product_attention(
+        q, k, v, is_causal=True)
+print(out.shape) # batch, heads, seq, dk</code></pre>
 <div class="code-drop"><button type="button" class="code-drop-head" aria-expanded="false">Code notes</button><div class="code-drop-body"><ol class="cs-notes">
 <li><span class="cs-n">1</span>Queries, keys and values in bf16 on the GPU; N_QKV is 3, one slot each for the queries, keys and values. The FlashAttention-2 CUDA kernels take fp16 and bf16. All three tensors share one head count here, so grouped query attention with fewer key and value heads needs its own enabling flag on this call. The listing is a forward check on random inputs with no gradient; in training the queries, keys, and values arrive from projections that carry gradients, and its dropout probability stays zero unless set explicitly for training, since train and eval mode do not switch the bare call.</li>
 <li><span class="cs-n">2</span>Forcing the flash backend makes a wrong setup raise an error instead of silently falling back.</li>

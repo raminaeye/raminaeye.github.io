@@ -133,3 +133,5 @@ Collect only, 2026-12-24. CNN architectures walkthrough replacement placed after
 Collect only, 2026-12-24. AlexNet walkthrough replacement placed after figure and transcript update, marker post 0 failures, verify 9 of 9. Preexisting TOOL-1 reluSatTool and alexWalk wtStep debt remains collect only, no skill edit.
 
 Collect only, 2026-12-24. Inception walkthrough replacement placed after figure and transcript update, marker post 0 failures, verify 9 of 9. Preexisting TOOL-1 incepWalk and reduceTool wtStep debt remains collect only, no skill edit.
+
+Collect only, 2026-12-24. Efficient CNNs walkthrough replacement placed after figure and transcript update, marker post 0 failures, verify 9 of 9. Preexisting TOOL-1 and DIAG wtStep debt remains collect only, no skill edit.

@@ -129,3 +129,5 @@ Collect only, 2026-12-24. CNN walkthrough replacement placed after figure and tr
 Collect only, 2026-12-24. CNN receptive fields walkthrough replacement placed after figure and transcript update, marker post 0 failures, verify 9 of 9. Preexisting TOOL-1 archToy and seeToy wtStep debt remains collect only, no skill edit.
 
 Collect only, 2026-12-24. CNN architectures walkthrough replacement placed after figure and transcript update, marker post 0 failures, verify 9 of 9, no skill edit.
+
+Collect only, 2026-12-24. AlexNet walkthrough replacement placed after figure and transcript update, marker post 0 failures, verify 9 of 9. Preexisting TOOL-1 reluSatTool and alexWalk wtStep debt remains collect only, no skill edit.

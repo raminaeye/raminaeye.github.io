@@ -421,7 +421,7 @@
      busts the cache; the registry is baked into the script. */
   try {
     var wts = document.createElement('script');
-    wts.src = href('walkthrough-player.js?v=20261223p');
+    wts.src = href('walkthrough-player.js?v=20261223q');
     wts.async = true;
     (document.head || document.documentElement).appendChild(wts);
   } catch (e) { /* nav keeps working */ }
@@ -782,9 +782,9 @@
 
   /* Page chrome dropdowns, Ramin 2026-11-27 (website session, separate from
      the prev-next lane above; ORDER and TITLES above are untouched):
-     "Before you start" is a dropdown that defaults to minimized, and the
-     sub-section navigation is a dropdown that defaults to showing the
-     sub-sections. The series map row is hidden by site.css. The toggle
+     "Before you start" and the sub-section navigation are dropdowns that
+     both default to minimized on every page, Ramin 2026-12-23. The user
+     clicks to see the items. The series map row is hidden by site.css. The toggle
      buttons are built here. Without JS the pills and tabs stay visible, so
      nothing is lost. The html.js class is added at parse time, before the
      prereq and tab-strip render, so the collapsed pills never flash. */
@@ -817,9 +817,9 @@
   var chromeStyle = document.createElement('style');
   chromeStyle.setAttribute('data-chrome-css', 'tutorial-nav');
   chromeStyle.textContent =
-    'html.js nav.prereq .prereq-chip{display:none}' +
-    'html.js nav.prereq.open .prereq-chip{display:inline-block}' +
-    'div.tab-strip.collapsed,nav.tab-strip.collapsed{display:none}' +
+    'html.js nav.prereq:not(.open)>*:not(button.chrome-toggle){display:none!important}' +
+    'html.js .tab-strip:not(.chrome-open){display:none!important}' +
+    'div.tab-strip.collapsed,nav.tab-strip.collapsed{display:none!important}' +
     'button.chrome-toggle{display:inline-flex;align-items:center;gap:.35em;background:none;border:0;padding:.15rem .2rem;margin:0;font:inherit;font-size:.82rem;font-weight:600;color:#595959;cursor:pointer;text-align:left}' +
     'button.chrome-toggle:hover,button.chrome-toggle:focus-visible{color:#0056b3;outline:2px solid #0056b3;outline-offset:1px}' +
     'button.chrome-toggle .caret{display:inline-block;transition:transform .15s ease}' +
@@ -1101,20 +1101,22 @@
     setTimeout(fixDarkModeInlineColors, 500);
     setTimeout(fixDarkModeInlineColors, 1400);
     var i, nav, label, btn, strip, tabLabel, prev;
-    /* "Before you start" pills: dropdown, defaults to minimized, unless the page ships the nav open. */
+    /* "Before you start" pills: dropdown, always defaults to minimized,
+       even when the page ships the nav with an open class. */
     var prereqs = document.querySelectorAll('nav.prereq');
     for (i = 0; i < prereqs.length; i++) {
       nav = prereqs[i];
       if (nav.getAttribute('data-chrome') === 'done') continue;
       nav.setAttribute('data-chrome', 'done');
       label = nav.querySelector('.prereq-label');
-      if (!label) continue;
-      btn = chromeToggle(label.textContent.replace(/\s+/g, ' ').trim(), nav.classList.contains('open'), (function (n) {
+      if (!label) { nav.classList.add('open'); continue; }
+      nav.classList.remove('open');
+      btn = chromeToggle(label.textContent.replace(/\s+/g, ' ').trim(), false, (function (n) {
         return function (open) { if (open) { n.classList.add('open'); } else { n.classList.remove('open'); } };
       })(nav));
       label.parentNode.replaceChild(btn, label);
     }
-    /* Sub-section navigation: dropdown, defaults to showing the sections. */
+    /* Sub-section navigation: dropdown, defaults to minimized. */
     var strips = document.querySelectorAll('.tab-strip');
     for (i = 0; i < strips.length; i++) {
       strip = strips[i];
@@ -1129,9 +1131,14 @@
         if (prev && (' ' + (prev.getAttribute('class') || '') + ' ').indexOf(' tabs-label ') >= 0) tabLabel = prev;
       }
       if (!tabLabel) tabLabel = document.querySelector('.tabs-label');
-      if (!tabLabel) continue;
-      btn = chromeToggle(tabLabel.textContent.replace(/\s+/g, ' ').trim() || 'On this page', true, (function (s) {
-        return function (open) { if (open) { s.classList.remove('collapsed'); } else { s.classList.add('collapsed'); } };
+      if (!tabLabel) { strip.classList.add('chrome-open'); continue; }
+      strip.classList.remove('chrome-open');
+      strip.classList.add('collapsed');
+      btn = chromeToggle(tabLabel.textContent.replace(/\s+/g, ' ').trim() || 'On this page', false, (function (s) {
+        return function (open) {
+          if (open) { s.classList.add('chrome-open'); s.classList.remove('collapsed'); }
+          else { s.classList.remove('chrome-open'); s.classList.add('collapsed'); }
+        };
       })(strip));
       tabLabel.parentNode.replaceChild(btn, tabLabel);
     }

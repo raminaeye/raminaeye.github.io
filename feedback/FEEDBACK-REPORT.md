@@ -105,3 +105,5 @@ Collect only, 2026-12-24. Optimizers in practice walkthrough replacement placed 
 Collect only, 2026-12-24. Dropout walkthrough replacement placed after figure and transcript update, marker post 0 failures, verify 9 of 9. Preexisting TOOL-1 dropStep and dropSpread wtStep debt remains collect only, no skill edit.
 
 Collect only, 2026-12-24. Mixup walkthrough replacement placed after figure and transcript update, marker post 0 failures, verify 9 of 9. Preexisting TOOL-1 mixStep and mixTool wtStep debt remains collect only, no skill edit.
+
+Collect only, 2026-12-24. AdamW walkthrough replacement placed after figure and transcript update, marker post 0 failures, verify 9 of 9. Preexisting TOOL-1 awWalk and optDecayTool wtStep debt remains collect only, no skill edit.

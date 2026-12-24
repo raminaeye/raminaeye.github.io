@@ -1,19 +1,29 @@
 <h2 id="in-practice"><span class="secnum">4</span> PyTorch ships the block as one layer</h2>
 <p>PyTorch's encoder block, in the <var class="term">Pre-LN</var> layout, with no cross-attention sublayer; a decoder block in the original design adds one between attention and the FFN. Shape (<var>\(B\)</var>, <var>\(T\)</var>, <var>\(d\)</var>) goes in and comes out, where <var>\(B\)</var> is the batch of sequences and <var>\(T\)</var> is the number of positions in each.</p>
 <p>Dropout randomly zeroes a fraction of activations during training and is off at inference only after the module is switched with eval(), or dropout stays on while scoring; the code uses 0.1. The listing never sets the activation, so the shipped layer uses its GELU default, unlike the ReLU hand-built block in Section 1. The listing also stays in training mode, so dropout is on inside its printed call and the values behind the shape are not scoring values until eval() is called.</p>
-<pre class="cs" data-cs="4-8,10-11,12-13"><code class="language-python">import torch
+<pre class="cs" data-cs="4-14,16-18,19-23"><code class="language-python">import torch
 import torch.nn as nn
 
-D_MODEL, HEADS, D_FF, N_LAYERS = 512, 8, 2048, 6
-cfg = dict(dropout=0.1, batch_first=True, norm_first=True)
-layer = nn.TransformerEncoderLayer(D_MODEL, HEADS, D_FF, **cfg)
+(D_MODEL, HEADS, D_FF,
+ N_LAYERS) = (512, 8, 2048, 6)
+cfg = dict(dropout=0.1,
+    batch_first=True,
+    norm_first=True)
+layer = nn.TransformerEncoderLayer(
+    D_MODEL, HEADS, D_FF, **cfg)
 final_norm = nn.LayerNorm(D_MODEL)
-encoder = nn.TransformerEncoder(layer, N_LAYERS, norm=final_norm)
+encoder = nn.TransformerEncoder(
+    layer, N_LAYERS,
+    norm=final_norm)
 B, T = 2, 6
-x = torch.randn(B, T, D_MODEL)  # (B, T, d_model)
+x = torch.randn(B, T, D_MODEL)
+# (B, T, d_model)
 print(encoder(x).shape)  # (B, T, d_model)
-print("parameters", sum(p.numel() for p in encoder.parameters()))
-# each block adds attention and FFN updates onto the stream</code></pre>
+print("parameters",
+    sum(p.numel()
+        for p in encoder.parameters()))
+# each block adds attention and FFN
+# updates onto the stream</code></pre>
 <div class="code-drop"><button type="button" class="code-drop-head" aria-expanded="false">Code notes</button><div class="code-drop-body"><ol class="cs-notes">
 <li><span class="cs-n">1</span>norm_first=True puts each LayerNorm inside its branch, which is the Pre-LN layout, and the separate final norm is passed once because no block rescales the stream on its way up. That is the Pre-LN card in <a href="#the-full-block">Section 1</a>, lines 1 and 2 in each block, with line 3 after the last block.</li>
 <li><span class="cs-n">2</span>The shape goes in and comes out unchanged because every block adds back onto the same stream, like the stream <var>\(x\)</var> in <a class="xref" href="#blockWalk">Figure 1</a>.</li>

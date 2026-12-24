@@ -54,3 +54,8 @@ Collect only. No skill edits in this append.
 Conformer walkthrough paragraphs manifest was compiled against older page prose, 124 dry field updates, 0 added, and 0 shift collisions. Allow-shift was not passed, since a clean page needs the guard. Fix was rebuild_paragraphs.py conformer --apply, sidecar paragraphs only, segments byte identical, token 20261224i, loader 20261224i, wt-sw-47, wt-static-v43 parity.
 Lesson for skills: field updates are not rows and a large update count is not a severity rank. Fingerprint absence checks must strip tags without inserting spaces and exclude kinds whose fingerprints strip mathematics or concatenate control text, or clean prose reads as rewritten. Remaining stale order is transformers, transformer-block, attention-sinks, grouped-query-attention.
 Collect only. No skill edits in this append.
+
+## Transformers marker stale paragraphs manifest, 2026-12-24, collect only
+Transformers walkthrough paragraphs manifest was compiled against older page prose, 75 dry field updates, 0 added, and 0 shift collisions. Allow-shift was not passed, since a clean page needs the guard. Rewritten figure captions at s2-f1 and s5-f1 cleared their segment markers until the rebuild. Fix was rebuild_paragraphs.py transformers --apply, sidecar paragraphs only, segments byte identical, token 20261224j, loader 20261224j, wt-sw-48, wt-static-v44 parity.
+Lesson for skills: a caption rewrite in place breaks the figure marker with zero collisions, so zero collisions never means healthy. Remaining stale order is transformer-block, attention-sinks, grouped-query-attention.
+Collect only. No skill edits in this append.

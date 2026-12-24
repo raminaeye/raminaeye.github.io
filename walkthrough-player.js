@@ -696,7 +696,7 @@
      here too so the download stores into the same caches; they only
      ever change when the stored format changes. */
   var DL_AUDIO_CACHE = 'wt-audio-v1';
-  var DL_STATIC_CACHE = 'wt-static-v20';
+  var DL_STATIC_CACHE = 'wt-static-v21';
   var DL_MUSIC_CACHE = 'wt-music-v1';
 
   /* What the download saves. One button caches the whole walkthrough:
@@ -4345,9 +4345,9 @@
          figure visual for units inside .fig-drop-body. */
       var descParas = [];
       var sib = fig.nextElementSibling;
-      if (sib && sib.tagName === 'P' && fig.id) {
+      if (sib && sib.tagName === 'P') {
         var firstTxt = (sib.textContent || '').trim();
-        var linksBack = !!(sib.querySelector && sib.querySelector('a.xref[href="#' + fig.id + '"]'));
+        var linksBack = !!(fig.id && sib.querySelector && sib.querySelector('a.xref[href="#' + fig.id + '"]'));
         if (linksBack || /^Figure\s+\d+\b/.test(firstTxt)) {
           while (sib && sib.tagName === 'P' && descParas.length < 6 &&
                  !sib.classList.contains('crumb') && !sib.classList.contains('tabs-label')) {
@@ -4358,11 +4358,11 @@
       }
       var drop = fig.querySelector('.fig-drop');
       var cap = fig.querySelector('figcaption');
-      if (!drop && cap) {
-        var fullTxt = (cap.textContent || '').trim();
-        var parts = fullTxt.length >= 75 ? splitFirstSentenceHtml(cap.innerHTML) : null;
+      if (!drop && (cap || descParas.length)) {
+        var fullTxt = cap ? (cap.textContent || '').trim() : '';
+        var parts = (cap && fullTxt.length >= 75) ? splitFirstSentenceHtml(cap.innerHTML) : null;
         if (parts || descParas.length) {
-          if (parts) cap.innerHTML = parts[0];
+          if (parts && cap) cap.innerHTML = parts[0];
           drop = document.createElement('div');
           drop.className = 'fig-drop wt-ui';
           var btn = document.createElement('button');
@@ -4376,7 +4376,8 @@
           if (parts) body.innerHTML = parts[1];
           drop.appendChild(btn);
           drop.appendChild(body);
-          cap.parentNode.insertBefore(drop, cap.nextSibling);
+          if (cap && cap.parentNode) cap.parentNode.insertBefore(drop, cap.nextSibling);
+          else fig.appendChild(drop);
         }
       }
       if (drop && descParas.length) {

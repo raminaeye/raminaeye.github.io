@@ -642,6 +642,29 @@ class TestSiteWideModernThemeAndPrivacyGates(unittest.TestCase):
         )
         self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
 
+    def test_check_code_reflow_ast_equivalence_and_html_unescape(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location(
+            "check_code_reflow",
+            os.path.join(REPO_ROOT, "skills", "tutorial-studio", "tools", "check_code_reflow.py"),
+        )
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        ok, _ = mod.check_ast_equivalence("x = foo(a, b, c)\n", "x = foo(\n    a, b, c,\n)\n")
+        self.assertTrue(ok)
+        ok2, _ = mod.check_ast_equivalence("x = foo(a, b)\n", "x = foo(a, c)\n")
+        self.assertFalse(ok2)
+        # HTML entity &lt; counts as 1 char ('<'), not 4 chars ("if a < b:" == 9 chars)
+        m = mod.measure_listing("if a &lt; b:\n    pass\n", max_cols=12)
+        self.assertEqual(m["max_len"], 9)
+        self.assertEqual(m["over_cap"], [])
+
+    def test_walkthrough_player_enhance_fig_drops_handles_no_id_and_no_figcaption(self):
+        with open(os.path.join(REPO_ROOT, "walkthrough-player.js"), encoding="utf-8") as f:
+            wp = f.read()
+        self.assertIn("if (!drop && (cap || descParas.length))", wp)
+        self.assertIn("else fig.appendChild(drop);", wp)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -421,7 +421,7 @@
      busts the cache; the registry is baked into the script. */
   try {
     var wts = document.createElement('script');
-    wts.src = href('walkthrough-player.js?v=20261223l');
+    wts.src = href('walkthrough-player.js?v=20261223m');
     wts.async = true;
     (document.head || document.documentElement).appendChild(wts);
   } catch (e) { /* nav keeps working */ }
@@ -742,7 +742,9 @@
     'html[data-theme="dark"] .eqt.eqt-active{background:rgba(169,184,255,.22)!important;color:#FFFFFF!important;border-radius:4px}' +
     'html[data-theme="dark"] .t2-gauge .bar{background:#1E2633!important;border-color:#334054!important}' +
     'html[data-theme="dark"] .eq-line,html[data-theme="dark"] .katex,html[data-theme="dark"] .katex-display{color:#F2F4F7!important}' +
-    'html[data-theme="dark"] .eq-line,html[data-theme="dark"] .dc-quote,html[data-theme="dark"] .dc-quotes .dc-quote{background:#141922!important;color:#E6ECF4!important;border-color:#334054!important}' +
+    'html[data-theme="dark"] .eq-line,html[data-theme="dark"] .dc-quote,html[data-theme="dark"] .dc-quotes .dc-quote,html[data-theme="dark"] .code-band{background:#141922!important;color:#E6ECF4!important;border-color:#334054!important}' +
+    'html[data-theme="dark"] .code-band .code-head{color:#8FB8FF!important}' +
+    'html[data-theme="dark"] .bar-track,html[data-theme="dark"] .step-bar-track,html[data-theme="dark"] .mask-cell{background:#1E2633!important;border-color:#334054!important}' +
     'html[data-theme="dark"] a.xref{background:#2A2410!important;border-color:#8A6D00!important;color:#F0C979!important}html[data-theme="dark"] a.xref:visited{color:#F0C979!important}html[data-theme="dark"] a.xref:hover,html[data-theme="dark"] a.xref:focus-visible{background:#3A3012!important;outline-color:#F0C979!important}' +
     'html[data-theme="dark"] .dc-quote .dc-qhead{color:#FFFFFF!important}' +
     'html[data-theme="dark"] .dc-quote .dc-loop{background:rgba(251,191,36,.28)!important;color:#FFE9B0!important}' +
@@ -758,7 +760,7 @@
        border, padding, or shadow of their own: the invert filter would turn
        that dark mat light gray and pad legend glyphs into light pills. The
        dark surface comes from the parent panel, darkened by the fixer. */
-    'html[data-theme="dark"] figure svg:not([data-theme-svg="adaptive"]),html[data-theme="dark"] .diagram svg:not([data-theme-svg="adaptive"]),html[data-theme="dark"] .demo svg:not([data-theme-svg="adaptive"]),html[data-theme="dark"] .demo canvas:not([data-theme-canvas="adaptive"]),html[data-theme="dark"] .diagram canvas:not([data-theme-canvas="adaptive"]){background:transparent!important;border:0!important;padding:0!important;box-shadow:none!important}' +
+    'html[data-theme="dark"] figure svg:not([data-theme-svg="adaptive"]),html[data-theme="dark"] .diagram svg:not([data-theme-svg="adaptive"]),html[data-theme="dark"] .demo svg:not([data-theme-svg="adaptive"]),html[data-theme="dark"] figure canvas:not([data-theme-canvas="adaptive"]),html[data-theme="dark"] .demo canvas:not([data-theme-canvas="adaptive"]),html[data-theme="dark"] .diagram canvas:not([data-theme-canvas="adaptive"]){background:transparent!important;border:0!important;padding:0!important;box-shadow:none!important}' +
     'html[data-theme="dark"] .canvas-wrap:not(:has(svg[data-theme-svg="adaptive"])):not([data-theme-canvas="adaptive"]){background:#0F141D!important;border-radius:14px!important;padding:10px;border:1px solid #334054!important;box-shadow:0 12px 32px -12px rgba(0,0,0,.75)}' +
     'html[data-theme="dark"] figure [class*="legend"],html[data-theme="dark"] .demo [class*="legend"],html[data-theme="dark"] .diagram [class*="legend"]{color:#B8C4D4!important}' +
     'html[data-theme="dark"] .canvas-wrap:has(svg[data-theme-svg="adaptive"]){background:transparent!important;border:0!important;padding:0!important;box-shadow:none!important}' +
@@ -783,7 +785,7 @@
        dark labels turn light. Adaptive surfaces and light theme are untouched.
        Each figure leaves this rule when its redo lands data-theme-svg adaptive.
        Paper photo jpgs are excluded, paper diagram pngs invert. */
-    'html[data-theme="dark"] figure svg:not([data-theme-svg="adaptive"]),html[data-theme="dark"] .diagram svg:not([data-theme-svg="adaptive"]),html[data-theme="dark"] .demo svg:not([data-theme-svg="adaptive"]),html[data-theme="dark"] .demo canvas:not([data-theme-canvas="adaptive"]),html[data-theme="dark"] .diagram canvas:not([data-theme-canvas="adaptive"]),html[data-theme="dark"] figure img[src*="figures/papers/"][src$=".png"],html[data-theme="dark"] .demo img[src*="figures/papers/"][src$=".png"]{filter:invert(0.92) hue-rotate(180deg)}' +
+    'html[data-theme="dark"] figure svg:not([data-theme-svg="adaptive"]),html[data-theme="dark"] .diagram svg:not([data-theme-svg="adaptive"]),html[data-theme="dark"] .demo svg:not([data-theme-svg="adaptive"]),html[data-theme="dark"] figure canvas:not([data-theme-canvas="adaptive"]),html[data-theme="dark"] .demo canvas:not([data-theme-canvas="adaptive"]),html[data-theme="dark"] .diagram canvas:not([data-theme-canvas="adaptive"]),html[data-theme="dark"] figure img[src*="figures/papers/"][src$=".png"],html[data-theme="dark"] .demo img[src*="figures/papers/"][src$=".png"]{filter:invert(0.92) hue-rotate(180deg)}' +
     /* Dark-mode Walkthrough & Podcast Play Bar, Play Options, Chapters Sheet & Transcript Panel */
     'html[data-theme="dark"] .pc-row{color-scheme:dark!important;background:#141922!important;border-color:#334054!important;color:#E6ECF4!important;border-radius:14px!important;padding:10px 14px!important;gap:8px 10px!important}' +
     'html[data-theme="dark"] .pc-btn,html[data-theme="dark"] .wt-music-mute{background:#1E2633!important;border-color:#3A4960!important;color:#E6ECF4!important;border-radius:999px!important;padding:8px 16px!important;min-height:36px!important}' +

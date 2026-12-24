@@ -46,6 +46,11 @@ REQUIRED_DARK_NAV_PATTERNS = [
     (r'svg\[data-theme-svg="adaptive"\]\s+text', "DARK-1 tutorial-nav.js must default adaptive SVG <text> fill to var(--fig-ink)"),
     (r'site-theme-change', "TOGGLE-1 tutorial-nav.js must dispatch site-theme-change CustomEvent on theme toggle"),
     (r"el\.hasAttribute\('data-orig-color'\)\s*\|\|\s*el\.style\.color", "TOGGLE-1 fixDarkModeInlineColors must guard data-orig-color to prevent dark->light color poisoning"),
+    (r'html\[data-theme="dark"\]\s+figure canvas:not\(\[data-theme-canvas="adaptive"\]\)', "DARK-8 tutorial-nav.js must cover non-adaptive figure canvas in dark mode"),
+    (r'html\[data-theme="dark"\]\s+a\.xref', "DARK-8 tutorial-nav.js must cover a.xref cross-reference pills in dark mode"),
+    (r'\[class\*="legend"\]', "DARK-8 tutorial-nav.js must cover figure/demo legend contrast in dark mode"),
+    (r'\.code-band', "DARK-7 tutorial-nav.js must cover page-local .code-band panels in dark mode"),
+    (r'figure svg:not\(\[data-theme-svg="adaptive"\]\)[^}]*background:transparent!important', "DARK-6 inverted non-adaptive SVG/canvas must have transparent background (no dark mat before invert)"),
 ]
 
 

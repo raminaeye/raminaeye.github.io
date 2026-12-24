@@ -1,27 +1,18 @@
 #!/usr/bin/env python3
-"""Generic video storyboard & cast-census validator (making-videos-that-hold-together).
+"""Generic video storyboard, cast-census, continuity & music-map validator (making-videos-that-hold-together).
 
-Enforces the storyboard-before-video gate so cheap/small models cannot skip
-scene numbering, pack > 2 racers into one diffusion shot, miss cast census counts,
-or forget to re-check carried scenes.
-
-Expected JSON schema (list of scene objects or {"scenes": [...]}):
-  {
-    "scene": 1,
-    "description": "...",
-    "image": "scene-01.png",
-    "expected_count": 2,
-    "visible_count": 2,
-    "duplicates": 0,
-    "missing": 0,
-    "costume_match": true,
-    "prop_match": true,
-    "has_interaction": true,
-    "carried_rechecked": true
-  }
+Data-driven and scalable to any N-scene video (zero hardcoded characters or projects).
+Enforces:
+  SB-1: Non-empty sequential 1..N numbered scenes (no gaps or duplicates).
+  SB-2: Dedicated single-scene image + description per scene (contact sheets/grids banned; optional --check-files).
+  SB-3: Exact cast census (expected_count == visible_count, duplicates == 0, missing == 0, costume_match, prop_match).
+  SB-4: Anti-pack cap (expected_count <= --max-cast, default 2).
+  SB-5: Carried scenes must be explicitly re-checked (carried_rechecked: true).
+  SB-6: Optional strict continuity & audio-plan fields (has_interaction, style_purity, stationary_props_locked,
+        on_screen_text_mode in {none, name_only}, and per-scene music_track_id banning 1 song across multi-scene boards).
 
 Usage:
-  python3 skills/making-videos-that-hold-together/tools/audit_storyboard.py storyboard.json [--max-cast 2]
+  python3 skills/making-videos-that-hold-together/tools/audit_storyboard.py storyboard.json [--max-cast 2] [--check-files]
 """
 from __future__ import annotations
 
@@ -30,13 +21,23 @@ import json
 import sys
 from pathlib import Path
 
+VALID_TEXT_MODES = {"none", "name_only"}
 
-def validate_storyboard(data: object, max_cast: int = 2) -> list[str]:
+
+def validate_storyboard(
+    data: object,
+    max_cast: int = 2,
+    base_dir: Path | None = None,
+    check_files: bool = False,
+) -> list[str]:
     scenes = data.get("scenes") if isinstance(data, dict) else data
     if not isinstance(scenes, list) or not scenes:
         return ["SB-1 storyboard must be a non-empty list of numbered scenes"]
     errors: list[str] = []
-    seen_nums: set[int] = set()
+    seen_nums: list[int] = []
+    music_tracks: set[str] = set()
+    scenes_with_music = 0
+
     for idx, sc in enumerate(scenes, start=1):
         if not isinstance(sc, dict):
             errors.append(f"SB-1 scene #{idx} must be a JSON object")
@@ -47,7 +48,7 @@ def validate_storyboard(data: object, max_cast: int = 2) -> list[str]:
         elif num in seen_nums:
             errors.append(f"SB-1 duplicate scene number {num}")
         else:
-            seen_nums.add(num)
+            seen_nums.append(num)
         tag = f"scene {num or idx}"
         if not str(sc.get("description", "")).strip():
             errors.append(f"SB-2 {tag}: missing scene description")
@@ -56,10 +57,13 @@ def validate_storyboard(data: object, max_cast: int = 2) -> list[str]:
             errors.append(f"SB-2 {tag}: missing dedicated single-scene image path (contact sheets banned)")
         elif "contact" in img.lower() or "grid" in img.lower():
             errors.append(f"SB-2 {tag}: contact sheet/grid image banned ('{img}') — use 1 picture per scene")
+        elif check_files and base_dir is not None and not (base_dir / img).exists():
+            errors.append(f"SB-2 {tag}: referenced scene image not found: {img}")
+
         exp = sc.get("expected_count")
         vis = sc.get("visible_count")
-        if not isinstance(exp, int) or not isinstance(vis, int):
-            errors.append(f"SB-3 {tag}: missing integer expected_count / visible_count cast census")
+        if not isinstance(exp, int) or not isinstance(vis, int) or exp < 0 or vis < 0:
+            errors.append(f"SB-3 {tag}: missing non-negative integer expected_count / visible_count cast census")
         else:
             if exp != vis:
                 errors.append(f"SB-3 {tag}: cast census mismatch expected_count={exp} != visible_count={vis}")
@@ -73,6 +77,30 @@ def validate_storyboard(data: object, max_cast: int = 2) -> list[str]:
             errors.append(f"SB-3 {tag}: costume_match and prop_match must both be true")
         if sc.get("carried") is True and sc.get("carried_rechecked") is not True:
             errors.append(f"SB-5 {tag}: carried scene must be explicitly re-checked (carried_rechecked: true)")
+        if "has_interaction" in sc and sc["has_interaction"] is not True:
+            errors.append(f"SB-6 {tag}: has_interaction must be true (avoid static/passive shots)")
+        if "style_purity" in sc and sc["style_purity"] is not True:
+            errors.append(f"SB-6 {tag}: style_purity failed (remove 3D/CGI leaks from 2D style)")
+        if "stationary_props_locked" in sc and sc["stationary_props_locked"] is not True:
+            errors.append(f"SB-6 {tag}: stationary_props_locked failed (stationary props drifted from start position)")
+        if "on_screen_text_mode" in sc and sc["on_screen_text_mode"] not in VALID_TEXT_MODES:
+            errors.append(f"SB-6 {tag}: on_screen_text_mode must be in {sorted(VALID_TEXT_MODES)} (no unsolicited captions)")
+        mt = sc.get("music_track_id")
+        if mt is not None:
+            scenes_with_music += 1
+            if str(mt).strip().lower() not in ("", "silence", "room_tone"):
+                music_tracks.add(str(mt).strip())
+
+    # Sequential numbering check (1..N without gaps)
+    if seen_nums and sorted(seen_nums) != list(range(1, len(seen_nums) + 1)):
+        errors.append(f"SB-1 scene numbers must be sequential 1..{len(seen_nums)} without gaps (got {seen_nums})")
+
+    # Multi-scene music variety check (never stretch 1 song across >= 3 scenes)
+    if scenes_with_music >= 3 and len(music_tracks) == 1:
+        errors.append(
+            f"SB-6 single music_track_id '{next(iter(music_tracks))}' reused across all {scenes_with_music} scenes — use per-scene/per-beat tracks"
+        )
+
     return errors
 
 
@@ -80,9 +108,11 @@ def main() -> int:
     ap = argparse.ArgumentParser(description="Validate a video storyboard JSON ledger.")
     ap.add_argument("storyboard", help="Path to storyboard JSON file")
     ap.add_argument("--max-cast", type=int, default=2, help="Max characters/racers per diffusion scene (default 2)")
+    ap.add_argument("--check-files", action="store_true", help="Verify referenced scene images exist on disk")
     args = ap.parse_args()
-    data = json.loads(Path(args.storyboard).read_text(encoding="utf-8"))
-    errors = validate_storyboard(data, max_cast=args.max_cast)
+    sb_path = Path(args.storyboard)
+    data = json.loads(sb_path.read_text(encoding="utf-8"))
+    errors = validate_storyboard(data, max_cast=args.max_cast, base_dir=sb_path.parent, check_files=args.check_files)
     if errors:
         print(f"audit_storyboard ({args.storyboard}): {len(errors)} error(s)")
         for e in errors:

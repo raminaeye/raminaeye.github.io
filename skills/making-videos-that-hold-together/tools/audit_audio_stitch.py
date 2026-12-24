@@ -1,0 +1,202 @@
+#!/usr/bin/env python3
+"""Generic multi-track audio plan & stitch verifier (making-videos-that-hold-together).
+
+Zero external dependencies (stdlib wave/struct/math) so any environment or CI
+runner can verify audio plans and stitched WAV mixes deterministically:
+  AUD-1: Plan sequence gate (storyboard_approved == true, audition_completed == true).
+  AUD-2: Scene-indexed music map (every scene covered, zero single-track wall across >= 3 scenes).
+  AUD-3: Zero butt joints (every non-hard_cut join must declare overlap_s > 0 or crossfade_s > 0).
+  AUD-4: Explicit listen_verdict == 'PASS' required per join and cue (levels alone never pass).
+  AUD-5: SFX discipline (0 consecutive identical hit sample IDs; vocalizer_count == onscreen_vocalizers).
+  AUD-6: Unintended silence detector on WAV mix (fails on any silence >= min_silence_s outside planned_silences).
+  AUD-7: Cue-vs-bed RMS margin check when cues WAV and music WAV stems are provided.
+
+Usage:
+  python3 skills/making-videos-that-hold-together/tools/audit_audio_stitch.py --plan audio_plan.json [--mix mix.wav] [--cues cues.wav --music music.wav]
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import struct
+import sys
+import wave
+from pathlib import Path
+
+
+def _read_wav_mono(path: Path) -> tuple[int, list[float]]:
+    with wave.open(str(path), "rb") as wf:
+        sr = wf.getframerate()
+        nch = wf.getnchannels()
+        sw = wf.getsampwidth()
+        nframes = wf.getnframes()
+        raw = wf.readframes(nframes)
+    if sw != 2:
+        raise ValueError(f"Only 16-bit PCM WAV supported (got sample width {sw} bytes in {path})")
+    total_samples = nframes * nch
+    ints = struct.unpack(f"<{total_samples}h", raw)
+    if nch == 1:
+        return sr, [s / 32768.0 for s in ints]
+    mono = []
+    for i in range(0, total_samples, nch):
+        mono.append(sum(ints[i : i + nch]) / (nch * 32768.0))
+    return sr, mono
+
+
+def _rms_db(samples: list[float]) -> float:
+    if not samples:
+        return -120.0
+    ms = sum(x * x for x in samples) / len(samples)
+    if ms <= 1e-12:
+        return -120.0
+    return 10.0 * math.log10(ms)
+
+
+def detect_silences(
+    samples: list[float],
+    sr: int,
+    threshold_db: float = -45.0,
+    min_duration_s: float = 0.25,
+    window_s: float = 0.05,
+) -> list[tuple[float, float]]:
+    win = max(1, int(sr * window_s))
+    silences: list[tuple[float, float]] = []
+    in_sil = False
+    start_s = 0.0
+    for idx in range(0, len(samples), win):
+        chunk = samples[idx : idx + win]
+        db = _rms_db(chunk)
+        t = idx / sr
+        if db <= threshold_db:
+            if not in_sil:
+                in_sil = True
+                start_s = t
+        else:
+            if in_sil:
+                if (t - start_s) >= min_duration_s:
+                    silences.append((round(start_s, 3), round(t, 3)))
+                in_sil = False
+    if in_sil:
+        end_s = len(samples) / sr
+        if (end_s - start_s) >= min_duration_s:
+            silences.append((round(start_s, 3), round(end_s, 3)))
+    return silences
+
+
+def _overlaps_planned(gap: tuple[float, float], planned: list[dict], tol: float = 0.12) -> bool:
+    gs, ge = gap
+    for p in planned:
+        ps = float(p.get("start", -1e9)) - tol
+        pe = float(p.get("end", -1e9)) + tol
+        if gs >= ps and ge <= pe:
+            return True
+    return False
+
+
+def validate_audio_plan(
+    plan: dict,
+    mix_wav: Path | None = None,
+    cues_wav: Path | None = None,
+    music_wav: Path | None = None,
+) -> list[str]:
+    errors: list[str] = []
+    if plan.get("storyboard_approved") is not True:
+        errors.append("AUD-1 storyboard_approved must be true before audition/stitch")
+    if plan.get("audition_completed") is not True:
+        errors.append("AUD-1 audition_completed must be true before final stitch")
+
+    scenes = plan.get("scenes") or []
+    if not scenes:
+        errors.append("AUD-2 plan.scenes must list scene-indexed music assignments")
+    else:
+        tracks = {
+            str(s.get("music_track_id", "")).strip()
+            for s in scenes
+            if str(s.get("music_track_id", "")).strip().lower() not in ("", "silence", "room_tone")
+        }
+        if len(scenes) >= 3 and len(tracks) <= 1:
+            errors.append("AUD-2 multi-scene audio plan cannot reuse a single music_track_id across all scenes")
+
+    # Joins: ban butt joints + require listen_verdict == PASS
+    for idx, j in enumerate(plan.get("joins") or [], start=1):
+        jtype = str(j.get("type", "")).lower()
+        overlap = float(j.get("overlap_s", 0) or 0)
+        xfade = float(j.get("crossfade_s", 0) or 0)
+        if jtype != "hard_cut" and overlap <= 0 and xfade <= 0:
+            errors.append(f"AUD-3 join #{idx} is a butt joint (set overlap_s > 0 or crossfade_s > 0, or type='hard_cut')")
+        if str(j.get("listen_verdict", "")).upper() != "PASS":
+            errors.append(f"AUD-4 join #{idx} missing listen_verdict='PASS' (levels alone never pass)")
+
+    # SFX & vocalizer checks
+    prev_sample = None
+    for idx, ev in enumerate(plan.get("sfx_events") or [], start=1):
+        sid = ev.get("sample_id")
+        if sid and sid == prev_sample:
+            errors.append(f"AUD-5 sfx_event #{idx} repeats consecutive identical sample_id '{sid}'")
+        prev_sample = sid
+        if "vocalizer_count" in ev and "onscreen_vocalizers" in ev:
+            if ev["vocalizer_count"] != ev["onscreen_vocalizers"]:
+                errors.append(
+                    f"AUD-5 sfx_event #{idx} vocalizer_count={ev['vocalizer_count']} != onscreen_vocalizers={ev['onscreen_vocalizers']}"
+                )
+        if str(ev.get("listen_verdict", "PASS")).upper() != "PASS":
+            errors.append(f"AUD-4 sfx_event #{idx} failed listen_verdict")
+
+    # Unintended silence detection on stitched mix WAV
+    if mix_wav is not None and mix_wav.exists():
+        sr, samples = _read_wav_mono(mix_wav)
+        sil_thr = float(plan.get("silence_threshold_db", -45.0))
+        sil_min = float(plan.get("min_silence_s", 0.25))
+        planned = plan.get("planned_silences") or []
+        for gap in detect_silences(samples, sr, threshold_db=sil_thr, min_duration_s=sil_min):
+            if not _overlaps_planned(gap, planned):
+                errors.append(f"AUD-6 unintended silence detected in mix at {gap[0]}s..{gap[1]}s (not in planned_silences)")
+
+    # Cue-vs-music RMS margin check when stems provided
+    if cues_wav is not None and music_wav is not None and cues_wav.exists() and music_wav.exists():
+        sr_c, s_c = _read_wav_mono(cues_wav)
+        sr_m, s_m = _read_wav_mono(music_wav)
+        for idx, cue in enumerate(plan.get("cues") or [], start=1):
+            t0 = float(cue.get("start", 0))
+            t1 = float(cue.get("end", t0 + 0.5))
+            min_margin = float(cue.get("min_margin_db", 3.0))
+            c_db = _rms_db(s_c[int(t0 * sr_c) : int(t1 * sr_c)])
+            m_db = _rms_db(s_m[int(t0 * sr_m) : int(t1 * sr_m)])
+            margin = c_db - m_db
+            if margin < min_margin:
+                errors.append(
+                    f"AUD-7 cue #{idx} ({t0}s..{t1}s) buried: cue={c_db:.1f}dB vs music={m_db:.1f}dB (margin {margin:.1f}dB < {min_margin:.1f}dB)"
+                )
+            if str(cue.get("listen_verdict", "")).upper() != "PASS":
+                errors.append(f"AUD-4 cue #{idx} missing listen_verdict='PASS'")
+
+    return errors
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description="Validate video audio plan, stitch joins, silences, and cue margins.")
+    ap.add_argument("--plan", required=True, help="Path to audio_plan.json")
+    ap.add_argument("--mix", default=None, help="Optional stitched 16-bit PCM WAV mix for silence detection")
+    ap.add_argument("--cues", default=None, help="Optional cues stem WAV for cue-vs-music margin check")
+    ap.add_argument("--music", default=None, help="Optional music stem WAV for cue-vs-music margin check")
+    args = ap.parse_args()
+
+    plan = json.loads(Path(args.plan).read_text(encoding="utf-8"))
+    errors = validate_audio_plan(
+        plan,
+        mix_wav=Path(args.mix) if args.mix else None,
+        cues_wav=Path(args.cues) if args.cues else None,
+        music_wav=Path(args.music) if args.music else None,
+    )
+    if errors:
+        print(f"audit_audio_stitch ({args.plan}): {len(errors)} error(s)")
+        for e in errors:
+            print(f"  ERROR: {e}")
+        return 1
+    print(f"audit_audio_stitch ({args.plan}): 0 errors")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

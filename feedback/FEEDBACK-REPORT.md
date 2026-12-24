@@ -509,3 +509,5 @@ Collect only, 2026-12-24. Transformers lane checks678 headline resolved and land
 
 - Class-imbalance code notes dropdown package collect only lesson, three notes lists outside code-drop wrap with items unchanged and fingerprint refresh in the same package, ear phone marker movement UNTESTED.
 - Adamw code notes dropdown package collect only lesson, three code lines over 44 split inside parentheses with a trailing comment moved above its statement and bands renumbered in the same edit, two notes lists wrapped in code-drop with items unchanged, ear phone marker movement UNTESTED.
+
+- Optimizers code notes dropdown package collect only lesson, three notes lists outside code-drop wrap with items unchanged, zero code lines over 44, fingerprint refresh and token sequence re-read from origin head after adamw consumed the prior token step, ear phone marker movement UNTESTED.

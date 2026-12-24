@@ -421,7 +421,7 @@
      busts the cache; the registry is baked into the script. */
   try {
     var wts = document.createElement('script');
-    wts.src = href('walkthrough-player.js?v=20261223m');
+    wts.src = href('walkthrough-player.js?v=20261223n');
     wts.async = true;
     (document.head || document.documentElement).appendChild(wts);
   } catch (e) { /* nav keeps working */ }
@@ -749,6 +749,7 @@
     'html[data-theme="dark"] .dc-quote .dc-qhead{color:#FFFFFF!important}' +
     'html[data-theme="dark"] .dc-quote .dc-loop{background:rgba(251,191,36,.28)!important;color:#FFE9B0!important}' +
     'html[data-theme="dark"] pre,html[data-theme="dark"] pre code{background:#0E131B!important;color:#E6ECF4!important;border-color:#2B3648!important;border-radius:12px!important}' +
+    'pre.cs{overflow-x:auto!important;-webkit-overflow-scrolling:touch;line-height:1.65!important}' +
     'html[data-theme="dark"] table,html[data-theme="dark"] .datatable{border-color:#334054!important}' +
     'html[data-theme="dark"] th,html[data-theme="dark"] .datatable th{background:#1B2230!important;color:#FFFFFF!important;border-color:#334054!important}' +
     'html[data-theme="dark"] td,html[data-theme="dark"] .datatable td{background:#11161F!important;color:#E6ECF4!important;border-color:#2B3648!important}' +

@@ -14,25 +14,30 @@
     Its self-attention mask is one of the <a href="#three-masks">three masks, one for each objective</a>.
   </p>
 <p class="code-lead">One <var class="term">Q-Former</var> block in PyTorch, one of the <var class="term">cross-attention</var> blocks, since <var class="term">cross-attention</var> runs every other block, LayerNorms, the rescaling layers that keep numbers in range, left out; queries and text go in and come out the same shape.</p>
-<pre class="cs" data-cs="1-7,9-13,15-17,18-19,20-21"><code class="language-python">import torch
+<pre class="cs" data-cs="1-9,11-17,19-22,23-24,25-26"><code class="language-python">import torch
 import torch.nn as nn
 
-N_Q, D, D_IMG, D_FF, H = 32, 768, 1024, 3072, 12
+N_Q, D, D_IMG, D_FF, H = (32, 768,
+                          1024, 3072, 12)
 MHA = nn.MultiheadAttention
 self_attn = MHA(D, H, batch_first=True)
-cross = MHA(D, H, kdim=D_IMG, vdim=D_IMG, batch_first=True)
+cross = MHA(D, H, kdim=D_IMG,
+            vdim=D_IMG, batch_first=True)
 
 def ffn():
-    up, down = nn.Linear(D, D_FF), nn.Linear(D_FF, D)
-    return nn.Sequential(up, nn.GELU(), down)
+    up, down = (nn.Linear(D, D_FF),
+                nn.Linear(D_FF, D))
+    return nn.Sequential(up, nn.GELU(),
+                         down)
 
-ffn_q, ffn_t = ffn(), ffn()  # image and text transformers
+ffn_q, ffn_t = ffn(), ffn()
 
-def block(x, img, allowed):  # x: batch, queries plus text, width
+def block(x, img, allowed):
     mask = ~allowed  # True = blocked
-    x = x + self_attn(x, x, x, attn_mask=mask)[0]
+    x = x + self_attn(x, x, x,
+                      attn_mask=mask)[0]
     q, t = x[:, :N_Q], x[:, N_Q:]
-    q = q + cross(q, img, img)[0]  # only queries read img
+    q = q + cross(q, img, img)[0]
     q, t = q + ffn_q(q), t + ffn_t(t)
     return torch.cat([q, t], dim=1)</code></pre><div class="code-drop"><button aria-expanded="false" class="code-drop-head" type="button">Code notes</button><div class="code-drop-body"><p>The allowed mask, built in the mask section below, says which rows may see which columns, and 1024 is the ViT-L image feature width in this pairing.</p><ol class="cs-notes" style="list-style:none">
 <li><span class="cs-n">1</span>The <code>torch</code> and <code>torch.nn</code> imports, then self-attention, and <var class="term">cross-attention</var> with 1024-wide keys and values, <code>kdim</code> and <code>vdim</code> naming those widths, <code>batch_first</code> putting the batch first, and <code>H</code> 12 attention heads splitting the width twelve ways; <code>D_FF</code> 3072 is the feed-forward inner width, the two attention boxes of <a class="xref" href="#fig-in-one-q">the figure</a>.</li>

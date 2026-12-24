@@ -48,3 +48,9 @@ Collect only. No skill edits in this append.
 SAM walkthrough audio was replaced on R2 with the figure and transcription redo version, 1183.954 seconds, sidecar and registry updated to version 419044f1, loader 20261224h, wt-static-v42 parity, marker post 62 segments 192 anchors 0 failures, verify_site_all 9 of 9. Marker pre still fails TOOL-1 because samWalk and optSamTool do not expose wtStep, a preexisting page tool gap, not caused by this placement.
 Lesson for skills: when R2 audio is overwritten before the registry push, reverting placement leaves site audio and sidecar timings out of sync, so upload and registry placement must land together or the old audio must be restored. A preexisting TOOL-1 gap should be named and tracked, and should not strand a synced sidecar when marker post passes.
 Collect only. No skill edits in this append.
+
+
+## Conformer marker stale paragraphs manifest, 2026-12-24, collect only
+Conformer walkthrough paragraphs manifest was compiled against older page prose, 124 dry field updates, 0 added, and 0 shift collisions. Allow-shift was not passed, since a clean page needs the guard. Fix was rebuild_paragraphs.py conformer --apply, sidecar paragraphs only, segments byte identical, token 20261224i, loader 20261224i, wt-sw-47, wt-static-v43 parity.
+Lesson for skills: field updates are not rows and a large update count is not a severity rank. Fingerprint absence checks must strip tags without inserting spaces and exclude kinds whose fingerprints strip mathematics or concatenate control text, or clean prose reads as rewritten. Remaining stale order is transformers, transformer-block, attention-sinks, grouped-query-attention.
+Collect only. No skill edits in this append.

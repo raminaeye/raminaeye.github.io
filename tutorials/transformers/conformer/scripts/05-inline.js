@@ -46,12 +46,26 @@
       }
       var specC = document.getElementById('locSpec'), attnC = document.getElementById('locAttn');
       var noteEl = document.getElementById('locConvNote');
-      var cssVars = getComputedStyle(document.documentElement);
-      var INK = cssVars.getPropertyValue('--fig-ink').trim() || '#2c3e50';
-      var PANEL = cssVars.getPropertyValue('--fig-panel').trim() || '#ffffff';
+      var INK, PANEL, HEAT_LO, HEAT_HI;
+      function hexRgb(hex, fallback) {
+        var m = /^#([0-9a-f]{6})$/i.exec(hex || '');
+        if (!m) return fallback;
+        var n = parseInt(m[1], 16);
+        return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+      }
+      function refreshTokens() {
+        var cssVars = getComputedStyle(document.documentElement);
+        INK = cssVars.getPropertyValue('--fig-ink').trim() || '#2c3e50';
+        PANEL = cssVars.getPropertyValue('--fig-panel').trim() || '#ffffff';
+        HEAT_LO = hexRgb(cssVars.getPropertyValue('--fig-grid').trim(), [238, 242, 248]);
+        HEAT_HI = hexRgb(cssVars.getPropertyValue('--fig-blue').trim(), [41, 128, 185]);
+      }
+      refreshTokens();
       function lerp(a, b, t) { return Math.round(a + (b - a) * t); }
       function heatColor(v) {
-        var r = lerp(238, 41, v), g = lerp(242, 128, v), b = lerp(248, 185, v);
+        var r = lerp(HEAT_LO[0], HEAT_HI[0], v);
+        var g = lerp(HEAT_LO[1], HEAT_HI[1], v);
+        var b = lerp(HEAT_LO[2], HEAT_HI[2], v);
         return 'rgb(' + r + ',' + g + ',' + b + ')';
       }
       function drawSpec() {
@@ -219,6 +233,11 @@
           render();
           locSchedule();
         }, 2200);
+      }
+      /* Redraw with fresh token values when the page theme flips. */
+      if (window.MutationObserver) {
+        new MutationObserver(function () { refreshTokens(); render(); })
+          .observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
       }
       render();
     })();

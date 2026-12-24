@@ -32,10 +32,14 @@
       var playBtn = document.getElementById('attnPlay');
       var canvas = document.getElementById('attnCanvas');
       var readEl = document.getElementById('attnRead'), noteEl = document.getElementById('attnShiftNote');
-      var cssVars = getComputedStyle(document.documentElement);
-      var INK = cssVars.getPropertyValue('--fig-ink').trim() || '#2c3e50';
-      var MUTED = cssVars.getPropertyValue('--fig-muted').trim() || '#777';
-      var PANEL = cssVars.getPropertyValue('--fig-panel').trim() || '#ffffff';
+      var INK, MUTED, PANEL;
+      function refreshTokens() {
+        var cssVars = getComputedStyle(document.documentElement);
+        INK = cssVars.getPropertyValue('--fig-ink').trim() || '#2c3e50';
+        MUTED = cssVars.getPropertyValue('--fig-muted').trim() || '#777';
+        PANEL = cssVars.getPropertyValue('--fig-panel').trim() || '#ffffff';
+      }
+      refreshTokens();
       function showHowto() {
         var demo = document.getElementById('attnDemo');
         if (demo && demo.scrollIntoView) { try { playScrollEnsure(demo); } catch (e) {} }
@@ -334,6 +338,11 @@
         render();
         reserveAttnShiftNote();
       };
+      /* Redraw with fresh token values when the page theme flips. */
+      if (window.MutationObserver) {
+        new MutationObserver(function () { refreshTokens(); render(); })
+          .observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+      }
       render();
       reserveAttnShiftNote();
     })();

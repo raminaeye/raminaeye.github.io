@@ -421,7 +421,7 @@
      busts the cache; the registry is baked into the script. */
   try {
     var wts = document.createElement('script');
-    wts.src = href('walkthrough-player.js?v=20261223n');
+    wts.src = href('walkthrough-player.js?v=20261223o');
     wts.async = true;
     (document.head || document.documentElement).appendChild(wts);
   } catch (e) { /* nav keeps working */ }
@@ -440,6 +440,13 @@
         '.fig-drop.fig-open .fig-drop-body,.fig-drop.fig-open .adc-drop-body,.fig-drop.fig-open .lti-drop-body,' +
         '.adc-drop.fig-open .adc-drop-body,.lti-drop.fig-open .lti-drop-body{display:block}' +
         '.code-drop-body{display:none}.code-drop.code-open .code-drop-body{display:block}' +
+        '.ref-drop{margin:.55rem 0 1.25rem;border:1px solid #e2e8f0;border-radius:12px;padding:.4rem .65rem;background:#f8fafc}' +
+        '.ref-drop-head{display:flex;align-items:center;gap:.4rem;width:100%;background:none;border:0;padding:10px 16px;min-height:40px;cursor:pointer;font:inherit;font-size:.92rem;font-weight:600;color:#334155;text-align:left;border-radius:10px}' +
+        '.ref-drop-head::before{content:"\\25b8"}' +
+        '.ref-drop.ref-open .ref-drop-head::before{content:"\\25be"}' +
+        '.ref-drop-body{display:none;margin-top:.45rem;padding:.25rem .45rem .35rem}' +
+        '.ref-drop.ref-open .ref-drop-body{display:block}' +
+        '.ref-drop-body ol,.ref-drop-body ul{margin:.25rem 0 .25rem 1.2rem}' +
         'body .crumb a:hover,body .panel-social a,body .panel-social a:hover{color:#0056b3;border-color:#0056b3}' +
         'body .tab-strip .secnum{opacity:1}' +
         'var,.mvar{font-family:Georgia,"Times New Roman",serif;font-style:italic;font-weight:400;font-size:1em;color:#1d4e89;background:#edf3fa;padding:0 .18em;border-radius:3px}' +
@@ -469,6 +476,11 @@
         var codeDrop = codeHead.closest('.code-drop');
         if (codeDrop) return { head: codeHead, drop: codeDrop, cls: 'code-open' };
       }
+      var refHead = target.closest('.ref-drop-head');
+      if (refHead) {
+        var refDrop = refHead.closest('.ref-drop');
+        if (refDrop) return { head: refHead, drop: refDrop, cls: 'ref-open' };
+      }
       return null;
     }
     document.addEventListener('click', function (e) {
@@ -494,6 +506,90 @@
         st.drop.setAttribute('data-wt-reader', nextOpen ? 'open' : 'closed');
       }, 0);
     }, false);
+
+    /* REF-DROP-1: Collapse References sections into a .ref-drop dropdown on ALL pages,
+       and auto-open if a reader clicks an in-text citation (#ref-...) or #references link. */
+    function openRefDrop(drop) {
+      if (!drop) return;
+      drop.classList.add('ref-open');
+      var h = drop.querySelector('.ref-drop-head');
+      if (h) h.setAttribute('aria-expanded', 'true');
+      drop.setAttribute('data-wt-reader', 'open');
+    }
+    function openRefForHash(hash) {
+      if (!hash || hash.length < 2) return;
+      var id = hash.slice(1);
+      try { id = decodeURIComponent(id); } catch (e) {}
+      var target = document.getElementById(id);
+      if (target) {
+        var parentDrop = target.closest ? target.closest('.ref-drop') : null;
+        if (parentDrop) { openRefDrop(parentDrop); return; }
+        if (/^references$/i.test(id)) {
+          var next = target.nextElementSibling;
+          if (next && next.classList && next.classList.contains('ref-drop')) openRefDrop(next);
+          else {
+            var inner = target.querySelector ? target.querySelector('.ref-drop') : null;
+            if (inner) openRefDrop(inner);
+          }
+        }
+      }
+    }
+    function enhanceRefDrops() {
+      var headings = document.querySelectorAll('h2, h3');
+      for (var i = 0; i < headings.length; i++) {
+        var h = headings[i];
+        if (h.closest && h.closest('.ref-drop')) continue;
+        var clean = (h.textContent || '').replace(/^\s*\d+(?:\.\d+)*\s*/, '').trim();
+        var isRefHeading = /^references$/i.test(h.id || '') || /^(references|further reading)$/i.test(clean);
+        if (!isRefHeading) continue;
+        var parent = h.parentNode;
+        if (!parent) continue;
+        var sib = h.nextElementSibling;
+        if (sib && sib.classList && sib.classList.contains('ref-drop')) continue;
+        var nodes = [];
+        while (sib) {
+          var tag = (sib.tagName || '').toUpperCase();
+          if (tag === 'H1' || tag === 'H2' || tag === 'H3' || tag === 'HR' || tag === 'NAV' || tag === 'FOOTER' || tag === 'SCRIPT' || tag === 'STYLE') break;
+          if (sib.classList && (sib.classList.contains('ref-drop') || sib.classList.contains('tut-seq'))) break;
+          nodes.push(sib);
+          sib = sib.nextElementSibling;
+        }
+        if (!nodes.length) continue;
+        var hasList = false;
+        var liCount = 0;
+        for (var n = 0; n < nodes.length; n++) {
+          var nt = (nodes[n].tagName || '').toUpperCase();
+          if (nt === 'OL' || nt === 'UL' || (nodes[n].querySelector && nodes[n].querySelector('ol, ul'))) hasList = true;
+          if (nodes[n].querySelectorAll) liCount += nodes[n].querySelectorAll('li').length;
+        }
+        if (!hasList && liCount === 0) continue;
+        var drop = document.createElement('div');
+        drop.className = 'ref-drop wt-ui';
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'ref-drop-head';
+        btn.setAttribute('aria-expanded', 'false');
+        btn.setAttribute('aria-label', 'Toggle references');
+        btn.textContent = liCount > 0 ? ('Show ' + liCount + (liCount === 1 ? ' reference' : ' references')) : 'Show references';
+        var body = document.createElement('div');
+        body.className = 'ref-drop-body';
+        parent.insertBefore(drop, nodes[0]);
+        for (var k = 0; k < nodes.length; k++) body.appendChild(nodes[k]);
+        drop.appendChild(btn);
+        drop.appendChild(body);
+      }
+      if (window.location && window.location.hash) openRefForHash(window.location.hash);
+    }
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', enhanceRefDrops);
+    } else {
+      enhanceRefDrops();
+    }
+    window.addEventListener('hashchange', function () { openRefForHash(window.location.hash); });
+    document.addEventListener('click', function (ev) {
+      var a = ev.target && ev.target.closest ? ev.target.closest('a[href^="#"]') : null;
+      if (a) openRefForHash(a.getAttribute('href'));
+    });
   })();
 
   function pageName(pathname) {
@@ -701,7 +797,7 @@
     'nav.tut-seq{gap:12px!important;flex-wrap:wrap!important;align-items:center!important;margin:12px 0 18px!important}' +
     'nav.tut-seq a{display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;box-sizing:border-box!important;height:auto!important;min-height:44px!important;line-height:1.4!important;padding:11px 22px!important;overflow:visible!important;text-overflow:clip!important;white-space:normal!important;border-radius:999px!important;text-decoration:none!important}' +
     '.tbtn,.seg button,.demo-btn,.demo-buttons button,.attn-toggle button,.tab-strip a.tab-chip,.tab-strip a.tab-link,.prereq-chip,.crumb a{display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;box-sizing:border-box!important;height:auto!important;min-height:40px!important;line-height:1.4!important;padding:10px 18px!important;border-radius:999px!important}' +
-    '.eq-drop-head,.fig-drop-head,.code-drop-head{box-sizing:border-box!important;padding:10px 16px!important;min-height:40px!important;line-height:1.4!important;border-radius:12px!important}' +
+    '.eq-drop-head,.fig-drop-head,.code-drop-head,.ref-drop-head{box-sizing:border-box!important;padding:10px 16px!important;min-height:40px!important;line-height:1.4!important;border-radius:12px!important}' +
     /* Comprehensive Dark-Default Editorial Theme across ALL 194 tutorials */
     'html[data-theme="dark"] body{background:#08090C!important;color:#E6ECF4!important}' +
     'html[data-theme="dark"] h1,html[data-theme="dark"] h2,html[data-theme="dark"] h3,html[data-theme="dark"] h4,html[data-theme="dark"] strong,html[data-theme="dark"] b{color:#FFFFFF!important}' +
@@ -731,11 +827,11 @@
     'html[data-theme="dark"] .tut-seq a,html[data-theme="dark"] .crumb a,html[data-theme="dark"] .prereq-chip,html[data-theme="dark"] .tab-strip a.tab-chip,html[data-theme="dark"] .tab-strip a.tab-link{background:#141922!important;border:1px solid #334054!important;color:#E6ECF4!important}' +
     'html[data-theme="dark"] .tab-strip a.tab-chip.active,html[data-theme="dark"] .tab-strip a.tab-link.active{background:#455CE9!important;border-color:#7D91FF!important;color:#FFFFFF!important}' +
     'html[data-theme="dark"] .tut-seq a:hover,html[data-theme="dark"] .crumb a:hover,html[data-theme="dark"] .prereq-chip:hover{border-color:#A9B8FF!important;color:#FFFFFF!important;background:#1E2633!important}' +
-    'html[data-theme="dark"] .eq-card,html[data-theme="dark"] .eq-part,html[data-theme="dark"] .demo,html[data-theme="dark"] .diagram,html[data-theme="dark"] .stat-card,html[data-theme="dark"] .howto,html[data-theme="dark"] .callout,html[data-theme="dark"] .note-box,html[data-theme="dark"] .fig-drop,html[data-theme="dark"] .code-drop,html[data-theme="dark"] .cap-card,html[data-theme="dark"] .capcard,html[data-theme="dark"] .info-box,html[data-theme="dark"] .warn-box,html[data-theme="dark"] .tip-box,html[data-theme="dark"] blockquote{background:#141922!important;border-color:#334054!important;color:#E6ECF4!important;border-radius:16px!important}' +
+    'html[data-theme="dark"] .eq-card,html[data-theme="dark"] .eq-part,html[data-theme="dark"] .demo,html[data-theme="dark"] .diagram,html[data-theme="dark"] .stat-card,html[data-theme="dark"] .howto,html[data-theme="dark"] .callout,html[data-theme="dark"] .note-box,html[data-theme="dark"] .fig-drop,html[data-theme="dark"] .code-drop,html[data-theme="dark"] .ref-drop,html[data-theme="dark"] .cap-card,html[data-theme="dark"] .capcard,html[data-theme="dark"] .info-box,html[data-theme="dark"] .warn-box,html[data-theme="dark"] .tip-box,html[data-theme="dark"] blockquote{background:#141922!important;border-color:#334054!important;color:#E6ECF4!important;border-radius:16px!important}' +
     'html[data-theme="dark"] .warning{background:#241D11!important;border-color:#5A4520!important;border-left:4px solid #F0C979!important;color:#F5E6C8!important;border-radius:14px!important}' +
     'html[data-theme="dark"] .worked-example{background:#111F19!important;border-color:#264638!important;border-left:4px solid #7FE3D0!important;color:#E6ECF4!important;border-radius:14px!important}' +
-    'html[data-theme="dark"] .eq-drop,html[data-theme="dark"] .eq-drop-body,html[data-theme="dark"] .fig-drop-body,html[data-theme="dark"] .code-drop-body{background:#141922!important;border-color:#2B3648!important;color:#E6ECF4!important}' +
-    'html[data-theme="dark"] .eq-drop-head,html[data-theme="dark"] .fig-drop-head,html[data-theme="dark"] .code-drop-head,html[data-theme="dark"] .demo-btn,html[data-theme="dark"] .demo-buttons button,html[data-theme="dark"] .attn-toggle button,html[data-theme="dark"] .sw-dot,html[data-theme="dark"] .tbtn,html[data-theme="dark"] .seg button{background:#1E2633!important;border:1px solid #3A4960!important;color:#E6ECF4!important}' +
+    'html[data-theme="dark"] .eq-drop,html[data-theme="dark"] .eq-drop-body,html[data-theme="dark"] .fig-drop-body,html[data-theme="dark"] .code-drop-body,html[data-theme="dark"] .ref-drop-body{background:#141922!important;border-color:#2B3648!important;color:#E6ECF4!important}' +
+    'html[data-theme="dark"] .eq-drop-head,html[data-theme="dark"] .fig-drop-head,html[data-theme="dark"] .code-drop-head,html[data-theme="dark"] .ref-drop-head,html[data-theme="dark"] .demo-btn,html[data-theme="dark"] .demo-buttons button,html[data-theme="dark"] .attn-toggle button,html[data-theme="dark"] .sw-dot,html[data-theme="dark"] .tbtn,html[data-theme="dark"] .seg button{background:#1E2633!important;border:1px solid #3A4960!important;color:#E6ECF4!important}' +
     'html[data-theme="dark"] .tbtn:disabled{background:#121721!important;color:#6E7E94!important;border-color:#263041!important}' +
     'html[data-theme="dark"] .demo-btn-play,html[data-theme="dark"] .demo-btn.active,html[data-theme="dark"] .attn-toggle button.active,html[data-theme="dark"] .sw-dot[aria-current="true"],html[data-theme="dark"] .seg button[aria-pressed="true"],html[data-theme="dark"] .seg button.active{background:#455CE9!important;border-color:#7D91FF!important;color:#FFFFFF!important}' +
     'html[data-theme="dark"] .eq-card.eq-stepped .eq-line.eq-active{background:#1B2435!important;border-left-color:#A9B8FF!important}' +

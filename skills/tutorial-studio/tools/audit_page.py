@@ -224,7 +224,7 @@ def audit_page(repo: str, html_name: str, strict_density: bool = False):
             warnings.append(f"PREREQ-1 {html_name}: <details class=\"prereq\"> is closed at rest; add open attribute.")
 
     # DROP-1 / DROP-2: Never ship an empty dropdown body, and flag oversized bodies (> 200 words)
-    for dcls, bsel in (("eq-drop", ".eq-drop-body"), ("fig-drop", ".fig-drop-body, .adc-drop-body, .lti-drop-body"), ("code-drop", ".code-drop-body")):
+    for dcls, bsel in (("eq-drop", ".eq-drop-body"), ("fig-drop", ".fig-drop-body, .adc-drop-body, .lti-drop-body"), ("code-drop", ".code-drop-body"), ("ref-drop", ".ref-drop-body")):
         for d in body.find_all(class_=dcls):
             b = d.select_one(bsel)
             btxt = b.get_text(" ", strip=True) if b else ""

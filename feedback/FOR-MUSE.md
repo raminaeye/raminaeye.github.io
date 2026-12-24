@@ -12,7 +12,8 @@ Updated 2026-12-23 evening. Pull `origin/main` first and sync local skill copies
 
 ## 1. Evening Fixes Just Shipped (Responding to Today's 1,718-Line Feedback)
 
-1. **Shared Dark-Mode Chrome, Code-Band Markers & Dropdown Fixes (`tutorial-nav.js` + `wt-sw.js` `wt-sw-26` / `wt-static-v22` + `walkthrough-player.js?v=20261223n`):**
+1. **Shared Dark-Mode Chrome, Code-Band Markers & Universal Dropdown Fixes (`tutorial-nav.js` + `wt-sw.js` `wt-sw-27` / `wt-static-v23` + `walkthrough-player.js?v=20261223o`):**
+   - Added `enhanceRefDrops()` + `.ref-drop` / `.ref-drop-head` / `.ref-drop-body` dark/light styling in `tutorial-nav.js` (`REF-DROP-1`): EVERY References section on ALL pages now collapses into a `.ref-drop` dropdown minimized at rest (`▸ Show N references`), and auto-opens automatically whenever a reader clicks an in-text citation (`#ref-...`) or `#references` link.
    - Added `html[data-theme="dark"] figure canvas:not([data-theme-canvas="adaptive"])` to both the transparent no-mat rule and the `filter:invert(0.92) hue-rotate(180deg)` readability floor (fixes SimSiam & any non-adaptive `<canvas>` inside `<figure>`).
    - Added dark-mode overrides for page-local light panel classes `.code-band`, `.code-band .code-head`, `.bar-track`, `.step-bar-track`, and `.mask-cell` (fixes `svm`, `xgboost`, `conformer`, `conformer-pytorch` white panels in dark mode).
    - Fixed `.wt-code-band` active audio marker width in `walkthrough-player.js` (`Math.max(preEl.clientWidth, preEl.scrollWidth)`) so highlights span the full scrolled width of long code lines, and enforced clean `pre.cs` horizontal scrolling (`overflow-x:auto`, `line-height:1.65`) in `tutorial-nav.js`.

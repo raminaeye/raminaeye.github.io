@@ -151,3 +151,5 @@ Collect only, 2026-12-24. Crossentropy loss walkthrough replacement placed after
 Collect only, 2026-12-24. KL divergence walkthrough replacement placed after figure and transcript update, marker post 0 failures, verify 9 of 9. Preexisting TOOL-1 klAsym wtStep debt remains collect only, no skill edit.
 
 Collect only, 2026-12-24. Gradient descent walkthrough replacement placed after figure and transcript update, marker post 0 failures, verify 9 of 9. Preexisting TOOL-1 gdDemo and landDemo wtStep debt remains collect only, no skill edit.
+
+Collect only, 2026-12-24. Backpropagation walkthrough replacement placed after figure and transcript update, marker post 0 failures, verify 9 of 9. Preexisting TOOL-1 bpDemo and bpLong wtStep debt remains collect only, no skill edit.

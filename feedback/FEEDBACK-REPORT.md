@@ -531,3 +531,5 @@ Collect only, 2026-12-24. Transformers lane checks678 headline resolved and land
 - Squeeze-excitation package collect only lesson, notes list already inside code-drop on fresh origin so the sheeted wrap was stale, one disconnected arrow moved to hit its target bar so DIAG-12 passes and stale base css refreshed by autofix, ear phone marker movement UNTESTED.
 
 - Transformer-cost and attention-masks anchor ids collect only lesson, draft walkthrough scripts pointed at dek, failTable, wrong-tool, intro, and maskWalkEq ids missing from source sections, ids added at the remap targets so synthesis can proceed, ear phone marker movement UNTESTED.
+
+- Efficientnet code notes dropdown package collect only lesson, one notes list wrapped in code-drop with items unchanged, zero code lines over 44, stale base css refreshed by autofix, preexisting EQ-7 DIAG-9 CODE-4 SIDECAR-KIND-1 warnings named, ear phone marker movement UNTESTED.

@@ -1,6 +1,6 @@
 <h2 id="in-practice"><span class="secnum">2</span> Every batch runs frames to a CTC loss and updates the weights</h2>
 <p>Training teaches the encoder to transcribe: every batch runs <a href="audio-features.html">filterbank frames</a> through the front end and the encoder, scores the text with <var class="term">CTC</var>, and updates every weight. torchaudio ships the block stack ready-made as <code>torchaudio.models.Conformer</code>. It takes frames that are already subsampled and projected to the model width, plus each utterance's valid length, and returns the encoded frames and their lengths; padded frames past a length are masked out of attention. That masking covers attention only, so the convolution and BatchNorm inside each block can still mix padded frames into real ones near an utterance end.</p>
-<pre class="cs" data-cs="3-7,8-12"><code class="language-python">import torch, torchaudio
+<pre class="cs" data-cs="3-7,8-13"><code class="language-python">import torch, torchaudio
 BATCH, MIN_FRAMES, MAX_FRAMES = 2, 50, 100
 enc = torchaudio.models.Conformer(
     input_dim=256, num_heads=4,
@@ -8,7 +8,8 @@ enc = torchaudio.models.Conformer(
     depthwise_conv_kernel_size=KERNEL,
     dropout=0.1)
 # utterances, up to the longest frame count
-n = torch.randint(MIN_FRAMES, MAX_FRAMES + 1, (BATCH,))
+n = torch.randint(
+    MIN_FRAMES, MAX_FRAMES + 1, (BATCH,))
 T = int(n.max())
 x = torch.randn(BATCH, T, 256)
 out, n_out = enc(x, n)</code></pre>
@@ -20,14 +21,17 @@ out, n_out = enc(x, n)</code></pre>
 <figure class="figure mtd-fig" id="fig-train-step"><!-- @include figures/02-fig-2.svg --><figcaption class="caption"><span class="fignum">Figure 2.</span> One training step; the band numbers match the train_step listing.</figcaption><div class="fig-drop" id="fig-train-step-drop"><button type="button" class="fig-drop-head" aria-expanded="false">Notes</button><div class="fig-drop-body"><p><a class="xref" href="#fig-train-step">Figure 2</a> shows one training step as four bands: the batch moves down the picture and the loop returns for the next batch. Band 1 subsamples the filterbank batch, band 2 runs the encoder and the head, band 3 scores the text with the CTC loss, and band 4 runs backward, the optimizer step, and the schedule step. Take one batch of utterances: it drops through all four bands and returns as the next batch, with the weights updated once along the way.</p></div></div>
 </figure>
 
-<pre class="cs" data-cs="6-8,10-16,17-18,19-22"><code class="language-python">import torch.nn as nn
+<pre class="cs" data-cs="8-11,13-19,20-21,22-25"><code class="language-python">import torch.nn as nn
 N_BANDS = 80
-# front is built here; enc is above, head and ctc are from Section 1,
-# and opt and sched are set up in the next listing
+# front is built here; enc is above,
+# head and ctc are from Section 1,
+# and opt and sched are set up
+# in the next listing
 
 # bands to model width, fewer frames
 front = nn.Conv1d(
-    N_BANDS, MODEL_WIDTH, KERNEL, stride=STRIDE)
+    N_BANDS, MODEL_WIDTH,
+    KERNEL, stride=STRIDE)
 
 def train_step(fb, n, tgt, tn):
     # Conv1d wants (B, N_BANDS, T)

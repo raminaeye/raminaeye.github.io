@@ -18,14 +18,14 @@ var RS = (function () {
     var tw = g.measureText(s).width, al = o.a || 'left', L = al === 'center' ? x - tw / 2 : al === 'right' ? x - tw : x;
     var T = g.getTransform ? g.getTransform() : null;
     if (T && !o.free && T.b === 0 && T.c === 0) { var pd = 3 * T.a, dl = T.a * L + T.e, dr = T.a * (L + tw) + T.e, CW = g.canvas.width; if (dl < pd) x += (pd - dl) / T.a; else if (dr > CW - pd) x -= (dr - CW + pd) / T.a; }
-    g.fillStyle = o.c || '#2c3e50'; g.textAlign = al; g.textBaseline = o.bl || 'middle';
-    if (o.halo) { g.lineWidth = 4; g.strokeStyle = '#fff'; g.strokeText(s, x, y); }
+    g.fillStyle = o.c || css('--fig-ink'); g.textAlign = al; g.textBaseline = o.bl || 'middle';
+    if (o.halo) { g.lineWidth = 4; g.strokeStyle = css('--fig-panel'); g.strokeText(s, x, y); }
     g.fillText(s, x, y); g.restore();
   }
   function box(g, x, y, w, h, o) {
     o = o || {}; g.save(); g.beginPath();
     if (g.roundRect) g.roundRect(x, y, w, h, o.r == null ? 8 : o.r); else g.rect(x, y, w, h);
-    g.fillStyle = o.f || '#fbfcfd'; g.fill();
+    g.fillStyle = o.f || css('--fig-panel'); g.fill();
     if (o.s !== false) { g.lineWidth = o.lw || 1.6; g.strokeStyle = o.s || '#bdc3c7'; if (o.dash) g.setLineDash(o.dash); g.stroke(); }
     g.restore();
   }
@@ -63,7 +63,7 @@ var RS = (function () {
     show(1);
     return { show: show, step: function () { return s; } };
   }
-  /* A tiny seeded random source so every reader sees the same illustrative data. */
+  /* A tiny seeded random source so every reader sees the same seeded data. */
   function rng(seed) { var t = seed >>> 0; return function () { t += 0x6D2B79F5; var r = Math.imul(t ^ t >>> 15, 1 | t); r ^= r + Math.imul(r ^ r >>> 7, 61 | r); return ((r ^ r >>> 14) >>> 0) / 4294967296; }; }
   function gauss(R) { var u = R() || 1e-9, v = R(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(6.2831853 * v); }
   /* Self-healing animation loop: kick() restarts a dead chain. */
@@ -94,8 +94,8 @@ var RS = (function () {
     g.strokeStyle = (l1 || both) ? '#1f618d' : '#d5d8dc'; g.beginPath(); g.moveTo(X(-1.2), 40); g.lineTo(X(0), 140); g.lineTo(X(1.2), 40); g.stroke();
     g.strokeStyle = (!l1 || both) ? '#ca6f1e' : '#f5cba7'; g.beginPath();
     for (var i = 0; i <= 60; i++) { var w = -1.2 + i * 2.4 / 60, y = 140 - 100 * w * w / 1.44; if (i) g.lineTo(X(w), y); else g.moveTo(X(w), y); } g.stroke(); g.restore();
-    RS.txt(g, 'L1 cost', X(-1.18), 32, { s: 15, b: 1, c: '#1f618d' });
-    RS.txt(g, 'L2 cost', X(1.18), 32, { s: 15, b: 1, c: '#ca6f1e', a: 'right' });
+    RS.txt(g, 'L1 cost', X(-1.18), 32, { s: 15, c: '#1f618d' });
+    RS.txt(g, 'L2 cost', X(1.18), 32, { s: 15, c: '#ca6f1e', a: 'right' });
     /* number line */
     g.strokeStyle = '#7f8c8d'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(40, ly); g.lineTo(560, ly); g.stroke();
     g.beginPath(); g.moveTo(X(0), ly - 8); g.lineTo(X(0), ly + 8); g.stroke();
@@ -104,26 +104,26 @@ var RS = (function () {
     var w0 = .32, wNow = w0, dataStep = -.05;
     function dot(w, col, lab, yo) {
       g.beginPath(); g.arc(X(w), ly, 9, 0, 6.283); g.fillStyle = col; g.fill(); g.lineWidth = 2; g.strokeStyle = '#fff'; g.stroke();
-      if (lab) RS.txt(g, lab, X(w), ly - 22 - (yo || 0), { a: 'center', s: 15, b: 1, c: col, halo: 1 });
+      if (lab) RS.txt(g, lab, X(w), ly - 22 - (yo || 0), { a: 'center', s: 15, c: col, halo: 1 });
     }
     if (s <= 3) {
       if (s >= 1) RS.arrow(g, X(w0), ly + 50, X(w0 + dataStep), ly + 50, gc, 3);
-      RS.txt(g, 'data step', X(w0 + dataStep) - 8, ly + 50, { a: 'right', s: 14, b: 1, c: gc });
-      if (s >= 2) { RS.arrow(g, X(w0), ly + 74, X(w0 - .45 * w0), ly + 74, lc, 3); RS.txt(g, 'L2 pull', X(w0 - .45 * w0) - 8, ly + 74, { a: 'right', s: 14, b: 1, c: lc }); }
+      RS.txt(g, 'data step', X(w0 + dataStep) - 8, ly + 50, { a: 'right', s: 14, c: gc });
+      if (s >= 2) { RS.arrow(g, X(w0), ly + 74, X(w0 - .45 * w0), ly + 74, lc, 3); RS.txt(g, 'L2 pull', X(w0 - .45 * w0) - 8, ly + 74, { a: 'right', s: 14, c: lc }); }
       if (s === 3) { wNow = w0 + dataStep - .45 * w0; g.globalAlpha = .35; dot(w0, wc); g.globalAlpha = 1; }
       dot(wNow, wc, s === 3 ? 'shrunk' : 'weight');
     } else if (s <= 5) {
       RS.arrow(g, X(w0), ly + 50, X(w0 + dataStep), ly + 50, gc, 3);
-      RS.txt(g, 'data step', X(w0 + dataStep) - 8, ly + 50, { a: 'right', s: 14, b: 1, c: gc });
+      RS.txt(g, 'data step', X(w0 + dataStep) - 8, ly + 50, { a: 'right', s: 14, c: gc });
       var push = s === 4 ? .2 : .42;
       RS.arrow(g, X(w0), ly + 74, X(w0 - push), ly + 74, lc, 3);
-      RS.txt(g, s === 4 ? 'L1 push' : 'shrink would cross zero', X(w0 - push) - 8, ly + 74, { a: 'right', s: 14, b: 1, c: lc });
+      RS.txt(g, s === 4 ? 'L1 push' : 'shrink would cross zero', X(w0 - push) - 8, ly + 74, { a: 'right', s: 14, c: lc });
       if (s === 5) { g.save(); g.setLineDash([5, 4]); g.strokeStyle = lc; g.lineWidth = 2; g.beginPath(); g.moveTo(X(0), ly - 40); g.lineTo(X(0), ly + 88); g.stroke(); g.restore(); g.globalAlpha = .35; dot(w0, wc); g.globalAlpha = 1; dot(0, wc, 'parked at zero'); }
       else dot(w0, wc, 'weight');
     } else {
       dot(.09, '#ca6f1e', 'L2: small', 0);
       dot(0, '#1f618d', 'L1: zero', 22);
-      RS.txt(g, 'after many steps', 300, ly + 60, { a: 'center', s: 16, b: 1 });
+      RS.txt(g, 'after many steps', 300, ly + 60, { a: 'center', s: 16 });
     }
   }
   RS.walk({ id: 'penStep', card: 'penStepEq', text: TXT, draw: draw, eq: { 2: [0], 3: [0, 2], 4: [1], 5: [2, 3], 6: [0, 3] } });
@@ -176,8 +176,8 @@ var RS = (function () {
     g.strokeStyle = wc; g.lineWidth = 2; g.beginPath(); path.forEach(function (v, i) { var p = px(v); if (i) g.lineTo(p[0], p[1]); else g.moveTo(p[0], p[1]); }); g.stroke();
     var d = px(w); g.beginPath(); g.arc(d[0], d[1], 8, 0, 6.283); g.fillStyle = wc; g.fill(); g.lineWidth = 2; g.strokeStyle = '#fff'; g.stroke();
     g.restore();
-    RS.txt(g, 'signal weight', 400, P.y0 + 18, { a: 'right', s: 15, b: 1 });
-    g.save(); g.translate(P.x0 - 16, 30); g.rotate(-Math.PI / 2); RS.txt(g, 'noise weight', -2, 0, { a: 'right', s: 15, b: 1 }); g.restore();
+    RS.txt(g, 'signal weight', 400, P.y0 + 18, { a: 'right', s: 15 });
+    g.save(); g.translate(P.x0 - 16, 30); g.rotate(-Math.PI / 2); RS.txt(g, 'noise weight', -2, 0, { a: 'right', s: 15 }); g.restore();
     /* weight bars */
     var bx = 440, bw = 54, base = 300, top = 60, mx = WS[0];
     [['signal', w[0]], ['noise', w[1]]].forEach(function (q, i) {
@@ -186,8 +186,8 @@ var RS = (function () {
       var full = Math.abs(WS[i]) / mx * (base - top);
       g.save(); g.setLineDash([4, 3]); g.strokeStyle = '#7f8c8d'; g.strokeRect(x, base - full, bw, full); g.restore();
       g.fillStyle = wc; g.fillRect(x, base - h, bw, h);
-      if (Math.abs(q[1]) < 1e-9) RS.txt(g, 'zero', x + bw / 2, base - 14, { a: 'center', s: 15, b: 1, c: '#c0392b' });
-      RS.txt(g, q[0], x + bw / 2, base + 20, { a: 'center', s: 15, b: 1 });
+      if (Math.abs(q[1]) < 1e-9) RS.txt(g, 'zero', x + bw / 2, base - 14, { a: 'center', s: 15, c: '#c0392b' });
+      RS.txt(g, q[0], x + bw / 2, base + 20, { a: 'center', s: 15 });
     });
     RS.txt(g, 'dashed: no penalty', bx + 67, 40, { a: 'center', s: 14, c: '#5d6d7e' });
     var z0 = Math.abs(target[0]) < 1e-9, z1 = Math.abs(target[1]) < 1e-9, L = lam();

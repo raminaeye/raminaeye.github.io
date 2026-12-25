@@ -22,7 +22,7 @@
 <div class="eq-drop" data-equation="loss" id="ddpgCriticEqStatic-loss-drop"><div class="eq-line eq-active" data-eqline="0" data-equation="loss"><span class="eq-ln">1</span>\(\displaystyle \htmlClass{eqt}{\htmlData{k=ddpgCriticEqStatic-L-1}{\htmlStyle{color:#8e44ad}{L}}}\htmlStyle{color:#8e44ad}{(}\htmlClass{eqt}{\htmlData{k=ddpgCriticEqStatic-phi-1}{\htmlStyle{color:#8e44ad}{\phi}}}\htmlStyle{color:#8e44ad}{)} = \htmlClass{eqt}{\htmlData{k=ddpgCriticEqStatic-E-1}{\htmlStyle{color:#5d6d7e}{\mathbb{E}}}}\big[(\htmlClass{eqt}{\htmlData{k=ddpgCriticEqStatic-y-1}{\htmlStyle{color:#0e6b59}{y}}} - \htmlClass{eqt}{\htmlData{k=ddpgCriticEqStatic-Qphi-1}{\htmlStyle{color:#8e44ad}{Q_\phi}}}\htmlStyle{color:#8e44ad}{(}\htmlClass{eqt}{\htmlData{k=ddpgCriticEqStatic-s-1}{\htmlStyle{color:#8e44ad}{s}}}\htmlStyle{color:#8e44ad}{,}\htmlClass{eqt}{\htmlData{k=ddpgCriticEqStatic-a-1}{\htmlStyle{color:#8e44ad}{a}}}\htmlStyle{color:#8e44ad}{)})^2\big]\)</div><button aria-expanded="false" aria-label="Toggle equation explanation" class="eq-drop-head" type="button"></button><div class="eq-drop-body"><div class="eq-why-part" data-eqline="0" data-part="intuition" id="ddpgCriticEqStatic-loss-intuition">The <var class="term">critic</var> improves only by seeing the gap between its score and its target.</div><div class="eq-why-part" data-eqline="0" data-part="mathematics" id="ddpgCriticEqStatic-loss-mathematics"><var>\( \htmlClass{eqt}{\htmlStyle{color:#8e44ad}{L(\phi)}} \)</var> is the loss for the <var class="term">critic</var>'s weights <var>\( \htmlClass{eqt}{\htmlStyle{color:#8e44ad}{\phi}} \)</var>: changing <var>\( \htmlClass{eqt}{\htmlStyle{color:#8e44ad}{\phi}} \)</var> changes the scores, so it changes the loss. <var>\( \htmlClass{eqt}{\htmlStyle{color:#5d6d7e}{\mathbb{E}}} \)</var> averages the batch: add the squared gaps over the steps, then divide by their number. Inside it sits <var>\( \htmlClass{eqt}{\htmlStyle{color:#0e6b59}{y}} \)</var> minus <var>\( \htmlClass{eqt}{\htmlStyle{color:#8e44ad}{Q_\phi(s,a)}} \)</var>, the whole bracket squared. <var>\( \htmlClass{eqt}{\htmlStyle{color:#0e6b59}{y}} \)</var> is the target, the reward plus the discounted <var class="term">slow score</var> of what comes next. <var>\( \htmlClass{eqt}{\htmlStyle{color:#8e44ad}{Q_\phi(s,a)}} \)</var> is the <var class="term">critic</var>'s score for the stored torques in state <var>\( \htmlClass{eqt}{\htmlStyle{color:#2471a3}{s}} \)</var>. The minus takes the score away from the target, so <var>\( \htmlClass{eqt}{\htmlStyle{color:#0e6b59}{y}} \)</var> minus <var>\( \htmlClass{eqt}{\htmlStyle{color:#8e44ad}{Q_\phi(s,a)}} \)</var> is the gap, the <var class="term">TD error</var>. The square makes the gap always positive, so a miss counts either way and big misses count more.</div><div class="eq-why-part" data-eqline="0" data-part="example" id="ddpgCriticEqStatic-loss-example">For a stored step whose score sits above its target, the squared gap still counts, so the next update pulls that score down toward its target.</div></div></div>
 </div>
 <p>The target is built under @torch.no_grad(), which switches off <var class="term">gradient tracking</var>, because the target is a fixed number to aim at.</p>
-<pre class="cs" data-cs="1-6,8-16"><code class="language-python">@torch.no_grad()
+<pre class="cs" data-cs="1-6,8-17"><code class="language-python">@torch.no_grad()
 def td_target(r, s_next, done):
     a2 = actor_target(s_next)
     q2 = critic_target(s_next, a2)
@@ -36,12 +36,18 @@ def critic_update(batch):
     loss = F.mse_loss(q, y)
     critic_opt.zero_grad()
     loss.backward()
-    torch.nn.utils.clip_grad_norm_(critic.parameters(), 1)
+    torch.nn.utils.clip_grad_norm_(
+        critic.parameters(), 1)
     critic_opt.step()</code></pre>
+<div class="code-drop">
+<button aria-expanded="false" class="code-drop-head" type="button">Code notes</button>
+<div class="code-drop-body">
 <ol class="cs-notes">
 <li><span class="cs-n">1</span>The flag <code>keep</code> is zero where an arm's episode ended, so no future value is added there. <code>@torch.no_grad()</code> switches off <var class="term">gradient tracking</var> for the target: the target is a fixed number to aim at, so building it records no gradients on the slow networks.</li>
 <li><span class="cs-n">2</span>Moves the <var class="term">critic</var> toward <var>\(y\)</var> by <var class="term">mean squared error</var>, and the clip call caps its step at a <var class="term">gradient norm</var> of 1. The <var class="term">gradient norm</var> is the size of the step the gradient asks for. <code>learn()</code> in <a href="#ddpg-loop-code">DDPG's full loop in PyTorch</a> calls it, and the setup block there creates the <var class="term">critic</var>, its optimizer, the <var class="term">discount</var>, and the two <var class="term">target copies</var>.</li>
 </ol>
+</div>
+</div>
 <p>The <var class="term">slow copies</var> move by one rule: each slow weight takes a small share of its live weight after every update.</p>
 <div class="eq-card" id="ddpgSoftEqStatic">
 <div class="eq-what">Equation 4. The <var class="term">slow copies</var> blend toward the networks a little at a time, so the targets built from them barely move.</div>

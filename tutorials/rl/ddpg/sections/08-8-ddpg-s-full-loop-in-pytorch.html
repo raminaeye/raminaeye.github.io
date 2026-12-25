@@ -13,7 +13,7 @@
 <p>Learning runs in bursts so each stored step gets reused many times: the arms act and store for a while, then a burst of updates trains on old steps. Overfit means the <var class="term">critic</var> fits the sampled steps too closely and stops judging new torques well. This burst cadence is the repo's: the paper updates the networks at every step instead.</p>
 <p>The code in this section runs the schedule of <a class="xref" href="#fig-ddpg-cadence">Figure 9</a>: act and store every step ①, and every so often learn in a burst of updates on random batches ②, each followed by the <var class="term">slow copies</var> moving a little toward the networks being trained ③.</p>
 <h3 id="ddpg-networks-settings"><span class="secnum">8.1</span> Networks, settings and slow copies</h3>
-<pre class="cs" data-cs="1-6,8-12,13,15-19,20-24,25-26"><code class="language-python">import random
+<pre class="cs" data-cs="1-6,8-12,13,15-19,20-26,27-28"><code class="language-python">import random
 from collections import deque
 from copy import deepcopy
 import numpy as np
@@ -33,12 +33,17 @@ critic_target = deepcopy(critic)
 pairs = [(actor_target, actor),
          (critic_target, critic)]
 actor_opt = Adam(
-    actor.parameters(), lr=LEARNING_RATE)
+    actor.parameters(),
+    lr=LEARNING_RATE)
 critic_opt = Adam(
-    critic.parameters(), lr=LEARNING_RATE)
+    critic.parameters(),
+    lr=LEARNING_RATE)
 gamma, tau = DISCOUNT, SOFT_UPDATE
 buf = deque(maxlen=BUFFER_SIZE)
 last100 = deque(maxlen=WINDOW)</code></pre>
+<div class="code-drop">
+<button aria-expanded="false" class="code-drop-head" type="button">Code notes</button>
+<div class="code-drop-body">
 <ol class="cs-notes">
 <li><span class="cs-n">1</span>Imports for the buffer, the <var class="term">target copies</var> and the optimizers.</li>
 <li><span class="cs-n">2</span>The settings block sets the <var class="term">learning rate</var>, the <var class="term">discount</var>, and the <var class="term">slow-copy</var> share, the share of the live weights each <var class="term">slow copy</var> takes in per update, plus the buffer and batch sizes, how many steps pass between learning bursts, how many updates each burst runs, the recent episode returns it keeps, and the <var class="term">solve bar</var>. The paper used different settings; the values here are the ones this repo runs.</li>
@@ -47,6 +52,8 @@ last100 = deque(maxlen=WINDOW)</code></pre>
 <li><span class="cs-n">5</span>An <a href="adam.html">Adam</a> optimizer (a <var class="term">gradient step</var> that adapts its size per weight) for each network, plus the <var class="term">discount</var> and the share of the live weights each <var class="term">slow copy</var> takes in per update.</li>
 <li><span class="cs-n">6</span>The memory holds a large store of past steps, and a record of recent episode returns.</li>
 </ol>
+</div>
+</div>
 <h3 id="ddpg-storing"><span class="secnum">8.2</span> Storing steps and blending slow copies</h3>
 <pre class="cs" data-cs="1-4,6-12,14-19"><code class="language-python">def to_tensor(rows):
     arr = np.array(rows)
@@ -67,16 +74,22 @@ def soft_update(tgt, live):
     src = list(live.parameters())
     for t, p in zip(dst, src):
         t.lerp_(p, tau)</code></pre>
+<div class="code-drop">
+<button aria-expanded="false" class="code-drop-head" type="button">Code notes</button>
+<div class="code-drop-body">
 <ol class="cs-notes">
 <li><span class="cs-n">1</span>Turns a list of rows into one tensor of decimal numbers, for the <var class="term">actor</var> and for sampled batches.</li>
 <li><span class="cs-n">2</span>Stores one transition per arm: a transition is one stored step holding state, torques, reward, next state, and episode-end flag. The code calls the next state <code>obs</code>, short for observation, and returns the next states.</li>
 <li><span class="cs-n">3</span>Moves every target weight a share of the way toward its live weight.</li>
 </ol>
+</div>
+</div>
 <h3 id="ddpg-burst"><span class="secnum">8.3</span> One learning burst</h3>
-<pre class="cs" data-cs="1-3,4-10,11-12,13-14"><code class="language-python">def learn():
+<pre class="cs" data-cs="1-3,4-11,12-13,14-15"><code class="language-python">def learn():
     if len(buf) &lt;= BATCH_SIZE:
         return
-    rows = random.sample(buf, BATCH_SIZE)
+    rows = random.sample(
+        buf, BATCH_SIZE)
     cols = [to_tensor(c)
             for c in zip(*rows)]
     s, a, r, s_next, done = cols
@@ -87,12 +100,17 @@ def soft_update(tgt, live):
     actor_update(batch)
     for tgt, live in pairs:
         soft_update(tgt, live)</code></pre>
+<div class="code-drop">
+<button aria-expanded="false" class="code-drop-head" type="button">Code notes</button>
+<div class="code-drop-body">
 <ol class="cs-notes">
 <li><span class="cs-n">1</span>Waits until the memory holds more than one batch.</li>
 <li><span class="cs-n">2</span>Draws a random batch and makes the five tensors, one row per sampled step; <code>r</code> and <code>done</code> become one column so they match the <var class="term">critic</var>'s one-score output.</li>
 <li><span class="cs-n">3</span>Runs <code>critic_update</code> from <a href="#ddpg-critic">Training the critic from stored steps</a>, then <code>actor_update</code> from <a href="#ddpg-uphill">Moving the actor uphill on the critic</a>, on this batch. The repo caps each <var class="term">critic</var> step at a <var class="term">gradient norm</var> of 1, in <a href="#ddpg-critic">the critic update</a>.</li>
 <li><span class="cs-n">4</span>Nudges both <var class="term">target copies</var> a little toward their live networks.</li>
 </ol>
+</div>
+</div>
 <h3 id="ddpg-training-loop"><span class="secnum">8.4</span> The loop that acts, stores and learns</h3>
 <pre class="cs" data-cs="1-4,6-12,13-22,23-28"><code class="language-python">def solved():
     if len(last100) &lt; WINDOW:
@@ -122,10 +140,15 @@ while not solved():
         if any(info.local_done):
             break
     last100.append(returns.mean())</code></pre>
+<div class="code-drop">
+<button aria-expanded="false" class="code-drop-head" type="button">Code notes</button>
+<div class="code-drop-body">
 <ol class="cs-notes">
 <li><span class="cs-n">1</span>The loop runs until the average return passes the <var class="term">solve bar</var>.</li>
 <li><span class="cs-n">2</span>Each episode resets all the arms and zeroes their total rewards, as in <a href="#ddpg-arm">Many robot arms reaching for a moving goal</a>; <code>step</code> counts steps across episodes.</li>
 <li><span class="cs-n">3</span>Every step all the arms act and store one transition each. The repo adds <var class="term">exploration noise</var>, a small random nudge so the arm tries new moves, inside its act step, which this listing leaves out.</li>
 <li><span class="cs-n">4</span>Every so often, a burst of updates runs.</li>
 </ol>
+</div>
+</div>
 <p>The repo's run on the <var class="term">Reacher</var> passed the bar: the average return over recent episodes passed the <var class="term">solve bar</var>, so late in training the hand stayed on the goal. The training curve on <a href="ddpg-training.html#fig-ddpg-solved">Training DDPG</a> climbs from near zero, crosses the <var class="term">solve bar</var>, dips back once, and then holds above it. The paper ran the same algorithm on many simulated physics tasks, from cartpole swing-up and dexterous manipulation to legged locomotion and car driving, with one algorithm, one architecture and one set of settings. On each task the agent learned a policy whose return was about as high as one from a planner with full access to the task's dynamics. Matching the planner's return is what counted as solved on each task.</p>

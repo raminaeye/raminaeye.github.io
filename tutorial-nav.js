@@ -421,7 +421,7 @@
      busts the cache; the registry is baked into the script. */
   try {
     var wts = document.createElement('script');
-    wts.src = href('walkthrough-player.js?v=20261229n');
+    wts.src = href('walkthrough-player.js?v=20261229o');
     wts.async = true;
     (document.head || document.documentElement).appendChild(wts);
   } catch (e) { /* nav keeps working */ }
@@ -855,9 +855,9 @@
     'html[data-theme="dark"] h2{border-bottom-color:#263041!important}' +
     'html[data-theme="dark"] a{color:#A9B8FF}' +
     'html[data-theme="dark"] a:hover{color:#D0DAFF}' +
-    'html[data-theme="dark"] var,html[data-theme="dark"] .mvar,html[data-theme="dark"] var.num,html[data-theme="dark"] var.term{color:#8FB8FF!important;background:transparent!important}' +
+    'html[data-theme="dark"] var,html[data-theme="dark"] .mvar,html[data-theme="dark"] var.num,html[data-theme="dark"] var.term{color:#EAF2FF!important;background:transparent!important}' +
     'html[data-theme="dark"] .term-model{color:#8FB8FF!important}html[data-theme="dark"] .term-training{color:#FBBF24!important}html[data-theme="dark"] .term-data{color:#5EEAD4!important}html[data-theme="dark"] .term-math{color:#C4B5FD!important}html[data-theme="dark"] .term-measure{color:#FDA4AF!important}' +
-    'html[data-theme="dark"] var .katex,html[data-theme="dark"] .mvar .katex{color:#8FB8FF!important}' +
+    'html[data-theme="dark"] var .katex,html[data-theme="dark"] .mvar .katex,html[data-theme="dark"] var.num .katex{color:#EAF2FF!important}' +
     'html[data-theme="dark"] :not(pre)>code{background:transparent!important;border:0!important;padding:0 2px!important;color:#7FE3D0!important}' +
     'html[data-theme="dark"] .topnav{background:rgba(14,18,27,.86)!important;border:1px solid rgba(58,73,96,.85)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 16px 40px -18px rgba(0,0,0,.72)!important}' +
     'html[data-theme="dark"] .topnav.scrolled{background:rgba(12,15,22,.95)!important;border-color:#334054!important}' +
@@ -1204,18 +1204,19 @@
         for (var s = stack.length - 1; s >= 0; s--) {
           bg = [0, 1, 2].map(function (k) { return Math.round(stack[s][k] * stack[s][3] + bg[k] * (1 - stack[s][3])); });
         }
-        if (ratio(fg, bg) >= 4.5) continue;
+        var need = te.closest('.katex, var, .mvar') ? 7 : 4.5;
+        if (ratio(fg, bg) >= 4.5 && ratio(fg, bg) >= need) continue;
         var nf = fg.slice(0, 3), nb = bg.slice(0, 3), guard = 0;
         if (relLum(fg[0], fg[1], fg[2]) > relLum(bg[0], bg[1], bg[2]) && ownBg && ownBg[3] >= 0.99) {
-          while (ratio(nf, nb) < 4.5 && guard++ < 12) nb = mix(nb, 0, 0.22);
+          while (ratio(nf, nb) < need && guard++ < 12) nb = mix(nb, 0, 0.22);
           if (!te.hasAttribute('data-orig-bg')) te.setAttribute('data-orig-bg', te.style.backgroundColor || '');
           te.style.setProperty('background-color', 'rgb(' + nb.join(',') + ')', 'important');
           bg = nb;
         }
-        if (ratio(nf, bg) < 4.5) {
+        if (ratio(nf, bg) < need) {
           var target = relLum(bg[0], bg[1], bg[2]) < 0.18 ? 255 : 0;
           guard = 0;
-          while (ratio(nf, bg) < 4.5 && guard++ < 16) nf = mix(nf, target, 0.28);
+          while (ratio(nf, bg) < need && guard++ < 16) nf = mix(nf, target, 0.28);
           if (!te.hasAttribute('data-orig-color')) te.setAttribute('data-orig-color', te.style.color || '');
           te.style.setProperty('color', 'rgb(' + nf.join(',') + ')', 'important');
         }

@@ -118,6 +118,7 @@
       prev.disabled = st === 0; next.disabled = st === LAST;
       if (window.siteMath && window.siteMath.typeset) window.siteMath.typeset(body);
     }
+    root.wtStep = function (i) { show(Math.max(0, Math.min(LAST, i))); };
     prev.addEventListener('click', function () { if (step > 0) show(step - 1); });
     next.addEventListener('click', function () { if (step < LAST) show(step + 1); });
     show(0);
@@ -197,6 +198,12 @@
       draw();
     });
     bind(sb, function (b) { s = b.getAttribute('data-s'); });
+    root.wtStep = function () {
+      t = 'emoji'; s = 'def'; typed.value = ''; typed.classList.remove('rt-on');
+      tb.forEach(function (x) { x.setAttribute('aria-pressed', x.getAttribute('data-t') === t ? 'true' : 'false'); });
+      sb.forEach(function (x) { x.setAttribute('aria-pressed', x.getAttribute('data-s') === s ? 'true' : 'false'); });
+      draw();
+    };
     draw();
   })();
   

@@ -4,7 +4,7 @@
   var NS = 'http://www.w3.org/2000/svg';
   var J = document.getElementById('faJ'), read = document.getElementById('faRead');
   var sBtns = document.querySelectorAll('#faSize button');
-  /* fixed illustrative score row, 24 keys; the row maximum rises in a late tile at every tile size */
+  /* fixed score row, 24 keys; the row maximum rises in a late tile at every tile size */
   var S = [0.2,0.9,0.4,1.1, 0.6,1.4,0.8,0.3, 1.0,1.6,0.7,1.2, 0.5,1.3,1.9,0.9, 1.1,0.6,1.5,2.3, 1.2,0.8,1.7,1.0];
   var N = S.length, sizes = [3, 6, 12], sIdx = 1, last = { j: -1, s: -1 };
   var gmax = Math.max.apply(null, S), gmin = Math.min.apply(null, S);

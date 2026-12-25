@@ -1,19 +1,16 @@
 <h2 id="code"><span class="secnum">9</span> Code</h2>
 <p class="code-lead">Code 1, <var class="term">bias</var>-balanced routing, then the <var class="term">bias</var> update once per step.</p>
-<pre class="cs" data-cs="1-5,6-8,9-15"><code class="language-python">import torch
+<pre class="cs" data-cs="1-4,5-7,8-12"><code class="language-python">import torch
 def route_with_bias(z, b, k):
     s = torch.sigmoid(z)
-    _, idx = (s + b).topk(
-        k, dim=-1)  # the bias only picks
+    _, idx = (s + b).topk(k, dim=-1)  # the bias only picks
     g = s.gather(-1, idx)
     g = g / g.sum(-1, keepdim=True)
     return g, idx
 @torch.no_grad()
 def update_bias(b, idx, n, gamma):
-    load = torch.bincount(
-        idx.flatten(), minlength=n).float()
-    b += gamma * torch.sign(
-        load.mean() - load)
+    load = torch.bincount(idx.flatten(), minlength=n).float()
+    b += gamma * torch.sign(load.mean() - load)
     return load</code></pre>
 <div class="code-drop"><button type="button" class="code-drop-head" aria-expanded="false">Code notes</button><div class="code-drop-body"><ol class="cs-notes">
 <li><span class="cs-n">1</span>The torch import, then <a class="xref" href="#moeBiasEq">the sigmoid score and bias pick lines</a>: <var class="term">sigmoid</var> scores, with the <var class="term">bias</var> used only in the pick.</li>
@@ -28,21 +25,13 @@ def update_bias(b, idx, n, gamma):
   </p></div></div>
 </figure>
 <p class="code-lead">Code 2, what to log for every MoE layer.</p>
-<pre class="cs" data-cs="1-3,4,5-7,8-15"><code class="language-python">def log_router(load, keep, z):
-    max_vio = (load.max()
-               - load.mean()) / load.mean()
+<pre class="cs" data-cs="1-2,3,4-5,6-7"><code class="language-python">def log_router(load, keep, z):
+    max_vio = (load.max() - load.mean()) / load.mean()
     dropped = 1 - keep.float().mean()
     share = load / load.sum()
-    router_entropy = -(share *
-        share.clamp_min(1e-9).log()).sum()
-    z_loss = torch.logsumexp(
-        z, dim=-1).pow(2).mean()
-    return dict(
-        max_vio=max_vio.item(),
-        dropped=dropped.item(),
-        router_entropy=
-            router_entropy.item(),
-        z_loss=z_loss.item())</code></pre>
+    router_entropy = -(share * share.clamp_min(1e-9).log()).sum()
+    z_loss = torch.logsumexp(z, dim=-1).pow(2).mean()
+    return dict(max_vio=max_vio.item(), dropped=dropped.item(), router_entropy= router_entropy.item(), z_loss=z_loss.item())</code></pre>
 <div class="code-drop"><button type="button" class="code-drop-head" aria-expanded="false">Code notes</button><div class="code-drop-body"><ol class="cs-notes">
 <li><span class="cs-n">1</span><code>max_vio</code> is <a class="xref" href="#biasUpdateEq">the MaxVio line</a>.</li>
 <li><span class="cs-n">2</span><code>dropped</code> is the share of token-to-expert assignments past <var class="term">capacity</var>, from the keep mask of <a href="mixture-of-experts.html#capacity">Mixture of Experts, capacity</a>; a layer with no <var class="term">capacity</var> limit, such as <var class="term">DeepSeek-V3</var>’s, logs zero.</li>

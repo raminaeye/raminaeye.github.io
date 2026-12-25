@@ -1,27 +1,18 @@
 <h2 id="ft-practice"><span class="secnum">9</span> In practice</h2>
 <p class="code-lead">The pictures draw the <var class="term">ST-MoE</var> setup, an MoE layer in every fourth block.</p>
-<pre class="cs" data-cs="1-11"><code class="language-python">import torch
-from transformers import (
-    AutoModelForCausalLM)
+<pre class="cs" data-cs="1-7"><code class="language-python">import torch
+from transformers import (AutoModelForCausalLM)
 
 repo = "mistralai/"
 name = repo + "Mixtral-8x7B-v0.1"
-kw = dict(
-    output_router_logits=True,
-    router_aux_loss_coef=0.001)
-model = (AutoModelForCausalLM
-    .from_pretrained(name, **kw))</code></pre><div class="code-drop"><button aria-expanded="false" class="code-drop-head" type="button">Code notes</button><div class="code-drop-body"><p><var class="term">Mixtral</var> is built differently, a <var class="term">sparse expert model</var> with eight experts in every layer and a token visiting two of them, and the recipe transfers as freeze the experts and train the <var class="term">shared weights</var>. This fragment <var class="term">fine-tunes</var> <var class="term">Mixtral</var> in PyTorch, the training library, with Hugging Face Transformers, the library that loads pretrained models by name. It trains on a small <var class="term">classification task</var>, where each example gets one label written as the target text, which is how a <var class="term">causal language model</var>, a model trained to predict the next token, learns the task.</p><ol class="cs-notes">
+kw = dict(output_router_logits=True, router_aux_loss_coef=0.001)
+model = (AutoModelForCausalLM.from_pretrained(name, **kw))</code></pre><div class="code-drop"><button aria-expanded="false" class="code-drop-head" type="button">Code notes</button><div class="code-drop-body"><p><var class="term">Mixtral</var> is built differently, a <var class="term">sparse expert model</var> with eight experts in every layer and a token visiting two of them, and the recipe transfers as freeze the experts and train the <var class="term">shared weights</var>. This fragment <var class="term">fine-tunes</var> <var class="term">Mixtral</var> in PyTorch, the training library, with Hugging Face Transformers, the library that loads pretrained models by name. It trains on a small <var class="term">classification task</var>, where each example gets one label written as the target text, which is how a <var class="term">causal language model</var>, a model trained to predict the next token, learns the task.</p><ol class="cs-notes">
 <li><span class="cs-n">1</span>The imports bring in torch and AutoModelForCausalLM, which loads the named pretrained model, <var class="term">Mixtral-8x7B</var>, with eight experts per layer. <var class="term">Router</var> logits, the <var class="term">router</var> scores for each expert, are returned so the <var class="term">balance loss</var> is added to the <var class="term">task loss</var>, weighted by the coefficient, the small weight alpha on the balance term.</li>
 </ol></div></div>
-<pre class="cs" data-cs="1-4,5-9"><code class="language-python">for n, p in (
-        model.named_parameters()):
-    p.requires_grad = (
-        "experts" not in n)
-params = [
-    p for p in model.parameters()
-    if p.requires_grad]
-opt = torch.optim.AdamW(
-    params, lr=2e-5)</code></pre><div class="code-drop"><button aria-expanded="false" class="code-drop-head" type="button">Code notes</button><div class="code-drop-body"><p>One labelled example is a short text with its answer written as the target text, for instance a review sentence followed by the word positive. The snippet loads the pretrained model by name, builds an <var class="term">optimizer</var> that applies the updates, and takes batches from the training split, each batch holding <var class="term">token ids</var>, the numbers that stand for the text, and labels, the right answers. Building those batches is left out, so the snippet is a fragment, not a runnable program, and the notes under it name each library call where it appears.</p><ol class="cs-notes">
+<pre class="cs" data-cs="1-2,3-4"><code class="language-python">for n, p in (model.named_parameters()):
+    p.requires_grad = ("experts" not in n)
+params = [p for p in model.parameters() if p.requires_grad]
+opt = torch.optim.AdamW(params, lr=2e-5)</code></pre><div class="code-drop"><button aria-expanded="false" class="code-drop-head" type="button">Code notes</button><div class="code-drop-body"><p>One labelled example is a short text with its answer written as the target text, for instance a review sentence followed by the word positive. The snippet loads the pretrained model by name, builds an <var class="term">optimizer</var> that applies the updates, and takes batches from the training split, each batch holding <var class="term">token ids</var>, the numbers that stand for the text, and labels, the right answers. Building those batches is left out, so the snippet is a fragment, not a runnable program, and the notes under it name each library call where it appears.</p><ol class="cs-notes">
 <li><span class="cs-n">1</span>Every parameter whose name contains experts is <var class="term">frozen</var>. <var class="term">Routers</var>, attention and embeddings still train, so only <var class="term">shared weights</var> move.</li>
 <li><span class="cs-n">2</span>The <var class="term">optimizer</var>, the part that applies each update, is <a href="adamw.html">AdamW</a>, and it sees only trainable weights, at a <var class="term">learning rate</var> swept for the <var class="term">sparse model</var>.</li>
 </ol></div></div>

@@ -48,19 +48,13 @@
 <script><!-- @include scripts/02-inline.js --></script>
 <p class="code-lead">The first-order DARTS loop, splitting architecture and network weights.</p>
 <p><strong>One edge, one training batch, one validation batch.</strong></p>
-<pre class="cs" data-cs="1-7,8-15"><code class="language-python">torch.manual_seed(0)
-ops = [nn.Conv2d(8, 8, 3,
-                 padding=1),
-       nn.Conv2d(8, 8, 5,
-                 padding=2),
-       nn.Identity()]
+<pre class="cs" data-cs="1-3,4-9"><code class="language-python">torch.manual_seed(0)
+ops = [nn.Conv2d(8, 8, 3, padding=1), nn.Conv2d(8, 8, 5, padding=2), nn.Identity()]
 net = DartsBlock(8, ops)
 x_tr = torch.randn(4, 8, 8, 8)
-y_tr = torch.randint(
-    0, 8, (4, 8, 8))
+y_tr = torch.randint(0, 8, (4, 8, 8))
 x_val = torch.randn(4, 8, 8, 8)
-y_val = torch.randint(
-    0, 8, (4, 8, 8))
+y_val = torch.randint(0, 8, (4, 8, 8))
 train_loader = [(x_tr, y_tr)]
 val_loader = [(x_val, y_val)]</code></pre>
 <div class="code-drop"><button aria-expanded="false" class="code-drop-head" type="button">Code notes</button><div class="code-drop-body"><p>The first-order loop in code: <var>\(\alpha\)</var> steps on validation data and <var>\(w\)</var> steps on training data, with the look-ahead dropped, <var>\(\xi = 0\)</var>. Adam, the optimizer for <var>\(\alpha\)</var>, scales each weight step by running averages of its gradient and squared gradient. Its betas are the two decay rates for those averages, how fast each average forgets: a beta near 1 remembers many steps and a smaller beta forgets fast. This listing uses the default betas, 0.9 and 0.999, as a simplification. Cross-entropy loss, <code>F.cross_entropy</code>, scores class predictions against true labels. <code>opt</code> shortens <code>torch.optim</code>, which holds the optimizers. The network is one <code>DartsBlock</code> edge, the loaders are lists holding one batch each, and the loop prints how many architecture-weight tensors and network-weight tensors it split out, plus the training batch shape.</p><ol class="cs-notes">
@@ -68,37 +62,30 @@ val_loader = [(x_val, y_val)]</code></pre>
 <li><span class="cs-n">2</span>The training input is 4 random examples of 8 channels at 8 by 8, with a true label from 0 to 7 at every position. The validation batch has the same shapes, drawn separately. Each loader here is a plain list holding its one batch, so the loop below runs once.</li>
 </ol></div></div>
 <p><strong>Parameters split by name, two optimizers.</strong></p>
-<pre class="cs" data-cs="1-7,8-12"><code class="language-python">alphas, weights = [], []
-for n, p in (
-        net.named_parameters()):
+<pre class="cs" data-cs="1-6,7-9"><code class="language-python">alphas, weights = [], []
+for n, p in (net.named_parameters()):
     if n.endswith("alpha"):
         alphas.append(p)
     else:
         weights.append(p)
 opt = torch.optim
-w_opt = opt.SGD(weights,
-                lr=0.025)
-a_opt = opt.Adam(alphas,
-                 lr=0.0003)</code></pre>
+w_opt = opt.SGD(weights, lr=0.025)
+a_opt = opt.Adam(alphas, lr=0.0003)</code></pre>
 <div class="code-drop"><button aria-expanded="false" class="code-drop-head" type="button">Code notes</button><div class="code-drop-body"><ol class="cs-notes">
 <li><span class="cs-n">1</span>Every named parameter of the block is sorted by its name. Names ending in alpha are the architecture weights and go in one list. Everything else is an ordinary network weight and goes in the other list. That split is what lets the two kinds of weights step on different data.</li>
 <li><span class="cs-n">2</span><code>opt</code> shortens <code>torch.optim</code>. SGD, stochastic gradient descent, moves the network weights. Adam moves the architecture weights at a far smaller step size, so the architecture changes slowly while the ops learn.</li>
 </ol></div></div>
 <p><strong>Alpha steps on validation, then w steps on training.</strong></p>
-<pre class="cs" data-cs="1-7,8-12,13-14"><code class="language-python">for (x_t, y_t), (x_v, y_v) in zip(
-        train_loader, val_loader):
+<pre class="cs" data-cs="1-5,6-9,10-10"><code class="language-python">for (x_t, y_t), (x_v, y_v) in zip(train_loader, val_loader):
     a_opt.zero_grad()
-    loss_v = F.cross_entropy(
-        net(x_v), y_v)
+    loss_v = F.cross_entropy(net(x_v), y_v)
     loss_v.backward()
     a_opt.step()
     w_opt.zero_grad()
-    loss_t = F.cross_entropy(
-        net(x_t), y_t)
+    loss_t = F.cross_entropy(net(x_t), y_t)
     loss_t.backward()
     w_opt.step()
-print(len(alphas), len(weights),
-      x_tr.shape)</code></pre>
+print(len(alphas), len(weights), x_tr.shape)</code></pre>
 <div class="code-drop"><button aria-expanded="false" class="code-drop-head" type="button">Code notes</button><div class="code-drop-body"><ol class="cs-notes">
 <li><span class="cs-n">1</span>The loop pairs one training batch with one validation batch. First the architecture weights step: gradients are cleared, cross-entropy loss scores the network on the validation batch against its labels, the loss is backpropagated, and Adam moves only the architecture weights. This is the first-order form, with the look-ahead dropped.</li>
 <li><span class="cs-n">2</span>Then the network weights step the same way on the training batch, with SGD moving only those weights. Judging the architecture on held-out data while training the ops on training data is the bilevel split in code.</li>

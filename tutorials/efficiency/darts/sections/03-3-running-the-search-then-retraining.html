@@ -3,20 +3,14 @@
 <p>The official search script, in the <a href="https://github.com/quark0/darts">quark0/darts</a> repository, splits the CIFAR-10 training set in half: one half trains <var>\(w\)</var> and the other half trains <var>\(\alpha\)</var>. The op weights train by SGD with momentum, which keeps part of the previous step direction so steps smooth out, and weight decay, which pulls weights gently toward zero. A cosine schedule lowers the op-weight step size smoothly over the search, taught in <a href="lr-schedules.html">Learning Rate Schedules: Warmup, Decay, Cosine and Restarts</a>. The architecture weights train by Adam at a far smaller step size, with one decay rate that forgets fast for the gradient average and one that remembers many steps for the squared-gradient average, plus weight decay. Before each <var>\(w\)</var> step, <code>clip_grad_norm_</code> rescales the gradient if its norm, its overall size, exceeds a fixed cap, so one wild batch cannot throw the weights far. Momentum and Adam are taught in <a href="optimizers.html#momentum">SGD, Momentum and Nesterov</a>.</p>
 <p class="code-lead">The official DARTS optimizer setup and one search step.</p>
 <p><strong>One edge and two batches.</strong></p>
-<pre class="cs" data-cs="1-8,9-14"><code class="language-python">torch.manual_seed(0)
-ops = [nn.Conv2d(8, 8, 3,
-                 padding=1),
-       nn.Conv2d(8, 8, 5,
-                 padding=2),
-       nn.Identity()]
+<pre class="cs" data-cs="1-4,5-8"><code class="language-python">torch.manual_seed(0)
+ops = [nn.Conv2d(8, 8, 3, padding=1), nn.Conv2d(8, 8, 5, padding=2), nn.Identity()]
 model = DartsBlock(8, ops)
 criterion = nn.CrossEntropyLoss()
 x = torch.randn(64, 8, 4, 4)
-y = torch.randint(
-    0, 8, (64, 4, 4))
+y = torch.randint(0, 8, (64, 4, 4))
 x_val = torch.randn(64, 8, 4, 4)
-y_val = torch.randint(
-    0, 8, (64, 4, 4))</code></pre>
+y_val = torch.randint(0, 8, (64, 4, 4))</code></pre>
 <div class="code-drop">
 <button aria-expanded="false" class="code-drop-head" type="button">Code notes</button>
 <div class="code-drop-body">
@@ -27,26 +21,16 @@ y_val = torch.randint(
 </div>
 </div>
 <p><strong>Two optimizers, one per kind of weight.</strong></p>
-<pre class="cs" data-cs="1-6,7-16,17-20"><code class="language-python">alphas = [model.alpha]
+<pre class="cs" data-cs="1-5,6-9,10-10"><code class="language-python">alphas = [model.alpha]
 weights = []
-for n, p in (
-        model.named_parameters()):
+for n, p in (model.named_parameters()):
     if not n.endswith("alpha"):
         weights.append(p)
 opt = torch.optim
-w_opt = opt.SGD(
-    weights, lr=0.025,
-    momentum=0.9,
-    weight_decay=0.0003)
-cos = (opt.lr_scheduler
-       .CosineAnnealingLR)
-sched = cos(
-    w_opt, T_max=50,
-    eta_min=0.001)
-a_opt = opt.Adam(
-    alphas, lr=0.0003,
-    betas=(0.5, 0.999),
-    weight_decay=0.001)</code></pre>
+w_opt = opt.SGD(weights, lr=0.025, momentum=0.9, weight_decay=0.0003)
+cos = (opt.lr_scheduler.CosineAnnealingLR)
+sched = cos(w_opt, T_max=50, eta_min=0.001)
+a_opt = opt.Adam(alphas, lr=0.0003, betas=(0.5, 0.999), weight_decay=0.001)</code></pre>
 <div class="code-drop">
 <button aria-expanded="false" class="code-drop-head" type="button">Code notes</button>
 <div class="code-drop-body">
@@ -58,16 +42,14 @@ a_opt = opt.Adam(
 </div>
 </div>
 <p><strong>One architecture step, one weight step.</strong></p>
-<pre class="cs" data-cs="1-5,6-11,12-14"><code class="language-python">a_opt.zero_grad()
-loss_v = criterion(
-    model(x_val), y_val)
+<pre class="cs" data-cs="1-4,5-9,10-12"><code class="language-python">a_opt.zero_grad()
+loss_v = criterion(model(x_val), y_val)
 loss_v.backward()
 a_opt.step()
 w_opt.zero_grad()
 loss_t = criterion(model(x), y)
 loss_t.backward()
-nn.utils.clip_grad_norm_(
-    weights, 5)
+nn.utils.clip_grad_norm_(weights, 5)
 w_opt.step()
 sched.step()
 lr = w_opt.param_groups[0]["lr"]

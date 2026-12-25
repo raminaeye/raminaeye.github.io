@@ -83,8 +83,12 @@ HEX_TO_TOKEN: dict[str, str] = {
     "#eff6ff": "var(--fig-blue-fill)",
     "#e7f1ff": "var(--fig-blue-fill)",
     "#dbeafe": "var(--fig-blue-fill)",
+    "#eaf2f8": "var(--fig-blue-fill)",
+    "#d6e4ee": "var(--fig-blue-fill)",
+    "#5d6d7e": "var(--fig-muted)",
     # Amber / orange semantic accent
     "#b45309": "var(--fig-amber)",
+    "#b3541e": "var(--fig-amber)",
     "#9a3412": "var(--fig-amber)",
     "#8e6e3e": "var(--fig-amber)",
     "#d4ac6e": "var(--fig-amber)",
@@ -102,8 +106,12 @@ HEX_TO_TOKEN: dict[str, str] = {
     "#fef3c7": "var(--fig-amber-fill)",
     "#f9e79f": "var(--fig-amber-fill)",
     "#ffedd5": "var(--fig-amber-fill)",
+    "#fdf0dc": "var(--fig-amber-fill)",
+    "#fef9e7": "var(--fig-amber-fill)",
     # Teal / green semantic accent
     "#0f766e": "var(--fig-teal)",
+    "#117864": "var(--fig-teal)",
+    "#27ae60": "var(--fig-teal)",
     "#148f77": "var(--fig-teal)",
     "#1a6b3c": "var(--fig-teal)",
     "#196f3d": "var(--fig-teal)",
@@ -117,6 +125,7 @@ HEX_TO_TOKEN: dict[str, str] = {
     "#edf7f4": "var(--fig-teal-fill)",
     "#ecfdf5": "var(--fig-teal-fill)",
     "#d1fae5": "var(--fig-teal-fill)",
+    "#eafaf1": "var(--fig-teal-fill)",
     # Violet / purple semantic accent
     "#6d28d9": "var(--fig-violet)",
     "#6c3483": "var(--fig-violet)",
@@ -142,7 +151,7 @@ HEX_TO_TOKEN: dict[str, str] = {
     "#fee2e2": "var(--fig-rose-fill)",
 }
 
-FORBIDDEN_UNMIGRATED_HEX = {"#ffffff", "#fff", "#f8fafc", "#fbfcfd", "#1e293b", "#2c3e50", "#0f172a", "#334155"}
+FORBIDDEN_UNMIGRATED_HEX = {"#ffffff", "#fff", "#f8fafc", "#fbfcfd", "#1e293b", "#2c3e50", "#0f172a", "#334155", "#eafaf1", "#fdf0dc", "#fef9e7", "#eaf2f8"}
 
 
 def extract_ids(svg_text: str) -> set[str]:

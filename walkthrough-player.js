@@ -710,7 +710,7 @@
      here too so the download stores into the same caches; they only
      ever change when the stored format changes. */
   var DL_AUDIO_CACHE = 'wt-audio-v1';
-  var DL_STATIC_CACHE = 'wt-static-v184';
+  var DL_STATIC_CACHE = 'wt-static-v185';
   var DL_MUSIC_CACHE = 'wt-music-v1';
 
   /* What the download saves. One button caches the whole walkthrough:
@@ -1144,7 +1144,7 @@
       }
       if (tag === 'P') {
         if (el.classList.contains('crumb') || el.classList.contains('tabs-label')) continue;
-        if (isIn(el, 'nav') || isIn(el, 'figure') || isIn(el, 'figcaption') || isIn(el, '.demo') || isIn(el, 'table') || isIn(el, '.wt-ui')) continue;
+        if (isIn(el, 'nav') || (isIn(el, 'figure') && !isIn(el, '.fig-drop-body')) || isIn(el, 'figcaption') || isIn(el, '.demo') || isIn(el, 'table') || (isIn(el, '.wt-ui') && !isIn(el, '.fig-drop-body'))) continue;
         /* A p.eq-what inside a card is already pushed by the card branch
            before the math lines, so it keeps its document position; the
            P branch must not push it a second time. */

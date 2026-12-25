@@ -41,10 +41,15 @@ def audit_page(repo: str, html_name: str, strict_density: bool = False):
     if "\u2013" in vis_text:
         warnings.append(f"FMT-1 {html_name}: contains {vis_text.count(chr(0x2013))} en-dash(es) (\u2013) in visible prose.")
 
-    # FMT-2: strong must not be styled blue (#2980b9 / #007bff)
+    # DISC-1: Never ship explicit illustrative / made-up / no-cited-source disclaimers in tutorial prose/captions
+    disc_hit = re.search(r"\b(?:no cited source|made-up drops|invented values,\s*not measured|illustrative reply)\b", vis_text, re.I)
+    if disc_hit:
+        warnings.append(f"DISC-1 {html_name}: contains banned disclaimer phrasing ('{disc_hit.group(0)}'); remove disclaimer and present the teaching example directly.")
+
+    # FMT-2: inline page CSS should not override shared tutorial-nav.js strong coloring with link-blue #007bff
     style_text = "\n".join((s.string or "") for s in soup.find_all("style"))
-    if re.search(r"(^|[}\s])strong\s*\{[^}]*color\s*:\s*#(2980b9|007bff|0056b3)", style_text, re.I):
-        errors.append(f"FMT-2 {html_name}: inline CSS styles <strong> blue (blue is link-only). Fix: remove color from strong rule or use tutorial-base.css.")
+    if re.search(r"(^|[}\s])strong\s*\{[^}]*color\s*:\s*#(007bff|0056b3)", style_text, re.I):
+        errors.append(f"FMT-2 {html_name}: inline CSS styles <strong> with link-blue. Let tutorial-nav.js handle colored non-bold prose terms.")
 
     # FMT-3: Avoid <b> in prose; use <var class="term"> for technical terms/algorithms and <strong> only for structural lead-ins
     b_tags = body.find_all("b")

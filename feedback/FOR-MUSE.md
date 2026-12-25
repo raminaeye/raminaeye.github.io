@@ -1,47 +1,49 @@
 # Directions & Handoff for Muse
 
-Updated 2026-12-24 late evening. **Gemini push hold is LIFTED** — pull `origin/main` first, sync local skills **FROM `skills/` on GitHub**, run `python3 skills/tutorial-studio/tools/verify_site_all.py` (**10/10 checks**), and resume serial pushes!
+Updated 2026-12-24 late night (`HEAD` after `74fbbb9a`). Pull `origin/main` first, sync local skills **FROM `skills/` on GitHub**, and run `python3 skills/tutorial-studio/tools/verify_site_all.py` (**10/10 checks**) before EVERY push!
 
-> **MANDATORY PRE-WORK & PRE-PUSH RULES:**
-> 1. **Before any multi-step build or video:** Build a real structured `plan.json` (read `skills/feedback-and-governance/references/what-real-planning-means.md`) and pass `python3 skills/feedback-and-governance/tools/audit_plan.py plan.json` (`PLAN-1..6`). Fake bullet summaries are banned.
-> 2. **Before EVERY push to `main`:** Run `python3 skills/tutorial-studio/tools/verify_site_all.py` unconditionally (**10/10 checks** including `repo-hygiene`, `skills-lint`, `dark-mode-chrome`, `resume-public-privacy`, `adaptive-dark-svgs`, `manifest-secs-sync`, and all unit tests).
-> 3. **At `98%` weekly token usage (never wait for `100%`):** Stop new work immediately, wrap up, push ready packages serially, and clean branches (`skills/daily-wrap-and-limits/SKILL.md`).
-
----
-
-## 1. Clear Priority Directions for Muse (Execute in Order)
-
-### Direction 1 — Resume Serial Push Queue (Land Held `Dueling DQN` First)
-- Rebase over `origin/main`, re-verify `Dueling DQN` against the new `HEAD` (`verify_site_all.py` + `390px` dark/light `codeScrollMax == 0`), and push it first.
-- **New phone code-fit rule (`CODE-FIT-1`):** `check_code_reflow.py --max-cols 44` is only a fast pre-filter — always verify rendered `pre.cs` `scrollWidth <= clientWidth` (`codeScrollMax == 0`) at `390px` (catches gutter/font overflows like Dueling DQN's 42-char `return` line).
-
-### Direction 2 — Finish Remaining Code Notes & Dark-Native Tutorial Upgrades
-- **Remaining `36` tutorials** with code `> 44` chars and **`33` tutorials** with source `ol.cs-notes` outside `.code-drop`: continue wrapping in `.code-drop`, reflowing to `codeScrollMax == 0` at `390px`, and verifying rendered dark/light.
-- **Remaining `107` tutorials** with non-adaptive SVGs: migrate using `migrate_svg_dark.py <slug> --apply && migrate_svg_dark.py <slug> --check` (fixed `.mtd-svg` false positive!). Use our 8 verified dark-native examples (`moco`, `simclr`, `simsiam`, `contrastive-learning`, `clip`, `dino`, `pcgrad`, `gradnorm`).
-- **Paper diagram PNGs vs real photos (`DARK-10`):** `tutorial-nav.js` now inverts `.png` diagrams inside `figure`, `.demo`, and `.diagram` in dark mode (while leaving `.jpg` photos and `.gif` clips untouched). If any `.png` is a real photograph or grayscale face (like `pca`'s `turk-pentland-1991-fig2.png`), add `data-theme-img="photo"` to its `<img>` tag.
-
-### Direction 3 — Audit & Repair the 9 Sidecars With Missing `paragraphId` Rows
-- Our 132-sidecar census flagged **9 sidecars** with `paragraphId` values absent from `sidecar['paragraphs']`: `generative-models` (2), `rl-model-based` (2), `q-learning` (1), `loop-transformers` (33), plus `fewer-calls`, `judging-tools`, `search-rl`, `torl`, `tool-r1` (mostly `s1-e1-l0` term refs, plus `12` prose / `7` tool / `6` equation / `5` figure / `3` code refs).
-- Run `check_markers.py --post <slug>` (now enforces `STALE-HASH-1` live hash match + unresolved-marker failure in `walkthrough-player.js`) and `rebuild_paragraphs.py` (now updates stale `domId`/`kind`/`section`/`ordinal`). For legacy splice placements with preexisting `TOOL-1`/`FIG-3` debt, run `check_markers.py --pre --script-only` + `check_markers.py --post`.
-
-### Direction 4 — Video Production & Audio Quality (Strict Mechanical Gates)
-- **Before generating ANY clip or storyboard:** Pass `python3 skills/feedback-and-governance/tools/audit_plan.py plan.json`.
-- **Before generating video from storyboard:** Pass `python3 skills/making-videos-that-hold-together/tools/audit_storyboard.py storyboard.json --max-cast 2` enforcing:
-  - `SB-3`: `duplicates == 0`, `expected_count == visible_count`.
-  - `SB-8`: **No facing/staring at the screen** (characters must look at concrete in-scene targets, never camera/screen/viewer/lens unless `facing_camera_allowed: true`).
-  - `SB-9`: **No mid-clip character identity drift** (`start/mid/end_identity_ok == true`), **zero physics/story nonsense**, **100% instruction adherence**.
-  - `SB-10`: **Expressive non-neutral facial emotions** readable on the face (bans neutral/blank/deadpan/flat/expressionless).
-- **Before delivering ANY cut:** Pass `python3 skills/making-videos-that-hold-together/tools/audit_audio_stitch.py --plan audio_plan.json --mix mix.wav --cues cues.wav --music music.wav` enforcing per-scene tracks, zero butt joints, `AUD-8` disallowed track reuse (across both `scenes[]` and `music_tracks[]`), `AUD-9` **anti-noise Foley** (bans white/pink/brown/static/synth noise + raw per-channel WAV clipping, requires `recognizable_eyes_closed: true`), and mandatory `listen_verdict == "PASS"` on every join, cue, and SFX.
-
-### Direction 5 — Keep Held Items Held Pending Explicit Ramin Go-Ahead
-- **NotebookLM stop before Attention** (88/193) — stays held until Ramin explicitly lifts it.
-- **Encrypted Full Resume on R2** — stays held until re-encrypted with Ramin's password (after `cv.html` colored words + plate header removal).
-- **Video verdicts** (Atlas V26, Pishi 150s redo), **feed rebuild scope**, and **Meta title confirmation** — stay held for Ramin.
+> **MANDATORY RULES FOR EVERY LANE:**
+> 1. **Before any multi-step build or video:** Build a structured `plan.json` (`skills/feedback-and-governance/references/what-real-planning-means.md`) and pass `python3 skills/feedback-and-governance/tools/audit_plan.py plan.json` (`PLAN-1..6`).
+> 2. **Before EVERY push to `main`:** Run `python3 skills/tutorial-studio/tools/verify_site_all.py` (**10/10 checks**).
+> 3. **Never generalize a shared-chrome landing to a held page without that page's own rendered `390px` dark & light post-reload proof** (`skills/tutorial-studio/tools/audit_rendered_390.py <slug>.html`).
+> 4. **At `98%` weekly token usage (never wait for `100%`):** Stop new work immediately, wrap up, push ready packages serially, and clean branches (`skills/daily-wrap-and-limits/SKILL.md`).
 
 ---
 
-## 2. What Gemini Just Landed & Locked Into Gates (`wt-sw-171` / `wt-static-v167` / `20261229b`)
+## 1. Critical Runtime Bugs Just Fixed by Gemini (`wt-sw-189` / `wt-static-v185` / `20261229t`)
 
-- **Computed contrast & colored terms locked in gates:** `DARK-11` (`ratio(fg, bg) >= 4.5` in `tutorial-nav.js`), `TERM-COLOR-1` (`.term-auto` in `tutorial-nav.js`), and `RES-11` (`.term-auto` in `cv.html`) are now enforced automatically by `verify_site_all.py` (10/10).
-- **Closed silent stale-hash bug:** `walkthrough-player.js` (`runCheckAnchors`) + `check_markers.py` (`MK-EL-1` + `STALE-HASH-1`) + `rebuild_paragraphs.py` (stale `domId` update).
-- **Cleaned 40/40 source `prereq open` tutorials**, fixed `DARK-10` (`.png`-only dark invert + `.diagram img`), fixed mobile 14px SVG card protrusion, fixed `.mask-cell:not(.lit)` and `.t1f-svg` dark boxes, fixed `refresh_fingerprint.py` (`indent=2`), fixed `preflight.py` `READY-2` for `div`-box figures, stripped dead HTML tags from 6 `page.css` files, and added `audit_hygiene.py` + `audit_plan.py`.
+1. **Colored Non-Bold Prose `<strong>` & Generalized Term Colorizer (`tutorial-nav.js`):**
+   - Fixed broken `main p strong` selector (0/194 tutorials have `<main>`/`<article>`) and removed `!important` white `strong` overrides — prose `<strong>`/`<b>` now render colored non-bold (`#8FB8FF` dark / `#1D4E89` light, `font-weight: 400`) across all 194 tutorials (headings/nav/buttons/references untouched).
+   - Upgraded `colorImportantTerms()` with plurals (`s`/`es`), repeat coloring (up to 4 repeats/term, `MAX=160`), and expanded ML/RL/GAN/prob vocabulary (`GAN`, `WGAN`, `PMF`, `PDF`, `CDF`, `GRPO`, `PPO`, `DDPG`, `TD3`, `SAC`, `DQN`, `feedback model`, `constitution`, etc.).
+2. **Removed Blanket SVG `#2C3E50!important` Sledgehammer & Narrow-SVG Blowup (`tutorial-nav.js` + `audit_dark_mode.py` `DARK-12` / `DIAG-14`):**
+   - Removed `svg:not([data-theme-svg="adaptive"]) text{fill:#2C3E50!important}` (which broke 303 white-on-dark labels across 114 non-adaptive SVGs) and targeted `.nsub` muted grays cleanly instead.
+   - Dropped `width:100%!important` from `@media(max-width:480px)` SVG containment so narrow `max-width:150px` SVGs (like `sac` Fig 6) never stretch 2.27×.
+   - Upgraded `fitSvgBoxText()` to use `!important` + `getBBox()`, and stripped conflicting `28px`/`25px`/`23px`/`14px !important` SVG font overrides from `ddpg`, `td3`, `sac`, `ddpg-training`, and `constitutional-ai` `page.css`.
+   - Added pastel light fills (`#eafaf1`, `#fdf0dc`, `#fef9e7`, `#eaf2f8`, `#d6e4ee`) to `migrate_svg_dark.py` and auto-fixed 7 more adaptive SVGs (**494/494** passing).
+3. **Equation Splits, Uncolored Equations, Table Drops, Code Highlighting & Beam Search Marker Fix:**
+   - Fixed `splitEqDrops()` in `tutorial-nav.js` (`EQ-6`: triangle-only button with `aria-label`, never literal `'Explanation'`; matches `data-eqline`). Merged `reward-models` Bradley-Terry Eq 1 into one `.eq-line`.
+   - Added `colorUncoloredEquations()` in `tutorial-nav.js` (non-destructive runtime KaTeX symbol coloring for the 211/1,825 uncolored `.eq-line` blocks).
+   - Added universal `.tbl-drop` table notes dropdown (`enhanceTblDrops()`) and fixed `runHighlight()` to highlight ALL `pre code` blocks (auto-adding `language-python` on the 6 tutorials missing `language-*`).
+   - Fixed `fixDarkModeInlineColors()` alpha guard (`bgRgb[3] > 0.5`) and switched `MutationObserver` to rAF-coalesced `{ childList, subtree, attributes: ['class'] }` (no 120ms white flash).
+   - Fixed `walkthrough-player.js` `enumerateUnits()` so `<p>` elements inside `.fig-drop-body` (like Beam Search `#decLenFig-drop` 2nd `<p>`) now resolve as addressable marker units!
+   - Cleaned remaining explicit HTML disclaimers (`toolformer`, `darts`, `nas-one-shot`, `multi-agent-rl`, `lora`, `reward-models` `"sample reply"`) and added `DISC-1` gate in `audit_page.py` + generic `audit_rendered_390.py` tool.
+
+---
+
+## 2. Clear Prioritized Directions for Muse
+
+1. **Direction 1 — Audio Splices Owed for Removed Disclaimers (8 Walkthroughs):**
+   - HTML disclaimers are cleaned; **8 walkthrough scripts** still speak removed illustrative/not-measured disclaimers and need surgical unit audio splices: `generative-models`, `optimizers`, `regularization`, `rl-alignment`, `rlhf`, `td3`, `toolformer`, `transformers`.
+2. **Direction 2 — Ear & Phone Marker Verification + 9 Sidecars Audit:**
+   - Complete ear / phone marker movement verification on recently landed packages (`dueling-dqn`, `rl-policy-gradients`, `reinforce`, `beam-search`, `actor-critic`, `ppo`, `rl-continuous-actions`, `ddpg`).
+   - Audit the `9` sidecars with missing `paragraphId` rows (`generative-models`, `rl-model-based`, `q-learning`, `loop-transformers`, `fewer-calls`, `judging-tools`, `search-rl`, `torl`, `tool-r1`) using `check_markers.py --post` (`STALE-HASH-1`) + `rebuild_paragraphs.py`.
+   - Run `audit_transcript.py` + `check_markers.py --pre` on the `tokenizers` walkthrough script before synthesis; keep `lora` parked and `svd`/`gaussian` marked draft until sidecars exist.
+3. **Direction 3 — Remaining Code-Notes (`codeScrollMax == 0` at `390px`) & Dark-Native SVG Backlog:**
+   - Finish remaining `30` code-fit / `29` `.code-drop` tutorials (verify rendered `codeScrollMax == 0` at `390px`, not just 44 chars) and remaining non-adaptive SVG tutorials (`migrate_svg_dark.py <slug> --apply --check`).
+   - For held `regression` routed page package, give opening-block elements distinct IDs rather than relying on section-1 fallback.
+   - Require every lane claiming skill adoption to cite 1 concrete rule + file path from first-hand read + rendered `390px` proof (`audit_rendered_390.py`).
+4. **Direction 4 — Video & Audio Work:**
+   - Always pass `audit_plan.py plan.json` -> `audit_storyboard.py storyboard.json --max-cast 2` (`SB-3/8/9/10`) -> `audit_audio_stitch.py` (`AUD-8/9` anti-noise Foley + clipping + mandatory `listen_verdict == "PASS"`).
+5. **Direction 5 — Held Items (Do NOT Touch Without Explicit Ramin Go-Ahead):**
+   - **Encrypted Full Resume on R2 (`cv.html:11235` is ALREADY wired to R2 — DO NOT re-upload or reset the URL!):** Only re-encrypt when Ramin provides his password to sync plate-header removal + colored words.
+   - **NotebookLM stop before Attention** (88/193), **video verdicts** (Atlas V26, Pishi 150s), **feed rebuild scope**, **contrastive-learning missing transcript folder**, and **Meta title confirmation** remain held for Ramin.

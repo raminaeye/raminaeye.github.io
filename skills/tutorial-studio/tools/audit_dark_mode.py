@@ -62,6 +62,16 @@ REQUIRED_DARK_NAV_PATTERNS = [
     (r"classList\.remove\('open'\)", "PREREQ-1 tutorial-nav.js must minimize .prereq/.tab-strip dropdowns by default"),
     (r'ratio\(fg,\s*bg\)\s*>=\s*4\.5', "DARK-11 tutorial-nav.js must lift computed text contrast to >= 4.5:1 against composited background (covers stylesheet class colors, not only inline styles)"),
     (r'\.term-auto\{font-weight:400;background:transparent\}', "TERM-COLOR-1 tutorial-nav.js must ship non-bold runtime category-colored technical terms (.term-auto)"),
+    (r'p strong,li strong,td strong', "TERM-COLOR-2 tutorial-nav.js must color prose <strong> non-bold across body (never <main>/<article> which 0 tutorials use)"),
+    (r'td\[data-label\]::before', "TBL-1 tutorial-nav.js must enforce readable contrast on td[data-label]::before pseudo-labels"),
+    (r'function\s+enhanceTblDrops\s*\(', "TBL-1 tutorial-nav.js must support collapsible .tbl-drop table notes dropdowns"),
+    (r'function\s+colorUncoloredEquations\s*\(', "EQ-COLOR-1 tutorial-nav.js must color uncolored KaTeX equations consistently per card"),
+]
+
+FORBIDDEN_DARK_NAV_PATTERNS = [
+    (r'svg:not\(\[data-theme-svg="adaptive"\]\)\s+text\{fill:#2C3E50!important\}', "DARK-12 blanket non-adaptive SVG text #2C3E50!important breaks 303 white-on-dark labels across 114 SVGs"),
+    (r'@media\s*\(max-width:480px\)\{figure svg,\.figure svg\{[^}]*(?<![a-z-])width:100%!important', "DIAG-14 @media(max-width:480px) must not force width:100%!important on narrow max-width SVGs (blows up sac Fig 6)"),
+    (r"nh\.textContent\s*=\s*['\"]Explanation['\"]", "EQ-6 splitEqDrops() must not emit literal 'Explanation' text in .eq-drop-head"),
 ]
 
 
@@ -73,6 +83,9 @@ def audit_shared_chrome(repo_root: Path = REPO_ROOT) -> list[str]:
 
     for pat, msg in REQUIRED_DARK_NAV_PATTERNS:
         if not re.search(pat, nav_js):
+            errors.append(msg)
+    for pat, msg in FORBIDDEN_DARK_NAV_PATTERNS:
+        if re.search(pat, nav_js):
             errors.append(msg)
 
     if "#edf3fa" in base_css:

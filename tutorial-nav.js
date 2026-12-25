@@ -421,7 +421,7 @@
      busts the cache; the registry is baked into the script. */
   try {
     var wts = document.createElement('script');
-    wts.src = href('walkthrough-player.js?v=20261229s');
+    wts.src = href('walkthrough-player.js?v=20261229t');
     wts.async = true;
     (document.head || document.documentElement).appendChild(wts);
   } catch (e) { /* nav keeps working */ }
@@ -447,6 +447,12 @@
         '.ref-drop-body{display:none;margin-top:.45rem;padding:.25rem .45rem .35rem}' +
         '.ref-drop.ref-open .ref-drop-body{display:block}' +
         '.ref-drop-body ol,.ref-drop-body ul{margin:.25rem 0 .25rem 1.2rem}' +
+        '.tbl-drop{margin:.45rem 0 1.15rem;border:1px solid #e2e8f0;border-radius:12px;padding:.4rem .65rem;background:#f8fafc}' +
+        '.tbl-drop-head{display:flex;align-items:center;gap:.4rem;width:100%;background:none;border:0;padding:10px 16px;min-height:40px;cursor:pointer;font:inherit;font-size:.9rem;font-weight:500;color:#334155;text-align:left;border-radius:10px}' +
+        '.tbl-drop-head::before{content:"\\25b8"}' +
+        '.tbl-drop.tbl-open .tbl-drop-head::before{content:"\\25be"}' +
+        '.tbl-drop-body{display:none;margin-top:.45rem;padding:12px 16px;border-left:3px solid #3B82F6;border-radius:0 12px 12px 0;line-height:1.68;font-size:.92rem}' +
+        '.tbl-drop.tbl-open .tbl-drop-body{display:block}' +
         /* Structured & color-coded dropdown bodies (Light + Dark) for equations, figures, code, and references */
         '.eq-drop-body,.fig-drop-body,.adc-drop-body,.lti-drop-body,.code-drop-body,.ref-drop-body{padding:12px 16px!important;margin-top:8px!important;border-radius:0 12px 12px 0!important;line-height:1.68!important;font-size:.92rem!important}' +
         '.fig-drop-body,.adc-drop-body,.lti-drop-body{border-left:3px solid #3B82F6!important;background:#F8FAFC!important;color:#1E293B!important}' +
@@ -473,18 +479,18 @@
         '.code-drop-body ol.cs-notes li:nth-child(3)::marker{color:#059669;font-weight:700}' +
         '.code-drop-body ol.cs-notes li:nth-child(4)::marker{color:#7C3AED;font-weight:700}' +
         '.code-drop-body ol.cs-notes li:nth-child(5)::marker{color:#E11D48;font-weight:700}' +
-        '.eq-drop-head:hover,.fig-drop-head:hover,.code-drop-head:hover,.ref-drop-head:hover{border-color:#60A5FA!important}' +
+        '.eq-drop-head:hover,.fig-drop-head:hover,.code-drop-head:hover,.ref-drop-head:hover,.tbl-drop-head:hover{border-color:#60A5FA!important}' +
         'body .crumb a:hover,body .panel-social a,body .panel-social a:hover{color:#0056b3;border-color:#0056b3}' +
         'body .tab-strip .secnum{opacity:1}' +
         'var,.mvar{font-family:Georgia,"Times New Roman",serif;font-style:italic;font-weight:400;font-size:1em;color:#1d4e89;background:#edf3fa;padding:0 .18em;border-radius:3px}' +
         'var.term{font-family:inherit;font-style:normal;font-weight:400;color:#1d4e89;background:#edf3fa;padding:0 .18em;border-radius:3px;white-space:normal}' +
         '.term-auto{font-weight:400;background:transparent}' +
         '.term-model{color:#1D4E89}.term-training{color:#92400E}.term-data{color:#0F766E}.term-math{color:#6D28D9}.term-measure{color:#BE123C}' +
-        /* Important words colored not bold, Ramin 2026-12-24 rl-alignment:
-           2559 strong terms site wide render bold white. Color them and
-           drop the bold weight in prose, headings and buttons untouched. */
-        'main p strong,main li strong,main td strong,article p strong,article li strong{font-weight:400!important;color:#1D4E89}' +
-        'html[data-theme="dark"] main p strong,html[data-theme="dark"] main li strong,html[data-theme="dark"] main td strong,html[data-theme="dark"] article p strong,html[data-theme="dark"] article li strong{color:#8FB8FF}' +
+        /* Important words colored not bold across ALL 194 tutorials (body-scoped,
+           not <main>/<article> which 0 tutorials use; headings/buttons/nav untouched). */
+        'p strong,li strong,td strong,dd strong,.lm-box strong,p b,li b,td b{font-weight:400!important;color:#1D4E89!important}' +
+        'html[data-theme="dark"] p strong,html[data-theme="dark"] li strong,html[data-theme="dark"] td strong,html[data-theme="dark"] dd strong,html[data-theme="dark"] .lm-box strong,html[data-theme="dark"] p b,html[data-theme="dark"] li b,html[data-theme="dark"] td b{font-weight:400!important;color:#8FB8FF!important}' +
+        'h1 strong,h2 strong,h3 strong,h4 strong,.topnav strong,button strong,.reflist strong,.brefs strong{color:inherit!important}' +
         'pre var,code var,.eq-line var{font:inherit;color:inherit;background:none;padding:0}' +
         'figure svg text,figure svg tspan{font-weight:400 !important}' +
         '.stat-svg .nhead,.stat-svg .ntitle,.stat-svg .nsub,.stat-svg .elabel,.stat-svg .bignum,.stat-svg .callnum,.loop-svg .ntitle,.loop-svg .nsub,.loop-svg .elabel{font-weight:400 !important;font-size:13px !important}' +
@@ -514,6 +520,11 @@
       if (refHead) {
         var refDrop = refHead.closest('.ref-drop');
         if (refDrop) return { head: refHead, drop: refDrop, cls: 'ref-open' };
+      }
+      var tblHead = target.closest('.tbl-drop-head');
+      if (tblHead) {
+        var tblDrop = tblHead.closest('.tbl-drop');
+        if (tblDrop) return { head: tblHead, drop: tblDrop, cls: 'tbl-open' };
       }
       return null;
     }
@@ -624,8 +635,35 @@
         }
       }
     }
+    function enhanceTblDrops() {
+      var tables = document.querySelectorAll('table');
+      for (var ti = 0; ti < tables.length; ti++) {
+        var tbl = tables[ti];
+        if (tbl.closest('.tbl-drop, .fig-drop, .eq-drop, .code-drop, .ref-drop')) continue;
+        var wrap = tbl.parentElement && tbl.parentElement.classList && /table-wrap|datatable-wrap|tbl-wrap/i.test(tbl.parentElement.className) ? tbl.parentElement : tbl;
+        var nxt = wrap.nextElementSibling;
+        if (!nxt || (nxt.classList && nxt.classList.contains('tbl-drop'))) continue;
+        if (nxt.tagName === 'P' && (nxt.classList.contains('table-note') || nxt.classList.contains('tbl-note') || /^\s*Table\s+\d+[\.:]/i.test(nxt.textContent || ''))) {
+          var drop = document.createElement('div');
+          drop.className = 'tbl-drop wt-ui';
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'tbl-drop-head';
+          btn.setAttribute('aria-expanded', 'false');
+          btn.setAttribute('aria-label', 'Toggle table notes');
+          btn.textContent = 'Table notes';
+          var body = document.createElement('div');
+          body.className = 'tbl-drop-body';
+          wrap.parentNode.insertBefore(drop, nxt);
+          body.appendChild(nxt);
+          drop.appendChild(btn);
+          drop.appendChild(body);
+        }
+      }
+    }
     function runDropEnhancers() {
       enhanceRefDrops();
+      enhanceTblDrops();
       enhanceDropStructure();
     }
     if (document.readyState === 'loading') {
@@ -845,10 +883,10 @@
     'nav.tut-seq{gap:12px!important;flex-wrap:wrap!important;align-items:center!important;margin:12px 0 18px!important}' +
     'nav.tut-seq a{display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;box-sizing:border-box!important;height:auto!important;min-height:44px!important;line-height:1.4!important;padding:11px 22px!important;overflow:visible!important;text-overflow:clip!important;white-space:normal!important;border-radius:999px!important;text-decoration:none!important}' +
     '.tbtn,.seg button,.demo-btn,.demo-buttons button,.attn-toggle button,.tab-strip a.tab-chip,.tab-strip a.tab-link,.prereq-chip,.crumb a{display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;box-sizing:border-box!important;height:auto!important;min-height:40px!important;line-height:1.4!important;padding:10px 18px!important;border-radius:999px!important}' +
-    '.eq-drop-head,.fig-drop-head,.code-drop-head,.ref-drop-head{box-sizing:border-box!important;padding:10px 16px!important;min-height:40px!important;line-height:1.4!important;border-radius:12px!important}' +
+    '.eq-drop-head,.fig-drop-head,.code-drop-head,.ref-drop-head,.tbl-drop-head{box-sizing:border-box!important;padding:10px 16px!important;min-height:40px!important;line-height:1.4!important;border-radius:12px!important}' +
     /* Comprehensive Dark-Default Editorial Theme across ALL 194 tutorials */
     'html[data-theme="dark"] body{background:#08090C!important;color:#E6ECF4!important}' +
-    'html[data-theme="dark"] h1,html[data-theme="dark"] h2,html[data-theme="dark"] h3,html[data-theme="dark"] h4,html[data-theme="dark"] strong,html[data-theme="dark"] b{color:#FFFFFF!important}' +
+    'html[data-theme="dark"] h1,html[data-theme="dark"] h2,html[data-theme="dark"] h3,html[data-theme="dark"] h4{color:#FFFFFF!important}' +
     'html[data-theme="dark"] p,html[data-theme="dark"] li,html[data-theme="dark"] dd,html[data-theme="dark"] dt,html[data-theme="dark"] .reflist,html[data-theme="dark"] .reflist li,html[data-theme="dark"] .worked-example,html[data-theme="dark"] .worked-example li,html[data-theme="dark"] .howto,html[data-theme="dark"] .warning,html[data-theme="dark"] .cap-card,html[data-theme="dark"] .capcard,html[data-theme="dark"] .demo-stats,html[data-theme="dark"] .demo-controls label,html[data-theme="dark"] .map-key,html[data-theme="dark"] .eq-what,html[data-theme="dark"] .eq-why,html[data-theme="dark"] .eq-legend,html[data-theme="dark"] .eq-val,html[data-theme="dark"] .stat-num,html[data-theme="dark"] .stat-label,html[data-theme="dark"] .stat-unit,html[data-theme="dark"] .stat-vs,html[data-theme="dark"] nav.prereq .prereq-takeaway,html[data-theme="dark"] nav.prereq-sec p,html[data-theme="dark"] label,html[data-theme="dark"] caption,html[data-theme="dark"] .readout,html[data-theme="dark"] .bp-hint,html[data-theme="dark"] .hint,html[data-theme="dark"] .eq-ln,html[data-theme="dark"] .eq-n,html[data-theme="dark"] .secnum,html[data-theme="dark"] .fignum,html[data-theme="dark"] .adc-drop-head,html[data-theme="dark"] .lti-drop-head,html[data-theme="dark"] .mask-lab,html[data-theme="dark"] .sl-end,html[data-theme="dark"] .walk-lbl,html[data-theme="dark"] .fam-what,html[data-theme="dark"] .t2-gauge .lab,html[data-theme="dark"] #t2KVal{color:#E6ECF4!important}' +
     'html[data-theme="dark"] .dek,html[data-theme="dark"] .caption,html[data-theme="dark"] figcaption,html[data-theme="dark"] .code-lead,html[data-theme="dark"] .playhint,html[data-theme="dark"] .viz-legend,html[data-theme="dark"] .sw-legend,html[data-theme="dark"] .sw-bench-note,html[data-theme="dark"] .fig-cite,html[data-theme="dark"] .tabs-label,html[data-theme="dark"] .prereq-label,html[data-theme="dark"] .datatable caption,html[data-theme="dark"] .stat-note,html[data-theme="dark"] .step-ind,html[data-theme="dark"] .t2-key{color:#B8C4D4!important}' +
     'html[data-theme="dark"] h1{border-bottom-color:#334054!important}' +
@@ -894,7 +932,9 @@
     'html[data-theme="dark"] .eq-drop-body .eq-why-part[data-need-badge="1"][data-part="intuition"]::before{color:#8FB8FF!important}' +
     'html[data-theme="dark"] .eq-drop-body .eq-why-part[data-need-badge="1"][data-part="mathematics"]::before{color:#C4B5FD!important}' +
     'html[data-theme="dark"] .eq-drop-body .eq-why-part[data-need-badge="1"][data-part="example"]::before{color:#7FE3D0!important}' +
-    'html[data-theme="dark"] .eq-drop-body strong,html[data-theme="dark"] .fig-drop-body strong,html[data-theme="dark"] .code-drop-body strong,html[data-theme="dark"] .ref-drop-body strong{color:#FFFFFF!important;font-weight:600!important}' +
+    'html[data-theme="dark"] .eq-drop-body strong,html[data-theme="dark"] .fig-drop-body strong,html[data-theme="dark"] .code-drop-body strong,html[data-theme="dark"] .ref-drop-body strong{color:#8FB8FF!important;font-weight:400!important}' +
+    'html[data-theme="dark"] .tbl-drop,html[data-theme="dark"] .tbl-drop-body{background:#141922!important;border-color:#334054!important;color:#E6ECF4!important}' +
+    'html[data-theme="dark"] .tbl-drop-head{background:#1E2633!important;border:1px solid #3A4960!important;color:#E6ECF4!important}' +
     'html[data-theme="dark"] .fig-drop-body li::marker,html[data-theme="dark"] .eq-drop-body li::marker{color:#8FB8FF!important;font-weight:700}' +
     'html[data-theme="dark"] .ref-drop-body li::marker{color:#A9B8FF!important;font-weight:700}' +
     'html[data-theme="dark"] .code-drop-body ol.cs-notes li:nth-child(1) .cs-n{background:#2563EB!important;color:#FFFFFF!important}' +
@@ -916,12 +956,13 @@
     'html[data-theme="dark"] .t2-gauge .bar{background:#1E2633!important;border-color:#334054!important}' +
     'html[data-theme="dark"] .eq-line,html[data-theme="dark"] .katex,html[data-theme="dark"] .katex-display{color:#F2F4F7!important}' +
     'figure svg text,.demo svg text,.diagram svg text{font-weight:400!important}' +
-    '.demo strong,.demo b,figure strong,figure b{font-weight:400!important}' +
-    'html[data-theme="dark"] svg:not([data-theme-svg="adaptive"]) text{fill:#2C3E50!important}' +
+    '.demo strong,.demo b,figure strong,figure b,.rm-rank-card.rm-best,.rm-knob-label,.rm-reply-tag,.rm-outcome,.rm-size-label,.rm-size-btn,.it-tag,.demo-controls label{font-weight:400!important}' +
+    'svg:not([data-theme-svg="adaptive"]) .nsub{fill:#3F4C5C!important}' +
+    'html[data-theme="dark"] svg:not([data-theme-svg="adaptive"]) .nsub{fill:#2C3E50!important}' +
     'html[data-theme="dark"] .eq-line,html[data-theme="dark"] .dc-quote,html[data-theme="dark"] .dc-quotes .dc-quote,html[data-theme="dark"] .code-band{background:#141922!important;color:#E6ECF4!important;border-color:#334054!important}' +
     'html[data-theme="dark"] .code-band .code-head{color:#8FB8FF!important}' +
     'html[data-theme="dark"] figure img[src$=".png"]:not([data-theme-img="photo"]),html[data-theme="dark"] .demo img[src$=".png"]:not([data-theme-img="photo"]),html[data-theme="dark"] .diagram img[src$=".png"]:not([data-theme-img="photo"]){filter:invert(.91) hue-rotate(180deg) brightness(1.04) contrast(.96);border-radius:10px}' +
-    '@media (max-width:480px){figure svg,.figure svg{max-width:100%!important;width:100%!important;margin-left:auto!important;margin-right:auto!important;box-sizing:border-box!important}}' +
+    '@media (max-width:480px){figure svg:not([style*="max-width"]),.figure svg:not([style*="max-width"]){max-width:100%!important;height:auto!important;margin-left:auto!important;margin-right:auto!important;box-sizing:border-box!important}}' +
     'html[data-theme="dark"] .bar-track,html[data-theme="dark"] .step-bar-track,html[data-theme="dark"] .mask-cell:not(.lit){background:#1E2633!important;border-color:#334054!important}' +
     'html[data-theme="dark"] a.xref{background:#2A2410!important;border-color:#8A6D00!important;color:#F0C979!important}html[data-theme="dark"] a.xref:visited{color:#F0C979!important}html[data-theme="dark"] a.xref:hover,html[data-theme="dark"] a.xref:focus-visible{background:#3A3012!important;outline-color:#F0C979!important}' +
     'html[data-theme="dark"] .dc-quote .dc-qhead{color:#FFFFFF!important}' +
@@ -1045,9 +1086,10 @@
   (function () {
     function runHighlight() {
       if (!window.hljs) return;
-      var blocks = document.querySelectorAll('pre code[class*="language-"]');
+      var blocks = document.querySelectorAll('pre code');
       for (var i = 0; i < blocks.length; i++) {
         if (blocks[i].dataset.highlighted) continue;
+        if (!/language-/.test(blocks[i].className || '')) blocks[i].classList.add('language-python');
         try { window.hljs.highlightElement(blocks[i]); } catch (e) { /* plain code stays readable */ }
       }
     }
@@ -1160,11 +1202,11 @@
       var bgRgb = parseRgb(getComputedStyle(el).backgroundColor);
       if (!isDark) {
         if (el.hasAttribute('data-orig-bg')) el.style.backgroundColor = el.getAttribute('data-orig-bg');
-      } else if (bgRgb && relLum(bgRgb[0], bgRgb[1], bgRgb[2]) > 0.65) {
+      } else if (bgRgb && bgRgb[3] > 0.5 && relLum(bgRgb[0], bgRgb[1], bgRgb[2]) > 0.65) {
         if (!el.hasAttribute('data-orig-bg')) el.setAttribute('data-orig-bg', el.style.backgroundColor || '');
         if (!el.hasAttribute('data-orig-color')) el.setAttribute('data-orig-color', el.style.color || '');
-        el.style.backgroundColor = '#141922';
-        el.style.color = '#E6ECF4';
+        el.style.setProperty('background-color', '#141922', 'important');
+        el.style.setProperty('color', '#E6ECF4', 'important');
       }
     }
     /* Whole class root fix, Ramin 2026-12-24 blue dark font on dark in
@@ -1264,42 +1306,66 @@
       if (!t.textContent.trim()) continue;
       var g = t.parentNode;
       if (!g || !g.querySelectorAll) continue;
-      var tb;
-      try { tb = t.getBBox(); } catch (e) { continue; }
-      if (!tb.width) continue;
-      var cx = tb.x + tb.width / 2, cy = tb.y + tb.height / 2;
-      var svg = t.closest('svg'); var rects = svg ? svg.querySelectorAll('rect') : g.querySelectorAll(':scope > rect');
-      var best = null;
-      for (var r = 0; r < rects.length; r++) {
-        var rx = parseFloat(rects[r].getAttribute('x') || 0);
-        var ry = parseFloat(rects[r].getAttribute('y') || 0);
-        var rw = parseFloat(rects[r].getAttribute('width') || 0);
-        var rh = parseFloat(rects[r].getAttribute('height') || 0);
-        if (rw > 40 && rh > 12 && rh <= 120 && cx >= rx && cx <= rx + rw && cy >= ry && cy <= ry + rh) {
-          if (!best || rw < best.rw) best = { rw: rw };
-        }
-      }
+      var svg = t.closest('svg');
       var cur0 = parseFloat(getComputedStyle(t).fontSize) || 14;
       if (!t.hasAttribute('data-orig-font-size')) t.setAttribute('data-orig-font-size', cur0);
       var orig0 = parseFloat(t.getAttribute('data-orig-font-size'));
       var vb = svg && svg.viewBox && svg.viewBox.baseVal;
       var scale = vb && vb.width ? svg.getBoundingClientRect().width / vb.width : 1;
       var cap = scale > 0 ? 17 / scale : orig0;
-      if (orig0 > cap && cap < cur0) t.style.fontSize = Math.max(9 / scale, Math.floor(cap * 10) / 10) + 'px';
-      if (!best || tb.width <= best.rw - 24) continue;
+      var minPx = scale > 0 ? (9 / scale) : 9;
+      if (orig0 > cap && cap < cur0) t.style.setProperty('font-size', Math.max(minPx, Math.floor(cap * 10) / 10) + 'px', 'important');
+      var tb;
+      try { tb = t.getBBox(); } catch (e) { continue; }
+      if (!tb.width) continue;
+      var cx = tb.x + tb.width / 2, cy = tb.y + tb.height / 2;
+      var rects = g.querySelectorAll(':scope > rect');
+      if (!rects.length && svg) rects = svg.querySelectorAll('rect');
+      var best = null;
+      for (var r = 0; r < rects.length; r++) {
+        var rb;
+        try { rb = rects[r].getBBox(); } catch (e) { continue; }
+        if (rb.width > 40 && rb.height > 12 && rb.height <= 160 && cx >= rb.x && cx <= rb.x + rb.width && cy >= rb.y && cy <= rb.y + rb.height) {
+          if (!best || rb.width < best.rw) best = { rw: rb.width, rh: rb.height };
+        }
+      }
+      if (!best) continue;
       var cur = parseFloat(getComputedStyle(t).fontSize) || 14;
-      if (!t.hasAttribute('data-orig-font-size')) t.setAttribute('data-orig-font-size', cur);
-      var orig = parseFloat(t.getAttribute('data-orig-font-size'));
-      var next = Math.max(9 / scale, Math.floor(orig * (best.rw - 24) / tb.width * 10) / 10);
-      if (next < cur) t.style.fontSize = next + 'px';
+      if (tb.width > best.rw - 20) {
+        var next = Math.max(minPx, Math.floor(cur * (best.rw - 20) / tb.width * 10) / 10);
+        if (next < cur) t.style.setProperty('font-size', next + 'px', 'important');
+      }
     }
   }
 
-  /* One dropdown per equation, Ramin 2026-12-24 multi-agent screenshot:
-     a card holding several equations put every explanation in one drop
-     at the bottom. Split drops whose parts carry distinct data-eqline
-     values so each equation line gets its own drop right under it, with
-     the id and data-equation the player already looks up per line. */
+  /* Color uncolored KaTeX equations consistently per card (closes the 211/1825
+     uncolored .eq-line gap site-wide without disturbing hand-colored equations). */
+  function colorUncoloredEquations() {
+    var isDark = (document.documentElement.getAttribute('data-theme') || 'dark') === 'dark';
+    var pal = isDark
+      ? ['#8FB8FF', '#FBBF24', '#5EEAD4', '#C4B5FD', '#FDA4AF']
+      : ['#1D4E89', '#B45309', '#0F766E', '#6D28D9', '#BE123C'];
+    var cards = document.querySelectorAll('.eq-card');
+    for (var ci = 0; ci < cards.length; ci++) {
+      var symMap = {}, symIdx = 0;
+      var lines = cards[ci].querySelectorAll('.eq-line');
+      for (var li = 0; li < lines.length; li++) {
+        var k = lines[li].querySelector('.katex');
+        if (!k || k.querySelector('[style*="color"]:not([data-wt-eq-col])')) continue;
+        var syms = k.querySelectorAll('.mord.mathnormal, .mord.mathit');
+        for (var si = 0; si < syms.length; si++) {
+          var s = syms[si];
+          if (s.children.length) continue;
+          var key = (s.textContent || '').trim();
+          if (!key || key.length > 3 || /^\d+$/.test(key)) continue;
+          if (!symMap[key]) { symMap[key] = pal[symIdx % pal.length]; symIdx++; }
+          s.setAttribute('data-wt-eq-col', '1');
+          s.style.color = symMap[key];
+        }
+      }
+    }
+  }
+
   function splitEqDrops() {
     var drops = document.querySelectorAll('.eq-drop');
     for (var i = 0; i < drops.length; i++) {
@@ -1318,10 +1384,10 @@
       drop.setAttribute('data-eq-split', '1');
       var card = drop.closest('.eq-card');
       var cardId = card && card.id ? card.id : '';
-      var head = drop.querySelector(':scope > .eq-drop-head');
       for (var li = 0; li < lines.length; li++) {
         var line = lines[li];
         var eq = line.getAttribute('data-equation') || ('line' + (li + 1));
+        var targetEqLine = line.getAttribute('data-eqline') || distinct[li];
         var nd = document.createElement('div');
         nd.className = 'eq-drop';
         nd.setAttribute('data-equation', eq);
@@ -1332,15 +1398,17 @@
         nh.className = 'eq-drop-head';
         nh.setAttribute('aria-expanded', 'false');
         nh.setAttribute('aria-label', 'Toggle equation explanation');
-        nh.textContent = 'Explanation';
+        nh.textContent = '';
         var nb = document.createElement('div');
         nb.className = 'eq-drop-body';
         for (var pi = 0; pi < parts.length; pi++) {
-          if (parts[pi].getAttribute('data-eqline') === distinct[li]) nb.appendChild(parts[pi]);
+          if (parts[pi].getAttribute('data-eqline') === targetEqLine) nb.appendChild(parts[pi]);
         }
         nd.appendChild(line);
-        nd.appendChild(nh);
-        nd.appendChild(nb);
+        if (nb.childNodes.length) {
+          nd.appendChild(nh);
+          nd.appendChild(nb);
+        }
         drop.parentNode.insertBefore(nd, drop);
       }
       drop.remove();
@@ -1372,28 +1440,44 @@
     fixDarkModeInlineColors();
     fitSvgBoxText();
     floorToolFonts();
-    /* Tools rerender cards on every step, after the load time fixes, so
-       new white reply boxes escaped the dark contrast fixer. Watch for
-       added nodes and rerun the fixes, debounced. */
+    colorUncoloredEquations();
+    /* Re-apply tool dark contrast, SVG fit, and font floor on dynamic updates
+       using rAF coalescing (eliminating 120ms white flashes) and watching
+       attribute/class toggles as well as childList mutations. */
     if (!window.__wtToolFixObserver && window.MutationObserver) {
       window.__wtToolFixObserver = true;
-      var pending = null;
+      var pendingRaf = 0;
+      var inFix = false;
+      function scheduleToolFix() {
+        if (inFix || pendingRaf) return;
+        pendingRaf = requestAnimationFrame(function () {
+          pendingRaf = 0;
+          inFix = true;
+          try {
+            fixDarkModeInlineColors();
+            fitSvgBoxText();
+            floorToolFonts();
+            colorUncoloredEquations();
+          } finally {
+            setTimeout(function () { inFix = false; }, 32);
+          }
+        });
+      }
       new MutationObserver(function (muts) {
+        if (inFix) return;
         for (var mi = 0; mi < muts.length; mi++) {
-          if (muts[mi].addedNodes.length) {
-            clearTimeout(pending);
-            pending = setTimeout(function () {
-              fixDarkModeInlineColors();
-              fitSvgBoxText();
-              floorToolFonts();
-            }, 120);
+          if (muts[mi].addedNodes.length || muts[mi].type === 'attributes') {
+            scheduleToolFix();
             break;
           }
         }
-      }).observe(document.body, { childList: true, subtree: true });
+      }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
     }
+    window.addEventListener('site-theme-change', colorUncoloredEquations);
     setTimeout(fitSvgBoxText, 500);
     setTimeout(fitSvgBoxText, 1600);
+    setTimeout(colorUncoloredEquations, 800);
+    setTimeout(colorUncoloredEquations, 2400);
     setTimeout(fixDarkModeInlineColors, 500);
     setTimeout(fixDarkModeInlineColors, 1400);
     setTimeout(fixDarkModeInlineColors, 3200);
@@ -1463,11 +1547,11 @@
   function colorImportantTerms() {
     try {
       var CATS = {
-        model: ['residual connection','shortcut connection','skip connection','residual block','bottleneck block','identity mapping','feature map','convolutional network','neural network','transformer block','attention head','self-attention','cross-attention','multi-head attention','positional encoding','token embedding','embedding','encoder','decoder','backbone','classifier','convolution','kernel','stride','padding','pooling','activation','rectified linear unit','relu','sigmoid','softmax','layer normalization','batch normalization','group normalization','normalization','residual','shortcut','bottleneck','architecture','parameter','weight matrix','hidden layer','output layer','input layer','vocabulary','tokenizer','token','policy network','value network','q-table','q-function','value function','policy','critic','actor','replay buffer','target network','world model','latent space','latent','generative model','discriminator','generator','diffusion model','mixture of experts','expert','router','adapter','lora','quantization','pruning','distillation','cluster','centroid','decision tree','random forest','support vector','kernel trick','principal component','eigenvector','eigenvalue'],
-        training: ['gradient descent','stochastic gradient descent','backpropagation','learning rate','weight decay','dropout','regularization','overfitting','underfitting','generalization','optimization','optimizer','momentum','gradient','loss function','cross-entropy','cross entropy','mean squared error','training set','validation set','test set','mini-batch','batch size','epoch','fine-tuning','fine tuning','pretraining','pre-training','reward','discount factor','discount','exploration','exploitation','epsilon-greedy','temporal difference','td error','advantage','return','episode','trajectory','rollout','update rule','target','convergence','divergence','vanishing gradient','exploding gradient','data augmentation','augmentation','label smoothing','early stopping','checkpoint'],
-        data: ['training data','input','output','label','dataset','data distribution','distribution','sample','observation','state','action','environment','agent','image','pixel','sequence','context window','context','prompt','corpus','text','signal','frequency','spectrum','filter','noise','feature','representation','manifold','dimension','class','category'],
-        math: ['probability distribution','probability','likelihood','log-likelihood','entropy','kl divergence','divergence','variance','covariance','standard deviation','mean','median','matrix','vector','tensor','determinant','rank','norm','dot product','cosine similarity','projection','linear algebra','bayes rule','posterior','prior','expectation','derivative','integral','logarithm','exponential','dimension','eigen decomposition','singular value','orthogonal','gradient','hessian','jacobian'],
-        measure: ['accuracy','precision','recall','f1 score','perplexity','bleu','error rate','test error','training error','generalization error','bias','variance','mean squared error','loss','score','metric','benchmark','evaluation','calibration','confidence','uncertainty']
+        model: ['residual connection','shortcut connection','skip connection','residual block','bottleneck block','identity mapping','feature map','convolutional network','neural network','transformer block','transformer','attention head','self-attention','cross-attention','multi-head attention','flash attention','attention','positional encoding','token embedding','embedding','encoder','decoder','backbone','classifier','convolution','kernel','stride','padding','pooling','activation','rectified linear unit','relu','leakyrelu','sigmoid','softmax','layer normalization','batch normalization','group normalization','rms norm','normalization','residual','shortcut','bottleneck','architecture','parameter','weight matrix','hidden layer','output layer','input layer','vocabulary','tokenizer','token','policy network','value network','reward model','feedback model','value head','q-table','q-function','q-value','value function','policy','critic','actor','replay buffer','target network','world model','latent space','latent','generative model','discriminator','generator','diffusion model','mixture of experts','expert','router','adapter','lora','quantization','pruning','distillation','cluster','centroid','decision tree','random forest','support vector','kernel trick','principal component','eigenvector','eigenvalue','gan','wgan','ppo','grpo','ddpg','td3','sac','dqn','kv cache','rope','bpe','wordpiece','unigram','verifier'],
+        training: ['gradient descent','stochastic gradient descent','backpropagation','learning rate','weight decay','dropout','regularization','overfitting','underfitting','generalization','optimization','optimizer','momentum','gradient','loss function','cross-entropy','cross entropy','mean squared error','training set','validation set','test set','mini-batch','batch size','epoch','fine-tuning','fine tuning','pretraining','pre-training','reward','discount factor','discount','exploration','exploitation','epsilon-greedy','temporal difference','td error','advantage','baseline','return','episode','trajectory','rollout','update rule','target','convergence','divergence','vanishing gradient','exploding gradient','data augmentation','augmentation','label smoothing','early stopping','checkpoint','clipping','kl penalty','entropy bonus','importance ratio','surrogate','mode collapse','minimax','nash equilibrium','constitution','preference','beam search','nucleus sampling','temperature'],
+        data: ['training data','input','output','label','dataset','data distribution','distribution','sample','observation','state','action','environment','agent','image','pixel','sequence','context window','context','prompt','corpus','text','signal','frequency','spectrum','filter','noise','feature','representation','manifold','dimension','class','category','tool call','grounding'],
+        math: ['probability distribution','probability','likelihood','log-likelihood','entropy','kl divergence','divergence','variance','covariance','standard deviation','mean','median','matrix','vector','tensor','determinant','rank','norm','dot product','cosine similarity','projection','linear algebra','bayes rule','posterior','prior','expectation','derivative','integral','logarithm','exponential','eigen decomposition','singular value','orthogonal','hessian','jacobian','pmf','pdf','cdf','lipschitz','wasserstein','bradley-terry'],
+        measure: ['accuracy','precision','recall','f1 score','perplexity','bleu','error rate','test error','training error','generalization error','bias','loss','score','metric','benchmark','evaluation','calibration','confidence','uncertainty','hallucination']
       };
       var termCat = {}, terms = [];
       Object.keys(CATS).forEach(function (cat) {
@@ -1475,15 +1559,15 @@
       });
       terms.sort(function (a, b) { return b.length - a.length; });
       var esc = function (s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); };
-      var re = new RegExp('\\b(' + terms.map(esc).join('|') + ')\\b', 'gi');
-      var seen = {}, count = 0, MAX = 80;
+      var re = new RegExp('\\b(' + terms.map(esc).join('|') + ')(s|es)?\\b', 'gi');
+      var seen = {}, count = 0, MAX = 160;
       var root = document.querySelector('main, article, .container') || document.body;
       if (!root) return;
       var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
         acceptNode: function (n) {
           var p = n.parentElement;
           if (!p || !n.nodeValue || n.nodeValue.trim().length < 3) return NodeFilter.FILTER_REJECT;
-          if (p.closest('pre,code,a,button,h1,h2,h3,h4,figure,figcaption,table,svg,var,script,style,.reflist,.tab-strip,.prereq,.topnav,.code-drop-head,.eq-drop-head,.fig-drop-head,.ref-drop-head')) return NodeFilter.FILTER_REJECT;
+          if (p.closest('pre,code,a,button,h1,h2,h3,h4,figure,figcaption,table,svg,var,script,style,.reflist,.brefs,.tab-strip,.prereq,.topnav,.code-drop-head,.eq-drop-head,.fig-drop-head,.ref-drop-head,.tbl-drop-head,.term-auto')) return NodeFilter.FILTER_REJECT;
           if (!p.closest('p,li,dd,dt,blockquote')) return NodeFilter.FILTER_REJECT;
           return NodeFilter.FILTER_ACCEPT;
         }
@@ -1495,16 +1579,19 @@
         var text = node.nodeValue, frag = null, last = 0, m;
         re.lastIndex = 0;
         while ((m = re.exec(text)) !== null && count < MAX) {
-          var key = m[1].toLowerCase();
-          if (seen[key]) continue;
-          seen[key] = 1; count++;
+          var base = m[1].toLowerCase();
+          var cat = termCat[base];
+          if (!cat) continue;
+          seen[base] = (seen[base] || 0) + 1;
+          if (seen[base] > 4) continue;
+          count++;
           if (!frag) frag = document.createDocumentFragment();
           frag.appendChild(document.createTextNode(text.slice(last, m.index)));
           var span = document.createElement('span');
-          span.className = 'term-auto term-' + termCat[key];
-          span.textContent = m[1];
+          span.className = 'term-auto term-' + cat;
+          span.textContent = m[0];
           frag.appendChild(span);
-          last = m.index + m[1].length;
+          last = m.index + m[0].length;
         }
         if (frag) {
           frag.appendChild(document.createTextNode(text.slice(last)));

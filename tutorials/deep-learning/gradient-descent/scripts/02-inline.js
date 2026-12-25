@@ -3,6 +3,7 @@
      var canvas = document.getElementById('gdCanvas');
      if (!canvas || !canvas.getContext) return;
      var ctx = canvas.getContext('2d');
+     function tok(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim();}
      var W = canvas.width, H = canvas.height;
      var SC = 1, FS = 12, padL = 48, padR = 18, padT = 18, padB = 42;
      function measure() {
@@ -71,10 +72,10 @@
        ctx.clearRect(0, 0, W, H);
        var st = STEPS[step];
        /* axes */
-       ctx.strokeStyle = '#bdc3c7'; ctx.lineWidth = Math.max(1, Math.round(SC));
+       ctx.strokeStyle = tok('--fig-border'); ctx.lineWidth = Math.max(1, Math.round(SC));
        ctx.beginPath(); ctx.moveTo(padL, padT); ctx.lineTo(padL, H - padB); ctx.lineTo(W - padR, H - padB); ctx.stroke();
        /* the loss curve */
-       ctx.strokeStyle = '#2c3e50'; ctx.lineWidth = Math.max(2, Math.round(2.5 * SC));
+       ctx.strokeStyle = tok('--fig-ink'); ctx.lineWidth = Math.max(2, Math.round(2.5 * SC));
        ctx.beginPath();
        for (var i = 0; i <= 200; i++) {
          var xx = XMIN + (XMAX - XMIN) * i / 200;
@@ -83,7 +84,7 @@
        }
        ctx.stroke();
        /* axis labels */
-       ctx.font = FS + 'px sans-serif'; ctx.fillStyle = '#7f8c8d';
+       ctx.font = FS + 'px sans-serif'; ctx.fillStyle = tok('--fig-muted');
        ctx.textAlign = 'center';
        ctx.fillText('weight', (padL + W - padR) / 2, H - Math.round(10 * SC));
        ctx.save();
@@ -92,12 +93,12 @@
        ctx.fillText('loss', 0, 0);
        ctx.restore();
        /* visited dots */
-       ctx.fillStyle = '#95a5a6';
+       ctx.fillStyle = tok('--fig-muted');
        for (var v = 0; v < st.i; v++) {
          ctx.beginPath(); ctx.arc(xPix(PTS[v]), yPix(f(PTS[v])), Math.max(3, Math.round(4.5 * SC)), 0, 2 * Math.PI); ctx.fill();
        }
        if (st.i > 0) {
-         ctx.font = FS + 'px sans-serif'; ctx.fillStyle = '#7f8c8d'; ctx.textAlign = 'left';
+         ctx.font = FS + 'px sans-serif'; ctx.fillStyle = tok('--fig-muted'); ctx.textAlign = 'left';
          ctx.fillText('earlier spots (gray)', xPix(PTS[0]) + Math.round(10 * SC), yPix(f(PTS[0])) - Math.round(4 * SC));
        }
        /* tangent on slope / step / done */
@@ -108,16 +109,16 @@
          if (s < 0 && f(PTS[st.i]) + s * dx < 0.15) dx = (f(PTS[st.i]) - 0.15) / -s;
          var x1 = PTS[st.i] - dx, y1 = f(PTS[st.i]) - s * dx;
          var x2 = PTS[st.i] + dx, y2 = f(PTS[st.i]) + s * dx;
-         ctx.strokeStyle = '#8e44ad'; ctx.lineWidth = Math.max(2, Math.round(2.5 * SC));
+         ctx.strokeStyle = tok('--fig-violet'); ctx.lineWidth = Math.max(2, Math.round(2.5 * SC));
          ctx.setLineDash([Math.round(7 * SC), Math.round(5 * SC)]);
          ctx.beginPath(); ctx.moveTo(xPix(x1), yPix(y1)); ctx.lineTo(xPix(x2), yPix(y2)); ctx.stroke();
          ctx.setLineDash([]);
          /* fix wave 5 (R9 G4): no word on the tangent; the card's legend names it */
        }
        /* the walker */
-       ctx.fillStyle = '#e74c3c';
+       ctx.fillStyle = tok('--fig-rose');
        ctx.beginPath(); ctx.arc(xPix(ballX), yPix(f(ballX)), Math.max(5, Math.round(8 * SC)), 0, 2 * Math.PI); ctx.fill();
-       ctx.strokeStyle = '#fff'; ctx.lineWidth = Math.max(1.5, Math.round(2 * SC)); ctx.stroke();
+       ctx.strokeStyle = tok('--fig-panel'); ctx.lineWidth = Math.max(1.5, Math.round(2 * SC)); ctx.stroke();
        /* downhill arrow on step: drawn after the walker so the contact
           stays visible. Its endpoint is the new walker dot itself,
           PTS[st.i + 1] on the curve, so the arrowhead tip lands on the
@@ -137,10 +138,10 @@
          if (Math.hypot(tipx - p1x, tipy - p1y) < hl * 1.6) {
            p1x = tipx - hl * 1.6 * Math.cos(ang); p1y = tipy - hl * 1.6 * Math.sin(ang);
          }
-         ctx.strokeStyle = '#e74c3c'; ctx.lineWidth = Math.max(3, Math.round(3.5 * SC));
+         ctx.strokeStyle = tok('--fig-rose'); ctx.lineWidth = Math.max(3, Math.round(3.5 * SC));
          ctx.beginPath(); ctx.moveTo(p1x, p1y);
          ctx.lineTo(tipx - hl * 0.7 * Math.cos(ang), tipy - hl * 0.7 * Math.sin(ang)); ctx.stroke();
-         ctx.fillStyle = '#e74c3c';
+         ctx.fillStyle = tok('--fig-rose');
          ctx.beginPath();
          ctx.moveTo(tipx, tipy);
          ctx.lineTo(tipx - hl * Math.cos(ang - 0.45), tipy - hl * Math.sin(ang - 0.45));
@@ -214,6 +215,7 @@
      nextBtn.addEventListener('click', function () { if (step < STEPS.length - 1) { step++; render(); } });
      resetBtn.addEventListener('click', function () { step = 0; ballX = PTS[0]; render(); });
      window.addEventListener('resize', draw);
+     window.addEventListener('site-theme-change', draw);
      render();
    })();
    

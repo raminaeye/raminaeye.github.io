@@ -22,6 +22,7 @@
      if (!canvas || !canvas.getContext) return;
      var ctx = canvas.getContext('2d');
      var cctx = curve.getContext('2d');
+     function tok(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim();}
 
      var X0 = -3, X1 = 3, Y0 = -3, Y1 = 3;
      var W = canvas.width, H = canvas.height;
@@ -75,7 +76,7 @@
      })();
      var heat = document.createElement('canvas');
      heat.width = HN; heat.height = HN;
-     (function () {
+     function buildHeat() {
        var hctx = heat.getContext('2d');
        var img = hctx.createImageData(HN, HN);
        var fmin = -7.4 + LOFF, fmax = 3.0 + LOFF;
@@ -91,13 +92,17 @@
          var shade = Math.max(0, (nx * -0.5 + ny * -0.5 + 0.7071) / nl);
          var f2 = 0.84 + 0.32 * shade;
          var o = (j * HN + i) * 4;
-         img.data[o] = Math.min(255, Math.round((38 + (244 - 38) * t) * f2));
-         img.data[o + 1] = Math.min(255, Math.round((52 + (247 - 52) * t) * f2));
-         img.data[o + 2] = Math.min(255, Math.round((110 + (251 - 110) * t) * f2));
+         var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+         var lo = dark ? [10, 16, 34] : [38, 52, 110];
+         var hi = dark ? [72, 92, 132] : [244, 247, 251];
+         img.data[o] = Math.min(255, Math.round((lo[0] + (hi[0] - lo[0]) * t) * f2));
+         img.data[o + 1] = Math.min(255, Math.round((lo[1] + (hi[1] - lo[1]) * t) * f2));
+         img.data[o + 2] = Math.min(255, Math.round((lo[2] + (hi[2] - lo[2]) * t) * f2));
          img.data[o + 3] = 255;
        }
        hctx.putImageData(img, 0, 0);
-     })();
+     }
+     buildHeat();
 
      /* marching squares contours, stored in data coords so pads can rescale */
      var GN = 130, grid = [];
@@ -213,14 +218,14 @@
      function draw(showStats) {
        measure();
        ctx.clearRect(0, 0, W, H);
-       ctx.fillStyle = '#f7f9fc';
+       ctx.fillStyle = tok('--fig-bg');
        ctx.fillRect(0, 0, W, H);
        ctx.save();
        ctx.imageSmoothingEnabled = true;
        ctx.drawImage(heat, padL, padT, W - padL - padR, H - padT - padB);
        ctx.restore();
        /* equal-loss contours */
-       ctx.strokeStyle = 'rgba(35,55,85,0.45)';
+       ctx.strokeStyle = tok('--fig-muted'); ctx.globalAlpha = 0.45;
        ctx.lineWidth = 1.5;
        ctx.beginPath();
        CONTOURS.forEach(function (segs) {
@@ -231,11 +236,11 @@
        });
        ctx.stroke();
        /* axes */
-       ctx.strokeStyle = '#8a99a8'; ctx.lineWidth = 1;
+       ctx.globalAlpha = 1; ctx.strokeStyle = tok('--fig-border'); ctx.lineWidth = 1;
        ctx.beginPath();
        ctx.moveTo(padL, padT); ctx.lineTo(padL, H - padB); ctx.lineTo(W - padR, H - padB);
        ctx.stroke();
-       ctx.fillStyle = '#5d6d7e'; ctx.font = FS + 'px sans-serif'; ctx.textAlign = 'center';
+       ctx.fillStyle = tok('--fig-muted'); ctx.font = FS + 'px sans-serif'; ctx.textAlign = 'center';
        for (var t = -3; t <= 3; t++) {
          ctx.fillText(mn(t), xPix(t), H - padB + Math.round(18 * SC));
          ctx.textAlign = 'right';
@@ -246,7 +251,7 @@
        /* fix wave 5 (R9 G5): every label records its box, so later labels can avoid it */
        var LBOX = [];
        function lblBox(text, px, py, align) {
-         ctx.font = 'bold ' + Math.round(13 * SC) + 'px sans-serif';
+         ctx.font = Math.round(13 * SC) + 'px sans-serif';
          var w = ctx.measureText(text).width, hh = 13 * SC;
          if (align === 'left') px = Math.min(px, W - padR - w);
          else if (align === 'center') px = Math.max(padL + w / 2, Math.min(px, W - padR - w / 2));
@@ -257,7 +262,7 @@
        function hits(b) { return LBOX.some(function (q) { return b[0] < q[2] && b[2] > q[0] && b[1] < q[3] && b[3] > q[1]; }); }
        function haloLabel(text, px, py, align) {
          LBOX.push(lblBox(text, px, py, align));
-         ctx.font = 'bold ' + Math.round(13 * SC) + 'px sans-serif';
+         ctx.font = Math.round(13 * SC) + 'px sans-serif';
          /* keep the label inside the plot rect on narrow screens */
          var w = ctx.measureText(text).width;
          if (align === 'left') px = Math.min(px, W - padR - w);
@@ -265,14 +270,14 @@
          else px = Math.max(px, padL + w);
          ctx.textAlign = align;
          ctx.lineWidth = Math.round(4 * SC);
-         ctx.strokeStyle = 'rgba(255,255,255,0.92)';
+         ctx.strokeStyle = tok('--fig-panel');
          ctx.strokeText(text, px, py);
-         ctx.fillStyle = '#2c3e50';
+         ctx.fillStyle = tok('--fig-ink');
          ctx.fillText(text, px, py);
          ctx.textAlign = 'center';
        }
-       ctx.fillStyle = '#f1c40f';
-       ctx.strokeStyle = '#7d6608'; ctx.lineWidth = 2;
+       ctx.fillStyle = tok('--fig-teal');
+       ctx.strokeStyle = tok('--fig-ink'); ctx.lineWidth = 2;
        ctx.beginPath(); ctx.arc(xPix(GLOBAL[0]), yPix(GLOBAL[1]), Math.round(9 * SC), 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
        LBOX.push([xPix(GLOBAL[0]) - 10 * SC, yPix(GLOBAL[1]) - 10 * SC, xPix(GLOBAL[0]) + 10 * SC, yPix(GLOBAL[1]) + 10 * SC]);
        LBOX.push([xPix(LOCAL[0]) - 8 * SC, yPix(LOCAL[1]) - 8 * SC, xPix(LOCAL[0]) + 8 * SC, yPix(LOCAL[1]) + 8 * SC]);
@@ -309,8 +314,8 @@
        var lLP = pitPos(LOCAL, 'local minimum', (startNearPit ? [BEL, [0, -22, 'center']] : [[0, -22, 'center'], BEL]).concat([RGT, LFT], FAR));
        var gLY = gLP[1], lLY = lLP[1];
        haloLabel('global minimum', gLP[0], gLP[1], gLP[2]);
-       ctx.fillStyle = '#e67e22';
-       ctx.strokeStyle = '#7e5109'; ctx.lineWidth = 2;
+       ctx.fillStyle = tok('--fig-amber');
+       ctx.strokeStyle = tok('--fig-ink'); ctx.lineWidth = 2;
        ctx.beginPath(); ctx.arc(xPix(LOCAL[0]), yPix(LOCAL[1]), Math.round(7 * SC), 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
        /* below the pit: the shallow-pit start sits above-left of it */
        /* fix wave 4 (recheck-3 R6 m9): when the start sits above-left of the pit, the pit's label moves below it, clear of the start dot and its label */
@@ -318,7 +323,7 @@
        /* P74: ring the minimum the readout names, in the readout's color */
        if (!S.timer && (S.status === 'converged at the global minimum' || S.status === 'converged at the local minimum')) {
          var ringG = S.status === 'converged at the global minimum', ringP = ringG ? GLOBAL : LOCAL;
-         ctx.strokeStyle = ringG ? '#7d6608' : '#935116'; ctx.lineWidth = Math.max(2, Math.round(3 * SC));
+         ctx.strokeStyle = ringG ? tok('--fig-teal') : tok('--fig-amber'); ctx.lineWidth = Math.max(2, Math.round(3 * SC));
          ctx.beginPath(); ctx.arc(xPix(ringP[0]), yPix(ringP[1]), Math.round(17 * SC), 0, 2 * Math.PI); ctx.stroke();
        }
        /* trail: faint full path plus a strong recent segment, clipped to plot */
@@ -330,14 +335,14 @@
          ctx.lineJoin = 'round'; ctx.lineCap = 'round';
          /* fix wave 5 (R9 G6): at learning rates of 0.5 and up the walk bounces across the map, so only its last few segments are drawn */
          var big = S.lr >= 0.5, n = S.trail.length, f0 = big ? Math.max(0, n - 40) : 0;
-         ctx.strokeStyle = 'rgba(231,76,60,0.28)'; ctx.lineWidth = 2.5; ctx.beginPath();
+         ctx.strokeStyle = tok('--fig-rose'); ctx.globalAlpha = 0.28; ctx.lineWidth = 2.5; ctx.beginPath();
          S.trail.slice(f0).forEach(function (p, i) {
            var px = xPix(p[0]), py = yPix(p[1]);
            if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
          });
          ctx.stroke();
          var m = Math.min(n, big ? 12 : 90), st = n - m;
-         ctx.strokeStyle = '#e74c3c'; ctx.lineWidth = 3.5; ctx.beginPath();
+         ctx.globalAlpha = 1; ctx.strokeStyle = tok('--fig-rose'); ctx.lineWidth = 3.5; ctx.beginPath();
          for (var i = st; i < n; i++) {
            var qx = xPix(S.trail[i][0]), qy = yPix(S.trail[i][1]);
            if (i === st) ctx.moveTo(qx, qy); else ctx.lineTo(qx, qy);
@@ -354,9 +359,9 @@
        ctx.beginPath();
        ctx.rect(padL, padT, W - padL - padR, H - padT - padB);
        ctx.clip();
-       ctx.fillStyle = '#27ae60';
+       ctx.fillStyle = tok('--fig-teal');
        ctx.beginPath(); ctx.arc(xPix(S.sx), yPix(S.sy), Math.round(7 * SC), 0, 2 * Math.PI); ctx.fill();
-       ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
+       ctx.strokeStyle = tok('--fig-panel'); ctx.lineWidth = 2; ctx.stroke();
        ctx.restore();
        /* above the start dot, except next to the deep pit, where the
           global-minimum label sits above it: there, to its left */
@@ -386,15 +391,15 @@
          var tt = Math.min(tx, ty, 1);
          bx = cxp + ddx * tt; by = cyp + ddy * tt;
        }
-       ctx.fillStyle = 'rgba(255,255,255,0.9)';
+       ctx.fillStyle = tok('--fig-panel'); ctx.globalAlpha = 0.9;
        ctx.beginPath(); ctx.arc(bx, by, m11, 0, 2 * Math.PI); ctx.fill();
-       ctx.fillStyle = '#c0392b';
+       ctx.globalAlpha = 1; ctx.fillStyle = tok('--fig-rose');
        ctx.beginPath(); ctx.arc(bx, by, Math.round(7 * SC), 0, 2 * Math.PI); ctx.fill();
        ctx.restore();
        if (out) {
          /* outward arrow from the pinned ball, and the word on the plot */
          var ang = Math.atan2(by - (padT + H - padB) / 2, bx - (padL + W - padR) / 2);
-         ctx.strokeStyle = '#c0392b'; ctx.fillStyle = '#c0392b'; ctx.lineWidth = Math.max(2, 2.5 * SC);
+         ctx.strokeStyle = tok('--fig-rose'); ctx.globalAlpha = 1; ctx.fillStyle = tok('--fig-rose'); ctx.lineWidth = Math.max(2, 2.5 * SC);
          var a0 = m11 + 2 * SC, a1 = m11 + 2 * SC;
          ctx.beginPath();
          ctx.moveTo(bx - Math.cos(ang) * (a0 + 18 * SC), by - Math.sin(ang) * (a0 + 18 * SC));
@@ -402,7 +407,7 @@
          ctx.stroke();
          /* the word sits beside the pinned walker, on the side farthest
             from both pit markers and their labels */
-         ctx.font = 'bold ' + Math.round(13 * SC) + 'px sans-serif';
+         ctx.font = Math.round(13 * SC) + 'px sans-serif';
          var lw = ctx.measureText('diverges').width, lh = 13 * SC;
          var avoid = [[xPix(GLOBAL[0]), yPix(GLOBAL[1])], [gLP[0], gLY],
                       [xPix(LOCAL[0]), yPix(LOCAL[1])], [lLP[0], lLY]];
@@ -451,7 +456,7 @@
        var pL = Math.round(52 * cS), pR = Math.round(10 * cS),
            pT = Math.round(22 * cS), pB = Math.round(24 * cS);
        cctx.clearRect(0, 0, w, h);
-       cctx.fillStyle = '#fbfcfe';
+       cctx.fillStyle = tok('--fig-bg');
        cctx.fillRect(0, 0, w, h);
        var ylo = 0, yhi = Math.max(S.maxLoss, 1);
        var hist = S.hist;
@@ -468,15 +473,15 @@
        var plotHCss = (h - pT - pB) / cS;
        var maxTicks = Math.max(2, Math.min(8, Math.floor(plotHCss / 14)));
        for (i = 0; i < steps.length; i++) { if ((yhi - ylo) / steps[i] <= maxTicks) { st = steps[i]; break; } }
-       cctx.strokeStyle = '#dfe6ee'; cctx.lineWidth = 1;
-       cctx.fillStyle = '#7f8c8d'; cctx.font = cFS + 'px sans-serif'; cctx.textAlign = 'right';
+       cctx.strokeStyle = tok('--fig-grid'); cctx.lineWidth = 1;
+       cctx.fillStyle = tok('--fig-muted'); cctx.font = cFS + 'px sans-serif'; cctx.textAlign = 'right';
        for (var v = Math.ceil(ylo / st) * st; v <= yhi + 1e-9; v += st) {
          var Y = cy(v);
          cctx.beginPath(); cctx.moveTo(pL, Y); cctx.lineTo(w - pR, Y); cctx.stroke();
          cctx.fillText(mn(fmtTick(v)), pL - Math.round(6 * cS), Y + Math.round(4 * cS));
        }
        /* x-axis: elapsed steps only, with tick labels */
-       cctx.textAlign = 'center'; cctx.fillStyle = '#7f8c8d';
+       cctx.textAlign = 'center'; cctx.fillStyle = tok('--fig-muted');
        var n = hist.length;
        var lastStep = -1;
        [0, 0.25, 0.5, 0.75, 1].forEach(function (f) {
@@ -487,11 +492,11 @@
        });
        cctx.textAlign = 'left';
        /* the title sits in its own band above the plot, never on the curve */
-       cctx.fillStyle = '#5d6d7e'; cctx.font = 'bold ' + cFS + 'px sans-serif';
+       cctx.fillStyle = tok('--fig-muted'); cctx.font = cFS + 'px sans-serif';
        cctx.fillText('loss vs step', pL, Math.round(15 * cS));
        cctx.font = cFS + 'px sans-serif';
        if (hist.length > 1) {
-         cctx.strokeStyle = '#2c3e50'; cctx.lineWidth = 2.5; cctx.beginPath();
+         cctx.strokeStyle = tok('--fig-ink'); cctx.lineWidth = 2.5; cctx.beginPath();
          hist.forEach(function (v, i) {
            var X = cx(i), Y = cy(v);
            if (i === 0) cctx.moveTo(X, Y); else cctx.lineTo(X, Y);
@@ -505,17 +510,17 @@
        var gr = landG(S.x, S.y);
        var gn = Math.sqrt(gr[0] * gr[0] + gr[1] * gr[1]);
        var st = S.status;
-       if (S.timer) { stats.innerHTML = '<span style="color:#7f8c8d">running&#8230; the result shows when the run ends</span>'; reserveLandStats(); return; }
+       if (S.timer) { stats.innerHTML = '<span style="color:var(--fig-muted)">running&#8230; the result shows when the run ends</span>'; reserveLandStats(); return; }
        if (st === 'diverged') {
-         stats.innerHTML = '<strong style="color:#c0392b">diverged</strong>';
+         stats.innerHTML = '<span style="color:var(--fig-rose)">diverged</span>';
          reserveLandStats(); return;
        }
        var stHtml = st === 'diverged' ? ''
-         : st === 'converged at the global minimum' ? '<strong style="color:#7d6608">converged at the global minimum</strong>'
-         : st === 'converged at the local minimum' ? '<strong style="color:#935116">converged at the local minimum</strong>'
-         : st === 'ready' ? '<span style="color:#7f8c8d">ready</span>'
-         : st === 'running' ? '<span style="color:#7f8c8d">paused</span>'
-         : '<span style="color:#7f8c8d">' + st + '</span>';
+         : st === 'converged at the global minimum' ? '<span style="color:var(--fig-teal)">converged at the global minimum</span>'
+         : st === 'converged at the local minimum' ? '<span style="color:var(--fig-amber)">converged at the local minimum</span>'
+         : st === 'ready' ? '<span style="color:var(--fig-muted)">ready</span>'
+         : st === 'running' ? '<span style="color:var(--fig-muted)">paused</span>'
+         : '<span style="color:var(--fig-muted)">' + st + '</span>';
        stats.innerHTML = stHtml;
        reserveLandStats();
      }
@@ -527,10 +532,10 @@
      function reserveLandStats() {
        var prev = stats.innerHTML;
        var samples = [
-         '<strong style="color:#7d6608">converged at the global minimum</strong>',
-         '<strong style="color:#935116">converged at the local minimum</strong>',
-         '<span style="color:#7f8c8d">bouncing around, not settling</span>',
-         '<span style="color:#7f8c8d">running&#8230; the result shows when the run ends</span>'
+         '<span style="color:var(--fig-teal)">converged at the global minimum</span>',
+         '<span style="color:var(--fig-amber)">converged at the local minimum</span>',
+         '<span style="color:var(--fig-muted)">bouncing around, not settling</span>',
+         '<span style="color:var(--fig-muted)">running&#8230; the result shows when the run ends</span>'
        ];
        var max = 0, i;
        for (i = 0; i < samples.length; i++) {
@@ -629,6 +634,7 @@
        if (rszT) clearTimeout(rszT);
        rszT = setTimeout(function () { draw(true); }, 150);
      });
+     window.addEventListener('site-theme-change', function () { buildHeat(); draw(true); });
      S.lr = lrFromSlider(parseInt(lrSlider.value, 10));
      lrVal.textContent = '';
      runToEnd();

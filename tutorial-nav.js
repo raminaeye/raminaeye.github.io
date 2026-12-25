@@ -421,7 +421,7 @@
      busts the cache; the registry is baked into the script. */
   try {
     var wts = document.createElement('script');
-    wts.src = href('walkthrough-player.js?v=20261229o');
+    wts.src = href('walkthrough-player.js?v=20261229p');
     wts.async = true;
     (document.head || document.documentElement).appendChild(wts);
   } catch (e) { /* nav keeps working */ }
@@ -915,6 +915,9 @@
     'html[data-theme="dark"] .eqt.eqt-active{background:rgba(169,184,255,.22)!important;color:#FFFFFF!important;border-radius:4px}' +
     'html[data-theme="dark"] .t2-gauge .bar{background:#1E2633!important;border-color:#334054!important}' +
     'html[data-theme="dark"] .eq-line,html[data-theme="dark"] .katex,html[data-theme="dark"] .katex-display{color:#F2F4F7!important}' +
+    'figure svg text,.demo svg text,.diagram svg text{font-weight:400!important}' +
+    '.demo strong,.demo b,figure strong,figure b{font-weight:400!important}' +
+    'html[data-theme="dark"] svg:not([data-theme-svg="adaptive"]) text{fill:#2C3E50!important}' +
     'html[data-theme="dark"] .eq-line,html[data-theme="dark"] .dc-quote,html[data-theme="dark"] .dc-quotes .dc-quote,html[data-theme="dark"] .code-band{background:#141922!important;color:#E6ECF4!important;border-color:#334054!important}' +
     'html[data-theme="dark"] .code-band .code-head{color:#8FB8FF!important}' +
     'html[data-theme="dark"] figure img[src$=".png"]:not([data-theme-img="photo"]),html[data-theme="dark"] .demo img[src$=".png"]:not([data-theme-img="photo"]),html[data-theme="dark"] .diagram img[src$=".png"]:not([data-theme-img="photo"]){filter:invert(.91) hue-rotate(180deg) brightness(1.04) contrast(.96);border-radius:10px}' +
@@ -923,7 +926,7 @@
     'html[data-theme="dark"] a.xref{background:#2A2410!important;border-color:#8A6D00!important;color:#F0C979!important}html[data-theme="dark"] a.xref:visited{color:#F0C979!important}html[data-theme="dark"] a.xref:hover,html[data-theme="dark"] a.xref:focus-visible{background:#3A3012!important;outline-color:#F0C979!important}' +
     'html[data-theme="dark"] .dc-quote .dc-qhead{color:#FFFFFF!important}' +
     'html[data-theme="dark"] .dc-quote .dc-loop{background:rgba(251,191,36,.28)!important;color:#FFE9B0!important}' +
-    'html[data-theme="dark"] pre,html[data-theme="dark"] pre code{background:#0E131B!important;color:#E6ECF4!important;border-color:#2B3648!important;border-radius:12px!important}' +
+    'html[data-theme="dark"] pre,html[data-theme="dark"] pre code{background:#0E131B!important;color:#B8C4D4!important;border-color:#2B3648!important;border-radius:12px!important}' +
     'pre.cs{overflow-x:auto!important;-webkit-overflow-scrolling:touch;line-height:1.65!important}' +
     'html[data-theme="dark"] table,html[data-theme="dark"] .datatable{border-color:#334054!important}' +
     'html[data-theme="dark"] th,html[data-theme="dark"] .datatable th{background:#1B2230!important;color:#FFFFFF!important;border-color:#334054!important}' +
@@ -1258,29 +1261,36 @@
     var texts = document.querySelectorAll('svg text');
     for (var i = 0; i < texts.length; i++) {
       var t = texts[i];
-      if (!t.textContent.trim() || t.querySelector('tspan')) continue;
+      if (!t.textContent.trim()) continue;
       var g = t.parentNode;
       if (!g || !g.querySelectorAll) continue;
       var tb;
       try { tb = t.getBBox(); } catch (e) { continue; }
       if (!tb.width) continue;
       var cx = tb.x + tb.width / 2, cy = tb.y + tb.height / 2;
-      var rects = g.querySelectorAll(':scope > rect');
+      var svg = t.closest('svg'); var rects = svg ? svg.querySelectorAll('rect') : g.querySelectorAll(':scope > rect');
       var best = null;
       for (var r = 0; r < rects.length; r++) {
         var rx = parseFloat(rects[r].getAttribute('x') || 0);
         var ry = parseFloat(rects[r].getAttribute('y') || 0);
         var rw = parseFloat(rects[r].getAttribute('width') || 0);
         var rh = parseFloat(rects[r].getAttribute('height') || 0);
-        if (rw > 40 && rh > 12 && rh <= 80 && cx >= rx && cx <= rx + rw && cy >= ry && cy <= ry + rh) {
+        if (rw > 40 && rh > 12 && rh <= 120 && cx >= rx && cx <= rx + rw && cy >= ry && cy <= ry + rh) {
           if (!best || rw < best.rw) best = { rw: rw };
         }
       }
-      if (!best || tb.width <= best.rw - 10) continue;
+      var cur0 = parseFloat(getComputedStyle(t).fontSize) || 14;
+      if (!t.hasAttribute('data-orig-font-size')) t.setAttribute('data-orig-font-size', cur0);
+      var orig0 = parseFloat(t.getAttribute('data-orig-font-size'));
+      var vb = svg && svg.viewBox && svg.viewBox.baseVal;
+      var scale = vb && vb.width ? svg.getBoundingClientRect().width / vb.width : 1;
+      var cap = scale > 0 ? 17 / scale : orig0;
+      if (orig0 > cap && cap < cur0) t.style.fontSize = Math.max(9, Math.floor(cap * 10) / 10) + 'px';
+      if (!best || tb.width <= best.rw - 24) continue;
       var cur = parseFloat(getComputedStyle(t).fontSize) || 14;
       if (!t.hasAttribute('data-orig-font-size')) t.setAttribute('data-orig-font-size', cur);
       var orig = parseFloat(t.getAttribute('data-orig-font-size'));
-      var next = Math.max(9, Math.floor(orig * (best.rw - 10) / tb.width * 10) / 10);
+      var next = Math.max(9, Math.floor(orig * (best.rw - 24) / tb.width * 10) / 10);
       if (next < cur) t.style.fontSize = next + 'px';
     }
   }

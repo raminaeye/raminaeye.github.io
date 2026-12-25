@@ -22,35 +22,35 @@
     }
     return out;
   }
-  var COL = ['#c0392b', '#1f618d'], NAME = ['steep axis', 'shallow axis'];
+  var COL = ['var(--fig-rose)', 'var(--fig-blue)'], NAME = ['steep axis', 'shallow axis'];
   function draw(r, upto) {
-    var h = K.tx(4, 16, 'gradient size', 15.5, 'start', '#555');
-    h += K.ln(X0, 94, X1, 94, '#e1e4e8', 1);
+    var h = K.tx(4, 16, 'gradient size', 15.5, 'start', 'var(--fig-muted)');
+    h += K.ln(X0, 94, X1, 94, 'var(--fig-grid)', 1);
     for (var i = 0; i < 2; i++) {
       var p = []; for (var t = 1; t <= upto; t += (t < 50 ? 1 : 8)) p.push([X(t), Yg(r.g[i][t - 1])]);
       if (p.length > 1) h += K.pl(p, COL[i], 1.6, null, 0.8);
       h += K.tx(X1, (i === 0 ? Yg(r.g[0][N - 1]) - 8 : Yg(0) + 18), NAME[i], 15.5, 'end', COL[i], 1);
     }
-    h += K.tx(4, 122, 'Adam&#8217;s step length', 15.5, 'start', '#555');
-    h += K.ln(X0, 282, X1, 282, '#7f8c8d', 1.5) + K.ln(X0, 130, X0, 282, '#7f8c8d', 1.5);
-    h += K.ln(X0, Ys(1), X1, Ys(1), '#7d3c98', 1, '2 4') + K.tx(X0 - 6, Ys(1) + 5, '\u03b1', 15.5, 'end', '#7d3c98', 1);
-    h += K.tx(X0 - 6, 146, 'longer', 15.5, 'end', '#555') + K.tx(X0 - 6, 278, 'shorter', 15.5, 'end', '#555');
+    h += K.tx(4, 122, 'Adam&#8217;s step length', 15.5, 'start', 'var(--fig-muted)');
+    h += K.ln(X0, 282, X1, 282, 'var(--fig-muted)', 1.5) + K.ln(X0, 130, X0, 282, 'var(--fig-muted)', 1.5);
+    h += K.ln(X0, Ys(1), X1, Ys(1), 'var(--fig-violet)', 1, '2 4') + K.tx(X0 - 6, Ys(1) + 5, '\u03b1', 15.5, 'end', 'var(--fig-violet)', 1);
+    h += K.tx(X0 - 6, 146, 'longer', 15.5, 'end', 'var(--fig-muted)') + K.tx(X0 - 6, 278, 'shorter', 15.5, 'end', 'var(--fig-muted)');
     if (mode === 'off') {
       var f = []; for (var t = 1; t <= upto; t += (t < 50 ? 1 : 8)) f.push([X(t), Ys((1 - Math.pow(b1, t)) / Math.sqrt(1 - Math.pow(b2, t)))]);
-      if (f.length > 1) h += K.pl(f, '#7f8c8d', 5, null, 0.35);
+      if (f.length > 1) h += K.pl(f, 'var(--fig-muted)', 5, null, 0.35);
     }
     /* SGD with its rate set so the steep axis steps alpha: the shallow axis steps alpha over the steepness ratio */
     var ys = Ys(1 / r.ratio);
-    h += K.ln(X0, ys, X1, ys, '#7f8c8d', 3.5, '2 5');
-    h += K.tx(X1, ys + (ys > 262 ? -8 : 20), 'SGD, shallow axis', 15.5, 'end', '#5d6d7e', 1);
+    h += K.ln(X0, ys, X1, ys, 'var(--fig-muted)', 3.5, '2 5');
+    h += K.tx(X1, ys + (ys > 262 ? -8 : 20), 'SGD, shallow axis', 15.5, 'end', 'var(--fig-muted)', 1);
     for (var i = 1; i >= 0; i--) {
       var q = []; for (var t = 1; t <= upto; t += (t < 50 ? 1 : 8)) q.push([X(t), Ys(r.st[i][t - 1])]);
       if (q.length > 1) h += K.pl(q, COL[i], 2.2, i === 1 ? '6 4' : null);
     }
-    h += K.tx(X1, 304, 'training steps (log scale)', 15.5, 'end', '#555');
-    h += K.ln(X0, 320, X0 + 22, 320, '#c0392b', 2.2) + K.tx(X0 + 26, 325, 'steep', 15.5, 'start', '#c0392b');
-    h += K.ln(X0 + 88, 320, X0 + 110, 320, '#1f618d', 2.2, '6 4') + K.tx(X0 + 114, 325, 'shallow', 15.5, 'start', '#1f618d');
-    h += K.ln(X0 + 186, 320, X0 + 208, 320, '#7f8c8d', 3.5, '2 5') + K.tx(X0 + 212, 325, 'SGD', 15.5, 'start', '#5d6d7e');
+    h += K.tx(X1, 304, 'training steps (log scale)', 15.5, 'end', 'var(--fig-muted)');
+    h += K.ln(X0, 320, X0 + 22, 320, 'var(--fig-rose)', 2.2) + K.tx(X0 + 26, 325, 'steep', 15.5, 'start', 'var(--fig-rose)');
+    h += K.ln(X0 + 88, 320, X0 + 110, 320, 'var(--fig-blue)', 2.2, '6 4') + K.tx(X0 + 114, 325, 'shallow', 15.5, 'start', 'var(--fig-blue)');
+    h += K.ln(X0 + 186, 320, X0 + 208, 320, 'var(--fig-muted)', 3.5, '2 5') + K.tx(X0 + 212, 325, 'SGD', 15.5, 'start', 'var(--fig-muted)');
     svg.innerHTML = h;
   }
   function go() {

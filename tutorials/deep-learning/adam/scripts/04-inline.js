@@ -4,19 +4,19 @@
   /* one weight early in training, gradients mostly one way: relative lengths only */
   function draw(s) {
     var rows = [
-      ['m', 'direction average', 0.42, '#1f618d', 0],
-      ['v', 'size average', 0.12, '#0e6b59', 1],
-      ['m\u0302', 'direction, corrected', 0.9, '#1f618d', 2],
-      ['v\u0302', 'size, corrected', 0.95, '#0e6b59', 3],
-      ['step', 'direction over size', 0.93, '#7d3c98', 4]];
-    var h = K.tx(4, 18, 'today\u2019s gradient', 15.5, 'start', '#c0392b', 1) + K.rc(150, 6, 170, 16, '#c0392b');
+      ['m', 'direction average', 0.42, 'var(--fig-blue)', 0],
+      ['v', 'size average', 0.12, 'var(--fig-teal)', 1],
+      ['m\u0302', 'direction, corrected', 0.9, 'var(--fig-blue)', 2],
+      ['v\u0302', 'size, corrected', 0.95, 'var(--fig-teal)', 3],
+      ['step', 'direction over size', 0.93, 'var(--fig-violet)', 4]];
+    var h = K.tx(4, 18, 'today\u2019s gradient', 15.5, 'start', 'var(--fig-rose)', 1) + K.rc(150, 6, 170, 16, 'var(--fig-rose)');
     rows.forEach(function (r, j) {
       var y = 30 + j * 44;
       h += '<g style="opacity:' + (j <= s ? 1 : 0.28) + '">';
-      h += K.tx(4, y + 16, r[0], 15.5, 'start', '#2c3e50', 1) + K.tx(56, y + 16, r[1], 15.5, 'start', '#555');
+      h += K.tx(4, y + 16, r[0], 15.5, 'start', 'var(--fig-ink)', 1) + K.tx(56, y + 16, r[1], 15.5, 'start', 'var(--fig-muted)');
       h += K.rc(56, y + 22, r[2] * 260, 16, r[3]);
-      if (j === 2 || j === 3) h += K.rc(56, y + 22, rows[j - 2][2] * 260, 16, 'none', '#2c3e50');
-      if (j === s) h += K.rc(52, y + 2, 284, 40, 'none', '#2c3e50');
+      if (j === 2 || j === 3) h += K.rc(56, y + 22, rows[j - 2][2] * 260, 16, 'none', 'var(--fig-ink)');
+      if (j === s) h += K.rc(52, y + 2, 284, 40, 'none', 'var(--fig-ink)');
       h += '</g>';
     });
     return h;

@@ -421,7 +421,7 @@
      busts the cache; the registry is baked into the script. */
   try {
     var wts = document.createElement('script');
-    wts.src = href('walkthrough-player.js?v=20261228r');
+    wts.src = href('walkthrough-player.js?v=20261228s');
     wts.async = true;
     (document.head || document.documentElement).appendChild(wts);
   } catch (e) { /* nav keeps working */ }
@@ -842,7 +842,7 @@
     /* Comprehensive Dark-Default Editorial Theme across ALL 194 tutorials */
     'html[data-theme="dark"] body{background:#08090C!important;color:#E6ECF4!important}' +
     'html[data-theme="dark"] h1,html[data-theme="dark"] h2,html[data-theme="dark"] h3,html[data-theme="dark"] h4,html[data-theme="dark"] strong,html[data-theme="dark"] b{color:#FFFFFF!important}' +
-    'html[data-theme="dark"] p,html[data-theme="dark"] li,html[data-theme="dark"] dd,html[data-theme="dark"] dt,html[data-theme="dark"] .reflist,html[data-theme="dark"] .reflist li,html[data-theme="dark"] .worked-example,html[data-theme="dark"] .worked-example li,html[data-theme="dark"] .howto,html[data-theme="dark"] .warning,html[data-theme="dark"] .cap-card,html[data-theme="dark"] .capcard,html[data-theme="dark"] .demo-stats,html[data-theme="dark"] .demo-controls label,html[data-theme="dark"] .map-key,html[data-theme="dark"] .eq-what,html[data-theme="dark"] .eq-why,html[data-theme="dark"] .eq-legend,html[data-theme="dark"] .eq-val,html[data-theme="dark"] .stat-num,html[data-theme="dark"] .stat-label,html[data-theme="dark"] .stat-unit,html[data-theme="dark"] .stat-vs,html[data-theme="dark"] nav.prereq .prereq-takeaway,html[data-theme="dark"] nav.prereq-sec p,html[data-theme="dark"] .t2-gauge .lab,html[data-theme="dark"] #t2KVal{color:#E6ECF4!important}' +
+    'html[data-theme="dark"] p,html[data-theme="dark"] li,html[data-theme="dark"] dd,html[data-theme="dark"] dt,html[data-theme="dark"] .reflist,html[data-theme="dark"] .reflist li,html[data-theme="dark"] .worked-example,html[data-theme="dark"] .worked-example li,html[data-theme="dark"] .howto,html[data-theme="dark"] .warning,html[data-theme="dark"] .cap-card,html[data-theme="dark"] .capcard,html[data-theme="dark"] .demo-stats,html[data-theme="dark"] .demo-controls label,html[data-theme="dark"] .map-key,html[data-theme="dark"] .eq-what,html[data-theme="dark"] .eq-why,html[data-theme="dark"] .eq-legend,html[data-theme="dark"] .eq-val,html[data-theme="dark"] .stat-num,html[data-theme="dark"] .stat-label,html[data-theme="dark"] .stat-unit,html[data-theme="dark"] .stat-vs,html[data-theme="dark"] nav.prereq .prereq-takeaway,html[data-theme="dark"] nav.prereq-sec p,html[data-theme="dark"] label,html[data-theme="dark"] caption,html[data-theme="dark"] .readout,html[data-theme="dark"] .bp-hint,html[data-theme="dark"] .hint,html[data-theme="dark"] .eq-ln,html[data-theme="dark"] .eq-n,html[data-theme="dark"] .secnum,html[data-theme="dark"] .fignum,html[data-theme="dark"] .adc-drop-head,html[data-theme="dark"] .lti-drop-head,html[data-theme="dark"] .mask-lab,html[data-theme="dark"] .sl-end,html[data-theme="dark"] .walk-lbl,html[data-theme="dark"] .fam-what,html[data-theme="dark"] .t2-gauge .lab,html[data-theme="dark"] #t2KVal{color:#E6ECF4!important}' +
     'html[data-theme="dark"] .dek,html[data-theme="dark"] .caption,html[data-theme="dark"] figcaption,html[data-theme="dark"] .code-lead,html[data-theme="dark"] .playhint,html[data-theme="dark"] .viz-legend,html[data-theme="dark"] .sw-legend,html[data-theme="dark"] .sw-bench-note,html[data-theme="dark"] .fig-cite,html[data-theme="dark"] .tabs-label,html[data-theme="dark"] .prereq-label,html[data-theme="dark"] .datatable caption,html[data-theme="dark"] .stat-note,html[data-theme="dark"] .step-ind,html[data-theme="dark"] .t2-key{color:#B8C4D4!important}' +
     'html[data-theme="dark"] h1{border-bottom-color:#334054!important}' +
     'html[data-theme="dark"] h2{border-bottom-color:#263041!important}' +
@@ -867,6 +867,7 @@
     'html[data-theme="dark"] .tut-seq,html[data-theme="dark"] .prereq,html[data-theme="dark"] .tab-strip{border-color:#263041!important}' +
     'html[data-theme="dark"] .tut-seq a,html[data-theme="dark"] .crumb a,html[data-theme="dark"] .prereq-chip,html[data-theme="dark"] .tab-strip a.tab-chip,html[data-theme="dark"] .tab-strip a.tab-link{background:#141922!important;border:1px solid #334054!important;color:#E6ECF4!important}' +
     'html[data-theme="dark"] .tab-strip a.tab-chip.active,html[data-theme="dark"] .tab-strip a.tab-link.active{background:#455CE9!important;border-color:#7D91FF!important;color:#FFFFFF!important}' +
+    'html[data-theme="dark"] .tab-strip a.tab-chip.active var,html[data-theme="dark"] .tab-strip a.tab-link.active var{color:#FFFFFF!important}' +
     'html[data-theme="dark"] .tut-seq a:hover,html[data-theme="dark"] .crumb a:hover,html[data-theme="dark"] .prereq-chip:hover{border-color:#A9B8FF!important;color:#FFFFFF!important;background:#1E2633!important}' +
     'html[data-theme="dark"] figure,html[data-theme="dark"] .figure,html[data-theme="dark"] .eq-card,html[data-theme="dark"] .eq-part,html[data-theme="dark"] .demo,html[data-theme="dark"] .diagram,html[data-theme="dark"] .stat-card,html[data-theme="dark"] .howto,html[data-theme="dark"] .callout,html[data-theme="dark"] .note-box,html[data-theme="dark"] .fig-drop,html[data-theme="dark"] .code-drop,html[data-theme="dark"] .ref-drop,html[data-theme="dark"] .cap-card,html[data-theme="dark"] .capcard,html[data-theme="dark"] .info-box,html[data-theme="dark"] .warn-box,html[data-theme="dark"] .tip-box,html[data-theme="dark"] blockquote{background:#141922!important;border-color:#334054!important;color:#E6ECF4!important;border-radius:16px!important}' +
     'html[data-theme="dark"] input[type=range]{background:transparent!important;accent-color:#7D91FF!important}' +
@@ -899,8 +900,8 @@
     'html[data-theme="dark"] .code-drop-body ol.cs-notes li:nth-child(4)::marker{color:#C084FC!important}' +
     'html[data-theme="dark"] .code-drop-body ol.cs-notes li:nth-child(5)::marker{color:#FB7185!important}' +
     'html[data-theme="dark"] .eq-drop-head:hover,html[data-theme="dark"] .fig-drop-head:hover,html[data-theme="dark"] .code-drop-head:hover,html[data-theme="dark"] .ref-drop-head:hover{background:#253042!important;border-color:#7D91FF!important;color:#FFFFFF!important}' +
-    'html[data-theme="dark"] .eq-drop-head,html[data-theme="dark"] .fig-drop-head,html[data-theme="dark"] .code-drop-head,html[data-theme="dark"] .ref-drop-head,html[data-theme="dark"] .demo-btn,html[data-theme="dark"] .demo-buttons button,html[data-theme="dark"] .attn-toggle button,html[data-theme="dark"] .sw-dot,html[data-theme="dark"] .tbtn,html[data-theme="dark"] .seg button{background:#1E2633!important;border:1px solid #3A4960!important;color:#E6ECF4!important}' +
-    'html[data-theme="dark"] .tbtn:disabled{background:#121721!important;color:#6E7E94!important;border-color:#263041!important}' +
+    'html[data-theme="dark"] .eq-drop-head,html[data-theme="dark"] .fig-drop-head,html[data-theme="dark"] .code-drop-head,html[data-theme="dark"] .ref-drop-head,html[data-theme="dark"] .play-btn,html[data-theme="dark"] .wt-stepdot,html[data-theme="dark"] .demo-btn,html[data-theme="dark"] .demo-buttons button,html[data-theme="dark"] .attn-toggle button,html[data-theme="dark"] .sw-dot,html[data-theme="dark"] .tbtn,html[data-theme="dark"] .seg button{background:#1E2633!important;border:1px solid #3A4960!important;color:#E6ECF4!important}' +
+    'html[data-theme="dark"] .tbtn:disabled{background:#121721!important;color:#9FB0C3!important;border-color:#263041!important}' +
     'html[data-theme="dark"] .demo-btn-play,html[data-theme="dark"] .demo-btn.active,html[data-theme="dark"] .attn-toggle button.active,html[data-theme="dark"] .sw-dot[aria-current="true"],html[data-theme="dark"] .seg button[aria-pressed="true"],html[data-theme="dark"] .seg button.active{background:#455CE9!important;border-color:#7D91FF!important;color:#FFFFFF!important}' +
     'html[data-theme="dark"] .eq-card.eq-stepped .eq-line.eq-active{background:#1B2435!important;border-left-color:#A9B8FF!important}' +
     'html[data-theme="dark"] .eqt.eqt-active{background:rgba(169,184,255,.22)!important;color:#FFFFFF!important;border-radius:4px}' +
@@ -1097,8 +1098,8 @@
     '#333': '#E6ECF4', '#333333': '#E6ECF4', '#555': '#B8C4D4', '#555555': '#B8C4D4', '#666': '#B8C4D4', '#000': '#FFFFFF', '#000000': '#FFFFFF'
   };
   function parseRgb(str) {
-    var m = /^rgb\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*\)/.exec(str || '');
-    return m ? [+m[1], +m[2], +m[3]] : null;
+    var m = /^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)(?:\s*,\s*([\d.]+))?\s*\)/.exec(str || '');
+    return m ? [+m[1], +m[2], +m[3], m[4] === undefined ? 1 : +m[4]] : null;
   }
   function relLum(r, g, b) {
     var f = function (c) { c /= 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); };
@@ -1137,6 +1138,70 @@
         el.style.color = '#E6ECF4';
       }
     }
+    /* Whole class root fix, Ramin 2026-12-24 blue dark font on dark in
+       Backpropagation Figure 3. The map above only remapped inline style
+       colors, so page.css class colors such as .readout and .bp-hint at
+       #2c3e50 stayed dark blue on the dark panel. Measure computed
+       contrast for every text bearing element against its effective
+       background and lift the text, or deepen a colored chip background
+       behind light text, until it reaches 4.5 to 1. Originals restore
+       in light theme through data-orig-color and data-orig-bg. */
+    if (isDark) {
+      var ratio = function (a, b) {
+        var la = relLum(a[0], a[1], a[2]), lb = relLum(b[0], b[1], b[2]);
+        return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+      };
+      var mix = function (c, target, f) {
+        return [0, 1, 2].map(function (k) { return Math.round(c[k] + (target - c[k]) * f); });
+      };
+      var textEls = document.querySelectorAll('body *');
+      for (var j = 0; j < textEls.length; j++) {
+        var te = textEls[j];
+        if (te.closest('svg, canvas, pre, script, style, .cs-n, .cs-g, .sr-only')) continue;
+        var hasText = false;
+        for (var n = 0; n < te.childNodes.length; n++) {
+          if (te.childNodes[n].nodeType === 3 && te.childNodes[n].textContent.trim()) { hasText = true; break; }
+        }
+        if (!hasText) continue;
+        var cs = getComputedStyle(te);
+        if (cs.display === 'none' || cs.visibility === 'hidden') continue;
+        var fg = parseRgb(cs.color);
+        if (!fg) continue;
+        var ownBg = parseRgb(cs.backgroundColor);
+        var stack = [], node = te;
+        while (node) {
+          var c = parseRgb(getComputedStyle(node).backgroundColor);
+          if (c && c[3] > 0) stack.push(c);
+          node = node.parentElement;
+        }
+        var bg = [8, 9, 12];
+        for (var s = stack.length - 1; s >= 0; s--) {
+          bg = [0, 1, 2].map(function (k) { return Math.round(stack[s][k] * stack[s][3] + bg[k] * (1 - stack[s][3])); });
+        }
+        if (ratio(fg, bg) >= 4.5) continue;
+        var nf = fg.slice(0, 3), nb = bg.slice(0, 3), guard = 0;
+        if (relLum(fg[0], fg[1], fg[2]) > relLum(bg[0], bg[1], bg[2]) && ownBg && ownBg[3] >= 0.99) {
+          while (ratio(nf, nb) < 4.5 && guard++ < 12) nb = mix(nb, 0, 0.22);
+          if (!te.hasAttribute('data-orig-bg')) te.setAttribute('data-orig-bg', te.style.backgroundColor || '');
+          te.style.setProperty('background-color', 'rgb(' + nb.join(',') + ')', 'important');
+          bg = nb;
+        }
+        if (ratio(nf, bg) < 4.5) {
+          var target = relLum(bg[0], bg[1], bg[2]) < 0.18 ? 255 : 0;
+          guard = 0;
+          while (ratio(nf, bg) < 4.5 && guard++ < 16) nf = mix(nf, target, 0.28);
+          if (!te.hasAttribute('data-orig-color')) te.setAttribute('data-orig-color', te.style.color || '');
+          te.style.setProperty('color', 'rgb(' + nf.join(',') + ')', 'important');
+        }
+      }
+    } else {
+      var restore = document.querySelectorAll('[data-orig-color], [data-orig-bg]');
+      for (var r = 0; r < restore.length; r++) {
+        if (restore[r].hasAttribute('data-orig-color')) restore[r].style.color = restore[r].getAttribute('data-orig-color');
+        if (restore[r].hasAttribute('data-orig-bg')) restore[r].style.backgroundColor = restore[r].getAttribute('data-orig-bg');
+      }
+    }
+
   }
 
   function chromeToggle(labelText, expanded, onToggle) {
@@ -1163,6 +1228,7 @@
     fixDarkModeInlineColors();
     setTimeout(fixDarkModeInlineColors, 500);
     setTimeout(fixDarkModeInlineColors, 1400);
+    setTimeout(fixDarkModeInlineColors, 3200);
     var i, nav, label, btn, strip, tabLabel, prev;
     /* "Before you start" pills: dropdown, always defaults to minimized,
        even when the page ships the nav with an open class. */

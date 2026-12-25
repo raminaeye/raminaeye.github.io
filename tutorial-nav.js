@@ -421,7 +421,7 @@
      busts the cache; the registry is baked into the script. */
   try {
     var wts = document.createElement('script');
-    wts.src = href('walkthrough-player.js?v=20261229i');
+    wts.src = href('walkthrough-player.js?v=20261229j');
     wts.async = true;
     (document.head || document.documentElement).appendChild(wts);
   } catch (e) { /* nav keeps working */ }
@@ -1336,11 +1336,51 @@
     }
   }
 
+
+  /* Tool font floor, Ramin 2026-12-24 rl-alignment white reply boxes
+     pale invisible text and bad tiny fonts: tool cards shrink to .66em
+     on phones. Floor direct tool text at 12px, KaTeX excluded. */
+  function floorToolFonts() {
+    var els = document.querySelectorAll('.demo *, figure .demo *, .intro-tool *');
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i];
+      if (el.closest('svg, canvas, .katex, script, style')) continue;
+      var hasText = false;
+      for (var n = 0; n < el.childNodes.length; n++) {
+        if (el.childNodes[n].nodeType === 3 && el.childNodes[n].textContent.trim()) { hasText = true; break; }
+      }
+      if (!hasText) continue;
+      var fs = parseFloat(getComputedStyle(el).fontSize);
+      if (fs && fs < 12) el.style.fontSize = '12px';
+    }
+  }
+
   function setupChromeDropdowns() {
     splitEqDrops();
     upgradeTutorialTopnav();
     fixDarkModeInlineColors();
     fitSvgBoxText();
+    floorToolFonts();
+    /* Tools rerender cards on every step, after the load time fixes, so
+       new white reply boxes escaped the dark contrast fixer. Watch for
+       added nodes and rerun the fixes, debounced. */
+    if (!window.__wtToolFixObserver && window.MutationObserver) {
+      window.__wtToolFixObserver = true;
+      var pending = null;
+      new MutationObserver(function (muts) {
+        for (var mi = 0; mi < muts.length; mi++) {
+          if (muts[mi].addedNodes.length) {
+            clearTimeout(pending);
+            pending = setTimeout(function () {
+              fixDarkModeInlineColors();
+              fitSvgBoxText();
+              floorToolFonts();
+            }, 120);
+            break;
+          }
+        }
+      }).observe(document.body, { childList: true, subtree: true });
+    }
     setTimeout(fitSvgBoxText, 500);
     setTimeout(fitSvgBoxText, 1600);
     setTimeout(fixDarkModeInlineColors, 500);

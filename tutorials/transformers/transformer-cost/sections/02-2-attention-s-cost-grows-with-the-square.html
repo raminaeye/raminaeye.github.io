@@ -24,15 +24,17 @@
     This count prices dense attention, scoring every pair in the full square. A causal implementation that skips blocked blocks does about half of this arithmetic in training and prefill, which still grows with the square. This count assumes standard heads whose key widths and value widths each add to the model width and a two-matrix feed-forward network, and it leaves out the query, key, value and output projections, the matrix products that build the queries, keys, and values and mix the head outputs, the softmax, and the norms, the rescaling steps. The softmax also touches every table entry, so it grows with the square too, with a smaller constant than the two products counted here. A gated feed-forward network, one carrying an extra gate matrix, changes the constant, not the growth with length. The count compares only the two parts whose growth differs. If the <var class="term">score table</var> is stored, its memory follows the same square, one entry per pair of tokens in every head and every sequence in the batch, times the bytes each stored number takes, and tables kept for the backward pass, the reverse pass that works out the gradients, can add across layers in training; <a href="flash-attention.html">FlashAttention</a> avoids storing it. In the GPT-style model the tool below draws, <var>\(d_{\mathrm{ff}}\)</var> is four times <var>\(d\)</var>, so the two costs match when the length reaches four times the width.
   </p>
 <p>The same count in code, for any length and width in that dense standard-head two-matrix case:</p>
-<pre class="cs" data-cs="3-4,7-8"><code class="language-python">def layer_costs(n, d, d_ff=None):
-    d_ff = 4 * d if d_ff is None else d_ff
+<pre class="cs" data-cs="4-5,8-9"><code class="language-python">def layer_costs(n, d, d_ff=None):
+    if d_ff is None:
+        d_ff = 4 * d
     attention = 4*n*n*d  # table + mix
     ffn = 4*n*d*d_ff  # widen + narrow
     return attention, ffn
 
 for n in (1024, 4096, 16384):
     attn, ffn = layer_costs(n, d=1024)
-    print(n, "attention", attn, "ffn", ffn)</code></pre>
+    print(n, "attention", attn,
+          "ffn", ffn)</code></pre>
 <div class="code-drop"><button aria-expanded="false" class="code-drop-head" type="button">Code notes</button><div class="code-drop-body"><ol class="cs-notes">
 <li><span class="cs-n">1</span>The two lines of the equation card, with projections left out, as above. Called without d_ff, the function assumes the widened width is four times the model width, the GPT style ratio above.</li>
 <li><span class="cs-n">2</span>At width 1024 the costs match at length 4096, four times the width, and <var class="term">attention</var> costs more past it.</li>

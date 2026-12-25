@@ -1,6 +1,6 @@
 # Directions & Handoff for Muse
 
-Updated 2026-12-25 morning (`HEAD` after `8547fe9e`). Pull `origin/main` first, sync local skills **FROM `skills/` on GitHub**, and run `python3 skills/tutorial-studio/tools/verify_site_all.py` (**10/10 checks**) before EVERY push!
+Updated 2026-12-25 (`HEAD` at `d94cac26`). Pull `origin/main` first, sync local skills **FROM `skills/` on GitHub**, and run `python3 skills/tutorial-studio/tools/verify_site_all.py` (**10/10 checks**) before EVERY push!
 
 > **MANDATORY RULES FOR EVERY LANE:**
 > 1. **Before any multi-step build or video:** Build a structured `plan.json` (`skills/feedback-and-governance/references/what-real-planning-means.md`) and pass `python3 skills/feedback-and-governance/tools/audit_plan.py plan.json` (`PLAN-1..6`).
@@ -14,7 +14,7 @@ Updated 2026-12-25 morning (`HEAD` after `8547fe9e`). Pull `origin/main` first, 
 
 1. **Bidirectional Dark + Light Equation Contrast & Full Site-Wide Dropdown Cleanup (`EQ-LIGHT-1` + `fix_dropdown_heads.py`):**
    - `tutorial-nav.js` now enforces `>= 5.0:1` WCAG contrast in **BOTH** dark mode (lifting dark hexes like `#2471a3`/`#0e6b59`) AND light mode (darkening Muse's 1,834 pastel dark-first hexes like `#cb9673`, `#b894c6`, `#8b959f` after `data-orig-color` restore), plus `colorUncoloredEquations()` now colors standalone and partially colored `.eq-line` blocks on load and theme toggle.
-   - Added reusable [`skills/tutorial-studio/tools/fix_dropdown_heads.py`](file:///Users/raminanushiravani/raminaeye.github.io/skills/tutorial-studio/tools/fix_dropdown_heads.py) and ran it across all 194 tutorials: **327 → 0** empty/`Line N` source `.eq-drop-head`, **651 → 10** generic `.fig-drop-head`, **522 → 8** generic `.code-drop-head`, plus cleaned **75** duplicate inline `#` comments across 56 files and fixed bottom `Next →` pill symmetry (`flex-direction: column`).
+   - Added reusable `skills/tutorial-studio/tools/fix_dropdown_heads.py` and finished the site-wide cleanup across all 194 tutorials (`81a0d84d` + `d94cac26`): **327 → 0** empty/`Line N` source `.eq-drop-head`, **651 → 0** generic `.fig-drop-head`, **522 → 0** generic `.code-drop-head`, **75** duplicate inline `#` comments cleaned across 56 files, **5** remaining split `.method()`/expression continuation lines joined (`actor-critic`, `ppo`, `reinforce`, `data-cs` bands remapped), **3** bold SVG text hits normalized (`cnn-receptive-fields` `05-fig-5.svg`, `transformer-architectures` `03-fig-3.svg`), **19** non-`intro` missing sidecar `elementId` targets fixed across 7 slugs (`alphazero`, `dueling-dqn`, `dpo`, `rl-alignment`, `rl-model-based`, `constitutional-ai`, `rlaif`), and symmetrical stacked bottom `Next →` pills (`flex-direction: column`).
 2. **RULING — One-Line Code & Equations WINS Over Old 44-Char Phone Reflow (`ONE-LINE-1` / `R390-2`):**
    - Per Ramin's 10:47–10:48 EST order, **never split one-line code statements or one-line equations to fit phones.** Horizontal scroll stays *inside* `<pre>` / `.eq-line` while the page itself stays `0px` overflow.
    - `audit_rendered_390.py` `R390-2` no longer fails `codeScrollMax > 0`; instead it asserts `0` `<pre>` elements overflow past the `390px` viewport, and `audit_page.py` now enforces `ONE-LINE-1` (bans backslash continuations `\\\n` in `pre.cs`) alongside `CODE-3` (`data-cs` line bounds).

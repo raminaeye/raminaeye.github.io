@@ -421,7 +421,7 @@
      busts the cache; the registry is baked into the script. */
   try {
     var wts = document.createElement('script');
-    wts.src = href('walkthrough-player.js?v=20261229g');
+    wts.src = href('walkthrough-player.js?v=20261229h');
     wts.async = true;
     (document.head || document.documentElement).appendChild(wts);
   } catch (e) { /* nav keeps working */ }
@@ -480,6 +480,11 @@
         'var.term{font-family:inherit;font-style:normal;font-weight:400;color:#1d4e89;background:#edf3fa;padding:0 .18em;border-radius:3px;white-space:normal}' +
         '.term-auto{font-weight:400;background:transparent}' +
         '.term-model{color:#1D4E89}.term-training{color:#92400E}.term-data{color:#0F766E}.term-math{color:#6D28D9}.term-measure{color:#BE123C}' +
+        /* Important words colored not bold, Ramin 2026-12-24 rl-alignment:
+           2559 strong terms site wide render bold white. Color them and
+           drop the bold weight in prose, headings and buttons untouched. */
+        'main p strong,main li strong,main td strong,article p strong,article li strong{font-weight:400!important;color:#1D4E89}' +
+        'html[data-theme="dark"] main p strong,html[data-theme="dark"] main li strong,html[data-theme="dark"] main td strong,html[data-theme="dark"] article p strong,html[data-theme="dark"] article li strong{color:#8FB8FF}' +
         'pre var,code var,.eq-line var{font:inherit;color:inherit;background:none;padding:0}' +
         'figure svg text,figure svg tspan{font-weight:400 !important}' +
         '.stat-svg .nhead,.stat-svg .ntitle,.stat-svg .nsub,.stat-svg .elabel,.stat-svg .bignum,.stat-svg .callnum,.loop-svg .ntitle,.loop-svg .nsub,.loop-svg .elabel{font-weight:400 !important;font-size:13px !important}' +
@@ -958,6 +963,14 @@
        Each figure leaves this rule when its redo lands data-theme-svg adaptive.
        Paper photo jpgs are excluded, paper diagram pngs invert. */
     'html[data-theme="dark"] figure svg:not([data-theme-svg="adaptive"]),html[data-theme="dark"] .diagram svg:not([data-theme-svg="adaptive"]),html[data-theme="dark"] .demo svg:not([data-theme-svg="adaptive"]),html[data-theme="dark"] figure canvas:not([data-theme-canvas="adaptive"]),html[data-theme="dark"] .demo canvas:not([data-theme-canvas="adaptive"]),html[data-theme="dark"] .diagram canvas:not([data-theme-canvas="adaptive"]){filter:invert(0.92) hue-rotate(180deg)}' +
+    /* Dim gray tool text floor, Ramin 2026-12-24 multi-agent screenshot:
+       mid gray subtitle fills stay mid gray under the dark invert and are
+       under 4.5 to 1 on white in light. Darken them in light, and in dark
+       set a dark slate that inverts to a light readable slate. Inactive
+       dim groups keep a readable opacity floor in both themes. */
+    'svg:not([data-theme-svg="adaptive"]) text[fill="#7f8c8d" i],svg:not([data-theme-svg="adaptive"]) tspan[fill="#7f8c8d" i],svg:not([data-theme-svg="adaptive"]) text[fill="#5d6d7e" i],svg:not([data-theme-svg="adaptive"]) tspan[fill="#5d6d7e" i],svg:not([data-theme-svg="adaptive"]) text[fill="#64748b" i],svg:not([data-theme-svg="adaptive"]) tspan[fill="#64748b" i],svg:not([data-theme-svg="adaptive"]) text[fill="#85929e" i],svg:not([data-theme-svg="adaptive"]) tspan[fill="#85929e" i],svg:not([data-theme-svg="adaptive"]) text[fill="#95a5a6" i],svg:not([data-theme-svg="adaptive"]) tspan[fill="#95a5a6" i],svg:not([data-theme-svg="adaptive"]) text[fill="#6b7280" i],svg:not([data-theme-svg="adaptive"]) tspan[fill="#6b7280" i],svg:not([data-theme-svg="adaptive"]) text[fill="#808b96" i],svg:not([data-theme-svg="adaptive"]) tspan[fill="#808b96" i],svg:not([data-theme-svg="adaptive"]) text[fill="#909497" i],svg:not([data-theme-svg="adaptive"]) tspan[fill="#909497" i],svg:not([data-theme-svg="adaptive"]) text[fill="#7b7d7d" i],svg:not([data-theme-svg="adaptive"]) tspan[fill="#7b7d7d" i],svg:not([data-theme-svg="adaptive"]) text[fill="#797d7f" i],svg:not([data-theme-svg="adaptive"]) tspan[fill="#797d7f" i],svg:not([data-theme-svg="adaptive"]) text[fill="#808080" i],svg:not([data-theme-svg="adaptive"]) tspan[fill="#808080" i],svg:not([data-theme-svg="adaptive"]) text[fill="#888888" i],svg:not([data-theme-svg="adaptive"]) tspan[fill="#888888" i],svg:not([data-theme-svg="adaptive"]) text[fill="#888" i],svg:not([data-theme-svg="adaptive"]) tspan[fill="#888" i],svg:not([data-theme-svg="adaptive"]) text[fill="#999999" i],svg:not([data-theme-svg="adaptive"]) tspan[fill="#999999" i],svg:not([data-theme-svg="adaptive"]) text[fill="#999" i],svg:not([data-theme-svg="adaptive"]) tspan[fill="#999" i]{fill:#3F4C5C!important}' +
+    'html[data-theme="dark"] svg:not([data-theme-svg="adaptive"]) text[fill="#7f8c8d" i],html[data-theme="dark"] svg:not([data-theme-svg="adaptive"]) tspan[fill="#7f8c8d" i],html[data-theme="dark"] svg:not([data-theme-svg="adaptive"]) text[fill="#5d6d7e" i],html[data-theme="dark"] svg:not([data-theme-svg="adaptive"]) tspan[fill="#5d6d7e" i],html[data-theme="dark"] svg:not([data-theme-svg="adaptive"]) text[fill="#64748b" i],html[data-theme="dark"] svg:not([data-theme-svg="adaptive"]) tspan[fill="#64748b" i],html[data-theme="dark"] svg:not([data-theme-svg="adaptive"]) text[fill="#85929e" i],html[data-theme="dark"] svg:not([data-theme-svg="adaptive"]) tspan[fill="#85929e" i],html[data-theme="dark"] svg:not([data-theme-svg="adaptive"]) text[fill="#95a5a6" i],html[data-theme="dark"] svg:not([data-theme-svg="adaptive"]) tspan[fill="#95a5a6" i],html[data-theme="dark"] svg:not([data-theme-svg="adaptive"]) text[fill="#6b7280" i],html[data-theme="dark"] svg:not([data-theme-svg="adaptive"]) tspan[fill="#6b7280" i],html[data-theme="dark"] svg:not([data-theme-svg="adaptive"]) text[fill="#808b96" i],html[data-theme="dark"] svg:not([data-theme-svg="adaptive"]) tspan[fill="#808b96" i],html[data-theme="dark"] svg:not([data-theme-svg="adaptive"]) text[fill="#909497" i],html[data-theme="dark"] svg:not([data-theme-svg="adaptive"]) tspan[fill="#909497" i],html[data-theme="dark"] svg:not([data-theme-svg="adaptive"]) text[fill="#7b7d7d" i],html[data-theme="dark"] svg:not([data-theme-svg="adaptive"]) tspan[fill="#7b7d7d" i],html[data-theme="dark"] svg:not([data-theme-svg="adaptive"]) text[fill="#797d7f" i],html[data-theme="dark"] svg:not([data-theme-svg="adaptive"]) tspan[fill="#797d7f" i],html[data-theme="dark"] svg:not([data-theme-svg="adaptive"]) text[fill="#808080" i],html[data-theme="dark"] svg:not([data-theme-svg="adaptive"]) tspan[fill="#808080" i],html[data-theme="dark"] svg:not([data-theme-svg="adaptive"]) text[fill="#888888" i],html[data-theme="dark"] svg:not([data-theme-svg="adaptive"]) tspan[fill="#888888" i],html[data-theme="dark"] svg:not([data-theme-svg="adaptive"]) text[fill="#888" i],html[data-theme="dark"] svg:not([data-theme-svg="adaptive"]) tspan[fill="#888" i],html[data-theme="dark"] svg:not([data-theme-svg="adaptive"]) text[fill="#999999" i],html[data-theme="dark"] svg:not([data-theme-svg="adaptive"]) tspan[fill="#999999" i],html[data-theme="dark"] svg:not([data-theme-svg="adaptive"]) text[fill="#999" i],html[data-theme="dark"] svg:not([data-theme-svg="adaptive"]) tspan[fill="#999" i]{fill:#2C3E50!important}' +
+    '.eq-dim,svg .dim,.demo .dim{opacity:.8!important}' +
     /* Dark-mode Walkthrough & Podcast Play Bar, Play Options, Chapters Sheet & Transcript Panel */
     'html[data-theme="dark"] .pc-row{color-scheme:dark!important;background:#141922!important;border-color:#334054!important;color:#E6ECF4!important;border-radius:14px!important;padding:10px 14px!important;gap:8px 10px!important}' +
     'html[data-theme="dark"] .pc-btn,html[data-theme="dark"] .wt-music-mute{background:#1E2633!important;border-color:#3A4960!important;color:#E6ECF4!important;border-radius:999px!important;padding:8px 16px!important;min-height:36px!important}' +
@@ -1229,9 +1242,100 @@
     return b;
   }
 
+
+  /* SVG box text fit, Ramin 2026-12-24: a subtitle wider than its box
+     spills over the border. Shrink only text centered inside a short
+     rect in the same group until it fits inside that rect. */
+  function fitSvgBoxText() {
+    var texts = document.querySelectorAll('svg text');
+    for (var i = 0; i < texts.length; i++) {
+      var t = texts[i];
+      if (!t.textContent.trim() || t.querySelector('tspan')) continue;
+      var g = t.parentNode;
+      if (!g || !g.querySelectorAll) continue;
+      var tb;
+      try { tb = t.getBBox(); } catch (e) { continue; }
+      if (!tb.width) continue;
+      var cx = tb.x + tb.width / 2, cy = tb.y + tb.height / 2;
+      var rects = g.querySelectorAll(':scope > rect');
+      var best = null;
+      for (var r = 0; r < rects.length; r++) {
+        var rx = parseFloat(rects[r].getAttribute('x') || 0);
+        var ry = parseFloat(rects[r].getAttribute('y') || 0);
+        var rw = parseFloat(rects[r].getAttribute('width') || 0);
+        var rh = parseFloat(rects[r].getAttribute('height') || 0);
+        if (rw > 40 && rh > 12 && rh <= 80 && cx >= rx && cx <= rx + rw && cy >= ry && cy <= ry + rh) {
+          if (!best || rw < best.rw) best = { rw: rw };
+        }
+      }
+      if (!best || tb.width <= best.rw - 10) continue;
+      var cur = parseFloat(getComputedStyle(t).fontSize) || 14;
+      if (!t.hasAttribute('data-orig-font-size')) t.setAttribute('data-orig-font-size', cur);
+      var orig = parseFloat(t.getAttribute('data-orig-font-size'));
+      var next = Math.max(9, Math.floor(orig * (best.rw - 10) / tb.width * 10) / 10);
+      if (next < cur) t.style.fontSize = next + 'px';
+    }
+  }
+
+  /* One dropdown per equation, Ramin 2026-12-24 multi-agent screenshot:
+     a card holding several equations put every explanation in one drop
+     at the bottom. Split drops whose parts carry distinct data-eqline
+     values so each equation line gets its own drop right under it, with
+     the id and data-equation the player already looks up per line. */
+  function splitEqDrops() {
+    var drops = document.querySelectorAll('.eq-drop');
+    for (var i = 0; i < drops.length; i++) {
+      var drop = drops[i];
+      if (drop.hasAttribute('data-eq-split')) continue;
+      var lines = drop.querySelectorAll(':scope > .eq-line');
+      var body = drop.querySelector(':scope > .eq-drop-body');
+      if (lines.length < 2 || !body) continue;
+      var parts = body.querySelectorAll(':scope > .eq-why-part[data-eqline], :scope > .eq-why[data-eqline]');
+      var seen = {}, distinct = [];
+      for (var q = 0; q < parts.length; q++) {
+        var dv = parts[q].getAttribute('data-eqline');
+        if (!seen[dv]) { seen[dv] = true; distinct.push(dv); }
+      }
+      if (distinct.length < 2) continue;
+      drop.setAttribute('data-eq-split', '1');
+      var card = drop.closest('.eq-card');
+      var cardId = card && card.id ? card.id : '';
+      var head = drop.querySelector(':scope > .eq-drop-head');
+      for (var li = lines.length - 1; li >= 0; li--) {
+        var line = lines[li];
+        var eq = line.getAttribute('data-equation') || ('line' + (li + 1));
+        var nd = document.createElement('div');
+        nd.className = 'eq-drop';
+        nd.setAttribute('data-equation', eq);
+        nd.setAttribute('data-eq-split', '1');
+        if (cardId) nd.id = cardId + '-' + eq + '-drop';
+        var nh = document.createElement('button');
+        nh.type = 'button';
+        nh.className = 'eq-drop-head';
+        nh.setAttribute('aria-expanded', 'false');
+        nh.setAttribute('aria-label', 'Toggle equation explanation');
+        nh.textContent = 'Explanation';
+        var nb = document.createElement('div');
+        nb.className = 'eq-drop-body';
+        for (var pi = 0; pi < parts.length; pi++) {
+          if (parts[pi].getAttribute('data-eqline') === distinct[li]) nb.appendChild(parts[pi]);
+        }
+        nd.appendChild(line);
+        nd.appendChild(nh);
+        nd.appendChild(nb);
+        drop.parentNode.insertBefore(nd, drop);
+      }
+      drop.remove();
+    }
+  }
+
   function setupChromeDropdowns() {
+    splitEqDrops();
     upgradeTutorialTopnav();
     fixDarkModeInlineColors();
+    fitSvgBoxText();
+    setTimeout(fitSvgBoxText, 500);
+    setTimeout(fitSvgBoxText, 1600);
     setTimeout(fixDarkModeInlineColors, 500);
     setTimeout(fixDarkModeInlineColors, 1400);
     setTimeout(fixDarkModeInlineColors, 3200);

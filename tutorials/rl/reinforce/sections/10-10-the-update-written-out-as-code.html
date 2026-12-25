@@ -21,22 +21,16 @@
 </figure>
 <script><!-- @include scripts/02-inline.js --></script>
 <p><a class="xref" href="#fig-12">Figure 12</a> shows the order the code follows: the game is made before any move is picked, and the return and the advantage are worked out before any push happens, so a mistake early on rides through to the push.</p>
-<pre class="cs" data-cs="1-5,7-16,17-23"><code class="language-python">import gymnasium as gym, ale_py
+<pre class="cs" data-cs="1-4,6-10,11-17"><code class="language-python">import gymnasium as gym, ale_py
 import torch
 from torch import nn
-from torch.distributions import (
-    Categorical)
+from torch.distributions import (Categorical)
 
 gym.register_envs(ale_py)
-env = gym.make(
-    "ALE/Pong-v5", frameskip=1,
-    full_action_space=False)
-# frameskip=1 skips none
-env = gym.wrappers \
-    .AtariPreprocessing(
-    env, frame_skip=4)
-env = gym.wrappers \
-    .FrameStackObservation(env, 4)
+env = gym.make("ALE/Pong-v5", frameskip=1, full_action_space=False)
+  # frameskip=1 skips none
+env = gym.wrappers.AtariPreprocessing(env, frame_skip=4)
+env = gym.wrappers.FrameStackObservation(env, 4)
 MOVES = [2, 0, 3]
 DISCOUNT, C_ENTROPY = 0.99, 0.01
 FRAMES, C1, C2 = 4, 32, 64
@@ -68,29 +62,14 @@ gamma, c_h = DISCOUNT, C_ENTROPY</code></pre>
 </ol>
 </div>
 </div>
-<pre class="cs" data-cs="1-11,13-18,19-23"><code class="language-python">def body():
-    return nn.Sequential(
-        nn.Conv2d(FRAMES, C1, 8,
-                  stride=4),
-        nn.ReLU(),
-        nn.Conv2d(C1, C2, 4,
-                  stride=2),
-        nn.ReLU(),
-        nn.Flatten(),
-        nn.Linear(FLAT, HIDDEN),
-        nn.ReLU())
+<pre class="cs" data-cs="1-2,4-6,7-8"><code class="language-python">def body():
+    return nn.Sequential(nn.Conv2d(FRAMES, C1, 8, stride=4), nn.ReLU(), nn.Conv2d(C1, C2, 4, stride=2), nn.ReLU(), nn.Flatten(), nn.Linear(FLAT, HIDDEN), nn.ReLU())
 
-policy = nn.Sequential(
-    body(),
-    nn.Linear(HIDDEN, N_MOVES))
-# up, stay, down
-value = nn.Sequential(
-    body(), nn.Linear(HIDDEN, 1))
-# V_phi(s)
-opt = torch.optim.Adam(
-    [*policy.parameters(),
-     *value.parameters()],
-    lr=LEARNING_RATE)</code></pre>
+policy = nn.Sequential(body(), nn.Linear(HIDDEN, N_MOVES))
+  # up, stay, down
+value = nn.Sequential(body(), nn.Linear(HIDDEN, 1))
+  # V_phi(s)
+opt = torch.optim.Adam([*policy.parameters(), *value.parameters()], lr=LEARNING_RATE)</code></pre>
 <div class="code-drop">
 <button aria-expanded="false" class="code-drop-head" type="button">Code notes</button>
 <div class="code-drop-body">
@@ -101,29 +80,22 @@ opt = torch.optim.Adam(
 </ol>
 </div>
 </div>
-<pre class="cs" data-cs="1-5,6-23"><code class="language-python">for episode in range(N_EPISODES):
-    # repeat: one game, one update
+<pre class="cs" data-cs="1-5,6-16"><code class="language-python">for episode in range(N_EPISODES):
+  # repeat: one game, one update
     s, info = env.reset()
     states, moves = [], []
     rewards, done = [], False
     while not done:  # one whole game
-        x = torch.as_tensor(
-            s, dtype=torch.float32)
+        x = torch.as_tensor(s, dtype=torch.float32)
         x = x.unsqueeze(0) / 255
         with torch.no_grad():
-            a = Categorical(
-                logits=policy(x)
-            ).sample()
-        s, r, terminated, \
-            truncated, \
-    info = env.step(
-        MOVES[a.item()])
+            a = Categorical(logits=policy(x)).sample()
+        s, r, terminated, truncated, info = env.step(MOVES[a.item()])
         states.append(x)
         moves.append(a)
         rewards.append(r)
-    # r_{t+1}: reward after move t
-        done = terminated or \
-            truncated
+  # r_{t+1}: reward after move t
+        done = terminated or truncated
 </code></pre>
 <div class="code-drop">
 <button aria-expanded="false" class="code-drop-head" type="button">Code notes</button>
@@ -134,23 +106,18 @@ opt = torch.optim.Adam(
 </ol>
 </div>
 </div>
-<pre class="cs" data-cs="1-6,7-11,12-14"><code class="language-python">    S, M = torch.cat(states), \
-        torch.cat(moves)
-    dist = Categorical(
-        logits=policy(S))
-    # softmax of the logits
+<pre class="cs" data-cs="1-4,5-7,8-9"><code class="language-python">    S, M = torch.cat(states), torch.cat(moves)
+    dist = Categorical(logits=policy(S))
+  # softmax of the logits
     logp = dist.log_prob(M)
-    G = returns_to_go(
-        rewards, gamma)
+    G = returns_to_go(rewards, gamma)
     V = value(S).squeeze(-1)
-    value_loss = (G - V).pow(2) \
-        .sum()
+    value_loss = (G - V).pow(2).sum()
     adv = (G - V).detach()
-    adv = (adv - adv.mean()) / \
-        (adv.std() + 1e-8)  # adv: mean 0,
-    # standard deviation 1
-    # 1e-8 is a tiny number added so
-    # division never divides by 0
+    adv = (adv - adv.mean()) / (adv.std() + 1e-8)  # adv: mean 0,
+  # standard deviation 1
+  # 1e-8 is a tiny number added so
+  # division never divides by 0
 </code></pre>
 <div class="code-drop">
 <button aria-expanded="false" class="code-drop-head" type="button">Code notes</button>
@@ -162,9 +129,8 @@ opt = torch.optim.Adam(
 </ol>
 </div>
 </div>
-<pre class="cs" data-cs="1-4,5-7"><code class="language-python">    pg_loss = -(logp * adv).sum()
-    loss = pg_loss + value_loss \
-        - c_h * dist.entropy()
+<pre class="cs" data-cs="1-3,4-6"><code class="language-python">    pg_loss = -(logp * adv).sum()
+    loss = pg_loss + value_loss - c_h * dist.entropy()
         .sum()
     opt.zero_grad()
     loss.backward()

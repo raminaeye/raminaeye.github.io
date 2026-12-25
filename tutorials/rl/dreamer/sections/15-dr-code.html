@@ -1,8 +1,7 @@
 <section>
 <h2 id="dr-code"><span class="secnum">5</span> Three short functions run one update</h2>
 <p>Three short functions run one update from a batch of real moments. The first imagines a rollout from each moment: the actor picks torques, the model steps the hidden state forward, and each step earns its predicted reward. The second walks back from the critic’s value at the end, blending each reward with the value after it into targets. The third learns from those targets: the actor climbs toward higher targets and the critic moves toward them. The model’s own training is left out. The update starts from hidden states pinned down by the guess that uses the frame.</p>
-<pre class="cs" data-cs="1-11"><code class="language-python">def imagine(start, actor,
-            transition, reward, H):
+<pre class="cs" data-cs="1-9"><code class="language-python">def imagine(start, actor, transition, reward, H):
     s = start.detach()
     states, rewards = [s], []
     for _ in range(H):
@@ -10,8 +9,7 @@
         s = transition(s, a).rsample()
         states.append(s)
         rewards.append(reward(s).mean)
-    return (torch.stack(states),
-            torch.stack(rewards))</code></pre>
+    return (torch.stack(states), torch.stack(rewards))</code></pre>
 <div class="code-drop">
 <button type="button" class="code-drop-head" aria-expanded="false">Code notes</button>
 <div class="code-drop-body">
@@ -20,15 +18,11 @@
 </ol>
 </div>
 </div>
-<pre class="cs" data-cs="1-11"><code class="language-python">def lambda_return(rewards, values,
-                  gamma, lam):
+<pre class="cs" data-cs="1-7"><code class="language-python">def lambda_return(rewards, values, gamma, lam):
     R = values[-1]
     out = []
-    for i in reversed(
-            range(len(rewards))):
-        R = rewards[i] + gamma * (
-            (1 - lam) * values[i + 1]
-            + lam * R)
+    for i in reversed(range(len(rewards))):
+        R = rewards[i] + gamma * ((1 - lam) * values[i + 1] + lam * R)
         out.append(R)
     return torch.stack(out[::-1])</code></pre>
 <div class="code-drop">
@@ -39,17 +33,11 @@
 </ol>
 </div>
 </div>
-<pre class="cs" data-cs="1-25"><code class="language-python">frozen = (list(
-    world_model.parameters())
-    + list(critic.parameters()))
+<pre class="cs" data-cs="1-16"><code class="language-python">frozen = (list(world_model.parameters()) + list(critic.parameters()))
 for p in frozen:
     p.requires_grad_(False)
-S, Rw = imagine(
-    start, actor,
-    world_model.transition,
-    world_model.reward, H)
-targets = lambda_return(
-    Rw, critic(S), gamma, lam)
+S, Rw = imagine(start, actor, world_model.transition, world_model.reward, H)
+targets = lambda_return(Rw, critic(S), gamma, lam)
 actor_loss = -targets.mean()
 actor_opt.zero_grad()
 actor_loss.backward()
@@ -57,10 +45,7 @@ actor_opt.step()
 for p in frozen:
     p.requires_grad_(True)
 # squared gap to the target
-critic_loss = 0.5 * (
-    critic(S[:-1].detach())
-    - targets.detach()
-    ).pow(2).mean()
+critic_loss = 0.5 * (critic(S[:-1].detach()) - targets.detach()).pow(2).mean()
 critic_opt.zero_grad()
 critic_loss.backward()
 critic_opt.step()</code></pre>

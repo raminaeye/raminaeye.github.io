@@ -4,7 +4,7 @@
       var ranks = [1, 2, 4, 8, 16, 32, 64];
       var easy = [88.0, 90.5, 92.0, 92.1, 92.1, 92.1, 92.1];
       var hard = [70.0, 74.0, 79.0, 84.0, 87.5, 89.5, 90.5];
-            /* Illustrative shapes only: no accuracy number is printed. */
+            /* Drawn accuracy values are in the easy and hard arrays above and no accuracy number is printed. */
       var easyFT = 92.5, hardFT = 91.5;
       var yMin = 68, yMax = 94;
 

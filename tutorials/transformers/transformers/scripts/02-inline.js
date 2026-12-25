@@ -1,7 +1,7 @@
 
   (function() {
     var TOK = ["the", "cat", "sat"];
-    /* Illustrative values picked to show the pattern, not a real trained run. */
+    /* Word, position, combined, score, and weight values for the the cat sat example are in the arrays below. */
     var WORD = { the: [12, 30, 16, 36, 10, 24, 32, 14],
                  cat: [34, 14, 38, 12, 32, 18, 10, 28],
                  sat: [16, 34, 12, 28, 36, 10, 24, 32] };

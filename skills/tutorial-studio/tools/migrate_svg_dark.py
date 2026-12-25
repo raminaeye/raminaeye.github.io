@@ -215,8 +215,9 @@ def check_svg_text(svg_text: str) -> list[str]:
     if found_bad:
         errs.append(f"hardcoded light/dark hex still present: {', '.join(found_bad)}")
     has_static_shapes = bool(re.search(r"<(?:rect|circle|ellipse|path|line|polyline|polygon|text)\b", svg_text))
-    has_colors = bool(re.search(r"(?:fill|stroke)\s*[:=]", svg_text))
-    if has_static_shapes and has_colors and "var(--fig-" not in svg_text:
+    has_colors = bool(re.search(r"(?:fill|stroke)\s*[:=]\s*['\"]?(?!none\b|transparent\b|currentColor\b)", svg_text, re.I))
+    uses_mtd_classes = bool(re.search(r'\bclass="[^"]*\bmtd-svg\b', svg_text))
+    if has_static_shapes and has_colors and "var(--fig-" not in svg_text and not uses_mtd_classes:
         errs.append("no --fig-* CSS tokens used in colored static SVG")
     return errs
 

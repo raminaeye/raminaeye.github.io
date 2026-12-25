@@ -912,6 +912,7 @@
     'html[data-theme="dark"] .eq-line,html[data-theme="dark"] .katex,html[data-theme="dark"] .katex-display{color:#F2F4F7!important}' +
     'html[data-theme="dark"] .eq-line,html[data-theme="dark"] .dc-quote,html[data-theme="dark"] .dc-quotes .dc-quote,html[data-theme="dark"] .code-band{background:#141922!important;color:#E6ECF4!important;border-color:#334054!important}' +
     'html[data-theme="dark"] .code-band .code-head{color:#8FB8FF!important}' +
+    'html[data-theme="dark"] figure img:not([data-theme-img="photo"]),html[data-theme="dark"] .demo img:not([data-theme-img="photo"]){filter:invert(.91) hue-rotate(180deg) brightness(1.04) contrast(.96);border-radius:10px}' +
     'html[data-theme="dark"] .bar-track,html[data-theme="dark"] .step-bar-track,html[data-theme="dark"] .mask-cell:not(.lit){background:#1E2633!important;border-color:#334054!important}' +
     'html[data-theme="dark"] a.xref{background:#2A2410!important;border-color:#8A6D00!important;color:#F0C979!important}html[data-theme="dark"] a.xref:visited{color:#F0C979!important}html[data-theme="dark"] a.xref:hover,html[data-theme="dark"] a.xref:focus-visible{background:#3A3012!important;outline-color:#F0C979!important}' +
     'html[data-theme="dark"] .dc-quote .dc-qhead{color:#FFFFFF!important}' +

@@ -21,6 +21,7 @@ DEFAULT_REPO_ROOT = Path(__file__).resolve().parents[3]
 def build_checks(resume: str, catalog: str, catalog_json: str) -> list[tuple[str, list[str]]]:
     return [
         ("skills-lint", [sys.executable, "skills/tutorial-studio/tools/audit_skills.py"]),
+        ("repo-hygiene", [sys.executable, "skills/github-hygiene/tools/audit_hygiene.py"]),
         ("dark-mode-chrome", [sys.executable, "skills/tutorial-studio/tools/audit_dark_mode.py"]),
         ("catalog-gallery", [sys.executable, "skills/catalog-motion-design/tools/audit_catalog.py", "--html", catalog, "--catalog", catalog_json]),
         ("resume-public-privacy", [sys.executable, "skills/interactive-resume/tools/audit_resume.py", "--html", resume, "--public-site", "--static-only"]),

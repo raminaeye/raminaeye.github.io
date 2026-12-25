@@ -1,6 +1,6 @@
 # Canonical Repository Skills (`skills/`)
 
-This directory is the **single canonical home on GitHub `main`** for all **12 active skills**, verified mechanically by `python3 skills/tutorial-studio/tools/audit_skills.py` (`SK-1..SK-12`: frontmatter, zero personal/chat residue, zero incident IDs or dead host paths, 1-level link & orphan-file completeness, slim-index & ToC budgets, `<= 120`-word prose-wall cap, transcript JSON schema validity, and single-home numeric consistency).
+This directory is the **single canonical home on GitHub `main`** for all **12 active skills**, verified mechanically by the 10-check master gate `python3 skills/tutorial-studio/tools/verify_site_all.py` (including `audit_skills.py` `SK-1..SK-12`, `audit_dark_mode.py`, `audit_catalog.py`, `audit_resume.py`, `gen_waveform.py`, `migrate_svg_dark.py`, `sync_manifest.py`, `audit_hygiene.py`, `audit_plan.py`, `audit_storyboard.py`, `audit_audio_stitch.py`, and all unit test suites).
 
 ## Skill Index by Pillar
 
@@ -14,9 +14,9 @@ This directory is the **single canonical home on GitHub `main`** for all **12 ac
 5. **[`manga-animate/`](manga-animate/SKILL.md)** — Deterministic pixel pan/zoom camera tours and floating dust animation on high-res manga/illustration panels (`bin/manga_animate.py`).
 
 ### Pillar 3 — Multi-Agent Operations, Governance & Quality Gates
-6. **[`github-hygiene/`](github-hygiene/SKILL.md)** — Serial single-slot `git pull --rebase` + push, `1280px` & `390px` post-reload verification, branch census, merged/empty branch cleanup, and dirty-worktree protection.
-7. **[`daily-wrap-and-limits/`](daily-wrap-and-limits/SKILL.md)** — `100%` weekly token-limit pause (GitHub hygiene only), `3:00-4:00 AM ET` hygiene wrap, `4:00 AM ET` full-speed resume, and VM `90%` CPU / `< 1 GB` RAM / `1`-heavy-lane concurrency rules *(absorbs `local-parallel-load`)*.
-8. **[`feedback-and-governance/`](feedback-and-governance/SKILL.md)** — Structured `work` vs `collect only` feedback loop, single canonical GitHub skill ownership, `1`-by-`1` session transfer packets + routing probes, `10`-round plan / `3`-round build cold review, and `4`-step Irreversible Destructive-Action Guard *(unifies feedback governance, `local-default-process`, and `local_irreversible_action_guard`)*.
+6. **[`github-hygiene/`](github-hygiene/SKILL.md)** — Serial single-slot `git pull --rebase` + push, unconditional `verify_site_all.py` pre-push gate, `tools/audit_hygiene.py` (forbidden-file & secret guard), `1280px` & `390px` post-reload verification, branch census, and dirty-worktree protection.
+7. **[`daily-wrap-and-limits/`](daily-wrap-and-limits/SKILL.md)** — **`98%`** weekly token wrap trigger (do not wait for `100%`), `3:00-4:00 AM ET` hygiene wrap, `4:00 AM ET` full-speed resume, and VM `90%` CPU / `< 1 GB` RAM / `1`-heavy-lane concurrency rules *(absorbs `local-parallel-load`)*.
+8. **[`feedback-and-governance/`](feedback-and-governance/SKILL.md)** — Real planning validator (`tools/audit_plan.py` + `references/what-real-planning-means.md`, `PLAN-1..6`), structured `work` vs `collect only` feedback loop, single canonical GitHub skill ownership, `1`-by-`1` session transfer packets + routing probes, `10`-round plan / `3`-round build cold review, and `4`-step Irreversible Destructive-Action Guard.
 9. **[`skill-authoring-and-testing/`](skill-authoring-and-testing/SKILL.md)** — ASD-STE100 small-LLM authoring rules, two-pass no-loss refactors, `VERIFIED`/`FAILED`/`UNTESTED` rendered verification traps, `7` cold-reviewer role cards, and `SK-1..SK-12` fleet gate *(unifies `local-authoring-skills`, `local-ste-writing`, and `local-testing-craft`)*.
 
 ### Pillar 4 — Standalone Domain Playbooks

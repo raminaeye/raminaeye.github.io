@@ -56,3 +56,9 @@ Leaked headless Chrome, Ramin 2026-12-25 09:44 EST I still get a lot of I ran in
 
 ### Fixing coordination, queued packages, do not duplicate
 Prevnext landed 5ea9cee. Queued serially through the main landing lane, code comments 82ae293, arrows 1a4985f, python syntax 926eaef, inline variables aab19291e, figure padding 67fca83. In progress, one line code and equations lane, dropdown actual names lane. Each package rebases onto fresh origin with loader and cache tokens recomputed, gates verify_site_all 10 of 10 and audit_rendered_390 0 errors dark and light, screenshots viewed, secret scan clean, zero em dashes, no skill edits, browsers closed, ear phone marker movement KaTeX UNTESTED unless the package names more. Please absorb these classes into skills and tests so the next sweep finds zero, and clear this entry only when absorption is proven per class.
+
+## Code comments inline and unnecessary examples, Ramin 2026-12-25 10:42 EST, collect only
+- Example screenshot workspace/user/files/15753_0_ht96.png shows cnn-architectures cost prints each followed by a result comment on its own line, Ramin said unnecessary examples first and comments should go next to the code to save space everywhere.
+- Census of 628 code blocks found 313 comment lines directly after code, 62 inlined across 49 files and 38 tutorials where the joined line stays at most 44 chars, data-cs ranges remapped with band counts unchanged, result comments shortened to the result where code notes already explain.
+- Remaining 251 comment lines cannot join at 44 chars without clipping, please generalize into skills and tests for every tutorial code block, inline short comments next to code, shorten or move long explanations to code notes, remove numeric example prints that add no teaching meaning, and assert rendered codeScrollMax 0 at true 390 in both themes with data-cs bands and notes still matching.
+- Ear phone marker movement UNTESTED.

@@ -421,7 +421,7 @@
      busts the cache; the registry is baked into the script. */
   try {
     var wts = document.createElement('script');
-    wts.src = href('walkthrough-player.js?v=20261231s');
+    wts.src = href('walkthrough-player.js?v=20261231t');
     wts.async = true;
     (document.head || document.documentElement).appendChild(wts);
   } catch (e) { /* nav keeps working */ }
@@ -765,9 +765,6 @@
     for (var k = 0; k < list.length; k++) { if (list[k][0] === page) { i = k; break; } }
     if (i < 0) return nav;
     nav.appendChild(i > 0 ? sideLink('prev', list[i - 1], list[i]) : disabledSide('prev'));
-    var home = el('a', 'seq-home', 'All tutorials');
-    home.setAttribute('href', href('tutorial.html'));
-    nav.appendChild(home);
     nav.appendChild(i < list.length - 1 ? sideLink('next', list[i + 1], list[i]) : disabledSide('next'));
     return nav;
   }
@@ -795,9 +792,6 @@
   function buildRow(list, page) {
     var nav = el('nav', 'tut-seq');
     nav.setAttribute('aria-label', 'Previous and next tutorial');
-    var home = el('a', 'seq-home', 'All tutorials');
-    home.setAttribute('href', href('tutorial.html'));
-    nav.appendChild(home);
     var i = -1;
     for (var k = 0; k < list.length; k++) { if (list[k][0] === page) { i = k; break; } }
     if (i >= 0) {

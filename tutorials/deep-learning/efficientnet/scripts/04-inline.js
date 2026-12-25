@@ -25,9 +25,9 @@
             var html = '';
             $('effModeLab').textContent = 'Compound scaling: phi 0 to 7, B0 to B7.';
             var d = Math.pow(1.2, phi), w = Math.pow(1.1, phi), r = Math.pow(1.15, phi);
-            html += row('depth', d / Math.pow(1.2, 7) * 100, 'x' + d.toFixed(2), '#2471a3');
-            html += row('width', w / Math.pow(1.1, 7) * 100, 'x' + w.toFixed(2), '#a04000');
-            html += row('resolution', r / Math.pow(1.15, 7) * 100, 'x' + r.toFixed(2), '#7d3c98');
+            html += row('depth', d / Math.pow(1.2, 7) * 100, 'x' + d.toFixed(2), 'var(--fig-blue)');
+            html += row('width', w / Math.pow(1.1, 7) * 100, 'x' + w.toFixed(2), 'var(--fig-amber)');
+            html += row('resolution', r / Math.pow(1.15, 7) * 100, 'x' + r.toFixed(2), 'var(--fig-violet)');
             var m = T2[phi];
             $('effReadout').textContent = m.m + ': ' + m.w + ' weights, ' + m.f + ' FLOPs.';
             $('effBars').innerHTML = html;

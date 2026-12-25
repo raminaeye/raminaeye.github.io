@@ -37,12 +37,9 @@
 <p>
     The model piece, training piece, and writing piece run in order as one program. A batch is a group of sequences processed together and is the first axis of each tensor. PyTorch calls one block <code>nn.TransformerEncoderLayer</code> because the same block can serve an encoder. The causal mask makes this stack decoder-only. A <code>True</code> mask entry means that position may not be attended to.
   </p>
-<pre class="cs" data-cs="1-10,11-27"><code class="language-python">import torch
+<pre class="cs" data-cs="1-7,8-15"><code class="language-python">import torch
 import torch.nn as nn
-from torch.nn import (
-    TransformerEncoder as Stack,
-    TransformerEncoderLayer
-        as Layer)
+from torch.nn import (TransformerEncoder as Stack, TransformerEncoderLayer as Layer)
 
 VOCAB, WIDTH, HEADS = 128, 64, 4
 BLOCKS, MAX_LEN = 2, 64
@@ -50,38 +47,25 @@ BLOCKS, MAX_LEN = 2, 64
 class MiniGPT(nn.Module):
     def __init__(self):
         super().__init__()
-        self.tok = nn.Embedding(
-            VOCAB, WIDTH)
-        self.pos = nn.Embedding(
-            MAX_LEN, WIDTH)
-        layer = Layer(
-            WIDTH, HEADS,
-            4 * WIDTH,
-            dropout=0.1,
-            batch_first=True,
-            norm_first=True)
-        self.body = Stack(
-            layer, BLOCKS)
-        self.ln = nn.LayerNorm(
-            WIDTH)</code></pre>
+        self.tok = nn.Embedding(VOCAB, WIDTH)
+        self.pos = nn.Embedding(MAX_LEN, WIDTH)
+        layer = Layer(WIDTH, HEADS, 4 * WIDTH, dropout=0.1, batch_first=True, norm_first=True)
+        self.body = Stack(layer, BLOCKS)
+        self.ln = nn.LayerNorm(WIDTH)</code></pre>
 <div class="code-drop"><button aria-expanded="false" class="code-drop-head" type="button">Code notes</button><div class="code-drop-body"><ol class="cs-notes">
 <li><span class="cs-n">1</span>The sizes are invented for a toy that stays small. <code>VOCAB</code> is the number of tokens, <code>WIDTH</code> the numbers per vector, <code>HEADS</code> the attention runs, <code>BLOCKS</code> the stacked blocks, and <code>MAX_LEN</code> the longest sequence. Raising <code>VOCAB</code>, <code>WIDTH</code>, <code>BLOCKS</code>, or <code>MAX_LEN</code> gives more room at more cost, and lowering any of those does the reverse. <code>HEADS</code> is different: at fixed <code>WIDTH</code>, more heads split the same width into narrower runs, so each head sees a thinner slice. The head count must divide the width evenly. The feed-forward size is four times the width. Raising that multiplier gives the model more room to fit patterns, at more cost, and lowering it removes both.</li>
 <li><span class="cs-n">2</span>The import name <code>Stack</code> is short for <code>TransformerEncoder</code>, the stack of blocks. The import name <code>Layer</code> is short for <code>TransformerEncoderLayer</code>, one block. The class <code>MiniGPT</code> builds on <code>nn.Module</code>, the PyTorch base class for models, and <code>super().__init__()</code> runs that base setup first. The method <code>__init__</code> runs once when the model is created, and <code>self</code> stores its parts. The parts are <code>tok</code> the token table, <code>pos</code> the position table, <code>body</code> the block stack, and <code>ln</code> the final LayerNorm, which rescales each vector. <code>nn.Embedding</code> builds a table that turns an id into its vector, and <code>.weight</code> is that table of learned numbers. The dropout setting is set in the code. During training it randomly zeroes a tenth of the values, which makes the model less reliant on any one value. Raising dropout zeroes more and can slow learning, and lowering it zeroes fewer and holds the model back less. The setting <code>batch_first=True</code> puts the batch axis first in each tensor. The setting <code>norm_first=True</code> is Pre-LN, short for pre layer normalization, so norm runs before each part instead of after it. The feed-forward activation, the curve applied inside the FFN, is ReLU by default, and ReLU zeroes negative values. Other block settings stay at their PyTorch defaults and do not change the architecture idea.</li>
 </ol></div></div>
 <p>The forward piece below runs the stack on one batch of token ids. It adds position vectors, builds the causal mask, and scores every vocabulary word at every position.</p>
-<pre class="cs" data-cs="1-16"><code class="language-python">    def forward(self, idx):
+<pre class="cs" data-cs="1-12"><code class="language-python">    def forward(self, idx):
         t = idx.size(1)
         assert t &lt;= MAX_LEN
         x = self.tok(idx)
         pos = self.pos.weight[:t]
         x = x + pos
-        ones = torch.ones(
-            t, t, dtype=torch.bool,
-            device=idx.device)
-        mask = torch.triu(
-            ones, diagonal=1)
-        x = self.body(
-            x, mask=mask)
+        ones = torch.ones(t, t, dtype=torch.bool, device=idx.device)
+        mask = torch.triu(ones, diagonal=1)
+        x = self.body(x, mask=mask)
         x = self.ln(x)
         table = self.tok.weight.T
         return x @ table</code></pre>
@@ -94,17 +78,13 @@ class MiniGPT(nn.Module):
 <p>
     Training feeds batches of random token ids. Random ids teach nothing about language and only prove the shapes line up, while real training uses tokenized text. An optimizer is the rule that nudges every weight to lower the loss. A gradient says how the loss would change if one weight moved a little. AdamW is the optimizer used here. Its weight decay shrinks weights separately from the gradient step. Larger batches give steadier averages at more cost. Smaller batches step more often on noisier averages.
   </p>
-<pre class="cs" data-cs="1-12,13-20,21-23"><code class="language-python">import torch
+<pre class="cs" data-cs="1-8,9-15,16-18"><code class="language-python">import torch
 import torch.nn.functional as F
 
 model = MiniGPT()
 model.train()
-opt = torch.optim.AdamW(
-    model.parameters(),
-    lr=3e-4, weight_decay=0.01)
-batches = [torch.randint(
-    VOCAB, (8, 32))
-    for _ in range(4)]
+opt = torch.optim.AdamW(model.parameters(), lr=3e-4, weight_decay=0.01)
+batches = [torch.randint(VOCAB, (8, 32)) for _ in range(4)]
 
 for ids in batches:
     logits = model(ids)
@@ -112,8 +92,7 @@ for ids in batches:
     pred = pred.reshape(-1, VOCAB)
     target = ids[:, 1:]
     target = target.reshape(-1)
-    loss = F.cross_entropy(
-        pred, target)
+    loss = F.cross_entropy(pred, target)
     opt.zero_grad()
     loss.backward()
     opt.step()</code></pre>
@@ -136,12 +115,10 @@ for ids in batches:
 <p>
     The writing code samples each new token by these probabilities and appends it before scoring again. It calls <code>model.eval()</code> to turn dropout off while writing. It restores training mode afterwards if the model was training, even if writing fails partway, so training afterwards still drops values as training expects. The line <code>@torch.no_grad()</code> sits above the function and changes how it runs. It says no gradients are needed, because writing changes no weights.
   </p>
-<pre class="cs" data-cs="1-13,14-21,22-25"><code class="language-python">import torch
+<pre class="cs" data-cs="1-11,12-17,18-21"><code class="language-python">import torch
 
 @torch.no_grad()
-def generate(model, ids, n_new,
-             tau=1.0,
-             max_len=MAX_LEN):
+def generate(model, ids, n_new, tau=1.0, max_len=MAX_LEN):
     assert ids.dim() == 2
     assert tau &gt; 0
     assert n_new &gt;= 0
@@ -152,11 +129,9 @@ def generate(model, ids, n_new,
         for _ in range(n_new):
             ctx = ids[:, -max_len:]
             z = model(ctx)[:, -1]
-            p = (z / tau).softmax(
-                dim=-1)
+            p = (z / tau).softmax(dim=-1)
             nxt = p.multinomial(1)
-            ids = torch.cat(
-                [ids, nxt], dim=1)
+            ids = torch.cat([ids, nxt], dim=1)
     finally:
         if was_training:
             model.train()

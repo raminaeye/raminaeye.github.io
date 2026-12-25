@@ -337,6 +337,51 @@ class TestVideoTools(unittest.TestCase):
         self.assertTrue(any("SB-11" in e and "pre_joint_ok" in e for e in m_errs), m_errs)
         self.assertTrue(any("SB-11" in e and "post_joint_ok" in e for e in m_errs), m_errs)
 
+        # SB-12 surgical revision: untouched scenes must stay locked & byte-identical; targeted scenes must carry character_ref + anchor
+        bad_rev = {
+            "revision_of": "v1_cut.mp4",
+            "edit_targets": [2],
+            "scenes": [
+                {
+                    "scene": 1, "description": "Untouched opening", "image": "s1.png",
+                    "expected_count": 1, "visible_count": 1, "duplicates": 0, "missing": 0,
+                    "costume_match": True, "prop_match": True,
+                    "locked": False, "previous_asset_sha256": "aaa111", "asset_sha256": "bbb222",
+                },
+                {
+                    "scene": 2, "description": "Targeted fix", "image": "s2.png",
+                    "expected_count": 1, "visible_count": 1, "duplicates": 0, "missing": 0,
+                    "costume_match": True, "prop_match": True,
+                },
+            ],
+        }
+        r_errs = sb.validate_storyboard(bad_rev, max_cast=2)
+        self.assertTrue(any("SB-12" in e and "locked=true" in e for e in r_errs), r_errs)
+        self.assertTrue(any("SB-12" in e and "asset_sha256" in e for e in r_errs), r_errs)
+        self.assertTrue(any("SB-12" in e and "character_ref" in e for e in r_errs), r_errs)
+        self.assertTrue(any("SB-12" in e and "pre_anchor_frame" in e for e in r_errs), r_errs)
+
+        good_rev = {
+            "revision_of": "v1_cut.mp4",
+            "edit_targets": [2],
+            "scenes": [
+                {
+                    "scene": 1, "description": "Untouched opening", "image": "s1.png",
+                    "expected_count": 1, "visible_count": 1, "duplicates": 0, "missing": 0,
+                    "costume_match": True, "prop_match": True,
+                    "locked": True, "previous_asset_sha256": "aaa111", "asset_sha256": "aaa111",
+                },
+                {
+                    "scene": 2, "description": "Targeted fix", "image": "s2.png",
+                    "expected_count": 1, "visible_count": 1, "duplicates": 0, "missing": 0,
+                    "costume_match": True, "prop_match": True,
+                    "character_ref": "char_sheet.png", "pre_anchor_frame": "s1_last.png",
+                    "duration_s": 3.5, "pre_joint_ok": True, "post_joint_ok": True,
+                },
+            ],
+        }
+        self.assertEqual(sb.validate_storyboard(good_rev, max_cast=2), [])
+
         # audit_hygiene passes on real repo
         hyg_path = SKILL_ROOT.parent / "github-hygiene" / "tools" / "audit_hygiene.py"
         spec = importlib.util.spec_from_file_location("audit_hygiene", hyg_path)

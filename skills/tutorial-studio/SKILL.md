@@ -20,11 +20,12 @@ Edit inside **`tutorials/<category>/<slug>/`** (`sections/*.html`, `figures/*.sv
 T=skills/tutorial-studio/tools
 python3 $T/preflight.py                                   # 1. Pre-commit gate (run BEFORE every commit)
 python3 $T/build_page.py <slug> --verify                  # 2. Compile modular page + refresh hash + Chrome check
-python3 $T/split_page.py <slug> --sync                    # 3. Sync external root HTML back into modular folder
-python3 $T/new_page.py <slug> --title "My Title"          # 4. Scaffold a 0-error tutorial
-python3 $T/autofix_page.py <slug> --apply                 # 5. Autofix formatting, .eq-drop, term keys, SVG IDs
-python3 $T/sync_markers.py <slug> [--timings w.json] --apply # 6. Auto-tag, compile sidecar, verify markers in Chrome
-python3 $T/stitch_audio.py diff|stitch|splice <slug> ...  # 7. Per-unit WAV diff, stitch (-16 LUFS), or MP3 splice
+python3 $T/audit_rendered_390.py --all --workers 4        # 3. Live CDP 390x844 dark & light sweep across all 194 tutorials
+python3 $T/split_page.py <slug> --sync                    # 4. Sync external root HTML back into modular folder
+python3 $T/new_page.py <slug> --title "My Title"          # 5. Scaffold a 0-error tutorial
+python3 $T/autofix_page.py <slug> --apply                 # 6. Autofix formatting, .eq-drop, term keys, SVG IDs
+python3 $T/sync_markers.py <slug> [--timings w.json] --apply # 7. Auto-tag, compile sidecar, verify markers in Chrome
+python3 $T/stitch_audio.py diff|stitch|splice <slug> ...  # 8. Per-unit WAV diff, stitch (-16 LUFS), or MP3 splice
 ```
 
 ## Routing Table (Read `DECISIONS.md` + ONLY the Files Listed for Your Task)
@@ -57,3 +58,4 @@ python3 $T/stitch_audio.py diff|stitch|splice <slug> ...  # 7. Per-unit WAV diff
 4. **Never ship audio before R2 returns HTTP `200` and `check_markers.py --post` exits `0`.** Whenever `walkthrough-player.js` changes (including `WALKTHROUGHS` additions), bump `walkthrough-player.js?v=...` in `tutorial-nav.js` in the same commit (`D14`).
 5. **Never hand-type anchor timestamps, degrade a fuller `measured` sidecar with estimated dry-run output, or write per-slug sidecar builders.**
 6. **Never edit `walkthrough-player.js` logic by hand** outside sanctioned registry updates (`refresh_fingerprint.py --apply`).
+7. **Generalize every systemic bug into shared chrome + tests:** Whenever a single-tutorial audit exposes a class-level issue (e.g. `.demo-btnrow` overflow, `.hljs` padding scroll, `.topnav` dark-mode contrast, pure-assignment highlighting, or stale root HTML shadowing modular source), fix it **once generically** in `tutorial-nav.js` / shared tools, add an automated guard in `audit_dark_mode.py` + `test_studio_gates.py`, and run `audit_rendered_390.py --all --workers 4` to prove all 194 tutorials pass.

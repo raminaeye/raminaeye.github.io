@@ -67,6 +67,10 @@ REQUIRED_DARK_NAV_PATTERNS = [
     (r'function\s+enhanceTblDrops\s*\(', "TBL-1 tutorial-nav.js must support collapsible .tbl-drop table notes dropdowns"),
     (r'function\s+colorUncoloredEquations\s*\(', "EQ-COLOR-1 tutorial-nav.js must color uncolored KaTeX equations consistently per card"),
     (r'@media\s*\(max-width:480px\)\{pre code\{font-size:11px!important\}\}', "CODE-FIT-1 tutorial-nav.js must step down pre code font-size at phone width (<=480px)"),
+    (r'pre code\.hljs,pre\.cs code\{padding:0!important;box-sizing:border-box!important\}', "CODE-FIT-2 tutorial-nav.js must reset highlight.js 1em padding and box-sizing on pre code"),
+    (r'\.demo-btnrow\{flex-wrap:wrap!important;max-width:100%!important\}', "MOB-WRAP-1 tutorial-nav.js must wrap .demo-btnrow so interactive button rows never overflow 390px"),
+    (r"el\.closest\('svg,\s*\.canvas-wrap,\s*canvas,\s*\.cs-n,\s*\.cs-g,\s*\.topnav'\)", "DARK-14 fixDarkModeInlineColors() must skip .topnav so white .nav-toggle hamburger bars stay bright in dark mode"),
+    (r'hljs-variable', "CODE-HL-2 runHighlight() zero-span fallback must cover pure-assignment identifier blocks"),
     (r'li:nth-child\(2\)\s+\.cs-n\{background:#B45309!important', "DARK-13 .cs-n badge 2 must use WCAG >=4.5:1 #B45309"),
     (r'li:nth-child\(3\)\s+\.cs-n\{background:#047857!important', "DARK-13 .cs-n badge 3 must use WCAG >=4.5:1 #047857"),
 ]
@@ -113,6 +117,13 @@ def audit_shared_chrome(repo_root: Path = REPO_ROOT) -> list[str]:
                 errors.append(
                     f"CACHE-1 cache mismatch: wt-sw.js {sw_var}='{m_sw.group(1)}' != walkthrough-player.js {wp_var}='{m_wp.group(1)}'"
                 )
+
+    # NAV-MOB-1: Verify tutorial.html mobile topnav compacts brand + controls inside 390px
+    tut_html_path = repo_root / "tutorial.html"
+    if tut_html_path.exists():
+        tut_html = tut_html_path.read_text(encoding="utf-8")
+        if "calc(100vw - 16px)" not in tut_html or ".nav-toggle { width: 34px !important;" not in tut_html:
+            errors.append("NAV-MOB-1 tutorial.html must compact mobile topnav (@media max-width:600px) so GALLERY|LIST, LIGHT, and Menu fit inside 390px")
 
     return errors
 

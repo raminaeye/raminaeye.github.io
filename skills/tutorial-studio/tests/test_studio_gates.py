@@ -749,6 +749,25 @@ class TestSiteWideModernThemeAndPrivacyGates(unittest.TestCase):
         for code in ("R390-1", "R390-2", "R390-3", "R390-4", "R390-5", "R390-6"):
             self.assertTrue(any(code in e for e in errs_bad), f"Missing {code} in {errs_bad}")
 
+        # 3. load_page_html() must prefer modular tutorials/*/<slug>/ over stale root <slug>.html
+        from build_page import load_page_html
+        with tempfile.TemporaryDirectory() as tmp:
+            mod_dir = os.path.join(tmp, "tutorials", "demo", "mod-slug")
+            os.makedirs(os.path.join(mod_dir, "sections"), exist_ok=True)
+            with open(os.path.join(mod_dir, "00-head.html"), "w", encoding="utf-8") as f:
+                f.write("<!doctype html><html><head><title>Fresh</title></head><body>")
+            with open(os.path.join(mod_dir, "page.css"), "w", encoding="utf-8") as f:
+                f.write("body{color:#000}")
+            with open(os.path.join(mod_dir, "sections", "00-intro.html"), "w", encoding="utf-8") as f:
+                f.write("<p>FRESH_MODULAR_CONTENT</p>")
+            with open(os.path.join(mod_dir, "manifest.json"), "w", encoding="utf-8") as f:
+                json.dump({"slug": "mod-slug", "parts": ["00-head.html", "sections/00-intro.html"]}, f)
+            with open(os.path.join(tmp, "mod-slug.html"), "w", encoding="utf-8") as f:
+                f.write("<!doctype html><html><body><p>STALE_ROOT_HTML</p></body></html>")
+            loaded = load_page_html(tmp, "mod-slug.html")
+            self.assertIn("FRESH_MODULAR_CONTENT", loaded)
+            self.assertNotIn("STALE_ROOT_HTML", loaded)
+
 
 if __name__ == "__main__":
     unittest.main()

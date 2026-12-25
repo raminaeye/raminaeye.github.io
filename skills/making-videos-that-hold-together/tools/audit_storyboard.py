@@ -46,6 +46,13 @@ def validate_storyboard(
     music_tracks: set[str] = set()
     scenes_with_music = 0
 
+    # SB-12: Surgical / deterministic revision check — when revising specific scenes (revision_of / edit_targets),
+    # non-targeted scenes MUST stay locked with unchanged asset_sha256, and targeted scenes MUST carry character_ref + boundary anchor.
+    is_revision = isinstance(data, dict) and (bool(data.get("revision_of")) or "edit_targets" in data)
+    edit_targets = set(int(x) for x in (data.get("edit_targets") or []) if isinstance(x, (int, float)) or str(x).isdigit()) if isinstance(data, dict) else set()
+    if is_revision and not edit_targets:
+        errors.append("SB-12 revision storyboard must list non-empty edit_targets scene numbers (never blindly regenerate whole video)")
+
     for idx, sc in enumerate(scenes, start=1):
         if not isinstance(sc, dict):
             errors.append(f"SB-1 scene #{idx} must be a JSON object")
@@ -131,6 +138,21 @@ def validate_storyboard(
         for jkey in ("pre_joint_ok", "post_joint_ok"):
             if jkey in sc and sc[jkey] is not True:
                 errors.append(f"SB-11 {tag}: stitch joint continuity check '{jkey}' failed (inspect frames immediately before & after joint)")
+
+        # SB-12: Surgical revision lock — untouched scenes must remain locked & byte-identical; targeted scenes must be anchored
+        if is_revision and isinstance(num, int):
+            if num not in edit_targets:
+                if sc.get("locked") is not True:
+                    errors.append(f"SB-12 {tag}: untouched scene must set locked=true during surgical revision (do not regenerate untouched shots)")
+                cur_sha = str(sc.get("asset_sha256") or "").strip()
+                prev_sha = str(sc.get("previous_asset_sha256") or "").strip()
+                if not cur_sha or not prev_sha or cur_sha != prev_sha:
+                    errors.append(f"SB-12 {tag}: untouched scene asset_sha256 must match previous_asset_sha256 (byte-preserve approved clips)")
+            else:
+                if not str(sc.get("character_ref") or "").strip():
+                    errors.append(f"SB-12 {tag}: targeted revision scene must specify character_ref to prevent face/outfit/style drift")
+                if not str(sc.get("pre_anchor_frame") or "").strip() and not str(sc.get("post_anchor_frame") or "").strip():
+                    errors.append(f"SB-12 {tag}: targeted revision scene must specify pre_anchor_frame or post_anchor_frame from locked neighbor")
         mt = sc.get("music_track_id")
         if mt is not None:
             scenes_with_music += 1

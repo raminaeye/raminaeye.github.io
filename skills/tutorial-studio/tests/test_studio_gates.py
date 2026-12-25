@@ -665,6 +665,53 @@ class TestSiteWideModernThemeAndPrivacyGates(unittest.TestCase):
             wp = f.read()
         self.assertIn("if (!drop && (cap || descParas.length))", wp)
         self.assertIn("else fig.appendChild(drop);", wp)
+        # enumerateUnits() must include .fig-drop-body > p so multi-paragraph figure notes resolve
+        self.assertIn("!isIn(el, '.fig-drop-body')", wp)
+
+    def test_all_194_tutorials_zero_disclaimers_svg_font_overrides_dead_css_prereq_open_and_unclassed_code(self):
+        import re as _re
+        from pathlib import Path
+        tuts = sorted((Path(REPO_ROOT) / "tutorials").glob("*/*/00-head.html"))
+        self.assertGreaterEqual(len(tuts), 190)
+        disc_re = _re.compile(
+            r"(?:no cited source|made-up drops|invented values,\s*not measured|illustrative reply|not measured results|not read from a real model|not a reported [A-Za-z]+ observation)",
+            _re.I,
+        )
+        svg_imp_re = _re.compile(r"^[ \t]*[^\n]*svg[^\n]*font-size:\s*(?:1[4-9]|2[0-9]|3[0-9])px\s*!important", _re.I | _re.M)
+        disc_hits, svg_imp_hits, dead_css_hits, prereq_open_hits, no_lang_hits = [], [], [], [], []
+        for head in tuts:
+            tdir = head.parent
+            pcss = tdir / "page.css"
+            if pcss.is_file():
+                ct = pcss.read_text(encoding="utf-8", errors="ignore")
+                if svg_imp_re.search(ct):
+                    svg_imp_hits.append(str(pcss.relative_to(REPO_ROOT)))
+                if _re.search(r"<(?:script|link)\b", ct, _re.I):
+                    dead_css_hits.append(str(pcss.relative_to(REPO_ROOT)))
+            for sec in sorted((tdir / "sections").glob("*.html")):
+                st = sec.read_text(encoding="utf-8", errors="ignore")
+                if disc_re.search(st):
+                    disc_hits.append(str(sec.relative_to(REPO_ROOT)))
+                if _re.search(r'<pre\b[^>]*>\s*<code(?![^>]*class="[^"]*language-)', st, _re.I):
+                    no_lang_hits.append(str(sec.relative_to(REPO_ROOT)))
+                if _re.search(r'<nav\b[^>]*class="[^"]*\bprereq\b[^"]*\bopen\b|<details\b[^>]*class="[^"]*\bprereq\b[^>]*\bopen\b', st):
+                    prereq_open_hits.append(str(sec.relative_to(REPO_ROOT)))
+        self.assertEqual(disc_hits, [], f"Explicit disclaimers found: {disc_hits}")
+        self.assertEqual(svg_imp_hits, [], f"Conflicting !important SVG font overrides in page.css: {svg_imp_hits}")
+        self.assertEqual(dead_css_hits, [], f"Dead <script>/<link> tags in page.css: {dead_css_hits}")
+        self.assertEqual(prereq_open_hits, [], f"Source prereq open tags found: {prereq_open_hits}")
+        self.assertEqual(no_lang_hits, [], f"<pre><code> missing language-* class: {no_lang_hits}")
+
+    def test_audit_page_disc1_catches_banned_disclaimer(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            p = os.path.join(tmp, "disc-test.html")
+            with open(p, "w", encoding="utf-8") as f:
+                f.write("<!doctype html><html><body><h1>T</h1><p>These curves are illustrative; no cited source reports them.</p></body></html>")
+            res = subprocess.run(
+                [sys.executable, os.path.join(REPO_ROOT, "skills", "tutorial-studio", "tools", "audit_page.py"), p],
+                capture_output=True, text=True,
+            )
+            self.assertIn("DISC-1", res.stdout + res.stderr)
 
 
 if __name__ == "__main__":

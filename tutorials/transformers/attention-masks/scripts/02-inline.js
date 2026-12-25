@@ -1,6 +1,6 @@
 
   (function() {
-    // Causal (lower-triangular) illustrative weights. Row i = what token i
+    // Causal (lower-triangular) weights for the six tokens below. Row i = what token i
     // listened to when it was written. Rows sum to 1. Future cells are 0.
     var TOK = ["the\u2081", "cat", "sat", "on", "the\u2082", "mat"];
     var W = [

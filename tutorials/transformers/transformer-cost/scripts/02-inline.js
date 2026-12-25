@@ -4,7 +4,7 @@
   var NS = 'http://www.w3.org/2000/svg';
   var slider = document.getElementById('sqN'), read = document.getElementById('sqRead');
   var dBtns = document.querySelectorAll('#sqD button');
-  var widths = [256, 512, 1024];       /* illustrative widths: narrow, medium, wide */
+  var widths = [256, 512, 1024];       /* the three model widths drawn: narrow, medium, wide */
   var dIdx = 1, NMIN = 256, NMAX = 8192, K = 210 / NMAX;
   function nOf(p) { return NMIN * Math.pow(NMAX / NMIN, p / 100); }
   function el(t, a, txt) { var e = document.createElementNS(NS, t); for (var k in a) e.setAttribute(k, a[k]); if (txt) e.textContent = txt; svg.appendChild(e); return e; }

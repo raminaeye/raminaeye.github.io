@@ -11,7 +11,7 @@ class FFN(nn.Module):
 
     def forward(self, x):
         return x + self.net(x) / 2  # half-step residual</code></pre>
-<div class="code-drop"><button aria-expanded="false" class="code-drop-head" type="button">Code notes</button><div class="code-drop-body"><ol class="cs-notes">
+<div class="code-drop"><button aria-expanded="false" class="code-drop-head" type="button">LayerNorm, expand, Swish, dropout, project back</button><div class="code-drop-body"><ol class="cs-notes">
 <li><span class="cs-n">1</span>LayerNorm, expand <var>\(4\times\)</var>, Swish, dropout, project back. Swish, also called SiLU, is a smooth activation: each value is scaled by the sigmoid of itself, so large values pass through nearly unchanged while small ones shrink toward zero. <a href="dropout.html#dropout">Dropout</a> zeroes a random share <code>P</code> of values in training only; the rate is a tuning choice, since too much can slow fitting and too little can leave overfitting unchecked.</li>
 <li><span class="cs-n">2</span>Half-step residual: only half the output is added.</li>
 </ol></div></div>
@@ -30,7 +30,7 @@ class MHSA(nn.Module):
         att = self.attn
         o, _ = att(q, q, q, **kw)
         return x + o</code></pre>
-<div class="code-drop"><button aria-expanded="false" class="code-drop-head" type="button">Code notes</button><div class="code-drop-body"><ol class="cs-notes">
+<div class="code-drop"><button aria-expanded="false" class="code-drop-head" type="button">Pre-norm and PyTorch multi-head attention</button><div class="code-drop-body"><ol class="cs-notes">
 <li><span class="cs-n">1</span>Pre-norm and PyTorch multi-head attention. <code>dropout=P</code> drops attention weights in training only, and <code>batch_first=True</code> keeps the batch as the first axis.</li>
 <li><span class="cs-n">2</span>Query, key and value are all the normed frames <code>q</code>, which makes it self-attention. A two-dimensional boolean <code>m</code> is shared by every batch item and head, with one entry per query and key pair; True hides that key. That shared shape cannot hide padded keys when utterances have different lengths, so a padded batch needs a mask with a batch axis or a separate padding mask. Every query row needs at least one visible key, or softmax has nothing to weight and that row becomes not a number. Padded query rows need a dummy visible key for the same reason, with their outputs dropped, or that not a number spreads through the residual and convolution into real frames. The output is added back as a residual.</li>
 </ol></div></div>
@@ -49,7 +49,7 @@ class MHSA(nn.Module):
         h = h.transpose(1, 2)
         return x + h
 </code></pre>
-<div class="code-drop"><button aria-expanded="false" class="code-drop-head" type="button">Code notes</button><div class="code-drop-body"><ol class="cs-notes">
+<div class="code-drop"><button aria-expanded="false" class="code-drop-head" type="button">Pointwise convolution to twice the width</button><div class="code-drop-body"><ol class="cs-notes">
 <li><span class="cs-n">1</span>Pointwise convolution to twice the width, then GLU gating back to <var>\(d\)</var>. GLU, the gated linear unit, splits the doubled width into two halves and multiplies one half by the sigmoid of the other, so one half works as a gate that decides how much of the other half gets through.</li>
 <li><span class="cs-n">2</span>One length-<var>\(k\)</var> depthwise filter per channel, over time; <code>groups=d</code> is what keeps the channels apart.</li>
 <li><span class="cs-n">3</span><a href="batch-normalization.html#batchnorm">BatchNorm</a>, Swish, pointwise convolution and dropout.</li>
@@ -73,7 +73,7 @@ class MHSA(nn.Module):
         return self.ln(x)
 
 blk = ConformerBlock(256, 4, KERNEL)  # Conformer (M) sizes, odd kernel</code></pre>
-<div class="code-drop"><button aria-expanded="false" class="code-drop-head" type="button">Code notes</button><div class="code-drop-body"><ol class="cs-notes">
+<div class="code-drop"><button aria-expanded="false" class="code-drop-head" type="button">The order is half feed-forward</button><div class="code-drop-body"><ol class="cs-notes">
 <li><span class="cs-n">1</span>The order is half feed-forward, attention, convolution, half feed-forward, then LayerNorm. The mask goes only to attention. In a padded batch it must also hide padded keys, and the convolution and BatchNorm still see padded frames unless lengths are handled outside this block, as the torchaudio path in Section 2 does.</li>
 <li><span class="cs-n">2</span>One block at Conformer (M) width 256, 4 heads, with the depthwise kernel 31 wide.</li>
 </ol></div></div>
@@ -91,7 +91,7 @@ tn = torch.full((B,), TGT_LEN)
 ctc = nn.CTCLoss(blank=0)
 lp = lp.transpose(0, 1)  # CTCLoss wants (T, B, V)
 loss = ctc(lp, tgt, n, tn)</code></pre>
-<div class="code-drop"><button aria-expanded="false" class="code-drop-head" type="button">Code notes</button><div class="code-drop-body"><ol class="cs-notes">
+<div class="code-drop"><button aria-expanded="false" class="code-drop-head" type="button">Encoder output to per-frame log-probabilities over</button><div class="code-drop-body"><ol class="cs-notes">
 <li><span class="cs-n">1</span>Encoder output to per-frame log-probabilities over a vocabulary of <code>V</code> tokens.</li>
 <li><span class="cs-n">2</span>Toy targets, the input lengths <code>n</code> and the target lengths <code>tn</code>.</li>
 <li><span class="cs-n">3</span>CTC needs time first, so log-probabilities transpose from batch, time, vocabulary to time, batch, vocabulary. The frame count must be at least the target length plus one extra frame for each pair of equal neighbouring target tokens, and the blank token is 0.</li>

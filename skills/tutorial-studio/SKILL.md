@@ -24,8 +24,9 @@ python3 $T/audit_rendered_390.py --all --workers 4        # 3. Live CDP 390x844 
 python3 $T/split_page.py <slug> --sync                    # 4. Sync external root HTML back into modular folder
 python3 $T/new_page.py <slug> --title "My Title"          # 5. Scaffold a 0-error tutorial
 python3 $T/autofix_page.py <slug> --apply                 # 6. Autofix formatting, .eq-drop, term keys, SVG IDs
-python3 $T/sync_markers.py <slug> [--timings w.json] --apply # 7. Auto-tag, compile sidecar, verify markers in Chrome
-python3 $T/stitch_audio.py diff|stitch|splice <slug> ...  # 8. Per-unit WAV diff, stitch (-16 LUFS), or MP3 splice
+python3 $T/fix_dropdown_heads.py --apply                  # 7. Populate empty/Line-N/generic dropdown heads with concept names
+python3 $T/sync_markers.py <slug> [--timings w.json] --apply # 8. Auto-tag, compile sidecar, verify markers in Chrome
+python3 $T/stitch_audio.py diff|stitch|splice <slug> ...  # 9. Per-unit WAV diff, stitch (-16 LUFS), or MP3 splice
 ```
 
 ## Routing Table (Read `DECISIONS.md` + ONLY the Files Listed for Your Task)

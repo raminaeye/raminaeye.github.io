@@ -4,7 +4,7 @@
 <pre class="cs" data-cs="4-10,11-18,19-21"><code class="language-python">import torch
 import loralib as lora
 (WIDTH, RANK, ALPHA, LEARNING_RATE) = 768, 8, 16, 1e-4
-old = (model.roberta.encoder.layer[0].attention.self.query)  # sketch, model, train_data and the # external loralib package are assumed
+old = (model.roberta.encoder.layer[0].attention.self.query)  # sketch, model, train_data and the; external loralib package are assumed
 new = lora.Linear(WIDTH, WIDTH, r=RANK, lora_alpha=ALPHA)
 new.weight.data.copy_(old.weight.data)
 new.bias.data.copy_(old.bias.data)  # keep the pretrained weight
@@ -22,17 +22,17 @@ for x, y in train_data:
 sd = lora.lora_state_dict(model)  # LoRA factors only
 torch.save(sd, "lora.pt")
 torch.save(model.classifier.state_dict(), "head.pt")</code></pre>
-<div class="code-drop"><button type="button" class="code-drop-head" aria-expanded="false">Code notes</button><div class="code-drop-body"><ol class="cs-notes">
+<div class="code-drop"><button type="button" class="code-drop-head" aria-expanded="false">A loralib layer at rank 8 with alpha 16</button><div class="code-drop-body"><ol class="cs-notes">
 <li><span class="cs-n">1</span>A loralib layer at rank 8 with alpha 16, a scale of 2, with the pretrained weight and bias copied in before the swap, then freeze everything except the LoRA factors and the classifier head.</li>
 <li><span class="cs-n">2</span>AdamW, a version of Adam, as the optimizer over the LoRA factors and the classifier head, and the loop that trains them, with the default weight decay shrinking the factors on every step unless they are placed in a no decay group, which also moves A on the first step even though its gradient there is zero.</li>
 <li><span class="cs-n">3</span>Saves the LoRA factors to lora.pt and the classifier head to head.pt.</li>
 </ol></div></div>
 <p>Before <var class="term">serving</var>, fold <var>\(BA\)</var> into <var>\(W\)</var> once and call the plain layer, so inference runs no extra side path, though rounding the folded weights to the serving precision can still shift outputs slightly. Here <code>layer</code> is one <code>LoRALinear</code> layer from section 1. Run this fold once for a layer. After it, serve the plain layer and do not run the wrapper side path again:</p>
-<pre class="cs" data-cs="1,2-4"><code class="language-python">delta = layer.scale * (layer.B @ layer.A)  # sketch, layer is one LoRALinear # from listing 1 # (k, r) @ (r, d) = (k, d)
+<pre class="cs" data-cs="1,2-4"><code class="language-python">delta = layer.scale * (layer.B @ layer.A)  # sketch, layer is one LoRALinear; from listing 1; (k, r) @ (r, d) = (k, d)
 with torch.no_grad():
     layer.linear.weight += delta
 merged = layer.linear  # serve this plain layer</code></pre>
-<div class="code-drop"><button type="button" class="code-drop-head" aria-expanded="false">Code notes</button><div class="code-drop-body"><ol class="cs-notes">
+<div class="code-drop"><button type="button" class="code-drop-head" aria-expanded="false">Forms the full update, scaled</button><div class="code-drop-body"><ol class="cs-notes">
 <li><span class="cs-n">1</span>Forms the full update <var>\(BA\)</var>, scaled.</li>
 <li><span class="cs-n">2</span>Adds it into <var>\(W\)</var> once, so serving uses one plain layer. Running the fold again would add the update twice, and the wrapper still holds A and B beside the merged weight, so saving the wrapper and reloading its side path would add it twice as well.</li>
 </ol></div></div>

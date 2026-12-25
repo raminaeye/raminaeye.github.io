@@ -11,7 +11,7 @@ C, K, PAD = 4, 3, 1
 N_CLASS, W = 10, 7.5
 BATCH, LATENT = 2, 64
 STRIDE, T = 20, 1000</code></pre>
-<div class="code-drop"><button type="button" class="code-drop-head" aria-expanded="false">Code notes</button><div class="code-drop-body"><p>One guided step on a latent batch of 2, classes 7 and 3, at <var>\(w = 7.5\)</var>, with a one-layer class-conditioned network standing in for Stable Diffusion’s U-Net.</p><ol class="cs-notes">
+<div class="code-drop"><button type="button" class="code-drop-head" aria-expanded="false">Imports: torch for the tensors and schedule</button><div class="code-drop-body"><p>One guided step on a latent batch of 2, classes 7 and 3, at <var>\(w = 7.5\)</var>, with a one-layer class-conditioned network standing in for Stable Diffusion’s U-Net.</p><ol class="cs-notes">
 <li><span class="cs-n">1</span>Imports: <code>torch</code> for the tensors and schedule, and <code>nn</code> for the convolution and class embedding in the stand-in model.</li>
 <li><span class="cs-n">2</span>The shapes are set in the code: 4 latent channels, a 3 by 3 kernel with padding 1, 10 classes, a batch of 2 latents of 64 by 64, and a jump of 20 steps at a time. The class list [7, 3] needs BATCH = 2 and classes under 10, and index 10 is kept for the empty condition <var>\(\emptyset\)</var>.</li>
 </ol></div></div>
@@ -22,7 +22,7 @@ STRIDE, T = 20, 1000</code></pre>
     conv = nn.Conv2d(C, C, K, padding=PAD)
     emb = nn.Embedding(N_CLASS + 1, C)
     model = lambda x, t, y: (conv(x) + emb(y).view(-1, C, 1, 1))</code></pre>
-<div class="code-drop"><button type="button" class="code-drop-head" aria-expanded="false">Code notes</button><div class="code-drop-body"><ol class="cs-notes">
+<div class="code-drop"><button type="button" class="code-drop-head" aria-expanded="false">The step function takes the latent x and the class</button><div class="code-drop-body"><ol class="cs-notes">
 <li><span class="cs-n">1</span>The step function takes the latent <code>x</code> and the class labels <code>y</code>. linspace spreads the betas evenly and cumprod multiplies them into <var>\(\bar\alpha\)</var> at every step, the share of the clean latent left at that step.</li>
 <li><span class="cs-n">2</span>The stand-in model parts: one convolution with padding 1, so a 3 by 3 kernel keeps the 64 by 64 grid, plus a class embedding with one row per class and one extra row for the empty condition.</li>
 <li><span class="cs-n">3</span>The model adds the convolution output and the class embedding, reshaped by view to broadcast over the grid, so the noise guess is the same shape as <code>x</code>. It ignores the step <var>\(t\)</var> it is handed, where a real U-Net reads <var>\(t\)</var> in every block.</li>
@@ -37,7 +37,7 @@ STRIDE, T = 20, 1000</code></pre>
         both = model(xx, t, y_in)
     cond, uncond = both.chunk(2)
     eps = uncond + W * (cond - uncond)</code></pre>
-<div class="code-drop"><button type="button" class="code-drop-head" aria-expanded="false">Code notes</button><div class="code-drop-body"><ol class="cs-notes">
+<div class="code-drop"><button type="button" class="code-drop-head" aria-expanded="false">The current step and the step 20 earlier</button><div class="code-drop-body"><ol class="cs-notes">
 <li><span class="cs-n">1</span>The current step and the step 20 earlier that this jump lands on, with the clean share <var>\(\bar\alpha\)</var> at each of the two steps.</li>
 <li><span class="cs-n">2</span>full_like makes the empty labels and cat stacks the labels twice, once with the classes and once with <var>\(\emptyset\)</var>, so both guesses can come from one network call on a doubled batch.</li>
 <li><span class="cs-n">3</span>no_grad turns off gradient tracking, which sampling does not need. The latent is stacked twice to match the doubled labels, and one call returns both guesses: twice the compute, one call.</li>
@@ -51,7 +51,7 @@ x = torch.randn(BATCH, C, LATENT, LATENT)
 y = torch.tensor([7, 3])
 out = guided_step(x, y)
 print(out.shape)  # torch.Size([2, 4, 64, 64])</code></pre>
-<div class="code-drop"><button type="button" class="code-drop-head" aria-expanded="false">Code notes</button><div class="code-drop-body"><ol class="cs-notes">
+<div class="code-drop"><button type="button" class="code-drop-head" aria-expanded="false">The DDIM update first works back to the clean</button><div class="code-drop-body"><ol class="cs-notes">
 <li><span class="cs-n">1</span>The DDIM update first works back to the clean latent guess, then jumps 20 steps, from step 999 to step 979, with <var>\(\eta = 0\)</var>, meaning no fresh noise is added back and the step is deterministic. It returns the next latent. After the last step the latent is divided by the fixed scale factor and decoded.</li>
 <li><span class="cs-n">2</span>randn draws the starting latents from a standard normal, the usual bell curve, the labels name classes 7 and 3, and the call prints the output shape, [2, 4, 64, 64], matching the comment.</li>
 </ol><p>In diffusers, guidance_scale is <var>\(w\)</var> itself, not the regrouped <var>\(w'\)</var> of Ho and Salimans, so its 1, not 0, is the plain prompted guess and guidance is “enabled when guidance_scale &gt; 1”; negative_prompt replaces <var>\(\emptyset\)</var> with text to steer away from.</p></div></div>

@@ -6,14 +6,14 @@ import torch.nn.functional as F
 
 B, h, T, d_k = (BATCH, HEADS, SEQ_LEN, HEAD_DIM)
 q, K, V = torch.randn(3, B, h, T, d_k)
-prompt_out = (F.scaled_dot_product_attention(q, K, V, is_causal=True))  # the prompt  # K and V are now the cache
+prompt_out = (F.scaled_dot_product_attention(q, K, V, is_causal=True))  # the prompt; K and V are now the cache
 
 q_new = torch.randn(B, h, 1, d_k)
 k_new, v_new = torch.randn(2, B, h, 1, d_k)
 K = torch.cat([K, k_new], dim=2)
 V = torch.cat([V, v_new], dim=2)  # cache grows by one
 step_out = (F.scaled_dot_product_attention(q_new, K, V))  # no is_causal</code></pre>
-<div class="code-drop"><button type="button" class="code-drop-head" aria-expanded="false">Code notes</button><div class="code-drop-body"><ol class="cs-notes">
+<div class="code-drop"><button type="button" class="code-drop-head" aria-expanded="false">Prefill runs the whole prompt in one causal pass</button><div class="code-drop-body"><ol class="cs-notes">
 <li><span class="cs-n">1</span>Prefill runs the whole prompt in one causal pass, so each prompt token attends only to itself and earlier prompt tokens, and the prompt keys and values become the cache. The random tensors here show shapes only; in a model, each layer projects its prompt hidden states into that layer's keys and values. <code>BATCH</code>, <code>HEADS</code>, <code>SEQ_LEN</code> and <code>HEAD_DIM</code> are placeholder constants to set for your model: sequences run together, attention heads, prompt tokens, and entries per head. The listing assumes equal length prompts with no padding. A padded batch also needs a mask and true positions, so padded entries are not attended as prompt tokens in decode.</li>
 <li><span class="cs-n">2</span>One decode step appends the new token's key and value to the cache, in every layer, then attends from the single new query. In a model the next token is picked from the last prompt row of the output, since earlier rows predicted the prompt tokens after them, embedded, and projected in each layer to form the new query, key, and value; the random tensors here show shapes only. There is no <code>is_causal</code> here, because that one query must see every stored key. Inside the call, scores are scaled, softmax turns them into weights that add to one, and the weights average the values into the output. The cache grows from <code>T</code> to <code>T + 1</code> stored tokens, so the single query row scores against <code>T + 1</code> keys.</li>
 </ol></div></div>

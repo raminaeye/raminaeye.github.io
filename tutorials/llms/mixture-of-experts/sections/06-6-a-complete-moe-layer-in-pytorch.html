@@ -14,7 +14,7 @@ class MoELayer(nn.Module):
         self.router = nn.Linear(d_model, n_experts, bias=False)
         self.experts = nn.ModuleList(nn.Sequential(nn.Linear(d_model, d_ff), nn.ReLU(), nn.Linear(d_ff, d_model)) for _ in range(n_experts))</code></pre>
 <div class="code-drop">
-<button type="button" class="code-drop-head" aria-expanded="false">Code notes</button>
+<button type="button" class="code-drop-head" aria-expanded="false">Router, top-k, dispatch and combine in one module</button>
 <div class="code-drop-body">
 <ol class="cs-notes">
 <li><span class="cs-n">1</span>The torch imports, including the functional module used for the router scoring below.</li>
@@ -33,7 +33,7 @@ class MoELayer(nn.Module):
         if self.k &gt; 1:
             g /= g.sum(-1, keepdim=True)</code></pre>
 <div class="code-drop">
-<button type="button" class="code-drop-head" aria-expanded="false">Code notes</button>
+<button type="button" class="code-drop-head" aria-expanded="false">Router, top-k, dispatch and combine in one module</button>
 <div class="code-drop-body">
 <ol class="cs-notes">
 <li><span class="cs-n">1</span>Scores <var>\(z\)</var> and shares <var>\(p\)</var>, the router scores turned into chances by the softmax, computed from float32 copies of <var>\(x\)</var> and <var>\(W_{r}\)</var>; under autocast (automatic mixed precision, which runs the model in a faster low-precision format), wrap these lines in autocast disabled. The layer takes a flat token list, so a block flattens batch and sequence first and reshapes back after.</li>
@@ -52,7 +52,7 @@ class MoELayer(nn.Module):
             y = y.index_add(0, tok, out.to(x.dtype))
         return y, z, p, idx</code></pre>
 <div class="code-drop">
-<button type="button" class="code-drop-head" aria-expanded="false">Code notes</button>
+<button type="button" class="code-drop-head" aria-expanded="false">Each expert runs only on its tokens</button>
 <div class="code-drop-body">
 <ol class="cs-notes">
 <li><span class="cs-n">1</span>Each expert runs only on its tokens: tok names the tokens that picked this expert and slot names which pick each one was, so each output row lands back on its own token, scaled by its <var class="term">gate</var> and added back onto its own token row.</li>
@@ -86,7 +86,7 @@ loss = task + ALPHA * lb + BETA * zl
 opt.zero_grad()
 loss.backward()
 opt.step()</code></pre>
-<div class="code-drop"><button type="button" class="code-drop-head" aria-expanded="false">Code notes</button><div class="code-drop-body"><ol class="cs-notes">
+<div class="code-drop"><button type="button" class="code-drop-head" aria-expanded="false">The two extra losses and one optimizer step</button><div class="code-drop-body"><ol class="cs-notes">
 <li><span class="cs-n">1</span><var>\(f\)</var> counts where tokens went, with one-hot rows marking each token's top expert, <var>\(P\)</var> averages where the router wanted them, and <var>\(L_{aux}\)</var> charges the uneven split, with the top-1 pick in column 0.</li>
 <li><span class="cs-n">2</span><var>\(L_{z}\)</var> charges the squared size of each token’s score list, averaged over the batch. The logsumexp call measures the overall size of a token’s scores.</li>
 <li><span class="cs-n">3</span>The setup sizes and loss weights, a small layer with its AdamW optimizer, random tokens and a random target, one forward pass and the stand-in task loss, then the total loss, task plus balance plus z-loss, and one optimizer step.</li>
@@ -100,7 +100,7 @@ opt.step()</code></pre>
     pos = onehot.cumsum(0) * onehot
     keep = pos.sum(-1) &lt;= C
     return keep</code></pre>
-<div class="code-drop"><button type="button" class="code-drop-head" aria-expanded="false">Code notes</button><div class="code-drop-body"><ol class="cs-notes">
+<div class="code-drop"><button type="button" class="code-drop-head" aria-expanded="false">A mask of the tokens each expert keeps</button><div class="code-drop-body"><ol class="cs-notes">
 <li><span class="cs-n">1</span>With one pick per token, the one-hot rows mark each token's expert, the cumulative sum down those rows counts arrivals in each expert queue, and multiplying by the one-hot rows again leaves each token with its own place in its expert's queue. The mask keeps the tokens whose place fits the slot count and drops the later ones.</li>
 </ol></div></div>
 <p><strong>Apply the mask inside the expert loop.</strong></p>
@@ -108,7 +108,7 @@ opt.step()</code></pre>
 tok, slot = (idx == e).nonzero(as_tuple=True)
 kept = keep[tok]
 tok, slot = tok[kept], slot[kept]</code></pre>
-<div class="code-drop"><button type="button" class="code-drop-head" aria-expanded="false">Code notes</button><div class="code-drop-body"><ol class="cs-notes">
+<div class="code-drop"><button type="button" class="code-drop-head" aria-expanded="false">A mask of the tokens each expert keeps</button><div class="code-drop-body"><ol class="cs-notes">
 <li><span class="cs-n">1</span>Inside the expert loop, with <code>e</code> naming the current expert, <code>n_experts</code> the expert count and <code>cf</code> the <var class="term">capacity</var> factor, the keep mask is checked for each tok and slot pair before the expert runs. In this one-pick case a dropped token leaves both lists, so its expert never runs it and its <var class="term">gate</var> adds nothing.</li>
 </ol></div></div>
 <h3 id="settings"><span class="secnum">6.4</span> Where it plugs in and what the settings do</h3>

@@ -10,9 +10,12 @@ Updated 2026-12-25 morning (`HEAD` after `8547fe9e`). Pull `origin/main` first, 
 
 ---
 
-## 1. Dec 25 Noon Root-Cause Fixes & Rulings Just Landed by Gemini (`wt-sw-244` / `wt-static-v250` / `20261231ag`)
+## 1. Dec 25 Noon Root-Cause Fixes & Rulings Just Landed by Gemini (`wt-sw-245` / `wt-static-v251` / `20261231ah`)
 
-1. **RULING — One-Line Code & Equations WINS Over Old 44-Char Phone Reflow (`ONE-LINE-1` / `R390-2`):**
+1. **Bidirectional Dark + Light Equation Contrast & Full Site-Wide Dropdown Cleanup (`EQ-LIGHT-1` + `fix_dropdown_heads.py`):**
+   - `tutorial-nav.js` now enforces `>= 5.0:1` WCAG contrast in **BOTH** dark mode (lifting dark hexes like `#2471a3`/`#0e6b59`) AND light mode (darkening Muse's 1,834 pastel dark-first hexes like `#cb9673`, `#b894c6`, `#8b959f` after `data-orig-color` restore), plus `colorUncoloredEquations()` now colors standalone and partially colored `.eq-line` blocks on load and theme toggle.
+   - Added reusable [`skills/tutorial-studio/tools/fix_dropdown_heads.py`](file:///Users/raminanushiravani/raminaeye.github.io/skills/tutorial-studio/tools/fix_dropdown_heads.py) and ran it across all 194 tutorials: **327 → 0** empty/`Line N` source `.eq-drop-head`, **651 → 10** generic `.fig-drop-head`, **522 → 8** generic `.code-drop-head`, plus cleaned **75** duplicate inline `#` comments across 56 files and fixed bottom `Next →` pill symmetry (`flex-direction: column`).
+2. **RULING — One-Line Code & Equations WINS Over Old 44-Char Phone Reflow (`ONE-LINE-1` / `R390-2`):**
    - Per Ramin's 10:47–10:48 EST order, **never split one-line code statements or one-line equations to fit phones.** Horizontal scroll stays *inside* `<pre>` / `.eq-line` while the page itself stays `0px` overflow.
    - `audit_rendered_390.py` `R390-2` no longer fails `codeScrollMax > 0`; instead it asserts `0` `<pre>` elements overflow past the `390px` viewport, and `audit_page.py` now enforces `ONE-LINE-1` (bans backslash continuations `\\\n` in `pre.cs`) alongside `CODE-3` (`data-cs` line bounds).
    - **Full 194/194 sweep (`audit_rendered_390.py --all --workers 4`)** now enforces **`R390-1..R390-8`** (page overflow, `<pre>` viewport containment, syntax highlighting, colored terms/no `"means"`/no bold prose, collapsed refs, disclaimers, **bottom `nav.tut-seq` with visible `.seq-t` titles (`R390-7`)**, and **zero empty / `Line N` / `Step N` / `Part N` `.eq-drop-head` labels (`R390-8`)**) — **194/194 PASSING** with `0` leaked Chrome processes!

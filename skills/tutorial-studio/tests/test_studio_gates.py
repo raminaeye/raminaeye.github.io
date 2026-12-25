@@ -770,6 +770,21 @@ class TestSiteWideModernThemeAndPrivacyGates(unittest.TestCase):
             self.assertIn("FRESH_MODULAR_CONTENT", loaded)
             self.assertNotIn("STALE_ROOT_HTML", loaded)
 
+        # 4. fix_dropdown_heads replaces empty/Line-N heads and strips dangling stopwords
+        spec_fd = importlib.util.spec_from_file_location(
+            "fix_dropdown_heads",
+            os.path.join(REPO_ROOT, "skills", "tutorial-studio", "tools", "fix_dropdown_heads.py"),
+        )
+        mod_fd = importlib.util.module_from_spec(spec_fd)
+        spec_fd.loader.exec_module(mod_fd)
+        lbl = mod_fd._shorten_label("Imports: gymnasium runs the games, ale_py is the emulator for Atari")
+        self.assertFalse(lbl.lower().endswith((" the", " a", " and", " of")))
+        sample = '<div class="eq-card"><div class="eq-what">Bellman backup</div><div class="eq-drop"><button class="eq-drop-head">Line 1</button><div class="eq-drop-body"><div data-part="intuition">Expected return updates from the next state.</div></div></div></div>'
+        fixed_html, counts = mod_fd.fix_section_html(sample)
+        self.assertEqual(counts["eq"], 1)
+        self.assertNotIn(">Line 1<", fixed_html)
+        self.assertIn("Expected return updates from the next state", fixed_html)
+
 
 if __name__ == "__main__":
     unittest.main()

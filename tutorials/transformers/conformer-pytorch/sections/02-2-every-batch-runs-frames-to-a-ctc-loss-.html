@@ -7,16 +7,16 @@ n = torch.randint(MIN_FRAMES, MAX_FRAMES + 1, (BATCH,))  # up to the longest utt
 T = int(n.max())
 x = torch.randn(BATCH, T, 256)
 out, n_out = enc(x, n)</code></pre>
-<div class="code-drop"><button type="button" class="code-drop-head" aria-expanded="false">Code notes</button><div class="code-drop-body"><ol class="cs-notes">
+<div class="code-drop"><button type="button" class="code-drop-head" aria-expanded="false">Torchaudio&#x27;s Conformer at Conformer (M) settings</button><div class="code-drop-body"><ol class="cs-notes">
 <li><span class="cs-n">1</span>torchaudio's Conformer at Conformer (M) settings: width 256, 4 heads, 16 layers, and the depthwise kernel.</li>
 <li><span class="cs-n">2</span>A padded batch of utterances with their true lengths.</li>
 </ol></div></div>
 <p>In a training loop the whole path runs every batch. A transducer loss can take the place of <var class="term">CTC</var>. A transducer is a speech model that emits tokens while it reads frames and feeds the tokens already output back in; RNN-T is its recurrent form, covered in <a href="ctc-loss.html#beyond-ctc">Beyond CTC</a>.</p>
-<figure class="figure mtd-fig" id="fig-train-step"><!-- @include figures/02-fig-2.svg --><figcaption class="caption"><span class="fignum">Figure 2.</span> One training step; the band numbers match the train_step listing.</figcaption><div class="fig-drop" id="fig-train-step-drop"><button type="button" class="fig-drop-head" aria-expanded="false">Notes</button><div class="fig-drop-body"><p><a class="xref" href="#fig-train-step">Figure 2</a> shows one training step as four bands: the batch moves down the picture and the loop returns for the next batch. Band 1 subsamples the filterbank batch, band 2 runs the encoder and the head, band 3 scores the text with the CTC loss, and band 4 runs backward, the optimizer step, and the schedule step. Take one batch of utterances: it drops through all four bands and returns as the next batch, with the weights updated once along the way.</p></div></div>
+<figure class="figure mtd-fig" id="fig-train-step"><!-- @include figures/02-fig-2.svg --><figcaption class="caption"><span class="fignum">Figure 2.</span> One training step; the band numbers match the train_step listing.</figcaption><div class="fig-drop" id="fig-train-step-drop"><button type="button" class="fig-drop-head" aria-expanded="false">One training step</button><div class="fig-drop-body"><p><a class="xref" href="#fig-train-step">Figure 2</a> shows one training step as four bands: the batch moves down the picture and the loop returns for the next batch. Band 1 subsamples the filterbank batch, band 2 runs the encoder and the head, band 3 scores the text with the CTC loss, and band 4 runs backward, the optimizer step, and the schedule step. Take one batch of utterances: it drops through all four bands and returns as the next batch, with the weights updated once along the way.</p></div></div>
 </figure>
 
 <pre class="cs" data-cs="4,6-11,12-13,14-17"><code class="language-python">import torch.nn as nn
-N_BANDS = 80  # front is built here; enc is above, # head and ctc are from Section 1, # and opt and sched are set up # in the next listing
+N_BANDS = 80  # front is built here; enc is above, head and ctc are from Section 1, and opt and sched are set up; in the next listing
 
 front = nn.Conv1d(N_BANDS, MODEL_WIDTH, KERNEL, stride=STRIDE)  # bands to model width, fewer frames
 
@@ -33,7 +33,7 @@ def train_step(fb, n, tgt, tn):
     opt.step()
     sched.step()
     return loss.item()</code></pre>
-<div class="code-drop"><button type="button" class="code-drop-head" aria-expanded="false">Code notes</button><div class="code-drop-body"><ol class="cs-notes">
+<div class="code-drop"><button type="button" class="code-drop-head" aria-expanded="false">The one-layer front end of Strided subsampling</button><div class="code-drop-body"><ol class="cs-notes">
 <li><span class="cs-n">1</span>The one-layer front end of <a href="conformer.html#subsampling">Strided subsampling</a>, with stride 4, so output frames sit 40 ms apart while this front-end kernel spans 31 input frames. That span differs from Section 1's depthwise kernel, 31 encoder frames, though both reuse <code>KERNEL</code>. <a href="https://espnet.github.io/espnet/">ESPnet</a>, an end-to-end speech toolkit, does this with its Conv2dSubsampling layer, which stacks stride-2 convolutions.</li>
 <li><span class="cs-n">2</span>Front end, torchaudio encoder, then head log-probabilities. This unpadded strided convolution turns each length <code>n</code> into <code>(n - KERNEL) // STRIDE + 1</code>, so this listing assumes every utterance has at least <code>KERNEL</code> frames. A shorter one gives a zero or negative length, so pad it or drop it before this toy front end.</li>
 <li><span class="cs-n">3</span>CTC loss, which wants time first. Each target length must fit the subsampled length, with the repeat rule from Section 1, or CTC has too few frames for the text. One impossible target makes the default loss infinite with unusable gradients, poisoning the batch update, so check lengths first.</li>
@@ -51,7 +51,7 @@ lrs = torch.optim.lr_scheduler
 sched = lrs.LambdaLR(opt, warmup)
 for batch in train_loader:
     train_step(*batch)</code></pre>
-<div class="code-drop"><button type="button" class="code-drop-head" aria-expanded="false">Code notes</button><div class="code-drop-body"><ol class="cs-notes">
+<div class="code-drop"><button type="button" class="code-drop-head" aria-expanded="false">Every trained module</button><div class="code-drop-body"><ol class="cs-notes">
 <li><span class="cs-n">1</span>Every trained module, the front end, encoder and CTC head.</li>
 <li><span class="cs-n">2</span><a href="adam.html">Adam</a> is given a base rate of <code>LR_PEAK</code> over the square root of <code>MODEL_WIDTH</code>. The warm-up multiplier starts near zero, reaches 1 at the end of warm-up, and only then does the rate reach that base rate, which is the peak.</li>
 <li><span class="cs-n">3</span>Warm-up first, then a decay with the inverse square root of the step (schedules in <a href="lr-schedules.html#warmup">Learning Rate Schedules</a>).</li>

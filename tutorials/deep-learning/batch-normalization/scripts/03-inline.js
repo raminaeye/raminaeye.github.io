@@ -28,7 +28,7 @@ siteWalk('bnWalk', { n: 5, eq: [[], [0], [1], [2], [3]], read: [
       var r = document.createElementNS(NS, 'rect'); r.setAttribute('x', String(36 + i * (w + 4))); r.setAttribute('y', '36'); r.setAttribute('width', String(w)); r.setAttribute('height', String(h)); r.setAttribute('rx', '4'); r.setAttribute('class', 'nb2-tile'); r.setAttribute('style', 'fill:var(--fig-panel);stroke:var(--fig-border);stroke-width:1.2px'); gt.appendChild(r);
       var l = document.createElementNS(NS, 'rect'); l.setAttribute('x', String(36 + i * (w + 4))); l.setAttribute('y', '54'); l.setAttribute('width', String(w)); l.setAttribute('height', '16'); l.setAttribute('class', 'nb2-lit'); l.setAttribute('style', 'fill:var(--fig-amber-fill);stroke:var(--fig-amber);stroke-width:1.6px'); gt.appendChild(l);
     }
-    var t = document.createElementNS(NS, 'text'); t.setAttribute('x', '36'); t.setAttribute('y', '24'); t.setAttribute('style', 'font-size:13.5px;font-weight:400;fill:var(--fig-muted)');
+    var t = document.createElementNS(NS, 'text'); t.setAttribute('x', '36'); t.setAttribute('y', '24'); t.setAttribute('style', 'font-size:21px;font-weight:400;fill:var(--fig-muted)');
     t.textContent = 'the batch on one GPU: one channel lit in every image'; gt.appendChild(t);
   }
   var READ = { 32: 'Large batch: a steady mean, so BatchNorm\u2019s dots stay tight.',
@@ -68,7 +68,7 @@ siteWalk('bnWalk', { n: 5, eq: [[], [0], [1], [2], [3]], read: [
       var p = document.createElementNS(svgNS, 'path'); p.setAttribute('d', d); p.setAttribute('style', 'fill:none;stroke:' + NAMES[id][1] + ';stroke-width:3'); g.appendChild(p);
       var ky = 196 + 32 * k, sw = document.createElementNS(svgNS, 'line');
       sw.setAttribute('x1', '360'); sw.setAttribute('x2', '388'); sw.setAttribute('y1', String(ky - 5)); sw.setAttribute('y2', String(ky - 5)); sw.setAttribute('style', 'stroke:' + NAMES[id][1] + ';stroke-width:3'); g.appendChild(sw);
-      var t = document.createElementNS(svgNS, 'text'); t.setAttribute('x', '396'); t.setAttribute('y', String(ky)); t.setAttribute('style', 'font-size:13.5px;font-weight:400;fill:' + NAMES[id][1]); t.textContent = NAMES[id][0]; g.appendChild(t);
+      var t = document.createElementNS(svgNS, 'text'); t.setAttribute('x', '396'); t.setAttribute('y', String(ky)); t.setAttribute('style', 'font-size:21px;font-weight:400;fill:' + NAMES[id][1]); t.textContent = NAMES[id][0]; g.appendChild(t);
     });
     document.getElementById('bnsDeadText').textContent = R.dead;
     document.getElementById('bnsNote').textContent = R.note;

@@ -18,23 +18,23 @@
   function Ys(v) { var l = Math.max(-1.6, Math.min(1.1, Math.log(v) / Math.LN10)); return 262 - (l + 1.6) / 2.7 * 150; }
   function draw(r, upto, W) {
     var h = '';
-    h += K.tx(4, 14, 'gradient size', 15.5, 'start', '#555');
-    h += K.ln(X0, 74, X1, 74, '#e1e4e8', 1);
+    h += K.tx(4, 14, 'gradient size', 15.5, 'start', 'var(--fig-muted)');
+    h += K.ln(X0, 74, X1, 74, 'var(--fig-grid)', 1);
     var p = []; for (var t = 0; t < upto; t++) p.push([X(t), Yg(r.g[t])]);
-    if (p.length) h += K.pl(p, '#c0392b', 2.6);
-    h += K.ln(X(EV), 22, X(EV), 266, '#7f8c8d', 1.2, '4 4');
-    h += K.tx(X(EV) + 4, 38, 'change', 15.5, 'start', '#555');
+    if (p.length) h += K.pl(p, 'var(--fig-rose)', 2.6);
+    h += K.ln(X(EV), 22, X(EV), 266, 'var(--fig-muted)', 1.2, '4 4');
+    h += K.tx(X(EV) + 4, 38, 'change', 15.5, 'start', 'var(--fig-muted)');
     var wx = Math.min(X1, X(EV + W));
-    if (upto > EV) h += '<rect x="' + K.n(X(EV)) + '" y="104" width="' + K.n(Math.max(2, wx - X(EV))) + '" height="160" style="fill:#0e6b59;fill-opacity:.12;stroke:none"/>';
-    h += K.tx(4, 100, 'step length', 15.5, 'start', '#555');
-    h += K.ln(X0, 262, X1, 262, '#7f8c8d', 1.5) + K.ln(X0, 104, X0, 262, '#7f8c8d', 1.5);
-    h += K.ln(X0, Ys(1), X1, Ys(1), '#7d3c98', 1, '2 4');
-    h += K.tx(X0 - 4, Ys(1) + 5, '\u03b1', 15.5, 'end', '#7d3c98', 1);
+    if (upto > EV) h += '<rect x="' + K.n(X(EV)) + '" y="104" width="' + K.n(Math.max(2, wx - X(EV))) + '" height="160" style="fill:var(--fig-teal);fill-opacity:.12;stroke:none"/>';
+    h += K.tx(4, 100, 'step length', 15.5, 'start', 'var(--fig-muted)');
+    h += K.ln(X0, 262, X1, 262, 'var(--fig-muted)', 1.5) + K.ln(X0, 104, X0, 262, 'var(--fig-muted)', 1.5);
+    h += K.ln(X0, Ys(1), X1, Ys(1), 'var(--fig-violet)', 1, '2 4');
+    h += K.tx(X0 - 4, Ys(1) + 5, '\u03b1', 15.5, 'end', 'var(--fig-violet)', 1);
     var a = [], m = [];
     for (var t = 0; t < upto; t++) { a.push([X(t), Ys(r.ada[t])]); m.push([X(t), Ys(r.rms[t])]); }
-    if (a.length) { h += K.pl(a, '#ca6f1e', 2.6, '7 5'); h += K.pl(m, '#0e6b59', 3); }
-    h += K.ln(X0 + 6, 284, X0 + 30, 284, '#0e6b59', 3) + K.tx(X0 + 34, 290, 'RMSProp', 15.5, 'start', '#0e6b59', 1);
-    h += K.ln(X0 + 130, 284, X0 + 154, 284, '#ca6f1e', 2.6, '7 5') + K.tx(X0 + 158, 290, 'AdaGrad', 15.5, 'start', '#ca6f1e', 1);
+    if (a.length) { h += K.pl(a, 'var(--fig-amber)', 2.6, '7 5'); h += K.pl(m, 'var(--fig-teal)', 3); }
+    h += K.ln(X0 + 6, 284, X0 + 30, 284, 'var(--fig-teal)', 3) + K.tx(X0 + 34, 290, 'RMSProp', 15.5, 'start', 'var(--fig-teal)', 1);
+    h += K.ln(X0 + 130, 284, X0 + 154, 284, 'var(--fig-amber)', 2.6, '7 5') + K.tx(X0 + 158, 290, 'AdaGrad', 15.5, 'start', 'var(--fig-amber)', 1);
     svg.innerHTML = h;
   }
   var bV = document.getElementById('rmB2Val');

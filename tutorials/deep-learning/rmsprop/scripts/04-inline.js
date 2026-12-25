@@ -5,22 +5,22 @@
   var g = 0.45, Eold = 1.0, b = 0.8;
   function draw(s) {
     var h = '', rows = [
-      ['g', 'gradient today', g, 1.2, '#c0392b'],
-      ['g\u00b2', 'squared', g * g, 1.2, '#c0392b'],
-      ['\u03b2E', 'kept share of the old average', b * Eold, 1.2, '#0e6b59'],
-      ['E', 'new average', b * Eold + (1 - b) * g * g, 1.2, '#0e6b59'],
-      ['step', 'today\u2019s push in recent units', g / Math.sqrt(b * Eold + (1 - b) * g * g), 1.2, '#7d3c98']];
+      ['g', 'gradient today', g, 1.2, 'var(--fig-rose)'],
+      ['g\u00b2', 'squared', g * g, 1.2, 'var(--fig-rose)'],
+      ['\u03b2E', 'kept share of the old average', b * Eold, 1.2, 'var(--fig-teal)'],
+      ['E', 'new average', b * Eold + (1 - b) * g * g, 1.2, 'var(--fig-teal)'],
+      ['step', 'today\u2019s push in recent units', g / Math.sqrt(b * Eold + (1 - b) * g * g), 1.2, 'var(--fig-violet)']];
     rows.forEach(function (r, j) {
       var y = 10 + j * 46;
       h += '<g style="opacity:' + (j <= s ? 1 : 0.28) + '">';
-      h += K.tx(4, y + 16, r[0], 15.5, 'start', '#2c3e50', 1) + K.tx(66, y + 16, r[1], 15.5, 'start', '#555');
+      h += K.tx(4, y + 16, r[0], 15.5, 'start', 'var(--fig-ink)', 1) + K.tx(66, y + 16, r[1], 15.5, 'start', 'var(--fig-muted)');
       var L = Math.min(1, r[2] / r[3]) * 260;
       if (j === 3) {
         var keep = Math.min(1, b * Eold / r[3]) * 260;
-        h += K.rc(66, y + 22, keep, 16, '#9fc5b8') + K.rc(66 + keep, y + 22, L - keep, 16, '#c0392b');
+        h += K.rc(66, y + 22, keep, 16, 'var(--fig-teal-fill)') + K.rc(66 + keep, y + 22, L - keep, 16, 'var(--fig-rose)');
       } else h += K.rc(66, y + 22, L, 16, r[4]);
-      if (j === 2) h += K.rc(66, y + 22, Math.min(1, Eold / r[3]) * 260, 16, 'none', '#7f8c8d');
-      if (j === s) h += K.rc(62, y + 2, 274, 40, 'none', '#2c3e50');
+      if (j === 2) h += K.rc(66, y + 22, Math.min(1, Eold / r[3]) * 260, 16, 'none', 'var(--fig-muted)');
+      if (j === s) h += K.rc(62, y + 2, 274, 40, 'none', 'var(--fig-ink)');
       h += '</g>';
     });
     return h;

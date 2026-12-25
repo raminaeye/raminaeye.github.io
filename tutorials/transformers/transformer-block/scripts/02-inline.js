@@ -27,7 +27,7 @@
     el('text', { x: 8, y: 52, style: 'fill:var(--fig-rose)' }, svg, 'top bar, size of the gradient reaching');
     var r2 = el('text', { x: 8, y: 76, style: 'fill:var(--fig-rose)' }, svg);
     el('tspan', { style: 'font-style:italic' }, r2, 'W');
-    el('tspan', { dy: 5, style: 'font-size:17px' }, r2, '2');
+    el('tspan', { dy: 5, style: 'font-size:11px' }, r2, '2');
     el('tspan', { dy: -5 }, r2, ' in the top block\u2019s FFN');
     var red = [];
     for (var c = 0; c < 2; c++) {

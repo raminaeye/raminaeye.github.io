@@ -421,7 +421,7 @@
      busts the cache; the registry is baked into the script. */
   try {
     var wts = document.createElement('script');
-    wts.src = href('walkthrough-player.js?v=20261231x');
+    wts.src = href('walkthrough-player.js?v=20261231y');
     wts.async = true;
     (document.head || document.documentElement).appendChild(wts);
   } catch (e) { /* nav keeps working */ }
@@ -1105,10 +1105,10 @@
     'html[data-theme="dark"] footer{border-top-color:#263041!important;color:#B8C4D4!important}' +
     /* Readable modern code font everywhere, inline and blocks. The old
        page rules fell back to Courier at a tiny size on phones. */
-    'code,pre code,kbd,samp{font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace!important;letter-spacing:-.01em!important}' +
+    'code,pre code,kbd,samp{font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace!important;letter-spacing:0!important}' +
     ':not(pre)>code{font-size:.92em!important;font-weight:500!important;color:#0F766E!important;background:transparent!important;border:0!important;padding:0 1px!important}' +
     'html[data-theme="dark"] :not(pre)>code{color:#7FE3D0!important}' +
-    'pre code{font-size:13px!important;font-weight:400!important}' +
+    'pre code{font-size:13px!important;font-weight:400!important;line-height:1.55!important}' +
     'pre code.hljs,pre.cs code{padding:0!important;box-sizing:border-box!important}' +
     '@media (max-width:480px){pre code{font-size:11px!important}}' +
     '.demo-btnrow{flex-wrap:wrap!important;max-width:100%!important}' +
@@ -1125,6 +1125,13 @@
     'pre code .hljs-attr,pre code .hljs-attribute,pre code .hljs-variable,pre code .hljs-template-variable{color:#953800!important}' +
     'pre code .hljs-name,pre code .hljs-selector-tag{color:#116329!important}' +
     'pre code .hljs-meta{color:#0550AE!important}' +
+    'pre code .py-var{color:#0B5394!important}' +
+    'pre code .py-attr{color:#116329!important}' +
+    'pre code .py-mod{color:#953800!important}' +
+    'pre code .py-call{color:#8250DF!important}' +
+    'pre code .py-class{color:#267F99!important}' +
+    'pre code .py-op{color:#CF222E!important}' +
+    'pre code .py-punct{color:#57606A!important}' +
     /* Python syntax colors, dark theme. */
     'html[data-theme="dark"] pre code .hljs-keyword,html[data-theme="dark"] pre code .hljs-doctag,html[data-theme="dark"] pre code .hljs-meta .hljs-keyword,html[data-theme="dark"] pre code .hljs-template-tag,html[data-theme="dark"] pre code .hljs-type,html[data-theme="dark"] pre code .hljs-variable.language_{color:#FF7B72!important}' +
     'html[data-theme="dark"] pre code .hljs-title,html[data-theme="dark"] pre code .hljs-title.class_,html[data-theme="dark"] pre code .hljs-title.function_{color:#D2A8FF!important}' +
@@ -1134,7 +1141,14 @@
     'html[data-theme="dark"] pre code .hljs-built_in,html[data-theme="dark"] pre code .hljs-symbol{color:#FFA657!important}' +
     'html[data-theme="dark"] pre code .hljs-attr,html[data-theme="dark"] pre code .hljs-attribute,html[data-theme="dark"] pre code .hljs-variable,html[data-theme="dark"] pre code .hljs-template-variable{color:#FFA657!important}' +
     'html[data-theme="dark"] pre code .hljs-name,html[data-theme="dark"] pre code .hljs-selector-tag{color:#7EE787!important}' +
-    'html[data-theme="dark"] pre code .hljs-meta{color:#79C0FF!important}';
+    'html[data-theme="dark"] pre code .hljs-meta{color:#79C0FF!important}' +
+    'html[data-theme="dark"] pre code .py-var{color:#9CDCFE!important}' +
+    'html[data-theme="dark"] pre code .py-attr{color:#7EE787!important}' +
+    'html[data-theme="dark"] pre code .py-mod{color:#FFA657!important}' +
+    'html[data-theme="dark"] pre code .py-call{color:#D2A8FF!important}' +
+    'html[data-theme="dark"] pre code .py-class{color:#4EC9B0!important}' +
+    'html[data-theme="dark"] pre code .py-op{color:#FF7B72!important}' +
+    'html[data-theme="dark"] pre code .py-punct{color:#8B949E!important}';
   (document.head || document.documentElement).appendChild(chromeStyle);
 
   /* Syntax highlighting for every tutorial code block. Root cause of the
@@ -1146,6 +1160,53 @@
      text in spans; band gutters (.cs-g) live outside the code element,
      dropdowns and markers are untouched, and text is preserved. */
   (function () {
+
+    /* hljs Python grammar leaves identifiers, attributes, calls and
+       operators uncolored, so most code read white and gray (Ramin
+       screenshot 2026-12-25, SimCLR). Wrap only plain text nodes left
+       outside hljs spans. Text content is preserved exactly. */
+    function enrichPython(block) {
+      var walker = document.createTreeWalker(block, NodeFilter.SHOW_TEXT, null);
+      var nodes = [], n;
+      while ((n = walker.nextNode())) {
+        var el = n.parentElement, plain = true;
+        while (el && el !== block) {
+          if (/(^|\s)hljs-/.test(el.className || '')) { plain = false; break; }
+          el = el.parentElement;
+        }
+        if (plain && /[A-Za-z_]|[+\-*\/%=<>&|!^~@]/.test(n.nodeValue)) nodes.push(n);
+      }
+      nodes.forEach(function (node) {
+        var text = node.nodeValue, frag = document.createDocumentFragment(), last = 0, m;
+        var re = /([A-Za-z_]\w*)|(==|!=|<=|>=|\+=|-=|\*=|\/=|%=|\*\*|\/\/|->|:=|[+\-*\/%=<>&|!^~@])|([()\[\]{},:;.])/g;
+        while ((m = re.exec(text))) {
+          if (m.index > last) frag.appendChild(document.createTextNode(text.slice(last, m.index)));
+          var cls = 'py-punct';
+          if (m[2]) cls = 'py-op';
+          else if (m[1]) {
+            var before = text.slice(0, m.index).replace(/\s+$/, '');
+            var after = text.slice(m.index + m[1].length);
+            var prevDot = before.slice(-1) === '.' ||
+              (!before && node.previousSibling && /\.\s*$/.test(node.previousSibling.textContent || ''));
+            var nextCall = /^\s*\(/.test(after) ||
+              (!after.trim() && node.nextSibling && /^\s*\(/.test(node.nextSibling.textContent || ''));
+            var nextDot = /^\s*\./.test(after);
+            var kwarg = /^\s*=(?!=)/.test(after);
+            if (/^[A-Z]/.test(m[1])) cls = 'py-class';
+            else if (nextCall) cls = 'py-call';
+            else if (prevDot || kwarg) cls = 'py-attr';
+            else if (nextDot) cls = 'py-mod';
+            else cls = 'py-var';
+          }
+          var span = document.createElement('span');
+          span.className = cls; span.textContent = m[0];
+          frag.appendChild(span);
+          last = m.index + m[0].length;
+        }
+        if (last < text.length) frag.appendChild(document.createTextNode(text.slice(last)));
+        node.parentNode.replaceChild(frag, node);
+      });
+    }
     function runHighlight() {
       if (!window.hljs) return;
       var blocks = document.querySelectorAll('pre code');
@@ -1163,6 +1224,7 @@
             blocks[i].innerHTML = esc.replace(/\b([A-Za-z_]\w*)\b/g, '<span class="hljs-variable">$1</span>');
           }
         }
+        try { enrichPython(blocks[i]); } catch (e) { /* hljs colors stay */ }
       }
     }
     function whenReady() {

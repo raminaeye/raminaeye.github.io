@@ -421,7 +421,7 @@
      busts the cache; the registry is baked into the script. */
   try {
     var wts = document.createElement('script');
-    wts.src = href('walkthrough-player.js?v=20261231l');
+    wts.src = href('walkthrough-player.js?v=20261231m');
     wts.async = true;
     (document.head || document.documentElement).appendChild(wts);
   } catch (e) { /* nav keeps working */ }
@@ -899,10 +899,11 @@
     'html[data-theme="dark"] :not(pre)>code{background:transparent!important;border:0!important;padding:0 2px!important;color:#7FE3D0!important}' +
     'html[data-theme="dark"] .topnav{background:rgba(14,18,27,.86)!important;border:1px solid rgba(58,73,96,.85)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 16px 40px -18px rgba(0,0,0,.72)!important}' +
     'html[data-theme="dark"] .topnav.scrolled{background:rgba(12,15,22,.95)!important;border-color:#334054!important}' +
-    'html[data-theme="dark"] .wordmark{color:#FFFFFF!important}' +
+    'html[data-theme="dark"] .wordmark,html[data-theme="dark"] .topnav.scrolled .wordmark{color:#FFFFFF!important;opacity:1!important}' +
     'html[data-theme="dark"] .nav-links a{color:#E6ECF4!important}' +
     'html[data-theme="dark"] .nav-links a:hover,html[data-theme="dark"] .nav-links a.active{color:#A9B8FF!important;background:#1E2633!important}' +
-    'html[data-theme="dark"] .nav-toggle span{background:#FFFFFF!important}' +
+    'html[data-theme="dark"] .nav-toggle{color:#FFFFFF!important;background:transparent!important;border-color:transparent!important}' +
+    'html[data-theme="dark"] .nav-toggle span{background:#FFFFFF!important;opacity:1!important}' +
     'html[data-theme="dark"] .nav-panel-body{background:#141922!important;border-bottom-color:#334054!important}' +
     'html[data-theme="dark"] .nav-panel a.panel-link{color:#E6ECF4!important}' +
     'html[data-theme="dark"] .nav-panel a.panel-link.active,html[data-theme="dark"] .nav-panel a.panel-link:hover{background:#1E2633!important;color:#A9B8FF!important}' +
@@ -1051,7 +1052,9 @@
     ':not(pre)>code{font-size:.92em!important;font-weight:500!important;color:#0F766E!important;background:transparent!important;border:0!important;padding:0 1px!important}' +
     'html[data-theme="dark"] :not(pre)>code{color:#7FE3D0!important}' +
     'pre code{font-size:13px!important;font-weight:400!important}' +
+    'pre code.hljs,pre.cs code{padding:0!important;box-sizing:border-box!important}' +
     '@media (max-width:480px){pre code{font-size:11px!important}}' +
+    '.demo-btnrow{flex-wrap:wrap!important;max-width:100%!important}' +
     'html:not([data-theme="dark"]) .katex [style*="#1e8449" i],html:not([data-theme="dark"]) .katex [style*="rgb(30, 132, 73)"]{color:#0F766E!important}' +
     'html:not([data-theme="dark"]) pre,html:not([data-theme="dark"]) pre code{background:#F6F8FA!important;color:#24292F!important;border-color:#D0D7DE!important}' +
     /* Python syntax colors, light theme. Local highlight.min.js below
@@ -1093,13 +1096,14 @@
         if (blocks[i].dataset.highlighted) continue;
         if (!/language-/.test(blocks[i].className || '')) blocks[i].classList.add('language-python');
         try { window.hljs.highlightElement(blocks[i]); } catch (e) { /* plain code stays readable */ }
-        /* Fallback when hljs emits 0 spans on short identifier/call-only blocks */
+        /* Fallback when hljs emits 0 spans on short identifier/call/assignment-only blocks */
         if (!blocks[i].querySelector('[class^="hljs-"], [class*=" hljs-"]')) {
           var raw = blocks[i].textContent || '';
+          var esc = raw.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
           if (/\b[A-Za-z_]\w*\s*\(/.test(raw)) {
-            blocks[i].innerHTML = raw
-              .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-              .replace(/\b([A-Za-z_]\w*)(?=\s*\()/g, '<span class="hljs-title function_">$1</span>');
+            blocks[i].innerHTML = esc.replace(/\b([A-Za-z_]\w*)(?=\s*\()/g, '<span class="hljs-title function_">$1</span>');
+          } else if (/\b[A-Za-z_]\w*\b/.test(raw)) {
+            blocks[i].innerHTML = esc.replace(/\b([A-Za-z_]\w*)\b/g, '<span class="hljs-variable">$1</span>');
           }
         }
       }
@@ -1192,7 +1196,7 @@
     var els = document.querySelectorAll('main *, article *, section *, div, p, span, button, td, th, li');
     for (var i = 0; i < els.length; i++) {
       var el = els[i];
-      if (el.closest('svg, .canvas-wrap, canvas, .cs-n, .cs-g')) continue;
+      if (el.closest('svg, .canvas-wrap, canvas, .cs-n, .cs-g, .topnav')) continue;
       if (el.hasAttribute('data-orig-color') || el.style.color) {
         if (!el.hasAttribute('data-orig-color')) el.setAttribute('data-orig-color', el.style.color || '');
         if (!isDark) {

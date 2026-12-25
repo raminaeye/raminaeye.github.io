@@ -99,9 +99,12 @@ def find_source_dir(repo: str, slug: str) -> str:
 
 
 def load_page_html(repo: str, slug_or_html: str) -> str:
-    """Return full HTML for a tutorial either from root <slug>.html (if present) or assembled in-memory from tutorials/*/<slug>/."""
+    """Return full HTML for a tutorial, preferring modular tutorials/*/<slug>/ when present so stale root HTMLs never shadow edits."""
     html_name = slug_or_html if slug_or_html.endswith(".html") else f"{slug_or_html}.html"
     slug = html_name[:-5]
+    if glob.glob(os.path.join(repo, "tutorials", "*", slug, "manifest.json")):
+        src_dir = find_source_dir(repo, slug)
+        return assemble_from_dir(src_dir)
     html_path = os.path.join(repo, html_name)
     if os.path.isfile(html_path):
         return open(html_path, encoding="utf-8").read()

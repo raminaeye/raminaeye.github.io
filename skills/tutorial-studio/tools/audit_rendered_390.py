@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import argparse
 import base64
+from concurrent.futures import ThreadPoolExecutor
 import glob
 import json
 import os
@@ -256,9 +257,21 @@ class _MiniCDP:
             pass
 
 
-def _probe_themes_cdp(chrome: str, http_port: int, target_path: str, themes: tuple[str, ...]) -> tuple[dict[str, dict | None], int, str]:
-    """Launch Chrome once with CDP, enforce exact 390x844 mobile viewport, and probe each theme."""
-    payloads: dict[str, dict | None] = {}
+def _inject_probe(raw_html: str) -> str:
+    injected = re.sub(r"</body>", lambda m: JS_PROBE + "\n" + m.group(0), raw_html, count=1, flags=re.I)
+    if injected == raw_html:
+        injected = raw_html + JS_PROBE
+    return injected
+
+
+def _probe_batch_cdp(
+    chrome: str,
+    http_port: int,
+    slugs: list[str],
+    themes: tuple[str, ...],
+) -> tuple[dict[str, dict[str, dict | None]], int, str]:
+    """Launch Chrome once with CDP, enforce exact 390x844 mobile viewport, and probe a batch of slugs."""
+    results: dict[str, dict[str, dict | None]] = {s: {} for s in slugs}
     with tempfile.TemporaryDirectory(prefix="wtr390-", dir="/tmp") as ud:
         cmd = [
             chrome, "--headless=new", "--disable-gpu", "--no-sandbox",
@@ -271,11 +284,11 @@ def _probe_themes_cdp(chrome: str, http_port: int, target_path: str, themes: tup
         cdp: _MiniCDP | None = None
         try:
             port_file = Path(ud) / "DevToolsActivePort"
-            deadline = time.monotonic() + 10.0
+            deadline = time.monotonic() + 12.0
             cdp_port = None
             while time.monotonic() < deadline:
                 if proc.poll() is not None:
-                    return {}, proc.returncode or 1, "Chrome exited early"
+                    return results, proc.returncode or 1, "Chrome exited early"
                 if port_file.exists():
                     lines = port_file.read_text(encoding="utf-8", errors="ignore").splitlines()
                     if lines and lines[0].strip().isdigit():
@@ -283,8 +296,7 @@ def _probe_themes_cdp(chrome: str, http_port: int, target_path: str, themes: tup
                         break
                 time.sleep(0.05)
             if not cdp_port:
-                return {}, 1, "DevToolsActivePort not created"
-            # Discover page target WS URL
+                return results, 1, "DevToolsActivePort not created"
             ws_url = None
             for _ in range(40):
                 try:
@@ -299,32 +311,40 @@ def _probe_themes_cdp(chrome: str, http_port: int, target_path: str, themes: tup
                 except Exception:
                     time.sleep(0.05)
             if not ws_url:
-                return {}, 1, "No CDP page target found"
-            cdp = _MiniCDP(ws_url, timeout=15.0)
+                return results, 1, "No CDP page target found"
+            cdp = _MiniCDP(ws_url, timeout=20.0)
             cdp.call("Page.enable")
             cdp.call("Runtime.enable")
             cdp.call("Emulation.setDeviceMetricsOverride", {
                 "width": 390, "height": 844, "deviceScaleFactor": 2, "mobile": True,
             })
-            for theme in themes:
-                url = f"http://127.0.0.1:{http_port}{target_path}?wt_theme={theme}"
-                cdp.call("Page.navigate", {"url": url})
-                raw_json = None
-                p_deadline = time.monotonic() + 12.0
-                while time.monotonic() < p_deadline:
-                    res = cdp.call("Runtime.evaluate", {
-                        "expression": "(function(){var el=document.getElementById('wt-r390-probe'); return el ? el.textContent : null;})()",
-                        "returnByValue": True,
-                    })
-                    val = res.get("result", {}).get("value")
-                    if isinstance(val, str) and val.strip().startswith("{"):
-                        raw_json = val
-                        break
-                    time.sleep(0.15)
-                payloads[theme] = json.loads(raw_json) if raw_json else None
-            return payloads, 0, ""
+            for slug in slugs:
+                html_rel = slug if slug.endswith(".html") else f"{slug}.html"
+                for theme in themes:
+                    expected_suffix = f"/{html_rel}?wt_theme={theme}"
+                    url = f"http://127.0.0.1:{http_port}{expected_suffix}"
+                    cdp.call("Page.navigate", {"url": url})
+                    parsed = None
+                    p_deadline = time.monotonic() + 12.0
+                    while time.monotonic() < p_deadline:
+                        res = cdp.call("Runtime.evaluate", {
+                            "expression": "(function(){var el=document.getElementById('wt-r390-probe'); return el ? el.textContent : null;})()",
+                            "returnByValue": True,
+                        })
+                        val = res.get("result", {}).get("value")
+                        if isinstance(val, str) and val.strip().startswith("{"):
+                            try:
+                                cand = json.loads(val)
+                                if str(cand.get("url", "")).endswith(expected_suffix):
+                                    parsed = cand
+                                    break
+                            except Exception:
+                                pass
+                        time.sleep(0.12)
+                    results[slug][theme] = parsed
+            return results, 0, ""
         except Exception as exc:
-            return payloads, 1, str(exc)
+            return results, 1, str(exc)
         finally:
             if cdp:
                 cdp.close()
@@ -341,20 +361,27 @@ def _probe_themes_cdp(chrome: str, http_port: int, target_path: str, themes: tup
                 pass
 
 
-def audit_page_390(repo: Path, html_rel: str, themes: tuple[str, ...] = ("dark", "light")) -> tuple[list[str], dict]:
+def audit_all_390(
+    repo: Path,
+    slugs: list[str],
+    themes: tuple[str, ...] = ("dark", "light"),
+    workers: int = 4,
+) -> dict[str, dict]:
+    """Audit a list of tutorial slugs in parallel with shared HTTP server and pooled CDP Chrome workers."""
     chrome = find_chrome()
     if not chrome:
-        return ["UNTESTED: headless Chrome binary not found"], {"untested": True}
-    raw_html = load_page_html(str(repo), html_rel)
-    if not raw_html:
-        return [f"UNTESTED: could not load or assemble {html_rel}"], {"untested": True}
-    # Ensure viewport meta exists so 390x844 lays out at innerWidth=390 (flag if missing)
-    injected = re.sub(r"</body>", lambda m: JS_PROBE + "\n" + m.group(0), raw_html, count=1, flags=re.I)
-    if injected == raw_html:
-        injected = raw_html + JS_PROBE
-    target_path = "/" + html_rel.lstrip("/")
+        return {s: {"errors": ["UNTESTED: headless Chrome binary not found"], "untested": True} for s in slugs}
 
-    class _Handler(SimpleHTTPRequestHandler):
+    html_cache: dict[str, bytes] = {}
+    html_lens: dict[str, int] = {}
+    for s in slugs:
+        html_rel = s if s.endswith(".html") else f"{s}.html"
+        raw = load_page_html(str(repo), html_rel)
+        if raw:
+            html_lens[s] = len(raw)
+            html_cache["/" + html_rel] = _inject_probe(raw).encode("utf-8")
+
+    class _BatchHandler(SimpleHTTPRequestHandler):
         def __init__(self, *args, **kwargs):
             super().__init__(*args, directory=str(repo), **kwargs)
 
@@ -363,8 +390,8 @@ def audit_page_390(repo: Path, html_rel: str, themes: tuple[str, ...] = ("dark",
 
         def do_GET(self):
             clean = self.path.split("?", 1)[0]
-            if clean == target_path:
-                data = injected.encode("utf-8")
+            data = html_cache.get(clean)
+            if data is not None:
                 self.send_response(200)
                 self.send_header("Content-Type", "text/html; charset=utf-8")
                 self.send_header("Content-Length", str(len(data)))
@@ -373,36 +400,82 @@ def audit_page_390(repo: Path, html_rel: str, themes: tuple[str, ...] = ("dark",
                 return
             super().do_GET()
 
-    httpd = ThreadingHTTPServer(("127.0.0.1", 0), _Handler)
+    httpd = ThreadingHTTPServer(("127.0.0.1", 0), _BatchHandler)
     port = httpd.server_address[1]
     t = threading.Thread(target=httpd.serve_forever, daemon=True)
     t.start()
-    all_errs: list[str] = []
-    results: dict = {}
+    out: dict[str, dict] = {}
     try:
-        payloads, rc, err_note = _probe_themes_cdp(chrome, port, target_path, themes)
-        if rc != 0 and not payloads:
-            return [f"UNTESTED: Chrome CDP failed ({err_note or f'rc={rc}'})"], {"untested": True}
-        for theme in themes:
-            payload = payloads.get(theme)
-            errs, untested = evaluate_probe_payload(payload, rc=rc if payload is None else 0, dom_len=len(raw_html) if payload else 0)
-            results[theme] = payload or {}
-            all_errs.extend(errs)
-            if untested:
-                results["untested"] = True
-        return all_errs, results
+        valid_slugs = [s for s in slugs if s in html_lens]
+        for s in slugs:
+            if s not in html_lens:
+                out[s] = {"errors": [f"UNTESTED: could not load or assemble {s}"], "untested": True}
+        w = max(1, min(workers, len(valid_slugs) or 1))
+        chunks = [valid_slugs[i::w] for i in range(w)]
+        with ThreadPoolExecutor(max_workers=w) as ex:
+            futs = [ex.submit(_probe_batch_cdp, chrome, port, ch, themes) for ch in chunks if ch]
+            for fut in futs:
+                batch_res, rc, err_note = fut.result()
+                for s, tmap in batch_res.items():
+                    all_errs: list[str] = []
+                    meta: dict = {}
+                    for theme in themes:
+                        payload = tmap.get(theme)
+                        errs, untested = evaluate_probe_payload(
+                            payload,
+                            rc=rc if payload is None else 0,
+                            dom_len=html_lens.get(s, 0) if payload else 0,
+                        )
+                        if payload is None and err_note and errs:
+                            errs = [f"{errs[0]} ({err_note})"]
+                        meta[theme] = payload or {}
+                        all_errs.extend(errs)
+                        if untested:
+                            meta["untested"] = True
+                    out[s] = {"errors": all_errs, "meta": meta}
+        return out
     finally:
         httpd.shutdown()
         httpd.server_close()
 
 
+def discover_all_tutorial_slugs(repo: Path) -> list[str]:
+    slugs = []
+    for m in sorted(repo.glob("tutorials/*/*/manifest.json")):
+        slugs.append(m.parent.name)
+    return slugs
+
+
+def audit_page_390(repo: Path, html_rel: str, themes: tuple[str, ...] = ("dark", "light")) -> tuple[list[str], dict]:
+    slug = html_rel[:-5] if html_rel.endswith(".html") else html_rel
+    res = audit_all_390(repo, [slug], themes=themes, workers=1).get(slug, {})
+    return res.get("errors", []), res.get("meta", {})
+
+
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Rendered 390px dark & light audit for any tutorial.")
-    ap.add_argument("html", help="Tutorial slug or HTML path (e.g. rl-alignment.html)")
+    ap = argparse.ArgumentParser(description="Rendered 390px dark & light audit for any or all tutorials.")
+    ap.add_argument("html", nargs="?", help="Tutorial slug or HTML path (e.g. rl-alignment.html)")
+    ap.add_argument("--all", action="store_true", help="Audit all modular tutorials in tutorials/*/*/")
+    ap.add_argument("--workers", type=int, default=4, help="Parallel Chrome workers for --all (default 4)")
+    ap.add_argument("--json-out", default="", help="Optional path to write full JSON results")
     ap.add_argument("--repo", default=".", help="Repository root")
     args = ap.parse_args()
+    repo = Path(args.repo).resolve()
+    if args.all:
+        slugs = discover_all_tutorial_slugs(repo)
+        res = audit_all_390(repo, slugs, workers=args.workers)
+        if args.json_out:
+            Path(args.json_out).write_text(json.dumps(res, indent=2), encoding="utf-8")
+        passing = [s for s in slugs if not res.get(s, {}).get("errors")]
+        failing = [s for s in slugs if res.get(s, {}).get("errors")]
+        print(f"audit_rendered_390 (--all): {len(passing)}/{len(slugs)} passed, {len(failing)} failed")
+        for s in failing:
+            print(f"  FAIL {s}: " + " | ".join(res[s]["errors"]))
+        return 1 if failing else 0
+    if not args.html:
+        ap.error("Provide a tutorial slug/HTML path or pass --all")
     html_rel = args.html if args.html.endswith(".html") else f"{args.html}.html"
-    errs, meta = audit_page_390(Path(args.repo).resolve(), html_rel)
+    errs, meta = audit_page_390(repo, html_rel)
     if errs:
         print(f"audit_rendered_390 ({html_rel}): {len(errs)} issue(s)")
         for e in errs:

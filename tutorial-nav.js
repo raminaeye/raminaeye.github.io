@@ -421,7 +421,7 @@
      busts the cache; the registry is baked into the script. */
   try {
     var wts = document.createElement('script');
-    wts.src = href('walkthrough-player.js?v=20261231z');
+    wts.src = href('walkthrough-player.js?v=20261231aa');
     wts.async = true;
     (document.head || document.documentElement).appendChild(wts);
   } catch (e) { /* nav keeps working */ }
@@ -1123,6 +1123,12 @@
     'pre code.hljs,pre.cs code{padding:0!important;box-sizing:border-box!important}' +
     '@media (max-width:480px){pre code{font-size:11px!important}}' +
     '.demo-btnrow{flex-wrap:wrap!important;max-width:100%!important}' +
+    /* Figure text inset, Ramin 2026-12-25 rl-policy-gradients screenshot:
+       legend and caption text sat on the figure boundary and clipped at
+       the right edge. Every figure, tool, and diagram text block keeps
+       16px clear of both boundaries and wraps inside its panel. */
+    'figure,.figure,.diagram,.demo{box-sizing:border-box!important;max-width:100%!important}' +
+    'figure figcaption,figure .caption,.figure figcaption,.figure .caption,figure [class*="legend"],.figure [class*="legend"],.demo [class*="legend"],.diagram [class*="legend"],.demo .demo-stats,.demo .readout,.demo .hint,.demo .playhint,.eq-legend,table caption{box-sizing:border-box!important;max-width:100%!important;padding-left:16px!important;padding-right:16px!important;overflow-wrap:break-word!important}' +
     'html:not([data-theme="dark"]) .katex [style*="#1e8449" i],html:not([data-theme="dark"]) .katex [style*="rgb(30, 132, 73)"]{color:#0F766E!important}' +
     'html:not([data-theme="dark"]) pre,html:not([data-theme="dark"]) pre code{background:#F6F8FA!important;color:#24292F!important;border-color:#D0D7DE!important}' +
     /* Python syntax colors, light theme. Local highlight.min.js below

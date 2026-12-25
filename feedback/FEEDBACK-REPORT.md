@@ -79,3 +79,9 @@ Prevnext landed 5ea9cee. Queued serially through the main landing lane, code com
 - Census on origin 26dae1b7d found 19488 var elements in modular sources, 10207 plain math var with no styled color, 1657 var.num math, 3008 styled var with htmlStyle colors, 4556 var.term, and about 731 inline math spans outside var including eq-why prose. Root cause shared dark CSS forced var and .katex to near white #EAF2FF and #F2F4F7, overriding the light blue var color.
 - Fix in shared tutorial-nav.js gives plain var, .mvar, var.num, and prose inline KaTeX the math violet term color #6D28D9 light and #C4B5FD dark, weight 400, no highlight box. Styled equation terms keep htmlStyle colors, var.term keeps category colors, display equation lines stay as before.
 - Please generalize into skills and tests so every tutorial is checked rendered at true 390 dark and light for every inline variable and prose inline math span, computed color not body white or black, contrast at least 4.5 to 1, weight 400, styled terms and category terms unchanged, display equations unchanged. Ear, phone, marker movement UNTESTED.
+
+## Figure text too close to boundary, Ramin 2026-12-25 10:46 EST, collect only
+- Example screenshot workspace/user/files/15757_4_7a79.png shows rl-policy-gradients Figure 1 legend and caption text touching the figure boundary and clipping at the right edge, Ramin said text too close to boundary.
+- Fixed generically in shared tutorial-nav.js, figure tool and diagram legend caption readout hint and table caption text keep 16px inset from both boundaries, box sizing and wrap inside the panel, cache bumped with parity.
+- Please generalize into skills and tests so every tutorial rendered at true 390 in dark and light checks legend caption and tool text bounding boxes stay at least 12px inside their figure or panel boundary with zero clipped text, including SVG text against its viewBox edge.
+- Ear phone marker movement KaTeX UNTESTED.

@@ -421,7 +421,7 @@
      busts the cache; the registry is baked into the script. */
   try {
     var wts = document.createElement('script');
-    wts.src = href('walkthrough-player.js?v=20261229k');
+    wts.src = href('walkthrough-player.js?v=20261229l');
     wts.async = true;
     (document.head || document.documentElement).appendChild(wts);
   } catch (e) { /* nav keeps working */ }
@@ -1308,7 +1308,7 @@
       var card = drop.closest('.eq-card');
       var cardId = card && card.id ? card.id : '';
       var head = drop.querySelector(':scope > .eq-drop-head');
-      for (var li = lines.length - 1; li >= 0; li--) {
+      for (var li = 0; li < lines.length; li++) {
         var line = lines[li];
         var eq = line.getAttribute('data-equation') || ('line' + (li + 1));
         var nd = document.createElement('div');

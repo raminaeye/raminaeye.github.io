@@ -85,3 +85,10 @@ Prevnext landed 5ea9cee. Queued serially through the main landing lane, code com
 - Fixed generically in shared tutorial-nav.js, figure tool and diagram legend caption readout hint and table caption text keep 16px inset from both boundaries, box sizing and wrap inside the panel, cache bumped with parity.
 - Please generalize into skills and tests so every tutorial rendered at true 390 in dark and light checks legend caption and tool text bounding boxes stay at least 12px inside their figure or panel boundary with zero clipped text, including SVG text against its viewBox edge.
 - Ear phone marker movement KaTeX UNTESTED.
+
+## Meaningless Line N dropdowns, Ramin 2026-12-25 10:50 EST, collect only
+- Examples screenshots workspace/user/files/15760_0_iz10.png reinforce Figure 11 Line 1 to Line 6 grouped with no equations showing, workspace/user/files/15762_2_xysa.png actor-critic Line 1 to Line 3, workspace/user/files/15764_4_fogj.png actor-critic Figure 7 Line 1 to Line 5 grouped no equations. Ramin said use actual names, each equation own dropdown below it, not all together.
+- Census 1300 eq-drops, 248 multi-line groups with 772 equation lines, 201 split into Line N labels, 47 grouped unsplit, 334 empty heads, 673 lines with generic lineN names. Root causes splitEqDrops fallback label Line N, stepped card CSS hiding non-active eq-lines so only buttons showed, parts without data-eqline blocking the split.
+- Fixed in shared tutorial-nav.js, every multi-line group splits, each equation visible one line in its own dropdown, label from data-label or named data-equation or intuition first sentence, empty single heads named the same way, eq-why-ln Line N spans hidden.
+- Please generalize into skills and tests scaling every tutorial, rendered census zero Line Step Part dropdown labels, zero empty eq-drop heads, every eq-line visible at rest in its own drop, label names the concept, opened dropdown shows its explanation, true 390 dark and light, marker movement checked.
+- Ear phone marker movement KaTeX UNTESTED, local KaTeX CDN blocked so screenshots showed raw TeX, actor-critic audit_rendered_390 UNTESTED because tmpfs full.

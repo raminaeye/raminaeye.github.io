@@ -421,7 +421,7 @@
      busts the cache; the registry is baked into the script. */
   try {
     var wts = document.createElement('script');
-    wts.src = href('walkthrough-player.js?v=20261231aa');
+    wts.src = href('walkthrough-player.js?v=20261231ab');
     wts.async = true;
     (document.head || document.documentElement).appendChild(wts);
   } catch (e) { /* nav keeps working */ }
@@ -436,6 +436,10 @@
       var stEl = document.createElement('style');
       stEl.textContent =
         '.eq-drop-body{display:none}.eq-drop.eq-open .eq-drop-body{display:block}' +
+        /* Each equation visible in its own dropdown, one line, never hidden
+           by stepped-card rules that left only Line N buttons showing. */
+        '.eq-drop[data-eq-split]>.eq-line{display:block!important;opacity:1!important;white-space:nowrap!important;overflow-x:auto!important;overflow-y:hidden!important}' +
+        '.eq-why-ln{display:none!important}' +
         '.fig-drop-body,.adc-drop-body,.lti-drop-body{display:none}' +
         '.fig-drop.fig-open .fig-drop-body,.fig-drop.fig-open .adc-drop-body,.fig-drop.fig-open .lti-drop-body,' +
         '.adc-drop.fig-open .adc-drop-body,.lti-drop.fig-open .lti-drop-body{display:block}' +
@@ -1517,6 +1521,46 @@
     }
   }
 
+  /* Actual dropdown names, Ramin 2026-12-25: never Line N, Step N, or
+     Part N. A named data-equation slug wins, else the first sentence of
+     the intuition note names what the equation does. */
+  function eqDropLabel(line, partsForLine) {
+    var label = line.getAttribute('data-label');
+    if (label && !/^(Line|Step|Part) \d+$/.test(label.trim())) return label.trim();
+    var eq = line.getAttribute('data-equation') || '';
+    if (eq && !/^(line|step|part)\d+$/.test(eq)) {
+      var words = eq.replace(/[-_]+/g, ' ').trim();
+      return words.charAt(0).toUpperCase() + words.slice(1);
+    }
+    var part = null;
+    for (var i = 0; i < partsForLine.length; i++) {
+      if (partsForLine[i].getAttribute('data-part') === 'intuition') { part = partsForLine[i]; break; }
+    }
+    if (!part && partsForLine.length) part = partsForLine[0];
+    if (part) {
+      var clone = part.cloneNode(true);
+      var junk = clone.querySelectorAll('.eq-why-ln, .katex, var, script, style');
+      for (var j = 0; j < junk.length; j++) junk[j].remove();
+      var text = (clone.textContent || '').replace(/\s+/g, ' ').trim();
+      text = text.replace(/^(Line|Step|Part) \d+\s*/, '');
+      text = text.replace(/^(Intuition|Mathematics|Example)\.\s*/, '');
+      var sentence = text.split(/\.\s+(?=[A-Z])/)[0].replace(/\.$/, '').trim();
+      sentence = sentence.replace(/^This line\s+/i, '').replace(/^This equation\s+/i, '');
+      sentence = sentence.replace(/,\s*so\s+.*$/, '');
+      if (sentence.length > 48 && sentence.indexOf(',') > 18) {
+        sentence = sentence.slice(0, sentence.indexOf(','));
+      }
+      if (sentence.length > 52) {
+        sentence = sentence.slice(0, 52);
+        sentence = sentence.slice(0, sentence.lastIndexOf(' '));
+        sentence = sentence.replace(/\s+(the|a|an|to|of|by|its|it|is|from|with|and|or)$/i, '');
+        sentence = sentence.replace(/[,;:]$/, '');
+      }
+      if (sentence.length >= 8) return sentence.charAt(0).toUpperCase() + sentence.slice(1);
+    }
+    return 'Equation explanation';
+  }
+
   function splitEqDrops() {
     var drops = document.querySelectorAll('.eq-drop');
     for (var i = 0; i < drops.length; i++) {
@@ -1525,20 +1569,25 @@
       var lines = drop.querySelectorAll(':scope > .eq-line');
       var body = drop.querySelector(':scope > .eq-drop-body');
       if (lines.length < 2 || !body) continue;
-      var parts = body.querySelectorAll(':scope > .eq-why-part[data-eqline], :scope > .eq-why[data-eqline]');
-      var seen = {}, distinct = [];
-      for (var q = 0; q < parts.length; q++) {
-        var dv = parts[q].getAttribute('data-eqline');
-        if (!seen[dv]) { seen[dv] = true; distinct.push(dv); }
-      }
-      if (distinct.length < 2) continue;
+      var parts = body.querySelectorAll(':scope > .eq-why-part, :scope > .eq-why');
       drop.setAttribute('data-eq-split', '1');
       var card = drop.closest('.eq-card');
       var cardId = card && card.id ? card.id : '';
+      /* Parts without data-eqline arrive in line order, grouped evenly. */
+      var perLine = Math.max(1, Math.ceil(parts.length / lines.length));
       for (var li = 0; li < lines.length; li++) {
         var line = lines[li];
         var eq = line.getAttribute('data-equation') || ('line' + (li + 1));
-        var targetEqLine = line.getAttribute('data-eqline') || distinct[li];
+        var targetEqLine = line.getAttribute('data-eqline');
+        var mine = [];
+        for (var pi = 0; pi < parts.length; pi++) {
+          var pv = parts[pi].getAttribute('data-eqline');
+          if (pv !== null && targetEqLine !== null) {
+            if (pv === targetEqLine) mine.push(parts[pi]);
+          } else if (pv === null && Math.floor(pi / perLine) === li) {
+            mine.push(parts[pi]);
+          }
+        }
         var nd = document.createElement('div');
         nd.className = 'eq-drop';
         nd.setAttribute('data-equation', eq);
@@ -1548,14 +1597,12 @@
         nh.type = 'button';
         nh.className = 'eq-drop-head';
         nh.setAttribute('aria-expanded', 'false');
-        nh.setAttribute('aria-label', 'Toggle equation line ' + (li + 1) + ' notes');
-        var lineLabel = line.getAttribute('data-label') || ('Line ' + (li + 1));
+        var lineLabel = eqDropLabel(line, mine);
+        nh.setAttribute('aria-label', 'Toggle ' + lineLabel + ' notes');
         nh.textContent = lineLabel;
         var nb = document.createElement('div');
         nb.className = 'eq-drop-body';
-        for (var pi = 0; pi < parts.length; pi++) {
-          if (parts[pi].getAttribute('data-eqline') === targetEqLine) nb.appendChild(parts[pi]);
-        }
+        for (var mi = 0; mi < mine.length; mi++) nb.appendChild(mine[mi]);
         nd.appendChild(line);
         if (nb.childNodes.length) {
           nd.appendChild(nh);
@@ -1564,6 +1611,19 @@
         drop.parentNode.insertBefore(nd, drop);
       }
       drop.remove();
+    }
+    /* Single equation drops with an empty or meaningless head get the
+       same actual name instead of a bare Explanation. */
+    var singles = document.querySelectorAll('.eq-drop');
+    for (var s = 0; s < singles.length; s++) {
+      var head = singles[s].querySelector(':scope > .eq-drop-head');
+      if (!head) continue;
+      var current = (head.textContent || '').trim();
+      if (current && !/^(Line|Step|Part) \d+$/.test(current)) continue;
+      var sline = singles[s].querySelector(':scope > .eq-line');
+      var sbody = singles[s].querySelector(':scope > .eq-drop-body');
+      var sparts = sbody ? sbody.querySelectorAll(':scope > .eq-why-part, :scope > .eq-why') : [];
+      if (sline) head.textContent = eqDropLabel(sline, sparts);
     }
   }
 

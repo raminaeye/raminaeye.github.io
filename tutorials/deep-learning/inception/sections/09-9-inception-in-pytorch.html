@@ -1,22 +1,12 @@
 <h2 id="in-practice"><span class="secnum">9</span> Inception in PyTorch</h2>
 <p><strong>The four branches are built side by side.</strong></p>
-<pre class="cs" data-cs="1-5,6-9,10-13,14-17"><code class="language-python">class InceptionBlock(nn.Module):
-    def __init__(self, c_in, c1, c3r,
-                 c3, c5r, c5, cp):
+<pre class="cs" data-cs="1-4,5-5,6-6,7-7"><code class="language-python">class InceptionBlock(nn.Module):
+    def __init__(self, c_in, c1, c3r, c3, c5r, c5, cp):
         super().__init__()
         self.b1 = nn.Conv2d(c_in, c1, 1)
-        self.b3 = nn.Sequential(
-            nn.Conv2d(c_in, c3r, 1),
-        nn.ReLU(),
-        nn.Conv2d(c3r, c3, 3, padding=1))
-        self.b5 = nn.Sequential(
-            nn.Conv2d(c_in, c5r, 1),
-        nn.ReLU(),
-        nn.Conv2d(c5r, c5, 5, padding=2))
-        self.bp = nn.Sequential(
-            nn.MaxPool2d(3, stride=1,
-                         padding=1),
-        nn.Conv2d(c_in, cp, 1))</code></pre>
+        self.b3 = nn.Sequential(nn.Conv2d(c_in, c3r, 1), nn.ReLU(), nn.Conv2d(c3r, c3, 3, padding=1))
+        self.b5 = nn.Sequential(nn.Conv2d(c_in, c5r, 1), nn.ReLU(), nn.Conv2d(c5r, c5, 5, padding=2))
+        self.bp = nn.Sequential(nn.MaxPool2d(3, stride=1, padding=1), nn.Conv2d(c_in, cp, 1))</code></pre>
 <div class="code-drop"><button type="button" class="code-drop-head" aria-expanded="false">Code notes</button><div class="code-drop-body"><p><code>torchvision.models.googlenet</code> builds each module as <code>Inception(
     in_channels,
     ch1x1,
@@ -32,10 +22,9 @@
 <li><span class="cs-n">4</span>The pool branch max pools with a 3x3 window at stride 1 and padding 1, so height and width stay fixed, then a 1x1 convolution projects the pooled channels to <code>cp</code>.</li>
 </ol></div></div>
 <p><strong>Forward runs every branch, then joins on channels.</strong></p>
-<pre class="cs" data-cs="2-4,6-7"><code class="language-python">    # x: (N, c_in, H, W)
+<pre class="cs" data-cs="2-3,5-6"><code class="language-python">    # x: (N, c_in, H, W)
     def forward(self, x):
-        outs = [self.b1(x), self.b3(x),
-                self.b5(x), self.bp(x)]
+        outs = [self.b1(x), self.b3(x), self.b5(x), self.bp(x)]
         # (N, c1 + c3 + c5 + cp, H, W)
         joined = torch.cat(outs, dim=1)
         return torch.relu(joined)</code></pre>
@@ -44,10 +33,9 @@
 <li><span class="cs-n">2</span><code>torch.cat</code> joins the four outputs along dimension 1, the channel dimension, giving <code>c1 + c3 + c5 + cp</code> channels at the original height and width. One ReLU after the join is the block output.</li>
 </ol></div></div>
 <p><strong>Module 3a at its real widths.</strong></p>
-<pre class="cs" data-cs="3-4,5-7"><code class="language-python"># module 3a widths: 192 in,
+<pre class="cs" data-cs="3-3,4-6"><code class="language-python"># module 3a widths: 192 in,
 # 64 + 128 + 32 + 32 = 256 out
-block_3a = InceptionBlock(
-    192, 64, 96, 128, 16, 32, 32)
+block_3a = InceptionBlock(192, 64, 96, 128, 16, 32, 32)
 x = torch.randn(1, 192, 28, 28)
 y = block_3a(x)
 print(y.shape)  # [1, 256, 28, 28]
@@ -57,13 +45,10 @@ print(y.shape)  # [1, 256, 28, 28]
 <li><span class="cs-n">2</span>A random input of one image, 192 channels, 28 by 28, runs through the block and the printed shape is 1, 256, 28, 28. Height and width survive every branch, so the channel join is the only size change.</li>
 </ol></div></div>
 <p><strong>The reduce layer makes the 5x5 branch smaller.</strong></p>
-<pre class="cs" data-cs="1-3,4-8,10"><code class="language-python">def n_params(m):
-    return sum(p.numel()
-               for p in m.parameters())
+<pre class="cs" data-cs="1-2,3-5,7"><code class="language-python">def n_params(m):
+    return sum(p.numel() for p in m.parameters())
 c_in, c5r, c5 = 192, 16, 32
-reduced = n_params(nn.Sequential(
-    nn.Conv2d(c_in, c5r, 1),
-    nn.Conv2d(c5r, c5, 5)))
+reduced = n_params(nn.Sequential(nn.Conv2d(c_in, c5r, 1), nn.Conv2d(c5r, c5, 5)))
 unreduced = n_params(nn.Conv2d(c_in, c5, 5))
 # reduce makes the 5x5 branch smaller
 assert reduced &lt; unreduced</code></pre>

@@ -1,7 +1,7 @@
 <h2 id="in-practice"><span class="secnum">4</span> Merge the change back and serving stays one model</h2>
 <p>A LoRA fine-tune is an ordinary training loop on a model whose chosen projections were swapped for <code>LoRALinear</code>, with an <var class="term">optimizer</var> that holds only <var>\(A\)</var>, <var>\(B\)</var> and the task head. Microsoft's <a href="https://github.com/microsoft/LoRA">loralib</a> packages the same steps: build the layer with <code>lora.Linear</code> (shown for one projection), freeze everything else in <code>model</code>, and save only the LoRA weights.</p>
 <p>The replacement line swaps one query projection for a lora.Linear layer, and the snippet assumes the rest of the model already carries lora.Linear layers. It keeps all 23 lines because it is the whole flow from layer to save, and <code>train_data</code> is the task's training batches.</p>
-<pre class="cs" data-cs="7-18,19-28,29-33"><code class="language-python">import torch
+<pre class="cs" data-cs="7-18,19-28,29-34"><code class="language-python">import torch
 import loralib as lora
 (WIDTH, RANK, ALPHA,
  LEARNING_RATE) = 768, 8, 16, 1e-4
@@ -32,18 +32,20 @@ for x, y in train_data:
 # LoRA factors only
 sd = lora.lora_state_dict(model)
 torch.save(sd, "lora.pt")
-torch.save(model.classifier.state_dict(),
-           "head.pt")</code></pre>
+torch.save(
+    model.classifier.state_dict(),
+    "head.pt")</code></pre>
 <div class="code-drop"><button type="button" class="code-drop-head" aria-expanded="false">Code notes</button><div class="code-drop-body"><ol class="cs-notes">
 <li><span class="cs-n">1</span>A loralib layer at rank 8 with alpha 16, a scale of 2, with the pretrained weight and bias copied in before the swap, then freeze everything except the LoRA factors and the classifier head.</li>
 <li><span class="cs-n">2</span>AdamW, a version of Adam, as the optimizer over the LoRA factors and the classifier head, and the loop that trains them, with the default weight decay shrinking the factors on every step unless they are placed in a no decay group, which also moves A on the first step even though its gradient there is zero.</li>
 <li><span class="cs-n">3</span>Saves the LoRA factors to lora.pt and the classifier head to head.pt.</li>
 </ol></div></div>
 <p>Before <var class="term">serving</var>, fold <var>\(BA\)</var> into <var>\(W\)</var> once and call the plain layer, so inference runs no extra side path, though rounding the folded weights to the serving precision can still shift outputs slightly. Here <code>layer</code> is one <code>LoRALinear</code> layer from section 1. Run this fold once for a layer. After it, serve the plain layer and do not run the wrapper side path again:</p>
-<pre class="cs" data-cs="3-4,5-8"><code class="language-python"># sketch, layer is one LoRALinear
+<pre class="cs" data-cs="3-5,6-9"><code class="language-python"># sketch, layer is one LoRALinear
 # from listing 1
 # (k, r) @ (r, d) = (k, d)
-delta = layer.scale * (layer.B @ layer.A)
+delta = layer.scale * (
+    layer.B @ layer.A)
 with torch.no_grad():
     layer.linear.weight += delta
 # serve this plain layer

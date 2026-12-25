@@ -4,11 +4,10 @@
 <h3 id="print-quantization-parameters"><span class="secnum">2.1</span> Print each layer's scale and zero point</h3>
 <figure class="figure mtd-fig" id="fig-scales"><!-- @include figures/04-fig-4.svg --><figcaption class="caption"><span class="fignum">Figure 3.</span> Scales: a layer whose observer never ran, and an outlier channel.</figcaption><div class="fig-drop" id="fig-scales-drop"><button aria-expanded="false" class="fig-drop-head" type="button">Notes</button><div class="fig-drop-body"><p>The weight <code>FakeQuantize</code> modules, the modules that run the round trip during <a href="qat.html#quantization-aware-training-qat">Quantization-Aware Training</a>, keep one scale per output channel by default, so a single number would hide the bad channel. Two signs give a problem away. The first is a layer whose scale sits at its untouched default with zero point at zero, often one value where one per channel was expected. That is the default PyTorch keeps when an observer never saw data, and converting such a model prints the warning <code>must run observer before calling calculate_qparams</code>. The second is one channel whose scale sits far above the rest.</p></div></div></figure>
 <p class="code-lead">Printing each weight module's scale shape and first scales.</p>
-<pre aria-label="Code listing, printing each layer scale and zero point. Scroll sideways with the arrow keys, Home and End" class="cs" data-cs="1-3,4-6" role="region" tabindex="0"><code class="language-python">mods = qat_model.named_modules()
+<pre aria-label="Code listing, printing each layer scale and zero point. Scroll sideways with the arrow keys, Home and End" class="cs" data-cs="1-3,4-5" role="region" tabindex="0"><code class="language-python">mods = qat_model.named_modules()
 for name, mod in mods:
     if name.endswith("weight_fake_quant"):
-        # one scale per out channel
-        s = mod.scale
+        s = mod.scale  # one scale per out channel
         print(name, s.shape, s[:4])</code></pre>
 <div class="code-drop"><button aria-expanded="false" class="code-drop-head" type="button">Code notes</button><div class="code-drop-body"><p>The loop prints each weight module's scale shape and its first four scales. For <code>TinyCNN</code> the printed line for <code>conv1</code> has the form <code>conv1.weight_fake_quant torch.Size([8]) tensor([...])</code>, one scale for each of its 8 output channels, with the first four scale values inside the tensor.</p><ol class="cs-notes">
 <li><span class="cs-n">1</span>Walks every module and keeps only the weight FakeQuantize modules.</li>
@@ -39,15 +38,14 @@ plt.hist(acts.numpy())</code></pre>
 </ol></div></div>
 <h3 id="disable-quantization"><span class="secnum">2.3</span> Keep one layer in float and re-measure</h3>
 <p class="code-lead">Switching conv1 rounding off, then keeping it float for good.</p>
-<pre aria-label="Code listing, keeping one layer in float. Scroll sideways with the arrow keys, Home and End" class="cs" data-cs="1-6,8-14" role="region" tabindex="0"><code class="language-python">import copy
+<pre aria-label="Code listing, keeping one layer in float. Scroll sideways with the arrow keys, Home and End" class="cs" data-cs="1-6,8-13" role="region" tabindex="0"><code class="language-python">import copy
 import torch.ao.quantization as tq
 import torch.ao.quantization.quantize_fx as qfx
 
 fq = qat_model.conv1.weight_fake_quant
 fq.disable_fake_quant()
 
-# lasting fix: conv1 stays float
-qmap = tq.get_default_qat_qconfig_mapping("x86")
+qmap = tq.get_default_qat_qconfig_mapping("x86")  # lasting fix: conv1 stays float
 qmap.set_module_name("conv1", None)
 model = copy.deepcopy(model_fp32)
 model.train()
@@ -60,8 +58,7 @@ qat_model = qfx.prepare_qat_fx(model, qmap, ex)</code></pre>
 <h3 id="run-fx-print-tabular"><span class="secnum">2.4</span> Read the FX graph table</h3>
 <p>FX turns the model into a list of operations. A layer with no observer row was never quantized; a quantize and dequantize pair between two layers that should run together usually means a missed fusion.</p>
 <p class="code-lead">Printing the FX graph as a table of operations.</p>
-<pre aria-label="Code listing, reading the FX graph. Scroll sideways with the arrow keys, Home and End" class="cs" data-cs="1-2" role="region" tabindex="0"><code class="language-python"># needs tabulate
-qat_model.graph.print_tabular()</code></pre>
+<pre aria-label="Code listing, reading the FX graph. Scroll sideways with the arrow keys, Home and End" class="cs" data-cs="1" role="region" tabindex="0"><code class="language-python">qat_model.graph.print_tabular()  # needs tabulate</code></pre>
 <div class="code-drop"><button aria-expanded="false" class="code-drop-head" type="button">Code notes</button><div class="code-drop-body"><p>One call prints that list as a table, one row per operation and per inserted observer. The printed rows name each operation, its target layer and its inputs, so a layer with no observer row beside it was never quantized.</p><ol class="cs-notes">
 <li><span class="cs-n">1</span>Prints the traced graph as rows of operations, with one row for each inserted observer.</li>
 </ol></div></div>
@@ -69,23 +66,19 @@ qat_model.graph.print_tabular()</code></pre>
 <p>Each observer's recorded range sets its tensor's scale and zero point, and anything outside that range gets clamped to the grid edge, so reading the ranges shows which tensor got a bad grid. Post-training quantization (PTQ) quantizes a model after training has finished. After PTQ the observers can be called directly; after QAT, FX adds each activation observer as a module on the top-level model, named <code>activation_post_process_0</code>, <code>activation_post_process_1</code> and so on, and each one is a <code>FakeQuantize</code> that holds the observer inside it (in eager mode, <code>prepare_qat</code> attaches one to each layer instead).</p>
 <div id="ptq-example-cnn-with-manual-observers">
 <p class="code-lead">Calling activation and weight observers directly after PTQ.</p>
-<pre aria-label="Code listing, inspecting observer ranges after post-training quantization. Scroll sideways with the arrow keys, Home and End" class="cs" data-cs="1-7,8-10,11-14,15-18" role="region" tabindex="0"><code class="language-python">import torch
+<pre aria-label="Code listing, inspecting observer ranges after post-training quantization. Scroll sideways with the arrow keys, Home and End" class="cs" data-cs="1-6,7-8,9-12,13-14" role="region" tabindex="0"><code class="language-python">import torch
 import torch.ao.quantization as tq
 
-# quint8 activations
-act_obs = tq.MinMaxObserver()
+act_obs = tq.MinMaxObserver()  # quint8 activations
 i8 = torch.qint8
 w_obs = tq.PerChannelMinMaxObserver(0, i8)
 conv = model_fp32.conv1
-# one range per channel
-w_obs(conv.weight.detach())
+w_obs(conv.weight.detach())  # one range per channel
 with torch.no_grad():
     for x, _ in calib_loader:
         a = model_fp32.relu1(conv(x))
         act_obs(a)
-# one (scale, zero point) pair
 print(act_obs.calculate_qparams())
-# one pair per channel
 print(w_obs.calculate_qparams())</code></pre>
 <div class="code-drop"><button aria-expanded="false" class="code-drop-head" type="button">Code notes</button><div class="code-drop-body"><p>The PTQ listing reuses <code>TinyCNN</code> and <code>model_fp32</code> from <a href="quantization-ptq-qat.html#static-quantization">Static quantization</a>, and <code>calib_loader</code> is the loader that hands over batches of real calibration images one at a time.</p><p>In eager mode, where PyTorch runs each operation as the code reaches it, an observer can also be called directly on a tensor: a MinMaxObserver for the activations and a PerChannelMinMaxObserver for the weights, then <code>calculate_qparams()</code> turns each recorded range into scales and zero points. The comments name the integer types: quint8 is unsigned 8-bit, used for activations, and qint8 is signed 8-bit, used for weights. The listing prints two lines, each holding a scale and a zero point, the first for the activations and the second holding one pair per weight channel.</p><ol class="cs-notes">
 <li><span class="cs-n">1</span>A per-tensor activation observer and a per-channel weight observer.</li>
@@ -96,12 +89,11 @@ print(w_obs.calculate_qparams())</code></pre>
 <figure class="figure mtd-fig" id="fig-calib-ranges"><!-- @include figures/06-fig-6.svg --><figcaption class="caption"><span class="fignum">Figure 5.</span> Two calibration ranges, conv.2 much wider than conv.0.</figcaption><div class="fig-drop" id="fig-calib-ranges-drop"><button aria-expanded="false" class="fig-drop-head" type="button">Notes</button><div class="fig-drop-body"><p>A bigger model than <code>TinyCNN</code>, a fused CNN for handwritten digits, has layers named conv.0, conv.2 and fc1. In an example run, the calibration hook printed a much wider activation range for conv.2 than for conv.0.</p><p>After <code>convert()</code>, the call that swaps float layers for int8 ones, those ranges are baked into the quantized layers. The example uses <code>get_default_qconfig("fbgemm")</code>, where fbgemm names the backend library for x86 processors, and it uses 7 bits for activations (0 to 127) and the <a href="quantization-ptq-qat.html#histogram-observers">histogram observer</a>, which trims each range a little, so each scale is a bit under the range divided by 127 (<a href="https://docs.pytorch.org/docs/2.1/quantization.html">PyTorch quantization docs</a>, Best Practices).</p><p>The quantized conv.0 and conv.2 layers are both QuantizedConvReLU2d layers with zero point 0, and the conv.2 grid step is about <var class="num">\(2.6\)</var> times wider than the conv.0 step, because its recorded range was much wider. The quantized fc1 layer is a QuantizedLinear using the per-channel scheme named <code>torch.per_channel_affine</code>, one scale and zero point per output channel.</p><p>Both convolutions get zero point 0 because ReLU outputs are never negative, so float 0 sits on the first level.</p></div></div></figure>
 </div>
 <p class="code-lead">Reading each activation observer's scale, zero point and range after QAT.</p>
-<pre aria-label="Code listing, reading observer ranges after quantization-aware training. Scroll sideways with the arrow keys, Home and End" class="cs" data-cs="1-4,5-8,9-11" role="region" tabindex="0"><code class="language-python">prefix = "activation_post_process_"
+<pre aria-label="Code listing, reading observer ranges after quantization-aware training. Scroll sideways with the arrow keys, Home and End" class="cs" data-cs="1-4,5-7,8-10" role="region" tabindex="0"><code class="language-python">prefix = "activation_post_process_"
 for name, fq in qat_model.named_modules():
     if not name.startswith(prefix):
         continue
-    # the observer
-    obs = fq.activation_post_process
+    obs = fq.activation_post_process  # the observer
     lo = obs.min_val.item()
     hi = obs.max_val.item()
     s = fq.scale.item()
@@ -116,17 +108,16 @@ for name, fq in qat_model.named_modules():
 <p>When the cheap checks do not point at a layer, compare every layer at once. PyTorch's Numeric Suite (<code>torch.ao.ns._numeric_suite_fx</code>, imported as <code>ns</code>) logs each layer's output in a float copy and an int8 copy on the same input and scores each pair by its <var class="term">SQNR</var> (signal to quantization noise ratio). It runs on the QAT model from <a href="qat.html#quantization-aware-training-qat">Quantization-Aware Training</a>. The leading underscore means the API can move between PyTorch versions.</p>
 <div class="eq-card" id="qdSqnrEq">
 <div class="eq-what">SQNR compares a layer's float and int8 outputs on the same input, in decibels.</div>
-<div class="eq-drop" data-equation="line1" id="qdSqnrEq-line1-drop"><button aria-expanded="false" class="eq-drop-head" type="button">Signal size over quantization error, in decibels</button><div class="eq-line eq-active" data-eqline="0" data-equation="line1">\(\displaystyle \htmlClass{eqt}{\htmlData{k=qdSqnrEq-score-sqnr-1}{\htmlStyle{color:#2c3e50}{\text{SQNR}}}} = \htmlClass{eqt}{\htmlData{k=qdSqnrEq-decibels-twentyLog-1}{\htmlStyle{color:#2c3e50}{20 \log_{10}}}} \frac{\htmlClass{eqt}{\htmlData{k=qdSqnrEq-signal-x-1}{\htmlStyle{color:#2471a3}{\lVert x \rVert}}}}{\htmlClass{eqt}{\htmlData{k=qdSqnrEq-error-xMinusXhat-1}{\htmlStyle{color:#a04000}{\lVert x - \hat{x} \rVert}}}}\)</div><div class="eq-drop-body"><div class="eq-why-part eq-active" data-eqline="0" data-part="intuition">The score says how large the layer output is next to the error quantization added to it. A large output next to a small error scores high.</div><div class="eq-why-part eq-active" data-eqline="0" data-part="mathematics"><var>\(x\)</var> is the float layer's output and <var>\(\hat{x}\)</var> the int8 layer's output, so <var>\(x - \hat{x}\)</var> is the error. The fraction is signal size over noise size, where <var>\(\lVert\cdot\rVert\)</var> is a vector's length, and 20 times the base-10 logarithm writes that ratio in decibels. Read whole, SQNR is the signal-to-noise ratio of the layer output in decibels.</div><div class="eq-why-part eq-active" data-eqline="0" data-part="example">A layer whose error is tiny next to its output scores high, and each 6 dB is roughly one more bit of agreement between the float and int8 outputs.</div></div></div></div>
+<div class="eq-drop" data-equation="line1" id="qdSqnrEq-line1-drop"><button aria-expanded="false" class="eq-drop-head" type="button">Signal size over quantization error, in decibels</button><div class="eq-line eq-active" data-eqline="0" data-equation="line1">\(\displaystyle \htmlClass{eqt}{\htmlData{k=qdSqnrEq-score-sqnr-1}{\htmlStyle{color:#8b959f}{\text{SQNR}}}} = \htmlClass{eqt}{\htmlData{k=qdSqnrEq-decibels-twentyLog-1}{\htmlStyle{color:#8b959f}{20 \log_{10}}}} \frac{\htmlClass{eqt}{\htmlData{k=qdSqnrEq-signal-x-1}{\htmlStyle{color:#2471a3}{\lVert x \rVert}}}}{\htmlClass{eqt}{\htmlData{k=qdSqnrEq-error-xMinusXhat-1}{\htmlStyle{color:#cb9673}{\lVert x - \hat{x} \rVert}}}}\)</div><div class="eq-drop-body"><div class="eq-why-part eq-active" data-eqline="0" data-part="intuition">The score says how large the layer output is next to the error quantization added to it. A large output next to a small error scores high.</div><div class="eq-why-part eq-active" data-eqline="0" data-part="mathematics"><var>\(x\)</var> is the float layer's output and <var>\(\hat{x}\)</var> the int8 layer's output, so <var>\(x - \hat{x}\)</var> is the error. The fraction is signal size over noise size, where <var>\(\lVert\cdot\rVert\)</var> is a vector's length, and 20 times the base-10 logarithm writes that ratio in decibels. Read whole, SQNR is the signal-to-noise ratio of the layer output in decibels.</div><div class="eq-why-part eq-active" data-eqline="0" data-part="example">A layer whose error is tiny next to its output scores high, and each 6 dB is roughly one more bit of agreement between the float and int8 outputs.</div></div></div></div>
 <figure class="figure qd-plot" id="fig-auto-7"><!-- @include figures/07-fig-7.svg --><figcaption class="caption">SQNR falls as the error grows.</figcaption><div class="fig-drop" id="fig-auto-7-drop"><button aria-expanded="false" class="fig-drop-head" type="button">Notes</button><div class="fig-drop-body"><p>As the error varies, SQNR falls by about 6 dB for each doubling of the error, roughly one bit of agreement lost per doubling.</p></div></div></figure>
 <p class="code-lead">Building float and int8 copies with output loggers.</p>
-<pre aria-label="Code listing, building float and int8 copies for the Numeric Suite. Scroll sideways with the arrow keys, Home and End" class="cs" data-cs="1-8,9-10,11-12,13-15" role="region" tabindex="0"><code class="language-python">import copy, torch
+<pre aria-label="Code listing, building float and int8 copies for the Numeric Suite. Scroll sideways with the arrow keys, Home and End" class="cs" data-cs="1-7,8-9,10-11,12-14" role="region" tabindex="0"><code class="language-python">import copy, torch
 import torch.ao.quantization as tq
 import torch.ao.ns._numeric_suite_fx as ns
 from torch.ao.quantization import quantize_fx
 
 ref = copy.deepcopy(qat_model).eval()
-# float copy
-ref.apply(tq.disable_fake_quant)
+ref.apply(tq.disable_fake_quant)  # float copy
 q = copy.deepcopy(qat_model).eval()
 int8 = quantize_fx.convert_fx(q)
 Logger = ns.OutputLogger
@@ -174,16 +165,10 @@ for layer, r in logs.items():
 <h3 id="look-for-outliers"><span class="secnum">2.7</span> Outliers and dead activations</h3>
 <p>An outlier is one channel whose values are far larger than the rest, as in <a href="quantization.html#a-real-histogram-from-a-real-model">A real weight histogram</a>; with one scale for the whole tensor, it widens the grid step for every channel. A dead activation is an output stuck at zero whatever comes in, so it carries no signal.</p>
 <p class="code-lead">Measuring the widest channel range and counting dead channels.</p>
-<pre aria-label="Code listing, checking outlier and dead channels. Scroll sideways with the arrow keys, Home and End" class="cs" data-cs="1-6,7-11" role="region" tabindex="0"><code class="language-python"># conv1 weights: one range
-# per output channel
-w = model_fp32.conv1.weight.detach()
-# range per channel
-rng = w.abs().amax(dim=(1, 2, 3))
+<pre aria-label="Code listing, checking outlier and dead channels. Scroll sideways with the arrow keys, Home and End" class="cs" data-cs="1-3,4-5" role="region" tabindex="0"><code class="language-python">w = model_fp32.conv1.weight.detach()  # conv1 weights: one range # per output channel
+rng = w.abs().amax(dim=(1, 2, 3))  # range per channel
 print(rng.max() / rng.median())
-# True if a channel is 0 everywhere
-# (ReLU is never negative,
-# so max 0 means all 0)
-dead = outputs["relu1"].amax(dim=(0, 2, 3)) == 0
+dead = outputs["relu1"].amax(dim=(0, 2, 3)) == 0  # True if a channel is 0 everywhere # (ReLU is never negative, # so max 0 means all 0)
 print(dead.sum())</code></pre>
 <div class="code-drop"><button aria-expanded="false" class="code-drop-head" type="button">Code notes</button><div class="code-drop-body"><p>Both show up in two printed numbers, the widest channel range over the median one and the count of channels that are always zero, printed one after the other where <code>outputs</code> is the dictionary the <a href="#visualize-activation-ranges">forward hook</a> filled with stored layer outputs.</p><ol class="cs-notes">
 <li><span class="cs-n">1</span>This line divides the widest channel range by the median one; a large ratio means outlier channels.</li>

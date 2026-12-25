@@ -60,6 +60,8 @@ REQUIRED_DARK_NAV_PATTERNS = [
     (r'highlight\.min\.js', "CODE-HL-1 tutorial-nav.js must load vendored local highlight.min.js for syntax highlighting"),
     (r'IBM Plex Mono', "CODE-HL-1 tutorial-nav.js must load IBM Plex Mono for code listings"),
     (r"classList\.remove\('open'\)", "PREREQ-1 tutorial-nav.js must minimize .prereq/.tab-strip dropdowns by default"),
+    (r'ratio\(fg,\s*bg\)\s*>=\s*4\.5', "DARK-11 tutorial-nav.js must lift computed text contrast to >= 4.5:1 against composited background (covers stylesheet class colors, not only inline styles)"),
+    (r'\.term-auto\{font-weight:400;background:transparent\}', "TERM-COLOR-1 tutorial-nav.js must ship non-bold runtime category-colored technical terms (.term-auto)"),
 ]
 
 

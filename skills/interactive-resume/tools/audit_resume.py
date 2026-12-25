@@ -147,6 +147,10 @@ def audit_static_html(html: str, public_site: bool = False, extra_forbidden: lis
             errors.append(f"RES-10 smooth Q sinusoid found in audio waveform plate (run gen_waveform.py --upgrade-html): {wm[:100]}")
             break
 
+    # RES-11: Category-colored technical terms in resume prose (not bold, readable dark & light)
+    if "tsne3d-canvas" in html and "term-auto" not in html:
+        errors.append("RES-11 resume missing runtime category-colored technical terms (.term-auto)")
+
     return errors, warnings
 
 

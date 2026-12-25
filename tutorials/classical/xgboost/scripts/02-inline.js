@@ -19,7 +19,7 @@ var TL = (function () {
     return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
   }
   function clip(v) { return Math.max(0.03, Math.min(0.97, v)); }
-  /* Illustrative windows: feature 0 = how hard the phone shakes, feature 1 = how the
+  /* Example windows: feature 0 = how hard the phone shakes, feature 1 = how the
      phone is tilted. Class 1 = moving, class 0 = still (laying or upright). */
   function har(seed, n, flip) {
     var r = rng32(seed), X = [], y = [];

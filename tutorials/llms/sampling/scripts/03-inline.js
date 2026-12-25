@@ -1,5 +1,5 @@
 
-/* Shared bar drawing for the walkthrough and the decBars tool (illustrative logits, no digits shown). */
+/* Shared bar drawing for the walkthrough and the decBars tool (logits, no digits shown). */
 var SP = (function () {
   var NS = 'http://www.w3.org/2000/svg';
   var CTX = {

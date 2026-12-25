@@ -1,5 +1,5 @@
 
-/* Reply tree for Il fait froid. (illustrative chances), shared by the walkthrough and the tool. */
+/* Reply tree for Il fait froid. (chances), shared by the walkthrough and the tool. */
 var BS = (function () {
   var T = {'^': [['It', .5], ['The', .28], ['Today', .22]], 'It': [['is', .55], ['was', .45]], 'It is': [['cold.', .5], ['chilly.', .5]],
     'It was': [['cold.', .9], ['freezing.', .1]], 'The': [['weather', .85], ['air', .15]], 'The weather': [['is', .9]],

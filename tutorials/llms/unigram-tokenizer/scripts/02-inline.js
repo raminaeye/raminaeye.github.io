@@ -1,5 +1,5 @@
 
-  /* Shared toy lattices: piece weights are illustrative; probability = weight / 20, so at alpha 1 rival splits still take a visible share of draws for every word. */
+  /* Shared toy lattices: piece weights are set for the toy; probability = weight / 20, so at alpha 1 rival splits still take a visible share of draws for every word. */
   var UNI_VOC = {
     tokenizers: { token: 6, tok: 3, en: 4, ken: 3, to: 4, izer: 3, izers: 5, iz: 1.5, ers: 3, er: 4, s: 6, t: 1, o: 1, k: 1, e: 1.2, n: 1, i: 1, z: .6, r: 1 },
     unbroken: { un: 7, broken: 5, bro: 3, ken: 3, oken: 2, br: 2, ro: 1.5, en: 4, u: 1, n: 1, b: 1, r: 1, o: 1, k: 1, e: 1.2 },
@@ -74,7 +74,7 @@
         TEXT.push('Pieces ending at this position are ' + list(cands.map(function (a) { return code(a.p); })) + '. Each extends the best score before it by its own piece score: ' + list(totals) + '. The highest total wins, so only the ' + code(V.back[i].p) + ' arc is kept. The best way here is ' + b.map(code).join(' then ') + '.');
       }
     }
-    TEXT.push('Follow the kept arcs back from the end, with illustrative total score ' + V.best[n].toFixed(1) + ': ' + V.path.slice().reverse().map(function (a) { return code(a.p); }).join(', then ') + '. The best split is ' + V.path.map(function (a) { return code(a.p); }).join(' ') + '.');
+    TEXT.push('Follow the kept arcs back from the end, with total score ' + V.best[n].toFixed(1) + ': ' + V.path.slice().reverse().map(function (a) { return code(a.p); }).join(', then ') + '. The best split is ' + V.path.map(function (a) { return code(a.p); }).join(' ') + '.');
     TEXT = TEXT.map(function (t) { return t.replace(/(<var>[^<]*<\/var>)([,.])/g, '<span class="vp">$1$2</span>'); });
     var step = 0;
     function show(st) {

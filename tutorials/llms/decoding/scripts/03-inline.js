@@ -1,5 +1,5 @@
 
-/* decLoop: one generate loop, three choosers. Illustrative chances for a support-chat reply.
+/* decLoop: one generate loop, three choosers. Chances for a support-chat reply.
    Switching chooser or a new draw restarts at the first token and first step.
    Beam mode draws the partial replies it keeps; pink marks the kept reply
    followed here, gray marks another kept reply, blue marks log chance bars, and

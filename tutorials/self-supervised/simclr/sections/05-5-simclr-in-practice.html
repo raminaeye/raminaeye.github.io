@@ -1,52 +1,37 @@
 <h2 id="in-practice"><span class="secnum">5</span> SimCLR in practice</h2>
 <p class="code-lead">This snippet runs one SimCLR training step with SGD, stochastic gradient descent.</p>
 <p><strong>Imports, the encoder and the projection head.</strong></p>
-<pre class="cs" data-cs="1-5,7-10,11-14"><code class="language-python">def run(n, d, tau, lr):
+<pre class="cs" data-cs="1-4,6-6,7-7"><code class="language-python">def run(n, d, tau, lr):
     import torch
     import torch.nn as nn
-    from torch.nn import (
-        functional as F)
+    from torch.nn import (functional as F)
 
-    f = nn.Sequential(
-        nn.Flatten(),
-        nn.Linear(48, 32),
-        nn.ReLU())
-    g = nn.Sequential(
-        nn.Linear(32, 32),
-        nn.ReLU(),
-        nn.Linear(32, d))</code></pre>
+    f = nn.Sequential(nn.Flatten(), nn.Linear(48, 32), nn.ReLU())
+    g = nn.Sequential(nn.Linear(32, 32), nn.ReLU(), nn.Linear(32, d))</code></pre>
 <div class="code-drop"><button type="button" class="code-drop-head" aria-expanded="false">Code notes</button><div class="code-drop-body"><p>It imports PyTorch as <code>torch</code>, its neural network layers as <code>nn</code> and its functional helpers as <code>F</code>, the names the code then uses. Both views pass through the encoder <var>\(f\)</var> and then the head <var>\(g\)</var>, and the loss reads only <var>\(z\)</var>. <var>\(D\)</var> is the size of each embedding, the number of values <span style="white-space:nowrap">in one <var>\(z\)</var>.</span></p><ol class="cs-notes">
 <li><span class="cs-n">1</span>The whole step is one function of the batch size, the embedding size, the temperature and the step size. The imports sit inside it: torch, its layers as nn, and its functional helpers as F.</li>
 <li><span class="cs-n">2</span>Encoder <var>\(f\)</var> flattens each view, maps it to 32 numbers and applies ReLU, the rectifier that keeps positive values and zeroes negative ones.</li>
 <li><span class="cs-n">3</span>Head <var>\(g\)</var> maps those 32 numbers through a second 32 wide layer to the embedding size <code>d</code>, the size of <var>\(z\)</var> that the loss reads.</li>
 </ol></div></div>
 <p><strong>One optimizer, then both views through.</strong></p>
-<pre class="cs" data-cs="1-7,8-12"><code class="language-python">    params = list(
-        f.parameters())
-    params += list(
-        g.parameters())
-    opt = torch.optim.SGD(
-        params, lr=lr,
-        momentum=0.9)
+<pre class="cs" data-cs="1-3,4-7"><code class="language-python">    params = list(f.parameters())
+    params += list(g.parameters())
+    opt = torch.optim.SGD(params, lr=lr, momentum=0.9)
     x1 = torch.rand(n,3,4,4)
     x2 = torch.rand(n,3,4,4)
     both = torch.cat([x1, x2])
-    z = F.normalize(
-        g(f(both)), dim=1)</code></pre>
+    z = F.normalize(g(f(both)), dim=1)</code></pre>
 <div class="code-drop"><button type="button" class="code-drop-head" aria-expanded="false">Code notes</button><div class="code-drop-body"><ol class="cs-notes">
 <li><span class="cs-n">1</span>One optimizer for the encoder and the head together, gathering both parameter lists. SimCLR trains with LARS, layer-wise adaptive rate scaling, which sets a separate step size for each layer from the size of that layer’s weights (You et al., 2017); the snippet uses SGD, stochastic gradient descent, which PyTorch provides directly. Its momentum of 0.9 keeps most of the previous step direction: raise it toward 1 and the steps smooth out but turn more slowly, lower it and each step follows the current gradient more and shakes more.</li>
 <li><span class="cs-n">2</span>The two random tensors stand in for edited views, so they are not a real positive pair. Stacked together, both views pass through <var>\(f\)</var> then <var>\(g\)</var>, and normalize makes each row of <var>\(z\)</var> unit length, one row per view.</li>
 </ol></div></div>
 <p><strong>NT-Xent scores, the loss and one step.</strong></p>
-<pre class="cs" data-cs="1-5,6-9,10-13"><code class="language-python">    s = z @ z.T / tau
+<pre class="cs" data-cs="1-3,4-6,7-10"><code class="language-python">    s = z @ z.T / tau
     eye = torch.eye(2 * n)
-    s = s.masked_fill(
-        eye.bool(),
-        -torch.inf)
+    s = s.masked_fill(eye.bool(), -torch.inf)
     t = torch.arange(2 * n)
     t = t.roll(n)
-    loss = F.cross_entropy(
-        s, t)
+    loss = F.cross_entropy(s, t)
     opt.zero_grad()
     loss.backward()
     opt.step()

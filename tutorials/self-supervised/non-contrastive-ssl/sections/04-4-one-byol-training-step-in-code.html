@@ -1,39 +1,32 @@
 <h2 id="in-practice"><span class="secnum">4</span> One BYOL training step, in code</h2>
 <p class="code-lead">One BYOL training step in code, then the EMA target update.</p>
 <p><strong>Imports, the BYOL loss and the MLP.</strong></p>
-<pre class="cs" data-cs="1-5,7-10,12-16"><code class="language-python">import copy, math
+<pre class="cs" data-cs="1-5,7-9,11-12"><code class="language-python">import copy, math
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
 torch.manual_seed(0)
 
 def byol_loss(p, z):
-    cos = F.cosine_similarity(
-        p, z, dim=-1)
+    cos = F.cosine_similarity(p, z, dim=-1)
     return (2 - 2 * cos).mean()
 
 def mlp(d_in, d_out):
-    return nn.Sequential(
-        nn.Linear(d_in, 64),
-        nn.BatchNorm1d(64), nn.ReLU(),
-        nn.Linear(64, d_out))</code></pre>
+    return nn.Sequential(nn.Linear(d_in, 64), nn.BatchNorm1d(64), nn.ReLU(), nn.Linear(64, d_out))</code></pre>
 <div class="code-drop"><button aria-expanded="false" class="code-drop-head" type="button">Code notes</button><div class="code-drop-body"><p>These pieces run one BYOL step, then moves the target toward the online network by EMA, and prints the target blend it used. The projector and predictor are MLPs (multilayer perceptrons, small stacks of linear layers with a nonlinearity between them). The optimizer is SGD (stochastic gradient descent), which steps the online weights downhill on the loss.</p><ol class="cs-notes">
 <li><span class="cs-n">1</span>Imports and a fixed seed, so the toy run repeats the same way every time.</li>
 <li><span class="cs-n">2</span>The loss: 2 minus twice the cosine between prediction and target, averaged over the batch.</li>
 <li><span class="cs-n">3</span>The two-layer MLP, a multilayer perceptron, used for both the projector and the predictor, with batch normalization and a ReLU nonlinearity between its linear layers.</li>
 </ol></div></div>
 <p><strong>Online network, predictor, target and optimizer.</strong></p>
-<pre class="cs" data-cs="1-7,8-11"><code class="language-python">encoder = nn.Sequential(
-    nn.Flatten(), nn.Linear(192, 32))
-online = nn.Sequential(
-    encoder, mlp(32, 16))
+<pre class="cs" data-cs="1-5,6-8"><code class="language-python">encoder = nn.Sequential(nn.Flatten(), nn.Linear(192, 32))
+online = nn.Sequential(encoder, mlp(32, 16))
 predictor = mlp(16, 16)
 target = copy.deepcopy(online)
 target.requires_grad_(False)
 params = list(online.parameters())
 params += list(predictor.parameters())
-opt = torch.optim.SGD(
-    params, lr=0.03, momentum=0.9)</code></pre>
+opt = torch.optim.SGD(params, lr=0.03, momentum=0.9)</code></pre>
 <div class="code-drop"><button aria-expanded="false" class="code-drop-head" type="button">Code notes</button><div class="code-drop-body"><ol class="cs-notes">
 <li><span class="cs-n">1</span>The online network (encoder plus projector), the predictor on the online side only, and the target copy with gradients switched off.</li>
 <li><span class="cs-n">2</span>The SGD optimizer, stochastic gradient descent, over the online and predictor weights. The BYOL paper uses LARS (Layer-wise Adaptive Rate Scaling, an optimizer that scales each layer’s step to its weight size), which PyTorch does not ship, so SGD stands in here.</li>
@@ -58,16 +51,13 @@ opt.step()</code></pre>
 <li><span class="cs-n">5</span>One optimizer step on the online side only: clear the gradients, work them out from the loss, and step.</li>
 </ol></div></div>
 <p><strong>The EMA target update.</strong></p>
-<pre class="cs" data-cs="1-4,5-10,11"><code class="language-python">step, total, base = 0, 100, 0.996
+<pre class="cs" data-cs="1-3,4-7,8"><code class="language-python">step, total, base = 0, 100, 0.996
 angle = math.pi * step / total
-m = 1 - (1 - base) * (
-    math.cos(angle) + 1) / 2
+m = 1 - (1 - base) * (math.cos(angle) + 1) / 2
 with torch.no_grad():
-    pairs = zip(target.parameters(),
-                online.parameters())
+    pairs = zip(target.parameters(), online.parameters())
     for p_t, p_o in pairs:
-        p_t.mul_(m).add_(
-            p_o, alpha=1 - m)
+        p_t.mul_(m).add_(p_o, alpha=1 - m)
 print("target blend m:", round(m, 4))</code></pre>
 <div class="code-drop"><button aria-expanded="false" class="code-drop-head" type="button">Code notes</button><div class="code-drop-body"><ol class="cs-notes">
 <li><span class="cs-n">1</span>The cosine schedule for the target blend <var>\(m\)</var>, which lowers a value smoothly along a cosine curve, from the base blend toward one as the step count rises.</li>

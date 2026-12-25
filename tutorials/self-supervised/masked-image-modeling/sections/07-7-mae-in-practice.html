@@ -1,7 +1,7 @@
 <h2 id="in-practice"><span class="secnum">7</span> MAE in practice</h2>
 <p class="code-lead">One training step joins the masking, the encoder, the decoder, and the loss.</p>
 <p><strong>Encoder, decoder and mask token at toy size.</strong></p>
-<pre class="cs" data-cs="1-8,9-10,11-18"><code class="language-python">import torch
+<pre class="cs" data-cs="1-8,9-9,10-12"><code class="language-python">import torch
 import torch.nn as nn
 torch.manual_seed(0)
 N, T, P, D = 2, 8, 6, 16
@@ -9,16 +9,10 @@ embed = nn.Linear(P, D)
 to_pixels = nn.Linear(D, P)
 enc_pos = torch.randn(1, T, D)
 dec_pos = torch.randn(1, T, D)
-mask = nn.Parameter(
-  torch.zeros(1, 1, D))
-Block = (
-  nn.TransformerEncoderLayer)
-enc = nn.TransformerEncoder(
-  Block(D, 4,
-    batch_first=True), 2)
-dec = nn.TransformerEncoder(
-  Block(D, 4,
-    batch_first=True), 1)</code></pre>
+mask = nn.Parameter(torch.zeros(1, 1, D))
+Block = (nn.TransformerEncoderLayer)
+enc = nn.TransformerEncoder(Block(D, 4, batch_first=True), 2)
+dec = nn.TransformerEncoder(Block(D, 4, batch_first=True), 1)</code></pre>
 <div class="code-drop">
 <button type="button" class="code-drop-head" aria-expanded="false">Code notes</button>
 <div class="code-drop-body">
@@ -30,25 +24,15 @@ dec = nn.TransformerEncoder(
 </div>
 </div>
 <p><strong>AdamW groups, decay on matrices only.</strong></p>
-<pre class="cs" data-cs="1-7,8-12,13-19"><code class="language-python">parts = [embed, to_pixels,
-  enc, dec]
+<pre class="cs" data-cs="1-5,6-7,8-9"><code class="language-python">parts = [embed, to_pixels, enc, dec]
 params = []
 for part in parts:
-  params += list(
-    part.parameters())
+  params += list(part.parameters())
 params = params + [mask]
-decay = [p for p in params
-  if p.ndim &gt;= 2
-  and p is not mask]
-keep_w = [p for p in params
-  if p.ndim &lt; 2 or p is mask]
-groups = [
-  dict(params=decay,
-    weight_decay=0.05),
-  dict(params=keep_w,
-    weight_decay=0.0)]
-opt = torch.optim.AdamW(
-  groups, lr=0.001)</code></pre>
+decay = [p for p in params if p.ndim &gt;= 2 and p is not mask]
+keep_w = [p for p in params if p.ndim &lt; 2 or p is mask]
+groups = [dict(params=decay, weight_decay=0.05), dict(params=keep_w, weight_decay=0.0)]
+opt = torch.optim.AdamW(groups, lr=0.001)</code></pre>
 <div class="code-drop">
 <button type="button" class="code-drop-head" aria-expanded="false">Code notes</button>
 <div class="code-drop-body">
@@ -60,7 +44,7 @@ opt = torch.optim.AdamW(
 </div>
 </div>
 <p><strong>Hide most patches, encode the visible ones.</strong></p>
-<pre class="cs" data-cs="1-6,7-11"><code class="language-python">patches = torch.rand(N, T, P)
+<pre class="cs" data-cs="1-6,7-10"><code class="language-python">patches = torch.rand(N, T, P)
 order = torch.rand(N, T)
 order = order.argsort(1)
 keep = order[:, :2]
@@ -68,8 +52,7 @@ idx = keep.unsqueeze(-1)
 idx = idx.expand(-1, -1, D)
 tokens = embed(patches)
 tokens = tokens + enc_pos
-seen = torch.gather(
-  tokens, 1, idx)
+seen = torch.gather(tokens, 1, idx)
 latent = enc(seen)</code></pre>
 <div class="code-drop">
 <button type="button" class="code-drop-head" aria-expanded="false">Code notes</button>
@@ -81,11 +64,9 @@ latent = enc(seen)</code></pre>
 </div>
 </div>
 <p><strong>Mask tokens fill the gaps, decoder guesses pixels.</strong></p>
-<pre class="cs" data-cs="1-3,4-5"><code class="language-python">full = mask.expand(N, T, D)
-full = torch.scatter(
-  full, 1, idx, latent)
-guess = to_pixels(
-  dec(full + dec_pos))</code></pre>
+<pre class="cs" data-cs="1-2,3-3"><code class="language-python">full = mask.expand(N, T, D)
+full = torch.scatter(full, 1, idx, latent)
+guess = to_pixels(dec(full + dec_pos))</code></pre>
 <div class="code-drop">
 <button type="button" class="code-drop-head" aria-expanded="false">Code notes</button>
 <div class="code-drop-body">
@@ -96,13 +77,10 @@ guess = to_pixels(
 </div>
 </div>
 <p><strong>Loss on the hidden patches only.</strong></p>
-<pre class="cs" data-cs="1-3,4-9,10-13"><code class="language-python">hidden = torch.ones(N, T)
-hidden = hidden.scatter(
-  1, keep, 0.0)
-mean = patches.mean(
-  -1, keepdim=True)
-var = patches.var(
-  -1, keepdim=True)
+<pre class="cs" data-cs="1-2,3-6,7-10"><code class="language-python">hidden = torch.ones(N, T)
+hidden = hidden.scatter(1, keep, 0.0)
+mean = patches.mean(-1, keepdim=True)
+var = patches.var(-1, keepdim=True)
 std = (var + 1e-6).sqrt()
 target = (patches - mean) / std
 e = ((guess - target) ** 2)

@@ -18,25 +18,16 @@ tau = 0.005</code></pre>
 </ol>
 </div>
 </div>
-<pre class="cs" data-cs="1-19"><code class="language-python">class SquashedGaussianActor(nn.Module):
-    def __init__(self, state_dim,
-                 act_dim):
+<pre class="cs" data-cs="1-10"><code class="language-python">class SquashedGaussianActor(nn.Module):
+    def __init__(self, state_dim, act_dim):
         super().__init__()
-        self.net = nn.Sequential(
-            nn.Linear(state_dim,
-                      HIDDEN),
-            nn.ReLU(),
-            nn.Linear(HIDDEN, HIDDEN),
-            nn.ReLU())
-        self.mean = nn.Linear(
-            HIDDEN, act_dim)
-        self.log_std = nn.Linear(
-            HIDDEN, act_dim)
+        self.net = nn.Sequential(nn.Linear(state_dim, HIDDEN), nn.ReLU(), nn.Linear(HIDDEN, HIDDEN), nn.ReLU())
+        self.mean = nn.Linear(HIDDEN, act_dim)
+        self.log_std = nn.Linear(HIDDEN, act_dim)
 
     def forward(self, s):
         h = self.net(s)
-        return (self.mean(h),
-                self.log_std(h))</code></pre>
+        return (self.mean(h), self.log_std(h))</code></pre>
 <div class="code-drop">
 <button aria-expanded="false" class="code-drop-head" type="button">Code notes</button>
 <div class="code-drop-body">
@@ -45,16 +36,13 @@ tau = 0.005</code></pre>
 </ol>
 </div>
 </div>
-<pre class="cs" data-cs="1-5,6-11"><code class="language-python">def sample_action(actor, s):
+<pre class="cs" data-cs="1-5,6-8"><code class="language-python">def sample_action(actor, s):
     m, log_std = actor(s)
     std = log_std.exp()
     u = m + std * torch.randn_like(m)
     a = torch.tanh(u)
-    logp = Normal(m, std).log_prob(
-        u).sum(-1)
-    logp = logp - torch.log(
-        1 - a.pow(2)
-        + EPS_GUARD).sum(-1)
+    logp = Normal(m, std).log_prob(u).sum(-1)
+    logp = logp - torch.log(1 - a.pow(2) + EPS_GUARD).sum(-1)
     return a, logp</code></pre>
 <div class="code-drop">
 <button aria-expanded="false" class="code-drop-head" type="button">Code notes</button>
@@ -66,13 +54,10 @@ tau = 0.005</code></pre>
 </div>
 </div>
 <p>One helper blends the slow copies.</p>
-<pre class="cs" data-cs="1-7"><code class="language-python">def soft_update(slow, live, tau):
-    for p_slow, p_live in zip(
-            slow.parameters(),
-            live.parameters()):
+<pre class="cs" data-cs="1-4"><code class="language-python">def soft_update(slow, live, tau):
+    for p_slow, p_live in zip(slow.parameters(), live.parameters()):
         p_slow.data.mul_(1 - tau)
-        p_slow.data.add_(
-            tau * p_live.data)</code></pre>
+        p_slow.data.add_(tau * p_live.data)</code></pre>
 <div class="code-drop">
 <button aria-expanded="false" class="code-drop-head" type="button">Code notes</button>
 <div class="code-drop-body">
@@ -82,26 +67,17 @@ tau = 0.005</code></pre>
 </div>
 </div>
 <p>One update step runs in two parts.</p>
-<pre class="cs" data-cs="1-14,15-23"><code class="language-python">def sac_update(batch, actor,
-               q1, q2, q1_t, q2_t,
-               log_alpha,
-               target_entropy):
+<pre class="cs" data-cs="1-7,8-14"><code class="language-python">def sac_update(batch, actor, q1, q2, q1_t, q2_t, log_alpha, target_entropy):
     s, a, r, s2 = batch
     alpha = log_alpha.exp()  # the target
     with torch.no_grad():
-        a2, logp2 = sample_action(
-            actor, s2)
-        target_q = (torch.min(
-                q1_t(s2, a2),
-                q2_t(s2, a2))
-                    - alpha * logp2)
+        a2, logp2 = sample_action(actor, s2)
+        target_q = (torch.min(q1_t(s2, a2), q2_t(s2, a2)) - alpha * logp2)
         y = r + gamma * target_q
-    # both critics toward
-    # the shared target
-    critic_loss = F.mse_loss(
-        q1(s, a), y)
-    critic_loss = (critic_loss
-           + F.mse_loss(q2(s, a), y))
+  # both critics toward
+  # the shared target
+    critic_loss = F.mse_loss(q1(s, a), y)
+    critic_loss = (critic_loss + F.mse_loss(q2(s, a), y))
     critic_opt.zero_grad()
     critic_loss.backward()
     critic_opt.step()
@@ -116,25 +92,20 @@ tau = 0.005</code></pre>
 </div>
 </div>
 <p>Then the actor, the temperature, the copies.</p>
-<pre class="cs" data-cs="1-10,11-17,18-21"><code class="language-python">    # the actor loss and
-    # the temperature loss
-    a_new, logp = sample_action(
-        actor, s)
-    actor_loss = (alpha * logp
-            - torch.min(q1(s, a_new),
-            q2(s, a_new))).mean()
+<pre class="cs" data-cs="1-7,8-12,13-16"><code class="language-python">  # the actor loss and
+  # the temperature loss
+    a_new, logp = sample_action(actor, s)
+    actor_loss = (alpha * logp - torch.min(q1(s, a_new), q2(s, a_new))).mean()
     actor_opt.zero_grad()
     actor_loss.backward()
     actor_opt.step()
-    alpha_loss = -(log_alpha * (
-        logp + target_entropy).detach()
-        ).mean()
+    alpha_loss = -(log_alpha * (logp + target_entropy).detach()).mean()
     alpha_opt.zero_grad()
     alpha_loss.backward()
     alpha_opt.step()
     alpha = log_alpha.exp()
-    # the slow copies blend
-    # a small step
+  # the slow copies blend
+  # a small step
     soft_update(q1_t, q1, tau)
     soft_update(q2_t, q2, tau)</code></pre>
 <div class="code-drop">

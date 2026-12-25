@@ -1,16 +1,12 @@
 <h2 id="in-practice"><span class="secnum">8</span> Choose the pin count and the window size</h2>
 <p>The snippet below is a sink cache for one sequence, one layer, and one stored head at one stored width, with the window at least one, as a small rolling buffer: the first slots stay <var class="term">pinned</var> as sinks while the window slots roll past them. Writes arrive one token at a time in stream order, with i counting up by one from zero and no gap or repeat, since the slot arithmetic and the returned write count both assume that count. Prefill still runs over the whole prompt first, since prompt tokens attend across the middle this cache later evicts, and only the sinks and the last window tokens are kept from that prefill, since chunking prefill through the rolling cache would change what they can see.</p>
-<pre class="cs" data-cs="4-13,15-25,27-36"><code class="language-python">import torch
+<pre class="cs" data-cs="4-9,11-18,20-27"><code class="language-python">import torch
 
 class SinkCache:
-    def __init__(self, sink,
-                 window, d):
-        (self.sink,
-         self.window) = sink, window
-        self.k = torch.zeros(
-            sink + window, d)
-        self.v = torch.zeros(
-            sink + window, d)
+    def __init__(self, sink, window, d):
+        (self.sink, self.window) = sink, window
+        self.k = torch.zeros(sink + window, d)
+        self.v = torch.zeros(sink + window, d)
         # tokens written so far
         self.n = 0
 
@@ -20,23 +16,17 @@ class SinkCache:
         if i &lt; self.sink:
             slot = i
         else:
-            slot = self.sink + (
-                (i - self.sink)
-                % self.window)
-        (self.k[slot],
-         self.v[slot]) = k, v
+            slot = self.sink + ((i - self.sink) % self.window)
+        (self.k[slot], self.v[slot]) = k, v
         self.n = i + 1
 
     def read(self):
-        used = min(self.n,
-                   self.sink
-                   + self.window)
+        used = min(self.n, self.sink + self.window)
         # window slots form a ring, so
         # slot order is not token order
         # each position is its rank
         # among the kept tokens
-        return (self.k[:used],
-                self.v[:used], self.n)</code></pre>
+        return (self.k[:used], self.v[:used], self.n)</code></pre>
 <div class="code-drop"><button type="button" class="code-drop-head" aria-expanded="false">Code notes</button><div class="code-drop-body"><ol class="cs-notes">
 <li><span class="cs-n">1</span>One slot per sink plus one per window position, the two sets of the kept line. A real cache is allocated on the model device and in its precision, not left as CPU float32 beside a GPU or half precision model.</li>
 <li><span class="cs-n">2</span>The first tokens fill the sink slots for good; every later token rolls through the window slots, a <a href="sliding-window-attention.html#rolling-buffer">rolling buffer</a> shifted past the sinks.</li>

@@ -462,5 +462,11 @@ function tokClip(s, maxBytes) {
       var snaps = []; for (var si = 0; si <= 400; si++) snaps.push(si);
       DC.bindSliderKeyboard(range, snaps);
     }
+    // Walkthrough steps: 1 rest vocabulary, 2 largest, 3 Persian at smallest.
+    root.wtStep = function (stage) {
+      var steps = [[TC_PRESETS.tik, TC.P_REST], [TC_PRESETS.tik, TC.N], [TC_PRESETS.fa, 0]];
+      var s = steps[Math.max(0, Math.min(steps.length - 1, (stage || 1) - 1))];
+      init(); range.value = s[1]; setText(s[0]);
+    };
     if (window.DC && DC.bindKeys) DC.bindKeys(root);
   })();

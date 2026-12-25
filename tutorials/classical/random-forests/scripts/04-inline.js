@@ -119,7 +119,7 @@
   ];
   var EQ = [[], [], [], [], [0, 1], []];
   function syncEq(lines) {
-    var card = document.getElementById('rfEqWalk'); if (!card) return;
+    var card = document.getElementById('rfEqVote'); if (!card) return;
     var stepped = lines.length > 0;
     card.classList.toggle('eq-stepped', stepped);
     var ls = card.querySelectorAll('.eq-line'), ws = card.querySelectorAll('.eq-why');

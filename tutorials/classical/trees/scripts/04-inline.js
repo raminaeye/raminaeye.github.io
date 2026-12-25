@@ -87,7 +87,7 @@
      ];
      var EQ = [[], [0], [1], [0, 1], [2]];
      function syncEq(lines) {
-       var card = document.getElementById('treesEqGrow'); if (!card) return;
+       var card = document.getElementById('treesEqSplit'); if (!card) return;
        var stepped = lines.length > 0;
        card.classList.toggle('eq-stepped', stepped);
        var ls = card.querySelectorAll('.eq-line'), ws = card.querySelectorAll('.eq-why');

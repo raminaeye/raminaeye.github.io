@@ -31,7 +31,7 @@
      function cssColour(cls) { var sp = document.createElement('span'); sp.className = cls; sp.style.display = 'none'; document.body.appendChild(sp); var col = getComputedStyle(sp).color; document.body.removeChild(sp); return col; }
      var COL_H = cssColour('post-h'), COL_W = cssColour('post-w');
 
-     /* Seeded PRNG (mulberry32): the same two blobs on every load (illustrative posts). */
+     /* Seeded PRNG (mulberry32): the same two blobs on every load (example posts). */
      function mulberry32(a) {
        return function () {
          a |= 0; a = (a + 0x6D2B79F5) | 0;

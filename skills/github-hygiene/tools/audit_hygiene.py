@@ -19,9 +19,10 @@ from pathlib import Path
 
 FORBIDDEN_PATH_RE = re.compile(r"(?:\.enc\.json$|\.pyc$|__pycache__/|\.DS_Store$)", re.I)
 SECRET_PATTERNS = [
-    (re.compile(r"\bsk-[A-Za-z0-9]{24,}\b"), "OpenAI-style sk- secret token"),
-    (re.compile(r"\bghp_[A-Za-z0-9]{24,}\b"), "GitHub personal access token"),
+    (re.compile(r"\bsk-(?:proj-|ant-)?[A-Za-z0-9_-]{24,}\b"), "API sk- secret token"),
+    (re.compile(r"\b(?:ghp_[A-Za-z0-9]{24,}|github_pat_[A-Za-z0-9_]{24,})\b"), "GitHub personal access token"),
     (re.compile(r"\bAKIA[0-9A-Z]{16}\b"), "AWS access key ID"),
+    (re.compile(r"\bAIza[0-9A-Za-z_-]{35}\b"), "Google API key"),
     (re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----"), "Private key block"),
 ]
 
@@ -42,9 +43,9 @@ def audit_repo_hygiene(repo_root: Path) -> list[str]:
             if FORBIDDEN_PATH_RE.search(p):
                 errors.append(f"HYG-1 forbidden tracked file in git: {p}")
 
-        # HYG-3: Secret scan across tracked skills/ and feedback/ text files
+        # HYG-3: Secret scan across tracked skills/, feedback/, .github/, and repo-root files
         for p in tracked:
-            if not (p.startswith("skills/") or p.startswith("feedback/")):
+            if not (p.startswith(("skills/", "feedback/", ".github/")) or "/" not in p):
                 continue
             fp = repo_root / p
             if not fp.is_file() or fp.suffix.lower() in (".png", ".jpg", ".jpeg", ".webp", ".pdf", ".wav", ".mp3"):
@@ -56,13 +57,17 @@ def audit_repo_hygiene(repo_root: Path) -> list[str]:
     else:
         errors.append(f"HYG-0 git ls-files failed: {proc.stderr.strip()}")
 
-    # HYG-2: .gitignore guards
+    # HYG-2: .gitignore guards (active non-comment lines only)
     gi = repo_root / ".gitignore"
     if gi.is_file():
-        gi_txt = gi.read_text(encoding="utf-8", errors="ignore")
+        active_lines = [
+            ln.strip()
+            for ln in gi.read_text(encoding="utf-8", errors="ignore").splitlines()
+            if ln.strip() and not ln.strip().startswith("#")
+        ]
         for tok in ("*.enc.json", "__pycache__", "*.pyc"):
-            if tok not in gi_txt:
-                errors.append(f"HYG-2 .gitignore missing '{tok}'")
+            if not any(tok in ln for ln in active_lines):
+                errors.append(f"HYG-2 .gitignore missing active rule for '{tok}'")
     else:
         errors.append("HYG-2 missing .gitignore at repo root")
 

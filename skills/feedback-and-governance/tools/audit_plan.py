@@ -40,8 +40,9 @@ def validate_plan(plan: dict, min_risks: int = 3, min_review_rounds: int = 1) ->
 
     # PLAN-1: First-hand reading proof
     sources = plan.get("sources_read") or []
-    if not isinstance(sources, list) or len(sources) == 0:
-        errors.append("PLAN-1 sources_read is empty: read all relevant files/skills/feedback first-hand and list them")
+    valid_sources = [str(s).strip() for s in sources if isinstance(s, str) and str(s).strip()] if isinstance(sources, list) else []
+    if not valid_sources:
+        errors.append("PLAN-1 sources_read is empty: read all relevant files/skills/feedback first-hand and list non-empty paths")
 
     # PLAN-3: Concrete atomic steps with measurable audit_check
     steps = plan.get("steps") or []
@@ -83,21 +84,25 @@ def validate_plan(plan: dict, min_risks: int = 3, min_review_rounds: int = 1) ->
                 continue
             if not str(rq.get("requirement", "")).strip():
                 errors.append(f"PLAN-2 user_requirement #{idx} missing requirement text")
-            mapped = rq.get("mapped_step_ids") or []
-            if not mapped or not any(str(m) in step_ids for m in mapped):
+            mapped = rq.get("mapped_step_ids")
+            if not isinstance(mapped, list) or not mapped or not all(str(m) in step_ids for m in mapped):
                 errors.append(
-                    f"PLAN-2 unmapped user_requirement #{idx} ('{str(rq.get('requirement', ''))[:60]}'): "
-                    f"mapped_step_ids must reference >= 1 real step id"
+                    f"PLAN-2 unmapped or dangling user_requirement #{idx} ('{str(rq.get('requirement', ''))[:60]}'): "
+                    f"mapped_step_ids must be a non-empty list of valid step ids"
                 )
 
-    for idx, rj in enumerate(plan.get("explicit_rejects") or [], start=1):
-        if not isinstance(rj, dict):
-            errors.append(f"PLAN-2 explicit_reject #{idx} must be an object")
-            continue
-        if not str(rj.get("do_not_do", "")).strip():
-            errors.append(f"PLAN-2 explicit_reject #{idx} missing do_not_do text")
-        if not str(rj.get("enforced_by", "")).strip():
-            errors.append(f"PLAN-2 explicit_reject #{idx} missing enforced_by check or step")
+    raw_rejects = plan.get("explicit_rejects")
+    if raw_rejects is not None and not isinstance(raw_rejects, list):
+        errors.append("PLAN-2 explicit_rejects must be a list of objects")
+    else:
+        for idx, rj in enumerate(raw_rejects or [], start=1):
+            if not isinstance(rj, dict):
+                errors.append(f"PLAN-2 explicit_reject #{idx} must be an object")
+                continue
+            if not str(rj.get("do_not_do", "")).strip():
+                errors.append(f"PLAN-2 explicit_reject #{idx} missing do_not_do text")
+            if not str(rj.get("enforced_by", "")).strip():
+                errors.append(f"PLAN-2 explicit_reject #{idx} missing enforced_by check or step")
 
     # PLAN-4: Concrete pre-build failure-mode analysis
     risks = plan.get("risks_and_mitigations") or []
@@ -126,7 +131,8 @@ def validate_plan(plan: dict, min_risks: int = 3, min_review_rounds: int = 1) ->
                 continue
             flaw = str(rv.get("flaw_found", "")).strip()
             change = str(rv.get("plan_change_made", "")).strip()
-            if flaw and flaw.lower() not in ("none", "n/a", "looks good", "no issues") and change:
+            filler = ("none", "n/a", "looks good", "no issues", "no changes", "nothing")
+            if flaw and flaw.lower() not in filler and change and change.lower() not in filler:
                 real_changes += 1
         if real_changes == 0:
             errors.append(

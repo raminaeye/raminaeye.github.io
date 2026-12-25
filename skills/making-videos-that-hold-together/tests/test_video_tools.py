@@ -264,6 +264,72 @@ class TestVideoTools(unittest.TestCase):
         }
         self.assertEqual(ap_mod.validate_plan(real_plan), [])
 
+        # Edge cases caught in cold self-audit: blank sources_read, dangling mapped_step_ids, filler plan_change_made
+        edge_plan = {
+            **real_plan,
+            "sources_read": ["   "],
+            "user_requirements": [{"requirement": "Valid req", "mapped_step_ids": ["s1", "nonexistent"]}],
+            "adversarial_reviews": [{"flaw_found": "Found issue", "plan_change_made": "none"}],
+        }
+        e_errs = ap_mod.validate_plan(edge_plan)
+        self.assertTrue(any("PLAN-1" in e for e in e_errs), e_errs)
+        self.assertTrue(any("PLAN-2" in e for e in e_errs), e_errs)
+        self.assertTrue(any("PLAN-5" in e for e in e_errs), e_errs)
+
+    def test_self_audit_edge_cases_hygiene_clipping_and_substrings(self):
+        sb = _load_tool("audit_storyboard")
+        aud = _load_tool("audit_audio_stitch")
+        # SB-8 substring camera bypass + SB-10 substring neutral bypass + "calm" allowed
+        sub_bad = [
+            {
+                "scene": 1, "description": "Look at camera", "image": "s1.png",
+                "expected_count": 1, "visible_count": 1, "duplicates": 0, "missing": 0,
+                "costume_match": True, "prop_match": True,
+                "eyeline_target": "directly at the camera",
+                "facial_emotion": "deadpan expressionless stare",
+                "scale_ok": False, "anatomy_ok": False, "damage_persists": False, "reference_mode": "invalid",
+            }
+        ]
+        errs = sb.validate_storyboard(sub_bad, max_cast=2)
+        self.assertTrue(any("SB-7" in e and "scale_ok" in e for e in errs), errs)
+        self.assertTrue(any("SB-8" in e for e in errs), errs)
+        self.assertTrue(any("SB-10" in e for e in errs), errs)
+
+        # Positive overrides: facing_camera_allowed=True + calm serene emotion allowed
+        ok_override = [
+            {
+                "scene": 1, "description": "Requested direct address", "image": "s1.png",
+                "expected_count": 1, "visible_count": 1, "duplicates": 0, "missing": 0,
+                "costume_match": True, "prop_match": True,
+                "facing_screen": True, "facing_camera_allowed": True, "eyeline_target": "camera",
+                "facial_emotion": "calm warm smile", "emotion_readable_on_face": True,
+            }
+        ]
+        self.assertEqual(sb.validate_storyboard(ok_override, max_cast=2), [])
+
+        # AUD-8 scenes[].music_track_id disallowed + AUD-9 hard clipping WAV detection
+        with tempfile.TemporaryDirectory() as tmp:
+            clip_wav = Path(tmp) / "clipped.wav"
+            _write_tone_wav(clip_wav, 8000, [(0.1, 1.0)])
+            c_errs = aud.validate_audio_plan(
+                {
+                    "storyboard_approved": True,
+                    "audition_completed": True,
+                    "disallowed_track_ids": ["old-song"],
+                    "scenes": [{"scene": 1, "music_track_id": "old-song"}],
+                },
+                mix_wav=clip_wav,
+            )
+            self.assertTrue(any("AUD-8" in e and "old-song" in e for e in c_errs), c_errs)
+            self.assertTrue(any("AUD-9" in e and "clipping" in e for e in c_errs), c_errs)
+
+        # audit_hygiene passes on real repo
+        hyg_path = SKILL_ROOT.parent / "github-hygiene" / "tools" / "audit_hygiene.py"
+        spec = importlib.util.spec_from_file_location("audit_hygiene", hyg_path)
+        hyg = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(hyg)
+        self.assertEqual(hyg.audit_repo_hygiene(SKILL_ROOT.parents[1]), [])
+
 
 if __name__ == "__main__":
     unittest.main()

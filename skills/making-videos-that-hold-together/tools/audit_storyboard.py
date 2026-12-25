@@ -10,6 +10,10 @@ Enforces:
   SB-5: Carried scenes must be explicitly re-checked (carried_rechecked: true).
   SB-6: Optional strict continuity & audio-plan fields (has_interaction, style_purity, stationary_props_locked,
         on_screen_text_mode in {none, name_only}, and per-scene music_track_id banning 1 song across multi-scene boards).
+  SB-7: Optional clip continuity checks (scale_ok, anatomy_ok, damage_persists, reference_mode).
+  SB-8: Anti-facing-screen / eyeline check (no staring at camera/screen/viewer/lens unless facing_camera_allowed=true).
+  SB-9: Anti-mid-clip identity drift (start/mid/end_identity_ok) + physical/story plausibility & instruction adherence.
+  SB-10: Expressive facial emotion (bans neutral/blank/deadpan/flat/expressionless faces; requires emotion_readable_on_face).
 
 Usage:
   python3 skills/making-videos-that-hold-together/tools/audit_storyboard.py storyboard.json [--max-cast 2] [--check-files]
@@ -18,12 +22,13 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
 
 VALID_TEXT_MODES = {"none", "name_only"}
-BANNED_NEUTRAL_EMOTIONS = {"", "none", "neutral", "normal", "default", "blank", "flat", "calm", "n/a"}
-BANNED_CAMERA_EYELINES = {"camera", "screen", "viewer", "lens", "front", "fourth_wall"}
+BANNED_NEUTRAL_RE = re.compile(r"\b(?:none|neutral|normal|default|blank|flat|deadpan|expressionless|n/a)\b", re.I)
+BANNED_CAMERA_EYELINE_RE = re.compile(r"\b(?:camera|screen|viewer|lens|fourth[_\s-]?wall)\b", re.I)
 
 
 def validate_storyboard(
@@ -45,7 +50,7 @@ def validate_storyboard(
             errors.append(f"SB-1 scene #{idx} must be a JSON object")
             continue
         num = sc.get("scene")
-        if not isinstance(num, int) or num <= 0:
+        if isinstance(num, bool) or not isinstance(num, int) or num <= 0:
             errors.append(f"SB-1 scene #{idx} missing positive integer 'scene' number")
         elif num in seen_nums:
             errors.append(f"SB-1 duplicate scene number {num}")
@@ -64,7 +69,7 @@ def validate_storyboard(
 
         exp = sc.get("expected_count")
         vis = sc.get("visible_count")
-        if not isinstance(exp, int) or not isinstance(vis, int) or exp < 0 or vis < 0:
+        if isinstance(exp, bool) or isinstance(vis, bool) or not isinstance(exp, int) or not isinstance(vis, int) or exp < 0 or vis < 0:
             errors.append(f"SB-3 {tag}: missing non-negative integer expected_count / visible_count cast census")
         else:
             if exp != vis:
@@ -97,8 +102,8 @@ def validate_storyboard(
         if sc.get("facing_screen") is True and sc.get("facing_camera_allowed") is not True:
             errors.append(f"SB-8 {tag}: character facing_screen=true without explicit facing_camera_allowed=true (look at scene partner/object, not screen)")
         if "eyeline_target" in sc:
-            eye = str(sc.get("eyeline_target") or "").strip().lower()
-            if not eye or (eye in BANNED_CAMERA_EYELINES and sc.get("facing_camera_allowed") is not True):
+            eye = str(sc.get("eyeline_target") or "").strip()
+            if not eye or (BANNED_CAMERA_EYELINE_RE.search(eye) and sc.get("facing_camera_allowed") is not True):
                 errors.append(f"SB-8 {tag}: invalid eyeline_target '{eye}' (must look at a concrete in-scene target, not screen/camera)")
 
         # SB-9: Anti-mid-clip identity drift & anti-nonsense physical/story plausibility
@@ -111,8 +116,8 @@ def validate_storyboard(
 
         # SB-10: Expressive facial emotion (ban deadpan/neutral faces on character scenes)
         if "facial_emotion" in sc:
-            emo = str(sc.get("facial_emotion") or "").strip().lower()
-            if emo in BANNED_NEUTRAL_EMOTIONS:
+            emo = str(sc.get("facial_emotion") or "").strip()
+            if not emo or BANNED_NEUTRAL_RE.search(emo):
                 errors.append(f"SB-10 {tag}: facial_emotion '{emo}' is blank/neutral — specify clear expressive acting (e.g. 'wide-eyed panic', 'smug grin', 'furious scowl')")
         if "emotion_readable_on_face" in sc and sc["emotion_readable_on_face"] is not True:
             errors.append(f"SB-10 {tag}: emotion_readable_on_face != true (regenerate until facial emotion reads clearly)")

@@ -1,3 +1,4 @@
 # Feedback Report for Gemini
 
 *(Cleared 2026-12-24 late evening after absorbing all 12 Dec 24 evening items — computed contrast `DARK-11`, runtime category-colored terms `TERM-COLOR-1` & `RES-11`, rendered `390px` `codeScrollMax == 0` `CODE-FIT-1`, and lifting the Gemini push hold with prioritized directions in `feedback/FOR-MUSE.md`. Append new structured session feedback below.)*
+- Dueling DQN code notes landed collect only, rebased over Gemini f258a151e after hold lifted, rendered 390 dark and light overflow 0 code scroll 0, ear phone marker movement UNTESTED.

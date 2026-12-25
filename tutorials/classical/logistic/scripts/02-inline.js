@@ -1,6 +1,6 @@
 
-    /* Shared post data and weights (deterministic): ten illustrative posts and an
-       illustrative fit (build-sw2/tools/numbers_posts.py), read by both tools. */
+    /* Shared post data and weights (deterministic): ten example posts and an
+       example fit (build-sw2/tools/numbers_posts.py), read by both tools. */
     window.lrShared = (function () {
       function sigmoid(z) {
         if (z >= 0) { var e = Math.exp(-z); return 1 / (1 + e); }
@@ -28,7 +28,7 @@
       var xpad = 0.5, ypad = 0.5;
       x0 -= xpad; x1 += xpad; y0 -= ypad; y1 += ypad;
       var M = PX.length;
-      /* Illustrative fit for hockey (class 1); class 0 is its mirror. */
+      /* Example fit for hockey (class 1); class 0 is its mirror. */
       var WB = [[2.514, -2.842, 0.613], [-2.514, 2.842, -0.613]];
       function logit(t) { return Math.log(t / (1 - t)); }
       /* boundary line segment for explicit weights, clipped to the plot */

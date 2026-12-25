@@ -142,13 +142,13 @@
        dots.forEach(function (d, i) { d.classList.toggle('active', i === k); if (i === k) d.setAttribute('aria-current', 'step'); else d.removeAttribute('aria-current'); });
        prevBtn.disabled = (k === 0);
        nextBtn.disabled = (k === 4);
-       syncEq('fwStepEq', EQMAP[k].lines, EQMAP[k].terms);
+       syncEq('mlpLayersEq', EQMAP[k].lines, EQMAP[k].terms);
      }
      function go(k) { render(Math.min(4, Math.max(0, k))); }
      prevBtn.addEventListener('click', function () { go(cur - 1); });
      nextBtn.addEventListener('click', function () { go(cur + 1); });
      /* step 1 syncs before KaTeX builds the .eqt spans; re-sync once math is typeset */
-     document.addEventListener('sitemath:ready', function () { syncEq('fwStepEq', EQMAP[cur].lines, EQMAP[cur].terms); });
+     document.addEventListener('sitemath:ready', function () { syncEq('mlpLayersEq', EQMAP[cur].lines, EQMAP[cur].terms); });
      dots.forEach(function (d) {
        d.addEventListener('click', function () { go(parseInt(d.getAttribute('data-s'), 10)); });
      });

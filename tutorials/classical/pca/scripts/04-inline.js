@@ -241,13 +241,23 @@
            }
          }
      var PS_EQ = [
-       {lines:[0], terms:['mu','X']},
-       {lines:[1], terms:['Xb','X','mu']},
-       {lines:[2], terms:['C','Xb']},
-       {lines:[3], terms:['C','v','lam']},
-       {lines:[4], terms:['z','Xb','v']},
-       {lines:[5], terms:['xhat','mu','z','v']}
+       {card:'pcaEqCenter', lines:[0], terms:['pcaEqCenter-mean-face-mu-1','pcaEqCenter-mean-face-X-1']},
+       {card:'pcaEqCenter', lines:[1], terms:['pcaEqCenter-center-every-face-Xb-1','pcaEqCenter-center-every-face-X-2','pcaEqCenter-center-every-face-mu-2']},
+       {card:'pcaEqCov', lines:[0], terms:['pcaEqCov-pixels-vary-together-C-1','pcaEqCov-pixels-vary-together-Xb-1','pcaEqCov-pixels-vary-together-Xb-2']},
+       {card:'pcaEqEigen', lines:[1], terms:['pcaEqEigen-directions-only-stretch-C-2','pcaEqEigen-directions-only-stretch-v-1','pcaEqEigen-directions-only-stretch-lam-1','pcaEqEigen-directions-only-stretch-v-2']},
+       {card:'pcaEqEncode', lines:[0], terms:['pcaEqEncode-short-code-z-1','pcaEqEncode-short-code-Xb-1','pcaEqEncode-short-code-v-1']},
+       {card:'pcaEqDecode', lines:[0], terms:['pcaEqDecode-rebuild-from-code-xhat-1','pcaEqDecode-rebuild-from-code-mu-1','pcaEqDecode-rebuild-from-code-z-1','pcaEqDecode-rebuild-from-code-v-1']}
      ];
+     var PS_CARDS = ['pcaEqCenter','pcaEqCov','pcaEqEigen','pcaEqEncode','pcaEqDecode'];
+     function syncPsEq() {
+       var m = PS_EQ[stage - 1];
+       /* line -1 matches no eq-line, so inactive cards keep every line
+          visible with none highlighted, instead of the empty list
+          behaviour in syncEq which marks every line active */
+       for (var i = 0; i < PS_CARDS.length; i++)
+         if (PS_CARDS[i] !== m.card) syncEq(PS_CARDS[i], [-1], []);
+       syncEq(m.card, m.lines, m.terms);
+     }
      var PS_NAMES = ['mean', 'center', 'covary', 'eigenfaces', 'code', 'rebuild'];
      var psThumbs = null;
      function buildPsThumbs() {
@@ -332,8 +342,7 @@
          d.setAttribute('aria-pressed', on ? 'true' : 'false');
          if (on) d.setAttribute('aria-current', 'step'); else d.removeAttribute('aria-current');
        });
-       var m = PS_EQ[stage - 1];
-       syncEq('pcaStepEq', m.lines, m.terms);
+       syncPsEq();
      }
      function stop(announce) {
        var was = !!timer;
@@ -376,6 +385,7 @@
      };
      if (window.MutationObserver) new MutationObserver(function () { render(); })
     .observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+     document.addEventListener('sitemath:ready', syncPsEq);
   render();
    })();
    

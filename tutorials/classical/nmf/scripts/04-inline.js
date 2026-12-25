@@ -151,7 +151,7 @@ function rkReadout(round, err) { return 'squared error ' + rkErrText(err); }   /
   function ex(p) { return p < P ? EX0 + p * STEP : XLAST; }
   function ey(e) { return EY1 - (EY1 - EY0) * Math.min(e, RK.ERR_TOP) / RK.ERR_TOP; }
   var root = plate(svg, 'f5-plate', 380, 741);
-  root.appendChild(el('text', { x: 94, y: 18, 'text-anchor': 'middle', style: B17 }, 'V, illustrative'));
+  root.appendChild(el('text', { x: 94, y: 18, 'text-anchor': 'middle', style: B17 }, 'V'));
   root.appendChild(el('text', { x: 286, y: 18, 'text-anchor': 'middle', style: B17 }, 'W H, rebuild'));
   root.appendChild(el('rect', { x: 4, y: Y0, width: 180, height: M * CH, 'class': 'mtd-pic' }));
   root.appendChild(el('rect', { x: 196, y: Y0, width: 180, height: M * CH, 'class': 'mtd-pic' }));

@@ -63,7 +63,7 @@ var RS = (function () {
     show(1);
     return { show: show, step: function () { return s; } };
   }
-  /* A tiny seeded random source so every reader sees the same illustrative data. */
+  /* A tiny seeded random source so every reader sees the same seeded data. */
   function rng(seed) { var t = seed >>> 0; return function () { t += 0x6D2B79F5; var r = Math.imul(t ^ t >>> 15, 1 | t); r ^= r + Math.imul(r ^ r >>> 7, 61 | r); return ((r ^ r >>> 14) >>> 0) / 4294967296; }; }
   function gauss(R) { var u = R() || 1e-9, v = R(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(6.2831853 * v); }
   /* Self-healing animation loop: kick() restarts a dead chain. */
@@ -111,13 +111,13 @@ function mxBeta(a, R) { var x = mxGamma(a, R), y = mxGamma(a, R); return x / (x 
   }
   function draw(s) {
     var g = RS.cv(c, 600, 330), share = RS.css('--sym-reward');
-    RS.txt(g, 'batch', 14, 46, { s: 15, b: 1, c: s === 1 ? '#2471a3' : '#2c3e50', maxw: 90 });
-    RS.txt(g, 'partner', 14, 136, { s: 15, b: 1, c: s === 3 ? '#2471a3' : '#2c3e50', maxw: 90 });
+    RS.txt(g, 'batch', 14, 46, { s: 15, c: s === 1 ? '#2471a3' : '#2c3e50', maxw: 90 });
+    RS.txt(g, 'partner', 14, 136, { s: 15, c: s === 3 ? '#2471a3' : '#2c3e50', maxw: 90 });
     for (var k = 0; k < 4; k++) {
       var x = 110 + k * 82, wi = words[k], wj = words[perm[k]];
       spec(g, x, 20, 70, 48, wi); bar(g, x, 74, 70, wi === 'yes' ? 1 : 0, false);
-      RS.txt(g, wi, x + 35, 100, { a: 'center', s: 14, b: 1 });
-      if (s >= 3) { spec(g, x, 112, 70, 48, wj); bar(g, x, 166, 70, wj === 'yes' ? 1 : 0, false); RS.txt(g, wj, x + 35, 192, { a: 'center', s: 14, b: 1 }); }
+      RS.txt(g, wi, x + 35, 100, { a: 'center', s: 14 });
+      if (s >= 3) { spec(g, x, 112, 70, 48, wj); bar(g, x, 166, 70, wj === 'yes' ? 1 : 0, false); RS.txt(g, wj, x + 35, 192, { a: 'center', s: 14 }); }
       else { RS.box(g, x, 112, 70, 48, { f: '#f4f6f7', s: '#e1e4e8', r: 3 }); }
       if (s >= 4) {
         spec(g, x, 220, 70, 48, wi, 1); spec(g, x, 220, 70, 48, wj, 1 - lam);
@@ -125,14 +125,14 @@ function mxBeta(a, R) { var x = mxGamma(a, R), y = mxGamma(a, R); return x / (x 
         if (s >= 5) { var ys = (wi === 'yes' ? lam : 0) + (wj === 'yes' ? 1 - lam : 0); bar(g, x, 274, 70, ys, s === 5); }
       }
     }
-    RS.txt(g, 'blend', 14, 244, { s: 15, b: 1, c: s >= 4 ? '#2471a3' : '#7f8c8d', maxw: 90 });
+    RS.txt(g, 'blend', 14, 244, { s: 15, c: s >= 4 ? '#2471a3' : '#5d6d7e', maxw: 90 });
     /* Beta shape and the draw */
     var bx = 470, by = 20, bw = 116, bh = 70;
     RS.box(g, bx, by, bw, bh + 22, { f: '#fff', s: s === 2 ? '#2471a3' : '#e1e4e8', lw: s === 2 ? 2.5 : 1 });
     g.beginPath(); for (var i = 1; i < 60; i++) { var u = i / 60, d = Math.pow(u * (1 - u), -.6) * .25; var yy = by + bh - Math.min(bh - 6, d * 22); if (i > 1) g.lineTo(bx + 4 + u * (bw - 8), yy); else g.moveTo(bx + 4 + u * (bw - 8), yy); }
     g.lineWidth = 2; g.strokeStyle = '#7f8c8d'; g.stroke();
     RS.txt(g, 'Beta shape', bx + bw / 2, by + bh + 12, { a: 'center', s: 13, c: '#5d6d7e' });
-    if (s >= 2) { var px = bx + 4 + lam * (bw - 8); g.strokeStyle = share; g.lineWidth = 3; g.beginPath(); g.moveTo(px, by + 6); g.lineTo(px, by + bh); g.stroke(); RS.txt(g, 'share', px, by + 12, { a: 'center', s: 13, b: 1, c: share, halo: 1 }); }
+    if (s >= 2) { var px = bx + 4 + lam * (bw - 8); g.strokeStyle = share; g.lineWidth = 3; g.beginPath(); g.moveTo(px, by + 6); g.lineTo(px, by + bh); g.stroke(); RS.txt(g, 'share', px, by + 12, { a: 'center', s: 13, c: share, halo: 1 }); }
     /* model and loss */
     var on6 = s === 6;
     RS.box(g, 452, 220, 140, 40, { f: on6 ? '#d6eaf8' : '#fbfcfd', s: on6 ? '#2471a3' : '#bdc3c7', lw: on6 ? 2.5 : 1.4 });
@@ -140,7 +140,7 @@ function mxBeta(a, R) { var x = mxGamma(a, R), y = mxGamma(a, R); return x / (x 
     RS.box(g, 452, 274, 140, 40, { f: on6 ? '#fdedec' : '#fbfcfd', s: on6 ? '#c0392b' : '#bdc3c7', lw: on6 ? 2.5 : 1.4 });
     RS.txt(g, 'two-term loss', 522, 294, { a: 'center', s: 14, b: on6 ? 1 : 0, maxw: 130 });
     if (on6) RS.arrow(g, 449, 244, 430, 244, '#c0392b', 2.4);
-    RS.txt(g, 'yes', 14, 300, { s: 13, b: 1, c: '#1f618d' }); RS.txt(g, 'no', 70, 300, { s: 13, b: 1, c: '#ca6f1e' });
+    RS.txt(g, 'yes', 14, 300, { s: 13, c: '#1f618d' }); RS.txt(g, 'no', 70, 300, { s: 13, c: '#935116' });
   }
   RS.walk({ id: 'mixStep', card: 'mixStepEq', text: TXT, draw: draw, eq: { 2: [0], 4: [1], 5: [2], 6: [3] } });
 })();
@@ -181,7 +181,7 @@ function mxBeta(a, R) { var x = mxGamma(a, R), y = mxGamma(a, R); return x / (x 
   function draw() {
     var g = RS.cv(c, 600, 400), wc = '#117a65', sc = RS.css('--sym-reward'), a = alpha();
     /* top strip: the current blend and its target, and the Beta shape */
-    RS.txt(g, 'this draw', 20, 16, { s: 15, b: 1 });
+    RS.txt(g, 'this draw', 20, 16, { s: 15 });
     var share = last.lam, R = RS.rng(3);
     for (var i = 0; i < 18; i++) for (var j = 0; j < 8; j++) {
       var yv = (j < 4 && i > 3 && i < 15) ? .6 : 0, nv = (j > 3 && i > 2 && i < 12) ? .6 : 0, base = .15 + .15 * R();
@@ -190,10 +190,10 @@ function mxBeta(a, R) { var x = mxGamma(a, R), y = mxGamma(a, R); return x / (x 
       g.fillRect(20 + i * 10, 28 + (7 - j) * 8, 10.4, 8.4);
     }
     g.strokeStyle = '#bdc3c7'; g.strokeRect(20, 28, 180, 64);
-    RS.txt(g, 'target', 214, 44, { s: 14, b: 1 });
+    RS.txt(g, 'target', 214, 44, { s: 14 });
     RS.box(g, 214, 58, 150, 14, { f: '#eef1f4', s: false, r: 3 });
     var py = 1 - Math.max(0, Math.min(1, last.y)); g.fillStyle = '#1f618d'; g.fillRect(214, 58, 150 * py, 14); g.fillStyle = '#ca6f1e'; g.fillRect(214 + 150 * py, 58, 150 * (1 - py), 14);
-    RS.txt(g, 'yes', 214, 86, { s: 13, b: 1, c: '#1f618d' }); RS.txt(g, 'no', 364, 86, { s: 13, b: 1, c: '#ca6f1e', a: 'right' });
+    RS.txt(g, 'yes', 214, 86, { s: 13, c: '#1f618d' }); RS.txt(g, 'no', 364, 86, { s: 13, c: '#935116', a: 'right' });
     var bx = 400, by = 22, bw = 180, bh = 62;
     RS.box(g, bx, by, bw, bh + 10, { f: '#fff', s: '#e1e4e8' });
     if (a > .005) {
@@ -215,13 +215,13 @@ function mxBeta(a, R) { var x = mxGamma(a, R), y = mxGamma(a, R); return x / (x 
       g.stroke(); g.restore();
     }
     curve(ghost, '#2c3e50', true, 2.2); curve(model, wc, false, 3.5);
-    RS.txt(g, '"yes" recording', X0, Y0 + 18, { s: 14, b: 1, c: '#1f618d' });
-    RS.txt(g, '"no" recording', X1, Y0 + 18, { s: 14, b: 1, c: '#ca6f1e', a: 'right' });
+    RS.txt(g, '"yes" recording', X0, Y0 + 18, { s: 14, c: '#1f618d' });
+    RS.txt(g, '"no" recording', X1, Y0 + 18, { s: 14, c: '#935116', a: 'right' });
     RS.txt(g, 'sure', X0 - 8, Y1, { a: 'right', s: 13, c: '#5d6d7e' });
     RS.txt(g, 'yes', X0 - 8, Y1 + 16, { a: 'right', s: 13, c: '#5d6d7e' });
     RS.txt(g, 'sure', X0 - 8, Y0 - 16, { a: 'right', s: 13, c: '#5d6d7e' });
     RS.txt(g, 'no', X0 - 8, Y0, { a: 'right', s: 13, c: '#5d6d7e' });
-    RS.txt(g, '"yes" confidence', X0 + 6, Y1 - 12, { s: 14, b: 1 });
+    RS.txt(g, '"yes" confidence', X0 + 6, Y1 - 12, { s: 14 });
     RS.gauge(gauge, gradual(model));
   }
   var loop = RS.loop(function () { train(model, alpha(), 40, rr); since += 40; draw(); if (!playing && since > 6000) { btn.textContent = 'Play'; return false; } });

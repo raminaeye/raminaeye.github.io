@@ -3,7 +3,7 @@
   var svg = document.getElementById('raceSvg'), sl = document.getElementById('raceLr'), seg = document.getElementById('raceSeg');
   var lv = document.getElementById('raceLrVal'), rd = document.getElementById('raceRead');
   if (!svg) return; var K = window.OPK, noise = 0, N = 200, k = N, timer = null, paths = {}, gone = [], bx, by;
-  var NAMES = { gd: 'SGD', mom: 'Momentum', rms: 'RMSProp', adam: 'Adam' }, COL = { gd: '#2c3e50', mom: '#7d3c98', rms: '#0b7a6c', adam: '#ca6f1e' };
+  var NAMES = { gd: 'SGD', mom: 'Momentum', rms: 'RMSProp', adam: 'Adam' }, COL = { gd: 'var(--fig-blue)', mom: 'var(--fig-violet)', rms: 'var(--fig-teal)', adam: 'var(--fig-amber)' };
   function mul(seed) { var a = seed >>> 0; return function () { a = (a + 0x6D2B79F5) >>> 0; var t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
   var NZ = (function () { var r = mul(7), out = []; for (var i = 0; i < N; i++) { var u1 = Math.max(r(), 1e-12), u2 = r(), rr = Math.sqrt(-2 * Math.log(u1)); out.push([rr * Math.cos(2 * Math.PI * u2), rr * Math.sin(2 * Math.PI * u2)]); } return out; })();
   function L(p) { return 5 * p[0] * p[0] + 0.2 * p[1] * p[1]; }
@@ -39,9 +39,9 @@
   function draw() {
     K.seg(seg, noise);
     var h = '<defs><clipPath id="raceClip"><rect x="' + X0 + '" y="' + Y0 + '" width="' + (X1 - X0) + '" height="' + (Y1 - Y0) + '"/></clipPath></defs>';
-    h += K.rc(X0, Y0, X1 - X0, Y1 - Y0, '#fbfcfd', '#e1e4e8');
+    h += K.rc(X0, Y0, X1 - X0, Y1 - Y0, 'var(--fig-bg)', 'var(--fig-border)');
     [2, 8, 20, 45, 80].forEach(function (q) { h += K.ell(X, Y, q, 'raceClip'); });
-    h += K.ci(X(0), Y(0), 4, '#2c3e50');
+    h += K.ci(X(0), Y(0), 4, 'var(--fig-ink)');
     var res = {};
     ['gd', 'mom', 'rms', 'adam'].forEach(function (q) {
       if (gone.indexOf(q) >= 0) { res[q] = Infinity; return; }
@@ -69,10 +69,10 @@
       var ex = Math.min(Math.max(t[1][0], 100), 240), ey = Math.min(Math.max(t[1][1] + (t[1][1] < 60 ? 26 : -12), 34), 222) + j * 20;
       h += K.tx(ex, ey, NAMES[t[0]] + ' diverged', 15.5, 'middle', COL[t[0]], 1);
     });
-    h += K.ci(X(-3.5), Y(5), 5.5, '#2c3e50');
+    h += K.ci(X(-3.5), Y(5), 5.5, 'var(--fig-ink)');
     var LX = [8, 66, 174, 272]; ['gd', 'mom', 'rms', 'adam'].forEach(function (q, i) { var x = LX[i]; h += K.rc(x, 252, 14, 14, COL[q]) + K.tx(x + 19, 264, NAMES[q], 15.5, 'start', COL[q], 1); });
     svg.innerHTML = h;
-    rd.innerHTML = k >= N ? 'Lowest final loss: <strong style="color:' + COL[best] + '">' + NAMES[best] + '</strong>' : 'Running: the thick path is lowest so far';
+    rd.innerHTML = k >= N ? 'Lowest final loss: <span style="color:' + COL[best] + '">' + NAMES[best] + '</span>' : 'Running: the thick path is lowest so far';
   }
   function stop() { if (timer) { clearInterval(timer); timer = null; } }
   function play() { stop(); if (k >= N) k = 0; timer = setInterval(function () { k = Math.min(N, k + 2); draw(); if (k >= N) stop(); }, 100); }

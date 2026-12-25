@@ -18,19 +18,19 @@ var RS = (function () {
     var tw = g.measureText(s).width, al = o.a || 'left', L = al === 'center' ? x - tw / 2 : al === 'right' ? x - tw : x;
     var T = g.getTransform ? g.getTransform() : null;
     if (T && !o.free && T.b === 0 && T.c === 0) { var pd = 3 * T.a, dl = T.a * L + T.e, dr = T.a * (L + tw) + T.e, CW = g.canvas.width; if (dl < pd) x += (pd - dl) / T.a; else if (dr > CW - pd) x -= (dr - CW + pd) / T.a; }
-    g.fillStyle = o.c || '#2c3e50'; g.textAlign = al; g.textBaseline = o.bl || 'middle';
-    if (o.halo) { g.lineWidth = 4; g.strokeStyle = '#fff'; g.strokeText(s, x, y); }
+    g.fillStyle = o.c || RS.css('--fig-ink'); g.textAlign = al; g.textBaseline = o.bl || 'middle';
+    if (o.halo) { g.lineWidth = 4; g.strokeStyle = RS.css('--fig-bg'); g.strokeText(s, x, y); }
     g.fillText(s, x, y); g.restore();
   }
   function box(g, x, y, w, h, o) {
     o = o || {}; g.save(); g.beginPath();
     if (g.roundRect) g.roundRect(x, y, w, h, o.r == null ? 8 : o.r); else g.rect(x, y, w, h);
-    g.fillStyle = o.f || '#fbfcfd'; g.fill();
-    if (o.s !== false) { g.lineWidth = o.lw || 1.6; g.strokeStyle = o.s || '#bdc3c7'; if (o.dash) g.setLineDash(o.dash); g.stroke(); }
+    g.fillStyle = o.f || RS.css('--fig-panel'); g.fill();
+    if (o.s !== false) { g.lineWidth = o.lw || 1.6; g.strokeStyle = o.s || RS.css('--fig-border'); if (o.dash) g.setLineDash(o.dash); g.stroke(); }
     g.restore();
   }
   function arrow(g, x1, y1, x2, y2, c, lw) {
-    var a = Math.atan2(y2 - y1, x2 - x1), h = 8; g.save(); g.strokeStyle = g.fillStyle = c || '#7f8c8d'; g.lineWidth = lw || 2;
+    var a = Math.atan2(y2 - y1, x2 - x1), h = 8; g.save(); g.strokeStyle = g.fillStyle = c || RS.css('--fig-muted'); g.lineWidth = lw || 2;
     g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2 - h * Math.cos(a) * .8, y2 - h * Math.sin(a) * .8); g.stroke();
     g.beginPath(); g.moveTo(x2, y2); g.lineTo(x2 - h * Math.cos(a - .45), y2 - h * Math.sin(a - .45)); g.lineTo(x2 - h * Math.cos(a + .45), y2 - h * Math.sin(a + .45)); g.closePath(); g.fill(); g.restore();
   }
@@ -59,11 +59,11 @@ var RS = (function () {
       timer = setInterval(function () { if (s >= n) { stop(); return; } show(s + 1); }, 1700);
     });
     if (reset) reset.addEventListener('click', function () { stop(); show(1); });
-    window.addEventListener('resize', function () { o.draw(s); });
+    window.addEventListener('resize', function () { o.draw(s); }); window.addEventListener('site-theme-change', function () { o.draw(s); });
     show(1);
     return { show: show, step: function () { return s; } };
   }
-  /* A tiny seeded random source so every reader sees the same illustrative data. */
+  /* A tiny seeded random source so every reader sees the same data. */
   function rng(seed) { var t = seed >>> 0; return function () { t += 0x6D2B79F5; var r = Math.imul(t ^ t >>> 15, 1 | t); r ^= r + Math.imul(r ^ r >>> 7, 61 | r); return ((r ^ r >>> 14) >>> 0) / 4294967296; }; }
   function gauss(R) { var u = R() || 1e-9, v = R(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(6.2831853 * v); }
   /* Self-healing animation loop: kick() restarts a dead chain. */
@@ -106,31 +106,31 @@ var RS = (function () {
       if (f1 > 0) poly.push(P1);
       if ((f1 > 0) !== (f2 > 0)) { var t = f1 / (f1 - f2); poly.push([P1[0] + t * (P2[0] - P1[0]), P1[1] + t * (P2[1] - P1[1])]); }
     }
-    ctx.strokeStyle = '#bdc3c7'; ctx.lineWidth = 1; ctx.strokeRect(0.5, 0.5, w - 1, h - 1);
+    ctx.strokeStyle = RS.css('--fig-border'); ctx.lineWidth = 1; ctx.strokeRect(0.5, 0.5, w - 1, h - 1);
     if (poly.length > 2) {
       ctx.fillStyle = 'rgba(192,57,43,0.10)'; ctx.beginPath(); ctx.moveTo(sx(poly[0][0]), sy(poly[0][1]));
       for (i = 1; i < poly.length; i++) ctx.lineTo(sx(poly[i][0]), sy(poly[i][1]));
       ctx.closePath(); ctx.fill();
-      ctx.strokeStyle = '#c0392b'; ctx.lineWidth = 2.5; ctx.beginPath();
+      ctx.strokeStyle = RS.css('--fig-rose'); ctx.lineWidth = 2.5; ctx.beginPath();
       var edge = []; for (i = 0; i < poly.length; i++) { var q = poly[i]; if (Math.abs(a * q[0] + b * q[1] + c) < 1e-9) edge.push(q); }
       if (edge.length === 2) { ctx.moveTo(sx(edge[0][0]), sy(edge[0][1])); ctx.lineTo(sx(edge[1][0]), sy(edge[1][1])); ctx.stroke(); }
     }
     var flagged = 0, caught = 0;
     C.forEach(function (p) {
       var on = pos(p); if (on) flagged++;
-      ctx.fillStyle = '#95a5a6'; ctx.beginPath(); ctx.arc(sx(p[0]), sy(p[1]), 5, 0, 6.2832); ctx.fill();
-      if (on) { ctx.strokeStyle = '#c0392b'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(sx(p[0]), sy(p[1]), 8, 0, 6.2832); ctx.stroke(); }
+      ctx.fillStyle = RS.css('--fig-muted'); ctx.beginPath(); ctx.arc(sx(p[0]), sy(p[1]), 5, 0, 6.2832); ctx.fill();
+      if (on) { ctx.strokeStyle = RS.css('--fig-rose'); ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(sx(p[0]), sy(p[1]), 8, 0, 6.2832); ctx.stroke(); }
     });
     R.forEach(function (p) {
       var on = pos(p); if (on) caught++;
-      ctx.fillStyle = '#1f618d'; ctx.beginPath(); ctx.arc(sx(p[0]), sy(p[1]), 7, 0, 6.2832); ctx.fill();
-      if (on) { ctx.strokeStyle = '#27ae60'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(sx(p[0]), sy(p[1]), 11, 0, 6.2832); ctx.stroke(); }
+      ctx.fillStyle = RS.css('--fig-blue'); ctx.beginPath(); ctx.arc(sx(p[0]), sy(p[1]), 7, 0, 6.2832); ctx.fill();
+      if (on) { ctx.strokeStyle = RS.css('--fig-teal'); ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(sx(p[0]), sy(p[1]), 11, 0, 6.2832); ctx.stroke(); }
     });
     RS.gauge(gC, caught / R.length); RS.gauge(gF, flagged / C.length);
   }
   function update() { fit = doFit(parseInt(slider.value, 10)); draw(); }
   slider.addEventListener('input', update);
-  window.addEventListener('resize', function () { if (fit) draw(); });
+  window.addEventListener('resize', function () { if (fit) draw(); }); window.addEventListener('site-theme-change', function () { if (fit) draw(); });
   update();
 })();
 
@@ -148,39 +148,39 @@ var RS = (function () {
   var rare = [4, 15, 27];
   function draw(s) {
     /* stage names sit above their rows so no label is covered; steps 2 to 4 are alternatives, so each shows only its own fix */
-    var g = RS.cv(c, 600, 330), xc = '#1f618d', sm = RS.css('--sym-xint'), red = '#c0392b';
-    function stage(lbl, y, on) { RS.txt(g, lbl, 14, y, { s: 15, b: 1, c: on ? '#2471a3' : '#2c3e50' }); }
+    var g = RS.cv(c, 600, 330), xc = RS.css('--fig-blue'), sm = RS.css('--sym-xint'), red = RS.css('--fig-rose');
+    function stage(lbl, y, on) { RS.txt(g, lbl, 14, y, { s: 15, c: on ? RS.css('--fig-blue') : RS.css('--fig-ink') }); }
     stage('training set', 12, s <= 2);
     for (var i = 0; i < 32; i++) {
       var isR = rare.indexOf(i) >= 0, hi = i === 15 && s === 1;
-      RS.box(g, 14 + i * 14.5, 26, 11, 26, { f: isR ? xc : '#b2babb', s: hi ? '#f1c40f' : false, lw: 3, r: 2 });
+      RS.box(g, 14 + i * 14.5, 26, 11, 26, { f: isR ? xc : RS.css('--fig-muted'), s: hi ? RS.css('--fig-amber') : false, lw: 3, r: 2 });
     }
     if (s === 2) {
       [9, 21].forEach(function (k) { RS.box(g, 14 + k * 14.5, 55, 11, 14, { f: sm, s: false, r: 2 }); });
-      RS.txt(g, 'new from SMOTE', 590, 62, { s: 13, b: 1, c: sm, a: 'right' });
+      RS.txt(g, 'new from SMOTE', 590, 62, { s: 13, c: sm, a: 'right' });
     }
     stage('one batch', 88, s === 3);
     var bt = s === 3 ? [1, 0, 1, 0, 1, 0, 1, 0] : [0, 0, 0, 0, 0, 0, 0, 0];
-    for (i = 0; i < 8; i++) RS.box(g, 14 + i * 30, 100, 24, 30, { f: bt[i] ? xc : '#b2babb', s: false, r: 3 });
-    if (s === 3) RS.txt(g, 'balanced sampler', 270, 115, { s: 13, b: 1, c: '#2471a3' });
+    for (i = 0; i < 8; i++) RS.box(g, 14 + i * 30, 100, 24, 30, { f: bt[i] ? xc : RS.css('--fig-muted'), s: false, r: 3 });
+    if (s === 3) RS.txt(g, 'balanced sampler', 270, 115, { s: 13, c: RS.css('--fig-blue') });
     stage('loss share', 158, s === 4 || s === 5);
     var easyW = s === 5 ? .12 : 1, rareW = s === 4 ? 6 : (s === 5 ? 3 : 1), tot = 24 * easyW + 3 * rareW;
     var bw = 572, x0 = 14, eW = bw * 24 * easyW / tot;
-    RS.box(g, x0, 172, eW, 26, { f: '#b2babb', s: false, r: 0 }); RS.box(g, x0 + eW, 172, bw - eW, 26, { f: xc, s: false, r: 0 });
-    RS.txt(g, 'rest windows', x0 + 4, 212, { s: 13, c: '#5d6d7e' });
-    RS.txt(g, 'gesture windows', x0 + bw, 212, { s: 13, c: xc, b: 1, a: 'right' });
-    if (s === 4) RS.txt(g, 'class weight', x0 + bw, 158, { s: 13, b: 1, c: '#2471a3', a: 'right' });
-    if (s === 5) RS.txt(g, 'easy ones shrink', x0 + bw, 158, { s: 13, b: 1, c: RS.css('--sym-temp'), a: 'right' });
+    RS.box(g, x0, 172, eW, 26, { f: RS.css('--fig-muted'), s: false, r: 0 }); RS.box(g, x0 + eW, 172, bw - eW, 26, { f: xc, s: false, r: 0 });
+    RS.txt(g, 'rest windows', x0 + 4, 212, { s: 13, c: RS.css('--fig-muted') });
+    RS.txt(g, 'gesture windows', x0 + bw, 212, { s: 13, c: xc, a: 'right' });
+    if (s === 4) RS.txt(g, 'class weight', x0 + bw, 158, { s: 13, c: RS.css('--fig-blue'), a: 'right' });
+    if (s === 5) RS.txt(g, 'easy ones shrink', x0 + bw, 158, { s: 13, c: RS.css('--sym-temp'), a: 'right' });
     stage('decision', 240, s === 6);
     var ax0 = 40, ax1 = 560, ay = 270;
-    g.strokeStyle = '#7f8c8d'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(ax0, ay); g.lineTo(ax1, ay); g.stroke();
-    RS.txt(g, 'gesture probability', ax1, 314, { a: 'right', s: 13, c: '#5d6d7e' });
+    g.strokeStyle = RS.css('--fig-muted'); g.lineWidth = 1.5; g.beginPath(); g.moveTo(ax0, ay); g.lineTo(ax1, ay); g.stroke();
+    RS.txt(g, 'gesture probability', ax1, 314, { a: 'right', s: 13, c: RS.css('--fig-muted') });
     var pts = [.05, .1, .14, .2, .26, .31, .37, .44, .52], gp = [.35, .58, .8];
-    pts.forEach(function (p) { g.fillStyle = '#95a5a6'; g.beginPath(); g.arc(ax0 + p * (ax1 - ax0), ay - 10, 5, 0, 6.2832); g.fill(); });
+    pts.forEach(function (p) { g.fillStyle = RS.css('--fig-muted'); g.beginPath(); g.arc(ax0 + p * (ax1 - ax0), ay - 10, 5, 0, 6.2832); g.fill(); });
     gp.forEach(function (p) { g.fillStyle = xc; g.beginPath(); g.arc(ax0 + p * (ax1 - ax0), ay + 12, 6, 0, 6.2832); g.fill(); });
     var cut = s === 6 ? .32 : .5, cx = ax0 + cut * (ax1 - ax0);
     g.strokeStyle = red; g.lineWidth = 3; g.beginPath(); g.moveTo(cx, ay - 22); g.lineTo(cx, ay + 24); g.stroke();
-    RS.txt(g, 'cutoff', cx, 314, { a: 'center', s: 13, b: 1, c: red });
+    RS.txt(g, 'cutoff', cx, 314, { a: 'center', s: 13, c: red });
     if (s === 6) RS.arrow(g, ax0 + .5 * (ax1 - ax0), ay - 28, cx + 6, ay - 28, red, 2.2);
   }
   RS.walk({ id: 'fixStep', card: 'fixStepEq', text: TXT, draw: draw, eq: { 2: [0], 4: [1], 5: [2] } });
@@ -195,26 +195,26 @@ var RS = (function () {
   for (i = 0; i < 4; i++) hard.push(.08 + .3 * R());
   function fl(pt, g, at) { return -at * Math.pow(1 - pt, g) * Math.log(pt); }
   function draw() {
-    var g = RS.cv(c, 600, 340), gam = +sg.value, al = +sa.value, xc = '#1f618d';
+    var g = RS.cv(c, 600, 340), gam = +sg.value, al = +sa.value, xc = RS.css('--fig-blue');
     var X0 = 40, X1 = 570, Y = 150;
-    g.strokeStyle = '#7f8c8d'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(X0, Y + 70); g.lineTo(X1, Y + 70); g.stroke();
-    RS.txt(g, 'wrong', X0, Y + 90, { s: 13, c: '#5d6d7e' }); RS.txt(g, 'right and sure', X1, Y + 90, { s: 13, c: '#5d6d7e', a: 'right' });
+    g.strokeStyle = RS.css('--fig-muted'); g.lineWidth = 1.5; g.beginPath(); g.moveTo(X0, Y + 70); g.lineTo(X1, Y + 70); g.stroke();
+    RS.txt(g, 'wrong', X0, Y + 90, { s: 13, c: RS.css('--fig-muted') }); RS.txt(g, 'right and sure', X1, Y + 90, { s: 13, c: RS.css('--fig-muted'), a: 'right' });
     var se = 0, sh = 0, R2 = RS.rng(3), maxH = 0; easy.concat(hard).forEach(function (pt, j) { maxH = Math.max(maxH, fl(pt, gam, j < easy.length ? 1 - al : al)); });
     function dot(pt, at, col, j) {
       var L = fl(pt, gam, at); var r = 1.5 + 20 * Math.sqrt(L / (maxH || 1));
       var y = Y - 40 + (j % 9) * 12 + (R2() - .5) * 6;
       g.fillStyle = col; g.globalAlpha = .55; g.beginPath(); g.arc(X0 + pt * (X1 - X0), y, r, 0, 6.2832); g.fill(); g.globalAlpha = 1; return L;
     }
-    easy.forEach(function (pt, j) { se += dot(pt, 1 - al, '#95a5a6', j); });
+    easy.forEach(function (pt, j) { se += dot(pt, 1 - al, RS.css('--fig-muted'), j); });
     hard.forEach(function (pt, j) { sh += dot(pt, al, xc, j * 2); });
-    RS.txt(g, 'easy background crowd', X1, 18, { s: 14, b: 1, c: '#5d6d7e', a: 'right' });
-    RS.txt(g, 'few hard ones', X0, 18, { s: 14, b: 1, c: xc });
+    RS.txt(g, 'easy background crowd', X1, 18, { s: 14, c: RS.css('--fig-muted'), a: 'right' });
+    RS.txt(g, 'few hard ones', X0, 18, { s: 14, c: xc });
     var bx = 40, bw = 530, by = 284, f = se / (se + sh || 1);
-    RS.txt(g, 'share of the total loss', bx, by - 12, { s: 14, b: 1 });
-    RS.box(g, bx, by, bw * f, 24, { f: '#95a5a6', s: false, r: 0 }); RS.box(g, bx + bw * f, by, bw * (1 - f), 24, { f: xc, s: false, r: 0 });
-    RS.txt(g, 'easy', bx + 4, by + 42, { s: 13, c: '#5d6d7e' }); RS.txt(g, 'hard', bx + bw, by + 42, { s: 13, b: 1, c: xc, a: 'right' });
+    RS.txt(g, 'share of the total loss', bx, by - 12, { s: 14 });
+    RS.box(g, bx, by, bw * f, 24, { f: RS.css('--fig-muted'), s: false, r: 0 }); RS.box(g, bx + bw * f, by, bw * (1 - f), 24, { f: xc, s: false, r: 0 });
+    RS.txt(g, 'easy', bx + 4, by + 42, { s: 13, c: RS.css('--fig-muted') }); RS.txt(g, 'hard', bx + bw, by + 42, { s: 13, c: xc, a: 'right' });
   }
   sg.addEventListener('input', draw); sa.addEventListener('input', draw);
-  window.addEventListener('resize', draw);
+  window.addEventListener('resize', draw); window.addEventListener('site-theme-change', draw);
   draw();
 })();

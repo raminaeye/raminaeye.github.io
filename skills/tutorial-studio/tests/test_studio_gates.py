@@ -785,6 +785,23 @@ class TestSiteWideModernThemeAndPrivacyGates(unittest.TestCase):
         self.assertNotIn(">Line 1<", fixed_html)
         self.assertIn("Expected return updates from the next state", fixed_html)
 
+        # 5. audit_transcript_sync preserves [[part:...]] tags and confirms 0 spoken disclaimers across repo scripts
+        spec_ts = importlib.util.spec_from_file_location(
+            "audit_transcript_sync",
+            os.path.join(REPO_ROOT, "skills", "tutorial-studio", "tools", "audit_transcript_sync.py"),
+        )
+        mod_ts = importlib.util.module_from_spec(spec_ts)
+        spec_ts.loader.exec_module(mod_ts)
+        cleaned = mod_ts.clean_spoken_disclaimer(
+            "Look at [[part:opt-steps-illustrative]]the curve, and the result is illustrative. Illustrative."
+        )
+        self.assertIn("[[part:opt-steps-illustrative]]", cleaned)
+        self.assertFalse(mod_ts.has_spoken_disclaimer(cleaned))
+        from pathlib import Path
+        q_repo, rem_repo = mod_ts.audit_and_fix_scripts(Path(REPO_ROOT), apply=False)
+        self.assertEqual(q_repo, [], f"Repo scripts still have spoken disclaimers: {q_repo[:3]}")
+        self.assertEqual(rem_repo, [])
+
 
 if __name__ == "__main__":
     unittest.main()

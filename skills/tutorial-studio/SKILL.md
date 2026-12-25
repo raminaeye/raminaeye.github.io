@@ -25,8 +25,9 @@ python3 $T/split_page.py <slug> --sync                    # 4. Sync external roo
 python3 $T/new_page.py <slug> --title "My Title"          # 5. Scaffold a 0-error tutorial
 python3 $T/autofix_page.py <slug> --apply                 # 6. Autofix formatting, .eq-drop, term keys, SVG IDs
 python3 $T/fix_dropdown_heads.py --apply                  # 7. Populate empty/Line-N/generic dropdown heads with concept names
-python3 $T/sync_markers.py <slug> [--timings w.json] --apply # 8. Auto-tag, compile sidecar, verify markers in Chrome
-python3 $T/stitch_audio.py diff|stitch|splice <slug> ...  # 9. Per-unit WAV diff, stitch (-16 LUFS), or MP3 splice
+python3 $T/audit_transcript_sync.py [--apply --queue feedback/SPLICE-QUEUE.json] # 8. Keep transcripts synced with HTML & build part-splice queue
+python3 $T/sync_markers.py <slug> [--timings w.json] --apply # 9. Auto-tag, compile sidecar, verify markers in Chrome
+python3 $T/stitch_audio.py diff|stitch|splice <slug> ...  # 10. Per-unit WAV diff, stitch (-16 LUFS), or MP3 splice
 ```
 
 ## Routing Table (Read `DECISIONS.md` + ONLY the Files Listed for Your Task)
@@ -65,3 +66,4 @@ python3 $T/stitch_audio.py diff|stitch|splice <slug> ...  # 9. Per-unit WAV diff
    - **Comments inline:** Put short comments on the same line next to the code they explain (no comment-only lines above code, no comments on `print()`).
    - **Straight or orthogonal zigzag arrows:** Box-to-box flow arrows in SVGs must be straight or orthogonal zigzag with right-angle bends (only data plot vectors and curve label leaders may stay diagonal).
    - **Named equation dropdowns (`R390-8`) & bottom Prev/Next (`R390-7`):** Every `.eq-drop-head` must carry an actual concept name (NEVER empty, NEVER `Line N` / `Step N` / `Part N`), each equation sits in its own dropdown right below its explanation, and every catalog tutorial must render both top and bottom `nav.tut-seq` rows with visible `.seq-t` titles at `390px` (register every new tutorial in `tutorial-nav.js` `ORDER` and `TITLES`).
+9. **Keep walkthrough transcripts synced with tutorial text (`audit_transcript_sync.py`):** Whenever tutorial prose/captions/disclaimers change, update the matching `podcasts/<slug>-walkthrough-script.json` units immediately (preserving `[[part:...]]` tags verbatim) and append/refresh `feedback/SPLICE-QUEUE.json` so Muse can run part-only `stitch_audio.py splice` without full re-synthesis.

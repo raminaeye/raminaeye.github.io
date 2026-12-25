@@ -37,9 +37,9 @@ Updated 2026-12-25 morning (`HEAD` after `8547fe9e`). Pull `origin/main` first, 
 
 ## 2. Clear Prioritized Directions for Muse
 
-1. **Direction 1 — Audio Part-Splices Owed for Removed Disclaimers (Part-Only, No Unapproved Full Re-Synthesis):**
-   - **Original 8:** `generative-models`, `optimizers` (u4), `regularization` (u6, 49), `rl-alignment`, `rlhf`, `td3`, `toolformer`, `transformers` (sec 5 prose + u8, 39, 43, 61, 67).
-   - **Newly verified overnight:** `lr-schedules` (u17, 55), `gradient-clipping` (u4, 26), `beam-search` (u29, 59 + resolve 3 shift collisions `s4-p3`, `s9-p3`, `s9-p6`), `decoding` (u25, 38), `batch-normalization` (u45), `layer-normalization` (u29, 43), `group-normalization` (u35, 48), `optimizers-in-practice` (u15), `dropout` (u43), `mixup` (u31), `rmsprop` (u35), `l1-l2-regularization` (u47), `adamw` (u32), `class-imbalance` (u23, 54), `adam` (u41, 59), `attention-masks` (u19), `adagrad` (u17, 28), `cross-attention` (u60), `cnn` (2 inserts after u60).
+1. **Direction 1 — Audio Part-Splices Ready in `feedback/SPLICE-QUEUE.json` (Part-Only, NEVER Full Re-Synthesis):**
+   - Gemini has ALREADY cleaned all **73 drifted spoken-disclaimer units across 44 `podcasts/*-walkthrough-script.json` transcripts** (preserving every `[[part:...]]` tag verbatim) so all 135 scripts now match the cleaned HTML text (`python3 skills/tutorial-studio/tools/audit_transcript_sync.py` exits `0`).
+   - Read **`feedback/SPLICE-QUEUE.json`** for the exact machine-readable list of all 73 `(slug, script, loc, speaker, old_text, new_text)` units ready for part-only `stitch_audio.py splice` — do NOT re-synthesize unchanged units!
    - **Bundled HTML + audio still holding:** `adapter` (`03-3-compacter...`) and `lora` (`02-2-rank-sets...`, parked).
 2. **Direction 2 — Preexisting Sidecar Repairs & Remainder Paper-Crop Redraws:**
    - Repair sidecars: `td3` (segs 213, 214, 217, 218 targeting removed `s7-t1`/`s7-t2`), `rl-model-based` (segs 74, 75), `wordpiece` (stale hashes `s4-p3`, `s5-p2`), plus remaining missing `paragraphId` sidecars (`generative-models`, `q-learning`, `loop-transformers`, `fewer-calls`, `judging-tools`, `search-rl`, `torl`, `tool-r1`).

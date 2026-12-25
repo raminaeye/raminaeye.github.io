@@ -2,7 +2,7 @@
 <h2 id="static-quantization"><span class="secnum">3</span> Static quantization</h2>
 <p>Static quantization runs everything in int8: weights and activations. The activations' range is measured once, before deployment: <var class="term">calibration</var> runs some inputs through the model (no labels needed) and records each activation's range. It suits CNNs on phones and small boards.</p>
 <p>The listings on this page and on <a href="quantization-debugging.html">Debugging a Quantized Model</a> share one toy model, <code>TinyCNN</code>, on 1×28×28 MNIST images, defined in the next listing.</p>
-<pre aria-label="Code listing, the TinyCNN model. Scroll sideways with the arrow keys, Home and End" class="cs" data-cs="1-11,13-16" role="region" tabindex="0"><code class="language-python">import torch.nn as nn
+<pre aria-label="Code listing, the TinyCNN model. Scroll sideways with the arrow keys, Home and End" class="cs" data-cs="1-10,12-15" role="region" tabindex="0"><code class="language-python">import torch.nn as nn
 
 class TinyCNN(nn.Module):
     def __init__(self):
@@ -11,8 +11,7 @@ class TinyCNN(nn.Module):
         self.conv1 = nn.Conv2d(1, 8, 3)
         self.relu1 = nn.ReLU()
         self.pool = nn.MaxPool2d(2)
-        self.fc = nn.Linear(
-            8 * 13 * 13, 10)
+        self.fc = nn.Linear(8 * 13 * 13, 10)
 
     def forward(self, x):
         h = self.relu1(self.conv1(x))
@@ -24,16 +23,14 @@ class TinyCNN(nn.Module):
 </ol></div></div>
 <p>Calibration is a measuring pass: real inputs flow through the model once, and each observer notes the range of values it actually sees, so the grid is fitted to the activations the model will meet in use.</p>
 <p>Calibration needs an <var class="term">observer</var>, a small module PyTorch inserts after a tensor that records its min and max (or its histogram) and computes <var>\(s\)</var> and <var>\(z\)</var> from them as in <a href="quantization.html#quick-refresher-scale-and-zero-point">Scale and zero point</a>. In the eager-mode listing below (eager mode places stubs, the quantize and dequantize markers at the model's entry and exit, and fusions by hand; <a href="#visualize-with-fx">FX</a>, PyTorch's graph-tracing toolkit, automates them), calibration runs with nothing recorded for training, written <code>torch.no_grad()</code> in the listing, because the pass only measures ranges. The backend is the library that runs the int8 ops (<code>"x86"</code> on Intel and AMD CPUs, <code>"qnnpack"</code> on ARM).</p>
-<pre aria-label="Code listing, the static quantization pass. Scroll sideways with the arrow keys, Home and End" class="cs" data-cs="1-8,9-12,13-16,17-18" role="region" tabindex="0"><code class="language-python">import copy, torch
+<pre aria-label="Code listing, the static quantization pass. Scroll sideways with the arrow keys, Home and End" class="cs" data-cs="1-7,8-10,11-14,15-16" role="region" tabindex="0"><code class="language-python">import copy, torch
 import torch.ao.quantization as tq
 
 fp32 = copy.deepcopy(model_fp32).eval()
 model = tq.QuantWrapper(fp32)
 pair = [["conv1", "relu1"]]
-tq.fuse_modules(
-    fp32, pair, inplace=True)
-model.qconfig = tq.get_default_qconfig(
-    "x86")
+tq.fuse_modules(fp32, pair, inplace=True)
+model.qconfig = tq.get_default_qconfig("x86")
 # insert observers
 tq.prepare(model, inplace=True)
 # calibrate
@@ -54,13 +51,12 @@ tq.convert(model, inplace=True)</code></pre>
 <h3><span class="secnum">3.2</span> QConfig sets the grid per tensor or per channel</h3>
 <p>A QConfig tells PyTorch how to quantize each tensor: <var class="term">symmetric</var> or <var class="term">asymmetric</var> (both drawn in <a href="quantization.html#quick-refresher-scale-and-zero-point">Scale and zero point</a>), and <var class="term">per-tensor</var> (one scale for the whole tensor) or <var class="term">per-channel</var> (one scale per channel, a channel being the output of one convolution filter; <a href="#fig-per-channel">Figure 5</a>).</p>
 <figure class="figure mtd-fig" id="fig-per-channel"><span id="fig-9"></span><!-- @include figures/05-fig-5.svg --><figcaption class="caption"><span class="fignum">Figure 5.</span> A shared scale gives narrow channels almost no grid ticks.</figcaption><div class="fig-drop" id="fig-per-channel-drop"><button aria-expanded="false" class="fig-drop-head" type="button">Notes</button><div class="fig-drop-body"><p>Per-channel gives each narrow channel its whole grid, for a few extra numbers per layer and a backend that supports it. PyTorch's x86 default uses per-channel weights and per-tensor activations (<a href="https://docs.pytorch.org/docs/2.3/_modules/torch/ao/quantization/qconfig.html">qconfig source</a>).</p></div></div></figure>
-<pre aria-label="Code listing, the QConfig choice. Scroll sideways with the arrow keys, Home and End" class="cs" data-cs="1-4,5-7,8-9" role="region" tabindex="0"><code class="language-python">import torch.ao.quantization as tq
+<pre aria-label="Code listing, the QConfig choice. Scroll sideways with the arrow keys, Home and End" class="cs" data-cs="1-4,5-6,7-8" role="region" tabindex="0"><code class="language-python">import torch.ao.quantization as tq
 
 # quint8 activations
 act = tq.MinMaxObserver
 # int8, one scale per output channel
-wt = (
-    tq.default_per_channel_weight_observer)
+wt = (tq.default_per_channel_weight_observer)
 qc = tq.QConfig(act, wt)
 model.qconfig = qc</code></pre>
 <div class="code-drop"><button aria-expanded="false" class="code-drop-head" type="button">Code notes</button><div class="code-drop-body"><ol class="cs-notes">
@@ -81,13 +77,12 @@ model.qconfig = qc</code></pre>
 <div class="eq-drop" data-equation="kept-range" id="quantHistEqStatic-line1-drop"><button aria-expanded="false" class="eq-drop-head" type="button">Kept clipping range</button><div class="eq-line eq-active" data-eqline="0" data-equation="kept-range">\(\displaystyle \htmlClass{eqt}{\htmlData{k=quantHistEqStatic-keptRange-1}{\text{range}}} = \operatorname{argmin}_{\htmlClass{eqt}{\htmlData{k=quantHistEqStatic-candidateRange-1}{\htmlStyle{color:#8e44ad}{r}}}} \lVert \htmlClass{eqt}{\htmlData{k=quantHistEqStatic-observedValues-1}{\htmlStyle{color:#2471a3}{x}}} - \htmlClass{eqt}{\htmlData{k=quantHistEqStatic-readBackValues-1}{\htmlStyle{color:#a04000}{\hat{x}}_{\htmlClass{eqt}{\htmlData{k=quantHistEqStatic-candidateRange-2}{\htmlStyle{color:#8e44ad}{r}}}}}} \rVert^{2}\)</div><div class="eq-drop-body"><div class="eq-why-part eq-active" data-eqline="0" data-part="intuition">The observer tries clipping ranges and keeps the one whose values survive the trip to codes and back with the least damage.</div><div class="eq-why-part eq-active" data-eqline="0" data-part="mathematics"><var>\(x\)</var> is what the observer saw during calibration. The candidate range <var>\(r\)</var> sets the grid, and <var>\(\hat{x}_{r}\)</var> is those same values quantized with that range and read back, the hat marking the read-back copy and the subscript naming the range that made it. The squared norm <var>\(\lVert x - \hat{x}_{r} \rVert^{2}\)</var> adds the squared gap for every observed value, so one clipped outlier costs far more than many small rounding misses. <var>\(\operatorname{argmin}_{r}\)</var> picks the candidate range with the smallest total. Read whole, the line says the kept range is the candidate whose round trip loses the least.</div><div class="eq-why-part eq-active" data-eqline="0" data-part="example">When one rare loud activation stretches the range, a tighter clipping range lets the common values use finer grid marks. The rare value is clipped, and the round trip as a whole still loses less.</div></div></div>
 </div>
 <p>The QConfig below, as in <a href="#static-quantization">Static quantization</a>, swaps in a histogram observer for activations and keeps per-channel MinMax weights.</p>
-<pre aria-label="Code listing, the histogram observer QConfig. Scroll sideways with the arrow keys, Home and End" class="cs" data-cs="1-4,5-7,8-9" role="region" tabindex="0"><code class="language-python">import torch.ao.quantization as tq
+<pre aria-label="Code listing, the histogram observer QConfig. Scroll sideways with the arrow keys, Home and End" class="cs" data-cs="1-4,5-6,7-8" role="region" tabindex="0"><code class="language-python">import torch.ao.quantization as tq
 
 # quint8, MSE range from histogram
 act = tq.HistogramObserver
 # int8, one scale per output channel
-wt = (
-    tq.default_per_channel_weight_observer)
+wt = (tq.default_per_channel_weight_observer)
 qc = tq.QConfig(act, wt)
 model.qconfig = qc</code></pre>
 <div class="code-drop"><button aria-expanded="false" class="code-drop-head" type="button">Code notes</button><div class="code-drop-body"><ol class="cs-notes">
@@ -119,17 +114,14 @@ class QuantTinyCNN(nn.Module):
 <h3 id="visualize-with-fx"><span class="secnum">3.6</span> FX graph mode</h3>
 <p>FX, PyTorch's graph-tracing toolkit, turns the model into a graph, so FX quantization applies the qconfig to every nested layer, inserts the observers and stubs, and fuses layers itself.</p>
 <p>In the FX version, <code>qfx.prepare_fx</code> traces <code>model_fp32</code> with one example input and inserts observers, calibration fills them, and <code>qfx.convert_fx</code> returns the int8 model. To check where FX put the observers, see <a href="quantization-debugging.html#run-fx-print-tabular">Read the FX graph table</a>.</p>
-<pre aria-label="Code listing, FX graph mode. Scroll sideways with the arrow keys, Home and End" class="cs" data-cs="1-11,12-15,16" role="region" tabindex="0"><code class="language-python">import torch
+<pre aria-label="Code listing, FX graph mode. Scroll sideways with the arrow keys, Home and End" class="cs" data-cs="1-8,9-12,13" role="region" tabindex="0"><code class="language-python">import torch
 import torch.ao.quantization as tq
-from torch.ao.quantization import (
-    quantize_fx as qfx)
+from torch.ao.quantization import (quantize_fx as qfx)
 
 example = (torch.randn(1, 1, 28, 28),)
-qmap = tq.get_default_qconfig_mapping(
-    "x86")
+qmap = tq.get_default_qconfig_mapping("x86")
 model = model_fp32.eval()
-prep = qfx.prepare_fx(
-    model, qmap, example)
+prep = qfx.prepare_fx(model, qmap, example)
 # calibrate
 with torch.no_grad():
     for x, _ in calib_loader:

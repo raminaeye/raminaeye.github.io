@@ -27,9 +27,9 @@
     h += K.ln(X(w - r), Y(sc[0]), X(w + r), Y(sc[0]), 'var(--fig-amber)', 2);
     h += K.ci(X(sc[1]), Y(sc[0]), 6, 'var(--fig-amber)');
     h += '<circle cx="' + K.n(X(w)) + '" cy="' + K.n(Y(Lx(w))) + '" r="11" style="fill:var(--fig-blue);stroke:var(--fig-bg);stroke-width:2.2px;cursor:grab"/>';
-    h += K.tx(X(-1), Y1 + 30, 'sharp basin', 13.5, 'middle', 'var(--fig-muted)') + K.tx(X(1.1), Y1 + 30, 'flat basin', 13.5, 'middle', 'var(--fig-muted)');
-    h += K.ln(X0, 386, X0 + 28, 386, 'var(--fig-ink)', 2.5) + K.tx(X0 + 36, 391, 'loss', 13.5, 'start', 'var(--fig-ink)');
-    h += K.ln(X0 + 110, 386, X0 + 138, 386, 'var(--fig-amber)', 2.5, '7 5') + K.tx(X0 + 146, 391, 'SAM&#8217;s score', 13.5, 'start', 'var(--fig-amber)');
+    h += K.tx(X(-1), Y1 + 30, 'sharp basin', 21, 'middle', 'var(--fig-muted)') + K.tx(X(1.1), Y1 + 30, 'flat basin', 21, 'middle', 'var(--fig-muted)');
+    h += K.ln(X0, 386, X0 + 28, 386, 'var(--fig-ink)', 2.5) + K.tx(X0 + 36, 391, 'loss', 21, 'start', 'var(--fig-ink)');
+    h += K.ln(X0 + 110, 386, X0 + 138, 386, 'var(--fig-amber)', 2.5, '7 5') + K.tx(X0 + 146, 391, 'SAM&#8217;s score', 21, 'start', 'var(--fig-amber)');
     svg.innerHTML = h;
     var where = minS[1] > 0 ? 'the flat basin' : 'the sharp basin';
     rd.innerHTML = 'SAM&#8217;s score is lowest in: <strong>' + where + '</strong>. The plain loss is lowest in the sharp basin.';

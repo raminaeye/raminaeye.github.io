@@ -12,23 +12,23 @@
       + '<rect x="1" y="1" width="638" height="398" rx="14" style="fill:var(--fig-bg);stroke:var(--fig-border);stroke-width:1.2px"/>'
       + '<rect x="36" y="36" width="568" height="328" rx="12" style="fill:var(--fig-panel);stroke:var(--fig-border);stroke-width:1.2px"/>';
     h += '<circle cx="' + CX + '" cy="' + CY + '" r="' + R + '" style="fill:var(--fig-amber-fill);stroke:var(--fig-amber);stroke-width:2px;stroke-dasharray:6 4"/>';
-    h += K.tx(CX - R - 4, CY - R - 9, 'length \u03c4', 13.5, 'start', 'var(--fig-amber)');
+    h += K.tx(CX - R - 4, CY - R - 9, 'length \u03c4', 21, 'start', 'var(--fig-amber)');
     var L = Math.sqrt(g[0] * g[0] + g[1] * g[1]), f = s >= 2 ? R / L : 1;
     var tx = CX + g[0] * f, ty = CY + g[1] * f;
     if (s >= 2) h += K.ln(CX, CY, CX + g[0], CY + g[1], 'var(--fig-rose)', 2, '5 4');
     h += arrow(CX, CY, tx, ty, 'var(--fig-rose)', 'f2-arr-rose', 2.8);
     h += K.ci(CX, CY, 5, 'var(--fig-ink)');
-    if (s === 0) h += K.tx(CX + g[0] + 10, CY + g[1] - 6, 'gradient', 13.5, 'start', 'var(--fig-rose)');
+    if (s === 0) h += K.tx(CX + g[0] + 10, CY + g[1] - 6, 'gradient', 21, 'start', 'var(--fig-rose)');
     if (s === 1) {
       h += K.ln(CX, CY + 75, CX + L, CY + 75, 'var(--fig-ink)', 2);
       h += K.ln(CX + R, CY + 67, CX + R, CY + 83, 'var(--fig-amber)', 2.2);
-      h += K.tx(CX + L, CY + 99, 'longer than \u03c4', 13.5, 'end', 'var(--fig-ink)');
+      h += K.tx(CX + L, CY + 99, 'longer than \u03c4', 21, 'end', 'var(--fig-ink)');
     }
-    if (s >= 2) h += K.tx(tx + 10, ty + 20, 'same direction', 13.5, 'start', 'var(--fig-rose)');
+    if (s >= 2) h += K.tx(tx + 10, ty + 20, 'same direction', 21, 'start', 'var(--fig-rose)');
     if (s >= 3) {
       var sx = CX - (tx - CX) * 0.9, sy = CY - (ty - CY) * 0.9;
       h += arrow(CX, CY, sx, sy, 'var(--fig-violet)', 'f2-arr-violet', 2.8);
-      h += K.tx(sx - 10, sy - 8, 'step', 13.5, 'end', 'var(--fig-violet)');
+      h += K.tx(sx - 10, sy - 8, 'step', 21, 'end', 'var(--fig-violet)');
     }
     return h;
   }

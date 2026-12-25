@@ -29,19 +29,19 @@
     var h = '<rect x="1" y="1" width="638" height="558" rx="14" style="fill:var(--fig-bg);stroke:var(--fig-border);stroke-width:1.2px"/>'
       + '<rect x="56" y="48" width="560" height="164" rx="10" style="fill:var(--fig-panel);stroke:var(--fig-border);stroke-width:1.2px"/>'
       + '<rect x="56" y="256" width="560" height="236" rx="10" style="fill:var(--fig-panel);stroke:var(--fig-border);stroke-width:1.2px"/>';
-    h += K.tx(32, 36, 'learning rate', 13.5, 'start', 'var(--fig-muted)');
+    h += K.tx(32, 36, 'learning rate', 21, 'start', 'var(--fig-muted)');
     function X(t) { return X0 + t / N * (X1 - X0); }
     function YR(a) { return 196 - a * 124; }
     function YL(l) { return 476 - Math.min(1.25, l) / 1.25 * 196; }
     h += K.ln(X0, 196, X1, 196, 'var(--fig-muted)', 1.5) + K.ln(X0, 64, X0, 196, 'var(--fig-muted)', 1.5);
     var p = []; for (var t = 0; t <= u; t++) p.push([X(t), YR(o.r[t])]);
     if (p.length > 1) h += K.pl(p, 'var(--fig-violet)', 3);
-    h += K.tx(32, 244, 'training loss', 13.5, 'start', 'var(--fig-muted)');
+    h += K.tx(32, 244, 'training loss', 21, 'start', 'var(--fig-muted)');
     h += K.ln(X0, 476, X1, 476, 'var(--fig-muted)', 1.5) + K.ln(X0, 272, X0, 476, 'var(--fig-muted)', 1.5);
     var top = [], bot = [], mid = [];
     for (var t = 0; t <= u; t += 2) { top.push([X(t), YL(o.m[t] + o.w[t])]); bot.push([X(t), YL(Math.max(0, o.m[t] - o.w[t]))]); mid.push([X(t), YL(o.m[t])]); }
     if (mid.length > 1) { h += K.ar(top.concat(bot.reverse()), 'var(--fig-blue)', 0.18) + K.pl(mid, 'var(--fig-blue)', 2.6); }
-    h += K.tx(X1, 516, 'training steps', 13.5, 'end', 'var(--fig-muted)');
+    h += K.tx(X1, 516, 'training steps', 21, 'end', 'var(--fig-muted)');
     svg.innerHTML = h;
   }
   var pkV = document.getElementById('slPeakVal');

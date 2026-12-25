@@ -19,7 +19,7 @@
       + '<marker id="f3-arr-rose" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 1 1.5 L 9 5 L 1 8.5 z" style="fill:var(--fig-rose);stroke:none"/></marker>'
       + '<marker id="f3-arr-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 1 1.5 L 9 5 L 1 8.5 z" style="fill:var(--fig-blue);stroke:none"/></marker></defs>'
       + '<rect x="1" y="1" width="638" height="574" rx="14" style="fill:var(--fig-bg);stroke:var(--fig-border);stroke-width:1.2px"/>';
-    h += K.tx(36, 36, 'gradient length', 13.5, 'start', 'var(--fig-ink)');
+    h += K.tx(36, 36, 'gradient length', 21, 'start', 'var(--fig-ink)');
     h += '<rect x="36" y="52" width="568" height="170" rx="12" style="fill:var(--fig-panel);stroke:var(--fig-border);stroke-width:1.2px"/>';
     var tv = document.getElementById('cgTauVal'); if (tv) tv.textContent = tau < 0.55 ? 'low' : tau < 1.05 ? 'medium' : 'high';
     function X(t) { return X0 + t / (N - 1) * (X1 - X0); }
@@ -29,12 +29,12 @@
     var a = [], b = [], big = 0;
     for (var i = 0; i < N; i++) { var L = Math.hypot(G[i][0], G[i][1]), c = clip(G[i], tau); a.push([X(i), Y(L)]); b.push([X(i), Y(Math.hypot(c[0], c[1]))]); if (L > Math.hypot(G[big][0], G[big][1])) big = i; }
     h += K.pl(a, 'var(--fig-rose)', 1.8, '4 3', 0.7) + K.pl(b, 'var(--fig-blue)', 2.6);
-    h += K.ln(X0, Y(tau), X1, Y(tau), 'var(--fig-amber)', 1.8, '6 4') + K.tx(X0 - 8, Y(tau) + 5, '\u03c4', 13.5, 'end', 'var(--fig-amber)');
-    h += K.tx(X1, 246, 'training steps', 13.5, 'end', 'var(--fig-muted)');
+    h += K.ln(X0, Y(tau), X1, Y(tau), 'var(--fig-amber)', 1.8, '6 4') + K.tx(X0 - 8, Y(tau) + 5, '\u03c4', 21, 'end', 'var(--fig-amber)');
+    h += K.tx(X1, 246, 'training steps', 21, 'end', 'var(--fig-muted)');
     /* vector panel for the largest spike */
     /* zoomed so the threshold always spans R px: the arrows stay long and a turn is easy to see */
     var CX = 110, CY = 506, R = 170, S = R / tau, g = G[big], c = clip(g, tau);
-    h += K.tx(36, 272, 'largest spike', 13.5, 'start', 'var(--fig-ink)');
+    h += K.tx(36, 272, 'largest spike', 21, 'start', 'var(--fig-ink)');
     h += '<rect x="36" y="288" width="568" height="252" rx="12" style="fill:var(--fig-panel);stroke:var(--fig-border);stroke-width:1.2px"/>';
     h += K.ln(CX, CY, CX + 240, CY, 'var(--fig-grid)', 1.2) + K.ln(CX, CY, CX, CY - 196, 'var(--fig-grid)', 1.2);
     if (mode === 'norm') h += '<path d="M' + CX + ' ' + CY + ' L' + (CX + R) + ' ' + CY + ' A' + R + ' ' + R + ' 0 0 0 ' + CX + ' ' + (CY - R) + ' Z" style="fill:var(--fig-amber-fill);stroke:var(--fig-amber);stroke-width:1.8px;stroke-dasharray:5 4"/>';
@@ -43,9 +43,9 @@
     h += arrow(CX, CY, CX + g[0] * S * gk, CY - g[1] * S * gk, 'var(--fig-rose)', 'f3-arr-rose', 2.2, '6 4');
     h += arrow(CX, CY, CX + c[0] * S, CY - c[1] * S, 'var(--fig-blue)', 'f3-arr-blue', 2.8);
     h += K.ci(CX, CY, 5, 'var(--fig-ink)');
-    h += K.ln(400, 332, 432, 332, 'var(--fig-rose)', 2, '5 4') + K.tx(442, 337, 'raw', 13.5, 'start', 'var(--fig-rose)');
-    h += K.ln(400, 364, 432, 364, 'var(--fig-blue)', 2.8) + K.tx(442, 369, 'clipped', 13.5, 'start', 'var(--fig-blue)');
-    h += K.tx(400, 400, mode === 'norm' ? 'circle: length \u03c4' : 'box: each value \u00b1\u03c4', 13.5, 'start', 'var(--fig-amber)');
+    h += K.ln(400, 332, 432, 332, 'var(--fig-rose)', 2, '5 4') + K.tx(442, 337, 'raw', 21, 'start', 'var(--fig-rose)');
+    h += K.ln(400, 364, 432, 364, 'var(--fig-blue)', 2.8) + K.tx(442, 369, 'clipped', 21, 'start', 'var(--fig-blue)');
+    h += K.tx(400, 400, mode === 'norm' ? 'circle: length \u03c4' : 'box: each value \u00b1\u03c4', 21, 'start', 'var(--fig-amber)');
     svg.innerHTML = h;
     var a1 = Math.atan2(g[1], g[0]), a2 = Math.atan2(c[1], c[0]), turned = Math.abs(a1 - a2) > 0.02;
     rd.innerHTML = 'Direction kept: <strong>' + (turned ? 'no' : 'yes') + '</strong>.' + (turned ? ' Value clipping cut the larger coordinate more, so the step turned.' : '');

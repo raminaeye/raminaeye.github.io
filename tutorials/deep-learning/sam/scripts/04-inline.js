@@ -17,11 +17,11 @@
       + '<rect x="1" y="1" width="638" height="398" rx="14" style="fill:var(--fig-bg);stroke:var(--fig-border);stroke-width:1.2px"/>'
       + '<rect x="36" y="36" width="568" height="316" rx="12" style="fill:var(--fig-panel);stroke:var(--fig-border);stroke-width:1.2px"/>';
     h += K.pl(p, 'var(--fig-muted)', 2.5);
-    h += K.tx(X(-1), Y1 + 30, 'sharp basin', 13.5, 'middle', 'var(--fig-muted)') + K.tx(X(1.1), Y1 + 30, 'flat basin', 13.5, 'middle', 'var(--fig-muted)');
-    h += K.ci(X(w), Y(Lx(w)), 7, 'var(--fig-ink)') + K.tx(X(w) - 14, Y(Lx(w)) + 5, 'w', 13.5, 'end', 'var(--fig-ink)');
+    h += K.tx(X(-1), Y1 + 30, 'sharp basin', 21, 'middle', 'var(--fig-muted)') + K.tx(X(1.1), Y1 + 30, 'flat basin', 21, 'middle', 'var(--fig-muted)');
+    h += K.ci(X(w), Y(Lx(w)), 7, 'var(--fig-ink)') + K.tx(X(w) - 14, Y(Lx(w)) + 5, 'w', 21, 'end', 'var(--fig-ink)');
     function arrow(x1, y1, x2, y2, c, mk) { return '<line x1="' + K.n(x1) + '" y1="' + K.n(y1) + '" x2="' + K.n(x2) + '" y2="' + K.n(y2) + '" style="stroke:' + c + ';stroke-width:2.2px" marker-end="url(#' + mk + ')"/>'; }
     if (s >= 0) h += arrow(X(w), Y(Lx(w)) - 24, X(w) + (g > 0 ? -64 : 64), Y(Lx(w)) - 24, 'var(--fig-rose)', 'f2-arr-rose');
-    if (s >= 1) { h += K.ln(X(w), Y(Lx(w)), X(w + e), Y(Lx(w + e)), 'var(--fig-blue)', 2.2, '5 4') + K.ci(X(w + e), Y(Lx(w + e)), 7, 'var(--fig-blue)'); h += K.tx(X(w + e) + 14, Y(Lx(w + e)) + 5, 'w + \u03b5\u0302', 13.5, 'start', 'var(--fig-blue)'); }
+    if (s >= 1) { h += K.ln(X(w), Y(Lx(w)), X(w + e), Y(Lx(w + e)), 'var(--fig-blue)', 2.2, '5 4') + K.ci(X(w + e), Y(Lx(w + e)), 7, 'var(--fig-blue)'); h += K.tx(X(w + e) + 14, Y(Lx(w + e)) + 5, 'w + \u03b5\u0302', 21, 'start', 'var(--fig-blue)'); }
     if (s >= 2) h += arrow(X(w + e), Y(Lx(w + e)) - 24, X(w + e) + (gs > 0 ? -80 : 80), Y(Lx(w + e)) - 24, 'var(--fig-rose)', 'f2-arr-rose');
     if (s >= 3) h += K.ci(X(w), Y(Lx(w)), 11, 'none') + K.rc(X(w) - 14, Y(Lx(w)) - 14, 28, 28, 'none', 'var(--fig-ink)');
     if (s >= 4) { h += arrow(X(w), Y(Lx(w)) + 24, X(wn), Y(Lx(w)) + 24, 'var(--fig-violet)', 'f2-arr-violet'); }

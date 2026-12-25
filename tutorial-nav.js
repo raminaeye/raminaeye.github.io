@@ -421,7 +421,7 @@
      busts the cache; the registry is baked into the script. */
   try {
     var wts = document.createElement('script');
-    wts.src = href('walkthrough-player.js?v=20261231ab');
+    wts.src = href('walkthrough-player.js?v=20261231ac');
     wts.async = true;
     (document.head || document.documentElement).appendChild(wts);
   } catch (e) { /* nav keeps working */ }
@@ -1646,8 +1646,33 @@
     }
   }
 
+  /* Actual names on equation dropdowns, Ramin 2026-12-25: 334 of 1300
+     .eq-drop-head buttons ship empty and fall back to generic
+     "Explanation". Fill only empty heads from the card's own .eq-what
+     sentence (the equation's actual name), never overwrite a real label
+     and never invent Line N. */
+  function labelEmptyEqDrops() {
+    var heads = document.querySelectorAll('.eq-drop-head');
+    for (var i = 0; i < heads.length; i++) {
+      var head = heads[i];
+      if ((head.textContent || '').trim()) continue;
+      var drop = head.closest ? head.closest('.eq-drop') : null;
+      var card = drop && drop.closest ? drop.closest('.eq-card') : null;
+      var what = card ? card.querySelector('.eq-what') : null;
+      var name = what ? (what.textContent || '').replace(/\s+/g, ' ').trim() : '';
+      name = name.replace(/^Equation\s+\d+[.:]?\s*/i, '');
+      var cut = name.search(/[.!?]\s/);
+      if (cut > 12) name = name.slice(0, cut);
+      if (name.length > 72) name = name.slice(0, 71).replace(/\s+\S*$/, '');
+      if (!name) continue;
+      head.textContent = name;
+      head.setAttribute('aria-label', 'Toggle explanation: ' + name);
+    }
+  }
+
   function setupChromeDropdowns() {
     splitEqDrops();
+    labelEmptyEqDrops();
     upgradeTutorialTopnav();
     fixDarkModeInlineColors();
     fitSvgBoxText();

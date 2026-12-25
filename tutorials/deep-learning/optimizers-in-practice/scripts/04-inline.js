@@ -77,7 +77,7 @@
     for (var j = 0; j < 3; j++) h += K.ci(304 + j * 12, Y2 - 5, 4.5, j < s.tick + 1 ? (j === 0 && bug === 'sched' && s.tick > 0 && s.used === null ? CB : CA) : '#dfe3e8');
     h += K.tx(170, 190, bug === 'sched' && c0 === 'opt' ? 'the step uses the second rate' : (s.used === 0 ? 'the step used the first rate' : ''), 15.5, 'middle', bug === 'sched' ? CB : '#555');
     svg.innerHTML = h;
-    /* loss curves: illustrative shapes, no numbers */
+    /* loss curves */
     var L0 = function (t) { return 0.12 + 0.82 * Math.exp(-t / 28) + 0.025 * Math.sin(t * 1.7) * Math.exp(-t / 90) + (t >= 70 && t < 74 ? 0.04 : 0); };
     var LB = {
       none: L0,

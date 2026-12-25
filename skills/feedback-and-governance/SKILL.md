@@ -28,7 +28,7 @@ Close the daily loop between the Content & Audio agent, the Skills & Tooling age
 1. Route every feedback item explicitly as `work` or `collect only`; treat unrouted items and contradictions as `collect only` until the user rules (`references/feedback-loop.md`).
 2. Frame every single user-flagged bug as the whole defect class so one shared mechanism and detector fix every occurrence (`references/feedback-loop.md`).
 3. Read received feedback and cited skills first-hand in full; a summary or relay report is never a read (`references/feedback-loop.md`).
-4. **Real planning (summary plans are banned):** Produce an exact item-by-item plan (every item named, measured, ordered, and owned — never a summary paragraph), run `>= 5` iterative adversarial review rounds where each round attacks the newly revised plan, and pass an explicit coverage check mapping every quoted user ask and standing rule (`0` unmapped gaps) before building or generating (`references/feedback-loop.md`).
+4. **Real planning (fake "here's the plan" summaries are banned — `tools/audit_plan.py`):** Read `references/what-real-planning-means.md` and pass `python3 skills/feedback-and-governance/tools/audit_plan.py plan.json` before building: list exact `sources_read` first-hand, map `100%` of `user_requirements` + `explicit_rejects` (`0` unmapped), write atomic steps with measurable `audit_check`, name `>= 3` concrete pre-build failure risks + mitigations, log real adversarial revisions catching `>= 1` flaw (no rubber-stamping), and list exact `post_build_audit` checks.
 5. Clear absorbed feedback items empty in the same pass as the verified `1280px` and `390px` fix, keeping blocked items with exact blockers named (`references/feedback-loop.md`).
 6. Only the Skills & Tooling agent edits `skills/`, deleting superseded text and syncing one secret-scanned canonical copy to GitHub `main` in the same pass (`references/feedback-loop.md`).
 7. Deliver learnings across sessions in one file-backed transfer packet, verified `1`-by-`1` per session with acknowledgement, a routing probe, and first rendered output (`references/feedback-loop.md`).
@@ -44,6 +44,7 @@ Close the daily loop between the Content & Audio agent, the Skills & Tooling age
 
 ## Pointer List
 
+- `references/what-real-planning-means.md` & `tools/audit_plan.py`: Read and run before EVERY non-trivial build/video/edit to distinguish real analytical planning from fake bullet summaries (`PLAN-1..PLAN-6`).
 - `references/feedback-loop.md`: Read when leaving feedback, receiving and absorbing feedback, reading or editing skills, syncing skills to GitHub, or proving cross-session adoption.
 - `references/default-review-and-safety.md`: Read before starting first-time or design-review work, running multi-agent search/plan/build rounds, or performing any potentially destructive cleanup or overwrite.
 

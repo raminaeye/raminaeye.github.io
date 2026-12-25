@@ -44,6 +44,13 @@ def _read_wav_mono(path: Path) -> tuple[int, list[float]]:
     return sr, mono
 
 
+BANNED_NOISY_SFX_SOURCES = {"white_noise_synth", "raw_noise", "static_noise", "pink_noise_synth", "unverified_synth", "noise"}
+
+
+def _detect_clipping(samples: list[float], threshold: float = 0.99, min_clipped: int = 8) -> int:
+    return sum(1 for s in samples if abs(s) >= threshold)
+
+
 def _rms_db(samples: list[float]) -> float:
     if not samples:
         return -120.0
@@ -146,6 +153,14 @@ def validate_audio_plan(
             tsr = float(ev["time_stretch_ratio"])
             if tsr < 0.80 or tsr > 1.25:
                 errors.append(f"AUD-5 sfx_event #{idx} time_stretch_ratio={tsr:.2f} outside [0.80, 1.25] (risks vocal/foley distortion)")
+        # AUD-9: Anti-noise SFX gate (must sound like real recognizable Foley, never static/white noise)
+        src_type = str(ev.get("source_type", "")).strip().lower()
+        if src_type in BANNED_NOISY_SFX_SOURCES:
+            errors.append(f"AUD-9 sfx_event #{idx} uses banned noisy source_type '{src_type}' (use clean real extracted Foley)")
+        if ev.get("sounds_like_noise") is True:
+            errors.append(f"AUD-9 sfx_event #{idx} flagged sounds_like_noise=true (replace with clean recognizable Foley)")
+        if "recognizable_eyes_closed" in ev and ev["recognizable_eyes_closed"] is not True:
+            errors.append(f"AUD-9 sfx_event #{idx} failed recognizable_eyes_closed test")
 
     # Optional disallowed_track_ids check (e.g. zero reuse when asked for a completely different song)
     disallowed = {str(t).strip() for t in (plan.get("disallowed_track_ids") or []) if str(t).strip()}
@@ -173,6 +188,8 @@ def validate_audio_plan(
         sil_thr = float(plan.get("silence_threshold_db", -45.0))
         sil_min = float(plan.get("min_silence_s", 0.25))
         planned = plan.get("planned_silences") or []
+        if _detect_clipping(samples) >= 8:
+            errors.append("AUD-9 hard digital clipping detected in stitched mix WAV (sounds harsh/noisy)")
         for gap in detect_silences(samples, sr, threshold_db=sil_thr, min_duration_s=sil_min):
             if not _overlaps_planned(gap, planned):
                 errors.append(f"AUD-6 unintended silence detected in mix at {gap[0]}s..{gap[1]}s (not in planned_silences)")

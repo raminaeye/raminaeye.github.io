@@ -22,6 +22,8 @@ import sys
 from pathlib import Path
 
 VALID_TEXT_MODES = {"none", "name_only"}
+BANNED_NEUTRAL_EMOTIONS = {"", "none", "neutral", "normal", "default", "blank", "flat", "calm", "n/a"}
+BANNED_CAMERA_EYELINES = {"camera", "screen", "viewer", "lens", "front", "fourth_wall"}
 
 
 def validate_storyboard(
@@ -90,6 +92,30 @@ def validate_storyboard(
                 errors.append(f"SB-7 {tag}: measured clip continuity check '{ckey}' failed")
         if "reference_mode" in sc and sc["reference_mode"] not in ("look_only", "story_approved"):
             errors.append(f"SB-7 {tag}: reference_mode must be 'look_only' or 'story_approved'")
+
+        # SB-8: Anti-facing-screen / eyeline check (characters look at scene partners/objects, not camera)
+        if sc.get("facing_screen") is True and sc.get("facing_camera_allowed") is not True:
+            errors.append(f"SB-8 {tag}: character facing_screen=true without explicit facing_camera_allowed=true (look at scene partner/object, not screen)")
+        if "eyeline_target" in sc:
+            eye = str(sc.get("eyeline_target") or "").strip().lower()
+            if not eye or (eye in BANNED_CAMERA_EYELINES and sc.get("facing_camera_allowed") is not True):
+                errors.append(f"SB-8 {tag}: invalid eyeline_target '{eye}' (must look at a concrete in-scene target, not screen/camera)")
+
+        # SB-9: Anti-mid-clip identity drift & anti-nonsense physical/story plausibility
+        for ikey in ("start_identity_ok", "mid_identity_ok", "end_identity_ok", "identity_locked"):
+            if ikey in sc and sc[ikey] is not True:
+                errors.append(f"SB-9 {tag}: character identity drifted ({ikey} != true — audit start/mid/end frames)")
+        for pkey in ("physical_plausibility_ok", "no_nonsense_objects", "follows_instructions"):
+            if pkey in sc and sc[pkey] is not True:
+                errors.append(f"SB-9 {tag}: failed '{pkey}' (reject physics/story nonsense or ignored user instructions)")
+
+        # SB-10: Expressive facial emotion (ban deadpan/neutral faces on character scenes)
+        if "facial_emotion" in sc:
+            emo = str(sc.get("facial_emotion") or "").strip().lower()
+            if emo in BANNED_NEUTRAL_EMOTIONS:
+                errors.append(f"SB-10 {tag}: facial_emotion '{emo}' is blank/neutral — specify clear expressive acting (e.g. 'wide-eyed panic', 'smug grin', 'furious scowl')")
+        if "emotion_readable_on_face" in sc and sc["emotion_readable_on_face"] is not True:
+            errors.append(f"SB-10 {tag}: emotion_readable_on_face != true (regenerate until facial emotion reads clearly)")
         mt = sc.get("music_track_id")
         if mt is not None:
             scenes_with_music += 1

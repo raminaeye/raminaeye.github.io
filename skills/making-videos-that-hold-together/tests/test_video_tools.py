@@ -151,6 +151,119 @@ class TestVideoTools(unittest.TestCase):
             self.assertTrue(any("disallowed track_id" in e for e in s_errs), s_errs)
             self.assertTrue(any("measured_lra_lu" in e for e in s_errs), s_errs)
 
+            # AUD-9 anti-noise SFX gate
+            noisy = {
+                "storyboard_approved": True,
+                "audition_completed": True,
+                "sfx_events": [
+                    {
+                        "sample_id": "buzz_1",
+                        "source_type": "white_noise_synth",
+                        "sounds_like_noise": True,
+                        "recognizable_eyes_closed": False,
+                        "listen_verdict": "PASS",
+                    }
+                ],
+            }
+            n_errs = aud.validate_audio_plan(noisy)
+            self.assertTrue(any("AUD-9" in e and "white_noise_synth" in e for e in n_errs), n_errs)
+            self.assertTrue(any("AUD-9" in e and "sounds_like_noise" in e for e in n_errs), n_errs)
+            self.assertTrue(any("AUD-9" in e and "recognizable_eyes_closed" in e for e in n_errs), n_errs)
+
+    def test_storyboard_blocks_camera_facing_mid_drift_nonsense_and_deadpan_faces(self):
+        sb = _load_tool("audit_storyboard")
+        bad = [
+            {
+                "scene": 1,
+                "description": "Hero stares at camera, morphs mid-clip, neutral face, random floating blender",
+                "image": "scene-01.png",
+                "expected_count": 1,
+                "visible_count": 1,
+                "duplicates": 0,
+                "missing": 0,
+                "costume_match": True,
+                "prop_match": True,
+                "facing_screen": True,
+                "eyeline_target": "camera",
+                "start_identity_ok": True,
+                "mid_identity_ok": False,
+                "end_identity_ok": True,
+                "physical_plausibility_ok": False,
+                "no_nonsense_objects": False,
+                "follows_instructions": False,
+                "facial_emotion": "neutral",
+                "emotion_readable_on_face": False,
+            }
+        ]
+        errs = sb.validate_storyboard(bad, max_cast=2)
+        self.assertTrue(any("SB-8" in e and "facing_screen" in e for e in errs), errs)
+        self.assertTrue(any("SB-8" in e and "eyeline_target" in e for e in errs), errs)
+        self.assertTrue(any("SB-9" in e and "mid_identity_ok" in e for e in errs), errs)
+        self.assertTrue(any("SB-9" in e and "physical_plausibility_ok" in e for e in errs), errs)
+        self.assertTrue(any("SB-9" in e and "follows_instructions" in e for e in errs), errs)
+        self.assertTrue(any("SB-10" in e and "facial_emotion" in e for e in errs), errs)
+        self.assertTrue(any("SB-10" in e and "emotion_readable_on_face" in e for e in errs), errs)
+
+    def test_audit_plan_rejects_fake_summary_plan_and_passes_real_plan(self):
+        plan_mod_path = SKILL_ROOT.parent / "feedback-and-governance" / "tools" / "audit_plan.py"
+        spec = importlib.util.spec_from_file_location("audit_plan", plan_mod_path)
+        ap_mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(ap_mod)
+
+        fake_plan = {
+            "sources_read": [],
+            "user_requirements": [{"requirement": "No camera staring", "mapped_step_ids": []}],
+            "steps": [{"id": "s1", "action": "fix it", "expected_output": "", "audit_check": "looks good"}],
+            "risks_and_mitigations": [{"risk": "bugs", "mitigation": "check"}],
+            "adversarial_reviews": [{"flaw_found": "none", "plan_change_made": ""}],
+            "post_build_audit": ["looks good"],
+        }
+        f_errs = ap_mod.validate_plan(fake_plan)
+        for code in ("PLAN-1", "PLAN-2", "PLAN-3", "PLAN-4", "PLAN-5", "PLAN-6"):
+            self.assertTrue(any(code in e for e in f_errs), f"Expected {code} in {f_errs}")
+
+        real_plan = {
+            "sources_read": ["skills/making-videos-that-hold-together/SKILL.md", "feedback/FEEDBACK-REPORT.md"],
+            "user_requirements": [
+                {"requirement": "No duplicate characters and no camera staring", "mapped_step_ids": ["s1"]},
+                {"requirement": "Clean Foley SFX, never static noise", "mapped_step_ids": ["s2"]},
+            ],
+            "explicit_rejects": [
+                {"do_not_do": "Do not let character face the screen", "enforced_by": "audit_storyboard.py SB-8"}
+            ],
+            "steps": [
+                {
+                    "id": "s1",
+                    "action": "Lock 1-2 character frames with partner eyelines and expressive facial acting",
+                    "expected_output": "scene-01.png..scene-03.png + storyboard.json",
+                    "audit_check": "python3 skills/making-videos-that-hold-together/tools/audit_storyboard.py storyboard.json",
+                },
+                {
+                    "id": "s2",
+                    "action": "Extract clean Foley SFX and mix per-scene overlapping music stems",
+                    "expected_output": "mix.wav, cues.wav, music.wav, audio_plan.json",
+                    "audit_check": "python3 skills/making-videos-that-hold-together/tools/audit_audio_stitch.py --plan audio_plan.json --mix mix.wav",
+                },
+            ],
+            "risks_and_mitigations": [
+                {"risk": "Duplicate character in frame", "mitigation": "Cap cast <= 2 and verify duplicates==0 in SB-3"},
+                {"risk": "Mid-clip character identity drift", "mitigation": "Sample 2s/5s/8s frames and verify start/mid/end identity in SB-9"},
+                {"risk": "SFX sounds like static noise", "mitigation": "Use real extracted Foley and pass AUD-9 eyes-closed check"},
+            ],
+            "adversarial_reviews": [
+                {
+                    "round": 1,
+                    "flaw_found": "Scene 2 lacked a specific facial emotion and risked neutral expression",
+                    "plan_change_made": "Added explicit 'wide-eyed panic' emotion + SB-10 face check to s1",
+                }
+            ],
+            "post_build_audit": [
+                "Run audit_storyboard.py + audit_audio_stitch.py with 0 errors",
+                "Inspect 2s/5s/8s frames of every clip for identity, eyeline, emotion, and plausibility",
+            ],
+        }
+        self.assertEqual(ap_mod.validate_plan(real_plan), [])
+
 
 if __name__ == "__main__":
     unittest.main()

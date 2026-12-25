@@ -1,7 +1,7 @@
 
 (function () {
   var K = window.OPK;
-  var COL = ['#1f618d', '#ca6f1e'];
+  var COL = ['var(--fig-blue)', 'var(--fig-amber)'];
   /* relative heights only: the common weight has a long history, the rare one a short one */
   var g = [1.0, 1.0], Gold = [9.0, 0.6];
   function bars(step) {
@@ -10,8 +10,8 @@
     h += K.tx(110, 18, names[0], 15.5, 'middle', COL[0], 1) + K.tx(260, 18, names[1], 15.5, 'middle', COL[1], 1);
     rows.forEach(function (r, j) {
       var y = 34 + j * 40, act = (j <= step) ? 1 : 0.3, hi = (j === step);
-      h += '<g style="opacity:' + (j <= step ? 1 : 0.28) + '">';
-      h += K.tx(4, y + 22, r[0], 15.5, 'start', '#2c3e50', 1);
+      h += '<g style="opacity:' + (j <= step ? 1 : 0.45) + '">';
+      h += K.tx(4, y + 22, r[0], 15.5, 'start', 'var(--fig-ink)', 1);
       for (var w = 0; w < 2; w++) {
         var val;
         if (j === 0) val = g[w];
@@ -23,13 +23,13 @@
         var len = Math.max(4, Math.min(1, val / maxv) * 110), x0 = w === 0 ? 55 : 205;
         if (j === 2 && step >= 2) {
           var oldLen = Math.min(1, Gold[w] / maxv) * 110;
-          h += K.rc(x0, y + 6, oldLen, 22, '#d6dbdf') + K.rc(x0 + oldLen, y + 6, len - oldLen, 22, COL[w]);
+          h += K.rc(x0, y + 6, oldLen, 22, 'var(--fig-grid)') + K.rc(x0 + oldLen, y + 6, len - oldLen, 22, COL[w]);
         } else h += K.rc(x0, y + 6, len, 22, COL[w]);
-        if (hi) h += K.rc(x0 - 3, y + 3, 116, 28, 'none', '#2c3e50');
+        if (hi) h += K.rc(x0 - 3, y + 3, 116, 28, 'none', 'var(--fig-ink)');
       }
       h += '</g>';
     });
-    h += K.tx(4, 238, 'grey: total from earlier steps', 15.5, 'start', '#555');
+    h += K.tx(4, 238, 'grey: total from earlier steps', 15.5, 'start', 'var(--fig-muted)');
     return h;
   }
   window.OPWALK('agWalk', 5, bars, [

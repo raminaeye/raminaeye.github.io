@@ -6,7 +6,7 @@
   function col(v) { v = Math.max(-2.2, Math.min(2.2, v)) / 2.2; var a = Math.abs(v);
     var c = v >= 0 ? 'var(--fig-amber)' : 'var(--fig-blue)';
     return 'color-mix(in srgb, ' + c + ' ' + Math.round(a * 90) + '%, var(--fig-panel))'; }
-  /* one image: 16 channels, each a 3x3 pattern with its own offset and scale (illustrative) */
+  /* one image: 16 channels, each a 3x3 pattern with its own offset and scale*/
   var P = [[1, 0, -1, 1, 0, -1, 1, 0, -1], [1, 1, 1, 0, 0, 0, -1, -1, -1], [0, 1, 0, 1, -2, 1, 0, 1, 0], [1, -1, 1, -1, 1, -1, 1, -1, 1]];
   var OFF = [1.6, 1.2, 0.9, 1.4, -1.3, -0.9, -1.6, -1.1, 0.4, 0.2, 0.6, 0.1, -0.3, 1.8, -1.8, 0.0];
   var SC = [0.5, 0.7, 0.4, 0.6, 0.5, 0.8, 0.4, 0.6, 1.4, 1.1, 1.6, 1.2, 0.7, 0.4, 0.5, 1.0];
@@ -26,7 +26,7 @@
     var rows = [['G = 1: LayerNorm', 1], ['GroupNorm', 4], ['G = C: InstanceNorm', 8]];
     var rowIds = ['gn-fam-ln', 'gn-fam-gn', 'gn-fam-in'];
     rows.forEach(function (r, k) { var y = 56 + k * 96, rg = el('g', { id: rowIds[k] }, g);
-      var t = el('text', { x: 32, y: y - 14, style: 'fill:var(--fig-ink);font-size:13.5px;font-weight:400' }, rg); t.textContent = r[0];
+      var t = el('text', { x: 32, y: y - 14, style: 'fill:var(--fig-ink);font-size:21px;font-weight:400' }, rg); t.textContent = r[0];
       for (var c = 0; c < 8; c++) { el('rect', { x: 32 + c * 72, y: y, width: 56, height: 36, rx: 5, style: 'fill:var(--fig-panel);stroke:var(--fig-border);stroke-width:1px' }, rg); }
       var per = 8 / r[1]; for (var q = 0; q < r[1]; q++) el('rect', { x: 28 + q * per * 72, y: y - 6, width: per * 72 - 8, height: 48, rx: 8, 'class': 'gn-br', style: 'stroke:' + GC[q % 4] }, rg); });
   })();
@@ -76,8 +76,8 @@
     function inorm(v) { var mu = v.reduce(function (a, b) { return a + b; }, 0) / 9, sd = Math.sqrt(v.reduce(function (a, b) { return a + (b - mu) * (b - mu); }, 0) / 9 + 1e-5); return v.map(function (x) { return (x - mu) / sd; }); }
     [['before', [dim, hi], 32, 'gn-style-before'], ['after InstanceNorm', [inorm(dim), inorm(hi)], 352, 'gn-style-after']].forEach(function (p) {
       var pg = el('g', { id: p[3] }, g);
-      var t = el('text', { x: p[2] + 126, y: 40, 'text-anchor': 'middle', style: 'fill:var(--fig-ink);font-size:13.5px;font-weight:400' }, pg); t.textContent = p[0];
-      p[1].forEach(function (v, j) { var cs = sheet(pg, p[2] + j * 144, 64, 36); paint(cs, v); var l = el('text', { x: p[2] + j * 144 + 54, y: 202, 'text-anchor': 'middle', 'class': 'mtd-sub', style: 'font-size:13.5px;font-weight:400' }, pg); l.textContent = j ? 'channel 2' : 'channel 1'; });
+      var t = el('text', { x: p[2] + 126, y: 40, 'text-anchor': 'middle', style: 'fill:var(--fig-ink);font-size:21px;font-weight:400' }, pg); t.textContent = p[0];
+      p[1].forEach(function (v, j) { var cs = sheet(pg, p[2] + j * 144, 64, 36); paint(cs, v); var l = el('text', { x: p[2] + j * 144 + 54, y: 202, 'text-anchor': 'middle', 'class': 'mtd-sub', style: 'font-size:21px;font-weight:400' }, pg); l.textContent = j ? 'channel 2' : 'channel 1'; });
     });
   })();
 })();

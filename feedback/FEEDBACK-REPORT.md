@@ -535,3 +535,5 @@ Collect only, 2026-12-24. Transformers lane checks678 headline resolved and land
 - Efficientnet code notes dropdown package collect only lesson, one notes list wrapped in code-drop with items unchanged, zero code lines over 44, stale base css refreshed by autofix, preexisting EQ-7 DIAG-9 CODE-4 SIDECAR-KIND-1 warnings named, ear phone marker movement UNTESTED.
 
 - Transformer-cost walkthrough placement collect only lesson, unit 26 spoke Figure 4 on a three figure page so the opening was changed to This list gathers before synthesis, stale paragraph ids retargeted without changing spoken text, measured sidecar only, ear phone marker movement UNTESTED.
+
+- RNN code notes package collect only lesson, all three notes lists already inside code-drop on fresh origin so the sheeted wrap was stale, one 62 character optimizer line reflowed to fit 44 with bands shifted and setup line range updated, stale base css refreshed by autofix, four disconnected fig-unrolled output arrows landed on new output chips so DIAG-12 passes and preexisting CODE-4 warnings named, ear phone marker movement UNTESTED.

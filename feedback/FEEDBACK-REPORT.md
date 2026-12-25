@@ -4,3 +4,4 @@
 - SSL batch collect only, disclaimer wording and tool weight and adaptive dark figures fixed across quantization masked kd darts nas-one-shot normalization-quantization, generalize DISC-1 and DARK guards to closed drop bodies and script comments, ear phone marker movement KaTeX UNTESTED.
 - Transformer checks747 and checks748 collect only, disclaimer and coloring and marker defects generalized, means coloring owner runtime term list, ear phone marker movement KaTeX UNTESTED.
 - LLM1 tokenizers labels and wordpiece marker collect only, CODE-FIT-1 rendered proof and marker retargeting generalized, execution risk sheeting on fresh origin checkout should not block plain go ahead packages, ear phone marker movement UNTESTED.
+- Deep rnn collect only, plates stepper canvas equation terms fixed, narration splice part owed, ear phone marker movement KaTeX UNTESTED.

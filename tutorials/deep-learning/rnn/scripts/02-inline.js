@@ -65,7 +65,7 @@
                 vis('uw-mem-' + n, step >= n);
                 var c = $('uw-cell-' + n);
                 if (c) {
-                    c.setAttribute('fill', n === step ? '#d6eaf8' : '#ebf5fb');
+                    c.style.fill = n === step ? 'var(--fig-blue-fill)' : 'var(--fig-panel)';
                     c.setAttribute('stroke-width', n === step ? '3.5' : '2');
                 }
             }
@@ -77,13 +77,13 @@
                 var hOn = (step === hn + 1), hShow = (hn === 1 || step >= hn);
                 if (ha) {
                     ha.setAttribute('opacity', hShow ? '1' : '0');
-                    ha.setAttribute('stroke', hOn ? '#8e44ad' : '#bdc3c7');
+                    ha.style.stroke = hOn ? 'var(--fig-violet)' : 'var(--fig-muted)';
                     ha.setAttribute('stroke-width', hOn ? '3' : '2');
                     ha.setAttribute('marker-end', hOn ? 'url(#uwHeadOn)' : 'url(#uwHeadOff)');
                 }
                 if (hl) {
                     hl.setAttribute('opacity', hShow ? '1' : '0');
-                    hl.setAttribute('fill', hOn ? '#8e44ad' : '#566573');
+                    hl.style.fill = hOn ? 'var(--fig-violet)' : 'var(--fig-muted)';
                 }
             }
             prev.disabled = (step <= 1);

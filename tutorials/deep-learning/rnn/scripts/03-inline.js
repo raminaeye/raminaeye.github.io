@@ -72,7 +72,8 @@
             function X(t) { return padL + t / Math.max(1, T - 1) * pw; }
             function Y(v) { return padT + (vmax - v) / (vmax - vmin) * ph; }
 
-            ctx.fillStyle = "#ffffff";
+            var cs = getComputedStyle(document.documentElement); var tok = function(n,f){ var v = cs.getPropertyValue(n).trim(); return v || f; };
+            ctx.fillStyle = tok("--fig-panel", "#ffffff");
             ctx.fillRect(0, 0, cw, ch);
 
             // exploded zone (log10 > 2) and vanished zone (log10 < -2)
@@ -84,9 +85,9 @@
             ctx.fillRect(padL, Y(2), pw, Y(-2) - Y(2));
 
             // gridlines at powers of ten
-            ctx.strokeStyle = "#e1e4e8";
+            ctx.strokeStyle = tok("--fig-grid", "#e1e4e8");
             ctx.lineWidth = 1;
-            ctx.fillStyle = "#777";
+            ctx.fillStyle = tok("--fig-muted", "#777");
             ctx.font = "12px sans-serif";
             ctx.textAlign = "right";
             var e;
@@ -100,23 +101,23 @@
             }
 
             // x ticks
-            ctx.fillStyle = "#777";
+            ctx.fillStyle = tok("--fig-muted", "#777");
             ctx.textAlign = "center";
             var step = T <= 10 ? 1 : (T <= 25 ? 5 : 10);
             for (var t = 0; t <= T - 1; t += step) {
                 ctx.fillText(String(t), X(t), ch - 18);
             }
-            ctx.fillStyle = "#555";
+            ctx.fillStyle = tok("--fig-ink", "#555");
             ctx.fillText("t (timesteps back)", padL + pw / 2, ch - 3);
 
             /* zone labels sit in the right margin beside their bands, outside
                the plot, so the curve can never cross them. */
             ctx.textAlign = "left";
-            ctx.font = "bold 12px sans-serif";
-            ctx.fillStyle = "#c0392b";
+            ctx.font = "12px sans-serif";
+            ctx.fillStyle = tok("--fig-rose", "#c0392b");
             ctx.fillText("exploded", padL + pw + 6, (Y(vmax) + Y(2)) / 2 + 4);
             ctx.fillText("vanished", padL + pw + 6, (Y(-2) + Y(vmin)) / 2 + 4);
-            ctx.fillStyle = "#1e8449";
+            ctx.fillStyle = tok("--fig-teal", "#1e8449");
             ctx.fillText("usable", padL + pw + 6, (Y(2) + Y(-2)) / 2 + 4);
             ctx.font = "12px sans-serif";
 
@@ -129,7 +130,7 @@
                    step. The solid trace starts at t = 1. */
                 ctx.save();
                 ctx.setLineDash([5, 5]);
-                ctx.strokeStyle = "#aeb9c4";
+                ctx.strokeStyle = tok("--fig-muted", "#aeb9c4");
                 ctx.lineWidth = 1.5;
                 ctx.beginPath();
                 var ghostT = Math.min(T - 1, Math.max(1, Math.ceil(T * 0.12)));
@@ -142,7 +143,7 @@
                 ctx.stroke();
                 ctx.restore();
             }
-            ctx.strokeStyle = "#2980b9";
+            ctx.strokeStyle = tok("--fig-blue", "#2980b9");
             ctx.lineWidth = 2.5;
             ctx.beginPath();
             for (t2 = 0; t2 <= K; t2++) {
@@ -155,7 +156,7 @@
 
             // endpoint dot
             var vT = K * Math.log(w) / Math.LN10;
-            ctx.fillStyle = "#2980b9";
+            ctx.fillStyle = tok("--fig-blue", "#2980b9");
             ctx.beginPath();
             ctx.arc(X(K), Y(Math.max(vmin, Math.min(vmax, vT))), 5, 0, 2 * Math.PI);
             ctx.fill();
@@ -226,6 +227,7 @@
         tSlider.addEventListener('input', function() { gradFull = true; if (gradPlaying) gradStopPlay(600); else draw(); });
         wSlider.addEventListener('input', function() { gradFull = true; if (gradPlaying) gradStopPlay(600); else draw(); });
         window.addEventListener('resize', draw);
+        document.addEventListener('site-theme-change', draw);
         draw();
     })();
     

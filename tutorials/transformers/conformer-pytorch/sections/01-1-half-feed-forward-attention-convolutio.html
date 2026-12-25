@@ -1,6 +1,6 @@
 <h2 id="implementation"><span class="secnum">1</span> Half feed-forward, attention, convolution, half feed-forward</h2>
 <p>The block piece by piece, starting with the <var class="term">macaron</var> FFN. Each half is a two-layer MLP, a multilayer perceptron made of stacked linear layers, whose <var class="term">residual</var> is scaled by <var class="num">\(0.5\)</var>, so each half adds only half of its feed-forward output to the residual stream, which is the macaron design.</p>
-<pre class="cs" data-cs="8-8,10-12"><code class="language-python">import torch.nn as nn
+<pre class="cs" data-cs="8,10-11"><code class="language-python">import torch.nn as nn
 (KERNEL, STRIDE, MODEL_WIDTH) = (31, 4, 256)
 P = 0.1  # dropout rate
 
@@ -10,14 +10,13 @@ class FFN(nn.Module):
         self.net = nn.Sequential(nn.LayerNorm(d), nn.Linear(d, 4 * d), nn.SiLU(), nn.Dropout(P), nn.Linear(4 * d, d), nn.Dropout(P))  # Swish
 
     def forward(self, x):
-  # half-step residual
-        return x + self.net(x) / 2</code></pre>
+        return x + self.net(x) / 2  # half-step residual</code></pre>
 <div class="code-drop"><button aria-expanded="false" class="code-drop-head" type="button">Code notes</button><div class="code-drop-body"><ol class="cs-notes">
 <li><span class="cs-n">1</span>LayerNorm, expand <var>\(4\times\)</var>, Swish, dropout, project back. Swish, also called SiLU, is a smooth activation: each value is scaled by the sigmoid of itself, so large values pass through nearly unchanged while small ones shrink toward zero. <a href="dropout.html#dropout">Dropout</a> zeroes a random share <code>P</code> of values in training only; the rate is a tuning choice, since too much can slow fitting and too little can leave overfitting unchecked.</li>
 <li><span class="cs-n">2</span>Half-step residual: only half the output is added.</li>
 </ol></div></div>
 <p>Next, <var class="term">self-attention</var>. <code>MHSA</code> wraps PyTorch's built-in <code>nn.MultiheadAttention</code> with a pre-norm and a <var class="term">residual</var>. It leaves out the relative-position bonus, which is in <a href="conformer.html#mhsa">Attention with relative positions</a> (The <var class="term">Conformer</var> Block), so this attention call itself carries no frame order and order reaches it only through frame content and the convolution. Its mask <code>m</code> is True where a key is hidden, PyTorch's convention.</p>
-<pre class="cs" data-cs="6-7,10-15"><code class="language-python">MHA = nn.MultiheadAttention
+<pre class="cs" data-cs="6-7,9-14"><code class="language-python">MHA = nn.MultiheadAttention
 
 class MHSA(nn.Module):
     def __init__(self, d, n):
@@ -25,8 +24,7 @@ class MHSA(nn.Module):
         self.ln = nn.LayerNorm(d)
         self.attn = MHA(d, n, dropout=P, batch_first=True)
 
-  # m: True = key hidden
-    def forward(self, x, m=None):
+    def forward(self, x, m=None):  # m: True = key hidden
         q = self.ln(x)
         kw = dict(attn_mask=m)
         att = self.attn
@@ -37,7 +35,7 @@ class MHSA(nn.Module):
 <li><span class="cs-n">2</span>Query, key and value are all the normed frames <code>q</code>, which makes it self-attention. A two-dimensional boolean <code>m</code> is shared by every batch item and head, with one entry per query and key pair; True hides that key. That shared shape cannot hide padded keys when utterances have different lengths, so a padded batch needs a mask with a batch axis or a separate padding mask. Every query row needs at least one visible key, or softmax has nothing to weight and that row becomes not a number. Padded query rows need a dummy visible key for the same reason, with their outputs dropped, or that not a number spreads through the residual and convolution into real frames. The output is added back as a residual.</li>
 </ol></div></div>
 <p>Now the <var class="term">convolution</var> module, the class <code>Conv</code>, named after the Conv term of the block. Conv1d wants channels first, hence the transposes. The padding keeps the length only for an odd kernel <var>\(k\)</var>, so PyTorch ports use an odd kernel, and this class needs that odd check, since an even kernel shrinks the time axis by one and the residual add then mismatches. BatchNorm, short for <var class="term">batch normalization</var>, rescales each channel using statistics measured over the batch and the time positions together, padded frames included. The <var class="term">depthwise</var> kernel is 31 encoder frames wide; encoder frames sit 40 ms apart, from the 10 ms filterbank hop and subsampling by four, making the span about <var class="num">\(1.24\)</var> seconds.</p>
-<pre class="cs" data-cs="6-6,6-6,6-6,8-14"><code class="language-python">class Conv(nn.Module):
+<pre class="cs" data-cs="6,6,6,8-13"><code class="language-python">class Conv(nn.Module):
     def __init__(self, d, k):
         super().__init__()
         self.ln = nn.LayerNorm(d)
@@ -45,8 +43,7 @@ class MHSA(nn.Module):
         self.net = nn.Sequential(nn.Conv1d(d, 2*d, 1), nn.GLU(dim=1), nn.Conv1d(d, d, k, groups=d, padding=pad), nn.BatchNorm1d(d), nn.SiLU(), nn.Conv1d(d, d, 1), nn.Dropout(P))  # depthwise conv
 
     def forward(self, x):
-  # Conv1d wants (B, d, T)
-        h = self.ln(x)
+        h = self.ln(x)  # Conv1d wants (B, d, T)
         h = h.transpose(1, 2)
         h = self.net(h)
         h = h.transpose(1, 2)
@@ -59,7 +56,7 @@ class MHSA(nn.Module):
 <li><span class="cs-n">4</span>Transposes to channels first and back, with a residual around the module.</li>
 </ol></div></div>
 <p><code>ConformerBlock</code> puts the three classes together; its <code>forward</code> runs the lines from <a href="conformer.html#conformer-block">Inside the block</a> (The <var class="term">Conformer</var> Block) in order.</p>
-<pre class="cs" data-cs="4-15,17-18"><code class="language-python">class ConformerBlock(nn.Module):
+<pre class="cs" data-cs="4-15,17"><code class="language-python">class ConformerBlock(nn.Module):
     def __init__(self, d, n, k):
         super().__init__()
         self.ffn1 = FFN(d)
@@ -75,28 +72,24 @@ class MHSA(nn.Module):
         x = self.ffn2(x)
         return self.ln(x)
 
-# Conformer (M) sizes, odd kernel
-blk = ConformerBlock(256, 4, KERNEL)</code></pre>
+blk = ConformerBlock(256, 4, KERNEL)  # Conformer (M) sizes, odd kernel</code></pre>
 <div class="code-drop"><button aria-expanded="false" class="code-drop-head" type="button">Code notes</button><div class="code-drop-body"><ol class="cs-notes">
 <li><span class="cs-n">1</span>The order is half feed-forward, attention, convolution, half feed-forward, then LayerNorm. The mask goes only to attention. In a padded batch it must also hide padded keys, and the convolution and BatchNorm still see padded frames unless lengths are handled outside this block, as the torchaudio path in Section 2 does.</li>
 <li><span class="cs-n">2</span>One block at Conformer (M) width 256, 4 heads, with the depthwise kernel 31 wide.</li>
 </ol></div></div>
 <hr/>
 <p>One linear layer gives each frame a score per vocabulary item, and <var class="term">softmax</var> turns those scores (logits) into probabilities. A <a href="ctc-loss.html"><var class="term">CTC loss</var></a> (connectionist temporal classification) then aligns them with the text without anyone marking which frame belongs to which character: it lets frames emit a blank, collapses repeats, and adds up the probability of every frame-by-frame path that collapses to the right text.</p>
-<pre class="cs" data-cs="4-7,8-11,12-15"><code class="language-python">import torch, torch.nn as nn
+<pre class="cs" data-cs="4-6,7-9,10-12"><code class="language-python">import torch, torch.nn as nn
 (BATCH, SEQ_LEN, TGT_LEN, VOCAB_SIZE) = (2, 40, 8, 32)
 B, T, V = BATCH, SEQ_LEN, VOCAB_SIZE
 enc_out = torch.randn(B, T, 256)
 head = nn.Linear(256, V)
-  # (B, T, V) log-probabilities
-lp = head(enc_out).log_softmax(-1)
-  # toy targets; 0 is the blank
-tgt = torch.randint(1, V, (B, TGT_LEN))
+lp = head(enc_out).log_softmax(-1)  # (B, T, V) log-probabilities
+tgt = torch.randint(1, V, (B, TGT_LEN))  # toy targets; 0 is the blank
 n = torch.full((B,), T)
 tn = torch.full((B,), TGT_LEN)
 ctc = nn.CTCLoss(blank=0)
-  # CTCLoss wants (T, B, V)
-lp = lp.transpose(0, 1)
+lp = lp.transpose(0, 1)  # CTCLoss wants (T, B, V)
 loss = ctc(lp, tgt, n, tn)</code></pre>
 <div class="code-drop"><button aria-expanded="false" class="code-drop-head" type="button">Code notes</button><div class="code-drop-body"><ol class="cs-notes">
 <li><span class="cs-n">1</span>Encoder output to per-frame log-probabilities over a vocabulary of <code>V</code> tokens.</li>

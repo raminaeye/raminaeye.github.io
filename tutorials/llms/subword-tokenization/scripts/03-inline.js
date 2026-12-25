@@ -223,6 +223,7 @@ function tokClip(s, maxBytes) {
         : ' Merge list so far, in order, ' + made.slice(0, nMerged).map(function (m, k) { return (k + 1) + ', ' + m.a + ' plus ' + m.b + ' makes ' + m.a + m.b; }).join('; ') + '.';
       svg.setAttribute('aria-label', stageName + '. Corpus rows. ' + rowText + '.' + pairText + listText);
     }
+    root.wtStep = function (i) { show(Math.max(0, Math.min(LAST, i))); };
     prev.addEventListener('click', function () { if (step > 0) show(step - 1); });
     next.addEventListener('click', function () { if (step < LAST) show(step + 1); });
     function fitRead() {
@@ -334,6 +335,11 @@ function tokClip(s, maxBytes) {
     window.addEventListener('resize', function () {
       if (window.innerWidth !== lastW) { lastW = window.innerWidth; draw(); }
     });
+    root.wtStep = function () {
+      key = 'code';
+      btns.forEach(function (x) { x.setAttribute('aria-pressed', x.getAttribute('data-k') === key ? 'true' : 'false'); });
+      range.value = '30'; draw();
+    };
     draw();
   })();
   

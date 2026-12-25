@@ -1,26 +1,38 @@
 <h2 id="code"><span class="secnum">9</span> Actor-Critic in PyTorch</h2>
 <p>A toy A2C for Pong, to read rather than run; Pong offers six actions: stay, fire, up, down, up with fire, and down with fire. We keep the three paddle moves: up, stay, and down. The code uses gymnasium, the library that runs the games, and ale_py, the Atari game set it loads. Some of its settings follow the Stable-Baselines3 A2C defaults; Stable-Baselines3 is a library of ready-made reinforcement learning algorithms. The code comes in six pieces in the order it runs, each with its own notes.</p>
 <p><strong>Settings and Pong workers.</strong></p>
-<pre class="cs" data-cs="1-4,6-13,15-20"><code class="language-python">import gymnasium as gym, ale_py
+<pre class="cs" data-cs="1-5,7-18,20-32"><code class="language-python">import gymnasium as gym, ale_py
 import torch
 from torch import nn
-from torch.distributions import Categorical
+from torch.distributions \
+    import Categorical
 
 gym.register_envs(ale_py)
-MOVES = [2, 0, 3]   # Atari action numbers: 2 moves the paddle up, 0 stays, 3 moves it down
-n_envs, n_steps, gamma, lam, c_v, c_h, GRAD_CAP = 16, 5, 0.99, 0.95, 0.5, 0.01, 0.5   # lambda 0.95 leans toward the whole return
-# network shapes from the A3C paper, Mnih et al. 2016: 16 then 32 channels (a channel is one learned pattern the network looks for), 256 hidden
-FRAMES, C1, C2, HIDDEN, N_MOVES = 4, 16, 32, 256, 3
-FLAT = C2 * 9 * 9   # 32 channels on a 9 by 9 map: 2592
-EPS_FLOOR = 1e-5   # Stable-Baselines3 A2C default
-LEARNING_RATE = 7e-4   # Stable-Baselines3 A2C default
+MOVES = [2, 0, 3]
+n_envs, n_steps = 16, 5
+gamma, lam = 0.99, 0.95
+c_v, c_h, GRAD_CAP = 0.5, 0.01, 0.5
+# A3C shapes: 16, 32 channels,
+# 256 hidden
+FRAMES, C1, C2 = 4, 16, 32
+HIDDEN, N_MOVES = 256, 3
+FLAT = C2 * 9 * 9
+EPS_FLOOR = 1e-5
+LEARNING_RATE = 7e-4
 
 def make_pong():
-    env = gym.make("ALE/Pong-v5", frameskip=1)   # the emulator, the program that runs the game, itself skips no frames
-    env = gym.wrappers.AtariPreprocessing(env, frame_skip=4)   # each chosen move repeats for 4 frames
-    return gym.wrappers.FrameStackObservation(env, 4)   # stacks the last 4 screens into one state
-envs = gym.vector.SyncVectorEnv([make_pong] * n_envs,   # steps all the games together, one after another
-    autoreset_mode=gym.vector.AutoresetMode.SAME_STEP)</code></pre>
+    env = gym.make(
+        "ALE/Pong-v5", frameskip=1)
+    env = gym.wrappers \
+        .AtariPreprocessing(
+            env, frame_skip=4)
+    return gym.wrappers \
+        .FrameStackObservation(
+            env, 4)
+envs = gym.vector.SyncVectorEnv(
+    [make_pong] * n_envs,
+    autoreset_mode=gym.vector \
+        .AutoresetMode.SAME_STEP)</code></pre>
 <div class="code-drop">
 <button aria-expanded="false" class="code-drop-head" type="button">Code notes</button>
 <div class="code-drop-body">
@@ -32,18 +44,29 @@ envs = gym.vector.SyncVectorEnv([make_pong] * n_envs,   # steps all the games to
 </div>
 </div>
 <p><strong>One shared body, two heads.</strong></p>
-<pre class="cs" data-cs="1-7,8-9,10-12"><code class="language-python">class ActorCritic(nn.Module):
+<pre class="cs" data-cs="1-14,15-18,19-23"><code class="language-python">class ActorCritic(nn.Module):
     def __init__(self):
         super().__init__()
         self.body = nn.Sequential(
-            nn.Conv2d(FRAMES, C1, 8, stride=4), nn.ReLU(),
-            nn.Conv2d(C1, C2, 4, stride=2), nn.ReLU(),
-            nn.Flatten(), nn.Linear(FLAT, HIDDEN), nn.ReLU())
-        self.policy_head = nn.Linear(HIDDEN, N_MOVES)   # actor: up, stay, down
-        self.value_head = nn.Linear(HIDDEN, 1)    # critic: V_phi(s)
+            nn.Conv2d(
+                FRAMES, C1, 8,
+                stride=4),
+            nn.ReLU(),
+            nn.Conv2d(
+                C1, C2, 4, stride=2),
+            nn.ReLU(),
+            nn.Flatten(),
+            nn.Linear(FLAT, HIDDEN),
+            nn.ReLU())
+        self.policy_head = \
+            nn.Linear(HIDDEN, N_MOVES)
+        self.value_head = \
+            nn.Linear(HIDDEN, 1)
     def forward(self, x):
         h = self.body(x)
-        return self.policy_head(h), self.value_head(h).squeeze(-1)   # squeeze drops the extra size-one axis, so each screen gets one guess</code></pre>
+        return (self.policy_head(h),
+            self.value_head(h)
+            .squeeze(-1))</code></pre>
 <div class="code-drop">
 <button aria-expanded="false" class="code-drop-head" type="button">Code notes</button>
 <div class="code-drop-body">
@@ -55,13 +78,21 @@ envs = gym.vector.SyncVectorEnv([make_pong] * n_envs,   # steps all the games to
 </div>
 </div>
 <p><strong>GAE, added up backward.</strong></p>
-<pre class="cs" data-cs="1-4,5-9"><code class="language-python">def compute_gae(rewards, values, dones, gamma, lam):
-    # dones[t] = 1 if the game ended right after move t
-    # values has one extra entry: the guess of the screen after the last move
-    adv, gae = torch.zeros_like(rewards), 0.0
-    for t in reversed(range(len(rewards))):
-        delta = rewards[t] + gamma * values[t + 1] * (1 - dones[t]) - values[t]
-        gae = delta + gamma * lam * (1 - dones[t]) * gae
+<pre class="cs" data-cs="1-7,8-17"><code class="language-python">def compute_gae(
+        rewards, values, dones,
+        gamma, lam):
+    # dones[t] = 1 if game ended
+    # values has one extra entry
+    adv, gae = \
+        torch.zeros_like(rewards), 0.0
+    for t in reversed(
+            range(len(rewards))):
+        delta = rewards[t] + gamma * \
+            values[t + 1] \
+            * (1 - dones[t]) \
+            - values[t]
+        gae = delta + gamma * lam * \
+            (1 - dones[t]) * gae
         adv[t] = gae
     return adv</code></pre>
 <div class="code-drop">
@@ -74,22 +105,40 @@ envs = gym.vector.SyncVectorEnv([make_pong] * n_envs,   # steps all the games to
 </div>
 </div>
 <p><strong>Build, then collect a stretch of play.</strong></p>
-<pre class="cs" data-cs="1-3,4-5,6-14,15-16"><code class="language-python">net = ActorCritic()
-opt = torch.optim.RMSprop(net.parameters(), lr=LEARNING_RATE, eps=EPS_FLOOR)   # eps is a tiny floor that keeps the update from dividing by zero
+<pre class="cs" data-cs="1-5,6-8,9-28,29-34"><code class="language-python">net = ActorCritic()
+opt = torch.optim.RMSprop(
+    net.parameters(),
+    lr=LEARNING_RATE, eps=EPS_FLOOR)
 obs, info = envs.reset()
 while True:
-    R, D, logps, Vs, ents = [], [], [], [], []
-    for _ in range(n_steps):                          # every game plays a few steps
-        x = torch.as_tensor(obs, dtype=torch.float32) / 255
+    R, D, logps, Vs, ents = \
+        [], [], [], [], []
+    for _ in range(n_steps):
+        x = torch.as_tensor(
+            obs,
+            dtype=torch.float32) / 255
         logits, v = net(x)
-        dist = Categorical(logits=logits)   # Categorical turns the raw outputs into the move chances
+        dist = Categorical(
+            logits=logits)
         a = dist.sample()
-        obs, r, term, trunc, info = envs.step([MOVES[i] for i in a.tolist()])   # term means the game ended, trunc means time ran out
-        logps.append(dist.log_prob(a)); Vs.append(v); ents.append(dist.entropy())
-        R.append(torch.as_tensor(r, dtype=torch.float32))   # r_{t+1}: the reward after move t
-        D.append(torch.as_tensor(term | trunc, dtype=torch.float32))
+        obs, r, term, trunc, info = \
+            envs.step(
+                [MOVES[i]
+                 for i in a.tolist()])
+        logps.append(dist.log_prob(a))
+        Vs.append(v)
+        ents.append(dist.entropy())
+        R.append(torch.as_tensor(
+            r, dtype=torch.float32))
+        D.append(torch.as_tensor(
+            term | trunc,
+            dtype=torch.float32))
     with torch.no_grad():
-        _, v_last = net(torch.as_tensor(obs, dtype=torch.float32) / 255)</code></pre>
+        _, v_last = net(
+            torch.as_tensor(
+                obs,
+                dtype=torch.float32)
+            / 255)</code></pre>
 <div class="code-drop">
 <button aria-expanded="false" class="code-drop-head" type="button">Code notes</button>
 <div class="code-drop-body">
@@ -102,12 +151,20 @@ while True:
 </div>
 </div>
 <p><strong>Advantages and the two losses.</strong></p>
-<pre class="cs" data-cs="1-4,5-6"><code class="language-python">    V = torch.stack(Vs)
-    values = torch.cat([V.detach(), v_last.unsqueeze(0)])
-    adv = compute_gae(torch.stack(R), values, torch.stack(D), gamma, lam)
+<pre class="cs" data-cs="1-8,9-14"><code class="language-python">    V = torch.stack(Vs)
+    values = torch.cat(
+        [V.detach(),
+         v_last.unsqueeze(0)])
+    adv = compute_gae(
+        torch.stack(R), values,
+        torch.stack(D), gamma, lam)
     returns = adv + V.detach()
-    actor_loss = -(torch.stack(logps) * adv.detach()).mean()
-    critic_loss = (returns.detach() - V).pow(2).mean()</code></pre>
+    actor_loss = -(
+        torch.stack(logps)
+        * adv.detach()).mean()
+    critic_loss = (
+        returns.detach() - V)
+        .pow(2).mean()</code></pre>
 <div class="code-drop">
 <button aria-expanded="false" class="code-drop-head" type="button">Code notes</button>
 <div class="code-drop-body">
@@ -118,9 +175,13 @@ while True:
 </div>
 </div>
 <p><strong>Whole loss and one optimizer step.</strong></p>
-<pre class="cs" data-cs="1,2-4"><code class="language-python">    loss = actor_loss + c_v * critic_loss - c_h * torch.stack(ents).mean()
+<pre class="cs" data-cs="1-4,5-8"><code class="language-python">    loss = actor_loss \
+        + c_v * critic_loss \
+        - c_h * torch.stack(ents)
+        .mean()
     opt.zero_grad(); loss.backward()
-    nn.utils.clip_grad_norm_(net.parameters(), GRAD_CAP)
+    nn.utils.clip_grad_norm_(
+        net.parameters(), GRAD_CAP)
     opt.step()</code></pre>
 <div class="code-drop">
 <button aria-expanded="false" class="code-drop-head" type="button">Code notes</button>

@@ -218,19 +218,22 @@ def audit_page(repo: str, html_name: str, strict_density: bool = False):
         if not ol.find_parent("figure"):
             errors.append(f"FIG-5 {html_name}: orphan <ol class=\"fig-notes\"> sits outside <figure>/.fig-drop.")
 
-    # PREREQ-1: Prerequisites details block must be open at rest
+    # PREREQ-1: Prerequisites dropdown must be minimized at rest (no open attribute/class)
     for det in body.find_all("details", class_="prereq"):
-        if not det.has_attr("open"):
-            warnings.append(f"PREREQ-1 {html_name}: <details class=\"prereq\"> is closed at rest; add open attribute.")
+        if det.has_attr("open"):
+            warnings.append(f"PREREQ-1 {html_name}: <details class=\"prereq\"> is open at rest; remove open attribute so prerequisites start minimized.")
+    for nav_p in body.find_all("nav", class_="prereq"):
+        if "open" in (nav_p.get("class") or []):
+            warnings.append(f"PREREQ-1 {html_name}: <nav class=\"prereq open\"> is open at rest; remove open class so prerequisites start minimized.")
 
-    # DROP-1 / DROP-2: Never ship an empty dropdown body, and flag oversized bodies (> 200 words)
+    # DROP-1 / DROP-2: Never ship an empty dropdown body, and flag oversized bodies (> 200 words; .ref-drop exempt)
     for dcls, bsel in (("eq-drop", ".eq-drop-body"), ("fig-drop", ".fig-drop-body, .adc-drop-body, .lti-drop-body"), ("code-drop", ".code-drop-body"), ("ref-drop", ".ref-drop-body")):
         for d in body.find_all(class_=dcls):
             b = d.select_one(bsel)
             btxt = b.get_text(" ", strip=True) if b else ""
             if not b or not btxt:
                 errors.append(f"DROP-1 {html_name}: .{dcls} '{d.get('id') or '?'}' has an empty dropdown body — never ship a button that opens nothing.")
-            else:
+            elif dcls != "ref-drop":
                 wc = len(btxt.split())
                 if wc > 200:
                     warnings.append(f"DROP-2 {html_name}: .{dcls} '{d.get('id') or '?'}' body is {wc} words (> 200 cap); trim repetition or split by group.")

@@ -85,6 +85,11 @@ def validate_storyboard(
             errors.append(f"SB-6 {tag}: stationary_props_locked failed (stationary props drifted from start position)")
         if "on_screen_text_mode" in sc and sc["on_screen_text_mode"] not in VALID_TEXT_MODES:
             errors.append(f"SB-6 {tag}: on_screen_text_mode must be in {sorted(VALID_TEXT_MODES)} (no unsolicited captions)")
+        for ckey in ("scale_ok", "anatomy_ok", "damage_persists"):
+            if ckey in sc and sc[ckey] is not True:
+                errors.append(f"SB-7 {tag}: measured clip continuity check '{ckey}' failed")
+        if "reference_mode" in sc and sc["reference_mode"] not in ("look_only", "story_approved"):
+            errors.append(f"SB-7 {tag}: reference_mode must be 'look_only' or 'story_approved'")
         mt = sc.get("music_track_id")
         if mt is not None:
             scenes_with_music += 1

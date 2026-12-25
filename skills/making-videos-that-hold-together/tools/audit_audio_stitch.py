@@ -140,8 +140,32 @@ def validate_audio_plan(
                 errors.append(
                     f"AUD-5 sfx_event #{idx} vocalizer_count={ev['vocalizer_count']} != onscreen_vocalizers={ev['onscreen_vocalizers']}"
                 )
-        if str(ev.get("listen_verdict", "PASS")).upper() != "PASS":
-            errors.append(f"AUD-4 sfx_event #{idx} failed listen_verdict")
+        if str(ev.get("listen_verdict", "")).upper() != "PASS":
+            errors.append(f"AUD-4 sfx_event #{idx} missing or failed listen_verdict='PASS'")
+        if "time_stretch_ratio" in ev:
+            tsr = float(ev["time_stretch_ratio"])
+            if tsr < 0.80 or tsr > 1.25:
+                errors.append(f"AUD-5 sfx_event #{idx} time_stretch_ratio={tsr:.2f} outside [0.80, 1.25] (risks vocal/foley distortion)")
+
+    # Optional disallowed_track_ids check (e.g. zero reuse when asked for a completely different song)
+    disallowed = {str(t).strip() for t in (plan.get("disallowed_track_ids") or []) if str(t).strip()}
+    if disallowed:
+        for idx, tr in enumerate(plan.get("music_tracks") or [], start=1):
+            tid = str(tr.get("track_id", "")).strip()
+            if tid in disallowed:
+                errors.append(f"AUD-8 music_track #{idx} reuses disallowed track_id '{tid}'")
+
+    # Optional loudness range (LRA) dynamics floor
+    if "measured_lra_lu" in plan and "min_lra_lu" in plan:
+        if float(plan["measured_lra_lu"]) < float(plan["min_lra_lu"]):
+            errors.append(
+                f"AUD-8 measured_lra_lu={plan['measured_lra_lu']} < min_lra_lu={plan['min_lra_lu']} (over-compressed dynamics)"
+            )
+
+    # Always require explicit listen_verdict='PASS' on every cue (even when WAV stems omitted)
+    for idx, cue in enumerate(plan.get("cues") or [], start=1):
+        if str(cue.get("listen_verdict", "")).upper() != "PASS":
+            errors.append(f"AUD-4 cue #{idx} missing listen_verdict='PASS'")
 
     # Unintended silence detection on stitched mix WAV
     if mix_wav is not None and mix_wav.exists():
@@ -168,8 +192,6 @@ def validate_audio_plan(
                 errors.append(
                     f"AUD-7 cue #{idx} ({t0}s..{t1}s) buried: cue={c_db:.1f}dB vs music={m_db:.1f}dB (margin {margin:.1f}dB < {min_margin:.1f}dB)"
                 )
-            if str(cue.get("listen_verdict", "")).upper() != "PASS":
-                errors.append(f"AUD-4 cue #{idx} missing listen_verdict='PASS'")
 
     return errors
 

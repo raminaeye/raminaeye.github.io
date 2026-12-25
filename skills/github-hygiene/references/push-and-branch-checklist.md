@@ -16,6 +16,7 @@ The coordinator (`main`) owns the single push slot. Order ready packages closest
 
 1. **Pull and rebase first:** Run `git pull --rebase origin main` from a clean working tree. Resolve conflicts without reverting another agent's commits.
 2. **Run gates to exit `0`:**
+   - Run `python3 skills/tutorial-studio/tools/verify_site_all.py` unconditionally before EVERY push to `main` (runs all 9 repo-wide gates: skills lint, dark-mode chrome, gallery, resume privacy/waveforms, adaptive SVGs, manifest sync, and all unit tests).
    - Run `python3 skills/tutorial-studio/tools/preflight.py` before every commit.
    - For tutorial edits, compile and verify with `python3 skills/tutorial-studio/tools/build_page.py <slug> --verify`.
    - For skill edits, run `python3 skills/tutorial-studio/tools/audit_skills.py` and scan staged diffs for secrets.
@@ -28,6 +29,7 @@ The coordinator (`main`) owns the single push slot. Order ready packages closest
 ```bash
 # Rebase, validate, push one package, and check live digest
 git pull --rebase origin main
+python3 skills/tutorial-studio/tools/verify_site_all.py
 python3 skills/tutorial-studio/tools/preflight.py
 python3 skills/tutorial-studio/tools/audit_skills.py
 git push origin main

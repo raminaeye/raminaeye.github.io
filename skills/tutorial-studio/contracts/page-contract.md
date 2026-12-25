@@ -11,7 +11,7 @@ Single source of truth for tutorial structure, formatting, equations, figures, a
 - **SKEL-1:** Include `<script src="tutorial-nav.js"></script>` right after `<p class="crumb">`.
 - **SKEL-2:** Include `site.css` and `site-math.js` (KaTeX, never MathJax). Never emit doubled LaTeX backslashes (`\\frac`, `\\sum`) inside KaTeX spans (`MATH-2`).
 - **NAV-1:** Never include a series-map chain (`nav.sermap` or `nav.aud-map`) above "Before you start".
-- **PREREQ-1:** `<details class="prereq">` must include the `open` attribute at rest, and every prerequisite chip must carry a visible plain takeaway sentence at rest (never hidden inside a `title="..."` attribute). Expand acronyms (`GELU`, `tanh`, `ReLU`) and state setup/seed/conditions at rest **before** the demo or equation card they explain.
+- **PREREQ-1:** `<details class="prereq">`, `<nav class="prereq">`, and `.tab-strip` ("On this page") must start **minimized at rest** (no `open` attribute or `.open` class; `tutorial-nav.js` enforces this universally at runtime), and every prerequisite chip carries a visible plain takeaway sentence when opened (never hidden inside a `title="..."` attribute). Expand acronyms (`GELU`, `tanh`, `ReLU`) and state setup/seed/conditions at rest **before** the demo or equation card they explain.
 
 ## Intuitive Teaching Order & Quality (`PED-*`, `ORD-*`, `REF-*`)
 - **PED-1 (Architecture-inside, process-first):** Look inside the architecture—teach how the process works and why it helps using equations, plotted figures, and diagrams. Close end-to-end assembly on the page (do not leave parts disconnected at the edges), and open variants sections with the organizing contrast first.

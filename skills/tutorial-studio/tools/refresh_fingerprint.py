@@ -97,7 +97,7 @@ def main():
                 changed = True
             if changed:
                 with open(mf_path, "w", encoding="utf-8") as f:
-                    json.dump(mf, f, indent=1)
+                    json.dump(mf, f, indent=2, ensure_ascii=False)
                     f.write("\n")
                 print(f"Updated podcasts/manifest.json for {slug}.html")
 

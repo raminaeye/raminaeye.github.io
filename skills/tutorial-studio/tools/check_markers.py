@@ -158,6 +158,12 @@ def check_pre(repo: str, slug: str, script_path: str, targets_path: str, script_
 
     paras = targets["paragraphs"]
 
+    page_ids = set()
+    html_full = os.path.join(repo, html)
+    if os.path.isfile(html_full):
+        with open(html_full, encoding="utf-8", errors="ignore") as _hf:
+            page_ids = set(re.findall(r'\bid=["\']([^"\']+)["\']', _hf.read()))
+
     for idx, u in enumerate(units):
         spoken = u.get("spoken") or u.get("text") or ""
         kind = u.get("kind", "")
@@ -165,6 +171,12 @@ def check_pre(repo: str, slug: str, script_path: str, targets_path: str, script_
         pid = u.get("paragraph_id") if "paragraph_id" in u else u.get("paragraphId")
         el = u.get("element") or u.get("domId")
         eref = u.get("elementRef") or {}
+
+        if el and page_ids and el not in page_ids and el not in targets["figures"] and el not in targets["cards"]:
+            errors.append(
+                f"MK-EL-1 unit {idx}: element/domId '{el}' does not exist in {html}. "
+                f"Fix: verify the target DOM id in {html} before synthesis."
+            )
 
         words, events = extract_tagged_words(spoken)
         # Check two tags on the same word
@@ -269,6 +281,40 @@ def check_post(repo: str, slug: str, sidecar_path: str) -> int:
             for e in sc_errs[:20]:
                 print(f"  ERROR: {e}", file=sys.stderr)
             return 1
+        # STALE-HASH-1: Verify segment-referenced paragraph hashes match live wtcheck=targets
+        try:
+            live_targets = run_wtcheck(repo, html, "wtcheck=targets", budget_ms=12000)
+            live_paras = {
+                p["id"]: p.get("hash")
+                for p in (live_targets.get("paragraphs") or [])
+                if p.get("id")
+            }
+            if live_paras:
+                sc_data = json.load(open(sc_file, encoding="utf-8"))
+                sc_paras = {
+                    p["id"]: p.get("hash")
+                    for p in (sc_data.get("paragraphs") or [])
+                    if p.get("id")
+                }
+                stale = []
+                for si, seg in enumerate(sc_data.get("segments") or []):
+                    pid = seg.get("paragraphId")
+                    if not pid:
+                        continue
+                    sh = sc_paras.get(pid)
+                    lh = live_paras.get(pid)
+                    if lh and sh and sh != lh:
+                        stale.append(f"seg {si} ({pid}): sidecar hash {sh} != live {lh}")
+                if stale:
+                    for s in stale[:25]:
+                        print(f"  ERROR: STALE-HASH-1 {slug} {s}", file=sys.stderr)
+                    print(
+                        f"check_markers --post {slug}: {len(stale)} stale paragraph hash(es) — run rebuild_paragraphs.py",
+                        file=sys.stderr,
+                    )
+                    return 1
+        except Exception:
+            pass
     q = "wtcheck=anchors"
     if sidecar_path:
         rel = os.path.relpath(os.path.abspath(sidecar_path), repo)

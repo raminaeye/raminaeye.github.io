@@ -69,11 +69,17 @@ def audio_readiness(repo: str, slug: str):
     figs_svg = [f for f in body.find_all("figure") if f.find("svg")]
     unlabeled = []
     for f in figs_svg:
-        svg = f.find("svg")
-        if svg.find(id=True):
+        # Match walkthrough-player.js wtcheck=targets: any addressable descendant [id]
+        # inside <figure> (excluding <figcaption> and .fig-drop) counts as a part ID.
+        has_part_id = any(
+            el.get("id") and not el.find_parent("figcaption") and not el.find_parent(class_="fig-drop")
+            for el in f.find_all(id=True)
+        )
+        if has_part_id:
             continue
+        svg = f.find("svg")
         fid = f.get("id") or ""
-        sid = svg.get("id") or ""
+        sid = (svg.get("id") or "") if svg else ""
         # Skip false READY-2 when inline script dynamically builds SVG part IDs
         if (sid and sid in script_text and ("setAttribute" in script_text or "id=" in script_text)) or (
             fid and fid in script_text and ("setAttribute" in script_text or "id=" in script_text)

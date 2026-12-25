@@ -54,6 +54,11 @@ REQUIRED_DARK_NAV_PATTERNS = [
     (r'function\s+enhanceRefDrops\s*\(', "REF-DROP-1 tutorial-nav.js must auto-collapse References sections into .ref-drop dropdowns on all pages"),
     (r'function\s+enhanceDropStructure\s*\(', "DROP-STYLE-1 tutorial-nav.js must structure and color-badge .eq-why-part dropdown bodies"),
     (r'html\[data-theme="dark"\]\s+\.eq-drop-head,html\[data-theme="dark"\]\s+\.fig-drop-head,html\[data-theme="dark"\]\s+\.code-drop-head,html\[data-theme="dark"\]\s+\.ref-drop-head', "REF-DROP-1 tutorial-nav.js must style .ref-drop-head in dark mode"),
+    (r'html\[data-theme="dark"\]\s+figure\b', "DARK-9 tutorial-nav.js must keep dark figure panels dark site-wide"),
+    (r'\.mask-cell:not\(\.lit\)', "DARK-9 tutorial-nav.js must scope .mask-cell with :not(.lit) so .mask-cell.lit works in dark mode"),
+    (r'highlight\.min\.js', "CODE-HL-1 tutorial-nav.js must load vendored local highlight.min.js for syntax highlighting"),
+    (r'IBM Plex Mono', "CODE-HL-1 tutorial-nav.js must load IBM Plex Mono for code listings"),
+    (r"classList\.remove\('open'\)", "PREREQ-1 tutorial-nav.js must minimize .prereq/.tab-strip dropdowns by default"),
 ]
 
 

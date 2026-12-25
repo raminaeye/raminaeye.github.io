@@ -105,9 +105,10 @@ def reconcile_paragraphs(sc: dict, paras: Dict[str, dict], allow_shift: bool = F
         if pinfo.get("hash") and row.get("hash") != pinfo["hash"]:
             row["hash"] = pinfo["hash"]
             updated += 1
-        if pinfo.get("domId") and not row.get("domId"):
-            row["domId"] = pinfo["domId"]
-            updated += 1
+        for k in ("domId", "kind", "section", "ordinal"):
+            if pinfo.get(k) is not None and row.get(k) != pinfo.get(k):
+                row[k] = pinfo[k]
+                updated += 1
 
     # Append rows for newly added figures, split code blocks, and lead-in paragraphs
     for pid, pinfo in paras.items():

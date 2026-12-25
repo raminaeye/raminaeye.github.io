@@ -133,6 +133,24 @@ class TestVideoTools(unittest.TestCase):
             self.assertTrue(any("AUD-6" in e for e in errs), errs)
             self.assertTrue(any("AUD-7" in e for e in errs), errs)
 
+            # New AUD-8 / strict listen_verdict / time_stretch_ratio / LRA checks (without WAV stems)
+            strict_bad = {
+                "storyboard_approved": True,
+                "audition_completed": True,
+                "disallowed_track_ids": ["old-locked-track"],
+                "music_tracks": [{"track_id": "old-locked-track"}],
+                "measured_lra_lu": 2.1,
+                "min_lra_lu": 5.0,
+                "sfx_events": [{"sample_id": "meow_1", "time_stretch_ratio": 1.6}],
+                "cues": [{"start": 0.1, "end": 0.4}],
+            }
+            s_errs = aud.validate_audio_plan(strict_bad)
+            self.assertTrue(any("AUD-4" in e and "sfx_event" in e for e in s_errs), s_errs)
+            self.assertTrue(any("AUD-4" in e and "cue" in e for e in s_errs), s_errs)
+            self.assertTrue(any("time_stretch_ratio" in e for e in s_errs), s_errs)
+            self.assertTrue(any("disallowed track_id" in e for e in s_errs), s_errs)
+            self.assertTrue(any("measured_lra_lu" in e for e in s_errs), s_errs)
+
 
 if __name__ == "__main__":
     unittest.main()

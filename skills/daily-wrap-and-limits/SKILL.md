@@ -1,6 +1,6 @@
 ---
 name: daily-wrap-and-limits
-description: Enforce the 100% weekly token stop, the daily 3:00 to 4:00 AM ET GitHub hygiene window, the 4:00 AM ET full-speed resume, wrap audit records, VM 90% sustained CPU and 1 GB RAM heavy-task gates, and staggered Responding-Error guards.
+description: Enforce the 98% weekly token wrap trigger (do not wait for 100%), the daily 3:00 to 4:00 AM ET GitHub hygiene window, the 4:00 AM ET full-speed resume, wrap audit records, VM 90% sustained CPU and 1 GB RAM heavy-task gates, and staggered Responding-Error guards.
 ---
 
 # Daily Wrap, Token Limits, and VM Load Guards
@@ -11,7 +11,7 @@ Govern when worker sessions pause, wrap up, run GitHub hygiene, and resume at fu
 
 ## Stop Checks
 
-- **`100%` weekly token limit:** Stop starting new work immediately when weekly usage hits `100%` or remaining tokens cannot carry a task. Run only GitHub hygiene, disable scheduled wake-ups, and pause until verified reset.
+- **`98%` weekly token wrap trigger (do not wait for `100%`):** Start wrap-up, serial push, and branch cleanup immediately when weekly usage hits **`98%`** or remaining tokens cannot carry a task. Stop starting new work, run only GitHub hygiene, disable scheduled wake-ups, and pause until verified reset.
 - **`3:00–4:00 AM ET` hygiene window:** Start `0` new work items between `3:00 AM ET` and `4:00 AM ET`. Only wrap-up reporting, serial pushes, feedback collection, and branch cleanup run in this hour.
 - **VM overload guard:** Never spawn heavy work without checking CPU (`90%` sustained over `5 min`), free RAM (`< 1 GB` holds new heavy starts), and load average (`>= 10` holds broadcasts and new heavy starts).
 
@@ -19,7 +19,7 @@ Govern when worker sessions pause, wrap up, run GitHub hygiene, and resume at fu
 
 | Task | Read in full before acting | Done when |
 |---|---|---|
-| Hit `100%` weekly token limit or low remaining quota | `references/wrap-and-token-rules.md`, `../github-hygiene/SKILL.md` | Sessions wrapped, hygiene pushed, wake-up jobs disabled/held, wrap record written, all work paused until verified reset |
+| Hit `98%` weekly token limit or low remaining quota | `references/wrap-and-token-rules.md`, `../github-hygiene/SKILL.md` | Sessions wrapped, hygiene pushed, wake-up jobs disabled/held, wrap record written, all work paused until verified reset |
 | Run daily `3:00 AM ET` wrap-up | `references/wrap-and-token-rules.md`, `../github-hygiene/SKILL.md` | All session feedback + remaining lists collected, ready packages pushed serially, branches cleaned, wrap record saved |
 | Run daily `4:00 AM ET` or post-reset full-speed resume | `references/wrap-and-token-rules.md`, `references/vm-parallel-load.md` | Real token headroom verified, sessions woken 1-by-1 from 3 AM remaining lists (closest to final first), queues 3-deep |
 | Schedule parallel subagents, heavy tasks, or recover a dead turn | `references/vm-parallel-load.md` | CPU/RAM/load gates obeyed, assignments staggered 1-by-1 with file briefs, dead turn retried once from checkpoint |
@@ -27,7 +27,7 @@ Govern when worker sessions pause, wrap up, run GitHub hygiene, and resume at fu
 ## Always Apply
 
 1. Check real token usage before starting or resuming work; never invent or assume token availability (`references/wrap-and-token-rules.md`).
-2. At `100%` usage, skip the `4:00 AM ET` resume and restrict all activity strictly to GitHub hygiene (`references/wrap-and-token-rules.md`).
+2. At `98%`+ usage, skip the `4:00 AM ET` resume and restrict all activity strictly to GitHub hygiene (`references/wrap-and-token-rules.md`).
 3. The coordinator (`main`) issues wrap orders, owns the single push slot, disables wake-up jobs during token pauses, and is the sole reporter to the user (`references/wrap-and-token-rules.md`).
 4. Worker sessions report only to `main`, submitting `Feedback` strictly separate from `Remaining task list` with blockers named (`references/wrap-and-token-rules.md`).
 5. Resume at `4:00 AM ET` directly from the `3:00 AM ET` remaining task lists, ordered closest to final first, with zero recounting from scratch (`references/wrap-and-token-rules.md`).
@@ -45,10 +45,10 @@ Govern when worker sessions pause, wrap up, run GitHub hygiene, and resume at fu
 
 ## Pointer List
 
-- `references/wrap-and-token-rules.md`: Read when handling the `100%` weekly token trigger, the `3:00–4:00 AM ET` daily hygiene window, the `4:00 AM ET` full-speed resume, or writing the wrap audit record.
+- `references/wrap-and-token-rules.md`: Read when handling the `98%` weekly token trigger, the `3:00–4:00 AM ET` daily hygiene window, the `4:00 AM ET` full-speed resume, or writing the wrap audit record.
 - `references/vm-parallel-load.md`: Read before spawning subagents, dispatching heavy server tasks, waking paused sessions, or recovering from a session responding error.
 
 ## Failure Rules
 
-- If a scheduled job wakes a session during a `100%` token pause, stop immediately, perform zero work, alert `main`, and disable the offending schedule.
+- If a scheduled job wakes a session during a `98%`+ token pause, stop immediately, perform zero work, alert `main`, and disable the offending schedule.
 - If a session hits the responding error (`"Sorry, I ran into a problem while responding. Please try again."`), `main` or monitor retries the exact assignment once from its saved checkpoint and never spawns a second coordinator.

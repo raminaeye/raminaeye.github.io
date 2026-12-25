@@ -25,7 +25,7 @@
         mu = parseFloat(muB.value); muV.textContent = '';
         al = AL[parseInt(aB.value, 10)]; aV.textContent = ''; K.seg(kB, kind);
         var X0 = 12, X1 = 330, Y0 = 12, Y1 = 262, h = '';
-        var other = kind === 'mom' ? 'nag' : 'mom', COL = { mom: '#7d3c98', nag: '#c0392b' };
+        var other = kind === 'mom' ? 'nag' : 'mom', COL = { mom: 'var(--fig-violet)', nag: 'var(--fig-rose)' };
         var po = run(other, mu, al), pc = run(kind, mu, al), eo = exitAt(po), ec = exitAt(pc);
         var dc = diverges(kind, mu, al), dO = diverges(other, mu, al);
         /* the view grows to hold both paths up to |x| 8; a diverging path is cut where it leaves (review C minor 5, fix wave 5) */
@@ -42,7 +42,7 @@
           var z = pts[pts.length - 1], w = pts[pts.length - 2], right = z[0] > (X0 + X1) / 2, t = right ? lab + ' \u2192' : '\u2190 ' + lab;
           /* opt-polish (R10 4.2): the word takes the corner on the exit side (bottom, then top) that the drawn paths cross least;
              when every corner is crossed it sits on a white plate, so no path runs through its letters */
-          var tw = t.length * (bold ? 8.6 : 8) + 4, bxL = right ? X1 - 6 - tw : X0 + 6, best = null;
+          var tw = t.length * 8 + 4, bxL = right ? X1 - 6 - tw : X0 + 6, best = null;
           function crosses(y0, y1) {
             var c = 0, sx = X(-3.5), sy = Y(5);
             if (sx > bxL - 9 && sx < bxL + tw + 9 && sy > y0 - 9 && sy < y1 + 9) c += 100;
@@ -52,18 +52,18 @@
             return c;
           }
           [Y1 - 8, Y0 + 20].forEach(function (yb) { var c = crosses(yb - 14, yb + 4); if (!best || c < best[1]) best = [yb, c]; });
-          var plate = best[1] > 0 ? K.rc(bxL - 4, best[0] - 16, tw + 8, 23, '#ffffff', '#e1e4e8') : '';
+          var plate = best[1] > 0 ? K.rc(bxL - 4, best[0] - 16, tw + 8, 23, 'var(--fig-bg)', 'var(--fig-grid)') : '';
           return K.edge(z[0], z[1], w[0], w[1], col) + plate + K.tx(right ? X1 - 6 : X0 + 6, best[0], t, 14, right ? 'end' : 'start', col, bold);
         }
         h += '<defs><clipPath id="mtClip"><rect x="' + X0 + '" y="' + Y0 + '" width="' + (X1 - X0) + '" height="' + (Y1 - Y0) + '"/></clipPath></defs>';
-        h += K.rc(X0, Y0, X1 - X0, Y1 - Y0, '#fbfcfd', '#e1e4e8');
+        h += K.rc(X0, Y0, X1 - X0, Y1 - Y0, 'var(--fig-panel)', 'var(--fig-grid)');
         [2, 8, 20, 45, 80].forEach(function (c) { h += K.ell(X, Y, c, 'mtClip'); });
-        h += K.ln(X(0), Y0, X(0), Y1, '#95a5a6', 1, '3 3');
+        h += K.ln(X(0), Y0, X(0), Y1, 'var(--fig-muted)', 1, '3 3');
         var vo = vis(po, eo), vc = vis(pc, ec);
         /* O4: the comparison path at half strength so it reads at 360 */
         h += K.pl(vo, COL[other], 2.4, null, 0.5, 'mtClip');
         h += K.pl(vc, COL[kind], 2.8, null, 0.95, 'mtClip');
-        h += K.ci(X(-3.5), Y(5), 5.5, '#2c3e50') + K.ci(X(0), Y(0), 4, '#2c3e50');
+        h += K.ci(X(-3.5), Y(5), 5.5, 'var(--fig-ink)') + K.ci(X(0), Y(0), 4, 'var(--fig-ink)');
         if (eo > 0 && !(ec > 0)) h += cut(vo, COL[other], NM[other] + ' diverges', 0);
         if (ec > 0) h += cut(vc, COL[kind], 'diverges', 1);
         var mx = 0, mi = 0, yEnd = pc[pc.length - 1][1];
@@ -72,13 +72,13 @@
           if (mx < 0.005) mx = 0;
           if (mx > 0) { h += K.ci(X(mx), Y(pc[mi][1]), 6, COL[kind]) + K.mk(Math.min(X(mx) + 16, X1 - 12), Y(pc[mi][1]) - 14, 2); }
           /* marker 1 on the plot too, at the path's end, so the legend line points at something (recheck-3 R7 2) */
-          h += '<circle cx="' + K.n(X(pc[60][0])) + '" cy="' + K.n(Y(yEnd)) + '" r="6" style="fill:#ffffff;stroke:' + COL[kind] + ';stroke-width:2.5px"/>' + K.mk(X(pc[60][0]) - 16, Y(yEnd) - 14, 1);
+          h += '<circle cx="' + K.n(X(pc[60][0])) + '" cy="' + K.n(Y(yEnd)) + '" r="6" style="fill:var(--fig-bg);stroke:' + COL[kind] + ';stroke-width:2.5px"/>' + K.mk(X(pc[60][0]) - 16, Y(yEnd) - 14, 1);
           /* the y readout sits in the legend strip, under the plot, so no path can cross it (recheck-2 R4 O4) */
-          h += K.mk(24, 309, 1) + K.tx(40, 314, 'y after the run is ' + (Math.abs(yEnd) < 0.1 ? 'nearly settled' : Math.abs(yEnd) < 1 ? 'still on its way' : 'still far off'), 14, 'start', '#2c3e50');
+          h += K.mk(24, 309, 1) + K.tx(40, 314, 'y after the run is ' + (Math.abs(yEnd) < 0.1 ? 'nearly settled' : Math.abs(yEnd) < 1 ? 'still on its way' : 'still far off'), 14, 'start', 'var(--fig-ink)');
         } else h += K.tx(16, 314, ec > 0 ? 'x leaves the plot' : 'x swings grow every step', 14, 'start', COL[kind], 1);
         h += K.rc(16, 280, 14, 14, COL[kind]) + K.tx(35, 292, NM[kind], 14, 'start', COL[kind], 1);
-        h += '<g style="opacity:0.5">' + K.ln(140, 287, 156, 287, COL[other], 2.5) + '</g>' + K.tx(161, 292, NM[other] + ', faint', 14, 'start', '#5d6d7e');
-        h += K.tx(16, 340, 'the full run; dashed line marks the minimum', 15.5, 'start', '#555');
+        h += '<g style="opacity:0.5">' + K.ln(140, 287, 156, 287, COL[other], 2.5) + '</g>' + K.tx(161, 292, NM[other] + ', faint', 14, 'start', 'var(--fig-muted)');
+        h += K.tx(16, 340, 'the full run; dashed line marks the minimum', 15.5, 'start', 'var(--fig-muted)');
         svg.innerHTML = h;
         var L = 5 * pc[pc.length - 1][0] * pc[pc.length - 1][0] + 0.2 * yEnd * yEnd, tail = dO && !dc ? ' ' + NM[other] + ' diverges.' : '', stuck = !dc && rad(kind, mu, al) > 1 - 1e-6;
         /* worded loss: nearly at the minimum, most of the way down, or still high with the flat axis crawling */

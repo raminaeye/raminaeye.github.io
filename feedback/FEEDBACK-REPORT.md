@@ -537,3 +537,5 @@ Collect only, 2026-12-24. Transformers lane checks678 headline resolved and land
 - Transformer-cost walkthrough placement collect only lesson, unit 26 spoke Figure 4 on a three figure page so the opening was changed to This list gathers before synthesis, stale paragraph ids retargeted without changing spoken text, measured sidecar only, ear phone marker movement UNTESTED.
 
 - RNN code notes package collect only lesson, all three notes lists already inside code-drop on fresh origin so the sheeted wrap was stale, one 62 character optimizer line reflowed to fit 44 with bands shifted and setup line range updated, stale base css refreshed by autofix, four disconnected fig-unrolled output arrows landed on new output chips so DIAG-12 passes and preexisting CODE-4 warnings named, ear phone marker movement UNTESTED.
+
+- Attention-masks walkthrough placement collect only lesson, draft sidecar invented paragraph ids s2-c2 s3-f1 s5-f2 and others absent from wt_targets rows so marker post failed, sidecar only retarget to real code tool figure and prose rows with kind matched and one tool sentence anchor removed, no audio change, ear phone marker movement UNTESTED.

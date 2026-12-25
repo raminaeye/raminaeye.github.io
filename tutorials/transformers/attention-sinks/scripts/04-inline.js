@@ -52,7 +52,7 @@
       var sk = state(k, S), col = k > t ? 'var(--fig-panel)' : sk === 'ok' ? 'var(--fig-teal)' : sk === 'part' ? 'var(--fig-amber)' : 'var(--fig-rose)';
       el('rect', { x: 4 + (k - 1) * cw, y: y1, width: cw - 1, height: 18, style: 'fill:' + col });
     }
-    el('text', { x: 4, y: 368, style: 'font-size:14px;fill:var(--fig-muted)' }, 'Illustrative schematic of the finding');
+    el('text', { x: 4, y: 368, style: 'font-size:14px;fill:var(--fig-muted)' }, 'Schematic of the finding');
     var msg;
     if (st === 'bad') msg = 'With <var class="term">no sinks</var>, the first token was overwritten. The attention it caught lands on tokens that never held it in training, and the output can fall apart in this schematic.';
     else if (st === 'part') msg = 'With <var class="term">one sink</var>, only part of the parked attention has its anchor. In this schematic, one kept token anchors only part of the parked attention.';

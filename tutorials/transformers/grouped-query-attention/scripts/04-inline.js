@@ -26,7 +26,7 @@
     el('rect', { x: x0 - 4, y: 172, width: W + 8, height: 30, rx: 6, style: 'fill:var(--fig-panel);stroke:var(--fig-ink);stroke-width:1.4px' });
     fill = el('rect', { x: x0 - 3, y: 173, width: 0, height: 28, rx: 5, style: 'fill:var(--fig-blue-fill)' });
     el('text', { x: x0 + W / 2, y: 192, 'text-anchor': 'middle', style: 'font-size:14px;font-weight:400;fill:var(--fig-ink)' }, 'compute');
-    el('text', { x: 4, y: 220, style: 'font-size:14px;fill:var(--fig-muted)' }, 'illustrative: the time to read the cache');
+    el('text', { x: 4, y: 220, style: 'font-size:14px;fill:var(--fig-muted)' }, 'the time to read the cache');
     /* 32 query-head rows with brackets */
     var ry = 244, rh = 6, gap = 2, per = H / g;
     el('text', { x: 4, y: 238, style: 'font-size:14px;font-weight:400;fill:var(--fig-violet)' }, '32 query heads, each attending its own way');

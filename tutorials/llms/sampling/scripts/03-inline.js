@@ -119,5 +119,14 @@ var SP = (function () {
   });
   for (var j = 0; j < segs.length; j++) segs[j].setAttribute('aria-pressed', segs[j].classList.contains('active') ? 'true' : 'false');
   tS.addEventListener('input', upd);
+  root.wtStep = function () {
+    ctx = 'unsure'; tS.value = 3;
+    for (var j = 0; j < segs.length; j++) {
+      var on = segs[j].getAttribute('data-c') === ctx;
+      segs[j].classList.toggle('active', on);
+      segs[j].setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+    upd();
+  };
   upd();
 })();

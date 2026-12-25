@@ -421,7 +421,7 @@
      busts the cache; the registry is baked into the script. */
   try {
     var wts = document.createElement('script');
-    wts.src = href('walkthrough-player.js?v=20261231y');
+    wts.src = href('walkthrough-player.js?v=20261231z');
     wts.async = true;
     (document.head || document.documentElement).appendChild(wts);
   } catch (e) { /* nav keeps working */ }
@@ -1013,6 +1013,17 @@
     'html[data-theme="dark"] .eqt.eqt-active{background:rgba(169,184,255,.22)!important;color:#FFFFFF!important;border-radius:4px}' +
     'html[data-theme="dark"] .t2-gauge .bar{background:#1E2633!important;border-color:#334054!important}' +
     'html[data-theme="dark"] .eq-line,html[data-theme="dark"] .katex,html[data-theme="dark"] .katex-display{color:#F2F4F7!important}' +
+    /* Inline variables colored, Ramin 2026-12-25 simclr N M D z h and
+       rl-policy-gradients b J screenshots: plain var/.mvar math and prose
+       inline KaTeX take the math violet term color in both themes, weight
+       400, no highlight box. Styled equation terms keep their own inline
+       htmlStyle colors, var.term keeps category colors, display equation
+       lines keep the rule above. Census 10207 plain math var, 1657 var.num,
+       3008 styled var, about 731 inline math outside var. */
+    'html:not([data-theme="dark"]) var:not(.term),html:not([data-theme="dark"]) .mvar,html:not([data-theme="dark"]) var:not(.term) .katex,html:not([data-theme="dark"]) .mvar .katex,html:not([data-theme="dark"]) p .katex,html:not([data-theme="dark"]) li .katex,html:not([data-theme="dark"]) td .katex,html:not([data-theme="dark"]) th .katex,html:not([data-theme="dark"]) dd .katex,html:not([data-theme="dark"]) dt .katex,html:not([data-theme="dark"]) figcaption .katex,html:not([data-theme="dark"]) caption .katex,html:not([data-theme="dark"]) .eq-why .katex,html:not([data-theme="dark"]) .eq-what .katex,html:not([data-theme="dark"]) .caption .katex{color:#6D28D9!important;font-weight:400!important}' +
+    'html[data-theme="dark"] var:not(.term),html[data-theme="dark"] .mvar,html[data-theme="dark"] var:not(.term) .katex,html[data-theme="dark"] .mvar .katex,html[data-theme="dark"] p .katex,html[data-theme="dark"] li .katex,html[data-theme="dark"] td .katex,html[data-theme="dark"] th .katex,html[data-theme="dark"] dd .katex,html[data-theme="dark"] dt .katex,html[data-theme="dark"] figcaption .katex,html[data-theme="dark"] caption .katex,html[data-theme="dark"] .eq-why .katex,html[data-theme="dark"] .eq-what .katex,html[data-theme="dark"] .caption .katex{color:#C4B5FD!important;font-weight:400!important}' +
+    'html[data-theme="dark"] .eq-line .katex,html[data-theme="dark"] .katex-display{color:#F2F4F7!important}' +
+    'pre var,code var,.eq-line var{color:inherit!important}' +
     'figure svg text,.demo svg text,.diagram svg text{font-weight:400!important}' +
     '.demo strong,.demo b,figure strong,figure b,.rm-rank-card.rm-best,.rm-knob-label,.rm-reply-tag,.rm-outcome,.rm-size-label,.rm-size-btn,.it-tag,.demo-controls label{font-weight:400!important}' +
     'svg:not([data-theme-svg="adaptive"]) .nsub{fill:#3F4C5C!important}' +

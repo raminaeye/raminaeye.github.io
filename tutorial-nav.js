@@ -421,7 +421,7 @@
      busts the cache; the registry is baked into the script. */
   try {
     var wts = document.createElement('script');
-    wts.src = href('walkthrough-player.js?v=20261228k');
+    wts.src = href('walkthrough-player.js?v=20261228l');
     wts.async = true;
     (document.head || document.documentElement).appendChild(wts);
   } catch (e) { /* nav keeps working */ }
@@ -868,7 +868,10 @@
     'html[data-theme="dark"] .tut-seq a,html[data-theme="dark"] .crumb a,html[data-theme="dark"] .prereq-chip,html[data-theme="dark"] .tab-strip a.tab-chip,html[data-theme="dark"] .tab-strip a.tab-link{background:#141922!important;border:1px solid #334054!important;color:#E6ECF4!important}' +
     'html[data-theme="dark"] .tab-strip a.tab-chip.active,html[data-theme="dark"] .tab-strip a.tab-link.active{background:#455CE9!important;border-color:#7D91FF!important;color:#FFFFFF!important}' +
     'html[data-theme="dark"] .tut-seq a:hover,html[data-theme="dark"] .crumb a:hover,html[data-theme="dark"] .prereq-chip:hover{border-color:#A9B8FF!important;color:#FFFFFF!important;background:#1E2633!important}' +
-    'html[data-theme="dark"] .eq-card,html[data-theme="dark"] .eq-part,html[data-theme="dark"] .demo,html[data-theme="dark"] .diagram,html[data-theme="dark"] .stat-card,html[data-theme="dark"] .howto,html[data-theme="dark"] .callout,html[data-theme="dark"] .note-box,html[data-theme="dark"] .fig-drop,html[data-theme="dark"] .code-drop,html[data-theme="dark"] .ref-drop,html[data-theme="dark"] .cap-card,html[data-theme="dark"] .capcard,html[data-theme="dark"] .info-box,html[data-theme="dark"] .warn-box,html[data-theme="dark"] .tip-box,html[data-theme="dark"] blockquote{background:#141922!important;border-color:#334054!important;color:#E6ECF4!important;border-radius:16px!important}' +
+    'html[data-theme="dark"] figure,html[data-theme="dark"] .figure,html[data-theme="dark"] .eq-card,html[data-theme="dark"] .eq-part,html[data-theme="dark"] .demo,html[data-theme="dark"] .diagram,html[data-theme="dark"] .stat-card,html[data-theme="dark"] .howto,html[data-theme="dark"] .callout,html[data-theme="dark"] .note-box,html[data-theme="dark"] .fig-drop,html[data-theme="dark"] .code-drop,html[data-theme="dark"] .ref-drop,html[data-theme="dark"] .cap-card,html[data-theme="dark"] .capcard,html[data-theme="dark"] .info-box,html[data-theme="dark"] .warn-box,html[data-theme="dark"] .tip-box,html[data-theme="dark"] blockquote{background:#141922!important;border-color:#334054!important;color:#E6ECF4!important;border-radius:16px!important}' +
+    'html[data-theme="dark"] input[type=range]{background:transparent!important;accent-color:#7D91FF!important}' +
+    'html[data-theme="dark"] tr{background:#11161F!important}' +
+    'html[data-theme="dark"] .sq-banner.soft{background:#12283A!important;color:#8FB8FF!important;border-color:#2C4A66!important}html[data-theme="dark"] .sq-banner.sig{background:#10261C!important;color:#7FE3D0!important;border-color:#264638!important}' +
     'html[data-theme="dark"] .warning{background:#241D11!important;border-color:#5A4520!important;border-left:4px solid #F0C979!important;color:#F5E6C8!important;border-radius:14px!important}' +
     'html[data-theme="dark"] .worked-example{background:#111F19!important;border-color:#264638!important;border-left:4px solid #7FE3D0!important;color:#E6ECF4!important;border-radius:14px!important}' +
     'html[data-theme="dark"] .eq-drop,html[data-theme="dark"] .eq-drop-body,html[data-theme="dark"] .fig-drop-body,html[data-theme="dark"] .code-drop-body,html[data-theme="dark"] .ref-drop-body{background:#141922!important;border-color:#2B3648!important;color:#E6ECF4!important}' +

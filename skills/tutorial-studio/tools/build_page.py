@@ -117,13 +117,13 @@ def save_page_html(repo: str, slug_or_html: str, content: str) -> str:
     existed = os.path.isfile(html_path)
     with open(html_path, "w", encoding="utf-8") as f:
         f.write(content)
-    if not existed and glob.glob(os.path.join(repo, "tutorials", "*", slug, "manifest.json")):
+    if glob.glob(os.path.join(repo, "tutorials", "*", slug, "manifest.json")):
         try:
             split_page(repo, slug, sync=True)
         finally:
-            if os.path.isfile(html_path):
+            if not existed and os.path.isfile(html_path):
                 os.remove(html_path)
-        return find_source_dir(repo, slug)
+        return html_path if existed else find_source_dir(repo, slug)
     return html_path
 
 

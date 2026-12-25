@@ -41,8 +41,13 @@ def audit_page(repo: str, html_name: str, strict_density: bool = False):
     if "\u2013" in vis_text:
         warnings.append(f"FMT-1 {html_name}: contains {vis_text.count(chr(0x2013))} en-dash(es) (\u2013) in visible prose.")
 
-    # DISC-1: Never ship explicit illustrative / made-up / no-cited-source disclaimers in tutorial prose/captions
-    disc_hit = re.search(r"\b(?:no cited source|made-up drops|invented values,\s*not measured|illustrative reply)\b", vis_text, re.I)
+    # DISC-1: Never ship explicit illustrative / made-up / no-cited-source disclaimers in prose, captions, or aria-label
+    aria_text = " ".join(str(el.get("aria-label") or "") for el in body.find_all(attrs={"aria-label": True}))
+    disc_hit = re.search(
+        r"\b(?:no cited source|made-up drops|invented values,\s*not measured|illustrative reply|not measured results|not read from a real model|not a reported [A-Za-z]+ observation)\b",
+        vis_text + "\n" + aria_text,
+        re.I,
+    )
     if disc_hit:
         warnings.append(f"DISC-1 {html_name}: contains banned disclaimer phrasing ('{disc_hit.group(0)}'); remove disclaimer and present the teaching example directly.")
 
@@ -120,7 +125,11 @@ def audit_page(repo: str, html_name: str, strict_density: bool = False):
             errors.append(f"FIG-1 {html_name}: <figure> #{fi + 1} has no id attribute.")
             continue
         svg = fig.find("svg")
-        if svg and not svg.find(id=True):
+        has_part_id = any(
+            el.get("id") and not el.find_parent("figcaption") and not el.find_parent(class_="fig-drop")
+            for el in fig.find_all(id=True)
+        )
+        if svg and not has_part_id:
             warnings.append(f"FIG-3 {html_name}: figure '{fid}' has an <svg> with 0 addressable part IDs. Run suggest_part_ids.py {html_name} --apply.")
 
     # Chrome / scripts / series-map check
@@ -446,7 +455,7 @@ def audit_page(repo: str, html_name: str, strict_density: bool = False):
 
         # DIAG-14: Figure SVG text must never be bold (600/700/bold) or huge (>16px effective desktop px)
         if svg.find_parent("figure"):
-            vb_parts = re.split(r"[\s,]+", (svg.get("viewBox") or "").strip())
+            vb_parts = re.split(r"[\s,]+", (svg.get("viewbox") or svg.get("viewBox") or "").strip())
             vb_w = float(vb_parts[2]) if len(vb_parts) == 4 and re.match(r"^[0-9.]+$", vb_parts[2]) else 640.0
             st_svg = svg.get("style") or ""
             mw_m = re.search(r"max-width\s*:\s*([0-9.]+)\s*px", st_svg, re.I)
@@ -480,6 +489,9 @@ def audit_page(repo: str, html_name: str, strict_density: bool = False):
                             sx = abs(float(sm.group(1)))
                             sy = abs(float(sm.group(2))) if sm.group(2) else sx
                             g_sc *= max(sx, sy)
+                        for mm in re.finditer(r"matrix\(\s*([+-]?\d*\.?\d+)[\s,]+([+-]?\d*\.?\d+)[\s,]+([+-]?\d*\.?\d+)[\s,]+([+-]?\d*\.?\d+)", tr):
+                            a, b, c, d = float(mm.group(1)), float(mm.group(2)), float(mm.group(3)), float(mm.group(4))
+                            g_sc *= max((a * a + b * b) ** 0.5, (c * c + d * d) ** 0.5)
                         cur = cur.parent
                     if float(fs_str) * base_sc * g_sc > 16.0:
                         huge_cnt += 1

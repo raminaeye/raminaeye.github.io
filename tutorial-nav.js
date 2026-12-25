@@ -938,8 +938,8 @@
     'html[data-theme="dark"] .fig-drop-body li::marker,html[data-theme="dark"] .eq-drop-body li::marker{color:#8FB8FF!important;font-weight:700}' +
     'html[data-theme="dark"] .ref-drop-body li::marker{color:#A9B8FF!important;font-weight:700}' +
     'html[data-theme="dark"] .code-drop-body ol.cs-notes li:nth-child(1) .cs-n{background:#2563EB!important;color:#FFFFFF!important}' +
-    'html[data-theme="dark"] .code-drop-body ol.cs-notes li:nth-child(2) .cs-n{background:#D97706!important;color:#FFFFFF!important}' +
-    'html[data-theme="dark"] .code-drop-body ol.cs-notes li:nth-child(3) .cs-n{background:#059669!important;color:#FFFFFF!important}' +
+    'html[data-theme="dark"] .code-drop-body ol.cs-notes li:nth-child(2) .cs-n{background:#B45309!important;color:#FFFFFF!important}' +
+    'html[data-theme="dark"] .code-drop-body ol.cs-notes li:nth-child(3) .cs-n{background:#047857!important;color:#FFFFFF!important}' +
     'html[data-theme="dark"] .code-drop-body ol.cs-notes li:nth-child(4) .cs-n{background:#7C3AED!important;color:#FFFFFF!important}' +
     'html[data-theme="dark"] .code-drop-body ol.cs-notes li:nth-child(5) .cs-n{background:#E11D48!important;color:#FFFFFF!important}' +
     'html[data-theme="dark"] .code-drop-body ol.cs-notes li:nth-child(1)::marker{color:#60A5FA!important}' +
@@ -1051,6 +1051,8 @@
     ':not(pre)>code{font-size:.92em!important;font-weight:500!important;color:#0F766E!important;background:transparent!important;border:0!important;padding:0 1px!important}' +
     'html[data-theme="dark"] :not(pre)>code{color:#7FE3D0!important}' +
     'pre code{font-size:13px!important;font-weight:400!important}' +
+    '@media (max-width:480px){pre code{font-size:11px!important}}' +
+    'html:not([data-theme="dark"]) .katex [style*="#1e8449" i],html:not([data-theme="dark"]) .katex [style*="rgb(30, 132, 73)"]{color:#0F766E!important}' +
     'html:not([data-theme="dark"]) pre,html:not([data-theme="dark"]) pre code{background:#F6F8FA!important;color:#24292F!important;border-color:#D0D7DE!important}' +
     /* Python syntax colors, light theme. Local highlight.min.js below
        emits these hljs classes; no CDN is involved. */
@@ -1091,6 +1093,15 @@
         if (blocks[i].dataset.highlighted) continue;
         if (!/language-/.test(blocks[i].className || '')) blocks[i].classList.add('language-python');
         try { window.hljs.highlightElement(blocks[i]); } catch (e) { /* plain code stays readable */ }
+        /* Fallback when hljs emits 0 spans on short identifier/call-only blocks */
+        if (!blocks[i].querySelector('[class^="hljs-"], [class*=" hljs-"]')) {
+          var raw = blocks[i].textContent || '';
+          if (/\b[A-Za-z_]\w*\s*\(/.test(raw)) {
+            blocks[i].innerHTML = raw
+              .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+              .replace(/\b([A-Za-z_]\w*)(?=\s*\()/g, '<span class="hljs-title function_">$1</span>');
+          }
+        }
       }
     }
     function whenReady() {
@@ -1397,8 +1408,9 @@
         nh.type = 'button';
         nh.className = 'eq-drop-head';
         nh.setAttribute('aria-expanded', 'false');
-        nh.setAttribute('aria-label', 'Toggle equation explanation');
-        nh.textContent = '';
+        nh.setAttribute('aria-label', 'Toggle equation line ' + (li + 1) + ' notes');
+        var lineLabel = line.getAttribute('data-label') || ('Line ' + (li + 1));
+        nh.textContent = lineLabel;
         var nb = document.createElement('div');
         nb.className = 'eq-drop-body';
         for (var pi = 0; pi < parts.length; pi++) {
@@ -1550,7 +1562,7 @@
         model: ['residual connection','shortcut connection','skip connection','residual block','bottleneck block','identity mapping','feature map','convolutional network','neural network','transformer block','transformer','attention head','self-attention','cross-attention','multi-head attention','flash attention','attention','positional encoding','token embedding','embedding','encoder','decoder','backbone','classifier','convolution','kernel','stride','padding','pooling','activation','rectified linear unit','relu','leakyrelu','sigmoid','softmax','layer normalization','batch normalization','group normalization','rms norm','normalization','residual','shortcut','bottleneck','architecture','parameter','weight matrix','hidden layer','output layer','input layer','vocabulary','tokenizer','token','policy network','value network','reward model','feedback model','value head','q-table','q-function','q-value','value function','policy','critic','actor','replay buffer','target network','world model','latent space','latent','generative model','discriminator','generator','diffusion model','mixture of experts','expert','router','adapter','lora','quantization','pruning','distillation','cluster','centroid','decision tree','random forest','support vector','kernel trick','principal component','eigenvector','eigenvalue','gan','wgan','ppo','grpo','ddpg','td3','sac','dqn','kv cache','rope','bpe','wordpiece','unigram','verifier'],
         training: ['gradient descent','stochastic gradient descent','backpropagation','learning rate','weight decay','dropout','regularization','overfitting','underfitting','generalization','optimization','optimizer','momentum','gradient','loss function','cross-entropy','cross entropy','mean squared error','training set','validation set','test set','mini-batch','batch size','epoch','fine-tuning','fine tuning','pretraining','pre-training','reward','discount factor','discount','exploration','exploitation','epsilon-greedy','temporal difference','td error','advantage','baseline','return','episode','trajectory','rollout','update rule','target','convergence','divergence','vanishing gradient','exploding gradient','data augmentation','augmentation','label smoothing','early stopping','checkpoint','clipping','kl penalty','entropy bonus','importance ratio','surrogate','mode collapse','minimax','nash equilibrium','constitution','preference','beam search','nucleus sampling','temperature'],
         data: ['training data','input','output','label','dataset','data distribution','distribution','sample','observation','state','action','environment','agent','image','pixel','sequence','context window','context','prompt','corpus','text','signal','frequency','spectrum','filter','noise','feature','representation','manifold','dimension','class','category','tool call','grounding'],
-        math: ['probability distribution','probability','likelihood','log-likelihood','entropy','kl divergence','divergence','variance','covariance','standard deviation','mean','median','matrix','vector','tensor','determinant','rank','norm','dot product','cosine similarity','projection','linear algebra','bayes rule','posterior','prior','expectation','derivative','integral','logarithm','exponential','eigen decomposition','singular value','orthogonal','hessian','jacobian','pmf','pdf','cdf','lipschitz','wasserstein','bradley-terry'],
+        math: ['probability distribution','probability','likelihood','log-likelihood','entropy','kl divergence','divergence','variance','covariance','standard deviation','sample mean','arithmetic mean','median','matrix','vector','tensor','determinant','rank','norm','dot product','cosine similarity','projection','linear algebra','bayes rule','posterior','prior','expectation','derivative','integral','logarithm','exponential','eigen decomposition','singular value','orthogonal','hessian','jacobian','pmf','pdf','cdf','lipschitz','wasserstein','bradley-terry'],
         measure: ['accuracy','precision','recall','f1 score','perplexity','bleu','error rate','test error','training error','generalization error','bias','loss','score','metric','benchmark','evaluation','calibration','confidence','uncertainty','hallucination']
       };
       var termCat = {}, terms = [];

@@ -713,6 +713,42 @@ class TestSiteWideModernThemeAndPrivacyGates(unittest.TestCase):
             )
             self.assertIn("DISC-1", res.stdout + res.stderr)
 
+    def test_dec25_regression_fixes_cs_out_probe_untested_and_fig3_div_boxes(self):
+        import importlib.util
+        # 1. check_code_reflow must ignore pre.cs-out (only check exact class token 'cs')
+        spec_r = importlib.util.spec_from_file_location(
+            "check_code_reflow",
+            os.path.join(REPO_ROOT, "skills", "tutorial-studio", "tools", "check_code_reflow.py"),
+        )
+        mod_r = importlib.util.module_from_spec(spec_r)
+        spec_r.loader.exec_module(mod_r)
+        html_out = '<pre class="cs-out"><code>' + ('x' * 70) + '</code></pre>'
+        self.assertEqual(mod_r.check_html_code_blocks(html_out, max_cols=44), [])
+
+        # 2. audit_rendered_390 must return UNTESTED on Chrome crash/empty DOM or innerWidth != 390
+        spec_390 = importlib.util.spec_from_file_location(
+            "audit_rendered_390",
+            os.path.join(REPO_ROOT, "skills", "tutorial-studio", "tools", "audit_rendered_390.py"),
+        )
+        mod_390 = importlib.util.module_from_spec(spec_390)
+        spec_390.loader.exec_module(mod_390)
+        errs_crash, unt_crash = mod_390.evaluate_probe_payload(None, rc=1, dom_len=0)
+        self.assertTrue(unt_crash)
+        self.assertTrue(any("UNTESTED" in e for e in errs_crash))
+        errs_500, unt_500 = mod_390.evaluate_probe_payload({"theme": "dark", "innerWidth": 500}, rc=0, dom_len=5000)
+        self.assertTrue(unt_500)
+        errs_bad, unt_bad = mod_390.evaluate_probe_payload(
+            {
+                "theme": "dark", "innerWidth": 390, "overflowPx": 12, "codeScrollMax": 17,
+                "codeBlockCount": 1, "unhighlightedCodeBlocks": 1, "coloredTerms": 5,
+                "meansColored": 2, "boldProseStrong": 3, "openRefsAtRest": 1, "disclaimerHit": "no cited source",
+            },
+            rc=0, dom_len=5000,
+        )
+        self.assertFalse(unt_bad)
+        for code in ("R390-1", "R390-2", "R390-3", "R390-4", "R390-5", "R390-6"):
+            self.assertTrue(any(code in e for e in errs_bad), f"Missing {code} in {errs_bad}")
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -158,11 +158,11 @@ def check_pre(repo: str, slug: str, script_path: str, targets_path: str, script_
 
     paras = targets["paragraphs"]
 
+    from build_page import load_page_html
     page_ids = set()
-    html_full = os.path.join(repo, html)
-    if os.path.isfile(html_full):
-        with open(html_full, encoding="utf-8", errors="ignore") as _hf:
-            page_ids = set(re.findall(r'\bid=["\']([^"\']+)["\']', _hf.read()))
+    page_html = load_page_html(repo, html) or ""
+    if page_html:
+        page_ids = set(re.findall(r'\bid=["\']([^"\']+)["\']', page_html))
 
     for idx, u in enumerate(units):
         spoken = u.get("spoken") or u.get("text") or ""

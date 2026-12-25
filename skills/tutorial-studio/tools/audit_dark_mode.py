@@ -66,12 +66,16 @@ REQUIRED_DARK_NAV_PATTERNS = [
     (r'td\[data-label\]::before', "TBL-1 tutorial-nav.js must enforce readable contrast on td[data-label]::before pseudo-labels"),
     (r'function\s+enhanceTblDrops\s*\(', "TBL-1 tutorial-nav.js must support collapsible .tbl-drop table notes dropdowns"),
     (r'function\s+colorUncoloredEquations\s*\(', "EQ-COLOR-1 tutorial-nav.js must color uncolored KaTeX equations consistently per card"),
+    (r'@media\s*\(max-width:480px\)\{pre code\{font-size:11px!important\}\}', "CODE-FIT-1 tutorial-nav.js must step down pre code font-size at phone width (<=480px)"),
+    (r'li:nth-child\(2\)\s+\.cs-n\{background:#B45309!important', "DARK-13 .cs-n badge 2 must use WCAG >=4.5:1 #B45309"),
+    (r'li:nth-child\(3\)\s+\.cs-n\{background:#047857!important', "DARK-13 .cs-n badge 3 must use WCAG >=4.5:1 #047857"),
 ]
 
 FORBIDDEN_DARK_NAV_PATTERNS = [
     (r'svg:not\(\[data-theme-svg="adaptive"\]\)\s+text\{fill:#2C3E50!important\}', "DARK-12 blanket non-adaptive SVG text #2C3E50!important breaks 303 white-on-dark labels across 114 SVGs"),
     (r'@media\s*\(max-width:480px\)\{figure svg,\.figure svg\{[^}]*(?<![a-z-])width:100%!important', "DIAG-14 @media(max-width:480px) must not force width:100%!important on narrow max-width SVGs (blows up sac Fig 6)"),
     (r"nh\.textContent\s*=\s*['\"]Explanation['\"]", "EQ-6 splitEqDrops() must not emit literal 'Explanation' text in .eq-drop-head"),
+    (r"'standard deviation','mean','median'", "TERM-COLOR-3 CATS.math must not include bare 'mean' (paints plain English verb 'means')"),
 ]
 
 

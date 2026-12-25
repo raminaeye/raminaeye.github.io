@@ -8,6 +8,7 @@ import http.server
 import json
 import os
 import re
+import signal
 import socketserver
 import subprocess
 import sys
@@ -124,7 +125,7 @@ def run_wtcheck(repo_root: str, html_file: str, query: str, budget_ms: int = 800
     thread.start()
     try:
         url = f"http://127.0.0.1:{port}/{html_file.lstrip('/')}?{query}"
-        with tempfile.TemporaryDirectory(prefix="wt-chrome-") as ud:
+        with tempfile.TemporaryDirectory(prefix="wtc-", dir="/tmp") as ud:
             cmd = [
                 chrome,
                 "--headless=new",
@@ -136,12 +137,33 @@ def run_wtcheck(repo_root: str, html_file: str, query: str, budget_ms: int = 800
                 "--dump-dom",
                 url,
             ]
-            res = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout_s)
-        m = re.search(r'<script[^>]*id=["\']wt-check-output["\'][^>]*>(.*?)</script>', res.stdout, re.S)
+            proc = subprocess.Popen(
+                cmd,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                text=True,
+                start_new_session=True,
+            )
+            try:
+                stdout, stderr = proc.communicate(timeout=timeout_s)
+            except subprocess.TimeoutExpired:
+                try:
+                    os.killpg(proc.pid, signal.SIGKILL)
+                except OSError:
+                    proc.kill()
+                proc.communicate()
+                raise
+            finally:
+                try:
+                    os.killpg(proc.pid, signal.SIGKILL)
+                except OSError:
+                    pass
+            res_rc = proc.returncode
+        m = re.search(r'<script[^>]*id=["\']wt-check-output["\'][^>]*>(.*?)</script>', stdout, re.S)
         if not m:
             raise RuntimeError(
-                f"No #wt-check-output found for {url} (rc={res.returncode}, dom_len={len(res.stdout)}). "
-                f"stderr={res.stderr[:400]}"
+                f"No #wt-check-output found for {url} (rc={res_rc}, dom_len={len(stdout)}). "
+                f"stderr={stderr[:400]}"
             )
         data = json.loads(m.group(1))
         if isinstance(data, dict) and isinstance(data.get("error"), str) and "katex" in data["error"].lower():

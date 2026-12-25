@@ -49,7 +49,7 @@ def measure_listing(raw_code: str, max_cols: int = 44) -> dict:
 
 def check_html_code_blocks(html_text: str, max_cols: int = 44) -> list[str]:
     errors: list[str] = []
-    for idx, m in enumerate(re.finditer(r"<pre\b[^>]*class=\"[^\"]*\bcs\b[^\"]*\"[^>]*><code[^>]*>(.*?)</code></pre>", html_text, flags=re.S), start=1):
+    for idx, m in enumerate(re.finditer(r"<pre\b[^>]*class=\"[^\"]*(?<![-\w])cs(?![-\w])[^\"]*\"[^>]*><code[^>]*>(.*?)</code></pre>", html_text, flags=re.S), start=1):
         code_raw = re.sub(r"<[^>]+>", "", m.group(1))
         info = measure_listing(code_raw, max_cols=max_cols)
         if info["over_cap"]:

@@ -71,7 +71,21 @@ def _extract_assets(chunk: str, out_dir: str, fig_counter: list, script_counter:
         raw_svg = m.group(0)
         fig_counter[0] += 1
         im = ID_ATTR_RE.search(raw_svg[:200])
-        fname = f"{fig_counter[0]:02d}-{_slug_name(im.group(1) if im else '', f'fig-{fig_counter[0]}')}.svg"
+        fig_dir = os.path.join(out_dir, "figures")
+        prefix = f"{fig_counter[0]:02d}-"
+        existing = []
+        if os.path.isdir(fig_dir):
+            existing = sorted(f for f in os.listdir(fig_dir) if f.startswith(prefix) and f.endswith(".svg"))
+        chosen = None
+        for ex in existing:
+            ex_path = os.path.join(fig_dir, ex)
+            try:
+                if open(ex_path, encoding="utf-8").read() == raw_svg:
+                    chosen = ex
+                    break
+            except OSError:
+                pass
+        fname = chosen or f"{prefix}{_slug_name(im.group(1) if im else '', f'fig-{fig_counter[0]}')}.svg"
         rel = f"figures/{fname}"
         full = os.path.join(out_dir, rel)
         os.makedirs(os.path.dirname(full), exist_ok=True)

@@ -14,6 +14,7 @@ Enforces:
   SB-8: Anti-facing-screen / eyeline check (no staring at camera/screen/viewer/lens unless facing_camera_allowed=true).
   SB-9: Anti-mid-clip identity drift (start/mid/end_identity_ok) + physical/story plausibility & instruction adherence.
   SB-10: Expressive facial emotion (bans neutral/blank/deadpan/flat/expressionless faces; requires emotion_readable_on_face).
+  SB-11: Stitch-joint continuity gate (bans < 2.0s micro-stitches that re-roll identity/outfit; requires pre_joint_ok & post_joint_ok).
 
 Usage:
   python3 skills/making-videos-that-hold-together/tools/audit_storyboard.py storyboard.json [--max-cast 2] [--check-files]
@@ -121,6 +122,15 @@ def validate_storyboard(
                 errors.append(f"SB-10 {tag}: facial_emotion '{emo}' is blank/neutral — specify clear expressive acting (e.g. 'wide-eyed panic', 'smug grin', 'furious scowl')")
         if "emotion_readable_on_face" in sc and sc["emotion_readable_on_face"] is not True:
             errors.append(f"SB-10 {tag}: emotion_readable_on_face != true (regenerate until facial emotion reads clearly)")
+
+        # SB-11: Stitch-joint continuity gate (ban < 2.0s micro-stitches; require pre/post joint frame checks)
+        if "duration_s" in sc:
+            dur = float(sc["duration_s"])
+            if dur < 2.0 and sc.get("hard_cut_allowed") is not True:
+                errors.append(f"SB-11 {tag}: duration_s={dur:.2f}s < 2.0s micro-stitch risks character/outfit re-roll")
+        for jkey in ("pre_joint_ok", "post_joint_ok"):
+            if jkey in sc and sc[jkey] is not True:
+                errors.append(f"SB-11 {tag}: stitch joint continuity check '{jkey}' failed (inspect frames immediately before & after joint)")
         mt = sc.get("music_track_id")
         if mt is not None:
             scenes_with_music += 1

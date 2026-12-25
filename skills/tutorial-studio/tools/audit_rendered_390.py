@@ -1,13 +1,19 @@
 #!/usr/bin/env python3
 """Generic headless-Chrome rendered 390px dark & light census gate for any tutorial.
 
-Verifies the real rendered DOM at phone width (390x844) in dark and light mode:
-  R390-1: 0px horizontal page overflow (scrollWidth <= clientWidth).
+Assembles modular tutorials in-memory (never 404s on modular-only slugs), injects
+and executes JS_PROBE inside the served page in BOTH dark and light themes,
+kills Chrome process groups unconditionally on exit/timeout (0 leaked processes),
+and returns UNTESTED (never false R390-4) on launch failure, crash, or empty DOM.
+
+Checks:
+  R390-1: 0px horizontal page overflow (scrollWidth <= innerWidth) and innerWidth <= 390.
   R390-2: codeScrollMax == 0 on every pre.cs (rendered width, not char count alone).
-  R390-3: Every pre code block has syntax-highlight .hljs-* spans.
-  R390-4: > 0 non-bold colored technical terms (.term-auto / var.term / prose strong).
-  R390-5: .tab-strip and .ref-drop start minimized/collapsed at rest.
-  R390-6: 0 explicit illustrative/made-up/no-cited-source disclaimers in visible text.
+  R390-3: Every pre code block renders >= 1 .hljs-* syntax-highlight span.
+  R390-4: > 0 non-bold colored technical terms (.term-auto / var.term), 0 bold prose strong,
+          and 0 plain verb "means" painted as .term-auto.
+  R390-5: .ref-drop starts collapsed at rest.
+  R390-6: 0 explicit illustrative/not-measured/guessed/made-up/no-cited-source disclaimers.
 
 Usage:
   python3 skills/tutorial-studio/tools/audit_rendered_390.py <slug>.html [--repo .]
@@ -15,124 +21,394 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import base64
+import glob
 import json
 import os
+import re
 import shutil
+import signal
+import socket
+import struct
 import subprocess
 import sys
+import tempfile
 import threading
 import time
-from functools import partial
+import urllib.request
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
+TOOLS_DIR = Path(__file__).resolve().parent
+if str(TOOLS_DIR) not in sys.path:
+    sys.path.insert(0, str(TOOLS_DIR))
+
+from build_page import load_page_html  # noqa: E402
+
 JS_PROBE = r"""
+<script id="wt-r390-runner">
 (function() {
-  var docW = document.documentElement.scrollWidth;
-  var winW = window.innerWidth || 390;
-  var codeScrollMax = 0;
-  var pres = document.querySelectorAll('pre.cs');
-  for (var i = 0; i < pres.length; i++) {
-    codeScrollMax = Math.max(codeScrollMax, Math.max(0, pres[i].scrollWidth - pres[i].clientWidth));
+  var params = new URLSearchParams(window.location.search || '');
+  var forcedTheme = params.get('wt_theme');
+  if (forcedTheme === 'light' || forcedTheme === 'dark') {
+    document.documentElement.setAttribute('data-theme', forcedTheme);
+    try { localStorage.setItem('site-theme', forcedTheme); } catch (e) {}
   }
-  var codeBlocks = document.querySelectorAll('pre code');
-  var unhighlighted = 0;
-  for (var j = 0; j < codeBlocks.length; j++) {
-    if (!codeBlocks[j].querySelector('[class^="hljs-"], [class*=" hljs-"]')) unhighlighted++;
+  function runProbe() {
+    var docW = document.documentElement.scrollWidth;
+    var winW = window.innerWidth || 0;
+    var codeScrollMax = 0;
+    var codeFontPx = 0;
+    var pres = document.querySelectorAll('pre.cs');
+    for (var i = 0; i < pres.length; i++) {
+      codeScrollMax = Math.max(codeScrollMax, Math.max(0, pres[i].scrollWidth - pres[i].clientWidth));
+      var c = pres[i].querySelector('code');
+      if (c) codeFontPx = Math.max(codeFontPx, parseFloat(getComputedStyle(c).fontSize) || 0);
+    }
+    var codeBlocks = document.querySelectorAll('pre code');
+    var unhighlighted = 0;
+    for (var j = 0; j < codeBlocks.length; j++) {
+      if (!codeBlocks[j].querySelector('[class^="hljs-"], [class*=" hljs-"]')) unhighlighted++;
+    }
+    var termEls = document.querySelectorAll('.term-auto, var.term');
+    var coloredTerms = termEls.length;
+    var meansColored = 0;
+    for (var ti = 0; ti < termEls.length; ti++) {
+      if (/^means$/i.test((termEls[ti].textContent || '').trim())) meansColored++;
+    }
+    var boldProseStrong = 0;
+    var strongs = document.querySelectorAll('p strong, li strong, td strong');
+    for (var s = 0; s < strongs.length; s++) {
+      if (strongs[s].closest('.topnav, button, .reflist, .brefs, h1, h2, h3, h4')) continue;
+      var fw = parseInt(getComputedStyle(strongs[s]).fontWeight || '400', 10);
+      if (fw >= 600) boldProseStrong++;
+    }
+    var openRefs = document.querySelectorAll('.ref-drop.ref-open').length;
+    var bodyTxt = (document.body.innerText || '');
+    var discMatch = bodyTxt.match(/\b(?:no cited source|made-up drops|invented values,\s*not measured|illustrative reply|not measured results|not read from a real model)\b/i);
+    var out = {
+      url: window.location.href,
+      theme: document.documentElement.getAttribute('data-theme') || 'dark',
+      innerWidth: winW,
+      overflowPx: Math.max(0, docW - winW),
+      codeScrollMax: codeScrollMax,
+      codeFontPx: Math.round(codeFontPx * 10) / 10,
+      codeBlockCount: codeBlocks.length,
+      unhighlightedCodeBlocks: unhighlighted,
+      coloredTerms: coloredTerms,
+      meansColored: meansColored,
+      boldProseStrong: boldProseStrong,
+      openRefsAtRest: openRefs,
+      disclaimerHit: discMatch ? discMatch[0] : ''
+    };
+    var sc = document.createElement('script');
+    sc.type = 'application/json';
+    sc.id = 'wt-r390-probe';
+    sc.textContent = JSON.stringify(out);
+    document.body.appendChild(sc);
   }
-  var coloredTerms = document.querySelectorAll('.term-auto, var.term').length;
-  var boldProseStrong = 0;
-  var strongs = document.querySelectorAll('p strong, li strong, td strong');
-  for (var s = 0; s < strongs.length; s++) {
-    if (strongs[s].closest('.topnav, button, .reflist, .brefs')) continue;
-    var fw = parseInt(getComputedStyle(strongs[s]).fontWeight || '400', 10);
-    if (fw >= 600) boldProseStrong++;
-  }
-  var openRefs = document.querySelectorAll('.ref-drop.ref-open').length;
-  var bodyTxt = (document.body.innerText || '');
-  var discMatch = bodyTxt.match(/no cited source|made-up drops|invented values,\s*not measured/i);
-  var out = {
-    theme: document.documentElement.getAttribute('data-theme') || 'dark',
-    overflowPx: Math.max(0, docW - winW),
-    codeScrollMax: codeScrollMax,
-    codeBlockCount: codeBlocks.length,
-    unhighlightedCodeBlocks: unhighlighted,
-    coloredTerms: coloredTerms,
-    boldProseStrong: boldProseStrong,
-    openRefsAtRest: openRefs,
-    disclaimerHit: discMatch ? discMatch[0] : ''
-  };
-  var pre = document.createElement('pre');
-  pre.id = 'wt-r390-probe';
-  pre.textContent = JSON.stringify(out);
-  document.body.appendChild(pre);
+  window.addEventListener('load', function() { setTimeout(runProbe, 900); });
 })();
+</script>
 """
 
 
 def find_chrome() -> str | None:
-    for c in (
+    candidates = [
         os.environ.get("WT_CHROME"),
         os.environ.get("CHROME_BIN"),
         shutil.which("google-chrome"),
         shutil.which("chromium"),
+        shutil.which("chromium-browser"),
         "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    ]
+    for pat in (
+        str(Path.home() / ".cache/ms-playwright/chromium-*/chrome-linux*/chrome"),
+        str(Path.home() / "Library/Caches/ms-playwright/chromium-*/chrome-mac*/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing"),
     ):
+        candidates.extend(sorted(glob.glob(pat), reverse=True))
+    for c in candidates:
         if c and Path(c).exists():
             return c
     return None
 
 
-class _QuietHandler(SimpleHTTPRequestHandler):
-    def log_message(self, format, *args):
-        pass
+def evaluate_probe_payload(payload: dict | None, rc: int = 0, dom_len: int = 0) -> tuple[list[str], bool]:
+    """Return (errors, untested_flag) from a parsed JS_PROBE payload."""
+    if rc != 0 or dom_len < 200 or not isinstance(payload, dict):
+        return [f"UNTESTED: Chrome failed or returned empty/unprobed DOM (rc={rc}, dom_len={dom_len})"], True
+    errs: list[str] = []
+    theme = payload.get("theme", "?")
+    if payload.get("innerWidth", 0) > 395 or payload.get("innerWidth", 0) == 0:
+        return [f"UNTESTED ({theme}): viewport innerWidth={payload.get('innerWidth')} != 390 (missing viewport meta or emulation)"], True
+    if payload.get("overflowPx", 0) > 0:
+        errs.append(f"R390-1 ({theme}): horizontal page overflow {payload['overflowPx']}px at 390px")
+    if payload.get("codeScrollMax", 0) > 0:
+        errs.append(f"R390-2 ({theme}): pre.cs codeScrollMax={payload['codeScrollMax']}px (codeFontPx={payload.get('codeFontPx')})")
+    if payload.get("codeBlockCount", 0) > 0 and payload.get("unhighlightedCodeBlocks", 0) > 0:
+        errs.append(f"R390-3 ({theme}): {payload['unhighlightedCodeBlocks']}/{payload['codeBlockCount']} code block(s) have 0 .hljs-* spans")
+    if payload.get("coloredTerms", 0) <= 0:
+        errs.append(f"R390-4 ({theme}): 0 colored technical terms (.term-auto / var.term) rendered")
+    if payload.get("meansColored", 0) > 0:
+        errs.append(f"R390-4 ({theme}): plain verb 'means' painted as .term-auto ({payload['meansColored']}x)")
+    if payload.get("boldProseStrong", 0) > 0:
+        errs.append(f"R390-4 ({theme}): {payload['boldProseStrong']} prose <strong> element(s) still bold (weight >= 600)")
+    if payload.get("openRefsAtRest", 0) > 0:
+        errs.append(f"R390-5 ({theme}): {payload['openRefsAtRest']} .ref-drop opened at rest")
+    if payload.get("disclaimerHit"):
+        errs.append(f"R390-6 ({theme}): banned disclaimer text rendered ('{payload['disclaimerHit']}')")
+    return errs, False
 
 
-def audit_page_390(repo: Path, html_rel: str) -> tuple[list[str], dict]:
+class _MiniCDP:
+    """Minimal pure-stdlib Chrome DevTools Protocol client over localhost WebSocket."""
+
+    def __init__(self, ws_url: str, timeout: float = 15.0):
+        m = re.match(r"^ws://([^:/]+):(\d+)(/.*)$", ws_url)
+        if not m:
+            raise ValueError(f"Bad WS URL: {ws_url}")
+        host, port, path = m.group(1), int(m.group(2)), m.group(3)
+        self.sock = socket.create_connection((host, port), timeout=timeout)
+        self.sock.settimeout(timeout)
+        key = base64.b64encode(os.urandom(16)).decode("ascii")
+        req = (
+            f"GET {path} HTTP/1.1\r\n"
+            f"Host: {host}:{port}\r\n"
+            f"Upgrade: websocket\r\n"
+            f"Connection: Upgrade\r\n"
+            f"Sec-WebSocket-Key: {key}\r\n"
+            f"Sec-WebSocket-Version: 13\r\n\r\n"
+        )
+        self.sock.sendall(req.encode("ascii"))
+        buf = b""
+        while b"\r\n\r\n" not in buf:
+            chunk = self.sock.recv(4096)
+            if not chunk:
+                raise ConnectionError("CDP handshake failed")
+            buf += chunk
+        if b"101 " not in buf.split(b"\r\n", 1)[0]:
+            raise ConnectionError(f"CDP upgrade rejected: {buf[:120]!r}")
+        self._buf = buf.split(b"\r\n\r\n", 1)[1]
+        self._id = 0
+
+    def _recv_exact(self, n: int) -> bytes:
+        while len(self._buf) < n:
+            chunk = self.sock.recv(65536)
+            if not chunk:
+                raise ConnectionError("CDP socket closed")
+            self._buf += chunk
+        out, self._buf = self._buf[:n], self._buf[n:]
+        return out
+
+    def _send_text(self, text: str) -> None:
+        payload = text.encode("utf-8")
+        mask = os.urandom(4)
+        header = bytearray([0x81])
+        length = len(payload)
+        if length < 126:
+            header.append(0x80 | length)
+        elif length < 65536:
+            header.append(0x80 | 126)
+            header.extend(struct.pack("!H", length))
+        else:
+            header.append(0x80 | 127)
+            header.extend(struct.pack("!Q", length))
+        masked = bytes(b ^ mask[i & 3] for i, b in enumerate(payload))
+        self.sock.sendall(bytes(header) + mask + masked)
+
+    def _recv_text(self) -> str:
+        chunks = []
+        while True:
+            b1, b2 = self._recv_exact(2)
+            fin = (b1 & 0x80) != 0
+            opcode = b1 & 0x0F
+            length = b2 & 0x7F
+            if length == 126:
+                length = struct.unpack("!H", self._recv_exact(2))[0]
+            elif length == 127:
+                length = struct.unpack("!Q", self._recv_exact(8))[0]
+            data = self._recv_exact(length)
+            if opcode == 0x8:
+                raise ConnectionError("CDP closed by peer")
+            if opcode == 0x9:  # ping -> pong
+                mask = os.urandom(4)
+                masked = bytes(b ^ mask[i & 3] for i, b in enumerate(data))
+                self.sock.sendall(bytes([0x8A, 0x80 | len(data)]) + mask + masked)
+                continue
+            if opcode in (0x1, 0x0):
+                chunks.append(data)
+                if fin:
+                    return b"".join(chunks).decode("utf-8", errors="replace")
+
+    def call(self, method: str, params: dict | None = None) -> dict:
+        self._id += 1
+        cid = self._id
+        self._send_text(json.dumps({"id": cid, "method": method, "params": params or {}}))
+        while True:
+            msg = json.loads(self._recv_text())
+            if msg.get("id") == cid:
+                return msg.get("result", {})
+
+    def close(self) -> None:
+        try:
+            self.sock.close()
+        except OSError:
+            pass
+
+
+def _probe_themes_cdp(chrome: str, http_port: int, target_path: str, themes: tuple[str, ...]) -> tuple[dict[str, dict | None], int, str]:
+    """Launch Chrome once with CDP, enforce exact 390x844 mobile viewport, and probe each theme."""
+    payloads: dict[str, dict | None] = {}
+    with tempfile.TemporaryDirectory(prefix="wtr390-", dir="/tmp") as ud:
+        cmd = [
+            chrome, "--headless=new", "--disable-gpu", "--no-sandbox",
+            "--remote-debugging-port=0",
+            f"--user-data-dir={ud}",
+            "--window-size=390,844",
+            "about:blank",
+        ]
+        proc = subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True, start_new_session=True)
+        cdp: _MiniCDP | None = None
+        try:
+            port_file = Path(ud) / "DevToolsActivePort"
+            deadline = time.monotonic() + 10.0
+            cdp_port = None
+            while time.monotonic() < deadline:
+                if proc.poll() is not None:
+                    return {}, proc.returncode or 1, "Chrome exited early"
+                if port_file.exists():
+                    lines = port_file.read_text(encoding="utf-8", errors="ignore").splitlines()
+                    if lines and lines[0].strip().isdigit():
+                        cdp_port = int(lines[0].strip())
+                        break
+                time.sleep(0.05)
+            if not cdp_port:
+                return {}, 1, "DevToolsActivePort not created"
+            # Discover page target WS URL
+            ws_url = None
+            for _ in range(40):
+                try:
+                    with urllib.request.urlopen(f"http://127.0.0.1:{cdp_port}/json/list", timeout=2) as resp:
+                        targets = json.loads(resp.read().decode("utf-8"))
+                    for t in targets:
+                        if t.get("type") == "page" and t.get("webSocketDebuggerUrl"):
+                            ws_url = t["webSocketDebuggerUrl"]
+                            break
+                    if ws_url:
+                        break
+                except Exception:
+                    time.sleep(0.05)
+            if not ws_url:
+                return {}, 1, "No CDP page target found"
+            cdp = _MiniCDP(ws_url, timeout=15.0)
+            cdp.call("Page.enable")
+            cdp.call("Runtime.enable")
+            cdp.call("Emulation.setDeviceMetricsOverride", {
+                "width": 390, "height": 844, "deviceScaleFactor": 2, "mobile": True,
+            })
+            for theme in themes:
+                url = f"http://127.0.0.1:{http_port}{target_path}?wt_theme={theme}"
+                cdp.call("Page.navigate", {"url": url})
+                raw_json = None
+                p_deadline = time.monotonic() + 12.0
+                while time.monotonic() < p_deadline:
+                    res = cdp.call("Runtime.evaluate", {
+                        "expression": "(function(){var el=document.getElementById('wt-r390-probe'); return el ? el.textContent : null;})()",
+                        "returnByValue": True,
+                    })
+                    val = res.get("result", {}).get("value")
+                    if isinstance(val, str) and val.strip().startswith("{"):
+                        raw_json = val
+                        break
+                    time.sleep(0.15)
+                payloads[theme] = json.loads(raw_json) if raw_json else None
+            return payloads, 0, ""
+        except Exception as exc:
+            return payloads, 1, str(exc)
+        finally:
+            if cdp:
+                cdp.close()
+            try:
+                os.killpg(proc.pid, signal.SIGKILL)
+            except OSError:
+                try:
+                    proc.kill()
+                except OSError:
+                    pass
+            try:
+                proc.wait(timeout=3)
+            except Exception:
+                pass
+
+
+def audit_page_390(repo: Path, html_rel: str, themes: tuple[str, ...] = ("dark", "light")) -> tuple[list[str], dict]:
     chrome = find_chrome()
     if not chrome:
-        return ["UNTESTED: headless Chrome binary not found"], {}
-    handler = partial(_QuietHandler, directory=str(repo))
-    httpd = ThreadingHTTPServer(("127.0.0.1", 0), handler)
+        return ["UNTESTED: headless Chrome binary not found"], {"untested": True}
+    raw_html = load_page_html(str(repo), html_rel)
+    if not raw_html:
+        return [f"UNTESTED: could not load or assemble {html_rel}"], {"untested": True}
+    # Ensure viewport meta exists so 390x844 lays out at innerWidth=390 (flag if missing)
+    injected = re.sub(r"</body>", lambda m: JS_PROBE + "\n" + m.group(0), raw_html, count=1, flags=re.I)
+    if injected == raw_html:
+        injected = raw_html + JS_PROBE
+    target_path = "/" + html_rel.lstrip("/")
+
+    class _Handler(SimpleHTTPRequestHandler):
+        def __init__(self, *args, **kwargs):
+            super().__init__(*args, directory=str(repo), **kwargs)
+
+        def log_message(self, format, *args):
+            pass
+
+        def do_GET(self):
+            clean = self.path.split("?", 1)[0]
+            if clean == target_path:
+                data = injected.encode("utf-8")
+                self.send_response(200)
+                self.send_header("Content-Type", "text/html; charset=utf-8")
+                self.send_header("Content-Length", str(len(data)))
+                self.end_headers()
+                self.wfile.write(data)
+                return
+            super().do_GET()
+
+    httpd = ThreadingHTTPServer(("127.0.0.1", 0), _Handler)
     port = httpd.server_address[1]
     t = threading.Thread(target=httpd.serve_forever, daemon=True)
     t.start()
+    all_errs: list[str] = []
+    results: dict = {}
     try:
-        url = f"http://127.0.0.1:{port}/{html_rel.lstrip('/')}"
-        cmd = [
-            chrome, "--headless=new", "--disable-gpu", "--no-sandbox",
-            "--window-size=390,844", "--virtual-time-budget=6000",
-            "--dump-dom", url,
-        ]
-        proc = subprocess.run(cmd, capture_output=True, text=True, timeout=30)
-        dom = proc.stdout or ""
-        errs: list[str] = []
-        if "no cited source" in dom.lower() or "made-up drops" in dom.lower():
-            errs.append("R390-6 explicit disclaimer text found in rendered DOM")
-        if 'class="ref-drop wt-ui ref-open"' in dom:
-            errs.append("R390-5 .ref-drop opened at rest")
-        if "<pre" in dom and "hljs-" not in dom:
-            errs.append("R390-3 no .hljs-* syntax highlight spans rendered in code blocks")
-        if "term-auto" not in dom and 'class="term"' not in dom:
-            errs.append("R390-4 zero colored technical terms (.term-auto / var.term) rendered")
-        return errs, {"url": url, "dom_bytes": len(dom)}
+        payloads, rc, err_note = _probe_themes_cdp(chrome, port, target_path, themes)
+        if rc != 0 and not payloads:
+            return [f"UNTESTED: Chrome CDP failed ({err_note or f'rc={rc}'})"], {"untested": True}
+        for theme in themes:
+            payload = payloads.get(theme)
+            errs, untested = evaluate_probe_payload(payload, rc=rc if payload is None else 0, dom_len=len(raw_html) if payload else 0)
+            results[theme] = payload or {}
+            all_errs.extend(errs)
+            if untested:
+                results["untested"] = True
+        return all_errs, results
     finally:
         httpd.shutdown()
         httpd.server_close()
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Rendered 390px dark/light audit for a tutorial HTML.")
-    ap.add_argument("html", help="Tutorial HTML path relative to --repo")
+    ap = argparse.ArgumentParser(description="Rendered 390px dark & light audit for any tutorial.")
+    ap.add_argument("html", help="Tutorial slug or HTML path (e.g. rl-alignment.html)")
     ap.add_argument("--repo", default=".", help="Repository root")
     args = ap.parse_args()
-    errs, meta = audit_page_390(Path(args.repo).resolve(), args.html)
+    html_rel = args.html if args.html.endswith(".html") else f"{args.html}.html"
+    errs, meta = audit_page_390(Path(args.repo).resolve(), html_rel)
     if errs:
-        print(f"audit_rendered_390 ({args.html}): {len(errs)} error(s)")
+        print(f"audit_rendered_390 ({html_rel}): {len(errs)} issue(s)")
         for e in errs:
             print(f"  ERROR: {e}")
         return 1
-    print(f"audit_rendered_390 ({args.html}): 0 errors ({meta.get('dom_bytes', 0)} bytes)")
+    print(f"audit_rendered_390 ({html_rel}): 0 errors | {json.dumps(meta)}")
     return 0
 
 

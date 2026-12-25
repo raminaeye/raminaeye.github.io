@@ -323,6 +323,20 @@ class TestVideoTools(unittest.TestCase):
             self.assertTrue(any("AUD-8" in e and "old-song" in e for e in c_errs), c_errs)
             self.assertTrue(any("AUD-9" in e and "clipping" in e for e in c_errs), c_errs)
 
+        # SB-11 stitch-joint continuity: reject < 2.0s micro-stitches and failed pre/post joint checks
+        micro = [
+            {
+                "scene": 1, "description": "Micro stitch", "image": "s1.png",
+                "expected_count": 1, "visible_count": 1, "duplicates": 0, "missing": 0,
+                "costume_match": True, "prop_match": True,
+                "duration_s": 1.0, "pre_joint_ok": False, "post_joint_ok": False,
+            }
+        ]
+        m_errs = sb.validate_storyboard(micro, max_cast=2)
+        self.assertTrue(any("SB-11" in e and "duration_s" in e for e in m_errs), m_errs)
+        self.assertTrue(any("SB-11" in e and "pre_joint_ok" in e for e in m_errs), m_errs)
+        self.assertTrue(any("SB-11" in e and "post_joint_ok" in e for e in m_errs), m_errs)
+
         # audit_hygiene passes on real repo
         hyg_path = SKILL_ROOT.parent / "github-hygiene" / "tools" / "audit_hygiene.py"
         spec = importlib.util.spec_from_file_location("audit_hygiene", hyg_path)

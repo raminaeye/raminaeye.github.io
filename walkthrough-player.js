@@ -117,7 +117,7 @@
     "transformer-architectures.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/transformer-architectures-walkthrough.mp3?v=18dfe64f", "sidecar": "podcasts/transformer-architectures-walkthrough-sidecar.json?v=18dfe64f", "script": "podcasts/transformer-architectures-walkthrough-script.json?v=18dfe64f", "version": "18dfe64f", "fingerprint": "32d1a322a1513f72a15d8f8173c0cbaa51b62212f234dde629407023bb9835e8", "contentFingerprint": "32d1a322a1513f72a15d8f8173c0cbaa51b62212f234dde629407023bb9835e8", "formatVersion": 1, "totalSecs": 1451 },
     "rope.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/rope-walkthrough.mp3?v=27fe083d", "sidecar": "podcasts/rope-walkthrough-sidecar.json?v=27fe083d", "script": "podcasts/rope-walkthrough-script.json?v=27fe083d", "version": "27fe083d", "fingerprint": "2924e7f8017b3f01e0594b0d0c7d2dc376f64623561ad12493e0efe83b7e27c9", "contentFingerprint": "2924e7f8017b3f01e0594b0d0c7d2dc376f64623561ad12493e0efe83b7e27c9", "formatVersion": 1, "totalSecs": 1349 },
     "transformer-cost.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/transformer-cost-walkthrough.mp3?v=c8a4e326", "sidecar": "podcasts/transformer-cost-walkthrough-sidecar.json?v=c8a4e326", "script": "podcasts/transformer-cost-walkthrough-script.json?v=c8a4e326", "version": "c8a4e326", "fingerprint": "c9bf71309d5be5366bf8532ead14a87f0c0b55d47e6ec05aea78528d44bdd400", "contentFingerprint": "bdc79d7d893c0a24f844489bdd705593b2272459f40a9307e6e031467c230de9", "formatVersion": 1, "totalSecs": 767 },
-    "attention-masks.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/attention-masks-walkthrough.mp3?v=81ce33f4", "sidecar": "podcasts/attention-masks-walkthrough-sidecar.json?v=81ce33f4", "script": "podcasts/attention-masks-walkthrough-script.json?v=81ce33f4", "version": "81ce33f4", "fingerprint": "f9fc31b199baa5b2a3d0ae206c70a9184c9c53bc4c5a7d0c8fe64064e9187bdd", "contentFingerprint": "d2e9eace2d41444e0ac6982e7ac05b546140eab49129464c8651655b0455e498", "formatVersion": 1, "totalSecs": 1144 },
+    "attention-masks.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/attention-masks-walkthrough.mp3?v=81ce33f4", "sidecar": "podcasts/attention-masks-walkthrough-sidecar.json?v=81ce33f4", "script": "podcasts/attention-masks-walkthrough-script.json?v=81ce33f4", "version": "81ce33f4", "fingerprint": "55083b0d181228b8eb573609552830f92efe1f6305fb52f5ad704037b3bb81c5", "contentFingerprint": "f033c4a14fcbe96d1df5e2c95edc7ad53389133d6a2ddfaa5286a805969dfc47", "formatVersion": 1, "totalSecs": 1144 },
   };
   /* WALKTHROUGHS-END */
 
@@ -710,7 +710,7 @@
      here too so the download stores into the same caches; they only
      ever change when the stored format changes. */
   var DL_AUDIO_CACHE = 'wt-audio-v1';
-  var DL_STATIC_CACHE = 'wt-static-v222';
+  var DL_STATIC_CACHE = 'wt-static-v223';
   var DL_MUSIC_CACHE = 'wt-music-v1';
 
   /* What the download saves. One button caches the whole walkthrough:

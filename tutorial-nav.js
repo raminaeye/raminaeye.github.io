@@ -421,7 +421,7 @@
      busts the cache; the registry is baked into the script. */
   try {
     var wts = document.createElement('script');
-    wts.src = href('walkthrough-player.js?v=20261229h');
+    wts.src = href('walkthrough-player.js?v=20261229i');
     wts.async = true;
     (document.head || document.documentElement).appendChild(wts);
   } catch (e) { /* nav keeps working */ }
@@ -928,6 +928,13 @@
     'html[data-theme="dark"] table,html[data-theme="dark"] .datatable{border-color:#334054!important}' +
     'html[data-theme="dark"] th,html[data-theme="dark"] .datatable th{background:#1B2230!important;color:#FFFFFF!important;border-color:#334054!important}' +
     'html[data-theme="dark"] td,html[data-theme="dark"] .datatable td{background:#11161F!important;color:#E6ECF4!important;border-color:#2B3648!important}' +
+    /* Table label contrast, Ramin 2026-12-24 rl-alignment Table 1 labels
+       Learns from etc dark unreadable: td data-label pseudo labels carry
+       their own dim color the text contrast fixer cannot see. Census 633
+       data-label cells on 39 pages. */
+    'td[data-label]::before{color:#3F4C5C!important}' +
+    'html[data-theme="dark"] td[data-label]::before{color:#B8C4D4!important}' +
+    'html[data-theme="dark"] caption,html[data-theme="dark"] .datatable caption{color:#B8C4D4!important}' +
     'html[data-theme="dark"] .datatable tr:nth-child(even) td{background:#171D28!important}' +
     /* Dark-native adaptive SVG tokens (--fig-*): unified with tutorial-base.css & diagram-contract.md */
     ':root{--fig-bg:#F8FAFC;--fig-panel:#FFFFFF;--fig-border:#CBD5E1;--fig-grid:#E2E8F0;--fig-ink:#1E293B;--fig-muted:#64748B;--fig-blue:#2563EB;--fig-blue-fill:#EFF6FF;--fig-amber:#B45309;--fig-amber-fill:#FFFBEB;--fig-teal:#0F766E;--fig-teal-fill:#F0FDFA;--fig-violet:#6D28D9;--fig-violet-fill:#F5F3FF;--fig-rose:#BE123C;--fig-rose-fill:#FFF1F2}' +

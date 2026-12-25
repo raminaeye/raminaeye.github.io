@@ -5,23 +5,27 @@
     <figure id="fig-12" class="figure mtd-fig"><img src="figures/rl/pong-play.gif" alt="Pong being played: the paddles trade the ball back and forth." style="max-width:360px;width:100%;display:block;margin:0 auto"><figcaption class="caption"><span class="fignum">Figure 12.</span> <span class="imp">Pong</span> being played: the paddles trade the ball back and forth. This is the game the training loop plays.</figcaption></figure>
 
     <p><strong>Settings and the three paddle moves.</strong></p>
-<pre class="cs" data-cs="1-4,6-8,10-12,14-17"><code class="language-python">import gymnasium as gym, ale_py
+<pre class="cs" data-cs="1-5,7-10,12-14,17-21"><code class="language-python">import gymnasium as gym, ale_py
 import torch
 from torch import nn
-from torch.distributions import Categorical
+from torch.distributions \
+    import Categorical
 
-N_ENVS, N_STEPS, N_EPOCHS = 8, 128, 3   # Atari values from the settings list
+N_ENVS, N_STEPS, N_EPOCHS = 8, 128, 3
 CLIP_EPS, C_V, C_H = 0.1, 1, 0.01
-LEARNING_RATE, DISCOUNT, LAMBDA, GRAD_CAP = 2.5e-4, 0.99, 0.95, 0.5
+LEARNING_RATE, DISCOUNT = 2.5e-4, 0.99
+LAMBDA, GRAD_CAP = 0.95, 0.5
 
 gym.register_envs(ale_py)
-MOVES = [2, 0, 3]   # Atari action numbers: 2 moves the paddle up, 0 stays, 3 moves it down
-n_envs, n_steps = N_ENVS, N_STEPS   # workers, each plays a batch of steps
-# network shapes: 4 stacked frames, 32 then 64 then 64 channels, 512 hidden
-FRAMES, C1, C2, C3, HIDDEN, N_MOVES = 4, 32, 64, 64, 512, 3
-FLAT = C3 * 7 * 7   # 64 channels on a 7 by 7 map: 3136
-MINIBATCH_SIZE = 256   # the batch of 1024 steps cut into 4 minibatches
-EPS_GUARD = 1e-8   # a tiny guard so a flat minibatch never divides by zero</code></pre>
+MOVES = [2, 0, 3]
+n_envs, n_steps = N_ENVS, N_STEPS
+# shapes: 4 frames, 32/64/64
+# channels, 512 hidden
+FRAMES, C1, C2 = 4, 32, 64
+C3, HIDDEN, N_MOVES = 64, 512, 3
+FLAT = C3 * 7 * 7
+MINIBATCH_SIZE = 256
+EPS_GUARD = 1e-8</code></pre>
 <div class="code-drop">
 <button type="button" class="code-drop-head" aria-expanded="false">Code notes</button>
 <div class="code-drop-body">
@@ -34,26 +38,46 @@ EPS_GUARD = 1e-8   # a tiny guard so a flat minibatch never divides by zero</cod
 </div>
 </div>
 <p><strong>Pong workers and the shared network.</strong></p>
-<pre class="cs" data-cs="1-6,8-17,18-20"><code class="language-python">def make_pong():
-    env = gym.make("ALE/Pong-v5", frameskip=1)   # the emulator itself skips no frames
-    env = gym.wrappers.AtariPreprocessing(env, frame_skip=4)   # each move repeats for 4 frames
-    return gym.wrappers.FrameStackObservation(env, 4)
-envs = gym.vector.SyncVectorEnv([make_pong] * n_envs,
-    autoreset_mode=gym.vector.AutoresetMode.SAME_STEP)
+<pre class="cs" data-cs="1-13,15-35,36-40"><code class="language-python">def make_pong():
+    env = gym.make(
+        "ALE/Pong-v5", frameskip=1)
+    env = gym.wrappers \
+        .AtariPreprocessing(
+            env, frame_skip=4)
+    return gym.wrappers \
+        .FrameStackObservation(
+            env, 4)
+envs = gym.vector.SyncVectorEnv(
+    [make_pong] * n_envs,
+    autoreset_mode=gym.vector \
+        .AutoresetMode.SAME_STEP)
 
 class ActorCritic(nn.Module):
     def __init__(self):
         super().__init__()
         self.body = nn.Sequential(
-            nn.Conv2d(FRAMES, C1, 8, stride=4), nn.ReLU(),
-            nn.Conv2d(C1, C2, 4, stride=2), nn.ReLU(),
-            nn.Conv2d(C2, C3, 3, stride=1), nn.ReLU(),
-            nn.Flatten(), nn.Linear(FLAT, HIDDEN), nn.ReLU())
-        self.policy_head = nn.Linear(HIDDEN, N_MOVES)   # actor: up, stay, down
-        self.value_head = nn.Linear(HIDDEN, 1)    # critic: V_phi(s)
+            nn.Conv2d(
+                FRAMES, C1, 8,
+                stride=4),
+            nn.ReLU(),
+            nn.Conv2d(
+                C1, C2, 4, stride=2),
+            nn.ReLU(),
+            nn.Conv2d(
+                C2, C3, 3, stride=1),
+            nn.ReLU(),
+            nn.Flatten(),
+            nn.Linear(FLAT, HIDDEN),
+            nn.ReLU())
+        self.policy_head = \
+            nn.Linear(HIDDEN, N_MOVES)
+        self.value_head = \
+            nn.Linear(HIDDEN, 1)
     def forward(self, x):
         h = self.body(x)
-        return self.policy_head(h), self.value_head(h).squeeze(-1)   # squeeze: one guess per state</code></pre>
+        return (self.policy_head(h),
+            self.value_head(h)
+            .squeeze(-1))</code></pre>
 <div class="code-drop">
 <button type="button" class="code-drop-head" aria-expanded="false">Code notes</button>
 <div class="code-drop-body">
@@ -65,13 +89,25 @@ class ActorCritic(nn.Module):
 </div>
 </div>
 <p><strong>Settings dict, agent and optimizer.</strong></p>
-<pre class="cs" data-cs="1-4,6-7,9"><code class="language-python">settings = {"clip_eps": CLIP_EPS, "n_epochs": N_EPOCHS, "minibatch_size": MINIBATCH_SIZE,
-            "c_v": C_V, "c_h": C_H, "lr": LEARNING_RATE, "max_grad_norm": GRAD_CAP}
-clip_eps, n_epochs, mb_size = settings["clip_eps"], settings["n_epochs"], settings["minibatch_size"]
-c_v, c_h, max_grad_norm = settings["c_v"], settings["c_h"], settings["max_grad_norm"]
+<pre class="cs" data-cs="1-14,16-19,21"><code class="language-python">settings = {
+    "clip_eps": CLIP_EPS,
+    "n_epochs": N_EPOCHS,
+    "minibatch_size": MINIBATCH_SIZE,
+    "c_v": C_V, "c_h": C_H,
+    "lr": LEARNING_RATE,
+    "max_grad_norm": GRAD_CAP}
+clip_eps = settings["clip_eps"]
+n_epochs = settings["n_epochs"]
+mb_size = settings["minibatch_size"]
+c_v = settings["c_v"]
+c_h = settings["c_h"]
+max_grad_norm = \
+    settings["max_grad_norm"]
 
 agent = ActorCritic()
-opt = torch.optim.Adam(agent.parameters(), lr=settings["lr"])
+opt = torch.optim.Adam(
+    agent.parameters(),
+    lr=settings["lr"])
 
 obs, _ = envs.reset()</code></pre>
 <div class="code-drop">
@@ -85,19 +121,36 @@ obs, _ = envs.reset()</code></pre>
 </div>
 </div>
 <p><strong>Collect one batch of play.</strong></p>
-<pre class="cs" data-cs="1-2,3-11,12-13"><code class="language-python">while True:
-    obs_b, act_b, logp_b, rew_b, done_b, val_b = [], [], [], [], [], []
-    for _ in range(n_steps):                          # each worker plays a batch of steps
-        x = torch.as_tensor(obs, dtype=torch.float32) / 255
+<pre class="cs" data-cs="1-3,4-24,25-30"><code class="language-python">while True:
+    obs_b, act_b, logp_b = [], [], []
+    rew_b, done_b, val_b = [], [], []
+    for _ in range(n_steps):
+        x = torch.as_tensor(
+            obs,
+            dtype=torch.float32) / 255
         logits, v = agent(x)
-        dist = Categorical(logits=logits)   # turns the raw outputs into the move chances
+        dist = Categorical(
+            logits=logits)
         a = dist.sample()
-        obs, r, term, trunc, _ = envs.step([MOVES[i] for i in a.tolist()])
-        obs_b.append(x); act_b.append(a); logp_b.append(dist.log_prob(a)); val_b.append(v)
-        rew_b.append(torch.as_tensor(r, dtype=torch.float32))   # r_{t+1}: the reward after move t
-        done_b.append(torch.as_tensor(term | trunc, dtype=torch.float32))   # game ended at move t
+        obs, r, term, trunc, _ = \
+            envs.step(
+                [MOVES[i]
+                 for i in a.tolist()])
+        obs_b.append(x)
+        act_b.append(a)
+        logp_b.append(dist.log_prob(a))
+        val_b.append(v)
+        rew_b.append(torch.as_tensor(
+            r, dtype=torch.float32))
+        done_b.append(torch.as_tensor(
+            term | trunc,
+            dtype=torch.float32))
     with torch.no_grad():
-        _, v_last = agent(torch.as_tensor(obs, dtype=torch.float32) / 255)   # next state's guess</code></pre>
+        _, v_last = agent(
+            torch.as_tensor(
+                obs,
+                dtype=torch.float32)
+            / 255)</code></pre>
 <div class="code-drop">
 <button type="button" class="code-drop-head" aria-expanded="false">Code notes</button>
 <div class="code-drop-body">
@@ -109,20 +162,29 @@ obs, _ = envs.reset()</code></pre>
 </div>
 </div>
 <p><strong>GAE advantages, then flatten the batch.</strong></p>
-<pre class="cs" data-cs="1-10,11-18"><code class="language-python">    values = torch.stack(val_b).detach()
-    # GAE, built backward from the rewards, the critic's guesses and the done flags
-    advantages = torch.zeros_like(values)
+<pre class="cs" data-cs="1-18,19-27"><code class="language-python">    values = torch.stack(val_b) \
+        .detach()
+    # GAE, built backward
+    advantages = torch.zeros_like(
+        values)
     gae = 0.0
     for t in reversed(range(n_steps)):
-        next_v = v_last if t == n_steps - 1 else values[t + 1]
-        delta = rew_b[t] + DISCOUNT * next_v * (1 - done_b[t]) - values[t]
-        gae = delta + DISCOUNT * LAMBDA * (1 - done_b[t]) * gae
+        next_v = (v_last
+            if t == n_steps - 1
+            else values[t + 1])
+        delta = rew_b[t] + DISCOUNT * \
+            next_v * (1 - done_b[t]) \
+            - values[t]
+        gae = delta + DISCOUNT * LAMBDA \
+            * (1 - done_b[t]) * gae
         advantages[t] = gae
-    returns = advantages + values.detach()
-    old_logp = torch.stack(logp_b).detach()
+    returns = advantages \
+        + values.detach()
+    old_logp = torch.stack(logp_b) \
+        .detach()
     actions = torch.stack(act_b)
     obs_f = torch.cat(obs_b)
-    # flatten the batch, so each minibatch index picks one step
+    # flatten the batch
     advantages = advantages.reshape(-1)
     returns = returns.reshape(-1)
     old_logp = old_logp.reshape(-1)
@@ -137,15 +199,31 @@ obs, _ = envs.reset()</code></pre>
 </div>
 </div>
 <p><strong>Minibatches, the ratio and the clipped objective.</strong></p>
-<pre class="cs" data-cs="1-3,4-7,8-9"><code class="language-python">    for epoch in range(n_epochs):
-        for mb in torch.randperm(len(obs_f)).split(mb_size):
-            adv_mb = (advantages[mb] - advantages[mb].mean()) / (advantages[mb].std() + EPS_GUARD)
-            new_logits, new_value = agent(obs_f[mb])
-            dist_mb = Categorical(logits=new_logits)
-            new_logp = dist_mb.log_prob(actions[mb])
-            ratio = (new_logp - old_logp[mb]).exp()   # the ratio line
-            clipped = ratio.clamp(1 - clip_eps, 1 + clip_eps)   # the clipped ratio line
-            pg_loss = -torch.min(ratio * adv_mb, clipped * adv_mb).mean()   # the clipped objective</code></pre>
+<pre class="cs" data-cs="1-10,11-19,20-25"><code class="language-python">    for epoch in range(n_epochs):
+        for mb in torch.randperm(
+                len(obs_f)) \
+                .split(mb_size):
+            adv_mb = (
+                advantages[mb]
+                - advantages[mb].mean())
+                / (
+                advantages[mb].std()
+                + EPS_GUARD)
+            new_logits, new_value = \
+                agent(obs_f[mb])
+            dist_mb = Categorical(
+                logits=new_logits)
+            new_logp = dist_mb \
+                .log_prob(actions[mb])
+            ratio = (
+                new_logp
+                - old_logp[mb]).exp()
+            clipped = ratio.clamp(
+                1 - clip_eps,
+                1 + clip_eps)
+            pg_loss = -torch.min(
+                ratio * adv_mb,
+                clipped * adv_mb).mean()</code></pre>
 <div class="code-drop">
 <button type="button" class="code-drop-head" aria-expanded="false">Code notes</button>
 <div class="code-drop-body">
@@ -157,11 +235,20 @@ obs, _ = envs.reset()</code></pre>
 </div>
 </div>
 <p><strong>Full loss and one optimizer step.</strong></p>
-<pre class="cs" data-cs="1-3,4-6"><code class="language-python">            v_loss = (new_value - returns[mb]).pow(2).mean()
-            entropy = dist_mb.entropy().mean()
-            loss = pg_loss + c_v * v_loss - c_h * entropy   # the full objective equation
-            opt.zero_grad(); loss.backward()
-            nn.utils.clip_grad_norm_(agent.parameters(), max_grad_norm)   # not the ratio clip
+<pre class="cs" data-cs="1-9,10-15"><code class="language-python">            v_loss = (
+                new_value
+                - returns[mb])
+                .pow(2).mean()
+            entropy = dist_mb.entropy() \
+                .mean()
+            loss = pg_loss \
+                + c_v * v_loss \
+                - c_h * entropy
+            opt.zero_grad()
+            loss.backward()
+            nn.utils.clip_grad_norm_(
+                agent.parameters(),
+                max_grad_norm)
             opt.step()</code></pre>
 <div class="code-drop">
 <button type="button" class="code-drop-head" aria-expanded="false">Code notes</button>

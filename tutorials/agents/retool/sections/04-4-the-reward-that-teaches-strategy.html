@@ -32,7 +32,7 @@
 <div class="eq-what"><strong>Equation 3.</strong> The PPO objective averages the clipped push for one step over question and answer pairs and rollout prefixes, with code feedback in view.</div>
 <div class="eq-drop" data-equation="the-clipped-objective" id="eq-rt-objective-the-clipped-objective-drop">
 <button aria-controls="eq-rt-objective-the-clipped-objective-body" aria-expanded="false" class="eq-drop-head" type="button">The clipped objective</button>
-<div class="eq-line eq-active" data-eqline="1">\(\displaystyle \begin{aligned}&amp;\htmlClass{eqt sym-p}{\htmlStyle{color:#6c3483}{\mathcal{J}_{\mathrm{PPO}}(\theta)}}=\mathbb{E}_{(q,a)\sim\mathcal{D},\,o_{\le t}\sim\pi_{\theta_{\mathrm{old}}}(\cdot\mid q)}\big[\min\big(\htmlClass{eqt sym-p}{\htmlStyle{color:#6c3483}{r_t}}\htmlClass{eqt sym-r}{\htmlStyle{color:#a04000}{\hat{A}_t}},\\&amp;\operatorname{clip}\big(\htmlClass{eqt sym-p}{\htmlStyle{color:#6c3483}{r_t}}, 1-\varepsilon, 1+\varepsilon\big)\htmlClass{eqt sym-r}{\htmlStyle{color:#a04000}{\hat{A}_t}}\big)\big]\end{aligned}\)</div>
+<div class="eq-line eq-active" data-eqline="1">\(\displaystyle \htmlClass{eqt sym-p}{\htmlStyle{color:#6c3483}{\mathcal{J}_{\mathrm{PPO}}(\theta)}}=\mathbb{E}_{(q,a)\sim\mathcal{D},\,o_{\le t}\sim\pi_{\theta_{\mathrm{old}}}(\cdot\mid q)}\big[\min\big(\htmlClass{eqt sym-p}{\htmlStyle{color:#6c3483}{r_t}}\htmlClass{eqt sym-r}{\htmlStyle{color:#a04000}{\hat{A}_t}}, \operatorname{clip}\big(\htmlClass{eqt sym-p}{\htmlStyle{color:#6c3483}{r_t}}, 1-\varepsilon, 1+\varepsilon\big)\htmlClass{eqt sym-r}{\htmlStyle{color:#a04000}{\hat{A}_t}}\big)\big]\)</div>
 <div class="eq-drop-body" id="eq-rt-objective-the-clipped-objective-body">
 <div class="eq-why-part eq-active" data-eqline="1" data-part="intuition" id="eq-rt-objective-1-intuition">The update pushes helpful steps up, but only so far. Past the clip edge, a step earns no more push.</div>
 <div class="eq-why-part eq-active" data-eqline="1" data-part="mathematics" id="eq-rt-objective-1-mathematics"><var>\(\mathcal{J}_{\mathrm{PPO}}(\theta)\)</var> is the objective training pushes up. <var>\(\hat{A}_t\)</var> is the credit for step <var>\(t\)</var>. The paper does not state which estimator, which rule for working credit out from sampled attempts, gives it, so the credit is taken as given and this page cannot show how the reward becomes per-step credit. <var>\(\operatorname{clip}\)</var> holds the ratio between edges set by <var>\(\varepsilon\)</var>, epsilon, the clip width. <var>\(\mathbb{E}\)</var> averages over question and answer pairs from the training set, the data set mark in its subscript, and over rollout prefixes from the old policy, the trace up to the step being judged. There is no sum over steps in the line, so a longer trace earns no extra weight from its length. Read as a whole, the objective is that capped push, averaged across the sampled pairs and prefixes.</div>
@@ -42,29 +42,22 @@
 </div>
 <h3 id="training-loop"><span class="secnum">4.3</span> One training step in code</h3>
 <p>One training step runs the think, code, run, read loop over a batch of problems, scores each answer, and updates from the rewards. The function names in the code are stand-ins that name the steps, not calls from a real library, and <code>optimizer</code> is the update rule that applies the change. A gradient says how each parameter should change to lower the loss, and clearing gradients after an update readies the next batch. A real training run wires the same steps through its own model, sandbox and PPO implementation. The interpreter output is left out of the loss, the number training pushes down. Tokens in the loss are the ones the model learns from, so masking the feedback means the model never learns to write interpreter output itself.</p>
-<pre class="cs" data-cs="1-15,16-19,21-26"><code class="language-python">MAX_BLOCKS = 4  # stand-in cap
+<pre class="cs" data-cs="1-12,13-14,16-19"><code class="language-python">MAX_BLOCKS = 4  # stand-in cap
 traces = []
 for problem, answer in batch:
     trace = problem
     for block in range(MAX_BLOCKS):
-        chunk = model.write_until(
-            trace, stop="&lt;/code&gt;")
+        chunk = model.write_until(trace, stop="&lt;/code&gt;")
         trace += chunk
         if "&lt;/code&gt;" not in chunk:
             break
         code = last_code_block(trace)
         output = sandbox.run(code)
-        trace += ("&lt;interpreter&gt;"
-                  + output
-                  + "&lt;/interpreter&gt;")
-    reward = (1 if matches(
-        boxed_answer(trace), answer)
-        else -1)
+        trace += ("&lt;interpreter&gt;" + output + "&lt;/interpreter&gt;")
+    reward = (1 if matches(boxed_answer(trace), answer) else -1)
     traces.append((trace, reward))
 
-loss = ppo_loss(
-    traces,
-    mask=feedback_tokens(traces))
+loss = ppo_loss(traces, mask=feedback_tokens(traces))
 loss.backward()
 optimizer.step()  # apply update
 optimizer.zero_grad()  # clear gradients</code></pre>

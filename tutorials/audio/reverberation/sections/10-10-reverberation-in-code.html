@@ -1,35 +1,22 @@
 <h2 id="code"><span class="secnum">10</span> Reverberation in code</h2>
 <p>A simulated room from <a href="#tail-model">section 5</a>, a stand-in dry sound through it, and <var>\(T_{60}\)</var> read back with the <var>\(T_{30}\)</var> fit.</p>
-<pre class="cs" data-cs="4-13,14-18,20-27,28-33"><code class="language-python">import numpy as np
+<pre class="cs" data-cs="4-7,8-10,12-16,17-20"><code class="language-python">import numpy as np
 import scipy.signal as sps
 
-def simulate(fs, t60,
-        tail_seconds):
-    n = np.arange(
-        int(tail_seconds * fs))
-    zeta = (3 * np.log(10)
-        / (t60 * fs))
-    h = np.random.default_rng(
-        0).standard_normal(
-        n.size) * np.exp(
-        -zeta * n)
-    dry = np.random.default_rng(
-        1).standard_normal(fs)
-    wet = sps.fftconvolve(
-        dry, h)
+def simulate(fs, t60, tail_seconds):
+    n = np.arange(int(tail_seconds * fs))
+    zeta = (3 * np.log(10) / (t60 * fs))
+    h = np.random.default_rng(0).standard_normal(n.size) * np.exp(-zeta * n)
+    dry = np.random.default_rng(1).standard_normal(fs)
+    wet = sps.fftconvolve(dry, h)
     return h, dry, wet
 
 def read_t60(h, n, fs):
-    energy = np.cumsum(
-        h[::-1] ** 2)[::-1]
-    edc_db = 10 * np.log10(
-        energy / energy[0])
+    energy = np.cumsum(h[::-1] ** 2)[::-1]
+    edc_db = 10 * np.log10(energy / energy[0])
     i5 = np.argmax(edc_db &lt;= -5)
-    i35 = np.argmax(
-        edc_db &lt;= -35)
-    slope = np.polyfit(
-        n[i5:i35] / fs,
-        edc_db[i5:i35], 1)[0]
+    i35 = np.argmax(edc_db &lt;= -35)
+    slope = np.polyfit(n[i5:i35] / fs, edc_db[i5:i35], 1)[0]
     t30 = -60 / slope
     # the time for a 60 dB fall
     return t30</code></pre>
@@ -40,28 +27,16 @@ def read_t60(h, n, fs):
 <li><span class="cs-n">4</span>Fit a line from <var class="num">\(-5\)</var> to <var class="num">\(-35\)</var> dB and turn its slope into the time for 60 dB.</li>
 </ol>
 <p>Late-tail removal on that wet signal, with the settings of the walkthrough. The frames are the page's own choice, and the split <var>\(T_{d}\)</var> is counted back in frames.</p>
-<pre class="cs" data-cs="1-9,10-15,16-23"><code class="language-python">def late_tail_removal(wet, fs,
-        t60, nperseg, noverlap,
-        td, beta):
-    f, t, Y = sps.stft(
-        wet, fs,
-        nperseg=nperseg,
-        noverlap=noverlap)
+<pre class="cs" data-cs="1-4,5-8,9-11"><code class="language-python">def late_tail_removal(wet, fs, t60, nperseg, noverlap, td, beta):
+    f, t, Y = sps.stft(wet, fs, nperseg=nperseg, noverlap=noverlap)
     Py = np.abs(Y) ** 2
     hop = nperseg - noverlap
     d = round(td * fs / hop)
     delta = 3 * np.log(10) / t60
     p_late = np.zeros_like(Py)
-    p_late[:, d:] = (
-        np.exp(-2 * delta * td)
-        * Py[:, :-d])
-    G = np.maximum(
-        1 - p_late / np.maximum(
-            Py, 1e-12), beta)
-    _, clean = sps.istft(
-        np.sqrt(G) * Y, fs,
-        nperseg=nperseg,
-        noverlap=noverlap)
+    p_late[:, d:] = (np.exp(-2 * delta * td) * Py[:, :-d])
+    G = np.maximum(1 - p_late / np.maximum(Py, 1e-12), beta)
+    _, clean = sps.istft(np.sqrt(G) * Y, fs, nperseg=nperseg, noverlap=noverlap)
     return clean</code></pre>
 <ol class="cs-notes">
 <li><span class="cs-n">1</span>The STFT of the wet signal and its power <var>\(P_{y}\)</var> per bin and frame.</li>

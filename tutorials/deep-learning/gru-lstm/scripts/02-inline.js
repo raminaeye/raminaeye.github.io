@@ -7,6 +7,7 @@
         var cv = $('tripleCanvas');
         if (!cv || !cv.getContext) return;
         var ctx = cv.getContext('2d');
+        function tok(n){ return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
         /* Pinned recurrences from the plan, initial states h_0 = c_0 = 0. */
         function rnnTrace(xs) {
             var h = 0, out = [];
@@ -85,14 +86,14 @@
         /* Layout: input strip on top, three lanes below. */
         var IN = { y0: 8, labelY: 22, baseY: 62, x0: 150, x1: 580 };
         var LANES = [
-            { name: 'plain RNN', color: '#8e44ad', vals: rnnH, y0: 100,
+            { name: 'plain RNN', color: null, vals: rnnH, y0: 100,
               cost: 'one block · fewest ops per step', valves: null,
               verdict: function(v) { return v < 0.05 ? 'faded' : ''; } },
-            { name: 'GRU', color: '#8e44ad', vals: gruR.h, y0: 230,
+            { name: 'GRU', color: null, vals: gruR.h, y0: 230,
               cost: 'gated · more ops per step',
               valves: function(t) { var z = gruR.z[t]; return [['z (update)', z, 'update'], ['1\u2212z (keep)', 1 - z, 'keep']]; },
               verdict: function(v) { return v > 0.5 ? 'held' : ''; } },
-            { name: 'LSTM', color: '#8e44ad', vals: lstmH, y0: 360,
+            { name: 'LSTM', color: null, vals: lstmH, y0: 360,
               cost: 'gated, separate memory · most ops per step',
               valves: function() { return [['f', 1], ['i', 1], ['o', 1]]; },
               verdict: function(v) { return v > 0.5 ? 'held' : ''; } }
@@ -105,26 +106,27 @@
         function inX(i) { return xPos(i); }
 
         function draw() {
+            for (var li = 0; li < LANES.length; li++) LANES[li].color = tok('--fig-violet');
             var sc = geom.cw / W, dpr = geom.dpr;
             var compact = geom.cw < 480;
             var FS = compact ? Math.ceil(12 * W / geom.cw) : 12;
             var FS13 = compact ? Math.ceil(13 * W / geom.cw) : 13;
             ctx.setTransform(dpr * sc, 0, 0, dpr * sc, 0, 0);
-            ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, compact ? 620 : H);
+            ctx.fillStyle = tok('--fig-bg'); ctx.fillRect(0, 0, W, compact ? 620 : H);
             /* the trace ends short of the right edge so the end value and
                the verdict sit to the right of the last dot, never on it */
             TRACE.x1 = compact ? 530 : 570;
             ctx.textAlign = 'center';
             /* shared input strip */
-            ctx.fillStyle = '#2c3e50'; ctx.font = FS13 + 'px sans-serif'; ctx.textAlign = 'left';
+            ctx.fillStyle = tok('--fig-ink'); ctx.font = FS13 + 'px sans-serif'; ctx.textAlign = 'left';
             ctx.fillText(compact ? 'one spike, then silence' : 'shared input: one spike, then silence', 10, IN.labelY);
             ctx.textAlign = 'center';
             for (var i = 0; i < N; i++) {
                 var bx = inX(i), lit = markerPos >= N ? true : i <= markerPos;
                 var bh = Math.abs(XS[i]) * 30;
-                ctx.fillStyle = lit ? '#2c3e50' : '#d5dbdb';
+                ctx.fillStyle = lit ? tok('--fig-ink') : tok('--fig-grid');
                 ctx.fillRect(bx - 9, IN.baseY - bh, 18, bh);
-                ctx.fillStyle = '#555'; ctx.font = FS + 'px sans-serif';
+                ctx.fillStyle = tok('--fig-muted'); ctx.font = FS + 'px sans-serif';
                 /* full "t=k" when it fits the tick spacing, else "t=1" then digits */
                 var tickGap = xPos(1) - xPos(0), wide = ctx.measureText('t=7').width + 8 <= tickGap;
                 ctx.fillText(wide || i === 0 ? 't=' + (i + 1) : String(i + 1), bx, IN.baseY + (compact ? FS + 4 : 16));
@@ -133,13 +135,13 @@
             for (var L = 0; L < LANES.length; L++) {
                 var lane = LANES[L], ly = compact ? 100 + L * 175 : lane.y0;
                 if (L > 0) {
-                    ctx.strokeStyle = '#d5dbe1'; ctx.lineWidth = 1;
+                    ctx.strokeStyle = tok('--fig-grid'); ctx.lineWidth = 1;
                     ctx.beginPath(); ctx.moveTo(10, ly - (compact ? 12 : 10) + 0.5); ctx.lineTo(630, ly - (compact ? 12 : 10) + 0.5); ctx.stroke();
                 }
                 var ty1 = ly + 12, ty0 = ty1 + TRACE.h; /* trace top/bottom */
                 /* lane label + cost */
-                ctx.textAlign = 'left'; ctx.fillStyle = '#2c3e50';
-                ctx.font = 'bold ' + FS13 + 'px sans-serif';
+                ctx.textAlign = 'left'; ctx.fillStyle = tok('--fig-ink');
+                ctx.font = FS13 + 'px sans-serif';
                 ctx.fillText(lane.name, 10, ly + 26);
                 /* Narrow screens upsize the fonts, so the compact layout
                    gives labels more vertical room: valve rows are spaced
@@ -148,31 +150,31 @@
                    instead of over it. The full-width layout is unchanged. */
                 var vStep = compact ? 42 : 29;
                 var costY = compact ? ly + 150 : ly + 106;
-                ctx.font = FS + 'px sans-serif'; ctx.fillStyle = '#555';
+                ctx.font = FS + 'px sans-serif'; ctx.fillStyle = tok('--fig-muted');
                 ctx.fillText(lane.cost, 10, costY);
                 /* valves */
                 if (lane.valves) {
                     var vs = lane.valves(curPos());
                     for (var v = 0; v < vs.length; v++) {
                         var vy = ly + 8 + v * vStep;
-                        ctx.textAlign = 'left'; ctx.fillStyle = '#555'; ctx.font = FS + 'px sans-serif';
+                        ctx.textAlign = 'left'; ctx.fillStyle = tok('--fig-muted'); ctx.font = FS + 'px sans-serif';
                         /* the full label when it ends before the trace, else its short form */
                         var vLab = vs[v][0];
                         if (vs[v][2] && ctx.measureText(vLab).width + 6 > TRACE.x0 - VALVE.x0) vLab = vs[v][2];
                         ctx.fillText(vLab, VALVE.x0, vy + 9);
-                        ctx.fillStyle = '#eef1f4';
+                        ctx.fillStyle = tok('--fig-grid');
                         ctx.fillRect(VALVE.x0, vy + 15, VALVE.w, VALVE.h);
-                        ctx.fillStyle = '#88283c'; /* gate bars: gate crimson in every lane (H1) */
+                        ctx.fillStyle = tok('--fig-rose'); /* gate bars: gate crimson in every lane (H1) */
                         ctx.fillRect(VALVE.x0, vy + 15, VALVE.w * vs[v][1], VALVE.h);
-                        ctx.strokeStyle = '#bdc3c7'; ctx.lineWidth = 1;
+                        ctx.strokeStyle = tok('--fig-border'); ctx.lineWidth = 1;
                         ctx.strokeRect(VALVE.x0 + 0.5, vy + 15.5, VALVE.w, VALVE.h);
                     }
                 } else {
-                    ctx.textAlign = 'left'; ctx.fillStyle = '#999'; ctx.font = FS + 'px sans-serif';
+                    ctx.textAlign = 'left'; ctx.fillStyle = tok('--fig-muted'); ctx.font = FS + 'px sans-serif';
                     ctx.fillText('no gates', compact ? 10 : VALVE.x0, compact ? ly + 52 : ly + 30);
                 }
                 /* trace axes */
-                ctx.strokeStyle = '#e3e8ee'; ctx.lineWidth = 1;
+                ctx.strokeStyle = tok('--fig-grid'); ctx.lineWidth = 1;
                 ctx.beginPath(); ctx.moveTo(TRACE.x0, ty0 + 0.5); ctx.lineTo(TRACE.x1, ty0 + 0.5); ctx.stroke();
                 /* trace line up to curT */
                 if (curT > 0) {
@@ -185,7 +187,7 @@
                     ctx.stroke();
                     for (var d = 0; d < N; d++) {
                         var dx = xPos(d), dy = ty0 - lane.vals[d] * TRACE.h;
-                        ctx.fillStyle = d === curPos() ? lane.color : '#ffffff';
+                        ctx.fillStyle = d === curPos() ? lane.color : tok('--fig-bg');
                         ctx.beginPath(); ctx.arc(dx, dy, d === curPos() ? 5 : 3.5, 0, Math.PI * 2); ctx.fill();
                         ctx.strokeStyle = lane.color; ctx.lineWidth = 2; ctx.stroke();
                     }
@@ -198,8 +200,8 @@
                 if (markerPos >= N) {
                     var fv = lane.vals[N - 1], vd = lane.verdict(fv);
                     if (vd) {
-                        ctx.fillStyle = '#2c3e50';
-                        ctx.font = 'bold ' + FS13 + 'px sans-serif'; ctx.textAlign = 'left';
+                        ctx.fillStyle = tok('--fig-ink');
+                        ctx.font = FS13 + 'px sans-serif'; ctx.textAlign = 'left';
                         /* anchored to its own trace: directly under the end value */
                         ctx.fillText(vd, xPos(N - 1) + 10, vyv);
                     }
@@ -211,14 +213,14 @@
            at every frame; the dashed line still marks the frame's position. */
         var mx = markerPos >= N ? xPos(N - 1) + 38 : xPos(markerPos);
         var mlabel = markerPos >= N ? 'Rest' : 'Step ' + (markerPos + 1);
-        ctx.strokeStyle = '#2c3e50'; ctx.lineWidth = 2; ctx.setLineDash([6, 4]);
+        ctx.strokeStyle = tok('--fig-ink'); ctx.lineWidth = 2; ctx.setLineDash([6, 4]);
         ctx.beginPath(); ctx.moveTo(mx, 26); ctx.lineTo(mx, compact ? 610 : 510); ctx.stroke();
         ctx.setLineDash([]);
-        ctx.font = 'bold ' + FS13 + 'px sans-serif'; ctx.textAlign = 'center';
+        ctx.font = FS13 + 'px sans-serif'; ctx.textAlign = 'center';
         var mw = ctx.measureText(mlabel).width + 16;
         var px = W - mw / 2 - 64;
-        ctx.fillStyle = '#2c3e50'; ctx.fillRect(px - mw / 2, 2, mw, 20);
-        ctx.fillStyle = '#ffffff'; ctx.fillText(mlabel, px, 17);
+        ctx.fillStyle = tok('--fig-ink'); ctx.fillRect(px - mw / 2, 2, mw, 20);
+        ctx.fillStyle = tok('--fig-bg'); ctx.fillText(mlabel, px, 17);
         }
 
         function stopPlay() {
@@ -275,6 +277,7 @@
             stopPlay(600); markerPos = N; setCaption(N); updateButtons(); draw();
         });
         window.addEventListener('resize', function() { sizeCanvas(); draw(); });
+        window.addEventListener('site-theme-change', function() { draw(); });
         sizeCanvas();
         setCaption(N); updateButtons(); draw();
     })();

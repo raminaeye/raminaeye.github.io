@@ -421,7 +421,7 @@
      busts the cache; the registry is baked into the script. */
   try {
     var wts = document.createElement('script');
-    wts.src = href('walkthrough-player.js?v=20261229q');
+    wts.src = href('walkthrough-player.js?v=20261229r');
     wts.async = true;
     (document.head || document.documentElement).appendChild(wts);
   } catch (e) { /* nav keeps working */ }
@@ -1285,12 +1285,12 @@
       var vb = svg && svg.viewBox && svg.viewBox.baseVal;
       var scale = vb && vb.width ? svg.getBoundingClientRect().width / vb.width : 1;
       var cap = scale > 0 ? 17 / scale : orig0;
-      if (orig0 > cap && cap < cur0) t.style.fontSize = Math.max(9, Math.floor(cap * 10) / 10) + 'px';
+      if (orig0 > cap && cap < cur0) t.style.fontSize = Math.max(9 / scale, Math.floor(cap * 10) / 10) + 'px';
       if (!best || tb.width <= best.rw - 24) continue;
       var cur = parseFloat(getComputedStyle(t).fontSize) || 14;
       if (!t.hasAttribute('data-orig-font-size')) t.setAttribute('data-orig-font-size', cur);
       var orig = parseFloat(t.getAttribute('data-orig-font-size'));
-      var next = Math.max(9, Math.floor(orig * (best.rw - 24) / tb.width * 10) / 10);
+      var next = Math.max(9 / scale, Math.floor(orig * (best.rw - 24) / tb.width * 10) / 10);
       if (next < cur) t.style.fontSize = next + 'px';
     }
   }

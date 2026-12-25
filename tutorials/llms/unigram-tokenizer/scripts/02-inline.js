@@ -102,6 +102,7 @@
       count.textContent = st === 0 ? 'start (0 of ' + LAST + ')' : st === LAST ? 'trace back (' + LAST + ' of ' + LAST + ')' : 'step ' + st + ' of ' + LAST;
       prev.disabled = st === 0; next.disabled = st === LAST;
     }
+    root.wtStep = function (i) { show(Math.max(0, Math.min(LAST, i))); };
     prev.addEventListener('click', function () { if (step > 0) show(step - 1); });
     next.addEventListener('click', function () { if (step < LAST) show(step + 1); });
     function fitRead() {
@@ -229,6 +230,11 @@
       });
     });
     range.addEventListener('input', function () { F = forward(+range.value); refill(); draw(); });
+    root.wtStep = function () {
+      setPlaying(false);
+      if (word !== 'tokenizers') { word = 'tokenizers'; btns.forEach(function (x) { x.setAttribute('aria-pressed', x.getAttribute('data-w') === word ? 'true' : 'false'); }); arcs = uniLatticeOf(word); V = uniViterbi(word, arcs); G = uniGeom(word); paths = allPaths(); }
+      range.value = '0.3'; F = forward(+range.value); refill(); draw();
+    };
     if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { visible = es.some(function (e) { return e.isIntersecting; }); }, { rootMargin: '200px 0px' }).observe(root);
     reset();
   })();

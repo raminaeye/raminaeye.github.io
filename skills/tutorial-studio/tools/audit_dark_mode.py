@@ -73,6 +73,8 @@ REQUIRED_DARK_NAV_PATTERNS = [
     (r'hljs-variable', "CODE-HL-2 runHighlight() zero-span fallback must cover pure-assignment identifier blocks"),
     (r'li:nth-child\(2\)\s+\.cs-n\{background:#B45309!important', "DARK-13 .cs-n badge 2 must use WCAG >=4.5:1 #B45309"),
     (r'li:nth-child\(3\)\s+\.cs-n\{background:#047857!important', "DARK-13 .cs-n badge 3 must use WCAG >=4.5:1 #047857"),
+    (r'nav\.tut-seq-bottom\s+\.seq-t\{display:inline!important', "PREVNEXT-1 tutorial-nav.js must keep bottom nav.tut-seq .seq-t titles visible (display:inline!important) at 390px"),
+    (r'#C4B5FD', "VAR-COLOR-1 tutorial-nav.js must color inline math variables violet (#C4B5FD dark / #6D28D9 light)"),
 ]
 
 FORBIDDEN_DARK_NAV_PATTERNS = [

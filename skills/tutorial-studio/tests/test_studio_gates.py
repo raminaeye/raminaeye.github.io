@@ -739,14 +739,16 @@ class TestSiteWideModernThemeAndPrivacyGates(unittest.TestCase):
         self.assertTrue(unt_500)
         errs_bad, unt_bad = mod_390.evaluate_probe_payload(
             {
-                "theme": "dark", "innerWidth": 390, "overflowPx": 12, "codeScrollMax": 17,
+                "theme": "dark", "innerWidth": 390, "overflowPx": 12, "preOverflowViewport": 1,
                 "codeBlockCount": 1, "unhighlightedCodeBlocks": 1, "coloredTerms": 5,
-                "meansColored": 2, "boldProseStrong": 3, "openRefsAtRest": 1, "disclaimerHit": "no cited source",
+                "meansColored": 2, "boldProseStrong": 3, "openRefsAtRest": 1,
+                "seqNavCount": 1, "bottomSeqVisibleTitles": 0, "badEqHeads": ["Line 1"],
+                "disclaimerHit": "no cited source",
             },
             rc=0, dom_len=5000,
         )
         self.assertFalse(unt_bad)
-        for code in ("R390-1", "R390-2", "R390-3", "R390-4", "R390-5", "R390-6"):
+        for code in ("R390-1", "R390-2", "R390-3", "R390-4", "R390-5", "R390-6", "R390-7", "R390-8"):
             self.assertTrue(any(code in e for e in errs_bad), f"Missing {code} in {errs_bad}")
 
         # 3. load_page_html() must prefer modular tutorials/*/<slug>/ over stale root <slug>.html

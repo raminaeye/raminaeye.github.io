@@ -10,23 +10,22 @@ Updated 2026-12-25 morning (`HEAD` after `8547fe9e`). Pull `origin/main` first, 
 
 ---
 
-## 1. Dec 25 Morning Root-Cause Fixes Just Landed by Gemini (`wt-sw-226` / `wt-static-v230` / `20261231m`)
+## 1. Dec 25 Noon Root-Cause Fixes & Rulings Just Landed by Gemini (`wt-sw-244` / `wt-static-v250` / `20261231ag`)
 
-1. **Full 194/194 Live `390×844` Dark & Light Sweep (`audit_rendered_390.py --all --workers 4`):**
-   - Rewrote `audit_rendered_390.py` to drive headless Chrome via pure-stdlib CDP (`Emulation.setDeviceMetricsOverride` `390×844` mobile), run `JS_PROBE` in **both dark and light** themes, kill Chrome process groups in `finally:` (`0` leaked processes), return `UNTESTED` (never false `R390-4`) on crash/empty DOM/wrong `innerWidth`, and support `--all --workers 4` across all 194 tutorials (**194/194 passing**).
-   - **Rule:** Whenever a single-tutorial check exposes a pattern (`.demo-btnrow` overflow, `.hljs` padding, `.topnav` contrast, etc.), DO NOT patch it one page at a time — fix it generically once in `tutorial-nav.js` / shared tools, add a guard to `audit_dark_mode.py`, and run `audit_rendered_390.py --all --workers 4`.
-2. **Fixed Shared Chrome, Mobile Layout & Contrast Bugs (`tutorial-nav.js` + `tutorial.html` + `audit_dark_mode.py`):**
-   - Added `@media (max-width:480px){pre code{font-size:11px!important}}` (`CODE-FIT-1`), `pre code.hljs,pre.cs code{padding:0!important;box-sizing:border-box!important}` (`CODE-FIT-2`, killing 22px phantom scrollbars from highlight.js `1em` padding), and `.demo-btnrow{flex-wrap:wrap!important;max-width:100%!important}` (`MOB-WRAP-1`, fixing `audio-features` & `clip` overflow).
-   - Excluded `.topnav` from `fixDarkModeInlineColors()` (`DARK-14`) so white `.nav-toggle span` hamburger bars are never darkened to `#141922` in dark mode across all 194 tutorials.
-   - Compacted `tutorial.html` mobile topnav (`@media max-width:600px`, `NAV-MOB-1`) so brand, `GALLERY | LIST`, `LIGHT`, and `Menu` all fit inside `390px` with `0` clipping.
-   - Darkened `.cs-n` badges 2 (`#B45309`, 5.02:1) & 3 (`#047857`, 5.48:1) (`DARK-13`), remapped light-mode equation green `#1e8449` -> `#0F766E`, removed bare `'mean'` from `CATS.math` (`TERM-COLOR-3`), expanded `runHighlight()` zero-span fallback to cover pure-assignment blocks (`CODE-HL-2`, fixing `sarsa`), and gave `splitEqDrops()` clean `Line N` labels (`EQ-6` & `EQ-7`).
-3. **Fixed Tooling & Video Gates (`serve_and_check.py`, `check_code_reflow.py`, `build_page.py`, `split_page.py`, `check_markers.py`, `audit_page.py`, `audit_storyboard.py`):**
-   - `serve_and_check.py`: Process-group cleanup (`start_new_session=True` + `os.killpg` + `/tmp` profile, `0` leaked Chrome processes).
-   - `check_code_reflow.py`: Exact class token `cs` (never matches `pre.cs-out`).
-   - `build_page.py`: `load_page_html()` always prefers modular `tutorials/*/<slug>/` over stale root `<slug>.html`; `save_page_html()` always syncs back to modular `tutorials/*/<slug>/`.
-   - `split_page.py`: Preserves existing `figures/*.svg` filenames when bytes match.
-   - `check_markers.py --pre`: Uses `load_page_html()` so `MK-EL-1` runs on modular-only pages too.
-   - `audit_page.py`: Fixed `DIAG-14` lowercase `viewbox` + `matrix(...)`, fixed `FIG-3` for `div`-box figures, widened `DISC-1` to `aria-label` + 7 disclaimer phrases.
+1. **RULING — One-Line Code & Equations WINS Over Old 44-Char Phone Reflow (`ONE-LINE-1` / `R390-2`):**
+   - Per Ramin's 10:47–10:48 EST order, **never split one-line code statements or one-line equations to fit phones.** Horizontal scroll stays *inside* `<pre>` / `.eq-line` while the page itself stays `0px` overflow.
+   - `audit_rendered_390.py` `R390-2` no longer fails `codeScrollMax > 0`; instead it asserts `0` `<pre>` elements overflow past the `390px` viewport, and `audit_page.py` now enforces `ONE-LINE-1` (bans backslash continuations `\\\n` in `pre.cs`) alongside `CODE-3` (`data-cs` line bounds).
+   - **Full 194/194 sweep (`audit_rendered_390.py --all --workers 4`)** now enforces **`R390-1..R390-8`** (page overflow, `<pre>` viewport containment, syntax highlighting, colored terms/no `"means"`/no bold prose, collapsed refs, disclaimers, **bottom `nav.tut-seq` with visible `.seq-t` titles (`R390-7`)**, and **zero empty / `Line N` / `Step N` / `Part N` `.eq-drop-head` labels (`R390-8`)**) — **194/194 PASSING** with `0` leaked Chrome processes!
+2. **Fixed `loop-transformers` Missing from `ORDER`/`TITLES` + `nav.tut-seq-bottom .seq-t` Display Guard (`PREVNEXT-1`):**
+   - Added `loop-transformers.html` to `ORDER` and `TITLES` in `tutorial-nav.js` (its top & bottom `nav.tut-seq` were empty — caught by `R390-7`!), and added `display:inline!important` to `nav.tut-seq-bottom .seq-t` so mobile `<575px` rules can never hide bottom Prev/Next titles.
+3. **RULING — Math Dictionary Generic Words & Figure Dropdown Heads:**
+   - **Generic English words (`length`, `query`, `key`, `value`, `joint`, `smoothing`, `mean`):** Do **NOT** color standalone ambiguous English words in the runtime term dictionary — only unambiguous multi-word technical phrases (`joint distribution`, `key-value cache`, `sample mean`, `Laplace smoothing`).
+   - **Figure dropdown heads:** Replace generic `What Figure N shows` heads with concise concept names as you touch each page, and never emit `Line N` / `Step N` / `Part N` or empty `.eq-drop-head` labels (`R390-8`).
+   - **Straight/orthogonal zigzag flow arrows:** Keep box-to-box flow arrows straight or orthogonal zigzag; plot vectors and curve label leaders may stay diagonal.
+4. **Shared Chrome, Tooling & Video Gates Already Landed & Guarded (`audit_dark_mode.py` + `audit_storyboard.py`):**
+   - `tutorial-nav.js`: `CODE-FIT-1..2`, `MOB-WRAP-1` (`.demo-btnrow` wrap), `DARK-13..14` (WCAG `.cs-n` badges + `.topnav` excluded from `fixDarkModeInlineColors`), `VAR-COLOR-1` (violet inline math vars), `PREVNEXT-1`, `CODE-HL-1..2`, `TERM-COLOR-1..3`, `NAV-MOB-1` (`tutorial.html` compact mobile topnav).
+   - `build_page.py`: `load_page_html()` always prefers modular `tutorials/*/<slug>/` over stale root `<slug>.html`; `save_page_html()` always syncs modular `tutorials/*/<slug>/`.
+   - `serve_and_check.py` & `audit_rendered_390.py`: Process-group Chrome cleanup (`0` leaked processes).
    - **`audit_storyboard.py` (`SB-11` + `SB-12` — MANDATORY FOR ALL VIDEO REVISIONS):**
      - `SB-11`: Bans `< 2.0s` micro-stitches; requires `pre_joint_ok` & `post_joint_ok`.
      - **`SB-12` (Surgical Revision Rule):** When Ramin asks to fix *one specific part* of a video, **NEVER regenerate untouched scenes or re-roll the whole cut.** Mark every untouched scene `locked: true` with byte-identical `asset_sha256 == previous_asset_sha256` (stream-copy via `-c:v copy` concat), and regenerate **only** the targeted scene(s) (`edit_targets`) anchored to the canonical `character_ref` sheet + exact neighbor boundary frame (`pre_anchor_frame` / `post_anchor_frame`) so face, outfit, lighting, and style never drift.

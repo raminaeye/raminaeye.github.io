@@ -104,6 +104,7 @@
     ["lora.html", "LoRA", "LoRA and QLoRA", "Transformers"],
     ["conformer.html", "Conformer Block", "The Conformer Block", "Transformers"],
     ["conformer-pytorch.html", "Conformer Training", "Conformer in PyTorch: Training and Streaming", "Transformers"],
+    ["loop-transformers.html", "Looped Transformers", "Looped Transformers", "Transformers"],
     ["tokenizers.html", "Tokenizers", "Tokenizers", "LLMs"],
     ["subword-tokenization.html", "BPE", "Byte Pair Encoding (BPE)", "LLMs"],
     ["wordpiece.html", "WordPiece Tokenizer", "WordPiece Tokenizer", "LLMs"],
@@ -303,6 +304,7 @@
     "adapter.html": "Bottleneck Adapters",
     "conformer.html": "Conformer Block",
     "conformer-pytorch.html": "Conformer Training",
+    "loop-transformers.html": "Looped Transformers",
     "tokenizers.html": "Tokenizers",
     "subword-tokenization.html": "BPE",
     "wordpiece.html": "WordPiece Tokenizer",
@@ -421,7 +423,7 @@
      busts the cache; the registry is baked into the script. */
   try {
     var wts = document.createElement('script');
-    wts.src = href('walkthrough-player.js?v=20261231af');
+    wts.src = href('walkthrough-player.js?v=20261231ag');
     wts.async = true;
     (document.head || document.documentElement).appendChild(wts);
   } catch (e) { /* nav keeps working */ }
@@ -939,7 +941,7 @@
     'nav.tut-seq{gap:12px!important;flex-wrap:wrap!important;align-items:center!important;margin:12px 0 18px!important}' +
     'nav.tut-seq-bottom{justify-content:space-between!important;margin:28px 0 18px!important;padding-top:18px!important;border-top:1px solid #334054!important}' +
     'nav.tut-seq-bottom a,nav.tut-seq-bottom .seq-disabled{flex:1 1 140px!important;padding:11px 14px!important;text-align:center!important}' +
-    'nav.tut-seq-bottom .seq-t{position:static!important;width:auto!important;height:auto!important;overflow:visible!important;clip:auto!important;white-space:normal!important}' +
+    'nav.tut-seq-bottom .seq-t{display:inline!important;position:static!important;width:auto!important;height:auto!important;overflow:visible!important;clip:auto!important;white-space:normal!important}' +
     'html:not([data-theme="dark"]) nav.tut-seq-bottom a,html:not([data-theme="dark"]) nav.tut-seq-bottom .seq-disabled{background:#F1F5F9!important;border:1px solid #CBD5E1!important;color:#0F172A!important}' +
     'nav.tut-seq .seq-disabled{display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;box-sizing:border-box!important;min-height:44px!important;line-height:1.4!important;padding:11px 22px!important;border:1px solid currentColor!important;border-radius:999px!important;opacity:.45!important;cursor:not-allowed!important}' +
     'nav.tut-seq a{display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;box-sizing:border-box!important;height:auto!important;min-height:44px!important;line-height:1.4!important;padding:11px 22px!important;overflow:visible!important;text-overflow:clip!important;white-space:normal!important;border-radius:999px!important;text-decoration:none!important}' +

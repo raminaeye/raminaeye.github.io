@@ -260,7 +260,12 @@ def audit_page(repo: str, html_name: str, strict_density: bool = False):
                 errors.append(f"CODE-1 {html_name}: <pre class=\"cs\"> #{pi} has no data-cs line ranges.")
             continue
         code_el = pre.find("code") or pre
-        code_lines = code_el.get_text().split("\n")
+        code_txt = code_el.get_text()
+        if re.search(r"\\\s*\n", code_txt):
+            errors.append(
+                f"ONE-LINE-1 {html_name}: <pre class=\"cs\"> #{pi} contains a backslash line continuation — keep one-line statements on one line (scroll inside <pre>, never split for phones)."
+            )
+        code_lines = code_txt.split("\n")
         nlines = max(1, len(code_lines))
         ranges = [x.strip() for x in dcs.split(",") if x.strip()]
         covered = set()

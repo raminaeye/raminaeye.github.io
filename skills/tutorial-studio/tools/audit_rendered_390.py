@@ -60,11 +60,30 @@ JS_PROBE = r"""
     var winW = window.innerWidth || 0;
     var codeScrollMax = 0;
     var codeFontPx = 0;
-    var pres = document.querySelectorAll('pre.cs');
+    var preOverflowViewport = 0;
+    var pres = document.querySelectorAll('pre');
     for (var i = 0; i < pres.length; i++) {
       codeScrollMax = Math.max(codeScrollMax, Math.max(0, pres[i].scrollWidth - pres[i].clientWidth));
+      var pr = pres[i].getBoundingClientRect();
+      if (pr.right > winW + 2) preOverflowViewport++;
       var c = pres[i].querySelector('code');
       if (c) codeFontPx = Math.max(codeFontPx, parseFloat(getComputedStyle(c).fontSize) || 0);
+    }
+    var seqNavs = document.querySelectorAll('nav.tut-seq');
+    var bottomSeqVisibleTitles = 0;
+    if (seqNavs.length >= 2) {
+      var bts = seqNavs[seqNavs.length - 1].querySelectorAll('.seq-t');
+      for (var bi = 0; bi < bts.length; bi++) {
+        if (getComputedStyle(bts[bi]).display !== 'none' && (bts[bi].textContent || '').trim().length > 0) {
+          bottomSeqVisibleTitles++;
+        }
+      }
+    }
+    var badEqHeads = [];
+    var eqHeads = document.querySelectorAll('.eq-drop-head');
+    for (var ei = 0; ei < eqHeads.length; ei++) {
+      var et = (eqHeads[ei].textContent || '').replace(/[\u25B8\u25BE\u25BC\u25B6▾▸▼▶]/g, '').trim();
+      if (!et || /^(?:Line|Step|Part)\s*\d+$/i.test(et)) badEqHeads.push(et || '<empty>');
     }
     var codeBlocks = document.querySelectorAll('pre code');
     var unhighlighted = 0;
@@ -93,6 +112,7 @@ JS_PROBE = r"""
       innerWidth: winW,
       overflowPx: Math.max(0, docW - winW),
       codeScrollMax: codeScrollMax,
+      preOverflowViewport: preOverflowViewport,
       codeFontPx: Math.round(codeFontPx * 10) / 10,
       codeBlockCount: codeBlocks.length,
       unhighlightedCodeBlocks: unhighlighted,
@@ -100,6 +120,9 @@ JS_PROBE = r"""
       meansColored: meansColored,
       boldProseStrong: boldProseStrong,
       openRefsAtRest: openRefs,
+      seqNavCount: seqNavs.length,
+      bottomSeqVisibleTitles: bottomSeqVisibleTitles,
+      badEqHeads: badEqHeads.slice(0, 5),
       disclaimerHit: discMatch ? discMatch[0] : ''
     };
     var sc = document.createElement('script');
@@ -144,8 +167,8 @@ def evaluate_probe_payload(payload: dict | None, rc: int = 0, dom_len: int = 0) 
         return [f"UNTESTED ({theme}): viewport innerWidth={payload.get('innerWidth')} != 390 (missing viewport meta or emulation)"], True
     if payload.get("overflowPx", 0) > 0:
         errs.append(f"R390-1 ({theme}): horizontal page overflow {payload['overflowPx']}px at 390px")
-    if payload.get("codeScrollMax", 0) > 0:
-        errs.append(f"R390-2 ({theme}): pre.cs codeScrollMax={payload['codeScrollMax']}px (codeFontPx={payload.get('codeFontPx')})")
+    if payload.get("preOverflowViewport", 0) > 0:
+        errs.append(f"R390-2 ({theme}): {payload['preOverflowViewport']} <pre> block(s) overflow the 390px viewport (scroll must stay inside <pre>)")
     if payload.get("codeBlockCount", 0) > 0 and payload.get("unhighlightedCodeBlocks", 0) > 0:
         errs.append(f"R390-3 ({theme}): {payload['unhighlightedCodeBlocks']}/{payload['codeBlockCount']} code block(s) have 0 .hljs-* spans")
     if payload.get("coloredTerms", 0) <= 0:
@@ -158,6 +181,12 @@ def evaluate_probe_payload(payload: dict | None, rc: int = 0, dom_len: int = 0) 
         errs.append(f"R390-5 ({theme}): {payload['openRefsAtRest']} .ref-drop opened at rest")
     if payload.get("disclaimerHit"):
         errs.append(f"R390-6 ({theme}): banned disclaimer text rendered ('{payload['disclaimerHit']}')")
+    if "seqNavCount" in payload and payload.get("seqNavCount", 0) < 2:
+        errs.append(f"R390-7 ({theme}): expected 2 nav.tut-seq rows (top + bottom), found {payload.get('seqNavCount')}")
+    elif "bottomSeqVisibleTitles" in payload and payload.get("seqNavCount", 0) >= 2 and payload.get("bottomSeqVisibleTitles", 0) <= 0:
+        errs.append(f"R390-7 ({theme}): bottom nav.tut-seq .seq-t titles hidden at 390px")
+    if payload.get("badEqHeads"):
+        errs.append(f"R390-8 ({theme}): empty or meaningless Line/Step/Part .eq-drop-head label(s): {payload['badEqHeads']}")
     return errs, False
 
 

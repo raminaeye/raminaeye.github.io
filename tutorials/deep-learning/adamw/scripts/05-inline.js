@@ -19,20 +19,20 @@
     }
     return o;
   }
-  var COL = ['#1f618d', '#ca6f1e'];
+  var COL = ['var(--fig-blue)', 'var(--fig-amber)'];
   function draw(r, u) {
-    var h = K.tx(4, 18, 'weight size', 15.5, 'start', '#555');
-    h += K.ln(X0, Y1, X1, Y1, '#7f8c8d', 1.5) + K.ln(X0, Y0, X0, Y1, '#7f8c8d', 1.5);
-    h += K.tx(X0 - 6, Y0 + 12, 'start', 15.5, 'end', '#555') + K.tx(X0 - 6, Y1, 'zero', 15.5, 'end', '#555');
+    var h = K.tx(4, 18, 'weight size', 15.5, 'start', 'var(--fig-muted)');
+    h += K.ln(X0, Y1, X1, Y1, 'var(--fig-muted)', 1.5) + K.ln(X0, Y0, X0, Y1, 'var(--fig-muted)', 1.5);
+    h += K.tx(X0 - 6, Y0 + 12, 'start', 15.5, 'end', 'var(--fig-muted)') + K.tx(X0 - 6, Y1, 'zero', 15.5, 'end', 'var(--fig-muted)');
     for (var i = 0; i < 2; i++) {
       var a = [], b = [];
       for (var t = 0; t <= u; t += 2) { a.push([X(t), Y(r.l2[i][t])]); b.push([X(t), Y(r.aw[i][t])]); }
       if (a.length > 1) { h += K.pl(a, COL[i], 2.6, '7 5'); h += K.pl(b, COL[i], i === 0 ? 4.5 : 2.4, null, i === 0 ? 0.5 : 1); }
     }
-    h += K.tx(X1, 252, 'training steps', 15.5, 'end', '#555');
-    h += K.ln(X0, 270, X0 + 22, 270, '#2c3e50', 2.4, '7 5') + K.tx(X0 + 26, 275, 'Adam + L2', 15.5, 'start', '#2c3e50');
-    h += K.ln(X0 + 120, 270, X0 + 142, 270, '#2c3e50', 2.4) + K.tx(X0 + 146, 275, 'AdamW', 15.5, 'start', '#2c3e50');
-    h += K.tx(X1, Y0 + 12, 'A', 15.5, 'end', COL[0], 1) + K.tx(X1 - 16, Y0 + 12, 'B', 15.5, 'end', COL[1], 1);
+    h += K.tx(X1, 252, 'training steps', 15.5, 'end', 'var(--fig-muted)');
+    h += K.ln(X0, 270, X0 + 22, 270, 'var(--fig-ink)', 2.4, '7 5') + K.tx(X0 + 26, 275, 'Adam + L2', 15.5, 'start', 'var(--fig-ink)');
+    h += K.ln(X0 + 120, 270, X0 + 142, 270, 'var(--fig-ink)', 2.4) + K.tx(X0 + 146, 275, 'AdamW', 15.5, 'start', 'var(--fig-ink)');
+    h += K.tx(X1, Y0 + 12, 'A', 15.5, 'end', COL[0]) + K.tx(X1 - 16, Y0 + 12, 'B', 15.5, 'end', COL[1]);
     svg.innerHTML = h;
   }
   var lamV = document.getElementById('dwLamVal'), gsV = document.getElementById('dwGsVal');

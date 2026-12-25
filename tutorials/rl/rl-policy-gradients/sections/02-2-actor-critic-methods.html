@@ -63,33 +63,48 @@
 
     <p>One surprise, <var>\(\delta\)</var>, trains both halves: the actor loss pushes the move by how much it beat the guess, and the critic loss pulls the guess toward the new lower one.</p>
 
-    <pre class="cs" data-cs="7-11,12-14,15,16-18"><code class="language-python">import torch
-from torch.distributions import Categorical  # turns scores into chances to draw from
+    <pre class="cs" data-cs="10-16,17-22,23-24,25-28"><code class="language-python">import torch
+from torch.distributions import (
+    Categorical)
 
 gamma = 0.99
 
-def actor_critic_update(actor, critic, optimizer, batch):
-    s, a, r, s_next, done = batch   # tensors, B steps each
+def actor_critic_update(
+        actor, critic,
+        optimizer, batch):
+    s, a, r, s_next, done = batch
     v_s = critic(s).squeeze(-1)
     with torch.no_grad():
-        v_next = critic(s_next).squeeze(-1)
-    delta = r + gamma * v_next * (1 - done) - v_s
-    A = delta.detach()  # cut A loose from the graph, so the actor's loss cannot train the critic
-    log_pi = Categorical(logits=actor(s)).log_prob(a)
-    actor_loss = -(log_pi * A).mean()
-    critic_loss = delta.pow(2).mean()
+        v_next = critic(
+            s_next).squeeze(-1)
+    delta = (r + gamma * v_next
+             * (1 - done) - v_s)
+    A = delta.detach()
+    log_pi = Categorical(
+        logits=actor(s)
+        ).log_prob(a)
+    actor_loss = -(
+        log_pi * A).mean()
+    critic_loss = delta.pow(
+        2).mean()
     optimizer.zero_grad()
-    (actor_loss + critic_loss).backward()
+    (actor_loss +
+     critic_loss).backward()
     optimizer.step()
 </code></pre>
     <p>One update covers the last <var>\(B\)</var> steps the current policy played, where <var>\(B\)</var> is the batch size in steps, and <code>no_grad</code> stops gradients flowing through the next-state guess and holds <var>\(V(s')\)</var> fixed.</p>
 
-    <ol class="cs-notes">
+    <div class="code-drop">
+<button type="button" class="code-drop-head" aria-expanded="false">Code notes</button>
+<div class="code-drop-body">
+<ol class="cs-notes">
       <li id="pg-code-2-l1"><span class="cs-n">1</span>Computes the critic values and <var>\(\delta\)</var>, one real reward plus the next state's discounted guess minus this state's guess.</li>
       <li id="pg-code-2-l2"><span class="cs-n">2</span>The actor loss uses <var>\(A\)</var> = <var>\(\delta\)</var>, detached so it trains only the actor, pushing the move up when it beat the guess and down when it fell short.</li>
       <li id="pg-code-2-l3"><span class="cs-n">3</span>The critic loss is the one-step surprise squared, pulling the critic's guess toward the new lower one.</li>
       <li id="pg-code-2-l4"><span class="cs-n">4</span>Takes one gradient step on both losses.</li>
     </ol>
+</div>
+</div>
 
     <p><strong>A3C</strong>, asynchronous advantage actor-critic, runs many workers on copies of the world, all updating one shared network, and uses an <strong><var>\(n\)</var>-step return</strong>, a few real rewards plus the critic's guess, with the entropy bonus. <strong>A2C</strong>, advantage actor-critic, is the synchronous version: all copies step, then make one joint update. A2C is the version used in practice, since the joint update is simpler and steadier; A3C is the older asynchronous form.</p>
 

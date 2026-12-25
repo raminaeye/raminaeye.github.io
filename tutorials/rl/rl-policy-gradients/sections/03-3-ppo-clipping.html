@@ -50,20 +50,37 @@
 
     <p>Take <span class="tok-paris">Paris</span>: pushed past the edge, it would keep gaining chance on every pass until the model only ever starts replies with <span class="tok-paris">Paris</span>.</p>
 
-    <pre class="cs" data-cs="7-9,10-11,12,13-14,15-17"><code class="language-python">import torch
-from torch.distributions import Categorical  # turns scores into chances to draw from
+    <pre class="cs" data-cs="11-17,18-23,24-26,27-31,32-34"><code class="language-python">import torch
+from torch.distributions import (
+    Categorical)
 
-EPS_CLIP, EPOCHS, MINIBATCH = 0.2, 4, 128   # clip 0.2, 4 epochs, 128
+(EPS_CLIP, EPOCHS,
+ MINIBATCH) = 0.2, 4, 128
 
-def ppo_update(actor, optimizer, s, a, old_log_pi, A):
-    old_log_pi, A = old_log_pi.detach(), A.detach()  # keep the old values fixed
+def ppo_update(actor, optimizer,
+               s, a,
+               old_log_pi, A):
+    old_log_pi, A = (
+        old_log_pi.detach(),
+        A.detach())
     for epoch in range(EPOCHS):
-        for mb in torch.randperm(len(s)).split(MINIBATCH):
-            dist = Categorical(logits=actor(s[mb]))
-            ratio = torch.exp(dist.log_prob(a[mb]) - old_log_pi[mb])
-            clipped = ratio.clamp(1 - EPS_CLIP, 1 + EPS_CLIP)
-            objective = torch.min(ratio * A[mb], clipped * A[mb])
-            loss = -objective.mean()
+        for mb in torch.randperm(
+                len(s)).split(
+                    MINIBATCH):
+            dist = Categorical(
+                logits=actor(s[mb]))
+            ratio = torch.exp(
+                dist.log_prob(
+                    a[mb])
+                - old_log_pi[mb])
+            clipped = ratio.clamp(
+                1 - EPS_CLIP,
+                1 + EPS_CLIP)
+            objective = torch.min(
+                ratio * A[mb],
+                clipped * A[mb])
+            loss = (
+                -objective.mean())
             optimizer.zero_grad()
             loss.backward()
             optimizer.step()
@@ -74,13 +91,18 @@ def ppo_update(actor, optimizer, s, a, old_log_pi, A):
     <p>The return target here is the advantages plus the values, the number the critic is trained toward, not the reply&#8217;s score <var>\(G\)</var>.</p>
 
     <p>The critic trains beside it on its value loss, half the mean over the minibatch of the per-step larger of the unclipped and clipped squared errors against the returns, the advantages plus the values, where the clipped error clamps the new value within the clip width of the old value. Taking the larger of the two errors is the point: a big move that looks good on the plain error still counts in full on the clipped one, so the loss never rewards jumping far. Take the state after <span class="tok-the">The</span>: the critic guessed its value, the reply came back with a lower return, and the loss is the squared gap between the guess and the return. If the new guess dropped all the way to the return, the plain error would vanish, but the clipped error counts the guess as if it had moved only within the clip width of the old guess, so the loss still holds the critic back. The value loss is clipped this way by default, and both halves train together in one combined loss.</p>
-    <ol class="cs-notes">
+    <div class="code-drop">
+<button type="button" class="code-drop-head" aria-expanded="false">Code notes</button>
+<div class="code-drop-body">
+<ol class="cs-notes">
       <li id="pg-code-3-l1"><span class="cs-n">1</span>Freezes old log-probabilities and advantages by detaching them; loops over epochs and minibatches.</li>
       <li id="pg-code-3-l2"><span class="cs-n">2</span>Computes the ratio, the new chance over the old chance: exp of a difference of logarithms is the ratio of the chances. <code>Categorical</code> turns the actor's scores into chances to draw from.</li>
       <li id="pg-code-3-l3"><span class="cs-n">3</span>The clip is the band from <var class="num">\(1\)</var> minus <var>\(\varepsilon\)</var> to <var class="num">\(1\)</var> plus <var>\(\varepsilon\)</var>.</li>
       <li id="pg-code-3-l4"><span class="cs-n">4</span>Averages the objective over the minibatch and turns it into a loss by taking its negative.</li>
       <li id="pg-code-3-l5"><span class="cs-n">5</span>Takes one gradient step per minibatch.</li>
     </ol>
+</div>
+</div>
 
     <p>PPO gets <var>\(A\)</var> from GAE, generalized advantage estimation, which blends the one-step surprise at each step ahead into one advantage.</p>
     <div class="eq-card" id="rmGaeEq">

@@ -421,7 +421,7 @@
      busts the cache; the registry is baked into the script. */
   try {
     var wts = document.createElement('script');
-    wts.src = href('walkthrough-player.js?v=20261231q');
+    wts.src = href('walkthrough-player.js?v=20261231r');
     wts.async = true;
     (document.head || document.documentElement).appendChild(wts);
   } catch (e) { /* nav keeps working */ }
@@ -746,6 +746,52 @@
     return a;
   }
 
+  function disabledSide(kind) {
+    var prev = kind === 'prev';
+    var d = el('span', (prev ? 'seq-prev' : 'seq-next') + ' seq-disabled');
+    d.setAttribute('aria-disabled', 'true');
+    var w = el('span', 'seq-w');
+    if (prev) { w.appendChild(hidden('\u2190 ')); w.appendChild(document.createTextNode('Previous')); }
+    else { w.appendChild(document.createTextNode('Next')); }
+    d.appendChild(w);
+    if (!prev) d.appendChild(hidden(' \u2192'));
+    return d;
+  }
+
+  function buildBottomRow(list, page) {
+    var nav = el('nav', 'tut-seq tut-seq-bottom');
+    nav.setAttribute('aria-label', 'Previous and next tutorial at the bottom');
+    var i = -1;
+    for (var k = 0; k < list.length; k++) { if (list[k][0] === page) { i = k; break; } }
+    if (i < 0) return nav;
+    nav.appendChild(i > 0 ? sideLink('prev', list[i - 1], list[i]) : disabledSide('prev'));
+    var home = el('a', 'seq-home', 'All tutorials');
+    home.setAttribute('href', href('tutorial.html'));
+    nav.appendChild(home);
+    nav.appendChild(i < list.length - 1 ? sideLink('next', list[i + 1], list[i]) : disabledSide('next'));
+    return nav;
+  }
+
+  function placeBottomRow(row) {
+    var ref = document.getElementById('references');
+    if (!ref || !ref.parentNode) return false;
+    var parent = ref.parentNode;
+    var node = ref.nextElementSibling;
+    var anchor = null;
+    while (node) {
+      var tag = String(node.tagName).toLowerCase();
+      if (tag === 'footer') { anchor = node; break; }
+      node = node.nextElementSibling;
+    }
+    if (!anchor) {
+      var foot = parent.getElementsByTagName('footer');
+      if (foot.length) anchor = foot[0];
+    }
+    if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(row, anchor);
+    else parent.appendChild(row);
+    return true;
+  }
+
   function buildRow(list, page) {
     var nav = el('nav', 'tut-seq');
     nav.setAttribute('aria-label', 'Previous and next tutorial');
@@ -804,9 +850,19 @@
     var page = pageName(location.pathname);
     if (!page) return;
     var row;
+    var bottomRow = null;
     try {
       row = buildRow(ORDER, page);
       crumb.parentNode.replaceChild(row, crumb);
+      bottomRow = buildBottomRow(ORDER, page);
+      var tries = 0;
+      var place = function () {
+        if (bottomRow && bottomRow.parentNode) return;
+        if (!placeBottomRow(bottomRow) && tries++ < 20) setTimeout(place, 250);
+      };
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', place);
+      else place();
+      setTimeout(place, 1000);
     } catch (e) { return; }
     var proto = String(location.protocol);
     if ((proto !== 'http:' && proto !== 'https:') || typeof fetch !== 'function' ||
@@ -820,6 +876,8 @@
       ORDER = list;
       var fresh = buildRow(ORDER, page);
       if (row.parentNode) { row.parentNode.replaceChild(fresh, row); row = fresh; }
+      var freshBottom = buildBottomRow(ORDER, page);
+      if (bottomRow && bottomRow.parentNode) { bottomRow.parentNode.replaceChild(freshBottom, bottomRow); bottomRow = freshBottom; }
     })['catch'](function () { /* keep the embedded list */ });
   }
 
@@ -881,6 +939,11 @@
     'var,.mvar,var.num,var.term{background:transparent!important;border:0!important;padding:0!important;border-radius:0!important}' +
     /* Generous pill padding on Prev/Next & ALL boxed tutorial buttons/chips so text is always comfortably away from box edges */
     'nav.tut-seq{gap:12px!important;flex-wrap:wrap!important;align-items:center!important;margin:12px 0 18px!important}' +
+    'nav.tut-seq-bottom{justify-content:space-between!important;margin:28px 0 18px!important;padding-top:18px!important;border-top:1px solid #334054!important}' +
+    'nav.tut-seq-bottom a,nav.tut-seq-bottom .seq-disabled{flex:1 1 140px!important;padding:11px 14px!important;text-align:center!important}' +
+    'nav.tut-seq-bottom .seq-t{position:static!important;width:auto!important;height:auto!important;overflow:visible!important;clip:auto!important;white-space:normal!important}' +
+    'html:not([data-theme="dark"]) nav.tut-seq-bottom a,html:not([data-theme="dark"]) nav.tut-seq-bottom .seq-disabled{background:#F1F5F9!important;border:1px solid #CBD5E1!important;color:#0F172A!important}' +
+    'nav.tut-seq .seq-disabled{display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;box-sizing:border-box!important;min-height:44px!important;line-height:1.4!important;padding:11px 22px!important;border:1px solid currentColor!important;border-radius:999px!important;opacity:.45!important;cursor:not-allowed!important}' +
     'nav.tut-seq a{display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;box-sizing:border-box!important;height:auto!important;min-height:44px!important;line-height:1.4!important;padding:11px 22px!important;overflow:visible!important;text-overflow:clip!important;white-space:normal!important;border-radius:999px!important;text-decoration:none!important}' +
     '.tbtn,.seg button,.demo-btn,.demo-buttons button,.attn-toggle button,.tab-strip a.tab-chip,.tab-strip a.tab-link,.prereq-chip,.crumb a{display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;box-sizing:border-box!important;height:auto!important;min-height:40px!important;line-height:1.4!important;padding:10px 18px!important;border-radius:999px!important}' +
     '.eq-drop-head,.fig-drop-head,.code-drop-head,.ref-drop-head,.tbl-drop-head{box-sizing:border-box!important;padding:10px 16px!important;min-height:40px!important;line-height:1.4!important;border-radius:12px!important}' +
@@ -912,7 +975,7 @@
     'html[data-theme="dark"] button.chrome-toggle{color:#C8D3E3!important}' +
     'html[data-theme="dark"] button.chrome-toggle:hover{color:#FFFFFF!important}' +
     'html[data-theme="dark"] .tut-seq,html[data-theme="dark"] .prereq,html[data-theme="dark"] .tab-strip{border-color:#263041!important}' +
-    'html[data-theme="dark"] .tut-seq a,html[data-theme="dark"] .crumb a,html[data-theme="dark"] .prereq-chip,html[data-theme="dark"] .tab-strip a.tab-chip,html[data-theme="dark"] .tab-strip a.tab-link{background:#141922!important;border:1px solid #334054!important;color:#E6ECF4!important}' +
+    'html[data-theme="dark"] .tut-seq a,html[data-theme="dark"] .tut-seq .seq-disabled,html[data-theme="dark"] .crumb a,html[data-theme="dark"] .prereq-chip,html[data-theme="dark"] .tab-strip a.tab-chip,html[data-theme="dark"] .tab-strip a.tab-link{background:#141922!important;border:1px solid #334054!important;color:#E6ECF4!important}' +
     'html[data-theme="dark"] .tab-strip a.tab-chip.active,html[data-theme="dark"] .tab-strip a.tab-link.active{background:#455CE9!important;border-color:#7D91FF!important;color:#FFFFFF!important}' +
     'html[data-theme="dark"] .tab-strip a.tab-chip.active var,html[data-theme="dark"] .tab-strip a.tab-link.active var{color:#FFFFFF!important}' +
     'html[data-theme="dark"] .tut-seq a:hover,html[data-theme="dark"] .crumb a:hover,html[data-theme="dark"] .prereq-chip:hover{border-color:#A9B8FF!important;color:#FFFFFF!important;background:#1E2633!important}' +

@@ -5,3 +5,10 @@
 - Transformer checks747 and checks748 collect only, disclaimer and coloring and marker defects generalized, means coloring owner runtime term list, ear phone marker movement KaTeX UNTESTED.
 - LLM1 tokenizers labels and wordpiece marker collect only, CODE-FIT-1 rendered proof and marker retargeting generalized, execution risk sheeting on fresh origin checkout should not block plain go ahead packages, ear phone marker movement UNTESTED.
 - Deep rnn collect only, plates stepper canvas equation terms fixed, narration splice part owed, ear phone marker movement KaTeX UNTESTED.
+
+## Bottom previous and next tutorials, Ramin 2026-12-25 10:25 EST, collect only
+- Example screenshot workspace/user/files/15752_0_r8v9.png shows cnn-receptive-fields References at the bottom with no way to continue, Ramin asked for previous and next tutorials at the bottom of each tutorial.
+- Implemented in shared tutorial-nav.js reusing catalog ORDER, TITLES, and sideLink, second named row after References, first previous disabled, last next disabled, 44px tap targets, dark and light readable at true 390, marker unaffected.
+- Please generalize into skills and tests so every tutorial is checked for exactly one top row and one bottom row, correct catalog neighbors and titles, disabled ends, named titles visible at 390 in both themes, no overflow, and placement after References before any footer.
+- Note the mobile top row hides .seq-t titles under 575px, so the bottom row needs an explicit override or the named titles disappear, please encode that in the test.
+- Preexisting audit failures found while checking first and last tutorials, unchanged with and without this patch, collect only. linear-algebra.html audit_rendered_390 reports viewport innerWidth 423 dark and 417 light instead of 390. audio-features.html reports R390-2 codeScrollMax 489px in both themes. Please generalize tests so first and last catalog pages pass true 390 and code fit.

@@ -2,8 +2,9 @@
     (function () {
         'use strict';
         function $(id) { return document.getElementById(id); }
+        function figC(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
         // --- Stage data, computed once in page JS. Convolutions and pools are
-        // real; the kernels and final weights are fixed illustrative values. ---
+        // real; the kernels and final weights are fixed values. ---
         var NS = 28;
         var digit = new Float64Array(NS * NS);
         function brush(x, y, r) {
@@ -103,7 +104,7 @@
         var s3 = maxpool(s2.maps, s2.w, s2.h, 6, 2);
         var s4 = convValid(s3.maps, s3.w, s3.h, 6, K2, 16, 5);
         var s5 = maxpool(s4.maps, s4.w, s4.h, 16, 2);
-        // Fixed illustrative 10×256 weights, built so 7 wins.
+        // Fixed 10×256 weights, built so 7 wins.
         var feat = [];
         for (var f = 0; f < 16; f++) for (var p = 0; p < 16; p++) feat.push(s5.maps[f][p]);
         var raw7 = 0, q;
@@ -143,7 +144,10 @@
             return { ctx: ctx, w: w };
         }
         function gray(v) {
-            var s = Math.round(245 - Math.min(1, Math.max(0, v)) * 228);
+            var u = Math.min(1, Math.max(0, v));
+            var s = document.documentElement.getAttribute('data-theme') === 'dark'
+                ? Math.round(28 + u * 210)
+                : Math.round(245 - u * 228);
             return 'rgb(' + s + ',' + s + ',' + Math.min(255, s + 6) + ')';
         }
         function drawGridMaps(g, maps, mapW, mapH, cols, ph) {
@@ -161,7 +165,7 @@
             for (var m = 0; m < maps.length; m++)
                 for (var i = 0; i < maps[m].length; i++)
                     if (maps[m][i] > mx) mx = maps[m][i];
-            ctx.fillStyle = '#f4f6f7';
+            ctx.fillStyle = figC('--fig-panel');
             ctx.fillRect(0, 0, w, ph);
             for (var m2 = 0; m2 < maps.length; m2++) {
                 var gx = x0 + (m2 % cols) * (mapW * cell + gap);
@@ -172,13 +176,13 @@
                         ctx.fillRect(gx + xx * cell, gy + yy * cell, cell, cell);
                     }
                 }
-                ctx.strokeStyle = '#bdc3c7'; ctx.lineWidth = 1;
+                ctx.strokeStyle = figC('--fig-border'); ctx.lineWidth = 1;
                 ctx.strokeRect(gx + 0.5, gy + 0.5, mapW * cell - 1, mapH * cell - 1);
             }
         }
         function drawBars(g, ph) {
             var ctx = g.ctx, w = g.w;
-            ctx.fillStyle = '#f4f6f7';
+            ctx.fillStyle = figC('--fig-panel');
             ctx.fillRect(0, 0, w, ph);
             var maxS = 1e-9, d;
             for (d = 0; d < 10; d++) if (scores[d] > maxS) maxS = scores[d];
@@ -187,13 +191,13 @@
             ctx.font = '12px sans-serif';
             for (d = 0; d < 10; d++) {
                 var y = top + d * rowH;
-                ctx.fillStyle = '#2c3e50';
+                ctx.fillStyle = figC('--fig-ink');
                 ctx.textAlign = 'right';
                 ctx.fillText(String(d), labW, y + rowH / 2 + 4);
                 var bw = Math.max(3, scores[d] / maxS * trackW);
-                ctx.fillStyle = d === 7 ? '#2471a3' : '#85c1e9';
+                ctx.fillStyle = d === 7 ? figC('--fig-blue') : '#85c1e9';
                 ctx.fillRect(barX, y + 3, bw, rowH - 6);
-                ctx.fillStyle = '#2c3e50';
+                ctx.fillStyle = figC('--fig-ink');
                 ctx.textAlign = 'left';
                 ctx.fillText((100 * scores[d] / maxS).toFixed(0), barX + bw + 6, y + rowH / 2 + 4);
             }
@@ -266,7 +270,7 @@ function syncEq(cardId, lines, terms){
             $('walkStageTitle').textContent = STAGES[st].title;
             $('walkStageLabel').textContent = STAGES[st].label;
             $('walkStageSize').innerHTML = STAGES[st].size.split(', ').map(function (part) {
-                var col = /^([A-Z]\d? × [A-Z]\d?|\d+×\d+)$/.test(part) ? '#0e7499' : /maps?$/.test(part) ? '#a04000' : '#2c3e50';
+                var col = /^([A-Z]\d? × [A-Z]\d?|\d+×\d+)$/.test(part) ? 'var(--fig-teal)' : /maps?$/.test(part) ? 'var(--fig-amber)' : 'var(--fig-ink)';
                 return '<span style="color:' + col + '">' + part + '</span>';
             }).join(', ');
             for (var i = 0; i < dots.length; i++) dots[i].classList.toggle('walk-dot-on', i === st);
@@ -275,7 +279,7 @@ function syncEq(cardId, lines, terms){
             syncEq('lenetWalkEq', EQMAP[st].lines, EQMAP[st].terms);
             if (!thumbs) buildThumbs();
             var ctx = g.ctx, w = g.w;
-            ctx.fillStyle = '#f4f6f7';
+            ctx.fillStyle = figC('--fig-panel');
             ctx.fillRect(0, 0, w, H);
             /* Persistent 6-stage strip: all stages visible every step. */
             var pad = 10, gap = 8;
@@ -283,19 +287,19 @@ function syncEq(cardId, lines, terms){
             var showNames = tw >= 80;
             for (var k = 0; k < 6; k++) {
                 var tx = pad + k * (tw + gap);
-                ctx.globalAlpha = (k === st) ? 1 : 0.32;
+                ctx.globalAlpha = (k === st) ? 1 : 0.45;
                 ctx.drawImage(thumbs[k], tx, ty, tw, th);
                 ctx.globalAlpha = 1;
                 if (k === st) {
-                    ctx.strokeStyle = '#2471a3'; ctx.lineWidth = 3;
+                    ctx.strokeStyle = figC('--fig-blue'); ctx.lineWidth = 3;
                     ctx.strokeRect(tx - 1.5, ty - 1.5, tw + 3, th + 3);
                 } else {
-                    ctx.strokeStyle = '#bdc3c7'; ctx.lineWidth = 1;
+                    ctx.strokeStyle = figC('--fig-border'); ctx.lineWidth = 1;
                     ctx.strokeRect(tx + 0.5, ty + 0.5, tw - 1, th - 1);
                 }
                 if (showNames) {
-                    ctx.fillStyle = (k === st) ? '#2c3e50' : '#5d6d7e';
-                    ctx.font = '600 11px sans-serif';
+                    ctx.fillStyle = (k === st) ? figC('--fig-ink') : figC('--fig-muted');
+                    ctx.font = '11px sans-serif';
                     ctx.textAlign = 'center';
                     ctx.fillText(SHORT[k], tx + tw / 2, ty + th + 15);
                 }
@@ -315,7 +319,7 @@ function syncEq(cardId, lines, terms){
                 drawBars(gg, ah);
             }
             ctx.restore();
-            ctx.strokeStyle = '#2471a3'; ctx.lineWidth = 2.5;
+            ctx.strokeStyle = figC('--fig-blue'); ctx.lineWidth = 2.5;
             ctx.strokeRect(1.5, ay + 1.5, w - 3, ah - 3);
         }
         function stopPlay() {
@@ -355,7 +359,7 @@ function syncEq(cardId, lines, terms){
                 dots.push(btn);
             })(dotEls[b]);
         }
-        if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('resize', render);
+        if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('resize', render); window.addEventListener('site-theme-change', function () { thumbs = null; render(); });
         document.addEventListener('sitemath:ready', render);
         render();
     })();

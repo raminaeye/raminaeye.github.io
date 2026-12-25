@@ -18,6 +18,7 @@
         var state = { k: 'vedge', step: 0, playing: false, timer: null, maxAbs: 1 };
 
         function $(id) { return document.getElementById(id); }
+        function figC(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
         function outSize() { return IMG - KSIZE + 1; }
         function fmt(v) {
             if (Math.abs(v) < 0.0049) v = 0;
@@ -39,7 +40,7 @@
         }
         function actColor(v) {
             var a = Math.min(1, Math.abs(v) / state.maxAbs);
-            if (a < 0.02) return '#eef1f3';
+            if (a < 0.02) return figC('--fig-grid');
             var alpha = (0.15 + 0.85 * a).toFixed(2);
             return v >= 0
                 ? 'rgba(41,128,185,' + alpha + ')'
@@ -131,7 +132,7 @@
             // Label size in canvas units, raised when the canvas is drawn
             // narrow (phone side-by-side panels) so it renders at 11 px or more.
             var lfs = Math.max(12, Math.ceil(11.5 * S / (inCv.clientWidth || S)));
-            ctx.font = 'bold ' + lfs + 'px sans-serif';
+            ctx.font = lfs + 'px sans-serif';
             var ly = (y - 8 > lfs) ? y - 8 : y + lfs + 6;
             ctx.fillText('3×3', x + 6, ly);
         }
@@ -148,14 +149,14 @@
         function drawOutput() {
             var n = outSize(), S = n * OUT_CELL;
             var g = sizeKsCanvas(outCv, S), ctx = g.ctx;
-            ctx.fillStyle = '#f4f6f7';
+            ctx.fillStyle = figC('--fig-panel');
             ctx.fillRect(0, 0, S, S);
             for (var i = 0; i < n; i++)
                 for (var j = 0; j < n; j++) {
                     var v = outVals[i * n + j];
                     var x = j * OUT_CELL, y = i * OUT_CELL;
                     if (v === null || v === undefined) {
-                        ctx.fillStyle = '#e8ecee';
+                        ctx.fillStyle = figC('--fig-grid');
                         ctx.fillRect(x + 1, y + 1, OUT_CELL - 2, OUT_CELL - 2);
                         continue;
                     }
@@ -168,7 +169,7 @@
                     if (a >= 0.5) {
                         ctx.save();
                         ctx.globalAlpha = 0.45 + 0.55 * a;
-                        ctx.strokeStyle = v >= 0 ? '#2980b9' : '#c0392b';
+                        ctx.strokeStyle = v >= 0 ? figC('--fig-blue') : figC('--fig-rose');
                         ctx.lineWidth = 2.5;
                         ctx.strokeRect(x + 3, y + 3, OUT_CELL - 6, OUT_CELL - 6);
                         ctx.restore();
@@ -197,7 +198,7 @@
         }
         function bestText() {
             var b = bestPos();
-            return 'Best match (orange box) at row ' + b.i + ', column ' + b.j + ': match score <strong style="color:#0030a0">' + fmt(b.s) + '</strong>.';
+            return 'Best match (orange box) at row ' + b.i + ', column ' + b.j + ': match score <span style="color:var(--fig-blue)">' + fmt(b.s) + '</span>.';
         }
         function doStep() {
             var n = outSize();
@@ -277,6 +278,7 @@
                 reset();
             });
         }
+        window.addEventListener('site-theme-change', function () { drawOutput(); readout.innerHTML = bestText(); });
         buildPhotoBase();
         reset();
     })();

@@ -421,7 +421,7 @@
      busts the cache; the registry is baked into the script. */
   try {
     var wts = document.createElement('script');
-    wts.src = href('walkthrough-player.js?v=20261228s');
+    wts.src = href('walkthrough-player.js?v=20261228t');
     wts.async = true;
     (document.head || document.documentElement).appendChild(wts);
   } catch (e) { /* nav keeps working */ }
@@ -478,6 +478,8 @@
         'body .tab-strip .secnum{opacity:1}' +
         'var,.mvar{font-family:Georgia,"Times New Roman",serif;font-style:italic;font-weight:400;font-size:1em;color:#1d4e89;background:#edf3fa;padding:0 .18em;border-radius:3px}' +
         'var.term{font-family:inherit;font-style:normal;font-weight:400;color:#1d4e89;background:#edf3fa;padding:0 .18em;border-radius:3px;white-space:normal}' +
+        '.term-auto{font-weight:400;background:transparent}' +
+        '.term-model{color:#1D4E89}.term-training{color:#92400E}.term-data{color:#0F766E}.term-math{color:#6D28D9}.term-measure{color:#BE123C}' +
         'pre var,code var,.eq-line var{font:inherit;color:inherit;background:none;padding:0}' +
         'figure svg text,figure svg tspan{font-weight:400 !important}' +
         '.stat-svg .nhead,.stat-svg .ntitle,.stat-svg .nsub,.stat-svg .elabel,.stat-svg .bignum,.stat-svg .callnum,.loop-svg .ntitle,.loop-svg .nsub,.loop-svg .elabel{font-weight:400 !important;font-size:13px !important}' +
@@ -849,6 +851,7 @@
     'html[data-theme="dark"] a{color:#A9B8FF}' +
     'html[data-theme="dark"] a:hover{color:#D0DAFF}' +
     'html[data-theme="dark"] var,html[data-theme="dark"] .mvar,html[data-theme="dark"] var.num,html[data-theme="dark"] var.term{color:#8FB8FF!important;background:transparent!important}' +
+    'html[data-theme="dark"] .term-model{color:#8FB8FF!important}html[data-theme="dark"] .term-training{color:#FBBF24!important}html[data-theme="dark"] .term-data{color:#5EEAD4!important}html[data-theme="dark"] .term-math{color:#C4B5FD!important}html[data-theme="dark"] .term-measure{color:#FDA4AF!important}' +
     'html[data-theme="dark"] var .katex,html[data-theme="dark"] .mvar .katex{color:#8FB8FF!important}' +
     'html[data-theme="dark"] :not(pre)>code{background:transparent!important;border:0!important;padding:0 2px!important;color:#7FE3D0!important}' +
     'html[data-theme="dark"] .topnav{background:rgba(14,18,27,.86)!important;border:1px solid rgba(58,73,96,.85)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 16px 40px -18px rgba(0,0,0,.72)!important}' +
@@ -1284,6 +1287,71 @@
         if (document.body) document.body.insertBefore(skip, document.body.firstChild);
       }
     }
+  }
+
+  /* Category-colored important technical words, whole class.
+     Pages with hand-tagged var.term keep them. Every page also gets the
+     first prose use of each known technical term colored by category:
+     model blue, training amber, data teal, math violet, measure rose.
+     Not bold, no box, readable in dark and light. Code, headings, links,
+     figures, tables, references and buttons are never touched. */
+  function colorImportantTerms() {
+    try {
+      var CATS = {
+        model: ['residual connection','shortcut connection','skip connection','residual block','bottleneck block','identity mapping','feature map','convolutional network','neural network','transformer block','attention head','self-attention','cross-attention','multi-head attention','positional encoding','token embedding','embedding','encoder','decoder','backbone','classifier','convolution','kernel','stride','padding','pooling','activation','rectified linear unit','relu','sigmoid','softmax','layer normalization','batch normalization','group normalization','normalization','residual','shortcut','bottleneck','architecture','parameter','weight matrix','hidden layer','output layer','input layer','vocabulary','tokenizer','token','policy network','value network','q-table','q-function','value function','policy','critic','actor','replay buffer','target network','world model','latent space','latent','generative model','discriminator','generator','diffusion model','mixture of experts','expert','router','adapter','lora','quantization','pruning','distillation','cluster','centroid','decision tree','random forest','support vector','kernel trick','principal component','eigenvector','eigenvalue'],
+        training: ['gradient descent','stochastic gradient descent','backpropagation','learning rate','weight decay','dropout','regularization','overfitting','underfitting','generalization','optimization','optimizer','momentum','gradient','loss function','cross-entropy','cross entropy','mean squared error','training set','validation set','test set','mini-batch','batch size','epoch','fine-tuning','fine tuning','pretraining','pre-training','reward','discount factor','discount','exploration','exploitation','epsilon-greedy','temporal difference','td error','advantage','return','episode','trajectory','rollout','update rule','target','convergence','divergence','vanishing gradient','exploding gradient','data augmentation','augmentation','label smoothing','early stopping','checkpoint'],
+        data: ['training data','input','output','label','dataset','data distribution','distribution','sample','observation','state','action','environment','agent','image','pixel','sequence','context window','context','prompt','corpus','text','signal','frequency','spectrum','filter','noise','feature','representation','manifold','dimension','class','category'],
+        math: ['probability distribution','probability','likelihood','log-likelihood','entropy','kl divergence','divergence','variance','covariance','standard deviation','mean','median','matrix','vector','tensor','determinant','rank','norm','dot product','cosine similarity','projection','linear algebra','bayes rule','posterior','prior','expectation','derivative','integral','logarithm','exponential','dimension','eigen decomposition','singular value','orthogonal','gradient','hessian','jacobian'],
+        measure: ['accuracy','precision','recall','f1 score','perplexity','bleu','error rate','test error','training error','generalization error','bias','variance','mean squared error','loss','score','metric','benchmark','evaluation','calibration','confidence','uncertainty']
+      };
+      var termCat = {}, terms = [];
+      Object.keys(CATS).forEach(function (cat) {
+        CATS[cat].forEach(function (t) { if (!termCat[t]) { termCat[t] = cat; terms.push(t); } });
+      });
+      terms.sort(function (a, b) { return b.length - a.length; });
+      var esc = function (s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); };
+      var re = new RegExp('\\b(' + terms.map(esc).join('|') + ')\\b', 'gi');
+      var seen = {}, count = 0, MAX = 80;
+      var root = document.querySelector('main, article, .container') || document.body;
+      if (!root) return;
+      var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+        acceptNode: function (n) {
+          var p = n.parentElement;
+          if (!p || !n.nodeValue || n.nodeValue.trim().length < 3) return NodeFilter.FILTER_REJECT;
+          if (p.closest('pre,code,a,button,h1,h2,h3,h4,figure,figcaption,table,svg,var,script,style,.reflist,.tab-strip,.prereq,.topnav,.code-drop-head,.eq-drop-head,.fig-drop-head,.ref-drop-head')) return NodeFilter.FILTER_REJECT;
+          if (!p.closest('p,li,dd,dt,blockquote')) return NodeFilter.FILTER_REJECT;
+          return NodeFilter.FILTER_ACCEPT;
+        }
+      });
+      var nodes = [];
+      while (walker.nextNode()) nodes.push(walker.currentNode);
+      nodes.forEach(function (node) {
+        if (count >= MAX) return;
+        var text = node.nodeValue, frag = null, last = 0, m;
+        re.lastIndex = 0;
+        while ((m = re.exec(text)) !== null && count < MAX) {
+          var key = m[1].toLowerCase();
+          if (seen[key]) continue;
+          seen[key] = 1; count++;
+          if (!frag) frag = document.createDocumentFragment();
+          frag.appendChild(document.createTextNode(text.slice(last, m.index)));
+          var span = document.createElement('span');
+          span.className = 'term-auto term-' + termCat[key];
+          span.textContent = m[1];
+          frag.appendChild(span);
+          last = m.index + m[1].length;
+        }
+        if (frag) {
+          frag.appendChild(document.createTextNode(text.slice(last)));
+          node.parentNode.replaceChild(frag, node);
+        }
+      });
+    } catch (e) {}
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', colorImportantTerms);
+  } else {
+    colorImportantTerms();
   }
 
   if (document.readyState === 'loading') {

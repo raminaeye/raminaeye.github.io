@@ -2,14 +2,18 @@
 <table aria-label="How often each step runs" class="aud-table runs-table" style="width:100%;table-layout:fixed;overflow-wrap:break-word"><thead><tr><th>Step</th><th>How often, on what data</th><th>State it keeps</th><th>Cost</th></tr></thead><tbody><tr><td data-label="Step">Noise estimate</td><td data-label="How often, on what data">as in spectral subtraction, on noise-only frames</td><td data-label="State it keeps">the noise PSD per bin</td><td data-label="Cost">one mean per bin</td></tr><tr><td data-label="Step">SNR guess, decision-directed</td><td data-label="How often, on what data">once per frame and bin, on this frame and the last clean estimate</td><td data-label="State it keeps">the previous frame’s clean estimate</td><td data-label="Cost">a few multiplies per bin</td></tr><tr><td data-label="Step">Wiener gain</td><td data-label="How often, on what data">once per frame and bin, on the SNR guess</td><td data-label="State it keeps">none beyond the SNR guess</td><td data-label="Cost">one divide per bin, plus the STFT</td></tr><tr><td data-label="Step">Wiener deconvolution</td><td data-label="How often, on what data">once per recording, offline, on the whole recording</td><td data-label="State it keeps">none</td><td data-label="Cost">two FFTs of the recording length, one multiply per bin, one inverse FFT</td></tr></tbody></table>
 <p class="caption">Rates, state and cost come from the sources in References.</p>
 <p>The Wiener gain with the one-frame SNR guess, on the toy recording from Spectral Subtraction for Denoising.</p>
-<pre class="cs" data-cs="4,5,6,7,8-9"><code class="language-python">import numpy as np
+<pre class="cs" data-cs="4-5,6,7-8,9,10-13"><code class="language-python">import numpy as np
 import librosa
 
-def wiener_gain(y, Y, p_d, hop, xi_min):
+def wiener_gain(y, Y, p_d,
+        hop, xi_min):
     gamma = np.abs(Y) ** 2 / p_d
-    xi = np.maximum(gamma - 1, xi_min)   # floored
+    xi = np.maximum(gamma - 1,
+        xi_min)   # floored
     G = xi / (1 + xi)
-    s_hat = librosa.istft(G * Y, hop_length=hop, length=len(y))
+    s_hat = librosa.istft(
+        G * Y, hop_length=hop,
+        length=len(y))
     return s_hat</code></pre>
 <ol class="cs-notes">
 <li><span class="cs-n">1</span>The toy recording and noise estimate arrive as arguments, from the subtraction page.</li>
@@ -19,18 +23,26 @@ def wiener_gain(y, Y, p_d, hop, xi_min):
 <li><span class="cs-n">5</span>Applies the gain and rebuilds the audio (marker 6 in <a href="#fig-w-map">Figure 1</a>).</li>
 </ol>
 <p>The decision-directed guess as a function that runs one frame at a time, with a smoothing weight.</p>
-<pre class="cs" data-cs="3,4-5,6,7,8,9,10,11-12"><code class="language-python">import numpy as np
+<pre class="cs" data-cs="3-4,5-7,8,9-10,11-13,14-15,16,17-20"><code class="language-python">import numpy as np
 
-def dd_wiener(Y, P_D, A, XI_MIN):
+def dd_wiener(Y, P_D, A,
+        XI_MIN):
     S_hat = np.zeros_like(Y)
-    prev = np.zeros(Y.shape[0])                      # last frame's cleaned power
+    # last frame's cleaned power
+    prev = np.zeros(Y.shape[0])
     for m in range(Y.shape[1]):
-        gamma = np.abs(Y[:, m]) ** 2 / P_D
-        xi = A * prev / P_D + (1 - A) * np.maximum(gamma - 1, 0)
-        xi = np.maximum(xi, XI_MIN)
+        gamma = np.abs(
+            Y[:, m]) ** 2 / P_D
+        xi = A * prev / P_D + (
+            1 - A) * np.maximum(
+                gamma - 1, 0)
+        xi = np.maximum(
+            xi, XI_MIN)
         G = xi / (1 + xi)
-        S_hat[:, m] = G * Y[:, m]
-        prev = np.abs(S_hat[:, m]) ** 2
+        S_hat[:, m] = (
+            G * Y[:, m])
+        prev = np.abs(
+            S_hat[:, m]) ** 2
     return S_hat</code></pre>
 <ol class="cs-notes">
 <li><span class="cs-n">1</span>The smoothing weight <var>\(a\)</var> and the floor on <var>\(\hat{\xi}\)</var>.</li>
@@ -43,9 +55,13 @@ def dd_wiener(Y, P_D, A, XI_MIN):
 <li><span class="cs-n">8</span>Applies the gain and keeps this frame’s cleaned power for the next frame.</li>
 </ol>
 <p>The <code>dd_wiener</code> function, run on the toy recording of the first code block.</p>
-<pre class="cs" data-cs="2,3"><code class="language-python"># Y, P_D, HOP and y come from the first code block
-S_hat = dd_wiener(Y, P_D[:, 0])                      # one noise value per bin
-s_hat = librosa.istft(S_hat, hop_length=HOP, length=len(y))</code></pre>
+<pre class="cs" data-cs="4,5-7"><code class="language-python"># Y, P_D, HOP and y come
+# from the first code block
+# one noise value per bin
+S_hat = dd_wiener(Y, P_D[:, 0])
+s_hat = librosa.istft(
+    S_hat, hop_length=HOP,
+    length=len(y))</code></pre>
 <ol class="cs-notes">
 <li><span class="cs-n">1</span>The decision-directed guess from <code>dd_wiener</code>, with <var>\(P_{D}\)</var> as one value per bin.</li>
 <li><span class="cs-n">2</span>Rebuilds the audio by inverse STFT.</li>

@@ -7,3 +7,4 @@
 - Q-Learning code notes package collect only lesson, notes lists wrapped in code-drop with items unchanged, code reflowed to fit phone width with bands renumbered, rendered 390 dark and light, ear phone marker movement UNTESTED.
 - SARSA code notes package collect only lesson, notes lists wrapped in code-drop with items unchanged, code reflowed to fit phone width with bands renumbered, rendered 390 dark and light, ear phone marker movement UNTESTED.
 - DQN code notes package collect only lesson, notes lists wrapped in code-drop with items unchanged, code reflowed to fit phone width with bands renumbered, rendered 390 dark and light, ear phone marker movement UNTESTED.
+- Double DQN code notes package collect only lesson, notes lists wrapped in code-drop with items unchanged, code reflowed to fit phone width with bands renumbered, rendered 390 dark and light, ear phone marker movement UNTESTED.

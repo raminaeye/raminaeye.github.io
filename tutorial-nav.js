@@ -423,7 +423,7 @@
      busts the cache; the registry is baked into the script. */
   try {
     var wts = document.createElement('script');
-    wts.src = href('walkthrough-player.js?v=20261231an');
+    wts.src = href('walkthrough-player.js?v=20261231ao');
     wts.async = true;
     (document.head || document.documentElement).appendChild(wts);
   } catch (e) { /* nav keeps working */ }
@@ -797,6 +797,10 @@
   function buildRow(list, page) {
     var nav = el('nav', 'tut-seq');
     nav.setAttribute('aria-label', 'Previous and next tutorial');
+    var allA = el('a', 'seq-all');
+    allA.setAttribute('href', href('tutorial.html'));
+    allA.textContent = '\u2190 All tutorials';
+    nav.appendChild(allA);
     var i = -1;
     for (var k = 0; k < list.length; k++) { if (list[k][0] === page) { i = k; break; } }
     if (i >= 0) {
@@ -1063,6 +1067,7 @@
     'button.wt-stepdot,button.step-dot,button.dt-dot,button.nas-dot,button.ps-dot,button.walk-dot,button.cg-stepdot,button.step-btn,button.seg-btn,.seg button.step-dot,.wt-stepdot,.step-dot,.dt-dot,.nas-dot,.ps-dot,.walk-dot,.cg-stepdot,.step-btn,.seg-btn,#mrK1,#mrK2,.demo button[data-s],.demo button.duel-kbtn[data-a="1"],.walk-dots button,.dt-dots button,.nas-dots button,.demo button[data-step],.demo [class*="-dots"] button{box-sizing:border-box!important;flex:0 0 26px!important;width:26px!important;height:26px!important;min-width:26px!important;min-height:26px!important;padding:0!important;border-radius:50%!important;font-size:11px!important;font-weight:400!important;line-height:1!important;display:inline-flex!important;align-items:center!important;justify-content:center!important}' +
     /* FIG-CAP-1: Captions and readouts under diagrams stay delicate and smaller than the plot */
     'figcaption,.caption,.demo-read,.step-outcome,.walk-outcome,.rl-out,.eq-note{font-size:12.5px!important;font-weight:400!important;line-height:1.45!important;margin:6px 0 8px!important}' +
+    'figcaption .fignum,.caption .fignum,.wk-step-title{font-weight:400!important}' +
     /* TOOL-SPACE-1: Clear spacing between label and value inside tool/diagram boxes */
     '.demo strong+span,.figure strong+span,.diagram strong+span,.demo b+span,.figure b+span{margin-left:6px!important}' +
     'html[data-theme="dark"] table,html[data-theme="dark"] .datatable{border-color:#334054!important}' +
@@ -1100,6 +1105,7 @@
     'html[data-theme="dark"] table:has(td code){background:none!important}' +
     '@media (max-width:480px){h1{font-size:clamp(1.35rem,6.5vw,1.75rem)!important;overflow-wrap:break-word!important}}' +
     '@media (max-width:400px){.figure svg:not([width="0"]):not([aria-hidden="true"]),figure svg:not([width="0"]):not([aria-hidden="true"]){width:100%!important;max-width:100%!important;margin-left:auto!important;margin-right:auto!important}}' +
+    '.mt-legend svg,[class*="legend"] svg{width:52px!important;max-width:52px!important;height:auto!important;margin:0!important}' +
     'html[data-theme="dark"] .fsvg .bdg circle{stroke:var(--fig-bg,#0F141D)!important}' +
     'html[data-theme="dark"] .fsvg .bdg text{fill:var(--fig-bg,#0F141D)!important}' +
     'html[data-theme="dark"] svg[data-theme-svg="adaptive"] .t1f-hi{fill:var(--fig-blue-fill);stroke:var(--fig-blue)}' +
@@ -1175,7 +1181,7 @@
        legend and caption text sat on the figure boundary and clipped at
        the right edge. Every figure, tool, and diagram text block keeps
        16px clear of both boundaries and wraps inside its panel. */
-    'figure,.figure,.diagram,.demo{box-sizing:border-box!important;max-width:100%!important}' +
+    'figure,.figure,.diagram,.demo{box-sizing:border-box!important;max-width:100%!important;margin-left:0!important;margin-right:0!important}' +
     'figure figcaption,figure .caption,.figure figcaption,.figure .caption,figure [class*="legend"],.figure [class*="legend"],.demo [class*="legend"],.diagram [class*="legend"],.demo .demo-stats,.demo .readout,.demo .hint,.demo .playhint,.eq-legend,table caption{box-sizing:border-box!important;max-width:100%!important;padding-left:16px!important;padding-right:16px!important;overflow-wrap:break-word!important}' +
     'html:not([data-theme="dark"]) .katex [style*="#1e8449" i],html:not([data-theme="dark"]) .katex [style*="rgb(30, 132, 73)"]{color:#0F766E!important}' +
     'html:not([data-theme="dark"]) pre,html:not([data-theme="dark"]) pre code{background:#F6F8FA!important;color:#24292F!important;border-color:#D0D7DE!important}' +
@@ -1676,23 +1682,37 @@
     var pal = isDark
       ? ['#8FB8FF', '#FBBF24', '#5EEAD4', '#C4B5FD', '#FDA4AF']
       : ['#1D4E89', '#B45309', '#0F766E', '#6D28D9', '#BE123C'];
+    function isMonoGrey(elNode) {
+      var rgb = parseRgb(getComputedStyle(elNode).color);
+      if (!rgb) return true;
+      return (Math.max(rgb[0], rgb[1], rgb[2]) - Math.min(rgb[0], rgb[1], rgb[2])) < 25;
+    }
     function paintLines(lines) {
       var symMap = {}, symIdx = 0;
       for (var li = 0; li < lines.length; li++) {
         var k = lines[li].querySelector('.katex');
         if (!k) continue;
-        var syms = k.querySelectorAll('.mord.mathnormal, .mord.mathit, .mord.mathcal');
+        var colNodes = k.querySelectorAll('[style*="color"], .eqt');
+        var hasChromatic = false;
+        for (var ci0 = 0; ci0 < colNodes.length; ci0++) {
+          if (!isMonoGrey(colNodes[ci0])) { hasChromatic = true; break; }
+        }
+        var syms = k.querySelectorAll('.mord.mathnormal, .mord.mathit, .mord.mathcal, .mord.text');
         for (var si = 0; si < syms.length; si++) {
           var s = syms[si];
-          if (s.children.length) continue;
-          var anc = s.closest('[style*="color"]');
-          if (anc && anc !== s && !anc.hasAttribute('data-wt-eq-col')) continue;
-          if (s.style.color && !s.hasAttribute('data-wt-eq-col')) continue;
+          var isTextWord = s.classList.contains('text');
+          if (!isTextWord && s.children.length) continue;
+          if (hasChromatic) {
+            var anc = s.closest('[style*="color"]');
+            if (anc && anc !== s && !anc.hasAttribute('data-wt-eq-col')) continue;
+            if (s.style.color && !s.hasAttribute('data-wt-eq-col')) continue;
+          }
           var key = (s.textContent || '').trim();
-          if (!key || key.length > 3 || /^\d+$/.test(key)) continue;
+          var maxLen = isTextWord ? 18 : 5;
+          if (!key || key.length > maxLen || /^\d+$/.test(key)) continue;
           if (!symMap[key]) { symMap[key] = pal[symIdx % pal.length]; symIdx++; }
           s.setAttribute('data-wt-eq-col', '1');
-          s.style.color = symMap[key];
+          s.style.setProperty('color', symMap[key], 'important');
         }
       }
     }

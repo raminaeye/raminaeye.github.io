@@ -525,6 +525,40 @@ def audit_page(repo: str, html_name: str, strict_density: bool = False):
                 else:
                     warnings.append(msg)
 
+    # EQ-ARITH-1: Ban trivial pure-arithmetic .eq-line cards (e.g. 20 = 10 \times 2) with 0 variables/words
+    for eq_el in soup.select(".eq-line"):
+        raw_eq = eq_el.get_text(" ", strip=True)
+        if "=" not in raw_eq:
+            continue
+        stripped = re.sub(r"\\(?:htmlClass|htmlData|htmlStyle)\{[^}]*\}", "", raw_eq)
+        stripped = re.sub(
+            r"\\(?:displaystyle|times|cdot|div|pm|mp|approx|equiv|le|ge|leq|geq|neq|left|right|quad|qquad|text|mathrm|mathbf|mathit|boldsymbol|operatorname|frac|sqrt|log|ln|exp|sin|cos|tan|max|min|sum|prod|bigl|bigr|Bigl|Bigr)\b",
+            "",
+            stripped,
+        )
+        if not re.search(r"[A-Za-z]", stripped):
+            errors.append(
+                f"EQ-ARITH-1 {html_name}: trivial pure-arithmetic .eq-line '{raw_eq[:60]}' has no variables; fold into prose."
+            )
+
+    # TBL-DEF-1: Ban Settings / Defaults / Knob reference tables
+    for tbl in soup.find_all("table"):
+        ths = [th.get_text(" ", strip=True) for th in tbl.find_all("th")[:6]]
+        joined = " | ".join(ths).lower()
+        if any(k in joined for k in ("knob, where it enters", "raise it", "lower it")) or (
+            ("setting" in joined or "knob" in joined)
+            and ("default" in joined or "what you get" in joined or "where it enters" in joined)
+        ):
+            errors.append(
+                f"TBL-DEF-1 {html_name}: Settings/Defaults/Knob table ({ths}) is banned; explain key parameters in prose."
+            )
+
+    # DIAG-15: Ban mismatched <path ...></line> closing tags in SVGs (breaks HTML SVG parser & truncates diagrams)
+    if re.search(r"<path\b[^>]*>\s*</line>", raw, re.I):
+        errors.append(
+            f"DIAG-15 {html_name}: mismatched <path ...></line> tag in SVG (truncates diagram in browser); close with </path>."
+        )
+
     # TAIL-1: Warn if built HTML is missing closing </body> or </html>
     if not re.search(r"</body\s*>", raw, re.I) or not re.search(r"</html\s*>", raw, re.I):
         warnings.append(f"TAIL-1 {html_name}: missing closing </body> or </html> tag.")

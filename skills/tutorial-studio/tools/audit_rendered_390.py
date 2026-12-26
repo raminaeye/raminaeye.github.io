@@ -70,6 +70,8 @@ JS_PROBE = r"""
       if (c) codeFontPx = Math.max(codeFontPx, parseFloat(getComputedStyle(c).fontSize) || 0);
     }
     var seqNavs = document.querySelectorAll('nav.tut-seq');
+    var topSeqHasAll = seqNavs.length >= 1 && !!seqNavs[0].querySelector('a[href*="tutorial.html"], a.seq-all');
+    var bottomSeqHasAll = seqNavs.length >= 2 && !!seqNavs[seqNavs.length - 1].querySelector('a[href*="tutorial.html"], a.seq-all');
     var bottomSeqVisibleTitles = 0;
     if (seqNavs.length >= 2) {
       var bts = seqNavs[seqNavs.length - 1].querySelectorAll('.seq-t');
@@ -120,16 +122,20 @@ JS_PROBE = r"""
     for (var sn = 0; sn < stripNodes.length; sn++) stripNodes[sn].remove();
     var bodyTxt = (bodyClone.textContent || '');
     var discMatch = bodyTxt.match(/\b(?:made[- ]up for|no cited source|invented values,\s*not measured|not measured results|not read from a real model|illustrative|toy run)\b/i);
-    // R390-10: print() / assert in <pre> or code-like divs and .output boxes
+    // R390-10: print() / assert / logging / plt.* in <pre> or code-like divs and .output boxes
     var printAssertHits = 0;
+    var logPlotHits = 0;
+    var logPlotRe = /\b(?:add_scalar|SummaryWriter|tensorboard)\b|\b(?:writer|logging|logger|wandb|mlflow)\.\w+\s*\(|\b(?:plt\.\w+|matplotlib|pyplot)\b/;
     for (var pi = 0; pi < pres.length; pi++) {
       var pt = pres[pi].textContent || '';
       if (/^\s*(?:print\s*\(|assert\b)/m.test(pt)) printAssertHits++;
+      if (logPlotRe.test(pt)) logPlotHits++;
     }
     var codeDivs = document.querySelectorAll('.tl-code, .tl-line.tl-code, [class*="code-line"]');
     for (var cdi = 0; cdi < codeDivs.length; cdi++) {
       var cdt = codeDivs[cdi].textContent || '';
       if (/^\s*(?:print\s*\(|assert\b)/m.test(cdt)) printAssertHits++;
+      if (logPlotRe.test(cdt)) logPlotHits++;
     }
     var outputBoxCount = document.querySelectorAll('.output, .code-out, .py-out, .print-out').length;
     // R390-11: pre.cs gutter gap (>= 8px) & right padding
@@ -298,7 +304,7 @@ JS_PROBE = r"""
         if (bsr.width > 0 && bsr.left < bfr.left - 4) svgBleedLeft++;
       }
     }
-    // R390-16: rendered uncolored .eq-line equations + dark-mode tool/figure non-SVG text contrast >= 4.5:1
+    // R390-16: rendered uncolored or monochrome-grey .eq-line equations + dark-mode tool/figure non-SVG text contrast >= 4.5:1
     var uncoloredEqLines = 0;
     var allEqLines = document.querySelectorAll('.eq-line');
     for (var eqi = 0; eqi < allEqLines.length; eqi++) {
@@ -306,7 +312,20 @@ JS_PROBE = r"""
       var eqcs = getComputedStyle(eql);
       if (eqcs.display === 'none' || eqcs.visibility === 'hidden') continue;
       if (!eql.querySelector('.katex')) continue;
-      if (!eql.querySelector('[style*="color"], .eqt, [data-wt-eqcol]')) uncoloredEqLines++;
+      var colNodes = eql.querySelectorAll('[style*="color"], .eqt, [data-wt-eqcol]');
+      if (!colNodes.length) {
+        uncoloredEqLines++;
+      } else {
+        var hasChromatic = false;
+        for (var cni = 0; cni < colNodes.length; cni++) {
+          var cm = (getComputedStyle(colNodes[cni]).color || '').match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+          if (cm && (Math.max(+cm[1], +cm[2], +cm[3]) - Math.min(+cm[1], +cm[2], +cm[3])) >= 25) {
+            hasChromatic = true;
+            break;
+          }
+        }
+        if (!hasChromatic) uncoloredEqLines++;
+      }
     }
     var lowContrastToolText = [];
     if (curTheme === 'dark') {
@@ -369,12 +388,15 @@ JS_PROBE = r"""
       boldProseStrong: boldProseStrong,
       openRefsAtRest: openRefs,
       seqNavCount: seqNavs.length,
+      topSeqHasAll: topSeqHasAll,
+      bottomSeqHasAll: bottomSeqHasAll,
       bottomSeqVisibleTitles: bottomSeqVisibleTitles,
       badEqHeads: badEqHeads.slice(0, 5),
       truncEqHeads: truncEqHeads.slice(0, 5),
       hiddenEqLines: hiddenEqLines,
       disclaimerHit: discMatch ? discMatch[0] : '',
       printAssertHits: printAssertHits,
+      logPlotHits: logPlotHits,
       outputBoxCount: outputBoxCount,
       badGutterCount: badGutterCount,
       whiteBoxes: whiteBoxes.slice(0, 5),
@@ -447,14 +469,18 @@ def evaluate_probe_payload(payload: dict | None, rc: int = 0, dom_len: int = 0) 
         errs.append(f"R390-7 ({theme}): expected 2 nav.tut-seq rows (top + bottom), found {payload.get('seqNavCount')}")
     elif "bottomSeqVisibleTitles" in payload and payload.get("seqNavCount", 0) >= 2 and payload.get("bottomSeqVisibleTitles", 0) <= 0:
         errs.append(f"R390-7 ({theme}): bottom nav.tut-seq .seq-t titles hidden at 390px")
+    if "topSeqHasAll" in payload and not payload.get("topSeqHasAll"):
+        errs.append(f"R390-7 ({theme}): top nav.tut-seq missing All tutorials link")
+    if payload.get("bottomSeqHasAll"):
+        errs.append(f"R390-7 ({theme}): bottom nav.tut-seq must not contain All tutorials link")
     if payload.get("badEqHeads"):
         errs.append(f"R390-8 ({theme}): empty or meaningless Line/Step/Part .eq-drop-head label(s): {payload['badEqHeads']}")
     if payload.get("hiddenEqLines", 0) > 0:
         errs.append(f"R390-9 ({theme}): {payload['hiddenEqLines']} hidden .eq-line element(s) inside .eq-drop")
     if payload.get("truncEqHeads"):
         errs.append(f"R390-9 ({theme}): truncated .eq-drop-head ending on stopword: {payload['truncEqHeads']}")
-    if payload.get("printAssertHits", 0) > 0 or payload.get("outputBoxCount", 0) > 0:
-        errs.append(f"R390-10 ({theme}): {payload.get('printAssertHits', 0)} <pre> block(s) with print()/assert and {payload.get('outputBoxCount', 0)} .output box(es)")
+    if payload.get("printAssertHits", 0) > 0 or payload.get("logPlotHits", 0) > 0 or payload.get("outputBoxCount", 0) > 0:
+        errs.append(f"R390-10 ({theme}): {payload.get('printAssertHits', 0)} print()/assert, {payload.get('logPlotHits', 0)} logging/plt.* boilerplate, and {payload.get('outputBoxCount', 0)} .output box(es)")
     if payload.get("badGutterCount", 0) > 0:
         errs.append(f"R390-11 ({theme}): {payload['badGutterCount']} pre.cs block(s) with tight step-number gutter (<8px) or <10px right padding")
     if theme == "dark" and payload.get("whiteBoxes"):

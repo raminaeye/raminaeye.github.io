@@ -1048,6 +1048,51 @@ class TestSiteWideModernThemeAndPrivacyGates(unittest.TestCase):
         self.assertEqual(q_repo, [], f"Repo scripts still have spoken disclaimers: {q_repo[:3]}")
         self.assertEqual(rem_repo, [])
 
+    def test_hardened_r390_7_10_16_eq_arith_and_tbl_def_gates(self):
+        import importlib.util
+        spec_r = importlib.util.spec_from_file_location(
+            "audit_rendered_390_v2",
+            os.path.join(REPO_ROOT, "skills", "tutorial-studio", "tools", "audit_rendered_390.py"),
+        )
+        mod_r = importlib.util.module_from_spec(spec_r)
+        spec_r.loader.exec_module(mod_r)
+        errs, _ = mod_r.evaluate_probe_payload(
+            {
+                "theme": "dark", "innerWidth": 390, "overflowPx": 0, "preOverflowViewport": 0,
+                "codeBlockCount": 1, "unhighlightedCodeBlocks": 0, "coloredTerms": 5,
+                "meansColored": 0, "boldProseStrong": 0, "openRefsAtRest": 0,
+                "seqNavCount": 2, "topSeqHasAll": False, "bottomSeqHasAll": True,
+                "bottomSeqVisibleTitles": 2, "badEqHeads": [], "hiddenEqLines": 0,
+                "truncEqHeads": [], "disclaimerHit": "", "printAssertHits": 0,
+                "logPlotHits": 1, "outputBoxCount": 0, "badGutterCount": 0,
+                "whiteBoxes": [], "badStepDots": 0, "boxedEqTerms": 0,
+                "badDropHeads": [], "dupFigHeads": 0, "darkSvgText": [],
+                "svgBleedLeft": 0, "uncoloredEqLines": 0, "lowContrastToolText": [],
+            },
+            rc=0, dom_len=5000,
+        )
+        self.assertTrue(any("top nav.tut-seq missing All tutorials" in e for e in errs), errs)
+        self.assertTrue(any("bottom nav.tut-seq must not contain All tutorials" in e for e in errs), errs)
+        self.assertTrue(any("R390-10" in e and "logging/plt.*" in e for e in errs), errs)
+        r390_src = open(os.path.join(REPO_ROOT, "skills", "tutorial-studio", "tools", "audit_rendered_390.py"), encoding="utf-8").read()
+        self.assertIn("hasChromatic", r390_src)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            _make_page(
+                tmp,
+                "t-arith-tbl",
+                '<div class="eq-card" id="e1"><div class="eq-drop"><button class="eq-drop-head">Math</button>'
+                '<div class="eq-line">\\(\\displaystyle 20 = 10 \\times 2\\)</div>'
+                '<div class="eq-line">\\(\\displaystyle \\text{RF} = 1 + 2 \\times 3\\)</div>'
+                '<div class="eq-drop-body"><p>Body.</p></div></div></div>'
+                '<table><tr><th>Knob, where it enters</th><th>Raise it</th><th>Lower it</th><th>Default</th></tr>'
+                '<tr><td>x</td><td>up</td><td>down</td><td>1</td></tr></table>',
+            )
+            errs_p, _ = audit_page(tmp, "t-arith-tbl.html")
+            arith_errs = [e for e in errs_p if e.startswith("EQ-ARITH-1")]
+            self.assertEqual(len(arith_errs), 1, arith_errs)
+            self.assertTrue(any(e.startswith("TBL-DEF-1") for e in errs_p), errs_p)
+
 
 if __name__ == "__main__":
     unittest.main()

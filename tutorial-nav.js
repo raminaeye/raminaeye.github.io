@@ -423,7 +423,7 @@
      busts the cache; the registry is baked into the script. */
   try {
     var wts = document.createElement('script');
-    wts.src = href('walkthrough-player.js?v=20261231ai');
+    wts.src = href('walkthrough-player.js?v=20261231aj');
     wts.async = true;
     (document.head || document.documentElement).appendChild(wts);
   } catch (e) { /* nav keeps working */ }
@@ -1037,6 +1037,7 @@
     'html[data-theme="dark"] .code-band .code-head{color:#8FB8FF!important}' +
     'html[data-theme="dark"] figure img[src$=".png"]:not([data-theme-img="photo"]),html[data-theme="dark"] .demo img[src$=".png"]:not([data-theme-img="photo"]),html[data-theme="dark"] .diagram img[src$=".png"]:not([data-theme-img="photo"]){filter:invert(.91) hue-rotate(180deg) brightness(1.04) contrast(.96);border-radius:10px}' +
     '@media (max-width:480px){figure svg:not([style*="max-width"]),.figure svg:not([style*="max-width"]){max-width:100%!important;height:auto!important;margin-left:auto!important;margin-right:auto!important;box-sizing:border-box!important}}' +
+    '.katex svg,figure .katex svg,.figure .katex svg{max-width:none!important;height:inherit!important;margin-left:0!important;margin-right:0!important}' +
     'html[data-theme="dark"] .bar-track,html[data-theme="dark"] .step-bar-track,html[data-theme="dark"] .mask-cell:not(.lit){background:#1E2633!important;border-color:#334054!important}' +
     'html[data-theme="dark"] a.xref{background:#2A2410!important;border-color:#8A6D00!important;color:#F0C979!important}html[data-theme="dark"] a.xref:visited{color:#F0C979!important}html[data-theme="dark"] a.xref:hover,html[data-theme="dark"] a.xref:focus-visible{background:#3A3012!important;outline-color:#F0C979!important}' +
     'html[data-theme="dark"] .dc-quote .dc-qhead{color:#FFFFFF!important}' +
@@ -1081,8 +1082,9 @@
     'html[data-theme="dark"] .canvas-wrap:not(:has(svg[data-theme-svg="adaptive"])):not([data-theme-canvas="adaptive"]){background:#0F141D!important;border-radius:14px!important;padding:10px;border:1px solid #334054!important;box-shadow:0 12px 32px -12px rgba(0,0,0,.75)}' +
     'html[data-theme="dark"] figure [class*="legend"],html[data-theme="dark"] .demo [class*="legend"],html[data-theme="dark"] .diagram [class*="legend"]{color:#B8C4D4!important}' +
     'html[data-theme="dark"] .canvas-wrap:has(svg[data-theme-svg="adaptive"]){background:transparent!important;border:0!important;padding:0!important;box-shadow:none!important}' +
-    'html[data-theme="dark"] figure svg[data-theme-svg="adaptive"],html[data-theme="dark"] .diagram svg[data-theme-svg="adaptive"],html[data-theme="dark"] .demo svg[data-theme-svg="adaptive"]{background:var(--fig-bg)!important;border-radius:14px!important;border:1px solid var(--fig-border)!important;padding:6px;box-shadow:0 12px 32px -14px rgba(0,0,0,.65)}' +
+    'html[data-theme="dark"] figure svg[data-theme-svg="adaptive"],html[data-theme="dark"] .diagram svg[data-theme-svg="adaptive"],html[data-theme="dark"] .demo svg[data-theme-svg="adaptive"]{background:var(--fig-bg)!important;border-radius:14px!important;border:1px solid var(--fig-border)!important;padding:6px;box-sizing:border-box!important;max-width:100%!important;box-shadow:0 12px 32px -14px rgba(0,0,0,.65)}' +
     'svg[data-theme-svg="adaptive"] text,svg[data-theme-svg="adaptive"] tspan{fill:var(--fig-ink)}' +
+    'html[data-theme="dark"] svg[data-theme-svg="adaptive"] text,html[data-theme="dark"] svg[data-theme-svg="adaptive"] tspan{stroke:none!important;paint-order:normal!important}' +
     /* High-specificity (non-!important) dark overrides for legacy .mtd-* SVG classes in page.css so inline style="fill:var(--fig-...)" still wins */
     'html[data-theme="dark"] svg[data-theme-svg="adaptive"] .mtd-box,html[data-theme="dark"] svg[data-theme-svg="adaptive"] .mtd-pic,html[data-theme="dark"] svg[data-theme-svg="adaptive"] .t1f-box{fill:var(--fig-panel);stroke:var(--fig-border)}' +
     'html[data-theme="dark"] svg[data-theme-svg="adaptive"] .t1f-hi{fill:var(--fig-blue-fill);stroke:var(--fig-blue)}' +
@@ -1104,6 +1106,7 @@
        Each figure leaves this rule when its redo lands data-theme-svg adaptive.
        Paper photo jpgs are excluded, paper diagram pngs invert. */
     'html[data-theme="dark"] figure svg:not([data-theme-svg="adaptive"]),html[data-theme="dark"] .diagram svg:not([data-theme-svg="adaptive"]),html[data-theme="dark"] .demo svg:not([data-theme-svg="adaptive"]),html[data-theme="dark"] figure canvas:not([data-theme-canvas="adaptive"]),html[data-theme="dark"] .demo canvas:not([data-theme-canvas="adaptive"]),html[data-theme="dark"] .diagram canvas:not([data-theme-canvas="adaptive"]){filter:invert(0.92) hue-rotate(180deg)}' +
+    'html[data-theme="dark"] .katex svg{filter:none!important}' +
     /* Dim gray tool text floor, Ramin 2026-12-24 multi-agent screenshot:
        mid gray subtitle fills stay mid gray under the dark invert and are
        under 4.5 to 1 on white in light. Darken them in light, and in dark

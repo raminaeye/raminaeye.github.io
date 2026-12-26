@@ -37,26 +37,35 @@
     if (nextBtn) nextBtn.addEventListener('click', function () { stop(); if (piece < 1) { piece++; sync(); } });
     function render(k) {
       var i, j, html = '';
+      var pairs = k * (k - 1) / 2;
+      var pairCount = document.getElementById('rmPairCount');
       for (i = 0; i < k; i++) {
         var cls = 'rm-rank-card' + (i === 0 ? ' rm-best' : '') + (i === k - 1 ? ' rm-worst' : '');
-        html += '<div class="' + cls + '">' + REPLIES[i] + '</div>';
+        var pct = Math.round(96 - (i * 72 / Math.max(1, k - 1)));
+        var barColor = i === 0 ? 'var(--fig-teal, #148f77)' : (i === k - 1 ? 'var(--fig-amber, #ca6f1e)' : 'var(--fig-blue, #3b82f6)');
+        html += '<div class="' + cls + '">'
+          + '<span class="rm-rank-idx">#' + (i + 1) + '</span>'
+          + '<span class="rm-rank-name">' + REPLIES[i] + '</span>'
+          + '<span class="rm-rank-track" aria-hidden="true"><span class="rm-rank-bar" style="width:' + pct + '%;background:' + barColor + '"></span></span>'
+          + '</div>';
       }
       list.innerHTML = html;
+      if (pairCount) pairCount.textContent = k + ' replies \u2192 ' + pairs + ' training pairs';
       /* Pair arcs: k dots on a line, best left and worst right, one arc
          joining every pair. Arc height grows with the rank distance. */
       var x0 = 40, x1 = 380, y = 100, s = '';
-      s += '<line x1="' + x0 + '" y1="' + y + '" x2="' + x1 + '" y2="' + y + '" style="stroke:#bdc3c7;stroke-width:1.5"/>';
+      s += '<line x1="' + x0 + '" y1="' + y + '" x2="' + x1 + '" y2="' + y + '" style="stroke:var(--fig-border, #bdc3c7);stroke-width:1.5"/>';
       for (i = 0; i < k; i++) {
         for (j = i + 1; j < k; j++) {
           var xi = x0 + i * (x1 - x0) / (k - 1);
           var xj = x0 + j * (x1 - x0) / (k - 1);
           var depth = 14 + 8 * (j - i);
-          s += '<path d="M' + xi.toFixed(1) + ',' + y + ' Q' + ((xi + xj) / 2).toFixed(1) + ',' + (y - depth) + ' ' + xj.toFixed(1) + ',' + y + '" style="fill:none;stroke:#5d6d7e;stroke-width:1.5"/>';
+          s += '<path d="M' + xi.toFixed(1) + ',' + y + ' Q' + ((xi + xj) / 2).toFixed(1) + ',' + (y - depth) + ' ' + xj.toFixed(1) + ',' + y + '" style="fill:none;stroke:var(--fig-muted, #5d6d7e);stroke-width:1.5;opacity:0.75"/>';
         }
       }
       for (i = 0; i < k; i++) {
         var xc = x0 + i * (x1 - x0) / (k - 1);
-        var fill = i === 0 ? '#148f77' : (i === k - 1 ? '#ca6f1e' : '#5d6d7e');
+        var fill = i === 0 ? 'var(--fig-teal, #148f77)' : (i === k - 1 ? 'var(--fig-amber, #ca6f1e)' : 'var(--fig-blue, #5d6d7e)');
         s += '<circle cx="' + xc.toFixed(1) + '" cy="' + y + '" r="4.5" style="fill:' + fill + '"/>';
       }
       svg.innerHTML = s;

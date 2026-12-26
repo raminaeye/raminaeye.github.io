@@ -5,6 +5,8 @@
       var val = document.getElementById('tfTauVal');
       var out = document.getElementById('tfToolOut');
       var calls = document.getElementById('tfCalls');
+      var threshLine = document.getElementById('tfThreshLine');
+      var threshTag = document.getElementById('tfThreshTag');
       var rows = Array.prototype.slice.call(calls.querySelectorAll('.tf-call-row'));
       rows.forEach(function (r) {
         r.querySelector('.tf-fill').style.width = (parseFloat(r.getAttribute('data-drop')) / 3 * 100) + '%';
@@ -12,10 +14,16 @@
       function render() {
         var t = parseFloat(tau.value);
         val.textContent = t.toFixed(1);
+        var tPct = (t / 3 * 100);
+        if (threshLine) threshLine.style.left = tPct + '%';
+        if (threshTag) threshTag.textContent = '\u03c4=' + t.toFixed(1);
         var kept = 0;
         rows.forEach(function (r) {
-          var rt = t * parseFloat(r.getAttribute('data-factor') || '1');
-          r.querySelector('.tf-mark').style.left = 'calc(' + (rt / 3 * 100) + '% - ' + (rt / 3 * 3) + 'px)';
+          var factor = parseFloat(r.getAttribute('data-factor') || '1');
+          var rt = t * factor;
+          var mark = r.querySelector('.tf-mark');
+          mark.style.left = (rt / 3 * 100) + '%';
+          mark.title = 'Cutoff ' + rt.toFixed(2) + (factor < 1 ? ' (\u00bd\u03c4)' : ' (\u03c4)');
           var drop = parseFloat(r.getAttribute('data-drop'));
           var k = drop + 1e-9 >= rt;
           if (k) kept++;

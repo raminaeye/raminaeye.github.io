@@ -2,40 +2,67 @@
     /* Tool call cap slider (Figure 2): drag C between 0 and 2. */
     (function () {
       var STATES = [
-        {verdict: 'With no checking allowed, the model reasons in words only, and a slip goes uncaught.', bad: true, rows: [
+        {used: 0, verdict: 'With no checking allowed, the model reasons in words only, and a slip goes uncaught.', bad: true, rows: [
           {cls: '', text: 'Hand reasoning works through the intersections and lands on -9.'},
           {cls: 'tl-off', text: 'No code call is allowed, so nothing checks the hand answer.'},
           {cls: '', text: 'The answer follows the hand reasoning and lands on -9.'}
         ]},
-        {verdict: 'With one check allowed, the code prints 16, the hand answer is caught, and the model finishes in text with the checked answer.', bad: false, rows: [
+        {used: 1, verdict: 'With one check allowed, the code returns 16, the hand answer is caught, and the model finishes in text with the checked answer.', bad: false, rows: [
           {cls: '', text: 'Hand reasoning works through the intersections and lands on -9.'},
-          {cls: 'tl-code', text: '# add the two values at the intersections\nvalues = [7, 9]\nprint(sum(values))'},
-          {cls: 'tl-out', text: 'The code prints 16 and disagrees, so the hand answer is wrong.'},
-          {cls: '', text: 'The cap is spent, so the model finishes in pure text and gives the sum as 16.'}
+          {cls: 'tl-code', code: 'values = [7, 9]  # intersection values\nsum(values)      # -> 16'},
+          {cls: 'tl-out', text: 'Sandbox returns 16 and disagrees, so the hand answer is wrong.'},
+          {cls: '', text: 'The cap is spent, so the model finishes in pure text and gives 16.'}
         ]},
-        {verdict: 'With a check and a recheck allowed, the second code run prints 7, 9 and 16, and the answer lands right.', bad: false, rows: [
+        {used: 2, verdict: 'With a check and a recheck allowed, the second code run verifies 7, 9 and 16, and the answer lands right.', bad: false, rows: [
           {cls: '', text: 'Hand reasoning works through the intersections and lands on -9.'},
-          {cls: 'tl-code', text: '# add the two values at the intersections\nvalues = [7, 9]\nprint(sum(values))'},
-          {cls: 'tl-out', text: 'The code prints 16 and disagrees with the hand answer.'},
-          {cls: 'tl-code', text: '# add them one at a time\nfirst, second = 7, 9\nprint(first, second,\n      first + second)'},
-          {cls: 'tl-out', text: 'The code prints 7, 9 and 16, and the recheck agrees with the first code run.'},
-          {cls: '', text: 'The answer follows the checked code and gives the sum as 16.'}
+          {cls: 'tl-code', code: 'values = [7, 9]  # intersection values\nsum(values)      # -> 16'},
+          {cls: 'tl-out', text: 'Sandbox returns 16 and disagrees with the hand answer.'},
+          {cls: 'tl-code', code: 'first, second = 7, 9  # recheck\nfirst + second        # -> 16'},
+          {cls: 'tl-out', text: 'Sandbox confirms 7 + 9 = 16, matching the first code run.'},
+          {cls: '', text: 'The answer follows the checked code and gives 16.'}
         ]}
       ];
       var slider = document.getElementById('tlCap');
       var val = document.getElementById('tlCapVal');
+      var meter = document.getElementById('tlCapMeter');
       var trace = document.getElementById('tlTraceMini');
       var out = document.getElementById('tlToolOut');
+      function renderMeter(used, cap) {
+        if (!meter) return;
+        if (cap === 0) {
+          meter.innerHTML = '<span class="tl-meter-label">0 / 0 sandbox calls allowed</span>';
+          return;
+        }
+        var slots = '';
+        for (var k = 0; k < cap; k++) {
+          slots += '<span class="tl-slot' + (k < used ? ' used' : '') + '" aria-hidden="true"></span>';
+        }
+        meter.innerHTML = slots + '<span class="tl-meter-label">' + used + ' / ' + cap + ' sandbox calls used</span>';
+      }
       function show(i) {
         var s = STATES[i];
         val.textContent = 'C = ' + i;
         slider.setAttribute('aria-valuetext', 'C = ' + i + (i === 1 ? ', one tool call allowed' : ', ' + i + ' tool calls allowed'));
+        renderMeter(s.used, i);
         trace.innerHTML = '';
         s.rows.forEach(function (r) {
-          var d = document.createElement('div');
-          d.className = 'tl-mini' + (r.cls ? ' ' + r.cls : '');
-          d.textContent = r.text;
-          trace.appendChild(d);
+          if (r.code) {
+            var pre = document.createElement('pre');
+            pre.className = 'tl-mini-pre';
+            var codeEl = document.createElement('code');
+            codeEl.className = 'language-python';
+            codeEl.textContent = r.code;
+            pre.appendChild(codeEl);
+            trace.appendChild(pre);
+            if (window.hljs && window.hljs.highlightElement) {
+              try { window.hljs.highlightElement(codeEl); } catch (e) {}
+            }
+          } else {
+            var d = document.createElement('div');
+            d.className = 'tl-mini' + (r.cls ? ' ' + r.cls : '');
+            d.textContent = r.text;
+            trace.appendChild(d);
+          }
         });
         out.textContent = s.verdict;
         out.className = 'tl-verdict' + (s.bad ? ' tl-bad' : ' tl-good');

@@ -23,14 +23,15 @@ BASIC_TEX_RE = re.compile(
     r"^(?:"
     r"[=+\-−×·÷/:;|!,()\[\]{}\s\\,]+"
     r"|\\(?:sum|prod|int|iint|oint|partial|nabla|cdot|times|div|pm|mp|approx|equiv|sim|propto"
-    r"|le|leq|ge|geq|ne|neq|lt|gt|in|notin|subset|subseteq|cup|cap|to|rightarrow|leftarrow|Rightarrow|mapsto"
+    r"|le|leq|ge|geq|ne|neq|lt|gt|in|notin|subset|subseteq|cup|cap|to|rightarrow|leftarrow|Rightarrow|mapsto|odot"
     r"|min|max|inf|sup|lim|log|ln|exp|sin|cos|tan|cot|sec|csc|arcsin|arccos|arctan|sinh|cosh|tanh|sqrt|frac|dfrac"
     r"|arg\s*\\?(?:min|max)|operatorname\{(?:min|max|argmin|argmax|log|ln|exp|sin|cos|tan|sqrt)\}"
     r"|mathrm\{(?:min|max|argmin|argmax|log|ln|exp|sin|cos|tan|sqrt)\}"
+    r"|mathbb\{E\}"
     r"|\{|\}|\||\\||lbrace|rbrace|langle|rangle|lfloor|rfloor|lceil|rceil"
     r"|dots|cdots|ldots|vdots|ddots|forall|exists"
-    r")(?:\s|\\,|\\;|\\:|\\!)*)+"
-    r"|^(?:min|max|argmin|argmax|log|ln|exp|sin|cos|tan|sqrt|frac|sum|prod|lim|dx|dy|dt)$",
+    r")(?:_\{?[^{}\s]+\}?|\^\{?[^{}\s]+\}?)?(?:\s|\\,|\\;|\\:|\\!)*)+"
+    r"|^(?:min|max|argmin|argmax|log|ln|exp|sin|cos|tan|sqrt|frac|sum|prod|lim|dx|dy|dt|\^2|E\[\\cdot\])$",
     re.I,
 )
 
@@ -40,9 +41,9 @@ BASIC_DESC_RE = re.compile(
     r"equals?|is equal to|plus\b|minus\b|times\b|divided by|fraction bar|the fraction bar"
     r"|curly brackets?|braces?|cases,\s*one case per line|double bar|the double bar"
     r"|colon\b|semicolon\b|such that\b|given,\s*written before"
-    r"|sum\b|sums\b|summation\b|product\b|square root\b|natural log\b|logarithm\b"
-    r"|exponential\b|cosine\b|sine\b|tangent\b|minimum\b|maximum\b|smaller of two\b"
-    r"|larger of two\b|with the [a-z ]+ added$"
+    r"|sum\b|sums\b|summation\b|adds over\b|product\b|entry-by-entry product|dot product|square root\b|square of\b|natural log\b|logarithm\b"
+    r"|exponential\b|cosine\b|sine\b|tangent\b|minimum\b|maximum\b|smallest value\b|largest value\b|smaller of two\b"
+    r"|larger of two\b|expected value\b|the average\b|average over\b|with the [a-z ]+ added$"
     r")",
     re.I,
 )
@@ -75,11 +76,19 @@ def is_basic_legend_item(item_html: str) -> bool:
         if BASIC_TEX_RE.fullmatch(tex):
             return True
     if desc and BASIC_DESC_RE.match(desc):
+        # Allow dropping bare \mathbb{E}, \sum_{ij}, \odot, min, ⟨,⟩, cos(a,b), Σ i
+        if re.search(r"^(?:the\s+)?(?:dot product|smallest value|entry-by-entry product|average(?:\s+over\s+[a-z]+)?|expected value|sum over|adds over|square of)", desc, re.I):
+            return True
         # Safety check: if tex is a named domain variable like \mathcal{R}, \pi_\theta, \mathbb{D}_{\mathrm{KL}}, keep it
         if tex and re.search(r"\\(?:mathbb|mathcal|alpha|beta|gamma|delta|theta|phi|psi|pi|rho|sigma|tau|lambda|mu|nu|omega|eta|epsilon|varepsilon)", tex):
-            return False
+            if tex.strip() != r"\mathbb{E}":
+                return False
         if tex and len(re.sub(r"[^A-Za-z]", "", tex)) >= 1 and not BASIC_TEX_RE.fullmatch(tex):
             return False
+        return True
+    if desc and re.search(r"(?:^|\b)(?:adds over every cell|sum over instance and depth|the fraction bar work entry by entry|the cosine of the two vectors)$", desc, re.I):
+        return True
+    if re.search(r"⟨\s*,\s*⟩", item_html) and "dot product" in desc.lower():
         return True
     return False
 

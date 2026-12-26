@@ -787,6 +787,46 @@ class TestSiteWideModernThemeAndPrivacyGates(unittest.TestCase):
         self.assertNotIn("equals", pruned)
         self.assertNotIn("cosine", pruned)
 
+        # 2c-ii. Expanded prune_basic_legend_terms drops E, min, inner-product brackets, double sum, and square
+        leg_html2 = (
+            '<div class="eq-legend">'
+            '<span class="eq-item"><span class="eq-sw"></span><var>\\(Q_t\\)</var> running value estimate</span>'
+            '<span class="eq-item"><span class="eq-sw"></span><var>\\(\\mathbb{E}\\)</var> expectation, average over draws</span>'
+            '<span class="eq-item"><span class="eq-sw"></span><var>\\(\\min\\)</var> the smaller of two numbers</span>'
+            '<span class="eq-item"><span class="eq-sw"></span><var>\\(\\langle\\,,\\,\\rangle\\)</var> inner product</span>'
+            '<span class="eq-item"><span class="eq-sw"></span><var>\\(\\sum_{ij}\\)</var> sum over rows and columns</span>'
+            '<span class="eq-item"><span class="eq-sw"></span><var>\\(^2\\)</var> squared</span>'
+            '</div>'
+        )
+        pruned2, seen_n2, rem_n2 = mod_pb.prune_section_html(leg_html2)
+        self.assertEqual((seen_n2, rem_n2), (6, 5), pruned2)
+        self.assertIn("Q_t", pruned2)
+        self.assertNotIn("expectation", pruned2.lower())
+        self.assertNotIn("inner product", pruned2.lower())
+        self.assertNotIn("squared", pruned2.lower())
+
+        # 2c-iii. Zero jammed </strong><span spacing hits across all tutorial sections
+        bad_spacing = []
+        tut_root = os.path.join(REPO_ROOT, "tutorials")
+        for dirpath, _, filenames in os.walk(tut_root):
+            for fn in filenames:
+                if not fn.endswith(".html"):
+                    continue
+                fp = os.path.join(dirpath, fn)
+                with open(fp, "r", encoding="utf-8") as fh:
+                    txt = fh.read()
+                if "</strong><span" in txt:
+                    bad_spacing.append(os.path.relpath(fp, REPO_ROOT))
+        self.assertEqual(bad_spacing, [], f"Jammed </strong><span found in: {bad_spacing[:5]}")
+
+        # 2c-iv. Systemic dark-mode SVG / KaTeX guards in tutorial-nav.js
+        with open(os.path.join(REPO_ROOT, "tutorial-nav.js"), "r", encoding="utf-8") as fh:
+            nav_js = fh.read()
+        self.assertIn('html[data-theme="dark"] .katex svg{filter:none!important}', nav_js)
+        self.assertIn('box-sizing:border-box!important;max-width:100%!important', nav_js)
+        self.assertIn('stroke:none!important;paint-order:normal!important', nav_js)
+        self.assertIn('max-width:none!important;height:inherit!important;margin-left:0!important;margin-right:0!important', nav_js)
+
         # 2d. clean_visible_disclaimers cleans visible prose/aria-label while preserving id attributes
         spec_cd = importlib.util.spec_from_file_location(
             "clean_visible_disclaimers",

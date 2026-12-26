@@ -2,11 +2,11 @@
     /* Reasoning Models stepper (Figure 2): step through training rounds. */
     (function () {
       var STEPS = [
-        {share: '20%', out: 'Step through the rounds and watch the trace change.', on: 0},
-        {share: '35%', out: 'The trace grows a little longer. The model checks its step, and more of the group answers correctly.', on: 1},
-        {share: '45%', out: 'The pause appears. The model stops mid-trace, flags its own step, and rechecks that step.', on: 2},
-        {share: '65%', out: 'The recheck becomes a habit. The model reevaluates step by step after every pause.', on: 3},
-        {share: '85%', out: 'Long thinking is now the norm. The trace pauses, rechecks, and more of the group answers right.', on: 4}
+        {share: '20%', out: 'Early in training: a fast guess skips a step and lands on the wrong value x = 1.', on: 0},
+        {share: '35%', out: 'Self-checking begins: plugging x = 1 back in reveals 2.33 \u2260 2.', on: 1},
+        {share: '45%', out: 'The aha pause appears: the model stops mid-trace, catches its error, and isolates \u221a(5 + x).', on: 2},
+        {share: '65%', out: 'Reevaluation becomes a habit: the model solves x = \u22124 and verifies it hits 2.', on: 3},
+        {share: '85%', out: 'Verified boxed output: longer reasoning and self-checks raise the group\u2019s pass rate.', on: 4}
       ];
       var cur = 0;
       var prev = document.getElementById('rmPrev');

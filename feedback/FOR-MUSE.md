@@ -52,17 +52,17 @@ Updated 2026-12-25 evening (`HEAD` after `74dfe809`). Pull `origin/main` first, 
 2. **Direction 2 — Preexisting Sidecar Repairs & Remainder Paper-Crop Redraws:**
    - Repair sidecars: `td3` (segs 213, 214, 217, 218 targeting removed `s7-t1`/`s7-t2`), `rl-model-based` (segs 74, 75), `wordpiece` (stale hashes `s4-p3`, `s5-p2`), plus remaining missing `paragraphId` sidecars (`generative-models`, `q-learning`, `loop-transformers`, `fewer-calls`, `judging-tools`, `search-rl`, `torl`, `tool-r1`).
    - Redraw remaining multitask paper-crop PNGs as adaptive SVGs (matching `pcgrad` Fig 3): `cagrad` (`cagrad-fig3.png`), `gradvac` (`gradvac-fig5a.png`, `gradvac-fig5b.png`), `uncertainty-weighting` (`uncertainty-fig7-full.png`).
-   - **Mechanism-first visual redesign queue (from Ramin's Dec 25 evening review — replace text-only/counting-circle/busy tools with clean interactive mechanism visuals, delicate controls, explanation in dropdown):**
-     - `ppo` Fig 9 (replace counting circles with clip-edge stopping push visual).
-     - `dreamer` Fig 3 (replace 3 boxes + diagonal arrows with imagined rollout steps over time).
-     - `rl-alignment` tool (simplify busy 6-pill + 5-box + overlapping diamond tool into 1 focused insight).
-     - `reward-models` tools (replace stacked list + truncated reply boxes with moving scores/pair comparison).
-     - `rlhf` tool (replace empty panel + 12 step circles with visible prompt → reply → score → update flow).
-     - `rlaif` Fig 6 (split/trim 11 stacked thin boxes into fewer steps with readable text).
-     - `dpo` Fig 4 (replace 7 stacked text boxes with visual preference margin/gradient mechanism; explanation in dropdown).
-     - `toolformer` Fig 4 (align all candidate bars on one shared scale with one visible threshold line, far less text).
-     - `reasoning-models` Fig 2 (show actual reasoning trace evolving across rounds instead of static text box + bar).
-     - `torl` Fig 2 (replace stacked text boxes with syntax-colored inline-comment code + live cap transition).
+   - **Mechanism-first visual redesign queue — ALL 10/10 DONE by Gemini (do NOT redo):**
+     - ~~`ppo` Fig 9~~ **DONE** — adaptive SVG clip-edge mechanism (solid dot stops at `1+ε = 1.2`, hollow unclipped dot keeps advancing, explanation in `#fig-9-drop`).
+     - ~~`dreamer` Fig 3~~ **DONE** — full-width adaptive orthogonal imagined-rollout diagram (`ŝₜ → ŝₜ₊₁ → ŝₜ₊₂ → horizon H`, vertical actor torque & critic value bars, zero diagonal arrows).
+     - ~~`rl-alignment` tool~~ **DONE** — lifted `.it-dot` off label, fixed `.it-stage` overflow clipping, moved abbreviations into `#pipeline-fig-drop`.
+     - ~~`reward-models` tools~~ **DONE** — `#rmRank` now shows live score bars, rank badges, and `k(k−1)/2` pair count pill; `08-rmwalksvg.svg` upgraded to adaptive `--fig-*` tokens with unclipped `1 batch element` frame and crisp `12px` pair labels.
+     - ~~`rlhf` tool~~ **DONE** — `06-fig-6.svg` upgraded to adaptive `--fig-*` tokens; `02-inline.js` now keeps future stages dimly visible (`opacity: 0.22`) instead of `visibility: hidden` so step 0 shows the full pipeline blueprint instead of an empty dark void.
+     - ~~`rlaif` Fig 6~~ **DONE** — clean 2-column adaptive SVG `viewBox="0 0 640 420"` preserving all 11 IDs `rlaifWkG1..11`.
+     - ~~`dpo` Fig 4~~ **DONE** — adaptive visual preference-margin strip (chosen vs rejected log-prob bars, frozen reference, implicit reward, margin bar, gradient push; explanation in `#dpo-walkthrough-drop`).
+     - ~~`toolformer` Fig 4~~ **DONE** — exact percentage-positioned `0–3.0` axis, single shared full-height dashed threshold line `τ`, `½τ` pills on Translation/Calculator, moved note to `#fig-4-drop`.
+     - ~~`reasoning-models` Fig 2~~ **DONE** — fixed broken caption/button (`"Training rounds The bar is."`), cleaned `"invented for the drawing"` in `#fig-2-drop`, replaced generic placeholder text with concrete nested square-root trace (`√(3+√(5+x))=2` → wrong `x=1` → check → aha pause → verified `x=−4`).
+     - ~~`torl` Fig 2~~ **DONE** — added visual `used / C` sandbox call-slot meter and replaced plain text `div` code with syntax-colored inline-comment `<pre><code class="language-python">` blocks (zero `print()` clutter).
 3. **Direction 3 — Ear/Phone Marker Verification & Governance Discipline:**
    - Complete ear/phone marker movement verification on landed packages; ask shared dropdown/color/table/caption rulings **once** with multi-slug examples; stamp every census with origin SHA + date; never record absent counts as `0`.
 4. **Direction 4 — Held Items (Do NOT Touch Without Explicit Ramin Go-Ahead):**

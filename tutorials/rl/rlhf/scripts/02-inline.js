@@ -55,16 +55,22 @@
       GROUPS.forEach(function (id) {
         var n = el(id);
         if (!n) return;
+        var active = i >= APPEAR[id];
         n.classList.toggle('eq-hl', hl.indexOf(id) !== -1);
-        /* No eq-dim here: groups not in this step's highlight list stay at
-           full strength, so the whole diagram stays legible at every step. */
-        n.style.visibility = (i >= APPEAR[id]) ? 'visible' : 'hidden';
+        /* Keep future layers faintly visible as a pipeline blueprint instead
+           of hiding them completely (which left an empty box on step 0). */
+        n.style.visibility = 'visible';
+        n.style.opacity = active ? '1' : '0.22';
+        n.style.transition = 'opacity 0.28s ease';
       });
-      /* Return bars live inside G5 with the penalty bars, but appear one step
-         later, at step 6. */
+      /* Return bars live inside G5 with the penalty bars, lighting up at step 6. */
       ['rhWkRet1', 'rhWkRet2', 'rhWkRet3'].forEach(function (id) {
         var r = el(id);
-        if (r) r.style.visibility = (i >= 5) ? 'visible' : 'hidden';
+        if (r) {
+          r.style.visibility = 'visible';
+          r.style.opacity = (i >= 5) ? '1' : '0.2';
+          r.style.transition = 'opacity 0.28s ease';
+        }
       });
     }
     function syncEq(cardId, lines, terms) {

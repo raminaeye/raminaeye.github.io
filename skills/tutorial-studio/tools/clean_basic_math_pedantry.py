@@ -3,9 +3,13 @@
 
 Assumes undergraduate engineering math: never define brackets/parentheses,
 "the dot means multiply", basic operators/fractions/min/max/log-of-chance,
-Greek letter pronunciations (", read as sigma,"), ", the counting numbers,",
+Greek letter pronunciations (", read as sigma,"), visual glyph descriptions
+(", written with a tilde over it,", "across the double bar"), basic set/cond
+notation (", the bar means given", "the union sign joins..."), subscript
+syntax ("where the subscript names..."), ", the counting numbers,",
 "the arrow means replace", or redundant trailing "Read as a whole, ..." /
-"Read together, ..." summary filler when another sentence already exists.
+"Read whole, ..." / "Read together, ..." summary filler when another sentence
+already exists.
 
 Report-only by default; pass --apply to rewrite files in place.
 Skips <script>, <style>, <pre>, <code>, and HTML attributes.
@@ -32,6 +36,7 @@ _BLOCK_RE = re.compile(
 )
 
 # Inline pedantic parentheticals (safe anywhere in visible prose text).
+# IMPORTANT: parenthetical ", ...," removals replace with "" (never a stray comma!).
 _INLINE_SUBS: list[tuple[re.Pattern[str], object]] = [
     (re.compile(r",\s*the dot means multiply,\s*", re.IGNORECASE), ", "),
     (
@@ -40,13 +45,34 @@ _INLINE_SUBS: list[tuple[re.Pattern[str], object]] = [
     ),
     (
         re.compile(
-            r",\s*read\s+(?:as\s+)?(?:sigma|theta|alpha|beta|gamma|delta|epsilon|"
-            r"lambda|mu|pi|rho|tau|phi|psi|omega|log\s+base\s+ten)\s*,",
+            r",\s*read\s+(?:as\s+)?(?:alpha|beta|gamma|delta|epsilon|eta|theta|"
+            r"lambda|mu|nu|xi|pi|rho|sigma|tau|phi|chi|psi|omega|"
+            r"[A-Za-z]\s+(?:hat|bar|tilde)|log\s+base\s+ten)\s*,",
             re.IGNORECASE,
         ),
-        ",",
+        "",
     ),
-    (re.compile(r",\s*the counting numbers\s*,", re.IGNORECASE), ","),
+    (
+        re.compile(
+            r",\s*written\s+with\s+a\s+(?:tilde|bar|hat|star|prime)\s+(?:over|under)\s+[^,.]+,",
+            re.IGNORECASE,
+        ),
+        "",
+    ),
+    (re.compile(r"\s+across\s+the\s+double\s+bar", re.IGNORECASE), ""),
+    (re.compile(r",\s*with\s+the\s+double\s+bar\s+separating\s+[^,.]+", re.IGNORECASE), ""),
+    (re.compile(r",\s*where\s+the\s+bar\s+(?:means|reads\s+as)\s+given", re.IGNORECASE), ""),
+    (
+        re.compile(
+            r",\s*the\s+bar\s+(?:means|reads\s+as|reading\s+as)\s+given"
+            r"(?:,\s*so\s+the\s+right\s+side\s+is\s+the\s+condition\s+and\s+the\s+left\s+side\s+is\s+the\s+event)?",
+            re.IGNORECASE,
+        ),
+        "",
+    ),
+    (re.compile(r",\s*where\s+the\s+(?:subscript|superscript)\s+(?:means|marks|names|counts)\s+[^,.]+", re.IGNORECASE), ""),
+    (re.compile(r"\s+where\s+the\s+(?:subscript|superscript)\s+(?:means|marks|names|counts)\s+[^.,]+", re.IGNORECASE), ""),
+    (re.compile(r",\s*the counting numbers\s*,", re.IGNORECASE), ""),
 ]
 
 # Standalone pedantic sentences (matched on a full sentence ending in '.').
@@ -59,25 +85,41 @@ _PEDANTIC_SENT_PATTERNS: list[re.Pattern[str]] = [
     re.compile(r"^The dot means multiply\.$", re.IGNORECASE),
     re.compile(r"^The plus adds [^.]+\.$", re.IGNORECASE),
     re.compile(r"^The min reads as the smaller of the two\.$", re.IGNORECASE),
+    re.compile(r"^The\s+(?:min|max)\s+(?:takes|picks)\s+the\s+(?:smaller|larger|bigger)\s+of\s+[^.]+\.$", re.IGNORECASE),
     re.compile(r"^The bars mean size,\s*ignoring sign,\s*and max picks the larger of the two\.$", re.IGNORECASE),
     re.compile(r"^The fraction divides [^.]+\.$", re.IGNORECASE),
     re.compile(r"^The arrow means replace\.$", re.IGNORECASE),
     re.compile(r"^The log of a chance is [^.]+\.$", re.IGNORECASE),
-    re.compile(r"^Read as a whole,\s*[^.]+\.$", re.IGNORECASE),
-    re.compile(r"^Read together,\s*[^.]+\.$", re.IGNORECASE),
+    re.compile(r"^The\s+symbol\s+.{1,40}\s+is\s+read\s+[^.]+\.$", re.IGNORECASE),
+    re.compile(r"^The\s+double\s+bar\s+separates\s+[^.]+\.$", re.IGNORECASE),
+    re.compile(r"^The\s+union\s+sign\s+joins\s+the\s+two\s+sets[^.]*\.$", re.IGNORECASE),
+    re.compile(r"^The\s+comma\s+means\s+together\s+and\s+the\s+bar\s+reads\s+as\s+given\.$", re.IGNORECASE),
+    re.compile(r"^Read\s+as\s+a\s+whole,\s*[^.]+\.$", re.IGNORECASE),
+    re.compile(r"^Read\s+whole,\s*[^.]+\.$", re.IGNORECASE),
+    re.compile(r"^Read\s+together,\s*[^.]+\.$", re.IGNORECASE),
+    re.compile(r"^(?:Put|Putting\s+(?:it|this|these))\s+together,\s*[^.]+\.$", re.IGNORECASE),
 ]
 
-# Lightweight detector exported for audit_page.py PED-3 warnings (checks visible text).
+# Lightweight detector exported for audit_page.py PED-3 warnings & tests (checks visible text).
 PED3_DETECT_RE = re.compile(
     r"\b(?:"
     r"the dot means multiply"
     r"|the (?:small|big|large|square|curly|opening|closing|open|close|outer|inner)\s+(?:bracket|parenthes(?:is|es)|brace)s?\s+(?:opens?|closes?)"
     r"|the min reads as the smaller of the two"
+    r"|the (?:min|max) (?:takes|picks) the (?:smaller|larger|bigger)"
     r"|the arrow means replace"
     r"|the fraction divides\b"
     r"|the counting numbers"
-    r"|read as (?:sigma|theta|alpha|beta|gamma|delta|epsilon|lambda|mu|pi|rho|tau|phi|psi|omega)"
-    r"|read as a whole,"
+    r"|read\s+(?:as\s+)?(?:alpha|beta|gamma|delta|epsilon|eta|theta|lambda|mu|nu|xi|pi|rho|sigma|tau|phi|chi|psi|omega|[A-Za-z]\s+(?:hat|bar|tilde)|sigma\s+sub\s+\w+)"
+    r"|written with a (?:tilde|bar|hat|star|prime) (?:over|under)"
+    r"|across the double bar"
+    r"|the double bar separates"
+    r"|the bar (?:means|reads as|reading as) given"
+    r"|the comma means together"
+    r"|the membership sign reads as"
+    r"|the union sign joins the two sets"
+    r"|where the (?:subscript|superscript) (?:means|marks|names|counts)"
+    r"|read (?:as a )?whole,"
     r")\b",
     re.IGNORECASE,
 )
@@ -145,13 +187,17 @@ def _apply_inline_text_subs(chunk: str) -> tuple[str, int]:
         txt = pieces[idx]
         if not txt:
             continue
+        local_n = 0
         for rx, repl in _INLINE_SUBS:
             txt, n = rx.subn(repl, txt)
-            total += n
-        if total:
+            local_n += n
+        if local_n:
+            total += local_n
             txt = re.sub(r"[ \t]{2,}", " ", txt)
             txt = re.sub(r"\s+([,.;:])", r"\1", txt)
             txt = re.sub(r",\s*,+", ",", txt)
+            # Drop stray comma left immediately before a verb after removing an appositive
+            txt = re.sub(r",\s+(?=(?:is|are|was|were)\s)", " ", txt)
         pieces[idx] = txt
     return "".join(pieces), total
 

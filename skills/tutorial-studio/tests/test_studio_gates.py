@@ -837,20 +837,32 @@ class TestSiteWideModernThemeAndPrivacyGates(unittest.TestCase):
         sample_ped = (
             '<div class="eq-why-part" data-part="mathematics">'
             'The reward <var>\\(r_t\\)</var>, read as tau, multiplies the mask, the dot means multiply, and the gap shrinks. '
+            'The set <var>\\(\\hat{\\mathcal{A}}\\)</var>, read A hat, holds all moves. '
+            'The weight <var>\\(\\tilde{w}\\)</var>, written with a tilde over it, fades out. '
+            'It stays close to the reference across the double bar, where the bar reads as given. '
+            'The token <var>\\(y_t\\)</var> carries a score, where the subscript names the step. '
             'The small bracket opens here and closes after the score. '
             'The min reads as the smaller of the two. '
             'The arrow means replace. '
+            'Read whole, the policy improves. '
             'Read as a whole, the policy improves.'
             '</div>'
         )
         cleaned_ped, ped_n = mod_ped.clean_section_html(sample_ped)
-        self.assertGreaterEqual(ped_n, 5, cleaned_ped)
+        self.assertGreaterEqual(ped_n, 10, cleaned_ped)
         self.assertIn("multiplies the mask", cleaned_ped)
+        self.assertNotIn(", is ", cleaned_ped)
         self.assertNotIn("the dot means multiply", cleaned_ped.lower())
         self.assertNotIn("read as tau", cleaned_ped.lower())
+        self.assertNotIn("read a hat", cleaned_ped.lower())
+        self.assertNotIn("written with a tilde over it", cleaned_ped.lower())
+        self.assertNotIn("across the double bar", cleaned_ped.lower())
+        self.assertNotIn("bar reads as given", cleaned_ped.lower())
+        self.assertNotIn("where the subscript names", cleaned_ped.lower())
         self.assertNotIn("small bracket opens", cleaned_ped.lower())
         self.assertNotIn("min reads as the smaller", cleaned_ped.lower())
         self.assertNotIn("arrow means replace", cleaned_ped.lower())
+        self.assertNotIn("read whole,", cleaned_ped.lower())
         self.assertNotIn("read as a whole,", cleaned_ped.lower())
         repo_ped_hits = []
         for dirpath, _, filenames in os.walk(tut_root):
@@ -864,7 +876,25 @@ class TestSiteWideModernThemeAndPrivacyGates(unittest.TestCase):
                     hits = mod_ped.find_pedantry_hits(fh.read())
                 if hits:
                     repo_ped_hits.append((os.path.relpath(fp, REPO_ROOT), hits))
-        self.assertEqual(repo_ped_hits, [], f"Remaining PED-3 pedantry hits: {repo_ped_hits[:5]}")
+        self.assertEqual(repo_ped_hits, [], f"Remaining HTML PED-3 pedantry hits: {repo_ped_hits[:5]}")
+        # Also assert 0 PED3_DETECT_RE hits across all walkthrough transcripts
+        tr_ped_hits = []
+        pod_dir = os.path.join(REPO_ROOT, "podcasts")
+        for fn in sorted(os.listdir(pod_dir)):
+            if not fn.endswith("-walkthrough-script.json"):
+                continue
+            with open(os.path.join(pod_dir, fn), "r", encoding="utf-8") as fh:
+                data = json.load(fh)
+            units = data.get("units", data) if isinstance(data, dict) else data
+            if not isinstance(units, list):
+                continue
+            for idx_u, u in enumerate(units):
+                if not isinstance(u, dict):
+                    continue
+                ms = [m.group(0) for m in mod_ped.PED3_DETECT_RE.finditer(u.get("spoken", ""))]
+                if ms:
+                    tr_ped_hits.append((f"{fn}[{idx_u}]", ms))
+        self.assertEqual(tr_ped_hits, [], f"Remaining transcript PED-3 pedantry hits: {tr_ped_hits[:5]}")
 
         # 2d. clean_visible_disclaimers cleans visible prose/aria-label while preserving id attributes
         spec_cd = importlib.util.spec_from_file_location(

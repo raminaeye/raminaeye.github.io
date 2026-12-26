@@ -30,6 +30,9 @@ Single source of truth for clean, publication-grade, overlap-free diagrams and i
   - Non-plot box diagrams must stay within **`<= 7` card boxes** and **`<= 10` non-numeric labels**, `>= 16px` clear gap at `390px`, `>= 11px` rendered phone text, `1` flow direction, and `0` arrow crossings. Never split small grid cells into `4` unlabelled shaded triangles or `4px` barcode rows.
   - `audit_page.py` warns when `boxes > 7` **or** `(boxes >= 4 and non_numeric_labels > 10)` on legacy sweeps, and promotes `DIAG-13` to a **blocking exit-`1` error under `--strict-density`** (mandatory for all new or redesigned figures).
   - **10-Second Cold Reader Test & Before/After Proof:** A cold reader viewing the figure at `390px` for `10` seconds must state its `1` takeaway without zooming. Every diagram redesign requires **Before and After rendered screenshots at both `1280px` and `390px`**.
+- **DIAG-15 (Valid SVG closing tags, full content width, and compact legend SVGs):**
+  - Never emit mismatched `<path ...></line>` closing tags (breaks the HTML SVG parser and truncates the diagram; hard error in `audit_page.py`).
+  - Figures fill the full content width centered (`margin-left:0;margin-right:0` in `tutorial-nav.js`, never squeezed by browser default `40px` `<figure>` margins); legend arrow SVGs stay compact inline (`<= 52px`, never full-width boxes).
 
 ## Dense-Diagram Fail-to-Remedy Table (`DIAG-13`)
 

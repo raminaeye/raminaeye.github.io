@@ -212,3 +212,10 @@ All earlier feedback sections above remain **un-cleared** pending Ramin's phone 
 - Site-wide ruling on moving all `<figcaption>` text into dropdowns (not yet automated globally).
 - **Explicitly UNTESTED:** Ramin's phone reload / GitHub Pages CDN cache rollover (`wt-sw-252` / `wt-static-v258`), ear/audio playback & live marker sync, and pixel-by-pixel visual inspection outside the browser-checked page set.
 
+### Follow-Up Pass (`wt-sw-253` / `wt-static-v259` / `20261231ap`) — Skills Sync & Remaining Systemic Cleanups
+- **Skills synchronized (`12 skills checked, 0 errors`):** Updated `skills/tutorial-studio/SKILL.md`, `contracts/page-contract.md`, and `contracts/diagram-contract.md` with `R390-7` (top `← All tutorials`, bottom `Prev`/`Next` only), `R390-10` (zero logging/`plt.*`), `R390-16` (chromatic `.eq-line` + dark contrast), `EQ-ARITH-1`, `TBL-DEF-1`, `DIAG-15` (mismatched `<path></line>`), full-width figures (`margin-left:0;margin-right:0`), compact `<= 52px` legend SVGs, and `TOOL-3` (`.wk-panel` step captions directly beneath `.wk-dots` above `<figure>`).
+- **Remaining `.wk-dots` step panels moved above `<figure>`:** **2 → 0** (`dino`, `simsiam`; now 0 `.wk-dots` widgets across all 194 tutorials have `.wk-panel` below `<figure>`).
+- **Remaining wrapped `= (\n` code blocks & split equation joined:** **3 → 0** (`audio-features`, `multitask-field-guide`, `rl-model-based` — also joined `#rmbQEq` from 4 split lines back to 2 single-line equations).
+- **Bold tags inside `<figcaption>` / `.caption`:** Unwrapped **11 → 0** `<strong>`/`<b>` tags across **6** tutorials (`data-augmentation`, `gru`, `rnn`, `sampling` ×2, `uncertainty-weighting`) and added `figcaption strong, figcaption b, .caption strong, .caption b { font-weight: 400 !important }` in `tutorial-nav.js`.
+- **Unit test:** Added `DIAG-15` regression test in `skills/tutorial-studio/tests/test_studio_gates.py`.
+

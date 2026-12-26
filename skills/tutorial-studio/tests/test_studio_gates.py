@@ -1093,6 +1093,14 @@ class TestSiteWideModernThemeAndPrivacyGates(unittest.TestCase):
             self.assertEqual(len(arith_errs), 1, arith_errs)
             self.assertTrue(any(e.startswith("TBL-DEF-1") for e in errs_p), errs_p)
 
+            _make_page(
+                tmp,
+                "t-diag15",
+                '<figure id="f1"><svg viewBox="0 0 100 100"><path d="M0 0L10 10"></line></svg><figcaption>Figure 1. Broken.</figcaption></figure>',
+            )
+            errs_d15, _ = audit_page(tmp, "t-diag15.html")
+            self.assertTrue(any(e.startswith("DIAG-15") for e in errs_d15), errs_d15)
+
 
 if __name__ == "__main__":
     unittest.main()

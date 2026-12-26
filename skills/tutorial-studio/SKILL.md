@@ -26,10 +26,11 @@ python3 $T/new_page.py <slug> --title "My Title"          # 5. Scaffold a 0-erro
 python3 $T/autofix_page.py <slug> --apply                 # 6. Autofix formatting, .eq-drop, term keys, SVG IDs
 python3 $T/fix_dropdown_heads.py --apply                  # 7. Populate empty/Line-N/generic dropdown heads with concept names
 python3 $T/prune_basic_legend_terms.py --apply            # 8. Prune basic undergrad ops/punctuation from .eq-legend
-python3 $T/clean_visible_disclaimers.py --apply           # 9. Remove visible made-up/illustrative/not-measured disclaimers
-python3 $T/audit_transcript_sync.py [--apply --queue feedback/SPLICE-QUEUE.json] # 10. Keep transcripts synced with HTML & build part-splice queue
-python3 $T/sync_markers.py <slug> [--timings w.json] --apply # 11. Auto-tag, compile sidecar, verify markers in Chrome
-python3 $T/stitch_audio.py diff|stitch|splice <slug> ...  # 12. Per-unit WAV diff, stitch (-16 LUFS), or MP3 splice
+python3 $T/clean_basic_math_pedantry.py --apply           # 9. Remove basic-algebra/bracket/filler pedantry (PED-3)
+python3 $T/clean_visible_disclaimers.py --apply           # 10. Remove visible made-up/illustrative/not-measured disclaimers
+python3 $T/audit_transcript_sync.py [--apply --queue feedback/SPLICE-QUEUE.json] # 11. Keep transcripts synced with HTML & build part-splice queue
+python3 $T/sync_markers.py <slug> [--timings w.json] --apply # 12. Auto-tag, compile sidecar, verify markers in Chrome
+python3 $T/stitch_audio.py diff|stitch|splice <slug> ...  # 13. Per-unit WAV diff, stitch (-16 LUFS), or MP3 splice
 ```
 
 ## Routing Table (Read `DECISIONS.md` + ONLY the Files Listed for Your Task)
@@ -65,4 +66,4 @@ python3 $T/stitch_audio.py diff|stitch|splice <slug> ...  # 12. Per-unit WAV dif
 7. **Generalize systemic fixes:** Fix class-level bugs once in `tutorial-nav.js`/shared tools, guard them in `audit_dark_mode.py` + `test_studio_gates.py`, and run `audit_rendered_390.py --all --workers 4`.
 8. **Code, equations, arrows & nav (`ONE-LINE-1` / `R390-2,7,8`):** Never split one-line code/equations for phones (scroll inside `<pre>`/`.eq-line`, `0px` page overflow). Keep short comments inline (none above code, none on `print()`). Flow arrows straight or orthogonal zigzag (vectors/leaders may stay diagonal). `.eq-drop-head` uses concept names (never empty or `Line/Step/Part N`), one equation per dropdown. Register every tutorial in `tutorial-nav.js` `ORDER`/`TITLES` so top + bottom `nav.tut-seq` render with visible `.seq-t` titles at `390px`.
 9. **Sync transcripts (`audit_transcript_sync.py`):** Update `podcasts/<slug>-walkthrough-script.json` (preserving `[[part:...]]` tags) and `feedback/SPLICE-QUEUE.json` whenever prose/disclaimers change so Muse splices parts only.
-10. **Mechanism-first visuals, delicate controls & undergrad legends (`TOOL-STYLE-1` / `FIG-CAP-1` / `TOOL-SPACE-1` / `EQ-LEG-1` / `EQ-VIS-1` / `R390-9`):** Ban text-only stacked boxes, counting-dot toys, and list-only tools — show the mechanism changing with label/value spacing (`TOOL-SPACE-1`). Keep buttons, `26px` circular step dots, readouts, and captions compact and `font-weight: 400` (`TOOL-STYLE-1`, `FIG-CAP-1`); explanations belong in dropdowns. Legends define **new** variables only — never `=`, `+`, `-`, `/`, `sum`, `prod`, `min`, `max`, `log`, `exp`, `sin`, `cos`, `sqrt`, `:`, `;`, `{}`, `||`. Keep stepped `.eq-line` visible (`opacity: 1`) with complete non-truncated dropdown heads.
+10. **Mechanism-first visuals & undergrad-engineering bar (`PED-3` / `TOOL-STYLE-1` / `FIG-CAP-1` / `TOOL-SPACE-1` / `EQ-LEG-1` / `EQ-VIS-1` / `R390-9`):** Ban text-only stacked boxes, counting-dot toys, and list-only tools (`TOOL-SPACE-1`). Keep buttons, `26px` step dots, readouts, and captions compact and `font-weight: 400`. Never define basic algebra, operators, brackets, Greek names, `"the dot means multiply"`, or pad with `"Read as a whole, ..."` / overly cautious filler — run `prune_basic_legend_terms.py` + `clean_basic_math_pedantry.py`. Keep stepped `.eq-line` visible (`opacity: 1`) with non-truncated dropdown heads.

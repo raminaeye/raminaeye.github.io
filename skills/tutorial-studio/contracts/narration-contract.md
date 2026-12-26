@@ -15,7 +15,7 @@ Single source of truth for walkthrough transcripts and Lily (second narrator) Q&
 - **TR-7:** Open every figure with `"Let's take a look at figure N."` and walk its parts via `[[part:ID]]`.
 - **TR-8 (Natural spoken math & identifiers — `examples/spoken-math.md`):**
   - Translate symbol chains into plain teacher speech (*"the new policy's chance for that move divided by the old policy's chance"*, never *"pi sub theta of a sub t..."*).
-  - Keep `1` canonical spoken name per symbol across the tutorial and **re-name every symbol in plain words inside every equation unit** (definitions do not carry across units).
+  - Keep `1` canonical spoken name per **domain-specific** variable across the tutorial (never define basic operators, brackets, fractions, Greek pronunciations, or pedantically re-explain obvious algebra in every unit; see `PED-3`).
   - Speak underscore identifiers and bracket keys as plain words (`hidden_size` -> *"hidden size"*, `state['v']` -> *"state entry v"*; `0` spoken `"underscore"` or bracket/quote syntax — checked by `TR-8a/b/c`).
   - Speak actual demo anchor values (never *"the readout prints values"*) and never state unshown computed values.
 - **TR-9 (Equation choreography):** Multi-line cards open with a `groupTalk: true` overview walking `[[line:1]]..[[line:N]]`, then walk each line's terms (`[[term:KEY]]`), then `Intuition`, `Mathematics`, and `Example` while keeping `[[term:KEY]]` tags so the marker stays on the equation.

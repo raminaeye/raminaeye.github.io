@@ -250,6 +250,17 @@ def audit_page(repo: str, html_name: str, strict_density: bool = False):
     except Exception:
         pass
 
+    # PED-3: Undergrad-engineering anti-pedantry check in visible prose/equation explanations
+    try:
+        from clean_basic_math_pedantry import find_pedantry_hits
+        ped_hits = find_pedantry_hits(str(body))
+        if ped_hits:
+            warnings.append(
+                f"PED-3 {html_name}: {len(ped_hits)} basic-algebra pedantry phrase(s) ({', '.join(ped_hits[:3])}); run clean_basic_math_pedantry.py --apply."
+            )
+    except Exception:
+        pass
+
     # DROP-1 / DROP-2: Never ship an empty dropdown body, and flag oversized bodies (> 200 words; .ref-drop exempt)
     for dcls, bsel in (("eq-drop", ".eq-drop-body"), ("fig-drop", ".fig-drop-body, .adc-drop-body, .lti-drop-body"), ("code-drop", ".code-drop-body"), ("ref-drop", ".ref-drop-body")):
         for d in body.find_all(class_=dcls):

@@ -827,6 +827,45 @@ class TestSiteWideModernThemeAndPrivacyGates(unittest.TestCase):
         self.assertIn('stroke:none!important;paint-order:normal!important', nav_js)
         self.assertIn('max-width:none!important;height:inherit!important;margin-left:0!important;margin-right:0!important', nav_js)
 
+        # 2c-v. clean_basic_math_pedantry strips basic-algebra pedantry & repo has 0 remaining PED-3 hits
+        spec_ped = importlib.util.spec_from_file_location(
+            "clean_basic_math_pedantry",
+            os.path.join(REPO_ROOT, "skills", "tutorial-studio", "tools", "clean_basic_math_pedantry.py"),
+        )
+        mod_ped = importlib.util.module_from_spec(spec_ped)
+        spec_ped.loader.exec_module(mod_ped)
+        sample_ped = (
+            '<div class="eq-why-part" data-part="mathematics">'
+            'The reward <var>\\(r_t\\)</var>, read as tau, multiplies the mask, the dot means multiply, and the gap shrinks. '
+            'The small bracket opens here and closes after the score. '
+            'The min reads as the smaller of the two. '
+            'The arrow means replace. '
+            'Read as a whole, the policy improves.'
+            '</div>'
+        )
+        cleaned_ped, ped_n = mod_ped.clean_section_html(sample_ped)
+        self.assertGreaterEqual(ped_n, 5, cleaned_ped)
+        self.assertIn("multiplies the mask", cleaned_ped)
+        self.assertNotIn("the dot means multiply", cleaned_ped.lower())
+        self.assertNotIn("read as tau", cleaned_ped.lower())
+        self.assertNotIn("small bracket opens", cleaned_ped.lower())
+        self.assertNotIn("min reads as the smaller", cleaned_ped.lower())
+        self.assertNotIn("arrow means replace", cleaned_ped.lower())
+        self.assertNotIn("read as a whole,", cleaned_ped.lower())
+        repo_ped_hits = []
+        for dirpath, _, filenames in os.walk(tut_root):
+            if os.path.basename(dirpath) != "sections":
+                continue
+            for fn in filenames:
+                if not fn.endswith(".html"):
+                    continue
+                fp = os.path.join(dirpath, fn)
+                with open(fp, "r", encoding="utf-8") as fh:
+                    hits = mod_ped.find_pedantry_hits(fh.read())
+                if hits:
+                    repo_ped_hits.append((os.path.relpath(fp, REPO_ROOT), hits))
+        self.assertEqual(repo_ped_hits, [], f"Remaining PED-3 pedantry hits: {repo_ped_hits[:5]}")
+
         # 2d. clean_visible_disclaimers cleans visible prose/aria-label while preserving id attributes
         spec_cd = importlib.util.spec_from_file_location(
             "clean_visible_disclaimers",

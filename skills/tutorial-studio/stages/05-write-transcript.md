@@ -29,7 +29,7 @@
 
 ## Steps
 1. Write the natural two-voice transcript (`Helio` narrator + `Lily` questioner) in `snake_case`, following `narration-contract.md`:
-   - Natural spoken math (`TR-8`, `examples/spoken-math.md`)—re-name every symbol in plain words inside **every** equation unit (definitions do not carry across units).
+   - Natural spoken math (`TR-8`, `examples/spoken-math.md`)—name only **domain-specific** variables naturally in plain speech; never define basic algebra, operators, brackets, or pedantically repeat obvious symbols (`PED-3`).
    - Zero figure→prose repetition (`TR-3`), zero verbatim duplicates (`TR-4`), zero production jargon (`TR-JARGON`), zero possessive repo/course mentions (`TR-PERS`), and every `Figure N` / `Table N` matches the actual page (`TR-REF`).
    - Equation choreography (`TR-9`): `groupTalk` overview → term walk → Intuition / Mathematics / Example (marker stays on the equation).
    - Interactive tool pacing (`TR-10`): 1 `[[step:N]]` per stage, ending with `tryIt`.

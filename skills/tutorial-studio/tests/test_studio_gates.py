@@ -944,14 +944,14 @@ class TestSiteWideModernThemeAndPrivacyGates(unittest.TestCase):
         self.assertIn("var(--fig-teal)", svg_out)
         self.assertIn("var(--fig-amber)", svg_out)
 
-        # R390-10..15 probe failures
+        # R390-10..15 probe failures (tightened thresholds: <8px gutter, >28px step dots, active eqt-active, div code, closed-body disclaimers)
         errs_10_15, _ = mod_390.evaluate_probe_payload(
             {
                 "theme": "dark", "innerWidth": 390, "overflowPx": 0, "preOverflowViewport": 0,
                 "codeBlockCount": 1, "unhighlightedCodeBlocks": 0, "coloredTerms": 5,
                 "meansColored": 0, "boldProseStrong": 0, "openRefsAtRest": 0,
                 "seqNavCount": 2, "bottomSeqVisibleTitles": 2, "badEqHeads": [],
-                "hiddenEqLines": 0, "truncEqHeads": [], "disclaimerHit": "",
+                "hiddenEqLines": 0, "truncEqHeads": [], "disclaimerHit": "toy run",
                 "printAssertHits": 1, "outputBoxCount": 1, "badGutterCount": 1,
                 "whiteBoxes": ["box1:rgb(255, 255, 255)"], "badStepDots": 2,
                 "boxedEqTerms": 1, "badDropHeads": ["Line 1: Foo"], "dupFigHeads": 1,
@@ -959,8 +959,20 @@ class TestSiteWideModernThemeAndPrivacyGates(unittest.TestCase):
             },
             rc=0, dom_len=5000,
         )
-        for code in ("R390-10", "R390-11", "R390-12", "R390-13", "R390-14", "R390-15"):
+        for code in ("R390-6", "R390-10", "R390-11", "R390-12", "R390-13", "R390-14", "R390-15"):
             self.assertTrue(any(code in e for e in errs_10_15), f"Missing {code} in {errs_10_15}")
+        self.assertTrue(any("<8px" in e for e in errs_10_15), errs_10_15)
+        r390_src = open(os.path.join(REPO_ROOT, "skills", "tutorial-studio", "tools", "audit_rendered_390.py"), encoding="utf-8").read()
+        self.assertIn("sr.width > 28", r390_src)
+        self.assertIn("probeEqt.classList.add('eqt-active')", r390_src)
+        self.assertIn(".tl-code", r390_src)
+        self.assertIn("bodyClone.textContent", r390_src)
+        # audit_page.py must enforce EQ-LEG-1 and PED-3 as hard errors with no silent try/except pass
+        ap_src = open(os.path.join(REPO_ROOT, "skills", "tutorial-studio", "tools", "audit_page.py"), encoding="utf-8").read()
+        self.assertNotIn('warnings.append(f"EQ-LEG-1', ap_src)
+        self.assertNotIn('warnings.append(\n                f"PED-3', ap_src)
+        self.assertIn('errors.append(f"EQ-LEG-1', ap_src)
+        self.assertIn('errors.append(\n            f"PED-3', ap_src)
 
         # 2d. clean_visible_disclaimers cleans visible prose/aria-label while preserving id attributes
         spec_cd = importlib.util.spec_from_file_location(

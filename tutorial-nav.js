@@ -423,7 +423,7 @@
      busts the cache; the registry is baked into the script. */
   try {
     var wts = document.createElement('script');
-    wts.src = href('walkthrough-player.js?v=20261231al');
+    wts.src = href('walkthrough-player.js?v=20261231am');
     wts.async = true;
     (document.head || document.documentElement).appendChild(wts);
   } catch (e) { /* nav keeps working */ }
@@ -1045,9 +1045,9 @@
     'html[data-theme="dark"] .dc-quote .dc-loop{background:rgba(251,191,36,.28)!important;color:#FFE9B0!important}' +
     'html[data-theme="dark"] pre,html[data-theme="dark"] pre code{background:#0E131B!important;color:#B8C4D4!important;border-color:#2B3648!important;border-radius:12px!important}' +
     'pre{padding:14px 16px!important;box-sizing:border-box!important}' +
-    'pre.cs{overflow-x:auto!important;-webkit-overflow-scrolling:touch;line-height:1.65!important;padding:14px 16px 14px 38px!important;box-sizing:border-box!important}' +
+    'pre.cs{overflow-x:auto!important;-webkit-overflow-scrolling:touch;line-height:1.65!important;padding:14px 16px 14px 42px!important;box-sizing:border-box!important}' +
     'pre.cs .cs-g{left:6px!important;width:16px!important}' +
-    '@media (max-width:480px){pre{padding:12px 14px!important}pre.cs{padding:12px 14px 12px 34px!important}}' +
+    '@media (max-width:480px){pre{padding:12px 14px!important}pre.cs{padding:12px 14px 12px 38px!important}}' +
     /* One line rule, Ramin 2026-12-25: code and equations meant to be one
        line stay one line everywhere, never split or wrapped for phone.
        Long lines scroll inside their own block, page never overflows. */
@@ -1059,7 +1059,7 @@
     /* TOOL-STYLE-1: Delicate, compact, non-bold tool controls and circular 26px step dots */
     '.demo .play-btn,.demo .qw-btn,.demo .demo-btn,.demo .demo-buttons button{font-size:12px!important;font-weight:400!important;padding:5px 11px!important;min-height:32px!important;line-height:1.2!important}' +
     '.wt-stepdots,.step-dots,.walk-dots,.dt-dots,.nas-dots{display:inline-flex!important;flex-wrap:wrap!important;gap:4px!important;align-items:center!important}' +
-    '.wt-stepdot,.step-dot,.dt-dot,.nas-dot,.walk-dots button,.dt-dots button,.nas-dots button,.demo button[data-step],.demo [class*="-dots"] button{flex:0 0 26px!important;width:26px!important;height:26px!important;min-width:26px!important;min-height:26px!important;padding:0!important;border-radius:50%!important;font-size:11px!important;font-weight:400!important;line-height:1!important;display:inline-flex!important;align-items:center!important;justify-content:center!important}' +
+    'button.wt-stepdot,button.step-dot,button.dt-dot,button.nas-dot,button.ps-dot,button.walk-dot,button.cg-stepdot,button.step-btn,button.seg-btn,.seg button.step-dot,.wt-stepdot,.step-dot,.dt-dot,.nas-dot,.ps-dot,.walk-dot,.cg-stepdot,.step-btn,.seg-btn,#mrK1,#mrK2,.demo button[data-s],.demo button.duel-kbtn[data-a="1"],.walk-dots button,.dt-dots button,.nas-dots button,.demo button[data-step],.demo [class*="-dots"] button{box-sizing:border-box!important;flex:0 0 26px!important;width:26px!important;height:26px!important;min-width:26px!important;min-height:26px!important;padding:0!important;border-radius:50%!important;font-size:11px!important;font-weight:400!important;line-height:1!important;display:inline-flex!important;align-items:center!important;justify-content:center!important}' +
     /* FIG-CAP-1: Captions and readouts under diagrams stay delicate and smaller than the plot */
     'figcaption,.caption,.demo-read,.step-outcome,.walk-outcome,.rl-out,.eq-note{font-size:12.5px!important;font-weight:400!important;line-height:1.45!important;margin:6px 0 8px!important}' +
     /* TOOL-SPACE-1: Clear spacing between label and value inside tool/diagram boxes */
@@ -1405,7 +1405,7 @@
     return false;
   }
   function fixAdaptiveDarkBoxes(isDark) {
-    var els = document.querySelectorAll('svg[data-theme-svg="adaptive"] rect, .demo [class*="box"], .demo [class*="-op"]');
+    var els = document.querySelectorAll('svg[data-theme-svg="adaptive"] rect, figure div, .demo div, .diagram div');
     for (var i = 0; i < els.length; i++) {
       var el = els[i];
       var prop = el.tagName.toLowerCase() === 'rect' ? 'fill' : 'background-color';
@@ -1421,7 +1421,7 @@
         continue;
       }
       var rr = el.getBoundingClientRect();
-      if (rr.width * rr.height < 800) continue;
+      if (rr.width * rr.height < 400) continue;
       var rcs = getComputedStyle(el);
       if (parseFloat(rcs.opacity || '1') < 0.4) continue;
       var col = prop === 'fill' ? rcs.fill : rcs.backgroundColor;
@@ -1922,6 +1922,11 @@
     setTimeout(fixDarkModeInlineColors, 500);
     setTimeout(fixDarkModeInlineColors, 1400);
     setTimeout(fixDarkModeInlineColors, 3200);
+    window.addEventListener('load', function () {
+      setTimeout(function () {
+        fixAdaptiveDarkBoxes((document.documentElement.getAttribute('data-theme') || 'dark') === 'dark');
+      }, 350);
+    });
     var i, nav, label, btn, strip, tabLabel, prev;
     /* "Before you start" pills: dropdown, always defaults to minimized,
        even when the page ships the nav with an open class. */

@@ -102,7 +102,7 @@ function dgArt(d) { var s = String(d); return (s[0] === '8' || (s.length % 3 ===
   var slider = document.getElementById('dgW'), val = document.getElementById('dgWVal'), out = document.getElementById('dgToolOut'), live = document.getElementById('dgToolLive'), liveT = null;
   var grp = document.getElementById('dgCls'), cls = 7, btns = [], cache = {};
   for (j = 0; j < 10; j++) (function(j){
-    var b = document.createElement('button'); b.type = 'button'; b.textContent = String(j); b.setAttribute('aria-label', 'Ask for digit ' + j);
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'step-dot'; b.textContent = String(j); b.setAttribute('aria-label', 'Ask for digit ' + j);
     b.addEventListener('click', function(){ cls = j; draw(); }); grp.appendChild(b); btns.push(b);
   })(j);
   function fmt(w){ return String(w); }

@@ -115,16 +115,24 @@ JS_PROBE = r"""
       if (fw >= 600) boldProseStrong++;
     }
     var openRefs = document.querySelectorAll('.ref-drop.ref-open').length;
-    var bodyTxt = (document.body.innerText || '');
-    var discMatch = bodyTxt.match(/\b(?:no cited source|made-up|made up for|invented values,\s*not measured|illustrative|not measured results|not read from a real model)\b/i);
-    // R390-10: print() / assert in <pre> and .output boxes
+    var bodyClone = document.body.cloneNode(true);
+    var stripNodes = bodyClone.querySelectorAll('script, style');
+    for (var sn = 0; sn < stripNodes.length; sn++) stripNodes[sn].remove();
+    var bodyTxt = (bodyClone.textContent || '');
+    var discMatch = bodyTxt.match(/\b(?:made[- ]up for|no cited source|invented values,\s*not measured|not measured results|not read from a real model|illustrative|toy run)\b/i);
+    // R390-10: print() / assert in <pre> or code-like divs and .output boxes
     var printAssertHits = 0;
     for (var pi = 0; pi < pres.length; pi++) {
       var pt = pres[pi].textContent || '';
       if (/^\s*(?:print\s*\(|assert\b)/m.test(pt)) printAssertHits++;
     }
+    var codeDivs = document.querySelectorAll('.tl-code, .tl-line.tl-code, [class*="code-line"]');
+    for (var cdi = 0; cdi < codeDivs.length; cdi++) {
+      var cdt = codeDivs[cdi].textContent || '';
+      if (/^\s*(?:print\s*\(|assert\b)/m.test(cdt)) printAssertHits++;
+    }
     var outputBoxCount = document.querySelectorAll('.output, .code-out, .py-out, .print-out').length;
-    // R390-11: pre.cs gutter gap & right padding
+    // R390-11: pre.cs gutter gap (>= 8px) & right padding
     var badGutterCount = 0;
     var csPres = document.querySelectorAll('pre.cs');
     for (var ci = 0; ci < csPres.length; ci++) {
@@ -141,10 +149,10 @@ JS_PROBE = r"""
           if (gr.width > 0) maxG = Math.max(maxG, gr.right);
         }
         var cr = ccode.getBoundingClientRect();
-        if (maxG > -9999 && (cr.left - maxG) < 4) badGutterCount++;
+        if (maxG > -9999 && (cr.left - maxG) < 8) badGutterCount++;
       }
     }
-    // R390-12: dark-mode large desaturated white/pale boxes in adaptive SVGs or .demo
+    // R390-12: dark-mode desaturated white/pale boxes in adaptive SVGs, figure, .demo, or .diagram
     function isPaleWhite(col) {
       var m = (col || '').match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/);
       if (!m) return false;
@@ -158,11 +166,11 @@ JS_PROBE = r"""
     var whiteBoxes = [];
     var curTheme = document.documentElement.getAttribute('data-theme') || 'dark';
     if (curTheme === 'dark') {
-      var rects = document.querySelectorAll('svg[data-theme-svg="adaptive"] rect, .demo [class*="box"], .demo [class*="-op"]');
+      var rects = document.querySelectorAll('svg[data-theme-svg="adaptive"] rect, figure div, .demo div, .diagram div');
       for (var ri = 0; ri < rects.length; ri++) {
         var rel = rects[ri];
         var rr = rel.getBoundingClientRect();
-        if (rr.width * rr.height < 800) continue;
+        if (rr.width * rr.height < 400) continue;
         var rcs = getComputedStyle(rel);
         var bg = rel.tagName.toLowerCase() === 'rect' ? rcs.fill : rcs.backgroundColor;
         var op = parseFloat(rcs.opacity || '1');
@@ -170,24 +178,32 @@ JS_PROBE = r"""
         if (isPaleWhite(bg)) whiteBoxes.push((rel.id || rel.className || rel.tagName) + ':' + bg);
       }
     }
-    // R390-13: oversized/bold step dots & .eqt.eqt-active box-shadow
+    // R390-13: oversized/bold step dots (>28px or >=600) & active .eqt.eqt-active box-shadow
     var badStepDots = 0;
-    var stepBtns = document.querySelectorAll('.demo button[data-step], .wt-stepdot, .step-dot, .dt-dot, .nas-dot');
+    var stepBtns = document.querySelectorAll('.demo button, .wt-stepdot, .step-dot, .dt-dot, .nas-dot, .kd-dot, .qsw-dot, .it-dot');
     for (var sd = 0; sd < stepBtns.length; sd++) {
       var sb = stepBtns[sd];
+      if (sb.classList.contains('eig-bar-btn')) continue;
       var sbt = (sb.textContent || '').trim();
       if (!/^\d{1,2}$/.test(sbt)) continue;
       var sr = sb.getBoundingClientRect();
       if (sr.width === 0) continue;
       var sfw = parseInt(getComputedStyle(sb).fontWeight || '400', 10);
-      if (sr.width > 36 || sfw >= 600) badStepDots++;
+      if (sr.width > 28 || sfw >= 600) badStepDots++;
     }
     var boxedEqTerms = 0;
+    var probeEqt = document.querySelector('.katex .eqt');
+    var addedTempActive = false;
+    if (probeEqt && !probeEqt.classList.contains('eqt-active')) {
+      probeEqt.classList.add('eqt-active');
+      addedTempActive = true;
+    }
     var actTerms = document.querySelectorAll('.eqt.eqt-active');
     for (var at = 0; at < actTerms.length; at++) {
       var bs = getComputedStyle(actTerms[at]).boxShadow;
       if (bs && bs !== 'none') boxedEqTerms++;
     }
+    if (addedTempActive && probeEqt) probeEqt.classList.remove('eqt-active');
     // R390-14: empty / Line N drop heads + repeated figcaption == fig-drop-head
     var badDropHeads = [];
     var allHeads = document.querySelectorAll('.eq-drop-head, .fig-drop-head, .code-drop-head');
@@ -382,7 +398,7 @@ def evaluate_probe_payload(payload: dict | None, rc: int = 0, dom_len: int = 0) 
     if payload.get("printAssertHits", 0) > 0 or payload.get("outputBoxCount", 0) > 0:
         errs.append(f"R390-10 ({theme}): {payload.get('printAssertHits', 0)} <pre> block(s) with print()/assert and {payload.get('outputBoxCount', 0)} .output box(es)")
     if payload.get("badGutterCount", 0) > 0:
-        errs.append(f"R390-11 ({theme}): {payload['badGutterCount']} pre.cs block(s) with tight step-number gutter (<4px) or <10px right padding")
+        errs.append(f"R390-11 ({theme}): {payload['badGutterCount']} pre.cs block(s) with tight step-number gutter (<8px) or <10px right padding")
     if theme == "dark" and payload.get("whiteBoxes"):
         errs.append(f"R390-12 ({theme}): large white/pale box(es) in dark mode: {payload['whiteBoxes']}")
     if payload.get("badStepDots", 0) > 0 or payload.get("boxedEqTerms", 0) > 0:

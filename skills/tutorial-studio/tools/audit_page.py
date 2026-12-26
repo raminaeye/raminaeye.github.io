@@ -241,25 +241,19 @@ def audit_page(repo: str, html_name: str, strict_density: bool = False):
             warnings.append(f"PREREQ-1 {html_name}: <nav class=\"prereq open\"> is open at rest; remove open class so prerequisites start minimized.")
 
     # EQ-LEG-1: Undergrad-engineering bar — equation legends define only NEW variables, never basic ops/punctuation
-    try:
-        from prune_basic_legend_terms import is_basic_legend_item
-        for leg in body.find_all("div", class_="eq-legend"):
-            for it in leg.find_all("span", class_="eq-item", recursive=False):
-                if is_basic_legend_item(str(it)):
-                    warnings.append(f"EQ-LEG-1 {html_name}: basic undergrad symbol/operator in .eq-legend ({it.get_text(' ', strip=True)[:40]}); run prune_basic_legend_terms.py --apply.")
-    except Exception:
-        pass
+    from prune_basic_legend_terms import is_basic_legend_item
+    for leg in body.find_all("div", class_="eq-legend"):
+        for it in leg.find_all("span", class_="eq-item", recursive=False):
+            if is_basic_legend_item(str(it)):
+                errors.append(f"EQ-LEG-1 {html_name}: basic undergrad symbol/operator in .eq-legend ({it.get_text(' ', strip=True)[:40]}); run prune_basic_legend_terms.py --apply.")
 
     # PED-3: Undergrad-engineering anti-pedantry check in visible prose/equation explanations
-    try:
-        from clean_basic_math_pedantry import find_pedantry_hits
-        ped_hits = find_pedantry_hits(str(body))
-        if ped_hits:
-            warnings.append(
-                f"PED-3 {html_name}: {len(ped_hits)} basic-algebra pedantry phrase(s) ({', '.join(ped_hits[:3])}); run clean_basic_math_pedantry.py --apply."
-            )
-    except Exception:
-        pass
+    from clean_basic_math_pedantry import find_pedantry_hits
+    ped_hits = find_pedantry_hits(str(body))
+    if ped_hits:
+        errors.append(
+            f"PED-3 {html_name}: {len(ped_hits)} basic-algebra pedantry phrase(s) ({', '.join(ped_hits[:3])}); run clean_basic_math_pedantry.py --apply."
+        )
 
     # DROP-1 / DROP-2: Never ship an empty dropdown body, and flag oversized bodies (> 200 words; .ref-drop exempt)
     for dcls, bsel in (("eq-drop", ".eq-drop-body"), ("fig-drop", ".fig-drop-body, .adc-drop-body, .lti-drop-body"), ("code-drop", ".code-drop-body"), ("ref-drop", ".ref-drop-body")):

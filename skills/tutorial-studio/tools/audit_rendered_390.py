@@ -298,6 +298,62 @@ JS_PROBE = r"""
         if (bsr.width > 0 && bsr.left < bfr.left - 4) svgBleedLeft++;
       }
     }
+    // R390-16: rendered uncolored .eq-line equations + dark-mode tool/figure non-SVG text contrast >= 4.5:1
+    var uncoloredEqLines = 0;
+    var allEqLines = document.querySelectorAll('.eq-line');
+    for (var eqi = 0; eqi < allEqLines.length; eqi++) {
+      var eql = allEqLines[eqi];
+      var eqcs = getComputedStyle(eql);
+      if (eqcs.display === 'none' || eqcs.visibility === 'hidden') continue;
+      if (!eql.querySelector('.katex')) continue;
+      if (!eql.querySelector('[style*="color"], .eqt, [data-wt-eqcol]')) uncoloredEqLines++;
+    }
+    var lowContrastToolText = [];
+    if (curTheme === 'dark') {
+      function parseColRgb(s) {
+        var mm = (s || '').match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/);
+        return mm ? [+mm[1], +mm[2], +mm[3], mm[4] === undefined ? 1 : parseFloat(mm[4])] : null;
+      }
+      function lumCol(r, g, b) {
+        function c(v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }
+        return 0.2126 * c(r) + 0.7152 * c(g) + 0.0722 * c(b);
+      }
+      var toolEls = document.querySelectorAll('figure *, .demo *, .diagram *');
+      for (var tli = 0; tli < toolEls.length && lowContrastToolText.length < 5; tli++) {
+        var tel = toolEls[tli];
+        if (tel.closest('svg, canvas, pre, code, .sr-only, .eq-drop-body, .fig-drop-body, .code-drop-body, .katex, button:disabled')) continue;
+        var hasOwnTxt = false;
+        for (var tni = 0; tni < tel.childNodes.length; tni++) {
+          if (tel.childNodes[tni].nodeType === 3 && tel.childNodes[tni].textContent.trim()) { hasOwnTxt = true; break; }
+        }
+        if (!hasOwnTxt) continue;
+        var tlr = tel.getBoundingClientRect();
+        if (tlr.width === 0 || tlr.height === 0) continue;
+        var tlcs = getComputedStyle(tel);
+        if (tlcs.display === 'none' || tlcs.visibility === 'hidden' || parseFloat(tlcs.opacity || '1') < 0.4) continue;
+        var fg = parseColRgb(tlcs.color);
+        if (!fg) continue;
+        var stack = [], nd = tel;
+        while (nd) {
+          var nc = parseColRgb(getComputedStyle(nd).backgroundColor);
+          if (nc && nc[3] > 0) stack.push(nc);
+          nd = nd.parentElement;
+        }
+        var bg = [8, 9, 12];
+        for (var stk = stack.length - 1; stk >= 0; stk--) {
+          bg = [
+            Math.round(stack[stk][0] * stack[stk][3] + bg[0] * (1 - stack[stk][3])),
+            Math.round(stack[stk][1] * stack[stk][3] + bg[1] * (1 - stack[stk][3])),
+            Math.round(stack[stk][2] * stack[stk][3] + bg[2] * (1 - stack[stk][3]))
+          ];
+        }
+        var lf = lumCol(fg[0], fg[1], fg[2]), lb = lumCol(bg[0], bg[1], bg[2]);
+        var cr = (Math.max(lf, lb) + 0.05) / (Math.min(lf, lb) + 0.05);
+        if (cr < 4.5) {
+          lowContrastToolText.push((tel.textContent || '').trim().slice(0, 20) + ':' + cr.toFixed(1));
+        }
+      }
+    }
     var out = {
       url: window.location.href,
       theme: curTheme,
@@ -327,7 +383,9 @@ JS_PROBE = r"""
       badDropHeads: badDropHeads.slice(0, 5),
       dupFigHeads: dupFigHeads,
       darkSvgText: darkSvgText.slice(0, 5),
-      svgBleedLeft: svgBleedLeft
+      svgBleedLeft: svgBleedLeft,
+      uncoloredEqLines: uncoloredEqLines,
+      lowContrastToolText: lowContrastToolText
     };
     var sc = document.createElement('script');
     sc.type = 'application/json';
@@ -407,6 +465,8 @@ def evaluate_probe_payload(payload: dict | None, rc: int = 0, dom_len: int = 0) 
         errs.append(f"R390-14 ({theme}): badDropHeads={payload.get('badDropHeads')}, dupFigHeads={payload.get('dupFigHeads', 0)}")
     if (theme == "dark" and payload.get("darkSvgText")) or payload.get("svgBleedLeft", 0) > 0:
         errs.append(f"R390-15 ({theme}): darkSvgText={payload.get('darkSvgText')}, svgBleedLeft={payload.get('svgBleedLeft', 0)}")
+    if payload.get("uncoloredEqLines", 0) > 0 or (theme == "dark" and payload.get("lowContrastToolText")):
+        errs.append(f"R390-16 ({theme}): uncoloredEqLines={payload.get('uncoloredEqLines', 0)}, lowContrastToolText={payload.get('lowContrastToolText')}")
     return errs, False
 
 

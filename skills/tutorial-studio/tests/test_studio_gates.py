@@ -956,11 +956,21 @@ class TestSiteWideModernThemeAndPrivacyGates(unittest.TestCase):
                 "whiteBoxes": ["box1:rgb(255, 255, 255)"], "badStepDots": 2,
                 "boxedEqTerms": 1, "badDropHeads": ["Line 1: Foo"], "dupFigHeads": 1,
                 "darkSvgText": ["Label:rgb(51, 51, 51)"], "svgBleedLeft": 1,
+                "uncoloredEqLines": 2, "lowContrastToolText": ["foo:2.1"],
             },
             rc=0, dom_len=5000,
         )
-        for code in ("R390-6", "R390-10", "R390-11", "R390-12", "R390-13", "R390-14", "R390-15"):
+        for code in ("R390-6", "R390-10", "R390-11", "R390-12", "R390-13", "R390-14", "R390-15", "R390-16"):
             self.assertTrue(any(code in e for e in errs_10_15), f"Missing {code} in {errs_10_15}")
+        # PED-3 v2 detects bar reads given, dot means it multiplies, round brackets, equals sign says, Greek letter
+        spec_pm = importlib.util.spec_from_file_location(
+            "clean_basic_math_pedantry_v2",
+            os.path.join(REPO_ROOT, "skills", "tutorial-studio", "tools", "clean_basic_math_pedantry.py"),
+        )
+        mod_pm = importlib.util.module_from_spec(spec_pm)
+        spec_pm.loader.exec_module(mod_pm)
+        for phrase in ("The bar reads given.", "The dot means it multiplies x.", "The round brackets gather the term.", "The equals sign says both sides match.", "The Greek letter lambda scales it."):
+            self.assertTrue(mod_pm.find_pedantry_hits(f"<p>{phrase}</p>"), f"PED-3 v2 missed: {phrase}")
         self.assertTrue(any("<8px" in e for e in errs_10_15), errs_10_15)
         r390_src = open(os.path.join(REPO_ROOT, "skills", "tutorial-studio", "tools", "audit_rendered_390.py"), encoding="utf-8").read()
         self.assertIn("sr.width > 28", r390_src)

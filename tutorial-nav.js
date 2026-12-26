@@ -423,7 +423,7 @@
      busts the cache; the registry is baked into the script. */
   try {
     var wts = document.createElement('script');
-    wts.src = href('walkthrough-player.js?v=20261231am');
+    wts.src = href('walkthrough-player.js?v=20261231an');
     wts.async = true;
     (document.head || document.documentElement).appendChild(wts);
   } catch (e) { /* nav keeps working */ }
@@ -1019,6 +1019,7 @@
     'html .eqt.eqt-active{box-shadow:none!important;outline:none!important;border:0!important;padding:0 2px!important;border-radius:3px!important}' +
     'html[data-theme="dark"] .t2-gauge .bar{background:#1E2633!important;border-color:#334054!important}' +
     'html[data-theme="dark"] .eq-line,html[data-theme="dark"] .katex,html[data-theme="dark"] .katex-display{color:#F2F4F7!important}' +
+    'html[data-theme="dark"] .eq-line .eq-ln{color:#98A4B3!important}' +
     /* Inline variables colored, Ramin 2026-12-25 simclr N M D z h and
        rl-policy-gradients b J screenshots: plain var/.mvar math and prose
        inline KaTeX take the math violet term color in both themes, weight

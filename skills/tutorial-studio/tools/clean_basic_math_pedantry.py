@@ -73,6 +73,16 @@ _INLINE_SUBS: list[tuple[re.Pattern[str], object]] = [
     (re.compile(r",\s*where\s+the\s+(?:subscript|superscript)\s+(?:means|marks|names|counts)\s+[^,.]+", re.IGNORECASE), ""),
     (re.compile(r"\s+where\s+the\s+(?:subscript|superscript)\s+(?:means|marks|names|counts)\s+[^.,]+", re.IGNORECASE), ""),
     (re.compile(r",\s*the counting numbers\s*,", re.IGNORECASE), ""),
+    (re.compile(r",?\s*(?:where|and)\s+the\s+bar\s+reads\s+given(?:\s*,\s*so\s+[^.,]+)?", re.IGNORECASE), ""),
+    (re.compile(r",\s*and\s+the\s+dot\s+means\s+it\s+multiplies\s+[^.,]+", re.IGNORECASE), ""),
+    (re.compile(r",?\s*written\s+as\s+the\s+letters\s+for\s+\w+\s+in\s+the\s+line,?\s*", re.IGNORECASE), ", "),
+    (
+        re.compile(
+            r"\bThe\s+Greek\s+letter\s+(alpha|beta|gamma|delta|epsilon|eta|theta|lambda|mu|nu|xi|pi|rho|sigma|tau|phi|chi|psi|omega)\b",
+            re.IGNORECASE,
+        ),
+        lambda m: m.group(1).capitalize(),
+    ),
 ]
 
 # Standalone pedantic sentences (matched on a full sentence ending in '.').
@@ -98,6 +108,10 @@ _PEDANTIC_SENT_PATTERNS: list[re.Pattern[str]] = [
     re.compile(r"^Read\s+whole,\s*[^.]+\.$", re.IGNORECASE),
     re.compile(r"^Read\s+together,\s*[^.]+\.$", re.IGNORECASE),
     re.compile(r"^(?:Put|Putting\s+(?:it|this|these))\s+together,\s*[^.]+\.$", re.IGNORECASE),
+    re.compile(r"^The\s+bar\s+reads\s+given\.$", re.IGNORECASE),
+    re.compile(r"^The\s+round\s+brackets?\s+(?:gather|group|hold)\s+[^.]+\.$", re.IGNORECASE),
+    re.compile(r"^The\s+equals\s+sign\s+says\s+[^.]+\.$", re.IGNORECASE),
+    re.compile(r"^The\s+dots?\s+multiply\s+[^.]+\.$", re.IGNORECASE),
 ]
 
 # Lightweight detector exported for audit_page.py PED-3 warnings & tests (checks visible text).
@@ -114,7 +128,11 @@ PED3_DETECT_RE = re.compile(
     r"|written with a (?:tilde|bar|hat|star|prime) (?:over|under)"
     r"|across the double bar"
     r"|the double bar separates"
-    r"|the bar (?:means|reads as|reading as) given"
+    r"|the bar (?:means|reads as|reads|reading as) given"
+    r"|the dot means it multiplies"
+    r"|the round brackets? (?:gather|group|hold)\b"
+    r"|the equals sign says\b"
+    r"|the greek letter (?:alpha|beta|gamma|delta|epsilon|eta|theta|lambda|mu|nu|xi|pi|rho|sigma|tau|phi|chi|psi|omega)"
     r"|the comma means together"
     r"|the membership sign reads as"
     r"|the union sign joins the two sets"

@@ -423,7 +423,7 @@
      busts the cache; the registry is baked into the script. */
   try {
     var wts = document.createElement('script');
-    wts.src = href('walkthrough-player.js?v=20261231ak');
+    wts.src = href('walkthrough-player.js?v=20261231al');
     wts.async = true;
     (document.head || document.documentElement).appendChild(wts);
   } catch (e) { /* nav keeps working */ }
@@ -1088,13 +1088,19 @@
     'html[data-theme="dark"] .canvas-wrap:has(svg[data-theme-svg="adaptive"]){background:transparent!important;border:0!important;padding:0!important;box-shadow:none!important}' +
     'html[data-theme="dark"] figure svg[data-theme-svg="adaptive"],html[data-theme="dark"] .diagram svg[data-theme-svg="adaptive"],html[data-theme="dark"] .demo svg[data-theme-svg="adaptive"]{background:var(--fig-bg)!important;border-radius:14px!important;border:1px solid var(--fig-border)!important;padding:6px;box-sizing:border-box!important;max-width:100%!important;box-shadow:0 12px 32px -14px rgba(0,0,0,.65)}' +
     'svg[data-theme-svg="adaptive"] text,svg[data-theme-svg="adaptive"] tspan{fill:var(--fig-ink)}' +
-    'html[data-theme="dark"] svg[data-theme-svg="adaptive"] text,html[data-theme="dark"] svg[data-theme-svg="adaptive"] tspan{stroke:none!important;paint-order:normal!important}' +
+    'html[data-theme="dark"] svg[data-theme-svg="adaptive"] text,html[data-theme="dark"] svg[data-theme-svg="adaptive"] tspan{stroke:none!important;stroke-width:0!important;paint-order:stroke fill!important}' +
     /* High-specificity (non-!important) dark overrides for legacy .mtd-* SVG classes in page.css so inline style="fill:var(--fig-...)" still wins */
     'html[data-theme="dark"] svg[data-theme-svg="adaptive"] .mtd-box,html[data-theme="dark"] svg[data-theme-svg="adaptive"] .mtd-pic,html[data-theme="dark"] svg[data-theme-svg="adaptive"] .mtd-ring,html[data-theme="dark"] svg[data-theme-svg="adaptive"] .mtd-cart,html[data-theme="dark"] svg[data-theme-svg="adaptive"] .mtd-read,html[data-theme="dark"] svg[data-theme-svg="adaptive"] .mtd-crossbg,html[data-theme="dark"] svg[data-theme-svg="adaptive"] .t1f-box{fill:var(--fig-panel);stroke:var(--fig-border)}' +
     'html[data-theme="dark"] svg[data-theme-svg="adaptive"] .mtd-crossbg{stroke:none}' +
     'html[data-theme="dark"] .sam-op,html[data-theme="dark"] .nas-loop-box,html[data-theme="dark"] .super-op{background:var(--fig-panel)!important;border-color:var(--fig-border)!important;color:var(--fig-ink)!important}' +
     'html[data-theme="dark"] .q-fade::before{background:linear-gradient(to right,var(--fig-bg,#0F141D),rgba(15,20,29,0))!important}' +
     'html[data-theme="dark"] .q-fade::after{background:linear-gradient(to left,var(--fig-bg,#0F141D) 10%,rgba(15,20,29,0))!important}' +
+    'html[data-theme="dark"]{color-scheme:dark}' +
+    'html[data-theme="dark"] table:has(td code){background:none!important}' +
+    '@media (max-width:480px){h1{font-size:clamp(1.35rem,6.5vw,1.75rem)!important;overflow-wrap:break-word!important}}' +
+    '@media (max-width:400px){.figure svg:not([width="0"]):not([aria-hidden="true"]),figure svg:not([width="0"]):not([aria-hidden="true"]){width:100%!important;max-width:100%!important;margin-left:auto!important;margin-right:auto!important}}' +
+    'html[data-theme="dark"] .fsvg .bdg circle{stroke:var(--fig-bg,#0F141D)!important}' +
+    'html[data-theme="dark"] .fsvg .bdg text{fill:var(--fig-bg,#0F141D)!important}' +
     'html[data-theme="dark"] svg[data-theme-svg="adaptive"] .t1f-hi{fill:var(--fig-blue-fill);stroke:var(--fig-blue)}' +
     'html[data-theme="dark"] svg[data-theme-svg="adaptive"] .mtd-barbg,html[data-theme="dark"] svg[data-theme-svg="adaptive"] .mtd-note{fill:var(--fig-grid);stroke:var(--fig-border)}' +
     'html[data-theme="dark"] svg[data-theme-svg="adaptive"] .mtd-sub{fill:var(--fig-muted)}' +
@@ -1379,6 +1385,25 @@
     var f = function (c) { c /= 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); };
     return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
   }
+  function svgOnBrightShape(svg, cx, cy) {
+    var svgr = svg.getBoundingClientRect();
+    var shapes = svg.querySelectorAll('circle, rect, ellipse, polygon');
+    for (var si = shapes.length - 1; si >= 0; si--) {
+      var sh = shapes[si];
+      var sr = sh.getBoundingClientRect();
+      if (sr.width <= 0 || sr.height <= 0) continue;
+      if (cx < sr.left || cx > sr.right || cy < sr.top || cy > sr.bottom) continue;
+      if (sh.tagName.toLowerCase() === 'rect' && svgr.width > 0 && svgr.height > 0 &&
+          sr.width > svgr.width * 0.85 && sr.height > svgr.height * 0.85) continue;
+      var scs = getComputedStyle(sh);
+      if (parseFloat(scs.opacity || '1') < 0.4) continue;
+      if (!scs.fill || scs.fill === 'none') continue;
+      var srgb = parseRgb(scs.fill);
+      if (!srgb || srgb[3] < 0.4) continue;
+      return relLum(srgb[0], srgb[1], srgb[2]) >= 0.28;
+    }
+    return false;
+  }
   function fixAdaptiveDarkBoxes(isDark) {
     var els = document.querySelectorAll('svg[data-theme-svg="adaptive"] rect, .demo [class*="box"], .demo [class*="-op"]');
     for (var i = 0; i < els.length; i++) {
@@ -1411,6 +1436,43 @@
         }
         el.style.setProperty(prop, 'var(--fig-panel)', 'important');
       }
+    }
+    var stexts = document.querySelectorAll('svg[data-theme-svg="adaptive"] text, svg[data-theme-svg="adaptive"] tspan');
+    for (var ti = 0; ti < stexts.length; ti++) {
+      var tel = stexts[ti];
+      if (!isDark) {
+        if (tel.hasAttribute('data-orig-darksvgtext')) {
+          var tv = tel.getAttribute('data-orig-darksvgtext') || '';
+          var tprio = tel.getAttribute('data-orig-darksvgtext-prio') || '';
+          tel.style.removeProperty('fill');
+          if (tv) tel.style.setProperty('fill', tv, tprio);
+          tel.removeAttribute('data-orig-darksvgtext');
+          tel.removeAttribute('data-orig-darksvgtext-prio');
+        }
+        continue;
+      }
+      var tr = tel.getBoundingClientRect();
+      if (tr.width <= 0 || tr.height <= 0) continue;
+      if (!(tel.textContent || '').trim()) continue;
+      var tcs = getComputedStyle(tel);
+      if (tcs.display === 'none' || tcs.visibility === 'hidden') continue;
+      if (parseFloat(tcs.opacity || '1') < 0.4) continue;
+      var trgb = parseRgb(tcs.fill);
+      if (!trgb || trgb[3] < 0.4) continue;
+      if (relLum(trgb[0], trgb[1], trgb[2]) >= 0.22) continue;
+      var tsvg = tel.closest('svg');
+      if (tsvg && svgOnBrightShape(tsvg, tr.left + tr.width / 2, tr.top + tr.height / 2)) continue;
+      var lr = trgb[0], lg = trgb[1], lb = trgb[2], guard = 0;
+      while (relLum(lr, lg, lb) < 0.42 && guard++ < 12) {
+        lr = Math.round(lr + (255 - lr) * 0.28);
+        lg = Math.round(lg + (255 - lg) * 0.28);
+        lb = Math.round(lb + (255 - lb) * 0.28);
+      }
+      if (!tel.hasAttribute('data-orig-darksvgtext')) {
+        tel.setAttribute('data-orig-darksvgtext', tel.style.getPropertyValue('fill') || '');
+        tel.setAttribute('data-orig-darksvgtext-prio', tel.style.getPropertyPriority('fill') || '');
+      }
+      tel.style.setProperty('fill', 'rgb(' + lr + ',' + lg + ',' + lb + ')', 'important');
     }
   }
   function fixDarkModeInlineColors() {

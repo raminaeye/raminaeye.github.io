@@ -128,7 +128,7 @@
      var TAGS = { };
      TAGS[NEUTRAL] = 'before cut'; TAGS[RED] = 'after cut'; TAGS[GREEN] = 'retrained'; TAGS['#616a6b'] = '';
      var stepcaps = [
-       'Every invented weight gets a magnitude score. The weakest half is outlined for the cut.',
+       'Every example weight gets a magnitude score. The weakest half is outlined for the cut.',
        'The outlined weights are set to zero. The rest is untouched, and accuracy is yet.',
        'Measured after the cut, accuracy has dropped. The survivors lost help they relied on.',
        'The final layer retrains for 15 epochs. An up triangle marks a survivor that grew, a down triangle one that shrank.',

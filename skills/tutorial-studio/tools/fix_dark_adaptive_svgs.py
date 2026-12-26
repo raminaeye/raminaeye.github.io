@@ -35,9 +35,57 @@ LIGHT_TO_TOKEN = {
     "#f3e626": "var(--fig-amber)",
 }
 
+# Map dark hardcoded hex fills on <text>/<tspan> to adaptive semantic tokens
+DARK_TEXT_TO_TOKEN = {
+    "#000": "var(--fig-ink)",
+    "#000000": "var(--fig-ink)",
+    "#111": "var(--fig-ink)",
+    "#111111": "var(--fig-ink)",
+    "#222": "var(--fig-ink)",
+    "#222222": "var(--fig-ink)",
+    "#333": "var(--fig-ink)",
+    "#333333": "var(--fig-ink)",
+    "#2c3e50": "var(--fig-ink)",
+    "#1e293b": "var(--fig-ink)",
+    "#334155": "var(--fig-ink)",
+    "#444": "var(--fig-muted)",
+    "#444444": "var(--fig-muted)",
+    "#555": "var(--fig-muted)",
+    "#555555": "var(--fig-muted)",
+    "#666": "var(--fig-muted)",
+    "#666666": "var(--fig-muted)",
+    "#475569": "var(--fig-muted)",
+    "#5d6d7e": "var(--fig-muted)",
+    "#1f618d": "var(--fig-blue)",
+    "#2471a3": "var(--fig-blue)",
+    "#1d4e89": "var(--fig-blue)",
+    "#1a5276": "var(--fig-blue)",
+    "#0e6b59": "var(--fig-teal)",
+    "#0e6655": "var(--fig-teal)",
+    "#0f766e": "var(--fig-teal)",
+    "#1a6b3c": "var(--fig-teal)",
+    "#a04000": "var(--fig-amber)",
+    "#7e5109": "var(--fig-amber)",
+    "#b45309": "var(--fig-amber)",
+    "#ca6f1e": "var(--fig-amber)",
+    "#7b1e2b": "var(--fig-rose)",
+    "#922b21": "var(--fig-rose)",
+    "#c0392b": "var(--fig-rose)",
+    "#991b1b": "var(--fig-rose)",
+    "#b91c1c": "var(--fig-rose)",
+    "#8e44ad": "var(--fig-violet)",
+    "#7d3c98": "var(--fig-violet)",
+    "#6c3483": "var(--fig-violet)",
+}
+
 # Match fill:#hex or fill="#hex" (case-insensitive)
 _FILL_RE = re.compile(
     r"(fill\s*[:=]\s*['\"]?)(#(?:[0-9a-f]{6}|[0-9a-f]{3})|white)\b",
+    re.IGNORECASE,
+)
+_TEXT_TAG_RE = re.compile(r"<(?:text|tspan)\b[^>]*>", re.IGNORECASE)
+_DARK_TEXT_FILL_RE = re.compile(
+    r"(fill\s*[:=]\s*['\"]?)(#(?:[0-9a-f]{6}|[0-9a-f]{3}))\b",
     re.IGNORECASE,
 )
 
@@ -71,7 +119,20 @@ def fix_svg_text(svg: str) -> tuple[str, int]:
             return prefix + "var(--fig-panel)"
         return m.group(0)
 
+    def _repl_text_fill(m: re.Match[str]) -> str:
+        nonlocal count
+        prefix, val = m.group(1), m.group(2)
+        low = val.lower()
+        if low in DARK_TEXT_TO_TOKEN:
+            count += 1
+            return prefix + DARK_TEXT_TO_TOKEN[low]
+        return m.group(0)
+
+    def _repl_text_tag(m: re.Match[str]) -> str:
+        return _DARK_TEXT_FILL_RE.sub(_repl_text_fill, m.group(0))
+
     new_svg = _FILL_RE.sub(_repl, svg)
+    new_svg = _TEXT_TAG_RE.sub(_repl_text_tag, new_svg)
     return new_svg, count
 
 

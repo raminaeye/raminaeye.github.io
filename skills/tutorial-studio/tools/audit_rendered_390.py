@@ -196,23 +196,91 @@ JS_PROBE = r"""
       if (!ht || /^(?:Line|Step|Part)\s+\d+\b/i.test(ht)) badDropHeads.push(ht || '<empty>');
     }
     var dupFigHeads = 0;
-    var figs = document.querySelectorAll('figure');
-    for (var fi = 0; fi < figs.length; fi++) {
-      var fg = figs[fi];
-      var fc = fg.querySelector('figcaption');
-      var fd = fg.querySelector('.fig-drop-head');
-      if (!fd && fg.nextElementSibling && fg.nextElementSibling.classList.contains('fig-drop')) {
-        fd = fg.nextElementSibling.querySelector('.fig-drop-head');
-      }
-      if (!fc || !fd) continue;
-      var fct = (fc.textContent || '').replace(/^Figure\s+\d+\.?\s*/i, '').toLowerCase();
+    var safeDropLabels = {'how this works':1,'diagram notes':1,'reading the figure':1,'figure notes':1,'chart notes':1,'walkthrough notes':1};
+    var figDrops = document.querySelectorAll('.fig-drop');
+    for (var fi = 0; fi < figDrops.length; fi++) {
+      var fdBox = figDrops[fi];
+      var fd = fdBox.querySelector('.fig-drop-head');
+      if (!fd) continue;
       var fht = (fd.textContent || '').replace(/[\u25B8\u25BE\u25BC\u25B6▾▸▼▶]/g, '').trim().toLowerCase();
+      if (!fht || safeDropLabels[fht]) continue;
+      var fc = null;
+      var par = fdBox.parentElement;
+      if (par && (par.tagName.toLowerCase() === 'figure' || par.classList.contains('demo'))) {
+        fc = par.querySelector('figcaption, p.caption, .caption');
+      }
+      if (!fc && fdBox.previousElementSibling) {
+        var prev = fdBox.previousElementSibling;
+        if (prev.tagName.toLowerCase() === 'figcaption' || prev.classList.contains('caption')) fc = prev;
+      }
+      if (!fc) continue;
+      var fct = (fc.textContent || '').replace(/^Figure\s+\d+\.?\s*/i, '').toLowerCase();
       var cw = fct.match(/[a-z0-9]{3,}/g) || [];
       var hw = fht.match(/[a-z0-9]{3,}/g) || [];
       if (!hw.length || !cw.length) continue;
       var cset = {}; for (var cwi = 0; cwi < cw.length; cwi++) cset[cw[cwi]] = 1;
       var ov = 0; for (var hwi = 0; hwi < hw.length; hwi++) { if (cset[hw[hwi]]) ov++; }
-      if (ov / hw.length >= 0.8) dupFigHeads++;
+      if (ov / hw.length >= 0.55) dupFigHeads++;
+    }
+    // R390-15: dark-mode unreadable dark <text>/<tspan> in adaptive SVGs + SVG left bleed past figure card
+    function relLumRgb(col) {
+      var m = (col || '').match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/);
+      if (!m) return -1;
+      var a = m[4] === undefined ? 1 : parseFloat(m[4]);
+      if (a < 0.4) return -1;
+      function ch(c) { c /= 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); }
+      return 0.2126 * ch(+m[1]) + 0.7152 * ch(+m[2]) + 0.0722 * ch(+m[3]);
+    }
+    function svgOnBrightShape(svg, cx, cy) {
+      var svgr = svg.getBoundingClientRect();
+      var shapes = svg.querySelectorAll('circle, rect, ellipse, polygon');
+      for (var si = shapes.length - 1; si >= 0; si--) {
+        var sh = shapes[si];
+        var sr = sh.getBoundingClientRect();
+        if (sr.width <= 0 || sr.height <= 0) continue;
+        if (cx < sr.left || cx > sr.right || cy < sr.top || cy > sr.bottom) continue;
+        if (sh.tagName.toLowerCase() === 'rect' && svgr.width > 0 && svgr.height > 0 &&
+            sr.width > svgr.width * 0.85 && sr.height > svgr.height * 0.85) continue;
+        var scs = getComputedStyle(sh);
+        if (parseFloat(scs.opacity || '1') < 0.4) continue;
+        if (!scs.fill || scs.fill === 'none') continue;
+        var sfl = relLumRgb(scs.fill);
+        if (sfl < 0) continue;
+        return sfl >= 0.28;
+      }
+      return false;
+    }
+    var darkSvgText = [];
+    if (curTheme === 'dark') {
+      var stexts = document.querySelectorAll('svg[data-theme-svg="adaptive"] text, svg[data-theme-svg="adaptive"] tspan');
+      for (var sti = 0; sti < stexts.length; sti++) {
+        var stel = stexts[sti];
+        var str = stel.getBoundingClientRect();
+        if (str.width === 0 || str.height === 0) continue;
+        var stcs = getComputedStyle(stel);
+        if (stcs.display === 'none' || stcs.visibility === 'hidden') continue;
+        if (parseFloat(stcs.opacity || '1') < 0.4) continue;
+        var slum = relLumRgb(stcs.fill);
+        if (slum >= 0 && slum < 0.22) {
+          var stsvg = stel.closest('svg');
+          if (stsvg && svgOnBrightShape(stsvg, str.left + str.width / 2, str.top + str.height / 2)) continue;
+          var stxt = (stel.textContent || '').trim().slice(0, 24);
+          if (stxt) darkSvgText.push(stxt + ':' + stcs.fill);
+        }
+      }
+    }
+    var svgBleedLeft = 0;
+    var bleedFigs = document.querySelectorAll('figure');
+    for (var bfi = 0; bfi < bleedFigs.length; bfi++) {
+      var bf = bleedFigs[bfi];
+      var bfr = bf.getBoundingClientRect();
+      if (bfr.width === 0) continue;
+      var bsvgs = bf.children;
+      for (var bsi = 0; bsi < bsvgs.length; bsi++) {
+        if (bsvgs[bsi].tagName.toLowerCase() !== 'svg') continue;
+        var bsr = bsvgs[bsi].getBoundingClientRect();
+        if (bsr.width > 0 && bsr.left < bfr.left - 4) svgBleedLeft++;
+      }
     }
     var out = {
       url: window.location.href,
@@ -241,7 +309,9 @@ JS_PROBE = r"""
       badStepDots: badStepDots,
       boxedEqTerms: boxedEqTerms,
       badDropHeads: badDropHeads.slice(0, 5),
-      dupFigHeads: dupFigHeads
+      dupFigHeads: dupFigHeads,
+      darkSvgText: darkSvgText.slice(0, 5),
+      svgBleedLeft: svgBleedLeft
     };
     var sc = document.createElement('script');
     sc.type = 'application/json';
@@ -319,6 +389,8 @@ def evaluate_probe_payload(payload: dict | None, rc: int = 0, dom_len: int = 0) 
         errs.append(f"R390-13 ({theme}): {payload.get('badStepDots', 0)} oversized/bold step dot(s), {payload.get('boxedEqTerms', 0)} .eqt-active box-shadow(s)")
     if payload.get("badDropHeads") or payload.get("dupFigHeads", 0) > 0:
         errs.append(f"R390-14 ({theme}): badDropHeads={payload.get('badDropHeads')}, dupFigHeads={payload.get('dupFigHeads', 0)}")
+    if (theme == "dark" and payload.get("darkSvgText")) or payload.get("svgBleedLeft", 0) > 0:
+        errs.append(f"R390-15 ({theme}): darkSvgText={payload.get('darkSvgText')}, svgBleedLeft={payload.get('svgBleedLeft', 0)}")
     return errs, False
 
 

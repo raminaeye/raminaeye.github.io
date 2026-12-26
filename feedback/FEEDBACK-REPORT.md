@@ -1,6 +1,6 @@
 # Feedback Report for Gemini
 
-*(Cleared 2026-12-25 evening after executing Batch 3, Batch 4, and the Completion Supplement across all 194 tutorials — `wt-sw-248` / `wt-static-v254` / `20261231ak`. Append new structured session feedback below.)*
+*(Cleared 2026-12-25 evening after full site-wide sweep across all 194 tutorials — `wt-sw-249` / `wt-static-v255` / `20261231al`. Append new structured session feedback below.)*
 
 ## Summary of Census BEFORE → AFTER (All 194 Tutorials)
 
@@ -10,9 +10,13 @@
 | `.output` printed-result boxes | 11 boxes (5 tutorials) | **0** | `clean_code_prints_and_asserts.py` + `R390-10` |
 | `pre.cs` tight gutter / boundary inset | Unenforced (`20px` left) | **0** (`38px`/`34px` left, `14-16px` right) | `tutorial-nav.js` `CODE-GUTTER-1` + `R390-11` |
 | Adaptive SVGs w/ hardcoded light fills | 276 fills (21 SVGs) | **0** (all `--fig-*` tokens) | `fix_dark_adaptive_svgs.py` + `DARK-BOX-1` + `R390-12` |
+| Adaptive SVGs w/ dark `<text>`/`<tspan>` fills | 77 fills (23 SVGs) | **0** (all `--fig-*` tokens) | `fix_dark_adaptive_svgs.py` + `R390-15` |
+| Legacy `-24px` mobile SVG left bleed | 4 files (`quantization-debugging`, `qat`, `quantization`, `quantization-ptq-qat`) | **0** | Preamble cleanup + `tutorial-nav.js` guard + `R390-15` |
 | Oversized/bold step dots & `.eqt-active` `box-shadow` | Unnormalized (`.dt-dot`, `.nas-dot`, `qat` `2px` shadow) | **0** (`26px` circular, `box-shadow: none`) | `tutorial-nav.js` `TOOL-STYLE-1` + `EQ-HL-1` + `R390-13` |
 | `Line/Step/Part N` & empty dropdown heads | 18 `Line N` + 1 empty (`darts`) | **0** | Prefix sweep + `darts` fix + `R390-14` |
-| Repeated `<figcaption>` == `.fig-drop-head` | 503 pairs (110 tutorials) | **0** | Deduplicator + `R390-14` |
+| Repeated caption == `.fig-drop-head` | 503 (`ov>=0.8`) + 127 (`ov>=0.5`) = **630 pairs** | **0** | Deduplicator + widened `R390-14` (`figure` + `.demo`, `ov>=0.55`) |
+| Disclaimer `"invented"` prose/aria-labels | 24 hits (15 files) | **0** (3 legitimate prose uses kept + 1 DOM id) | Surgical prose/aria cleanup |
+| Dark-mode table white scroll shadow & mobile `h1` clamp | 29 `table:has(td code)` rules; `h1` tight at `390px` | **Fixed globally** | `tutorial-nav.js` `color-scheme:dark` + `h1` clamp |
 | Remaining basic `.eq-legend` (`sac` `E`) | 1 (`sac`) | **0** | Removed + `EQ-LEG-1` |
 | Flagged diagrams redesigned | `quantization-debugging` Fig 1 (7-box stack / "Six checks" mismatch), `nas` Fig 1 & 4 (tiny `9px` / white plate), `kd` Figs 3–7 (bar-only / invented labels) | **All redesigned** as dark-native adaptive mechanism diagrams | Verified in dark & light mode at `390×844` |
 

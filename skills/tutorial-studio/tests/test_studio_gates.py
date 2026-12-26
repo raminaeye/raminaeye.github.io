@@ -824,7 +824,7 @@ class TestSiteWideModernThemeAndPrivacyGates(unittest.TestCase):
             nav_js = fh.read()
         self.assertIn('html[data-theme="dark"] .katex svg{filter:none!important}', nav_js)
         self.assertIn('box-sizing:border-box!important;max-width:100%!important', nav_js)
-        self.assertIn('stroke:none!important;paint-order:normal!important', nav_js)
+        self.assertIn('stroke:none!important;stroke-width:0!important;paint-order:stroke fill!important', nav_js)
         self.assertIn('max-width:none!important;height:inherit!important;margin-left:0!important;margin-right:0!important', nav_js)
 
         # 2c-v. clean_basic_math_pedantry strips basic-algebra pedantry & repo has 0 remaining PED-3 hits
@@ -927,15 +927,25 @@ class TestSiteWideModernThemeAndPrivacyGates(unittest.TestCase):
         )
         mod_fds = importlib.util.module_from_spec(spec_fd)
         spec_fd.loader.exec_module(mod_fds)
-        svg_in = '<svg data-theme-svg="adaptive"><rect fill="#fdf2e9"/><rect style="fill:#ffffff"/></svg>'
+        svg_in = (
+            '<svg data-theme-svg="adaptive">'
+            '<rect fill="#fdf2e9"/><rect style="fill:#ffffff"/>'
+            '<text fill="#333">A</text><tspan style="fill:#0e6b59">b</tspan>'
+            '<text fill="#a04000">c</text></svg>'
+        )
         svg_out, svg_n = mod_fds.fix_svg_text(svg_in)
-        self.assertEqual(svg_n, 2)
+        self.assertEqual(svg_n, 5)
         self.assertNotIn("#fdf2e9", svg_out)
         self.assertNotIn("#ffffff", svg_out)
-        self.assertIn("var(--fig-", svg_out)
+        self.assertNotIn("#333", svg_out)
+        self.assertNotIn("#0e6b59", svg_out)
+        self.assertNotIn("#a04000", svg_out)
+        self.assertIn("var(--fig-ink)", svg_out)
+        self.assertIn("var(--fig-teal)", svg_out)
+        self.assertIn("var(--fig-amber)", svg_out)
 
-        # R390-10..14 probe failures
-        errs_10_14, _ = mod_390.evaluate_probe_payload(
+        # R390-10..15 probe failures
+        errs_10_15, _ = mod_390.evaluate_probe_payload(
             {
                 "theme": "dark", "innerWidth": 390, "overflowPx": 0, "preOverflowViewport": 0,
                 "codeBlockCount": 1, "unhighlightedCodeBlocks": 0, "coloredTerms": 5,
@@ -945,11 +955,12 @@ class TestSiteWideModernThemeAndPrivacyGates(unittest.TestCase):
                 "printAssertHits": 1, "outputBoxCount": 1, "badGutterCount": 1,
                 "whiteBoxes": ["box1:rgb(255, 255, 255)"], "badStepDots": 2,
                 "boxedEqTerms": 1, "badDropHeads": ["Line 1: Foo"], "dupFigHeads": 1,
+                "darkSvgText": ["Label:rgb(51, 51, 51)"], "svgBleedLeft": 1,
             },
             rc=0, dom_len=5000,
         )
-        for code in ("R390-10", "R390-11", "R390-12", "R390-13", "R390-14"):
-            self.assertTrue(any(code in e for e in errs_10_14), f"Missing {code} in {errs_10_14}")
+        for code in ("R390-10", "R390-11", "R390-12", "R390-13", "R390-14", "R390-15"):
+            self.assertTrue(any(code in e for e in errs_10_15), f"Missing {code} in {errs_10_15}")
 
         # 2d. clean_visible_disclaimers cleans visible prose/aria-label while preserving id attributes
         spec_cd = importlib.util.spec_from_file_location(

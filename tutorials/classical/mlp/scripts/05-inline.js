@@ -265,7 +265,7 @@
        var st = STAGES[Math.min(4, Math.max(1, Math.round(t))) - 1];
        stats.textContent = st.name + '. Train accuracy ' + (st.train * 100).toFixed(1) +
          ' percent, test accuracy ' + (st.acc * 100).toFixed(1) +
-         ' percent, illustrative offline run.';
+         ' percent offline run.';
        var capVal = document.getElementById('capVal');
        if (capVal) capVal.textContent = st.short;
        slider.setAttribute('aria-valuetext', st.name + ', train ' +

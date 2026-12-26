@@ -423,7 +423,7 @@
      busts the cache; the registry is baked into the script. */
   try {
     var wts = document.createElement('script');
-    wts.src = href('walkthrough-player.js?v=20261231ah');
+    wts.src = href('walkthrough-player.js?v=20261231ai');
     wts.async = true;
     (document.head || document.documentElement).appendChild(wts);
   } catch (e) { /* nav keeps working */ }
@@ -1049,6 +1049,16 @@
     'pre{overflow-x:auto!important;-webkit-overflow-scrolling:touch}pre code{white-space:pre!important}' +
     '.eq-line{white-space:nowrap!important;overflow-x:auto!important;overflow-y:hidden!important;-webkit-overflow-scrolling:touch}' +
     '.eq-line .katex{white-space:nowrap!important}' +
+    /* EQ-VIS-1: Stepped walkthrough cards never hide equations behind empty gaps */
+    'html .eq-card .eq-line,html .eq-card.eq-stepped .eq-line,html .eq-drop>.eq-line{display:block!important;opacity:1!important;visibility:visible!important;min-height:0!important;margin:6px 0!important}' +
+    /* TOOL-STYLE-1: Delicate, compact, non-bold tool controls and circular 26px step dots */
+    '.demo .play-btn,.demo .qw-btn,.demo .demo-btn,.demo .demo-buttons button{font-size:12px!important;font-weight:400!important;padding:5px 11px!important;min-height:32px!important;line-height:1.2!important}' +
+    '.wt-stepdots,.step-dots,.walk-dots{display:inline-flex!important;flex-wrap:wrap!important;gap:4px!important;align-items:center!important}' +
+    '.wt-stepdot,.step-dot,.walk-dots button{flex:0 0 26px!important;width:26px!important;height:26px!important;min-width:26px!important;min-height:26px!important;padding:0!important;border-radius:50%!important;font-size:11px!important;font-weight:400!important;line-height:1!important;display:inline-flex!important;align-items:center!important;justify-content:center!important}' +
+    /* FIG-CAP-1: Captions and readouts under diagrams stay delicate and smaller than the plot */
+    'figcaption,.caption,.demo-read,.step-outcome,.walk-outcome,.rl-out,.eq-note{font-size:12.5px!important;font-weight:400!important;line-height:1.45!important;margin:6px 0 8px!important}' +
+    /* TOOL-SPACE-1: Clear spacing between label and value inside tool/diagram boxes */
+    '.demo strong+span,.figure strong+span,.diagram strong+span,.demo b+span,.figure b+span{margin-left:6px!important}' +
     'html[data-theme="dark"] table,html[data-theme="dark"] .datatable{border-color:#334054!important}' +
     'html[data-theme="dark"] th,html[data-theme="dark"] .datatable th{background:#1B2230!important;color:#FFFFFF!important;border-color:#334054!important}' +
     'html[data-theme="dark"] td,html[data-theme="dark"] .datatable td{background:#11161F!important;color:#E6ECF4!important;border-color:#2B3648!important}' +
@@ -1268,6 +1278,16 @@
     } else {
       whenReady();
     }
+    document.addEventListener('click', function (ev) {
+      if (ev.target && ev.target.closest && ev.target.closest('.demo')) {
+        setTimeout(runHighlight, 60);
+      }
+    });
+    document.addEventListener('input', function (ev) {
+      if (ev.target && ev.target.closest && ev.target.closest('.demo')) {
+        setTimeout(runHighlight, 60);
+      }
+    });
   })();
 
   function upgradeTutorialTopnav() {
@@ -1586,23 +1606,43 @@
     if (!part && partsForLine.length) part = partsForLine[0];
     if (part) {
       var clone = part.cloneNode(true);
-      var junk = clone.querySelectorAll('.eq-why-ln, .katex, var, script, style');
+      var junk = clone.querySelectorAll('.eq-why-ln, script, style');
       for (var j = 0; j < junk.length; j++) junk[j].remove();
+      var vars = clone.querySelectorAll('var');
+      for (var vj = 0; vj < vars.length; vj++) {
+        if (!vars[vj].classList.contains('term')) {
+          var vt = (vars[vj].textContent || '').trim();
+          /* Remove raw LaTeX/symbol vars only, keep readable words/numbers like 1, 10, critic */
+          if (!vt || /\\/.test(vt)) vars[vj].remove();
+          else if (/^[A-Za-z]$/.test(vt)) vars[vj].remove();
+        }
+      }
+      var kNodes = clone.querySelectorAll('.katex');
+      for (var kj = 0; kj < kNodes.length; kj++) {
+        var kt = (kNodes[kj].querySelector('.katex-mathml annotation') || {}).textContent || '';
+        if (!/^\d+$/.test(kt.trim())) kNodes[kj].remove();
+        else kNodes[kj].replaceWith(document.createTextNode(kt.trim()));
+      }
       var text = (clone.textContent || '').replace(/\s+/g, ' ').trim();
       text = text.replace(/^(Line|Step|Part) \d+\s*/, '');
       text = text.replace(/^(Intuition|Mathematics|Example)\.\s*/, '');
       var sentence = text.split(/\.\s+(?=[A-Z])/)[0].replace(/\.$/, '').trim();
       sentence = sentence.replace(/^This line\s+/i, '').replace(/^This equation\s+/i, '');
       sentence = sentence.replace(/,\s*so\s+.*$/, '');
-      if (sentence.length > 48 && sentence.indexOf(',') > 18) {
-        sentence = sentence.slice(0, sentence.indexOf(','));
+      if (sentence.length > 48) {
+        var cSep = sentence.match(/^([^:,;—–]{10,48})[:—–,]/);
+        if (cSep) sentence = cSep[1].trim();
       }
       if (sentence.length > 52) {
         sentence = sentence.slice(0, 52);
-        sentence = sentence.slice(0, sentence.lastIndexOf(' '));
-        sentence = sentence.replace(/\s+(the|a|an|to|of|by|its|it|is|from|with|and|or)$/i, '');
-        sentence = sentence.replace(/[,;:]$/, '');
+        var spIdx = sentence.lastIndexOf(' ');
+        if (spIdx > 12) sentence = sentence.slice(0, spIdx);
       }
+      var stopRe = /\s+(?:the|a|an|of|to|in|on|for|with|and|or|by|as|at|is|are|was|were|from|that|which|into|its|their|this|these|those|be|been|has|have|had|no|not|each|one|two|all|so|but|if|when|where|how|still|just|only)$/i;
+      while (stopRe.test(sentence) && sentence.split(/\s+/).length > 2) {
+        sentence = sentence.replace(stopRe, '').replace(/[,;:]+$/, '').trim();
+      }
+      sentence = sentence.replace(/[,;:]+$/, '').trim();
       if (sentence.length >= 8) return sentence.charAt(0).toUpperCase() + sentence.slice(1);
     }
     return 'Equation explanation';

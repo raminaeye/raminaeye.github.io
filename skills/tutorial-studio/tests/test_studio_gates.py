@@ -751,6 +751,55 @@ class TestSiteWideModernThemeAndPrivacyGates(unittest.TestCase):
         for code in ("R390-1", "R390-2", "R390-3", "R390-4", "R390-5", "R390-6", "R390-7", "R390-8"):
             self.assertTrue(any(code in e for e in errs_bad), f"Missing {code} in {errs_bad}")
 
+        # 2b. R390-9 catches hidden .eq-line inside .eq-drop and truncated .eq-drop-head ending on stopword
+        errs_r9, _ = mod_390.evaluate_probe_payload(
+            {
+                "theme": "dark", "innerWidth": 390, "overflowPx": 0, "preOverflowViewport": 0,
+                "codeBlockCount": 1, "unhighlightedCodeBlocks": 0, "coloredTerms": 10,
+                "meansColored": 0, "boldProseStrong": 0, "openRefsAtRest": 0,
+                "seqNavCount": 2, "bottomSeqVisibleTitles": 2, "badEqHeads": [],
+                "hiddenEqLines": 2, "truncEqHeads": ["The surprise is the target minus the score for"],
+                "disclaimerHit": "",
+            },
+            rc=0, dom_len=5000,
+        )
+        self.assertTrue(any("R390-9" in e and "hidden" in e for e in errs_r9), errs_r9)
+        self.assertTrue(any("R390-9" in e and "truncated" in e for e in errs_r9), errs_r9)
+
+        # 2c. prune_basic_legend_terms drops =, +, -, cos, sin, curly brackets while keeping domain vars
+        spec_pb = importlib.util.spec_from_file_location(
+            "prune_basic_legend_terms",
+            os.path.join(REPO_ROOT, "skills", "tutorial-studio", "tools", "prune_basic_legend_terms.py"),
+        )
+        mod_pb = importlib.util.module_from_spec(spec_pb)
+        spec_pb.loader.exec_module(mod_pb)
+        leg_html = (
+            '<div class="eq-legend">'
+            '<span class="eq-item"><span class="eq-sw"></span><var>\\(\\pi_\\theta\\)</var> the policy</span>'
+            '<span class="eq-item"><span class="eq-sw"></span><var>\\(=\\)</var> equals</span>'
+            '<span class="eq-item"><span class="eq-sw"></span><var>\\(\\{\\,\\}\\)</var> the cases, one case per line</span>'
+            '<span class="eq-item"><span class="eq-sw"></span><var>\\(\\cos\\)</var> the cosine</span>'
+            '</div>'
+        )
+        pruned, seen_n, rem_n = mod_pb.prune_section_html(leg_html)
+        self.assertEqual((seen_n, rem_n), (4, 3))
+        self.assertIn("\\pi_\\theta", pruned)
+        self.assertNotIn("equals", pruned)
+        self.assertNotIn("cosine", pruned)
+
+        # 2d. clean_visible_disclaimers cleans visible prose/aria-label while preserving id attributes
+        spec_cd = importlib.util.spec_from_file_location(
+            "clean_visible_disclaimers",
+            os.path.join(REPO_ROOT, "skills", "tutorial-studio", "tools", "clean_visible_disclaimers.py"),
+        )
+        mod_cd = importlib.util.module_from_spec(spec_cd)
+        spec_cd.loader.exec_module(mod_cd)
+        sample_disc = '<div id="x-illustrative" aria-label="Made-up drawing of loss"><p>Training rounds made up for the tool.</p></div>'
+        cleaned_disc = mod_cd._clean_markup(sample_disc)
+        self.assertIn('id="x-illustrative"', cleaned_disc)
+        self.assertNotIn("made up for", cleaned_disc.lower())
+        self.assertNotIn("made-up", cleaned_disc.lower())
+
         # 3. load_page_html() must prefer modular tutorials/*/<slug>/ over stale root <slug>.html
         from build_page import load_page_html
         with tempfile.TemporaryDirectory() as tmp:

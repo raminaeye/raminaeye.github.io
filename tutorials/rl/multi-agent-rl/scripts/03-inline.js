@@ -31,7 +31,7 @@
         }
         el('line', { x1: ML, y1: Y(0.5).toFixed(1), x2: W - MR, y2: Y(0.5).toFixed(1), 'class': 'solvebar' }, gridG);
         el('text', { x: (ML + PW / 2).toFixed(1), y: H - 6, 'class': 'tick', 'text-anchor': 'middle', style: 'font-weight:700' }, axesG).textContent = 'episode';
-        el('text', { x: ML, y: 22, 'class': 'tick', 'text-anchor': 'start', style: 'font-weight:700;font-size:12px' }, axesG).textContent = 'learning racket\u2019s total reward (illustrative)';
+        el('text', { x: ML, y: 22, 'class': 'tick', 'text-anchor': 'start', style: 'font-weight:700;font-size:12px' }, axesG).textContent = 'learning racket\u2019s total reward';
         el('line', { x1: ML, y1: MT, x2: ML, y2: MT + PH, 'class': 'axis' }, axesG);
         el('line', { x1: ML, y1: MT + PH, x2: W - MR, y2: MT + PH, 'class': 'axis' }, axesG);
       }

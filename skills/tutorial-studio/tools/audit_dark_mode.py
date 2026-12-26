@@ -76,6 +76,10 @@ REQUIRED_DARK_NAV_PATTERNS = [
     (r'nav\.tut-seq-bottom\s+\.seq-t\{display:inline!important', "PREVNEXT-1 tutorial-nav.js must keep bottom nav.tut-seq .seq-t titles visible (display:inline!important) at 390px"),
     (r'#C4B5FD', "VAR-COLOR-1 tutorial-nav.js must color inline math variables violet (#C4B5FD dark / #6D28D9 light)"),
     (r'Light-mode equation contrast guard', "EQ-LIGHT-1 tutorial-nav.js must darken pastel dark-first equation hexes to >= 5:1 in light mode"),
+    (r'html \.eq-card\.eq-stepped \.eq-line', "EQ-VIS-1 tutorial-nav.js must keep .eq-line visible inside stepped .eq-card/.eq-drop"),
+    (r'\.demo \.play-btn,\.demo \.qw-btn', "TOOL-STYLE-1 tutorial-nav.js must style tool controls compact and non-bold with circular 26px step dots"),
+    (r'figcaption,\.caption,\.demo-read,\.step-outcome', "FIG-CAP-1 tutorial-nav.js must keep diagram captions/readouts delicate and non-bold"),
+    (r'\.demo strong\+span,\.figure strong\+span', "TOOL-SPACE-1 tutorial-nav.js must separate bold labels from values in tool boxes"),
 ]
 
 FORBIDDEN_DARK_NAV_PATTERNS = [

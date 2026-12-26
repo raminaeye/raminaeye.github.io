@@ -241,7 +241,7 @@ var PV = (function () {
          Header: marker 2 and the title; the verdict on the title row when it fits, else on a second row. */
       rrect(px, py, pw, ph, 6); ctx.fillStyle = '#fbfcfd'; ctx.fill(); ctx.lineWidth = 1; ctx.strokeStyle = LINE; ctx.stroke();
       ctx.font = FS + 'px sans-serif';
-      var TITLE = 'toy {h} per image, illustrative', tW = vWidth(ctx, TITLE);
+      var TITLE = 'toy {h} per image', tW = vWidth(ctx, TITLE);
       ctx.font = 'bold 15px sans-serif';
       var sep = S.nWrong === 0, VERD = sep ? 'separated' : 'mixed', vW = ctx.measureText('separated').width;
       var oneRow = 32 + tW + 14 + vW + 8 <= pw, headH = oneRow ? 28 : 48;

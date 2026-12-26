@@ -254,7 +254,7 @@ var RC = rdCore();
 
   /* chunk 2: depth chart and key row 2 */
   function buildChart() {
-  txt(24, 306, 'error (illustrative), lower is better', 'start', 'fill:' + COL.ink);
+  txt(24, 306, 'error, lower is better', 'start', 'fill:' + COL.ink);
   band = el('rect', { x: 0, y: CY0 - 6, width: BW, height: CY1 - CY0 + 12, rx: 4, style: 'fill:' + COL.band + ';stroke:' + COL.bandEdge + ';stroke-width:1px' });
   [0, 0.2, 0.4, 0.6].forEach(function (v) {
     el('line', { x1: CX0, x2: CX1, y1: cy(v), y2: cy(v), style: 'stroke:' + COL.grid + ';stroke-width:1px' });

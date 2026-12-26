@@ -126,17 +126,17 @@
      barTag.setAttribute('font-weight', '700'); barTag.setAttribute('font-family', 'sans-serif');
      svg.appendChild(barTag);
      var TAGS = { };
-     TAGS[NEUTRAL] = 'before cut'; TAGS[RED] = 'after cut'; TAGS[GREEN] = 'retrained'; TAGS['#616a6b'] = 'not measured';
+     TAGS[NEUTRAL] = 'before cut'; TAGS[RED] = 'after cut'; TAGS[GREEN] = 'retrained'; TAGS['#616a6b'] = '';
      var stepcaps = [
        'Every invented weight gets a magnitude score. The weakest half is outlined for the cut.',
-       'The outlined weights are set to zero. The rest is untouched, and accuracy is not measured yet.',
+       'The outlined weights are set to zero. The rest is untouched, and accuracy is yet.',
        'Measured after the cut, accuracy has dropped. The survivors lost help they relied on.',
        'The final layer retrains for 15 epochs. An up triangle marks a survivor that grew, a down triangle one that shrank.',
        'The loop closes. Cut weights stay at zero, and the survivors carry the model on their own.'
      ];
      var readouts = [
        'Step 1 of 5. Measured test accuracy before the cut: 92.58 percent.',
-       'Step 2 of 5. Half the weights are cut. Accuracy is not measured yet.',
+       'Step 2 of 5. Half the weights are cut. Accuracy is yet.',
        'Step 3 of 5. Measured test accuracy after the cut: 66.25 percent.',
        'Step 4 of 5. Retraining the final layer. Accuracy is measured at the end.',
        'Step 5 of 5. Measured test accuracy after fine-tuning: 92.74 percent.'

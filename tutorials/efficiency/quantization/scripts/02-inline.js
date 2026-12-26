@@ -121,7 +121,7 @@
         var stateTxt = n + ' bits, ' + levels + ' levels';
         slider.setAttribute('aria-valuetext', stateTxt);
         canvas.setAttribute('aria-label',
-          'Quantization levels across an illustrative range at ' + stateTxt);
+          'Quantization levels across an example range at ' + stateTxt);
         draw(n);
         if (typeof playing !== 'undefined' && !playing) {
           var pb2 = document.getElementById('bwPlay');

@@ -320,7 +320,7 @@
        histCv.setAttribute('aria-valuenow', state.qmax.toFixed(2));
       histCv.setAttribute('aria-valuetext', stateTxt);
       histCv.setAttribute('aria-label',
-        'Clipping range on the histogram of illustrative weights on the full 16-level grid. ' + stateTxt +
+        'Clipping range on the histogram of example weights on the full 16-level grid. ' + stateTxt +
          '. Drag a range end, or use the arrow keys, Home, End, PageUp and PageDown to move the right end, ' +
          'and Shift with those keys to move the left end.');
        curveCv.setAttribute('aria-label',

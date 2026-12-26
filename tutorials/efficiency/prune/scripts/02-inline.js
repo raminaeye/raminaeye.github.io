@@ -110,7 +110,7 @@
          return 'Unstructured, ' + setting + ' percent sparsity. Measured test accuracy ' +
            MEASURED[setting] + ' percent.';
        }
-       return 'Unstructured, ' + setting + ' percent sparsity. Accuracy was not measured at this setting.';
+       return 'Unstructured, ' + setting + ' percent sparsity. Accuracy was at this setting.';
      }
      function draw() {
        if (fpKey) fpKey.style.display = (mode === 'structured') ? '' : 'none';

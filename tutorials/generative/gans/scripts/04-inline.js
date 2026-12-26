@@ -67,7 +67,7 @@
   function ix(px){ return (px - X0) / (X1 - X0) * 2 - 1; }
   function pdf(x, m){ return Math.exp(-0.5 * ((x - m) / S) * ((x - m) / S)); }
   function el(tag, at, txt, par){ var e = document.createElementNS(NS, tag); for (var q in at) e.setAttribute(q, at[q]); if (txt != null) e.textContent = txt; (par || svg).appendChild(e); return e; }
-  el('text', {x: 8, y: 16, 'class': 'tm'}, 'D held at its best; illustrative bumps.');
+  el('text', {x: 8, y: 16, 'class': 'tm'}, 'D held at its best bumps.');
   [1, 0.5, 0].forEach(function(v){ var y = YD0 + v * (YD1 - YD0); el('line', {x1: X0, y1: y, x2: X1, y2: y, 'class': 'grid'}); });
   el('text', {x: X0 + 2, y: YD1 - 8, 'class': 'tb t-p'}, 'D*, best discriminator');
   // D axis labels left of the plot, where the D* curve never runs

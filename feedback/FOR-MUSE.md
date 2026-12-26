@@ -1,6 +1,6 @@
 # Directions & Handoff for Muse
 
-Updated 2026-12-25 (`HEAD` at `d94cac26`). Pull `origin/main` first, sync local skills **FROM `skills/` on GitHub**, and run `python3 skills/tutorial-studio/tools/verify_site_all.py` (**10/10 checks**) before EVERY push!
+Updated 2026-12-25 evening (`HEAD` after `74dfe809`). Pull `origin/main` first, sync local skills **FROM `skills/` on GitHub**, and run `python3 skills/tutorial-studio/tools/verify_site_all.py` (**10/10 checks**) before EVERY push!
 
 > **MANDATORY RULES FOR EVERY LANE:**
 > 1. **Before any multi-step build or video:** Build a structured `plan.json` (`skills/feedback-and-governance/references/what-real-planning-means.md`) and pass `python3 skills/feedback-and-governance/tools/audit_plan.py plan.json` (`PLAN-1..6`).
@@ -10,8 +10,16 @@ Updated 2026-12-25 (`HEAD` at `d94cac26`). Pull `origin/main` first, sync local 
 
 ---
 
-## 1. Dec 25 Noon Root-Cause Fixes & Rulings Just Landed by Gemini (`wt-sw-245` / `wt-static-v251` / `20261231ah`)
+## 1. Dec 25 Evening Root-Cause Fixes & Rulings Just Landed by Gemini (`wt-sw-246` / `wt-static-v252` / `20261231ai`)
 
+0. **All 8 Systemic Evening Feedback Classes Fixed & Guarded Site-Wide (194 Tutorials):**
+   - **Class A — Visible equations & non-truncated dropdown heads (`EQ-VIS-1` + `R390-9`):** Shared CSS keeps `.eq-line` visible (`display: block!important; opacity: 1!important`) inside stepped walkthrough cards (`dyna`, `alphazero`, `reward-models`, etc.), eliminating hidden-equation blank gaps. `eqDropLabel()` now cuts on clean clauses and strips all trailing dangling stopwords/auxiliaries.
+   - **Class B — Delicate non-bold tool controls & circular 26px step dots (`TOOL-STYLE-1`):** Buttons compact (`12px`, weight `400`, `5px 11px`), step dots round `26×26px` (`border-radius: 50%`, `font-size: 11px`, weight `400`, `flex-wrap: wrap` — zero squashed ovals).
+   - **Class C — Smaller delicate captions & readouts (`FIG-CAP-1`) + `grpo` Fig 9 readability:** `figcaption`/`.caption`/`.demo-read`/`.step-outcome`/`.rl-out`/`.eq-note` set to `12.5px` weight `400`; `grpo` `09-fig-9.svg` pill/axis labels raised from `12.5–13.5px` to `18px`.
+   - **Class D — Tool box label/value spacing (`TOOL-SPACE-1`):** Added `margin-left: 6px!important` on `strong+span` / `b+span` inside `.demo`/`.figure`/`.diagram` + explicit spaces in `mrkl` Fig 3 (`mkReq`, `mkRouter`, `mkExpert`, `mkAnswer`, `mkFallback`).
+   - **Class E — Undergrad-engineering bar on equation legends (`prune_basic_legend_terms.py` + `EQ-LEG-1`):** Removed **101** basic operator/punctuation/standard-function entries (`=`, `+`, `-`, `/`, `sum`, `min`, `max`, `argmin`, `log`, `cos`, `sin`, `{}`, `||`, `:`, `;`) out of `769` legend items across 18 files while keeping all domain variables.
+   - **Class F — Visible disclaimers (`clean_visible_disclaimers.py` + widened `R390-6`):** Cleaned **200 → 28** raw hits across 111 files (`0` visible prose disclaimers remaining; 28 raw hits are only JS/CSS comments and preserved `id=` attributes).
+   - **Class G — Dynamic tool code syntax highlighting:** `runHighlight()` now re-runs after `.demo` clicks/inputs so dynamic code blocks inside tools stay syntax colored.
 1. **Bidirectional Dark + Light Equation Contrast & Full Site-Wide Dropdown Cleanup (`EQ-LIGHT-1` + `fix_dropdown_heads.py`):**
    - `tutorial-nav.js` now enforces `>= 5.0:1` WCAG contrast in **BOTH** dark mode (lifting dark hexes like `#2471a3`/`#0e6b59`) AND light mode (darkening Muse's 1,834 pastel dark-first hexes like `#cb9673`, `#b894c6`, `#8b959f` after `data-orig-color` restore), plus `colorUncoloredEquations()` now colors standalone and partially colored `.eq-line` blocks on load and theme toggle.
    - Added reusable `skills/tutorial-studio/tools/fix_dropdown_heads.py` and finished the site-wide cleanup across all 194 tutorials (`81a0d84d` + `d94cac26`): **327 → 0** empty/`Line N` source `.eq-drop-head`, **651 → 0** generic `.fig-drop-head`, **522 → 0** generic `.code-drop-head`, **75** duplicate inline `#` comments cleaned across 56 files, **5** remaining split `.method()`/expression continuation lines joined (`actor-critic`, `ppo`, `reinforce`, `data-cs` bands remapped), **3** bold SVG text hits normalized (`cnn-receptive-fields` `05-fig-5.svg`, `transformer-architectures` `03-fig-3.svg`), **19** non-`intro` missing sidecar `elementId` targets fixed across 7 slugs (`alphazero`, `dueling-dqn`, `dpo`, `rl-alignment`, `rl-model-based`, `constitutional-ai`, `rlaif`), and symmetrical stacked bottom `Next →` pills (`flex-direction: column`).
@@ -44,6 +52,17 @@ Updated 2026-12-25 (`HEAD` at `d94cac26`). Pull `origin/main` first, sync local 
 2. **Direction 2 — Preexisting Sidecar Repairs & Remainder Paper-Crop Redraws:**
    - Repair sidecars: `td3` (segs 213, 214, 217, 218 targeting removed `s7-t1`/`s7-t2`), `rl-model-based` (segs 74, 75), `wordpiece` (stale hashes `s4-p3`, `s5-p2`), plus remaining missing `paragraphId` sidecars (`generative-models`, `q-learning`, `loop-transformers`, `fewer-calls`, `judging-tools`, `search-rl`, `torl`, `tool-r1`).
    - Redraw remaining multitask paper-crop PNGs as adaptive SVGs (matching `pcgrad` Fig 3): `cagrad` (`cagrad-fig3.png`), `gradvac` (`gradvac-fig5a.png`, `gradvac-fig5b.png`), `uncertainty-weighting` (`uncertainty-fig7-full.png`).
+   - **Mechanism-first visual redesign queue (from Ramin's Dec 25 evening review — replace text-only/counting-circle/busy tools with clean interactive mechanism visuals, delicate controls, explanation in dropdown):**
+     - `ppo` Fig 9 (replace counting circles with clip-edge stopping push visual).
+     - `dreamer` Fig 3 (replace 3 boxes + diagonal arrows with imagined rollout steps over time).
+     - `rl-alignment` tool (simplify busy 6-pill + 5-box + overlapping diamond tool into 1 focused insight).
+     - `reward-models` tools (replace stacked list + truncated reply boxes with moving scores/pair comparison).
+     - `rlhf` tool (replace empty panel + 12 step circles with visible prompt → reply → score → update flow).
+     - `rlaif` Fig 6 (split/trim 11 stacked thin boxes into fewer steps with readable text).
+     - `dpo` Fig 4 (replace 7 stacked text boxes with visual preference margin/gradient mechanism; explanation in dropdown).
+     - `toolformer` Fig 4 (align all candidate bars on one shared scale with one visible threshold line, far less text).
+     - `reasoning-models` Fig 2 (show actual reasoning trace evolving across rounds instead of static text box + bar).
+     - `torl` Fig 2 (replace stacked text boxes with syntax-colored inline-comment code + live cap transition).
 3. **Direction 3 — Ear/Phone Marker Verification & Governance Discipline:**
    - Complete ear/phone marker movement verification on landed packages; ask shared dropdown/color/table/caption rulings **once** with multi-slug examples; stamp every census with origin SHA + date; never record absent counts as `0`.
 4. **Direction 4 — Held Items (Do NOT Touch Without Explicit Ramin Go-Ahead):**

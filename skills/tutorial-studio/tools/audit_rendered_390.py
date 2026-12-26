@@ -80,10 +80,21 @@ JS_PROBE = r"""
       }
     }
     var badEqHeads = [];
+    var truncEqHeads = [];
+    var dStopRe = /\s+(?:the|a|an|of|with|and|from|has|have|had|by|or|into|its|their|this|that)$/;
     var eqHeads = document.querySelectorAll('.eq-drop-head');
     for (var ei = 0; ei < eqHeads.length; ei++) {
       var et = (eqHeads[ei].textContent || '').replace(/[\u25B8\u25BE\u25BC\u25B6▾▸▼▶]/g, '').trim();
       if (!et || /^(?:Line|Step|Part)\s*\d+$/i.test(et)) badEqHeads.push(et || '<empty>');
+      else if (dStopRe.test(et)) truncEqHeads.push(et);
+    }
+    var hiddenEqLines = 0;
+    var eqDropLines = document.querySelectorAll('.eq-drop .eq-line');
+    for (var hl = 0; hl < eqDropLines.length; hl++) {
+      var ecs = getComputedStyle(eqDropLines[hl]);
+      if (ecs.display === 'none' || ecs.visibility === 'hidden' || parseFloat(ecs.opacity || '1') < 0.5) {
+        hiddenEqLines++;
+      }
     }
     var codeBlocks = document.querySelectorAll('pre code');
     var unhighlighted = 0;
@@ -105,7 +116,7 @@ JS_PROBE = r"""
     }
     var openRefs = document.querySelectorAll('.ref-drop.ref-open').length;
     var bodyTxt = (document.body.innerText || '');
-    var discMatch = bodyTxt.match(/\b(?:no cited source|made-up drops|invented values,\s*not measured|illustrative reply|not measured results|not read from a real model)\b/i);
+    var discMatch = bodyTxt.match(/\b(?:no cited source|made-up|made up for|invented values,\s*not measured|illustrative|not measured results|not read from a real model)\b/i);
     var out = {
       url: window.location.href,
       theme: document.documentElement.getAttribute('data-theme') || 'dark',
@@ -123,6 +134,8 @@ JS_PROBE = r"""
       seqNavCount: seqNavs.length,
       bottomSeqVisibleTitles: bottomSeqVisibleTitles,
       badEqHeads: badEqHeads.slice(0, 5),
+      truncEqHeads: truncEqHeads.slice(0, 5),
+      hiddenEqLines: hiddenEqLines,
       disclaimerHit: discMatch ? discMatch[0] : ''
     };
     var sc = document.createElement('script');
@@ -187,6 +200,10 @@ def evaluate_probe_payload(payload: dict | None, rc: int = 0, dom_len: int = 0) 
         errs.append(f"R390-7 ({theme}): bottom nav.tut-seq .seq-t titles hidden at 390px")
     if payload.get("badEqHeads"):
         errs.append(f"R390-8 ({theme}): empty or meaningless Line/Step/Part .eq-drop-head label(s): {payload['badEqHeads']}")
+    if payload.get("hiddenEqLines", 0) > 0:
+        errs.append(f"R390-9 ({theme}): {payload['hiddenEqLines']} hidden .eq-line element(s) inside .eq-drop")
+    if payload.get("truncEqHeads"):
+        errs.append(f"R390-9 ({theme}): truncated .eq-drop-head ending on stopword: {payload['truncEqHeads']}")
     return errs, False
 
 

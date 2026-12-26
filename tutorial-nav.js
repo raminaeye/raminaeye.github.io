@@ -667,7 +667,81 @@
         }
       }
     }
+
+    /* FIG-CAP-DROP-1: No caption text under a figure. Move every figcaption
+       and every Figure N caption into the figure dropdown, minimized at
+       rest, creating the dropdown when the figure has none. Step captions
+       inside .wk-panel stay visible above the figure, they caption the
+       step, not the figure. Caption text is moved, never rewritten, so
+       narration scripts need no splice for the move alone. */
+    function figCaptionHead(capText) {
+      var t = (capText || '').replace(/\s+/g, ' ').trim();
+      t = t.replace(/^Figure\s+\d+[.:]?\s*/i, '');
+      var clause = t.split(/[.;]/)[0].trim();
+      if (clause.length > 64) clause = clause.slice(0, 64).replace(/\s+\S*$/, '').trim();
+      return clause || 'How this works';
+    }
+    function enhanceFigCaptions() {
+      var caps = document.querySelectorAll('figure figcaption, .figure figcaption, figcaption, p.caption, div.caption');
+      for (var i = 0; i < caps.length; i++) {
+        try {
+          var cap = caps[i];
+          if (!cap.parentNode) continue;
+          if (cap.closest('.fig-drop-body, .wk-panel, .eq-drop-body, .code-drop-body, .ref-drop-body, .tbl-drop-body')) continue;
+          var isFigcaption = (cap.tagName || '').toUpperCase() === 'FIGCAPTION';
+          var capText = (cap.textContent || '').replace(/\s+/g, ' ').trim();
+          if (!capText) { cap.parentNode.removeChild(cap); continue; }
+          if (!isFigcaption && !/^Figure\s+\d+/i.test(capText)) continue;
+          var fig = cap.closest('figure, .figure');
+          var drop = null;
+          if (fig) drop = fig.querySelector(':scope > .fig-drop, :scope .fig-drop');
+          if (!drop) {
+            var sib = cap.nextElementSibling;
+            if (sib && sib.classList && sib.classList.contains('fig-drop')) drop = sib;
+          }
+          if (!drop && fig && fig.nextElementSibling && fig.nextElementSibling.classList && fig.nextElementSibling.classList.contains('fig-drop')) {
+            drop = fig.nextElementSibling;
+          }
+          if (!drop) {
+            drop = document.createElement('div');
+            drop.className = 'fig-drop wt-ui';
+            if (fig && fig.id) drop.id = fig.id + '-drop';
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'fig-drop-head';
+            btn.setAttribute('aria-expanded', 'false');
+            btn.textContent = figCaptionHead(capText);
+            var newBody = document.createElement('div');
+            newBody.className = 'fig-drop-body';
+            drop.appendChild(btn);
+            drop.appendChild(newBody);
+            if (fig) fig.appendChild(drop);
+            else cap.parentNode.insertBefore(drop, cap.nextSibling);
+          }
+          var body = drop.querySelector('.fig-drop-body');
+          if (!body) {
+            body = document.createElement('div');
+            body.className = 'fig-drop-body';
+            drop.appendChild(body);
+          }
+          var bodyText = (body.textContent || '').replace(/\s+/g, ' ').trim().toLowerCase();
+          var plain = capText.replace(/^Figure\s+\d+[.:]?\s*/i, '').trim().toLowerCase();
+          var alreadyThere = plain.length > 24 && bodyText.indexOf(plain.slice(0, Math.min(plain.length, 80))) >= 0;
+          if (!alreadyThere) {
+            var note = document.createElement('p');
+            note.className = 'fig-caption-note';
+            note.innerHTML = cap.innerHTML;
+            body.insertBefore(note, body.firstChild);
+          }
+          drop.classList.remove('fig-open', 'eq-open', 'adc-open', 'lti-open');
+          var head = drop.querySelector('.fig-drop-head');
+          if (head) head.setAttribute('aria-expanded', 'false');
+          cap.parentNode.removeChild(cap);
+        } catch (e) { /* one bad caption never blocks the rest */ }
+      }
+    }
     function runDropEnhancers() {
+      enhanceFigCaptions();
       enhanceRefDrops();
       enhanceTblDrops();
       enhanceDropStructure();
@@ -1182,6 +1256,9 @@
        the right edge. Every figure, tool, and diagram text block keeps
        16px clear of both boundaries and wraps inside its panel. */
     'figure,.figure,.diagram,.demo{box-sizing:border-box!important;max-width:100%!important;margin-left:0!important;margin-right:0!important}' +
+    'figure,.figure{width:100%!important;margin-left:auto!important;margin-right:auto!important}' +
+    'figure>svg,figure>img,.figure>svg,.figure>img,figure .mtd-svg,.figure .mtd-svg{display:block!important;max-width:100%!important;height:auto!important;margin-left:auto!important;margin-right:auto!important}' +
+    '.fig-caption-note{font-weight:400!important}' +
     'figure figcaption,figure .caption,.figure figcaption,.figure .caption,figure [class*="legend"],.figure [class*="legend"],.demo [class*="legend"],.diagram [class*="legend"],.demo .demo-stats,.demo .readout,.demo .hint,.demo .playhint,.eq-legend,table caption{box-sizing:border-box!important;max-width:100%!important;padding-left:16px!important;padding-right:16px!important;overflow-wrap:break-word!important}' +
     'html:not([data-theme="dark"]) .katex [style*="#1e8449" i],html:not([data-theme="dark"]) .katex [style*="rgb(30, 132, 73)"]{color:#0F766E!important}' +
     'html:not([data-theme="dark"]) pre,html:not([data-theme="dark"]) pre code{background:#F6F8FA!important;color:#24292F!important;border-color:#D0D7DE!important}' +

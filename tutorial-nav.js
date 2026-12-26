@@ -423,7 +423,7 @@
      busts the cache; the registry is baked into the script. */
   try {
     var wts = document.createElement('script');
-    wts.src = href('walkthrough-player.js?v=20261231aj');
+    wts.src = href('walkthrough-player.js?v=20261231ak');
     wts.async = true;
     (document.head || document.documentElement).appendChild(wts);
   } catch (e) { /* nav keeps working */ }
@@ -1016,6 +1016,7 @@
     'html[data-theme="dark"] .demo-btn-play,html[data-theme="dark"] .demo-btn.active,html[data-theme="dark"] .attn-toggle button.active,html[data-theme="dark"] .sw-dot[aria-current="true"],html[data-theme="dark"] .seg button[aria-pressed="true"],html[data-theme="dark"] .seg button.active{background:#455CE9!important;border-color:#7D91FF!important;color:#FFFFFF!important}' +
     'html[data-theme="dark"] .eq-card.eq-stepped .eq-line.eq-active{background:#1B2435!important;border-left-color:#A9B8FF!important}' +
     'html[data-theme="dark"] .eqt.eqt-active{background:rgba(169,184,255,.22)!important;color:#FFFFFF!important;border-radius:4px}' +
+    'html .eqt.eqt-active{box-shadow:none!important;outline:none!important;border:0!important;padding:0 2px!important;border-radius:3px!important}' +
     'html[data-theme="dark"] .t2-gauge .bar{background:#1E2633!important;border-color:#334054!important}' +
     'html[data-theme="dark"] .eq-line,html[data-theme="dark"] .katex,html[data-theme="dark"] .katex-display{color:#F2F4F7!important}' +
     /* Inline variables colored, Ramin 2026-12-25 simclr N M D z h and
@@ -1043,7 +1044,10 @@
     'html[data-theme="dark"] .dc-quote .dc-qhead{color:#FFFFFF!important}' +
     'html[data-theme="dark"] .dc-quote .dc-loop{background:rgba(251,191,36,.28)!important;color:#FFE9B0!important}' +
     'html[data-theme="dark"] pre,html[data-theme="dark"] pre code{background:#0E131B!important;color:#B8C4D4!important;border-color:#2B3648!important;border-radius:12px!important}' +
-    'pre.cs{overflow-x:auto!important;-webkit-overflow-scrolling:touch;line-height:1.65!important}' +
+    'pre{padding:14px 16px!important;box-sizing:border-box!important}' +
+    'pre.cs{overflow-x:auto!important;-webkit-overflow-scrolling:touch;line-height:1.65!important;padding:14px 16px 14px 38px!important;box-sizing:border-box!important}' +
+    'pre.cs .cs-g{left:6px!important;width:16px!important}' +
+    '@media (max-width:480px){pre{padding:12px 14px!important}pre.cs{padding:12px 14px 12px 34px!important}}' +
     /* One line rule, Ramin 2026-12-25: code and equations meant to be one
        line stay one line everywhere, never split or wrapped for phone.
        Long lines scroll inside their own block, page never overflows. */
@@ -1054,8 +1058,8 @@
     'html .eq-card .eq-line,html .eq-card.eq-stepped .eq-line,html .eq-drop>.eq-line{display:block!important;opacity:1!important;visibility:visible!important;min-height:0!important;margin:6px 0!important}' +
     /* TOOL-STYLE-1: Delicate, compact, non-bold tool controls and circular 26px step dots */
     '.demo .play-btn,.demo .qw-btn,.demo .demo-btn,.demo .demo-buttons button{font-size:12px!important;font-weight:400!important;padding:5px 11px!important;min-height:32px!important;line-height:1.2!important}' +
-    '.wt-stepdots,.step-dots,.walk-dots{display:inline-flex!important;flex-wrap:wrap!important;gap:4px!important;align-items:center!important}' +
-    '.wt-stepdot,.step-dot,.walk-dots button{flex:0 0 26px!important;width:26px!important;height:26px!important;min-width:26px!important;min-height:26px!important;padding:0!important;border-radius:50%!important;font-size:11px!important;font-weight:400!important;line-height:1!important;display:inline-flex!important;align-items:center!important;justify-content:center!important}' +
+    '.wt-stepdots,.step-dots,.walk-dots,.dt-dots,.nas-dots{display:inline-flex!important;flex-wrap:wrap!important;gap:4px!important;align-items:center!important}' +
+    '.wt-stepdot,.step-dot,.dt-dot,.nas-dot,.walk-dots button,.dt-dots button,.nas-dots button,.demo button[data-step],.demo [class*="-dots"] button{flex:0 0 26px!important;width:26px!important;height:26px!important;min-width:26px!important;min-height:26px!important;padding:0!important;border-radius:50%!important;font-size:11px!important;font-weight:400!important;line-height:1!important;display:inline-flex!important;align-items:center!important;justify-content:center!important}' +
     /* FIG-CAP-1: Captions and readouts under diagrams stay delicate and smaller than the plot */
     'figcaption,.caption,.demo-read,.step-outcome,.walk-outcome,.rl-out,.eq-note{font-size:12.5px!important;font-weight:400!important;line-height:1.45!important;margin:6px 0 8px!important}' +
     /* TOOL-SPACE-1: Clear spacing between label and value inside tool/diagram boxes */
@@ -1086,7 +1090,11 @@
     'svg[data-theme-svg="adaptive"] text,svg[data-theme-svg="adaptive"] tspan{fill:var(--fig-ink)}' +
     'html[data-theme="dark"] svg[data-theme-svg="adaptive"] text,html[data-theme="dark"] svg[data-theme-svg="adaptive"] tspan{stroke:none!important;paint-order:normal!important}' +
     /* High-specificity (non-!important) dark overrides for legacy .mtd-* SVG classes in page.css so inline style="fill:var(--fig-...)" still wins */
-    'html[data-theme="dark"] svg[data-theme-svg="adaptive"] .mtd-box,html[data-theme="dark"] svg[data-theme-svg="adaptive"] .mtd-pic,html[data-theme="dark"] svg[data-theme-svg="adaptive"] .t1f-box{fill:var(--fig-panel);stroke:var(--fig-border)}' +
+    'html[data-theme="dark"] svg[data-theme-svg="adaptive"] .mtd-box,html[data-theme="dark"] svg[data-theme-svg="adaptive"] .mtd-pic,html[data-theme="dark"] svg[data-theme-svg="adaptive"] .mtd-ring,html[data-theme="dark"] svg[data-theme-svg="adaptive"] .mtd-cart,html[data-theme="dark"] svg[data-theme-svg="adaptive"] .mtd-read,html[data-theme="dark"] svg[data-theme-svg="adaptive"] .mtd-crossbg,html[data-theme="dark"] svg[data-theme-svg="adaptive"] .t1f-box{fill:var(--fig-panel);stroke:var(--fig-border)}' +
+    'html[data-theme="dark"] svg[data-theme-svg="adaptive"] .mtd-crossbg{stroke:none}' +
+    'html[data-theme="dark"] .sam-op,html[data-theme="dark"] .nas-loop-box,html[data-theme="dark"] .super-op{background:var(--fig-panel)!important;border-color:var(--fig-border)!important;color:var(--fig-ink)!important}' +
+    'html[data-theme="dark"] .q-fade::before{background:linear-gradient(to right,var(--fig-bg,#0F141D),rgba(15,20,29,0))!important}' +
+    'html[data-theme="dark"] .q-fade::after{background:linear-gradient(to left,var(--fig-bg,#0F141D) 10%,rgba(15,20,29,0))!important}' +
     'html[data-theme="dark"] svg[data-theme-svg="adaptive"] .t1f-hi{fill:var(--fig-blue-fill);stroke:var(--fig-blue)}' +
     'html[data-theme="dark"] svg[data-theme-svg="adaptive"] .mtd-barbg,html[data-theme="dark"] svg[data-theme-svg="adaptive"] .mtd-note{fill:var(--fig-grid);stroke:var(--fig-border)}' +
     'html[data-theme="dark"] svg[data-theme-svg="adaptive"] .mtd-sub{fill:var(--fig-muted)}' +
@@ -1099,6 +1107,15 @@
     'html[data-theme="dark"] svg[data-theme-svg="adaptive"] .mtd-c1{stroke:var(--fig-blue);fill:var(--fig-blue)}' +
     'html[data-theme="dark"] svg[data-theme-svg="adaptive"] .mtd-s{fill:none}' +
     'html[data-theme="dark"] svg[data-theme-svg="adaptive"] .mtd-f{stroke:none}' +
+    'html[data-theme="dark"] svg[data-theme-svg="adaptive"] .nm-box{fill:var(--fig-panel)!important;stroke:var(--fig-border)!important}' +
+    'html[data-theme="dark"] svg[data-theme-svg="adaptive"] .nm-boxg{fill:var(--fig-amber-fill)!important;stroke:var(--fig-amber)!important}' +
+    'html[data-theme="dark"] svg[data-theme-svg="adaptive"] .nm-boxok{fill:var(--fig-teal-fill)!important;stroke:var(--fig-teal)!important}' +
+    'html[data-theme="dark"] svg[data-theme-svg="adaptive"] .nm-arrow{stroke:var(--fig-muted)!important}' +
+    'html[data-theme="dark"] svg[data-theme-svg="adaptive"] .nm-head{fill:var(--fig-muted)!important}' +
+    'html[data-theme="dark"] svg[data-theme-svg="adaptive"] .nm-c1t{fill:var(--fig-blue)!important}' +
+    'html[data-theme="dark"] svg[data-theme-svg="adaptive"] .nm-c2t{fill:var(--fig-rose)!important}' +
+    'html[data-theme="dark"] svg[data-theme-svg="adaptive"] .nm-sd{fill:var(--fig-muted)!important}' +
+    'html[data-theme="dark"] .demo{color:var(--fig-ink,#E6EAF0)}' +
     'html[data-theme="dark"] .canvas-wrap canvas{padding:0!important;border:0!important;box-shadow:none!important}' +
     /* Dark readability floor: non-adaptive light-designed svg, canvas, and paper
        diagram images invert in dark theme only, so no white panel survives and
@@ -1362,8 +1379,43 @@
     var f = function (c) { c /= 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); };
     return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
   }
+  function fixAdaptiveDarkBoxes(isDark) {
+    var els = document.querySelectorAll('svg[data-theme-svg="adaptive"] rect, .demo [class*="box"], .demo [class*="-op"]');
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i];
+      var prop = el.tagName.toLowerCase() === 'rect' ? 'fill' : 'background-color';
+      if (!isDark) {
+        if (el.hasAttribute('data-orig-darkbox')) {
+          var ov = el.getAttribute('data-orig-darkbox') || '';
+          var oprio = el.getAttribute('data-orig-darkbox-prio') || '';
+          el.style.removeProperty(prop);
+          if (ov) el.style.setProperty(prop, ov, oprio);
+          el.removeAttribute('data-orig-darkbox');
+          el.removeAttribute('data-orig-darkbox-prio');
+        }
+        continue;
+      }
+      var rr = el.getBoundingClientRect();
+      if (rr.width * rr.height < 800) continue;
+      var rcs = getComputedStyle(el);
+      if (parseFloat(rcs.opacity || '1') < 0.4) continue;
+      var col = prop === 'fill' ? rcs.fill : rcs.backgroundColor;
+      var rgb = parseRgb(col);
+      if (!rgb || rgb[3] < 0.5) continue;
+      var lum = (0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2]) / 255;
+      var spread = Math.max(rgb[0], rgb[1], rgb[2]) - Math.min(rgb[0], rgb[1], rgb[2]);
+      if (lum > 0.72 && spread < 75) {
+        if (!el.hasAttribute('data-orig-darkbox')) {
+          el.setAttribute('data-orig-darkbox', el.style.getPropertyValue(prop) || '');
+          el.setAttribute('data-orig-darkbox-prio', el.style.getPropertyPriority(prop) || '');
+        }
+        el.style.setProperty(prop, 'var(--fig-panel)', 'important');
+      }
+    }
+  }
   function fixDarkModeInlineColors() {
     var isDark = (document.documentElement.getAttribute('data-theme') || 'dark') === 'dark';
+    fixAdaptiveDarkBoxes(isDark);
     var els = document.querySelectorAll('main *, article *, section *, div, p, span, button, td, th, li');
     for (var i = 0; i < els.length; i++) {
       var el = els[i];

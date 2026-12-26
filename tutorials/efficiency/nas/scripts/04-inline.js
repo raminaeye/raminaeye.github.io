@@ -100,33 +100,33 @@
      var BASE = 140, SCALE = 160, BW = 26, PITCH = 36, GX = [14, 124, 234];
      (function buildBars() {
        for (var l = 0; l < 3; l++) {
-         pb.appendChild(mk('text', {x: GX[l] + 49, y: 15, 'text-anchor': 'middle', style: 'font-size:16px;font-weight:700;fill:#2c3e50'}, 'layer ' + (l + 1)));
+         pb.appendChild(mk('text', {x: GX[l] + 49, y: 15, 'text-anchor': 'middle', style: 'font-size:16px;font-weight:400;fill:var(--fig-ink,#2c3e50)'}, 'layer ' + (l + 1)));
          bars.push([]); vals.push([]); ghosts.push([]);
          for (var j = 0; j < 3; j++) {
            var x = GX[l] + j * PITCH;
-           var g = mk('line', {x1: x - 3, x2: x + BW + 3, y1: BASE, y2: BASE, style: 'stroke:#1b2631;stroke-width:2;stroke-dasharray:4 2'});
-           var r = mk('rect', {'class': 'pb-bar', x: x, width: BW, rx: 2, style: 'y:' + BASE + 'px;height:0px;fill:#bdc3c7'});
-           var v = mk('text', {x: x + BW / 2, 'text-anchor': 'middle', style: 'font-size:16px;font-weight:700;fill:#1f618d'});
+           var g = mk('line', {x1: x - 3, x2: x + BW + 3, y1: BASE, y2: BASE, style: 'stroke:var(--fig-ink,#1b2631);stroke-width:2;stroke-dasharray:4 2'});
+           var r = mk('rect', {'class': 'pb-bar', x: x, width: BW, rx: 2, style: 'y:' + BASE + 'px;height:0px;fill:var(--fig-grid,#bdc3c7)'});
+           var v = mk('text', {x: x + BW / 2, 'text-anchor': 'middle', style: 'font-size:15px;font-weight:400;fill:var(--fig-blue,#1f618d)'});
            pb.appendChild(r); pb.appendChild(g); pb.appendChild(v);
-           pb.appendChild(mk('text', {x: x + BW / 2, y: BASE + 18, 'text-anchor': 'middle', style: 'font-size:16px;fill:#555'}, OPS[j]));
+           pb.appendChild(mk('text', {x: x + BW / 2, y: BASE + 18, 'text-anchor': 'middle', style: 'font-size:15px;fill:var(--fig-muted,#555)'}, OPS[j]));
            bars[l].push(r); vals[l].push(v); ghosts[l].push(g);
          }
        }
-       pb.appendChild(mk('line', {x1: 8, y1: BASE, x2: 334, y2: BASE, style: 'stroke:#95a5a6;stroke-width:1'}));
+       pb.appendChild(mk('line', {x1: 8, y1: BASE, x2: 334, y2: BASE, style: 'stroke:var(--fig-border,#95a5a6);stroke-width:1'}));
      })();
      var child = mk('g', {}), reward = mk('g', {}), boost = mk('g', {});
      (function buildRow() {
-       child.appendChild(mk('text', {x: 8, y: 189, style: 'font-size:16px;fill:#555'}, 'child'));
+       child.appendChild(mk('text', {x: 8, y: 189, style: 'font-size:16px;fill:var(--fig-muted,#555)'}, 'child'));
        for (var l = 0; l < 3; l++) {
          var x = 52 + l * 48;
-         child.appendChild(mk('rect', {x: x, y: 170, width: 44, height: 26, rx: 4, style: 'fill:#eaf2f8;stroke:#2471a3;stroke-width:1.5'}));
-         child.appendChild(mk('text', {x: x + 22, y: 189, 'text-anchor': 'middle', style: 'font-size:16px;font-weight:700;fill:#1f618d'}, OPS[PICK[l]]));
+         child.appendChild(mk('rect', {x: x, y: 170, width: 44, height: 26, rx: 4, style: 'fill:var(--fig-blue-fill,#eaf2f8);stroke:var(--fig-blue,#2471a3);stroke-width:1.5'}));
+         child.appendChild(mk('text', {x: x + 22, y: 189, 'text-anchor': 'middle', style: 'font-size:16px;font-weight:400;fill:var(--fig-ink,#1f618d)'}, OPS[PICK[l]]));
        }
-       reward.appendChild(mk('text', {x: 204, y: 189, style: 'font-size:16px;fill:#555'}, 'reward'));
-       reward.appendChild(mk('rect', {x: 262, y: 172, width: 72, height: 22, rx: 3, style: 'fill:#f2f3f4;stroke:#bdc3c7'}));
-       reward.appendChild(mk('rect', {x: 262, y: 172, width: 53, height: 22, rx: 3, style: 'fill:#1e8449'}));
-       reward.appendChild(mk('text', {x: 288.5, y: 189, 'text-anchor': 'middle', style: 'font-size:16px;font-weight:700;fill:#ffffff'}, '0.74'));
-       boost.appendChild(mk('text', {x: 170, y: 224, 'text-anchor': 'middle', style: 'font-size:15px;font-weight:700;fill:#b45309'}, 'picked bars grow, reward 0.74 over average 0.60'));
+       reward.appendChild(mk('text', {x: 204, y: 189, style: 'font-size:16px;fill:var(--fig-muted,#555)'}, 'reward'));
+       reward.appendChild(mk('rect', {x: 262, y: 172, width: 72, height: 22, rx: 3, style: 'fill:var(--fig-grid,#f2f3f4);stroke:var(--fig-border,#bdc3c7)'}));
+       reward.appendChild(mk('rect', {x: 262, y: 172, width: 53, height: 22, rx: 3, style: 'fill:var(--fig-teal,#1e8449)'}));
+       reward.appendChild(mk('text', {x: 288.5, y: 189, 'text-anchor': 'middle', style: 'font-size:16px;font-weight:400;fill:var(--fig-panel,#ffffff)'}, '0.74'));
+       boost.appendChild(mk('text', {x: 170, y: 224, 'text-anchor': 'middle', style: 'font-size:15px;font-weight:400;fill:var(--fig-amber,#b45309)'}, 'picked bars grow, reward 0.74 over average 0.60'));
        pb.appendChild(child); pb.appendChild(reward); pb.appendChild(boost);
      })();
      function drawBars(i) {
@@ -139,7 +139,7 @@
            var r = bars[l][j];
            r.style.y = (BASE - h) + 'px';
            r.style.height = h + 'px';
-           r.style.fill = picked ? '#2471a3' : '#d5dbdb';
+           r.style.fill = picked ? 'var(--fig-blue,#2471a3)' : 'var(--fig-grid,#d5dbdb)';
            var g = ghosts[l][j];
            var showG = (i === 3 && j === PICK[l]);
            var h0 = P0[l][j] * SCALE;

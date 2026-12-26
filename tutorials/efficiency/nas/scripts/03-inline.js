@@ -55,7 +55,7 @@
        for (yt = yMin; yt <= yMax + 1e-9; yt += 0.10) {
          tickW = Math.max(tickW, ctx.measureText(yt.toFixed(1)).width);
        }
-       var titleLane = FS + 10;
+       var titleLane = FS + 18;
        var padL = Math.ceil(tickW + 8 + titleLane);
        var X = function(gpu) { return padL + (gpu / budget) * (w - padL - padR); };
        var Y = function(a) { return padT + (1 - (a - yMin) / (yMax - yMin)) * (h - padT - padB); };
@@ -78,7 +78,7 @@
        ctx.fillStyle = '#555';
        ctx.fillText('architectures tried', w - padR, h - 6);
        ctx.save();
-       ctx.translate(Math.round(titleLane / 2), padT + (h - padT - padB) / 2);
+       ctx.translate(Math.round(titleLane / 2) + 3, padT + (h - padT - padB) / 2);
        ctx.rotate(-Math.PI / 2);
        ctx.textAlign = 'center';
        ctx.fillText('best accuracy so far', 0, 0);

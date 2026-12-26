@@ -57,9 +57,8 @@ class MiniGPT(nn.Module):
 <li><span class="cs-n">2</span>The import name <code>Stack</code> is short for <code>TransformerEncoder</code>, the stack of blocks. The import name <code>Layer</code> is short for <code>TransformerEncoderLayer</code>, one block. The class <code>MiniGPT</code> builds on <code>nn.Module</code>, the PyTorch base class for models, and <code>super().__init__()</code> runs that base setup first. The method <code>__init__</code> runs once when the model is created, and <code>self</code> stores its parts. The parts are <code>tok</code> the token table, <code>pos</code> the position table, <code>body</code> the block stack, and <code>ln</code> the final LayerNorm, which rescales each vector. <code>nn.Embedding</code> builds a table that turns an id into its vector, and <code>.weight</code> is that table of learned numbers. The dropout setting is set in the code. During training it randomly zeroes a tenth of the values, which makes the model less reliant on any one value. Raising dropout zeroes more and can slow learning, and lowering it zeroes fewer and holds the model back less. The setting <code>batch_first=True</code> puts the batch axis first in each tensor. The setting <code>norm_first=True</code> is Pre-LN, short for pre layer normalization, so norm runs before each part instead of after it. The feed-forward activation, the curve applied inside the FFN, is ReLU by default, and ReLU zeroes negative values. Other block settings stay at their PyTorch defaults and do not change the architecture idea.</li>
 </ol></div></div>
 <p>The forward piece below runs the stack on one batch of token ids. It adds position vectors, builds the causal mask, and scores every vocabulary word at every position.</p>
-<pre class="cs" data-cs="1-12"><code class="language-python">    def forward(self, idx):
+<pre class="cs" data-cs="1-11"><code class="language-python">    def forward(self, idx):
         t = idx.size(1)
-        assert t &lt;= MAX_LEN
         x = self.tok(idx)
         pos = self.pos.weight[:t]
         x = x + pos
@@ -115,14 +114,10 @@ for ids in batches:
 <p>
     The writing code samples each new token by these probabilities and appends it before scoring again. It calls <code>model.eval()</code> to turn dropout off while writing. It restores training mode afterwards if the model was training, even if writing fails partway, so training afterwards still drops values as training expects. The line <code>@torch.no_grad()</code> sits above the function and changes how it runs. It says no gradients are needed, because writing changes no weights.
   </p>
-<pre class="cs" data-cs="1-11,12-17,18-21"><code class="language-python">import torch
+<pre class="cs" data-cs="1-7,8-13,14-17"><code class="language-python">import torch
 
 @torch.no_grad()
 def generate(model, ids, n_new, tau=1.0, max_len=MAX_LEN):
-    assert ids.dim() == 2
-    assert tau &gt; 0
-    assert n_new &gt;= 0
-    assert 1 &lt;= max_len &lt;= MAX_LEN
     was_training = model.training
     model.eval()
     try:
@@ -191,7 +186,7 @@ def generate(model, ids, n_new, tau=1.0, max_len=MAX_LEN):
 <div class="cache-row"><strong>Multi-query attention</strong> <span>All query heads share one key head and one value head, so the fewest copies are stored and loaded, with a possible quality cost.</span></div>
 </div>
 <figcaption class="caption"><span class="fignum">Figure 7.</span> The cache reuses stored keys and values. Sharing key and value heads stores fewer copies.</figcaption>
-<div class="fig-drop" id="fig-kv-cache-drop"><button aria-expanded="false" class="fig-drop-head" type="button">The cache reuses stored keys and values</button><div class="fig-drop-body"><p><a class="xref" href="#fig-kv-cache">Figure 7</a> compares recomputing earlier keys and values with reusing stored ones. Reuse stays exact while token positions stay fixed, because appending a token does not change earlier keys and values. Sharing key and value heads stores and loads fewer copies, at a possible quality cost.</p></div></div>
+<div class="fig-drop" id="fig-kv-cache-drop"><button aria-expanded="false" class="fig-drop-head" type="button">Diagram notes</button><div class="fig-drop-body"><p><a class="xref" href="#fig-kv-cache">Figure 7</a> compares recomputing earlier keys and values with reusing stored ones. Reuse stays exact while token positions stay fixed, because appending a token does not change earlier keys and values. Sharing key and value heads stores and loads fewer copies, at a possible quality cost.</p></div></div>
 </figure>
 <p>The writing code keeps only the most recent <code>max_len</code> tokens. That fixed-size recent window is a <strong>sliding window</strong>. Once it slides, token positions change, so a cache built before the slide no longer matches. The <a href="kv-cache.html">KV Cache</a> page teaches the storage in full, and the <a href="grouped-query-attention.html">Grouped-Query Attention</a> page teaches head sharing.</p>
 <script><!-- @include scripts/03-inline.js --></script>

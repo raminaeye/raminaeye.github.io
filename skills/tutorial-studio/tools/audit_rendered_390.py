@@ -117,9 +117,106 @@ JS_PROBE = r"""
     var openRefs = document.querySelectorAll('.ref-drop.ref-open').length;
     var bodyTxt = (document.body.innerText || '');
     var discMatch = bodyTxt.match(/\b(?:no cited source|made-up|made up for|invented values,\s*not measured|illustrative|not measured results|not read from a real model)\b/i);
+    // R390-10: print() / assert in <pre> and .output boxes
+    var printAssertHits = 0;
+    for (var pi = 0; pi < pres.length; pi++) {
+      var pt = pres[pi].textContent || '';
+      if (/^\s*(?:print\s*\(|assert\b)/m.test(pt)) printAssertHits++;
+    }
+    var outputBoxCount = document.querySelectorAll('.output, .code-out, .py-out, .print-out').length;
+    // R390-11: pre.cs gutter gap & right padding
+    var badGutterCount = 0;
+    var csPres = document.querySelectorAll('pre.cs');
+    for (var ci = 0; ci < csPres.length; ci++) {
+      var cpre = csPres[ci];
+      var ccs = getComputedStyle(cpre);
+      var padR = parseFloat(ccs.paddingRight) || 0;
+      if (padR < 10) { badGutterCount++; continue; }
+      var ccode = cpre.querySelector('code');
+      var cgs = cpre.querySelectorAll('.cs-g');
+      if (ccode && cgs.length) {
+        var maxG = -9999;
+        for (var gi = 0; gi < cgs.length; gi++) {
+          var gr = cgs[gi].getBoundingClientRect();
+          if (gr.width > 0) maxG = Math.max(maxG, gr.right);
+        }
+        var cr = ccode.getBoundingClientRect();
+        if (maxG > -9999 && (cr.left - maxG) < 4) badGutterCount++;
+      }
+    }
+    // R390-12: dark-mode large desaturated white/pale boxes in adaptive SVGs or .demo
+    function isPaleWhite(col) {
+      var m = (col || '').match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/);
+      if (!m) return false;
+      var a = m[4] === undefined ? 1 : parseFloat(m[4]);
+      if (a < 0.5) return false;
+      var r = +m[1], g = +m[2], b = +m[3];
+      var lum = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+      var spread = Math.max(r, g, b) - Math.min(r, g, b);
+      return lum > 0.72 && spread < 75;
+    }
+    var whiteBoxes = [];
+    var curTheme = document.documentElement.getAttribute('data-theme') || 'dark';
+    if (curTheme === 'dark') {
+      var rects = document.querySelectorAll('svg[data-theme-svg="adaptive"] rect, .demo [class*="box"], .demo [class*="-op"]');
+      for (var ri = 0; ri < rects.length; ri++) {
+        var rel = rects[ri];
+        var rr = rel.getBoundingClientRect();
+        if (rr.width * rr.height < 800) continue;
+        var rcs = getComputedStyle(rel);
+        var bg = rel.tagName.toLowerCase() === 'rect' ? rcs.fill : rcs.backgroundColor;
+        var op = parseFloat(rcs.opacity || '1');
+        if (op < 0.4) continue;
+        if (isPaleWhite(bg)) whiteBoxes.push((rel.id || rel.className || rel.tagName) + ':' + bg);
+      }
+    }
+    // R390-13: oversized/bold step dots & .eqt.eqt-active box-shadow
+    var badStepDots = 0;
+    var stepBtns = document.querySelectorAll('.demo button[data-step], .wt-stepdot, .step-dot, .dt-dot, .nas-dot');
+    for (var sd = 0; sd < stepBtns.length; sd++) {
+      var sb = stepBtns[sd];
+      var sbt = (sb.textContent || '').trim();
+      if (!/^\d{1,2}$/.test(sbt)) continue;
+      var sr = sb.getBoundingClientRect();
+      if (sr.width === 0) continue;
+      var sfw = parseInt(getComputedStyle(sb).fontWeight || '400', 10);
+      if (sr.width > 36 || sfw >= 600) badStepDots++;
+    }
+    var boxedEqTerms = 0;
+    var actTerms = document.querySelectorAll('.eqt.eqt-active');
+    for (var at = 0; at < actTerms.length; at++) {
+      var bs = getComputedStyle(actTerms[at]).boxShadow;
+      if (bs && bs !== 'none') boxedEqTerms++;
+    }
+    // R390-14: empty / Line N drop heads + repeated figcaption == fig-drop-head
+    var badDropHeads = [];
+    var allHeads = document.querySelectorAll('.eq-drop-head, .fig-drop-head, .code-drop-head');
+    for (var hi = 0; hi < allHeads.length; hi++) {
+      var ht = (allHeads[hi].textContent || '').replace(/[\u25B8\u25BE\u25BC\u25B6▾▸▼▶]/g, '').trim();
+      if (!ht || /^(?:Line|Step|Part)\s+\d+\b/i.test(ht)) badDropHeads.push(ht || '<empty>');
+    }
+    var dupFigHeads = 0;
+    var figs = document.querySelectorAll('figure');
+    for (var fi = 0; fi < figs.length; fi++) {
+      var fg = figs[fi];
+      var fc = fg.querySelector('figcaption');
+      var fd = fg.querySelector('.fig-drop-head');
+      if (!fd && fg.nextElementSibling && fg.nextElementSibling.classList.contains('fig-drop')) {
+        fd = fg.nextElementSibling.querySelector('.fig-drop-head');
+      }
+      if (!fc || !fd) continue;
+      var fct = (fc.textContent || '').replace(/^Figure\s+\d+\.?\s*/i, '').toLowerCase();
+      var fht = (fd.textContent || '').replace(/[\u25B8\u25BE\u25BC\u25B6▾▸▼▶]/g, '').trim().toLowerCase();
+      var cw = fct.match(/[a-z0-9]{3,}/g) || [];
+      var hw = fht.match(/[a-z0-9]{3,}/g) || [];
+      if (!hw.length || !cw.length) continue;
+      var cset = {}; for (var cwi = 0; cwi < cw.length; cwi++) cset[cw[cwi]] = 1;
+      var ov = 0; for (var hwi = 0; hwi < hw.length; hwi++) { if (cset[hw[hwi]]) ov++; }
+      if (ov / hw.length >= 0.8) dupFigHeads++;
+    }
     var out = {
       url: window.location.href,
-      theme: document.documentElement.getAttribute('data-theme') || 'dark',
+      theme: curTheme,
       innerWidth: winW,
       overflowPx: Math.max(0, docW - winW),
       codeScrollMax: codeScrollMax,
@@ -136,7 +233,15 @@ JS_PROBE = r"""
       badEqHeads: badEqHeads.slice(0, 5),
       truncEqHeads: truncEqHeads.slice(0, 5),
       hiddenEqLines: hiddenEqLines,
-      disclaimerHit: discMatch ? discMatch[0] : ''
+      disclaimerHit: discMatch ? discMatch[0] : '',
+      printAssertHits: printAssertHits,
+      outputBoxCount: outputBoxCount,
+      badGutterCount: badGutterCount,
+      whiteBoxes: whiteBoxes.slice(0, 5),
+      badStepDots: badStepDots,
+      boxedEqTerms: boxedEqTerms,
+      badDropHeads: badDropHeads.slice(0, 5),
+      dupFigHeads: dupFigHeads
     };
     var sc = document.createElement('script');
     sc.type = 'application/json';
@@ -204,6 +309,16 @@ def evaluate_probe_payload(payload: dict | None, rc: int = 0, dom_len: int = 0) 
         errs.append(f"R390-9 ({theme}): {payload['hiddenEqLines']} hidden .eq-line element(s) inside .eq-drop")
     if payload.get("truncEqHeads"):
         errs.append(f"R390-9 ({theme}): truncated .eq-drop-head ending on stopword: {payload['truncEqHeads']}")
+    if payload.get("printAssertHits", 0) > 0 or payload.get("outputBoxCount", 0) > 0:
+        errs.append(f"R390-10 ({theme}): {payload.get('printAssertHits', 0)} <pre> block(s) with print()/assert and {payload.get('outputBoxCount', 0)} .output box(es)")
+    if payload.get("badGutterCount", 0) > 0:
+        errs.append(f"R390-11 ({theme}): {payload['badGutterCount']} pre.cs block(s) with tight step-number gutter (<4px) or <10px right padding")
+    if theme == "dark" and payload.get("whiteBoxes"):
+        errs.append(f"R390-12 ({theme}): large white/pale box(es) in dark mode: {payload['whiteBoxes']}")
+    if payload.get("badStepDots", 0) > 0 or payload.get("boxedEqTerms", 0) > 0:
+        errs.append(f"R390-13 ({theme}): {payload.get('badStepDots', 0)} oversized/bold step dot(s), {payload.get('boxedEqTerms', 0)} .eqt-active box-shadow(s)")
+    if payload.get("badDropHeads") or payload.get("dupFigHeads", 0) > 0:
+        errs.append(f"R390-14 ({theme}): badDropHeads={payload.get('badDropHeads')}, dupFigHeads={payload.get('dupFigHeads', 0)}")
     return errs, False
 
 

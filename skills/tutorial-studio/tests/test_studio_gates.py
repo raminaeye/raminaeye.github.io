@@ -896,6 +896,61 @@ class TestSiteWideModernThemeAndPrivacyGates(unittest.TestCase):
                     tr_ped_hits.append((f"{fn}[{idx_u}]", ms))
         self.assertEqual(tr_ped_hits, [], f"Remaining transcript PED-3 pedantry hits: {tr_ped_hits[:5]}")
 
+        # 2c-vi. clean_code_prints_and_asserts & fix_dark_adaptive_svgs + R390-10..14 unit tests
+        spec_cp = importlib.util.spec_from_file_location(
+            "clean_code_prints_and_asserts",
+            os.path.join(REPO_ROOT, "skills", "tutorial-studio", "tools", "clean_code_prints_and_asserts.py"),
+        )
+        mod_cp = importlib.util.module_from_spec(spec_cp)
+        spec_cp.loader.exec_module(mod_cp)
+        sample_code = (
+            '<pre class="cs" data-cs="1-2,3-4"><code>assert x is not None\n'
+            'y = x * 2\n'
+            'print(y)\n'
+            'z = y + 1</code></pre>'
+            '<div class="code-drop"><ol class="cs-notes">'
+            '<li><span class="cs-n">1</span>guard and double</li>'
+            '<li><span class="cs-n">2</span>show and add</li>'
+            '</ol></div>'
+            '<div class="output">4</div>'
+        )
+        cleaned_code, st_code = mod_cp.clean_html_file(sample_code)
+        self.assertEqual(st_code["prints_asserts"], 2)
+        self.assertEqual(st_code["output_boxes"], 1)
+        self.assertNotIn("print(", cleaned_code)
+        self.assertNotIn("assert ", cleaned_code)
+        self.assertNotIn('class="output"', cleaned_code)
+
+        spec_fd = importlib.util.spec_from_file_location(
+            "fix_dark_adaptive_svgs",
+            os.path.join(REPO_ROOT, "skills", "tutorial-studio", "tools", "fix_dark_adaptive_svgs.py"),
+        )
+        mod_fds = importlib.util.module_from_spec(spec_fd)
+        spec_fd.loader.exec_module(mod_fds)
+        svg_in = '<svg data-theme-svg="adaptive"><rect fill="#fdf2e9"/><rect style="fill:#ffffff"/></svg>'
+        svg_out, svg_n = mod_fds.fix_svg_text(svg_in)
+        self.assertEqual(svg_n, 2)
+        self.assertNotIn("#fdf2e9", svg_out)
+        self.assertNotIn("#ffffff", svg_out)
+        self.assertIn("var(--fig-", svg_out)
+
+        # R390-10..14 probe failures
+        errs_10_14, _ = mod_390.evaluate_probe_payload(
+            {
+                "theme": "dark", "innerWidth": 390, "overflowPx": 0, "preOverflowViewport": 0,
+                "codeBlockCount": 1, "unhighlightedCodeBlocks": 0, "coloredTerms": 5,
+                "meansColored": 0, "boldProseStrong": 0, "openRefsAtRest": 0,
+                "seqNavCount": 2, "bottomSeqVisibleTitles": 2, "badEqHeads": [],
+                "hiddenEqLines": 0, "truncEqHeads": [], "disclaimerHit": "",
+                "printAssertHits": 1, "outputBoxCount": 1, "badGutterCount": 1,
+                "whiteBoxes": ["box1:rgb(255, 255, 255)"], "badStepDots": 2,
+                "boxedEqTerms": 1, "badDropHeads": ["Line 1: Foo"], "dupFigHeads": 1,
+            },
+            rc=0, dom_len=5000,
+        )
+        for code in ("R390-10", "R390-11", "R390-12", "R390-13", "R390-14"):
+            self.assertTrue(any(code in e for e in errs_10_14), f"Missing {code} in {errs_10_14}")
+
         # 2d. clean_visible_disclaimers cleans visible prose/aria-label while preserving id attributes
         spec_cd = importlib.util.spec_from_file_location(
             "clean_visible_disclaimers",

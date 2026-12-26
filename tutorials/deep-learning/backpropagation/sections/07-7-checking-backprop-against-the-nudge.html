@@ -3,18 +3,16 @@
 <div class="eq-card" id="bpEqCheck">
 <div class="eq-what">Nudge both ways, then compare by relative size.</div>
 <div class="eq-drop" data-equation="line1" id="bpEqCheck-line1-drop"><div class="eq-line eq-active" data-eqline="0" data-equation="line1">\(\displaystyle g_{\mathit{num}} = \frac{L(w + \varepsilon ) - L(w - \varepsilon )}{2\varepsilon }\)</div><div class="eq-line eq-active" data-eqline="1" data-equation="line2">\(\displaystyle r = \frac{|g_{\mathit{bp}} - g_{\mathit{num}}|}{\max (|g_{\mathit{bp}}|, |g_{\mathit{num}}|)}\)</div><button aria-expanded="false" aria-label="Toggle equation explanation" class="eq-drop-head" type="button">Is the numerical slope from the central difference</button><div class="eq-drop-body"><div class="eq-why eq-active" data-eqline="0"><var>\(g_{\mathit{num}}\)</var> is the numerical slope from the <strong>central difference</strong>: nudge <var>\(w\)</var> up and down by <var>\(\varepsilon\)</var> and divide the change by the 2<var>\(\varepsilon\)</var> between them. The one-sided nudge errs in proportion to <var>\(\varepsilon\)</var>; here the two errors cancel, and what is left shrinks like <var>\(\varepsilon^{2}\)</var>, far smaller. Run it in float64, double-precision numbers with about 16 significant digits, as PyTorch’s gradcheck expects; float32’s rounding swamps a small <var>\(\varepsilon\)</var>.</div><div class="eq-why eq-active" data-eqline="1"><var>\(g_{\mathit{bp}}\)</var> is backprop’s slope and <var>\(r\)</var> the <strong>relative error</strong>. Dividing by the larger size makes <var>\(r\)</var> relative to the gradient itself, so a tiny gradient and a huge one are judged alike.</div></div></div>
-
 </div>
 <p>Both nudges run on <var>\(W_{1}\)</var> entry <span class="eq-nw">(1, 1)</span>, and the central difference’s error shrinks fast as <var>\(\varepsilon\)</var> shrinks, while the one-sided nudge’s error shrinks only in proportion to <var>\(\varepsilon\)</var>.</p>
 <p>PyTorch’s <code>torch.autograd.gradcheck</code> nudges by <var>\(\varepsilon = 10^{-6}\)</var> in float64 and passes an entry when the gap between the two slopes is small: under the floor plus a share of the slope’s size, as the tolerance card states.</p>
 <div class="eq-card" id="bpEqPass">
 <div class="eq-what">A gap passes when it is under a small floor plus a fixed share of the slope.</div>
 <div class="eq-drop" data-equation="line1" id="bpEqPass-line1-drop"><div class="eq-line eq-active" data-eqline="0" data-equation="line1">\(\displaystyle |g_{\mathit{bp}} - g_{\mathit{num}}| \le \mathit{atol} + \mathit{rtol} |g_{\mathit{num}}|\)</div><div class="eq-line eq-active" data-eqline="1" data-equation="line2">\(\displaystyle \frac{|g_{\mathit{bp}} - g_{\mathit{num}}|}{|g_{\mathit{num}}|} \le \mathit{rtol} + \frac{\mathit{atol}}{|g_{\mathit{num}}|}\)</div><button aria-expanded="false" aria-label="Toggle equation explanation" class="eq-drop-head" type="button">The left side is the gap between backprop’s slope</button><div class="eq-drop-body"><div class="eq-why eq-active" data-eqline="0">The left side is the gap between backprop’s slope and the nudge’s. <var>\(\mathit{atol}\)</var>, the absolute tolerance, is a floor of <var>\(10^{-5}\)</var> that forgives rounding when the slope is near 0. <var>\(\mathit{rtol}\)</var>, the relative tolerance, is <var>\(10^{-3}\)</var>: the gap may also grow by a thousandth of the slope’s size |<var>\(g_{\mathit{num}}\)</var>|.</div><div class="eq-why eq-active" data-eqline="1">Dividing both sides by the slope’s size turns the left side into nearly the relative error <var>\(r\)</var>, which divides by the larger of the two sizes. So <var>\(r\)</var> must stay under <var>\(\mathit{rtol}\)</var> plus <var>\(\mathit{atol}\)</var> over the slope. For slopes much bigger than the floor, the <var>\(\mathit{atol}\)</var> part fades and the limit is about <var>\(\mathit{rtol}\)</var>.</div></div></div>
-
 </div>
 <p>The central difference passes with room. A bug looks very different: a dropped factor or a wrong sign gives a relative error near the size of the mistake, far above the tolerance.</p>
 <p>Turn off randomness first, such as dropout, which zeroes random units during training . Stay away from ReLU’s kink at 0, where the nudge sees a slope backprop does not; the kink is where ReLU bends. The same check runs in code on the same weight.</p>
-<pre class="cs" data-cs="1-9,10-12,13"><code class="language-python">import torch
+<pre class="cs" data-cs="1-9,10-12"><code class="language-python">import torch
 f64 = dict(dtype=torch.float64)
 x = torch.tensor([-2.0, 2.0], **f64)
 b1 = torch.tensor([-2.0, -2.0], **f64)
@@ -25,15 +23,14 @@ def L(W1):  # the loss in W1 alone
 W1 = torch.tensor([[-1.0, 1.0], [1.0, -1.0]], **f64, requires_grad=True)
 L(W1).backward()
 eps, E = 1e-4, torch.tensor([[1., 0.], [0., 0.]], **f64)
-g_num = (L(W1.detach() + eps * E) - L(W1.detach() - eps * E)) / (2 * eps)  # E picks entry (1, 1)
-print(f'{W1.grad[0, 0]:.6f} ' f'{g_num:.6f}', torch.autograd.gradcheck(L, (W1,)))  # the two slopes agree, and gradcheck passes</code></pre>
+g_num = (L(W1.detach() + eps * E) - L(W1.detach() - eps * E)) / (2 * eps)  # E picks entry (1, 1)</code></pre>
 <div class="code-drop">
 <button aria-expanded="false" class="code-drop-head" type="button">The same network and stable loss in float64</button>
 <div class="code-drop-body">
 <ol class="cs-notes">
 <li><span class="cs-n">1</span>The same network and stable loss in float64, with the loss written as a function of <var>\(W_{1}\)</var> only.</li>
 <li><span class="cs-n">2</span>Backprop’s slope for <var>\(W_{1}\)</var> entry <span class="eq-nw">(1, 1)</span>, then the central difference at <var>\(\varepsilon = 10^{-4}\)</var>. Run once when you write a new layer or loss, never inside the training loop.</li>
-<li><span class="cs-n">3</span>The two slopes agree. PyTorch’s own check nudges every entry and prints <code>True</code> when all pass.</li>
+
 </ol>
 </div>
 </div>

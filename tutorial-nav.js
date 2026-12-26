@@ -740,7 +740,30 @@
         } catch (e) { /* one bad caption never blocks the rest */ }
       }
     }
+
+    /* TOOL-3: Every stepped panel title carries its Step N prefix in plain
+       words. Panels that already say Step N are left alone. */
+    function enhanceStepTitles() {
+      var panels = document.querySelectorAll('.wk-panel');
+      var groups = {};
+      for (var i = 0; i < panels.length; i++) {
+        var parent = panels[i].parentNode;
+        var key = parent ? (parent.id || parent.className || 'root') : 'root';
+        groups[key] = groups[key] || [];
+        groups[key].push(panels[i]);
+      }
+      Object.keys(groups).forEach(function (key) {
+        groups[key].forEach(function (panel, idx) {
+          var title = panel.querySelector('.wk-step-title');
+          if (!title) return;
+          var t = (title.textContent || '').trim();
+          if (/^Step\s+\d+\s*:/i.test(t)) return;
+          title.textContent = 'Step ' + (idx + 1) + ': ' + t;
+        });
+      });
+    }
     function runDropEnhancers() {
+      enhanceStepTitles();
       enhanceFigCaptions();
       enhanceRefDrops();
       enhanceTblDrops();

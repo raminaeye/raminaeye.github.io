@@ -8137,3 +8137,34 @@ Ramin correction 2026-12-27 00:14 EST: I meant look for examples to give to Gemi
 - Learn run 2026-12-26 10:00 EST synced 3 tutorial-studio files byte identical at c09af8dd with secret scan clean.
 - Learn run 2026-12-26 22:00 EST synced 14 repo skill files byte identical at 25764c7a, priors archived.
 - Local skills sync to GitHub skills folder after updates, secret scanned, separate temp worktree, never two pushes at once.
+
+## Examples for Gemini, mandatory RLHF tool example and census correction, 2026-12-27
+
+Ramin 2026-12-27 00:15 EST screenshot workspace/user/files/15888_0_e7bi.png, rlhf tool, and 00:16 EST words: and text color is not readable did you find that. Yes, this addendum is that example in every class it belongs to, with census correction where rlhf was missing. Fix the whole class everywhere, generic mechanism first, error gate at zero, rendered proof at 390px dark and light after reload in every tool state. Do not clear any section until Ramin confirms on his phone.
+
+### Mandatory example, step dots huge, pattern class 26 and A class 7
+- MANDATORY screenshot workspace/user/files/15888_0_e7bi.png rlhf tool rhWalk, huge orange step circles 1 to 12 wrap across two rows and dominate the tool.
+- Census correction: rlhf was missing from pattern class 26 step dots huge or bold, 26 on 21 pages, add rlhf rhWalk 12 dots, source sections/00-preamble.html .dt-dot 26px desktop, 22px under 480px, 20px under 380px, border 2px solid #e67e22, active background #e67e22, gap 10px, so 12 dots wrap at phone width.
+- Gate: step dots at most 28px and never wrapping into a second row of huge circles, fewer steps or a compact progress strip, numbers smaller and delicate, not bold.
+
+### Mandatory example, overflow cut off, pattern class 24
+- MANDATORY screenshot workspace/user/files/15888_0_e7bi.png rlhf tool, Play, Prev, Next, and Reset controls are cut off at both sides.
+- MANDATORY screenshot workspace/user/files/15888_0_e7bi.png rlhf tool, prompt boxes and the heading are cut off at the edges.
+- Census check: rlhf was listed in pattern class 24 only as white-space nowrap count 8, page horizontal scroll candidate, add the exact tool overflow above, controls, prompt boxes, token boxes, and heading all inside the column with padding at 390px.
+- Gate: zero cut off controls, boxes, headings, or labels, zero page horizontal scroll, every tool state checked.
+
+### Mandatory example, tiny unreadable dimming and text color not readable, A class 15 unreadable and pattern class 40
+- MANDATORY screenshot workspace/user/files/15888_0_e7bi.png rlhf tool, token boxes are tiny and dim, reply and pretraining text is dim grey and teal and not readable, check marks sit over boxes.
+- Exact source dimming: tutorials/rl/rlhf/scripts/02-inline.js line 63 sets future groups opacity 0.22 and line 71 sets return bars opacity 0.2, so token, reply, and pretraining words inside those groups fade with the shapes, against the preamble comment that dim fades shapes only and words stay full opacity.
+- Measured blend example: light text #e2e8f0 at opacity 0.22 over dark #111827 blends to about #3f4653, contrast about 1.87 to 1, and at opacity 0.2 about 1.76 to 1, both far under the 4.5 to 1 bar.
+- Exact dim colors in rlhf source: page.css .output .dim color #94a3b8, .demo-hint and chart legend grey #7f8c8d at about 3.48 to 1 on white, .demo-note #777777 at about 4.48 to 1 on white, eq-line opacity .38 in sections/00-preamble.html, pretraining teal #117a65 and reply green #0e6b59 and prompt blue #2471a3 named in the preamble sym vars.
+- Census check: rlhf was listed in unreadable counts with 20 in one per page list and grey heading rules 4, and figures 01 to 08 tiny label counts, but the rhWalk tool dim token, reply, and pretraining text was not named, add it as mandatory.
+- Dimming opacity class examples to fix everywhere: rlhf rhWalk groups opacity 0.22, rlhf return bars opacity 0.2, rlhf eq-line opacity .38, rlhf play button disabled opacity .35, and every tool where inactive steps dim words below 4.5 to 1 instead of dimming shapes only.
+- Gate: zero words under 4.5 to 1 in any tool state, dimming applies to shapes only, words stay full opacity in a readable ink, token text normal readable size.
+
+### Mandatory example, tool too many steps and knobs, pattern class 27
+- MANDATORY screenshot workspace/user/files/15888_0_e7bi.png rlhf tool rhWalk, 12 steps with Play, Prev, Next, Reset plus 12 dots is too many steps for one phone screen.
+- Census correction: rlhf was missing from pattern class 27 tools too many knobs, 14 on 11 pages, add rlhf rhWalk 12 stages in scripts/02-inline.js STAGES, groups rhWkG1 to rhWkG11, controls rhPlay, rhPrev, rhNext, Reset, and 12 dt-dot buttons.
+- Gate: one tool one insight, fewer steps, first use fits one phone screen, every step captioned with what happens and what changed, controls never cut off.
+
+Proof for this addendum: rlhf tool screenshots at 390px dark and light after reload, first, middle, and last step, dots in one compact row or progress strip, controls and prompt and token boxes fully inside, token reply pretraining text readable at 4.5 to 1 or better in every state, check marks clear of boxes, heading fully visible. Ear, phone, and marker stay UNTESTED until Ramin confirms.

@@ -1292,3 +1292,366 @@ Ramin sent screenshot 15884_20_gzxg.png and said "terrible diagram and most of t
 Dreamer inventory from source, 13 figure SVGs and 2 demo tools. Figure 01, three panel loop, 5 rects and 13 texts, dark failing labels at 1.57 to 1, verdict redo. Figure 02, stick walker, 1 rect and no text, white box stick figure, verdict redo as a real dark native scene. Figure 03, imagined rollout, 12 rects and 13 texts, verdict audit rendered and redo if boxes are empty or text spills. Figure 04, mix weight plot, 8 texts, the unreadable tiny pale labels from the section above, verdict redo labels readable. Figures 05 and 06, Dreamer cycle, 8 rects each with 3 light fills each, duplicate pair, verdict redo dark native and remove the duplicate or make each teach a different step. Figures 07, 09, and 11, rollout fan, 5 texts each, three near duplicates, verdict keep one real mechanism version and remove or differentiate the rest. Figures 08 and 10, return bars, 6 texts each, grey bars, verdict redo or remove, bar diagrams that do not teach mechanism come out. Figure 12, single training arrow text, verdict remove or fold into its figure. Figure 13, relative score bars, 6 texts, verdict audit, exact score bars with no mechanism come out unless the comparison is the lesson. Both demo tools get the same rendered audit in every state.
 
 Redo standard for Dreamer and the whole class. Dark native diagrams that look inside the architecture and show how each part works and why, real mechanism with values, shapes, or motion where the idea needs it, readable normal size text inside boxes with clear padding, straight or clean right angle arrows with heads touching cleanly and never over text, no white boxes, no empty boxes, no stick figure boxes, no text only box diagrams, caption and explanation inside the dropdown. Every figure and tool listed with verdict, redo spec naming form, colors, labels, and what the reader learns, then rendered proof at 390px dark and light after reload. Subjective bar stands, if the auditor cannot name what the diagram teaches and what changes, it fails even when every rule passes. Feedback stays un-cleared until Ramin confirms on his phone. Ear and marker UNTESTED by us.
+
+## Text over diagrams, census 2026-12-26 23:56 EST
+
+Ramin sent screenshot 15885_21_0zgr.png from multi-agent-rl and said "text over diagrams". The observation label sits over the blue snapshot boxes in figures/03-fig-3.svg, label box [125.7, 39.0, 204.3, 52.0] against blue rects at [127.0, 50.0, 139.0, 70.0], [142.0, 50.0, 154.0, 70.0], and [157.0, 50.0, 169.0, 70.0], with no clear space around the word. Multi-agent-rl is the mandatory example. Move the label into clear space above or below the snapshot rows, or break the rows around it, never lay a label over the diagram shapes it names.
+
+Method and counts on fresh origin 7fb5248. Geometry census of 1004 SVGs with text, 10848 labels, 17013 filled shapes, and 6658 line elements, group transforms composed, text boxes estimated from anchor and font size. Partial overlap with a filled shape counts, a label fully inside its own node box or on a background panel does not. One line instance per label per line element. Instances count 1342 on 139 pages in 333 files, 831 unique labels hit. Shape overlap 590, line crossing text 639, text over text 113. Worst pages: optimizers 86, sampling 62, gans 56, diffusion-guidance 54, diffusion-training 50, probes 48, gan-training 38, diffusion 35, rl-policy-gradients 31, tokenizers 30, multitask-training-loop 30, svd 24. Worst shape pages: diffusion-guidance 47, gans 38, diffusion-training 29, probes 29, multitask-training-loop 27, diffusion 20, rl-policy-gradients 18, gan-training 16, qformer 15, multitask-intro 13. Canvas tools, 128 scripts drawing text with fillText, are not geometry checked here and must be screenshot audited in every state, UNTESTED by us. Estimated text boxes make this a candidate census, every candidate gets the rendered check and a candidate cleared by rendering is named cleared with its screenshot.
+
+Label over shape, bar, or box examples, exact, first 30:
+- agents-intro 08-fig-8.svg label "flight A price beside it" over rect [10.0, 35.0, 180.0, 135.0], text box [2.6, 80.1, 187.4, 94.1], overlap [170.0, 14.0]
+- building-agents 05-fig-5.svg label "changes one file" over rect [180.0, 172.0, 308.0, 244.0], text box [178.4, 212.6, 309.6, 227.5], overlap [128.0, 14.9]
+- building-agents 06-fig-6.svg label "the test is the stopping rule" over rect [352.0, 44.0, 568.0, 72.0], text box [341.2, 50.5, 578.8, 65.5], overlap [216.0, 14.9]
+- building-agents 07-bawalksvg.svg label "Write the outline" over rect [24.0, 118.4, 200.0, 208.0], text box [0.5, 134.9, 223.5, 158.8], overlap [176.0, 23.8]
+- building-agents 07-bawalksvg.svg label "Check the outline" over rect [232.0, 118.4, 408.0, 208.0], text box [208.5, 134.9, 431.5, 158.8], overlap [176.0, 23.8]
+- building-agents 07-bawalksvg.svg label "Check the outline" over rect [424.0, 118.4, 616.0, 208.0], text box [208.5, 134.9, 431.5, 158.8], overlap [7.5, 23.8]
+- building-agents 07-bawalksvg.svg label "Write the document" over rect [232.0, 118.4, 408.0, 208.0], text box [402.0, 134.9, 638.0, 158.8], overlap [6.0, 23.8]
+- building-agents 07-bawalksvg.svg label "Write the document" over rect [424.0, 118.4, 616.0, 208.0], text box [402.0, 134.9, 638.0, 158.8], overlap [192.0, 23.8]
+- building-agents 09-fig-state-growth.svg label "reads it as fact" over rect [479.0, 42.0, 607.0, 258.0], text box [477.4, 218.6, 608.6, 233.5], overlap [128.0, 14.9]
+- fewer-calls 01-fig-1.svg label "1" over rect [45.0, 132.0, 285.0, 176.0], text box [40.5, 146.6, 49.5, 161.5], overlap [4.5, 14.9]
+- fewer-calls 01-fig-1.svg label "2" over rect [45.0, 190.0, 285.0, 234.0], text box [40.5, 204.6, 49.5, 219.5], overlap [4.5, 14.9]
+- fewer-calls 01-fig-1.svg label "already settled, buys no new fact" over rect [45.0, 248.0, 285.0, 306.0], text box [36.8, 281.6, 307.2, 296.4], overlap [240.0, 14.9]
+- fewer-calls 01-fig-1.svg label "already settled, buys no new fact" over circle [31.0, 263.0, 59.0, 291.0], text box [36.8, 281.6, 307.2, 296.4], overlap [22.2, 9.4]
+- fewer-calls 01-fig-1.svg label "already settled, buys no new fact" over circle [35.5, 267.5, 54.5, 286.5], text box [36.8, 281.6, 307.2, 296.4], overlap [17.7, 4.9]
+- fewer-calls 01-fig-1.svg label "3" over rect [45.0, 248.0, 285.0, 306.0], text box [40.5, 269.6, 49.5, 284.4], overlap [4.5, 14.9]
+- judging-tools 03-fig-judge-forward.svg label "candidate call" over rect [48.0, 136.0, 147.0, 160.0], text box [39.6, 140.6, 154.4, 155.5], overlap [99.0, 14.9]
+- judging-tools 03-fig-judge-forward.svg label "whole reading" over rect [392.0, 76.0, 463.0, 100.0], text box [373.7, 80.5, 480.3, 95.5], overlap [71.0, 14.9]
+- judging-tools 03-fig-judge-forward.svg label "small final layer" over rect [370.0, 42.0, 485.0, 187.0], text box [357.3, 158.6, 496.7, 173.5], overlap [115.0, 14.9]
+- judging-tools 03-fig-judge-forward.svg label "catalog A, call fits" over rect [52.0, 240.0, 202.0, 266.0], text box [45.0, 245.6, 208.9, 260.4], overlap [150.0, 14.9]
+- judging-tools 03-fig-judge-forward.svg label "catalog B, call breaks" over rect [370.0, 240.0, 520.0, 266.0], text box [354.9, 245.6, 535.1, 260.4], overlap [150.0, 14.9]
+- search-rl 03-fig-retriever.svg label "rest cut" over rect [345.0, 60.0, 465.0, 240.0], text box [372.2, 226.6, 437.8, 241.5], overlap [65.6, 13.4]
+- tool-r1 02-fig-2.svg label "A pass rate from 0.2 to 0.8 stays in" over rect [190.0, 346.0, 450.0, 372.0], text box [172.5, 351.6, 467.5, 366.4], overlap [260.0, 14.9]
+- tool-r1 03-fig-variable-store.svg label "block ends, entry stays" over rect [35.0, 42.0, 200.0, 274.0], text box [22.8, 244.6, 211.2, 259.4], overlap [165.0, 14.9]
+- tool-r1 03-fig-variable-store.svg label "page, dam page" over rect [469.0, 202.0, 576.0, 226.0], text box [464.6, 206.6, 579.4, 221.5], overlap [107.0, 14.9]
+- tool-r1 04-fig-answer-judge.svg label "predicted answer" over rect [35.0, 42.0, 160.0, 214.0], text box [31.4, 155.6, 162.6, 170.5], overlap [125.0, 14.9]
+- tool-r1 04-fig-answer-judge.svg label "predicted answer" over rect [48.0, 150.0, 147.0, 176.0], text box [31.4, 155.6, 162.6, 170.5], overlap [99.0, 14.9]
+- tool-r1 04-fig-answer-judge.svg label "reads all three together" over rect [190.0, 42.0, 360.0, 214.0], text box [176.7, 93.5, 373.3, 108.5], overlap [170.0, 14.9]
+- tool-r1 04-fig-answer-judge.svg label "reads all three together" over rect [208.0, 84.0, 342.0, 118.0], text box [176.7, 93.5, 373.3, 108.5], overlap [134.0, 14.9]
+- tool-r1 04-fig-answer-judge.svg label "against task and reference" over rect [190.0, 42.0, 360.0, 214.0], text box [168.5, 156.6, 381.5, 171.5], overlap [170.0, 14.9]
+- tool-r1 04-fig-answer-judge.svg label "completeness" over rect [404.0, 108.0, 496.0, 130.0], text box [400.8, 111.5, 499.2, 126.5], overlap [92.0, 14.9]
+
+Line crossing label examples, exact, first 30:
+- agents-intro 05-fig-5.svg label "retrieve" crossed by line segment [[250.0, 99.0], [298.0, 66.0]], text box [264.2, 88.1, 325.8, 102.1]
+- agents-intro 08-fig-8.svg label "flight A price beside it" crossed by line segment [[180.0, 85.0], [243.0, 85.0]], text box [2.6, 80.1, 187.4, 94.1]
+- building-agents 05-fig-5.svg label "count unknown first" crossed by line segment [[420.0, 100.0], [532.0, 168.0]], text box [422.1, 130.6, 577.9, 145.5]
+- judging-tools 03-fig-judge-forward.svg label "catalog A, call fits" crossed by line segment [[206.0, 253.0], [232.0, 253.0]], text box [45.0, 245.6, 208.9, 260.4]
+- judging-tools 03-fig-judge-forward.svg label "catalog B, call breaks" crossed by line segment [[524.0, 253.0], [550.0, 253.0]], text box [354.9, 245.6, 535.1, 260.4]
+- mcp 01-fig-1.svg label "creates" crossed by line segment [[175.0, 106.0], [175.0, 154.0]], text box [146.3, 122.5, 203.7, 137.4]
+- mcp 01-fig-1.svg label "creates" crossed by line segment [[465.0, 106.0], [465.0, 154.0]], text box [436.3, 122.5, 493.7, 137.4]
+- mcp 01-fig-1.svg label "one session" crossed by line segment [[175.0, 230.0], [175.0, 278.0]], text box [129.9, 246.6, 220.1, 261.4]
+- mcp 01-fig-1.svg label "one session" crossed by line segment [[465.0, 230.0], [465.0, 278.0]], text box [419.9, 246.6, 510.1, 261.4]
+- search-rl 01-fig-1.svg label "repeat" crossed by path segment [[320.0, 164.0], [320.0, 126.0]], text box [295.4, 137.6, 344.6, 152.5]
+- search-rl 02-fig-2.svg label "<information>" crossed by line segment [[344.0, 118.0], [448.0, 52.0]], text box [342.7, 84.5, 449.3, 99.5]
+- search-rl 02-fig-2.svg label "retrieved" crossed by line segment [[344.0, 118.0], [448.0, 52.0]], text box [359.1, 104.5, 432.9, 119.5]
+- torl 01-fig-1.svg label "repeat" crossed by path segment [[320.0, 164.0], [320.0, 126.0]], text box [295.4, 137.6, 344.6, 152.5]
+- adc 01-fig-1.svg label "microvolts" crossed by line segment [[126.0, 69.0], [152.0, 69.0]], text box [67.0, 68.1, 156.7, 84.4]
+- adc 01-fig-1.svg label "samples, rounds" crossed by line segment [[558.0, 69.0], [584.0, 69.0]], text box [499.0, 68.1, 633.5, 84.4]
+- adc 01-fig-1.svg label "whole numbers" crossed by path segment [[699.0, 1.0], [699.0, 149.0]], text box [638.0, 68.1, 754.5, 84.4]
+- aliasing 06-fig-6.svg label "2" crossed by line segment [[52.0, 93.7], [386.0, 93.7]], text box [130.6, 82.4, 139.0, 96.4]
+- fourier 01-fig-1.svg label "lower tone" crossed by line segment [[44.0, 186.0], [44.0, 296.0]], text box [35.9, 193.1, 112.9, 207.1]
+- fourier 07-fig-7.svg label "direct DFT, N²" crossed by line segment [[52.0, 64.4], [386.0, 64.4]], text box [103.2, 60.7, 211.0, 74.7]
+- lti-convolution 01-fig-1.svg label "system" crossed by line segment [[126.0, 108.0], [224.0, 108.0]], text box [151.9, 101.1, 198.1, 115.1]
+- lti-convolution 01-fig-1.svg label "system" crossed by line segment [[126.0, 220.0], [224.0, 220.0]], text box [151.9, 213.1, 198.1, 227.1]
+- lti-convolution 01-fig-1.svg label "system" crossed by line segment [[126.0, 332.0], [224.0, 332.0]], text box [151.9, 325.1, 198.1, 339.1]
+- lti-convolution 03-fig-3.svg label "room" crossed by line segment [[80.0, 204.0], [218.0, 204.0]], text box [134.6, 198.1, 165.4, 212.1]
+- lti-convolution 05-fig-5.svg label "y" crossed by line segment [[190.0, 126.0], [326.0, 126.0]], text box [220.0, 120.1, 228.4, 134.1]
+- lti-convolution 06-fig-6.svg label "operations, log scale, each tick ten times the last" crossed by path segment [[399.0, 1.0], [399.0, 187.0]], text box [8.0, 6.1, 400.7, 20.1]
+- psd 04-fig-4.svg label "relative to K = 1" crossed by line segment [[52.0, 18.0], [386.0, 18.0]], text box [56.0, 6.1, 186.9, 20.1]
+- psd 04-fig-4.svg label "bin width, ×K" crossed by line segment [[52.0, 61.0], [386.0, 61.0]], text box [89.9, 47.4, 190.0, 61.4]
+- psd 04-fig-4.svg label "tone peak, 1/K" crossed by line segment [[52.0, 147.0], [386.0, 147.0]], text box [82.2, 146.8, 190.0, 160.8]
+- psd 06-fig-6.svg label "floor β" crossed by line segment [[42.0, 180.4], [396.0, 180.4]], text box [228.0, 172.0, 281.9, 186.0]
+- reverberation 01-fig-1.svg label "clap" crossed by line segment [[40.0, 46.0], [40.0, 18.0]], text box [25.1, 8.5, 54.9, 22.0]
+
+Text over text examples, exact, first 30:
+- building-agents 07-bawalksvg.svg labels "Check the outline" and "Write the document" overlap [29.5, 23.8], boxes [208.5, 134.9, 431.5, 158.8] and [402.0, 134.9, 638.0, 158.8]
+- fewer-calls 01-fig-1.svg labels "already settled, buys no new fact" and "3" overlap [8.9, 2.9], boxes [36.8, 281.6, 307.2, 296.4] and [40.5, 269.6, 49.5, 284.4]
+- filters 02-fig-2.svg labels "x[n]" and "x[n]" overlap [30.2, 14.0], boxes [4.0, 38.1, 34.8, 52.1] and [4.6, 38.1, 35.4, 52.1]
+- filters 02-fig-2.svg labels "y[n]" and "y[n]" overlap [26.2, 14.0], boxes [348.0, 38.1, 378.8, 52.1] and [352.6, 38.1, 383.4, 52.1]
+- spectral-subtraction 05-fig-5.svg labels "0.5" and "gain G" overlap [14.3, 4.0], boxes [23.9, 133.1, 47.0, 147.1] and [-8.0, 123.1, 38.2, 137.1]
+- random-forests 02-fig-2.svg labels "variance of the vote" and "0.5" overlap [37.1, 16.5], boxes [-79.8, 173.4, 167.8, 195.9] and [60.9, 179.4, 98.0, 201.9]
+- svm 01-fig-1.svg labels "2" and "game count x2" overlap [13.4, 14.9], boxes [99.6, 256.0, 113.0, 278.4] and [-26.9, 248.5, 132.9, 270.9]
+- trees 01-fig-1.svg labels "leaf: laying" and "3" overlap [7.2, 2.9], boxes [36.2, 304.0, 183.8, 326.4] and [32.6, 289.0, 43.4, 307.0]
+- trees 04-fig-4.svg labels "zero" and "leftover error" overlap [30.5, 13.4], boxes [102.5, 179.5, 151.7, 201.9] and [-39.0, 188.5, 133.0, 210.9]
+- batch-normalization 01-fig-1.svg labels "channel meanand spread" and "normalize,scale, shift" overlap [52.1, 21.0], boxes [204.9, 71.5, 459.1, 92.5] and [406.9, 71.5, 661.0, 92.5]
+- batch-normalization 04-fig-4.svg labels "channel meanand spread" and "normalize,scale, shift" overlap [52.1, 21.0], boxes [204.9, 71.5, 459.1, 92.5] and [406.9, 71.5, 661.0, 92.5]
+- cnn-receptive-fields 07-fig-7.svg labels "300" and "RF in samples" overlap [28.1, 7.1], boxes [41.9, 125.6, 70.0, 142.6] and [-38.8, 135.6, 82.8, 152.6]
+- group-normalization 02-fig-2.svg labels "one mean, one spread" and "each group centered and scaled;" overlap [42.4, 14.0], boxes [89.0, 184.1, 243.0, 198.1] and [200.6, 184.1, 439.4, 198.1]
+- group-normalization 02-fig-2.svg labels "one mean, one spread" and "each group centered and scaled;" overlap [42.4, 14.0], boxes [397.0, 184.1, 551.0, 198.1] and [200.6, 184.1, 439.4, 198.1]
+- layer-normalization 02-fig-2.svg labels "one token,all its features" and "one feature, every tokenof every sentence" overlap [66.9, 21.0], boxes [9.8, 230.2, 310.1, 251.2] and [243.2, 230.2, 716.8, 251.2]
+- regularization 01-fig-1.svg labels "stop here" and "the gap" overlap [13.1, 17.8], boxes [368.7, 146.4, 457.8, 164.4] and [444.8, 146.2, 514.0, 164.2]
+- nas-one-shot 06-fig-6.svg labels "5" and "retrained rank, best at the top" overlap [13.4, 14.9], boxes [91.3, 181.0, 104.7, 203.4] and [-143.5, 173.5, 237.5, 195.9]
+- nas-one-shot 06-fig-6.svg labels "2,5" and "retrained rank, best at the top" overlap [33.0, 14.9], boxes [204.5, 181.0, 241.4, 203.4] and [-143.5, 173.5, 237.5, 195.9]
+- prune 13-fig-13.svg labels "0.5" and "sparsity" overlap [41.4, 6.6], boxes [39.4, 165.6, 80.8, 190.7] and [-24.9, 147.1, 85.5, 172.2]
+- eigen-svd 04-fig-4.svg labels "z" and "√λ₂ = 0.32" overlap [13.4, 19.4], boxes [320.0, 151.0, 333.4, 173.4] and [245.0, 148.0, 367.9, 170.4]
+- eigen-svd 04-fig-4.svg labels "z" and "w" overlap [13.4, 22.4], boxes [320.0, 151.0, 333.4, 173.4] and [320.0, 151.0, 333.4, 173.4]
+- eigen-svd 04-fig-4.svg labels "Vᵀ turns" and "√λ₁ = 1.38" overlap [95.9, 22.4], boxes [386.0, 178.0, 484.3, 200.4] and [359.0, 178.0, 481.9, 200.4]
+- eigen-svd 04-fig-4.svg labels "√λ₂ = 0.32" and "w" overlap [13.4, 19.4], boxes [245.0, 148.0, 367.9, 170.4] and [320.0, 151.0, 333.4, 173.4]
+- svd 01-fig-1.svg labels "the matrix" and "3 last turn" overlap [15.1, 22.4], boxes [15.5, 214.0, 138.5, 236.4] and [123.4, 214.0, 258.6, 236.4]
+- svd 01-fig-1.svg labels "3 last turn" and "2 stretch" overlap [14.9, 22.4], boxes [123.4, 214.0, 258.6, 236.4] and [243.7, 214.0, 354.3, 236.4]
+- diffusion 05-fig-5.svg labels "about half" and "most" overlap [8.3, 23.3], boxes [183.3, 126.8, 311.7, 150.2] and [303.3, 126.8, 354.7, 150.2]
+- diffusion 05-fig-5.svg labels "almost none" and "a little" overlap [21.2, 23.3], boxes [183.3, 213.5, 324.5, 236.8] and [303.3, 213.5, 406.0, 236.8]
+- diffusion 06-dfwtsvg.svg labels "x0​, one bright pixel" and "one noise draw" overlap [129.5, 21.7], boxes [126.7, 263.5, 396.2, 286.8] and [266.7, 265.2, 446.3, 288.5]
+- diffusion-guidance 01-fig-1.svg labels "position + answer" and "4" overlap [8.4, 9.0], boxes [73.0, 217.1, 203.9, 231.1] and [152.0, 212.1, 160.4, 226.1]
+- diffusion-sampling 02-fig-2.svg labels "−0.74" and "−0.73" overlap [18.5, 14.0], boxes [120.0, 152.1, 158.5, 166.1] and [140.0, 152.1, 178.5, 166.1]
+
+Per page counts, shape plus line plus text over text:
+- optimizers: shape 3, line 83, text over text 0, labels 77
+- sampling: shape 0, line 32, text over text 30, labels 63
+- gans: shape 38, line 12, text over text 6, labels 157
+- diffusion-guidance: shape 47, line 6, text over text 1, labels 123
+- diffusion-training: shape 29, line 20, text over text 1, labels 151
+- probes: shape 29, line 14, text over text 5, labels 120
+- gan-training: shape 16, line 19, text over text 3, labels 131
+- diffusion: shape 20, line 12, text over text 3, labels 124
+- rl-policy-gradients: shape 18, line 13, text over text 0, labels 142
+- tokenizers: shape 2, line 28, text over text 0, labels 160
+- multitask-training-loop: shape 27, line 2, text over text 1, labels 122
+- svd: shape 10, line 12, text over text 2, labels 55
+- qformer: shape 15, line 3, text over text 5, labels 103
+- multitask-field-guide: shape 11, line 9, text over text 3, labels 175
+- eigen-svd: shape 12, line 6, text over text 4, labels 36
+- multitask-intro: shape 13, line 5, text over text 3, labels 108
+- ppo: shape 2, line 15, text over text 4, labels 122
+- grouped-query-attention: shape 9, line 9, text over text 2, labels 34
+- sentencepiece: shape 12, line 7, text over text 0, labels 66
+- trees: shape 8, line 8, text over text 2, labels 49
+- nas-one-shot: shape 1, line 14, text over text 2, labels 108
+- diffusion-sampling: shape 2, line 12, text over text 3, labels 130
+- muzero: shape 10, line 7, text over text 0, labels 65
+- probability: shape 12, line 4, text over text 0, labels 94
+- decoding: shape 7, line 7, text over text 2, labels 30
+- gradient-boosting: shape 6, line 9, text over text 0, labels 22
+- adc: shape 11, line 3, text over text 0, labels 46
+- ica: shape 9, line 4, text over text 0, labels 84
+- random-forests: shape 1, line 11, text over text 1, labels 46
+- constitutional-ai: shape 4, line 9, text over text 0, labels 50
+- dreamer: shape 1, line 12, text over text 0, labels 92
+- dyna: shape 2, line 11, text over text 0, labels 42
+- batch-normalization: shape 10, line 0, text over text 2, labels 39
+- grpo: shape 7, line 5, text over text 0, labels 109
+- svm: shape 4, line 6, text over text 1, labels 63
+- quantization-debugging: shape 3, line 8, text over text 0, labels 67
+- gradvac: shape 6, line 5, text over text 0, labels 58
+- building-agents: shape 8, line 1, text over text 1, labels 114
+- tool-r1: shape 10, line 0, text over text 0, labels 75
+- errors: shape 0, line 10, text over text 0, labels 74
+- linear-algebra: shape 10, line 0, text over text 0, labels 62
+- multi-agent-rl: shape 7, line 2, text over text 0, labels 188
+- sac: shape 4, line 5, text over text 0, labels 70
+- moe-expert-parallelism: shape 0, line 8, text over text 0, labels 15
+- mgda: shape 6, line 2, text over text 0, labels 72
+- q-learning: shape 5, line 3, text over text 0, labels 104
+- transformer-cost: shape 0, line 8, text over text 0, labels 34
+- fewer-calls: shape 6, line 0, text over text 1, labels 29
+- judging-tools: shape 5, line 2, text over text 0, labels 58
+- audio-features: shape 7, line 0, text over text 0, labels 51
+- spectral-subtraction: shape 5, line 1, text over text 1, labels 65
+- adam: shape 0, line 7, text over text 0, labels 26
+- lstm: shape 4, line 3, text over text 0, labels 46
+- kd: shape 2, line 5, text over text 0, labels 121
+- nas: shape 3, line 4, text over text 0, labels 62
+- rl-alignment: shape 1, line 4, text over text 2, labels 107
+- rl-methods: shape 6, line 1, text over text 0, labels 9
+- conformer-pytorch: shape 0, line 6, text over text 1, labels 54
+- lti-convolution: shape 0, line 6, text over text 0, labels 61
+- likelihood-em: shape 0, line 6, text over text 0, labels 16
+- pca: shape 2, line 4, text over text 0, labels 25
+- tsne: shape 1, line 5, text over text 0, labels 24
+- reinforce: shape 1, line 5, text over text 0, labels 120
+- transformers: shape 6, line 0, text over text 0, labels 106
+- mlp: shape 0, line 5, text over text 0, labels 38
+- unigram-tokenizer: shape 1, line 4, text over text 0, labels 60
+- gradnorm: shape 4, line 1, text over text 0, labels 59
+- simclr: shape 1, line 4, text over text 0, labels 26
+- attention-sinks: shape 1, line 0, text over text 4, labels 36
+- flash-attention: shape 4, line 0, text over text 1, labels 76
+- mcp: shape 0, line 4, text over text 0, labels 75
+- search-rl: shape 1, line 3, text over text 0, labels 39
+- fourier: shape 2, line 2, text over text 0, labels 111
+- psd: shape 0, line 4, text over text 0, labels 81
+- wiener-filter: shape 4, line 0, text over text 0, labels 88
+- kmeans: shape 2, line 2, text over text 0, labels 40
+- xgboost: shape 1, line 3, text over text 0, labels 47
+- backpropagation: shape 4, line 0, text over text 0, labels 31
+- l1-l2-regularization: shape 2, line 2, text over text 0, labels 26
+- gaussian: shape 1, line 3, text over text 0, labels 32
+- generative-models: shape 2, line 2, text over text 0, labels 28
+- double-dqn: shape 0, line 1, text over text 3, labels 46
+- reward-models: shape 4, line 0, text over text 0, labels 82
+- cross-attention: shape 2, line 2, text over text 0, labels 62
+- loop-transformers: shape 0, line 4, text over text 0, labels 166
+- lora: shape 0, line 3, text over text 1, labels 46
+- rope: shape 1, line 0, text over text 3, labels 64
+- transformer-block: shape 0, line 4, text over text 0, labels 30
+- agents-intro: shape 1, line 2, text over text 0, labels 58
+- gmm: shape 1, line 2, text over text 0, labels 35
+- ctc-loss: shape 0, line 3, text over text 0, labels 48
+- resnet: shape 0, line 3, text over text 0, labels 47
+- sam: shape 2, line 1, text over text 0, labels 5
+- qat: shape 0, line 3, text over text 0, labels 47
+- distributions: shape 2, line 1, text over text 0, labels 41
+- cagrad: shape 2, line 1, text over text 0, labels 47
+- pcgrad: shape 2, line 1, text over text 0, labels 57
+- alphazero: shape 0, line 3, text over text 0, labels 90
+- ddpg-training: shape 0, line 2, text over text 1, labels 60
+- dqn: shape 2, line 1, text over text 0, labels 60
+- rl-model-based: shape 3, line 0, text over text 0, labels 83
+- filters: shape 0, line 0, text over text 2, labels 24
+- cnn-receptive-fields: shape 0, line 1, text over text 1, labels 56
+- data-augmentation: shape 0, line 2, text over text 0, labels 44
+- dropout: shape 2, line 0, text over text 0, labels 4
+- group-normalization: shape 0, line 0, text over text 2, labels 23
+- layer-normalization: shape 0, line 1, text over text 1, labels 13
+- optimizers-in-practice: shape 1, line 1, text over text 0, labels 23
+- regularization: shape 0, line 1, text over text 1, labels 6
+- darts: shape 0, line 2, text over text 0, labels 80
+- prune: shape 0, line 1, text over text 1, labels 76
+- quantization-ptq-qat: shape 2, line 0, text over text 0, labels 87
+- uncertainty-weighting: shape 2, line 0, text over text 0, labels 30
+- rl-continuous-actions: shape 2, line 0, text over text 0, labels 34
+- td3: shape 1, line 1, text over text 0, labels 67
+- transformer-architectures: shape 2, line 0, text over text 0, labels 72
+- toolformer: shape 1, line 0, text over text 0, labels 11
+- torl: shape 0, line 1, text over text 0, labels 14
+- aliasing: shape 0, line 1, text over text 0, labels 103
+- reverberation: shape 0, line 1, text over text 0, labels 53
+- hmm: shape 1, line 0, text over text 0, labels 124
+- naive-bayes: shape 0, line 1, text over text 0, labels 27
+- reco: shape 0, line 1, text over text 0, labels 31
+- cnn-architectures: shape 0, line 1, text over text 0, labels 7
+- gradient-clipping: shape 1, line 0, text over text 0, labels 3
+- inception: shape 1, line 0, text over text 0, labels 35
+- lr-schedules: shape 0, line 1, text over text 0, labels 12
+- scaling-laws: shape 0, line 1, text over text 0, labels 43
+- normalization-quantization: shape 1, line 0, text over text 0, labels 71
+- mixture-of-experts: shape 1, line 0, text over text 0, labels 124
+- ddpg: shape 1, line 0, text over text 0, labels 89
+- dpo: shape 0, line 1, text over text 0, labels 96
+- rlaif: shape 0, line 1, text over text 0, labels 93
+- rlhf: shape 1, line 0, text over text 0, labels 87
+- sarsa: shape 0, line 1, text over text 0, labels 53
+- ssl-failure-modes: shape 0, line 1, text over text 0, labels 79
+- adapter: shape 1, line 0, text over text 0, labels 70
+- kv-cache: shape 1, line 0, text over text 0, labels 36
+- transformer-position-masking: shape 0, line 1, text over text 0, labels 68
+
+Gate ordered, generalize to all tutorials, figures, and tools. Zero labels overlapping shapes, boxes, bars, lines, or other text. Every label sits in clear space with padding around it, or fully inside its own box with padding, never straddling an edge, never struck through by a line, never over another label. A label that must sit on a line gets the line broken or offset behind it. Proof is this census at zero plus rendered screenshots at 390px dark and light after reload for every candidate file and every canvas tool state. Complete means census before, every instance fixed, gate at zero, count after zero, remaining named, feedback never cleared until Ramin confirms on his phone. Ear and marker UNTESTED by us.
+
+## Terrible stacked text box flowchart, census 2026-12-26 23:56 EST
+
+Ramin sent screenshot 15886_22_ku37.png from multi-agent-rl, one training step as nine stacked text boxes, Racket A, Racket B, shared actor, buffer, updates, critic, actor, slow copies, with italic text under the diagram outside the dropdown, and said "terrible diagram". Exact source is figures/07-fig-7.svg for Tool 1 and the near duplicate figures/08-fig-8.svg for Figure 7, each viewBox 360 by 560, aspect 1.56, about 607px tall rendered at 390px wide before controls, narration, and the equation card, so the tool cannot fit one phone screen. Twelve large boxes in nine vertical bands, 24 texts, zero other shapes, a pure text box flowchart. Multi-agent-rl is the mandatory example, both copies.
+
+Census on the same tree, 1241 figure SVGs. Tall figures at aspect height over width at least 1.2 and width at least 200 count 59 on 43 pages, aspect at least 1.5 count 24, rendered height over 700px at 390px wide count 3. Stacked flowcharts, meaning at least 6 large boxes in at least 6 vertical bands, count 53 on 40 pages, and 27 of those are also at least as tall as wide. Worst stacked examples: tokenizers 02-fig-2.svg 21 boxes 7 bands aspect 1.59, kd 10-fig-10.svg 20 boxes 8 bands aspect 0.95, inception 04-fig-4.svg 19 boxes 6 bands aspect 0.66, diffusion 02-fig-2.svg 18 boxes 10 bands aspect 0.64, probes 04-fig-4.svg 15 boxes 9 bands aspect 1.23, transformer-architectures 03-fig-3.svg 14 boxes 14 bands aspect 2.06, audio-signals 03-fig-3.svg 14 boxes 14 bands aspect 1.56, loop-transformers 02-fig-2.svg 14 boxes 9 bands aspect 1.18, conformer-pytorch 02-fig-2.svg 13 boxes 10 bands aspect 1.05, loop-transformers 04-fig-4.svg 13 boxes 6 bands aspect 0.97, mcp 02-fig-2.svg 13 boxes 12 bands aspect 0.96, loop-transformers 06-fig-6.svg 13 boxes 10 bands aspect 0.88, fewer-calls 01-fig-1.svg 13 boxes 9 bands aspect 0.77, multi-agent-rl 07-fig-7.svg 12 boxes 9 bands aspect 1.56. Tallest examples: constitutional-ai 03-fig-3.svg aspect 2.11 about 821px rendered, transformer-architectures 03-fig-3.svg aspect 2.06 about 804px, lti-convolution 04-fig-4.svg aspect 1.8, tokenizers figures 04 and 23 aspect 1.75, optimizers 02-fig-2.svg aspect 1.65, muzero 07-muwalksvg.svg aspect 1.57, multi-agent-rl figures 07 and 08 aspect 1.56.
+
+Redo standard, generalize to all tutorials. A nine stage process is not nine stacked text boxes. Show the real visual mechanism with fewer elements, rackets and ball, actor answering, buffer filling, critic scoring, slow copies trailing, in a compact grid that fits one phone screen with the controls, short labels inside, detail in the dropdown and step narration, italic caption text under the diagram moved into the dropdown. Gate ordered: zero stacked text only flowcharts with 6 or more boxes in 6 or more vertical bands, zero figures taller than one phone screen at 390px unless the height is the data and is named exempt with rendered proof, every tool fits one phone screen at first use. Proof is this census at zero plus rendered screenshots at 390px dark and light after reload, multi-agent-rl Tool 1 and Figure 7 first. Feedback stays un-cleared until Ramin confirms on his phone. Ear and marker UNTESTED by us.
+
+## Horizontal subplot, multi-agent-rl audit 2026-12-26 23:57 EST
+
+Ramin said "and this one has a lot figures that should be horizontal subplot", naming multi-agent-rl.html. He is right in the exact places below. The frozen versus learning curve pairs, Tool 2 figures 11 and 12 and Figures 10 to 12 as file pairs 13 and 14, 15 and 16, 17 and 18, are flex rows with flex-wrap and each chart min-width 240px, so at 390px phone width they wrap and stack vertical, each chart about 326px tall, a pair over 650px plus titles, when the whole point is side by side comparison. Figures 07 and 08 stack nine stages vertical at aspect 1.56. Figure 20, file 20-fig-20.svg 400 by 482 aspect 1.21, stacks this page on top and MADDPG below when it is a two way comparison. Figure 22 already runs three panels DQN, DDPG, self-play in one row and is the shape to copy.
+
+Every multi-agent-rl figure audited, file, viewBox, aspect, proposed grid. 01-fig-1 360x244 aspect 0.68, schedule, keep horizontal three stage row. 02-fig-2 360x280 aspect 0.78, tennis court, keep single panel. 03-fig-3 360x156 aspect 0.43, snapshots to shared network, keep horizontal flow, fix the observation label clear space above. 04-fig-4 360x200 aspect 0.56, episode rows, propose 1 row by 2 columns Racket A beside Racket B with the solve bar shared. 05-fig-5 360x196 aspect 0.54, shared actor, keep inputs left, actor center, outputs right. 06-fig-6 360x172 aspect 0.48, one step target, keep horizontal. 07-fig-7 and 08-fig-8 360x560 aspect 1.56, nine stages, propose 3 by 3 grid subplot with snake flow, or two horizontal rows, play row rackets, actor, buffer and learn row updates, critic, actor climb, slow copies, short labels, detail in dropdown, target rendered height at most 420px. 09-fig-9 360x170 aspect 0.47, slow target, propose 1 by 2 one update beside many updates if not already. 10-fig-10 360x200 aspect 0.56, feedback loop four boxes, propose 2 by 2 loop grid. 11 to 18 curve pairs 340x284 aspect 0.84 each, propose true 1 by 2 horizontal subplot grid at phone width, frozen left, learning right, shared axes, no wrap, no min-width stacking. 19-fig-19 360x236 aspect 0.66, training curve, keep single panel. 20-fig-20 400x482 aspect 1.21, this page versus MADDPG, propose 1 by 2 horizontal subplot, shared actor critic left, MADDPG right. 21-fig-21 360x192 aspect 0.53, critic inputs, keep horizontal comparison. 22-fig-22 360x190 aspect 0.53, three panels in a row, keep, copy this shape.
+
+Tradeoff named plainly. Side by side at 390px gives each panel about 175px, so shrinking the current 340 wide charts into half width makes tick text about 8px and unreadable, which trades one defect for the tiny text defect. Horizontal subplot means redrawn for the subplot, shorter labels, larger relative font so rendered text stays at least 11px, shared axis labels once, fewer ticks, panel titles short. Gate ordered, generalize to all tutorials: comparison panels and curve pairs render side by side in a horizontal subplot grid at 390px, zero wrap stacking of comparison pairs, zero tiny text tradeoff, compact figure and tool height fits one phone screen, readable text floor held. Census above counts 59 tall figures on 43 pages and 53 stacked flowcharts on 40 pages as the candidate set. Proof is rendered screenshots at 390px dark and light after reload, multi-agent-rl curve pairs, figures 07, 08, and 20 first, with rendered font sizes measured. Feedback stays un-cleared until Ramin confirms on his phone. Ear and marker UNTESTED by us.
+
+## Terrible table, census 2026-12-26 23:58 EST
+
+Ramin sent screenshot 15887_23_b9a3.png, multi-agent-rl Table 1 Which setup to use, bold headers Setup and When to use it, caption under the table outside any dropdown, and prose after it repeating the third row, and said "terrible table". Exact source sections/09-9-ways-to-pick-an-action-from-dqn-to-mad.html, three setup rows, caption text after the table reads Table 1. Which setup to use. The third row is the one to avoid, then repeats that training each racket on its own works only when the rackets barely interact, which the third row already says. Multi-agent-rl Table 1 is the mandatory example, and its Table 2 in sections/10, Problem, Cause, Symptom, Fix, four rows with caption prose after, is the same class on the same page.
+
+Census on the same tree, 117 tables on 69 pages, 58 with a caption element, which to use tables 5, symptom fix tables 26, settings tables 29, classes overlap. Worst pages: ctc-loss 5, probability 5, multitask-training-loop 5, reverberation 4, rl-methods 4, audio-features 3, filters 3, stft 3, gradvac 3, adc 2, aliasing 2, fourier 2. Standing rule already ordered: settings, defaults, and knob tables come out, what goes wrong tables come out, a table stays only when the table itself teaches the mechanism. Bold headers, caption under the table outside a dropdown, and prose repeating a row are each defects on their own.
+
+Table examples by class, exact:
+- which-to-use adc 04-4-codes-in-files-and-usual-settings.html heads Part / How often, on what data / State it keeps / Cost rows 5 cols 4 caption "" after "Read the rows as a timing budget. The gain is set once, flash and SAR settle each sample on its own, and sigma-delta spe"
+- which-to-use gradient-boosting 06-6-failure-modes-and-tips.html heads Variant / What changes / When to use it rows 5 cols 3 caption "Table 1. Boosting variants, what each one changes, and when to reach for it." after ""
+- which-to-use random-forests 08-8-failure-modes-and-tips.html heads Variant / What changes / When to use it rows 4 cols 3 caption "Table 1. Forest variants, what each one changes, and when to reach for it." after ""
+- which-to-use multi-agent-rl 09-9-ways-to-pick-an-action-from-dqn-to-mad.html heads Setup / When to use it rows 4 cols 2 caption "" after "Table 1. Which setup to use. The third row is the one to avoid: training each racket on its own works only when the rack"
+- which-to-use rl-methods 03-3-what-each-rl-method-learns-and-fixes.html heads Method / What it learns / What it fixes rows 20 cols 3 caption "Table 3. What each method learns and what it fixes." after ""
+- symptom-fix adaptive-filters 08-8-when-an-echo-canceller-goes-wrong.html heads What you see / Cause / Fix rows 6 cols 3 caption "" after ""
+- symptom-fix aliasing 07-7-when-sampling-goes-wrong.html heads What you see / Likely cause / What to do rows 5 cols 3 caption "" after "What is a spectrum, exactly? That is Fourier Transform and the FFT ."
+- symptom-fix audio-features 09-9-when-features-go-wrong.html heads What you see / Likely cause / What to do rows 7 cols 3 caption "" after "How does a model turn these frames into words? Conformer walks through one speech model that reads them."
+- symptom-fix audio-signals 04-4-where-signals-go-wrong.html heads What you see / Cause / Fix rows 6 cols 3 caption "" after "The series starts with how a voltage becomes numbers, on ADC Fundamentals ."
+- symptom-fix lti-convolution 10-10-when-the-output-looks-wrong.html heads What you see / Cause / Fix rows 4 cols 3 caption "Common convolution faults, with cause and fix" after ""
+- symptom-fix reverberation 11-11-when-dereverberation-goes-wrong.html heads What you see / Cause / Fix rows 5 cols 3 caption "" after ""
+- symptom-fix logistic 08-8-failure-modes-of-logistic-regression.html heads Cause / Symptom / Fix rows 5 cols 3 caption "Table 2. Ways logistic regression breaks, the symptom to look for, and the fix t" after "Table 2 is a diagnostic list. The first three rows are training or threshold problems with fixes on this page, and the l"
+- symptom-fix mlp 09-9-mlp-training-failures.html heads Cause / Symptom / Fix rows 4 cols 3 caption "Table 2. Ways MLP training breaks, the symptom to look for, and the fix to apply" after "Table 2 is a diagnostic list. Match the symptom in the middle column to the training run in front of you, then apply the"
+- settings adaptive-filters 08-8-when-an-echo-canceller-goes-wrong.html heads What you see / Cause / Fix rows 6 cols 3 caption "" after ""
+- settings audio-features 09-9-when-features-go-wrong.html heads What you see / Likely cause / What to do rows 7 cols 3 caption "" after "How does a model turn these frames into words? Conformer walks through one speech model that reads them."
+- settings lti-convolution 10-10-when-the-output-looks-wrong.html heads What you see / Cause / Fix rows 4 cols 3 caption "Common convolution faults, with cause and fix" after ""
+- settings psd 07-7-when-a-psd-looks-wrong.html heads What you see / Likely cause / What to do rows 6 cols 3 caption "" after "If a fan’s PSD stays put, can it be learned during the pauses and take that much away from every frame? That is Spectral"
+- settings spectral-subtraction 07-7-in-practice.html heads Step / How often, on what data / State it keeps / Cost rows 3 cols 4 caption "" after "Rates, state and cost come from the sources in References. The subtraction rule on the same toy recording, with over-sub"
+- settings spectral-subtraction 08-8-when-subtraction-goes-wrong.html heads What you see / Likely cause / What to do rows 6 cols 3 caption "" after "Every rule on this page multiplies each bin by a gain. The Wiener Filter finds the best one."
+- settings stft 04-4-windows-and-leakage.html heads Window / 3 dB width / Highest side lobe / Pick it when rows 5 cols 4 caption "" after "Values rounded; the last column is common practice."
+- settings logistic 07-7-logistic-regression-in-practice.html heads Setting / Raising and lowering it rows 4 cols 2 caption "Table 1. Settings for the fit and the call and what raising and lowering each on" after "Table 1 keeps the training settings apart from the call setting. C and max_iter change the fitted weights, while the thr"
+
+Per page table counts:
+- ctc-loss: 5
+- probability: 5
+- multitask-training-loop: 5
+- reverberation: 4
+- rl-methods: 4
+- audio-features: 3
+- filters: 3
+- stft: 3
+- gradvac: 3
+- adc: 2
+- aliasing: 2
+- fourier: 2
+- psd: 2
+- spectral-subtraction: 2
+- wiener-filter: 2
+- logistic: 2
+- mlp: 2
+- regression: 2
+- distributions: 2
+- decoding: 2
+- cagrad: 2
+- mgda: 2
+- multitask-intro: 2
+- actor-critic: 2
+- alphazero: 2
+- ddpg: 2
+- dpo: 2
+- multi-agent-rl: 2
+- rl-continuous-actions: 2
+- attention-masks: 2
+- conformer: 2
+- adaptive-filters: 1
+- audio-signals: 1
+- lti-convolution: 1
+- em-algorithm: 1
+- gmm: 1
+- gradient-boosting: 1
+- hmm: 1
+- ica: 1
+- kmeans: 1
+- knn: 1
+- naive-bayes: 1
+- nmf: 1
+- pca: 1
+- random-forests: 1
+- reco: 1
+- trees: 1
+- crossentropy-loss: 1
+- gru-lstm: 1
+- rnn: 1
+- gaussian: 1
+- linear-algebra: 1
+- svd: 1
+- gan-training: 1
+- gans: 1
+- generative-models: 1
+- tokenizers: 1
+- gradnorm: 1
+- multitask-field-guide: 1
+- pcgrad: 1
+- uncertainty-weighting: 1
+- ddpg-training: 1
+- double-dqn: 1
+- dqn: 1
+- dueling-dqn: 1
+- q-learning: 1
+- rl-alignment: 1
+- rl-model-based: 1
+- sarsa: 1
+
+Gate ordered, generalize to all tutorials. Zero settings tables, zero which to use tables, zero symptom fix tables. Remove the table, or turn it into a short list in prose, or a real visual mechanism diagram, only if that teaches more than the words. A surviving mechanism table goes in a dropdown minimized by default, headers not bold, important words colored not bolded, caption inside the dropdown, no prose repeating its rows, readable at 390px dark and light after reload with no horizontal page overflow. Proof is this census at zero for the three banned classes plus rendered screenshots, multi-agent-rl Tables 1 and 2 first. Feedback stays un-cleared until Ramin confirms on his phone. Ear and marker UNTESTED by us.

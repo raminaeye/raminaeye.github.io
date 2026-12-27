@@ -1741,3 +1741,365 @@ Counts: 117 tables on 69 pages, which to use 5, symptom fix 26, settings 29, cen
 Check at 02c30c1 and order at 9716245. Caption shape hole: source figcaption elements 0 across 194 tutorials with 1,298 caption notes inside dropdowns, but 19 plain caption elements and 1 LoRA paper-caption with Figure 1 text under the figure remain outside, and the gate misses those shapes. Figure width: shared CSS full width centered, no gate measures rendered width share or centering at 390px. Figure font bounds: claimed 3,209 nodes raised with 7.6px phone floor, no audit gate enforces the lower bound and the upper bound is a warning unless strict mode runs. Step captions: all 22 source step titles carry Step N, no gate proves every interactive step is captioned with what happens and what changed. More examples to prove on: lora Figure 1 paper-caption, sac Figure 5 width and font, td3 step tool step captions, dyna tool step captions, ppo tool, grpo tool, transformers figure width, tokenizers figure font, building-agents step captions, optimizers figure width. Root mechanism: gates check source shapes and warnings, not rendered results as errors. Generic fix: every caption shape caught, rendered width share and centering measured, font lower and upper bounds as errors, step caption coverage gate over every interactive step. Error gate: all four at zero as errors, proof wording and FOR-MUSE brought to head, rendered 194 page census with screenshots. Proof: examples above plus the full census, dark and light after reload, feedback never cleared until Ramin confirms on his phone.
 
 Fix all of them. One consolidated pass per class, generic mechanism first, page local defeats removed, census before and after with counts, error gate at zero, remaining named, rendered proof per class at 390px dark and light after reload, marker replay proof pass one two three, ear phone and marker UNTESTED until proven. Do not clear any feedback section, including this one, until Ramin confirms on his phone.
+
+## All instances for all problems, exhaustive lists, Ramin order 2026-12-27 00:00 EST
+
+Gemini keeps missing instances, so this is not examples. Every class below lists every instance, or every page and file with exact counts where token level listing would bury the page list, and the granularity is stated per class. Counts in each heading are the census counts and the lists under them sum to those counts. Fix all of them, generic mechanism first, page local defeats removed, error gate at zero per class, remaining named, rendered proof 390px dark and light after reload, marker replay pass one two three. Do not clear any feedback section until Ramin confirms on his phone. Ear, phone, and marker UNTESTED by us.
+
+### 1. Top bar minimize, every page to verify
+
+Count 194, pages 194, granularity: every page listed.
+
+Shared code: tutorial-nav.js setupAutoMinTopNav lines 2186-2217, CSS html.wt-nav-min lines 1286-1287. Census tonight found 193 of 194 with no minimize rule before this shared code; now every page below must be verified on phone, minimized while reading and during playback, restored on scroll up or tap, All tutorials reachable, previous and next bottom only. No page may be skipped because the mechanism is shared.
+All 194 slugs: actor-critic, adagrad, adam, adamw, adapter, adaptive-filters, adaptive-optimizers, adc, agents-intro, alexnet, aliasing, alphazero, attention-masks, attention-sinks, audio-features, audio-signals, backpropagation, batch-normalization, beam-search, blip, building-agents, cagrad, chain-of-thought, class-imbalance, clip, cnn, cnn-architectures, cnn-receptive-fields, conformer, conformer-pytorch, constitutional-ai, contrastive-learning, cross-attention, crossentropy-loss, ctc-loss, darts, data-augmentation, ddpg, ddpg-training, decoding, deepseek-r1, diffusion, diffusion-guidance, diffusion-sampling, diffusion-training, dino, distributions, double-dqn, dpo, dqn, dreamer, dropout, dueling-dqn, dyna, efficient-cnns, efficientnet, eigen-svd, em-algorithm, errors, fewer-calls, filters, flash-attention, fourier, gan-training, gans, gaussian, generative-models, gmm, gradient-boosting, gradient-clipping, gradient-descent, gradnorm, gradvac, group-normalization, grouped-query-attention, grpo, gru, gru-lstm, hmm, ica, inception, judging-tools, kd, kl-divergence, kmeans, knn, kv-cache, l1-l2-regularization, layer-normalization, likelihood-em, linear-algebra, logistic, loop-transformers, lora, lr-schedules, lstm, lti-convolution, masked-image-modeling, mcp, mgda, mixture-of-experts, mixture-of-experts-designs, mixup, mlp, moco, moe-bias-balancing, moe-expert-parallelism, moe-fine-tuning, mrkl, multi-agent-rl, multitask-field-guide, multitask-intro, multitask-training-loop, muzero, naive-bayes, nas, nas-one-shot, nmf, non-contrastive-ssl, normalization, normalization-quantization, optimizers, optimizers-in-practice, pca, pcgrad, ppo, probability, probes, prune, psd, q-learning, qat, qformer, quantization, quantization-debugging, quantization-ptq-qat, random-forests, react, reasoning-models, reco, regression, regularization, reinforce, resnet, retool, reverberation, reward-models, rl, rl-alignment, rl-continuous-actions, rl-methods, rl-model-based, rl-policy-gradients, rlaif, rlhf, rmsprop, rnn, rope, sac, sam, sampling, sarsa, scaling-laws, search-rl, sentencepiece, simclr, simsiam, sliding-window-attention, spectral-subtraction, squeeze-excitation, ssl, ssl-failure-modes, stft, subword-tokenization, svd, svm, td3, tokenizers, tool-r1, toolformer, torl, transformer-architectures, transformer-block, transformer-cost, transformer-position-masking, transformers, trees, tsne, uncertainty-weighting, unigram-tokenizer, vgg, wiener-filter, wordpiece, xgboost
+
+### 2. Second narrator speaker and topicAnchor, every missing segment
+
+Count 115, pages 24, granularity: every missing segment start time listed; gaussian and svd have no sidecar.
+
+ddpg-part1: 2 student segments without topicAnchor, starts 153.17, 602.02; script student units 2, sidecar exists True, speaker student fields 2
+ddpg-part2: 2 student segments without topicAnchor, starts 67.65, 375.84; script student units 2, sidecar exists True, speaker student fields 2
+ddpg-part3: 3 student segments without topicAnchor, starts 63.62, 293.76, 524.02; script student units 3, sidecar exists True, speaker student fields 3
+ddpg-part4: 4 student segments without topicAnchor, starts 199.43, 391.03, 514.73, 603.08; script student units 4, sidecar exists True, speaker student fields 4
+ddpg-part5: 2 student segments without topicAnchor, starts 99.94, 147.39; script student units 2, sidecar exists True, speaker student fields 2
+ddpg-training-part1: 3 student segments without topicAnchor, starts 169.902, 383.459, 575.839; script student units 3, sidecar exists True, speaker student fields 3
+ddpg-training-part2: 2 student segments without topicAnchor, starts 295.55, 540.08; script student units 2, sidecar exists True, speaker student fields 2
+ddpg-training-part3: 4 student segments without topicAnchor, starts 116.819, 440.549, 554.301, 634.865; script student units 4, sidecar exists True, speaker student fields 4
+ddpg-training-part4: 2 student segments without topicAnchor, starts 115.44, 393.811; script student units 2, sidecar exists True, speaker student fields 2
+double-dqn: 14 student segments without topicAnchor, starts 214.87, 374.236, 665.794, 697.66, 760.084, 1014.632, 1027.702, 1397.715, 1426.712, 1793.589, 1852.589, 1882.183, 2280.872, 2310.951; script student units 14, sidecar exists True, speaker student fields 14
+dqn: 8 student segments without topicAnchor, starts 180.22, 625.378, 1213.607, 1579.793, 1691.663, 2070.123, 2363.506, 2587.096; script student units 8, sidecar exists True, speaker student fields 8
+dueling-dqn-part1: 1 student segments without topicAnchor, starts 458.42; script student units 1, sidecar exists True, speaker student fields 1
+dueling-dqn-part2: 4 student segments without topicAnchor, starts 156.18, 359.15, 465.81, 587.053; script student units 4, sidecar exists True, speaker student fields 4
+dueling-dqn-part3: 4 student segments without topicAnchor, starts 10.6, 244.36, 325.34, 469.35; script student units 4, sidecar exists True, speaker student fields 4
+dueling-dqn-part4: 3 student segments without topicAnchor, starts 70.393, 302.524, 340.02; script student units 3, sidecar exists True, speaker student fields 3
+dueling-dqn: 12 student segments without topicAnchor, starts 458.42, 645.533, 848.503, 955.163, 1076.406, 1099.114, 1332.874, 1413.854, 1557.864, 1707.528, 1939.659, 1977.155; script student units 12, sidecar exists True, speaker student fields 12
+gaussian: 0 student segments without topicAnchor, starts ; script student units 3, sidecar exists False, speaker student fields 0
+reinforce-part1: 7 student segments without topicAnchor, starts 355.28, 491.92, 565.021, 801.961, 983.251, 1315.115, 1520.115; script student units 7, sidecar exists True, speaker student fields 7
+reinforce-part2: 5 student segments without topicAnchor, starts 114.94, 282.53, 522.84, 606.024, 1257.112; script student units 5, sidecar exists True, speaker student fields 5
+reinforce: 12 student segments without topicAnchor, starts 355.28, 491.92, 565.021, 801.961, 983.251, 1315.115, 1520.115, 1765.535, 1933.125, 2173.435, 2256.619, 2907.707; script student units 12, sidecar exists True, speaker student fields 12
+rl-methods: 1 student segments without topicAnchor, starts 1336.869; script student units 15, sidecar exists True, speaker student fields 15
+sarsa: 12 student segments without topicAnchor, starts 381.899, 506.889, 756.17, 920.031, 944.591, 1360.339, 1460.676, 1485.916, 1755.567, 2217.881, 2312.59, 2334.28; script student units 12, sidecar exists True, speaker student fields 12
+svd: 0 student segments without topicAnchor, starts ; script student units 6, sidecar exists False, speaker student fields 0
+td3: 8 student segments without topicAnchor, starts 704.02, 1012.397, 1105.546, 1223.303, 1494.983, 1881.371, 2487.376, 2564.515; script student units 8, sidecar exists True, speaker student fields 8
+
+### 3. Steady light transparent purple box plus loading circle, code locations and every affected slug
+
+Count 135, pages 135, granularity: every code location and every affected slug listed.
+
+Code locations in walkthrough-player.js:
+191:    '@media print{.pc-row{display:none}.wt-marker{display:none!important}.wt-topic-marker{display:none!important}.wt-topic-box{display:none!important}.wt-section-current{outline:none!important}.wt-bar{display:none!im
+195:       transparent blue it replaces. The 0.65 alpha is unchanged:
+196:       the marker stays transparent. The topic ring stays red. */
+277:    '.wt-topic-box{position:absolute;pointer-events:none;z-index:53;border-radius:10px;box-sizing:border-box;border:1.5px solid rgba(124,58,237,0.48);background:rgba(124,58,237,0.08);box-shadow:none;animation:none!im
+278:    'html[data-theme="dark"] .wt-topic-box{border-color:rgba(167,139,250,0.58);background:rgba(167,139,250,0.13);box-shadow:none;animation:none!important}' +
+279:    '.wt-topic-marker{position:absolute;width:20px;height:20px;pointer-events:none;z-index:55;color:#7c3aed}' +
+280:    'html[data-theme="dark"] .wt-topic-marker{color:#a78bfa}' +
+281:    '.wt-topic-marker svg{width:20px;height:20px;display:block;animation:wt-spin 1.15s linear infinite;transform-origin:50% 50%}' +
+282:    '@media (prefers-reduced-motion:reduce){.wt-topic-marker svg{animation:none}}' +
+3867:  /* Position the big topic highlight box (.wt-topic-box) around the
+3869:     (.wt-topic-marker) cleanly at its top-right corner, clamped inside
+3901:      box.className = 'wt-topic-box wt-ui';
+3908:      m.className = 'wt-topic-marker wt-ui';
+3915:    state.topicBoxEl.classList.toggle('wt-speaker-second', isSecond);
+3916:    state.topicBoxEl.classList.toggle('wt-speaker-exchange', !isSecond);
+3917:    state.topicEl.classList.toggle('wt-speaker-second', isSecond);
+3918:    state.topicEl.classList.toggle('wt-speaker-exchange', !isSecond);
+3959:        ALWAYS show the big topic highlight box (.wt-topic-box) around the
+3960:        discussed topic plus the spinning circle (.wt-topic-marker), falling
+Rule: one steady light transparent purple highlight, small spinning loading circle, no red box, no blinking blue box, no flashing or fast color switching, through the whole exchange. Any red or blue topic styling left anywhere, including comments that still describe it, is a miss.
+All 135 walkthrough slugs to verify: actor-critic, adagrad, adam, adamw, adapter, adaptive-optimizers, agents-intro, alexnet, alphazero, attention-masks, attention-sinks, backpropagation, batch-normalization, beam-search, building-agents, chain-of-thought, class-imbalance, cnn, cnn-architectures, cnn-receptive-fields, conformer, conformer-pytorch, constitutional-ai, cross-attention, crossentropy-loss, ctc-loss, data-augmentation, ddpg, ddpg-part1, ddpg-part2, ddpg-part3, ddpg-part4, ddpg-part5, ddpg-training, ddpg-training-part1, ddpg-training-part2, ddpg-training-part3, ddpg-training-part4, decoding, double-dqn, dpo, dqn, dreamer, dropout, dueling-dqn, dueling-dqn-part1, dueling-dqn-part2, dueling-dqn-part3, dueling-dqn-part4, dyna, efficient-cnns, efficientnet, errors, fewer-calls, flash-attention, gaussian, generative-models, gradient-clipping, gradient-descent, group-normalization, grouped-query-attention, grpo, gru, gru-lstm, inception, judging-tools, kl-divergence, kv-cache, l1-l2-regularization, layer-normalization, loop-transformers, lr-schedules, lstm, mcp, mixture-of-experts-designs, mixup, mrkl, multi-agent-rl, multi-agent-rl-part1, multi-agent-rl-part2, muzero, normalization, optimizers, optimizers-in-practice, ppo, q-learning, quantization-debugging, react, reasoning-models, regularization, reinforce, reinforce-part1, reinforce-part2, resnet, retool, reward-models, rl, rl-alignment, rl-continuous-actions, rl-methods, rl-model-based, rl-part1, rl-part2, rl-policy-gradients, rl-policy-gradients-part1, rl-policy-gradients-part2, rl-policy-gradients-part3, rl-policy-gradients-part4, rl-policy-gradients-part5, rl-policy-gradients-part6, rlaif, rlhf, rmsprop, rnn, rope, sac, sam, sarsa, scaling-laws, search-rl, sliding-window-attention, squeeze-excitation, svd, td3, tokenizers, tool-r1, toolformer, torl, transformer-architectures, transformer-block, transformer-cost, transformer-position-masking, transformers, vgg, wordpiece
+
+### 4. Marker replay back second time, state code locations and every affected slug
+
+Count 135, pages 135, granularity: every state location and every affected slug listed.
+
+State code locations in walkthrough-player.js:
+1354:    anchorSeg: null,
+1381:    topicSeg: null,
+3937:    state.topicSeg = null;
+3939:    state.convFromSecond = false;
+3943:    state.convSegIdx = -1;
+3978:      state.topicSeg = seg;
+3980:      state.convFromSecond = true;
+3984:      state.convSegIdx = segIdx;
+3990:      state.topicSeg = seg;
+3992:      state.convFromSecond = false;
+3996:      state.convSegIdx = segIdx;
+4009:          state.convFromSecond = true;
+4013:          state.convSegIdx = segIdx - 1;
+4019:      var immediateAnswer = !!(state.convFromSecond && segIdx === state.convSegIdx + 1);
+4023:        state.topicSeg = seg;
+4024:        state.convFromSecond = false;
+4025:        state.convSegIdx = segIdx;
+5798:    var isSeek = !!fromSeek ||
+5800:    state.seekInstant = isSeek;
+5801:    if (isSeek) {
+5805:      state.anchorSeg = null;
+5810:    var changed = !state.currentSeg || state.currentSeg !== seg || isSeek;
+5811:    state.currentSeg = seg;
+5871:            anchorChanged = (state.anchorSeg !== seg || state.anchorIdx !== lineAnchor.idx);
+5872:            state.anchorSeg = seg;
+5876:          } else if (lineAnchor && lineAnchor.keep && state.anchorSeg === seg && state.anchorUnit) {
+5879:            state.anchorSeg = null;
+5884:          state.anchorSeg = null;
+5986:            anchorChanged = (state.anchorSeg !== seg || state.anchorIdx !== anchor.idx);
+5987:            state.anchorSeg = seg;
+5997:               required state.anchorSeg === seg, which is never true
+6008:            state.anchorSeg = null;
+6029:          state.anchorSeg = null;
+Proof per slug: press back, chapter tap back, and scrub back; pass one, two, and three at the same times must reset marker, purple box, loading circle, dropdown open and focus, and scroll identically. No stale conversation or anchor state, no missing marker on second pass, no double marker.
+All 135 walkthrough slugs to verify: actor-critic, adagrad, adam, adamw, adapter, adaptive-optimizers, agents-intro, alexnet, alphazero, attention-masks, attention-sinks, backpropagation, batch-normalization, beam-search, building-agents, chain-of-thought, class-imbalance, cnn, cnn-architectures, cnn-receptive-fields, conformer, conformer-pytorch, constitutional-ai, cross-attention, crossentropy-loss, ctc-loss, data-augmentation, ddpg, ddpg-part1, ddpg-part2, ddpg-part3, ddpg-part4, ddpg-part5, ddpg-training, ddpg-training-part1, ddpg-training-part2, ddpg-training-part3, ddpg-training-part4, decoding, double-dqn, dpo, dqn, dreamer, dropout, dueling-dqn, dueling-dqn-part1, dueling-dqn-part2, dueling-dqn-part3, dueling-dqn-part4, dyna, efficient-cnns, efficientnet, errors, fewer-calls, flash-attention, gaussian, generative-models, gradient-clipping, gradient-descent, group-normalization, grouped-query-attention, grpo, gru, gru-lstm, inception, judging-tools, kl-divergence, kv-cache, l1-l2-regularization, layer-normalization, loop-transformers, lr-schedules, lstm, mcp, mixture-of-experts-designs, mixup, mrkl, multi-agent-rl, multi-agent-rl-part1, multi-agent-rl-part2, muzero, normalization, optimizers, optimizers-in-practice, ppo, q-learning, quantization-debugging, react, reasoning-models, regularization, reinforce, reinforce-part1, reinforce-part2, resnet, retool, reward-models, rl, rl-alignment, rl-continuous-actions, rl-methods, rl-model-based, rl-part1, rl-part2, rl-policy-gradients, rl-policy-gradients-part1, rl-policy-gradients-part2, rl-policy-gradients-part3, rl-policy-gradients-part4, rl-policy-gradients-part5, rl-policy-gradients-part6, rlaif, rlhf, rmsprop, rnn, rope, sac, sam, sarsa, scaling-laws, search-rl, sliding-window-attention, squeeze-excitation, svd, td3, tokenizers, tool-r1, toolformer, torl, transformer-architectures, transformer-block, transformer-cost, transformer-position-masking, transformers, vgg, wordpiece
+
+### 5. Raw LaTeX visible, every page
+
+Count 17336, pages 192, granularity: every page exact count and class split; every tool JS file.
+
+HTML math instances 17159 on 192 pages plus tool JS strings 177 on 43 pages, total 17336. Granularity: every page with exact count and class split, plus every tool JS file below. Fix the shared renderer so zero raw LaTeX is visible anywhere; do not fix page by page only.
+Per page HTML count with class split:
+actor-critic 203 (display-eq-line 12, equation-dropdown 159, inline-prose 24, table 7, tool 1)
+adagrad 29 (display-eq-line 5, equation-dropdown 14, inline-prose 7, other-dropdown 3)
+adam 76 (display-eq-line 15, equation-dropdown 33, figure-dropdown 1, inline-prose 23, other-dropdown 4)
+adamw 43 (display-eq-line 11, equation-dropdown 23, inline-prose 4, other-dropdown 5)
+adapter 72 (display-eq-line 6, equation-dropdown 49, inline-prose 9, legend 6, other-dropdown 2)
+adaptive-filters 87 (display-eq-line 12, equation-dropdown 44, figure 4, figure-dropdown 1, inline-prose 24, tool 2)
+adaptive-optimizers 15 (display-eq-line 2, equation-dropdown 9, inline-prose 4)
+adc 60 (display-eq-line 12, equation-dropdown 29, figure 4, inline-prose 13, table 2)
+agents-intro 8 (display-eq-line 1, equation-dropdown 7)
+alexnet 7 (display-eq-line 4, equation-dropdown 2, inline-prose 1)
+aliasing 94 (display-eq-line 10, equation-dropdown 57, figure 4, figure-dropdown 2, inline-prose 20, table 1)
+alphazero 221 (display-eq-line 17, equation-dropdown 177, inline-prose 7, legend 13, other-dropdown 5, table 2)
+attention-masks 13 (display-eq-line 1, equation-dropdown 9, inline-prose 1, other-dropdown 2)
+attention-sinks 83 (display-eq-line 15, equation-dropdown 66, inline-prose 2)
+audio-features 65 (display-eq-line 16, equation-dropdown 44, inline-prose 5)
+audio-signals 13 (display-eq-line 2, equation-dropdown 6, figure-dropdown 4, inline-prose 1)
+backpropagation 120 (display-eq-line 11, equation-dropdown 62, inline-prose 40, other-dropdown 6, tool 1)
+batch-normalization 32 (display-eq-line 11, equation-dropdown 11, inline-prose 7, other-dropdown 3)
+beam-search 117 (display-eq-line 12, equation-dropdown 95, inline-prose 9, tool 1)
+blip 43 (display-eq-line 6, equation-dropdown 35, inline-prose 2)
+cagrad 166 (display-eq-line 18, equation-dropdown 76, figure-dropdown 6, inline-prose 46, legend 10, other-dropdown 10)
+chain-of-thought 4 (display-eq-line 1, equation-dropdown 3)
+class-imbalance 44 (display-eq-line 9, equation-dropdown 22, figure-dropdown 1, inline-prose 9, tool 3)
+clip 53 (display-eq-line 4, equation-dropdown 32, inline-prose 15, other-dropdown 2)
+cnn 100 (display-eq-line 15, equation-dropdown 58, inline-prose 18, other-dropdown 9)
+cnn-architectures 9 (display-eq-line 1, equation-dropdown 8)
+cnn-receptive-fields 77 (display-eq-line 8, equation-dropdown 35, inline-prose 11, other-dropdown 23)
+conformer 122 (display-eq-line 13, equation-dropdown 88, inline-prose 10, legend 8, other-dropdown 3)
+conformer-pytorch 28 (display-eq-line 2, equation-dropdown 11, inline-prose 8, other-dropdown 5, tool 2)
+constitutional-ai 167 (display-eq-line 6, equation-dropdown 62, figure-dropdown 11, inline-prose 83, legend 3, tool 2)
+contrastive-learning 81 (display-eq-line 5, equation-dropdown 35, figure-dropdown 6, inline-prose 29, other-dropdown 4, tool 2)
+cross-attention 88 (display-eq-line 7, equation-dropdown 55, figure-dropdown 4, inline-prose 15, other-dropdown 7)
+crossentropy-loss 74 (display-eq-line 15, equation-dropdown 44, inline-prose 8, legend 3, other-dropdown 3, tool 1)
+ctc-loss 93 (display-eq-line 28, equation-dropdown 55, figure-dropdown 5, inline-prose 5)
+darts 107 (display-eq-line 13, equation-dropdown 45, figure-dropdown 22, inline-prose 20, other-dropdown 6, tool 1)
+data-augmentation 85 (display-eq-line 10, equation-dropdown 58, figure-dropdown 3, inline-prose 10, other-dropdown 4)
+ddpg 119 (display-eq-line 16, equation-dropdown 87, inline-prose 13, other-dropdown 1, tool 2)
+ddpg-training 88 (display-eq-line 7, equation-dropdown 56, inline-prose 24, other-dropdown 1)
+decoding 40 (display-eq-line 2, equation-dropdown 21, inline-prose 8, table 9)
+deepseek-r1 45 (display-eq-line 8, equation-dropdown 34, inline-prose 3)
+diffusion 121 (display-eq-line 15, equation-dropdown 56, figure-dropdown 34, inline-prose 13, other-dropdown 2, tool 1)
+diffusion-guidance 127 (display-eq-line 17, equation-dropdown 58, figure-dropdown 19, inline-prose 20, other-dropdown 12, tool 1)
+diffusion-sampling 121 (display-eq-line 17, equation-dropdown 39, figure-dropdown 19, inline-prose 37, other-dropdown 8, tool 1)
+diffusion-training 111 (display-eq-line 22, equation-dropdown 59, figure-dropdown 15, inline-prose 13, tool 2)
+dino 28 (display-eq-line 1, equation-dropdown 8, inline-prose 19)
+distributions 137 (display-eq-line 21, equation-dropdown 64, figure-dropdown 3, inline-prose 39, other-dropdown 2, table 8)
+double-dqn 86 (display-eq-line 10, equation-dropdown 63, inline-prose 11, table 2)
+dpo 136 (display-eq-line 17, equation-dropdown 69, inline-prose 11, legend 37, table 2)
+dqn 149 (display-eq-line 17, equation-dropdown 114, inline-prose 14, other-dropdown 2, table 1, tool 1)
+dreamer 177 (display-eq-line 18, equation-dropdown 150, inline-prose 9)
+dropout 38 (display-eq-line 6, equation-dropdown 6, inline-prose 20, other-dropdown 5, tool 1)
+dueling-dqn 100 (display-eq-line 6, equation-dropdown 60, inline-prose 26, other-dropdown 1, table 7)
+dyna 158 (display-eq-line 27, equation-dropdown 116, inline-prose 14, other-dropdown 1)
+efficient-cnns 58 (display-eq-line 9, equation-dropdown 26, inline-prose 14, legend 2, other-dropdown 6, tool 1)
+efficientnet 40 (display-eq-line 4, equation-dropdown 6, inline-prose 29, tool 1)
+eigen-svd 69 (display-eq-line 9, equation-dropdown 53, inline-prose 6, other-dropdown 1)
+em-algorithm 90 (display-eq-line 4, equation-dropdown 71, inline-prose 13, table 2)
+errors 25 (display-eq-line 4, equation-dropdown 15, inline-prose 6)
+fewer-calls 139 (display-eq-line 8, equation-dropdown 71, inline-prose 8, legend 52)
+filters 67 (display-eq-line 8, equation-dropdown 28, figure-dropdown 10, inline-prose 17, table 2, tool 2)
+flash-attention 123 (display-eq-line 15, equation-dropdown 89, inline-prose 17, other-dropdown 2)
+fourier 187 (display-eq-line 17, equation-dropdown 85, figure-dropdown 28, inline-prose 48, table 9)
+gan-training 99 (display-eq-line 16, equation-dropdown 43, figure-dropdown 2, inline-prose 34, table 4)
+gans 79 (display-eq-line 9, equation-dropdown 36, figure-dropdown 6, inline-prose 20, other-dropdown 6, tool 2)
+gaussian 182 (display-eq-line 25, equation-dropdown 106, figure-dropdown 11, inline-prose 39, tool 1)
+generative-models 21 (display-eq-line 2, equation-dropdown 10, figure-dropdown 1, inline-prose 8)
+gmm 117 (display-eq-line 8, equation-dropdown 90, figure-dropdown 3, inline-prose 14, table 2)
+gradient-boosting 71 (display-eq-line 9, equation-dropdown 58, inline-prose 4)
+gradient-clipping 22 (display-eq-line 5, equation-dropdown 6, inline-prose 10, other-dropdown 1)
+gradient-descent 30 (display-eq-line 2, equation-dropdown 10, inline-prose 11, legend 4, other-dropdown 3)
+gradnorm 123 (display-eq-line 10, equation-dropdown 57, figure 3, figure-dropdown 4, inline-prose 23, legend 16, other-dropdown 8, tool 2)
+gradvac 111 (display-eq-line 10, equation-dropdown 40, figure-dropdown 12, inline-prose 23, legend 24, other-dropdown 1, table 1)
+group-normalization 53 (display-eq-line 10, equation-dropdown 19, inline-prose 22, other-dropdown 2)
+grouped-query-attention 92 (display-eq-line 12, equation-dropdown 68, figure-dropdown 2, inline-prose 9, other-dropdown 1)
+grpo 255 (display-eq-line 14, equation-dropdown 140, inline-prose 100, tool 1)
+gru 50 (display-eq-line 14, equation-dropdown 15, inline-prose 10, legend 7, other-dropdown 4)
+gru-lstm 14 (display-eq-line 2, equation-dropdown 9, inline-prose 3)
+hmm 248 (display-eq-line 11, equation-dropdown 219, figure-dropdown 3, inline-prose 11, table 3, tool 1)
+ica 171 (display-eq-line 12, equation-dropdown 78, figure-dropdown 4, inline-prose 21, legend 49, other-dropdown 4, tool 3)
+inception 15 (display-eq-line 3, equation-dropdown 10, inline-prose 2)
+judging-tools 74 (display-eq-line 7, equation-dropdown 34, inline-prose 2, legend 31)
+kd 111 (display-eq-line 8, equation-dropdown 35, figure-dropdown 33, inline-prose 24, legend 6, other-dropdown 4, tool 1)
+kl-divergence 70 (display-eq-line 13, equation-dropdown 44, inline-prose 12, other-dropdown 1)
+kmeans 74 (display-eq-line 7, equation-dropdown 43, inline-prose 14, table 9, tool 1)
+knn 122 (display-eq-line 8, equation-dropdown 94, inline-prose 20)
+kv-cache 49 (display-eq-line 6, equation-dropdown 42, inline-prose 1)
+l1-l2-regularization 21 (display-eq-line 11, equation-dropdown 6, inline-prose 3, tool 1)
+layer-normalization 24 (display-eq-line 9, equation-dropdown 3, inline-prose 12)
+likelihood-em 139 (display-eq-line 9, equation-dropdown 113, inline-prose 14, other-dropdown 2, tool 1)
+linear-algebra 289 (display-eq-line 22, equation-dropdown 216, figure-dropdown 1, inline-prose 45, other-dropdown 2, table 2, tool 1)
+logistic 151 (display-eq-line 17, equation-dropdown 108, inline-prose 14, legend 12)
+loop-transformers 6 (display-eq-line 4, tool 2)
+lora 95 (display-eq-line 4, equation-dropdown 47, inline-prose 32, other-dropdown 11, tool 1)
+lr-schedules 58 (display-eq-line 15, equation-dropdown 29, inline-prose 11, other-dropdown 3)
+lstm 60 (display-eq-line 15, equation-dropdown 15, figure-dropdown 3, inline-prose 18, legend 9)
+lti-convolution 72 (display-eq-line 9, equation-dropdown 36, figure-dropdown 5, inline-prose 16, tool 6)
+masked-image-modeling 24 (display-eq-line 2, equation-dropdown 10, figure-dropdown 9, inline-prose 3)
+mcp 1 (inline-prose 1)
+mgda 174 (display-eq-line 22, equation-dropdown 75, figure-dropdown 15, inline-prose 48, legend 7, other-dropdown 2, tool 5)
+mixture-of-experts 147 (display-eq-line 14, equation-dropdown 85, figure-dropdown 5, inline-prose 27, other-dropdown 15, tool 1)
+mixture-of-experts-designs 63 (display-eq-line 9, equation-dropdown 42, inline-prose 8, other-dropdown 4)
+mixup 23 (display-eq-line 8, equation-dropdown 8, inline-prose 6, tool 1)
+mlp 119 (display-eq-line 14, equation-dropdown 60, inline-prose 45)
+moco 41 (display-eq-line 1, equation-dropdown 8, figure-dropdown 1, inline-prose 28, other-dropdown 2, tool 1)
+moe-bias-balancing 78 (display-eq-line 11, equation-dropdown 61, inline-prose 3, other-dropdown 2, tool 1)
+moe-expert-parallelism 24 (display-eq-line 3, equation-dropdown 15, inline-prose 6)
+moe-fine-tuning 14 (display-eq-line 3, equation-dropdown 11)
+multi-agent-rl 347 (display-eq-line 23, equation-dropdown 244, inline-prose 25, legend 55)
+multitask-field-guide 72 (display-eq-line 9, equation-dropdown 47, inline-prose 16)
+multitask-intro 99 (display-eq-line 15, equation-dropdown 55, figure-dropdown 8, inline-prose 19, tool 2)
+multitask-training-loop 110 (display-eq-line 8, equation-dropdown 58, figure-dropdown 1, inline-prose 39, other-dropdown 3, tool 1)
+muzero 177 (display-eq-line 11, equation-dropdown 132, inline-prose 19, legend 10, other-dropdown 5)
+naive-bayes 70 (display-eq-line 5, equation-dropdown 48, inline-prose 17)
+nas 60 (display-eq-line 5, equation-dropdown 21, figure-dropdown 8, inline-prose 24, other-dropdown 2)
+nas-one-shot 15 (display-eq-line 2, equation-dropdown 7, figure-dropdown 4, inline-prose 2)
+nmf 238 (display-eq-line 18, equation-dropdown 109, figure-dropdown 9, inline-prose 24, legend 76, table 2)
+non-contrastive-ssl 28 (display-eq-line 2, equation-dropdown 6, inline-prose 18, other-dropdown 2)
+normalization 27 (display-eq-line 8, equation-dropdown 13, inline-prose 6)
+normalization-quantization 32 (display-eq-line 6, equation-dropdown 21, figure-dropdown 3, inline-prose 2)
+optimizers 78 (display-eq-line 13, equation-dropdown 24, figure-dropdown 8, inline-prose 23, other-dropdown 8, tool 2)
+optimizers-in-practice 5 (inline-prose 5)
+pca 165 (display-eq-line 9, equation-dropdown 138, figure-dropdown 3, inline-prose 11, table 1, tool 3)
+pcgrad 83 (display-eq-line 8, equation-dropdown 30, figure-dropdown 5, inline-prose 16, legend 15, other-dropdown 4, tool 5)
+ppo 244 (display-eq-line 11, equation-dropdown 81, figure-dropdown 15, inline-prose 134, other-dropdown 2, tool 1)
+probability 208 (display-eq-line 18, equation-dropdown 148, figure-dropdown 6, inline-prose 28, other-dropdown 2, table 6)
+probes 70 (display-eq-line 9, equation-dropdown 44, inline-prose 13, other-dropdown 4)
+prune 31 (display-eq-line 6, equation-dropdown 21, figure-dropdown 3, inline-prose 1)
+psd 109 (display-eq-line 11, equation-dropdown 63, figure-dropdown 6, inline-prose 24, table 4, tool 1)
+q-learning 164 (display-eq-line 13, equation-dropdown 133, inline-prose 16, other-dropdown 2)
+qat 47 (display-eq-line 8, equation-dropdown 31, inline-prose 8)
+qformer 46 (display-eq-line 6, equation-dropdown 30, inline-prose 5, other-dropdown 5)
+quantization 58 (display-eq-line 18, equation-dropdown 39, tool 1)
+quantization-debugging 29 (display-eq-line 3, equation-dropdown 11, figure-dropdown 15)
+quantization-ptq-qat 38 (display-eq-line 5, equation-dropdown 27, inline-prose 6)
+random-forests 50 (display-eq-line 7, equation-dropdown 42, inline-prose 1)
+react 19 (code-pre-ignored-by-autorender 1, display-eq-line 3, equation-dropdown 15)
+reasoning-models 20 (display-eq-line 2, equation-dropdown 6, inline-prose 1, tool 11)
+reco 104 (display-eq-line 9, equation-dropdown 31, figure-dropdown 2, inline-prose 31, legend 30, tool 1)
+regression 78 (display-eq-line 5, equation-dropdown 71, inline-prose 1, tool 1)
+regularization 26 (display-eq-line 8, equation-dropdown 16, inline-prose 1, other-dropdown 1)
+reinforce 299 (display-eq-line 15, equation-dropdown 172, figure-dropdown 18, inline-prose 75, other-dropdown 7, tool 12)
+resnet 46 (display-eq-line 9, equation-dropdown 15, figure-dropdown 3, inline-prose 7, other-dropdown 12)
+retool 19 (display-eq-line 3, equation-dropdown 15, inline-prose 1)
+reverberation 145 (display-eq-line 15, equation-dropdown 57, figure 13, figure-dropdown 13, inline-prose 45, tool 2)
+reward-models 139 (display-eq-line 5, equation-dropdown 41, figure-dropdown 13, inline-prose 77, tool 3)
+rl 172 (display-eq-line 19, equation-dropdown 142, inline-prose 8, tool 3)
+rl-alignment 111 (display-eq-line 6, equation-dropdown 53, figure 6, figure-dropdown 5, inline-prose 40, table 1)
+rl-continuous-actions 76 (display-eq-line 5, equation-dropdown 58, inline-prose 12, other-dropdown 1)
+rl-methods 77 (display-eq-line 3, equation-dropdown 38, inline-prose 36)
+rl-model-based 139 (display-eq-line 14, equation-dropdown 100, inline-prose 15, other-dropdown 4, table 3, tool 3)
+rl-policy-gradients 288 (display-eq-line 17, equation-dropdown 126, figure-dropdown 31, inline-prose 94, other-dropdown 10, tool 10)
+rlaif 89 (display-eq-line 7, equation-dropdown 58, inline-prose 19, legend 5)
+rlhf 192 (display-eq-line 12, equation-dropdown 105, figure-dropdown 8, inline-prose 65, tool 2)
+rmsprop 41 (display-eq-line 7, equation-dropdown 19, inline-prose 11, other-dropdown 4)
+rnn 106 (display-eq-line 10, equation-dropdown 66, figure-dropdown 3, inline-prose 15, legend 4, other-dropdown 6, tool 2)
+rope 46 (display-eq-line 5, equation-dropdown 17, inline-prose 16, other-dropdown 8)
+sac 258 (display-eq-line 29, equation-dropdown 212, inline-prose 16, other-dropdown 1)
+sam 40 (display-eq-line 8, equation-dropdown 10, inline-prose 13, other-dropdown 9)
+sampling 207 (display-eq-line 14, equation-dropdown 142, figure-dropdown 22, inline-prose 25, other-dropdown 3, tool 1)
+sarsa 127 (display-eq-line 15, equation-dropdown 87, inline-prose 12, other-dropdown 12, tool 1)
+scaling-laws 65 (display-eq-line 5, equation-dropdown 35, figure-dropdown 2, inline-prose 16, other-dropdown 6, tool 1)
+search-rl 103 (display-eq-line 6, equation-dropdown 50, legend 47)
+sentencepiece 26 (display-eq-line 3, equation-dropdown 18, figure-dropdown 1, inline-prose 4)
+simclr 87 (display-eq-line 4, equation-dropdown 23, figure-dropdown 18, inline-prose 26, other-dropdown 16)
+simsiam 21 (display-eq-line 3, equation-dropdown 10, figure-dropdown 3, inline-prose 3, other-dropdown 2)
+sliding-window-attention 107 (display-eq-line 14, equation-dropdown 80, figure-dropdown 1, inline-prose 9, other-dropdown 3)
+spectral-subtraction 72 (display-eq-line 13, equation-dropdown 27, figure-dropdown 10, inline-prose 20, tool 2)
+squeeze-excitation 63 (display-eq-line 3, equation-dropdown 44, inline-prose 2, other-dropdown 14)
+ssl 43 (display-eq-line 3, equation-dropdown 22, figure-dropdown 3, inline-prose 2, other-dropdown 10, tool 3)
+ssl-failure-modes 37 (display-eq-line 4, equation-dropdown 15, figure 1, figure-dropdown 4, inline-prose 13)
+stft 65 (display-eq-line 12, equation-dropdown 36, figure-dropdown 6, inline-prose 11)
+subword-tokenization 24 (display-eq-line 3, equation-dropdown 15, figure-dropdown 2, inline-prose 4)
+svd 75 (display-eq-line 7, equation-dropdown 48, figure-dropdown 3, inline-prose 13, other-dropdown 4)
+svm 74 (display-eq-line 11, equation-dropdown 57, figure-dropdown 1, inline-prose 4, tool 1)
+td3 158 (display-eq-line 21, equation-dropdown 106, inline-prose 28, other-dropdown 3)
+tokenizers 33 (display-eq-line 2, equation-dropdown 11, figure-dropdown 8, inline-prose 11, tool 1)
+tool-r1 64 (display-eq-line 5, equation-dropdown 28, inline-prose 2, legend 29)
+toolformer 50 (display-eq-line 9, equation-dropdown 39, other-dropdown 1, tool 1)
+torl 65 (display-eq-line 7, equation-dropdown 31, inline-prose 2, legend 24, other-dropdown 1)
+transformer-architectures 60 (display-eq-line 4, equation-dropdown 44, figure-dropdown 3, inline-prose 9)
+transformer-block 152 (display-eq-line 12, equation-dropdown 118, figure-dropdown 1, inline-prose 19, other-dropdown 1, tool 1)
+transformer-cost 55 (display-eq-line 4, equation-dropdown 38, figure-dropdown 6, inline-prose 7)
+transformer-position-masking 76 (display-eq-line 10, equation-dropdown 62, inline-prose 4)
+transformers 150 (display-eq-line 13, equation-dropdown 99, figure-dropdown 13, inline-prose 21, other-dropdown 2, tool 2)
+trees 65 (display-eq-line 8, equation-dropdown 28, inline-prose 29)
+tsne 119 (display-eq-line 18, equation-dropdown 49, figure-dropdown 2, inline-prose 21, legend 28, other-dropdown 1)
+uncertainty-weighting 86 (display-eq-line 6, equation-dropdown 40, figure-dropdown 10, inline-prose 20, legend 7, tool 3)
+unigram-tokenizer 144 (display-eq-line 10, equation-dropdown 86, figure-dropdown 3, inline-prose 18, other-dropdown 26, tool 1)
+vgg 15 (display-eq-line 3, equation-dropdown 10, inline-prose 1, other-dropdown 1)
+wiener-filter 152 (display-eq-line 17, equation-dropdown 75, figure-dropdown 6, inline-prose 45, table 6, tool 3)
+wordpiece 40 (display-eq-line 5, equation-dropdown 33, inline-prose 2)
+xgboost 95 (display-eq-line 10, equation-dropdown 80, figure-dropdown 1, inline-prose 4)
+Tool JS strings per file:
+tutorials/audio/adaptive-filters/scripts/08-inline.js 4
+tutorials/audio/adaptive-filters/scripts/09-inline.js 3
+tutorials/audio/audio-features/scripts/10-inline.js 2
+tutorials/audio/filters/scripts/08-inline.js 5
+tutorials/audio/filters/scripts/09-inline.js 3
+tutorials/audio/filters/scripts/11-inline.js 1
+tutorials/audio/fourier/scripts/10-inline.js 1
+tutorials/audio/fourier/scripts/11-inline.js 2
+tutorials/audio/reverberation/scripts/08-inline.js 1
+tutorials/audio/reverberation/scripts/09-inline.js 10
+tutorials/audio/spectral-subtraction/scripts/10-inline.js 3
+tutorials/audio/stft/scripts/09-inline.js 2
+tutorials/audio/wiener-filter/scripts/10-inline.js 2
+tutorials/audio/wiener-filter/scripts/13-inline.js 3
+tutorials/classical/ica/scripts/04-inline.js 1
+tutorials/classical/nmf/scripts/03-inline.js 5
+tutorials/classical/pca/scripts/05-inline.js 1
+tutorials/classical/regression/scripts/02-inline.js 5
+tutorials/deep-learning/adagrad/scripts/04-inline.js 2
+tutorials/deep-learning/adam/scripts/04-inline.js 5
+tutorials/deep-learning/adam/scripts/05-inline.js 1
+tutorials/deep-learning/adamw/scripts/04-inline.js 1
+tutorials/deep-learning/backpropagation/scripts/03-inline.js 6
+tutorials/deep-learning/ctc-loss/scripts/02-inline.js 1
+tutorials/deep-learning/ctc-loss/scripts/05-inline.js 2
+tutorials/deep-learning/efficient-cnns/scripts/04-inline.js 1
+tutorials/deep-learning/gradient-clipping/scripts/04-inline.js 2
+tutorials/deep-learning/kl-divergence/scripts/02-inline.js 2
+tutorials/deep-learning/optimizers/scripts/03-inline.js 5
+tutorials/deep-learning/resnet/scripts/04-inline.js 4
+tutorials/deep-learning/rmsprop/scripts/04-inline.js 2
+tutorials/deep-learning/sam/scripts/04-inline.js 4
+tutorials/deep-learning/scaling-laws/scripts/03-inline.js 2
+tutorials/efficiency/nas/scripts/04-inline.js 3
+tutorials/generative/diffusion-guidance/scripts/07-inline.js 1
+tutorials/generative/diffusion-sampling/scripts/06-inline.js 5
+tutorials/generative/diffusion-training/scripts/06-inline.js 9
+tutorials/generative/diffusion/scripts/06-inline.js 2
+tutorials/generative/gans/scripts/04-inline.js 4
+tutorials/llms/decoding/scripts/03-inline.js 2
+tutorials/llms/probes/scripts/03-inline.js 2
+tutorials/llms/probes/scripts/06-inline.js 1
+tutorials/multitask/cagrad/scripts/03-inline.js 6
+tutorials/multitask/cagrad/scripts/05-inline.js 1
+tutorials/multitask/gradnorm/scripts/04-inline.js 1
+tutorials/rl/constitutional-ai/scripts/02-inline.js 7
+tutorials/rl/dueling-dqn/scripts/02-inline.js 2
+tutorials/rl/grpo/scripts/02-inline.js 4
+tutorials/rl/rlhf/scripts/02-inline.js 18
+tutorials/self-supervised/simclr/scripts/04-inline.js 12
+tutorials/transformers/conformer/scripts/04-inline.js 1
+tutorials/transformers/flash-attention/scripts/03-inline.js 1
+tutorials/transformers/transformer-block/scripts/02-inline.js 1
+Pages with no HTML math: building-agents, mrkl

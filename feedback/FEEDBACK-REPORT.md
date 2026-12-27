@@ -5682,3 +5682,505 @@ Granularity: every instance listed, compact per page. Instances:
 - trees (1): 03-growsvg.svg viewBox 640x745 only 1 elements, huge empty panel candidate
 - tsne (1): 02-tsnestepssvg.svg viewBox 640x596 only 0 elements, huge empty panel candidate
 
+### Pattern class 24. Cut off, overflow, and page horizontal scroll, candidates
+
+Count 226 on 194 pages. Worst: constitutional-ai 17, ddpg 13, quantization-ptq-qat 2, quantization 2, qat 2, gradvac 2, xgboost 1, wordpiece 1.
+Rule: Nothing cut off at phone width, no page level horizontal scroll, code and equations scroll inside their own block only. Rendered proof at 390px both themes after reload.
+Root mechanism to fix: the shared source, shared CSS, shared player, or shared gate that let this class ship, plus every page local defeat. Fix the mechanism once so it scales to every tutorial, page, figure, equation, code block, tool, and walkthrough, then fix every listed instance.
+Gate: error gate at zero confirmed instances across all 194 tutorials, census before and after with remaining named, rendered proof at 390px dark and light after reload, screenshots per class, marker and ear proof where narration is involved. No clearing before Ramin confirms on his phone.
+Granularity: every instance listed, compact per page. Instances:
+- actor-critic (1): white-space nowrap count 8, page horizontal scroll candidate
+- adagrad (1): white-space nowrap count 10, page horizontal scroll candidate
+- adam (1): white-space nowrap count 10, page horizontal scroll candidate
+- adamw (1): white-space nowrap count 10, page horizontal scroll candidate
+- adapter (1): white-space nowrap count 10, page horizontal scroll candidate
+- adaptive-filters (1): white-space nowrap count 12, page horizontal scroll candidate
+- adaptive-optimizers (1): white-space nowrap count 10, page horizontal scroll candidate
+- adc (1): white-space nowrap count 12, page horizontal scroll candidate
+- agents-intro (1): white-space nowrap count 7, page horizontal scroll candidate
+- alexnet (1): white-space nowrap count 13, page horizontal scroll candidate
+- aliasing (1): white-space nowrap count 16, page horizontal scroll candidate
+- alphazero (1): white-space nowrap count 9, page horizontal scroll candidate
+- attention-masks (1): white-space nowrap count 11, page horizontal scroll candidate
+- attention-sinks (1): white-space nowrap count 15, page horizontal scroll candidate
+- audio-features (1): white-space nowrap count 15, page horizontal scroll candidate
+- audio-signals (1): white-space nowrap count 11, page horizontal scroll candidate
+- backpropagation (1): white-space nowrap count 15, page horizontal scroll candidate
+- batch-normalization (1): white-space nowrap count 13, page horizontal scroll candidate
+- beam-search (1): white-space nowrap count 21, page horizontal scroll candidate
+- blip (1): white-space nowrap count 14, page horizontal scroll candidate
+- building-agents (1): white-space nowrap count 8, page horizontal scroll candidate
+- cagrad (1): white-space nowrap count 18, page horizontal scroll candidate
+- chain-of-thought (1): white-space nowrap count 9, page horizontal scroll candidate
+- class-imbalance (1): white-space nowrap count 10, page horizontal scroll candidate
+- clip (1): white-space nowrap count 11, page horizontal scroll candidate
+- cnn (1): white-space nowrap count 9, page horizontal scroll candidate
+- cnn-architectures (1): white-space nowrap count 13, page horizontal scroll candidate
+- cnn-receptive-fields (1): white-space nowrap count 9, page horizontal scroll candidate
+- conformer (1): white-space nowrap count 11, page horizontal scroll candidate
+- conformer-pytorch (1): white-space nowrap count 11, page horizontal scroll candidate
+- constitutional-ai (17): 05-fig-5.svg text at 36,596 outside viewBox 640x592; 05-fig-5.svg text at 111,623 outside viewBox 640x592; 05-fig-5.svg text at 36,684 outside viewBox 640x592; 05-fig-5.svg text at 78,713 outside viewBox 640x592; 05-fig-5.svg text at 132,713 outside viewBox 640x592; 05-fig-5.svg text at 56,796 outside viewBox 640x592; 05-fig-5.svg text at 104,796 outside viewBox 640x592; 05-fig-5.svg text at 136,796 outside viewBox 640x592; 05-fig-5.svg text at 36,834 outside viewBox 640x592; 05-fig-5.svg text at 36,896 outside viewBox 640x592; 05-fig-5.svg text at 106,927 outside viewBox 640x592; 05-fig-5.svg text at 259,927 outside viewBox 640x592; 05-fig-5.svg text at 36,1008 outside viewBox 640x592; 05-fig-5.svg text at 36,1032 outside viewBox 640x592; 05-fig-5.svg text at 36,1096 outside viewBox 640x592; 05-fig-5.svg text at 36,1122 outside viewBox 640x592; white-space nowrap count 9, page horizontal scroll candidate
+- contrastive-learning (1): white-space nowrap count 12, page horizontal scroll candidate
+- cross-attention (1): white-space nowrap count 11, page horizontal scroll candidate
+- crossentropy-loss (1): white-space nowrap count 13, page horizontal scroll candidate
+- ctc-loss (1): white-space nowrap count 12, page horizontal scroll candidate
+- darts (1): white-space nowrap count 11, page horizontal scroll candidate
+- data-augmentation (1): white-space nowrap count 10, page horizontal scroll candidate
+- ddpg (13): 02-fig-2.svg text at 188,354 outside viewBox 660x340; 02-fig-2.svg text at 200,402 outside viewBox 660x340; 02-fig-2.svg text at 188,446 outside viewBox 660x340; 02-fig-2.svg text at 188,466 outside viewBox 660x340; 07-fig-7.svg text at 16,300 outside viewBox 660x290; 07-fig-7.svg text at 200,308 outside viewBox 660x290; 07-fig-7.svg text at 188,344 outside viewBox 660x290; 07-fig-7.svg text at 188,368 outside viewBox 660x290; 07-fig-7.svg text at 200,390 outside viewBox 660x290; 07-fig-7.svg text at 200,406 outside viewBox 660x290; 07-fig-7.svg text at 188,440 outside viewBox 660x290; 07-fig-7.svg text at 188,464 outside viewBox 660x290; white-space nowrap count 9, page horizontal scroll candidate
+- ddpg-training (1): white-space nowrap count 10, page horizontal scroll candidate
+- decoding (1): white-space nowrap count 24, page horizontal scroll candidate
+- deepseek-r1 (1): white-space nowrap count 13, page horizontal scroll candidate
+- diffusion (1): white-space nowrap count 19, page horizontal scroll candidate
+- diffusion-guidance (1): white-space nowrap count 19, page horizontal scroll candidate
+- diffusion-sampling (1): white-space nowrap count 16, page horizontal scroll candidate
+- diffusion-training (1): white-space nowrap count 19, page horizontal scroll candidate
+- dino (1): white-space nowrap count 14, page horizontal scroll candidate
+- distributions (1): white-space nowrap count 14, page horizontal scroll candidate
+- double-dqn (1): white-space nowrap count 8, page horizontal scroll candidate
+- dpo (1): white-space nowrap count 10, page horizontal scroll candidate
+- dqn (1): white-space nowrap count 9, page horizontal scroll candidate
+- dreamer (1): white-space nowrap count 9, page horizontal scroll candidate
+- dropout (1): white-space nowrap count 10, page horizontal scroll candidate
+- dueling-dqn (1): white-space nowrap count 8, page horizontal scroll candidate
+- dyna (1): white-space nowrap count 9, page horizontal scroll candidate
+- efficient-cnns (1): white-space nowrap count 9, page horizontal scroll candidate
+- efficientnet (1): white-space nowrap count 9, page horizontal scroll candidate
+- eigen-svd (1): white-space nowrap count 18, page horizontal scroll candidate
+- em-algorithm (1): white-space nowrap count 14, page horizontal scroll candidate
+- errors (1): white-space nowrap count 10, page horizontal scroll candidate
+- fewer-calls (1): white-space nowrap count 12, page horizontal scroll candidate
+- filters (1): white-space nowrap count 11, page horizontal scroll candidate
+- flash-attention (1): white-space nowrap count 14, page horizontal scroll candidate
+- fourier (1): white-space nowrap count 11, page horizontal scroll candidate
+- gan-training (1): white-space nowrap count 25, page horizontal scroll candidate
+- gans (1): white-space nowrap count 20, page horizontal scroll candidate
+- gaussian (1): white-space nowrap count 18, page horizontal scroll candidate
+- generative-models (1): white-space nowrap count 25, page horizontal scroll candidate
+- gmm (1): white-space nowrap count 12, page horizontal scroll candidate
+- gradient-boosting (1): white-space nowrap count 13, page horizontal scroll candidate
+- gradient-clipping (1): white-space nowrap count 10, page horizontal scroll candidate
+- gradient-descent (1): white-space nowrap count 13, page horizontal scroll candidate
+- gradnorm (1): white-space nowrap count 14, page horizontal scroll candidate
+- gradvac (2): 02-gvsvg.svg text at 16,26 outside viewBox 302x318; white-space nowrap count 13, page horizontal scroll candidate
+- group-normalization (1): white-space nowrap count 14, page horizontal scroll candidate
+- grouped-query-attention (1): white-space nowrap count 14, page horizontal scroll candidate
+- grpo (1): white-space nowrap count 9, page horizontal scroll candidate
+- gru (1): white-space nowrap count 10, page horizontal scroll candidate
+- gru-lstm (1): white-space nowrap count 10, page horizontal scroll candidate
+- hmm (1): white-space nowrap count 14, page horizontal scroll candidate
+- ica (1): white-space nowrap count 14, page horizontal scroll candidate
+- inception (1): white-space nowrap count 13, page horizontal scroll candidate
+- judging-tools (1): white-space nowrap count 10, page horizontal scroll candidate
+- kd (1): white-space nowrap count 12, page horizontal scroll candidate
+- kl-divergence (1): white-space nowrap count 12, page horizontal scroll candidate
+- kmeans (1): white-space nowrap count 10, page horizontal scroll candidate
+- knn (1): white-space nowrap count 9, page horizontal scroll candidate
+- kv-cache (1): white-space nowrap count 14, page horizontal scroll candidate
+- l1-l2-regularization (1): white-space nowrap count 10, page horizontal scroll candidate
+- layer-normalization (1): white-space nowrap count 13, page horizontal scroll candidate
+- likelihood-em (1): white-space nowrap count 12, page horizontal scroll candidate
+- linear-algebra (1): white-space nowrap count 15, page horizontal scroll candidate
+- logistic (1): white-space nowrap count 13, page horizontal scroll candidate
+- loop-transformers (1): white-space nowrap count 1, page horizontal scroll candidate
+- lora (1): white-space nowrap count 9, page horizontal scroll candidate
+- lr-schedules (1): white-space nowrap count 10, page horizontal scroll candidate
+- lstm (1): white-space nowrap count 10, page horizontal scroll candidate
+- lti-convolution (1): white-space nowrap count 13, page horizontal scroll candidate
+- masked-image-modeling (1): white-space nowrap count 14, page horizontal scroll candidate
+- mcp (1): white-space nowrap count 9, page horizontal scroll candidate
+- mgda (1): white-space nowrap count 12, page horizontal scroll candidate
+- mixture-of-experts (1): white-space nowrap count 12, page horizontal scroll candidate
+- mixture-of-experts-designs (1): white-space nowrap count 14, page horizontal scroll candidate
+- mixup (1): white-space nowrap count 10, page horizontal scroll candidate
+- mlp (1): white-space nowrap count 11, page horizontal scroll candidate
+- moco (1): white-space nowrap count 10, page horizontal scroll candidate
+- moe-bias-balancing (1): white-space nowrap count 14, page horizontal scroll candidate
+- moe-expert-parallelism (1): white-space nowrap count 14, page horizontal scroll candidate
+- moe-fine-tuning (1): white-space nowrap count 15, page horizontal scroll candidate
+- mrkl (1): white-space nowrap count 10, page horizontal scroll candidate
+- multi-agent-rl (1): white-space nowrap count 8, page horizontal scroll candidate
+- multitask-field-guide (1): white-space nowrap count 15, page horizontal scroll candidate
+- multitask-intro (1): white-space nowrap count 12, page horizontal scroll candidate
+- multitask-training-loop (1): white-space nowrap count 9, page horizontal scroll candidate
+- muzero (1): white-space nowrap count 10, page horizontal scroll candidate
+- naive-bayes (1): white-space nowrap count 12, page horizontal scroll candidate
+- nas (1): white-space nowrap count 10, page horizontal scroll candidate
+- nas-one-shot (1): white-space nowrap count 9, page horizontal scroll candidate
+- nmf (1): white-space nowrap count 15, page horizontal scroll candidate
+- non-contrastive-ssl (1): white-space nowrap count 13, page horizontal scroll candidate
+- normalization (1): white-space nowrap count 14, page horizontal scroll candidate
+- normalization-quantization (1): white-space nowrap count 14, page horizontal scroll candidate
+- optimizers (1): white-space nowrap count 9, page horizontal scroll candidate
+- optimizers-in-practice (1): white-space nowrap count 9, page horizontal scroll candidate
+- pca (1): white-space nowrap count 13, page horizontal scroll candidate
+- pcgrad (1): white-space nowrap count 11, page horizontal scroll candidate
+- ppo (1): white-space nowrap count 9, page horizontal scroll candidate
+- probability (1): white-space nowrap count 16, page horizontal scroll candidate
+- probes (1): white-space nowrap count 14, page horizontal scroll candidate
+- prune (1): white-space nowrap count 16, page horizontal scroll candidate
+- psd (1): white-space nowrap count 18, page horizontal scroll candidate
+- q-learning (1): white-space nowrap count 7, page horizontal scroll candidate
+- qat (2): fixed width 640px over phone width; white-space nowrap count 13, page horizontal scroll candidate
+- qformer (1): white-space nowrap count 14, page horizontal scroll candidate
+- quantization (2): fixed width 640px over phone width; white-space nowrap count 11, page horizontal scroll candidate
+- quantization-debugging (1): white-space nowrap count 11, page horizontal scroll candidate
+- quantization-ptq-qat (2): fixed width 640px over phone width; white-space nowrap count 12, page horizontal scroll candidate
+- random-forests (1): white-space nowrap count 12, page horizontal scroll candidate
+- react (1): white-space nowrap count 10, page horizontal scroll candidate
+- reasoning-models (1): white-space nowrap count 10, page horizontal scroll candidate
+- reco (1): white-space nowrap count 13, page horizontal scroll candidate
+- regression (1): white-space nowrap count 15, page horizontal scroll candidate
+- regularization (1): white-space nowrap count 10, page horizontal scroll candidate
+- reinforce (1): white-space nowrap count 7, page horizontal scroll candidate
+- resnet (1): white-space nowrap count 13, page horizontal scroll candidate
+- retool (1): white-space nowrap count 9, page horizontal scroll candidate
+- reverberation (1): white-space nowrap count 11, page horizontal scroll candidate
+- reward-models (1): white-space nowrap count 10, page horizontal scroll candidate
+- rl (1): white-space nowrap count 6, page horizontal scroll candidate
+- rl-alignment (1): white-space nowrap count 11, page horizontal scroll candidate
+- rl-continuous-actions (1): white-space nowrap count 12, page horizontal scroll candidate
+- rl-methods (1): white-space nowrap count 9, page horizontal scroll candidate
+- rl-model-based (1): white-space nowrap count 12, page horizontal scroll candidate
+- rl-policy-gradients (1): white-space nowrap count 15, page horizontal scroll candidate
+- rlaif (1): white-space nowrap count 11, page horizontal scroll candidate
+- rlhf (1): white-space nowrap count 8, page horizontal scroll candidate
+- rmsprop (1): white-space nowrap count 10, page horizontal scroll candidate
+- rnn (1): white-space nowrap count 10, page horizontal scroll candidate
+- rope (1): white-space nowrap count 16, page horizontal scroll candidate
+- sac (1): white-space nowrap count 11, page horizontal scroll candidate
+- sam (1): white-space nowrap count 10, page horizontal scroll candidate
+- sampling (1): white-space nowrap count 17, page horizontal scroll candidate
+- sarsa (1): white-space nowrap count 9, page horizontal scroll candidate
+- scaling-laws (1): white-space nowrap count 12, page horizontal scroll candidate
+- search-rl (1): white-space nowrap count 12, page horizontal scroll candidate
+- sentencepiece (1): white-space nowrap count 13, page horizontal scroll candidate
+- simclr (1): white-space nowrap count 12, page horizontal scroll candidate
+- simsiam (1): white-space nowrap count 11, page horizontal scroll candidate
+- sliding-window-attention (1): white-space nowrap count 14, page horizontal scroll candidate
+- spectral-subtraction (1): white-space nowrap count 16, page horizontal scroll candidate
+- squeeze-excitation (1): white-space nowrap count 9, page horizontal scroll candidate
+- ssl (1): white-space nowrap count 15, page horizontal scroll candidate
+- ssl-failure-modes (1): white-space nowrap count 11, page horizontal scroll candidate
+- stft (1): white-space nowrap count 11, page horizontal scroll candidate
+- subword-tokenization (1): white-space nowrap count 11, page horizontal scroll candidate
+- svd (1): white-space nowrap count 21, page horizontal scroll candidate
+- svm (1): white-space nowrap count 10, page horizontal scroll candidate
+- td3 (1): white-space nowrap count 9, page horizontal scroll candidate
+- tokenizers (1): white-space nowrap count 14, page horizontal scroll candidate
+- tool-r1 (1): white-space nowrap count 12, page horizontal scroll candidate
+- toolformer (1): white-space nowrap count 15, page horizontal scroll candidate
+- torl (1): white-space nowrap count 11, page horizontal scroll candidate
+- transformer-architectures (1): white-space nowrap count 16, page horizontal scroll candidate
+- transformer-block (1): white-space nowrap count 9, page horizontal scroll candidate
+- transformer-cost (1): white-space nowrap count 15, page horizontal scroll candidate
+- transformer-position-masking (1): white-space nowrap count 12, page horizontal scroll candidate
+- transformers (1): white-space nowrap count 13, page horizontal scroll candidate
+- trees (1): white-space nowrap count 11, page horizontal scroll candidate
+- tsne (1): white-space nowrap count 13, page horizontal scroll candidate
+- uncertainty-weighting (1): white-space nowrap count 12, page horizontal scroll candidate
+- unigram-tokenizer (1): white-space nowrap count 23, page horizontal scroll candidate
+- vgg (1): white-space nowrap count 13, page horizontal scroll candidate
+- wiener-filter (1): white-space nowrap count 16, page horizontal scroll candidate
+- wordpiece (1): white-space nowrap count 17, page horizontal scroll candidate
+- xgboost (1): white-space nowrap count 16, page horizontal scroll candidate
+
+### Pattern class 25. Figure off center or not full column width, candidates
+
+Count 5 on 1 pages. Worst: qformer 5.
+Rule: Figure fills the column centered at phone width. No small figure floating in empty space, no off center figure.
+Root mechanism to fix: the shared source, shared CSS, shared player, or shared gate that let this class ship, plus every page local defeat. Fix the mechanism once so it scales to every tutorial, page, figure, equation, code block, tool, and walkthrough, then fix every listed instance.
+Gate: error gate at zero confirmed instances across all 194 tutorials, census before and after with remaining named, rendered proof at 390px dark and light after reload, screenshots per class, marker and ear proof where narration is involved. No clearing before Ramin confirms on his phone.
+Granularity: every instance listed, compact per page. Instances:
+- qformer (5): figure style margin-left:0;margin-right:0; figure style margin-left:0;margin-right:0; figure style margin-left:0;margin-right:0; figure style margin-left:0;margin-right:0; figure style margin-left:0;margin-right:0
+
+### Pattern class 26. Step dots huge or bold
+
+Count 26 on 21 pages. Worst: hmm 3, diffusion 3, pca 2, uncertainty-weighting 1, tool-r1 1, squeeze-excitation 1, rnn 1, prune 1.
+Rule: Step dots small and delicate, 28px maximum rendered, numbers smaller and not bolded, caption says what happens and what changed.
+Root mechanism to fix: the shared source, shared CSS, shared player, or shared gate that let this class ship, plus every page local defeat. Fix the mechanism once so it scales to every tutorial, page, figure, equation, code block, tool, and walkthrough, then fix every listed instance.
+Gate: error gate at zero confirmed instances across all 194 tutorials, census before and after with remaining named, rendered proof at 390px dark and light after reload, screenshots per class, marker and ear proof where narration is involved. No clearing before Ramin confirms on his phone.
+Granularity: every instance listed, compact per page. Instances:
+- cagrad (1): page.css step text bold
+- cnn (1): page.css step text bold
+- cnn-receptive-fields (1): page.css step text bold
+- conformer-pytorch (1): page.css step text bold
+- diffusion (3): 02-fig-2.svg step dot radius 17 digit 1, diameter 34 units; 02-fig-2.svg step dot radius 17 digit 2, diameter 34 units; 02-fig-2.svg step dot radius 17 digit 3, diameter 34 units
+- efficient-cnns (1): page.css step text bold
+- efficientnet (1): page.css step text bold
+- gradnorm (1): page.css step text bold
+- gradvac (1): page.css step text bold
+- gru (1): page.css step text bold
+- gru-lstm (1): page.css step text bold
+- hmm (3): 11-fig-11.svg step dot radius 26 digit 1, diameter 52 units; 11-fig-11.svg step dot radius 26 digit 2, diameter 52 units; 11-fig-11.svg step dot radius 26 digit 3, diameter 52 units
+- loop-transformers (1): page.css step text bold
+- lstm (1): page.css step text bold
+- pca (2): 02-cloudsvg.svg step dot radius 15.4 digit 1, diameter 31 units; 02-cloudsvg.svg step dot radius 15.4 digit 2, diameter 31 units
+- pcgrad (1): page.css step text bold
+- prune (1): page.css step text bold
+- rnn (1): page.css step text bold
+- squeeze-excitation (1): page.css step text bold
+- tool-r1 (1): page.css step text bold
+- uncertainty-weighting (1): page.css step text bold
+
+### Pattern class 27. Tools with too many knobs and buttons, candidates
+
+Count 14 on 11 pages. Worst: reward-models 2, q-learning 2, ppo 2, rl-methods 1, rl-alignment 1, rl 1, reinforce 1, dueling-dqn 1.
+Rule: One tool one insight, fewer elements, every control visibly changes something the reader can name. Too many knobs and plots come out.
+Root mechanism to fix: the shared source, shared CSS, shared player, or shared gate that let this class ship, plus every page local defeat. Fix the mechanism once so it scales to every tutorial, page, figure, equation, code block, tool, and walkthrough, then fix every listed instance.
+Gate: error gate at zero confirmed instances across all 194 tutorials, census before and after with remaining named, rendered proof at 390px dark and light after reload, screenshots per class, marker and ear proof where narration is involved. No clearing before Ramin confirms on his phone.
+Granularity: every instance listed, compact per page. Instances:
+- audio-signals (1): tool t0 11 controls in figure source
+- building-agents (1): tool fig-8 8 controls in figure source
+- dqn (1): tool dqnToolFig 7 controls in figure source
+- dueling-dqn (1): tool duelToolFig 8 controls in figure source
+- ppo (2): tool fig-13 7 controls in figure source; tool fig-14 7 controls in figure source
+- q-learning (2): tool qWalkFig 7 controls in figure source; tool qToolFig 10 controls in figure source
+- reinforce (1): tool fig-8 7 controls in figure source
+- reward-models (2): tool rmFig6 14 controls in figure source; tool rmOverFig 7 controls in figure source
+- rl (1): tool fig-9 11 controls in figure source
+- rl-alignment (1): tool pipeline-fig 13 controls in figure source
+- rl-methods (1): tool fig-2 7 controls in figure source
+
+### Pattern class 28. Interactive step captions missing, candidates
+
+Count 31 on 20 pages. Worst: ppo 7, reward-models 2, reinforce 2, q-learning 2, dqn 2, actor-critic 2, tool-r1 1, sarsa 1.
+Rule: Every interactive step is captioned in plain words saying what happens and what changed, Step N title above the figure, no fragmented try instructions.
+Root mechanism to fix: the shared source, shared CSS, shared player, or shared gate that let this class ship, plus every page local defeat. Fix the mechanism once so it scales to every tutorial, page, figure, equation, code block, tool, and walkthrough, then fix every listed instance.
+Gate: error gate at zero confirmed instances across all 194 tutorials, census before and after with remaining named, rendered proof at 390px dark and light after reload, screenshots per class, marker and ear proof where narration is involved. No clearing before Ramin confirms on his phone.
+Granularity: every instance listed, compact per page. Instances:
+- actor-critic (2): tool fig-8 mentions step with no Step N caption in source; tool fig-gaetool mentions step with no Step N caption in source
+- adaptive-filters (1): tool afTool mentions step with no Step N caption in source
+- building-agents (1): tool fig-7 mentions step with no Step N caption in source
+- double-dqn (1): tool ddqnStepFig mentions step with no Step N caption in source
+- dqn (2): tool dqnStepFig mentions step with no Step N caption in source; tool dqnToolFig mentions step with no Step N caption in source
+- dyna (1): tool dyna-plot mentions step with no Step N caption in source
+- mcp (1): tool fig-3 mentions step with no Step N caption in source
+- moe-bias-balancing (1): tool moeBias mentions step with no Step N caption in source
+- moe-fine-tuning (1): tool ftTool mentions step with no Step N caption in source
+- ppo (7): tool fig-7 mentions step with no Step N caption in source; tool fig-8 mentions step with no Step N caption in source; tool fig-9 mentions step with no Step N caption in source; tool fig-10 mentions step with no Step N caption in source; tool fig-13 mentions step with no Step N caption in source; tool fig-14 mentions step with no Step N caption in source; tool fig-15 mentions step with no Step N caption in source
+- q-learning (2): tool qWalkFig mentions step with no Step N caption in source; tool qToolFig mentions step with no Step N caption in source
+- reinforce (2): tool fig-8 mentions step with no Step N caption in source; tool fig-11 mentions step with no Step N caption in source
+- reward-models (2): tool rmFig6 mentions step with no Step N caption in source; tool rmOverFig mentions step with no Step N caption in source
+- rl (1): tool fig-9 mentions step with no Step N caption in source
+- rl-alignment (1): tool pipeline-fig mentions step with no Step N caption in source
+- rl-methods (1): tool fig-2 mentions step with no Step N caption in source
+- rl-model-based (1): tool dyna-plot mentions step with no Step N caption in source
+- rl-policy-gradients (1): tool acNSetFig mentions step with no Step N caption in source
+- sarsa (1): tool sarsaWalkFig mentions step with no Step N caption in source
+- tool-r1 (1): tool fig-toggle mentions step with no Step N caption in source
+
+### Pattern class 29. Legend arrows giant, candidates
+
+Count 4 on 1 pages. Worst: kd 4.
+Rule: Legend arrows small and inline, capped at 52px rendered, never giant boxes. Candidate source lengths need rendered confirmation.
+Root mechanism to fix: the shared source, shared CSS, shared player, or shared gate that let this class ship, plus every page local defeat. Fix the mechanism once so it scales to every tutorial, page, figure, equation, code block, tool, and walkthrough, then fix every listed instance.
+Gate: error gate at zero confirmed instances across all 194 tutorials, census before and after with remaining named, rendered proof at 390px dark and light after reload, screenshots per class, marker and ear proof where narration is involved. No clearing before Ramin confirms on his phone.
+Granularity: every instance listed, compact per page. Instances:
+- kd (4): 04-fig-4.svg legend line length 154 over 52 cap; 04-fig-4.svg legend line length 488 over 52 cap; 04-fig-4.svg legend line length 488 over 52 cap; 04-fig-4.svg legend line length 488 over 52 cap
+
+### Pattern class 30. Arrows thick, heads not touching cleanly, candidates
+
+Count 8 on 4 pages. Worst: pca 3, gradvac 2, dpo 2, pcgrad 1.
+Rule: Arrows thinner with heads touching the target cleanly, straight or clean right angle, never thick, never floating short, never overshooting into text.
+Root mechanism to fix: the shared source, shared CSS, shared player, or shared gate that let this class ship, plus every page local defeat. Fix the mechanism once so it scales to every tutorial, page, figure, equation, code block, tool, and walkthrough, then fix every listed instance.
+Gate: error gate at zero confirmed instances across all 194 tutorials, census before and after with remaining named, rendered proof at 390px dark and light after reload, screenshots per class, marker and ear proof where narration is involved. No clearing before Ramin confirms on his phone.
+Granularity: every instance listed, compact per page. Instances:
+- dpo (2): 07-fig-7.svg arrow stroke-width 20 thick; 08-fig-8.svg arrow stroke-width 20 thick
+- gradvac (2): 03-wvsvg.svg arrow stroke-width 4.5 thick; 03-wvsvg.svg arrow stroke-width 4.5 thick
+- pca (3): 02-cloudsvg.svg arrow stroke-width 9 thick; 02-cloudsvg.svg arrow stroke-width 4 thick; 02-cloudsvg.svg arrow stroke-width 8 thick
+- pcgrad (1): 03-ah-p.svg arrow stroke-width 4 thick
+
+### Pattern class 31. Text run together, label and value crowding
+
+Count 507 on 131 pages. Worst: transformer-architectures 16, tokenizers 12, grpo 11, darts 11, ssl-failure-modes 10, ssl 10, nas-one-shot 10, lora 10.
+Rule: Label and value need clear space, no run together words, space after punctuation, code step numbers with a clear gap and boundary padding.
+Root mechanism to fix: the shared source, shared CSS, shared player, or shared gate that let this class ship, plus every page local defeat. Fix the mechanism once so it scales to every tutorial, page, figure, equation, code block, tool, and walkthrough, then fix every listed instance.
+Gate: error gate at zero confirmed instances across all 194 tutorials, census before and after with remaining named, rendered proof at 390px dark and light after reload, screenshots per class, marker and ear proof where narration is involved. No clearing before Ramin confirms on his phone.
+Granularity: every instance listed, compact per page. Instances:
+- adagrad (1): no space after period orch documentation, torch.optim.Adagrad (defaults and state).
+- adam (3): no space after period PyTorch ships it as torch.optim.NAdam , which also warms the momentum; no space after period orch documentation, torch.optim.Adam and torch.optim.NAdam (defaults a; no space after period orch.optim.Adam and torch.optim.NAdam (defaults and state).
+- adamw (2): no space after period orch documentation, torch.optim.AdamW and torch.optim.Adam (weight_dec; no space after period rch.optim.AdamW and torch.optim.Adam (weight_decay).
+- adapter (7): label value no space arXiv:1902; label value no space arXiv:2106; label value no space arXiv:2010; label value no space arXiv:2104; label value no space arXiv:2101; label value no space arXiv:2106; label value no space arXiv:2106
+- agents-intro (2): label value no space arXiv:2509; label value no space arXiv:2507
+- alexnet (5): no space after period then the classifier decides. Nn.Flatten() turns each image's 256 maps; no space after period image's 256 maps of 6 by 6 1 nn.Flatten() turns each image's 256 maps; label value no space arXiv:1311; label value no space arXiv:1409; label value no space arXiv:1404
+- aliasing (1): label value no space arXiv:2212
+- alphazero (4): label value no space arXiv:1712; label value no space 362:1140; label value no space 550:354; label value no space 529:484
+- attention-masks (2): label value no space arXiv:1706; label value no space arXiv:2108
+- attention-sinks (4): label value no space arXiv:2309; label value no space arXiv:2310; label value no space arXiv:2104; label value no space arXiv:1706
+- audio-features (1): label value no space arXiv:2005
+- batch-normalization (5): no space after period mean. Each dot is one batch. nn.SyncBatchNorm computes the statistics; no space after period replace BN with torchvision.ops.FrozenBatchNorm2d . a channel that is; label value no space arXiv:1502; label value no space arXiv:1805; label value no space arXiv:1803
+- beam-search (5): label value no space arXiv:1609; label value no space arXiv:1904; label value no space arXiv:1909; label value no space arXiv:1706; label value no space arXiv:1908
+- blip (3): label value no space arXiv:2201; label value no space arXiv:2103; label value no space arXiv:1810
+- building-agents (1): label value no space arXiv:2509
+- chain-of-thought (1): label value no space arXiv:2201
+- class-imbalance (2): no space after period PyTorch documentation, torch.nn.CrossEntropyLoss and torch.utils.data.; no space after period ntropyLoss and torch.utils.data.WeightedRandomSampler. torchvision doc
+- clip (2): label value no space arXiv:2103; label value no space arXiv:1807
+- cnn (3): no space after period Builds the layer In PyTorch, nn.Conv2d(in_channels, out_channels, kern; no space after period PyTorch the code net is one nn.Sequential ; each convolution uses sam; no space after period liased-cnns . PyTorch. torch.nn.Conv2d documentation. docs.pytorch.org
+- cnn-architectures (1): label value no space arXiv:1409
+- cnn-receptive-fields (3): no space after period lution in PyTorch is a plain nn.Conv1d that pads MATH zeros on the lef; label value no space arXiv:1701; label value no space arXiv:1803
+- conformer (4): label value no space arXiv:2005; label value no space arXiv:2207; label value no space arXiv:2206; label value no space arXiv:1901
+- conformer-pytorch (5): no space after period HSA wraps PyTorch's built-in nn.MultiheadAttention with a pre-norm and; no space after period ready-made as torchaudio.models.Conformer . It takes frames that are a; no space after period documented at torchaudio.models.Conformer . 3 Streaming waits for its; label value no space arXiv:2005; label value no space arXiv:2102
+- constitutional-ai (4): label value no space arXiv:2212; label value no space arXiv:2204; label value no space arXiv:2305; label value no space arXiv:2203
+- contrastive-learning (7): label value no space arXiv:2002; label value no space arXiv:1911; label value no space arXiv:1807; label value no space arXiv:2103; label value no space arXiv:2006; label value no space arXiv:2011; label value no space arXiv:2104
+- cross-attention (6): no space after period . Register queries inside an nn.Module , or pass it to the optimizer y; no space after period th. The fused fast path that nn.MultiheadAttention can use at inferenc; label value no space arXiv:1706; label value no space arXiv:1409; label value no space arXiv:2103; label value no space arXiv:2301
+- crossentropy-loss (1): no space after period e 1 imports torch. PyTorch's nn.BCEWithLogitsLoss computes the same fr
+- ctc-loss (1): no space after period TH and the loss is infinite; nn.CTCLoss has zero_infinity=True to zero
+- darts (11): no space after period dule, holding layers such as nn.Conv2d , a 2-D convolution, and nn.Ide; no space after period v2d , a 2-D convolution, and nn.Identity , which returns its input unc; no space after period erations such as F.softmax . nn.ModuleList registers a list of layers; no space after period eir weights are tracked, and nn.Parameter marks a tensor, a multi-dime; no space after period e candidate operations in an nn.ModuleList , so their weights are trac; no space after period at 0, marked learnable with nn.Parameter . Blending the operation out; no space after period convolutions and the skip op nn.Identity , which returns its input unc; label value no space arXiv:1904; label value no space arXiv:1911; label value no space arXiv:1909; label value no space arXiv:1806
+- ddpg (1): no space after period o -1 to 1, the torque range. nn.ReLU() and F.relu are the same functio
+- decoding (2): label value no space arXiv:1702; label value no space arXiv:1904
+- deepseek-r1 (4): no space after period h anything between them, the re.S flag letting the pattern match acros; label value no space arXiv:2501; label value no space arXiv:2402; label value no space arXiv:2503
+- dino (5): label value no space arXiv:2104; label value no space arXiv:1911; label value no space arXiv:2006; label value no space arXiv:1503; label value no space arXiv:2111
+- distributions (1): no space after period _p counts keeps, while torch.nn.Dropout(p) takes the drop chance, here
+- double-dqn (3): label value no space arXiv:1509; label value no space arXiv:1511; label value no space arXiv:1802
+- dpo (8): label value no space arXiv:2305; label value no space arXiv:2402; label value no space arXiv:2410; label value no space arXiv:2310; label value no space arXiv:2009; label value no space arXiv:2402; label value no space arXiv:2309; label value no space arXiv:2312
+- dqn (2): label value no space arXiv:1312; label value no space arXiv:1509
+- dreamer (6): label value no space arXiv:1804; label value no space arXiv:1803; label value no space arXiv:1912; label value no space arXiv:1811; label value no space arXiv:1911; label value no space arXiv:1801
+- dropout (6): no space after period ady matches its scale. torch.nn.Dropout masks only in training mode; m; no space after period TM tips ). Channel dropout , nn.Dropout1d , zeroes whole channels of a; no space after period t time. This happens because nn.Dropout on raw sensor input zeroes sca; no space after period dropout as an augmentation ( nn.Dropout1d , or the channel code on Dat; no space after period PyTorch documentation, torch.nn.Dropout and torch.nn.Dropout1d.; no space after period , torch.nn.Dropout and torch.nn.Dropout1d.
+- dueling-dqn (6): no space after period torch that builds networks. nn.Sequential runs its layers one after a; no space after period after another in order, and nn.Linear turns one list of numbers into; label value no space arXiv:1511; label value no space arXiv:1509; label value no space arXiv:1511; label value no space arXiv:1312
+- efficient-cnns (3): label value no space arXiv:1610; label value no space arXiv:1704; label value no space arXiv:1801
+- efficientnet (1): label value no space arXiv:1905
+- fewer-calls (3): label value no space arXiv:2504; label value no space arXiv:2509; label value no space arXiv:2507
+- flash-attention (4): label value no space arXiv:2205; label value no space arXiv:2307; label value no space arXiv:1706; label value no space arXiv:2310
+- gaussian (1): no space after period rows as variables, hence pixels.T , and the fitted cloud is the tilted
+- gmm (1): no space after period . scikit-learn, sklearn.mixture.GaussianMixture documentation.
+- gradient-clipping (1): no space after period clip_grad_value_ and torch.amp.GradScaler.
+- gradient-descent (1): no space after period ent step in PyTorch torch.optim.SGD without momentum is exactly the up
+- gradvac (3): label value no space arXiv:2110; label value no space arXiv:2010; label value no space arXiv:2001
+- group-normalization (5): no space after period d textures of a style image. nn.InstanceNorm2d defaults to affine=Fals; no space after period nnel. 9 GroupNorm in PyTorch nn.GroupNorm(num_groups, num_channels, ep; no space after period .fcos , norm_layer = partial(nn.GroupNorm, 32) .; label value no space arXiv:1803; label value no space arXiv:1607
+- grouped-query-attention (3): label value no space arXiv:1911; label value no space arXiv:2305; label value no space arXiv:2310
+- grpo (11): label value no space arXiv:2402; label value no space arXiv:2312; label value no space arXiv:1707; label value no space arXiv:2501; label value no space arXiv:2503; label value no space arXiv:2503; label value no space arXiv:2305; label value no space arXiv:2308; label value no space arXiv:2110; label value no space arXiv:2203; label value no space arXiv:2103
+- gru (3): no space after period on the candidate. PyTorch's nn.GRU also applies the reset after the m; no space after period blend, as one function: each nn.Linear holds one MATH and its bias, to; no space after period mentation (docs.pytorch.org, nn.GRU), the source for the reset placeme
+- gru-lstm (2): no space after period ropout argument of PyTorch's nn.LSTM and nn.GRU does, or share one mas; no space after period ent of PyTorch's nn.LSTM and nn.GRU does, or share one mask across all
+- hmm (1): run together casinoDemo
+- ica (2): label value no space doi:10; label value no space 2015:35
+- inception (3): label value no space arXiv:1409; label value no space arXiv:1312; label value no space arXiv:1502
+- judging-tools (3): label value no space arXiv:2509; label value no space arXiv:2509; label value no space arXiv:2507
+- kd (6): label value no space arXiv:1805; label value no space arXiv:1503; label value no space arXiv:1902; label value no space arXiv:1904; label value no space arXiv:1412; label value no space arXiv:1910
+- kl-divergence (3): no space after period ed arguments raise no error. nn.KLDivLoss is the same function as a mo; no space after period .nn.functional.kl_div, torch.nn.KLDivLoss and torch.nn.CrossEntropyLos; no space after period torch.nn.KLDivLoss and torch.nn.CrossEntropyLoss. van der Maaten, L.,
+- kv-cache (5): label value no space arXiv:1911; label value no space arXiv:1706; label value no space arXiv:2305; label value no space arXiv:2310; label value no space arXiv:2309
+- layer-normalization (9): no space after period rNorm and RMSNorm in PyTorch nn.LayerNorm(d, eps=1e-5) : the default e; no space after period r) keeps MATH without MATH . nn.RMSNorm(d) needs PyTorch MATH or later; no space after period eature across every token. 2 nn.LayerNorm matches the LayerNorm formul; no space after period style RMSNorm module matches nn.RMSNorm . LayerNorm puts all channels; label value no space arXiv:1607; label value no space arXiv:1910; label value no space arXiv:2302; label value no space arXiv:2002; label value no space arXiv:1706
+- linear-algebra (3): no space after period orch builds that weight with nn.Linear , given the number of inputs an; no space after period grows. Reshape it to MATH . nn.Linear stores (out, in) , so a product; no space after period PyTorch documentation: torch.nn.Linear , broadcasting semantics , clip
+- lora (10): no space after period teps: build the layer with lora.Linear (shown for one projection), fre; no space after period one query projection for a lora.Linear layer, and the snippet assumes; no space after period the model already carries lora.Linear layers. It keeps all 23 lines b; no space after period and value together, needs lora.MergedLinear with enable_lora , or eac; label value no space arXiv:2106; label value no space arXiv:2305; label value no space arXiv:2010; label value no space arXiv:2106; label value no space arXiv:2104; label value no space arXiv:2101
+- masked-image-modeling (3): label value no space arXiv:2111; label value no space arXiv:2106; label value no space arXiv:1810
+- mcp (3): run together structuredContent; run together outputSchema; run together listChanged
+- mixture-of-experts (6): label value no space arXiv:1701; label value no space arXiv:2006; label value no space arXiv:2101; label value no space arXiv:2202; label value no space arXiv:2401; label value no space arXiv:2412
+- mixture-of-experts-designs (8): label value no space arXiv:2101; label value no space arXiv:2006; label value no space arXiv:2401; label value no space arXiv:2401; label value no space arXiv:2412; label value no space arXiv:2202; label value no space arXiv:1701; label value no space doi:10
+- mixup (1): no space after period PyTorch documentation, torch.nn.CrossEntropyLoss; NumPy documentation,
+- moco (3): label value no space arXiv:2002; label value no space arXiv:1911; label value no space arXiv:1807
+- moe-bias-balancing (5): label value no space arXiv:2408; label value no space arXiv:2412; label value no space arXiv:2202; label value no space arXiv:1701; label value no space arXiv:2101
+- moe-expert-parallelism (4): label value no space arXiv:2101; label value no space arXiv:2006; label value no space arXiv:1701; label value no space arXiv:2412
+- moe-fine-tuning (3): label value no space arXiv:2202; label value no space arXiv:2101; label value no space arXiv:2112
+- mrkl (1): label value no space arXiv:2205
+- muzero (7): label value no space 588:604; label value no space arXiv:1911; label value no space arXiv:1712; label value no space 362:1140; label value no space arXiv:1803; label value no space arXiv:1912; label value no space 8:293
+- naive-bayes (2): no space after period s and adds the products, and lw.T transposes that table, turning its r; no space after period plies the document counts by lw.T, the transpose that turns classes in
+- nas (8): label value no space arXiv:1611; label value no space arXiv:1707; label value no space arXiv:1802; label value no space arXiv:1807; label value no space arXiv:1905; label value no space arXiv:1902; label value no space arXiv:1802; label value no space arXiv:1806
+- nas-one-shot (10): no space after period s 2 toy images and prints torch.Size([2, 10]) for 2 images by 10 score; no space after period rm it, on three lines: k5 torch.Size([2, 10]) , then True because the; label value no space arXiv:1812; label value no space arXiv:1904; label value no space arXiv:1902; label value no space arXiv:1806; label value no space arXiv:1802; label value no space arXiv:1802; label value no space arXiv:1905; label value no space arXiv:1707
+- nmf (1): label value no space doi:10
+- non-contrastive-ssl (5): label value no space arXiv:2104; label value no space arXiv:2002; label value no space arXiv:2011; label value no space arXiv:2006; label value no space arXiv:1911
+- normalization (8): no space after period divide the channel count. 5 nn.RMSNorm needs PyTorch 2.4 or later. 6; label value no space arXiv:1502; label value no space arXiv:1805; label value no space arXiv:1602; label value no space arXiv:2010; label value no space arXiv:1802; label value no space arXiv:1809; label value no space arXiv:1803
+- normalization-quantization (7): no space after period calibration tokens. The name nn.Linear is the PyTorch linear layer, an; label value no space arXiv:1502; label value no space arXiv:2106; label value no space arXiv:1806; label value no space arXiv:2208; label value no space arXiv:2211; label value no space arXiv:2401
+- pca (1): label value no space doi:10
+- pcgrad (2): no space after period wrapper used as PCGrad(tf.train.AdamOptimizer()) followed by optimizer; label value no space arXiv:2001
+- probes (3): label value no space arXiv:2601; label value no space arXiv:1610; label value no space arXiv:2510
+- prune (6): no space after period rch's neural-network module, nn.Conv2d is a convolution layer over ima; no space after period ution layer over images, and nn.Linear is a linear layer. KINDS names; no space after period ir true labels. criterion is nn.CrossEntropyLoss() , a loss that penal; label value no space arXiv:1506; label value no space arXiv:1510; label value no space arXiv:1710
+- qat (1): label value no space arXiv:1712
+- qformer (4): label value no space arXiv:2301; label value no space arXiv:2211; label value no space arXiv:2103; label value no space arXiv:2201
+- quantization (2): label value no space arXiv:2106; label value no space arXiv:1712
+- quantization-debugging (4): no space after period m conv1.weight_fake_quant torch.Size([8]) tensor([...]) , one scale fo; label value no space arXiv:2106; label value no space arXiv:1712; label value no space arXiv:2208
+- quantization-ptq-qat (3): no space after period rns qmodel , and swaps every nn.Linear for an int8 version (PyTorch's; label value no space arXiv:2106; label value no space arXiv:2303
+- react (1): label value no space arXiv:2210
+- reasoning-models (3): label value no space arXiv:2501; label value no space arXiv:2402; label value no space arXiv:2507
+- regularization (3): no space after period PyTorch documentation: torch.nn.Dropout, torch.optim.AdamW, torch.nn.C; no space after period : torch.nn.Dropout, torch.optim.AdamW, torch.nn.CrossEntropyLoss, savi; no space after period ut, torch.optim.AdamW, torch.nn.CrossEntropyLoss, saving and loading a
+- reinforce (1): no space after period ist into the hidden numbers. nn.ReLU() keeps only the positive part of
+- resnet (5): label value no space arXiv:1512; label value no space arXiv:1502; label value no space arXiv:1706; label value no space arXiv:1603; label value no space arXiv:1803
+- retool (2): label value no space arXiv:2504; label value no space arXiv:1707
+- reward-models (8): no space after period s (torch is its Python name; nn.Module is the base every model piece b; label value no space arXiv:2203; label value no space arXiv:2210; label value no space arXiv:2310; label value no space arXiv:2305; label value no space arXiv:2501; label value no space arXiv:2212; label value no space arXiv:2309
+- rl-alignment (7): label value no space arXiv:2203; label value no space arXiv:1706; label value no space arXiv:2501; label value no space arXiv:2305; label value no space arXiv:2212; label value no space arXiv:2309; label value no space arXiv:2402
+- rlaif (5): label value no space arXiv:2309; label value no space arXiv:2212; label value no space arXiv:2305; label value no space arXiv:2402; label value no space arXiv:2501
+- rlhf (2): label value no space arXiv:2203; label value no space arXiv:1707
+- rmsprop (1): no space after period orch documentation, torch.optim.RMSprop (defaults and state).
+- rnn (3): no space after period s the same loop in one call. nn.RNN returns the hidden state at every; no space after period chunking works unchanged for nn.GRU ; for nn.LSTM , detach both parts; no space after period s unchanged for nn.GRU ; for nn.LSTM , detach both parts of its ( MATH
+- rope (1): label value no space arXiv:2104
+- sac (8): no space after period so the width stays positive. nn.Module means this class is a network,; no space after period ans this class is a network, nn.Sequential stacks layers in a row, nn.; no space after period tial stacks layers in a row, nn.Linear is one layer of weights, and Re; label value no space arXiv:1801; label value no space arXiv:1812; label value no space arXiv:1802; label value no space arXiv:1509; label value no space arXiv:2010
+- sampling (4): label value no space arXiv:1904; label value no space arXiv:1805; label value no space arXiv:2407; label value no space arXiv:2506
+- search-rl (2): label value no space arXiv:2503; label value no space arXiv:2509
+- sentencepiece (3): label value no space arXiv:1808; label value no space arXiv:2307; label value no space arXiv:2403
+- simclr (6): label value no space arXiv:2002; label value no space arXiv:1911; label value no space arXiv:1512; label value no space arXiv:1409; label value no space arXiv:1708; label value no space arXiv:1502
+- simsiam (7): no space after period loss. The printout reads torch.Size([4, 16]) torch.Size([4, 16]) and; no space after period reads torch.Size([4, 16]) torch.Size([4, 16]) and then 0 , because the; label value no space arXiv:2011; label value no space arXiv:2006; label value no space arXiv:1405; label value no space arXiv:1703; label value no space arXiv:1708
+- sliding-window-attention (3): label value no space arXiv:2004; label value no space arXiv:2310; label value no space arXiv:1706
+- squeeze-excitation (1): label value no space arXiv:1709
+- ssl (10): label value no space arXiv:1505; label value no space arXiv:1512; label value no space arXiv:1807; label value no space arXiv:2002; label value no space arXiv:2003; label value no space arXiv:2006; label value no space arXiv:2011; label value no space arXiv:2104; label value no space arXiv:2103; label value no space arXiv:2111
+- ssl-failure-modes (10): label value no space arXiv:1505; label value no space arXiv:1807; label value no space arXiv:2002; label value no space arXiv:1911; label value no space arXiv:2003; label value no space arXiv:2006; label value no space arXiv:2011; label value no space arXiv:2111; label value no space arXiv:2110; label value no space arXiv:2005
+- subword-tokenization (2): label value no space arXiv:1508; label value no space arXiv:1910
+- td3 (6): label value no space arXiv:1802; label value no space arXiv:1509; label value no space arXiv:1509; label value no space arXiv:2010; label value no space arXiv:1707; label value no space arXiv:1801
+- tokenizers (12): label value no space arXiv:1508; label value no space arXiv:1810; label value no space arXiv:1910; label value no space arXiv:2307; label value no space arXiv:2407; label value no space arXiv:2403; label value no space arXiv:2402; label value no space arXiv:2305; label value no space arXiv:2505; label value no space arXiv:2503; label value no space arXiv:1808; label value no space arXiv:1804
+- tool-r1 (3): label value no space arXiv:2509; label value no space arXiv:2509; label value no space arXiv:2507
+- toolformer (1): label value no space arXiv:2302
+- torl (3): label value no space arXiv:2503; label value no space arXiv:2402; label value no space arXiv:2509
+- transformer-architectures (16): no space after period sor. PyTorch calls one block nn.TransformerEncoderLayer because the sa; no space after period The class MiniGPT builds on nn.Module , the PyTorch base class for mo; no space after period which rescales each vector. nn.Embedding builds a table that turns an; label value no space arXiv:1706; label value no space arXiv:1810; label value no space arXiv:2202; label value no space arXiv:1907; label value no space arXiv:2002; label value no space arXiv:1608; label value no space arXiv:1711; label value no space arXiv:1805; label value no space arXiv:1904; label value no space arXiv:2407; label value no space arXiv:1911; label value no space arXiv:2305; label value no space arXiv:2211
+- transformer-block (9): no space after period merEncoderLayer , stacked by nn.TransformerEncoder . 5 Five settings t; label value no space arXiv:1706; label value no space arXiv:1603; label value no space arXiv:1607; label value no space arXiv:1502; label value no space arXiv:1810; label value no space arXiv:2002; label value no space arXiv:1910; label value no space arXiv:1606
+- transformer-cost (2): label value no space arXiv:1706; label value no space arXiv:2005
+- transformer-position-masking (4): label value no space arXiv:1706; label value no space arXiv:2108; label value no space arXiv:1910; label value no space arXiv:2104
+- transformers (4): no space after period ing them, creates the heads. nn.Linear stores its weight transposed ag; no space after period le layer in one module call, nn.MultiheadAttention , while F. scaled_d; no space after period PyTorch documentation, torch.nn.MultiheadAttention .; label value no space arXiv:1706
+- tsne (1): label value no space 9:2579
+- unigram-tokenizer (3): label value no space arXiv:1808; label value no space arXiv:1804; label value no space arXiv:1910
+- vgg (2): label value no space arXiv:1409; label value no space arXiv:1603
+- wiener-filter (1): label value no space 2019:7
+- wordpiece (2): label value no space arXiv:1609; label value no space arXiv:1810
+- xgboost (1): label value no space arXiv:1603
+
+### Pattern class 32. Highlight boxes crowding into text, candidates
+
+Count 1 on 1 pages. Worst: rl 1.
+Rule: Highlight boxes need padding and never run into text or cover the highlighted content.
+Root mechanism to fix: the shared source, shared CSS, shared player, or shared gate that let this class ship, plus every page local defeat. Fix the mechanism once so it scales to every tutorial, page, figure, equation, code block, tool, and walkthrough, then fix every listed instance.
+Gate: error gate at zero confirmed instances across all 194 tutorials, census before and after with remaining named, rendered proof at 390px dark and light after reload, screenshots per class, marker and ear proof where narration is involved. No clearing before Ramin confirms on his phone.
+Granularity: every instance listed, compact per page. Instances:
+- rl (1): /* Rule 7 (PLAN.md 5.1): visible 1-based line-number mark at the start of every  padding 0
+
+### Pattern class 33. Previous next, All tutorials, and References placement
+
+Count 1 on 1 pages. Worst: prune 1.
+Rule: All tutorials at the top only, previous and next at the bottom only in catalog order with named titles after References, References is the last content section. Tail section after References on 19 pages must contain only previous and next, verify rendered.
+Root mechanism to fix: the shared source, shared CSS, shared player, or shared gate that let this class ship, plus every page local defeat. Fix the mechanism once so it scales to every tutorial, page, figure, equation, code block, tool, and walkthrough, then fix every listed instance.
+Gate: error gate at zero confirmed instances across all 194 tutorials, census before and after with remaining named, rendered proof at 390px dark and light after reload, screenshots per class, marker and ear proof where narration is involved. No clearing before Ramin confirms on his phone.
+Granularity: every instance listed, compact per page. Instances:
+- prune (1): no References section, last section is Papers behind pruning; rename References, previous and next after it
+
+### Pattern class 34. Page chrome covering content, fixed and sticky elements, candidates
+
+Count 29 on 29 pages. Worst: xgboost 1, tsne 1, trees 1, transformers 1, transformer-position-masking 1, transformer-block 1, transformer-architectures 1, svm 1.
+Rule: No fixed or sticky element covers content, marker, dropdowns, or play bar at phone width. Top bar minimizes while reading, play bar minimizing closes the music picker.
+Root mechanism to fix: the shared source, shared CSS, shared player, or shared gate that let this class ship, plus every page local defeat. Fix the mechanism once so it scales to every tutorial, page, figure, equation, code block, tool, and walkthrough, then fix every listed instance.
+Gate: error gate at zero confirmed instances across all 194 tutorials, census before and after with remaining named, rendered proof at 390px dark and light after reload, screenshots per class, marker and ear proof where narration is involved. No clearing before Ramin confirms on his phone.
+Granularity: every instance listed, compact per page. Instances:
+- adagrad (1): page.css fixed or sticky :where(table:has(td code)) :where(tr>:first-child)
+- adam (1): page.css fixed or sticky :where(table:has(td code)) :where(tr>:first-child)
+- adamw (1): page.css fixed or sticky :where(table:has(td code)) :where(tr>:first-child)
+- adaptive-optimizers (1): page.css fixed or sticky :where(table:has(td code)) :where(tr>:first-child)
+- attention-masks (1): page.css fixed or sticky :where(table:has(td code)) :where(tr>:first-child)
+- gradient-boosting (1): page.css fixed or sticky :where(table:has(td code)) :where(tr>:first-child)
+- gradient-clipping (1): page.css fixed or sticky :where(table:has(td code)) :where(tr>:first-child)
+- linear-algebra (1): page.css fixed or sticky :where(table:has(td code)) :where(tr>:first-child)
+- logistic (1): page.css fixed or sticky :where(table:has(td code)) :where(tr>:first-child)
+- lr-schedules (1): page.css fixed or sticky :where(table:has(td code)) :where(tr>:first-child)
+- mlp (1): page.css fixed or sticky :where(table:has(td code)) :where(tr>:first-child)
+- optimizers (1): page.css fixed or sticky :where(table:has(td code)) :where(tr>:first-child)
+- optimizers-in-practice (1): page.css fixed or sticky :where(table:has(td code)) :where(tr>:first-child)
+- pca (1): page.css fixed or sticky :where(table:has(td code)) :where(tr>:first-child)
+- random-forests (1): page.css fixed or sticky :where(table:has(td code)) :where(tr>:first-child)
+- reco (1): page.css fixed or sticky :where(table:has(td code)) :where(tr>:first-child)
+- regression (1): page.css fixed or sticky :where(table:has(td code)) :where(tr>:first-child)
+- rl-model-based (1): page.css fixed or sticky :where(table:has(td code)) :where(tr>:first-child)
+- rmsprop (1): page.css fixed or sticky :where(table:has(td code)) :where(tr>:first-child)
+- rope (1): page.css fixed or sticky :where(table:has(td code)) :where(tr>:first-child)
+- sam (1): page.css fixed or sticky :where(table:has(td code)) :where(tr>:first-child)
+- svm (1): page.css fixed or sticky :where(table:has(td code)) :where(tr>:first-child)
+- transformer-architectures (1): page.css fixed or sticky :where(table:has(td code)) :where(tr>:first-child)
+- transformer-block (1): page.css fixed or sticky :where(table:has(td code)) :where(tr>:first-child)
+- transformer-position-masking (1): page.css fixed or sticky :where(table:has(td code)) :where(tr>:first-child)
+- transformers (1): page.css fixed or sticky :where(table:has(td code)) :where(tr>:first-child)
+- trees (1): page.css fixed or sticky :where(table:has(td code)) :where(tr>:first-child)
+- tsne (1): page.css fixed or sticky :where(table:has(td code)) :where(tr>:first-child)
+- xgboost (1): page.css fixed or sticky :where(table:has(td code)) :where(tr>:first-child)
+

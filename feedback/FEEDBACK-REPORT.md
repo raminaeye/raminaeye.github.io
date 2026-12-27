@@ -7351,3 +7351,107 @@ YouTube Premium subscribe reminder Monday 2026-12-28 late morning ET. Descale co
 Sessions never edit skill files. Skill changes collect only for Gemini. Local skills sync to GitHub skills folder after updates, secret scanned, from a separate temp worktree, never two pushes at once. Repo skills census at 4a1fa0a: 68 markdown files under skills, feedback dir has FEEDBACK-REPORT.md, FIX-BACKLOG.md, FOR-MUSE.md, and SPLICE-QUEUE.json. FIX-BACKLOG.md still says cleared 2026-12-18 with no fresh items, while held items above exist, candidate stale backlog. Tutorial-studio skill refactor deferred to a quiet window, stale items recorded in the requirements inventory. Gate: skills byte identical local and repo after every sync with secret scan clean, backlog either lists the held items or is named stale, zero skill edits by sessions.
 
 Proof bar for all chunks: census before, every instance fixed or remaining named, error gate at Ramin rule, all 194 pages exit zero where pages apply, count after zero, site screenshots dark and light after reload where rendered proof applies, ear phone and marker UNTESTED until proven, feedback never cleared until Ramin confirms on his phone.
+
+## Examples for Gemini, concrete examples every problem today, chunk 1 of 7, 2026-12-27
+
+Ramin correction 2026-12-27 00:14 EST: I meant look for examples to give to Gemini. These are concrete examples, not an abstract list. Mandatory Ramin screenshot examples come first in their class, then worst exact examples spread across categories. Each example names slug, figure, tool, equation, segment, file, commit, screenshot path, or date, and says what is wrong in one plain sentence. Fix the whole class everywhere with one generic mechanism plus page local defeats removed, error gate at zero, census before and after, remaining named, rendered proof at 390px dark and light after reload where pages apply. Candidate classes mean adjudicate every instance and gate zero confirmed, never delete legitimate content to hit a number. Do not clear any feedback section until Ramin confirms on his phone. Ear, phone, and marker stay UNTESTED until proven.
+
+### A. Problems Ramin raised class 1. Top bar minimize while reading
+
+- MANDATORY screenshot workspace/user/files/15845_0_04we.png sarsa Figure 4, the sticky top bar stays full height over the reading area while Ramin reads.
+- sarsa (rl) top bar with name, Tutorials, Resume, Publications, About, Light toggle covers reading space with no minimize rule.
+- ppo (rl) same sticky top bar stays full height while reading and during walkthrough playback.
+- transformers (transformers) same sticky top bar has no scroll down minimize state.
+- tokenizers (llms) same sticky top bar covers content instead of hiding while reading.
+- gans (generative) same sticky top bar must return on scroll up or tap without covering marker or play bar.
+- building-agents (agents) same sticky top bar, All tutorials must stay reachable when it returns.
+
+### A. Problems Ramin raised class 2. Second narrator spinning circle and big topic highlight
+
+- MANDATORY screenshot workspace/user/files/15845_0_04we.png sarsa Figure 4 at about 384 seconds, the second narrator talks with no spinning circle and no big topic highlight.
+- dqn student segments are among 115 segments without topicAnchor on 22 slugs, so the exchange highlight cannot anchor.
+- double-dqn student segments lack topicAnchor, so the second narrator circle and topic box cannot show together.
+- dueling-dqn student segments lack topicAnchor through the back and forth exchange.
+- reinforce student segments lack topicAnchor, so the topic highlight cannot stay through the exchange.
+- td3 student segments lack topicAnchor, so the player cannot know what topic is being discussed.
+- gaussian and svd have no sidecar at all, so no student segment there can show the second narrator state.
+
+### A. Problems Ramin raised class 3. Red box then blinking blue box to steady light transparent purple plus loading circle
+
+- MANDATORY screenshot workspace/user/files/15845_0_04we.png sarsa Figure 4, the marker shows a red box then a fast blinking blue box instead of one steady light transparent purple box with a loading circle.
+- dqn walkthrough in the shared player shows the red topic box switching to the fast blinking blue exchange box.
+- double-dqn walkthrough shows the same red then blinking blue switch instead of steady purple.
+- reinforce walkthrough shows the same fast color switch during student turns.
+- actor-critic walkthrough shows the same red and blue marker styles that must become one purple box.
+- ppo walkthrough shows the same blinking exchange box with no calm loading circle.
+- grpo walkthrough shows the same shared player blink, proving this is one shared mechanism not a page fix.
+
+### A. Problems Ramin raised class 4. Marker replay, back second time buggy
+
+- MANDATORY Ramin words 2026-12-26 22:55 EST, pressing back to replay the sarsa Figure 4 exchange a second time makes the marker fail, so replay state is stale.
+- dqn student turn replay by back button, chapter tap, and scrub back must show marker and purple box identically on passes one, two, and three.
+- double-dqn student turn replay must reset dropdown open and focus instead of leaving stale anchor state.
+- reinforce student turn replay must not lose the loading circle on the second pass.
+- td3 student turn replay must not show a double marker after scrubbing back.
+- actor-critic student turn replay must restore scroll position to the same topic every pass.
+- ppo student turn replay must clear stale conversation state before the segment starts again.
+
+### A. Problems Ramin raised class 5. Raw LaTeX inline and display
+
+- MANDATORY screenshots workspace/user/files/15846_1_los7.png and 15847_2_ngug.png sarsa, inline delta, eta, and sim plus Equation 1 show raw LaTeX delimiters instead of rendered symbols.
+- multi-agent-rl has 347 exposed math instances, worst page, raw delimiters show if site-math.js KaTeX CDN fails.
+- reinforce has 299 exposed math instances across display, inline, dropdown, and legend math.
+- linear-algebra has 289 exposed math instances, so one renderer failure breaks the whole page.
+- agents-intro (agents) 02-2-one-step-or-many.html display-eq-line is an exact display equation example.
+- adaptive-filters (audio) 01-1-the-echo-problem.html inline-prose is an exact inline symbol example.
+- beam-search (llms) 03-3-beam-search.html inline-prose must render symbols like display equations with same colors.
+
+### A. Problems Ramin raised class 6. Code not colored
+
+- MANDATORY screenshots workspace/user/files/15869_3_ag5l.png ppo ppo_update and 15868_4_hq07.png actor-critic actor_critic_update, most variables, calls, attributes, operators, and punctuation are plain grey instead of Python colored.
+- conformer-pytorch is a worst code coloring page, plain identifiers stay grey because enrichment never runs.
+- ddpg code blocks show keywords and numbers colored while variables, calls, and attributes stay plain.
+- nas code blocks are among 677 blocks on 189 pages with 25,341 plain identifiers total.
+- multitask-training-loop code has module, class, and keyword argument tokens largely uncolored.
+- rl-alignment code operators and punctuation stay plain, part of 7,020 operators and 25,827 punctuation marks largely uncolored.
+- masked-image-modeling code must get full Python token colors in dark and light with readable contrast.
+
+### A. Problems Ramin raised class 7. Bad diagrams, text too small, boring, chaotic
+
+- MANDATORY screenshots workspace/user/files/15872_6_pjhv.png sac Figure 5, 15871_7_drqw.png sac chain, and 15870_8_jsxo.png td3 step tool, diagrams are tiny text boxes, boring, or chaotic with huge orange step circles.
+- q-learning (rl) 03-fig-3.svg has 68 tiny labels at median 8.3px rendered.
+- em-algorithm (classical) 01-fig-1.svg has 56 tiny labels and is text heavy.
+- diffusion-guidance (generative) 09-fig-9.svg has 283 line crossings, chaotic.
+- cross-attention (transformers) 04-fig-4.svg has 280 line crossings, chaotic.
+- beam-search (llms) 04-fig-4.svg has 17 texts and 0 visual shapes, a text only figure.
+- gmm (classical) 06-fig-6.svg has 8 texts and 0 visual shapes, boring text boxes.
+
+### A. Problems Ramin raised class 8. Split equations
+
+- MANDATORY screenshots workspace/user/files/15873_9_9b11.png and 15875_11_l6fm.png dyna equations 1 to 4, single equations are split across rows with dropdowns between fragments and duplicate numbers.
+- dyna is worst with 10 split equation groups, each equation must become one line.
+- fewer-calls (agents) 03-3-paying-for-efficiency.html splits one equation across 5 rows.
+- diffusion-training (generative) 04-4-the-likelihood-bound-behind-the-loss.html splits across 5 rows.
+- regression (classical) 02-2-the-mean-squared-error-cost.html splits across 4 rows.
+- td3 (rl) 05-td3-equations.html splits across 4 rows with dropdowns between fragments.
+- blip (llms) 02-2-one-text-model-three-objectives-almost.html splits across 3 rows.
+
+### A. Problems Ramin raised class 9. Diagram text too small
+
+- MANDATORY screenshot workspace/user/files/15874_10_lbvk.png dyna tool 04-fig-4, the model table and grid text are too small to read on the phone.
+- q-learning (rl) 03-fig-3.svg median rendered font 8.3px is under the readable floor.
+- tokenizers (llms) 12-fig-12.svg median 7.8px and min 7.2px is unreadable on phone.
+- diffusion (generative) 05-fig-5.svg median 7.3px labels are tiny.
+- audio-signals (audio) 03-fig-3.svg has 39 tiny labels at median 8.3px.
+- nas-one-shot (efficiency) 06-fig-6.svg has 30 tiny labels at median 8.3px.
+- linear-algebra (foundations) 04-fig-4.svg has 27 tiny labels at median 8.3px.
+
+### A. Problems Ramin raised class 10. Arrows over letters
+
+- MANDATORY screenshots workspace/user/files/15876_12_gew5.png alphazero chess boards and 15877_13_np0d.png alphazero tool, arrows end over the R, K, and k letters.
+- muzero is worst with 11 arrow over text instances on one page.
+- ddpg has 9 arrow over text instances, heads and shafts over labels.
+- constitutional-ai has 8 arrow over text instances.
+- adc (audio) 01-fig-1.svg arrow head sits over the word microvolts.
+- alphazero (rl) 06-fig-6.svg arrow sits over the R letter, same class as the screenshot boards.
+- decoding (llms) 03-fig-3.svg arrow head sits over text so far.

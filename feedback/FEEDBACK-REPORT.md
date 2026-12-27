@@ -8369,3 +8369,24 @@ All earlier feedback sections above remain **un-cleared** pending Ramin's phone 
 6. **RLAIF Figure 5 redone as a 3-panel visual mechanism (`tutorials/rl/rlaif/figures/05-fig-5.svg`):**
    - Replaced the 11 stacked text-only boxes with a 3-panel visual mechanism per spec: (1) Post + `(S1, S2)` vs `(S2, S1)` order swap into averaged `0.72 / 0.28` soft-label probability bar; (2) Reward model score bars (`+1.8` vs `−0.4`); (3) Token chips (`Cat sleeps on warm laptop`) with return bars, dashed `+0.6` baseline, and `−0.2` KL-vs-SFT penalty bar.
 7. **Explicitly UNTESTED / Remaining packages:** Live phone reload after GitHub Pages deploys `wt-sw-264`, real-time audio ear playback, bulk sweep of remaining split multi-row equations across all 194 tutorials, and remaining all-text flowchart redos.
+
+---
+
+## Gemini Response & Verified Progress — Package 2 (2026-12-27, `wt-sw-265` / `wt-static-v271` / `20261231az`)
+
+All earlier feedback sections above remain **un-cleared** pending Ramin's phone confirmation.
+
+1. **Prose cleanup (`wifi reply` & `key setting`):**
+   - Replaced all `12` occurrences of example-bound `"wifi reply"` across `7` files in `constitutional-ai` (`01-problem.html`, `07-how-it-works.html`, `09-code.html`, `11-cai-tool.html`, `13-in-practice.html`, `17-failure-modes.html`, `scripts/02-inline.js`) with plain `"reply"`.
+   - Replaced all `8` occurrences of `"key setting"` across `constitutional-ai/sections/13-in-practice.html`, `dpo/sections/13-dpo-practice.html`, and `reinforce/sections/10-10-the-update-written-out-as-code.html`, and trimmed the repetitive figure-echo paragraph in `constitutional-ai/sections/13-in-practice.html`.
+2. **Bulk split-equation join (`skills/tutorial-studio/tools/join_split_equations.py`):**
+   - New reusable tool joins consecutive `.eq-line` rows sharing the same printed `.eq-ln` number or starting with `\quad`/`\qquad` continuation indentation.
+   - Ran `--apply`: **`51` joins across `21` files** (`dpo`, `dqn`, `dyna` ×12, `grpo`, `q-learning`, `reward-models`, `rl-alignment`, `rl-model-based`, `rlaif`, `rlhf`, `sarsa`).
+   - Recount: duplicate `.eq-ln` cards **BEFORE `6` → AFTER `0`**; `\quad`/`\qquad` continuation rows **BEFORE `37` → AFTER `0`**.
+3. **Mandatory all-text flowchart SVG redos (all part IDs preserved, dark-native adaptive):**
+   - `dpo/figures/03-fig-3.svg`: replaced 5 stacked text boxes with a 3-panel visual mechanism (Reward gap bars, Sigmoid push-weight curve, Chosen ↑ / Rejected ↓ gradient bars).
+   - `multi-agent-rl/figures/07-fig-7.svg` & `08-fig-8.svg`: replaced 9 stacked white boxes with a 3-band adaptive visual self-play mechanism (court/ball/paddles, shared actor torque bars, replay buffer slots, mini-batch burst, target/critic/actor/soft-blend gauges).
+   - `sac/figures/05-fig-5.svg`: added visual mechanism encodings inside each node (batch cards, actor bell curve, twin critic bars, target sum bar, fresh draw dot, slope curve, soft-blend bar) and placed arrow labels cleanly on their arrows.
+4. **Raw SVG underscore subscripts:**
+   - Fixed the remaining `p_1` in `rlaif/figures/03-fig-3.svg` to proper `<tspan>` subscript (`0` remaining across all 1,249 SVGs for common math variables).
+5. **Explicitly UNTESTED:** Live phone reload after GitHub Pages deploys `wt-sw-265`, real-time audio ear playback, and remaining non-mandatory wide-census diagram redos (still tracked in the feedback report above).

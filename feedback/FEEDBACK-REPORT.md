@@ -6604,3 +6604,495 @@ Granularity: every instance listed, compact per page. Instances:
 - moe-fine-tuning (1): page.css font-size 10.5px under 11
 - tsne (1): page.css font-size 10px under 11
 
+### Pattern class 42. Duplicate ids, placeholders, em dashes, heading order, empty elements
+
+Count 260 on 139 pages. Worst: conformer 7, rl-policy-gradients 5, qformer 4, gradnorm 4, fourier 4, filters 4, decoding 4, adc 4.
+Rule: No duplicate ids, no placeholder text, no em dashes in anything Ramin reads, one h1, heading order never skips, no empty elements taking space.
+Root mechanism to fix: the shared source, shared CSS, shared player, or shared gate that let this class ship, plus every page local defeat. Fix the mechanism once so it scales to every tutorial, page, figure, equation, code block, tool, and walkthrough, then fix every listed instance.
+Gate: error gate at zero confirmed instances across all 194 tutorials, census before and after with remaining named, rendered proof at 390px dark and light after reload, screenshots per class, marker and ear proof where narration is involved. No clearing before Ramin confirms on his phone.
+Granularity: every instance listed, compact per page. Instances:
+- actor-critic (2): empty paragraph or list item; empty paragraph or list item
+- adagrad (2): empty paragraph or list item; empty paragraph or list item
+- adam (2): empty paragraph or list item; empty paragraph or list item
+- adamw (2): empty paragraph or list item; empty paragraph or list item
+- adaptive-filters (3): empty paragraph or list item; empty paragraph or list item; empty paragraph or list item
+- adaptive-optimizers (1): empty paragraph or list item
+- adc (4): empty paragraph or list item; empty paragraph or list item; empty paragraph or list item; empty paragraph or list item
+- alexnet (2): empty paragraph or list item; empty paragraph or list item
+- aliasing (1): empty paragraph or list item
+- attention-masks (1): empty paragraph or list item
+- attention-sinks (2): empty paragraph or list item; empty paragraph or list item
+- audio-features (2): empty paragraph or list item; empty paragraph or list item
+- audio-signals (1): empty paragraph or list item
+- batch-normalization (3): empty paragraph or list item; empty paragraph or list item; empty paragraph or list item
+- beam-search (2): empty paragraph or list item; empty paragraph or list item
+- blip (1): empty paragraph or list item
+- cagrad (3): empty paragraph or list item; empty paragraph or list item; empty paragraph or list item
+- chain-of-thought (1): empty paragraph or list item
+- class-imbalance (1): empty paragraph or list item
+- cnn-architectures (1): empty paragraph or list item
+- conformer (7): heading order jump h2 to h4; empty paragraph or list item; empty paragraph or list item; empty paragraph or list item; empty paragraph or list item; empty paragraph or list item; empty paragraph or list item
+- conformer-pytorch (1): empty paragraph or list item
+- constitutional-ai (2): empty paragraph or list item; empty paragraph or list item
+- cross-attention (1): empty paragraph or list item
+- darts (2): empty paragraph or list item; empty paragraph or list item
+- data-augmentation (1): empty paragraph or list item
+- ddpg (2): empty paragraph or list item; empty paragraph or list item
+- ddpg-training (3): empty paragraph or list item; empty paragraph or list item; empty paragraph or list item
+- decoding (4): empty paragraph or list item; empty paragraph or list item; empty paragraph or list item; empty paragraph or list item
+- deepseek-r1 (1): empty paragraph or list item
+- double-dqn (1): empty paragraph or list item
+- dpo (1): empty paragraph or list item
+- dqn (2): empty paragraph or list item; empty paragraph or list item
+- dropout (1): empty paragraph or list item
+- dueling-dqn (2): empty paragraph or list item; empty paragraph or list item
+- efficientnet (1): empty paragraph or list item
+- errors (1): empty paragraph or list item
+- fewer-calls (2): empty paragraph or list item; empty paragraph or list item
+- filters (4): empty paragraph or list item; empty paragraph or list item; empty paragraph or list item; empty paragraph or list item
+- flash-attention (2): empty paragraph or list item; empty paragraph or list item
+- fourier (4): empty paragraph or list item; empty paragraph or list item; empty paragraph or list item; empty paragraph or list item
+- gradient-boosting (2): empty paragraph or list item; empty paragraph or list item
+- gradient-clipping (2): empty paragraph or list item; empty paragraph or list item
+- gradnorm (4): empty paragraph or list item; empty paragraph or list item; empty paragraph or list item; empty paragraph or list item
+- group-normalization (2): empty paragraph or list item; empty paragraph or list item
+- grouped-query-attention (2): empty paragraph or list item; empty paragraph or list item
+- grpo (1): empty paragraph or list item
+- ica (1): empty paragraph or list item
+- inception (2): empty paragraph or list item; empty paragraph or list item
+- kd (1): empty paragraph or list item
+- kmeans (1): empty paragraph or list item
+- knn (2): empty paragraph or list item; empty paragraph or list item
+- kv-cache (2): empty paragraph or list item; empty paragraph or list item
+- l1-l2-regularization (2): empty paragraph or list item; empty paragraph or list item
+- layer-normalization (2): empty paragraph or list item; empty paragraph or list item
+- logistic (1): empty paragraph or list item
+- loop-transformers (1): empty paragraph or list item
+- lr-schedules (2): empty paragraph or list item; empty paragraph or list item
+- lstm (2): empty paragraph or list item; empty paragraph or list item
+- lti-convolution (1): empty paragraph or list item
+- masked-image-modeling (2): empty paragraph or list item; empty paragraph or list item
+- mgda (1): empty paragraph or list item
+- mixture-of-experts (3): empty paragraph or list item; empty paragraph or list item; empty paragraph or list item
+- mixture-of-experts-designs (2): empty paragraph or list item; empty paragraph or list item
+- mixup (1): empty paragraph or list item
+- mlp (1): empty paragraph or list item
+- moco (1): empty paragraph or list item
+- moe-bias-balancing (2): empty paragraph or list item; empty paragraph or list item
+- moe-expert-parallelism (3): empty paragraph or list item; empty paragraph or list item; empty paragraph or list item
+- moe-fine-tuning (2): empty paragraph or list item; empty paragraph or list item
+- mrkl (1): empty paragraph or list item
+- multi-agent-rl (2): empty paragraph or list item; empty paragraph or list item
+- multitask-field-guide (2): empty paragraph or list item; empty paragraph or list item
+- multitask-intro (3): empty paragraph or list item; empty paragraph or list item; empty paragraph or list item
+- multitask-training-loop (1): empty paragraph or list item
+- nas (2): empty paragraph or list item; empty paragraph or list item
+- nas-one-shot (3): heading order jump h2 to h4; empty paragraph or list item; empty paragraph or list item
+- normalization (2): empty paragraph or list item; empty paragraph or list item
+- optimizers (1): empty paragraph or list item
+- optimizers-in-practice (1): empty paragraph or list item
+- pca (2): empty paragraph or list item; empty paragraph or list item
+- ppo (1): empty paragraph or list item
+- probes (1): empty paragraph or list item
+- prune (1): empty paragraph or list item
+- psd (1): empty paragraph or list item
+- q-learning (2): empty paragraph or list item; empty paragraph or list item
+- qat (1): empty paragraph or list item
+- qformer (4): empty paragraph or list item; empty paragraph or list item; empty paragraph or list item; empty paragraph or list item
+- quantization (1): empty paragraph or list item
+- quantization-debugging (1): empty paragraph or list item
+- quantization-ptq-qat (2): empty paragraph or list item; empty paragraph or list item
+- random-forests (2): empty paragraph or list item; empty paragraph or list item
+- react (1): empty paragraph or list item
+- reasoning-models (2): em dash in visible text: Wait, wait. Wait. That’s an aha moment - after MATH , I got MATH , so MATH , not MATH ! Reevaluate step by st; empty paragraph or list item
+- reco (1): empty paragraph or list item
+- regularization (1): empty paragraph or list item
+- reinforce (3): empty paragraph or list item; empty paragraph or list item; empty paragraph or list item
+- resnet (1): empty paragraph or list item
+- retool (1): empty paragraph or list item
+- reverberation (3): empty paragraph or list item; empty paragraph or list item; empty paragraph or list item
+- rl (2): heading order jump h2 to h4; heading order jump h2 to h4
+- rl-methods (3): empty paragraph or list item; empty paragraph or list item; empty paragraph or list item
+- rl-model-based (2): empty paragraph or list item; empty paragraph or list item
+- rl-policy-gradients (5): empty paragraph or list item; empty paragraph or list item; empty paragraph or list item; empty paragraph or list item; empty paragraph or list item
+- rlaif (1): empty paragraph or list item
+- rmsprop (2): empty paragraph or list item; empty paragraph or list item
+- rnn (1): empty paragraph or list item
+- rope (1): empty paragraph or list item
+- sac (2): empty paragraph or list item; empty paragraph or list item
+- sam (2): empty paragraph or list item; empty paragraph or list item
+- sampling (3): empty paragraph or list item; empty paragraph or list item; empty paragraph or list item
+- sarsa (3): empty paragraph or list item; empty paragraph or list item; empty paragraph or list item
+- scaling-laws (3): empty paragraph or list item; empty paragraph or list item; empty paragraph or list item
+- search-rl (2): empty paragraph or list item; empty paragraph or list item
+- sentencepiece (2): empty paragraph or list item; empty paragraph or list item
+- simclr (1): empty paragraph or list item
+- sliding-window-attention (2): empty paragraph or list item; empty paragraph or list item
+- spectral-subtraction (1): empty paragraph or list item
+- stft (3): empty paragraph or list item; empty paragraph or list item; empty paragraph or list item
+- subword-tokenization (2): empty paragraph or list item; empty paragraph or list item
+- svd (2): empty paragraph or list item; empty paragraph or list item
+- svm (1): empty paragraph or list item
+- td3 (3): empty paragraph or list item; empty paragraph or list item; empty paragraph or list item
+- tokenizers (1): empty paragraph or list item
+- tool-r1 (2): empty paragraph or list item; empty paragraph or list item
+- toolformer (1): empty paragraph or list item
+- torl (2): empty paragraph or list item; empty paragraph or list item
+- transformer-architectures (1): empty paragraph or list item
+- transformer-cost (1): empty paragraph or list item
+- transformer-position-masking (1): empty paragraph or list item
+- transformers (3): empty paragraph or list item; empty paragraph or list item; empty paragraph or list item
+- trees (3): empty paragraph or list item; empty paragraph or list item; empty paragraph or list item
+- tsne (1): empty paragraph or list item
+- uncertainty-weighting (1): empty paragraph or list item
+- unigram-tokenizer (2): empty paragraph or list item; empty paragraph or list item
+- vgg (2): empty paragraph or list item; empty paragraph or list item
+- wiener-filter (3): empty paragraph or list item; empty paragraph or list item; empty paragraph or list item
+- wordpiece (2): empty paragraph or list item; empty paragraph or list item
+- xgboost (2): empty paragraph or list item; empty paragraph or list item
+
+### Pattern class 43. Wall of text, long paragraphs and long sentences, candidates
+
+Count 723 on 191 pages. Worst: lora 15, conformer 15, flash-attention 14, reco 11, logistic 11, conformer-pytorch 11, sliding-window-attention 10, sac 10.
+Rule: Plain short sentences, default to less, explanation in dropdowns. Long paragraphs and sentences split or cut, every line earns its place.
+Root mechanism to fix: the shared source, shared CSS, shared player, or shared gate that let this class ship, plus every page local defeat. Fix the mechanism once so it scales to every tutorial, page, figure, equation, code block, tool, and walkthrough, then fix every listed instance.
+Gate: error gate at zero confirmed instances across all 194 tutorials, census before and after with remaining named, rendered proof at 390px dark and light after reload, screenshots per class, marker and ear proof where narration is involved. No clearing before Ramin confirms on his phone.
+Granularity: every instance listed, compact per page. Instances:
+Per page exact counts, every page listed, examples after the count. Fix every instance on every listed page, not only the examples.
+- actor-critic (6): paragraph 197 words: import gymnasium as gym, ale_py import torch from torch import nn from torch.distributions import Categorical gym.regist; sentence 127 words: Before you start RL Basics Q-Learning REINFORCE and the Baseline Deep Q-Networks (DQN) RMSProp On this page 1 The same Pong paddle; sentence 56 words: The top curve is the learning rate: raise it and J rises faster, until a push too big jumps past the best direction and J rises mo
+- adagrad (1): sentence 68 words: Before you start Per-weight step Gradient descent update On this page 1 What AdaGrad fixes 2 How AdaGrad sizes each step 3 One Ada
+- adam (1): sentence 130 words: Before you start Moving average Momentum Per-weight step RMSProp step Entrywise operations On this page 1 What Adam fixes 2 The wh
+- adamw (2): sentence 112 words: Before you start Regularization Adam’s step Bias correction On this page 1 What AdamW fixes 2 Adam’s divide, in one line 3 Two way; sentence 61 words: 7 Decay and the schedule The decay in PyTorch’s form, and a decay that does not depend on run length MATH MATH PyTorch’s AdamW mul
+- adapter (8): paragraph 228 words: import torch.nn as nn class SimpleAdapter(nn.Module): def __init__(self, hidden_dim, bottleneck_dim): super().__init__(); sentence 85 words: Before you start Attention The Transformer Block Multilayer Perceptrons On this page 1 Full fine-tuning is too heavy 2 A small bot; sentence 56 words: After each one you insert a small two-layer perceptron, a tiny stack of two learned linear maps with a bend between them, with a b
+- adaptive-filters (4): paragraph 340 words: import numpy as np import scipy.signal as ss def lms_demo(n_samples, true_path, near_level): rng = np.random.default_rng; sentence 90 words: Before you start Finite impulse response (FIR) filter Convolution Gradient descent On this page 1 The echo problem 2 The best fixe; sentence 62 words: 2 The best fixed filter Builds on autocorrelation (Power Spectral Density, section 4), the closed-form solution (Linear Regression
+- adaptive-optimizers (1): sentence 67 words: Before you start Gradient descent update Steep-axis limit Momentum On this page 1 One learning rate cannot fit every direction 2 O
+- adc (10): paragraph 220 words: An analog-to-digital converter, shortened to ADC, turns a changing voltage into numbers. It works one moment at a time.; paragraph 309 words: import numpy as np def quantize(v_ref, bits, v_in): lsb = 2 * v_ref / 2**bits raw = (v_in + v_ref) / lsb code = np.round; paragraph 258 words: import numpy as np def error_stats(v_ref, bits, n, seed): lsb = 2 * v_ref / 2**bits rng = np.random.default_rng(seed) lo
+- agents-intro (1): sentence 62 words: Before you start Read Reinforcement Learning Basics first for the loop, state, action and reward On this page 1 What an agent is 2
+- alexnet (1): sentence 70 words: Before you start Top-5 error Convolution Pooling Activations Dropout On this page 1 Five convolutions, three fully connected layer
+- aliasing (2): sentence 90 words: Step How often, on what data State it keeps Cost Anti-aliasing filter continuously, before the sampler; designed once, on the anal; sentence 103 words: 7 When sampling goes wrong What you see Likely cause What to do Tones at frequencies you never had Aliasing Put a low-pass in fron
+- alphazero (7): paragraph 799 words: import numpy as np, torch from torch import nn class Net(nn.Module): def __init__(self, in_dim, n_moves, h=256, c_l2=0.0; sentence 120 words: Before you start Model-Based RL: Methods That Use a Model of the World Cross-Entropy Loss RL Basics Q-Learning Decoding Dyna-Q: Le; sentence 58 words: Take a self-play game White won: every position in it is labelled with that result, a win when White is to move and a loss when Bl
+- attention-masks (10): paragraph 230 words: The additive mask taught first on this page is a matrix MATH added to the scores before the softmax , zero where a pair; paragraph 281 words: import torch B, h, T = 2, 4, 5 # batch, heads, T lengths = torch.tensor([5, 3]) keep = (torch.arange(T) < lengths[:, Non; paragraph 195 words: Loss masking keeps padded positions out of the loss, and the same ignore value can keep prompt positions out when only a
+- attention-sinks (9): paragraph 443 words: import torch class SinkCache: def __init__(self, sink, window, d): (self.sink, self.window) = sink, window self.k = torc; sentence 72 words: Ramin Anushiravani Tutorials Publications About Tutorials Publications About LinkedIn GitHub Google Scholar ← All tutorials Attent; sentence 102 words: Before you start Attention Softmax The KV cache Rolling buffer Positions On this page 1 Streaming breaks a full-attention cache 2
+- audio-features (5): paragraph 182 words: import numpy as np import librosa SR, N_FFT, HOP, N_MELS, N_MFCC = 22050, 2048, 512, 40, 13 y = np.random.default_rng(0); sentence 56 words: Before you start Frames DFT On this page 1 The mel scale 2 The mel filterbank 3 Why the log 4 Why the DCT 5 Deltas and normalizati; sentence 84 words: 7 Which feature when Builds on Gaussian mixture models (Gaussian Mixture Models, section 2) Task Usual input Speech recognition wi
+- audio-signals (2): sentence 69 words: Looking at frequency is LTI and convolution (linear time-invariant), what a filter or a room does to a signal; the Fourier transfo; sentence 115 words: What you see Cause Fix Flat-topped peaks Input past the ADC’s range (clipping) Lower the gain ( ADC ) Tones never in the room Samp
+- backpropagation (2): paragraph 284 words: import torch f64 = dict(dtype=torch.float64) x = torch.tensor([-2.0, 2.0], **f64) b1 = torch.tensor([-2.0, -2.0], **f64); sentence 100 words: Before you start The gradient of a loss Gradient descent An MLP’s forward pass On this page 1 One training step, four moves 2 Nudg
+- batch-normalization (1): sentence 101 words: Before you start The four-step recipe Slices of a tensor Channels Running averages On this page 1 What BatchNorm does 2 Training:
+- beam-search (2): sentence 58 words: Ramin Anushiravani Tutorials Publications About Tutorials Publications About LinkedIn GitHub Google Scholar ← All tutorials Beam S; sentence 69 words: On this page 1 Searching for the likeliest reply 2 Greedy is a beam of one 3 Beam search 4 One sentence at width two 5 Length norm
+- blip (3): paragraph 202 words: Each image-caption pair needs one forward pass through the image encoder and three through the text model, one per loss.; sentence 89 words: Ramin Anushiravani Tutorials Publications About Tutorials Publications About LinkedIn GitHub Google Scholar ← All tutorials BLIP:; sentence 66 words: The captioner , the decoder fine-tuned with LM , writes one caption per web image by nucleus sampling (each word drawn from the li
+- building-agents (7): paragraph 201 words: The state is the record the pattern carries from one call to the next, and it is the working memory for the run. It star; paragraph 186 words: Four practices make a tool usable. First, put yourself in the model's shoes. If the description leaves you guessing, it; sentence 73 words: Before you start What an agent is The Thought, Action, Observation loop Wiring tools with a protocol On this page 1 Start with the
+- cagrad (3): paragraph 366 words: import numpy as np from scipy import optimize def F(w, GG, c): g0_len = np.sqrt(GG.mean()) center = w @ GG.mean(axis=1); sentence 107 words: Before you start Vector operations on gradients Per-task improvement from one step Pareto-optimal models Minimum-norm blend of gra; sentence 87 words: MATH the update direction MATH the radius as a fraction of MATH MATH , MATH task 1’s weight and gradient MATH , MATH task 2’s weig
+- chain-of-thought (2): paragraph 232 words: prompt = ("Q: Roger has 5 tennis balls. " "He buys 2 more cans of tennis " "balls. Each can has 3 tennis " "balls. How m; sentence 77 words: Before you start Read Decoding first for writing one token at a time On this page 1 Guessing the answer against working through it
+- class-imbalance (1): sentence 93 words: Before you start Cross-Entropy Loss The decision threshold Nearest neighbours Three ways to fight overfitting On this page 1 The a
+- clip (2): paragraph 189 words: photos = torch.randn(4, 12) tokens = torch.randint(0, 50, (4, 6)) img = img_tower(photos) txt = txt_tower(tokens) loss =; sentence 103 words: Ramin Anushiravani Tutorials Publications About Tutorials Publications About LinkedIn GitHub Google Scholar ← All tutorials Image-
+- cnn (2): sentence 65 words: Ramin Anushiravani Tutorials Publications About Tutorials Publications About LinkedIn GitHub Google Scholar ← All tutorials On thi; sentence 57 words: AlexNet first convolution layer, 96 kernels of size 11 by 11 over 3 input channels on a 227 by 227 image with stride 4, giving 55
+- cnn-architectures (1): sentence 57 words: Before you start Convolution What a conv layer costs Receptive field On this page 1 The benchmark 2 Batch normalization joins the
+- cnn-receptive-fields (4): paragraph 192 words: import torch from torch.nn import Conv2d from torch.nn import ModuleList C, rates = 32, (1, 2, 4) branches = ModuleList(; paragraph 213 words: class TCNLevel(nn.Module): """y = relu(x + branch)""" def __init__(self, conv): super().__init__() self.conv = conv drop; sentence 59 words: Ramin Anushiravani Tutorials Publications About Tutorials Publications About LinkedIn GitHub Google Scholar ← All tutorials On thi
+- conformer (15): paragraph 222 words: import torch, torch.nn as nn (N_FRAMES, N_BANDS, MODEL_WIDTH) = 100, 80, 256 fb = torch.randn(N_FRAMES, N_BANDS) s = 2 #; paragraph 270 words: import torch, torch.nn as nn (BATCH, N_HEADS, SEQ_LEN, HEAD_DIM, CLIP_RANGE) = (2, 4, 32, 64, 16) B, H, T, dk = (BATCH,; sentence 133 words: Ramin Anushiravani Tutorials Publications About Tutorials Publications About LinkedIn GitHub Google Scholar ← All tutorials On thi
+- conformer-pytorch (11): paragraph 198 words: import torch.nn as nn (KERNEL, STRIDE, MODEL_WIDTH) = (31, 4, 256) P = 0.1 # dropout rate class FFN(nn.Module): def __in; paragraph 322 words: MHA = nn.MultiheadAttention class MHSA(nn.Module): def __init__(self, d, n): super().__init__() self.ln = nn.LayerNorm(d; paragraph 181 words: class Conv(nn.Module): def __init__(self, d, k): super().__init__() self.ln = nn.LayerNorm(d) pad = (k - 1) // 2 self.ne
+- constitutional-ai (5): paragraph 261 words: import torch def critique_revise(generate, prompt, reply, principles, rounds): # [1] stage 1, rounds set by the caller r; paragraph 484 words: def rl_step(policy, ref, pref_model, critic, prompt, logp_old): # [1] stage 2, one PPO step beta = 0.001 # the KL penalt; sentence 111 words: On this page 1 Harm labels are costly and make models dodge questions 2 Write the rules down once 3 Turning a model’s choice into
+- contrastive-learning (2): paragraph 244 words: import torch import torch.nn.functional as F def loss(z1, z2, tau): z = torch.cat([z1, z2]) s = z @ z.T / tau n = z1.sha; sentence 71 words: Before you start Views Linear probe Cross-Entropy Loss On this page 1 Positives pull, negatives push 2 InfoNCE picks the true pair
+- cross-attention (7): paragraph 246 words: import torch (BATCH, N_TOKENS_A, N_TOKENS_B, WIDTH) = (2, 5, 7, 64) def attention(Q, K, V): S = (Q @ K.transpose(-2, -1); paragraph 377 words: import torch import torch.nn as nn import torch.nn.functional as F BATCH, N_FEATURES = 2, 49 (N_QUERIES, WIDTH, INIT_STD; paragraph 470 words: import torch import torch.nn as nn (BATCH, N_DEC, N_ENC, DEC_WIDTH, ENC_WIDTH, N_HEADS, N_REAL) = (2, 5, 7, 64, 48, 4, 5
+- crossentropy-loss (3): paragraph 217 words: import torch def bce_with_logits_loss(logits, y): # logits, y: (N, C); p = torch.sigmoid(logits) # y is multi-hot 0 or 1; paragraph 276 words: import torch from torch import nn logits = torch.tensor([[3.0, 2.2, 0.8, 0.0]]) # the teacher's logits for; cat, dog, ca; sentence 117 words: Before you start Chances that add to 1 Maximum likelihood Logs turning products into sums On this page 1 Binary cross-entropy (BCE
+- ctc-loss (5): paragraph 189 words: import collections def beam_step(beams, p_t, vocab, width=beam_width): n = collections.defaultdict(lambda: [0.0, 0.0]) #; sentence 93 words: Ramin Anushiravani Tutorials Publications About Tutorials Publications About LinkedIn GitHub Google Scholar ← All tutorials On thi; sentence 60 words: The target tokens (a token is one unit of output, a letter on this page) are far fewer than the frames, and nothing says which fra
+- darts (6): paragraph 209 words: torch.manual_seed(0) ops = [nn.Conv2d(8, 8, 3, padding=1), nn.Conv2d(8, 8, 5, padding=2), nn.Identity()] block = DartsBl; paragraph 181 words: The demo takes one edge whose input is a random signal and whose target is that signal passed through a short low-pass f; paragraph 186 words: torch.manual_seed(0) ops = [nn.Conv2d(8, 8, 3, padding=1), nn.Conv2d(8, 8, 5, padding=2), nn.Identity()] net = DartsBloc
+- data-augmentation (1): sentence 85 words: Before you start The training objective Estimation error Matrix-vector products Log-mel spectrograms On this page 1 What augmentat
+- ddpg (9): paragraph 228 words: import torch import torch.nn as nn import torch.nn.functional as F STATE_DIM, ACT_DIM = 33, 4 H1, H2, H3 = 256, 128, 64; paragraph 194 words: @torch.no_grad() def td_target(r, s_next, done): a2 = actor_target(s_next) q2 = critic_target(s_next, a2) keep = 1 - don; paragraph 686 words: import random from collections import deque from copy import deepcopy import numpy as np import torch from torch.optim i
+- ddpg-training (1): sentence 81 words: On this page 1 The fixes that keep DDPG training stable 2 One training update with every fix 3 Switching off the slow copies in a
+- decoding (4): sentence 77 words: On this page 1 One token at a time 2 From the model’s scores to probabilities 3 The generate loop 4 One loop, different choosers 5; sentence 59 words: Top-p is a guard on that draw : it keeps only the likeliest tokens whose chances add up to a set total, and sampling then draws fr; sentence 92 words: job family why translation, summarization, speech recognition Beam Search the input pins the answer down, so hunting the likeliest
+- deepseek-r1 (4): paragraph 279 words: import re def format_reward(text): return float(re.search(r"<think>.+?</think>", text, re.S) is not None) def boxed(text; sentence 117 words: ( RL Basics , Aligning Language Models with RL ) On this page 1 Learned scores get gamed 2 Reward what a program can check 3 Rewar; sentence 56 words: The reasoning process and answer are enclosed within <think>...</think> and <answer>...</answer> tags, respectively.” For math the
+- diffusion (6): paragraph 224 words: Start from a real image and add a little Gaussian noise, bell-shaped random noise whose values cluster near the centre,; sentence 79 words: Before you start Gaussian Gaussian vector Signal-to-noise ratio On this page 1 The forward and reverse processes 2 One noising ste; sentence 63 words: Where a generative adversarial network (GAN) trains two networks in a game ( Training GANs, section 8 ), diffusion trains one netw
+- diffusion-guidance (7): sentence 83 words: Before you start Cross-attention Text encoder Score Denoising diffusion implicit models (DDIM) On this page 1 The denoiser reads t; sentence 86 words: 1 The denoiser reads the prompt Builds on conditional generative adversarial networks (GANs) (Generative Adversarial Networks (GAN; sentence 62 words: 3 Classifier-free guidance pushes with the denoiser itself Builds on the score and denoising diffusion implicit models (DDIM) (Fas
+- diffusion-sampling (2): sentence 57 words: Before you start Clean-image estimate Reverse (denoising) step Forward process, closed form Gradient On this page 1 The original s; sentence 56 words: 1 The original sampler takes 1,000 small random steps Builds on the reverse step (Training a Diffusion Model: Predicting the Noise
+- diffusion-training (4): sentence 106 words: Before you start Forward process, closed form Mean squared error Bayes rule Kullback-Leibler divergence On this page 1 Guess the n; sentence 63 words: 3 The reverse step given the clean image Builds on Bayes rule (Probability and Bayes Rule, section 4) and the Gaussian bell curve; sentence 57 words: 5 A U-shaped network that knows the step Builds on downsampling (CNN Basics: Convolution, Stride and Pooling, section 3), skip con
+- dino (5): paragraph 181 words: The code runs three toy steps so the settings visibly move. The settings in the code are the DINO values for the two tem; sentence 67 words: Before you start Self-Supervised Learning BYOL: the collapse problem BYOL: the momentum encoder Knowledge Distillation: temperatur; sentence 58 words: Prev step Next step Play Reset First step: the student and the teacher see the two views Second step: center the teacher Third ste
+- distributions (2): sentence 123 words: On this page 1 Every shape the site uses 2 One yes or no is a Bernoulli 3 Softmax makes a categorical 4 A uniform is flat over a r; sentence 188 words: shape what it describes where on the site loss from its minus log Bernoulli one yes or no, with chance MATH of a 1 logistic regres
+- double-dqn (4): sentence 115 words: Before you start Deep Q-Networks (DQN) Q-Learning Probability and Bayes Rule RL Basics On this page 1 Game-playing networks guess; sentence 62 words: Stage 1 shows the remembered step; stage 2 the live network 's row; stage 3 shows the live network picking the fire press, the tal; sentence 93 words: In Figure 7 , the blue dots are the start state's guesses and sit in a near-level row on or just above the dashed truth line, exce
+- dpo (4): paragraph 267 words: import torch.nn.functional as F def dpo_loss(pol_w, pol_l, ref_w, ref_l, beta): r_w = beta * (pol_w - ref_w) # [1] line; sentence 111 words: On this page 1 Why the usual route is slow and costly 2 The policy already carries a reward 3 From the KL objective to a loss that; sentence 66 words: MATH the implicit reward MATH the KL penalty strength MATH the policy MATH the reference model MATH the post MATH a summary MATH t
+- dqn (5): paragraph 228 words: def learn_step(q_live, q_target, opt, batch): s, a, r, s_next, done = batch y = td_target(r, s_next, done) q_sa = q_live; sentence 111 words: Before you start Q-Learning SARSA Multilayer Perceptrons (MLP) Gradient Descent RL Basics On this page 1 The banana arena 2 From a; sentence 57 words: The soft update share curve shows how fast the target follows: a bigger share means the target moves further toward the live netwo
+- dreamer (5): paragraph 513 words: def imagine(start, actor, transition, reward, H): s = start.detach() states, rewards = [s], [] for _ in range(H): a = ac; paragraph 189 words: Dreamer also runs on discrete actions, one move from a list instead of an amount per joint: it was tried on Atari games,; sentence 152 words: Before you start MuZero: Planning with a Learned Model Actor-Critic: A2C and A3C RNN Basics: Recurrence and Backpropagation Throug
+- dropout (1): sentence 92 words: Before you start The MLP forward pass Backpropagation The Bernoulli draw (in Probability Distributions) Expected value (in Probabi
+- dueling-dqn (4): sentence 103 words: Before you start Deep Q-Networks (DQN) RL Basics Double DQN Q-Learning On this page 1 Steering on an empty road 2 Value plus advan; sentence 84 words: Training runs one update at a time on batches from replay , a memory of past steps the car has played: every update draws one rand; sentence 116 words: Stage 1 lights the road frame and the shared layers ; stage 2 the shared layers and the value head , which outputs the road-worth
+- dyna (2): paragraph 258 words: import random import numpy as np ROWS, COLS = 6, 9 eta, gamma = 0.1, 0.95 epsilon, n_plan = 0.1, 5 Q = np.zeros((ROWS *; sentence 99 words: Before you start Q-Learning Model-Based RL: Methods That Use a Model of the World RL Basics On this page 1 Each real experience is
+- efficient-cnns (2): sentence 95 words: Ramin Anushiravani Tutorials Publications About Tutorials Publications About LinkedIn GitHub Google Scholar ← All tutorials On thi; sentence 60 words: The last 1×1 has no ReLU (which keeps positive values and sets negative ones to zero; Convolution, in CNN Basics ), because a ReLU
+- efficientnet (1): sentence 87 words: Ramin Anushiravani Tutorials Publications About Tutorials Publications About LinkedIn GitHub Google Scholar ← All tutorials On thi
+- eigen-svd (2): paragraph 240 words: import numpy as np rng = np.random.default_rng(0) images = rng.normal(size=(40, 16, 16)) PATCH_START, PATCH_END = 4, 12; sentence 57 words: The covariance has one eigenvalue per feature, and the SVD of the same centred data has one non-zero singular value per non-zero e
+- em-algorithm (5): paragraph 215 words: import numpy as np from scipy.stats import binom heads = np.array([5,9,8,4,7]) hc = heads[:, None] flips = 10 theta = np; paragraph 204 words: else: pass a = 0.5 * binom.pmf(hc, flips, theta) r = a/a.sum(1,keepdims=True) ll=np.log(a.sum(1)).sum() Prints a warning; sentence 98 words: Before you start Maximum likelihood, fitting numbers by the score EM climbs Logs, turning products of chances into sums that stay
+- errors (1): sentence 64 words: Ramin Anushiravani Tutorials Publications About Tutorials Publications About LinkedIn GitHub Google Scholar ← All tutorials On thi
+- fewer-calls (3): sentence 66 words: Before you start The clipped objective The group comparison Search as a tool The code rollout On this page 1 Right answers that co; sentence 73 words: MATH is the reference model, the fixed anchor, with ref short for reference, MATH is the KL divergence , with the KL subscript nam; sentence 61 words: MATH the policy MATH the final reward MATH the drift weight MATH the drift measure MATH the reference MATH the environment MATH th
+- filters (4): sentence 74 words: Before you start Magnitude and phase DFT On this page 1 A filter scales and shifts each sine 2 FIR filters average recent samples; sentence 93 words: 7 FIR or IIR FIR IIR Taps for a sharp edge Many Few Phase Can be exactly linear Not linear Stability Always stable Needs the feedb; sentence 94 words: Step How often, on what data State it keeps Cost Design ( firwin , butter ) once at design time, on the specification none one-off
+- flash-attention (14): paragraph 357 words: import numpy as np def rescale_check(s, tile): tile1, tile2 = s[:tile], s[tile:] m1, m2 = tile1.max(), tile2.max() sum1; paragraph 250 words: Training needs gradients for MATH , MATH , and MATH . The backward pass rebuilds each probability tile from MATH , MATH; paragraph 234 words: The original FlashAttention ran the loops the other way round: keys and values outside, queries inside. It renormalized
+- fourier (2): sentence 88 words: Before you start Spectrum Nyquist limit On this page 1 A signal and its spectrum 2 The basis waves 3 The DFT 4 Magnitude and phase; sentence 123 words: 11 When a spectrum looks wrong What you see Likely cause What to do Peaks at frequencies that make no sense Reading bin MATH as MA
+- gan-training (3): paragraph 243 words: noise = torch.randn(batch, nz) loss_G = -f(G(noise)).mean() opt_G.zero_grad() loss_G.backward() opt_G.step() Fresh noise; sentence 82 words: Before you start Minimax Optimal discriminator Autograd Instance normalization On this page 1 Three ways a GAN fails 2 Mode collap; sentence 68 words: 3 Why a perfect discriminator stops teaching Builds on the average over many draws, E[X] (Probability and Bayes Rule, section 2),
+- gans (4): paragraph 187 words: import torch from torch import nn NOISE, BATCH, IMG = 100, 64, 28 CH, HALF, S = 64, 32, 7 KERNEL, STRIDE, PAD = 4, 2, 1; paragraph 256 words: fresh = torch.randn(BATCH,NOISE) loss_G = bce(D(G(fresh)), ones) opt_G.zero_grad() loss_G.backward(); opt_G.step() The g; sentence 98 words: Before you start Gaussian noise Binary cross-entropy Expectation Sigmoid and logit Gradient descent KL divergence Backpropagation
+- gaussian (2): sentence 107 words: On this page 1 One bell, one cloud 2 The bell curve 3 Scaling and adding bells 4 Drawing from a bell 5 The loss a bell gives 6 Whe; sentence 185 words: use where on the site how often it runs noise it adds diffusion’s forward step, which adds fresh noise step by step, and the explo
+- generative-models (1): sentence 126 words: An example system Generative adversarial network (GAN) in this series one call, trained against a judge one network call no StyleG
+- gmm (4): paragraph 211 words: n_k = r.sum(axis=0) mu = r.T @ X / n_k[:, None] covs = [] for j in range(2): gap = X - mu[j] top = (r[:, j][:, None] * g; paragraph 194 words: w = n_k / len(X) Notes on the new weights and printed round 1 Each weight resets to its average share, the effective siz; paragraph 204 words: new = [[2.0, 54.0], [4.3, 80.0]] shares = model.predict_proba(new) Notes on shares and score for new points 1 Two new po
+- gradient-boosting (7): paragraph 249 words: y_hat = (Fte > 0.5).astype(int) acc = (y_hat == yte).mean() Code notes for call and score the held-out windows 1 Calls m; paragraph 235 words: Practice uses the histogram model in scikit-learn, the Python machine learning library used in the code, on a synthetic; sentence 110 words: Before you start Regression trees, leaves that state numbers Mean squared error, squared gap to truth (in Linear Regression) The g
+- gradient-clipping (2): sentence 95 words: Before you start Exploding gradients Vector length Backpropagation On this page 1 What clipping fixes 2 Norm clipping and value cl; sentence 58 words: This happens in recurrent networks because backpropagation through time multiplies the gradient by the recurrent weight matrix onc
+- gradient-descent (2): sentence 72 words: Ramin Anushiravani Tutorials Publications About Tutorials Publications About LinkedIn GitHub Google Scholar ← All tutorials On thi; sentence 68 words: MATH the current weight (red dot); MATH the step (red arrow) MATH the slope (purple tangent) MATH the learning rate 1.2 Starting p
+- gradnorm (2): sentence 89 words: Before you start Learning rate Loss-scale and learning-speed imbalance Gradient length On this page 1 Unequal gradient norms 2 One; sentence 110 words: MATH ( MATH ) task MATH ’s gradient norm at MATH MATH task MATH ’s target norm Σ i MATH the sum of the weights, always the number
+- gradvac (3): paragraph 190 words: def gradvac_step(losses): rows = [] for L in losses: g_k = flat_grad(L, body) rows.append(g_k) G = torch.stack(rows) g =; sentence 76 words: Before you start Shared trunk and task heads Cosine similarity of gradients PCGrad’s conflict test On this page 1 PCGrad’s fixed t; sentence 108 words: MATH task MATH 's gradient MATH task MATH 's gradient cos( MATH , MATH ) this batch’s cosine cos( MATH , MATH ) this batch’s cosin
+- group-normalization (1): sentence 89 words: Before you start Slices of a tensor BatchNorm with small batches LayerNorm Channels and feature maps On this page 1 What GroupNorm
+- grouped-query-attention (10): paragraph 268 words: import torch import torch.nn.functional as F sdpa = F.scaled_dot_product_attention (BATCH, SEQ_LEN, HEAD_DIM, N_HEADS, N; paragraph 270 words: import torch import torch.nn.functional as F (BATCH, SEQ_LEN, HEAD_DIM, N_HEADS, N_GROUPS) = 2, 8, 16, 8, 2 B, T, d_k, h; sentence 141 words: Before you start Multi-head attention Attention The KV cache and its size On this page 1 Query heads can share keys and values 2 T
+- grpo (6): paragraph 211 words: import torch EPS_GUARD = 1e-6 # Constants for the update below. CLIP_EPS = 0.2 KL_BETA = 0.04 def group_advantages(rewar; paragraph 215 words: DAPO , an open-source LLM reinforcement learning system, bundles MATH fixes for the failures above. Dynamic Sampling dro; sentence 126 words: On this page 1 The critic is as big as the model 2 Let the other answers set the bar 3 How the group comparison becomes an update
+- gru (4): sentence 90 words: Ramin Anushiravani Tutorials Publications About Tutorials Publications About LinkedIn GitHub Google Scholar ← All tutorials Before; sentence 63 words: 3.1 The gradient on the keep path The direct-path factor on the keep path MATH The blend line gives the gradient factor on the kee; sentence 67 words: 4 One GRU step, in code The whole cell, reset gate, update gate, candidate and blend, as one function: each nn.Linear holds one MA
+- gru-lstm (3): paragraph 325 words: import torch import torch.nn as nn input_size, hidden_size = 4, 8 gru = nn.GRU(input_size, hidden_size, batch_first=True; sentence 86 words: Ramin Anushiravani Tutorials Publications About Tutorials Publications About LinkedIn GitHub Google Scholar ← All tutorials Before; sentence 67 words: Part What it answers Gated Recurrent Unit (GRU) how two gates, update and reset, keep one memory alive across many steps Long Shor
+- hmm (6): paragraph 193 words: import numpy as np from hmmlearn import hmm A_TRUE = np.array([[0.95, 0.05], [0.10, 0.90]]) B_TRUE = np.array([[1/6] * 6; sentence 121 words: Before you start Conditional probability and the bar notation, so the chance before it is read under the condition after it Bayes; sentence 78 words: MATH is the forward total, the chance of the rolls up to roll MATH and ending with die MATH , MATH is the face shown at roll MATH
+- ica (2): paragraph 228 words: import numpy as np import sklearn.decomposition as sd rng = np.random.default_rng(0) t = np.arange(4000) / 100.0 s1 = np; sentence 145 words: Before you start Expected value, the long run average Independence, one tells nothing about the other Standard deviation and the b
+- inception (1): sentence 96 words: Before you start Top-5 error What a conv layer costs Receptive field BatchNorm On this page 1 Several kernel sizes at once 2 1×1 c
+- judging-tools (2): sentence 69 words: Before you start The Bradley-Terry model Preference optimization The group comparison On this page 1 A call can look right and be; sentence 57 words: The training pairs and the benchmark are public as datasets: a benchmark of function calling tool call pairs for testing judges, n
+- kd (1): sentence 67 words: Ramin Anushiravani Tutorials Publications About Tutorials Publications About LinkedIn GitHub Google Scholar ← All tutorials Knowle
+- kl-divergence (3): sentence 111 words: Before you start Categorical cross-entropy Expected value Logs turning products into sums Temperature The distillation loss Standa; sentence 58 words: 2 Cross-entropy is entropy plus KL Builds on categorical cross-entropy (Cross-Entropy Loss, section 2) and logs turning products i; sentence 67 words: 5 KL in distillation, RLHF and t-SNE Builds on temperature (Sampling the Next Token, the temperature section), the distillation lo
+- kmeans (2): sentence 98 words: Before you start Points, features and distance, how far apart two points are Mean and spread, the middle of a clump and its width; sentence 71 words: Choosing MATH is up to you; two rules of thumb help: the elbow method looks for the bend in WCSS as MATH grows, and the silhouette
+- knn (2): sentence 136 words: Before you start Points and features, one measured number per feature, and straight-line distance Mean, standard deviation and ave; sentence 57 words: On the second line the sum sign adds over voter MATH , the membership sign says that voter belongs to voter set MATH , and the squ
+- kv-cache (8): paragraph 275 words: import torch (BATCH, HEADS, SEQ_LEN, HEAD_DIM) = 2, 4, 8, 16 B, h, T, d_k = (BATCH, HEADS, SEQ_LEN, HEAD_DIM) K = torch.; paragraph 574 words: import torch import torch.nn.functional as F (BATCH, HEADS, SEQ_LEN, HEAD_DIM) = 2, 4, 8, 16 B, h, T, d_k = (BATCH, HEAD; sentence 109 words: Before you start Attention Multi-head attention Causal mask Decoder-only models The generate loop On this page 1 A naive loop redo
+- l1-l2-regularization (1): sentence 91 words: Before you start Gradient Descent The MLP backward pass The training objective with a penalty On this page 1 What a weight penalty
+- layer-normalization (1): sentence 72 words: Before you start The four-step recipe Slices of a tensor BatchNorm RNN time steps The transformer block On this page 1 What LayerN
+- likelihood-em (5): paragraph 261 words: import numpy as np from scipy.stats import norm rng = np.random.default_rng(0) # synthetic points, no download x = rng.n; sentence 128 words: Before you start Random variables, values chance picks before you see them Bernoulli, one yes or no flip with a fixed chance of ye; sentence 78 words: Here MATH is the fitted mean and MATH is the mean in general, MATH is the fitted variance and MATH is the bell width whose square
+- linear-algebra (2): sentence 76 words: On this page 1 Everything is a vector 2 Length is the norm 3 The dot product scores agreement 4 Projection keeps one direction 5 A; sentence 66 words: object shape note one vector (d,) a 1-D array a batch of vectors (B, d) one row per example a batch of sequences (B, T, d) the inp
+- logistic (11): paragraph 346 words: import numpy as np window = [0, 0, 1, 1, 2, 0, 1, 1, 2, 2] game = [1, 2, 2, 3, 2, 0, 1, 0, 1, 0] y = np.array([1, 1, 1,; paragraph 231 words: from sklearn import (linear_model as lm) X = [[0, 1], [2, 0], [1, 2], [2, 1]] y = [1, 0, 1, 0] LR = lm.LogisticRegressio; paragraph 404 words: from sklearn.datasets import (fetch_20newsgroups) from sklearn import (feature_extraction as fe, linear_model as lm, pip
+- lora (15): paragraph 589 words: import torch import torch.nn as nn RANK, ALPHA, INIT_SCALE = 8, 16, 0.01 class LoRALinear(nn.Module): def __init__(self,; paragraph 272 words: import torch import loralib as lora (WIDTH, RANK, ALPHA, LEARNING_RATE) = 768, 8, 16, 1e-4 old = (model.roberta.encoder.; sentence 97 words: Before you start Bottleneck Adapters and Compacter Attention Rank Low-rank truncation On this page 1 LoRA: learn only the change 2
+- lr-schedules (1): sentence 92 words: Before you start Learning rate Adam On this page 1 What a schedule fixes 2 The schedule families 3 Warmup, a slow start 4 Step and
+- lstm (4): paragraph 202 words: from torch import nn lstm = nn.LSTM(input_size=4, hidden_size=8, num_layers=1, batch_first=True) # x: (batch, seq, feat); sentence 110 words: Ramin Anushiravani Tutorials Publications About Tutorials Publications About LinkedIn GitHub Google Scholar ← All tutorials Before; sentence 68 words: 4 The LSTM step by step Prev step Next step Play Reset First step: the input gate pours in Second step: the forget gate open holds
+- lti-convolution (3): paragraph 209 words: The faster route uses the fast Fourier transform , shortened to FFT, the quick way to compute a spectrum, and the bin mu; paragraph 286 words: import numpy as np import scipy.signal as sps x = np.array([1.0, 2.0, 3.0]) h = np.array([1.0, 0.5, 0.25]) y = np.convol; sentence 85 words: On this page 1 What a system is 2 Linear systems scale and add 3 The same reply at any time 4 The reply to one click 5 Convolution
+- masked-image-modeling (2): sentence 131 words: Ramin Anushiravani Tutorials Publications About Tutorials Publications About LinkedIn GitHub Google Scholar ← All tutorials Masked; sentence 67 words: 2 A Vision Transformer reads an image as a row of patches A Vision Transformer (ViT) cuts an image into 16 by 16 pixel patches, tu
+- mcp (2): sentence 58 words: Before you start Tool calls The Thought, Action, Observation loop On this page 1 Every pair needs its own connector 2 Host, client; sentence 66 words: ← Prev Step one of five Next → Approve and call Client Server Client to server initialize version and capabilities Server to clien
+- mgda (4): paragraph 223 words: import torch ITERS, TOL = MAX_ITERS, TOLERANCE def min_norm(G): K = len(G) # G[i, j] = g_i . g_j, (K, K) w = G.new_ones(; paragraph 229 words: def mgda_step(x, ys): z = F.relu(trunk(x)) # x: (B, 16), ys: two (B, 1) losses = [] for h, y in zip(heads, ys): L = F.ms; sentence 114 words: Before you start The gradient descent update Shared trunk and task heads Vector operations on gradients Per-task improvement from
+- mixture-of-experts (4): paragraph 233 words: def load_balance_loss(p, idx, n): f = F.one_hot(idx[:, 0], n).float() f = f.mean(0) # top-1 counts P = p.mean(0) return; paragraph 203 words: keep = capacity_mask(idx[:, 0], n_experts, cf) tok, slot = (idx == e).nonzero(as_tuple=True) kept = keep[tok] tok, slot; sentence 111 words: Ramin Anushiravani Tutorials Publications About Tutorials Publications About LinkedIn GitHub Google Scholar ← All tutorials Mixtur
+- mixture-of-experts-designs (1): sentence 92 words: Before you start Store vs use Router and top-k The FFN On this page 1 Four choices shape every MoE layer 2 How many experts per to
+- mixup (2): sentence 87 words: Before you start Augmentation as an average over edits Cross-entropy with one-hot targets Log-mel spectrograms The uniform draw (i; sentence 65 words: The Beta distribution is a family of shapes on that interval, and MATH (alpha) picks the shape: a small MATH puts most draws near
+- mlp (4): paragraph 215 words: import torch x = torch.tensor([-1.0, 1.0]) W1 = torch.tensor([[-1.0, 1.0], [1.0, -1.0]]) b1 = torch.tensor([-1.0, -1.0]); paragraph 185 words: x = torch.randn(N, N_FEATURES) y = (x[:, 0] * x[:, 1] < 0) y = y.float().view(N, N_OUT) model.train() # dropout on loss; sentence 69 words: On this page 1 The XOR problem 2 ReLU and piecewise linear functions 3 The one-hidden-layer MLP 4 The forward pass 5 Width, depth
+- moco (2): paragraph 193 words: x1 = torch.rand(B, 3, IMG, IMG) x2 = torch.rand(B, 3, IMG, IMG) q = F.normalize(enc_q(x1), dim=1) with torch.no_grad():; sentence 60 words: Before you start InfoNCE loss Candidate bound SimCLR Linear probe On this page 1 A queue replaces the giant batch 2 The momentum e
+- moe-bias-balancing (2): paragraph 253 words: def log_router(load, keep, z): max_vio = (load.max() - load.mean()) / load.mean() dropped = 1 - keep.float().mean() shar; sentence 92 words: Before you start Router and top-k The balance loss Capacity and dropped tokens Fine-grained experts Shared experts The sigmoid On
+- moe-expert-parallelism (6): paragraph 211 words: Inside a node , GPUs talk over NVLink , the fast links within one machine. Between nodes they talk over InfiniBand , the; paragraph 220 words: Take a layer where each token picks two experts out of many. Every expert must sit in GPU memory, though each token uses; paragraph 209 words: s = send.tolist() r = recv.tolist() xin = x.new_empty(sum(r), x.shape[1]) # tokens in a2a(xin, x, r, s) ein = idx.new_em
+- moe-fine-tuning (3): paragraph 184 words: Fine-tuning means continuing to train a pretrained model on a smaller, task-specific dataset. A sparse model activates o; sentence 82 words: Before you start Store versus use The balance loss Capacity Dropout On this page 1 Sparse models overfit small tasks 2 The recipe; sentence 56 words: Take MoE only: most of the weight bar turns teal, yet the token meets a trained part in only three of its 24 steps, the three MoE
+- mrkl (1): sentence 80 words: Before you start Read ReAct first for the loop routing is compared against Read Toolformer first for tool calls inside one model O
+- multi-agent-rl (5): paragraph 181 words: import numpy as np max_t_steps, break_thr = 2500, 10 count = 0 for t in range(max_t_steps): a = agent.act(s) info = env.; sentence 122 words: Before you start Deep Deterministic Policy Gradient (DDPG): Actor and Critic Training DDPG: Target Networks, Replay and Noise RL B; sentence 57 words: MATH racket i’s action MATH the shared deterministic actor MATH racket i’s observation MATH the critic’s target MATH the reward ju
+- multitask-field-guide (3): sentence 106 words: Before you start The gradient descent update Causes of negative transfer Gradient length Dot product and cosine On this page 1 Whi; sentence 56 words: 2 Measuring each task's loss and gradient Builds on per-task gradients in one step (Gradient Balancing Inside the Training Loop, S; sentence 197 words: 6 Symptoms and their causes Symptom Likely cause Why First fix One task dominates from the start Losses on different scales The st
+- multitask-intro (1): sentence 84 words: Before you start The gradient descent update Neural network layers and weights Overfitting On this page 1 One model, several tasks
+- multitask-training-loop (3): paragraph 195 words: rows = [] for L in losses: # K backwards g_k = flat_grad(L, body) rows.append(g_k) G = torch.stack(rows) # (K, P) g = G.; sentence 87 words: On this page 1 Balancing inside one training step 2 The six stages of a training step 3 Task gradients over the shared parameters; sentence 113 words: Method Gradients taken over How the result reaches the weights PCGrad all shared parameters written into the shared .grad GradVac
+- muzero (2): paragraph 267 words: repr_ = Repr(obs_dim) dyn = Dyn() pred = Pred() Repr_, dyn and pred are one of each class 1 repr_ , dyn and pred are one; sentence 135 words: Before you start AlphaZero: Search and Self-Play Actor-Critic: A2C and A3C RL Basics Model-Based RL: Methods That Use a Model of t
+- naive-bayes (3): paragraph 612 words: product = np.prod(probs) log_sum = np.log(probs).sum() Code notes: the product against the log sum 1 Their product under; paragraph 289 words: def predict_nb(doc, model): ids, lp, lw = model score = lp + doc @ lw.T return ids[score.argmax()] model = fit_nb(counts; sentence 158 words: Before you start Bayes rule, priors and likelihoods, how common a class is and how well it explains the words Count shares as esti
+- nas (2): sentence 85 words: Ramin Anushiravani Tutorials Publications About Tutorials Publications About LinkedIn GitHub Google Scholar ← All tutorials Neural; sentence 66 words: 2 How the search works 2.1 The search space Say each of MATH layers picks one op, meaning one operation choice, out of MATH candid
+- nmf (4): paragraph 210 words: import numpy as np import scipy.signal as ss import sklearn.decomposition as sd t = np.arange(8000) / 8000.0 x = np.sin(; paragraph 182 words: import numpy as np low = np.array([2.0, 1.0, 0.0, 0.0]) high = np.array([0.0, 0.0, 1.0, 2.0]) acts = np.array([[1.0, 0.0; sentence 193 words: Before you start Matrix times matrix, templates times activations Principal component analysis, the widest straight directions in
+- non-contrastive-ssl (1): sentence 85 words: Before you start Self-Supervised Learning Contrastive Learning On this page 1 Pulling pairs together with no negatives should coll
+- normalization (2): paragraph 245 words: x = torch.randn(8, 64, 14, 14) # N, C, H, W: a ResNet stage's activations bn = nn.BatchNorm2d(64) # one mean per channel; sentence 80 words: Before you start Mean and spread Loss landscape The activation tensor On this page 1 Why normalize activations 2 The five layers a
+- normalization-quantization (1): sentence 71 words: Before you start BatchNorm at inference Layer normalization Scale and zero point Static quantization On this page 1 BatchNorm disa
+- optimizers-in-practice (1): sentence 69 words: Before you start Adam step Learning rate Backpropagation On this page 1 One training step and its four controls 2 Stepping through
+- pca (3): sentence 152 words: Before you start Variance and standard deviation, variance is the average squared distance from the mean and its square root is th; sentence 60 words: MATH is the mean face, MATH is the face count, 400 here, MATH is face number MATH as a list of pixel values, the sum sign adds the; sentence 64 words: Cause Symptom Fix Features on different scales the biggest-scale feature takes the first components standardize each feature to sp
+- pcgrad (5): paragraph 189 words: import random import torch def project(g, g_j): dot = g @ g_j if dot < 0: # conflict coef = dot / (g_j @ g_j) g = g - co; paragraph 200 words: def pcgrad_step(losses): rows = [] for L in losses: g_k = flat_grad(L, body) rows.append(g_k) g = pcgrad(torch.stack(row; sentence 71 words: On this page 1 Removing the conflicting parts 2 The PCGrad algorithm 3 Conflict test and projection 4 Why this projection 5 Confli
+- ppo (5): paragraph 232 words: import gymnasium as gym, ale_py import torch from torch import nn from torch.distributions import Categorical N_ENVS, N_; sentence 124 words: Before you start Actor-Critic: A2C and A3C KL Divergence REINFORCE and the Baseline Policy Gradient Methods RL Basics Deep Q-Netwo; sentence 60 words: Take a state where the ball is slipping past the paddle: the critic's guess sits too high, so the squared gap pulls it down, the c
+- probability (6): paragraph 293 words: import numpy as np n = np.arange(4000) # toy: 4000 at 100 a second tone = np.sin(2*np.pi*5*n/100) rng = np.random.defaul; sentence 77 words: On this page 1 A model’s output is a list of chances 2 A random variable is a value chance picks 3 Two things at once, and one giv; sentence 69 words: idea section chances, running totals, averages, spread 2 two things at once, one given the other, and a whole reply one token at a
+- probes (4): paragraph 215 words: import numpy as np rng = np.random.default_rng(0) s = rng.normal(0.0, 0.3, 40) # 40 positions, attack in middle s[18:23]; paragraph 199 words: Figure 12 runs the combine rules on one attack buried in a long document. Each bar draws the combined raw score, which c; sentence 91 words: ← All tutorials Before you start Attention Logistic Regression Aligning Language Models with RL On this page 1 Jailbreak attacks 2
+- prune (1): sentence 79 words: Ramin Anushiravani Tutorials Publications About Tutorials Publications About LinkedIn GitHub Google Scholar ← All tutorials Prunin
+- psd (3): sentence 78 words: Before you start Frames DFT On this page 1 Power per hertz 2 The periodogram is noisy 3 Welch averages short windowed pieces 4 Aut; sentence 77 words: Step How often, on what data State it keeps Cost Periodogram once per clip, on the whole clip none one FFT Welch PSD once per clip; sentence 146 words: 7 When a PSD looks wrong What you see Likely cause What to do Levels off by a constant factor Density ( MATH ) and spectrum ( MATH
+- q-learning (6): paragraph 216 words: eps = EPSILON for episode in range(200): s, info = env.reset() terminated = False while not terminated: a = act(s, eps); sentence 118 words: Builds on RL Basics Probability and Bayes Rule RL Method Families On this page 1 Scores for moves, not just for places 2 A table o; sentence 83 words: A cell's value V(s) improves one step at a time: the guess is pulled toward a target, the number the guess is pulled toward, built
+- qat (1): sentence 64 words: Before you start Post-Training Quantization The round trip What a gradient is The training loss What BatchNorm does On this page 1
+- qformer (1): sentence 105 words: Ramin Anushiravani Tutorials Publications About Tutorials Publications About LinkedIn GitHub Google Scholar ← All tutorials BLIP-2
+- quantization (2): paragraph 187 words: def compare(w, t_min, t_max, n_steps): mm = mse(w, w.min(), w.max()) ts = np.linspace(t_min, t_max, n_steps) errs = [mse; sentence 70 words: Ramin Anushiravani Tutorials Publications About Tutorials Publications About LinkedIn GitHub Google Scholar ← All tutorials Quanti
+- quantization-debugging (2): sentence 62 words: Ramin Anushiravani Tutorials Publications About Tutorials Publications About LinkedIn GitHub Google Scholar ← All tutorials Debugg; sentence 63 words: It reads MNIST images, small pictures of handwritten digits, through conv1 , a convolution layer that slides learned filters over
+- quantization-ptq-qat (3): sentence 87 words: Before you start The round trip Where the range should end Reading a weight histogram Convolution, pooling, linear layers What Bat; sentence 56 words: 3.2 QConfig sets the grid per tensor or per channel A QConfig tells PyTorch how to quantize each tensor: symmetric or asymmetric (; sentence 83 words: Their guideline has five rules: a KL-divergence scale (one number for how far apart two distributions sit) with a tolerance coeffi
+- random-forests (4): sentence 112 words: Before you start Decision trees and impurity, how mixed a node is Growing a tree, greedy questions to leaves Bias and variance, pa; sentence 61 words: For new window MATH , MATH is the call of tree MATH , where MATH counts the trees and MATH is the tree count; MATH is the share sa; sentence 69 words: MATH is the variance, the swing of the average call; MATH is the tree count, MATH counts the trees, MATH is tree MATH calling wind
+- react (1): sentence 95 words: Before you start Read Chain of Thought first for written steps Read Reinforcement Learning Basics first for what a policy is On th
+- reasoning-models (2): paragraph 204 words: def rule_reward(reply, known): start = reply.find("<think>") end = reply.find("</think>", start) thinking = "" if 0 <= s; sentence 92 words: Before you start Read Group Relative Policy Optimization first for the group update Read Chain of Thought first for written steps
+- reco (11): paragraph 206 words: import torch from torch import nn import torch.nn.functional as F from torch.optim import Adam from torch.utils.data imp; paragraph 191 words: def sq(t): return t.pow(2).sum() for epoch in range(20): for u, i, r in dl: bu = b_u(u).squeeze(1) bi = b_i(i).squeeze(1; paragraph 242 words: import numpy as np R = np.array([[2.5, 3.5, 0.0, 0.0], [3.0, 4.0, 4.5, 3.5]]) def arr(emb): w = emb.weight.detach() retu
+- regression (8): paragraph 214 words: import numpy as np rng = np.random.default_rng(0) X = rng.normal(size=(300, 2)) y = 5*X[:, 0] + 2*X[:, 1] + 2 lr, n_step; paragraph 267 words: import numpy as np rng = np.random.default_rng(0) X = rng.normal(size=(300, 2)) y = 5*X[:, 0] + 2*X[:, 1] + 2 ones = np.; paragraph 378 words: from sklearn.datasets import (make_regression) from sklearn import (linear_model as lm, model_selection as ms, pipeline,
+- regularization (1): sentence 94 words: Before you start Estimation error Bias and variance Generalization Gradient Descent Cross-Entropy Loss On this page 1 Overfitting
+- reinforce (4): paragraph 187 words: Why the log? The true push is an average over whole games: play many games, work out the push from each one, and average; paragraph 646 words: import gymnasium as gym, ale_py import torch from torch import nn from torch.distributions import (Categorical) gym.regi; paragraph 235 words: LEARNING_RATE = 0.0001 # how big a step each update takes DISCOUNT = 0.99 # how far ahead each push looks C_ENTROPY = 0.
+- resnet (2): paragraph 203 words: class Bottleneck(nn.Module): def __init__(self, i, m, s=1): super().__init__() o = 4 * m self.f = nn.Sequential(conv_bn(; sentence 97 words: Before you start Top-5 error What a conv layer costs 1×1 convolutions BatchNorm On this page 1 Deeper plain nets train worse 2 Res
+- retool (2): paragraph 400 words: MAX_BLOCKS = 4 # stand-in cap traces = [] for problem, answer in batch: trace = problem for block in range(MAX_BLOCKS):; sentence 113 words: Before you start Read Proximal Policy Optimization first for the clipped objective Read ReAct first for the thought and action loo
+- reverberation (3): sentence 89 words: Before you start Impulse response Convolution Decibels On this page 1 A room is a filter 2 Echoes 3 The parts of a room response 4; sentence 131 words: Method What is reported Wiener deconvolution, divides out a known MATH needs MATH ; useful only on the room’s minimum-phase part (; sentence 104 words: 11 When dereverberation goes wrong What you see Cause Fix The EDC flattens before MATH dB Background noise under the tail Fit MATH
+- reward-models (4): paragraph 265 words: import itertools, torch, torch.nn as nn, torch.nn.functional as F class RewardModel(nn.Module): # [1] language-model bod; paragraph 198 words: opt = torch.optim.Adam(rm.parameters(), lr=9e-6) # [1] InstructGPT's optimizer and rate sched = torch.optim.lr_scheduler; sentence 136 words: Before you start Aligning Language Models with RL Logistic Regression Cross-Entropy Loss RL Basics Supervised fine-tuning (SFT) Ad
+- rl (1): sentence 94 words: Before you start Probability Multilayer Perceptrons (MLP) On this page 1 Learning from rewards 2 The reinforcement learning loop 3
+- rl-alignment (5): paragraph 213 words: import torch logits = torch.randn(BATCH, LENGTH, VOCAB) # [1] model output: (batch, length, vocab) ids = torch.randint(0; paragraph 245 words: picked_pairs, answer_checker, few_harm_labels, ai_labeler, sft_first = True, False, False, False, False if picked_pairs:; paragraph 359 words: import torch def token_logp(model, ids, mask): # per-token log-probs of the reply: (batch, length - 1) logp = torch.log_
+- rl-continuous-actions (3): sentence 88 words: Before you start RL Basics Q-Learning Deep Q-Networks (DQN) Actor-Critic: A2C and A3C REINFORCE and the Baseline On this page 1 Ro; sentence 179 words: Method What it adds Actor kind Critics How it explores DDPG an actor outputs the torques, a critic scores them deterministic one a; sentence 58 words: Situation Go to Each try is costly, as on a real robot, and old steps must be reused SAC Learn the ideas on the simplest method DD
+- rl-methods (7): paragraph 295 words: Some robots learn from camera frames. Picture a robot learning to move by acting inside imagined experience: the model d; paragraph 184 words: Figure 5 shows the policy view after the run. Each arrow is the best move the robot can make from that cell, staying on; sentence 62 words: Before you start RL Basics Probability and Bayes Rule Gradient Descent Multilayer Perceptrons (MLP) On this page 1 What an agent c
+- rl-model-based (6): paragraph 334 words: import random, numpy as np alpha, gamma, eps, n = 0.1, 0.95, 0.1, 5 # Sutton and Barto, Example 8.1 values Q = np.zeros(; sentence 64 words: MATH is the temperature, and the counts are raised to 1 over MATH , taking each count to that power first: a count of 100 with tem; sentence 279 words: Method When How often it learns or plans Carries Cost Dyna-Q few states that fit in a table, rules unknown, real steps cost more t
+- rl-policy-gradients (1): paragraph 185 words: import gymnasium as gym import torch from torch.distributions import (Categorical) gamma = 0.99 env = gym.make("CartPole
+- rlaif (2): paragraph 201 words: import torch # [1] read "1" vs "2" def labeler_probs(logits, id_1, id_2): pair = torch.stack([logits[id_1], logits[id_2]; sentence 112 words: On this page 1 People are the slow, costly part 2 Ask a strong language model which is better 3 Labels from probabilities 4 From b
+- rlhf (3): paragraph 279 words: Proximal Policy Optimization (PPO) is the policy-gradient method that makes small, limited updates so MATH batch cannot; sentence 108 words: On this page 1 Why a score is not enough 2 One score per reply, small steps toward it 3 The objective and the reward per token 4 O; sentence 57 words: For a token that did badly, the advantage is negative, which swaps which score is smaller: when the ratio falls below the left edg
+- rmsprop (1): sentence 91 words: Before you start AdaGrad Per-weight step On this page 1 What RMSProp fixes 2 An average that forgets 3 How far back the average lo
+- rnn (6): paragraph 280 words: import numpy as np hidden_dim = 8 sequence = [np.random.randn(4) for _ in range(5)] W = np.random.randn(8, 4) * 0.1 U =; paragraph 280 words: rnn = nn.RNN(4, 8, batch_first=True) head = nn.Linear(8, 1) loss_fn = nn.MSELoss() params = list(rnn.parameters()) param; sentence 71 words: Ramin Anushiravani Tutorials Publications About Tutorials Publications About LinkedIn GitHub Google Scholar ← All tutorials On thi
+- rope (3): paragraph 193 words: The query and key here are made from their tokens by weights , numbers the model learned in training, and they belong to; paragraph 468 words: import torch torch.manual_seed(0) # same random draw every run B, h, T, d_k = 2, 4, 8, 16 BASE = 10000 inv_freq = BASE *; sentence 106 words: Ramin Anushiravani Tutorials Publications About Tutorials Publications About LinkedIn GitHub Google Scholar ← All tutorials Rotary
+- sac (10): paragraph 254 words: import torch import torch.nn as nn from torch.distributions import Normal import torch.nn.functional as F EPS_GUARD = 1e; paragraph 198 words: def sac_update(batch, actor, q1, q2, q1_t, q2_t, log_alpha, target_entropy): s, a, r, s2 = batch alpha = log_alpha.exp(); paragraph 284 words: a_new, logp = sample_action(actor, s) # the actor loss and; the temperature loss actor_loss = (alpha * logp - torch.min(
+- sam (1): sentence 103 words: Before you start Model errors Vector length Gradient descent update On this page 1 What SAM fixes 2 Score each point by its worst
+- sampling (6): paragraph 267 words: import numpy as np rng = np.random.default_rng(0) def softmax(z, tau): if tau <= 0: raise ValueError e = np.exp((z - z.m; paragraph 211 words: def top_p(p, pt): if pt <= 0: raise ValueError if pt >= 1: return p >= 0 o = np.argsort(-p,kind="stable") m = np.zeros(l; paragraph 457 words: def sample(z, tau, k, pt, pb): if tau == 0: return int(np.argmax(z)) if int(k) != k: raise ValueError if pb < 0: raise V
+- sarsa (4): paragraph 195 words: import gymnasium as gym import numpy as np env = gym.make("CliffWalking-v1") n_states = env.observation_space.n n_moves; paragraph 218 words: for episode in range(N_EPISODES): s, info = env.reset() terminated = False a = act(s, EPS) while not terminated: step =; sentence 118 words: Before you start Q-Learning RL Basics On this page 1 Why the edge route keeps falling 2 Counting the slip into the score 3 Scoring
+- scaling-laws (1): sentence 62 words: Ramin Anushiravani Tutorials Publications About Tutorials Publications About LinkedIn GitHub Google Scholar ← All tutorials On thi
+- search-rl (5): paragraph 218 words: rollout = ["<think> director?" + " </think>", "<search> director?" + " </search>", "<information>" + " by Bong Joon-ho",; sentence 76 words: Before you start The group comparison The clipped objective Thinking before answering The Thought Action Observation loop RL Basic; sentence 66 words: At each kept token, MATH is the chance ratio for that token and MATH is its advantage, how much better its answer scored than the
+- sentencepiece (3): paragraph 204 words: SentencePiece replaces every space with ▁ before splitting, and adds one at the start so a sentence’s first word splits; paragraph 226 words: The switches decide whether text comes back exactly, comes back changed, or comes back with an unknown marker. The vocab; sentence 61 words: SentencePiece takes the raw text as one stream of characters and builds on three ideas: no language-specific pre-tokenizer, every
+- simclr (1): sentence 87 words: Before you start InfoNCE loss Data Augmentation Linear probe On this page 1 SimCLR learns from one big batch 2 One batch becomes o
+- simsiam (1): sentence 89 words: Before you start Self-Supervised Learning BYOL: the collapse problem BYOL: predictor, stop-gradient, momentum encoder k-means clus
+- sliding-window-attention (10): paragraph 629 words: import torch N_TOKENS, WINDOW = 12, 4 n, w = N_TOKENS, WINDOW # tokens, window NEG_INF = float("-inf") mask = torch.full; paragraph 299 words: A model trained with a window, such as Mistral 7B, never reads a key older than the window, so its cache needs only MATH; paragraph 195 words: Longformer uses the window in an encoder, so it is centred: with a window of about MATH tokens in total, each token atte
+- spectral-subtraction (3): sentence 73 words: Before you start Frames Power per hertz Magnitude and phase On this page 1 Noise adds in power 2 Learn the noise in the pauses 3 S; sentence 73 words: 7 In practice Step How often, on what data State it keeps Cost Noise estimate once from leading silence, or again in each pause th; sentence 136 words: 8 When subtraction goes wrong What you see Likely cause What to do A door slam or passing car stays in Noise that changes is not i
+- squeeze-excitation (2): sentence 88 words: Ramin Anushiravani Tutorials Publications About Tutorials Publications About LinkedIn GitHub Google Scholar ← All tutorials On thi; sentence 66 words: The gate: to to, then a sigmoid to 0 to 1 In the SEBlock code here, for maps MATH of shape [ MATH , MATH , MATH , MATH ] (batch, c
+- ssl (3): paragraph 194 words: Two views of one photo are a positive pair ; views of other images are negatives . If the encoder gave every input the s; sentence 87 words: Ramin Anushiravani Tutorials Publications About Tutorials Publications About LinkedIn GitHub Google Scholar ← All tutorials Self-S; sentence 67 words: Non-contrastive methods match a target that gets no gradient: Bootstrap Your Own Latent (BYOL) predicts a slowly updated copy of i
+- ssl-failure-modes (1): sentence 116 words: Ramin Anushiravani Tutorials Publications About Tutorials Publications About LinkedIn GitHub Google Scholar ← All tutorials Self-S
+- stft (4): sentence 77 words: Before you start DFT Frequency resolution On this page 1 One spectrum for the whole clip hides when things happen 2 Frames, window; sentence 80 words: Window 3 dB width Highest side lobe Pick it when Rectangular 0.89 bins −13 dB the tone sits exactly on a bin, or nothing loud sits; sentence 67 words: Step How often, on what data State it keeps Cost STFT once per frame, every hop, on one windowed frame none; frames are independen
+- subword-tokenization (4): paragraph 248 words: def encode(word, merges, alphabet): symbols = tuple(ch if ch in alphabet else "<unk>" for ch in word) + ("</w>",) for pa; paragraph 273 words: from tokenizers import decoders, processors text = "the cat sat. return tokens " * 200 with open("corpus.txt", "w") as f; sentence 85 words: On this page 1 BPE merges the most frequent pair 2 Counting pairs and merging 3 Splitting new text with the merge list 4 Byte-leve
+- svd (5): paragraph 213 words: import numpy as np import librosa import torch sr = 8000 # samples per second t = np.arange(sr) / sr y = np.sin(2 * np.p; sentence 69 words: On this page 1 Any matrix, not just a square one 2 Turn, stretch, turn 3 Singular values are eigenvalues in disguise 4 Keep only t; sentence 199 words: where what is read or kept low-rank adaptation, LoRA a weight update built from a few directions, a few columns times a few rows,
+- svm (4): paragraph 211 words: import torch torch.manual_seed(3) # 400 posts X = torch.randn(400, 2) # 2 standardized word scores y = torch.sign(X[:, 0; paragraph 182 words: import numpy as np from sklearn import svm SVC = svm.SVC SVR = svm.SVR OneClassSVM = svm.OneClassSVM rng = np.random.def; paragraph 266 words: import numpy as np from sklearn import svm LinearSVC = svm.LinearSVC rng = np.random.default_rng(4) hi = rng.poisson(3,
+- td3 (4): paragraph 509 words: import torch.nn.functional as F def td3_update(s, a, r, s2, done, step): noise = (torch.randn_like(a) * target_noise).cl; sentence 148 words: Before you start RL Basics Deep Deterministic Policy Gradient (DDPG): Actor and Critic Training DDPG: Target Networks, Replay and; sentence 67 words: The paper's runs use a discount close to one, a small exploration noise, a small random nudge added to the torques the arm actuall
+- tokenizers (4): paragraph 187 words: Figure 10 runs a small BPE trained on this site’s tutorial text, so its vocabulary is far smaller than GPT-4o’s. That is; paragraph 192 words: import tiktoken def num_tokens(text, name): enc = tiktoken.get_encoding(name) return len(enc.encode(text)) text = "tikto; paragraph 248 words: opts = {"tokenize": False} opts["add_generation_prompt"] = True f = t.apply_chat_template prompt = f(messages, **opts) o
+- tool-r1 (6): sentence 71 words: Before you start The group comparison The code rollout The Thought Action Observation loop On this page 1 JSON calls cannot share; sentence 56 words: JSON calls Code calls call 1 { "tool": "web_qa", "query": "tallest dam" } result pasted in { "tool": "visit_qa", "page": "Jinping-; sentence 69 words: At each kept token, MATH is the ratio of the new chance of the token to its chance under the policy that wrote the rollout, with M
+- toolformer (1): sentence 88 words: Before you start Read Cross-Entropy Loss first for the filter loss Read Decoding first for writing and pausing On this page 1 The
+- torl (4): paragraph 219 words: for prob, answer in problems: trace = model.generate(prob) while trace.has_code(): code = trace.last_block() out = sandb; sentence 75 words: Before you start The group comparison Thinking before answering The Thought Action Observation loop RL Basics On this page 1 Learn; sentence 66 words: MATH reasoning in words MATH code written MATH output of the code MATH the history so far MATH the step reached MATH one step in t
+- transformer-architectures (7): paragraph 275 words: from math import log vocab = ["Paris", "France", "London", "Berlin"] probs = [0.05, 0.70, 0.15, 0.10] true_id = vocab.in; paragraph 420 words: import torch import torch.nn as nn from torch.nn import (TransformerEncoder as Stack, TransformerEncoderLayer as Layer); paragraph 261 words: def forward(self, idx): t = idx.size(1) x = self.tok(idx) pos = self.pos.weight[:t] x = x + pos ones = torch.ones(t, t,
+- transformer-block (9): paragraph 272 words: import torch import torch.nn as nn from torch.nn import (MultiheadAttention as MHA) class Block(nn.Module): def __init__; paragraph 191 words: WARMUP = 4000 def lrate(step, d_model=512, warmup=WARMUP): step = max(step, 1) # guard a = step ** -0.5 # decay b = step; paragraph 290 words: import torch import torch.nn as nn (D_MODEL, HEADS, D_FF, N_LAYERS) = (512, 8, 2048, 6) cfg = dict(dropout=0.1, batch_fi
+- transformer-cost (8): paragraph 229 words: This count prices dense attention, scoring every pair in the full square. A causal implementation that skips blocked blo; paragraph 190 words: def layer_costs(n, d, d_ff=None): if d_ff is None: d_ff = 4 * d attention = 4*n*n*d # table + mix ffn = 4*n*d*d_ff # wid; paragraph 183 words: In training and prefill , scores for the whole sequence are computed in one pass, unless prefill is split into chunks ov
+- transformer-position-masking (9): paragraph 221 words: Unmasked attention sees the tokens with no order among them, like a set rather than a sentence, and a causal mask alone; paragraph 217 words: import torch N_TOKENS, D_MODEL = 6, 8 def attention(Q, K, V): S = Q @ K.T / Q.size(-1) ** 0.5 return S.softmax(dim=-1) @; paragraph 309 words: import numpy as np N_POS, D_MODEL = 16, 8 BASE = 10000 def positional_encoding(n, d): pos = np.arange(n)[:, None] # (n,1
+- transformers (9): paragraph 231 words: import torch SEQ_LEN, HEAD_DIM, VALUE_DIM = 6, 8, 8 def attention(Q, K, V): d_k = Q.size(-1) S = (Q @ K.transpose(-2, -1; paragraph 353 words: import torch import torch.nn as nn import torch.nn.functional as F BATCH, SEQ_LEN, WIDTH, HEADS = (2, 6, 32, 4) B, T, d,; paragraph 424 words: import torch import torch.nn as nn import torch.nn.functional as F (BATCH, SEQ_LEN, MODEL_WIDTH, HEADS, LEN_A, LEN_B, N_
+- trees (5): paragraph 207 words: def best_split(X, y): best = (0.0, None, None) for j, thr in splits(X): left = X[:, j] <= thr f = left.mean() gl = gini(; paragraph 271 words: import numpy as np from sklearn.tree import (DecisionTreeRegressor) rng = np.random.default_rng(5) X = rng.random((140,; paragraph 208 words: base = Tree(random_state=SEED) path = (base.cost_complexity_pruning_path(X_tr, y_tr)) alphas = path.ccp_alphas trees = [
+- tsne (4): paragraph 191 words: for it in range(1000): ramp = min(max((it-150)/100,0),1) e = 4 - 3*ramp mom = 0.5 + 0.3*ramp D = Y[:, None] - Y[None] d2; sentence 102 words: Before you start The Gaussian bell curve, a bump that falls as distance grows Principal component analysis, the widest straight di; sentence 87 words: MATH raw closeness of point j to point i MATH distance between points i and j MATH point i width, set by perplexity MATH chance po
+- uncertainty-weighting (3): paragraph 295 words: import torch import torch.nn as nn from torch.optim import Adam s = nn.Parameter(torch.zeros(K)) # s[i] = log sigma_i^2; sentence 62 words: Before you start The gradient descent update Shared trunk and task heads Weighted sum of task losses On this page 1 Hand-tuned los; sentence 66 words: …” 7 Implementation in PyTorch Builds on Adam (Adaptive Optimizers: AdaGrad, RMSProp and Adam, Section 4 ) and weight decay (Optim
+- unigram-tokenizer (5): paragraph 218 words: Training needs a seed list and a way to judge each piece. The seed is every character plus the corpus’s most frequent su; sentence 71 words: On this page 1 Unigram starts big and prunes 2 Splitting with piece probabilities 3 Finding the best split with Viterbi 4 Training; sentence 63 words: The loss for each piece is an estimate, not a full retrain per candidate: removing every piece in turn and refitting EM each time
+- vgg (1): sentence 79 words: Before you start Top-5 error Stacking small kernels What a conv layer costs AlexNet On this page 1 Depth as the only variable 2 Wh
+- wiener-filter (5): sentence 85 words: Before you start Power per hertz Subtraction gain Frames On this page 1 The gain from two PSDs 2 The gain across frequency 3 Why i; sentence 61 words: 1 The gain from two PSDs Builds on the decibel (Audio & Signals Basics, section MATH ) and SNR (ADC Fundamentals, section MATH ) A; sentence 67 words: 3 Why it is the best guess Builds on Bayes’ rule (Probability and Bayes Rule, section 4) and the bell curve (Probability and Bayes
+- wordpiece (3): paragraph 221 words: import tokenizers as tk mod, dec = tk.models, tk.decoders n, pt = tk.normalizers,tk.pre_tokenizers wp = tk.Tokenizer(mod; sentence 78 words: On this page 1 WordPiece merges pairs that belong together 2 The score rewards pairs that belong together 3 The ## prefix and the; sentence 70 words: Each block shows the top six of the eleven pairs, ranked top to bottom, the bar length showing the count in the top block and the
+- xgboost (3): paragraph 184 words: import numpy as np from xgboost import (XGBClassifier) rng = np.random.default_rng(11) def make(n): # 800 train, 200 hel; paragraph 246 words: import numpy as np import lightgbm as lgb rng = np.random.default_rng(11) def make(n): # same synthetic windows y = rng.; sentence 122 words: Before you start Gradient boosting as gradient descent, each tree steps against the loss slope Learning rate and rounds, step size
+
+### Pattern class 44. Animation with no reduced motion, focus outline removed, candidates
+
+Count 51 on 49 pages. Worst: distributions 2, cnn-receptive-fields 2, wordpiece 1, unigram-tokenizer 1, tokenizers 1, svm 1, subword-tokenization 1, ssl 1.
+Rule: No blinking or flashing, animation respects reduced motion, focus always visible, marker and highlight steady. Candidate files need rendered and keyboard proof.
+Root mechanism to fix: the shared source, shared CSS, shared player, or shared gate that let this class ship, plus every page local defeat. Fix the mechanism once so it scales to every tutorial, page, figure, equation, code block, tool, and walkthrough, then fix every listed instance.
+Gate: error gate at zero confirmed instances across all 194 tutorials, census before and after with remaining named, rendered proof at 390px dark and light after reload, screenshots per class, marker and ear proof where narration is involved. No clearing before Ramin confirms on his phone.
+Granularity: every instance listed, compact per page. Instances:
+- adaptive-filters (1): 09-inline.js requestAnimationFrame no reduced motion check in file
+- alphazero (1): 03-inline.js requestAnimationFrame no reduced motion check in file
+- beam-search (1): 04-inline.js requestAnimationFrame no reduced motion check in file
+- class-imbalance (1): 02-inline.js requestAnimationFrame no reduced motion check in file
+- cnn-receptive-fields (2): 04-inline.js requestAnimationFrame no reduced motion check in file; 05-inline.js requestAnimationFrame no reduced motion check in file
+- contrastive-learning (1): 04-inline.js requestAnimationFrame no reduced motion check in file
+- cross-attention (1): 01-inline.js requestAnimationFrame no reduced motion check in file
+- data-augmentation (1): 02-inline.js requestAnimationFrame no reduced motion check in file
+- ddpg (1): 03-inline.js requestAnimationFrame no reduced motion check in file
+- ddpg-training (1): 04-inline.js requestAnimationFrame no reduced motion check in file
+- decoding (1): 04-inline.js requestAnimationFrame no reduced motion check in file
+- diffusion (1): 07-inline.js requestAnimationFrame no reduced motion check in file
+- diffusion-guidance (1): 08-inline.js requestAnimationFrame no reduced motion check in file
+- diffusion-sampling (1): 07-inline.js requestAnimationFrame no reduced motion check in file
+- diffusion-training (1): 07-inline.js requestAnimationFrame no reduced motion check in file
+- distributions (2): 04-inline.js requestAnimationFrame no reduced motion check in file; 05-inline.js requestAnimationFrame no reduced motion check in file
+- dqn (1): 04-inline.js requestAnimationFrame no reduced motion check in file
+- dreamer (1): 03-inline.js requestAnimationFrame no reduced motion check in file
+- dropout (1): 02-inline.js requestAnimationFrame no reduced motion check in file
+- dyna (1): 03-inline.js requestAnimationFrame no reduced motion check in file
+- gans (1): 02-inline.js requestAnimationFrame no reduced motion check in file
+- generative-models (1): 03-inline.js requestAnimationFrame no reduced motion check in file
+- gradient-descent (1): 02-inline.js requestAnimationFrame no reduced motion check in file
+- gradvac (1): page.css outline none, focus visible risk
+- grouped-query-attention (1): 04-inline.js requestAnimationFrame no reduced motion check in file
+- ica (1): page.css outline none, focus visible risk
+- l1-l2-regularization (1): 02-inline.js requestAnimationFrame no reduced motion check in file
+- lti-convolution (1): 08-inline.js requestAnimationFrame no reduced motion check in file
+- mixup (1): 02-inline.js requestAnimationFrame no reduced motion check in file
+- moe-bias-balancing (1): 03-inline.js requestAnimationFrame no reduced motion check in file
+- nmf (1): page.css outline none, focus visible risk
+- pca (1): page.css outline none, focus visible risk
+- qat (1): 03-inline.js requestAnimationFrame no reduced motion check in file
+- qformer (1): 03-inline.js requestAnimationFrame no reduced motion check in file
+- reco (1): page.css outline none, focus visible risk
+- regularization (1): 02-inline.js requestAnimationFrame no reduced motion check in file
+- reinforce (1): 04-inline.js requestAnimationFrame no reduced motion check in file
+- resnet (1): 03-inline.js requestAnimationFrame no reduced motion check in file
+- rl-continuous-actions (1): 02-inline.js requestAnimationFrame no reduced motion check in file
+- rl-methods (1): 03-inline.js requestAnimationFrame no reduced motion check in file
+- sac (1): 03-inline.js requestAnimationFrame no reduced motion check in file
+- sampling (1): 04-inline.js requestAnimationFrame no reduced motion check in file
+- sentencepiece (1): 03-inline.js requestAnimationFrame no reduced motion check in file
+- ssl (1): 04-inline.js requestAnimationFrame no reduced motion check in file
+- subword-tokenization (1): 04-inline.js requestAnimationFrame no reduced motion check in file
+- svm (1): 04-inline.js requestAnimationFrame no reduced motion check in file
+- tokenizers (1): 15-inline.js requestAnimationFrame no reduced motion check in file
+- unigram-tokenizer (1): 03-inline.js requestAnimationFrame no reduced motion check in file
+- wordpiece (1): 03-inline.js requestAnimationFrame no reduced motion check in file
+
+### Pattern class 45. Long intro before first visual, text only sections, candidates
+
+Count 75 on 64 pages. Worst: deepseek-r1 4, rlaif 3, grpo 3, transformer-cost 2, regression 2, dreamer 2, building-agents 2, xgboost 1.
+Rule: A good tutorial looks inside the architecture carried by equations, figures, plots, and diagrams. Long text before the first visual and text only sections get a real visual or get cut.
+Root mechanism to fix: the shared source, shared CSS, shared player, or shared gate that let this class ship, plus every page local defeat. Fix the mechanism once so it scales to every tutorial, page, figure, equation, code block, tool, and walkthrough, then fix every listed instance.
+Gate: error gate at zero confirmed instances across all 194 tutorials, census before and after with remaining named, rendered proof at 390px dark and light after reload, screenshots per class, marker and ear proof where narration is involved. No clearing before Ramin confirms on his phone.
+Granularity: every instance listed, compact per page. Instances:
+- adagrad (1): 467 words before first figure
+- adam (1): 768 words before first figure
+- adamw (1): 659 words before first figure
+- adaptive-optimizers (1): 1039 words before first figure
+- adc (1): 717 words before first figure
+- agents-intro (1): 03-3-thirteen-families-one-change-each.html 379 words no figure equation code table or tool
+- attention-masks (1): 721 words before first figure
+- beam-search (1): 1062 words before first figure
+- blip (1): 513 words before first figure
+- building-agents (2): 538 words before first figure; 04-4-tools-deserve-the-same-care-as-prompts.html 363 words no figure equation code table or tool
+- cnn-architectures (1): 467 words before first figure
+- cnn-receptive-fields (1): 480 words before first figure
+- constitutional-ai (1): 455 words before first figure
+- cross-attention (1): 1127 words before first figure
+- crossentropy-loss (1): 822 words before first figure
+- darts (1): 479 words before first figure
+- data-augmentation (1): 541 words before first figure
+- deepseek-r1 (4): 482 words before first figure; 03-rule-rewards.html 454 words no figure equation code table or tool; 15-when.html 365 words no figure equation code table or tool; 17-failure-modes.html 622 words no figure equation code table or tool
+- dino (1): 1205 words before first figure
+- dpo (1): 512 words before first figure
+- dreamer (2): 03-world-models.html 486 words no figure equation code table or tool; 19-dr-practice.html 425 words no figure equation code table or tool
+- dropout (1): 611 words before first figure
+- gmm (1): 05-5-k-means-is-the-hard-label-limit.html 414 words no figure equation code table or tool
+- gradient-boosting (1): 04-4-learning-rate-and-number-of-rounds.html 426 words no figure equation code table or tool
+- grpo (3): 592 words before first figure; 13-unified.html 356 words no figure equation code table or tool; 19-failure-modes.html 1053 words no figure equation code table or tool
+- knn (1): 1533 words before first figure
+- l1-l2-regularization (1): 509 words before first figure
+- logistic (1): 933 words before first figure
+- lti-convolution (1): 532 words before first figure
+- mcp (1): 652 words before first figure
+- mixup (1): 1329 words before first figure
+- moco (1): 469 words before first figure
+- moe-bias-balancing (1): 922 words before first figure
+- mrkl (1): 534 words before first figure
+- normalization (1): 528 words before first figure
+- normalization-quantization (1): 542 words before first figure
+- ppo (1): 533 words before first figure
+- quantization (1): 648 words before first figure
+- react (1): 541 words before first figure
+- reasoning-models (1): 651 words before first figure
+- regression (2): 1006 words before first figure; 03-3-gradient-descent-on-a-two-feature-fit.html 528 words no figure equation code table or tool
+- resnet (1): 452 words before first figure
+- retool (1): 483 words before first figure
+- rl-policy-gradients (1): 676 words before first figure
+- rlaif (3): 526 words before first figure; 13-in-practice.html 400 words no figure equation code table or tool; 15-when.html 375 words no figure equation code table or tool
+- rlhf (1): 565 words before first figure
+- rmsprop (1): 457 words before first figure
+- rnn (1): 533 words before first figure
+- rope (1): 501 words before first figure
+- sac (1): 13-sac-practice.html 590 words no figure equation code table or tool
+- sampling (1): 670 words before first figure
+- scaling-laws (1): 516 words before first figure
+- search-rl (1): 536 words before first figure
+- sentencepiece (1): 06-6-does-sentencepiece-give-the-text-back.html 464 words no figure equation code table or tool
+- simclr (1): 1026 words before first figure
+- simsiam (1): 473 words before first figure
+- ssl-failure-modes (1): 07-7-references.html 380 words no figure equation code table or tool
+- td3 (1): 13-td3-practice.html 941 words no figure equation code table or tool
+- torl (1): 521 words before first figure
+- transformer-architectures (1): 07-7-references.html 548 words no figure equation code table or tool
+- transformer-block (1): 961 words before first figure
+- transformer-cost (2): 1028 words before first figure; 01-1-each-technique-cuts-a-different-part.html 434 words no figure equation code table or tool
+- transformer-position-masking (1): 615 words before first figure
+- xgboost (1): 05-5-pricing-leaves.html 458 words no figure equation code table or tool
+
+### Pattern class 46. Inconsistent Figure and Table reference style
+
+Count 10 on 8 pages. Worst: gan-training 2, diffusion 2, reco 1, kv-cache 1, flash-attention 1, dqn 1, diffusion-guidance 1, adaptive-filters 1.
+Rule: One reference style everywhere, Figure N and Table N, marker opens the exact figure or table. No abbreviations, no lowercase drift.
+Root mechanism to fix: the shared source, shared CSS, shared player, or shared gate that let this class ship, plus every page local defeat. Fix the mechanism once so it scales to every tutorial, page, figure, equation, code block, tool, and walkthrough, then fix every listed instance.
+Gate: error gate at zero confirmed instances across all 194 tutorials, census before and after with remaining named, rendered proof at 390px dark and light after reload, screenshots per class, marker and ear proof where narration is involved. No clearing before Ramin confirms on his phone.
+Granularity: every instance listed, compact per page. Instances:
+- adaptive-filters (1): Fig. abbreviation x1
+- diffusion (2): Eq. abbreviation x3; lowercase figure reference x1
+- diffusion-guidance (1): Eq. abbreviation x2
+- dqn (1): lowercase table reference x1
+- flash-attention (1): lowercase table reference x1
+- gan-training (2): Eq. abbreviation x1; lowercase figure reference x2
+- kv-cache (1): lowercase table reference x2
+- reco (1): lowercase table reference x2
+

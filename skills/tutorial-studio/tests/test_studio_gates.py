@@ -1161,6 +1161,67 @@ class TestSiteWideModernThemeAndPrivacyGates(unittest.TestCase):
         self.assertIn("Step 1: First idea", html_out)
         self.assertNotIn("<figcaption", html_out)
 
+    def test_r390_17_18_19_and_speaker_sync_gates(self):
+        import importlib.util
+        spec_r = importlib.util.spec_from_file_location(
+            "audit_rendered_390_v3",
+            os.path.join(REPO_ROOT, "skills", "tutorial-studio", "tools", "audit_rendered_390.py"),
+        )
+        mod_r = importlib.util.module_from_spec(spec_r)
+        spec_r.loader.exec_module(mod_r)
+        errs, _ = mod_r.evaluate_probe_payload(
+            {
+                "theme": "dark", "innerWidth": 390, "overflowPx": 0, "preOverflowViewport": 0,
+                "codeBlockCount": 0, "unhighlightedCodeBlocks": 0, "coloredTerms": 5,
+                "meansColored": 0, "boldProseStrong": 0, "openRefsAtRest": 0,
+                "seqNavCount": 2, "topSeqHasAll": True, "bottomSeqHasAll": False,
+                "bottomSeqVisibleTitles": 2, "badEqHeads": [], "hiddenEqLines": 0,
+                "truncEqHeads": [], "disclaimerHit": "", "printAssertHits": 0,
+                "logPlotHits": 0, "outputBoxCount": 0, "badGutterCount": 0,
+                "whiteBoxes": [], "badStepDots": 0, "boxedEqTerms": 0,
+                "badDropHeads": [], "dupFigHeads": 0, "darkSvgText": [],
+                "svgBleedLeft": 0, "uncoloredEqLines": 0, "lowContrastToolText": [],
+                "visibleFigCaps": 0, "boldUnderFig": 0, "missingStepPrefix": 0,
+                "missingStepCaption": 1,
+                "narrowOrOffCenterFigs": ["fig-narrow:share=0.55,off=0"],
+                "badSvgFonts": ["TinyLabel:4.2px/w400", "HugeLabel:25.0px/w700"],
+            },
+            rc=0, dom_len=5000,
+        )
+        self.assertTrue(any("R390-17" in e and "missingStepCaption=1" in e for e in errs), errs)
+        self.assertTrue(any("R390-18" in e and "fig-narrow" in e for e in errs), errs)
+        self.assertTrue(any("R390-19" in e and "TinyLabel" in e for e in errs), errs)
+
+        # FIG-CAP-DROP-1 catches .paper-caption outside .fig-drop
+        with tempfile.TemporaryDirectory() as tmp:
+            _make_page(
+                tmp,
+                "t-paper-cap",
+                '<figure id="f1"><svg viewBox="0 0 100 50"></svg><p class="paper-caption">Figure 1. LoRA.</p></figure>',
+            )
+            errs_pc, _ = audit_page(tmp, "t-paper-cap.html")
+            self.assertTrue(any(e.startswith("FIG-CAP-DROP-1") for e in errs_pc), errs_pc)
+
+        # SPEAKER-SYNC-1 fails when script has student unit missing from sidecar
+        spec_s = importlib.util.spec_from_file_location(
+            "sync_sidecar_speakers",
+            os.path.join(REPO_ROOT, "skills", "tutorial-studio", "tools", "sync_sidecar_speakers.py"),
+        )
+        mod_s = importlib.util.module_from_spec(spec_s)
+        spec_s.loader.exec_module(mod_s)
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as tmp:
+            pdir = Path(tmp) / "podcasts"
+            pdir.mkdir()
+            (pdir / "demo-walkthrough-script.json").write_text(json.dumps({
+                "sections": [{"units": [{"speaker": "narrator", "spoken": "Hi"}, {"speaker": "student", "spoken": "Why?"}]}]
+            }))
+            (pdir / "demo-walkthrough-sidecar.json").write_text(json.dumps({
+                "segments": [{"startSeconds": 0}, {"startSeconds": 5}]
+            }))
+            _, s_errs, _ = mod_s.audit_or_sync(Path(tmp), apply=False)
+            self.assertTrue(any("SPEAKER-SYNC-1" in e for e in s_errs), s_errs)
+
 
 if __name__ == "__main__":
     unittest.main()

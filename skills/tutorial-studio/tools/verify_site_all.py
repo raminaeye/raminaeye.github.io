@@ -28,6 +28,7 @@ def build_checks(resume: str, catalog: str, catalog_json: str) -> list[tuple[str
         ("resume-real-waveforms", [sys.executable, "skills/interactive-resume/tools/gen_waveform.py", "--check", resume]),
         ("adaptive-dark-svgs", [sys.executable, "skills/tutorial-studio/tools/migrate_svg_dark.py", "--check-adaptive-only"]),
         ("manifest-secs-sync", [sys.executable, "skills/tutorial-studio/tools/sync_manifest.py", "--check"]),
+        ("sidecar-speaker-sync", [sys.executable, "skills/tutorial-studio/tools/sync_sidecar_speakers.py", "--check"]),
         ("studio-unit-tests", [sys.executable, "-W", "ignore::ResourceWarning", "-m", "unittest", "discover", "-s", "skills/tutorial-studio/tests"]),
         ("video-tool-tests", [sys.executable, "-W", "ignore::ResourceWarning", "-m", "unittest", "discover", "-s", "skills/making-videos-that-hold-together/tests"]),
     ]

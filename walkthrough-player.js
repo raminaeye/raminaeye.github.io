@@ -721,7 +721,7 @@
      here too so the download stores into the same caches; they only
      ever change when the stored format changes. */
   var DL_AUDIO_CACHE = 'wt-audio-v1';
-  var DL_STATIC_CACHE = 'wt-static-v264';
+  var DL_STATIC_CACHE = 'wt-static-v265';
   var DL_MUSIC_CACHE = 'wt-music-v1';
 
   /* What the download saves. One button caches the whole walkthrough:
@@ -3494,6 +3494,18 @@
         d.classList.add(drops[i][1]);
         var h = d.querySelector(drops[i][2]);
         if (h) h.setAttribute('aria-expanded', 'true');
+      }
+    }
+    /* When the topic itself is a figure (or a part inside one), open its
+       figure dropdown so the reader sees the focused explanation during the
+       conversation exchange (e.g. SARSA Figure 4 #sarsa-two-drop). */
+    var fig = (el.tagName && el.tagName.toLowerCase() === 'figure') ? el : el.closest('figure, .figure');
+    if (fig && fig.querySelector) {
+      var fd = fig.querySelector('.fig-drop');
+      if (fd && !fd.classList.contains('fig-open')) {
+        fd.classList.add('fig-open');
+        var fh = fd.querySelector('.fig-drop-head');
+        if (fh) fh.setAttribute('aria-expanded', 'true');
       }
     }
   }

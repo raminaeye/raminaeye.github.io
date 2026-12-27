@@ -373,11 +373,11 @@ JS_PROBE = r"""
         }
       }
     }
-    // R390-17: 0 visible figcaption / Figure-prefixed .caption outside .fig-drop-body/.wk-panel,
-    // 0 bold text under figures, and 0 .wk-panel .wk-step-title missing 'Step N:' prefix
+    // R390-17: 0 visible figcaption / .paper-caption / .fig-cap / non-table figure .caption outside .fig-drop-body/.wk-panel,
+    // 0 bold text under figures, 0 .wk-panel .wk-step-title missing 'Step N:', and 0 stepped demos without a visible step caption
     var visibleFigCaps = 0;
     var boldUnderFig = 0;
-    var capNodes = document.querySelectorAll('figcaption, p.caption, div.caption');
+    var capNodes = document.querySelectorAll('figcaption, .paper-caption, .fig-cap, p.caption, div.caption');
     for (var fci = 0; fci < capNodes.length; fci++) {
       var fcn = capNodes[fci];
       if (fcn.closest('.fig-drop-body, .wk-panel, .eq-drop-body, .code-drop-body, .ref-drop-body, .tbl-drop-body')) continue;
@@ -385,7 +385,13 @@ JS_PROBE = r"""
       var fcs = getComputedStyle(fcn);
       if (fcr.width === 0 || fcr.height === 0 || fcs.display === 'none' || fcs.visibility === 'hidden') continue;
       var fct2 = (fcn.textContent || '').trim();
-      if (fcn.tagName.toUpperCase() === 'FIGCAPTION' || /^Figure\s+\d+/i.test(fct2)) visibleFigCaps++;
+      var prevEl = fcn.previousElementSibling;
+      var isTblCap = (prevEl && prevEl.tagName === 'TABLE') || /^Table\s+\d+/i.test(fct2) || /^(?:Rates,\s*state|Values\s+rounded)/i.test(fct2);
+      if (!isTblCap) {
+        var isPaperOrFig = fcn.classList && (fcn.classList.contains('paper-caption') || fcn.classList.contains('fig-cap'));
+        var inFigCtx = !!fcn.closest('figure, .figure, .diagram, .demo, .gv-case');
+        if (fcn.tagName.toUpperCase() === 'FIGCAPTION' || isPaperOrFig || /^Figure\s+\d+/i.test(fct2) || inFigCtx) visibleFigCaps++;
+      }
       if (parseInt(fcs.fontWeight || '400', 10) >= 600) boldUnderFig++;
     }
     var missingStepPrefix = 0;
@@ -395,6 +401,64 @@ JS_PROBE = r"""
       if (stt && !/^Step\s+\d+\s*:/i.test(stt)) missingStepPrefix++;
       var stw = parseInt(getComputedStyle(stepTitles[sti2]).fontWeight || '400', 10);
       if (stw >= 600) boldUnderFig++;
+    }
+    var missingStepCaption = 0;
+    var steppedDemos = document.querySelectorAll('.demo, figure.aud-tool, figure.tool-fig');
+    for (var sdi = 0; sdi < steppedDemos.length; sdi++) {
+      var sdEl = steppedDemos[sdi];
+      if (!sdEl.querySelector('.wk-dots, .aud-dots, .step-dot, .wt-stepdot, .dt-dot, .nas-dot, .kd-dot, .qsw-dot, .it-dot, .cycle-dot')) continue;
+      var capEl = sdEl.querySelector('.wk-panel:not([hidden]), .aud-step, .aud-read, .demo-read, .step-outcome, .rl-out, .dt-final, .dr-outcome, .hb-runlen, .mu-outcome, .rm-outcome, [id*="Step"], [id*="step"], [id*="Outcome"], [id*="outcome"], [class*="step-title"], [class*="readout"], .demo-title');
+      if (!capEl || !(capEl.textContent || '').trim()) missingStepCaption++;
+    }
+    // R390-18: rendered <figure> width share (>= 85% of content column) and centering (<= 14px off-center) at 390px
+    var colW = 326;
+    var bodyPs = document.querySelectorAll('main > p, article > p, body > p');
+    for (var bpi = 0; bpi < bodyPs.length; bpi++) {
+      var bpr = bodyPs[bpi].getBoundingClientRect();
+      if (bpr.width >= 260 && bpr.width <= winW) { colW = Math.max(colW, bpr.width); break; }
+    }
+    var narrowOrOffCenterFigs = [];
+    var allFigs = document.querySelectorAll('figure');
+    for (var fwi = 0; fwi < allFigs.length && narrowOrOffCenterFigs.length < 5; fwi++) {
+      var fw = allFigs[fwi];
+      if (fw.classList.contains('table-wrap')) continue;
+      var fwr = fw.getBoundingClientRect();
+      if (fwr.width < 80 || fwr.height < 40) continue;
+      var share = fwr.width / Math.max(1, colW);
+      var centerOff = Math.abs((fwr.left + fwr.right) / 2 - winW / 2);
+      if (share < 0.85 || centerOff > 14) {
+        narrowOrOffCenterFigs.push((fw.id || 'fig#' + fwi) + ':share=' + share.toFixed(2) + ',off=' + Math.round(centerOff));
+      }
+    }
+    // R390-19: rendered effective SVG text font-size bounds at 390px (6.0px <= effPx <= 22.0px, weight < 600)
+    var badSvgFonts = [];
+    var figSvgs = document.querySelectorAll('figure svg, .figure svg');
+    for (var fsi = 0; fsi < figSvgs.length && badSvgFonts.length < 5; fsi++) {
+      var fsvg = figSvgs[fsi];
+      if (fsvg.getAttribute('aria-hidden') === 'true' || fsvg.closest('.katex')) continue;
+      var fsr = fsvg.getBoundingClientRect();
+      if (fsr.width < 150 || fsr.height < 40) continue;
+      var vb = (fsvg.getAttribute('viewBox') || '').trim().split(/[\s,]+/);
+      if (vb.length !== 4) continue;
+      var vbW = parseFloat(vb[2]);
+      if (!vbW || vbW <= 120) continue;
+      var sc = fsr.width / vbW;
+      var tnodes = fsvg.querySelectorAll('text');
+      for (var tni2 = 0; tni2 < tnodes.length && badSvgFonts.length < 5; tni2++) {
+        var tn = tnodes[tni2];
+        var ttxt = (tn.textContent || '').trim();
+        if (!ttxt || ttxt.length <= 2) continue;
+        var tnr = tn.getBoundingClientRect();
+        if (tnr.width === 0 || tnr.height === 0) continue;
+        var tncs = getComputedStyle(tn);
+        if (tncs.display === 'none' || tncs.visibility === 'hidden' || parseFloat(tncs.opacity || '1') < 0.3) continue;
+        var rawFs = parseFloat(tncs.fontSize) || 0;
+        var effPx = rawFs * sc;
+        var fw2 = parseInt(tncs.fontWeight || '400', 10);
+        if ((rawFs > 5 && effPx < 5.5) || effPx > 22.0 || fw2 >= 600) {
+          badSvgFonts.push(ttxt.slice(0, 14) + ':' + effPx.toFixed(1) + 'px/w' + fw2);
+        }
+      }
     }
     var out = {
       url: window.location.href,
@@ -433,7 +497,10 @@ JS_PROBE = r"""
       lowContrastToolText: lowContrastToolText,
       visibleFigCaps: visibleFigCaps,
       boldUnderFig: boldUnderFig,
-      missingStepPrefix: missingStepPrefix
+      missingStepPrefix: missingStepPrefix,
+      missingStepCaption: missingStepCaption,
+      narrowOrOffCenterFigs: narrowOrOffCenterFigs,
+      badSvgFonts: badSvgFonts
     };
     var sc = document.createElement('script');
     sc.type = 'application/json';
@@ -519,11 +586,16 @@ def evaluate_probe_payload(payload: dict | None, rc: int = 0, dom_len: int = 0) 
         errs.append(f"R390-15 ({theme}): darkSvgText={payload.get('darkSvgText')}, svgBleedLeft={payload.get('svgBleedLeft', 0)}")
     if payload.get("uncoloredEqLines", 0) > 0 or (theme == "dark" and payload.get("lowContrastToolText")):
         errs.append(f"R390-16 ({theme}): uncoloredEqLines={payload.get('uncoloredEqLines', 0)}, lowContrastToolText={payload.get('lowContrastToolText')}")
-    if payload.get("visibleFigCaps", 0) > 0 or payload.get("boldUnderFig", 0) > 0 or payload.get("missingStepPrefix", 0) > 0:
+    if payload.get("visibleFigCaps", 0) > 0 or payload.get("boldUnderFig", 0) > 0 or payload.get("missingStepPrefix", 0) > 0 or payload.get("missingStepCaption", 0) > 0:
         errs.append(
             f"R390-17 ({theme}): visibleFigCaps={payload.get('visibleFigCaps', 0)}, "
-            f"boldUnderFig={payload.get('boldUnderFig', 0)}, missingStepPrefix={payload.get('missingStepPrefix', 0)}"
+            f"boldUnderFig={payload.get('boldUnderFig', 0)}, missingStepPrefix={payload.get('missingStepPrefix', 0)}, "
+            f"missingStepCaption={payload.get('missingStepCaption', 0)}"
         )
+    if payload.get("narrowOrOffCenterFigs"):
+        errs.append(f"R390-18 ({theme}): narrow or off-center figure(s) at 390px: {payload['narrowOrOffCenterFigs']}")
+    if payload.get("badSvgFonts"):
+        errs.append(f"R390-19 ({theme}): rendered SVG font-size/weight violation(s) at 390px: {payload['badSvgFonts']}")
     return errs, False
 
 

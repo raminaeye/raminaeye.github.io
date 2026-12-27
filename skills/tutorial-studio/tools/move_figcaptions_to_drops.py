@@ -76,7 +76,8 @@ def process_html(html: str) -> tuple[str, int, int]:
                     title.insert(0, f"Step {idx}: ")
                 prefixed += 1
 
-    # 2. Move <figcaption>, Figure-prefixed p/div.caption, and p/div.caption directly after <figure>/.diagram into .fig-drop
+    # 2. Move <figcaption>, .paper-caption, .fig-cap, Figure-prefixed p/div.caption,
+    #    and any .caption inside <figure>/.figure/.diagram/.demo/.gv-case (unless after <table>) into .fig-drop
     candidates: list[Tag] = []
     for el in soup.find_all(["figcaption", "p", "div"]):
         if _has_protected_ancestor(el):
@@ -85,16 +86,28 @@ def process_html(html: str) -> tuple[str, int, int]:
         cls = el.get("class") or []
         txt = el.get_text(" ", strip=True)
         prev_sib = el.find_previous_sibling()
+        is_table_cap = bool(
+            (prev_sib is not None and prev_sib.name == "table")
+            or re.match(r"^Table\s+\d+", txt, re.I)
+            or re.match(r"^(?:Rates,\s*state|Values\s+rounded)", txt, re.I)
+        )
+        if is_table_cap:
+            continue
+        is_paper_or_figcap = any(c in ("paper-caption", "fig-cap") for c in cls)
+        in_fig_or_demo = bool(
+            el.find_parent(
+                lambda t: t.name == "figure"
+                or any(c in (t.get("class") or []) for c in ("figure", "diagram", "fig", "demo", "gv-case"))
+            )
+        )
         after_fig = bool(
             prev_sib is not None
             and (
                 prev_sib.name == "figure"
                 or any(c in (prev_sib.get("class") or []) for c in ("figure", "diagram", "fig", "demo"))
             )
-            and not re.match(r"^Table\s+\d+", txt, re.I)
-            and not re.match(r"^(?:Rates,\s*state|Values\s+rounded)", txt, re.I)
         )
-        if not is_fc and not ("caption" in cls and (FIG_NUM_RE.match(txt) or after_fig)):
+        if not (is_fc or is_paper_or_figcap or ("caption" in cls and (FIG_NUM_RE.match(txt) or in_fig_or_demo or after_fig))):
             continue
         candidates.append(el)
 

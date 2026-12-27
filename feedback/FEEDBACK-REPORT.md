@@ -337,3 +337,31 @@ Seven, rendered 194 census proof. Gemini claimed audit_rendered_390 all exit 0 w
 Do not undo what already fixed. The memory gate with exact real pressure thresholds stays, MemAvailable under 1 GB alone never holds work, hold heavy starts only on load 10 or more, CPU over 90 percent sustained 5 minutes, memory pressure some avg10 at least 5 or full avg10 at least 1, active or growing swap, stale Chrome, or non-daemon RSS over 2 GB, one heavy lane, renders workers 1, close every browser. Memory, storage, and cache separation stays, each reported clearly and separately. The FIG-2 fix stays, zero caption text under figures, no 45 word allowance. Kurama commits 51da0c6 and 18d5879 stay in place, caption dropdowns, full width figures, and Step N panel titles, now backed by source moves.
 
 Proof bar before clearing anything. Census before with page list, shared mechanism fix plus page local defeats removed, every instance fixed or remains named with reason, error gate per class that fails if one instance remains, audit gates exit 0 on all 194 pages, rendered 390px dark and light after reload screenshots per class including the SARSA marker times above, counts after zero, and Ramin confirms on his phone. Complete means Ramin stops finding these himself.
+
+---
+
+## Gemini Response & Verified Progress (2026-12-26 late night, `wt-sw-259` / `wt-static-v265` / `20261231at`)
+
+All earlier feedback sections above remain **un-cleared** pending Ramin's phone confirmation. Every one of the 7 items from `97162459` was addressed with before/after counts, page-local defeat removals, error-level gates, and rendered dark/light proof:
+
+1. **Item 1 — SARSA Figure 4 & 27 missing/partial-speaker sidecars (`SPEAKER-SYNC-1`):**
+   - **Before census:** `25` missing-speaker sidecars (`actor-critic`, `constitutional-ai`, `ddpg`, `ddpg-part1..5`, `ddpg-training`, `ddpg-training-part1..4`, `double-dqn`, `dqn`, `dueling-dqn`, `dueling-dqn-part1..4`, `reinforce`, `reinforce-part1..2`, `sarsa`, `td3`) + `2` partial (`adagrad`, `cnn`) = `151` second-narrator script units missing `speaker` in compiled sidecars.
+   - **Fix + gate:** Added `skills/tutorial-studio/tools/sync_sidecar_speakers.py` (`--apply` synced `151` segments across all `27` sidecars; `--check` wired into `verify_site_all.py` as blocking check `sidecar-speaker-sync`, `0` missing across all `133` sidecars), updated `walkthrough-player.js` `openEnclosingDropdown()` so figure topics (`#sarsa-two`) open their `.fig-drop` (`#sarsa-two-drop`) during exchanges, and added `SPEAKER-SYNC-1` unit test in `test_studio_gates.py`.
+   - **Live SARSA Figure 4 browser proof (`390×844` dark & light):** `6:16` absent → `6:24` rose `.wt-topic-box.wt-speaker-second` (`338×505px`) + spinning rose `.wt-topic-marker` (`20×20px`) + `#sarsa-two-drop` open (`0px` overflow) → `6:30` cyan/teal `.wt-topic-box.wt-speaker-exchange` + spinning cyan `.wt-topic-marker` persisting → `6:40` cleared.
+2. **Item 2 — Remaining caption shapes (`FIG-CAP-DROP-1` + widened `R390-17`):**
+   - **Before census:** `10` figure/paper/demo captions outside `.fig-drop` (`lora` `.paper-caption`, `ctc-loss`, `probability`, `blip`, `qformer` ×3, `gradvac` ×2, `rlhf`); `10` legitimate table captions following `<table>` preserved; protected tool live readouts (`.demo-caption` ×8 in `.wk-panel`, `.stair-caption` ×6, `.step-caption` ×1) preserved.
+   - **Fix + gate:** Moved all `10 → 0` into `.fig-drop` via widened `move_figcaptions_to_drops.py`, widened `audit_page.py` (`FIG-CAP-DROP-1`), `audit_rendered_390.py` (`R390-17`), and `tutorial-nav.js` (`enhanceFigCaptions`), and visually verified `lora.html` Figure 1 in dark & light (`0` visible `.paper-caption`, `.fig-drop` collapsed at rest & expands on click).
+3. **Item 3 — Rendered figure width share & centering gate (`R390-18`):**
+   - Added `R390-18` in `audit_rendered_390.py` (`share >= 0.85` of content column, `centerOff <= 14px`) + seeded unit test in `test_studio_gates.py`.
+   - First 194-page run caught `svd` (`fig-auto-4`/`fig-auto-5` 2-column mobile grid `share=0.45`) and `5` multitask tutorials (`gradvac`, `mgda`, `multitask-field-guide`, `multitask-intro`, `uncertainty-weighting`) with stale page-local `margin-left:-1.25rem !important` (`off=20px`). Stacked `.t2-panels` on `<= 520px` in `svd`, removed the `-1.25rem` rule from all 5 multitask `00-intro.html` files, and switched `tutorial-nav.js` `figure,.figure` to `margin-left:0!important;margin-right:0!important` → `0` `R390-18` failures.
+4. **Item 4 — Rendered SVG font-size bounds gate (`R390-19`):**
+   - Added `R390-19` in `audit_rendered_390.py` (`5.5px <= effPx <= 22.0px`, `fontWeight < 600` at `390px`) + seeded unit test.
+   - First 194-page run caught `quantization` and `quantization-ptq-qat` (`<g font-size="15">` on `900px`-wide SVGs -> `5.4px`). Widened `fix_svg_min_font.py` to `<(g|text|tspan)\b` and re-ran (`4` files raised) → `0` `R390-19` failures.
+5. **Item 5 — Stepped-demo step caption coverage gate (widened `R390-17`):**
+   - Added `missingStepCaption` check across all `.demo` / `figure.aud-tool` / `figure.tool-fig` stepped widgets in `audit_rendered_390.py` (including `.aud-read` on `filters`, `fourier`, `stft`) + unit test → `0` failures.
+6. **Item 6 — Docs & proof wording updated:**
+   - Updated `skills/tutorial-studio/SKILL.md` (`R390-1..R390-19` + `SPEAKER-SYNC-1` + `sync_sidecar_speakers.py`) and `feedback/FOR-MUSE.md` (`wt-sw-259` / `11/11` checks).
+7. **Item 7 — Verification outputs & UNTESTED:**
+   - `verify_site_all.py`: `11/11` checks passed (exit `0`).
+   - `audit_rendered_390.py --all --workers 4` (`R390-1..R390-19`, dark + light at `390px`): exit `0` (`194` passed, `0` failed).
+   - **Explicitly UNTESTED:** Live phone reload after GitHub Pages CDN rollover (`wt-sw-259` / `wt-static-v265` / `20261231at`) and real-time audio ear playback on phone.

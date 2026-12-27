@@ -201,14 +201,29 @@ def audit_page(repo: str, html_name: str, strict_density: bool = False):
     if dbl_tex:
         errors.append(f"MATH-2 {html_name}: {len(dbl_tex)} doubled-backslash LaTeX command(s) (e.g. {dbl_tex[:3]}) will render as literal text.")
 
-    # FIG-CAP-DROP-1: Ban visible <figcaption> or Figure-prefixed p/div.caption outside .fig-drop-body/.wk-panel
+    # FIG-CAP-DROP-1: Ban visible <figcaption>, .paper-caption, .fig-cap, or non-table .caption under/in figure/demo outside .fig-drop-body/.wk-panel
     for cap_el in body.find_all(["figcaption", "p", "div"]):
         if cap_el.find_parent(class_=["fig-drop-body", "wk-panel", "eq-drop-body", "code-drop-body", "ref-drop-body", "tbl-drop-body"]):
             continue
         is_fc = cap_el.name == "figcaption"
         cls = cap_el.get("class") or []
         txt = cap_el.get_text(" ", strip=True)
-        if is_fc or ("caption" in cls and re.match(r"^Figure\s+\d+", txt, re.I)):
+        prev_sib = cap_el.find_previous_sibling()
+        is_tbl = bool(
+            (prev_sib is not None and prev_sib.name == "table")
+            or re.match(r"^Table\s+\d+", txt, re.I)
+            or re.match(r"^(?:Rates,\s*state|Values\s+rounded)", txt, re.I)
+        )
+        if is_tbl:
+            continue
+        is_paper_or_figcap = any(c in ("paper-caption", "fig-cap") for c in cls)
+        in_fig = bool(
+            cap_el.find_parent(
+                lambda t: t.name == "figure"
+                or any(c in (t.get("class") or []) for c in ("figure", "diagram", "fig", "demo", "gv-case"))
+            )
+        )
+        if is_fc or is_paper_or_figcap or ("caption" in cls and (re.match(r"^Figure\s+\d+", txt, re.I) or in_fig)):
             errors.append(
                 f"FIG-CAP-DROP-1 {html_name}: visible <{cap_el.name}> caption '{txt[:50]}' outside .fig-drop; run move_figcaptions_to_drops.py --apply."
             )

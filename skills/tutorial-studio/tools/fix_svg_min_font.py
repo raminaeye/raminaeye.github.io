@@ -17,7 +17,7 @@ import re
 from pathlib import Path
 
 VB_RE = re.compile(r'viewBox\s*=\s*["\']\s*[\d.-]+[\s,]+[\d.-]+[\s,]+([\d.]+)[\s,]+([\d.]+)\s*["\']', re.I)
-TAG_RE = re.compile(r"<(text|tspan)\b([^>]*)>", re.I)
+TAG_RE = re.compile(r"<(g|text|tspan)\b([^>]*)>", re.I)
 FS_ATTR_RE = re.compile(r'(font-size\s*=\s*["\'])([\d.]+)(px)?(["\'])', re.I)
 FS_STYLE_RE = re.compile(r"(font-size\s*:\s*)([\d.]+)(px)?", re.I)
 

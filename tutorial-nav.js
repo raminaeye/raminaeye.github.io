@@ -423,7 +423,7 @@
      busts the cache; the registry is baked into the script. */
   try {
     var wts = document.createElement('script');
-    wts.src = href('walkthrough-player.js?v=20261231as');
+    wts.src = href('walkthrough-player.js?v=20261231at');
     wts.async = true;
     (document.head || document.documentElement).appendChild(wts);
   } catch (e) { /* nav keeps working */ }
@@ -682,16 +682,21 @@
       return clause || 'How this works';
     }
     function enhanceFigCaptions() {
-      var caps = document.querySelectorAll('figure figcaption, .figure figcaption, figcaption, p.caption, div.caption');
+      var caps = document.querySelectorAll('figure figcaption, .figure figcaption, figcaption, .paper-caption, .fig-cap, p.caption, div.caption');
       for (var i = 0; i < caps.length; i++) {
         try {
           var cap = caps[i];
           if (!cap.parentNode) continue;
           if (cap.closest('.fig-drop-body, .wk-panel, .eq-drop-body, .code-drop-body, .ref-drop-body, .tbl-drop-body')) continue;
           var isFigcaption = (cap.tagName || '').toUpperCase() === 'FIGCAPTION';
+          var isPaperOrFig = cap.classList && (cap.classList.contains('paper-caption') || cap.classList.contains('fig-cap'));
           var capText = (cap.textContent || '').replace(/\s+/g, ' ').trim();
           if (!capText) { cap.parentNode.removeChild(cap); continue; }
-          if (!isFigcaption && !/^Figure\s+\d+/i.test(capText)) continue;
+          var prevEl = cap.previousElementSibling;
+          var isTblCap = (prevEl && prevEl.tagName === 'TABLE') || /^Table\s+\d+/i.test(capText) || /^(?:Rates,\s*state|Values\s+rounded)/i.test(capText);
+          if (isTblCap) continue;
+          var inFigCtx = !!cap.closest('figure, .figure, .diagram, .demo, .gv-case');
+          if (!isFigcaption && !isPaperOrFig && !/^Figure\s+\d+/i.test(capText) && !inFigCtx) continue;
           var fig = cap.closest('figure, .figure');
           var drop = null;
           if (fig) drop = fig.querySelector(':scope > .fig-drop, :scope .fig-drop');
@@ -1279,7 +1284,7 @@
        the right edge. Every figure, tool, and diagram text block keeps
        16px clear of both boundaries and wraps inside its panel. */
     'figure,.figure,.diagram,.demo{box-sizing:border-box!important;max-width:100%!important;margin-left:0!important;margin-right:0!important}' +
-    'figure,.figure{width:100%!important;margin-left:auto!important;margin-right:auto!important}' +
+    'figure,.figure{width:100%!important;margin-left:0!important;margin-right:0!important}' +
     'figure>svg,figure>img,.figure>svg,.figure>img,figure .mtd-svg,.figure .mtd-svg{display:block!important;max-width:100%!important;height:auto!important;margin-left:auto!important;margin-right:auto!important}' +
     '.fig-caption-note{font-weight:400!important}' +
     'figure figcaption,figure .caption,.figure figcaption,.figure .caption,figure [class*="legend"],.figure [class*="legend"],.demo [class*="legend"],.diagram [class*="legend"],.demo .demo-stats,.demo .readout,.demo .hint,.demo .playhint,.eq-legend,table caption{box-sizing:border-box!important;max-width:100%!important;padding-left:16px!important;padding-right:16px!important;overflow-wrap:break-word!important}' +

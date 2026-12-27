@@ -57,19 +57,30 @@
         if (!n) return;
         var active = i >= APPEAR[id];
         n.classList.toggle('eq-hl', hl.indexOf(id) !== -1);
-        /* Keep future layers faintly visible as a pipeline blueprint instead
-           of hiding them completely (which left an empty box on step 0). */
+        /* Dim shapes only so text stays full opacity and >= 4.5:1 contrast. */
         n.style.visibility = 'visible';
-        n.style.opacity = active ? '1' : '0.22';
-        n.style.transition = 'opacity 0.28s ease';
+        n.style.opacity = '1';
+        n.querySelectorAll('rect,path,line,polygon,circle,ellipse').forEach(function (sh) {
+          sh.style.opacity = active ? '1' : '0.35';
+          sh.style.transition = 'opacity 0.28s ease';
+        });
+        n.querySelectorAll('text').forEach(function (tx) {
+          tx.style.opacity = '1';
+        });
       });
       /* Return bars live inside G5 with the penalty bars, lighting up at step 6. */
       ['rhWkRet1', 'rhWkRet2', 'rhWkRet3'].forEach(function (id) {
         var r = el(id);
         if (r) {
           r.style.visibility = 'visible';
-          r.style.opacity = (i >= 5) ? '1' : '0.2';
-          r.style.transition = 'opacity 0.28s ease';
+          r.style.opacity = '1';
+          r.querySelectorAll('rect,path,line,polygon,circle,ellipse').forEach(function (sh) {
+            sh.style.opacity = (i >= 5) ? '1' : '0.35';
+            sh.style.transition = 'opacity 0.28s ease';
+          });
+          r.querySelectorAll('text').forEach(function (tx) {
+            tx.style.opacity = '1';
+          });
         }
       });
     }

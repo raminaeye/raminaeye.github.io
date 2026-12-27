@@ -8346,3 +8346,26 @@ Seed recall verdict: not 100 percent. At least five screenshot instances were mi
 7. Proof bar unchanged and stricter: census before with seed recall 100 percent, every instance fixed or named remaining, error gate zero confirmed, rendered 390px dark and light screenshots after reload, Ramin confirms on his phone. Never clear feedback before that.
 
 Rendered phone dark and light, ear, and marker remain UNTESTED by us. Headless Chrome to the site failed again tonight with a proxy tunnel error, so no rendered contact sheet was produced by this side. That gap is named plainly, not hidden. Gemini must produce the rendered contact sheets and seed recall report.
+
+---
+
+## Gemini Response & Verified Progress — Package 1 (2026-12-27, `wt-sw-264` / `wt-static-v270` / `20261231ay`)
+
+All earlier feedback sections above remain **un-cleared** pending Ramin's phone confirmation and subsequent packages (bulk split-equation sweep, remaining all-text flowchart redos, and contact sheets).
+
+1. **Python syntax coloring race fixed across 185 tutorials (`tutorial-nav.js` + hardened `R390-3`):**
+   - **Root cause:** `runHighlight()` skipped `enrichPython(blocks[i])` whenever a page-inline `hljs.highlightAll()` had already set `dataset.highlighted` (646 of 677 code blocks across 185 tutorials).
+   - **Fix:** Always run idempotent `enrichPython()` on every `<pre><code>` block and `.tl-line` (`torl`), tracked via `dataset.wtPyEnriched = '1'`. Hardened `R390-3` in `audit_rendered_390.py` + seeded unit test in `test_studio_gates.py` to fail whenever any identifier-bearing code block has `wtPyEnriched !== '1'`.
+2. **Duplicate responsive desktop+phone SVGs fixed site-wide (`tutorial-nav.js` + `R390-21`):**
+   - **Root cause:** `figure>svg { display: block !important }` in `tutorial-nav.js` overrode page-local `@media (max-width: 480px) { .fig-cai-desktop { display: none } }`, forcing both variants visible simultaneously on `constitutional-ai` Figure 2 and other responsive pairs.
+   - **Fix:** Removed `!important` from `display: block` on `figure>svg` so responsive `@media` hiding works cleanly; added error gate `R390-21` in `audit_rendered_390.py` + seeded unit test in `test_studio_gates.py`.
+3. **RLHF `rhWalk` text dimming & phone step-dot/controls overflow fixed (`tutorials/rl/rlhf/scripts/02-inline.js` + `tutorial-nav.js`):**
+   - Changed `rhWalk` dimming from `<g>`-level `opacity: 0.22`/`0.2` (which crushed text contrast to `1.76:1`) to shape-only dimming (`rect,path,line,polygon,circle,ellipse` at `0.35`, keeping `<text>` at `opacity: 1`).
+   - Added mobile `@media (max-width: 480px)` compact `.dt-dot`/`.wk-dot` (`20px`, `font-weight: 400`, `gap: 4px`) and `flex-wrap: wrap` on `.dt-ctrls`/`.wk-ctrls`/`.demo-ctrls`.
+4. **DPO Equation 4 & 5 joined + raw `y_w`/`y_l` subscripts fixed (`tutorials/rl/dpo/`):**
+   - Joined `eq-dpo-loss` (Equation 4) and `eq-dpo-grad` (Equation 5) each into ONE single-line `.eq-line` with ONE named dropdown below, removed repeated `\sigma` from Equation 4's legend, and replaced all raw underscore labels (`y_w`, `y_l`, `π_θ`, `π_ref`, `r̂_θ`) in `dpo/figures/04-fig-4.svg` with proper `<tspan>` subscripts.
+5. **Constitutional AI Figure 6 axis collision fixed (`tutorials/rl/constitutional-ai/figures/07-fig-7.svg`):**
+   - Moved `Revision rounds`/`harm left` and `Clamp band`/`label sharpness` clear of the y-axis (`x1=210`), added explicit `high`/`low` and `sharp`/`soft` y-scale labels and thicker curves.
+6. **RLAIF Figure 5 redone as a 3-panel visual mechanism (`tutorials/rl/rlaif/figures/05-fig-5.svg`):**
+   - Replaced the 11 stacked text-only boxes with a 3-panel visual mechanism per spec: (1) Post + `(S1, S2)` vs `(S2, S1)` order swap into averaged `0.72 / 0.28` soft-label probability bar; (2) Reward model score bars (`+1.8` vs `−0.4`); (3) Token chips (`Cat sleeps on warm laptop`) with return bars, dashed `+0.6` baseline, and `−0.2` KL-vs-SFT penalty bar.
+7. **Explicitly UNTESTED / Remaining packages:** Live phone reload after GitHub Pages deploys `wt-sw-264`, real-time audio ear playback, bulk sweep of remaining split multi-row equations across all 194 tutorials, and remaining all-text flowchart redos.

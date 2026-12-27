@@ -100,8 +100,13 @@ JS_PROBE = r"""
     }
     var codeBlocks = document.querySelectorAll('pre code');
     var unhighlighted = 0;
+    var unenriched = 0;
     for (var j = 0; j < codeBlocks.length; j++) {
       if (!codeBlocks[j].querySelector('[class^="hljs-"], [class*=" hljs-"]')) unhighlighted++;
+      var rawCode = codeBlocks[j].textContent || '';
+      if (/[A-Za-z_]\w*/.test(rawCode) && codeBlocks[j].dataset.wtPyEnriched !== '1') {
+        unenriched++;
+      }
     }
     var termEls = document.querySelectorAll('.term-auto, var.term');
     var coloredTerms = termEls.length;
@@ -481,6 +486,22 @@ JS_PROBE = r"""
       if (tpr.width === 0 || tpr.height === 0 || tpcs.display === 'none' || tpcs.visibility === 'hidden') continue;
       rawLatexHits.push(tv.trim().slice(0, 32));
     }
+    // R390-21: 0 figures showing >= 2 simultaneously visible desktop/phone responsive variant SVGs
+    var dupVariantFigs = [];
+    var allFigs21 = document.querySelectorAll('figure');
+    for (var fi21 = 0; fi21 < allFigs21.length && dupVariantFigs.length < 5; fi21++) {
+      var f21 = allFigs21[fi21];
+      var dSvgs = f21.querySelectorAll('svg[class*="desktop"], svg[class*="phone"]');
+      if (dSvgs.length >= 2) {
+        var visCnt = 0;
+        for (var si21 = 0; si21 < dSvgs.length; si21++) {
+          var cs21 = getComputedStyle(dSvgs[si21]);
+          var r21 = dSvgs[si21].getBoundingClientRect();
+          if (cs21.display !== 'none' && cs21.visibility !== 'hidden' && r21.width > 0 && r21.height > 0) visCnt++;
+        }
+        if (visCnt >= 2) dupVariantFigs.push(f21.id || ('fig#' + fi21));
+      }
+    }
     var out = {
       url: window.location.href,
       theme: curTheme,
@@ -491,6 +512,8 @@ JS_PROBE = r"""
       codeFontPx: Math.round(codeFontPx * 10) / 10,
       codeBlockCount: codeBlocks.length,
       unhighlightedCodeBlocks: unhighlighted,
+      unenrichedCodeBlocks: unenriched,
+      dupVariantFigs: dupVariantFigs,
       coloredTerms: coloredTerms,
       meansColored: meansColored,
       boldProseStrong: boldProseStrong,
@@ -570,6 +593,8 @@ def evaluate_probe_payload(payload: dict | None, rc: int = 0, dom_len: int = 0) 
         errs.append(f"R390-2 ({theme}): {payload['preOverflowViewport']} <pre> block(s) overflow the 390px viewport (scroll must stay inside <pre>)")
     if payload.get("codeBlockCount", 0) > 0 and payload.get("unhighlightedCodeBlocks", 0) > 0:
         errs.append(f"R390-3 ({theme}): {payload['unhighlightedCodeBlocks']}/{payload['codeBlockCount']} code block(s) have 0 .hljs-* spans")
+    if payload.get("codeBlockCount", 0) > 0 and payload.get("unenrichedCodeBlocks", 0) > 0:
+        errs.append(f"R390-3 ({theme}): {payload['unenrichedCodeBlocks']}/{payload['codeBlockCount']} code block(s) skipped enrichPython (wtPyEnriched!=1)")
     if payload.get("coloredTerms", 0) <= 0:
         errs.append(f"R390-4 ({theme}): 0 colored technical terms (.term-auto / var.term) rendered")
     if payload.get("meansColored", 0) > 0:
@@ -620,6 +645,8 @@ def evaluate_probe_payload(payload: dict | None, rc: int = 0, dom_len: int = 0) 
         errs.append(f"R390-19 ({theme}): rendered SVG font-size/weight violation(s) at 390px: {payload['badSvgFonts']}")
     if payload.get("rawLatexHits"):
         errs.append(f"R390-20 ({theme}): visible raw LaTeX / KaTeX error(s) rendered: {payload['rawLatexHits']}")
+    if payload.get("dupVariantFigs"):
+        errs.append(f"R390-21 ({theme}): duplicate responsive desktop+phone SVGs visible simultaneously: {payload['dupVariantFigs']}")
     return errs, False
 
 

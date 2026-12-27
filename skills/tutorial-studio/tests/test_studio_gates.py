@@ -1198,6 +1198,10 @@ class TestSiteWideModernThemeAndPrivacyGates(unittest.TestCase):
                 "narrowOrOffCenterFigs": ["fig-narrow:share=0.55,off=0"],
                 "badSvgFonts": ["TinyLabel:4.2px/w400", "HugeLabel:25.0px/w700"],
                 "rawLatexHits": ["\\(\\delta\\)"],
+                "codeBlockCount": 2,
+                "unhighlightedCodeBlocks": 0,
+                "unenrichedCodeBlocks": 2,
+                "dupVariantFigs": ["fig-cai"],
             },
             rc=0, dom_len=5000,
         )
@@ -1205,6 +1209,8 @@ class TestSiteWideModernThemeAndPrivacyGates(unittest.TestCase):
         self.assertTrue(any("R390-18" in e and "fig-narrow" in e for e in errs), errs)
         self.assertTrue(any("R390-19" in e and "TinyLabel" in e for e in errs), errs)
         self.assertTrue(any("R390-20" in e and "delta" in e for e in errs), errs)
+        self.assertTrue(any("R390-3" in e and "enrichPython" in e for e in errs), errs)
+        self.assertTrue(any("R390-21" in e and "fig-cai" in e for e in errs), errs)
 
         # FIG-CAP-DROP-1 catches .paper-caption outside .fig-drop
         with tempfile.TemporaryDirectory() as tmp:

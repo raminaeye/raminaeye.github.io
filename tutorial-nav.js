@@ -423,7 +423,7 @@
      busts the cache; the registry is baked into the script. */
   try {
     var wts = document.createElement('script');
-    wts.src = href('walkthrough-player.js?v=20261231ax');
+    wts.src = href('walkthrough-player.js?v=20261231ay');
     wts.async = true;
     (document.head || document.documentElement).appendChild(wts);
   } catch (e) { /* nav keeps working */ }
@@ -1290,7 +1290,8 @@
     'html.wt-nav-min .wt-nav-restore{display:inline-flex!important}' +
     'figure,.figure,.diagram,.demo{box-sizing:border-box!important;max-width:100%!important;margin-left:0!important;margin-right:0!important}' +
     'figure,.figure{width:100%!important;margin-left:0!important;margin-right:0!important}' +
-    'figure>svg,figure>img,.figure>svg,.figure>img,figure .mtd-svg,.figure .mtd-svg{display:block!important;max-width:100%!important;height:auto!important;margin-left:auto!important;margin-right:auto!important}' +
+    'figure>svg,figure>img,.figure>svg,.figure>img,figure .mtd-svg,.figure .mtd-svg{max-width:100%!important;height:auto!important;margin-left:auto!important;margin-right:auto!important}' +
+    '@media(max-width:480px){.dt-dot,.wk-dot{width:20px!important;height:20px!important;min-width:20px!important;font-size:11px!important;font-weight:400!important;line-height:1!important}.dt-dots,.wk-dots{gap:4px!important;flex-wrap:wrap!important;justify-content:center!important;max-width:100%!important}.dt-ctrls,.wk-ctrls,.demo-ctrls,.ctrl-row{flex-wrap:wrap!important;justify-content:center!important;max-width:100%!important;gap:6px!important}}' +
     '.fig-caption-note{font-weight:400!important}' +
     'figure figcaption,figure .caption,.figure figcaption,.figure .caption,figure [class*="legend"],.figure [class*="legend"],.demo [class*="legend"],.diagram [class*="legend"],.demo .demo-stats,.demo .readout,.demo .hint,.demo .playhint,.eq-legend,table caption{box-sizing:border-box!important;max-width:100%!important;padding-left:16px!important;padding-right:16px!important;overflow-wrap:break-word!important}' +
     'html:not([data-theme="dark"]) .katex [style*="#1e8449" i],html:not([data-theme="dark"]) .katex [style*="rgb(30, 132, 73)"]{color:#0F766E!important}' +
@@ -1352,7 +1353,7 @@
       while ((n = walker.nextNode())) {
         var el = n.parentElement, plain = true;
         while (el && el !== block) {
-          if (/(^|\s)hljs-/.test(el.className || '')) { plain = false; break; }
+          if (/(^|\s)(hljs-|py-)/.test(el.className || '')) { plain = false; break; }
           el = el.parentElement;
         }
         if (plain && /[A-Za-z_]|[+\-*\/%=<>&|!^~@]/.test(n.nodeValue)) nodes.push(n);
@@ -1389,23 +1390,34 @@
       });
     }
     function runHighlight() {
-      if (!window.hljs) return;
       var blocks = document.querySelectorAll('pre code');
       for (var i = 0; i < blocks.length; i++) {
-        if (blocks[i].dataset.highlighted) continue;
-        if (!/language-/.test(blocks[i].className || '')) blocks[i].classList.add('language-python');
-        try { window.hljs.highlightElement(blocks[i]); } catch (e) { /* plain code stays readable */ }
-        /* Fallback when hljs emits 0 spans on short identifier/call/assignment-only blocks */
-        if (!blocks[i].querySelector('[class^="hljs-"], [class*=" hljs-"]')) {
-          var raw = blocks[i].textContent || '';
-          var esc = raw.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-          if (/\b[A-Za-z_]\w*\s*\(/.test(raw)) {
-            blocks[i].innerHTML = esc.replace(/\b([A-Za-z_]\w*)(?=\s*\()/g, '<span class="hljs-title function_">$1</span>');
-          } else if (/\b[A-Za-z_]\w*\b/.test(raw)) {
-            blocks[i].innerHTML = esc.replace(/\b([A-Za-z_]\w*)\b/g, '<span class="hljs-variable">$1</span>');
+        if (window.hljs && !blocks[i].dataset.highlighted) {
+          if (!/language-/.test(blocks[i].className || '')) blocks[i].classList.add('language-python');
+          try { window.hljs.highlightElement(blocks[i]); } catch (e) { /* plain code stays readable */ }
+          /* Fallback when hljs emits 0 spans on short identifier/call/assignment-only blocks */
+          if (!blocks[i].querySelector('[class^="hljs-"], [class*=" hljs-"]')) {
+            var raw = blocks[i].textContent || '';
+            var esc = raw.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            if (/\b[A-Za-z_]\w*\s*\(/.test(raw)) {
+              blocks[i].innerHTML = esc.replace(/\b([A-Za-z_]\w*)(?=\s*\()/g, '<span class="hljs-title function_">$1</span>');
+            } else if (/\b[A-Za-z_]\w*\b/.test(raw)) {
+              blocks[i].innerHTML = esc.replace(/\b([A-Za-z_]\w*)\b/g, '<span class="hljs-variable">$1</span>');
+            }
           }
         }
-        try { enrichPython(blocks[i]); } catch (e) { /* hljs colors stay */ }
+        /* Always enrich plain Python identifiers/attrs/calls/classes/ops/punct even when
+           a page-inline hljs.highlightAll() already set dataset.highlighted. */
+        if (blocks[i].dataset.wtPyEnriched !== '1') {
+          try { enrichPython(blocks[i]); blocks[i].dataset.wtPyEnriched = '1'; } catch (e) { /* hljs colors stay */ }
+        }
+      }
+      /* Also enrich div-based Python code lines (e.g. torl .tl-line) */
+      var divLines = document.querySelectorAll('.tl-line');
+      for (var j = 0; j < divLines.length; j++) {
+        if (divLines[j].dataset.wtPyEnriched !== '1') {
+          try { enrichPython(divLines[j]); divLines[j].dataset.wtPyEnriched = '1'; } catch (e) {}
+        }
       }
     }
     function whenReady() {

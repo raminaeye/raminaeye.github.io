@@ -7668,3 +7668,115 @@ Ramin correction 2026-12-27 00:14 EST: I meant look for examples to give to Gemi
 - wiener-filter (60 on page), uncolored inline var MATH, this breaks the rule that inline terms render as math symbols exactly like in the display equation, same rendering and same per term colors.
 - unigram-tokenizer (60 on page), uncolored inline var MATH, this breaks the rule that inline terms render as math symbols exactly like in the display equation, same rendering and same per term colors.
 - unigram-tokenizer (60 on page), uncolored inline var MATH, this breaks the rule that inline terms render as math symbols exactly like in the display equation, same rendering and same per term colors.
+
+## Examples for Gemini, concrete examples every problem today, chunk 4 of 7, 2026-12-27
+
+Ramin correction 2026-12-27 00:14 EST: I meant look for examples to give to Gemini. These are concrete examples, not an abstract list. Mandatory Ramin screenshot examples come first in their class, then worst exact examples spread across categories. Each example names slug, figure, tool, equation, segment, file, commit, screenshot path, or date, and says what is wrong in one plain sentence. Fix the whole class everywhere with one generic mechanism plus page local defeats removed, error gate at zero, census before and after, remaining named, rendered proof at 390px dark and light after reload where pages apply. Candidate classes mean adjudicate every instance and gate zero confirmed, never delete legitimate content to hit a number. Do not clear any feedback section until Ramin confirms on his phone. Ear, phone, and marker stay UNTESTED until proven.
+
+### B. Pattern extension classes class 13. Generic dictionary words colored alone
+
+- moe-bias-balancing (48 on page), generic term colored alone: bias, this breaks the rule that generic dictionary words are not colored alone, only in clear phrases that name the concept.
+- moe-bias-balancing (48 on page), generic term colored alone: bias, this breaks the rule that generic dictionary words are not colored alone, only in clear phrases that name the concept.
+- loop-transformers (34 on page), generic term colored alone: state, this breaks the rule that generic dictionary words are not colored alone, only in clear phrases that name the concept.
+- loop-transformers (34 on page), generic term colored alone: state, this breaks the rule that generic dictionary words are not colored alone, only in clear phrases that name the concept.
+- kv-cache (30 on page), generic term colored alone: query, this breaks the rule that generic dictionary words are not colored alone, only in clear phrases that name the concept.
+- kv-cache (30 on page), generic term colored alone: key, this breaks the rule that generic dictionary words are not colored alone, only in clear phrases that name the concept.
+
+### B. Pattern extension classes class 14. Dropdown missing, empty, wrong name, grouped, or not minimized
+
+- agents-intro (9 on page), figure no-id no fig-drop, this breaks the rule that dropdowns for equations, figures, code, and tables, minimized by default, each equation its own named dropdown below it with its actual name, never Line Step or Part N, never empty o.
+- agents-intro (9 on page), figure no-id no fig-drop, this breaks the rule that dropdowns for equations, figures, code, and tables, minimized by default, each equation its own named dropdown below it with its actual name, never Line Step or Part N, never empty o.
+- cnn-receptive-fields (8 on page), figure no-id no fig-drop, this breaks the rule that dropdowns for equations, figures, code, and tables, minimized by default, each equation its own named dropdown below it with its actual name, never Line Step or Part N, never.
+- cnn-receptive-fields (8 on page), figure no-id no fig-drop, this breaks the rule that dropdowns for equations, figures, code, and tables, minimized by default, each equation its own named dropdown below it with its actual name, never Line Step or Part N, never.
+- xgboost (6 on page), figure no-id no fig-drop, this breaks the rule that dropdowns for equations, figures, code, and tables, minimized by default, each equation its own named dropdown below it with its actual name, never Line Step or Part N, never empty or tru.
+- xgboost (6 on page), figure no-id no fig-drop, this breaks the rule that dropdowns for equations, figures, code, and tables, minimized by default, each equation its own named dropdown below it with its actual name, never Line Step or Part N, never empty or tru.
+
+### B. Pattern extension classes class 15. Figure dropdown head repeats the caption
+
+- ppo (19 on page), head repeats caption start: the court from above: the other player’s paddle on the left,, this breaks the rule that no repeated caption and dropdown title.
+- ppo (19 on page), head repeats caption start: before and after math too-big update: the bars, and the rally, this breaks the rule that no repeated caption and dropdown title.
+- multi-agent-rl (17 on page), head repeats caption start: ① the rackets act at every step, this breaks the rule that no repeated caption and dropdown title.
+- multi-agent-rl (17 on page), head repeats caption start: two rackets on one court, this breaks the rule that no repeated caption and dropdown title.
+- rl-policy-gradients (15 on page), head repeats caption start: three first tokens: each draw's push, and below, the average, this breaks the rule that no repeated caption and dropdown title.
+- rl-policy-gradients (15 on page), head repeats caption start: token chances before and after one reinforce update, this breaks the rule that no repeated caption and dropdown title.
+
+### B. Pattern extension classes class 16. Code print, logs, plt, matplotlib, asserts, and debug leftovers
+
+- filters (2 on page), 10-inline.js console.log, this breaks the rule that no print, printed results, logs in any shape, add_scalar, writer, logger, tensorboard, plt, matplotlib, asserts, guard boilerplate, or debug leftovers in code or tool scripts.
+- filters (2 on page), 11-inline.js console.log, this breaks the rule that no print, printed results, logs in any shape, add_scalar, writer, logger, tensorboard, plt, matplotlib, asserts, guard boilerplate, or debug leftovers in code or tool scripts.
+- ddpg-training (2 on page), 03-inline.js console.log, this breaks the rule that no print, printed results, logs in any shape, add_scalar, writer, logger, tensorboard, plt, matplotlib, asserts, guard boilerplate, or debug leftovers in code or tool scripts.
+- ddpg-training (2 on page), 03-inline.js console.log, this breaks the rule that no print, printed results, logs in any shape, add_scalar, writer, logger, tensorboard, plt, matplotlib, asserts, guard boilerplate, or debug leftovers in code or tool scripts.
+- stft (1 on page), 09-inline.js console.log, this breaks the rule that no print, printed results, logs in any shape, add_scalar, writer, logger, tensorboard, plt, matplotlib, asserts, guard boilerplate, or debug leftovers in code or tool scripts.
+- fourier (1 on page), 10-inline.js console.log, this breaks the rule that no print, printed results, logs in any shape, add_scalar, writer, logger, tensorboard, plt, matplotlib, asserts, guard boilerplate, or debug leftovers in code or tool scripts.
+
+### B. Pattern extension classes class 17. Numeric examples in equation explanations, candidates
+
+- tsne (20 on page), Example. A neighbor at distance 0 gets raw closeness 1. At one width away the value is about 0.61, and at two widths about 0.14, s, this breaks the rule that no unnecessary numeric examples.
+- tsne (20 on page), Example. If three raw closeness values are 0.61, 0.14 and 0.01, they add to 0.76. The nearest point then gets 0.61 divided by 0.76, this breaks the rule that no unnecessary numeric examples.
+- nmf (19 on page), Example. Turn the high note off and the rebuild misses every high bin. The last frame is template 1 plus template 2, this breaks the rule that no unnecessary numeric examples.
+- nmf (19 on page), Example. In the opening figure the templates are the low note column 2, 1, 0, 0 and the high note column 0, 0, 1, 2, reading low b, this breaks the rule that no unnecessary numeric examples.
+- dpo (13 on page), Take the roommate post: Summary 1’s reference chance and Summary 2’s are both divided by the same number, so each keeps its share,, this breaks the rule that no unnecessary numeric examples.
+- dpo (13 on page), Take the roommate post: with a small MATH the boost gap between Summary 1 and Summary 2 is sharp, and with a large MATH both boost, this breaks the rule that no unnecessary numeric examples.
+
+### B. Pattern extension classes class 18. Code lines split or too long for phone, candidates
+
+- rl-alignment (7 on page), block 1 line 6 368 chars one line scroll check: logp = torch.log_softmax(logits[:, :-1], -1) # [1] log-softmax turns the model out, this breaks the rule that code meant as one line stays one line and scrolls inside its block, never sp.
+- rl-alignment (7 on page), block 3 line 2 112 chars one line scroll check: def token_logp(model, ids, mask): # per-token log-probs of the reply: (batch, leng, this breaks the rule that code meant as one line stays one line and scrolls inside its block, never sp.
+- reward-models (7 on page), block 1 line 6 118 chars one line scroll check: def forward(self, ids, last): # ids: token ids, this breaks the rule that code meant as one line stays one line and scrolls inside its block, never split for phone and never cut off.
+- reward-models (7 on page), last: each reply's last-token index, this breaks the rule that code meant as one line stays one line and scrolls inside its block, never split for phone and never cut off.
+- grpo (6 on page), block 1 line 10 236 chars one line scroll check: return (rewards - mean) / std.clamp_min(eps) # [1] reward minus group mean, over , this breaks the rule that code meant as one line stays one line and scrolls inside its block, never split for.
+- grpo (6 on page), unbiased=False, this breaks the rule that code meant as one line stays one line and scrolls inside its block, never split for phone and never cut off.
+
+### B. Pattern extension classes class 19. Code as one giant block, not annotated pieces
+
+- ddpg (2 on page), block 6 21 non-empty lines, not annotated pieces, this breaks the rule that code appears in annotated pieces per section, each piece named in its dropdown, one insight per piece.
+- ddpg (2 on page), block 9 24 non-empty lines, not annotated pieces, this breaks the rule that code appears in annotated pieces per section, each piece named in its dropdown, one insight per piece.
+- svm (1 on page), block 1 23 non-empty lines, not annotated pieces, this breaks the rule that code appears in annotated pieces per section, each piece named in its dropdown, one insight per piece.
+- multitask-field-guide (1 on page), block 1 21 non-empty lines, not annotated pieces, this breaks the rule that code appears in annotated pieces per section, each piece named in its dropdown, one insight per piece.
+- mixture-of-experts (1 on page), block 4 23 non-empty lines, not annotated pieces, this breaks the rule that code appears in annotated pieces per section, each piece named in its dropdown, one insight per piece.
+- lora (1 on page), block 3 21 non-empty lines, not annotated pieces, this breaks the rule that code appears in annotated pieces per section, each piece named in its dropdown, one insight per piece.
+
+### B. Pattern extension classes class 20. Plots not readable alone, axes and variables missing, candidates
+
+- tokenizers (10 on page), 01-fig-1.svg 5 paths, texts ['1 Text tiktoken is', 'great! 2 Tokens', 't ikt', 'oken ▁is', '▁great !', '3 Ids 4 Rows'] no axis var, this breaks the rule that every plot is readable on its own.
+- tokenizers (10 on page), 02-fig-2.svg 5 paths, texts ['1 Text tiktoken is great!', '2 Tokens t', 'ikt oken', '▁is ▁great', '! each piece is one token', '3 , this breaks the rule that every plot is readable on its own.
+- qformer (7 on page), 01-fig-1.svg 6 paths, texts ["BLIP's three losses", 'image encoder', 'Q-Former 32 queries', 'linear layer', 'language model', 'tra, this breaks the rule that every plot is readable on its own.
+- qformer (7 on page), 02-fig-2.svg 3 paths, texts ['image', 'text out', 'image encoder', 'small module', 'language model', 'frozen'] no axis variable wo, this breaks the rule that every plot is readable on its own.
+- aliasing (7 on page), 01-fig-1.svg 7 paths, texts ['frame 1', 'frame 2', 'frame 3', 'frame 4', '1', 'the red spoke turns forward each frame'] no axis va, this breaks the rule that every plot is readable on its own.
+- aliasing (7 on page), 03-fig-3.svg 5 paths, texts ['frequency', 'how much of each frequency'] no axis variable words found, this breaks the rule that every plot is readable on its own.
+
+### B. Pattern extension classes class 21. Bar diagrams, candidates
+
+- mixture-of-experts (3 on page), 01-fig-1.svg 4 tall narrow rects, bar diagram candidate, this breaks the rule that bar diagrams that do not teach mechanism are redone as a real diagram of how the thing works, or removed.
+- mixture-of-experts (3 on page), 03-fig-3.svg 63 tall narrow rects, bar diagram candidate, this breaks the rule that bar diagrams that do not teach mechanism are redone as a real diagram of how the thing works, or removed.
+- vgg (2 on page), 01-fig-1.svg 12 tall narrow rects, bar diagram candidate, this breaks the rule that bar diagrams that do not teach mechanism are redone as a real diagram of how the thing works, or removed.
+- vgg (2 on page), 02-fig-2.svg 12 tall narrow rects, bar diagram candidate, this breaks the rule that bar diagrams that do not teach mechanism are redone as a real diagram of how the thing works, or removed.
+- rl-policy-gradients (1 on page), 03-fig-3.svg 4 tall narrow rects, bar diagram candidate, this breaks the rule that bar diagrams that do not teach mechanism are redone as a real diagram of how the thing works, or removed.
+- resnet (1 on page), 06-fig-6.svg 4 tall narrow rects, bar diagram candidate, this breaks the rule that bar diagrams that do not teach mechanism are redone as a real diagram of how the thing works, or removed.
+
+### B. Pattern extension classes class 22. Counting circles and repeated identical shapes, candidates
+
+- trees (4 on page), 02-fig-2.svg 18 circles, 16 at radius about 7, counting circles candidate, this breaks the rule that counting circles and repeated identical shapes that only count come out.
+- trees (4 on page), 04-fig-4.svg 20 circles, 18 at radius about 6, counting circles candidate, this breaks the rule that counting circles and repeated identical shapes that only count come out.
+- dreamer (4 on page), 05-fig-5.svg 15 circles, 9 at radius about 5, counting circles candidate, this breaks the rule that counting circles and repeated identical shapes that only count come out.
+- dreamer (4 on page), 06-fig-6.svg 15 circles, 9 at radius about 5, counting circles candidate, this breaks the rule that counting circles and repeated identical shapes that only count come out.
+- likelihood-em (3 on page), 01-fig-1.svg 10 circles, 10 at radius about 4, counting circles candidate, this breaks the rule that counting circles and repeated identical shapes that only count come out.
+- likelihood-em (3 on page), 05-fig-5.svg 60 circles, 60 at radius about 3, counting circles candidate, this breaks the rule that counting circles and repeated identical shapes that only count come out.
+
+### B. Pattern extension classes class 23. Huge empty panels and tiny plot in empty space, candidates
+
+- ica (3 on page), 02-cloudsvg.svg viewBox 640x569 only 0 elements, huge empty panel candidate, this breaks the rule that one tool one insight, first use fits one phone screen, figure fills the column centered, no huge empty space, plot is the main thing.
+- ica (3 on page), 09-fasvg.svg viewBox 640x640 only 0 elements, huge empty panel candidate, this breaks the rule that one tool one insight, first use fits one phone screen, figure fills the column centered, no huge empty space, plot is the main thing.
+- hmm (3 on page), 03-fig-3.svg viewBox 640x612 only 1 elements, huge empty panel candidate, this breaks the rule that one tool one insight, first use fits one phone screen, figure fills the column centered, no huge empty space, plot is the main thing.
+- hmm (3 on page), 07-fig-7.svg viewBox 640x392 only 1 elements, huge empty panel candidate, this breaks the rule that one tool one insight, first use fits one phone screen, figure fills the column centered, no huge empty space, plot is the main thing.
+- gmm (3 on page), 02-fig-2.svg viewBox 640x396 only 8 elements, huge empty panel candidate, this breaks the rule that one tool one insight, first use fits one phone screen, figure fills the column centered, no huge empty space, plot is the main thing.
+- gmm (3 on page), 04-fig-4.svg viewBox 640x700 only 1 elements, huge empty panel candidate, this breaks the rule that one tool one insight, first use fits one phone screen, figure fills the column centered, no huge empty space, plot is the main thing.
+
+### B. Pattern extension classes class 24. Cut off, overflow, and page horizontal scroll, candidates
+
+- constitutional-ai (17 on page), 05-fig-5.svg text at 36,596 outside viewBox 640x592, this breaks the rule that nothing cut off at phone width, no page level horizontal scroll, code and equations scroll inside their own block only.
+- constitutional-ai (17 on page), 05-fig-5.svg text at 111,623 outside viewBox 640x592, this breaks the rule that nothing cut off at phone width, no page level horizontal scroll, code and equations scroll inside their own block only.
+- ddpg (13 on page), 02-fig-2.svg text at 188,354 outside viewBox 660x340, this breaks the rule that nothing cut off at phone width, no page level horizontal scroll, code and equations scroll inside their own block only.
+- ddpg (13 on page), 02-fig-2.svg text at 200,402 outside viewBox 660x340, this breaks the rule that nothing cut off at phone width, no page level horizontal scroll, code and equations scroll inside their own block only.
+- quantization-ptq-qat (2 on page), fixed width 640px over phone width, this breaks the rule that nothing cut off at phone width, no page level horizontal scroll, code and equations scroll inside their own block only.
+- quantization-ptq-qat (2 on page), white-space nowrap count 12, page horizontal scroll candidate, this breaks the rule that nothing cut off at phone width, no page level horizontal scroll, code and equations scroll inside their own block only.

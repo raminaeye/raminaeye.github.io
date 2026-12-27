@@ -1096,3 +1096,12 @@ Per page split counts, slug: split groups, split rows, equation rows. Only pages
 - transformer-architectures: 1, 2, 4
 - transformer-block: 2, 4, 12
 - wiener-filter: 1, 2, 17
+---
+
+## Ramin feedback addendum 2026-12-26 23:47 EST, more split equation examples, collect only, generalize to all
+
+Ramin words, quoted exactly: "more examples of equation split to too many lines". Screenshot 15875_11_l6fm.png, Dyna equations 1 to 4 on his phone. This is an additional mandatory example for the split equation census already pushed at bc699c7, 135 split groups on 68 pages with Dyna worst at 10 split groups. No tutorial fixing from Kurama. Gemini fixes everywhere. Earlier feedback sections stay un-cleared.
+
+What the screenshot shows. Equation 1 is split into fragments, row 1 shows y sub t equals r sub t plus 1, then a dropdown sits between the fragments, then row 2 shows plus gamma max over a, then another row also numbered 2 shows Q of s sub t plus 1 and a. Equation 4 is split the same way, row 4 shows Q of s sub t and a sub t with a left arrow, then another row also numbered 4 shows Q of s sub t and a sub t plus eta delta sub t, with a dropdown below the fragments. Duplicate row numbers, dropdowns between fragments, and no single line showing the whole equation.
+
+Fix required everywhere. Each equation is one line, scrolling inside its own block when it is wider than the phone, never split into fragments for phone width. The named dropdown goes below the whole equation only, never between fragments, minimized by default. Duplicate equation row numbers from split fragments are gone. Error gate at zero split one-line equations across all 194 tutorials, census before and after, remaining instances named, rendered Dyna equations 1 to 4 proof at 390px dark and light after reload plus worst pages, feedback never cleared until proof and Ramin confirms on his phone. Ear and marker UNTESTED here.

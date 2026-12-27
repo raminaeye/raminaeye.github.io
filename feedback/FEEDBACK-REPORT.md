@@ -8168,3 +8168,45 @@ Ramin 2026-12-27 00:15 EST screenshot workspace/user/files/15888_0_e7bi.png, rlh
 - Gate: one tool one insight, fewer steps, first use fits one phone screen, every step captioned with what happens and what changed, controls never cut off.
 
 Proof for this addendum: rlhf tool screenshots at 390px dark and light after reload, first, middle, and last step, dots in one compact row or progress strip, controls and prompt and token boxes fully inside, token reply pretraining text readable at 4.5 to 1 or better in every state, check marks clear of boxes, heading fully visible. Ear, phone, and marker stay UNTESTED until Ramin confirms.
+
+## Examples for Gemini, mandatory Constitutional AI and RLAIF examples and census corrections, 2026-12-27
+
+Ramin 2026-12-27 00:17 EST screenshot workspace/user/files/15889_1_wmst.png constitutional-ai, words did you find this, then screenshot workspace/user/files/15890_2_bwub.png constitutional-ai top bar and plot, then screenshot workspace/user/files/15891_3_28qy.png rlaif stacked boxes and top bar. Yes, found and listed, with census corrections below where the screenshot shows more than the earlier lists named. Fix the whole class everywhere, generic mechanism first, error gate at zero, rendered proof at 390px dark and light after reload. Do not clear any section until Ramin confirms on his phone.
+
+### Mandatory example, Constitutional AI stacked text-only empty tiny, A classes 7, 9, 16, 18
+- MANDATORY screenshot workspace/user/files/15889_1_wmst.png constitutional-ai Figure 2, huge empty stacked text boxes critique, revise, fine-tune, two replies, feedback, with preference cut off below.
+- Census check: constitutional-ai 03-fig-3.svg was listed stacked boxes7 bands7 aspect2.11, textonly empty, about 821px rendered at 390px, viewBox 340x716, 7 boxes, 10 texts, bbox cover 0.378, median rendered font 13.0px. The boxes are huge and empty around one word each, so empty and text-only are the defect even where font size passes.
+- Census check: constitutional-ai 02-fig-2.svg desktop variant was listed textonly medfont11.8, all 10 texts small 11 to 13px, tiny top row stage 2 with two replies, feedback, preference, reinforcement learning in the screenshot.
+- Census check: constitutional-ai 05-fig-5.svg was listed tiny65 chaotic boxes50 medfont8.3, so the page tiny class is not only Figure 2.
+- Census correction, duplicate responsive variants both visible: sections/03-constitution.html figure fig-cai includes both figures/02-fig-2.svg class fig-cai-desktop and figures/03-fig-3.svg class fig-cai-phone, page.css lines 505 to 509 switch them at max-width 480px, but screenshot 15889 shows both at once, tiny desktop stage 2 row at top and huge phone stacked boxes below, duplicate constitution, stage 1, and stage 2 labels. Audit every responsive desktop and phone figure pair for both-visible failure, including qat, quantization, quantization-ptq-qat, and ddpg pairs found by class search, and gate zero duplicate variants visible at any width.
+- Census correction, constitution arrow from nowhere: in 03-fig-3.svg the constitution label sits far above critique and its arrow starts at x60 y66 with no source box, while stage 1 sits between label and arrow target. Every arrow must start at a visible source and touch its target cleanly.
+- Gate: one variant visible only, no duplicate stage labels, no huge empty one-word boxes, real visual mechanism or horizontal subplot, text readable normal size, figure fits one phone screen where possible.
+
+### Mandatory example, Constitutional AI top bar covering prose and Menu covering diagram, A class 1 and pattern class 34
+- MANDATORY screenshot workspace/user/files/15890_2_bwub.png constitutional-ai, fixed top bar with name, LIGHT, and menu covers prose lines while reading.
+- MANDATORY screenshot workspace/user/files/15889_1_wmst.png constitutional-ai, Menu button covers the top right of the diagram.
+- Census check: top bar minimize was listed 193 of 194 pages. Source check: constitutional-ai page.css line 94 .topnav position fixed, and 192 tutorial page.css files contain position fixed, so covering prose and diagrams while scrolling is the shared mechanism, not one page.
+- Gate: top bar minimizes or hides while reading and during walkthrough playback, returns on scroll up or tap, never covers prose, diagram, marker, dropdowns, or play bar, Menu never sits over figure content.
+
+### Mandatory example, Constitutional AI typo nonsense words and settings prose, pattern classes 2 and 43
+- MANDATORY screenshot workspace/user/files/15890_2_bwub.png constitutional-ai prose: Two settings shape the wifi reply: more rounds, and a wider clamp band. Outside the wifi example this reads as nonsense, settings do not shape a wifi reply in plain words.
+- Census: wifi reply occurs 12 times, all on constitutional-ai, sections 01, 07, 09, 11, 13, 17 and scripts/02-inline.js. Replace example-bound shorthand with the plain noun outside the example, or define it once and stop repeating it.
+- Census: key setting occurs 11 times across constitutional-ai, dpo, and reinforce, including dropdown head Two curves, one per key setting. Settings prose and key setting wording must teach mechanism or come out, default to less.
+- Census candidate: repeated adjacent word candidates 85 on 59 pages, adjudicate every instance, math stripping can create false positives, gate zero confirmed typos and zero nonsense phrases on cold read.
+- Gate: every sentence makes sense read aloud cold, no example-bound nonsense names, no settings prose repeating the plot.
+
+### Mandatory example, Constitutional AI plot labels struck by axis, tiny curves, no y values, prose repeats plot, A classes 12, 17 and pattern classes 2, 20
+- MANDATORY screenshot workspace/user/files/15890_2_bwub.png constitutional-ai Figure 6, labels harm left in the reply and how sharp the labels are are struck by the vertical axis lines.
+- Census check: constitutional-ai 07-fig-7.svg was listed in text over diagrams line class for both labels. Source labels at x10 y48 and x10 y128 run into the axis at x170, so label width and axis position collide at phone width.
+- MANDATORY screenshot workspace/user/files/15890_2_bwub.png constitutional-ai Figure 6, two tiny thin curves with fewer, more, narrower, wider only, no y values, aria label itself says no numbers on either axis.
+- Census check: plot not readable alone candidates were 187 on 90 pages. This plot must show what harm and label sharpness mean, with values or a clear direction scale, axis labels clear of lines, curves large enough to read.
+- MANDATORY screenshot workspace/user/files/15890_2_bwub.png constitutional-ai, prose before the plot says more rounds remove more harm and wider band makes sharper labels, prose below repeats the revision rounds curve falls fast and raising rounds removes more harm. Explanation belongs in the dropdown, minimized, not repeated around the plot.
+- Gate: zero labels struck by axis or curve, every plot readable alone with variables and values or scale, no prose repetition around figures.
+
+### Mandatory example, RLAIF stacked tiny text-only and top bar covering return sentence, A classes 1, 7, 9, 16, 18
+- MANDATORY screenshot workspace/user/files/15891_3_28qy.png rlaif Figure 5, 11 stacked tiny text boxes from post and two summaries through value model starts from the SFT model, two lines of tiny text in every wide flat box.
+- Census check: rlaif 05-fig-5.svg was listed stacked boxes11 bands11 aspect1.12, tiny11 textonly chaotic boxes18 medfont10.8, viewBox 660x740, 22 texts. Rlaif 06-fig-6.svg is the same class again, boxes11 bands8, tiny22, medfont8.3, textonly.
+- MANDATORY screenshot workspace/user/files/15891_3_28qy.png rlaif, fixed top bar covers the return sentence, baseline colored in orange is visible below the bar, so colored important words work here and must not be broken by the top bar fix.
+- Gate: stacked text box flowcharts become real visual mechanism or horizontal subplots with fewer elements, text normal readable size, top bar never covers the sentence being read.
+
+Proof for this addendum: constitutional-ai Figure 2 and Figure 6 and rlaif Figure 5 screenshots at 390px dark and light after reload, one Figure 2 variant visible only, no duplicate stage labels, no Menu or top bar over content, plot labels clear of axes with y values or scale, prose repetition gone, wifi reply nonsense gone, rlaif boxes readable and not eleven tiny stacked rows. Ear, phone, and marker stay UNTESTED until Ramin confirms.

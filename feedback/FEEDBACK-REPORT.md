@@ -6184,3 +6184,423 @@ Granularity: every instance listed, compact per page. Instances:
 - tsne (1): page.css fixed or sticky :where(table:has(td code)) :where(tr>:first-child)
 - xgboost (1): page.css fixed or sticky :where(table:has(td code)) :where(tr>:first-child)
 
+### Pattern class 35. Marker sidecar anchor missing, hidden line narration risk
+
+Count 36 on 36 pages. Worst: torl 1, tool-r1 1, td3 1, search-rl 1, sarsa 1, sac 1, rlhf 1, rlaif 1.
+Rule: Marker, audio, and visible line always agree. Player never narrates a hidden line. Every segment anchors to a visible paragraph, figure, equation, code, or table, dropdown opened and focused first.
+Root mechanism to fix: the shared source, shared CSS, shared player, or shared gate that let this class ship, plus every page local defeat. Fix the mechanism once so it scales to every tutorial, page, figure, equation, code block, tool, and walkthrough, then fix every listed instance.
+Gate: error gate at zero confirmed instances across all 194 tutorials, census before and after with remaining named, rendered proof at 390px dark and light after reload, screenshots per class, marker and ear proof where narration is involved. No clearing before Ramin confirms on his phone.
+Granularity: every instance listed, compact per page. Instances:
+- actor-critic (1): sidecar 84 of 201 segments no paragraphId anchor or topicAnchor, first indexes [0, 7, 9, 10, 15, 16, 24, 25, 26, 28, 29, 30]
+- alphazero (1): sidecar 47 of 196 segments no paragraphId anchor or topicAnchor, first indexes [0, 5, 23, 42, 43, 46, 47, 56, 57, 60, 72, 73]
+- building-agents (1): sidecar 35 of 106 segments no paragraphId anchor or topicAnchor, first indexes [0, 2, 10, 13, 19, 21, 24, 26, 29, 31, 34, 40]
+- constitutional-ai (1): sidecar 32 of 116 segments no paragraphId anchor or topicAnchor, first indexes [0, 3, 4, 5, 6, 7, 8, 21, 31, 42, 43, 46]
+- ddpg (1): sidecar 66 of 232 segments no paragraphId anchor or topicAnchor, first indexes [0, 2, 7, 9, 11, 12, 14, 16, 20, 23, 24, 25]
+- ddpg-training (1): sidecar 30 of 166 segments no paragraphId anchor or topicAnchor, first indexes [0, 5, 13, 14, 27, 29, 33, 45, 54, 60, 63, 68]
+- double-dqn (1): sidecar 53 of 192 segments no paragraphId anchor or topicAnchor, first indexes [0, 8, 19, 29, 30, 31, 33, 34, 35, 36, 37, 38]
+- dpo (1): sidecar 53 of 174 segments no paragraphId anchor or topicAnchor, first indexes [0, 3, 4, 5, 6, 7, 8, 31, 38, 45, 46, 49]
+- dqn (1): sidecar 82 of 228 segments no paragraphId anchor or topicAnchor, first indexes [0, 4, 10, 15, 18, 25, 33, 35, 41, 43, 50, 52]
+- dreamer (1): sidecar 60 of 211 segments no paragraphId anchor or topicAnchor, first indexes [0, 2, 29, 46, 49, 51, 55, 59, 63, 67, 71, 73]
+- dueling-dqn (1): sidecar 40 of 167 segments no paragraphId anchor or topicAnchor, first indexes [0, 6, 9, 22, 25, 33, 35, 36, 40, 47, 49, 55]
+- dyna (1): sidecar 75 of 223 segments no paragraphId anchor or topicAnchor, first indexes [0, 3, 5, 10, 14, 19, 26, 33, 42, 47, 49, 55]
+- fewer-calls (1): sidecar 28 of 205 segments no paragraphId anchor or topicAnchor, first indexes [0, 2, 6, 7, 24, 49, 83, 100, 122, 123, 125, 166]
+- grpo (1): sidecar 35 of 229 segments no paragraphId anchor or topicAnchor, first indexes [7, 17, 33, 44, 47, 51, 55, 64, 67, 71, 79, 82]
+- judging-tools (1): sidecar 25 of 165 segments no paragraphId anchor or topicAnchor, first indexes [0, 2, 6, 12, 20, 103, 104, 105, 106, 107, 112, 125]
+- mcp (1): sidecar 29 of 93 segments no paragraphId anchor or topicAnchor, first indexes [0, 2, 6, 11, 17, 20, 23, 25, 26, 27, 32, 33]
+- multi-agent-rl (1): sidecar 66 of 252 segments no paragraphId anchor or topicAnchor, first indexes [0, 2, 4, 10, 20, 24, 27, 30, 32, 35, 40, 44]
+- muzero (1): sidecar 72 of 229 segments no paragraphId anchor or topicAnchor, first indexes [0, 3, 9, 12, 19, 38, 40, 45, 55, 58, 59, 60]
+- ppo (1): sidecar 56 of 253 segments no paragraphId anchor or topicAnchor, first indexes [0, 2, 3, 27, 28, 38, 39, 55, 56, 61, 68, 69]
+- q-learning (1): sidecar 40 of 209 segments no paragraphId anchor or topicAnchor, first indexes [0, 8, 15, 26, 27, 28, 29, 30, 31, 40, 41, 42]
+- reinforce (1): sidecar 62 of 226 segments no paragraphId anchor or topicAnchor, first indexes [0, 3, 4, 5, 6, 7, 9, 11, 13, 16, 21, 25]
+- reward-models (1): sidecar 32 of 147 segments no paragraphId anchor or topicAnchor, first indexes [0, 2, 16, 20, 26, 27, 29, 30, 34, 35, 52, 53]
+- rl (1): sidecar 117 of 321 segments no paragraphId anchor or topicAnchor, first indexes [0, 2, 9, 16, 23, 28, 37, 38, 39, 40, 41, 42]
+- rl-alignment (1): sidecar 34 of 149 segments no paragraphId anchor or topicAnchor, first indexes [0, 2, 10, 15, 22, 26, 27, 29, 33, 37, 41, 46]
+- rl-continuous-actions (1): sidecar 60 of 141 segments no paragraphId anchor or topicAnchor, first indexes [0, 2, 3, 7, 10, 14, 21, 22, 25, 29, 33, 34]
+- rl-methods (1): sidecar 14 of 143 segments no paragraphId anchor or topicAnchor, first indexes [0, 8, 25, 32, 34, 35, 36, 37, 47, 56, 69, 70]
+- rl-model-based (1): sidecar 49 of 105 segments no paragraphId anchor or topicAnchor, first indexes [0, 2, 5, 9, 12, 13, 16, 17, 18, 19, 20, 21]
+- rl-policy-gradients (1): sidecar 75 of 282 segments no paragraphId anchor or topicAnchor, first indexes [0, 4, 12, 17, 20, 21, 27, 28, 29, 30, 34, 35]
+- rlaif (1): sidecar 39 of 135 segments no paragraphId anchor or topicAnchor, first indexes [0, 3, 4, 5, 6, 7, 8, 20, 32, 40, 41, 44]
+- rlhf (1): sidecar 25 of 169 segments no paragraphId anchor or topicAnchor, first indexes [7, 26, 43, 47, 50, 54, 58, 62, 71, 74, 78, 85]
+- sac (1): sidecar 129 of 356 segments no paragraphId anchor or topicAnchor, first indexes [0, 2, 7, 10, 15, 17, 22, 23, 28, 31, 36, 41]
+- sarsa (1): sidecar 70 of 211 segments no paragraphId anchor or topicAnchor, first indexes [0, 8, 13, 25, 26, 30, 31, 33, 38, 41, 44, 53]
+- search-rl (1): sidecar 30 of 166 segments no paragraphId anchor or topicAnchor, first indexes [0, 2, 6, 9, 10, 12, 38, 41, 57, 70, 71, 73]
+- td3 (1): sidecar 67 of 229 segments no paragraphId anchor or topicAnchor, first indexes [0, 2, 30, 46, 50, 51, 52, 53, 54, 55, 57, 58]
+- tool-r1 (1): sidecar 30 of 155 segments no paragraphId anchor or topicAnchor, first indexes [0, 2, 5, 6, 8, 21, 22, 23, 24, 25, 26, 29]
+- torl (1): sidecar 29 of 162 segments no paragraphId anchor or topicAnchor, first indexes [0, 2, 7, 10, 11, 13, 74, 76, 94, 120, 123, 124]
+
+### Pattern class 36. Walkthrough script and page mismatch, table narration leftovers
+
+Count 19 on 19 pages. Worst: wordpiece 1, transformer-position-masking 1, transformer-cost 1, transformer-architectures 1, td3 1, sliding-window-attention 1, rope 1, rlaif 1.
+Rule: Audio about a removed table is cut. Script figure and table references match the page exactly. Shown matches read, basic sentences read aloud are added to the page instead of cutting audio, except removed table audio which is cut.
+Root mechanism to fix: the shared source, shared CSS, shared player, or shared gate that let this class ship, plus every page local defeat. Fix the mechanism once so it scales to every tutorial, page, figure, equation, code block, tool, and walkthrough, then fix every listed instance.
+Gate: error gate at zero confirmed instances across all 194 tutorials, census before and after with remaining named, rendered proof at 390px dark and light after reload, screenshots per class, marker and ear proof where narration is involved. No clearing before Ramin confirms on his phone.
+Granularity: every instance listed, compact per page. Instances:
+- adagrad (1): script mentions table, page has no table, removed table narration candidate
+- adam (1): script mentions table, page has no table, removed table narration candidate
+- adapter (1): script mentions table, page has no table, removed table narration candidate
+- adaptive-optimizers (1): script mentions table, page has no table, removed table narration candidate
+- constitutional-ai (1): script mentions table, page has no table, removed table narration candidate
+- cross-attention (1): script mentions table, page has no table, removed table narration candidate
+- dreamer (1): script mentions table, page has no table, removed table narration candidate
+- dyna (1): script mentions table, page has no table, removed table narration candidate
+- flash-attention (1): script mentions table, page has no table, removed table narration candidate
+- kv-cache (1): script mentions table, page has no table, removed table narration candidate
+- quantization-debugging (1): script mentions table, page has no table, removed table narration candidate
+- rlaif (1): script mentions table, page has no table, removed table narration candidate
+- rope (1): script mentions table, page has no table, removed table narration candidate
+- sliding-window-attention (1): script mentions table, page has no table, removed table narration candidate
+- td3 (1): script mentions table, page has no table, removed table narration candidate
+- transformer-architectures (1): script mentions table, page has no table, removed table narration candidate
+- transformer-cost (1): script mentions table, page has no table, removed table narration candidate
+- transformer-position-masking (1): script mentions table, page has no table, removed table narration candidate
+- wordpiece (1): script mentions table, page has no table, removed table narration candidate
+
+### Pattern class 37. NotebookLM episodes to verify, title bracket and latest only
+
+Count 59 on 59 pages. Worst: torl 1, toolformer 1, tool-r1 1, td3 1, ssl 1, simsiam 1, simclr 1, sentencepiece 1.
+Rule: Only latest episode per tutorial, bracket category number title kept, hosts never read equations or code, seven minute floor, one verified cut. Every link below needs title and duration verification, UNTESTED from source alone.
+Root mechanism to fix: the shared source, shared CSS, shared player, or shared gate that let this class ship, plus every page local defeat. Fix the mechanism once so it scales to every tutorial, page, figure, equation, code block, tool, and walkthrough, then fix every listed instance.
+Gate: error gate at zero confirmed instances across all 194 tutorials, census before and after with remaining named, rendered proof at 390px dark and light after reload, screenshots per class, marker and ear proof where narration is involved. No clearing before Ramin confirms on his phone.
+Granularity: every NotebookLM link listed. Instances:
+- actor-critic (1): NotebookLM link present, verify bracket category number title, seven minute floor, latest only, hosts never read equations or code: https://notebooklm.google.com/notebook/d37cbd05-
+- agents-intro (1): NotebookLM link present, verify bracket category number title, seven minute floor, latest only, hosts never read equations or code: https://notebooklm.google.com/notebook/4801a76f-
+- blip (1): NotebookLM link present, verify bracket category number title, seven minute floor, latest only, hosts never read equations or code: https://notebooklm.google.com/notebook/35cbf089-
+- building-agents (1): NotebookLM link present, verify bracket category number title, seven minute floor, latest only, hosts never read equations or code: https://notebooklm.google.com/notebook/e12d7d2c-
+- chain-of-thought (1): NotebookLM link present, verify bracket category number title, seven minute floor, latest only, hosts never read equations or code: https://notebooklm.google.com/notebook/bba20606-
+- clip (1): NotebookLM link present, verify bracket category number title, seven minute floor, latest only, hosts never read equations or code: https://notebooklm.google.com/notebook/1ac447bf-
+- ddpg (1): NotebookLM link present, verify bracket category number title, seven minute floor, latest only, hosts never read equations or code: https://notebooklm.google.com/notebook/764150c4-
+- ddpg-training (1): NotebookLM link present, verify bracket category number title, seven minute floor, latest only, hosts never read equations or code: https://notebooklm.google.com/notebook/4ce9946a-
+- deepseek-r1 (1): NotebookLM link present, verify bracket category number title, seven minute floor, latest only, hosts never read equations or code: https://notebooklm.google.com/notebook/485592fa-
+- diffusion (1): NotebookLM link present, verify bracket category number title, seven minute floor, latest only, hosts never read equations or code: https://notebooklm.google.com/notebook/6deba0f9-
+- diffusion-guidance (1): NotebookLM link present, verify bracket category number title, seven minute floor, latest only, hosts never read equations or code: https://notebooklm.google.com/notebook/416b5f34-
+- diffusion-sampling (1): NotebookLM link present, verify bracket category number title, seven minute floor, latest only, hosts never read equations or code: https://notebooklm.google.com/notebook/7b6d79a4-
+- diffusion-training (1): NotebookLM link present, verify bracket category number title, seven minute floor, latest only, hosts never read equations or code: https://notebooklm.google.com/notebook/0fe3d9f9-
+- double-dqn (1): NotebookLM link present, verify bracket category number title, seven minute floor, latest only, hosts never read equations or code: https://notebooklm.google.com/notebook/c8ca057a-
+- dqn (1): NotebookLM link present, verify bracket category number title, seven minute floor, latest only, hosts never read equations or code: https://notebooklm.google.com/notebook/e84e36a5-
+- dueling-dqn (1): NotebookLM link present, verify bracket category number title, seven minute floor, latest only, hosts never read equations or code: https://notebooklm.google.com/notebook/2fb9c887-
+- fewer-calls (1): NotebookLM link present, verify bracket category number title, seven minute floor, latest only, hosts never read equations or code: https://notebooklm.google.com/notebook/ca9a0492-
+- gan-training (1): NotebookLM link present, verify bracket category number title, seven minute floor, latest only, hosts never read equations or code: https://notebooklm.google.com/notebook/ddcbccc4-
+- gans (1): NotebookLM link present, verify bracket category number title, seven minute floor, latest only, hosts never read equations or code: https://notebooklm.google.com/notebook/14f16b2f-
+- generative-models (1): NotebookLM link present, verify bracket category number title, seven minute floor, latest only, hosts never read equations or code: https://notebooklm.google.com/notebook/23ef9fda-
+- grpo (1): NotebookLM link present, verify bracket category number title, seven minute floor, latest only, hosts never read equations or code: https://notebooklm.google.com/notebook/a7674841-
+- judging-tools (1): NotebookLM link present, verify bracket category number title, seven minute floor, latest only, hosts never read equations or code: https://notebooklm.google.com/notebook/6948f7f3-
+- mcp (1): NotebookLM link present, verify bracket category number title, seven minute floor, latest only, hosts never read equations or code: https://notebooklm.google.com/notebook/52af737c-
+- mixture-of-experts (1): NotebookLM link present, verify bracket category number title, seven minute floor, latest only, hosts never read equations or code: https://notebooklm.google.com/notebook/78d37319-
+- mixture-of-experts-designs (1): NotebookLM link present, verify bracket category number title, seven minute floor, latest only, hosts never read equations or code: https://notebooklm.google.com/notebook/36164f5a-
+- moco (1): NotebookLM link present, verify bracket category number title, seven minute floor, latest only, hosts never read equations or code: https://notebooklm.google.com/notebook/1da59616-
+- moe-bias-balancing (1): NotebookLM link present, verify bracket category number title, seven minute floor, latest only, hosts never read equations or code: https://notebooklm.google.com/notebook/90a72ae9-
+- moe-expert-parallelism (1): NotebookLM link present, verify bracket category number title, seven minute floor, latest only, hosts never read equations or code: https://notebooklm.google.com/notebook/11b239af-
+- moe-fine-tuning (1): NotebookLM link present, verify bracket category number title, seven minute floor, latest only, hosts never read equations or code: https://notebooklm.google.com/notebook/471652e2-
+- mrkl (1): NotebookLM link present, verify bracket category number title, seven minute floor, latest only, hosts never read equations or code: https://notebooklm.google.com/notebook/fce00653-
+- non-contrastive-ssl (1): NotebookLM link present, verify bracket category number title, seven minute floor, latest only, hosts never read equations or code: https://notebooklm.google.com/notebook/551e3c9a-
+- normalization-quantization (1): NotebookLM link present, verify bracket category number title, seven minute floor, latest only, hosts never read equations or code: https://notebooklm.google.com/notebook/b0a61736-
+- ppo (1): NotebookLM link present, verify bracket category number title, seven minute floor, latest only, hosts never read equations or code: https://notebooklm.google.com/notebook/b6b78822-
+- probes (1): NotebookLM link present, verify bracket category number title, seven minute floor, latest only, hosts never read equations or code: https://notebooklm.google.com/notebook/98d723eb-
+- prune (1): NotebookLM link present, verify bracket category number title, seven minute floor, latest only, hosts never read equations or code: https://notebooklm.google.com/notebook/51480823-
+- q-learning (1): NotebookLM link present, verify bracket category number title, seven minute floor, latest only, hosts never read equations or code: https://notebooklm.google.com/notebook/120c274d-
+- qat (1): NotebookLM link present, verify bracket category number title, seven minute floor, latest only, hosts never read equations or code: https://notebooklm.google.com/notebook/d024e372-
+- qformer (1): NotebookLM link present, verify bracket category number title, seven minute floor, latest only, hosts never read equations or code: https://notebooklm.google.com/notebook/2c1d0c18-
+- quantization (1): NotebookLM link present, verify bracket category number title, seven minute floor, latest only, hosts never read equations or code: https://notebooklm.google.com/notebook/63dadb8e-
+- quantization-debugging (1): NotebookLM link present, verify bracket category number title, seven minute floor, latest only, hosts never read equations or code: https://notebooklm.google.com/notebook/f5b6cb9e-
+- quantization-ptq-qat (1): NotebookLM link present, verify bracket category number title, seven minute floor, latest only, hosts never read equations or code: https://notebooklm.google.com/notebook/fd97b311-
+- react (1): NotebookLM link present, verify bracket category number title, seven minute floor, latest only, hosts never read equations or code: https://notebooklm.google.com/notebook/3765a117-
+- reasoning-models (1): NotebookLM link present, verify bracket category number title, seven minute floor, latest only, hosts never read equations or code: https://notebooklm.google.com/notebook/4eb65072-
+- reinforce (1): NotebookLM link present, verify bracket category number title, seven minute floor, latest only, hosts never read equations or code: https://notebooklm.google.com/notebook/5ca46267-
+- retool (1): NotebookLM link present, verify bracket category number title, seven minute floor, latest only, hosts never read equations or code: https://notebooklm.google.com/notebook/473eaeab-
+- rl-continuous-actions (1): NotebookLM link present, verify bracket category number title, seven minute floor, latest only, hosts never read equations or code: https://notebooklm.google.com/notebook/e9a2ce43-
+- rl-methods (1): NotebookLM link present, verify bracket category number title, seven minute floor, latest only, hosts never read equations or code: https://notebooklm.google.com/notebook/be0bf37b-
+- rl-policy-gradients (1): NotebookLM link present, verify bracket category number title, seven minute floor, latest only, hosts never read equations or code: https://notebooklm.google.com/notebook/09d4fdfd-
+- sac (1): NotebookLM link present, verify bracket category number title, seven minute floor, latest only, hosts never read equations or code: https://notebooklm.google.com/notebook/6310aef6-
+- sarsa (1): NotebookLM link present, verify bracket category number title, seven minute floor, latest only, hosts never read equations or code: https://notebooklm.google.com/notebook/ab71e4bc-
+- search-rl (1): NotebookLM link present, verify bracket category number title, seven minute floor, latest only, hosts never read equations or code: https://notebooklm.google.com/notebook/dc4fe885-
+- sentencepiece (1): NotebookLM link present, verify bracket category number title, seven minute floor, latest only, hosts never read equations or code: https://notebooklm.google.com/notebook/baea4420-
+- simclr (1): NotebookLM link present, verify bracket category number title, seven minute floor, latest only, hosts never read equations or code: https://notebooklm.google.com/notebook/36b285fd-
+- simsiam (1): NotebookLM link present, verify bracket category number title, seven minute floor, latest only, hosts never read equations or code: https://notebooklm.google.com/notebook/fc6a0e5a-
+- ssl (1): NotebookLM link present, verify bracket category number title, seven minute floor, latest only, hosts never read equations or code: https://notebooklm.google.com/notebook/3330357f-
+- td3 (1): NotebookLM link present, verify bracket category number title, seven minute floor, latest only, hosts never read equations or code: https://notebooklm.google.com/notebook/774fef0f-
+- tool-r1 (1): NotebookLM link present, verify bracket category number title, seven minute floor, latest only, hosts never read equations or code: https://notebooklm.google.com/notebook/5fa8be72-
+- toolformer (1): NotebookLM link present, verify bracket category number title, seven minute floor, latest only, hosts never read equations or code: https://notebooklm.google.com/notebook/86269e89-
+- torl (1): NotebookLM link present, verify bracket category number title, seven minute floor, latest only, hosts never read equations or code: https://notebooklm.google.com/notebook/40792c2c-
+
+### Pattern class 38. Broken internal links, anchors, and http links
+
+Count 25 on 22 pages. Worst: rl-policy-gradients 2, reverberation 2, q-learning 2, wiener-filter 1, stft 1, spectral-subtraction 1, sarsa 1, sac 1.
+Rule: Every internal link and anchor resolves on the site, every external link https. Gate zero broken, rendered click proof for changed links.
+Root mechanism to fix: the shared source, shared CSS, shared player, or shared gate that let this class ship, plus every page local defeat. Fix the mechanism once so it scales to every tutorial, page, figure, equation, code block, tool, and walkthrough, then fix every listed instance.
+Gate: error gate at zero confirmed instances across all 194 tutorials, census before and after with remaining named, rendered proof at 390px dark and light after reload, screenshots per class, marker and ear proof where narration is involved. No clearing before Ramin confirms on his phone.
+Granularity: every instance listed, compact per page. Instances:
+- adaptive-filters (1): http link http://hdl.handle.net/2142/95331
+- aliasing (1): http link http://hdl.handle.net/2142/95331
+- audio-features (1): http link http://hdl.handle.net/2142/95331
+- audio-signals (1): http link http://hdl.handle.net/2142/95331
+- double-dqn (1): http link http://incompleteideas.net/book/the-book-2nd.html
+- dqn (1): http link http://incompleteideas.net/book/the-book-2nd.html
+- dyna (1): http link http://incompleteideas.net/book/the-book-2nd.html
+- filters (1): http link http://hdl.handle.net/2142/95331
+- fourier (1): http link http://hdl.handle.net/2142/95331
+- lti-convolution (1): http link http://hdl.handle.net/2142/95331
+- psd (1): http link http://hdl.handle.net/2142/95331
+- q-learning (2): http link http://incompleteideas.net/book/the-book-2nd.html; http link http://www.incompleteideas.net/book/first/6/node6.html
+- reverberation (2): http link http://hdl.handle.net/2142/95331; http link http://www.ee.columbia.edu/~dpwe/papers/LebBD01-ssdereverv.pdf
+- rl (1): http link http://incompleteideas.net/book/the-book-2nd.html
+- rl-methods (1): http link http://incompleteideas.net/book/the-book-2nd.html
+- rl-model-based (1): http link http://incompleteideas.net/book/the-book-2nd.html
+- rl-policy-gradients (2): http link http://incompleteideas.net/book/the-book-2nd.html; http link http://www.eprisner.de/MAT109/Mixedb.html
+- sac (1): http link http://github.com/rail-berkeley/softlearning/
+- sarsa (1): http link http://incompleteideas.net/book/the-book-2nd.html
+- spectral-subtraction (1): http link http://hdl.handle.net/2142/95331
+- stft (1): http link http://hdl.handle.net/2142/95331
+- wiener-filter (1): http link http://hdl.handle.net/2142/95331
+
+### Pattern class 39. Alt text, svg titles, and control labels missing
+
+Count 139 on 52 pages. Worst: lstm 14, ssl-failure-modes 11, adapter 10, rl-policy-gradients 8, ssl 6, ctc-loss 6, crossentropy-loss 6, multitask-intro 5.
+Rule: Every image has alt text, every figure svg has a title or aria label naming what it shows, every control has a readable label. Screen reader name matches visible purpose.
+Root mechanism to fix: the shared source, shared CSS, shared player, or shared gate that let this class ship, plus every page local defeat. Fix the mechanism once so it scales to every tutorial, page, figure, equation, code block, tool, and walkthrough, then fix every listed instance.
+Gate: error gate at zero confirmed instances across all 194 tutorials, census before and after with remaining named, rendered proof at 390px dark and light after reload, screenshots per class, marker and ear proof where narration is involved. No clearing before Ramin confirms on his phone.
+Granularity: every instance listed, compact per page. Instances:
+- actor-critic (1): input no aria-label <input aria-valuetext="in between" id="atLam" max="1" min="0" step="0.05" type="range" value="0.9"/>
+- adapter (10): 03-fig-3.svg svg no title aria-label or role img; 04-fig-4.svg svg no title aria-label or role img; 05-fig-5.svg svg no title aria-label or role img; 06-fig-6.svg svg no title aria-label or role img; 07-fig-7.svg svg no title aria-label or role img; 10-fig-10.svg svg no title aria-label or role img; 11-fig-11.svg svg no title aria-label or role img; 12-fig-12.svg svg no title aria-label or role img; 13-fig-13.svg svg no title aria-label or role img; 14-fig-14.svg svg no title aria-label or role img
+- alexnet (1): input no aria-label <input aria-valuetext="wide" id="rsSpread" max="100" min="0" step="1" type="range" value="90"/>
+- aliasing (4): input no aria-label <input id="alias-fsig" max="900" min="10" step="10" type="range" value="600"/>; input no aria-label <input id="alias-fs" max="2000" min="200" step="50" type="range" value="1000"/>; input no aria-label <input id="aaf-fc" max="500" min="100" step="10" type="range" value="400"/>; input no aria-label <input id="aaf-p" max="12" min="1" step="1" type="range" value="4"/>
+- audio-signals (1): input no aria-label <input id="t0-fc" max="5" min="0" step="1" type="range" value="1"/>
+- backpropagation (1): input no aria-label <input id="bpA" max="1.15" min="0.85" step="0.01" type="range" value="0.90"/>
+- batch-normalization (1): input no aria-label <input aria-valuetext="2 images per GPU" id="nbSlider" max="4" min="0" step="1" type="range" value="
+- cnn-architectures (1): input no aria-label <input aria-valuetext="medium budget" id="btSlider" max="100" min="0" step="1" type="range" value="4
+- conformer (1): 03-stepdemo-attention-arcs.svg svg no title aria-label or role img
+- contrastive-learning (1): input no aria-label <input aria-valuetext="Step 0 of 200, temperature 0.1, a negative is nearest" id="ppSteps" max="200"
+- crossentropy-loss (6): 02-fig-2.svg svg no title aria-label or role img; 03-fig-3.svg svg no title aria-label or role img; 04-fig-4.svg svg no title aria-label or role img; 05-fig-5.svg svg no title aria-label or role img; 06-fig-6.svg svg no title aria-label or role img; 07-fig-7.svg svg no title aria-label or role img
+- ctc-loss (6): 02-fig-2.svg svg no title aria-label or role img; 03-fig-3.svg svg no title aria-label or role img; 04-fig-4.svg svg no title aria-label or role img; input no aria-label <input id="cntT" max="12" min="1" step="1" type="range" value="6"/>; input no aria-label <input id="t4T" max="8" min="1" step="1" type="range" value="1"/>; input no aria-label <input id="bmW" max="5" min="1" step="1" type="range" value="3"/>
+- darts (2): input no aria-label <input aria-valuetext="learning rate 0.1" id="dartsEta" max="5" min="0" step="1" type="range" value=; input no aria-label <input aria-valuetext="search epoch 50 of 50" id="dartsEpoch" max="50" min="0" step="1" type="range"
+- dreamer (1): 12-drarrowsvg.svg svg no title aria-label or role img
+- dyna (2): input no aria-label <input aria-valuetext="five" id="rmyN" max="2" min="0" step="1" type="range" value="1"/>; input no aria-label <input aria-valuetext="300 steps after the first trip" id="rmyK" max="300" min="0" step="1" type="ra
+- errors (2): input no aria-label <input id="capSlider" max="100" min="1" step="1" type="range" value="20"/>; input no aria-label <input id="dataSlider" max="100" min="1" step="1" type="range" value="30"/>
+- filters (2): input no aria-label <input id="t3-a" max="0.99" min="0" step="0.01" type="range" value="0.8"/>; input no aria-label <input id="t1-f" max="3950" min="100" step="50" type="range" value="500"/>
+- fourier (3): input no aria-label <input id="t2-k" max="32" min="0" step="1" type="range" value="5"/>; input no aria-label <input id="res-t" max="20" min="2" step="1" type="range" value="3"/>; input no aria-label <input id="t1-k" max="32" min="1" step="1" type="range" value="3"/>
+- gradient-descent (1): input no aria-label <input id="landLr" max="100" min="0" step="1" type="range" value="47"/>
+- gradnorm (1): input no aria-label <input id="gnScale" max="600" min="30" step="10" type="range" value="300"/>
+- gradvac (1): input no aria-label <input id="gvTarget" max="0.9" min="-0.5" step="0.02" type="range" value="0.2"/>
+- group-normalization (1): input no aria-label <input aria-valuetext="groups" id="gnG" max="4" min="0" step="1" type="range" value="2"/>
+- inception (1): input no aria-label <input aria-valuetext="16 channels, narrow reduce, like module 3a" id="rtSlider" max="100" min="0" s
+- lora (4): 02-fig-2.svg svg no title aria-label or role img; 03-fig-3.svg svg no title aria-label or role img; 04-fig-4.svg svg no title aria-label or role img; 05-fig-5.svg svg no title aria-label or role img
+- lstm (14): 06-fig-6.svg svg no title aria-label or role img; 07-fig-7.svg svg no title aria-label or role img; 08-fig-8.svg svg no title aria-label or role img; 09-fig-9.svg svg no title aria-label or role img; 10-fig-10.svg svg no title aria-label or role img; 11-fig-11.svg svg no title aria-label or role img; 12-fig-12.svg svg no title aria-label or role img; 14-fig-14.svg svg no title aria-label or role img; 15-fig-15.svg svg no title aria-label or role img; 16-fig-16.svg svg no title aria-label or role img; 17-fig-17.svg svg no title aria-label or role img; 18-fig-18.svg svg no title aria-label or role img; 19-fig-19.svg svg no title aria-label or role img; 20-fig-20.svg svg no title aria-label or role img
+- mlp (2): input no aria-label <input aria-valuetext="3 hinges" id="hingeN" max="8" min="1" step="1" type="range" value="3"/>; input no aria-label <input aria-valuetext="small MLP" id="capSlider" max="4" min="1" step="1" type="range" value="2"/>
+- multitask-field-guide (1): input no aria-label <input id="lsK" max="8" min="2" step="1" type="range" value="4"/>
+- multitask-intro (5): 02-mtfwd.svg svg no title aria-label or role img; 05-fig-5.svg svg no title aria-label or role img; 06-fig-6.svg svg no title aria-label or role img; input no aria-label <input id="cdW1" max="2" min="0" step="0.1" type="range" value="1"/>; input no aria-label <input id="cdW2" max="112" min="0" step="1" type="range" value="25"/>
+- multitask-training-loop (1): input no aria-label <input id="t3Slider" max="2" min="-1" step="0.01" type="range" value="0"/>
+- nas (4): 05-fig-5.svg svg no title aria-label or role img; 06-fig-6.svg svg no title aria-label or role img; 07-fig-7.svg svg no title aria-label or role img; input no aria-label <input aria-valuetext="100 architectures to train and score" id="nasBudget" max="100" min="20" step=
+- non-contrastive-ssl (2): input no aria-label <input checked="" name="colMode" type="radio" value="byol"/>; input no aria-label <input name="colMode" type="radio" value="naive"/>
+- normalization-quantization (1): input no aria-label <input aria-valuetext="alpha 0.5, the smaller activation channel and weight row get equal shares of
+- ppo (4): input no aria-label <input aria-valuetext="middle" id="psClip" max="0.5" min="0" step="0.05" type="range" value="0.2"/>; input no aria-label <input aria-valuetext="most" id="psPass" max="10" min="1" step="1" type="range" value="10"/>; input no aria-label <input aria-valuetext="middle" id="ptBarStep" max="2" min="0.08" step="0.01" type="range" value="0.2; input no aria-label <input aria-valuetext="middle" id="ptPlotStep" max="2" min="0.08" step="0.01" type="range" value="0.
+- prune (2): 09-fig-9.svg svg no title aria-label or role img; 10-fig-10.svg svg no title aria-label or role img
+- qat (2): input no aria-label <input aria-valuetext="3 bits" id="qatBits" max="8" min="2" step="1" type="range" value="3"/>; input no aria-label <input aria-valuetext="0 QAT steps" id="qatSteps" max="17" min="0" step="1" type="range" value="0"/>
+- quantization-debugging (1): input no aria-label <input aria-valuetext="conv3 observer range, wider than its data" id="qdRange" max="20" min="0" step
+- reinforce (2): input no aria-label <input aria-valuetext="none" id="rtBase" max="2" min="0" step="0.05" type="range" value="0"/>; input no aria-label <input aria-valuetext="middle" id="rtStep" max="4" min="0" step="1" type="range" value="2"/>
+- resnet (2): input no aria-label <input aria-valuetext="blocks" autocomplete="off" id="rdDepth" max="3" min="0" step="1" type="range"; input no aria-label <input aria-valuetext="steps" autocomplete="off" id="rdStep" max="15" min="0" step="1" type="range"
+- rl-model-based (4): input no aria-label <input aria-valuetext="several, 5 imagined steps" id="rmyN" max="6" min="0" step="1" type="range" va; input no aria-label <input aria-valuetext="real step 150" id="rmyK" max="300" min="0" step="1" type="range" value="150"/; input no aria-label <input aria-valuetext="10 visits" id="rmyT" max="100" min="1" step="1" type="range" value="10"/>; input no aria-label <input aria-valuetext="3 steps" id="rmyH" max="8" min="1" step="1" type="range" value="3"/>
+- rl-policy-gradients (8): input no aria-label <input id="rmpBB" max="8" min="0" step="0.1" type="range" value="0"/>; input no aria-label <input id="rmpBK" max="60" min="0" step="1" type="range" value="60"/>; input no aria-label <input id="rmpRB" max="8" min="0" step="0.1" type="range" value="0"/>; input no aria-label <input id="rmpRK" max="60" min="0" step="1" type="range" value="60"/>; input no aria-label <input id="rpsGamma" max="1" min="0" step="0.01" type="range" value="0.99"/>; input no aria-label <input id="rpsBeta" max="1" min="0" step="0.01" type="range" value="0.01"/>; input no aria-label <input id="acNIn" max="10" min="1" step="1" type="range" value="5"/>; input no aria-label <input id="ppcEps" max="0.5" min="0" step="0.05" type="range" value="0.2"/>
+- rlhf (1): input no aria-label <input id="rhKlToggle" type="checkbox"/>
+- rnn (2): input no aria-label <input id="gradT" max="50" min="1" step="1" type="range" value="28"/>; input no aria-label <input id="gradW" max="1.50" min="0.50" step="0.05" type="range" value="0.90"/>
+- sac (1): input no aria-label <input id="sacAuto" type="checkbox"/>
+- simclr (1): input no aria-label <input aria-valuetext="30 percent, useful" id="augS" max="100" min="0" step="1" type="range" value="
+- ssl (6): 05-fig-5.svg svg no title aria-label or role img; 06-fig-6.svg svg no title aria-label or role img; 07-fig-7.svg svg no title aria-label or role img; 08-fig-8.svg svg no title aria-label or role img; 09-fig-9.svg svg no title aria-label or role img; input no aria-label <input aria-valuetext="300 steps, 5 on the wrong side" autocomplete="off" id="pvtStep" max="15" min=
+- ssl-failure-modes (11): 10-fig-10.svg svg no title aria-label or role img; 11-fig-11.svg svg no title aria-label or role img; 12-fig-12.svg svg no title aria-label or role img; 13-fig-13.svg svg no title aria-label or role img; 14-fig-14.svg svg no title aria-label or role img; 15-fig-15.svg svg no title aria-label or role img; 16-fig-16.svg svg no title aria-label or role img; 17-fig-17.svg svg no title aria-label or role img; 18-fig-18.svg svg no title aria-label or role img; 19-fig-19.svg svg no title aria-label or role img; input no aria-label <input id="ovJitter" type="checkbox"/>
+- stft (2): input no aria-label <input id="t1-l" max="4" min="0" step="1" type="range" value="2"/>; input no aria-label <input id="t2-b" max="11" min="10" step="0.1" type="range" value="10.5"/>
+- subword-tokenization (1): input no aria-label <input autocomplete="off" id="bcM" max="60" min="0" step="1" type="range" value="30"/>
+- svm (1): input no aria-label <input checked="" id="svToggle" type="checkbox"/>
+- tokenizers (1): input no aria-label <input aria-describedby="tcCap" autocapitalize="off" autocomplete="off" autocorrect="off" class="tc-
+- transformers (1): 07-fig-7.svg svg no title aria-label or role img
+- wordpiece (1): input no aria-label <input autocomplete="off" id="wrM" max="24" min="1" step="1" type="range" value="4"/>
+
+### Pattern class 40. Light theme unreadable risk, page css with no light override, candidates
+
+Count 243 on 172 pages. Worst: wiener-filter 2, uncertainty-weighting 2, transformer-architectures 2, torl 2, toolformer 2, tool-r1 2, tokenizers 2, subword-tokenization 2.
+Rule: Readable in both themes at 390px after reload, dark native diagrams, no white panels, no pale text on light. Candidate pages need rendered light proof.
+Root mechanism to fix: the shared source, shared CSS, shared player, or shared gate that let this class ship, plus every page local defeat. Fix the mechanism once so it scales to every tutorial, page, figure, equation, code block, tool, and walkthrough, then fix every listed instance.
+Gate: error gate at zero confirmed instances across all 194 tutorials, census before and after with remaining named, rendered proof at 390px dark and light after reload, screenshots per class, marker and ear proof where narration is involved. No clearing before Ramin confirms on his phone.
+Granularity: every instance listed, compact per page. Instances:
+- actor-critic (1): page.css near white text color with no light theme override in page.css
+- adagrad (1): page.css near white text color with no light theme override in page.css
+- adam (1): page.css near white text color with no light theme override in page.css
+- adamw (1): page.css near white text color with no light theme override in page.css
+- adapter (1): page.css near white text color with no light theme override in page.css
+- adaptive-filters (2): page.css dark background colors with no data-theme light override in page.css; page.css near white text color with no light theme override in page.css
+- adaptive-optimizers (1): page.css near white text color with no light theme override in page.css
+- adc (2): page.css dark background colors with no data-theme light override in page.css; page.css near white text color with no light theme override in page.css
+- agents-intro (2): page.css dark background colors with no data-theme light override in page.css; page.css near white text color with no light theme override in page.css
+- alexnet (1): page.css near white text color with no light theme override in page.css
+- aliasing (2): page.css dark background colors with no data-theme light override in page.css; page.css near white text color with no light theme override in page.css
+- alphazero (1): page.css near white text color with no light theme override in page.css
+- attention-masks (1): page.css near white text color with no light theme override in page.css
+- attention-sinks (1): page.css near white text color with no light theme override in page.css
+- audio-features (2): page.css dark background colors with no data-theme light override in page.css; page.css near white text color with no light theme override in page.css
+- audio-signals (2): page.css dark background colors with no data-theme light override in page.css; page.css near white text color with no light theme override in page.css
+- backpropagation (1): page.css near white text color with no light theme override in page.css
+- batch-normalization (1): page.css near white text color with no light theme override in page.css
+- beam-search (1): page.css near white text color with no light theme override in page.css
+- blip (1): page.css near white text color with no light theme override in page.css
+- building-agents (2): page.css dark background colors with no data-theme light override in page.css; page.css near white text color with no light theme override in page.css
+- cagrad (2): page.css dark background colors with no data-theme light override in page.css; page.css near white text color with no light theme override in page.css
+- chain-of-thought (2): page.css dark background colors with no data-theme light override in page.css; page.css near white text color with no light theme override in page.css
+- class-imbalance (1): page.css near white text color with no light theme override in page.css
+- clip (1): page.css near white text color with no light theme override in page.css
+- cnn (1): page.css near white text color with no light theme override in page.css
+- cnn-architectures (2): page.css dark background colors with no data-theme light override in page.css; page.css near white text color with no light theme override in page.css
+- cnn-receptive-fields (2): page.css dark background colors with no data-theme light override in page.css; page.css near white text color with no light theme override in page.css
+- conformer (1): page.css near white text color with no light theme override in page.css
+- conformer-pytorch (1): page.css near white text color with no light theme override in page.css
+- constitutional-ai (1): page.css near white text color with no light theme override in page.css
+- contrastive-learning (1): page.css near white text color with no light theme override in page.css
+- cross-attention (1): page.css near white text color with no light theme override in page.css
+- crossentropy-loss (1): page.css near white text color with no light theme override in page.css
+- ctc-loss (1): page.css near white text color with no light theme override in page.css
+- darts (1): page.css near white text color with no light theme override in page.css
+- data-augmentation (1): page.css near white text color with no light theme override in page.css
+- ddpg (1): page.css near white text color with no light theme override in page.css
+- ddpg-training (1): page.css near white text color with no light theme override in page.css
+- decoding (1): page.css near white text color with no light theme override in page.css
+- deepseek-r1 (1): page.css near white text color with no light theme override in page.css
+- diffusion (2): page.css dark background colors with no data-theme light override in page.css; page.css near white text color with no light theme override in page.css
+- diffusion-guidance (2): page.css dark background colors with no data-theme light override in page.css; page.css near white text color with no light theme override in page.css
+- diffusion-sampling (2): page.css dark background colors with no data-theme light override in page.css; page.css near white text color with no light theme override in page.css
+- diffusion-training (2): page.css dark background colors with no data-theme light override in page.css; page.css near white text color with no light theme override in page.css
+- dino (1): page.css near white text color with no light theme override in page.css
+- double-dqn (1): page.css near white text color with no light theme override in page.css
+- dpo (2): page.css dark background colors with no data-theme light override in page.css; page.css near white text color with no light theme override in page.css
+- dqn (1): page.css near white text color with no light theme override in page.css
+- dreamer (1): page.css near white text color with no light theme override in page.css
+- dropout (1): page.css near white text color with no light theme override in page.css
+- dueling-dqn (2): page.css dark background colors with no data-theme light override in page.css; page.css near white text color with no light theme override in page.css
+- dyna (2): page.css dark background colors with no data-theme light override in page.css; page.css near white text color with no light theme override in page.css
+- efficient-cnns (1): page.css near white text color with no light theme override in page.css
+- efficientnet (1): page.css near white text color with no light theme override in page.css
+- eigen-svd (1): page.css near white text color with no light theme override in page.css
+- errors (1): page.css near white text color with no light theme override in page.css
+- fewer-calls (2): page.css dark background colors with no data-theme light override in page.css; page.css near white text color with no light theme override in page.css
+- filters (2): page.css dark background colors with no data-theme light override in page.css; page.css near white text color with no light theme override in page.css
+- flash-attention (1): page.css near white text color with no light theme override in page.css
+- fourier (2): page.css dark background colors with no data-theme light override in page.css; page.css near white text color with no light theme override in page.css
+- gan-training (2): page.css dark background colors with no data-theme light override in page.css; page.css near white text color with no light theme override in page.css
+- gans (2): page.css dark background colors with no data-theme light override in page.css; page.css near white text color with no light theme override in page.css
+- generative-models (2): page.css dark background colors with no data-theme light override in page.css; page.css near white text color with no light theme override in page.css
+- gradient-boosting (1): page.css near white text color with no light theme override in page.css
+- gradient-clipping (1): page.css near white text color with no light theme override in page.css
+- gradient-descent (1): page.css near white text color with no light theme override in page.css
+- gradnorm (2): page.css dark background colors with no data-theme light override in page.css; page.css near white text color with no light theme override in page.css
+- gradvac (2): page.css dark background colors with no data-theme light override in page.css; page.css near white text color with no light theme override in page.css
+- group-normalization (1): page.css near white text color with no light theme override in page.css
+- grouped-query-attention (1): page.css near white text color with no light theme override in page.css
+- grpo (2): page.css dark background colors with no data-theme light override in page.css; page.css near white text color with no light theme override in page.css
+- gru (1): page.css near white text color with no light theme override in page.css
+- gru-lstm (1): page.css near white text color with no light theme override in page.css
+- hmm (1): page.css near white text color with no light theme override in page.css
+- inception (1): page.css near white text color with no light theme override in page.css
+- judging-tools (2): page.css dark background colors with no data-theme light override in page.css; page.css near white text color with no light theme override in page.css
+- kd (1): page.css near white text color with no light theme override in page.css
+- kl-divergence (1): page.css near white text color with no light theme override in page.css
+- kv-cache (1): page.css near white text color with no light theme override in page.css
+- l1-l2-regularization (1): page.css near white text color with no light theme override in page.css
+- layer-normalization (1): page.css near white text color with no light theme override in page.css
+- loop-transformers (1): page.css dark background colors with no data-theme light override in page.css
+- lora (1): page.css near white text color with no light theme override in page.css
+- lr-schedules (1): page.css near white text color with no light theme override in page.css
+- lstm (1): page.css near white text color with no light theme override in page.css
+- lti-convolution (2): page.css dark background colors with no data-theme light override in page.css; page.css near white text color with no light theme override in page.css
+- masked-image-modeling (1): page.css near white text color with no light theme override in page.css
+- mcp (2): page.css dark background colors with no data-theme light override in page.css; page.css near white text color with no light theme override in page.css
+- mgda (2): page.css dark background colors with no data-theme light override in page.css; page.css near white text color with no light theme override in page.css
+- mixture-of-experts (1): page.css near white text color with no light theme override in page.css
+- mixture-of-experts-designs (1): page.css near white text color with no light theme override in page.css
+- mixup (1): page.css near white text color with no light theme override in page.css
+- moco (1): page.css near white text color with no light theme override in page.css
+- moe-bias-balancing (1): page.css near white text color with no light theme override in page.css
+- moe-expert-parallelism (1): page.css near white text color with no light theme override in page.css
+- moe-fine-tuning (1): page.css near white text color with no light theme override in page.css
+- mrkl (2): page.css dark background colors with no data-theme light override in page.css; page.css near white text color with no light theme override in page.css
+- multitask-field-guide (2): page.css dark background colors with no data-theme light override in page.css; page.css near white text color with no light theme override in page.css
+- multitask-intro (2): page.css dark background colors with no data-theme light override in page.css; page.css near white text color with no light theme override in page.css
+- multitask-training-loop (2): page.css dark background colors with no data-theme light override in page.css; page.css near white text color with no light theme override in page.css
+- muzero (1): page.css near white text color with no light theme override in page.css
+- nas (2): page.css dark background colors with no data-theme light override in page.css; page.css near white text color with no light theme override in page.css
+- nas-one-shot (1): page.css near white text color with no light theme override in page.css
+- non-contrastive-ssl (2): page.css dark background colors with no data-theme light override in page.css; page.css near white text color with no light theme override in page.css
+- normalization (1): page.css near white text color with no light theme override in page.css
+- normalization-quantization (1): page.css near white text color with no light theme override in page.css
+- optimizers (1): page.css near white text color with no light theme override in page.css
+- optimizers-in-practice (1): page.css near white text color with no light theme override in page.css
+- pcgrad (2): page.css dark background colors with no data-theme light override in page.css; page.css near white text color with no light theme override in page.css
+- ppo (2): page.css dark background colors with no data-theme light override in page.css; page.css near white text color with no light theme override in page.css
+- probes (1): page.css near white text color with no light theme override in page.css
+- prune (2): page.css dark background colors with no data-theme light override in page.css; page.css near white text color with no light theme override in page.css
+- psd (2): page.css dark background colors with no data-theme light override in page.css; page.css near white text color with no light theme override in page.css
+- q-learning (2): page.css dark background colors with no data-theme light override in page.css; page.css near white text color with no light theme override in page.css
+- qat (2): page.css dark background colors with no data-theme light override in page.css; page.css near white text color with no light theme override in page.css
+- qformer (1): page.css near white text color with no light theme override in page.css
+- quantization (2): page.css dark background colors with no data-theme light override in page.css; page.css near white text color with no light theme override in page.css
+- quantization-debugging (2): page.css dark background colors with no data-theme light override in page.css; page.css near white text color with no light theme override in page.css
+- quantization-ptq-qat (2): page.css dark background colors with no data-theme light override in page.css; page.css near white text color with no light theme override in page.css
+- react (2): page.css dark background colors with no data-theme light override in page.css; page.css near white text color with no light theme override in page.css
+- reasoning-models (2): page.css dark background colors with no data-theme light override in page.css; page.css near white text color with no light theme override in page.css
+- regularization (1): page.css near white text color with no light theme override in page.css
+- reinforce (2): page.css dark background colors with no data-theme light override in page.css; page.css near white text color with no light theme override in page.css
+- resnet (1): page.css near white text color with no light theme override in page.css
+- retool (2): page.css dark background colors with no data-theme light override in page.css; page.css near white text color with no light theme override in page.css
+- reverberation (2): page.css dark background colors with no data-theme light override in page.css; page.css near white text color with no light theme override in page.css
+- reward-models (2): page.css dark background colors with no data-theme light override in page.css; page.css near white text color with no light theme override in page.css
+- rl (2): page.css dark background colors with no data-theme light override in page.css; page.css near white text color with no light theme override in page.css
+- rl-alignment (2): page.css dark background colors with no data-theme light override in page.css; page.css near white text color with no light theme override in page.css
+- rl-continuous-actions (1): page.css near white text color with no light theme override in page.css
+- rl-methods (1): page.css near white text color with no light theme override in page.css
+- rl-model-based (1): page.css near white text color with no light theme override in page.css
+- rl-policy-gradients (2): page.css dark background colors with no data-theme light override in page.css; page.css near white text color with no light theme override in page.css
+- rlaif (2): page.css dark background colors with no data-theme light override in page.css; page.css near white text color with no light theme override in page.css
+- rlhf (2): page.css dark background colors with no data-theme light override in page.css; page.css near white text color with no light theme override in page.css
+- rmsprop (1): page.css near white text color with no light theme override in page.css
+- rnn (1): page.css near white text color with no light theme override in page.css
+- rope (2): page.css dark background colors with no data-theme light override in page.css; page.css near white text color with no light theme override in page.css
+- sac (1): page.css near white text color with no light theme override in page.css
+- sam (1): page.css near white text color with no light theme override in page.css
+- sampling (1): page.css near white text color with no light theme override in page.css
+- sarsa (1): page.css near white text color with no light theme override in page.css
+- scaling-laws (1): page.css near white text color with no light theme override in page.css
+- search-rl (2): page.css dark background colors with no data-theme light override in page.css; page.css near white text color with no light theme override in page.css
+- sentencepiece (1): page.css near white text color with no light theme override in page.css
+- simclr (1): page.css near white text color with no light theme override in page.css
+- simsiam (1): page.css near white text color with no light theme override in page.css
+- sliding-window-attention (1): page.css near white text color with no light theme override in page.css
+- spectral-subtraction (2): page.css dark background colors with no data-theme light override in page.css; page.css near white text color with no light theme override in page.css
+- squeeze-excitation (1): page.css near white text color with no light theme override in page.css
+- ssl (2): page.css dark background colors with no data-theme light override in page.css; page.css near white text color with no light theme override in page.css
+- ssl-failure-modes (2): page.css dark background colors with no data-theme light override in page.css; page.css near white text color with no light theme override in page.css
+- stft (2): page.css dark background colors with no data-theme light override in page.css; page.css near white text color with no light theme override in page.css
+- subword-tokenization (2): page.css dark background colors with no data-theme light override in page.css; page.css near white text color with no light theme override in page.css
+- svm (1): page.css near white text color with no light theme override in page.css
+- td3 (1): page.css near white text color with no light theme override in page.css
+- tokenizers (2): page.css dark background colors with no data-theme light override in page.css; page.css near white text color with no light theme override in page.css
+- tool-r1 (2): page.css dark background colors with no data-theme light override in page.css; page.css near white text color with no light theme override in page.css
+- toolformer (2): page.css dark background colors with no data-theme light override in page.css; page.css near white text color with no light theme override in page.css
+- torl (2): page.css dark background colors with no data-theme light override in page.css; page.css near white text color with no light theme override in page.css
+- transformer-architectures (2): page.css dark background colors with no data-theme light override in page.css; page.css near white text color with no light theme override in page.css
+- transformer-block (1): page.css near white text color with no light theme override in page.css
+- transformer-cost (1): page.css near white text color with no light theme override in page.css
+- transformer-position-masking (1): page.css near white text color with no light theme override in page.css
+- transformers (1): page.css near white text color with no light theme override in page.css
+- uncertainty-weighting (2): page.css dark background colors with no data-theme light override in page.css; page.css near white text color with no light theme override in page.css
+- unigram-tokenizer (1): page.css near white text color with no light theme override in page.css
+- vgg (1): page.css near white text color with no light theme override in page.css
+- wiener-filter (2): page.css dark background colors with no data-theme light override in page.css; page.css near white text color with no light theme override in page.css
+- wordpiece (1): page.css near white text color with no light theme override in page.css
+- xgboost (1): page.css near white text color with no light theme override in page.css
+
+### Pattern class 41. Zoom blocked and tiny css font sizes
+
+Count 5 on 4 pages. Worst: moe-expert-parallelism 2, tsne 1, moe-fine-tuning 1, hmm 1.
+Rule: Zoomed phone reading stays inline and readable, zoom never blocked, figure and tool text at readable size, normal weight, largest body size at most.
+Root mechanism to fix: the shared source, shared CSS, shared player, or shared gate that let this class ship, plus every page local defeat. Fix the mechanism once so it scales to every tutorial, page, figure, equation, code block, tool, and walkthrough, then fix every listed instance.
+Gate: error gate at zero confirmed instances across all 194 tutorials, census before and after with remaining named, rendered proof at 390px dark and light after reload, screenshots per class, marker and ear proof where narration is involved. No clearing before Ramin confirms on his phone.
+Granularity: every instance listed, compact per page. Instances:
+- hmm (1): page.css font-size 10.5px under 11
+- moe-expert-parallelism (2): page.css font-size 10.5px under 11; page.css font-size 10.5px under 11
+- moe-fine-tuning (1): page.css font-size 10.5px under 11
+- tsne (1): page.css font-size 10px under 11
+

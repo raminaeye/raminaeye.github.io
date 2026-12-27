@@ -7998,3 +7998,142 @@ Ramin correction 2026-12-27 00:14 EST: I meant look for examples to give to Gemi
 - Only 1 page or pages carry this class in the census, so sarsa is a named zero check example, prove the gate stays zero there after the fix.
 - Only 1 page or pages carry this class in the census, so ppo is a named zero check example, prove the gate stays zero there after the fix.
 - Only 1 page or pages carry this class in the census, so transformers is a named zero check example, prove the gate stays zero there after the fix.
+
+## Examples for Gemini, concrete examples every problem today, chunk 7 of 7, 2026-12-27
+
+Ramin correction 2026-12-27 00:14 EST: I meant look for examples to give to Gemini. These are concrete examples, not an abstract list. Mandatory Ramin screenshot examples come first in their class, then worst exact examples spread across categories. Each example names slug, figure, tool, equation, segment, file, commit, screenshot path, or date, and says what is wrong in one plain sentence. Fix the whole class everywhere with one generic mechanism plus page local defeats removed, error gate at zero, census before and after, remaining named, rendered proof at 390px dark and light after reload where pages apply. Candidate classes mean adjudicate every instance and gate zero confirmed, never delete legitimate content to hit a number. Do not clear any feedback section until Ramin confirms on his phone. Ear, phone, and marker stay UNTESTED until proven.
+
+### C. Remaining problems from today conversation class 1. Proof debt UNTESTED everywhere
+
+- feedback/FEEDBACK-REPORT.md at 4a1fa0a has 7,298 lines, 45 sections, and 56 UNTESTED mentions, so proof debt is named but not closed.
+- Gemini claim 194 of 194 at 25764c7a on 2026-12-26 is UNTESTED by us with no rerun audit exit code in our evidence.
+- Gemini claim 95 of 95 at 25764c7a on 2026-12-26 is UNTESTED by us.
+- sarsa Figure 4 at about 384, 391, and 400 seconds still needs rendered phone dark and light screenshots after reload.
+- sarsa Figure 4 replay passes one, two, and three at the same times still need screenshots proving identical marker state.
+- Ear, phone, marker, KaTeX, and pixel checks were UNTESTED in the 2026-12-26 22:20 EST dd5218b check at 02c30c1.
+
+### C. Remaining problems from today conversation class 2. Feedback clearing and proof wording lag
+
+- On 2026-12-25 Gemini cleared feedback claiming batches closed while Ramin still saw the same defects on his phone.
+- Proof wording said R390-1 to 16 in 3 places while R390-17 already existed at census time.
+- feedback/FOR-MUSE.md updated after f5d95b89e with cache wt-sw-263 lags feedback pushes through c4b6b92.
+- dd5218b section stayed un-cleared on 2026-12-26 because rendered census proof was missing, which is the correct bar to keep.
+- Section clearing at e88b8b6 was correctly not done, Gemini appended its response and left feedback pending Ramin phone verification.
+- Master order 08b1289 and exhaustive lists db532c1 must not be cleared on named page fixes or warning gates.
+
+### C. Remaining problems from today conversation class 3. Counts conflict, recount owed
+
+- Walkthroughs 108 last reported 2026-12-25 still needs a first hand recount with a slug list.
+- Scripts 135 and sidecars 133 at 4a1fa0a differ by exactly gaussian and svd with script and no sidecar.
+- NotebookLM 88 of 193 last reported 2026-12-25 still needs a placed slug recount.
+- Splice queue file total_units 88 conflicts with 93 part only units reported 2026-12-26 10:00 EST.
+- Splice count 73 units and 44 scripts on 2026-12-25 afternoon conflicts with both 88 and 93 later counts.
+- Splice slugs adagrad, adam, adamw, attention-masks, and batch-normalization are in the file and each needs unit level reconciliation.
+
+### C. Remaining problems from today conversation class 4. Sidecar and transcript repairs
+
+- td3 sidecar repair is still owed from the 2026-12-26 remaining list.
+- rl-model-based sidecar repair is still owed.
+- wordpiece sidecar repair is still owed.
+- gaussian has a script and no sidecar, so second narrator data cannot exist there.
+- svd has a script and no sidecar, so second narrator data cannot exist there.
+- contrastive-learning transcript folder is missing, blocking SSL synthesis, and lora audio stays parked until page final state is confirmed.
+
+### C. Remaining problems from today conversation class 5. Splice and audio placement debt
+
+- R2 temp objects tmp-tokenizers-chunk-*.bin are 62 chunks in raminaeye-audio and only those plus tmp-chunk-test.bin may be deleted.
+- tmp-chunk-test.bin in raminaeye-audio is the one extra exact temp object named for deletion.
+- Cloudflare repeated sign in prompts were worst on 2026-12-22, so batched uploads must reuse one signed in session.
+- tokenizers walkthrough key podcasts/tokenizers-walkthrough.mp3 was placed only after R2 readback matched size and sha256, that order must hold.
+- Beam Search splice placed 8a5723127 on 2026-12-24 is the part splice pattern, never whole regeneration for a segment fix.
+- Splice slugs dueling-dqn, dueling-dqn-part4, grpo, multi-agent-rl, and multi-agent-rl-part2 each need part level status, not a whole audio redo.
+
+### C. Remaining problems from today conversation class 6. Held conflicts and parked lanes
+
+- SSL nas CODE-FIT conflict is held with no ruling landed.
+- Math 01, 05, 11, 13, and 14 are conflicting packages with no landed ruling.
+- Transformer checks753 and checks755 are conflicting, and checks754 band ranges conflict with the one line rule.
+- Deep crossentropy is conflicting and backpropagation to resnet queue is still owed.
+- 251 long comments are held against the short comment next to code rule.
+- Paper crop redraws are owed for cagrad, gradvac, and uncertainty-weighting, and Loop Transformers stays parked until a fresh order names scope.
+
+### C. Remaining problems from today conversation class 7. Memory gate, storage, cache separation
+
+- On 2026-12-26 balloon reclaim was about 2.95 GB with memory pressure avg10 0.00, yet work stalled on MemAvailable alone.
+- hatch daemon held about 3.1 GB RSS on 2026-12-26 while every other process was under 25 MB, so sessions were not leaking.
+- Available memory swung about 350 MB to 1.25 GB on 2026-12-26 with nothing starting or stopping.
+- Cache was 112 GB and workspace 53 GB in the scan finished 2026-12-26 17:32 EST, separate from RAM and disk.
+- Disk was 39 percent full with 273 GB available on 2026-12-26 evening, separate from cache size.
+- Safe cache cleanup freed about 0.36 GB across 44 folders and skipped 23 old website-fix folders holding audio or video.
+
+### C. Remaining problems from today conversation class 8. Session pace, responding error, transfer proof
+
+- Weekly usage stayed 100 percent flat through 2026-12-26 with reset 2026-12-27 21:41 EST, so no hourly updates at the limit.
+- Session checks on 2026-12-26 kept finding no lanes woken at the token limit, hygiene only.
+- Transfer of Gemini learnings is held until daytime after the 2026-12-27 reset, acknowledgement alone is not adoption.
+- Learn run 2026-12-26 22:00 EST synced 14 repo skill files byte identical at 25764c7a, sessions still must read routed files themselves.
+- Responding error rule from 2026-12-14 requires stagger, checkpoint first, and retry once, with double digit load stopping broadcasts.
+- Pace after reset is roughly 1 point per hour, flat usage across two checks means wake at least four idle lanes.
+
+### C. Remaining problems from today conversation class 9. Branch, worktree, checkout hygiene
+
+- Worktrees went 716 to 1 and local branches 24 to 1 on 2026-12-25 only after Ramin explicit force order.
+- Site tree ~/workspace/website-fix/site is dirty and behind origin, so feedback pushes must use fresh origin only.
+- Blocked checkout ~/.cache/fix-clear-2026-12-26 tripped an execution risk check on 2026-12-26.
+- Headless Chrome could not reach the site through the proxy for sarsa Figure 4 screenshots on 2026-12-26.
+- 13 stale orphaned evidence Chrome processes holding about 370 MB were killed at 2026-12-26 17:57 EST.
+- Weekly Branch and Worktree Sweep runs Sundays 03:00 ET, next 2026-12-27 03:00 EST, dirty or unique listed not force deleted.
+
+### C. Remaining problems from today conversation class 10. Pre-stop pushes, revert offer unanswered
+
+- Commit 51da0c6 caption dropdowns and full width figures in tutorial-nav.js pushed before the 2026-12-26 17:33 EST stop reached the lane.
+- Commit 18d5879 Step N panel titles in tutorial-nav.js also pushed before that stop, with a wt-sw.js cache bump.
+- Feedback dd5218b was pushed collect only after the stop, on fresh origin 18d5879, with no tutorial fixing resumed.
+- Revert of 51da0c6 and 18d5879 was offered to Ramin and remains unanswered, so both stay in place.
+- Later check 2026-12-26 22:20 EST found both pushes still in place and backed by source moves for captions and step titles.
+- Tutorial fixing by Kurama stays stopped until Ramin orders it again, Gemini owns tutorial fixes from feedback.
+
+### C. Remaining problems from today conversation class 11. Feeds not found
+
+- Boruto News returned not found on 2026-12-26 at 14:42 and 20:42 EST, unchanged since 2026-12-22.
+- Paper deep dive feed returned not found at the same two checks on 2026-12-26.
+- Sale Tracker returned not found at the same two checks, with watches, sweeps, photos, and feedback at risk in a rebuild.
+- Sixpenny watch has been offline since 2026-11-09 and resumes only on Ramin ask.
+- Woot KitchenAid watch has been offline since 2026-11-09 and resumes only on Ramin ask.
+- Daily Woot Snoopy and Christmas lights watch ended 2026-12-25 after a final check with no newly confirmed buyable item.
+
+### C. Remaining problems from today conversation class 12. Resume remaining problems
+
+- Resume lane stopped at r7 with no later landed round.
+- Encrypted Full Resume in R2 still has the old plate header until re-encrypted with Ramin password, value not recorded.
+- Coloring of important words inside the encrypted resume is not proven rendered.
+- Dec 24 order removed the IN, PLATE 0 TRANSFORMER 4 STAGES, OUT block from the site resume, encrypted copy must match.
+- k-means labels must keep their side and pills must stay fully inside their container at phone width.
+- Meta title allowance in the Gemini handoff conflicts with never include Meta experience on the website and is not adopted.
+
+### C. Remaining problems from today conversation class 13. Avatar and video verdicts open
+
+- Avatar still verified 2026-12-25 is Snoopy lying face right on his red house with Woodstock on his tummy and snow falling.
+- Working animation shows laptop and headset instead of typewriter only, feedback filed to the Muse team 2026-12-25.
+- Moving avatar version strips falling snow, so animation is not promised until frames are checked.
+- Christmas night video delivered 2026-12-25 with no talking and flickering lights awaits Ramin verdict.
+- Pishi epic redo scratch 150 second cut plus new score awaits verdict, while v14 called perfect on 2026-12-21 must never be touched.
+- Project Atlas v28 at 144 seconds delivered 2026-12-25 awaits verdict with covered outfits and knee trophy consistency rules.
+
+### C. Remaining problems from today conversation class 14. Reminders and deadlines, listed only
+
+- YouTube Premium subscribe reminder is Monday 2026-12-28 late morning ET, listed only with no action from feedback.
+- Descale coffee machine and robot vacuum reminder is Wednesday 2026-12-30 late morning ET.
+- CurieAi Carta reply check is Monday 2027-01-11 about 11 AM ET for certificate C-7, 146,666 shares cancelled with zero balance.
+- Inferred Navya Davuluri email address bounced on 2026-12-24, so an alternate CurieAi contact route is still needed.
+- Precision tender deadline conflicted 2027-01-25 versus 2027-01-27 and must be rechecked from source.
+- Precision position is 25,000 vested shares, tender $10.25 up to 5,000, leaned sell none, no offer submitted and no Acceptance signed.
+
+### C. Remaining problems from today conversation class 15. Skills sync and governance
+
+- Sessions never edit skill files, ordered 2026-12-02 and restated 2026-12-14, skill changes collect only for Gemini.
+- Repo skills census at 4a1fa0a found 68 markdown files under skills.
+- feedback/FIX-BACKLOG.md still says cleared 2026-12-18 while held items exist, candidate stale backlog.
+- Learn run 2026-12-26 10:00 EST synced 3 tutorial-studio files byte identical at c09af8dd with secret scan clean.
+- Learn run 2026-12-26 22:00 EST synced 14 repo skill files byte identical at 25764c7a, priors archived.
+- Local skills sync to GitHub skills folder after updates, secret scanned, separate temp worktree, never two pushes at once.

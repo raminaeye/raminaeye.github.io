@@ -7888,3 +7888,113 @@ Ramin correction 2026-12-27 00:14 EST: I meant look for examples to give to Gemi
 - transformer-architectures (1 on page), script mentions table, page has no table, removed table narration candidate, this breaks the rule that audio about a removed table is cut.
 - td3 (1 on page), script mentions table, page has no table, removed table narration candidate, this breaks the rule that audio about a removed table is cut.
 - sliding-window-attention (1 on page), script mentions table, page has no table, removed table narration candidate, this breaks the rule that audio about a removed table is cut.
+
+## Examples for Gemini, concrete examples every problem today, chunk 6 of 7, 2026-12-27
+
+Ramin correction 2026-12-27 00:14 EST: I meant look for examples to give to Gemini. These are concrete examples, not an abstract list. Mandatory Ramin screenshot examples come first in their class, then worst exact examples spread across categories. Each example names slug, figure, tool, equation, segment, file, commit, screenshot path, or date, and says what is wrong in one plain sentence. Fix the whole class everywhere with one generic mechanism plus page local defeats removed, error gate at zero, census before and after, remaining named, rendered proof at 390px dark and light after reload where pages apply. Candidate classes mean adjudicate every instance and gate zero confirmed, never delete legitimate content to hit a number. Do not clear any feedback section until Ramin confirms on his phone. Ear, phone, and marker stay UNTESTED until proven.
+
+### B. Pattern extension classes class 37. NotebookLM episodes to verify, title bracket and latest only
+
+- torl (1 on page), NotebookLM link present, verify bracket category number title, seven minute floor, latest only, hosts never read equations or code, this breaks the rule that only latest episode per tutorial, bracket category number title kept, hosts never re.
+- toolformer (1 on page), NotebookLM link present, verify bracket category number title, seven minute floor, latest only, hosts never read equations or code, this breaks the rule that only latest episode per tutorial, bracket category number title kept, hosts ne.
+- tool-r1 (1 on page), NotebookLM link present, verify bracket category number title, seven minute floor, latest only, hosts never read equations or code, this breaks the rule that only latest episode per tutorial, bracket category number title kept, hosts never.
+- td3 (1 on page), NotebookLM link present, verify bracket category number title, seven minute floor, latest only, hosts never read equations or code, this breaks the rule that only latest episode per tutorial, bracket category number title kept, hosts never rea.
+- ssl (1 on page), NotebookLM link present, verify bracket category number title, seven minute floor, latest only, hosts never read equations or code, this breaks the rule that only latest episode per tutorial, bracket category number title kept, hosts never rea.
+- simsiam (1 on page), NotebookLM link present, verify bracket category number title, seven minute floor, latest only, hosts never read equations or code, this breaks the rule that only latest episode per tutorial, bracket category number title kept, hosts never.
+
+### B. Pattern extension classes class 38. Broken internal links, anchors, and http links
+
+- rl-policy-gradients (2 on page), http link http://incompleteideas.net/book/the-book-2nd.html, this breaks the rule that every internal link and anchor resolves on the site, every external link https.
+- rl-policy-gradients (2 on page), http link http://www.eprisner.de/MAT109/Mixedb.html, this breaks the rule that every internal link and anchor resolves on the site, every external link https.
+- reverberation (2 on page), http link http://hdl.handle.net/2142/95331, this breaks the rule that every internal link and anchor resolves on the site, every external link https.
+- reverberation (2 on page), http link http://www.ee.columbia.edu/~dpwe/papers/LebBD01-ssdereverv.pdf, this breaks the rule that every internal link and anchor resolves on the site, every external link https.
+- q-learning (2 on page), http link http://incompleteideas.net/book/the-book-2nd.html, this breaks the rule that every internal link and anchor resolves on the site, every external link https.
+- q-learning (2 on page), http link http://www.incompleteideas.net/book/first/6/node6.html, this breaks the rule that every internal link and anchor resolves on the site, every external link https.
+
+### B. Pattern extension classes class 39. Alt text, svg titles, and control labels missing
+
+- lstm (14 on page), 06-fig-6.svg svg no title aria-label or role img, this breaks the rule that every image has alt text, every figure svg has a title or aria label naming what it shows, every control has a readable label.
+- lstm (14 on page), 07-fig-7.svg svg no title aria-label or role img, this breaks the rule that every image has alt text, every figure svg has a title or aria label naming what it shows, every control has a readable label.
+- ssl-failure-modes (11 on page), 10-fig-10.svg svg no title aria-label or role img, this breaks the rule that every image has alt text, every figure svg has a title or aria label naming what it shows, every control has a readable label.
+- ssl-failure-modes (11 on page), 11-fig-11.svg svg no title aria-label or role img, this breaks the rule that every image has alt text, every figure svg has a title or aria label naming what it shows, every control has a readable label.
+- adapter (10 on page), 03-fig-3.svg svg no title aria-label or role img, this breaks the rule that every image has alt text, every figure svg has a title or aria label naming what it shows, every control has a readable label.
+- adapter (10 on page), 04-fig-4.svg svg no title aria-label or role img, this breaks the rule that every image has alt text, every figure svg has a title or aria label naming what it shows, every control has a readable label.
+
+### B. Pattern extension classes class 40. Light theme unreadable risk, page css with no light override, candidates
+
+- wiener-filter (2 on page), page.css dark background colors with no data-theme light override in page.css, this breaks the rule that readable in both themes at 390px after reload, dark native diagrams, no white panels, no pale text on light.
+- wiener-filter (2 on page), page.css near white text color with no light theme override in page.css, this breaks the rule that readable in both themes at 390px after reload, dark native diagrams, no white panels, no pale text on light.
+- uncertainty-weighting (2 on page), page.css dark background colors with no data-theme light override in page.css, this breaks the rule that readable in both themes at 390px after reload, dark native diagrams, no white panels, no pale text on light.
+- uncertainty-weighting (2 on page), page.css near white text color with no light theme override in page.css, this breaks the rule that readable in both themes at 390px after reload, dark native diagrams, no white panels, no pale text on light.
+- transformer-architectures (2 on page), page.css dark background colors with no data-theme light override in page.css, this breaks the rule that readable in both themes at 390px after reload, dark native diagrams, no white panels, no pale text on light.
+- transformer-architectures (2 on page), page.css near white text color with no light theme override in page.css, this breaks the rule that readable in both themes at 390px after reload, dark native diagrams, no white panels, no pale text on light.
+
+### B. Pattern extension classes class 41. Zoom blocked and tiny css font sizes
+
+- moe-expert-parallelism (2 on page), page.css font-size 10.5px under 11, this breaks the rule that zoomed phone reading stays inline and readable, zoom never blocked, figure and tool text at readable size, normal weight, largest body size at most.
+- moe-expert-parallelism (2 on page), page.css font-size 10.5px under 11, this breaks the rule that zoomed phone reading stays inline and readable, zoom never blocked, figure and tool text at readable size, normal weight, largest body size at most.
+- tsne (1 on page), page.css font-size 10px under 11, this breaks the rule that zoomed phone reading stays inline and readable, zoom never blocked, figure and tool text at readable size, normal weight, largest body size at most.
+- moe-fine-tuning (1 on page), page.css font-size 10.5px under 11, this breaks the rule that zoomed phone reading stays inline and readable, zoom never blocked, figure and tool text at readable size, normal weight, largest body size at most.
+- hmm (1 on page), page.css font-size 10.5px under 11, this breaks the rule that zoomed phone reading stays inline and readable, zoom never blocked, figure and tool text at readable size, normal weight, largest body size at most.
+
+### B. Pattern extension classes class 42. Duplicate ids, placeholders, em dashes, heading order, empty elements
+
+- conformer (7 on page), heading order jump h2 to h4, this breaks the rule that no duplicate ids, no placeholder text, no em dashes in anything Ramin reads, one h1, heading order never skips, no empty elements taking space.
+- conformer (7 on page), empty paragraph or list item, this breaks the rule that no duplicate ids, no placeholder text, no em dashes in anything Ramin reads, one h1, heading order never skips, no empty elements taking space.
+- rl-policy-gradients (5 on page), empty paragraph or list item, this breaks the rule that no duplicate ids, no placeholder text, no em dashes in anything Ramin reads, one h1, heading order never skips, no empty elements taking space.
+- rl-policy-gradients (5 on page), empty paragraph or list item, this breaks the rule that no duplicate ids, no placeholder text, no em dashes in anything Ramin reads, one h1, heading order never skips, no empty elements taking space.
+- qformer (4 on page), empty paragraph or list item, this breaks the rule that no duplicate ids, no placeholder text, no em dashes in anything Ramin reads, one h1, heading order never skips, no empty elements taking space.
+- qformer (4 on page), empty paragraph or list item, this breaks the rule that no duplicate ids, no placeholder text, no em dashes in anything Ramin reads, one h1, heading order never skips, no empty elements taking space.
+
+### B. Pattern extension classes class 43. Wall of text, long paragraphs and long sentences, candidates
+
+- lora (15 on page), paragraph 589 words: import torch import torch.nn as nn RANK, ALPHA, INIT_SCALE = 8, 16, 0.01 class LoRALinear(nn.Module): def __i, this breaks the rule that plain short sentences, default to less, explanation in dropdowns.
+- lora (15 on page), paragraph 272 words: import torch import loralib as lora (WIDTH, RANK, ALPHA, LEARNING_RATE) = 768, 8, 16, 1e-4 old = (model.rober, this breaks the rule that plain short sentences, default to less, explanation in dropdowns.
+- conformer (15 on page), paragraph 222 words: import torch, torch.nn as nn (N_FRAMES, N_BANDS, MODEL_WIDTH) = 100, 80, 256 fb = torch.randn(N_FRAMES, N_BAN, this breaks the rule that plain short sentences, default to less, explanation in dropdowns.
+- conformer (15 on page), paragraph 270 words: import torch, torch.nn as nn (BATCH, N_HEADS, SEQ_LEN, HEAD_DIM, CLIP_RANGE) = (2, 4, 32, 64, 16) B, H, T, dk, this breaks the rule that plain short sentences, default to less, explanation in dropdowns.
+- flash-attention (14 on page), paragraph 357 words: import numpy as np def rescale_check(s, tile): tile1, tile2 = s[:tile], s[tile:] m1, m2 = tile1.max(), tile2., this breaks the rule that plain short sentences, default to less, explanation in dropdowns.
+- flash-attention (14 on page), paragraph 250 words: Training needs gradients for MATH , MATH , and MATH . The backward pass rebuilds each probability tile from M, this breaks the rule that plain short sentences, default to less, explanation in dropdowns.
+
+### B. Pattern extension classes class 44. Animation with no reduced motion, focus outline removed, candidates
+
+- distributions (2 on page), 04-inline.js requestAnimationFrame no reduced motion check in file, this breaks the rule that no blinking or flashing, animation respects reduced motion, focus always visible, marker and highlight steady.
+- distributions (2 on page), 05-inline.js requestAnimationFrame no reduced motion check in file, this breaks the rule that no blinking or flashing, animation respects reduced motion, focus always visible, marker and highlight steady.
+- cnn-receptive-fields (2 on page), 04-inline.js requestAnimationFrame no reduced motion check in file, this breaks the rule that no blinking or flashing, animation respects reduced motion, focus always visible, marker and highlight steady.
+- cnn-receptive-fields (2 on page), 05-inline.js requestAnimationFrame no reduced motion check in file, this breaks the rule that no blinking or flashing, animation respects reduced motion, focus always visible, marker and highlight steady.
+- wordpiece (1 on page), 03-inline.js requestAnimationFrame no reduced motion check in file, this breaks the rule that no blinking or flashing, animation respects reduced motion, focus always visible, marker and highlight steady.
+- unigram-tokenizer (1 on page), 03-inline.js requestAnimationFrame no reduced motion check in file, this breaks the rule that no blinking or flashing, animation respects reduced motion, focus always visible, marker and highlight steady.
+
+### B. Pattern extension classes class 45. Long intro before first visual, text only sections, candidates
+
+- deepseek-r1 (4 on page), 482 words before first figure, this breaks the rule that a good tutorial looks inside the architecture carried by equations, figures, plots, and diagrams.
+- deepseek-r1 (4 on page), 03-rule-rewards.html 454 words no figure equation code table or tool, this breaks the rule that a good tutorial looks inside the architecture carried by equations, figures, plots, and diagrams.
+- rlaif (3 on page), 526 words before first figure, this breaks the rule that a good tutorial looks inside the architecture carried by equations, figures, plots, and diagrams.
+- rlaif (3 on page), 13-in-practice.html 400 words no figure equation code table or tool, this breaks the rule that a good tutorial looks inside the architecture carried by equations, figures, plots, and diagrams.
+- grpo (3 on page), 592 words before first figure, this breaks the rule that a good tutorial looks inside the architecture carried by equations, figures, plots, and diagrams.
+- grpo (3 on page), 13-unified.html 356 words no figure equation code table or tool, this breaks the rule that a good tutorial looks inside the architecture carried by equations, figures, plots, and diagrams.
+
+### B. Pattern extension classes class 46. Inconsistent Figure and Table reference style
+
+- gan-training (2 on page), Eq. abbreviation x1, this breaks the rule that one reference style everywhere, Figure N and Table N, marker opens the exact figure or table.
+- gan-training (2 on page), lowercase figure reference x2, this breaks the rule that one reference style everywhere, Figure N and Table N, marker opens the exact figure or table.
+- diffusion (2 on page), Eq. abbreviation x3, this breaks the rule that one reference style everywhere, Figure N and Table N, marker opens the exact figure or table.
+- diffusion (2 on page), lowercase figure reference x1, this breaks the rule that one reference style everywhere, Figure N and Table N, marker opens the exact figure or table.
+- reco (1 on page), lowercase table reference x2, this breaks the rule that one reference style everywhere, Figure N and Table N, marker opens the exact figure or table.
+- kv-cache (1 on page), lowercase table reference x2, this breaks the rule that one reference style everywhere, Figure N and Table N, marker opens the exact figure or table.
+
+### B. Pattern extension classes class 47. External CDN script, style, and image dependencies, candidates
+
+- xgboost (2 on page), https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css, this breaks the rule that no CDN script, style, or image dependency that can break or leave raw LaTeX, uncolored code, or broken figures when it fails.
+- xgboost (2 on page), https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js, this breaks the rule that no CDN script, style, or image dependency that can break or leave raw LaTeX, uncolored code, or broken figures when it fails.
+- wordpiece (2 on page), https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css, this breaks the rule that no CDN script, style, or image dependency that can break or leave raw LaTeX, uncolored code, or broken figures when it fails.
+- wordpiece (2 on page), https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js, this breaks the rule that no CDN script, style, or image dependency that can break or leave raw LaTeX, uncolored code, or broken figures when it fails.
+- wiener-filter (2 on page), https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css, this breaks the rule that no CDN script, style, or image dependency that can break or leave raw LaTeX, uncolored code, or broken figures when it f.
+- wiener-filter (2 on page), https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js, this breaks the rule that no CDN script, style, or image dependency that can break or leave raw LaTeX, uncolored code, or broken figures when it fails.
+
+### B. Pattern extension classes class 48. Play bar minimize must close music picker, music volume only no mute
+
+- shared-player (41 on page), walkthrough-player.js:140: /* Background music, Ramin 2026-11-27: user-selected, behind the, this breaks the rule that minimizing the play bar closes the music picker everywhere in the shared player.
+- shared-player (41 on page), walkthrough-player.js:149: var MUSIC_VOLUME = 0.09, this breaks the rule that minimizing the play bar closes the music picker everywhere in the shared player.
+- Only 1 page or pages carry this class in the census, so sarsa is a named zero check example, prove the gate stays zero there after the fix.
+- Only 1 page or pages carry this class in the census, so ppo is a named zero check example, prove the gate stays zero there after the fix.
+- Only 1 page or pages carry this class in the census, so transformers is a named zero check example, prove the gate stays zero there after the fix.

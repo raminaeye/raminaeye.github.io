@@ -7780,3 +7780,111 @@ Ramin correction 2026-12-27 00:14 EST: I meant look for examples to give to Gemi
 - ddpg (13 on page), 02-fig-2.svg text at 200,402 outside viewBox 660x340, this breaks the rule that nothing cut off at phone width, no page level horizontal scroll, code and equations scroll inside their own block only.
 - quantization-ptq-qat (2 on page), fixed width 640px over phone width, this breaks the rule that nothing cut off at phone width, no page level horizontal scroll, code and equations scroll inside their own block only.
 - quantization-ptq-qat (2 on page), white-space nowrap count 12, page horizontal scroll candidate, this breaks the rule that nothing cut off at phone width, no page level horizontal scroll, code and equations scroll inside their own block only.
+
+## Examples for Gemini, concrete examples every problem today, chunk 5 of 7, 2026-12-27
+
+Ramin correction 2026-12-27 00:14 EST: I meant look for examples to give to Gemini. These are concrete examples, not an abstract list. Mandatory Ramin screenshot examples come first in their class, then worst exact examples spread across categories. Each example names slug, figure, tool, equation, segment, file, commit, screenshot path, or date, and says what is wrong in one plain sentence. Fix the whole class everywhere with one generic mechanism plus page local defeats removed, error gate at zero, census before and after, remaining named, rendered proof at 390px dark and light after reload where pages apply. Candidate classes mean adjudicate every instance and gate zero confirmed, never delete legitimate content to hit a number. Do not clear any feedback section until Ramin confirms on his phone. Ear, phone, and marker stay UNTESTED until proven.
+
+### B. Pattern extension classes class 25. Figure off center or not full column width, candidates
+
+- qformer (5 on page), figure style margin-left:0, this breaks the rule that figure fills the column centered at phone width.
+- qformer (5 on page), margin-right:0, this breaks the rule that figure fills the column centered at phone width.
+- Only 1 page or pages carry this class in the census, so sarsa is a named zero check example, prove the gate stays zero there after the fix.
+- Only 1 page or pages carry this class in the census, so ppo is a named zero check example, prove the gate stays zero there after the fix.
+- Only 1 page or pages carry this class in the census, so transformers is a named zero check example, prove the gate stays zero there after the fix.
+
+### B. Pattern extension classes class 26. Step dots huge or bold
+
+- hmm (3 on page), 11-fig-11.svg step dot radius 26 digit 1, diameter 52 units, this breaks the rule that step dots small and delicate, 28px maximum rendered, numbers smaller and not bolded, caption says what happens and what changed.
+- hmm (3 on page), 11-fig-11.svg step dot radius 26 digit 2, diameter 52 units, this breaks the rule that step dots small and delicate, 28px maximum rendered, numbers smaller and not bolded, caption says what happens and what changed.
+- diffusion (3 on page), 02-fig-2.svg step dot radius 17 digit 1, diameter 34 units, this breaks the rule that step dots small and delicate, 28px maximum rendered, numbers smaller and not bolded, caption says what happens and what changed.
+- diffusion (3 on page), 02-fig-2.svg step dot radius 17 digit 2, diameter 34 units, this breaks the rule that step dots small and delicate, 28px maximum rendered, numbers smaller and not bolded, caption says what happens and what changed.
+- pca (2 on page), 02-cloudsvg.svg step dot radius 15.4 digit 1, diameter 31 units, this breaks the rule that step dots small and delicate, 28px maximum rendered, numbers smaller and not bolded, caption says what happens and what changed.
+- pca (2 on page), 02-cloudsvg.svg step dot radius 15.4 digit 2, diameter 31 units, this breaks the rule that step dots small and delicate, 28px maximum rendered, numbers smaller and not bolded, caption says what happens and what changed.
+
+### B. Pattern extension classes class 27. Tools with too many knobs and buttons, candidates
+
+- reward-models (2 on page), tool rmFig6 14 controls in figure source, this breaks the rule that one tool one insight, fewer elements, every control visibly changes something the reader can name.
+- reward-models (2 on page), tool rmOverFig 7 controls in figure source, this breaks the rule that one tool one insight, fewer elements, every control visibly changes something the reader can name.
+- q-learning (2 on page), tool qWalkFig 7 controls in figure source, this breaks the rule that one tool one insight, fewer elements, every control visibly changes something the reader can name.
+- q-learning (2 on page), tool qToolFig 10 controls in figure source, this breaks the rule that one tool one insight, fewer elements, every control visibly changes something the reader can name.
+- ppo (2 on page), tool fig-13 7 controls in figure source, this breaks the rule that one tool one insight, fewer elements, every control visibly changes something the reader can name.
+- ppo (2 on page), tool fig-14 7 controls in figure source, this breaks the rule that one tool one insight, fewer elements, every control visibly changes something the reader can name.
+
+### B. Pattern extension classes class 28. Interactive step captions missing, candidates
+
+- ppo (7 on page), tool fig-7 mentions step with no Step N caption in source, this breaks the rule that every interactive step is captioned in plain words saying what happens and what changed, Step N title above the figure, no fragmented try instructions.
+- ppo (7 on page), tool fig-8 mentions step with no Step N caption in source, this breaks the rule that every interactive step is captioned in plain words saying what happens and what changed, Step N title above the figure, no fragmented try instructions.
+- reward-models (2 on page), tool rmFig6 mentions step with no Step N caption in source, this breaks the rule that every interactive step is captioned in plain words saying what happens and what changed, Step N title above the figure, no fragmented try instructi.
+- reward-models (2 on page), tool rmOverFig mentions step with no Step N caption in source, this breaks the rule that every interactive step is captioned in plain words saying what happens and what changed, Step N title above the figure, no fragmented try instru.
+- reinforce (2 on page), tool fig-8 mentions step with no Step N caption in source, this breaks the rule that every interactive step is captioned in plain words saying what happens and what changed, Step N title above the figure, no fragmented try instructions.
+- reinforce (2 on page), tool fig-11 mentions step with no Step N caption in source, this breaks the rule that every interactive step is captioned in plain words saying what happens and what changed, Step N title above the figure, no fragmented try instructions.
+
+### B. Pattern extension classes class 29. Legend arrows giant, candidates
+
+- kd (4 on page), 04-fig-4.svg legend line length 154 over 52 cap, this breaks the rule that legend arrows small and inline, capped at 52px rendered, never giant boxes.
+- kd (4 on page), 04-fig-4.svg legend line length 488 over 52 cap, this breaks the rule that legend arrows small and inline, capped at 52px rendered, never giant boxes.
+- Only 1 page or pages carry this class in the census, so sarsa is a named zero check example, prove the gate stays zero there after the fix.
+- Only 1 page or pages carry this class in the census, so ppo is a named zero check example, prove the gate stays zero there after the fix.
+- Only 1 page or pages carry this class in the census, so transformers is a named zero check example, prove the gate stays zero there after the fix.
+
+### B. Pattern extension classes class 30. Arrows thick, heads not touching cleanly, candidates
+
+- pca (3 on page), 02-cloudsvg.svg arrow stroke-width 9 thick, this breaks the rule that arrows thinner with heads touching the target cleanly, straight or clean right angle, never thick, never floating short, never overshooting into text.
+- pca (3 on page), 02-cloudsvg.svg arrow stroke-width 4 thick, this breaks the rule that arrows thinner with heads touching the target cleanly, straight or clean right angle, never thick, never floating short, never overshooting into text.
+- gradvac (2 on page), 03-wvsvg.svg arrow stroke-width 4.5 thick, this breaks the rule that arrows thinner with heads touching the target cleanly, straight or clean right angle, never thick, never floating short, never overshooting into text.
+- gradvac (2 on page), 03-wvsvg.svg arrow stroke-width 4.5 thick, this breaks the rule that arrows thinner with heads touching the target cleanly, straight or clean right angle, never thick, never floating short, never overshooting into text.
+- dpo (2 on page), 07-fig-7.svg arrow stroke-width 20 thick, this breaks the rule that arrows thinner with heads touching the target cleanly, straight or clean right angle, never thick, never floating short, never overshooting into text.
+- dpo (2 on page), 08-fig-8.svg arrow stroke-width 20 thick, this breaks the rule that arrows thinner with heads touching the target cleanly, straight or clean right angle, never thick, never floating short, never overshooting into text.
+
+### B. Pattern extension classes class 31. Text run together, label and value crowding
+
+- transformer-architectures (16 on page), no space after period sor. PyTorch calls one block nn.TransformerEncoderLayer because the sa, this breaks the rule that label and value need clear space, no run together words, space after punctuation, code step numbers.
+- transformer-architectures (16 on page), no space after period The class MiniGPT builds on nn.Module , the PyTorch base class for mo, this breaks the rule that label and value need clear space, no run together words, space after punctuation, code step numbers w.
+- tokenizers (12 on page), label value no space arXiv:1508, this breaks the rule that label and value need clear space, no run together words, space after punctuation, code step numbers with a clear gap and boundary padding.
+- tokenizers (12 on page), label value no space arXiv:1810, this breaks the rule that label and value need clear space, no run together words, space after punctuation, code step numbers with a clear gap and boundary padding.
+- grpo (11 on page), label value no space arXiv:2402, this breaks the rule that label and value need clear space, no run together words, space after punctuation, code step numbers with a clear gap and boundary padding.
+- grpo (11 on page), label value no space arXiv:2312, this breaks the rule that label and value need clear space, no run together words, space after punctuation, code step numbers with a clear gap and boundary padding.
+
+### B. Pattern extension classes class 32. Highlight boxes crowding into text, candidates
+
+- rl (1 on page), /* Rule 7 (PLAN.md 5.1): visible 1-based line-number mark at the start of every padding 0, this breaks the rule that highlight boxes need padding and never run into text or cover the highlighted content.
+- Only 1 page or pages carry this class in the census, so sarsa is a named zero check example, prove the gate stays zero there after the fix.
+- Only 1 page or pages carry this class in the census, so ppo is a named zero check example, prove the gate stays zero there after the fix.
+- Only 1 page or pages carry this class in the census, so transformers is a named zero check example, prove the gate stays zero there after the fix.
+- Only 1 page or pages carry this class in the census, so tokenizers is a named zero check example, prove the gate stays zero there after the fix.
+
+### B. Pattern extension classes class 33. Previous next, All tutorials, and References placement
+
+- prune (1 on page), no References section, last section is Papers behind pruning, this breaks the rule that all tutorials at the top only, previous and next at the bottom only in catalog order with named titles after References, References is the last content s.
+- prune (1 on page), rename References, previous and next after it, this breaks the rule that all tutorials at the top only, previous and next at the bottom only in catalog order with named titles after References, References is the last content section.
+- Only 1 page or pages carry this class in the census, so sarsa is a named zero check example, prove the gate stays zero there after the fix.
+- Only 1 page or pages carry this class in the census, so ppo is a named zero check example, prove the gate stays zero there after the fix.
+- Only 1 page or pages carry this class in the census, so transformers is a named zero check example, prove the gate stays zero there after the fix.
+
+### B. Pattern extension classes class 34. Page chrome covering content, fixed and sticky elements, candidates
+
+- xgboost (1 on page), page.css fixed or sticky :where(table:has(td code)) :where(tr>:first-child), this breaks the rule that no fixed or sticky element covers content, marker, dropdowns, or play bar at phone width.
+- tsne (1 on page), page.css fixed or sticky :where(table:has(td code)) :where(tr>:first-child), this breaks the rule that no fixed or sticky element covers content, marker, dropdowns, or play bar at phone width.
+- trees (1 on page), page.css fixed or sticky :where(table:has(td code)) :where(tr>:first-child), this breaks the rule that no fixed or sticky element covers content, marker, dropdowns, or play bar at phone width.
+- transformers (1 on page), page.css fixed or sticky :where(table:has(td code)) :where(tr>:first-child), this breaks the rule that no fixed or sticky element covers content, marker, dropdowns, or play bar at phone width.
+- transformer-position-masking (1 on page), page.css fixed or sticky :where(table:has(td code)) :where(tr>:first-child), this breaks the rule that no fixed or sticky element covers content, marker, dropdowns, or play bar at phone width.
+- transformer-block (1 on page), page.css fixed or sticky :where(table:has(td code)) :where(tr>:first-child), this breaks the rule that no fixed or sticky element covers content, marker, dropdowns, or play bar at phone width.
+
+### B. Pattern extension classes class 35. Marker sidecar anchor missing, hidden line narration risk
+
+- torl (1 on page), sidecar 29 of 162 segments no paragraphId anchor or topicAnchor, first indexes [0, 2, 7, 10, 11, 13, 74, 76, 94, 120, 123, 124], this breaks the rule that marker, audio, and visible line always agree.
+- tool-r1 (1 on page), sidecar 30 of 155 segments no paragraphId anchor or topicAnchor, first indexes [0, 2, 5, 6, 8, 21, 22, 23, 24, 25, 26, 29], this breaks the rule that marker, audio, and visible line always agree.
+- td3 (1 on page), sidecar 67 of 229 segments no paragraphId anchor or topicAnchor, first indexes [0, 2, 30, 46, 50, 51, 52, 53, 54, 55, 57, 58], this breaks the rule that marker, audio, and visible line always agree.
+- search-rl (1 on page), sidecar 30 of 166 segments no paragraphId anchor or topicAnchor, first indexes [0, 2, 6, 9, 10, 12, 38, 41, 57, 70, 71, 73], this breaks the rule that marker, audio, and visible line always agree.
+- sarsa (1 on page), sidecar 70 of 211 segments no paragraphId anchor or topicAnchor, first indexes [0, 8, 13, 25, 26, 30, 31, 33, 38, 41, 44, 53], this breaks the rule that marker, audio, and visible line always agree.
+- sac (1 on page), sidecar 129 of 356 segments no paragraphId anchor or topicAnchor, first indexes [0, 2, 7, 10, 15, 17, 22, 23, 28, 31, 36, 41], this breaks the rule that marker, audio, and visible line always agree.
+
+### B. Pattern extension classes class 36. Walkthrough script and page mismatch, table narration leftovers
+
+- wordpiece (1 on page), script mentions table, page has no table, removed table narration candidate, this breaks the rule that audio about a removed table is cut.
+- transformer-position-masking (1 on page), script mentions table, page has no table, removed table narration candidate, this breaks the rule that audio about a removed table is cut.
+- transformer-cost (1 on page), script mentions table, page has no table, removed table narration candidate, this breaks the rule that audio about a removed table is cut.
+- transformer-architectures (1 on page), script mentions table, page has no table, removed table narration candidate, this breaks the rule that audio about a removed table is cut.
+- td3 (1 on page), script mentions table, page has no table, removed table narration candidate, this breaks the rule that audio about a removed table is cut.
+- sliding-window-attention (1 on page), script mentions table, page has no table, removed table narration candidate, this breaks the rule that audio about a removed table is cut.

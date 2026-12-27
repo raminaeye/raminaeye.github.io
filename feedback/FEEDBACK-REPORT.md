@@ -604,3 +604,95 @@ All earlier feedback sections above remain **un-cleared** pending Ramin's phone 
    - `audit_rendered_390.py --all --workers 4` (`R390-1..R390-20`, dark + light at `390×844`): **194/194 passed, 0 failed** (exit `0`).
    - Cold Chrome 2-pass replay audit across 8 RL walkthroughs (`sarsa`, `dqn`, `double-dqn`, `dueling-dqn`, `reinforce`, `td3`, `ddpg`, `actor-critic`) caught 3 drifted-paragraph student segments (`double-dqn` `s4-e1-l3-example` x2, `actor-critic` `s9-s1` x1) where `resolveSegment(seg)` returned `null`; added `state.outlinedEl` + `topic.container`/`state.markedEl` fallbacks in `walkthrough-player.js` → re-verified **88/88** student segments pass 1 & pass 2 replay with `0` misses, `0` `.katex-error`, and working `.topnav` minimize/restore.
 7. **Explicitly UNTESTED:** Live phone reload after GitHub Pages CDN rollover (`wt-sw-263` / `wt-static-v269` / `20261231ax`) and real-time audio ear playback on phone.
+
+## Ramin 2026-12-26 23:42 EST, code is not colored, all instances census with examples, generalize to all
+
+Ramin exact words: code is not colored. Screenshots workspace/user/files/15869_3_ag5l.png PPO code and workspace/user/files/15868_4_hq07.png actor-critic code, both on rl-policy-gradients on his phone. Some keywords and numbers have color, most code is plain grey white. Variables, attributes, keyword arguments, modules, calls, classes, operators and punctuation are largely uncolored. Same class flagged Dec 24 and Dec 25. This is incomplete Python syntax coloring, not zero coloring, and the gate must stop calling it done.
+
+Census at fresh origin ad77dfd, source text only, rendered phone proof UNTESTED by us. 677 pre code blocks on 189 of 194 tutorials, 5893 code lines, 29225 identifiers. Only 2951 keywords and 3833 numbers are in classes hljs Python colors by itself. Plain identifiers 25341, attributes 4470, calls 4959, class-like names 4000, keyword arguments 1238, module-like names 4145, operators 7020, punctuation 25827. Source blocks carry py- spans in 0 blocks and hljs spans in 1 block, so all coloring is runtime and any runtime skip ships plain code.
+
+Root mechanism from code reading. tutorial-nav.js has enrichPython and py-var, py-attr, py-mod, py-call, py-class, py-op, py-punct colors for exactly these token classes, local highlight.min.js, no CDN. But runHighlight skips every block with dataset.highlighted. On 185 pages the page inline script registers hljs.highlightAll on DOMContentLoaded before tutorial-nav registers its handler, highlightAll runs first and marks 646 of 677 blocks highlighted, then runHighlight skips them and enrichPython never runs. That is why keywords and numbers color and everything else stays grey white. Fix the generic mechanism so enrichment runs on already highlighted blocks too, or remove the per-page highlightAll race, one shared path everywhere, idempotent on replay and reload, div code included, torl tl-line shapes 8 on 1 page named.
+
+Gate hole. R390-3 only requires at least 1 hljs span per pre code block, so a block with one red keyword and fifty grey identifiers passes. Replace with an error gate on rendered blocks, minimum distinct token colors and minimum colored share of identifier, operator and punctuation characters, zero plain blocks, py- span classes present where those tokens exist, div code included, dark and light at 390px after reload, screenshots PPO ppo_update and actor_critic_update mandatory. One line code scrolling inside its block stays unchanged, readable contrast both themes.
+
+Mandatory examples. rl-policy-gradients sections/03-3-ppo-clipping.html ppo_update: `dist = Categorical(logits=actor(s[mb]))`, `ratio = torch.exp(dist.log_prob(a[mb]) - old_log_pi[mb])`, `clipped = ratio.clamp(1 - EPS_CLIP, 1 + EPS_CLIP)`, `optimizer.zero_grad()`. Categorical, logits, actor, s, mb, torch, exp, dist, log_prob, ratio, clamp, EPS_CLIP, optimizer, zero_grad all plain in screenshot. sections/02-2-actor-critic-methods.html actor_critic_update: `v_s = critic(s).squeeze(-1)`, `with torch.no_grad():`, `delta = (r + gamma * v_next * (1 - done) - v_s)`, `log_pi = Categorical(logits=actor(s)).log_prob(a)`, `critic_loss = delta.pow(2).mean()`. Same plain classes.
+
+Examples per token class, counts are census totals across all blocks.
+- Variables plain, 25341 instances. `building-agents` 06-6-practice.html: `task = "support ticket"` ; `chain-of-thought` 02-2-each-example-shows-the-working.html: `tok = AutoTokenizer.from_pretrained(MODEL)` ; `fewer-calls` 05-5-practice.html: `correct = 1`
+- Attributes plain, 4470 instances. `chain-of-thought` 02-2-each-example-shows-the-working.html: `tok = AutoTokenizer.from_pretrained(MODEL)` ; `mcp` 06-6-practice.html: `mcp = fastmcp.FastMCP("weather")` ; `react` 06-6-prompting-the-loop-in-practice.html: `reply = requests.get(URL, params=params, timeout=10)`
+- Keyword arguments plain, 1238 instances. `react` 06-6-prompting-the-loop-in-practice.html: `reply = requests.get(URL, params=params, timeout=10)` ; `filters` 04-4-the-frequency-response.html: `b = signal.firwin(n_taps, cutoff_hz, fs=fs)` ; `psd` 05-5-equalization-matching.html: `f, P_in = signal.welch(phone, fs=fs, nperseg=nperseg)`
+- Modules plain, 4145 instances. `adaptive-filters` 07-7-lms-in-code.html: `rng = np.random.default_rng(0)` ; `adc` 02-2-how-fine-the-steps-are.html: `rng = np.random.default_rng(seed)` ; `aliasing` 03-3-sampling-copies-the-spectrum.html: `n = np.arange(n_samples)  # sample index n`
+- Calls plain, 4959 instances. `chain-of-thought` 02-2-each-example-shows-the-working.html: `tok = AutoTokenizer.from_pretrained(MODEL)` ; `mcp` 06-6-practice.html: `@mcp.tool()` ; `mrkl` 02-2-the-router-and-the-experts.html: `fare = call("lookup", request)`
+- Classes plain, 4000 instances. `mcp` 06-6-practice.html: `mcp = fastmcp.FastMCP("weather")` ; `gmm` 08-8-gaussian-mixtures-in-practice.html: `gm = GaussianMixture(n_components=2, covariance_type="full", random_state=7)` ; `gradient-boosting` 03-3-each-tree-is-a-gradient-descent-step.html: `f = DecisionTreeRegressor(max_depth=DEPTH)`
+- Operators plain, 7020 instances. `building-agents` 06-6-practice.html: `task = "support ticket"` ; `chain-of-thought` 02-2-each-example-shows-the-working.html: `MODEL = "model-name"` ; `fewer-calls` 05-5-practice.html: `correct = 1`
+- Punctuation plain, 25827 instances. `building-agents` 06-6-practice.html: `if task == "support ticket":` ; `chain-of-thought` 02-2-each-example-shows-the-working.html: `from transformers import (AutoModelForCausalLM, AutoTokenizer,)` ; `fewer-calls` 05-5-practice.html: `efficiency = 0.5`
+
+Worst pages by plain identifiers: conformer-pytorch 525 in 10 blocks, ddpg 432 in 9 blocks, ppo 405 in 7 blocks, nas 372 in 11 blocks, multitask-training-loop 369 in 11 blocks, rl-alignment 343 in 4 blocks, ctc-loss 319 in 7 blocks, data-augmentation 311 in 8 blocks, actor-critic 309 in 6 blocks, masked-image-modeling 301 in 8 blocks, svm 292 in 7 blocks, quantization-debugging 288 in 9 blocks, reinforce 280 in 7 blocks, transformers 273 in 4 blocks, lora 271 in 4 blocks.
+
+Per page counts, slug blocks plain-identifiers attributes calls class-like kwargs operators punctuation highlightAll-race. Every page with code blocks listed, after count must be zero plain blocks on every row.
+- actor-critic 6 309 76 75 62 23 80 359 race | adagrad 1 44 12 9 4 3 8 44 race | adam 2 101 17 14 3 9 44 95 race
+- adamw 2 73 12 10 9 5 17 77 race | adapter 4 161 36 24 20 2 23 151 race | adaptive-filters 1 88 13 17 4 1 26 80 race
+- adaptive-optimizers 1 42 11 7 5 5 15 33 race | adc 6 250 28 35 0 4 124 173 race | alexnet 4 114 30 29 37 13 25 163 race
+- aliasing 3 127 13 18 0 8 43 94 race | alphazero 4 234 48 56 34 8 54 272 race | attention-masks 4 96 15 15 43 6 30 115 race
+- attention-sinks 1 84 20 7 1 0 17 80 race | audio-features 2 125 23 17 23 19 40 84 race | backpropagation 3 131 28 29 30 7 65 180 race
+- batch-normalization 1 77 19 16 15 3 9 76 race | beam-search 2 58 3 8 1 11 22 77 race | blip 1 70 9 11 22 10 16 62 race
+- building-agents 1 11 0 0 0 0 4 2 race | cagrad 5 249 36 42 51 11 80 185 race | chain-of-thought 2 89 8 5 24 3 12 36 race
+- class-imbalance 3 65 13 10 4 3 23 53 race | clip 5 210 46 45 25 8 65 249 race | cnn 5 229 26 30 23 13 51 193 race
+- cnn-architectures 1 8 0 1 0 0 3 5 race | cnn-receptive-fields 5 229 22 30 32 7 51 207 race | conformer 3 156 19 20 50 3 43 128 race
+- conformer-pytorch 10 525 86 111 145 28 133 540 race | constitutional-ai 2 210 12 21 9 2 27 140 race | contrastive-learning 1 50 14 10 3 0 20 94 race
+- cross-attention 3 205 20 20 96 14 50 166 no-race | crossentropy-loss 4 143 19 21 12 5 31 143 race | ctc-loss 7 319 17 43 25 12 96 320 race
+- darts 9 258 71 77 27 18 58 378 race | data-augmentation 8 311 46 43 27 18 98 265 race | ddpg 9 432 81 107 83 17 98 428 race
+- ddpg-training 6 135 22 38 14 4 26 138 race | decoding 1 38 2 7 6 3 17 31 race | deepseek-r1 1 63 8 24 5 1 19 92 race
+- diffusion 2 53 8 13 13 1 21 62 race | diffusion-guidance 4 121 17 22 32 10 42 127 race | diffusion-sampling 1 65 14 16 0 1 23 90 race
+- diffusion-training 4 122 33 34 17 5 37 151 race | dino 6 162 38 42 13 7 50 194 race | distributions 1 55 14 12 7 2 18 49 race
+- double-dqn 2 27 5 8 5 2 15 35 race | dpo 1 59 6 5 5 0 11 41 race | dqn 7 201 46 51 20 10 36 236 race
+- dreamer 3 120 27 40 14 2 26 160 race | dropout 2 38 7 8 1 0 12 28 race | dueling-dqn 3 76 24 25 27 3 16 97 race
+- dyna 5 156 9 18 17 6 50 151 race | efficient-cnns 3 129 17 28 25 9 27 124 race | efficientnet 4 121 24 34 33 6 28 131 race
+- eigen-svd 1 58 11 11 5 3 20 60 race | em-algorithm 3 65 16 15 5 3 30 80 race | errors 5 170 24 23 12 14 59 117 race
+- fewer-calls 1 8 0 0 0 0 6 1 race | filters 3 100 16 17 4 6 20 81 race | flash-attention 2 88 19 17 16 6 21 94 race
+- fourier 3 147 27 25 13 2 44 107 race | gan-training 6 175 44 47 23 9 47 211 race | gans 4 161 35 41 85 8 30 188 race
+- gaussian 3 80 19 18 7 4 30 71 race | gmm 9 162 37 40 20 7 47 298 race | gradient-boosting 9 146 25 26 55 7 51 144 race
+- gradient-clipping 2 106 29 28 8 8 15 106 race | gradient-descent 2 68 14 17 5 2 22 68 race | gradnorm 3 104 24 29 37 4 33 107 race
+- gradvac 5 264 29 53 29 3 71 218 race | group-normalization 1 84 19 20 29 8 17 104 race | grouped-query-attention 2 125 14 12 58 8 23 98 race
+- grpo 2 187 15 17 16 9 43 96 race | gru 2 78 10 15 11 3 25 66 race | gru-lstm 1 29 4 4 4 3 7 28 race
+- hmm 7 226 44 50 39 13 88 337 race | ica 1 59 17 9 13 1 23 54 race | inception 4 127 31 36 25 6 24 175 race
+- judging-tools 2 14 0 0 0 0 6 20 race | kd 2 93 18 22 10 4 26 106 no-race | kl-divergence 2 81 15 13 7 2 19 95 race
+- kmeans 5 154 36 40 18 8 51 234 race | knn 9 149 25 35 30 11 39 204 race | kv-cache 3 177 16 18 74 16 46 165 race
+- l1-l2-regularization 1 41 7 8 1 1 11 46 race | layer-normalization 1 91 19 20 17 9 30 92 race | likelihood-em 1 31 7 5 0 1 8 23 race
+- linear-algebra 3 141 24 24 7 3 38 121 race | logistic 6 216 42 37 23 13 78 239 race | loop-transformers 3 27 1 11 0 0 10 25 no-race
+- lora 4 271 88 35 40 11 49 236 race | lr-schedules 3 119 22 22 18 15 30 103 race | lstm 2 54 7 9 2 5 12 60 race
+- lti-convolution 1 30 6 5 0 2 9 35 race | masked-image-modeling 8 301 57 61 67 14 110 304 no-race | mcp 4 92 11 18 12 2 9 110 race
+- mgda 3 179 27 34 51 3 50 158 race | mixture-of-experts 6 248 53 56 44 17 71 255 race | mixture-of-experts-designs 1 9 0 2 2 5 6 9 race
+- mixup 1 34 4 6 0 0 14 28 race | mlp 7 186 43 43 55 3 67 209 race | moco 5 152 35 31 34 11 41 139 race
+- moe-bias-balancing 2 93 26 30 1 9 35 112 race | moe-expert-parallelism 2 110 14 20 0 1 21 92 race | moe-fine-tuning 3 52 11 11 5 3 18 47 race
+- mrkl 1 45 1 4 3 0 7 23 race | multi-agent-rl 5 178 31 33 14 6 38 158 race | multitask-field-guide 6 261 36 47 62 11 52 199 race
+- multitask-training-loop 11 369 58 77 48 12 81 308 race | muzero 7 192 31 56 43 7 59 210 race | naive-bayes 9 140 23 26 6 3 34 138 race
+- nas 11 372 55 98 31 28 85 489 race | nas-one-shot 2 114 29 30 13 8 22 152 race | nmf 3 118 26 16 35 6 54 132 race
+- non-contrastive-ssl 5 175 42 55 15 7 47 256 race | normalization 1 73 6 7 17 0 6 49 race | normalization-quantization 2 95 27 15 2 0 25 75 race
+- optimizers 3 94 14 12 7 9 42 80 race | optimizers-in-practice 4 105 29 26 11 6 15 110 race | pca 7 250 42 37 82 29 91 201 race
+- pcgrad 4 133 19 35 15 2 32 126 race | ppo 7 405 87 87 74 27 119 447 race | probability 2 59 7 10 0 0 21 52 race
+- probes 3 149 35 38 10 4 37 171 race | prune 6 157 33 34 10 4 30 157 race | psd 2 101 11 12 14 17 25 71 race
+- q-learning 5 105 17 19 18 2 35 108 race | qat 4 130 34 26 8 0 13 111 race | qformer 4 239 34 40 68 22 73 241 race
+- quantization 3 121 20 29 0 3 42 158 race | quantization-debugging 9 288 82 51 11 4 41 260 no-race | quantization-ptq-qat 7 221 68 46 21 3 35 207 race
+- random-forests 12 179 32 31 58 9 59 185 race | react 5 192 21 28 27 18 67 182 race | reasoning-models 1 47 6 8 1 0 23 44 race
+- reco 8 250 45 62 39 6 79 398 race | regression 3 115 19 19 21 13 48 110 race | regularization 3 104 28 30 8 3 19 123 race
+- reinforce 7 280 51 60 66 20 67 274 race | resnet 3 97 16 25 15 3 21 108 race | retool 1 57 6 12 2 2 27 46 race
+- reverberation 2 152 26 27 9 6 58 143 race | reward-models 2 216 28 34 14 3 29 165 race | rl 4 49 14 9 4 2 11 49 race
+- rl-alignment 4 343 28 33 29 1 72 279 race | rl-continuous-actions 1 7 2 4 0 0 0 10 race | rl-model-based 1 93 9 17 12 3 18 110 race
+- rl-policy-gradients 6 229 57 64 38 9 61 276 race | rlaif 1 62 5 12 1 0 12 74 race | rlhf 1 100 10 10 5 0 23 70 race
+- rmsprop 1 48 15 10 3 4 9 54 race | rnn 3 160 27 30 16 6 38 140 race | rope 2 96 12 13 10 7 31 88 race
+- sac 6 237 53 63 22 4 45 249 race | sam 2 63 11 17 0 0 9 64 race | sampling 4 123 14 32 8 3 38 134 race
+- sarsa 3 94 13 14 16 3 28 86 race | scaling-laws 4 178 18 21 42 5 54 138 race | search-rl 2 37 0 1 4 0 45 23 race
+- sentencepiece 2 47 7 4 5 10 28 50 race | simclr 7 168 40 47 34 8 38 203 race | simsiam 1 63 15 19 7 2 17 73 race
+- sliding-window-attention 1 35 1 4 6 2 10 24 race | spectral-subtraction 2 97 16 16 9 6 32 85 race | squeeze-excitation 1 55 12 13 16 3 11 70 race
+- ssl 1 68 16 16 6 1 9 69 race | ssl-failure-modes 3 126 44 32 17 12 50 247 race | stft 2 94 12 14 4 13 27 68 race
+- subword-tokenization 7 178 27 37 13 8 57 163 race | svd 1 78 11 9 12 4 23 63 race | svm 7 292 52 53 55 20 90 277 race
+- td3 1 112 19 27 3 0 18 120 race | tokenizers 6 108 8 11 8 1 32 62 race | tool-r1 2 22 0 3 0 0 10 14 race
+- toolformer 1 9 0 1 0 0 3 7 race | torl 4 54 9 10 1 3 18 44 race | transformer-architectures 5 197 45 41 40 15 61 218 race
+- transformer-block 3 136 24 31 44 11 42 137 no-race | transformer-cost 1 27 0 3 2 3 15 16 race | transformer-position-masking 3 124 15 19 36 6 37 99 no-race
+- transformers 4 273 35 42 108 21 61 281 race | trees 5 173 27 36 33 5 58 208 race | tsne 7 228 53 48 79 7 123 268 race
+- uncertainty-weighting 1 56 13 14 12 1 16 53 race | unigram-tokenizer 3 101 21 16 11 9 34 117 race | vgg 1 62 7 13 16 2 16 98 race
+- wiener-filter 4 160 20 24 44 5 49 141 race | wordpiece 3 124 22 20 15 9 34 132 race | xgboost 5 191 29 40 16 24 74 249 race
+
+Proof bar. Census before and after per page, after zero plain blocks, rendered colored share and distinct colors per block dark and light 390px after reload, PPO and actor-critic screenshots, worst pages conformer-pytorch, ddpg, ppo, nas, multitask-training-loop screenshots, div code torl included, error gate in audit_rendered_390 and test_studio_gates, feedback never cleared until proof and Ramin confirms on his phone. Ear and marker UNTESTED here.
+

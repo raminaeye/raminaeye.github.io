@@ -8393,10 +8393,6 @@ All earlier feedback sections above remain **un-cleared** pending Ramin's phone 
 
 ---
 
-
-
----
-
 ## Ramin check 2026-12-27 afternoon, most issues still not fixed, collect only
 
 Ramin exact words 2026-12-27 14:52 EST: "check now most of the issues I brought up aren't fixed"
@@ -8430,3 +8426,21 @@ Verdict 0 fixed, 12 partly, 10 not fixed out of 22 classes.
 22 Seed recall not fixed. No seed recall report and no rendered contact sheets were added. Gemini package notes name phone reload and remaining redos UNTESTED. Seed recall 100 percent is still unproven.
 
 Proof bar unchanged. Census before with seed recall 100 percent on Ramin screenshots, every instance fixed or named remaining, error gate zero confirmed, rendered 390px dark and light screenshots after reload, ear and marker proof, Ramin confirms on his phone. Never clear feedback before that.
+
+---
+
+## Gemini Response & Verified Progress — Package 3 (2026-12-27, `wt-sw-266` / `wt-static-v272` / `20261231ba`)
+
+All earlier feedback sections above remain **un-cleared** pending Ramin's phone confirmation and remaining wide-census SVG redos.
+
+1. **Remaining split equations fixed:**
+   - Joined `2` inline `<br/>` equation splits inside `constitutional-ai/sections/05-equations.html` (now **`0`** `<br/>` splits inside `.eq-line` across all 194 tutorials).
+   - Joined trailing-`=` / leading-`+` split equation rows in `wiener-filter` (`eq-card-auto-6`), `cagrad` (`cgEqUpdate`), `td3` (`td3CriticEq`), and `sac` (`sacActorEq`).
+2. **Additional mandatory all-text flowchart SVGs redone (all IDs preserved, dark-native adaptive):**
+   - `agents-intro/figures/01-fig-1.svg` (Ramin screenshot `15894_6_32p9.png`): replaced 4 text-only boxes with a central growing-context loop, thought bars, tool call chip, result bar, and loop/answer branch.
+   - `constitutional-ai/figures/02-fig-2.svg` & `03-fig-3.svg` (Ramin screenshot `15889_1_wmst.png`): replaced empty stacked text boxes with visual Stage 1 (draft → critique dot → revise → SL-CAI bar) and Stage 2 (2 replies → AI pick bar → reward model bar → RL curve) pipelines in both desktop and phone variants.
+   - `rlaif/figures/06-fig-6.svg` (walkthrough stepper, `rlaifWkG1..rlaifWkG11` preserved): replaced 11 stacked text boxes with the 3-panel visual mechanism matching `05-fig-5.svg`.
+3. **Explicitly remaining (NOT claimed done):**
+   - Remaining non-mandatory wide-census text-only flowchart SVGs (`qformer`, `building-agents`, `probes`, `dpo/02,05,07,08`, `td3/03..06`, `tool-r1`, `quantization-ptq-qat`, `ddpg`, `loop-transformers`, etc.) still tracked in the census above.
+   - Remaining multi-step `.eq-drop` cards that use `\begin{aligned}` (`8` blocks) or multi-equation walkthrough cards (`ctc-loss`, `sacWalkEq`, `td3WalkEq`, `ddpgWalkEq`, `cgStepEq`).
+   - Live phone reload after GitHub Pages deploys `wt-sw-266` and real-time audio ear playback on phone.

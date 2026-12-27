@@ -7559,3 +7559,112 @@ Ramin correction 2026-12-27 00:14 EST: I meant look for examples to give to Gemi
 - ppo tool steps need caption coverage gate, not only Step N titles in source.
 - transformers figures need rendered width share measured, shared CSS alone is not proof.
 - tokenizers figures need font lower and upper bounds as errors, warning mode is not a gate.
+
+## Examples for Gemini, concrete examples every problem today, chunk 3 of 7, 2026-12-27
+
+Ramin correction 2026-12-27 00:14 EST: I meant look for examples to give to Gemini. These are concrete examples, not an abstract list. Mandatory Ramin screenshot examples come first in their class, then worst exact examples spread across categories. Each example names slug, figure, tool, equation, segment, file, commit, screenshot path, or date, and says what is wrong in one plain sentence. Fix the whole class everywhere with one generic mechanism plus page local defeats removed, error gate at zero, census before and after, remaining named, rendered proof at 390px dark and light after reload where pages apply. Candidate classes mean adjudicate every instance and gate zero confirmed, never delete legitimate content to hit a number. Do not clear any feedback section until Ramin confirms on his phone. Ear, phone, and marker stay UNTESTED until proven.
+
+### B. Pattern extension classes class 1. Headings that do not teach or land, paper framed or generic headings
+
+- transformer-architectures (1 on page), h3: 3.2 Reading the paper diagram, this breaks the rule that headings teach the concept in plain words and land cold.
+- Only 1 page or pages carry this class in the census, so sarsa is a named zero check example, prove the gate stays zero there after the fix.
+- Only 1 page or pages carry this class in the census, so ppo is a named zero check example, prove the gate stays zero there after the fix.
+- Only 1 page or pages carry this class in the census, so transformers is a named zero check example, prove the gate stays zero there after the fix.
+- Only 1 page or pages carry this class in the census, so tokenizers is a named zero check example, prove the gate stays zero there after the fix.
+
+### B. Pattern extension classes class 2. Prose repetition, same sentence said more than once on one page
+
+- sac (40 on page), repeated 2x: the critic learns by being pulled toward a target, the step's reward plus its own score for what comes next, counted , this breaks the rule that default to less.
+- sac (40 on page), repeated 3x: so this line says: minus the log of the draw's chance is its surprise, this breaks the rule that default to less.
+- sampling (38 on page), repeated 2x: drawing the next token from the chances math a story idea needs many good next words, not one likeliest reply, so the, this breaks the rule that default to less.
+- sampling (38 on page), repeated 2x: math is a token of the reply and the subscript math names this step, so math is the next token to pick, this breaks the rule that default to less.
+- multi-agent-rl (31 on page), repeated 3x: math is racket i's action, its scoot and jump, this breaks the rule that default to less.
+- multi-agent-rl (31 on page), repeated 3x: the small i names racket a or b, this breaks the rule that default to less.
+
+### B. Pattern extension classes class 3. Undefined acronyms and terms at first use, candidates
+
+- transformer-architectures (18 on page), ACL x1, no parenthetical expansion found, this breaks the rule that every new term and acronym is explained in plain words at first use.
+- transformer-architectures (18 on page), BERT x17, no parenthetical expansion found, this breaks the rule that every new term and acronym is explained in plain words at first use.
+- qformer (15 on page), BERT x2, no parenthetical expansion found, this breaks the rule that every new term and acronym is explained in plain words at first use.
+- qformer (15 on page), CLIP x2, no parenthetical expansion found, this breaks the rule that every new term and acronym is explained in plain words at first use.
+- tokenizers (12 on page), ACL x2, no parenthetical expansion found, this breaks the rule that every new term and acronym is explained in plain words at first use.
+- tokenizers (12 on page), BERT x7, no parenthetical expansion found, this breaks the rule that every new term and acronym is explained in plain words at first use.
+
+### B. Pattern extension classes class 4. Dangling Figure, Table, and Equation references
+
+- nmf (2 on page), Table 1 referenced, captions present [3], this breaks the rule that every reference points at a real numbered figure, table, or equation on the page, and the marker can open it.
+- nmf (2 on page), Table 2 referenced, captions present [3], this breaks the rule that every reference points at a real numbered figure, table, or equation on the page, and the marker can open it.
+- pcgrad (1 on page), Figure 10 referenced, captions present [1, 2, 3, 4, 5, 6], this breaks the rule that every reference points at a real numbered figure, table, or equation on the page, and the marker can open it.
+- pca (1 on page), Table 1 referenced, captions present [2], this breaks the rule that every reference points at a real numbered figure, table, or equation on the page, and the marker can open it.
+- ica (1 on page), Table 2 referenced, captions present [1], this breaks the rule that every reference points at a real numbered figure, table, or equation on the page, and the marker can open it.
+- hmm (1 on page), Table 2 referenced, captions present [1], this breaks the rule that every reference points at a real numbered figure, table, or equation on the page, and the marker can open it.
+
+### B. Pattern extension classes class 5. Findings stated before experiment setup, candidates
+
+- wordpiece (1 on page), finding language at char 3954 with no setup words before it: beats ##o ##d even though ##o ##d is more frequent. highest score pai, this breaks the rule that experiment setup comes first: what was trained, on what data, what each task wa.
+- vgg (1 on page), finding language at char 3070 with no setup words before it: beat the shallower ones, and an ensemble of the designs did better st, this breaks the rule that experiment setup comes first: what was trained, on what data, what each task was, wha.
+- sampling (1 on page), finding language at char 11659 with no setup words before it: beats a count when the model's confidence changes from step to step:, this breaks the rule that experiment setup comes first: what was trained, on what data, what each task was.
+- rl-policy-gradients (1 on page), finding language at char 16102 with no setup words before it: beats the guess has a positive advantage, one that falls short a neg, this breaks the rule that experiment setup comes first: what was trained, on what data, what ea.
+- rl-methods (1 on page), finding language at char 4917 with no setup words before it: beats scoring every step. 1.2 policies: learn what to do a policy met, this breaks the rule that experiment setup comes first: what was trained, on what data, what each task w.
+- reinforce (1 on page), finding language at char 10596 with no setup words before it: beats what its state usually returns. the value network looks at the, this breaks the rule that experiment setup comes first: what was trained, on what data, what each task wa.
+
+### B. Pattern extension classes class 6. Exact numbers and bizarre detail with no learning meaning, candidates
+
+- prune (6 on page), st velocity MATH , scaled by learning rate MATH , 0.001 in the run. Larger recovers faster but can overwrite learning. Z, this breaks the rule that exact numbers and bizarre detail with no learning meaning come out.
+- prune (6 on page), The run's settings are 15 epochs, learning rate 0.001 and momentum 0.9. 1 The optimizer holds only the final layer, at, this breaks the rule that exact numbers and bizarre detail with no learning meaning come out.
+- Only 1 page or pages carry this class in the census, so sarsa is a named zero check example, prove the gate stays zero there after the fix.
+- Only 1 page or pages carry this class in the census, so ppo is a named zero check example, prove the gate stays zero there after the fix.
+- Only 1 page or pages carry this class in the census, so transformers is a named zero check example, prove the gate stays zero there after the fix.
+
+### B. Pattern extension classes class 7. Udacity, repository, and course mentions
+
+- multi-agent-rl (5 on page), ays a small nudge next to an action that runs from -1 to 1. The repo adds this noise to each racket’s scoot and jump while it trai, this breaks the rule that no Udacity mention, no mention of Ramin repository, no course framing.
+- multi-agent-rl (5 on page), aining curve reaches the solve bar Total reward traced from the repo's plot, one episode at a time Figure 13. Total reward traced , this breaks the rule that no Udacity mention, no mention of Ramin repository, no course framing.
+- ddpg-training (5 on page), us MATH per step whenever its hand is inside a moving goal. The repo that trains the Reacher arms on this page, RF-DDPG, trains 20, this breaks the rule that no Udacity mention, no mention of Ramin repository, no course framing.
+- ddpg-training (5 on page), r-episode mean score over the 20 arms against episode, from the repo's own run. A run counts as solved when the mean score reaches, this breaks the rule that no Udacity mention, no mention of Ramin repository, no course framing.
+- ddpg (5 on page), one gradient step on one sampled batch. Table 1. How often the repo learns Setting Raising it Lowering it Environment steps betwee, this breaks the rule that no Udacity mention, no mention of Ramin repository, no course framing.
+- ddpg (5 on page), y and stops judging new torques well. This burst cadence is the repo's: the paper updates the networks at every step instead. The , this breaks the rule that no Udacity mention, no mention of Ramin repository, no course framing.
+
+### B. Pattern extension classes class 8. Disclaimer and illustrative wording
+
+- rope (1 on page), the turn angle is position times pair speed. The drawing is not to scale, because the slowest turn is too small to see beside the , this breaks the rule that disclaimer illustrative wording is removed anywhere.
+- reinforce (1 on page), g runs spread out again. The tool sets its own win chances, for illustration: up is the most likely winner, then stay, then down. , this breaks the rule that disclaimer illustrative wording is removed anywhere.
+- Only 2 page or pages carry this class in the census, so sarsa is a named zero check example, prove the gate stays zero there after the fix.
+- Only 2 page or pages carry this class in the census, so ppo is a named zero check example, prove the gate stays zero there after the fix.
+- Only 2 page or pages carry this class in the census, so transformers is a named zero check example, prove the gate stays zero there after the fix.
+
+### B. Pattern extension classes class 9. Trivial equations that teach nothing
+
+- wiener-filter (10 on page), eq-line: Y = S + D, this breaks the rule that no trivial arithmetic equation and no equation that only restates a definition with one symbol.
+- wiener-filter (10 on page), eq-line: G = 1 +, this breaks the rule that no trivial arithmetic equation and no equation that only restates a definition with one symbol.
+- sac (9 on page), eq-line: J _ =, this breaks the rule that no trivial arithmetic equation and no equation that only restates a definition with one symbol.
+- sac (9 on page), eq-line: a' _ s', this breaks the rule that no trivial arithmetic equation and no equation that only restates a definition with one symbol.
+- fourier (9 on page), eq-line: e^ j = + j, this breaks the rule that no trivial arithmetic equation and no equation that only restates a definition with one symbol.
+- fourier (9 on page), eq-line: X[k], this breaks the rule that no trivial arithmetic equation and no equation that only restates a definition with one symbol.
+
+### B. Pattern extension classes class 10. Equation legends explaining undergrad known items
+
+- sarsa (6 on page), the cell MATH the robot just left. The minus reads as a gap: a positive gap means the step turned out better than the table guesse, this breaks the rule that legends cover only new variables.
+- sarsa (6 on page), every move in the next cell MATH , and max picks the top score there, not the move itself. MATH is the table's score for each move, this breaks the rule that legends cover only new variables.
+- sampling (2 on page), s chance MATH and takes the top chance. The dot is multiplication, so MATH times the top chance is the bar, and the at-least sign , this breaks the rule that legends cover only new variables.
+- sampling (2 on page), s chance MATH and takes the top chance. The dot is multiplication, so MATH times the top chance is the bar, and the at-least sign , this breaks the rule that legends cover only new variables.
+- reco (2 on page), t the same way, whatever their lengths, this breaks the rule that legends cover only new variables.
+- reco (2 on page), cosine reads only that direction. The cosine similarity MATH Intuition. Cosine reads only the direct, this breaks the rule that legends cover only new variables.
+
+### B. Pattern extension classes class 11. Equation terms grey or uncolored
+
+- rl (52 on page), grey #8b959f term \gamma, this breaks the rule that equations and variables are colored everywhere, chromatic and not grey, same color for same term across equation, prose, figure, and code.
+- rl (52 on page), grey #8b959f term \gamma^{2, this breaks the rule that equations and variables are colored everywhere, chromatic and not grey, same color for same term across equation, prose, figure, and code.
+- dqn (52 on page), grey #8b959f term \gamma, this breaks the rule that equations and variables are colored everywhere, chromatic and not grey, same color for same term across equation, prose, figure, and code.
+- dqn (52 on page), grey #8b959f term (1 -, this breaks the rule that equations and variables are colored everywhere, chromatic and not grey, same color for same term across equation, prose, figure, and code.
+- actor-critic (36 on page), grey #8b959f term \gamma, this breaks the rule that equations and variables are colored everywhere, chromatic and not grey, same color for same term across equation, prose, figure, and code.
+- actor-critic (36 on page), grey #8b959f term \gamma, this breaks the rule that equations and variables are colored everywhere, chromatic and not grey, same color for same term across equation, prose, figure, and code.
+
+### B. Pattern extension classes class 12. Inline variables uncolored or spelled out as words, candidates
+
+- xgboost (60 on page), uncolored inline var MATH, this breaks the rule that inline terms render as math symbols exactly like in the display equation, same rendering and same per term colors.
+- xgboost (60 on page), uncolored inline var MATH, this breaks the rule that inline terms render as math symbols exactly like in the display equation, same rendering and same per term colors.
+- wiener-filter (60 on page), uncolored inline var MATH, this breaks the rule that inline terms render as math symbols exactly like in the display equation, same rendering and same per term colors.
+- wiener-filter (60 on page), uncolored inline var MATH, this breaks the rule that inline terms render as math symbols exactly like in the display equation, same rendering and same per term colors.
+- unigram-tokenizer (60 on page), uncolored inline var MATH, this breaks the rule that inline terms render as math symbols exactly like in the display equation, same rendering and same per term colors.
+- unigram-tokenizer (60 on page), uncolored inline var MATH, this breaks the rule that inline terms render as math symbols exactly like in the display equation, same rendering and same per term colors.

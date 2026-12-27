@@ -4055,3 +4055,245 @@ uncertainty-weighting (2): 05-fig-5.svg shape "per-task gradients, shared layers
 unigram-tokenizer (5): 04-fig-4.svg shape "keep top share, loss 52 or more"; 04-fig-4.svg line "repeat"; 04-fig-4.svg line "while"; 04-fig-4.svg line "above"; 04-fig-4.svg line "target"
 wiener-filter (4): 01-fig-1.svg shape "1"; 01-fig-1.svg shape "3"; 01-fig-1.svg shape "5"; 01-fig-1.svg shape "6"
 xgboost (4): 01-fig-1.svg shape "slopes, grow a small tree, add it w"; 03-fig-3.svg line "1"; 04-fig-4.svg line "best edge"; 04-fig-4.svg line "2"
+
+## All instances for all problems, exhaustive lists continued
+
+### 18. Horizontal subplot and stacked flowchart, every figure
+
+Count 123, pages 69, granularity: every figure listed.
+
+Stacked flowcharts 53 on 40 pages, tall aspect at least 1.2 count 70 on 47 pages. Every figure listed. Horizontal subplot grid side by side at 390px, redrawn short labels, rendered text at least 11px, compact height, no tiny text tradeoff.
+Stacked:
+alexnet 05-fig-5.svg boxes9 bands6 aspect1.06
+audio-signals 03-fig-3.svg boxes14 bands14 aspect1.56
+backpropagation 02-fig-2.svg boxes11 bands6 aspect1.08
+cagrad 10-fig-10.svg boxes6 bands6 aspect1.5
+clip 01-fig-1.svg boxes6 bands6 aspect0.57
+conformer 01-fig-1.svg boxes9 bands9 aspect1.21
+conformer 04-fig-4.svg boxes8 bands8 aspect1.34
+conformer-pytorch 01-fig-1.svg boxes12 bands10 aspect1.23
+conformer-pytorch 02-fig-2.svg boxes13 bands10 aspect1.05
+constitutional-ai 03-fig-3.svg boxes7 bands7 aspect2.11
+data-augmentation 03-fig-3.svg boxes9 bands7 aspect0.97
+ddpg 05-fig-5.svg boxes11 bands9 aspect1.2
+deepseek-r1 02-fig-2.svg boxes7 bands6 aspect0.91
+deepseek-r1 03-r1walksvg.svg boxes10 bands10 aspect1.08
+diffusion 02-fig-2.svg boxes18 bands10 aspect0.64
+diffusion-guidance 04-dgwtsvg.svg boxes6 bands6 aspect0.93
+dpo 05-fig-5.svg boxes7 bands7 aspect0.71
+fewer-calls 01-fig-1.svg boxes13 bands9 aspect0.77
+gradnorm 07-fig-7.svg boxes6 bands6 aspect1.48
+gradvac 04-fig-4.svg boxes6 bands6 aspect1.5
+grpo 07-fig-7.svg boxes9 bands8 aspect0.91
+inception 04-fig-4.svg boxes19 bands6 aspect0.66
+kd 10-fig-10.svg boxes20 bands8 aspect0.95
+loop-transformers 01-m-ink.svg boxes10 bands8 aspect1.0
+loop-transformers 02-fig-2.svg boxes14 bands9 aspect1.18
+loop-transformers 04-fig-4.svg boxes13 bands6 aspect0.97
+loop-transformers 06-fig-6.svg boxes13 bands10 aspect0.88
+mcp 01-fig-1.svg boxes10 bands6 aspect0.73
+mcp 02-fig-2.svg boxes13 bands12 aspect0.96
+mgda 01-fig-1.svg boxes7 bands7 aspect0.86
+mgda 09-fig-9.svg boxes6 bands6 aspect1.5
+multi-agent-rl 07-fig-7.svg boxes12 bands9 aspect1.56
+multi-agent-rl 08-fig-8.svg boxes12 bands9 aspect1.56
+multitask-training-loop 01-t1svg.svg boxes8 bands7 aspect1.56
+muzero 06-muwalkfigsvg.svg boxes11 bands7 aspect0.7
+muzero 07-muwalksvg.svg boxes11 bands8 aspect1.57
+pcgrad 05-fig-5.svg boxes6 bands6 aspect1.5
+probes 04-fig-4.svg boxes15 bands9 aspect1.23
+probes 05-fig-5.svg boxes7 bands6 aspect0.85
+quantization-debugging 02-fig-2.svg boxes8 bands6 aspect0.48
+resnet 01-fig-1.svg boxes10 bands6 aspect0.66
+rlaif 05-fig-5.svg boxes11 bands11 aspect1.12
+rlaif 06-fig-6.svg boxes11 bands8 aspect0.66
+sac 04-fig-4.svg boxes7 bands7 aspect0.69
+search-rl 03-fig-retriever.svg boxes12 bands6 aspect0.6
+simclr 01-fig-1.svg boxes7 bands7 aspect0.59
+tokenizers 02-fig-2.svg boxes21 bands7 aspect1.59
+tool-r1 01-fig-1.svg boxes11 bands8 aspect0.71
+tool-r1 04-fig-answer-judge.svg boxes10 bands6 aspect0.6
+toolformer 01-fig-1.svg boxes6 bands6 aspect1.0
+transformer-architectures 03-fig-3.svg boxes14 bands14 aspect2.06
+transformers 02-fig-2.svg boxes9 bands6 aspect0.89
+uncertainty-weighting 05-fig-5.svg boxes6 bands6 aspect1.5
+Tall:
+actor-critic 10-fig-10.svg aspect1.25 renderh390 489 boxes0
+alphazero 01-fig-1.svg aspect1.29 renderh390 505 boxes5
+audio-signals 03-fig-3.svg aspect1.56 renderh390 608 boxes14
+cagrad 10-fig-10.svg aspect1.5 renderh390 586 boxes6
+conformer 01-fig-1.svg aspect1.21 renderh390 472 boxes9
+conformer 04-fig-4.svg aspect1.34 renderh390 525 boxes8
+conformer-pytorch 01-fig-1.svg aspect1.23 renderh390 479 boxes12
+constitutional-ai 03-fig-3.svg aspect2.11 renderh390 821 boxes7
+cross-attention 03-xasvg.svg aspect1.51 renderh390 589 boxes0
+crossentropy-loss 02-fig-2.svg aspect1.2 renderh390 468 boxes0
+crossentropy-loss 04-fig-4.svg aspect1.2 renderh390 468 boxes0
+crossentropy-loss 05-fig-5.svg aspect1.2 renderh390 468 boxes0
+crossentropy-loss 06-fig-6.svg aspect2.14 renderh390 836 boxes0
+crossentropy-loss 07-fig-7.svg aspect1.2 renderh390 468 boxes0
+ctc-loss 02-fig-2.svg aspect1.44 renderh390 563 boxes0
+ctc-loss 03-fig-3.svg aspect1.44 renderh390 563 boxes0
+ctc-loss 04-fig-4.svg aspect1.44 renderh390 563 boxes0
+ddpg 04-fig-4.svg aspect1.2 renderh390 468 boxes4
+ddpg 05-fig-5.svg aspect1.2 renderh390 468 boxes11
+ddpg-training 03-fig-3.svg aspect1.43 renderh390 558 boxes7
+ddpg-training 04-fig-4.svg aspect1.63 renderh390 637 boxes6
+dreamer 01-fig-1.svg aspect1.46 renderh390 569 boxes1
+dreamer 05-fig-5.svg aspect1.33 renderh390 520 boxes8
+dreamer 06-fig-6.svg aspect1.33 renderh390 520 boxes8
+dueling-dqn 06-fig-6.svg aspect1.56 renderh390 607 boxes0
+dyna 05-fig-5.svg aspect1.3 renderh390 508 boxes0
+efficient-cnns 03-fig-3.svg aspect1.41 renderh390 550 boxes3
+errors 04-fig-4.svg aspect1.52 renderh390 592 boxes0
+flash-attention 04-fig-4.svg aspect1.32 renderh390 514 boxes0
+gan-training 01-fig-1.svg aspect1.39 renderh390 542 boxes0
+gan-training 08-fig-8.svg aspect1.46 renderh390 568 boxes0
+gradnorm 03-fig-3.svg aspect1.31 renderh390 510 boxes4
+gradnorm 07-fig-7.svg aspect1.48 renderh390 577 boxes6
+gradvac 04-fig-4.svg aspect1.5 renderh390 586 boxes6
+grouped-query-attention 04-fig-4.svg aspect1.41 renderh390 550 boxes0
+kmeans 02-fig-2.svg aspect1.2 renderh390 467 boxes0
+linear-algebra 02-fig-2.svg aspect1.34 renderh390 524 boxes0
+lstm 12-fig-12.svg aspect4.62 renderh390 1800 boxes0
+lstm 20-fig-20.svg aspect4.62 renderh390 1800 boxes0
+lti-convolution 04-fig-4.svg aspect1.8 renderh390 704 boxes0
+mgda 09-fig-9.svg aspect1.5 renderh390 586 boxes6
+mlp 07-actsvg.svg aspect1.3 renderh390 508 boxes0
+multi-agent-rl 07-fig-7.svg aspect1.56 renderh390 607 boxes12
+multi-agent-rl 08-fig-8.svg aspect1.56 renderh390 607 boxes12
+multi-agent-rl 20-fig-20.svg aspect1.21 renderh390 470 boxes7
+multitask-training-loop 01-t1svg.svg aspect1.56 renderh390 608 boxes8
+multitask-training-loop 02-fig-2.svg aspect1.25 renderh390 488 boxes6
+muzero 07-muwalksvg.svg aspect1.57 renderh390 610 boxes11
+optimizers 02-fig-2.svg aspect1.65 renderh390 642 boxes0
+pcgrad 05-fig-5.svg aspect1.5 renderh390 586 boxes6
+probability 02-fig-2.svg aspect1.36 renderh390 532 boxes1
+probes 04-fig-4.svg aspect1.23 renderh390 480 boxes15
+qat 05-fig-5.svg aspect1.46 renderh390 569 boxes0
+qformer 05-fig-5.svg aspect1.4 renderh390 546 boxes0
+reco 01-fig-1.svg aspect1.53 renderh390 598 boxes1
+rl-model-based 03-fig-3.svg aspect1.3 renderh390 508 boxes0
+sac 08-fig-8.svg aspect1.23 renderh390 478 boxes0
+stft 04-fig-4.svg aspect1.26 renderh390 490 boxes0
+subword-tokenization 02-fig-2.svg aspect1.23 renderh390 481 boxes0
+td3 07-fig-7.svg aspect1.47 renderh390 574 boxes0
+tokenizers 02-fig-2.svg aspect1.59 renderh390 622 boxes21
+tokenizers 04-fig-4.svg aspect1.75 renderh390 682 boxes1
+tokenizers 08-fig-8.svg aspect1.62 renderh390 634 boxes3
+tokenizers 10-fig-10.svg aspect1.28 renderh390 500 boxes3
+tokenizers 11-fig-11.svg aspect1.34 renderh390 524 boxes0
+tokenizers 15-fig-15.svg aspect1.56 renderh390 607 boxes0
+tokenizers 23-fig-23.svg aspect1.75 renderh390 682 boxes4
+transformer-architectures 03-fig-3.svg aspect2.06 renderh390 804 boxes14
+uncertainty-weighting 05-fig-5.svg aspect1.5 renderh390 586 boxes6
+unigram-tokenizer 04-fig-4.svg aspect1.23 renderh390 479 boxes3
+
+### 19. Terrible tables, every table
+
+Count 117, pages 69, granularity: every table listed.
+
+117 tables on 69 pages. Every table listed with heads and kind. Zero settings, which to use, and symptom fix tables; remove, short list, or real visual mechanism; surviving mechanism table in minimized dropdown, non bold headers, caption inside.
+actor-critic (2): 12-12-when-actor-critic-fits.html heads[Method / Fits when / Why] rows4 kindother; 13-13-what-breaks-actor-critic.html heads[Symptom / Cause / Fix] rows7 kindsymptom-fix
+adaptive-filters (1): 08-8-when-an-echo-canceller-goes-wrong.html heads[What you see / Cause / Fix] rows6 kindsymptom-fix,settings
+adc (2): 04-4-codes-in-files-and-usual-settings.html heads[Part / How often, on what data / State it keeps / Cost] rows5 kindwhich-to-use; 05-5-when-an-adc-reading-goes-wrong.html heads[What you see / Why it happens / What to do] rows5 kindother
+aliasing (2): 06-6-in-practice.html heads[Step / How often, on what data / State it keeps / Cost] rows4 kindother; 07-7-when-sampling-goes-wrong.html heads[What you see / Likely cause / What to do] rows5 kindsymptom-fix
+alphazero (2): 15-az-practice.html heads[Setting / Value / Raising it / Lowering it] rows9 kindsettings; 19-az-breaks.html heads[Failure / Cause / Symptom / Fix] rows5 kindsymptom-fix,settings
+attention-masks (2): 03-3-the-causal-mask-hides-the-future.html heads[] rows0 kindother; 05-5-the-mask-step-by-step-then-switch-mask.html heads[ / k1 / k2 / k3 / k4 / k5 / q1 / q2 / q3 / q4 / q5] rows6 kindother
+audio-features (3): 07-7-which-feature-when.html heads[Task / Usual input] rows4 kindother; 08-8-in-practice.html heads[Step / How often, on what data / State it keeps / Cost] rows5 kindother; 09-9-when-features-go-wrong.html heads[What you see / Likely cause / What to do] rows7 kindsymptom-fix,settings
+audio-signals (1): 04-4-where-signals-go-wrong.html heads[What you see / Cause / Fix] rows6 kindsymptom-fix
+cagrad (2): 00-intro.html heads[] rows4 kindother; 12-12-comparison-with-other-multitask-metho.html heads[Method / The question it answers] rows7 kindother
+conformer (2): 03-3-three-conformer-sizes-on-librispeech.html heads[Model / Blocks / Width / Heads] rows4 kindother; 03-3-three-conformer-sizes-on-librispeech.html heads[Cumulative change / Direction of change] rows6 kindsettings
+crossentropy-loss (1): 00-intro.html heads[Labels / Squash / Loss] rows4 kindother
+ctc-loss (5): 01-the-alignment-problem-which-frame-said-w.html heads[Part / What it answers] rows7 kindother; 02-connectionist-temporal-classification-ct.html heads[] rows0 kindother; 02-connectionist-temporal-classification-ct.html heads[] rows0 kindother; 03-training-with-forward-backward.html heads[] rows0 kindother; 04-decoding-with-beam-search.html heads[frame / _ (blank) / a / b / t1 / t2 / t3 / t4] rows5 kindother
+ddpg (2): 08-8-ddpg-s-full-loop-in-pytorch.html heads[Setting / Raising it / Lowering it] rows3 kindsettings; 09-9-when-ddpg-fits-and-how-it-fails.html heads[How DDPG fails / Fix] rows5 kindsymptom-fix
+ddpg-training (1): 05-5-when-each-stabilizer-matters-and-how-t.html heads[Stabilizer / When it matters most] rows4 kindsettings
+decoding (2): 05-5-which-job-wants-search-or-sampling.html heads[job / family / why] rows3 kindother; 06-6-decoding-cost-and-the-generate-call.html heads[method / keeps / work per token] rows4 kindother
+distributions (2): 01-1-every-shape-the-site-uses.html heads[shape / what it describes / where on the site / loss from its minus log] rows5 kindsettings; 05-5-losses-are-minus-log-likelihoods.html heads[shape / what the model outputs / loss] rows4 kindother
+double-dqn (1): 10-10-where-the-second-opinion-falls-short.html heads[Cause / You see / Fix] rows6 kindsymptom-fix,settings
+dpo (2): 15-when.html heads[Route / Summaries and single-turn dial / Steering sentiment / What each route needed] rows3 kindother; 17-failure-modes.html heads[Cause / Symptom / Fix] rows5 kindsymptom-fix
+dqn (1): 09-9-what-makes-dqn-unstable.html heads[Cause / Symptom / Fix] rows8 kindsymptom-fix,settings
+dueling-dqn (1): 09-9-where-the-split-stops-helping.html heads[Cause / Symptom / Fix] rows5 kindsymptom-fix,settings
+em-algorithm (1): 04-4-em-in-practice.html heads[question / answer] rows5 kindother
+filters (3): 07-7-fir-or-iir.html heads[ / FIR / IIR] rows6 kindother; 08-8-in-practice.html heads[Step / How often, on what data / State it keeps / Cost] rows5 kindother; 09-9-when-a-filter-misbehaves.html heads[What you see / Likely cause / What to do] rows4 kindother
+fourier (2): 10-10-in-practice.html heads[Step / How often, on what data / State it keeps / Cost] rows3 kindother; 11-11-when-a-spectrum-looks-wrong.html heads[What you see / Likely cause / What to do] rows6 kindother
+gan-training (1): 07-7-one-wgan-gp-step-in-code.html heads[Setting / Value / Source / Raise or lower] rows5 kindsettings
+gans (1): 09-9-deep-convolutional-gans-for-colour-ima.html heads[Rule / Network] rows7 kindsettings
+gaussian (1): 01-1-one-bell-one-cloud.html heads[use / where on the site / how often it runs] rows7 kindother
+generative-models (1): 02-2-families-of-generative-models.html heads[Family / How a sample is made / Network calls per sample / Can it score a sample? / An example system] rows5 kindother
+gmm (1): 08-8-gaussian-mixtures-in-practice.html heads[Step / When, on what, and its cost] rows4 kindother
+gradient-boosting (1): 06-6-failure-modes-and-tips.html heads[Variant / What changes / When to use it] rows5 kindwhich-to-use
+gradnorm (1): 09-9-when-to-use-gradnorm.html heads[Method / The question it answers] rows7 kindother
+gradvac (3): 02-2-gradient-similarity-in-multilingual-tr.html heads[Observation / What the measurements show] rows5 kindother; 07-7-implementation-in-pytorch.html heads[Setting / Effect] rows6 kindsettings; 08-8-comparison-with-other-methods.html heads[Method / The question it answers] rows7 kindother
+gru-lstm (1): 01-1-why-the-plain-rnn-forgets.html heads[Part / What it answers] rows5 kindother
+hmm (1): 08-8-hmms-in-practice.html heads[step / when, on what, and its cost] rows4 kindother
+ica (1): 01-1-three-ways-to-factor-data.html heads[ / PCA / ICA / NMF] rows4 kindother
+kmeans (1): 07-7-k-means-in-practice.html heads[Step / When, on what, and its cost] rows4 kindother
+knn (1): 06-6-k-nn-in-practice.html heads[Step / When, on what, and its cost] rows4 kindother
+linear-algebra (1): 09-9-the-same-moves-in-numpy-and-pytorch.html heads[object / shape / note] rows6 kindother
+logistic (2): 07-7-logistic-regression-in-practice.html heads[Setting / Raising and lowering it] rows4 kindsettings; 08-8-failure-modes-of-logistic-regression.html heads[Cause / Symptom / Fix] rows5 kindsymptom-fix
+lti-convolution (1): 10-10-when-the-output-looks-wrong.html heads[What you see / Cause / Fix] rows4 kindsymptom-fix,settings
+mgda (2): 00-intro.html heads[] rows3 kindsymptom-fix; 11-11-mgda-among-the-balancing-methods.html heads[Method / The question it answers] rows7 kindother
+mlp (2): 08-8-mlps-in-practice.html heads[Setting / Raising and lowering it] rows6 kindsettings; 09-9-mlp-training-failures.html heads[Cause / Symptom / Fix] rows4 kindsymptom-fix,settings
+multi-agent-rl (2): 09-9-ways-to-pick-an-action-from-dqn-to-mad.html heads[Setup / When to use it] rows4 kindwhich-to-use; 10-10-stale-opponents-and-mixed-up-sides.html heads[Problem / Cause / Symptom / Fix] rows5 kindsymptom-fix
+multitask-field-guide (1): 06-6-symptoms-and-their-causes.html heads[Symptom / Likely cause / Why / First fix] rows6 kindsymptom-fix
+multitask-intro (2): 08-8which-method-fixes-which-failure.html heads[Failure, and what the logs sho / Methods that fix it] rows4 kindsymptom-fix; 08-8which-method-fixes-which-failure.html heads[Method / The question it answers] rows7 kindother
+multitask-training-loop (5): 03-3-task-gradients-over-the-shared-paramet.html heads[Method / Gradients taken over / How the result reaches the wei] rows7 kindsettings; 04-4-where-loss-weighting-and-gradient-meth.html heads[Method / The question it answers] rows7 kindother; 07-7-adam-s-per-coordinate-scaling.html heads[Optimizer, time after the chan / Turn of the step] rows5 kindother; 07-7-adam-s-per-coordinate-scaling.html heads[ / SGD / Adam] rows3 kindother; 08-8-balancer-guarantees-and-the-optimizer.html heads[Optimizer / Step size near the front] rows3 kindother
+naive-bayes (1): 06-6-naive-bayes-in-practice.html heads[Step / When, on what, and its cost] rows4 kindother
+nmf (1): 08-8-nmf-in-practice.html heads[Cause / Symptom / Fix] rows5 kindsymptom-fix
+pca (1): 08-8-pca-in-practice.html heads[Cause / Symptom / Fix] rows4 kindsymptom-fix
+pcgrad (1): 09-9-comparison-with-other-methods.html heads[Method / The question it answers] rows7 kindother
+probability (5): 01-1-a-model-s-output-is-a-list-of-chances.html heads[idea / section] rows7 kindother; 03-3-two-things-at-once-and-one-given-the-o.html heads[history kept / factor / where] rows4 kindother; 05-5-when-knowing-one-thing-tells-you-nothi.html heads[pair / correlation / independent] rows4 kindother; 05-5-when-knowing-one-thing-tells-you-nothi.html heads[method / what it does] rows4 kindother; 07-7-picking-a-topic-word-by-word.html heads[Bayes rule piece / in naive Bayes] rows4 kindother
+psd (2): 06-6-in-practice.html heads[Step / How often, on what data / State it keeps / Cost] rows4 kindother; 07-7-when-a-psd-looks-wrong.html heads[What you see / Likely cause / What to do] rows6 kindsettings
+q-learning (1): 09-9-when-the-table-learns-the-wrong-scores.html heads[Cause / Symptom / Fix] rows5 kindsymptom-fix
+random-forests (1): 08-8-failure-modes-and-tips.html heads[Variant / What changes / When to use it] rows4 kindwhich-to-use,settings
+reco (1): 08-8-strengths-and-limits-of-matrix-factori.html heads[Cause / Symptom / Fix] rows4 kindsymptom-fix
+regression (2): 04-4-linear-regression-in-practice.html heads[Setting / Raising and lowering it] rows5 kindsettings; 05-5-failure-modes-of-linear-regression.html heads[Cause / Symptom / Fix] rows5 kindsymptom-fix
+reverberation (4): 04-4-how-long-a-room-rings.html heads[average absorption \(a\) / \(T_{60}\)] rows4 kindother; 05-5-a-model-of-the-tail.html heads[time / envelope] rows4 kindother; 08-8-why-a-room-is-hard-to-undo.html heads[Method / What is reported] rows8 kindother; 11-11-when-dereverberation-goes-wrong.html heads[What you see / Cause / Fix] rows5 kindsymptom-fix
+rl-alignment (1): 05-methods.html heads[Method or stage / Learns from / What it removes or swaps / What scores the replies? / Writes fresh replies during tr / Critic? / Starts from SFT?] rows8 kindother
+rl-continuous-actions (2): 03-3-continuous-action-methods-side-by-side.html heads[Method / What it adds / Actor kind / Critics / How it explores] rows6 kindother; 05-5-picking-a-continuous-action-method.html heads[Situation / Go to] rows5 kindother
+rl-methods (4): 01-1-what-an-agent-can-learn.html heads[Family / What it stores / What it needs to act / What breaks / Where it is used now] rows4 kindsettings; 03-3-what-each-rl-method-learns-and-fixes.html heads[On-policy / Off-policy] rows6 kindother; 03-3-what-each-rl-method-learns-and-fixes.html heads[Method / What it learns / What it fixes] rows20 kindwhich-to-use,settings; 05-5-choosing-a-method.html heads[Question / Start with] rows9 kindother
+rl-model-based (1): 04-4-model-based-methods-in-practice.html heads[Method / When / How often it learns or plans / Carries / Cost] rows6 kindother
+rnn (1): 00-intro.html heads[Part / What it answers] rows8 kindother
+sarsa (1): 10-10-routes-that-stay-too-timid-or-too-bol.html heads[Cause / Symptom / Fix] rows6 kindsymptom-fix
+spectral-subtraction (2): 07-7-in-practice.html heads[Step / How often, on what data / State it keeps / Cost] rows3 kindsettings; 08-8-when-subtraction-goes-wrong.html heads[What you see / Likely cause / What to do] rows6 kindsettings
+stft (3): 04-4-windows-and-leakage.html heads[Window / 3 dB width / Highest side lobe / Pick it when] rows5 kindsettings; 06-6-in-practice.html heads[Step / How often, on what data / State it keeps / Cost] rows3 kindother; 07-7-when-a-spectrogram-looks-wrong.html heads[What you see / Likely cause / What to do] rows4 kindother
+svd (1): 01-1-any-matrix-not-just-a-square-one.html heads[where / what is read or kept] rows7 kindsettings
+tokenizers (1): 04-4-current-models-and-their-encodings.html heads[Encoding / Model / Vocabulary size] rows6 kindother
+trees (1): 06-6-where-trees-break.html heads[Cause / Symptom / Fix] rows6 kindsymptom-fix,settings
+uncertainty-weighting (1): 08-8-when-weighting-is-enough.html heads[Method / The question it answers] rows7 kindother
+wiener-filter (2): 07-7-in-practice.html heads[Step / How often, on what data / State it keeps / Cost] rows5 kindother; 08-8-when-the-wiener-gain-goes-wrong.html heads[What you see / Likely cause / What to do] rows5 kindother
+
+### 20. Caption into dropdown and gate holes, every location and page
+
+Count 25, pages 194, granularity: every caption location; all 194 pages for gates.
+
+Plain caption elements in source now 10, demo stair step caption elements 15, fig-caption-note elements 1308 which must all sit inside dropdowns. Every plain and demo caption location listed. Figure width share and centering, font lower and upper bounds, and step caption coverage have no error gate; every page below must pass rendered gates at 390px dark and light.
+Plain caption locations:
+tutorials/audio/aliasing/sections/06-6-in-practice.html:4:<p class="caption">Rates, state and cost come from the sources in References.</p>
+tutorials/audio/audio-features/sections/08-8-in-practice.html:3:<p class="caption">Rates, state and cost come from the sources in References.</p>
+tutorials/audio/filters/sections/08-8-in-practice.html:4:<p class="caption">Rates, state and cost come from the sources in References.</p>
+tutorials/audio/psd/sections/06-6-in-practice.html:4:<p class="caption">Rates, state and cost come from the sources in References.</p>
+tutorials/audio/spectral-subtraction/sections/07-7-in-practice.html:3:<p class="caption">Rates, state and cost come from the sources in References.</p>
+tutorials/audio/stft/sections/04-4-windows-and-leakage.html:33:<p class="caption">Values rounded; the last column is common practice.</p>
+tutorials/audio/wiener-filter/sections/07-7-in-practice.html:3:<p class="caption">Rates, state and cost come from the sources in References.</p>
+tutorials/deep-learning/ctc-loss/sections/04-decoding-with-beam-search.html:80:<p class="caption" style="text-align:center">example leanings per frame. Collapse rule is standard CTC: merge repeats fir
+tutorials/rl/multi-agent-rl/sections/09-9-ways-to-pick-an-action-from-dqn-to-mad.html:16:<div class="figure table-wrap"><table class="mtd-table"><thead><tr><th>Setup</th><th>When to use it</th></tr></
+tutorials/rl/multi-agent-rl/sections/10-10-stale-opponents-and-mixed-up-sides.html:3:<div class="figure table-wrap"><table class="mtd-table"><thead><tr><th>Problem</th><th>Cause</th><th>Symptom</th><t
+Demo stair step caption locations:
+tutorials/audio/adc/sections/02-2-how-fine-the-steps-are.html:192:<p aria-live="polite" class="stair-caption" id="stair-read"></p>
+tutorials/audio/adc/sections/02-2-how-fine-the-steps-are.html:214:<p aria-live="polite" class="stair-caption" id="lsb-verdict">At 10 bits one step is wider than the 1 millivolt spike, so the spike may
+tutorials/audio/adc/sections/02-2-how-fine-the-steps-are.html:354:<p aria-live="off" class="stair-caption" id="adc-steps-caption"></p>
+tutorials/audio/adc/sections/02-2-how-fine-the-steps-are.html:427:<p aria-live="polite" class="stair-caption" id="micro-read"></p>
+tutorials/audio/adc/sections/02-2-how-fine-the-steps-are.html:481:<p aria-live="polite" class="stair-caption" id="snr-read"></p>
+tutorials/audio/aliasing/sections/04-4-filter-before-you-sample.html:129:<p class="stair-caption" id="aaf-payoff">A lower cutoff or higher order shrinks the interferer.</p>
+tutorials/classical/svm/sections/03-3-the-margin-and-the-hinge-in-four-steps.html:23:<p aria-live="polite" class="step-caption" id="walkStepText"></p>
+tutorials/deep-learning/gru/sections/05-5-the-gru-step-by-step.html:19:<p class="demo-caption">With the gate shut, the old memory survives unchanged.</p>
+tutorials/deep-learning/gru/sections/05-5-the-gru-step-by-step.html:24:<p class="demo-caption">With the gate fully open, the candidate overwrites the old memory.</p>
+tutorials/deep-learning/gru/sections/05-5-the-gru-step-by-step.html:29:<p class="demo-caption">With the gate halfway open, part old memory, part candidate.</p>
+tutorials/deep-learning/gru/sections/05-5-the-gru-step-by-step.html:43:<p class="demo-caption">With the reset shut, the candidate sees only the input.</p>
+tutorials/deep-learning/lstm/sections/04-4-the-lstm-step-by-step.html:29:<p class="demo-caption">With the input gate open, the level rises.</p>
+tutorials/deep-learning/lstm/sections/04-4-the-lstm-step-by-step.html:47:<p class="demo-caption">With only the forget gate open, the level stays put: the memory carries over.</p>
+tutorials/deep-learning/lstm/sections/04-4-the-lstm-step-by-step.html:65:<p class="demo-caption">As the forget gate shuts, the old level stops carrying over for good.</p>
+tutorials/deep-learning/lstm/sections/04-4-the-lstm-step-by-step.html:79:<p class="demo-caption">With the output gate open, a filtered read of the cell flows out.</p>
+All 194 pages for width, font, and step caption rendered gates: actor-critic, adagrad, adam, adamw, adapter, adaptive-filters, adaptive-optimizers, adc, agents-intro, alexnet, aliasing, alphazero, attention-masks, attention-sinks, audio-features, audio-signals, backpropagation, batch-normalization, beam-search, blip, building-agents, cagrad, chain-of-thought, class-imbalance, clip, cnn, cnn-architectures, cnn-receptive-fields, conformer, conformer-pytorch, constitutional-ai, contrastive-learning, cross-attention, crossentropy-loss, ctc-loss, darts, data-augmentation, ddpg, ddpg-training, decoding, deepseek-r1, diffusion, diffusion-guidance, diffusion-sampling, diffusion-training, dino, distributions, double-dqn, dpo, dqn, dreamer, dropout, dueling-dqn, dyna, efficient-cnns, efficientnet, eigen-svd, em-algorithm, errors, fewer-calls, filters, flash-attention, fourier, gan-training, gans, gaussian, generative-models, gmm, gradient-boosting, gradient-clipping, gradient-descent, gradnorm, gradvac, group-normalization, grouped-query-attention, grpo, gru, gru-lstm, hmm, ica, inception, judging-tools, kd, kl-divergence, kmeans, knn, kv-cache, l1-l2-regularization, layer-normalization, likelihood-em, linear-algebra, logistic, loop-transformers, lora, lr-schedules, lstm, lti-convolution, masked-image-modeling, mcp, mgda, mixture-of-experts, mixture-of-experts-designs, mixup, mlp, moco, moe-bias-balancing, moe-expert-parallelism, moe-fine-tuning, mrkl, multi-agent-rl, multitask-field-guide, multitask-intro, multitask-training-loop, muzero, naive-bayes, nas, nas-one-shot, nmf, non-contrastive-ssl, normalization, normalization-quantization, optimizers, optimizers-in-practice, pca, pcgrad, ppo, probability, probes, prune, psd, q-learning, qat, qformer, quantization, quantization-debugging, quantization-ptq-qat, random-forests, react, reasoning-models, reco, regression, regularization, reinforce, resnet, retool, reverberation, reward-models, rl, rl-alignment, rl-continuous-actions, rl-methods, rl-model-based, rl-policy-gradients, rlaif, rlhf, rmsprop, rnn, rope, sac, sam, sampling, sarsa, scaling-laws, search-rl, sentencepiece, simclr, simsiam, sliding-window-attention, spectral-subtraction, squeeze-excitation, ssl, ssl-failure-modes, stft, subword-tokenization, svd, svm, td3, tokenizers, tool-r1, toolformer, torl, transformer-architectures, transformer-block, transformer-cost, transformer-position-masking, transformers, trees, tsne, uncertainty-weighting, unigram-tokenizer, vgg, wiener-filter, wordpiece, xgboost

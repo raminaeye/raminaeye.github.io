@@ -255,3 +255,15 @@ All earlier feedback sections above remain **un-cleared** pending Ramin's phone 
 ### Still OPEN / UNTESTED
 - Rendered SVG min/max effective font-size bounds and figure content-column width-share gate across all 194 pages.
 - **Explicitly UNTESTED:** Ramin's phone reload / GitHub Pages CDN cache rollover (`wt-sw-256` / `wt-static-v262`), ear/audio playback & live marker sync, and pixel-by-pixel visual inspection outside the browser-checked page set.
+
+## Second narrator marker and conversation highlight, Ramin feedback 2026-12-26 evening ET, collect only for Gemini to fix
+
+Ramin reported this from listening to a walkthrough. When the other narrator talks, there is supposed to be a circle marker that spins around to show another narrator is talking, and that marker is not showing up when the second narrator is talking. Fix this defect everywhere, in every tutorial walkthrough with a second voice, through one generic shared player mechanism, never hard coded for one tutorial.
+
+Ramin also asked for a new conversation state in the marker. When there is a back and forth between the two narrators, the marker should change and show that there is a conversation going on about this topic. Draw a highlight around what the topic is, like a big circle or a big square around the sentence, term, equation part, figure, or tool being discussed, and show a little spinning or buffering circle with it so the reader can see they are discussing that topic.
+
+The big topic highlight stays through the whole exchange, across the question turn and the answer turns, and it clears or moves only when the discussion moves to a new topic. It must look clearly different from the main sentence marker so the two are never confused. It must stay readable at 390px in dark and light, never cover the text or figure it highlights, and it must open and focus the right dropdown when the topic is inside one.
+
+This connects to the standing marker rules. The marker position sets the question topic. A second temporary marker identifies the topic being discussed. The marker follows both voices. The audio, the marker, and the visible line always agree.
+
+Proof bar before this feedback can be cleared. Census every second narrator turn across the walkthroughs. Verify rendered movement at several audio times on the exact site bytes at phone width in dark and light after reload. Show screenshots of the spinning circle during a second narrator turn and of the big topic highlight plus the small buffering circle during a back and forth exchange. Add an error gate so a missing conversation marker fails instead of passing silently. Name ear, phone, and marker checks UNTESTED until they are proven. Never clear this feedback until that proof exists.

@@ -423,7 +423,7 @@
      busts the cache; the registry is baked into the script. */
   try {
     var wts = document.createElement('script');
-    wts.src = href('walkthrough-player.js?v=20261231at');
+    wts.src = href('walkthrough-player.js?v=20261231au');
     wts.async = true;
     (document.head || document.documentElement).appendChild(wts);
   } catch (e) { /* nav keeps working */ }
@@ -1283,6 +1283,11 @@
        legend and caption text sat on the figure boundary and clipped at
        the right edge. Every figure, tool, and diagram text block keeps
        16px clear of both boundaries and wraps inside its panel. */
+    '.topnav{transition:transform .22s ease,opacity .18s ease!important}' +
+    'html.wt-nav-min .topnav{transform:translateY(calc(-100% - 24px))!important;opacity:0!important;pointer-events:none!important}' +
+    '.wt-nav-restore{display:none;position:fixed;top:6px;right:10px;z-index:1001;align-items:center;gap:4px;padding:4px 10px;border-radius:999px;border:1px solid rgba(148,163,184,0.35);background:rgba(15,20,29,0.82);color:#e2e8f0;font:500 11px/1.2 "IBM Plex Mono",ui-monospace,monospace;cursor:pointer;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}' +
+    'html:not([data-theme="dark"]) .wt-nav-restore{background:rgba(255,255,255,0.88);color:#1e293b;border-color:rgba(100,116,139,0.35)}' +
+    'html.wt-nav-min .wt-nav-restore{display:inline-flex!important}' +
     'figure,.figure,.diagram,.demo{box-sizing:border-box!important;max-width:100%!important;margin-left:0!important;margin-right:0!important}' +
     'figure,.figure{width:100%!important;margin-left:0!important;margin-right:0!important}' +
     'figure>svg,figure>img,.figure>svg,.figure>img,figure .mtd-svg,.figure .mtd-svg{display:block!important;max-width:100%!important;height:auto!important;margin-left:auto!important;margin-right:auto!important}' +
@@ -2178,9 +2183,42 @@
     colorImportantTerms();
   }
 
+  /* Auto-minimize sticky .topnav while scrolling down or playing walkthrough
+     audio so it never blocks phone reading space; restore on scroll up or tap. */
+  function setupAutoMinTopNav() {
+    try {
+      var nav = document.querySelector('.topnav');
+      if (!nav || document.querySelector('.wt-nav-restore')) return;
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'wt-nav-restore';
+      btn.setAttribute('aria-label', 'Show navigation bar');
+      btn.textContent = 'Menu ▾';
+      btn.addEventListener('click', function () {
+        document.documentElement.classList.remove('wt-nav-min');
+      });
+      document.body.appendChild(btn);
+      var lastY = window.scrollY || 0;
+      window.addEventListener('scroll', function () {
+        var y = window.scrollY || 0;
+        var dy = y - lastY;
+        if (y <= 40) {
+          document.documentElement.classList.remove('wt-nav-min');
+        } else if (dy > 12 && y > 80) {
+          document.documentElement.classList.add('wt-nav-min');
+        } else if (dy < -12) {
+          document.documentElement.classList.remove('wt-nav-min');
+        }
+        lastY = y;
+      }, { passive: true });
+    } catch (e) {}
+  }
+
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', setupChromeDropdowns);
+    document.addEventListener('DOMContentLoaded', setupAutoMinTopNav);
   } else {
     setupChromeDropdowns();
+    setupAutoMinTopNav();
   }
 })();

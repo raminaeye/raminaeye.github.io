@@ -460,6 +460,27 @@ JS_PROBE = r"""
         }
       }
     }
+    // R390-20: 0 visible raw LaTeX delimiters/commands or .katex-error nodes anywhere in rendered visible text
+    var rawLatexHits = [];
+    var katexErrs = document.querySelectorAll('.katex-error');
+    for (var kei = 0; kei < katexErrs.length && rawLatexHits.length < 5; kei++) {
+      var ker = katexErrs[kei].getBoundingClientRect();
+      if (ker.width > 0 && ker.height > 0) rawLatexHits.push('katex-error:' + (katexErrs[kei].textContent || '').trim().slice(0, 24));
+    }
+    var rawTexRe = /\\\(|\\\)|\\\[|\\\]|\\(?:displaystyle|htmlClass|htmlData|htmlStyle|frac|delta|eta|sim|gamma|alpha|beta|theta|sigma|lambda|epsilon)\b/;
+    var tw = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null);
+    var tnode;
+    while ((tnode = tw.nextNode()) && rawLatexHits.length < 5) {
+      var tv = tnode.nodeValue || '';
+      if (tv.indexOf('\\') === -1) continue;
+      if (!rawTexRe.test(tv)) continue;
+      var tp = tnode.parentElement;
+      if (!tp || tp.closest('script, style, pre, code, .katex-mathml, .sr-only, .no-math, annotation')) continue;
+      var tpr = tp.getBoundingClientRect();
+      var tpcs = getComputedStyle(tp);
+      if (tpr.width === 0 || tpr.height === 0 || tpcs.display === 'none' || tpcs.visibility === 'hidden') continue;
+      rawLatexHits.push(tv.trim().slice(0, 32));
+    }
     var out = {
       url: window.location.href,
       theme: curTheme,
@@ -500,7 +521,8 @@ JS_PROBE = r"""
       missingStepPrefix: missingStepPrefix,
       missingStepCaption: missingStepCaption,
       narrowOrOffCenterFigs: narrowOrOffCenterFigs,
-      badSvgFonts: badSvgFonts
+      badSvgFonts: badSvgFonts,
+      rawLatexHits: rawLatexHits
     };
     var sc = document.createElement('script');
     sc.type = 'application/json';
@@ -596,6 +618,8 @@ def evaluate_probe_payload(payload: dict | None, rc: int = 0, dom_len: int = 0) 
         errs.append(f"R390-18 ({theme}): narrow or off-center figure(s) at 390px: {payload['narrowOrOffCenterFigs']}")
     if payload.get("badSvgFonts"):
         errs.append(f"R390-19 ({theme}): rendered SVG font-size/weight violation(s) at 390px: {payload['badSvgFonts']}")
+    if payload.get("rawLatexHits"):
+        errs.append(f"R390-20 ({theme}): visible raw LaTeX / KaTeX error(s) rendered: {payload['rawLatexHits']}")
     return errs, False
 
 

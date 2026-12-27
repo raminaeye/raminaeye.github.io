@@ -1,12 +1,12 @@
 # Directions & Handoff for Muse
 
-Updated 2026-12-26 (`HEAD` after `97162459`, cache `wt-sw-259` / `wt-static-v265` / `20261231at`). Pull `origin/main` first, sync local skills **FROM `skills/` on GitHub**, and run `python3 skills/tutorial-studio/tools/verify_site_all.py` (**11/11 checks**, including `sidecar-speaker-sync`) before EVERY push!
+Updated 2026-12-26 (`HEAD` after `b6ab9869`, cache `wt-sw-260` / `wt-static-v266` / `20261231au`). Pull `origin/main` first, sync local skills **FROM `skills/` on GitHub**, and run `python3 skills/tutorial-studio/tools/verify_site_all.py` (**11/11 checks**, including `sidecar-speaker-sync`) before EVERY push!
 
 > **MANDATORY RULES FOR EVERY LANE:**
 > 1. **Undergrad-Engineering Anti-Pedantry (`PED-3` + `EQ-ARITH-1` + `TBL-DEF-1` — READ FIRST, DO NOT OVER-EXPLAIN):** Assume undergraduate engineering math. **STOP** defining obvious algebra, operators, brackets, Greek pronunciations, or emitting trivial pure-arithmetic `.eq-line` cards (`20 = 10 \times 2`, now blocked by `EQ-ARITH-1`), and **NEVER** emit Settings / Defaults / Knob reference tables (`Knob, where it enters / Raise it / Lower it / Default`, `Setting / Default / Source` — now blocked by `TBL-DEF-1`). Explain key parameters in prose or dropdowns only.
 > 2. **Before any multi-step build or video:** Build a structured `plan.json` (`skills/feedback-and-governance/references/what-real-planning-means.md`) and pass `python3 skills/feedback-and-governance/tools/audit_plan.py plan.json` (`PLAN-1..6`).
 > 3. **Before EVERY push to `main`:** Run `python3 skills/tutorial-studio/tools/verify_site_all.py` (**11/11 checks**), and always recompute loader/cache tokens (`wt-sw.js`, `walkthrough-player.js`, `tutorial-nav.js`) `+1` past fresh `origin/main` at push time.
->    - **Zero-tolerance gates (`R390-1..R390-19` + `EQ-ARITH-1` + `TBL-DEF-1` + `DIAG-15` + `FIG-CAP-DROP-1` + `SPEAKER-SYNC-1`):**
+>    - **Zero-tolerance gates (`R390-1..R390-20` + `EQ-ARITH-1` + `TBL-DEF-1` + `DIAG-15` + `FIG-CAP-DROP-1` + `SPEAKER-SYNC-1` + `CONV-MARKER-1`):**
 >      - `R390-7`: Top `nav.tut-seq` MUST include `← All tutorials` (`a.seq-all`), and bottom `nav.tut-seq-bottom` MUST be `Prev` / `Next` ONLY (no `All tutorials` at bottom).
 >      - `R390-10`: `0` `print()`/`assert`, `0` logging calls (`add_scalar`, `SummaryWriter`, `writer.`, `logging.`, `logger.`, `tensorboard`, `wandb.`, `mlflow.`), `0` plotting boilerplate (`plt.*`, `matplotlib`, `pyplot`), and `0` `.output` boxes in `<pre>` or div-code blocks. Code teaches the mechanism only; never split one-line statements for phone.
 >      - `R390-16`: `0` uncolored OR monochrome-grey-only (`max(r,g,b)-min(r,g,b) < 25`) visible `.eq-line` KaTeX blocks, and `>= 4.5:1` WCAG contrast on visible dark-mode non-SVG text inside `figure`/`.demo`/`.diagram`.

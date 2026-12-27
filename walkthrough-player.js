@@ -264,7 +264,7 @@
     'svg.wt-svg-focus .wt-part-active,svg.wt-svg-focus .wt-part-active *{opacity:1!important}' +
     'svg.wt-svg-focus .wt-part-active{filter:drop-shadow(0 0 8px rgba(37,99,235,0.52))!important}' +
     'svg.wt-svg-focus .wt-part-topic,svg.wt-svg-focus .wt-part-topic *{opacity:1!important}' +
-    'svg.wt-svg-focus .wt-part-topic{filter:drop-shadow(0 0 9px rgba(220,38,38,0.52))!important}' +
+    'svg.wt-svg-focus .wt-part-topic{filter:drop-shadow(0 0 8px rgba(167,139,250,0.45))!important}' +
     /* Reading highlight (Ramin, 2026-12-14): the words being read
        carry a translucent amber wash, from the current marker to
        the next. The Custom Highlight API paints the Range with no
@@ -274,17 +274,12 @@
     '::highlight(wt-reading){background:rgba(250,204,21,0.38)}' +
     '.wt-reading-overlay{position:absolute;background:rgba(250,204,21,0.35);pointer-events:none;z-index:53;border-radius:2px}' +
     '@keyframes wt-spin{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}' +
-    '@keyframes wt-conv-pulse{0%,100%{opacity:1}50%{opacity:.55}}' +
-    '.wt-topic-box{position:absolute;pointer-events:none;z-index:53;border-radius:10px;box-sizing:border-box;border:2px solid rgba(14,116,144,0.86);background:rgba(14,165,233,0.08);box-shadow:0 0 0 3px rgba(14,165,233,0.14);transition:left .16s ease,top .16s ease,width .16s ease,height .16s ease}' +
-    'html[data-theme="dark"] .wt-topic-box{border-color:rgba(56,189,248,0.92);background:rgba(56,189,248,0.10);box-shadow:0 0 0 3px rgba(56,189,248,0.18)}' +
-    '.wt-topic-box.wt-speaker-second{border-color:rgba(225,29,72,0.86);background:rgba(244,63,94,0.07);box-shadow:0 0 0 3px rgba(244,63,94,0.15)}' +
-    'html[data-theme="dark"] .wt-topic-box.wt-speaker-second{border-color:rgba(251,113,133,0.92);background:rgba(251,113,133,0.10);box-shadow:0 0 0 3px rgba(251,113,133,0.18)}' +
-    '.wt-topic-marker{position:absolute;width:20px;height:20px;pointer-events:none;z-index:55;color:#0e7490}' +
-    'html[data-theme="dark"] .wt-topic-marker{color:#38bdf8}' +
-    '.wt-topic-marker.wt-speaker-second{color:#e11d48}' +
-    'html[data-theme="dark"] .wt-topic-marker.wt-speaker-second{color:#fb7185}' +
-    '.wt-topic-marker svg{width:20px;height:20px;display:block;animation:wt-spin .95s linear infinite;transform-origin:50% 50%}' +
-    '@media (prefers-reduced-motion:reduce){.wt-topic-marker svg{animation:wt-conv-pulse 1.6s ease-in-out infinite}}' +
+    '.wt-topic-box{position:absolute;pointer-events:none;z-index:53;border-radius:10px;box-sizing:border-box;border:1.5px solid rgba(124,58,237,0.48);background:rgba(124,58,237,0.08);box-shadow:none;animation:none!important}' +
+    'html[data-theme="dark"] .wt-topic-box{border-color:rgba(167,139,250,0.58);background:rgba(167,139,250,0.13);box-shadow:none;animation:none!important}' +
+    '.wt-topic-marker{position:absolute;width:20px;height:20px;pointer-events:none;z-index:55;color:#7c3aed}' +
+    'html[data-theme="dark"] .wt-topic-marker{color:#a78bfa}' +
+    '.wt-topic-marker svg{width:20px;height:20px;display:block;animation:wt-spin 1.15s linear infinite;transform-origin:50% 50%}' +
+    '@media (prefers-reduced-motion:reduce){.wt-topic-marker svg{animation:none}}' +
     '.wt-bar{position:fixed;left:0;right:0;bottom:0;z-index:50;background:#fff;color:#111;' +
     'border-top:1px solid #999;padding:.5rem .75rem;display:flex;flex-direction:column;gap:.4rem;align-items:stretch;' +
     'font:inherit;font-size:1rem;line-height:1.3;box-sizing:border-box}' +
@@ -721,7 +716,7 @@
      here too so the download stores into the same caches; they only
      ever change when the stored format changes. */
   var DL_AUDIO_CACHE = 'wt-audio-v1';
-  var DL_STATIC_CACHE = 'wt-static-v265';
+  var DL_STATIC_CACHE = 'wt-static-v266';
   var DL_MUSIC_CACHE = 'wt-music-v1';
 
   /* What the download saves. One button caches the whole walkthrough:
@@ -4139,6 +4134,7 @@
      marked element here, never at viewport top 0, where the nav
      would cover it. */
   function navTop() {
+    if (document.documentElement.classList.contains('wt-nav-min')) return 10;
     var nav = document.querySelector('.topnav');
     if (nav) {
       var h = nav.offsetHeight;
@@ -7336,6 +7332,7 @@
          clears it before playing; clearing here covers every path. */
       if (state.tryIt) { state.tryIt = null; showRow3('none'); }
       state.playing = true;
+      document.documentElement.classList.add('wt-nav-min');
       applyReadingHighlight();
       state.loading = false;
       if (state.barPlay) state.barPlay.textContent = 'Pause';

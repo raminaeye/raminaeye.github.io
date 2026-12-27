@@ -1125,13 +1125,25 @@ class TestSiteWideModernThemeAndPrivacyGates(unittest.TestCase):
             "@keyframes wt-spin",
             ".wt-topic-box",
             'html[data-theme="dark"] .wt-topic-box',
-            ".wt-speaker-second",
+            "rgba(167,139,250",
+            "rgba(124,58,237",
+            "animation:none!important",
             "function isSecondNarrator",
             "function openEnclosingDropdown",
             "state.convActive = true",
             "updateForTime: updateForTime",
         ):
-            self.assertIn(tok, wp, f"CONV-MARKER-1 missing required conversation marker token: {tok}")
+            self.assertIn(tok, wp, f"CONV-MARKER-1 missing required calm purple conversation marker token: {tok}")
+        # Calm purple box only: ZERO red box and ZERO cyan/blue box colors in walkthrough-player.js
+        for banned in ("rgba(225,29,72", "rgba(251,113,133", "rgba(56,189,248", "rgba(14,165,233", "wt-conv-pulse"):
+            self.assertNotIn(banned, wp, f"CONV-MARKER-1 banned red/blue/pulse marker style returned: {banned}")
+        # site-math.js must load auto-render sequentially inside katex.min.js onload callback
+        sm = open(os.path.join(REPO_ROOT, "site-math.js"), encoding="utf-8").read()
+        self.assertIn("load('katex.min.js', function ()", sm)
+        # tutorial-nav.js must include auto-minimizing top bar + restore pill
+        tn = open(os.path.join(REPO_ROOT, "tutorial-nav.js"), encoding="utf-8").read()
+        self.assertIn("wt-nav-min", tn)
+        self.assertIn("wt-nav-restore", tn)
 
     def test_fix_svg_min_font_and_move_figcaptions_tools(self):
         import importlib.util
@@ -1185,12 +1197,14 @@ class TestSiteWideModernThemeAndPrivacyGates(unittest.TestCase):
                 "missingStepCaption": 1,
                 "narrowOrOffCenterFigs": ["fig-narrow:share=0.55,off=0"],
                 "badSvgFonts": ["TinyLabel:4.2px/w400", "HugeLabel:25.0px/w700"],
+                "rawLatexHits": ["\\(\\delta\\)"],
             },
             rc=0, dom_len=5000,
         )
         self.assertTrue(any("R390-17" in e and "missingStepCaption=1" in e for e in errs), errs)
         self.assertTrue(any("R390-18" in e and "fig-narrow" in e for e in errs), errs)
         self.assertTrue(any("R390-19" in e and "TinyLabel" in e for e in errs), errs)
+        self.assertTrue(any("R390-20" in e and "delta" in e for e in errs), errs)
 
         # FIG-CAP-DROP-1 catches .paper-caption outside .fig-drop
         with tempfile.TemporaryDirectory() as tmp:
@@ -1221,6 +1235,22 @@ class TestSiteWideModernThemeAndPrivacyGates(unittest.TestCase):
             }))
             _, s_errs, _ = mod_s.audit_or_sync(Path(tmp), apply=False)
             self.assertTrue(any("SPEAKER-SYNC-1" in e for e in s_errs), s_errs)
+
+    def test_no_tutorial_swallows_site_math_in_unclosed_style(self):
+        from pathlib import Path
+        bad = []
+        for tdir in sorted((Path(REPO_ROOT) / "tutorials").glob("*/*")):
+            if not (tdir / "manifest.json").exists():
+                continue
+            head = (tdir / "00-head.html").read_text(encoding="utf-8", errors="replace") if (tdir / "00-head.html").exists() else ""
+            css = (tdir / "page.css").read_text(encoding="utf-8", errors="replace") if (tdir / "page.css").exists() else ""
+            intro = (tdir / "sections" / "00-intro.html").read_text(encoding="utf-8", errors="replace") if (tdir / "sections" / "00-intro.html").exists() else ""
+            if "<style" in head and "</style>" not in head and "</style>" not in css:
+                idx_close = intro.find("</style>")
+                idx_math = intro.find("site-math.js")
+                if idx_math != -1 and (idx_close == -1 or idx_math < idx_close):
+                    bad.append(tdir.name)
+        self.assertEqual(bad, [], f"Tutorials with site-math.js swallowed inside unclosed <style>: {bad}")
 
 
 if __name__ == "__main__":

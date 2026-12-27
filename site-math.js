@@ -52,72 +52,74 @@
   window.siteMath = { typeset: typeset, options: OPTS, ready: false, error: null };
 
   var FALLBACK_BASE = 'https://unpkg.com/katex@0.16.11/dist/';
+  var FALLBACK_BASE2 = 'https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/';
 
   function load(file, cb, onerr) {
-    var s = document.createElement('script');
-    s.src = BASE + file; if (!LOCAL_BASE) { s.integrity = SRI[file]; s.crossOrigin = 'anonymous'; } s.async = false;
-    s.onload = cb || null;
-    s.onerror = function () {
-      var s2 = document.createElement('script');
-      s2.src = FALLBACK_BASE + file; s2.integrity = SRI[file]; s2.crossOrigin = 'anonymous'; s2.async = false;
-      s2.onload = cb || null;
-      s2.onerror = function () {
+    var urls = [BASE + file];
+    if (!LOCAL_BASE) {
+      urls.push(FALLBACK_BASE + file, FALLBACK_BASE2 + file);
+    }
+    var idx = 0;
+    function tryNext() {
+      if (idx >= urls.length) {
         window.siteMath.error = 'KaTeX failed to load: ' + file;
         document.dispatchEvent(new CustomEvent('sitemath:error', { detail: { file: file } }));
         if (onerr) onerr();
-      };
-      document.head.appendChild(s2);
-    };
-    document.head.appendChild(s);
+        return;
+      }
+      var url = urls[idx++];
+      var s = document.createElement('script');
+      s.src = url;
+      if (!LOCAL_BASE && idx <= 2 && SRI[file]) {
+        s.integrity = SRI[file];
+        s.crossOrigin = 'anonymous';
+      }
+      s.async = false;
+      s.onload = cb || null;
+      s.onerror = tryNext;
+      document.head.appendChild(s);
+    }
+    tryNext();
   }
 
-  var css = document.createElement('link');
-  css.rel = 'stylesheet';
-  if (!LOCAL_BASE) { css.crossOrigin = 'anonymous'; css.integrity = SRI['katex.min.css']; }
-  css.href = BASE + 'katex.min.css';
-  css.onerror = function () {
-    var css2 = document.createElement('link');
-    css2.rel = 'stylesheet'; css2.crossOrigin = 'anonymous';
-    css2.integrity = SRI['katex.min.css'];
-    css2.href = FALLBACK_BASE + 'katex.min.css';
-    document.head.appendChild(css2);
-  };
-  document.head.appendChild(css);
+  var cssUrls = [BASE + 'katex.min.css'];
+  if (!LOCAL_BASE) cssUrls.push(FALLBACK_BASE + 'katex.min.css', FALLBACK_BASE2 + 'katex.min.css');
+  (function loadCss(i) {
+    if (i >= cssUrls.length) return;
+    var link = document.createElement('link');
+    link.rel = 'stylesheet';
+    if (!LOCAL_BASE && i <= 1 && SRI['katex.min.css']) {
+      link.crossOrigin = 'anonymous';
+      link.integrity = SRI['katex.min.css'];
+    }
+    link.href = cssUrls[i];
+    link.onerror = function () { loadCss(i + 1); };
+    document.head.appendChild(link);
+  })(0);
 
-  /* Contain KaTeX's hidden accessibility span (2026-11-13, contrast-leftovers).
-     KaTeX renders each formula as <span class="katex"><span class="katex-mathml">
-     (position:absolute, clipped to 1px, screen-reader only) + <span
-     class="katex-html"> (the visible math). .katex itself is unpositioned,
-     so the mathml span's containing block is the document: inside a
-     horizontal scroll container (.qtab-wrap, table:has(td code), any
-     overflow-x:auto wrapper that is itself unpositioned) the visible math
-     is clipped by the wrapper but the invisible span escapes it and
-     expands the document scrollWidth. Seen live at 360 px on tsne.html
-     (29 px, span inside a diag-table cell in .qtab-wrap) and svm.html
-     (25 px, span inside a diag-table cell in a display:block table with
-     overflow-x:auto); a site-wide render survey of all 183 pages found
-     no other instance, and the tab-strip case (DIV.tab-strip, already
-     position:relative) proves the positioned-container fix. Making .katex
-     position:relative (no offsets, so no visual change) makes each
-     formula its span's containing block, so the wrapper clips the span
-     exactly like the visible math. The rule lives here, in the one shared
-     include, so it covers every present and future instance; without JS
-     there is no KaTeX and no overflow, so the rule is inert there. */
   var contain = document.createElement('style');
   contain.textContent = '.katex{position:relative}';
   document.head.appendChild(contain);
 
-  load('katex.min.js');
-  load('contrib/auto-render.min.js', function () {
+  /* Strict sequential load: NEVER run auto-render before window.katex is defined
+     (prevents race where fallback CDN for katex.min.js finishes after auto-render
+     and silently leaves raw LaTeX on the page). */
+  function startRender() {
     function go() {
+      if (typeof window.katex === 'undefined' || typeof window.renderMathInElement !== 'function') return;
       ready = true;
       window.siteMath.ready = true;
       render(document.body);
       var q = queue; queue = [];
       for (var i = 0; i < q.length; i++) if (q[i] !== document.body) render(q[i]);
       document.dispatchEvent(new Event('sitemath:ready'));
+      /* Catch-up pass after DOM enhancers (e.g. moved fig-caption-note) settle. */
+      setTimeout(function () { render(document.body); }, 350);
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go);
     else go();
+  }
+  load('katex.min.js', function () {
+    load('contrib/auto-render.min.js', startRender);
   });
 })();

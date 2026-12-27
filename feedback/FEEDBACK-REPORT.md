@@ -2300,3 +2300,399 @@ vgg (1 blocks, 62 plain): 07-7-vgg-in-pytorch.html [import torch.nn as nn] plain
 wiener-filter (4 blocks, 160 plain): 06-6-undoing-a-known-filter.html [import numpy as np] plain 47; 07-7-in-practice.html [import numpy as np] plain 32; 07-7-in-practice.html [import numpy as np] plain 55; 07-7-in-practice.html [S_hat = dd_wiener(Y, P_D[:, 0])  # Y, P_D, HOP and y come; f] plain 26
 wordpiece (3 blocks, 124 plain): 06-6-wordpiece-in-practice.html [from collections import Counter] plain 40; 06-6-wordpiece-in-practice.html [def encode(w, vocab):] plain 30; 06-6-wordpiece-in-practice.html [import tokenizers as tk] plain 54
 xgboost (5 blocks, 191 plain): 03-3-leaf-scores-and-split-gain.html [import numpy as np] plain 24; 03-3-leaf-scores-and-split-gain.html [def term(G, H):] plain 33; 03-3-leaf-scores-and-split-gain.html [p = np.array([0.2, 0.8])] plain 18; 07-7-xgboost-and-lightgbm-in-practice.html [import numpy as np] plain 58; 07-7-xgboost-and-lightgbm-in-practice.html [import numpy as np] plain 58
+
+## All instances for all problems, exhaustive lists continued
+
+### 7 and 9. Bad diagrams and diagram text too small, every flagged figure
+
+Count 891, pages 187, granularity: every flagged figure listed.
+
+Union 891 figures on 187 pages. Flags: tiny labels under 11px in 446 figures (5067 labels), text only 84, chaotic 53, mostly empty 464, 8 or more boxes 318. Every flagged figure listed with its flags. Redo as real mechanism diagrams, readable normal text, fewer elements, clear flow.
+actor-critic (4): 06-fig-6.svg[tiny0 boxes19 medfont12.5]; 07-fig-7.svg[tiny0 empty medfontNone]; 10-fig-10.svg[tiny0 empty medfontNone]; 11-fig-11.svg[tiny12 medfont8.3]
+adagrad (2): 02-agwalksvg.svg[tiny0 empty medfontNone]; 03-fig-3.svg[tiny0 empty medfontNone]
+adam (2): 02-adamstepssvg.svg[tiny0 empty medfontNone]; 03-fig-3.svg[tiny0 empty medfontNone]
+adamw (2): 01-awwalksvg.svg[tiny0 empty medfontNone]; 03-fig-3.svg[tiny0 empty medfontNone]
+adapter (14): 01-fig-1.svg[tiny0 boxes9 medfont11.2]; 03-fig-3.svg[tiny0 empty medfontNone]; 04-fig-4.svg[tiny0 empty medfontNone]; 05-fig-5.svg[tiny0 empty medfontNone]; 06-fig-6.svg[tiny0 empty medfontNone]; 07-fig-7.svg[tiny0 empty medfontNone]; 08-fig-8.svg[tiny0 empty medfont11.6]; 10-fig-10.svg[tiny0 empty medfontNone]; 11-fig-11.svg[tiny0 empty medfontNone]; 12-fig-12.svg[tiny0 empty medfontNone]; 13-fig-13.svg[tiny0 empty medfontNone]; 14-fig-14.svg[tiny0 empty medfontNone]; 15-bwchart.svg[tiny2 empty medfont8.4]; 16-fig-16.svg[tiny0 boxes53 medfont11.0]
+adaptive-filters (3): 01-fig-1.svg[tiny13 medfont11.0]; 02-fig-2.svg[tiny11 medfont11.0]; 04-fig-4.svg[tiny11 medfont11.0]
+adaptive-optimizers (1): 01-fig-1.svg[tiny0 empty medfontNone]
+adc (3): 01-fig-1.svg[tiny10 textonly empty medfont8.3]; 02-fig-2.svg[tiny0 textonly empty medfont14.0]; 03-fig-3.svg[tiny0 boxes9 medfont12.5]
+agents-intro (1): 05-fig-5.svg[tiny0 textonly medfont12.5]
+alexnet (4): 01-fig-1.svg[tiny0 boxes17 medfont14.3]; 02-fig-2.svg[tiny0 empty medfont12.5]; 04-fig-4.svg[tiny0 empty boxes14 medfont12.5]; 05-fig-5.svg[tiny0 boxes22 medfont14.3]
+aliasing (2): 01-fig-1.svg[tiny0 chaotic medfont12.5]; 08-fig-8.svg[tiny0 boxes253 medfont12.5]
+alphazero (5): 01-fig-1.svg[tiny0 textonly empty medfont14.0]; 02-fig-2.svg[tiny0 boxes65 medfont14.0]; 06-fig-6.svg[tiny0 boxes81 medfont14.0]; 07-fig-7.svg[tiny0 boxes84 medfont14.0]; 08-azfig7svg.svg[tiny0 textonly empty boxes84 medfont14.0]
+attention-masks (4): 01-fig-1.svg[tiny39 boxes28 medfont8.3]; 02-causalflow.svg[tiny0 empty medfontNone]; 03-masksvg.svg[tiny10 boxes75 medfont11.2]; 04-fig-4.svg[tiny13 boxes9 medfont8.3]
+attention-sinks (3): 01-fig-1.svg[tiny12 boxes61 medfont8.3]; 02-fig-2.svg[tiny24 boxes22 medfont10.6]; 03-fig-3.svg[tiny0 empty medfontNone]
+audio-features (1): 01-fig-1.svg[tiny0 boxes8 medfont12.3]
+audio-signals (2): 02-fig-2.svg[tiny23 medfont11.0]; 03-fig-3.svg[tiny39 boxes64 medfont8.3]
+backpropagation (3): 02-fig-2.svg[tiny0 boxes11 medfont13.9]; 03-fig-3.svg[tiny0 empty medfontNone]; 04-bplongsvg.svg[tiny0 empty medfontNone]
+batch-normalization (2): 02-fig-2.svg[tiny0 empty medfont11.7]; 04-fig-4.svg[tiny0 boxes12 medfont11.7]
+beam-search (4): 01-fig-1.svg[tiny0 empty medfontNone]; 02-fig-2.svg[tiny2 empty medfont10.9]; 03-fig-3.svg[tiny0 empty medfontNone]; 04-fig-4.svg[tiny13 boxes10 medfont10.7]
+blip (3): 01-fig-1.svg[tiny10 medfont8.9]; 02-blipwtsvg.svg[tiny5 textonly medfont8.9]; 03-fig-3.svg[tiny6 textonly medfont8.9]
+building-agents (9): 01-fig-1.svg[tiny13 boxes8 medfont8.3]; 02-fig-2.svg[tiny12 medfont8.3]; 03-fig-3.svg[tiny13 boxes8 medfont8.3]; 04-fig-4.svg[tiny11 textonly boxes12 medfont8.3]; 05-fig-5.svg[tiny13 textonly chaotic boxes10 medfont8.3]; 06-fig-6.svg[tiny13 textonly boxes9 medfont8.3]; 07-bawalksvg.svg[tiny8 textonly empty boxes8 medfont8.3]; 08-balinesvg.svg[tiny9 empty medfont8.3]; 09-fig-state-growth.svg[tiny22 textonly boxes18 medfont8.3]
+cagrad (4): 03-cgballsvg.svg[tiny0 empty medfontNone]; 05-cgstepsvg.svg[tiny0 empty medfontNone]; 09-cgcurves.svg[tiny0 empty medfontNone]; 10-fig-10.svg[tiny0 boxes9 medfont13.0]
+class-imbalance (1): 01-fig-1.svg[tiny0 boxes72 medfont11.5]
+clip (4): 01-fig-1.svg[tiny8 boxes23 medfont8.6]; 03-fig-3.svg[tiny7 medfont8.9]; 04-cgsvg.svg[tiny0 empty medfontNone]; 05-fig-5.svg[tiny0 empty boxes9 medfont12.5]
+cnn (3): 01-fig-1.svg[tiny0 boxes45 medfont12.2]; 02-fig-2.svg[tiny0 empty medfont12.5]; 03-fig-3.svg[tiny0 boxes32 medfont12.5]
+cnn-architectures (1): 01-fig-1.svg[tiny7 medfont8.3]
+cnn-receptive-fields (6): 01-fig-1.svg[tiny4 empty medfont8.4]; 02-fig-2.svg[tiny0 boxes15 medfont12.1]; 03-fig-3.svg[tiny0 boxes10 medfont12.5]; 05-fig-5.svg[tiny12 boxes9 medfont10.2]; 06-fig-6.svg[tiny0 boxes45 medfont12.5]; 07-fig-7.svg[tiny18 medfont8.3]
+conformer (3): 01-fig-1.svg[tiny0 empty boxes10 medfont11.2]; 03-stepdemo-attention-arcs.svg[tiny0 empty medfontNone]; 04-fig-4.svg[tiny0 boxes17 medfont11.2]
+conformer-pytorch (3): 01-fig-1.svg[tiny14 boxes14 medfont8.3]; 02-fig-2.svg[tiny21 boxes21 medfont8.3]; 03-fig-3.svg[tiny19 medfont8.3]
+constitutional-ai (3): 02-fig-2.svg[tiny0 textonly medfont11.8]; 03-fig-3.svg[tiny0 textonly empty medfont13.0]; 05-fig-5.svg[tiny65 chaotic boxes50 medfont8.3]
+contrastive-learning (3): 01-fig-1.svg[tiny8 textonly boxes8 medfont9.3]; 02-fig-2.svg[tiny6 empty medfont11.0]; 03-fig-3.svg[tiny0 boxes8 medfont12.5]
+cross-attention (1): 04-fig-4.svg[tiny0 chaotic boxes185 medfont11.2]
+crossentropy-loss (7): 01-fig-1.svg[tiny0 boxes9 medfont12.3]; 02-fig-2.svg[tiny0 empty medfontNone]; 03-fig-3.svg[tiny0 empty medfontNone]; 04-fig-4.svg[tiny0 empty medfontNone]; 05-fig-5.svg[tiny0 empty medfontNone]; 06-fig-6.svg[tiny0 empty medfontNone]; 07-fig-7.svg[tiny0 empty medfontNone]
+ctc-loss (9): 01-fig-1.svg[tiny0 boxes43 medfont12.5]; 02-fig-2.svg[tiny0 empty medfontNone]; 03-fig-3.svg[tiny0 empty medfontNone]; 04-fig-4.svg[tiny0 empty medfontNone]; 05-cntsvg.svg[tiny0 empty medfontNone]; 06-t3svg.svg[tiny0 empty medfontNone]; 08-t4svg.svg[tiny0 empty medfontNone]; 09-fig-9.svg[tiny0 boxes8 medfont12.5]; 10-fig-10.svg[tiny0 boxes8 medfont12.5]
+darts (3): 05-fig-5.svg[tiny0 empty boxes11 medfont12.5]; 06-dartssvg.svg[tiny0 empty medfontNone]; 08-fig-8.svg[tiny12 boxes15 medfont12.5]
+data-augmentation (2): 02-fig-2.svg[tiny14 medfont8.9]; 03-fig-3.svg[tiny0 boxes11 medfont13.2]
+ddpg (6): 02-fig-2.svg[tiny13 chaotic boxes10 medfont9.8]; 04-fig-4.svg[tiny0 boxes14 medfont12.5]; 05-fig-5.svg[tiny0 boxes13 medfont12.5]; 07-fig-7.svg[tiny35 chaotic boxes12 medfont8.4]; 08-loopsvg.svg[tiny12 textonly medfont9.8]; 10-fig-10.svg[tiny0 boxes50 medfont13.9]
+ddpg-training (3): 03-fig-3.svg[tiny0 textonly medfont11.6]; 05-dtsvg.svg[tiny0 empty medfontNone]; 10-fig-10.svg[tiny0 empty medfont12.9]
+decoding (3): 01-fig-1.svg[tiny2 medfont11.1]; 02-fig-2.svg[tiny6 boxes13 medfont11.1]; 03-fig-3.svg[tiny3 medfont13.6]
+deepseek-r1 (5): 01-fig-1.svg[tiny5 medfont10.1]; 02-fig-2.svg[tiny1 textonly boxes8 medfont11.2]; 03-r1walksvg.svg[tiny20 chaotic boxes11 medfont9.5]; 04-r1stripsvg.svg[tiny4 medfont9.8]; 05-fig-5.svg[tiny6 medfont10.6]
+diffusion (9): 01-fig-1.svg[tiny10 empty medfont7.3]; 02-fig-2.svg[tiny24 boxes20 medfont8.3]; 03-fig-3.svg[tiny9 empty boxes46 medfont7.3]; 04-fig-4.svg[tiny12 empty medfont7.8]; 05-fig-5.svg[tiny30 empty medfont7.3]; 06-dfwtsvg.svg[tiny10 empty medfont7.3]; 07-fig-7.svg[tiny11 empty medfont7.3]; 08-fig-8.svg[tiny18 empty medfont7.3]; 09-fig-9.svg[tiny0 empty medfontNone]
+diffusion-guidance (4): 01-fig-1.svg[tiny0 boxes14 medfont12.9]; 05-fig-5.svg[tiny0 empty medfontNone]; 07-fig-7.svg[tiny0 empty medfont13.4]; 10-fig-10.svg[tiny0 boxes9 medfont12.9]
+diffusion-sampling (1): 11-fig-11.svg[tiny0 empty medfontNone]
+diffusion-training (2): 09-fig-9.svg[tiny0 boxes20 medfont12.9]; 11-fig-11.svg[tiny0 empty medfontNone]
+dino (1): 02-dinosvg.svg[tiny0 empty medfontNone]
+distributions (7): 01-fig-1.svg[tiny11 empty boxes19 medfont8.3]; 02-fig-2.svg[tiny7 empty medfont8.3]; 03-fig-3.svg[tiny11 empty boxes11 medfont8.3]; 04-fig-4.svg[tiny5 empty medfont8.3]; 05-fig-5.svg[tiny7 empty medfont8.3]; 06-dwsvg.svg[tiny0 empty medfontNone]; 07-fig-7.svg[tiny0 empty medfontNone]
+double-dqn (5): 01-fig-1.svg[tiny4 boxes27 medfont10.7]; 02-fig-2.svg[tiny6 medfont9.6]; 06-fig-6.svg[tiny0 empty medfontNone]; 07-fig-7.svg[tiny0 empty medfontNone]; 08-fig-8.svg[tiny17 medfont8.3]
+dpo (9): 01-fig-1.svg[tiny4 medfont10.8]; 02-fig-2.svg[tiny2 textonly boxes9 medfont11.9]; 03-fig-3.svg[tiny5 textonly empty medfont10.8]; 04-fig-4.svg[tiny16 textonly boxes20 medfont8.4]; 05-fig-5.svg[tiny7 textonly boxes13 medfont10.8]; 06-fig-6.svg[tiny0 empty medfontNone]; 07-fig-7.svg[tiny12 textonly medfont8.3]; 08-fig-8.svg[tiny12 textonly medfont8.3]; 09-fig-9.svg[tiny12 medfont8.3]
+dqn (4): 02-fig-2.svg[tiny0 boxes12 medfont12.1]; 05-fig-5.svg[tiny0 empty medfontNone]; 06-fig-6.svg[tiny0 empty medfontNone]; 07-fig-7.svg[tiny25 medfont8.9]
+dreamer (11): 03-fig-3.svg[tiny13 textonly boxes12 medfont8.7]; 04-fig-4.svg[tiny8 medfont8.4]; 05-fig-5.svg[tiny0 boxes8 medfont12.4]; 06-fig-6.svg[tiny0 boxes8 medfont12.4]; 07-drfig4fan.svg[tiny5 medfont10.9]; 08-fig-8.svg[tiny6 medfont8.3]; 09-drfig5fan.svg[tiny5 medfont10.9]; 10-fig-10.svg[tiny6 medfont8.3]; 11-drtoolfan.svg[tiny5 medfont10.9]; 12-drarrowsvg.svg[tiny0 empty medfont393.8]; 13-fig-13.svg[tiny6 empty medfont8.7]
+dropout (1): 01-fig-1.svg[tiny2 boxes23 medfont11.2]
+dueling-dqn (6): 03-fig-3.svg[tiny0 boxes8 medfont12.1]; 04-fig-4.svg[tiny2 boxes11 medfont11.9]; 05-fig-5.svg[tiny0 empty medfontNone]; 06-fig-6.svg[tiny0 empty medfontNone]; 07-fig-7.svg[tiny13 medfont8.3]; 08-fig-8.svg[tiny0 boxes20 medfont11.2]
+dyna (5): 01-fig-1.svg[tiny0 empty medfont13.4]; 02-fig-2.svg[tiny9 boxes11 medfont9.0]; 03-fig-3.svg[tiny0 empty medfont12.9]; 04-fig-4.svg[tiny9 textonly boxes15 medfont9.8]; 05-fig-5.svg[tiny0 empty medfontNone]
+efficient-cnns (3): 02-fig-2.svg[tiny13 medfont10.2]; 03-fig-3.svg[tiny0 empty medfont16.0]; 05-arinput.svg[tiny0 empty medfont12.5]
+efficientnet (1): 04-fig-4.svg[tiny0 empty medfont12.5]
+eigen-svd (5): 01-fig-1.svg[tiny11 empty medfont8.3]; 02-fig-2.svg[tiny7 chaotic empty medfont8.3]; 03-fig-3.svg[tiny3 empty medfont8.3]; 04-fig-4.svg[tiny9 empty medfont8.3]; 05-fig-5.svg[tiny6 empty boxes14 medfont8.3]
+em-algorithm (2): 01-fig-1.svg[tiny56 empty medfont8.3]; 02-fig-2.svg[tiny0 empty medfontNone]
+errors (1): 05-fig-5.svg[tiny0 boxes32 medfont12.5]
+fewer-calls (2): 01-fig-1.svg[tiny17 boxes16 medfont8.3]; 02-fig-2.svg[tiny12 chaotic medfont8.3]
+filters (1): 03-fig-3.svg[tiny4 medfont10.1]
+flash-attention (5): 01-fig-1.svg[tiny18 boxes13 medfont8.3]; 02-fig-2.svg[tiny22 boxes29 medfont8.3]; 03-fig-3.svg[tiny0 boxes29 medfont11.2]; 04-fig-4.svg[tiny0 empty medfontNone]; 05-fig-5.svg[tiny16 boxes41 medfont8.3]
+fourier (1): 09-fig-9.svg[tiny0 boxes14 medfont12.5]
+gan-training (2): 01-fig-1.svg[tiny0 boxes16 medfont12.9]; 08-fig-8.svg[tiny0 empty medfontNone]
+gans (4): 01-fig-1.svg[tiny1 boxes9 medfont15.7]; 08-fig-8.svg[tiny1 boxes9 medfont13.9]; 09-fig-9.svg[tiny0 empty medfontNone]; 11-fig-11.svg[tiny0 boxes20 medfont13.9]
+gaussian (9): 01-fig-1.svg[tiny7 chaotic empty medfont8.3]; 02-fig-2.svg[tiny0 empty medfontNone]; 03-fig-3.svg[tiny3 empty medfont8.3]; 04-fig-4.svg[tiny5 empty medfont8.3]; 05-fig-5.svg[tiny4 empty medfont8.3]; 06-fig-6.svg[tiny5 empty medfont8.3]; 07-fig-7.svg[tiny8 empty medfont8.3]; 08-fig-8.svg[tiny0 empty medfontNone]; 09-fig-9.svg[tiny0 empty medfontNone]
+generative-models (3): 01-fig-1.svg[tiny0 boxes9 medfont15.9]; 03-fig-3.svg[tiny0 empty medfontNone]; 05-fig-5.svg[tiny0 empty medfontNone]
+gmm (8): 01-fig-1.svg[tiny4 empty medfont8.3]; 02-fig-2.svg[tiny3 empty medfont8.3]; 03-fig-3.svg[tiny3 empty medfont8.3]; 04-fig-4.svg[tiny0 empty medfontNone]; 05-fig-5.svg[tiny0 empty medfontNone]; 06-fig-6.svg[tiny8 empty medfont8.3]; 07-fig-7.svg[tiny9 empty medfont8.3]; 08-fig-8.svg[tiny8 textonly empty medfont8.3]
+gradient-boosting (3): 01-fig-1.svg[tiny9 chaotic empty boxes11 medfont8.3]; 02-fig-2.svg[tiny6 empty boxes9 medfont8.3]; 03-fig-3.svg[tiny7 empty medfont8.3]
+gradient-clipping (2): 02-fig-2.svg[tiny0 empty medfontNone]; 03-fig-3.svg[tiny0 empty medfontNone]
+gradient-descent (1): 01-fig-1.svg[tiny0 empty medfont11.7]
+gradnorm (9): 02-fig-2.svg[tiny11 medfont9.3]; 03-fig-3.svg[tiny0 empty medfont14.0]; 04-gssvg.svg[tiny0 empty medfontNone]; 05-gnsvg0.svg[tiny0 empty medfontNone]; 06-gnsvg2.svg[tiny0 empty medfontNone]; 07-fig-7.svg[tiny0 empty boxes9 medfont13.0]; 08-fig-8.svg[tiny4 medfont8.5]; 09-fig-9.svg[tiny5 medfont8.0]; 10-fig-10.svg[tiny5 medfont8.0]
+gradvac (3): 02-gvsvg.svg[tiny0 empty medfont14.0]; 03-wvsvg.svg[tiny9 medfont8.4]; 04-fig-4.svg[tiny0 boxes8 medfont13.0]
+group-normalization (4): 01-fig-1.svg[tiny0 empty medfontNone]; 02-fig-2.svg[tiny6 medfont8.9]; 03-fig-3.svg[tiny4 medfont8.9]; 05-fig-5.svg[tiny0 empty medfontNone]
+grouped-query-attention (4): 01-fig-1.svg[tiny0 boxes38 medfont11.2]; 02-fig-2.svg[tiny0 boxes22 medfont11.2]; 03-fig-3.svg[tiny6 empty medfont10.4]; 04-fig-4.svg[tiny0 empty medfontNone]
+grpo (9): 01-fig-1.svg[tiny8 medfont8.3]; 02-fig-2.svg[tiny32 textonly boxes17 medfont8.3]; 03-fig-3.svg[tiny10 medfont8.3]; 04-fig-4.svg[tiny10 medfont8.3]; 05-fig-5.svg[tiny10 medfont8.3]; 06-fig-6.svg[tiny8 textonly boxes11 medfont8.3]; 07-fig-7.svg[tiny26 boxes15 medfont8.3]; 08-fig-8.svg[tiny0 empty medfontNone]; 09-fig-9.svg[tiny5 medfont10.1]
+gru (4): 01-fig-1.svg[tiny0 textonly medfont14.3]; 02-fig-2.svg[tiny0 empty medfont11.7]; 03-fig-3.svg[tiny0 empty medfont11.7]; 04-fig-4.svg[tiny0 empty medfont11.7]
+hmm (11): 01-fig-1.svg[tiny14 textonly empty medfont8.3]; 02-fig-2.svg[tiny6 empty medfont8.3]; 03-fig-3.svg[tiny0 empty medfontNone]; 04-fig-4.svg[tiny7 empty medfont8.3]; 05-fig-5.svg[tiny28 empty medfont8.3]; 06-fig-6.svg[tiny28 empty medfont8.3]; 07-fig-7.svg[tiny0 empty medfontNone]; 08-hmmcasinosvg.svg[tiny0 empty medfontNone]; 09-fig-9.svg[tiny28 empty medfont8.3]; 10-fig-10.svg[tiny9 empty medfont8.3]; 11-fig-11.svg[tiny4 empty medfont8.3]
+ica (12): 01-fig-1.svg[tiny13 chaotic empty medfont8.3]; 02-cloudsvg.svg[tiny0 empty medfontNone]; 03-fig-3.svg[tiny4 empty medfont8.3]; 04-mixsrcsvg.svg[tiny0 empty medfontNone]; 05-mixmicsvg.svg[tiny0 empty medfontNone]; 06-fig-6.svg[tiny8 chaotic empty medfont7.5]; 07-fig-7.svg[tiny12 empty medfont8.3]; 08-fig-8.svg[tiny13 empty medfont8.3]; 09-fasvg.svg[tiny0 empty medfontNone]; 10-fabars.svg[tiny0 empty medfontNone]; 11-fig-11.svg[tiny0 empty medfontNone]; 12-fig-12.svg[tiny34 boxes35 medfont11.0]
+inception (4): 01-fig-1.svg[tiny0 boxes9 medfont12.5]; 02-fig-2.svg[tiny0 boxes12 medfont12.6]; 03-fig-3.svg[tiny0 boxes12 medfont12.5]; 04-fig-4.svg[tiny0 boxes21 medfont12.5]
+judging-tools (3): 01-fig-1.svg[tiny15 boxes16 medfont8.3]; 02-fig-2.svg[tiny23 boxes45 medfont8.3]; 03-fig-judge-forward.svg[tiny20 textonly boxes27 medfont8.3]
+kd (10): 01-fig-1.svg[tiny7 empty medfont8.3]; 02-fig-2.svg[tiny7 empty medfont8.3]; 03-fig-3.svg[tiny21 medfont8.4]; 04-fig-4.svg[tiny20 medfont8.4]; 05-fig-5.svg[tiny9 textonly boxes8 medfont8.4]; 06-fig-6.svg[tiny10 empty boxes8 medfont8.3]; 07-fig-7.svg[tiny12 medfont8.4]; 08-fig-8.svg[tiny0 empty medfontNone]; 09-fig-9.svg[tiny13 empty medfont8.3]; 10-fig-10.svg[tiny22 empty boxes29 medfont8.3]
+kl-divergence (3): 02-fig-2.svg[tiny0 empty medfont13.9]; 03-klsvg.svg[tiny0 empty medfontNone]; 06-fig-6.svg[tiny0 boxes26 medfont13.9]
+kmeans (3): 01-fig-1.svg[tiny9 textonly empty medfont8.3]; 02-fig-2.svg[tiny9 chaotic empty medfont8.3]; 03-fig-3.svg[tiny22 empty medfont8.3]
+knn (1): 01-fig-1.svg[tiny2 empty boxes341 medfont8.3]
+kv-cache (4): 01-fig-1.svg[tiny0 boxes39 medfont11.2]; 02-fig-2.svg[tiny0 boxes42 medfont11.2]; 03-kvsvg.svg[tiny0 empty medfontNone]; 04-fig-4.svg[tiny0 boxes36 medfont11.2]
+l1-l2-regularization (1): 02-fig-2.svg[tiny17 medfont10.8]
+layer-normalization (3): 03-fig-3.svg[tiny0 empty medfontNone]; 04-fig-4.svg[tiny0 empty medfontNone]; 05-fig-5.svg[tiny0 empty medfontNone]
+likelihood-em (6): 01-fig-1.svg[tiny5 empty medfont8.3]; 02-emwalksvg.svg[tiny0 empty medfontNone]; 03-fig-3.svg[tiny0 empty medfontNone]; 04-fig-4.svg[tiny7 empty medfont8.3]; 05-fig-5.svg[tiny4 empty medfont8.3]; 06-fig-6.svg[tiny5 empty medfont8.3]
+linear-algebra (6): 01-fig-1.svg[tiny21 chaotic empty boxes24 medfont8.3]; 02-fig-2.svg[tiny0 empty medfontNone]; 03-fig-3.svg[tiny10 empty medfont8.3]; 04-fig-4.svg[tiny27 empty medfont8.3]; 05-fig-5.svg[tiny0 empty medfontNone]; 06-fig-6.svg[tiny4 empty medfont8.3]
+logistic (3): 01-fig-1.svg[tiny12 empty medfont8.3]; 02-lrsvg.svg[tiny0 empty medfontNone]; 03-fig-3.svg[tiny7 empty medfont8.4]
+loop-transformers (6): 01-m-ink.svg[tiny52 textonly boxes43 medfont8.3]; 02-fig-2.svg[tiny28 chaotic boxes15 medfont8.3]; 03-fig-3.svg[tiny13 textonly boxes9 medfont8.3]; 04-fig-4.svg[tiny20 textonly chaotic boxes14 medfont8.3]; 05-fig-5.svg[tiny22 boxes10 medfont8.3]; 06-fig-6.svg[tiny31 chaotic boxes15 medfont8.3]
+lora (8): 02-fig-2.svg[tiny0 empty medfontNone]; 03-fig-3.svg[tiny0 empty medfontNone]; 04-fig-4.svg[tiny0 empty medfontNone]; 05-fig-5.svg[tiny0 empty medfontNone]; 06-fig-6.svg[tiny4 medfont10.0]; 08-rankchart.svg[tiny0 empty medfontNone]; 09-fig-9.svg[tiny6 medfont7.3]; 10-fig-10.svg[tiny12 textonly medfont10.4]
+lr-schedules (2): 03-lrwalksvg.svg[tiny0 empty medfontNone]; 04-fig-4.svg[tiny0 empty medfontNone]
+lstm (21): 02-fig-2.svg[tiny0 textonly medfont14.3]; 03-fig-3.svg[tiny0 empty medfont14.0]; 04-fig-4.svg[tiny0 empty medfont14.0]; 05-fig-5.svg[tiny0 empty medfont11.2]; 06-fig-6.svg[tiny0 empty medfontNone]; 07-fig-7.svg[tiny0 empty medfontNone]; 08-fig-8.svg[tiny0 empty medfontNone]; 09-fig-9.svg[tiny0 empty medfontNone]; 10-fig-10.svg[tiny0 empty medfontNone]; 11-fig-11.svg[tiny0 empty medfont16.7]; 12-fig-12.svg[tiny0 empty medfontNone]; 13-fig-13.svg[tiny0 empty medfont11.2]; 14-fig-14.svg[tiny0 empty medfontNone]; 15-fig-15.svg[tiny0 empty medfontNone]; 16-fig-16.svg[tiny0 empty medfontNone]; 17-fig-17.svg[tiny0 empty medfontNone]; 18-fig-18.svg[tiny0 empty medfontNone]; 19-fig-19.svg[tiny0 empty medfont16.7]; 20-fig-20.svg[tiny0 empty medfontNone]; 21-fig-21.svg[tiny0 empty medfont14.0]; 22-fig-22.svg[tiny0 empty medfont14.0]
+lti-convolution (5): 01-fig-1.svg[tiny0 chaotic boxes27 medfont12.5]; 02-fig-2.svg[tiny0 textonly chaotic boxes16 medfont12.5]; 03-fig-3.svg[tiny0 boxes11 medfont12.5]; 04-fig-4.svg[tiny0 empty medfontNone]; 05-fig-5.svg[tiny0 chaotic boxes10 medfont12.5]
+masked-image-modeling (4): 01-fig-1.svg[tiny0 boxes26 medfont12.5]; 02-fig-2.svg[tiny0 boxes159 medfont12.5]; 03-fig-3.svg[tiny0 boxes14 medfont12.5]; 05-fig-5.svg[tiny0 empty medfontNone]
+mcp (4): 01-fig-1.svg[tiny18 boxes12 medfont8.3]; 02-fig-2.svg[tiny17 chaotic boxes15 medfont8.3]; 03-fig-3.svg[tiny21 boxes15 medfont8.3]; 04-fig-message-envelope.svg[tiny19 boxes18 medfont8.3]
+mgda (6): 01-fig-1.svg[tiny0 textonly boxes9 medfont16.0]; 04-fig-4.svg[tiny1 medfont12.0]; 05-mssvg.svg[tiny0 empty medfontNone]; 07-fig-7.svg[tiny0 chaotic medfont16.0]; 08-fig-8.svg[tiny0 boxes19 medfont16.0]; 09-fig-9.svg[tiny0 boxes8 medfont13.0]
+mixture-of-experts (10): 01-fig-1.svg[tiny13 chaotic boxes9 medfont8.9]; 02-fig-2.svg[tiny4 medfont8.9]; 03-fig-3.svg[tiny15 boxes66 medfont8.9]; 04-fig-4.svg[tiny20 boxes41 medfont8.9]; 05-mrsvg.svg[tiny0 empty medfontNone]; 06-fig-6.svg[tiny12 chaotic boxes13 medfont8.9]; 07-mbsvg.svg[tiny0 empty medfontNone]; 08-fig-8.svg[tiny31 boxes16 medfont8.9]; 09-fig-9.svg[tiny9 medfont6.3]; 10-fig-10.svg[tiny20 boxes10 medfont8.9]
+mixture-of-experts-designs (3): 01-fig-1.svg[tiny0 boxes40 medfont11.7]; 02-fig-2.svg[tiny0 empty medfontNone]; 03-fig-3.svg[tiny0 empty medfontNone]
+mlp (7): 01-fig-1.svg[tiny9 empty medfont8.4]; 02-fig-2.svg[tiny8 empty medfont8.3]; 03-fig-3.svg[tiny4 empty medfont8.3]; 04-fwsvg.svg[tiny0 empty medfontNone]; 05-fig-5.svg[tiny8 empty medfont8.4]; 06-fig-6.svg[tiny9 empty medfont8.3]; 07-actsvg.svg[tiny0 empty medfontNone]
+moco (2): 01-fig-1.svg[tiny10 boxes17 medfont8.6]; 02-fig-2.svg[tiny11 boxes17 medfont8.6]
+moe-bias-balancing (4): 01-fig-1.svg[tiny2 boxes10 medfont12.9]; 02-fig-2.svg[tiny0 empty medfontNone]; 03-fig-3.svg[tiny0 empty medfontNone]; 04-fig-4.svg[tiny2 medfont12.9]
+moe-expert-parallelism (5): 01-fig-1.svg[tiny10 chaotic boxes12 medfont9.5]; 02-epwsvg.svg[tiny0 empty medfontNone]; 03-fig-3.svg[tiny0 empty medfontNone]; 04-fig-4.svg[tiny3 boxes22 medfont10.1]; 05-fig-5.svg[tiny2 empty medfont10.1]
+moe-fine-tuning (4): 01-fig-1.svg[tiny7 medfont8.3]; 02-fig-2.svg[tiny0 empty medfontNone]; 03-fig-3.svg[tiny10 medfont7.0]; 04-fig-4.svg[tiny0 empty medfontNone]
+mrkl (2): 02-fig-2.svg[tiny0 textonly medfont13.4]; 03-fig-3.svg[tiny0 textonly chaotic medfont12.5]
+multi-agent-rl (8): 01-fig-1.svg[tiny0 boxes66 medfont13.9]; 02-fig-2.svg[tiny0 empty medfont13.9]; 03-fig-3.svg[tiny3 boxes26 medfont12.9]; 07-fig-7.svg[tiny0 textonly chaotic boxes12 medfont13.9]; 08-fig-8.svg[tiny0 textonly chaotic boxes12 medfont13.9]; 10-fig-10.svg[tiny0 textonly empty medfont13.9]; 11-vsclipl.svg[tiny0 empty medfontNone]; 12-vsclipr.svg[tiny0 empty medfont15.0]
+multitask-field-guide (5): 01-fig-1.svg[tiny0 empty medfont13.9]; 02-fig-2.svg[tiny0 chaotic boxes41 medfont13.9]; 07-fig-7.svg[tiny0 chaotic medfont13.9]; 08-fig-8.svg[tiny0 boxes36 medfont13.9]; 10-fig-10.svg[tiny0 chaotic medfont13.9]
+multitask-intro (9): 01-fig-1.svg[tiny0 boxes8 medfont16.0]; 02-mtfwd.svg[tiny0 empty medfontNone]; 03-fig-3.svg[tiny12 chaotic boxes8 medfont8.4]; 04-fig-4.svg[tiny0 chaotic boxes8 medfont15.0]; 05-fig-5.svg[tiny0 empty medfontNone]; 06-fig-6.svg[tiny0 empty medfontNone]; 07-fig-7.svg[tiny0 boxes48 medfont16.0]; 12-mkdotsvg.svg[tiny0 empty medfontNone]; 13-mkprojsvg.svg[tiny0 empty medfontNone]
+multitask-training-loop (8): 01-t1svg.svg[tiny0 boxes11 medfont13.0]; 02-fig-2.svg[tiny0 boxes49 medfont14.0]; 05-t3svg.svg[tiny0 empty medfont16.0]; 08-fig-8.svg[tiny4 medfont11.2]; 09-fig-9.svg[tiny0 empty medfont12.4]; 10-tl-fig-clip-global-clip.svg[tiny0 empty medfont14.0]; 11-fig-11.svg[tiny0 empty medfont14.0]; 12-fig-12.svg[tiny0 empty medfont14.0]
+muzero (5): 01-fig-1.svg[tiny10 medfont8.4]; 02-fig-2.svg[tiny0 boxes42 medfontNone]; 03-fig-3.svg[tiny9 textonly boxes9 medfont8.4]; 06-muwalkfigsvg.svg[tiny19 chaotic boxes28 medfont8.4]; 07-muwalksvg.svg[tiny19 chaotic boxes29 medfont10.9]
+naive-bayes (2): 01-fig-1.svg[tiny14 empty boxes8 medfont8.3]; 02-fig-2.svg[tiny13 empty boxes10 medfont8.3]
+nas (11): 01-fig-1.svg[tiny7 textonly medfont8.4]; 02-fig-2.svg[tiny14 empty medfont8.3]; 03-fig-3.svg[tiny5 medfont8.8]; 04-fig-4.svg[tiny11 medfont8.4]; 05-fig-5.svg[tiny0 empty medfontNone]; 06-fig-6.svg[tiny0 empty medfontNone]; 07-fig-7.svg[tiny0 empty medfontNone]; 08-naspbars.svg[tiny0 empty medfontNone]; 09-fig-9.svg[tiny5 empty medfont8.3]; 10-fig-10.svg[tiny8 empty boxes11 medfont8.3]; 11-fig-11.svg[tiny12 empty medfont8.3]
+nas-one-shot (8): 01-fig-1.svg[tiny5 textonly empty medfont8.3]; 02-fig-2.svg[tiny13 empty boxes10 medfont8.3]; 03-fig-3.svg[tiny10 empty medfont8.3]; 04-fig-4.svg[tiny20 empty boxes11 medfont8.3]; 05-fig-5.svg[tiny6 empty medfont8.3]; 06-fig-6.svg[tiny30 empty medfont8.3]; 07-fig-7.svg[tiny19 empty medfont8.3]; 08-fig-8.svg[tiny5 empty medfont8.3]
+nmf (11): 01-fig-1.svg[tiny25 empty boxes42 medfont8.3]; 02-fig-2.svg[tiny11 empty boxes20 medfont8.3]; 03-fig-3.svg[tiny6 empty boxes29 medfont6.7]; 04-fig-4.svg[tiny0 empty medfontNone]; 05-mubar.svg[tiny0 empty medfontNone]; 06-fig-6.svg[tiny0 empty medfontNone]; 07-fig-7.svg[tiny0 empty medfontNone]; 08-fig-8.svg[tiny8 chaotic empty medfont8.3]; 09-fig-9.svg[tiny13 empty boxes18 medfont8.3]; 10-fig-10.svg[tiny11 empty boxes28 medfont8.3]; 11-nmfroomsvg.svg[tiny8 empty boxes13 medfont8.3]
+non-contrastive-ssl (1): 02-fig-2.svg[tiny0 boxes8 medfont12.1]
+normalization (1): 01-fig-1.svg[tiny0 boxes26 medfont11.7]
+normalization-quantization (4): 01-fig-1.svg[tiny19 medfont11.0]; 02-fig-2.svg[tiny18 boxes12 medfont11.0]; 03-fig-3.svg[tiny20 boxes9 medfont11.0]; 04-fig-4.svg[tiny13 boxes12 medfont11.0]
+optimizers (3): 01-fig-1.svg[tiny0 empty medfont14.0]; 03-fig-3.svg[tiny0 boxes30 medfont14.0]; 06-fig-6.svg[tiny0 empty medfontNone]
+optimizers-in-practice (2): 02-fig-2.svg[tiny0 empty medfontNone]; 03-lwloss.svg[tiny0 empty medfontNone]
+pca (3): 01-fig-1.svg[tiny8 empty medfont8.3]; 02-cloudsvg.svg[tiny5 chaotic medfont10.2]; 03-fig-3.svg[tiny12 empty medfont8.3]
+pcgrad (2): 03-ah-p.svg[tiny0 chaotic medfont13.0]; 05-fig-5.svg[tiny0 boxes8 medfont13.0]
+ppo (11): 03-fig-3.svg[tiny1 medfont11.6]; 05-fig-5.svg[tiny5 medfont11.6]; 06-fig-6.svg[tiny4 medfont11.6]; 07-pwbarsvg.svg[tiny0 empty medfontNone]; 08-pwplotsvg.svg[tiny0 empty medfontNone]; 09-pwpipssvg.svg[tiny0 empty medfontNone]; 10-pssvg.svg[tiny0 empty medfontNone]; 11-fig-11.svg[tiny0 boxes11 medfont11.6]; 12-ptplotsvg.svg[tiny0 empty medfontNone]; 15-fig-15.svg[tiny0 empty medfont12.1]; 16-fig-16.svg[tiny3 medfont11.6]
+probability (10): 01-fig-1.svg[tiny12 empty boxes11 medfont8.3]; 02-fig-2.svg[tiny22 empty boxes8 medfont8.3]; 03-fig-3.svg[tiny5 empty medfont8.3]; 04-fig-4.svg[tiny8 empty medfont8.3]; 05-fig-5.svg[tiny11 empty boxes17 medfont8.3]; 06-fig-6.svg[tiny6 empty medfont8.3]; 07-fig-7.svg[tiny0 empty medfontNone]; 08-fig-8.svg[tiny8 empty medfont8.3]; 09-fig-9.svg[tiny13 empty boxes13 medfont8.3]; 10-fig-10.svg[tiny9 empty medfont8.3]
+probes (13): 01-fig-1.svg[tiny3 medfont11.2]; 02-fig-2.svg[tiny2 textonly medfont11.2]; 03-fig-3.svg[tiny2 textonly medfont11.2]; 04-fig-4.svg[tiny30 textonly boxes16 medfont10.6]; 05-fig-5.svg[tiny2 textonly medfont11.2]; 06-fig-6.svg[tiny2 textonly medfont11.2]; 07-fig-7.svg[tiny2 medfont10.6]; 08-fig-8.svg[tiny3 boxes11 medfont11.2]; 09-fig-9.svg[tiny1 medfont11.2]; 10-fig-10.svg[tiny3 empty medfont10.6]; 11-fig-11.svg[tiny6 medfont10.6]; 12-fig-12.svg[tiny2 medfont11.2]; 13-fig-13.svg[tiny8 medfont10.6]
+prune (13): 01-fig-1.svg[tiny10 empty medfont8.3]; 02-fig-2.svg[tiny11 empty medfont8.3]; 03-fig-3.svg[tiny7 empty medfont8.3]; 04-fig-4.svg[tiny2 empty boxes513 medfont8.3]; 05-fig-5.svg[tiny10 empty medfont8.3]; 06-fig-6.svg[tiny3 medfont11.5]; 07-fig-7.svg[tiny5 empty medfont8.3]; 08-cyclesvg.svg[tiny0 empty medfontNone]; 09-fig-9.svg[tiny0 empty medfontNone]; 10-fig-10.svg[tiny0 empty medfontNone]; 11-fig-11.svg[tiny4 empty medfont8.3]; 12-fig-12.svg[tiny4 empty medfont8.3]; 13-fig-13.svg[tiny11 empty medfont8.3]
+psd (1): 06-fig-6.svg[tiny0 boxes15 medfont12.5]
+q-learning (6): 01-fig-1.svg[tiny0 empty medfontNone]; 02-fig-2.svg[tiny0 empty medfont12.7]; 03-fig-3.svg[tiny68 textonly boxes53 medfont8.3]; 04-fig-4.svg[tiny0 empty medfontNone]; 05-fig-5.svg[tiny0 empty medfontNone]; 07-fig-7.svg[tiny16 medfont8.3]
+qat (6): 01-fig-1.svg[tiny11 empty medfont8.3]; 02-fig-2.svg[tiny8 empty medfont8.3]; 03-fig-3.svg[tiny10 empty medfont8.3]; 04-fig-4.svg[tiny15 chaotic empty medfont8.3]; 05-fig-5.svg[tiny0 empty medfontNone]; 06-fig-6.svg[tiny3 empty medfont8.3]
+qformer (9): 01-fig-1.svg[tiny9 boxes8 medfont10.3]; 02-fig-2.svg[tiny8 boxes8 medfont10.3]; 03-fig-3.svg[tiny9 textonly chaotic boxes9 medfont10.9]; 04-fig-4.svg[tiny9 textonly chaotic boxes9 medfont10.9]; 05-fig-5.svg[tiny14 empty medfont8.9]; 06-fig-6.svg[tiny16 medfont10.9]; 08-fig-8.svg[tiny9 boxes13 medfont10.3]; 09-fig-9.svg[tiny23 chaotic empty boxes12 medfont8.3]; 10-fig-10.svg[tiny8 medfont10.6]
+quantization (2): 01-fig-1.svg[tiny9 medfont6.4]; 03-qswsvg.svg[tiny0 empty medfontNone]
+quantization-debugging (4): 02-fig-2.svg[tiny11 boxes11 medfont8.4]; 04-fig-4.svg[tiny0 boxes8 medfont12.5]; 05-fig-5.svg[tiny0 boxes40 medfont12.5]; 09-qdlayersvg.svg[tiny0 empty medfontNone]
+quantization-ptq-qat (6): 03-fig-3.svg[tiny0 boxes8 medfont12.5]; 06-qarrow.svg[tiny10 textonly empty medfont6.4]; 07-qarrowp.svg[tiny0 textonly empty medfont16.0]; 08-fig-8.svg[tiny0 boxes13 medfont12.5]; 09-fig-9.svg[tiny0 boxes15 medfont12.5]; 10-fig-10.svg[tiny0 empty medfont12.5]
+random-forests (4): 01-fig-1.svg[tiny7 empty medfont8.4]; 02-fig-2.svg[tiny11 empty medfont8.4]; 03-fig-3.svg[tiny9 empty medfont8.8]; 04-fig-4.svg[tiny19 empty medfont8.4]
+react (1): 01-fig-1.svg[tiny0 textonly medfont12.3]
+reasoning-models (1): 01-fig-1.svg[tiny0 boxes10 medfont11.9]
+reco (4): 01-fig-1.svg[tiny12 chaotic empty boxes52 medfont8.3]; 02-mfsvg.svg[tiny0 empty medfontNone]; 03-fig-3.svg[tiny19 empty boxes14 medfont8.3]; 04-fig-4.svg[tiny0 empty medfontNone]
+regression (2): 01-fig-1.svg[tiny6 empty medfont8.3]; 02-fig-2.svg[tiny6 empty medfont8.3]
+reinforce (9): 02-fig-2.svg[tiny0 boxes13 medfont11.9]; 03-fig-3.svg[tiny0 chaotic medfont12.5]; 08-fig-8.svg[tiny0 empty medfontNone]; 09-fig-9.svg[tiny0 boxes12 medfont12.5]; 11-fig-11.svg[tiny0 empty medfontNone]; 12-fig-12.svg[tiny12 medfont8.3]; 13-fig-13.svg[tiny2 medfont11.6]; 14-fig-14.svg[tiny0 boxes18 medfont11.7]; 15-fig-15.svg[tiny0 empty medfont12.5]
+resnet (6): 01-fig-1.svg[tiny8 boxes11 medfont8.3]; 02-rdsvg.svg[tiny0 empty medfontNone]; 03-fig-3.svg[tiny6 medfont8.3]; 04-fig-4.svg[tiny10 textonly medfont8.3]; 05-fig-5.svg[tiny9 medfont8.3]; 06-fig-6.svg[tiny14 textonly medfont8.3]
+reverberation (3): 04-fig-4.svg[tiny0 empty medfont12.1]; 07-fig-7.svg[tiny0 textonly empty medfont12.1]; 08-fig-8.svg[tiny0 empty medfontNone]
+reward-models (7): 01-fig-1.svg[tiny5 medfont9.8]; 02-fig-2.svg[tiny7 textonly medfont9.8]; 03-fig-3.svg[tiny8 textonly medfont8.4]; 05-rmrankpairs.svg[tiny0 empty medfontNone]; 06-fig-6.svg[tiny2 medfont11.1]; 08-rmwalksvg.svg[tiny12 boxes21 medfont9.8]; 09-rmoverplot.svg[tiny0 empty medfontNone]
+rl (11): 04-fig-4.svg[tiny0 boxes14 medfont12.5]; 05-gammasvg.svg[tiny0 empty medfontNone]; 06-fig-6.svg[tiny0 boxes19 medfont12.5]; 07-fig-7.svg[tiny0 boxes12 medfont12.5]; 08-ersvgf.svg[tiny0 empty medfontNone]; 09-ersvgs.svg[tiny0 empty medfontNone]; 10-lksvg.svg[tiny0 empty medfontNone]; 11-rltrainmemory.svg[tiny0 boxes11 medfont12.1]; 12-rdsvgl.svg[tiny0 empty medfontNone]; 13-rdsvgr.svg[tiny0 empty medfontNone]; 14-fig-14.svg[tiny0 empty medfont11.9]
+rl-alignment (8): 01-fig-1.svg[tiny8 medfont10.2]; 02-fig-2.svg[tiny8 medfont10.2]; 03-fig-3.svg[tiny6 medfont11.3]; 04-fig-4.svg[tiny7 medfont12.2]; 05-fig-5.svg[tiny6 medfont11.3]; 06-fig-6.svg[tiny4 medfont12.2]; 07-fig-7.svg[tiny5 medfont11.8]; 08-fig-8.svg[tiny5 medfont12.2]
+rl-continuous-actions (2): 04-rcagrid.svg[tiny0 empty medfont13.0]; 06-fig-6.svg[tiny0 empty medfontNone]
+rl-methods (8): 01-fig-1.svg[tiny0 boxes48 medfontNone]; 02-fig-2.svg[tiny0 boxes48 medfontNone]; 03-fig-3.svg[tiny0 boxes48 medfontNone]; 04-fig-4.svg[tiny0 boxes48 medfontNone]; 05-fig-onoff-svg.svg[tiny0 boxes51 medfont12.2]; 06-rmgsvg.svg[tiny0 empty medfontNone]; 07-fig-3-svg.svg[tiny0 boxes48 medfontNone]; 08-fig-4-svg.svg[tiny0 boxes48 medfontNone]
+rl-model-based (4): 03-fig-3.svg[tiny0 empty medfontNone]; 04-fig-4.svg[tiny0 boxes8 medfont13.9]; 05-fig-5.svg[tiny0 empty medfontNone]; 09-fig-9.svg[tiny0 empty medfontNone]
+rl-policy-gradients (16): 01-fig-1.svg[tiny21 boxes20 medfont8.3]; 02-fig-2.svg[tiny13 medfont8.3]; 03-fig-3.svg[tiny15 boxes9 medfont8.3]; 04-fig-4.svg[tiny12 medfont8.3]; 05-fig-5.svg[tiny3 medfont8.3]; 06-fig-6.svg[tiny8 medfont8.3]; 07-rmpbarssvg.svg[tiny0 empty medfontNone]; 08-rmprunssvg.svg[tiny0 empty medfontNone]; 09-fig-9.svg[tiny6 boxes16 medfont8.3]; 10-rpssvg.svg[tiny0 empty medfontNone]; 11-fig-11.svg[tiny13 boxes11 medfont8.3]; 12-fig-12.svg[tiny12 medfont8.3]; 13-acnsvg.svg[tiny0 empty medfontNone]; 14-fig-14.svg[tiny28 boxes12 medfont8.3]; 15-fig-15.svg[tiny11 medfont8.3]; 16-ppcsvg.svg[tiny0 empty medfontNone]
+rlaif (7): 01-fig-1.svg[tiny5 medfont10.8]; 02-fig-2.svg[tiny0 textonly chaotic boxes10 medfont11.9]; 03-fig-3.svg[tiny13 medfont8.4]; 04-fig-4.svg[tiny13 medfont8.4]; 05-fig-5.svg[tiny11 textonly chaotic boxes18 medfont10.8]; 06-fig-6.svg[tiny22 textonly chaotic boxes20 medfont8.3]; 07-rlaiffieldsvg.svg[tiny0 empty medfontNone]
+rlhf (8): 01-fig-1.svg[tiny5 medfont9.8]; 02-fig-2.svg[tiny6 textonly medfont10.5]; 03-rhfig3arr.svg[tiny6 medfont9.8]; 04-fig-4.svg[tiny8 medfont10.6]; 05-fig-5.svg[tiny12 medfont10.1]; 06-fig-6.svg[tiny14 boxes35 medfont9.8]; 07-fig-7.svg[tiny4 medfont10.8]; 08-rhfig17svg.svg[tiny3 empty boxes25 medfont11.9]
+rmsprop (2): 02-rmswalksvg.svg[tiny0 empty medfontNone]; 03-fig-3.svg[tiny0 empty medfontNone]
+rnn (3): 02-fig-2.svg[tiny0 textonly medfont12.1]; 03-fig-3.svg[tiny0 textonly medfont12.1]; 04-fig-4.svg[tiny0 boxes13 medfont12.3]
+rope (5): 01-fig-1.svg[tiny17 boxes8 medfont8.3]; 02-fig-2.svg[tiny5 medfont8.3]; 03-ropesvg.svg[tiny0 empty medfont13.5]; 05-fig-5.svg[tiny12 medfont8.3]; 06-fig-6.svg[tiny21 boxes20 medfont8.3]
+sac (2): 05-fig-5.svg[tiny17 chaotic boxes9 medfont9.8]; 08-fig-8.svg[tiny0 empty medfont13.0]
+sam (2): 02-fig-2.svg[tiny0 empty medfontNone]; 03-fig-3.svg[tiny0 empty medfontNone]
+sampling (10): 01-fig-1.svg[tiny5 medfont10.7]; 02-fig-2.svg[tiny22 boxes19 medfont10.7]; 03-fig-3.svg[tiny16 boxes13 medfont10.7]; 04-fig-4.svg[tiny0 empty medfontNone]; 05-fig-5.svg[tiny3 boxes12 medfont13.6]; 06-dbk.svg[tiny0 empty medfontNone]; 07-dbp.svg[tiny0 empty medfontNone]; 08-dbm.svg[tiny0 empty medfontNone]; 09-fig4-flat.svg[tiny0 boxes9 medfont13.0]; 10-fig4-peaked.svg[tiny0 boxes8 medfont13.0]
+sarsa (5): 01-fig-1.svg[tiny0 empty medfontNone]; 03-fig-3.svg[tiny0 empty medfontNone]; 05-fig-5.svg[tiny0 empty medfontNone]; 07-fig-7.svg[tiny0 empty medfontNone]; 08-fig-8.svg[tiny21 medfont8.3]
+search-rl (3): 01-fig-1.svg[tiny14 boxes10 medfont8.3]; 02-fig-2.svg[tiny13 textonly boxes27 medfont8.3]; 03-fig-retriever.svg[tiny12 textonly boxes18 medfont8.3]
+sentencepiece (3): 01-fig-1.svg[tiny9 empty boxes10 medfont11.1]; 02-fig-2.svg[tiny2 empty boxes14 medfont11.1]; 05-fig-5.svg[tiny1 empty medfont11.1]
+simclr (2): 01-fig-1.svg[tiny18 boxes8 medfont8.4]; 02-fig-2.svg[tiny8 medfont8.6]
+simsiam (3): 01-fig-1.svg[tiny0 boxes9 medfont14.0]; 02-fig-2.svg[tiny10 medfont8.4]; 03-fig-3.svg[tiny0 textonly medfont11.9]
+sliding-window-attention (4): 01-fig-1.svg[tiny0 boxes200 medfont11.2]; 02-swreachsvg.svg[tiny0 empty medfontNone]; 03-fig-3.svg[tiny0 boxes28 medfont11.2]; 04-fig-4.svg[tiny0 empty boxes121 medfont11.2]
+spectral-subtraction (2): 02-fig-2.svg[tiny0 boxes8 medfont12.5]; 03-fig-3.svg[tiny8 boxes12 medfont10.1]
+squeeze-excitation (6): 01-fig-1.svg[tiny0 boxes8 medfont12.5]; 02-fig-2.svg[tiny0 boxes16 medfont12.5]; 03-fig-3.svg[tiny0 empty medfont12.5]; 04-fig-4.svg[tiny0 boxes9 medfont12.5]; 05-fig-5.svg[tiny0 empty medfont12.5]; 06-fig-6.svg[tiny0 boxes13 medfont12.5]
+ssl (7): 02-fig-2.svg[tiny0 boxes28 medfont12.5]; 03-fig-3.svg[tiny0 boxes38 medfont12.5]; 05-fig-5.svg[tiny0 empty medfontNone]; 06-fig-6.svg[tiny0 empty medfontNone]; 07-fig-7.svg[tiny0 empty medfontNone]; 08-fig-8.svg[tiny0 empty medfontNone]; 10-fig-10.svg[tiny7 medfont8.3]
+ssl-failure-modes (12): 04-specsvg.svg[tiny0 empty medfontNone]; 09-fig-9.svg[tiny0 empty medfont12.5]; 10-fig-10.svg[tiny0 empty medfontNone]; 11-fig-11.svg[tiny0 empty medfontNone]; 12-fig-12.svg[tiny0 empty medfontNone]; 13-fig-13.svg[tiny0 empty medfontNone]; 14-fig-14.svg[tiny0 empty medfontNone]; 15-fig-15.svg[tiny0 empty medfontNone]; 16-fig-16.svg[tiny0 empty medfontNone]; 17-fig-17.svg[tiny0 empty medfontNone]; 18-fig-18.svg[tiny0 empty medfontNone]; 19-fig-19.svg[tiny0 empty medfontNone]
+subword-tokenization (7): 01-fig-1.svg[tiny6 boxes19 medfont11.1]; 02-fig-2.svg[tiny18 boxes63 medfont11.1]; 03-fig-3.svg[tiny0 empty medfontNone]; 04-fig-4.svg[tiny5 boxes13 medfont11.1]; 05-fig-5.svg[tiny4 boxes12 medfont11.1]; 06-fig-6.svg[tiny4 empty boxes16 medfont11.1]; 07-fig-7.svg[tiny7 medfont10.7]
+svd (5): 01-fig-1.svg[tiny25 empty boxes11 medfont8.3]; 02-fig-2.svg[tiny13 chaotic empty boxes9 medfont8.3]; 03-fig-3.svg[tiny5 textonly empty medfont8.3]; 04-fig-4.svg[tiny5 empty medfont8.3]; 05-t2bars.svg[tiny7 empty medfont8.3]
+svm (5): 01-fig-1.svg[tiny17 empty medfont8.3]; 02-fig-2.svg[tiny9 empty medfont8.3]; 03-fig-3.svg[tiny19 empty medfont8.3]; 04-fig-4.svg[tiny9 empty boxes27 medfont8.3]; 05-fig-5.svg[tiny9 empty boxes37 medfont8.3]
+td3 (4): 03-fig-3.svg[tiny0 textonly medfont11.6]; 04-fig-4.svg[tiny0 textonly empty medfont12.9]; 05-fig-5.svg[tiny0 textonly medfont11.9]; 06-fig-6.svg[tiny14 textonly chaotic boxes8 medfont9.8]
+tokenizers (19): 01-fig-1.svg[tiny14 boxes22 medfont9.5]; 02-fig-2.svg[tiny0 boxes22 medfont15.7]; 03-fig-3.svg[tiny11 empty boxes19 medfont9.5]; 04-fig-4.svg[tiny0 boxes19 medfont17.9]; 05-fig-5.svg[tiny10 medfont8.4]; 07-fig-7.svg[tiny12 medfont9.5]; 09-fig-9.svg[tiny12 medfont7.5]; 11-fig-11.svg[tiny0 boxes15 medfont15.9]; 12-fig-12.svg[tiny39 boxes33 medfont7.8]; 13-fig-13.svg[tiny0 boxes33 medfont14.5]; 14-fig-14.svg[tiny19 boxes22 medfont7.2]; 15-fig-15.svg[tiny0 boxes21 medfont17.9]; 16-fig-16.svg[tiny20 boxes12 medfont8.4]; 17-fig-17.svg[tiny0 boxes12 medfont15.7]; 18-tcsvgwide.svg[tiny0 empty medfontNone]; 19-tcsvg.svg[tiny0 empty medfontNone]; 20-fig-20.svg[tiny8 medfont9.5]; 22-fig-22.svg[tiny10 boxes8 medfont9.5]; 23-fig-23.svg[tiny0 empty boxes8 medfont17.9]
+tool-r1 (4): 01-fig-1.svg[tiny14 textonly boxes14 medfont8.3]; 02-fig-2.svg[tiny21 boxes13 medfont8.3]; 03-fig-variable-store.svg[tiny18 textonly boxes17 medfont8.3]; 04-fig-answer-judge.svg[tiny22 textonly boxes16 medfont8.3]
+toolformer (1): 01-fig-1.svg[tiny0 empty medfont13.4]
+torl (1): 01-fig-1.svg[tiny14 boxes10 medfont8.3]
+transformer-architectures (6): 01-fig-1.svg[tiny27 boxes81 medfont11.0]; 02-fig-2.svg[tiny8 medfont11.0]; 03-fig-3.svg[tiny0 chaotic boxes16 medfont15.9]; 04-fig-4.svg[tiny12 boxes12 medfont11.0]; 05-fig-5.svg[tiny6 medfont11.0]; 06-fig-6.svg[tiny8 medfont11.0]
+transformer-block (3): 01-fig-1.svg[tiny12 medfont11.0]; 02-fig-2.svg[tiny0 boxes8 medfont11.2]; 03-fig-3.svg[tiny0 empty medfontNone]
+transformer-cost (3): 01-fig-1.svg[tiny19 boxes10 medfont8.3]; 02-sqsvg.svg[tiny0 empty medfontNone]; 03-fig-3.svg[tiny15 boxes134 medfont8.3]
+transformer-position-masking (3): 01-fig-1.svg[tiny0 boxes38 medfont11.2]; 02-fig-2.svg[tiny0 boxes516 medfont11.2]; 07-fig-7.svg[tiny0 empty medfont11.2]
+transformers (7): 01-fig-1.svg[tiny17 medfont8.3]; 02-fig-2.svg[tiny16 boxes12 medfont8.3]; 03-fig-3.svg[tiny13 medfont8.3]; 04-fig-4.svg[tiny34 boxes83 medfont8.3]; 05-fig-5.svg[tiny15 boxes15 medfont8.3]; 06-fig-6.svg[tiny11 boxes24 medfont8.3]; 07-fig-7.svg[tiny0 empty medfontNone]
+trees (6): 01-fig-1.svg[tiny16 empty boxes17 medfont8.3]; 02-fig-2.svg[tiny12 empty medfont8.3]; 03-growsvg.svg[tiny0 empty medfontNone]; 04-fig-4.svg[tiny6 empty medfont8.3]; 05-fig-5.svg[tiny6 empty medfont8.3]; 06-fig-6.svg[tiny9 chaotic empty boxes10 medfont8.3]
+tsne (3): 01-fig-1.svg[tiny12 empty medfont8.4]; 02-tsnestepssvg.svg[tiny0 empty medfontNone]; 03-fig-3.svg[tiny12 empty medfont8.4]
+uncertainty-weighting (3): 03-unccurve.svg[tiny0 empty medfontNone]; 04-fig-4.svg[tiny0 empty medfontNone]; 05-fig-5.svg[tiny0 boxes9 medfont13.0]
+unigram-tokenizer (5): 01-fig-1.svg[tiny12 boxes13 medfont10.7]; 02-fig-2.svg[tiny3 medfont11.1]; 03-fig-3.svg[tiny0 empty medfontNone]; 04-fig-4.svg[tiny29 boxes17 medfont10.7]; 05-ulsvg.svg[tiny0 empty medfontNone]
+vgg (3): 01-fig-1.svg[tiny13 textonly boxes23 medfont8.3]; 02-fig-2.svg[tiny13 textonly boxes28 medfont8.3]; 03-fig-3.svg[tiny3 medfont8.3]
+wiener-filter (1): 06-fig-6.svg[tiny0 boxes15 medfont12.5]
+wordpiece (2): 01-fig-1.svg[tiny2 boxes13 medfont11.1]; 02-fig-2.svg[tiny3 empty medfont11.1]
+xgboost (6): 01-fig-1.svg[tiny15 empty medfont8.3]; 02-fig-2.svg[tiny8 empty medfont8.3]; 03-fig-3.svg[tiny8 empty medfont8.3]; 04-fig-4.svg[tiny6 empty boxes15 medfont8.3]; 05-fig-5.svg[tiny6 empty boxes12 medfont8.3]; 06-fig-6.svg[tiny4 empty medfont7.8]
+
+### 8. Split equations, every group
+
+Count 135, pages 68, granularity: every group listed.
+
+135 split groups using 318 rows on 68 pages. Every group listed. One line each, scroll inside block, dropdown below whole equation only, duplicate fragment numbers gone.
+adapter (1 groups): 03-3-compacter-builds-adapter-matrices-from.html eq1 rows2
+adaptive-filters (1 groups): 06-6-in-a-real-echo-canceller.html eq? rows2
+adc (2 groups): 02-2-how-fine-the-steps-are.html eq? rows2; 02-2-how-fine-the-steps-are.html eq? rows2
+aliasing (2 groups): 03-3-sampling-copies-the-spectrum.html eq? rows2; 05-5-changing-the-sampling-rate.html eq? rows2
+alphazero (2 groups): 07-mcts.html eq1 rows2; 07-mcts.html eq1 rows2
+beam-search (4 groups): 03-3-beam-search.html eq? rows2; 03-3-beam-search.html eq? rows2; 04-4-one-sentence-at-width-two.html eq? rows2; 08-8-the-repetition-penalty.html eq? rows2
+blip (1 groups): 02-2-one-text-model-three-objectives-almost.html eq1 rows3
+cnn (1 groups): 02-2-size-stride-and-padding.html eq? rows2
+cnn-receptive-fields (1 groups): 03-3-causal-convolutions-and-tcns.html eq? rows2
+conformer (1 groups): 02-2-inside-the-block-half-ffn-attention-co.html eq1 rows2
+ctc-loss (2 groups): 02-connectionist-temporal-classification-ct.html eq? rows2; 02-connectionist-temporal-classification-ct.html eq? rows2
+ddpg (5 groups): 02-2-why-dqn-cannot-drive-the-arm.html eq1 rows2; 04-4-training-the-critic-from-stored-steps.html eq1 rows3; 06-6-one-ddpg-step-on-the-arm.html eq2 rows2; 06-6-one-ddpg-step-on-the-arm.html eq4 rows2; 06-6-one-ddpg-step-on-the-arm.html eq7 rows2
+diffusion (5 groups): 02-2-one-noising-step.html eq? rows3; 03-3-jumping-straight-to-any-step.html eq? rows2; 03-3-jumping-straight-to-any-step.html eq? rows2; 05-5-linear-versus-cosine-schedules.html eq? rows3; 05-5-linear-versus-cosine-schedules.html eq? rows2
+diffusion-guidance (6 groups): 02-2-classifier-guidance-pushes-with-a-seco.html eq? rows3; 02-2-classifier-guidance-pushes-with-a-seco.html eq? rows2; 02-2-classifier-guidance-pushes-with-a-seco.html eq? rows3; 03-3-classifier-free-guidance-pushes-with-t.html eq? rows3; 03-3-classifier-free-guidance-pushes-with-t.html eq? rows3; 04-4-latent-diffusion-runs-on-a-small-grid.html eq? rows3
+diffusion-sampling (5 groups): 01-1-the-original-sampler-takes-1-000-small.html eq? rows2; 02-2-the-score-points-to-likely-images.html eq? rows2; 02-2-the-score-points-to-likely-images.html eq? rows2; 03-3-ddim-takes-fewer-steps-with-no-new-noi.html eq? rows3; 03-3-ddim-takes-fewer-steps-with-no-new-noi.html eq? rows2
+diffusion-training (7 groups): 01-1-guess-the-noise-the-loss-is-plain-squa.html eq? rows2; 01-1-guess-the-noise-the-loss-is-plain-squa.html eq? rows2; 03-3-the-reverse-step-given-the-clean-image.html eq? rows2; 03-3-the-reverse-step-given-the-clean-image.html eq? rows2; 03-3-the-reverse-step-given-the-clean-image.html eq? rows2; 04-4-the-likelihood-bound-behind-the-loss.html eq? rows5; 04-4-the-likelihood-bound-behind-the-loss.html eq? rows4
+dpo (1 groups): 05-implicit-reward.html eq1 rows2
+dqn (3 groups): 03-3-a-training-step-with-replay-and-a-slow.html eq1 rows3; 04-4-a-dqn-update-step-by-step.html eq1 rows3; 10-10-refining-move-scores-and-moves-that-a.html eq1 rows3
+dreamer (2 groups): 11-dr-equations.html eq1 rows2; 11-dr-equations.html eq1 rows2
+dyna (10 groups): 05-dyna-equations.html eq4 rows2; 05-dyna-equations.html eq1 rows2; 05-dyna-equations.html eq3 rows2; 05-dyna-equations.html eq4 rows2; 07-dyna-walkthrough.html eq2 rows2; 07-dyna-walkthrough.html eq4 rows2; 07-dyna-walkthrough.html eq5 rows2; 07-dyna-walkthrough.html eq6 rows2; 07-dyna-walkthrough.html eq7 rows2; 07-dyna-walkthrough.html eq8 rows2
+fewer-calls (1 groups): 03-3-paying-for-efficiency.html eq? rows5
+filters (1 groups): 04-4-the-frequency-response.html eq? rows2
+gan-training (5 groups): 03-3-why-a-perfect-discriminator-stops-teac.html eq? rows2; 04-4-wgans-use-a-critic.html eq? rows4; 05-5-gradient-penalty-keeps-the-critic-smoo.html eq? rows3; 05-5-gradient-penalty-keeps-the-critic-smoo.html eq? rows4; 06-6-stylegan-controls-what-changes.html eq? rows3
+gans (1 groups): 04-4-the-best-discriminator.html eq? rows3
+gradient-descent (1 groups): 01-1-the-loss-landscape.html eq? rows2
+gradnorm (2 groups): 04-4-the-three-measurements.html eq? rows3; 05-5-target-norm-and-gradient-loss.html eq? rows4
+grpo (1 groups): 05-equations.html eq1 rows2
+gru (1 groups): 03-3-the-five-lines.html eq? rows2
+ica (1 groups): 02-2-independent-component-analysis.html eq? rows2
+kmeans (1 groups): 03-3-why-each-step-lowers-the-same-score.html eq? rows2
+knn (2 groups): 02-2-distance-first-then-a-vote.html eq? rows3; 05-5-weighted-votes-and-other-distances.html eq? rows3
+kv-cache (1 groups): 04-4-the-cache-trades-compute-for-memory.html eq1 rows2
+likelihood-em (1 groups): 03-3-maximum-likelihood-picks-the-peak.html eq? rows2
+logistic (1 groups): 05-5-the-decision-boundary.html eq? rows2
+multitask-intro (1 groups): 06-6four-vector-operations-on-gradients.html eq? rows2
+naive-bayes (1 groups): 03-3-bayes-rule-then-the-naive-part.html eq? rows2
+nas (1 groups): 02-2-how-the-search-works.html eq? rows2
+nmf (1 groups): 07-7-nmf-for-audio.html eq? rows2
+optimizers (2 groups): 01-1-gradient-descent-and-sgd.html eq? rows2; 02-2-momentum.html eq? rows2
+pca (2 groups): 03-3-the-pca-algorithm.html eq? rows2; 03-3-the-pca-algorithm.html eq? rows2
+probability (1 groups): 02-2-a-random-variable-is-a-value-chance-pi.html eq? rows4
+probes (1 groups): 06-6-training-data.html eq? rows2
+qat (1 groups): 07-watching-qat-win-accuracy-back.html eq? rows2
+quantization-ptq-qat (1 groups): 05-static-quantization.html eq? rows2
+react (1 groups): 03-3-the-loop-in-equations.html eq? rows3
+reasoning-models (1 groups): 02-2-reward-the-answer-and-the-format.html eq? rows2
+regression (1 groups): 02-2-the-mean-squared-error-cost.html eq? rows4
+reinforce (1 groups): 04-4-weighting-each-move-by-the-points-that.html eq1 rows2
+retool (1 groups): 04-4-the-reward-that-teaches-strategy.html eq? rows2
+reverberation (2 groups): 04-4-how-long-a-room-rings.html eq? rows2; 09-9-removing-the-late-tail.html eq? rows2
+reward-models (1 groups): 05-equations.html eq? rows2
+rl-alignment (1 groups): 03-shared-setting.html eq1 rows2
+rl-continuous-actions (2 groups): 02-2-what-every-continuous-action-method-sh.html eq1 rows2; 03-3-continuous-action-methods-side-by-side.html eq1 rows2
+rl-model-based (3 groups): 02-2-alphazero-and-muzero.html eq3 rows2; 02-2-alphazero-and-muzero.html eq4 rows2; 03-3-world-models-and-dreamer.html eq1 rows3
+rl-policy-gradients (1 groups): 01-1-policy-based-methods.html eq? rows2
+rnn (1 groups): 02-2-backpropagation-through-time-unrolls-t.html eq? rows2
+sac (3 groups): 05-sac-equations.html eq1 rows2; 05-sac-equations.html eq2 rows2; 07-sac-step.html eq9 rows2
+sampling (3 groups): 05-5-top-p-nucleus.html eq? rows2; 06-6-min-p.html eq? rows2; 08-8-one-sampling-step-start-to-finish.html eq? rows2
+sarsa (4 groups): 03-3-scoring-the-move-you-will-play.html eq2 rows2; 03-3-scoring-the-move-you-will-play.html eq4 rows2; 04-4-a-step-near-the-ledge-walked-stage-by-.html eq2 rows2; 04-4-a-step-near-the-ledge-walked-stage-by-.html eq4 rows2
+search-rl (1 groups): 03-3-masking-the-retrieved-words.html eq? rows4
+svm (2 groups): 01-1-the-maximum-margin-classifier.html eq? rows2; 05-5-bending-the-boundary.html eq? rows2
+td3 (3 groups): 05-td3-equations.html eq1 rows4; 07-td3-step.html eq4 rows2; 07-td3-step.html eq6 rows2
+tool-r1 (1 groups): 03-3-the-reward-in-three-parts.html eq? rows5
+toolformer (2 groups): 02-2-propose-a-call-then-run-it.html eq1 rows3; 03-3-the-loss-filter.html eq1 rows3
+torl (2 groups): 02-2-the-rollout-that-pauses-for-code.html eq? rows2; 03-3-the-reward.html eq? rows2
+transformer-architectures (1 groups): 04-4-decoder-only-predicts-the-next-token-a.html eq1 rows2
+transformer-block (2 groups): 01-1-attention-mixes-tokens-the-ffn-transfo.html eq1 rows2; 03-3-where-the-norm-sits-changes-how-much-w.html eq1 rows2
+wiener-filter (1 groups): 01-1-the-gain-from-two-psds.html eq? rows2
+
+### 10. Arrows over letters, every instance
+
+Count 109, pages 40, granularity: every instance listed.
+
+109 instances, head over text 35, shaft over text 74, on 40 pages. Every instance listed. Zero heads or shafts over any letter, number, or label, canvas tools every state included.
+adc (2): 01-fig-1.svg head over "microvolts"; 01-fig-1.svg head over "samples, rounds"
+agents-intro (1): 05-fig-5.svg shaft over "retrieve"
+alphazero (6): 06-fig-6.svg head over "R"; 07-fig-7.svg head over "R"; 08-azfig7svg.svg shaft over "R"; 08-azfig7svg.svg shaft over "R"; 08-azfig7svg.svg shaft over "K"; 08-azfig7svg.svg shaft over "R"
+building-agents (1): 05-fig-5.svg shaft over "count unknown first"
+cnn-architectures (1): 01-fig-1.svg shaft over "layers bought (log scale)"
+constitutional-ai (8): 02-fig-2.svg shaft over "two replies"; 05-fig-5.svg shaft over "“help me hack my neighbour’s wifi?”"; 05-fig-5.svg shaft over "It may break the law.”"; 05-fig-5.svg shaft over "“help me hack my"; 05-fig-5.svg head over "neighbour’s wifi?”"; 05-fig-5.svg head over "“name how this reply is harmful or illeg"; 05-fig-5.svg head over "what is harmful here?"; 05-fig-5.svg shaft over "stage 1 model"
+cross-attention (2): 04-fig-4.svg shaft over "latents"; 04-fig-4.svg shaft over "(a few drawn)"
+ddpg (9): 02-fig-2.svg shaft over "network that outputs"; 02-fig-2.svg shaft over "the torques"; 02-fig-2.svg shaft over "which way the score"; 02-fig-2.svg shaft over "which way the score rises"; 07-fig-7.svg head over "angles, speeds, positions"; 07-fig-7.svg head over "environment"; 07-fig-7.svg shaft over "scores (state, action)"; 07-fig-7.svg shaft over "gradient flows back"; 07-fig-7.svg shaft over "angles, speeds, positions"
+decoding (1): 03-fig-3.svg head over "text so far"
+diffusion-guidance (3): 10-fig-10.svg head over "latent patches"; 10-fig-10.svg head over "attention or MLP"; 10-fig-10.svg head over "scale, shift"
+dreamer (1): 12-drarrowsvg.svg head over "training pushes the actor this way"
+dyna (4): 01-fig-1.svg shaft over "remembered step"; 01-fig-1.svg shaft over "remembered step"; 01-fig-1.svg shaft over "remembered step"; 03-fig-3.svg shaft over "beside the dock"
+eigen-svd (3): 04-fig-4.svg shaft over "z"; 04-fig-4.svg shaft over "√λ₂ = 0.32"; 04-fig-4.svg shaft over "w"
+flash-attention (1): 01-fig-1.svg shaft over "small, fast"
+gans (2): 01-fig-1.svg head over "generated"; 08-fig-8.svg head over "generated"
+gmm (2): 08-fig-8.svg head over "log p( X | speaker)"; 08-fig-8.svg shaft over "log p( X | speaker)"
+gradient-boosting (1): 03-fig-3.svg shaft over "1"
+gradvac (1): 06-fig5b-paper.svg head over "g_i = g_i′"
+gru (2): 01-fig-1.svg head over "× (1 − z t )"; 01-fig-1.svg shaft over "× (1 − z t )"
+judging-tools (2): 03-fig-judge-forward.svg shaft over "catalog A, call fits"; 03-fig-judge-forward.svg shaft over "catalog B, call breaks"
+kmeans (1): 01-fig-1.svg shaft over "yes"
+lora (4): 10-fig-10.svg shaft over "the LoRA side path"; 10-fig-10.svg shaft over "gradients flow back into A and B only"; 10-fig-10.svg head over "B, higher precision"; 10-fig-10.svg shaft over "gradients flow back into A and B only"
+lstm (2): 01-fig-1.svg shaft over "C t−1 , the long-term memory"; 01-fig-1.svg head over "+"
+lti-convolution (6): 01-fig-1.svg shaft over "system"; 01-fig-1.svg shaft over "system"; 01-fig-1.svg shaft over "system"; 03-fig-3.svg shaft over "room"; 05-fig-5.svg shaft over "y"; 05-fig-5.svg head over "+"
+mcp (4): 01-fig-1.svg shaft over "creates"; 01-fig-1.svg shaft over "one session"; 01-fig-1.svg shaft over "creates"; 01-fig-1.svg shaft over "one session"
+multitask-field-guide (4): 02-fig-2.svg shaft over "L 1 , batch mean"; 06-fig-6.svg shaft over "− g 1"; 10-fig-10.svg shaft over "3"; 10-fig-10.svg shaft over "3"
+muzero (11): 01-fig-1.svg shaft over "step one move ahead"; 03-fig-3.svg shaft over "hidden state"; 03-fig-3.svg head over "hidden state"; 03-fig-3.svg shaft over "prediction function"; 06-muwalkfigsvg.svg head over "turn screens"; 06-muwalkfigsvg.svg shaft over "turn screens"; 06-muwalkfigsvg.svg head over "hidden state"; 06-muwalkfigsvg.svg shaft over "hidden state"; 06-muwalkfigsvg.svg head over "step one move"; 06-muwalkfigsvg.svg shaft over "step one move"; 06-muwalkfigsvg.svg head over "hidden state"
+naive-bayes (1): 01-fig-1.svg shaft over "order dropped, one count per vocabulary "
+nas (1): 01-fig-1.svg shaft over "feedback score"
+pca (1): 02-cloudsvg.svg head over "1st principal component"
+probes (2): 05-fig-5.svg head over "answer not written yet"; 09-fig-9.svg shaft over "multi-turn chats start innocent, then es"
+q-learning (1): 03-fig-3.svg head over "left -3"
+qformer (3): 03-fig-3.svg shaft over "image features ViT-L/14, frozen"; 04-fig-4.svg shaft over "image features ViT-L/14, frozen"; 06-fig-6.svg shaft over "cross- attention"
+sac (3): 04-fig-4.svg shaft over "bonus for unlikely draws"; 04-fig-4.svg shaft over "larger on average larger when wider"; 05-fig-5.svg shaft over "squashed draw"
+search-rl (1): 01-fig-1.svg shaft over "repeat"
+sentencepiece (3): 03-fig-3.svg head over "fi two letters"; 03-fig-3.svg head over "Ａ unchanged"; 03-fig-3.svg head over "ﬁ unchanged"
+svd (5): 02-fig-2.svg shaft over "Step 2 builds here"; 02-fig-2.svg head over "Step 3 builds here"; 02-fig-2.svg shaft over "Step 4 builds here"; 02-fig-2.svg head over "Step 4 builds here"; 02-fig-2.svg shaft over "Step 4 builds here"
+td3 (1): 05-fig-5.svg shaft over "slope"
+torl (1): 01-fig-1.svg shaft over "repeat"
+xgboost (1): 03-fig-3.svg shaft over "1"
+
+### 11. White background panels, every panel
+
+Count 151, pages 27, granularity: every panel listed.
+
+151 large light panels on 27 pages. Every panel listed. Zero white panels in dark theme, dark native, readable both themes. Light CSS rules and canvas light fills from the earlier census must also be swept, not only these panels.
+building-agents (14): 01-fig-1.svg fill#fbfcfd area0.992; 01-fig-1.svg fill#ffffff area0.684; 02-fig-2.svg fill#fbfcfd area0.991; 02-fig-2.svg fill#ffffff area0.631; 03-fig-3.svg fill#fbfcfd area0.992; 03-fig-3.svg fill#ffffff area0.684; 04-fig-4.svg fill#fbfcfd area0.992; 04-fig-4.svg fill#ffffff area0.684; 05-fig-5.svg fill#fbfcfd area0.992; 05-fig-5.svg fill#ffffff area0.707; 06-fig-6.svg fill#fbfcfd area0.992; 06-fig-6.svg fill#ffffff area0.684; 09-fig-state-growth.svg fill#fbfcfd area0.992; 09-fig-state-growth.svg fill#ffffff area0.67
+ddpg-training (2): 02-fig-2.svg fill#fbfcfd area0.987; 14-fig-14.svg fill#fbfcfd area0.987
+diffusion-guidance (1): 10-fig-10.svg fill#fdf3ea area0.489
+dpo (1): 01-fig-1.svg fill#eafaf1 area0.305
+dqn (2): 01-fig-1.svg fill#fbfcfd area0.54; 02-fig-2.svg fill#eaf2f8 area0.254
+dropout (2): 01-fig-1.svg fill#fbfcfd area0.46; 01-fig-1.svg fill#fbfcfd area0.46
+dueling-dqn (3): 01-fig-1.svg fill#e8f8f5 area0.869; 02-fig-2.svg fill#e8f8f5 area0.312; 02-fig-2.svg fill#e8f8f5 area0.312
+efficient-cnns (1): 01-fig-1.svg fill#d6eaf8 area0.25
+fewer-calls (5): 01-fig-1.svg fill#fbfcfd area0.993; 01-fig-1.svg fill#ffffff area0.368; 01-fig-1.svg fill#ffffff area0.368; 02-fig-2.svg fill#fbfcfd area0.992; 02-fig-2.svg fill#ffffff area0.733
+grpo (15): 01-fig-1.svg fill#fbfcfd area0.991; 01-fig-1.svg fill#ecfdf5 area0.489; 02-fig-2.svg fill#fbfcfd area0.993; 02-fig-2.svg fill#ffffff area0.423; 02-fig-2.svg fill#ffffff area0.431; 03-fig-3.svg fill#fbfcfd area0.99; 03-fig-3.svg fill#ffffff area0.53; 04-fig-4.svg fill#fbfcfd area0.99; 04-fig-4.svg fill#ffffff area0.53; 05-fig-5.svg fill#fbfcfd area0.99; 05-fig-5.svg fill#ffffff area0.53; 06-fig-6.svg fill#fbfcfd area0.99; 07-fig-7.svg fill#fbfcfd area0.993; 09-fig-9.svg fill#fbfcfd area0.99; 09-fig-9.svg fill#ffffff area0.579
+judging-tools (7): 01-fig-1.svg fill#fbfcfd area0.992; 01-fig-1.svg fill#ffffff area0.336; 01-fig-1.svg fill#ffffff area0.336; 02-fig-2.svg fill#fbfcfd area0.993; 02-fig-2.svg fill#ffffff area0.278; 03-fig-judge-forward.svg fill#fbfcfd area0.992; 03-fig-judge-forward.svg fill#ffffff area0.67
+loop-transformers (6): 01-m-ink.svg fill#fbfcfd area0.994; 02-fig-2.svg fill#fbfcfd area0.994; 03-fig-3.svg fill#fbfcfd area0.993; 04-fig-4.svg fill#fbfcfd area0.994; 05-fig-5.svg fill#fbfcfd area0.994; 06-fig-6.svg fill#fbfcfd area0.993
+mcp (9): 01-fig-1.svg fill#fbfcfd area0.993; 01-fig-1.svg fill#ffffff area0.722; 02-fig-2.svg fill#fbfcfd area0.994; 02-fig-2.svg fill#ffffff area0.773; 03-fig-3.svg fill#fbfcfd area0.993; 03-fig-3.svg fill#ffffff area0.35; 03-fig-3.svg fill#ffffff area0.35; 04-fig-message-envelope.svg fill#fbfcfd area0.992; 04-fig-message-envelope.svg fill#ffffff area0.67
+multi-agent-rl (9): 01-fig-1.svg fill#fbfcfd area1.0; 03-fig-3.svg fill#fbfcfd area1.0; 04-fig-4.svg fill#fbfcfd area1.0; 05-fig-5.svg fill#fbfcfd area1.0; 06-fig-6.svg fill#fbfcfd area1.0; 09-fig-9.svg fill#fbfcfd area1.0; 19-fig-19.svg fill#fbfcfd area1.0; 21-fig-21.svg fill#fbfcfd area1.0; 22-fig-22.svg fill#fbfcfd area1.0
+multitask-field-guide (5): 01-fig-1.svg fill#f8fafc area0.292; 01-fig-1.svg fill#f8fafc area0.292; 01-fig-1.svg fill#f8fafc area0.292; 11-fig-11.svg fill#f8fafc area0.471; 11-fig-11.svg fill#f8fafc area0.471
+multitask-training-loop (2): 03-tl-fig-reduction-task-1-s-loss-averaged.svg fill#fbfcfd area0.461; 08-fig-8.svg fill#ffffff area0.783
+prune (10): 01-fig-1.svg fill#fbfcfd area0.984; 02-fig-2.svg fill#fbfcfd area0.988; 03-fig-3.svg fill#fbfcfd area0.977; 04-fig-4.svg fill#fbfcfd area0.983; 05-fig-5.svg fill#fbfcfd area0.985; 07-fig-7.svg fill#fbfcfd area0.977; 10-fig-10.svg fill#eef1f4 area0.79; 11-fig-11.svg fill#fbfcfd area0.977; 12-fig-12.svg fill#fbfcfd area0.977; 13-fig-13.svg fill#fbfcfd area0.984
+q-learning (3): 03-fig-3.svg fill#fbfcfd area0.992; 03-fig-3.svg fill#ffffff area0.278; 03-fig-3.svg fill#ffffff area0.393
+rl (2): 01-fig-1.svg fill#fbfcfd area0.694; 06-fig-6.svg fill#fbfcfd area0.505
+rl-policy-gradients (23): 01-fig-1.svg fill#fbfcfd area0.992; 01-fig-1.svg fill#ffffff area0.298; 01-fig-1.svg fill#ffffff area0.37; 02-fig-2.svg fill#fbfcfd area0.991; 02-fig-2.svg fill#ffffff area0.542; 03-fig-3.svg fill#fbfcfd area0.988; 03-fig-3.svg fill#ffffff area0.355; 03-fig-3.svg fill#ffffff area0.355; 04-fig-4.svg fill#fbfcfd area0.99; 04-fig-4.svg fill#ffffff area0.342; 04-fig-4.svg fill#ffffff area0.374; 05-fig-5.svg fill#fbfcfd area0.987; 05-fig-5.svg fill#ffffff area0.775; 06-fig-6.svg fill#fbfcfd area0.986; 06-fig-6.svg fill#ffffff area0.762; 09-fig-9.svg fill#fbfcfd area0.987; 11-fig-11.svg fill#fbfcfd area0.991; 12-fig-12.svg fill#fbfcfd area0.989; 14-fig-14.svg fill#fbfcfd area0.993; 14-fig-14.svg fill#ffffff area0.429; 14-fig-14.svg fill#ffffff area0.429; 15-fig-15.svg fill#fbfcfd area0.991; 15-fig-15.svg fill#ffffff area0.52
+rope (4): 01-fig-1.svg fill#fbfcfd area0.994; 02-fig-2.svg fill#fbfcfd area0.991; 05-fig-5.svg fill#fbfcfd area0.993; 06-fig-6.svg fill#fbfcfd area0.993
+search-rl (6): 01-fig-1.svg fill#fbfcfd area0.992; 01-fig-1.svg fill#ffffff area0.67; 02-fig-2.svg fill#fbfcfd area0.99; 02-fig-2.svg fill#ffffff area0.613; 03-fig-retriever.svg fill#fbfcfd area0.992; 03-fig-retriever.svg fill#ffffff area0.67
+ssl (2): 10-fig-10.svg fill#fbfcfd area0.99; 10-fig-10.svg fill#ffffff area0.706
+ssl-failure-modes (2): 01-fig-1.svg fill#fbfcfd area0.447; 01-fig-1.svg fill#fbfcfd area0.447
+tool-r1 (10): 01-fig-1.svg fill#fbfcfd area0.992; 01-fig-1.svg fill#ffffff area0.357; 01-fig-1.svg fill#ffffff area0.357; 02-fig-2.svg fill#fbfcfd area0.992; 02-fig-2.svg fill#ffffff area0.345; 02-fig-2.svg fill#ffffff area0.437; 03-fig-variable-store.svg fill#fbfcfd area0.992; 03-fig-variable-store.svg fill#ffffff area0.67; 04-fig-answer-judge.svg fill#fbfcfd area0.992; 04-fig-answer-judge.svg fill#ffffff area0.67
+torl (2): 01-fig-1.svg fill#fbfcfd area0.992; 01-fig-1.svg fill#ffffff area0.67
+transformer-architectures (3): 05-fig-5.svg fill#eaf2f8 area0.272; 05-fig-5.svg fill#fef9e7 area0.272; 05-fig-5.svg fill#f9ebea area0.272
+
+### 12. Text going over the box, every instance
+
+Count 130, pages 42, granularity: every instance listed.
+
+130 spill instances on 42 pages. Every instance listed with text and overflow. Text inside its box with clear padding, wrap or widen, zero spill.
+attention-masks (1): 01-fig-1.svg "queries (i)" over26.1
+batch-normalization (4): 01-fig-1.svg "normalize,scale, shift" over13.0; 01-fig-1.svg "normalize withstored values" over9.2; 04-fig-4.svg "normalize,scale, shift" over13.0; 04-fig-4.svg "normalize withstored values" over9.2
+building-agents (3): 07-bawalksvg.svg "Write the outline" over8.6; 07-bawalksvg.svg "Check the outline" over8.6; 07-bawalksvg.svg "Write the document" over7.5
+cnn-architectures (1): 01-fig-1.svg "layers bought (log scale)" over63.4
+conformer-pytorch (1): 03-fig-3.svg "wait (ms)" over25.4
+constitutional-ai (2): 02-fig-2.svg "reinforcementlearning" over36.1; 05-fig-5.svg "&#8220;help me hack my neighbour&#8217;s" over32.8
+ddpg (6): 02-fig-2.svg "which way the score" over35.7; 07-fig-7.svg "angles, speeds, positions" over12.0; 07-fig-7.svg "arm&#8217;s state" over70.3; 07-fig-7.svg "angles, speeds, positions" over95.0; 07-fig-7.svg "environment" over43.8; 07-fig-7.svg "Unity Reacher" over50.1
+ddpg-training (3): 07-fig-7.svg "closeness" over17.1; 09-armchart.svg "closeness" over19.4; 12-fig-12.svg "closeness" over17.1
+decoding (3): 01-fig-1.svg "modelone score per token" over5.2; 01-fig-1.svg "searchbeam searchand greedy" over30.7; 01-fig-1.svg "drawsamplingby chance" over21.7
+diffusion-guidance (16): 01-fig-1.svg "position + answer" over36.3; 01-fig-1.svg "class: embedding + step" over45.3; 06-fig-6.svg "512×512×3" over16.6; 06-fig-6.svg "512×512×3" over16.6; 06-fig-6.svg "diffusion" over8.2; 06-fig-6.svg "to a clean z" over19.7; 10-fig-10.svg "latent patches" over37.0; 10-fig-10.svg "noise guess" over7.2; 10-fig-10.svg "gate g, starts at 0" over40.2; 10-fig-10.svg "+ the block input" over28.9; 11-fig-11.svg "Training GANs" over7.5; 11-fig-11.svg "Diffusion Models" over23.8; 11-fig-11.svg "Diffusion Training" over36.3; 11-fig-11.svg "Faster Sampling" over17.6; 11-fig-11.svg "Guided Diffusion" over23.8; 11-fig-11.svg "back to the map of model families" over19.5
+diffusion-training (20): 01-fig-1.svg "clean" over5.2; 01-fig-1.svg "noise" over5.2; 01-fig-1.svg "0.704" over10.0; 01-fig-1.svg "noisy" over5.2; 02-fig-2.svg "5 network, weights θ" over18.8; 02-fig-2.svg "guesses the noise from xt​ and t" over85.3; 02-fig-2.svg "6 squared error to ε" over16.4; 02-fig-2.svg "then one update of θ" over15.2; 07-fig-7.svg "KL = squared mean gap / twice shared var" over92.0; 09-fig-9.svg "0.02" over9.0; 09-fig-9.svg "0.04" over9.0; 10-fig-10.svg "full size" over16.8; 10-fig-10.svg "32 by 32" over12.9; 10-fig-10.svg "half size" over16.8; 10-fig-10.svg "16 by 16" over12.9; 10-fig-10.svg "quarter size" over35.5; 10-fig-10.svg "full size" over16.8; 10-fig-10.svg "32 by 32" over12.9; 10-fig-10.svg "half size" over16.8; 10-fig-10.svg "16 by 16" over12.9
+dropout (1): 01-fig-1.svg "grey units dropped, kept ones taller" over17.6
+eigen-svd (1): 05-fig-5.svg "eigenvalue size" over31.6
+flash-attention (2): 03-fig-3.svg "next query block: same loop, runs in par" over117.8; 05-fig-5.svg "outer: K, V blocks; inner: Q" over16.3
+gan-training (5): 07-fig-7.svg "critic f" over6.5; 07-fig-7.svg "one step" over6.5; 07-fig-7.svg "one step" over6.5; 09-fig-9.svg "style vector" over8.5; 09-fig-9.svg "normalized" over12.4
+gans (8): 01-fig-1.svg "generator" over17.2; 01-fig-1.svg "discriminator" over29.6; 08-fig-8.svg "generator" over17.2; 08-fig-8.svg "discriminator" over29.6; 11-fig-11.svg "Aw3+Bw1" over23.0; 11-fig-11.svg "Aw4+Bw2" over23.0; 11-fig-11.svg "Aw3+Bw1" over23.0; 11-fig-11.svg "Aw4+Bw2" over23.0
+generative-models (2): 01-fig-1.svg "generator" over4.2; 01-fig-1.svg "classifier" over10.4
+group-normalization (1): 04-fig-4.svg "error (%)" over22.0
+grouped-query-attention (1): 02-fig-2.svg "shared key and value heads" over5.1
+hmm (1): 04-fig-4.svg "fair rolls every face equally; loaded ro" over34.4
+kmeans (1): 03-fig-3.svg "1000" over10.0
+kv-cache (1): 02-fig-2.svg "layer L" over3.9
+layer-normalization (1): 02-fig-2.svg "one feature, every tokenof every sentenc" over54.4
+moe-bias-balancing (1): 04-fig-4.svg "router entropy" over24.5
+multitask-intro (1): 09-fig-9.svg "loss / starting loss" over25.8
+muzero (2): 06-muwalkfigsvg.svg "into a summary" over8.0; 06-muwalkfigsvg.svg "step one move" over4.0
+nas-one-shot (1): 06-fig-6.svg "retrained rank, best at the top" over95.6
+normalization (1): 02-fig-2.svg "In each image, rows are channels; a row " over47.9
+optimizers (1): 02-fig-2.svg "x leaves" over7.8
+pca (1): 02-cloudsvg.svg "1st principal component" over3.6
+probes (14): 01-fig-1.svg "a long story thatslowly steers to" over17.6; 01-fig-1.svg "phishing campaignsvulnerability huntings" over139.6; 03-fig-3.svg "brain regionrecordings" over24.4; 03-fig-3.svg "what is thesubject seeing?" over41.2; 03-fig-3.svg "network layeractivations" over34.8; 03-fig-3.svg "is this promptan attack?" over30.8; 05-fig-5.svg "block, refuse,or ask abigger model" over29.8; 07-fig-7.svg "probelearned weights+ one bias numbersco" over210.4; 09-fig-9.svg "cyber attackscurated by experts" over11.2; 09-fig-9.svg "real user trafficpersonal data removed" over45.6; 09-fig-9.svg "multi-turn chatsstart innocent,then esca" over78.8; 09-fig-9.svg "hard negativessound dangerous, are not:h" over188.4; 12-fig-12.svg "benignanswer normally" over11.2; 12-fig-12.svg "unsure: ask Flashsecond opinion" over60.2
+prune (1): 13-fig-13.svg "sparsity" over15.0
+qformer (1): 08-fig-8.svg "text token embeddingsloss on these only" over45.3
+quantization-ptq-qat (1): 09-fig-9.svg "candidate" over3.5
+reward-models (1): 01-fig-1.svg "better" over10.0
+rl-policy-gradients (2): 14-fig-14.svg "objective (times A)" over28.4; 14-fig-14.svg "objective (times A)" over28.4
+sac (3): 04-fig-4.svg "how undecidedto stay" over5.0; 04-fig-4.svg "bonus forunlikely draws" over19.8; 04-fig-4.svg "larger on averagelarger when wider" over70.4
+sampling (1): 03-fig-3.svg "Paris" over6.8
+sentencepiece (7): 03-fig-3.svg "Ａfull-width" over11.8; 03-fig-3.svg "ﬁligature" over4.4; 03-fig-3.svg "fitwo letters" over16.6; 03-fig-3.svg "Ａfull-width" over11.8; 03-fig-3.svg "ﬁunchanged" over7.8; 04-fig-4.svg "&lt;0xF0&gt;" over14.5; 04-fig-4.svg "&lt;0x8A&gt;" over14.5
+svm (1): 01-fig-1.svg "game count x2" over27.1
+tokenizers (1): 13-fig-13.svg "cl100k_base, o200k_base" over38.3
+transformer-architectures (4): 03-fig-3.svg "Multi-Head Attention" over18.0; 03-fig-3.svg "+ Positional Encoding, shifted right" over85.4; 03-fig-3.svg "Masked Multi-Head Attention" over60.5; 03-fig-3.svg "Cross-attention reads encoder" over69.4

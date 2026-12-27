@@ -721,7 +721,7 @@
      here too so the download stores into the same caches; they only
      ever change when the stored format changes. */
   var DL_AUDIO_CACHE = 'wt-audio-v1';
-  var DL_STATIC_CACHE = 'wt-static-v263';
+  var DL_STATIC_CACHE = 'wt-static-v264';
   var DL_MUSIC_CACHE = 'wt-music-v1';
 
   /* What the download saves. One button caches the whole walkthrough:
@@ -3921,6 +3921,7 @@
     state.topicTarget = null;
     state.topicSeg = null;
     state.convActive = false;
+    state.convFromSecond = false;
     state.convTopic = null;
     state.convParaId = null;
     state.convDomId = null;
@@ -3943,9 +3944,11 @@
         discussed topic plus the spinning circle (.wt-topic-marker), falling
         back to the active unit/element if topicAnchor is absent or null.
      2. During the narrator's answer turns on the same topic/paragraph
-        (including direct seeks onto an answer turn right after a question),
-        KEEP the big topic highlight + spinning buffering circle visible.
-     3. Clear both as soon as the narration moves on to a new topic. */
+        (including the immediate answer turn right after a question even if
+        it moves to an adjacent explanation paragraph, and direct seeks onto
+        an answer turn), KEEP the big topic highlight + spinning buffering
+        circle visible.
+     3. Clear both as soon as narration moves on to a new topic/paragraph. */
   function updateTopicMarker(seg, unit) {
     if (!seg) { hideTopicMarker(); return; }
     var segs = (state.sidecar && state.sidecar.segments) || [];
@@ -3958,6 +3961,7 @@
       if (!topic) { hideTopicMarker(); return; }
       state.topicSeg = seg;
       state.convActive = true;
+      state.convFromSecond = true;
       state.convTopic = topic;
       state.convParaId = seg.paragraphId || null;
       state.convDomId = seg.domId || null;
@@ -3969,6 +3973,7 @@
     if (resolvedTopic) {
       state.topicSeg = seg;
       state.convActive = true;
+      state.convFromSecond = false;
       state.convTopic = resolvedTopic;
       state.convParaId = seg.paragraphId || state.convParaId || null;
       state.convDomId = seg.domId || state.convDomId || null;
@@ -3979,35 +3984,28 @@
 
     /* Direct seek into an answer turn right after a second-narrator turn:
        reconstruct conversation state from the immediately preceding segment. */
-    if (!state.convActive && segIdx > 0) {
+    if (!state.convActive && segIdx > 0 && seg.kind !== 'section_title') {
       var prevSeg = segs[segIdx - 1];
       if (prevSeg && isSecondNarrator(prevSeg)) {
-        var sameAsPrev = (seg.paragraphId && prevSeg.paragraphId && seg.paragraphId === prevSeg.paragraphId) ||
-          (seg.domId && prevSeg.domId && seg.domId === prevSeg.domId);
-        if (sameAsPrev) {
-          var prevTopic = (prevSeg.topicAnchor ? topicUnitFor(prevSeg, unit) : null) || fallbackTopicFromUnit(unit);
-          if (prevTopic) {
-            state.convActive = true;
-            state.convTopic = prevTopic;
-            state.convParaId = prevSeg.paragraphId || null;
-            state.convDomId = prevSeg.domId || null;
-            state.convSegIdx = segIdx - 1;
-          }
+        var prevTopic = (prevSeg.topicAnchor ? topicUnitFor(prevSeg, unit) : null) || fallbackTopicFromUnit(unit);
+        if (prevTopic) {
+          state.convActive = true;
+          state.convFromSecond = true;
+          state.convTopic = prevTopic;
+          state.convParaId = prevSeg.paragraphId || null;
+          state.convDomId = prevSeg.domId || null;
+          state.convSegIdx = segIdx - 1;
         }
       }
     }
 
-    if (state.convActive && state.convTopic) {
+    if (state.convActive && state.convTopic && seg.kind !== 'section_title') {
+      var immediateAnswer = !!(state.convFromSecond && segIdx === state.convSegIdx + 1);
       var samePara = !!(seg.paragraphId && state.convParaId && seg.paragraphId === state.convParaId);
-      var sameDomNext = !!(seg.domId && state.convDomId && seg.domId === state.convDomId && segIdx === state.convSegIdx + 1);
       var isAnswerKind = seg.kind === 'answer' || seg.kind === 'reply';
-      var nextSeg = (segIdx >= 0 && segIdx + 1 < segs.length) ? segs[segIdx + 1] : null;
-      var nextIsSecondSame = !!(nextSeg && isSecondNarrator(nextSeg) && (
-        (seg.paragraphId && nextSeg.paragraphId && seg.paragraphId === nextSeg.paragraphId) ||
-        (seg.domId && nextSeg.domId && seg.domId === nextSeg.domId)
-      ));
-      if (samePara || sameDomNext || isAnswerKind || nextIsSecondSame) {
+      if (immediateAnswer || samePara || isAnswerKind) {
         state.topicSeg = seg;
+        state.convFromSecond = false;
         state.convSegIdx = segIdx;
         showTopicMarker(state.convTopic, 'exchange');
         return;

@@ -19,6 +19,29 @@ Updated 2026-12-27 (`HEAD` after `9244b3644`, cache `wt-sw-268` / `wt-static-v27
 
 ---
 
+## 0. Latest Landed Fixes & Next Queue for Muse (2026-12-26–27, `wt-sw-260` → `wt-sw-268`)
+
+**Cache/loader lockstep at `HEAD`:** `WT_SW_VERSION = 'wt-sw-268'`, `STATIC_CACHE = 'wt-static-v274'`, `DL_STATIC_CACHE = 'wt-static-v274'`, `walkthrough-player.js?v=20261231bc`. **Gates:** `verify_site_all.py` (**11/11**) + `audit_rendered_390.py --all --workers 4` (**`R390-1..R390-21`**, dark & light at `390px`).
+
+### Already Fixed & Pushed (DO NOT regress)
+- **Calm purple marker box & replay (`wt-sw-260` → `wt-sw-263`):** Removed all red/rose & cyan/blue flicker; single steady light transparent purple `.wt-topic-box` (`animation: none!important`) + spinning `.wt-topic-marker`. `updateForTime(t, fromSeek)` resets anchor/topic state on every seek (`isSeek`), verified across 3 consecutive replay passes. Backfilled all `115` missing `topicAnchor`s (`sync_sidecar_speakers.py --apply` → `0` remaining across `133` sidecars). Added `state.outlinedEl` / `topic.container` / `state.markedEl` fallbacks.
+- **Auto-minimizing `.topnav` (`wt-sw-260`):** Hides fully off-screen (`translateY(calc(-100% - 24px))`, `opacity: 0`) on scroll down (`> 80px`) or walkthrough play; restores on scroll up or `Menu ▾` pill.
+- **Raw LaTeX / KaTeX root causes (`wt-sw-260` → `wt-sw-262`, gate `R390-20`):** Closed missing `</style>` swallowing `site-math.js` on **8 RL tutorials** (`sarsa`, `dqn`, `double-dqn`, `dueling-dqn`, `q-learning`, `rl-methods`, `ddpg-training`, `multi-agent-rl`; guarded by `test_no_tutorial_swallows_site_math_in_unclosed_style`), removed 14 stray `&`/`&amp;` in 7 tutorials, fixed `fourier` truncated `\(N`, switched `site-math.js` to strict sequential load with 3-CDN fallback, and added offline KaTeX CDN caching in `wt-sw.js`.
+- **Syntax coloring & responsive SVG hiding (`25bd2088a`, `wt-sw-264`, hardened `R390-3` & `R390-21`):** `runHighlight()` now always runs idempotent `enrichPython()` even after page-inline `hljs.highlightAll()` (plus `.tl-line` on `torl`). Removed `!important` from `figure>svg { display: block }` so `@media (max-width: 480px)` cleanly hides desktop/phone duplicate SVGs (`constitutional-ai` Fig 2, etc.).
+- **Prose, split equations & SVGs (`25bd2088a` → `b3bbee9a7`, `wt-sw-264` → `wt-sw-268`):**
+  - Cleaned all `12` `"wifi reply"` (`constitutional-ai`) and `8` `"key setting"` (`constitutional-ai`, `dpo`, `reinforce`) hits + `TD3 's` typo (`sac`).
+  - Added reusable **`skills/tutorial-studio/tools/join_split_equations.py`** (`51` duplicate `.eq-ln` / `\quad` joins across `21` files → `0` dup `.eq-ln`, `0` `\quad` continuations), joined `2` `<br/>` splits (`constitutional-ai`), flattened `7` `=\\\begin{cases}` breaks (`fewer-calls`, `retool`, `search-rl`, `tool-r1`, `torl`), and joined trailing-`=`/leading-`+` rows (`dpo` Eq 4/5, `sacWalkEq` 9+10, `sacActorEq`, `td3CriticEq`, `wiener-filter`, `cagrad`).
+  - Redid mandatory SVGs (dark-native adaptive, all IDs kept): **`ppo/04-fig-4.svg`** (removed `.pp-box opacity:.4`, moved `ol.fig-notes` inside `#fig-4-drop`, fixed truncated head), **`dpo/03-fig-3.svg`** & **`04-fig-4.svg`** subscripts, **`rlaif/05-fig-5.svg`**, **`06-fig-6.svg`**, **`03-fig-3.svg`** (`p₁`), **`agents-intro/01-fig-1.svg`**, **`constitutional-ai/02,03,07-fig-*.svg`**, **`multi-agent-rl/03,07,08-fig-*.svg`**, **`sac/05-fig-5.svg`** (removed stale `660×500` mobile y-restack in `sac/scripts/02-inline.js`), **`muzero/02,06,07`** dark tokens, **`rlhf/scripts/02-inline.js`** shape-only dimming (`opacity: 0.35`), and slimmed `10px` Reacher arm lines → `3.2px` on **`td3`, `sac`, `ddpg`, `ddpg-training`, `rl-continuous-actions`**.
+
+### Next Queue for Muse (DO NOT mark done without `390px` dark/light proof)
+1. **TD3 Figures 3–6 visual redos + `td3/scripts/02-inline.js` mobile restack** (check `td3`, `ddpg`, `dyna` mobile reposition scripts for stale coordinates like SAC had).
+2. **Remaining wide-census text-only SVGs:** `qformer`, `building-agents`, `probes`, `dpo/02,05,07,08`, `tool-r1`, `quantization-ptq-qat`, `ddpg`, `loop-transformers`, `reward-models/08-rmwalksvg.svg`.
+3. **Remaining multi-step/aligned equations:** `ctc-loss`, `sacWalkEq`, `td3WalkEq`, `ddpgWalkEq`, `cgStepEq`, and remaining `\begin{aligned}` non-`cases` blocks.
+4. **Uncompiled sidecars:** `gaussian` and `svd` have walkthrough scripts with no sidecar/audio yet.
+5. **Re-verify live phone reload after GitHub Pages deploys `wt-sw-268` + real-time audio ear playback.**
+
+---
+
 ## 1. Dec 25 Evening Root-Cause Fixes & Rulings Just Landed by Gemini (`wt-sw-246` / `wt-static-v252` / `20261231ai`)
 
 0. **All 8 Systemic Evening Feedback Classes Fixed & Guarded Site-Wide (194 Tutorials):**

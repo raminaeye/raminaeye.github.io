@@ -7096,3 +7096,203 @@ Granularity: every instance listed, compact per page. Instances:
 - kv-cache (1): lowercase table reference x2
 - reco (1): lowercase table reference x2
 
+### Pattern class 47. External CDN script, style, and image dependencies, candidates
+
+Count 366 on 183 pages. Worst: xgboost 2, wordpiece 2, wiener-filter 2, vgg 2, unigram-tokenizer 2, uncertainty-weighting 2, tsne 2, trees 2.
+Rule: No CDN script, style, or image dependency that can break or leave raw LaTeX, uncolored code, or broken figures when it fails. Bundle locally with fallback and retry, error gate on load failure. Reference links are not in this class.
+Root mechanism to fix: the shared source, shared CSS, shared player, or shared gate that let this class ship, plus every page local defeat. Fix the mechanism once so it scales to every tutorial, page, figure, equation, code block, tool, and walkthrough, then fix every listed instance.
+Gate: error gate at zero confirmed instances across all 194 tutorials, census before and after with remaining named, rendered proof at 390px dark and light after reload, screenshots per class, marker and ear proof where narration is involved. No clearing before Ramin confirms on his phone.
+Granularity: every instance listed, compact per page. Instances:
+- actor-critic (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- adagrad (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- adam (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- adamw (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- adapter (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- adaptive-filters (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- adaptive-optimizers (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- adc (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- alexnet (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- aliasing (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- alphazero (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- attention-masks (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- attention-sinks (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- audio-features (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- audio-signals (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- backpropagation (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- batch-normalization (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- beam-search (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- blip (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- building-agents (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- cagrad (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- chain-of-thought (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- class-imbalance (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- clip (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- cnn (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- cnn-architectures (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- cnn-receptive-fields (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- conformer (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- conformer-pytorch (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- constitutional-ai (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- contrastive-learning (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- crossentropy-loss (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- ctc-loss (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- darts (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- data-augmentation (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- ddpg (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- ddpg-training (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- decoding (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- deepseek-r1 (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- diffusion (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- diffusion-guidance (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- diffusion-sampling (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- diffusion-training (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- dino (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- distributions (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- double-dqn (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- dpo (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- dqn (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- dreamer (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- dropout (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- dueling-dqn (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- dyna (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- efficient-cnns (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- efficientnet (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- eigen-svd (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- em-algorithm (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- errors (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- fewer-calls (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- filters (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- flash-attention (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- fourier (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- gan-training (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- gans (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- gaussian (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- generative-models (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- gmm (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- gradient-boosting (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- gradient-clipping (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- gradient-descent (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- gradnorm (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- gradvac (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- group-normalization (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- grouped-query-attention (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- grpo (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- gru (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- gru-lstm (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- hmm (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- ica (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- inception (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- judging-tools (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- kl-divergence (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- kmeans (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- knn (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- kv-cache (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- l1-l2-regularization (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- layer-normalization (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- likelihood-em (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- linear-algebra (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- logistic (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- lora (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- lr-schedules (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- lstm (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- lti-convolution (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- mcp (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- mgda (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- mixture-of-experts (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- mixture-of-experts-designs (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- mixup (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- mlp (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- moco (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- moe-bias-balancing (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- moe-expert-parallelism (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- moe-fine-tuning (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- mrkl (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- multi-agent-rl (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- multitask-field-guide (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- multitask-intro (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- multitask-training-loop (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- muzero (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- naive-bayes (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- nas (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- nas-one-shot (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- nmf (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- non-contrastive-ssl (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- normalization (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- normalization-quantization (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- optimizers (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- optimizers-in-practice (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- pca (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- pcgrad (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- ppo (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- probability (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- probes (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- prune (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- psd (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- q-learning (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- qat (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- qformer (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- quantization (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- quantization-ptq-qat (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- random-forests (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- react (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- reasoning-models (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- reco (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- regression (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- regularization (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- reinforce (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- resnet (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- retool (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- reverberation (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- reward-models (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- rl (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- rl-alignment (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- rl-continuous-actions (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- rl-model-based (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- rlhf (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- rmsprop (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- rnn (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- rope (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- sac (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- sam (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- sampling (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- sarsa (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- scaling-laws (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- search-rl (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- sentencepiece (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- simclr (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- simsiam (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- sliding-window-attention (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- spectral-subtraction (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- squeeze-excitation (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- ssl (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- ssl-failure-modes (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- stft (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- subword-tokenization (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- svd (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- svm (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- td3 (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- tokenizers (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- tool-r1 (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- toolformer (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- torl (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- transformer-architectures (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- transformer-cost (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- transformers (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- trees (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- tsne (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- uncertainty-weighting (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- unigram-tokenizer (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- vgg (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- wiener-filter (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- wordpiece (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+- xgboost (2): https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css; https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
+
+### Pattern class 48. Play bar minimize must close music picker, music volume only no mute
+
+Count 133 on 133 pages. Worst: shared-player 41.
+Rule: Minimizing the play bar closes the music picker everywhere in the shared player. Walkthrough music has volume only, no mute. Verify rendered on every walkthrough slug, picker open then minimize then restore.
+Root mechanism to fix: the shared source, shared CSS, shared player, or shared gate that let this class ship, plus every page local defeat. Fix the mechanism once so it scales to every tutorial, page, figure, equation, code block, tool, and walkthrough, then fix every listed instance.
+Gate: error gate at zero confirmed instances across all 194 tutorials, census before and after with remaining named, rendered proof at 390px dark and light after reload, screenshots per class, marker and ear proof where narration is involved. No clearing before Ramin confirms on his phone.
+Granularity: every code location and every walkthrough slug listed. Instances:
+- shared-player (41): walkthrough-player.js:140:  /* Background music, Ramin 2026-11-27: user-selected, behind the; walkthrough-player.js:149:  var MUSIC_VOLUME = 0.09;; walkthrough-player.js:151:  var MUSIC_VOLUME_MAX = 0.2;; walkthrough-player.js:186:    '@media (max-width:640px){.pc-row{flex-direction:column;align-items:stretch;gap:.35rem .5rem;padding:.35rem .45rem}.pc-row>span{width:100%}.pc-btn{min; walkthrough-player.js:187:    '@media (max-width:640px){.wt-music select{flex:1 1 0;min-width:0}}' +; walkthrough-player.js:308:    '.wt-music select{font-size:.75rem;color:#1f618d;background:#fff;border:1px solid #1f618d;border-radius:8px;padding:.25rem .5rem;min-height:28px;curso; walkthrough-player.js:309:    '.wt-music select:focus-visible{outline:2px solid #1f618d;outline-offset:2px}' +; walkthrough-player.js:310:    '.wt-music input[type=range]{flex:0 0 64px;min-width:64px;margin:0;accent-color:#1f618d;cursor:pointer}' +; walkthrough-player.js:311:    '.wt-music input[type=range]:focus-visible{outline:2px solid #1f618d;outline-offset:2px}' +; walkthrough-player.js:415:    var vol = (m && typeof m.v === 'number' && !isNaN(m.v)) ? m.v : MUSIC_VOLUME;; walkthrough-player.js:417:    if (vol > MUSIC_VOLUME_MAX) vol = MUSIC_VOLUME_MAX;; walkthrough-player.js:421:      if (vol > MUSIC_VOLUME_MAX) vol = MUSIC_VOLUME_MAX;; walkthrough-player.js:431:    save(MUSIC_KEY, { t: state.musicTrack, v: state.musicVolume, r: MUSIC_VOL_REV });; walkthrough-player.js:441:     this element. The saved volume is applied by syncMusic on every; walkthrough-player.js:447:    m.volume = MUSIC_VOLUME;; walkthrough-player.js:501:    if (state.musicTrack < 0 || !(state.musicVolume > 0)) return false;; walkthrough-player.js:504:       volume) starts the music at once, even with the narration; walkthrough-player.js:520:    m.volume = state.musicVolume;; walkthrough-player.js:538:      m.volume = state.musicVolume;; walkthrough-player.js:547:  function selectMusic(i) {; walkthrough-player.js:589:     music element volume at once, so the listener hears the; walkthrough-player.js:591:  function setMusicVolume(v) {; walkthrough-player.js:594:    if (v > MUSIC_VOLUME_MAX) v = MUSIC_VOLUME_MAX;; walkthrough-player.js:596:    state.musicVolume = v;; walkthrough-player.js:602:    if (state.musicMuteBtn) {; walkthrough-player.js:603:      state.musicMuteBtn.textContent = muteLabel;; walkthrough-player.js:604:      state.musicMuteBtn.setAttribute('aria-pressed', mutePressed);; walkthrough-player.js:606:    if (state.musicMuteBtnSheet) {; walkthrough-player.js:607:      state.musicMuteBtnSheet.textContent = muteLabel;; walkthrough-player.js:608:      state.musicMuteBtnSheet.setAttribute('aria-pressed', mutePressed);; walkthrough-player.js:610:    /* Moving the volume is an explicit music action: start the; walkthrough-player.js:626:  /* The bar Music button opens the track picker. Its label stays; walkthrough-player.js:627:     'Music'; the picker carries the tracks and the volume slider,; walkthrough-player.js:628:     and the volume alone governs how loud the music is. */; walkthrough-player.js:636:    b.setAttribute('aria-label', 'Music picker');; walkthrough-player.js:640:     button: a label and a select with No music first, then all thirteen; walkthrough-player.js:669:      selectMusic(parseInt(sel.value, 10));; walkthrough-player.js:674:       select. The bar's Music button opens the track picker, so; walkthrough-player.js:682:    vol.value = String(Math.round(state.musicVolume * 500));; walkthrough-player.js:683:    vol.setAttribute('aria-label', 'Music volume');; All walkthrough slugs to verify: actor-critic, adagrad, adam, adamw, adapter, adaptive-optimizers, agents-intro, alexnet, alphazero, attention-masks, attention-sinks, backpropagati
+

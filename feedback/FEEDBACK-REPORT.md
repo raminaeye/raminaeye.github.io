@@ -7455,3 +7455,107 @@ Ramin correction 2026-12-27 00:14 EST: I meant look for examples to give to Gemi
 - adc (audio) 01-fig-1.svg arrow head sits over the word microvolts.
 - alphazero (rl) 06-fig-6.svg arrow sits over the R letter, same class as the screenshot boards.
 - decoding (llms) 03-fig-3.svg arrow head sits over text so far.
+
+## Examples for Gemini, concrete examples every problem today, chunk 2 of 7, 2026-12-27
+
+Ramin correction 2026-12-27 00:14 EST: I meant look for examples to give to Gemini. These are concrete examples, not an abstract list. Mandatory Ramin screenshot examples come first in their class, then worst exact examples spread across categories. Each example names slug, figure, tool, equation, segment, file, commit, screenshot path, or date, and says what is wrong in one plain sentence. Fix the whole class everywhere with one generic mechanism plus page local defeats removed, error gate at zero, census before and after, remaining named, rendered proof at 390px dark and light after reload where pages apply. Candidate classes mean adjudicate every instance and gate zero confirmed, never delete legitimate content to hit a number. Do not clear any feedback section until Ramin confirms on his phone. Ear, phone, and marker stay UNTESTED until proven.
+
+### A. Problems Ramin raised class 11. White background panels
+
+- MANDATORY screenshot workspace/user/files/15878_14_igkt.png muzero Breakout figure, a white background panel washes the content out on the dark page.
+- rl-policy-gradients has 23 large white panels, worst page, inside dark figures.
+- grpo has 15 large white panels that must become dark native.
+- building-agents has 14 large white panels, example 01-fig-1.svg fill #fbfcfd.
+- prune (efficiency) 01-fig-1.svg fill #fbfcfd is a white panel on a dark page.
+- diffusion-guidance (generative) 10-fig-10.svg fill #fdf3ea is a light panel washing out content.
+- loop-transformers (transformers) 01-m-ink.svg fill #fbfcfd must use adaptive dark tokens.
+
+### A. Problems Ramin raised class 12. Text over the box, spill
+
+- MANDATORY screenshot workspace/user/files/15879_15_ixsc.png muzero diagram, the labels into a summary and step one move ahead spill over their box edges.
+- diffusion-training is worst with 20 text spill instances over box edges.
+- probes (llms) 07-fig-7.svg probe label spills over by 210.4 units.
+- flash-attention (transformers) 03-fig-3.svg next query block label spills over by 117.8 units.
+- ddpg (rl) 07-fig-7.svg angles, speeds, positions label spills over by 95.0 units.
+- hmm (classical) 04-fig-4.svg fair rolls label spills over by 34.4 units.
+- building-agents (agents) 07-bawalksvg.svg Write the outline label spills over its box.
+
+### A. Problems Ramin raised class 13. Messy arrows
+
+- MANDATORY screenshot workspace/user/files/15880_16_ysp2.png muzero, the orange compare arrows have tiny bent jogs instead of clean straight or right angle routing.
+- optimizers has 97 diagonal arrow segments, worst page for messy routing.
+- ppo has 64 diagonal segments instead of straight or clean right angle arrows.
+- actor-critic has 13 bent jog paths, worst bent jog page.
+- cross-attention has 280 arrow crossings in one figure set, messy.
+- inception has 240 crossings and layer-normalization has 214 crossings.
+- attention-sinks has 118 crossings, heads and shafts need clean routing and thinner style.
+
+### A. Problems Ramin raised class 14. Bold text not dropdown
+
+- MANDATORY screenshots workspace/user/files/15881_17_ziun.png muzero figure paragraph and 15882_18_5j8m.png muzero tool Past the trained length, bold explanation text sits outside a dropdown.
+- cagrad has 45 strong instances outside dropdowns, worst page.
+- transformer-architectures has 44 strong instances outside dropdowns.
+- data-augmentation has 39 strong instances, important words should be colored not bold.
+- random-forests has 6 bold explanation paragraphs outside dropdowns.
+- multitask-training-loop has 4 bold explanation paragraphs that belong inside dropdowns.
+- ppo has 28 strong instances outside dropdowns around figures and tools.
+
+### A. Problems Ramin raised class 15. Unreadable text
+
+- MANDATORY screenshot workspace/user/files/15883_19_3lfb.png dreamer Equation 4, the grey bold heading and tiny pale plot labels are unreadable.
+- multitask-field-guide has 175 texts under 4.5 to 1 against dark, worst page.
+- loop-transformers has 160 dark contrast fails.
+- diffusion-training has 132 dark contrast fails and gans has 131.
+- dreamer has 78 dark contrast fails including the Equation 4 screenshot class.
+- multi-agent-rl has 111 dark fails and 63 light fails, unreadable in both themes.
+- rl-alignment has 33 light theme contrast fails.
+
+### A. Problems Ramin raised class 16. Terrible diagram, Dreamer and multi-agent and the whole class
+
+- MANDATORY screenshots workspace/user/files/15884_20_gzxg.png dreamer diagram and 15886_22_ku37.png multi-agent-rl nine stacked boxes, white stick figure and empty boxes plus a text only flowchart teach no mechanism.
+- dreamer figures 05 and 06 are duplicate cycle diagrams with empty world model and hidden state boxes.
+- dreamer figures 07, 09, and 11 are near duplicate rollout fans that teach little new mechanism.
+- dreamer figures 08 and 10 are grey return bar diagrams with no mechanism shown.
+- agents-intro (agents) 05-fig-5.svg has 7 texts and 1 visual shape, a terrible text figure.
+- beam-search (llms) 04-fig-4.svg has 17 texts and 0 visual shapes.
+- distributions (foundations) 01-fig-1.svg has 11 texts and 0 visual shapes.
+
+### A. Problems Ramin raised class 17. Text over diagrams
+
+- MANDATORY screenshot workspace/user/files/15885_21_0zgr.png multi-agent-rl 03-fig-3.svg, the observation label sits over the blue snapshot boxes.
+- optimizers is worst with 86 text over diagram instances on one page.
+- sampling has 62 label overlaps and gans has 56.
+- diffusion-guidance has 54 overlaps and diffusion-training has 50.
+- agents-intro (agents) 05-fig-5.svg line crosses the retrieve label.
+- adc (audio) 01-fig-1.svg shape overlaps the electrode label.
+- alphazero (rl) 06-fig-6.svg line crosses the R label.
+
+### A. Problems Ramin raised class 18. Horizontal subplot and stacked flowchart
+
+- MANDATORY Ramin link https://raminaeye.github.io/multi-agent-rl.html on 2026-12-26 23:57 EST, many multi-agent figures stack panels vertically that should be horizontal subplots.
+- constitutional-ai 03-fig-3 aspect 2.11 is a tall stacked figure that should be a horizontal subplot grid.
+- transformer-architectures 03-fig-3 aspect 2.06 stacks panels vertically past one phone screen.
+- lti-convolution 04-fig-4 aspect 1.8 should lay panels side by side with readable text.
+- multi-agent-rl figures 07 and 08 aspect 1.56 are nine box stacks that should be grids.
+- multi-agent-rl curve pairs 11 to 18 wrap stack at min-width 240px instead of staying horizontal subplots.
+- probes 04-fig-4 has 15 stacked boxes and audio-signals 03-fig-3 has 14 boxes in 14 bands.
+
+### A. Problems Ramin raised class 19. Terrible table
+
+- MANDATORY screenshot workspace/user/files/15887_23_b9a3.png multi-agent-rl Table 1 Which setup to use, bold headers and a caption under the table repeat in the prose below.
+- multi-agent-rl (rl) 09-9-ways-to-pick-an-action-from-dqn-to-mad.html Table heads Setup and When to use it teach no mechanism.
+- gradient-boosting (classical) 06-6-failure-modes-and-tips.html heads Variant, What changes, When to use it is a terrible table.
+- adaptive-filters (audio) 08-8-when-an-echo-canceller-goes-wrong.html heads What you see, Cause, Fix should be a list.
+- actor-critic (rl) 13-13-what-breaks-actor-critic.html heads Symptom, Cause, Fix is a symptom fix table.
+- gan-training (generative) 07-7-one-wgan-gp-step-in-code.html heads Setting, Value, Source is a settings table.
+- logistic (classical) 07-7-logistic-regression-in-practice.html heads Setting and Raising and lowering it is a settings table.
+
+### A. Problems Ramin raised class 20. Caption into dropdown and the gate holes, figure width, font bounds, step captions
+
+- MANDATORY example lora Figure 1 paper-caption, caption text sits under the figure outside a dropdown and the gate misses that caption shape.
+- sac Figure 5 needs rendered width share, centering, and font bounds measured at 390px as errors.
+- td3 step tool needs every interactive step captioned with what happens and what changed, gated.
+- dyna tool 04-fig-4 needs step caption coverage and font floor proof rendered.
+- ppo tool steps need caption coverage gate, not only Step N titles in source.
+- transformers figures need rendered width share measured, shared CSS alone is not proof.
+- tokenizers figures need font lower and upper bounds as errors, warning mode is not a gate.

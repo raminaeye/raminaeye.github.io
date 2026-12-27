@@ -8210,3 +8210,77 @@ Ramin 2026-12-27 00:17 EST screenshot workspace/user/files/15889_1_wmst.png cons
 - Gate: stacked text box flowcharts become real visual mechanism or horizontal subplots with fewer elements, text normal readable size, top bar never covers the sentence being read.
 
 Proof for this addendum: constitutional-ai Figure 2 and Figure 6 and rlaif Figure 5 screenshots at 390px dark and light after reload, one Figure 2 variant visible only, no duplicate stage labels, no Menu or top bar over content, plot labels clear of axes with y values or scale, prose repetition gone, wifi reply nonsense gone, rlaif boxes readable and not eleven tiny stacked rows. Ear, phone, and marker stay UNTESTED until Ramin confirms.
+
+
+## Standing rule and RLAIF redo spec, all text flow charts, 2026-12-27
+
+Ramin 2026-12-27 00:18 EST exact words: "I don't like all text flow charts diagram" and for rlaif: "and it is just a terrible diagram that needs to be redone". Standing rule: no all text flowchart diagrams. A diagram that is only words in boxes with arrows is not a diagram. Redo it as a real visual mechanism, or remove it and teach the steps in prose or a dropdown list. Resizing boxes, recoloring boxes, or making text bigger inside the same stacked boxes does not fix it. Error gate at zero all text flowchart figures and tools, rendered proof at 390px dark and light after reload, subjective audit that the picture teaches the mechanism. Do not clear any section until Ramin confirms on his phone.
+
+### Census, every all text flowchart figure
+- Strict census: 84 text-only flowchart figures on 47 pages, every one with at least 3 boxes and at least 2 arrows, visual shapes zero in the diagram census.
+- Wider census: 206 box figures with no visual shapes on 96 pages, adjudicate every one, token shapes do not save a text box flowchart.
+- Worst pages: dpo 6, building-agents 5, probes 5, td3 4, tool-r1 3, multi-agent-rl 3, rlaif 3, loop-transformers 3.
+- Every strict instance, slug and file:
+- adc (2): 01-fig-1.svg, 02-fig-2.svg
+- agents-intro (1): 05-fig-5.svg
+- alphazero (2): 01-fig-1.svg, 08-azfig7svg.svg
+- blip (2): 02-blipwtsvg.svg, 03-fig-3.svg
+- building-agents (5): 04-fig-4.svg, 05-fig-5.svg, 06-fig-6.svg, 07-bawalksvg.svg, 09-fig-state-growth.svg
+- constitutional-ai (2): 02-fig-2.svg, 03-fig-3.svg
+- contrastive-learning (1): 01-fig-1.svg
+- ddpg (1): 08-loopsvg.svg
+- ddpg-training (1): 03-fig-3.svg
+- deepseek-r1 (1): 02-fig-2.svg
+- dpo (6): 02-fig-2.svg, 03-fig-3.svg, 04-fig-4.svg, 05-fig-5.svg, 07-fig-7.svg, 08-fig-8.svg
+- dreamer (1): 03-fig-3.svg
+- dyna (1): 04-fig-4.svg
+- gmm (1): 08-fig-8.svg
+- grpo (2): 02-fig-2.svg, 06-fig-6.svg
+- gru (1): 01-fig-1.svg
+- hmm (1): 01-fig-1.svg
+- judging-tools (1): 03-fig-judge-forward.svg
+- kd (1): 05-fig-5.svg
+- kmeans (1): 01-fig-1.svg
+- loop-transformers (3): 01-m-ink.svg, 03-fig-3.svg, 04-fig-4.svg
+- lora (1): 10-fig-10.svg
+- lstm (1): 02-fig-2.svg
+- lti-convolution (1): 02-fig-2.svg
+- mgda (1): 01-fig-1.svg
+- mrkl (2): 02-fig-2.svg, 03-fig-3.svg
+- multi-agent-rl (3): 07-fig-7.svg, 08-fig-8.svg, 10-fig-10.svg
+- muzero (1): 03-fig-3.svg
+- nas (1): 01-fig-1.svg
+- nas-one-shot (1): 01-fig-1.svg
+- probes (5): 02-fig-2.svg, 03-fig-3.svg, 04-fig-4.svg, 05-fig-5.svg, 06-fig-6.svg
+- q-learning (1): 03-fig-3.svg
+- qformer (2): 03-fig-3.svg, 04-fig-4.svg
+- quantization-ptq-qat (2): 06-qarrow.svg, 07-qarrowp.svg
+- react (1): 01-fig-1.svg
+- resnet (2): 04-fig-4.svg, 06-fig-6.svg
+- reverberation (1): 07-fig-7.svg
+- reward-models (2): 02-fig-2.svg, 03-fig-3.svg
+- rlaif (3): 02-fig-2.svg, 05-fig-5.svg, 06-fig-6.svg
+- rlhf (1): 02-fig-2.svg
+- rnn (2): 02-fig-2.svg, 03-fig-3.svg
+- search-rl (2): 02-fig-2.svg, 03-fig-retriever.svg
+- simsiam (1): 03-fig-3.svg
+- svd (1): 03-fig-3.svg
+- td3 (4): 03-fig-3.svg, 04-fig-4.svg, 05-fig-5.svg, 06-fig-6.svg
+- tool-r1 (3): 01-fig-1.svg, 03-fig-variable-store.svg, 04-fig-answer-judge.svg
+- vgg (2): 01-fig-1.svg, 02-fig-2.svg
+- Tools: every interactive tool whose states are only text boxes and arrows is in the same class, including stepped tools that walk a text flowchart, gate zero in every tool state.
+
+### Mandatory examples
+- MANDATORY multi-agent-rl 07-fig-7.svg and 08-fig-8.svg, nine stacked text boxes, 12 rects, 12 arrows, aspect 1.56, screenshot workspace/user/files/15886_22_ku37.png terrible diagram.
+- MANDATORY constitutional-ai 02-fig-2.svg and 03-fig-3.svg, critique revise fine-tune two replies feedback in huge empty boxes, duplicate responsive variants both visible, screenshot workspace/user/files/15889_1_wmst.png.
+- MANDATORY rlaif 05-fig-5.svg and 06-fig-6.svg, 11 stacked tiny text boxes, screenshot workspace/user/files/15891_3_28qy.png, terrible diagram that needs to be redone in Ramin words.
+- MANDATORY sac 05-fig-5.svg, next torques scores lower score shared stored state squashed draw in text boxes, 9 rects, 9 arrows, 26 texts, median rendered font 9.8px, token visual shapes do not make it a mechanism diagram, screenshots workspace/user/files/15872_6_pjhv.png and workspace/user/files/15871_7_drqw.png bad diagrams text too small boring.
+
+### RLAIF redo spec, not a resize
+- Delete the 11 stacked boxes in rlaif 05-fig-5.svg and the duplicate stacked version in 06-fig-6.svg. One figure only, horizontal subplots, fewer elements, readable normal size text, fits one phone screen.
+- Panel 1, label without people: show the actual post card and two summary cards side by side, AI labeler reads instructions plus post plus both summaries, output is a soft label bar showing chance of 1 and chance of 2 with values, swap order shown as the two summary cards exchanging places, averaged soft label bar with position bias cancelling visible in the numbers.
+- Panel 2, reward model: the two summaries go into a reward model drawn as a scoring machine, output score bars on each summary with values, preferred summary visibly higher.
+- Panel 3, RL update: SFT policy writes fresh summaries as token chips, reward model scores each finished reply, return under each token as a bar over tokens, KL charge against SFT shown as a penalty bar, value model baseline as a dashed usual score line, final reward measured against baseline. Baseline and return keep their colored important word treatment.
+- Each panel teaches one mechanism with real objects, cards, bars, token chips, and values. No box contains only a step name. No second line of tiny explanation inside boxes, explanation goes in the dropdown minimized.
+- Arrows straight or clean right angle, thinner, heads touching cleanly, never over letters. Text inside shapes with padding, never over boxes or lines. Dark native, readable both themes, no white panels.
+- Proof: rlaif figure screenshots at 390px dark and light after reload, horizontal subplots readable without zoom, every label at least 11px rendered, zero all text flowchart gate across all 194 tutorials, subjective audit naming what mechanism each panel shows. Ear, phone, and marker stay UNTESTED until Ramin confirms.

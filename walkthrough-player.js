@@ -188,7 +188,7 @@
     '@media (min-width:641px){.wt-row-break{flex-basis:100%;height:0}}' +
     '@media (min-width:641px){[data-wt-span="notebooklm"] .pc-nb{white-space:nowrap}}' +
     '[data-wt-span="notebooklm"] .pc-msg{display:block;font-size:.85rem;color:#5a6b7a}' +
-    '@media print{.pc-row{display:none}.wt-marker{display:none!important}.wt-topic-marker{display:none!important}.wt-section-current{outline:none!important}.wt-bar{display:none!important}.wt-sheet{display:none!important}.wt-panel{display:none!important}}' +
+    '@media print{.pc-row{display:none}.wt-marker{display:none!important}.wt-topic-marker{display:none!important}.wt-topic-box{display:none!important}.wt-section-current{outline:none!important}.wt-bar{display:none!important}.wt-sheet{display:none!important}.wt-panel{display:none!important}}' +
     '.wt-section-current{outline:2px solid #d97706;outline-offset:2px}' +
     /* F-1459: the main marker triangle is a darker yellow
        (dark goldenrod), so it is a little more noticeable than the
@@ -273,8 +273,18 @@
        page text colour stays readable in light and dark. */
     '::highlight(wt-reading){background:rgba(250,204,21,0.38)}' +
     '.wt-reading-overlay{position:absolute;background:rgba(250,204,21,0.35);pointer-events:none;z-index:53;border-radius:2px}' +
-    '.wt-topic-marker{position:absolute;width:16px;height:16px;pointer-events:none;z-index:54}' +
-    '.wt-topic-marker svg{width:16px;height:16px;display:block}' +
+    '@keyframes wt-spin{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}' +
+    '@keyframes wt-conv-pulse{0%,100%{opacity:1}50%{opacity:.55}}' +
+    '.wt-topic-box{position:absolute;pointer-events:none;z-index:53;border-radius:10px;box-sizing:border-box;border:2px solid rgba(14,116,144,0.86);background:rgba(14,165,233,0.08);box-shadow:0 0 0 3px rgba(14,165,233,0.14);transition:left .16s ease,top .16s ease,width .16s ease,height .16s ease}' +
+    'html[data-theme="dark"] .wt-topic-box{border-color:rgba(56,189,248,0.92);background:rgba(56,189,248,0.10);box-shadow:0 0 0 3px rgba(56,189,248,0.18)}' +
+    '.wt-topic-box.wt-speaker-second{border-color:rgba(225,29,72,0.86);background:rgba(244,63,94,0.07);box-shadow:0 0 0 3px rgba(244,63,94,0.15)}' +
+    'html[data-theme="dark"] .wt-topic-box.wt-speaker-second{border-color:rgba(251,113,133,0.92);background:rgba(251,113,133,0.10);box-shadow:0 0 0 3px rgba(251,113,133,0.18)}' +
+    '.wt-topic-marker{position:absolute;width:20px;height:20px;pointer-events:none;z-index:55;color:#0e7490}' +
+    'html[data-theme="dark"] .wt-topic-marker{color:#38bdf8}' +
+    '.wt-topic-marker.wt-speaker-second{color:#e11d48}' +
+    'html[data-theme="dark"] .wt-topic-marker.wt-speaker-second{color:#fb7185}' +
+    '.wt-topic-marker svg{width:20px;height:20px;display:block;animation:wt-spin .95s linear infinite;transform-origin:50% 50%}' +
+    '@media (prefers-reduced-motion:reduce){.wt-topic-marker svg{animation:wt-conv-pulse 1.6s ease-in-out infinite}}' +
     '.wt-bar{position:fixed;left:0;right:0;bottom:0;z-index:50;background:#fff;color:#111;' +
     'border-top:1px solid #999;padding:.5rem .75rem;display:flex;flex-direction:column;gap:.4rem;align-items:stretch;' +
     'font:inherit;font-size:1rem;line-height:1.3;box-sizing:border-box}' +
@@ -711,7 +721,7 @@
      here too so the download stores into the same caches; they only
      ever change when the stored format changes. */
   var DL_AUDIO_CACHE = 'wt-audio-v1';
-  var DL_STATIC_CACHE = 'wt-static-v262';
+  var DL_STATIC_CACHE = 'wt-static-v263';
   var DL_MUSIC_CACHE = 'wt-music-v1';
 
   /* What the download saves. One button caches the whole walkthrough:
@@ -3004,7 +3014,7 @@
     applyReadingHighlight();
   }
 
-  function clearMarker() {
+  function clearMarker(preserveConv) {
     if (state.markerEl && state.markerEl.parentNode) state.markerEl.parentNode.removeChild(state.markerEl);
     state.markerEl = null;
     state.markedRange = null;
@@ -3019,11 +3029,10 @@
     state.readingRange = null;
     clearReadingPaint();
     clearSvgPartHighlight('active');
-    /* The second marker clears whenever the main marker clears:
-       part switch, audio end, seek, chapter jump, teardown. The
-       caller re-shows it in the same pass when the new segment
-       carries a topic. */
-    hideTopicMarker();
+    /* The second marker clears on full teardown/audio end/part switch,
+       while preserving active conversation state across placeMarker()
+       hops so updateTopicMarker() can keep or clear it cleanly. */
+    if (!preserveConv) hideTopicMarker();
   }
 
   /* The next element in document order after el: its first child,
@@ -3437,24 +3446,56 @@
 
   /* ---------- sentence anchors (plan 3.1) and second marker (plan 4) ---------- */
 
-  /* The second marker's shape: a 12px hollow ring, 2px stroke in
-     transparent red rgba(192,57,43,0.65), versus the main marker's 8px darker-yellow
-     triangle. The color appears nowhere else in the player (blue
-     #1f618d is the UI accent, amber #d97706 is the current-section
-     outline). */
+  /* Spinning buffering-circle marker for second narrator & conversation
+     exchanges: a faint full track ring plus a 270-deg arc that rotates
+     smoothly via @keyframes wt-spin, clearly distinct from the amber
+     main sentence triangle. */
   function svgRing() {
     var ns = 'http://www.w3.org/2000/svg';
     var s = document.createElementNS(ns, 'svg');
-    s.setAttribute('viewBox', '0 0 12 12');
+    s.setAttribute('viewBox', '0 0 20 20');
     s.setAttribute('aria-hidden', 'true');
     s.setAttribute('focusable', 'false');
-    var c = document.createElementNS(ns, 'circle');
-    c.setAttribute('cx', '6');
-    c.setAttribute('cy', '6');
-    c.setAttribute('r', '4.5');
-    c.setAttribute('style', 'fill:none;stroke:rgba(192,57,43,0.65);stroke-width:2');
-    s.appendChild(c);
+    var track = document.createElementNS(ns, 'circle');
+    track.setAttribute('cx', '10');
+    track.setAttribute('cy', '10');
+    track.setAttribute('r', '7.5');
+    track.setAttribute('style', 'fill:none;stroke:currentColor;stroke-opacity:0.25;stroke-width:2.2');
+    var arc = document.createElementNS(ns, 'circle');
+    arc.setAttribute('cx', '10');
+    arc.setAttribute('cy', '10');
+    arc.setAttribute('r', '7.5');
+    arc.setAttribute('stroke-dasharray', '33 15');
+    arc.setAttribute('stroke-linecap', 'round');
+    arc.setAttribute('style', 'fill:none;stroke:currentColor;stroke-width:2.4');
+    s.appendChild(track);
+    s.appendChild(arc);
     return s;
+  }
+
+  function isSecondNarrator(seg) {
+    if (!seg || !seg.speaker) return false;
+    var sp = String(seg.speaker).toLowerCase();
+    return sp !== 'narrator' && sp !== 'helio';
+  }
+
+  function openEnclosingDropdown(el) {
+    if (!el || !el.closest) return;
+    var drops = [
+      ['.eq-drop', 'eq-open', '.eq-drop-head'],
+      ['.fig-drop', 'fig-open', '.fig-drop-head'],
+      ['.code-drop', 'code-open', '.code-drop-head'],
+      ['.ref-drop', 'ref-open', '.ref-drop-head'],
+      ['.tbl-drop', 'tbl-open', '.tbl-drop-head']
+    ];
+    for (var i = 0; i < drops.length; i++) {
+      var d = el.closest(drops[i][0]);
+      if (d && !d.classList.contains(drops[i][1])) {
+        d.classList.add(drops[i][1]);
+        var h = d.querySelector(drops[i][2]);
+        if (h) h.setAttribute('aria-expanded', 'true');
+      }
+    }
   }
 
   /* Sentence splitter (plan 3.1, pinned rule from RECONCILIATION.md
@@ -3791,39 +3832,62 @@
     return null;
   }
 
-  /* Position the second marker's ring from its topic target's rect,
-     centered on the box the main marker would sit in for the same
-     rect: the triangle is 8px at (left, top), the ring 12px, so the
-     ring sits 2px up and left of the triangle's box and surrounds it
-     when both target the same element. */
+  function topicBoxRectFor(topic) {
+    if (!topic) return null;
+    if (topic.kind === 'card') {
+      var lr = cardLinesRect(topic.el);
+      if (lr) return lr;
+    }
+    if (topic.range && topic.range.getBoundingClientRect) {
+      var rr = topic.range.getBoundingClientRect();
+      if (rr && (rr.width > 0 || rr.height > 0)) return rr;
+    }
+    if (topic.el && topic.el.getBoundingClientRect) {
+      var er = topic.el.getBoundingClientRect();
+      if (er && (er.width > 0 || er.height > 0)) return er;
+    }
+    return null;
+  }
+
+  /* Position the big topic highlight box (.wt-topic-box) around the
+     discussed topic and anchor the spinning/buffering circle
+     (.wt-topic-marker) cleanly at its top-right corner, clamped inside
+     the viewport so it never overflows at 390px or covers text. */
   function positionTopicMarker() {
     if (!state.topicEl || !state.topicTarget) return;
     var topic = state.topicTarget;
-    var r = topicRectFor(topic);
-    if (!r) return;
-    var rects = null, el = null;
-    if (topic.range) { rects = topic.range.getClientRects(); el = topic.container; }
-    else el = topic.el;
-    var pos;
-    if (isTextTarget(el, topic.range, topic.kind === 'card')) {
-      pos = markerPosForText(r, rects, el);
-    } else {
-      pos = markerPosForRect(r, rects, el);
+    var boxR = topicBoxRectFor(topic);
+    if (!boxR) return;
+    var vw = window.innerWidth || document.documentElement.clientWidth || 390;
+    var pad = 6;
+    var bLeft = Math.max(window.scrollX + 4, boxR.left + window.scrollX - pad);
+    var bRight = Math.min(window.scrollX + vw - 4, boxR.right + window.scrollX + pad);
+    var bWidth = Math.max(24, bRight - bLeft);
+    var bTop = Math.max(window.scrollY + navTop() - 2, boxR.top + window.scrollY - pad);
+    var bHeight = Math.max(24, boxR.height + pad * 2);
+    if (state.topicBoxEl) {
+      state.topicBoxEl.style.left = bLeft + 'px';
+      state.topicBoxEl.style.top = bTop + 'px';
+      state.topicBoxEl.style.width = bWidth + 'px';
+      state.topicBoxEl.style.height = bHeight + 'px';
     }
-    /* Geometry fix 2026-12-13: ring offset up and right of the
-       triangle box, 16px ring, so the two markers read distinct
-       instead of a halo when both target the same element. */
-    var rleft = pos.left + 4;
-    var vw2 = window.innerWidth || document.documentElement.clientWidth;
-    if (rleft + 16 > window.scrollX + vw2) rleft = window.scrollX + vw2 - 16;
-    if (rleft < window.scrollX) rleft = window.scrollX;
-    var rtop = pos.top - 10;
-    if (r.top >= 0) rtop = Math.max(window.scrollY + navTop(), rtop);
+    var rleft = Math.min(window.scrollX + vw - 24, bLeft + bWidth - 10);
+    if (rleft < window.scrollX + 4) rleft = window.scrollX + 4;
+    var rtop = Math.max(window.scrollY + navTop(), bTop - 10);
     state.topicEl.style.left = rleft + 'px';
     state.topicEl.style.top = rtop + 'px';
   }
 
-  function showTopicMarker(topic) {
+  function showTopicMarker(topic, mode) {
+    var targetNode = topic ? (topic.range ? topic.container : topic.el) : null;
+    if (targetNode) openEnclosingDropdown(targetNode);
+    if (!state.topicBoxEl) {
+      var box = document.createElement('div');
+      box.className = 'wt-topic-box wt-ui';
+      box.setAttribute('aria-hidden', 'true');
+      document.body.appendChild(box);
+      state.topicBoxEl = box;
+    }
     if (!state.topicEl) {
       var m = document.createElement('div');
       m.className = 'wt-topic-marker wt-ui';
@@ -3832,43 +3896,125 @@
       document.body.appendChild(m);
       state.topicEl = m;
     }
+    var isSecond = mode === 'second';
+    state.topicBoxEl.classList.toggle('wt-speaker-second', isSecond);
+    state.topicBoxEl.classList.toggle('wt-speaker-exchange', !isSecond);
+    state.topicEl.classList.toggle('wt-speaker-second', isSecond);
+    state.topicEl.classList.toggle('wt-speaker-exchange', !isSecond);
     state.topicTarget = topic;
     setSvgPartHighlight(topic && topic.el ? topic.el : null, 'topic');
     positionTopicMarker();
     if ('ResizeObserver' in window) {
       if (state.topicObs) { state.topicObs.disconnect(); state.topicObs = null; }
-      var obsEl = topic.range ? topic.container : topic.el;
-      if (obsEl) {
+      if (targetNode) {
         state.topicObs = new ResizeObserver(function () { positionTopicMarker(); });
-        state.topicObs.observe(obsEl);
+        state.topicObs.observe(targetNode);
       }
     }
   }
 
   function hideTopicMarker() {
+    if (state.topicBoxEl && state.topicBoxEl.parentNode) state.topicBoxEl.parentNode.removeChild(state.topicBoxEl);
+    state.topicBoxEl = null;
     if (state.topicEl && state.topicEl.parentNode) state.topicEl.parentNode.removeChild(state.topicEl);
     state.topicEl = null;
     state.topicTarget = null;
     state.topicSeg = null;
+    state.convActive = false;
+    state.convTopic = null;
+    state.convParaId = null;
+    state.convDomId = null;
+    state.convSegIdx = -1;
     clearSvgPartHighlight('topic');
     if (state.topicObs) { state.topicObs.disconnect(); state.topicObs = null; }
   }
 
-  /* The second marker follows the CURRENT segment's topicAnchor
-     (plan 4.3): it appears within one frame of a segment carrying
-     one, stays through the grouped question and answer segments,
-     and disappears at the first segment without one. It is tied to
-     the current segment, not to playback state, so it stays on
-     pause and appears on a direct seek into a question or answer.
-     A segment without a topicAnchor never shows it, and a topic
-     whose target does not exist shows no ring. */
+  function fallbackTopicFromUnit(unit) {
+    if (unit && unit.range && unit.el) return { kind: unit.kind || 'sentence', range: unit.range, container: unit.el };
+    if (unit && unit.el) return { kind: unit.kind || 'element', el: unit.el };
+    if (state.markedRange && state.markedEl) return { kind: 'sentence', range: state.markedRange, container: state.markedEl };
+    if (state.markedEl) return { kind: 'element', el: state.markedEl };
+    return null;
+  }
+
+  /* Generic conversation & second-narrator marker state machine:
+     1. When the second narrator speaks (seg.speaker === 'student'/etc.),
+        ALWAYS show the big topic highlight box (.wt-topic-box) around the
+        discussed topic plus the spinning circle (.wt-topic-marker), falling
+        back to the active unit/element if topicAnchor is absent or null.
+     2. During the narrator's answer turns on the same topic/paragraph
+        (including direct seeks onto an answer turn right after a question),
+        KEEP the big topic highlight + spinning buffering circle visible.
+     3. Clear both as soon as the narration moves on to a new topic. */
   function updateTopicMarker(seg, unit) {
-    if (!seg || !seg.topicAnchor) { hideTopicMarker(); return; }
-    if (state.topicSeg === seg && state.topicTarget) { positionTopicMarker(); return; }
-    var topic = topicUnitFor(seg, unit);
-    if (!topic) { hideTopicMarker(); return; }
-    state.topicSeg = seg;
-    showTopicMarker(topic);
+    if (!seg) { hideTopicMarker(); return; }
+    var segs = (state.sidecar && state.sidecar.segments) || [];
+    var segIdx = segs.indexOf(seg);
+    var second = isSecondNarrator(seg);
+    var resolvedTopic = seg.topicAnchor ? topicUnitFor(seg, unit) : null;
+
+    if (second) {
+      var topic = resolvedTopic || fallbackTopicFromUnit(unit);
+      if (!topic) { hideTopicMarker(); return; }
+      state.topicSeg = seg;
+      state.convActive = true;
+      state.convTopic = topic;
+      state.convParaId = seg.paragraphId || null;
+      state.convDomId = seg.domId || null;
+      state.convSegIdx = segIdx;
+      showTopicMarker(topic, 'second');
+      return;
+    }
+
+    if (resolvedTopic) {
+      state.topicSeg = seg;
+      state.convActive = true;
+      state.convTopic = resolvedTopic;
+      state.convParaId = seg.paragraphId || state.convParaId || null;
+      state.convDomId = seg.domId || state.convDomId || null;
+      state.convSegIdx = segIdx;
+      showTopicMarker(resolvedTopic, 'exchange');
+      return;
+    }
+
+    /* Direct seek into an answer turn right after a second-narrator turn:
+       reconstruct conversation state from the immediately preceding segment. */
+    if (!state.convActive && segIdx > 0) {
+      var prevSeg = segs[segIdx - 1];
+      if (prevSeg && isSecondNarrator(prevSeg)) {
+        var sameAsPrev = (seg.paragraphId && prevSeg.paragraphId && seg.paragraphId === prevSeg.paragraphId) ||
+          (seg.domId && prevSeg.domId && seg.domId === prevSeg.domId);
+        if (sameAsPrev) {
+          var prevTopic = (prevSeg.topicAnchor ? topicUnitFor(prevSeg, unit) : null) || fallbackTopicFromUnit(unit);
+          if (prevTopic) {
+            state.convActive = true;
+            state.convTopic = prevTopic;
+            state.convParaId = prevSeg.paragraphId || null;
+            state.convDomId = prevSeg.domId || null;
+            state.convSegIdx = segIdx - 1;
+          }
+        }
+      }
+    }
+
+    if (state.convActive && state.convTopic) {
+      var samePara = !!(seg.paragraphId && state.convParaId && seg.paragraphId === state.convParaId);
+      var sameDomNext = !!(seg.domId && state.convDomId && seg.domId === state.convDomId && segIdx === state.convSegIdx + 1);
+      var isAnswerKind = seg.kind === 'answer' || seg.kind === 'reply';
+      var nextSeg = (segIdx >= 0 && segIdx + 1 < segs.length) ? segs[segIdx + 1] : null;
+      var nextIsSecondSame = !!(nextSeg && isSecondNarrator(nextSeg) && (
+        (seg.paragraphId && nextSeg.paragraphId && seg.paragraphId === nextSeg.paragraphId) ||
+        (seg.domId && nextSeg.domId && seg.domId === nextSeg.domId)
+      ));
+      if (samePara || sameDomNext || isAnswerKind || nextIsSecondSame) {
+        state.topicSeg = seg;
+        state.convSegIdx = segIdx;
+        showTopicMarker(state.convTopic, 'exchange');
+        return;
+      }
+    }
+
+    hideTopicMarker();
   }
 
   /* The bar's element label while the second marker is up (plan
@@ -3935,7 +4081,7 @@
       positionMarker();
       return;
     }
-    clearMarker();
+    clearMarker(true);
     var m = document.createElement('div');
     m.className = 'wt-marker wt-ui';
     m.setAttribute('aria-hidden', 'true');
@@ -6031,7 +6177,7 @@
          whose topic does not resolve, keeps the cleared marker:
          there is nothing to point at. */
       var wasMarkedEl = state.markedEl;
-      clearMarker();
+      clearMarker(true);
       var topicUnit = null;
       if (seg.topicAnchor) {
         var topicNull = topicUnitFor(seg, null);
@@ -8073,6 +8219,8 @@
   window.__wtTest = {
     resolveSegment: resolveSegment,
     placeMarker: placeMarker,
+    updateForTime: updateForTime,
+    updateTopicMarker: updateTopicMarker,
     openEqDrop: openEqDrop,
     stepTool: stepTool,
     stopTool: stopTool,

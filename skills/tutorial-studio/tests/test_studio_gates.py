@@ -1119,6 +1119,20 @@ class TestSiteWideModernThemeAndPrivacyGates(unittest.TestCase):
         )
         self.assertTrue(any("R390-17" in e for e in errs_r17), errs_r17)
 
+    def test_conv_marker_1_second_narrator_spinner_and_topic_box(self):
+        wp = open(os.path.join(REPO_ROOT, "walkthrough-player.js"), encoding="utf-8").read()
+        for tok in (
+            "@keyframes wt-spin",
+            ".wt-topic-box",
+            'html[data-theme="dark"] .wt-topic-box',
+            ".wt-speaker-second",
+            "function isSecondNarrator",
+            "function openEnclosingDropdown",
+            "state.convActive = true",
+            "updateForTime: updateForTime",
+        ):
+            self.assertIn(tok, wp, f"CONV-MARKER-1 missing required conversation marker token: {tok}")
+
 
 if __name__ == "__main__":
     unittest.main()

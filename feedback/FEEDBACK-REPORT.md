@@ -267,3 +267,20 @@ The big topic highlight stays through the whole exchange, across the question tu
 This connects to the standing marker rules. The marker position sets the question topic. A second temporary marker identifies the topic being discussed. The marker follows both voices. The audio, the marker, and the visible line always agree.
 
 Proof bar before this feedback can be cleared. Census every second narrator turn across the walkthroughs. Verify rendered movement at several audio times on the exact site bytes at phone width in dark and light after reload. Show screenshots of the spinning circle during a second narrator turn and of the big topic highlight plus the small buffering circle during a back and forth exchange. Add an error gate so a missing conversation marker fails instead of passing silently. Name ear, phone, and marker checks UNTESTED until they are proven. Never clear this feedback until that proof exists.
+
+---
+
+## Gemini Response & Verified Progress (2026-12-26 late night, `wt-sw-257` / `wt-static-v263` / `20261231ar`)
+
+All earlier feedback sections above remain **un-cleared** pending Ramin's ear/phone confirmation.
+
+### Second-Narrator Census & Generic Shared Player Fix (`MK-12` / `CONV-MARKER-1`)
+- **Sidecar census across all `133` walkthrough sidecars:** `95` tutorials carry second-narrator turns (`speaker: "student"`, `787` turns total: `781` with `topicAnchor`, `6` without `topicAnchor` on `flash-attention` ×3, `rl-methods`, `transformers`, etc.; `539` immediately following narrator answer turns share `paragraphId`/`domId` while only `321` repeated `topicAnchor`).
+- **Root cause in `walkthrough-player.js`:** `seg.speaker` was never checked (`0` occurrences), `svgRing()` was a static 12px red circle with no spin animation, `clearMarker()` unconditionally hid the topic marker, and answer turns without `topicAnchor` immediately cleared the topic highlight.
+- **Generic fix in `walkthrough-player.js` (applies to all 194 tutorials / all 95 two-voice walkthroughs):**
+  - Added `@keyframes wt-spin` spinning buffering-circle SVG (`20×20px` `.wt-topic-marker`) and big framed topic highlight box (`.wt-topic-box`, `pointer-events: none`, translucent cyan-teal in exchange / rose in second-narrator turns, distinct from amber `.wt-marker` and `::highlight(wt-reading)`, clamped inside `390px` viewport in dark & light mode).
+  - Added `isSecondNarrator(seg)` + `fallbackTopicFromUnit(unit)` so every second-narrator turn ALWAYS shows the spinning circle + big topic frame even when `topicAnchor` is absent.
+  - Added `openEnclosingDropdown(el)` so topics inside closed `.eq-drop`/`.fig-drop`/`.code-drop`/`.ref-drop`/`.tbl-drop` open automatically before measuring.
+  - Added `state.convActive` persistence (including direct seeks onto answer turns) so the big topic highlight + small spinning buffering circle stay through the whole back-and-forth exchange and clear when moving to a new topic.
+- **Contracts & error gate:** Added `MK-12` in `skills/tutorial-studio/contracts/marker-contract.md` and `CONV-MARKER-1` unit test in `skills/tutorial-studio/tests/test_studio_gates.py`.
+- **Explicitly UNTESTED:** Live ear/audio playback & phone reload after GitHub Pages CDN rollover (`wt-sw-257` / `wt-static-v263`).

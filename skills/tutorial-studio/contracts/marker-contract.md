@@ -14,6 +14,7 @@ Single source of truth for marker syntax, compiler rules, and player behavior. E
 - **MK-9:** `sentenceAnchors` are emitted only when transcript sentence count equals the player's `sentenceTextMap` count (fail-closed).
 - **MK-10:** `check_markers.py --post <slug>` must pass with **0 anchor failures and 0 topic failures** in headless Chrome.
 - **MK-11:** For equations (`.eq-drop`), figures (`.fig-drop`), interactive tools (`.demo` + `.fig-drop`), and code blocks (`<pre class="cs" data-cs="...">` + `.code-drop`), the marker **ALWAYS follows each part of the equation, figure, interactive tool, or code**, never the dropdown notes text below it. Narration opens/closes the dropdowns automatically while the marker walks terms, lines, SVG parts, tool steps, or code bands (`[[line:N]]`).
+- **MK-12 (Second-narrator spinning circle & conversation topic highlight — `CONV-MARKER-1`):** Whenever the second narrator speaks (`seg.speaker === 'student'` / non-primary voice), `walkthrough-player.js` MUST display a spinning buffering circle (`.wt-topic-marker.wt-speaker-second`, `@keyframes wt-spin`) and a big framed topic highlight (`.wt-topic-box`) around the discussed topic (sentence, term, equation part, figure, or tool), falling back to the active unit if `topicAnchor` is absent. Both persist across the question and answer turns of the back-and-forth exchange (`.wt-speaker-exchange`), auto-open any enclosing dropdown before measuring, stay readable and non-occluding at `390px` in dark and light mode, and clear only when narration moves to a new topic.
 
 ## Inline Tag Syntax (stripped automatically before TTS)
 
@@ -23,4 +24,4 @@ Single source of truth for marker syntax, compiler rules, and player behavior. E
 | `[[step:N]]` | `partAnchors` (number) | Call `demoEl.wtStep(N)` |
 | `[[term:KEY]]` | `termAnchors` | Highlight `.eqt` of `[data-k="KEY"]` + move marker |
 | `[[line:N]]` | `lineAnchors` | Move marker to 1-based `.eq-line` N |
-| `"about": "term:KEY"` (unit field) | `topicAnchor` | Place 16px red ring on Lily's question target |
+| `"about": "term:KEY"` (unit field) | `topicAnchor` | Frame discussed topic with `.wt-topic-box` + spinning `.wt-topic-marker` through the exchange |

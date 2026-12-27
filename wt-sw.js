@@ -6,9 +6,9 @@
    own update: cache names change only when the stored format changes. */
 'use strict';
 
-var WT_SW_VERSION = 'wt-sw-261';
+var WT_SW_VERSION = 'wt-sw-262';
 var AUDIO_CACHE = 'wt-audio-v1';
-var STATIC_CACHE = 'wt-static-v267';
+var STATIC_CACHE = 'wt-static-v268';
 var MUSIC_CACHE = 'wt-music-v1';
 var STATIC_MAX_BYTES = 20 * 1024 * 1024;
 var DB_NAME = 'wt-meta';
@@ -542,6 +542,12 @@ self.addEventListener('activate', function (event) {
   }));
 });
 
+function isKatexCdn(url) {
+  return (url.hostname === 'cdn.jsdelivr.net' && url.pathname.indexOf('/npm/katex@') === 0) ||
+    (url.hostname === 'unpkg.com' && url.pathname.indexOf('/katex@') === 0) ||
+    (url.hostname === 'cdnjs.cloudflare.com' && url.pathname.indexOf('/ajax/libs/KaTeX/') === 0);
+}
+
 self.addEventListener('fetch', function (event) {
   var request = event.request;
   if (request.method !== 'GET') return;
@@ -549,6 +555,18 @@ self.addEventListener('fetch', function (event) {
   try {
     url = new URL(request.url);
   } catch (e) {
+    return;
+  }
+  if (isKatexCdn(url)) {
+    event.respondWith(caches.open(STATIC_CACHE).then(function (cache) {
+      return cache.match(request).then(function (cached) {
+        if (cached) return cached;
+        return fetch(request).then(function (res) {
+          if (res && res.ok) cache.put(request, res.clone()).catch(function () {});
+          return res;
+        });
+      });
+    }));
     return;
   }
   if (url.origin !== self.location.origin) return;

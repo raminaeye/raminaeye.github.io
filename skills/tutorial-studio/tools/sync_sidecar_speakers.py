@@ -42,6 +42,25 @@ def parse_about(about) -> dict | None:
     return None
 
 
+def derive_topic_anchor(seg: dict, prev_seg: dict | None = None) -> dict | None:
+    """Derive a native walkthrough-player topicAnchor from a segment's own target fields
+    (or the preceding segment if the student segment carries no target)."""
+    for cand in (seg, prev_seg):
+        if not cand:
+            continue
+        eref = cand.get("elementRef")
+        if isinstance(eref, dict) and eref.get("card"):
+            if eref.get("line") is not None:
+                return {"kind": "line", "card": str(eref["card"]), "line": int(eref["line"])}
+            return {"kind": "card", "card": str(eref["card"])}
+        target_id = cand.get("domId") or cand.get("element")
+        if target_id:
+            return {"kind": "part", "part": str(target_id)}
+        if cand.get("paragraphId"):
+            return {"kind": "sentence", "sentence": 0}
+    return None
+
+
 def audit_or_sync(repo: Path, apply: bool = False) -> tuple[int, list[str], int]:
     """Return (checked_sidecars, missing_slug_msgs, updated_segments)."""
     checked = 0
@@ -89,6 +108,9 @@ def audit_or_sync(repo: Path, apply: bool = False) -> tuple[int, list[str], int]
                     file_changed = True
                     updated_segs += 1
             ta = parse_about(u.get("about") or u.get("topicAnchor"))
+            if not ta and not seg.get("topicAnchor"):
+                prev_seg = segs[idx - 1] if idx > 0 else None
+                ta = derive_topic_anchor(seg, prev_seg)
             if ta and not seg.get("topicAnchor"):
                 if apply:
                     seg["topicAnchor"] = ta

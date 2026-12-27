@@ -716,7 +716,7 @@
      here too so the download stores into the same caches; they only
      ever change when the stored format changes. */
   var DL_AUDIO_CACHE = 'wt-audio-v1';
-  var DL_STATIC_CACHE = 'wt-static-v268';
+  var DL_STATIC_CACHE = 'wt-static-v269';
   var DL_MUSIC_CACHE = 'wt-music-v1';
 
   /* What the download saves. One button caches the whole walkthrough:
@@ -3853,6 +3853,14 @@
       var er = topic.el.getBoundingClientRect();
       if (er && (er.width > 0 || er.height > 0)) return er;
     }
+    if (topic.container && topic.container.getBoundingClientRect) {
+      var cr = topic.container.getBoundingClientRect();
+      if (cr && (cr.width > 0 || cr.height > 0)) return cr;
+    }
+    if (state.markedEl && state.markedEl.getBoundingClientRect) {
+      var mr = state.markedEl.getBoundingClientRect();
+      if (mr && (mr.width > 0 || mr.height > 0)) return mr;
+    }
     return null;
   }
 
@@ -3942,6 +3950,7 @@
     if (unit && unit.el) return { kind: unit.kind || 'element', el: unit.el };
     if (state.markedRange && state.markedEl) return { kind: 'sentence', range: state.markedRange, container: state.markedEl };
     if (state.markedEl) return { kind: 'element', el: state.markedEl };
+    if (state.outlinedEl) return { kind: 'element', el: state.outlinedEl };
     return null;
   }
 

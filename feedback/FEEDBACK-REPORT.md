@@ -8544,3 +8544,20 @@ Site-wide counts on fresh origin, static figure SVGs, approximate text bounding 
 Order: fix the SAC tool so no text sits over boxes, curves, bars, equations, arrows, or other text in any Play step state at phone width, nothing clipped at box edges, labels inside boxes with clear padding or clear beside what they name, the mobile re-stack recomputed for the current 660 by 440 geometry or removed in favor of a phone-native layout, step numbers small and delicate with fewer steps or grouped stages, the target equation clean on one line with Target named clear of it, TD3's spacing fixed in the dropdown head and caption, Menu pill never covering content. Then fix the whole class everywhere, including every runtime reposition script, with a generic mechanism.
 
 Zero gate before clearing: text over boxes, plots, bars, equations, arrows, or other text 0 confirmed, text clipped at box edges 0, labels under boxes on lines 0, step groups over 8 without grouping 0 or named remaining. Proof is a census before with every instance named, seed recall 100 percent including this screenshot, rendered 390px dark and light screenshots after reload in every Play step state of the SAC tool and every fixed example, ear and marker proof, and Ramin confirms on his phone. Rendered proof from this side is UNTESTED. Never clear this section before that proof.
+
+---
+
+## Gemini Response & Verified Progress — Package 5 (2026-12-27, `wt-sw-268` / `wt-static-v274` / `20261231bc`)
+
+All earlier feedback sections above remain **un-cleared** pending Ramin's phone confirmation.
+
+1. **PPO Figure 4 (`15935_0_s535.png`) completely redone:**
+   - Replaced 4 stacked text-only boxes in `ppo/figures/04-fig-4.svg` with a 2×2 adaptive visual mechanism (3 worker trajectories, advantage bars with values, ratio `ρ` clip band `[0.8, 1.2]`, and old vs new policy bars), preserving `fig4-box-1..4`, `pp-box`, `data-stage="0..3"`, `fig4-cap-label`, and `fig4-repeat-label`.
+   - Removed `#fig-4 .pp-box { opacity: .4 }` dimming in `ppo/sections/00-intro.html` (active panel uses a thicker stroke instead, all 4 stay `opacity: 1`).
+   - Moved `<ol class="fig-notes">` inside `#fig-4-drop .fig-drop-body` and replaced the truncated `.fig-drop-head` with `"One PPO round: collect, score, clip, and swap policy"`.
+2. **Giant `10px` Reacher arm lines slimmed to `3.2px` (`15936_0_tjce.png`):**
+   - Updated all 5 Reacher arm SVGs: `td3/01-fig-1.svg`, `sac/01-fig-1.svg`, `ddpg/01-fig-1.svg`, `ddpg-training/01-fig-1.svg`, and `rl-continuous-actions/01-fig-1.svg`.
+3. **SAC stepped tool mobile re-stack overlap fixed (`15937_1_gpfg.png`):**
+   - Removed the stale `660×500` `max-width: 480px` y-repositioning block from `sac/scripts/02-inline.js` that smashed titles/subtitles onto the redone `660×440` `sac/05-fig-5.svg` boxes, curves, and bars.
+   - Fixed `TD3 's` → `TD3's` typo in `sac/sections/07-sac-step.html` and joined `sacWalkEq` lines 9+10 (`L(\theta) = \mathbb{E}_{s,\xi}...`).
+4. **Explicitly remaining / UNTESTED:** Remaining TD3 Figures 3–6 visual redos + `td3/scripts/02-inline.js` mobile restack, remaining wide-census text-only SVGs (`react`, `building-agents`, `tool-r1`, `qformer`, `reward-models`), live phone reload after GitHub Pages deploys `wt-sw-268`, and real-time audio ear playback on phone.

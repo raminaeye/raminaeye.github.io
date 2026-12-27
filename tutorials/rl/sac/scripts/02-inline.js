@@ -1,55 +1,8 @@
 
   /* Walkthrough: one SAC update on a Reacher batch. Play lights each step in turn. */
   (function () {
-    /* Mobile: re-stack every title/subtitle pair with real y attributes.
-       The 28px line box is 32.4 units tall, so the baselines sit 34 units
-       apart (title at node-center - 9, subtitle at node-center + 25).
-       Row 1 node center y=65, row 2 center y=235, row 3 center y=405. */
-    if (window.matchMedia('(max-width: 480px)').matches) {
-      var vpos = [
-        ['tBatch', 56], ['sBatch', 90],
-        ['tActor', 56], ['sActor', 90],
-        ['tCriticsS', 56], ['sCriticsS', 90],
-        ['tDraw', 226], ['sDraw', 260],
-        ['tTarget', 244],
-        ['tLower', 226], ['sLower', 260],
-        ['tLive', 396], ['sLive', 430],
-        ['tActorL', 396], ['sActorL', 430],
-        ['tCopies', 396], ['sCopies', 430],
-        /* Edge labels: on phones l4 sits at (300, 320), right of the
-           diagonal edge e4, with daylight to l3 on its right and to l6
-           below it; l6 drops to 358 to clear l4 and stays above the
-           row-3 nodes. */
-        ['l4', 320], ['l6', 358],
-        /* The static Figure 5 rebuild carries the same diagram under f4-
-           prefixed ids, so it gets the same re-stack on phones. */
-        ['f4-tBatch', 72], ['f4-tActor', 72], ['f4-tCriticsS', 72],
-        ['f4-tDraw', 242], ['f4-tTarget', 244], ['f4-tLower', 242],
-        ['f4-tLive', 412], ['f4-tActorL', 412], ['f4-tCopies', 412]
-      ];
-      vpos.forEach(function (pair) {
-        var vel = document.getElementById(pair[0]);
-        if (vel) vel.setAttribute('y', String(pair[1]));
-      });
-      /* l6 labels the vertical edge e6 at x=105 on desktop, but at 28px its
-         13 characters would cross the diagonal e4; on phones it moves to
-         x=230, clear of e4 (x=169 at y=358) and of the row-3 nodes. */
-      var l6el = document.getElementById('l6');
-      if (l6el) l6el.setAttribute('x', '230');
-      /* Same move for the static Figure 5 rebuild's label. */
-      var f4l6el = document.getElementById('f4-l6');
-      if (f4l6el) f4l6el.setAttribute('x', '230');
-      /* l4 labels the diagonal edge e4, but at phone type size its desktop
-         x puts it on top of l3; on phones it moves left to x=300. The walk
-         diagram renders only 284px wide at 390px, so x=335 still left the
-         two labels overlapping by about 2px; x=300 clears l3 by about 8px
-         and stays clear of the diagonal on its left. */
-      var l4el = document.getElementById('l4');
-      if (l4el) l4el.setAttribute('x', '300');
-      /* Same move for the static Figure 5 rebuild's label. */
-      var f4l4el = document.getElementById('f4-l4');
-      if (f4l4el) f4l4el.setAttribute('x', '300');
-    }
+    /* Coordinates in 05-fig-5.svg are already laid out cleanly for 660x440
+       on both desktop and phone; legacy 660x500 mobile y-restack removed. */
     var playBtn = document.getElementById('sacPlay');
     var prevBtn = document.getElementById('sacPrev');
     var nextBtn = document.getElementById('sacNext');

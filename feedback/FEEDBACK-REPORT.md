@@ -696,3 +696,403 @@ Per page counts, slug blocks plain-identifiers attributes calls class-like kwarg
 
 Proof bar. Census before and after per page, after zero plain blocks, rendered colored share and distinct colors per block dark and light 390px after reload, PPO and actor-critic screenshots, worst pages conformer-pytorch, ddpg, ppo, nas, multitask-training-loop screenshots, div code torl included, error gate in audit_rendered_390 and test_studio_gates, feedback never cleared until proof and Ramin confirms on his phone. Ear and marker UNTESTED here.
 
+
+---
+
+## Ramin feedback 2026-12-26 23:45 and 23:46 EST, bad diagrams and split equations, collect only, generalize to all
+
+Ramin words, quoted exactly: "bad diagrams text too small boring and some are chaotic" and "equation is split to two lines instead of one I've seen many other like this". Screenshots 15872_6_pjhv.png SAC Figure 5, 15871_7_drqw.png SAC chain diagram, 15870_8_jsxo.png TD3 step tool, 15873_9_9b11.png Dyna equation 4. No tutorial fixing from Kurama. Gemini fixes everywhere, not only SAC, TD3, and Dyna. Earlier feedback sections stay un-cleared.
+
+Diagram census at fresh origin 3da2c78, method and full per page counts in Appendix A below: 194 tutorials, 1083 figure tags, 1249 SVG figures, 378 demo tools on 179 pages, 96 step dot groups, 261 sliders, 11291 figure text labels. Tiny text under 11px rendered at 390px phone width: 5067 labels in 446 figures. Small text 11 to 13px: 4067 labels. Text-only box and arrow figures with no visual encoding of mechanism, values, shape, motion, or comparison: 84. Chaotic figures by crossings, diagonals, or box and arrow count: 53. Figures with 8 or more boxes: 318. Mostly empty figures: 464. SAC Figure 5 median rendered font is 9.8px with 17 labels under 11px. TD3 step tool median rendered font is 9.8px with 14 labels under 11px, floating slope, blend, and shared labels, cut off at right, huge orange step circles and slider dominating the tool.
+
+Redo standard for every bad diagram and tool. A real diagram showing the mechanism inside the architecture, what flows where, what changes, and why, with visual encoding such as shape, size, color, position, bars, curves, grids, or motion, never plain text boxes and arrows alone. Readable normal size text at 390px, never tiny and never huge or bold, target body size, hard floor and ceiling enforced rendered. Fewer elements, one insight per tool, first use fits one phone screen. Clear flow, straight or orthogonal zigzag arrows with heads touching cleanly, no chaotic crossings, no messy diagonals, no floating labels, nothing cut off. Step dots render 26px, 28px maximum, page local CSS must not defeat the shared rule. Figure fills the column centered with no huge empty space. Caption and explanation inside the dropdown, minimized by default. Dark and light at 390px after reload screenshots per class. Subjective audit on top of rule checks: does the heading and diagram land, can a newcomer tell what is changing and what the point is, if not it fails even when code is correct.
+
+Equation split census at 3da2c78, method and full per page counts in Appendix B below: 1821 equation rows, 135 split equation groups using 318 rows on 68 of 194 pages, 50 eq-cont rows, 89 quad continuation rows, 34 aligned environments to audit. Dyna is worst with 10 split groups, equation 4 split across two rows both numbered 4, Q tilde arrow Q then plus eta target minus Q. ONE-LINE-1 stands: an equation meant as one line stays one line everywhere, it scrolls inside its block, it is never split or wrapped for phone. Join every continuation row back into its equation, remove duplicate line numbers, remove quad continuations, audit aligned backslash breaks. Genuinely separate derivation steps become separate named equations, each one line, each with its own dropdown, never one equation chopped across rows.
+
+Error gates required, hard errors not warnings. Rendered figure font bounds at 390px dark and light. Step dot rendered size maximum 28px. Text-only diagram detection. Arrow crossing and diagonal counts where feasible, with plot gridlines excluded by requiring arrows. Zero split one-line equations, zero duplicate equation line numbers, zero quad continuation rows. Human visual sample every round, SAC Figure 5, SAC chain, TD3 step tool, and Dyna equation 4 mandatory, plus worst pages from both appendices, phone dark and light after reload screenshots. Counts before and after, after zero or remaining named, no clearing feedback and no done claim until Ramin confirms on his phone. Rendered phone, ear, and marker proof UNTESTED by Kurama in this census.
+
+## Appendix A. Diagram census 2026-12-26, source at 3da2c78
+
+Method: source census, rendered font estimated at 390px phone width with a 358px column, scale = rendered width / viewBox width, inline or page CSS font size, inherited 16px where none is set. Rendered phone proof UNTESTED by us. Boring or text-only means 3 or more rect boxes and 2 or more arrows with at most 1 visual shape (circle, ellipse, polygon, curved path) encoding mechanism, values, shape, motion, or comparison. Chaotic means 3 or more straight line crossings with arrows present, or 6 or more diagonal lines with arrows, or 8 or more boxes with 8 or more arrows. Empty means element bounding box covers under 45 percent of the viewBox.
+
+Counts: 194 tutorials, 1083 figure tags, 1249 SVG figures, 378 demo tools on 179 pages, 96 step dot groups, 261 sliders, 11291 figure text labels.
+Tiny text under 11px rendered: 5067 labels in 446 figures. Small text 11 to 13px: 4067 labels. Huge text over 20px: 4 labels in 4 figures.
+Text-only box and arrow figures: 84. Chaotic figures: 53. Figures with 8 or more boxes: 318. Mostly empty figures: 464. Figures taller than 700px rendered: 3. Total rects 10569, arrows 1201, diagonal lines 807, straight line crossings 1786 (crossings include plot gridlines, chaotic class requires arrows). Shared step dot rule is 26px, page local dot rules up to 38px and 44px min-width exist and must be audited rendered.
+
+Mandatory examples from Ramin screenshots 15872_6_pjhv.png, 15871_7_drqw.png, 15870_8_jsxo.png:
+- sac Figure 5 (05-fig-5.svg, viewBox 660x500, scale 0.542): 9 boxes batch, actor bell, slow critics, fresh draw, target, lower score, live critics, actor moves, slow copies, 9 arrows, 26 labels, median rendered font 9.8px, min 8.4px, 17 labels under 11px. Plain text boxes and arrows, no visual mechanism.
+- sac chain diagram (04-fig-4.svg, viewBox 580x400, scale 0.617): random batch, target lower score plus a bonus, two live critics, actor bell, slow copies, temperature, bonus for unlikely draws, all 10 labels at 11.7px rendered, text boxes only apart from one small bell curve.
+- td3 step tool (06-fig-6.svg, viewBox 660x480, scale 0.542): 8 boxes batch, slow actor, critics, target, actor, copies, 8 arrows, 22 labels, median rendered font 9.8px, 14 labels under 11px, floating slope, blend, shared labels, cut off at right in the screenshot, huge orange step circles 1 to 7 and slider dominate the tool. Step dots must render at 26px, 28px maximum, whatever the page local CSS says.
+- dyna tool (04-fig-4.svg, viewBox 660x510, scale 0.542, screenshot 15874_10_lbvk.png, Ramin words text in diagram too small): model table boxes beside dock, north to dock paid, two cells back, grid start bay and dock, learn from it, median rendered font 9.8px, min 8.4px, 9 labels under 11px, orange step dots. Tool text floor gate applies inside interactive tools exactly as in figures, no smaller text because it is a tool.
+
+Worst tiny text examples:
+- q-learning 03-fig-3.svg: rects 53, arrows 4, crossings 0, diagonal 0, font rendered min 8.3px median 8.3px, labels One cell: 4 move scores, cell just above the dock, R, up -3, left -3
+- constitutional-ai 05-fig-5.svg: rects 50, arrows 20, crossings 0, diagonal 0, font rendered min 8.3px median 8.3px, labels ?, red-team prompt, “help me hack my, neighbour’s wifi?”, harmful reply
+- em-algorithm 01-fig-1.svg: rects 1, arrows 0, crossings 0, diagonal 0, font rendered min 8.3px median 8.3px, labels H, H, H, H, H
+- loop-transformers 01-m-ink.svg: rects 43, arrows 6, crossings 0, diagonal 0, font rendered min 8.3px median 8.3px, labels Same block, new state each pass, query changes next pass, H0, 2, 4
+- audio-signals 03-fig-3.svg: rects 64, arrows 0, crossings 0, diagonal 0, font rendered min 8.3px median 8.3px, labels Capture, pages 1 to 2, 1, ADC, How is a voltage turned into numbers?
+- tokenizers 12-fig-12.svg: rects 33, arrows 0, crossings 0, diagonal 0, font rendered min 7.2px median 7.8px, labels 1, 2, 3, 4, 5
+
+Worst text-only examples:
+- alphazero 08-azfig7svg.svg: rects 84, arrows 4, crossings 0, diagonal 0, font rendered min 13.5px median 14.0px, labels K, R, k, a, b
+- q-learning 03-fig-3.svg: rects 53, arrows 4, crossings 0, diagonal 0, font rendered min 8.3px median 8.3px, labels One cell: 4 move scores, cell just above the dock, R, up -3, left -3
+- loop-transformers 01-m-ink.svg: rects 43, arrows 6, crossings 0, diagonal 0, font rendered min 8.3px median 8.3px, labels Same block, new state each pass, query changes next pass, H0, 2, 4
+- vgg 02-fig-2.svg: rects 28, arrows 5, crossings 0, diagonal 0, font rendered min 8.3px median 8.3px, labels VGG-16: height = image size, width = cha, 224, 1 · 64 ch, 112, 2 · 128 ch
+- judging-tools 03-fig-judge-forward.svg: rects 27, arrows 6, crossings 0, diagonal 0, font rendered min 8.3px median 8.3px, labels Three inputs, request, tool catalog, candidate call, Language model
+- search-rl 02-fig-2.svg: rects 27, arrows 3, crossings 0, diagonal 1, font rendered min 8.3px median 8.3px, labels <think>, model words, <search>, model words, <information>
+
+Worst chaotic examples:
+- cross-attention 04-fig-4.svg: rects 185, arrows 2, crossings 280, diagonal 40, font rendered min 11.2px median 11.2px, labels input, an image, cross-, attention, latents, (a few drawn)
+- reco 01-fig-1.svg: rects 52, arrows 3, crossings 71, diagonal 2, font rendered min 8.3px median 8.3px, labels ratings table, most cells empty; blue = rated, learn, users × K, movies × K
+- lti-convolution 01-fig-1.svg: rects 27, arrows 3, crossings 21, diagonal 0, font rendered min 12.5px median 12.5px, labels input, output, one step late, one talker, system, twice the amplitude
+- lti-convolution 02-fig-2.svg: rects 16, arrows 4, crossings 16, diagonal 0, font rendered min 12.5px median 12.5px, labels input, output, now, system, a step later
+- reinforce 03-fig-3.svg: rects 0, arrows 8, crossings 10, diagonal 0, font rendered min 12.5px median 12.5px, labels point won, point lost, made more likely, made less likely
+- pca 02-cloudsvg.svg: rects 1, arrows 4, crossings 9, diagonal 0, font rendered min 10.2px median 10.2px, labels 2nd principal component, 1st principal component, each dot is one face, 1, 2
+
+Worst pages by tiny plus text-only plus chaotic figures:
+- probes: 13 svg figures, 4 tools, tiny 13, text-only 5, chaotic 0, many-box 2, empty 1
+- building-agents: 9 svg figures, 2 tools, tiny 9, text-only 5, chaotic 1, many-box 7, empty 2
+- qformer: 9 svg figures, 4 tools, tiny 9, text-only 2, chaotic 3, many-box 6, empty 2
+- dpo: 9 svg figures, 0 tools, tiny 8, text-only 6, chaotic 0, many-box 3, empty 2
+- loop-transformers: 6 svg figures, 1 tools, tiny 6, text-only 3, chaotic 3, many-box 6, empty 0
+- rl-policy-gradients: 16 svg figures, 5 tools, tiny 11, text-only 0, chaotic 0, many-box 5, empty 5
+- rlaif: 7 svg figures, 0 tools, tiny 5, text-only 3, chaotic 3, many-box 3, empty 1
+- kd: 10 svg figures, 2 tools, tiny 9, text-only 1, chaotic 0, many-box 3, empty 6
+- prune: 13 svg figures, 2 tools, tiny 10, text-only 0, chaotic 0, many-box 1, empty 12
+- mixture-of-experts: 10 svg figures, 2 tools, tiny 8, text-only 0, chaotic 2, many-box 6, empty 2
+- tokenizers: 23 svg figures, 1 tools, tiny 10, text-only 0, chaotic 0, many-box 13, empty 4
+- grpo: 9 svg figures, 0 tools, tiny 8, text-only 2, chaotic 0, many-box 3, empty 1
+- hmm: 11 svg figures, 3 tools, tiny 8, text-only 1, chaotic 0, many-box 0, empty 11
+- nas-one-shot: 8 svg figures, 2 tools, tiny 8, text-only 1, chaotic 0, many-box 2, empty 8
+- probability: 10 svg figures, 1 tools, tiny 9, text-only 0, chaotic 0, many-box 4, empty 10
+
+Per page counts, slug: svg figures, tools, tiny, text-only, chaotic, many-box, empty.
+- actor-critic: 11, 2, 1, 0, 0, 1, 2
+- adagrad: 3, 2, 0, 0, 0, 0, 2
+- adam: 6, 2, 0, 0, 0, 0, 2
+- adamw: 3, 2, 0, 0, 0, 0, 2
+- adapter: 17, 2, 1, 0, 0, 2, 12
+- adaptive-filters: 4, 0, 3, 0, 0, 0, 0
+- adaptive-optimizers: 1, 1, 0, 0, 0, 0, 1
+- adc: 3, 0, 1, 2, 0, 1, 2
+- agents-intro: 8, 1, 0, 1, 0, 0, 0
+- alexnet: 5, 2, 0, 0, 0, 3, 2
+- aliasing: 10, 0, 0, 0, 1, 1, 0
+- alphazero: 8, 2, 0, 2, 0, 4, 2
+- attention-masks: 4, 3, 3, 0, 0, 3, 1
+- attention-sinks: 3, 2, 2, 0, 0, 2, 1
+- audio-features: 4, 3, 0, 0, 0, 1, 0
+- audio-signals: 3, 0, 2, 0, 0, 1, 0
+- backpropagation: 4, 2, 0, 0, 0, 1, 2
+- batch-normalization: 6, 3, 0, 0, 0, 1, 1
+- beam-search: 4, 2, 2, 0, 0, 1, 3
+- blip: 3, 2, 3, 2, 0, 0, 0
+- building-agents: 9, 2, 9, 5, 1, 7, 2
+- cagrad: 10, 3, 0, 0, 0, 1, 3
+- chain-of-thought: 0, 2, 0, 0, 0, 0, 0
+- class-imbalance: 2, 3, 0, 0, 0, 1, 0
+- clip: 6, 1, 2, 0, 0, 2, 2
+- cnn: 3, 2, 0, 0, 0, 2, 1
+- cnn-architectures: 1, 1, 1, 0, 0, 0, 0
+- cnn-receptive-fields: 8, 2, 3, 0, 0, 4, 1
+- conformer: 4, 5, 0, 0, 0, 2, 2
+- conformer-pytorch: 3, 1, 3, 0, 0, 2, 0
+- constitutional-ai: 7, 2, 1, 2, 1, 1, 1
+- contrastive-learning: 3, 1, 2, 1, 0, 2, 1
+- cross-attention: 5, 1, 0, 0, 1, 1, 0
+- crossentropy-loss: 7, 3, 0, 0, 0, 1, 6
+- ctc-loss: 10, 7, 0, 0, 0, 3, 6
+- darts: 8, 2, 1, 0, 0, 2, 2
+- data-augmentation: 3, 2, 1, 0, 0, 1, 0
+- ddpg: 10, 2, 3, 1, 2, 5, 0
+- ddpg-training: 14, 2, 0, 1, 0, 0, 2
+- decoding: 3, 1, 3, 0, 0, 1, 0
+- deepseek-r1: 5, 0, 5, 1, 1, 2, 0
+- diffusion: 9, 2, 8, 0, 0, 2, 8
+- diffusion-guidance: 11, 2, 0, 0, 0, 2, 2
+- diffusion-sampling: 11, 2, 0, 0, 0, 0, 1
+- diffusion-training: 11, 2, 0, 0, 0, 1, 1
+- dino: 2, 2, 0, 0, 0, 0, 1
+- distributions: 7, 2, 5, 0, 0, 2, 7
+- double-dqn: 9, 2, 3, 0, 0, 1, 2
+- dpo: 9, 0, 8, 6, 0, 3, 2
+- dqn: 9, 2, 1, 0, 0, 1, 2
+- dreamer: 13, 2, 8, 1, 0, 3, 2
+- dropout: 1, 2, 1, 0, 0, 1, 0
+- dueling-dqn: 8, 2, 2, 0, 0, 3, 2
+- dyna: 6, 2, 2, 1, 0, 2, 3
+- efficient-cnns: 5, 3, 1, 0, 0, 0, 2
+- efficientnet: 4, 2, 0, 0, 0, 0, 1
+- eigen-svd: 5, 2, 5, 0, 1, 1, 5
+- em-algorithm: 2, 1, 1, 0, 0, 0, 2
+- errors: 5, 1, 0, 0, 0, 1, 0
+- fewer-calls: 2, 2, 2, 0, 1, 1, 0
+- filters: 3, 0, 1, 0, 0, 0, 0
+- flash-attention: 5, 2, 3, 0, 0, 4, 1
+- fourier: 9, 0, 0, 0, 0, 1, 0
+- gan-training: 9, 2, 0, 0, 0, 1, 1
+- gans: 12, 2, 2, 0, 0, 3, 1
+- gaussian: 9, 3, 6, 0, 1, 0, 9
+- generative-models: 5, 2, 0, 0, 0, 1, 2
+- gmm: 8, 2, 6, 1, 0, 0, 8
+- gradient-boosting: 3, 2, 3, 0, 1, 2, 3
+- gradient-clipping: 3, 2, 0, 0, 0, 0, 2
+- gradient-descent: 1, 2, 0, 0, 0, 0, 1
+- gradnorm: 10, 2, 4, 0, 0, 1, 5
+- gradvac: 6, 3, 1, 0, 0, 1, 1
+- group-normalization: 5, 2, 2, 0, 0, 0, 2
+- grouped-query-attention: 4, 2, 1, 0, 0, 2, 2
+- grpo: 9, 0, 8, 2, 0, 3, 1
+- gru: 6, 1, 0, 1, 0, 0, 3
+- gru-lstm: 1, 1, 0, 0, 0, 0, 0
+- hmm: 11, 3, 8, 1, 0, 0, 11
+- ica: 12, 4, 6, 0, 2, 1, 11
+- inception: 5, 2, 0, 0, 0, 4, 0
+- judging-tools: 3, 2, 3, 1, 0, 3, 0
+- kd: 10, 2, 9, 1, 0, 3, 6
+- kl-divergence: 6, 1, 0, 0, 0, 1, 2
+- kmeans: 3, 1, 3, 1, 1, 0, 3
+- knn: 1, 2, 1, 0, 0, 1, 1
+- kv-cache: 4, 2, 0, 0, 0, 3, 1
+- l1-l2-regularization: 2, 2, 1, 0, 0, 0, 0
+- layer-normalization: 5, 2, 0, 0, 0, 0, 3
+- likelihood-em: 6, 2, 4, 0, 0, 0, 6
+- linear-algebra: 6, 2, 4, 0, 1, 1, 6
+- logistic: 3, 2, 2, 0, 0, 0, 3
+- loop-transformers: 6, 1, 6, 3, 3, 6, 0
+- lora: 10, 2, 3, 1, 0, 0, 5
+- lr-schedules: 4, 2, 0, 0, 0, 0, 2
+- lstm: 22, 2, 0, 1, 0, 0, 20
+- lti-convolution: 6, 0, 0, 1, 3, 4, 1
+- masked-image-modeling: 8, 1, 0, 0, 0, 3, 1
+- mcp: 4, 2, 4, 0, 1, 4, 0
+- mgda: 11, 4, 1, 1, 1, 3, 1
+- mixture-of-experts: 10, 2, 8, 0, 2, 6, 2
+- mixture-of-experts-designs: 3, 2, 0, 0, 0, 1, 2
+- mixup: 0, 2, 0, 0, 0, 0, 0
+- mlp: 7, 4, 5, 0, 0, 0, 7
+- moco: 2, 2, 2, 0, 0, 2, 0
+- moe-bias-balancing: 4, 2, 2, 0, 0, 1, 2
+- moe-expert-parallelism: 5, 2, 3, 0, 1, 2, 3
+- moe-fine-tuning: 4, 2, 2, 0, 0, 0, 2
+- mrkl: 3, 2, 0, 2, 1, 0, 0
+- multi-agent-rl: 22, 2, 1, 3, 2, 4, 4
+- multitask-field-guide: 11, 2, 0, 0, 3, 2, 1
+- multitask-intro: 15, 3, 1, 0, 2, 4, 5
+- multitask-training-loop: 14, 3, 1, 0, 0, 2, 5
+- muzero: 7, 2, 4, 1, 2, 4, 0
+- naive-bayes: 2, 1, 2, 0, 0, 2, 2
+- nas: 11, 2, 7, 1, 0, 1, 8
+- nas-one-shot: 8, 2, 8, 1, 0, 2, 8
+- nmf: 11, 5, 7, 0, 1, 6, 11
+- non-contrastive-ssl: 4, 2, 0, 0, 0, 1, 0
+- normalization: 2, 2, 0, 0, 0, 1, 0
+- normalization-quantization: 4, 1, 4, 0, 0, 3, 0
+- optimizers: 7, 1, 0, 0, 0, 1, 2
+- optimizers-in-practice: 3, 1, 0, 0, 0, 0, 2
+- pca: 3, 3, 3, 0, 1, 0, 2
+- pcgrad: 6, 1, 0, 0, 1, 1, 0
+- ppo: 17, 7, 4, 0, 0, 1, 6
+- probability: 10, 1, 9, 0, 0, 4, 10
+- probes: 13, 4, 13, 5, 0, 2, 1
+- prune: 13, 2, 10, 0, 0, 1, 12
+- psd: 6, 1, 0, 0, 0, 1, 0
+- q-learning: 7, 2, 2, 1, 0, 1, 4
+- qat: 6, 1, 5, 0, 1, 0, 6
+- qformer: 9, 4, 9, 2, 3, 6, 2
+- quantization: 3, 0, 1, 0, 0, 0, 1
+- quantization-debugging: 9, 1, 1, 0, 0, 3, 1
+- quantization-ptq-qat: 10, 1, 1, 2, 0, 3, 3
+- random-forests: 4, 2, 4, 0, 0, 0, 4
+- react: 1, 1, 0, 1, 0, 0, 0
+- reasoning-models: 2, 1, 0, 0, 0, 1, 0
+- reco: 4, 3, 2, 0, 1, 2, 4
+- regression: 2, 1, 2, 0, 0, 0, 2
+- regularization: 1, 2, 0, 0, 0, 0, 0
+- reinforce: 15, 3, 2, 0, 1, 3, 3
+- resnet: 6, 2, 5, 2, 0, 1, 1
+- retool: 2, 2, 0, 0, 0, 0, 0
+- reverberation: 8, 0, 0, 1, 0, 0, 3
+- reward-models: 10, 4, 5, 2, 0, 1, 2
+- rl: 14, 4, 0, 0, 0, 4, 7
+- rl-alignment: 8, 0, 8, 0, 0, 0, 0
+- rl-continuous-actions: 7, 1, 0, 0, 0, 0, 2
+- rl-methods: 8, 1, 0, 0, 0, 7, 1
+- rl-model-based: 10, 3, 0, 0, 0, 1, 3
+- rl-policy-gradients: 16, 5, 11, 0, 0, 5, 5
+- rlaif: 7, 0, 5, 3, 3, 3, 1
+- rlhf: 8, 2, 8, 1, 0, 2, 1
+- rmsprop: 3, 2, 0, 0, 0, 0, 2
+- rnn: 5, 2, 0, 2, 0, 1, 0
+- rope: 6, 2, 4, 0, 0, 2, 1
+- sac: 8, 2, 1, 0, 1, 1, 1
+- sam: 3, 2, 0, 0, 0, 0, 2
+- sampling: 10, 2, 4, 0, 0, 5, 4
+- sarsa: 8, 2, 1, 0, 0, 0, 4
+- scaling-laws: 6, 3, 0, 0, 0, 0, 0
+- search-rl: 3, 2, 3, 2, 0, 3, 0
+- sentencepiece: 5, 2, 3, 0, 0, 2, 3
+- simclr: 2, 2, 2, 0, 0, 1, 0
+- simsiam: 3, 2, 1, 1, 0, 1, 0
+- sliding-window-attention: 4, 2, 0, 0, 0, 3, 2
+- spectral-subtraction: 6, 2, 1, 0, 0, 2, 0
+- squeeze-excitation: 6, 2, 0, 0, 0, 4, 2
+- ssl: 10, 1, 1, 0, 0, 2, 4
+- ssl-failure-modes: 19, 2, 0, 0, 0, 0, 12
+- stft: 6, 0, 0, 0, 0, 0, 0
+- subword-tokenization: 7, 2, 6, 0, 0, 5, 2
+- svd: 5, 2, 5, 1, 1, 2, 5
+- svm: 5, 3, 5, 0, 0, 2, 5
+- td3: 7, 2, 1, 4, 1, 1, 1
+- tokenizers: 23, 1, 10, 0, 0, 13, 4
+- tool-r1: 4, 2, 4, 3, 0, 4, 0
+- toolformer: 1, 2, 0, 0, 0, 0, 1
+- torl: 1, 2, 1, 0, 0, 1, 0
+- transformer-architectures: 6, 2, 5, 0, 1, 3, 0
+- transformer-block: 4, 2, 1, 0, 0, 1, 1
+- transformer-cost: 3, 1, 2, 0, 0, 2, 1
+- transformer-position-masking: 7, 2, 0, 0, 0, 2, 1
+- transformers: 7, 3, 6, 0, 0, 4, 1
+- trees: 6, 3, 5, 0, 1, 2, 6
+- tsne: 3, 2, 2, 0, 0, 0, 3
+- uncertainty-weighting: 5, 2, 0, 0, 0, 1, 2
+- unigram-tokenizer: 5, 2, 3, 0, 0, 2, 2
+- vgg: 3, 2, 3, 2, 0, 2, 0
+- wiener-filter: 6, 3, 0, 0, 0, 1, 0
+- wordpiece: 2, 2, 2, 0, 0, 1, 1
+- xgboost: 6, 2, 6, 0, 0, 2, 6
+
+## Appendix B. Equation split census 2026-12-26, source at 3da2c78
+
+Method: consecutive eq-line rows sharing data-eqline, or sharing the printed line number with a quad continuation, count as one equation split across rows. Counts: 1821 equation rows, 135 split equation groups using 318 rows on 68 of 194 pages, 50 eq-cont rows, 89 quad continuation rows, 34 aligned environments to audit for backslash breaks.
+
+Mandatory example from Ramin screenshot 15873_9_9b11.png: dyna equation 4, Q of tilde s and tilde a arrow Q of tilde s and tilde a on row one, then plus eta times target minus Q on row two, both rows numbered 4. Dyna is the worst page with 10 split groups and 20 split rows.
+
+Worst pages:
+- dyna: 10 split groups, 20 split rows, 27 equation rows, 2 eq-cont, 12 quad, 0 aligned
+- diffusion-training: 7 split groups, 19 split rows, 22 equation rows, 12 eq-cont, 0 quad, 0 aligned
+- diffusion-guidance: 6 split groups, 17 split rows, 17 equation rows, 10 eq-cont, 0 quad, 0 aligned
+- diffusion: 5 split groups, 12 split rows, 15 equation rows, 7 eq-cont, 0 quad, 0 aligned
+- diffusion-sampling: 5 split groups, 11 split rows, 17 equation rows, 6 eq-cont, 0 quad, 0 aligned
+- gan-training: 5 split groups, 16 split rows, 16 equation rows, 10 eq-cont, 0 quad, 0 aligned
+- ddpg: 5 split groups, 11 split rows, 16 equation rows, 0 eq-cont, 0 quad, 0 aligned
+- beam-search: 4 split groups, 8 split rows, 12 equation rows, 0 eq-cont, 2 quad, 1 aligned
+- sarsa: 4 split groups, 8 split rows, 15 equation rows, 0 eq-cont, 4 quad, 0 aligned
+- sampling: 3 split groups, 6 split rows, 14 equation rows, 0 eq-cont, 0 quad, 3 aligned
+- dqn: 3 split groups, 9 split rows, 17 equation rows, 0 eq-cont, 5 quad, 0 aligned
+- rl-model-based: 3 split groups, 7 split rows, 14 equation rows, 0 eq-cont, 0 quad, 0 aligned
+- sac: 3 split groups, 6 split rows, 29 equation rows, 0 eq-cont, 0 quad, 0 aligned
+- td3: 3 split groups, 8 split rows, 21 equation rows, 0 eq-cont, 0 quad, 0 aligned
+- toolformer: 2 split groups, 6 split rows, 9 equation rows, 0 eq-cont, 1 quad, 0 aligned
+
+Exact examples, first 40 split groups:
+- fewer-calls line  in 03-3-paying-for-efficiency.html, 5 rows: \(\displaystyle \max_{{{{\pi_\theta}}}} {{{\mathbb{E}}}} \big[ {{{r^{\mathrm{tool}}_\phi}}}({{{q}}}, {{{y}}}) \big] - {{{\beta}}}\, {{{\mathbb{D}_{\mathrm{KL}}} || \(\displaystyle \begin{aligned}&{{{r_\phi}}}({{{q}}}, {{{y}}}) = {{{r_{\mathrm{correct}}}}} = \\&\begin{cases} 1, & \text{if } {{{a}}} = {{{\hat{a}}}} \\ 0, & \ || \(\displaystyle {{{r_{\mathrm{tool}}}}} = \cos\left(\frac{{{{m}}} \pi}{2{{{m}}} + {{{c}}}}\right)\) || \(\displaystyle \begin{aligned}&{{{r_{\mathrm{tool}}}}} = 1, \text{ if } {{{m}}} = {{{n}}} = 0, \\&\cos\left(\frac{{{{m}}} \pi}{2{{{m}}} + {{{c}}}}\right), \tex || \(\displaystyle {{{r^{\mathrm{tool}}_\phi}}}({{{q}}}, {{{y}}}) = {{{\alpha}}}\, {{{r_{\mathrm{tool}}}}}\, {{{r_\phi}}}({{{q}}}, {{{y}}})\)
+- react line  in 03-3-the-loop-in-equations.html, 3 rows: \(\displaystyle {{{c_{t}}}} = ( {{{o_{1}}}}, {{{a_{1}}}}, \dots, {{{o_{t-1}}}}, {{{a_{t-1}}}}, {{{o_{t}}}} ) \) || \(\displaystyle {{{\hat{\mathcal{A}}}}} = {{{\mathcal{A}}}} \cup {{{\mathcal{L}}}} \) || \(\displaystyle {{{\pi}}} ( {{{\hat{a}_{t}}}} \mid {{{c_{t}}}} ) \)
+- reasoning-models line  in 02-2-reward-the-answer-and-the-format.html, 2 rows: \(\displaystyle {{r_{\mathrm{rule}}}}={{r_{\mathrm{acc}}}}+{{r_{\mathrm{fmt}}}}\) || \(\displaystyle {{{A_{i}}}}=\frac{{{{r_{i}}}}-{{{\mathrm{mean}(r)}}}}{{{{\mathrm{std}(r)}}}}\)
+- retool line  in 04-4-the-reward-that-teaches-strategy.html, 2 rows: \(\displaystyle \begin{aligned}&{{R(a, \hat{a})}}=\\&\begin{cases} 1, & \text{is\_equivalent}(a, \hat{a}) \\ -1, & \text{otherwise} \end{cases}\end{aligned}\) || \(\displaystyle {{r_t}}=\frac{{{{\pi_{\theta}(o_t \mid q, o_{\lt t}; \mathcal{CI})}}}}{{{{\pi_{\theta_{\mathrm{old}}}(o_t \mid q, o_{\lt t}; \mathcal{CI})}}}}\)
+- search-rl line  in 03-3-masking-the-retrieved-words.html, 4 rows: \(\displaystyle \max_{{{{\pi_\theta}}}} {{{\mathbb{E}}}} \big[ {{{r_\phi}}}({{{x}}}, {{{y}}}) \big] - {{{\beta}}}\, {{{\mathbb{D}_{\mathrm{KL}}}}} \big[ {{{\pi_ || \(\displaystyle \begin{aligned}&{{{I}}}({{{y_t}}}) = \\&\begin{cases} 1, & \text{model token} \\ 0, & \text{retrieved token} \end{cases}\end{aligned}\) || \(\displaystyle {{{\mathcal{J}_{\mathrm{PPO}}}}}({{{\theta}}}) = {{{\mathbb{E}}}} \left[ \frac{1}{\sum_t {{{I}}}({{{y_t}}})} \right. \left. \sum_{t: {{{I}}}({{{ || \(\displaystyle {{{\mathcal{J}_{\mathrm{GRPO}}}}}({{{\theta}}}) = {{{\mathbb{E}}}} \left[ \frac{1}{{{{G}}}} \sum_{i=1}^{{{{G}}}} \right. \left. \frac{1}{\sum_t 
+- tool-r1 line  in 03-3-the-reward-in-three-parts.html, 5 rows: \(\displaystyle \begin{aligned}&{{{M}}}({{{y_t}}}) = \\&\begin{cases} 1, & \text{model token} \\ 0, & \text{tool observation} \end{cases}\end{aligned}\) || \(\displaystyle {{{\mathcal{J}_{\mathrm{GRPO}}}}}({{{\theta}}}) = \frac{1}{{{{G}}}} \sum_{i=1}^{{{{G}}}} \frac{1}{\sum_t {{{M}}}({{{y_{i,t}}}})} \sum_{t: {{{M}} || \(\displaystyle \begin{aligned}&{{{R_{\mathrm{answer}}}}} = \\&\begin{cases} 1, & \text{correct} \\ 0.5, & \text{partly correct} \\ 0, & \text{wrong} \end{cases || \(\displaystyle \begin{aligned}&{{{R_{\mathrm{parse}}}}} = \frac{{{{N_{\mathrm{parsed}}}}}}{{{{N_{\mathrm{total}}}}}}, \\&{{{R_{\mathrm{exec}}}}} = \frac{{{{N_{ || \(\displaystyle {{{R}}} = {{{R_{\mathrm{answer}}}}} + {{{\lambda_{\mathrm{parse}}}}} {{{R_{\mathrm{parse}}}}} + {{{\lambda_{\mathrm{exec}}}}} {{{R_{\mathrm{exec
+- toolformer line 1 in 02-2-propose-a-call-then-run-it.html, 3 rows: 1\(\displaystyle {{{e(c)}}} = {\lt}\texttt{API}{\gt} \, {{{a_{c}}}} \texttt{(} {{{i_{c}}}} \texttt{)} \, {\lt}\texttt{/API}{\gt} \) || 1\(\displaystyle {{{e(c, r)}}} = {\lt}\texttt{API}{\gt} \, {{{a_{c}}}} \texttt{(} {{{i_{c}}}} \texttt{)} \rightarrow {{{r}}} \, {\lt}\texttt{/API}{\gt} \) || 1\(\displaystyle {{{p_{i}}}} = {{{p_{M}}}}( {\lt}\texttt{API}{\gt} \mid {{{P(\mathbf{x})}}}, {{{x_{1:i-1}}}} ) \)
+- toolformer line 1 in 03-3-the-loss-filter.html, 3 rows: 1\(\displaystyle {{{L_{i}(\mathbf{z})}}} = -\sum_{j=i}^{n} {{{w_{j-i}}}} \cdot \log {{{p_{M}}}}( {{{x_{j}}}} \mid \mathbf{z}, {{{x_{1:j-1}}}} ) \) || 1\(\displaystyle {{{w_{t}}}} = \frac{{{{\tilde{w}_{t}}}}}{\sum_{s \in \mathbb{N}} {{{\tilde{w}_{s}}}}} \quad \text{with} \quad {{{\tilde{w}_{t}}}} = \max(0, 1 - || 1\(\displaystyle {{{L_{i}^{+}}}} = {{{L_{i}}}}( {{{e(c_{i}, r_{i})}}} ) \)
+- torl line  in 02-2-the-rollout-that-pauses-for-code.html, 2 rows: \(\displaystyle {{{s_k}}} = \{ {{{r_1}}}, {{{c_1}}}, {{{o_1}}}, \dots, \; {{{r_k}}}, {{{c_k}}}, {{{o_k}}} \}\) || \(\displaystyle ({{{r_k}}}, {{{c_k}}}) = {{{M}}}({{{Q}}} \oplus {{{s_{k-1}}}})\)
+- torl line  in 03-3-the-reward.html, 2 rows: \(\displaystyle \begin{aligned}&{{{R(a, \hat{a})}}} =\\&\begin{cases} 1, & \texttt{is\_equivalent} \\ -1, & \text{otherwise} \end{cases}\end{aligned}\) || \(\displaystyle {{{R_{\mathrm{total}}}}} = {{{R(a, \hat{a})}}} + {{{R_{\mathrm{exec}}}}}\)
+- adaptive-filters line  in 06-6-in-a-real-echo-canceller.html, 2 rows: \(\displaystyle \text{multiplies per second} = {2 \cdot L \cdot f_{s}}\) || \(\displaystyle w[n+1] = {w[n] + \frac{2\mu}{\varepsilon + x[n]^{\mathsf{T}} x[n]}\, e[n]\, x[n]}\)
+- adc line  in 02-2-how-fine-the-steps-are.html, 2 rows: \(\displaystyle {{{\text{LSB}}}} = \frac{2\cdot {{{V_{\text{ref}}}}}}{2^{{{{B}}}}}\) || \(\displaystyle {{{\text{code}}}} = \operatorname{clip}\big( \operatorname{round}\left(\frac{{{{V_{\text{in}}}}} - {{{V_{\text{min}}}}}}{{{{\text{LSB}}}}}\right
+- adc line  in 02-2-how-fine-the-steps-are.html, 2 rows: \(\displaystyle {\text{SNR}} = 6.02{B} + 1.76\,\text{dB}\) || \(\displaystyle V_{\text{amp}} = {\text{gain}} \times V_{\text{el}}\)
+- aliasing line  in 03-3-sampling-copies-the-spectrum.html, 2 rows: \(\displaystyle X_{s}(f) = {f_{s} \sum_{k} X(f - k f_{s})}\) || \(\displaystyle f_{\text{alias}} = \lvert f - k f_{s}\rvert\)
+- aliasing line  in 05-5-changing-the-sampling-rate.html, 2 rows: \(\displaystyle f_{s,\text{new}} = \frac{f_{s}}{Q}\) || \(\displaystyle x_{\text{up}}[L n] = x[n]\)
+- filters line  in 04-4-the-frequency-response.html, 2 rows: \(\displaystyle H(f) = \sum_{i=0}^{M} b_{i}\, e^{-j2\pi f i/f_{s}}\) || \(\displaystyle H(f) = \frac{\sum_{i} b_{i}\, e^{-j2\pi f i/f_{s}}}{1 - \sum_{k} a_{k}\, e^{-j2\pi f k/f_{s}}}\)
+- reverberation line  in 04-4-how-long-a-room-rings.html, 2 rows: \(\displaystyle T_{60} = 0.161 \cdot \frac{V}{S \cdot a}\) || \(\displaystyle d_{c} = 0.057 \cdot \sqrt{\frac{V}{T_{60}}}\)
+- reverberation line  in 09-9-removing-the-late-tail.html, 2 rows: \(\displaystyle G[t] = {\max\left(1 - \frac{P_{\text{late}}[t]}{P_{y}[t]},\ \beta\right)}\) || \(\displaystyle {{P_{\text{late}}[t]}} = {{e^{-2\Delta T_{d}}}} \cdot {{P_{y}[t - T_{d}]}}\)
+- wiener-filter line  in 01-1-the-gain-from-two-psds.html, 2 rows: \(\displaystyle Y = S + D\) || \(\displaystyle G = \frac{{P_{S}}}{{P_{S}} + {P_{D}}}\)
+- ica line  in 02-2-independent-component-analysis.html, 2 rows: \(\displaystyle {{{x}}} = {{{A}}}{{{s}}}\) || \(\displaystyle {{{z}}} = {{{V^{\mathsf{T}}}}}{{{x}}}\)
+- kmeans line  in 03-3-why-each-step-lowers-the-same-score.html, 2 rows: \(\displaystyle {{{\text{WCSS}}}} = {{{\sum_{i}}}} \lVert {{{x_{i}}}} - {{{\mu_{c_{i}}}}} \rVert^{2}\) || \(\displaystyle {{{c_{i}}}} = {{{\operatorname{argmin}_{j}}}} \lVert {{{x_{i}}}} - {{{\mu_{j}}}} \rVert^{2}\)
+- knn line  in 02-2-distance-first-then-a-vote.html, 3 rows: \(\displaystyle {{{d}}}({{{x}}}, {{{q}}}) = \sqrt{\sum_{j} ({{{x_{j}}}} - {{{q_{j}}}})^{2}}\) || \(\displaystyle {{{x'_{j}}}} = \frac{{{{x_{j}}}} - {{{\mu _{j}}}}}{{{{\sigma _{j}}}}}\) || \(\displaystyle {{{\hat{y}}}} = {{{\operatorname{mode}}}}\{{{{y_{i}}}} : i \in {{{N_{k}(q)}}}\}\)
+- knn line  in 05-5-weighted-votes-and-other-distances.html, 3 rows: \(\displaystyle {{{\hat{y}}}} = {{{\frac{1}{k}}}} \sum_{i \in {{{N_{k}(q)}}}} {{{y_{i}}}}\) || \(\displaystyle {{{d}}}({{{x}}}, {{{q}}}) = \sum_{j} \lvert {{{x_{j}}}} - {{{q_{j}}}} \rvert\) || \(\displaystyle {{{d}}}({{{x}}}, {{{q}}}) = 1 - \frac{{{{x}}} \cdot {{{q}}}}{\lVert {{{x}}} \rVert\, \lVert {{{q}}} \rVert}\)
+- likelihood-em line  in 03-3-maximum-likelihood-picks-the-peak.html, 2 rows: \(\displaystyle {{{\hat{\theta }}}} = {{{\frac{h}{h + t}}}}\) || \(\displaystyle {{{L(}}}{{{\theta }}}) = {{{\theta }}}^{h}(1 - {{{\theta }}})^{t}\)
+- logistic line  in 05-5-the-decision-boundary.html, 2 rows: \(\displaystyle {{{z}}} = {{{\operatorname{logit}}}}({{{t}}}) = {{{\log}}} \frac{{{{t}}}}{{{{1}}} - {{{t}}}}\) || \(\displaystyle {{{p_{c}}}} = \frac{{{{e}}}^{{{{z_{c}}}}}}{{{{\sum_{m}}}} {{{e}}}^{{{{z_{m}}}}}}\)
+- naive-bayes line  in 03-3-bayes-rule-then-the-naive-part.html, 2 rows: \(\displaystyle {{{P(w \mid c)}}} = \frac{{{{\operatorname{count}(w, c)}}} + {{{\alpha}}}}{{{{N_{c}}}} + {{{\alpha}}} \cdot {{{V}}}}\) || \(\displaystyle {{{\operatorname{score}(c)}}} = \log {{{P(c)}}}\)
+- nmf line  in 07-7-nmf-for-audio.html, 2 rows: \(\displaystyle {{{V}}} \approx {{{\sum_{t=0}^{T-1}}}} {{{W(t)}}} {{{\operatorname{shift}_{t}(H)}}}\) || \(\displaystyle {{{Y}}} \approx {{{W_{d}}}} {{{(H_{d} \ast R)}}}\)
+- pca line  in 03-3-the-pca-algorithm.html, 2 rows: \(\displaystyle {{{C}}} = \frac{1}{n}{{{X_{c}^{{T}}}}}{{{X_{c}}}}\) || \(\displaystyle {{{\operatorname{var}(u)}}} = {{{u^{T}}}}{{{C}}}{{{u}}}\)
+- pca line  in 03-3-the-pca-algorithm.html, 2 rows: \(\displaystyle {{{z}}} = {{{X_{c}}}}{{{V_{{k}}}}}\) || \(\displaystyle {{{\hat{x}}}} = {{{\mu }}} + {{{z}}}{{{V_{{k}}^{{T}}}}}\)
+- regression line  in 02-2-the-mean-squared-error-cost.html, 4 rows: \(\displaystyle {{{J}}} = {{{\frac{1}{2M}}}}{{{\sum_{i}}}} ({{{\hat{y}_{i}}}} - {{{y_{i}}}})^{2}\) || \(\displaystyle \frac{\partial {{{J}}}}{\partial {{{w_{j}}}}} = {{{\frac{1}{M}}}}{{{\sum_{i}}}} ({{{\hat{y}_{i}}}} - {{{y_{i}}}}) {{{x_{ij}}}}\) || \(\displaystyle {{{w_{j}}}} {{{\leftarrow}}} {{{w_{j}}}} - {{{\text{lr}}}} \cdot \frac{\partial {{{J}}}}{\partial {{{w_{j}}}}}\) || \(\displaystyle {{{\boldsymbol{w}}}} = ({{{X}}}{{{^{T}}}}{{{X}}}){{{^{-1}}}}{{{X}}}{{{^{T}}}}{{{y}}}\)
+- svm line  in 01-1-the-maximum-margin-classifier.html, 2 rows: \(\displaystyle {{{\text{margin width}}}} = \frac{{{{2}}}}{\lVert {{{w}}}\rVert }\) || \(\displaystyle {{{\min}}}\; {{{\tfrac{1}{2}}}}\lVert {{{w}}}\rVert ^{2}\)
+- svm line  in 05-5-bending-the-boundary.html, 2 rows: \(\displaystyle {{{K}}}({{{x}}}, {{{z}}}) = {{{\phi }}}({{{x}}})\cdot {{{\phi }}}({{{z}}})\) || \(\displaystyle {{{K}}}({{{x}}}, {{{z}}}) = {{{\exp}}} (-{{{\gamma }}} \lVert {{{x}}} - {{{z}}}\rVert ^{2})\)
+- cnn line  in 02-2-size-stride-and-padding.html, 2 rows: \(\displaystyle {{{\text{out}}}} = \lfloor \frac{{{{n}}} - {{{k}}} + 2{{{p}}}}{{{{s}}}}\rfloor + 1\) || \(\displaystyle {{{\text{MACs}}}} = {{{\text{out}}}}^{2} \cdot {{{C}}}_{in} \cdot {{{C}}}_{\text{out}} \cdot {{{k}}}^{2}\)
+- cnn-receptive-fields line  in 03-3-causal-convolutions-and-tcns.html, 2 rows: \(\displaystyle {{{\text{left pad}}}} = ({{{k}}} - 1) \cdot {{{d}}}\) || \(\displaystyle {{{\text{RF}}}} = 1 + ({{{k}}} - 1)(2^{{{{L}}}} - 1)\)
+- ctc-loss line  in 02-connectionist-temporal-classification-ct.html, 2 rows: \(\displaystyle {p_{t}(k)} = \frac{\exp({z_{t,k}})}{\sum_{j} \exp({z_{t,j}})}\) || \(\displaystyle {{{P(\pi \mid x)}}} = \prod_{t} {{{p_{t}(\pi_{t})}}}\)
+- ctc-loss line  in 02-connectionist-temporal-classification-ct.html, 2 rows: \(\displaystyle \text{paths} = (V+1)^{T}\) || \(\displaystyle \text{CE} = -\log {p}(\text{correct class})\)
+- gradient-descent line  in 01-1-the-loss-landscape.html, 2 rows: \(\displaystyle {{{\theta }}} \leftarrow {{{\theta }}} - {{{\alpha \cdot {{{\nabla L(\theta )}}}}}}\) || \(\displaystyle {{{\theta }}} \leftarrow {{{\theta }}} - {{{\alpha \cdot {{{\nabla L(\theta )}}}}}}\)
+- gru line  in 03-3-the-five-lines.html, 2 rows: \(\displaystyle \frac{\partial {{{h_{t}}}}}{\partial {{{h_{t-1}}}}} = 1 - {{{z_{t}}}}\) || \(\displaystyle {{{\tilde{h}_{t}}}} = \text{tanh}(W x_{t} + {{{r_{t}}}} \odot (U {{{h_{t-1}}}}))\)
+- optimizers line  in 01-1-gradient-descent-and-sgd.html, 2 rows: \(\displaystyle {{{\theta}}} \leftarrow {{{\theta}}} - {{{\alpha}}}\cdot {{{\nabla L}}}({{{\theta}}})\) || \(\displaystyle {{{x}}}_{t+1} = {{{x}}}_{t} - {{{\alpha}}}\cdot {{{h}}}\cdot {{{x}}}_{t}\)
+- optimizers line  in 02-2-momentum.html, 2 rows: \(\displaystyle {{{\theta}}} \leftarrow {{{\theta}}} - {{{\alpha}}}\cdot {{{v}}}\) || \(\displaystyle \text{total coast} = {{{\alpha}}}\cdot {{{v}}}\cdot \frac{{{{\mu}}}}{1 - {{{\mu}}}}\)
+
+Per page split counts, slug: split groups, split rows, equation rows. Only pages with splits listed.
+- adapter: 1, 2, 6
+- adaptive-filters: 1, 2, 12
+- adc: 2, 4, 12
+- aliasing: 2, 4, 10
+- alphazero: 2, 4, 17
+- beam-search: 4, 8, 12
+- blip: 1, 3, 6
+- cnn: 1, 2, 15
+- cnn-receptive-fields: 1, 2, 8
+- conformer: 1, 2, 13
+- ctc-loss: 2, 4, 28
+- ddpg: 5, 11, 16
+- diffusion: 5, 12, 15
+- diffusion-guidance: 6, 17, 17
+- diffusion-sampling: 5, 11, 17
+- diffusion-training: 7, 19, 22
+- dpo: 1, 2, 17
+- dqn: 3, 9, 17
+- dreamer: 2, 4, 18
+- dyna: 10, 20, 27
+- fewer-calls: 1, 5, 8
+- filters: 1, 2, 8
+- gan-training: 5, 16, 16
+- gans: 1, 3, 9
+- gradient-descent: 1, 2, 2
+- gradnorm: 2, 7, 10
+- grpo: 1, 2, 14
+- gru: 1, 2, 14
+- ica: 1, 2, 12
+- kmeans: 1, 2, 7
+- knn: 2, 6, 8
+- kv-cache: 1, 2, 6
+- likelihood-em: 1, 2, 9
+- logistic: 1, 2, 17
+- multitask-intro: 1, 2, 15
+- naive-bayes: 1, 2, 5
+- nas: 1, 2, 5
+- nmf: 1, 2, 18
+- optimizers: 2, 4, 13
+- pca: 2, 4, 9
+- probability: 1, 4, 18
+- probes: 1, 2, 9
+- qat: 1, 2, 8
+- quantization-ptq-qat: 1, 2, 5
+- react: 1, 3, 3
+- reasoning-models: 1, 2, 2
+- regression: 1, 4, 5
+- reinforce: 1, 2, 15
+- retool: 1, 2, 3
+- reverberation: 2, 4, 15
+- reward-models: 1, 2, 5
+- rl-alignment: 1, 2, 6
+- rl-continuous-actions: 2, 4, 5
+- rl-model-based: 3, 7, 14
+- rl-policy-gradients: 1, 2, 17
+- rnn: 1, 2, 10
+- sac: 3, 6, 29
+- sampling: 3, 6, 14
+- sarsa: 4, 8, 15
+- search-rl: 1, 4, 6
+- svm: 2, 4, 11
+- td3: 3, 8, 21
+- tool-r1: 1, 5, 5
+- toolformer: 2, 6, 9
+- torl: 2, 4, 7
+- transformer-architectures: 1, 2, 4
+- transformer-block: 2, 4, 12
+- wiener-filter: 1, 2, 17

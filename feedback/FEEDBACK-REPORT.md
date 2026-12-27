@@ -1105,3 +1105,134 @@ Ramin words, quoted exactly: "more examples of equation split to too many lines"
 What the screenshot shows. Equation 1 is split into fragments, row 1 shows y sub t equals r sub t plus 1, then a dropdown sits between the fragments, then row 2 shows plus gamma max over a, then another row also numbered 2 shows Q of s sub t plus 1 and a. Equation 4 is split the same way, row 4 shows Q of s sub t and a sub t with a left arrow, then another row also numbered 4 shows Q of s sub t and a sub t plus eta delta sub t, with a dropdown below the fragments. Duplicate row numbers, dropdowns between fragments, and no single line showing the whole equation.
 
 Fix required everywhere. Each equation is one line, scrolling inside its own block when it is wider than the phone, never split into fragments for phone width. The named dropdown goes below the whole equation only, never between fragments, minimized by default. Duplicate equation row numbers from split fragments are gone. Error gate at zero split one-line equations across all 194 tutorials, census before and after, remaining instances named, rendered Dyna equations 1 to 4 proof at 390px dark and light after reload plus worst pages, feedback never cleared until proof and Ramin confirms on his phone. Ear and marker UNTESTED here.
+
+## Appendix. Arrows over letters census 2026-12-26, Ramin screenshot 15876_12_gew5.png
+
+Ramin words, 2026-12-26 23:48 EST: arrows over letters. Mandatory example alphazero Figure 5, The tempting move board 06-fig-6.svg arrow from e1 ends at (142, 182), exactly the center of the R letter at e2, text box [137.9, 176.2, 146.0, 189.8], so the arrow head covers the R. The winning move board 07-fig-7.svg arrow ends at (142, 154), exactly the center of the R letter at e3, text box [137.9, 148.2, 146.0, 161.8], head covers the R again, and the dashed rank line also runs through that R. Fix shape for chess and every board or grid figure: stop the arrow short of the piece letter or offset it to the square edge, head touches the target square edge cleanly, letter fully readable, thinner shaft, never draw the head on top of a letter, number, or label.
+
+Method: geometry census on fresh origin 51466c6, source read at bc699c7 where the only diff to head is the feedback file. All figure SVG files plus inline SVG in sections, 1010 SVGs with text, 1187 marker arrows, 803 small hand drawn polygon heads. Text boxes estimated from anchor, font size, and character width. Head over means the arrow endpoint, or hand polygon centroid, sits inside the text box. Shaft over means a straight marker arrow segment crosses the text box. Curved paths count for head position only, plot curves and borders are excluded, so counts are a floor. Canvas tools drawn in JS, 222 scripts mention arrows, are not geometry checked here and must be screenshot audited rendered, UNTESTED by us. Group transforms are not composed, so some instances may shift rendered and every candidate needs the rendered screenshot check in the gate below.
+
+Counts: 109 arrow over text instances in 56 files on 40 pages. Head over text 35 on 20 pages. Shaft over text 74. Worst pages: muzero 11, ddpg 9, constitutional-ai 8, lti-convolution 6, alphazero 6, svd 5, mcp 4, multitask-field-guide 4, dyna 4, lora 4, eigen-svd 3, diffusion-guidance 3.
+
+Head over text examples, exact:
+- adc 01-fig-1.svg head over label "microvolts", arrow end [152.0, 69.0], text box [67.0, 68.1, 156.7, 84.4], stroke 2.0
+- adc 01-fig-1.svg head over label "samples, rounds", arrow end [584.0, 69.0], text box [499.0, 68.1, 633.5, 84.4], stroke 2.0
+- lti-convolution 05-fig-5.svg head over label "+", arrow end [236.0, 264.0], text box [231.8, 250.1, 240.2, 264.1], stroke 1.6
+- gmm 08-fig-8.svg head over label "log p( X | speaker)", arrow end [102.0, 40.0], text box [94.1, 35.3, 249.9, 50.2], stroke 1.8
+- pca 02-cloudsvg.svg head over label "1st principal component", arrow end [485.9, 215.0], text box [420.3, 199.5, 651.7, 217.7], stroke 9.0
+- gru 01-fig-1.svg head over label "× (1 − z t )", arrow end [140.0, 60.0], text box [136.2, 52.4, 241.8, 68.4], stroke 2.0
+- lstm 01-fig-1.svg head over label "+", arrow end [232.0, 118.0], text box [227.2, 102.4, 236.8, 118.4], stroke 2.0
+- svd 02-fig-2.svg head over label "Step 3 builds here", arrow end [102.0, 195.0], text box [28.2, 195.3, 175.8, 210.2], stroke 3.0
+- svd 02-fig-2.svg head over label "Step 4 builds here", arrow end [289.6, 197.0], text box [224.2, 195.3, 371.8, 210.2], stroke 3.0
+- diffusion-guidance 10-fig-10.svg head over label "latent patches", arrow end [126.0, 45.0], text box [56.0, 38.1, 163.8, 52.1], stroke hand polygon
+- diffusion-guidance 10-fig-10.svg head over label "attention or MLP", arrow end [220.0, 203.0], text box [142.0, 196.1, 265.2, 210.1], stroke hand polygon
+- diffusion-guidance 10-fig-10.svg head over label "scale, shift", arrow end [202.0, 162.0], text box [142.0, 156.1, 234.4, 170.1], stroke hand polygon
+- gans 01-fig-1.svg head over label "generated", arrow end [268.0, 108.0], text box [208.0, 100.1, 277.3, 114.1], stroke hand polygon
+- gans 08-fig-8.svg head over label "generated", arrow end [268.0, 108.0], text box [208.0, 100.1, 277.3, 114.1], stroke hand polygon
+- decoding 03-fig-3.svg head over label "text so far", arrow end [87.0, 32.0], text box [-2.4, 18.1, 82.4, 32.1], stroke hand polygon
+- probes 05-fig-5.svg head over label "answer not written yet", arrow end [252.0, 88.0], text box [21.0, 67.0, 263.0, 87.0], stroke 2.6
+- sentencepiece 03-fig-3.svg head over label "fi two letters", arrow end [286.0, 40.0], text box [261.9, 34.0, 362.1, 47.0], stroke hand polygon
+- sentencepiece 03-fig-3.svg head over label "Ａ unchanged", arrow end [104.0, 122.0], text box [90.7, 116.0, 169.3, 128.9], stroke hand polygon
+- sentencepiece 03-fig-3.svg head over label "ﬁ unchanged", arrow end [286.0, 122.0], text box [272.7, 116.0, 351.3, 128.9], stroke hand polygon
+- gradvac 06-fig5b-paper.svg head over label "g_i = g_i′", arrow end [88.0, 66.0], text box [26.2, 71.0, 97.8, 84.0], stroke hand polygon
+- alphazero 06-fig-6.svg head over label "R", arrow end [142.0, 182.0], text box [137.9, 176.2, 146.0, 189.8], stroke 1.8
+- alphazero 07-fig-7.svg head over label "R", arrow end [142.0, 154.0], text box [137.9, 148.2, 146.0, 161.8], stroke 1.8
+- constitutional-ai 05-fig-5.svg head over label "neighbour’s wifi?”", arrow end [180.0, 90.0], text box [94.2, 89.3, 241.8, 104.2], stroke 2.0
+- constitutional-ai 05-fig-5.svg head over label "“name how this reply is harmful or illegal”", arrow end [180.0, 168.0], text box [82.0, 162.3, 434.4, 177.2], stroke 2.0
+- constitutional-ai 05-fig-5.svg head over label "what is harmful here?", arrow end [180.0, 268.0], text box [82.0, 262.3, 254.0, 277.2], stroke 2.0
+- ddpg 07-fig-7.svg head over label "angles, speeds, positions", arrow end [242.0, 65.0], text box [82.1, 54.9, 293.9, 70.3], stroke 3.0
+- ddpg 07-fig-7.svg head over label "environment", arrow end [198.0, 235.0], text box [139.6, 234.4, 236.4, 250.4], stroke 3.0
+- dreamer 12-drarrowsvg.svg head over label "training pushes the actor this way", arrow end [0.0, 0.0], text box [-102.9, -9.3, 102.9, 1.7], stroke 2.0
+- muzero 03-fig-3.svg head over label "hidden state", arrow end [330.0, 111.0], text box [324.2, 102.9, 425.8, 118.3], stroke 2.1
+- muzero 06-muwalkfigsvg.svg head over label "turn screens", arrow end [140.0, 85.0], text box [134.2, 68.9, 235.8, 84.3], stroke 2.1
+- muzero 06-muwalkfigsvg.svg head over label "hidden state", arrow end [260.0, 85.0], text box [254.2, 75.9, 355.8, 91.3], stroke 2.1
+- muzero 06-muwalkfigsvg.svg head over label "step one move", arrow end [380.0, 85.0], text box [369.9, 68.9, 480.1, 84.3], stroke 2.1
+- muzero 06-muwalkfigsvg.svg head over label "hidden state", arrow end [500.0, 85.0], text box [494.2, 75.9, 595.8, 91.3], stroke 2.1
+- q-learning 03-fig-3.svg head over label "left -3", arrow end [77.0, 118.0], text box [21.3, 110.5, 78.7, 125.5], stroke 1.8
+- lora 10-fig-10.svg head over label "B, higher precision", arrow end [400.0, 151.0], text box [259.9, 144.6, 400.1, 158.0], stroke 1.8
+
+Shaft over text examples, exact, first 40:
+- agents-intro 05-fig-5.svg shaft over label "retrieve", arrow end [298.0, 66.0], text box [264.2, 88.1, 325.8, 102.1], stroke 3.0
+- building-agents 05-fig-5.svg shaft over label "count unknown first", arrow end [532.0, 168.0], text box [422.1, 130.6, 577.9, 145.5], stroke 2.0
+- judging-tools 03-fig-judge-forward.svg shaft over label "catalog A, call fits", arrow end [232.0, 253.0], text box [45.0, 245.6, 208.9, 260.4], stroke 2.4
+- judging-tools 03-fig-judge-forward.svg shaft over label "catalog B, call breaks", arrow end [550.0, 253.0], text box [354.9, 245.6, 535.1, 260.4], stroke 2.4
+- mcp 01-fig-1.svg shaft over label "creates", arrow end [175.0, 154.0], text box [146.3, 122.5, 203.7, 137.4], stroke 2.4
+- mcp 01-fig-1.svg shaft over label "one session", arrow end [175.0, 278.0], text box [129.9, 246.6, 220.1, 261.4], stroke 2.4
+- mcp 01-fig-1.svg shaft over label "creates", arrow end [465.0, 154.0], text box [436.3, 122.5, 493.7, 137.4], stroke 2.4
+- mcp 01-fig-1.svg shaft over label "one session", arrow end [465.0, 278.0], text box [419.9, 246.6, 510.1, 261.4], stroke 2.4
+- search-rl 01-fig-1.svg shaft over label "repeat", arrow end [320.0, 126.0], text box [295.4, 137.6, 344.6, 152.5], stroke 2.4
+- torl 01-fig-1.svg shaft over label "repeat", arrow end [320.0, 126.0], text box [295.4, 137.6, 344.6, 152.5], stroke 2.4
+- lti-convolution 01-fig-1.svg shaft over label "system", arrow end [224.0, 108.0], text box [151.9, 101.1, 198.1, 115.1], stroke 1.6
+- lti-convolution 01-fig-1.svg shaft over label "system", arrow end [224.0, 220.0], text box [151.9, 213.1, 198.1, 227.1], stroke 1.6
+- lti-convolution 01-fig-1.svg shaft over label "system", arrow end [224.0, 332.0], text box [151.9, 325.1, 198.1, 339.1], stroke 1.6
+- lti-convolution 03-fig-3.svg shaft over label "room", arrow end [218.0, 204.0], text box [134.6, 198.1, 165.4, 212.1], stroke 1.6
+- lti-convolution 05-fig-5.svg shaft over label "y", arrow end [326.0, 126.0], text box [220.0, 120.1, 228.4, 134.1], stroke 1.6
+- gmm 08-fig-8.svg shaft over label "log p( X | speaker)", arrow end [269.0, 72.0], text box [94.1, 35.3, 249.9, 50.2], stroke 1.8
+- gradient-boosting 03-fig-3.svg shaft over label "1", arrow end [130.0, 214.0], text box [93.0, 229.8, 102.0, 244.8], stroke 3.0
+- kmeans 01-fig-1.svg shaft over label "yes", arrow end [58.0, 102.0], text box [9.7, 173.3, 34.3, 188.2], stroke 1.4
+- naive-bayes 01-fig-1.svg shaft over label "order dropped, one count per vocabulary word", arrow end [170.0, 92.0], text box [-10.3, 64.5, 350.3, 79.5], stroke 1.5
+- xgboost 03-fig-3.svg shaft over label "1", arrow end [112.0, 34.0], text box [112.0, 104.8, 121.0, 119.8], stroke 3.0
+- cnn-architectures 01-fig-1.svg shaft over label "layers bought (log scale)", arrow end [92.0, 64.0], text box [-72.4, 189.3, 132.4, 204.2], stroke 1.8
+- gru 01-fig-1.svg shaft over label "× (1 − z t )", arrow end [255.0, 102.0], text box [136.2, 52.4, 241.8, 68.4], stroke 2.0
+- lstm 01-fig-1.svg shaft over label "C t−1 , the long-term memory", arrow end [232.0, 118.0], text box [8.0, 122.4, 254.4, 138.4], stroke 2.0
+- nas 01-fig-1.svg shaft over label "feedback score", arrow end [300.0, 113.0], text box [345.1, 136.1, 452.9, 150.1], stroke 1.8
+- eigen-svd 04-fig-4.svg shaft over label "z", arrow end [228.0, 84.0], text box [200.0, 87.3, 208.9, 102.2], stroke 2.0
+- eigen-svd 04-fig-4.svg shaft over label "√λ₂ = 0.32", arrow end [228.0, 84.0], text box [150.0, 85.3, 231.9, 100.2], stroke 2.0
+- eigen-svd 04-fig-4.svg shaft over label "w", arrow end [228.0, 84.0], text box [200.0, 87.3, 208.9, 102.2], stroke 2.0
+- svd 02-fig-2.svg shaft over label "Step 2 builds here", arrow end [298.0, 55.0], text box [224.2, 63.3, 371.8, 78.2], stroke 3.0
+- svd 02-fig-2.svg shaft over label "Step 4 builds here", arrow end [367.2, 179.4], text box [224.2, 195.3, 371.8, 210.2], stroke 3.0
+- svd 02-fig-2.svg shaft over label "Step 4 builds here", arrow end [374.4, 175.8], text box [224.2, 195.3, 371.8, 210.2], stroke 3.0
+- probes 09-fig-9.svg shaft over label "multi-turn chats start innocent, then escalate", arrow end [56.0, 196.0], text box [-85.0, 199.0, 421.0, 219.0], stroke 2.6
+- qformer 03-fig-3.svg shaft over label "image features ViT-L/14, frozen", arrow end [496.0, 372.0], text box [313.8, 273.4, 646.2, 292.9], stroke 1.8
+- qformer 04-fig-4.svg shaft over label "image features ViT-L/14, frozen", arrow end [496.0, 372.0], text box [313.8, 273.4, 646.2, 292.9], stroke 1.8
+- qformer 06-fig-6.svg shaft over label "cross- attention", arrow end [409.0, 181.6], text box [393.4, 126.1, 516.6, 140.1], stroke 2.0
+- multitask-field-guide 02-fig-2.svg shaft over label "L 1 , batch mean", arrow end [33.0, 128.0], text box [30.4, 200.1, 153.6, 214.1], stroke 1.5
+- multitask-field-guide 06-fig-6.svg shaft over label "− g 1", arrow end [47.8, 191.2], text box [11.8, 173.3, 50.3, 187.3], stroke 1.5
+- multitask-field-guide 10-fig-10.svg shaft over label "3", arrow end [297.6, 83.4], text box [255.8, 115.1, 264.2, 129.1], stroke 1.5
+- multitask-field-guide 10-fig-10.svg shaft over label "3", arrow end [307.0, 98.1], text box [255.8, 115.1, 264.2, 129.1], stroke 1.5
+- alphazero 08-azfig7svg.svg shaft over label "R", arrow end [160.0, 208.0], text box [155.9, 234.2, 164.0, 247.8], stroke 2.6
+- alphazero 08-azfig7svg.svg shaft over label "R", arrow end [160.0, 176.0], text box [155.9, 234.2, 164.0, 247.8], stroke 8.5
+
+Per page counts, head plus shaft:
+- muzero: head 5, shaft 6, marker arrows 32
+- ddpg: head 2, shaft 7, marker arrows 32
+- constitutional-ai: head 3, shaft 5, marker arrows 33
+- lti-convolution: head 1, shaft 5, marker arrows 21
+- alphazero: head 2, shaft 4, marker arrows 11
+- svd: head 2, shaft 3, marker arrows 15
+- mcp: head 0, shaft 4, marker arrows 12
+- multitask-field-guide: head 0, shaft 4, marker arrows 41
+- dyna: head 0, shaft 4, marker arrows 10
+- lora: head 1, shaft 3, marker arrows 7
+- eigen-svd: head 0, shaft 3, marker arrows 6
+- diffusion-guidance: head 3, shaft 0, marker arrows 0
+- qformer: head 0, shaft 3, marker arrows 42
+- sentencepiece: head 3, shaft 0, marker arrows 0
+- sac: head 0, shaft 3, marker arrows 29
+- judging-tools: head 0, shaft 2, marker arrows 13
+- adc: head 2, shaft 0, marker arrows 8
+- gmm: head 1, shaft 1, marker arrows 6
+- pca: head 2, shaft 0, marker arrows 8
+- gru: head 1, shaft 1, marker arrows 5
+- lstm: head 1, shaft 1, marker arrows 8
+- gans: head 2, shaft 0, marker arrows 0
+- probes: head 1, shaft 1, marker arrows 24
+- cross-attention: head 0, shaft 2, marker arrows 2
+- agents-intro: head 0, shaft 1, marker arrows 7
+- building-agents: head 0, shaft 1, marker arrows 29
+- search-rl: head 0, shaft 1, marker arrows 11
+- torl: head 0, shaft 1, marker arrows 5
+- gradient-boosting: head 0, shaft 1, marker arrows 10
+- kmeans: head 0, shaft 1, marker arrows 13
+- naive-bayes: head 0, shaft 1, marker arrows 1
+- xgboost: head 0, shaft 1, marker arrows 10
+- cnn-architectures: head 0, shaft 1, marker arrows 1
+- nas: head 0, shaft 1, marker arrows 3
+- decoding: head 1, shaft 0, marker arrows 0
+- gradvac: head 1, shaft 0, marker arrows 0
+- dreamer: head 1, shaft 0, marker arrows 24
+- q-learning: head 1, shaft 0, marker arrows 4
+- td3: head 0, shaft 1, marker arrows 26
+- flash-attention: head 0, shaft 1, marker arrows 4
+
+Gate ordered, generalize to all tutorials, figures, and tools: zero arrow heads over any letter, number, or label, zero shafts crossing text, checked by geometry census like this one plus rendered screenshots at 390px dark and light after reload for every candidate file and a visual sample of canvas tools. Arrow heads touch the target edge cleanly and stop short of text inside the target, offset to the edge where the target carries a letter. Shafts thinner, heads small and delicate, straight or orthogonal zigzag flow, no diagonal messy arrows. A label sitting on an arrow by design must have clear space around it with the shaft broken or offset behind it, never struck through. Complete means census before, every instance fixed, gate at zero, count after zero, remaining named, feedback never cleared until Ramin confirms on his phone. Ear and marker UNTESTED.

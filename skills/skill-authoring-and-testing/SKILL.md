@@ -33,6 +33,7 @@ Design, refactor, and audit repository skills so cold small-context agents execu
 6. Use exactly three verification verdicts — `VERIFIED` (with saved screenshot/DOM/measured proof), `FAILED`, or `UNTESTED` — and wait for `document.fonts.ready` plus served-file MD5 match before measuring (`references/rendered-testing-craft.md`).
 7. Guard every browser probe against sticky-header overlap, SVG/fixed `offsetParent === null`, `display:none` / rotated `getBBox()`, hidden `.katex-mathml` overflow, and `30s` disabled-button `page.click` timeouts (`references/rendered-testing-craft.md`).
 8. Assign `1` cold reviewer per persona with its full role card pasted verbatim, never allow builders to self-review, and settle reviewer disagreements by direct probe (`references/reviewer-role-cards.md`).
+9. Enforce the 6-rule Anti-Blindspot Verification Protocol on every systemic fix: cross-check source vs derived vs rendered, gate the visual property across all markup shapes with a seeded failing test, delete competing page-local CSS rules, exercise every structural variant/state transition, and sync skill docs honestly in the same pass (`references/rendered-testing-craft.md`).
 
 ## Where Things Live
 

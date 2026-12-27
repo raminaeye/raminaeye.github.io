@@ -7,6 +7,7 @@
 - [Seven Mandatory Browser and DOM Traps](#seven-mandatory-browser-and-dom-traps)
 - [Interactive Controls, Animations, and SVG Legibility](#interactive-controls-animations-and-svg-legibility)
 - [Mechanical Counting and Settling Reviewer Disputes](#mechanical-counting-and-settling-reviewer-disputes)
+- [Anti-Blindspot Verification Protocol (Preventing Missed Defects)](#anti-blindspot-verification-protocol-preventing-missed-defects)
 
 ## Three Strict Verdicts (Never Round Up)
 
@@ -55,3 +56,14 @@ Every browser probe and reviewer script must guard against these seven false-pas
   1. **Direct probe first (never vote):** The coordinator runs a targeted probe measuring the exact disputed DOM, geometry, timing, or source fact directly. Measured counts and direct probes always outrank eyeballs or votes.
   2. **Persona domain authority second:** If unprobable, the domain-owning persona governs (Student = comprehensibility, Teacher = teaching order, Research Scientist = source truth, Software Engineer = function, Graphic Designer = visual legibility, Plain-English Editor = sentence wording, Structural Reviewer = macro page shape).
   3. **Open escalation third:** Record surviving cross-domain tensions open with both positions verbatim for `main` (and the user if `main` cannot rule); never drop a dispute silently.
+
+## Anti-Blindspot Verification Protocol (Preventing Missed Defects)
+
+Apply these six rules on every systemic fix so defects never slip past narrow checks:
+
+1. **Cross-check source against derived artifacts:** Never census only the compiled output (e.g. compiled sidecars or built HTML). Cross-check primary source files (`*-script.json`, modular `sections/*.html`, `figures/*.svg`) against derived outputs AND live rendered DOM so unpropagated fields (such as missing second-narrator `speaker` tags) fail immediately.
+2. **Gate the visual class, never one markup shape:** Write rendered error gates that measure the visual property itself at `390px` dark and light (bounding-box width share, centering offset, computed effective font-size bounds, computed contrast, visible element count across all sibling classes like `.paper-caption`/`.fig-cap`/`.caption`) instead of matching only the one HTML tag you just fixed.
+3. **Seed a failing fixture for every new gate:** Every new gate requires a unit test with a synthetic failing fixture proving the gate actually exits non-zero on a single violation before trusting a `0`-error fleet sweep.
+4. **Delete page-local CSS defeats directly:** Never stop at layering shared `!important` rules. Grep the entire repo for competing page-local rules (negative margins, fixed mobile grids, hardcoded colors, oversized step dots) and remove or fix every competing source rule.
+5. **Exercise every structural variant and state transition:** Never stop after verifying one happy-path page. Test every distinct structural shape (e.g. every `topicAnchor` kind including missing/fallback, plus adjacent-paragraph answers and section transitions) across `before -> active -> follow-up -> cleared` states in both dark and light themes.
+6. **Sync docs and keep commit wording honest in the same pass:** Update `SKILL.md` gate ranges, handoff docs, and counts in the same commit as the code fix, and never write `"all"`, `"done"`, `"zero remaining"`, or full-fleet pass claims in commit messages before live user verification.

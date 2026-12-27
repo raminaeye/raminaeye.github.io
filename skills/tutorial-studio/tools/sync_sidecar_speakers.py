@@ -35,6 +35,8 @@ def parse_about(about) -> dict | None:
         k, v = k.strip(), v.strip()
         if k in ("term", "part", "card", "code"):
             return {"kind": k, k: v}
+        if k in ("figure", "tool", "section"):
+            return {"kind": "part", "part": v}
         if k in ("sentence", "line") and v.isdigit():
             return {"kind": k, k: int(v)}
     return None
@@ -86,14 +88,17 @@ def audit_or_sync(repo: Path, apply: bool = False) -> tuple[int, list[str], int]
                     seg["speaker"] = "student"
                     file_changed = True
                     updated_segs += 1
-            if apply and not seg.get("topicAnchor"):
-                ta = parse_about(u.get("about") or u.get("topicAnchor"))
-                if ta:
+            ta = parse_about(u.get("about") or u.get("topicAnchor"))
+            if ta and not seg.get("topicAnchor"):
+                if apply:
                     seg["topicAnchor"] = ta
                     file_changed = True
+                    updated_segs += 1
+                else:
+                    file_missing += 1
         if file_missing and not apply:
             errors.append(
-                f"SPEAKER-SYNC-1 {slug}: {file_missing}/{len(stu_indices)} second-narrator script unit(s) missing `speaker` in sidecar."
+                f"SPEAKER-SYNC-1 {slug}: {file_missing} second-narrator script unit(s) missing `speaker` or `topicAnchor` in sidecar."
             )
         if apply and file_changed:
             sc_p.write_text(json.dumps(sc, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")

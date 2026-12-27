@@ -4775,3 +4775,439 @@ Granularity: every instance listed, compact per page. Instances:
 - transformers (1): ken in the self-attention on this page. The dot is a matrix product: each output row is a weighted average of the value rows of MATH , with
 - wordpiece (1): e pair is judged by MATH . In the code, max picks the pair with the highest score . Take the toy corpus , decode three times and encode, enc
 
+### Pattern class 11. Equation terms grey or uncolored
+
+Count 702 on 85 pages. Worst: rl 52, dqn 52, actor-critic 36, q-learning 29, ddpg-training 29, multitask-training-loop 25, cagrad 24, sarsa 21.
+Rule: Equations and variables are colored everywhere, chromatic and not grey, same color for same term across equation, prose, figure, and code.
+Root mechanism to fix: the shared source, shared CSS, shared player, or shared gate that let this class ship, plus every page local defeat. Fix the mechanism once so it scales to every tutorial, page, figure, equation, code block, tool, and walkthrough, then fix every listed instance.
+Gate: error gate at zero confirmed instances across all 194 tutorials, census before and after with remaining named, rendered proof at 390px dark and light after reload, screenshots per class, marker and ear proof where narration is involved. No clearing before Ramin confirms on his phone.
+Granularity: every instance listed, compact per page. Instances:
+Per page exact counts, every page listed, examples after the count. Fix every instance on every listed page, not only the examples.
+- actor-critic (36): grey #8b959f term \gamma; grey #8b959f term \gamma; grey #8b959f term \gamma
+- adaptive-filters (11): eq-line 1 no colored term; eq-line 2 no colored term; eq-line 3 no colored term
+- adc (3): grey #8b959f term B; eq-line 1 no colored term; eq-line 8 no colored term
+- agents-intro (2): grey #8b959f term \mathcal{P; grey #8b959f term \mathcal{P
+- alexnet (2): eq-line 2 no colored term; eq-line 3 no colored term
+- aliasing (10): eq-line 1 no colored term; eq-line 2 no colored term; eq-line 3 no colored term
+- alphazero (5): grey #8b959f term c_{\text{puct; grey #8b959f term c_{\text{puct; grey #8b959f term c_{\text{puct
+- audio-features (10): eq-line 1 no colored term; eq-line 5 no colored term; eq-line 9 no colored term
+- backpropagation (6): eq-line 1 no colored term; eq-line 6 no colored term; eq-line 8 no colored term
+- cagrad (24): grey #8b959f term \max_{d; grey #8b959f term \min_{i; grey #8b959f term d
+- cnn-receptive-fields (2): grey #8b959f term \sigma; grey #8b959f term \sigma
+- conformer (4): eq-line 8 no colored term; eq-line 11 no colored term; eq-line 12 no colored term
+- contrastive-learning (2): grey #8b959f term \ell_{i,j; grey #8b959f term \ell_{i,t(i)
+- crossentropy-loss (1): grey #8b959f term \sum_{i
+- ctc-loss (6): grey #8b959f term P^{t-1; grey #8b959f term P(g); grey #8b959f term P(g)
+- darts (9): grey #8b959f term \sum_{o; grey #8b959f term \sum_{o'; grey #8b959f term \operatorname{argmax
+- data-augmentation (2): eq-line 3 no colored term; eq-line 10 no colored term
+- ddpg (5): grey #8b959f term \phi; grey #8b959f term \theta; grey #8b959f term \phi
+- ddpg-training (29): grey #8b959f term \phi; grey #8b959f term \theta; grey #8b959f term \phi
+- deepseek-r1 (2): eq-line 7 no colored term; eq-line 8 no colored term
+- diffusion (2): grey #8b959f term q(x_{t; grey #8b959f term q(x_{t
+- diffusion-guidance (4): grey #8b959f term \log p(x_{t; grey #8b959f term \nabla \log p(x_{t; grey #8b959f term \tilde{\varepsilon
+- diffusion-sampling (5): grey #8b959f term \mu _{\theta; eq-line 2 no colored term; eq-line 4 no colored term
+- diffusion-training (7): eq-line 1 no colored term; eq-line 6 no colored term; eq-line 9 no colored term
+- double-dqn (18): grey #8b959f term M; grey #8b959f term M; grey #8b959f term M
+- dpo (3): eq-line 15 no colored term; eq-line 16 no colored term; eq-line 17 no colored term
+- dqn (52): grey #8b959f term \gamma; grey #8b959f term (1 -; grey #8b959f term \text{done
+- dueling-dqn (3): grey #8b959f term \lvert\mathcal{A; grey #8b959f term \lvert\mathcal{A; grey #8b959f term \mathcal{A
+- dyna (5): grey #8b959f term \eta; grey #8b959f term \eta; grey #8b959f term \kappa
+- efficient-cnns (1): eq-line 5 no colored term
+- efficientnet (1): eq-line 4 no colored term
+- errors (2): eq-line 2 no colored term; eq-line 4 no colored term
+- filters (8): eq-line 1 no colored term; eq-line 2 no colored term; eq-line 3 no colored term
+- fourier (17): eq-line 1 no colored term; eq-line 2 no colored term; eq-line 3 no colored term
+- gan-training (16): eq-line 1 no colored term; eq-line 2 no colored term; eq-line 3 no colored term
+- gans (7): grey #8b959f term V(D, G); grey #8b959f term V(D, G); grey #8b959f term D^{*
+- generative-models (2): eq-line 1 no colored term; eq-line 2 no colored term
+- gradnorm (10): grey #8b959f term \tilde{L; grey #8b959f term L_{i; grey #8b959f term r_{i
+- gradvac (6): grey #8b959f term g_{i; grey #8b959f term \left\lVert g_{i; grey #8b959f term g_{i
+- grpo (6): eq-line 9 no colored term; eq-line 10 no colored term; eq-line 11 no colored term
+- kd (6): grey #8b959f term L; grey #8b959f term \alpha; grey #8b959f term \alpha
+- lr-schedules (1): eq-line 9 no colored term
+- lti-convolution (9): eq-line 1 no colored term; eq-line 2 no colored term; eq-line 3 no colored term
+- masked-image-modeling (1): grey #8b959f term L
+- mgda (10): grey #8b959f term g_{i; grey #8b959f term g_{i; grey #8b959f term g_{i
+- mixture-of-experts (3): eq-line 10 no colored term; eq-line 11 no colored term; eq-line 14 no colored term
+- moco (2): grey #8b959f term m; grey #8b959f term m
+- multitask-field-guide (2): grey #8b959f term \theta_{\mathrm{sh; grey #8b959f term \mathrm{KEEP
+- multitask-intro (4): grey #8b959f term \theta; grey #8b959f term g_{1; grey #8b959f term g_{i
+- multitask-training-loop (25): grey #8b959f term \nabla(cL); grey #8b959f term c\nabla L; grey #8b959f term m_{t
+- nas (5): grey #8b959f term N; grey #8b959f term L; grey #8b959f term \phi
+- non-contrastive-ssl (3): grey #8b959f term L; grey #8b959f term 2; grey #8b959f term -2
+- normalization-quantization (3): grey #8b959f term y; grey #8b959f term y; grey #8b959f term Y
+- pcgrad (6): grey #8b959f term L; grey #8b959f term \theta; grey #8b959f term L
+- probes (4): grey #8b959f term L; grey #8b959f term L; eq-line 6 no colored term
+- prune (8): grey #8b959f term \odot; grey #8b959f term s; grey #8b959f term \frac{\sum_{i
+- psd (11): eq-line 1 no colored term; eq-line 2 no colored term; eq-line 3 no colored term
+- q-learning (29): grey #8b959f term \gamma; grey #8b959f term \mathbb{E; grey #8b959f term \gamma
+- qformer (1): eq-line 5 no colored term
+- quantization (7): grey #8b959f term N; grey #8b959f term N; grey #8b959f term z
+- quantization-debugging (4): grey #8b959f term z; grey #8b959f term z; grey #8b959f term \text{SQNR
+- reinforce (8): grey #8b959f term \gamma; grey #8b959f term \gamma; grey #8b959f term \gamma
+- reverberation (15): eq-line 1 no colored term; eq-line 2 no colored term; eq-line 3 no colored term
+- rl (52): grey #8b959f term \gamma; grey #8b959f term \gamma^{2; grey #8b959f term \gamma
+- rl-continuous-actions (4): grey #8b959f term \phi'; grey #8b959f term \theta'; grey #8b959f term \phi
+- rl-model-based (4): grey #8b959f term \gamma; grey #8b959f term \gamma; grey #8b959f term \gamma
+- rl-policy-gradients (13): grey #8b959f term \sum_{b; grey #8b959f term \sum_{a; grey #8b959f term \sum_{a
+- rlaif (2): eq-line 6 no colored term; eq-line 7 no colored term
+- rnn (7): grey #8b959f term L; grey #8b959f term \sum _{t=1..T; grey #8b959f term L_{t
+- rope (6): grey #8b959f term R_{m; grey #8b959f term R_{n; grey #8b959f term R_{m
+- sam (18): grey #8b959f term w; grey #8b959f term w; grey #8b959f term w
+- sarsa (21): grey #8b959f term \gamma; grey #8b959f term \eta; grey #8b959f term \gamma
+- scaling-laws (1): eq-line 3 no colored term
+- simclr (2): grey #8b959f term \ell_{i,j; grey #8b959f term \ell_{i,t(i)
+- simsiam (4): grey #8b959f term D; grey #8b959f term L; grey #8b959f term D
+- spectral-subtraction (4): eq-line 10 no colored term; eq-line 11 no colored term; eq-line 12 no colored term
+- ssl (1): grey #8b959f term x
+- ssl-failure-modes (3): grey #8b959f term C; grey #8b959f term \mathbb{E; grey #8b959f term \mathbb{E
+- stft (12): eq-line 1 no colored term; eq-line 2 no colored term; eq-line 3 no colored term
+- transformer-position-masking (1): eq-line 10 no colored term
+- transformers (1): eq-line 11 no colored term
+- uncertainty-weighting (16): grey #8b959f term L; grey #8b959f term \sum_{i; grey #8b959f term L_{i
+- unigram-tokenizer (1): eq-line 5 no colored term
+- wiener-filter (15): eq-line 1 no colored term; eq-line 4 no colored term; eq-line 5 no colored term
+- wordpiece (1): eq-line 4 no colored term
+
+### Pattern class 12. Inline variables uncolored or spelled out as words, candidates
+
+Count 8092 on 191 pages. Worst: xgboost 60, wiener-filter 60, unigram-tokenizer 60, uncertainty-weighting 60, tsne 60, transformers 60, tool-r1 60, svm 60.
+Rule: Inline terms render as math symbols exactly like in the display equation, same rendering and same per term colors. Spelling a symbol out as text reads broken. Candidate spelled words need adjudication where the word is a name.
+Root mechanism to fix: the shared source, shared CSS, shared player, or shared gate that let this class ship, plus every page local defeat. Fix the mechanism once so it scales to every tutorial, page, figure, equation, code block, tool, and walkthrough, then fix every listed instance.
+Gate: error gate at zero confirmed instances across all 194 tutorials, census before and after with remaining named, rendered proof at 390px dark and light after reload, screenshots per class, marker and ear proof where narration is involved. No clearing before Ramin confirms on his phone.
+Granularity: every instance listed, compact per page. Instances:
+Per page exact counts, every page listed, examples after the count. Fix every instance on every listed page, not only the examples.
+- actor-critic (60): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- adagrad (25): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- adam (60): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- adamw (34): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- adapter (23): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- adaptive-filters (60): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- adaptive-optimizers (13): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- adc (60): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- alexnet (3): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- aliasing (60): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- alphazero (39): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- attention-masks (5): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- attention-sinks (34): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- audio-features (50): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- audio-signals (7): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- backpropagation (60): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- batch-normalization (21): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- beam-search (38): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- blip (26): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- cagrad (60): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- chain-of-thought (3): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- class-imbalance (24): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- clip (49): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- cnn (60): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- cnn-architectures (8): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- cnn-receptive-fields (60): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- conformer (60): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- conformer-pytorch (19): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- constitutional-ai (60): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- contrastive-learning (60): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- cross-attention (44): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- crossentropy-loss (59): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- ctc-loss (60): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- darts (60): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- data-augmentation (57): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- ddpg (20): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- ddpg-training (27): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- decoding (28): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- deepseek-r1 (11): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- diffusion (60): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- diffusion-guidance (60): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- diffusion-sampling (60): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- diffusion-training (60): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- dino (27): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- distributions (60): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- double-dqn (12): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- dpo (52): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- dqn (33): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- dreamer (60): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- dropout (15): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- dueling-dqn (24): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- dyna (20): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- efficient-cnns (50): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- efficientnet (44): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- eigen-svd (60): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- em-algorithm (60): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- errors (22): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- fewer-calls (60): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- filters (58): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- flash-attention (21): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- fourier (60): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- gan-training (60): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- gans (60): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- gaussian (60): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- generative-models (20): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- gmm (60): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- gradient-boosting (60): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- gradient-clipping (20): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- gradient-descent (28): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- gradnorm (60): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- gradvac (60): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- group-normalization (43): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- grouped-query-attention (39): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- grpo (60): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- gru (36): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- gru-lstm (12): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- hmm (60): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- ica (60): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- inception (12): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- judging-tools (39): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- kd (60): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- kl-divergence (57): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- kmeans (60): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- knn (60): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- kv-cache (3): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- l1-l2-regularization (8): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- layer-normalization (19): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- likelihood-em (60): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- linear-algebra (60): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- logistic (60): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- loop-transformers (5): spelled theta: s ones 5, carry 1. H is the state grid, theta the shared weights. what changes each pass Figure 1. Token tints; spelled theta: ct layers change weights, looping keeps theta. Here k counts layers, t completed passes, so pass 2 runs at t e; spelled theta: weights, so each layer can fit one job. Theta sub k means the weights of layer k. Three distinct blocks carry
+- lora (51): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- lr-schedules (45): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- lstm (45): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- lti-convolution (60): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- masked-image-modeling (22): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- mcp (1): uncolored inline var MATH
+- mgda (60): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- mixture-of-experts (60): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- mixture-of-experts-designs (31): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- mixup (14): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- mlp (60): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- moco (45): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- moe-bias-balancing (43): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- moe-expert-parallelism (6): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- moe-fine-tuning (4): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- multi-agent-rl (60): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- multitask-field-guide (60): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- multitask-intro (60): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- multitask-training-loop (60): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- muzero (59): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- naive-bayes (60): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- nas (56): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- nas-one-shot (14): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- nmf (60): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- non-contrastive-ssl (26): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- normalization (19): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- normalization-quantization (55): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- optimizers (60): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- optimizers-in-practice (5): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- pca (60): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- pcgrad (60): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- ppo (60): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- probability (60): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- probes (41): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- prune (25): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- psd (60): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- q-learning (37): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- qat (39): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- qformer (26): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- quantization (40): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- quantization-debugging (26): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- quantization-ptq-qat (33): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- random-forests (43): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- react (15): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- reasoning-models (7): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- reco (60): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- regression (60): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- regularization (14): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- reinforce (60): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- resnet (36): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- retool (17): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- reverberation (60): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- reward-models (60): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- rl (23): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- rl-alignment (60): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- rl-continuous-actions (22): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- rl-methods (58): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- rl-model-based (60): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- rl-policy-gradients (60): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- rlaif (47): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- rlhf (60): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- rmsprop (43): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- rnn (60): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- rope (37): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- sac (27): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- sam (32): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- sampling (60): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- sarsa (34): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- scaling-laws (60): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- search-rl (60): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- sentencepiece (18): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- simclr (60): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- simsiam (18): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- sliding-window-attention (38): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- spectral-subtraction (58): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- squeeze-excitation (60): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- ssl (40): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- ssl-failure-modes (33): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- stft (50): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- subword-tokenization (17): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- svd (60): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- svm (60): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- td3 (37): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- tokenizers (24): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- tool-r1 (60): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- toolformer (19): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- torl (58): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- transformer-architectures (32): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- transformer-block (45): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- transformer-cost (22): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- transformer-position-masking (32): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- transformers (60): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- trees (58): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- tsne (60): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- uncertainty-weighting (60): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- unigram-tokenizer (60): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- vgg (12): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- wiener-filter (60): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- wordpiece (32): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+- xgboost (60): uncolored inline var MATH; uncolored inline var MATH; uncolored inline var MATH
+
+### Pattern class 13. Generic dictionary words colored alone
+
+Count 220 on 15 pages. Worst: moe-bias-balancing 48, loop-transformers 34, kv-cache 30, sliding-window-attention 27, cross-attention 26, wordpiece 15, decoding 15, grpo 5.
+Rule: Generic dictionary words are not colored alone, only in clear phrases that name the concept. Important words are colored, not bolded.
+Root mechanism to fix: the shared source, shared CSS, shared player, or shared gate that let this class ship, plus every page local defeat. Fix the mechanism once so it scales to every tutorial, page, figure, equation, code block, tool, and walkthrough, then fix every listed instance.
+Gate: error gate at zero confirmed instances across all 194 tutorials, census before and after with remaining named, rendered proof at 390px dark and light after reload, screenshots per class, marker and ear proof where narration is involved. No clearing before Ramin confirms on his phone.
+Granularity: every instance listed, compact per page. Instances:
+- agents-intro (3): generic term colored alone: state; generic term colored alone: reward; generic term colored alone: policy
+- cross-attention (26): generic term colored alone: query; generic term colored alone: key; generic term colored alone: value; generic term colored alone: query; generic term colored alone: query; generic term colored alone: query; generic term colored alone: key; generic term colored alone: query; generic term colored alone: key; generic term colored alone: key; generic term colored alone: value; generic term colored alone: query; generic term colored alone: query; generic term colored alone: query; generic term colored alone: key; generic term colored alone: query; generic term colored alone: value; generic term colored alone: query; generic term colored alone: key; generic term colored alone: value; generic term colored alone: key; generic term colored alone: query; generic term colored alone: key; generic term colored alone: query; generic term colored alone: query; generic term colored alone: query
+- decoding (15): generic term colored alone: value; generic term colored alone: value; generic term colored alone: key; generic term colored alone: value; generic term colored alone: key; generic term colored alone: value; generic term colored alone: value; generic term colored alone: value; generic term colored alone: value; generic term colored alone: value; generic term colored alone: value; generic term colored alone: value; generic term colored alone: value; generic term colored alone: value; generic term colored alone: value
+- deepseek-r1 (5): generic term colored alone: state; generic term colored alone: reward; generic term colored alone: state; generic term colored alone: reward; generic term colored alone: policy
+- grpo (5): generic term colored alone: state; generic term colored alone: reward; generic term colored alone: state; generic term colored alone: reward; generic term colored alone: policy
+- kv-cache (30): generic term colored alone: query; generic term colored alone: key; generic term colored alone: query; generic term colored alone: key; generic term colored alone: key; generic term colored alone: value; generic term colored alone: query; generic term colored alone: query; generic term colored alone: query; generic term colored alone: key; generic term colored alone: value; generic term colored alone: key; generic term colored alone: value; generic term colored alone: query; generic term colored alone: key; generic term colored alone: value; generic term colored alone: key; generic term colored alone: value; generic term colored alone: query; generic term colored alone: key; generic term colored alone: value; generic term colored alone: key; generic term colored alone: value; generic term colored alone: query; generic term colored alone: key; generic term colored alone: query; generic term colored alone: key; generic term colored alone: query; generic term colored alone: key; generic term colored alone: query
+- loop-transformers (34): generic term colored alone: state; generic term colored alone: state; generic term colored alone: query; generic term colored alone: state; generic term colored alone: state; generic term colored alone: query; generic term colored alone: key; generic term colored alone: value; generic term colored alone: state; generic term colored alone: state; generic term colored alone: query; generic term colored alone: key; generic term colored alone: key; generic term colored alone: value; generic term colored alone: state; generic term colored alone: value; generic term colored alone: query; generic term colored alone: query; generic term colored alone: key; generic term colored alone: key; generic term colored alone: query; generic term colored alone: state; generic term colored alone: state; generic term colored alone: state; generic term colored alone: state; generic term colored alone: state; generic term colored alone: state; generic term colored alone: state; generic term colored alone: state; generic term colored alone: state; generic term colored alone: state; generic term colored alone: state; generic term colored alone: state; generic term colored alone: state
+- lora (2): generic term colored alone: query; generic term colored alone: value
+- moe-bias-balancing (48): generic term colored alone: bias; generic term colored alone: bias; generic term colored alone: bias; generic term colored alone: bias; generic term colored alone: bias; generic term colored alone: bias; generic term colored alone: bias; generic term colored alone: bias; generic term colored alone: bias; generic term colored alone: bias; generic term colored alone: bias; generic term colored alone: bias; generic term colored alone: bias; generic term colored alone: bias; generic term colored alone: bias; generic term colored alone: bias; generic term colored alone: bias; generic term colored alone: bias; generic term colored alone: bias; generic term colored alone: bias; generic term colored alone: bias; generic term colored alone: bias; generic term colored alone: bias; generic term colored alone: bias; generic term colored alone: bias; generic term colored alone: bias; generic term colored alone: bias; generic term colored alone: bias; generic term colored alone: bias; generic term colored alone: bias; generic term colored alone: bias; generic term colored alone: bias; generic term colored alone: bias; generic term colored alone: bias; generic term colored alone: bias; generic term colored alone: bias; generic term colored alone: bias; generic term colored alone: bias; generic term colored alone: bias; generic term colored alone: bias; generic term colored alone: bias; generic term colored alone: bias; generic term colored alone: bias; generic term colored alone: bias; generic term colored alone: bias; generic term colored alone: bias; generic term colored alone: bias; generic term colored alone: bias
+- react (2): generic term colored alone: action; generic term colored alone: policy
+- sliding-window-attention (27): generic term colored alone: query; generic term colored alone: query; generic term colored alone: query; generic term colored alone: key; generic term colored alone: query; generic term colored alone: query; generic term colored alone: key; generic term colored alone: query; generic term colored alone: value; generic term colored alone: key; generic term colored alone: key; generic term colored alone: query; generic term colored alone: key; generic term colored alone: query; generic term colored alone: key; generic term colored alone: key; generic term colored alone: query; generic term colored alone: value; generic term colored alone: query; generic term colored alone: query; generic term colored alone: query; generic term colored alone: key; generic term colored alone: query; generic term colored alone: query; generic term colored alone: key; generic term colored alone: query; generic term colored alone: query
+- ssl-failure-modes (2): generic term colored alone: query; generic term colored alone: key
+- transformer-block (3): generic term colored alone: query; generic term colored alone: key; generic term colored alone: value
+- transformers (3): generic term colored alone: query; generic term colored alone: key; generic term colored alone: value
+- wordpiece (15): generic term colored alone: score; generic term colored alone: score; generic term colored alone: score; generic term colored alone: score; generic term colored alone: score; generic term colored alone: score; generic term colored alone: score; generic term colored alone: score; generic term colored alone: score; generic term colored alone: score; generic term colored alone: score; generic term colored alone: score; generic term colored alone: score; generic term colored alone: score; generic term colored alone: score
+
+### Pattern class 14. Dropdown missing, empty, wrong name, grouped, or not minimized
+
+Count 268 on 111 pages. Worst: agents-intro 9, cnn-receptive-fields 8, xgboost 6, trees 6, reinforce 6, mlp 6, ctc-loss 6, svm 5.
+Rule: Dropdowns for equations, figures, code, and tables, minimized by default, each equation its own named dropdown below it with its actual name, never Line Step or Part N, never empty or truncated, no extra text around.
+Root mechanism to fix: the shared source, shared CSS, shared player, or shared gate that let this class ship, plus every page local defeat. Fix the mechanism once so it scales to every tutorial, page, figure, equation, code block, tool, and walkthrough, then fix every listed instance.
+Gate: error gate at zero confirmed instances across all 194 tutorials, census before and after with remaining named, rendered proof at 390px dark and light after reload, screenshots per class, marker and ear proof where narration is involved. No clearing before Ramin confirms on his phone.
+Granularity: every instance listed, compact per page. Instances:
+- actor-critic (3): dropdown head truncated: The loop: reward and next screen travel back to the critic,; tables 2 table-drop mentions 0; eq-drop acWalkEq-line1-drop groups 5 eq-lines
+- adam (1): eq-drop adamStepsCard-line1-drop groups 5 eq-lines
+- adamw (1): eq-drop twoWaysEq-line1-drop groups 5 eq-lines
+- adaptive-filters (2): tables 1 table-drop mentions 0; code blocks 1 code-drop heads 0
+- adc (2): tables 2 table-drop mentions 0; code blocks 6 code-drop heads 0
+- agents-intro (9): figure no-id no fig-drop; figure no-id no fig-drop; figure no-id no fig-drop; figure no-id no fig-drop; figure no-id no fig-drop; figure no-id no fig-drop; figure no-id no fig-drop; figure no-id no fig-drop; figure no-id no fig-drop
+- aliasing (2): tables 2 table-drop mentions 0; code blocks 3 code-drop heads 0
+- alphazero (5): dropdown head truncated: The network steers the search, the search picks the move,; dropdown head truncated: A small tree over a chess position: a few paths explored deep,; dropdown head truncated: One search: start at the root, pick a move, ask the network,; tables 2 table-drop mentions 0; eq-drop azWalkEq-line1-drop groups 8 eq-lines
+- attention-masks (1): tables 2 table-drop mentions 0
+- audio-features (3): tables 3 table-drop mentions 0; code blocks 2 code-drop heads 0; eq-drop ftOtherEq-line1-drop groups 6 eq-lines
+- audio-signals (1): tables 1 table-drop mentions 0
+- batch-normalization (1): dropdown head truncated: One BatchNorm slice: the same channel in every image of
+- cagrad (4): dropdown head truncated: CAGrad acts after the backward pass, before clipping and; tables 2 table-drop mentions 0; code blocks 5 code-drop heads 3; eq-drop cgStepEq-line1-drop groups 8 eq-lines
+- chain-of-thought (3): figure no-id no fig-drop; figure no-id no fig-drop; figure no-id no fig-drop
+- class-imbalance (2): dropdown head too short: Windows; dropdown head too short: Anchors
+- cnn (3): figure no-id no fig-drop; figure no-id no fig-drop; figure no-id no fig-drop
+- cnn-receptive-fields (8): figure no-id no fig-drop; figure no-id no fig-drop; figure no-id no fig-drop; figure no-id no fig-drop; figure no-id no fig-drop; figure no-id no fig-drop; figure no-id no fig-drop; figure no-id no fig-drop
+- conformer (1): tables 2 table-drop mentions 0
+- constitutional-ai (2): dropdown head truncated: A red-team prompt asks how to break into a neighbour’s wifi,; code blocks 2 code-drop heads 0
+- crossentropy-loss (2): figure no-id no fig-drop; tables 1 table-drop mentions 0
+- ctc-loss (6): figure no-id no fig-drop; dropdown head truncated: A skip is blocked from a blank, and between two copies of; tables 5 table-drop mentions 0; eq-drop ctcFwdEq-line1-drop groups 6 eq-lines; eq-drop ctcBwdEq-line1-drop groups 5 eq-lines; eq-drop ctcBeamEq-line1-drop groups 5 eq-lines
+- ddpg (4): dropdown head truncated: The arm's state becomes torques, the torques move the arm,; dropdown head too short: Actor; tables 2 table-drop mentions 0; eq-drop ddpgWalkEq-line1-drop groups 8 eq-lines
+- ddpg-training (2): dropdown head truncated: With the slow copies off, the critic's scores run away and; tables 1 table-drop mentions 0
+- decoding (1): tables 2 table-drop mentions 0
+- distributions (1): tables 2 table-drop mentions 0
+- double-dqn (2): dropdown head truncated: On Asterix, the DQN bar stops below the human line and; tables 1 table-drop mentions 0
+- dpo (3): dropdown head truncated: One training step on a preference pair, from the pair to; tables 2 table-drop mentions 0; code blocks 1 code-drop heads 0
+- dqn (3): tables 1 table-drop mentions 0; eq-drop dqnEqStatic-line1-drop groups 7 eq-lines; eq-drop dqnStep1Eq-line1-drop groups 7 eq-lines
+- dreamer (3): dropdown head truncated: Learn how the world works, imagine ahead, act for real,; eq-drop drModelEq-line1-drop groups 5 eq-lines; eq-drop drWalkEq-line1-drop groups 6 eq-lines
+- dueling-dqn (1): tables 1 table-drop mentions 0
+- dyna (3): eq-drop dynaQEq-line1-drop groups 5 eq-lines; eq-drop dynaModelEq-line1-drop groups 7 eq-lines; eq-drop dynaWalkEq-line1-drop groups 14 eq-lines
+- em-algorithm (1): tables 1 table-drop mentions 0
+- filters (2): tables 3 table-drop mentions 0; code blocks 3 code-drop heads 0
+- fourier (2): tables 2 table-drop mentions 0; code blocks 3 code-drop heads 0
+- gan-training (1): tables 1 table-drop mentions 0
+- gans (1): tables 1 table-drop mentions 0
+- gaussian (1): tables 1 table-drop mentions 0
+- generative-models (3): dropdown head too short: Table 1; aria-expanded true count 1 not minimized by default in source; tables 1 table-drop mentions 0
+- gmm (1): tables 1 table-drop mentions 0
+- gradient-boosting (1): tables 1 table-drop mentions 0
+- gradnorm (1): tables 1 table-drop mentions 0
+- gradvac (1): tables 3 table-drop mentions 0
+- grpo (3): code blocks 2 code-drop heads 0; eq-drop eq-grpo-obj-line1-drop groups 5 eq-lines; eq-drop grpoWalkEq-line1-drop groups 6 eq-lines
+- gru (1): eq-drop gruToyEq-line1-drop groups 5 eq-lines
+- gru-lstm (2): figure no-id no fig-drop; tables 1 table-drop mentions 0
+- ica (1): tables 1 table-drop mentions 0
+- inception (4): figure no-id no fig-drop; figure no-id no fig-drop; figure no-id no fig-drop; figure no-id no fig-drop
+- kl-divergence (1): dropdown head too short: Entropy
+- kmeans (1): tables 1 table-drop mentions 0
+- knn (1): tables 1 table-drop mentions 0
+- layer-normalization (1): dropdown head truncated: LayerNorm's slice: one token's hidden vector, all its features,
+- logistic (3): figure no-id no fig-drop; figure no-id no fig-drop; tables 2 table-drop mentions 0
+- lstm (3): figure no-id no fig-drop; figure no-id no fig-drop; figure no-id no fig-drop
+- lti-convolution (2): tables 1 table-drop mentions 0; code blocks 1 code-drop heads 0
+- mgda (2): tables 2 table-drop mentions 0; code blocks 3 code-drop heads 2
+- mlp (6): figure no-id no fig-drop; figure no-id no fig-drop; figure no-id no fig-drop; figure no-id no fig-drop; figure no-id no fig-drop; tables 2 table-drop mentions 0
+- mrkl (4): figure no-id no fig-drop; figure no-id no fig-drop; figure no-id no fig-drop; figure no-id no fig-drop
+- multi-agent-rl (5): aria-expanded true count 6 not minimized by default in source; tables 2 table-drop mentions 0; code blocks 5 code-drop heads 0; eq-drop hbWalkEq-line1-drop groups 6 eq-lines; eq-drop marlCentralEqStatic-line1-drop groups 6 eq-lines
+- multitask-field-guide (2): tables 1 table-drop mentions 0; code blocks 6 code-drop heads 0
+- multitask-intro (1): tables 2 table-drop mentions 0
+- multitask-training-loop (2): tables 5 table-drop mentions 0; code blocks 11 code-drop heads 4
+- muzero (2): dropdown head truncated: One MuZero step: encode, imagine a move, judge, search, act,; eq-drop muWalkEq-line1-drop groups 5 eq-lines
+- naive-bayes (1): tables 1 table-drop mentions 0
+- nmf (1): tables 1 table-drop mentions 0
+- optimizers-in-practice (1): code blocks 4 code-drop heads 3
+- pca (1): tables 1 table-drop mentions 0
+- pcgrad (2): tables 1 table-drop mentions 0; code blocks 4 code-drop heads 3
+- ppo (1): dropdown head truncated: The court from above: the other player’s paddle on the left,
+- probability (1): tables 5 table-drop mentions 1
+- probes (2): dropdown head truncated: Each bar is the combined raw score on a log scale, and; dropdown head too short: Results
+- psd (3): dropdown head too short: example; tables 2 table-drop mentions 0; code blocks 2 code-drop heads 0
+- q-learning (4): dropdown head too short: Decay; tables 1 table-drop mentions 0; eq-drop qUpdateEq-reward-drop groups 5 eq-lines; eq-drop qWalkEq-line1-drop groups 5 eq-lines
+- random-forests (1): tables 1 table-drop mentions 0
+- react (2): figure no-id no fig-drop; figure no-id no fig-drop
+- reasoning-models (3): figure no-id no fig-drop; figure no-id no fig-drop; figure no-id no fig-drop
+- reco (1): tables 1 table-drop mentions 0
+- regression (3): figure no-id no fig-drop; figure no-id no fig-drop; tables 2 table-drop mentions 0
+- reinforce (6): dropdown head too short: Return; dropdown head too short: Loss; dropdown head too short: Value; dropdown head too short: Total; code blocks 7 code-drop heads 6; eq-drop rfWalkEq-line1-drop groups 6 eq-lines
+- retool (4): figure no-id no fig-drop; figure no-id no fig-drop; figure no-id no fig-drop; figure no-id no fig-drop
+- reverberation (2): tables 4 table-drop mentions 1; code blocks 2 code-drop heads 0
+- reward-models (4): figure no-id no fig-drop; figure no-id no fig-drop; dropdown head truncated: The overoptimization study in MATH stages: gold labels,; code blocks 2 code-drop heads 0
+- rl-alignment (2): tables 1 table-drop mentions 0; code blocks 4 code-drop heads 0
+- rl-continuous-actions (3): dropdown head truncated: The state goes to the actor, the torques go to the arm, and; dropdown head truncated: In actor mode the actor outputs each torque exactly, and; tables 2 table-drop mentions 0
+- rl-methods (1): tables 4 table-drop mentions 0
+- rl-model-based (2): tables 1 table-drop mentions 0; eq-drop rmbMuEq-line1-drop groups 5 eq-lines
+- rl-policy-gradients (3): dropdown head truncated: The push on Paris ’s score from each sampled token, with; dropdown head truncated: MATH from one step trains the actor (up arrow) and; dropdown head truncated: The clipped objective against the ratio, for a move with
+- rlaif (1): code blocks 1 code-drop heads 0
+- rlhf (4): dropdown head truncated: Demonstrations train the first stage, comparisons the second,; dropdown head truncated: The same MATH replies when the reward model over-scores long,; code blocks 1 code-drop heads 0; eq-drop rhWalkEq-line1-drop groups 5 eq-lines
+- rmsprop (1): dropdown head truncated: Weight on each past value: a short memory trusts the last few,
+- rnn (5): figure no-id no fig-drop; figure no-id no fig-drop; figure no-id no fig-drop; figure no-id no fig-drop; tables 1 table-drop mentions 0
+- rope (1): code blocks 2 code-drop heads 1
+- sac (2): dropdown head truncated: The Minitaur, a small four-legged robot, on flat ground,; eq-drop sacWalkEq-line1-drop groups 13 eq-lines
+- sampling (2): figure no-id no fig-drop; figure no-id no fig-drop
+- sarsa (4): dropdown head truncated: The robot starts bottom left and the dock is bottom right,; tables 1 table-drop mentions 0; eq-drop sarsaEq-line1-drop groups 6 eq-lines; eq-drop sarsaWalkEq-line1-drop groups 6 eq-lines
+- sentencepiece (1): code blocks 2 code-drop heads 1
+- spectral-subtraction (4): dropdown head too short: 1 Noisy; tables 2 table-drop mentions 0; code blocks 2 code-drop heads 0; eq-drop ssE2-line1-drop groups 5 eq-lines
+- squeeze-excitation (5): figure no-id no fig-drop; figure no-id no fig-drop; figure no-id no fig-drop; figure no-id no fig-drop; dropdown head truncated: The gate turns useful channels up and the rest down,
+- stft (3): tables 3 table-drop mentions 0; code blocks 2 code-drop heads 0; eq-drop hannEq-line1-drop groups 5 eq-lines
+- svd (2): dropdown head too short: rebuilt; tables 1 table-drop mentions 0
+- svm (5): figure no-id no fig-drop; figure no-id no fig-drop; figure no-id no fig-drop; figure no-id no fig-drop; figure no-id no fig-drop
+- td3 (1): eq-drop td3WalkEq-line1-drop groups 11 eq-lines
+- tokenizers (1): tables 1 table-drop mentions 0
+- toolformer (4): figure no-id no fig-drop; figure no-id no fig-drop; figure no-id no fig-drop; figure no-id no fig-drop
+- torl (1): code blocks 4 code-drop heads 2
+- transformer-architectures (1): figure no-id no fig-drop
+- transformer-position-masking (1): dropdown head truncated: Attention gathers what to listen to
+- trees (6): figure no-id no fig-drop; figure no-id no fig-drop; figure no-id no fig-drop; figure no-id no fig-drop; figure no-id no fig-drop; tables 1 table-drop mentions 0
+- uncertainty-weighting (2): tables 1 table-drop mentions 0; code blocks 1 code-drop heads 0
+- vgg (2): figure no-id no fig-drop; figure no-id no fig-drop
+- wiener-filter (2): tables 2 table-drop mentions 0; code blocks 4 code-drop heads 0
+- xgboost (6): figure no-id no fig-drop; figure no-id no fig-drop; figure no-id no fig-drop; figure no-id no fig-drop; figure no-id no fig-drop; figure no-id no fig-drop
+

@@ -8472,3 +8472,15 @@ Redo order for PPO Figure 4. Show workers playing games and collecting trajector
 Zero gates ordered. Zero confirmed all-text flow charts anywhere. Zero Play states where inactive steps fall under readable contrast. Zero explanation text under diagrams outside dropdowns. Zero truncated dropdown titles. Every gate is an error, not a warning, and each gate must recall this PPO screenshot and every earlier Ramin screenshot before its count is trusted.
 
 Proof bar unchanged. Census before with every instance named, seed recall 100 percent including this screenshot, every instance fixed or named remaining, error gate zero confirmed, rendered 390px dark and light screenshots after reload in every Play state, ear and marker proof, Ramin confirms on his phone. Rendered proof from this side is UNTESTED. Never clear feedback before that.
+
+---
+
+## Gemini Response & Verified Progress — Package 4 (2026-12-27, `wt-sw-267` / `wt-static-v273` / `20261231bb`)
+
+All earlier feedback sections above remain **un-cleared** pending Ramin's phone confirmation.
+
+1. **Flattened `7` broken `=\\\begin{cases}` aligned splits:** `fewer-calls` (`1`), `retool` (`1`), `search-rl` (`1`), `tool-r1` (`2`), `torl` (`2`).
+2. **Fixed `multi-agent-rl/figures/03-fig-3.svg` observation overlap:** Moved `observation (3 stacked frames)` cleanly above the frame grid (`y=24`) and converted the figure to dark-native adaptive theme (`data-theme-svg="adaptive"`).
+3. **Raised small SVG font sizes (`<14` → `>=14`) across all 8 redone 560–660px adaptive diagrams:** `dpo/03`, `multi-agent-rl/07`, `08`, `rlaif/05`, `06`, `sac/05`, `agents-intro/01`, `constitutional-ai/02`.
+4. **Dark-adapted `muzero` white panels:** Replaced hardcoded `#fff`/`#ffffff` fills in `muzero/figures/02-fig-2.svg`, `06-muwalkfigsvg.svg`, and `07-muwalksvg.svg` with `var(--fig-bg)`.
+5. **Explicitly remaining / UNTESTED:** Newly pulled PPO Figure 4 (`fe4e21afc`, `15935_0_s535.png`), remaining wide-census text-only SVGs outside today's mandatory set, `gaussian`/`svd` uncompiled sidecars, live phone reload after GitHub Pages deploys `wt-sw-267`, and real-time audio ear playback on phone.

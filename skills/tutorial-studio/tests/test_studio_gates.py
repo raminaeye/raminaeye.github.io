@@ -1252,6 +1252,13 @@ class TestSiteWideModernThemeAndPrivacyGates(unittest.TestCase):
                     bad.append(tdir.name)
         self.assertEqual(bad, [], f"Tutorials with site-math.js swallowed inside unclosed <style>: {bad}")
 
+    def test_walkthrough_seek_replay_resets_stale_state(self):
+        with open(os.path.join(REPO_ROOT, "walkthrough-player.js"), encoding="utf-8") as f:
+            js = f.read()
+        self.assertIn("var changed = !state.currentSeg || state.currentSeg !== seg || isSeek;", js)
+        self.assertIn("if (isSeek) {", js)
+        self.assertIn("updateForTime(seg.startSeconds, true);", js)
+
 
 if __name__ == "__main__":
     unittest.main()

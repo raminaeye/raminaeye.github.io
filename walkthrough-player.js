@@ -716,7 +716,7 @@
      here too so the download stores into the same caches; they only
      ever change when the stored format changes. */
   var DL_AUDIO_CACHE = 'wt-audio-v1';
-  var DL_STATIC_CACHE = 'wt-static-v266';
+  var DL_STATIC_CACHE = 'wt-static-v267';
   var DL_MUSIC_CACHE = 'wt-music-v1';
 
   /* What the download saves. One button caches the whole walkthrough:
@@ -5786,9 +5786,19 @@
        uses. The flag lives for this pass only; the scroll helpers
        read it and scroll instantly, and ordinary following keeps
        its smooth scroll. */
-    state.seekInstant = !!fromSeek ||
+    var isSeek = !!fromSeek ||
       (typeof state.lastTime === 'number' && Math.abs(t - state.lastTime) > 2);
-    var changed = !state.currentSeg || state.currentSeg !== seg;
+    state.seekInstant = isSeek;
+    if (isSeek) {
+      /* Every seek (back button, chapter tap, scrub, replay) is a fresh
+         landing: drop stale anchor & conversation state so pass 2 / pass 3
+         behaves identically to pass 1. */
+      state.anchorSeg = null;
+      state.anchorIdx = -1;
+      state.anchorUnit = null;
+      hideTopicMarker();
+    }
+    var changed = !state.currentSeg || state.currentSeg !== seg || isSeek;
     state.currentSeg = seg;
     if (changed) updateStepButtons();
     setSectionOutline(seg.sectionIndex);
@@ -6396,6 +6406,7 @@
     state.following = true;
     showRow3('none');
     state.audio.currentTime = seg.startSeconds;
+    updateForTime(seg.startSeconds, true);
     state.audio.play();
     updateStepButtons();
   }

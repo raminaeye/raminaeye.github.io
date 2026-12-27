@@ -28,9 +28,11 @@ python3 $T/fix_dropdown_heads.py --apply                  # 7. Populate empty/Li
 python3 $T/prune_basic_legend_terms.py --apply            # 8. Prune basic undergrad ops/punctuation from .eq-legend
 python3 $T/clean_basic_math_pedantry.py --apply           # 9. Remove basic-algebra/bracket/filler pedantry (PED-3)
 python3 $T/clean_visible_disclaimers.py --apply           # 10. Remove visible made-up/illustrative/not-measured disclaimers
-python3 $T/audit_transcript_sync.py [--apply --queue feedback/SPLICE-QUEUE.json] # 11. Keep transcripts synced with HTML & build part-splice queue
-python3 $T/sync_markers.py <slug> [--timings w.json] --apply # 12. Auto-tag, compile sidecar, verify markers in Chrome
-python3 $T/stitch_audio.py diff|stitch|splice <slug> ...  # 13. Per-unit WAV diff, stitch (-16 LUFS), or MP3 splice
+python3 $T/move_figcaptions_to_drops.py --apply           # 11. Move all <figcaption> & figure .caption into .fig-drop + Step N: prefix
+python3 $T/fix_svg_min_font.py --apply                    # 12. Raise tiny SVG <text>/<tspan> (<7.6px phone) across all figure SVGs
+python3 $T/audit_transcript_sync.py [--apply --queue feedback/SPLICE-QUEUE.json] # 13. Keep transcripts synced with HTML & build part-splice queue
+python3 $T/sync_markers.py <slug> [--timings w.json] --apply # 14. Auto-tag, compile sidecar, verify markers in Chrome
+python3 $T/stitch_audio.py diff|stitch|splice <slug> ...  # 15. Per-unit WAV diff, stitch (-16 LUFS), or MP3 splice
 ```
 
 ## Routing Table (Read `DECISIONS.md` + ONLY the Files Listed for Your Task)

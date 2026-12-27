@@ -1133,6 +1133,34 @@ class TestSiteWideModernThemeAndPrivacyGates(unittest.TestCase):
         ):
             self.assertIn(tok, wp, f"CONV-MARKER-1 missing required conversation marker token: {tok}")
 
+    def test_fix_svg_min_font_and_move_figcaptions_tools(self):
+        import importlib.util
+        spec_f = importlib.util.spec_from_file_location(
+            "fix_svg_min_font",
+            os.path.join(REPO_ROOT, "skills", "tutorial-studio", "tools", "fix_svg_min_font.py"),
+        )
+        mod_f = importlib.util.module_from_spec(spec_f)
+        spec_f.loader.exec_module(mod_f)
+        svg_in = '<svg viewBox="0 0 640 240"><text x="10" y="20" font-size="10">Tiny</text><tspan dy="4" font-size="9">sub</tspan></svg>'
+        svg_out, cnt = mod_f.fix_svg_text(svg_in)
+        self.assertEqual(cnt, 1)
+        self.assertIn('font-size="14.9"', svg_out)
+        self.assertIn('dy="4" font-size="9"', svg_out)
+
+        spec_m = importlib.util.spec_from_file_location(
+            "move_figcaptions_to_drops",
+            os.path.join(REPO_ROOT, "skills", "tutorial-studio", "tools", "move_figcaptions_to_drops.py"),
+        )
+        mod_m = importlib.util.module_from_spec(spec_m)
+        spec_m.loader.exec_module(mod_m)
+        html_in = '<figure id="f1"><svg viewBox="0 0 100 50"></svg><figcaption id="c1">Figure 1. Demo.</figcaption></figure><div class="wk-panel"><p class="wk-step-title">First idea</p></div>'
+        html_out, moved, prefixed = mod_m.process_html(html_in)
+        self.assertEqual(moved, 1)
+        self.assertEqual(prefixed, 1)
+        self.assertIn('id="c1"', html_out)
+        self.assertIn("Step 1: First idea", html_out)
+        self.assertNotIn("<figcaption", html_out)
+
 
 if __name__ == "__main__":
     unittest.main()

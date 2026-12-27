@@ -83,8 +83,7 @@ class TestAuditPageGates(unittest.TestCase):
                 '<ol class="cs-notes"><li>Sets x.</li></ol>',
             )
             errs, warns = audit_page(tmp, "t-dup.html")
-            self.assertEqual(errs, [])
-            self.assertTrue(any(w.startswith("FIG-DUP") for w in warns), warns)
+            self.assertTrue(any(e.startswith("FIG-CAP-DROP-1") for e in errs), errs)
             self.assertTrue(any(w.startswith("CODE-DROP-1") for w in warns), warns)
 
     def test_fig3_checks_svg_descendants_not_outer_figure_id(self):
@@ -1100,6 +1099,25 @@ class TestSiteWideModernThemeAndPrivacyGates(unittest.TestCase):
             )
             errs_d15, _ = audit_page(tmp, "t-diag15.html")
             self.assertTrue(any(e.startswith("DIAG-15") for e in errs_d15), errs_d15)
+            self.assertTrue(any(e.startswith("FIG-CAP-DROP-1") for e in errs_d15), errs_d15)
+
+        errs_r17, _ = mod_r.evaluate_probe_payload(
+            {
+                "theme": "dark", "innerWidth": 390, "overflowPx": 0, "preOverflowViewport": 0,
+                "codeBlockCount": 0, "unhighlightedCodeBlocks": 0, "coloredTerms": 5,
+                "meansColored": 0, "boldProseStrong": 0, "openRefsAtRest": 0,
+                "seqNavCount": 2, "topSeqHasAll": True, "bottomSeqHasAll": False,
+                "bottomSeqVisibleTitles": 2, "badEqHeads": [], "hiddenEqLines": 0,
+                "truncEqHeads": [], "disclaimerHit": "", "printAssertHits": 0,
+                "logPlotHits": 0, "outputBoxCount": 0, "badGutterCount": 0,
+                "whiteBoxes": [], "badStepDots": 0, "boxedEqTerms": 0,
+                "badDropHeads": [], "dupFigHeads": 0, "darkSvgText": [],
+                "svgBleedLeft": 0, "uncoloredEqLines": 0, "lowContrastToolText": [],
+                "visibleFigCaps": 1, "boldUnderFig": 1, "missingStepPrefix": 1,
+            },
+            rc=0, dom_len=5000,
+        )
+        self.assertTrue(any("R390-17" in e for e in errs_r17), errs_r17)
 
 
 if __name__ == "__main__":

@@ -4,7 +4,8 @@
 
 - [VM Profile and Light vs Heavy Work](#vm-profile-and-light-vs-heavy-work)
 - [90% Sustained CPU Gate](#90-sustained-cpu-gate)
-- [RAM Under 1 GB Heavy-Start Guard](#ram-under-1-gb-heavy-start-guard)
+- [Real-Pressure Heavy-Start Guard (No MemAvailable-Only Holds)](#real-pressure-heavy-start-guard-no-memavailable-only-holds)
+- [Memory vs Storage vs Cache Reporting Separation](#memory-vs-storage-vs-cache-reporting-separation)
 - [Three-Task Session Queues and Hard Concurrency Caps](#three-task-session-queues-and-hard-concurrency-caps)
 - [Responding-Error Guard](#responding-error-guard)
 
@@ -15,7 +16,7 @@ The shared host VM runs on constrained hardware (`1.5` CPUs and `6 GB` shared RA
 | Work Class | Examples | Concurrency Rule |
 |---|---|---|
 | **Light (token-bound)** | Reading source files, planning, writing transcripts or NotebookLM notes, classifying diffs, reviewing prose/math | Keep parallel light lanes full at all times so progress never stalls |
-| **Heavy (VM-bound)** | Headless Chrome / Playwright renders, TTS / audio synthesis, `faster-whisper` transcription, `ffmpeg` encoding/splicing, large repo builds | Gate strictly on CPU, free RAM (`>= 1 GB`), and load average (`< 10`); stagger starts |
+| **Heavy (VM-bound)** | Headless Chrome / Playwright renders, TTS / audio synthesis, `faster-whisper` transcription, `ffmpeg` encoding/splicing, large repo builds | Gate on real pressure only (load `< 10`, CPU `<= 90%`, PSI, swap, RSS, no stale Chrome); serialize `1` heavy lane, batch renders at `workers=1` |
 
 ## 90% Sustained CPU Gate
 
@@ -26,14 +27,28 @@ Measure CPU busy percentage as `100 - idle` from `top` or `vmstat` (reading `iow
 3. **Fill below the gate:** Under `90%` sustained CPU busy, `main` keeps worker sessions filled with work.
 4. **Pause `1` session at a time:** If CPU busy stays above `90%` for more than `5` consecutive minutes, `main` pauses **exactly `1` session** while all other sessions continue running. Re-measure over the next `5`-minute window before pausing another session.
 
-## RAM Under 1 GB Heavy-Start Guard
+## Real-Pressure Heavy-Start Guard (No MemAvailable-Only Holds)
 
-Check available memory (`MemAvailable` in `/proc/meminfo` or `vm_stat` / `free -m`) before launching any heavy process:
+**`MemAvailable < 1 GB` alone NEVER holds work.** Host virtio-balloon reclaim routinely takes back `2–2.95 GB` while memory pressure (`PSI avg10`) stays `0.00`, causing `MemAvailable` to swing `~350 MB–1.25 GB` at idle. Balloon reclaim is host reclaim, not a memory leak.
 
-- **When free RAM is `< 1 GB` (`< 1024 MB`):** Hold **only new heavy starts** — TTS / audio synthesis, `faster-whisper`, `ffmpeg`, and headless Chrome / Playwright browser renders.
-- **Never hold light refills:** Light queue refills, planning, transcript drafting, diff classification, and feedback preparation continue at full speed even while free RAM is `< 1 GB`.
-- **Single heavy slot under pressure:** While free RAM is `< 1 GB` or load average is `>= 10`, enforce **at most `1` active heavy slot** tracked by a named owner and start ledger (preferring surgical part synthesis, MP3 splice, and `base.en` serial transcription over full-file regeneration).
-- **Staggered heavy starts with headroom:** When free RAM is `>= 1 GB` and load average is `< 10`, stagger heavy starts to **at most `2` new heavy starts per `10`-minute dispatch check** so lanes never spike together. Prioritize RL/audio and player fixes first on any heavy-slot conflict.
+Hold new heavy starts (TTS, `faster-whisper`, `ffmpeg`, headless Chrome/Playwright) **ONLY** when one or more real-pressure conditions hold:
+- **Load average:** `>= 10`.
+- **Sustained CPU:** `> 90%` busy continuously for `5` minutes.
+- **Memory pressure (PSI):** `some avg10 >= 5` or `full avg10 >= 1`.
+- **Swap activity:** Active swap-in/swap-out or growing swap used.
+- **Process hygiene / RSS:** Any stale Chrome process present, or total non-daemon process RSS `> 2 GB`.
+
+When none of those hold:
+- Proceed with **one heavy lane serialized**; batch browser renders at `workers=1` and recheck Balloon, PSI, swap, and top RSS between batches.
+- **Never hold light refills:** Light queue refills, planning, transcript drafting, diff classification, and feedback prep run at full speed.
+- **Unconditional browser cleanup:** Close every browser process group on success, failure, and timeout (`0` stale Chrome processes).
+
+## Memory vs Storage vs Cache Reporting Separation
+
+Every status and cleanup report MUST keep these three categories strictly separate (mixing them is a failed report):
+- **Memory (RAM):** Report `MemAvailable`, Balloon reclaim, PSI `some`/`full avg10`, swap used & swap activity, and top process RSS.
+- **Storage (Disk):** Report `df` before and after any cleanup with filesystem, size, used, available, and percent used named.
+- **Cache (Regenerable files only):** Clean only agreed safe classes, naming bytes freed and every skipped item with its reason. Never call disk cache memory, never call Balloon reclaim a leak, never report storage freed as memory recovered, and never delete unique work as cache.
 
 ## Three-Task Session Queues and Hard Concurrency Caps
 

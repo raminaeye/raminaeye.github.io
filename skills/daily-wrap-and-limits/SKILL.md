@@ -1,6 +1,6 @@
 ---
 name: daily-wrap-and-limits
-description: Enforce the 98% weekly token wrap trigger (do not wait for 100%), the daily 3:00 to 4:00 AM ET GitHub hygiene window, the 4:00 AM ET full-speed resume, wrap audit records, VM 90% sustained CPU and 1 GB RAM heavy-task gates, and staggered Responding-Error guards.
+description: Enforce the 98% weekly token wrap trigger (do not wait for 100%), the daily 3:00 to 4:00 AM ET GitHub hygiene window, the 4:00 AM ET full-speed resume, wrap audit records, VM real-pressure heavy-task gates (load, CPU, PSI, swap, RSS, Balloon), Memory/Storage/Cache separation, and staggered Responding-Error guards.
 ---
 
 # Daily Wrap, Token Limits, and VM Load Guards
@@ -13,7 +13,7 @@ Govern when worker sessions pause, wrap up, run GitHub hygiene, and resume at fu
 
 - **`98%` weekly token wrap trigger (do not wait for `100%`):** Start wrap-up, serial push, and branch cleanup immediately when weekly usage hits **`98%`** or remaining tokens cannot carry a task. Stop starting new work, run only GitHub hygiene, disable scheduled wake-ups, and pause until verified reset.
 - **`3:00–4:00 AM ET` hygiene window:** Start `0` new work items between `3:00 AM ET` and `4:00 AM ET`. Only wrap-up reporting, serial pushes, feedback collection, and branch cleanup run in this hour.
-- **VM overload guard:** Never spawn heavy work without checking CPU (`90%` sustained over `5 min`), free RAM (`< 1 GB` holds new heavy starts), and load average (`>= 10` holds broadcasts and new heavy starts).
+- **VM overload guard (real pressure only — never `MemAvailable < 1 GB` alone):** Hold heavy starts ONLY on `load >= 10`, CPU `> 90%` sustained `5 min`, PSI `some avg10 >= 5` or `full avg10 >= 1`, active/growing swap, stale Chrome, or non-daemon RSS `> 2 GB`. Balloon reclaim is host RAM reclaim, not a leak. Keep **Memory**, **Storage**, and **Cache** strictly separate in every report.
 
 ## Routing Table
 
@@ -33,7 +33,7 @@ Govern when worker sessions pause, wrap up, run GitHub hygiene, and resume at fu
 5. Resume at `4:00 AM ET` directly from the `3:00 AM ET` remaining task lists, ordered closest to final first, with zero recounting from scratch (`references/wrap-and-token-rules.md`).
 6. Write the mandatory 6-part wrap audit record on every wrap; a wrap without a saved record did not happen (`references/wrap-and-token-rules.md`).
 7. Only `main` monitors the `90%` CPU busy sustained `5 min` gate (`100 - idle`) and pauses `1` session at a time; sessions never self-hold on spikes (`references/vm-parallel-load.md`).
-8. When free RAM is `< 1 GB`, hold only new heavy starts (TTS, `faster-whisper`, `ffmpeg`, headless Chrome), never light queue refills (`references/vm-parallel-load.md`).
+8. Never hold work on `MemAvailable < 1 GB` alone (host Balloon reclaim swings `MemAvailable`). Hold heavy starts only on real pressure (`load >= 10`, CPU `> 90%` for `5 min`, PSI `some avg10 >= 5` / `full avg10 >= 1`, active swap, stale Chrome, or non-daemon RSS `> 2 GB`); serialize `1` heavy lane, batch renders at `workers=1`, close browsers unconditionally, and keep Memory, Storage, and Cache separate in reports (`references/vm-parallel-load.md`).
 9. Keep session queues `3` tasks deep and stagger wake-ups/assignments `1`-by-`1` with acknowledgement gaps (`references/vm-parallel-load.md`).
 10. Hold broadcasts when load average is `>= 10`, checkpoint before long runs, and retry a responding-error turn once from its checkpoint without duplicating coordinators (`references/vm-parallel-load.md`).
 

@@ -373,6 +373,29 @@ JS_PROBE = r"""
         }
       }
     }
+    // R390-17: 0 visible figcaption / Figure-prefixed .caption outside .fig-drop-body/.wk-panel,
+    // 0 bold text under figures, and 0 .wk-panel .wk-step-title missing 'Step N:' prefix
+    var visibleFigCaps = 0;
+    var boldUnderFig = 0;
+    var capNodes = document.querySelectorAll('figcaption, p.caption, div.caption');
+    for (var fci = 0; fci < capNodes.length; fci++) {
+      var fcn = capNodes[fci];
+      if (fcn.closest('.fig-drop-body, .wk-panel, .eq-drop-body, .code-drop-body, .ref-drop-body, .tbl-drop-body')) continue;
+      var fcr = fcn.getBoundingClientRect();
+      var fcs = getComputedStyle(fcn);
+      if (fcr.width === 0 || fcr.height === 0 || fcs.display === 'none' || fcs.visibility === 'hidden') continue;
+      var fct2 = (fcn.textContent || '').trim();
+      if (fcn.tagName.toUpperCase() === 'FIGCAPTION' || /^Figure\s+\d+/i.test(fct2)) visibleFigCaps++;
+      if (parseInt(fcs.fontWeight || '400', 10) >= 600) boldUnderFig++;
+    }
+    var missingStepPrefix = 0;
+    var stepTitles = document.querySelectorAll('.wk-panel .wk-step-title');
+    for (var sti2 = 0; sti2 < stepTitles.length; sti2++) {
+      var stt = (stepTitles[sti2].textContent || '').trim();
+      if (stt && !/^Step\s+\d+\s*:/i.test(stt)) missingStepPrefix++;
+      var stw = parseInt(getComputedStyle(stepTitles[sti2]).fontWeight || '400', 10);
+      if (stw >= 600) boldUnderFig++;
+    }
     var out = {
       url: window.location.href,
       theme: curTheme,
@@ -407,7 +430,10 @@ JS_PROBE = r"""
       darkSvgText: darkSvgText.slice(0, 5),
       svgBleedLeft: svgBleedLeft,
       uncoloredEqLines: uncoloredEqLines,
-      lowContrastToolText: lowContrastToolText
+      lowContrastToolText: lowContrastToolText,
+      visibleFigCaps: visibleFigCaps,
+      boldUnderFig: boldUnderFig,
+      missingStepPrefix: missingStepPrefix
     };
     var sc = document.createElement('script');
     sc.type = 'application/json';
@@ -493,6 +519,11 @@ def evaluate_probe_payload(payload: dict | None, rc: int = 0, dom_len: int = 0) 
         errs.append(f"R390-15 ({theme}): darkSvgText={payload.get('darkSvgText')}, svgBleedLeft={payload.get('svgBleedLeft', 0)}")
     if payload.get("uncoloredEqLines", 0) > 0 or (theme == "dark" and payload.get("lowContrastToolText")):
         errs.append(f"R390-16 ({theme}): uncoloredEqLines={payload.get('uncoloredEqLines', 0)}, lowContrastToolText={payload.get('lowContrastToolText')}")
+    if payload.get("visibleFigCaps", 0) > 0 or payload.get("boldUnderFig", 0) > 0 or payload.get("missingStepPrefix", 0) > 0:
+        errs.append(
+            f"R390-17 ({theme}): visibleFigCaps={payload.get('visibleFigCaps', 0)}, "
+            f"boldUnderFig={payload.get('boldUnderFig', 0)}, missingStepPrefix={payload.get('missingStepPrefix', 0)}"
+        )
     return errs, False
 
 

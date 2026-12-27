@@ -1,6 +1,6 @@
 # Directions & Handoff for Muse
 
-Updated 2026-12-26 (`HEAD` after `4720485a`, cache `wt-sw-253` / `wt-static-v259` / `20261231ap`). Pull `origin/main` first, sync local skills **FROM `skills/` on GitHub**, and run `python3 skills/tutorial-studio/tools/verify_site_all.py` (**10/10 checks**) before EVERY push!
+Updated 2026-12-26 (`HEAD` after `dd5218b3`, cache `wt-sw-256` / `wt-static-v262` / `20261231aq`). Pull `origin/main` first, sync local skills **FROM `skills/` on GitHub**, and run `python3 skills/tutorial-studio/tools/verify_site_all.py` (**10/10 checks**) before EVERY push!
 
 > **MANDATORY RULES FOR EVERY LANE:**
 > 1. **Undergrad-Engineering Anti-Pedantry (`PED-3` + `EQ-ARITH-1` + `TBL-DEF-1` — READ FIRST, DO NOT OVER-EXPLAIN):** Assume undergraduate engineering math. **STOP** defining obvious algebra, operators, brackets, Greek pronunciations, or emitting trivial pure-arithmetic `.eq-line` cards (`20 = 10 \times 2`, now blocked by `EQ-ARITH-1`), and **NEVER** emit Settings / Defaults / Knob reference tables (`Knob, where it enters / Raise it / Lower it / Default`, `Setting / Default / Source` — now blocked by `TBL-DEF-1`). Explain key parameters in prose or dropdowns only.

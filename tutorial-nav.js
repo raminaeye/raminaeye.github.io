@@ -423,7 +423,7 @@
      busts the cache; the registry is baked into the script. */
   try {
     var wts = document.createElement('script');
-    wts.src = href('walkthrough-player.js?v=20261231ap');
+    wts.src = href('walkthrough-player.js?v=20261231aq');
     wts.async = true;
     (document.head || document.documentElement).appendChild(wts);
   } catch (e) { /* nav keeps working */ }
@@ -1164,7 +1164,7 @@
     'button.wt-stepdot,button.step-dot,button.dt-dot,button.nas-dot,button.ps-dot,button.walk-dot,button.cg-stepdot,button.step-btn,button.seg-btn,.seg button.step-dot,.wt-stepdot,.step-dot,.dt-dot,.nas-dot,.ps-dot,.walk-dot,.cg-stepdot,.step-btn,.seg-btn,#mrK1,#mrK2,.demo button[data-s],.demo button.duel-kbtn[data-a="1"],.walk-dots button,.dt-dots button,.nas-dots button,.demo button[data-step],.demo [class*="-dots"] button{box-sizing:border-box!important;flex:0 0 26px!important;width:26px!important;height:26px!important;min-width:26px!important;min-height:26px!important;padding:0!important;border-radius:50%!important;font-size:11px!important;font-weight:400!important;line-height:1!important;display:inline-flex!important;align-items:center!important;justify-content:center!important}' +
     /* FIG-CAP-1: Captions and readouts under diagrams stay delicate and smaller than the plot */
     'figcaption,.caption,.demo-read,.step-outcome,.walk-outcome,.rl-out,.eq-note{font-size:12.5px!important;font-weight:400!important;line-height:1.45!important;margin:6px 0 8px!important}' +
-    'figcaption .fignum,.caption .fignum,.wk-step-title,figcaption strong,figcaption b,.caption strong,.caption b{font-weight:400!important}' +
+    '.fignum,.wk-step-title,figcaption strong,figcaption b,.caption strong,.caption b{font-weight:400!important}' +
     /* TOOL-SPACE-1: Clear spacing between label and value inside tool/diagram boxes */
     '.demo strong+span,.figure strong+span,.diagram strong+span,.demo b+span,.figure b+span{margin-left:6px!important}' +
     'html[data-theme="dark"] table,html[data-theme="dark"] .datatable{border-color:#334054!important}' +

@@ -201,25 +201,20 @@ def audit_page(repo: str, html_name: str, strict_density: bool = False):
     if dbl_tex:
         errors.append(f"MATH-2 {html_name}: {len(dbl_tex)} doubled-backslash LaTeX command(s) (e.g. {dbl_tex[:3]}) will render as literal text.")
 
-    # FIG-2 / FIG-5 / DIAG-9: long captions, orphan .fig-notes, text-only SVG figures
-    for fig in body.find_all("figure"):
-        cap = fig.find("figcaption")
-        if cap and len(cap.get_text(" ", strip=True).split()) > 45 and not fig.find(class_="fig-drop"):
-            warnings.append(
-                f"FIG-2 {html_name}: figure '{fig.get('id') or '?'}' caption is "
-                f"{len(cap.get_text(' ', strip=True).split())} words. Keep the caption to one sentence and move the "
-                f"explanation into a .fig-drop (components/figure-svg.html)."
+    # FIG-CAP-DROP-1: Ban visible <figcaption> or Figure-prefixed p/div.caption outside .fig-drop-body/.wk-panel
+    for cap_el in body.find_all(["figcaption", "p", "div"]):
+        if cap_el.find_parent(class_=["fig-drop-body", "wk-panel", "eq-drop-body", "code-drop-body", "ref-drop-body", "tbl-drop-body"]):
+            continue
+        is_fc = cap_el.name == "figcaption"
+        cls = cap_el.get("class") or []
+        txt = cap_el.get_text(" ", strip=True)
+        if is_fc or ("caption" in cls and re.match(r"^Figure\s+\d+", txt, re.I)):
+            errors.append(
+                f"FIG-CAP-DROP-1 {html_name}: visible <{cap_el.name}> caption '{txt[:50]}' outside .fig-drop; run move_figcaptions_to_drops.py --apply."
             )
-        if cap:
-            ct = cap.get_text(" ", strip=True)
-            m_fnum = re.match(r"^Figure\s+(\d+)\.", ct)
-            nxt_p = fig.find_next_sibling("p")
-            if m_fnum and nxt_p:
-                pt = nxt_p.get_text(" ", strip=True)
-                if re.match(rf"^Figure\s+{m_fnum.group(1)}\s+(?:shows|illustrates|maps|traces|plots|compares|displays|lays out|walks|tracks|summarizes|captures|depicts|presents)\b", pt, re.I):
-                    warnings.append(
-                        f"FIG-DUP {html_name}: Figure {m_fnum.group(1)} caption is immediately restated by 'Figure {m_fnum.group(1)} ...' in the next paragraph. Say it once (merge caption and setup)."
-                    )
+
+    # FIG-2 / FIG-5 / DIAG-9: orphan .fig-notes, text-only SVG figures
+    for fig in body.find_all("figure"):
         svg = fig.find("svg")
         if svg:
             ntext = len(svg.find_all("text"))

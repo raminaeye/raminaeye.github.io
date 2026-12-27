@@ -20,7 +20,7 @@
 | **Hard minimum floor** | **`>= 7:00`** (reject `< 7:00` cuts) |
 | **Target sweet spot** | **`8-12 min`**, **accepted up to `22:30` (`7-22 min` window)** whenever pacing stays tight, accurate, and equation-free (never remake a clean `17-22 min` `Default` cut solely for duration!) |
 | **Regeneration & rate limit** | Up to **3 tries** when an episode fails accuracy, meta-leakage, or math reading; on generation rate limits, pause **2 hours** before retrying |
-| **VM memory & transcription** | Hold new heavy transcription starts when available RAM `< 1 GB` (`../../daily-wrap-and-limits/references/vm-parallel-load.md`); use `faster-whisper` `base.en` when `small` cannot fit in `1-2 GB` RAM, recording the `base.en` fallback plainly |
+| **VM memory & transcription** | Hold new heavy transcription starts ONLY on real pressure (`load >= 10`, CPU `> 90%` for `5 min`, PSI `some avg10 >= 5`/`full avg10 >= 1`, active swap, stale Chrome, or non-daemon RSS `> 2 GB` — never `MemAvailable < 1 GB` alone; `../../daily-wrap-and-limits/references/vm-parallel-load.md`); use `faster-whisper` `base.en` when `small` cannot fit, recording the fallback plainly |
 
 - **Customize prompt discipline (~150 words from fixed package file only):**
   - Arc: `~90s` everyday puzzle setup -> **`1` core mechanism** -> `~60s` takeaway summarizing this tutorial first.

@@ -19,7 +19,7 @@
     document.getElementById('faNext').disabled = j === T;
     var mPrev = -Infinity, mNow = -Infinity, raised = false;
     for (var t = 1; t <= j; t++) { mPrev = mNow; var mt = Math.max.apply(null, S.slice((t - 1) * B, t * B)); mNow = Math.max(mNow, mt); if (t === j) raised = (t > 1 && mNow > mPrev); }
-    var cw = 12, x0 = 40;
+    var cw = 11.5, x0 = 40;
     /* lane 1: standard */
     el('text', { x: 4, y: 14, style: 'font-size:14px;font-weight:400' }, 'standard attention');
     el('rect', { x: 4, y: 20, width: 352, height: 92, rx: 8, style: 'fill:var(--fig-panel);stroke:var(--fig-muted);stroke-width:1.4px' });

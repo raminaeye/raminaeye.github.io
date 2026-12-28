@@ -112,7 +112,7 @@
         src += '<div class="al-src">' +
           '<span class="al-srclbl">"' + t + '"</span>' +
           (revealed ? strip(scaled, "val") : flatStrip(scaled.length)) +
-          '<span class="al-srcw">&var(--fig-blue); ' + (weighed ? 'weight' : '?') + '</span>' +
+          '<span class="al-srcw">\u00D7 ' + (weighed ? Math.round(w[i] * 100) + '% weight' : '?') + '</span>' +
           (i < TOK.length - 1 ? '<span class="al-op">+</span>' : '') +
           '</div>';
       });

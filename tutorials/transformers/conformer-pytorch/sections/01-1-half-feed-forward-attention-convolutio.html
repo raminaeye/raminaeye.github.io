@@ -1,6 +1,6 @@
 <h2 id="implementation"><span class="secnum">1</span> Half feed-forward, attention, convolution, half feed-forward</h2>
 <p>The block piece by piece, starting with the <var class="term">macaron</var> FFN. Each half is a two-layer MLP, a multilayer perceptron made of stacked linear layers, whose <var class="term">residual</var> is scaled by <var class="num">\(0.5\)</var>, so each half adds only half of its feed-forward output to the residual stream, which is the macaron design.</p>
-<pre class="cs" data-cs="8,10-11"><code class="language-python">import torch.nn as nn
+<pre class="cs" data-cs="1-8,10-11"><code class="language-python">import torch.nn as nn
 (KERNEL, STRIDE, MODEL_WIDTH) = (31, 4, 256)
 P = 0.1  # dropout rate
 
@@ -16,7 +16,7 @@ class FFN(nn.Module):
 <li><span class="cs-n">2</span>Half-step residual: only half the output is added.</li>
 </ol></div></div>
 <p>Next, <var class="term">self-attention</var>. <code>MHSA</code> wraps PyTorch's built-in <code>nn.MultiheadAttention</code> with a pre-norm and a <var class="term">residual</var>. It leaves out the relative-position bonus, which is in <a href="conformer.html#mhsa">Attention with relative positions</a> (The <var class="term">Conformer</var> Block), so this attention call itself carries no frame order and order reaches it only through frame content and the convolution. Its mask <code>m</code> is True where a key is hidden, PyTorch's convention.</p>
-<pre class="cs" data-cs="6-7,9-14"><code class="language-python">MHA = nn.MultiheadAttention
+<pre class="cs" data-cs="1-7,9-14"><code class="language-python">MHA = nn.MultiheadAttention
 
 class MHSA(nn.Module):
     def __init__(self, d, n):
@@ -35,7 +35,7 @@ class MHSA(nn.Module):
 <li><span class="cs-n">2</span>Query, key and value are all the normed frames <code>q</code>, which makes it self-attention. A two-dimensional boolean <code>m</code> is shared by every batch item and head, with one entry per query and key pair; True hides that key. That shared shape cannot hide padded keys when utterances have different lengths, so a padded batch needs a mask with a batch axis or a separate padding mask. Every query row needs at least one visible key, or softmax has nothing to weight and that row becomes not a number. Padded query rows need a dummy visible key for the same reason, with their outputs dropped, or that not a number spreads through the residual and convolution into real frames. The output is added back as a residual.</li>
 </ol></div></div>
 <p>Now the <var class="term">convolution</var> module, the class <code>Conv</code>, named after the Conv term of the block. Conv1d wants channels first, hence the transposes. The padding keeps the length only for an odd kernel <var>\(k\)</var>, so PyTorch ports use an odd kernel, and this class needs that odd check, since an even kernel shrinks the time axis by one and the residual add then mismatches. BatchNorm, short for <var class="term">batch normalization</var>, rescales each channel using statistics measured over the batch and the time positions together, padded frames included. The <var class="term">depthwise</var> kernel is 31 encoder frames wide; encoder frames sit 40 ms apart, from the 10 ms filterbank hop and subsampling by four, making the span about <var class="num">\(1.24\)</var> seconds.</p>
-<pre class="cs" data-cs="6,6,6,8-13"><code class="language-python">class Conv(nn.Module):
+<pre class="cs" data-cs="1-6,6,6,8-13"><code class="language-python">class Conv(nn.Module):
     def __init__(self, d, k):
         super().__init__()
         self.ln = nn.LayerNorm(d)
@@ -56,7 +56,7 @@ class MHSA(nn.Module):
 <li><span class="cs-n">4</span>Transposes to channels first and back, with a residual around the module.</li>
 </ol></div></div>
 <p><code>ConformerBlock</code> puts the three classes together; its <code>forward</code> runs the lines from <a href="conformer.html#conformer-block">Inside the block</a> (The <var class="term">Conformer</var> Block) in order.</p>
-<pre class="cs" data-cs="4-15,17"><code class="language-python">class ConformerBlock(nn.Module):
+<pre class="cs" data-cs="1-15,17"><code class="language-python">class ConformerBlock(nn.Module):
     def __init__(self, d, n, k):
         super().__init__()
         self.ffn1 = FFN(d)
@@ -79,7 +79,7 @@ blk = ConformerBlock(256, 4, KERNEL)  # Conformer (M) sizes, odd kernel</code></
 </ol></div></div>
 <hr/>
 <p>One linear layer gives each frame a score per vocabulary item, and <var class="term">softmax</var> turns those scores (logits) into probabilities. A <a href="ctc-loss.html"><var class="term">CTC loss</var></a> (connectionist temporal classification) then aligns them with the text without anyone marking which frame belongs to which character: it lets frames emit a blank, collapses repeats, and adds up the probability of every frame-by-frame path that collapses to the right text.</p>
-<pre class="cs" data-cs="4-6,7-9,10-12"><code class="language-python">import torch, torch.nn as nn
+<pre class="cs" data-cs="1-6,7-9,10-12"><code class="language-python">import torch, torch.nn as nn
 (BATCH, SEQ_LEN, TGT_LEN, VOCAB_SIZE) = (2, 40, 8, 32)
 B, T, V = BATCH, SEQ_LEN, VOCAB_SIZE
 enc_out = torch.randn(B, T, 256)

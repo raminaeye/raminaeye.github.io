@@ -1,1 +1,1 @@
-hljs.highlightAll();
+if (window.hljs) hljs.highlightAll();

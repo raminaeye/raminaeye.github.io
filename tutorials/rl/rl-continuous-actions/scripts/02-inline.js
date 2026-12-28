@@ -107,6 +107,17 @@
       });
       document.getElementById("rcaListBtn").addEventListener("click", function () { setMode("list"); });
       document.getElementById("rcaActorBtn").addEventListener("click", function () { setMode("actor"); });
+      // Walkthrough stages, one per tool segment: list at 3 levels for the
+      // first three segments, list at 16 levels, then actor mode.
+      document.getElementById("rcaFig5").wtStep = function (ordinal) {
+        var n = Math.round(Number(ordinal));
+        if (!isFinite(n)) n = 0;
+        n = Math.max(0, Math.min(4, n));
+        if (n === 4) { setMode("actor"); return; }
+        levels = n === 3 ? 16 : 3;
+        document.getElementById("rcaLevels").value = String(levels);
+        drawGrid(); drawBar(); setMode("list");
+      };
       window.addEventListener("resize", drawBar);
       function frame() {
         var prev = t;

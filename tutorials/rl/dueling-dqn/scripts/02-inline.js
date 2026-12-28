@@ -19,15 +19,15 @@
       var g = grp('frame');
       txt(g, 96, 30, 'road frame', 'font-size:14px;font-weight:600');
       el('rect', { 'class': 'dn-box', x: 28, y: 42, width: 136, height: 58, rx: 6 }, g);
-      el('rect', { x: 81, y: 48, width: 30, height: 46, style: 'fill:#5d6d7e' }, g);
-      el('line', { x1: 96, y1: 48, x2: 96, y2: 94, style: 'stroke:#f9e79f;stroke-width:2px;stroke-dasharray:6 5' }, g);
-      el('rect', { x: 88, y: 78, width: 16, height: 14, rx: 2, style: 'fill:#c0392b' }, g);
+      el('rect', { x: 81, y: 48, width: 30, height: 46, style: 'fill:var(--fig-muted)' }, g);
+      el('line', { x1: 96, y1: 48, x2: 96, y2: 94, style: 'stroke:var(--fig-amber-fill);stroke-width:2px;stroke-dasharray:6 5' }, g);
+      el('rect', { x: 88, y: 78, width: 16, height: 14, rx: 2, style: 'fill:var(--fig-rose)' }, g);
       /* single-stream inset, bottom left */
       g = grp('inset');
       txt(g, 96, 184, 'single-stream', 'font-size:13px;font-weight:600');
       el('rect', { 'class': 'dn-box', x: 28, y: 196, width: 136, height: 52, rx: 6 }, g);
       [0, 1, 2, 3].forEach(function (i) {
-        el('rect', { x: 48 + i * 26, y: 214, width: 16, height: 14, rx: 1, style: 'fill:' + (i === 0 ? '#a04000' : '#d5dbdb') }, g);
+        el('rect', { x: 48 + i * 26, y: 214, width: 16, height: 14, rx: 1, style: 'fill:' + (i === 0 ? 'var(--fig-amber)' : 'var(--fig-grid)') }, g);
       });
       /* frame into shared layers */
       g = grp('arFS'); arrow(g, 168, 71, 224, 71);
@@ -41,14 +41,14 @@
       /* value head, top right, one bar */
       g = grp('vhead');
       el('rect', { 'class': 'dn-live', x: 428, y: 42, width: 144, height: 52, rx: 6 }, g);
-      txt(g, 500, 64, 'value head', 'font-size:14px;font-weight:700;fill:#1b4f72');
-      el('rect', { x: 452, y: 76, width: 96, height: 9, rx: 2, style: 'fill:#196f3d' }, g);
+      txt(g, 500, 64, 'value head', 'font-size:14px;font-weight:700;fill:var(--fig-blue)');
+      el('rect', { x: 452, y: 76, width: 96, height: 9, rx: 2, style: 'fill:var(--fig-teal)' }, g);
       /* advantage head, bottom middle, one bar per move */
       g = grp('ahead');
       el('rect', { 'class': 'dn-live', x: 228, y: 176, width: 136, height: 46, rx: 6 }, g);
-      txt(g, 296, 196, 'advantage head', 'font-size:14px;font-weight:700;fill:#1b4f72');
+      txt(g, 296, 196, 'advantage head', 'font-size:14px;font-weight:700;fill:var(--fig-blue)');
       [12, 6, 9, 4].forEach(function (h, i) {
-        el('rect', { x: 252 + i * 26, y: 218 - h, width: 14, height: h, style: 'fill:#0e6b59' }, g);
+        el('rect', { x: 252 + i * 26, y: 218 - h, width: 14, height: h, style: 'fill:var(--fig-teal)' }, g);
       });
       /* advantage into the averaging box */
       g = grp('arAA'); arrow(g, 296, 226, 296, 238);
@@ -66,15 +66,15 @@
       txt(g, 500, 188, 'move scores', 'font-size:14px;font-weight:700');
       [8, 4, 6, 3].forEach(function (h, i) {
         var cx = 438 + i * 44;
-        el('rect', { x: cx - 14, y: 206, width: 28, height: 34, style: 'fill:#196f3d' }, g);
-        el('rect', { x: cx - 14, y: 206 - h, width: 28, height: h, style: 'fill:#0e6b59' }, g);
+        el('rect', { x: cx - 14, y: 206, width: 28, height: 34, style: 'fill:var(--fig-teal)' }, g);
+        el('rect', { x: cx - 14, y: 206 - h, width: 28, height: h, style: 'fill:var(--fig-teal)' }, g);
       });
       ['left', 'right', 'straight', 'brake'].forEach(function (s, i) {
         txt(g, 438 + i * 44, 260, s, 'font-size:11.5px');
       });
       /* the played move's score, marked at the training stage */
       g = grp('played');
-      el('rect', { x: 420, y: 194, width: 36, height: 52, rx: 3, style: 'fill:none;stroke:#a04000;stroke-width:2.5px;stroke-dasharray:5 3' }, g);
+      el('rect', { x: 420, y: 194, width: 36, height: 52, rx: 3, style: 'fill:none;stroke:var(--fig-amber);stroke-width:2.5px;stroke-dasharray:5 3' }, g);
 
       var STAGE = [
         ['frame', 'arFS', 'shared'],

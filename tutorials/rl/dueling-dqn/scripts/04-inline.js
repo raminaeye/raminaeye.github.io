@@ -16,49 +16,49 @@
 
       /* road strip */
       var road = el('g', {}, svg);
-      el('rect', { x: 8, y: 8, width: 344, height: 100, rx: 6, style: 'fill:#e8f8f5;stroke:#d5dbdb;stroke-width:1.2px' }, road);
-      el('rect', { x: 140, y: 8, width: 80, height: 100, style: 'fill:#5d6d7e' }, road);
-      el('line', { x1: 146, y1: 8, x2: 146, y2: 108, style: 'stroke:#ffffff;stroke-width:2px' }, road);
-      el('line', { x1: 214, y1: 8, x2: 214, y2: 108, style: 'stroke:#ffffff;stroke-width:2px' }, road);
-      dash = el('line', { x1: 180, y1: 8, x2: 180, y2: 108, style: 'stroke:#f9e79f;stroke-width:2.5px;stroke-dasharray:12 10' }, road);
+      el('rect', { x: 8, y: 8, width: 344, height: 100, rx: 6, style: 'fill:var(--fig-teal-fill);stroke:var(--fig-grid);stroke-width:1.2px' }, road);
+      el('rect', { x: 140, y: 8, width: 80, height: 100, style: 'fill:var(--fig-muted)' }, road);
+      el('line', { x1: 146, y1: 8, x2: 146, y2: 108, style: 'stroke:var(--fig-bg);stroke-width:2px' }, road);
+      el('line', { x1: 214, y1: 8, x2: 214, y2: 108, style: 'stroke:var(--fig-bg);stroke-width:2px' }, road);
+      dash = el('line', { x1: 180, y1: 8, x2: 180, y2: 108, style: 'stroke:var(--fig-amber-fill);stroke-width:2.5px;stroke-dasharray:12 10' }, road);
       carAhead = el('g', {}, road);
-      el('rect', { x: 172, y: 28, width: 16, height: 22, rx: 3, style: 'fill:#1f618d' }, carAhead);
-      el('rect', { x: 175, y: 34, width: 10, height: 6, rx: 1, style: 'fill:#aed6f1' }, carAhead);
+      el('rect', { x: 172, y: 28, width: 16, height: 22, rx: 3, style: 'fill:var(--fig-blue)' }, carAhead);
+      el('rect', { x: 175, y: 34, width: 10, height: 6, rx: 1, style: 'fill:var(--fig-blue-fill)' }, carAhead);
       /* Extra road traffic, shown by the cars setting: one more car with
          a few cars nearby, two more when the road is busy. */
       carMid = el('g', {}, road);
-      el('rect', { x: 150, y: 56, width: 16, height: 22, rx: 3, style: 'fill:#1f618d' }, carMid);
-      el('rect', { x: 153, y: 62, width: 10, height: 6, rx: 1, style: 'fill:#aed6f1' }, carMid);
+      el('rect', { x: 150, y: 56, width: 16, height: 22, rx: 3, style: 'fill:var(--fig-blue)' }, carMid);
+      el('rect', { x: 153, y: 62, width: 10, height: 6, rx: 1, style: 'fill:var(--fig-blue-fill)' }, carMid);
       carFar = el('g', {}, road);
-      el('rect', { x: 198, y: 34, width: 16, height: 22, rx: 3, style: 'fill:#1f618d' }, carFar);
-      el('rect', { x: 201, y: 40, width: 10, height: 6, rx: 1, style: 'fill:#aed6f1' }, carFar);
+      el('rect', { x: 198, y: 34, width: 16, height: 22, rx: 3, style: 'fill:var(--fig-blue)' }, carFar);
+      el('rect', { x: 201, y: 40, width: 10, height: 6, rx: 1, style: 'fill:var(--fig-blue-fill)' }, carFar);
       var player = el('g', {}, road);
-      el('rect', { x: 172, y: 78, width: 16, height: 22, rx: 3, style: 'fill:#c0392b' }, player);
-      el('rect', { x: 175, y: 84, width: 10, height: 6, rx: 1, style: 'fill:#aed6f1' }, player);
+      el('rect', { x: 172, y: 78, width: 16, height: 22, rx: 3, style: 'fill:var(--fig-rose)' }, player);
+      el('rect', { x: 175, y: 84, width: 10, height: 6, rx: 1, style: 'fill:var(--fig-blue-fill)' }, player);
       /* network panel */
       var panel = el('g', {}, svg);
       el('rect', { x: 20, y: 122, width: 320, height: 26, rx: 5, 'class': 'dn-box' }, panel);
       txt(panel, 180, 139, 'shared layers', 'font-size:12.5px;font-weight:700');
-      txt(panel, 20, 172, 'value', 'font-size:13px;font-weight:700;fill:#196f3d', 'start');
-      el('rect', { x: 90, y: 160, width: 200, height: 14, rx: 2, style: 'fill:none;stroke:#d5dbdb;stroke-width:1px' }, panel);
-      vBar = el('rect', { x: 90, y: 160, width: 120, height: 14, rx: 2, style: 'fill:#196f3d' }, panel);
-      txt(panel, 20, 205, 'advantage', 'font-size:13px;font-weight:700;fill:#0e6b59', 'start');
-      el('line', { x1: 22, y1: 240, x2: 338, y2: 240, style: 'stroke:#95a5a6;stroke-width:1.5px' }, panel);
-      txt(panel, 20, 306, 'move scores', 'font-size:13px;font-weight:700;fill:#8e44ad', 'start');
-      el('line', { x1: 22, y1: 356, x2: 338, y2: 356, style: 'stroke:#95a5a6;stroke-width:1.5px' }, panel);
+      txt(panel, 20, 172, 'value', 'font-size:13px;font-weight:700;fill:var(--fig-teal)', 'start');
+      el('rect', { x: 90, y: 160, width: 200, height: 14, rx: 2, style: 'fill:none;stroke:var(--fig-grid);stroke-width:1px' }, panel);
+      vBar = el('rect', { x: 90, y: 160, width: 120, height: 14, rx: 2, style: 'fill:var(--fig-teal)' }, panel);
+      txt(panel, 20, 205, 'advantage', 'font-size:13px;font-weight:700;fill:var(--fig-teal)', 'start');
+      el('line', { x1: 22, y1: 240, x2: 338, y2: 240, style: 'stroke:var(--fig-muted);stroke-width:1.5px' }, panel);
+      txt(panel, 20, 306, 'move scores', 'font-size:13px;font-weight:700;fill:var(--fig-violet)', 'start');
+      el('line', { x1: 22, y1: 356, x2: 338, y2: 356, style: 'stroke:var(--fig-muted);stroke-width:1.5px' }, panel);
       /* chart */
       var chart = el('g', {}, svg);
-      el('line', { x1: 40, y1: 384, x2: 58, y2: 384, style: 'stroke:#8e44ad;stroke-width:2.5px' }, chart);
-      txt(chart, 62, 388, 'dueling', 'font-size:12px;fill:#8e44ad', 'start');
-      el('line', { x1: 120, y1: 384, x2: 138, y2: 384, style: 'stroke:#a04000;stroke-width:2.5px' }, chart);
-      txt(chart, 142, 388, 'single-stream', 'font-size:12px;fill:#a04000', 'start');
-      el('line', { x1: 40, y1: 395, x2: 40, y2: 485, style: 'stroke:#95a5a6;stroke-width:1.5px' }, chart);
-      el('line', { x1: 40, y1: 485, x2: 350, y2: 485, style: 'stroke:#95a5a6;stroke-width:1.5px' }, chart);
+      el('line', { x1: 40, y1: 384, x2: 58, y2: 384, style: 'stroke:var(--fig-violet);stroke-width:2.5px' }, chart);
+      txt(chart, 62, 388, 'dueling', 'font-size:12px;fill:var(--fig-violet)', 'start');
+      el('line', { x1: 120, y1: 384, x2: 138, y2: 384, style: 'stroke:var(--fig-amber);stroke-width:2.5px' }, chart);
+      txt(chart, 142, 388, 'single-stream', 'font-size:12px;fill:var(--fig-amber)', 'start');
+      el('line', { x1: 40, y1: 395, x2: 40, y2: 485, style: 'stroke:var(--fig-muted);stroke-width:1.5px' }, chart);
+      el('line', { x1: 40, y1: 485, x2: 350, y2: 485, style: 'stroke:var(--fig-muted);stroke-width:1.5px' }, chart);
       var errLab = txt(chart, 28, 440, 'error', 'font-size:12px;font-weight:600');
       errLab.setAttribute('transform', 'rotate(-90 28 440)');
       txt(chart, 195, 505, 'training time', 'font-size:12px');
-      lineD = el('polyline', { style: 'fill:none;stroke:#8e44ad;stroke-width:2.5px', points: '' }, chart);
-      lineS = el('polyline', { style: 'fill:none;stroke:#a04000;stroke-width:2.5px', points: '' }, chart);
+      lineD = el('polyline', { style: 'fill:none;stroke:var(--fig-violet);stroke-width:2.5px', points: '' }, chart);
+      lineS = el('polyline', { style: 'fill:none;stroke:var(--fig-amber);stroke-width:2.5px', points: '' }, chart);
       /* tick row */
       var tickG = el('g', {}, svg);
       txt(tickG, 90, 532, 'single-stream outputs;', 'font-size:12px', 'start');
@@ -73,9 +73,9 @@
         advBars = []; scoBars = []; advLabs = []; ticks = [];
         var i;
         for (i = 0; i < state.K; i++) {
-          advBars.push(el('rect', { x: barX(i), y: 239, width: barW(), height: 2, style: 'fill:#0e6b59' }, panel));
-          scoBars.push(el('rect', { x: barX(i), y: 354, width: barW(), height: 2, style: 'fill:#8e44ad' }, panel));
-          ticks.push(el('rect', { x: 22 + i * 3, y: 520, width: 2, height: 12, style: 'fill:#d5dbdb' }, tickG));
+          advBars.push(el('rect', { x: barX(i), y: 239, width: barW(), height: 2, style: 'fill:var(--fig-teal)' }, panel));
+          scoBars.push(el('rect', { x: barX(i), y: 354, width: barW(), height: 2, style: 'fill:var(--fig-violet)' }, panel));
+          ticks.push(el('rect', { x: 22 + i * 3, y: 520, width: 2, height: 12, style: 'fill:var(--fig-grid)' }, tickG));
         }
         if (state.K === 20) {
           for (i = 0; i < 4; i++) advLabs.push(txt(panel, 60 + i * 80, 284, NAMES[i], 'font-size:13px'));
@@ -120,7 +120,7 @@
         carAhead.setAttribute('transform', 'translate(0,' + ((state.frame % 4) * 8) + ')');
         dash.setAttribute('stroke-dashoffset', String(-((state.frame * 8) % 22)));
         vBar.setAttribute('width', String(Math.max(0, Math.min(200, V / 2.5 * 200))));
-        vBar.setAttribute('stroke', state.playing ? '#196f3d' : 'none');
+        vBar.style.stroke = state.playing ? 'var(--fig-teal)' : 'none';
         vBar.setAttribute('stroke-width', state.playing ? '3' : '0');
         for (i = 0; i < K; i++) {
           var di = dispIdx(i), h = Math.abs(A[i]) * 30, b = advBars[di];
@@ -143,7 +143,7 @@
         }
         lineD.setAttribute('points', ptsD); lineS.setAttribute('points', ptsS);
         var played = dispIdx(snap.played);
-        ticks.forEach(function (t, j) { t.setAttribute('style', 'fill:' + (j === played ? '#a04000' : '#d5dbdb')); });
+        ticks.forEach(function (t, j) { t.setAttribute('style', 'fill:' + (j === played ? 'var(--fig-amber)' : 'var(--fig-grid)')); });
         var out = document.getElementById('duelToolOut');
         var road = car ? 'Moves matter now' : 'Moves barely matter';
         /* The readout changes only at frames 0 and 30 of a run, then at the

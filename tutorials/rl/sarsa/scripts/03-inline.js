@@ -47,12 +47,12 @@
         F.robot(svg, f.cx(here[1]), f.cy(here[0]), 7);
         /* panel titles and column labels */
         F.txt(svg, 78, 116, 'this square', 'font-size:14px;font-weight:700');
-        F.txt(svg, 294, 116, 'next square', 'font-size:14px;font-weight:700' + ((st >= 3) ? ';fill:#196f3d' : ';fill:#95a5a6'));
+        F.txt(svg, 294, 116, 'next square', 'font-size:14px;font-weight:700' + ((st >= 3) ? ';fill:var(--fig-teal)' : ';fill:var(--fig-muted)'));
         for (k = 0; k < 4; k++) {
-          F.txt(svg, LCOL[k], 134, MOVE[k], 'font-size:14px' + (st >= 1 && k === D.a ? ';font-weight:700;fill:#a04000' : ''));
-          F.txt(svg, RCOL[k], 134, MOVE[k], 'font-size:14px' + ((st >= 3) ? '' : ';fill:#95a5a6'));
+          F.txt(svg, LCOL[k], 134, MOVE[k], 'font-size:14px' + (st >= 1 && k === D.a ? ';font-weight:700;fill:var(--fig-amber)' : ''));
+          F.txt(svg, RCOL[k], 134, MOVE[k], 'font-size:14px' + ((st >= 3) ? '' : ';fill:var(--fig-muted)'));
         }
-        F.txt(svg, LCOL[4], 134, 'target', 'font-size:14px;font-weight:700' + (st >= 3 ? ';fill:#196f3d' : ';fill:#95a5a6'));
+        F.txt(svg, LCOL[4], 134, 'target', 'font-size:14px;font-weight:700' + (st >= 3 ? ';fill:var(--fig-teal)' : ';fill:var(--fig-muted)'));
         for (k = 0; k < 4; k++) {
           F.el('rect', { 'class': 'qb-track', x: LCOL[k] - BW / 2, y: TOP, width: BW, height: MAXL, rx: 2 }, svg);
           F.el('rect', { 'class': 'qb-track', x: RCOL[k] - BW / 2, y: TOP, width: BW, height: MAXL, rx: 2 }, svg);
@@ -70,16 +70,16 @@
           var v = (st >= 5 && k === D.a) ? newv : D.rowS[k];
           bar(LCOL[k], v, D.scale, (st >= 1 && k !== D.a) ? 'qb-bar qb-dim' : 'qb-bar');
         }
-        if (st >= 1) F.txt(svg, LCOL[D.a], 282, 'played', 'font-size:14px;font-weight:700;fill:#a04000');
+        if (st >= 1) F.txt(svg, LCOL[D.a], 282, 'played', 'font-size:14px;font-weight:700;fill:var(--fig-amber)');
         if (st >= 5) F.el('rect', { 'class': 'qb-old', x: LCOL[D.a] - BW / 2, y: TOP, width: BW, height: len(guess, D.scale), rx: 2 }, svg);
         /* the token: on the played bar first, then on the drawn next bar */
         var tokX = st < 3 ? LCOL[D.a] : RCOL[D.drawNext];
-        var tok = F.el('circle', { 'class': 'sr-token', cx: tokX, cy: TOP + 10, r: 7, style: 'fill:#ffffff' }, svg);
+        var tok = F.el('circle', { 'class': 'sr-token', cx: tokX, cy: TOP + 10, r: 7, style: 'fill:var(--fig-panel)' }, svg);
         /* next square's row */
         if (st >= 3) {
           for (k = 0; k < 4; k++) bar(RCOL[k], D.rowN[k], D.scale, 'qb-bar');
           if (st >= 3) F.el('rect', { 'class': 'qb-best', x: RCOL[best] - BW / 2 - 3, y: TOP - 3, width: BW + 6, height: len(D.rowN[best], D.scale) + 6, rx: 3, style: 'opacity:.45' }, svg);
-          F.txt(svg, RCOL[D.drawNext], 282, st === 3 ? 'explore' : 'next move', 'font-size:14px;font-weight:700' + (st === 3 ? ';fill:#a04000' : ';fill:#196f3d'));
+          F.txt(svg, RCOL[D.drawNext], 282, st === 3 ? 'explore' : 'next move', 'font-size:14px;font-weight:700' + (st === 3 ? ';fill:var(--fig-amber)' : ';fill:var(--fig-teal)'));
           svg.appendChild(tok);
         }
         /* the target column */

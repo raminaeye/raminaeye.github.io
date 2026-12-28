@@ -21,7 +21,7 @@
           var x = o.x0 + c * o.cell, y = o.y0 + r * o.cell, fog = o.fog && o.fog(r, c);
           var cls = fog ? 'qf-fog' : isLedge(r, c) ? 'qf-ledge' : isDock(r, c) ? 'qf-dock' : 'qf-floor';
           cells[r + ',' + c] = el('rect', { 'class': cls, x: x, y: y, width: o.cell, height: o.cell }, g);
-          if (fog) txt(g, x + o.cell / 2, y + o.cell / 2 + 5, '?', 'font-size:' + Math.round(o.cell * .5) + 'px;font-weight:700;fill:#5d6d7e');
+          if (fog) txt(g, x + o.cell / 2, y + o.cell / 2 + 5, '?', 'font-size:' + Math.round(o.cell * .5) + 'px;font-weight:700;fill:var(--fig-muted)');
           else if (isDock(r, c)) bolt(g, x + o.cell / 2, y + o.cell / 2, o.cell * .62);
         }
         return { g: g, cells: cells, cx: function (c) { return o.x0 + c * o.cell + o.cell / 2; }, cy: function (r) { return o.y0 + r * o.cell + o.cell / 2; } };

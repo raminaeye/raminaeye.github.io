@@ -248,7 +248,7 @@
       for (var i = 0; i < parts.length; i++) svg.appendChild(parts[i]);
       out.textContent = outcomes[k];
       syncEq('ddpgTrainEq', DDEQMAP[k].lines, DDEQMAP[k].terms);
-      dots.forEach(function (d, i) { d.classList.toggle('active', i === k); });
+      dots.forEach(function (d, i) { d.classList.toggle('active', i === k); d.setAttribute('aria-pressed', i === k ? 'true' : 'false'); });
       prev.disabled = (k === 0);
       next.disabled = (k === 5);
       /* The soft-update card stays visible at every step so its dropdown

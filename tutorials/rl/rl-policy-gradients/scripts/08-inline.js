@@ -40,11 +40,11 @@
         }
         /* The objective: rises with the ratio, flat past the edge. */
         var d='M'+px(0).toFixed(1)+','+py(0).toFixed(1)+' L'+px(hi).toFixed(1)+','+py(hi).toFixed(1)+' L'+px(2).toFixed(1)+','+py(hi).toFixed(1);
-        el('path',{id:'ppcClip-curve',d:d,fill:'none',stroke:'#1f618d','stroke-width':2.5});
+        el('path',{id:'ppcClip-curve',d:d,fill:'none',stroke:'var(--fig-blue)','stroke-width':2.5});
         /* Paris, past the edge, counted at the edge: a hollow ring,
            so the line shows through. */
         var pr=1.6;
-        el('circle',{id:'ppcClip-paris-ring',cx:px(pr),cy:py(hi),r:5,fill:'none',stroke:'#2c3e50','stroke-width':2});
+        el('circle',{id:'ppcClip-paris-ring',cx:px(pr),cy:py(hi),r:5,fill:'none',stroke:'var(--fig-ink)','stroke-width':2});
         el('text',{x:px(pr),y:py(hi)-12,'text-anchor':'middle','class':'ppc-leg'},'Paris',svg);
         if(e===0) out.textContent='With \u03b5 of 0, the band collapses to 1, so any move past 1 counts at 1.';
         else out.textContent='With \u03b5 of '+e.toFixed(2)+', the band runs '+lo.toFixed(2)+' to '+hi.toFixed(2)+', and Paris past '+hi.toFixed(2)+' counts at '+hi.toFixed(2)+'.';

@@ -19,26 +19,26 @@
         var blueG=el('g',{id:'acN-real-rewards'}), whiteG=el('g',{id:'acN-covered-steps'});
         for(i=0;i<STEPS;i++){
             x=X0+i*(BW+GAP);
-            if(i<nn) el('rect',{x:x,y:Y,width:BW,height:BH,fill:'#1f618d'},null,blueG);
-            else el('rect',{x:x,y:Y,width:BW,height:BH,fill:'none',stroke:'#7f8c8d','stroke-width':1.5},null,whiteG);
+            if(i<nn) el('rect',{x:x,y:Y,width:BW,height:BH,fill:'var(--fig-blue)'},null,blueG);
+            else el('rect',{x:x,y:Y,width:BW,height:BH,fill:'none',stroke:'var(--fig-muted)','stroke-width':1.5},null,whiteG);
         }
         /* The critic's guess, one box after the steps. It counts only
            while n is below the whole return; at n of 10 the full
            return needs no guess, so the box stays empty. */
         var gx=X0+STEPS*(BW+GAP)+8;
         var guessG=el('g',{id:'acN-critics-guess'});
-        if(nn<STEPS) el('rect',{x:gx,y:Y,width:BW,height:BH,fill:'#7d3c98'},null,guessG);
-        else el('rect',{x:gx,y:Y,width:BW,height:BH,fill:'none',stroke:'#7f8c8d','stroke-width':1.5},null,guessG);
+        if(nn<STEPS) el('rect',{x:gx,y:Y,width:BW,height:BH,fill:'var(--fig-violet)'},null,guessG);
+        else el('rect',{x:gx,y:Y,width:BW,height:BH,fill:'none',stroke:'var(--fig-muted)','stroke-width':1.5},null,guessG);
         /* The split marker: a line at the boundary with the n label. */
         var bx=X0+nn*(BW+GAP)-GAP/2;
-        el('line',{id:'acN-split',x1:bx,y1:Y-8,x2:bx,y2:Y+BH+8,stroke:'#2c3e50','stroke-width':2});
+        el('line',{id:'acN-split',x1:bx,y1:Y-8,x2:bx,y2:Y+BH+8,stroke:'var(--fig-ink)','stroke-width':2});
         el('text',{x:bx,y:Y-14,'text-anchor':'middle','class':'acn-leg'},'n = '+nn,svg);
         /* Legend: what each colour is. */
-        el('rect',{x:X0,y:Y+BH+22,width:14,height:14,fill:'#1f618d'});
+        el('rect',{x:X0,y:Y+BH+22,width:14,height:14,fill:'var(--fig-blue)'});
         el('text',{x:X0+20,y:Y+BH+34,'class':'acn-leg'},'real rewards',svg);
-        el('rect',{x:X0+140,y:Y+BH+22,width:14,height:14,fill:'#7d3c98'});
+        el('rect',{x:X0+140,y:Y+BH+22,width:14,height:14,fill:'var(--fig-violet)'});
         el('text',{x:X0+160,y:Y+BH+34,'class':'acn-leg'},'critic\u2019s guess',svg);
-        el('rect',{x:X0,y:Y+BH+44,width:14,height:14,fill:'none',stroke:'#7f8c8d','stroke-width':1.5});
+        el('rect',{x:X0,y:Y+BH+44,width:14,height:14,fill:'none',stroke:'var(--fig-muted)','stroke-width':1.5});
         el('text',{x:X0+20,y:Y+BH+56,'class':'acn-leg'},'steps the guess covers',svg);
         if(nn>=STEPS) out.textContent='With n of '+nn+', all ten real rewards count and the critic\u2019s guess never takes over: the full return.';
         else if(nn===1) out.textContent='With n of 1, one real reward counts, then the critic\u2019s guess takes over: the one-step return.';

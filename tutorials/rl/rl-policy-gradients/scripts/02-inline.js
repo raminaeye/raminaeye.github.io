@@ -57,7 +57,7 @@ function btReadout(h,k,b){
                 bars.push(el('rect', { id: 'rmpBars-bar-' + BT_NAMES[i].toLowerCase(), 'class': 'rmp-bar', x: BX[i], y: BASE, width: BW, height: 0 }));
                 pcts.push(el('text', { 'class': 'rmp-pct', x: BX[i] + BW / 2, y: BASE - 5, 'text-anchor': 'middle', style: 'font-size:12px' }, ''));
                 names.push(el('text', { x: BX[i] + BW / 2, y: 138, 'text-anchor': 'middle', style: 'font-size:12px;font-weight:700' }, BT_NAMES[i]));
-                qws.push(el('text', { x: BX[i] + BW / 2, y: 156, 'text-anchor': 'middle', style: 'font-size:12px;fill:#c0392b' }, BT_QW[i]));
+                qws.push(el('text', { x: BX[i] + BW / 2, y: 156, 'text-anchor': 'middle', style: 'font-size:12px;fill:var(--fig-rose)' }, BT_QW[i]));
             }
             arrowG = el('g', { id: 'rmpBars-arrow' });
         }
@@ -69,7 +69,7 @@ function btReadout(h,k,b){
             var cls = up ? 'rmp-up' : 'rmp-dn', hd = Math.min(8, L), tip = AY + dir * L, neck = tip - dir * hd;
             el('line', { 'class': 'rmp-axis', x1: x - 8, x2: x + 8, y1: AY, y2: AY }, null, arrowG);
             if (L - hd > 0) el('rect', { 'class': cls, x: x - 2, y: Math.min(AY, neck).toFixed(1), width: 4, height: (L - hd).toFixed(1) }, null, arrowG);
-            var al = el('text', { x: x + 10, y: AY + (up ? -3 : 14), style: 'font-size:12px;fill:#7d3c98' }, null, arrowG);
+            var al = el('text', { x: x + 10, y: AY + (up ? -3 : 14), style: 'font-size:12px;fill:var(--fig-violet)' }, null, arrowG);
             el('tspan', { 'class': 'mvar' }, 'A', al);
             el('tspan', null, up ? ' +' : ' \\u2212', al);
             if (hd > 0) el('polygon', { 'class': cls, points: x + ',' + tip.toFixed(1) + ' ' + (x - 6) + ',' + neck.toFixed(1) + ' ' + (x + 6) + ',' + neck.toFixed(1) }, null, arrowG);
@@ -78,7 +78,7 @@ function btReadout(h,k,b){
         /* Same text as btReadout, with A, G and b in their eq-card colours. */
         function readHTML(h, r, bb) {
             if (r === 0) return btReadout(h, 0, bb);
-            var s = h[r], cA = '#7d3c98';
+            var s = h[r], cA = 'var(--fig-violet)';
             return BT_NAMES[s.a] + ' drawn, ' + span(cA, '<var>A</var>') + ' pushes ' + (s.A >= 0 ? 'up' : 'down') + '.';
         }
         /* Recompute every run for the new b; same seeds at every b, so only the pushes change. */

@@ -11,7 +11,7 @@
     function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
     function softmax(th){var m=Math.max.apply(null,th),e=th.map(function(x){return Math.exp(x-m);}),s=e.reduce(function(a,b){return a+b;},0);return e.map(function(x){return x/s;});}
     var Q=[5,4,3], Z0=[0,-0.51,-0.92], STEPS=60, RUNS=20, NAMES=['Paris','The','London'];
-    var COLORS=['#1f618d','#af601a','#5f6b6d'];
+    var COLORS=['var(--fig-blue)','var(--fig-amber)','var(--fig-muted)'];
     function run(seed, lr, gamma, beta){
         var rnd=mulberry32(seed), z=Z0.slice(), hist=[softmax(z)];
         for(var e=0;e<STEPS;e++){

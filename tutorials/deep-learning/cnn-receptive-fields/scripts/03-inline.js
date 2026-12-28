@@ -19,8 +19,8 @@
                 r.setAttribute("y", row.y);
                 r.setAttribute("width", size);
                 r.setAttribute("height", size);
-                r.setAttribute("fill", hot ? "#4a7880" : "#ecf0f1");
-                r.setAttribute("stroke", hot ? "#33565c" : "#bdc3c7");
+                r.style.fill = hot ? "var(--fig-teal)" : "var(--fig-bg)";
+                r.style.stroke = hot ? "var(--fig-ink)" : "var(--fig-border)";
                 r.setAttribute("stroke-width", hot ? 2 : 1);
                 g.appendChild(r);
             }

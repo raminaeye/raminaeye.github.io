@@ -115,7 +115,7 @@
       cur = i;
       drawR1(i);
       setNote(i);
-      dots.forEach(function (d, j) { d.classList.toggle('active', j === i); });
+      dots.forEach(function (d, j) { d.classList.toggle('active', j === i); d.setAttribute('aria-pressed', j === i ? 'true' : 'false'); });
       stepBtn.disabled = (i === STAGES.length - 1);
       var titleEl = document.getElementById('r1WalkStepTitle');
       if (titleEl) titleEl.textContent = STAGES[i].title;

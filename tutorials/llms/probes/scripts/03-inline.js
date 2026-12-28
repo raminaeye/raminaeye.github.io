@@ -91,7 +91,7 @@
   $("probeAReset").addEventListener("click", function () {
     /* Full initial state: attack prompt selected, no winner highlight. */
     var segs = document.querySelectorAll("#probeDemoA .seg-btn");
-    segs.forEach(function (x) { x.classList.toggle("active", x.getAttribute("data-pset") === "attack"); });
+    segs.forEach(function (x) { var on = x.getAttribute("data-pset") === "attack"; x.classList.toggle("active", on); x.setAttribute("aria-pressed", on ? "true" : "false"); });
     cur = "attack";
     renderChips(false);
     stop(); setStage(4);
@@ -99,8 +99,8 @@
   var segs = document.querySelectorAll("#probeDemoA .seg-btn");
   segs.forEach(function (b) {
     b.addEventListener("click", function () {
-      segs.forEach(function (x) { x.classList.remove("active"); });
-      b.classList.add("active");
+      segs.forEach(function (x) { x.classList.remove("active"); x.setAttribute("aria-pressed", "false"); });
+      b.classList.add("active"); b.setAttribute("aria-pressed", "true");
       cur = b.getAttribute("data-pset");
       stop(); setStage(4);
     });

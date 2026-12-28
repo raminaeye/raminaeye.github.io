@@ -88,7 +88,7 @@
   ];
   function render() {
     out.textContent = texts[step];
-    for (var i = 0; i < dots.length; i++) dots[i].classList.toggle('active', i === step);
+    for (var i = 0; i < dots.length; i++) { dots[i].classList.toggle('active', i === step); dots[i].setAttribute('aria-pressed', i === step ? 'true' : 'false'); }
     prev.disabled = (step === 0);
     next.disabled = (step === 3);
     for (var r = 0; r < PT_REGIONS.length; r++)

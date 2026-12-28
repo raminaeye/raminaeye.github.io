@@ -87,14 +87,14 @@
   $("probeBReset").addEventListener("click", function () {
     stop(); pos = "mid";
     var segs = document.querySelectorAll("#probeDemoB .seg-btn");
-    segs.forEach(function (x) { x.classList.toggle("active", x.getAttribute("data-pos") === "mid"); });
+    segs.forEach(function (x) { var on = x.getAttribute("data-pos") === "mid"; x.classList.toggle("active", on); x.setAttribute("aria-pressed", on ? "true" : "false"); });
     renderDoc(); setStage(0);
   });
   var segs = document.querySelectorAll("#probeDemoB .seg-btn");
   segs.forEach(function (b) {
     b.addEventListener("click", function () {
-      segs.forEach(function (x) { x.classList.remove("active"); });
-      b.classList.add("active");
+      segs.forEach(function (x) { x.classList.remove("active"); x.setAttribute("aria-pressed", "false"); });
+      b.classList.add("active"); b.setAttribute("aria-pressed", "true");
       pos = b.getAttribute("data-pos");
       stop(); renderDoc(); setStage(0);
     });

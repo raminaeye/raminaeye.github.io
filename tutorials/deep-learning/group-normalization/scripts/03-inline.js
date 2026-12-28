@@ -32,17 +32,18 @@
   })();
   /* Walkthrough */
   (function () { var g = document.getElementById('gnWalkSheets'); if (!g) return;
-    var x8 = X.slice(0, 4).concat(X.slice(4, 8)), cells = [];
-    for (var c = 0; c < 8; c++) cells.push(sheet(g, 28 + c * 72 + (c >= 4 ? 16 : 0), 84, 20));
-    var raw = x8, nrm = norm(x8, 2);
-    function show(v) { cells.forEach(function (cs, c) { paint(cs, v[c]); }); }
-    show(raw);
+    var bars = g.querySelectorAll('.gn-bar'), dots = g.querySelectorAll('.gn-dot');
+    var RAW = [[62, 66], [76, 44], [58, 80], [84, 38], [142, 66], [158, 40], [138, 82], [162, 36]];
+    var FIN = [[75, 92], [103, 56], [105, 76], [129, 44], [93, 64], [89, 96], [122, 50], [115, 80]];
+    function show(v) { bars.forEach(function (b, c) { b.setAttribute('y', v[c][0]); b.setAttribute('height', v[c][1]);
+      dots[c].setAttribute('cy', v[c][0] + v[c][1] / 2); }); }
+    show(RAW);
     siteWalk('gnWalk', { n: 4, eq: [[], [0], [1], [2]], read: [
       'One image\u2019s channels, each with its own level and contrast.',
       'The channels split into groups of neighbors.',
       'Each group gets one mean and one spread, from all its channels and pixels.',
       'Each group is centered and scaled with its own numbers; each channel then gets its own scale and shift.'],
-      on: function (s) { show(s === 4 ? nrm : raw); } });
+      on: function (s) { show(s === 4 ? FIN : RAW); } });
   })();
   /* Tool */
   (function () { var fig = document.getElementById('gnGroupFig'); if (!fig) return;

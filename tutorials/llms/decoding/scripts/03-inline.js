@@ -120,7 +120,7 @@
     rows.innerHTML = '';
     var showBars = st >= 1;
     plab.textContent = st === 0 ? 'The prompt goes in. Nothing is scored yet.' : st === 1 ? (mode === 'beam' ? 'log chances after the reply followed here' : 'log chances for the next token') : mode === 'beam' ? (st === 2 ? 'chances after the reply followed here' : 'chances that grew the reply followed here') : 'chances for the next token';
-    document.getElementById('dlScale').innerHTML = st === 0 ? '' : st === 1 ? '<span>log chance -3</span><span>0, whole chance</span>' : '<span>0</span><span>whole chance</span>';
+    var dlScaleEl = document.getElementById('dlScale'); dlScaleEl.style.display = st === 0 ? 'none' : ''; dlScaleEl.innerHTML = st === 0 ? '' : st === 1 ? '<span>log chance -3</span><span>0, whole chance</span>' : '<span>0</span><span>whole chance</span>';
     if (!showBars) {
       var wait = document.createElement('p'); wait.className = 'dl-wait';
       wait.textContent = pos === 0 ?

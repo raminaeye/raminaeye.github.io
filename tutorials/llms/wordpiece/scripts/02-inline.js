@@ -23,6 +23,7 @@
     }
     function chips(list, last, unk) {
       outEl.innerHTML = '';
+      if (!list.length) { var none = document.createElement('span'); none.className = 'ws-none'; none.textContent = 'no pieces yet'; outEl.appendChild(none); }
       list.forEach(function (p, i) { var c = document.createElement('span'); c.textContent = p; if (unk) c.className = 'ws-unk'; else if (i === last) c.className = 'ws-new'; outEl.appendChild(c); });
     }
     var TEXT = [];

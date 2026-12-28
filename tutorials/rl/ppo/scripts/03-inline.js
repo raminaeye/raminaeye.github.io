@@ -170,7 +170,7 @@
       ? 'Pass 0: both dots start at ratio 1.00 inside the clip band.'
       : rawR<=1.2
       ? 'Pass '+k+': ratio '+rawR.toFixed(2)+' is inside [0.8, 1.2], so full push counts.'
-      : 'Pass '+k+': raw ratio '+rawR.toFixed(2)+' passes 1.20 — clip stops the solid dot at 1.20 (shaded gap = stopped push).';
+      : 'Pass '+k+': raw ratio '+rawR.toFixed(2)+' passes 1.20; clip stops the solid dot at 1.20 (shaded gap = stopped push).';
     document.getElementById('pwPipsStep').disabled=k>=10;
   }
   var pipsTick=function(){if(pipsSt.pass<10){pipsSt.pass++;} drawPips();};

@@ -15,11 +15,11 @@
         var s = '', r, c;
         for (r = 0; r < 4; r++) {
           for (c = 0; c < 12; c++) {
-            var fill = '#ffffff';
-            if (r === 3 && c >= 1 && c <= 10) { fill = '#f5b7b1'; }
-            if (r === 3 && c === 11) { fill = '#a9dfbf'; }
-            var stroke = '#d5dbdb';
-            if (r === 3 && c === 0) { stroke = '#1f618d'; }
+            var fill = 'var(--fig-panel)';
+            if (r === 3 && c >= 1 && c <= 10) { fill = 'var(--fig-rose-fill)'; }
+            if (r === 3 && c === 11) { fill = 'var(--fig-teal-fill)'; }
+            var stroke = 'var(--fig-grid)';
+            if (r === 3 && c === 0) { stroke = 'var(--fig-blue)'; }
             s += '<rect x="' + (c * 30) + '" y="' + (r * 30) + '" width="30" height="30" style="fill:' + fill + ';stroke:' + stroke + ';stroke-width:' + (r === 3 && c === 0 ? 2.5 : 1) + 'px"/>';
           }
         }
@@ -35,14 +35,14 @@
           }
           ep.fallCells.forEach(function (f) {
             var x = f[1] * 30 + 15, y = f[0] * 30 + 15;
-            s += '<line x1="' + (x - 7) + '" y1="' + (y - 7) + '" x2="' + (x + 7) + '" y2="' + (y + 7) + '" style="stroke:#c0392b;stroke-width:3px;stroke-linecap:round;opacity:' + op + '"/>';
-            s += '<line x1="' + (x + 7) + '" y1="' + (y - 7) + '" x2="' + (x - 7) + '" y2="' + (y + 7) + '" style="stroke:#c0392b;stroke-width:3px;stroke-linecap:round;opacity:' + op + '"/>';
+            s += '<line x1="' + (x - 7) + '" y1="' + (y - 7) + '" x2="' + (x + 7) + '" y2="' + (y + 7) + '" style="stroke:var(--fig-rose);stroke-width:3px;stroke-linecap:round;opacity:' + op + '"/>';
+            s += '<line x1="' + (x + 7) + '" y1="' + (y - 7) + '" x2="' + (x - 7) + '" y2="' + (y + 7) + '" style="stroke:var(--fig-rose);stroke-width:3px;stroke-linecap:round;opacity:' + op + '"/>';
           });
         }
         var lastEp = eps[eps.length - 1];
         var lastLeg = lastEp.legs[lastEp.legs.length - 1];
         var last = lastLeg[lastLeg.length - 1];
-        s += '<circle cx="' + (last[1] * 30 + 15) + '" cy="' + (last[0] * 30 + 15) + '" r="8" style="fill:' + colour + ';stroke:#ffffff;stroke-width:2px"/>';
+        s += '<circle cx="' + (last[1] * 30 + 15) + '" cy="' + (last[0] * 30 + 15) + '" r="8" style="fill:' + colour + ';stroke:var(--fig-bg);stroke-width:2px"/>';
         s += '<text x="15" y="138" text-anchor="middle" style="font-size:13px">start</text>';
         s += '<text x="180" y="138" text-anchor="middle" style="font-size:13px">ledge</text>';
         s += '<text x="345" y="138" text-anchor="middle" style="font-size:13px">dock</text>';
@@ -52,8 +52,8 @@
         head = i;
         var last = (i === 199);
         var from = Math.max(0, i - 2);
-        drawFloor(svgF, run.fixed.episodes.slice(from, i + 1), '#1f618d');
-        drawFloor(svgS, run.shrink.episodes.slice(from, i + 1), '#a04000');
+        drawFloor(svgF, run.fixed.episodes.slice(from, i + 1), 'var(--fig-blue)');
+        drawFloor(svgS, run.shrink.episodes.slice(from, i + 1), 'var(--fig-amber)');
         outF.textContent = last ? (run.fixedSettled ? OUT_SETTLED : OUT_WANDER) : OUT_TRAIN;
         outS.textContent = last ? (run.shrinkSettled ? OUT_SETTLED : OUT_WANDER) : OUT_TRAIN;
       }

@@ -15,31 +15,31 @@
         var s = '', r, c;
         for (r = 0; r < 5; r++) {
           for (c = 0; c < 5; c++) {
-            s += '<rect x="' + (c * 40) + '" y="' + (r * 40) + '" width="40" height="40" style="fill:#ffffff;stroke:#d5dbdb;stroke-width:1px"/>';
+            s += '<rect x="' + (c * 40) + '" y="' + (r * 40) + '" width="40" height="40" style="fill:var(--fig-panel);stroke:var(--fig-grid);stroke-width:1px"/>';
           }
         }
-        if (sample.yLeft) { s += '<circle cx="' + (BANANA_YELLOW[1] * 40 + 20) + '" cy="' + (BANANA_YELLOW[0] * 40 + 20) + '" r="12" style="fill:#f4d03f;stroke:#b7950b;stroke-width:2px"/>'; }
-        if (sample.b1Left) { s += '<circle cx="' + (BANANA_BLUES[0][1] * 40 + 20) + '" cy="' + (BANANA_BLUES[0][0] * 40 + 20) + '" r="12" style="fill:#5dade2;stroke:#2471a3;stroke-width:2px"/>'; }
-        if (sample.b2Left) { s += '<circle cx="' + (BANANA_BLUES[1][1] * 40 + 20) + '" cy="' + (BANANA_BLUES[1][0] * 40 + 20) + '" r="12" style="fill:#5dade2;stroke:#2471a3;stroke-width:2px"/>'; }
+        if (sample.yLeft) { s += '<circle cx="' + (BANANA_YELLOW[1] * 40 + 20) + '" cy="' + (BANANA_YELLOW[0] * 40 + 20) + '" r="12" style="fill:var(--fig-amber);fill-opacity:.55;stroke:var(--fig-amber);stroke-width:2px"/>'; }
+        if (sample.b1Left) { s += '<circle cx="' + (BANANA_BLUES[0][1] * 40 + 20) + '" cy="' + (BANANA_BLUES[0][0] * 40 + 20) + '" r="12" style="fill:var(--fig-blue);fill-opacity:.55;stroke:var(--fig-blue);stroke-width:2px"/>'; }
+        if (sample.b2Left) { s += '<circle cx="' + (BANANA_BLUES[1][1] * 40 + 20) + '" cy="' + (BANANA_BLUES[1][0] * 40 + 20) + '" r="12" style="fill:var(--fig-blue);fill-opacity:.55;stroke:var(--fig-blue);stroke-width:2px"/>'; }
         var path = sample.path;
         for (var i = 1; i < path.length; i++) {
           var op = 0.25 + 0.75 * (i / (path.length - 1));
           s += '<line x1="' + (path[i - 1][1] * 40 + 20) + '" y1="' + (path[i - 1][0] * 40 + 20) + '" x2="' + (path[i][1] * 40 + 20) + '" y2="' + (path[i][0] * 40 + 20) + '" style="stroke:' + colour + ';stroke-width:3px;stroke-linecap:round;opacity:' + op.toFixed(2) + '"/>';
         }
         var last = path[path.length - 1];
-        s += '<circle cx="' + (last[1] * 40 + 20) + '" cy="' + (last[0] * 40 + 20) + '" r="10" style="fill:' + colour + ';stroke:#ffffff;stroke-width:2px"/>';
+        s += '<circle cx="' + (last[1] * 40 + 20) + '" cy="' + (last[0] * 40 + 20) + '" r="10" style="fill:' + colour + ';stroke:var(--fig-bg);stroke-width:2px"/>';
         svg.innerHTML = s;
       }
       function showFinal() {
-        drawArena(svgL, { path: left.finalPath, yLeft: left.yLeft, b1Left: left.b1Left, b2Left: left.b2Left }, '#1f618d');
-        drawArena(svgR, { path: right.finalPath, yLeft: right.yLeft, b1Left: right.b1Left, b2Left: right.b2Left }, '#a04000');
+        drawArena(svgL, { path: left.finalPath, yLeft: left.yLeft, b1Left: left.b1Left, b2Left: left.b2Left }, 'var(--fig-blue)');
+        drawArena(svgR, { path: right.finalPath, yLeft: right.yLeft, b1Left: right.b1Left, b2Left: right.b2Left }, 'var(--fig-amber)');
         outL.textContent = left.ate ? OUT_EAT : OUT_CIRCLE;
         outR.textContent = right.ate ? OUT_EAT : OUT_CIRCLE;
       }
       function showFrame(i) {
         frame = i;
-        drawArena(svgL, left.samples[i], '#1f618d');
-        drawArena(svgR, right.samples[i], '#a04000');
+        drawArena(svgL, left.samples[i], 'var(--fig-blue)');
+        drawArena(svgR, right.samples[i], 'var(--fig-amber)');
         outL.textContent = OUT_TRAIN;
         outR.textContent = OUT_TRAIN;
       }

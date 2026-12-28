@@ -54,38 +54,38 @@
         var targetX = 15 + thisW + 30;
         var barW = (step === 6) ? thisW + 15 : thisW;
         var s = '';
-        s += '<rect x="15" y="15" width="370" height="130" rx="8" style="fill:#ffffff;stroke:#1f618d;stroke-width:2px"/>';
-        s += '<circle cx="320" cy="60" r="11" style="fill:#f4d03f;stroke:#b7950b;stroke-width:2px"/>';
-        s += '<circle cx="60" cy="130" r="11" style="fill:#5dade2;stroke:#2471a3;stroke-width:2px"/>';
-        s += '<text x="60" y="158" text-anchor="middle" style="font-size:13px;fill:#2471a3">blue banana</text>';
-        s += '<text x="343" y="88" text-anchor="middle" style="font-size:12px;fill:#7d6608">yellow banana</text>';
+        s += '<rect x="15" y="15" width="370" height="130" rx="8" style="fill:var(--fig-panel);stroke:var(--fig-blue);stroke-width:2px"/>';
+        s += '<circle cx="320" cy="60" r="11" style="fill:var(--fig-amber);fill-opacity:.55;stroke:var(--fig-amber);stroke-width:2px"/>';
+        s += '<circle cx="60" cy="130" r="11" style="fill:var(--fig-blue);fill-opacity:.55;stroke:var(--fig-blue);stroke-width:2px"/>';
+        s += '<text x="60" y="158" text-anchor="middle" style="font-size:13px;fill:var(--fig-blue)">blue banana</text>';
+        s += '<text x="343" y="88" text-anchor="middle" style="font-size:12px;fill:var(--fig-amber)">yellow banana</text>';
         var px = (step >= 3) ? bx : ax, py = (step >= 3) ? by : ay;
         if (step >= 2) {
           var mx = (ax + bx) / 2, my = (ay + by) / 2;
           var dx = bx - ax, dy = by - ay, len = Math.sqrt(dx * dx + dy * dy), ux = dx / len, uy = dy / len;
           var hx = bx - ux * 12, hy = by - uy * 12;
-          s += '<g id="lkMoveArrow"><line x1="' + ax + '" y1="' + ay + '" x2="' + bx + '" y2="' + by + '" style="stroke:#1f618d;stroke-width:3px"/>';
-          s += '<polygon points="' + bx + ',' + by + ' ' + (hx - uy * 5) + ',' + (hy + ux * 5) + ' ' + (hx + uy * 5) + ',' + (hy - ux * 5) + '" style="fill:#1f618d"/>';
+          s += '<g id="lkMoveArrow"><line x1="' + ax + '" y1="' + ay + '" x2="' + bx + '" y2="' + by + '" style="stroke:var(--fig-blue);stroke-width:3px"/>';
+          s += '<polygon points="' + bx + ',' + by + ' ' + (hx - uy * 5) + ',' + (hy + ux * 5) + ' ' + (hx + uy * 5) + ',' + (hy - ux * 5) + '" style="fill:var(--fig-blue)"/>';
           s += '<text x="' + mx + '" y="' + (my - 12) + '" text-anchor="middle" style="font-size:14px;font-weight:600">the policy\u2019s move</text></g>';
         }
         if (step >= 3) {
-          var chipFill = '#f4d03f', chipStroke = '#b7950b';
-          s += '<g id="lkReward"><circle cx="' + px + '" cy="' + (py - 28) + '" r="9" style="fill:' + chipFill + ';stroke:' + chipStroke + ';stroke-width:2px"/>';
+          var chipFill = 'var(--fig-amber)', chipStroke = 'var(--fig-amber)';
+          s += '<g id="lkReward"><circle cx="' + px + '" cy="' + (py - 28) + '" r="9" style="fill:' + chipFill + ';fill-opacity:.55;stroke:' + chipStroke + ';stroke-width:2px"/>';
           s += '<text x="' + px + '" y="' + (py - 44) + '" text-anchor="middle" style="font-size:14px;font-weight:600">reward</text></g>';
         }
-        s += '<g id="lkAgent"><circle cx="' + px + '" cy="' + py + '" r="12" style="fill:#1f618d;stroke:#ffffff;stroke-width:2px"/>';
+        s += '<g id="lkAgent"><circle cx="' + px + '" cy="' + py + '" r="12" style="fill:var(--fig-blue);stroke:var(--fig-bg);stroke-width:2px"/>';
         if (step >= 3) { s += '<text x="' + px + '" y="' + (py + 28) + '" text-anchor="middle" style="font-size:14px">agent</text>'; }
         else { s += '<text x="' + px + '" y="' + (py - 22) + '" text-anchor="middle" style="font-size:14px">agent</text>'; }
         s += '</g>';
         s += '<g id="lkBarThis"><text x="15" y="175" style="font-size:14px">this spot</text>';
-        s += '<rect x="15" y="185" width="' + barW + '" height="20" rx="3" style="fill:#8e44ad"/></g>';
+        s += '<rect x="15" y="185" width="' + barW + '" height="20" rx="3" style="fill:var(--fig-violet)"/></g>';
         if (step >= 5) {
-          s += '<g id="lkTarget"><rect x="' + (15 + thisW) + '" y="185" width="30" height="20" style="fill:#f5b7b1;opacity:.8"/>';
-          s += '<line x1="' + targetX + '" y1="180" x2="' + targetX + '" y2="210" style="stroke:#c0392b;stroke-width:3px;stroke-dasharray:5 4"/></g>';
+          s += '<g id="lkTarget"><rect x="' + (15 + thisW) + '" y="185" width="30" height="20" style="fill:var(--fig-rose-fill);opacity:.8"/>';
+          s += '<line x1="' + targetX + '" y1="180" x2="' + targetX + '" y2="210" style="stroke:var(--fig-rose);stroke-width:3px;stroke-dasharray:5 4"/></g>';
         }
         s += '<g id="lkBarNext"><text x="15" y="220" style="font-size:14px">next spot</text>';
         var lit = (step >= 4);
-        s += '<rect x="15" y="230" width="' + nextW + '" height="20" rx="3" style="fill:#8e44ad;opacity:' + (lit ? 1 : 0.45) + ';' + (lit ? 'stroke:#2c3e50;stroke-width:2.5px' : '') + '"/></g>';
+        s += '<rect x="15" y="230" width="' + nextW + '" height="20" rx="3" style="fill:var(--fig-violet);opacity:' + (lit ? 1 : 0.45) + ';' + (lit ? 'stroke:var(--fig-ink);stroke-width:2.5px' : '') + '"/></g>';
         svg.innerHTML = s;
         var readText = READS[step - 1];
         read.textContent = readText;

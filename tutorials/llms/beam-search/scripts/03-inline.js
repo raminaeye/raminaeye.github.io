@@ -32,7 +32,7 @@ var BS = (function () {
     Object.keys(nodes).forEach(function (k) {
       var n = nodes[k]; if (k === '^') return;
       var g = el('g', { 'class': 'bs-node' });
-      g.appendChild(el('rect', { 'class': 'bs-wbg', x: X[n.d] - 3, y: n.y - 13, width: textW(n.word) + 6, height: 16, rx: 3 }));
+      g.appendChild(el('rect', { 'class': 'bs-wbg', x: X[n.d] - 3, y: n.y - 13, width: textW(n.word) + 15, height: 16, rx: 3 }));
       var t = el('text', { x: X[n.d], y: n.y + 1, 'class': 'bs-word' }); t.textContent = n.word; g.appendChild(t);
       var track = el('rect', { 'class': 'bs-track', x: X[n.d], y: n.y + 5, height: 4, width: 0 }); g.appendChild(track);
       var bar = el('rect', { 'class': 'bs-bar', x: X[n.d], y: n.y + 5, height: 4, width: 0 }); g.appendChild(bar);

@@ -75,15 +75,17 @@ var EP = (function () {
     gTok = EP.el('g', { id: 'epwalkfig-tokens' }); svg.appendChild(gTok);
     if (st.sorted) { for (var g2 = 0; g2 < 4; g2++) { var seen = {}; for (var u2 = g2 * 4; u2 < g2 * 4 + 4; u2++) seen[dest[u2] >> 1] = 1; var nb = Object.keys(seen).length; for (var b2 = 1; b2 < nb; b2++) gArr.appendChild(EP.el('line', { x1: EP.gx(g2) + 8 + b2 * (112 / nb), y1: 146, x2: EP.gx(g2) + 8 + b2 * (112 / nb), y2: 190, style: 'stroke:var(--fig-muted);stroke-width:1.4px;stroke-dasharray:4 4' })); } }
     if (st.arrows) {
-      for (var t = 0; t < 16; t++) {
-        var a = home(t), z = slot(t, dest), cross = (t >> 3) !== (dest[t] >> 2);
-        if ((t >> 2) === (dest[t] >> 1)) continue;
-        var p1 = st.back ? z : a, p2 = st.back ? a : z;
-        var cx = (p1.x + p2.x) / 2, cy = 302;
-        var d1 = Math.hypot(cx - p1.x, cy - p1.y), d2 = Math.hypot(p2.x - cx, p2.y - cy);
-        var sx = p1.x + (cx - p1.x) / d1 * 11, sy = p1.y + (cy - p1.y) / d1 * 11;
-        var ex = p2.x - (p2.x - cx) / d2 * 21, ey = p2.y - (p2.y - cy) / d2 * 21;
-        gArr.appendChild(EP.el('path', { 'class': cross ? 'ep-x' : 'ep-in', 'marker-end': 'url(#epwalkfig-arr-' + (cross ? 'x' : 'in') + ')', d: 'M' + sx.toFixed(1) + ' ' + sy.toFixed(1) + ' Q' + cx + ' ' + cy + ' ' + ex.toFixed(1) + ' ' + ey.toFixed(1) }));
+      /* One all-to-all bus instead of sixteen crossing curves. A short stub
+         in the clear channel between chip rows joins each GPU column to the
+         thick rose bus, which crosses the node boundary. Dispatch arrowheads
+         point down to the received tokens, combine arrowheads point up home. */
+      var busY = 198, g3, x3;
+      gArr.appendChild(EP.el('line', { 'class': 'ep-x', x1: EP.gx(0) + 63, y1: busY, x2: EP.gx(3) + 63, y2: busY }));
+      for (g3 = 0; g3 < 4; g3++) {
+        x3 = EP.gx(g3) + 63;
+        gArr.appendChild(EP.el('line', { 'class': 'ep-in', 'marker-end': 'url(#epwalkfig-arr-in)',
+          x1: x3, y1: st.back ? 214 : 184, x2: x3, y2: st.back ? 184 : 214 }));
+        gArr.appendChild(EP.el('circle', { cx: x3, cy: busY, r: 4, style: 'fill:var(--fig-rose)' }));
       }
     }
     for (var t2 = 0; t2 < 16; t2++) {

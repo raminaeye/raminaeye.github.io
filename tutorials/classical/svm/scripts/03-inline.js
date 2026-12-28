@@ -167,12 +167,24 @@
         step; the highlight moves separators -> support vectors -> margin.
         Steps 4-5 share the rings scene: rings + lifted view, fully drawn;
         the highlight moves rings -> lift. */
+     /* The walk steps name lines on the real cards above the demo, the
+        multi-card shape pca uses. Step 1 names no card. The old single
+        walk card lines were primal line 0, primal line 1, hinge line 1
+        in that order, and the term keys below are the real data-k keys
+        on those lines. */
      var EQMAP = [
-       { lines: [], terms: [] },
-       { lines: [1], terms: ['yi', 'xi', 'b'] },
-       { lines: [0], terms: ['w'] },
-       { lines: [2], terms: ['hinge', 'yi'] }
+       null,
+       { card: 'svmEqPrimal', lines: [1], terms: ['svmEqPrimal-outside-margin-yi-1', 'svmEqPrimal-outside-margin-xi-1', 'svmEqPrimal-outside-margin-b-1'] },
+       { card: 'svmEqPrimal', lines: [0], terms: ['svmEqPrimal-smallest-weights-w-1'] },
+       { card: 'svmEqHinge', lines: [1], terms: ['svmEqHinge-hinge-charge-hinge-1', 'svmEqHinge-hinge-charge-yi-1'] }
      ];
+     var WALK_CARDS = ['svmEqPrimal', 'svmEqHinge'];
+     function syncWalkEq() {
+       var m = EQMAP[cur];
+       for (var i = 0; i < WALK_CARDS.length; i++)
+         if (!m || WALK_CARDS[i] !== m.card) syncEq(WALK_CARDS[i], [-1], []);
+       if (m) syncEq(m.card, m.lines, m.terms);
+     }
 
           function syncEq(cardId, lines, terms){
            var card = document.getElementById(cardId);
@@ -434,13 +446,13 @@
          if (d === cur) dots[d].setAttribute('aria-current', 'step'); else dots[d].removeAttribute('aria-current');
        }
        canvas.setAttribute('aria-label', 'SVM margin walkthrough. ' + steps[cur].caption);
-       syncEq('walkDemoEq', EQMAP[cur].lines, EQMAP[cur].terms);
+       syncWalkEq();
      }
      var walkDemoEl = document.getElementById('walkDemo');
      if (walkDemoEl) walkDemoEl.wtStep = function (ordinal) { go(Math.round(ordinal)); };
      prevBtn.addEventListener('click', function () { go(cur - 1); });
      nextBtn.addEventListener('click', function () { go(cur + 1); });
-     document.addEventListener('sitemath:ready', function () { syncEq('walkDemoEq', EQMAP[cur].lines, EQMAP[cur].terms); });
+     document.addEventListener('sitemath:ready', syncWalkEq);
      if (typeof window !== 'undefined' && window.addEventListener) {
        window.addEventListener('resize', draw);
      }

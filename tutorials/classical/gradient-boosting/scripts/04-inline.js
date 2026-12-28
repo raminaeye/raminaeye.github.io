@@ -71,13 +71,32 @@
     'Round two: new sticks from the new guess, a new small tree, another partial step.',
     'After 30 rounds the guess is a staircase that hugs the windows, the sticks are short, and each new tree adds little.'
   ];
-  var EQ = [[0], [1, 2], [3], [4], [4], [5]];
-  function syncEq(lines) {
-    var card = document.getElementById('gbEqWalk'); if (!card) return;
-    var stepped = lines.length > 0; card.classList.toggle('eq-stepped', stepped);
-    var ls = card.querySelectorAll('.eq-line'), ws = card.querySelectorAll('.eq-why');
-    for (var i = 0; i < ls.length; i++) ls[i].classList.toggle('eq-active', !stepped || lines.indexOf(i) >= 0);
-    for (var j = 0; j < ws.length; j++) ws[j].classList.toggle('eq-active', stepped && lines.indexOf(parseInt(ws[j].getAttribute('data-eqline'), 10)) >= 0);
+  /* The walk steps name lines on the real cards above the demo, the
+     multi-card shape pca uses. The old single walk card lines were, in
+     order, first guess, residual, downhill, tree fit, shrunken update,
+     final model. Line numbers here are positions inside each card, so
+     gbEqUpdate lines 0 and 1 are its shrunken update and final model
+     lines, whose data-eqline values are 2 and 3. Step 2 spans two cards. */
+  var EQ = [
+    [['gbEqResid', 0]],
+    [['gbEqResid', 1], ['gbEqStep', 1]],
+    [['gbEqTree', 0]],
+    [['gbEqUpdate', 0]],
+    [['gbEqUpdate', 0]],
+    [['gbEqUpdate', 1]]
+  ];
+  var GB_CARDS = ['gbEqResid', 'gbEqStep', 'gbEqTree', 'gbEqUpdate'];
+  function syncEq(targets) {
+    GB_CARDS.forEach(function (id) {
+      var card = document.getElementById(id); if (!card) return;
+      var lines = [];
+      targets.forEach(function (t) { if (t[0] === id) lines.push(t[1]); });
+      if (!lines.length) lines = [-1];
+      card.classList.toggle('eq-stepped', true);
+      var ls = card.querySelectorAll('.eq-line'), ws = card.querySelectorAll('.eq-why');
+      for (var i = 0; i < ls.length; i++) ls[i].classList.toggle('eq-active', lines.indexOf(i) >= 0);
+      for (var j = 0; j < ws.length; j++) ws[j].classList.toggle('eq-active', lines.indexOf(parseInt(ws[j].getAttribute('data-eqline'), 10)) >= 0);
+    });
   }
   function render(n) {
     step = n; draw(); out.textContent = OUT[n - 1];

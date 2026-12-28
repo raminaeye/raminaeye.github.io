@@ -143,15 +143,27 @@
                !!kEl && terms.indexOf(kEl.getAttribute('data-k')) >= 0);
            }
          }
-     /* Step map: the one line is the vote. Step 1 highlights the set the
-        query belongs to, step 2 the neighbors who vote, step 3 the vote
-        itself, and step 4 the set and the verdict when k changes. */
+     /* Step map on the real cards above the demo, the multi-card shape
+        pca uses. The old single demo card line 0 was the distance line,
+        now knnEqDist line 0, and its line 1 was the vote line, now
+        knnEqVote line 0. Term keys are the real data-k keys, and a named
+        symbol highlights every occurrence of it on the line. Step 1
+        highlights the query, step 2 the distance to the neighbors who
+        vote, step 3 the vote itself, and step 4 the voter set when k
+        changes. */
      var EQMAP = [
-       { lines: [0], terms: ['q'] },
-       { lines: [0], terms: ['d', 'x', 'q'] },
-       { lines: [1], terms: ['yhat', 'yi', 'nk'] },
-       { lines: [1], terms: ['nk'] }
+       { card: 'knnEqDist', lines: [0], terms: ['knnEqDist-near-every-feature-q-1', 'knnEqDist-near-every-feature-q-2'] },
+       { card: 'knnEqDist', lines: [0], terms: ['knnEqDist-near-every-feature-d-1', 'knnEqDist-near-every-feature-x-1', 'knnEqDist-near-every-feature-x-2', 'knnEqDist-near-every-feature-q-1', 'knnEqDist-near-every-feature-q-2'] },
+       { card: 'knnEqVote', lines: [0], terms: ['knnEqVote-most-common-label-yhat-1', 'knnEqVote-most-common-label-yi-1', 'knnEqVote-most-common-label-nk-1'] },
+       { card: 'knnEqVote', lines: [0], terms: ['knnEqVote-most-common-label-nk-1'] }
      ];
+     var ST_CARDS = ['knnEqDist', 'knnEqVote'];
+     function syncStEq() {
+       var m = EQMAP[beat];
+       for (var i = 0; i < ST_CARDS.length; i++)
+         if (ST_CARDS[i] !== m.card) syncEq(ST_CARDS[i], [-1], []);
+       syncEq(m.card, m.lines, m.terms);
+     }
      /* Canvas regions: the full scene draws every step; the step’s region
         stays at full opacity and the rest dims to 0.32. */
      function withAlpha(a, fn) {
@@ -286,6 +298,7 @@
        nextBtn.disabled = (beat === 3);
        canvas.setAttribute('aria-label', 'Step ' + (beat + 1) + ' of 4. ' + descs[beat] + ' ' + tallyEl.textContent + '. Use the left and right arrow keys to step.');
        draw();
+       syncStEq();
      }
 
      canvas.addEventListener('keydown', function (ev) {

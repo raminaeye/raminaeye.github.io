@@ -24,7 +24,7 @@
     sched: { sched: 'Ticks before the first rate is used, so that rate is skipped.',
              opt: 'The step uses the schedule&#8217;s second rate, not its first.' }
   };
-  var C1 = '#1f618d', CB = '#c0392b', CG = '#0e6b59', CP = '#7d3c98', CA = '#a04000', GR = '#95a5a6';
+  var C1 = 'var(--fig-blue)', CB = 'var(--fig-rose)', CG = 'var(--fig-teal)', CP = 'var(--fig-violet)', CA = 'var(--fig-amber)', GR = 'var(--fig-muted)';
   function state(order, k) {
     var s = { gradOld: false, grad: 0, capped: false, moved: 0, mv: 0, tick: 0, lossOn: false, used: null };
     for (var i = 0; i <= k; i++) {
@@ -44,20 +44,20 @@
     for (var i = 0; i < 6; i++) {
       var c = order[i], col = i % 3, row = Math.floor(i / 3), x = 6 + col * 112, y = 4 + row * 46, on = i === cur, miss = bug === 'zero' && c === 'zero';
       var moved = (bug === 'sched' && (c === 'sched' || c === 'opt')) || (bug === 'clip' && (c === 'opt' || c === 'clip'));
-      h += '<rect x="' + x + '" y="' + y + '" width="104" height="38" rx="6" style="fill:' + (on ? '#fdebd0' : '#ffffff') + ';stroke:' + (moved ? CB : (on ? CA : '#c8ced4')) + ';stroke-width:' + (on || moved ? 2.5 : 1.2) + 'px' + (miss ? ';stroke-dasharray:5 4' : '') + '"/>';
-      h += K.tx(x + 52, y + 25, NAME[c], 15.5, 'middle', miss ? GR : (on ? CA : '#2c3e50'), on);
+      h += '<rect x="' + x + '" y="' + y + '" width="104" height="38" rx="6" style="fill:' + (on ? 'var(--fig-amber-fill)' : 'var(--fig-panel)') + ';stroke:' + (moved ? CB : (on ? CA : 'var(--fig-border)')) + ';stroke-width:' + (on || moved ? 2.5 : 1.2) + 'px' + (miss ? ';stroke-dasharray:5 4' : '') + '"/>';
+      h += K.tx(x + 52, y + 25, NAME[c], 15.5, 'middle', miss ? GR : (on ? CA : 'var(--fig-ink)'), on);
       if (miss) h += K.ln(x + 8, y + 19, x + 96, y + 19, CB, 2);
-      if (i % 3 !== 2) h += K.ln(x + 104, y + 19, x + 112, y + 19, '#7f8c8d', 1.5);
+      if (i % 3 !== 2) h += K.ln(x + 104, y + 19, x + 112, y + 19, 'var(--fig-muted)', 1.5);
     }
     var s = state(order, cur), Y = 112;
     /* gradient bar against the clip limit */
-    h += K.tx(6, Y, '.grad', 15.5, 'start', '#2c3e50', 1);
+    h += K.tx(6, Y, '.grad', 15.5, 'start', 'var(--fig-ink)', 1);
     var GX = 70, CAP = 110, full = 200, glen = 0;
     if (s.gradOld) glen += 70;
     if (s.grad) glen += (s.capped && order.indexOf('clip') < order.indexOf('opt') && bug !== 'zero') ? CAP : full;
     if (s.capped && bug === 'zero') glen = CAP;
     glen = Math.min(glen, 262);
-    h += K.rc(GX, Y - 13, 262, 16, '#f2f4f6');
+    h += K.rc(GX, Y - 13, 262, 16, 'var(--fig-grid)');
     if (s.gradOld) h += K.rc(GX, Y - 13, Math.min(70, glen), 16, GR);
     if (glen > (s.gradOld ? 70 : 0)) h += K.rc(GX + (s.gradOld ? 70 : 0), Y - 13, glen - (s.gradOld ? 70 : 0), 16, glen > CAP ? CB : C1);
     if (s.gradOld && s.capped) h = h; 
@@ -65,17 +65,17 @@
     h += K.tx(GX + CAP + 4, Y + 22, 'clip limit', 15.5, 'start', CG);
     /* weights moved */
     var Y2 = 158;
-    h += K.tx(6, Y2, 'weights', 15.5, 'start', '#2c3e50', 1);
-    h += K.ci(90, Y2 - 5, 6, '#2c3e50');
+    h += K.tx(6, Y2, 'weights', 15.5, 'start', 'var(--fig-ink)', 1);
+    h += K.ci(90, Y2 - 5, 6, 'var(--fig-ink)');
     if (s.moved) { var d = s.moved === 2 ? 70 : 34; h += K.ln(96, Y2 - 5, 90 + d - 6, Y2 - 5, s.moved === 2 ? CB : CP, 3) + K.ci(90 + d, Y2 - 5, 6, s.moved === 2 ? CB : CP); }
     /* Adam's averages */
-    h += K.tx(178, Y2, 'm, v', 15.5, 'start', '#2c3e50', 1);
-    h += K.rc(222, Y2 - 18, 10, 20, '#f2f4f6') + K.rc(236, Y2 - 18, 10, 20, '#f2f4f6');
+    h += K.tx(178, Y2, 'm, v', 15.5, 'start', 'var(--fig-ink)', 1);
+    h += K.rc(222, Y2 - 18, 10, 20, 'var(--fig-grid)') + K.rc(236, Y2 - 18, 10, 20, 'var(--fig-grid)');
     if (s.mv) h += K.rc(222, Y2 - 14, 10, 16, CP) + K.rc(236, Y2 - 8, 10, 10, C1);
     /* schedule counter */
-    h += K.tx(262, Y2, 'rate', 15.5, 'start', '#2c3e50', 1);
-    for (var j = 0; j < 3; j++) h += K.ci(304 + j * 12, Y2 - 5, 4.5, j < s.tick + 1 ? (j === 0 && bug === 'sched' && s.tick > 0 && s.used === null ? CB : CA) : '#dfe3e8');
-    h += K.tx(170, 190, bug === 'sched' && c0 === 'opt' ? 'the step uses the second rate' : (s.used === 0 ? 'the step used the first rate' : ''), 15.5, 'middle', bug === 'sched' ? CB : '#555');
+    h += K.tx(262, Y2, 'rate', 15.5, 'start', 'var(--fig-ink)', 1);
+    for (var j = 0; j < 3; j++) h += K.ci(304 + j * 12, Y2 - 5, 4.5, j < s.tick + 1 ? (j === 0 && bug === 'sched' && s.tick > 0 && s.used === null ? CB : CA) : 'var(--fig-grid)');
+    h += K.tx(170, 190, bug === 'sched' && c0 === 'opt' ? 'the step uses the second rate' : (s.used === 0 ? 'the step used the first rate' : ''), 15.5, 'middle', bug === 'sched' ? CB : 'var(--fig-muted)');
     svg.innerHTML = h;
     /* loss curves */
     var L0 = function (t) { return 0.12 + 0.82 * Math.exp(-t / 28) + 0.025 * Math.sin(t * 1.7) * Math.exp(-t / 90) + (t >= 70 && t < 74 ? 0.04 : 0); };
@@ -87,8 +87,8 @@
     };
     var x0 = 34, x1 = 330, y0 = 10, y1 = 96, T = 120;
     function pts(f) { var o = []; for (var t = 0; t <= T; t++) o.push([x0 + t / T * (x1 - x0), y1 - Math.min(1, f(t)) * (y1 - y0)]); return o; }
-    var g = K.ln(x0, y1, x1, y1, '#7f8c8d', 1.5) + K.ln(x0, y0, x0, y1, '#7f8c8d', 1.5);
-    g += K.tx(4, 18, 'loss', 15.5, 'start', '#555') + K.tx(330, 118, 'batches', 15.5, 'end', '#555');
+    var g = K.ln(x0, y1, x1, y1, 'var(--fig-muted)', 1.5) + K.ln(x0, y0, x0, y1, 'var(--fig-muted)', 1.5);
+    g += K.tx(4, 18, 'loss', 15.5, 'start', 'var(--fig-muted)') + K.tx(330, 118, 'batches', 15.5, 'end', 'var(--fig-muted)');
     if (bug !== 'none') g += K.pl(pts(L0), GR, 2, '5 4', 0.9);
     g += K.pl(pts(LB[bug]), bug === 'none' ? CG : CB, 3);
     g += K.tx(64, 118, bug === 'none' ? 'correct order' : 'grey: correct order', 15.5, 'start', bug === 'none' ? CG : GR);

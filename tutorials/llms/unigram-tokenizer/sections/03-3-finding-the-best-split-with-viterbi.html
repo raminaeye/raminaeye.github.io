@@ -19,19 +19,31 @@
     In <a class="xref" href="#uniViterbi">Figure 3</a> the drawn arcs make 30 candidate splits, and each green arc is only the best way into its own position, so the green arcs together are not yet one path. At the trace back only un and broken stay green, and that chain is the best split of the 30 candidates.
   </p></div></div>
 </div>
-<p class="code-lead">Viterbi over piece scores, as a runnable toy.</p>
-<pre class="cs" data-cs="1-2,3-7,8"><code class="language-python">def viterbi(w, logp):
-    best = [(0.0, [])]
-    for b in range(1, len(w) + 1):
+<p class="code-lead">Viterbi function head and the starting best list.</p>
+<pre class="cs" data-cs="1-2"><code class="language-python">def viterbi(w, logp):
+    best = [(0.0, [])]</code></pre>
+<div class="code-drop"><button aria-expanded="false" class="code-drop-head" type="button">Viterbi function head and the starting best list</button><div class="code-drop-body"><p>The code is Viterbi over piece scores, shown as a runnable toy with its own small score dictionary. A trained SentencePiece model, a toolkit for training and running tokenizers on raw text, stores the same scores as log probabilities, read piece by piece into a dictionary of this shape. Its pieces mark the space before a word with <span class="vp"><var>\(▁\)</var>,</span> so a word is looked up as <span class="vp"><var>\(▁unbroken\)</var>,</span> explained in <a href="sentencepiece.html#sp-space">SentencePiece Toolkit</a>.</p>
+<ol class="cs-notes">
+<li><span class="cs-n">1</span>The function takes <var>\(w\)</var>, the word to split, and <code>logp</code>, a dictionary that maps each piece to its log probability. <code>best</code> is a list with one entry per position reached, and each entry is a pair, written in parentheses, holding the best total score first and the split that reached it second, starting at 0.0 with an empty split before the first letter. The toy stores the whole split; a full implementation stores only the back pointer, where the winning piece started.</li>
+</ol>
+</div></div>
+<p class="code-lead">Viterbi loop keeps the best split to each position.</p>
+<pre class="cs" data-cs="1-5"><code class="language-python">    for b in range(1, len(w) + 1):
         s, a = max((best[a][0] + logp.get(w[a:b], -99), a) for a in range(b))
         path = best[a][1] + [w[a:b]]
         best.append((s, path))
-    return best[-1][1]
-lp = {"un": -1.0, "broken": -1.4, "bro": -1.9, "ken": -1.9}</code></pre>
-<div class="code-drop"><button aria-expanded="false" class="code-drop-head" type="button">Viterbi over piece scores, as a runnable toy</button><div class="code-drop-body"><p>The code is Viterbi over piece scores, shown as a runnable toy with its own small score dictionary. A trained SentencePiece model, a toolkit for training and running tokenizers on raw text, stores the same scores as log probabilities, read piece by piece into a dictionary of this shape. Its pieces mark the space before a word with <span class="vp"><var>\(▁\)</var>,</span> so a word is looked up as <span class="vp"><var>\(▁unbroken\)</var>,</span> explained in <a href="sentencepiece.html#sp-space">SentencePiece Toolkit</a>.</p>
+    return best[-1][1]</code></pre>
+<div class="code-drop"><button aria-expanded="false" class="code-drop-head" type="button">Viterbi loop keeps the best split to each position</button><div class="code-drop-body"><p><code>best</code> carries over from the function head piece.</p>
 <ol class="cs-notes">
-<li><span class="cs-n">1</span>The function takes <var>\(w\)</var>, the word to split, and <code>logp</code>, a dictionary that maps each piece to its log probability. <code>best</code> is a list with one entry per position reached, and each entry is a pair, written in parentheses, holding the best total score first and the split that reached it second, starting at 0.0 with an empty split before the first letter. The toy stores the whole split; a full implementation stores only the back pointer, where the winning piece started.</li>
-<li><span class="cs-n">2</span><p>The loop walks <var>\(b\)</var>, the position being reached, from 1 to the length of the word, and each earlier position <var>\(a\)</var> offers its best score plus the log probability of the piece from <var>\(a\)</var> to <span class="vp"><var>\(b\)</var>.</span> The expression inside the maximum, ending with the words for <var>\(a\)</var> in range(<var>\(b\)</var>), is a generator: it produces one candidate pair per earlier position, the pair of that candidate total and <var>\(a\)</var>, and the maximum keeps the largest pair, comparing totals first. Writing <var>\(s\)</var>, <var>\(a\)</var> before the equals sign unpacks the winning pair into <var>\(s\)</var>, the winning total, and the <var>\(a\)</var> that gave it, which is what the back pointer rule, the argmax over earlier positions, requires.</p><p>Inside a candidate, <var>\(w[a:b]\)</var> slices the letters from <var>\(a\)</var> up to but not including <var>\(b\)</var>, which is the piece itself, and the dictionary lookup with a default, written with get and minus 99, returns the piece score from <code>logp</code> or minus 99 when the piece is missing. A missing piece can still be kept as the best way to an intermediate position, as u is at the first position, but any final split containing one loses to un then broken at minus 2.4.</p><p>The bracketed zero after <code>best[a]</code> takes the first item of the pair stored at <var>\(a\)</var>, its best total, and the bracketed one takes the second item, its split, to which the new piece is added as a one-item list to form the path. That pair is appended to <code>best</code>, and the return takes the last entry of <code>best</code>, indexed by minus one, and then its second item, the best split of the whole word.</p></li>
-<li><span class="cs-n">3</span><code>lp</code>, short for log probabilities, is the toy dictionary, written in braces as piece and score pairs separated by colons, for the rival splits un then broken and un then bro then ken. The last line calls the function on the word unbroken with that dictionary and prints the best split it returns. The first split wins because its two scores add to more.</li>
+<li><span class="cs-n">1</span><p>The loop walks <var>\(b\)</var>, the position being reached, from 1 to the length of the word, and each earlier position <var>\(a\)</var> offers its best score plus the log probability of the piece from <var>\(a\)</var> to <span class="vp"><var>\(b\)</var>.</span> The generator inside the maximum produces one candidate pair per earlier position, total first, and the maximum keeps the largest. Writing <var>\(s\)</var>, <var>\(a\)</var> unpacks the winning pair into its total and its starting position.</p><p><var>\(w[a:b]\)</var> slices the piece from <var>\(a\)</var> up to but not including <var>\(b\)</var>, and the lookup returns its score or minus 99 when missing. A missing piece can still be kept as the best way to an intermediate position, as u is at the first position, but any final split containing one loses to un then broken at minus 2.4.</p><p>The bracketed zero takes the stored total at <var>\(a\)</var> and the bracketed one its split, to which the new piece is added. That pair is appended, and the return takes the last entry split, the best split of the whole word.</p></li>
+</ol>
+</div></div>
+<p class="code-lead">Toy piece scores for unbroken, as a runnable toy.</p>
+<pre class="cs" data-cs="1,2"><code class="language-python">lp = {"un": -1.0, "broken": -1.4, "bro": -1.9, "ken": -1.9}
+print(viterbi("unbroken", lp))</code></pre>
+<div class="code-drop"><button aria-expanded="false" class="code-drop-head" type="button">Toy piece scores for unbroken, as a runnable toy</button><div class="code-drop-body"><p>The dictionary and call run as printed.</p>
+<ol class="cs-notes">
+<li><span class="cs-n">1</span><code>lp</code>, short for log probabilities, is the toy dictionary, written in braces as piece and score pairs separated by colons, for the rival splits un then broken and un then bro then ken. The last line calls the function on the word unbroken with that dictionary and prints the best split it returns. The first split wins because its two scores add to more.</li>
+<li><span class="cs-n">2</span>The call prints the best split, un then broken.</li>
 </ol>
 </div></div>

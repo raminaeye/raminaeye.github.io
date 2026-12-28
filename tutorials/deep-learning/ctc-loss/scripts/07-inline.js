@@ -141,6 +141,8 @@
        }
        btnU.classList.toggle('active', mode === 'untrained');
        btnT.classList.toggle('active', mode === 'trained');
+       btnU.setAttribute('aria-pressed', mode === 'untrained' ? 'true' : 'false');
+       btnT.setAttribute('aria-pressed', mode === 'trained' ? 'true' : 'false');
        /* the inactive toggle reads as a ghost button, like Reset */
        btnU.classList.toggle('ghost', mode !== 'untrained');
        btnT.classList.toggle('ghost', mode !== 'trained');

@@ -156,7 +156,7 @@
               if (untried) { var ha = { x: x, y: y, width: CELL, height: CELL, fill: 'url(#rmgHatch)', style: 'stroke:var(--fig-grid)', 'stroke-width': 1 }; if (s === START) ha.id = 'fig-2-start'; el('rect', ha, lazyGroup(gHatch2, 'fig-2-untried')); }
               else {
                 var t = Math.max(0, Math.min(1, (maxQ(Q, s) + 15) / 15));
-                var sa = { x: x, y: y, width: CELL, height: CELL, fill: mix(figTok('--fig-blue-fill'), figTok('--fig-blue'), t), style: 'stroke:var(--fig-grid)', 'stroke-width': 1 }; if (s === START) sa.id = 'fig-2-start'; el('rect', sa, lazyGroup(gShade2, 'fig-2-shades'));
+                var sa = { x: x, y: y, width: CELL, height: CELL, fill: mix(figTok('--fig-panel'), figTok('--fig-blue'), t), style: 'stroke:var(--fig-grid)', 'stroke-width': 1 }; if (s === START) sa.id = 'fig-2-start'; el('rect', sa, lazyGroup(gShade2, 'fig-2-shades'));
               }
             }
             else if (s === START) { el('rect', { id: 'fig-2-start', x: x, y: y, width: CELL, height: CELL, 'class': 'rmg-start' }, drawG); }

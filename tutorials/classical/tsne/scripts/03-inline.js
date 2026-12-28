@@ -584,7 +584,7 @@
        replayBtn.style.visibility = (step === 5) ? 'visible' : 'hidden';
        for (var d = 0; d < dotEls.length; d++) {
          dotEls[d].setAttribute('class', 'step-dot' + (d === step - 1 ? ' active' : ''));
-         dotEls[d].setAttribute('aria-current', d === step - 1 ? 'true' : 'false');
+         if (d === step - 1) dotEls[d].setAttribute('aria-current', 'step'); else dotEls[d].removeAttribute('aria-current');
        }
        capEl.textContent = STEP_CAPS[step];
        var sigMin = Math.min.apply(null, Array.prototype.slice.call(sSig));

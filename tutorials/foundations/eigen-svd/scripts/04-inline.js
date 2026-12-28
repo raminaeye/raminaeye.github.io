@@ -49,32 +49,45 @@
     el.setAttribute('cx',st.c[0]); el.setAttribute('cy',st.c[1]);
     el.setAttribute('rx',st.ell[0]); el.setAttribute('ry',st.ell[1]);
     el.setAttribute('transform','rotate('+st.ell[2]+' '+st.c[0]+' '+st.c[1]+')');
+    /* round steps: the violet fill is the cloud, the dashed circle is its
+       edge, so no second coincident ellipse stroke is drawn over it */
+    el.style.strokeOpacity=(step===1||step===6)?'0':'1';
     var ci=E('w1Circle');
     ci.setAttribute('cx',st.c[0]); ci.setAttribute('cy',st.c[1]);
     ci.style.display=(step===1||step===6)?'':'none';
     var cl=E('w1CircleLab');
     cl.style.display=(step===1||step===6)?'':'none';
-    cl.setAttribute('x',st.c[0]); cl.setAttribute('y',st.c[1]+76);
+    cl.setAttribute('x',st.c[0]); cl.setAttribute('y',28);
     var a1=E('w1Ax1'), a2=E('w1Ax2');
     if(st.axes==='none'){ a1.style.display='none'; a2.style.display='none'; }
     else {
       a1.style.display=''; a2.style.display='';
+      /* eigen-direction arrows sit outside the ellipse, clear of the
+         cloud, its edge, the dots, and each other: each starts 16 units
+         past the ellipse semi-axis along its direction and runs 14 more */
       var d1=(st.axes==='flat')?[1,0]:U1, d2=(st.axes==='flat')?[0,1]:U2;
-      var p1=screen(st.c,[1.95*d1[0],1.95*d1[1]]), p2=screen(st.c,[-1.95*d1[0],-1.95*d1[1]]);
-      var p3=screen(st.c,[1.95*d2[0],1.95*d2[1]]), p4=screen(st.c,[-1.95*d2[0],-1.95*d2[1]]);
-      a1.setAttribute('x1',p2[0]); a1.setAttribute('y1',p2[1]); a1.setAttribute('x2',p1[0]); a1.setAttribute('y2',p1[1]);
-      a2.setAttribute('x1',p4[0]); a2.setAttribute('y1',p4[1]); a2.setAttribute('x2',p3[0]); a2.setAttribute('y2',p3[1]);
+      var r1=(st.ell[0]+16)/SC, r2=(st.ell[1]+16)/SC, len=14/SC;
+      var p1=screen(st.c,[r1*d1[0],r1*d1[1]]), p2=screen(st.c,[(r1+len)*d1[0],(r1+len)*d1[1]]);
+      var p3=screen(st.c,[r2*d2[0],r2*d2[1]]), p4=screen(st.c,[(r2+len)*d2[0],(r2+len)*d2[1]]);
+      a1.setAttribute('x1',p1[0]); a1.setAttribute('y1',p1[1]);
+      a1.setAttribute('x2',p2[0]); a1.setAttribute('y2',p2[1]);
+      a2.setAttribute('x1',p3[0]); a2.setAttribute('y1',p3[1]);
+      a2.setAttribute('x2',p4[0]); a2.setAttribute('y2',p4[1]);
     }
     /* mean dot and slide arrow only on the slide step */
     var onMean=(step===5);
     E('w1MeanDot').style.display=onMean?'':'none';
     E('w1MeanLab').style.display=onMean?'':'none';
     E('w1MeanDot').setAttribute('cx',st.c[0]); E('w1MeanDot').setAttribute('cy',st.c[1]);
-    E('w1MeanLab').setAttribute('x',st.c[0]); E('w1MeanLab').setAttribute('y',st.c[1]+30);
+    /* mean label sits in the empty corner below the tilted cloud, clear
+       of its edge and every dot; the white centre dot is the mean */
+    E('w1MeanLab').setAttribute('x',238); E('w1MeanLab').setAttribute('y',200);
     var arr=E('w1Arrow');
     arr.style.display=onMean?'':'none';
     arr.setAttribute('x1',140); arr.setAttribute('y1',124);
-    arr.setAttribute('x2',172); arr.setAttribute('y2',124);
+    /* slide arrow stops before the tilted ellipse edge it points into */
+    arr.setAttribute('x2',152); arr.setAttribute('y2',124);
+    E('w1OldDot').style.display=onMean?'':'none';
     Object.keys(LAB).forEach(function(k){
       var t=E(LAB[k]);
       t.style.display=(st.lab.indexOf(k)>=0)?'':'none';
@@ -83,7 +96,7 @@
     if(step===1||step===6){ var lt=E(step===1?'w1LabZ':'w1LabW');
       lt.setAttribute('x',(q[0]+14).toFixed(1)); lt.setAttribute('y',(q[1]-10).toFixed(1)); }
     if(step===5){ var xt=E('w1LabX');
-      xt.setAttribute('x',(q[0]+14).toFixed(1)); xt.setAttribute('y',(q[1]-10).toFixed(1)); }
+      xt.setAttribute('x',(q[0]+20).toFixed(1)); xt.setAttribute('y',(q[1]-16).toFixed(1)); }
     E('w1Out').textContent=st.out;
     var card=E('w1Card');
     Array.prototype.forEach.call(card.querySelectorAll('.eq-line'), function(l){

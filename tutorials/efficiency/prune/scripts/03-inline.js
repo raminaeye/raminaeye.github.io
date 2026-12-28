@@ -37,7 +37,7 @@
        t.setAttribute('x', x); t.setAttribute('y', y);
        t.setAttribute('text-anchor', anchor || 'middle');
        t.setAttribute('font-size', '20');
-       t.setAttribute('fill', '#555');
+       t.setAttribute('fill', 'var(--fig-muted)');
        t.setAttribute('font-family', 'sans-serif');
        t.textContent = str;
        svg.appendChild(t);
@@ -55,14 +55,14 @@
      var track = document.createElementNS(NS, 'rect');
      track.setAttribute('x', BX); track.setAttribute('y', YT);
      track.setAttribute('width', BW); track.setAttribute('height', YB - YT);
-     track.setAttribute('fill', '#eef1f4'); track.setAttribute('stroke', '#bdc3c7');
+     track.setAttribute('fill', 'var(--fig-grid)'); track.setAttribute('stroke', 'var(--fig-border)');
      svg.appendChild(track);
      [0, 25, 50, 75, 100].forEach(function(v) {
        var y = barY(v);
        var ln = document.createElementNS(NS, 'line');
        ln.setAttribute('x1', BX); ln.setAttribute('x2', BX + BW);
        ln.setAttribute('y1', y); ln.setAttribute('y2', y);
-       ln.setAttribute('stroke', '#dfe5ea'); ln.setAttribute('stroke-width', '1');
+       ln.setAttribute('stroke', 'var(--fig-grid)'); ln.setAttribute('stroke-width', '1');
        svg.appendChild(ln);
        svgText(BX - 8, y + 7, v + '%', 'end');
      });
@@ -82,7 +82,7 @@
        ol.setAttribute('width', CELL - 6); ol.setAttribute('height', CELL - 6);
        ol.setAttribute('rx', '3');
        ol.setAttribute('fill', 'none');
-       ol.setAttribute('stroke', '#a04000'); ol.setAttribute('stroke-width', '3');
+       ol.setAttribute('stroke', 'var(--fig-amber)'); ol.setAttribute('stroke-width', '3');
        ol.setAttribute('stroke-dasharray', '7 5');
        ol.style.display = 'none';
        outlines.push(ol);
@@ -91,12 +91,12 @@
        xr.setAttribute('x', x + 1); xr.setAttribute('y', y + 1);
        xr.setAttribute('width', CELL - 2); xr.setAttribute('height', CELL - 2);
        xr.setAttribute('rx', '4');
-       xr.setAttribute('fill', '#eef1f4'); xr.setAttribute('stroke', '#c3ccd4');
+       xr.setAttribute('fill', 'var(--fig-grid)'); xr.setAttribute('stroke', 'var(--fig-border)');
        xg.appendChild(xr);
        var xp = document.createElementNS(NS, 'path');
        xp.setAttribute('d', 'M ' + (x + 13) + ' ' + (y + 13) + ' L ' + (x + CELL - 13) + ' ' + (y + CELL - 13) +
          ' M ' + (x + CELL - 13) + ' ' + (y + 13) + ' L ' + (x + 13) + ' ' + (y + CELL - 13));
-       xp.setAttribute('stroke', '#8b98a5'); xp.setAttribute('stroke-width', '3');
+       xp.setAttribute('stroke', 'var(--fig-muted)'); xp.setAttribute('stroke-width', '3');
        xp.setAttribute('stroke-linecap', 'round');
        xg.appendChild(xp);
        xg.style.display = 'none';
@@ -107,7 +107,7 @@
        ar.setAttribute('x', x + CELL / 2); ar.setAttribute('y', y + CELL / 2 + 7);
        ar.setAttribute('text-anchor', 'middle'); ar.setAttribute('font-size', '20');
        ar.setAttribute('font-family', 'sans-serif'); ar.setAttribute('font-weight', '700');
-       ar.setAttribute('style', 'fill:#102a43');
+       ar.setAttribute('style', 'fill:var(--fig-ink)');
        ar.textContent = '';
        ar.style.display = 'none';
        svg.appendChild(ar); arrows.push(ar);
@@ -119,14 +119,14 @@
      bar.setAttribute('rx', '3');
      svg.appendChild(bar);
 
-     var NEUTRAL = '#1f618d', RED = '#b91c1c', GREEN = '#146c2e';
+     var NEUTRAL = 'var(--fig-blue)', RED = 'var(--fig-rose)', GREEN = 'var(--fig-teal)';
      var barTag = document.createElementNS(NS, 'text');
      barTag.setAttribute('x', BX + BW / 2); barTag.setAttribute('y', YB + 38);
      barTag.setAttribute('text-anchor', 'middle'); barTag.setAttribute('font-size', '20');
      barTag.setAttribute('font-weight', '700'); barTag.setAttribute('font-family', 'sans-serif');
      svg.appendChild(barTag);
      var TAGS = { };
-     TAGS[NEUTRAL] = 'before cut'; TAGS[RED] = 'after cut'; TAGS[GREEN] = 'retrained'; TAGS['#616a6b'] = '';
+     TAGS[NEUTRAL] = 'before cut'; TAGS[RED] = 'after cut'; TAGS[GREEN] = 'retrained'; TAGS['var(--fig-muted)'] = '';
      var stepcaps = [
        'Every example weight gets a magnitude score. The weakest half is outlined for the cut.',
        'The outlined weights are set to zero. The rest is untouched, and accuracy is yet.',
@@ -209,7 +209,7 @@
        if (n === 1) setBar(92.58, NEUTRAL);
        else if (n === 3) setBar(66.25, RED);
        else if (n === 5) setBar(92.74, GREEN);
-       else setBar(0, '#616a6b');
+       else setBar(0, 'var(--fig-muted)');
      }
      var playing = false, timer = null;
      function stopPlay() {

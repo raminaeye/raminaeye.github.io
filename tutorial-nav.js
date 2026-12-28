@@ -429,7 +429,7 @@
      busts the cache; the registry is baked into the script. */
   try {
     var wts = document.createElement('script');
-    wts.src = href('walkthrough-player.js?v=20261231cg');
+    wts.src = href('walkthrough-player.js?v=20261231ch');
     wts.async = true;
     (document.head || document.documentElement).appendChild(wts);
   } catch (e) { /* nav keeps working */ }
@@ -918,18 +918,14 @@
   }
 
   function buildRow(list, page) {
+    /* Top row is All tutorials only. Previous and Next live in the
+       bottom row only, so the top never stacks pills on a phone. */
     var nav = el('nav', 'tut-seq');
-    nav.setAttribute('aria-label', 'Previous and next tutorial');
+    nav.setAttribute('aria-label', 'All tutorials');
     var allA = el('a', 'seq-all');
     allA.setAttribute('href', href('tutorial.html'));
     allA.textContent = '\u2190 All tutorials';
     nav.appendChild(allA);
-    var i = -1;
-    for (var k = 0; k < list.length; k++) { if (list[k][0] === page) { i = k; break; } }
-    if (i >= 0) {
-      if (i > 0) nav.appendChild(sideLink('prev', list[i - 1], list[i]));
-      if (i < list.length - 1) nav.appendChild(sideLink('next', list[i + 1], list[i]));
-    }
     return nav;
   }
 
@@ -1064,7 +1060,32 @@
     /* Global colored-font variables (NO highlight boxes in either light or dark mode) */
     'var,.mvar,var.num,var.term{background:transparent!important;border:0!important;padding:0!important;border-radius:0!important}' +
     /* Generous pill padding on Prev/Next & ALL boxed tutorial buttons/chips so text is always comfortably away from box edges */
-    'nav.tut-seq{gap:12px!important;flex-wrap:wrap!important;align-items:center!important;margin:12px 0 18px!important}' +
+    /* Generic page chrome defaults at zero specificity. Pages with
+       their own h1, dek, prereq, tab-strip, or secnum rules keep them.
+       Pages missing the whole chrome block, Spark and Glimmer 1.5 in
+       the 2026-12-28 census, get separated headings, contents chips,
+       and section numbers instead of one run together string. */
+    ':where(body){overflow-x:clip}' +
+    ':where(img,svg){max-width:100%}' +
+    ':where(h1){font-size:2rem;line-height:1.2;margin:.4em 0 .5em;overflow-wrap:break-word}' +
+    ':where(h2){font-size:1.45rem;line-height:1.3;margin:1.6em 0 .6em;scroll-margin-top:84px;overflow-wrap:break-word}' +
+    ':where(h3){font-size:1.15rem;line-height:1.35;margin:1.3em 0 .5em;scroll-margin-top:84px;overflow-wrap:break-word}' +
+    ':where(.dek){font-size:1.05rem;line-height:1.6;margin:.4rem 0 1rem}' +
+    ':where(.crumb){font-size:.85rem;margin:.4rem 0}' +
+    ':where(.prereq){display:flex;flex-wrap:wrap;gap:.45rem;align-items:center;margin:1rem 0}' +
+    ':where(.prereq-label){font-size:.88rem}' +
+    ':where(.prereq-chip){display:inline-flex;align-items:center;gap:.3em;max-width:100%;box-sizing:border-box;padding:.34rem .62rem;border:1px solid var(--fig-border,#cbd5e1);border-radius:999px;background:#f1f5f9;color:#0f172a;text-decoration:none;font-size:.86rem}' +
+    ':where(nav.tut-seq a){background:#f1f5f9;border:1px solid #cbd5e1;color:#0f172a}' +
+    ':where(.tab-strip){display:flex;flex-wrap:wrap;gap:.45rem;align-items:center;padding:.45rem 0;margin:.6rem 0 1.2rem}' +
+    ':where(.tab-strip>span){flex:0 0 auto}' +
+    ':where(.tab-strip a){display:inline-flex;align-items:center;gap:.3em;max-width:100%;box-sizing:border-box;padding:.34rem .62rem;border:1px solid var(--fig-border,#cbd5e1);border-radius:999px;text-decoration:none;font-size:.86rem}' +
+    ':where(.secnum){margin-right:.45em;font-variant-numeric:tabular-nums}' +
+    ':where(.tab-strip .secnum){margin-right:.3em;opacity:.75}' +
+    'nav.tut-seq{display:flex!important;gap:12px!important;flex-wrap:wrap!important;align-items:center!important;margin:12px 0 18px!important;font-size:.85rem!important;min-width:0!important;max-width:100%!important;box-sizing:border-box!important}' +
+    'nav.tut-seq a{flex:0 1 auto!important;min-width:0!important;max-width:100%!important}' +
+    'nav.tut-seq .seq-w{flex:none!important}' +
+    'nav.tut-seq .seq-t{min-width:0!important;overflow-wrap:break-word!important}' +
+    '@media (max-width:575px){nav.tut-seq:not(.tut-seq-bottom) .seq-t{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important}}' +
     'nav.tut-seq-bottom{justify-content:space-between!important;margin:28px 0 18px!important;padding-top:18px!important;border-top:1px solid #334054!important}' +
     'nav.tut-seq-bottom a,nav.tut-seq-bottom .seq-disabled{flex:1 1 140px!important;flex-direction:column!important;gap:2px!important;padding:10px 14px!important;text-align:center!important;line-height:1.3!important}' +
     'nav.tut-seq-bottom .seq-t{display:inline!important;position:static!important;width:auto!important;height:auto!important;overflow:visible!important;clip:auto!important;white-space:normal!important}' +

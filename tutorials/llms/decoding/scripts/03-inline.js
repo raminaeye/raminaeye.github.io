@@ -186,7 +186,7 @@
     if (st === 2 && mode === 'greedy') txt = 'Softmax keeps the order, so greedy could skip it and read scores.';
     if (st === 4 && ended(pick)) txt = mode === 'beam' ? 'Pink waited while the others finished lower, so pink returns.' : 'A period stands in for the hidden end token, so the loop stops.';
     read.innerHTML = '<strong>Token ' + (pos + 1) + ', step ' + (st + 1) + ' of 5.</strong> ' + txt;
-    dots.forEach(function (d, j) { d.classList.toggle('active', j === st); if (j === st) d.setAttribute('aria-current', 'step'); else d.removeAttribute('aria-current'); });
+    dots.forEach(function (d, j) { d.classList.toggle('active', j === st); d.setAttribute('aria-pressed', j === st ? 'true' : 'false'); if (j === st) d.setAttribute('aria-current', 'step'); else d.removeAttribute('aria-current'); });
     prevB.disabled = (st === 0 && pos === 0);
     nextB.disabled = (st === 4 && pos === path.length - 1);
     var prevLabel = prevB.disabled ? 'Start of reply, no previous step' : st === 0 ? 'Previous token, step 5 of 5' : 'Previous step';

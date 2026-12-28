@@ -35,7 +35,7 @@ function mdWalk(rootId, steps, onStep) {
     }
     read.innerHTML = '<strong>Step ' + (cur + 1) + ' of ' + steps.length + '.</strong> ' + s.text;
     if (window.siteMath) siteMath.typeset(read);
-    dots.forEach(function (d, j) { d.classList.toggle('active', j === cur); if (j === cur) d.setAttribute('aria-current', 'step'); else d.removeAttribute('aria-current'); });
+    dots.forEach(function (d, j) { d.classList.toggle('active', j === cur); d.setAttribute('aria-pressed', j === cur ? 'true' : 'false'); if (j === cur) d.setAttribute('aria-current', 'step'); else d.removeAttribute('aria-current'); });
     prev.disabled = cur === 0; next.disabled = cur === steps.length - 1;
     var prevLabel = prev.disabled ? 'Start, no previous step' : 'Previous step';
     var nextLabel = next.disabled ? 'End, no next step' : 'Next step';

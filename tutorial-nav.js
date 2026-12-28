@@ -429,7 +429,7 @@
      busts the cache; the registry is baked into the script. */
   try {
     var wts = document.createElement('script');
-    wts.src = href('walkthrough-player.js?v=20261231mh');
+    wts.src = href('walkthrough-player.js?v=20261231mi');
     wts.async = true;
     (document.head || document.documentElement).appendChild(wts);
   } catch (e) { /* nav keeps working */ }
@@ -2137,11 +2137,16 @@
       })(nav));
       label.parentNode.replaceChild(btn, label);
     }
-    /* Sub-section navigation: dropdown, defaults to minimized. */
+    /* Sub-section navigation: dropdown, defaults to minimized on every
+       page. Label may sit beside the strip, inside it as a plain span,
+       or be missing entirely. There is no fail-open path: a strip with
+       pills always gets a closed toggle, so contents never ships as an
+       expanded pill wall (Ramin 2026-12-28, Glimmer seed). */
     var strips = document.querySelectorAll('.tab-strip');
     for (i = 0; i < strips.length; i++) {
       strip = strips[i];
       if (strip.getAttribute('data-chrome') === 'done') continue;
+      if (!strip.querySelector('a')) continue;
       strip.setAttribute('data-chrome', 'done');
       tabLabel = null;
       if (strip.getAttribute('aria-labelledby')) {
@@ -2151,17 +2156,48 @@
         prev = strip.previousElementSibling;
         if (prev && (' ' + (prev.getAttribute('class') || '') + ' ').indexOf(' tabs-label ') >= 0) tabLabel = prev;
       }
-      if (!tabLabel) tabLabel = document.querySelector('.tabs-label');
-      if (!tabLabel) { strip.classList.add('chrome-open'); continue; }
+      if (!tabLabel) {
+        var first = strip.firstElementChild;
+        if (first && first.tagName !== 'A' &&
+            /^(on this page|contents)$/i.test(first.textContent.replace(/\s+/g, ' ').trim())) {
+          tabLabel = first;
+        }
+      }
       strip.classList.remove('chrome-open');
+      strip.classList.remove('open');
       strip.classList.add('collapsed');
-      btn = chromeToggle(tabLabel.textContent.replace(/\s+/g, ' ').trim() || 'On this page', false, (function (s) {
+      if (!strip.id) strip.id = 'contents-strip-' + i;
+      btn = chromeToggle((tabLabel ? tabLabel.textContent.replace(/\s+/g, ' ').trim() : '') || 'On this page', false, (function (s) {
         return function (open) {
           if (open) { s.classList.add('chrome-open'); s.classList.remove('collapsed'); }
           else { s.classList.remove('chrome-open'); s.classList.add('collapsed'); }
         };
       })(strip));
-      tabLabel.parentNode.replaceChild(btn, tabLabel);
+      btn.setAttribute('aria-controls', strip.id);
+      if (tabLabel && tabLabel.parentNode && tabLabel.parentNode !== strip) {
+        tabLabel.parentNode.replaceChild(btn, tabLabel);
+      } else {
+        if (tabLabel && tabLabel.parentNode === strip) strip.removeChild(tabLabel);
+        strip.parentNode.insertBefore(btn, strip);
+      }
+      (function (s, b) {
+        function closeContents() {
+          s.classList.remove('chrome-open');
+          s.classList.add('collapsed');
+          b.setAttribute('aria-expanded', 'false');
+        }
+        s.addEventListener('click', function (ev) {
+          if (ev.target && ev.target.closest && ev.target.closest('a')) closeContents();
+        });
+        function onEscape(ev) {
+          if (ev.key === 'Escape' && b.getAttribute('aria-expanded') === 'true') {
+            closeContents();
+            b.focus();
+          }
+        }
+        b.addEventListener('keydown', onEscape);
+        s.addEventListener('keydown', onEscape);
+      })(strip, btn);
     }
     /* Accessible skip-to-content link in shared chrome for every page lacking one. */
     if (!document.querySelector('a.skip-link, a[href="#main-content"], a[href="#main"]')) {

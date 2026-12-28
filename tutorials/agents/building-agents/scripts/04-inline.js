@@ -70,8 +70,8 @@
         verdict.textContent = t.verdict;
         labs.forEach(function (el) {
           var on = parseInt(el.getAttribute('data-stop'), 10) === t.stop;
-          el.style.fontWeight = on ? '700' : '400';
-          el.style.fill = on ? '#0056b3' : '#2c3e50';
+          el.style.fontWeight = '400';
+          el.style.fill = on ? 'var(--fig-blue)' : 'var(--fig-ink)';
         });
         stops.forEach(function (el) {
           var on = parseInt(el.getAttribute('data-stop'), 10) === t.stop;

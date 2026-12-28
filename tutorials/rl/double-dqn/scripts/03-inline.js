@@ -83,7 +83,7 @@
            backing first: the curves pass behind the words, never through them. */
         var t = txt(p, x, y, s, stl, anchor);
         var b = t.getBBox();
-        var r = el('rect', { x: b.x - 3, y: b.y - 2, width: b.width + 6, height: b.height + 4, fill: '#ffffff' }, p);
+        var r = el('rect', { x: b.x - 3, y: b.y - 2, width: b.width + 6, height: b.height + 4, fill: 'var(--fig-bg)' }, p);
         p.insertBefore(r, t);
         return t;
       }
@@ -112,8 +112,8 @@
         if (Math.abs(pyPick - pyScore) > 2) el('line', { 'class': 'dd-link', x1: px, y1: pyPick, x2: px, y2: pyScore }, svg);
         el('circle', { 'class': 'dd-dotg', cx: px, cy: pyPick, r: 5 }, svg);
         el('circle', { 'class': 'dd-dotg', cx: px, cy: pyScore, r: 5 }, svg);
-        txt(svg, 40, 128, 'single max', 'font-size:13.5px;fill:#c0392b', 'start');
-        txt(svg, 220, 128, 'double pair', 'font-size:13.5px;fill:#148f77', 'start');
+        txt(svg, 40, 128, 'single max', 'font-size:13.5px;fill:var(--fig-rose)', 'start');
+        txt(svg, 220, 128, 'double pair', 'font-size:13.5px;fill:var(--fig-teal)', 'start');
         /* chart */
         txt(svg, 40, 148, 'the start state\u2019s estimate', 'font-size:13.5px', 'start');
         el('line', { 'class': 'dd-axis', x1: 40, y1: 300, x2: 370, y2: 300 }, svg);
@@ -154,12 +154,12 @@
         if (dLabY - 14.17 < 277) dLabY = 277 + 14.17; /* backing top >= 277, below the truth line */
         if (dLabY + 4.61 > 298.5) dLabY = 298.5 - 4.61; /* backing bottom <= 298.5, above the axis line */
         if (lx < 160) {
-          lab(svg, lx + 6, sLabY, 'single max', 'font-size:13.5px;fill:#c0392b', 'start');
-          lab(svg, lx + 6, dLabY, 'double estimate', 'font-size:13.5px;fill:#148f77', 'start');
+          lab(svg, lx + 6, sLabY, 'single max', 'font-size:13.5px;fill:var(--fig-rose)', 'start');
+          lab(svg, lx + 6, dLabY, 'double estimate', 'font-size:13.5px;fill:var(--fig-teal)', 'start');
         } else {
-          lab(svg, lx - 4, sLabY, 'single max', 'font-size:13.5px;fill:#c0392b', 'end');
-          if (lx < 290) lab(svg, lx + 6, dLabY, 'double estimate', 'font-size:13.5px;fill:#148f77', 'start');
-          else lab(svg, lx - 4, dLabY, 'double estimate', 'font-size:13.5px;fill:#148f77', 'end');
+          lab(svg, lx - 4, sLabY, 'single max', 'font-size:13.5px;fill:var(--fig-rose)', 'end');
+          if (lx < 290) lab(svg, lx + 6, dLabY, 'double estimate', 'font-size:13.5px;fill:var(--fig-teal)', 'start');
+          else lab(svg, lx - 4, dLabY, 'double estimate', 'font-size:13.5px;fill:var(--fig-teal)', 'end');
         }
         /* The "near the truth" label used to sit just above the truth line,
            where the rising red curve runs through it: its white backing hid

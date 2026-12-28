@@ -31,27 +31,27 @@
       /* the two networks */
       g = grp('tnet');
       el('rect', { 'class': 'dn-copy', x: 14, y: 104, width: 150, height: 50, rx: 8 }, g);
-      txt(g, 89, 126, 'target network', 'font-size:14.5px;font-weight:700;fill:#5d4037');
-      txt(g, 89, 145, 'slow copy', 'font-size:15px;fill:#5d4037');
+      txt(g, 89, 126, 'target network', 'font-size:14.5px;font-weight:700;fill:var(--fig-amber)');
+      txt(g, 89, 145, 'slow copy', 'font-size:15px;fill:var(--fig-amber)');
       g = grp('lnet');
       el('rect', { 'class': 'dn-live', x: 236, y: 104, width: 150, height: 50, rx: 8 }, g);
-      txt(g, 311, 126, 'live network', 'font-size:14.5px;font-weight:700;fill:#1b4f72');
-      txt(g, 311, 145, 'learns, picks moves', 'font-size:15px;fill:#1b4f72');
+      txt(g, 311, 126, 'live network', 'font-size:14.5px;font-weight:700;fill:var(--fig-blue)');
+      txt(g, 311, 145, 'learns, picks moves', 'font-size:15px;fill:var(--fig-blue)');
       g = grp('actar'); arrow(g, 350, 104, 350, 62);
       g = grp('toT'); arrow(g, 60, 54, 60, 104);
       g = grp('toL'); arrow(g, 270, 54, 270, 104);
       /* target, played value, gap */
       g = grp('yv');
-      el('rect', { 'class': 'dn-box', x: 30, y: 184, width: 118, height: 32, rx: 5, style: 'stroke:#196f3d;stroke-width:2px' }, g);
-      txt(g, 89, 206, 'target', 'font-size:14.5px;font-weight:700;fill:#196f3d');
+      el('rect', { 'class': 'dn-box', x: 30, y: 184, width: 118, height: 32, rx: 5, style: 'stroke:var(--fig-teal);stroke-width:2px' }, g);
+      txt(g, 89, 206, 'target', 'font-size:14.5px;font-weight:700;fill:var(--fig-teal)');
       arrow(g, 89, 154, 89, 184);
       g = grp('qv');
-      el('rect', { 'class': 'dn-box', x: 252, y: 184, width: 118, height: 32, rx: 5, style: 'stroke:#8e44ad;stroke-width:2px' }, g);
-      txt(g, 311, 206, 'played value', 'font-size:14.5px;font-weight:700;fill:#8e44ad');
+      el('rect', { 'class': 'dn-box', x: 252, y: 184, width: 118, height: 32, rx: 5, style: 'stroke:var(--fig-violet);stroke-width:2px' }, g);
+      txt(g, 311, 206, 'played value', 'font-size:14.5px;font-weight:700;fill:var(--fig-violet)');
       arrow(g, 311, 154, 311, 184);
       g = grp('gap');
       el('rect', { 'class': 'dn-gapf', x: 170, y: 184, width: 60, height: 32, rx: 5 }, g);
-      txt(g, 200, 206, 'gap', 'font-size:14.5px;font-weight:700;fill:#78281f');
+      txt(g, 200, 206, 'gap', 'font-size:14.5px;font-weight:700;fill:var(--fig-rose)');
       arrow(g, 148, 200, 170, 200); arrow(g, 252, 200, 230, 200);
       /* loss and gradient step */
       g = grp('loss');
@@ -64,7 +64,7 @@
       /* soft update */
       g = grp('soft');
       arrow(g, 236, 129, 164, 129, true);
-      txt(g, 200, 119, 'soft', 'font-size:15px;font-weight:600;fill:#5d4037'); txt(g, 200, 151, 'update', 'font-size:15px;font-weight:600;fill:#5d4037');
+      txt(g, 200, 119, 'soft', 'font-size:15px;font-weight:600;fill:var(--fig-amber)'); txt(g, 200, 151, 'update', 'font-size:15px;font-weight:600;fill:var(--fig-amber)');
 
       var STAGE = [
         ['world', 'mem', 'newc', 'lnet', 'actar'],

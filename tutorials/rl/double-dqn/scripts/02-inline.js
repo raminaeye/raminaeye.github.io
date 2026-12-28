@@ -55,7 +55,7 @@
         }
         if (st >= 4) {
           el('line', { 'class': 'dd-marker', x1: 200, y1: tgtY, x2: 260, y2: tgtY }, svg);
-          txt(svg, 268, 89, 'target', 'font-size:13.5px;fill:#196f3d', 'start');
+          txt(svg, 268, 89, 'target', 'font-size:13.5px;fill:var(--fig-teal)', 'start');
         }
         /* the live network's row */
         if (st >= 1) {

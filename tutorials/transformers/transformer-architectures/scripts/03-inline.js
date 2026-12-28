@@ -87,6 +87,15 @@ bars.setAttribute('aria-label', (complete ? 'The sentence is complete. The bars 
         if (pi !== p) resetTo(pi);
       });
     });
+    root.wtStep = function (ordinal) {
+      var n = Math.max(0, Math.min(3, ordinal | 0));
+      resetTo(0);
+      while (appended.length < n) {
+        appended.push(PROMPTS[0].steps[shown].words[0]);
+        if (shown < PROMPTS[0].steps.length - 1) shown++;
+      }
+      render();
+    };
     render();
   })();
   

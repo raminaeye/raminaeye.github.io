@@ -94,6 +94,7 @@
     });
     prev.addEventListener('click', function () { if (cur > 0) { cur--; render(); if (cur === 0) setTimeout(function () { next.focus(); }, 0); } });
     next.addEventListener('click', function () { if (cur < 3) { cur++; render(); if (cur === 3) setTimeout(function () { prev.focus(); }, 0); } });
+    root.wtStep = function (ordinal) { cur = Math.max(0, Math.min(3, ordinal | 0)); render(); };
     render();
   })();
   

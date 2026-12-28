@@ -53,8 +53,8 @@
     [[3,1],[7,1],[10,1],[13,-1]].forEach(function(q){
       var x=(xs(q[0])+xs(q[0]+1))/2;
       el('circle',{'class':q[1]>0?'rf-g':'rf-red',cx:x,cy:38,r:9},gA);
-      if(q[1]>0) el('path',{d:'M'+(x-4.5)+',38 L'+(x-1)+',41.5 L'+(x+5)+',34',style:'stroke:#ffffff;stroke-width:2.2px;fill:none'},gA);
-      else el('path',{d:'M'+(x-3.5)+',34.5 L'+(x+3.5)+',41.5 M'+(x+3.5)+',34.5 L'+(x-3.5)+',41.5',style:'stroke:#ffffff;stroke-width:2.2px;fill:none'},gA);
+      if(q[1]>0) el('path',{d:'M'+(x-4.5)+',38 L'+(x-1)+',41.5 L'+(x+5)+',34',style:'stroke:var(--fig-bg);stroke-width:2.2px;fill:none'},gA);
+      else el('path',{d:'M'+(x-3.5)+',34.5 L'+(x+3.5)+',41.5 M'+(x+3.5)+',34.5 L'+(x-3.5)+',41.5',style:'stroke:var(--fig-bg);stroke-width:2.2px;fill:none'},gA);
     });
     for(var i=0;i<N;i++) glyph(gA,xs(i),64,MOVES[i]);
     el('circle',{'class':'rf-circ',cx:xs(BAD),cy:64,r:12},gA);
@@ -65,13 +65,13 @@
     for(i=0;i<N;i++){
       var x=xs(i)-8, h=G[i]*SB;
       if(st<3){
-        el('rect',{x:x,y:Math.min(ZB,ZB-h),width:16,height:Math.max(1,Math.abs(h)),style:'fill:'+(G[i]>=0?'#196f3d':'#b03a2e')+';opacity:.55'},gB);
+        el('rect',{x:x,y:Math.min(ZB,ZB-h),width:16,height:Math.max(1,Math.abs(h)),style:'fill:'+(G[i]>=0?'var(--fig-teal)':'var(--fig-rose)')+';opacity:.55'},gB);
       } else {
         // the part of each bar above the curve is green, the part below is red
         var vb=Vc[i]*SB;
-        el('rect',{x:x,y:Math.min(ZB,ZB-h),width:16,height:Math.max(1,Math.abs(h)),style:'fill:#aab7b8;opacity:.35'},gB);
+        el('rect',{x:x,y:Math.min(ZB,ZB-h),width:16,height:Math.max(1,Math.abs(h)),style:'fill:var(--fig-muted);opacity:.35'},gB);
         var top=ZB-Math.max(h,vb), mid=ZB-Math.min(h,vb);
-        el('rect',{x:x,y:top,width:16,height:Math.max(1,mid-top),style:'fill:'+(h>=vb?'#196f3d':'#b03a2e')+';opacity:.85'},gB);
+        el('rect',{x:x,y:top,width:16,height:Math.max(1,mid-top),style:'fill:'+(h>=vb?'var(--fig-teal)':'var(--fig-rose)')+';opacity:.85'},gB);
       }
     }
     // the value curve lives in its own group so one stage shows the curve alone
@@ -101,16 +101,16 @@
       txt(gD,46,y+10,NM[k],'end','font-size:15px','mtd-sub');
       el('rect',{'class':'rf-track',x:52,y:y,width:170,height:11},gD);
       el('rect',{'class':'rf-pi',x:52,y:y,width:170*q,height:11},gD);
-      if(st>=5) el('line',{x1:52+170*P0[k],y1:y-2,x2:52+170*P0[k],y2:y+13,style:'stroke:#2c3e50;stroke-width:2px;opacity:.6'},gD);
+      if(st>=5) el('line',{x1:52+170*P0[k],y1:y-2,x2:52+170*P0[k],y2:y+13,style:'stroke:var(--fig-ink);stroke-width:2px;opacity:.6'},gD);
     });
     txt(gE,250,350,'how undecided','start',FS,'mtd-sub');
     el('rect',{'class':'rf-track',x:250,y:362,width:142,height:16,rx:3},gE);
-    el('rect',{x:250,y:362,width:142*und(P),height:16,rx:3,style:'fill:#0e6d80'},gE);
+    el('rect',{x:250,y:362,width:142*und(P),height:16,rx:3,style:'fill:var(--fig-teal)'},gE);
     if(st>=7){
       // where the bar would end without the bonus: a white mark inside the bar, a dark stem below it, the label beside the stem
       var tx=250+142*und(PNB);
-      el('line',{x1:tx,y1:360,x2:tx,y2:380,style:'stroke:#ffffff;stroke-width:3px'},gE);
-      el('line',{x1:tx,y1:380,x2:tx,y2:396,style:'stroke:#2c3e50;stroke-width:2px'},gE);
+      el('line',{x1:tx,y1:360,x2:tx,y2:380,style:'stroke:var(--fig-bg);stroke-width:3px'},gE);
+      el('line',{x1:tx,y1:380,x2:tx,y2:396,style:'stroke:var(--fig-ink);stroke-width:2px'},gE);
       txt(gE,tx-5,400,'without bonus','end','font-size:15px','mtd-sub');
     }
     // one piece at a time: only the current stage's group shows

@@ -73,7 +73,7 @@
       // the end strip: where each training run ends
       el('rect',{'class':'rf-band',x:6,y:32,width:26,height:12,rx:3});
       txt(38,43,'where training runs end','start',F);
-      el('rect',{x:224,y:31,width:26,height:14,rx:3,style:'fill:none;stroke:#2c3e50;stroke-width:1.6px;stroke-dasharray:4 3'});
+      el('rect',{x:224,y:31,width:26,height:14,rx:3,style:'fill:none;stroke:var(--fig-ink);stroke-width:1.6px;stroke-dasharray:4 3'});
       txt(256,43,'with usual result','start',F);
       txt(X0-5,Y1+12,'always','end',F,'mtd-sub');
       txt(X0-5,Y0,'never','end',F,'mtd-sub');
@@ -81,7 +81,7 @@
       el('line',{'class':'rf-grey-s',x1:SX,y1:Y1,x2:SX,y2:Y0}).setAttribute('style','stroke-width:1px');
       var b=band(D), bu=band(st.usual);
       el('rect',{'class':'rf-band',x:SX-14,y:yp(b[1]),width:28,height:Math.max(2,yp(b[0])-yp(b[1])),rx:4});
-      el('rect',{x:SX-20,y:yp(bu[1]),width:40,height:Math.max(2,yp(bu[0])-yp(bu[1])),rx:5,style:'fill:none;stroke:#2c3e50;stroke-width:1.6px;stroke-dasharray:4 3'});
+      el('rect',{x:SX-20,y:yp(bu[1]),width:40,height:Math.max(2,yp(bu[0])-yp(bu[1])),rx:5,style:'fill:none;stroke:var(--fig-ink);stroke-width:1.6px;stroke-dasharray:4 3'});
       for(var i=0;i<D.ends.length;i++){
         var jx=SX-10+((i*7)%21);
         el('circle',{'class':i===H?'rf-pi':'rf-ink',cx:jx,cy:yp(D.ends[i]).toFixed(1),r:i===H?3.6:2.4}).setAttribute('style',i===H?'':'opacity:.7');

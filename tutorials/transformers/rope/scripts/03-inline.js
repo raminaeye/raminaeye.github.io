@@ -72,6 +72,20 @@
         go();
       });
     });
+    /* TOOL-1: narration stages, both tokens hold the angle, only the key
+       grows the gap, nine steps of gap turn one full circle. Idempotent:
+       set mode and slider outright, cancel any animation, draw at once. */
+    root.wtStep = function (ordinal) {
+      var stages = [{ mode: 'both', s: 3 }, { mode: 'key', s: 3 }, { mode: 'key', s: 9 }];
+      var st = stages[Math.max(0, Math.min(stages.length - 1, ordinal | 0))];
+      mode = st.mode; s.value = String(st.s);
+      Array.prototype.forEach.call(root.querySelectorAll('button[data-rm]'), function (x) {
+        var on = x.getAttribute('data-rm') === mode;
+        x.classList.toggle('active', on); x.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      if (raf) cancelAnimationFrame(raf); raf = null; cur = null;
+      go();
+    };
     go();
   })();
   

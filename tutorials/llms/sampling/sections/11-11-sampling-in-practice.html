@@ -14,9 +14,9 @@ def cut(p, m):
     if not q.any(): raise ValueError
     return q / q.sum()</code></pre>
 <div class="code-drop"><button aria-expanded="false" class="code-drop-head" type="button">Code 1, two helpers, softmax and cut</button><div class="code-drop-body"><ol class="cs-notes">
-<li><span class="cs-n">1</span>NumPy, imported as <code>np</code>, is the array library every list here is stored in. <code>rng</code> is the random number generator, seeded so the same draws repeat on every run of the same code with the same settings.</li>
+<li><span class="cs-n">1</span>NumPy, imported as <code>np</code>, is the array library every list here is stored in. <code>rng</code> is the random number generator, seeded so draws repeat.</li>
 <li><span class="cs-n">2</span>The <code>softmax</code> helper divides the <var class="term">logits</var> <code>z</code> by the <var class="term">temperature</var> <code>tau</code>, written <var>\(\tau\)</var> in the equations, and turns them into chances, as the <a class="xref" href="#decTempEq">temperature line</a> states. Here <code>e</code> is the exponential weights. Subtracting the largest <var class="term">logit</var> before dividing shifts every exponent by the same amount, which cancels when the weights are divided by their sum, so the chances are the same and the weights cannot overflow. The guard stops a <code>tau</code> of zero or less with an error. Code 3 handles zero as greedy before calling this helper, and a negative <code>tau</code> stops here instead of reversing the score order.</li>
-<li><span class="cs-n">3</span>The <code>cut</code> helper takes the chances <code>p</code> and a true-or-false list <code>m</code> saying which tokens pass. Here <code>q</code> is the masked chances. Multiplying zeroes the cut tokens, and dividing <code>q</code> by its sum renormalizes the kept ones, as the <a class="xref" href="#decRenormEq">renormalize line</a> states. The guard stops a cut that keeps nothing, with an error, instead of dividing by a zero sum and handing the draw chances that are not numbers.</li>
+<li><span class="cs-n">3</span>The <code>cut</code> helper takes the chances <code>p</code> and a true-or-false list <code>m</code> saying which tokens pass. Here <code>q</code> is the masked chances. Multiplying zeroes the cut tokens, and dividing <code>q</code> by its sum renormalizes the kept ones, as the <a class="xref" href="#decRenormEq">renormalize line</a> states. The guard stops a cut that keeps nothing, with an error, instead of dividing by zero.</li>
 </ol></div></div>
 <p class="code-lead">Code 2, the <var class="term">top-p</var> helper.</p>
 <pre class="cs" data-cs="1-3,4-5,6-7"><code class="language-python">def top_p(p, pt):
@@ -32,25 +32,29 @@ def cut(p, m):
 <li><span class="cs-n">3</span>The running total of the ordered chances, minus each token’s own chance, is the chance gathered before that token. A token passes while the gathered chance before it is still below <code>pt</code>, so passing stops as soon as the share is reached and the kept set is the smallest one, as the <a class="xref" href="#decToppEq">top-p line</a> states. Each verdict is then written back at its token’s own position.</li>
 </ol></div></div>
 <p class="code-lead">Code 3, one full <var class="term">sampling</var> step in the Hugging Face order.</p>
-<pre class="cs" data-cs="1-3,4-5,6-7,8,9,10,11"><code class="language-python">def sample(z, tau, k, pt, pb):
+<pre class="cs" data-cs="1-3,4-5,6-7"><code class="language-python">def sample(z, tau, k, pt, pb):
     if tau == 0:
         return int(np.argmax(z))
     if int(k) != k: raise ValueError
     if pb &lt; 0: raise ValueError
     p = softmax(z, tau)
-    k = min(max(int(k), 1), len(p))
-    p = cut(p, p &gt;= np.sort(p)[-k])
-    p = cut(p, top_p(p, pt))
-    p = cut(p, p &gt;= pb * p.max())
-    return rng.choice(len(p), p=p)</code></pre>
-<div class="code-drop"><button aria-expanded="false" class="code-drop-head" type="button">Code 3, one full sampling step in Hugging Face generate</button><div class="code-drop-body"><ol class="cs-notes">
+    k = min(max(int(k), 1), len(p))</code></pre>
+<div class="code-drop"><button aria-expanded="false" class="code-drop-head" type="button">Guards and chances before the cuts</button><div class="code-drop-body"><ol class="cs-notes">
 <li><span class="cs-n">1</span><var class="term">Temperature</var> first. A <code>tau</code> of zero is the greedy limit, so the code returns the position of the largest <var class="term">logit</var>, never divides by zero, and never reads the cut settings, the way greedy decoding ignores them. A negative <code>tau</code> reaches the guard in the <code>softmax</code> helper in Code 1 and stops with an error.</li>
 <li><span class="cs-n">2</span>Two guards run before any cut. The count <code>k</code> must be a whole number, so a fractional <code>k</code> stops with an error instead of failing later as a sort position. The fraction <code>pb</code>, written <var>\(p_{\text{base}}\)</var> in the equations, must not be below zero, so a negative <code>pb</code> stops with an error instead of silently passing every token.</li>
 <li><span class="cs-n">3</span>Then chances. A positive <code>tau</code> turns the <var class="term">logits</var> into chances, as the <a class="xref" href="#decTempEq">temperature line</a> states. The clamp converts a whole-number <code>k</code> to an integer count between 1 and the number of tokens, so <code>k</code> of zero or less keeps the top token and any tied with it, and a count covering every token, or more, turns <var class="term">top-k</var> off. Each cut that follows is <var class="term">renormalized</var> by the <code>cut</code> helper before the next one reads the chances.</li>
-<li><span class="cs-n">4</span><var class="term">Top-k</var> keeps tokens at or above the <code>k</code>-th largest chance, so tokens tied at that chance all stay, as the <a class="xref" href="#decTopkEq">top-k line</a> states.</li>
-<li><span class="cs-n">5</span><var class="term">Top-p</var> keeps the smallest set reaching the share <code>pt</code>, with tied tokens past the stopping point cut, as the <a class="xref" href="#decToppEq">top-p line</a> states. A <code>pt</code> of one or more turns <var class="term">top-p</var> off, and a <code>pt</code> of zero or less stops in the <code>top_p</code> helper in Code 2.</li>
-<li><span class="cs-n">6</span><var class="term">Min-p</var> keeps tokens at or above the fraction <code>pb</code> of the top chance, as the <a class="xref" href="#decMinpEq">min-p line</a> states. A <code>pb</code> of zero puts the bar at zero so every token passes and <var class="term">min-p</var> is off. A <code>pb</code> above one puts the bar above the top chance, cuts every token, and stops at the guard in the <code>cut</code> helper in Code 1 instead of drawing from chances that are not numbers.</li>
-<li><span class="cs-n">7</span>One draw. The random generator picks one position out of as many positions as there are chances, with the chances in <code>p</code> as odds, as the <a class="xref" href="#decDrawEq">draw line</a> states. The caller maps that position back to its token in the vocabulary list the chances came from.</li>
+</ol></div></div>
+<p class="code-lead">Code 3 continued, the three cuts and the draw.</p>
+<pre class="cs" data-cs="1,2,3,4"><code class="language-python">    p = cut(p, p &gt;= np.sort(p)[-k])
+    p = cut(p, top_p(p, pt))
+    p = cut(p, p &gt;= pb * p.max())
+    return rng.choice(len(p), p=p)</code></pre>
+<div class="code-drop"><button aria-expanded="false" class="code-drop-head" type="button">The three cuts and the draw</button><div class="code-drop-body"><p><code>p</code>, <code>k</code>, <code>pt</code> and <code>pb</code> carry over from the piece above.</p>
+<ol class="cs-notes">
+<li><span class="cs-n">1</span><var class="term">Top-k</var> keeps tokens at or above the <code>k</code>-th largest chance, so tokens tied at that chance all stay, as the <a class="xref" href="#decTopkEq">top-k line</a> states.</li>
+<li><span class="cs-n">2</span><var class="term">Top-p</var> keeps the smallest set reaching the share <code>pt</code>, with tied tokens past the stopping point cut, as the <a class="xref" href="#decToppEq">top-p line</a> states. A <code>pt</code> of one or more turns <var class="term">top-p</var> off, and a <code>pt</code> of zero or less stops in the <code>top_p</code> helper in Code 2.</li>
+<li><span class="cs-n">3</span><var class="term">Min-p</var> keeps tokens at or above the fraction <code>pb</code> of the top chance, as the <a class="xref" href="#decMinpEq">min-p line</a> states. A <code>pb</code> of zero puts the bar at zero so every token passes and <var class="term">min-p</var> is off. A <code>pb</code> above one puts the bar above the top chance, cuts every token, and stops at the guard in the <code>cut</code> helper in Code 1 instead of drawing from chances that are not numbers.</li>
+<li><span class="cs-n">4</span>One draw. The random generator picks one position, with <code>p</code> as odds, as the <a class="xref" href="#decDrawEq">draw line</a> states. The caller maps that position back to its token in the vocabulary list the chances came from.</li>
 </ol></div></div>
 <p class="code-lead">Code 4, the same controls in Hugging Face and vLLM.</p>
 <pre class="cs" data-cs="1-7,8,9-10"><code class="language-python">from dataclasses import dataclass

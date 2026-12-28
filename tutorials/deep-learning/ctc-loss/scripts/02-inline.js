@@ -135,7 +135,11 @@
              var td = document.createElement('td');
              td.className = 'cell'; td.textContent = sym;
              td.setAttribute('data-v', v); td.setAttribute('data-t', tt);
+             td.setAttribute('role', 'button'); td.setAttribute('tabindex', '0');
+             td.setAttribute('aria-label', 'frame t' + (tt + 1) + ', pick ' + (sym === '_' ? 'blank' : sym));
+             td.setAttribute('aria-pressed', 'false');
              td.addEventListener('click', function () { ctcStopPlay(600); path[tt] = v; render(); });
+             td.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); ctcStopPlay(600); path[tt] = v; render(); } });
              tr.appendChild(td);
            })(vi, t2);
          }
@@ -153,6 +157,7 @@
        cells.forEach(function (td) {
          var v = parseInt(td.getAttribute('data-v'), 10), t = parseInt(td.getAttribute('data-t'), 10);
          td.classList.toggle('sel', path[t] === v);
+         td.setAttribute('aria-pressed', path[t] === v ? 'true' : 'false');
          td.classList.toggle('ctc-next', t === nextT);
          /* every cell is shaded by its probability p_t(k) on the table p
             orange ramp, so P(pi|x) has a

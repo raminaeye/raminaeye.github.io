@@ -15,17 +15,17 @@
     var t = el('text', { x: x + 27, y: 155, 'text-anchor': 'middle' }, pipe); t.textContent = label;
     return r;
   }
-  var sIn = slab(14, CIN, '#1f618d', 'input');
-  var sRed = slab(118, 16, '#117a65', '1\u00d71 reduce');
-  var sK = slab(222, C5, '#7d3c98', '5\u00d75');
-  var sOut = slab(326, C5, '#7d3c98', 'output');
+  var sIn = slab(14, CIN, 'var(--fig-blue)', 'input');
+  var sRed = slab(118, 16, 'var(--fig-teal)', '1\u00d71 reduce');
+  var sK = slab(222, C5, 'var(--fig-violet)', '5\u00d75');
+  var sOut = slab(326, C5, 'var(--fig-violet)', 'output');
   [[68, 118], [172, 222], [276, 326]].forEach(function (a) { el('path', { d: 'M' + (a[0] + 4) + ' ' + MID + 'H' + (a[1] - 4), 'class': 'nm-arrow' }, pipe); });
-  var segs = [['1\u00d71', '#1f618d', C1], ['3\u00d73', '#117a65', C3], ['5\u00d75', '#7d3c98', 0], ['pool', '#b35806', CP]];
-  var segR = segs.map(function (s) { return el('rect', { y: 260, height: 22, 'class': 'rt-bar', style: 'fill:' + s[1] + ';stroke:#fff;stroke-width:1.5px' }, gS); });
+  var segs = [['1\u00d71', 'var(--fig-blue)', C1], ['3\u00d73', 'var(--fig-teal)', C3], ['5\u00d75', 'var(--fig-violet)', 0], ['pool', 'var(--fig-amber)', CP]];
+  var segR = segs.map(function (s) { return el('rect', { y: 260, height: 22, 'class': 'rt-bar', style: 'fill:' + s[1] + ';stroke:var(--fig-panel);stroke-width:1.5px' }, gS); });
   var x = 10;
-  [[64, '#1f618d', '1\u00d71'], [128, '#117a65', '3\u00d73'], [32, '#7d3c98', '5\u00d75'], [32, '#b35806', 'pool']].forEach(function (o) {
-    var w = 380 * o[0] / 256; el('rect', { x: x, y: 318, width: w, height: 22, style: 'fill:' + o[1] + ';fill-opacity:.85;stroke:#fff;stroke-width:1.5px' }, gO);
-    var t = el('text', { x: x + w / 2, y: 334, 'text-anchor': 'middle', style: 'fill:#fff;font-size:13px' }, gO); t.textContent = w > 40 ? o[2] : ''; x += w;
+  [[64, 'var(--fig-blue)', '1\u00d71'], [128, 'var(--fig-teal)', '3\u00d73'], [32, 'var(--fig-violet)', '5\u00d75'], [32, 'var(--fig-amber)', 'pool']].forEach(function (o) {
+    var w = 380 * o[0] / 256; el('rect', { x: x, y: 318, width: w, height: 22, style: 'fill:' + o[1] + ';fill-opacity:.85;stroke:var(--fig-panel);stroke-width:1.5px' }, gO);
+    var t = el('text', { x: x + w / 2, y: 334, 'text-anchor': 'middle', style: 'fill:var(--fig-panel);font-size:14px' }, gO); t.textContent = w > 40 ? o[2] : ''; x += w;
   });
   function draw() {
     var v = +sl.value, none = v < 4, r = none ? CIN : Math.round(MAXR * Math.pow(MINR / MAXR, v / 100));

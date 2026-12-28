@@ -46,8 +46,8 @@
                 if (!tabMap[id] || id === current) return;
                 current = id;
                 links.forEach(function (a) {
-                    if (a.getAttribute('href').slice(1) === id) { a.classList.add('active'); centerTab(a); }
-                    else { a.classList.remove('active'); }
+                    if (a.getAttribute('href').slice(1) === id) { a.classList.add('active'); a.setAttribute('aria-current', 'true'); centerTab(a); }
+                    else { a.classList.remove('active'); a.removeAttribute('aria-current'); }
                 });
             }
             links.forEach(function (a) {

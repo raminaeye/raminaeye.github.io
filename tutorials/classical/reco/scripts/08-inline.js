@@ -8,8 +8,8 @@
    The prediction adds the average rating mu (the mean of the rated
    cells, never penalised): r-hat = mu + b_u + b_i + p_u . q_i, so lambda pulls
    the vectors and biases toward 0 and the prediction toward mu, as the page's
-   lambda reading says. Every number this core produces is illustrative (a
-   script fit on 48 real ratings), and the figure says so. */
+   lambda reading says. Every number this core produces comes from a
+   script fit on 48 real ratings, and the figure says so. */
 var HO = {
   K: 2,
   LR: 0.001,

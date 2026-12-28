@@ -22,12 +22,12 @@
     var resetBtn = document.getElementById('grpoToolReset');
     var kBtns = Array.prototype.slice.call(document.querySelectorAll('#grpoTool [data-k]'));
     var diffBtns = Array.prototype.slice.call(document.querySelectorAll('#grpoTool [data-diff]'));
-    var TEAL = '#0e6b59', ORANGE = '#a04000', GREY = '#5d6d7e', DARK = '#2c3e50';
+    var TEAL = 'var(--fig-teal)', ORANGE = 'var(--fig-amber)', GREY = 'var(--fig-muted)', DARK = 'var(--fig-ink)';
     var LINE_Y = 200, TOP_Y = 120, BOT_Y = 236, CARD = 44, PITCH = 52, CX = 250;
     var STRIP_X = 490, STRIP_W = 110, STRIP_TOP = 90, STRIP_PITCH = 23;
     function mk(tag, attrs, parent) {
       var n = document.createElementNS(SVGNS, tag);
-      Object.keys(attrs).forEach(function (k) { n.setAttribute(k, attrs[k]); });
+      Object.keys(attrs).forEach(function (k) { if (k === 'fill' || k === 'stroke') { n.style.setProperty(k, attrs[k]); } else { n.setAttribute(k, attrs[k]); } });
       (parent || svg).appendChild(n);
       return n;
     }
@@ -56,18 +56,18 @@
     }
     /* Static labels and the average line. */
     groupLabel = text(CX, 30, 'middle', 'ntitle', 22, DARK, 'Group 1 of 12');
-    text(40, 72, 'start', 'nsub', 18, GREY, 'right');
-    text(40, 192, 'start', 'nsub', 18, GREY, 'group average');
-    text(40, 352, 'start', 'nsub', 18, GREY, 'wrong');
+    text(40, 72, 'start', 'nsub', 21, GREY, 'right');
+    text(40, 192, 'start', 'nsub', 21, GREY, 'group average');
+    text(40, 352, 'start', 'nsub', 21, GREY, 'wrong');
     mk('line', { x1: 40, y1: LINE_Y, x2: 460, y2: LINE_Y, stroke: GREY, 'stroke-width': 2, 'stroke-dasharray': '6 4' });
-    text(550, 30, 'middle', 'nsub', 16, GREY, 'how much each group');
-    text(550, 48, 'middle', 'nsub', 16, GREY, 'pushed, one bar each');
-    text(550, 66, 'middle', 'nsub', 16, GREY, 'arrow sizes added');
+    text(530, 30, 'middle', 'nsub', 19, GREY, 'push per group');
+    text(530, 48, 'middle', 'nsub', 19, GREY, 'one bar each');
+    text(530, 66, 'middle', 'nsub', 19, GREY, 'arrow sizes added');
     /* Side strip: a track per group, filled as the run goes. */
     var stripFills = [];
     for (var g = 0; g < 12; g++) {
-      mk('rect', { x: STRIP_X, y: STRIP_TOP + g * STRIP_PITCH, width: STRIP_W, height: 14, rx: 3, fill: '#eef1f4' });
-      stripFills.push(mk('rect', { x: STRIP_X, y: STRIP_TOP + g * STRIP_PITCH, width: 0, height: 14, rx: 3, fill: '#7fb3d5' }));
+      mk('rect', { x: STRIP_X, y: STRIP_TOP + g * STRIP_PITCH, width: STRIP_W, height: 14, rx: 3, fill: 'var(--fig-panel)' });
+      stripFills.push(mk('rect', { x: STRIP_X, y: STRIP_TOP + g * STRIP_PITCH, width: 0, height: 14, rx: 3, fill: 'var(--fig-blue)' }));
     }
     var dyn = mk('g', { id: 'grpoToolDyn' });
     /* The sim, verbatim from the plan's S-GRPO-JS (sims_js.js). */
@@ -121,7 +121,7 @@
           var startX = CX - (n * pitch) / 2 + (pitch - card) / 2;
           list.forEach(function (i, j) {
             var x = startX + j * pitch, cx = x + card / 2, a = cur.A[i];
-            var fill = up ? '#eafaf1' : '#fdf2e9', stroke = up ? '#148f77' : ORANGE;
+            var fill = up ? 'var(--fig-teal-fill)' : 'var(--fig-amber-fill)', stroke = up ? 'var(--fig-teal)' : ORANGE;
             mk('rect', { x: x, y: y, width: card, height: card, rx: 4, fill: fill, stroke: stroke, 'stroke-width': 1.5 }, dyn);
             if (up) {
               mk('path', { d: 'M' + (x + 13 * s) + ',' + (y + 23 * s) + ' l' + (6 * s) + ',' + (6 * s) + ' l' + (12 * s) + ',' + (-12 * s), fill: 'none', stroke: TEAL, 'stroke-width': 2.5 }, dyn);
@@ -155,7 +155,7 @@
           var w = groups[g].tot * 6.5;
           if (w > STRIP_W) w = STRIP_W;
           f.setAttribute('width', w.toFixed(1));
-          f.setAttribute('fill', g === u - 1 ? '#2471a3' : '#7fb3d5');
+          f.style.setProperty('fill', g === u - 1 ? 'var(--fig-blue)' : 'var(--fig-muted)');
         } else {
           f.setAttribute('width', 0);
         }

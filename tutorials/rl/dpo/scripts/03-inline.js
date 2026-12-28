@@ -32,16 +32,16 @@
     var BASE = 340, REF_H = 130;
     var CX = { chosen: 160, rejected: 480 };
     var BAR = { chosen: { ref: 30, pol: 165 }, rejected: { ref: 350, pol: 485 } };
-    var TEAL = '#117a65', GREY = '#d5d8dc', DARK = '#2c3e50';
+    var TEAL = 'var(--fig-teal)', GREY = 'var(--fig-grid)', DARK = 'var(--fig-ink)';
     function mk(tag, attrs) {
       var n = document.createElementNS(SVGNS, tag);
-      Object.keys(attrs).forEach(function (k) { n.setAttribute(k, attrs[k]); });
+      Object.keys(attrs).forEach(function (k) { if (k === 'fill' || k === 'stroke') { n.style.setProperty(k, attrs[k]); } else { n.setAttribute(k, attrs[k]); } });
       svg.appendChild(n);
       return n;
     }
     (function defs() {
       var d = mk('defs', {});
-      [['arrGrey', '#5d6d7e'], ['arrTeal', TEAL], ['arrDark', DARK]].forEach(function (pair) {
+      [['arrGrey', 'var(--fig-muted)'], ['arrTeal', TEAL], ['arrDark', DARK]].forEach(function (pair) {
         var m = document.createElementNS(SVGNS, 'marker');
         m.setAttribute('id', 'dpo' + pair[0]);
         m.setAttribute('viewBox', '0 0 10 10');
@@ -63,29 +63,29 @@
       return t;
     }
     /* Pair labels and the implicit-reward labels above the arrows. */
-    text(160, 28, 'middle', 'ntitle', 24, '#2c3e50', 'Summary 1 (chosen)');
-    text(480, 28, 'middle', 'ntitle', 24, '#2c3e50', 'Summary 2 (rejected)');
-    text(160, 64, 'middle', 'elabel', 26, '#5d6d7e', 'implicit reward');
-    text(480, 64, 'middle', 'elabel', 26, '#5d6d7e', 'implicit reward');
+    text(160, 28, 'middle', 'ntitle', 24, 'var(--fig-ink)', 'Summary 1 (chosen)');
+    text(480, 28, 'middle', 'ntitle', 24, 'var(--fig-ink)', 'Summary 2 (rejected)');
+    text(160, 64, 'middle', 'elabel', 26, 'var(--fig-muted)', 'implicit reward');
+    text(480, 64, 'middle', 'elabel', 26, 'var(--fig-muted)', 'implicit reward');
     /* Baseline and bars. */
-    mk('line', { x1: 20, y1: BASE, x2: 620, y2: BASE, stroke: '#5d6d7e', 'stroke-width': 2 });
+    mk('line', { x1: 20, y1: BASE, x2: 620, y2: BASE, stroke: 'var(--fig-muted)', 'stroke-width': 2 });
     var bars = {};
     ['chosen', 'rejected'].forEach(function (side) {
       bars[side] = {
-        ref: mk('rect', { x: BAR[side].ref, y: BASE - REF_H, width: 125, height: REF_H, rx: 4, fill: GREY, stroke: '#95a5a6', 'stroke-width': 1 }),
-        pol: mk('rect', { x: BAR[side].pol, y: BASE - REF_H, width: 125, height: REF_H, rx: 4, fill: TEAL, stroke: '#0e6655', 'stroke-width': 1 })
+        ref: mk('rect', { x: BAR[side].ref, y: BASE - REF_H, width: 125, height: REF_H, rx: 4, fill: GREY, stroke: 'var(--fig-muted)', 'stroke-width': 1 }),
+        pol: mk('rect', { x: BAR[side].pol, y: BASE - REF_H, width: 125, height: REF_H, rx: 4, fill: TEAL, stroke: 'var(--fig-teal)', 'stroke-width': 1 })
       };
     });
     var labels = {
-      chosenRef: text(BAR.chosen.ref + 62, BASE - 57, 'middle', 'nsub', 26, '#2c3e50', 'reference'),
-      chosenPol: text(BAR.chosen.pol + 62, BASE - 57, 'middle', 'nsub model-lab', 26, '#ffffff', 'model'),
-      rejRef: text(BAR.rejected.ref + 62, BASE - 57, 'middle', 'nsub', 26, '#2c3e50', 'reference'),
-      rejPol: text(BAR.rejected.pol + 62, BASE - 57, 'middle', 'nsub model-lab', 26, '#ffffff', 'model')
+      chosenRef: text(BAR.chosen.ref + 62, BASE - 57, 'middle', 'nsub', 26, 'var(--fig-ink)', 'reference'),
+      chosenPol: text(BAR.chosen.pol + 62, BASE - 57, 'middle', 'nsub model-lab', 26, 'var(--fig-bg)', 'model'),
+      rejRef: text(BAR.rejected.ref + 62, BASE - 57, 'middle', 'nsub', 26, 'var(--fig-ink)', 'reference'),
+      rejPol: text(BAR.rejected.pol + 62, BASE - 57, 'middle', 'nsub model-lab', 26, 'var(--fig-bg)', 'model')
     };
     /* Implicit-reward arrows above each pair. */
     var arrows = {
-      chosen: mk('line', { x1: CX.chosen, y1: 150, x2: CX.chosen, y2: 150, stroke: '#5d6d7e', 'stroke-width': 2, 'marker-end': 'url(#dpoarrGrey)' }),
-      rejected: mk('line', { x1: CX.rejected, y1: 150, x2: CX.rejected, y2: 150, stroke: '#5d6d7e', 'stroke-width': 2, 'marker-end': 'url(#dpoarrGrey)' })
+      chosen: mk('line', { x1: CX.chosen, y1: 150, x2: CX.chosen, y2: 150, stroke: 'var(--fig-muted)', 'stroke-width': 2, 'marker-end': 'url(#dpoarrGrey)' }),
+      rejected: mk('line', { x1: CX.rejected, y1: 150, x2: CX.rejected, y2: 150, stroke: 'var(--fig-muted)', 'stroke-width': 2, 'marker-end': 'url(#dpoarrGrey)' })
     };
     /* Push arrows on the policy bars. */
     var push = {
@@ -93,15 +93,15 @@
       rejected: mk('line', { x1: BAR.rejected.pol + 62, y1: 207, x2: BAR.rejected.pol + 62, y2: 235, stroke: DARK, 'stroke-width': 3, 'marker-end': 'url(#dpoarrDark)' })
     };
     var pushLabels = {
-      chosen: text(BAR.chosen.pol + 86, 151, 'start', 'elabel', 26, '#5d6d7e', 'push'),
-      rejected: text(BAR.rejected.pol + 86, 199, 'start', 'elabel', 26, '#5d6d7e', 'push')
+      chosen: text(BAR.chosen.pol + 86, 151, 'start', 'elabel', 26, 'var(--fig-muted)', 'push'),
+      rejected: text(BAR.rejected.pol + 86, 199, 'start', 'elabel', 26, 'var(--fig-muted)', 'push')
     };
     /* Margin bar between the pairs. */
-    mk('line', { x1: 190, y1: 432, x2: 450, y2: 432, stroke: '#d5d8dc', 'stroke-width': 20, 'stroke-linecap': 'round' });
-    mk('line', { x1: 320, y1: 422, x2: 320, y2: 442, stroke: '#5d6d7e', 'stroke-width': 2 });
-    var marginFill = mk('line', { x1: 320, y1: 432, x2: 320, y2: 432, stroke: '#2471a3', 'stroke-width': 20, 'stroke-linecap': 'round', 'marker-end': 'url(#dpoarrTeal)' });
-    text(88, 436, 'middle', 'nsub', 18, '#5d6d7e', 'Summary 2 ahead');
-    text(552, 436, 'middle', 'nsub', 18, '#5d6d7e', 'Summary 1 ahead');
+    mk('line', { x1: 190, y1: 432, x2: 450, y2: 432, stroke: 'var(--fig-grid)', 'stroke-width': 20, 'stroke-linecap': 'round' });
+    mk('line', { x1: 320, y1: 422, x2: 320, y2: 442, stroke: 'var(--fig-muted)', 'stroke-width': 2 });
+    var marginFill = mk('line', { x1: 320, y1: 432, x2: 320, y2: 432, stroke: 'var(--fig-blue)', 'stroke-width': 20, 'stroke-linecap': 'round', 'marker-end': 'url(#dpoarrTeal)' });
+    text(88, 436, 'middle', 'nsub', 21, 'var(--fig-muted)', 'Summary 2 ahead');
+    text(552, 436, 'middle', 'nsub', 21, 'var(--fig-muted)', 'Summary 1 ahead');
     /* The sim, ported from the plan's S-DPO3 (rev12_sims.js): fixed gradient
        directions with a set similarity, no change of direction during the
        run. c and r are the chosen and rejected implicit rewards. */

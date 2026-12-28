@@ -75,7 +75,7 @@
          '. Blue bars are the picked ops and grey bars are the other ops, each labelled with its probability.');
        drawBars(i);
      }
-     /* Illustrative controller: 3 layers x 3 choices. The sampled choice in
+     /* Example controller: 3 layers x 3 choices. The sampled choice in
         each layer grows by the boost; the other two shrink in proportion so each layer still sums to 1. */
      var OPS = ['3x3', '5x5', 'skip'];
      var P0 = [[0.35, 0.40, 0.25], [0.33, 0.32, 0.35], [0.42, 0.30, 0.28]];

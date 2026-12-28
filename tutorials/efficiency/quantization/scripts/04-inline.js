@@ -3,7 +3,7 @@
      "use strict";
      function $(id) { return document.getElementById(id); }
      var W = [], i;
-     /* Illustrative weights, the listing setup: 2000 evenly spaced values
+     /* Example weights, the listing setup: 2000 evenly spaced values
         between -0.4 and 0.4, plus outliers at -2.6 and 3.0. The two
         outliers are the tail weights. */
      for (i = 0; i < 2000; i++) W.push(-0.4 + 0.8 * i / 1999);

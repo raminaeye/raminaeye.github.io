@@ -51,21 +51,21 @@
     /* Build the plot once: shade, axes, labels, curves, dots, peak marker. */
     svg.innerHTML =
       '<defs><clipPath id="rmOverClip"><rect x="' + X0 + '" y="' + YT + '" width="' + (X1 - X0) + '" height="' + (YB - YT) + '"/></clipPath></defs>' +
-      '<rect id="rmOverBand" x="' + X0 + '" y="' + YT + '" width="' + (X1 - X0) + '" height="' + (YB - YT) + '" style="fill:#c0392b;opacity:0.08"/>' +
-      '<line x1="' + X0 + '" y1="' + YT + '" x2="' + X0 + '" y2="' + YB + '" style="stroke:#7f8c8d;stroke-width:1.5"/>' +
-      '<line x1="' + X0 + '" y1="' + ys(0) + '" x2="' + X1 + '" y2="' + ys(0) + '" style="stroke:#d5d8dc;stroke-width:1.5"/>' +
-      '<text x="14" y="' + ((YT + YB) / 2) + '" text-anchor="middle" transform="rotate(-90 14 ' + ((YT + YB) / 2) + ')" style="font-size:13px;fill:#5d6d7e">score</text>' +
-      '<text id="rmOverBandLabel" x="220" y="150" text-anchor="middle" style="font-size:13px;fill:#7b241c">replies get worse here</text>' +
+      '<rect id="rmOverBand" x="' + X0 + '" y="' + YT + '" width="' + (X1 - X0) + '" height="' + (YB - YT) + '" style="fill:var(--fig-rose);opacity:0.08"/>' +
+      '<line x1="' + X0 + '" y1="' + YT + '" x2="' + X0 + '" y2="' + YB + '" style="stroke:var(--fig-muted);stroke-width:1.5"/>' +
+      '<line x1="' + X0 + '" y1="' + ys(0) + '" x2="' + X1 + '" y2="' + ys(0) + '" style="stroke:var(--fig-grid);stroke-width:1.5"/>' +
+      '<text x="14" y="' + ((YT + YB) / 2) + '" text-anchor="middle" transform="rotate(-90 14 ' + ((YT + YB) / 2) + ')" style="font-size:13px;fill:var(--fig-muted)">score</text>' +
+      '<text id="rmOverBandLabel" x="220" y="150" text-anchor="middle" style="font-size:13px;fill:var(--fig-rose)">replies get worse here</text>' +
       '<g clip-path="url(#rmOverClip)">' +
-      '<path id="rmOverProxyPath" d="" style="fill:none;stroke:#a04000;stroke-width:2.5"/>' +
-      '<path id="rmOverGoldPath" d="" style="fill:none;stroke:#148f77;stroke-width:2.5"/>' +
+      '<path id="rmOverProxyPath" d="" style="fill:none;stroke:var(--fig-amber);stroke-width:2.5"/>' +
+      '<path id="rmOverGoldPath" d="" style="fill:none;stroke:var(--fig-teal);stroke-width:2.5"/>' +
       '</g>' +
-      '<text id="rmOverGoldLabel" x="' + (X0 + 6) + '" y="' + (YB - 26) + '" text-anchor="start" style="font-size:13px;fill:#0e6655">true quality (the gold model)</text>' +
-      '<text id="rmOverProxyLabel" x="' + (X0 + 6) + '" y="' + (YB - 8) + '" text-anchor="start" style="font-size:13px;fill:#7e5109">score from the reward model</text>' +
-      '<circle id="rmOverPeakDot" r="7" style="fill:#ffffff;stroke:#148f77;stroke-width:2.5"/>' +
-      '<text id="rmOverPeakLabel" x="200" y="80" text-anchor="middle" style="font-size:13px;fill:#0e6655">best place to stop</text>' +
-      '<circle id="rmOverProxyDot" r="5" style="fill:#a04000;stroke:#ffffff;stroke-width:1.5"/>' +
-      '<circle id="rmOverGoldDot" r="5" style="fill:#148f77;stroke:#ffffff;stroke-width:1.5"/>';
+      '<text id="rmOverGoldLabel" x="' + (X0 + 6) + '" y="' + (YB - 26) + '" text-anchor="start" style="font-size:13px;fill:var(--fig-teal)">true quality (the gold model)</text>' +
+      '<text id="rmOverProxyLabel" x="' + (X0 + 6) + '" y="' + (YB - 8) + '" text-anchor="start" style="font-size:13px;fill:var(--fig-amber)">score from the reward model</text>' +
+      '<circle id="rmOverPeakDot" r="7" style="fill:var(--fig-panel);stroke:var(--fig-teal);stroke-width:2.5"/>' +
+      '<text id="rmOverPeakLabel" x="200" y="80" text-anchor="middle" style="font-size:13px;fill:var(--fig-teal)">best place to stop</text>' +
+      '<circle id="rmOverProxyDot" r="5" style="fill:var(--fig-amber);stroke:var(--fig-bg);stroke-width:1.5"/>' +
+      '<circle id="rmOverGoldDot" r="5" style="fill:var(--fig-teal);stroke:var(--fig-bg);stroke-width:1.5"/>';
     function el(id) { return document.getElementById(id); }
     function render() {
       var beta = BETA[size];

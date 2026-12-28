@@ -8749,3 +8749,13 @@ Collect only, feedback not cleared. Eight equation lines in 3 grouped eq-drops, 
 ## Sliding sinks grouped CODE-4 setup lines, 2026-12-28
 
 Collect only, feedback not cleared. Sliding-window-attention, attention-sinks, and grouped-query-attention carried CODE-4 on four listings, thirteen unbanded executable lines, all imports, placeholder constants, a class head, and one write count update outside the bands. This package closes all four by adjacent band extension, first bands back to line 1 and the sinks write band to its count line, band count, code, notes, and narration unchanged, splice zero. Generic fix for Gemini: a CODE-4 fixer should offer adjacent band extension as the default repair when the adjacent note already covers the setup or the trailing update, and flag unbanded lines at write time, so the class closes once in shared code instead of page by page by hand. Ear, phone, marker, KaTeX UNTESTED.
+
+## Clumsy figures, drawings over lines and texts, agents-intro, 2026-12-28 11:19 EST
+
+Collect only for Gemini. Feedback not cleared.
+
+Ramin exact words at 11:19 EST, with agents-intro screenshots workspace/user/files/15970_0_j8z4.png and workspace/user/files/15969_1_76bs.png: "figures are still very clumsy". His clarification at 11:21 EST: "my issue is drawings over lines and texts".
+
+What the screenshots show: redrawn figures overflow the phone width, giant text, an X drawn over price text and step text, dashed lines through boxes, labels cut at the edges. The redraw itself introduced the defects, so a figure redo is not done when the drawing is new. It is done only when the rendered figure fits whole inside the phone column, text is no bigger than body text, no drawing element sits over a line, no drawing element sits over text, no line runs through a box, and no label is cut at an edge.
+
+General rule for the skill: every figure redo gets an element screenshot check at true 390px in dark and light after reload before the package goes to main, and the check names drawings over lines, drawings over texts, lines through boxes, overflow, giant text, and cut labels as separate fail classes with zero allowed. Census every redrawn figure for the same classes, not only the page Ramin flagged. A source check or a whole page screenshot does not prove a figure is clean, because the overlap is visible only at element size. Feedback stays un-cleared until Ramin confirms on his phone. Ear, marker, and real phone proof UNTESTED.

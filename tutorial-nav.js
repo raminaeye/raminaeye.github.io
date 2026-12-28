@@ -118,6 +118,7 @@
     ["moe-bias-balancing.html", "Balancing", "Auxiliary-Loss-Free Load Balancing", "LLMs"],
     ["moe-expert-parallelism.html", "Parallelism", "Expert Parallelism", "LLMs"],
     ["moe-fine-tuning.html", "Fine-Tuning", "Fine-Tuning a Mixture of Experts", "LLMs"],
+    ["muse-glimmer-1-0.html", "Glimmer 1.0", "Muse Glimmer 1.0: A Dense Local Agent Built Around Memory", "LLMs"],
     ["probes.html", "Probes", "Activation Probes", "LLMs"],
     ["blip.html", "BLIP", "BLIP: One Model, Three Objectives, CapFilt", "LLMs"],
     ["qformer.html", "Q-Former", "BLIP-2 and the Q-Former", "LLMs"],
@@ -318,6 +319,7 @@
     "moe-bias-balancing.html": "Balancing",
     "moe-expert-parallelism.html": "Parallelism",
     "moe-fine-tuning.html": "Fine-Tuning",
+    "muse-glimmer-1-0.html": "Glimmer 1.0",
     "probes.html": "Probes",
     "blip.html": "BLIP",
     "qformer.html": "Q-Former",
@@ -423,7 +425,7 @@
      busts the cache; the registry is baked into the script. */
   try {
     var wts = document.createElement('script');
-    wts.src = href('walkthrough-player.js?v=20261231bd');
+    wts.src = href('walkthrough-player.js?v=20261231be');
     wts.async = true;
     (document.head || document.documentElement).appendChild(wts);
   } catch (e) { /* nav keeps working */ }

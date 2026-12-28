@@ -35,21 +35,21 @@
       var lam = eig(C), LINE = 0.25; /* a bar counts only when its top clears the dashed line at this spread */
       while (svg.firstChild) svg.removeChild(svg.firstChild);
       /* left: the top two directions */
-      el('rect', {x: 2, y: 2, width: 140, height: 140, rx: 6, style: 'fill:#ffffff;stroke:#bdc3c7;stroke-width:1px'});
-      Z.forEach(function(z){ var x = 72 + z[0] * 20, y = 72 - z[1] * 20; if (x > 4 && x < 140 && y > 4 && y < 140) el('circle', {cx: x.toFixed(1), cy: y.toFixed(1), r: 2.2, style: 'fill:#1f618d;fill-opacity:.55'}); });
-      el('text', {x: 72, y: 164, 'text-anchor': 'middle', style: 'font-size:15px;font-weight:600;fill:#2c3e50'}, 'top 2 directions');
+      el('rect', {x: 2, y: 2, width: 140, height: 140, rx: 6, style: 'fill:var(--fig-panel);stroke:var(--fig-border);stroke-width:1px'});
+      Z.forEach(function(z){ var x = 72 + z[0] * 20, y = 72 - z[1] * 20; if (x > 4 && x < 140 && y > 4 && y < 140) el('circle', {cx: x.toFixed(1), cy: y.toFixed(1), r: 2.2, style: 'fill:var(--fig-blue);fill-opacity:.55'}); });
+      el('text', {x: 72, y: 164, 'text-anchor': 'middle', style: 'font-size:15px;font-weight:600;fill:var(--fig-ink)'}, 'top 2 directions');
       /* right: 8 bars, linear axis 0 to 1.6, so no bar caps */
       var bx0 = 158, by1 = 140, bh = 132;
-      el('line', {x1: bx0, y1: by1, x2: 298, y2: by1, style: 'stroke:#7f8c8d;stroke-width:1px'});
+      el('line', {x1: bx0, y1: by1, x2: 298, y2: by1, style: 'stroke:var(--fig-muted);stroke-width:1px'});
       var inUse = 0;
       lam.forEach(function(l, k){
         var h = Math.min(1.6, l) / 1.6 * bh, on = l > LINE; if (on) inUse++;
-        el('rect', {x: bx0 + 2 + k * 17.5, y: (by1 - Math.max(h, 7)).toFixed(1), width: 13, height: Math.max(h, 7).toFixed(1), rx: 2, style: 'fill:' + (on ? '#148f77' : '#c0392b')});
+        el('rect', {x: bx0 + 2 + k * 17.5, y: (by1 - Math.max(h, 7)).toFixed(1), width: 13, height: Math.max(h, 7).toFixed(1), rx: 2, style: 'fill:' + (on ? 'var(--fig-teal)' : 'var(--fig-rose)')});
       });
       var yl = by1 - LINE / 1.6 * bh;
-      el('line', {x1: bx0, y1: yl.toFixed(1), x2: 298, y2: yl.toFixed(1), style: 'stroke:#c0392b;stroke-width:1.4px;stroke-dasharray:4 3'});
-      el('text', {x: 228, y: 164, 'text-anchor': 'middle', style: 'font-size:15px;font-weight:600;fill:#2c3e50'}, 'spread per direction');
-      el('text', {x: 228, y: 186, 'text-anchor': 'middle', style: 'font-size:15px;fill:#c0392b'}, inUse === 0 ? 'all bars unused' : (inUse === 8 ? 'no bars unused' : 'red bars are unused'));
+      el('line', {x1: bx0, y1: yl.toFixed(1), x2: 298, y2: yl.toFixed(1), style: 'stroke:var(--fig-rose);stroke-width:1.4px;stroke-dasharray:4 3'});
+      el('text', {x: 228, y: 164, 'text-anchor': 'middle', style: 'font-size:15px;font-weight:600;fill:var(--fig-ink)'}, 'spread per direction');
+      el('text', {x: 228, y: 186, 'text-anchor': 'middle', style: 'font-size:15px;fill:var(--fig-rose)'}, inUse === 0 ? 'all bars unused' : (inUse === 8 ? 'no bars unused' : 'red bars are unused'));
       reserveH(stats, [0, 1, 2, 3, 4, 5, 6, 7, 8].map(specTxt));
       stats.textContent = specTxt(inUse);
       sl.setAttribute('aria-valuetext', inUse + ' of 8 directions in use');

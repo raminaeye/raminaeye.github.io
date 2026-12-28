@@ -429,7 +429,7 @@
      busts the cache; the registry is baked into the script. */
   try {
     var wts = document.createElement('script');
-    wts.src = href('walkthrough-player.js?v=20261231c2');
+    wts.src = href('walkthrough-player.js?v=20261231c3');
     wts.async = true;
     (document.head || document.documentElement).appendChild(wts);
   } catch (e) { /* nav keeps working */ }
@@ -444,6 +444,20 @@
       var stEl = document.createElement('style');
       stEl.textContent =
         '.eq-drop-body{display:none}.eq-drop.eq-open .eq-drop-body{display:block}' +
+        /* Equation above its named dropdown, Ramin 2026-12-27 22:53 probes
+           and 22:55 deepseek-r1 screenshots: 875 of 1330 source eq-drops
+           ship head, eq-line, body, so the equation read as loose text
+           under a closed dropdown instead of the thing the dropdown
+           explains. The split-generated drops already ship line, head,
+           body. Flex order makes every drop read line, head, body with
+           no source edits; DOM order, markers, and toggling are
+           untouched. Children are only eq-line, eq-drop-head, and
+           eq-drop-body in the source census. */
+        '.eq-drop{display:flex!important;flex-direction:column!important}' +
+        '.eq-drop>.eq-line{order:1!important;min-width:0!important;max-width:100%!important}' +
+        '.eq-drop>.eq-drop-head{order:2!important}' +
+        '.eq-drop>.eq-drop-body{order:3!important}' +
+        'button.wt-label-pill{flex:1 1 auto!important;width:auto!important;height:auto!important;min-width:0!important;min-height:40px!important;padding:8px 12px!important;border-radius:999px!important;font-size:.85rem!important;line-height:1.25!important;white-space:normal!important}' +
         /* Each equation visible in its own dropdown, one line, never hidden
            by stepped-card rules that left only Line N buttons showing. */
         '.eq-drop[data-eq-split]>.eq-line{display:block!important;opacity:1!important;white-space:nowrap!important;overflow-x:auto!important;overflow-y:hidden!important}' +
@@ -510,6 +524,7 @@
         'a.skip-link:focus{position:fixed;left:8px;top:8px;width:auto;height:auto;overflow:visible;z-index:10001;background:#0056b3;color:#fff;padding:.5rem .85rem;border-radius:6px;text-decoration:none;font-weight:600;outline:2px solid #fff;outline-offset:2px}';
       (document.head || document.documentElement).appendChild(stEl);
     } catch (e) {}
+    try { document.querySelectorAll('button.seg-btn,button.step-btn,.demo button[data-s],.demo button[data-step]').forEach(function(b){ if ((b.textContent||'').trim().length>3) b.classList.add('wt-label-pill'); }); } catch(e) {}
     var capState = null;
     function findDropInfo(target) {
       if (!target || !target.closest) return null;
@@ -1289,9 +1304,18 @@
        legend and caption text sat on the figure boundary and clipped at
        the right edge. Every figure, tool, and diagram text block keeps
        16px clear of both boundaries and wraps inside its panel. */
+    'html{scroll-padding-top:84px!important}' +
     '.topnav{transition:transform .22s ease,opacity .18s ease!important}' +
-    'html.wt-nav-min .topnav{transform:translateY(calc(-100% - 24px))!important;opacity:0!important;pointer-events:none!important}' +
-    '.wt-nav-restore{display:none;position:fixed;top:6px;right:10px;z-index:1001;align-items:center;gap:4px;padding:4px 10px;border-radius:999px;border:1px solid rgba(148,163,184,0.35);background:rgba(15,20,29,0.82);color:#e2e8f0;font:500 11px/1.2 "IBM Plex Mono",ui-monospace,monospace;cursor:pointer;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}' +
+    /* Keep translateX(-50%) while minimized, Ramin 2026-12-27 22:53: the
+       old minimize transform replaced the centering transform, so the
+       bar slid half a width right as it hid and sat over prose on the
+       way back. The Menu pill is compact and fades when idle so it
+       covers as little of the box under it as a fixed restore control
+       can; it returns to full strength on scroll up, hover, or focus. */
+    'html.wt-nav-min .topnav{transform:translateX(-50%) translateY(calc(-100% - 24px))!important;opacity:0!important;pointer-events:none!important}' +
+    '.wt-nav-restore{display:none;position:fixed;top:4px;right:8px;z-index:1001;align-items:center;gap:3px;padding:3px 8px;border-radius:999px;border:1px solid rgba(148,163,184,0.35);background:rgba(15,20,29,0.82);color:#e2e8f0;font:500 10px/1.2 "IBM Plex Mono",ui-monospace,monospace;cursor:pointer;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:opacity .3s ease}' +
+    '.wt-nav-restore.wt-pill-idle{opacity:.38!important}' +
+    '.wt-nav-restore:hover,.wt-nav-restore:focus-visible{opacity:1!important}' +
     'html:not([data-theme="dark"]) .wt-nav-restore{background:rgba(255,255,255,0.88);color:#1e293b;border-color:rgba(100,116,139,0.35)}' +
     'html.wt-nav-min .wt-nav-restore{display:inline-flex!important}' +
     'figure,.figure,.diagram,.demo{box-sizing:border-box!important;max-width:100%!important;margin-left:0!important;margin-right:0!important}' +
@@ -2201,8 +2225,12 @@
     colorImportantTerms();
   }
 
-  /* Auto-minimize sticky .topnav while scrolling down or playing walkthrough
-     audio so it never blocks phone reading space; restore on scroll up or tap. */
+  /* Auto-minimize sticky .topnav while scrolling down so it never
+     blocks phone reading space; restore on scroll up or tap. Ramin
+     2026-12-27 22:53: the bar sat over prose mid-page because the old
+     trigger needed one scroll event with dy over 12, and slow reading
+     scrolls never produce one. Accumulate same-direction travel
+     instead: 24px down minimizes, 24px up restores, any speed. */
   function setupAutoMinTopNav() {
     try {
       var nav = document.querySelector('.topnav');
@@ -2211,32 +2239,95 @@
       btn.type = 'button';
       btn.className = 'wt-nav-restore';
       btn.setAttribute('aria-label', 'Show navigation bar');
-      btn.textContent = 'Menu ▾';
+      btn.textContent = 'Menu \u25be';
+      var idleTimer = null;
+      function pillIdle() {
+        if (idleTimer) clearTimeout(idleTimer);
+        btn.classList.remove('wt-pill-idle');
+        idleTimer = setTimeout(function () { btn.classList.add('wt-pill-idle'); }, 2500);
+      }
       btn.addEventListener('click', function () {
         document.documentElement.classList.remove('wt-nav-min');
+        btn.classList.remove('wt-pill-idle');
       });
       document.body.appendChild(btn);
-      var lastY = window.scrollY || 0;
+      var lastY = window.scrollY || 0, travel = 0;
       window.addEventListener('scroll', function () {
         var y = window.scrollY || 0;
         var dy = y - lastY;
+        lastY = y;
+        if ((dy > 0 && travel < 0) || (dy < 0 && travel > 0)) travel = 0;
+        travel += dy;
         if (y <= 40) {
           document.documentElement.classList.remove('wt-nav-min');
-        } else if (dy > 12 && y > 80) {
-          document.documentElement.classList.add('wt-nav-min');
-        } else if (dy < -12) {
+          travel = 0;
+        } else if (travel > 24 && y > 80) {
+          if (!document.documentElement.classList.contains('wt-nav-min')) {
+            document.documentElement.classList.add('wt-nav-min');
+            pillIdle();
+          }
+          travel = 0;
+        } else if (travel < -24) {
           document.documentElement.classList.remove('wt-nav-min');
+          btn.classList.remove('wt-pill-idle');
+          travel = 0;
         }
-        lastY = y;
       }, { passive: true });
     } catch (e) {}
   }
 
+  /* Bold prose and forced empty height, Ramin 2026-12-27 22:55
+     deepseek-r1 screenshot: the walkthrough outcome paragraph read
+     bold at weight 600 and carried an inline min-height reserve of
+     256px, the tallest stage text, so a three-line step sat over
+     about 180px of blank before the equation card. The reserve
+     pattern ships in 81 tutorial script files. Long prose paragraphs
+     read at normal weight, important words keep their color, short
+     labels and step titles keep theirs. Inline min-height reserves
+     over 64px on prose, outcome, and readout elements are removed so
+     the element sizes to the text it shows; diagram containers are
+     untouched. Page reserve scripts run on load, sitemath ready, and
+     resize, so this runs after each of those. */
+  function normalizeProseAndReserves() {
+    try {
+      var ps = document.querySelectorAll('p');
+      for (var i = 0; i < ps.length; i++) {
+        var p = ps[i];
+        if (p.closest('.topnav,.tab-strip,.prereq,.reflist,button,h1,h2,h3,h4')) continue;
+        if ((p.textContent || '').trim().length < 40) continue;
+        if (parseInt(getComputedStyle(p).fontWeight, 10) >= 600) {
+          p.style.fontWeight = '400';
+        }
+      }
+      var reserved = document.querySelectorAll(
+        'p[style*="min-height"],[class*="outcome"][style*="min-height"],[class*="readout"][style*="min-height"]');
+      for (var j = 0; j < reserved.length; j++) {
+        var el = reserved[j];
+        var mh = parseFloat(el.style.minHeight);
+        if (mh && mh > 64) el.style.minHeight = '';
+      }
+    } catch (e) {}
+  }
+  function scheduleProseNormalize() {
+    normalizeProseAndReserves();
+    setTimeout(normalizeProseAndReserves, 600);
+    setTimeout(normalizeProseAndReserves, 2000);
+  }
+  window.addEventListener('load', scheduleProseNormalize);
+  document.addEventListener('sitemath:ready', scheduleProseNormalize);
+  var proseResizeTimer = null;
+  window.addEventListener('resize', function () {
+    if (proseResizeTimer) clearTimeout(proseResizeTimer);
+    proseResizeTimer = setTimeout(normalizeProseAndReserves, 500);
+  });
+
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', setupChromeDropdowns);
     document.addEventListener('DOMContentLoaded', setupAutoMinTopNav);
+    document.addEventListener('DOMContentLoaded', scheduleProseNormalize);
   } else {
     setupChromeDropdowns();
     setupAutoMinTopNav();
+    scheduleProseNormalize();
   }
 })();

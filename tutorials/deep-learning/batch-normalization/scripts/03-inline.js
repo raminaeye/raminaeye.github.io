@@ -15,21 +15,21 @@ siteWalk('bnWalk', { n: 5, eq: [[], [0], [1], [2], [3]], read: [
   for (var b = 0; b < NB; b++) { var row = []; for (var k = 0; k < 31; k++) row.push(S_IMG * gauss()); draws.push(row); }
   function bnOut(m, b) { var s = X_TEST, ss = X_TEST * X_TEST; for (var k = 0; k < m - 1; k++) { s += draws[b][k]; ss += draws[b][k] * draws[b][k]; }
     var mu = s / m, v = Math.max(ss / m - mu * mu, 0) + 0.5; return (X_TEST - mu) / Math.sqrt(v); }
-  function X(v) { return 320 + Math.max(-1.8, Math.min(1.8, v - 0.5)) * 160; }
+  function X(v) { return 200 + Math.max(-1.8, Math.min(1.8, v - 0.5)) * 88; }
   var gb = fig.querySelector('.nb2-b'), gg = fig.querySelector('.nb2-g'), gt = fig.querySelector('.nb2-tiles'), bd = [], gd = [];
   for (b = 0; b < NB; b++) {
-    var c = document.createElementNS(NS, 'circle'); c.setAttribute('r', '7'); c.setAttribute('cy', String(166 + (b * 11) % 36)); c.setAttribute('class', 'nb2-dot nb2-bn'); c.setAttribute('style', 'fill:var(--fig-blue);fill-opacity:.65;stroke:var(--fig-bg);stroke-width:1.5px'); gb.appendChild(c); bd.push(c);
-    var d = document.createElementNS(NS, 'circle'); d.setAttribute('r', '7'); d.setAttribute('cy', String(274 + (b * 11) % 36)); d.setAttribute('cx', String(X(0.5))); d.setAttribute('class', 'nb2-dot nb2-gn'); d.setAttribute('style', 'fill:var(--fig-teal);fill-opacity:.65;stroke:var(--fig-bg);stroke-width:1.5px'); gg.appendChild(d); gd.push(d);
+    var c = document.createElementNS(NS, 'circle'); c.setAttribute('r', '7'); c.setAttribute('cy', String(140 + (b * 11) % 30)); c.setAttribute('class', 'nb2-dot nb2-bn'); c.setAttribute('style', 'fill:var(--fig-blue);fill-opacity:.65;stroke:var(--fig-bg);stroke-width:1.5px'); gb.appendChild(c); bd.push(c);
+    var d = document.createElementNS(NS, 'circle'); d.setAttribute('r', '7'); d.setAttribute('cy', String(228 + (b * 11) % 30)); d.setAttribute('cx', String(X(0.5))); d.setAttribute('class', 'nb2-dot nb2-gn'); d.setAttribute('style', 'fill:var(--fig-teal);fill-opacity:.65;stroke:var(--fig-bg);stroke-width:1.5px'); gg.appendChild(d); gd.push(d);
   }
   function tiles(m) {
     while (gt.firstChild) gt.removeChild(gt.firstChild);
-    var w = Math.min(56, 568 / m - 4), h = 56;
+    var w = Math.min(40, 344 / m - 4), h = 48;
     for (var i = 0; i < m; i++) {
-      var r = document.createElementNS(NS, 'rect'); r.setAttribute('x', String(36 + i * (w + 4))); r.setAttribute('y', '36'); r.setAttribute('width', String(w)); r.setAttribute('height', String(h)); r.setAttribute('rx', '4'); r.setAttribute('class', 'nb2-tile'); r.setAttribute('style', 'fill:var(--fig-panel);stroke:var(--fig-border);stroke-width:1.2px'); gt.appendChild(r);
-      var l = document.createElementNS(NS, 'rect'); l.setAttribute('x', String(36 + i * (w + 4))); l.setAttribute('y', '54'); l.setAttribute('width', String(w)); l.setAttribute('height', '16'); l.setAttribute('class', 'nb2-lit'); l.setAttribute('style', 'fill:var(--fig-amber-fill);stroke:var(--fig-amber);stroke-width:1.6px'); gt.appendChild(l);
+      var r = document.createElementNS(NS, 'rect'); r.setAttribute('x', String(28 + i * (w + 4))); r.setAttribute('y', '36'); r.setAttribute('width', String(w)); r.setAttribute('height', String(h)); r.setAttribute('rx', '4'); r.setAttribute('class', 'nb2-tile'); r.setAttribute('style', 'fill:var(--fig-panel);stroke:var(--fig-border);stroke-width:1.2px'); gt.appendChild(r);
+      var l = document.createElementNS(NS, 'rect'); l.setAttribute('x', String(28 + i * (w + 4))); l.setAttribute('y', '50'); l.setAttribute('width', String(w)); l.setAttribute('height', '14'); l.setAttribute('class', 'nb2-lit'); l.setAttribute('style', 'fill:var(--fig-amber-fill);stroke:var(--fig-amber);stroke-width:1.6px'); gt.appendChild(l);
     }
-    var t = document.createElementNS(NS, 'text'); t.setAttribute('x', '36'); t.setAttribute('y', '24'); t.setAttribute('style', 'font-size:21px;font-weight:400;fill:var(--fig-muted)');
-    t.textContent = 'the batch on one GPU: one channel lit in every image'; gt.appendChild(t);
+    var t = document.createElementNS(NS, 'text'); t.setAttribute('x', '28'); t.setAttribute('y', '22'); t.setAttribute('style', 'font-size:13px;font-weight:400;fill:var(--fig-muted)');
+    t.textContent = 'one channel lit in every image'; gt.appendChild(t);
   }
   var READ = { 32: 'Large batch: a steady mean, so BatchNorm\u2019s dots stay tight.',
     16: 'The batch mean still holds, so BatchNorm\u2019s dots stay tight.',

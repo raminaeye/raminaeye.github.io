@@ -64,6 +64,7 @@
     "deepseek-r1.html": "https://notebooklm.google.com/notebook/485592fa-02df-4269-860b-d0b84d9b691b",
     "attention-masks.html": "https://notebook.google.com/notebook/926ca40a-09f2-4101-93ed-f7a79b39a7be",
     "transformer-architectures.html": "https://notebook.google.com/notebook/9f2999ae-3ef7-4324-818e-89b8ecb5e0af",
+    "transformers.html": "https://notebook.google.com/notebook/aa1fae41-dbde-417d-ad6c-1a132fc5996a",
     "lora.html": "https://notebook.google.com/notebook/3f2260d3-8426-42e9-9538-48ba8d52662b",
     "conformer.html": "https://notebook.google.com/notebook/9ae83fb6-49b8-4966-b051-6f78671d2bde",
     "mixture-of-experts.html": "https://notebooklm.google.com/notebook/78d37319-adce-41e5-a69f-97319231482c",

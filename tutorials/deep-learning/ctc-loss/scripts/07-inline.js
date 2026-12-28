@@ -93,7 +93,7 @@
        var axc = document.createElement('th'); axc.className = 'axcap'; axc.colSpan = NS; axc.textContent = 'extended target \u2192';
        ax.appendChild(axc); grid.appendChild(ax);
        var fr = document.createElement('tr');
-       var corner = document.createElement('td'); corner.className = 'collab'; corner.textContent = 'frame'; corner.style.fontSize = '0.8em'; corner.style.color = '#5d6d7e'; fr.appendChild(corner);
+       var corner = document.createElement('td'); corner.className = 'collab'; corner.textContent = 'frame'; corner.style.fontSize = '0.8em'; corner.style.color = 'var(--fig-muted)'; fr.appendChild(corner);
        EXT.forEach(function (sym) {
          var td = document.createElement('td'); td.className = 'collab'; td.textContent = sym;
          fr.appendChild(td);
@@ -134,7 +134,7 @@
            var s = parseInt(td.getAttribute('data-s'), 10);
            var g = c.ga[t][s];
            td.style.background = 'rgba(11,110,110,' + (0.05 + 0.95 * g / c.gmax).toFixed(3) + ')';
-           td.style.color = (g / c.gmax > 0.68) ? '#fff' : '#2c3e50';
+           td.style.color = (g / c.gmax > 0.68) ? '#fff' : 'var(--fig-ink)';
            if (picked && picked.t === t && picked.s === s) td.classList.add('picked');
            else td.classList.remove('picked');
          })(cells[i]);

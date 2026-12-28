@@ -4,7 +4,7 @@
      if (!demo) return;
      var TABLE = [[0.20, 0.55, 0.25], [0.20, 0.50, 0.30], [0.25, 0.15, 0.60], [0.25, 0.15, 0.60]];
      var SYM = ['_', 'a', 'b'];
-     var SEG_A = '#7d3c98', SEG_B = '#9b59b6'; /* one stripe per path pi: the path probability P(pi|x), page-local P purple, two shades so neighbours separate */
+     var SEG_A = 'var(--fig-violet)', SEG_B = 'color-mix(in srgb, var(--fig-violet) 55%, var(--fig-panel))'; /* one stripe per path pi: the path probability P(pi|x), page-local P purple, two shades so neighbours separate */
 
      function collapse(path) {
        var m = [];

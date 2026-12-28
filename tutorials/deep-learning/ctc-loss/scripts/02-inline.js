@@ -159,8 +159,8 @@
             visible source; a picked cell (the path pi) takes the P purple fill */
          var p = cfg.probs[t][v];
          var picked = path[t] === v;
-         td.style.background = picked ? '#7d3c98' : 'rgba(165,87,26,' + (0.05 + 0.75 * p).toFixed(3) + ')';
-         td.style.color = picked ? '#fff' : '#1a252f';
+         td.style.background = picked ? 'var(--fig-violet)' : 'rgba(165,87,26,' + (0.05 + 0.75 * p).toFixed(3) + ')';
+         td.style.color = picked ? '#fff' : 'var(--fig-ink)';
        });
        updateReadout();
      }
@@ -188,7 +188,7 @@
          var bad = diagnose(got, cfg.word);
          if (bad) html += '<span class="dim">collapse:</span> <span class="bad">invalid</span> <span class="dim">' + bad + '</span><br>';
          else html += '<span class="dim">collapse:</span> <span class="ok">"' + got + '" valid</span><br>';
-         html += '<span style="color:#7d3c98"><var>\\(P(\\pi \\mid x)\\)</var></span> <span class="dim">=</span> <strong style="color:#7d3c98">' + pp.toFixed(4) + '</strong>';
+         html += '<span style="color:var(--fig-violet)"><var>\\(P(\\pi \\mid x)\\)</var></span> <span class="dim">=</span> <strong style="color:var(--fig-violet)">' + pp.toFixed(4) + '</strong>';
        }
        readout.innerHTML = html;
       if (window.siteMath) siteMath.typeset(readout);

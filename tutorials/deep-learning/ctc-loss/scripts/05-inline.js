@@ -85,7 +85,7 @@
          marker.setAttribute('orient', 'auto');
          var mpath = document.createElementNS(svgNS, 'path');
          mpath.setAttribute('d', 'M0,0 L9,3.5 L0,7 z');
-         mpath.setAttribute('style', 'fill:#2471a3');
+         mpath.setAttribute('style', 'fill:var(--fig-blue)');
          marker.appendChild(mpath);
          defs.appendChild(marker);
          arrowsSvg.appendChild(defs);
@@ -122,7 +122,7 @@
          var line = document.createElementNS(svgNS, 'line');
          line.setAttribute('x1', x1.toFixed(1)); line.setAttribute('y1', y1.toFixed(1));
          line.setAttribute('x2', x2.toFixed(1)); line.setAttribute('y2', y2.toFixed(1));
-         line.setAttribute('style', 'stroke:#2471a3;stroke-width:2.5px');
+         line.setAttribute('style', 'stroke:var(--fig-blue);stroke-width:2.5px');
          line.setAttribute('marker-end', 'url(#dpArrowHead)');
          arrowsSvg.appendChild(line);
        });
@@ -133,7 +133,7 @@
        var token = rowsFilled;
        var c1 = cellAt(T - 1, S - 1), c2 = cellAt(T - 1, S - 2);
        if (dpQuiet) {
-         totalEl.innerHTML = 'total probability <span style="color:#7d3c98"><var>\\(P(\\text{cat} \\mid x)\\)</var></span> is the sum of the two cells in the last frame.';
+         totalEl.innerHTML = 'total probability <span style="color:var(--fig-violet)"><var>\\(P(\\text{cat} \\mid x)\\)</var></span> is the sum of the two cells in the last frame.';
         if (window.siteMath) siteMath.typeset(totalEl);
          totalEl.style.opacity = '1';
          return;
@@ -144,7 +144,7 @@
        }, 1700);
        totalEl.style.opacity = '0';
        var tot = AL[T - 1][S - 1] + AL[T - 1][S - 2];
-       var eqHtml = 'total probability <span style="color:#7d3c98"><var>\\(P(\\text{cat} \\mid x)\\)</var></span> is the sum of the two cells in the last frame.';
+       var eqHtml = 'total probability <span style="color:var(--fig-violet)"><var>\\(P(\\text{cat} \\mid x)\\)</var></span> is the sum of the two cells in the last frame.';
        if (RM) { totalEl.innerHTML = eqHtml; if (window.siteMath) siteMath.typeset(totalEl); totalEl.style.opacity = '1'; return; }
        try {
          var demoRect = demo.getBoundingClientRect();
@@ -240,7 +240,7 @@
              var newest = (t === rowsFilled - 1);
              if (newest) rgb = mixNewest(rgb);
              td.style.background = rgbStr(rgb);
-             td.style.color = '#1a252f';
+             td.style.color = 'var(--fig-ink)';
            }
          } else {
            td.textContent = '';
@@ -258,7 +258,7 @@
        var std = cellAt(r, sp);
        if (std) {
          std.classList.add('dp-spot');
-         std.style.background = '#2471a3';
+         std.style.background = 'var(--fig-blue)';
          std.style.color = '#fff';
        }
        if (r === 0) {

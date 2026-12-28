@@ -5,12 +5,12 @@ function dgArt(d) { var s = String(d); return (s[0] === '8' || (s.length % 3 ===
   var wsvg = document.getElementById('dgWtSvg');
   if (!wsvg) return;
   var steps = [
-    {on: ['u'], k: ['u'], txt: 'Ask the network without the prompt: its guess is 0.20.', aria: 'Stage 1 of 6. Without the prompt the noise guess is 0.20, shown on the number line. Later stages are hidden.'},
-    {on: ['u', 'c'], k: ['c'], txt: 'Asked again with the prompt &#8220;a red apple&#8221;, it guesses 0.50 instead.', aria: 'Stage 2 of 6. Without the prompt the guess is 0.20 and with the prompt it is 0.50, both shown on the number line. Later stages are hidden.'},
-    {on: ['u', 'c', 'd'], k: ['d'], txt: 'The prompt raised the guess by 0.30, from 0.20 to 0.50.', aria: 'Stage 3 of 6. The difference between the prompted guess 0.50 and the unprompted guess 0.20 is plus 0.30. Later stages are hidden.'},
-    {on: ['u', 'c', 'd', 'w'], k: ['w', 'd'], txt: 'Step <var>\\(w = 3\\)</var> times that change: 3 times 0.30 is 0.90, past the prompted guess.', aria: 'Stage 4 of 6. The weight w equals 3, so the step is 3 times the difference 0.30, which is 0.90. Later stages are hidden.'},
-    {on: ['u', 'c', 'd', 'w', 'g'], k: ['u', 'w', 'd'], txt: 'Adding 0.90 to the unprompted 0.20 gives the guided guess 1.10, past the prompted 0.50.', aria: 'Stage 5 of 6. The guided guess is the unprompted 0.20 plus 0.90, which is 1.10, shown past the prompted 0.50 on the number line. The last stage is hidden.'},
-    {on: ['u', 'c', 'd', 'w', 'g', 's'], k: ['u', 'w', 'd'], txt: 'The DDIM step of <a href="diffusion-sampling.html#ddim">Faster Sampling, section&nbsp;3</a>, uses the guided guess 1.10 as its noise guess; nothing else changes.', aria: 'Stage 6 of 6. The DDIM step uses the guided guess 1.10 as its noise guess. The number line shows 0.20 without the prompt, 0.50 with it, and the guided 1.10.'}
+    {on: ['u'], k: ['u'], txt: 'Ask the network without the prompt for its plain noise guess.', aria: 'Stage 1 of 6. Without the prompt, the network makes its plain noise guess. Later stages are hidden.'},
+    {on: ['u', 'c'], k: ['c'], txt: 'Ask again with the prompt, and the guess swings toward it.', aria: 'Stage 2 of 6. The prompted guess swings toward the prompt. Later stages are hidden.'},
+    {on: ['u', 'c', 'd'], k: ['d'], txt: 'The gap between the two guesses is what the prompt changed.', aria: 'Stage 3 of 6. The difference is what the prompt changed. Later stages are hidden.'},
+    {on: ['u', 'c', 'd', 'w'], k: ['w', 'd'], txt: 'Stretch that change by the guidance weight, past the prompted guess.', aria: 'Stage 4 of 6. The guidance weight stretches the difference. Later stages are hidden.'},
+    {on: ['u', 'c', 'd', 'w', 'g'], k: ['u', 'w', 'd'], txt: 'Adding the stretched change to the plain guess gives the guided guess.', aria: 'Stage 5 of 6. The guided guess sits past the prompted guess. The last stage is hidden.'},
+    {on: ['u', 'c', 'd', 'w', 'g', 's'], k: ['u', 'w', 'd'], txt: 'The DDIM step of <a href="diffusion-sampling.html#ddim">Faster Sampling, section&nbsp;3</a> uses the guided guess; nothing else changes.', aria: 'Stage 6 of 6. The sampler uses the guided guess and otherwise does not change.'}
   ];
   var k = 0, parts = wsvg.querySelectorAll('.wt-part');
   var card = document.getElementById('dgEqCfg');
@@ -23,12 +23,6 @@ function dgArt(d) { var s = String(d); return (s[0] === '8' || (s.length % 3 ===
       parts[i].classList.toggle('wt-hidden', !on); parts[i].classList.toggle('eq-hl', on);
     }
     wsvg.setAttribute('aria-label', s.aria);
-    var rows = [1, 2, 3, 4, 5, 6][k], dy = (38 + 42 * (rows - 1)) + 18 - 271;
-    wsvg.querySelectorAll(':scope > line.axis, :scope > text, :scope > g.wt-part').forEach(function(el){
-      if (el.tagName === 'g' && !el.querySelector('circle')) return;
-      el.setAttribute('transform', 'translate(0 ' + dy + ')');
-    });
-    wsvg.setAttribute('viewBox', '0 0 360 ' + (334 + dy));
     var terms = card.querySelectorAll('.eq-line .eqt');
     for (i = 0; i < terms.length; i++){ var kk = terms[i].getAttribute('data-k'); if (!kk){ var ch = terms[i].querySelector('[data-k]'); kk = ch ? ch.getAttribute('data-k') : null; } terms[i].classList.toggle('eqt-active', s.k.indexOf(kk) >= 0); }
     out.innerHTML = s.txt; if (window.siteMath) siteMath.typeset(out); cnt.textContent = 'Step ' + (k + 1) + ' of ' + steps.length;

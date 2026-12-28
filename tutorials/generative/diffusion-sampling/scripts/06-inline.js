@@ -4,12 +4,12 @@
   var wsvg = document.getElementById('dsWtSvg');
   if (!wsvg) return;
   var steps = [
-    {on: ['xt'], k: [], txt: 'Current noisy pixel <var>\\(x_{500} = -0.74\\)</var>.', aria: 'Step 1 of 6: the current noisy pixel at step 500 is minus 0.74'},
-    {on: ['xt', 'eps'], k: [], txt: 'The network sees <var>\\(x_{500} = -0.74\\)</var> and the step, and guesses the noise, &#8722;0.83.', aria: 'Step 2 of 6: the network guesses the noise, minus 0.83'},
-    {on: ['eps', 'mu'], k: ['mu'], txt: 'Its guess gives the step mean <var>\\(\\mu_{\\theta} = -0.73\\)</var>, a small move toward the clean pixel, 0.22.', aria: 'Step 3 of 6: the step mean is minus 0.73, a small move toward the clean pixel 0.22'},
-    {on: ['mu', 'z'], k: ['z'], txt: 'Draw fresh noise <var>\\(z = 0.42\\)</var> and scale it by the spread, 0.10, giving 0.04.', aria: 'Step 4 of 6: fresh noise 0.42 scaled by the spread 0.10 gives 0.04'},
-    {on: ['mu', 'z', 'xnew'], k: ['mu', 'z'], txt: 'Adding the scaled noise to the mean gives the new pixel <var>\\(x_{499} = -0.69\\)</var>.', aria: 'Step 5 of 6: mean minus 0.73 plus scaled noise 0.04 gives the new pixel minus 0.69'},
-    {on: ['xt', 'eps', 'mu', 'z', 'xnew', 'rep'], k: ['mu', 'z'], txt: 'Repeat for every step down to 1: 1,000 network calls for one image.', aria: 'Step 6 of 6: repeat for every step down to 1, 1,000 network calls for one image'}
+    {on: ['xt'], k: [], txt: 'Start with the current noisy image.', aria: 'Step 1 of 6: the current noisy image'},
+    {on: ['xt', 'eps'], k: [], txt: 'The network sees the noisy image and the step, and guesses the noise in it.', aria: 'Step 2 of 6: the network guesses the noise'},
+    {on: ['eps', 'mu'], k: ['mu'], txt: 'Removing the guessed noise gives the step mean, a small move toward the clean image.', aria: 'Step 3 of 6: the step mean, a small move toward the clean image'},
+    {on: ['mu', 'z'], k: ['z'], txt: 'Draw fresh noise and scale it by the spread for this step.', aria: 'Step 4 of 6: fresh noise scaled by the spread'},
+    {on: ['mu', 'z', 'xnew'], k: ['mu', 'z'], txt: 'Adding the scaled noise to the mean gives the next image.', aria: 'Step 5 of 6: the mean plus scaled fresh noise gives the next image'},
+    {on: ['xt', 'eps', 'mu', 'z', 'xnew', 'rep'], k: ['mu', 'z'], txt: 'Repeat the same small denoise and fresh-noise sprinkle at every step.', aria: 'Step 6 of 6: repeat at every step'}
   ];
   var k = 0, parts = wsvg.querySelectorAll('.wt-part');
   var card = document.getElementById('dsEqAnc');
@@ -24,7 +24,7 @@
     var terms = card.querySelectorAll('.eq-line .eqt');
     for (i = 0; i < terms.length; i++){ var kk = terms[i].getAttribute('data-k'); if (!kk){ var ch = terms[i].querySelector('[data-k]'); kk = ch ? ch.getAttribute('data-k') : null; } terms[i].classList.toggle('eqt-active', s.k.indexOf(kk) >= 0); }
     out.innerHTML = s.txt; if (window.siteMath) siteMath.typeset(out); cnt.textContent = 'Step ' + (k + 1) + ' of ' + steps.length;
-    wsvg.setAttribute('aria-label', s.aria + '. A number line shows minus 0.74, the mean minus 0.73, and the new pixel minus 0.69');
+    wsvg.setAttribute('aria-label', s.aria + '. The tiles show the noisy image, guessed noise, step mean, fresh noise, and next image');
     back.disabled = k === 0; next.disabled = k === steps.length - 1;
     if (document.activeElement === back && back.disabled) next.focus();
     if (document.activeElement === next && next.disabled) back.focus();

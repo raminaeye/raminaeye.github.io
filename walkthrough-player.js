@@ -12,7 +12,7 @@
   /* WALKTHROUGHS-BEGIN */
   var WALKTHROUGHS = {
     "actor-critic.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/actor-critic-walkthrough.mp3?v=6b4baaac", "sidecar": "podcasts/actor-critic-walkthrough-sidecar.json?v=6b4baaac", "script": "podcasts/actor-critic-walkthrough-script.json?v=6b4baaac", "version": "6b4baaac", "fingerprint": "5ded174189f1918feb837b1ba3c76ba33da2e9194f51e49a43f566bf0f961bdd", "contentFingerprint": "ef2ea7aa5efc7ba3a5ef1fb2154bf5b7b8eeb5e38e37a712c4f8b85ffbce7e63", "formatVersion": 1, "totalSecs": 2641},
-    "alexnet.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/alexnet-walkthrough.mp3?v=2215c17c", "sidecar": "podcasts/alexnet-walkthrough-sidecar.json?v=2215c17c", "script": "podcasts/alexnet-walkthrough-script.json?v=2215c17c", "version": "2215c17c", "fingerprint": "7d33dfcf191b48399b86587f5ce4bc4af96ec13581d965f7151db5aaadbe74d5", "contentFingerprint": "986ccf63f52438bfaf37478f9c42e321a3a9a32f49330362a7ba80b33ee2f6cc", "formatVersion": 1, "totalSecs": 1070 },
+    "alexnet.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/alexnet-walkthrough.mp3?v=2215c17c", "sidecar": "podcasts/alexnet-walkthrough-sidecar.json?v=2215c17c", "script": "podcasts/alexnet-walkthrough-script.json?v=2215c17c", "version": "2215c17c", "fingerprint": "1e7b6e5f8a66ebabf7120ffcc612d2312cb4df63a9d662e252d708067516d504", "contentFingerprint": "1bc6abf1d98b442343c5a6dbb4016a3bf567dc44a7a600b61b20d06ea380b44e", "formatVersion": 1, "totalSecs": 1070 },
     "alphazero.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/alphazero-walkthrough.mp3?v=c1beac92", "sidecar": "podcasts/alphazero-walkthrough-sidecar.json?v=c1beac92", "script": "podcasts/alphazero-walkthrough-script.json?v=c1beac92", "version": "c1beac92", "fingerprint": "a4b14767854ed650c58aa5a44baaa087ac27ff7b826e4c42dd96f0d8f37bc1e2", "contentFingerprint": "b069083a5158933b7b7728c1f2471190b7bb7f59f2ca8705b0cc4a17661dfbfd", "formatVersion": 1, "totalSecs": 2350},
     "batch-normalization.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/batch-normalization-walkthrough.mp3?v=48ca8816", "sidecar": "podcasts/batch-normalization-walkthrough-sidecar.json?v=48ca8816", "script": "podcasts/batch-normalization-walkthrough-script.json?v=48ca8816", "version": "48ca8816", "fingerprint": "8b6c5fffa5ce7009d548481bafff1802a1f4ec9e545c22bde5cdd2f21bae6d4d", "contentFingerprint": "190ed0a3cd54adcb9bdd38bc5d201a51f35bdba2621baf629ad38653c2ee34db", "formatVersion": 1, "totalSecs": 1587 },
     "beam-search.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/beam-search-walkthrough.mp3?v=40d830a2", "sidecar": "podcasts/beam-search-walkthrough-sidecar.json?v=40d830a2", "script": "podcasts/beam-search-walkthrough-script.json?v=40d830a2", "version": "40d830a2", "fingerprint": "0c1e7ab250b961fe40036b340f8f5f8686a577744b114687f6c56a72c70a94d1", "contentFingerprint": "8de3ccf2fa5dae22f92e3d27e5724faaf43cfa09b4bc76b1f35c6e323cfb9b3b", "formatVersion": 1, "totalSecs": 2257 },
@@ -716,7 +716,7 @@
      here too so the download stores into the same caches; they only
      ever change when the stored format changes. */
   var DL_AUDIO_CACHE = 'wt-audio-v1';
-  var DL_STATIC_CACHE = 'wt-static-v558';
+  var DL_STATIC_CACHE = 'wt-static-v559';
   var DL_MUSIC_CACHE = 'wt-music-v1';
 
   /* What the download saves. One button caches the whole walkthrough:

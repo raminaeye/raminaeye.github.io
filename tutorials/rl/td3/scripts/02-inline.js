@@ -86,7 +86,7 @@
       STAGES.forEach(function (st) {
         st.nodes.concat(st.edges, st.labels).forEach(function (id) { setOn(id, !!litSet[id], id === focal); });
       });
-      dots.forEach(function (d, j) { d.classList.toggle('active', j === i); });
+      dots.forEach(function (d, j) { d.classList.toggle('active', j === i); d.setAttribute('aria-pressed', j === i ? 'true' : 'false'); if (j === i) d.setAttribute('aria-current', 'step'); else d.removeAttribute('aria-current'); });
       prevBtn.disabled = (i === 0);
       nextBtn.disabled = (i === STAGES.length - 1);
       stats.textContent = STAGES[i].text;

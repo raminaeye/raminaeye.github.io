@@ -103,7 +103,7 @@
       /* Two steps light no line; the note shows on every such step, not
          only at step 1. */
       if (note) note.style.visibility = (STAGES[i].lines.length === 0) ? 'visible' : 'hidden';
-      dots.forEach(function (d, j) { var start = parseInt(d.getAttribute('data-step'), 10); var next = (j + 1 < dots.length) ? parseInt(dots[j + 1].getAttribute('data-step'), 10) : STAGES.length; d.classList.toggle('active', i >= start && i < next); });
+      dots.forEach(function (d, j) { var start = parseInt(d.getAttribute('data-step'), 10); var next = (j + 1 < dots.length) ? parseInt(dots[j + 1].getAttribute('data-step'), 10) : STAGES.length; var on = i >= start && i < next; d.classList.toggle('active', on); d.setAttribute('aria-pressed', on ? 'true' : 'false'); if (on) d.setAttribute('aria-current', 'step'); else d.removeAttribute('aria-current'); });
       prevBtn.disabled = (i === 0);
       nextBtn.disabled = (i === STAGES.length - 1);
       stats.textContent = STAGES[i].text;

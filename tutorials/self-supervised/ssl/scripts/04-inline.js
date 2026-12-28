@@ -18,7 +18,7 @@ var PV = (function () {
   var N = 30, HID = 8, STEPS = 300, LR_PROBE = 1.0, LR_TUNE = 0.2;
   /* Slider positions: step counts, dense early where the most moves. */
   var POS = [0, 1, 2, 3, 5, 8, 12, 18, 25, 35, 50, 70, 100, 140, 200, 300];
-  /* Data: two interleaved arcs (illustrative images x, 2 numbers each),
+  /* Data: two interleaved arcs (images x, 2 numbers each),
      15 circles (class 0) and 15 squares (class 1). */
   var r = mulberry32(10), X = [], Y = [], i, j;
   for (i = 0; i < N; i++) {

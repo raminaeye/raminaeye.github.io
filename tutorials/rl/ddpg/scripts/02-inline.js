@@ -1,65 +1,8 @@
 
   /* Tool C: actor-critic loop signal-flow diagram. Play lights each stage in turn. */
   (function () {
-    /* Mobile: the phone diagram keeps the desktop diagram's labels. Four
-       short forms stay, because the full words cannot fit their nodes at a
-       readable size ("state" for "arm's state", "arm pose" for "angles,
-       speeds, positions", "world" for "environment", "reacher" for
-       "Unity Reacher"); everything else reads exactly as on desktop. */
-    if (window.matchMedia('(max-width: 480px)').matches) {
-      var swaps = [
-        ['tState', 'state'],
-        ['sState', 'arm pose'],
-        ['tEnv', 'world'],
-        ['sEnv', 'reacher'],
-        ['tReward', 'reward'],
-        ['l1', '4 torques'],
-        ['l4', 'gradient flows back']
-      ];
-      swaps.forEach(function (pair) {
-        var el = document.getElementById(pair[0]);
-        if (el) el.textContent = pair[1];
-      });
-      /* The critic's sub is the one label too long for its node at any
-         readable size, so it wraps onto two lines: "scores" over
-         "(state, action)". The first line takes the y the re-stack sets
-         below; the second sits 22 units under it. */
-      var scEl = document.getElementById('sCritic');
-      if (scEl) scEl.innerHTML = '<tspan x="105" dy="0">scores</tspan><tspan x="105" dy="22">(state, action)</tspan>';
-      /* Round 4: the "reward, next state, action" edge label sits below the
-         bottom edge, in the empty gap between the critic and reward nodes,
-         so no text can overlap at any font width. It runs at 20px (see the
-         media query) so the full label fits the gap. The arrow is untouched. */
-      var l3el = document.getElementById('l3');
-      if (l3el) l3el.setAttribute('y', '268');
-      /* Round 5, revised in fixwave 1: the media query above bumps node
-         titles to 28px and subs to 22px, but Chromium ignores CSS `y` on
-         SVG <text>, so the desktop baselines kept rendering and titles
-         overlapped their subtitles at 390px. Re-stack every title/subtitle
-         pair with real y attributes. Two-line nodes keep the 34-unit
-         spacing (title at node-center - 9, subtitle at node-center + 25).
-         The actor and critic nodes carry three lines each, so their
-         baselines sit closer: actor 48/72/94, critic 218/242 with the
-         second sub line 22 units under the first. Every glyph stays
-         inside its 70px node box. Top-row node center y=65, bottom-row
-         node center y=235. */
-      var vpos = [
-        ['tState', 56], ['sState', 90],
-        ['tActor', 48], ['archLabel', 72], ['sActor', 94],
-        ['tEnv', 56], ['sEnv', 90],
-        ['tReward', 226], ['sReward', 260],
-        ['tCritic', 218], ['sCritic', 242],
-        /* The "4 torques" edge label's bigger line box now grazes the actor
-           node's lowered "tanh output" sub; drop the label a touch so the
-           metric boxes clear. It labels the edge line at y=65 from below,
-           so this stays honest. */
-        ['l1', 126]
-      ];
-      vpos.forEach(function (pair) {
-        var vel = document.getElementById(pair[0]);
-        if (vel) vel.setAttribute('y', String(pair[1]));
-      });
-    }
+    /* Phone-native 320 unit loop diagram. Labels are authored at final
+       size and position, so no runtime restack or text swap is needed. */
     var playBtn = document.getElementById('loopPlay');
     var prevBtn = document.getElementById('loopPrev');
     var nextBtn = document.getElementById('loopNext');

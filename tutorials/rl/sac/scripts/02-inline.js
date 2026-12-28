@@ -1,8 +1,8 @@
 
   /* Walkthrough: one SAC update on a Reacher batch. Play lights each step in turn. */
   (function () {
-    /* Coordinates in 05-fig-5.svg are already laid out cleanly for 660x440
-       on both desktop and phone; legacy 660x500 mobile y-restack removed. */
+    /* Phone-native 320x430 diagram in 05-fig-5.svg. Six group dots cover
+       the thirteen stages, which still step one by one with Next and Play. */
     var playBtn = document.getElementById('sacPlay');
     var prevBtn = document.getElementById('sacPrev');
     var nextBtn = document.getElementById('sacNext');
@@ -103,7 +103,7 @@
       /* Two steps light no line; the note shows on every such step, not
          only at step 1. */
       if (note) note.style.visibility = (STAGES[i].lines.length === 0) ? 'visible' : 'hidden';
-      dots.forEach(function (d, j) { d.classList.toggle('active', j === i); });
+      dots.forEach(function (d, j) { var start = parseInt(d.getAttribute('data-step'), 10); var next = (j + 1 < dots.length) ? parseInt(dots[j + 1].getAttribute('data-step'), 10) : STAGES.length; d.classList.toggle('active', i >= start && i < next); });
       prevBtn.disabled = (i === 0);
       nextBtn.disabled = (i === STAGES.length - 1);
       stats.textContent = STAGES[i].text;
@@ -133,7 +133,7 @@
     document.getElementById('sacReset').addEventListener('click', function () { stop(); show(0); });
     prevBtn.addEventListener('click', function () { stop(); if (cur > 0) show(cur - 1); });
     nextBtn.addEventListener('click', function () { stop(); if (cur < STAGES.length - 1) show(cur + 1); });
-    dots.forEach(function (d, j) { d.addEventListener('click', function () { stop(); show(j); }); });
+    dots.forEach(function (d) { d.addEventListener('click', function () { stop(); show(parseInt(d.getAttribute('data-step'), 10)); }); });
     step.addEventListener('input', function () { stop(); show(parseInt(step.value, 10)); });
     /* The walk card's terms are KaTeX spans, which site-math.js builds after
        this script runs; re-apply the highlight once typesetting is done. */

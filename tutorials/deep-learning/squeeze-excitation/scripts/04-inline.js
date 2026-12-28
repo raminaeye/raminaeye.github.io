@@ -19,14 +19,14 @@
                 var h = state.on ? BEFORE[i] * SCORES[i] : BEFORE[i];
                 var bar = $('seA' + i);
                 bar.setAttribute('height', h.toFixed(1));
-                bar.setAttribute('y', (210 - h).toFixed(1));
+                bar.setAttribute('y', (232 - h).toFixed(1));
                 $('seS' + i).style.display = state.on ? '' : 'none';
             }
             var mid = $('seGateMid');
             mid.setAttribute('width', stop.mid);
-            mid.setAttribute('x', 213 - stop.mid / 2);
+            mid.setAttribute('x', 200 - stop.mid / 2);
             var w = state.on ? stop.w : 25.6;
-            $('seCostFill').setAttribute('width', (w / 46 * 300).toFixed(1));
+            $('seCostFill').setAttribute('width', (w / 46 * 260).toFixed(1));
             $('seCostLab').textContent = w.toFixed(1) + 'M';
             $('seRVal').textContent = String(stop.r);
             var out = $('seGateReadout');

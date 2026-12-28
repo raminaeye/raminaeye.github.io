@@ -3,8 +3,9 @@
      to the base model, GRPO writes a group, rules score each answer, the
      answers grow longer and re-check themselves, the rough edges call for
      four more stages, cold-start SFT, reasoning RL, rejection-sampling
-     SFT, all-prompt RL, then distillation to small models. All ten boxes
-     stay visible; the step in focus is highlighted and the rest dim.
+     SFT, all-prompt RL, then distillation to small models. One stage scene
+     is shown at a time, so every step visibly changes the mechanism
+     state, with a progress rail filling stage by stage.
      Step 3 shows line 3 of the rule reward card, step 7 shows line 2 of
      the language reward card, both by reference. Play steps through once
      and stops. */
@@ -80,10 +81,14 @@
     function drawR1(i) {
       var hl = STAGES[i].groups;
       GROUPS.forEach(function (id) {
-        var n = el(id);
-        if (!n) return;
-        n.classList.toggle('eq-hl', hl.indexOf(id) !== -1);
-        n.classList.toggle('eq-dim', hl.indexOf(id) === -1);
+        [id, id + 'Phone'].forEach(function (gid) {
+          var n = el(gid);
+          if (!n) return;
+          var on = hl.indexOf(id) !== -1;
+          n.style.display = on ? '' : 'none';
+          n.classList.toggle('eq-hl', on);
+          n.classList.remove('eq-dim');
+        });
       });
     }
     function syncEq(cardId, lines, terms) {

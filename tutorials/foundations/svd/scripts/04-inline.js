@@ -220,7 +220,7 @@
   }
   var soundBtns=document.querySelectorAll('#t2Sound button');
   for(var q=0;q<soundBtns.length;q++) soundBtns[q].addEventListener('click', function(){
-    sound=this.getAttribute('data-s');
+    sound=this.getAttribute('data-sound');
     for(var z=0;z<soundBtns.length;z++){ var on=soundBtns[z]===this; soundBtns[z].classList.toggle('on', on); soundBtns[z].setAttribute('aria-pressed', on?'true':'false'); }
     draw();
   });
@@ -284,7 +284,7 @@
     var st=states[Math.max(0,Math.min(states.length-1,ordinal))];
     sound=st.sound; k=st.k;
     for(var z=0;z<soundBtns.length;z++){
-      var on=soundBtns[z].getAttribute('data-s')===sound;
+      var on=soundBtns[z].getAttribute('data-sound')===sound;
       soundBtns[z].classList.toggle('on', on);
       soundBtns[z].setAttribute('aria-pressed', on?'true':'false');
     }

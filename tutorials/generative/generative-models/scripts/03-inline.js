@@ -82,7 +82,7 @@
     dot.setAttribute('cx', px.toFixed(1)); hit.setAttribute('aria-valuenow', n.toFixed(2)); hit.setAttribute('aria-valuetext', n.toFixed(2));
     gv.setAttribute('points', px.toFixed(1) + ',' + Y1 + ' ' + px.toFixed(1) + ',' + py.toFixed(1) + ' ' + (HX - 4) + ',' + py.toFixed(1));
     var grey = Math.round((b + 1) / 2 * 255);
-    sw.setAttribute('x', HX - 22); sw.setAttribute('y', (py - 7).toFixed(1)); sw.setAttribute('style', 'fill:rgb(' + grey + ',' + grey + ',' + grey + ');stroke:#2c3e50;stroke-width:1px');
+    sw.setAttribute('x', HX - 22); sw.setAttribute('y', (py - 7).toFixed(1)); sw.setAttribute('style', 'fill:rgb(' + grey + ',' + grey + ',' + grey + ');stroke:var(--fig-ink);stroke-width:1px');
     var words = b < -0.6 ? 'a\u00a0dark\u00a0background\u00a0pixel' : (b > 0.6 ? 'a\u00a0bright\u00a0stroke\u00a0pixel' : 'a brightness real digit pixels rarely use');
     out.textContent = 'This noise value lands on ' + words + '.';
     stateLab.textContent = a === 0 ? 'Straight untrained map, shown for scale.' : (a === 1 ? 'The bent curve is the trained map.' : 'Blending the straight and bent maps.');

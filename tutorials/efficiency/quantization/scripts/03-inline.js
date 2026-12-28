@@ -21,7 +21,7 @@
               var scaleTxt = 's = one bucket wide';
        var errTxt = 'errors within half a bucket';
 
-       var BLUE = '#2471a3', PURPLE = '#8e44ad', INK = '#2c3e50', MUT = '#5d6d7e';
+       var BLUE = 'var(--fig-blue)', PURPLE = 'var(--fig-violet)', INK = 'var(--fig-ink)', MUT = 'var(--fig-muted)';
 
        var outcomes = [
                   'The range runs from the smallest to the largest float; split into 255 gaps it gives one bucket width.',
@@ -32,7 +32,7 @@
 
        function el(t, a) {
          var e = document.createElementNS(NS, t);
-         for (var k in a) e.setAttribute(k, a[k]);
+         for (var k in a) { if (k === 'fill' || k === 'stroke') e.style[k] = a[k]; else e.setAttribute(k, a[k]); }
          return e;
        }
        function tx(x, y, s, size, anchor, fill, weight) {
@@ -64,20 +64,20 @@
          var gapColor = null, gapPts = [];
          if (k >= 2) {
            svg.appendChild(tx(210, 48, 'gap arrows magnified 40x', 17, 'middle', MUT));
-           gapColor = (k === 3) ? '#c0392b' : '#a04000';
+           gapColor = (k === 3) ? 'var(--fig-rose)' : 'var(--fig-amber)';
            for (var j = 0; j < vals.length; j++) {
              var gx0 = xPx(vals[j]);
              var gdx = (xhat[j] - vals[j]) * MAG * 360 / (hi - lo);
              var gx1 = gx0 + gdx;
              gapPts.push([gx0, gx1, gdx]);
-             svg.appendChild(el('rect', { x: gx1 - 5, y: 111 - 5, width: 10, height: 10, fill: gapColor, stroke: '#fff', 'stroke-width': 1.5 }));
+             svg.appendChild(el('rect', { x: gx1 - 5, y: 111 - 5, width: 10, height: 10, fill: gapColor, stroke: 'var(--fig-bg)', 'stroke-width': 1.5 }));
            }
          }
          /* Always: the number line with the six floats. */
          svg.appendChild(el('line', { x1: 18, x2: 402, y1: 170, y2: 170, stroke: INK, 'stroke-width': 2 }));
          for (var j = 0; j < vals.length; j++) {
            var xp = xPx(vals[j]);
-           svg.appendChild(el('circle', { cx: xp, cy: 170, r: 8, fill: BLUE, stroke: '#fff', 'stroke-width': 2 }));
+           svg.appendChild(el('circle', { cx: xp, cy: 170, r: 8, fill: BLUE, stroke: 'var(--fig-bg)', 'stroke-width': 2 }));
          }
          /* Steps 3-4: magnified gap arrows, drawn on top so the shaft runs
             from inside the float dot (center y=170, top edge y=162) to

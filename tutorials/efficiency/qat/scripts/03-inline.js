@@ -33,7 +33,7 @@ function qatText(bits, step, right, floatRight, right0) {
   var bitsIn = document.getElementById('qatBits'), stepIn = document.getElementById('qatSteps');
   var read = document.getElementById('qatRead');
   var NS = 'http://www.w3.org/2000/svg';
-  var INK = '#2c3e50', GREY = '#5d6d7e', TICK = '#555', SHADE = '#d6e4f0', RING = '#b03060';
+  var INK = 'var(--fig-ink)', GREY = 'var(--fig-muted)', TICK = 'var(--fig-muted)', SHADE = 'var(--fig-blue-fill)', RING = 'var(--fig-rose)';
   var G = QAT_GEOM, AX0 = G.AX0, AX1 = G.AX1, AY0 = G.AY0, AY1 = G.AY1, DX0 = G.DX0, DX1 = G.DX1, DY0 = G.DY0, DY1 = G.DY1, RH = G.RH, HP = G.HP;
   var BX0 = 36, BX1 = 244, BY0 = 354, BY1 = 396, FLOOR = 85; // strip: 120 right at BY0, FLOOR right at BY1
   function px(x) { return AX0 + (x - DX0) / (DX1 - DX0) * (AX1 - AX0); }
@@ -63,37 +63,37 @@ function qatText(bits, step, right, floatRight, right0) {
   }
   // static layers, drawn once
   var shade = el('path', { d: '' }, 'fill:' + SHADE + ';stroke:none;shape-rendering:crispEdges');
-  el('rect', { x: AX0, y: AY0, width: AX1 - AX0, height: AY1 - AY0 }, 'fill:none;stroke:#d5dbdf;stroke-width:1px');
+  el('rect', { x: AX0, y: AY0, width: AX1 - AX0, height: AY1 - AY0 }, 'fill:none;stroke:var(--fig-grid);stroke-width:1px');
   el('path', { d: QAT_EDGE }, 'fill:none;stroke:' + GREY + ';stroke-width:2px;stroke-linecap:round');
   var gPts = el('g', {}), rings = [];
   QAT_DATA.forEach(function (p) {
     var x = px(p[0]), y = py(p[1]);
     rings.push(el('circle', { cx: x, cy: y, r: 7.5 }, 'fill:none;stroke:' + RING + ';stroke-width:2px;display:none', gPts));
     if (p[2] > 0) el('circle', { cx: x, cy: y, r: 3.5 }, 'fill:' + INK, gPts);
-    else el('rect', { x: x - 3.5, y: y - 3.5, width: 7, height: 7 }, 'fill:#fff;stroke:' + INK + ';stroke-width:1.3px', gPts);
+    else el('rect', { x: x - 3.5, y: y - 3.5, width: 7, height: 7 }, 'fill:var(--fig-panel);stroke:' + INK + ';stroke-width:1.3px', gPts);
   });
   // legend
   el('circle', { cx: 13, cy: 229, r: 3.5 }, 'fill:' + INK); txt(24, 234, 'a 5', 'start', INK);
-  el('rect', { x: 79.5, y: 225.5, width: 7, height: 7 }, 'fill:#fff;stroke:' + INK + ';stroke-width:1.3px'); txt(94, 234, 'an 8', 'start', INK);
+  el('rect', { x: 79.5, y: 225.5, width: 7, height: 7 }, 'fill:var(--fig-panel);stroke:' + INK + ';stroke-width:1.3px'); txt(94, 234, 'an 8', 'start', INK);
   el('circle', { cx: 157, cy: 229, r: 6 }, 'fill:none;stroke:' + RING + ';stroke-width:2px'); txt(168, 234, 'misread', 'start', INK);
-  el('rect', { x: 8, y: 246, width: 10, height: 10 }, 'fill:' + SHADE + ';stroke:#2471a3;stroke-width:1.2px'); txt(24, 256, 'rounded network says 5', 'start', INK);
-  el('rect', { x: 8, y: 268, width: 10, height: 10 }, 'fill:#fff;stroke:#b8c9d8;stroke-width:1px'); el('line', { x1: 8, y1: 278, x2: 18, y2: 268 }, 'stroke:#2471a3;stroke-width:2.5px'); txt(24, 278, "blue edge, rounded network's decision edge", 'start', INK);
+  el('rect', { x: 8, y: 246, width: 10, height: 10 }, 'fill:' + SHADE + ';stroke:var(--fig-blue);stroke-width:1.2px'); txt(24, 256, 'rounded network says 5', 'start', INK);
+  el('rect', { x: 8, y: 268, width: 10, height: 10 }, 'fill:var(--fig-panel);stroke:var(--fig-border);stroke-width:1px'); el('line', { x1: 8, y1: 278, x2: 18, y2: 268 }, 'stroke:var(--fig-blue);stroke-width:2.5px'); txt(24, 278, "blue edge, rounded network's decision edge", 'start', INK);
   el('line', { x1: 8, y1: 295, x2: 18, y2: 295 }, 'stroke:' + GREY + ';stroke-width:2px'); txt(24, 300, "float network's decision edge", 'start', INK);
   // strip: title, what the dot and thin line are, the band, ticks, the axis break, the step-axis note
   txt(8, 324, 'digits read correctly, out of 120', 'start', INK, 700);
   txt(8, 342, 'the axis starts at 85; the dot marks this step', 'start', TICK);
   txt(8, 432, 'QAT steps, spread out near 0', 'start', TICK);
-  el('line', { x1: BX0, y1: BY1, x2: BX1, y2: BY1 }, 'stroke:#bdc3c7;stroke-width:1px');
+  el('line', { x1: BX0, y1: BY1, x2: BX1, y2: BY1 }, 'stroke:var(--fig-border);stroke-width:1px');
   el('line', { x1: BX0, y1: BY0, x2: BX1, y2: BY0 }, 'stroke:' + GREY + ';stroke-width:1.5px;stroke-dasharray:5 4');
   txt(30, BY0 + 5, '120', 'end', TICK); txt(30, BY1 + 5, String(FLOOR), 'end', TICK);
   [0, 5, 10, 20, 200].forEach(function (t) { txt(bx(QAT_STOPS.indexOf(t)), BY1 + 18, String(t), 'middle', TICK); });
   txt(BX1 + 10, BY0 + 5, 'float', 'start', TICK);
   // axis break between 20 and 200: a white gap in the baseline with two slanted strokes
   var KX = (bx(QAT_STOPS.indexOf(20)) + BX1) / 2;
-  el('rect', { x: KX - 3, y: BY1 - 4, width: 6, height: 8 }, 'fill:#fbfcfd;stroke:none');
+  el('rect', { x: KX - 3, y: BY1 - 4, width: 6, height: 8 }, 'fill:var(--fig-bg);stroke:none');
   el('path', { d: 'M' + (KX - 5) + ' ' + (BY1 + 4) + 'L' + (KX - 1) + ' ' + (BY1 - 4) + 'M' + (KX + 1) + ' ' + (BY1 + 4) + 'L' + (KX + 5) + ' ' + (BY1 - 4) }, 'fill:none;stroke:' + TICK + ';stroke-width:1.3px');
   var curve = el('polyline', { points: '' }, 'fill:none;stroke:' + INK + ';stroke-width:1.8px;stroke-linejoin:round');
-  var cur = el('line', { x1: 0, y1: BY0, x2: 0, y2: BY1 }, 'stroke:#95a5a6;stroke-width:1px'); // the dot's stem, from the dot down to the floor
+  var cur = el('line', { x1: 0, y1: BY0, x2: 0, y2: BY1 }, 'stroke:var(--fig-muted);stroke-width:1px'); // the dot's stem, from the dot down to the floor
   var dot = el('circle', { cx: 0, cy: 0, r: 4 }, 'fill:' + INK);
   var shownBits = -1, shownKey = '', pending = false, liveTimer = null;
   function draw() {

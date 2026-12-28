@@ -95,7 +95,13 @@
       ctx.strokeStyle = figTok('--fig-teal'); ctx.setLineDash([5, 4]); ctx.lineWidth = 2;
       ctx.beginPath(); ctx.arc(gx, gy, 16, 0, 2 * Math.PI); ctx.stroke();
       ctx.setLineDash([]);
-      ctx.fillStyle = figTok('--fig-teal'); ctx.font = '14px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillStyle = figTok('--fig-teal');
+      /* The 640 wide canvas renders about 302px wide at 390, so a fixed
+         14px goal label lands near 6.6px. Scale the label so it renders
+         at least 11.5px on a phone and stays 14px at full width. */
+      var cssW = canvas.getBoundingClientRect().width;
+      var goalPx = cssW > 0 ? Math.max(14, Math.min(28, 11.5 * W / cssW)) : 14;
+      ctx.font = '400 ' + goalPx.toFixed(1) + 'px sans-serif'; ctx.textAlign = 'center';
       ctx.fillText('goal', gx, gy - 24);
       ctx.strokeStyle = figTok('--fig-ink'); ctx.lineWidth = 10; ctx.lineCap = 'round';
       ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(hx, hy); ctx.stroke();

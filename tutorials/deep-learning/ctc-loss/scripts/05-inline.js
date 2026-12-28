@@ -179,8 +179,8 @@
      }
 
      (function buildGrid() {
-       var html = '<tr><th></th><th class="axcap" colspan="' + S + '">extended target \u2192</th></tr><tr><th class="cornerlab">frame</th>';
-       for (var s = 0; s < S; s++) html += '<th>' + EXT[s] + '</th>';
+       var html = '<tr><th></th><th scope="colgroup" class="axcap" colspan="' + S + '">extended target \u2192</th></tr><tr><th scope="col" class="cornerlab">frame</th>';
+       for (var s = 0; s < S; s++) html += '<th scope="col">' + EXT[s] + '</th>';
        html += '</tr>';
        for (var t = 0; t < T; t++) {
          html += '<tr><td class="rowlab">t' + (t + 1) + '</td>';

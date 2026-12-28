@@ -90,7 +90,7 @@
        /* column labels live above the grid, not below it */
        var ax = document.createElement('tr');
        ax.appendChild(document.createElement('td'));
-       var axc = document.createElement('th'); axc.className = 'axcap'; axc.colSpan = NS; axc.textContent = 'extended target \u2192';
+       var axc = document.createElement('th'); axc.scope = 'colgroup'; axc.className = 'axcap'; axc.colSpan = NS; axc.textContent = 'extended target \u2192';
        ax.appendChild(axc); grid.appendChild(ax);
        var fr = document.createElement('tr');
        var corner = document.createElement('td'); corner.className = 'collab'; corner.textContent = 'frame'; corner.style.fontSize = '0.8em'; corner.style.color = 'var(--fig-muted)'; fr.appendChild(corner);

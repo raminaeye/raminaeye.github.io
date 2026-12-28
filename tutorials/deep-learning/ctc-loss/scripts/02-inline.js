@@ -113,15 +113,15 @@
        var axrow = document.createElement('tr');
        axrow.appendChild(document.createElement('th'));
        var axth = document.createElement('th');
-       axth.colSpan = cfg.T; axth.className = 'axcap'; axth.textContent = 'frames \u2192';
+       axth.scope = 'colgroup'; axth.colSpan = cfg.T; axth.className = 'axcap'; axth.textContent = 'frames \u2192';
        axrow.appendChild(axth);
        grid.appendChild(axrow);
        var header = document.createElement('tr');
        var corner = document.createElement('th');
-       corner.className = 'cornerlab'; corner.textContent = 'vocabulary';
+       corner.scope = 'col'; corner.className = 'cornerlab'; corner.textContent = 'vocabulary';
        header.appendChild(corner);
        for (var t = 0; t < cfg.T; t++) {
-         var th = document.createElement('th'); th.className = 'thead'; th.textContent = 't' + (t + 1); header.appendChild(th);
+         var th = document.createElement('th'); th.scope = 'col'; th.className = 'thead'; th.textContent = 't' + (t + 1); header.appendChild(th);
        }
        grid.appendChild(header);
        cfg.vocab.forEach(function (sym, vi) {

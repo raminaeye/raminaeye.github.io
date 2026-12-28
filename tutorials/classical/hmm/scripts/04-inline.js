@@ -162,5 +162,10 @@
   });
   if (window.MutationObserver) new MutationObserver(function(){ draw(); }).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 
+  var demoEl = document.getElementById('hmmViterbiDemo');
+  if (demoEl) demoEl.wtStep = function(ordinal){
+    stop();
+    S = Math.max(0, Math.min(MAX, Math.round(+ordinal || 0))); draw();
+  };
   draw();
 })();

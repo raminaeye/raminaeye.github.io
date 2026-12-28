@@ -76,5 +76,10 @@
     draw();
     timer = setInterval(function(){ if (S >= MAX) { stop(); return; } S++; draw(); if (S >= MAX) stop(); }, 3000);
   });
+  var demoEl = document.getElementById('emWalkDemo');
+  if (demoEl) demoEl.wtStep = function(ordinal){
+    stop();
+    S = Math.max(0, Math.min(MAX, Math.round(+ordinal || 0))); draw();
+  };
   draw();
 })();

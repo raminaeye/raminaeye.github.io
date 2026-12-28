@@ -79,16 +79,16 @@
         if (st >= 6) {
           var tx = f.cx(d.s[1]), ty = f.cy(d.s[0]), dx = F.DC[d.a], dy = F.DR[d.a], s7 = 7;
           var p1 = (tx - dy * s7) + ',' + (ty - dx * s7), p2 = (tx + dy * s7) + ',' + (ty + dx * s7), p3 = (tx + dx * s7) + ',' + (ty + dy * s7);
-          F.el('polygon', { points: p1 + ' ' + p2 + ' ' + p3, fill: '#8e44ad', 'fill-opacity': '0.85' }, svg);
+          F.el('polygon', { points: p1 + ' ' + p2 + ' ' + p3, fill: 'var(--fig-violet)', 'fill-opacity': '0.85' }, svg);
         }
         if (st >= 3 && !d.dock) F.el('rect', { 'class': 'qf-next', x: 68 + 22 * d.next[1] + 1.5, y: 6 + 22 * d.next[0] + 1.5, width: 19, height: 19 }, svg);
         F.robot(svg, f.cx(here[1]), f.cy(here[0]), 7);
         /* the battery chip, from the step the floor answers */
         if (st >= 2) {
-          var chipFill = d.dock ? '#eafaf1' : d.ledge ? '#fadbd8' : '#fef9e7';
-          var chipStroke = d.dock ? '#196f3d' : d.ledge ? '#c0392b' : '#7d6608';
+          var chipFill = d.dock ? 'var(--fig-teal-fill)' : d.ledge ? 'var(--fig-rose-fill)' : 'var(--fig-amber-fill)';
+          var chipStroke = d.dock ? 'var(--fig-teal)' : d.ledge ? 'var(--fig-rose)' : 'var(--fig-amber)';
           F.el('rect', { x: 145, y: 100, width: 110, height: 22, rx: 11, fill: chipFill, stroke: chipStroke, 'stroke-width': 1.5 }, svg);
-          if (d.dock) F.txt(svg, 200, 115, 'episode ends', 'font-size:13.5px;fill:#196f3d', 'middle');
+          if (d.dock) F.txt(svg, 200, 115, 'episode ends', 'font-size:13.5px;fill:var(--fig-teal)', 'middle');
           else {
             F.txt(svg, 183, 115, '\u2212', 'font-size:14px;font-weight:700;fill:' + chipStroke, 'middle');
             F.el('rect', { x: 192, y: 106, width: 24, height: 10, rx: 2, fill: 'none', stroke: chipStroke, 'stroke-width': 1.5 }, svg);
@@ -97,12 +97,12 @@
         }
         /* panel titles and column labels */
         F.txt(svg, 78, 140, 'this square', 'font-size:14px;font-weight:700');
-        F.txt(svg, 294, 140, 'next square', 'font-size:14px;font-weight:700' + ((st >= 3 && !d.dock) ? ';fill:#196f3d' : ';fill:#95a5a6'));
+        F.txt(svg, 294, 140, 'next square', 'font-size:14px;font-weight:700' + ((st >= 3 && !d.dock) ? ';fill:var(--fig-teal)' : ';fill:var(--fig-muted)'));
         for (k = 0; k < 4; k++) {
-          F.txt(svg, LCOL[k], 158, MOVE[k], 'font-size:14px' + (st >= 1 && k === d.a ? ';font-weight:700;fill:#a04000' : ''));
-          F.txt(svg, RCOL[k], 158, MOVE[k], 'font-size:14px' + ((st >= 3 && !d.dock) ? '' : ';fill:#95a5a6'));
+          F.txt(svg, LCOL[k], 158, MOVE[k], 'font-size:14px' + (st >= 1 && k === d.a ? ';font-weight:700;fill:var(--fig-amber)' : ''));
+          F.txt(svg, RCOL[k], 158, MOVE[k], 'font-size:14px' + ((st >= 3 && !d.dock) ? '' : ';fill:var(--fig-muted)'));
         }
-        F.txt(svg, LCOL[4], 158, 'target', 'font-size:14px;font-weight:700' + (st >= 4 ? ';fill:#196f3d' : ';fill:#95a5a6'));
+        F.txt(svg, LCOL[4], 158, 'target', 'font-size:14px;font-weight:700' + (st >= 4 ? ';fill:var(--fig-teal)' : ';fill:var(--fig-muted)'));
         for (k = 0; k < 4; k++) {
           F.el('rect', { 'class': 'qb-track', x: LCOL[k] - BW / 2, y: TOP, width: BW, height: MAXL, rx: 2 }, svg);
           F.el('rect', { 'class': 'qb-track', x: RCOL[k] - BW / 2, y: TOP, width: BW, height: MAXL, rx: 2 }, svg);
@@ -122,7 +122,7 @@
              move which bar is shortest. */
           if (k === shortest) br.setAttribute('id', 'qwShortest');
         }
-        if (st >= 1) F.txt(svg, LCOL[d.a], 306, d.explore ? 'random' : 'played', 'font-size:14px;font-weight:700;fill:#a04000');
+        if (st >= 1) F.txt(svg, LCOL[d.a], 306, d.explore ? 'random' : 'played', 'font-size:14px;font-weight:700;fill:var(--fig-amber)');
         if (st >= 6) F.el('rect', { 'class': 'qb-old', x: LCOL[d.a] - BW / 2, y: TOP, width: BW, height: len(guess, d.scale), rx: 2 }, svg);
         /* next square's row */
         if (st >= 3) {

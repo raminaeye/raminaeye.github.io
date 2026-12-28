@@ -66,10 +66,10 @@
         while (svg.firstChild) svg.removeChild(svg.firstChild);
         var defs = F.el('defs', {}, svg);
         var pat = F.el('pattern', { id: 'qtHatch', width: '8', height: '8', patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' }, defs);
-        F.el('rect', { width: '8', height: '8', fill: '#ffffff' }, pat);
-        F.el('line', { x1: '0', y1: '0', x2: '0', y2: '8', stroke: '#8e44ad', 'stroke-width': '2' }, pat);
+        F.el('rect', { width: '8', height: '8', fill: 'var(--fig-panel)' }, pat);
+        F.el('line', { x1: '0', y1: '0', x2: '0', y2: '8', stroke: 'var(--fig-violet)', 'stroke-width': '2' }, pat);
         var patT = F.el('pattern', { id: 'qtHatchT', width: '8', height: '8', patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' }, defs);
-        F.el('line', { x1: '0', y1: '0', x2: '0', y2: '8', stroke: '#8e44ad', 'stroke-width': '2' }, patT);
+        F.el('line', { x1: '0', y1: '0', x2: '0', y2: '8', stroke: 'var(--fig-violet)', 'stroke-width': '2' }, patT);
         var f = F.floor(svg, { x0: X0, y0: Y0, cell: CELL });
         /* The floor group carries the qtFloor id on every redraw, so the
            marker can land on the floor cells shaded by best score. */
@@ -81,10 +81,10 @@
           var rect = f.cells[r + ',' + cc];
           var anyTried = tried[s][0] || tried[s][1] || tried[s][2] || tried[s][3];
           var allTried = tried[s][0] && tried[s][1] && tried[s][2] && tried[s][3];
-          if (!anyTried) rect.style.fill = startIdx === 0 ? 'url(#qtHatch)' : '#d5d8dc';
+          if (!anyTried) rect.style.fill = startIdx === 0 ? 'url(#qtHatch)' : 'var(--fig-grid)';
           else {
             rect.style.fill = shade(maxOf(Q[s]));
-            if (!allTried) F.el('rect', { x: X0 + cc * CELL, y: Y0 + r * CELL, width: CELL, height: CELL, fill: startIdx === 0 ? 'url(#qtHatchT)' : '#d5d8dc', opacity: startIdx === 0 ? '1' : '0.6' }, svg);
+            if (!allTried) F.el('rect', { x: X0 + cc * CELL, y: Y0 + r * CELL, width: CELL, height: CELL, fill: startIdx === 0 ? 'url(#qtHatchT)' : 'var(--fig-grid)', opacity: startIdx === 0 ? '1' : '0.6' }, svg);
           }
         }
         /* the episode path and its falls, while a run plays (always keep #qtWalk

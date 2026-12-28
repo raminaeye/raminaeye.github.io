@@ -67,5 +67,9 @@
   next.addEventListener('click', function () { if (step < 4) { step++; draw(); } });
   reset.addEventListener('click', function () { step = 0; draw(); });
   dots.forEach(function (d) { d.addEventListener('click', function () { step = +d.getAttribute('data-s'); draw(); }); });
+  var demoEl = document.getElementById('faDemo');
+  if (demoEl) demoEl.wtStep = function(ordinal){
+    step = Math.max(0, Math.min(4, Math.round(+ordinal || 0))); draw();
+  };
   draw();
 })();

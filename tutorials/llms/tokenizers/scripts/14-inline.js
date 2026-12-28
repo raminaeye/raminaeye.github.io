@@ -188,6 +188,11 @@ function tokClip(s, maxBytes) {
     }
     function setText(s) {
       text = clipG(s, TC.MAX_BYTES);
+      var fa = /[\u0600-\u06FF]/.test(text);
+      [input, svg, svgW].forEach(function (e) {
+        if (fa) e.setAttribute('lang', 'fa'); else e.removeAttribute('lang');
+      });
+      if (fa) input.setAttribute('dir', 'rtl'); else input.removeAttribute('dir');
       if (input.value !== text) input.value = text;
       fitInput();
       B = tokUtf8(text).length;

@@ -1,26 +1,7 @@
 
   /* Walkthrough: one TD3 update on a Reacher batch. Play lights each step in turn. */
   (function () {
-    /* Mobile: re-stack every title/subtitle pair with real y attributes.
-       The 28px line box is 32.4 units tall, so the baselines sit 34 units
-       apart (title at node-center - 9, subtitle at node-center + 25).
-       Row 1 node center y=65, row 2 center y=235, row 3 center y=405. */
-    if (window.matchMedia('(max-width: 480px)').matches) {
-      var vpos = [
-        ['tBatch', 56], ['sBatch', 90],
-        ['tActorS', 56], ['sActorS', 90],
-        ['tCriticsS', 56], ['sCriticsS', 90],
-        ['tLive', 226], ['sLive', 260],
-        ['tTarget', 244],
-        ['tLower', 226], ['sLower', 260],
-        ['tActorL', 396], ['sActorL', 430],
-        ['tCopies', 396], ['sCopies', 430]
-      ];
-      vpos.forEach(function (pair) {
-        var vel = document.getElementById(pair[0]);
-        if (vel) vel.setAttribute('y', String(pair[1]));
-      });
-    }
+    /* Phone-native 360-wide panels: no runtime re-stack. */
     var playBtn = document.getElementById('td3Play');
     var prevBtn = document.getElementById('td3Prev');
     var nextBtn = document.getElementById('td3Next');

@@ -3,7 +3,7 @@
      and two summaries go to the AI labeler, its probabilities become one soft
      label over both orders, a reward model trains on those labels, and RL
      trains the SFT model with a value model alongside. All eleven boxes stay
-     visible; the step in focus is highlighted and the rest dim. Play steps
+     visible; the step in focus is highlighted and the rest stay at full opacity. Play steps
      through once and stops. */
   (function () {
     var playBtn = document.getElementById('rlaifWalkPlay');
@@ -64,7 +64,7 @@
         var n = el(id);
         if (!n) return;
         n.classList.toggle('eq-hl', hl.indexOf(id) !== -1);
-        n.classList.toggle('eq-dim', hl.indexOf(id) === -1);
+        n.classList.remove('eq-dim');
       });
     }
     function syncEq(cardId, lines, terms) {

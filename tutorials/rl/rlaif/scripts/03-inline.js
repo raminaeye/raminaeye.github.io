@@ -50,47 +50,47 @@
       }
       return { pairs: pairs, ag1: ag1 / n, ag2: ag2 / n };
     }
-    var CX0 = 320, SCALE = 60, CLAMP = 4;
+    var CX0 = 190, SCALE = 38, CLAMP = 4;
     function leanToX(lean) {
       if (lean > CLAMP) lean = CLAMP;
       if (lean < -CLAMP) lean = -CLAMP;
       return CX0 + lean * SCALE;
     }
     function yFor(i) {
-      return 50 + (i % 10) * 18 + ((i * 37) % 7 - 3) * 2;
+      return 28 + (i % 10) * 16 + ((i * 37) % 7 - 3) * 2;
     }
-    var BLUE = '#2471a3', ORANGE = '#a04000';
+    var BLUE = 'var(--fig-blue)', ORANGE = 'var(--fig-amber)';
     function ringOf(p) { return p.person ? BLUE : ORANGE; }
     /* Build the field once: axis, end labels, then one trail line and one
        dot per pair. */
     var dots = [], trails = [];
     (function build() {
       var axis = document.createElementNS(SVGNS, 'line');
-      axis.setAttribute('x1', 40); axis.setAttribute('y1', 235);
-      axis.setAttribute('x2', 600); axis.setAttribute('y2', 235);
-      axis.setAttribute('stroke', '#5d6d7e'); axis.setAttribute('stroke-width', 2);
+      axis.setAttribute('x1', 24); axis.setAttribute('y1', 196);
+      axis.setAttribute('x2', 356); axis.setAttribute('y2', 196);
+      axis.style.stroke = 'var(--fig-muted)'; axis.setAttribute('stroke-width', 2);
       svg.appendChild(axis);
       var tick = document.createElementNS(SVGNS, 'line');
-      tick.setAttribute('x1', 320); tick.setAttribute('y1', 224);
-      tick.setAttribute('x2', 320); tick.setAttribute('y2', 246);
-      tick.setAttribute('stroke', '#5d6d7e'); tick.setAttribute('stroke-width', 3);
+      tick.setAttribute('x1', 190); tick.setAttribute('y1', 185);
+      tick.setAttribute('x2', 190); tick.setAttribute('y2', 207);
+      tick.style.stroke = 'var(--fig-muted)'; tick.setAttribute('stroke-width', 3);
       svg.appendChild(tick);
       var left = document.createElementNS(SVGNS, 'text');
-      left.setAttribute('x', 40); left.setAttribute('y', 254);
+      left.setAttribute('x', 24); left.setAttribute('y', 218);
       left.setAttribute('text-anchor', 'start');
-      left.setAttribute('style', 'font-size:20px;fill:#5d6d7e');
+      left.setAttribute('style', 'font-size:15px;font-weight:400;fill:var(--fig-muted)');
       left.textContent = 'prefers Summary 2';
       svg.appendChild(left);
       var right = document.createElementNS(SVGNS, 'text');
-      right.setAttribute('x', 600); right.setAttribute('y', 254);
+      right.setAttribute('x', 356); right.setAttribute('y', 218);
       right.setAttribute('text-anchor', 'end');
-      right.setAttribute('style', 'font-size:20px;fill:#5d6d7e');
+      right.setAttribute('style', 'font-size:15px;font-weight:400;fill:var(--fig-muted)');
       right.textContent = 'prefers Summary 1';
       svg.appendChild(right);
       for (var i = 0; i < 60; i++) {
         var tr = document.createElementNS(SVGNS, 'line');
         tr.setAttribute('y1', yFor(i)); tr.setAttribute('y2', yFor(i));
-        tr.setAttribute('stroke', '#5d6d7e'); tr.setAttribute('stroke-width', 1.5);
+        tr.style.stroke = 'var(--fig-muted)'; tr.setAttribute('stroke-width', 1.5);
         tr.setAttribute('stroke-dasharray', '4 3');
         tr.style.display = 'none';
         svg.appendChild(tr);
@@ -98,7 +98,7 @@
         var dot = document.createElementNS(SVGNS, 'circle');
         dot.setAttribute('class', 'rlaif-dot');
         dot.setAttribute('cy', yFor(i));
-        dot.setAttribute('r', 7);
+        dot.setAttribute('r', 5.5);
         dot.setAttribute('stroke-width', 2.5);
         svg.appendChild(dot);
         dots.push(dot);
@@ -116,8 +116,8 @@
         var lean = leanFn(p);
         var dot = dots[i];
         dot.setAttribute('cx', leanToX(lean));
-        dot.setAttribute('stroke', ringOf(p));
-        dot.setAttribute('fill', (lean > 0) === p.person ? ringOf(p) : '#ffffff');
+        dot.style.stroke = ringOf(p);
+        dot.style.fill = (lean > 0) === p.person ? ringOf(p) : 'var(--fig-bg)';
       });
     }
     function setTrails(show) {
@@ -192,8 +192,8 @@
     }
     function markWord() {
       wordSpans.forEach(function (sp, j) {
-        sp.style.fontWeight = (j === stopIdx) ? '700' : '400';
-        sp.style.color = (j === stopIdx) ? '#2c3e50' : '#5d6d7e';
+        sp.style.fontWeight = '400'; sp.style.textDecoration = (j === stopIdx) ? 'underline' : 'none';
+        sp.style.color = (j === stopIdx) ? 'var(--fig-ink)' : 'var(--fig-muted)';
       });
     }
     sizeInput.addEventListener('input', function () {

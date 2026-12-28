@@ -57,11 +57,11 @@
         if (!n) return;
         var active = i >= APPEAR[id];
         n.classList.toggle('eq-hl', hl.indexOf(id) !== -1);
-        /* Dim shapes only so text stays full opacity and >= 4.5:1 contrast. */
+        /* No dimming at any step. The glow marks the active group. */
         n.style.visibility = 'visible';
         n.style.opacity = '1';
         n.querySelectorAll('rect,path,line,polygon,circle,ellipse').forEach(function (sh) {
-          sh.style.opacity = active ? '1' : '0.35';
+          sh.style.opacity = '1';
           sh.style.transition = 'opacity 0.28s ease';
         });
         n.querySelectorAll('text').forEach(function (tx) {
@@ -75,7 +75,7 @@
           r.style.visibility = 'visible';
           r.style.opacity = '1';
           r.querySelectorAll('rect,path,line,polygon,circle,ellipse').forEach(function (sh) {
-            sh.style.opacity = (i >= 5) ? '1' : '0.35';
+            sh.style.opacity = '1';
             sh.style.transition = 'opacity 0.28s ease';
           });
           r.querySelectorAll('text').forEach(function (tx) {

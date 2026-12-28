@@ -120,6 +120,7 @@
     ["moe-fine-tuning.html", "Fine-Tuning", "Fine-Tuning a Mixture of Experts", "LLMs"],
     ["muse-glimmer-1-0.html", "Glimmer 1.0", "Muse Glimmer 1.0: A Dense Local Agent Built Around Memory", "LLMs"],
     ["muse-glimmer-1-5.html", "Glimmer 1.5", "Muse Glimmer 1.5: Same Skeleton, Million-Token Memory", "LLMs"],
+    ["muse-spark-open.html", "Spark Open", "Muse Spark Open: Latent Experts at Server Scale", "LLMs"],
     ["probes.html", "Probes", "Activation Probes", "LLMs"],
     ["blip.html", "BLIP", "BLIP: One Model, Three Objectives, CapFilt", "LLMs"],
     ["qformer.html", "Q-Former", "BLIP-2 and the Q-Former", "LLMs"],
@@ -322,6 +323,7 @@
     "moe-fine-tuning.html": "Fine-Tuning",
     "muse-glimmer-1-0.html": "Glimmer 1.0",
     "muse-glimmer-1-5.html": "Glimmer 1.5",
+    "muse-spark-open.html": "Spark Open",
     "probes.html": "Probes",
     "blip.html": "BLIP",
     "qformer.html": "Q-Former",
@@ -427,7 +429,7 @@
      busts the cache; the registry is baked into the script. */
   try {
     var wts = document.createElement('script');
-    wts.src = href('walkthrough-player.js?v=20261231c1');
+    wts.src = href('walkthrough-player.js?v=20261231c2');
     wts.async = true;
     (document.head || document.documentElement).appendChild(wts);
   } catch (e) { /* nav keeps working */ }

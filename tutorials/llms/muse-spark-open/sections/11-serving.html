@@ -1,0 +1,23 @@
+<section id="serving"><h2><span class="secnum">6</span>Server memory decides the deployment</h2>
+<p>Context capacity is <var class="num">1,048,576</var> tokens shared across modalities. Cache growth is not sixty two full layers. Only global layers keep growing after local windows fill.</p>
+<div class="eq-card" id="sparkKvEq"><div class="eq-what">Equation 5. KV cache bytes by context length. The symbols are cache bytes and context tokens.</div><div class="eq-drop" id="sparkKvEq-step1-drop" data-equation="step1"><div class="eq-line eq-active" data-eqline="0" data-equation="step1">\(\displaystyle \htmlClass{eqt}{\htmlData{k=sparkKvEq-cache-bytes-1}{\htmlStyle{color:#0e7e34}{B_{\mathrm{BF16}}(T)}}}=4096\left[\htmlClass{eqt}{\htmlData{k=sparkKvEq-cache-local-1}{\htmlStyle{color:#1f618d}{46\min(T,2048)}}}+\htmlClass{eqt}{\htmlData{k=sparkKvEq-cache-global-1}{\htmlStyle{color:#6f42c1}{16T}}}\right]\)</div><button type="button" class="eq-drop-head" aria-expanded="false">Hybrid cache growth</button><div class="eq-drop-body"><div class="eq-why-part" id="sparkKvEq-step1-intuition" data-eqline="0" data-part="intuition">Cache growth bends when local windows fill.</div><div class="eq-why-part" id="sparkKvEq-step1-mathematics" data-eqline="0" data-part="mathematics">Each layer token stores 16 KV heads, head dimension 64, keys and values, and 2 BF16 bytes, giving 4096 bytes per layer token.</div><div class="eq-why-part" id="sparkKvEq-step1-example" data-eqline="0" data-part="example">At 1048576 tokens, BF16 cache payload is about 64.4 GiB, not the all global counterfactual near 248 GiB.</div></div></div></div>
+<div class="demo" id="kvTool">
+<div class="demo-bar" style="display:flex;gap:.75rem;align-items:center;flex-wrap:wrap">
+<label for="kvContext" style="display:flex;align-items:center;gap:.4rem;font-size:.9rem">Context 512 to 1048576 <input id="kvContext" type="range" min="9" max="20" step="1" value="17" style="min-height:28px"></label>
+<button type="button" id="kvPrecisionToggle" aria-pressed="false">KV BF16</button>
+</div>
+<!-- @include figures/06-kvtoolsvg.svg -->
+<p id="kvToolOut" aria-live="polite" style="margin:.4rem 0 0;font-size:.9rem">Cache readout ready.</p>
+<div class="fig-drop" id="kvTool-drop"><button type="button" class="fig-drop-head" aria-expanded="false">How to read the cache tool</button><div class="fig-drop-body"><p class="fig-caption-note">The bend at 2048 tokens is where 46 local layers stop adding cache. Sixteen global layers keep growing. FP8 halves nominal payload before scale overhead. Weights, activations, fragmentation, and runtime buffers sit outside the readout.</p></div></div>
+</div>
+<script><!-- @include scripts/01-inline.js --></script>
+<figure class="figure" id="fig-serving"><!-- @include figures/07-fig-7.svg --><div class="fig-drop" id="fig-serving-drop"><button type="button" class="fig-drop-head" aria-expanded="false">Serving starts at server scale</button><div class="fig-drop-body"><p class="fig-caption-note">Bars use a compressed scale. The model card states at least 700 GB VRAM for NVFP4 and 2 TB for BF16. Cache payload is only one part of runtime memory.</p></div></div></figure>
+<p>Checkpoint format changes the floor, not the class of machine. The card states at least <var class="num">700 GB</var> VRAM for <var class="term">NVFP4</var> and <var class="num">2 TB</var> for <var class="term">BF16</var>. Tensor parallel and expert parallel serving split attention and experts across GPUs. A fit sum that forgets cache, activations, draft model, and runtime buffers fails at load time.</p>
+<pre class="cs" data-cs="1-2,3-5,6-7"><code class="language-python"># Runnable. No weights loaded, cache arithmetic only.
+def cache_bytes(tokens, fp8=False):
+    per_layer_token = 2048 if fp8 else 4096
+    return per_layer_token * (46 * min(tokens, 2048) + 16 * tokens)
+
+checks = [round(cache_bytes(t, f) / 2**30, 2)
+          for t, f in [(2048, False), (1048576, False), (1048576, True)]]</code></pre>
+<div class="code-drop"><button type="button" class="code-drop-head" aria-expanded="false">Cache arithmetic notes</button><div class="code-drop-body"><ol class="cs-notes"><li><span class="cs-n">1</span>The function needs context length and cache precision.</li><li><span class="cs-n">2</span>Local cache caps at 2048 tokens in 46 layers.</li><li><span class="cs-n">3</span>The checks give about 0.48, 64.36, and 32.18 GiB.</li></ol></div></div></section>

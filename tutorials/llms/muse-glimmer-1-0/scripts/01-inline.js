@@ -1,40 +1,62 @@
 (function(){
-var demo=document.getElementById('kvTool');var slider=document.getElementById('kvContext');var toggle=document.getElementById('kvWeightToggle');var svg=document.getElementById('kvToolSvg');var out=document.getElementById('kvToolOut');var evo=false;
-function cacheGiB(t){return 1024*(39*Math.min(t,2048)+13*t)/1073741824;}
-function xFor(t){return 44+(Math.log2(t)-10)/7*300;}
-function yFor(v){return 220-(v/2)*196;}
-function txt(x,y,s,anchor,fs){return '<text x="'+x+'" y="'+y+'" text-anchor="'+(anchor||'middle')+'" dominant-baseline="central" style="fill:var(--fig-ink);font-size:'+(fs||12.5)+'px;font-weight:400">'+s+'</text>';}
-function render(announce){
-var t=Math.pow(2,Number(slider.value));var cache=cacheGiB(t);
-var weights=evo?19.7:16.8;var limit=evo?32:24;var wname=evo?'EvoPress':'Q4KM';
-var pts='';for(var e=10;e<=17;e+=0.25){var tt=Math.pow(2,e);pts+=(e===10?'M':'L')+xFor(tt).toFixed(1)+' '+yFor(cacheGiB(tt)).toFixed(1)+' ';}
-var barW=300*weights/36, limX=44+300*limit/36;
-svg.innerHTML=
-'<line x1="44" y1="220" x2="344" y2="220" style="stroke:var(--fig-border);stroke-width:1.6px"/>'
-+'<line x1="44" y1="24" x2="44" y2="220" style="stroke:var(--fig-border);stroke-width:1.6px"/>'
-+'<line x1="'+xFor(2048)+'" y1="24" x2="'+xFor(2048)+'" y2="220" style="stroke:var(--fig-amber);stroke-width:1.6px;stroke-dasharray:5 4"/>'
-+'<path d="'+pts+'" fill="none" style="stroke:var(--fig-blue);stroke-width:2.4px"/>'
-+'<circle cx="'+xFor(t)+'" cy="'+yFor(cache)+'" r="6" style="fill:var(--fig-rose-fill);stroke:var(--fig-rose);stroke-width:2px"/>'
-+txt(194,14,'Cache GiB, log context')
-+txt(36,220,'0','end',12)+txt(36,24,'2','end',12)
-+txt(xFor(1024),236,'1K','middle',12)+txt(xFor(8192),236,'8K','middle',12)+txt(xFor(32768),236,'32K','middle',12)+txt(344,236,'131K','end',12)
-+txt(xFor(2048)+8,64,'before window','start',12)
-+txt(xFor(2048)+8,82,'52 KiB per token','start',12)
-+txt(210,104,'after window','start',12)
-+txt(210,122,'13 KiB per token','start',12)
-+txt(344,34,'1.70 GiB at 131K','end',12)
-+'<rect x="44" y="252" width="300" height="20" rx="4" style="fill:var(--fig-panel);stroke:var(--fig-border)"/>'
-+'<rect x="44" y="252" width="'+barW.toFixed(1)+'" height="20" rx="4" style="fill:var(--fig-teal-fill);stroke:var(--fig-teal)"/>'
-+'<line x1="'+limX.toFixed(1)+'" y1="246" x2="'+limX.toFixed(1)+'" y2="278" style="stroke:var(--fig-amber);stroke-width:2px"/>'
-+txt(44+barW/2,262,wname+' '+weights.toFixed(1)+' GB','middle',12)
-+txt(limX,290,limit+' GB limit','middle',12);
-toggle.textContent='Weights '+wname+', tap '+(evo?'Q4KM':'EvoPress');document.getElementById('kvContextVal').textContent=t.toLocaleString();toggle.setAttribute('aria-pressed',evo?'true':'false');
-out.setAttribute('aria-live',announce===false?'off':'polite');
-var marg=t<=2048?52:13;
-out.textContent='Context '+t.toLocaleString()+' tokens. Cache '+cache.toFixed(2)+' GiB in BF16, marginal '+marg+' KiB per token. Language weights '+weights.toFixed(1)+' GB with '+wname+' against a '+limit+' GB limit. Vision, drafter, and runtime are excluded.';
+"use strict";
+var NS="http://www.w3.org/2000/svg";
+function el(name,attrs,parent){var e=document.createElementNS(NS,name);
+  for(var k in attrs)e.setAttribute(k,attrs[k]);parent.appendChild(e);return e;}
+function rect(parent,x,y,w,h,fill,stroke,rx){
+  return el("rect",{x:x,y:y,width:w,height:h,rx:rx||3,
+    style:"fill:"+fill+";stroke:"+(stroke||"none")+";stroke-width:1.2px"},parent);}
+var demo=document.getElementById("kvTool");
+var slider=document.getElementById("kvContext");
+var val=document.getElementById("kvContextVal");
+var cells=document.getElementById("kvCtxCells");
+var brackets=document.getElementById("kvCtxBrackets");
+var cacheLocal=document.getElementById("kvCacheLocal");
+var cacheGlobal=document.getElementById("kvCacheGlobal");
+var out=document.getElementById("kvToolOut");
+var WINDOW=4; /* relative parts, the fixed local window */
+var TRACK=218; /* one shared track width and scale for both cache bars */
+var X0=20,X1=360,Y=32;
+function render(ctx,announce){
+  var n=ctx*2; /* drawn cells, two per relative part */
+  var cellW=(X1-X0)/16;
+  cells.innerHTML=""; brackets.innerHTML="";
+  for(var k=0;k<16;k++){
+    var filled=k<n;
+    rect(cells,X0+k*cellW+1,Y,cellW-2,20,
+      filled?"var(--fig-muted)":"var(--fig-panel)",
+      filled?"none":"var(--fig-border)",3);
+  }
+  var localSeen=Math.min(WINDOW,ctx);
+  var lx=X0+(n-localSeen*2)*cellW, gx=X0, rx=X0+n*cellW;
+  el("path",{d:"M "+gx+" 30 L "+gx+" 24 L "+rx+" 24 L "+rx+" 30",
+    style:"fill:none;stroke:var(--fig-violet);stroke-width:2px"},brackets);
+  el("path",{d:"M "+lx+" 56 L "+lx+" 62 L "+rx+" 62 L "+rx+" 56",
+    style:"fill:none;stroke:var(--fig-teal);stroke-width:2px"},brackets);
+  var gt=el("text",{x:Math.max(54,Math.min(326,(gx+rx)/2)),y:18,"text-anchor":"middle",
+    style:"fill:var(--fig-violet);font-size:12.5px;font-weight:400"},brackets);
+  gt.textContent="global reach";
+  var lt=el("text",{x:Math.max(54,Math.min(326,(lx+rx)/2)),y:78,"text-anchor":"middle",
+    style:"fill:var(--fig-teal);font-size:12.5px;font-weight:400"},brackets);
+  lt.textContent="local window";
+  cacheLocal.setAttribute("width",String(TRACK*localSeen/8));
+  cacheGlobal.setAttribute("width",String(TRACK*ctx/8));
+  var perLayer=Math.round(100*localSeen/ctx);
+  var share=Math.round(100*(3*localSeen+ctx)/(4*ctx));
+  var part=function(v){return v+(v===1?" part":" parts");};
+  val.textContent=part(ctx);
+  out.setAttribute("aria-live",announce===false?"off":"polite");
+  out.innerHTML="<span style='color:var(--fig-teal)'>Local layers</span> read the last "+part(localSeen)+
+    ". <span style='color:var(--fig-violet)'>Global layers</span> read all "+part(ctx)+
+    ", so the <span style='color:var(--fig-teal)'>local cache</span> bar is "+perLayer+
+    " percent of the <span style='color:var(--fig-violet)'>global cache</span> bar. Across the repeating layers, "+
+    "stored cache is about "+share+" percent of an all global stack at the same "+
+    "<span style='color:var(--fig-violet)'>context length</span>.";
 }
-slider.addEventListener('input',function(){render(true);});
-toggle.addEventListener('click',function(){evo=!evo;render(true);});
-demo.wtStep=function(ordinal){var stages=[[10,false],[11,false],[17,false],[17,true]];var s=stages[Math.max(0,Math.min(3,ordinal|0))];slider.value=s[0];evo=s[1];render(false);};
-render(true);
+slider.addEventListener("input",function(){render(+slider.value,true);});
+demo.wtStep=function(ordinal){
+  var ctx=Math.max(1,Math.min(8,(ordinal|0)+1));
+  slider.value=String(ctx); render(ctx,false);
+};
+render(+slider.value,true);
 })();

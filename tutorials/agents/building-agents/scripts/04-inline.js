@@ -94,3 +94,16 @@
       };
     })();
     
+(function(){var s=document.getElementById('baWorkers');if(!s)return;
+var xs=[92,144,196,248,300,352];
+function Y(v){return 216-v*(188/16);}
+function show(){var n=+s.value,wait=2+12/n,cost=n+1;
+document.getElementById('baWorkersVal').textContent=n;
+s.setAttribute('aria-valuetext',n+(n===1?' worker':' workers'));
+var g=document.getElementById('baPlotGuide');g.setAttribute('x1',xs[n-1]);g.setAttribute('x2',xs[n-1]);
+var d=document.getElementById('baPlotWaitDot');d.setAttribute('cx',xs[n-1]);d.setAttribute('cy',Y(wait));
+var c=document.getElementById('baPlotCostDot');c.setAttribute('cx',xs[n-1]);c.setAttribute('cy',Y(cost));
+var bars=document.querySelectorAll('.ba-wait-bar');
+for(var i=0;i<bars.length;i++)bars[i].style.opacity=(+bars[i].getAttribute('data-n')===n)?'1':'0.45';
+document.getElementById('baPlotOut').textContent=n+(n===1?' worker waits ':' workers wait ')+wait.toFixed(1)+' time units and spend '+cost+' calls, against 14.0 time units one by one.';}
+s.addEventListener('input',show);show();})();

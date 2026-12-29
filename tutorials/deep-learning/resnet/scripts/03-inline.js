@@ -217,15 +217,15 @@ var RC = rdCore();
     (parent || svg).appendChild(e); return e;
   }
   function txt(x, y, s, anchor, style, parent) {
-    return el('text', { x: x, y: y, 'text-anchor': anchor || 'start', style: 'font-size:13.5px;font-weight:400;' + (style || '') }, parent, s);
+    return el('text', { x: x, y: y, 'text-anchor': anchor || 'start', style: 'font-size:15px;font-weight:400;' + (style || '') }, parent, s);
   }
   var ITAL = "font-family:Georgia,'Times New Roman',serif;font-style:italic;";
 
-  /* ---- layout (viewBox 640 x 520) ---- */
-  var FW = 272, FH = 168, FY = 56, FX = [24, 344], PMAX = 1.8;
-  var CX0 = 110, CX1 = 520, CY0 = 318, CY1 = 428, YMAX = 0.6, BW = 44;
-  function fx(i, x) { return FX[i] + 8 + (x + 1) / 2 * (FW - 16); }
-  function fy(v) { return FY + FH / 2 - v * (FH / 2 - 6) / PMAX; }
+  /* ---- layout (viewBox 400 x 325) ---- */
+  var FW = 170, FH = 105, FY = 35, FX = [15, 215], PMAX = 1.8;
+  var CX0 = 69, CX1 = 325, CY0 = 199, CY1 = 268, YMAX = 0.6, BW = 28;
+  function fx(i, x) { return FX[i] + 5 + (x + 1) / 2 * (FW - 10); }
+  function fy(v) { return FY + FH / 2 - v * (FH / 2 - 4) / PMAX; }
   function cx(k) { return CX0 + k * (CX1 - CX0) / (D.length - 1); }
   function cy(v) { return CY1 - v / YMAX * (CY1 - CY0); }
 
@@ -239,28 +239,28 @@ var RC = rdCore();
     el('polyline', { points: tp.join(' '), style: 'fill:none;stroke:' + COL.tgt + ';stroke-width:1.6px;stroke-dasharray:5 4' });
     for (k = 0; k < RC.N; k++) el('circle', { cx: fx(i, RC.X[k]).toFixed(1), cy: fy(RC.Y[k]).toFixed(1), r: 3, style: 'fill:' + COL.tgt });
     fitLine[i] = el('polyline', { points: '', style: 'fill:none;stroke:' + COL[m] + ';stroke-width:2.8px;stroke-linejoin:round' });
-    txt(FX[i] + 10, FY + 22, 'output', 'start', 'fill:' + COL.lab);
-    txt(FX[i] + 6, FY + FH + 22, '\u22121', 'start', 'fill:' + COL.lab);
-    txt(FX[i] + FW / 2, FY + FH + 22, 't', 'middle', 'fill:' + COL.ink + ';' + ITAL);
-    txt(FX[i] + FW - 6, FY + FH + 22, '1', 'end', 'fill:' + COL.lab);
-    txt(FX[i], 38, m === 'p' ? 'plain' : 'residual', 'start', 'fill:' + COL[m]);
+    txt(FX[i] + 6, FY + 18, 'output', 'start', 'fill:' + COL.lab);
+    txt(FX[i] + 6, FY + FH + 18, '\u22121', 'start', 'fill:' + COL.lab);
+    txt(FX[i] + FW / 2, FY + FH + 18, 't', 'middle', 'fill:' + COL.ink + ';' + ITAL);
+    txt(FX[i] + FW - 6, FY + FH + 18, '1', 'end', 'fill:' + COL.lab);
+    txt(FX[i], 24, m === 'p' ? 'plain' : 'residual', 'start', 'fill:' + COL[m]);
   });
   /* key row 1: the target */
-  el('circle', { cx: 36, cy: 272, r: 3.5, style: 'fill:' + COL.tgt });
-  el('line', { x1: 48, x2: 76, y1: 272, y2: 272, style: 'stroke:' + COL.tgt + ';stroke-width:1.6px;stroke-dasharray:5 4' });
-  var k1 = el('text', { x: 84, y: 277, style: 'font-size:13.5px;font-weight:400;fill:' + COL.lab });
+  el('circle', { cx: 23, cy: 170, r: 3.5, style: 'fill:' + COL.tgt });
+  el('line', { x1: 30, x2: 48, y1: 170, y2: 170, style: 'stroke:' + COL.tgt + ';stroke-width:1.6px;stroke-dasharray:5 4' });
+  var k1 = el('text', { x: 53, y: 175, style: 'font-size:15px;font-weight:400;fill:' + COL.lab });
   el('tspan', {}, k1, 'target curve'); el('tspan', { style: 'fill:' + COL.ink + ';' + ITAL }, k1, 't'); el('tspan', {}, k1, ', training points');
   }
 
   /* chunk 2: depth chart and key row 2 */
   function buildChart() {
-  txt(24, 306, 'error, lower is better', 'start', 'fill:' + COL.ink);
-  band = el('rect', { x: 0, y: CY0 - 6, width: BW, height: CY1 - CY0 + 12, rx: 4, style: 'fill:' + COL.band + ';stroke:' + COL.bandEdge + ';stroke-width:1px' });
+  txt(15, 191, 'error, lower is better', 'start', 'fill:' + COL.ink);
+  band = el('rect', { x: 0, y: CY0 - 4, width: BW, height: CY1 - CY0 + 8, rx: 4, style: 'fill:' + COL.band + ';stroke:' + COL.bandEdge + ';stroke-width:1px' });
   [0, 0.2, 0.4, 0.6].forEach(function (v) {
     el('line', { x1: CX0, x2: CX1, y1: cy(v), y2: cy(v), style: 'stroke:' + COL.grid + ';stroke-width:1px' });
   });
-  ticks = D.map(function (L, k) { return txt(cx(k), CY1 + 22, 'net ' + (k + 1), 'middle', 'fill:' + COL.lab); });
-  txt((CX0 + CX1) / 2, CY1 + 46, 'blocks, one network per dot', 'middle', 'fill:' + COL.lab);
+  ticks = D.map(function (L, k) { return txt(cx(k), CY1 + 18, 'net ' + (k + 1), 'middle', 'fill:' + COL.lab); });
+  txt((CX0 + CX1) / 2, CY1 + 38, 'blocks, one network per dot', 'middle', 'fill:' + COL.lab);
   cLine.p = el('path', { d: '', style: 'fill:none;stroke:' + COL.p + ';stroke-width:2.4px;stroke-linejoin:round;stroke-dasharray:6 3' });
   cLine.r = el('path', { d: '', style: 'fill:none;stroke:' + COL.r + ';stroke-width:2.4px;stroke-linejoin:round' });
   cDots.p = D.map(function () { return el('circle', { cx: 0, cy: 0, r: 4, style: 'fill:' + COL.p + ';stroke:var(--fig-bg);stroke-width:1.5px', visibility: 'hidden' }); });
@@ -272,12 +272,12 @@ var RC = rdCore();
     mk[m] = g;
   });
   /* key row 2: the band and the two dot styles */
-  el('rect', { x: 24, y: 492, width: 16, height: 16, rx: 3, style: 'fill:' + COL.band + ';stroke:' + COL.bandEdge + ';stroke-width:1px' });
-  txt(48, 505, 'Blocks setting', 'start', 'fill:' + COL.lab);
-  el('circle', { cx: 196, cy: 500, r: 4.5, style: 'fill:' + COL.p + ';stroke:var(--fig-bg);stroke-width:1.5px' });
-  txt(208, 505, 'plain', 'start', 'fill:' + COL.p);
-  el('circle', { cx: 286, cy: 500, r: 5, style: 'fill:none;stroke:' + COL.r + ';stroke-width:2px' });
-  txt(298, 505, 'residual', 'start', 'fill:' + COL.r);
+  el('rect', { x: 15, y: 308, width: 13, height: 13, rx: 3, style: 'fill:' + COL.band + ';stroke:' + COL.bandEdge + ';stroke-width:1px' });
+  txt(33, 319, 'Blocks setting', 'start', 'fill:' + COL.lab);
+  el('circle', { cx: 168, cy: 314, r: 4.5, style: 'fill:' + COL.p + ';stroke:var(--fig-bg);stroke-width:1.5px' });
+  txt(178, 319, 'plain', 'start', 'fill:' + COL.p);
+  el('circle', { cx: 238, cy: 314, r: 5, style: 'fill:none;stroke:' + COL.r + ';stroke-width:2px' });
+  txt(248, 319, 'residual', 'start', 'fill:' + COL.r);
   }
 
   /* ---- state ---- */
@@ -305,7 +305,7 @@ var RC = rdCore();
       fitLine[i].setAttribute('points', sn ? sn.pred.map(function (v, k) { return fx(i, RC.X[k]).toFixed(1) + ',' + fy(v).toFixed(1); }).join(' ') : '');
     });
     band.setAttribute('x', (cx(di) - BW / 2).toFixed(1));
-    ticks.forEach(function (t, k) { t.setAttribute('style', 'font-size:13.5px;font-weight:400;fill:' + (k === di ? COL.ink : COL.lab)); });
+    ticks.forEach(function (t, k) { t.setAttribute('style', 'font-size:15px;font-weight:400;fill:' + (k === di ? COL.ink : COL.lab)); });
     var ys = {};
     ['p', 'r'].forEach(function (m) {
       var d = '', prev = false;
@@ -325,7 +325,7 @@ var RC = rdCore();
     var y1 = ys.p, y2 = ys.r;
     if (y1 != null && y2 != null && Math.abs(y1 - y2) < 22) { var mid = (y1 + y2) / 2, s = y1 <= y2 ? -1 : 1; y1 = mid + s * 11; y2 = mid - s * 11; }
     [['p', y1], ['r', y2]].forEach(function (a) {
-      if (a[1] != null) { mk[a[0]].setAttribute('transform', 'translate(' + (cx(D.length - 1) + 36).toFixed(1) + ',' + a[1].toFixed(1) + ')'); mk[a[0]].setAttribute('visibility', 'visible'); }
+      if (a[1] != null) { mk[a[0]].setAttribute('transform', 'translate(' + (cx(D.length - 1) + 23).toFixed(1) + ',' + a[1].toFixed(1) + ')'); mk[a[0]].setAttribute('visibility', 'visible'); }
       else mk[a[0]].setAttribute('visibility', 'hidden');
     });
     if (have.p && have.r) {

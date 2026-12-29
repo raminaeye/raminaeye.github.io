@@ -4,12 +4,12 @@
         var NS = "http://www.w3.org/2000/svg";
         var g = document.getElementById("rf-rows");
         if (!g) return;
-        var pitch = 28, size = 24, x0 = 230;
+        var pitch = 27, size = 23, x0 = 84;
         var rows = [
-            { y: 14,  lo: -1, hi: -1 },  // input: no highlight
-            { y: 54,  lo: 4,  hi: 6  },  // RF = 3
-            { y: 94,  lo: 3,  hi: 7  },  // RF = 5
-            { y: 134, lo: 2,  hi: 8  }   // RF = 7
+            { y: 10,  lo: -1, hi: -1 },  // input: no highlight
+            { y: 50,  lo: 4,  hi: 6  },  // RF = 3
+            { y: 90,  lo: 3,  hi: 7  },  // RF = 5
+            { y: 130, lo: 2,  hi: 8  }   // RF = 7
         ];
         rows.forEach(function (row) {
             for (var c = 0; c < 11; c++) {

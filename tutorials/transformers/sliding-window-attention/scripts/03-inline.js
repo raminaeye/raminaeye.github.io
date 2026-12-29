@@ -4,7 +4,14 @@
 function tcWalk(rootId, steps) {
   var root = document.getElementById(rootId); if (!root) return;
   var parts = root.querySelectorAll('.wt-part[data-part]');
+  /* Height split: the equation card stands below the demo as its own
+     unit, so fall back to the first eq-card after the demo. */
   var card = root.querySelector('.eq-card');
+  if (!card) {
+    var sib = root.nextElementSibling;
+    while (sib && !sib.classList.contains('eq-card')) sib = sib.nextElementSibling;
+    card = sib;
+  }
   var read = root.querySelector('.wt-readout');
   var dotsBox = root.querySelector('.wt-dots');
   var prev = root.querySelector('.wt-prev'), next = root.querySelector('.wt-next');
@@ -42,6 +49,22 @@ function tcWalk(rootId, steps) {
         var n = +ls[k].getAttribute('data-eqline');
         ls[k].classList.toggle('eq-active', lines.indexOf(n) >= 0);
       }
+      /* Height split: only the active stage's equation dropdowns stand in
+         the card, heads included. A dropdown the reader or the marker
+         opens stays visible through its eq-open class in page.css. */
+      card.querySelectorAll('.eq-drop').forEach(function (el2) {
+        var on = false;
+        el2.querySelectorAll('[data-eqline]').forEach(function (el3) {
+          if (lines.indexOf(parseInt(el3.getAttribute('data-eqline'), 10)) !== -1) on = true;
+        });
+        el2.classList.toggle('eq-step-on', on);
+      });
+      /* Height split: only the active stage's legend items show. The
+         window item belongs to every line, the layers item to line 5. */
+      card.querySelectorAll('.eq-legend .eq-item').forEach(function (el2) {
+        var t = el2.textContent.trim();
+        el2.classList.toggle('eq-active', t === 'layers' ? lines.indexOf(4) !== -1 : lines.length > 0);
+      });
       var pt = card.querySelectorAll('.eq-part');   /* a part heading shows only when one of its lines is lit */
       for (var q = 0; q < pt.length; q++) {
         var any = false, e2 = pt[q].nextElementSibling;
@@ -63,4 +86,8 @@ function tcWalk(rootId, steps) {
   next.addEventListener('click', function () { show(cur + 1); });
   root.wtStep = function (ordinal) { show(ordinal | 0); };
   show(0);
+  /* The shared chrome splits the source dropdowns on DOMContentLoaded,
+     after this script first runs; resync then so the active stage's
+     dropdowns carry eq-step-on. */
+  document.addEventListener('DOMContentLoaded', function () { show(cur); });
 }

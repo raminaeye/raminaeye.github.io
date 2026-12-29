@@ -60,7 +60,7 @@ var BB = (function () {
       gScores.appendChild(BB.el('text', { 'class': 'bb-s', x: cx, y: 224, 'text-anchor': 'middle' }, 'E' + (i + 1)));
       if (st.bias) { var bh = 150 * Math.abs(bias[i]); gBias.appendChild(BB.el('rect', { 'class': bias[i] > 0 ? 'bb-bias' : 'bb-bias-neg', x: cx - 23, y: (bias[i] > 0 ? y - bh : y).toFixed(1), width: 46, height: bh.toFixed(1), rx: 3 })); }
       if (st.pick && order.indexOf(i) >= 0) gPicked.appendChild(BB.el('rect', { 'class': 'bb-pick', x: cx - 28, y: (y - 5 - (st.bias && bias[i] > 0 ? 150 * bias[i] : 0)).toFixed(1), width: 56, height: (196 - y + 10 + (st.bias && bias[i] > 0 ? 150 * bias[i] : 0)).toFixed(1), rx: 7 }));
-      if (st.arrows) gArrows.appendChild(BB.el('path', { 'class': 'bb-nudge', d: BIAS2[i] > BIAS[i] ? 'M' + cx + ' 284 V254' : 'M' + cx + ' 254 V284', 'marker-end': 'url(#fig-biaswalk-arr)' }));
+      if (st.arrows) gArrows.appendChild(BB.el('path', { 'class': 'bb-nudge', d: BIAS2[i] > BIAS[i] ? 'M' + cx + ' 292 V244' : 'M' + cx + ' 244 V292', 'marker-end': 'url(#fig-biaswalk-arr)' }));
     });
     if (st.loads) {
       var bg = BB.el('g', {}); gLoads.appendChild(bg);

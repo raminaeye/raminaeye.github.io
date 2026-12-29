@@ -202,6 +202,16 @@
                 var ln = parseInt(ws[i].getAttribute('data-eqline'), 10);
                 ws[i].classList.toggle('eq-active', stepped && lines.indexOf(ln) >= 0);
               }
+              /* Height split: only the active stage's equation dropdowns stand in
+                 the card, heads included. A dropdown the reader or the marker
+                 opens stays visible through its eq-open class in page.css. */
+              card.querySelectorAll('.eq-drop').forEach(function (el2) {
+                var on = false;
+                el2.querySelectorAll('[data-eqline]').forEach(function (el3) {
+                  if (lines.indexOf(parseInt(el3.getAttribute('data-eqline'), 10)) !== -1) on = true;
+                });
+                el2.classList.toggle('eq-step-on', on);
+              });
               var items = card.querySelectorAll('.eq-item');
               for(var i = 0; i < items.length; i++){
                 var show = !stepped;
@@ -313,6 +323,7 @@
         el.next.addEventListener('click', function () { if (cur < 5) render(cur + 1); });
         init();
         render(1);
+        document.addEventListener('DOMContentLoaded', function () { render(cur); });
         /* KaTeX builds the .eqt spans after this script runs; re-sync then. */
         document.addEventListener('sitemath:ready', function () {
             syncEq('wvDemoEq', EQMAP[cur - 1].lines, EQMAP[cur - 1].terms);

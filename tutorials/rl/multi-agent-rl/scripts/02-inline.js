@@ -63,6 +63,16 @@
             el2.classList.toggle('eq-active', lines.indexOf(parseInt(el2.getAttribute('data-eqline'), 10)) !== -1);
           }
         });
+        /* Height split: only the active stage's equation dropdowns stand in
+           the card, heads included. A dropdown the reader or the marker
+           opens stays visible through its eq-open class in page.css. */
+        card.querySelectorAll('.eq-drop').forEach(function (el2) {
+          var on = false;
+          el2.querySelectorAll('[data-eqline]').forEach(function (el3) {
+            if (lines.indexOf(parseInt(el3.getAttribute('data-eqline'), 10)) !== -1) on = true;
+          });
+          el2.classList.toggle('eq-step-on', on);
+        });
         card.querySelectorAll('.eq-legend .eq-item').forEach(function (el2) {
           var ls = (el2.getAttribute('data-lines') || '').split(' ').map(function (x) { return parseInt(x, 10); });
           el2.classList.toggle('eq-active', ls.some(function (l) { return lines.indexOf(l) !== -1; }));
@@ -120,7 +130,9 @@
         var card = document.getElementById('hbWalkEq');
         var wrap = document.getElementById('hbWalkEqWrap');
         if (card && wrap) {
-          wrap.style.minHeight = Math.ceil(card.getBoundingClientRect().height) + 'px';
+          /* Height split: no reserved wrap height, so no tall empty box
+             stands under a short stage or a closed dropdown. */
+          wrap.style.minHeight = '';
         }
       }
       function reserveHbHeights() {

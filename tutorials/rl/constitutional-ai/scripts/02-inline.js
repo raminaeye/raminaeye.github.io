@@ -86,6 +86,16 @@
       card.querySelectorAll('.eq-why, .eq-why-part').forEach(function (el2) {
         el2.classList.toggle('eq-active', lines.indexOf(parseInt(el2.getAttribute('data-eqline'), 10)) !== -1);
       });
+      /* Height split: only the active stage's equation dropdowns stand in
+         the card, heads included. A dropdown the reader or the marker
+         opens stays visible through its eq-open class in page.css. */
+      card.querySelectorAll('.eq-drop').forEach(function (el2) {
+        var on = false;
+        el2.querySelectorAll('[data-eqline]').forEach(function (el3) {
+          if (lines.indexOf(parseInt(el3.getAttribute('data-eqline'), 10)) !== -1) on = true;
+        });
+        el2.classList.toggle('eq-step-on', on);
+      });
       card.querySelectorAll('.eq-legend .eq-item').forEach(function (el2) {
         var ls = (el2.getAttribute('data-lines') || '').split(' ').map(function (x) { return parseInt(x, 10); });
         el2.classList.toggle('eq-active', ls.some(function (l) { return lines.indexOf(l) !== -1; }));
@@ -147,17 +157,12 @@
       var card = document.getElementById('caiWalkEq');
       var wrap = document.getElementById('caiWalkEqWrap');
       if (card && wrap) {
+        /* Height split: the card sizes to the active stage. Reserving
+           the tallest stage left a tall empty box at the other stages. */
         card.style.minHeight = '';
         wrap.style.minHeight = '';
-        var maxCard = 0;
-        STAGES.forEach(function (s, si) {
-          syncEq('caiWalkEq', s.lines, s.terms);
-          setNote(si);
-          maxCard = Math.max(maxCard, card.getBoundingClientRect().height);
-        });
         syncEq('caiWalkEq', STAGES[cur].lines, STAGES[cur].terms);
         setNote(cur);
-        wrap.style.minHeight = Math.ceil(maxCard) + 'px';
       }
     }
     window.addEventListener('resize', function () {

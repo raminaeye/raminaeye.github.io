@@ -1,0 +1,25 @@
+
+<h2 id="delta"><span class="secnum">5</span> The delta rule needs one more trick</h2>
+<p>Additive writes chunk easily because addition commutes. The <var class="term term-model">delta rule</var> writes a correction that depends on what earlier writes in the same chunk already stored, so the corrections inside a chunk are coupled. Yang and coauthors untangle that coupling with a compact <var class="term term-model">WY representation</var>, borrowed from numerical linear algebra for products of Householder style updates.</p>
+<p>The practical upshot is simple. Inside the chunk, the coupled corrections are rewritten as one triangular solve over the chunk keys, producing effective values that then behave like ordinary additive writes. After that rewrite, the same inside plus across split applies, and the state handed onward is exact.</p>
+<div class="code-drop" id="cpCode-drop"><button type="button" class="code-drop-head" aria-expanded="false" aria-controls="cpCode-drop-body">Chunk step in code</button><div class="code-drop-body" id="cpCode-drop-body">
+<pre class="cs" data-cs="1-3,5-9,11-13"><code class="language-python">def intra_chunk(queries, keys, values):
+    # pairwise weights inside the chunk, causally masked
+    return causal_mask(queries @ keys.T) @ values
+
+def chunk_step(state, queries, keys, values):
+    # across reads the incoming state, inside reads chunk mates
+    across = queries @ state
+    inside = intra_chunk(queries, keys, values)
+    return across + inside
+
+def hand_off(state, keys, values):
+    # fold the chunk into the state for the next chunk
+    return state + keys.T @ values</code></pre>
+<ol class="cs-notes">
+<li><span class="cs-n">1</span>Inside the chunk, queries meet keys directly as a small masked matrix.</li>
+<li><span class="cs-n">2</span>Across the boundary, the whole chunk reads the incoming state at once.</li>
+<li><span class="cs-n">3</span>The handoff folds the chunk into the state, one sequential step per chunk.</li>
+</ol>
+</div></div>
+<p>This is why modern linear attention hybrids can train at transformer speed. The recurrence is still the definition of the layer, and generation still steps token by token. Training just evaluates the same function in the order the hardware prefers.</p>

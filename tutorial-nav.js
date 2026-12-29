@@ -99,6 +99,7 @@
     ["kv-cache.html", "KV Cache", "The KV Cache", "Transformers"],
     ["grouped-query-attention.html", "MQA and GQA", "Multi-Query and Grouped-Query Attention", "Transformers"],
     ["sliding-window-attention.html", "Sliding Window", "Sliding-Window Attention", "Transformers"],
+    ["hybrid-attention-rhythms.html", "Hybrid Rhythms", "Hybrid Attention Rhythms", "Transformers"],
     ["attention-sinks.html", "Attention Sinks", "Attention Sinks and Streaming Generation", "Transformers"],
     ["adapter.html", "Bottleneck Adapters", "Bottleneck Adapters and Compacter", "Transformers"],
     ["lora.html", "LoRA", "LoRA and QLoRA", "Transformers"],
@@ -418,7 +419,7 @@
   /* PODCAST-HOOK (tutorial-podcasts/player/PLAN.md): load the listen row. */
   try {
     var pcs = document.createElement('script');
-    pcs.src = href('podcast-player.js?v=20261231sy');
+    pcs.src = href('podcast-player.js?v=20261231sz');
     pcs.async = true;
     (document.head || document.documentElement).appendChild(pcs);
   } catch (e) { /* nav keeps working */ }
@@ -429,7 +430,7 @@
      busts the cache; the registry is baked into the script. */
   try {
     var wts = document.createElement('script');
-    wts.src = href('walkthrough-player.js?v=20261231sy');
+    wts.src = href('walkthrough-player.js?v=20261231sz');
     wts.async = true;
     (document.head || document.documentElement).appendChild(wts);
   } catch (e) { /* nav keeps working */ }

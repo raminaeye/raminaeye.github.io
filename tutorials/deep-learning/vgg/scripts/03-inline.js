@@ -14,7 +14,7 @@
   var WID = [64, 128, 256, 512, 512], SIDE = [224, 112, 56, 28, 14];
   var SCOL = ['var(--fig-blue)', 'var(--fig-teal)', 'var(--fig-violet)', 'var(--fig-amber)', 'var(--fig-rose)'], FCOL = 'var(--fig-amber)';
   var FC = [[25088, 4096], [4096, 4096], [4096, 1000]];
-  var ROWS = [{ base: 124, h: 64 }, { base: 252, h: 64 }, { base: 380, h: 64 }];
+  var ROWS = [{ base: 118, h: 64 }, { base: 252, h: 64 }, { base: 386, h: 64 }];
   var gB = root.querySelector('.vc-bars'), gL = root.querySelector('.vc-labels'), rd = root.querySelector('.vc-read');
   var bars = {};
   function layers(c) {
@@ -35,9 +35,9 @@
   var MAX = [0, 0, 0]; ALL.forEach(function (l) { MAX[0] = Math.max(MAX[0], l.v[0]); MAX[2] = Math.max(MAX[2], l.v[2]); });
   MAX[1] = 4096 * 4096;
   function draw(c) {
-    var L = layers(c), x = 36, seen = {}, prevS = 0, W = 13, G = 4, SG = 14, spans = {};
-    var n = L.length, groups = 6, avail = 604 - 36 - (groups - 1) * SG;
-    W = Math.min(22, (avail - (n - groups) * G) / n);
+    var L = layers(c), x = 20, seen = {}, prevS = 0, W = 13, G = 3, SG = 10, spans = {};
+    var n = L.length, groups = 6, avail = 380 - 20 - (groups - 1) * SG;
+    W = Math.min(18, (avail - (n - groups) * G) / n);
     while (gL.firstChild) gL.removeChild(gL.firstChild);
     L.forEach(function (l, i) {
       if (i && l.s !== prevS) x += SG - G; prevS = l.s;
@@ -51,7 +51,6 @@
         b[k].setAttribute('y', (r.base - h).toFixed(1)); b[k].setAttribute('height', h.toFixed(1));
         if (broken) {
           el('path', { d: 'M' + (x - 2) + ' ' + (r.base - h + 10) + 'l' + (W + 4) + ' -5M' + (x - 2) + ' ' + (r.base - h + 15) + 'l' + (W + 4) + ' -5', style: 'stroke:var(--fig-bg);stroke-width:2.5px' }, gL);
-          el('text', { x: x - 4, y: r.base - h + 12, 'text-anchor': 'end', 'class': 'mtd-sub', style: 'font-size:12.5px;font-weight:400;fill:var(--fig-muted)' }, gL).textContent = 'continues';
         }
       });
       x += W + G;
@@ -60,7 +59,7 @@
       if (!seen[k]) { bars[k].forEach(function (r) { r.parentNode.removeChild(r); }); delete bars[k]; }
     });
     ['1', '2', '3', '4', '5', 'FC'].forEach(function (lab, s) {
-      if (spans[s]) el('text', { x: ((spans[s][0] + spans[s][1]) / 2).toFixed(1), y: 408, 'text-anchor': 'middle', style: 'font-size:12.5px;font-weight:400;fill:var(--fig-muted)' }, gL).textContent = lab;
+      if (spans[s]) el('text', { x: ((spans[s][0] + spans[s][1]) / 2).toFixed(1), y: 422, 'text-anchor': 'middle', style: 'font-size:15px;font-weight:400;fill:var(--fig-muted)' }, gL).textContent = lab;
     });
     var T = { A: 'A (VGG-11): one layer in stages 1 and 2, two in stages 3 to 5. Every later configuration adds to this.',
       B: 'B (VGG-13): adds a second layer to stages 1 and 2.',

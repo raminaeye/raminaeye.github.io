@@ -241,4 +241,45 @@
     regen();
     render();
   })();
-  
+
+/* Figure 2: group size changes the group mean and every advantage bar.
+   PPO bars use a fixed critic baseline, GRPO bars use the group mean.
+   Memory counts each model as one unit, so removing the critic saves
+   one of four units. */
+(function () {
+  var slider = document.getElementById('fig2K');
+  if (!slider) return;
+  var rewards = [1,0,1,1,0,1,0,0,1,1,0,1,0,0,1,0];
+  var critic = 0.62;
+  function bars(x0, base, pos) {
+    var k = +slider.value, slot = 158 / k, out = '';
+    for (var i = 0; i < k; i++) {
+      var v = rewards[i] - base, h = Math.max(Math.abs(v) * 52, 2);
+      var cx = x0 + slot * i + slot / 2, w = slot * 0.62;
+      out += '<rect x="' + (cx - w / 2).toFixed(1) + '" y="' + (v >= 0 ? 292 - h : 292).toFixed(1) +
+        '" width="' + w.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="2" fill="' +
+        (v >= 0 ? pos : 'var(--fig-rose)') + '" stroke="none"/>';
+    }
+    return out;
+  }
+  function draw() {
+    var k = +slider.value, sum = 0, i;
+    for (i = 0; i < k; i++) sum += rewards[i];
+    var mean = sum / k, slot = 114 / k, dots = '';
+    for (i = 0; i < k; i++) {
+      dots += '<circle cx="' + (264 + slot * i + slot / 2).toFixed(1) + '" cy="' + (rewards[i] ? 166 : 188) +
+        '" r="5.5" fill="' + (rewards[i] ? 'var(--fig-teal)' : 'var(--fig-amber)') +
+        '" stroke="var(--fig-panel)" stroke-width="1.6"/>';
+    }
+    document.getElementById('fig2-reward-dots').innerHTML = dots;
+    document.getElementById('fig2-ppo-bars').innerHTML = bars(22, critic, 'var(--fig-blue)');
+    document.getElementById('fig2-grpo-bars').innerHTML = bars(220, mean, 'var(--fig-teal)');
+    document.getElementById('fig2-mean-val').textContent = mean.toFixed(2);
+    document.getElementById('fig2KVal').textContent = k;
+    document.getElementById('fig2Readout').textContent =
+      'K = ' + k + ' answers, group mean ' + mean.toFixed(2) +
+      ' against the critic baseline 0.62. Memory is 3 units against 4, counting each model as 1 unit.';
+  }
+  slider.addEventListener('input', draw);
+  draw();
+})();

@@ -126,7 +126,6 @@ function tokClip(s, maxBytes) {
     var read = document.getElementById('bpeRead'), count = document.getElementById('bpeCount');
     var fig3Caption = document.getElementById('bpeFig3Caption');
     var prev = document.getElementById('bpePrev'), next = document.getElementById('bpeNext');
-    var card = document.getElementById('bpeStepEq');
     function code(s) { return '<code>' + s.replace(/</g, '&lt;').replace(/>/g, '&gt;') + '</code>'; }
     var TEXT = [
       'Every word starts as single characters, with ' + code(END) + ' marking its end. The grey bars show how often each word appears. Every adjacent pair is counted over the whole corpus, each word&rsquo;s pairs weighted by its bar, and the top five counts are shown: ' + code('d e') + ' leads with 18, since it sits twice in the most common word, so it merges first.'
@@ -189,12 +188,6 @@ function tokClip(s, maxBytes) {
       }
       if (!dim && nMerged === 0) el('text', { 'class': 'bp-s', x: 8, y: 339 }, 'none yet, d e, the orange bar, merges first');
       read.innerHTML = TEXT[i];
-      var ph = i === 0 ? 0 : i === LAST ? 2 : 1;
-      if (card) {
-        card.classList.toggle('bp-rest', i === 0);
-        Array.prototype.forEach.call(card.querySelectorAll('[data-s]'), function (x) { x.classList.toggle('eq-active', +x.getAttribute('data-s') === ph); });
-        Array.prototype.forEach.call(card.querySelectorAll('[data-w]'), function (x) { x.classList.toggle('eq-active', +x.getAttribute('data-w') === ph); });
-      }
       count.textContent = i === 0 ? 'start' : i === LAST ? 'done' : 'merge ' + i + ' of ' + NM;
       prev.disabled = i === 0; next.disabled = i === LAST;
       /* Round 5: at merge 5 there is no orange bar and Next shows the

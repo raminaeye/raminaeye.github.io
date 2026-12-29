@@ -98,4 +98,48 @@ bars.setAttribute('aria-label', (complete ? 'The sentence is complete. The bars 
     };
     render();
   })();
-  
+
+/* Figure 4 phone redraw: query token changes attention shares, residual
+   norm before Add and Norm, and output probabilities. Shares are a
+   softmax over illustrative scores, so they add to one. */
+(function () {
+  var slider = document.getElementById('tf3Token');
+  if (!slider) return;
+  var tokens = ['The', 'capital', 'of', 'France'];
+  var scores = [[1.2, 0.4, -0.2, 0], [0.2, 1.6, -0.4, 1.1],
+                [-0.1, 0.7, 1.0, 0.2], [0, 0.9, -0.3, 1.7]];
+  function softmax(xs) {
+    var e = xs.map(function (x) { return Math.exp(x); });
+    var s = e.reduce(function (a, b) { return a + b; }, 0);
+    return e.map(function (x) { return x / s; });
+  }
+  function draw() {
+    var q = +slider.value, sh = softmax(scores[q]), i;
+    var u = 0.45 + 0.75 * Math.max.apply(null, sh);
+    var before = Math.sqrt(1 + u * u);
+    var out = softmax([0.4 + 1.6 * sh[1] + 0.8 * sh[3],
+                       0.1 + 0.5 * sh[0], -0.2 + 0.4 * sh[2]]);
+    for (i = 0; i < 4; i++) {
+      document.getElementById('tf3-chip-' + i).style.strokeWidth = i === q ? '3px' : '1.4px';
+      document.getElementById('tf3-share-' + i).setAttribute('width', (180 * sh[i]).toFixed(1));
+      document.getElementById('tf3-share-val-' + i).textContent = Math.round(sh[i] * 100) + '%';
+    }
+    document.getElementById('tf3-res-0').setAttribute('width', (150 * before).toFixed(1));
+    document.getElementById('tf3-res-val-0').textContent = before.toFixed(2);
+    document.getElementById('tf3-res-1').setAttribute('width', '150.0');
+    document.getElementById('tf3-res-val-1').textContent = '1.00';
+    for (i = 0; i < 3; i++) {
+      document.getElementById('tf3-out-' + i).setAttribute('width', (180 * out[i]).toFixed(1));
+      document.getElementById('tf3-out-val-' + i).textContent = Math.round(out[i] * 100) + '%';
+    }
+    document.getElementById('tf3TokenVal').textContent = tokens[q];
+    var top = sh.indexOf(Math.max.apply(null, sh));
+    document.getElementById('tf3Readout').textContent =
+      tokens[q] + ' puts ' + Math.round(sh[top] * 100) + '% of its attention share on ' +
+      tokens[top] + ', in illustrative units. Its residual norm is ' + before.toFixed(2) +
+      ' before Add and Norm and 1.00 after, and Paris gets ' +
+      Math.round(out[0] * 100) + '% of the output probability.';
+  }
+  slider.addEventListener('input', draw);
+  draw();
+})();

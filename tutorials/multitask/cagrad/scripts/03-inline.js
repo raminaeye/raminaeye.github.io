@@ -48,6 +48,17 @@
                 var ln = parseInt(ws[i].getAttribute('data-eqline'), 10);
                 ws[i].classList.toggle('eq-active', stepped && lines.indexOf(ln) >= 0);
               }
+              /* Height split: only the active step's equation dropdowns
+                 stand in the card, heads included. A dropdown the reader
+                 or the marker opens stays visible through eq-open. */
+              var drops = card.querySelectorAll('.eq-drop');
+              for(var d = 0; d < drops.length; d++){
+                var on = false;
+                var tagged = drops[d].querySelectorAll('[data-eqline]');
+                for(var t = 0; t < tagged.length; t++)
+                  if(lines.indexOf(parseInt(tagged[t].getAttribute('data-eqline'), 10)) >= 0) on = true;
+                drops[d].classList.toggle('eq-step-on', on);
+              }
               var items = card.querySelectorAll('.eq-item');
               for(var i = 0; i < items.length; i++){
                 var show = !stepped;
@@ -353,17 +364,12 @@
            tallest step at the current width, so the whole walkthrough has one
            height on every step. */
         function reserveEq() {
+            /* Height split: the card sizes to the active step. Reserving
+               the tallest step left a tall empty box at the other steps. */
             var card = document.getElementById("cgStepEq");
             if (!card) return;
-            card.style.boxSizing = "border-box";
             card.style.minHeight = "";
-            var mh = 0;
-            for (var i = 0; i < EQMAP.length; i++) {
-                syncEq("cgStepEq", EQMAP[i].lines, EQMAP[i].terms);
-                mh = Math.max(mh, card.getBoundingClientRect().height);
-            }
             syncEq("cgStepEq", EQMAP[cur].lines, EQMAP[cur].terms);
-            card.style.minHeight = Math.ceil(mh) + "px";
         }
         var cur = 0;
         function go(k) {
@@ -381,5 +387,6 @@
         window.addEventListener("load", function () { reserveOut(); reserveEq(); });
         document.addEventListener("sitemath:ready", function () { reserveOut(); reserveEq(); });
         render(0);
+        document.addEventListener("DOMContentLoaded", function () { render(cur); });
     })();
     

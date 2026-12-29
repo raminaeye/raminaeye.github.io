@@ -73,6 +73,17 @@ function syncEq(cardId, lines, terms){
           var ln = parseInt(ws[i].getAttribute('data-eqline'), 10);
           ws[i].classList.toggle('eq-active', stepped && lines.indexOf(ln) >= 0);
         }
+        /* Height split: only the active stage's equation dropdowns stand
+           in the card, heads included. A dropdown the reader or the
+           marker opens stays visible through its eq-open class. */
+        var drops = card.querySelectorAll('.eq-drop');
+        for(var d = 0; d < drops.length; d++){
+          var on = false;
+          var tagged = drops[d].querySelectorAll('[data-eqline]');
+          for(var t = 0; t < tagged.length; t++)
+            if(lines.indexOf(parseInt(tagged[t].getAttribute('data-eqline'), 10)) >= 0) on = true;
+          drops[d].classList.toggle('eq-step-on', on);
+        }
         var items = card.querySelectorAll('.eq-item');
         for(var i = 0; i < items.length; i++){
           var show = !stepped;

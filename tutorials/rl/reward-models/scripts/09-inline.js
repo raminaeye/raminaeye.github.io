@@ -26,3 +26,43 @@
   window.addEventListener('resize',all);
   if(document.fonts&&document.fonts.ready) document.fonts.ready.then(all);
 })();
+
+/* Figure 2: the score gap slider moves both score bars and the marker on
+   the Bradley-Terry win chance curve. Story score is half the gap, dates
+   score is minus half the gap, and the chance the story is preferred is
+   the sigmoid of the gap, 1 / (1 + exp(-gap)). */
+(function () {
+  var slider = document.getElementById('rmFig2Gap');
+  if (!slider) return;
+  function bar(id, v) {
+    var el = document.getElementById(id);
+    var zero = 352, end = zero + v * 52;
+    el.setAttribute('x', Math.min(zero, end).toFixed(1));
+    el.setAttribute('width', Math.max(Math.abs(end - zero), 1).toFixed(1));
+  }
+  function signed(v) { return (v >= 0 ? '+' : '') + v.toFixed(2); }
+  function draw() {
+    var g = +slider.value;
+    var story = g / 2, dates = -g / 2;
+    var chance = 1 / (1 + Math.exp(-g));
+    bar('rmFig2-story-bar', story);
+    bar('rmFig2-dates-bar', dates);
+    var cx = 190 + (g + 3) / 6 * 310, cy = 300 - chance * 130;
+    var dot = document.getElementById('rmFig2-dot');
+    dot.setAttribute('cx', cx.toFixed(1));
+    dot.setAttribute('cy', cy.toFixed(1));
+    var gx = document.getElementById('rmFig2-guide-x');
+    gx.setAttribute('x1', cx.toFixed(1)); gx.setAttribute('x2', cx.toFixed(1));
+    gx.setAttribute('y1', cy.toFixed(1));
+    var gy = document.getElementById('rmFig2-guide-y');
+    gy.setAttribute('x2', cx.toFixed(1));
+    gy.setAttribute('y1', cy.toFixed(1)); gy.setAttribute('y2', cy.toFixed(1));
+    document.getElementById('rmFig2GapVal').textContent = g.toFixed(2);
+    document.getElementById('rmFig2Readout').textContent =
+      'Score gap ' + g.toFixed(2) + ', story score ' + signed(story) +
+      ', dates score ' + signed(dates) + ', chance the story is preferred ' +
+      Math.round(chance * 100) + '%. Illustrative units.';
+  }
+  slider.addEventListener('input', draw);
+  draw();
+})();

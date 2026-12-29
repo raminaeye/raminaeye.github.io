@@ -80,3 +80,35 @@
     draw();
   })();
 })();
+(function () {
+  var fig = document.getElementById('lnDist'); if (!fig) return;
+  var NS = 'http://www.w3.org/2000/svg';
+  var sl = fig.querySelector('#lnGain'), rd = fig.querySelector('.lnDist-read');
+  var pin = fig.querySelector('.ld-in'), pout = fig.querySelector('.ld-out'), gd = fig.querySelector('.ld-dots');
+  var raw = [-0.6, 0.1, 0.5, 0.8, 1.0, 1.2, 1.4, 1.7, 2.0, 2.4, 0.3, 1.9];
+  var mu = raw.reduce(function (a, b) { return a + b; }, 0) / raw.length;
+  var sd = Math.sqrt(raw.reduce(function (a, b) { return a + (b - mu) * (b - mu); }, 0) / raw.length);
+  function X(v) { return 210 + v * 39.5; }
+  function curve(m, s) { var d = '';
+    for (var i = 0; i <= 80; i++) { var v = -4 + i * 0.10625;
+      var y = 248 - 160 * Math.exp(-(v - m) * (v - m) / (2 * s * s)) / s;
+      d += (i ? 'L' : 'M') + X(v).toFixed(1) + ' ' + Math.max(52, y).toFixed(1) + ' '; }
+    return d; }
+  var dots = raw.map(function () { var c = document.createElementNS(NS, 'circle');
+    c.setAttribute('r', '5'); c.setAttribute('style', 'fill:var(--fig-teal);stroke:var(--fig-bg);stroke-width:1.5px'); gd.appendChild(c); return c; });
+  var rawDots = raw.map(function (v) { var c = document.createElementNS(NS, 'circle');
+    c.setAttribute('r', '4'); c.setAttribute('cx', X(v)); c.setAttribute('cy', '238');
+    c.setAttribute('style', 'fill:var(--fig-amber);stroke:var(--fig-bg);stroke-width:1.5px'); gd.appendChild(c); return c; });
+  function draw() { var t = +sl.value / 100, gain = 0.35 + 1.5 * t, bias = 0.3;
+    pin.setAttribute('d', curve(mu, sd)); pout.setAttribute('d', curve(bias, gain));
+    dots.forEach(function (c, i) { var v = gain * (raw[i] - mu) / sd + bias;
+      c.setAttribute('cx', X(v)); c.setAttribute('cy', '222'); });
+    rd.textContent = t < 0.3 ? 'With a small learned gain the teal dots huddle near the shift, narrower than the raw token. The raw amber dots never move.' :
+      t < 0.75 ? 'LayerNorm centers the token at zero, then the learned gain stretches the teal curve and dots to a chosen spread. The raw amber dots never move.' :
+      'With a large learned gain the teal curve spreads wider than the raw token, undoing the squeeze where that helps. The raw amber dots never move.';
+  }
+  sl.addEventListener('input', draw);
+  var demo = document.getElementById('lnDistTool');
+  if (demo) demo.wtStep = function (o) { sl.value = [10, 55, 95][Math.max(0, Math.min(2, o | 0))]; draw(); };
+  draw();
+})();

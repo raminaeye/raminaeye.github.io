@@ -49,6 +49,7 @@
                 current = id;
                 links.forEach(function (a) {
                     a.classList.toggle('active', a.getAttribute('href') === '#' + id);
+                    if (a.getAttribute('href') === '#' + id) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current');
                 });
                 centerTab(tabEls[id]);
             }

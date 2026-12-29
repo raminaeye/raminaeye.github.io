@@ -112,6 +112,8 @@
     var val = document.getElementById('gmSpreadVal'); if (val) val.textContent = s.toFixed(2);
     sp.setAttribute('aria-valuetext', s.toFixed(2));
     svg.setAttribute('aria-label', 'Two bumps at minus 1 and plus 1 with equal weights and standard deviation ' + s.toFixed(2) + '. Probe at ' + P.toFixed(2) + ' with blue share ' + pb + ' percent and orange share ' + po + ' percent. Drag the dark point, or focus the plot and use the arrow keys to move it.');
+    svg.setAttribute('aria-valuenow', P.toFixed(2));
+    svg.setAttribute('aria-valuetext', 'probe at ' + P.toFixed(2) + ', blue share ' + pb + ' percent, orange share ' + po + ' percent');
 
   }
   function setP(e){ var b = svg.getBoundingClientRect(), vx = ((e.clientX - b.left) / b.width * 640 - 20) / 2; P = Math.round(Math.max(-2, Math.min(2, LO + (vx - 10) / 280 * (HI - LO))) * 20) / 20; draw(); }

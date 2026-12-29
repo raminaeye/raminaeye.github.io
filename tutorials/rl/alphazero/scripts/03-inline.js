@@ -278,7 +278,7 @@ if (typeof module !== 'undefined') {
       ];
       var out = [];
       out.push('<svg data-theme-svg="adaptive" viewBox="0 0 ' + (W + padL + 4) + ' ' + (W + padB + 4) + '" role="img" aria-label="The chess position with arrows for the candidate moves.">');
-      out.push('<defs><marker id="azToolArr" viewBox="0 0 10 10" refX="14" refY="7" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:#5d6d7e;stroke:none"/></marker><marker id="azToolArrO" viewBox="0 0 10 10" refX="14" refY="7" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:#e67e22;stroke:none"/></marker></defs>');
+      out.push('<defs><marker id="azToolArr" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:#5d6d7e;stroke:none"/></marker><marker id="azToolArrO" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:#e67e22;stroke:none"/></marker></defs>');
       for (var r0 = 0; r0 < 8; r0++) for (var f = 0; f < 8; f++) {
         var x = f * S, y = (7 - r0) * S;
         var light = (f + r0) % 2 === 1;
@@ -295,7 +295,7 @@ if (typeof module !== 'undefined') {
       });
       arrows.forEach(function (ar) {
         var share = state.visits[ar.key];
-        var w = 2 + 8 * share;
+        var w = 1.6 + 3.4 * share;
         var col = (ar.key === lead) ? '#e67e22' : '#5d6d7e';
         var mk = (ar.key === lead) ? 'azToolArrO' : 'azToolArr';
         var x0 = ar.from[0] * S + padL + S / 2, y0 = (7 - ar.from[1]) * S + S / 2;
@@ -314,7 +314,7 @@ if (typeof module !== 'undefined') {
         var cx = f * S + padL + S / 2, cy = (7 - r0) * S + S / 2;
         var st = white ? 'fill:#ffffff;stroke:#2c3e50;stroke-width:1.6;paint-order:stroke'
           : 'fill:#2c3e50;stroke:none';
-        out.push('<text x="' + cx + '" y="' + (cy + 1) + '" text-anchor="middle" dominant-baseline="central" style="font-size:23px;font-weight:700;font-family:sans-serif;' + st + '">' + letter + '</text>');
+        out.push('<text x="' + cx + '" y="' + (cy + 1) + '" text-anchor="middle" dominant-baseline="central" style="font-size:19px;font-weight:400;font-family:sans-serif;' + st + '">' + letter + '</text>');
       }
       piece(2, 0, 'K', true);
       piece(4, 0, 'R', true);

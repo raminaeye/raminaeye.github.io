@@ -103,7 +103,7 @@
       var goalPx = cssW > 0 ? Math.max(14, Math.min(28, 11.5 * W / cssW)) : 14;
       ctx.font = '400 ' + goalPx.toFixed(1) + 'px sans-serif'; ctx.textAlign = 'center';
       ctx.fillText('goal', gx, gy - 24);
-      ctx.strokeStyle = figTok('--fig-ink'); ctx.lineWidth = 10; ctx.lineCap = 'round';
+      ctx.strokeStyle = figTok('--fig-ink'); ctx.lineWidth = 6; ctx.lineCap = 'round';
       ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(hx, hy); ctx.stroke();
       ctx.fillStyle = figTok('--fig-panel'); ctx.strokeStyle = figTok('--fig-border'); ctx.lineWidth = 1;
       ctx.fillRect(sx - 28, sy + 11, 56, 10); ctx.strokeRect(sx - 28, sy + 11, 56, 10);

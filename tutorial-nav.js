@@ -429,7 +429,7 @@
      busts the cache; the registry is baked into the script. */
   try {
     var wts = document.createElement('script');
-    wts.src = href('walkthrough-player.js?v=20261231p1');
+    wts.src = href('walkthrough-player.js?v=20261231p2');
     wts.async = true;
     (document.head || document.documentElement).appendChild(wts);
   } catch (e) { /* nav keeps working */ }
@@ -1348,7 +1348,8 @@
     'html.wt-nav-min .wt-nav-restore{display:inline-flex!important}' +
     'figure,.figure,.diagram,.demo{box-sizing:border-box!important;max-width:100%!important;margin-left:0!important;margin-right:0!important}' +
     'figure,.figure{width:100%!important;margin-left:0!important;margin-right:0!important}' +
-    'figure>svg,figure>img,.figure>svg,.figure>img,figure .mtd-svg,.figure .mtd-svg{max-width:100%!important;height:auto!important;margin-left:auto!important;margin-right:auto!important}' +
+    'figure>svg,figure>img,.figure>svg,.figure>img,figure .mtd-svg,.figure .mtd-svg{max-width:100%;height:auto!important;margin-left:auto!important;margin-right:auto!important}' +
+    '@media (min-width:641px){figure:has(.fig-vs-charts),figure:has(.vs-charts),.demo:has(.vs-charts){max-width:640px!important}figure,.figure,.diagram,.demo{max-width:440px!important;margin-left:auto!important;margin-right:auto!important;width:auto!important}figure svg,.figure svg,.demo svg,.diagram svg,figure canvas,.demo canvas{max-width:100%!important;max-height:480px!important}}' +
     '@media(max-width:480px){.dt-dot,.wk-dot{width:20px!important;height:20px!important;min-width:20px!important;font-size:11px!important;font-weight:400!important;line-height:1!important}.dt-dots,.wk-dots{gap:4px!important;flex-wrap:wrap!important;justify-content:center!important;max-width:100%!important}.dt-ctrls,.wk-ctrls,.demo-ctrls,.ctrl-row{flex-wrap:wrap!important;justify-content:center!important;max-width:100%!important;gap:6px!important}}' +
     '.fig-caption-note{font-weight:400!important}' +
     'figure figcaption,figure .caption,.figure figcaption,.figure .caption,figure [class*="legend"],.figure [class*="legend"],.demo [class*="legend"],.diagram [class*="legend"],.demo .demo-stats,.demo .readout,.demo .hint,.demo .playhint,.eq-legend,table caption{box-sizing:border-box!important;max-width:100%!important;padding-left:16px!important;padding-right:16px!important;overflow-wrap:break-word!important}' +

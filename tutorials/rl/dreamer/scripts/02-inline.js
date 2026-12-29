@@ -54,6 +54,16 @@
       card.querySelectorAll('.eq-why, .eq-why-part').forEach(function (el2) {
         el2.classList.toggle('eq-active', lines.indexOf(parseInt(el2.getAttribute('data-eqline'), 10)) !== -1);
       });
+      /* Height split: only the active stage equation dropdowns stand in
+         the card, heads included. A dropdown the reader or the marker
+         opens stays visible through its eq-open class in page.css. */
+      card.querySelectorAll('.eq-drop').forEach(function (el2) {
+        var on = false;
+        el2.querySelectorAll('[data-eqline]').forEach(function (el3) {
+          if (lines.indexOf(parseInt(el3.getAttribute('data-eqline'), 10)) !== -1) on = true;
+        });
+        el2.classList.toggle('eq-step-on', on);
+      });
       card.querySelectorAll('.eqt').forEach(function (el2) {
         var inner = el2.querySelector('[data-k]');
         var k = inner ? inner.getAttribute('data-k') : el2.getAttribute('data-k');
@@ -72,11 +82,9 @@
       var wrap = document.getElementById('drWalkEqWrap');
       var card = document.getElementById('drWalkEq');
       if (wrap && card) {
-        if (i === STAGES.length - 1) {
-          wrap.style.minHeight = Math.ceil(card.getBoundingClientRect().height) + 'px';
-        } else if (drWalkMax) {
-          wrap.style.minHeight = drWalkMax + 'px';
-        }
+        /* Height split: no reserved wrap height, so no tall empty box
+           stands under a short stage or a closed dropdown. */
+        wrap.style.minHeight = '';
       }
     }
     var timers = [], playing = false, STEP = 3000;
@@ -116,28 +124,13 @@
       var card = document.getElementById('drWalkEq');
       var wrap = document.getElementById('drWalkEqWrap');
       if (card && wrap) {
+        /* Height split: the card sizes to the active stage. Reserving
+           the tallest stage left a tall empty box at the other stages
+           and at the note-only last step. */
         card.style.minHeight = '';
         wrap.style.minHeight = '';
-        var maxCard = 0;
-        STAGES.slice(0, STAGES.length - 1).forEach(function (s, si) {
-          syncEq('drWalkEq', s.lines, s.terms);
-          if (note) {
-            if (si === 6) {
-              note.style.display = '';
-              note.textContent = 'No equation line is highlighted at this step: the walker plays for real, so no equation is in view.';
-            } else {
-              note.style.display = 'none';
-            }
-          }
-          maxCard = Math.max(maxCard, card.getBoundingClientRect().height);
-        });
         syncEq('drWalkEq', STAGES[cur].lines, STAGES[cur].terms);
         setNote(cur);
-        wrap.style.minHeight = Math.ceil(maxCard) + 'px';
-        drWalkMax = Math.ceil(maxCard);
-        if (cur === STAGES.length - 1) {
-          wrap.style.minHeight = Math.ceil(card.getBoundingClientRect().height) + 'px';
-        }
       }
     }
     window.addEventListener('resize', function () {

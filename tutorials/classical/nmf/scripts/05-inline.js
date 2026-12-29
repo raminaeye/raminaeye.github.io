@@ -40,6 +40,17 @@
       for (k = 0; k < 2; k++) if (on[k]) rv += W[i][k] * H[k][j];
       r.setAttribute('style', 'fill:' + G + ';fill-opacity:' + opV(rv));
     }
+    for (k = 0; k < 2; k++) for (i = 0; i < 4; i++) {
+      var cc = svg.querySelector('[data-c="' + k + ',' + i + '"]');
+      if (cc) cc.setAttribute('style', 'fill:' + (k ? O : B) + ';fill-opacity:' + (on[k] ? opW(W[i][k]) : '0.06'));
+    }
+    for (i = 0; i < 4; i++) {
+      var sc = svg.querySelector('[data-s="' + i + '"]');
+      if (!sc) continue;
+      var sv = 0;
+      for (k = 0; k < 2; k++) if (on[k]) sv += W[i][k] * H[k][2];
+      sc.setAttribute('style', 'fill:' + G + ';fill-opacity:' + opV(sv));
+    }
     read.textContent = (on[0] && on[1] ? 'Rebuild matches the data, last frame 2, 1, 1, 2'
       : on[0] ? 'Rebuild is missing the high note, last frame 2, 1, 0, 0'
       : on[1] ? 'Rebuild is missing the low note, last frame 0, 0, 1, 2'

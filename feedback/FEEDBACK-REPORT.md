@@ -9119,3 +9119,7 @@ change lands.
 
 ## Lessons collect only, code region census 2026-12-29
 - Finding, five new concept code listings had no keyboard scroll region while older listings did, generic lesson is a census gate counts pre code listings without role region in source every round, collect only.
+
+
+## Lessons collect only, gru lstm true plots 2026-12-29
+- Finding, twin pages from one template share the same plot gaps, generic lesson is census the tool itself before planning a second plot and upgrade the existing curve in place, collect only.

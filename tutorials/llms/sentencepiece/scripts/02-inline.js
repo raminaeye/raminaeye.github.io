@@ -137,11 +137,19 @@
     var tb = Array.prototype.slice.call(root.querySelectorAll('.rt-text button')), sb = Array.prototype.slice.call(root.querySelectorAll('.rt-set button'));
     var inEl = document.getElementById('rtIn'), pe = document.getElementById('rtPieces'), out = document.getElementById('rtOut'), read = document.getElementById('rtRead');
     var t = 'emoji', s = 'def', typed = document.getElementById('rtType');
+    /* A tab stop only when a box clips its content, so the clipped
+       part can be scrolled from the keyboard. */
+    function markScroll() {
+      [inEl, pe, out].forEach(function (x) {
+        x.tabIndex = x.scrollHeight > x.clientHeight + 1 ? 0 : -1;
+      });
+    }
     function draw() {
       var S = SP_SETS[s], raw = t === 'typed' ? typed.value : TEXTS[t];
       if (t === 'typed' && !raw) {
         inEl.innerHTML = ''; pe.innerHTML = ''; out.innerHTML = '';
         read.textContent = 'Type a line and it splits against the toy vocabulary under these settings.';
+        markScroll();
         return;
       }
       var norm = spNormalize(raw, S), pieces = spSplit(spEscape(norm, S), S), dec = spDecode(pieces, S);
@@ -186,6 +194,7 @@
         msg = 'The text comes back changed: the outlined characters differ from the input, because ' + (causes.length ? causes.join(' and ') : 'the stored switches rewrote it') + '.';
       }
       read.innerHTML = msg;
+      markScroll();
     }
     function bind(list, set) {
       list.forEach(function (b) { b.addEventListener('click', function () { set(b); list.forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); }); draw(); }); });
@@ -198,6 +207,11 @@
       draw();
     });
     bind(sb, function (b) { s = b.getAttribute('data-s'); });
+    /* Clipping depends on width, so a width change rechecks the tab stops. */
+    var lastW = window.innerWidth;
+    window.addEventListener('resize', function () {
+      if (window.innerWidth !== lastW) { lastW = window.innerWidth; markScroll(); }
+    });
     root.wtStep = function () {
       t = 'emoji'; s = 'def'; typed.value = ''; typed.classList.remove('rt-on');
       tb.forEach(function (x) { x.setAttribute('aria-pressed', x.getAttribute('data-t') === t ? 'true' : 'false'); });

@@ -25,3 +25,34 @@
   window.addEventListener('resize',all);
   if(document.fonts&&document.fonts.ready) document.fonts.ready.then(all);
 })();
+
+    /* Pass rate band plot (Figure 7): pull peaks mid band, ends teach nothing. */
+    (function () {
+      var slider = document.getElementById('trPass');
+      if (!slider) return;
+      var val = document.getElementById('trPassVal');
+      var out = document.getElementById('trPlotOut');
+      var guide = document.getElementById('trPassGuide');
+      var dot = document.getElementById('trPassDot');
+      function pull(p) { return 4 * p * (1 - p); }
+      function render() {
+        var p = +slider.value;
+        var x = 56 + 292 * p;
+        guide.setAttribute('x1', x); guide.setAttribute('x2', x);
+        dot.setAttribute('cx', x);
+        dot.setAttribute('cy', 200 - 176 * pull(p));
+        var kept = p >= 0.2 && p <= 0.8;
+        val.textContent = p.toFixed(2);
+        slider.setAttribute('aria-valuetext', p.toFixed(2) + (kept ? ', kept in queue' : ', dropped'));
+        out.textContent = 'Pass rate ' + p.toFixed(2) + ', ' +
+          (kept ? 'kept in queue' : 'dropped from the queue') +
+          ', training pull ' + pull(p).toFixed(2) + ' of peak.';
+      }
+      slider.addEventListener('input', render);
+      document.getElementById('trPlot').wtStep = function (n) {
+        if (typeof n !== 'number') { slider.value = 0.5; render(); return; }
+        slider.value = Math.max(0, Math.min(1, n));
+        render();
+      };
+      render();
+    })();

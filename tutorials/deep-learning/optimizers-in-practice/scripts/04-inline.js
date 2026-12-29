@@ -2,6 +2,7 @@
 (function () {
   var svg = document.getElementById('lwSvg'), loss = document.getElementById('lwLoss'), rd = document.getElementById('lwRead');
   var codeBox = document.getElementById('lwCode'), seg = document.getElementById('lwBug'), lbl = document.getElementById('lwLbl');
+  var rate = document.getElementById('lwRate'), rateWord = document.getElementById('lwRateWord');
   if (!svg) return; var K = window.OPK, bug = 'none', cur = 0;
   var CODE = { zero: 'opt.zero_grad()', fwd: 'loss = F.cross_entropy(net(x), y)', bwd: 'loss.backward()', clip: 'clip_grad_norm_(net.parameters(), 1.0)', opt: 'opt.step()', sched: 'sched.step()' };
   var NAME = { zero: 'zero_grad', fwd: 'forward', bwd: 'backward', clip: 'clip', opt: 'opt.step', sched: 'sched.step' };
@@ -77,25 +78,73 @@
     for (var j = 0; j < 3; j++) h += K.ci(304 + j * 12, Y2 - 5, 4.5, j < s.tick + 1 ? (j === 0 && bug === 'sched' && s.tick > 0 && s.used === null ? CB : CA) : 'var(--fig-grid)');
     h += K.tx(170, 190, bug === 'sched' && c0 === 'opt' ? 'the step uses the second rate' : (s.used === 0 ? 'the step used the first rate' : ''), 15.5, 'middle', bug === 'sched' ? CB : 'var(--fig-muted)');
     svg.innerHTML = h;
-    /* loss curves */
-    var L0 = function (t) { return 0.12 + 0.82 * Math.exp(-t / 28) + 0.025 * Math.sin(t * 1.7) * Math.exp(-t / 90) + (t >= 70 && t < 74 ? 0.04 : 0); };
+    /* Loss curves. The one learning rate slider redraws both curves.
+       The middle of the slider is the rest state. A higher rate makes
+       the correct curve fall sooner and makes a bug separate sooner,
+       and a late clip or a missing zero_grad can turn upward. */
+    var rv = rate ? Number(rate.value) : 50;
+    var r = Math.exp((rv - 50) / 50 * Math.log(2.6));
+    var rWord = rv < 34 ? 'low' : (rv < 67 ? 'middle' : 'high');
+    if (rateWord) rateWord.textContent = rWord;
+    if (rate) rate.setAttribute('aria-valuetext', rWord + ' learning rate');
+    var L0 = function (t) {
+      var bad = t >= 70 ? 0.02 * r * Math.exp(-(t - 70) / 9) : 0;
+      return 0.12 + 0.82 * Math.exp(-t * r / 30) + 0.012 * r * Math.sin(t * 1.7) * Math.exp(-t / 90) + bad;
+    };
     var LB = {
       none: L0,
-      clip: function (t) { return L0(t) + (t >= 70 ? 0.7 * Math.exp(-(t - 70) / 12) : 0); },
-      zero: function (t) { return t < 12 ? L0(t) : Math.min(0.97, L0(12) + 0.012 * (t - 12) + 0.06 * Math.abs(Math.sin(t * 0.9))); },
-      sched: function (t) { return L0(Math.max(0, t - 2)); }
+      clip: function (t) {
+        if (t < 70) return L0(t);
+        var spike = (0.18 + 0.30 * r) * Math.exp(-(t - 70) / (10 + 4 * r));
+        return L0(t) + spike + 0.04 * r * (1 - Math.exp(-(t - 70) / 18));
+      },
+      zero: function (t) {
+        if (t < 12) return L0(t);
+        var slope = 0.0035 + 0.007 * Math.max(0, r - 0.35);
+        return Math.min(0.98, L0(12) + slope * (t - 12) + 0.04 * Math.abs(Math.sin(t * 0.9)));
+      },
+      sched: function (t) {
+        var lag = 3 + 7 * Math.max(0, r - 0.38) / 2.22;
+        return L0(Math.max(0, t - lag)) + 0.015 * r;
+      }
     };
-    var x0 = 34, x1 = 330, y0 = 10, y1 = 96, T = 120;
-    function pts(f) { var o = []; for (var t = 0; t <= T; t++) o.push([x0 + t / T * (x1 - x0), y1 - Math.min(1, f(t)) * (y1 - y0)]); return o; }
-    var g = K.ln(x0, y1, x1, y1, 'var(--fig-muted)', 1.5) + K.ln(x0, y0, x0, y1, 'var(--fig-muted)', 1.5);
-    g += K.tx(4, 18, 'loss', 15.5, 'start', 'var(--fig-muted)') + K.tx(330, 118, 'batches', 15.5, 'end', 'var(--fig-muted)');
-    if (bug !== 'none') g += K.pl(pts(L0), GR, 2, '5 4', 0.9);
-    g += K.pl(pts(LB[bug]), bug === 'none' ? CG : CB, 3);
-    g += K.tx(64, 118, bug === 'none' ? 'correct order' : 'grey: correct order', 15.5, 'start', bug === 'none' ? CG : GR);
+    var x0 = 40, x1 = 230, y0 = 14, y1 = 94, T = 120;
+    function LY(v) { return y1 - Math.max(0, Math.min(1, v)) * (y1 - y0); }
+    function pts(f) { var o = []; for (var t = 0; t <= T; t++) o.push([x0 + t / T * (x1 - x0), LY(f(t))]); return o; }
+    var g = K.ln(x0, y1, x1, y1, GR, 1.5) + K.ln(x0, y1, x0, y0, GR, 1.5);
+    /* Straight axis arrows, each head touching its axis end. */
+    g += '<polygon points="' + x1 + ',' + y1 + ' ' + (x1 - 9) + ',' + (y1 - 4.5) + ' ' + (x1 - 9) + ',' + (y1 + 4.5) + '" style="fill:' + GR + '"/>';
+    g += '<polygon points="' + x0 + ',' + y0 + ' ' + (x0 - 4.5) + ',' + (y0 + 9) + ' ' + (x0 + 4.5) + ',' + (y0 + 9) + '" style="fill:' + GR + '"/>';
+    g += K.tx(2, 20, 'loss', 15.5, 'start', GR) + K.tx(x1, 116, 'batch', 15.5, 'end', GR);
+    g += K.pl(pts(L0), CG, 3, '6 4');
+    g += K.pl(pts(LB[bug]), CB, 3);
+    var endGood = LY(L0(T)), endChosen = LY(LB[bug](T));
+    var labGood = Math.max(20, Math.min(112, endGood + 5));
+    var labChosen = Math.max(20, Math.min(112, endChosen + 5));
+    if (Math.abs(labGood - labChosen) < 20) {
+      labChosen = Math.max(20, labChosen - 20);
+      if (Math.abs(labGood - labChosen) < 20) labGood = Math.min(112, labGood + 20);
+    }
+    g += K.ci(x1, endGood, 3.5, CG) + K.ci(x1, endChosen, 3.5, CB);
+    g += K.tx(x1 + 7, labGood, 'correct order', 15.5, 'start', CG);
+    g += K.tx(x1 + 7, labChosen, 'chosen order', 15.5, 'start', CB);
     loss.innerHTML = g;
     var say = (BUG[bug] && BUG[bug][c0]) || SAY[c0];
     var eff = { none: 'Loss falls; the clip absorbs the bad batch.', clip: 'A bad batch&#8217;s spike gets through.', zero: 'Piled-up gradients make the loss jump.', sched: 'Almost the same curve, one rate late.' }[bug];
-    rd.innerHTML = '<strong>' + NAME[c0] + ':</strong> ' + say + '<br>' + eff;
+    var gap = LB[bug](T) - L0(T), lowSeen = Infinity, rise = 0;
+    for (var ti = 12; ti <= T; ti++) {
+      var lv = LB[bug](ti);
+      if (lv < lowSeen) lowSeen = lv;
+      if (lv - lowSeen > rise) rise = lv - lowSeen;
+    }
+    var ends = Math.abs(gap) <= 0.015 ? 'ends in about the same place as' :
+      (gap > 0 ? 'ends higher than' : 'ends lower than');
+    var chosenName = bug === 'none' ? 'chosen order' : 'bug order';
+    var verdict = 'At a <span style="color:' + CA + '">' + rWord + ' learning rate</span>, the ' +
+      '<span style="color:' + CB + '">' + chosenName + '</span> ' + ends + ' the ' +
+      '<span style="color:' + CG + '">correct order</span>, and its curve ' +
+      (rise > 0.09 ? 'rises.' : 'does not rise.');
+    rd.innerHTML = '<strong>' + NAME[c0] + ':</strong> ' + say + '<br>' + eff + '<br>' + verdict;
     lbl.textContent = 'Line ' + (cur + 1) + ' of 6';
     var lines = [];
     order.forEach(function (c, i) {
@@ -109,5 +158,6 @@
   document.getElementById('lwNext').addEventListener('click', function () { if (cur < 5) { cur++; draw(); } });
   document.getElementById('lwReset').addEventListener('click', function () { cur = 0; draw(); });
   Array.prototype.forEach.call(seg.querySelectorAll('button'), function (b) { b.addEventListener('click', function () { bug = b.getAttribute('data-v'); draw(); }); });
+  if (rate) rate.addEventListener('input', draw);
   draw();
 })();

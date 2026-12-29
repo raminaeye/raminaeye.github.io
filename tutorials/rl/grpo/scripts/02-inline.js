@@ -191,4 +191,51 @@
     window.addEventListener('load', reserveGrpoHeights);
     show(0);
   })();
-  
+
+/* Figure 7: reward spread moves the reward dots, widens the spread
+   band, and recomputes every normalized advantage bar. */
+(function () {
+  var slider = document.getElementById('fig7Spread');
+  if (!slider) return;
+  var offsets = [-0.9,-0.6,-0.3,-0.1,0.2,0.45,0.8,1.1];
+  var jitter = [-9,9,-5,5,-9,9,-5,5];
+  function draw() {
+    var s = +slider.value, r = [], i, mean = 0;
+    for (i = 0; i < 8; i++) {
+      r.push(Math.min(1, Math.max(0, 0.5 + s * offsets[i])));
+      mean += r[i] / 8;
+    }
+    var varSum = 0;
+    for (i = 0; i < 8; i++) varSum += (r[i] - mean) * (r[i] - mean) / 8;
+    var sd = Math.sqrt(varSum), strongest = 0;
+    for (i = 0; i < 8; i++) {
+      var cx = 190 + r[i] * 188;
+      var card = document.getElementById('f7-card-' + i);
+      var h = 14 + r[i] * 34;
+      card.setAttribute('y', (82 + 56 - h).toFixed(1));
+      card.setAttribute('height', h.toFixed(1));
+      document.getElementById('f7-reward-' + i).setAttribute('cx', cx.toFixed(1));
+      document.getElementById('f7-mean-dot-' + i).setAttribute('cx', cx.toFixed(1));
+      var adv = (r[i] - mean) / sd;
+      if (adv > strongest) strongest = adv;
+      var bar = document.getElementById('f7-adv-' + i);
+      var w = Math.abs(adv) * 52;
+      bar.setAttribute('x', (adv >= 0 ? 284 : 284 - w).toFixed(1));
+      bar.setAttribute('width', w.toFixed(1));
+      bar.setAttribute('fill', adv >= 0 ? 'var(--fig-teal)' : 'var(--fig-rose)');
+    }
+    var band = document.getElementById('f7-band');
+    band.setAttribute('x', (190 + (mean - sd) * 188).toFixed(1));
+    band.setAttribute('width', (2 * sd * 188).toFixed(1));
+    var line = document.getElementById('f7-mean-line');
+    line.setAttribute('x1', (190 + mean * 188).toFixed(1));
+    line.setAttribute('x2', (190 + mean * 188).toFixed(1));
+    document.getElementById('f7-mean-val').textContent = 'mean ' + mean.toFixed(2);
+    document.getElementById('fig7SpreadVal').textContent = s.toFixed(2);
+    document.getElementById('fig7Readout').textContent =
+      'Reward spread ' + s.toFixed(2) + ', group mean ' + mean.toFixed(2) +
+      ', spread ' + sd.toFixed(2) + ', largest push ' + strongest.toFixed(2) + '.';
+  }
+  slider.addEventListener('input', draw);
+  draw();
+})();

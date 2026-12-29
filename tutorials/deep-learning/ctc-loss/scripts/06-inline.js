@@ -48,7 +48,8 @@
        el('text', { x: 220, y: 256, 'text-anchor': 'middle', 'class': 'c-sub', style: 'font-size:17px' }, 'symbol k at frame t' + (t + 1) + ' of 8');
        svg.setAttribute('aria-label', 'Frame ' + (t + 1) + ': prediction and share for blank, c, a, t');
      }
-     slider.addEventListener('input', function () { t = parseInt(slider.value, 10) - 1; tv.textContent = t + 1; draw(); });
+     slider.addEventListener('input', function () { t = parseInt(slider.value, 10) - 1; tv.textContent = t + 1; slider.setAttribute('aria-valuetext', 'frame ' + (t + 1) + ' of 8'); draw(); });
+     slider.setAttribute('aria-valuetext', 'frame 1 of 8');
      document.addEventListener('DOMContentLoaded', draw);
      if (document.readyState !== 'loading') setTimeout(draw, 0);
    })();

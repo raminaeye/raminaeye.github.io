@@ -54,6 +54,7 @@
        el('line', { x1: x0 - 4, y1: y1, x2: x0, y2: y1, 'class': 'c-axis' });
        el('text', { x: x0 + 6, y: y1 + 5, 'class': 'c-sub', style: 'font-size:15px' }, mx.toLocaleString('en-US'));
        svg.setAttribute('aria-label', 'Bar chart of paths that collapse to ' + word + ' by frame count');
+       slider.setAttribute('aria-valuetext', T + (T === 1 ? ' frame' : ' frames') + '; ' + counts[T - 1].toLocaleString('en-US') + ' paths collapse to ' + word);
      }
      slider.addEventListener('input', function () { T = parseInt(slider.value, 10); tv.textContent = T; draw(); });
      Array.prototype.forEach.call(btns, function (b) {

@@ -207,9 +207,9 @@ function tokClip(s, maxBytes) {
       var pat = el('pattern', { id: 'fig11-' + v.slug + '-hatch', width: 6, height: 6, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' }, defs);
       el('rect', { width: 6, height: 6, style: 'fill:#ffffff' }, pat);
       el('rect', { width: 3, height: 6, style: 'fill:#d5dde5' }, pat);
-      var mk = el('marker', { id: 'fig11-' + v.slug + '-arrow', viewBox: '0 0 10 10', refX: 0, refY: 5, markerWidth: 4, markerHeight: 4, markerUnits: 'userSpaceOnUse', orient: 'auto-start-reverse' }, defs);
+      var mk = el('marker', { id: 'fig11-' + v.slug + '-arrow', viewBox: '0 0 10 10', refX: 10, refY: 5, markerWidth: 4, markerHeight: 4, markerUnits: 'userSpaceOnUse', orient: 'auto-start-reverse' }, defs);
       el('path', { d: 'M0,0 L10,5 L0,10 z', fill: '#1f6aa5' }, mk);
-      var mka = el('marker', { id: 'fig11-' + v.slug + '-arrow-active', viewBox: '0 0 10 10', refX: 0, refY: 5, markerWidth: 4, markerHeight: 4, markerUnits: 'userSpaceOnUse', orient: 'auto-start-reverse' }, defs);
+      var mka = el('marker', { id: 'fig11-' + v.slug + '-arrow-active', viewBox: '0 0 10 10', refX: 10, refY: 5, markerWidth: 4, markerHeight: 4, markerUnits: 'userSpaceOnUse', orient: 'auto-start-reverse' }, defs);
       el('path', { d: 'M0,0 L10,5 L0,10 z', fill: '#1f6aa5' }, mka);
       var mkt = el('marker', { id: 'fig11-' + v.slug + '-arrow-tangent', viewBox: '0 0 10 10', refX: 10, refY: 5, markerWidth: 4, markerHeight: 4, markerUnits: 'userSpaceOnUse', orient: 'auto-start-reverse' }, defs);
       el('path', { d: 'M0,0 L10,5 L0,10 z', fill: '#1f6aa5' }, mkt);

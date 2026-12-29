@@ -7,14 +7,20 @@
             window.addEventListener('scroll', onNavScroll, { passive: true });
             document.addEventListener('keydown', function (e) {
                 if (e.key === 'Escape') {
-                    document.getElementById('navPanel').classList.remove('open');
+                    var navPanelEl = document.getElementById('navPanel');
+                    var rescueFocus = navPanelEl.classList.contains('open') && navPanelEl.contains(document.activeElement);
+                    navPanelEl.classList.remove('open');
                     document.getElementById('navToggle').setAttribute('aria-expanded', 'false');
+                    if (rescueFocus) document.getElementById('navToggle').focus();
                 }
             });
             window.addEventListener('resize', function () {
                 if (window.innerWidth > 768) {
-                    document.getElementById('navPanel').classList.remove('open');
+                    var navPanelEl = document.getElementById('navPanel');
+                    var rescueFocus = navPanelEl.classList.contains('open') && navPanelEl.contains(document.activeElement);
+                    navPanelEl.classList.remove('open');
                     document.getElementById('navToggle').setAttribute('aria-expanded', 'false');
+                    if (rescueFocus) document.getElementById('navToggle').focus();
                 }
             });
             onNavScroll();
@@ -48,7 +54,10 @@
                 if (!tabMap[id] || id === current) return;
                 current = id;
                 links.forEach(function (a) {
-                    a.classList.toggle('active', a.getAttribute('href') === '#' + id);
+                    var on = a.getAttribute('href') === '#' + id;
+                    a.classList.toggle('active', on);
+                    if (on) a.setAttribute('aria-current', 'true');
+                    else a.removeAttribute('aria-current');
                 });
                 centerTab(tabMap[id]);
             }

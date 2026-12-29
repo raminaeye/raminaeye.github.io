@@ -7,14 +7,20 @@
             window.addEventListener('scroll', onNavScroll, { passive: true });
             document.addEventListener('keydown', function (e) {
                 if (e.key === 'Escape') {
-                    document.getElementById('navPanel').classList.remove('open');
+                    var navPanelEl = document.getElementById('navPanel');
+                    var rescueFocus = navPanelEl.classList.contains('open') && navPanelEl.contains(document.activeElement);
+                    navPanelEl.classList.remove('open');
                     document.getElementById('navToggle').setAttribute('aria-expanded', 'false');
+                    if (rescueFocus) document.getElementById('navToggle').focus();
                 }
             });
             window.addEventListener('resize', function () {
                 if (window.innerWidth > 768) {
-                    document.getElementById('navPanel').classList.remove('open');
+                    var navPanelEl = document.getElementById('navPanel');
+                    var rescueFocus = navPanelEl.classList.contains('open') && navPanelEl.contains(document.activeElement);
+                    navPanelEl.classList.remove('open');
                     document.getElementById('navToggle').setAttribute('aria-expanded', 'false');
+                    if (rescueFocus) document.getElementById('navToggle').focus();
                 }
             });
             onNavScroll();

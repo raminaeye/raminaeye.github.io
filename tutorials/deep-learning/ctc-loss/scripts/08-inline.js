@@ -200,6 +200,7 @@
      wSlider.addEventListener('input', function () {
        width = parseInt(wSlider.value, 10);
        wVal.textContent = width;
+       wSlider.setAttribute('aria-valuetext', 'beam width ' + width + ', kept per frame');
        if (timer) { stop(0); startPlay(true); return; }
        if (frame < 0) { frame = 0; previewing = true; }
        render();
@@ -221,6 +222,7 @@
        if (window.innerWidth === bmLastW) return;
        bmLastW = window.innerWidth; reserveHeight(); render();
      });
+     wSlider.setAttribute('aria-valuetext', 'beam width ' + width + ', kept per frame');
      frame = 3; reserveHeight(); render();
    })();
    

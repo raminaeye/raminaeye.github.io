@@ -107,6 +107,7 @@
     ["gated-linear-attention.html", "Gated Linear", "Per-Channel Gated Linear Attention", "Transformers"],
     ["short-convolution-gated-norm.html", "Short Convolution", "Short Convolution and Gated Norm", "Transformers"],
     ["hybrid-block-assembly.html", "Hybrid Block", "Hybrid Block Assembly", "Transformers"],
+    ["state-capacity-interference.html", "State Capacity", "State Capacity and Interference", "Transformers"],
     ["attention-sinks.html", "Attention Sinks", "Attention Sinks and Streaming Generation", "Transformers"],
     ["adapter.html", "Bottleneck Adapters", "Bottleneck Adapters and Compacter", "Transformers"],
     ["lora.html", "LoRA", "LoRA and QLoRA", "Transformers"],
@@ -321,6 +322,7 @@
     "gated-linear-attention.html": "Gated Linear",
     "short-convolution-gated-norm.html": "Short Convolution",
     "hybrid-block-assembly.html": "Hybrid Block",
+    "state-capacity-interference.html": "State Capacity",
     "attention-sinks.html": "Attention Sinks",
     "adapter.html": "Bottleneck Adapters",
     "conformer.html": "Conformer Block",
@@ -438,7 +440,7 @@
   /* PODCAST-HOOK (tutorial-podcasts/player/PLAN.md): load the listen row. */
   try {
     var pcs = document.createElement('script');
-    pcs.src = href('podcast-player.js?v=20261231wq');
+    pcs.src = href('podcast-player.js?v=20261231wr');
     pcs.async = true;
     (document.head || document.documentElement).appendChild(pcs);
   } catch (e) { /* nav keeps working */ }
@@ -449,7 +451,7 @@
      busts the cache; the registry is baked into the script. */
   try {
     var wts = document.createElement('script');
-    wts.src = href('walkthrough-player.js?v=20261231wq');
+    wts.src = href('walkthrough-player.js?v=20261231wr');
     wts.async = true;
     (document.head || document.documentElement).appendChild(wts);
   } catch (e) { /* nav keeps working */ }

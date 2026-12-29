@@ -41,6 +41,17 @@
             var ln = parseInt(ws[i].getAttribute('data-eqline'), 10);
             ws[i].classList.toggle('eq-active', stepped && lines.indexOf(ln) >= 0);
           }
+          /* Height split: only the active step's equation dropdowns stand
+             in the card, heads included. A dropdown the reader or the
+             marker opens stays visible through its eq-open class. */
+          var drops = card.querySelectorAll('.eq-drop');
+          for(var d = 0; d < drops.length; d++){
+            var on = !stepped;
+            var tagged = drops[d].querySelectorAll('[data-eqline]');
+            for(var t = 0; t < tagged.length; t++)
+              if(lines.indexOf(parseInt(tagged[t].getAttribute('data-eqline'), 10)) >= 0) on = true;
+            drops[d].classList.toggle('eq-step-on', on);
+          }
           var items = card.querySelectorAll('.eq-item');
           for(var i = 0; i < items.length; i++){
             var show = !stepped;
@@ -243,11 +254,11 @@
       var b = minNorm(r.g1, r.g2);
       var h = '', ghostLabel = '';
       h += '<defs>'
-        + '<marker id="msArrP" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="' + PURPLE + '"/></marker>'
-        + '<marker id="msArrG" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="' + GREEN + '"/></marker>'
-        + '<marker id="msArrA" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="' + GOLD + '"/></marker>'
-        + '<marker id="msArrB" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="' + GOLD + '"/></marker>'
-        + '<marker id="msArrS" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="' + SLATE + '"/></marker>'
+        + '<marker id="msArrP" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="' + PURPLE + '"/></marker>'
+        + '<marker id="msArrG" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="' + GREEN + '"/></marker>'
+        + '<marker id="msArrA" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="' + GOLD + '"/></marker>'
+        + '<marker id="msArrB" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="' + GOLD + '"/></marker>'
+        + '<marker id="msArrS" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="' + SLATE + '"/></marker>'
         + '</defs>';
       h += '<line x1="' + VB.x0 + '" y1="' + CY + '" x2="' + VB.x1 + '" y2="' + CY + '" stroke="#dfe6ea" stroke-width="1"/>';
       h += '<line x1="' + CX + '" y1="' + VB.y0 + '" x2="' + CX + '" y2="' + VB.ym + '" stroke="#dfe6ea" stroke-width="1"/>';
@@ -367,4 +378,5 @@
       else if (PHONE_MQ.addListener) PHONE_MQ.addListener(onMq);
     }
     render(0);
+    document.addEventListener("DOMContentLoaded", function () { render(cur); });
   })();

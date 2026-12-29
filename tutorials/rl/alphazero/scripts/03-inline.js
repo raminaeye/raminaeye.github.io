@@ -278,7 +278,7 @@ if (typeof module !== 'undefined') {
       ];
       var out = [];
       out.push('<svg data-theme-svg="adaptive" viewBox="0 0 ' + (W + padL + 4) + ' ' + (W + padB + 4) + '" role="img" aria-label="The chess position with arrows for the candidate moves.">');
-      out.push('<defs><marker id="azToolArr" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:#5d6d7e;stroke:none"/></marker><marker id="azToolArrO" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:#e67e22;stroke:none"/></marker></defs>');
+      out.push('<defs><marker id="azToolArr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="6.5" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:#5d6d7e;stroke:none"/></marker><marker id="azToolArrO" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="6.5" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:#e67e22;stroke:none"/></marker></defs>');
       for (var r0 = 0; r0 < 8; r0++) for (var f = 0; f < 8; f++) {
         var x = f * S, y = (7 - r0) * S;
         var light = (f + r0) % 2 === 1;

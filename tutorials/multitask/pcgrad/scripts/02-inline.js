@@ -8,8 +8,10 @@
         if (!demo || !eq || !window.matchMedia) return;
         var side = demo.querySelector('.stepper-side'), mq = window.matchMedia('(max-width: 760px)');
         function place() {
-            if (mq.matches) { if (eq.parentNode !== demo) demo.appendChild(eq); }
-            else if (side && eq.parentNode !== side) side.appendChild(eq);
+            /* Height split: the equation card stands below the demo as its
+               own unit at every width, so it is never moved back inside. */
+            if (demo.parentNode && eq.parentNode !== demo.parentNode)
+                demo.parentNode.insertBefore(eq, demo.nextSibling);
         }
         place();
         if (mq.addEventListener) mq.addEventListener('change', place); else if (mq.addListener) mq.addListener(place);

@@ -38,6 +38,17 @@
                 var ln = parseInt(ws[i].getAttribute('data-eqline'), 10);
                 ws[i].classList.toggle('eq-active', stepped && lines.indexOf(ln) >= 0);
               }
+              /* Height split: only the active step's equation dropdowns
+                 stand in the card, heads included. A dropdown the reader
+                 or the marker opens stays visible through eq-open. */
+              var drops = card.querySelectorAll('.eq-drop');
+              for(var d = 0; d < drops.length; d++){
+                var on = !stepped;
+                var tagged = drops[d].querySelectorAll('[data-eqline]');
+                for(var t = 0; t < tagged.length; t++)
+                  if(lines.indexOf(parseInt(tagged[t].getAttribute('data-eqline'), 10)) >= 0) on = true;
+                drops[d].classList.toggle('eq-step-on', on);
+              }
               var items = card.querySelectorAll('.eq-item');
               for(var i = 0; i < items.length; i++){
                 var show = !stepped;
@@ -138,6 +149,7 @@
             st.style.minHeight = mx + "px";
         }
         setBeat(1);
+        document.addEventListener("DOMContentLoaded", function () { setBeat(beat); reserveStage(); });
         reserveStage();
         window.addEventListener("resize", reserveStage);
     })();

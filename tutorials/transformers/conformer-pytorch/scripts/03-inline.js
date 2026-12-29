@@ -7,8 +7,10 @@
             window.addEventListener('scroll', onNavScroll, { passive: true });
             document.addEventListener('keydown', function (e) {
                 if (e.key === 'Escape') {
+                    var wasOpen = document.getElementById('navPanel').classList.contains('open');
                     document.getElementById('navPanel').classList.remove('open');
                     document.getElementById('navToggle').setAttribute('aria-expanded', 'false');
+                    if (wasOpen) document.getElementById('navToggle').focus();
                 }
             });
             window.addEventListener('resize', function () {

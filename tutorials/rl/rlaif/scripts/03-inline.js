@@ -78,13 +78,15 @@
       var left = document.createElementNS(SVGNS, 'text');
       left.setAttribute('x', 24); left.setAttribute('y', 218);
       left.setAttribute('text-anchor', 'start');
-      left.setAttribute('style', 'font-size:15px;font-weight:400;fill:var(--fig-muted)');
+      left.setAttribute('class', 'rlaif-field-lab');
+      left.setAttribute('style', 'font-size:14px;font-weight:400;fill:var(--fig-muted)');
       left.textContent = 'prefers Summary 2';
       svg.appendChild(left);
       var right = document.createElementNS(SVGNS, 'text');
       right.setAttribute('x', 356); right.setAttribute('y', 218);
       right.setAttribute('text-anchor', 'end');
-      right.setAttribute('style', 'font-size:15px;font-weight:400;fill:var(--fig-muted)');
+      right.setAttribute('class', 'rlaif-field-lab');
+      right.setAttribute('style', 'font-size:14px;font-weight:400;fill:var(--fig-muted)');
       right.textContent = 'prefers Summary 1';
       svg.appendChild(right);
       for (var i = 0; i < 60; i++) {

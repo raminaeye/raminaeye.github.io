@@ -429,7 +429,7 @@
      busts the cache; the registry is baked into the script. */
   try {
     var wts = document.createElement('script');
-    wts.src = href('walkthrough-player.js?v=20261231oe');
+    wts.src = href('walkthrough-player.js?v=20261231of');
     wts.async = true;
     (document.head || document.documentElement).appendChild(wts);
   } catch (e) { /* nav keeps working */ }
@@ -1092,7 +1092,7 @@
     'nav.tut-seq a{flex:0 1 auto!important;min-width:0!important;max-width:100%!important}' +
     'nav.tut-seq .seq-w{flex:none!important}' +
     'nav.tut-seq .seq-t{min-width:0!important;overflow-wrap:break-word!important}' +
-    '@media (max-width:575px){nav.tut-seq:not(.tut-seq-bottom) .seq-t{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important}}' +
+    '@media (max-width:575px){nav.tut-seq:not(.tut-seq-bottom){gap:8px!important}nav.tut-seq:not(.tut-seq-bottom) a,nav.tut-seq:not(.tut-seq-bottom) .seq-disabled{padding:11px 13px!important}nav.tut-seq:not(.tut-seq-bottom) .seq-t{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important}}' +
     'nav.tut-seq-bottom{justify-content:space-between!important;margin:28px 0 18px!important;padding-top:18px!important;border-top:1px solid #334054!important}' +
     'nav.tut-seq-bottom a,nav.tut-seq-bottom .seq-disabled{flex:1 1 140px!important;flex-direction:column!important;gap:2px!important;padding:10px 14px!important;text-align:center!important;line-height:1.3!important}' +
     'nav.tut-seq-bottom .seq-t{display:inline!important;position:static!important;width:auto!important;height:auto!important;overflow:visible!important;clip:auto!important;white-space:normal!important}' +

@@ -48,7 +48,7 @@
   function renderDec() {
     var S = SETS[cur], mt = S.tokens[S.max];
     var z = mt.s + B, p = 1 / (1 + Math.exp(-z)), bad = p >= 0.5;
-    $("probeADec").innerHTML = "<p>Highest position score plus the bias, squashed, gives <b><var>\\(p\\)</var> = " + p.toFixed(2) + "</b></p>" +
+    $("probeADec").innerHTML = "<p>Highest position score plus the bias, squashed, gives <span><var>\\(p\\)</var> = " + p.toFixed(2) + "</span></p>" +
       '<div class="prob-wrap"><div class="prob-fill" id="probeAFill" style="width:0%"></div><div class="prob-tick"></div></div>' +
       '<div class="prob-lab"><span>0</span><span>&#9662; <var>\\(p = 0.5\\)</var></span><span>1</span></div>' +
       '<div><span class="verdict ' + (bad ? "bad" : "good") + '">' +

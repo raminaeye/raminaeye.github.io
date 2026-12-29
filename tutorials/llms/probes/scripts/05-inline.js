@@ -7,7 +7,7 @@
   function render() {
     var t = Math.round(Math.pow(10, parseFloat($("dilSlider").value)));
     var p = EG / (EG + (t - 1));
-    $("dilReadout").innerHTML = "At " + t.toLocaleString() + " tokens, the attack token share of the attention weight is <b>" + fmtP(p) + "</b>.";
+    $("dilReadout").innerHTML = "At " + t.toLocaleString() + " tokens, the attack token share of the attention weight is <span>" + fmtP(p) + "</span>.";
     $("dilBar").style.width = (p * 100).toFixed(2) + "%";
     $("dilSlider").setAttribute("aria-valuetext", t.toLocaleString() + " tokens");
     return { t: t, p: p };

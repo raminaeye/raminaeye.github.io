@@ -1,35 +1,62 @@
 (function(){
-var demo=document.getElementById('kvTool');var slider=document.getElementById('kvContext');var toggle=document.getElementById('kvPrecisionToggle');var svg=document.getElementById('kvToolSvg');var out=document.getElementById('kvToolOut');var quantized=false;
-function bytes(t,perGlobal){return 1024*39*Math.min(t,2048)+perGlobal*13*t;}
-function gib(b){return b/1073741824;}
-function xFor(t){return 44+(Math.log2(t)-9)/11*300;}
-function yFor(v){return 232-(v/14)*196;}
-function txt(x,y,s,anchor){return '<text x="'+x+'" y="'+y+'" text-anchor="'+(anchor||'middle')+'" dominant-baseline="central" style="fill:var(--fig-ink);font-size:12px;font-weight:400">'+s+'</text>';}
-function curve(per){var pts='';for(var e=9;e<=20;e+=0.25){var tt=Math.pow(2,e);pts+=(e===9?'M':'L')+xFor(tt).toFixed(1)+' '+yFor(gib(bytes(tt,per))).toFixed(1)+' ';}return pts;}
-function render(announce){
-var t=Math.pow(2,Number(slider.value));
-var bf=gib(bytes(t,1024)), floor=gib(bytes(t,256));
-var estNv=gib(bytes(t,256)+ (3.73-3.33)*1073741824*(t/1048576));var estInt=gib(bytes(t,256)+ (4.10-3.33)*1073741824*(t/1048576));
-svg.innerHTML=
-'<line x1="44" y1="232" x2="344" y2="232" style="stroke:var(--fig-border);stroke-width:1.6px"/>'
-+'<line x1="44" y1="36" x2="44" y2="232" style="stroke:var(--fig-border);stroke-width:1.6px"/>'
-+'<line x1="'+xFor(2048)+'" y1="36" x2="'+xFor(2048)+'" y2="232" style="stroke:var(--fig-amber);stroke-width:1.6px;stroke-dasharray:5 4"/>'
-+'<path d="'+curve(1024)+'" fill="none" style="stroke:var(--fig-violet);stroke-width:2.4px"/>'
-+'<path d="'+curve(256)+'" fill="none" style="stroke:var(--fig-rose);stroke-width:2.2px;stroke-dasharray:6 4"/>'
-+'<circle cx="'+xFor(t)+'" cy="'+yFor(quantized?floor:bf)+'" r="6" style="fill:var(--fig-rose-fill);stroke:var(--fig-rose);stroke-width:2px"/>'
-+txt(194,18,'Cache GiB, log context')
-+txt(36,232,'0','end')+txt(36,36,'14','end')
-+txt(xFor(512),250,'512')+txt(xFor(2048),250,'2048')+txt(xFor(32768),250,'32K')+txt(344,250,'1M','end')
-+txt(xFor(2048)+4,52,'windows fill','start')
-+txt(300,64,'BF16 13.08 GiB','end')
-+txt(300,196,'4-bit floor 3.33 GiB','end');
-toggle.textContent=quantized?'4-bit on, switch to BF16':'BF16 on, switch to 4-bit';
-toggle.setAttribute('aria-pressed',quantized?'true':'false');
-out.setAttribute('aria-live',announce===false?'off':'polite');
-out.textContent='Context '+t.toLocaleString()+' tokens. BF16 total '+bf.toFixed(2)+' GiB. Nominal 4-bit codes only floor '+floor.toFixed(2)+' GiB. NVFP4 scale estimate about '+estNv.toFixed(2)+' GiB, INT4 scale estimate about '+estInt.toFixed(2)+' GiB, both labeled estimate. Weights, drafter, vision runtime, and buffers excluded.';
+"use strict";
+var NS="http://www.w3.org/2000/svg";
+function el(name,attrs,parent){var e=document.createElementNS(NS,name);
+  for(var k in attrs)e.setAttribute(k,attrs[k]);parent.appendChild(e);return e;}
+function rect(parent,x,y,w,h,fill,stroke,rx){
+  return el("rect",{x:x,y:y,width:w,height:h,rx:rx||3,
+    style:"fill:"+fill+";stroke:"+(stroke||"none")+";stroke-width:1.2px"},parent);}
+var demo=document.getElementById("kvTool");
+var slider=document.getElementById("kvContext");
+var val=document.getElementById("kvContextVal");
+var cells=document.getElementById("kvCtxCells");
+var brackets=document.getElementById("kvCtxBrackets");
+var cacheLocal=document.getElementById("kvCacheLocal");
+var cacheGlobal=document.getElementById("kvCacheGlobal");
+var out=document.getElementById("kvToolOut");
+var WINDOW=4; /* relative parts, the fixed local window */
+var TRACK=218; /* one shared track width and scale for both cache bars */
+var X0=20,X1=360,Y=32;
+function render(ctx,announce){
+  var n=ctx*2; /* drawn cells, two per relative part */
+  var cellW=(X1-X0)/16;
+  cells.innerHTML=""; brackets.innerHTML="";
+  for(var k=0;k<16;k++){
+    var filled=k<n;
+    rect(cells,X0+k*cellW+1,Y,cellW-2,20,
+      filled?"var(--fig-muted)":"var(--fig-panel)",
+      filled?"none":"var(--fig-border)",3);
+  }
+  var localSeen=Math.min(WINDOW,ctx);
+  var lx=X0+(n-localSeen*2)*cellW, gx=X0, rx=X0+n*cellW;
+  el("path",{d:"M "+gx+" 30 L "+gx+" 24 L "+rx+" 24 L "+rx+" 30",
+    style:"fill:none;stroke:var(--fig-violet);stroke-width:2px"},brackets);
+  el("path",{d:"M "+lx+" 56 L "+lx+" 62 L "+rx+" 62 L "+rx+" 56",
+    style:"fill:none;stroke:var(--fig-teal);stroke-width:2px"},brackets);
+  var gt=el("text",{x:Math.max(54,Math.min(326,(gx+rx)/2)),y:18,"text-anchor":"middle",
+    style:"fill:var(--fig-violet);font-size:12.5px;font-weight:400"},brackets);
+  gt.textContent="global reach";
+  var lt=el("text",{x:Math.max(54,Math.min(326,(lx+rx)/2)),y:78,"text-anchor":"middle",
+    style:"fill:var(--fig-teal);font-size:12.5px;font-weight:400"},brackets);
+  lt.textContent="local window";
+  cacheLocal.setAttribute("width",String(TRACK*localSeen/8));
+  cacheGlobal.setAttribute("width",String(TRACK*ctx/8));
+  var perLayer=Math.round(100*localSeen/ctx);
+  var share=Math.round(100*(3*localSeen+ctx)/(4*ctx));
+  var part=function(v){return v+(v===1?" part":" parts");};
+  val.textContent=part(ctx);
+  out.setAttribute("aria-live",announce===false?"off":"polite");
+  out.innerHTML="<span style='color:var(--fig-teal)'>Local layers</span> read the last "+part(localSeen)+
+    ". <span style='color:var(--fig-violet)'>Global layers</span> read all "+part(ctx)+
+    ", so the <span style='color:var(--fig-teal)'>local cache</span> bar is "+perLayer+
+    " percent of the <span style='color:var(--fig-violet)'>global cache</span> bar. Across the repeating layers, "+
+    "stored cache is about "+share+" percent of an all global stack at the same "+
+    "<span style='color:var(--fig-violet)'>context length</span>.";
 }
-slider.addEventListener('input',function(){render(true);});
-toggle.addEventListener('click',function(){quantized=!quantized;render(true);});
-demo.wtStep=function(ordinal){var stages=[[9,false],[11,false],[20,false],[20,true]];var s=stages[Math.max(0,Math.min(3,ordinal|0))];slider.value=s[0];quantized=s[1];render(false);};
-render(true);
+slider.addEventListener("input",function(){render(+slider.value,true);});
+demo.wtStep=function(ordinal){
+  var ctx=Math.max(1,Math.min(8,(ordinal|0)+1));
+  slider.value=String(ctx); render(ctx,false);
+};
+render(+slider.value,true);
 })();

@@ -154,6 +154,39 @@
       });
       document.addEventListener('sitemath:ready', reserveHbHeights);
       window.addEventListener('load', reserveHbHeights);
+
+      var updateSlider = document.getElementById('hbUpdate');
+      var updateVal = document.getElementById('hbUpdateVal');
+      var updateReadout = document.getElementById('hbUpdateReadout');
+      function drawUpdate() {
+        if (!updateSlider) return;
+        var u = parseFloat(updateSlider.value);
+        var s = 1 - Math.exp(-0.32 * u);
+        var rally = 3 + 18 * s;
+        var gap = 0.9 * Math.exp(-0.28 * u) + 0.05;
+        var slow = s * (1 - 0.35 * Math.exp(-0.15 * u));
+        var win = s > 0 ? 100 * s / (s + s) : 50;
+        var X0 = 150, W = 232, px = X0 + W * s, sx = X0 + W * slow, py = 316 - 14 * s;
+        function all(cls, fn) { document.querySelectorAll(cls).forEach(fn); }
+        all('.hbq-bar-a,.hbq-bar-b', function (n) { n.setAttribute('width', (W * s).toFixed(1)); });
+        all('.hbq-target', function (n) { n.setAttribute('width', (W * slow).toFixed(1)); });
+        all('.hbq-gap', function (n) { n.setAttribute('width', (W * gap).toFixed(1)); });
+        all('.hbq-racket-a,.hbq-racket-b', function (n) { n.setAttribute('y', (18 + 10 * s).toFixed(1)); });
+        all('.hbq-dot', function (n) { n.setAttribute('opacity', parseInt(n.getAttribute('data-i'), 10) < Math.round(rally) ? '1' : '0.15'); });
+        all('.hbq-actor-pt,.hbq-live-pt', function (n) { n.setAttribute('cx', px.toFixed(1)); });
+        all('.hbq-actor-pt', function (n) { n.setAttribute('cy', py.toFixed(1)); });
+        all('.hbq-actor-arrow', function (n) { n.setAttribute('y1', py.toFixed(1)); n.setAttribute('y2', py.toFixed(1)); n.setAttribute('x2', (px - 6).toFixed(1)); });
+        all('.hbq-slow-pt', function (n) { n.setAttribute('cx', sx.toFixed(1)); });
+        all('.hbq-slow-arrow', function (n) { n.setAttribute('x1', (sx + 6).toFixed(1)); n.setAttribute('x2', (px - 6).toFixed(1)); });
+        all('.hbq-rally-val', function (n) { n.textContent = rally.toFixed(1); });
+        all('.hbq-policy-val', function (n) { n.textContent = s.toFixed(2); });
+        all('.hbq-slow-val', function (n) { n.textContent = slow.toFixed(2); });
+        all('.hbq-gap-val', function (n) { n.textContent = gap.toFixed(2); });
+        all('.hbq-win-val', function (n) { n.textContent = win.toFixed(0) + '%'; });
+        if (updateVal) updateVal.textContent = u.toFixed(1) + ' units';
+        if (updateReadout) updateReadout.textContent = 'Illustrative units: both policies shift to ' + s.toFixed(2) + ', rally ' + rally.toFixed(1) + ' hits, A win share ' + win.toFixed(0) + '%, critic gap ' + gap.toFixed(2) + '.';
+      }
+      if (updateSlider) { updateSlider.addEventListener('input', drawUpdate); drawUpdate(); }
       show(0);
     })();
     

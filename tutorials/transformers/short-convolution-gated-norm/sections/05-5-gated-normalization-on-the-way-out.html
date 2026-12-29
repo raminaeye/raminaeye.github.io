@@ -1,0 +1,26 @@
+
+<h2 id="gated-norm"><span class="secnum">5</span> Gated normalization on the way out</h2>
+<p>The mixer output passes through <var class="term term-model">gated normalization</var> before the output projection. A normalization first puts the output channels on a comparable scale. Then an <var class="term term-model">output gate</var>, produced by a linear projection of the input and squashed with SiLU, scales each channel up or down.</p>
+<p>The gate gives the block a way to silence mixer output that the current token does not need, channel by channel, without touching the state. Memory can hold a direction quietly while the gate decides whether this position should hear it. That separation, storing in the state and selecting at the output, is what makes the wrapper more than plumbing.</p>
+<div class="code-drop" id="scCode-drop"><button type="button" class="code-drop-head" aria-expanded="false" aria-controls="scCode-drop-body">Block wrapper in code</button><div class="code-drop-body" id="scCode-drop-body">
+<pre class="cs" data-cs="1-4,6-9,11-14" role="region" tabindex="0" aria-label="Short convolution and gated norm code listing, scroll sideways for long lines"><code class="language-python">def content_path(x, proj, conv):
+    # project, blend neighbors, squash
+    u = silu(short_conv(proj(x), conv))
+    return u / norm(u, axis=-1)
+
+def control_path(x, proj):
+    # gates react to this token alone
+    gate = sigmoid(proj(x))
+    return gate
+
+def gated_norm_out(y, x, gate_proj):
+    # normalize, then scale channels
+    out = rms_norm(y)
+    return out * silu(gate_proj(x))</code></pre>
+<ol class="cs-notes">
+<li><span class="cs-n">1</span>Queries and keys take the convolution path and end at unit length.</li>
+<li><span class="cs-n">2</span>Decay and update controls skip the window and stay sharp.</li>
+<li><span class="cs-n">3</span>The output gate scales normalized mixer output per channel.</li>
+</ol>
+</div></div>
+<p>Order matters on both sides. Convolution before the mixer means the state stores locally informed associations. Gating after normalization means the gate scales a stable signal rather than fighting raw output magnitude.</p>

@@ -17,3 +17,38 @@ next.addEventListener('click',function(){if(i<steps.length-1){i++;show();}});
 show();
 document.getElementById('aiWalk').wtStep=function(n){if(typeof n==='number'){i=Math.max(0,Math.min(steps.length-1,n));show();}};
 })();
+
+    /* Reward shift plot (Figure 8): rewarded tries move share to reading. */
+    (function () {
+      var slider = document.getElementById('aiTries');
+      if (!slider) return;
+      var val = document.getElementById('aiTriesVal');
+      var out = document.getElementById('aiRewardOut');
+      var guide = document.getElementById('aiTriesGuide');
+      var readDot = document.getElementById('aiReadDot');
+      var guessDot = document.getElementById('aiGuessDot');
+      function guessShare(t) { return 0.625 * Math.exp(-t / 12); }
+      function render() {
+        var t = +slider.value;
+        var x = 140 + 232 * t / 40;
+        var g = guessShare(t);
+        var r = 1 - g;
+        guide.setAttribute('x1', x); guide.setAttribute('x2', x);
+        readDot.setAttribute('cx', x);
+        readDot.setAttribute('cy', 200 - 176 * r);
+        guessDot.setAttribute('cx', x);
+        guessDot.setAttribute('cy', 200 - 176 * g);
+        val.textContent = t;
+        slider.setAttribute('aria-valuetext', t + ' tries');
+        out.textContent = 'After ' + t + ' tries, read the error takes ' +
+          Math.round(100 * r) + ' percent of next tries and guessing takes ' +
+          (100 - Math.round(100 * r)) + ' percent.';
+      }
+      slider.addEventListener('input', render);
+      document.getElementById('aiRewardPlot').wtStep = function (n) {
+        if (typeof n !== 'number') { slider.value = 12; render(); return; }
+        slider.value = Math.max(0, Math.min(40, n));
+        render();
+      };
+      render();
+    })();

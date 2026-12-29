@@ -440,7 +440,7 @@
   /* PODCAST-HOOK (tutorial-podcasts/player/PLAN.md): load the listen row. */
   try {
     var pcs = document.createElement('script');
-    pcs.src = href('podcast-player.js?v=20261231za');
+    pcs.src = href('podcast-player.js?v=20261231zb');
     pcs.async = true;
     (document.head || document.documentElement).appendChild(pcs);
   } catch (e) { /* nav keeps working */ }
@@ -451,7 +451,7 @@
      busts the cache; the registry is baked into the script. */
   try {
     var wts = document.createElement('script');
-    wts.src = href('walkthrough-player.js?v=20261231za');
+    wts.src = href('walkthrough-player.js?v=20261231zb');
     wts.async = true;
     (document.head || document.documentElement).appendChild(wts);
   } catch (e) { /* nav keeps working */ }
@@ -1370,7 +1370,12 @@
     'figure,.figure,.diagram,.demo{box-sizing:border-box!important;max-width:100%!important;margin-left:0!important;margin-right:0!important}' +
     'figure,.figure{width:100%!important;margin-left:0!important;margin-right:0!important}' +
     'figure>svg,figure>img,.figure>svg,.figure>img,figure .mtd-svg,.figure .mtd-svg{max-width:100%;height:auto!important;margin-left:auto!important;margin-right:auto!important}' +
-    '@media (min-width:641px){figure:has(.fig-vs-charts),figure:has(.vs-charts),.demo:has(.vs-charts){max-width:640px!important}figure,.figure,.diagram,.demo{max-width:440px!important;margin-left:auto!important;margin-right:auto!important;width:auto!important}figure svg,.figure svg,.demo svg,.diagram svg,figure canvas,.demo canvas{max-width:100%!important;max-height:480px!important}}' +
+    /* Unfolded width, Ramin 2026-12-29 seed 16080: the 440px cap left
+       every tool a narrow column centred in a wide prose page, empty
+       space everywhere. Tools and figures now use 640px of the prose
+       column at unfolded width, svg and canvas height still capped at
+       480px so plots cannot grow huge, folded width unchanged. */
+    '@media (min-width:641px){figure,.figure,.diagram,.demo{max-width:640px!important;margin-left:auto!important;margin-right:auto!important;width:100%!important}figure svg,.figure svg,.demo svg,.diagram svg,figure canvas,.demo canvas{max-width:100%!important;max-height:480px!important}}' +
     '@media(max-width:480px){.dt-dot,.wk-dot{width:20px!important;height:20px!important;min-width:20px!important;font-size:11px!important;font-weight:400!important;line-height:1!important}.dt-dots,.wk-dots{gap:4px!important;flex-wrap:wrap!important;justify-content:center!important;max-width:100%!important}.dt-ctrls,.wk-ctrls,.demo-ctrls,.ctrl-row{flex-wrap:wrap!important;justify-content:center!important;max-width:100%!important;gap:6px!important}}' +
     /* Generic overflow guard, root cause 2026-12-28. The rendered gate
        measured scrollWidth at 390 only, and body overflow-x clip masks
@@ -2377,11 +2382,11 @@
             pillIdle();
           }
           travel = 0;
-        } else if (travel < -24) {
-          document.documentElement.classList.remove('wt-nav-min');
-          btn.classList.remove('wt-pill-idle');
-          travel = 0;
         }
+        /* No scroll-up restore, Ramin 2026-12-29 seed 16080: bringing
+           the floating bar back on a 24px scroll up covered the section
+           heading mid page. The bar stays minimized while reading and
+           returns only at the page top or on a Menu pill tap. */
       }, { passive: true });
     } catch (e) {}
   }

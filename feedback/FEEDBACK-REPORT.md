@@ -9130,3 +9130,7 @@ change lands.
 
 ## Deep gradient-descent true plot lessons 2026-12-29 collect only
 - Finding, a canvas demo can carry a true curve and slider yet sit outside the figure census with 12px axis text, no axis words on the landscape, and no wtStep, generic lesson is census canvas demo text sizes and axis words beside figure plates before planning, collect only.
+
+
+## Deep backpropagation true plot lessons 2026-12-29 collect only
+- Finding, a slider curve can carry axis ticks and an end value yet hide the slider value itself, name no vertical axis words, and lack wtStep, generic lesson is census slider value display, axis words, and wtStep beside label sizes before planning, collect only.

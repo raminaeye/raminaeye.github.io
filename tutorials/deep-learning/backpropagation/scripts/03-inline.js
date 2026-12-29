@@ -390,7 +390,7 @@
   var NS = 'http://www.w3.org/2000/svg', DARK = 'var(--fig-ink)', NEG = 'var(--fig-amber)', POS = 'var(--fig-teal)', GRAY = 'var(--fig-muted)', NMAX = 27;
   function el(t, a){ var e = document.createElementNS(NS, t); for (var n in a) e.setAttribute(n, a[n]); svg.appendChild(e); return e; }
   function txt(x, y, s, anchor, style){ var e = el('text', {x: x, y: y, 'text-anchor': anchor || 'start', style: 'font-size:16.5px;fill:' + DARK + ';' + (style || '')}); e.innerHTML = s; return e; }
-  var X0 = 58, X1 = 290, Y0 = 196, Y1 = 22;
+  var X0 = 74, X1 = 290, Y0 = 196, Y1 = 22;
   function sx(n){ return X0 + (X1 - X0) * n / NMAX; }
   function sy(v){ return Y0 - (Y0 - Y1) * (Math.log(v) / Math.LN10 + 2) / 4; }
   [[-2, '0.01'], [-1, '0.1'], [0, '1'], [1, '10'], [2, '100']].forEach(function(r){
@@ -399,8 +399,9 @@
     txt(X0 - 6, y + 5, r[1], 'end');
   });
   [0, 9, 18, 27].forEach(function(n){ txt(sx(n), Y0 + 20, String(n), 'middle'); });
+  var yl = txt(16, (Y0 + Y1) / 2, 'error left, log scale', 'middle'); yl.setAttribute('transform', 'rotate(-90 16 ' + ((Y0 + Y1) / 2) + ')');
   txt((X0 + X1) / 2, Y0 + 42, 'steps back from the loss, <tspan style="font-style:italic;font-family:Georgia,serif">n</tspan>', 'middle');
-  var curve = el('polyline', {style: 'fill:none;stroke-width:3px'}), dots = el('g', {}), end = el('circle', {r: 6}), endT = txt(0, 0, '', 'start', 'font-weight:700');
+  var curve = el('polyline', {style: 'fill:none;stroke-width:3px'}), dots = el('g', {}), end = el('circle', {r: 6}), endT = txt(0, 0, '', 'start');
   function draw(){
     var a = parseFloat(sl.value), c = Math.abs(a - 1) < 1e-9 ? DARK : a < 1 ? NEG : POS, pts = [];
     for (var n = 0; n <= NMAX; n++) pts.push(sx(n).toFixed(1) + ',' + sy(Math.pow(a, n)).toFixed(1));
@@ -410,12 +411,14 @@
     var v = Math.pow(a, NMAX), vs = v >= 10 ? v.toFixed(1) : v >= 1 ? v.toFixed(2) : v.toFixed(3);
     end.setAttribute('cx', sx(NMAX)); end.setAttribute('cy', sy(v)); end.setAttribute('style', 'fill:' + c);
     endT.setAttribute('x', X1 + 9); endT.setAttribute('y', sy(v) + 5); endT.innerHTML = vs; endT.style.fill = c;
-    av.textContent = '';
+    av.textContent = '= ' + a.toFixed(2);
     out.innerHTML = Math.abs(a - 1) < 1e-9 ? 'With \\(a = 1\\) the error reaches the first step whole.'
       : a < 1 ? 'The error vanishes: only a small share of it reaches the first step.' : 'The error explodes: it reaches the first step far larger.';
     if (window.siteMath) siteMath.typeset(out);
   }
   sl.addEventListener('input', draw);
   window.bpLongSet = function(a){ sl.value = a; draw(); };
+  var bpLongEl = document.getElementById('bpLong');
+  if (bpLongEl) bpLongEl.wtStep = function(o){ var vals = [0.90, 1.00, 1.10]; sl.value = String(vals[Math.max(0, Math.min(2, o || 0))]); draw(); };
   draw();
 })();

@@ -411,3 +411,28 @@
         render();
     })();
     
+    /* ---------- Backward pass cost: full method against sampled tasks ---------- */
+    (function () {
+        var slider = document.getElementById('fgCostK');
+        var full = document.getElementById('fgCostFull');
+        var sampled = document.getElementById('fgCostSampled');
+        var badge = document.getElementById('fgCostBadge1');
+        var readout = document.getElementById('fgCostRead');
+        if (!slider || !full || !sampled || !readout) return;
+        var SAMPLED_PASSES = 5; /* four sampled tasks plus the average */
+        var SCALE = 270 / 28;   /* bar length per pass, rest state matches the static figure */
+        function render() {
+            var k = parseInt(slider.value, 10);
+            var fullW = k * SCALE;
+            full.setAttribute('width', fullW.toFixed(1));
+            sampled.setAttribute('width', (SAMPLED_PASSES * SCALE).toFixed(1));
+            if (badge) {
+                var cx = 14 + fullW + 24;
+                badge.querySelector('circle').setAttribute('cx', cx.toFixed(1));
+                badge.querySelector('text').setAttribute('x', cx.toFixed(1));
+            }
+            readout.textContent = k + ' tasks, full method ' + k + ' passes, sampled ' + SAMPLED_PASSES + ' passes';
+        }
+        slider.addEventListener('input', render);
+        render();
+    })();

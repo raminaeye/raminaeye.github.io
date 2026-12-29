@@ -9115,3 +9115,7 @@ change lands.
 
 ## Lessons collect only, separator announcement census 2026-12-29
 - Finding, 93 bare hr separators across 15 transformer pages were announced as separators with no meaning, generic lesson is a census gate counts hr without aria-hidden in source every round, collect only.
+
+
+## Lessons collect only, code region census 2026-12-29
+- Finding, five new concept code listings had no keyboard scroll region while older listings did, generic lesson is a census gate counts pre code listings without role region in source every round, collect only.

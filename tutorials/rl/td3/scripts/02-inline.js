@@ -130,6 +130,15 @@
     nextBtn.addEventListener('click', function () { stop(); if (cur < STAGES.length - 1) show(cur + 1); });
     dots.forEach(function (d, j) { d.addEventListener('click', function () { stop(); show(j); }); });
     step.addEventListener('input', function () { stop(); show(parseInt(step.value, 10)); });
+    /* Walkthrough stages, one per tool segment: stages 1 to 5, stage 5
+       continued, stage 6, stage 6 continued, then stages 7 to 10. */
+    document.getElementById('td3Walk').wtStep = function (ordinal) {
+      var table = [0, 1, 2, 3, 4, 4, 5, 5, 6, 7, 8, 9];
+      var n = Math.round(Number(ordinal));
+      if (!isFinite(n)) n = 0;
+      n = Math.max(0, Math.min(table.length - 1, n));
+      stop(); show(table[n]);
+    };
     /* The walk card's terms are KaTeX spans, which site-math.js builds after
        this script runs; re-apply the highlight once typesetting is done. */
     document.addEventListener('DOMContentLoaded', function () {

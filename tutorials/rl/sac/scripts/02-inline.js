@@ -145,6 +145,13 @@
     nextBtn.addEventListener('click', function () { stop(); if (cur < STAGES.length - 1) show(cur + 1); });
     dots.forEach(function (d) { d.addEventListener('click', function () { stop(); show(parseInt(d.getAttribute('data-step'), 10)); }); });
     step.addEventListener('input', function () { stop(); show(parseInt(step.value, 10)); });
+    /* Walkthrough stages: the one tool segment speaks the first stage,
+       batch drawn, and ordinal n names stage n of the thirteen. */
+    document.getElementById('sacWalk').wtStep = function (ordinal) {
+      var n = Math.round(Number(ordinal));
+      if (!isFinite(n)) n = 0;
+      stop(); show(Math.max(0, Math.min(STAGES.length - 1, n)));
+    };
     /* The walk card's terms are KaTeX spans, which site-math.js builds after
        this script runs; re-apply the highlight once typesetting is done. */
     document.addEventListener('DOMContentLoaded', function () {

@@ -176,6 +176,20 @@
     if ('MutationObserver' in window) new MutationObserver(function () { draw(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
     if ('MutationObserver' in window) new MutationObserver(function () { draw(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
     if ('MutationObserver' in window) new MutationObserver(function () { draw(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    /* Walkthrough stages, one per tool segment: the rest sliders, no
+       critic error for the question so both bars sit near the true
+       value, then the highest error and rounds for the answer so the
+       one-critic bar lifts while the lower-of-two bar stays near. */
+    document.getElementById('td3Tool').wtStep = function (ordinal) {
+      var presets = [[2, 4], [0, 4], [5, 8]];
+      var n = Math.round(Number(ordinal));
+      if (!isFinite(n)) n = 0;
+      n = Math.max(0, Math.min(presets.length - 1, n));
+      epsIdx = presets[n][0]; K = presets[n][1]; seedIdx = 0;
+      document.getElementById('tdErr').value = String(epsIdx);
+      document.getElementById('tdK').value = String(K);
+      draw();
+    };
     draw();
   })();
   

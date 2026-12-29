@@ -260,6 +260,21 @@
       if (sacRT) clearTimeout(sacRT);
       sacRT = setTimeout(function () { drawPlot(); drawGauge(); }, 150);
     });
+    /* Walkthrough stages, one per tool segment: the rest temperature, a
+       raised temperature with the bell still on one region for the
+       question, then the temperature where the bell covers both regions
+       for the answer. No automatic tuning interval is started. */
+    document.getElementById('sacTool').wtStep = function (ordinal) {
+      var presets = ['0.03', '0.1', '0.15'];
+      var n = Math.round(Number(ordinal));
+      if (!isFinite(n)) n = 0;
+      n = Math.max(0, Math.min(presets.length - 1, n));
+      autoBox.checked = false; stopAuto();
+      slider.value = presets[n];
+      alpha = parseFloat(slider.value);
+      prevM = 0; seedIdx = 0;
+      draw(); seedDots(); drawPlot();
+    };
     draw();
     if ('MutationObserver' in window) new MutationObserver(function () { drawPlot(); drawGauge(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
     requestAnimationFrame(tick);

@@ -78,7 +78,7 @@
       }
       for (var d = 0; d < dots.length; d++) {
         dots[d].classList.toggle('active', d === cur);
-        dots[d].setAttribute('aria-current', d === cur ? 'true' : 'false');
+        if (d === cur) dots[d].setAttribute('aria-current', 'step'); else dots[d].removeAttribute('aria-current');
       }
       outcomeEl.innerHTML = outcomes[cur]; if (window.siteMath) siteMath.typeset(outcomeEl);
       var hadFocus = document.activeElement === prev || document.activeElement === next;

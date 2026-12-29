@@ -30,6 +30,7 @@
       }
       if (slider) slider.value = String(cur + 1);
       if (sliderV) sliderV.textContent = cfg.steps[cur].label;
+      if (slider) slider.setAttribute('aria-valuetext', cfg.steps[cur].label);
       Array.prototype.forEach.call(modeBtns, function (b) {
         var on = +b.getAttribute('data-step') - 1 === cur;
         b.classList.toggle('active', on);

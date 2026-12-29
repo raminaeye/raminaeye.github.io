@@ -121,6 +121,7 @@
     }
     function settle(n) {
       if (alphaVal) alphaVal.textContent = '= ' + D.alphas[ai];
+      slider.setAttribute('aria-valuetext', 'balance weight alpha ' + D.alphas[ai]);
       pos = n; render(n);
       var txt = sentence(n, ai);
       read.textContent = txt;

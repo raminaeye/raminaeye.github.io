@@ -7,6 +7,7 @@
      var narr = document.getElementById('psNarr');
      if (!P || !cv || !cv.getContext || !narr) return;
      var ctx = cv.getContext('2d');
+     function tok(name, fb) { var v = getComputedStyle(document.body || document.documentElement).getPropertyValue(name).trim(); return v || fb; }
      var W = cv.width, H = cv.height;
      var R = ctx; /* redirectable draw target: thumbnails render offscreen */
      var N = P.meta.grid, mean = P.mean, faces = P.faces, eig = P.eigfaces, Z = P.z;

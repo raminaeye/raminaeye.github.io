@@ -58,12 +58,7 @@
       }
       qt.classList.toggle('on', m.qt);
       tq.classList.toggle('on', m.tq);
-      var qtt = qt.querySelectorAll('text'), tqt = tq.querySelectorAll('text');
-      qtt[0].textContent = m.qt ? 'text sees' : 'text cannot';
-      qtt[1].textContent = m.qt ? 'queries' : 'see queries';
-      tqt[0].textContent = m.tq ? 'queries' : 'queries cannot';
-      tqt[1].textContent = m.tq ? 'see text' : 'see text';
-      var ttl = ttLab.querySelectorAll('tspan'); ttl[0].textContent = m.tt[0]; ttl[1].textContent = m.tt[1];
+      var ttl = ttLab.querySelectorAll('tspan'); if (ttl[0]) ttl[0].textContent = m.tt.join(' ');
       out.textContent = m.say;
       Array.prototype.forEach.call(btns, function (b) {
         var on = b.getAttribute('data-mode') === mode;

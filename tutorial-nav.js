@@ -421,7 +421,7 @@
   /* PODCAST-HOOK (tutorial-podcasts/player/PLAN.md): load the listen row. */
   try {
     var pcs = document.createElement('script');
-    pcs.src = href('podcast-player.js?v=20261231t7');
+    pcs.src = href('podcast-player.js?v=20261231t8');
     pcs.async = true;
     (document.head || document.documentElement).appendChild(pcs);
   } catch (e) { /* nav keeps working */ }
@@ -432,7 +432,7 @@
      busts the cache; the registry is baked into the script. */
   try {
     var wts = document.createElement('script');
-    wts.src = href('walkthrough-player.js?v=20261231t7');
+    wts.src = href('walkthrough-player.js?v=20261231t8');
     wts.async = true;
     (document.head || document.documentElement).appendChild(wts);
   } catch (e) { /* nav keeps working */ }
@@ -2251,18 +2251,18 @@
 
   /* Category-colored important technical words, whole class.
      Pages with hand-tagged var.term keep them. Every page also gets the
-     first prose use of each known technical term colored by category:
+     first prose use of each known multiword technical term colored whole by category, generic single words never colored alone:
      model blue, training amber, data teal, math violet, measure rose.
      Not bold, no box, readable in dark and light. Code, headings, links,
      figures, tables, references and buttons are never touched. */
   function colorImportantTerms() {
     try {
       var CATS = {
-        model: ['residual connection','shortcut connection','skip connection','residual block','bottleneck block','identity mapping','feature map','convolutional network','neural network','transformer block','transformer','attention head','self-attention','cross-attention','multi-head attention','flash attention','attention','positional encoding','token embedding','embedding','encoder','decoder','backbone','classifier','convolution','kernel','stride','padding','pooling','activation','rectified linear unit','relu','leakyrelu','sigmoid','softmax','layer normalization','batch normalization','group normalization','rms norm','normalization','residual','shortcut','bottleneck','architecture','parameter','weight matrix','hidden layer','output layer','input layer','vocabulary','tokenizer','token','policy network','value network','reward model','feedback model','value head','q-table','q-function','q-value','value function','policy','critic','actor','replay buffer','target network','world model','latent space','latent','generative model','discriminator','generator','diffusion model','mixture of experts','expert','router','adapter','lora','quantization','pruning','distillation','cluster','centroid','decision tree','random forest','support vector','kernel trick','principal component','eigenvector','eigenvalue','gan','wgan','ppo','grpo','ddpg','td3','sac','dqn','kv cache','rope','bpe','wordpiece','unigram','verifier'],
-        training: ['gradient descent','stochastic gradient descent','backpropagation','learning rate','weight decay','dropout','regularization','overfitting','underfitting','generalization','optimization','optimizer','momentum','gradient','loss function','cross-entropy','cross entropy','mean squared error','training set','validation set','test set','mini-batch','batch size','epoch','fine-tuning','fine tuning','pretraining','pre-training','reward','discount factor','discount','exploration','exploitation','epsilon-greedy','temporal difference','td error','advantage','baseline','return','episode','trajectory','rollout','update rule','target','convergence','divergence','vanishing gradient','exploding gradient','data augmentation','augmentation','label smoothing','early stopping','checkpoint','clipping','kl penalty','entropy bonus','importance ratio','surrogate','mode collapse','minimax','nash equilibrium','constitution','preference','beam search','nucleus sampling','temperature'],
-        data: ['training data','input','output','label','dataset','data distribution','distribution','sample','observation','state','action','environment','agent','image','pixel','sequence','context window','context','prompt','corpus','text','signal','frequency','spectrum','filter','noise','feature','representation','manifold','dimension','class','category','tool call','grounding'],
-        math: ['probability distribution','probability','likelihood','log-likelihood','entropy','kl divergence','divergence','variance','covariance','standard deviation','sample mean','arithmetic mean','median','matrix','vector','tensor','determinant','rank','norm','dot product','cosine similarity','projection','linear algebra','bayes rule','posterior','prior','expectation','derivative','integral','logarithm','exponential','eigen decomposition','singular value','orthogonal','hessian','jacobian','pmf','pdf','cdf','lipschitz','wasserstein','bradley-terry'],
-        measure: ['accuracy','precision','recall','f1 score','perplexity','bleu','error rate','test error','training error','generalization error','bias','loss','score','metric','benchmark','evaluation','calibration','confidence','uncertainty','hallucination']
+        model: ['residual connection','shortcut connection','skip connection','residual block','bottleneck block','identity mapping','feature map','convolutional network','neural network','transformer block','attention head','self-attention','cross-attention','multi-head attention','flash attention','positional encoding','token embedding','rectified linear unit','layer normalization','batch normalization','group normalization','rms norm','weight matrix','hidden layer','output layer','input layer','policy network','value network','reward model','feedback model','value head','q-table','q-function','q-value','value function','replay buffer','target network','world model','latent space','generative model','diffusion model','mixture of experts','decision tree','random forest','support vector','kernel trick','principal component','kv cache','policy gradient','deterministic actor','soft actor-critic','continuous action','preference model'],
+        training: ['gradient descent','stochastic gradient descent','learning rate','weight decay','loss function','cross-entropy','cross entropy','mean squared error','training set','validation set','test set','mini-batch','batch size','fine-tuning','fine tuning','pre-training','discount factor','epsilon-greedy','temporal difference','td error','update rule','vanishing gradient','exploding gradient','data augmentation','label smoothing','early stopping','kl penalty','entropy bonus','importance ratio','mode collapse','nash equilibrium','beam search','nucleus sampling','exploration noise','soft update','expected return','gradient norm','slow copy','target copy','reward hacking','clipped objective','human feedback','ai feedback'],
+        data: ['training data','data distribution','context window','tool call'],
+        math: ['probability distribution','log-likelihood','kl divergence','standard deviation','sample mean','arithmetic mean','dot product','cosine similarity','linear algebra','bayes rule','eigen decomposition','singular value','bradley-terry'],
+        measure: ['f1 score','error rate','test error','training error','generalization error']
       };
       var termCat = {}, terms = [];
       Object.keys(CATS).forEach(function (cat) {

@@ -57,6 +57,23 @@
     var normed = true;
     function boxOf(c0, c1) { var r0 = Math.floor(c0 / 4), r1 = Math.floor(c1 / 4), x0 = (r0 === r1) ? c0 % 4 : 0, x1 = (r0 === r1) ? c1 % 4 : 3;
       return { x: X0 + x0 * (W + GAP) - 3, y: Y0 + r0 * (W + GAP + 4) - 3, w: (x1 - x0 + 1) * W + (x1 - x0) * GAP + 6, h: (r1 - r0 + 1) * W + (r1 - r0) * (GAP + 4) + 6 }; }
+    function groupSpread(G) { var per = 16 / G, tot = 0;
+      for (var g = 0; g < G; g++) { var vals = []; for (var c = g * per; c < (g + 1) * per; c++) vals = vals.concat(X[c]);
+        var mu = vals.reduce(function (a, b) { return a + b; }, 0) / vals.length;
+        tot += Math.sqrt(vals.reduce(function (a, b) { return a + (b - mu) * (b - mu); }, 0) / vals.length); }
+      return tot / G; }
+    var spreads = Gs.map(groupSpread), sMax = Math.max.apply(null, spreads);
+    function plotXY(k) { return [70 + k * 72, 394 - 72 * spreads[k] / sMax]; }
+    (function () { var path = fig.querySelector('.gt-curve'), gp = fig.querySelector('.gt-points');
+      if (!path) return;
+      path.setAttribute('d', Gs.map(function (g, k) { var xy = plotXY(k); return (k ? 'L' : 'M') + xy[0] + ' ' + xy[1].toFixed(1); }).join(' '));
+      Gs.forEach(function (g, k) { var xy = plotXY(k);
+        el('circle', { cx: xy[0], cy: xy[1], r: 4.5, style: 'fill:var(--fig-teal);stroke:var(--fig-bg);stroke-width:1.5px' }, gp);
+        var t = el('text', { x: xy[0], y: 412, 'text-anchor': 'middle', style: 'font-size:15px;font-weight:400;fill:var(--fig-muted)' }, gp);
+        t.textContent = String(g); });
+    })();
+    function drawPlot(G) { var m = fig.querySelector('.gt-marker'); if (!m) return;
+      var xy = plotXY(Gs.indexOf(G)); m.setAttribute('cx', xy[0]); m.setAttribute('cy', xy[1]); }
     function draw() { var G = Gs[+sl.value], per = 16 / G, V = normed ? norm(X, G) : X;
       gv.textContent = ''; sl.setAttribute('aria-valuetext', 'groups');
       cells.forEach(function (cs, c) { paint(cs, V[c]); });
@@ -64,7 +81,9 @@
         b.style.display = ''; b.setAttribute('x', o.x); b.setAttribute('y', o.y); b.setAttribute('width', o.w); b.setAttribute('height', o.h); b.style.stroke = GC[k % 4]; });
       var name = G === 1 ? ' (this is LayerNorm)' : G === 16 ? ' (this is InstanceNorm)' : '';
       rd.textContent = !normed ? 'Raw channels: each has its own level and contrast.' :
-        (G === 1 ? 'one group gets one mean' : G === 16 ? 'each channel gets its own mean' : 'groups of channels; each group gets one mean') + name + '.';
+        (G === 1 ? 'one group gets one mean' : G === 16 ? 'each channel gets its own mean' : 'groups of channels; each group gets one mean') + name +
+        ' The amber dot rides the spread curve: more groups, less spread inside each group, but each mean comes from fewer numbers.';
+      drawPlot(G);
     }
     sl.addEventListener('input', draw);
     bt.addEventListener('click', function () { normed = !normed; bt.setAttribute('aria-pressed', String(normed)); bt.textContent = normed ? 'Normalized' : 'Raw'; draw(); });

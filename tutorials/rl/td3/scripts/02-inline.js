@@ -63,6 +63,16 @@
       card.querySelectorAll('.eq-why, .eq-why-part').forEach(function (el2) {
         el2.classList.toggle('eq-active', lines.indexOf(parseInt(el2.getAttribute('data-eqline'), 10)) !== -1);
       });
+      /* Height split: only the active stage's equation dropdowns stand in
+         the card, heads included. A dropdown the reader or the marker
+         opens stays visible through its eq-open class in page.css. */
+      card.querySelectorAll('.eq-drop').forEach(function (el2) {
+        var on = false;
+        el2.querySelectorAll('[data-eqline]').forEach(function (el3) {
+          if (lines.indexOf(parseInt(el3.getAttribute('data-eqline'), 10)) !== -1) on = true;
+        });
+        el2.classList.toggle('eq-step-on', on);
+      });
       card.querySelectorAll('.eqt').forEach(function (el2) {
         var inner = el2.querySelector('[data-k]');
         var k = inner ? inner.getAttribute('data-k') : el2.getAttribute('data-k');

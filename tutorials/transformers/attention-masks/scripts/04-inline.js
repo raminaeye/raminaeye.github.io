@@ -47,6 +47,7 @@
       };
       stats.textContent = notes[mode];
       document.getElementById('padCountOut').textContent = P;
+      padSlider.setAttribute('aria-valuetext', P + (P === 1 ? ' padding token' : ' padding tokens'));
       reserveMaskStats();
     }
 

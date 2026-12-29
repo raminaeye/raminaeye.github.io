@@ -32,6 +32,7 @@
     function go() {
       var k0 = +s.value;
       document.getElementById('ropeSVal').textContent = k0;
+      s.setAttribute('aria-valuetext', 'shift ' + k0 + (k0 === 1 ? ' position' : ' positions'));
       var pos = document.getElementById('ropePos');
       if (k0 === 0) {
         pos.textContent = 'Shift amount 0. Nothing has shifted yet, so the gap, the angle between the arrows, and the bar are as they started.';

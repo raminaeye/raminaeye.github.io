@@ -26,3 +26,13 @@
   window.addEventListener('resize',all);
   if(document.fonts&&document.fonts.ready) document.fonts.ready.then(all);
 })();
+
+/* Softmax true plot: extra logit for mat recomputes every chance bar. */
+(function(){var s=document.getElementById('distGap'),r=document.getElementById('distGapRead');if(!s||!r)return;
+var base=[70,42.5,28.5,19.1,12.8],sum=172.9,logits=base.map(function(h){return Math.log(h/sum);});
+function render(){var d=parseFloat(s.value),ex=logits.map(function(z,i){return Math.exp(z+(i===0?d:0));}),tot=ex.reduce(function(a,b){return a+b;},0);
+ex.forEach(function(e,i){var h=sum*e/tot,bar=document.getElementById('dist-softmax-bar-'+i),g=document.getElementById('dist-softmax-guide-'+i);
+if(bar){bar.setAttribute('height',h.toFixed(1));bar.setAttribute('y',(220-h).toFixed(1));}
+if(g)g.setAttribute('y2',(216-h).toFixed(1));});
+r.textContent='mat chance '+Math.round(100*ex[0]/tot)+' percent';}
+s.addEventListener('input',render);render();})();

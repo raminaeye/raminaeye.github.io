@@ -26,3 +26,12 @@
   window.addEventListener('resize',all);
   if(document.fonts&&document.fonts.ready) document.fonts.ready.then(all);
 })();
+
+/* Chance list true plot: temperature reshapes every bar, chances still add to one. */
+(function(){var s=document.getElementById('probTemp'),r=document.getElementById('probTempRead');if(!s||!r)return;
+var w=[190,85.4,57.2,42.4,28.4,19,9.5,4.3,2.8,1.9],tot=440.9;
+function render(){var T=parseInt(s.value,10)/100,ex=w.map(function(v){return Math.pow(v/tot,1/T);}),sum=ex.reduce(function(a,b){return a+b;},0);
+ex.forEach(function(e,i){var bar=document.getElementById('prob-temp-bar-'+i);
+if(bar)bar.setAttribute('width',Math.max(1,190*(e/sum)/(ex[0]/sum)).toFixed(1));});
+r.textContent='temperature '+T.toFixed(2)+', mat chance '+Math.round(100*ex[0]/sum)+' percent';}
+s.addEventListener('input',render);render();})();

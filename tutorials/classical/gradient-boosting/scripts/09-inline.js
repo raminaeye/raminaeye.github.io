@@ -26,3 +26,12 @@
   window.addEventListener('resize',all);
   if(document.fonts&&document.fonts.ready) document.fonts.ready.then(all);
 })();
+
+/* Residual true plot: first guess moves the flat line and every stick recomputes. */
+(function(){var s=document.getElementById('gbGuess'),r=document.getElementById('gbGuessRead');if(!s||!r)return;
+function render(){var g=parseInt(s.value,10)/100,y=200-160*g,line=document.getElementById('gb-resid-guess');
+if(line){line.setAttribute('y1',y.toFixed(1));line.setAttribute('y2',y.toFixed(1));}
+var mse=0;for(var i=0;i<16;i++){var st=document.getElementById('gb-resid-stem-'+i);if(!st)continue;
+var truth=parseFloat(st.getAttribute('y2'))<100?1:0;st.setAttribute('y1',y.toFixed(1));mse+=(truth-g)*(truth-g);}
+r.textContent='guess '+g.toFixed(2)+', mean squared residual '+(mse/16).toFixed(2);}
+s.addEventListener('input',render);render();})();

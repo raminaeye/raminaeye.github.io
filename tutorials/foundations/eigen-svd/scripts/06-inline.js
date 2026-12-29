@@ -14,3 +14,13 @@ document.addEventListener('DOMContentLoaded', function(){
       if(!btns[i].closest('nav.prereq')) btns[i].setAttribute('aria-controls', strip.id);
     } }
 });
+
+/* Spectrum true plot: kept directions move the cutoff and recompute kept share. */
+(function(){var s=document.getElementById('eigenKeep'),r=document.getElementById('eigenKeepRead');if(!s||!r)return;
+var h=[120,100,80,62,44,28],tot=434;
+function render(){var k=parseInt(s.value,10),kept=0;
+h.forEach(function(v,i){var bar=document.getElementById('eigen-spec-bar-'+i);if(i<k)kept+=v;
+if(bar)bar.style.opacity=i<k?'.75':'.15';});
+var cut=document.getElementById('eigen-spec-cut');if(cut){var x=38+20*k;cut.setAttribute('x1',x);cut.setAttribute('x2',x);}
+r.textContent=k+(k===1?' direction, ':' directions, ')+Math.round(100*kept/tot)+' percent of spread';}
+s.addEventListener('input',render);render();})();

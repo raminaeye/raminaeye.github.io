@@ -38,3 +38,15 @@
       document.addEventListener('sitemath:ready', function () { show(cur); });
     })();
     
+(function(){var s=document.getElementById('raRounds');if(!s)return;
+function cum(n,sparse){var hist=0,total=0;for(var k=1;k<=n;k++){hist+=60+((!sparse||k%3===1)?40:0);total+=hist;}return total;}
+function X(n){return 56+(n-1)*(316/11);} function Y(v){return 196-v*(168/8000);}
+function fmt(v){return v.toLocaleString('en-US');}
+function show(){var n=+s.value,d=cum(n,false),sp=cum(n,true);
+document.getElementById('raRoundsVal').textContent=n;
+s.setAttribute('aria-valuetext',n+(n===1?' round':' rounds'));
+var g=document.getElementById('raPlotGuide');g.setAttribute('x1',X(n));g.setAttribute('x2',X(n));
+var a=document.getElementById('raPlotDenseDot');a.setAttribute('cx',X(n));a.setAttribute('cy',Y(d));
+var b=document.getElementById('raPlotSparseDot');b.setAttribute('cx',X(n));b.setAttribute('cy',Y(sp));
+document.getElementById('raPlotOut').textContent=n+(n===1?' round rereads ':' rounds reread ')+fmt(d)+' tokens with dense thoughts and '+fmt(sp)+' with sparse thoughts.';}
+s.addEventListener('input',show);show();})();

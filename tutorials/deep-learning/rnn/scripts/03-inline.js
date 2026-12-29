@@ -109,6 +109,11 @@
             }
             ctx.fillStyle = tok("--fig-ink", "#555");
             ctx.fillText("t (timesteps back)", padL + pw / 2, ch - 3);
+            ctx.save();
+            ctx.translate(13, padT + ph / 2);
+            ctx.rotate(-Math.PI / 2);
+            ctx.fillText("gradient size", 0, 0);
+            ctx.restore();
 
             /* zone labels sit in the right margin beside their bands, outside
                the plot, so the curve can never cross them. */
@@ -143,6 +148,27 @@
                 ctx.stroke();
                 ctx.restore();
             }
+            /* mirror curve: the reciprocal factor 1/w, so shrinking and
+               growing are both on the plot whichever side of 1 w sits */
+            ctx.save();
+            ctx.setLineDash([6, 4]);
+            ctx.strokeStyle = tok("--fig-rose", "#c0392b");
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            for (t2 = 0; t2 <= K; t2++) {
+                v = -t2 * Math.log(w) / Math.LN10;
+                vc = Math.max(vmin, Math.min(vmax, v));
+                if (t2 === 0) ctx.moveTo(X(t2), Y(vc));
+                else ctx.lineTo(X(t2), Y(vc));
+            }
+            ctx.stroke();
+            ctx.restore();
+            ctx.font = "12px sans-serif";
+            ctx.textAlign = "left";
+            ctx.fillStyle = tok("--fig-blue", "#2980b9");
+            ctx.fillText("chosen w", padL + 8, padT + 14);
+            ctx.fillStyle = tok("--fig-rose", "#c0392b");
+            ctx.fillText("mirror 1/w", padL + 8, padT + 30);
             ctx.strokeStyle = tok("--fig-blue", "#2980b9");
             ctx.lineWidth = 2.5;
             ctx.beginPath();
@@ -161,15 +187,26 @@
             ctx.arc(X(K), Y(Math.max(vmin, Math.min(vmax, vT))), 5, 0, 2 * Math.PI);
             ctx.fill();
 
+            ctx.save();
+            ctx.setLineDash([4, 4]);
+            ctx.strokeStyle = tok("--fig-muted", "#777");
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.moveTo(X(K), Y(Math.max(vmin, Math.min(vmax, vT))));
+            ctx.lineTo(X(K), Y(vmin));
+            ctx.stroke();
+            ctx.restore();
+
             // readout: the verdict for the current sliders, still during Play
             var n = T - 1;
             var val = Math.pow(w, n);
             var cls = val < 0.01 ? "vanished" : (val > 100 ? "exploded" : "usable");
-            var html = n === 0 ? "A 1-step sequence, so step 1 is the last step: the gradient reaches it whole."
+            var verdict = n === 0 ? "A 1-step sequence, so step 1 is the last step: the gradient reaches it whole."
                 : cls === "vanished" ? "Vanished: almost nothing reaches step 1."
                 : cls === "exploded" ? "Exploded: step 1 gets far more than the loss."
                 : val < 1 ? "Usable: only a small share reaches step 1."
                 : "Usable: step 1 gets more than the loss, still usable.";
+            var html = n === 0 ? verdict : "After " + n + " steps back the gradient size is " + fmt(val) + " of its size at the loss. " + verdict;
             if (readout.innerHTML !== html) { readout.innerHTML = html; if (window.siteMath) siteMath.typeset(readout); }
             /* the note follows the sliders too */
             var note = document.getElementById('gradNote');
@@ -228,6 +265,16 @@
         wSlider.addEventListener('input', function() { gradFull = true; if (gradPlaying) gradStopPlay(600); else draw(); });
         window.addEventListener('resize', draw);
         document.addEventListener('site-theme-change', draw);
+        var demoEl = document.getElementById('gradDemo');
+        if (demoEl) demoEl.wtStep = function(ordinal) {
+            var steps = [[28, 0.90], [28, 0.50], [28, 1.50]];
+            var st = steps[Math.max(0, Math.min(steps.length - 1, ordinal || 0))];
+            if (gradPlaying) gradStopPlay(0);
+            tSlider.value = String(st[0]);
+            wSlider.value = st[1].toFixed(2);
+            gradAnimK = null; gradFull = true;
+            draw();
+        };
         draw();
     })();
     

@@ -1,0 +1,21 @@
+
+<h2 id="cache-math"><span class="secnum">5</span> Cache arithmetic</h2>
+<p>Count stored numbers per token in one layer. Ordinary attention stores a key and a value for every head. Grouped-query attention stores them only for each shared group. Latent attention stores the latent plus the small shared rope key, whatever the head count.</p>
+<div class="eq-card" id="mlaEq"><div class="eq-what">Equation 1. Stored cache numbers per token in one layer</div>
+<div class="eq-drop" id="mlaEq-line1-drop" data-equation="line1"><button aria-expanded="false" class="eq-drop-head" type="button" aria-controls="mlaEq-line1-drop-body">Cache size for MHA, GQA, and MLA</button>
+<div class="eq-line eq-active" data-eqline="0" data-equation="line1">\(\displaystyle \htmlClass{eqt}{\htmlData{k=mlaEq-mha-1}{\htmlStyle{color:#2563eb}{C_{\mathrm{MHA}}}}} = 2 n_h d_h, \quad \htmlClass{eqt}{\htmlData{k=mlaEq-gqa-1}{\htmlStyle{color:#b45309}{C_{\mathrm{GQA}}}}} = 2 n_g d_h, \quad \htmlClass{eqt}{\htmlData{k=mlaEq-mla-1}{\htmlStyle{color:#0f766e}{C_{\mathrm{MLA}}}}} = d_c + d_R\)</div>
+<div class="eq-drop-body" id="mlaEq-line1-drop-body"><div class="eq-why-part eq-active" data-eqline="0" data-part="intuition">The first two grow with how many key and value heads are stored. The latent version grows only with the latent size plus the small rope key, so head count drops out.</div><div class="eq-why-part eq-active" data-eqline="0" data-part="mathematics">Here \(n_h\) is the number of heads, \(n_g\) is the number of shared key and value groups, \(d_h\) is the head size, \(d_c\) is the latent size, and \(d_R\) is the rope key size. The factor of two counts one key and one value. Layers, context length, and bytes per number multiply all three the same way.</div><div class="eq-why-part eq-active" data-eqline="0" data-part="example">With many heads, even aggressive grouping leaves a stored size set by whole heads. A latent smaller than one head pair already beats that, while every query head still gets its own rebuilt key and value.</div></div></div></div>
+<p>The comparison that matters is quality per stored number. Grouping throws away distinct stored heads. Latent compression keeps distinct heads and throws away only what the learned bottleneck cannot carry, which training shapes to be the least useful part.</p>
+<div class="code-drop" id="mlaCode-drop"><button type="button" class="code-drop-head" aria-expanded="false" aria-controls="mlaCode-drop-body">Latent compression in code</button><div class="code-drop-body" id="mlaCode-drop-body">
+<pre><code class="language-python">def cache_entry(token, down, rope_key):
+    # compress once, store the narrow latent
+    latent = token @ down
+    return latent, rope_key(token)
+
+def rebuild_heads(latent, up_keys, up_values, heads):
+    # expand on demand, then split into per-head views
+    keys = (latent @ up_keys).reshape(heads, -1)
+    values = (latent @ up_values).reshape(heads, -1)
+    return keys, values</code></pre>
+<p>The cache holds the latent and the small rope key. Everything wide is rebuilt from the latent, and with absorption the rebuild folds into the query and output projections instead of running per cached token.</p>
+</div></div>

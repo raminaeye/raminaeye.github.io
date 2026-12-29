@@ -432,7 +432,7 @@
   /* PODCAST-HOOK (tutorial-podcasts/player/PLAN.md): load the listen row. */
   try {
     var pcs = document.createElement('script');
-    pcs.src = href('podcast-player.js?v=20261231um');
+    pcs.src = href('podcast-player.js?v=20261231un');
     pcs.async = true;
     (document.head || document.documentElement).appendChild(pcs);
   } catch (e) { /* nav keeps working */ }
@@ -443,7 +443,7 @@
      busts the cache; the registry is baked into the script. */
   try {
     var wts = document.createElement('script');
-    wts.src = href('walkthrough-player.js?v=20261231um');
+    wts.src = href('walkthrough-player.js?v=20261231un');
     wts.async = true;
     (document.head || document.documentElement).appendChild(wts);
   } catch (e) { /* nav keeps working */ }
@@ -932,9 +932,8 @@
   }
 
   function buildRow(list, page) {
-    /* Previous and Next sit on top and bottom. All tutorials stays
-       at the top. Phone CSS hides the short titles in the top row
-       so the three pills fit one line. */
+    /* Previous and Next sit on top and bottom with named titles
+       visible at phone width. All tutorials stays at the top. */
     var nav = el('nav', 'tut-seq');
     nav.setAttribute('aria-label', 'All tutorials, previous and next tutorial at the top');
     var allA = el('a', 'seq-all');
@@ -1106,7 +1105,7 @@
     'nav.tut-seq a{flex:0 1 auto!important;min-width:0!important;max-width:100%!important}' +
     'nav.tut-seq .seq-w{flex:none!important}' +
     'nav.tut-seq .seq-t{min-width:0!important;overflow-wrap:break-word!important}' +
-    '@media (max-width:575px){nav.tut-seq:not(.tut-seq-bottom){gap:8px!important}nav.tut-seq:not(.tut-seq-bottom) a,nav.tut-seq:not(.tut-seq-bottom) .seq-disabled{padding:11px 13px!important}nav.tut-seq:not(.tut-seq-bottom) .seq-t{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important}}' +
+    '@media (max-width:575px){nav.tut-seq:not(.tut-seq-bottom){display:grid!important;grid-template-columns:1fr 1fr!important;gap:8px!important}nav.tut-seq:not(.tut-seq-bottom) .seq-all{grid-column:1/-1!important;justify-self:start!important;padding:11px 16px!important}nav.tut-seq:not(.tut-seq-bottom) a:not(.seq-all),nav.tut-seq:not(.tut-seq-bottom) .seq-disabled{flex-direction:column!important;gap:2px!important;padding:10px 12px!important;text-align:center!important;line-height:1.3!important;min-width:0!important;width:100%!important;box-sizing:border-box!important;border-radius:18px!important}nav.tut-seq:not(.tut-seq-bottom) .seq-t{display:inline!important;position:static!important;width:auto!important;height:auto!important;overflow:visible!important;clip:auto!important;white-space:normal!important;overflow-wrap:break-word!important}}' +
     'nav.tut-seq-bottom{justify-content:space-between!important;margin:28px 0 18px!important;padding-top:18px!important;border-top:1px solid #334054!important}' +
     'nav.tut-seq-bottom a,nav.tut-seq-bottom .seq-disabled{flex:1 1 140px!important;flex-direction:column!important;gap:2px!important;padding:10px 14px!important;text-align:center!important;line-height:1.3!important}' +
     'nav.tut-seq-bottom .seq-t{display:inline!important;position:static!important;width:auto!important;height:auto!important;overflow:visible!important;clip:auto!important;white-space:normal!important}' +

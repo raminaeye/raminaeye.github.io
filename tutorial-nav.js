@@ -101,6 +101,7 @@
     ["multi-head-latent-attention.html", "Latent Attention", "Multi-Head Latent Attention", "Transformers"],
     ["sliding-window-attention.html", "Sliding Window", "Sliding-Window Attention", "Transformers"],
     ["hybrid-attention-rhythms.html", "Hybrid Rhythms", "Hybrid Attention Rhythms", "Transformers"],
+    ["linear-attention.html", "Linear Attention", "Linear Attention", "Transformers"],
     ["attention-sinks.html", "Attention Sinks", "Attention Sinks and Streaming Generation", "Transformers"],
     ["adapter.html", "Bottleneck Adapters", "Bottleneck Adapters and Compacter", "Transformers"],
     ["lora.html", "LoRA", "LoRA and QLoRA", "Transformers"],
@@ -307,6 +308,7 @@
     "grouped-query-attention.html": "MQA and GQA",
     "multi-head-latent-attention.html": "Latent Attention",
     "sliding-window-attention.html": "Sliding Window",
+    "linear-attention.html": "Linear Attention",
     "attention-sinks.html": "Attention Sinks",
     "adapter.html": "Bottleneck Adapters",
     "conformer.html": "Conformer Block",
@@ -423,7 +425,7 @@
   /* PODCAST-HOOK (tutorial-podcasts/player/PLAN.md): load the listen row. */
   try {
     var pcs = document.createElement('script');
-    pcs.src = href('podcast-player.js?v=20261231tr');
+    pcs.src = href('podcast-player.js?v=20261231ts');
     pcs.async = true;
     (document.head || document.documentElement).appendChild(pcs);
   } catch (e) { /* nav keeps working */ }
@@ -434,7 +436,7 @@
      busts the cache; the registry is baked into the script. */
   try {
     var wts = document.createElement('script');
-    wts.src = href('walkthrough-player.js?v=20261231tr');
+    wts.src = href('walkthrough-player.js?v=20261231ts');
     wts.async = true;
     (document.head || document.documentElement).appendChild(wts);
   } catch (e) { /* nav keeps working */ }

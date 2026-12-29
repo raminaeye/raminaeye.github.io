@@ -716,7 +716,7 @@
      here too so the download stores into the same caches; they only
      ever change when the stored format changes. */
   var DL_AUDIO_CACHE = 'wt-audio-v1';
-  var DL_STATIC_CACHE = 'wt-static-v997';
+  var DL_STATIC_CACHE = 'wt-static-v998';
   var DL_MUSIC_CACHE = 'wt-music-v1';
 
   /* What the download saves. One button caches the whole walkthrough:
@@ -2033,6 +2033,10 @@
       var segs0 = state.sidecar.segments || [];
       for (var si = 0; si < segs0.length; si++) {
         if (segs0[si].paragraphId) referenced[segs0[si].paragraphId] = true;
+        var anchors0 = segs0[si].sentenceAnchors || [];
+        for (var ai0 = 0; ai0 < anchors0.length; ai0++) {
+          if (anchors0[ai0].paragraphId) referenced[anchors0[ai0].paragraphId] = true;
+        }
       }
       for (var mi = 0; mi < manifest.length; mi++) {
         var row = manifest[mi];
@@ -2424,6 +2428,38 @@
       if (best) return best;
     }
     return null;
+  }
+
+  /* A sentence anchor may carry an optional paragraphId naming a
+     different block than the segment paragraphId: one timed segment
+     can read a section title, a prose paragraph, a subhead, and the
+     next paragraph in order, or walk from prose into a code block.
+     The anchor paragraphId resolves by the same hash, manifest text,
+     and guarded id order as a segment paragraphId, so a shifted
+     positional id never names the wrong block. Anchors without a
+     paragraphId keep the segment block, exactly as before. Returns
+     null when the named block cannot resolve, and the caller keeps
+     the previous marker target instead of guessing. */
+  function resolveAnchorParagraph(seg, paragraphId) {
+    if (!paragraphId) return null;
+    var probe = { paragraphId: paragraphId, sectionIndex: seg.sectionIndex };
+    var byHash = resolveByParagraphHash(probe);
+    if (byHash) return byHash;
+    if (!state.hashes) {
+      var byText = resolveByManifestText(probe);
+      if (byText) return byText;
+    }
+    var byId = state.unitsById[paragraphId];
+    if (byId) {
+      if (state.hashes) {
+        var entry = manifestEntry(paragraphId);
+        if (entry && entry.hash && byId.hash !== entry.hash) {
+          return resolveByManifestText(probe);
+        }
+      }
+      return byId;
+    }
+    return resolveByManifestText(probe);
   }
 
   /* F-1435 fallback for a term segment whose own reference does not
@@ -5326,6 +5362,10 @@
     for (var i = 0; i < state.sidecar.segments.length; i++) {
       var pid = state.sidecar.segments[i].paragraphId;
       if (pid) s[pid] = true;
+      var anchors = state.sidecar.segments[i].sentenceAnchors || [];
+      for (var a = 0; a < anchors.length; a++) {
+        if (anchors[a].paragraphId) s[anchors[a].paragraphId] = true;
+      }
     }
     state._segParaIds = s;
     return s;
@@ -5679,22 +5719,52 @@
          the comma's idx is the sentence idx times 10000 plus the
          comma's ordinal, so each comma step reads as a new anchor
          and the following scroll pulls the comma into view. */
-      var range = sentenceRangeFor(unit.el, pick.sentence, pick.word);
+      var targetUnit = unit;
+      if (pick.paragraphId && pick.paragraphId !== seg.paragraphId) {
+        targetUnit = resolveAnchorParagraph(seg, pick.paragraphId);
+        if (!targetUnit || !targetUnit.el) {
+          wtLogMiss(seg, 'sentence', pick.paragraphId, 'anchor paragraph not found');
+          return { keep: true };
+        }
+        /* Code narration anchored into a code block marks the code
+           band, never a sentence range inside the minimized code
+           dropdown text. The optional band field names the code
+           section; without it the first band is marked. */
+        var targetIsCode = targetUnit.kind === 'code' || targetUnit.kind === 'code-narration' ||
+          !!(targetUnit.el.closest && (targetUnit.el.closest('pre') ||
+             targetUnit.el.closest('ol.cs-notes') || targetUnit.el.closest('.code-drop')));
+        if (targetIsCode) {
+          var bandUnit = codeBandUnitFor(targetUnit, seg,
+            typeof pick.band === 'number' ? pick.band : null);
+          if (!bandUnit) return { keep: true };
+          bandUnit.anchorParagraphId = pick.paragraphId;
+          return { unit: bandUnit, idx: idx * 10000 };
+        }
+      }
+      var range = sentenceRangeFor(targetUnit.el, pick.sentence, pick.word);
       if (!range) {
-        if (unit && unit.el && isVisibleBox(unit.el)) {
-          return { unit: unit, idx: idx * 10000 };
+        if (targetUnit && targetUnit.el && isVisibleBox(targetUnit.el)) {
+          var whole = { kind: targetUnit.kind, el: targetUnit.el, section: seg.sectionIndex, ordinal: pick.sentence };
+          if (pick.paragraphId) whole.anchorParagraphId = pick.paragraphId;
+          return { unit: whole, idx: idx * 10000 };
         }
         wtLogMiss(seg, 'sentence', pick.sentence, 'sentence/word range not found');
         return { keep: true };
       }
       if (!pick.word) {
-        var punct = punctAnchorFor(seg, sentenceTextMap(unit.el), pick, idx, tIn);
+        var punct = punctAnchorFor(seg, sentenceTextMap(targetUnit.el), pick, idx, tIn);
         /* F-1551: the punct step carries the sentence's Range, so the
            marker stays on the sentence's line (not the comma's line)
            and only moves horizontally to the comma. */
-        if (punct) return { unit: { kind: 'punct', el: unit.el, range: punct.range, sentenceRange: range, section: seg.sectionIndex, ordinal: pick.sentence }, idx: idx * 10000 + punct.ordinal };
+        if (punct) {
+          var punctUnit = { kind: 'punct', el: targetUnit.el, range: punct.range, sentenceRange: range, section: seg.sectionIndex, ordinal: pick.sentence };
+          if (pick.paragraphId) punctUnit.anchorParagraphId = pick.paragraphId;
+          return { unit: punctUnit, idx: idx * 10000 + punct.ordinal };
+        }
       }
-      return { unit: { kind: pick.word ? 'word' : 'sentence', el: unit.el, range: range, section: seg.sectionIndex, ordinal: pick.sentence }, idx: idx * 10000 };
+      var sentenceUnit = { kind: pick.word ? 'word' : 'sentence', el: targetUnit.el, range: range, section: seg.sectionIndex, ordinal: pick.sentence };
+      if (pick.paragraphId) sentenceUnit.anchorParagraphId = pick.paragraphId;
+      return { unit: sentenceUnit, idx: idx * 10000 };
     }
     /* A tool segment can pack several tool steps into one narration
        segment (DDPG Training names steps 1 to 3 in one segment).
@@ -6110,6 +6180,20 @@
             state.anchorIdx = anchor.idx;
             state.anchorUnit = anchor.unit;
             displayUnit = anchor.unit;
+            /* A sentence anchor naming another block moves the marker
+               mid segment, so the block change, not only the segment
+               change, opens that block dropdown and follows it. Code
+               band paint clears when the walk leaves the code block. */
+            if (anchorChanged && anchor.unit.anchorParagraphId &&
+                anchor.unit.anchorParagraphId !== seg.paragraphId) {
+              openEqDrop(anchor.unit, seg);
+              openFigDrop(anchor.unit, seg);
+              openCodeDrop(anchor.unit, seg);
+              if (state.following && anchor.unit.el) scrollToElement(anchor.unit.el);
+            }
+            if (anchorChanged && anchor.unit.anchorParagraphId &&
+                !(anchor.unit.el && anchor.unit.el.closest &&
+                anchor.unit.el.closest('pre'))) clearCodeBand();
           } else if (anchor && anchor.keep && state.anchorUnit) {
             /* The latest passed anchor's target does not exist on the
                page (a question segment names a word from the spoken

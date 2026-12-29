@@ -8971,3 +8971,7 @@ Collect only, feedback not cleared. Figure 1 was 4 texts at 21px on a 640 plate,
 ## Adapter step plus too big, checks812, 2026-12-28
 
 Collect only, feedback not cleared. Ramin said some plus signs are too big, and the huge plots census fixed the seed pages, but a source census for tool glyph font sizes over 20px still found the adapter step flow plus at 26px, the only non-parked lane hit, with the same rule on parked lora. Generic lesson for Gemini: census every tool glyph class by computed font size at phone width, not only svg text, and fail any plus, arrow, or operator glyph over normal text size outside headings and stat numbers, parked pages named exception only. Ear, phone, marker, KaTeX UNTESTED.
+
+## Inception figure 5 label shortening, 2026-12-28
+
+Collect only, feedback not cleared. Figure 5 carried five long sentence labels over script drawn slabs and cost bars whose geometry already taught the point, so the labels are now short names and the cut wording moved to the fig-drop note, slab thickness is channels, the dashed outline is the cost without the reduce, and the concatenated output never changes. All five svg ids and the figure and drop ids are preserved in order, no spoken words changed, narration splice check owed part only on unit 30, no synthesis. Generic lesson for Gemini: script drawn figures hide labels from the SVG census, so count script text too, and long sentence labels belong in fig-drop notes instead of on the plate. Ear, phone, marker, KaTeX, rendered UNTESTED.

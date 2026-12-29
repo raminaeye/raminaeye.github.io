@@ -194,4 +194,55 @@
     window.addEventListener('load', reserveDpoHeights);
     show(0);
   })();
-  
+
+/* Figure 4: the log-probability gap slider moves the policy bars, the
+   implicit reward bars, the margin bar, and the push weight marker.
+   Beta stays fixed at 0.50, so margin = 0.50 * gap and the push
+   weight is the sigmoid of minus the margin. */
+(function () {
+  var slider = document.getElementById('dpoF4Gap');
+  if (!slider) return;
+  var BETA = 0.5;
+  function lx(v) { return 168 + (v + 3) / 3 * 176; }
+  function rx(v) { return 266 + v * 104; }
+  function cx(v) { return 176 + (v + 2) / 4 * 192; }
+  function cy(p) { return 462 - p * 40; }
+  function bar(id, x0, x1) {
+    var el = document.getElementById(id);
+    el.setAttribute('x', Math.min(x0, x1).toFixed(1));
+    el.setAttribute('width', Math.max(Math.abs(x1 - x0), 1).toFixed(1));
+  }
+  function signed(v) { return (v >= 0 ? '+' : '') + v.toFixed(2); }
+  function draw() {
+    var g = +slider.value;
+    var polW = -1.2 + g / 2, polL = -1.4 - g / 2;
+    var rewW = BETA * g / 2, rewL = -BETA * g / 2;
+    var margin = BETA * g;
+    var push = 1 / (1 + Math.exp(margin));
+    bar('dpoF4-pol-w', 168, lx(polW));
+    bar('dpoF4-pol-l', 168, lx(polL));
+    document.getElementById('dpoF4-pol-w-val').textContent = polW.toFixed(1);
+    document.getElementById('dpoF4-pol-l-val').textContent = polL.toFixed(1);
+    bar('dpoF4-rew-w', rx(0), rx(rewW));
+    bar('dpoF4-rew-l', rx(0), rx(rewL));
+    document.getElementById('dpoF4-rew-w-val').textContent = signed(rewW);
+    document.getElementById('dpoF4-rew-l-val').textContent = signed(rewL);
+    bar('dpoF4-margin', rx(0), rx(margin));
+    document.getElementById('dpoF4-margin-val').textContent = signed(margin);
+    var dot = document.getElementById('dpoF4-push-dot');
+    dot.setAttribute('cx', cx(g).toFixed(1));
+    dot.setAttribute('cy', cy(push).toFixed(1));
+    var line = document.getElementById('dpoF4-push-line');
+    line.setAttribute('x1', cx(g).toFixed(1));
+    line.setAttribute('x2', cx(g).toFixed(1));
+    line.setAttribute('y1', cy(push).toFixed(1));
+    document.getElementById('dpoF4-push-val').textContent = push.toFixed(2);
+    document.getElementById('dpoF4GapVal').textContent = g.toFixed(2);
+    document.getElementById('dpoF4Readout').textContent =
+      'Log-probability gap ' + g.toFixed(2) + ', beta fixed 0.50, margin ' +
+      margin.toFixed(2) + ', push weight ' + push.toFixed(2) +
+      '. Illustrative units.';
+  }
+  slider.addEventListener('input', draw);
+  draw();
+})();

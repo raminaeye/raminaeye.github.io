@@ -42,3 +42,13 @@
       };
     })();
     
+(function(){var s=document.getElementById('jtGapSlider');if(!s)return;
+function X(g){return 200+g*38;} function Y(v){return 186-v*150;}
+function show(){var g=+s.value/10,p=1/(1+Math.exp(-g)),pull=p*(1-p);
+document.getElementById('jtGapVal').textContent=g.toFixed(1);
+s.setAttribute('aria-valuetext','gap '+g.toFixed(1));
+var gd=document.getElementById('jtPlotGuide');gd.setAttribute('x1',X(g));gd.setAttribute('x2',X(g));
+var a=document.getElementById('jtPlotSigDot');a.setAttribute('cx',X(g));a.setAttribute('cy',Y(p));
+var b=document.getElementById('jtPlotPullDot');b.setAttribute('cx',X(g));b.setAttribute('cy',Y(4*pull));
+document.getElementById('jtPlotOut').textContent='Gap '+g.toFixed(1)+': the right call wins with chance '+p.toFixed(2)+', and the training pull is '+pull.toFixed(2)+', strongest at even odds.';}
+s.addEventListener('input',show);show();})();

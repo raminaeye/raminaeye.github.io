@@ -28,7 +28,7 @@ siteWalk('bnWalk', { n: 5, eq: [[], [0], [1], [2], [3]], read: [
       var r = document.createElementNS(NS, 'rect'); r.setAttribute('x', String(28 + i * (w + 4))); r.setAttribute('y', '36'); r.setAttribute('width', String(w)); r.setAttribute('height', String(h)); r.setAttribute('rx', '4'); r.setAttribute('class', 'nb2-tile'); r.setAttribute('style', 'fill:var(--fig-panel);stroke:var(--fig-border);stroke-width:1.2px'); gt.appendChild(r);
       var l = document.createElementNS(NS, 'rect'); l.setAttribute('x', String(28 + i * (w + 4))); l.setAttribute('y', '50'); l.setAttribute('width', String(w)); l.setAttribute('height', '14'); l.setAttribute('class', 'nb2-lit'); l.setAttribute('style', 'fill:var(--fig-amber-fill);stroke:var(--fig-amber);stroke-width:1.6px'); gt.appendChild(l);
     }
-    var t = document.createElementNS(NS, 'text'); t.setAttribute('x', '28'); t.setAttribute('y', '22'); t.setAttribute('style', 'font-size:13px;font-weight:400;fill:var(--fig-muted)');
+    var t = document.createElementNS(NS, 'text'); t.setAttribute('x', '28'); t.setAttribute('y', '22'); t.setAttribute('style', 'font-size:15px;font-weight:400;fill:var(--fig-muted)');
     t.textContent = 'one channel lit in every image'; gt.appendChild(t);
   }
   var READ = { 32: 'Large batch: a steady mean, so BatchNorm\u2019s dots stay tight.',

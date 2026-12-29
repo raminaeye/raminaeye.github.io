@@ -25,10 +25,10 @@
   (function () { var g = document.getElementById('gnFamRows'); if (!g) return;
     var rows = [['G = 1: LayerNorm', 1], ['GroupNorm', 4], ['G = C: InstanceNorm', 8]];
     var rowIds = ['gn-fam-ln', 'gn-fam-gn', 'gn-fam-in'];
-    rows.forEach(function (r, k) { var y = 56 + k * 96, rg = el('g', { id: rowIds[k] }, g);
-      var t = el('text', { x: 32, y: y - 14, style: 'fill:var(--fig-ink);font-size:21px;font-weight:400' }, rg); t.textContent = r[0];
-      for (var c = 0; c < 8; c++) { el('rect', { x: 32 + c * 72, y: y, width: 56, height: 36, rx: 5, style: 'fill:var(--fig-panel);stroke:var(--fig-border);stroke-width:1px' }, rg); }
-      var per = 8 / r[1]; for (var q = 0; q < r[1]; q++) el('rect', { x: 28 + q * per * 72, y: y - 6, width: per * 72 - 8, height: 48, rx: 8, 'class': 'gn-br', style: 'stroke:' + GC[q % 4] }, rg); });
+    rows.forEach(function (r, k) { var y = 35 + k * 60, rg = el('g', { id: rowIds[k] }, g);
+      var t = el('text', { x: 20, y: y - 9, style: 'fill:var(--fig-ink);font-size:15px;font-weight:400' }, rg); t.textContent = r[0];
+      for (var c = 0; c < 8; c++) { el('rect', { x: 20 + c * 45, y: y, width: 35, height: 23, rx: 3, style: 'fill:var(--fig-panel);stroke:var(--fig-border);stroke-width:1px' }, rg); }
+      var per = 8 / r[1]; for (var q = 0; q < r[1]; q++) el('rect', { x: 18 + q * per * 45, y: y - 4, width: per * 45 - 5, height: 30, rx: 5, 'class': 'gn-br', style: 'stroke:' + GC[q % 4] }, rg); });
   })();
   /* Walkthrough */
   (function () { var g = document.getElementById('gnWalkSheets'); if (!g) return;
@@ -49,14 +49,14 @@
   (function () { var fig = document.getElementById('gnGroupFig'); if (!fig) return;
     var Gs = [1, 2, 4, 8, 16], gS = fig.querySelector('.gt-sheets'), gB = fig.querySelector('.gt-br'), gO = fig.querySelector('.gt-other');
     var sl = fig.querySelector('#gnG'), bt = fig.querySelector('.gn-norm'), rd = fig.querySelector('.gt-read'), gv = fig.querySelector('.gn-gv');
-    var S = 26, W = 3 * S, GAP = 20, X0 = 28, Y0 = 28, cells = [], brs = [];
-    for (var c = 0; c < 16; c++) cells.push(sheet(gS, X0 + (c % 4) * (W + GAP), Y0 + Math.floor(c / 4) * (W + GAP + 6), S));
+    var S = 16.25, W = 3 * S, GAP = 12.5, X0 = 18, Y0 = 18, cells = [], brs = [];
+    for (var c = 0; c < 16; c++) cells.push(sheet(gS, X0 + (c % 4) * (W + GAP), Y0 + Math.floor(c / 4) * (W + GAP + 4), S));
     for (var k = 0; k < 16; k++) brs.push(el('rect', { rx: 6, 'class': 'gn-br' }, gB));
-    for (c = 0; c < 16; c++) { var r = el('rect', { x: 472 + (c % 4) * 26, y: 84 + Math.floor(c / 4) * 26, width: 22, height: 22, style: 'fill:' + col(OFF[(c * 7) % 16] * 0.8) + ';stroke:var(--fig-border);stroke-width:1px' }, gO); }
+    for (c = 0; c < 16; c++) { var r = el('rect', { x: 295 + (c % 4) * 16.25, y: 53 + Math.floor(c / 4) * 16.25, width: 14, height: 14, style: 'fill:' + col(OFF[(c * 7) % 16] * 0.8) + ';stroke:var(--fig-border);stroke-width:1px' }, gO); }
     gO.setAttribute('class', 'gn-off');
     var normed = true;
     function boxOf(c0, c1) { var r0 = Math.floor(c0 / 4), r1 = Math.floor(c1 / 4), x0 = (r0 === r1) ? c0 % 4 : 0, x1 = (r0 === r1) ? c1 % 4 : 3;
-      return { x: X0 + x0 * (W + GAP) - 5, y: Y0 + r0 * (W + GAP + 6) - 5, w: (x1 - x0 + 1) * W + (x1 - x0) * GAP + 10, h: (r1 - r0 + 1) * W + (r1 - r0) * (GAP + 6) + 10 }; }
+      return { x: X0 + x0 * (W + GAP) - 3, y: Y0 + r0 * (W + GAP + 4) - 3, w: (x1 - x0 + 1) * W + (x1 - x0) * GAP + 6, h: (r1 - r0 + 1) * W + (r1 - r0) * (GAP + 4) + 6 }; }
     function draw() { var G = Gs[+sl.value], per = 16 / G, V = normed ? norm(X, G) : X;
       gv.textContent = ''; sl.setAttribute('aria-valuetext', 'groups');
       cells.forEach(function (cs, c) { paint(cs, V[c]); });
@@ -75,10 +75,10 @@
     var dim = [0.2, 0.3, 0.25, 0.35, 0.3, 0.2, 0.25, 0.3, 0.35].map(function (v) { return v - 1.0; });
     var hi = [2.0, -1.8, 1.6, -1.5, 1.9, -1.7, 1.4, -2.0, 1.8];
     function inorm(v) { var mu = v.reduce(function (a, b) { return a + b; }, 0) / 9, sd = Math.sqrt(v.reduce(function (a, b) { return a + (b - mu) * (b - mu); }, 0) / 9 + 1e-5); return v.map(function (x) { return (x - mu) / sd; }); }
-    [['before', [dim, hi], 32, 'gn-style-before'], ['after InstanceNorm', [inorm(dim), inorm(hi)], 352, 'gn-style-after']].forEach(function (p) {
+    [['before', [dim, hi], 20, 'gn-style-before'], ['after InstanceNorm', [inorm(dim), inorm(hi)], 220, 'gn-style-after']].forEach(function (p) {
       var pg = el('g', { id: p[3] }, g);
-      var t = el('text', { x: p[2] + 126, y: 40, 'text-anchor': 'middle', style: 'fill:var(--fig-ink);font-size:21px;font-weight:400' }, pg); t.textContent = p[0];
-      p[1].forEach(function (v, j) { var cs = sheet(pg, p[2] + j * 144, 64, 36); paint(cs, v); var l = el('text', { x: p[2] + j * 144 + 54, y: 202, 'text-anchor': 'middle', 'class': 'mtd-sub', style: 'font-size:21px;font-weight:400' }, pg); l.textContent = j ? 'channel 2' : 'channel 1'; });
+      var t = el('text', { x: p[2] + 79, y: 25, 'text-anchor': 'middle', style: 'fill:var(--fig-ink);font-size:15px;font-weight:400' }, pg); t.textContent = p[0];
+      p[1].forEach(function (v, j) { var cs = sheet(pg, p[2] + j * 90, 40, 22.5); paint(cs, v); var l = el('text', { x: p[2] + j * 90 + 34, y: 126, 'text-anchor': 'middle', 'class': 'mtd-sub', style: 'font-size:15px;font-weight:400' }, pg); l.textContent = j ? 'channel 2' : 'channel 1'; });
     });
   })();
 })();

@@ -17,10 +17,13 @@
       div: [283, 44, 283, 196], lx: 8, rx: 292, X0L: 70, BWL: 180, X0R: 356, BWR: 170,
       L1: 86, L2: 146, R1: 86, R2: 146, lNote: [160, 216], rNote: [441, 216],
       meanY: 70, lDashTop: 76, rDashTop: 76, sm: 12, md: 14 };
-    var PHONE = { W: 300, H: 348, title: [150, 22], lLab: [150, 48], rLab: [150, 232],
-      div: [10, 208, 290, 208], lx: 4, rx: 4, X0L: 56, BWL: 196, X0R: 56, BWR: 190,
-      L1: 84, L2: 138, R1: 248, R2: 292, lNote: [150, 198], rNote: [150, 338],
-      meanY: 72, lDashTop: 78, rDashTop: 240, sm: 13.5, md: 15 };
+    var PHONE = { W: 380, H: 252, title: [190, 24], titleSize: 20,
+      lLab: [95, 48], rLab: [285, 48],
+      div: [190, 44, 190, 196], lx: 12, rx: 202, X0L: 12, BWL: 164,
+      X0R: 202, BWR: 164,
+      L1: 90, L2: 158, R1: 90, R2: 158, lNote: [95, 236], rNote: [190, 214],
+      meanY: 214, lDashTop: 78, rDashTop: 78, sm: 16, md: 17,
+      taskAbove: true };
     var LY = DESK, X0L, BWL, X0R, BWR, ROW1, ROW2;
     function pickLayout() {
       var w = svg.getBoundingClientRect().width || window.innerWidth;
@@ -118,6 +121,16 @@
             var ln = parseInt(ws[i].getAttribute('data-eqline'), 10);
             ws[i].classList.toggle('eq-active', stepped && lines.indexOf(ln) >= 0);
           }
+          /* Height split: only the active stage's equation dropdowns stand in
+             the card, heads included. A dropdown the reader or the marker
+             opens stays visible through its eq-open class in page.css. */
+          card.querySelectorAll('.eq-drop').forEach(function (el2) {
+            var on = false;
+            el2.querySelectorAll('[data-eqline]').forEach(function (el3) {
+              if (lines.indexOf(parseInt(el3.getAttribute('data-eqline'), 10)) !== -1) on = true;
+            });
+            el2.classList.toggle('eq-step-on', on);
+          });
           var items = card.querySelectorAll('.eq-item');
           for(var i = 0; i < items.length; i++){
             var show = !stepped;
@@ -153,7 +166,7 @@
       while (svg.firstChild) svg.removeChild(svg.firstChild);
       pickLayout();
       var R1 = LY.R1, R2 = LY.R2;
-      var tt = tx(LY.title[0], LY.title[1], titles[k], 16, 'middle', INK, 700);
+      var tt = tx(LY.title[0], LY.title[1], titles[k], LY.titleSize || 16, 'middle', INK, 700);
       if (titles[k].indexOf('\u03b1') >= 0) {
         var tp = titles[k].split('\u03b1'); tt.textContent = tp[0];
         var tav = el('tspan', { 'class': 'mvar' }); tav.textContent = '\u03b1'; tt.appendChild(tav);
@@ -166,9 +179,9 @@
       svg.appendChild(el('line', { x1: LY.div[0], y1: LY.div[1], x2: LY.div[2], y2: LY.div[3], stroke: '#e2e8f0', 'stroke-width': 1 }));
       /* LEFT group: loudness bars (log scale), always drawn. */
       var lg = el('g', { 'data-eqk': 'Gw' });
-      lg.appendChild(tx(LY.lx, ROW1 + 15, 'task 1', LY.sm, 'start', MUT));
+      lg.appendChild(tx(LY.lx, LY.taskAbove ? ROW1 - 6 : ROW1 + 15, 'task 1', LY.sm, 'start', MUT));
       lg.appendChild(barX(X0L, ROW1, logxL(3), CG));
-      lg.appendChild(tx(LY.lx, ROW2 + 15, 'task 2', LY.sm, 'start', MUT));
+      lg.appendChild(tx(LY.lx, LY.taskAbove ? ROW2 - 6 : ROW2 + 15, 'task 2', LY.sm, 'start', MUT));
       lg.appendChild(barX(X0L, ROW2, logxL(300), CG));
       lg.appendChild(tx(LY.lNote[0], LY.lNote[1], 'log scale', LY.sm, 'middle', MUT));
       if (k < 2) {
@@ -182,24 +195,24 @@
       var rg = el('g', { 'data-eqk': 'w' });
       if (k === 2) {
         var o1 = linxR(1), n1 = linxR(1.0015), o2 = linxR(1), n2 = linxR(0.85);
-        rg.appendChild(tx(LY.rx, R1 + 15, 'task 1', LY.sm, 'start', MUT));
+        rg.appendChild(tx(LY.rx, LY.taskAbove ? R1 - 6 : R1 + 15, 'task 1', LY.sm, 'start', MUT));
         rg.appendChild(barX(X0R, R1, o1, '#d5dbdb'));
         rg.appendChild(barX(X0R, R1, n1, CW));
-        rg.appendChild(tx(LY.rx, R2 + 15, 'task 2', LY.sm, 'start', MUT));
+        rg.appendChild(tx(LY.rx, LY.taskAbove ? R2 - 6 : R2 + 15, 'task 2', LY.sm, 'start', MUT));
         rg.appendChild(barX(X0R, R2, o2, '#d5dbdb'));
         rg.appendChild(barX(X0R, R2, n2, CW));
         rg.appendChild(tx(LY.rNote[0], LY.rNote[1], 'the weights moved a little', LY.sm, 'middle', MUT));
       } else if (k === 3) {
         var w1 = linxR(1.082), w2 = linxR(0.918);
-        rg.appendChild(tx(LY.rx, R1 + 15, 'task 1', LY.sm, 'start', MUT));
+        rg.appendChild(tx(LY.rx, LY.taskAbove ? R1 - 6 : R1 + 15, 'task 1', LY.sm, 'start', MUT));
         rg.appendChild(barX(X0R, R1, w1, CW));
-        rg.appendChild(tx(LY.rx, R2 + 15, 'task 2', LY.sm, 'start', MUT));
+        rg.appendChild(tx(LY.rx, LY.taskAbove ? R2 - 6 : R2 + 15, 'task 2', LY.sm, 'start', MUT));
         rg.appendChild(barX(X0R, R2, w2, CW));
       } else {
         var u = linxR(1);
-        rg.appendChild(tx(LY.rx, R1 + 15, 'task 1', LY.sm, 'start', MUT));
+        rg.appendChild(tx(LY.rx, LY.taskAbove ? R1 - 6 : R1 + 15, 'task 1', LY.sm, 'start', MUT));
         rg.appendChild(barX(X0R, R1, u, CW));
-        rg.appendChild(tx(LY.rx, R2 + 15, 'task 2', LY.sm, 'start', MUT));
+        rg.appendChild(tx(LY.rx, LY.taskAbove ? R2 - 6 : R2 + 15, 'task 2', LY.sm, 'start', MUT));
         rg.appendChild(barX(X0R, R2, u, CW));
       }
       if (k < 2) rg.classList.add('eq-dim');
@@ -225,7 +238,8 @@
         tg.appendChild(dash(t1, ROW1 - 6, ROW1 + BH + 6, TGT));
         tg.appendChild(tx(t1, ROW1 - 12, 'target', LY.sm, 'middle', TGT));
         tg.appendChild(dash(t2, ROW2 - 6, ROW2 + BH + 6, TGT));
-        tg.appendChild(tx(t2, ROW2 + BH + 20, 'target', LY.sm, 'middle', TGT));
+        if (LY.taskAbove) tg.appendChild(tx(t2 + 6, ROW2 + BH + 20, 'target', LY.sm, 'start', TGT));
+        else tg.appendChild(tx(t2, ROW2 + BH + 20, 'target', LY.sm, 'middle', TGT));
         svg.appendChild(tg);
       } else if (k === 3) {
         var b = linxR(1);
@@ -252,6 +266,12 @@
       d.addEventListener('click', function () { go(parseInt(d.getAttribute('data-s'), 10)); });
     });
     render(0);
+    /* The shared chrome splits the source dropdowns on
+       DOMContentLoaded, after this script first runs; resync then
+       so the active step's dropdowns carry eq-step-on. */
+    document.addEventListener('DOMContentLoaded', function () {
+      syncEq('gsStepEq', EQMAP[cur].lines, EQMAP[cur].terms);
+    });
     /* KaTeX builds the .eqt spans after this script runs; re-sync then. */
     document.addEventListener('sitemath:ready', function () {
       syncEq('gsStepEq', EQMAP[cur].lines, EQMAP[cur].terms);

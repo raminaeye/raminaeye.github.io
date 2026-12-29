@@ -80,3 +80,27 @@ siteWalk('recipe-walk', { n: 4, read: ['① the slice\u2019s mean', '② its spr
   tg.addEventListener('click', function () { norm = !norm; tg.classList.toggle('active', norm); tg.setAttribute('aria-pressed', norm ? 'true' : 'false'); go(true); });
   go(false);
 })();
+(function () {
+  var fig = document.getElementById('normDist'); if (!fig) return;
+  var sl = fig.querySelector('#normDrift'), rd = fig.querySelector('.normDist-read');
+  var pin = fig.querySelector('.nd-in'), pout = fig.querySelector('.nd-out');
+  var din = fig.querySelector('.nd-in-dot'), dout = fig.querySelector('.nd-out-dot');
+  function X(v) { return 210 + v * 39.5; }
+  function curve(mu, sd) { var d = '';
+    for (var i = 0; i <= 80; i++) { var v = -4 + i * 0.10625;
+      var y = 248 - 175 * Math.exp(-(v - mu) * (v - mu) / (2 * sd * sd)) / sd;
+      d += (i ? 'L' : 'M') + X(v).toFixed(1) + ' ' + Math.max(48, y).toFixed(1) + ' '; }
+    return d; }
+  function draw() { var t = +sl.value / 100, mu = -0.1 + 2.1 * t, sd = 0.75 + 0.95 * t;
+    pin.setAttribute('d', curve(mu, sd)); pout.setAttribute('d', curve(0, 1));
+    din.setAttribute('cx', X(mu)); din.setAttribute('cy', Math.max(48, 248 - 175 / sd));
+    dout.setAttribute('cy', 73);
+    rd.textContent = t < 0.25 ? 'The input is already near zero, so normalization barely moves it. The normalized curve stays at zero center with unit spread.' :
+      t < 0.7 ? 'The input center has drifted right of zero and its spread has widened. Normalization pulls the teal curve back to zero center with unit spread.' :
+      'The input has drifted far right and spread wide. Normalization still pins the teal curve at zero center with unit spread.';
+  }
+  sl.addEventListener('input', draw);
+  var demo = document.getElementById('normDistTool');
+  if (demo) demo.wtStep = function (o) { sl.value = [10, 55, 95][Math.max(0, Math.min(2, o | 0))]; draw(); };
+  draw();
+})();

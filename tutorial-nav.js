@@ -118,6 +118,7 @@
     ["decoding.html", "Decoding", "Decoding", "LLMs"],
     ["beam-search.html", "Beam Search", "Beam Search", "LLMs"],
     ["sampling.html", "Sampling the Next Token", "Sampling the Next Token", "LLMs"],
+    ["speculative-decoding.html", "Speculative Decoding", "Speculative Decoding", "LLMs"],
     ["mixture-of-experts.html", "Mixture of Experts", "Mixture of Experts (MoE)", "LLMs"],
     ["mixture-of-experts-designs.html", "Mixture of Experts Designs", "Mixture of Experts Designs", "LLMs"],
     ["moe-bias-balancing.html", "Balancing", "Auxiliary-Loss-Free Load Balancing", "LLMs"],
@@ -310,6 +311,7 @@
     "grouped-query-attention.html": "MQA and GQA",
     "multi-head-latent-attention.html": "Latent Attention",
     "sliding-window-attention.html": "Sliding Window",
+    "hybrid-attention-rhythms.html": "Hybrid Rhythms",
     "linear-attention.html": "Linear Attention",
     "gated-delta-rule.html": "Gated Delta Rule",
     "chunkwise-parallel-training.html": "Chunkwise Training",
@@ -326,6 +328,7 @@
     "decoding.html": "Decoding",
     "beam-search.html": "Beam Search",
     "sampling.html": "Sampling the Next Token",
+    "speculative-decoding.html": "Speculative Decoding",
     "mixture-of-experts.html": "Mixture of Experts",
     "mixture-of-experts-designs.html": "Mixture of Experts Designs",
     "moe-bias-balancing.html": "Balancing",
@@ -429,7 +432,7 @@
   /* PODCAST-HOOK (tutorial-podcasts/player/PLAN.md): load the listen row. */
   try {
     var pcs = document.createElement('script');
-    pcs.src = href('podcast-player.js?v=20261231ud');
+    pcs.src = href('podcast-player.js?v=20261231ue');
     pcs.async = true;
     (document.head || document.documentElement).appendChild(pcs);
   } catch (e) { /* nav keeps working */ }
@@ -440,7 +443,7 @@
      busts the cache; the registry is baked into the script. */
   try {
     var wts = document.createElement('script');
-    wts.src = href('walkthrough-player.js?v=20261231ud');
+    wts.src = href('walkthrough-player.js?v=20261231ue');
     wts.async = true;
     (document.head || document.documentElement).appendChild(wts);
   } catch (e) { /* nav keeps working */ }

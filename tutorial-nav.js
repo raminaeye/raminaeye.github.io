@@ -104,6 +104,7 @@
     ["linear-attention.html", "Linear Attention", "Linear Attention", "Transformers"],
     ["gated-delta-rule.html", "Gated Delta Rule", "The Gated Delta Rule", "Transformers"],
     ["chunkwise-parallel-training.html", "Chunkwise Training", "Chunkwise Parallel Training", "Transformers"],
+    ["gated-linear-attention.html", "Gated Linear", "Per-Channel Gated Linear Attention", "Transformers"],
     ["attention-sinks.html", "Attention Sinks", "Attention Sinks and Streaming Generation", "Transformers"],
     ["adapter.html", "Bottleneck Adapters", "Bottleneck Adapters and Compacter", "Transformers"],
     ["lora.html", "LoRA", "LoRA and QLoRA", "Transformers"],
@@ -315,6 +316,7 @@
     "linear-attention.html": "Linear Attention",
     "gated-delta-rule.html": "Gated Delta Rule",
     "chunkwise-parallel-training.html": "Chunkwise Training",
+    "gated-linear-attention.html": "Gated Linear",
     "attention-sinks.html": "Attention Sinks",
     "adapter.html": "Bottleneck Adapters",
     "conformer.html": "Conformer Block",
@@ -432,7 +434,7 @@
   /* PODCAST-HOOK (tutorial-podcasts/player/PLAN.md): load the listen row. */
   try {
     var pcs = document.createElement('script');
-    pcs.src = href('podcast-player.js?v=20261231uv');
+    pcs.src = href('podcast-player.js?v=20261231uw');
     pcs.async = true;
     (document.head || document.documentElement).appendChild(pcs);
   } catch (e) { /* nav keeps working */ }
@@ -443,7 +445,7 @@
      busts the cache; the registry is baked into the script. */
   try {
     var wts = document.createElement('script');
-    wts.src = href('walkthrough-player.js?v=20261231uv');
+    wts.src = href('walkthrough-player.js?v=20261231uw');
     wts.async = true;
     (document.head || document.documentElement).appendChild(wts);
   } catch (e) { /* nav keeps working */ }

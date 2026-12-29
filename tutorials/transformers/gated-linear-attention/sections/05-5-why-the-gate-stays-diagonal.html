@@ -1,0 +1,26 @@
+
+<h2 id="training"><span class="secnum">5</span> Why the gate stays diagonal</h2>
+<p>A full gate matrix could fade and rotate the state at once, but it would break the <var class="term term-model">chunkwise parallel training</var> form. Inside a chunk, the effect of the gates between two tokens has to fold into the query and key products so the chunk stays a matrix multiplication. A diagonal gate factors cleanly. The cumulative product of gate values along the chunk rescales queries one way and keys the other way, channel by channel.</p>
+<p>In practice the products are accumulated as <var class="term term-model">cumulative log gates</var>, sums of logarithms instead of long products of numbers below one, which keeps the rescaling numerically tame inside a chunk. The state handed between chunks carries the accumulated fade, exactly as in the scalar case.</p>
+<div class="code-drop" id="glaCode-drop"><button type="button" class="code-drop-head" aria-expanded="false" aria-controls="glaCode-drop-body">Gated step and chunk rescaling in code</button><div class="code-drop-body" id="glaCode-drop-body">
+<pre class="cs" data-cs="1-4,6-9,11-14" role="region" tabindex="0" aria-label="Gated linear attention code listing, scroll sideways for long lines"><code class="language-python">def gated_step(state, query, key, value, gate):
+    # gate has one entry per key channel, rows fade first
+    state = gate[:, None] * state + outer(key, value)
+    return query @ state, state
+
+def chunk_rescale(queries, keys, gates):
+    # cumulative log gates fold the fade into q and k
+    log_cum = cumsum(log(gates), axis=0)
+    return queries * exp(log_cum), keys * exp(-log_cum)
+
+def gate_from_token(token, low_rank, temperature):
+    # a small projection, squashed toward remembering
+    raw = sigmoid(low_rank(token))
+    return raw ** (1.0 / temperature)</code></pre>
+<ol class="cs-notes">
+<li><span class="cs-n">1</span>The recurrent step scales state rows by the gate vector, then writes.</li>
+<li><span class="cs-n">2</span>Inside a chunk, cumulative log gates rescale queries and keys so pairwise products carry the fade.</li>
+<li><span class="cs-n">3</span>The gate comes from the token through a small projection, biased toward keeping memory.</li>
+</ol>
+</div></div>
+<p>Later designs reuse the same diagonal idea inside the delta rule. Kimi Delta Attention keeps the erase and write of the gated delta rule and replaces its scalar decay with a channel-wise diagonal gate, so the editing state also gets one lifetime per key channel.</p>

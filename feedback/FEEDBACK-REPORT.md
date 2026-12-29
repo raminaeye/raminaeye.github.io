@@ -9111,3 +9111,7 @@ Skill proposal, collect only, sessions never edit skills: add this gate
 to tutorial-studio testing references and local-testing-craft standard
 tools, with seed recall 16079 and 16080 required before any audit
 change lands.
+
+
+## Lessons collect only, separator announcement census 2026-12-29
+- Finding, 93 bare hr separators across 15 transformer pages were announced as separators with no meaning, generic lesson is a census gate counts hr without aria-hidden in source every round, collect only.

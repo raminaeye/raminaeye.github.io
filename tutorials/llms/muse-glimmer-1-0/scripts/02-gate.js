@@ -7,8 +7,8 @@ function render(announce){
 var g=Number(slider.value)/100, gw=Math.round(92*g), ow=Math.round(150*g), ticks='';
 for(var i=0;i<8;i++){var x=34+i*16;ticks+='<line x1="'+x+'" y1="216" x2="'+x+'" y2="230" style="stroke:var(--fig-blue);stroke-width:4px"/>';}
 svg.innerHTML='<defs><marker id="gateArr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M1 1.5 L9 5 L1 8.5 z" style="fill:var(--fig-muted)"/></marker></defs>'
-+arrow('M150 272 L150 244 L86 244 L86 240')+arrow('M190 272 L190 244 L254 244 L254 240')
-+arrow('M86 188 L86 162')+arrow('M254 188 L254 176 L150 176 L150 162')
++arrow('M150 272 L150 240')+arrow('M190 272 L190 240')
++arrow('M86 188 L86 162')+arrow('M186 188 L186 162')
 +arrow('M110 112 L110 70 L154 70')+arrow('M270 112 L270 70 L186 70')
 +arrow('M170 56 L170 48')
 +box(95,10,150,36,'var(--fig-amber-fill)','var(--fig-amber)')

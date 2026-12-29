@@ -145,7 +145,7 @@
        timers.forEach(function (t) { clearTimeout(t); });
        timers = [];
        playing = false;
-       playBtn.textContent = 'Play';
+       playBtn.textContent = 'Play'; playBtn.setAttribute('aria-label', 'Play the eigenfaces demo');
        keptEl.setAttribute('aria-live', 'polite');
        if (was && announce) { var h = keptEl.innerHTML; keptEl.innerHTML = ''; keptEl.innerHTML = h; }
      }
@@ -155,7 +155,7 @@
        playing = true;
        keptEl.setAttribute('aria-live', 'off');
        faceRest();
-       playBtn.textContent = 'Stop';
+       playBtn.textContent = 'Stop'; playBtn.setAttribute('aria-label', 'Stop the eigenfaces demo');
        if (typeof playScrollEnsure === 'function') { try { playScrollEnsure(document.getElementById('eigFigDemo')); } catch (e) {} }
        var STEP_MS = 3000;
        var seq = [1, 2, 3, 4, 5, 6, 7];

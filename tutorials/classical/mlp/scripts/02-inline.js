@@ -189,7 +189,7 @@
      var shown = true;   /* the fit is drawn from load, at the default 3 hinges */
      function stop() {
        if (playTimer) { clearTimeout(playTimer); playTimer = null; }
-       if (playBtn) playBtn.textContent = 'Play';
+       if (playBtn) { playBtn.textContent = 'Play'; playBtn.setAttribute('aria-label', 'Play the hinge fit'); }
        if (stats) {
          var settled = stats.textContent;
          stats.setAttribute('aria-live', 'polite');
@@ -246,7 +246,7 @@
        if (demo) playScrollEnsure(demo);
        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) { stop(); playN = 1; slider.value = '8'; update(); return; }
        playN = 1;
-       playBtn.textContent = 'Stop';
+       playBtn.textContent = 'Stop'; playBtn.setAttribute('aria-label', 'Stop the hinge fit');
        if (stats) stats.setAttribute('aria-live', 'off');
        tick();
      });

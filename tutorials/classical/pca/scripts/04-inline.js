@@ -348,7 +348,7 @@
      function stop(announce) {
        var was = !!timer;
        if (timer) { clearTimeout(timer); timer = null; }
-       playBtn.textContent = 'Play';
+       playBtn.textContent = 'Play'; playBtn.setAttribute('aria-label', 'Play the PCA pipeline');
        narr.setAttribute('aria-live', 'polite');
        if (was && announce) { var t = narr.textContent; narr.textContent = ''; narr.textContent = t; }
      }
@@ -373,7 +373,7 @@
        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) { go(6); return; }
        narr.setAttribute('aria-live', 'off');
        if (stage >= 6) { stage = 1; render(); }
-       playBtn.textContent = 'Stop';
+       playBtn.textContent = 'Stop'; playBtn.setAttribute('aria-label', 'Stop the PCA pipeline');
        timer = setTimeout(tick, STEP_MS);
      });
      resetBtn.addEventListener('click', function () { go(1); });

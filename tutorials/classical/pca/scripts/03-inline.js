@@ -189,7 +189,7 @@
      function stop(announce) {
        var was = !!timer;
        if (timer) { clearTimeout(timer); timer = null; }
-       playBtn.textContent = 'Play';
+       playBtn.textContent = 'Play'; playBtn.setAttribute('aria-label', 'Play the face reconstruction');
        stats.setAttribute('aria-live', 'polite');
        var po = document.getElementById('facePersonOut');
        if (po) { po.setAttribute('aria-live', 'polite');
@@ -214,7 +214,7 @@
        faceI = 0;
        stats.setAttribute('aria-live', 'off');
        var po2 = document.getElementById('facePersonOut'); if (po2) po2.setAttribute('aria-live', 'off');
-       playBtn.textContent = 'Stop';
+       playBtn.textContent = 'Stop'; playBtn.setAttribute('aria-label', 'Stop the face reconstruction');
        tick();
      });
      slider.addEventListener('input', function () { stop(); shown = true; update(); });

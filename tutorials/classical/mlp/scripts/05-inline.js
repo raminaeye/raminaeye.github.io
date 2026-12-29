@@ -219,7 +219,7 @@
      var shown = true;   /* the model is drawn from load, at the default capacity */
      function stop() {
        if (playTimer) { clearTimeout(playTimer); playTimer = null; }
-       if (playBtn) playBtn.textContent = 'Play';
+       if (playBtn) { playBtn.textContent = 'Play'; playBtn.setAttribute('aria-label', 'Play the capacity demo'); }
        if (stats) {
          var settled = stats.textContent;
          stats.setAttribute('aria-live', 'polite');
@@ -305,7 +305,7 @@
        if (demo) playScrollEnsure(demo);
        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) { stop(); stopIdx = 0; slider.value = '4'; update(); return; }
        stopIdx = 0;
-       playBtn.textContent = 'Stop';
+       playBtn.textContent = 'Stop'; playBtn.setAttribute('aria-label', 'Stop the capacity demo');
        if (stats) stats.setAttribute('aria-live', 'off');
        tick();
      });

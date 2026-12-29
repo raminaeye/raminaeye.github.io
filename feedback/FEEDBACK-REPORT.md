@@ -9072,3 +9072,7 @@ Collect only, feedback not cleared. Census of 405 connectors in non-parked trans
 ## Lessons collect only, cnn-architectures true plot 2026-12-29
 - Finding, a snapshot column tool hid growth rate, generic lesson is add the response curve under the snapshot so the slider mechanism is visible as a slope, collect only.
 - Finding, rendered data-augmentation proof caught a band label under the dashed curve and diagonal leaders, generic lesson is view the tool shot before calling a package ready and keep leaders horizontal, collect only.
+
+## Lessons collect only, efficient-cnns true plot 2026-12-29
+- Finding, alpha buttons hid that compute falls with the square of alpha, generic lesson is a stepped button row over a square law needs the response curve with a riding marker so the bend is visible, collect only.
+- Finding, weights and compute shrink by different factors when rho moves, generic lesson is the readout names both quantities so one curve never implies both, collect only.

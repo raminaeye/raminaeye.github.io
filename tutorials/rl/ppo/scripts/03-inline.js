@@ -48,17 +48,17 @@
   var barSvg=document.getElementById('pwBarSvg'), barSt={pass:0};
   var barFill, barNew=document.getElementById('pwBarNew'), barOut=document.getElementById('pwBarOut');
   if(barSvg){
-    el('text',{x:8,y:18,style:'font-size:15px;font-weight:700',id:'pwBarTitle'},barSvg,'1 state: the move \u201cup\u201d');
-    el('text',{x:292,y:18,'text-anchor':'end',style:'font-size:14px;font-weight:700',class:'mtd-grn',id:'pwBarScore'},barSvg,'scored well');
+    el('text',{x:8,y:18,style:'font-size:14px;font-weight:400',id:'pwBarTitle'},barSvg,'1 state: the move \u201cup\u201d');
+    el('text',{x:292,y:18,'text-anchor':'end',style:'font-size:14px;font-weight:400',class:'mtd-grn',id:'pwBarScore'},barSvg,'scored well');
     el('rect',{x:20,y:30,width:260,height:16,rx:3,class:'rf-track',id:'pwBarTrack'},barSvg);
     barFill=el('rect',{x:20,y:30,width:78,height:16,rx:3,class:'rf-pi',id:'pwBarFill'},barSvg);
     el('rect',{x:20,y:30,width:78,height:16,rx:3,style:'fill:none;stroke:#2c3e50;stroke-width:1.5px;stroke-dasharray:4 3',id:'pwBarGhost'},barSvg);
-    el('text',{x:20,y:62,class:'mtd-sub',style:'font-size:10px',id:'pwBarLabOld'},barSvg,'old chance');
-    el('text',{x:280,y:62,'text-anchor':'end',class:'mtd-sub',style:'font-size:10px',id:'pwBarLabNew'},barSvg,'new chance');
+    el('text',{x:20,y:62,class:'mtd-sub',style:'font-size:12px;font-weight:400',id:'pwBarLabOld'},barSvg,'old chance');
+    el('text',{x:280,y:62,'text-anchor':'end',class:'mtd-sub',style:'font-size:12px;font-weight:400',id:'pwBarLabNew'},barSvg,'new chance');
     [0,0.5,1].forEach(function(v,i){
       var x=20+v*260;
       el('line',{x1:x,y1:70,x2:x,y2:75,class:'rf-ink-s',style:'stroke-width:1.5px',id:'pwBarTick'+i},barSvg);
-      el('text',{x:x,y:84,'text-anchor':'middle',style:'font-size:12px',id:'pwBarScale'+i},barSvg,String(v));
+      el('text',{x:x,y:84,'text-anchor':'middle',style:'font-size:12px;font-weight:400',id:'pwBarScale'+i},barSvg,String(v));
     });
   }
   function drawBar(){
@@ -85,9 +85,9 @@
     el('line',{x1:20,y1:150,x2:280,y2:150,class:'rf-ink-s',style:'stroke-width:1.5px',id:'pwPlotAxisX'},plotSvg);
     el('line',{x1:X(0.8),y1:95,x2:X(0.8),y2:205,class:'rf-faint',style:'stroke-width:1.5px;stroke-dasharray:4 4',id:'pwPlotEdgeLo'},plotSvg);
     el('line',{x1:X(1.2),y1:95,x2:X(1.2),y2:205,class:'rf-faint',style:'stroke-width:1.5px;stroke-dasharray:4 4',id:'pwPlotEdgeHi'},plotSvg);
-    el('text',{x:140,y:116,'text-anchor':'middle',style:'font-size:10px',id:'pwPlotEdgeLab'},plotSvg,'clip edge');
-    el('text',{transform:'rotate(-90 10 150)',x:10,y:155,'text-anchor':'middle',style:'font-size:14px',id:'pwPlotY'},plotSvg,'objective (times A)');
-    el('text',{x:150,y:218,'text-anchor':'middle',class:'mtd-sub',style:'font-size:14px',id:'pwPlotX'},plotSvg,'ratio of new to old chance \u03c1');
+    el('text',{x:140,y:116,'text-anchor':'middle',style:'font-size:12px;font-weight:400',id:'pwPlotEdgeLab'},plotSvg,'clip edge');
+    el('text',{transform:'rotate(-90 10 150)',x:10,y:155,'text-anchor':'middle',style:'font-size:14px;font-weight:400',id:'pwPlotY'},plotSvg,'objective (times A)');
+    el('text',{x:150,y:218,'text-anchor':'middle',class:'mtd-sub',style:'font-size:14px;font-weight:400',id:'pwPlotX'},plotSvg,'ratio of new to old chance \u03c1');
     el('polyline',{points:curvePts(1,true),style:'fill:none;stroke:#1f4e9c;stroke-width:2.5px',id:'pwPlotLine'},plotSvg);
     el('polyline',{points:curvePts(1,false),style:'fill:none;stroke:#85929e;stroke-width:2px;stroke-dasharray:5 4',id:'pwPlotLineNoCap'},plotSvg);
     plotDot=el('circle',{cx:X(1),cy:Y(1),r:6,style:'fill:none;stroke:#196f3d;stroke-width:2px',id:'pwPlotDot'},plotSvg);
@@ -127,25 +127,27 @@
   if(pipsSvg){
     var NS_P='http://www.w3.org/2000/svg';
     var mkP=function(tag,attrs,txt){var n=document.createElementNS(NS_P,tag);for(var k in attrs)n.setAttribute(k,attrs[k]);if(txt!=null)n.textContent=txt;pipsSvg.appendChild(n);return n;};
-    mkP('rect',{x:1,y:1,width:358,height:130,rx:12,fill:'var(--fig-bg)','stroke':'var(--fig-border)','stroke-width':1.2});
+    mkP('rect',{x:1,y:1,width:358,height:150,rx:12,fill:'var(--fig-bg)','stroke':'var(--fig-border)','stroke-width':1.2});
     /* Clip band [0.8, 1.2] mapped to x=[76, 212] on ratio axis [0.6, 1.6] */
     var rx=function(r){return 42+(r-0.6)*(292/1.0);};
     mkP('rect',{x:rx(0.8),y:28,width:rx(1.2)-rx(0.8),height:52,rx:6,fill:'var(--fig-blue-fill)',stroke:'none'});
     mkP('line',{x1:rx(0.8),y1:24,x2:rx(0.8),y2:84,stroke:'var(--fig-amber)','stroke-width':1.5,'stroke-dasharray':'4 3'});
     mkP('line',{x1:rx(1.2),y1:24,x2:rx(1.2),y2:84,stroke:'var(--fig-rose)','stroke-width':1.8,'stroke-dasharray':'4 3'});
     mkP('line',{x1:42,y1:54,x2:334,y2:54,stroke:'var(--fig-grid)','stroke-width':1.5});
-    mkP('text',{x:rx(0.8),y:18,'text-anchor':'middle','font-size':11,fill:'var(--fig-amber)'},'1−ε (0.8)');
-    mkP('text',{x:rx(1.0),y:18,'text-anchor':'middle','font-size':11,fill:'var(--fig-muted)'},'1.0');
-    mkP('text',{x:rx(1.2),y:18,'text-anchor':'middle','font-size':11,fill:'var(--fig-rose)'},'clip 1+ε');
+    mkP('text',{x:rx(0.8),y:18,'text-anchor':'middle','font-size':14,'font-weight':400,fill:'var(--fig-amber)'},'1−ε (0.8)');
+    mkP('text',{x:rx(1.0),y:18,'text-anchor':'middle','font-size':14,'font-weight':400,fill:'var(--fig-muted)'},'1.0');
+    mkP('text',{x:rx(1.2),y:18,'text-anchor':'middle','font-size':14,'font-weight':400,fill:'var(--fig-rose)'},'clip 1+ε');
     pipGap=mkP('rect',{x:rx(1.2),y:46,width:0,height:16,rx:4,fill:'var(--fig-rose-fill)',stroke:'var(--fig-rose)','stroke-width':1,opacity:0});
     pipHollow=mkP('circle',{cx:rx(1.0),cy:54,r:7,fill:'var(--fig-bg)',stroke:'var(--fig-muted)','stroke-width':2,'stroke-dasharray':'3 2',id:'pwPipHollow'});
     pipSolid=mkP('circle',{cx:rx(1.0),cy:54,r:6.5,fill:'var(--fig-blue)',stroke:'var(--fig-panel)','stroke-width':1.8,id:'pwPipSolid'});
-    mkP('text',{x:18,y:102,'font-size':11,fill:'var(--fig-muted)'},'Pass:');
+    mkP('text',{x:18,y:102,'font-size':14,'font-weight':400,fill:'var(--fig-muted)'},'Pass:');
     for(var i=0;i<10;i++){
       pips.push(mkP('circle',{cx:60+i*18,cy:98,r:4.5,fill:'var(--fig-panel)',stroke:'var(--fig-blue)','stroke-width':1.4,id:'pwPip'+i}));
     }
-    pipPassTxt=mkP('text',{x:246,y:102,'font-size':11,fill:'var(--fig-ink)',id:'pwPipsLab'},'0 / 10 (ratio 1.00)');
-    mkP('text',{x:180,y:120,'text-anchor':'middle','font-size':10.5,fill:'var(--fig-muted)'},'solid dot stops at clip edge; hollow dot = unclipped ratio');
+    pipPassTxt=mkP('text',{x:236,y:102,'font-size':14,'font-weight':400,fill:'var(--fig-ink)',id:'pwPipsLab'},'0 / 10 (ratio 1.00)');
+    var pipBot=mkP('text',{x:180,y:124,'text-anchor':'middle','font-size':14,'font-weight':400,fill:'var(--fig-muted)'});
+    var pipBot1=document.createElementNS(NS_P,'tspan'); pipBot1.setAttribute('x',180); pipBot1.textContent='solid dot stops at clip edge; '; pipBot.appendChild(pipBot1);
+    var pipBot2=document.createElementNS(NS_P,'tspan'); pipBot2.setAttribute('x',180); pipBot2.setAttribute('dy',18); pipBot2.textContent='hollow dot = unclipped ratio'; pipBot.appendChild(pipBot2);
   }
   function drawPips(){
     var k=pipsSt.pass;

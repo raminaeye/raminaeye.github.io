@@ -429,7 +429,7 @@
      busts the cache; the registry is baked into the script. */
   try {
     var wts = document.createElement('script');
-    wts.src = href('walkthrough-player.js?v=20261231o8');
+    wts.src = href('walkthrough-player.js?v=20261231o9');
     wts.async = true;
     (document.head || document.documentElement).appendChild(wts);
   } catch (e) { /* nav keeps working */ }
@@ -918,14 +918,21 @@
   }
 
   function buildRow(list, page) {
-    /* Top row is All tutorials only. Previous and Next live in the
-       bottom row only, so the top never stacks pills on a phone. */
+    /* Previous and Next sit on top and bottom. All tutorials stays
+       at the top. Phone CSS hides the short titles in the top row
+       so the three pills fit one line. */
     var nav = el('nav', 'tut-seq');
-    nav.setAttribute('aria-label', 'All tutorials');
+    nav.setAttribute('aria-label', 'All tutorials, previous and next tutorial at the top');
     var allA = el('a', 'seq-all');
     allA.setAttribute('href', href('tutorial.html'));
     allA.textContent = '\u2190 All tutorials';
     nav.appendChild(allA);
+    var i = -1;
+    for (var k = 0; k < list.length; k++) { if (list[k][0] === page) { i = k; break; } }
+    if (i >= 0) {
+      nav.appendChild(i > 0 ? sideLink('prev', list[i - 1], list[i]) : disabledSide('prev'));
+      nav.appendChild(i < list.length - 1 ? sideLink('next', list[i + 1], list[i]) : disabledSide('next'));
+    }
     return nav;
   }
 

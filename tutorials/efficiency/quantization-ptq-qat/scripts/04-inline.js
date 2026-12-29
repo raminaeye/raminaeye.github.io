@@ -97,3 +97,123 @@
   window.addEventListener('resize', render);
   rest();
 })();
+
+(function () {
+  var cv = document.getElementById('ptqLevelsCanvas');
+  if (!cv) return;
+  var ctx = cv.getContext('2d');
+  var bitsEl = document.getElementById('ptqBits');
+  var rangeEl = document.getElementById('ptqRange');
+  var bitsOut = document.getElementById('ptqBitsOut');
+  var rangeOut = document.getElementById('ptqRangeOut');
+  var read = document.getElementById('ptqLevelsRead');
+  var live = document.getElementById('ptqLevelsLive');
+  function rng(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  function normal(r) { var u = 1 - r(), v = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
+  var XMIN = -3.2, XMAX = 3.2, NB = 60;
+  var r = rng(29), weights = [];
+  while (weights.length < 4000) {
+    var w0 = (r() < 0.85 ? 0.7 : 1.4) * normal(r);
+    if (w0 >= XMIN && w0 <= XMAX) weights.push(w0);
+  }
+  var hist = new Array(NB).fill(0);
+  weights.forEach(function (x) {
+    var b = Math.floor((x - XMIN) / (XMAX - XMIN) * NB);
+    if (b >= 0 && b < NB) hist[b]++;
+  });
+  var liveTimer = null;
+  function cssVar(name, fallback) {
+    var v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    return v || fallback;
+  }
+  function fmt(x, d) { return x.toFixed(d).replace('-', '−'); }
+  function render() {
+    var bits = parseInt(bitsEl.value, 10);
+    var range = parseFloat(rangeEl.value);
+    var levels = Math.pow(2, bits);
+    var step = 2 * range / (levels - 1);
+    var levelCounts = new Array(levels).fill(0);
+    var mse = 0, largest = 0, clipped = 0;
+    weights.forEach(function (x) {
+      var c = Math.max(-range, Math.min(range, x));
+      if (c !== x) clipped++;
+      var k = Math.round((c + range) / step);
+      k = Math.max(0, Math.min(levels - 1, k));
+      levelCounts[k]++;
+      var err = x - (-range + k * step);
+      mse += err * err;
+      if (Math.abs(err) > largest) largest = Math.abs(err);
+    });
+    mse /= weights.length;
+    var clippedShare = 100 * clipped / weights.length;
+    bitsOut.textContent = bits + ' bits, ' + levels + ' levels';
+    rangeOut.textContent = '−' + fmt(range, 1) + ' to ' + fmt(range, 1);
+    read.innerHTML = '<span class="ptq-w-levels">' + levels + ' quantization levels</span>, step ' + fmt(step, 3) +
+      ' · <span class="ptq-w-error">mean squared error ' + fmt(mse, 4) + '</span>' +
+      ' · <span class="ptq-w-error">largest error ' + fmt(largest, 2) + '</span>' +
+      ' · <span class="ptq-w-range">clipped share ' + fmt(clippedShare, 1) + '%</span>';
+    var summary = bits + ' bits, ' + levels + ' quantization levels, calibration range −' + fmt(range, 1) + ' to ' + fmt(range, 1) +
+      ', step ' + fmt(step, 3) + ', mean squared error ' + fmt(mse, 4) + ', largest error ' + fmt(largest, 2) +
+      ', clipped share ' + fmt(clippedShare, 1) + ' percent.';
+    cv.setAttribute('aria-label', 'Weight histogram bins collapsing onto quantization levels inside the calibration range. ' + summary);
+    if (liveTimer) clearTimeout(liveTimer);
+    liveTimer = setTimeout(function () { liveTimer = null; if (live) live.textContent = summary; }, 600);
+
+    var dpr = window.devicePixelRatio || 1;
+    var W = cv.clientWidth, H = cv.clientHeight;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var ink = cssVar('--fig-ink', '#1E293B'), muted = cssVar('--fig-muted', '#64748B');
+    var blue = cssVar('--fig-blue', '#2563EB'), teal = cssVar('--fig-teal', '#0F766E');
+    var amber = cssVar('--fig-amber', '#B45309'), rose = cssVar('--fig-rose', '#BE123C');
+    var grid = cssVar('--fig-grid', '#E2E8F0');
+    var L = 12, R = W - 12, top = 26, base = H - 34;
+    function X(v) { return L + (v - XMIN) / (XMAX - XMIN) * (R - L); }
+    var ymax = Math.max.apply(null, hist.concat(levelCounts)) * 1.08;
+    function Y(c) { return base - c / ymax * (base - top); }
+    ctx.clearRect(0, 0, W, H);
+    ctx.strokeStyle = grid; ctx.lineWidth = 1;
+    [0.25, 0.5, 0.75, 1].forEach(function (f) {
+      var y = base - f * (base - top);
+      ctx.beginPath(); ctx.moveTo(L, y + 0.5); ctx.lineTo(R, y + 0.5); ctx.stroke();
+    });
+    var levelW = Math.max(2, Math.min(26, step / (XMAX - XMIN) * (R - L) * 0.72));
+    ctx.fillStyle = teal;
+    for (var k2 = 0; k2 < levels; k2++) {
+      if (!levelCounts[k2]) continue;
+      var cx = X(-range + k2 * step);
+      ctx.fillRect(cx - levelW / 2, Y(levelCounts[k2]), levelW, base - Y(levelCounts[k2]));
+    }
+    var bw = (R - L) / NB;
+    for (var b = 0; b < NB; b++) {
+      var mid = XMIN + (b + 0.5) / NB * (XMAX - XMIN);
+      var clippedBin = Math.abs(mid) > range;
+      ctx.globalAlpha = clippedBin ? 0.75 : 0.5;
+      ctx.fillStyle = clippedBin ? rose : blue;
+      ctx.fillRect(L + b * bw + 0.5, Y(hist[b]), Math.max(1, bw - 1), base - Y(hist[b]));
+      ctx.globalAlpha = 0.9;
+      ctx.strokeStyle = clippedBin ? rose : blue;
+      ctx.lineWidth = 1;
+      ctx.strokeRect(L + b * bw + 0.5, Y(hist[b]) + 0.5, Math.max(1, bw - 1), Math.max(0, base - Y(hist[b]) - 0.5));
+    }
+    ctx.globalAlpha = 1;
+    ctx.strokeStyle = muted; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(L, base + 0.5); ctx.lineTo(R, base + 0.5); ctx.stroke();
+    ctx.strokeStyle = amber; ctx.lineWidth = 2; ctx.setLineDash([5, 4]);
+    [-range, range].forEach(function (v) {
+      ctx.beginPath(); ctx.moveTo(X(v), top - 8); ctx.lineTo(X(v), base); ctx.stroke();
+    });
+    ctx.setLineDash([]);
+    ctx.font = '13px sans-serif'; ctx.fillStyle = amber; ctx.textAlign = 'center';
+    ctx.fillText('calibration range', W / 2, 16);
+    ctx.fillStyle = muted;
+    [-3, 0, 3].forEach(function (v) { ctx.fillText(fmt(v, 0), X(v), base + 20); });
+  }
+  bitsEl.addEventListener('input', render);
+  rangeEl.addEventListener('input', render);
+  window.addEventListener('resize', render);
+  if (window.MutationObserver) {
+    new MutationObserver(render).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  }
+  render();
+})();

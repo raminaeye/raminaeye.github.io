@@ -69,6 +69,7 @@
     "transformer-position-masking.html": "https://notebook.google.com/notebook/8fd7ada7-6dad-4e7f-b9a8-f19f53bad9f0",
     "transformer-block.html": "https://notebook.google.com/notebook/e06b92f1-9559-48e6-9f77-4e41102f782b",
     "cross-attention.html": "https://notebook.google.com/notebook/3b87196c-4ae9-42dc-a2e6-883f60e3858a",
+    "transformer-cost.html": "https://notebook.google.com/notebook/89748520-d0fb-48d8-8134-d0647d4dbc43",
     "lora.html": "https://notebook.google.com/notebook/3f2260d3-8426-42e9-9538-48ba8d52662b",
     "conformer.html": "https://notebook.google.com/notebook/9ae83fb6-49b8-4966-b051-6f78671d2bde",
     "mixture-of-experts.html": "https://notebooklm.google.com/notebook/78d37319-adce-41e5-a69f-97319231482c",

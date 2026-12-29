@@ -174,4 +174,36 @@
     window.addEventListener('load', reserveRlaifHeights);
     show(0);
   })();
-  
+  /* Position bias slider: p(S1) is 0.72 plus bias in the first order and
+     0.72 minus bias in the swapped order, so the average soft label stays
+     0.72 and reward scores r = 5p - 1.8 recompute from that average. The
+     amber tick shows the first-order-only score the average removes. */
+  (function () {
+    var slider = document.getElementById('rlaifBiasSlider');
+    if (!slider) return;
+    function set(id, attr, v) { var n = document.getElementById(id); if (n) n.setAttribute(attr, v); }
+    function txt(id, v) { var n = document.getElementById(id); if (n) n.textContent = v; }
+    function fmt(v) { return (v < 0 ? '\u2212' : '+') + Math.abs(v).toFixed(1); }
+    function render() {
+      var bias = Number(slider.value) / 100;
+      var p1 = 0.72 + bias, p2 = 0.72 - bias, avg = (p1 + p2) / 2;
+      var r1 = 5 * avg - 1.8, r2 = 5 * (1 - avg) - 1.8, rFirst = 5 * p1 - 1.8;
+      set('rlaifBiasP1Bar', 'width', (p1 * 150).toFixed(1));
+      set('rlaifBiasP2Bar', 'width', (p2 * 150).toFixed(1));
+      txt('rlaifBiasP1Val', p1.toFixed(2)); txt('rlaifBiasP2Val', p2.toFixed(2));
+      set('rlaifBiasAvgBar', 'width', (avg * 296).toFixed(1));
+      set('rlaifBiasAvgRest', 'x', (22 + avg * 296).toFixed(1));
+      set('rlaifBiasAvgRest', 'width', ((1 - avg) * 296).toFixed(1));
+      txt('rlaifBiasAvgS1', 'S1: ' + avg.toFixed(2));
+      txt('rlaifBiasAvgS2', 'S2: ' + (1 - avg).toFixed(2));
+      txt('rlaifBiasMean', 'mean of ' + p1.toFixed(2) + ' and ' + p2.toFixed(2) + ' = ' + avg.toFixed(2));
+      set('rlaifBiasR1Bar', 'width', (avg * 96).toFixed(1));
+      set('rlaifBiasR2Bar', 'width', ((1 - avg) * 96).toFixed(1));
+      set('rlaifBiasR1Tick', 'x1', (174 + p1 * 96).toFixed(1));
+      set('rlaifBiasR1Tick', 'x2', (174 + p1 * 96).toFixed(1));
+      txt('rlaifBiasR1Val', fmt(r1)); txt('rlaifBiasR2Val', fmt(r2));
+      txt('rlaifBiasOut', 'Bias ' + bias.toFixed(2) + ': S1 first ' + p1.toFixed(2) + ', S1 second ' + p2.toFixed(2) + ', average ' + avg.toFixed(2) + ', rewards ' + fmt(r1) + ' and ' + fmt(r2) + '. First order alone would score ' + fmt(rFirst) + '.');
+    }
+    slider.addEventListener('input', render);
+    render();
+  })();

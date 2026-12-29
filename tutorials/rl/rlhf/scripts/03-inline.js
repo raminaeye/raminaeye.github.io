@@ -97,6 +97,18 @@
     }
     slider.addEventListener('input', klStop);
     toggle.addEventListener('change', klStop);
+    /* Walkthrough stages, from the spoken tool segment: chase the
+       reward with the toggle off, stay close to the reference with the
+       toggle off, then chase the reward with the toggle on so the
+       padded story becomes the most likely reply. No timer is started. */
+    document.getElementById('rhKl').wtStep = function (ordinal) {
+      var presets = [{ v: 0, padded: false }, { v: 100, padded: false }, { v: 0, padded: true }];
+      var n = Math.round(Number(ordinal));
+      if (!isFinite(n)) n = 0;
+      n = Math.max(0, Math.min(presets.length - 1, n));
+      klStop();
+      klApplyStop(presets[n]);
+    };
     /* Test hook for the sim gate: the tool's bars must reproduce the recorded
        sim outcomes (toggle off, simple story wins at every beta; toggle on,
        padded wins below beta about 0.41). */

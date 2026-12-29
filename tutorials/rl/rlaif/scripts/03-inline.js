@@ -232,6 +232,32 @@
       }
       runOnce();
     });
+    /* Walkthrough stages, from the spoken tool segment: extra small in
+       one order, then large in one order, then large with both orders
+       averaged. The settled one order state shows its trails at once.
+       No timer is started and the sample seed does not move, so seeking
+       back shows the same dots. */
+    document.getElementById('rlaifTool').wtStep = function (ordinal) {
+      var presets = [{ size: 0, mode: 'one' }, { size: 2, mode: 'one' }, { size: 2, mode: 'both' }];
+      var n = Math.round(Number(ordinal));
+      if (!isFinite(n)) n = 0;
+      n = Math.max(0, Math.min(presets.length - 1, n));
+      clearTimers();
+      savedMode = null;
+      stopIdx = presets[n].size;
+      sizeInput.value = String(stopIdx);
+      markWord();
+      mode = presets[n].mode;
+      oneBtn.setAttribute('aria-pressed', mode === 'one' ? 'true' : 'false');
+      bothBtn.setAttribute('aria-pressed', mode === 'both' ? 'true' : 'false');
+      cur = compute(seed, STOPS[stopIdx][0], STOPS[stopIdx][1]);
+      if (mode === 'both') { glideBoth(); return; }
+      setDots(function (p) { return p.l1; });
+      setTrails(true);
+      setBar(cur.ag1);
+      readout.textContent = READOUT_ONE;
+      if (runline) { runline.textContent = RUNLINE_ONE; runline.style.display = ''; }
+    };
     markWord();
     loadStop(false);
   })();

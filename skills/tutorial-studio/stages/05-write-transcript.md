@@ -1,7 +1,7 @@
 # Stage 05: Write and Tag a Walkthrough Transcript
 
 - **Read first:** `contracts/narration-contract.md`, `examples/lily-questions.md`, `examples/spoken-math.md`
-- **Input:** Final `<slug>.html` (`audit_page.py` exits 0).
+- **Input:** Final `<slug>.html` (`audit_page.py` exits 0) after skills and feedback are applied and 10 proven reviews pass on settled bytes. No walkthrough generation or fix before that gate. New tutorials wait.
 - **Output:** `podcasts/<slug>-walkthrough-script.json` passing `audit_transcript.py` and `check_markers.py --pre`.
 
 ## Canonical Unit JSON Schema (Copy-Paste — Valid `kind` Only, NEVER `"eq"`, `"question"`, or String `element_ref`)

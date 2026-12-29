@@ -26,7 +26,7 @@ Close the daily loop between the Content & Audio agent, the Skills & Tooling age
 ## Always Apply
 
 1. Route every feedback item explicitly as `work` or `collect only`; treat unrouted items and contradictions as `collect only` until the user rules (`references/feedback-loop.md`).
-2. Frame every single user-flagged bug as the whole defect class so one shared mechanism and detector fix every occurrence (`references/feedback-loop.md`).
+2. Frame every single user-flagged bug as the whole defect class so one shared mechanism and detector fix every occurrence (`references/feedback-loop.md`). Save each flagged seed with exact words and screenshot, census the class everywhere, fix it with one generic mechanism, and name what remains.
 3. Read received feedback and cited skills first-hand in full; a summary or relay report is never a read (`references/feedback-loop.md`).
 4. **Real planning (fake "here's the plan" summaries are banned — `tools/audit_plan.py`):** Read `references/what-real-planning-means.md` and pass `python3 skills/feedback-and-governance/tools/audit_plan.py plan.json` before building: list exact `sources_read` first-hand, map `100%` of `user_requirements` + `explicit_rejects` (`0` unmapped), write atomic steps with measurable `audit_check`, name `>= 3` concrete pre-build failure risks + mitigations, log real adversarial revisions catching `>= 1` flaw (no rubber-stamping), and list exact `post_build_audit` checks.
 5. Clear absorbed feedback items empty in the same pass as the verified `1280px` and `390px` fix, keeping blocked items with exact blockers named (`references/feedback-loop.md`).

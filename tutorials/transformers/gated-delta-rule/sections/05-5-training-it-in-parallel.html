@@ -1,0 +1,25 @@
+
+<h2 id="training"><span class="secnum">5</span> Training it in parallel</h2>
+<p>A recurrence is perfect for generation and awkward for training. Generating one token at a time is exactly the sequential form. Training wants every position computed at once on parallel hardware, and a step that depends on the previous state seems to forbid that.</p>
+<p>The way out is chunking. Split the sequence into blocks. Inside a block, the delta updates can be rewritten as matrix operations over the block, using a compact representation of the repeated key-direction edits. Between blocks, only the state matrix is handed over. The gated version extends the same trick so the decay gate rides along inside the block computation.</p>
+<div class="code-drop" id="gdCode-drop"><button type="button" class="code-drop-head" aria-expanded="false" aria-controls="gdCode-drop-body">Gated delta step in code</button><div class="code-drop-body" id="gdCode-drop-body">
+<pre class="cs" data-cs="1-3,5-9,11-13"><code class="language-python">def predict(state, key):
+    # what the memory returns for this key now
+    return state.T @ key
+
+def gated_delta_step(state, key, value, alpha, beta):
+    # fade the old memory, then write only the correction
+    old = alpha * predict(state, key)
+    correction = value - old
+    return alpha * state + beta * key.outer(correction)
+
+def read(state, query):
+    # the query reads the edited state
+    return state.T @ query</code></pre>
+<ol class="cs-notes">
+<li><span class="cs-n">1</span>Prediction reads the current association for the incoming key.</li>
+<li><span class="cs-n">2</span>The gate fades the state and the correction replaces what was wrong.</li>
+<li><span class="cs-n">3</span>Reading multiplies the query against the edited state.</li>
+</ol>
+</div></div>
+<p>Chunkwise training is what makes the rule practical at language model scale rather than a neat recurrence. It keeps the hardware busy with matrix multiplication while preserving the exact editing semantics of the sequential form.</p>

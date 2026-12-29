@@ -429,7 +429,7 @@
      busts the cache; the registry is baked into the script. */
   try {
     var wts = document.createElement('script');
-    wts.src = href('walkthrough-player.js?v=20261231qb');
+    wts.src = href('walkthrough-player.js?v=20261231qc');
     wts.async = true;
     (document.head || document.documentElement).appendChild(wts);
   } catch (e) { /* nav keeps working */ }
@@ -1351,6 +1351,30 @@
     'figure>svg,figure>img,.figure>svg,.figure>img,figure .mtd-svg,.figure .mtd-svg{max-width:100%;height:auto!important;margin-left:auto!important;margin-right:auto!important}' +
     '@media (min-width:641px){figure:has(.fig-vs-charts),figure:has(.vs-charts),.demo:has(.vs-charts){max-width:640px!important}figure,.figure,.diagram,.demo{max-width:440px!important;margin-left:auto!important;margin-right:auto!important;width:auto!important}figure svg,.figure svg,.demo svg,.diagram svg,figure canvas,.demo canvas{max-width:100%!important;max-height:480px!important}}' +
     '@media(max-width:480px){.dt-dot,.wk-dot{width:20px!important;height:20px!important;min-width:20px!important;font-size:11px!important;font-weight:400!important;line-height:1!important}.dt-dots,.wk-dots{gap:4px!important;flex-wrap:wrap!important;justify-content:center!important;max-width:100%!important}.dt-ctrls,.wk-ctrls,.demo-ctrls,.ctrl-row{flex-wrap:wrap!important;justify-content:center!important;max-width:100%!important;gap:6px!important}}' +
+    /* Generic overflow guard, root cause 2026-12-28. The rendered gate
+       measured scrollWidth at 390 only, and body overflow-x clip masks
+       that measurement, so clipped content passed every gate. Census of
+       all 197 tutorials at 390 and 820, element rects against the
+       viewport, found raw TeX slider labels widening the page on
+       class-imbalance, data-augmentation, dropout, and
+       l1-l2-regularization when KaTeX is slow or blocked, because flex
+       children keep min-width auto and labels have no max-width. The
+       guards below are shared, so every tutorial gets them: body
+       border-box so max-width plus padding never exceeds the viewport
+       and centers with both edges cut, every wide block capped at the
+       column, flex and grid children allowed to shrink, and prose and
+       labels wrapping instead of widening the page. Step dot circles
+       keep their important fixed size from the shared rule above. */
+    'html,body{overflow-x:clip!important}' +
+    'body{box-sizing:border-box!important}' +
+    '.eq-card,pre,table,img,svg,canvas,video{box-sizing:border-box!important;max-width:100%!important}' +
+    'img,svg,canvas,video{height:auto!important}' +
+    'figure,.figure,.diagram,.demo,.eq-card{min-width:0!important}' +
+    '.demo *,.figure *,.diagram *{min-width:0}' +
+    'p,li,h1,h2,h3,h4,figcaption,td,th,label{overflow-wrap:break-word}' +
+    'label{max-width:100%}' +
+    'var{white-space:normal!important;overflow-wrap:anywhere}' +
+    '.eq-line var{white-space:nowrap!important;overflow-wrap:normal}' +
     '.fig-caption-note{font-weight:400!important}' +
     'figure figcaption,figure .caption,.figure figcaption,.figure .caption,figure [class*="legend"],.figure [class*="legend"],.demo [class*="legend"],.diagram [class*="legend"],.demo .demo-stats,.demo .readout,.demo .hint,.demo .playhint,.eq-legend,table caption{box-sizing:border-box!important;max-width:100%!important;padding-left:16px!important;padding-right:16px!important;overflow-wrap:break-word!important}' +
     'html:not([data-theme="dark"]) .katex [style*="#1e8449" i],html:not([data-theme="dark"]) .katex [style*="rgb(30, 132, 73)"]{color:#0F766E!important}' +

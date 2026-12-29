@@ -171,21 +171,6 @@ function tokClip(s, maxBytes) {
       return { legY: legY, toyY: toyY, top: top, bot: bot, tickY: bot + 18, xTitleY: bot + 38, H: Math.ceil(H / 10) * 10 };
     }
     var text = '', B = 0, SNAP = [], Ts = [];
-    /* Round 5: fit the text box font to its width, so a preset is never
-       truncated at phone width. The base size is the stylesheet size; the
-       font only shrinks, and never below 11px, so very long typed text
-       still scrolls in the box as before. */
-    var fitCanvas = null;
-    function fitInput() {
-      if (!input.clientWidth) return;
-      var base = window.innerWidth <= 480 ? 14 : 16;
-      if (!fitCanvas) fitCanvas = document.createElement('canvas').getContext('2d');
-      fitCanvas.font = base + 'px ' + getComputedStyle(input).fontFamily;
-      var w = fitCanvas.measureText(input.value).width;
-      var avail = input.clientWidth - 24;
-      var size = w > avail && w > 0 ? Math.max(11, Math.floor(base * avail / w * 10) / 10) : base;
-      input.style.fontSize = size + 'px';
-    }
     function setText(s) {
       text = clipG(s, TC.MAX_BYTES);
       var fa = /[\u0600-\u06FF]/.test(text);
@@ -194,7 +179,6 @@ function tokClip(s, maxBytes) {
       });
       if (fa) input.setAttribute('dir', 'rtl'); else input.removeAttribute('dir');
       if (input.value !== text) input.value = text;
-      fitInput();
       B = tokUtf8(text).length;
       SNAP = tokStaircase(text, MERGES, MS);
       Ts = SNAP.map(function (ids) { return ids.length; });
@@ -436,7 +420,6 @@ function tokClip(s, maxBytes) {
     input.addEventListener('input', function (e) { if (e && e.isComposing) return; init(); onType(); });
     input.addEventListener('compositionend', function () { init(); onType(); });
     range.addEventListener('input', function () { if (READY) draw(); else init(); });
-    if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('resize', fitInput);
     range.addEventListener('keydown', function (e) { if (e.key === ' ' || e.key === 'Spacebar') e.preventDefault(); });
     root.addEventListener('focusin', init); root.addEventListener('pointerdown', init);
     // Back or Forward: redraw from the restored controls so the thumb and the drawing agree.

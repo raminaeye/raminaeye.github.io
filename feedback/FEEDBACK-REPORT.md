@@ -9076,3 +9076,9 @@ Collect only, feedback not cleared. Census of 405 connectors in non-parked trans
 ## Lessons collect only, efficient-cnns true plot 2026-12-29
 - Finding, alpha buttons hid that compute falls with the square of alpha, generic lesson is a stepped button row over a square law needs the response curve with a riding marker so the bend is visible, collect only.
 - Finding, weights and compute shrink by different factors when rho moves, generic lesson is the readout names both quantities so one curve never implies both, collect only.
+
+2026-12-29 16:14 to 16:19 EST. Ramin sent workspace/user/files/16079_0_uc2y.png, a giant empty dark panel above the Instance loss dropdown, and asked what is going on here. He then sent workspace/user/files/16080_1_yyah.png, attention sinks unfolded with empty space everywhere, and said the space is everywhere and this is all messed up. He asked how do you not find any of these issues, said fix the check because he is tired of sending snapshots, said it should find all these issues if you open the page and ask the session to do so and they should be intelligent enough to see such basic messes, and asked why the skills and instructions cannot be updated to do that so every single thing does not have to be hard coded.
+
+Lesson recorded as a principle, not a checklist. Open the page and look at it as a reader before any checklist. Scroll the whole page folded and unfolded in both themes and judge each full screen. Anything blank, empty, crowded, cut off, overlapping, misaligned, or simply messed up fails on sight, even when every gate passes and no written rule names it. Fix the cause everywhere it can occur and prove it on the full screen after reload. A snapshot from Ramin is a seed for that general judgment, never the scope and never one more hard coded check.
+
+Feedback stays open until Ramin confirms on his phone. Ear, marker, KaTeX, and phone proof UNTESTED.

@@ -1,7 +1,5 @@
- block. Every figure uses these helpers;
-     no figure hand-rolls its own reveal, packet, controller, or plotter. No animateMotion
-     anywhere. No indefinite animation. -->
-<script>
+/* Every figure uses these helpers; no figure hand-rolls its own reveal, packet,
+   controller, or plotter. No animateMotion anywhere. No indefinite animation. */
 (function () {
   'use strict';
   var DC = window.DC || (window.DC = {});

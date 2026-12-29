@@ -18,13 +18,13 @@ svg.innerHTML='<defs><marker id="gateArr" viewBox="0 0 10 10" refX="8.5" refY="5
 +box(214,112,112,48,'var(--fig-rose-fill)','var(--fig-rose)')+t(270,128,'sigmoid gate')
 +'<rect x="224" y="144" width="92" height="8" rx="4" style="fill:var(--fig-panel);stroke:var(--fig-rose)"/>'
 +'<rect x="224" y="144" width="'+gw+'" height="8" rx="4" style="fill:var(--fig-rose)"/>'
-+box(14,188,148,52,'var(--fig-blue-fill)','var(--fig-blue)')+t(88,204,'32 query heads')+ticks
-+box(178,188,148,52,'var(--fig-violet-fill)','var(--fig-violet)')+t(252,204,'2 KV heads')
++box(14,188,148,52,'var(--fig-blue-fill)','var(--fig-blue)')+t(88,204,'many query heads')+ticks
++box(178,188,148,52,'var(--fig-violet-fill)','var(--fig-violet)')+t(252,204,'few KV heads')
 +'<rect x="202" y="216" width="42" height="14" rx="4" style="fill:var(--fig-violet)"/><rect x="260" y="216" width="42" height="14" rx="4" style="fill:var(--fig-violet)"/>'
 +box(100,272,140,36,'var(--fig-panel)','var(--fig-border)')+t(170,290,'Input');
 val.textContent=g.toFixed(2);
 out.setAttribute('aria-live',announce===false?'off':'polite');
-out.textContent='Gate '+g.toFixed(2)+' lets '+Math.round(g*100)+' percent of the attention write through. Sixteen query heads share each KV head, so the cache stores 2 heads, not 32.';
+out.textContent='Gate '+g.toFixed(2)+' lets '+Math.round(g*100)+' percent of the attention write through. Many query heads share each KV head, so the cache stores only the few shared heads.';
 }
 slider.addEventListener('input',function(){render(true);});
 document.getElementById('fig-attention-gate').wtStep=function(n){slider.value=[0,35,70,100][Math.max(0,Math.min(3,n|0))];render(false);};

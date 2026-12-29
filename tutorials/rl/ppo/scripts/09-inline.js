@@ -29,8 +29,8 @@
     dotHi.setAttribute('cx',hi.toFixed(1)); dotHi.setAttribute('cy',y.toFixed(1));
     klLine.setAttribute('x2',hi.toFixed(1));
     klLine.setAttribute('y1',y.toFixed(1)); klLine.setAttribute('y2',y.toFixed(1));
-    arrowLo.setAttribute('x2',(lo+1).toFixed(1));
-    arrowHi.setAttribute('x2',(hi-1).toFixed(1));
+    arrowLo.setAttribute('x1',(lo+1).toFixed(1)); arrowLo.setAttribute('x2',(lo+1).toFixed(1));
+    arrowHi.setAttribute('x1',(hi-1).toFixed(1)); arrowHi.setAttribute('x2',(hi-1).toFixed(1));
     val.textContent=eps.toFixed(2);
     slider.setAttribute('aria-valuetext',eps<0.13?'small':(eps<0.23?'middle':'large'));
     out.textContent='A clip range of '+eps.toFixed(2)+' keeps the ratio between '+(1-eps).toFixed(2)+' and '+(1+eps).toFixed(2)+'. At either edge the illustrative KL is about '+kl.toFixed(4)+', for an old chance of one half. Past an edge the push stops, though the KL itself is not strictly bounded.';

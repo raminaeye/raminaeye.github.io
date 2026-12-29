@@ -1,5 +1,5 @@
 
-    /* ReTool stepper (Figure 3): step through the self-correction trace. */
+    /* ReTool stepper (Figure 4): step through the self-correction trace. */
     (function () {
       var STEPS = [
         {out: 'The model writes code that calls a helper it never defined. The code cannot run as written.', on: 0},

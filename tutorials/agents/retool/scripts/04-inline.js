@@ -1,5 +1,5 @@
 
-    /* Text against code toggle (Figure 4): the same problem, two ways. */
+    /* Text against code toggle (Figure 5): the same problem, two ways. */
     (function () {
       var NOTES = [
         'The red tick is the double count. The total follows the slip.',

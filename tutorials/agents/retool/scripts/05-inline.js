@@ -25,3 +25,18 @@
   window.addEventListener('resize',all);
   if(document.fonts&&document.fonts.ready) document.fonts.ready.then(all);
 })();
+
+(function(){var s=document.getElementById('rtRatio');if(!s)return;
+function X(r){return 56+(r-0.5)*320;} function Y(t){return 112-55*t;}
+function show(){var r=+s.value;
+document.getElementById('rtRatioVal').textContent=r.toFixed(2);
+s.setAttribute('aria-valuetext','ratio '+r.toFixed(2));
+var g=document.getElementById('rtClipGuide');g.setAttribute('x1',X(r));g.setAttribute('x2',X(r));
+var a=document.getElementById('rtClipPosDot');a.setAttribute('cx',X(r));a.setAttribute('cy',Y(Math.min(r,1.2)));
+var b=document.getElementById('rtClipNegDot');b.setAttribute('cx',X(r));b.setAttribute('cy',Y(-Math.max(r,0.8)));
+var out;
+if(r<0.8){out='Ratio '+r.toFixed(2)+', past the left clip edge. Helpful step term '+r.toFixed(2)+' and rising, harmful step term held flat.';}
+else if(r>1.2){out='Ratio '+r.toFixed(2)+', past the right clip edge. Helpful step term held flat, harmful step term -'+r.toFixed(2)+' and still falling.';}
+else{out='Ratio '+r.toFixed(2)+', inside the clip band. Helpful step term '+r.toFixed(2)+' and rising, harmful step term -'+r.toFixed(2)+' and falling.';}
+document.getElementById('rtPlotOut').textContent=out;}
+s.addEventListener('input',show);show();})();

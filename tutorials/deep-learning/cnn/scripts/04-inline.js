@@ -15,7 +15,7 @@
         var diag = [[0, 11], [1, 10], [2, 9], [3, 8]];
         for (var dd = 0; dd < diag.length; dd++) img[diag[dd][0]][diag[dd][1]] = 1;
 
-        var state = { k: 'vedge', step: 0, playing: false, timer: null, maxAbs: 1 };
+        var state = { k: 'vedge', step: 0, playing: false, timer: null, maxAbs: 1, stride: 2 };
 
         function $(id) { return document.getElementById(id); }
         function figC(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
@@ -176,6 +176,62 @@
                     }
                 }
         }
+
+        /* True plot: the real response along the middle row as the kernel
+           slides across, with the positions the stride samples marked.
+           A wide stride can step over the peak, so the strongest match
+           never reaches the output map. */
+        var STRIDE_WORDS = { 1: 'every position', 2: 'every other position', 3: 'every third position', 4: 'every fourth position' };
+        function drawKsPlot() {
+            var svg = $('ksResponse');
+            if (!svg) return;
+            var n = outSize(), row = Math.floor(n / 2), vals = [], peak = -Infinity, low = Infinity, pi = 0;
+            for (var j = 0; j < n; j++) {
+                var v = response(row, j);
+                vals.push(v);
+                if (v > peak) { peak = v; pi = j; }
+                if (v < low) low = v;
+            }
+            var amp = Math.max(Math.abs(peak), Math.abs(low), 1e-9);
+            function X(j) { return 46 + j * (268 / (n - 1)); }
+            function Y(v) { return 58 - (v / amp) * 38; }
+            var pts = vals.map(function (v, j) { return X(j).toFixed(1) + ',' + Y(v).toFixed(1); }).join(' ');
+            var sampled = [], bestSampled = -Infinity;
+            for (var sj = 0; sj < n; sj += state.stride) {
+                sampled.push(sj);
+                if (vals[sj] > bestSampled) bestSampled = vals[sj];
+            }
+            var h = '';
+            h += '<line x1="34" y1="100" x2="34" y2="12" style="stroke:var(--fig-muted)" stroke-width="1.5"/>';
+            h += '<polygon points="34,8 30,16 38,16" style="fill:var(--fig-muted)"/>';
+            h += '<line x1="30" y1="100" x2="322" y2="100" style="stroke:var(--fig-muted)" stroke-width="1.5"/>';
+            h += '<polygon points="330,100 322,96 322,104" style="fill:var(--fig-muted)"/>';
+            h += '<line x1="34" y1="' + Y(0).toFixed(1) + '" x2="322" y2="' + Y(0).toFixed(1) + '" style="stroke:var(--fig-grid)" stroke-width="1" stroke-dasharray="4 4"/>';
+            h += '<polyline points="' + pts + '" fill="none" style="stroke:var(--fig-blue)" stroke-width="2.5" stroke-linejoin="round"/>';
+            h += '<circle cx="' + X(pi).toFixed(1) + '" cy="' + Y(peak).toFixed(1) + '" r="7" fill="none" style="stroke:var(--fig-teal)" stroke-width="2"/>';
+            for (var d = 0; d < sampled.length; d++)
+                h += '<circle class="ks-sampled" cx="' + X(sampled[d]).toFixed(1) + '" cy="' + Y(vals[sampled[d]]).toFixed(1) + '" r="4" style="fill:var(--fig-amber);stroke:var(--fig-bg)" stroke-width="1.5"/>';
+            var peakX = Math.min(Math.max(X(pi), 52), 288);
+            h += '<text x="' + peakX.toFixed(1) + '" y="' + Math.max(Y(peak) - 12, 12).toFixed(1) + '" text-anchor="middle" font-size="11" style="fill:var(--fig-teal)">peak</text>';
+            h += '<text x="40" y="16" font-size="11" style="fill:var(--fig-blue)">response</text>';
+            h += '<circle cx="248" cy="12" r="4" style="fill:var(--fig-amber)"/>';
+            h += '<text x="256" y="16" font-size="11" style="fill:var(--fig-amber)">sampled</text>';
+            h += '<text x="330" y="118" text-anchor="end" font-size="11" style="fill:var(--fig-muted)">slide position</text>';
+            svg.innerHTML = h;
+            var word = STRIDE_WORDS[state.stride];
+            $('ksStrideWord').textContent = word;
+            $('ksStride').setAttribute('aria-valuetext', word);
+            var strideSpan = '<span style="color:var(--fig-amber)">stride</span>';
+            var peakSpan = '<span style="color:var(--fig-teal)">peak</span>';
+            var read;
+            if (peak - low < 1e-9)
+                read = 'This kernel answers the same at every slide position along the middle row, so the ' + strideSpan + ' cannot skip a ' + peakSpan + '.';
+            else if (bestSampled >= peak - 1e-9)
+                read = 'With this ' + strideSpan + ', the sampled positions land on the ' + peakSpan + ', so the strongest match is kept.';
+            else
+                read = 'With this ' + strideSpan + ', the sampled positions step over the ' + peakSpan + ', so the strongest match is skipped and the best sampled response is weaker.';
+            $('ksStrideRead').innerHTML = read;
+        }
         function paintCell(oi, oj, v) {
             outVals[oi * outSize() + oj] = v;
             drawOutput();
@@ -231,6 +287,7 @@
             var b = bestPos();
             drawInput(b.i, b.j);
             readout.innerHTML = bestText();
+            drawKsPlot();
         }
 
         $('ksPlay').addEventListener('click', function () {
@@ -267,6 +324,8 @@
         $('ksReset').addEventListener('click', function () {
             for (var x = 0; x < kbtns.length; x++) kbtns[x].classList.toggle('ks-active', kbtns[x].getAttribute('data-k') === 'vedge');
             state.k = 'vedge';
+            state.stride = 2;
+            $('ksStride').value = 2;
             reset();
         });
         var kbtns = document.querySelectorAll('#ksToy .ks-kbtn');
@@ -278,7 +337,8 @@
                 reset();
             });
         }
-        window.addEventListener('site-theme-change', function () { drawOutput(); readout.innerHTML = bestText(); });
+        $('ksStride').addEventListener('input', function () { state.stride = parseInt(this.value, 10); drawKsPlot(); });
+        window.addEventListener('site-theme-change', function () { drawOutput(); readout.innerHTML = bestText(); drawKsPlot(); });
         buildPhotoBase();
         reset();
     })();

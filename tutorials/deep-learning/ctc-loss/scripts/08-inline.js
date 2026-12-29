@@ -79,7 +79,7 @@
      function stop(hideMs) {
        if (timer) { clearTimeout(timer); timer = null; }
        endHold = false;
-       playBtn.textContent = 'Play';
+       playBtn.textContent = 'Play'; playBtn.setAttribute('aria-label', 'Play beam search');
      }
 
      function render() {
@@ -174,7 +174,7 @@
        endHold = false;
        previewing = false;
        if (RM) { frame = 3; render(); stop(0); return; }
-       playBtn.textContent = 'Pause';
+       playBtn.textContent = 'Pause'; playBtn.setAttribute('aria-label', 'Pause beam search');
        if (!resuming) { step(); }
        function bmSchedule() {
          timer = setTimeout(function () {

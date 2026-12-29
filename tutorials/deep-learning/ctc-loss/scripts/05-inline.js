@@ -205,7 +205,7 @@
 
      function stop(hideMs) {
        if (timer) { clearTimeout(timer); timer = null; }
-       playBtn.textContent = 'Play';
+       playBtn.textContent = 'Play'; playBtn.setAttribute('aria-label', 'Play forward table');
      }
 
      function spotlightOf(r) {
@@ -298,7 +298,7 @@
        var resuming = rowsFilled > 0 && rowsFilled < T;
        if (rowsFilled >= T) { rowsFilled = 0; }
        if (RM) { stop(0); rowsFilled = T; render(); return; }
-       playBtn.textContent = 'Pause';
+       playBtn.textContent = 'Pause'; playBtn.setAttribute('aria-label', 'Pause forward table');
        if (!resuming) {
          step();
          if (rowsFilled >= T) { return; } /* unreachable on a fresh start (step fills one row); kept so a finished tour never schedules a stray timer */

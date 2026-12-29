@@ -169,7 +169,7 @@
      function postStopPlay(hideMs) {
        if (playTimer) { clearTimeout(playTimer); playTimer = null; }
        endHold = false;
-       if (playBtn) playBtn.textContent = 'Play';
+       if (playBtn) { playBtn.textContent = 'Play'; playBtn.setAttribute('aria-label', 'Play posterior credit'); }
      }
      function postTick() {
        if (playFrame > NT - 1) { postStopPlay(2000); return; }
@@ -200,7 +200,7 @@
            /* reduced motion: jump straight to the last frame's state */
            playFrame = NT - 1; postTick(); postStopPlay(2000); return;
          }
-         playBtn.textContent = 'Stop';
+         playBtn.textContent = 'Stop'; playBtn.setAttribute('aria-label', 'Stop posterior credit');
          postTick();
        });
      }

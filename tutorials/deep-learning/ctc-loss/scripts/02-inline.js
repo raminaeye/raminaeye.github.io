@@ -42,7 +42,7 @@
      function ctcStopPlay(hideMs) {
        if (playTimer) { clearTimeout(playTimer); playTimer = null; }
        endHold = false;
-       if (playBtn) playBtn.textContent = 'Play path build';
+       if (playBtn) { playBtn.textContent = 'Play path build'; playBtn.setAttribute('aria-label', 'Play path build'); }
      }
      function ctcPlayTick() {
        if (playIdx >= cfg.T) { ctcStopPlay(2000); return; }
@@ -217,7 +217,7 @@
            /* reduced motion: show the finished path at once */
            path = cfg.preset.slice(); playIdx = cfg.T; render(); return;
          }
-         playBtn.textContent = 'Stop';
+         playBtn.textContent = 'Stop'; playBtn.setAttribute('aria-label', 'Stop path build');
          ctcPlayTick();
        });
      }

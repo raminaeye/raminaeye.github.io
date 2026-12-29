@@ -21,9 +21,9 @@
      if (!slider || !canvas || !canvas.getContext) return;
      var ctx = canvas.getContext('2d');
      var W = canvas.width, H = canvas.height;
-     /* attnDemo clientWidth-relative font pattern: canvas text stays ~12 CSS px
+     /* attnDemo clientWidth-relative font pattern: canvas text stays ~15 CSS px
         at any display size. padL is measured from the widest tick label. */
-     var SC = 1, FS = 12, padL = 56, padR = 16, padT = 14, padB = 48;
+     var SC = 1, FS = 15, padL = 56, padR = 16, padT = 14, padB = 48;
      function measure() {
        var cssW = canvas.clientWidth || W;
        /* backing store at displayed size x devicePixelRatio, same 9:5 shape */
@@ -34,7 +34,7 @@
        }
        W = canvas.width; H = canvas.height;
        SC = W / cssW;
-       FS = Math.ceil(12 * SC);
+       FS = Math.ceil(15 * SC);
        ctx.font = FS + 'px sans-serif';
        var widest = 0, yt, wdt;
        for (yt = 0; yt <= 5; yt++) {
@@ -45,7 +45,7 @@
        padR = Math.round(16 * SC);
        padT = Math.round(14 * SC);
        /* small screens: taller bottom pad so the two-line caption never collides */
-       padB = Math.round((cssW < 520 ? 66 : 48) * SC);
+       padB = Math.round((cssW < 520 ? 72 : 54) * SC);
      }
      var pMin = 0.01, pMax = 0.99;
      var yMax = 5;
@@ -189,6 +189,13 @@
        slider.value = '0.20';
        update();
      });
+     var demoEl = document.getElementById('bceMseDemo');
+     if (demoEl) demoEl.wtStep = function (o) {
+       pmStop(); pmIdx = 0;
+       var v = [0.05, 0.50, 0.95];
+       slider.value = v[Math.max(0, Math.min(2, o || 0))].toFixed(2);
+       update();
+     };
      update();
    })();
    

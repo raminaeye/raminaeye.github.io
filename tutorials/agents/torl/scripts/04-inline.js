@@ -49,6 +49,8 @@
           if (r.code) {
             var pre = document.createElement('pre');
             pre.className = 'tl-mini-pre';
+            pre.setAttribute('role', 'region');
+            pre.setAttribute('aria-label', 'Code listing: sandbox check in the trace');
             var codeEl = document.createElement('code');
             codeEl.className = 'language-python';
             codeEl.textContent = r.code;

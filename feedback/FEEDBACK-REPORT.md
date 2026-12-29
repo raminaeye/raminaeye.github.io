@@ -9082,3 +9082,32 @@ Collect only, feedback not cleared. Census of 405 connectors in non-parked trans
 Lesson recorded as a principle, not a checklist. Open the page and look at it as a reader before any checklist. Scroll the whole page folded and unfolded in both themes and judge each full screen. Anything blank, empty, crowded, cut off, overlapping, misaligned, or simply messed up fails on sight, even when every gate passes and no written rule names it. Fix the cause everywhere it can occur and prove it on the full screen after reload. A snapshot from Ramin is a seed for that general judgment, never the scope and never one more hard coded check.
 
 Feedback stays open until Ramin confirms on his phone. Ear, marker, KaTeX, and phone proof UNTESTED.
+
+## 2026-12-29 reader visual audit gate (Ramin seeds 16079, 16080)
+
+Ramin words: "what's going on here" (16079 giant empty dark panel,
+uncertainty-weighting Instance loss figure), "the space is everywhere
+and this is all messed up" (16080 attention-sinks unfolded narrow tool,
+heading cut by top bar, lines through newest label), "how do you not
+find any of these issues?", "fix the check I am getting tired of
+sending you snapshot".
+
+Root cause: audit_rendered_390.py renders only 390px and checks rules
+(overflow, dropdown heads, code scroll). It has no blank panel, tall
+panel, unfolded empty space, line through label, or top bar cover
+check. Element screenshots crop out empty space. Pre-scrolling a page
+before screenshots pre-loads lazy images and hides blank panels.
+
+Gate: audit_reader_visual.py renders full viewport at 390, 718, 820,
+906, jumps straight to each tall panel with no pre-scroll, and fails on
+BLANK_PANEL, BLANK_PANEL_PIXEL, SPARSE_GIANT, TALL_PANEL over 75
+percent of viewport height, NARROW_UNFOLDED under 62 percent of the
+content column at unfolded width, TEXT_LINE_CROSS, TEXT_OVERLAP,
+TOPBAR_COVERS, BROKEN_IMAGE_TALL. Every landing slot runs it on every
+touched page. A finding blocks the push. Feedback stays open until
+Ramin confirms on his phone.
+
+Skill proposal, collect only, sessions never edit skills: add this gate
+to tutorial-studio testing references and local-testing-craft standard
+tools, with seed recall 16079 and 16080 required before any audit
+change lands.

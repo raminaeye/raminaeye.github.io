@@ -51,7 +51,7 @@
     "rlhf.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/rlhf-walkthrough.mp3?v=4242c8f8", "sidecar": "podcasts/rlhf-walkthrough-sidecar.json?v=4242c8f8", "script": "podcasts/rlhf-walkthrough-script.json?v=4242c8f8", "version": "4242c8f8", "fingerprint": "49e167c7597ef77887f42f689bd8cbc18478486f1b96c929fd54a360e8dfe64c", "contentFingerprint": "4575670c73c4dda94567439973bafe6215b0830579fea08e16703c492a340ed7", "formatVersion": 1, "totalSecs": 2501},
     "sac.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/sac-walkthrough.mp3?v=8e7b480c", "sidecar": "podcasts/sac-walkthrough-sidecar.json?v=8e7b480c", "script": "podcasts/sac-walkthrough-script.json?v=8e7b480c", "version": "8e7b480c", "fingerprint": "094f1eb40694545c954ee13eaabaad8b02e2b9a853c3240b912c1258842d3db4", "contentFingerprint": "cd8ecc6d000c2ad70fb092923969b9424c2543e9b47162800672088dbb33ae21", "formatVersion": 1, "totalSecs": 4181},
     "sam.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/sam-walkthrough.mp3?v=419044f1", "sidecar": "podcasts/sam-walkthrough-sidecar.json?v=419044f1", "script": "podcasts/sam-walkthrough-script.json?v=419044f1", "version": "419044f1", "fingerprint": "67d2c7ce3d092e46b0f1859b8c5acd980074c9b404f41cdf71a0b659c0bf7681", "contentFingerprint": "3017e9a96f0532de984b85c39dddd82706d39e3968905dad9c3c9281537469e9", "formatVersion": 1, "totalSecs": 1184 },
-    "sarsa.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/sarsa-walkthrough.mp3?v=c081e220", "sidecar": "podcasts/sarsa-walkthrough-sidecar.json?v=c081e220", "script": "podcasts/sarsa-walkthrough-script.json?v=c081e220", "version": "c081e220", "fingerprint": "b143ccc104905650ba81f87dc8fa9f8fa10648acd468280fc824c9ab986bd935", "contentFingerprint": "552461f4636fb246c7aa6aeec8f393f2305d540acff35bb0e084f21596aeba86", "formatVersion": 1, "totalSecs": 2349},
+    "sarsa.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/sarsa-walkthrough.mp3?v=c081e220", "sidecar": "podcasts/sarsa-walkthrough-sidecar.json?v=c081e220", "script": "podcasts/sarsa-walkthrough-script.json?v=c081e220", "version": "c081e220", "fingerprint": "fdb57b3455c50b2e2b862b25b28dd4f5a12e4d553bcb3cbc4327fbb44124b09e", "contentFingerprint": "c79c1fcd8c69d4420925db1d53e8b752ccd02efd3d93485e5b14a94a9a75c32b", "formatVersion": 1, "totalSecs": 2349},
     "scaling-laws.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/scaling-laws-walkthrough.mp3?v=23c77074", "sidecar": "podcasts/scaling-laws-walkthrough-sidecar.json?v=23c77074", "script": "podcasts/scaling-laws-walkthrough-script.json?v=23c77074", "version": "23c77074", "fingerprint": "e6dc55b8fd231ae3dd324714220d0ab906d59a4f7ccebcf1c52123d8f7c115b7", "contentFingerprint": "1929136612c7f58ad053731df4fa00038a5403ba74236d3e0f410a1ed4478db2", "formatVersion": 1, "totalSecs": 1453 },
     "td3.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/td3-walkthrough.mp3?v=86d1761b", "sidecar": "podcasts/td3-walkthrough-sidecar.json?v=86d1761b", "script": "podcasts/td3-walkthrough-script.json?v=86d1761b", "version": "86d1761b", "fingerprint": "ec2f5ca12dddf58b3dc1fa584aee703d52db79a1ba809434ad2c7aa627200f11", "contentFingerprint": "dcf19c52a5c4d4b24cc95d7db38e0f435f0ecc0102643beb663cf6e140791ac8", "formatVersion": 1, "totalSecs": 3186},
     "muzero.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/muzero-walkthrough.mp3?v=7d4c47da", "sidecar": "podcasts/muzero-walkthrough-sidecar.json?v=7d4c47da", "script": "podcasts/muzero-walkthrough-script.json?v=7d4c47da", "version": "7d4c47da", "fingerprint": "ef0cba292e73e44cf1b5e82d8e36d2a1f7f09d926d3a3f2545553bf3101f689a", "contentFingerprint": "fb2435593c99e8ddf5a6f8ca7a9d495a7d9e1b68dca257e28f45c707662c73b2", "formatVersion": 1, "totalSecs": 3041},
@@ -716,7 +716,7 @@
      here too so the download stores into the same caches; they only
      ever change when the stored format changes. */
   var DL_AUDIO_CACHE = 'wt-audio-v1';
-  var DL_STATIC_CACHE = 'wt-static-v841';
+  var DL_STATIC_CACHE = 'wt-static-v842';
   var DL_MUSIC_CACHE = 'wt-music-v1';
 
   /* What the download saves. One button caches the whole walkthrough:
@@ -3012,6 +3012,7 @@
   function clearMarker(preserveConv) {
     if (state.markerEl && state.markerEl.parentNode) state.markerEl.parentNode.removeChild(state.markerEl);
     state.markerEl = null;
+    state.markerSig = null;
     state.markedRange = null;
     state.markedSentenceRange = null;
     state.markedKind = null;
@@ -3430,8 +3431,12 @@
     } else {
       pos = markerPosForRect(r, rects, state.markedEl);
     }
-    state.markerEl.style.left = pos.left + 'px';
-    state.markerEl.style.top = pos.top + 'px';
+    var markerSig = Math.round(pos.left * 2) / 2 + ',' + Math.round(pos.top * 2) / 2;
+    if (state.markerSig !== markerSig) {
+      state.markerSig = markerSig;
+      state.markerEl.style.left = pos.left + 'px';
+      state.markerEl.style.top = pos.top + 'px';
+    }
     var want = pos.orientation === 'down' ? TRIANGLE_PATHS.down : pos.orientation === 'right' ? TRIANGLE_PATHS.right : TRIANGLE_PATHS.up;
     var p = state.markerEl.querySelector('path');
     if (p && p.getAttribute('d') !== want) p.setAttribute('d', want);
@@ -3879,22 +3884,47 @@
     var bRight = Math.min(window.scrollX + vw - 4, boxR.right + window.scrollX + pad);
     var bWidth = Math.max(24, bRight - bLeft);
     var bTop = Math.max(window.scrollY + navTop() - 2, boxR.top + window.scrollY - pad);
-    var bHeight = Math.max(24, boxR.height + pad * 2);
+    var bBottom = boxR.bottom + window.scrollY + pad;
+    var bHeight = Math.max(24, bBottom - bTop);
     if (state.topicBoxEl) {
-      state.topicBoxEl.style.left = bLeft + 'px';
-      state.topicBoxEl.style.top = bTop + 'px';
-      state.topicBoxEl.style.width = bWidth + 'px';
-      state.topicBoxEl.style.height = bHeight + 'px';
+      var boxSig = [bLeft, bTop, bWidth, bHeight].map(function (v) { return Math.round(v * 2) / 2; }).join(',');
+      if (state.topicBoxSig !== boxSig) {
+        state.topicBoxSig = boxSig;
+        state.topicBoxEl.style.left = bLeft + 'px';
+        state.topicBoxEl.style.top = bTop + 'px';
+        state.topicBoxEl.style.width = bWidth + 'px';
+        state.topicBoxEl.style.height = bHeight + 'px';
+      }
     }
     var rleft = Math.min(window.scrollX + vw - 24, bLeft + bWidth - 10);
     if (rleft < window.scrollX + 4) rleft = window.scrollX + 4;
     var rtop = Math.max(window.scrollY + navTop(), bTop - 10);
-    state.topicEl.style.left = rleft + 'px';
-    state.topicEl.style.top = rtop + 'px';
+    var ringSig = Math.round(rleft * 2) / 2 + ',' + Math.round(rtop * 2) / 2;
+    if (state.topicRingSig !== ringSig) {
+      state.topicRingSig = ringSig;
+      state.topicEl.style.left = rleft + 'px';
+      state.topicEl.style.top = rtop + 'px';
+    }
   }
 
   function showTopicMarker(topic, mode) {
     var targetNode = topic ? (topic.range ? topic.container : topic.el) : null;
+    /* updateForTime calls this every animation frame. Rebuilding the
+       ResizeObserver and re-applying the SVG highlight every frame
+       churns layout and paint, and the steady purple box blinks a
+       few seconds after it appears when a resize or scroll re-render
+       lands. Same target and mode: keep the existing box, ring,
+       observer, and highlight, and only reposition. */
+    if (state.topicBoxEl && state.topicEl && state.topicTarget && topic &&
+        state.topicMode === mode &&
+        (state.topicTarget.el || state.topicTarget.container) === (topic.el || topic.container) &&
+        state.topicTarget.range === topic.range) {
+      positionTopicMarker();
+      return;
+    }
+    state.topicMode = mode;
+    state.topicBoxSig = null;
+    state.topicRingSig = null;
     if (targetNode) openEnclosingDropdown(targetNode);
     if (!state.topicBoxEl) {
       var box = document.createElement('div');
@@ -3934,6 +3964,9 @@
     if (state.topicEl && state.topicEl.parentNode) state.topicEl.parentNode.removeChild(state.topicEl);
     state.topicEl = null;
     state.topicTarget = null;
+    state.topicMode = null;
+    state.topicBoxSig = null;
+    state.topicRingSig = null;
     state.topicSeg = null;
     state.convActive = false;
     state.convFromSecond = false;
@@ -4017,9 +4050,16 @@
 
     if (state.convActive && state.convTopic && seg.kind !== 'section_title') {
       var immediateAnswer = !!(state.convFromSecond && segIdx === state.convSegIdx + 1);
+      /* The answer segment itself keeps the box for its whole
+         duration. Without this, the first frame shows it, the next
+         frame hides it because convFromSecond was consumed, and
+         the direct-seek reconstruction below rebuilds it on the
+         frame after, so the highlight box blinks every frame a
+         few seconds after it appears, through the whole answer. */
+      var sameAnswerSeg = segIdx === state.convSegIdx && !state.convFromSecond;
       var samePara = !!(seg.paragraphId && state.convParaId && seg.paragraphId === state.convParaId);
       var isAnswerKind = seg.kind === 'answer' || seg.kind === 'reply';
-      if (immediateAnswer || samePara || isAnswerKind) {
+      if (immediateAnswer || sameAnswerSeg || samePara || isAnswerKind) {
         state.topicSeg = seg;
         state.convFromSecond = false;
         state.convSegIdx = segIdx;
@@ -4585,6 +4625,8 @@
   }
 
   function setSvgPartHighlight(el, mode) {
+    var wantCls = mode === 'topic' ? 'wt-part-topic' : 'wt-part-active';
+    if (el && el.classList && el.classList.contains(wantCls)) return;
     clearSvgPartHighlight(mode);
     if (!el || !el.closest) return;
     var svg = el.closest('svg');
@@ -5352,9 +5394,35 @@
       if (!firstRange) return null;
       return { unit: { kind: 'sentence', el: steps[0].el, range: firstRange, section: seg.sectionIndex, ordinal: 1 }, idx: 0 };
     }
+    /* A paragraph read by several consecutive segments is read in
+       slices, one slice per segment. Interpolating the whole scope
+       across every segment races the marker through the paragraph
+       in the first segment, then resets it to the paragraph start
+       on the next segment. Slice the scope by this segment's share
+       of the consecutive same-paragraph run, by duration, so the
+       marker speed matches the spoken sentences and never resets
+       inside one continuous reading of the paragraph. */
+    var fracStart = 0, fracSpan = 1;
+    var allSegs = (state.sidecar && state.sidecar.segments) || [];
+    var segIdx = allSegs.indexOf(seg);
+    if (segIdx >= 0 && seg.paragraphId) {
+      var runStart = segIdx, runEnd = segIdx;
+      while (runStart > 0 && allSegs[runStart - 1].paragraphId === seg.paragraphId) runStart--;
+      while (runEnd + 1 < allSegs.length && allSegs[runEnd + 1].paragraphId === seg.paragraphId) runEnd++;
+      if (runEnd > runStart) {
+        var runTotal = 0, runBefore = 0;
+        for (var ri = runStart; ri <= runEnd; ri++) {
+          var rd = allSegs[ri].durationSeconds || 0;
+          if (ri < segIdx) runBefore += rd;
+          runTotal += rd;
+        }
+        if (runTotal > 0) { fracStart = runBefore / runTotal; fracSpan = dur / runTotal; }
+      }
+    }
+    var scopeFrac = fracStart + fracSpan * Math.max(0, Math.min(1, tIn / dur));
     var pick = -1;
     for (var s = 0; s < steps.length; s++) {
-      if (steps[s].frac * dur <= tIn) pick = s;
+      if (steps[s].frac <= scopeFrac) pick = s;
       else break;
     }
     if (pick < 0) return null;
@@ -5370,8 +5438,8 @@
     var sb = smap.bounds[step.sentence - 1];
     if (sb) {
       var sText = smap.text.slice(sb.start, sb.end);
-      var nextStart = (pick + 1 < steps.length) ? steps[pick + 1].frac * dur : dur;
-      var thisStart = step.frac * dur;
+      var nextStart = (pick + 1 < steps.length) ? ((steps[pick + 1].frac - fracStart) / fracSpan) * dur : dur;
+      var thisStart = ((step.frac - fracStart) / fracSpan) * dur;
       var bestP = null;
       var pCount = 0;
       var swStart = (smap.weights && sb.start > 0) ? smap.weights[sb.start - 1] : 0;
@@ -5434,6 +5502,57 @@
     }
   }
 
+  /* Term segment with no termAnchors (1076 of 1408 term segments
+     sitewide at census): narration walks the line terms in order, so
+     slice the line data-k terms by this segment share of the
+     consecutive term run on the same card line. Highlight stays on a
+     term instead of only a faint line wash. */
+  function derivedTermUnit(seg, unit, t) {
+    var cardEl = null;
+    if (seg.elementRef && seg.elementRef.card) cardEl = document.getElementById(seg.elementRef.card);
+    if (!cardEl && unit && unit.cardDomId) cardEl = document.getElementById(unit.cardDomId);
+    if (!cardEl && unit && unit.el) {
+      var n = unit.el;
+      while (n && !(n.classList && n.classList.contains('eq-card'))) n = n.parentNode;
+      cardEl = n;
+    }
+    if (!cardEl) return null;
+    var line = seg.elementRef && typeof seg.elementRef.line !== 'undefined' ? seg.elementRef.line : null;
+    var spans = [];
+    if (line !== null) {
+      var frags = eqLineFragments(cardEl, line);
+      for (var f = 0; f < frags.length; f++) {
+        var ks = frags[f].querySelectorAll('[data-k]');
+        for (var k = 0; k < ks.length; k++) spans.push(ks[k]);
+      }
+    }
+    if (!spans.length) spans = Array.prototype.slice.call(cardEl.querySelectorAll('[data-k]'));
+    if (!spans.length) return null;
+    var segs = state.sidecar && state.sidecar.segments;
+    var frac = 0;
+    if (segs) {
+      var same = function (s) {
+        return s && s.kind === 'term' && !s.termAnchors && s.elementRef &&
+          seg.elementRef && s.elementRef.card === seg.elementRef.card &&
+          String(s.elementRef.line) === String(seg.elementRef.line);
+      };
+      var i0 = segs.indexOf(seg);
+      if (i0 >= 0) {
+        var a = i0, b = i0;
+        while (a > 0 && same(segs[a - 1])) a--;
+        while (b + 1 < segs.length && same(segs[b + 1])) b++;
+        var total = 0, before = 0;
+        for (var i = a; i <= b; i++) {
+          if (i < i0) before += segs[i].durationSeconds || 0;
+          total += segs[i].durationSeconds || 0;
+        }
+        if (total > 0) frac = (before + Math.max(0, Math.min(seg.durationSeconds || 0, t - seg.startSeconds))) / total;
+      }
+    }
+    var idx = Math.min(spans.length - 1, Math.floor(frac * spans.length));
+    return { unit: unitForElement(spans[idx], 'term', seg.sectionIndex, spans[idx].getAttribute('data-k')), idx: idx };
+  }
+
   function anchorUnitFor(seg, unit, t) {
     /* Equation notes (eqwhy) and figure/tool notes (.fig-drop-body) ALWAYS
        keep the marker on the equation or figure/tool itself (via termAnchors,
@@ -5476,6 +5595,7 @@
         : (seg.lineAnchors && seg.lineAnchors.length) ? seg.lineAnchors
         : null);
     if (!anchors || !anchors.length) {
+      if (seg.kind === 'term') { var dt = derivedTermUnit(seg, unit, t); if (dt) return dt; }
       if (isEqNotes) {
         var eqTarget = eqLineForEqWhy(unit, seg);
         return eqTarget ? { unit: eqTarget, idx: 0 } : null;
@@ -5485,6 +5605,7 @@
         return figTarget ? { unit: figTarget, idx: 0 } : null;
       }
       if (seg.kind === 'prose' || seg.kind === 'subhead' || seg.kind === 'intuition' || seg.kind === 'intro') return derivedSentenceUnit(seg, unit, t);
+      if (seg.kind === 'term') return derivedTermUnit(seg, unit, t);
       return null;
     }
     var tIn = t - seg.startSeconds;
@@ -5979,7 +6100,8 @@
                             !(unit.el && unit.el.closest && unit.el.closest('.fig-drop-body')) &&
                             (seg.kind === 'prose' || seg.kind === 'subhead' || seg.kind === 'intuition' ||
                              seg.kind === 'intro');
-        if (hasAnchorData || isDerivedText) {
+        var isDerivedTerm = !hasAnchorData && seg.kind === 'term';
+        if (hasAnchorData || isDerivedText || isDerivedTerm) {
           var anchor = anchorUnitFor(seg, unit, t);
           if (anchor && anchor.unit) {
             if (typeof anchor.toolStep === 'number') toolAnchorStep = anchor.toolStep;

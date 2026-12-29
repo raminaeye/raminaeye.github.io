@@ -27,12 +27,43 @@
   if(document.fonts&&document.fonts.ready) document.fonts.ready.then(all);
 })();
 
-/* Softmax true plot: extra logit for mat recomputes every chance bar. */
-(function(){var s=document.getElementById('distGap'),r=document.getElementById('distGapRead');if(!s||!r)return;
-var base=[70,42.5,28.5,19.1,12.8],sum=172.9,logits=base.map(function(h){return Math.log(h/sum);});
-function render(){var d=parseFloat(s.value),ex=logits.map(function(z,i){return Math.exp(z+(i===0?d:0));}),tot=ex.reduce(function(a,b){return a+b;},0);
-ex.forEach(function(e,i){var h=sum*e/tot,bar=document.getElementById('dist-softmax-bar-'+i),g=document.getElementById('dist-softmax-guide-'+i);
-if(bar){bar.setAttribute('height',h.toFixed(1));bar.setAttribute('y',(220-h).toFixed(1));}
-if(g)g.setAttribute('y2',(216-h).toFixed(1));});
-r.textContent='mat chance '+Math.round(100*ex[0]/tot)+' percent';}
+/* Softmax true plot: extra logit for mat moves
+   its logit bar, chance bars, percents, strip. */
+(function(){
+var s=document.getElementById('distGap');
+var r=document.getElementById('distGapRead');
+if(!s||!r)return;
+var base=[70,42.5,28.5,19.1,12.8],sum=172.9;
+var logits=base.map(function(h){
+  return Math.log(h/sum);});
+function byId(id){return document.getElementById(id);}
+function render(){
+  var d=parseFloat(s.value);
+  var ex=logits.map(function(z,i){
+    return Math.exp(z+(i===0?d:0));});
+  var tot=ex.reduce(function(a,b){return a+b;},0);
+  var x=20;
+  ex.forEach(function(e,i){
+    var p=e/tot,h=p*64,top=196-h;
+    var bar=byId('dist-softmax-bar-'+i);
+    var g=byId('dist-softmax-guide-'+i);
+    var lab=byId('dist-chance-label-'+i);
+    var seg=byId('dist-share-'+i);
+    if(bar){bar.setAttribute('height',h.toFixed(1));
+      bar.setAttribute('y',top.toFixed(1));}
+    if(g)g.setAttribute('y2',(top-16).toFixed(1));
+    if(lab){lab.textContent=(100*p).toFixed(1)+'%';
+      lab.setAttribute('y',(top-5).toFixed(1));}
+    if(seg){seg.setAttribute('x',x.toFixed(1));
+      seg.setAttribute('width',(300*p).toFixed(1));}
+    x+=300*p;});
+  var lh=(1.6+d)*15;
+  var lbar=byId('dist-logit-bar-0');
+  var llab=byId('dist-logit-label-0');
+  if(lbar){lbar.setAttribute('height',lh.toFixed(1));
+    lbar.setAttribute('y',(86-lh).toFixed(1));}
+  if(llab){llab.textContent='+'+(1.6+d).toFixed(1);
+    llab.setAttribute('y',(81-lh).toFixed(1));}
+  r.textContent='mat chance '+
+    Math.round(100*ex[0]/tot)+' percent';}
 s.addEventListener('input',render);render();})();

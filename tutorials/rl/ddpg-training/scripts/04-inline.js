@@ -114,8 +114,12 @@
     }
 
     /* Ambient motion at rest: the goal wanders and the arm follows it with
-       the learned gain. Visual only; it never touches the training run. */
+       the learned gain. Visual only; it never touches the training run.
+       Still under reduced motion. */
+    var motionQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+    var reduceMotion = !!(motionQuery && motionQuery.matches);
     function ambFrame() {
+      if (reduceMotion) { ambRunning = false; return; }
       ambRunning = true;
       ambG = clip(ambG + 0.05 * ambR.normal(), -1, 1);
       var e = ambX - ambG;
@@ -124,12 +128,19 @@
       ambRaf = requestAnimationFrame(ambFrame);
     }
     function startAmbient() {
-      if (ambRunning || !ambVisible || playing) return;
+      if (ambRunning || !ambVisible || playing || reduceMotion) return;
+      ambRunning = true;
       ambRaf = requestAnimationFrame(ambFrame);
     }
     function stopAmbient() {
       if (ambRunning) cancelAnimationFrame(ambRaf);
       ambRunning = false;
+    }
+    if (motionQuery && motionQuery.addEventListener) {
+      motionQuery.addEventListener('change', function (e) {
+        reduceMotion = e.matches;
+        if (reduceMotion) stopAmbient(); else startAmbient();
+      });
     }
 
     function stopPlayback() {

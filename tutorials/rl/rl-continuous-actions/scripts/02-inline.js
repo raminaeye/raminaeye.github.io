@@ -119,7 +119,14 @@
         drawGrid(); drawBar(); setMode("list");
       };
       window.addEventListener("resize", drawBar);
+      var motionQuery = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
+      var reduceMotion = !!(motionQuery && motionQuery.matches);
+      var frameQueued = false;
+      function queueFrame() {
+        if (!frameQueued && !reduceMotion) { frameQueued = true; requestAnimationFrame(frame); }
+      }
       function frame() {
+        frameQueued = false;
         var prev = t;
         t = (t + 2) % T;
         if (t < prev) trail = [];
@@ -128,7 +135,13 @@
         if (trail.length > 240) trail.shift();
         drawArm();
         if (mode === "actor") updateArrows(cmd);
-        requestAnimationFrame(frame);
+        queueFrame();
+      }
+      if (motionQuery && motionQuery.addEventListener) {
+        motionQuery.addEventListener("change", function (e) {
+          reduceMotion = e.matches;
+          if (!reduceMotion) queueFrame();
+        });
       }
       if ("MutationObserver" in window) new MutationObserver(function () { drawBar(); }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
       if ("MutationObserver" in window) new MutationObserver(function () { drawBar(); }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });

@@ -233,10 +233,18 @@
       alpha = parseFloat(slider.value);
       draw();
     });
-    /* Falling dots: ambient motion, paused offscreen. */
-    var visible = true, lastT = null;
+    /* Falling dots: ambient motion, paused offscreen and still under
+       reduced motion. */
+    var visible = true, lastT = null, tickQueued = false;
+    var motionQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+    var reduceMotion = !!(motionQuery && motionQuery.matches);
+    function queueTick() {
+      if (!tickQueued && !reduceMotion) { tickQueued = true; requestAnimationFrame(tick); }
+    }
     function tick(t) {
-      requestAnimationFrame(tick);
+      tickQueued = false;
+      if (reduceMotion) return;
+      queueTick();
       if (!visible || document.hidden) { lastT = t; return; }
       if (lastT === null) lastT = t;
       var dt = Math.min(0.1, (t - lastT) / 1000);
@@ -248,6 +256,12 @@
         moved = true;
       });
       if (moved) drawPlot();
+    }
+    if (motionQuery && motionQuery.addEventListener) {
+      motionQuery.addEventListener('change', function (e) {
+        reduceMotion = e.matches;
+        if (!reduceMotion) { lastT = null; queueTick(); }
+      });
     }
     if ('IntersectionObserver' in window) {
       var obs = new IntersectionObserver(function (entries) {
@@ -277,7 +291,7 @@
     };
     draw();
     if ('MutationObserver' in window) new MutationObserver(function () { drawPlot(); drawGauge(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-    requestAnimationFrame(tick);
+    queueTick();
     /* Handle for the build gate: rerun sac_view.py against this solver. */
     window.__sacSolver = { best: SAC_BEST, Q: SAC_Q, targetH: TARGET_H };
   })();

@@ -65,7 +65,7 @@
       ctx.beginPath();
       for (var b = -1; b <= 1.0001; b += 0.02) { var qx = X(b), qy = Y(critic(b)); if (b === -1) ctx.moveTo(qx, qy); else ctx.lineTo(qx, qy); }
       ctx.stroke();
-      ctx.fillStyle = tokF('--sym-teal'); ctx.font = 'bold 14px sans-serif'; ctx.textAlign = 'left';
+      ctx.fillStyle = tokF('--sym-teal'); ctx.font = '400 14px sans-serif'; ctx.textAlign = 'left';
       ctx.fillText('critic\'s score', x0 + 2, y0 + 14);
       if (trail.length > 1) {
         for (var ti = 1; ti < trail.length; ti++) {

@@ -26,8 +26,20 @@
             mid.setAttribute('width', stop.mid);
             mid.setAttribute('x', 200 - stop.mid / 2);
             var w = state.on ? stop.w : 25.6;
-            $('seCostFill').setAttribute('width', (w / 46 * 260).toFixed(1));
-            $('seCostLab').textContent = w.toFixed(1) + 'M';
+            var mx = 56 + state.idx * 78;
+            var my = 386 - (w - 24) / 24 * 94;
+            var dot = $('seDot');
+            dot.setAttribute('cx', mx.toFixed(1));
+            dot.setAttribute('cy', my.toFixed(1));
+            var guide = $('seGuide');
+            guide.setAttribute('x1', mx.toFixed(1));
+            guide.setAttribute('x2', mx.toFixed(1));
+            guide.setAttribute('y2', my.toFixed(1));
+            var lab = $('seCostLab');
+            lab.textContent = w.toFixed(1) + 'M';
+            lab.setAttribute('x', (state.idx === 4 ? mx - 10 : mx + 10).toFixed(1));
+            lab.setAttribute('y', (my - 8).toFixed(1));
+            lab.setAttribute('text-anchor', state.idx === 4 ? 'end' : 'start');
             $('seRVal').textContent = String(stop.r);
             var out = $('seGateReadout');
             if (state.on) {
@@ -52,6 +64,16 @@
             state.idx = parseInt(this.value, 10);
             render();
         });
+        root.wtStep = function (ordinal) {
+            var steps = [{ on: true, idx: 3 }, { on: true, idx: 0 }, { on: false, idx: 3 }];
+            var st = steps[Math.max(0, Math.min(steps.length - 1, ordinal || 0))];
+            state.on = st.on;
+            state.idx = st.idx;
+            $('seR').value = String(st.idx);
+            $('seGateOn').classList.toggle('duel-active', st.on);
+            $('seGateOff').classList.toggle('duel-active', !st.on);
+            render();
+        };
         render();
     })();
     

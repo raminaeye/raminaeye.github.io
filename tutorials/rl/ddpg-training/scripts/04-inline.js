@@ -87,7 +87,17 @@
 
     /* One-joint arm: shoulder at the centre, one link, goal ring at the goal angle. */
     function drawArm(x, g) {
-      var W = canvas.width, H = canvas.height;
+      var W = 640, H = 230;
+      /* Backing store at device pixels, drawing stays in 640 by 230
+         logical units, so the arm and goal label stay sharp on a
+         high density phone screen instead of upscaling 640 pixels. */
+      var cssW0 = canvas.getBoundingClientRect().width;
+      if (cssW0 > 0) {
+        var bw = Math.round(cssW0 * (window.devicePixelRatio || 1));
+        var bh = Math.round(bw * H / W);
+        if (canvas.width !== bw || canvas.height !== bh) { canvas.width = bw; canvas.height = bh; }
+        ctx.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
+      }
       ctx.clearRect(0, 0, W, H);
       var sx = 320, sy = 125, L = 105;
       var hx = sx + L * Math.cos(x), hy = sy - L * Math.sin(x);

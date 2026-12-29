@@ -29,6 +29,16 @@
       }
       function drawArm() {
         var b = best(t), g = handPos(b).h, pos = handPos(commanded(t));
+        /* Backing store at device pixels, drawing stays in 480 by 300
+           logical units, so the arm stays sharp on a high density
+           phone screen instead of upscaling 480 pixels. */
+        var cssW = canvas.getBoundingClientRect().width;
+        if (cssW > 0) {
+          var bw = Math.round(cssW * (window.devicePixelRatio || 1));
+          var bh = Math.round(bw * 300 / 480);
+          if (canvas.width !== bw || canvas.height !== bh) { canvas.width = bw; canvas.height = bh; }
+          ctx.setTransform(canvas.width / 480, 0, 0, canvas.height / 300, 0, 0);
+        }
         ctx.clearRect(0, 0, 480, 300);
         ctx.strokeStyle = tokF("--sym-blue"); ctx.lineWidth = 2.5;
         ctx.beginPath();
@@ -71,9 +81,12 @@
         // so the bar's width grows with the log of the list size and stays inside the wrap
         var wrapW = wrap.clientWidth || 300;
         var w = Math.max(8, Math.round(wrapW * Math.log(count) / Math.log(65536)));
-        bar.width = w; bar.style.width = w + "px";
+        var dpr = window.devicePixelRatio || 1;
+        bar.width = Math.round(w * dpr); bar.height = Math.round(26 * dpr);
+        bar.style.width = w + "px"; bar.style.height = "26px";
         bar.setAttribute("aria-label", count + " combinations in the list over all four torques");
         var bctx = bar.getContext("2d");
+        bctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         bctx.fillStyle = tokF("--sym-violet");
         var n = Math.floor(w / 7);
         for (var i = 0; i < n; i++) bctx.fillRect(i * 7, 3, 5, 20);

@@ -142,7 +142,6 @@ if (typeof require !== "undefined" && require.main === module) {
   const modes = (process.argv[5] || "nothing,slow,noise,replay,hard").split(",");
   const cal = calibrate(c);
   const res = {cfg: c, kstar: cal.kstar, seeds: {}};
-  console.log(`cfg ${JSON.stringify(c)}\nk* ${cal.kstar.toFixed(2)}`);
   for (const m of modes) {
     const fins = [], blows = [], learned = [], stuck = [];
     for (let s = s0; s < s0 + ns; s++) {
@@ -151,8 +150,6 @@ if (typeof require !== "undefined" && require.main === module) {
       fins.push(o.final); if (o.blown) blows.push(o.blowEp); if (o.final >= 0.9) learned.push(s); if (!o.blown && Math.abs(o.final) < 0.05) stuck.push(s);
     }
     const mean = fins.reduce((p, v) => p + v, 0) / ns, sd = Math.sqrt(fins.reduce((p, v) => p + (v - mean) ** 2, 0) / ns);
-    console.log(`${m.padEnd(8)} learned ${learned.length}/${ns} blown ${blows.length}/${ns} stuck ${stuck.length}/${ns} mean ${mean.toFixed(3)} sd ${sd.toFixed(3)} min ${Math.min(...fins).toFixed(3)}` +
-      (blows.length ? ` blow episode min/max ${Math.min(...blows)}/${Math.max(...blows)}` : ""));
   }
   require("fs").writeFileSync("ddpgt_js_results.json", JSON.stringify(res));
 }

@@ -133,6 +133,7 @@ bars.setAttribute('aria-label', (complete ? 'The sentence is complete. The bars 
       document.getElementById('tf3-out-val-' + i).textContent = Math.round(out[i] * 100) + '%';
     }
     document.getElementById('tf3TokenVal').textContent = tokens[q];
+    slider.setAttribute('aria-valuetext', tokens[q]);
     var top = sh.indexOf(Math.max.apply(null, sh));
     document.getElementById('tf3Readout').textContent =
       tokens[q] + ' puts ' + Math.round(sh[top] * 100) + '% of its attention share on ' +

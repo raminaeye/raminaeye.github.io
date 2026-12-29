@@ -22,11 +22,11 @@
 
 
     function buildTable() {
-      var html = "<tr><th></th>";
-      TOK.forEach(function(t) { html += "<th>" + t + "</th>"; });
+      var html = "<tr><th scope=\"col\"></th>";
+      TOK.forEach(function(t) { html += "<th scope=\"col\">" + t + "</th>"; });
       html += "</tr>";
       TOK.forEach(function(r, ri) {
-        html += '<tr data-row="' + ri + '"><th class="rowhead">' + r + "</th>";
+        html += '<tr data-row="' + ri + '"><th class="rowhead" scope="row">' + r + "</th>";
         var rev = seen[ri];
         W[ri].forEach(function(v, ci) {
           if (!rev) {

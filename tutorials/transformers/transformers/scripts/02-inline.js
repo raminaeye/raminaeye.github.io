@@ -70,9 +70,9 @@
     function regionScores(revealed) {
       var min = 0.5, max = 3.6, span = max - min;
       var h = '<table class="al-grid" aria-label="Attention score grid">' +
-        '<tr><th></th><th class="al-kh">"the"</th><th class="al-kh">"cat"</th><th class="al-kh">"sat"</th></tr>';
+        '<tr><th scope="col"></th><th class="al-kh" scope="col">"the"</th><th class="al-kh" scope="col">"cat"</th><th class="al-kh" scope="col">"sat"</th></tr>';
       TOK.forEach(function(q) {
-        h += '<tr class="' + (q === "sat" ? "follow" : "") + '"><th class="rowhead al-qh">"' + q + '"</th>';
+        h += '<tr class="' + (q === "sat" ? "follow" : "") + '"><th class="rowhead al-qh" scope="row">"' + q + '"</th>';
         TOK.forEach(function(k, ki) {
           if (revealed) {
             var v = SCORES[q][TOK.indexOf(k)];
@@ -90,9 +90,9 @@
 
     function regionWeights(revealed) {
       var h = '<table class="al-grid" aria-label="Attention weight grid">' +
-        '<tr><th></th><th class="al-kh">"the"</th><th class="al-kh">"cat"</th><th class="al-kh">"sat"</th></tr>';
+        '<tr><th scope="col"></th><th class="al-kh" scope="col">"the"</th><th class="al-kh" scope="col">"cat"</th><th class="al-kh" scope="col">"sat"</th></tr>';
       TOK.forEach(function(q) {
-        h += '<tr class="' + (q === "sat" ? "follow" : "") + '"><th class="rowhead al-qh">"' + q + '"</th>';
+        h += '<tr class="' + (q === "sat" ? "follow" : "") + '"><th class="rowhead al-qh" scope="row">"' + q + '"</th>';
         TOK.forEach(function(k) {
           var v = revealed ? WEIGHTS[q][TOK.indexOf(k)] : 0;
           h += '<td><span class="al-wtrack"><span class="al-wfill" style="width:' + Math.round(v * 100) + '%"></span></span>' + (revealed ? Math.round(v * 100) + '%' : '') + '</td>';

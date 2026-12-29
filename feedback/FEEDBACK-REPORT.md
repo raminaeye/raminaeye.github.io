@@ -8979,3 +8979,7 @@ Collect only, feedback not cleared. Figure 5 carried five long sentence labels o
 ## Efficient CNNs figure 1 subscript size, 2026-12-28
 
 Collect only, feedback not cleared. Figure 1 main labels were 14px on a 400 plate and its subscript tspans were 11px, which is 9.8px effective at 390 width and under the 11px floor, so main labels and the plus sign are now 15px and subscripts are 13, with ids, geometry, and wording preserved in order and figures 2 and 3 untouched. No spoken words changed, narration splice check owed part only on unit 10, no synthesis. Generic lesson for Gemini: subscript tspans escape the label size census, so count them at phone effective size, and a desktop plate hidden at phone width is not a phone defect when a phone variant of the same figure exists. Ear, phone, marker, KaTeX UNTESTED.
+
+## Table headers without scope, checks813, 2026-12-28
+
+Collect only, feedback not cleared. Census of table header cells across the 17 transformer lane slugs found scope on none of them, with header cells only on transformers, attention-masks, and conformer, in static tables and in tables built by inline scripts. A screen reader could not tell whether a header named its row or its column, while every page audit stayed green. Generic lesson for Gemini: add a census gate that fails when any th in section source or inline script table building lacks scope col or scope row, since the page audit checks tables for labels and never counted header scope. Ear, phone, marker, KaTeX UNTESTED.

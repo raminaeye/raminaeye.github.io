@@ -95,3 +95,8 @@
       };
     })();
     
+    /* Connector-count plot: 4 hosts, M servers. Pairwise 4M, MCP 4+M. */
+    (function(){var s=document.getElementById('mcServers');if(!s)return;var v=document.getElementById('mcServersVal'),o=document.getElementById('mcPlotOut'),g=document.getElementById('mcGuide'),pd=document.getElementById('mcPairDot'),md=document.getElementById('mcMcpDot');
+    function X(m){return 70+40*(m-1);} function Y(c){return 158-3.6*c;}
+    function render(){var m=+s.value,pair=4*m,mcp=4+m;v.textContent=m;g.setAttribute('x1',X(m));g.setAttribute('x2',X(m));pd.setAttribute('cx',X(m));pd.setAttribute('cy',Y(pair));md.setAttribute('cx',X(m));md.setAttribute('cy',Y(mcp));o.textContent='With 4 hosts and '+m+' servers, pairwise wiring needs '+pair+' connectors. MCP needs '+mcp+', saving '+(pair-mcp)+'.';s.setAttribute('aria-valuetext',m+' servers, pairwise '+pair+', MCP '+mcp);}
+    s.addEventListener('input',render);render();document.getElementById('mcPlot').wtStep=function(n){if(typeof n==='number'){s.value=String(1+Math.max(0,Math.min(7,n)));render();}};})();

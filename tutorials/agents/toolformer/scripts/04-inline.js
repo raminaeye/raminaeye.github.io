@@ -16,7 +16,7 @@
         val.textContent = t.toFixed(1);
         var tPct = (t / 3 * 100);
         if (threshLine) threshLine.style.left = tPct + '%';
-        if (threshTag) threshTag.textContent = '\u03c4=' + t.toFixed(1);
+        if (threshTag) threshTag.textContent = '\u03c4=' + t.toFixed(1); if (threshTag) threshTag.style.transform = tPct > 88 ? 'translateX(-100%)' : '';
         var kept = 0;
         rows.forEach(function (r) {
           var factor = parseFloat(r.getAttribute('data-factor') || '1');

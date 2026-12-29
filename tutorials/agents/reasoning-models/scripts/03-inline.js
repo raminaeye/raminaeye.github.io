@@ -40,3 +40,7 @@
       document.getElementById('rmWalk').wtStep = function (n) { if (typeof n === 'number') show(n); };
     })();
     
+    /* Group advantage plot: mean=k/8, correct advantage 1-mean, wrong -mean. */
+    (function(){var s=document.getElementById('rmCorrect');if(!s)return;var v=document.getElementById('rmCorrectVal'),o=document.getElementById('rmPlotOut'),bg=document.getElementById('rmBarGood'),bb=document.getElementById('rmBarBad'),gv=document.getElementById('rmGoodVal'),bv=document.getElementById('rmBadVal');
+    function render(){var k=+s.value,mean=k/8,good=1-mean,bad=-mean,scale=58;v.textContent=k;bg.setAttribute('y',85-good*scale);bg.setAttribute('height',Math.max(1,good*scale));bb.setAttribute('y',85);bb.setAttribute('height',Math.max(1,mean*scale));gv.setAttribute('y',Math.max(16,85-good*scale-8));gv.textContent='+'+good.toFixed(2);bv.setAttribute('y',Math.min(154,85+mean*scale+16));bv.textContent=bad.toFixed(2);o.textContent=k+' of 8 correct gives group mean '+mean.toFixed(2)+'. A correct answer is pushed up by '+good.toFixed(2)+', a wrong one down by '+mean.toFixed(2)+'.';s.setAttribute('aria-valuetext',k+' of 8 correct, mean '+mean.toFixed(2));}
+    s.addEventListener('input',render);render();})();

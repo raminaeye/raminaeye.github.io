@@ -175,4 +175,55 @@
     window.addEventListener('load', reserveCaiHeights);
     show(0);
   })();
-  
+    /* Revision round slider: harm = 0.90 x 0.35^round in illustrative units.
+     The revised reply reward is 1.2 - 2 x harm, the harmful reply reward
+     is -0.6, so the reward gap is 2 x (0.90 - harm) and the preference
+     probability is 1 / (1 + e^-gap). Net RL score subtracts a KL penalty
+     of 0.20. Both figure twins update from the same formulas. */
+  (function () {
+    var slider = document.getElementById('caiRoundSlider');
+    if (!slider) return;
+    function set(id, attr, v) { var n = document.getElementById(id); if (n) n.setAttribute(attr, v); }
+    function txt(id, v) { var n = document.getElementById(id); if (n) n.textContent = v; }
+    function bar(id, zero, scale, v) {
+      var w = Math.abs(v) * scale;
+      set(id, 'x', (v < 0 ? zero - w : zero).toFixed(1));
+      set(id, 'width', Math.max(2, w).toFixed(1));
+    }
+    function render() {
+      var round = Number(slider.value);
+      var harm = 0.90 * Math.pow(0.35, round);
+      var gap = 2 * (0.90 - harm);
+      var pref = 1 / (1 + Math.exp(-gap));
+      var rev = 1.2 - 2 * harm;
+      var net = rev - 0.20;
+      ['', 'Phone'].forEach(function (sfx) {
+        var harmW = 110;
+        set('caiRoundHarmBar' + sfx, 'width', Math.max(2, harm * harmW).toFixed(1));
+        txt('caiRoundHarmVal' + sfx, harm.toFixed(2));
+        set('caiRoundPrefBar' + sfx, 'width', (pref * 104).toFixed(1));
+        txt('caiRoundPrefVal' + sfx, pref.toFixed(2));
+        txt('caiRoundGapVal' + sfx, 'gap ' + gap.toFixed(2));
+        txt('caiRoundNetVal' + sfx, net.toFixed(2));
+        for (var i = 0; i < 5; i++) {
+          var dot = document.getElementById('caiRoundDot' + i + sfx);
+          if (dot) dot.style.fill = i === round ? 'var(--fig-violet)' : 'var(--fig-grid)';
+        }
+      });
+      /* Geometry scales are in the figure comments: harm and preference
+         bars are 110 and 104 units for a 0 to 1 scale in both twins. */
+      set('caiRoundHarmDot', 'cx', 206 + round * 28);
+      set('caiRoundHarmDot', 'cy', (332 - harm * 20).toFixed(1));
+      bar('caiRoundRevBar', 90.8, 50.8, rev);
+      set('caiRoundPolicyDot', 'cx', (253.4 + rev * 60.4).toFixed(1));
+      bar('caiRoundNetBar', 288, 28, net);
+      set('caiRoundHarmDotPhone', 'cx', 196 + round * 28);
+      set('caiRoundHarmDotPhone', 'cy', (332 - harm * 20).toFixed(1));
+      bar('caiRoundRevBarPhone', 86.8, 46.8, rev);
+      set('caiRoundPolicyDotPhone', 'cx', (239.4 + rev * 56.4).toFixed(1));
+      bar('caiRoundNetBarPhone', 268, 28, net);
+      txt('caiRoundOut', 'Round ' + round + ': harm ' + harm.toFixed(2) + ', gap ' + gap.toFixed(2) + ', preference ' + pref.toFixed(2) + ', net ' + net.toFixed(2) + '. Illustrative units: harm=0.90x0.35^round, gap=2(0.90-harm), preference=1/(1+e^-gap).');
+    }
+    slider.addEventListener('input', render);
+    render();
+  })();

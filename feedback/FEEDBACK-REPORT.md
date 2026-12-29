@@ -9123,3 +9123,7 @@ change lands.
 
 ## Lessons collect only, gru lstm true plots 2026-12-29
 - Finding, twin pages from one template share the same plot gaps, generic lesson is census the tool itself before planning a second plot and upgrade the existing curve in place, collect only.
+
+
+## Lessons collect only, gru lstm true plots 2026-12-29
+- Finding, twin pages from one template share the same plot gaps, generic lesson is census the tool itself before planning a second plot and upgrade the existing curve in place, collect only.

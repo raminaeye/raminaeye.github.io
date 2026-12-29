@@ -9127,3 +9127,6 @@ change lands.
 
 ## Lessons collect only, gru lstm true plots 2026-12-29
 - Finding, twin pages from one template share the same plot gaps, generic lesson is census the tool itself before planning a second plot and upgrade the existing curve in place, collect only.
+
+## Deep gradient-descent true plot lessons 2026-12-29 collect only
+- Finding, a canvas demo can carry a true curve and slider yet sit outside the figure census with 12px axis text, no axis words on the landscape, and no wtStep, generic lesson is census canvas demo text sizes and axis words beside figure plates before planning, collect only.

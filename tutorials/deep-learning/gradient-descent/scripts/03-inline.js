@@ -27,14 +27,14 @@
      var X0 = -3, X1 = 3, Y0 = -3, Y1 = 3;
      var W = canvas.width, H = canvas.height;
 
-     /* Canvas text stays ~12 CSS px at any display size (attnDemo pattern). */
-     var SC = 1, FS = 12, padL = 52, padR = 14, padT = 14, padB = 34;
+     /* Canvas text stays ~15 CSS px at any display size. */
+     var SC = 1, FS = 15, padL = 66, padR = 14, padT = 14, padB = 52;
      function measure() {
        var cssW = canvas.clientWidth || W;
        SC = W / cssW;
-       FS = Math.ceil(12 * SC);
-       padL = Math.round(52 * SC); padR = Math.round(14 * SC);
-       padT = Math.round(14 * SC); padB = Math.round(34 * SC);
+       FS = Math.ceil(15 * SC);
+       padL = Math.round(66 * SC); padR = Math.round(14 * SC);
+       padT = Math.round(14 * SC); padB = Math.round(52 * SC);
      }
      function xPix(x) { return padL + (x - X0) / (X1 - X0) * (W - padL - padR); }
      function yPix(y) { return H - padB - (y - Y0) / (Y1 - Y0) * (H - padT - padB); }
@@ -247,12 +247,20 @@
          ctx.fillText(mn(t), padL - Math.round(8 * SC), yPix(t) + Math.round(4 * SC));
          ctx.textAlign = 'center';
        }
+       /* axis words, so the two weights are named on the plot itself */
+       ctx.fillStyle = tok('--fig-muted'); ctx.font = FS + 'px sans-serif'; ctx.textAlign = 'center';
+       ctx.fillText('weight 1', (padL + W - padR) / 2, H - Math.round(8 * SC));
+       ctx.save();
+       ctx.translate(Math.round(16 * SC), (padT + H - padB) / 2);
+       ctx.rotate(-Math.PI / 2);
+       ctx.fillText('weight 2', 0, 0);
+       ctx.restore();
        /* pit markers with haloed labels that read over the contours */
        /* fix wave 5 (R9 G5): every label records its box, so later labels can avoid it */
        var LBOX = [];
        function lblBox(text, px, py, align) {
-         ctx.font = Math.round(13 * SC) + 'px sans-serif';
-         var w = ctx.measureText(text).width, hh = 13 * SC;
+         ctx.font = Math.round(15 * SC) + 'px sans-serif';
+         var w = ctx.measureText(text).width, hh = 15 * SC;
          if (align === 'left') px = Math.min(px, W - padR - w);
          else if (align === 'center') px = Math.max(padL + w / 2, Math.min(px, W - padR - w / 2));
          else px = Math.max(px, padL + w);
@@ -262,7 +270,7 @@
        function hits(b) { return LBOX.some(function (q) { return b[0] < q[2] && b[2] > q[0] && b[1] < q[3] && b[3] > q[1]; }); }
        function haloLabel(text, px, py, align) {
          LBOX.push(lblBox(text, px, py, align));
-         ctx.font = Math.round(13 * SC) + 'px sans-serif';
+         ctx.font = Math.round(15 * SC) + 'px sans-serif';
          /* keep the label inside the plot rect on narrow screens */
          var w = ctx.measureText(text).width;
          if (align === 'left') px = Math.min(px, W - padR - w);
@@ -407,8 +415,8 @@
          ctx.stroke();
          /* the word sits beside the pinned walker, on the side farthest
             from both pit markers and their labels */
-         ctx.font = Math.round(13 * SC) + 'px sans-serif';
-         var lw = ctx.measureText('diverges').width, lh = 13 * SC;
+         ctx.font = Math.round(15 * SC) + 'px sans-serif';
+         var lw = ctx.measureText('diverges').width, lh = 15 * SC;
          var avoid = [[xPix(GLOBAL[0]), yPix(GLOBAL[1])], [gLP[0], gLY],
                       [xPix(LOCAL[0]), yPix(LOCAL[1])], [lLP[0], lLY]];
          var best = null, bestD = -1, dist = m11 + 10 * SC + lw / 2, thr = lw / 2 + 12 * SC, cands = [];
@@ -452,9 +460,9 @@
        var w = curve.width, h = curve.height;
        var cw = curve.clientWidth || w;
        var cS = w / cw;
-       var cFS = Math.ceil(12 * cS);
-       var pL = Math.round(52 * cS), pR = Math.round(10 * cS),
-           pT = Math.round(22 * cS), pB = Math.round(24 * cS);
+       var cFS = Math.ceil(15 * cS);
+       var pL = Math.round(62 * cS), pR = Math.round(24 * cS),
+           pT = Math.round(26 * cS), pB = Math.round(28 * cS);
        cctx.clearRect(0, 0, w, h);
        cctx.fillStyle = tok('--fig-bg');
        cctx.fillRect(0, 0, w, h);
@@ -471,7 +479,7 @@
           plot height (one tick per ~14 CSS px); capped at 8 so the desktop
           rendering is unchanged. */
        var plotHCss = (h - pT - pB) / cS;
-       var maxTicks = Math.max(2, Math.min(8, Math.floor(plotHCss / 14)));
+       var maxTicks = Math.max(2, Math.min(8, Math.floor(plotHCss / 18)));
        for (i = 0; i < steps.length; i++) { if ((yhi - ylo) / steps[i] <= maxTicks) { st = steps[i]; break; } }
        cctx.strokeStyle = tok('--fig-grid'); cctx.lineWidth = 1;
        cctx.fillStyle = tok('--fig-muted'); cctx.font = cFS + 'px sans-serif'; cctx.textAlign = 'right';
@@ -493,7 +501,7 @@
        cctx.textAlign = 'left';
        /* the title sits in its own band above the plot, never on the curve */
        cctx.fillStyle = tok('--fig-muted'); cctx.font = cFS + 'px sans-serif';
-       cctx.fillText('loss vs step', pL, Math.round(15 * cS));
+       cctx.fillText('loss vs step', pL, Math.round(18 * cS));
        cctx.font = cFS + 'px sans-serif';
        if (hist.length > 1) {
          cctx.strokeStyle = tok('--fig-ink'); cctx.lineWidth = 2.5; cctx.beginPath();
@@ -635,6 +643,14 @@
        rszT = setTimeout(function () { draw(true); }, 150);
      });
      window.addEventListener('site-theme-change', function () { buildHeat(); draw(true); });
+     var landDemoEl = document.getElementById('landDemo');
+     if (landDemoEl) landDemoEl.wtStep = function (o) {
+       var vals = [20, 47, 92];
+       lrSlider.value = String(vals[Math.max(0, Math.min(2, o || 0))]);
+       S.lr = lrFromSlider(parseInt(lrSlider.value, 10));
+       lrVal.textContent = '';
+       stop(); runToEnd();
+     };
      S.lr = lrFromSlider(parseInt(lrSlider.value, 10));
      lrVal.textContent = '';
      runToEnd();

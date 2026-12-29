@@ -5,7 +5,7 @@
      var ctx = canvas.getContext('2d');
      function tok(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim();}
      var W = canvas.width, H = canvas.height;
-     var SC = 1, FS = 12, padL = 48, padR = 18, padT = 18, padB = 42;
+     var SC = 1, FS = 15, padL = 56, padR = 18, padT = 18, padB = 46;
      function measure() {
        /* buffer = displayed size x devicePixelRatio: no stretch, no blur */
        var dpr = window.devicePixelRatio || 1;
@@ -18,9 +18,9 @@
        }
        var cssW = canvas.clientWidth || W;
        SC = W / cssW;
-       FS = Math.max(12, Math.round(12 * SC));
-       padL = Math.round(48 * SC); padR = Math.round(18 * SC);
-       padT = Math.round(18 * SC); padB = Math.round(42 * SC);
+       FS = Math.max(15, Math.round(15 * SC));
+       padL = Math.round(56 * SC); padR = Math.round(18 * SC);
+       padT = Math.round(18 * SC); padB = Math.round(46 * SC);
      }
      var XMIN = -0.6, XMAX = 4.4, YMAX = 5;
      /* fix wave 5 (R9 G4): lifted 0.5, so the flat tangent at the minimum sits above the weight axis */

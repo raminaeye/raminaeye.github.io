@@ -25,3 +25,38 @@
   window.addEventListener('resize',all);
   if(document.fonts&&document.fonts.ready) document.fonts.ready.then(all);
 })();
+
+    /* Search budget plot (Figure 6): chance flattens, calls climb straight. */
+    (function () {
+      var slider = document.getElementById('srBudget');
+      if (!slider) return;
+      var val = document.getElementById('srBudgetVal');
+      var out = document.getElementById('srPlotOut');
+      var guide = document.getElementById('srBudgetGuide');
+      var chanceDot = document.getElementById('srBudgetChanceDot');
+      var costDot = document.getElementById('srBudgetCostDot');
+      function chance(n) { return 1 - Math.pow(0.55, n); }
+      function render() {
+        var n = +slider.value;
+        var x = 56 + 36.5 * n;
+        guide.setAttribute('x1', x); guide.setAttribute('x2', x);
+        chanceDot.setAttribute('cx', x);
+        chanceDot.setAttribute('cy', 200 - 176 * chance(n));
+        costDot.setAttribute('cx', x);
+        costDot.setAttribute('cy', 200 - 22 * n);
+        val.textContent = n;
+        slider.setAttribute('aria-valuetext', n + (n === 1 ? ' search' : ' searches'));
+        var gain = n === 0 ? 0 : chance(n) - chance(n - 1);
+        out.textContent = n + (n === 1 ? ' search call' : ' search calls') +
+          ', chance answer found ' + chance(n).toFixed(2) +
+          (n === 0 ? ', no facts retrieved yet.' :
+            ', the last search added ' + gain.toFixed(2) + ' of chance.');
+      }
+      slider.addEventListener('input', render);
+      document.getElementById('srPlot').wtStep = function (n) {
+        if (typeof n !== 'number') { slider.value = 2; render(); return; }
+        slider.value = Math.max(0, Math.min(8, n));
+        render();
+      };
+      render();
+    })();

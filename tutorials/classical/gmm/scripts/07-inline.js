@@ -54,3 +54,32 @@
   };
   draw();
 })();
+
+(function(){
+  var slider=document.getElementById('gmmBicN'); if(!slider) return;
+  var out=document.getElementById('gmmBicOut'), val=document.getElementById('gmmBicNVal');
+  var avg=[-1.91,-331/272,-1.165,-1.142,-1.126,-1.114];
+  var bars=[],i;
+  for(i=1;i<=6;i++){ var g=document.getElementById('fig7-bar-'+i+'-components'); bars.push(g?g.querySelector('rect'):null); }
+  var marker=document.getElementById('fig7-lowest-marker');
+  var mtext=marker?marker.querySelector('text'):null;
+  if(!out||bars.indexOf(null)>=0||!mtext) return;
+  function draw(){
+    var N=+slider.value;
+    var bic=avg.map(function(l,k){return -2*N*l+(6*(k+1)-1)*Math.log(N);});
+    var lo=Math.min.apply(null,bic), best=bic.indexOf(lo), base=lo-60;
+    var scale=108/Math.max.apply(null,bic.slice(1).map(function(v){return v-base;}));
+    bic.forEach(function(v,k){
+      var h=(v-base)*scale; if(k===0) h=Math.min(h,118);
+      bars[k].setAttribute('height',h.toFixed(1));
+      bars[k].setAttribute('y',(140-h).toFixed(1));
+      bars[k].setAttribute('style','fill:var(--fig-'+(k===best?'teal':'muted')+');opacity:'+(k===best?'1':'0.55'));
+    });
+    mtext.setAttribute('x',47+47*best);
+    mtext.setAttribute('y',(140-(bic[best]-base)*scale-8).toFixed(1));
+    if(val) val.textContent=N;
+    out.textContent='With '+N+' points, BIC is lowest at '+(best+1)+' components, about '+Math.round(lo)+'. '+
+      'Two components give about '+Math.round(bic[1])+' and six give about '+Math.round(bic[5])+'.';
+  }
+  slider.addEventListener('input',draw); draw();
+})();

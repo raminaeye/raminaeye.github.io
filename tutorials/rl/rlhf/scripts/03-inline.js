@@ -115,4 +115,68 @@
     window.__rhKl = { betaOf: betaOf, shares: shares, REF: REF, REW: REW, REW_PAD_BONUS: REW_PAD_BONUS,
       getState: function () { return { v: parseInt(slider.value, 10), beta: betaOf(parseInt(slider.value, 10)), padded: toggle.checked }; } };
   })();
-  
+
+  /* Figure 6 training curves: one slider sets training progress s from
+     0 to 1. Policy reward gained is 1 - exp(-3s), critic guess error is
+     exp(-2.2s), and the frozen reference and reward model movement is
+     0 at every s, all in illustrative units. The thick segments, filled
+     areas, cursor and dots are recomputed from the same formulas as
+     the readout. Plot geometry matches figures/07-fig-7.svg: x runs
+     30 to 330 and the four row baselines are 76, 132, 188 and 244
+     with amplitude 26. */
+  (function () {
+    var slider = document.getElementById('rhTrainSteps');
+    var fig = document.getElementById('rhFig4');
+    if (!slider || !fig) return;
+    var readout = fig.querySelector('[data-rh-train-readout]');
+    var ROWS = [
+      { base: 76, head: 44, kind: 'reward', seg: 'rhTrainPolicySeg', dot: 'rhTrainPolicyDot', area: 'rhTrainPolicyArea' },
+      { base: 132, head: 100, kind: 'error', seg: 'rhTrainCriticSeg', dot: 'rhTrainCriticDot', area: 'rhTrainCriticArea' },
+      { base: 188, head: 156, kind: 'frozen', seg: 'rhTrainRefSeg', dot: 'rhTrainRefDot', area: null },
+      { base: 244, head: 212, kind: 'frozen', seg: 'rhTrainRewardSeg', dot: 'rhTrainRewardDot', area: null }
+    ];
+    function value(kind, s) {
+      if (kind === 'reward') return 1 - Math.exp(-3 * s);
+      if (kind === 'error') return Math.exp(-2.2 * s);
+      return 0;
+    }
+    function point(row, s) {
+      return [30 + 300 * s, row.base - 26 * value(row.kind, s)];
+    }
+    function segment(row, s) {
+      var n = 24, parts = [];
+      for (var i = 0; i <= n; i++) {
+        var p = point(row, s * i / n);
+        parts.push((i === 0 ? 'M ' : 'L ') + p[0].toFixed(1) + ' ' + p[1].toFixed(1));
+      }
+      return parts.join(' ');
+    }
+    function render() {
+      var v = parseInt(slider.value, 10);
+      var s = v / 100;
+      var cursor = [];
+      ROWS.forEach(function (row) {
+        var p = point(row, s);
+        var segEl = document.getElementById(row.seg);
+        var dotEl = document.getElementById(row.dot);
+        if (segEl) segEl.setAttribute('d', segment(row, s));
+        if (dotEl) { dotEl.setAttribute('cx', p[0].toFixed(1)); dotEl.setAttribute('cy', p[1].toFixed(1)); }
+        if (row.area) {
+          var areaEl = document.getElementById(row.area);
+          if (areaEl) areaEl.setAttribute('d', segment(row, s) + ' L ' + p[0].toFixed(1) + ' ' + row.base + ' L 30 ' + row.base + ' Z');
+        }
+        cursor.push('M ' + p[0].toFixed(1) + ' ' + (row.head + 6) + ' V ' + row.base);
+      });
+      var cursorEl = document.getElementById('rhTrainCursor');
+      if (cursorEl) cursorEl.setAttribute('d', cursor.join(' '));
+      if (readout) {
+        readout.textContent = 'Training step ' + v + ' of 100, illustrative units: policy reward gained ' +
+          value('reward', s).toFixed(2) + ', critic guess error ' + value('error', s).toFixed(2) +
+          ', reference and reward model movement 0.00.';
+      }
+    }
+    slider.addEventListener('input', render);
+    render();
+    window.__rhTrain = { value: value, render: render,
+      getState: function () { var v = parseInt(slider.value, 10); return { v: v, s: v / 100, reward: value('reward', v / 100), error: value('error', v / 100) }; } };
+  })();

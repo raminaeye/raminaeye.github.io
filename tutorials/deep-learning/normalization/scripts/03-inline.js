@@ -38,12 +38,12 @@ siteWalk('recipe-walk', { n: 4, read: ['① the slice\u2019s mean', '② its spr
     return 'color-mix(in srgb, ' + accent + ' ' + pct + '%, var(--fig-panel))';
   }
   /* layout: 2 x 2 image panels; each panel: 6 channel rows of 9 cells */
-  var PW = 252, cw = 28, ch = 28, px0 = [44, 344], py0 = [52, 252];
+  var PW = 157.5, cw = 17.5, ch = 17.5, px0 = [27.5, 215], py0 = [32.5, 157.5];
   var gC = root.querySelector('.na2-cells'), gO = root.querySelector('.na2-out'), rects = [];
   function panelXY(i) { return [px0[i % 2], py0[Math.floor(i / 2)]]; }
   for (i = 0; i < NI; i++) {
     var xy = panelXY(i);
-    var t = document.createElementNS(NS, 'text'); t.setAttribute('x', xy[0] + PW / 2); t.setAttribute('y', xy[1] - 14); t.setAttribute('dominant-baseline', 'central'); t.setAttribute('text-anchor', 'middle'); t.setAttribute('class', 'na2-lab'); t.textContent = 'image ' + (i + 1); gC.appendChild(t);
+    var t = document.createElementNS(NS, 'text'); t.setAttribute('x', xy[0] + PW / 2); t.setAttribute('y', xy[1] - 9); t.setAttribute('dominant-baseline', 'central'); t.setAttribute('text-anchor', 'middle'); t.setAttribute('class', 'na2-lab'); t.textContent = 'image ' + (i + 1); gC.appendChild(t);
     rects.push([]);
     for (c = 0; c < NC; c++) { rects[i].push([]); for (p = 0; p < NP; p++) {
       var r = document.createElementNS(NS, 'rect'); r.setAttribute('x', xy[0] + p * cw); r.setAttribute('y', xy[1] + c * ch); r.setAttribute('width', cw - 1); r.setAttribute('height', ch - 1); r.setAttribute('class', 'na2-cell');

@@ -6,7 +6,7 @@
     return m - T * Math.log(Math.exp(-(a - m) / T) + Math.exp(-(b - m) / T)); }
   function dL(x) { return (Lx(x + 1e-4) - Lx(x - 1e-4)) / 2e-4; }
 
-  var X0 = 56, X1 = 584, Y0 = 48, Y1 = 330, w = -0.75;
+  var X0 = 35, X1 = 365, Y0 = 30, Y1 = 206, w = -0.75;
   function X(x) { return X0 + (x + 2) / 4 * (X1 - X0); }
   function iX(px) { return (px - X0) / (X1 - X0) * 4 - 2; }
   function Y(l) { return Y1 - Math.min(1.15, l) / 1.15 * (Y1 - Y0); }
@@ -20,22 +20,22 @@
       if (s < minS[0]) minS = [s, x]; if (l < minL[0]) minL = [l, x];
     }
     var sc = score(w, r);
-    h += '<rect x="1" y="1" width="638" height="418" rx="14" style="fill:var(--fig-bg);stroke:var(--fig-border);stroke-width:1.2px"/>'
-      + '<rect x="36" y="32" width="568" height="316" rx="12" style="fill:var(--fig-panel);stroke:var(--fig-border);stroke-width:1.2px"/>'
+    h += '<rect x="1" y="1" width="398" height="261" rx="14" style="fill:var(--fig-bg);stroke:var(--fig-border);stroke-width:1.2px"/>'
+      + '<rect x="22" y="20" width="355" height="198" rx="12" style="fill:var(--fig-panel);stroke:var(--fig-border);stroke-width:1.2px"/>'
       + '<rect x="' + K.n(X(w - r)) + '" y="' + Y0 + '" width="' + K.n(Math.max(1, X(w + r) - X(w - r))) + '" height="' + (Y1 - Y0) + '" rx="8" style="fill:var(--fig-amber-fill);stroke:var(--fig-amber);stroke-width:1.2px;stroke-dasharray:5 4"/>';
     h += K.pl(p, 'var(--fig-ink)', 2.5) + K.pl(q, 'var(--fig-amber)', 2.5, '7 5');
     h += K.ln(X(w - r), Y(sc[0]), X(w + r), Y(sc[0]), 'var(--fig-amber)', 2);
-    h += K.ci(X(sc[1]), Y(sc[0]), 6, 'var(--fig-amber)');
-    h += '<circle cx="' + K.n(X(w)) + '" cy="' + K.n(Y(Lx(w))) + '" r="11" style="fill:var(--fig-blue);stroke:var(--fig-bg);stroke-width:2.2px;cursor:grab"/>';
-    h += K.tx(X(-1), Y1 + 30, 'sharp basin', 21, 'middle', 'var(--fig-muted)') + K.tx(X(1.1), Y1 + 30, 'flat basin', 21, 'middle', 'var(--fig-muted)');
-    h += K.ln(X0, 386, X0 + 28, 386, 'var(--fig-ink)', 2.5) + K.tx(X0 + 36, 391, 'loss', 21, 'start', 'var(--fig-ink)');
-    h += K.ln(X0 + 110, 386, X0 + 138, 386, 'var(--fig-amber)', 2.5, '7 5') + K.tx(X0 + 146, 391, 'SAM&#8217;s score', 21, 'start', 'var(--fig-amber)');
+    h += K.ci(X(sc[1]), Y(sc[0]), 5, 'var(--fig-amber)');
+    h += '<circle cx="' + K.n(X(w)) + '" cy="' + K.n(Y(Lx(w))) + '" r="8" style="fill:var(--fig-blue);stroke:var(--fig-bg);stroke-width:2.2px;cursor:grab"/>';
+    h += K.tx(X(-1), Y1 + 19, 'sharp basin', 15, 'middle', 'var(--fig-muted)') + K.tx(X(1.1), Y1 + 19, 'flat basin', 15, 'middle', 'var(--fig-muted)');
+    h += K.ln(X0, 241, X0 + 18, 241, 'var(--fig-ink)', 2.5) + K.tx(X0 + 24, 246, 'loss', 15, 'start', 'var(--fig-ink)');
+    h += K.ln(X0 + 72, 241, X0 + 90, 241, 'var(--fig-amber)', 2.5, '7 5') + K.tx(X0 + 96, 246, 'SAM&#8217;s score', 15, 'start', 'var(--fig-amber)');
     svg.innerHTML = h;
     var where = minS[1] > 0 ? 'the flat basin' : 'the sharp basin';
     rd.innerHTML = 'SAM&#8217;s score is lowest in: <strong>' + where + '</strong>. The plain loss is lowest in the sharp basin.';
   }
   var drag = false;
-  function at(ev) { var b = svg.getBoundingClientRect(), px = (ev.clientX - b.left) / b.width * 640; w = Math.max(-1.9, Math.min(1.9, iX(px))); draw(); }
+  function at(ev) { var b = svg.getBoundingClientRect(), px = (ev.clientX - b.left) / b.width * 400; w = Math.max(-1.9, Math.min(1.9, iX(px))); draw(); }
   svg.addEventListener('pointerdown', function (ev) { drag = true; svg.setPointerCapture && svg.setPointerCapture(ev.pointerId); at(ev); });
   svg.addEventListener('pointermove', function (ev) { if (drag) at(ev); });
   svg.addEventListener('pointerup', function () { drag = false; });

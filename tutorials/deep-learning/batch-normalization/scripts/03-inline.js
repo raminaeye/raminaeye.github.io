@@ -52,7 +52,7 @@ siteWalk('bnWalk', { n: 5, eq: [[], [0], [1], [2], [3]], read: [
             'bnx5sig': [[0.363,194.8,394.1],[0.661,200.3,291.6],[0.981,206.2,244.6],[1.301,212.2,218.0],[1.621,218.1,200.3],[1.940,224.1,189.1],[2.260,230.0,179.8],[2.580,235.9,173.8],[2.900,241.9,169.5],[3.219,247.8,163.6],[3.539,253.8,160.6],[3.859,259.7,158.4],[4.186,265.8,157.2],[4.506,271.7,155.5],[4.826,277.7,155.5],[5.145,283.6,154.0],[5.465,289.6,156.2],[5.785,295.5,154.0],[6.105,301.4,154.7],[6.424,307.4,155.2],[6.744,313.3,154.8],[7.064,319.3,154.3],[7.384,325.2,155.0],[7.703,331.2,154.5]]
         };
   var NAMES = { inception: ['Inception', 'var(--fig-ink)'], bnbase: ['BN-Baseline', 'var(--fig-rose)'], bnx5: ['BN-x5', 'var(--fig-blue)'], bnx30: ['BN-x30', 'var(--fig-blue)'], bnx5sig: ['BN-x5-Sigmoid', 'var(--fig-violet)'] };
-  var PX0 = 72, PX1 = 604, PY0 = 292, PY1 = 36, MAXT = 31.0, svgNS = 'http://www.w3.org/2000/svg';
+  var PX0 = 45, PX1 = 378, PY0 = 183, PY1 = 23, MAXT = 31.0, svgNS = 'http://www.w3.org/2000/svg';
   function accOf(py) { return 0.40 + (394 - py) / 324 * 0.40; }
   var RATES = [
     { show: ['inception', 'bnbase'], xmax: MAXT, dead: '', note: 'At Inception\u2019s rate, BatchNorm hits Inception\u2019s best much sooner.' },
@@ -66,9 +66,9 @@ siteWalk('bnWalk', { n: 5, eq: [[], [0], [1], [2], [3]], read: [
     R.show.forEach(function (id, k) {
       var d = ''; CURVES[id].forEach(function (pt, i) { if (pt[0] <= R.xmax) d += (d ? ' L ' : 'M ') + sx(pt[0]).toFixed(1) + ' ' + sy(accOf(pt[2])).toFixed(1); });
       var p = document.createElementNS(svgNS, 'path'); p.setAttribute('d', d); p.setAttribute('style', 'fill:none;stroke:' + NAMES[id][1] + ';stroke-width:3'); g.appendChild(p);
-      var ky = 196 + 32 * k, sw = document.createElementNS(svgNS, 'line');
-      sw.setAttribute('x1', '360'); sw.setAttribute('x2', '388'); sw.setAttribute('y1', String(ky - 5)); sw.setAttribute('y2', String(ky - 5)); sw.setAttribute('style', 'stroke:' + NAMES[id][1] + ';stroke-width:3'); g.appendChild(sw);
-      var t = document.createElementNS(svgNS, 'text'); t.setAttribute('x', '396'); t.setAttribute('y', String(ky)); t.setAttribute('style', 'font-size:21px;font-weight:400;fill:' + NAMES[id][1]); t.textContent = NAMES[id][0]; g.appendChild(t);
+      var ky = 123 + 20 * k, sw = document.createElementNS(svgNS, 'line');
+      sw.setAttribute('x1', '225'); sw.setAttribute('x2', '243'); sw.setAttribute('y1', String(ky - 4)); sw.setAttribute('y2', String(ky - 4)); sw.setAttribute('style', 'stroke:' + NAMES[id][1] + ';stroke-width:3'); g.appendChild(sw);
+      var t = document.createElementNS(svgNS, 'text'); t.setAttribute('x', '248'); t.setAttribute('y', String(ky)); t.setAttribute('style', 'font-size:15px;font-weight:400;fill:' + NAMES[id][1]); t.textContent = NAMES[id][0]; g.appendChild(t);
     });
     document.getElementById('bnsDeadText').textContent = R.dead;
     document.getElementById('bnsNote').textContent = R.note;

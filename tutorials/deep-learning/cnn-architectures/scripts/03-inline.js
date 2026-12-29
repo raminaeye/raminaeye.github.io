@@ -16,6 +16,8 @@
   function y(layers) { return FLOOR - (Math.log(layers / LMIN) / Math.log(LMAX / LMIN)) * (FLOOR - TOP); }
   function layersAt(c, budget) { return Math.max(1, Math.floor(budget / c.cost + 1e-9)) * c.lpb; }
   var gG = fig.querySelector('.bt-grid'), gC = fig.querySelector('.bt-cols'), gT = fig.querySelector('.bt-tiles');
+  function cy(layers) { return 356 - (Math.log(Math.max(1, layers)) / Math.log(300)) * 64; }
+  var cmark = el('line', { y1: 292, y2: 356, style: 'stroke:var(--fig-muted);stroke-width:1.5px' }, gT);
   [1, 10, 100, 1000].forEach(function (L) { el('line', { x1: 44, x2: 372, y1: y(L), y2: y(L), 'class': 'bt-gl' }, gG);
     var t = el('text', { x: 34, y: y(L) + 4, 'text-anchor': 'end', 'class': 'mtd-sub bt-tick' }, gG); t.textContent = String(L); });
   var sl = fig.querySelector('#btSlider'), rd = fig.querySelector('.bt-read');
@@ -26,8 +28,11 @@
     c.bd = el('g', {}, c.g); c.lab = el('text', { x: c.x, 'text-anchor': 'middle', 'class': 'mtd-sub', style: 'font-size:15px;font-weight:400;fill:var(--fig-ink)' }, c.g);
     var y0 = y(layersAt(c, 25));
     el('rect', { x: c.x - CW / 2 - 3, y: y0, width: CW + 6, rx: 5, height: FLOOR - y0, 'class': 'bt-ghost' }, c.g);
-    var side = 11 * Math.sqrt(c.cost / 1.0625);
-    el('rect', { x: c.x - side / 2, y: 300 - side / 2, width: side, height: side, rx: 3, 'class': 'bt-tile', style: 'fill:' + c.col }, gT);
+    var d = '';
+    for (var i = 0; i <= 30; i++) { var b = 25 + 75 * i / 30;
+      d += (i === 0 ? 'M' : 'L') + (64 + 296 * i / 30).toFixed(1) + ' ' + cy(layersAt(c, b)).toFixed(1); }
+    el('path', { d: d, fill: 'none', style: 'stroke:' + c.col + ';stroke-width:2.5px' }, gT);
+    c.cdot = el('circle', { r: 4, style: 'fill:' + c.col + ';stroke:var(--fig-bg);stroke-width:1.5px' }, gT);
   });
   var READ = ['Low budget: the 5\u00d75 design affords one layer; cheaper blocks already stack deeper.',
     'More budget: every column grows and the order holds. Cheaper blocks buy more layers.',
@@ -42,6 +47,9 @@
       var prev = FLOOR;
       for (var b = 1; b < blocks; b++) { var yb = y(b * c.lpb); if (prev - yb >= 3) { el('line', { x1: c.x - CW / 2, x2: c.x + CW / 2, y1: yb, y2: yb, 'class': 'bt-bd' }, c.bd); prev = yb; } }
     });
+    var mx = 64 + 296 * (budget - 25) / 75;
+    cmark.setAttribute('x1', mx); cmark.setAttribute('x2', mx);
+    COLS.forEach(function (c) { c.cdot.setAttribute('cx', mx); c.cdot.setAttribute('cy', cy(c.layers)); });
     rd.textContent = READ[band] + ' Layers bought: 5x5 ' + COLS[0].layers + ', VGG ' + COLS[1].layers + ', Inception ' + COLS[2].layers + ', bottleneck ' + COLS[3].layers + '.';
   }
   sl.addEventListener('input', draw);

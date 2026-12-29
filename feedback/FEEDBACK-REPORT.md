@@ -9064,3 +9064,11 @@ Collect only, feedback not cleared. Ramin direct order Dec 29 13:24 EST, exact w
 ## DIAG-17 census and caption label census, checks857, 2026-12-29
 
 Collect only, feedback not cleared. Census of 405 connectors in non-parked transformers figure svgs plus 18 inline section arrows found 20 non-straight figure arrows and 1 non-straight inline arrow, every one a true residual or return route, a rotation or fan vector whose angle is the content, a one hop arc, or two annotation arrows converging on one mask, zero unjustified zigzag routes after classification. Generic lesson, a census gate should count multi segment, diagonal, and curved arrows per page and require an exception class per bent arrow, or generate connectors from aligned box centres so copies cannot drift. Caption label census found 105 fig-caption-note captions with 6 without a fignum span, all on parked loop-transformers after cross-attention Figure 4 was fixed, and exactly 1 literal empty paragraph in conformer, now removed. Generic lesson, census gates need a caption label span check and an empty paragraph check per page. Ear, marker, KaTeX, and phone UNTESTED.
+
+## Lessons collect only, data-augmentation true plot 2026-12-29
+- Finding, gate tools failed on missing bs4 then lxml in system python, generic lesson is name the gate python and its parser deps in the package sheet, collect only.
+- Finding, preflight exit was masked by piping to tail, generic lesson is capture gate exit codes before any pipe, collect only.
+
+## Lessons collect only, cnn-architectures true plot 2026-12-29
+- Finding, a snapshot column tool hid growth rate, generic lesson is add the response curve under the snapshot so the slider mechanism is visible as a slope, collect only.
+- Finding, rendered data-augmentation proof caught a band label under the dashed curve and diagonal leaders, generic lesson is view the tool shot before calling a package ready and keep leaders horizontal, collect only.

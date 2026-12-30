@@ -5,17 +5,20 @@
                 nav.classList.toggle('scrolled', window.scrollY > 4);
             }
             window.addEventListener('scroll', onNavScroll, { passive: true });
+            function closeNavPanel() {
+                var panelEl = document.getElementById('navPanel');
+                var toggleEl = document.getElementById('navToggle');
+                if (!panelEl || !toggleEl || !panelEl.classList.contains('open')) return;
+                var hadFocus = panelEl.contains(document.activeElement);
+                panelEl.classList.remove('open');
+                toggleEl.setAttribute('aria-expanded', 'false');
+                if (hadFocus) toggleEl.focus();
+            }
             document.addEventListener('keydown', function (e) {
-                if (e.key === 'Escape') {
-                    document.getElementById('navPanel').classList.remove('open');
-                    document.getElementById('navToggle').setAttribute('aria-expanded', 'false');
-                }
+                if (e.key === 'Escape') closeNavPanel();
             });
             window.addEventListener('resize', function () {
-                if (window.innerWidth > 768) {
-                    document.getElementById('navPanel').classList.remove('open');
-                    document.getElementById('navToggle').setAttribute('aria-expanded', 'false');
-                }
+                if (window.innerWidth > 768) closeNavPanel();
             });
             onNavScroll();
             var toggle = document.getElementById('navToggle');

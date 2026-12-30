@@ -259,7 +259,7 @@ var RC = rdCore();
   [0, 0.2, 0.4, 0.6].forEach(function (v) {
     el('line', { x1: CX0, x2: CX1, y1: cy(v), y2: cy(v), style: 'stroke:' + COL.grid + ';stroke-width:1px' });
   });
-  ticks = D.map(function (L, k) { return txt(cx(k), CY1 + 18, 'net ' + (k + 1), 'middle', 'fill:' + COL.lab); });
+  ticks = D.map(function (L, k) { return txt(cx(k), CY1 + 18, L + ' blocks', 'middle', 'fill:' + COL.lab); });
   txt((CX0 + CX1) / 2, CY1 + 38, 'blocks, one network per dot', 'middle', 'fill:' + COL.lab);
   cLine.p = el('path', { d: '', style: 'fill:none;stroke:' + COL.p + ';stroke-width:2.4px;stroke-linejoin:round;stroke-dasharray:6 3' });
   cLine.r = el('path', { d: '', style: 'fill:none;stroke:' + COL.r + ';stroke-width:2.4px;stroke-linejoin:round' });
@@ -297,8 +297,8 @@ var RC = rdCore();
   function draw() {
     lastDraw = performance.now();
     var di = depthIdx(), si = stepIdx(), L = D[di], step = si * RC.EVERY;
-    put(oD, 'textContent', ''); put(oS, 'textContent', '');
-    putA(sD, 'aria-valuetext', 'blocks'); putA(sS, 'aria-valuetext', 'steps');
+    put(oD, 'textContent', String(L)); put(oS, 'textContent', String(step));
+    putA(sD, 'aria-valuetext', L + ' blocks'); putA(sS, 'aria-valuetext', step + ' steps');
     var have = {};
     ['p', 'r'].forEach(function (m, i) {
       var sn = snapOf(L, m, si); have[m] = sn;
@@ -398,6 +398,7 @@ var RC = rdCore();
   });
   window.addEventListener('pageshow', function (e) { if (e.persisted) draw(); });
   window.addEventListener('pagehide', function (e) { if (!e.persisted && worker) { worker.terminate(); worker = null; } });
+  root.wtStep = function (o) { var vals = [0, 2, 3]; sD.value = String(vals[Math.max(0, Math.min(2, o || 0))]); sS.value = '5'; draw(); if (started) sendFirst(); };
   ready = true; draw();
   if ('IntersectionObserver' in window) {
     var io = new IntersectionObserver(function (es) { if (es.some(function (e) { return e.isIntersecting; })) { io.disconnect(); later(start); } }, { rootMargin: '1600px 0px' });

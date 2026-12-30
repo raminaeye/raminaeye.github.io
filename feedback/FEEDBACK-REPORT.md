@@ -10042,6 +10042,7 @@ The owner said to continue Batch 5 and leave a Muse note when a figure change af
 - `work` for Muse. `transformer-cost` cuts figure is now two drawings: FlashAttention and the key-value cache, then grouped heads and the sliding window. The walkthrough script does not name this figure. `check_markers.py --post transformer-cost` reports 32 segments, 0 failures. Listen-check only if a later pass finds narration of that figure.
 - `work` for Muse. `aliasing` Figure 13, `pcgrad` Figure 3, and `masked-image-modeling` Figure 2 are each now two drawings. Those pages have no walkthrough sidecar, so no audio listen-check is needed.
 - `work` for Muse. `naive-bayes` Figure 1 is now three drawings: the first word order, the shuffled order, and the count bars. `ssl-failure-modes` Figure 2 is now the shortcut drawing, then the fixes drawing. `ssl-failure-modes` Figure 9 is now the same-order drawing, then the shuffled-keys drawing. Neither page has a walkthrough sidecar, so no audio listen-check is needed.
+- `work` for Muse. `adc` Figure 1 is now two drawings: electrode, amplifier, and anti-alias filter, then the ADC and the codes. The page has no walkthrough sidecar, so no audio listen-check is needed.
 
 #### Remaining task list
 

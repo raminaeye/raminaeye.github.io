@@ -9723,3 +9723,5 @@ Proof read first hand for this collection. ~/memory/2026-12-29.md and ~/memory/2
 - Every tutorial page.css carries a font-optical-sizing auto rule on body, checked by census, not copied page by page from memory.
 - Font synthesis weight census must count font-synthesis-weight rules in page.css, because no lane page stopped the browser faking a bold weight the font does not carry, so figure and tool text could render smeared bold.
 - Every tutorial page.css carries a font-synthesis-weight none rule on body, checked by census, not copied page by page from memory.
+- Target heading census must count :target rules in page.css, because no lane page marked the heading a contents chip or cross link landed on, so the reader had to hunt for where the jump went.
+- Every tutorial page.css carries a :target outline rule for headings, checked by census, not copied page by page from memory.

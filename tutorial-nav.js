@@ -440,7 +440,7 @@
   /* PODCAST-HOOK (tutorial-podcasts/player/PLAN.md): load the listen row. */
   try {
     var pcs = document.createElement('script');
-    pcs.src = href('podcast-player.js?v=20261231ajl');
+    pcs.src = href('podcast-player.js?v=20261231ajm');
     pcs.async = true;
     (document.head || document.documentElement).appendChild(pcs);
   } catch (e) { /* nav keeps working */ }
@@ -451,7 +451,7 @@
      busts the cache; the registry is baked into the script. */
   try {
     var wts = document.createElement('script');
-    wts.src = href('walkthrough-player.js?v=20261231ajl');
+    wts.src = href('walkthrough-player.js?v=20261231ajm');
     wts.async = true;
     (document.head || document.documentElement).appendChild(wts);
   } catch (e) { /* nav keeps working */ }
@@ -1131,7 +1131,8 @@
     'html[data-theme="dark"] h2{border-bottom-color:#263041!important}' +
     'html[data-theme="dark"] a{color:#A9B8FF}' +
     'html[data-theme="dark"] a:hover{color:#D0DAFF}' +
-    'html[data-theme="dark"] var,html[data-theme="dark"] .mvar,html[data-theme="dark"] var.num,html[data-theme="dark"] var.term{color:#EAF2FF!important;background:transparent!important}' +
+    'html[data-theme="dark"] var,html[data-theme="dark"] .mvar,html[data-theme="dark"] var.num{color:#EAF2FF!important;background:transparent!important}' +
+    'html[data-theme="dark"] var.term,html[data-theme="dark"] var.term .katex{color:#8FB8FF!important;background:transparent!important}' +
     'html[data-theme="dark"] .term-model{color:#8FB8FF!important}html[data-theme="dark"] .term-training{color:#FBBF24!important}html[data-theme="dark"] .term-data{color:#5EEAD4!important}html[data-theme="dark"] .term-math{color:#C4B5FD!important}html[data-theme="dark"] .term-measure{color:#FDA4AF!important}' +
     'html[data-theme="dark"] var .katex,html[data-theme="dark"] .mvar .katex,html[data-theme="dark"] var.num .katex{color:#EAF2FF!important}' +
     'html[data-theme="dark"] :not(pre)>code{background:transparent!important;border:0!important;padding:0 2px!important;color:#7FE3D0!important}' +
@@ -2274,23 +2275,26 @@
 
   /* Category-colored important technical words, whole class.
      Pages with hand-tagged var.term keep them. Every page also gets the
-     first prose use of each known multiword technical term colored whole by category, generic single words never colored alone:
+     known technical terms, model and technique names, and acronyms colored whole by category, names case-sensitive so common words stay plain:
      model blue, training amber, data teal, math violet, measure rose.
      Not bold, no box, readable in dark and light. Code, headings, links,
      figures, tables, references and buttons are never touched. */
   function colorImportantTerms() {
     try {
       var CATS = {
-        model: ['residual connection','shortcut connection','skip connection','residual block','bottleneck block','identity mapping','feature map','convolutional network','neural network','transformer block','attention head','self-attention','cross-attention','multi-head attention','flash attention','positional encoding','token embedding','rectified linear unit','layer normalization','batch normalization','group normalization','rms norm','weight matrix','hidden layer','output layer','input layer','policy network','value network','reward model','feedback model','value head','q-table','q-function','q-value','value function','replay buffer','target network','world model','latent space','generative model','diffusion model','mixture of experts','decision tree','random forest','support vector','kernel trick','principal component','kv cache','policy gradient','deterministic actor','soft actor-critic','continuous action','preference model'],
-        training: ['gradient descent','stochastic gradient descent','learning rate','weight decay','loss function','cross-entropy','cross entropy','mean squared error','training set','validation set','test set','mini-batch','batch size','fine-tuning','fine tuning','pre-training','discount factor','epsilon-greedy','temporal difference','td error','update rule','vanishing gradient','exploding gradient','data augmentation','label smoothing','early stopping','kl penalty','entropy bonus','importance ratio','mode collapse','nash equilibrium','beam search','nucleus sampling','exploration noise','soft update','expected return','gradient norm','slow copy','target copy','reward hacking','clipped objective','human feedback','ai feedback'],
-        data: ['training data','data distribution','context window','tool call'],
-        math: ['probability distribution','log-likelihood','kl divergence','standard deviation','sample mean','arithmetic mean','dot product','cosine similarity','linear algebra','bayes rule','eigen decomposition','singular value','bradley-terry'],
-        measure: ['f1 score','error rate','test error','training error','generalization error']
+        model: ['residual connection','shortcut connection','skip connection','residual block','bottleneck block','identity mapping','feature map','convolutional network','neural network','transformer block','attention head','self-attention','cross-attention','multi-head attention','flash attention','positional encoding','token embedding','rectified linear unit','layer normalization','batch normalization','group normalization','rms norm','weight matrix','hidden layer','output layer','input layer','policy network','value network','reward model','feedback model','value head','q-table','q-function','q-value','value function','replay buffer','target network','world model','latent space','generative model','diffusion model','mixture of experts','decision tree','random forest','support vector','kernel trick','principal component','kv cache','policy gradient','deterministic actor','soft actor-critic','continuous action','preference model','image encoder','text encoder','language model','large language model','vision transformer','vision encoder','contrastive learning','masked language modeling','next-token prediction','chain of thought','retrieval-augmented generation','state space model','linear attention','sliding window attention','grouped-query attention','multi-head latent attention','speculative decoding','knowledge distillation','transformer','attention','encoder','decoder','embedding','tokenizer','adapter','logits','softmax','convolution','pooling','dropout','backpropagation','quantization','distillation','inference','sampling','decoding','retrieval'],
+        training: ['gradient descent','stochastic gradient descent','learning rate','weight decay','loss function','cross-entropy','cross entropy','mean squared error','training set','validation set','test set','mini-batch','batch size','fine-tuning','fine tuning','pre-training','discount factor','epsilon-greedy','temporal difference','td error','update rule','vanishing gradient','exploding gradient','data augmentation','label smoothing','early stopping','kl penalty','entropy bonus','importance ratio','mode collapse','nash equilibrium','beam search','nucleus sampling','exploration noise','soft update','expected return','gradient norm','slow copy','target copy','reward hacking','clipped objective','human feedback','ai feedback','catastrophic forgetting','instruction tuning','supervised fine-tuning','reinforcement learning','imitation learning','transfer learning','self-supervised learning','zero-shot','few-shot','gradient checkpointing','mixed precision','data parallelism','tensor parallelism','pipeline parallelism','overfitting','underfitting','regularization','gradient','optimizer','epoch','rollout','trajectory'],
+        data: ['training data','data distribution','context window','tool call','dataset','corpus','benchmark','vocabulary','training example','validation data','test data'],
+        math: ['probability distribution','log-likelihood','kl divergence','standard deviation','sample mean','arithmetic mean','dot product','cosine similarity','linear algebra','bayes rule','eigen decomposition','singular value','bradley-terry','eigenvalue','eigenvector','covariance','variance','entropy','likelihood','posterior distribution','joint distribution','conditional distribution','gaussian distribution','normal distribution'],
+        measure: ['f1 score','error rate','test error','training error','generalization error','accuracy','precision','recall','perplexity','latency','throughput','bleu score','fid score']
       };
       var termCat = {}, terms = [];
       Object.keys(CATS).forEach(function (cat) {
         CATS[cat].forEach(function (t) { if (!termCat[t]) { termCat[t] = cat; terms.push(t); } });
       });
+      var NAMES = {model:['BLIP-2','BLIP','Q-Former','ViT-L/14','ViT-g','ViT','CLIP','EVA-CLIP','OPT','FlanT5-XXL','FlanT5','LLM','BERT','GPT-2','GPT-3','GPT-4','GPT','ResNet-152','ResNet-50','ResNet-18','ResNet','AlexNet','VGG-16','VGG','GoogLeNet','EfficientNet','MobileNet','DenseNet','LeNet','U-Net','DeepSeek-R1','DeepSeekMath','DeepSeek','Qwen','Gemma','Llama','Mistral','Kimi','GLM','Glimmer','SAM','DINO','BYOL','MoCo','SimSiam','MAE','GAN','VAE','CNN','RNN','LSTM','GRU','MLP','FFN','FlashAttention-2','FlashAttention','LayerNorm','BatchNorm','GroupNorm','InstanceNorm','RMSNorm','GELU','ReLU','SiLU','SwiGLU','RoPE','ALiBi','GQA','MQA','MLA','MoE','MCP','MRKL','ReAct','ReTool','AlphaZero','MuZero','WordPiece','SentencePiece','BPE','CTC','STFT','DFT','FFT','DCT','MFCC','FIR','IIR','LTI','ADC','PCA','ICA','NMF','SVD','HMM','SVM','EM','KL','QAT','PTQ','SmoothQuant','NAS','DARTS','SMOTE','SpecAugment','CutMix','GradNorm','GradVac','MGDA','EMA','BPTT','ITG','OK-VQA'],training:['PPO','GRPO','DPO','RLHF','RLAIF','SFT','DDPG','DQN','SARSA','REINFORCE','TRPO','SAC','TD3','SGD','AdaGrad','AdamW','Adam','RMSProp','RL'],data:['ImageNet','CIFAR-10','CIFAR-100','MNIST','COCO','SQuAD','GLUE'],measure:['FID','BLEU','SNR','MSE','MAE','RMSE','AUC','PSD']};
+      var nameCase = {};
+      Object.keys(NAMES).forEach(function (cat) { NAMES[cat].forEach(function (n) { var k=n.toLowerCase(); if (!termCat[k]) { termCat[k]=cat; terms.push(k); } nameCase[k]=n; }); });
       terms.sort(function (a, b) { return b.length - a.length; });
       var esc = function (s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); };
       var re = new RegExp('\\b(' + terms.map(esc).join('|') + ')(s|es)?\\b', 'gi');
@@ -2316,6 +2320,7 @@
           var base = m[1].toLowerCase();
           var cat = termCat[base];
           if (!cat) continue;
+          if (nameCase[base] && m[1] !== nameCase[base]) continue;
           seen[base] = (seen[base] || 0) + 1;
           if (seen[base] > 4) continue;
           count++;

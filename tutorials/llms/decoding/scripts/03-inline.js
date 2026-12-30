@@ -75,9 +75,18 @@
   function isPrefix(a, b) { return a.length <= b.length && a.every(function (t, j) { return t === b[j]; }); }
   /* A period token is written attached to the word before it, never spaced. */
   function joinToks(toks) { return toks.join(' ').replace(/ \./g, '.'); }
+  /* Before any token is kept the empty reply is not a kept reply yet, so it
+     gets no ranked bar and no 0 to best scale. The blank rows keep the panel
+     height, and the bar plus scale appear with the first kept token. */
+  function drawEmptyPartials() {
+    partials.innerHTML = '<p class="dl-plab2">kept replies</p>' +
+      '<div class="dl-prow dl-win"><span class="dl-pt">(empty reply)</span><span class="dl-track"></span></div>' +
+      '<div class="dl-prow"><span></span><span class="dl-scalebar"><span>&nbsp;</span></span></div>';
+  }
   function drawPartials(path, appended) {
     if (mode !== 'beam') {
-      var prefix = joinToks(path.slice(0, appended)) || '(empty reply)';
+      if (!appended) { drawEmptyPartials(); return; }
+      var prefix = joinToks(path.slice(0, appended));
       partials.innerHTML = '<p class="dl-plab2">kept replies, bar is total chance against best</p>' +
         '<div class="dl-prow dl-win"><span class="dl-pt"></span><span class="dl-track"><span class="dl-fill" style="width:100%"></span></span></div>' +
         '<div class="dl-prow"><span></span><span class="dl-scalebar"><span>0</span><span>best</span></span></div>';
@@ -91,12 +100,7 @@
        rows compare within this panel; the label says so. */
     var deciding = (st === 4 && pos === B.length - 1);
     var len = st >= 3 ? pos + 1 : pos;
-    if (!deciding && len === 0) {
-      partials.innerHTML = '<p class="dl-plab2">kept replies, bar is total chance against best</p>' +
-        '<div class="dl-prow dl-win"><span class="dl-pt">(empty reply)</span><span class="dl-track"><span class="dl-fill" style="width:100%"></span></span></div>' +
-        '<div class="dl-prow"><span></span><span class="dl-scalebar"><span>0</span><span>best</span></span></div>';
-      return;
-    }
+    if (!deciding && len === 0) { drawEmptyPartials(); return; }
     var kept = deciding ? BT.done.slice(0, 3) : (BT.keptByLen[len - 1] || []);
     var best = Math.max.apply(null, kept.map(function (b) { return b.s; }));
     var html = '<p class="dl-plab2">' + (deciding ?
@@ -159,7 +163,7 @@
     root.querySelector('.dl-svg').setAttribute('aria-label',
       'The loop as five boxes, text so far goes in, scores, softmax, chooser, append, then back to the conversation. ' +
       'The ' + mode + ' chooser is running at token ' + (pos + 1) + ', step ' + (st + 1) + ' of 5, and the lit box is ' + BOXES[st] + '. ' +
-      barTxt + ' ' + greedyTxt + ' ' + replyTxt + ' ' + (decidingNow ? 'Finished' : 'Kept') + ' reply rows are ' + keptRows.join('; ') + ', each bar its total chance against the best row shown.');
+      barTxt + ' ' + greedyTxt + ' ' + replyTxt + ' ' + (decidingNow ? 'Finished' : 'Kept') + ' reply rows are ' + keptRows.join('; ') + (partials.querySelector('.dl-fill') ? ', each bar its total chance against the best row shown.' : ', with no bar ranked yet because no token is kept.'));
     var hasGray = !!partials.querySelector('.dl-prow:not(.dl-win) .dl-pt');
     legend.innerHTML = '<span class="dl-key"><span class="dl-sw dl-sw-pink"></span>Pink is the followed reply' +
       (st >= 3 ? ' and its pick' : '') + '.</span>' +
@@ -167,8 +171,8 @@
       (st >= 2 ? ' <span class="dl-key"><span class="dl-sw dl-sw-green"></span>Green shows chances.</span>' : '') +
       (hasGray ? ' <span class="dl-key"><span class="dl-sw dl-sw-gray"></span>Gray is another ' + (decidingNow ? 'finished' : 'kept') + ' reply.</span>' : '');
     var pinkReply = mode === 'beam' ? 'the reply followed here' : 'the reply being built';
-    note.innerHTML = switchMsg ? 'Restarted at the first token, same empty reply for every chooser. The pink bar is that empty reply.' :
-      st === 0 && pos === 0 ? (drawMsg ? 'New draw made (draw ' + drawCount + '). ' : '') + 'One kept reply so far, the empty reply in pink, so its bar is full because it is the only one and the best here.' :
+    note.innerHTML = switchMsg ? 'Restarted at the first token, same empty reply for every chooser. No reply is kept yet, so no bar is ranked.' :
+      st === 0 && pos === 0 ? (drawMsg ? 'New draw made (draw ' + drawCount + '). ' : '') + 'No reply is kept yet. The empty reply in pink gets its first token in the steps ahead, and its bar appears once a token is kept.' :
       st === 0 ? 'Pink is ' + pinkReply + ' so far. Nothing is scored at this step.' :
       st === 1 ? 'Blue bars are log chances, no length at minus 3 and full length at 0, the whole chance, and no token is picked yet. Pink is ' + pinkReply + ' so far.' :
       st === 2 ? 'Green bars are chances, no token picked yet. Pink is ' + pinkReply + ' so far.' + (mode === 'sample' ? ' Draws use only offered tokens.' : '') :

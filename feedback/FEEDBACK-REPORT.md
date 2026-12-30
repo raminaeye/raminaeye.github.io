@@ -9785,3 +9785,5 @@ Proof read first hand for this collection. ~/memory/2026-12-29.md and ~/memory/2
 - Held stft grey rmsprop flowchart21 jog26 sac note3, checks871 census only, html blocked 8, deep blocked 3, agents2 held 3, llm1 waiting CTC comments then decoding chooser named. Transformer checks897 pkg1 and pkg2 ready at wave125 start, checks898 building named.
 - Print color adjust census must count print-color-adjust rules in page.css, because no lane page asked print to keep figure and term colors, so printed diagrams could lose their color coding to browser background dropping.
 - Every tutorial page.css carries a print-color-adjust exact rule for print, checked by census, not copied page by page from memory.
+- Page margin census must count at-page rules in page.css, because no lane page set a print page margin, so printed tutorials fell back to browser default margins that vary by printer dialog.
+- Every tutorial page.css carries an at-page margin rule, checked by census, not copied page by page from memory.

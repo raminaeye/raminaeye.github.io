@@ -30,6 +30,11 @@
     back.addEventListener('click', function(){ if (k > 0) { k--; show(); } });
     next.addEventListener('click', function(){ if (k < steps.length - 1) { k++; show(); } });
     show();
+    var wtWalk = document.getElementById('gtWt');
+    if (wtWalk) wtWalk.wtStep = function (ordinal) {
+      k = Math.max(0, Math.min(steps.length - 1, ordinal | 0));
+      show();
+    };
   }
 
   // Tool: the 8-mode ring, recorded seeded runs of both judges (Figure 8)
@@ -141,5 +146,12 @@
   draw();
   T.firstDrawMs = T.drawMs;
   window.__gtRingTiming = T;
+
+  var wtRing = document.getElementById('gtRing');
+  if (wtRing && slider) wtRing.wtStep = function (ordinal) {
+    var lo = +slider.min || 0, hi = +slider.max || lo, step = +slider.step || 1;
+    slider.value = String(Math.min(hi, lo + Math.max(0, ordinal | 0) * step));
+    draw();
+  };
 })();
 

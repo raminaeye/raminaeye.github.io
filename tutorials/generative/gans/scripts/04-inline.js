@@ -29,6 +29,11 @@
     back.addEventListener('click', function(){ if (k > 0) { k--; show(); } });
     next.addEventListener('click', function(){ if (k < steps.length - 1) { k++; show(); } });
     show();
+    var wtWalk = document.getElementById('gansWt');
+    if (wtWalk) wtWalk.wtStep = function (ordinal) {
+      k = Math.max(0, Math.min(steps.length - 1, ordinal | 0));
+      show();
+    };
   }
 
   // Tool: a 1-D GAN on one pixel (Figure 9)
@@ -177,5 +182,12 @@
     mu = clampMu(Math.round((mu + st) * 100) / 100); draw(); announce();
   });
   setKind('ns');
+
+  var wtToy = document.getElementById('gansToy');
+  if (wtToy) wtToy.wtStep = function (ordinal) {
+    var n = Math.max(0, ordinal | 0);
+    mu = clampMu(LO + Math.min(n, 22) * 0.05);
+    draw();
+  };
 })();
 

@@ -34,6 +34,12 @@ function dgArt(d) { var s = String(d); return (s[0] === '8' || (s.length % 3 ===
   next.addEventListener('click', function(){ if (k < steps.length - 1) { k++; show(); } });
   show();
   document.addEventListener('sitemath:ready', function(){ show(); });
+
+  var wtDemo = document.getElementById('dgWt');
+  if (wtDemo) wtDemo.wtStep = function (ordinal) {
+    k = Math.max(0, Math.min(steps.length - 1, ordinal | 0));
+    show();
+  };
 })();
 
 (function(){
@@ -128,5 +134,13 @@ function dgArt(d) { var s = String(d); return (s[0] === '8' || (s.length % 3 ===
   }
   slider.addEventListener('input', draw);
   draw();
+
+  var wtDemo = document.getElementById('dgTool');
+  if (wtDemo && slider) wtDemo.wtStep = function (ordinal) {
+    var lo = +slider.min || 0, hi = +slider.max || lo, step = +slider.step || 1;
+    slider.value = String(Math.min(hi, lo + Math.max(0, ordinal | 0) * step));
+    slider.dispatchEvent(new Event('input', { bubbles: true }));
+    draw();
+  };
 })();
 

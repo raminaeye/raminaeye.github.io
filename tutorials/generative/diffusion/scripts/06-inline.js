@@ -32,6 +32,12 @@
     show();
   }
 
+
+  var wtDemo = document.getElementById('dfWt');
+  if (wtDemo) wtDemo.wtStep = function (ordinal) {
+    k = Math.max(0, Math.min(steps.length - 1, ordinal | 0));
+    show();
+  };
 })();
 (function(){
   // Tool: the 7 noised to step t with one fixed noise image
@@ -95,5 +101,13 @@
   bL.addEventListener('click', function(){ sched = 0; bL.classList.add('on'); bC.classList.remove('on'); bL.setAttribute('aria-pressed', 'true'); bC.setAttribute('aria-pressed', 'false'); draw(); });
   bC.addEventListener('click', function(){ sched = 1; bC.classList.add('on'); bL.classList.remove('on'); bC.setAttribute('aria-pressed', 'true'); bL.setAttribute('aria-pressed', 'false'); draw(); });
   draw();
+
+  var wtDemo = document.getElementById('dfTool');
+  if (wtDemo && slider) wtDemo.wtStep = function (ordinal) {
+    var lo = +slider.min || 0, hi = +slider.max || lo, step = +slider.step || 1;
+    slider.value = String(Math.min(hi, lo + Math.max(0, ordinal | 0) * step));
+    slider.dispatchEvent(new Event('input', { bubbles: true }));
+    draw();
+  };
 })();
 

@@ -70,7 +70,6 @@
         out.className = 'tl-verdict' + (s.bad ? ' tl-bad' : ' tl-good');
       }
       slider.addEventListener('input', function () { show(parseInt(slider.value, 10)); });
-      slider.addEventListener('change', function () { show(parseInt(slider.value, 10)); });
       show(1);
       var WT = [0, 1, 1, 1, 2];
       document.getElementById('tlTool').wtStep = function (n) {
@@ -84,4 +83,4 @@
     /* Cap plot: bar heights are sandbox waits used at each cap in this trace. */
     (function(){var s=document.getElementById('tlCap');if(!s)return;var bars=[0,1,2].map(function(i){return document.getElementById('tlBar'+i);}),dot=document.getElementById('tlCapDot'),wv=document.getElementById('tlWaitVal'),o=document.getElementById('tlPlotOut'),used=[0,1,2],cx=[116,201,286];
     function render(){var c=+s.value;bars.forEach(function(b,i){var h=Math.max(1,used[i]*48);b.setAttribute('y',140-h);b.setAttribute('height',h);b.style.opacity=(i===c?'1':'0.35');});dot.setAttribute('cx',cx[c]);dot.setAttribute('cy',140-used[c]*48-8);wv.setAttribute('x',cx[c]);wv.setAttribute('y',140-used[c]*48-20);wv.textContent=used[c]+(used[c]===1?' wait':' waits');o.textContent='Cap '+c+' uses '+used[c]+' sandbox '+(used[c]===1?'wait':'waits')+' on this problem. The ceiling only costs a wait when a call is made.';}
-    s.addEventListener('input',render);s.addEventListener('change',render);render();})();
+    s.addEventListener('input',render);render();})();

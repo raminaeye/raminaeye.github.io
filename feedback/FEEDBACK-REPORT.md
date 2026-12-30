@@ -10047,3 +10047,7 @@ The owner said to continue Batch 5 and leave a Muse note when a figure change af
 - Push hold lifted 17:35 ET Dec30, wave155 reconciled fresh origin aa8f235, feedback since wave154 79fc376 and checks921 pkg1 99c510d already on origin, never reland.
 - Transformer checks921 pkg2, checks922, checks923, checks924 ready in order, math dead output css ready, landing serial wave156.
 - Held stft grey rmsprop flowchart21 jog26 sac note3, checks871 census only, html owner answers blank, feedback open phone UNTESTED.
+- Wave156 resumed after the 17:05 ET 30 minute push hold, fresh origin aa8f235 then 0f41f1b moved under slot1, checks921 pkg2 pre direction relanded past fresh origin as d24e086, verify 12 of 12, rendered adapter transformers 390 718 820 dark light, feedback open phone UNTESTED.
+- Lesson checks924 collect only, census direction and unicode-bidi as separate rules per tag including containers because li carried isolation but no direction ltr despite 334 elements and div had no direction ltr despite 1932 elements on 25 pages, and restack the whole waiting tail when fresh origin is unchanged through a push hold.
+- Checks924 li and div direction census gates collect only, generalize exact li and div direction ltr rules to every tutorial page with a census gate counting exact rule presence per page.
+- Math dead output css package ready collect only, dead output box css family census counted style rules and element consumers separately because a banned visible box can leave its whole css family behind after the boxes are gone.

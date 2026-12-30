@@ -22,7 +22,7 @@
          and the bias takes the same step with x = 1. */
       var ALPHA = 1.0, err = p - 1;
       var tw1 = w1 - ALPHA * err * x1v, tw2 = w2 - ALPHA * err * x2v, tb = b - ALPHA * err;
-      var zTilt = tw1 * x1v + tw2 * x2v + tb, pT = L.sigmoid(zTilt);
+      var zTilt = tw1 * x1v + tw2 * x2v + tb;
 
       var outcomes = [
         'Counts window 0 and game 1, weights minus 2.514 and 2.842, bias minus 0.613. Score z = 2.842 minus 0.613 = 2.229.',

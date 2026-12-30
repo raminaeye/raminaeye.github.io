@@ -271,7 +271,7 @@ def audit_all_skills(sdir: str):
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Audit all skills in skills/ for SK-1..SK-12 compliance.")
+    ap = argparse.ArgumentParser(description="Audit all skills in skills/ for SK-1..SK-13 compliance.")
     ap.add_argument("--skills-dir", default=os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..")))
     args = ap.parse_args()
 

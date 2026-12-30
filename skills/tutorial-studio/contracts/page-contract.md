@@ -14,7 +14,7 @@ Single source of truth for tutorial structure, formatting, equations, figures, a
 
 ## Modular Source Layout (`MOD-*`)
 - **MOD-1:** Edit modular source folders (`tutorials/<category>/<slug>/` with `00-head.html`, `page.css`, `sections/*.html`, `figures/*.svg`, `scripts/*.js`) and compile via `build_page.py <slug> --verify` rather than hand-editing monolithic HTML files.
-- **MOD-2:** Keep each section file focused and small (~50–150 lines). Keep shared CSS in `tutorial-base.css`, never duplicating 15–25 KB of boilerplate styles per page.
+- **MOD-2:** New or rewritten section files stay focused and small (~50–150 lines). Existing longer sections stay until a dedicated split. Keep shared CSS in `tutorial-base.css`. Do not paste a second `tutorial-base.css` copy into `page.css` (`CSS-1`). Existing `page.css` files may exceed 15–25 KB until that shared CSS is split out.
 - **MOD-3:** Keep each SVG figure in `figures/*.svg` with semantic part `id`s, and each interactive demo script in `scripts/*.js` exposing idempotent `wtStep(ordinal)`.
 
 ## Skeleton (`SKEL-*`)

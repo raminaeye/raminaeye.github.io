@@ -4,7 +4,7 @@ All machine-specific paths, voices, buckets, and thresholds live here. To move t
 
 - **Repo root:** Repository root directory (`git rev-parse --show-toplevel`, run all commands from repo root; portable across macOS and Linux VMs)
 - **Git remote / branch:** `git@github.com:raminaeye/raminaeye.github.io.git` (`main`)
-- **Gold-standard reference page:** `rl-policy-gradients.html`
+- **Gold-standard reference pages:** `moco`, `simclr`, and `simsiam` (`audit_page.py --strict-density` `0` errors). `rl-policy-gradients` remains the equation-card shape example in `DECISIONS.md` (`D9`).
 - **Shared player:** `walkthrough-player.js` (loaded by `tutorial-nav.js` immediately after `<p class="crumb">`)
 - **Browser for headless checks:** macOS `/Applications/Google Chrome.app/Contents/MacOS/Google Chrome` or Linux `google-chrome` / `chromium` (override via `WT_CHROME`)
 - **Offline / CDN-blocked KaTeX route:** Set `WT_KATEX_DIR=/path/to/katex-0.16.11/dist` (or cache at `~/.cache/wt-katex` or `<repo>/vendor/katex`). `serve_and_check.py` automatically serves `/_wt_katex/` so headless Chrome never fails closed on blocked CDNs.

@@ -5,7 +5,7 @@
 - [ASD-STE100 Controlled-English Rules for Small LLMs](#asd-ste100-controlled-english-rules-for-small-llms)
 - [When to Split vs Keep Whole](#when-to-split-vs-keep-whole)
 - [Slim Index Anatomy and Single-Home Constants](#slim-index-anatomy-and-single-home-constants)
-- [Fleet-Gate Invariants (SK-1 to SK-12)](#fleet-gate-invariants-sk-1-to-sk-12)
+- [Fleet-Gate Invariants (SK-1 to SK-13)](#fleet-gate-invariants-sk-1-to-sk-13)
 - [No-Loss Refactor Roles, Tiers, and Two-Pass Diff](#no-loss-refactor-roles-tiers-and-two-pass-diff)
 - [New-Skill Creation Path and Fresh-Agent Tests](#new-skill-creation-path-and-fresh-agent-tests)
 
@@ -45,9 +45,9 @@ Measure skill size mechanically in words and lines, never by eyeball projections
 7. **Failure Rules:** Full-text recovery and rollback rules closing `SKILL.md`.
 8. **Single-Home Constants:** Build a constants table (`value`, `comparator`, `unit`, `role`, `single home`). Define each threshold or cadence in **one definitional home**; every other mention points to that home so copies never drift.
 
-## Fleet-Gate Invariants (SK-1 to SK-12)
+## Fleet-Gate Invariants (SK-1 to SK-13)
 
-Run `python3 skills/tutorial-studio/tools/audit_skills.py` alongside mechanical line, word, bullet, and link checks. Every skill must pass `100%` of `SK-1..SK-12`:
+Run `python3 skills/tutorial-studio/tools/audit_skills.py` alongside mechanical line, word, bullet, and link checks. Every skill must pass `100%` of `SK-1..SK-13`:
 
 | Gate | Requirement | Pass Criterion |
 |---|---|---|
@@ -63,6 +63,7 @@ Run `python3 skills/tutorial-studio/tools/audit_skills.py` alongside mechanical 
 | `SK-10` | Clean rule reconciliation | `0` dated top-rules sections and `0` inline override notes; delete superseded text in the same pass |
 | `SK-11` | Single-home & compression | Every constant has `1` definitional home; always-apply one-liners preserve `100%` of numbers, comparators, exceptions, and scope words |
 | `SK-12` | Fresh-agent route proof | Fresh test agents open every routed reference before executing its governed step (verified from tool-call logs) |
+| `SK-13` | Executable skill steps | Every skill has `steps.json` and the `skill_guard.py` Quick Start contract |
 
 ## No-Loss Refactor Roles, Tiers, and Two-Pass Diff
 

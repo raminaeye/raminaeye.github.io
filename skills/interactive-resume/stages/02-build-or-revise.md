@@ -14,7 +14,7 @@
    - Show real hooks at rest on every section (`Summary`, `Experience`, `Skills`, `Tutorials`, `Research`, `Patents`, `Education`) and use short action/count labels (`Show N details`) with `0` narrative preview teasers.
 3. **Wire self-playing plates, converging k-means plots, and optional pinned scenes:**
    - Role plates: `10-14s` continuous loop, `0` internal controls, uppercase mechanism header, numbered stage badges, `<= 22`-word state caption, `>= 11.6px` rendered SVG font at `390px` (dedicated vertical phone SVG `<= 220px` tall for Architecture/Transformer plate).
-   - Both k-means plots (`Skills` and `Tutorials`): wire `components/kmeans-converge.js` so **`100%` of circles in BOTH plots receive visible annotations during the `25-45s` convergence (`0` unannotated circles at settled state)** while clearing the 6-pair `0px` overlap gate at `1280px` and `390px`.
+   - Both k-means plots (`Skills` and `Tutorials`): wire `components/kmeans-converge.js` so **`100%` of circles in BOTH plots receive visible annotations during the `30s` convergence (`0` unannotated circles at settled state)** while clearing the 6-pair `0px` overlap gate at `1280px` and `390px`.
    - Pinned scenes (`components/pinned-scene.html`): native scroll + `position: sticky` + `transform`/`opacity` only, real numbers in raw HTML, `inert` toggled on offstage layers, instant skip/anchor jumps, and clean reduced-motion/JS-off/print unpinning.
 4. **Run the automated validator and print pagination check:**
    ```bash

@@ -47,7 +47,7 @@ Close the daily loop between the Content & Audio agent, the Skills & Tooling age
 
 - Feedback ledger: `feedback/FEEDBACK-REPORT.md` (plus agent handoff notes under `feedback/`).
 - Push gates, live byte verification, and branch hygiene: `../github-hygiene/SKILL.md`.
-- Skill fleet audit (`SK-1..SK-12`), testing traps, and 7 role cards: `../skill-authoring-and-testing/SKILL.md` and `../tutorial-studio/tools/audit_skills.py`.
+- Skill fleet audit (`SK-1..SK-13`), testing traps, and 7 role cards: `../skill-authoring-and-testing/SKILL.md` and `../tutorial-studio/tools/audit_skills.py`.
 - VM load and stagger rules bounding multi-agent rounds: `../daily-wrap-and-limits/references/vm-parallel-load.md`.
 
 ## Pointer List

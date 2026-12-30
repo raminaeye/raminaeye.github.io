@@ -212,14 +212,15 @@
             for (var d = 0; d < sampled.length; d++)
                 h += '<circle class="ks-sampled" cx="' + X(sampled[d]).toFixed(1) + '" cy="' + Y(vals[sampled[d]]).toFixed(1) + '" r="4" style="fill:var(--fig-amber);stroke:var(--fig-bg)" stroke-width="1.5"/>';
             var peakX = Math.min(Math.max(X(pi), 52), 288);
-            h += '<text x="' + peakX.toFixed(1) + '" y="' + Math.max(Y(peak) - 12, 12).toFixed(1) + '" text-anchor="middle" font-size="11" style="fill:var(--fig-teal)">peak</text>';
-            h += '<text x="40" y="16" font-size="11" style="fill:var(--fig-blue)">response</text>';
-            h += '<circle cx="248" cy="12" r="4" style="fill:var(--fig-amber)"/>';
-            h += '<text x="256" y="16" font-size="11" style="fill:var(--fig-amber)">sampled</text>';
-            h += '<text x="330" y="118" text-anchor="end" font-size="11" style="fill:var(--fig-muted)">slide position</text>';
+            h += '<text x="' + (peakX > 240 ? peakX - 14 : peakX + 14).toFixed(1) + '" y="' + Math.max(Y(peak) - 14, 15).toFixed(1) + '" text-anchor="' + (peakX > 240 ? 'end' : 'start') + '" font-size="15" style="fill:var(--fig-teal)">peak</text>';
+            h += '<text x="40" y="18" font-size="15" style="fill:var(--fig-blue)">response</text>';
+            h += '<circle cx="232" cy="13" r="4" style="fill:var(--fig-amber)"/>';
+            h += '<text x="242" y="18" font-size="15" style="fill:var(--fig-amber)">sampled</text>';
+            h += '<text x="330" y="120" text-anchor="end" font-size="15" style="fill:var(--fig-muted)">slide position</text>';
             svg.innerHTML = h;
             var word = STRIDE_WORDS[state.stride];
             $('ksStrideWord').textContent = word;
+            var sv = $('ksStrideVal'); if (sv) sv.textContent = '= ' + state.stride;
             $('ksStride').setAttribute('aria-valuetext', word);
             var strideSpan = '<span style="color:var(--fig-amber)">stride</span>';
             var peakSpan = '<span style="color:var(--fig-teal)">peak</span>';
@@ -338,6 +339,7 @@
             });
         }
         $('ksStride').addEventListener('input', function () { state.stride = parseInt(this.value, 10); drawKsPlot(); });
+        document.getElementById('ksToy').wtStep = function (o) { var el = $('ksStride'); el.value = [1, 2, 3, 4][Math.max(0, Math.min(3, o | 0))]; el.dispatchEvent(new Event('input', { bubbles: true })); };
         window.addEventListener('site-theme-change', function () { drawOutput(); readout.innerHTML = bestText(); drawKsPlot(); });
         buildPhotoBase();
         reset();

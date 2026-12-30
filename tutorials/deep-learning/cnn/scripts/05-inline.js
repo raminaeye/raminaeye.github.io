@@ -363,6 +363,7 @@ function syncEq(cardId, lines, terms){
             step();
         });
         $('walkReset').addEventListener('click', function () { gotoStage(0); });
+        document.getElementById('lenetWalkToy').wtStep = function (o) { gotoStage(o | 0); };
         var dotEls = document.querySelectorAll('#lenetWalkToy .walk-dot');
         for (var b = 0; b < dotEls.length; b++) {
             (function (btn) {

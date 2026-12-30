@@ -20,7 +20,7 @@
   var cmark = el('line', { y1: 292, y2: 356, style: 'stroke:var(--fig-muted);stroke-width:1.5px' }, gT);
   [1, 10, 100, 1000].forEach(function (L) { el('line', { x1: 44, x2: 372, y1: y(L), y2: y(L), 'class': 'bt-gl' }, gG);
     var t = el('text', { x: 34, y: y(L) + 4, 'text-anchor': 'end', 'class': 'mtd-sub bt-tick' }, gG); t.textContent = String(L); });
-  var sl = fig.querySelector('#btSlider'), rd = fig.querySelector('.bt-read');
+  var sl = fig.querySelector('#btSlider'), rd = fig.querySelector('.bt-read'), bv = fig.querySelector('#btVal');
   COLS.forEach(function (c) {
     c.g = el('g', { id: 'budgetFig-' + c.name }, gC);
     if (c.inc) { c.parts = [0, 1, 2, 3].map(function (b) { return el('rect', { x: c.x - CW / 2 + b * 14, width: 11, rx: 3, 'class': 'bt-col', style: 'fill:' + c.col }, c.g); }); }
@@ -39,7 +39,8 @@
     'High budget: bottlenecks stack tallest by far; the 5\u00d75 design stays shallow.'];
   function draw() {
     var budget = 25 + 75 * (+sl.value) / 100, band = +sl.value < 34 ? 0 : +sl.value < 67 ? 1 : 2;
-    sl.setAttribute('aria-valuetext', ['low budget', 'medium budget', 'high budget'][band]);
+    sl.setAttribute('aria-valuetext', ['low budget', 'medium budget', 'high budget'][band] + ', ' + sl.value + ' percent');
+    if (bv) bv.textContent = sl.value + ' percent';
     COLS.forEach(function (c) {
       var blocks = Math.max(1, Math.floor(budget / c.cost + 1e-9)), layers = blocks * c.lpb, top = y(layers);
       c.parts.forEach(function (r) { r.setAttribute('y', top); r.setAttribute('height', FLOOR - top); }); c.lab.setAttribute('y', top - 8); c.lab.textContent = String(layers); c.layers = layers;

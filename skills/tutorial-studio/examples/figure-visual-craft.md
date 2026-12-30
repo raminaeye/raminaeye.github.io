@@ -25,9 +25,9 @@ When upgrading an existing figure on a page with audio:
 - **Avoid legacy `stat-svg` mobile font blowups:** Drop legacy `stat-svg` / `.ntitle` / `.nsub` classes on upgraded figures (older `page.css` `@media (max-width: 600px)` rules blow `.ntitle` up to `22px`, overflowing cards). Use self-contained `class="mtd-svg"` with explicit `font-size` attributes (`12`–`15.5`).
 - **Outer card plate:**
   ```xml
-  <rect x="1" y="1" width="638" height="H-2" rx="14" fill="#fbfcfd" stroke="#e2e8f0" stroke-width="1.2"/>
+  <rect x="1" y="1" width="638" height="H-2" rx="14" style="fill:var(--fig-bg);stroke:var(--fig-border);stroke-width:1.2px"/>
   ```
-- **Inner plot / comparison panels:** `fill="#ffffff" stroke="#e2e8f0" rx="10"`, faint horizontal gridlines `stroke="#f1f5f9" stroke-dasharray="3 4"`.
+- **Inner plot / comparison panels:** `style="fill:var(--fig-panel);stroke:var(--fig-border)" rx="10"`, faint horizontal gridlines `style="stroke:var(--fig-grid);stroke-dasharray:3 4"`. New and redesigned figures are dark-native (`data-theme-svg="adaptive"`). Do not paint a white figure background.
 - **Normal Figure Typography (`DIAG-14` — NEVER bold, NEVER huge):**
   - Keep every `<figure>` SVG `<text>` and `<tspan>` at **normal weight (`font-weight="400"`, never `600`/`700`/`bold`)** and **effective desktop size `12–13.5px`** (headings/takeaways `<= 14px`) after accounting for both `viewBox` ratio and any ancestor `<g transform="scale(...)">` (`effective_px = raw_font_size * ancestor_scale * (rendered_w / viewBox_w)`).
   - Always set `max-width` on narrow `viewBox` SVGs (`viewBox_w < 480`) so they never blow up 2×–4× on desktop, and verify readable, zero-overlap rendering at `390px` phone width after reload.
@@ -37,14 +37,16 @@ When upgrading an existing figure on a page with audio:
 
 ## 3. Semantic Color Tokens (WCAG ≥ 4.5:1 Text Contrast)
 
-| Role | Stroke / Bar | Soft Fill Tint | Text Ink (≥ 4.5:1) |
+| Role | Stroke / Bar | Soft Fill Tint | Text Ink |
 |---|---|---|---|
-| Entity 1 (`Paris`) / Critic / `λ=1` | `#2563eb` | `#eff6ff` (border `#93c5fd`) | `#1d4ed8` |
-| Entity 2 (`The`) / Actor / `λ=0.5` | `#d97706` | `#fffbeb` (border `#fcd34d`) | `#b45309` |
-| Entity 3 (`London`) / World / Neutral | `#475569` | `#f1f5f9` (border `#cbd5e1`) | `#334155` |
-| Positive (`+`) / Push Up / Real Reward | `#059669` | `#ecfdf5` (border `#a7f3d0`) | `#047857` |
-| Negative (`−`) / Push Down / Loss | `#dc2626` | `#fef2f2` (border `#fecaca`) | `#b91c1c` |
-| TD Error (`δ`) / Bracket / Average / `λ=0` | `#7c3aed` | `#f5f3ff` (border `#c4b5fd`) | `#6d28d9` |
+| Entity 1 (`Paris`) / Critic / `λ=1` | `var(--fig-blue)` | `var(--fig-blue-fill)` | `var(--fig-blue)` |
+| Entity 2 (`The`) / Actor / `λ=0.5` | `var(--fig-amber)` | `var(--fig-amber-fill)` | `var(--fig-amber)` |
+| Entity 3 (`London`) / World / Neutral | `var(--fig-muted)` | `var(--fig-panel)` | `var(--fig-ink)` |
+| Positive (`+`) / Push Up / Real Reward | `var(--fig-teal)` | `var(--fig-teal-fill)` | `var(--fig-teal)` |
+| Negative (`−`) / Push Down / Loss | `var(--fig-rose)` | `var(--fig-rose-fill)` | `var(--fig-rose)` |
+| TD Error (`δ`) / Bracket / Average / `λ=0` | `var(--fig-violet)` | `var(--fig-violet-fill)` | `var(--fig-violet)` |
+
+Use these shared `--fig-*` tokens for every fill, stroke, and label. Keep text contrast at `>= 4.5:1` in dark and light themes.
 
 ---
 
@@ -58,11 +60,11 @@ When upgrading an existing figure on a page with audio:
   </filter>
   <!-- Soft vertical bar gradient -->
   <linearGradient id="fN-blue" x1="0" y1="0" x2="0" y2="1">
-    <stop offset="0%" stop-color="#60a5fa"/><stop offset="100%" stop-color="#2563eb"/>
+    <stop offset="0%" stop-color="var(--fig-blue)"/><stop offset="100%" stop-color="var(--fig-blue)"/>
   </linearGradient>
   <!-- Clean arrowhead marker (ALWAYS use inline style="fill:..." to beat .mtd-svg path { fill: none } in page.css!) -->
   <marker id="fN-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-    <path d="M 1 1.5 L 9 5 L 1 8.5 z" style="fill:#475569;stroke:none"/>
+    <path d="M 1 1.5 L 9 5 L 1 8.5 z" style="fill:var(--fig-muted);stroke:none"/>
   </marker>
 </defs>
 ```
@@ -72,15 +74,15 @@ When upgrading an existing figure on a page with audio:
 ---
 
 ## 5. Six Visual-Craft Upgrades That Make Every Figure Easier to Read
-1. **Highlight the takeaway zone:** Put the key conclusion (e.g. *Average push*, *Even (max)*, *n-step return*) in a softly tinted panel or pill (`#f5f3ff` / `#eff6ff`) so the reader's eye lands on the lesson in 1 second.
-2. **Use white-haloed dots on curves:** Draw plotted dots as `r="6"` colored fill with `stroke="#ffffff" stroke-width="2.2"` (or hollow white-filled rings at intersections) so data points pop cleanly off curves and axes.
-3. **Route connectors cleanly behind cards & keep arrows thin and touching (`DIAG-12`):** Place `<line>` / rounded `<path Q ...>` connectors **before** card `<g>` elements in SVG order, with crisp `stroke-width="1.5"`–`"2.2"` shafts (exempting intentional thick marks like robot arm links, curves, and bars) and a **same-SVG** prefixed `<defs><marker id="fN-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 1 1.5 L 9 5 L 1 8.5 z" style="fill:#HEX;stroke:none"/></marker></defs>` — never hand-compute diagonal `<polygon>` triangle points. Check every arrow's tip lands cleanly on the target edge (no gap, no overshoot).
+1. **Highlight the takeaway zone:** Put the key conclusion (e.g. *Average push*, *Even (max)*, *n-step return*) in a softly tinted panel or pill (`var(--fig-violet-fill)` / `var(--fig-blue-fill)`) so the reader's eye lands on the lesson in 1 second.
+2. **Use haloed dots on curves:** Draw plotted dots as `r="6"` colored fill with `stroke="var(--fig-panel)" stroke-width="2.2"` (or hollow rings filled with `var(--fig-panel)` at intersections) so data points pop cleanly off curves and axes.
+3. **Route connectors cleanly behind cards & keep arrows thin and touching (`DIAG-12`):** Place `<line>` / rounded `<path Q ...>` connectors **before** card `<g>` elements in SVG order, with crisp `stroke-width="1.5"`–`"2.2"` shafts (exempting intentional thick marks like robot arm links, curves, and bars) and a **same-SVG** prefixed `<defs><marker id="fN-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 1 1.5 L 9 5 L 1 8.5 z" style="fill:var(--fig-muted);stroke:none"/></marker></defs>` — never hand-compute diagonal `<polygon>` triangle points. Check every arrow's tip lands cleanly on the target edge (no gap, no overshoot).
 4. **Use pill callouts instead of floating bare text:** Wrap dense annotations (`move: The`, `Paris (2×)`, `δ is negative`) in rounded tinted pills (`rx="10"–"12"`) with short dashed leader lines when needed.
 5. **No text-only boxes (`DIAG-9`):** Removing text must leave real visual geometry (bars, curves, arrows, tracks, number lines). If it's just text in boxes, cut the figure and write prose instead.
 6. **Iterate visually on the live web (3 passes):** Never ship after a single code-only pass. Inspect rendered screenshots at both desktop (`1280px`) and phone (`390px`) widths, checking: (a) all `<marker>` arrowheads & area fills actually render, (b) zero leader lines or vertical reference lines slicing through text, (c) zero curve-over-pill or label-over-footer collisions, (d) physical contact alignment (wheels resting on rails, not sinking through), and (e) crisp 2px separation when a curve runs along an axis (`y = 0`).
 7. **Reusable publication patterns (GRPO & Policy Gradients):**
-   - **2D function/threshold plots:** Span the full `640px` card width (`x=76..600` plot panel), tint semantic quadrants/zones (positive emerald vs negative amber, clipped zone right of `clip edge`, translucent gradient area washes under growth curves), show dashed unclipped continuations where helpful, and place white-haloed dots at key anchors/kinks.
-   - **Side-by-side architecture comparison (e.g. PPO vs GRPO):** Wrap each architecture in its own white lane card with a top-left pill badge; mark removed components with a dashed amber card, translucent cross (`opacity="0.55"`), and a `"removed in ..."` pill so the title stays readable.
+   - **2D function/threshold plots:** Span the full `640px` card width (`x=76..600` plot panel), tint semantic quadrants/zones (positive emerald vs negative amber, clipped zone right of `clip edge`, translucent gradient area washes under growth curves), show dashed unclipped continuations where helpful, and place haloed dots at key anchors/kinks.
+   - **Side-by-side architecture comparison (e.g. PPO vs GRPO):** Wrap each architecture in its own lane card (`fill:var(--fig-panel)`) with a top-left pill badge; mark removed components with a dashed amber card, translucent cross (`opacity="0.55"`), and a `"removed in ..."` pill so the title stays readable.
    - **Multi-step vertical pipelines (e.g. `grpoWalkSvg`):** Use numbered circular step badges (`1`–`N`), semantic stage color coding (blue=sample, emerald=score/advantage, purple=ratio, amber=clip/KL, slate=loop), and compact right-aligned micro-icons while preserving 100% of JS-animated `<g id="...">` IDs.
 
 ---
@@ -88,6 +90,6 @@ When upgrading an existing figure on a page with audio:
 ## 6. Automatic Audio-Synced & Interactive Spotlight (`walkthrough-player.js`)
 Every `<svg class="mtd-svg">` with semantic part `id`s automatically gets **living interactive behavior** from the shared player (zero per-page JS needed):
 - **Modern card elevation:** Subtle rounded card shadow (`0 2px 14px`) that lifts gently on hover.
-- **Audio-synced spotlight:** When the walkthrough narrates `[[part:ID]]`, the active part glows (`wt-part-active`, blue glow — or crimson glow when Lily asks via `topicAnchor`) while non-active sibling non-text shapes gently soften (`opacity: 0.55`) and **SVG `<text>` stays at full strength (`opacity: 1`, `>= 4.5:1` composited contrast)** so the reader's eye locks straight onto the narrated piece without losing label readability.
+- **Audio-synced spotlight:** When the walkthrough narrates `[[part:ID]]`, the active part glows (`wt-part-active`, blue glow, or a purple glow when Lily asks via `topicAnchor`) while non-active sibling non-text shapes gently soften (`opacity: 0.55`) and **SVG `<text>` stays at full strength (`opacity: 1`, `>= 4.5:1` composited contrast)** so the reader's eye locks straight onto the narrated piece without losing label readability.
 - **Tactile click/tap exploration:** Even without audio playing, hovering or clicking/tapping any named `<g id="...">` / `<rect id="...">` / `<circle id="...">` / `<path id="...">` spotlights that part interactively (tap again or outside to clear).
 - **Why semantic `<g id="...">` grouping matters:** Wrap each conceptual unit (box + label, bar + value, arrow + caption) inside ONE `<g id="...">` so the spotlight illuminates the whole concept cleanly!

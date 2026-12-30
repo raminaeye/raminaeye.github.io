@@ -158,7 +158,7 @@ def compile_sidecar(
         if spk in ("questioner", "student"):
             seg["speaker"] = "student"
 
-        # Topic anchor (red ring)
+        # Topic anchor (purple ring)
         topic = _parse_about(u.get("about") or u.get("topicAnchor") or bseg.get("topicAnchor"))
         if topic:
             seg["topicAnchor"] = topic

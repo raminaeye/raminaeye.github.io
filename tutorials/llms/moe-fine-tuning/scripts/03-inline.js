@@ -75,7 +75,7 @@ var FT = (function () {
       train: function (g, moe) { return !(st.freeze && g === 'moe'); }, path: st.drop, drop: st.drop, ring: false });
     gDials = FT.el('g', { id: 'ftwalkfig-dials' }); svg.appendChild(gDials);
     dial(452, 142, 'batch size', st.proto ? .2 : .65);
-    dial(556, 142, 'learning rate', st.proto ? .8 : .35);
+    dial(556, 142, 'step size', st.proto ? .8 : .35);
     var gBal = FT.el('g', { id: 'ftwalkfig-balance' }); svg.appendChild(gBal);
     gBal.appendChild(FT.text(404, 252, 'balance loss', {}));
     for (var i = 0; i < 5; i++) gBal.appendChild(FT.el('rect', { 'class': 'ft-gauge' + (st.aux && i < 2 ? ' ft-lit' : ''), x: 404 + i * 44, y: 266, width: 36, height: 16, rx: 4 }));
@@ -88,7 +88,7 @@ var FT = (function () {
   var S = [
     { text: 'Load the pretrained MoE: every layer trains; the amber rungs, the MoE layers, hold the experts.', d: { label: 'pretrained model' } },
     { text: 'Freeze the experts: the amber rungs turn grey and only the shared weights train.', d: { label: 'experts frozen', freeze: 1 } },
-    { text: 'Turn the batch size down and the learning rate up, the direction ST-MoE found sparse models prefer.', d: { label: 'sparse-model settings', freeze: 1, proto: 1 } },
+    { text: 'Turn the batch size down and the step size up, the direction ST-MoE found sparse models prefer.', d: { label: 'sparse-model settings', freeze: 1, proto: 1 } },
     { text: 'Expert dropout: dots mark expert output entries, single numbers an expert hands on, zeroed at random inside the two dotted expert boxes a token visits in each MoE layer.', d: { label: 'expert dropout', freeze: 1, proto: 1, drop: 1 } },
     { text: 'Keep a small balance loss; raise capacity at evaluation so few tokens drop.', d: { label: 'balance loss kept', freeze: 1, proto: 1, drop: 1, aux: 1 } }
   ];

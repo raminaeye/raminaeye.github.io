@@ -7,7 +7,7 @@
 - **Repeat on hard mechanism:** `"about": "line:3"` → *"Wait, can you walk through how the clip band stops a giant update one more time?"*
 
 ### Banned (`LY-1`, `LY-2`, `LY-3`, `LY-5`)
-- **Missing `"about"` (`LY-1` error):** Any Lily turn without `"about"` (leaves the red ring unplaced).
+- **Missing `"about"` (`LY-1` error):** Any Lily turn without `"about"` (leaves the purple ring unplaced).
 - **Bare check-ins across ALL speakers (`LY-2` error):** Narrator *"Does that make sense?"* → Lily *"Yeah, that makes sense."* / *"Got it."*
 - **Literal echo (`LY-2`):** *"So above 1 means the new policy likes the move more?"* → *"Yes, above 1 means the new policy likes the move more."*
 - **Answer leak (`LY-3`):** Helio explains *"We take the log so probabilities turn into sums"* in unit 12, and then Lily asks *"Why do we take the log?"* in unit 13. Delete the leaking clause from unit 12 or ask a deeper question!

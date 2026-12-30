@@ -3,7 +3,7 @@
 ## Contents
 
 - [Token Limit Overrides Clock](#token-limit-overrides-clock)
-- [Rule 1: 100% Weekly Token Limit Stop](#rule-1-100-weekly-token-limit-stop)
+- [Rule 1: 98% Weekly Token Limit Stop](#rule-1-98-weekly-token-limit-stop)
 - [Rule 2: Daily 3:00 to 4:00 AM ET Hygiene Window](#rule-2-daily-300-to-400-am-et-hygiene-window)
 - [Rule 3: Daily 4:00 AM ET Full-Speed Resume](#rule-3-daily-400-am-et-full-speed-resume)
 - [Coordinator Authority and Session Duties](#coordinator-authority-and-session-duties)
@@ -13,13 +13,13 @@
 
 > **Explicit Rule:** *At the token limit, the ONLY allowed work is GitHub hygiene (wrapping up, pushing already-gate-passing packages, structured feedback push, branch cleanup, and listing dirty worktrees).*
 
-- If weekly token usage is at `100%`, or remaining tokens cannot carry planned tasks, the `4:00 AM ET` resume does **not** run and zero non-hygiene work starts.
+- If weekly token usage is at `98%`, or remaining tokens cannot carry planned tasks, the `4:00 AM ET` resume does **not** run and zero non-hygiene work starts. Do not wait for `100%`.
 - All other work (new tutorials, transcripts, audio synthesis, persona reviews, and web or repo research) waits until verified token quota is available.
 - Always read actual token usage before resuming. Never invent, estimate, or assume a quota reset.
 
-## Rule 1: 100% Weekly Token Limit Stop
+## Rule 1: 98% Weekly Token Limit Stop
 
-Execute these steps in exact order the moment weekly usage hits `100%`:
+Execute these steps in exact order the moment weekly usage hits `98%`:
 
 1. **Halt new starts:** Every worker session stops starting new tasks or review rounds immediately and closes out or checkpoints its active step.
 2. **Send structured wrap reports to `main`:** Each worker session sends the coordinator (`main`) two separate sections:
@@ -59,7 +59,7 @@ A wrap without a written record on disk did not happen. Save every wrap record w
 
 | Field | Required Contents |
 |---|---|
-| `1. Trigger` | Exact trigger: `100% weekly token limit` or `3:00 AM ET daily wrap` |
+| `1. Trigger` | Exact trigger: `98% weekly token limit` or `3:00 AM ET daily wrap` |
 | `2. Usage & Reset` | Measured weekly/additional token usage percentage, reading timestamp, and known reset timestamp |
 | `3. Before/After Counts` | Packages queued vs pushed; branches (`local merged`, `local unmerged`, `remote`) before and after; worktrees before and after + dirty worktrees listed with modified files |
 | `4. Landed Commits` | Commit hashes pushed to `main`, live URLs, byte-match confirmation, and `1280px`/`390px` reload verdict |

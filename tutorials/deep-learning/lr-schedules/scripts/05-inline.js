@@ -29,7 +29,7 @@
     var h = '<rect x="1" y="1" width="398" height="348" rx="14" style="fill:var(--fig-bg);stroke:var(--fig-border);stroke-width:1.2px"/>'
       + '<rect x="35" y="30" width="350" height="102.5" rx="10" style="fill:var(--fig-panel);stroke:var(--fig-border);stroke-width:1.2px"/>'
       + '<rect x="35" y="160" width="350" height="147.5" rx="10" style="fill:var(--fig-panel);stroke:var(--fig-border);stroke-width:1.2px"/>';
-    h += K.tx(20, 22.5, 'learning rate', 15, 'start', 'var(--fig-muted)');
+    h += K.tx(20, 22.5, 'step size', 15, 'start', 'var(--fig-muted)');
     function X(t) { return X0 + t / N * (X1 - X0); }
     function YR(a) { return 122.5 - a * 77.5; }
     function YL(l) { return 297.5 - Math.min(1.25, l) / 1.25 * 122.5; }

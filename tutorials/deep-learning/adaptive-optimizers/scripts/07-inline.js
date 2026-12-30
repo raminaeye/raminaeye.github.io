@@ -14,7 +14,7 @@
     val.textContent = fmt(s) + ', ' + kind;
     rd.textContent = 'Size estimate ' + fmt(s) + ', so the effective step is ' + fmt(step) +
       ' times the step at size one. The frequent weight at size 4 steps 0.25 times, so this weight steps ' +
-      fmt(step / 0.25) + ' times as far at the same learning rate.';
+      fmt(step / 0.25) + ' times as far at the same step size.';
   }
   var root = document.getElementById('adaptStep');
   if (root) root.wtStep = function (o) { sl.value = [-0.6, 0, 0.6][Math.max(0, Math.min(2, o | 0))]; draw(); };

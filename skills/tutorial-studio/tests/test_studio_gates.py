@@ -667,7 +667,7 @@ class TestSiteWideModernThemeAndPrivacyGates(unittest.TestCase):
         # enumerateUnits() must include .fig-drop-body > p so multi-paragraph figure notes resolve
         self.assertIn("!isIn(el, '.fig-drop-body')", wp)
 
-    def test_all_194_tutorials_zero_disclaimers_svg_font_overrides_dead_css_prereq_open_and_unclassed_code(self):
+    def test_all_208_tutorials_zero_disclaimers_svg_font_overrides_dead_css_prereq_open_and_unclassed_code(self):
         import re as _re
         from pathlib import Path
         tuts = sorted((Path(REPO_ROOT) / "tutorials").glob("*/*/00-head.html"))

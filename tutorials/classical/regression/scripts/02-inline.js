@@ -499,7 +499,7 @@
         var iv = document.getElementById('fitIterVal');
         if (lv) lv.textContent = lr.toFixed(3);
         if (iv) iv.textContent = String(itSlider.value);
-        lrSlider.setAttribute('aria-valuetext', 'learning rate ' + lr.toFixed(3));
+        lrSlider.setAttribute('aria-valuetext', 'step size ' + lr.toFixed(3));
         itSlider.setAttribute('aria-valuetext', itSlider.value + ' iterations');
         if (playBtn) {
           var would = !!(S && S.prev && S.prev.diverged && !S.closed);
@@ -512,13 +512,13 @@
         syncSliderLabels();
         if (S.diverged || (S.prev && S.prev.diverged && !S.closed && S.step >= S.iters)) {
           h = '<span style="color:var(--fig-rose);font-weight:400">DIVERGED</span>' +
-              ' at learning rate ' + lr.toFixed(3) + ' the steps overshoot the bottom and the cost grows without bound. Lower the learning rate or press Reset demo.';
+              ' at step size ' + lr.toFixed(3) + ' the steps overshoot the bottom and the cost grows without bound. Lower the step size or press Reset demo.';
         } else if (S.closed) {
           h = 'Closed form weights w1 = <strong>' + fmtW(S.w1) + '</strong>, w2 = <strong>' + fmtW(S.w2) +
               '</strong>, b = <strong>' + fmtW(S.b) + '</strong>; <var>\\(J\\)</var> = <strong>' + fmtJ(S.costs[S.costs.length - 1]) +
               '</strong>. ';
           if (S.prev && S.prev.diverged) {
-            h += 'The walk at these settings diverges, so it never reaches these weights. Lower the learning rate to walk to the bottom.';
+            h += 'The walk at these settings diverges, so it never reaches these weights. Lower the step size to walk to the bottom.';
           } else if (S.prev && fmtW(S.prev.w1) === fmtW(S.w1) && fmtW(S.prev.w2) === fmtW(S.w2) && fmtW(S.prev.b) === fmtW(S.b)) {
             h += 'The walk at these settings ends at the same weights to the digits shown.';
           } else if (S.prev) {
@@ -527,11 +527,11 @@
           }
 
         } else if (S.step >= S.iters) {
-          h = 'Walk end, step ' + S.step + ' of ' + S.iters + ' at learning rate ' + lr.toFixed(3) +
+          h = 'Walk end, step ' + S.step + ' of ' + S.iters + ' at step size ' + lr.toFixed(3) +
               ': w1 = <strong>' + fmtW(S.w1) + '</strong>, w2 = <strong>' + fmtW(S.w2) + '</strong>, b = <strong>' + fmtW(S.b) +
               '</strong> ' + ((Math.abs(S.w1 - 5) < 0.001 && Math.abs(S.w2 - 2) < 0.001 && Math.abs(S.b - 2) < 0.001) ? 'at the bottom, marker <span class="pmk">2</span>,' : 'at the walk end, marker <span class="pmk">2</span>, still short of the bottom,') + ' with cost <var>\\(J\\)</var> = <strong>' + fmtJ(S.costs[S.costs.length - 1]) + '</strong>. Press Play to replay from zero weights.';
         } else {
-          h = 'Step ' + S.step + ' of ' + S.iters + ' at learning rate ' + lr.toFixed(3) +
+          h = 'Step ' + S.step + ' of ' + S.iters + ' at step size ' + lr.toFixed(3) +
               ': w1 = <strong>' + fmtW(S.w1) + '</strong>, w2 = <strong>' + fmtW(S.w2) + '</strong>, b = <strong>' + fmtW(S.b) +
               '</strong>; <var>\\(J\\)</var> = <strong>' + fmtJ(S.costs[S.costs.length - 1]) + '</strong>.';
         }
@@ -549,8 +549,8 @@
       function reserveFitStats() {
         var prev = stats.innerHTML, max = 0, i;
         var samples = [
-          'Walk end, step 200 of 200 at learning rate 0.102: w1 = <strong>5.0000</strong>, w2 = <strong>2.0000</strong>, b = <strong>2.0000</strong>; <var>\\(J\\)</var> = <strong>5.33e-16</strong>. Press Play to replay from zero weights.',
-          '<span style="color:var(--fig-rose);font-weight:400">DIVERGED</span> at learning rate 2.500 the steps overshoot the bottom and the cost grows without bound. Lower the learning rate or press Reset demo.'
+          'Walk end, step 200 of 200 at step size 0.102: w1 = <strong>5.0000</strong>, w2 = <strong>2.0000</strong>, b = <strong>2.0000</strong>; <var>\\(J\\)</var> = <strong>5.33e-16</strong>. Press Play to replay from zero weights.',
+          '<span style="color:var(--fig-rose);font-weight:400">DIVERGED</span> at step size 2.500 the steps overshoot the bottom and the cost grows without bound. Lower the step size or press Reset demo.'
         ];
         for (i = 0; i < samples.length; i++) {
           stats.innerHTML = samples[i];

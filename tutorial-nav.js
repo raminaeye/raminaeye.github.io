@@ -70,7 +70,7 @@
     ["optimizers-in-practice.html", "Optimizers in Practice", "Optimizers in Practice: The Training Loop Around the Optimizer", "Deep Learning Fundamentals"],
     ["adamw.html", "AdamW", "AdamW: Decoupled Weight Decay for Adam", "Deep Learning Fundamentals"],
     ["sam.html", "SAM", "Sharpness-Aware Minimization (SAM): Training Toward Flat Minima", "Deep Learning Fundamentals"],
-    ["lr-schedules.html", "Learning Rate Schedules", "Learning Rate Schedules: Warmup, Decay, Cosine and Restarts", "Deep Learning Fundamentals"],
+    ["lr-schedules.html", "Step Size Schedules", "Step Size Schedules: Warmup, Decay, Cosine and Restarts", "Deep Learning Fundamentals"],
     ["gradient-clipping.html", "Gradient Clipping", "Gradient Clipping: Capping Exploding Gradients", "Deep Learning Fundamentals"],
     ["normalization.html", "Layers Compared", "Normalization Layers Compared", "Deep Learning Fundamentals"],
     ["batch-normalization.html", "Batch Normalization", "Batch Normalization", "Deep Learning Fundamentals"],
@@ -278,7 +278,7 @@
     "optimizers-in-practice.html": "Optimizers in Practice",
     "adamw.html": "AdamW",
     "sam.html": "SAM",
-    "lr-schedules.html": "Learning Rate Schedules",
+    "lr-schedules.html": "Step Size Schedules",
     "gradient-clipping.html": "Gradient Clipping",
     "normalization.html": "Layers Compared",
     "batch-normalization.html": "Batch Normalization",
@@ -534,7 +534,7 @@
         'var.term{font-family:inherit;font-style:normal;font-weight:400;color:#1d4e89;background:#edf3fa;padding:0 .18em;border-radius:3px;white-space:normal}' +
         '.term-auto{font-weight:400;background:transparent}' +
         '.term-model{color:#1D4E89}.term-training{color:#92400E}.term-data{color:#0F766E}.term-math{color:#6D28D9}.term-measure{color:#BE123C}' +
-        /* Important words colored not bold across ALL 194 tutorials (body-scoped,
+        /* Important words colored not bold across ALL 208 tutorials (body-scoped,
            not <main>/<article> which 0 tutorials use; headings/buttons/nav untouched). */
         'p strong,li strong,td strong,dd strong,.lm-box strong,p b,li b,td b{font-weight:400!important;color:#1D4E89!important}' +
         'html[data-theme="dark"] p strong,html[data-theme="dark"] li strong,html[data-theme="dark"] td strong,html[data-theme="dark"] dd strong,html[data-theme="dark"] .lm-box strong,html[data-theme="dark"] p b,html[data-theme="dark"] li b,html[data-theme="dark"] td b{font-weight:400!important;color:#8FB8FF!important}' +
@@ -1043,7 +1043,7 @@
      prereq and tab-strip render, so the collapsed pills never flash. */
   document.documentElement.classList.add('js');
 
-  /* Unified Dark-Default Editorial Theme across all 194 tutorial pages (synced with site-theme) */
+  /* Unified Dark-Default Editorial Theme across all 208 tutorial pages (synced with site-theme) */
   (function initSiteTheme() {
     try {
       var q = new URLSearchParams(location.search).get('theme');
@@ -1122,7 +1122,7 @@
     'nav.tut-seq a{display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;box-sizing:border-box!important;height:auto!important;min-height:44px!important;line-height:1.4!important;padding:11px 22px!important;overflow:visible!important;text-overflow:clip!important;white-space:normal!important;border-radius:999px!important;text-decoration:none!important}' +
     '.tbtn,.seg button,.demo-btn,.demo-buttons button,.attn-toggle button,.tab-strip a.tab-chip,.tab-strip a.tab-link,.prereq-chip,.crumb a{display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;box-sizing:border-box!important;height:auto!important;min-height:40px!important;line-height:1.4!important;padding:10px 18px!important;border-radius:999px!important}' +
     '.eq-drop-head,.fig-drop-head,.code-drop-head,.ref-drop-head,.tbl-drop-head{box-sizing:border-box!important;padding:10px 16px!important;min-height:40px!important;line-height:1.4!important;border-radius:12px!important}' +
-    /* Comprehensive Dark-Default Editorial Theme across ALL 194 tutorials */
+    /* Comprehensive Dark-Default Editorial Theme across ALL 208 tutorials */
     'html[data-theme="dark"] body{background:#08090C!important;color:#E6ECF4!important}' +
     'html[data-theme="dark"] h1,html[data-theme="dark"] h2,html[data-theme="dark"] h3,html[data-theme="dark"] h4{color:#FFFFFF!important}' +
     'html[data-theme="dark"] p,html[data-theme="dark"] li,html[data-theme="dark"] dd,html[data-theme="dark"] dt,html[data-theme="dark"] .reflist,html[data-theme="dark"] .reflist li,html[data-theme="dark"] .worked-example,html[data-theme="dark"] .worked-example li,html[data-theme="dark"] .howto,html[data-theme="dark"] .warning,html[data-theme="dark"] .cap-card,html[data-theme="dark"] .capcard,html[data-theme="dark"] .demo-stats,html[data-theme="dark"] .demo-controls label,html[data-theme="dark"] .map-key,html[data-theme="dark"] .eq-what,html[data-theme="dark"] .eq-why,html[data-theme="dark"] .eq-legend,html[data-theme="dark"] .eq-val,html[data-theme="dark"] .stat-num,html[data-theme="dark"] .stat-label,html[data-theme="dark"] .stat-unit,html[data-theme="dark"] .stat-vs,html[data-theme="dark"] nav.prereq .prereq-takeaway,html[data-theme="dark"] nav.prereq-sec p,html[data-theme="dark"] label,html[data-theme="dark"] caption,html[data-theme="dark"] .readout,html[data-theme="dark"] .bp-hint,html[data-theme="dark"] .hint,html[data-theme="dark"] .eq-ln,html[data-theme="dark"] .eq-n,html[data-theme="dark"] .secnum,html[data-theme="dark"] .fignum,html[data-theme="dark"] .adc-drop-head,html[data-theme="dark"] .lti-drop-head,html[data-theme="dark"] .mask-lab,html[data-theme="dark"] .sl-end,html[data-theme="dark"] .walk-lbl,html[data-theme="dark"] .fam-what,html[data-theme="dark"] .t2-gauge .lab,html[data-theme="dark"] #t2KVal{color:#E6ECF4!important}' +
@@ -2295,7 +2295,7 @@
     try {
       var CATS = {
         model: ['residual connection','shortcut connection','skip connection','residual block','bottleneck block','identity mapping','feature map','convolutional network','neural network','transformer block','attention head','self-attention','cross-attention','multi-head attention','flash attention','positional encoding','token embedding','rectified linear unit','layer normalization','batch normalization','group normalization','rms norm','weight matrix','hidden layer','output layer','input layer','policy network','value network','reward model','feedback model','value head','q-table','q-function','q-value','value function','replay buffer','target network','world model','latent space','generative model','diffusion model','mixture of experts','decision tree','random forest','support vector','kernel trick','principal component','kv cache','policy gradient','deterministic actor','soft actor-critic','continuous action','preference model','image encoder','text encoder','language model','large language model','vision transformer','vision encoder','contrastive learning','masked language modeling','next-token prediction','chain of thought','retrieval-augmented generation','state space model','linear attention','sliding window attention','grouped-query attention','multi-head latent attention','speculative decoding','knowledge distillation','transformer','attention','encoder','decoder','embedding','tokenizer','adapter','logits','softmax','convolution','pooling','dropout','backpropagation','quantization','distillation','inference','sampling','decoding','retrieval'],
-        training: ['gradient descent','stochastic gradient descent','learning rate','weight decay','loss function','cross-entropy','cross entropy','mean squared error','training set','validation set','test set','mini-batch','batch size','fine-tuning','fine tuning','pre-training','discount factor','epsilon-greedy','temporal difference','td error','update rule','vanishing gradient','exploding gradient','data augmentation','label smoothing','early stopping','kl penalty','entropy bonus','importance ratio','mode collapse','nash equilibrium','beam search','nucleus sampling','exploration noise','soft update','expected return','gradient norm','slow copy','target copy','reward hacking','clipped objective','human feedback','ai feedback','catastrophic forgetting','instruction tuning','supervised fine-tuning','reinforcement learning','imitation learning','transfer learning','self-supervised learning','zero-shot','few-shot','gradient checkpointing','mixed precision','data parallelism','tensor parallelism','pipeline parallelism','overfitting','underfitting','regularization','gradient','optimizer','epoch','rollout','trajectory'],
+        training: ['gradient descent','stochastic gradient descent','step size','weight decay','loss function','cross-entropy','cross entropy','mean squared error','training set','validation set','test set','mini-batch','batch size','fine-tuning','fine tuning','pre-training','discount factor','epsilon-greedy','temporal difference','td error','update rule','vanishing gradient','exploding gradient','data augmentation','label smoothing','early stopping','kl penalty','entropy bonus','importance ratio','mode collapse','nash equilibrium','beam search','nucleus sampling','exploration noise','soft update','expected return','gradient norm','slow copy','target copy','reward hacking','clipped objective','human feedback','ai feedback','catastrophic forgetting','instruction tuning','supervised fine-tuning','reinforcement learning','imitation learning','transfer learning','self-supervised learning','zero-shot','few-shot','gradient checkpointing','mixed precision','data parallelism','tensor parallelism','pipeline parallelism','overfitting','underfitting','regularization','gradient','optimizer','epoch','rollout','trajectory'],
         data: ['training data','data distribution','context window','tool call','dataset','corpus','benchmark','vocabulary','training example','validation data','test data'],
         math: ['probability distribution','log-likelihood','kl divergence','standard deviation','sample mean','arithmetic mean','dot product','cosine similarity','linear algebra','bayes rule','eigen decomposition','singular value','bradley-terry','eigenvalue','eigenvector','covariance','variance','entropy','likelihood','posterior distribution','joint distribution','conditional distribution','gaussian distribution','normal distribution'],
         measure: ['f1 score','error rate','test error','training error','generalization error','accuracy','precision','recall','perplexity','latency','throughput','bleu score','fid score']

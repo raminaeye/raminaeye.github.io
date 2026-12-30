@@ -21,7 +21,7 @@ This skill governs **catalog browsing surfaces only** (`tutorial.html`; homepage
 
 ## Stop Checks
 
-1. **Zero lost tutorials (`194`-item parity):** Both `GALLERY` and `LIST` views must expose `100%` of tutorials listed in `tutorials.json` as real focusable `<a href="...">` links (`0` JS-only click divs).
+1. **Zero lost tutorials (`208`-item parity):** Both `GALLERY` and `LIST` views must expose `100%` of tutorials listed in `tutorials.json` as real focusable `<a href="...">` links (`0` JS-only click divs).
 2. **List mode is a complete accessible escape hatch:** `LIST` view must use `100%` native browser scroll with full keyboard support (`Tab`, `Home`, `End`, `PageDown`, `PageUp`, Arrow keys) and `scroll-padding-top` clearing sticky headers (`0px` clipped headings).
 3. **Never stack scroll smoothers or break reduced motion:** Use at most `1` `requestAnimationFrame` exponential damping loop (`k ~= 2.4`) in `GALLERY` mode, bypass damping immediately under `prefers-reduced-motion: reduce`, and keep static HTML links readable when JavaScript is disabled.
 

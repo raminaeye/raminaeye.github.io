@@ -8,7 +8,7 @@
    - Update `?view=` via `history.replaceState` on toggle so deep links, browser back/forward, and hard reloads preserve the chosen mode.
 3. **Position preservation across mode switches:** Before flipping between `GALLERY` and `LIST`, record the `data-slug` (or `data-category`) nearest the viewport center and scroll its counterpart into view in the newly active layout (`0` disorienting jump back to item 1).
 4. **100% catalog parity (`tutorials.json`):**
-   - Every entry in `tutorials.json` (all `193` tutorials across all categories) must exist as a real `<a href="<slug>.html">` anchor with visible title, category index/badge, and keyboard focus ring in **both** modes (or in one shared DOM list restyled cleanly by `[data-catalog-view="gallery|list"]`).
+   - Every entry in `tutorials.json` (all `208` tutorials across all categories) must exist as a real `<a href="<slug>.html">` anchor with visible title, category index/badge, and keyboard focus ring in **both** modes (or in one shared DOM list restyled cleanly by `[data-catalog-view="gallery|list"]`).
    - Never virtualize away offscreen anchors in a way that breaks `Ctrl/Cmd+F` browser text search on the catalog page.
 
 ## Gallery Mode Invariants

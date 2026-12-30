@@ -188,7 +188,7 @@
        });
        document.getElementById('dartsEtaVal').textContent = String(C.stops[si]);
        document.getElementById('dartsEpochVal').textContent = String(e);
-       eta.setAttribute('aria-valuetext', 'learning rate ' + C.stops[si]);
+       eta.setAttribute('aria-valuetext', 'step size ' + C.stops[si]);
        epo.setAttribute('aria-valuetext', 'search epoch ' + e + ' of 50');
        read.innerHTML = readText(h, e).replace(/ ([^ ]+)$/, '\u00a0$1');
        var verdict = e === 0 ? 'no op leads yet' : (L.tie ? OPS[L.ops[0]] + ' and ' + OPS[L.ops[1]] + ' are too close to call' : 'the edge keeps ' + OPS[L.ops[0]]);

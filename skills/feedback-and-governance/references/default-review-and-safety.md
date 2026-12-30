@@ -13,7 +13,7 @@ Follow the three-stage multi-agent review process automatically whenever any of 
 
 1. **First-time task type:** No prior completed (`landed` or `verified`) run of the governing skill on this task type exists in the workspace run logs or persistent memory record. Failed, partial, or unrecorded runs do not count as completed runs. **When in doubt, treat the work as first-time.**
 2. **User design question or correction:** Any architecture question, repeated defect class, or structural change across shared files or skills.
-3. **User overrides:** When the user gives a task-specific process instruction, record the verbatim words and timestamp and follow them for that task without altering standing defaults. Note that `"wrap up"` in a build instruction means finish cleanly to completion (except during an explicit `100%` token limit stop or `3:00 AM ET` fleet wrap order under `../daily-wrap-and-limits/SKILL.md`).
+3. **User overrides:** When the user gives a task-specific process instruction, record the verbatim words and timestamp and follow them for that task without altering standing defaults. Note that `"wrap up"` in a build instruction means finish cleanly to completion (except during an explicit `98%` token limit stop or `3:00 AM ET` fleet wrap order under `../daily-wrap-and-limits/SKILL.md`).
 
 Record every completed first-time run in the run log under `First-time runs` using the four-field entry: `First-time run: <skill-name>, <lowercase-verb-first-task-type>, <YYYY-MM-DD>, <landed|verified>`.
 

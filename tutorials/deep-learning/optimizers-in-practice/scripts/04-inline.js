@@ -14,7 +14,7 @@
     bwd: 'Fills <code>.grad</code> with this batch&#8217;s gradient, sometimes a very long one.',
     clip: 'Shortens a too-long gradient to the limit, keeping its direction.',
     opt: 'Adam updates its averages and moves the weights at the current rate.',
-    sched: 'Writes the learning rate for the next batch.'
+    sched: 'Writes the step size for the next batch.'
   };
   var BUG = {
     zero: { zero: 'Missing, so <code>.grad</code> still holds the last batch&#8217;s gradient.',
@@ -78,7 +78,7 @@
     for (var j = 0; j < 3; j++) h += K.ci(304 + j * 12, Y2 - 5, 4.5, j < s.tick + 1 ? (j === 0 && bug === 'sched' && s.tick > 0 && s.used === null ? CB : CA) : 'var(--fig-grid)');
     h += K.tx(170, 190, bug === 'sched' && c0 === 'opt' ? 'the step uses the second rate' : (s.used === 0 ? 'the step used the first rate' : ''), 15.5, 'middle', bug === 'sched' ? CB : 'var(--fig-muted)');
     svg.innerHTML = h;
-    /* Loss curves. The one learning rate slider redraws both curves.
+    /* Loss curves. The one step size slider redraws both curves.
        The middle of the slider is the rest state. A higher rate makes
        the correct curve fall sooner and makes a bug separate sooner,
        and a late clip or a missing zero_grad can turn upward. */
@@ -86,7 +86,7 @@
     var r = Math.exp((rv - 50) / 50 * Math.log(2.6));
     var rWord = rv < 34 ? 'low' : (rv < 67 ? 'middle' : 'high');
     if (rateWord) rateWord.textContent = rWord;
-    if (rate) rate.setAttribute('aria-valuetext', rWord + ' learning rate');
+    if (rate) rate.setAttribute('aria-valuetext', rWord + ' step size');
     var L0 = function (t) {
       var bad = t >= 70 ? 0.02 * r * Math.exp(-(t - 70) / 9) : 0;
       return 0.12 + 0.82 * Math.exp(-t * r / 30) + 0.012 * r * Math.sin(t * 1.7) * Math.exp(-t / 90) + bad;
@@ -140,7 +140,7 @@
     var ends = Math.abs(gap) <= 0.015 ? 'ends in about the same place as' :
       (gap > 0 ? 'ends higher than' : 'ends lower than');
     var chosenName = bug === 'none' ? 'chosen order' : 'bug order';
-    var verdict = 'At a <span style="color:' + CA + '">' + rWord + ' learning rate</span>, the ' +
+    var verdict = 'At a <span style="color:' + CA + '">' + rWord + ' step size</span>, the ' +
       '<span style="color:' + CB + '">' + chosenName + '</span> ' + ends + ' the ' +
       '<span style="color:' + CG + '">correct order</span>, and its curve ' +
       (rise > 0.09 ? 'rises.' : 'does not rise.');

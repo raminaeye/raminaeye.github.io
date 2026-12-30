@@ -1,6 +1,6 @@
 
     /* The tool: tabular Q-learning on the floor, seeded, from a zero or a gloomy start.
-       Knobs: the starting scores and the exploring chance (four positions each). The learning rate is fixed at 0.5.
+       Knobs: the starting scores and the exploring chance (four positions each). The step size is fixed at 0.5.
        A run lasts 200 episodes; at rest the finished run is shown. Cells are shaded by the best score there, brighter
        where less battery is still to spend; a cell with a move not yet tried is hatched from a zero start and grey from a gloomy one.
        Arrows: the table's best move on cells whose best move has been tried; dashed line: the route those arrows trace from the start,

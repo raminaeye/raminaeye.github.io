@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-r"""Automated dark-mode contrast, font-color, and button-padding validator for all 194 tutorials.
+r"""Automated dark-mode contrast, font-color, and button-padding validator for all 208 tutorials.
 
 Checks:
   DARK-1: tutorial-nav.js covers all major light-background containers (.demo, .diagram, .eq-card,
@@ -10,7 +10,7 @@ Checks:
           and transparent background (ZERO highlight boxes).
   DARK-4: nav.tut-seq a (Next/Previous) and tutorial buttons have generous padding (>= 8px 16px,
           overflow: visible) so text never touches rounded pill borders.
-  DARK-5: Scans target tutorial(s) (or --all 194 modular tutorials) for any unmapped light-slab
+  DARK-5: Scans target tutorial(s) (or --all 208 modular tutorials) for any unmapped light-slab
           containers or hardcoded white backgrounds in non-SVG markup.
 
 Usage:

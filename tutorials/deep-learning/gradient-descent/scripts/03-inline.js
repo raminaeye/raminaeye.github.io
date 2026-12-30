@@ -341,7 +341,7 @@
          ctx.rect(padL, padT, W - padL - padR, H - padT - padB);
          ctx.clip();
          ctx.lineJoin = 'round'; ctx.lineCap = 'round';
-         /* fix wave 5 (R9 G6): at learning rates of 0.5 and up the walk bounces across the map, so only its last few segments are drawn */
+         /* fix wave 5 (R9 G6): at step sizes of 0.5 and up the walk bounces across the map, so only its last few segments are drawn */
          var big = S.lr >= 0.5, n = S.trail.length, f0 = big ? Math.max(0, n - 40) : 0;
          ctx.strokeStyle = tok('--fig-rose'); ctx.globalAlpha = 0.28; ctx.lineWidth = 2.5; ctx.beginPath();
          S.trail.slice(f0).forEach(function (p, i) {
@@ -557,7 +557,7 @@
      playBtn.addEventListener('click', function () {
        if (S.timer) { stop(); draw(true); return; }
        if (S.status !== 'running') {
-         /* Play honors the start and learning rate you picked. */
+         /* Play honors the start and step size you picked. */
          S.lr = lrFromSlider(parseInt(lrSlider.value, 10));
          lrVal.textContent = '';
          reset();
@@ -609,7 +609,7 @@
      });
      startSel.addEventListener('change', function () { if (!S.timer) runToEnd(); else reset(); });
      /* Scrub preview: while idle, a knob drag runs the whole descent
-        synchronously and draws it, so the learning rate visibly changes the
+        synchronously and draws it, so the step size visibly changes the
         trajectory on the canvas. While a run is active the knob just steers
         S.lr live instead. */
      function dryRunSteps() {

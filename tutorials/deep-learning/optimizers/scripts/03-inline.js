@@ -23,7 +23,7 @@
       function exitAt(p) { for (var i = 0; i < p.length; i++) if (Math.abs(p[i][0]) > XC) return i; return -1; }
       function draw() {
         mu = parseFloat(muB.value); muV.textContent = mu.toFixed(2); muB.setAttribute('aria-valuetext', 'momentum factor ' + mu.toFixed(2));
-        al = AL[parseInt(aB.value, 10)]; aV.textContent = al.toFixed(2); aB.setAttribute('aria-valuetext', 'learning rate ' + al.toFixed(2)); K.seg(kB, kind);
+        al = AL[parseInt(aB.value, 10)]; aV.textContent = al.toFixed(2); aB.setAttribute('aria-valuetext', 'step size ' + al.toFixed(2)); K.seg(kB, kind);
         var X0 = 12, X1 = 330, Y0 = 12, Y1 = 262, h = '';
         var other = kind === 'mom' ? 'nag' : 'mom', COL = { mom: 'var(--fig-violet)', nag: 'var(--fig-rose)' };
         var po = run(other, mu, al), pc = run(kind, mu, al), eo = exitAt(po), ec = exitAt(pc);

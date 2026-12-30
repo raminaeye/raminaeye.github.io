@@ -28,7 +28,7 @@ Keep `main`, local worktrees, remote tracking refs, deployed site pages, and ses
 | Push held or ready packages to `main` | `references/push-and-branch-checklist.md` | Validators exit `0`, live bytes match built bytes, `1280px` and `390px` reload passes, and 1 table row per page is reported |
 | Collect and push structured session feedback | `references/push-and-branch-checklist.md`, `../feedback-and-governance/SKILL.md` | One heading per session, `Feedback` separated from `Remaining task list`, verbatim user quotes timestamped, and pushed |
 | Census and clean branches and worktrees | `references/push-and-branch-checklist.md` | Before/after counts recorded, merged and irrelevant unmerged branches removed, unique work landed, and dirty worktrees listed |
-| Execute daily `3:00 AM ET` or `100%` token wrap | `references/push-and-branch-checklist.md`, `../daily-wrap-and-limits/SKILL.md` | Pushes, structured feedback, branch cleanup, and wrap audit record all complete |
+| Execute daily `3:00 AM ET` or `98%` token wrap | `references/push-and-branch-checklist.md`, `../daily-wrap-and-limits/SKILL.md` | Pushes, structured feedback, branch cleanup, and wrap audit record all complete |
 
 ## Always Apply
 

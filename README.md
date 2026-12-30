@@ -1,6 +1,6 @@
 # raminaeye.github.io
 
-Source for [raminaeye.github.io](https://raminaeye.github.io), Ramin Anushiravani's personal site. Its main part is a catalog of 193 hands-on machine learning tutorials with interactive demos that run in the browser. 27 tutorials also have an audio walkthrough.
+Source for [raminaeye.github.io](https://raminaeye.github.io), Ramin Anushiravani's personal site. Its main part is a catalog of 208 hands-on machine learning tutorials with interactive demos that run in the browser. 108 tutorials also have an audio walkthrough.
 
 ## Tutorials by category
 
@@ -8,8 +8,8 @@ Source for [raminaeye.github.io](https://raminaeye.github.io), Ramin Anushiravan
 - Classical Machine Learning (20)
 - Deep Learning Fundamentals (41)
 - Self-Supervised Learning (10)
-- Transformers (17)
-- LLMs (17)
+- Transformers (27)
+- LLMs (22)
 - Generative Models (7)
 - Reinforcement Learning (29)
 - AI Agents (14)

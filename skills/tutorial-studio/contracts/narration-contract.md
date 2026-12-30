@@ -47,7 +47,7 @@ Use **only** the 16 `kind` strings below (`"eq"` and `"question"` are **invalid*
 
 ## Second Narrator — Lily (`LY-*`)
 
-- **LY-0 / LY-1:** Every walkthrough (`>= 15` units) must include Lily (`LY-0`), and every Lily turn (`speaker: "questioner"`) **must** carry `"about"` (`"term:KEY"`, `"part:ID"`, `"card:ID"`, `"line:N"`, or `"sentence:N"`) so the crimson ring marks her question target (`LY-1`).
+- **LY-0 / LY-1:** Every walkthrough (`>= 15` units) must include Lily (`LY-0`), and every Lily turn (`speaker: "questioner"`) **must** carry `"about"` (`"term:KEY"`, `"part:ID"`, `"card:ID"`, `"line:N"`, or `"sentence:N"`) so the purple ring marks her question target (`LY-1`).
 - **LY-2:** Bare `"Does that make sense?"` / `"Yeah"` / `"Got it"` check-ins are **banned across all speakers**.
 - **LY-3 (Direct answer & setup-withholds-answer test):** Every Lily question asks a real conceptual question (1. *Why this math?*, 2. *Sign-flip / boundary case*, 3. *Visual reading on a diagram*, or 4. *One-more-time on the hardest step*). Read `[setup unit, Lily question, Helio answer]` together as one triad:
   - Setup **must not leak** the answer before Lily asks.

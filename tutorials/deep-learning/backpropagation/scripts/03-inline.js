@@ -325,7 +325,7 @@
     else if (stage === 3) msg = 'Step 3 of 6. ReLU passes the error only where a unit fired, giving ' + dl('z') + '. ' + unit;
     else if (stage === 4) msg = 'Step 4 of 6. Each first-layer weight gets its unit&#8217;s ' + dl('z') + ' times its input, one row per hidden unit.';
     else if (stage === 5) msg = 'Step 5 of 6. Through \\(W_1^T\\), the input&#8217;s error ' + dl('x') + ' is the hidden error sent back through the first layer. The backward pass is done.';
-    else msg = 'Step 6 of 6. One gradient descent step, learning rate \\(\\alpha\\), moves each weight against its gradient; zero-gradient weights stay put. The loss falls.' + (!f.m[0] && !f.m[1] ? ' Only ' + hv('b', '2') + ' moves.' : '') + ' Lines, rings and the check now use the new weights.';
+    else msg = 'Step 6 of 6. One gradient descent step, step size \\(\\alpha\\), moves each weight against its gradient; zero-gradient weights stay put. The loss falls.' + (!f.m[0] && !f.m[1] ? ' Only ' + hv('b', '2') + ' moves.' : '') + ' Lines, rings and the check now use the new weights.';
     var chk;
     if (agree) chk = (kj && Math.abs(gb) < 1e-9 && Math.abs(gq) < 1e-9) ? ' This nudge keeps ' + hv('h', kj) + ' off, so both slopes read 0.' : ' Backprop and the nudge agree.';
     else chk = ' They disagree: the nudge turns ' + hv('h', kj || 1) + ' on, a slope backprop does not see.';

@@ -120,8 +120,8 @@
     drawMap(m, R); drawCurve(m, R);
     TL.bars(barsEl, [{ label: 'train accuracy', v: R.trA[m], color: TL.tok('--fig-muted') }, { label: 'held-out accuracy', v: R.teA[m], color: TL.tok('--fig-teal') }]);
     document.getElementById('gbRoundsVal').textContent = String(m);
-    rounds.setAttribute('aria-valuetext', m + (m === 1 ? ' round' : ' rounds') + ' at learning rate ' + R.nu);
-    var vals = ' Learning rate ' + R.nu + ', round ' + m + ' of 0 to 200, held-out minimum at round ' + R.best +
+    rounds.setAttribute('aria-valuetext', m + (m === 1 ? ' round' : ' rounds') + ' at step size ' + R.nu);
+    var vals = ' Step size ' + R.nu + ', round ' + m + ' of 0 to 200, held-out minimum at round ' + R.best +
       '. Train log loss ' + R.trL[m].toFixed(3) + ' and held-out log loss ' + R.teL[m].toFixed(3) +
       '. Train accuracy ' + Math.round(R.trA[m] * Tr.y.length) + ' of ' + Tr.y.length +
       ' (' + (R.trA[m] * 100).toFixed(1) + '%), held-out accuracy ' + Math.round(R.teA[m] * Te.y.length) +

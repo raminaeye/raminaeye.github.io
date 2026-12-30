@@ -88,7 +88,7 @@
       txt(ctx, 'best gap', px(B.x) + (bR ? -12 : 12) * k2, bY, { a: bR ? 'right' : 'left', b: 'middle', c: TL.tok('--fig-teal'), w: 400, s: 14 });
     }
     if (step === 5 || step === 6) {
-      lab = step === 5 ? 'leaf scores of the new tree' : 'the tree, scaled by the learning rate';
+      lab = step === 5 ? 'leaf scores of the new tree' : 'the tree, scaled by the step size';
       var wm = Math.max(Math.abs(wL), Math.abs(wR)), zy2 = (S.y0 + S.y1) / 2 + 6, sc = (S.y1 - S.y0 - 40) / 2 / wm * (step === 6 ? NU : 1);
       ctx.strokeStyle = TL.tok('--fig-muted'); ctx.beginPath(); ctx.moveTo(S.x0, zy2); ctx.lineTo(S.x1, zy2); ctx.stroke();
       [[S.x0, px(B.x), wL], [px(B.x), S.x1, wR]].forEach(function (s2) {
@@ -105,7 +105,7 @@
     'Step 3 of 6. The shown cut at shake zero point three seven puts ten windows left, with slope sum zero point six zero and curvature sum one point eight six, and twenty right, with slope sum minus zero point seven four and curvature sum three point one nine. The red push bars are minus the slope sums and the brown bend bars are the curvature sums. Its gain after the leaf price is zero point zero seven.',
     'Step 4 of 6. Every gap gets a gain at penalty one and price zero point zero six. The best gap at shake zero point two seven, with four windows left, gains zero point two six. Fifteen of the twenty nine gaps gain less than zero and would never be kept.',
     'Step 5 of 6. The left leaf score is minus zero point five two and the right leaf score is plus zero point one nine, each the total push of its windows over its total curvature plus the penalty.',
-    'Step 6 of 6. The tree is added scaled by the learning rate one half, so left windows move by minus zero point two six and right windows by plus zero point one zero in raw score.'
+    'Step 6 of 6. The tree is added scaled by the step size one half, so left windows move by minus zero point two six and right windows by plus zero point one zero in raw score.'
   ];
   function render(n) {
     step = n; draw(); out.textContent = OUT[n - 1];

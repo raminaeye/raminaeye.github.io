@@ -23,7 +23,7 @@
     return out;
   }
   function build() {
-    var lr = parseFloat(sl.value); lv.textContent = lr < 0.12 ? 'small' : (lr <= 0.2 ? 'medium' : 'large');
+    var lr = parseFloat(sl.value); lv.textContent = lr.toFixed(2) + ', ' + (lr < 0.12 ? 'small' : (lr <= 0.2 ? 'medium' : 'large'));
     gone = [];
     ['mom', 'rms', 'adam', 'gd'].forEach(function (q) {
       paths[q] = run(q, lr);
@@ -81,5 +81,7 @@
   document.getElementById('raceStep').addEventListener('click', function () { stop(); if (k >= N) k = 0; k = Math.min(N, k + 10); draw(); });
   sl.addEventListener('input', function () { build(); k = 0; play(); });
   Array.prototype.forEach.call(seg.querySelectorAll('button'), function (b) { b.addEventListener('click', function () { noise = parseInt(b.getAttribute('data-v'), 10); build(); k = 0; play(); }); });
+  var root = document.getElementById('optRace');
+  if (root) root.wtStep = function (o) { stop(); sl.value = [0.05, 0.16, 0.3][Math.max(0, Math.min(2, o | 0))]; build(); k = N; draw(); };
   build(); draw();
 })();

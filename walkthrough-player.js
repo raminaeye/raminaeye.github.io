@@ -716,11 +716,7 @@
      here too so the download stores into the same caches; they only
      ever change when the stored format changes. */
   var DL_AUDIO_CACHE = 'wt-audio-v1';
-<<<<<<< HEAD
-  var DL_STATIC_CACHE = 'wt-static-v1456';
-=======
-  var DL_STATIC_CACHE = 'wt-static-v1454';
->>>>>>> 09e48bdcc (Split four dense tutorial figures into paired drawings)
+  var DL_STATIC_CACHE = 'wt-static-v1457';
   var DL_MUSIC_CACHE = 'wt-music-v1';
 
   /* What the download saves. One button caches the whole walkthrough:

@@ -9765,3 +9765,5 @@ Proof read first hand for this collection. ~/memory/2026-12-29.md and ~/memory/2
 - Held stft grey rmsprop flowchart21 jog26 sac note3, checks871 census only, html blocked 8, deep blocked 3, agents2 held 3, llm1 waiting CTC comments then decoding chooser named. Transformer checks896 building with no patch at wave123 start.
 - Underline thickness census must count text-decoration-thickness rules in page.css, because no lane page asked link underlines to match the font, so hover and contents underlines could render at a browser default weight that fights the text.
 - Every tutorial page.css carries a text-decoration-thickness from-font rule for links, checked by census, not copied page by page from memory.
+- Font ligatures census must count font-variant-ligatures rules in page.css, because no lane page asked prose to use common and contextual ligatures, so letter pairs could render with uneven spacing in body text.
+- Every tutorial page.css carries a font-variant-ligatures common-ligatures contextual rule on body, checked by census, not copied page by page from memory.

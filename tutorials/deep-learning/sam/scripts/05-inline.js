@@ -13,7 +13,7 @@
   function score(x, r) { var best = Lx(x), bx = x; for (var k = 0; k <= 40; k++) { var z = x - r + 2 * r * k / 40, l = Lx(z); if (l > best) { best = l; bx = z; } } return [best, bx]; }
   function draw() {
     var r = parseFloat(sl.value), h = '', p = [], q = [], minS = [1e9, 0], minL = [1e9, 0];
-    var rv = document.getElementById('smRhoVal'); if (rv) rv.textContent = r < 0.02 ? 'none' : r < 0.15 ? 'small' : r < 0.35 ? 'medium' : 'large';
+    var rv = document.getElementById('smRhoVal'); if (rv) rv.textContent = (r < 0.02 ? 'none' : r < 0.15 ? 'small' : r < 0.35 ? 'medium' : 'large') + ', ' + r.toFixed(2);
     for (var i = 0; i <= 160; i++) {
       var x = -2 + 4 * i / 160, l = Lx(x), s = score(x, r)[0];
       p.push([X(x), Y(l)]); q.push([X(x), Y(s)]);
@@ -57,6 +57,8 @@
   svg.addEventListener('pointercancel', function () { drag = false; });
   svg.setAttribute('tabindex', '0');
   svg.addEventListener('keydown', function (ev) { if (ev.key === 'ArrowLeft' || ev.key === 'ArrowRight') { w = Math.max(-1.9, Math.min(1.9, w + (ev.key === 'ArrowRight' ? 0.05 : -0.05))); draw(); ev.preventDefault(); } });
+  var root = document.getElementById('optSamTool');
+  if (root) root.wtStep = function (o) { sl.value = [0, 0.15, 0.3, 0.5][Math.max(0, Math.min(3, o | 0))]; draw(); };
   sl.addEventListener('input', draw);
   draw();
 })();

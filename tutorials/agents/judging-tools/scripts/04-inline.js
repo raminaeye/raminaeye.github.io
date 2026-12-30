@@ -11,6 +11,7 @@
       var verdict = document.getElementById('jtVerdict');
       var flip = document.getElementById('jtFlip');
       function show() {
+        flip.setAttribute('aria-pressed', right ? 'false' : 'true');
         if (right) {
           arg.textContent = '6';
           arg.className = 'jt-arg jt-arg-right';

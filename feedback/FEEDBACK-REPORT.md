@@ -9922,3 +9922,10 @@ Proof read first hand for this collection. ~/memory/2026-12-29.md and ~/memory/2
 - Seed16110 at 14:28 ET, equations messed up on muse-glimmer-1-5, literal var class term markup inside KaTeX subscript and prose cut at right edge. Fix lands first on resume, generic injector guard so coloring never injects inside KaTeX or raw TeX, feedback open until phone confirms.
 - Origin moved through fba7c17 210b698 23d5ed5 5b8b688 6e86cdf during the hold, reconciled fresh before resuming. Checks871 census only, held stft grey rmsprop flowchart21 jog26 sac note3 named.
 - Usage 35 percent flat below roughly 1 point per hour pace, reset Jan 3 at 9:43 PM EST. Ear marker KaTeX phone site bytes UNTESTED, feedback not cleared.
+
+## Feedback since wave145, 2026-12-30 afternoon
+- Ramin ordered stop pushing for 30 minutes at 14:22 ET, hold obeyed until 14:52 ET, wave145 cancelled mid run then resumed and reconciled against fresh origin, nothing relanded.
+- Ramin screenshot 16110 equations messed up on muse-glimmer-1-5, literal var tag inside KaTeX subscript and prose cut at right edge, seed fix landed wave145, feedback open until his phone confirms, check every tutorial for tags leaking into equations.
+- Wave145 landed seed16110, feedback, checks913 h1, checks914 div and nav overflow wrap to head 82b6ed0, verify 12 of 12 each push, full viewport rendered words colored.
+- Ready next are math html skeleton closure, checks915 ol and figure overflow wrap, checks916 ul and em overflow wrap, math code band coverage, checks871 census only still no patch, held stft grey rmsprop flowchart21 jog26 sac note3.
+- Words colored, Menu pill cover, terrible diagrams, cramped messy diagrams, media boxes, and better than Sebastian feedback all stay open until Ramin confirms on his phone, ear marker KaTeX phone UNTESTED.

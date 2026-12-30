@@ -25,7 +25,7 @@
   var x = 10;
   [[64, 'var(--fig-blue)', '1\u00d71'], [128, 'var(--fig-teal)', '3\u00d73'], [32, 'var(--fig-violet)', '5\u00d75'], [32, 'var(--fig-amber)', 'pool']].forEach(function (o) {
     var w = 380 * o[0] / 256; el('rect', { x: x, y: 318, width: w, height: 22, style: 'fill:' + o[1] + ';fill-opacity:.85;stroke:var(--fig-panel);stroke-width:1.5px' }, gO);
-    var t = el('text', { x: x + w / 2, y: 334, 'text-anchor': 'middle', style: 'fill:var(--fig-panel);font-size:14px' }, gO); t.textContent = w > 40 ? o[2] : ''; x += w;
+    var t = el('text', { x: x + w / 2, y: 334, 'text-anchor': 'middle', style: 'fill:var(--fig-panel);font-size:15px' }, gO); t.textContent = w > 40 ? o[2] : ''; x += w;
   });
   function draw() {
     var v = +sl.value, none = v < 4, r = none ? CIN : Math.round(MAXR * Math.pow(MINR / MAXR, v / 100));
@@ -37,8 +37,9 @@
     segs.forEach(function (s, i) { var w = 380 * s[2] / MOD_UN; segR[i].setAttribute('x', xx.toFixed(1)); segR[i].setAttribute('width', w.toFixed(1)); xx += w; });
     sl.setAttribute('aria-valuetext', none ? 'no reduction' : r + ' channels, ' + (v < 50 ? 'wide reduce' : 'narrow reduce') + (r === 16 ? ', like module 3a' : ''));
     rd.textContent = none ? 'Without a reduce, the 5\u00d75 runs on every input channel: the full cost; the output shape is the same.'
-      : 'With a 1\u00d71 reduce, the 5\u00d75 branch costs about a tenth of the unreduced one; the output shape is unchanged.';
+      : 'Reduce to ' + r + ' channels and the 5\u00d75 branch costs ' + Math.round(100 * cost5 / UN5) + ' percent of the unreduced one; the output shape is unchanged.';
   }
+  root.wtStep = function (ordinal) { var vals = [0, 78, 100]; sl.value = String(vals[Math.max(0, Math.min(2, ordinal || 0))]); draw(); };
   sl.addEventListener('input', draw);
   draw();
 })();

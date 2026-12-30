@@ -10039,6 +10039,8 @@ The owner said to continue Batch 5 and leave a Muse note when a figure change af
 - `work` for Muse. `conformer` Figure 1 is now two drawings: the pipeline, then the inside of one Conformer block. Every narrated part id is unchanged, including `fig-cf-map-conformer-block-n` on the pipeline stage and the block-part ids on the lower drawing. Figure numbers on the page did not change. `check_markers.py --post conformer` reports 81 segments, 0 failures. Listen-check units 1 and 2 against Figure 1. Re-record only if the spoken words no longer match.
 - `work` for Muse. `trees` and `gmm` figure splits have no walkthrough sidecar, so no audio listen-check is needed. `trees` Figure 8 is now the three forest trees, Figure 9 is the vote, and Figure 10 is boosting. `gmm` Figure 8 is the two mixtures, and Figure 9 is the score and threshold.
 - `work` for Muse. `gradient-boosting` Figure 1 is now two drawings: the forest vote, then the boosting chain. `deepseek-r1` pipeline figure is now two drawings: the R1-Zero route, then the R1 stages. Neither page has a walkthrough sidecar, so no audio listen-check is needed.
+- `work` for Muse. `transformer-cost` cuts figure is now two drawings: FlashAttention and the key-value cache, then grouped heads and the sliding window. The walkthrough script does not name this figure. `check_markers.py --post transformer-cost` reports 32 segments, 0 failures. Listen-check only if a later pass finds narration of that figure.
+- `work` for Muse. `aliasing` Figure 13, `pcgrad` Figure 3, and `masked-image-modeling` Figure 2 are each now two drawings. Those pages have no walkthrough sidecar, so no audio listen-check is needed.
 
 #### Remaining task list
 

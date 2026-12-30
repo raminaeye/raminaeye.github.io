@@ -64,3 +64,5 @@ Single source of truth for clean, publication-grade, overlap-free diagrams and i
 | Cramped multi-cell `4`-triangle / barcode grid | **`split`** | Show `1` enlarged 4-direction callout cell + `1` best-move arrow per grid cell + `3-4` row sample table |
 | Duplicate caption + first prose sentence | **`cut`** | State setup once (`FIG-DUP`); advance immediately to the mechanism insight |
 | Missing `id` after visual upgrade | **`rename`** | Restore `100%` of sidecar-targeted `id`s (`check_markers.py --post` must exit `0`) |
+
+A dense-figure redesign keeps the teaching geometry. Split a two-mechanism figure into sequential figures, or into two SVGs inside the same figure when renumbering would desync a spoken figure number. Move legend sentences into the `.fig-drop` caption. A shaded class region drawn as a large polygon counts as a box, so a panel plus its region can pass `7` boxes only after the figure is split. Joining wrapped labels is not a redesign. Keep every narrated `id` on the drawing the walkthrough still points at.

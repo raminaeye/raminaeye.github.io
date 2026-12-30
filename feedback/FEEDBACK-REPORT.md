@@ -10035,8 +10035,11 @@ The owner said to continue Batch 5 and leave a Muse note when a figure change af
 - `work` for Muse. `actor-critic` Figure 2 keeps the same words, but the split labels "reward and" / "next screen" and "judges" / "the move" are now one label each. The narration id `figAcRewardNext` is unchanged. `check_markers.py --post actor-critic` reports 201 segments, 0 failures. Listen-check segment 15 against Figure 2. Re-record only if the spoken words no longer match.
 - `work` for Muse. `rl-alignment` Figure 4 keeps the same words, with "Helpful-only model", "Feedback model", and "Reward model" each drawn as one label. The figure id `fig-cai-pipe` is unchanged. `check_markers.py --post rl-alignment` reports 149 segments, 0 failures. Listen-check segment 118. Re-record only if the spoken words no longer match.
 - `work` for Muse. `trees` Figure 1 moved the legend words "moving" and "still" into the figure caption and kept the ids `trees-fig2-moving` and `trees-fig2-still` on the color swatches. This page has no walkthrough sidecar, so no audio listen-check is needed.
+- `work` for Muse. `ddpg-training` Figure 4 no longer draws the words "a small share" and "per update". The muted blend arrows stay, and the caption now says the muted arrows blend a small share of the live weights into the slow copies on each update. The figure id `fig-ddpg-train` is unchanged. `check_markers.py --post ddpg-training` reports 166 segments, 0 failures. Listen-check segment 91. Re-record only if the spoken words no longer match the figure and caption.
+- `work` for Muse. `conformer` Figure 1 is now two drawings: the pipeline, then the inside of one Conformer block. Every narrated part id is unchanged, including `fig-cf-map-conformer-block-n` on the pipeline stage and the block-part ids on the lower drawing. Figure numbers on the page did not change. `check_markers.py --post conformer` reports 81 segments, 0 failures. Listen-check units 1 and 2 against Figure 1. Re-record only if the spoken words no longer match.
+- `work` for Muse. `trees` and `gmm` figure splits have no walkthrough sidecar, so no audio listen-check is needed. `trees` Figure 8 is now the three forest trees, Figure 9 is the vote, and Figure 10 is boosting. `gmm` Figure 8 is the two mixtures, and Figure 9 is the score and threshold.
 
 #### Remaining task list
 
-- Muse: listen-check `actor-critic` segment 15 and `rl-alignment` segment 118.
-- Batch 5 still has dense figures left, including `trees-fig7`.
+- Muse: listen-check `actor-critic` segment 15, `rl-alignment` segment 118, `ddpg-training` segment 91, and `conformer` units 1 and 2.
+- Batch 5 still has dense figures left on the other failing pages.

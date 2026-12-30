@@ -31,6 +31,8 @@
                 panel.addEventListener('click', function (e) {
                     if (e.target && e.target.classList && e.target.classList.contains('panel-link')) {
                         closeNavPanel(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey);
+                    } else if (e.target && e.target.closest && e.target.closest('.panel-social a')) {
+                        closeNavPanel(true);
                     }
                 });
             }

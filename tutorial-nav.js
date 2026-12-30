@@ -440,7 +440,7 @@
   /* PODCAST-HOOK (tutorial-podcasts/player/PLAN.md): load the listen row. */
   try {
     var pcs = document.createElement('script');
-    pcs.src = href('podcast-player.js?v=20261231ajs');
+    pcs.src = href('podcast-player.js?v=20261231ajt');
     pcs.async = true;
     (document.head || document.documentElement).appendChild(pcs);
   } catch (e) { /* nav keeps working */ }
@@ -451,7 +451,7 @@
      busts the cache; the registry is baked into the script. */
   try {
     var wts = document.createElement('script');
-    wts.src = href('walkthrough-player.js?v=20261231ajs');
+    wts.src = href('walkthrough-player.js?v=20261231ajt');
     wts.async = true;
     (document.head || document.documentElement).appendChild(wts);
   } catch (e) { /* nav keeps working */ }
@@ -1361,11 +1361,23 @@
        bar slid half a width right as it hid and sat over prose on the
        way back. The Menu pill is compact and fades when idle so it
        covers as little of the box under it as a fixed restore control
-       can; it returns to full strength on scroll up, hover, or focus. */
+       can; it returns to full strength on scroll up, hover, or focus.
+       Ramin 2026-12-29 seed 16095 and 2026-12-30 retest: even faded
+       to 38 percent the pill sat over prose, diagrams, and headings
+       at the top right on folded and unfolded screens, text under it
+       in 17 of 78 measured page width theme combos. A faded pill
+       still covers the words under it, so idle now means gone. The
+       pill shows when the bar minimizes, on a 24px scroll up, and on
+       a tap near the top edge, then fades out completely while
+       reading. Scroll up brings back only the pill, never the full
+       bar over a heading, seed 16080. Census 2026-12-30 found 14
+       agents pages overriding idle opacity to .75 in page.css, so
+       the shared idle rule carries html.wt-nav-min button to win
+       everywhere without editing those pages. */
     'html.wt-nav-min .topnav{transform:translateX(-50%) translateY(calc(-100% - 24px))!important;opacity:0!important;pointer-events:none!important}' +
     '.wt-nav-restore{display:none;position:fixed;top:4px;right:8px;z-index:1001;align-items:center;gap:3px;padding:3px 8px;border-radius:999px;border:1px solid rgba(148,163,184,0.35);background:rgba(15,20,29,0.82);color:#e2e8f0;font:500 10px/1.2 "IBM Plex Mono",ui-monospace,monospace;cursor:pointer;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:opacity .3s ease}' +
-    '.wt-nav-restore.wt-pill-idle{opacity:.38!important}' +
-    '.wt-nav-restore:hover,.wt-nav-restore:focus-visible{opacity:1!important}' +
+    'html.wt-nav-min button.wt-nav-restore.wt-pill-idle{opacity:0!important;pointer-events:none!important}' +
+    'html.wt-nav-min button.wt-nav-restore:hover,html.wt-nav-min button.wt-nav-restore:focus-visible{opacity:1!important;pointer-events:auto!important}' +
     'html:not([data-theme="dark"]) .wt-nav-restore{background:rgba(255,255,255,0.88);color:#1e293b;border-color:rgba(100,116,139,0.35)}' +
     'html.wt-nav-min .wt-nav-restore{display:inline-flex!important}' +
     'figure,.figure,.diagram,.demo{box-sizing:border-box!important;max-width:100%!important;margin-left:0!important;margin-right:0!important}' +
@@ -2370,6 +2382,15 @@
         document.documentElement.classList.remove('wt-nav-min');
         btn.classList.remove('wt-pill-idle');
       });
+      /* Tap near the top edge brings the pill back after it fades out,
+         so a reader who stopped mid page can still reach the menu
+         without scrolling. The tap itself is not blocked. */
+      document.addEventListener('pointerdown', function (e) {
+        if (e.clientY <= 48 &&
+            document.documentElement.classList.contains('wt-nav-min')) {
+          pillIdle();
+        }
+      }, { passive: true });
       document.body.appendChild(btn);
       var lastY = window.scrollY || 0, travel = 0;
       window.addEventListener('scroll', function () {
@@ -2385,13 +2406,22 @@
           if (!document.documentElement.classList.contains('wt-nav-min')) {
             document.documentElement.classList.add('wt-nav-min');
             pillIdle();
+          } else {
+            /* Scrolling down to read hides the pill at once, seed
+               16095, so it never sits over the prose being read. */
+            if (idleTimer) clearTimeout(idleTimer);
+            btn.classList.add('wt-pill-idle');
+          }
+          travel = 0;
+        } else if (travel < -24 && y > 80) {
+          /* Scroll up brings back only the small pill, never the full
+             bar over a heading, seed 16080. It fades out again after
+             2.5 seconds if not tapped. */
+          if (document.documentElement.classList.contains('wt-nav-min')) {
+            pillIdle();
           }
           travel = 0;
         }
-        /* No scroll-up restore, Ramin 2026-12-29 seed 16080: bringing
-           the floating bar back on a 24px scroll up covered the section
-           heading mid page. The bar stays minimized while reading and
-           returns only at the page top or on a Menu pill tap. */
       }, { passive: true });
     } catch (e) {}
   }

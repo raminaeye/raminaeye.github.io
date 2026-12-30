@@ -119,7 +119,7 @@
     for (var k = 0; k < boxes.length; k++) boxes[k].classList.toggle('dl-on', +boxes[k].getAttribute('data-st') === st);
     rows.innerHTML = '';
     var showBars = st >= 1;
-    plab.textContent = st === 0 ? 'The prompt goes in. Nothing is scored yet.' : st === 1 ? (mode === 'beam' ? 'log chances after the reply followed here' : 'log chances for the next token') : mode === 'beam' ? (st === 2 ? 'chances after the reply followed here' : 'chances that grew the reply followed here') : 'chances for the next token';
+    plab.textContent = st === 0 ? 'The prompt goes in. Nothing is scored yet.' : st === 1 ? (mode === 'beam' ? 'log chances after the reply followed here' : 'log chances for the next token after My order has not arrived') : mode === 'beam' ? (st === 2 ? 'chances after the reply followed here' : 'chances that grew the reply followed here') : 'chances for the next token';
     var dlScaleEl = document.getElementById('dlScale'); dlScaleEl.style.display = st === 0 ? 'none' : ''; dlScaleEl.innerHTML = st === 0 ? '' : st === 1 ? '<span>log chance -3</span><span>0, whole chance</span>' : '<span>0</span><span>whole chance</span>';
     if (!showBars) {
       var wait = document.createElement('p'); wait.className = 'dl-wait';
@@ -202,14 +202,14 @@
     mode = this.getAttribute('data-m');
     for (var t = 0; t < segs.length; t++) { segs[t].classList.toggle('active', segs[t] === this); segs[t].setAttribute('aria-pressed', segs[t] === this ? 'true' : 'false'); }
     /* Restart where the prefix is shared: first token, first step. */
-    pos = 0; st = 0; switchMsg = true; drawMsg = false;
+    pos = 0; st = 1; switchMsg = true; drawMsg = false;
     draw();
   });
   reroll.addEventListener('click', function () {
     reply = sample(); drawCount++;
     switchMsg = false; drawMsg = true;
     /* Land back at the first token and step so the rerun is stepped through. */
-    pos = 0; st = 0;
+    pos = 0; st = 1;
     draw();
   });
   for (var t = 0; t < segs.length; t++) segs[t].setAttribute('aria-pressed', segs[t].classList.contains('active') ? 'true' : 'false');
@@ -231,6 +231,10 @@
     }
     draw();
   };
-  pos = 0; st = 0;
+  /* Rest state starts at the scores step so the blue log chance bars the
+     prose just named are on screen with zero interaction. Prev still
+     reaches the prompt step, and chooser switches and new draws
+     restart at this same scores step. */
+  pos = 0; st = 1;
   draw();
 })();

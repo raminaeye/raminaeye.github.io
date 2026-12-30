@@ -368,4 +368,10 @@ var PV = (function () {
     var rz = null;
     window.addEventListener('resize', function () { if (!PR) return; if (rz) clearTimeout(rz); rz = setTimeout(function () { measure(); draw(); }, 120); });
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+    if (root) root.wtStep = function (ordinal) {
+      var lo = +slider.min || 0, hi = +slider.max || lo, stepN = +slider.step || 1;
+      slider.value = String(Math.min(hi, lo + Math.max(0, ordinal | 0) * stepN));
+      pos = +slider.value;
+      draw();
+    };
   })();

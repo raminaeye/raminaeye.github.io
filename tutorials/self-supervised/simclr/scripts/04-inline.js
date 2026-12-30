@@ -550,5 +550,6 @@
     go(0);
     reserveWalk();
     window.addEventListener('load', reserveWalk);
+    if (swDemo) swDemo.wtStep = function (ordinal) { stop(); go(ordinal | 0); };
   })();
   

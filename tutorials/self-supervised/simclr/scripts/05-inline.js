@@ -177,5 +177,12 @@
     });
     draw();
     liveReady = true;
+    var wtDemo = document.getElementById('augDemo');
+    if (wtDemo && slider) wtDemo.wtStep = function (ordinal) {
+      stop();
+      var lo = +slider.min || 0, hi = +slider.max || lo, stepN = +slider.step || 1;
+      slider.value = String(Math.min(hi, lo + Math.max(0, ordinal | 0) * stepN));
+      draw();
+    };
   })();
   

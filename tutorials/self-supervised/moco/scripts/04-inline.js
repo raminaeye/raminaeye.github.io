@@ -83,5 +83,11 @@
     });
     slider.addEventListener('input', render);
     render();
+    var wtDemo = document.getElementById('mocoFresh');
+    if (wtDemo && slider) wtDemo.wtStep = function (ordinal) {
+      var lo = +slider.min || 0.9, hi = +slider.max || lo, stepN = +slider.step || 0.001;
+      slider.value = String(Math.min(hi, lo + Math.max(0, ordinal | 0) * stepN));
+      render();
+    };
   })();
   

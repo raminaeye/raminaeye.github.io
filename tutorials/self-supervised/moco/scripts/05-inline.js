@@ -80,5 +80,7 @@
       playBtn.style.minWidth = Math.ceil(max) + 'px';
     })();
     go(0);
+    var wtDemo = document.getElementById('mocoWalk');
+    if (wtDemo) wtDemo.wtStep = function (ordinal) { stop(); go(ordinal | 0); };
   })();
   

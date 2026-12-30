@@ -9589,3 +9589,6 @@ Collected 2026-12-29 evening EST for the collect and push order below. Append on
 - A slider label that prints an equals sign must show the chosen value beside it, blank value spans read as a broken tool even when the plot updates.
 - A ravine plot without axis words forces the reader to guess which direction is steep, so every quantitative plot names both axes in words inside the frame.
 - Every slider tool carries wtStep and aria value text, checked by census across the page, not tool by tool memory.
+
+## 2026-12-29 23:11 ET, retool terrible diagrams
+Ramin sent screenshots workspace/user/files/16096_0_174k.png and workspace/user/files/16095_1_7ez5.png of retool.html and said "terrible diagrams". Both figures were abstract boxes with fake text lines, a play button, pause bars, crossed lines, and a network doodle. They taught nothing a reader could follow. Fix landed wave 66. Both figures redrawn with the real trace words, the real code line, and the real output, one rollout sheet for the loop and one trace through the cold start build. General lesson, collect only. A diagram made of boxes and fake lines is a mess even when every gate passes. Put the real words, code, and numbers the mechanism moves inside the figure, or remove the figure. Feedback stays open until Ramin confirms on his phone.

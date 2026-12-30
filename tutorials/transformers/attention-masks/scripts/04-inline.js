@@ -9,7 +9,7 @@
     var MODES = ['none', 'causal', 'padding'];
     function stopPlay(hideMs) {
       if (playTimer) { clearTimeout(playTimer); playTimer = null; }
-      playBtn.textContent = "Play";
+      playBtn.textContent = "Play"; playBtn.setAttribute('aria-label', 'Play, the mask step by step demo');
       playBtn.classList.remove("stop");
     }
     var ORD = ['first', 'second', 'third', 'fourth', 'fifth'];
@@ -91,7 +91,7 @@
     });
     playBtn.addEventListener('click', function () {
       if (playTimer) { stopPlay(2000); return; }
-      playBtn.textContent = "Stop";
+      playBtn.textContent = "Stop"; playBtn.setAttribute('aria-label', 'Stop, the mask step by step demo');
       playBtn.classList.add("stop");
       playScrollEnsure(document.getElementById("maskDemo"));
       padSlider.value = "2"; // canonical tour: last two tokens are dummies

@@ -44,14 +44,14 @@
     var playTimer = null;
     function stopPlay(hideMs) {
       if (playTimer) { clearTimeout(playTimer); playTimer = null; }
-      playBtn.textContent = "Play";
+      playBtn.textContent = "Play"; playBtn.setAttribute('aria-label', 'Play, the head count demo');
       playBtn.classList.remove("stop");
     }
     slider.addEventListener("input", function () { stopPlay(600); });
     playBtn.addEventListener("click", function() {
       if (playTimer) { stopPlay(2000); return; }
       if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) { slider.value = HS.length - 1; render(); return; }
-      playBtn.textContent = "Stop";
+      playBtn.textContent = "Stop"; playBtn.setAttribute('aria-label', 'Stop, the head count demo');
       playBtn.classList.add("stop");
       playScrollEnsure(document.getElementById("headParams"));
       var idx = 0;

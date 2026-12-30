@@ -202,7 +202,7 @@
     var playTimer = null;
     function stopPlay(hideMs) {
       if (playTimer) { clearTimeout(playTimer); playTimer = null; }
-      playBtn.textContent = "Play";
+      playBtn.textContent = "Play"; playBtn.setAttribute('aria-label', 'Play, the causal mask demo');
       playBtn.classList.remove("stop");
     }
     function userSelect(i) { stopPlay(600); select(i); }
@@ -215,7 +215,7 @@
     });
     playBtn.addEventListener("click", function() {
       if (playTimer) { stopPlay(2000); return; }
-      playBtn.textContent = "Stop";
+      playBtn.textContent = "Stop"; playBtn.setAttribute('aria-label', 'Stop, the causal mask demo');
       playBtn.classList.add("stop");
       playScrollEnsure(document.getElementById("causalDemo"));
       seen = [false, false, false, false, false, false];

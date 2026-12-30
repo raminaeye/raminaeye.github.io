@@ -48,12 +48,12 @@
       function stopPlay(hideMs) {
         timers.forEach(function (x) { clearTimeout(x); });
         timers = []; playing = false;
-        playBtn.textContent = 'Play';
+        playBtn.textContent = 'Play'; playBtn.setAttribute('aria-label', 'Play, the folding frames demo');
       }
       playBtn.addEventListener('click', function () {
         if (playing) { stopPlay(2000); render(); return; }
         if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) { render(); return; }
-        playing = true; playBtn.textContent = 'Stop';
+        playing = true; playBtn.textContent = 'Stop'; playBtn.setAttribute('aria-label', 'Stop, the folding frames demo');
         showHowto();
         render();
         var m = NFR / stride, wave = 800;

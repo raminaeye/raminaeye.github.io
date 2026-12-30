@@ -127,7 +127,7 @@ function syncEq(cardId, lines, terms){
         playing = false;
         timers.forEach(function (t) { clearTimeout(t); });
         timers = [];
-        playBtn.textContent = 'Play';
+        playBtn.textContent = 'Play'; playBtn.setAttribute('aria-label', 'Play, the block modules demo');
       }
       prevBtn.addEventListener('click', function () { stopPlay(); if (step > 0) { step--; render(); } });
       nextBtn.addEventListener('click', function () { stopPlay(); if (step < STEPS.length - 1) { step++; render(); } });
@@ -136,7 +136,7 @@ function syncEq(cardId, lines, terms){
       playBtn.addEventListener('click', function () {
         if (playing) { stopPlay(); return; }
         if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) { step = STEPS.length - 1; render(); return; }
-        playing = true; playBtn.textContent = 'Stop';
+        playing = true; playBtn.textContent = 'Stop'; playBtn.setAttribute('aria-label', 'Stop, the block modules demo');
         step = 0; render();
         for (var i = 1; i < STEPS.length; i++) {
           (function (n) {

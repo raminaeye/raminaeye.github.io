@@ -200,12 +200,12 @@
       function stopPlay(hideMs) {
         playing = false;
         if (timer) { clearTimeout(timer); timer = null; }
-        playBtn.textContent = 'Play';
+        playBtn.textContent = 'Play'; playBtn.setAttribute('aria-label', 'Play, the convolution window demo');
       }
       pEl.addEventListener('input', function () { stopPlay(600); probe = parseInt(pEl.value, 10); render(); });
       playBtn.addEventListener('click', function () {
         if (playing) { stopPlay(2000); return; }
-        playing = true; playBtn.textContent = 'Stop';
+        playing = true; playBtn.textContent = 'Stop'; playBtn.setAttribute('aria-label', 'Stop, the convolution window demo');
         showHowto();
         if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) { stopPlay(); probe = 23; render(); return; }
         probe = 0; render();

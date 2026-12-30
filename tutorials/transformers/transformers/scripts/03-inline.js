@@ -109,7 +109,7 @@
     var playTimer = null;
     function stopPlay(toNeutral) {
       if (playTimer) { clearTimeout(playTimer); playTimer = null; }
-      playBtn.textContent = "Play";
+      playBtn.textContent = "Play"; playBtn.setAttribute('aria-label', 'Play, the two heads demo');
       playBtn.classList.remove("stop");
       if (toNeutral) { neutral(); }
     }
@@ -120,7 +120,7 @@
     playBtn.addEventListener("click", function() {
       if (playTimer) { stopPlay(true); return; }
       if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) { neutral(); return; }
-      playBtn.textContent = "Stop";
+      playBtn.textContent = "Stop"; playBtn.setAttribute('aria-label', 'Stop, the two heads demo');
       playBtn.classList.add("stop");
       playScrollEnsure(document.getElementById("headRoles"));
       zero();

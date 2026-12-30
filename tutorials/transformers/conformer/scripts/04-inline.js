@@ -238,7 +238,7 @@
         playTimers.forEach(function (t) { clearTimeout(t); });
         playTimers = [];
         if (timer) { clearInterval(timer); timer = null; }
-        playBtn.textContent = 'Play';
+        playBtn.textContent = 'Play'; playBtn.setAttribute('aria-label', 'Play, the relative positions demo');
       }
       qEl.addEventListener('input', function () { stopPlay(600); setQuery(parseInt(qEl.value, 10)); });
       relBtn.addEventListener('click', function () { stopPlay(600); mode = 'rel'; noteEl.textContent = ''; render(); });
@@ -281,7 +281,7 @@
       playBtn.addEventListener('click', function () {
         if (playing) { stopPlay(2000); return; }
         if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) { query = 5; mode = 'abs'; shift = 0; applyShift(); return; }
-        playing = true; playBtn.textContent = 'Stop';
+        playing = true; playBtn.textContent = 'Stop'; playBtn.setAttribute('aria-label', 'Stop, the relative positions demo');
         showHowto();
         var savedQuery = query, savedMode = mode;
         query = 5; mode = 'rel'; shift = 0; noteEl.textContent = '';

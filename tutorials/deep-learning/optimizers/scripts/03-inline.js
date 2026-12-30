@@ -22,8 +22,8 @@
       function diverges(k, mu, a) { return rad(k, mu, a) > 1 + 1e-6; }
       function exitAt(p) { for (var i = 0; i < p.length; i++) if (Math.abs(p[i][0]) > XC) return i; return -1; }
       function draw() {
-        mu = parseFloat(muB.value); muV.textContent = '';
-        al = AL[parseInt(aB.value, 10)]; aV.textContent = ''; K.seg(kB, kind);
+        mu = parseFloat(muB.value); muV.textContent = mu.toFixed(2); muB.setAttribute('aria-valuetext', 'momentum factor ' + mu.toFixed(2));
+        al = AL[parseInt(aB.value, 10)]; aV.textContent = al.toFixed(2); aB.setAttribute('aria-valuetext', 'learning rate ' + al.toFixed(2)); K.seg(kB, kind);
         var X0 = 12, X1 = 330, Y0 = 12, Y1 = 262, h = '';
         var other = kind === 'mom' ? 'nag' : 'mom', COL = { mom: 'var(--fig-violet)', nag: 'var(--fig-rose)' };
         var po = run(other, mu, al), pc = run(kind, mu, al), eo = exitAt(po), ec = exitAt(pc);
@@ -59,6 +59,8 @@
         h += K.rc(X0, Y0, X1 - X0, Y1 - Y0, 'var(--fig-panel)', 'var(--fig-grid)');
         [2, 8, 20, 45, 80].forEach(function (c) { h += K.ell(X, Y, c, 'mtClip'); });
         h += K.ln(X(0), Y0, X(0), Y1, 'var(--fig-muted)', 1, '3 3');
+        h += K.tx(X0 + 6, Y1 - 8, 'y, flat direction', 15.5, 'start', 'var(--fig-muted)');
+        h += K.tx(X1 - 6, Y1 - 8, 'x, steep direction', 15.5, 'end', 'var(--fig-muted)');
         var vo = vis(po, eo), vc = vis(pc, ec);
         /* O4: the comparison path at half strength so it reads at 360 */
         h += K.pl(vo, COL[other], 2.4, null, 0.5, 'mtClip');
@@ -83,13 +85,15 @@
         var L = 5 * pc[pc.length - 1][0] * pc[pc.length - 1][0] + 0.2 * yEnd * yEnd, tail = dO && !dc ? ' ' + NM[other] + ' diverges.' : '', stuck = !dc && rad(kind, mu, al) > 1 - 1e-6;
         /* worded loss: nearly at the minimum, most of the way down, or still high with the flat axis crawling */
         var lossWords = L < 0.01 ? 'the loss nearly reaches the minimum' : L < 0.1 ? 'the loss falls most of the way' : 'the loss stays high, the flat axis still crawling';
-        rd.innerHTML = dc ? 'This run diverges; ' + (ec > 0 ? '<var>\\(x\\)</var> leaves the plot.' : 'the swings in <var>\\(x\\)</var> grow every step.') + (dO ? '' : ' ' + NM[other] + ' does not.')
+        rd.innerHTML = dc ? 'This run diverges; ' + (ec > 0 ? '<var>x</var> leaves the plot.' : 'the swings in <var>x</var> grow every step.') + (dO ? '' : ' ' + NM[other] + ' does not.')
           : mu === 0 ? 'With no momentum this is plain SGD; ' + lossWords + '.'
-          : stuck ? '<var>\\(x\\)</var> keeps swinging past the minimum and never settles.' + tail
-          : (mx > 0 ? '<var>\\(x\\)</var> overshoots past the minimum and comes back; ' + lossWords + '.' + tail
-          : '<var>\\(x\\)</var> never crosses the minimum; ' + lossWords + '.' + tail);
+          : stuck ? '<var>x</var> keeps swinging past the minimum and never settles.' + tail
+          : (mx > 0 ? '<var>x</var> overshoots past the minimum and comes back; ' + lossWords + '.' + tail
+          : '<var>x</var> never crosses the minimum; ' + lossWords + '.' + tail);
+        if (!dc) rd.innerHTML += ' The overshoot reaches <var>x</var> = ' + mx.toFixed(2) + ' and <var>y</var> ends at ' + yEnd.toFixed(2) + '.';
         if (window.siteMath) siteMath.typeset(rd);
       }
+      document.getElementById('optMomTool').wtStep = function (ordinal) { var v = [['mom', '0.9', '2'], ['nag', '0.9', '2'], ['nag', '0.9', '7']][Math.max(0, Math.min(2, ordinal || 0))]; kind = v[0]; muB.value = v[1]; aB.value = v[2]; draw(); };
       muB.addEventListener('input', draw); aB.addEventListener('input', draw);
       Array.prototype.forEach.call(kB.querySelectorAll('button'), function (b) { b.addEventListener('click', function () { kind = b.getAttribute('data-v'); draw(); }); });
       draw();

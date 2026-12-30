@@ -9583,3 +9583,9 @@ Collected 2026-12-29 evening EST for the collect and push order below. Append on
 - A gauge with only none to all ends hides the trade it teaches, so every gauge tool also states the caught and flagged counts in words that recompute with the slider.
 - Canvas label sizes written for a 600 wide drawing render small once the canvas caps at 400, so label census counts the capped size, not the drawing size.
 - Every slider tool and step walk carries wtStep and aria value text, checked by census across the page, not tool by tool memory.
+
+
+## Lessons collect only, optimizers true plot 2026-12-29
+- A slider label that prints an equals sign must show the chosen value beside it, blank value spans read as a broken tool even when the plot updates.
+- A ravine plot without axis words forces the reader to guess which direction is steep, so every quantitative plot names both axes in words inside the frame.
+- Every slider tool carries wtStep and aria value text, checked by census across the page, not tool by tool memory.

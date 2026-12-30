@@ -37,9 +37,12 @@ siteWalk('bnWalk', { n: 5, eq: [[], [0], [1], [2], [3]], read: [
     4: 'Noisy batch mean: BatchNorm\u2019s dots wander.',
     2: 'Tiny batch: the same image comes out different every time.' };
   var sl = fig.querySelector('#nbSlider'), lab = fig.querySelector('.nb-m'), read = fig.querySelector('.nb-read');
-  function draw() { var m = STOPS[+sl.value]; tiles(m);
-    for (var b = 0; b < NB; b++) bd[b].setAttribute('cx', X(bnOut(m, b)).toFixed(1));
-    lab.textContent = m; sl.setAttribute('aria-valuetext', m + ' images per GPU'); read.textContent = READ[m] + ' GroupNorm\u2019s dots stay put.'; }
+  function draw() { var m = STOPS[+sl.value]; tiles(m); var lo = 1e9, hi = -1e9;
+    for (var b = 0; b < NB; b++) { var o = bnOut(m, b); lo = Math.min(lo, o); hi = Math.max(hi, o); bd[b].setAttribute('cx', X(o).toFixed(1)); }
+    lab.textContent = m; sl.setAttribute('aria-valuetext', m + ' images per GPU');
+    read.textContent = READ[m] + ' Across the 20 batches the same image lands between ' + lo.toFixed(2) + ' and ' + hi.toFixed(2) + ', a spread of ' + (hi - lo).toFixed(2) + '. GroupNorm\u2019s dots stay put.'; }
+  fig.wtStep = function (ordinal) { sl.value = String(Math.max(0, Math.min(STOPS.length - 1, ordinal | 0))); draw(); };
+  document.getElementById('normBatchDemo').wtStep = fig.wtStep;
   sl.addEventListener('input', draw); draw();
 })();
 (function () {
@@ -71,9 +74,11 @@ siteWalk('bnWalk', { n: 5, eq: [[], [0], [1], [2], [3]], read: [
       var t = document.createElementNS(svgNS, 'text'); t.setAttribute('x', '248'); t.setAttribute('y', String(ky)); t.setAttribute('style', 'font-size:15px;font-weight:400;fill:' + NAMES[id][1]); t.textContent = NAMES[id][0]; g.appendChild(t);
     });
     document.getElementById('bnsDeadText').textContent = R.dead;
-    document.getElementById('bnsNote').textContent = R.note;
+    var ends = R.show.map(function (id) { var pts = CURVES[id].filter(function (pt) { return pt[0] <= R.xmax; }); return NAMES[id][0] + ' ends at ' + Math.round(accOf(pts[pts.length - 1][2]) * 100) + '%'; });
+    document.getElementById('bnsNote').textContent = R.note + ' ' + ends.join('; ') + ' validation accuracy.';
     [].forEach.call(root.querySelectorAll('.bns-rate'), function (b) { var on = +b.getAttribute('data-r') === rate; b.classList.toggle('bns-active', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
   }
   [].forEach.call(root.querySelectorAll('.bns-rate'), function (b) { b.addEventListener('click', function () { rate = +b.getAttribute('data-r'); render(); }); });
+  root.wtStep = function (ordinal) { rate = Math.max(0, Math.min(RATES.length - 1, ordinal | 0)); render(); };
   render();
 })();

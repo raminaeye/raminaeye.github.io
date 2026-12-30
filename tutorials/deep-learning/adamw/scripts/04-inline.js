@@ -3,14 +3,14 @@
   var K = window.OPK;
   /* weight A: large gradients (large size average); weight B: small gradients. Relative lengths only. */
   function draw(s) {
-    var h = K.tx(80, 18, 'weight A: large gradients', 15.5, 'start', 'var(--fig-blue)', 1) + K.tx(80, 120, 'weight B: small gradients', 15.5, 'start', 'var(--fig-amber)', 1);
+    var h = K.tx(80, 18, 'weight A: large gradients', 15.5, 'start', 'var(--fig-blue)') + K.tx(80, 120, 'weight B: small gradients', 15.5, 'start', 'var(--fig-amber)');
     function block(y, col, sv, label) {
       var o = '';
       var l2 = 0.5 / sv, aw = 0.5;
-      o += K.tx(4, y + 18, 'L2', 15.5, 'start', 'var(--fig-ink)', 1);
+      o += K.tx(4, y + 18, 'L2', 15.5, 'start', 'var(--fig-ink)');
       var bar = s === 0 ? 0.5 : Math.min(1.3, l2);
       o += '<g style="opacity:' + (s <= 1 ? 1 : 0.35) + '">' + K.rc(80, y + 4, bar * 180, 18, col) + '</g>';
-      o += K.tx(4, y + 52, 'AdamW', 15.5, 'start', 'var(--fig-ink)', 1);
+      o += K.tx(4, y + 52, 'AdamW', 15.5, 'start', 'var(--fig-ink)');
       o += '<g style="opacity:' + (s === 2 ? 1 : 0.28) + '">' + K.rc(80, y + 38, aw * 180, 18, col) + '</g>';
       return o;
     }

@@ -19,6 +19,8 @@ window.OPWALK = function (id, n, draw, reads, lines) {
   prev.addEventListener('click', function () { if (cur > 0) { cur--; show(); } });
   next.addEventListener('click', function () { if (cur < n - 1) { cur++; show(); } });
   reset.addEventListener('click', function () { cur = 0; show(); });
+  var host = document.getElementById(id);
+  if (host) host.wtStep = function (ordinal) { cur = Math.max(0, Math.min(n - 1, ordinal || 0)); show(); };
   show();
 };
 /* Animate a run: calls frame(k) for k = 1..total over about ms milliseconds; a newer call cancels the older one. */

@@ -32,7 +32,7 @@
     h += K.tx(X1, 252, 'training steps', 15.5, 'end', 'var(--fig-muted)');
     h += K.ln(X0, 270, X0 + 22, 270, 'var(--fig-ink)', 2.4, '7 5') + K.tx(X0 + 26, 275, 'Adam + L2', 15.5, 'start', 'var(--fig-ink)');
     h += K.ln(X0 + 120, 270, X0 + 142, 270, 'var(--fig-ink)', 2.4) + K.tx(X0 + 146, 275, 'AdamW', 15.5, 'start', 'var(--fig-ink)');
-    h += K.tx(X1, Y0 + 12, 'A', 15.5, 'end', COL[0]) + K.tx(X1 - 16, Y0 + 12, 'B', 15.5, 'end', COL[1]);
+    h += K.tx(X1, Y(r.l2[0][N]) - 8, 'A', 15.5, 'end', COL[0]) + K.tx(X1, Y(r.l2[1][N]) + 20, 'B', 15.5, 'end', COL[1]);
     svg.innerHTML = h;
   }
   var lamV = document.getElementById('dwLamVal'), gsV = document.getElementById('dwGsVal');
@@ -43,9 +43,12 @@
     var r = run(), same = Math.abs(r.l2[0][N] - r.l2[1][N]) < 0.05;
     /* words read off the end of each curve, so they always match the picture */
     function how(f, pl) { var w = f > 0.9 ? ['barely shrinks', 'barely shrink'] : f > 0.6 ? ['shrinks a little', 'shrink a little'] : f > 0.15 ? ['shrinks a lot', 'shrink a lot'] : ['nearly vanishes', 'nearly vanish']; return '<strong>' + w[pl ? 1 : 0] + '</strong>'; }
-    rd.innerHTML = 'AdamW: A and B ' + how(r.aw[0][N], 1) + ', together. Adam + L2: ' + (same ? 'both ' + how(r.l2[0][N], 1) + ', as their gradients are alike.' : 'A ' + how(r.l2[0][N]) + ', B ' + how(r.l2[1][N]) + '.');
+    rd.innerHTML = 'AdamW: A and B ' + how(r.aw[0][N], 1) + ', together. Adam + L2: ' + (same ? 'both ' + how(r.l2[0][N], 1) + ', as their gradients are alike.' : 'A ' + how(r.l2[0][N]) + ', B ' + how(r.l2[1][N]) + '.') + ' End sizes, AdamW A ' + r.aw[0][N].toFixed(2) + ' and B ' + r.aw[1][N].toFixed(2) + ', Adam + L2 A ' + r.l2[0][N].toFixed(2) + ' and B ' + r.l2[1][N].toFixed(2) + '.';
+    sl.setAttribute('aria-valuetext', 'decay strength ' + lamV.textContent);
+    sg.setAttribute('aria-valuetext', 'weight A gradients ' + gsV.textContent);
     window.OPANIM(st, N, 2000, function (u) { draw(r, u); });
   }
+  document.getElementById('optDecayTool').wtStep = function (ordinal) { var v = [[0.1, 1.5], [0.5, 1.5], [0.5, 0]][Math.max(0, Math.min(2, ordinal || 0))]; sl.value = String(v[0]); sg.value = String(v[1]); go(); };
   sl.addEventListener('input', go); sg.addEventListener('input', go);
   go();
 })();

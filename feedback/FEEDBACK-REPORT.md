@@ -10050,7 +10050,7 @@ The owner said to continue Batch 5 and leave a Muse note when a figure change af
 #### Remaining task list
 
 - Muse: listen-check `actor-critic` segment 15, `rl-alignment` segment 118, `ddpg-training` segment 91, and `conformer` units 1 and 2.
-- Batch 5 still has dense figures left on the other failing pages.
+- Remaining Batch 5 pages for a later pass, 31 pages still failing `audit_page.py --strict-density`: `agents-intro`, `retool`, `toolformer`, `audio-features`, `audio-signals`, `fourier`, `lti-convolution`, `hmm`, `ica`, `nmf`, `random-forests`, `reco`, `nas-one-shot`, `normalization-quantization`, `quantization-debugging`, `decoding`, `muse-glimmer-1-0`, `muse-glimmer-1-5`, `muse-spark-open`, `probes`, `qformer`, `sentencepiece`, `subword-tokenization`, `multitask-intro`, `multitask-training-loop`, `dpo`, `rl`, `rl-policy-gradients`, `sac`, `ssl`, `loop-transformers`. No page was left half-edited at wrap-up. Muse notes for the landed figure splits are in the Feedback list above.
 - Push hold lifted 17:35 ET Dec30, wave155 reconciled fresh origin aa8f235, feedback since wave154 79fc376 and checks921 pkg1 99c510d already on origin, never reland.
 - Transformer checks921 pkg2, checks922, checks923, checks924 ready in order, math dead output css ready, landing serial wave156.
 - Held stft grey rmsprop flowchart21 jog26 sac note3, checks871 census only, html owner answers blank, feedback open phone UNTESTED.

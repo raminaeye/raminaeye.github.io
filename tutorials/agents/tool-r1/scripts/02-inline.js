@@ -46,6 +46,28 @@
                     if (e.target && (panel.contains(e.target) || toggle.contains(e.target))) return;
                     closeNavPanel(false);
                 });
+                var panelPointerAt = 0;
+                document.addEventListener('pointerdown', function (e) {
+                    if (e.target && (panel.contains(e.target) || toggle.contains(e.target))) panelPointerAt = Date.now();
+                }, true);
+                document.addEventListener('focusin', function (e) {
+                    if (!panel.classList.contains('open')) return;
+                    if (e.target && (panel.contains(e.target) || toggle.contains(e.target))) return;
+                    if ((!e.target || e.target === document.body) && Date.now() - panelPointerAt < 1000) return;
+                    closeNavPanel(false);
+                });
+                function onPanelFocusOut(e) {
+                    if (e.relatedTarget) return;
+                    setTimeout(function () {
+                        if (!panel.classList.contains('open')) return;
+                        var act = document.activeElement;
+                        if (act && (panel.contains(act) || toggle.contains(act))) return;
+                        if (Date.now() - panelPointerAt < 1000) return;
+                        closeNavPanel(false);
+                    }, 0);
+                }
+                panel.addEventListener('focusout', onPanelFocusOut);
+                toggle.addEventListener('focusout', onPanelFocusOut);
             }
             var links = Array.prototype.slice.call(document.querySelectorAll('.tab-strip a.tab-link[href^="#"]'));
             if (!links.length) return;

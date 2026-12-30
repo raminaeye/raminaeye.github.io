@@ -36,7 +36,7 @@
           } else {
             var a = Math.min(1, v * 1.6);
             if (a > 0.7) a = Math.max(a, 0.85);
-            html += '<td style="background: rgba(31,97,141,' + a.toFixed(2) + ');color:' + (a >= 0.5 ? '#ffffff' : 'var(--fig-ink)') + ';">' + v.toFixed(2) + '</td>';
+            html += '<td class="' + (a >= 0.9 ? 'wcell-strong' : 'wcell') + '" style="background: rgba(31,97,141,' + a.toFixed(2) + ');color:' + (a >= 0.5 ? '#ffffff' : 'var(--fig-ink)') + ';">' + v.toFixed(2) + '</td>';
           }
         });
         html += "</tr>";

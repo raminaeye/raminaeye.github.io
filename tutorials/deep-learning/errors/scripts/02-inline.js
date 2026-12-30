@@ -27,7 +27,7 @@
          the sinking. 30 covers the largest test error (data 1, capacity 100). */
       function yScale() { return { top: 30, labels: [0, 5, 10, 15, 20, 25, 30] }; }
       function fmtTick(v) { return (Math.round(v * 10) / 10).toString(); }
-      var FS = 13; /* coordinates are CSS pixels, so 13px renders 13px effective */
+      var FS = 15; /* coordinates are CSS pixels, so 15px renders 15px effective */
 
       function draw() {
         var cap = parseFloat(capSlider.value);
@@ -153,17 +153,17 @@
         /* floor label at the right, where the train curve has settled onto
            the floor; train label one row above it; test label above its end */
         var flab = 'irreducible error', fW = tw(flab, false);
-        var rF = { x: w - padR - 2 - fW, y: floorY - 6 - FS, w: fW, h: FS + 3, t: flab, c: '#7f8c8d', b: false };
+        var rF = { x: padL + 10, y: floorY - 6 - FS, w: fW, h: FS + 3, t: flab, c: '#7f8c8d', b: false };
         rects.push(rF);
-        var trW = tw('train error', true);
-        var rTr = { x: w - padR - 2 - trW, y: rF.y - FS - 6, w: trW, h: FS + 3, t: 'train error', c: '#2980b9', b: true };
+        var trW = tw('train error', false);
+        var rTr = { x: w - padR - 2 - trW, y: rF.y, w: trW, h: FS + 3, t: 'train error', c: '#2980b9', b: false };
         rects.push(rTr);
-        var teW = tw('test error', true);
+        var teW = tw('test error', false);
         /* above the curve's right end; below it when the end is near the top */
         var teY = Y(testErr(XMAX, data)) - 8 - FS;
         if (teY < padT + 2) { teY = Y(testErr(XMAX, data)) + 8; }
         if (teY + FS + 3 > rTr.y - 6) { teY = rTr.y - FS - 10; }
-        var rTe = { x: w - padR - 2 - teW, y: teY, w: teW, h: FS + 3, t: 'test error', c: '#c0392b', b: true };
+        var rTe = { x: w - padR - 2 - teW, y: teY, w: teW, h: FS + 3, t: 'test error', c: '#c0392b', b: false };
         rects.push(rTe);
 
         var cxd = X(cap);
@@ -172,7 +172,7 @@
         /* sweet spot: first candidate spot clear of curves, labels and edges */
         var ss = Math.max(XMIN, sweetSpot(data));
         var ssx = X(ss), ssy = Y(testErr(ss, data));
-        var ssLabel = 'lowest test error', ssW = tw(ssLabel, true);
+        var ssLabel = 'lowest test error', ssW = tw(ssLabel, false);
         var cands = [[10, -8 - FS], [-10 - ssW, -8 - FS], [10, -24 - FS], [-ssW / 2, -14 - FS],
                      [10, -40 - FS], [10, 8], [-ssW / 2, -30 - FS], [-ssW / 2, -46 - FS], [10, -56 - FS]];
         var rS = null;
@@ -183,7 +183,7 @@
           rS = r;
         }
         if (!rS) { rS = { x: Math.min(ssx + 10, w - padR - ssW), y: Math.max(padT, ssy - 8 - FS), w: ssW, h: FS + 3 }; }
-        rS.t = ssLabel; rS.c = '#2c3e50'; rS.b = true;
+        rS.t = ssLabel; rS.c = '#2c3e50'; rS.b = false;
         rects.push(rS);
 
         /* current capacity marker: solid grey, broken behind any label */
@@ -317,6 +317,8 @@
         if (rt) { clearTimeout(rt); }
         rt = setTimeout(draw, 120);
       });
+      var bvEl = document.getElementById('bvToy');
+      if (bvEl) bvEl.wtStep = function(o){ var vals = [10, 30, 100]; dataSlider.value = String(vals[Math.max(0, Math.min(2, o || 0))]); draw(); };
       draw();
     })();
     

@@ -9713,3 +9713,5 @@ Proof read first hand for this collection. ~/memory/2026-12-29.md and ~/memory/2
 - Every tutorial page.css carries a scrollbar-gutter stable rule on html, checked by census, not copied page by page from memory.
 - Print break inside census must count break-inside rules in page.css, because no lane page kept figures, tables, code listings, or quotes from splitting across printed pages.
 - Every tutorial page.css carries a print break-inside avoid guard for figures, tables, code listings, and quotes, checked by census, not copied page by page from memory.
+- Print orphans census must count orphans rules in page.css, because no lane page kept the first lines of a paragraph or list item from being stranded at the bottom of a printed page.
+- Every tutorial page.css carries a print orphans rule for paragraphs and list items, checked by census, not copied page by page from memory.

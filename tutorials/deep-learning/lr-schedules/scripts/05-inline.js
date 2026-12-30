@@ -22,7 +22,7 @@
       var mean = 0.18 + 0.72 * Math.exp(-S) + spike;
       o.r.push(a); o.m.push(Math.min(1.25, mean)); o.w.push(0.14 * a);
     }
-    o.spiked = spiked; o.endW = o.w[N];
+    o.spiked = spiked; o.endW = o.w[N]; o.endM = o.m[N];
     return o;
   }
   function draw(o, u) {
@@ -47,9 +47,9 @@
   var pkV = document.getElementById('slPeakVal');
   function go() {
     K.seg(seg, fam);
-    var pv = parseFloat(pk.value); if (pkV) pkV.textContent = pv < 0.3 ? 'low' : pv < 0.7 ? 'medium' : 'high';
+    var pv = parseFloat(pk.value); var pkWord = pv < 0.3 ? 'low' : pv < 0.7 ? 'medium' : 'high'; if (pkV) pkV.textContent = pkWord + ' (' + Math.round(pv * 100) + '% of the way up)'; pk.setAttribute('aria-valuetext', 'peak rate ' + pkWord + ', ' + Math.round(pv * 100) + ' percent of the way from low to high');
     var o = run(), narrow = o.endW < 0.14 * 0.12;
-    rd.innerHTML = 'Ends in the narrowest noise band: <strong>' + (narrow ? 'yes' : 'no') + '</strong>.' + (o.spiked ? ' Early spike: <strong>yes</strong>, a high rate early.' : '') + (fam === 'sgdr' ? ' Each restart widens the band again.' : '');
+    rd.innerHTML = 'It ends at loss ' + o.endM.toFixed(2) + ' with a noise band about plus or minus ' + o.endW.toFixed(3) + ' of loss. Ends in the narrowest noise band: <strong>' + (narrow ? 'yes' : 'no') + '</strong>.' + (o.spiked ? ' Early spike: <strong>yes</strong>, a high rate early.' : '') + (fam === 'sgdr' ? ' Each restart widens the band again.' : '');
     window.OPANIM(st, N, 2000, function (u) { draw(o, u); });
   }
   Array.prototype.forEach.call(seg.querySelectorAll('button'), function (b) { b.addEventListener('click', function () { fam = b.getAttribute('data-v'); go(); }); });

@@ -6,7 +6,7 @@
   function draw(s) {
     var h = '<rect x="1" y="1" width="398" height="223" rx="14" style="fill:var(--fig-bg);stroke:var(--fig-border);stroke-width:1.2px"/>'
       + '<rect x="35" y="32.5" width="350" height="152.5" rx="10" style="fill:var(--fig-panel);stroke:var(--fig-border);stroke-width:1.2px"/>';
-    h += K.tx(20, 22.5, 'learning rate', 15, 'start', 'var(--fig-muted)');
+    h += K.tx(20, 22.5, 'learning rate', 15, 'start', 'var(--fig-muted)') + K.tx(X1, 22.5, 'training steps', 15, 'end', 'var(--fig-muted)');
     h += K.ln(X0, Y1, X1, Y1, 'var(--fig-muted)', 1.5) + K.ln(X0, Y0, X0, Y1, 'var(--fig-muted)', 1.5);
     var a = PH[s];
     h += '<rect x="' + K.n(X0 + a[0] * (X1 - X0)) + '" y="' + Y0 + '" width="' + K.n((a[1] - a[0]) * (X1 - X0)) + '" height="' + (Y1 - Y0) + '" style="fill:var(--fig-violet-fill)"/>';

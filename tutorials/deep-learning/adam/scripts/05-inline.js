@@ -57,12 +57,14 @@
     K.seg(seg, mode);
     var s = parseFloat(sl.value);
     if (lblV) lblV.textContent = steepWord(s);
+    sl.setAttribute('aria-valuetext', steepWord(s) + ', steep axis gradient ' + Math.round(Math.pow(10, s)) + ' times the shallow axis');
     var r = run(s); r.ratio = Math.pow(10, s);
     var sgd = s < 0.3 ? 'about as long' : s < 1.3 ? 'shorter' : s < 2.3 ? 'much shorter' : 'far shorter';
-    rd.innerHTML = (mode === 'on' ? 'Adam&#8217;s steps: <strong>equal on both axes</strong>, about \\(\\alpha\\) from the first step.' : 'Adam&#8217;s steps: equal on both axes, but <strong>too long at the start</strong>.') + ' SGD&#8217;s shallow-axis step: <strong>' + sgd + '</strong>.';
+    rd.innerHTML = (mode === 'on' ? 'Adam&#8217;s steps: <strong>equal on both axes</strong>, about \u03b1 from the first step.' : 'Adam&#8217;s steps: equal on both axes, but <strong>too long at the start</strong>.') + ' The steep axis gradient is <strong>' + Math.round(Math.pow(10, s)) + (Math.round(Math.pow(10, s)) === 1 ? ' time</strong> the shallow one' : ' times</strong> the shallow one') + ', so SGD&#8217;s shallow-axis step is <strong>' + sgd + '</strong>.';
     if (window.siteMath) window.siteMath.typeset(rd);
     window.OPANIM(st, N, 2200, function (u) { draw(r, u); });
   }
+  document.getElementById('optAdamInside').wtStep = function (ordinal) { var v = [['0', 'on'], ['2', 'on'], ['2', 'off']][Math.max(0, Math.min(2, ordinal || 0))]; sl.value = v[0]; mode = v[1]; go(); };
   sl.addEventListener('input', go);
   Array.prototype.forEach.call(seg.querySelectorAll('button'), function (b) { b.addEventListener('click', function () { mode = b.getAttribute('data-v'); go(); }); });
   go();

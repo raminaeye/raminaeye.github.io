@@ -1,4 +1,3 @@
-if (typeof hljs !== 'undefined') hljs.highlightAll();
 
 document.addEventListener('DOMContentLoaded', function () {
   var ctl = document.getElementById('fig-1-kept');

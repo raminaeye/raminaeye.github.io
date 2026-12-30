@@ -1,4 +1,3 @@
-if (window.hljs) hljs.highlightAll();
 /* Figure 1 leaf price slider: the dashed price line cuts the candidate
    leaf gain bars, the teal net part above the line shrinks, and the
    readout recomputes from the same gains. */

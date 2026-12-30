@@ -8,17 +8,6 @@
       var rStd = document.getElementById('cotReplyStd');
       var rChain = document.getElementById('cotReplyChain');
       var out = document.getElementById('cotToolOut');
-      function rest() {
-        pStd.hidden = true;
-        pChain.hidden = true;
-        rStd.hidden = true;
-        rChain.hidden = true;
-        stdBtn.classList.remove('active');
-        chainBtn.classList.remove('active');
-        stdBtn.setAttribute('aria-pressed', 'false');
-        chainBtn.setAttribute('aria-pressed', 'false');
-        out.textContent = 'Pick a prompt shape.';
-      }
       function setMode(chain) {
         pStd.hidden = chain;
         pChain.hidden = !chain;
@@ -34,9 +23,9 @@
       }
       stdBtn.addEventListener('click', function () { setMode(false); });
       chainBtn.addEventListener('click', function () { setMode(true); });
-      rest();
+      setMode(false);
       document.getElementById('cotTool').wtStep = function (n) {
-        if (typeof n !== 'number') { rest(); return; }
+        if (typeof n !== 'number') return;
         setMode(n >= 1);
       };
     })();

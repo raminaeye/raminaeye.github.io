@@ -24,21 +24,11 @@
         codePanel.hidden = !code;
         out.textContent = NOTES[cur];
       }
-      function rest() {
-        textBtn.classList.remove('rt-cur');
-        codeBtn.classList.remove('rt-cur');
-        textPanel.classList.remove('rt-cur');
-        codePanel.classList.remove('rt-cur');
-        textBtn.setAttribute('aria-pressed', 'false');
-        codeBtn.setAttribute('aria-pressed', 'false');
-        textPanel.hidden = true;
-        codePanel.hidden = true;
-        out.textContent = 'Pick a way to count.';
-      }
       textBtn.addEventListener('click', function () { show(0); });
       codeBtn.addEventListener('click', function () { show(1); });
+      show(0);
       document.getElementById('rtTool').wtStep = function (n) {
-        if (typeof n !== 'number') { rest(); return; }
+        if (typeof n !== 'number') return;
         show(Math.max(0, Math.min(n, 1)));
       };
     })();

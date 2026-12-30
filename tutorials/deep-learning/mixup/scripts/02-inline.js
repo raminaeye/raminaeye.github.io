@@ -60,6 +60,7 @@ var RS = (function () {
     });
     if (reset) reset.addEventListener('click', function () { stop(); show(1); });
     window.addEventListener('resize', function () { o.draw(s); });
+    root.wtStep = function (ordinal) { stop(); show((ordinal | 0) + 1); };
     show(1);
     return { show: show, step: function () { return s; } };
   }
@@ -116,8 +117,8 @@ function mxBeta(a, R) { var x = mxGamma(a, R), y = mxGamma(a, R); return x / (x 
     for (var k = 0; k < 4; k++) {
       var x = 110 + k * 82, wi = words[k], wj = words[perm[k]];
       spec(g, x, 20, 70, 48, wi); bar(g, x, 74, 70, wi === 'yes' ? 1 : 0, false);
-      RS.txt(g, wi, x + 35, 100, { a: 'center', s: 14 });
-      if (s >= 3) { spec(g, x, 112, 70, 48, wj); bar(g, x, 166, 70, wj === 'yes' ? 1 : 0, false); RS.txt(g, wj, x + 35, 192, { a: 'center', s: 14 }); }
+      RS.txt(g, wi, x + 35, 100, { a: 'center', s: 15 });
+      if (s >= 3) { spec(g, x, 112, 70, 48, wj); bar(g, x, 166, 70, wj === 'yes' ? 1 : 0, false); RS.txt(g, wj, x + 35, 192, { a: 'center', s: 15 }); }
       else { RS.box(g, x, 112, 70, 48, { f: '#f4f6f7', s: '#e1e4e8', r: 3 }); }
       if (s >= 4) {
         spec(g, x, 220, 70, 48, wi, 1); spec(g, x, 220, 70, 48, wj, 1 - lam);
@@ -131,16 +132,16 @@ function mxBeta(a, R) { var x = mxGamma(a, R), y = mxGamma(a, R); return x / (x 
     RS.box(g, bx, by, bw, bh + 22, { f: '#fff', s: s === 2 ? '#2471a3' : '#e1e4e8', lw: s === 2 ? 2.5 : 1 });
     g.beginPath(); for (var i = 1; i < 60; i++) { var u = i / 60, d = Math.pow(u * (1 - u), -.6) * .25; var yy = by + bh - Math.min(bh - 6, d * 22); if (i > 1) g.lineTo(bx + 4 + u * (bw - 8), yy); else g.moveTo(bx + 4 + u * (bw - 8), yy); }
     g.lineWidth = 2; g.strokeStyle = '#7f8c8d'; g.stroke();
-    RS.txt(g, 'Beta shape', bx + bw / 2, by + bh + 12, { a: 'center', s: 13, c: '#5d6d7e' });
-    if (s >= 2) { var px = bx + 4 + lam * (bw - 8); g.strokeStyle = share; g.lineWidth = 3; g.beginPath(); g.moveTo(px, by + 6); g.lineTo(px, by + bh); g.stroke(); RS.txt(g, 'share', px, by + 12, { a: 'center', s: 13, c: share, halo: 1 }); }
+    RS.txt(g, 'Beta shape', bx + bw / 2, by + bh + 12, { a: 'center', s: 15, c: '#5d6d7e' });
+    if (s >= 2) { var px = bx + 4 + lam * (bw - 8); g.strokeStyle = share; g.lineWidth = 3; g.beginPath(); g.moveTo(px, by + 6); g.lineTo(px, by + bh); g.stroke(); RS.txt(g, 'share', px, by + 12, { a: 'center', s: 15, c: share, halo: 1 }); }
     /* model and loss */
     var on6 = s === 6;
     RS.box(g, 452, 220, 140, 40, { f: on6 ? '#d6eaf8' : '#fbfcfd', s: on6 ? '#2471a3' : '#bdc3c7', lw: on6 ? 2.5 : 1.4 });
     RS.txt(g, 'model', 522, 240, { a: 'center', s: 15, b: on6 ? 1 : 0, maxw: 130 });
     RS.box(g, 452, 274, 140, 40, { f: on6 ? '#fdedec' : '#fbfcfd', s: on6 ? '#c0392b' : '#bdc3c7', lw: on6 ? 2.5 : 1.4 });
-    RS.txt(g, 'two-term loss', 522, 294, { a: 'center', s: 14, b: on6 ? 1 : 0, maxw: 130 });
+    RS.txt(g, 'two-term loss', 522, 294, { a: 'center', s: 15, b: on6 ? 1 : 0, maxw: 130 });
     if (on6) RS.arrow(g, 449, 244, 430, 244, '#c0392b', 2.4);
-    RS.txt(g, 'yes', 14, 300, { s: 13, c: '#1f618d' }); RS.txt(g, 'no', 70, 300, { s: 13, c: '#935116' });
+    RS.txt(g, 'yes', 14, 300, { s: 15, c: '#1f618d' }); RS.txt(g, 'no', 70, 300, { s: 15, c: '#935116' });
   }
   RS.walk({ id: 'mixStep', card: 'mixStepEq', text: TXT, draw: draw, eq: { 2: [0], 4: [1], 5: [2], 6: [3] } });
 })();
@@ -148,7 +149,8 @@ function mxBeta(a, R) { var x = mxGamma(a, R), y = mxGamma(a, R); return x / (x 
 /* Figure 2: mixTool, a tiny spotter trained in the page */
 (function () {
   var c = document.getElementById('mtCv'); if (!c) return;
-  var sl = document.getElementById('mtA'), btn = document.getElementById('mtPlay'), gauge = document.getElementById('mtGauge');
+  var sl = document.getElementById('mtA'), btn = document.getElementById('mtPlay'), gauge = document.getElementById('mtGauge'), val = document.getElementById('mtAVal');
+  function showVal() { var a = alpha(), w = a < .05 ? 'no mixup' : a < .5 ? 'blends mostly one example' : a < 1.2 ? 'shares spread out' : 'shares near half'; if (val) val.textContent = '= ' + a.toFixed(2); sl.setAttribute('aria-valuetext', 'alpha ' + a.toFixed(2) + ', ' + w); }
   var H = 8;
   function init(R) { var m = { W1: [], b1: [], W2: [], b2: 0 }; for (var k = 0; k < H; k++) { m.W1.push(RS.gauss(R)); m.b1.push(RS.gauss(R)); m.W2.push(.5 * RS.gauss(R)); } return m; }
   function fwd(m, x) { var z = m.b2, h = []; for (var k = 0; k < H; k++) { h[k] = Math.tanh(m.W1[k] * x + m.b1[k]); z += m.W2[k] * h[k]; } return { p: 1 / (1 + Math.exp(-z)), h: h }; }
@@ -190,10 +192,10 @@ function mxBeta(a, R) { var x = mxGamma(a, R), y = mxGamma(a, R); return x / (x 
       g.fillRect(20 + i * 10, 28 + (7 - j) * 8, 10.4, 8.4);
     }
     g.strokeStyle = '#bdc3c7'; g.strokeRect(20, 28, 180, 64);
-    RS.txt(g, 'target', 214, 44, { s: 14 });
+    RS.txt(g, 'target', 214, 44, { s: 15 });
     RS.box(g, 214, 58, 150, 14, { f: '#eef1f4', s: false, r: 3 });
     var py = 1 - Math.max(0, Math.min(1, last.y)); g.fillStyle = '#1f618d'; g.fillRect(214, 58, 150 * py, 14); g.fillStyle = '#ca6f1e'; g.fillRect(214 + 150 * py, 58, 150 * (1 - py), 14);
-    RS.txt(g, 'yes', 214, 86, { s: 13, c: '#1f618d' }); RS.txt(g, 'no', 364, 86, { s: 13, c: '#935116', a: 'right' });
+    RS.txt(g, 'yes', 214, 86, { s: 15, c: '#1f618d' }); RS.txt(g, 'no', 364, 86, { s: 15, c: '#935116', a: 'right' });
     var bx = 400, by = 22, bw = 180, bh = 62;
     RS.box(g, bx, by, bw, bh + 10, { f: '#fff', s: '#e1e4e8' });
     if (a > .005) {
@@ -204,7 +206,7 @@ function mxBeta(a, R) { var x = mxGamma(a, R), y = mxGamma(a, R); return x / (x 
     } else {
       g.lineWidth = 3; g.strokeStyle = sc; g.beginPath(); g.moveTo(bx + 7, by + 10); g.lineTo(bx + 7, by + bh); g.moveTo(bx + bw - 7, by + 10); g.lineTo(bx + bw - 7, by + bh); g.stroke();
     }
-    RS.txt(g, 'share drawn from', bx + bw / 2, by + bh + 22, { a: 'center', s: 13, c: '#5d6d7e' });
+    RS.txt(g, 'share drawn from', bx + bw / 2, by + bh + 22, { a: 'center', s: 15, c: '#5d6d7e' });
     /* main panel */
     var X0 = 60, X1 = 580, Y0 = 370, Y1 = 140;
     g.strokeStyle = '#7f8c8d'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(X0, Y1); g.lineTo(X0, Y0); g.lineTo(X1, Y0); g.stroke();
@@ -215,18 +217,20 @@ function mxBeta(a, R) { var x = mxGamma(a, R), y = mxGamma(a, R); return x / (x 
       g.stroke(); g.restore();
     }
     curve(ghost, '#2c3e50', true, 2.2); curve(model, wc, false, 3.5);
-    RS.txt(g, '"yes" recording', X0, Y0 + 18, { s: 14, c: '#1f618d' });
-    RS.txt(g, '"no" recording', X1, Y0 + 18, { s: 14, c: '#935116', a: 'right' });
-    RS.txt(g, 'sure', X0 - 8, Y1, { a: 'right', s: 13, c: '#5d6d7e' });
-    RS.txt(g, 'yes', X0 - 8, Y1 + 16, { a: 'right', s: 13, c: '#5d6d7e' });
-    RS.txt(g, 'sure', X0 - 8, Y0 - 16, { a: 'right', s: 13, c: '#5d6d7e' });
-    RS.txt(g, 'no', X0 - 8, Y0, { a: 'right', s: 13, c: '#5d6d7e' });
-    RS.txt(g, '"yes" confidence', X0 + 6, Y1 - 12, { s: 14 });
+    RS.txt(g, '"yes" recording', X0, Y0 + 18, { s: 15, c: '#1f618d' });
+    RS.txt(g, '"no" recording', X1, Y0 + 18, { s: 15, c: '#935116', a: 'right' });
+    RS.txt(g, 'sure', X0 - 8, Y1, { a: 'right', s: 15, c: '#5d6d7e' });
+    RS.txt(g, 'yes', X0 - 8, Y1 + 16, { a: 'right', s: 15, c: '#5d6d7e' });
+    RS.txt(g, 'sure', X0 - 8, Y0 - 16, { a: 'right', s: 15, c: '#5d6d7e' });
+    RS.txt(g, 'no', X0 - 8, Y0, { a: 'right', s: 15, c: '#5d6d7e' });
+    RS.txt(g, '"yes" confidence', X0 + 6, Y1 - 12, { s: 15 });
     RS.gauge(gauge, gradual(model));
   }
   var loop = RS.loop(function () { train(model, alpha(), 40, rr); since += 40; draw(); if (!playing && since > 6000) { btn.textContent = 'Play'; return false; } });
-  sl.addEventListener('input', function () { since = 0; loop.kick(); });
+  sl.addEventListener('input', function () { showVal(); since = 0; loop.kick(); });
+  var tool = document.getElementById('mixTool');
+  if (tool) tool.wtStep = function (ordinal) { sl.value = String(Math.max(0, Math.min(4, ordinal | 0)) / 4); showVal(); since = 0; loop.kick(); draw(); };
   btn.addEventListener('click', function () { playing = !playing; btn.textContent = playing ? 'Pause' : 'Play'; if (playing) { since = 0; loop.kick(); } else { loop.stop(); draw(); } });
   window.addEventListener('resize', draw);
-  draw();
+  showVal(); draw();
 })();

@@ -73,4 +73,6 @@
   resetBtn.addEventListener("click", function () { stop(); show(0); });
   dots.forEach(function (d, j) { d.addEventListener("click", function () { stop(); show(j); }); });
   show(0);
+  var wtDemo = document.getElementById('sposWalk');
+  if (wtDemo) wtDemo.wtStep = function (ordinal) { stop(); show(Math.max(0, Math.min(STAGES.length - 1, ordinal | 0))); };
 })();

@@ -96,6 +96,11 @@
   bMiss.addEventListener('click', function () { setMode('miss'); });
   window.addEventListener('resize', render);
   rest();
+  var wtDemo = document.getElementById('calibDemo');
+  if (wtDemo && slider) wtDemo.wtStep = function (ordinal) {
+    var lo = +slider.min || 1, hi = +slider.max || lo, stepN = +slider.step || 1;
+    feed(Math.min(hi, lo + Math.max(0, ordinal | 0) * stepN));
+  };
 })();
 
 (function () {
@@ -216,4 +221,10 @@
     new MutationObserver(render).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   }
   render();
+  var wtDemo = document.getElementById('ptqLevelsDemo');
+  if (wtDemo && bitsEl) wtDemo.wtStep = function (ordinal) {
+    var lo = +bitsEl.min || 2, hi = +bitsEl.max || lo, stepN = +bitsEl.step || 1;
+    bitsEl.value = String(Math.min(hi, lo + Math.max(0, ordinal | 0) * stepN));
+    render();
+  };
 })();

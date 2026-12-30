@@ -105,6 +105,12 @@
     if (e.key === 'PageDown'){ n = Math.max(-3, n - 1); draw(); e.preventDefault(); } });
   sl.addEventListener('input', draw);
   draw();
+  var wtDemo = document.getElementById('gmDemo');
+  if (wtDemo && sl) wtDemo.wtStep = function (ordinal) {
+    var lo = +sl.min || 0, hi = +sl.max || lo, stepN = +sl.step || 0.01;
+    sl.value = String(Math.min(hi, lo + Math.max(0, ordinal | 0) * stepN));
+    draw();
+  };
 })();
 (function(){
   // Tool: the same 300 noise points denoised with 1 to 50 calls (Figure 5).
@@ -178,5 +184,11 @@
   }
   sl.addEventListener('input', draw);
   draw();
+  var wtDemo = document.getElementById('gcDemo');
+  if (wtDemo && sl) wtDemo.wtStep = function (ordinal) {
+    var lo = +sl.min || 0, hi = +sl.max || lo, stepN = +sl.step || 1;
+    sl.value = String(Math.min(hi, lo + Math.max(0, ordinal | 0) * stepN));
+    draw();
+  };
 })();
 

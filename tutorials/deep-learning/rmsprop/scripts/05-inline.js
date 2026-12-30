@@ -50,4 +50,12 @@
   sl.addEventListener('input', go);
   Array.prototype.forEach.call(seg.querySelectorAll('button'), function (b) { b.addEventListener('click', function () { mode = b.getAttribute('data-v'); go(); }); });
   go();
+  var wtDemo = document.getElementById('optAdaRms');
+  if (wtDemo && sl) wtDemo.wtStep = function (ordinal) {
+    var lo = +sl.min || 1, hi = +sl.max || lo, stepN = +sl.step || 0.1;
+    sl.value = String(Math.min(hi, lo + Math.max(0, ordinal | 0) * stepN));
+    var k = parseFloat(sl.value), b2 = 1 - Math.pow(10, -k), W = 1 / (1 - b2), r = run(b2);
+    if (bV) bV.textContent = k < 1.6 ? 'short' : k < 2.3 ? 'medium' : k < 2.9 ? 'long' : 'very long';
+    draw(r, N, W);
+  };
 })();

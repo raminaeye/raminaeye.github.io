@@ -206,5 +206,12 @@
      bU.addEventListener('click', function() { setMode('unstructured'); });
      bS.addEventListener('click', function() { setMode('structured'); });
      draw();
+     var wtDemo = document.getElementById('fig-4');
+     if (wtDemo && slider) wtDemo.wtStep = function (ordinal) {
+       stopPlay();
+       var lo = +slider.min || 0, hi = +slider.max || lo, stepN = +slider.step || 5;
+       slider.value = String(Math.min(hi, lo + Math.max(0, ordinal | 0) * stepN));
+       draw();
+     };
    })();
    

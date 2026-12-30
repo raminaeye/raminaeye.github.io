@@ -123,5 +123,7 @@
        spans do not exist on first paint and the load path highlights
        nothing. Re-apply the step once the math is ready. */
     document.addEventListener('sitemath:ready', function () { render(cur); });
+    var wtDemo = document.getElementById('ptqWalk');
+    if (wtDemo) wtDemo.wtStep = function (ordinal) { stopPlay(); go(ordinal | 0); };
   })();
   

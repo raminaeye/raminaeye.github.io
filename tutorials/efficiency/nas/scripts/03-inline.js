@@ -558,5 +558,11 @@
        if (lastCurves) { draw(lastCurves.curves, lastCurves.budget, lastCurves.upto); drawSpace(lastCurves.curves, lastCurves.upto); }
      });
      renderStart(readBudget());
+     var wtDemo = document.getElementById('nasRace');
+     if (wtDemo && budgetEl) wtDemo.wtStep = function (ordinal) {
+       var lo = +budgetEl.min || 20, hi = +budgetEl.max || lo, stepN = +budgetEl.step || 10;
+       budgetEl.value = String(Math.min(hi, lo + Math.max(0, ordinal | 0) * stepN));
+       renderStart(readBudget());
+     };
    })();
    

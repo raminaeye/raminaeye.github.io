@@ -197,5 +197,11 @@
      eta.addEventListener('input', draw);
      epo.addEventListener('input', draw);
      draw();
+     var wtDemo = document.getElementById('dartsStep');
+     if (wtDemo && epo) wtDemo.wtStep = function (ordinal) {
+       var lo = +epo.min || 0, hi = +epo.max || lo, stepN = +epo.step || 1;
+       epo.value = String(Math.min(hi, lo + Math.max(0, ordinal | 0) * stepN));
+       draw();
+     };
    })();
    

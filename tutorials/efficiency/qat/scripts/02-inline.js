@@ -101,5 +101,6 @@
     });
     render(0);
     document.addEventListener('sitemath:ready', function () { render(cur); });
+    if (root) root.wtStep = function (ordinal) { stopPlay(); go(ordinal | 0); };
   })();
   

@@ -236,4 +236,6 @@
     /* KaTeX typesets after this script runs, so re-sync the highlight once
        the data-k keys exist (step 1 lights T; without this it stays dark). */
     document.addEventListener('sitemath:ready', function () { syncEq('kdStepEq', KDEQMAP[cur].lines, KDEQMAP[cur].terms); });
+    var wtDemo = document.getElementById('kdStep');
+    if (wtDemo) wtDemo.wtStep = function (ordinal) { stop(); go(ordinal | 0); };
   })();

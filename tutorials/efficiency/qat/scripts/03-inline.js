@@ -122,4 +122,10 @@ function qatText(bits, step, right, floatRight, right0) {
   function ask() { if (!pending) { pending = true; requestAnimationFrame(draw); } }
   bitsIn.addEventListener('input', ask); stepIn.addEventListener('input', ask);
   draw();
+  var wtDemo = document.getElementById('qatTool');
+  if (wtDemo && stepIn) wtDemo.wtStep = function (ordinal) {
+    var lo = +stepIn.min || 0, hi = +stepIn.max || lo, stepN = +stepIn.step || 1;
+    stepIn.value = String(Math.min(hi, lo + Math.max(0, ordinal | 0) * stepN));
+    draw();
+  };
 })();

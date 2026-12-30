@@ -24,4 +24,6 @@
  slider.addEventListener('input',draw);window.addEventListener('resize',draw);
  new MutationObserver(draw).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme','class']});
  draw();
+ var wtDemo=document.getElementById('fig-6');
+ if(wtDemo&&slider)wtDemo.wtStep=function(ordinal){var lo=+slider.min||5,hi=+slider.max||lo,stepN=+slider.step||1;slider.value=String(Math.min(hi,lo+Math.max(0,ordinal|0)*stepN));draw();};
 })();

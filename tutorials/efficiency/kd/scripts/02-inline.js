@@ -353,5 +353,14 @@
   syncSlider();
   resetRun();
   drawAll();
+  var wtDemo = document.getElementById('tempToy');
+  if (wtDemo && slider) wtDemo.wtStep = function (ordinal) {
+    stopPlay();
+    var lo = +slider.min || 0.5, hi = +slider.max || lo, stepN = +slider.step || 0.5;
+    slider.value = String(Math.min(hi, lo + Math.max(0, ordinal | 0) * stepN));
+    syncSlider();
+    resetRun();
+    drawAll();
+  };
 })();
    

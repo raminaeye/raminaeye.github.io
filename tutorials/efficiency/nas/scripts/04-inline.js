@@ -183,5 +183,9 @@
        titleEl.style.minHeight = Math.ceil(maxT) + 'px';
      }
           render(0);
+     var wtDemo = document.getElementById('nasStepTool');
+     if (wtDemo) wtDemo.wtStep = function (ordinal) {
+       render(Math.max(0, Math.min(STEPS.length - 1, ordinal | 0)));
+     };
    })();
    

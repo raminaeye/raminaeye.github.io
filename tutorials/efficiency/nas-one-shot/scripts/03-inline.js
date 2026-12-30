@@ -49,4 +49,10 @@
   sel.forEach(function (o, l) { if (o !== 2) trained[l + "-" + o] = true; });
   render();
   read.textContent = describe(true);
+  var wtDemo = document.getElementById('subnetSampler');
+  if (wtDemo) wtDemo.wtStep = function (ordinal) {
+    var n = Math.max(0, ordinal | 0);
+    sel = [n % 3, Math.floor(n / 3) % 3, Math.floor(n / 9) % 3];
+    render();
+  };
 })();

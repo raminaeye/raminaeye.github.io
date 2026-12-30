@@ -121,7 +121,7 @@ var RS = (function () {
 /* Figure 3: regStrength, two remedies for the gap (closed-form curves) */
 (function () {
   var c = document.getElementById('rsCv'); if (!c) return;
-  var sp = document.getElementById('rsPen'), sd = document.getElementById('rsData'), gauge = document.getElementById('rsGauge');
+  var sp = document.getElementById('rsPen'), sd = document.getElementById('rsData'), gauge = document.getElementById('rsGauge'), read = document.getElementById('rsRead');
   var N = 80;
   /* model: train/val loss over epochs given penalty strength p and real data d */
   function curves(p, d) {
@@ -151,18 +151,28 @@ var RS = (function () {
     var b = 0; for (i = 1; i < N; i++) if (cur.va[i] < cur.va[b]) b = i;
     g.strokeStyle = '#7d6608'; g.lineWidth = 2; g.setLineDash([5, 4]); g.beginPath(); g.moveTo(px(b), py(cur.va[b])); g.lineTo(px(b), Y0); g.stroke(); g.setLineDash([]);
     g.fillStyle = '#7d6608'; g.beginPath(); g.arc(px(b), py(cur.va[b]), 6, 0, 6.2832); g.fill();
-    RS.txt(g, 'stop here', Math.min(px(b) + 10, X1 - 70), py(cur.va[b]) - 16, { s: 14, c: '#7d6608', halo: 1 });
-    RS.txt(g, 'epochs', (X0 + X1) / 2, Y0 + 24, { a: 'center', s: 14, c: '#5d6d7e' });
-    g.save(); g.translate(30, (Y0 + Y1) / 2); g.rotate(-Math.PI / 2); RS.txt(g, 'loss', 0, 0, { a: 'center', s: 14, c: '#5d6d7e' }); g.restore();
+    RS.txt(g, 'stop here', Math.min(px(b) + 10, X1 - 70), py(cur.va[b]) - 16, { s: 15, c: '#7d6608', halo: 1 });
+    RS.txt(g, 'epochs', (X0 + X1) / 2, Y0 + 24, { a: 'center', s: 15, c: '#5d6d7e' });
+    g.save(); g.translate(30, (Y0 + Y1) / 2); g.rotate(-Math.PI / 2); RS.txt(g, 'loss', 0, 0, { a: 'center', s: 15, c: '#5d6d7e' }); g.restore();
     RS.gauge(gauge, (cur.va[N - 1] - .2) / 1.3);
+    if (read) read.textContent = 'final validation loss ' + cur.va[N - 1].toFixed(2) + ', gap ' + (cur.va[N - 1] - cur.tr[N - 1]).toFixed(2) + ', stop at ' + Math.round(100 * b / (N - 1)) + ' percent of training';
   }
   var loop = RS.loop(function () {
     var done = true;
     ['tr', 'va'].forEach(function (k) { for (var i = 0; i < N; i++) { var d = tgt[k][i] - cur[k][i]; if (Math.abs(d) > .002) done = false; cur[k][i] += .12 * d; } });
     draw(); if (done) return false;
   });
-  function upd() { tgt = curves(+sp.value, +sd.value); cur = { tr: cur.tr.slice(), va: cur.va.slice() }; loop.kick(); }
+  function upd() {
+    tgt = curves(+sp.value, +sd.value); cur = { tr: cur.tr.slice(), va: cur.va.slice() };
+    sp.setAttribute('aria-valuetext', 'penalty strength ' + Math.round(100 * +sp.value) + ' percent');
+    sd.setAttribute('aria-valuetext', 'real recordings ' + Math.round(100 * +sd.value) + ' percent');
+    loop.kick();
+  }
+  document.getElementById('regStrength').wtStep = function (ordinal) {
+    var vals = [[0, 0.1], [0.3, 0.1], [0.9, 0.1]], v = vals[Math.max(0, Math.min(2, ordinal || 0))];
+    sp.value = String(v[0]); sd.value = String(v[1]); upd();
+  };
   sp.addEventListener('input', upd); sd.addEventListener('input', upd);
   window.addEventListener('resize', draw);
-  draw();
+  upd(); draw();
 })();

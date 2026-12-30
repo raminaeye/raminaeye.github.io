@@ -9775,3 +9775,5 @@ Proof read first hand for this collection. ~/memory/2026-12-29.md and ~/memory/2
 - Held stft grey rmsprop flowchart21 jog26 sac note3, checks871 census only, html blocked 8, deep blocked 3, agents2 held 3, llm1 waiting CTC comments then decoding chooser named. Transformer checks896 pkg1 and pkg2 ready at wave124 start.
 - Underline position census must count text-underline-position rules in page.css, because no lane page asked link underlines to sit at the font position, so underlines could cut through descenders at a browser default offset.
 - Every tutorial page.css carries a text-underline-position from-font rule for links, checked by census, not copied page by page from memory.
+- Isolation census must count isolation rules in page.css, because no lane page isolated the body stacking context, so figure and tool z-index values could compete with fixed chrome instead of staying inside the page.
+- Every tutorial page.css carries an isolation isolate rule on body, checked by census, not copied page by page from memory.

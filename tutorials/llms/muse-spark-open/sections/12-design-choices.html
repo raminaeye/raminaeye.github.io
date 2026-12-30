@@ -1,6 +1,46 @@
 <section id="design-choices"><h2><span class="secnum">7</span>Design choices squeeze experts, not the stream</h2>
 <p>One Spark block keeps a wide residual stream, writes through gated attention, then writes through <var class="term">latent experts</var>. Norms and residual gates bound each branch before it rejoins the stream.</p>
 
+<p>Move the squeeze and watch what does not move. The <var class="term">residual stream</var> keeps its full row of cells, while the <var class="term">latent expert</var> row loses cells as the pooler squeezes harder.</p>
+<div class="demo" id="sparkSqueezeTool">
+<label for="sparkSqueezeSlider">Expert squeeze, none to strong
+<input id="sparkSqueezeSlider" style="width:100%" type="range" min="0" max="4" step="1" value="2" aria-label="Expert squeeze stop"/></label>
+<svg data-theme-svg="adaptive" viewBox="0 0 380 330" style="max-width:640px;width:100%;height:auto;display:block;margin:0 auto" role="img" aria-label="Two rows of width cells. The residual stream row always shows a full row of cells, while the latent expert row shows fewer cells as the squeeze strengthens, then expansion restores the stream row.">
+<rect x="1" y="1" width="378" height="328" rx="14" style="fill:var(--fig-panel);stroke:var(--fig-border);stroke-width:1.2px"/>
+<text x="40" y="44" style="fill:var(--fig-ink);font-size:13px">residual stream row</text>
+<g id="sparkStreamCells"></g>
+<text x="40" y="124" style="fill:var(--fig-ink);font-size:13px">latent expert row after the pooler</text>
+<g id="sparkExpertCells"></g>
+<defs><marker id="sparkExpArr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M 1 1.5 L 9 5 L 1 8.5 z" style="fill:var(--fig-muted);stroke:none"/></marker></defs>
+<line x1="190" y1="166" x2="190" y2="196" style="stroke:var(--fig-muted);stroke-width:1.8px" marker-end="url(#sparkExpArr)"/>
+<text x="202" y="184" style="fill:var(--fig-muted);font-size:13px">expansion</text>
+<text x="40" y="222" style="fill:var(--fig-ink);font-size:13px">stream row after expansion</text>
+<g id="sparkRestoredCells"></g>
+</svg>
+<p id="sparkSqueezeOut" aria-live="polite"></p>
+<div class="fig-drop" id="sparkSqueezeTool-drop"><button type="button" class="fig-drop-head" aria-expanded="false" aria-controls="sparkSqueezeTool-drop-body">Squeeze trade notes</button><div class="fig-drop-body" id="sparkSqueezeTool-drop-body">Schematic cell rows, not a shipped knob and not a scale drawing. The pooler squeezes the token before the experts and the unpooler restores stream width after the weighted sum. A stronger squeeze means smaller expert work through a narrower bottleneck, which is the trade the prose names. The stream row never shrinks.</div></div>
+</div>
+<script>
+(function(){
+var slider=document.getElementById('sparkSqueezeSlider'),out=document.getElementById('sparkSqueezeOut');
+var counts=[16,12,8,6,4],names=['No squeeze','Mild squeeze','Shipped squeeze','Stronger squeeze','Strongest squeeze shown'];
+function cells(n,color,fill,y){
+var s='',i;for(i=0;i<n;i++){s+='<rect x="'+(40+i*19)+'" y="'+y+'" width="16" height="26" rx="5" style="fill:'+fill+';stroke:'+color+';stroke-width:1.4px"/>';}return s;
+}
+function render(){
+var k=Number(slider.value);
+document.getElementById('sparkStreamCells').innerHTML=cells(16,'var(--fig-blue)','var(--fig-blue-fill)',54);
+document.getElementById('sparkExpertCells').innerHTML=cells(counts[k],'var(--fig-amber)','var(--fig-amber-fill)',134);
+document.getElementById('sparkRestoredCells').innerHTML=cells(16,'var(--fig-blue)','var(--fig-blue-fill)',232);
+out.textContent=names[k]+': the expert row narrows or widens with the slider, and the stream row stays full at every stop.';
+}
+slider.addEventListener('input',render);render();
+document.getElementById('sparkSqueezeTool').wtStep=function(k){slider.value=Math.max(0,Math.min(4,k|0));render();};
+})();
+</script>
+
+
+
 <p>Latent experts buy a large stored model with far less active expert work. The router reads the full <var class="num">8192</var> wide token, experts run at <var class="num">4096</var>, and expansion restores the stream. The cost is stored weight memory and sensitive latent projections. A full width expert path is a derived counterfactual, not a documented rejection. It would store about <var class="num">1611B</var> decoder block parameters and activate about <var class="num">63.6B</var>, against <var class="num">816.7B</var> stored and <var class="num">42.8B</var> active in the decoder block scope. A same size alternative without pooling would keep stored experts but halve <var class="term">SwiGLU</var> hidden units per token and double expert parallel traffic. Why Meta chose two times compression, 256 experts, top eight, and no shared expert stays unknown in opened sources.</p>
 <figure class="figure" id="fig-spark-tradeoff"><!-- @include figures/10-fig-10.svg --><div class="fig-drop" id="fig-spark-tradeoff-drop"><button type="button" class="fig-drop-head" aria-expanded="false">Choices squeeze experts, not the stream</button><div class="fig-drop-body"><p class="fig-caption-note">Spark stores 816.7B in blocks against a derived 1.61T full width counterfactual, experts hold 97.8 percent of stored blocks, and 5.24 percent runs per token. The counterfactual is derived arithmetic, never a shipped model. Rationales beyond the arithmetic are inference or unknown.</p></div></div></figure>
 <p>Local and global attention buy million token reach without full cache growth in every layer, at the compute cost named in serving. Gated attention, per head norms, sandwich norms, and residual gates form one bounded write system, and that purpose reading is inference. Glimmer chose dense blocks under a 32 GB envelope because dense ladders were more compute efficient there in its report. Transferring that result to Spark is inference. At server scale, stored bytes get cheaper than active compute, which is the reading that fits <var class="term">latent experts</var>. The cost is a custom gated license and official checkpoint memory. Open weights mean downloadable and adaptable under conditions, not open source.</p><p>Reasons in this section are inference from mechanism and arithmetic unless a source states them. Meta published no dense against sparse ladder, no shared expert ablation, and no latent width ablation for <var class="term">Spark Open</var> in opened sources, so those rationales stay unknown.</p><p>Other choices stay partly unknown. External drafters decouple speculation from the checkpoint, which is a mechanism reading, while the reason for no multi token prediction head is unknown. <var class="term">NVFP4</var> keeps first and last layer experts in <var class="term">BF16</var>, and opened sources do not state the sensitivity reason. Vision architecture reuse is proven, identical vision weights are not. Training lineage between Glimmer and <var class="term">Spark Open</var> is unknown in opened primaries, even though architecture and code sharing are proven.</p></section>

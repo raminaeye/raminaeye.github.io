@@ -9703,3 +9703,9 @@ Proof read first hand for this collection. ~/memory/2026-12-29.md and ~/memory/2
 - Agents2 package 48 decisions, sac note3, arc connectors, chain drift marker proof, generic word approval, html backlog 8 retire or rebuild decisions.
 - Audio held until tutorials thoroughly fixed, skills and feedback applied, 10 reviews pass, marker drift 2 correct student questions and blink 0 in builder proof only, ear marker KaTeX phone UNTESTED.
 - Held stft, grey terms, rmsprop, flowchart21 jog26, sac note3 named, checks871 census only, never force held packages.
+
+#### Feedback since Dec 30 08:20 EST, collected wave113
+
+- 2026-12-30 08:29 EST Ramin sent screenshot workspace/user/files/16105_0_vbid.png of qformer.html and said "words not colored". BLIP-2, ViT-L/14, CLIP, EVA-CLIP, OPT, FlanT5-XXL, Q-Former, LLM, and ITG sat plain white while only links were colored. Seed16105 fix landed wave112 at 3fff012, feedback open until his phone confirms.
+- 2026-12-30 08:30 EST Ramin said "it's actually in most tutorials you're not coloring any of these words". Important words, model names, technique names, variables, numbers, and multiword terms colored whole in most tutorials is the scope, not qformer only. Broader coloring census and fix remain open, no collect patch for the broader fix was ready at wave113 start, feedback open, phone UNTESTED.
+- Screen testing as a reader full viewport folded and unfolded both themes after reload remains the proof bar, text only specs do not count, feedback open.

@@ -34,6 +34,9 @@
         next.disabled = cur === STEPS.length - 1 || cur === 2;
         approve.hidden = cur !== 2;
         approve.disabled = cur !== 2;
+        if (approve.disabled && document.activeElement === approve) next.focus();
+        else if (next.disabled && document.activeElement === next) (cur === 2 ? approve : prev).focus();
+        else if (prev.disabled && document.activeElement === prev) next.focus();
       }
       prev.addEventListener('click', function () { show(cur - 1); });
       next.addEventListener('click', function () { show(cur + 1); });

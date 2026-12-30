@@ -11,7 +11,9 @@ var i=0,prev=document.getElementById('aiPrev'),next=document.getElementById('aiN
 count=document.getElementById('aiCount'),stage=document.getElementById('aiStage'),out=document.getElementById('aiOut');
 function show(){stage.innerHTML=steps[i][0];out.textContent=steps[i][1];
 count.textContent='Step '+(i+1)+' of '+steps.length;
-prev.disabled=i===0;next.disabled=i===steps.length-1;}
+prev.disabled=i===0;next.disabled=i===steps.length-1;
+if(prev.disabled&&document.activeElement===prev)next.focus();
+if(next.disabled&&document.activeElement===next)prev.focus();}
 prev.addEventListener('click',function(){if(i>0){i--;show();}});
 next.addEventListener('click',function(){if(i<steps.length-1){i++;show();}});
 show();

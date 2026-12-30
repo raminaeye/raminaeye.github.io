@@ -54,6 +54,7 @@
           res.hidden = false;
           status.textContent = 'Answered';
           callBtn.disabled = true;
+          if (document.activeElement === callBtn) PICKS[current].focus();
           status.classList.remove('mc-wait');
           verdict.textContent = t.verdict;
         } else {

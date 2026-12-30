@@ -30,6 +30,8 @@
         count.textContent = 'Step ' + (cur + 1) + ' of ' + STEPS.length;
         prev.disabled = cur === 0;
         next.disabled = cur === STEPS.length - 1;
+        if (prev.disabled && document.activeElement === prev) next.focus();
+        else if (next.disabled && document.activeElement === next) prev.focus();
       }
       prev.addEventListener('click', function () { show(cur - 1); });
       next.addEventListener('click', function () { show(cur + 1); });

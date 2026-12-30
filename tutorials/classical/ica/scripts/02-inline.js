@@ -32,7 +32,7 @@
                     }
                 });
             }
-            var links = Array.prototype.slice.call(document.querySelectorAll('.tab-strip a.tab-link[href^="#"]'));
+            var links = Array.prototype.slice.call(document.querySelectorAll('.tab-strip a.tab-chip[href^="#"]'));
             if (!links.length) return;
             var tabMap = {};
             links.forEach(function (a) { tabMap[a.getAttribute('href').slice(1)] = a; });

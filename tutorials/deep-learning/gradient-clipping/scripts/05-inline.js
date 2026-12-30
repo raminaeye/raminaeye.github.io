@@ -47,9 +47,12 @@
     h += K.ln(240, 227.5, 260, 227.5, 'var(--fig-blue)', 2.8) + K.tx(266, 232.5, 'clipped', 15, 'start', 'var(--fig-blue)');
     h += K.tx(240, 256, mode === 'norm' ? 'circle: length \u03c4' : 'box: each value \u00b1\u03c4', 15, 'start', 'var(--fig-amber)');
     svg.innerHTML = h;
+    var clipped = 0, rawMax = 0, keptMax = 0; for (var j = 0; j < N; j++) { var rl = Math.hypot(G[j][0], G[j][1]), cc = clip(G[j], tau), kl = Math.hypot(cc[0], cc[1]); if (kl < rl - 1e-9) clipped++; rawMax = Math.max(rawMax, rl); keptMax = Math.max(keptMax, kl); }
     var a1 = Math.atan2(g[1], g[0]), a2 = Math.atan2(c[1], c[0]), turned = Math.abs(a1 - a2) > 0.02;
-    rd.innerHTML = 'Direction kept: <strong>' + (turned ? 'no' : 'yes') + '</strong>.' + (turned ? ' Value clipping cut the larger coordinate more, so the step turned.' : '');
+    rd.innerHTML = 'Tau ' + tau.toFixed(2) + ' clips ' + clipped + ' of ' + N + ' gradients, longest ' + rawMax.toFixed(2) + ' to ' + keptMax.toFixed(2) + '. Direction kept: <strong>' + (turned ? 'no' : 'yes') + '</strong>.' + (turned ? ' Value clipping cut the larger coordinate more, so the step turned.' : '');
+    sl.setAttribute('aria-valuetext', rd.textContent);
   }
+  var root = document.getElementById('optClipFig'); if (root) root.wtStep = function (ordinal) { sl.value = String([0.2, 0.7, 1.6][Math.max(0, Math.min(2, ordinal || 0))]); draw(); };
   sl.addEventListener('input', draw);
   Array.prototype.forEach.call(seg.querySelectorAll('button'), function (b) { b.addEventListener('click', function () { mode = b.getAttribute('data-v'); draw(); }); });
   draw();

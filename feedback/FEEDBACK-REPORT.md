@@ -10045,6 +10045,7 @@ The owner said to continue Batch 5 and leave a Muse note when a figure change af
 - `work` for Muse. `adc` Figure 1 is now two drawings: electrode, amplifier, and anti-alias filter, then the ADC and the codes. The page has no walkthrough sidecar, so no audio listen-check is needed.
 - `work` for Muse. `diffusion` Figure 2 is now two drawings: the early noising step, then the middle and late steps. The page has no walkthrough sidecar, so no audio listen-check is needed.
 - `work` for Muse. `gan-training` Figure 9 is now two drawings: normalize the channel, then restyle it from the style vector. The two footer sentences moved into the figure caption. The page has no walkthrough sidecar, so no audio listen-check is needed.
+- `work` for Muse. `gradnorm` Figure 5 is now two drawings: forward, backward, and balance, then clip, optimizer step, and log. Every part id is unchanged. The page has no walkthrough sidecar, so no audio listen-check is needed.
 
 #### Remaining task list
 

@@ -25,7 +25,7 @@
       var cv = document.getElementById('slChinCanvas');
       var ctx = cv.getContext('2d');
       var PAD = { l: 58, r: 14, t: 14, b: 42 };
-      var FS = 13; /* coordinates are CSS pixels, so 13px renders 13px effective */
+      var FS = 15; /* coordinates are CSS pixels, so 15px renders 15px effective */
       var playing = false, playTimer = null;
       var endHold = false;
       var CHIN_C = 1e23; /* budget fixed at 1e23 FLOPs */
@@ -83,10 +83,10 @@
         for (i = 0; i <= 4; i++) { yTickLabs.push((ymin + (ymax - ymin) * i / 4).toFixed(2)); }
         var tickW = 0;
         yTickLabs.forEach(function (s) { tickW = Math.max(tickW, ctx.measureText(s).width); });
-        PAD.l = Math.ceil(10 + tickW + 6);
+        PAD.l = Math.ceil(10 + FS + 6 + tickW + 6);
         var xTitleMain = 'tokens per parameter', xTitleSub = '(log scale)';
         var twoLine = ctx.measureText(xTitleMain + ' ' + xTitleSub).width > (w - PAD.l - PAD.r);
-        PAD.b = twoLine ? 54 : 42;
+        PAD.b = twoLine ? 68 : 42;
         /* X domain padded by 0.25 on each side (-4 to 1 becomes -4.25 to
            1.25), so the your-split marker and the optimum diamond sit fully
            inside the plot at either end of the slider. */
@@ -112,6 +112,10 @@
         } else {
           ctx.fillText(xTitleMain + ' ' + xTitleSub, xcx0, h - 6);
         }
+        ctx.save();
+        ctx.translate(10 + FS / 2, (PAD.t + h - PAD.b) / 2); ctx.rotate(-Math.PI / 2);
+        ctx.fillText('predicted loss', 0, 0);
+        ctx.restore();
         /* data marks clipped to the plot rect so they can never cover the tick labels */
         ctx.save();
         ctx.beginPath(); ctx.rect(PAD.l, PAD.t, w - PAD.l - PAD.r, h - PAD.t - PAD.b); ctx.clip();
@@ -164,7 +168,8 @@
         ctx.restore();
         var t1 = A * Math.pow(nd0[0], -EA), t2 = B * Math.pow(nd0[1], -EB);
         var pen = L0 - bestL, penPct = 100 * pen / bestL;
-        sVal.textContent = '';
+        sVal.textContent = fmtR(Math.pow(10, parseFloat(sSlider.value)));
+        sSlider.setAttribute('aria-valuetext', fmtR(Math.pow(10, parseFloat(sSlider.value))) + ' tokens per parameter');
         statsEl.innerHTML = playing ? 'Sweeping the split\u2026' :
           (penPct < 0.05 ? 'at the best split' : '<strong>+' + penPct.toFixed(1) + '%</strong> above the best split');
         reserveSlChinStats();
@@ -228,6 +233,7 @@
         draw();
       });
       window.addEventListener('resize', draw);
+      document.getElementById('slChin').wtStep = function (ordinal) { sSlider.value = String(Math.max(-1, Math.min(4, -1 + (ordinal | 0)))); draw(); };
       draw();
     })();
     

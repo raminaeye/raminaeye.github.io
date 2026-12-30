@@ -25,7 +25,7 @@
       var ctx = cv.getContext('2d');
       var logMode = true;
       var PAD = { l: 58, r: 14, t: 14, b: 42 };
-      var FS = 13; /* coordinates are CSS pixels, so 13px renders 13px effective */
+      var FS = 15; /* coordinates are CSS pixels, so 15px renders 15px effective */
       var playing = false, playTimer = null;
       var endHold = false;
 
@@ -60,7 +60,7 @@
         var xTitleSub = '(log scale)';
         var xTitle = xTitleMain + ' ' + xTitleSub;
         var twoLine = ctx.measureText(xTitle).width > (w - PAD.l - PAD.r);
-        PAD.b = twoLine ? 52 : 42;
+        PAD.b = twoLine ? 68 : 42;
         var yTitleX = 10 + FS / 2;
         /* axis titles, drawn after the grid: two-line fallback when the title is wider than the plot */
         function drawAxisTitles(yLabel) {
@@ -95,7 +95,7 @@
           });
           ctx.textAlign = 'center';
           for (e = 18; e <= 24; e += 2) { powLabel(e, X(Math.pow(10, e)), h - PAD.b + 18); }
-          drawAxisTitles('loss above the floor (log scale)');
+          drawAxisTitles('loss above floor');
           /* the power-law line, clipped to the plot rect */
           ctx.save();
           ctx.beginPath(); ctx.rect(PAD.l, PAD.t, w - PAD.l - PAD.r, h - PAD.t - PAD.b); ctx.clip();
@@ -127,10 +127,10 @@
         }
         var L = lossAt(C);
         var L10 = lossAt(C * 10);
-        valEl.innerHTML = '';
-        if (window.siteMath) siteMath.typeset(valEl);
+        valEl.innerHTML = '10<sup>' + logC + '</sup>';
+        slider.setAttribute('aria-valuetext', '10 to the power ' + logC + ' FLOPs');
         if (playing) { statsEl.innerHTML = 'Sweeping the budget\u2026'; return; }
-        statsEl.innerHTML = '10\u00d7 more compute: loss falls <strong>' + (L - L10).toFixed(3) + '</strong>';
+        statsEl.innerHTML = 'loss <strong>' + L.toFixed(3) + '</strong>, 10\u00d7 more compute falls <strong>' + (L - L10).toFixed(3) + '</strong>';
       }
 
       var paused = false;
@@ -186,6 +186,7 @@
         draw();
       });
       window.addEventListener('resize', draw);
+      document.getElementById('slBudget').wtStep = function (ordinal) { slider.value = String(Math.max(18, Math.min(23, 18 + (ordinal | 0)))); draw(); };
       draw();
     })();
     

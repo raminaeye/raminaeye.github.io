@@ -10,7 +10,7 @@
       var cv = document.getElementById('slLinfCanvas');
       var ctx = cv.getContext('2d');
       var PAD = { l: 56, r: 14, t: 14, b: 42 };
-      var FS = 13; /* coordinates are CSS pixels, so 13px renders 13px effective */
+      var FS = 15; /* coordinates are CSS pixels, so 15px renders 15px effective */
       var playing = false, playTimer = null;
       var endHold = false;
       function reserveLinf() {
@@ -37,7 +37,8 @@
           var gap = Ls[i] - g;
           if (gap > 0) { xs.push(Math.log10(Ns[i])); ys.push(Math.log10(gap)); }
         }
-        valEl.textContent = '';
+        valEl.textContent = g.toFixed(2);
+        slider.setAttribute('aria-valuetext', 'guessed irreducible loss ' + g.toFixed(2));
         ctx.font = FS + 'px sans-serif';
         var dropped = [];
         for (i = 0; i < Ns.length; i++) { if (Ls[i] - g <= 0) { dropped.push(Math.log10(Ns[i])); } }
@@ -129,7 +130,7 @@
         }
         ctx.save();
         ctx.translate(yTitleX, (PAD.t + h - PAD.b) / 2); ctx.rotate(-Math.PI / 2);
-        ctx.fillText('loss above the guess (log scale)', 0, 0);
+        ctx.fillText('loss above guess', 0, 0);
         ctx.restore();
         /* data marks clipped to the plot rect so they can never cover the tick labels */
         ctx.save();
@@ -175,7 +176,7 @@
         }
         meterFill.style.width = (ar * 100).toFixed(1) + '%';
         if (fittable) {
-          statsEl.innerHTML = playing ? 'Raising the guess\u2026' : 'fitted \\(\\alpha\\) <strong>' + (-slope).toFixed(2).replace('-', '\u2212') + '</strong>';
+          statsEl.innerHTML = playing ? 'Raising the guess\u2026' : 'straightness <strong>' + Math.round(ar * 100) + '%</strong>, fitted \\(\\alpha\\) <strong>' + (-slope).toFixed(2).replace('-', '\u2212') + '</strong>';
           if (window.siteMath) siteMath.typeset(statsEl);
         } else {
           statsEl.innerHTML = xs.length === 0 ? 'The guess is above the loss of every run, so it cannot be the irreducible loss.' :
@@ -224,6 +225,7 @@
         draw();
       });
       window.addEventListener('resize', function () { reserveLinf(); draw(); });
+      document.getElementById('slLinf').wtStep = function (ordinal) { slider.value = Math.max(1.30, Math.min(1.70, 1.30 + 0.04 * (ordinal | 0))).toFixed(2); draw(); };
       reserveLinf();
       draw();
     })();

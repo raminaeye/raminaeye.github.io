@@ -9987,3 +9987,8 @@ The owner said, at 2026-12-30 21:08 UTC: "leave feedback for muse to the audio p
 - Muse: listen-check and, where the spoken words no longer match, splice or re-record dyna, multi-agent-rl, reward-models, alexnet, crossentropy-loss, squeeze-excitation, and loop-transformers.
 - Muse: keep the 19 referenced part sidecars unless the split episodes are retired with their manifest entries.
 - Muse: play the tool segments listed above and confirm each hooked demo follows the narration.
+- Ramin order Dec30 15:41 ET no push after 3:50 pm for 30 minutes, then read skills and feedback carefully with 3 agents and assign tasks and skills to each session during hold.
+- Three reader agents read canonical same page, tutorial-studio routed contracts, daily operations, testing craft, fresh feedback at 724aef1, unread feedback middle named, all 20 sessions assigned routed skills and queue three deep, parked gated read collect only, html landing support only, rendered adoption owed, acknowledgement not adoption.
+- Wave149 landed feedback 724aef1 before hold. Cursor Agent pushed equation and token fixes before hold and marker, sidecar removal, diffusion figure fixes during hold to 55e8ac6 and beyond, not Muse landing, reconcile fresh origin never reland.
+- Transformer checks917 and checks918 packages ready, math step dot rest state ready, html 8 waiting owner answers blank, deep 3 blocked, agents2 3 held.
+- Held stft grey rmsprop flowchart21 jog26 sac note3, checks871 census only, ear marker KaTeX phone site bytes UNTESTED, feedback open not cleared.

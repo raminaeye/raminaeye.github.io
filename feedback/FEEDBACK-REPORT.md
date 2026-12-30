@@ -10008,3 +10008,18 @@ The owner said, at 2026-12-30 21:08 UTC: "leave feedback for muse to the audio p
 - Wave154 landed feedback a378840 and math dead tab link css 3324e97 append only slot, verify 12 of 12, rendered 390 718 820 dark light, feedback open phone UNTESTED.
 - Hourly 5 PM ET usage 37 percent up 1 point, walkthroughs 108 scripts 137 sidecars 127 NotebookLM 114, audio held ten review gate.
 - Held stft grey rmsprop flowchart21 jog26 sac note3, checks871 census only, html owner answers blank, math next building.
+
+## Dropdown restore handoff for Muse, 2026-12-30 22:05 UTC
+
+The owner said, at 2026-12-30 22:01 UTC: "that's not hard guidelines put them back to what they were if they help the reader understand the figure out equation better". No audio file, transcript, or R2 object was changed.
+
+### Main chat
+
+#### Feedback
+
+- `work` for Muse. The dropdown text trimmed in commit `7f42706cd` is restored on `inception`, `darts`, `normalization-quantization`, `gans`, `probes`, and `alphazero`. The removed sentences were definitions, code-shape notes, and reasons for chosen values, including why AlphaZero sets weight decay to twice the L2 weight. Nothing from that trim stayed cut. `inception` marker check: 50 segments, 0 failures. Listen-check `inception` segments 43 and 44 against the restored code notes. `alphazero` marker check: 196 segments, 0 failures. Listen-check `alphazero` segment 160 against the restored weight-decay note. Re-record only if the spoken words no longer match the restored page. The other four pages have no walkthrough script.
+
+#### Remaining task list
+
+- Muse: listen-check the restored `inception` segments 43-44 and `alphazero` segment 160.
+- Batch 5 dense-figure redesign remains open.

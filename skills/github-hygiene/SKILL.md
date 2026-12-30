@@ -33,15 +33,16 @@ Keep `main`, local worktrees, remote tracking refs, deployed site pages, and ses
 ## Always Apply
 
 1. Work directly on `main` and run `git pull --rebase origin main` before every push (`references/push-and-branch-checklist.md`).
-2. Run all required validators to exit `0` before pushing; hold any failing package and name its exact blocker (`references/push-and-branch-checklist.md`).
-3. Verify deployed site bytes match local built bytes before claiming any push landed (`references/push-and-branch-checklist.md`).
-4. Render every pushed page in a real browser at desktop (`1280px`) and phone (`390px`) widths after reload (`references/push-and-branch-checklist.md`).
-5. Report shipped pages as one Markdown table row per page containing the live URL and a one-line summary (`references/push-and-branch-checklist.md`).
-6. Structure feedback with one heading per session and keep `Feedback` strictly separate from `Remaining task list` (`references/push-and-branch-checklist.md`).
-7. Record verbatim user quotes with exact timestamps and route each item as `work` or `collect only` (`../feedback-and-governance/SKILL.md`).
-8. Prune stale tracking refs with `git fetch --prune origin` and verify remote heads directly via `git ls-remote --heads origin` (`references/push-and-branch-checklist.md`).
-9. Audit unmerged branches against their merge base: delete empty, patch-equivalent, or superseded branches, and land unique relevant work the same day through full gates (`references/push-and-branch-checklist.md`).
-10. Skip every dirty worktree, list its path and modified files, and record exact before/after branch and worktree counts in the checkpoint (`references/push-and-branch-checklist.md`).
+2. After every rebase, scan the whole diff for leftover conflict markers. Then run `verify_site_all.py` before the push.
+3. Run all required validators to exit `0` before pushing; hold any failing package and name its exact blocker (`references/push-and-branch-checklist.md`).
+4. Verify deployed site bytes match local built bytes before claiming any push landed (`references/push-and-branch-checklist.md`).
+5. Render every pushed page in a real browser at desktop (`1280px`) and phone (`390px`) widths after reload (`references/push-and-branch-checklist.md`).
+6. Report shipped pages as one Markdown table row per page containing the live URL and a one-line summary (`references/push-and-branch-checklist.md`).
+7. Structure feedback with one heading per session and keep `Feedback` strictly separate from `Remaining task list` (`references/push-and-branch-checklist.md`).
+8. Record verbatim user quotes with exact timestamps and route each item as `work` or `collect only` (`../feedback-and-governance/SKILL.md`).
+9. Prune stale tracking refs with `git fetch --prune origin` and verify remote heads directly via `git ls-remote --heads origin` (`references/push-and-branch-checklist.md`).
+10. Audit unmerged branches against their merge base: delete empty, patch-equivalent, or superseded branches, and land unique relevant work the same day through full gates (`references/push-and-branch-checklist.md`).
+11. Skip every dirty worktree, list its path and modified files, and record exact before/after branch and worktree counts in the checkpoint (`references/push-and-branch-checklist.md`).
 
 ## Where Things Live
 

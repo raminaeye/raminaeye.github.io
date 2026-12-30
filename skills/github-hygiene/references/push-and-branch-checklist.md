@@ -15,20 +15,23 @@
 The coordinator (`main`) owns the single push slot. Order ready packages closest to final first and execute these steps serially for one package at a time:
 
 1. **Pull and rebase first:** Run `git pull --rebase origin main` from a clean working tree. Resolve conflicts without reverting another agent's commits.
-2. **Run gates to exit `0`:**
+2. **Scan conflict markers:** After the rebase, scan the whole diff for `<<<<<<<`, `=======`, and `>>>>>>>`. Remove every leftover marker before the gates.
+3. **Run gates to exit `0`:**
    - Run `python3 skills/tutorial-studio/tools/verify_site_all.py` unconditionally before EVERY push to `main` (runs all 9 repo-wide gates: skills lint, dark-mode chrome, gallery, resume privacy/waveforms, adaptive SVGs, manifest sync, and all unit tests).
    - Run `python3 skills/tutorial-studio/tools/preflight.py` before every commit.
    - For tutorial edits, compile and verify with `python3 skills/tutorial-studio/tools/build_page.py <slug> --verify`.
    - For skill edits, run `python3 skills/tutorial-studio/tools/audit_skills.py` and scan staged diffs for secrets.
    - For audio walkthroughs, confirm R2 returns HTTP `200` on every audio asset and `sync_markers.py` / `check_markers.py --post` exit `0`.
-3. **Hold failing packages immediately:** Never bypass a failing gate. Move any failing package to the held list with its exact failing check and blocker named.
-4. **Push serially:** Commit the verified files and run `git push origin main`. Wait for deployment completion before testing live URLs.
-5. **Verify live byte identity:** Fetch the live deployed file and compare its SHA-256 or MD5 digest against the locally built artifact so CDN cache lag is caught before browser testing.
-6. **Verify rendered desktop and phone after reload:** Open the live URL in a real browser at desktop (`1280px` wide, `1280x900`) and phone (`390px` wide, `390x844`) viewports. Reload the page at both widths and confirm layout, figures, interactive controls, and walkthrough bar state.
+4. **Hold failing packages immediately:** Never bypass a failing gate. Move any failing package to the held list with its exact failing check and blocker named.
+5. **Push serially:** Commit the verified files and run `git push origin main`. Wait for deployment completion before testing live URLs.
+6. **Verify live byte identity:** Fetch the live deployed file and compare its SHA-256 or MD5 digest against the locally built artifact so CDN cache lag is caught before browser testing.
+7. **Verify rendered desktop and phone after reload:** Open the live URL in a real browser at desktop (`1280px` wide, `1280x900`) and phone (`390px` wide, `390x844`) viewports. Reload the page at both widths and confirm layout, figures, interactive controls, and walkthrough bar state.
 
 ```bash
 # Rebase, validate, push one package, and check live digest
 git pull --rebase origin main
+git diff origin/main -- . | rg -n '^(<<<<<<<|=======|>>>>>>>)' && exit 1 || true
+python3 skills/github-hygiene/tools/audit_hygiene.py
 python3 skills/tutorial-studio/tools/verify_site_all.py
 python3 skills/tutorial-studio/tools/preflight.py
 python3 skills/tutorial-studio/tools/audit_skills.py

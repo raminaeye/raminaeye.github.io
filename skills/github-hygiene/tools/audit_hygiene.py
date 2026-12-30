@@ -5,6 +5,7 @@ Checks:
   HYG-1: Zero forbidden tracked files (*.enc.json, *.pyc, __pycache__, .DS_Store).
   HYG-2: .gitignore protects *.enc.json, __pycache__/, and *.pyc.
   HYG-3: Zero high-confidence leaked API tokens/keys in tracked skills/ and feedback/ files.
+  HYG-4: Zero leftover conflict markers in tracked text files.
 
 Usage:
   python3 skills/github-hygiene/tools/audit_hygiene.py [--repo .]
@@ -18,6 +19,9 @@ import sys
 from pathlib import Path
 
 FORBIDDEN_PATH_RE = re.compile(r"(?:\.enc\.json$|\.pyc$|__pycache__/|\.DS_Store$)", re.I)
+CONFLICT_START = "<<<<<<<"
+CONFLICT_MID = "======="
+CONFLICT_END = ">>>>>>>"
 SECRET_PATTERNS = [
     (re.compile(r"\bsk-(?:proj-|ant-)?[A-Za-z0-9_-]{24,}\b"), "API sk- secret token"),
     (re.compile(r"\b(?:ghp_[A-Za-z0-9]{24,}|github_pat_[A-Za-z0-9_]{24,})\b"), "GitHub personal access token"),
@@ -54,6 +58,16 @@ def audit_repo_hygiene(repo_root: Path) -> list[str]:
             for rx, label in SECRET_PATTERNS:
                 if rx.search(txt):
                     errors.append(f"HYG-3 possible {label} in {p}")
+
+        # HYG-4: Leftover conflict markers in every tracked text file
+        for p in tracked:
+            fp = repo_root / p
+            if not fp.is_file() or fp.suffix.lower() in (".png", ".jpg", ".jpeg", ".webp", ".pdf", ".wav", ".mp3", ".gif"):
+                continue
+            for n, ln in enumerate(fp.read_text(encoding="utf-8", errors="ignore").splitlines(), start=1):
+                if ln.startswith(CONFLICT_START) or ln == CONFLICT_MID or ln.startswith(CONFLICT_END):
+                    errors.append(f"HYG-4 leftover conflict marker in {p}:{n}")
+                    break
     else:
         errors.append(f"HYG-0 git ls-files failed: {proc.stderr.strip()}")
 

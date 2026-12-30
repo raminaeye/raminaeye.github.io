@@ -387,7 +387,7 @@
        s += '<rect x="368" y="8" width="264" height="376" rx="12" style="fill:var(--fig-panel);stroke:var(--fig-border);stroke-width:2"/>';
        s += sText(22, 36, 24, 'var(--fig-ink)', 'start', '3D Swiss roll');
        s += sText(382, 36, 24, 'var(--fig-ink)', 'start', 'the low-D map');
-       s += sText(182, 416, 24, 'var(--fig-muted)', 'middle', 'drawn flat for illustration');
+       s += sText(182, 416, 24, 'var(--fig-muted)', 'middle', 'drawn flat');
        return s;
      }
 

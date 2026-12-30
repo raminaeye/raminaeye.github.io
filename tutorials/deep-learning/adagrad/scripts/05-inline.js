@@ -60,12 +60,14 @@
   function go() {
     K.seg(seg, mode);
     var k = parseInt(sl.value, 10), r = run(k, 0.8);
+    sl.setAttribute('aria-valuetext', 'second feature appears once every ' + k + (k === 1 ? ' step' : ' steps'));
     if (kV) kV.textContent = k <= 2 ? 'as common as the first' : k <= 8 ? 'less common' : k <= 24 ? 'rare' : 'very rare';
     /* verdict from the noise-free path, so batch noise cannot flip it */
     var tail = run(k, 0).dist[1][T - 1];
-    rd.innerHTML = (mode === 'ada' ? 'AdaGrad' : 'SGD') + ': rare weight reaches its target: <strong>' + (tail < 0.2 ? 'yes' : 'not yet') + '</strong>.';
+    rd.innerHTML = (mode === 'ada' ? 'AdaGrad' : 'SGD') + ': the rare weight appears once every <strong>' + k + (k === 1 ? ' step' : ' steps') + '</strong> and ends <strong>' + tail.toFixed(2) + '</strong> from its target, so it reaches it: <strong>' + (tail < 0.2 ? 'yes' : 'not yet') + '</strong>.';
     window.OPANIM(st, T, 2400, function (u) { draw(r, u, k); });
   }
+  document.getElementById('optAdagradRare').wtStep = function (ordinal) { var v = [[1, 'ada'], [20, 'ada'], [20, 'sgd']][Math.max(0, Math.min(2, ordinal || 0))]; sl.value = v[0]; mode = v[1]; go(); };
   sl.addEventListener('input', go);
   Array.prototype.forEach.call(seg.querySelectorAll('button'), function (b) { b.addEventListener('click', function () { mode = b.getAttribute('data-v'); go(); }); });
   go();

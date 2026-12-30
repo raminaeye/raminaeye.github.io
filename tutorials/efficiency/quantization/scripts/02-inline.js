@@ -198,5 +198,12 @@
          draw(parseInt(slider.value, 10) || 8);
        });
        update();
+       var wtDemo = document.getElementById('fig-2');
+       if (wtDemo && slider) wtDemo.wtStep = function (ordinal) {
+         if (typeof bwStopPlay === 'function') bwStopPlay();
+         var lo = +slider.min || 2, hi = +slider.max || lo, stepN = +slider.step || 1;
+         slider.value = String(Math.min(hi, lo + Math.max(0, ordinal | 0) * stepN));
+         update();
+       };
      })();
      

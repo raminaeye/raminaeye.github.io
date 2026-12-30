@@ -369,5 +369,13 @@
       playTimer = setInterval(playStep, 3000);
     });
     render();
+    var wtDemo = document.getElementById('pipeline-fig');
+    if (wtDemo) wtDemo.wtStep = function (ordinal) {
+      stopPlay();
+      var m = METHODS[state.method];
+      state.step = Math.max(0, Math.min(m.steps.length - 1, ordinal | 0));
+      if (scrub) scrub.value = String(state.step);
+      render();
+    };
   })();
   

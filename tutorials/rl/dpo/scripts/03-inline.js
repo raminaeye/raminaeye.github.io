@@ -260,5 +260,11 @@
     /* Rest state: beta mid, toggle off, paused after update 3. */
     runTo(3);
     render();
+    var wtDemo = document.getElementById('dpoTool');
+    if (wtDemo) wtDemo.wtStep = function (ordinal) {
+      resetState();
+      runTo(Math.max(0, Math.min(12, ordinal | 0)));
+      render();
+    };
   })();
   

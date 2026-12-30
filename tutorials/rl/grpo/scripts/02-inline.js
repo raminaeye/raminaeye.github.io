@@ -190,6 +190,8 @@
     document.addEventListener('sitemath:ready', reserveGrpoHeights);
     window.addEventListener('load', reserveGrpoHeights);
     show(0);
+    var wtWalk = document.getElementById('grpo-walkthrough');
+    if (wtWalk) wtWalk.wtStep = function (ordinal) { stop(); show(Math.max(0, Math.min(STAGES.length - 1, ordinal | 0))); };
   })();
 
 /* Figure 7: reward spread moves the reward dots, widens the spread

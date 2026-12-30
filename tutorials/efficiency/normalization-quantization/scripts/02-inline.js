@@ -29,4 +29,10 @@
   sl.addEventListener('input',draw);
   if(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) fig.classList.add('nm-still');
   draw();
+  var wtDemo = fig.classList.contains('demo') ? fig : fig.querySelector('.demo');
+  if (wtDemo && sl) wtDemo.wtStep = function (ordinal) {
+    var lo = +sl.min || 0, hi = +sl.max || lo, stepN = +sl.step || 1;
+    sl.value = String(Math.min(hi, lo + Math.max(0, ordinal | 0) * stepN));
+    draw();
+  };
 })();

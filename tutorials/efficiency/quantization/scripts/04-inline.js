@@ -472,5 +472,12 @@
 
      window.addEventListener("resize", update);
      update();
+     var wtDemo = document.getElementById('fig-6');
+     if (wtDemo) wtDemo.wtStep = function (ordinal) {
+       var n = Math.max(0, Math.min(playSteps.length - 1, ordinal | 0));
+       var t = playSteps[n];
+       state = t === 'opt' ? rangeAt(1) : rangeAt(t);
+       update();
+     };
    })();
    

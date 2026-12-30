@@ -193,6 +193,8 @@
     document.addEventListener('sitemath:ready', reserveDpoHeights);
     window.addEventListener('load', reserveDpoHeights);
     show(0);
+    var wtWalk = document.getElementById('dpo-walkthrough');
+    if (wtWalk) wtWalk.wtStep = function (ordinal) { stop(); show(Math.max(0, Math.min(STAGES.length - 1, ordinal | 0))); };
   })();
 
 /* Figure 4: the log-probability gap slider moves the policy bars, the

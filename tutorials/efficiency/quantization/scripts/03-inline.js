@@ -225,5 +225,7 @@
        });
        render(0);
        document.addEventListener('sitemath:ready', function () { render(cur); });
+       var wtDemo = document.getElementById('fig-3');
+       if (wtDemo) wtDemo.wtStep = function (ordinal) { qswStopPlay(); go(ordinal | 0); };
      })();
      

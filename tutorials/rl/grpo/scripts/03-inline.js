@@ -240,6 +240,13 @@
        Play continues from group 2. */
     regen();
     render();
+    var wtDemo = document.getElementById('grpoTool');
+    if (wtDemo) wtDemo.wtStep = function (ordinal) {
+      stop();
+      regen();
+      u = Math.max(0, Math.min(12, ordinal | 0));
+      render();
+    };
   })();
 
 /* Figure 2: group size changes the group mean and every advantage bar.

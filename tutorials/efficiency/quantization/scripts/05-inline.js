@@ -335,6 +335,14 @@
         share the same height. */
      reserveRfhNote();
      refresh();
+     var wtDemo = document.getElementById('fig-4');
+     if (wtDemo) wtDemo.wtStep = function (ordinal) {
+       if (typeof rfhStopPlay === 'function') rfhStopPlay();
+       curFilter = Math.max(0, Math.min(FILTERS.length - 1, ordinal | 0));
+       excludeOutlier = false;
+       blinkOn = false;
+       refresh();
+     };
    })();
 
    

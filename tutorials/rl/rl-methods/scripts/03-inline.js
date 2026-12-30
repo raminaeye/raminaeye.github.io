@@ -325,6 +325,12 @@
          never at the finished run: Step must work from a fresh load. */
       applyTo(0);
       render();
+      if (demo) demo.wtStep = function (ordinal) {
+        if (playing) stopPlay();
+        step = Math.max(0, Math.min(NSTEP, ordinal | 0));
+        applyTo(step);
+        render();
+      };
       if ('MutationObserver' in window) new MutationObserver(render).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
     })();
     

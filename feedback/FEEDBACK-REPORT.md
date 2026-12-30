@@ -10023,3 +10023,20 @@ The owner said, at 2026-12-30 22:01 UTC: "that's not hard guidelines put them ba
 
 - Muse: listen-check the restored `inception` segments 43-44 and `alphazero` segment 160.
 - Batch 5 dense-figure redesign remains open.
+
+## Figure redesign handoff for Muse, 2026-12-30 22:16 UTC
+
+The owner said to continue Batch 5 and leave a Muse note when a figure change affects a walkthrough. No audio file, transcript, or R2 object was changed.
+
+### Main chat
+
+#### Feedback
+
+- `work` for Muse. `actor-critic` Figure 2 keeps the same words, but the split labels "reward and" / "next screen" and "judges" / "the move" are now one label each. The narration id `figAcRewardNext` is unchanged. `check_markers.py --post actor-critic` reports 201 segments, 0 failures. Listen-check segment 15 against Figure 2. Re-record only if the spoken words no longer match.
+- `work` for Muse. `rl-alignment` Figure 4 keeps the same words, with "Helpful-only model", "Feedback model", and "Reward model" each drawn as one label. The figure id `fig-cai-pipe` is unchanged. `check_markers.py --post rl-alignment` reports 149 segments, 0 failures. Listen-check segment 118. Re-record only if the spoken words no longer match.
+- `work` for Muse. `trees` Figure 1 moved the legend words "moving" and "still" into the figure caption and kept the ids `trees-fig2-moving` and `trees-fig2-still` on the color swatches. This page has no walkthrough sidecar, so no audio listen-check is needed.
+
+#### Remaining task list
+
+- Muse: listen-check `actor-critic` segment 15 and `rl-alignment` segment 118.
+- Batch 5 still has dense figures left, including `trees-fig7`.

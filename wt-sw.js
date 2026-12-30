@@ -6,9 +6,9 @@
    own update: cache names change only when the stored format changes. */
 'use strict';
 
-var WT_SW_VERSION = 'wt-sw-1436';
+var WT_SW_VERSION = 'wt-sw-1437';
 var AUDIO_CACHE = 'wt-audio-v1';
-var STATIC_CACHE = 'wt-static-v1442';
+var STATIC_CACHE = 'wt-static-v1443';
 var MUSIC_CACHE = 'wt-music-v1';
 var STATIC_MAX_BYTES = 20 * 1024 * 1024;
 var DB_NAME = 'wt-meta';

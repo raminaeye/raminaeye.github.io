@@ -75,5 +75,12 @@
     }
     slider.addEventListener('input', function () { render(parseInt(slider.value, 10)); });
     render(parseInt(slider.value, 10));
+    var wtDemo = document.getElementById('rmRank');
+    if (wtDemo && slider) wtDemo.wtStep = function (ordinal) {
+      stop();
+      var lo = +slider.min || 4, hi = +slider.max || lo, stepN = +slider.step || 1;
+      slider.value = String(Math.min(hi, lo + Math.max(0, ordinal | 0) * stepN));
+      render(parseInt(slider.value, 10));
+    };
   })();
   

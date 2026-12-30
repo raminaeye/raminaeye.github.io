@@ -275,6 +275,13 @@
     buildGhosts();
     render();
     reserveOutcome();
+    var wtDemo = document.getElementById('drToolDemo');
+    if (wtDemo && hInput) wtDemo.wtStep = function (ordinal) {
+      stopPlay();
+      hIdx = Math.max(0, Math.min(DR_STOPS.length - 1, ordinal | 0));
+      hInput.value = String(hIdx);
+      render();
+    };
     window.__drTool = {
       state: function () {
         var bars = [];

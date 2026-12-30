@@ -93,5 +93,7 @@
       document.getElementById('ddwPrev').addEventListener('click', function () { if (st > 0) { st--; draw(); } });
       document.getElementById('ddwNext').addEventListener('click', function () { if (st < NSTEP - 1) { st++; draw(); } });
       draw();
+      var wtDemo = document.getElementById('ddqnStep');
+      if (wtDemo) wtDemo.wtStep = function (ordinal) { st = Math.max(0, Math.min(NSTEP - 1, ordinal | 0)); draw(); };
     })();
     

@@ -22,4 +22,5 @@
   prev.addEventListener('click',function(){ stop(); if(st>0){st--; sync();} });
   next.addEventListener('click',function(){ stop(); if(st<stages.length-1){st++; sync();} });
   sync();
+  box.wtStep = function (ordinal) { stop(); st = Math.max(0, Math.min(stages.length - 1, ordinal | 0)); sync(); };
 })();

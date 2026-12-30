@@ -239,5 +239,15 @@
         stop(); restState();
       });
       restState();
+      var wtDemo = document.getElementById('vsDemo');
+      if (wtDemo && speedEl) wtDemo.wtStep = function (ordinal) {
+        stop();
+        var lo = +speedEl.min || 0, hi = +speedEl.max || lo, stepN = +speedEl.step || 1;
+        speedEl.value = String(Math.min(hi, lo + Math.max(0, ordinal | 0) * stepN));
+        var idx = speedIndex();
+        speedVal.textContent = WORDS[idx];
+        speedEl.setAttribute('aria-valuetext', WORDS[idx]);
+        showFull(SPEEDS[idx]);
+      };
     })();
     

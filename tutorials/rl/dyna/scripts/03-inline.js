@@ -234,6 +234,12 @@ if (root) {
     inK.addEventListener('input', function () { if (playing) stopPlay(); update(); });
     root._runs = runs;
     update();
+    root.wtStep = function (ordinal) {
+        if (typeof stopPlay === 'function') stopPlay();
+        var lo = +inN.min || 0, hi = +inN.max || lo, stepN = +inN.step || 1;
+        inN.value = String(Math.min(hi, lo + Math.max(0, ordinal | 0) * stepN));
+        update();
+    };
 }
 // ---- END DRAW ----
 })();

@@ -204,5 +204,11 @@
       movesEl.addEventListener('input', rest);
       noiseEl.addEventListener('input', rest);
       rest();
+      var wtDemo = document.getElementById('ddqnTool');
+      if (wtDemo && movesEl) wtDemo.wtStep = function (ordinal) {
+        var lo = +movesEl.min || 0, hi = +movesEl.max || lo, stepN = +movesEl.step || 1;
+        movesEl.value = String(Math.min(hi, lo + Math.max(0, ordinal | 0) * stepN));
+        rest();
+      };
     })();
     

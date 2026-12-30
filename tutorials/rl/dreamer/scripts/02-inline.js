@@ -142,6 +142,8 @@
     document.addEventListener('sitemath:ready', reserveDrHeights);
     window.addEventListener('load', reserveDrHeights);
     show(0);
+    var wtDemo = document.getElementById('drWalk');
+    if (wtDemo) wtDemo.wtStep = function (ordinal) { stop(); show(Math.max(0, Math.min(STAGES.length - 1, ordinal | 0))); };
   })();
 
   

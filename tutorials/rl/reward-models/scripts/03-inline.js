@@ -178,5 +178,7 @@
     document.addEventListener('sitemath:ready', reserveRmHeights);
     window.addEventListener('load', reserveRmHeights);
     show(0);
+    var wtDemo = document.getElementById('rm-walkthrough');
+    if (wtDemo) wtDemo.wtStep = function (ordinal) { stop(); show(Math.max(0, Math.min(STAGES.length - 1, ordinal | 0))); };
   })();
   

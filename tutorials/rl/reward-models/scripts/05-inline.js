@@ -136,5 +136,11 @@
     window.__rmOver = { goldSim: goldSim, proxyFn: proxyFn, peakD: peakD, peakG: peakG,
       BETA: BETA, ALPHA: ALPHA, DMAX: DMAX, dOf: dOf,
       getState: function () { return { size: size, v: parseInt(slider.value, 10), d: dOf(parseInt(slider.value, 10)) }; } };
+    var wtDemo = document.getElementById('rmOver');
+    if (wtDemo && slider) wtDemo.wtStep = function (ordinal) {
+      var lo = +slider.min || 0, hi = +slider.max || lo, stepN = +slider.step || 1;
+      slider.value = String(Math.min(hi, lo + Math.max(0, ordinal | 0) * stepN));
+      render();
+    };
   })();
   

@@ -133,6 +133,8 @@
     document.addEventListener('sitemath:ready', reserveMuHeights);
     window.addEventListener('load', reserveMuHeights);
     show(0);
+    var wtDemo = document.getElementById('muWalk');
+    if (wtDemo) wtDemo.wtStep = function (ordinal) { stop(); show(Math.max(0, Math.min(STAGES.length - 1, ordinal | 0))); };
   })();
 
   

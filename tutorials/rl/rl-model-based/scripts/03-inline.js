@@ -174,6 +174,11 @@ if (root) {
     inK.addEventListener('input', update);
     root._runs = runs;
     update();
+    root.wtStep = function (ordinal) {
+        var lo = +inN.min || 0, hi = +inN.max || lo, stepN = +inN.step || 1;
+        inN.value = String(Math.min(hi, lo + Math.max(0, ordinal | 0) * stepN));
+        update();
+    };
 }
 // ---- END DRAW ----
 })();

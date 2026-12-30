@@ -273,5 +273,11 @@ function makeSim(randomDraw, lr, seed, opt) {
       });
       syncCtl(); rest();
       window.dqnTool = { state: function () { return { randomDraw: randomDraw, lr: LR[lrIdx], seed: SEEDS[seedIdx], t: sim.t(), outcome: ended ? cls(chunkVals, sim.truth) : running ? 'running' : 'stopped', chunks: trace.length }; } };
+      var wtDemo = document.getElementById('dTool');
+      if (wtDemo) wtDemo.wtStep = function (ordinal) {
+        randomDraw = (ordinal | 0) === 0;
+        syncCtl();
+        rest();
+      };
     })();
     

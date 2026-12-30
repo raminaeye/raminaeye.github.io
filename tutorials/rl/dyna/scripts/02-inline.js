@@ -309,5 +309,7 @@
     document.addEventListener('sitemath:ready', reserveDynaHeights);
     window.addEventListener('load', reserveDynaHeights);
     show(0);
+    var wtDemo = document.getElementById('dynaWalk');
+    if (wtDemo) wtDemo.wtStep = function (ordinal) { stop(); show(Math.max(0, Math.min(STAGES.length - 1, ordinal | 0))); };
   })();
   

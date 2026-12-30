@@ -191,6 +191,14 @@
     window.addEventListener('resize', function () { positionMarkers(); });
     window.addEventListener('load', function () { positionMarkers(); });
     render();
+    var wtDemo = document.getElementById('muToolDemo');
+    if (wtDemo && depthInput) wtDemo.wtStep = function (ordinal) {
+      stop();
+      depthIdx = Math.max(0, Math.min(+depthInput.max || 3, ordinal | 0));
+      depthInput.value = String(depthIdx);
+      shown = depth() + 1;
+      render();
+    };
   })();
 
   

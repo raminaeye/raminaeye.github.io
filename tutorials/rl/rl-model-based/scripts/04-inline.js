@@ -48,6 +48,11 @@
         };
         sIn.addEventListener('input', sDraw);
         sDraw();
+        sRoot.wtStep = function (ordinal) {
+            var lo = +sIn.min || 1, hi = +sIn.max || lo, stepN = +sIn.step || 1;
+            sIn.value = String(Math.min(hi, lo + Math.max(0, ordinal | 0) * stepN));
+            sDraw();
+        };
     }
     var dRoot = document.getElementById('rmDream');
     if (dRoot) {
@@ -82,5 +87,10 @@
         };
         dIn.addEventListener('input', dDraw);
         dDraw();
+        dRoot.wtStep = function (ordinal) {
+            var lo = +dIn.min || 1, hi = +dIn.max || lo, stepN = +dIn.step || 1;
+            dIn.value = String(Math.min(hi, lo + Math.max(0, ordinal | 0) * stepN));
+            dDraw();
+        };
     }
 })();

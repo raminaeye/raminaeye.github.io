@@ -103,5 +103,7 @@
         if (card) card.classList.toggle('dqn-empty', LINES[st].length === 0);
       }
       draw();
+      var wtDemo = document.getElementById('dqnStep1');
+      if (wtDemo) wtDemo.wtStep = function (ordinal) { st = Math.max(0, Math.min(NST - 1, ordinal | 0)); draw(); };
     })();
     

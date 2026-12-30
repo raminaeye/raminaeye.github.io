@@ -5,6 +5,14 @@ description: Govern the two-agent feedback loop, work versus collect-only routin
 
 # Feedback Loop, Skill Governance, Review Process, and Safety Guard
 
+## Quick Start (Run First)
+
+```bash
+python3 skills/skill-authoring-and-testing/tools/skill_guard.py start feedback-and-governance
+python3 skills/skill-authoring-and-testing/tools/skill_guard.py ack feedback-and-governance <token>
+python3 skills/skill-authoring-and-testing/tools/skill_guard.py gate feedback-and-governance --set plan_json=<plan.json>
+```
+
 Close the daily loop between the Content & Audio agent, the Skills & Tooling agent, the coordinator (`main`), and worker sessions so feedback is structured, read first-hand, planned with multi-agent review, verified rendered, cleared once absorbed, and adopted across every session without losing work or deleting unapproved files.
 
 ## Stop Checks

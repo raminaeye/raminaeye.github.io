@@ -5,6 +5,14 @@ description: Produce, repair, verify, and operate structured first-hand deep-div
 
 # Paper Deep Dives: The Canonical Playbook
 
+## Quick Start (Run First)
+
+```bash
+python3 skills/skill-authoring-and-testing/tools/skill_guard.py start paper-deep-dive
+python3 skills/skill-authoring-and-testing/tools/skill_guard.py ack paper-deep-dive <token>
+python3 skills/skill-authoring-and-testing/tools/skill_guard.py gate paper-deep-dive --set edition_file=<edition.json>
+```
+
 Explain one influential ML, DL, LLM, or multitask paper so a smart newcomer finishes able to state what the method does, why it matters, what the evidence shows, and where it is weak, without decoding raw notation or opening the PDF.
 
 ## Stop Checks

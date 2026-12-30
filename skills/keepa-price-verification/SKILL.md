@@ -5,6 +5,14 @@ description: Query and verify live Amazon product prices, price history, offer c
 
 # Keepa Price Verification
 
+## Quick Start (Run First)
+
+```bash
+python3 skills/skill-authoring-and-testing/tools/skill_guard.py start keepa-price-verification
+python3 skills/skill-authoring-and-testing/tools/skill_guard.py ack keepa-price-verification <token>
+python3 skills/skill-authoring-and-testing/tools/skill_guard.py gate keepa-price-verification --set response_json=<product.json> --set target_path=<path>
+```
+
 Verify live Amazon product pricing, historical price baselines, and deal quality through the Keepa API when direct browser access hits automated-agent blocks or a tracker requires API-backed coverage.
 
 ## When to Use

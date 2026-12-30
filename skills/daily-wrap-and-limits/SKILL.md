@@ -5,6 +5,14 @@ description: Enforce the 98% weekly token wrap trigger (do not wait for 100%), t
 
 # Daily Wrap, Token Limits, and VM Load Guards
 
+## Quick Start (Run First)
+
+```bash
+python3 skills/skill-authoring-and-testing/tools/skill_guard.py start daily-wrap-and-limits
+python3 skills/skill-authoring-and-testing/tools/skill_guard.py ack daily-wrap-and-limits <token>
+python3 skills/skill-authoring-and-testing/tools/skill_guard.py gate daily-wrap-and-limits --set wrap_json=<wrap.json>
+```
+
 Govern when worker sessions pause, wrap up, run GitHub hygiene, and resume at full speed across weekly token limits, the daily `3:00–4:00 AM ET` hygiene window, and shared VM CPU/RAM capacity gates.
 
 > **Token Limit Overrides Clock:** *At the token limit, the ONLY allowed work is GitHub hygiene (wrapping up, pushing already-gate-passing packages, structured feedback push, branch cleanup, and listing dirty worktrees).*

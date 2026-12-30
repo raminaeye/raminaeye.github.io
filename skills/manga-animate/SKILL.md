@@ -5,6 +5,14 @@ description: Deterministically animate manga pages and panels into short MP4 mot
 
 # Manga Animate
 
+## Quick Start (Run First)
+
+```bash
+python3 skills/skill-authoring-and-testing/tools/skill_guard.py start manga-animate
+python3 skills/skill-authoring-and-testing/tools/skill_guard.py ack manga-animate <token>
+python3 skills/skill-authoring-and-testing/tools/skill_guard.py gate manga-animate --set clip_mp4=<clip.mp4>
+```
+
 ## Purpose
 Deterministically animate manga pages into short MP4 clips. All motion uses crops, gentle zooms, crossfades, subtle speed-line extension, rigid-object vibration, or drifting background dust sprites composited over original pixels. Artwork is never regenerated or recolored.
 

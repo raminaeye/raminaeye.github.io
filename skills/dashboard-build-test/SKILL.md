@@ -5,6 +5,14 @@ description: Design, build, populate, and browser-verify interactive web dashboa
 
 # Building Dashboards and Feeds
 
+## Quick Start (Run First)
+
+```bash
+python3 skills/skill-authoring-and-testing/tools/skill_guard.py start dashboard-build-test
+python3 skills/skill-authoring-and-testing/tools/skill_guard.py ack dashboard-build-test <token>
+python3 skills/skill-authoring-and-testing/tools/skill_guard.py gate dashboard-build-test --set report_file=<report.json>
+```
+
 ## Purpose
 Dashboards and feeds fail silently when they rely on capabilities the test environment cannot produce, hard-code their first example context, or claim completion from API calls one layer below the UI. Define the user's job, build one generic mechanism where instances are data, verify at the rendered layer the user touches, and turn user feedback into standing regression tests.
 

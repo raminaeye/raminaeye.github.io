@@ -5,6 +5,14 @@ description: Design, build, revise, and cold-verify an interactive web and three
 
 # Interactive Resume
 
+## Quick Start (Run First)
+
+```bash
+python3 skills/skill-authoring-and-testing/tools/skill_guard.py start interactive-resume
+python3 skills/skill-authoring-and-testing/tools/skill_guard.py ack interactive-resume <token>
+python3 skills/skill-authoring-and-testing/tools/skill_guard.py gate interactive-resume
+```
+
 ## Scope Banner
 
 This skill governs the candidate resume (`cv.html`) and standalone visual mockup files. Self-playing resume plates have `0` internal controls and `0` `.fig-drop` drawers, keeping them strictly separate from interactive tutorial tools (`tutorial-studio`) and tutorial catalog toggles (`catalog-motion-design`).

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Mechanical Skill-Fleet Validator (SK-1..SK-12) across all skills in skills/.
+"""Mechanical Skill-Fleet Validator (SK-1..SK-13) across all skills in skills/.
 
-Enforces small-LLM clarity, routing completeness, and zero drift/rot:
+Enforces small-LLM clarity, routing completeness, executable steps, and zero drift/rot:
   - SK-1:  Valid YAML frontmatter (`name` == folder, single-line `description` 15..1024 chars, no dates/.md paths)
   - SK-2:  Zero personal names or chat-log phrasing ("Ramin", "Kurama", "his words", "he said", etc.)
   - SK-3:  Zero incident/filing IDs (F-1234, FE-123, msg-..., sirun_)
@@ -14,16 +14,19 @@ Enforces small-LLM clarity, routing completeness, and zero drift/rot:
   - SK-10: Zero dated `## Top rules`, `"Moved to references/"` stubs, or inline `"supersedes above"` residue
   - SK-11: Transcript JSON snippet schema check (`kind` in VALID_SEGMENT_KINDS, no string `element_ref`)
   - SK-12: Single-home numeric consistency (no conflicting NotebookLM duration caps in the same file)
+  - SK-13: Executable steps.json + skill_guard.py Quick Start contract across every skill
 
 Usage:
   python3 audit_skills.py [--skills-dir <dir>]
 """
 import argparse
 import glob
+import importlib.util
 import json
 import os
 import re
 import sys
+from pathlib import Path
 
 VALID_SEGMENT_KINDS = {
     "prose", "section_title", "subhead", "figure", "figure-part",
@@ -252,6 +255,17 @@ def audit_all_skills(sdir: str):
             if os.path.basename(md) == "10-notebooklm-episode.md":
                 if re.search(r"(?:<= ?15 min|7[–-]15 min)", txt) and "22 min" in txt:
                     errors.append(f"SK-12 {rel}: conflicting NotebookLM duration caps (15 min vs 22 min) in same file.")
+
+    # SK-13: Validate every skill's steps.json + skill_guard Quick Start contract
+    guard_path = Path(__file__).resolve().parents[2] / "skill-authoring-and-testing" / "tools" / "skill_guard.py"
+    if guard_path.is_file():
+        spec = importlib.util.spec_from_file_location("_skill_guard_sk13", guard_path)
+        if spec and spec.loader:
+            mod = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(mod)
+            sdir_path = Path(sdir).resolve()
+            _, sk13_errs = mod.validate_all(sdir_path.parent, sdir_path)
+            errors.extend(sk13_errs)
 
     return total_skills, errors
 

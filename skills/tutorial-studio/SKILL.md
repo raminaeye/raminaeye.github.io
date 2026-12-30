@@ -5,6 +5,14 @@ description: Build, autofix, audit, and narrate interactive tutorials with synch
 
 # Tutorial Studio (`raminaeye.github.io`)
 
+## Quick Start (Run First)
+
+```bash
+python3 skills/skill-authoring-and-testing/tools/skill_guard.py start tutorial-studio
+python3 skills/skill-authoring-and-testing/tools/skill_guard.py ack tutorial-studio <token>
+python3 skills/skill-authoring-and-testing/tools/skill_guard.py gate tutorial-studio --set slug=<slug>
+```
+
 Single canonical skill for tutorials, diagrams, two-voice audio walkthroughs, markers, and NotebookLM episodes. **Run the studio tools first—they handle formatting, equation dropdowns, figure IDs, marker tagging, and headless Chrome verification automatically.**
 
 ## Where to Edit Tutorials (All Tutorials Are Modularized)

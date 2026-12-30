@@ -5,6 +5,14 @@ description: Plan, generate, review, and repair AI videos so characters, scale, 
 
 # Making Videos That Hold Together
 
+## Quick Start (Run First)
+
+```bash
+python3 skills/skill-authoring-and-testing/tools/skill_guard.py start making-videos-that-hold-together
+python3 skills/skill-authoring-and-testing/tools/skill_guard.py ack making-videos-that-hold-together <token>
+python3 skills/skill-authoring-and-testing/tools/skill_guard.py gate making-videos-that-hold-together --set plan_json=<plan.json> --set storyboard_json=<storyboard.json> --set audio_plan_json=<audio_plan.json> --set mix_wav=<mix.wav> --set cues_wav=<cues.wav> --set music_wav=<music.wav>
+```
+
 **Canonical Home:** `skills/making-videos-that-hold-together/` on GitHub `main` is the single canonical copy, unifying full continuity, music/SFX empirical gates, and chained-anchor generation rules.
 
 ## Stop Checks

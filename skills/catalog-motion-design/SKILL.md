@@ -5,6 +5,14 @@ description: Build, refine, and verify dual-mode GALLERY and LIST tutorial catal
 
 # Catalog Motion Design (`tutorial.html`)
 
+## Quick Start (Run First)
+
+```bash
+python3 skills/skill-authoring-and-testing/tools/skill_guard.py start catalog-motion-design
+python3 skills/skill-authoring-and-testing/tools/skill_guard.py ack catalog-motion-design <token>
+python3 skills/skill-authoring-and-testing/tools/skill_guard.py gate catalog-motion-design
+```
+
 ## Scope Banner
 
 This skill governs **catalog browsing surfaces only** (`tutorial.html`; homepage `index.html` has no inline tutorials section and links top-nav `Tutorials` directly to `tutorial.html?view=gallery`).

@@ -1,6 +1,21 @@
 # Directions & Handoff for Muse
 
-Updated 2026-12-30 (`HEAD` at `c53990ca2`, cache `wt-sw-1362` / `wt-static-v1368` / `20261231alj`). Pull `origin/main` first, sync local skills **FROM `skills/` on GitHub** (Dec 30 sync just landed `DIAG-21..25`, `NAV-3`, `CHROME-PRINT-1`, `TERM-COLOR-2`, `EQ-4`, `DROP-4`, 8 failure modes, and resolved 4 template/stage contradictions), and run `python3 skills/tutorial-studio/tools/verify_site_all.py` (**11/11 checks**, including `sidecar-speaker-sync`) before EVERY push!
+Updated 2026-12-30 (`HEAD` after `316daadcd`, cache `wt-sw-1363` / `wt-static-v1369` / `20261231alk`). Pull `origin/main` first, sync local skills **FROM `skills/` on GitHub**, and run `python3 skills/tutorial-studio/tools/verify_site_all.py` (**12/12 checks**, now including `skill-guard-tests`) before EVERY push!
+
+> **NEW — WEAK-LLM SKILL GUARD & RUNNABLE VALIDATORS FOR ALL 12 SKILLS (USE IN EVERY WORKER SESSION):**
+> - Every single skill under `skills/` now has a machine-readable `steps.json` (`<= 20`-word imperative steps, short `NEVER` rules, and real Python gate commands) enforced by `SK-13` in `audit_skills.py` and one shared runner:
+>   - `python3 skills/skill-authoring-and-testing/tools/skill_guard.py list`
+>   - `python3 skills/skill-authoring-and-testing/tools/skill_guard.py start <skill>`
+>   - `python3 skills/skill-authoring-and-testing/tools/skill_guard.py ack <skill> <token>`
+>   - `python3 skills/skill-authoring-and-testing/tools/skill_guard.py gate <skill> [--set key=value]`
+> - `gate` exits `2` if an agent skips `start`/`ack` or if the skill changed, and prints exact `FIX:` lines on exit `1`.
+> - All 5 previously prose-only / CLI-only skills now also have stdlib Python validators + unit tests auto-run by `skill_guard.py selfcheck` (`verify_site_all.py` check 12/12):
+>   - `skills/daily-wrap-and-limits/tools/check_wrap_and_load.py` (`WRAP-1..4`, `LOAD-1..7`)
+>   - `skills/dashboard-build-test/tools/audit_dashboard_report.py` (`DASH-1..4`)
+>   - `skills/keepa-price-verification/tools/check_keepa_budget.py` (`KEEPA-1..4`)
+>   - `skills/paper-deep-dive/tools/audit_paper_edition.py` (`PDD-1..6`)
+>   - `skills/manga-animate/tools/audit_manga_clip.py` (`MANGA-1..4`)
+> - **For Muse:** Tell every worker session to start its turn with `skill_guard.py start <skill>` + `ack`, and require `skill_guard.py gate <skill>` exit `0` before accepting a worker's "done" report!
 
 > **MANDATORY RULES FOR EVERY LANE:**
 > 1. **Undergrad-Engineering Anti-Pedantry (`PED-3` + `EQ-ARITH-1` + `TBL-DEF-1` — READ FIRST, DO NOT OVER-EXPLAIN):** Assume undergraduate engineering math. **STOP** defining obvious algebra, operators, brackets, Greek pronunciations, or emitting trivial pure-arithmetic `.eq-line` cards (`20 = 10 \times 2`, now blocked by `EQ-ARITH-1`), and **NEVER** emit Settings / Defaults / Knob reference tables (`Knob, where it enters / Raise it / Lower it / Default`, `Setting / Default / Source` — now blocked by `TBL-DEF-1`). Explain key parameters in prose or dropdowns only.

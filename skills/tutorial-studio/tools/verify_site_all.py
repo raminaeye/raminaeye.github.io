@@ -31,6 +31,7 @@ def build_checks(resume: str, catalog: str, catalog_json: str) -> list[tuple[str
         ("sidecar-speaker-sync", [sys.executable, "skills/tutorial-studio/tools/sync_sidecar_speakers.py", "--check"]),
         ("studio-unit-tests", [sys.executable, "-W", "ignore::ResourceWarning", "-m", "unittest", "discover", "-s", "skills/tutorial-studio/tests"]),
         ("video-tool-tests", [sys.executable, "-W", "ignore::ResourceWarning", "-m", "unittest", "discover", "-s", "skills/making-videos-that-hold-together/tests"]),
+        ("skill-guard-tests", [sys.executable, "skills/skill-authoring-and-testing/tools/skill_guard.py", "selfcheck"]),
     ]
 
 

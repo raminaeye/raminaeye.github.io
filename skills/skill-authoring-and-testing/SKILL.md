@@ -5,6 +5,14 @@ description: Author, split, refactor, and audit slim routed skills in ASD-STE100
 
 # Skill Authoring, No-Loss Refactor, Rendered Testing, and Role Cards
 
+## Quick Start (Run First)
+
+```bash
+python3 skills/skill-authoring-and-testing/tools/skill_guard.py start skill-authoring-and-testing
+python3 skills/skill-authoring-and-testing/tools/skill_guard.py ack skill-authoring-and-testing <token>
+python3 skills/skill-authoring-and-testing/tools/skill_guard.py gate skill-authoring-and-testing
+```
+
 Design, refactor, and audit repository skills so cold small-context agents execute rules without guessing, and verify web pages, interactive tools, figures, and deliverables in real browsers with measured proof and independent cold-reviewer personas.
 
 ## Stop Checks

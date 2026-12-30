@@ -5,6 +5,14 @@ description: Serialize main-branch pushes through a single slot, verify live and
 
 # GitHub Hygiene
 
+## Quick Start (Run First)
+
+```bash
+python3 skills/skill-authoring-and-testing/tools/skill_guard.py start github-hygiene
+python3 skills/skill-authoring-and-testing/tools/skill_guard.py ack github-hygiene <token>
+python3 skills/skill-authoring-and-testing/tools/skill_guard.py gate github-hygiene
+```
+
 Keep `main`, local worktrees, remote tracking refs, deployed site pages, and session feedback clean on every release pass and daily wrap-up. GitHub hygiene runs inside every wrap-up so unmerged branches and unpushed packages never accumulate.
 
 ## Stop Checks

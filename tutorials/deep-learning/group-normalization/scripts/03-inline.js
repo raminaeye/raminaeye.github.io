@@ -75,17 +75,20 @@
     function drawPlot(G) { var m = fig.querySelector('.gt-marker'); if (!m) return;
       var xy = plotXY(Gs.indexOf(G)); m.setAttribute('cx', xy[0]); m.setAttribute('cy', xy[1]); }
     function draw() { var G = Gs[+sl.value], per = 16 / G, V = normed ? norm(X, G) : X;
-      gv.textContent = ''; sl.setAttribute('aria-valuetext', 'groups');
+      gv.textContent = String(G); sl.setAttribute('aria-valuetext', G + (G === 1 ? ' group, ' : ' groups, ') + per + (per === 1 ? ' channel' : ' channels') + ' per group');
       cells.forEach(function (cs, c) { paint(cs, V[c]); });
       brs.forEach(function (b, k) { if (k >= G) { b.style.display = 'none'; return; } var o = boxOf(k * per, (k + 1) * per - 1);
         b.style.display = ''; b.setAttribute('x', o.x); b.setAttribute('y', o.y); b.setAttribute('width', o.w); b.setAttribute('height', o.h); b.style.stroke = GC[k % 4]; });
       var name = G === 1 ? ' (this is LayerNorm)' : G === 16 ? ' (this is InstanceNorm)' : '';
       rd.textContent = !normed ? 'Raw channels: each has its own level and contrast.' :
-        (G === 1 ? 'one group gets one mean' : G === 16 ? 'each channel gets its own mean' : 'groups of channels; each group gets one mean') + name +
-        ' The amber dot rides the spread curve: more groups, less spread inside each group, but each mean comes from fewer numbers.';
+        (G === 1 ? 'One group gets one mean' : G === 16 ? 'Each channel gets its own mean' : 'Groups of channels; each group gets one mean') + name + '.' +
+        ' The amber dot rides the spread curve: more groups, less spread inside each group, but each mean comes from fewer numbers.' +
+        ' With ' + G + (G === 1 ? ' group' : ' groups') + ' of ' + per + (per === 1 ? ' channel' : ' channels') + ', each mean comes from ' + (per * 9) + ' numbers and the average spread inside a group is ' + spreads[Gs.indexOf(G)].toFixed(2) + '.';
       drawPlot(G);
     }
     sl.addEventListener('input', draw);
+    fig.wtStep = function (ordinal) { sl.value = String(Math.max(0, Math.min(4, ordinal | 0))); normed = true; bt.setAttribute('aria-pressed', 'true'); bt.textContent = 'Normalized'; draw(); };
+    var anchor = document.getElementById('gnGroupTool'); if (anchor) anchor.wtStep = fig.wtStep; var demo = fig.querySelector('.demo'); if (demo) demo.wtStep = fig.wtStep;
     bt.addEventListener('click', function () { normed = !normed; bt.setAttribute('aria-pressed', String(normed)); bt.textContent = normed ? 'Normalized' : 'Raw'; draw(); });
     draw();
   })();

@@ -440,7 +440,7 @@
   /* PODCAST-HOOK (tutorial-podcasts/player/PLAN.md): load the listen row. */
   try {
     var pcs = document.createElement('script');
-    pcs.src = href('podcast-player.js?v=20261231amv');
+    pcs.src = href('podcast-player.js?v=20261231amw');
     pcs.async = true;
     (document.head || document.documentElement).appendChild(pcs);
   } catch (e) { /* nav keeps working */ }
@@ -2317,7 +2317,12 @@
         acceptNode: function (n) {
           var p = n.parentElement;
           if (!p || !n.nodeValue || n.nodeValue.trim().length < 3) return NodeFilter.FILTER_REJECT;
-          if (p.closest('pre,code,a,button,h1,h2,h3,h4,figure,figcaption,table,svg,var,script,style,.reflist,.brefs,.tab-strip,.prereq,.topnav,.code-drop-head,.eq-drop-head,.fig-drop-head,.ref-drop-head,.tbl-drop-head,.term-auto')) return NodeFilter.FILTER_REJECT;
+          /* Never inject inside math. Rendered KaTeX text nodes sit inside prose
+             paragraphs, and raw TeX before KaTeX loads is one prose text node.
+             Wrapping either splits the equation and can leave literal markup
+             showing in it, seed16110. */
+          if (p.closest('pre,code,a,button,h1,h2,h3,h4,figure,figcaption,table,svg,var,script,style,.katex,.eq-line,annotation,math,.reflist,.brefs,.tab-strip,.prereq,.topnav,.code-drop-head,.eq-drop-head,.fig-drop-head,.ref-drop-head,.tbl-drop-head,.term-auto')) return NodeFilter.FILTER_REJECT;
+          if (n.nodeValue.indexOf('\\(') !== -1 || n.nodeValue.indexOf('\\)') !== -1 || n.nodeValue.indexOf('\\[') !== -1 || n.nodeValue.indexOf('$$') !== -1) return NodeFilter.FILTER_REJECT;
           if (!p.closest('p,li,dd,dt,blockquote')) return NodeFilter.FILTER_REJECT;
           return NodeFilter.FILTER_ACCEPT;
         }

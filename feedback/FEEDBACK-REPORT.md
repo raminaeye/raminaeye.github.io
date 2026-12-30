@@ -9715,3 +9715,5 @@ Proof read first hand for this collection. ~/memory/2026-12-29.md and ~/memory/2
 - Every tutorial page.css carries a print break-inside avoid guard for figures, tables, code listings, and quotes, checked by census, not copied page by page from memory.
 - Print orphans census must count orphans rules in page.css, because no lane page kept the first lines of a paragraph or list item from being stranded at the bottom of a printed page.
 - Every tutorial page.css carries a print orphans rule for paragraphs and list items, checked by census, not copied page by page from memory.
+- Print widows census must count widows rules in page.css, because no lane page kept the last lines of a paragraph or list item from being stranded at the top of a printed page.
+- Every tutorial page.css carries a print widows rule for paragraphs and list items, checked by census, not copied page by page from memory.

@@ -332,6 +332,8 @@ def audit_page(repo: str, html_name: str, strict_density: bool = False):
     # DIAG-12: SVG arrow & marker geometry (disconnected arrows, skewed polygon arrowheads, duplicate/unstyled/missing-local markers)
     seen_marker_ids = set()
     for si, svg in enumerate(body.find_all("svg"), 1):
+        if svg.find_parent("svg"):
+            continue
         svg_label = (svg.find_parent("figure").get("id") if svg.find_parent("figure") else None) or svg.get("id") or f"svg#{si}"
         local_marker_ids = set()
         for mk in svg.find_all("marker"):

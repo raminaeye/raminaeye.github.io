@@ -139,6 +139,15 @@ def build_page(repo: str, slug: str, force: bool = False) -> str:
         expected_sha = open(guard_path, encoding="utf-8").read().strip()
         live_sha = hashlib.sha256(open(out_path, "rb").read()).hexdigest()
         if live_sha != expected_sha:
+            src_mtime = max(
+                (os.path.getmtime(os.path.join(r, fn)) for r, _, fns in os.walk(src_dir) for fn in fns),
+                default=0.0,
+            )
+            if os.path.getmtime(out_path) < src_mtime:
+                raise RuntimeError(
+                    f"STALE ROOT ARTIFACT: {slug}.html is older than {src_dir} (left over from before git pull). "
+                    f"Delete root {slug}.html or pass --force."
+                )
             raise RuntimeError(
                 f"GUARD REFUSED OVERWRITE: {slug}.html was edited externally "
                 f"(live={live_sha[:12]} != last_built={expected_sha[:12]}). "

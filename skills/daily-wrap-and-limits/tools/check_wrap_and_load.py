@@ -121,8 +121,22 @@ def check_wrap_record(path: Path) -> list[str]:
     return errs
 
 
+WRAP_TEMPLATE = {
+    "timestamp_et": "2026-12-30T03:15:00-05:00",
+    "trigger": "3am_et_hygiene",
+    "token_pct": 85.0,
+    "sessions_wrapped": ["main"],
+    "pushed_commits": ["<commit-sha>"],
+    "remaining_tasks": ["<next task closest to final>"],
+    "dirty_worktrees": [],
+    "wake_jobs_disabled": False,
+    "system_metrics": {"memory": "8GB", "storage": "40GB", "cache": "2GB"},
+}
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="Check 98% token trigger, VM real-pressure gates, and wrap records.")
+    ap.add_argument("--template", action="store_true", help="Print a ready-to-fill valid wrap.json template")
     ap.add_argument("--tokens", type=float, default=None, help="Current weekly token usage percent (0..100)")
     ap.add_argument("--load", type=float, default=None, help="Current 1m/5m VM load average")
     ap.add_argument("--cpu-5m", type=float, default=0.0, help="Sustained 5m CPU busy percent")
@@ -135,8 +149,11 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--wrap-record", type=str, default=None, help="Path to wrap audit record JSON")
     args = ap.parse_args(argv)
 
+    if args.template:
+        print(json.dumps(WRAP_TEMPLATE, indent=2))
+        return 0
     if args.tokens is None and args.load is None and args.wrap_record is None:
-        ap.error("Pass at least one of --tokens, --load, or --wrap-record.")
+        ap.error("Pass at least one of --tokens, --load, --wrap-record, or --template.")
 
     errors: list[str] = []
     notes: list[str] = []

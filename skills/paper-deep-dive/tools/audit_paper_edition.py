@@ -113,10 +113,29 @@ def audit_file(path: Path) -> list[str]:
     return audit_html(raw)
 
 
+EDITION_TEMPLATE = {
+    "title": "Primary Paper Title",
+    "cadence": "Published every 3 days (72-hour cadence).",
+    "summary": "Readable Unicode math summary, e.g. softmax(Q K^T / √d_k) V.",
+    "figures": [
+        {"id": "fig-1", "kind": "paper", "source": "arxiv_pdf_extract", "caption": "Cleaned paper caption 1."},
+        {"id": "fig-2", "kind": "paper", "source": "arxiv_pdf_extract", "caption": "Cleaned paper caption 2."},
+        {"id": "fig-3", "kind": "paper", "source": "arxiv_pdf_extract", "caption": "Cleaned paper caption 3."},
+        {"id": "fig-4", "kind": "paper", "source": "arxiv_pdf_extract", "caption": "Cleaned paper caption 4."},
+    ],
+}
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="Audit a paper-deep-dive edition (.json or .html) for PDD-1..PDD-6.")
-    ap.add_argument("edition", help="Path to edition file (.json or .html)")
+    ap.add_argument("edition", nargs="?", help="Path to edition file (.json or .html)")
+    ap.add_argument("--template", action="store_true", help="Print a ready-to-fill valid edition.json template")
     args = ap.parse_args(argv)
+    if args.template:
+        print(json.dumps(EDITION_TEMPLATE, indent=2))
+        return 0
+    if not args.edition:
+        ap.error("Pass an edition path or --template.")
     errs = audit_file(Path(args.edition))
     if errs:
         print(f"FAIL ({len(errs)} error(s)):")

@@ -153,12 +153,52 @@ def validate_plan(plan: dict, min_risks: int = 3, min_review_rounds: int = 1) ->
     return errors
 
 
+PLAN_TEMPLATE = {
+    "sources_read": ["skills/README.md"],
+    "steps": [
+        {
+            "id": "S1",
+            "action": "Inspect target files and list exact defects to fix",
+            "expected_output": "List of verified target files and line numbers",
+            "audit_check": "Confirm each target file exists and reproduces the defect",
+        }
+    ],
+    "user_requirements": [
+        {"requirement": "Quote the exact user requirement here", "mapped_step_ids": ["S1"]}
+    ],
+    "explicit_rejects": [
+        {"do_not_do": "Never skip post-build verification", "enforced_by": "S1"}
+    ],
+    "risks_and_mitigations": [
+        {"risk": "Missing an edge case in target files", "mitigation": "Run automated gate across all targets"},
+        {"risk": "Breaking dark or light mode contrast", "mitigation": "Verify rendered 390px dark and light views"},
+        {"risk": "Regressing an existing unit test", "mitigation": "Run verify_site_all.py to exit 0"},
+    ],
+    "adversarial_reviews": [
+        {
+            "round": 1,
+            "flaw_found": "Draft plan lacked a rendered visual check on edited figures",
+            "plan_change_made": "Added 390px dark and light screenshot review before commit",
+        }
+    ],
+    "post_build_audit": [
+        "python3 skills/tutorial-studio/tools/verify_site_all.py"
+    ],
+}
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="Validate a structured task plan JSON before execution.")
-    ap.add_argument("plan", help="Path to plan JSON file")
+    ap.add_argument("plan", nargs="?", help="Path to plan JSON file")
+    ap.add_argument("--template", action="store_true", help="Print a ready-to-fill valid plan.json template")
     ap.add_argument("--min-risks", type=int, default=3, help="Minimum failure risks to identify (default 3)")
     ap.add_argument("--min-reviews", type=int, default=1, help="Minimum adversarial review rounds (default 1)")
     args = ap.parse_args()
+    if args.template:
+        print(json.dumps(PLAN_TEMPLATE, indent=2))
+        return 0
+    if not args.plan:
+        ap.error("Provide a plan JSON path or pass --template")
 
     data = json.loads(Path(args.plan).read_text(encoding="utf-8"))
     errors = validate_plan(data, min_risks=args.min_risks, min_review_rounds=args.min_reviews)

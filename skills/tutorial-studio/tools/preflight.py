@@ -114,6 +114,7 @@ def main():
     stray_root = [
         f for f in changed
         if "/" not in f and f.endswith(".html") and f not in NON_TUTORIAL_HTML
+        and os.path.isfile(os.path.join(repo, f))
     ]
     # Also check working tree root for any leftover tutorial HTMLs
     for p in glob.glob(os.path.join(repo, "*.html")):

@@ -150,6 +150,34 @@ class TestSkillGuard(unittest.TestCase):
             ok = run_guard(["gate", "toy-skill", "--set", "rc=0"], env=env, repo=root)
             self.assertEqual(ok.returncode, 0, ok.stdout)
 
+            # --dry-run must work without --set placeholders
+            dry_ph = run_guard(["gate", "toy-skill", "--dry-run"], env=env, repo=root)
+            self.assertEqual(dry_ph.returncode, 0, dry_ph.stdout)
+            self.assertIn("[DRY ] toy-gate", dry_ph.stdout)
+
+            # --only selects a single gate and rejects unknown gate names
+            only_ok = run_guard(["gate", "toy-skill", "--only", "toy-gate", "--set", "rc=0"], env=env, repo=root)
+            self.assertEqual(only_ok.returncode, 0, only_ok.stdout)
+            only_bad = run_guard(["gate", "toy-skill", "--only", "no-such-gate"], env=env, repo=root)
+            self.assertEqual(only_bad.returncode, 2, only_bad.stdout)
+
+    def test_template_flags_produce_passing_json(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            t = Path(tmp)
+            cases = [
+                (REPO_ROOT / "skills/feedback-and-governance/tools/audit_plan.py", []),
+                (REPO_ROOT / "skills/daily-wrap-and-limits/tools/check_wrap_and_load.py", ["--wrap-record"]),
+                (REPO_ROOT / "skills/dashboard-build-test/tools/audit_dashboard_report.py", []),
+                (REPO_ROOT / "skills/paper-deep-dive/tools/audit_paper_edition.py", []),
+            ]
+            for idx, (tool, flag) in enumerate(cases):
+                gen = subprocess.run([sys.executable, str(tool), "--template"], capture_output=True, text=True)
+                self.assertEqual(gen.returncode, 0, gen.stdout + gen.stderr)
+                p = t / f"tpl_{idx}.json"
+                p.write_text(gen.stdout, encoding="utf-8")
+                chk = subprocess.run([sys.executable, str(tool)] + flag + [str(p)], capture_output=True, text=True)
+                self.assertEqual(chk.returncode, 0, f"{tool.name} template failed validation:\n{chk.stdout}\n{chk.stderr}")
+
     def test_validate_catches_bad_spec_rules(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp) / "repo"

@@ -116,10 +116,34 @@ def audit_file(path: Path) -> list[str]:
     return audit_markdown(text)
 
 
+REPORT_TEMPLATE = {
+    "user_job": "One-sentence description of the user decision this dashboard serves.",
+    "surfaces": [
+        {"name": "Desktop main view", "state": "verified", "evidence": "1280px live reload screenshot verified."},
+        {"name": "Mobile main view", "state": "verified", "evidence": "390px live reload screenshot verified."},
+    ],
+    "fixes": [
+        {
+            "name": "Example central fix",
+            "status": "done",
+            "central_fix": "Fixed in central data/render layer",
+            "production_readback": "Confirmed on live reloaded page",
+            "standing_guard": "Added automated regression check",
+        }
+    ],
+}
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="Audit dashboard-build-test verification report (.json or .md).")
-    ap.add_argument("report", help="Path to verification report (.json or .md)")
+    ap.add_argument("report", nargs="?", help="Path to verification report (.json or .md)")
+    ap.add_argument("--template", action="store_true", help="Print a ready-to-fill valid report.json template")
     args = ap.parse_args(argv)
+    if args.template:
+        print(json.dumps(REPORT_TEMPLATE, indent=2))
+        return 0
+    if not args.report:
+        ap.error("Pass a report path or --template.")
     errs = audit_file(Path(args.report))
     if errs:
         print(f"FAIL ({len(errs)} error(s)):")

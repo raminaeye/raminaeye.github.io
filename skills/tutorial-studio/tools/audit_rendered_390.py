@@ -943,27 +943,28 @@ def audit_page_390(repo: Path, html_rel: str, themes: tuple[str, ...] = ("dark",
 
 def main() -> int:
     ap = argparse.ArgumentParser(description="Rendered 390px dark & light audit for any or all tutorials.")
-    ap.add_argument("html", nargs="?", help="Tutorial slug or HTML path (e.g. rl-alignment.html)")
+    ap.add_argument("html", nargs="*", help="One or more tutorial slugs or HTML paths (e.g. ddpg alphazero)")
     ap.add_argument("--all", action="store_true", help="Audit all modular tutorials in tutorials/*/*/")
-    ap.add_argument("--workers", type=int, default=4, help="Parallel Chrome workers for --all (default 4)")
+    ap.add_argument("--workers", type=int, default=4, help="Parallel Chrome workers (default 4)")
     ap.add_argument("--json-out", default="", help="Optional path to write full JSON results")
     ap.add_argument("--repo", default=".", help="Repository root")
     args = ap.parse_args()
     repo = Path(args.repo).resolve()
-    if args.all:
-        slugs = discover_all_tutorial_slugs(repo)
+    if args.all or len(args.html) > 1:
+        slugs = discover_all_tutorial_slugs(repo) if args.all else [h[:-5] if h.endswith(".html") else h for h in args.html]
         res = audit_all_390(repo, slugs, workers=args.workers)
         if args.json_out:
             Path(args.json_out).write_text(json.dumps(res, indent=2), encoding="utf-8")
         passing = [s for s in slugs if not res.get(s, {}).get("errors")]
         failing = [s for s in slugs if res.get(s, {}).get("errors")]
-        print(f"audit_rendered_390 (--all): {len(passing)}/{len(slugs)} passed, {len(failing)} failed")
+        label = "--all" if args.all else f"{len(slugs)} slugs"
+        print(f"audit_rendered_390 ({label}): {len(passing)}/{len(slugs)} passed, {len(failing)} failed")
         for s in failing:
             print(f"  FAIL {s}: " + " | ".join(res[s]["errors"]))
         return 1 if failing else 0
     if not args.html:
-        ap.error("Provide a tutorial slug/HTML path or pass --all")
-    html_rel = args.html if args.html.endswith(".html") else f"{args.html}.html"
+        ap.error("Provide one or more tutorial slugs/HTML paths or pass --all")
+    html_rel = args.html[0] if args.html[0].endswith(".html") else f"{args.html[0]}.html"
     errs, meta = audit_page_390(repo, html_rel)
     if errs:
         print(f"audit_rendered_390 ({html_rel}): {len(errs)} issue(s)")

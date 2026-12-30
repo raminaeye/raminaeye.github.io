@@ -7,8 +7,8 @@ Updated 2026-12-30 (`HEAD` after `316daadcd`, cache `wt-sw-1363` / `wt-static-v1
 >   - `python3 skills/skill-authoring-and-testing/tools/skill_guard.py list`
 >   - `python3 skills/skill-authoring-and-testing/tools/skill_guard.py start <skill>`
 >   - `python3 skills/skill-authoring-and-testing/tools/skill_guard.py ack <skill> <token>`
->   - `python3 skills/skill-authoring-and-testing/tools/skill_guard.py gate <skill> [--set key=value]`
-> - `gate` exits `2` if an agent skips `start`/`ack` or if the skill changed, and prints exact `FIX:` lines on exit `1`.
+>   - `python3 skills/skill-authoring-and-testing/tools/skill_guard.py gate <skill> [--only <gate>] [--set key=value]`
+> - `gate` exits `2` if an agent skips `start`/`ack` or if the skill changed, and prints exact `FIX:` lines on exit `1`. Use `--template` on `audit_plan.py`, `check_wrap_and_load.py`, `audit_dashboard_report.py`, and `audit_paper_edition.py` to print a ready-to-fill valid JSON skeleton before editing.
 > - All 5 previously prose-only / CLI-only skills now also have stdlib Python validators + unit tests auto-run by `skill_guard.py selfcheck` (`verify_site_all.py` check 12/12):
 >   - `skills/daily-wrap-and-limits/tools/check_wrap_and_load.py` (`WRAP-1..4`, `LOAD-1..7`)
 >   - `skills/dashboard-build-test/tools/audit_dashboard_report.py` (`DASH-1..4`)

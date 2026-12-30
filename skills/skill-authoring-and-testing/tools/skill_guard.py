@@ -303,7 +303,15 @@ def receipt_state(skill: str, token: str) -> str:
     return "OK"
 
 
-def cmd_gate(repo: Path, skills_dir: Path, skill: str, sets: dict[str, str], run_all: bool, dry_run: bool) -> int:
+def cmd_gate(
+    repo: Path,
+    skills_dir: Path,
+    skill: str,
+    sets: dict[str, str],
+    run_all: bool,
+    dry_run: bool,
+    only: str | None = None,
+) -> int:
     try:
         spec = load_spec(skills_dir, skill)
     except SpecError as exc:
@@ -316,13 +324,24 @@ def cmd_gate(repo: Path, skills_dir: Path, skill: str, sets: dict[str, str], run
         print(f"Run: python3 {GUARD_REL} start {skill}   then   python3 {GUARD_REL} ack {skill} <token>")
         return 2
 
+    selected = spec["gates"]
+    if only:
+        selected = [g for g in selected if g["name"] == only]
+        if not selected:
+            names = [g["name"] for g in spec["gates"]]
+            print(f"STOP: unknown gate '{only}' for {skill}. Valid gates: {names}")
+            return 2
+
     plan = []
     missing_all: set[str] = set()
-    for gt in spec["gates"]:
+    for gt in selected:
+        if gt.get("slow") and not run_all and not only and not dry_run:
+            plan.append((gt, [], []))
+            continue
         argv, missing = render_cmd(gt["cmd"], sets)
         missing_all.update(missing)
         plan.append((gt, argv, missing))
-    if missing_all:
+    if missing_all and not dry_run:
         need = "".join(f" --set {m}=VALUE" for m in sorted(missing_all))
         print(f"STOP: missing values {sorted(missing_all)}. Run again with:{need}")
         return 2
@@ -332,7 +351,7 @@ def cmd_gate(repo: Path, skills_dir: Path, skill: str, sets: dict[str, str], run
     ran = 0
     for gt, argv, _ in plan:
         name = gt["name"]
-        if gt.get("slow") and not run_all:
+        if gt.get("slow") and not run_all and not only:
             skipped_slow.append(name)
             print(f"[SKIP] {name} (slow gate; add --all before you claim done)")
             continue
@@ -453,6 +472,7 @@ def build_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("gate")
     p.add_argument("skill")
     p.add_argument("--set", action="append", default=[], metavar="name=value")
+    p.add_argument("--only", default=None, help="Run only one named gate")
     p.add_argument("--all", action="store_true", help="Also run slow gates")
     p.add_argument("--dry-run", action="store_true")
     p = sub.add_parser("validate")
@@ -484,7 +504,7 @@ def main(argv: list[str] | None = None) -> int:
                 return 2
             k, v = item.split("=", 1)
             sets[k.strip()] = v
-        return cmd_gate(repo, skills_dir, args.skill, sets, args.all, args.dry_run)
+        return cmd_gate(repo, skills_dir, args.skill, sets, args.all, args.dry_run, args.only)
     return 2
 
 

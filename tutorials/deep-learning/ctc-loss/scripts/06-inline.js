@@ -52,5 +52,13 @@
      slider.setAttribute('aria-valuetext', 'frame 1 of 8');
      document.addEventListener('DOMContentLoaded', draw);
      if (document.readyState !== 'loading') setTimeout(draw, 0);
+     var wtDemo = document.getElementById('t4Demo');
+     if (wtDemo && slider) wtDemo.wtStep = function (ordinal) {
+       var lo = +slider.min || 1, hi = +slider.max || lo;
+       slider.value = String(Math.min(hi, lo + Math.max(0, ordinal | 0)));
+       t = parseInt(slider.value, 10) - 1;
+       if (tv) tv.textContent = t + 1;
+       draw();
+     };
    })();
    

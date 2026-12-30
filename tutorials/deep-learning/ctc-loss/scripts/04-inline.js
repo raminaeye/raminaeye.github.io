@@ -96,5 +96,11 @@
        });
      });
      draw();
+     var wtDemo = document.getElementById('t3Demo');
+     if (wtDemo) wtDemo.wtStep = function (ordinal) {
+       var extLen = ext(word).length;
+       sel = Math.max(0, Math.min(extLen - 1, ordinal | 0));
+       draw();
+     };
    })();
    

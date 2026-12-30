@@ -311,5 +311,10 @@
        drawArrows();
      });
      dpRest();
+     if (demo) demo.wtStep = function (ordinal) {
+       stop(0);
+       rowsFilled = Math.max(0, Math.min(T, ordinal | 0));
+       render();
+     };
    })();
    

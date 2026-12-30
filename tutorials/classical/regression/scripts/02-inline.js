@@ -613,5 +613,10 @@
       });
       new MutationObserver(function(){ draw(); }).observe(document.documentElement, {attributes:true, attributeFilter:['data-theme']});
       reset();
+      if (demo) demo.wtStep = function (ordinal) {
+        var lo = +itSlider.min || 50, hi = +itSlider.max || lo, stepN = +itSlider.step || 10;
+        itSlider.value = String(Math.min(hi, lo + Math.max(0, ordinal | 0) * stepN));
+        restAtEnd();
+      };
     })();
     

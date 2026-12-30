@@ -135,5 +135,13 @@ function c2TwoSpecs(cv, top, bottom, refDb, labels, floorDb) {
   window.addEventListener('resize', function () { drawT1(); holdHeight(); });
   drawT1(); holdHeight();
   document.addEventListener('sitemath:ready', function () { holdHeight(); });   /* P88: re-measure and re-highlight once KaTeX has rendered */
+  var wtT1 = document.getElementById('ssT1');
+  if (wtT1 && aS) wtT1.wtStep = function (ordinal) {
+    var lo = +aS.min || 1, hi = +aS.max || lo, stepN = +aS.step || 0.5;
+    aS.value = String(Math.min(hi, lo + Math.max(0, ordinal | 0) * stepN));
+    drawT1();
+  };
+  var wtW = document.getElementById('ssW1');
+  if (wtW) wtW.wtStep = function (ordinal) { stop(); go(ordinal | 0); };
 })();
 

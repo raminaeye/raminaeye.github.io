@@ -180,5 +180,17 @@ function c2TwoSpecs(cv, top, bottom, refDb, labels, floorDb) {
   slA.addEventListener('input', drawT2);
   window.addEventListener('resize', function () { drawT1(); drawT2(); });
   drawT1(); drawT2();
+  var wtT1 = document.getElementById('wT1');
+  if (wtT1 && sl) wtT1.wtStep = function (ordinal) {
+    var lo = +sl.min || 0, hi = +sl.max || lo, stepN = +sl.step || 1;
+    sl.value = String(Math.min(hi, lo + Math.max(0, ordinal | 0) * stepN));
+    drawT1();
+  };
+  var wtT2 = document.getElementById('wT2');
+  if (wtT2 && slA) wtT2.wtStep = function (ordinal) {
+    var lo = +slA.min || 0, hi = +slA.max || lo, stepN = +slA.step || 1;
+    slA.value = String(Math.min(hi, lo + Math.max(0, ordinal | 0) * stepN));
+    drawT2();
+  };
 })();
 

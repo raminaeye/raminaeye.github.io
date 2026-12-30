@@ -57,5 +57,11 @@
   slider.addEventListener('input', draw);
   window.addEventListener('resize', draw);
   draw();
+  var wtDemo = document.getElementById('psdT1');
+  if (wtDemo && slider) wtDemo.wtStep = function (ordinal) {
+    var lo = +slider.min || 0, hi = +slider.max || lo, step = +slider.step || 1;
+    slider.value = String(Math.min(hi, lo + Math.max(0, ordinal | 0) * step));
+    draw();
+  };
 })();
 

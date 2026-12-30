@@ -214,5 +214,12 @@
      });
      buildGrid();
      render();
+     var wtDemo = document.getElementById('postDemo');
+     if (wtDemo) wtDemo.wtStep = function (ordinal) {
+       postStopPlay(0);
+       mode = (ordinal | 0) > 0 ? 'trained' : 'untrained';
+       picked = null;
+       render();
+     };
    })();
    

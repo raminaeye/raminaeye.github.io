@@ -230,5 +230,12 @@
        reset();
      });
      reset(); path = cfg.preset.slice(); render();
+     var wtDemo = document.getElementById('ctcDemo');
+     if (wtDemo) wtDemo.wtStep = function (ordinal) {
+       ctcStopPlay(0);
+       var n = Math.max(0, Math.min(cfg.T, (ordinal | 0) + 1));
+       path = cfg.preset.map(function (v, i) { return i < n ? v : -1; });
+       render();
+     };
    })();
    

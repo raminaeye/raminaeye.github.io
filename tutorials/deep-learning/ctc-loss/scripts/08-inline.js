@@ -224,5 +224,11 @@
      });
      wSlider.setAttribute('aria-valuetext', 'beam width ' + width + ', kept per frame');
      frame = 3; reserveHeight(); render();
+     if (demo) demo.wtStep = function (ordinal) {
+       stop(0);
+       frame = Math.max(0, Math.min(3, ordinal | 0));
+       previewing = false;
+       render();
+     };
    })();
    

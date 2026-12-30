@@ -223,5 +223,19 @@
   window.addEventListener('resize', function () { holdHeight(); drawT2(); drawT3(); });
   holdHeight(); drawT2(); drawT3();
   document.addEventListener('sitemath:ready', function () { holdHeight(); });
+  var wtW = document.getElementById('ftW1');
+  if (wtW) wtW.wtStep = function (ordinal) { stop(); go(ordinal | 0); };
+  var wtT2 = document.getElementById('ftT2');
+  if (wtT2 && sl) wtT2.wtStep = function (ordinal) {
+    var lo = +sl.min || 1, hi = +sl.max || lo, stepN = +sl.step || 1;
+    sl.value = String(Math.min(hi, lo + Math.max(0, ordinal | 0) * stepN));
+    drawT2();
+  };
+  var wtT3 = document.getElementById('ftT3');
+  if (wtT3) wtT3.wtStep = function (ordinal) {
+    cur = names[Math.max(0, Math.min(names.length - 1, ordinal | 0))];
+    Array.prototype.forEach.call(sb, function (x) { x.classList.toggle('on', x.getAttribute('data-s') === cur); });
+    drawT3();
+  };
 })();
 

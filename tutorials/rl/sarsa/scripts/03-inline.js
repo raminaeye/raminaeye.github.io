@@ -96,5 +96,10 @@
         if (card) Array.prototype.forEach.call(card.querySelectorAll('[data-eqline]'), function (e) { e.classList.toggle('eq-active', LINE[st].indexOf(+e.getAttribute('data-eqline')) >= 0); });
       }
       draw();
+      var wtDemo = document.getElementById('sarsaWalk');
+      if (wtDemo) wtDemo.wtStep = function (ordinal) {
+        st = Math.max(0, Math.min(NSTEP - 1, ordinal | 0));
+        draw();
+      };
     })();
     

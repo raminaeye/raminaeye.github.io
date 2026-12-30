@@ -87,5 +87,11 @@
     draw();
     if (liveTimer) { clearTimeout(liveTimer); liveTimer = null; }
     live.textContent = stats.textContent;
+    var wtDemo = document.getElementById('dinoDemo');
+    if (wtDemo && sl) wtDemo.wtStep = function (ordinal) {
+      var lo = +sl.min || 0, hi = +sl.max || lo, stepN = +sl.step || 1;
+      sl.value = String(Math.min(hi, lo + Math.max(0, ordinal | 0) * stepN));
+      draw();
+    };
   })();
   

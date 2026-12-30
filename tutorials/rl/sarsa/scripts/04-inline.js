@@ -176,6 +176,12 @@
       }
       eS.addEventListener('input', function () { atRest(); });
       atRest();
+      var wtDemo = document.getElementById('sarsaTool');
+      if (wtDemo && eS) wtDemo.wtStep = function (ordinal) {
+        var lo = +eS.min || 0, hi = +eS.max || lo, stepN = +eS.step || 1;
+        eS.value = String(Math.min(hi, lo + Math.max(0, ordinal | 0) * stepN));
+        atRest();
+      };
       window.sarsaTool = { state: function () {
         return { eps: EPSV[+eS.value], epsName: EPST[+eS.value], seed: SEEDS[seedIdx], epQ: epQ, epS: epS, fallsQ: fallsQ, fallsS: fallsS, routeQ: rowWord(route(Q)), routeS: rowWord(route(S)), labQ: labQ.textContent, labS: labS.textContent, running: !!timer, restShown: restShown };
       } };

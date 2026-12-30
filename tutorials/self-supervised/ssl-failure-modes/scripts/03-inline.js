@@ -241,5 +241,13 @@
     window.addEventListener('resize', draw);
     jitter.addEventListener('change', function(){ stop(); stage = -1; playBtn.dataset.paused = ''; draw(); });
     draw();
+    var wtDemo = document.getElementById('ovDemo');
+    if (wtDemo && slider) wtDemo.wtStep = function (ordinal) {
+      stop();
+      stage = -1;
+      var lo = +slider.min || 0, hi = +slider.max || lo, stepN = +slider.step || 1;
+      slider.value = String(Math.min(hi, lo + Math.max(0, ordinal | 0) * stepN));
+      draw();
+    };
   })();
   

@@ -47,4 +47,9 @@
   resetBtn.addEventListener('click',function(){stop(); show(order[0]);});
   dots.forEach(function(d){d.addEventListener('click',function(){stop(); show(d.getAttribute('data-step'));});});
   show(order[0]);
+  var wtDemo = document.getElementById('byolWalk');
+  if (wtDemo) wtDemo.wtStep = function (ordinal) {
+    stop();
+    show(order[Math.max(0, Math.min(order.length - 1, ordinal | 0))]);
+  };
 })();

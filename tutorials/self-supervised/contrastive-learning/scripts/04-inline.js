@@ -344,6 +344,12 @@
       rzT = setTimeout(function(){ draw('silent'); }, 150);
     });
     draw();
+    var wtDemo = document.getElementById('tauDemo');
+    if (wtDemo && slider) wtDemo.wtStep = function (ordinal) {
+      var lo = +slider.min || 0, hi = +slider.max || lo, stepN = +slider.step || 1;
+      slider.value = String(Math.min(hi, lo + Math.max(0, ordinal | 0) * stepN));
+      draw('now');
+    };
   })();
 
   

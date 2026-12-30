@@ -9787,3 +9787,9 @@ Proof read first hand for this collection. ~/memory/2026-12-29.md and ~/memory/2
 - Every tutorial page.css carries a print-color-adjust exact rule for print, checked by census, not copied page by page from memory.
 - Page margin census must count at-page rules in page.css, because no lane page set a print page margin, so printed tutorials fell back to browser default margins that vary by printer dialog.
 - Every tutorial page.css carries an at-page margin rule, checked by census, not copied page by page from memory.
+
+## Feedback since wave125, 2026-12-30 about 10:34 EST, collect only
+- Wave125 landed head e2fad1b with checks897 underline position and isolation and feedback since wave124, verify 11 of 11, full viewport rendered 390 718 820 dark light overflow minus 15 scrollbar gutter, dropsOpen 0, Previous Next named, screenshots viewed as reader with words colored, feedback open, ear marker KaTeX phone site bytes UNTESTED.
+- Learn transfer proof replies arrived from many lanes with reader judgment rule 12 commit 406dce36 named and unread items named plainly, acknowledgement is not adoption, rendered adoption owed per lane on next package full screen folded and unfolded both themes.
+- Collect feedback and test on a screen continuously, words colored in most tutorials, Menu pill never covers prose, terrible generic diagrams, cramped messy diagrams, real image and video representation, and better than Sebastian remain open until Ramin confirms on his phone. Audio stays paused until pages pass 10 reviews. Scaling waits phone trio check, Loop parked, resume gated.
+- Held stft grey rmsprop flowchart21 jog26 sac note3, checks871 census only, html blocked 8, deep blocked 3, agents2 held 3, llm1 waiting CTC comments then decoding chooser named. Transformer checks898 pkg1 and pkg2 ready at wave126 start, checks899 building named.

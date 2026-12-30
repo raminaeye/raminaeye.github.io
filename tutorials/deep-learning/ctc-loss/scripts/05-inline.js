@@ -54,18 +54,14 @@
      function fmt(x) { return x.toFixed(4); }
      var RM = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-     /* white-to-alpha-blue linear heat over [0, global max] (the cells are alpha values); unreachable zeros stay gray */
+     /* blue alpha heat over [0, global max] (the cells are alpha values), faint to strong so it reads in both themes; unreachable zeros stay dark */
      var GMAX = 0;
      (function () {
        for (var t = 0; t < T; t++) for (var s = 0; s < S; s++) if (AL[t][s] > GMAX) GMAX = AL[t][s];
      })();
      function alphaHeat(t) {
-       return [Math.round(255 - t * (255 - 127)), Math.round(255 - t * (255 - 179)), Math.round(255 - t * (255 - 213))];
+       return 'rgba(96,165,250,' + (0.08 + 0.82 * t).toFixed(3) + ')';
      }
-     function mixNewest(rgb) {
-       return [Math.round(rgb[0] * 0.72 + 36 * 0.28), Math.round(rgb[1] * 0.72 + 113 * 0.28), Math.round(rgb[2] * 0.72 + 163 * 0.28)];
-     }
-     function rgbStr(rgb) { return 'rgb(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ')'; }
 
      /* stay/step/skip arrows: an SVG overlay positioned over the table */
      var svgNS = 'http://www.w3.org/2000/svg';
@@ -236,10 +232,8 @@
              td.classList.add('dp-zero');
            } else {
              var ht = v / GMAX;
-             var rgb = alphaHeat(ht);
-             var newest = (t === rowsFilled - 1);
-             if (newest) rgb = mixNewest(rgb);
-             td.style.background = rgbStr(rgb);
+             if (t === rowsFilled - 1) ht = Math.min(1, ht + 0.25);
+             td.style.setProperty('background', alphaHeat(ht), 'important'); /* shared dark td rule is !important, heat must win */
              td.style.color = 'var(--fig-ink)';
            }
          } else {
@@ -258,7 +252,7 @@
        var std = cellAt(r, sp);
        if (std) {
          std.classList.add('dp-spot');
-         std.style.background = 'var(--fig-blue)';
+         std.style.setProperty('background', 'var(--fig-blue)', 'important');
          std.style.color = '#fff';
        }
        if (r === 0) {

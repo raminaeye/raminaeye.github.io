@@ -164,7 +164,7 @@
             visible source; a picked cell (the path pi) takes the P purple fill */
          var p = cfg.probs[t][v];
          var picked = path[t] === v;
-         td.style.background = picked ? 'var(--fig-violet)' : 'rgba(165,87,26,' + (0.05 + 0.75 * p).toFixed(3) + ')';
+         td.style.setProperty('background', picked ? 'var(--fig-violet)' : 'rgba(165,87,26,' + (0.05 + 0.75 * p).toFixed(3) + ')', 'important'); /* shared dark td rule is !important, heat must win */
          td.style.color = picked ? '#fff' : 'var(--fig-ink)';
        });
        updateReadout();

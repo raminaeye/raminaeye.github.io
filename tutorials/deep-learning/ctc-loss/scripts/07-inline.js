@@ -133,7 +133,7 @@
            var t = parseInt(td.getAttribute('data-t'), 10);
            var s = parseInt(td.getAttribute('data-s'), 10);
            var g = c.ga[t][s];
-           td.style.background = 'rgba(11,110,110,' + (0.05 + 0.95 * g / c.gmax).toFixed(3) + ')';
+           td.style.setProperty('background', 'rgba(11,110,110,' + (0.05 + 0.95 * g / c.gmax).toFixed(3) + ')', 'important'); /* shared dark td rule is !important, heat must win */
            td.style.color = (g / c.gmax > 0.68) ? '#fff' : 'var(--fig-ink)';
            if (picked && picked.t === t && picked.s === s) td.classList.add('picked');
            else td.classList.remove('picked');

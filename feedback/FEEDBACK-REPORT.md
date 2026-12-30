@@ -9916,3 +9916,9 @@ Proof read first hand for this collection. ~/memory/2026-12-29.md and ~/memory/2
 - Math svg strict xml patch did not apply on likelihood-em and regression figures at fresh origin and was skipped exact, not forced. Transformer checks913 building for wave145, checks871 census only, held stft grey rmsprop flowchart21 jog26 sac note3 named.
 - Usage 35 percent flat below roughly 1 point per hour pace, reset Jan 3 at 9:43 PM EST, required pace about 0.63 points per hour. Landing checked first, no landing failure, html 8 waiting, deep 3 blocked, agents2 3 held.
 - Collect feedback and test on a screen continuously, words colored in most tutorials, Menu pill never covers prose, terrible generic diagrams, cramped messy diagrams, real image and video representation, and better than Sebastian remain open until Ramin confirms on his phone. Audio stays paused until pages pass 10 reviews. Scaling waits phone trio check, Loop parked, resume gated.
+
+## Feedback since wave145 first slots, 2026-12-30 about 14:54 EST, collect only
+- Ramin ordered stop pushing for 30 minutes at 14:22 ET, wave145 cancelled mid checks913 h1 slot, hold ended 14:52 ET and landing resumed. Earlier wave145 slots already landed feedback b9e0b23 and checks913 h2 53938a0, not relanded.
+- Seed16110 at 14:28 ET, equations messed up on muse-glimmer-1-5, literal var class term markup inside KaTeX subscript and prose cut at right edge. Fix lands first on resume, generic injector guard so coloring never injects inside KaTeX or raw TeX, feedback open until phone confirms.
+- Origin moved through fba7c17 210b698 23d5ed5 5b8b688 6e86cdf during the hold, reconciled fresh before resuming. Checks871 census only, held stft grey rmsprop flowchart21 jog26 sac note3 named.
+- Usage 35 percent flat below roughly 1 point per hour pace, reset Jan 3 at 9:43 PM EST. Ear marker KaTeX phone site bytes UNTESTED, feedback not cleared.

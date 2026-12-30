@@ -41,6 +41,7 @@
             lab.setAttribute('y', (my - 8).toFixed(1));
             lab.setAttribute('text-anchor', state.idx === 4 ? 'end' : 'start');
             $('seRVal').textContent = String(stop.r);
+            $('seR').setAttribute('aria-valuetext', 'reduction ratio ' + stop.r);
             var out = $('seGateReadout');
             if (state.on) {
                 out.textContent = 'r ' + stop.r + ', ' + stop.w.toFixed(1) + 'M weights.';

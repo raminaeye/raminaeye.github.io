@@ -39,6 +39,7 @@
         for (var j = 0; j < dots.length; j++) {
             dots[j].addEventListener('click', function () { show(+this.getAttribute('data-s')); });
         }
+        root.wtStep = function (ordinal) { show(Math.max(0, Math.min(2, ordinal | 0))); };
         show(0);
     })();
     

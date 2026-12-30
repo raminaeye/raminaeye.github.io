@@ -36,22 +36,6 @@
      var PTS12 = BLUE.concat(ORANGE);
      var SVA = { x: -1.5, y: 0.1 }, SVB = { x: 1.5, y: 0.1 };
 
-     /* Circles for steps 4-5: 8 inner (class +1), 12 outer (class -1),
-        angles evenly spaced, radius jitter from seed 20261011. */
-     var RINGS = (function () {
-       var r = mulberry32(20261011), out = [], i, a, rad;
-       for (i = 0; i < 8; i++) {
-         a = i * 2 * Math.PI / 8;
-         rad = 0.8 + (r() - 0.5) * 0.24;
-         out.push({ x: rad * Math.cos(a), y: rad * Math.sin(a), cls: 1, rad: rad });
-       }
-       for (i = 0; i < 12; i++) {
-         a = i * 2 * Math.PI / 12;
-         rad = 2.2 + (r() - 0.5) * 0.24;
-         out.push({ x: rad * Math.cos(a), y: rad * Math.sin(a), cls: -1, rad: rad });
-       }
-       return out;
-     })();
 
      /* Canvas text scales with canvas.width / canvas.clientWidth so labels
         stay at 12px or larger when the canvas shrinks to phone widths. */
@@ -148,25 +132,7 @@
        ctx.lineTo(px(x2), py(y2));
        ctx.stroke();
      }
-     function axisLabels(xLab, yLab) {
-       ctx.font = FS + 'px sans-serif';
-       ctx.fillStyle = tok('--fig-muted');
-       ctx.textAlign = 'center';
-       ctx.fillText(xLab, (V.padL + W - V.padR) / 2, H - Math.round(6 * SC));
-       ctx.save();
-       ctx.translate(Math.round(12 * SC), (V.padT + H - V.padB) / 2);
-       ctx.rotate(-Math.PI / 2);
-       ctx.fillText(yLab, 0, 0);
-       ctx.restore();
-     }
 
-     /* Two persistent scenes (the sanctioned two-scene exception: one scene
-        cannot hold the linear-margin concept and the kernel-lift concept
-        legibly). Steps 1-3 share the linear scene: dataset, candidate
-        separators, boundary, support vectors, and margin, fully drawn every
-        step; the highlight moves separators -> support vectors -> margin.
-        Steps 4-5 share the rings scene: rings + lifted view, fully drawn;
-        the highlight moves rings -> lift. */
      /* The walk steps name lines on the real cards above the demo, the
         multi-card shape pca uses. Step 1 names no card. The old single
         walk card lines were primal line 0, primal line 1, hinge line 1
@@ -275,118 +241,6 @@
        });
      }
 
-     function drawRingsScene(hi) {
-       /* step 4: the rings fill the canvas (the lift is not shown yet);
-          step 5: rings (dimmed) left, lifted right */
-       var i, r, p, q, X, Y, vi;
-       var showLift = (hi === 'lift');
-       var RG = showLift ? [0, 0, W / 2, H] : [0, 0, W, H];
-       var LG = [W / 2, 0, W / 2, H];
-       withAlpha(showLift ? 0.32 : 1, function () {
-         ctx.fillStyle = tok('--fig-muted');
-         ctx.font = FS + 'px sans-serif';
-         ctx.textAlign = 'center';
-         ctx.fillText('rings', RG[0] + RG[2] / 2, RG[1] + Math.round(14 * SC));
-         var padT = Math.round(24 * SC), padB = Math.round(30 * SC), padL = Math.round(30 * SC);
-         var side = Math.min(RG[2] - padL - Math.round(12 * SC), RG[3] - padT - padB);
-         var ox = RG[0] + padL + (RG[2] - padL - Math.round(12 * SC) - side) / 2, oy = RG[1] + padT;
-         function qx(x) { return ox + (x + 3) / 6 * side; }
-         function qy(y) { return oy + (3 - y) / 6 * side; }
-         ctx.strokeStyle = tok('--fig-grid');
-         ctx.lineWidth = Math.max(1, Math.round(SC));
-         ctx.strokeRect(ox, oy, side, side);
-         ctx.fillStyle = tok('--fig-muted');
-         var vs = [-2, 0, 2];
-         ctx.textAlign = 'center';
-         for (vi = 0; vi < vs.length; vi++) ctx.fillText(String(vs[vi]), qx(vs[vi]), oy + side + Math.round(16 * SC));
-         ctx.textAlign = 'right';
-         for (vi = 0; vi < vs.length; vi++) ctx.fillText(String(vs[vi]), ox - Math.round(6 * SC), qy(vs[vi]) + Math.round(4 * SC));
-         r = Math.max(2, Math.round(3.2 * SC));
-         for (i = 0; i < RINGS.length; i++) {
-           p = RINGS[i]; X = qx(p.x); Y = qy(p.y);
-           ctx.beginPath();
-           if (p.cls === 1) ctx.arc(X, Y, r, 0, 2 * Math.PI);
-           else ctx.rect(X - r, Y - r, 2 * r, 2 * r);
-           ctx.fillStyle = p.cls === 1 ? tok('--fig-teal') : tok('--fig-rose');
-           ctx.fill();
-           ctx.strokeStyle = tok('--fig-bg');
-           ctx.lineWidth = Math.max(1, Math.round(1.2 * SC));
-           ctx.stroke();
-         }
-         ctx.strokeStyle = tok('--fig-muted');
-         ctx.lineWidth = Math.max(1, Math.round(1.6 * SC));
-         ctx.setLineDash([Math.round(6 * SC), Math.round(5 * SC)]);
-         ctx.beginPath();
-         ctx.moveTo(qx(1.2), qy(-3));
-         ctx.lineTo(qx(1.2), qy(3));
-         ctx.stroke();
-         ctx.setLineDash([]);
-         /* name the dashed line on the line itself, in the empty band above
-            the outer ring */
-         ctx.font = '400 ' + FS + 'px sans-serif';
-         ctx.fillStyle = tok('--fig-muted');
-         var lab = 'straight cut fails', lw = ctx.measureText(lab).width;
-         var ly0 = oy + Math.round(13 * SC);
-         if (!showLift) {
-           if (qx(1.2) - ox - Math.round(8 * SC) >= lw) { ctx.textAlign = 'right'; haloText(lab, qx(1.2) - Math.round(5 * SC), ly0); }
-           else { ctx.textAlign = 'left'; haloText(lab, qx(1.2) + Math.round(5 * SC), ly0); }
-         }
-       });
-       if (showLift) {
-         ctx.fillStyle = tok('--fig-muted');
-         ctx.font = FS + 'px sans-serif';
-         ctx.textAlign = 'center';
-         var padT = Math.round(24 * SC), padB = Math.round(40 * SC);
-         var ox = LG[0] + Math.round(40 * SC), oy = LG[1] + padT;
-         var pw = LG[2] - Math.round(40 * SC) - Math.round(12 * SC);
-         var ph = LG[3] - padT - padB;
-         ctx.fillText('lifted', ox + pw / 2, LG[1] + Math.round(14 * SC));
-         function lx(x) { return ox + x / 2.9 * pw; }
-         function ly(y) { return oy + ph - (y + 0.5) / 6.4 * ph; }
-         ctx.strokeStyle = tok('--fig-grid');
-         ctx.lineWidth = Math.max(1, Math.round(SC));
-         ctx.strokeRect(ox, oy, pw, ph);
-         ctx.fillStyle = tok('--fig-muted');
-         var xs = [0, 1, 2], ys = [0, 2, 4];
-         ctx.textAlign = 'center';
-         for (vi = 0; vi < xs.length; vi++) ctx.fillText(String(xs[vi]), lx(xs[vi]), oy + ph + Math.round(16 * SC));
-         ctx.textAlign = 'right';
-         for (vi = 0; vi < ys.length; vi++) ctx.fillText(String(ys[vi]), ox - Math.round(6 * SC), ly(ys[vi]) + Math.round(4 * SC));
-         r = Math.max(2, Math.round(3.4 * SC));
-         for (i = 0; i < RINGS.length; i++) {
-           q = RINGS[i]; X = lx(q.rad); Y = ly(q.rad * q.rad);
-           ctx.beginPath();
-           if (q.cls === 1) ctx.arc(X, Y, r, 0, 2 * Math.PI);
-           else ctx.rect(X - r, Y - r, 2 * r, 2 * r);
-           ctx.fillStyle = q.cls === 1 ? tok('--fig-teal') : tok('--fig-rose');
-           ctx.fill();
-           ctx.strokeStyle = tok('--fig-bg');
-           ctx.lineWidth = Math.max(1, Math.round(1.2 * SC));
-           ctx.stroke();
-         }
-         ctx.strokeStyle = tok('--fig-ink');
-         ctx.lineWidth = Math.max(2, Math.round(2.5 * SC));
-         ctx.beginPath();
-         ctx.moveTo(lx(0), ly(2.5));
-         ctx.lineTo(lx(2.9), ly(2.5));
-         ctx.stroke();
-         ctx.font = '400 ' + FS + 'px sans-serif';
-         ctx.fillStyle = tok('--fig-ink'); ctx.textAlign = 'left';
-         haloText('flat cut', lx(0) + Math.round(6 * SC), ly(2.5) - Math.round(7 * SC));
-         ctx.font = FS + 'px sans-serif';
-         ctx.fillStyle = tok('--fig-muted');
-         ctx.textAlign = 'center';
-         /* keep the axis title inside the canvas on narrow phones */
-         var xtw = ctx.measureText('distance from center').width;
-         var xtc = Math.max(LG[0] + xtw / 2 + 2, Math.min(LG[0] + LG[2] - xtw / 2 - Math.round(3 * SC), ox + pw / 2));
-         ctx.fillText('distance from center', xtc, LG[1] + LG[3] - Math.round(6 * SC));
-         ctx.save();
-         ctx.translate(LG[0] + Math.round(12 * SC), oy + ph / 2);
-         ctx.rotate(-Math.PI / 2);
-         ctx.fillText('lifted height', 0, 0);
-         ctx.restore();
-       }
-     }
 
      var steps = [
        {

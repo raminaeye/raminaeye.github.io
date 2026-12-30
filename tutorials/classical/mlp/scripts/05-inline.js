@@ -206,12 +206,6 @@
        if (Math.abs(t - Math.round(t)) < 0.001) return STAGES[Math.round(t) - 1].name;
        return STAGES[lo].name + '  ->  ' + STAGES[lo + 1].name;
      }
-     function stageAcc(t) {
-       var tc = Math.min(4, Math.max(1, t));
-       var lo = Math.floor(tc) - 1, f = tc - Math.floor(tc);
-       if (lo >= 3) return STAGES[3].acc;
-       return STAGES[lo].acc;  /* hold the source model's numbers during a transition */
-     }
      var playTimer = null;
      var STOPS = [];
      for (var si = 1; si <= 4; si++) STOPS.push(si);

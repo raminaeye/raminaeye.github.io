@@ -156,11 +156,6 @@
        }
      }
 
-     function scopeText(k) {
-       if (k < 10) return 'Fewer eigenfaces than the rest value.';
-       if (k === 10) return 'The rest value.';
-       return 'More eigenfaces than the rest value.';
-     }
      function update() {
        kCur = parseInt(slider.value, 10);
        if (!isFinite(kCur)) kCur = 10;

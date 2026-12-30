@@ -142,10 +142,6 @@
         v = Math.min(100, Math.max(0, v));
         return Math.pow(10, -2 + v * 2.39794 / 100);
       }
-      function fmtLr(lr) {
-        if (lr >= 0.01) return lr.toFixed(3);
-        return lr.toExponential(1);
-      }
 
       /* Pure preview simulation: run `steps` GD steps from (w1,w2,b) without
          touching the live state. Used for the at-rest preview. */

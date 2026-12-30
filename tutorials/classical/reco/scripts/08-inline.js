@@ -86,7 +86,6 @@ function hoFit(R, lam, full) {
   }
   return { errTr: errTr, errHo: errHo, J: J, snaps: snaps, mu: mu };
 }
-function hoAll(R) { return HO.LAMS.map(function (l) { return hoFit(R, l); }); }
 /* readout: one line, one number (the hidden error); the two error curves are
    drawn on the strip, and the slider shows the step. Rev 3 drops the step and
    the rated error from the text (P87 readout sweep, 2026-11-10). */

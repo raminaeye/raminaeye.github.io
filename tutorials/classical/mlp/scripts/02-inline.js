@@ -213,24 +213,6 @@
          ', fit mean squared error ' + fit.mse.toFixed(4));
      }
 
-     /* Scroll-stability (2026-10-09): the rest text ("hinges: 3 | fit not yet
-        drawn | press Play or drag the slider") wraps to 2 lines at 390px while
-        the Play readout ("hinges: 1 | fit MSE: 1.1788") fits on one, so the
-        div shrank 49->24px at the first Play tick, moving the page. Reserve
-        the tallest variant's height. Follows the r3scroll reserve pattern. */
-     function reserveHingeStats() {
-       var prev = stats.innerHTML, max = 0, i;
-       var samples = [
-         'fit MSE: <strong>0.0412</strong>',
-         'fit MSE: <strong>1.1788</strong>'
-       ];
-       for (i = 0; i < samples.length; i++) {
-         stats.innerHTML = samples[i];
-         max = Math.max(max, stats.getBoundingClientRect().height);
-       }
-       stats.innerHTML = prev;
-       stats.style.minHeight = Math.ceil(max) + 'px';
-     }
      var HSEQ = [1, 2, 3, 4, 5, 6, 7, 8];
      function tick() {
        if (playN > HSEQ.length) { stop(); playN = 1; return; }

@@ -849,16 +849,6 @@
          })();
        });
      }
-     function backToRest(why) {
-       cancelP();
-       mode = 'tsne';
-       pcaBtn.textContent = 'Show PCA';
-       seedCount = 0;
-       freshStart(2026);
-       statsNote = why + ' changed, so the map restarts from a fresh gray scatter.';
-       playBtn.disabled = false;
-       draw(); updateStats();
-     }
 
      playBtn.addEventListener('click', function () {
        if (playBtn.disabled) return;

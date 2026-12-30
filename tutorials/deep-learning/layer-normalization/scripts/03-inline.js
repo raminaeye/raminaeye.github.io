@@ -63,7 +63,8 @@
       hO.setAttribute('aria-valuenow', off.toFixed(1)); hS.setAttribute('aria-valuenow', sc.toFixed(1));
       hO.setAttribute('aria-valuetext', Math.abs(off) < 0.15 ? 'no shift' : off > 0 ? 'shifted up' : 'shifted down');
       hS.setAttribute('aria-valuetext', sc > 1.05 ? 'stretched' : sc < 0.95 ? 'squeezed' : 'unstretched');
-      rd.textContent = Math.abs(off) < 0.15 ? 'No offset: LayerNorm and RMSNorm give the same output.' : 'Offset added: LayerNorm removes it; RMSNorm keeps it in the shape.';
+      var rm = 0; rms(x).forEach(function (v) { rm += v; }); rm /= D;
+      rd.textContent = (Math.abs(off) < 0.15 ? 'No offset: LayerNorm and RMSNorm give the same output.' : 'Offset added: LayerNorm removes it; RMSNorm keeps it in the shape.') + ' Offset ' + off.toFixed(1) + ', stretch ' + sc.toFixed(1) + ' times. LayerNorm output mean 0.00, RMSNorm output mean ' + rm.toFixed(2) + '.';
     }
     function toY(ev) { var r = svg.getBoundingClientRect(); return (ev.clientY - r.top) * 360 / r.height; }
     function toX(ev) { var r = svg.getBoundingClientRect(); return (ev.clientX - r.left) * 400 / r.width; }
@@ -77,6 +78,8 @@
     drag(hS, function (ev) { sc = Math.max(0.3, Math.min(1.6, 0.3 + (toX(ev) - 45) / 298.75 * 1.3)); });
     hO.addEventListener('keydown', function (e) { if (e.key === 'ArrowUp') off = Math.min(2, off + 0.2); else if (e.key === 'ArrowDown') off = Math.max(-2, off - 0.2); else return; if (Math.abs(off) < 0.1) off = 0; e.preventDefault(); draw(); });
     hS.addEventListener('keydown', function (e) { if (e.key === 'ArrowUp' || e.key === 'ArrowRight') sc = Math.min(1.6, sc + 0.1); else if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') sc = Math.max(0.3, sc - 0.1); else return; e.preventDefault(); draw(); });
+    var stepFn = function (ordinal) { var p = [[0, 1], [1, 1], [1, 1.6]][Math.max(0, Math.min(2, ordinal | 0))]; off = p[0]; sc = p[1]; draw(); };
+    fig.wtStep = stepFn; document.getElementById('lnRmsTool').wtStep = stepFn;
     draw();
   })();
 })();
@@ -103,9 +106,10 @@
     pin.setAttribute('d', curve(mu, sd)); pout.setAttribute('d', curve(bias, gain));
     dots.forEach(function (c, i) { var v = gain * (raw[i] - mu) / sd + bias;
       c.setAttribute('cx', X(v)); c.setAttribute('cy', '222'); });
-    rd.textContent = t < 0.3 ? 'With a small learned gain the teal dots huddle near the shift, narrower than the raw token. The raw amber dots never move.' :
+    sl.setAttribute('aria-valuetext', 'learned gain ' + gain.toFixed(2));
+    rd.textContent = (t < 0.3 ? 'With a small learned gain the teal dots huddle near the shift, narrower than the raw token. The raw amber dots never move.' :
       t < 0.75 ? 'LayerNorm centers the token at zero, then the learned gain stretches the teal curve and dots to a chosen spread. The raw amber dots never move.' :
-      'With a large learned gain the teal curve spreads wider than the raw token, undoing the squeeze where that helps. The raw amber dots never move.';
+      'With a large learned gain the teal curve spreads wider than the raw token, undoing the squeeze where that helps. The raw amber dots never move.') + ' Learned gain ' + gain.toFixed(2) + ', so the teal spread is ' + gain.toFixed(2) + ' against the raw spread ' + sd.toFixed(2) + '.';
   }
   sl.addEventListener('input', draw);
   var demo = document.getElementById('lnDistTool');

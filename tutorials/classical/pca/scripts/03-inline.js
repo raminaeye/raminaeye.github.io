@@ -26,7 +26,6 @@
      })();
      var stats = document.getElementById('faceStats');
      var canvas = document.getElementById('faceCanvas');
-     var scopeNote = document.getElementById('kScopeNote');
      if (!slider || !canvas || !canvas.getContext || !P) return;
      var ctx = canvas.getContext('2d');
      function tok(name, fb) { var v = getComputedStyle(document.body || document.documentElement).getPropertyValue(name).trim(); return v || fb; }

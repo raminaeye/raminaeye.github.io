@@ -162,7 +162,7 @@ function hoNear0(snap) {
   }
   var plA = dyn.appendChild(el('polyline', { 'class': 'ho-ctr' })), plB = dyn.appendChild(el('polyline', { 'class': 'ho-cho' }));
   var curA = dyn.appendChild(el('circle', { r: 4.5, 'class': 'ho-dot' })), curB = dyn.appendChild(el('circle', { r: 5, 'class': 'ho-ring' }));
-  var rtx = read.firstChild, hs = read.lastChild;
+  var rtx = read.firstChild;
   var li = 2, pos = NP - 1;
   function draw() {
     var f = fit(li), s = f.snaps[pos], step = HO.POS[pos], i, u, p, k;

@@ -6,7 +6,7 @@
    envelope exp(-t/3); STFT frame 256, hop 128, Hann, magnitude, 129x92.
    SVD by Jacobi eigendecomposition of M^T M (92x92), as in the base svdDemo. */
 (function(){
-  var SR=8000, DUR=1.5, NSAMP=12000, FRAME=256, HOP=128, NBIN=129, NFR=92, NBAR=32, NTILE=6, DBIN=64;
+  var SR=8000, NSAMP=12000, FRAME=256, HOP=128, NBIN=129, NFR=92, NBAR=32, NTILE=6, DBIN=64;
   /* Canvas colours come from the --fig-* theme tokens so the spectrograms
      are dark native; rgb fallbacks only cover a missing token. */
   function tokenRgb(name, fallback){

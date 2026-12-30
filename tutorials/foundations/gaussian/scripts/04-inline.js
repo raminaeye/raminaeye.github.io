@@ -11,7 +11,7 @@
   var g = {}; ['axis','dist','units','para','bell','area'].forEach(function(k){ g[k] = SD.el('g', {id: 'fig-2-' + k}, root); });
   SD.el('line', {x1: 6, y1: Y0, x2: 334, y2: Y0, style: 'stroke:var(--fig-muted);stroke-width:1.5px'}, g.axis);
   SD.el('line', {x1: C, y1: Y0 - 6, x2: C, y2: Y0 + 6, style: 'stroke:' + BLUE + ';stroke-width:3px'}, g.axis);
-  var cl = SD.txt('centre', {x: C, y: Y0 + 24, 'text-anchor': 'middle', style: 'font-size:11.5px;font-weight:400;fill:' + BLUE}, g.axis);
+  SD.txt('centre', {x: C, y: Y0 + 24, 'text-anchor': 'middle', style: 'font-size:11.5px;font-weight:400;fill:' + BLUE}, g.axis);
   SD.el('circle', {cx: px(X), cy: Y0, r: 6, style: 'fill:' + OR}, g.axis);
   SD.txt('x', {x: px(X), y: Y0 + 24, 'text-anchor': 'middle', style: 'font-size:11.5px;font-weight:400;font-style:italic;fill:' + OR}, g.axis);
   var mk = SD.el('marker', {id: 'f2-arr', viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 6, markerHeight: 6, orient: 'auto-start-reverse'}, SD.el('defs', {}, svg));

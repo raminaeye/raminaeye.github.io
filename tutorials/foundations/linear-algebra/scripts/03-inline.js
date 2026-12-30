@@ -259,7 +259,7 @@
     sqP.style.fill = cc; sqP.style.stroke = cc;
     dot.style.display = flat && lc1 < 1e-9 && lc2 < 1e-9 ? '' : 'none'; dot.style.fill = PURPLE;
     /* the turn from column 1 to column 2, counterclockwise when det > 0 and clockwise when det < 0 */
-    var a1 = Math.atan2(c1[1], c1[0]), a2 = Math.atan2(c2[1], c2[0]), delta = flat ? 0 : Math.acos(Math.max(-1, Math.min(1, (c1[0] * c2[0] + c1[1] * c2[1]) / (lc1 * lc2))));
+    var a1 = Math.atan2(c1[1], c1[0]), delta = flat ? 0 : Math.acos(Math.max(-1, Math.min(1, (c1[0] * c2[0] + c1[1] * c2[1]) / (lc1 * lc2))));
     var showArc = !flat && lc1 >= 0.75 && lc2 >= 0.75 && delta > 12 * Math.PI / 180, arcBox = null;
     arc.style.display = showArc ? '' : 'none';
     if (showArc) {

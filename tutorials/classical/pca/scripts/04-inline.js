@@ -81,8 +81,6 @@
        R.strokeRect(x - 5.5, y - 5.5, w + 11, h + 11);
      }
 
-     var personIds = P.meta.face_person_id;
-
      function drawS1() {
        drawGray(mean, 210, 90, 220, 0, 1);
        focal(210, 90, 220, 220);

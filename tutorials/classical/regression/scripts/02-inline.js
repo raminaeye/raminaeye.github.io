@@ -291,7 +291,7 @@
         ctx.save();
         ctx.font = '' + FS + 'px sans-serif'; ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--fig-rose').trim();
         ctx.textAlign = 'right';
-        var lyb = Yp(yb), lyLab = iy1 - 4 * SC;
+        var lyLab = iy1 - 4 * SC;
         ctx.textAlign = 'left';
         ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--fig-bg').trim(); ctx.lineWidth = 4 * SC; ctx.lineJoin = 'round';
         ctx.textAlign = 'right'; ctx.strokeText('fitted line', ix1 - 4 * SC, lyLab);

@@ -26,7 +26,7 @@
     root.appendChild(mdefs);
     var wline = line(a, 118, 'fa-w' + (done ? ' done' : '')); wline.setAttribute('marker-end', 'url(#' + (done ? 'fa-arr-done' : 'fa-arr') + ')'); root.appendChild(wline);
     var t = Math.atan2(w[1], w[0]), hx = C + 118 * Math.cos(t), hy = C - 118 * Math.sin(t), h = 11;
-    var bx = hx - h * Math.cos(t), by = hy + h * Math.sin(t);
+    var by = hy + h * Math.sin(t);
     var dx = Math.cos(t), dy = -Math.sin(t), nx = -dy, ny = dx; if (ny > 0 || (ny === 0 && nx > 0)) { nx = -nx; ny = -ny; }
     var tx = hx + 6 * dx + 16 * nx, ty = hy + 6 * dy + 16 * ny;
     var wl = el('text', { x: Math.max(10, Math.min(250, tx)), y: Math.max(16, Math.min(252, ty + 5)), 'text-anchor': 'middle', style: 'font-size:15px;font-weight:400;font-style:italic' }); wl.textContent = 'w'; root.appendChild(wl);

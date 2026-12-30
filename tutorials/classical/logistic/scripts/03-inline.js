@@ -16,7 +16,6 @@
       var pick = 0;
       var x1v = L.PX[pick], x2v = L.PY[pick];
       var z = w1 * x1v + w2 * x2v + b, p = L.sigmoid(z);
-      var pS = p.toFixed(2);
 
       /* Step 4: one gradient step on this post alone, the update rule from
          the cross-entropy gradient: w_j <- w_j - alpha*(p - y)*x_j, y = 1,
@@ -24,7 +23,6 @@
       var ALPHA = 1.0, err = p - 1;
       var tw1 = w1 - ALPHA * err * x1v, tw2 = w2 - ALPHA * err * x2v, tb = b - ALPHA * err;
       var zTilt = tw1 * x1v + tw2 * x2v + tb, pT = L.sigmoid(zTilt);
-      var pTS = pT.toFixed(2);
 
       var outcomes = [
         'Counts window 0 and game 1, weights minus 2.514 and 2.842, bias minus 0.613. Score z = 2.842 minus 0.613 = 2.229.',

@@ -269,4 +269,6 @@
     });
     renderUwEq();
     go(0);
+    var wtDemo = document.getElementById('uwStep');
+    if (wtDemo) wtDemo.wtStep = function (ordinal) { go(ordinal | 0); };
   })();

@@ -74,5 +74,14 @@
             });
         }
         render();
+        var wtDemo = document.getElementById('batchingWidget');
+        if (wtDemo) wtDemo.wtStep = function (ordinal) {
+            bwMode = (ordinal | 0) === 0 ? 'joint' : 'robin';
+            var modes = document.querySelectorAll('.bw-mode');
+            for (var i = 0; i < modes.length; i++) {
+                modes[i].classList.toggle('active', modes[i].getAttribute('data-mode') === bwMode);
+            }
+            render();
+        };
     })();
     

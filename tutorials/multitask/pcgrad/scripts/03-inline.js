@@ -149,6 +149,10 @@
             st.style.minHeight = mx + "px";
         }
         setBeat(1);
+        var wtDemo = document.getElementById("pcgradStepper");
+        if (wtDemo) wtDemo.wtStep = function (ordinal) {
+            setBeat(Math.max(1, Math.min(4, (ordinal | 0) + 1)));
+        };
         document.addEventListener("DOMContentLoaded", function () { setBeat(beat); reserveStage(); });
         reserveStage();
         window.addEventListener("resize", reserveStage);

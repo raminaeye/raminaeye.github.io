@@ -257,5 +257,15 @@
 
         stageTitle.innerHTML = REST_TITLE;
         render(WSTAR);
+        var wtDemo = document.getElementById('paretoDemo');
+        if (wtDemo && slider) wtDemo.wtStep = function (ordinal) {
+            stopPlay();
+            var lo = +slider.min || 0, hi = +slider.max || lo, stepN = +slider.step || 0.01;
+            slider.value = String(Math.min(hi, lo + Math.max(0, ordinal | 0) * stepN));
+            var w = parseFloat(slider.value);
+            if (Math.abs(w - WSTAR) < 0.005) w = WSTAR;
+            narrateFor(w);
+            render(w);
+        };
     })();
     

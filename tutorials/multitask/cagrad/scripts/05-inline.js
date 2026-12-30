@@ -480,5 +480,12 @@
             raceResizeT = setTimeout(function () { if (!playing) reserveRaceHeights(); }, 150);
         });
         document.addEventListener("sitemath:ready", function () { if (!playing) reserveRaceHeights(); });
+        var wtDemo = document.getElementById("cgDemo");
+        if (wtDemo) wtDemo.wtStep = function (ordinal) {
+            var starts = document.querySelectorAll(".cg-start");
+            startIdx = Math.max(0, Math.min(starts.length - 1, ordinal | 0));
+            starts.forEach(function (x, i) { x.classList.toggle("on", i === startIdx); });
+            resetAll();
+        };
     })();
     

@@ -388,5 +388,7 @@
         document.addEventListener("sitemath:ready", function () { reserveOut(); reserveEq(); });
         render(0);
         document.addEventListener("DOMContentLoaded", function () { render(cur); });
+        var wtDemo = document.getElementById("cgStep");
+        if (wtDemo) wtDemo.wtStep = function (ordinal) { go(ordinal | 0); };
     })();
     

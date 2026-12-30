@@ -379,4 +379,9 @@
     }
     render(0);
     document.addEventListener("DOMContentLoaded", function () { render(cur); });
+    var wtDemo = document.getElementById('mgdaStep');
+    if (wtDemo) wtDemo.wtStep = function (ordinal) {
+      cur = Math.max(0, Math.min(STEPS.length - 1, ordinal | 0));
+      render(cur);
+    };
   })();

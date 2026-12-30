@@ -679,7 +679,7 @@ var NS = "http://www.w3.org/2000/svg";
                 e.preventDefault();
             });
             update();
-            return { reset: function () { g1 = { x: 3, y: 1 }; g2 = { x: -1, y: 2 }; update(); } };
+            return { reset: function () { g1 = { x: 3, y: 1 }; g2 = { x: -1, y: 2 }; update(); }, step: function (n) { g1 = { x: 3, y: 1 - Math.max(0, n) * 0.4 }; update(); } };
         })();
 
         /* ---------------- Figure 10: projection (old panel c) ---------------- */
@@ -968,10 +968,14 @@ var NS = "http://www.w3.org/2000/svg";
                 e.preventDefault();
             });
             update();
-            return { reset: function () { g1 = { x: 3, y: -1 }; update(); } };
+            return { reset: function () { g1 = { x: 3, y: -1 }; update(); }, step: function (n) { g1 = { x: 3, y: -1 + Math.max(0, n) * 0.4 }; update(); } };
         })();
 
         document.getElementById("mkDotReset").addEventListener("click", function () { B.reset(); });
         document.getElementById("mkProjReset").addEventListener("click", function () { Pc.reset(); });
+        var dotDemo = document.getElementById("mkDotDemo");
+        var kitDemo = document.getElementById("mathKitDemo");
+        if (dotDemo) dotDemo.wtStep = function (ordinal) { B.step(ordinal | 0); };
+        if (kitDemo) kitDemo.wtStep = function (ordinal) { Pc.step(ordinal | 0); };
     })();
     

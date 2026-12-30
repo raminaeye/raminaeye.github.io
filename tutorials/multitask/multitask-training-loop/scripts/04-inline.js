@@ -43,6 +43,7 @@
       dots[d].addEventListener('click', function () { show(parseInt(this.getAttribute('data-i'), 10)); });
     }
     show(0);
+    root.wtStep = function (ordinal) { show(ordinal | 0); };
   }
 
   /* ---------------- Tool 3: scale one task's loss ---------------- */
@@ -113,6 +114,12 @@
     }
     slider.addEventListener('input', upd);
     upd();
+    var t3 = document.getElementById('t3Demo');
+    if (t3) t3.wtStep = function (ordinal) {
+      var lo = +slider.min || -1, hi = +slider.max || lo, stepN = +slider.step || 0.01;
+      slider.value = String(Math.min(hi, lo + Math.max(0, ordinal | 0) * stepN));
+      upd();
+    };
   }
 
   /* ---------------- Tool 2: Adam momentum self-running loop ---------------- */
@@ -304,5 +311,19 @@
     } else { onScreen = true; halfSeen = true; }
     if (!reduce) requestAnimationFrame(tick);
     window.__t2 = { state: function () { return { mode: mode, frame: k + 1, beta: beta, fade: fade, onScreen: onScreen, paused: paused }; } };
+    var t2 = document.getElementById('t2Demo');
+    if (t2) t2.wtStep = function (ordinal) {
+      var betas = ['0.0', '0.5', '0.9', '0.99'];
+      var next = betas[Math.max(0, Math.min(betas.length - 1, ordinal | 0))];
+      paused = true;
+      mode = 'still';
+      xf = null;
+      fade = 1;
+      k = 0;
+      if (next !== beta) setBeta(next, false);
+      paused = true;
+      mode = 'still';
+      draw();
+    };
   }
 })();

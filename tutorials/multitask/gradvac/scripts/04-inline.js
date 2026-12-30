@@ -324,6 +324,10 @@
         init();
         render(1);
         document.addEventListener('DOMContentLoaded', function () { render(cur); });
+        var wtDemo = document.getElementById('wvDemo');
+        if (wtDemo) wtDemo.wtStep = function (ordinal) {
+            render(Math.max(1, Math.min(5, (ordinal | 0) + 1)));
+        };
         /* KaTeX builds the .eqt spans after this script runs; re-sync then. */
         document.addEventListener('sitemath:ready', function () {
             syncEq('wvDemoEq', EQMAP[cur - 1].lines, EQMAP[cur - 1].terms);

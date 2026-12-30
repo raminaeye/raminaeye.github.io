@@ -409,6 +409,15 @@
             render();
         });
         render();
+        var wtDemo = document.getElementById('lossStackLandscape');
+        var wtSl = document.getElementById('lsK');
+        if (wtDemo && wtSl) wtDemo.wtStep = function (ordinal) {
+            var lo = +wtSl.min || 2, hi = +wtSl.max || lo, stepN = +wtSl.step || 1;
+            wtSl.value = String(Math.min(hi, lo + Math.max(0, ordinal | 0) * stepN));
+            lsK = parseInt(wtSl.value, 10);
+            lsWatch = -1;
+            render();
+        };
     })();
     
     /* ---------- Backward pass cost: full method against sampled tasks ---------- */

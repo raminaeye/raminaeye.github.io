@@ -104,5 +104,12 @@
 
 
         render();
+        var wtDemo = document.getElementById("uncDemo");
+        if (wtDemo && sliders[2]) wtDemo.wtStep = function (ordinal) {
+            var sl = sliders[2], lo = +sl.min || 0.3, hi = +sl.max || lo, stepN = +sl.step || 0.05;
+            sl.value = String(Math.min(hi, lo + Math.max(0, ordinal | 0) * stepN));
+            sig[2] = parseFloat(sl.value);
+            render();
+        };
     })();
     

@@ -519,5 +519,11 @@
         });
 
         update(false);
+        var wtDemo = document.getElementById("cgBallDemo");
+        if (wtDemo) wtDemo.wtStep = function (ordinal) {
+            var n = Math.max(0, ordinal | 0);
+            d = n === 0 ? g0.slice() : clampBall([g0[0] + n * 0.15, g0[1] - n * 0.1]);
+            update(false);
+        };
     })();
     

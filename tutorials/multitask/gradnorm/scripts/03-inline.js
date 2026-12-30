@@ -407,6 +407,15 @@
     });
 
     recompute();
+    var wtDemo = document.getElementById('gnSim');
+    var wtSl = document.getElementById('gnScale');
+    if (wtDemo && wtSl) wtDemo.wtStep = function (ordinal) {
+      stopPlay();
+      var lo = +wtSl.min || 30, hi = +wtSl.max || lo, stepN = +wtSl.step || 10;
+      wtSl.value = String(Math.min(hi, lo + Math.max(0, ordinal | 0) * stepN));
+      state.S2 = +wtSl.value;
+      recompute();
+    };
   })();
 
   

@@ -783,5 +783,13 @@
         renderRest();
         gvLastW = window.innerWidth;
         reserveStageHeight();
+        var wtDemo = document.getElementById('gvDemo');
+        if (wtDemo && el.target) wtDemo.wtStep = function (ordinal) {
+            stopPlay();
+            var lo = +el.target.min || -0.5, hi = +el.target.max || lo, stepN = +el.target.step || 0.02;
+            el.target.value = String(Math.min(hi, lo + Math.max(0, ordinal | 0) * stepN));
+            st.target = parseFloat(el.target.value);
+            renderRest();
+        };
     })();
     

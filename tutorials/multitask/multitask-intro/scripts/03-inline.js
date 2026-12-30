@@ -35,5 +35,10 @@
             render();
         });
         render();
+        demo.wtStep = function (ordinal) {
+            var n = Math.max(0, ordinal | 0);
+            w1El.value = String(Math.min(+w1El.max || 2, (+w1El.min || 0) + n * (+w1El.step || 0.1)));
+            render();
+        };
     })();
     

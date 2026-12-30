@@ -276,6 +276,8 @@
     document.addEventListener('sitemath:ready', function () {
       syncEq('gsStepEq', EQMAP[cur].lines, EQMAP[cur].terms);
     });
+    var wtDemo = document.getElementById('gsStep');
+    if (wtDemo) wtDemo.wtStep = function (ordinal) { go(ordinal | 0); };
     var lastLY = LY;
     window.addEventListener('resize', function () {
       var w = svg.getBoundingClientRect().width || window.innerWidth;

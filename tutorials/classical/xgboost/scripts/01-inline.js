@@ -1,7 +1,7 @@
 if (window.hljs) hljs.highlightAll();
 /* Figure 1 leaf price slider: the dashed price line cuts the candidate
    leaf gain bars, the teal net part above the line shrinks, and the
-   readout recomputes from the same gains. Illustrative units. */
+   readout recomputes from the same gains. */
 document.addEventListener('DOMContentLoaded', function () {
   var ctl = document.getElementById('xgb-map-price');
   var val = document.getElementById('xgb-map-price-val');
@@ -24,7 +24,7 @@ document.addEventListener('DOMContentLoaded', function () {
     line.setAttribute('y2', y);
     val.textContent = price.toFixed(1);
     out.textContent = survive + ' of ' + nets.length +
-      ' survive, net gain ' + net.toFixed(1) + ' illustrative units';
+      ' survive, net gain ' + net.toFixed(1);
   }
   ctl.addEventListener('input', update);
   update();

@@ -101,7 +101,7 @@ bars.setAttribute('aria-label', (complete ? 'The sentence is complete. The bars 
 
 /* Figure 4 phone redraw: query token changes attention shares, residual
    norm before Add and Norm, and output probabilities. Shares are a
-   softmax over illustrative scores, so they add to one. */
+   softmax over the drawn scores, so they add to one. */
 (function () {
   var slider = document.getElementById('tf3Token');
   if (!slider) return;
@@ -137,7 +137,7 @@ bars.setAttribute('aria-label', (complete ? 'The sentence is complete. The bars 
     var top = sh.indexOf(Math.max.apply(null, sh));
     document.getElementById('tf3Readout').textContent =
       tokens[q] + ' puts ' + Math.round(sh[top] * 100) + '% of its attention share on ' +
-      tokens[top] + ', in illustrative units. Its residual norm is ' + before.toFixed(2) +
+      tokens[top] + '. Its residual norm is ' + before.toFixed(2) +
       ' before Add and Norm and 1.00 after, and Paris gets ' +
       Math.round(out[0] * 100) + '% of the output probability.';
   }

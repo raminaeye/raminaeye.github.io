@@ -108,25 +108,26 @@ var RS = (function () {
     }
     if (s <= 3) {
       if (s >= 1) RS.arrow(g, X(w0), ly + 50, X(w0 + dataStep), ly + 50, gc, 3);
-      RS.txt(g, 'data step', X(w0 + dataStep) - 8, ly + 50, { a: 'right', s: 14, c: gc });
-      if (s >= 2) { RS.arrow(g, X(w0), ly + 74, X(w0 - .45 * w0), ly + 74, lc, 3); RS.txt(g, 'L2 pull', X(w0 - .45 * w0) - 8, ly + 74, { a: 'right', s: 14, c: lc }); }
+      RS.txt(g, 'data step', X(w0 + dataStep) - 8, ly + 50, { a: 'right', s: 15, c: gc });
+      if (s >= 2) { RS.arrow(g, X(w0), ly + 74, X(w0 - .45 * w0), ly + 74, lc, 3); RS.txt(g, 'L2 pull', X(w0 - .45 * w0) - 8, ly + 74, { a: 'right', s: 15, c: lc }); }
       if (s === 3) { wNow = w0 + dataStep - .45 * w0; g.globalAlpha = .35; dot(w0, wc); g.globalAlpha = 1; }
       dot(wNow, wc, s === 3 ? 'shrunk' : 'weight');
     } else if (s <= 5) {
       RS.arrow(g, X(w0), ly + 50, X(w0 + dataStep), ly + 50, gc, 3);
-      RS.txt(g, 'data step', X(w0 + dataStep) - 8, ly + 50, { a: 'right', s: 14, c: gc });
+      RS.txt(g, 'data step', X(w0 + dataStep) - 8, ly + 50, { a: 'right', s: 15, c: gc });
       var push = s === 4 ? .2 : .42;
       RS.arrow(g, X(w0), ly + 74, X(w0 - push), ly + 74, lc, 3);
-      RS.txt(g, s === 4 ? 'L1 push' : 'shrink would cross zero', X(w0 - push) - 8, ly + 74, { a: 'right', s: 14, c: lc });
+      RS.txt(g, s === 4 ? 'L1 push' : 'shrink would cross zero', X(w0 - push) - 8, ly + 74, { a: 'right', s: 15, c: lc });
       if (s === 5) { g.save(); g.setLineDash([5, 4]); g.strokeStyle = lc; g.lineWidth = 2; g.beginPath(); g.moveTo(X(0), ly - 40); g.lineTo(X(0), ly + 88); g.stroke(); g.restore(); g.globalAlpha = .35; dot(w0, wc); g.globalAlpha = 1; dot(0, wc, 'parked at zero'); }
       else dot(w0, wc, 'weight');
     } else {
       dot(.09, '#ca6f1e', 'L2: small', 0);
       dot(0, '#1f618d', 'L1: zero', 22);
-      RS.txt(g, 'after many steps', 300, ly + 60, { a: 'center', s: 16 });
+      RS.txt(g, 'after many steps', 300, ly + 60, { a: 'center', s: 15 });
     }
   }
-  RS.walk({ id: 'penStep', card: 'penStepEq', text: TXT, draw: draw, eq: { 2: [0], 3: [0, 2], 4: [1], 5: [2, 3], 6: [0, 3] } });
+  var penWalk = RS.walk({ id: 'penStep', card: 'penStepEq', text: TXT, draw: draw, eq: { 2: [0], 3: [0, 2], 4: [1], 5: [2, 3], 6: [0, 3] } });
+  document.getElementById('penStep').wtStep = function (ordinal) { penWalk.show([1, 3, 5][Math.max(0, Math.min(2, ordinal || 0))]); };
 })();
 
 /* Figure 4: penGeo, the weight plane */
@@ -189,12 +190,14 @@ var RS = (function () {
       if (Math.abs(q[1]) < 1e-9) RS.txt(g, 'zero', x + bw / 2, base - 14, { a: 'center', s: 15, c: '#c0392b' });
       RS.txt(g, q[0], x + bw / 2, base + 20, { a: 'center', s: 15 });
     });
-    RS.txt(g, 'dashed: no penalty', bx + 67, 40, { a: 'center', s: 14, c: '#5d6d7e' });
+    RS.txt(g, 'dashed: no penalty', bx + 67, 40, { a: 'center', s: 15, c: '#5d6d7e' });
     var z0 = Math.abs(target[0]) < 1e-9, z1 = Math.abs(target[1]) < 1e-9, L = lam();
     out.textContent = L === 0 ? 'No penalty: the weights sit on the best fit.' :
       (z0 && z1) ? 'Both weights are zero: the penalty is so strong the detector has nothing left, so it underfits.' :
       z1 ? 'The noise weight is exactly zero; the signal weight still does the work.' :
       mode === 'L2' ? 'Both weights shrink, and neither reaches zero.' : 'Both weights shrink; raise the strength and the noise weight hits zero first.';
+    out.textContent += ' Signal weight ' + target[0].toFixed(2) + ', noise weight ' + target[1].toFixed(2) + '.';
+    sl.setAttribute('aria-valuetext', 'penalty strength ' + Math.round(100 * +sl.value) + ' percent');
   }
   var loop = RS.loop(function () {
     for (var k = 0; k < 2; k++) { w = stepOnce(w); path.push(w.slice()); }
@@ -205,6 +208,7 @@ var RS = (function () {
   function setMode(m) { mode = m; b1.setAttribute('aria-pressed', m === 'L1'); b2.setAttribute('aria-pressed', m === 'L2'); restart(true); }
   b1.addEventListener('click', function () { setMode('L1'); });
   b2.addEventListener('click', function () { setMode('L2'); });
+  document.getElementById('penGeo').wtStep = function (ordinal) { var v = [['L1', 0.1], ['L1', 0.5], ['L2', 0.5]][Math.max(0, Math.min(2, ordinal || 0))]; sl.value = String(v[1]); setMode(v[0]); };
   sl.addEventListener('input', function () { restart(false); });
   window.addEventListener('resize', draw);
   target = solve(); w = target.slice(); path = [WS.slice()]; var v = WS.slice(); for (var i = 0; i < 400; i++) { v = stepOnce(v); path.push(v.slice()); }

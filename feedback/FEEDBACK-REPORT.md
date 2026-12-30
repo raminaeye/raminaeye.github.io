@@ -9777,3 +9777,9 @@ Proof read first hand for this collection. ~/memory/2026-12-29.md and ~/memory/2
 - Every tutorial page.css carries a text-underline-position from-font rule for links, checked by census, not copied page by page from memory.
 - Isolation census must count isolation rules in page.css, because no lane page isolated the body stacking context, so figure and tool z-index values could compete with fixed chrome instead of staying inside the page.
 - Every tutorial page.css carries an isolation isolate rule on body, checked by census, not copied page by page from memory.
+
+## Feedback since wave124, 2026-12-30 about 10:25 EST, collect only
+- Wave124 landed head bc9e9d3 with checks896 underline thickness and font ligatures and feedback since wave123, verify 11 of 11, full viewport rendered 390 718 820 dark light overflow minus 15 scrollbar gutter, dropsOpen 0, Previous Next named, screenshots viewed as reader with words colored, feedback open, ear marker KaTeX phone site bytes UNTESTED.
+- Learn transfer proof replies arrived from many lanes with reader judgment rule 12 commit 406dce36 named and unread items named plainly, acknowledgement is not adoption, rendered adoption owed per lane on next package full screen folded and unfolded both themes.
+- Collect feedback and test on a screen continuously, words colored in most tutorials, Menu pill never covers prose, terrible generic diagrams, cramped messy diagrams, real image and video representation, and better than Sebastian remain open until Ramin confirms on his phone. Audio stays paused until pages pass 10 reviews. Scaling waits phone trio check, Loop parked, resume gated.
+- Held stft grey rmsprop flowchart21 jog26 sac note3, checks871 census only, html blocked 8, deep blocked 3, agents2 held 3, llm1 waiting CTC comments then decoding chooser named. Transformer checks897 pkg1 and pkg2 ready at wave125 start, checks898 building named.

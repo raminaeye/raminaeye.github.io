@@ -9719,3 +9719,5 @@ Proof read first hand for this collection. ~/memory/2026-12-29.md and ~/memory/2
 - Every tutorial page.css carries a print widows rule for paragraphs and list items, checked by census, not copied page by page from memory.
 - Hanging punctuation census must count hanging-punctuation rules in page.css, because no lane page let opening quotes hang into the margin, so quoted lines started ragged against the text edge.
 - Every tutorial page.css carries a hanging-punctuation rule for paragraphs and list items, checked by census, not copied page by page from memory.
+- Font optical sizing census must count font-optical-sizing rules in page.css, because no lane page asked variable fonts to pick the optical size matching the text size, so small labels could render with display letterforms.
+- Every tutorial page.css carries a font-optical-sizing auto rule on body, checked by census, not copied page by page from memory.

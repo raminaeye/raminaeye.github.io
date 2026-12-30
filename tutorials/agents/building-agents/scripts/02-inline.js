@@ -41,6 +41,11 @@
                         closeNavPanel(true);
                     }
                 });
+                document.addEventListener('click', function (e) {
+                    if (!panel.classList.contains('open')) return;
+                    if (e.target && (panel.contains(e.target) || toggle.contains(e.target))) return;
+                    closeNavPanel(false);
+                });
             }
             var links = Array.prototype.slice.call(document.querySelectorAll('.tab-strip a.tab-link[href^="#"]'));
             if (!links.length) return;

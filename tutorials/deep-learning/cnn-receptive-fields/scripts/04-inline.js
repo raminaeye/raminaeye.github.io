@@ -70,7 +70,7 @@
             var g = sizeCanvas(STRIP_H), ctx = g.ctx, W = g.w;
             var maxRF = seq[seq.length - 1].rf, sc = W / maxRF;
             ctx.clearRect(0, 0, W, STRIP_H);
-            ctx.font = '12px sans-serif';
+            ctx.font = '15px sans-serif';
             ctx.textAlign = 'left';
             ctx.fillStyle = '#2c3e50';
             ctx.fillText('the strip is the input, drawn to scale', 2, 14);
@@ -88,7 +88,7 @@
             // pinned callout at the pool position: names the jump change
             if (cur.s > 1) {
                 var txt = 'the jump grows here';
-                ctx.font = 'bold 12px sans-serif';
+                ctx.font = '15px sans-serif';
                 var tw = ctx.measureText(txt).width;
                 /* the callout sits in its own row above the strip, centred
                    on the window's end, so it never covers the strip */
@@ -111,7 +111,7 @@
                 ctx.textAlign = 'center';
                 ctx.fillText(txt, px + pw / 2, py + 15);
                 ctx.textAlign = 'left';
-                ctx.font = '12px sans-serif';
+                ctx.font = '15px sans-serif';
             }
             // axis ticks in one neutral colour
             var ts = tickStepFor(maxRF);
@@ -124,7 +124,7 @@
             }
             ctx.textAlign = 'left';
             ctx.fillStyle = '#2c3e50';
-            ctx.fillText('\u25b2 window end, layer: ' + cur.label, Math.min(Math.max(winEnd - 6, 2), Math.max(2, W - 230)), SY + 62);
+            ctx.fillText('\u25b2 window end, layer: ' + cur.label, Math.min(Math.max(winEnd - 6, 2), Math.max(2, W - 300)), SY + 62);
             $('archReadout').innerHTML = '<strong>' + A.name + '</strong>, step ' + (state.step + 1) + ' of ' + seq.length +
                 ': ' + cur.label + '. Window so far: ' + cur.rf + ' pixels.';
             if (window.siteMath) siteMath.typeset($('archReadout'));
@@ -214,6 +214,7 @@
         }
         for (var p = 0; p < picks.length; p++) picks[p].addEventListener('click', pickHandler(picks[p]));
         if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('resize', render);
+        $('archToy').wtStep = function (o) { stop(600); var n = state.seq.length; state.step = [0, Math.floor((n - 1) / 2), n - 1][Math.max(0, Math.min(2, o | 0))]; render(); };
         buildDots(); render();
     })();
     

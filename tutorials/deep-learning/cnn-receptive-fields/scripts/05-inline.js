@@ -36,7 +36,7 @@
             /* rounded down, so an object of the shown width never contradicts the verdict */
             $('seeMidLab').textContent = 'effective receptive field ' + Math.floor(0.471 * rf) + ' px';
             $('seeObjLab').textContent = 'object';
-            $('seeObjVal').textContent = playing ? 'growing' : '';
+            $('seeObjVal').textContent = Math.round(obj) + ' px';
             var v = verdictIdx(obj, rf);
             if (v !== shown) {
                 shown = v;
@@ -95,6 +95,7 @@
             }
             el.style.minHeight = Math.ceil(max) + 'px';
         })();
+        $('seeToy').wtStep = function (o) { if (state.raf) { cancelAnimationFrame(state.raf); state.raf = null; $('seePlay').textContent = 'Play'; } state.obj = Math.min(600, Math.round([0.3, 0.7, 1.2][Math.max(0, Math.min(2, o | 0))] * state.rf)); $('seeObj').value = String(state.obj); render(false); };
         render(false);
     })();
     

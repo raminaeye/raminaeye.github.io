@@ -1,6 +1,11 @@
 # Diagram & Interactive Figure Contract (`diagram-contract.md`)
 
-Single source of truth for clean, publication-grade, overlap-free diagrams and interactive figures. Enforced by `tools/audit_page.py` and rendered desktop/phone checks.
+Single source of truth for clean, publication-grade, overlap-free diagrams and interactive figures. Enforced by `tools/audit_page.py`, `tools/audit_reader_visual.py`, and rendered desktop/phone checks.
+
+## Contents
+
+- [Visual Craft & Clarity (`DIAG-1..25`)](#visual-craft--clarity-diag-)
+- [Dense-Diagram Fail-to-Remedy Table (`DIAG-13`)](#dense-diagram-fail-to-remedy-table-diag-13)
 
 ## Visual Craft & Clarity (`DIAG-*`)
 
@@ -40,6 +45,11 @@ Single source of truth for clean, publication-grade, overlap-free diagrams and i
 - **DIAG-18 (Foldable cap and full viewport proof):** Cap figure and tool width and height so unfolded foldable widths do not make plots huge. Tall stacked panels become horizontal subplots. Prove folded `390px` and unfolded `718px` and `820px`, dark and light, after reload, with full viewport shots beside element shots, because element shots crop and hide page overflow.
 - **DIAG-19 (Compact comparable architecture format):** Architecture diagrams use one compact comparable original format in the same visual grammar across models, whole stack first then zoom, so how models differ is visible in one frame with differing parts highlighted. Similar in quality to the praised reference, never copies of its layout, palette, icons, labels, or assets.
 - **DIAG-20 (Flow charts and true plots):** Some flow charts are fine where flow is the mechanism and the compact format shows the difference. A quantitative mechanism needs a true plot beyond a flow chart, where one control visibly changes the mechanism geometry and the readout recomputes. Every step and control visibly changes the scene, a highlight only change is a defect, and an all text flow chart is redone as a real mechanism or removed.
+- **DIAG-21 (Real media representations & no fake placeholders):** Image and video inputs MUST show real frames, patch grids, scene details, and time progression; audio inputs MUST show a waveform or spectrogram. Plain colored boxes, fake horizontal placeholder bars, and check/cross doodles teach no mechanism and are banned. Removing labels must still leave a recognizable mechanism.
+- **DIAG-22 (Breathing room, shaft length, scale honesty & unit match):** Compact comparable layouts NEVER mean crammed: keep visible gaps between boxes, arrow shafts `>= 24` viewBox units (`>= 18` rendered) touching target centres cleanly, and uncluttered residual rails. Draw comparable magnitudes to scale (add a labeled zoom inset when a capped term shrinks to a sliver beside a growing term). Drawn unit counts MUST match readout counts exactly.
+- **DIAG-23 (Delicate strokes, no giant lines & label proximity):** Non-plot diagram segments, connectors, and link/robot arms stay delicate (`<= 3.5px` rendered at `390px`; never `6-10px+` giant lines). Park labels close to the joint, bar, or curve they name (or attach a thin leader line). Never rotate SVG text or touch bar ends/figure edges where labels fail legibility checks.
+- **DIAG-24 (Runtime mobile restack & Play-state non-occlusion):** Whenever a figure `viewBox` or geometry changes, remove or recompute any stale JS `max-width: 480px` coordinate-repositioning script so labels never smash onto inner boxes, curves, bars, or equations on phone. Initial rest state matches Step 1 (never all parts piled on at once), and every Play state keeps `>= 4.5:1` composited contrast without dimming text unreadable.
+- **DIAG-25 (Unknown stays unknown & cropped canvas bounds):** Undisclosed values render as `?` with no difference tick (`unknown` vs `unknown` is never a known difference). Crop empty outer whitespace (`content cover >= 0.55`) and verify `<canvas>` demos render non-blank ink across both themes (`audit_reader_visual.py`).
 
 ## Dense-Diagram Fail-to-Remedy Table (`DIAG-13`)
 

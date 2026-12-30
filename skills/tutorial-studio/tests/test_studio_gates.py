@@ -1265,6 +1265,25 @@ class TestSiteWideModernThemeAndPrivacyGates(unittest.TestCase):
         self.assertIn("if (isSeek) {", js)
         self.assertIn("updateForTime(seg.startSeconds, true);", js)
 
+    def test_join_split_equations_merges_dup_ln_and_quad(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location(
+            "join_split_equations",
+            os.path.join(REPO_ROOT, "skills", "tutorial-studio", "tools", "join_split_equations.py"),
+        )
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        sample = (
+            '<div class="eq-drop" id="t-drop">'
+            '<div class="eq-line" data-eqline="0"><span class="eq-ln">4</span>\\(\\displaystyle Q \\leftarrow Q\\)</div>'
+            '<div class="eq-line" data-eqline="1"><span class="eq-ln">4</span>\\(\\displaystyle \\quad + \\eta \\delta\\)</div>'
+            '<button class="eq-drop-head">Update</button></div>'
+        )
+        out, joins = mod.join_consecutive_lines(sample)
+        self.assertEqual(joins, 1)
+        self.assertEqual(out.count('class="eq-line"'), 1)
+        self.assertIn("+ \\eta \\delta", out)
+
 
 if __name__ == "__main__":
     unittest.main()

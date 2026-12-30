@@ -11,7 +11,7 @@ Single canonical skill for tutorials, diagrams, two-voice audio walkthroughs, ma
 
 Edit inside **`tutorials/<category>/<slug>/`** (`sections/*.html`, `figures/*.svg`, `scripts/*.js`, `page.css`), then run `build_page.py <slug> --verify`. Root tutorial `*.html` files are gitignored build artifacts compiled by `.github/workflows/static.yml` on push to `main` (remove any temporary local root `<slug>.html` before committing).
 
-- **Shared theme & nav (`tutorial-nav.js` + `wt-sw.js`):** Injects the dark-default editorial theme (`#08090C` ground, `#141922` cards, transparent colored-font variables/inline code with zero highlight boxes, `Light`/`Dark` toggle, `Resume` link, and runtime contrast guards) across all 194 tutorials. **Whenever `tutorial-nav.js` changes, bump `WT_SW_VERSION` & `STATIC_CACHE` in `wt-sw.js` (`cache: 'no-cache'`, keep `AUDIO_CACHE` & `MUSIC_CACHE`)** and run `audit_dark_mode.py --all`.
+- **Shared theme & nav (`tutorial-nav.js` + `wt-sw.js`):** Injects the dark-default editorial theme (`#08090C` ground, `#141922` cards, transparent colored-font variables/inline code, `Light`/`Dark` toggle, `Resume` link, idle-faded `Menu` restore pill, and runtime contrast guards) across all tutorials. **Whenever `tutorial-nav.js` changes, bump `WT_SW_VERSION` & `STATIC_CACHE` in `wt-sw.js` (`cache: 'no-cache'`, keep `AUDIO_CACHE` & `MUSIC_CACHE`)** and run `audit_dark_mode.py --all`.
 - **Reference tutorials:** `tutorials/self-supervised/moco/`, `simclr/`, and `simsiam/` (`0` errors/warnings under `audit_page.py --strict-density`).
 
 ## Core Commands (Run from Repo Root)
@@ -20,20 +20,22 @@ Edit inside **`tutorials/<category>/<slug>/`** (`sections/*.html`, `figures/*.sv
 T=skills/tutorial-studio/tools
 python3 $T/preflight.py                                   # 1. Pre-commit gate (run BEFORE every commit)
 python3 $T/build_page.py <slug> --verify                  # 2. Compile modular page + refresh hash + Chrome check
-python3 $T/audit_rendered_390.py --all --workers 4        # 3. Live CDP 390x844 dark & light sweep across all 194 tutorials
-python3 $T/split_page.py <slug> --sync                    # 4. Sync external root HTML back into modular folder
-python3 $T/new_page.py <slug> --title "My Title"          # 5. Scaffold a 0-error tutorial
-python3 $T/autofix_page.py <slug> --apply                 # 6. Autofix formatting, .eq-drop, term keys, SVG IDs
-python3 $T/fix_dropdown_heads.py --apply                  # 7. Populate empty/Line-N/generic dropdown heads with concept names
-python3 $T/prune_basic_legend_terms.py --apply            # 8. Prune basic undergrad ops/punctuation from .eq-legend
-python3 $T/clean_basic_math_pedantry.py --apply           # 9. Remove basic-algebra/bracket/filler pedantry (PED-3)
-python3 $T/clean_visible_disclaimers.py --apply           # 10. Remove visible made-up/illustrative/not-measured disclaimers
-python3 $T/move_figcaptions_to_drops.py --apply           # 11. Move all <figcaption> & figure .caption into .fig-drop + Step N: prefix
-python3 $T/fix_svg_min_font.py --apply                    # 12. Raise tiny SVG <text>/<tspan> (<7.6px phone) across all figure SVGs
-python3 $T/sync_sidecar_speakers.py --apply               # 13. Sync second-narrator speaker/topicAnchor from scripts to sidecars (SPEAKER-SYNC-1)
-python3 $T/audit_transcript_sync.py [--apply --queue feedback/SPLICE-QUEUE.json] # 14. Keep transcripts synced with HTML & build part-splice queue
-python3 $T/sync_markers.py <slug> [--timings w.json] --apply # 15. Auto-tag, compile sidecar, verify markers in Chrome
-python3 $T/stitch_audio.py diff|stitch|splice <slug> ...  # 16. Per-unit WAV diff, stitch (-16 LUFS), or MP3 splice
+python3 $T/audit_rendered_390.py --all --workers 4        # 3. Live CDP 390x844 dark & light sweep (R390-1..21)
+python3 $T/audit_reader_visual.py --repo . --out /tmp/rv <slug> # 4. Full-viewport 390/718/820 reader visual audit
+python3 $T/split_page.py <slug> --sync                    # 5. Sync external root HTML back into modular folder
+python3 $T/new_page.py <slug> --title "My Title"          # 6. Scaffold a 0-error tutorial
+python3 $T/autofix_page.py <slug> --apply                 # 7. Autofix formatting, .eq-drop, term keys, SVG IDs
+python3 $T/fix_dropdown_heads.py --apply                  # 8. Concept names on dropdown heads
+python3 $T/join_split_equations.py --apply                # 9. Join duplicate .eq-ln & \quad continuation rows
+python3 $T/prune_basic_legend_terms.py --apply            # 10. Prune basic undergrad ops from .eq-legend
+python3 $T/clean_basic_math_pedantry.py --apply           # 11. Remove basic-algebra filler pedantry (PED-3)
+python3 $T/clean_visible_disclaimers.py --apply           # 12. Remove visible illustrative disclaimers
+python3 $T/move_figcaptions_to_drops.py --apply           # 13. Move captions into .fig-drop + Step N: prefix
+python3 $T/fix_svg_min_font.py --apply                    # 14. Raise tiny SVG labels (<7.6px phone)
+python3 $T/sync_sidecar_speakers.py --apply               # 15. Sync student speaker & topicAnchor (SPEAKER-SYNC-1)
+python3 $T/audit_transcript_sync.py [--apply --queue feedback/SPLICE-QUEUE.json] # 16. Transcript sync & splice queue
+python3 $T/sync_markers.py <slug> [--timings w.json] --apply # 17. Auto-tag, compile sidecar, verify markers
+python3 $T/stitch_audio.py diff|stitch|splice <slug> ...  # 18. Per-unit WAV diff, stitch, or MP3 splice
 ```
 
 ## Routing Table (Read `DECISIONS.md` + ONLY the Files Listed for Your Task)
@@ -67,8 +69,8 @@ python3 $T/stitch_audio.py diff|stitch|splice <slug> ...  # 16. Per-unit WAV dif
 5. **Never hand-type anchor timestamps, degrade a fuller `measured` sidecar with estimated dry-run output, or write per-slug sidecar builders.**
 6. **Never edit `walkthrough-player.js` logic by hand** outside sanctioned registry updates (`refresh_fingerprint.py --apply`).
 7. **Generalize systemic fixes:** Fix class-level bugs once in `tutorial-nav.js`/shared tools, guard them in `audit_dark_mode.py` + `test_studio_gates.py`, and run `audit_rendered_390.py --all --workers 4`.
-8. **Code, equations, arrows & nav (`ONE-LINE-1` / `R390-2,7,8,10`):** Never split one-line code/equations for phones (scroll inside `<pre>`/`.eq-line`, `0px` overflow). Code teaches mechanism only: zero `print()`, `assert`, logging, or plotting boilerplate. Short comments inline. Arrows straight or orthogonal; never mismatched `<path></line>` (`DIAG-15`). `.eq-drop-head` concept names only (never empty or `Line/Step/Part N`), one equation per dropdown. Register in `tutorial-nav.js` `ORDER`/`TITLES`: named Previous/Next top and bottom, `← All tutorials` top only (`R390-7`).
-9. **Sync transcripts (`audit_transcript_sync.py`):** Update `podcasts/<slug>-walkthrough-script.json` (preserving `[[part:...]]` tags) and `feedback/SPLICE-QUEUE.json` whenever prose/disclaimers change so Muse splices parts only.
-10. **Mechanism-first visuals (`PED-3` / `EQ-ARITH-1` / `TBL-DEF-1` / `TOOL-STYLE-1` / `FIG-CAP-1` / `TOOL-SPACE-1` / `EQ-LEG-1` / `EQ-VIS-1` / `R390-9`):** Ban text-only stacked boxes, counting-dot toys, list-only tools, trivial arithmetic `.eq-line` cards, and Settings/Knob tables. Buttons, `26px` step dots, readouts, `.fignum`, `.wk-step-title`, captions compact, `font-weight: 400`. Stepped `.wk-panel` captions under `.wk-dots` above `<figure>`, explicit `Step N:` titles. Never define basic algebra or pad filler. Stepped `.eq-line` visible (`opacity: 1`), dropdown heads untruncated.
-11. **Proof bar (`R390-1..R390-20` + `SPEAKER-SYNC-1`):** Delete page-local CSS defeating shared styles. `EQ-LEG-1`, `PED-3`, `EQ-ARITH-1`, `TBL-DEF-1`, `DIAG-15`, `FIG-CAP-DROP-1`, `SPEAKER-SYNC-1` are hard errors. Require `<= 28px` dots, `>= 8px` `pre.cs` gutter, code syntax/print/logging checks, closed-dropdown scans, dark SVG `stroke-width:0`, live `.eqt-active`, chromatic `.eq-line`, `>= 4.5:1` dark contrast, `0` captions outside `.fig-drop`, full-width figures, readable SVG fonts, `0` raw LaTeX. Never claim done until all tutorials pass and phone screenshots confirm.
-12. **Reader judgment first:** Gates are a floor, never sufficient. Open the page, scroll it folded and unfolded, both themes, judge each full screen as a reader. Blank, empty, crowded, cut off, overlapping, or messed up fails on sight, even if every gate passes and no rule names it. Fix the cause everywhere, prove on the full screen after reload. A user snapshot is a seed for general judgment, not a new hard coded check.
+8. **Code, equations, arrows & nav (`ONE-LINE-1` / `DIAG-15,17` / `R390-2,7,8,10`):** Keep one-line code/equations unsplit (scroll inside `<pre>`/`.eq-line`, `0px` overflow). Mechanism-only code: zero `print()`, `assert`, logging, or plotting. Short comments inline. Align boxes so arrows run straight (`DIAG-17`); never `<path></line>` (`DIAG-15`). `.eq-drop-head` uses concept names only, one equation per dropdown. Register in `tutorial-nav.js` `ORDER`/`TITLES`: Prev/Next top & bottom, `← All tutorials` top only.
+9. **Sync transcripts (`audit_transcript_sync.py`):** Update `podcasts/<slug>-walkthrough-script.json` (keeping `[[part:...]]` tags) and `feedback/SPLICE-QUEUE.json` whenever prose changes.
+10. **Mechanism-first visuals (`PED-3` / `EQ-ARITH-1` / `TBL-DEF-1` / `DIAG-18..25`):** Ban text-only stacked boxes, fake placeholder lines, plain-box media, counting dots, trivial arithmetic `.eq-line` cards, and Settings/Knob tables. Real frames/patches/waveforms for media; `<= 3.5px` strokes; compact `26px` dots (`font-weight: 400`). Stepped `.wk-panel` captions above `<figure>` (`Step N:`). Keep `.eq-line` visible (`opacity: 1`), heads untruncated.
+11. **Proof bar (`R390-1..R390-21` + `SPEAKER-SYNC-1` + `audit_reader_visual.py`):** Delete page-local CSS defeating shared rules (`NAV-3`, `CHROME-PRINT-1`). Enforce `R390-1..21` (incl. `enrichPython`, `0` raw LaTeX, `0` duplicate responsive SVGs, `0` captions outside `.fig-drop`, readable SVG fonts, `>= 4.5:1` dark contrast, `SPEAKER-SYNC-1`). Never claim done until all tutorials pass and `390/718/820` phone shots confirm.
+12. **Reader judgment first:** Gates are a floor. Open, scroll folded (`390`) & unfolded (`718`/`820`), both themes, judge full screens as a reader. Blank, empty, crowded, cut off, or overlapping fails on sight. Fix root causes everywhere; treat snapshots as seeds for general judgment.

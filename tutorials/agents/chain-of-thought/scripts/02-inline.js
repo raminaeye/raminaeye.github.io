@@ -35,6 +35,12 @@
                         closeNavPanel(true);
                     }
                 });
+                panel.addEventListener('auxclick', function (e) {
+                    if (e.button !== 1) return;
+                    if (e.target && e.target.closest && e.target.closest('.panel-link, .panel-social a')) {
+                        closeNavPanel(true);
+                    }
+                });
             }
             var links = Array.prototype.slice.call(document.querySelectorAll('.tab-strip a.tab-link[href^="#"]'));
             if (!links.length) return;

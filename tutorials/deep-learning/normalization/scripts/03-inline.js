@@ -78,11 +78,13 @@ siteWalk('recipe-walk', { n: 4, read: ['① the slice\u2019s mean', '② its spr
   btns.forEach(function (b) { b.addEventListener('click', function () { mode = b.getAttribute('data-m'); btns.forEach(function (o) { o.classList.toggle('active', o === b); o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); }); go(true); }); });
   var tg = root.querySelector('.na-toggle');
   tg.addEventListener('click', function () { norm = !norm; tg.classList.toggle('active', norm); tg.setAttribute('aria-pressed', norm ? 'true' : 'false'); go(true); });
+  var demo = document.getElementById('normAxesTool');
+  if (demo) demo.wtStep = function (o) { mode = ['BN', 'LN', 'RMS'][Math.max(0, Math.min(2, o | 0))]; norm = true; btns.forEach(function (b) { var on = b.getAttribute('data-m') === mode; b.classList.toggle('active', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); }); tg.classList.add('active'); tg.setAttribute('aria-pressed', 'true'); go(false); };
   go(false);
 })();
 (function () {
   var fig = document.getElementById('normDist'); if (!fig) return;
-  var sl = fig.querySelector('#normDrift'), rd = fig.querySelector('.normDist-read');
+  var sl = fig.querySelector('#normDrift'), rd = fig.querySelector('.normDist-read'), val = fig.querySelector('#normDriftVal');
   var pin = fig.querySelector('.nd-in'), pout = fig.querySelector('.nd-out');
   var din = fig.querySelector('.nd-in-dot'), dout = fig.querySelector('.nd-out-dot');
   function X(v) { return 210 + v * 39.5; }
@@ -95,9 +97,12 @@ siteWalk('recipe-walk', { n: 4, read: ['① the slice\u2019s mean', '② its spr
     pin.setAttribute('d', curve(mu, sd)); pout.setAttribute('d', curve(0, 1));
     din.setAttribute('cx', X(mu)); din.setAttribute('cy', Math.max(48, 248 - 175 / sd));
     dout.setAttribute('cy', 73);
-    rd.textContent = t < 0.25 ? 'The input is already near zero, so normalization barely moves it. The normalized curve stays at zero center with unit spread.' :
-      t < 0.7 ? 'The input center has drifted right of zero and its spread has widened. Normalization pulls the teal curve back to zero center with unit spread.' :
-      'The input has drifted far right and spread wide. Normalization still pins the teal curve at zero center with unit spread.';
+    if (val) val.textContent = '= ' + sl.value + '%';
+    sl.setAttribute('aria-valuetext', 'input drift ' + sl.value + ' percent, ' + (t < 0.25 ? 'input already near zero' : t < 0.7 ? 'center drifted right and spread widened' : 'center far right and spread wide'));
+    rd.textContent = (t < 0.25 ? 'The input is already near zero, so normalization barely moves it.' :
+      t < 0.7 ? 'The input center has drifted right of zero and its spread has widened.' :
+      'The input has drifted far right and spread wide.') +
+      ' Input center ' + mu.toFixed(1) + ', spread ' + sd.toFixed(1) + '; normalized center 0, spread 1.';
   }
   sl.addEventListener('input', draw);
   var demo = document.getElementById('normDistTool');

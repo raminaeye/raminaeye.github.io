@@ -19,6 +19,7 @@ window.siteWalk = function (id, opts) {
     if (out && window.siteMath && siteMath.typeset) siteMath.typeset(out);
   }
   dots.forEach(function (d) { d.addEventListener('click', function () { step = +d.getAttribute('data-step'); show(); }); });
+  root.wtStep = function (ordinal) { step = Math.max(1, Math.min(n, (ordinal | 0) + 1)); show(); };
   var p = root.querySelector('.wk-prev'), x = root.querySelector('.wk-next');
   if (p) p.addEventListener('click', function () { step = step > 1 ? step - 1 : n; show(); });
   if (x) x.addEventListener('click', function () { step = step < n ? step + 1 : 1; show(); });

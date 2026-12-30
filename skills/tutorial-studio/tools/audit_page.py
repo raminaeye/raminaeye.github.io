@@ -265,7 +265,7 @@ def audit_page(repo: str, html_name: str, strict_density: bool = False):
             f"PED-3 {html_name}: {len(ped_hits)} basic-algebra pedantry phrase(s) ({', '.join(ped_hits[:3])}); run clean_basic_math_pedantry.py --apply."
         )
 
-    # DROP-1 / DROP-2: Never ship an empty dropdown body, and flag oversized bodies (> 200 words; .ref-drop exempt)
+    # DROP-1 / DROP-2: Never ship an empty dropdown body. 500 words is a soft guideline only.
     for dcls, bsel in (("eq-drop", ".eq-drop-body"), ("fig-drop", ".fig-drop-body, .adc-drop-body, .lti-drop-body"), ("code-drop", ".code-drop-body"), ("ref-drop", ".ref-drop-body")):
         for d in body.find_all(class_=dcls):
             b = d.select_one(bsel)
@@ -274,8 +274,8 @@ def audit_page(repo: str, html_name: str, strict_density: bool = False):
                 errors.append(f"DROP-1 {html_name}: .{dcls} '{d.get('id') or '?'}' has an empty dropdown body — never ship a button that opens nothing.")
             elif dcls != "ref-drop":
                 wc = len(btxt.split())
-                if wc > 200:
-                    warnings.append(f"DROP-2 {html_name}: .{dcls} '{d.get('id') or '?'}' body is {wc} words (> 200 cap); trim repetition or split by group.")
+                if wc > 500:
+                    warnings.append(f"DROP-2 {html_name}: .{dcls} '{d.get('id') or '?'}' body is {wc} words (> 500 soft guideline); keep text that helps the reader.")
 
     # CODE-1 / CODE-2 / CODE-3 / CODE-4: data-cs existence, parity, bounds, and coverage
     for pi, pre in enumerate(body.find_all("pre", class_="cs"), 1):

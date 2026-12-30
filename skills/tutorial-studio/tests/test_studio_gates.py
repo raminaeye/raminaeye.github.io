@@ -217,7 +217,7 @@ class TestAuditPageGates(unittest.TestCase):
 
     def test_drop2_tail1_and_diag12_cross_svg_marker_and_gap(self):
         with tempfile.TemporaryDirectory() as tmp:
-            long_text = " ".join(["word"] * 210)
+            long_text = " ".join(["word"] * 510)
             _make_page(
                 tmp,
                 "t-drop2",

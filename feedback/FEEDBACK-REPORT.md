@@ -9577,3 +9577,9 @@ Collected 2026-12-29 evening EST for the collect and push order below. Append on
 - Html backlog 8 waiting with clean 0 blocked 7 held 1 still needs owner retire or rebuild decisions.
 - Podcast backlog 26, no generation while backlog is over 6, landing support next.
 - Audio generation stays held until tutorials are thoroughly fixed, skills and feedback applied, and 10 reviews pass per page.
+
+
+## Lessons collect only, class-imbalance true plot 2026-12-29
+- A gauge with only none to all ends hides the trade it teaches, so every gauge tool also states the caught and flagged counts in words that recompute with the slider.
+- Canvas label sizes written for a 600 wide drawing render small once the canvas caps at 400, so label census counts the capped size, not the drawing size.
+- Every slider tool and step walk carries wtStep and aria value text, checked by census across the page, not tool by tool memory.

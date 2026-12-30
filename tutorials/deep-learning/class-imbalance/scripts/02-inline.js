@@ -11,7 +11,7 @@ var RS = (function () {
   }
   function gauge(el, f) { if (el) el.style.width = (Math.max(0, Math.min(1, f)) * 100).toFixed(1) + '%'; }
   function txt(g, s, x, y, o) {
-    o = o || {}; g.save(); var fs = Math.round((o.s || 14) * (g.fb || 1)), wt = o.b ? '700 ' : '';
+    o = o || {}; g.save(); var fs = Math.round((o.s || 15) * (g.fb || 1)), wt = o.b ? '700 ' : '';
     g.font = wt + fs + 'px sans-serif';
     /* o.maxw: shrink to fit a box; every label is also kept inside the canvas edges */
     if (o.maxw) while (fs > Math.max(9, Math.round(9.5 / (g.k || 1))) && g.measureText(s).width > o.maxw) { fs--; g.font = wt + fs + 'px sans-serif'; }
@@ -93,8 +93,8 @@ var RS = (function () {
   }
   function pos(pt) { return fit[0] * pt[0] + fit[1] * pt[1] + fit[2] > 0; }
   function draw() {
-    var w = cv.parentNode.clientWidth || 340, h = Math.round(Math.min(w, 460) * 0.82), dpr = window.devicePixelRatio || 1;
-    cv.style.width = w + 'px'; cv.style.height = h + 'px'; cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+    var w = Math.min(cv.parentNode.clientWidth || 340, 400), h = Math.round(w * 0.82), dpr = window.devicePixelRatio || 1;
+    cv.style.display = 'block'; cv.style.margin = '0 auto'; cv.style.width = w + 'px'; cv.style.height = h + 'px'; cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
     var ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h);
     function sx(x) { return (x - X0) / (X1 - X0) * w; }
     function sy(y) { return h - (y - Y0) / (Y1 - Y0) * h; }
@@ -127,8 +127,11 @@ var RS = (function () {
       if (on) { ctx.strokeStyle = RS.css('--fig-teal'); ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(sx(p[0]), sy(p[1]), 11, 0, 6.2832); ctx.stroke(); }
     });
     RS.gauge(gC, caught / R.length); RS.gauge(gF, flagged / C.length);
+    slider.setAttribute('aria-valuetext', 'rare-class weight ' + slider.value);
+    document.getElementById('imbOut').textContent = 'Weight ' + slider.value + ' catches ' + caught + ' of ' + R.length + ' rare windows and flags ' + flagged + ' of ' + C.length + ' common ones.';
   }
   function update() { fit = doFit(parseInt(slider.value, 10)); draw(); }
+  document.getElementById('weightTool').wtStep = function (ordinal) { slider.value = String([1, 4, 10][Math.max(0, Math.min(2, ordinal || 0))]); update(); };
   slider.addEventListener('input', update);
   window.addEventListener('resize', function () { if (fit) draw(); }); window.addEventListener('site-theme-change', function () { if (fit) draw(); });
   update();
@@ -157,33 +160,34 @@ var RS = (function () {
     }
     if (s === 2) {
       [9, 21].forEach(function (k) { RS.box(g, 14 + k * 14.5, 55, 11, 14, { f: sm, s: false, r: 2 }); });
-      RS.txt(g, 'new from SMOTE', 590, 62, { s: 13, c: sm, a: 'right' });
+      RS.txt(g, 'new from SMOTE', 590, 62, { s: 15, c: sm, a: 'right' });
     }
     stage('one batch', 88, s === 3);
     var bt = s === 3 ? [1, 0, 1, 0, 1, 0, 1, 0] : [0, 0, 0, 0, 0, 0, 0, 0];
     for (i = 0; i < 8; i++) RS.box(g, 14 + i * 30, 100, 24, 30, { f: bt[i] ? xc : RS.css('--fig-muted'), s: false, r: 3 });
-    if (s === 3) RS.txt(g, 'balanced sampler', 270, 115, { s: 13, c: RS.css('--fig-blue') });
+    if (s === 3) RS.txt(g, 'balanced sampler', 270, 115, { s: 15, c: RS.css('--fig-blue') });
     stage('loss share', 158, s === 4 || s === 5);
     var easyW = s === 5 ? .12 : 1, rareW = s === 4 ? 6 : (s === 5 ? 3 : 1), tot = 24 * easyW + 3 * rareW;
     var bw = 572, x0 = 14, eW = bw * 24 * easyW / tot;
     RS.box(g, x0, 172, eW, 26, { f: RS.css('--fig-muted'), s: false, r: 0 }); RS.box(g, x0 + eW, 172, bw - eW, 26, { f: xc, s: false, r: 0 });
-    RS.txt(g, 'rest windows', x0 + 4, 212, { s: 13, c: RS.css('--fig-muted') });
-    RS.txt(g, 'gesture windows', x0 + bw, 212, { s: 13, c: xc, a: 'right' });
-    if (s === 4) RS.txt(g, 'class weight', x0 + bw, 158, { s: 13, c: RS.css('--fig-blue'), a: 'right' });
-    if (s === 5) RS.txt(g, 'easy ones shrink', x0 + bw, 158, { s: 13, c: RS.css('--sym-temp'), a: 'right' });
+    RS.txt(g, 'rest windows', x0 + 4, 212, { s: 15, c: RS.css('--fig-muted') });
+    RS.txt(g, 'gesture windows', x0 + bw, 212, { s: 15, c: xc, a: 'right' });
+    if (s === 4) RS.txt(g, 'class weight', x0 + bw, 158, { s: 15, c: RS.css('--fig-blue'), a: 'right' });
+    if (s === 5) RS.txt(g, 'easy ones shrink', x0 + bw, 158, { s: 15, c: RS.css('--sym-temp'), a: 'right' });
     stage('decision', 240, s === 6);
     var ax0 = 40, ax1 = 560, ay = 270;
     g.strokeStyle = RS.css('--fig-muted'); g.lineWidth = 1.5; g.beginPath(); g.moveTo(ax0, ay); g.lineTo(ax1, ay); g.stroke();
-    RS.txt(g, 'gesture probability', ax1, 314, { a: 'right', s: 13, c: RS.css('--fig-muted') });
+    RS.txt(g, 'gesture probability', ax1, 314, { a: 'right', s: 15, c: RS.css('--fig-muted') });
     var pts = [.05, .1, .14, .2, .26, .31, .37, .44, .52], gp = [.35, .58, .8];
     pts.forEach(function (p) { g.fillStyle = RS.css('--fig-muted'); g.beginPath(); g.arc(ax0 + p * (ax1 - ax0), ay - 10, 5, 0, 6.2832); g.fill(); });
     gp.forEach(function (p) { g.fillStyle = xc; g.beginPath(); g.arc(ax0 + p * (ax1 - ax0), ay + 12, 6, 0, 6.2832); g.fill(); });
     var cut = s === 6 ? .32 : .5, cx = ax0 + cut * (ax1 - ax0);
     g.strokeStyle = red; g.lineWidth = 3; g.beginPath(); g.moveTo(cx, ay - 22); g.lineTo(cx, ay + 24); g.stroke();
-    RS.txt(g, 'cutoff', cx, 314, { a: 'center', s: 13, c: red });
+    RS.txt(g, 'cutoff', cx, 314, { a: 'center', s: 15, c: red });
     if (s === 6) RS.arrow(g, ax0 + .5 * (ax1 - ax0), ay - 28, cx + 6, ay - 28, red, 2.2);
   }
-  RS.walk({ id: 'fixStep', card: 'fixStepEq', text: TXT, draw: draw, eq: { 2: [0], 4: [1], 5: [2] } });
+  var fixWalk = RS.walk({ id: 'fixStep', card: 'fixStepEq', text: TXT, draw: draw, eq: { 2: [0], 4: [1], 5: [2] } });
+  document.getElementById('fixStep').wtStep = function (ordinal) { fixWalk.show([1, 4, 6][Math.max(0, Math.min(2, ordinal || 0))]); };
 })();
 
 /* Figure 5: focalTool */
@@ -198,7 +202,7 @@ var RS = (function () {
     var g = RS.cv(c, 600, 340), gam = +sg.value, al = +sa.value, xc = RS.css('--fig-blue');
     var X0 = 40, X1 = 570, Y = 150;
     g.strokeStyle = RS.css('--fig-muted'); g.lineWidth = 1.5; g.beginPath(); g.moveTo(X0, Y + 70); g.lineTo(X1, Y + 70); g.stroke();
-    RS.txt(g, 'wrong', X0, Y + 90, { s: 13, c: RS.css('--fig-muted') }); RS.txt(g, 'right and sure', X1, Y + 90, { s: 13, c: RS.css('--fig-muted'), a: 'right' });
+    RS.txt(g, 'wrong', X0, Y + 90, { s: 15, c: RS.css('--fig-muted') }); RS.txt(g, 'right and sure', X1, Y + 90, { s: 15, c: RS.css('--fig-muted'), a: 'right' });
     var se = 0, sh = 0, R2 = RS.rng(3), maxH = 0; easy.concat(hard).forEach(function (pt, j) { maxH = Math.max(maxH, fl(pt, gam, j < easy.length ? 1 - al : al)); });
     function dot(pt, at, col, j) {
       var L = fl(pt, gam, at); var r = 1.5 + 20 * Math.sqrt(L / (maxH || 1));
@@ -207,13 +211,15 @@ var RS = (function () {
     }
     easy.forEach(function (pt, j) { se += dot(pt, 1 - al, RS.css('--fig-muted'), j); });
     hard.forEach(function (pt, j) { sh += dot(pt, al, xc, j * 2); });
-    RS.txt(g, 'easy background crowd', X1, 18, { s: 14, c: RS.css('--fig-muted'), a: 'right' });
-    RS.txt(g, 'few hard ones', X0, 18, { s: 14, c: xc });
+    RS.txt(g, 'easy background crowd', X1, 18, { s: 15, c: RS.css('--fig-muted'), a: 'right' });
+    RS.txt(g, 'few hard ones', X0, 18, { s: 15, c: xc });
     var bx = 40, bw = 530, by = 284, f = se / (se + sh || 1);
-    RS.txt(g, 'share of the total loss', bx, by - 12, { s: 14 });
     RS.box(g, bx, by, bw * f, 24, { f: RS.css('--fig-muted'), s: false, r: 0 }); RS.box(g, bx + bw * f, by, bw * (1 - f), 24, { f: xc, s: false, r: 0 });
-    RS.txt(g, 'easy', bx + 4, by + 42, { s: 13, c: RS.css('--fig-muted') }); RS.txt(g, 'hard', bx + bw, by + 42, { s: 13, c: xc, a: 'right' });
+    RS.txt(g, 'easy ' + Math.round(100 * f) + '%', bx + 4, by + 42, { s: 15, c: RS.css('--fig-muted') }); RS.txt(g, 'hard ' + Math.round(100 * (1 - f)) + '%', bx + bw, by + 42, { s: 15, c: xc, a: 'right' });
+    sg.setAttribute('aria-valuetext', 'focus gamma ' + gam.toFixed(1)); sa.setAttribute('aria-valuetext', 'balance alpha ' + al.toFixed(2));
+    document.getElementById('ftOut').textContent = 'Gamma ' + gam.toFixed(1) + ' and alpha ' + al.toFixed(2) + ' leave easy examples carrying ' + Math.round(100 * f) + '% of the loss and hard ones ' + Math.round(100 * (1 - f)) + '%.';
   }
+  document.getElementById('focalTool').wtStep = function (ordinal) { var v = [[0, 0.25], [2, 0.25], [5, 0.5]][Math.max(0, Math.min(2, ordinal || 0))]; sg.value = String(v[0]); sa.value = String(v[1]); draw(); };
   sg.addEventListener('input', draw); sa.addEventListener('input', draw);
   window.addEventListener('resize', draw); window.addEventListener('site-theme-change', draw);
   draw();

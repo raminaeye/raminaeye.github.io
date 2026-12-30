@@ -159,5 +159,7 @@
   document.getElementById('lwReset').addEventListener('click', function () { cur = 0; draw(); });
   Array.prototype.forEach.call(seg.querySelectorAll('button'), function (b) { b.addEventListener('click', function () { bug = b.getAttribute('data-v'); draw(); }); });
   if (rate) rate.addEventListener('input', draw);
+  var demo = document.getElementById('optLoopWalk');
+  if (demo) demo.wtStep = function (ordinal) { cur = Math.max(0, Math.min(5, ordinal | 0)); draw(); };
   draw();
 })();

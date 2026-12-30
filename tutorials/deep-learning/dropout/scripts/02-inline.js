@@ -60,6 +60,7 @@ var RS = (function () {
     });
     if (reset) reset.addEventListener('click', function () { stop(); show(1); });
     window.addEventListener('resize', function () { o.draw(s); });
+    root.wtStep = function (ordinal) { stop(); show((ordinal | 0) + 1); };
     show(1);
     return { show: show, step: function () { return s; } };
   }
@@ -215,7 +216,11 @@ var RS = (function () {
     train(w, +slider.value, 35, rr); pass(); pass(); sinceChange += 35; draw();
     if (!playing && sinceChange > 9000) { btn.textContent = 'Play'; return false; }
   });
-  slider.addEventListener('input', function () { sinceChange = 0; passes = []; for (var i = 0; i < 20; i++) pass(); loop.kick(); });
+  function ariaP() { var v = document.getElementById('dsPVal'); if (v) v.textContent = '= ' + (+slider.value).toFixed(2); slider.setAttribute('aria-valuetext', 'drop chance ' + (+slider.value).toFixed(2) + (+slider.value === 0 ? ', no dropout, weight piles on the shortcut' : +slider.value < 0.4 ? ', light dropout' : ', strong dropout, weight spreads across units')); }
+  slider.addEventListener('input', function () { ariaP(); sinceChange = 0; passes = []; for (var i = 0; i < 20; i++) pass(); loop.kick(); });
+  var spread = document.getElementById('dropSpread');
+  if (spread) spread.wtStep = function (o) { slider.value = [0, 0.25, 0.5, 0.7][Math.max(0, Math.min(3, o | 0))]; slider.dispatchEvent(new Event('input', { bubbles: true })); };
+  ariaP();
   btn.addEventListener('click', function () {
     playing = !playing; btn.textContent = playing ? 'Pause' : 'Play';
     if (playing) { sinceChange = 0; loop.kick(); } else { loop.stop(); draw(); }

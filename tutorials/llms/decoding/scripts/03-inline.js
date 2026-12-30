@@ -51,7 +51,9 @@
     done.sort(function (a, b) { return b.s - a.s; });
     return { reply: done[0].t, keptByLen: keptByLen, done: done };
   }
-  function sample() { var r = [], prev = '^'; while (r.length < 8) { var cs = cands(prev), u = Math.random(), acc = 0, c = cs[cs.length - 1][0]; for (var i = 0; i < cs.length; i++) { acc += cs[i][1]; if (u < acc) { c = cs[i][0]; break; } } r.push(c); if (ended(c)) break; prev = c; } return r; }
+  var rngState = 1;
+  function rand() { rngState |= 0; rngState = rngState + 0x6D2B79F5 | 0; var t = Math.imul(rngState ^ rngState >>> 15, 1 | rngState); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }
+  function sample() { var r = [], prev = '^'; while (r.length < 8) { var cs = cands(prev), u = rand(), acc = 0, c = cs[cs.length - 1][0]; for (var i = 0; i < cs.length; i++) { acc += cs[i][1]; if (u < acc) { c = cs[i][0]; break; } } r.push(c); if (ended(c)) break; prev = c; } return r; }
   var root = document.getElementById('decLoop'); if (!root) return;
   var mode = 'sample', reply = sample(), pos = 0, st = 0, switchMsg = false, drawMsg = false, drawCount = 1;
   var G = greedy(), BT = beamTrace(3), B = BT.reply;

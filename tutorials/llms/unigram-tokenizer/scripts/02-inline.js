@@ -148,7 +148,9 @@
       for (var i = 0; i < paths.length; i++) { acc += weights[i] / total; if (u < acc) return paths[i].path; }
       return paths[paths.length - 1].path;
     }
-    function sample(al) { return pick(al, Math.random()); }
+    var rngState = 1;
+    function rand() { rngState |= 0; rngState = rngState + 0x6D2B79F5 | 0; var t = Math.imul(rngState ^ rngState >>> 15, 1 | rngState); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }
+    function sample(al) { return pick(al, rand()); }
     function key(path) { return path.map(function (a) { return a.p; }).join(' '); }
     function verdict(cnt, top, rest, bk) {
       var total = hist.length, bestC = cnt[bk] || 0;
@@ -209,7 +211,7 @@
     function reset() {
       arcs = uniLatticeOf(word); V = uniViterbi(word, arcs); G = uniGeom(word); F = forward(+range.value);
       paths = allPaths();
-      uniforms = []; for (var i = 0; i < WIN; i++) uniforms.push(Math.random());
+      rngState = 1; uniforms = []; for (var i = 0; i < WIN; i++) uniforms.push(rand());
       refill();
       draw();
     }

@@ -5,14 +5,14 @@
                 nav.classList.toggle('scrolled', window.scrollY > 4);
             }
             window.addEventListener('scroll', onNavScroll, { passive: true });
-            function closeNavPanel() {
+            function closeNavPanel(handFocus) {
                 var panelEl = document.getElementById('navPanel');
                 var toggleEl = document.getElementById('navToggle');
                 if (!panelEl || !toggleEl || !panelEl.classList.contains('open')) return;
                 var hadFocus = panelEl.contains(document.activeElement);
                 panelEl.classList.remove('open');
                 toggleEl.setAttribute('aria-expanded', 'false');
-                if (hadFocus) toggleEl.focus();
+                if (hadFocus && handFocus !== false) toggleEl.focus();
             }
             document.addEventListener('keydown', function (e) {
                 if (e.key === 'Escape') closeNavPanel();
@@ -30,8 +30,7 @@
                 });
                 panel.addEventListener('click', function (e) {
                     if (e.target && e.target.classList && e.target.classList.contains('panel-link')) {
-                        panel.classList.remove('open');
-                        toggle.setAttribute('aria-expanded', 'false');
+                        closeNavPanel(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey);
                     }
                 });
             }

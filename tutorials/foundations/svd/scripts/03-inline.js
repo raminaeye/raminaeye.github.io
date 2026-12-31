@@ -7,6 +7,7 @@
   function E(id){ return document.getElementById(id); }
   var panels=[E('w2p1'),E('w2p2'),E('w2p3'),E('w2p4')];
   var ring=E('w2Ring');
+  var ringB=E('w2RingB');
   var RECT=[[5,5],[201,5],[5,137],[201,137]];
   var OUTS=['Step 1, a circle of inputs of radius 1 goes in, with the blue and orange directions marked. Later panels build one step at a time.',
     'Step 2, the first turn lines the marked directions up with the axes. Both arrows still have length 1, a turn changes no length.',
@@ -25,7 +26,11 @@
     }
     var slab=E('w2StretchLab');
     if(slab) slab.textContent=(rank==='full')?'s\u2081 = 2.83, s\u2082 = 0.44':'s\u2081 = 2.83, s\u2082 = 0';
-    ring.setAttribute('x', RECT[step-1][0]); ring.setAttribute('y', RECT[step-1][1]);
+    var activeRing=(step<=2)?ring:ringB;
+    ring.style.display=(step<=2)?'':'none';
+    if(ringB) ringB.style.display=(step<=2)?'none':'';
+    activeRing.setAttribute('x', RECT[step-1][0]);
+    activeRing.setAttribute('y', RECT[step-1][1]);
     var full=(rank==='full');
     E('w2e3').style.display=full?'':'none';
     E('w2a3').style.display=full?'':'none';

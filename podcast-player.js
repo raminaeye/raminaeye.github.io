@@ -91,6 +91,7 @@
     "rnn.html": "https://notebook.google.com/notebook/7bc5c2b3-28a4-4f84-bced-fd2bda84c14c",
     "gru.html": "https://notebook.google.com/notebook/a09c7d6f-5bb9-4266-ae35-dff7f5ee8a32",
     "gru-lstm.html": "https://notebook.google.com/notebook/90ba85d8-5d74-4adb-a040-ac2a4ccee32a",
+    "lstm.html": "https://notebook.google.com/notebook/612f33d8-ebb9-4a46-b730-e5de27c98449",
     "lora.html": "https://notebook.google.com/notebook/3f2260d3-8426-42e9-9538-48ba8d52662b",
     "conformer.html": "https://notebook.google.com/notebook/9ae83fb6-49b8-4966-b051-6f78671d2bde",
     "mixture-of-experts.html": "https://notebooklm.google.com/notebook/78d37319-adce-41e5-a69f-97319231482c",

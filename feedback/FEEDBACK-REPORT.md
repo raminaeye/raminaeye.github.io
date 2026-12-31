@@ -11158,3 +11158,19 @@ Collect only. No skill edits. No tutorial edits.
 - Ref-drop absence in page source is not a defect because it is runtime injected. Evidence: source census Dec 28 on probes, diffusion-sampling, diffusion-guidance, gan-training, qformer, transformer-position-masking showed eq, fig, and code dropdown markup present, ref-drop zero in source, zero disclaimer lines. Lesson: do not package runtime injected markup absence as a source defect. Rendered census UNTESTED.
 - Notebook and walkthrough census Dec 28: only transformer-position-masking of the eight assigned pages had a walkthrough in the manifest, notebook entries existed for five, none for gaussian, svd, or transformer-position-masking. Gaussian and SVD stay held. Ear and phone proof UNTESTED.
 - DIAG-17 straight arrow rule read first hand in contracts/diagram-contract.md: straight vertical or horizontal default, align box centres before routing, zigzag is a defect when straight can be made, only true return or self loop excepted with screenshot proof. Rendered adoption UNTESTED.
+
+## Feedback collect 2026-12-31 11:38 ET, window since Dec 30 21:19 ET collection, collect only, no skill edits, feedback open not cleared
+
+Friends lane:
+- Friends seek-and-find book, Ramin said "is that actual drawing or just something they are horrible garbage" and the general rule is book art must be actual illustration, never code drawn basic shapes stamped across pages, collect only.
+- Friends seek-and-find book, Ramin said "we're looking for very nice drawing of them" and "it's gonna be a cute cartoon drawing of them" and "like in the book but better" and the general rule is match the reference book genre and beat it on drawing quality and cuteness, collect only.
+- Friends seek-and-find book, Ramin said "that's cute but looks too ai generated" and the general rule is cute cartoon art must look hand drawn, not glossy AI rendered, collect only.
+- Friends seek-and-find book, Ramin said "it's the face that's the issue Chandler looks good though" and "no it doesn't look like them" and "same issue you're not fixing the faces" and the general rule is character likeness is judged face by face and regenerating a whole scene does not count as fixing faces, collect only.
+- Friends seek-and-find book, Ramin said "the woman faces look generic nothing like their character" and the general rule is fix generic faces from large individual close up references before returning characters to a group scene, collect only.
+
+Main orders:
+- Main, Dec 30 evening into Dec 31 00:40 ET, Ramin repeatedly ordered push holds, then skills and feedback reread with 3 agents, tasks assigned, and skills followed to the letter, general rule is a push hold stops pushes at once and work resumes only on the scope he releases after the reread proof, collect only.
+- Main, Dec 31, Ramin ordered NotebookLM generation after 3 AM ET one at a time, general rule is one episode at a time in the overnight window, never parallel episode generation, collect only.
+- Main, Dec 31, Ramin said of the Phoebe and Joey comic "it's not as funny and the person should be AI not an actual person and anyone should be able to tell this is friends so you have to keep the magic", general rule is a reimagined scene keeps the original magic and recognizability while the swapped role reads instantly, collect only.
+
+- Lane replies pending at collect time, owed next collection and not NONE: html, llm1, llm2, agents1, agents2, website, transformers, audio walkthrough, audio multitask, math, deep, ssl, resume, podcast, collect only.

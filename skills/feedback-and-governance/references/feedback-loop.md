@@ -4,6 +4,7 @@
 
 - [Explicit Ownership Split](#explicit-ownership-split)
 - [Leaving Structured Feedback and Routing](#leaving-structured-feedback-and-routing)
+- [Decision and Grant Sheet Safety](#decision-and-grant-sheet-safety)
 - [Cross-Session Communication and Escalation Clocks](#cross-session-communication-and-escalation-clocks)
 - [Receiving, Planning, Absorbing, and Clearing Feedback](#receiving-planning-absorbing-and-clearing-feedback)
 - [Reading, Editing, and Syncing Skills](#reading-editing-and-syncing-skills)
@@ -30,6 +31,12 @@ Every session and agent operates within an explicit boundary so parallel lanes n
 4. **Generalize single bugs to the whole defect class:** Write any correction the user flags once as the **whole defect class**, not a single-page instance, so the receiving agent fixes the shared mechanism, adds a detector, and sweeps every page.
 5. **Contradictions stay `collect only`:** Whenever feedback, skill text, and standing rules contradict one another, name the contradiction explicitly with both governing sources cited and hold it `collect only` until the user rules. Neither agent patches around a contradiction silently.
 
+## Decision and Grant Sheet Safety
+
+1. **A blank is never a yes:** Keep recommendations visibly separate from owner decisions. Never fill an owner blank from memory, stale counts, or a relayed summary.
+2. **Self-contained approval sentences:** Every signed grant or decision sentence carries its own exact scope, target file/package, verified `HEAD`, expiry/supersession, fixed rejection options, and zero unresolved brackets. A landed predecessor unlocks nothing for the next queued package.
+3. **Honest bounded reads:** When reading a large file in slices, record the exact line range read, total file lines at close, and unread edges by line number so a partial read never reads as a full-file read.
+
 ## Cross-Session Communication and Escalation Clocks
 
 - **File-backed carrier rule:** Deliver anything another session must act on as a file on disk plus a message naming that file path and required action. Memory entries or chat relays alone are not delivery.
@@ -46,7 +53,7 @@ Execute these four steps whenever actionable `work` feedback arrives:
 1. **Read first-hand in full:** Open `feedback/FEEDBACK-REPORT.md` and every referenced skill, tool, or page file directly in full. Never work from a summary or secondary report.
 2. **Plan item-by-item with coverage check:** Plan each item one by one using multi-agent adversarial review (`references/default-review-and-safety.md`). Run a line-by-line coverage check against every verbatim user ask and standing rule so zero requirements drop.
 3. **Absorb and verify rendered:** Land fixes in pages, shared scripts, validators (`audit_page.py`, `autofix_page.py`, `audit_skills.py`), failure catalogs, and skills in the same pass. Verify rendered output in a real browser at desktop (`1280px`) and phone (`390px`) widths after reload, then push serially (`../github-hygiene/SKILL.md`) and report commit hashes.
-4. **Clear absorbed items empty in the same pass:** Delete absorbed items from `feedback/FEEDBACK-REPORT.md` in the **same pass** so yesterday's resolved items never blur into today's queue. Leave every unabsorbed, `collect only`, or blocked item intact with its exact blocker named; never drop unabsorbed items without explicit user approval.
+4. **Keep feedback open until phone confirmation:** Never clear user-reported items from `feedback/FEEDBACK-REPORT.md` until the user confirms on phone. Record verified desktop/`390px` proof, `HEAD`, and remaining blockers in handoffs, leaving every `collect only` and blocked item intact. Only delete absorbed items after explicit user confirmation.
 
 ## Reading, Editing, and Syncing Skills
 

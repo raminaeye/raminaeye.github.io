@@ -34,6 +34,8 @@ BARE_ACK_RE = re.compile(
 )
 CHECKIN_RE = re.compile(r"\b(?:does\s+that\s+make\s+sense|make\s+sense\s+so\s+far|are\s+you\s+with\s+me)\b", re.I)
 JARGON_RE = re.compile(r"\b(?:corrected\s+to|setup\s+unit|code\s+listing|code\s+snippet|equation\s+card)\b", re.I)
+UI_BUTTON_RE = re.compile(r"\b(?:click|press|tap|hit)\s+(?:the\s+)?(?:prev|previous|next|reset|play|pause)\s+(?:step\s+)?button\b", re.I)
+BROKEN_SWAP_RE = re.compile(r"\b(?:in\s+example\s+units|example\s+rather\s+than\s+measured)\b", re.I)
 
 
 def audit_transcript(script_path: str, repo_root: str = "", slug: str = ""):
@@ -53,16 +55,19 @@ def audit_transcript(script_path: str, repo_root: str = "", slug: str = ""):
     if units and ("paragraphId" in units[0] or "sectionIndex" in units[0]):
         warnings.append("TR-5 script uses legacy camelCase keys (paragraphId/sectionIndex); standard is snake_case (paragraph_id/section_index).")
 
+    html_loaded = False
     max_fig = 0
     max_tbl = 0
     if repo_root and slug:
         try:
             from build_page import load_page_html
             html_raw = load_page_html(repo_root, slug)
-            fig_nums = [int(n) for n in re.findall(r"class=[\"']fignum[\"'][^>]*>\s*Figure\s+(\d+)", html_raw, re.I)]
-            tbl_nums = [int(n) for n in re.findall(r"Table\s+(\d+)\.", html_raw, re.I)]
-            max_fig = max([len(re.findall(r"<figure\b", html_raw, re.I))] + fig_nums)
-            max_tbl = max([len(re.findall(r"<table\b", html_raw, re.I))] + tbl_nums)
+            if html_raw:
+                html_loaded = True
+                fig_nums = [int(n) for n in re.findall(r"class=[\"']fignum[\"'][^>]*>\s*Figure\s+(\d+)", html_raw, re.I)]
+                tbl_nums = [int(n) for n in re.findall(r"Table\s+(\d+)\.", html_raw, re.I)]
+                max_fig = max([len(re.findall(r"<figure\b", html_raw, re.I))] + fig_nums)
+                max_tbl = max([len(re.findall(r"<table\b", html_raw, re.I))] + tbl_nums)
         except Exception:
             pass
 
@@ -95,6 +100,10 @@ def audit_transcript(script_path: str, repo_root: str = "", slug: str = ""):
             errors.append(f"LY-2 unit {idx} ({speaker}): bare check-in ('{clean[:80]}') is banned across all speakers.")
         if JARGON_RE.search(clean):
             warnings.append(f"TR-JARGON unit {idx}: production/editorial phrasing ('{JARGON_RE.search(clean).group(0)}') in spoken text.")
+        if UI_BUTTON_RE.search(clean):
+            warnings.append(f"TR-UI unit {idx}: narrates UI chrome button ('{UI_BUTTON_RE.search(clean).group(0)}'); teach the concept instead.")
+        if BROKEN_SWAP_RE.search(clean):
+            warnings.append(f"TR-SWAP unit {idx}: broken mechanical word swap ('{BROKEN_SWAP_RE.search(clean).group(0)}'); rewrite sentence naturally.")
         if re.search(r"\b[a-zA-Z0-9]+_[a-zA-Z0-9_]+\b|__[a-zA-Z0-9]+__", clean):
             tr8_counts["underscore_char"] += 1
             warnings.append(f"TR-8a unit {idx}: raw underscore/dunder identifier in spoken text; speak identifiers as plain words.")
@@ -105,11 +114,10 @@ def audit_transcript(script_path: str, repo_root: str = "", slug: str = ""):
             tr8_counts["bracket_key"] += 1
             warnings.append(f"TR-8c unit {idx}: bracket-quoted dictionary key in spoken text; speak the key name in plain words.")
 
-        if max_fig:
+        if html_loaded:
             for fm in re.finditer(r"\bFigure\s+(\d+)\b", clean):
                 if int(fm.group(1)) > max_fig:
                     errors.append(f"TR-REF unit {idx}: speaks 'Figure {fm.group(1)}' but page only has {max_fig} <figure> element(s).")
-        if max_tbl:
             for tm in re.finditer(r"\bTable\s+(\d+)\b", clean):
                 if int(tm.group(1)) > max_tbl:
                     errors.append(f"TR-REF unit {idx}: speaks 'Table {tm.group(1)}' but page only has {max_tbl} <table> element(s).")
@@ -130,7 +138,7 @@ def audit_transcript(script_path: str, repo_root: str = "", slug: str = ""):
             if BARE_ACK_RE.match(clean.strip()):
                 errors.append(f"LY-2 unit {idx}: bare yes/no agreement ('{clean}') is banned.")
             if not (u.get("about") or u.get("topicAnchor")):
-                errors.append(f"LY-1 unit {idx}: Lily turn missing 'about' target for red-ring marker.")
+                errors.append(f"LY-1 unit {idx}: Lily turn missing 'about' target for purple topic-box marker (MK-12).")
 
         prev_kind = kind
         prev_words = cw

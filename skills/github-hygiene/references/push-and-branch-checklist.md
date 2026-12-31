@@ -3,6 +3,7 @@
 ## Contents
 
 - [Serial Single-Slot Push Workflow](#serial-single-slot-push-workflow)
+- [Waiting Packages, Slot Hygiene, and Rebase Guards](#waiting-packages-slot-hygiene-and-rebase-guards)
 - [Shipped and Held Package Reporting](#shipped-and-held-package-reporting)
 - [Structured Session Feedback Format](#structured-session-feedback-format)
 - [Branch and Worktree Census Commands](#branch-and-worktree-census-commands)
@@ -17,7 +18,7 @@ The coordinator (`main`) owns the single push slot. Order ready packages closest
 1. **Pull and rebase first:** Run `git pull --rebase origin main` from a clean working tree. Resolve conflicts without reverting another agent's commits.
 2. **Scan conflict markers:** After the rebase, scan the whole diff for `<<<<<<<`, `=======`, and `>>>>>>>`. Remove every leftover marker before the gates.
 3. **Run gates to exit `0`:**
-   - Run `python3 skills/tutorial-studio/tools/verify_site_all.py` unconditionally before EVERY push to `main` (runs all 9 repo-wide gates: skills lint, dark-mode chrome, gallery, resume privacy/waveforms, adaptive SVGs, manifest sync, and all unit tests).
+   - Run `python3 skills/tutorial-studio/tools/verify_site_all.py` unconditionally before EVERY push to `main` (runs all 12 repo-wide gates: skills lint `SK-1..13`, repo hygiene `HYG-1..4`, dark-mode chrome, gallery, resume privacy/waveforms, adaptive SVGs, manifest & speaker sync, and all unit tests).
    - Run `python3 skills/tutorial-studio/tools/preflight.py` before every commit.
    - For tutorial edits, compile and verify with `python3 skills/tutorial-studio/tools/build_page.py <slug> --verify`.
    - For skill edits, run `python3 skills/tutorial-studio/tools/audit_skills.py` and scan staged diffs for secrets.
@@ -41,6 +42,13 @@ LOCAL_SHA=$(shasum -a 256 <built-file> | awk '{print $1}')
 LIVE_SHA=$(curl -fsSL "https://raminaeye.github.io/<live-path>?cb=$(date +%s)" | shasum -a 256 | awk '{print $1}')
 test "$LOCAL_SHA" = "$LIVE_SHA" && echo "LIVE_BYTES_MATCH" || echo "LIVE_BYTES_DRIFT"
 ```
+
+## Waiting Packages, Slot Hygiene, and Rebase Guards
+
+1. **Check slot syntax and stop on `git repack` errors:** Verify slot syntax and exact patch target paths before landing. Treat any `git repack` error as an immediate stop-and-verify state — never blind-retry until repo integrity is confirmed.
+2. **Split content hunks from generated SHA and token hunks:** Keep waiting patches focused on content changes only. Recompute `.built-sha256`, `manifest.json`, `walkthrough-player.js`, `tutorial-nav.js?v=`, and `wt-sw.js` tokens `+1` past fresh `origin/main` at the actual serial slot head (never union-merge token lines or reland already-landed hunks).
+3. **Diff moved paths first and stop redundant refreshes:** When `origin/main` advances, diff the moved path list against waiting patch paths first. Re-audit in full only packages whose paths moved; stop repeated handoff refreshes when no waiting path changed, and park unchanged blocked packages instead of running repeat cold audits.
+4. **Backlog cap (`>= 6`) and skill sync gate:** When a lane's waiting backlog reaches `>= 6`, route landing support or cold audit of waiting packages rather than building new packages until backlog drops `< 6`. Confirm local `skills/` is cleanly synced to `origin/main` before running updated skill tools.
 
 ## Shipped and Held Package Reporting
 

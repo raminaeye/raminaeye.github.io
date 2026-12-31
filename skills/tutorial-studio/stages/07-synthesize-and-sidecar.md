@@ -5,8 +5,10 @@
 - **Output:** Normalized MP3 on R2 (`-16 LUFS`, TP `<= -1.0 dBTP`, `96 kbps` mono `24 kHz`) + compiled `podcasts/<slug>-walkthrough-sidecar.json` passing headless Chrome verification.
 
 ## 1. Pre-Synthesis Gate (Always Run First)
-1. Confirm `audit_transcript.py <slug>` exits 0 and `check_markers.py --pre <slug>` has 0 errors.
-2. Confirm the tutorial HTML has not changed since the transcript was written (`refresh_fingerprint.py <slug>` matches the script's recorded page hash). If the page moved, update the transcript before spending TTS tokens.
+1. Confirm the active audio start/hold order from `main` (and any active lane order or per-page review precondition) before synthesizing; a transcript lock or splice brief never overrides an active audio hold.
+2. Confirm `audit_transcript.py <slug>` exits 0 and `check_markers.py --pre <slug>` has 0 errors.
+3. Confirm the tutorial HTML has not changed since the transcript was written (`refresh_fingerprint.py <slug>` matches the script's recorded page hash). If the page moved, update the transcript before spending TTS tokens.
+4. When reading `feedback/SPLICE-QUEUE.json`, never trust header totals alone — verify exact `units` array counts with `python3 skills/tutorial-studio/tools/audit_transcript_sync.py --check-queue feedback/SPLICE-QUEUE.json`.
 
 ## 2. Generate Audio in Parts (Never Monolithic)
 Always synthesize **per-unit WAVs** (24 kHz mono PCM) into a persistent cache directory (e.g. `~/.cache/wt-parts/<slug>/`) rather than one monolithic 40-minute file:
@@ -76,8 +78,8 @@ If only a monolithic `splice` was run (no full re-compile), run `check_markers.p
 - **4-leg refresh after figure/page redesigns:** Run `rebuild_paragraphs.py <slug> --apply` (refreshes individual `paragraphs` row `fp`/`hash` values so stale pre-redesign text hashes never linger under a refreshed top-level `sourceFingerprint`) and `refresh_fingerprint.py <slug> --apply` in the same pass, and bump `walkthrough-player.js?v=...` in `tutorial-nav.js` (`D14`).
 
 ## Done when
-- `sync_markers.py` / `check_markers.py --post` exits 0 (`0 failures` on anchors and `topicAnchors`).
-- `compilerMeta.timingSources` is `["measured"]` and integrated loudness is `-16 LUFS` (±1 LU).
+- `sync_markers.py` / `check_markers.py --post` exits 0 (`0 failures` on anchors and `topicAnchors`), and continuous playback (`MK-13`) confirms live movement (resolved markers alone never prove spoken words match the page).
+- `compilerMeta.timingSources` is `["measured"]` and integrated loudness is strictly inside `-16 LUFS` (±1 LU; treat even a marginal miss such as `-17.04 LUFS` as a miss until `main` rules).
 
 ## Stop and ask the user if
 - Measured word timings are unavailable on this machine.

@@ -129,13 +129,50 @@ def audit_and_fix_scripts(repo: Path, apply: bool = False) -> tuple[list[dict], 
     return queue, remaining
 
 
+def check_splice_queue(queue_path: Path) -> list[str]:
+    """Verify SPLICE-QUEUE.json header totals and slugs list match the units array."""
+    if not queue_path.is_file():
+        return [f"QUEUE-0: splice queue file not found: {queue_path}"]
+    try:
+        data = json.loads(queue_path.read_text(encoding="utf-8"))
+    except ValueError as exc:
+        return [f"QUEUE-0: invalid JSON in {queue_path} ({exc})"]
+    units = data.get("units")
+    if not isinstance(units, list):
+        return ["QUEUE-1: missing 'units' list in splice queue JSON."]
+    errs: list[str] = []
+    if data.get("total_units") != len(units):
+        errs.append(f"QUEUE-2: header total_units={data.get('total_units')} != len(units)={len(units)}.")
+    real_slugs = sorted({str(u.get("slug", "")).strip() for u in units if isinstance(u, dict) and u.get("slug")})
+    header_slugs = sorted(str(s).strip() for s in (data.get("slugs") or []))
+    if header_slugs != real_slugs:
+        missing = sorted(set(real_slugs) - set(header_slugs))
+        extra = sorted(set(header_slugs) - set(real_slugs))
+        errs.append(
+            f"QUEUE-3: header slugs ({len(header_slugs)}) != real entry slugs ({len(real_slugs)}); "
+            f"missing={missing[:5]}, extra={extra[:5]}."
+        )
+    return errs
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="Audit and repair walkthrough transcript disclaimer drift.")
     ap.add_argument("--apply", action="store_true", help="Rewrite affected scripts in place")
     ap.add_argument("--queue", default="", help="Optional JSON path to write Muse part-splice queue")
+    ap.add_argument("--check-queue", default="", help="Verify an existing SPLICE-QUEUE.json header matches its units array")
     ap.add_argument("--repo", default=".", help="Repository root")
     args = ap.parse_args()
     repo = Path(args.repo).resolve()
+    if args.check_queue:
+        qp = repo / args.check_queue if not Path(args.check_queue).is_absolute() else Path(args.check_queue)
+        qerrs = check_splice_queue(qp)
+        if qerrs:
+            print(f"audit_transcript_sync (--check-queue): FAIL ({len(qerrs)} error(s))")
+            for e in qerrs:
+                print(f"  - {e}")
+            return 1
+        print(f"audit_transcript_sync (--check-queue): PASS ({qp.name} header matches units)")
+        return 0
     queue, remaining = audit_and_fix_scripts(repo, apply=args.apply)
     if args.queue:
         qp = repo / args.queue if not Path(args.queue).is_absolute() else Path(args.queue)

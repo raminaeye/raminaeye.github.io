@@ -28,7 +28,7 @@ Edit inside **`tutorials/<category>/<slug>/`** (`sections/*.html`, `figures/*.sv
 T=skills/tutorial-studio/tools
 python3 $T/preflight.py                                   # 1. Pre-commit gate (run BEFORE every commit)
 python3 $T/build_page.py <slug> --verify                  # 2. Compile modular page + refresh hash + Chrome check
-python3 $T/audit_rendered_390.py --all --workers 4        # 3. Live CDP 390x844 dark & light sweep (R390-1..21)
+python3 $T/audit_rendered_390.py --all --workers 1        # 3. Live CDP 390x844 dark & light sweep (R390-1..21)
 python3 $T/audit_reader_visual.py --repo . --out /tmp/rv <slug> # 4. Full-viewport 390/718/820 reader visual audit
 python3 $T/split_page.py <slug> --sync                    # 5. Sync external root HTML back into modular folder
 python3 $T/new_page.py <slug> --title "My Title"          # 6. Scaffold a 0-error tutorial
@@ -71,12 +71,12 @@ python3 $T/stitch_audio.py diff|stitch|splice <slug> ...  # 18. Per-unit WAV dif
 ## Global Stop Rules
 
 1. **Run `python3 skills/tutorial-studio/tools/preflight.py` before every commit.** Never commit across a blocking error.
-2. **Work directly on `main`; always `git pull --rebase origin main` before pushing 1 verified package at a time** (`../github-hygiene/SKILL.md`). Never revert another agent's commits.
+2. **Work directly on `main`; route verified packages serially 1-by-1 through `main`'s push slot (`git pull --rebase origin main`, conflict scan, `verify_site_all.py`)** (`../github-hygiene/SKILL.md`). Worker sessions never push outside `main`; never revert another agent's commits.
 3. **Never install packages or download models/datasets without asking the user first.**
 4. **Audio gate first (`stages/05-write-transcript.md`). Never ship audio before R2 returns HTTP `200` and `check_markers.py --post` exits `0`.** Whenever `walkthrough-player.js` changes (including `WALKTHROUGHS` additions), bump `walkthrough-player.js?v=...` in `tutorial-nav.js` in the same commit (`D14`).
 5. **Never hand-type anchor timestamps, degrade a fuller `measured` sidecar with estimated dry-run output, or write per-slug sidecar builders.**
 6. **Never edit `walkthrough-player.js` logic by hand** outside sanctioned registry updates (`refresh_fingerprint.py --apply`).
-7. **Generalize systemic fixes:** Fix class-level bugs once in `tutorial-nav.js`/shared tools, guard them in `audit_dark_mode.py` + `test_studio_gates.py`, and run `audit_rendered_390.py --all --workers 4`.
+7. **Generalize systemic fixes:** Fix class-level bugs once in `tutorial-nav.js`/shared tools, guard them in `audit_dark_mode.py` + `test_studio_gates.py`, and run `audit_rendered_390.py --all --workers 1`.
 8. **Code, equations, arrows & nav (`ONE-LINE-1` / `DIAG-15,17` / `R390-2,7,8,10`):** Keep one-line code/equations unsplit (scroll inside `<pre>`/`.eq-line`, `0px` overflow). Mechanism-only code: zero `print()`, `assert`, logging, or plotting. Short comments inline. Align boxes so arrows run straight (`DIAG-17`); never `<path></line>` (`DIAG-15`). `.eq-drop-head` uses concept names only, one equation per dropdown. Register in `tutorial-nav.js` `ORDER`/`TITLES`: Prev/Next top & bottom, `← All tutorials` top only.
 9. **Sync transcripts (`audit_transcript_sync.py`):** Update `podcasts/<slug>-walkthrough-script.json` (keeping `[[part:...]]` tags) and `feedback/SPLICE-QUEUE.json` whenever prose changes.
 10. **Mechanism-first visuals (`PED-3` / `EQ-ARITH-1` / `TBL-DEF-1` / `DIAG-18..25`):** Ban text-only stacked boxes, fake placeholder lines, plain-box media, counting dots, trivial arithmetic `.eq-line` cards, and Settings/Knob tables. Real frames/patches/waveforms for media; `<= 3.5px` strokes; compact `26px` dots (`font-weight: 400`). Stepped `.wk-panel` captions above `<figure>` (`Step N:`). Keep `.eq-line` visible (`opacity: 1`), heads untruncated.

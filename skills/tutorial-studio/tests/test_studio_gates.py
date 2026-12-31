@@ -1284,6 +1284,54 @@ class TestSiteWideModernThemeAndPrivacyGates(unittest.TestCase):
         self.assertEqual(out.count('class="eq-line"'), 1)
         self.assertIn("+ \\eta \\delta", out)
 
+    def test_audit_transcript_catches_zero_table_ref_ui_button_and_broken_swap(self):
+        from audit_transcript import audit_transcript
+
+        with tempfile.TemporaryDirectory() as tmp:
+            html_path = os.path.join(tmp, "toy.html")
+            with open(html_path, "w", encoding="utf-8") as f:
+                f.write("<html><body><p>No tables on this page.</p></body></html>")
+            script_path = os.path.join(tmp, "toy-script.json")
+            with open(script_path, "w", encoding="utf-8") as f:
+                json.dump({
+                    "units": [
+                        {
+                            "paragraph_id": "s1-p1",
+                            "section_index": 1,
+                            "speaker": "narrator",
+                            "kind": "prose",
+                            "spoken": "Table 1 lists the settings in example units. Click the Reset button to restart.",
+                        }
+                    ]
+                }, f)
+            errs, warns = audit_transcript(script_path, repo_root=tmp, slug="toy")
+            self.assertTrue(any("TR-REF" in e and "Table 1" in e for e in errs), errs)
+            self.assertTrue(any("TR-UI" in w for w in warns), warns)
+            self.assertTrue(any("TR-SWAP" in w for w in warns), warns)
+
+    def test_splice_queue_header_drift_guard(self):
+        from pathlib import Path
+        import audit_transcript_sync as ats
+
+        with tempfile.TemporaryDirectory() as tmp:
+            bad = Path(tmp) / "bad.json"
+            bad.write_text(json.dumps({
+                "total_units": 1,
+                "slugs": ["alpha"],
+                "units": [{"slug": "alpha"}, {"slug": "beta"}],
+            }), encoding="utf-8")
+            errs = ats.check_splice_queue(bad)
+            self.assertTrue(any("QUEUE-2" in e for e in errs), errs)
+            self.assertTrue(any("QUEUE-3" in e for e in errs), errs)
+
+            good = Path(tmp) / "good.json"
+            good.write_text(json.dumps({
+                "total_units": 2,
+                "slugs": ["alpha", "beta"],
+                "units": [{"slug": "alpha"}, {"slug": "beta"}],
+            }), encoding="utf-8")
+            self.assertEqual(ats.check_splice_queue(good), [])
+
 
 if __name__ == "__main__":
     unittest.main()

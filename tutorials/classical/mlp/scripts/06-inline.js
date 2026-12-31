@@ -43,4 +43,3 @@
        frames.forEach(function (f, i) { f.setAttribute('visibility', i === k ? 'visible' : 'hidden'); });
      };
    })();
-

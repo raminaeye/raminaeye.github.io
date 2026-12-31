@@ -284,4 +284,3 @@
       counts: counts, Nc: Nc, V: V, priors: priors
     };
   })();
-

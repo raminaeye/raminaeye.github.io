@@ -247,4 +247,3 @@
       new MutationObserver(function(){ update(); }).observe(document.documentElement, {attributes:true, attributeFilter:['data-theme']});
      update();
    })();
-

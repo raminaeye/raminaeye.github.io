@@ -430,4 +430,3 @@
       state: function () { return { k: k, iter: iter, converged: converged, phase: phase, centers: centers, assign: assign, history: history.length }; }
     };
   })();
-

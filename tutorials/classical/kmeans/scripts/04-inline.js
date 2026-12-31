@@ -46,4 +46,3 @@
       if (act) centerTab(act);
     });
   })();
-

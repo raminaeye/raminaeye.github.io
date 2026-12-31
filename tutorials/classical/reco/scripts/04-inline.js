@@ -236,4 +236,3 @@
        stats.style.minHeight = Math.ceil(maxS) + 'px';
      }
    })();
-

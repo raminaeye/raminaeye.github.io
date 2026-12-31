@@ -386,4 +386,3 @@
      document.addEventListener('sitemath:ready', syncPsEq);
   render();
    })();
-

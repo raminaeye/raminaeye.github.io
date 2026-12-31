@@ -78,4 +78,3 @@
                 if (act) centerTab(act);
             });
         })();
-

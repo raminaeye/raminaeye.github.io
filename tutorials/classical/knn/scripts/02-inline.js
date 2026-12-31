@@ -340,4 +340,3 @@
      /* P88: KaTeX changes the card's height, so reserve again once math has typeset */
      document.addEventListener('sitemath:ready', reserve);
    })();
-

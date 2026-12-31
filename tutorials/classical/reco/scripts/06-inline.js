@@ -3,4 +3,3 @@
     /* Disabled 2026-10-06: user hates scroll-on-Play. No scrolling. */
     return;
   }
-

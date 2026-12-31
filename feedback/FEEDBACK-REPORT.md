@@ -11866,3 +11866,14 @@ Ramin direct order 2026-12-31 16:51 ET, exact words "push all feedback for Gemin
 #### Remaining task list
 - Hold pushes 17:00 to 17:30 ET.
 - Resume serial landing after hold with fresh origin reconcile, AdaGrad29 first if go ahead route authorized.
+
+#### Collect 2026-12-31 17:55 ET wave232, collect only
+- Friends exact words, "you messed up Joey and Chandler they are so ugly and creepy" page 4, audit zoomed faces before sending, ugly creepy distorted face fails whole page, regenerate, worker audit claim is not proof.
+- Friends exact words, "better but don't make Chandler tiny", Joey and Chandler equal body size, audit seated scale too.
+- Friends exact words, "janice doesn't look like that and she has black hair", Janice dark brown almost black big curly hair never red, strong nose wide laugh leopard, audit side characters too.
+- Phoebe comic scaling line changed, Phoebe says now do this this this this for this page, repeating all taught steps at once for same page, pieces work alone and fail together, audit before sending, do not send until audit says good.
+- Phoebe comic, Joey does not say Done, he repeats what Phoebe says back as a statement not a question, like learning a new language, audit before sending.
+- Pull skills feedback 17:36 ET, fresh origin 896ef940, Gemini 6bf202ed absorbed feedback, 173 of 173 skill files byte identical, skill_guard validate 13 skills 0 errors, acknowledgement is not adoption, feedback open until phone confirmation.
+- Wave230 landed Math svd probability random-forests fig1 to 896ef94, wave231 landed random-forests fig2 fig4 to 083e260, verify 12 of 12 rendered clean, CSS-NOOP-1 obeyed, ear marker KaTeX phone UNTESTED.
+- AdaGrad29 still blocked without Ramin plain go ahead for cloned repository, blank is never a yes, Math real99 no package yet at wave232 start, SSL contrastive fig1 choice blank.
+- collect only, feedback open not cleared, sessions never edit live skill files in a build pass.

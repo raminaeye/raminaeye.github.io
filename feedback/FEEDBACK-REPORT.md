@@ -11174,3 +11174,4 @@ Main orders:
 - Main, Dec 31, Ramin said of the Phoebe and Joey comic "it's not as funny and the person should be AI not an actual person and anyone should be able to tell this is friends so you have to keep the magic", general rule is a reimagined scene keeps the original magic and recognizability while the swapped role reads instantly, collect only.
 
 - Lane replies pending at collect time, owed next collection and not NONE: html, llm1, llm2, agents1, agents2, website, transformers, audio walkthrough, audio multitask, math, deep, ssl, resume, podcast, collect only.
+- real1018 conformer-pytorch generic or dangling dropdown heads replaced with concept names from each caption, doctor DROP-HEAD class, feedback open until phone confirmation, ear marker KaTeX phone UNTESTED.

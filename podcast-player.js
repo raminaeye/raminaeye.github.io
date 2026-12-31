@@ -96,6 +96,7 @@
     "kl-divergence.html": "https://notebook.google.com/notebook/2d5ac536-5eef-49cf-b183-e2f3e1a9ca38",
     "gradient-descent.html": "https://notebook.google.com/notebook/a15d4f21-eecc-42a3-987b-38644cae0e7c",
     "backpropagation.html": "https://notebook.google.com/notebook/ab25f12b-daf5-4964-b79f-b805e1ede759",
+    "ctc-loss.html": "https://notebook.google.com/notebook/d6d679d4-2c77-4c54-bd74-573dde2f4a78",
     "lora.html": "https://notebook.google.com/notebook/3f2260d3-8426-42e9-9538-48ba8d52662b",
     "conformer.html": "https://notebook.google.com/notebook/9ae83fb6-49b8-4966-b051-6f78671d2bde",
     "mixture-of-experts.html": "https://notebooklm.google.com/notebook/78d37319-adce-41e5-a69f-97319231482c",

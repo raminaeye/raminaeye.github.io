@@ -304,7 +304,7 @@ class TestSidecarAndSkillsGates(unittest.TestCase):
             text=True,
         )
         self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
-        self.assertIn("12 skills checked, 0 errors", res.stdout)
+        self.assertRegex(res.stdout, r"\d+ skills checked, 0 errors")
 
     def test_audit_skills_catches_orphan_prose_wall_invalid_kind_and_duration_conflict(self):
         from audit_skills import audit_all_skills

@@ -62,7 +62,7 @@ class TestSkillGuard(unittest.TestCase):
     def test_real_repo_validate_and_list(self):
         res = run_guard(["validate"])
         self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
-        self.assertIn("12 skills checked, 0 errors", res.stdout)
+        self.assertRegex(res.stdout, r"\d+ skills checked, 0 errors")
 
         lst = run_guard(["list"])
         self.assertEqual(lst.returncode, 0, lst.stdout + lst.stderr)

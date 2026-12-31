@@ -109,8 +109,8 @@
   var X0 = 30, CW = 32, YF = 66, YL = 128;
   function X(t){ return X0 + t * CW; }
   var COL = ['var(--fig-blue)', 'var(--fig-rose)'];
-  SD.el('rect', {x: 0, y: YF - 9, width: 14, height: 18, rx: 3, style: 'fill:var(--fig-blue)'}, svg); SD.txt('F', {x: 7, y: YF + 5, 'text-anchor': 'middle', style: 'font-size:11px;font-weight:400;fill:var(--fig-panel)'}, svg);
-  SD.el('rect', {x: 0, y: YL - 9, width: 14, height: 18, rx: 3, style: 'fill:var(--fig-rose)'}, svg); SD.txt('L', {x: 7, y: YL + 5, 'text-anchor': 'middle', style: 'font-size:11px;font-weight:400;fill:var(--fig-panel)'}, svg);
+  SD.el('rect', {y: YF - 9, width: 14, height: 18, rx: 3, style: 'fill:var(--fig-blue)'}, svg); SD.txt('F', {x: 7, y: YF + 5, 'text-anchor': 'middle', style: 'font-size:11px;font-weight:400;fill:var(--fig-panel)'}, svg);
+  SD.el('rect', {y: YL - 9, width: 14, height: 18, rx: 3, style: 'fill:var(--fig-rose)'}, svg); SD.txt('L', {x: 7, y: YL + 5, 'text-anchor': 'middle', style: 'font-size:11px;font-weight:400;fill:var(--fig-panel)'}, svg);
   for (t = 0; t < 9; t++) SD.txt(String(R[t]), {x: X(t), y: 24, 'text-anchor': 'middle', style: 'font-size:11px;font-weight:' + 400 + ';fill:' + (R[t] === 6 ? 'var(--fig-rose)' : 'var(--fig-ink)')}, svg);
   SD.txt('roll', {x: 0, y: 24, style: 'font-size:11px;fill:var(--fig-muted)'}, svg);
   var gA = SD.el('g', {}, svg), gC = SD.el('g', {}, svg);

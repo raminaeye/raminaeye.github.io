@@ -19,8 +19,8 @@
     dots.push({ring: ring, dot: dot});
   }
   var barY = Y0 + ROWS * P + 8;
-  var barS = SD.el('rect', {x: 0, y: barY, height: 22, style: 'fill:var(--fig-rose)'}, root);
-  var barH = SD.el('rect', {x: 0, y: barY, height: 22, style: 'fill:var(--fig-border)'}, root);
+  var barS = SD.el('rect', {y: barY, height: 22, style: 'fill:var(--fig-rose)'}, root);
+  var barH = SD.el('rect', {y: barY, height: 22, style: 'fill:var(--fig-border)'}, root);
   SD.txt('real', {x: 0, y: barY + 39, style: 'font-size:12.5px;font-weight:400;fill:var(--fig-rose)'}, root);
   SD.txt('false alarms', {x: 300, y: barY + 39, 'text-anchor': 'end', style: 'font-size:12.5px;font-weight:400;fill:var(--fig-muted)'}, root);
   var prev = document.getElementById('pbPrev'), fpr = document.getElementById('pbFpr');

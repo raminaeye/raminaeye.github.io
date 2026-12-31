@@ -38,4 +38,4 @@
 
 ## Done When
 
-- Notebook + Studio audio titles match `[Category][Number]Exact Tutorial Title` by read-back, transcript passes `7-22 min` + meta + direction gates, `Listen on NotebookLM` + `tutorial-nav.js` `?v=` bump are live, and Drive backup is verified by read-back.
+- Run `python3 skills/tutorial-studio/tools/audit_notebooklm.py --template` to build the proof JSON, then pass `python3 skills/tutorial-studio/tools/audit_notebooklm.py proof.json --repo .` (exit `0`): Notebook + Studio audio titles match `[Category][Number]Exact Tutorial Title` by read-back, transcript passes `7-22 min` + meta + code/math + direction gates, `Listen on NotebookLM` + `tutorial-nav.js` `?v=` bump are live, and Drive backup is verified by read-back.

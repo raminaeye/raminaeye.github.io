@@ -10,7 +10,8 @@ description: Build a Friends seek-and-find book and its character art. Use for c
 ```bash
 python3 skills/skill-authoring-and-testing/tools/skill_guard.py start friends-seek-and-find-book
 python3 skills/skill-authoring-and-testing/tools/skill_guard.py ack friends-seek-and-find-book <token>
-python3 skills/skill-authoring-and-testing/tools/skill_guard.py gate friends-seek-and-find-book
+python3 skills/friends-seek-and-find-book/tools/audit_art_deliverable.py --template <face_sheet|model_sheet|spread|comic_strip>
+python3 skills/skill-authoring-and-testing/tools/skill_guard.py gate friends-seek-and-find-book --set report_json=<report.json>
 ```
 
 Build a seek-and-find book that does the show justice. Beat the
@@ -53,6 +54,7 @@ published book on drawing, detail, accuracy, and cuteness.
 
 ## Pointer List
 
+- `tools/audit_art_deliverable.py`: Run `--template <face_sheet|model_sheet|spread|comic_strip>` before drawing, then pass `audit_art_deliverable.py <report.json>` before delivering.
 - `references/faces.md`: Read for portraits, likeness checks, face fixes.
 - `references/costumes.md`: Read for famous costumes and outfit sheets.
 - `references/page-plan.md`: Read for research, events, finds, decoys.

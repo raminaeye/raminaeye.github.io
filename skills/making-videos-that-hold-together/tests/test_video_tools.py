@@ -382,6 +382,33 @@ class TestVideoTools(unittest.TestCase):
         }
         self.assertEqual(sb.validate_storyboard(good_rev, max_cast=2), [])
 
+        # Strict templates pass --strict, and omitting fields or writing lazy notes FAILS --strict
+        self.assertEqual(sb.validate_storyboard(sb.build_template(revision=False), max_cast=2, strict=True), [])
+        self.assertEqual(sb.validate_storyboard(sb.build_template(revision=True), max_cast=2, strict=True), [])
+        minimal_omitted = [{
+            "scene": 1, "description": "Missing strict fields", "image": "s1.png",
+            "expected_count": 1, "visible_count": 1, "duplicates": 0, "missing": 0,
+            "costume_match": True, "prop_match": True, "observed_evidence": "looks good",
+        }]
+        s_errs = sb.validate_storyboard(minimal_omitted, max_cast=2, strict=True)
+        self.assertTrue(any("anchor_image" in e for e in s_errs), s_errs)
+        self.assertTrue(any("eyeline_target" in e for e in s_errs), s_errs)
+        self.assertTrue(any("facial_emotion" in e for e in s_errs), s_errs)
+        self.assertTrue(any("start_identity_ok" in e for e in s_errs), s_errs)
+        self.assertTrue(any("duration_s" in e for e in s_errs), s_errs)
+        self.assertTrue(any("observed_evidence" in e for e in s_errs), s_errs)
+
+        aud = _load_tool("audit_audio_stitch")
+        self.assertEqual(aud.validate_audio_plan(aud.build_template(), strict=True), [])
+        lazy_aud = aud.build_template()
+        lazy_aud["joins"][0]["listen_notes"] = "ok"
+        del lazy_aud["sfx_events"][0]["source_type"]
+        del lazy_aud["sfx_events"][0]["recognizable_eyes_closed"]
+        a_errs = aud.validate_audio_plan(lazy_aud, strict=True)
+        self.assertTrue(any("join #1" in e and "listen_notes" in e for e in a_errs), a_errs)
+        self.assertTrue(any("source_type" in e for e in a_errs), a_errs)
+        self.assertTrue(any("recognizable_eyes_closed" in e for e in a_errs), a_errs)
+
         # audit_hygiene passes on real repo
         hyg_path = SKILL_ROOT.parent / "github-hygiene" / "tools" / "audit_hygiene.py"
         spec = importlib.util.spec_from_file_location("audit_hygiene", hyg_path)

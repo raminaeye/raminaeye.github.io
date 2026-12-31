@@ -20,31 +20,33 @@ Single canonical skill for tutorials, diagrams, two-voice audio walkthroughs, ma
 
 Edit inside **`tutorials/<category>/<slug>/`** (`sections/*.html`, `figures/*.svg`, `scripts/*.js`, `page.css`), then run `build_page.py <slug> --verify`. Root tutorial `*.html` files are gitignored build artifacts compiled by `.github/workflows/static.yml` on push to `main` (remove any temporary local root `<slug>.html` before committing).
 
-- **Shared theme & nav (`tutorial-nav.js` + `wt-sw.js`):** Injects the dark-default editorial theme (`#08090C` ground, `#141922` cards, transparent colored-font variables/inline code, `Light`/`Dark` toggle, `Resume` link, idle-faded `Menu` restore pill, and runtime contrast guards) across all tutorials. **Whenever `tutorial-nav.js` changes, bump `WT_SW_VERSION` & `STATIC_CACHE` in `wt-sw.js` (`cache: 'no-cache'`, keep `AUDIO_CACHE` & `MUSIC_CACHE`)** and run `audit_dark_mode.py --all`.
+- **Shared theme & nav (`tutorial-nav.js` + `wt-sw.js`):** Injects dark-default editorial theme (`#08090C` ground, `#141922` cards, transparent colored terms/inline code, `Light`/`Dark` toggle, `Resume` link, idle-faded `Menu` pill, contrast guards). **When `tutorial-nav.js` changes, bump `WT_SW_VERSION` & `STATIC_CACHE` in `wt-sw.js` (`cache: 'no-cache'`, keep `AUDIO_CACHE` & `MUSIC_CACHE`)** and run `audit_dark_mode.py --all`.
 - **Reference tutorials:** `tutorials/self-supervised/moco/`, `simclr/`, and `simsiam/` (`0` errors/warnings under `audit_page.py --strict-density`).
 
 ## Core Commands (Run from Repo Root)
 
 ```bash
 T=skills/tutorial-studio/tools
-python3 $T/preflight.py                                   # 1. Pre-commit gate (run BEFORE every commit)
-python3 $T/build_page.py <slug> --verify                  # 2. Compile modular page + refresh hash + Chrome check
-python3 $T/audit_rendered_390.py --all --workers 1        # 3. Live CDP 390x844 dark & light sweep (R390-1..21)
-python3 $T/audit_reader_visual.py --repo . --out /tmp/rv <slug> # 4. Full-viewport 390/718/820 reader visual audit
-python3 $T/split_page.py <slug> --sync                    # 5. Sync external root HTML back into modular folder
-python3 $T/new_page.py <slug> --title "My Title"          # 6. Scaffold a 0-error tutorial
-python3 $T/autofix_page.py <slug> --apply                 # 7. Autofix formatting, .eq-drop, term keys, SVG IDs
+python3 $T/preflight.py                                   # 1. Pre-commit gate (BEFORE every commit)
+python3 $T/build_page.py <slug> --verify                  # 2. Compile + refresh hash + Chrome check
+python3 $T/audit_rendered_390.py --all --workers 1        # 3. CDP 390x844 dark & light sweep (R390-1..21)
+python3 $T/audit_reader_visual.py --repo . --out /tmp/rv <slug> # 4. 390/718/820 reader visual audit
+python3 $T/split_page.py <slug> --sync                    # 5. Sync root HTML into modular folder
+python3 $T/new_page.py <slug> --title "My Title"          # 6. Scaffold 0-error tutorial
+python3 $T/autofix_page.py <slug> --apply                 # 7. Autofix formatting, .eq-drop, keys, IDs
 python3 $T/fix_dropdown_heads.py --apply                  # 8. Concept names on dropdown heads
-python3 $T/join_split_equations.py --apply                # 9. Join duplicate .eq-ln & \quad continuation rows
-python3 $T/prune_basic_legend_terms.py --apply            # 10. Prune basic undergrad ops from .eq-legend
-python3 $T/clean_basic_math_pedantry.py --apply           # 11. Remove basic-algebra filler pedantry (PED-3)
-python3 $T/clean_visible_disclaimers.py --apply           # 12. Remove visible illustrative disclaimers
-python3 $T/move_figcaptions_to_drops.py --apply           # 13. Move captions into .fig-drop + Step N: prefix
-python3 $T/fix_svg_min_font.py --apply                    # 14. Raise tiny SVG labels (<7.6px phone)
-python3 $T/sync_sidecar_speakers.py --apply               # 15. Sync student speaker & topicAnchor (SPEAKER-SYNC-1)
-python3 $T/audit_transcript_sync.py [--apply --queue feedback/SPLICE-QUEUE.json] # 16. Transcript sync & splice queue
-python3 $T/sync_markers.py <slug> [--timings w.json] --apply # 17. Auto-tag, compile sidecar, verify markers
-python3 $T/stitch_audio.py diff|stitch|splice <slug> ...  # 18. Per-unit WAV diff, stitch, or MP3 splice
+python3 $T/join_split_equations.py --apply                # 9. Join split .eq-ln rows
+python3 $T/prune_basic_legend_terms.py --apply            # 10. Prune basic ops from .eq-legend
+python3 $T/clean_basic_math_pedantry.py --apply           # 11. Remove basic-algebra pedantry (PED-3)
+python3 $T/clean_visible_disclaimers.py --apply           # 12. Remove visible disclaimers
+python3 $T/move_figcaptions_to_drops.py --apply           # 13. Move captions into .fig-drop + Step N:
+python3 $T/fix_svg_min_font.py --apply                    # 14. Raise tiny SVG labels
+python3 $T/sync_sidecar_speakers.py --apply               # 15. Sync student speaker & topicAnchor
+python3 $T/audit_transcript_sync.py [--apply --queue feedback/SPLICE-QUEUE.json] # 16. Transcript sync
+python3 $T/sync_markers.py <slug> [--timings w.json] --apply # 17. Auto-tag, sidecar, verify markers
+python3 $T/stitch_audio.py diff|stitch|splice <slug> ...  # 18. Per-unit WAV diff, stitch, or splice
+python3 $T/audit_transcript.py <slug> --skeleton          # 19. Emit snake_case transcript skeleton
+python3 $T/audit_notebooklm.py [--template | proof.json --repo .] # 20. Validate NotebookLM proof
 ```
 
 ## Routing Table (Read `DECISIONS.md` + ONLY the Files Listed for Your Task)
@@ -61,7 +63,7 @@ python3 $T/stitch_audio.py diff|stitch|splice <slug> ...  # 18. Per-unit WAV dif
 | Synthesize, stitch/splice & sync sidecar | `DECISIONS.md`, `stages/07-synthesize-and-sidecar.md`, `contracts/marker-contract.md`, `ENV.md` | `sync_markers.py` + `check_markers.py --post` exit `0` (`measured` timings preserved) |
 | Verify playback & rendered polish | `DECISIONS.md`, `stages/08-verify-playback.md`, `contracts/marker-contract.md`, `contracts/failure-modes.md` | `audit_all.py` exits `0` + `1280px` & `390px` post-reload browser proof |
 | Publish to GitHub Pages | `DECISIONS.md`, `stages/09-publish.md`, `ENV.md`, `../github-hygiene/SKILL.md` | R2 HTTP `200` + loader `?v=` bumped if player changed + rebased & pushed serially to `main` |
-| Generate NotebookLM episode | `DECISIONS.md`, `stages/10-notebooklm-episode.md`, `ENV.md`, `contracts/narration-contract.md` | `7-22 min` verified (`0` meta/math/direction errors), exact `[Cat][N]Title`, link + Drive backup read-back |
+| Generate NotebookLM episode | `DECISIONS.md`, `stages/10-notebooklm-episode.md`, `ENV.md`, `contracts/narration-contract.md` | `audit_notebooklm.py proof.json --repo .` exits `0` (`7-22 min`, exact `[Cat][N]Title`, `0` meta/math/direction errors, Drive read-back) |
 | Anything else | **Stop and ask the user** | User clarifies scope |
 
 ## Component Templates & Worked Examples Index

@@ -1369,6 +1369,51 @@ class TestSiteWideModernThemeAndPrivacyGates(unittest.TestCase):
             self.assertEqual(rc, 0)
             self.assertEqual(called.get("query"), "wtcheck=targets")
 
+    def test_audit_notebooklm_and_transcript_skeleton(self):
+        from pathlib import Path
+        import audit_notebooklm as anlm
+        import audit_transcript as at
+
+        # Live template passes against real repo
+        tpl = anlm.build_template()
+        self.assertEqual(anlm.validate_notebooklm(tpl, repo=Path(REPO_ROOT)), [])
+
+        # Bad NotebookLM proof catches title mismatch, <7m duration, Longer setting, meta leak, code/fig ref, EMA inversion, missing readback
+        bad = anlm.build_template()
+        bad["notebook_title"] = "Wrong Title Without Brackets"
+        bad["length_setting"] = "Longer"
+        bad["duration_secs"] = 300
+        bad["customize_prompt"] = "Use Customize Default length 8-12 min and link adagrad.html."
+        bad["transcript_text"] = (
+            "In NotebookLM check Figure 2 where def step(): runs and the EMA coefficient rises closer to one "
+            "so the target moves faster and faster every single step in training today."
+        )
+        bad["direction_claims"] = ["ok"]
+        bad["sharing_setting"] = "Restricted"
+        bad["auth_readback_ok"] = False
+        bad["deleted_existing_notebooks"] = 1
+        errs = anlm.validate_notebooklm(bad, repo=Path(REPO_ROOT))
+        self.assertTrue(any("NLM-1" in e for e in errs), errs)
+        self.assertTrue(any("NLM-2" in e and "Default" in e for e in errs), errs)
+        self.assertTrue(any("NLM-2" in e and "300" in e for e in errs), errs)
+        self.assertTrue(any("NLM-3" in e and "customize_prompt" in e for e in errs), errs)
+        self.assertTrue(any("NLM-3" in e and "transcript speaks" in e for e in errs), errs)
+        self.assertTrue(any("NLM-4" in e and "Figure 2" in e for e in errs), errs)
+        self.assertTrue(any("NLM-5" in e and "inversion" in e for e in errs), errs)
+        self.assertTrue(any("NLM-5" in e and "direction_claims" in e for e in errs), errs)
+        self.assertTrue(any("NLM-6" in e and "sharing_setting" in e for e in errs), errs)
+        self.assertTrue(any("NLM-6" in e and "deleted_existing_notebooks" in e for e in errs), errs)
+
+        # Transcript skeleton built from real tutorial passes audit_transcript with 0 errors
+        skel = at.build_transcript_skeleton(REPO_ROOT, "transformer-cost")
+        self.assertIn("fig-one-head", skel["available_dom_ids"]["figures"])
+        with tempfile.TemporaryDirectory() as tmp:
+            sp = os.path.join(tmp, "skel.json")
+            with open(sp, "w", encoding="utf-8") as f:
+                json.dump(skel, f)
+            s_errs, _ = at.audit_transcript(sp, repo_root=REPO_ROOT, slug="transformer-cost")
+            self.assertEqual(s_errs, [], s_errs)
+
 
 if __name__ == "__main__":
     unittest.main()

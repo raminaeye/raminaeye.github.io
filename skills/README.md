@@ -1,6 +1,6 @@
 # Canonical Repository Skills (`skills/`)
 
-This directory is the **single canonical home on GitHub `main`** for all **12 active skills**, verified mechanically by the **12-check** master gate `python3 skills/tutorial-studio/tools/verify_site_all.py` (including `audit_skills.py` `SK-1..SK-13`, `skill_guard.py selfcheck`, `audit_dark_mode.py`, `audit_catalog.py`, `audit_resume.py`, `gen_waveform.py`, `migrate_svg_dark.py`, `sync_manifest.py`, `sync_sidecar_speakers.py`, `audit_hygiene.py`, and every skill's unit test suite).
+This directory is the **single canonical home on GitHub `main`** for all **13 active skills**, verified mechanically by the **12-check** master gate `python3 skills/tutorial-studio/tools/verify_site_all.py` (including `audit_skills.py` `SK-1..SK-13`, `skill_guard.py selfcheck`, `audit_dark_mode.py`, `audit_catalog.py`, `audit_resume.py`, `gen_waveform.py`, `migrate_svg_dark.py`, `sync_manifest.py`, `sync_sidecar_speakers.py`, `audit_hygiene.py`, and every skill's unit test suite).
 
 ## Quick Start for Every Agent (Run This First)
 
@@ -20,6 +20,19 @@ python3 skills/skill-authoring-and-testing/tools/skill_guard.py status
 4. To sync any local VM skill folder 1:1 with backup: `python3 skills/skill-authoring-and-testing/tools/sync_local_skills.py --dest <dir> --apply`.
 5. Run `gate <skill>` before claiming done; every failing check prints the exact `FIX:` action.
 
+## Zero-Improvisation Template -> Fill -> Gate Table (For Weak LLMs)
+
+Never guess JSON schemas or audit checklists from prose. Emit the tool's `--template` / `--skeleton` first, fill every slot honestly, and pass the strict gate:
+
+| Task | Emit Skeleton / Template First | Required Gate Before Delivering |
+|---|---|---|
+| **Any non-trivial plan** | `audit_plan.py --template` | `audit_plan.py plan.json` |
+| **Image / Book / Comic art** | `audit_art_deliverable.py --template <face_sheet\|model_sheet\|spread\|comic_strip>` | `audit_art_deliverable.py report.json` |
+| **AI Video storyboard & audio** | `audit_storyboard.py --template` (or `--revision-template`) + `audit_audio_stitch.py --template` | `audit_storyboard.py sb.json --max-cast 2 --strict` + `audit_audio_stitch.py --plan a.json --strict` |
+| **Walkthrough transcript** | `audit_transcript.py <slug> --skeleton` | `audit_transcript.py <slug>` + `check_markers.py --pre <slug>` |
+| **NotebookLM episode** | `audit_notebooklm.py --template` | `audit_notebooklm.py proof.json --repo .` |
+| **Tutorial page edit** | `doctor.py <slug>` (or `--find-work`) | `build_page.py <slug> --verify` + `preflight.py` + `audit_rendered_390.py <slug>` |
+
 ## Skill Index by Pillar
 
 ### Pillar 1 - Website, Tutorials & Resume
@@ -30,6 +43,7 @@ python3 skills/skill-authoring-and-testing/tools/skill_guard.py status
 ### Pillar 2 - Video & Animation
 4. **[`making-videos-that-hold-together/`](making-videos-that-hold-together/SKILL.md)** (`steps.json`, `tools/audit_storyboard.py`, `tools/audit_audio_stitch.py`, `tests/test_video_tools.py`) - Chained image-anchored multi-scene AI video generation, scale/room/prop/damage ledgers, surgical revision locks (`SB-12`), separate audio stems, anti-noise Foley & Scene Sound Map gates (`AUD-1..9`), and copy-paste `ffmpeg`/`ffprobe` recipes.
 5. **[`manga-animate/`](manga-animate/SKILL.md)** (`steps.json`, `bin/manga_animate.py`, `tools/audit_manga_clip.py`, `tests/test_manga_clip.py`) - Deterministic pixel pan/zoom camera tours and floating background dust animation on high-res manga/illustration panels (`MANGA-1..4`).
+6. **[`friends-seek-and-find-book/`](friends-seek-and-find-book/SKILL.md)** (`steps.json`, `tools/audit_art_deliverable.py`, `tests/test_art_deliverable.py`, 9 references) - Hand-drawn cute cartoon character faces, `~5.5`-head locked model sheets, famous-scene landscape seek-and-find spreads, multi-panel Friends comics, and text-only GitHub sync (`ART-FACE`, `ART-MODEL`, `ART-SPREAD`, `ART-COMIC`).
 
 ### Pillar 3 - Multi-Agent Operations, Governance & Quality Gates
 6. **[`github-hygiene/`](github-hygiene/SKILL.md)** (`steps.json`, `tools/audit_hygiene.py`) - Serial single-slot `git pull --rebase` + push, unconditional `verify_site_all.py` pre-push gate, forbidden-file & secret guard, `1280px` & `390px` post-reload verification, branch census, and dirty-worktree protection.

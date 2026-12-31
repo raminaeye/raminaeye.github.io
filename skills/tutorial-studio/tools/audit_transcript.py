@@ -157,15 +157,84 @@ def audit_transcript(script_path: str, repo_root: str = "", slug: str = ""):
     return errors, warnings
 
 
+def build_transcript_skeleton(repo_root: str, slug: str) -> dict:
+    """Build a valid snake_case walkthrough transcript skeleton from the live tutorial's real DOM IDs."""
+    from build_page import load_page_html
+
+    raw = load_page_html(repo_root, slug)
+    fig_ids = re.findall(r"<figure\b[^>]*\bid=[\"']([^\"']+)[\"']", raw, re.I)
+    card_ids = re.findall(r"<div\b[^>]*class=[\"'][^\"']*\beq-card\b[^\"']*[\"'][^>]*\bid=[\"']([^\"']+)[\"']", raw, re.I)
+    card_ids += re.findall(r"<div\b[^>]*\bid=[\"']([^\"']+)[\"'][^>]*class=[\"'][^\"']*\beq-card\b", raw, re.I)
+    card_ids = list(dict.fromkeys(card_ids))
+    term_keys = list(dict.fromkeys(re.findall(r"\\htmlData\{k=([a-zA-Z0-9_-]+)\}", raw)))
+    part_ids = list(dict.fromkeys(re.findall(r"<(?:g|path|rect|text)\b[^>]*\bid=[\"']([a-zA-Z0-9_-]+)[\"']", raw)))
+    first_fig = fig_ids[0] if fig_ids else "fig-1"
+    first_card = card_ids[0] if card_ids else "eq-1"
+    first_term = term_keys[0] if term_keys else f"{first_card}-t1"
+    first_part = part_ids[0] if part_ids else "part-1"
+    return {
+        "slug": slug,
+        "format_notes": "Keep snake_case keys (paragraph_id, section_index), <=200 words/unit, plain spoken math (zero raw TeX or em-dashes), and explicit 'about' on every Lily questioner turn.",
+        "available_dom_ids": {
+            "figures": fig_ids[:12],
+            "eq_cards": card_ids[:12],
+            "sample_terms": term_keys[:12],
+            "sample_parts": part_ids[:12],
+        },
+        "units": [
+            {
+                "section_index": 0,
+                "paragraph_id": "s0-title",
+                "speaker": "narrator",
+                "kind": "section_title",
+                "spoken": f"Welcome to the walkthrough of {slug.replace('-', ' ')}.",
+            },
+            {
+                "section_index": 1,
+                "paragraph_id": "s1-p1",
+                "speaker": "narrator",
+                "kind": "prose",
+                "spoken": "Replace with concise concept teaching in plain spoken English, keeping each unit under two hundred words.",
+            },
+            {
+                "section_index": 1,
+                "speaker": "narrator",
+                "kind": "figure",
+                "element": first_fig,
+                "spoken": f"Looking at the diagram, [[part:{first_part}]] this component shows how the main mechanism works step by step.",
+            },
+            {
+                "section_index": 1,
+                "speaker": "questioner",
+                "kind": "prose",
+                "about": f"term:{first_term}",
+                "spoken": "Wait, why does this term matter instead of keeping a fixed constant throughout training?",
+            },
+            {
+                "section_index": 1,
+                "speaker": "narrator",
+                "kind": "equation",
+                "element": first_card,
+                "elementRef": {"card": first_card},
+                "spoken": f"Because [[term:{first_term}]] adapts directly to the scale of the inputs, keeping updates balanced.",
+            },
+        ],
+    }
+
+
 def main():
-    ap = argparse.ArgumentParser(description="Audit a tutorial walkthrough transcript.")
+    ap = argparse.ArgumentParser(description="Audit a tutorial walkthrough transcript or emit a ready-to-fill --skeleton.")
     ap.add_argument("slug", help="Tutorial slug (e.g. actor-critic)")
     ap.add_argument("--repo", default=os.getcwd(), help="Repo root")
     ap.add_argument("--script", default="", help="Override script JSON path")
+    ap.add_argument("--skeleton", action="store_true", help="Print a valid snake_case transcript skeleton using live DOM IDs")
     args = ap.parse_args()
 
     slug = args.slug[:-5] if args.slug.endswith(".html") else args.slug
     repo = os.path.abspath(args.repo)
+    if args.skeleton:
+        print(json.dumps(build_transcript_skeleton(repo, slug), indent=2))
+        sys.exit(0)
     sp = args.script or os.path.join(repo, "podcasts", f"{slug}-walkthrough-script.json")
     errors, warnings = audit_transcript(sp, repo_root=repo, slug=slug)
     print(f"audit_transcript {slug}: {len(errors)} errors, {len(warnings)} warnings")

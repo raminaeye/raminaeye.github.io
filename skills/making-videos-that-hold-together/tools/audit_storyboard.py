@@ -30,6 +30,86 @@ from pathlib import Path
 VALID_TEXT_MODES = {"none", "name_only"}
 BANNED_NEUTRAL_RE = re.compile(r"\b(?:none|neutral|normal|default|blank|flat|deadpan|expressionless|n/a)\b", re.I)
 BANNED_CAMERA_EYELINE_RE = re.compile(r"\b(?:camera|screen|viewer|lens|fourth[_\s-]?wall)\b", re.I)
+LAZY_EVIDENCE_RE = re.compile(r"^(?:ok|okay|pass|passed|good|looks\s+good|fine|verified|done|checked|yes|lgtm)[.!?]*$", re.I)
+
+
+def build_template(revision: bool = False) -> dict:
+    """Return a ready-to-fill strict storyboard JSON so weak agents never guess or omit fields."""
+    base_scenes = [
+        {
+            "scene": 1,
+            "description": "Hero spots the glowing kettle rattling on the counter and leans forward in alarm.",
+            "image": "scene-01.png",
+            "anchor_image": "character-sheet.png",
+            "expected_count": 1,
+            "visible_count": 1,
+            "duplicates": 0,
+            "missing": 0,
+            "costume_match": True,
+            "prop_match": True,
+            "has_interaction": True,
+            "style_purity": True,
+            "stationary_props_locked": True,
+            "on_screen_text_mode": "none",
+            "facing_screen": False,
+            "eyeline_target": "rattling kettle on kitchen counter",
+            "facial_emotion": "wide-eyed alarm with raised brows",
+            "emotion_readable_on_face": True,
+            "start_identity_ok": True,
+            "mid_identity_ok": True,
+            "end_identity_ok": True,
+            "physical_plausibility_ok": True,
+            "follows_instructions": True,
+            "duration_s": 4.0,
+            "pre_joint_ok": True,
+            "post_joint_ok": True,
+            "music_track_id": "cue-01-tension",
+            "observed_evidence": "Checked 2s and 4s frames: hero eyes stay locked on kettle, sweater matches sheet, zero extra hands."
+        },
+        {
+            "scene": 2,
+            "description": "Hero lunges across the room to grab the kettle handle as steam erupts upward.",
+            "image": "scene-02.png",
+            "anchor_image": "scene-01-end-frame.png",
+            "expected_count": 1,
+            "visible_count": 1,
+            "duplicates": 0,
+            "missing": 0,
+            "costume_match": True,
+            "prop_match": True,
+            "has_interaction": True,
+            "style_purity": True,
+            "stationary_props_locked": True,
+            "on_screen_text_mode": "none",
+            "facing_screen": False,
+            "eyeline_target": "kettle handle and steam jet",
+            "facial_emotion": "determined gritted-teeth focus",
+            "emotion_readable_on_face": True,
+            "start_identity_ok": True,
+            "mid_identity_ok": True,
+            "end_identity_ok": True,
+            "physical_plausibility_ok": True,
+            "follows_instructions": True,
+            "duration_s": 4.5,
+            "pre_joint_ok": True,
+            "post_joint_ok": True,
+            "music_track_id": "cue-02-action",
+            "observed_evidence": "Anchored to scene-01 end frame; checked 2s and 4s frames for continuous sleeve color and kettle position."
+        }
+    ]
+    if not revision:
+        return {"scenes": base_scenes}
+    base_scenes[0]["locked"] = True
+    base_scenes[0]["asset_sha256"] = "a" * 64
+    base_scenes[0]["previous_asset_sha256"] = "a" * 64
+    base_scenes[1]["locked"] = False
+    base_scenes[1]["character_ref"] = "character-sheet.png"
+    base_scenes[1]["pre_anchor_frame"] = "scene-01-end-frame.png"
+    return {
+        "revision_of": "cut-v1.mp4",
+        "edit_targets": [2],
+        "scenes": base_scenes,
+    }
 
 
 def validate_storyboard(
@@ -37,6 +117,7 @@ def validate_storyboard(
     max_cast: int = 2,
     base_dir: Path | None = None,
     check_files: bool = False,
+    strict: bool = False,
 ) -> list[str]:
     scenes = data.get("scenes") if isinstance(data, dict) else data
     if not isinstance(scenes, list) or not scenes:
@@ -153,6 +234,31 @@ def validate_storyboard(
                     errors.append(f"SB-12 {tag}: targeted revision scene must specify character_ref to prevent face/outfit/style drift")
                 if not str(sc.get("pre_anchor_frame") or "").strip() and not str(sc.get("post_anchor_frame") or "").strip():
                     errors.append(f"SB-12 {tag}: targeted revision scene must specify pre_anchor_frame or post_anchor_frame from locked neighbor")
+        # Strict mode closes the weak-LLM loophole of passing by omitting SB-6..SB-11 fields
+        if strict:
+            if not str(sc.get("anchor_image") or "").strip():
+                errors.append(f"SB-2 {tag}: strict mode requires explicit anchor_image (character sheet or neighbor end frame; never text-only).")
+            if "eyeline_target" not in sc:
+                errors.append(f"SB-8 {tag}: strict mode requires explicit eyeline_target (concrete in-scene target).")
+            if isinstance(exp, int) and exp > 0:
+                if "facial_emotion" not in sc:
+                    errors.append(f"SB-10 {tag}: strict mode requires explicit facial_emotion on character scenes.")
+                if sc.get("emotion_readable_on_face") is not True:
+                    errors.append(f"SB-10 {tag}: strict mode requires emotion_readable_on_face=true on character scenes.")
+            for req_key in ("start_identity_ok", "mid_identity_ok", "end_identity_ok", "physical_plausibility_ok", "follows_instructions"):
+                if sc.get(req_key) is not True:
+                    errors.append(f"SB-9 {tag}: strict mode requires {req_key}=true (cannot omit identity/plausibility/instruction checks).")
+            if "duration_s" not in sc:
+                errors.append(f"SB-11 {tag}: strict mode requires explicit duration_s (>= 2.0s unless hard_cut_allowed).")
+            for jkey in ("pre_joint_ok", "post_joint_ok"):
+                if sc.get(jkey) is not True:
+                    errors.append(f"SB-11 {tag}: strict mode requires {jkey}=true.")
+            if len(scenes) >= 2 and not str(sc.get("music_track_id") or "").strip():
+                errors.append(f"SB-6 {tag}: strict mode requires explicit music_track_id on multi-scene boards.")
+            obs = str(sc.get("observed_evidence") or "").strip()
+            if not obs or LAZY_EVIDENCE_RE.match(obs) or len(obs.split()) < 5:
+                errors.append(f"SB-9 {tag}: strict mode requires observed_evidence (>= 5 words describing checked frames; no lazy 'ok'/'pass').")
+
         mt = sc.get("music_track_id")
         if mt is not None:
             scenes_with_music += 1
@@ -174,13 +280,27 @@ def validate_storyboard(
 
 def main() -> int:
     ap = argparse.ArgumentParser(description="Validate a video storyboard JSON ledger.")
-    ap.add_argument("storyboard", help="Path to storyboard JSON file")
+    ap.add_argument("storyboard", nargs="?", default="", help="Path to storyboard JSON file")
+    ap.add_argument("--template", action="store_true", help="Print a ready-to-fill strict storyboard JSON template")
+    ap.add_argument("--revision-template", action="store_true", help="Print a ready-to-fill surgical revision storyboard JSON template")
     ap.add_argument("--max-cast", type=int, default=2, help="Max characters/racers per diffusion scene (default 2)")
     ap.add_argument("--check-files", action="store_true", help="Verify referenced scene images exist on disk")
+    ap.add_argument("--strict", action="store_true", help="Require all continuity, anchor, eyeline, emotion, joint, and observed_evidence fields (recommended for weak agents)")
     args = ap.parse_args()
+    if args.template or args.revision_template:
+        print(json.dumps(build_template(revision=args.revision_template), indent=2))
+        return 0
+    if not args.storyboard:
+        ap.error("Provide a storyboard JSON path or pass --template / --revision-template")
     sb_path = Path(args.storyboard)
     data = json.loads(sb_path.read_text(encoding="utf-8"))
-    errors = validate_storyboard(data, max_cast=args.max_cast, base_dir=sb_path.parent, check_files=args.check_files)
+    errors = validate_storyboard(
+        data,
+        max_cast=args.max_cast,
+        base_dir=sb_path.parent,
+        check_files=args.check_files,
+        strict=args.strict,
+    )
     if errors:
         print(f"audit_storyboard ({args.storyboard}): {len(errors)} error(s)")
         for e in errors:

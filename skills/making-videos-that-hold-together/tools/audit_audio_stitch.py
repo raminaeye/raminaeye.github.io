@@ -28,6 +28,55 @@ import wave
 from pathlib import Path
 
 BANNED_NOISY_SFX_RE = re.compile(r"(?:white|pink|brown|raw|static|synth)[_\s-]?noise|^noise$|^static$|unverified[_\s-]?synth", re.I)
+LAZY_LISTEN_RE = re.compile(r"^(?:ok|okay|pass|passed|good|sounds\s+good|fine|verified|done|checked|yes|lgtm)[.!?]*$", re.I)
+
+
+def build_template() -> dict:
+    """Return a ready-to-fill strict audio_plan.json template so weak agents never omit AUD-4/AUD-9 fields."""
+    return {
+        "storyboard_approved": True,
+        "audition_completed": True,
+        "scenes": [
+            {"scene": 1, "music_track_id": "cue-01-tension"},
+            {"scene": 2, "music_track_id": "cue-02-action"},
+            {"scene": 3, "music_track_id": "cue-03-relief"},
+        ],
+        "joins": [
+            {
+                "type": "overlap_tail",
+                "overlap_s": 0.6,
+                "listen_verdict": "PASS",
+                "listen_notes": "Listened across 3.8s-4.4s tail overlap; percussion blends smoothly with zero click or gap."
+            }
+        ],
+        "sfx_events": [
+            {
+                "sample_id": "kettle_whistle_clean",
+                "source_type": "extracted_foley",
+                "sounds_like_noise": False,
+                "recognizable_eyes_closed": True,
+                "vocalizer_count": 0,
+                "onscreen_vocalizers": 0,
+                "listen_verdict": "PASS",
+                "listen_notes": "Eyes-closed check at 1.2s clearly reads as a metal kettle whistle, zero hiss or static."
+            }
+        ],
+        "planned_silences": [],
+        "cues": [
+            {
+                "start": 1.1,
+                "end": 1.7,
+                "min_margin_db": 4.0,
+                "listen_verdict": "PASS",
+                "listen_notes": "Kettle whistle cuts cleanly above ducked guitar bed with crisp transient attack."
+            }
+        ]
+    }
+
+
+def _has_real_listen_notes(obj: dict) -> bool:
+    s = str(obj.get("listen_notes") or "").strip()
+    return bool(s) and not LAZY_LISTEN_RE.match(s) and len(s.split()) >= 5
 
 
 def _read_wav_mono_and_clip_count(path: Path, clip_threshold: int = 32766) -> tuple[int, list[float], int]:
@@ -104,6 +153,7 @@ def validate_audio_plan(
     mix_wav: Path | None = None,
     cues_wav: Path | None = None,
     music_wav: Path | None = None,
+    strict: bool = False,
 ) -> list[str]:
     errors: list[str] = []
     if plan.get("storyboard_approved") is not True:
@@ -132,6 +182,8 @@ def validate_audio_plan(
             errors.append(f"AUD-3 join #{idx} is a butt joint (set overlap_s > 0 or crossfade_s > 0, or type='hard_cut')")
         if str(j.get("listen_verdict", "")).upper() != "PASS":
             errors.append(f"AUD-4 join #{idx} missing listen_verdict='PASS' (levels alone never pass)")
+        if strict and not _has_real_listen_notes(j):
+            errors.append(f"AUD-4 join #{idx} strict mode requires listen_notes (>= 5 words describing heard transition; no lazy 'ok'/'pass')")
 
     # SFX & vocalizer checks
     prev_sample = None
@@ -159,6 +211,13 @@ def validate_audio_plan(
             errors.append(f"AUD-9 sfx_event #{idx} flagged sounds_like_noise=true (replace with clean recognizable Foley)")
         if "recognizable_eyes_closed" in ev and ev["recognizable_eyes_closed"] is not True:
             errors.append(f"AUD-9 sfx_event #{idx} failed recognizable_eyes_closed test")
+        if strict:
+            if not src_type:
+                errors.append(f"AUD-9 sfx_event #{idx} strict mode requires explicit source_type (e.g. 'extracted_foley')")
+            if ev.get("recognizable_eyes_closed") is not True:
+                errors.append(f"AUD-9 sfx_event #{idx} strict mode requires recognizable_eyes_closed=true")
+            if not _has_real_listen_notes(ev):
+                errors.append(f"AUD-4 sfx_event #{idx} strict mode requires listen_notes (>= 5 words describing heard sound)")
 
     # Optional disallowed_track_ids check across BOTH music_tracks[] AND scenes[].music_track_id
     disallowed = {str(t).strip() for t in (plan.get("disallowed_track_ids") or []) if str(t).strip()}
@@ -183,6 +242,8 @@ def validate_audio_plan(
     for idx, cue in enumerate(plan.get("cues") or [], start=1):
         if str(cue.get("listen_verdict", "")).upper() != "PASS":
             errors.append(f"AUD-4 cue #{idx} missing listen_verdict='PASS'")
+        if strict and not _has_real_listen_notes(cue):
+            errors.append(f"AUD-4 cue #{idx} strict mode requires listen_notes (>= 5 words describing heard cue)")
 
     # Unintended silence & raw per-channel clipping detection on stitched mix WAV
     if mix_wav is not None:
@@ -223,11 +284,18 @@ def validate_audio_plan(
 
 def main() -> int:
     ap = argparse.ArgumentParser(description="Validate video audio plan, stitch joins, silences, and cue margins.")
-    ap.add_argument("--plan", required=True, help="Path to audio_plan.json")
+    ap.add_argument("--plan", default="", help="Path to audio_plan.json")
+    ap.add_argument("--template", action="store_true", help="Print a ready-to-fill strict audio_plan.json template")
+    ap.add_argument("--strict", action="store_true", help="Require source_type, recognizable_eyes_closed, and concrete listen_notes on every join/SFX/cue")
     ap.add_argument("--mix", default=None, help="Optional stitched 16-bit PCM WAV mix for silence detection")
     ap.add_argument("--cues", default=None, help="Optional cues stem WAV for cue-vs-music margin check")
     ap.add_argument("--music", default=None, help="Optional music stem WAV for cue-vs-music margin check")
     args = ap.parse_args()
+    if args.template:
+        print(json.dumps(build_template(), indent=2))
+        return 0
+    if not args.plan:
+        ap.error("Provide --plan <audio_plan.json> or --template")
 
     plan = json.loads(Path(args.plan).read_text(encoding="utf-8"))
     errors = validate_audio_plan(
@@ -235,6 +303,7 @@ def main() -> int:
         mix_wav=Path(args.mix) if args.mix else None,
         cues_wav=Path(args.cues) if args.cues else None,
         music_wav=Path(args.music) if args.music else None,
+        strict=args.strict,
     )
     if errors:
         print(f"audit_audio_stitch ({args.plan}): {len(errors)} error(s)")

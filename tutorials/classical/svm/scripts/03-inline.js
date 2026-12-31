@@ -35,7 +35,6 @@
      var PTS12 = BLUE.concat(ORANGE);
      var SVA = { x: -1.5, y: 0.1 }, SVB = { x: 1.5, y: 0.1 };
 
-
      /* Canvas text scales with canvas.width / canvas.clientWidth so labels
         stay at 12px or larger when the canvas shrinks to phone widths. */
      var SC = 1, FS = 12, V = null, PHONE = false;
@@ -239,7 +238,6 @@
          }
        });
      }
-
 
      var steps = [
        {

@@ -26,7 +26,6 @@
   if(document.fonts&&document.fonts.ready) document.fonts.ready.then(all);
 })();
 
-
 /* Slider values for assistive tech: name, value and unit on every range. */
 (function () {
   function upd(s) {

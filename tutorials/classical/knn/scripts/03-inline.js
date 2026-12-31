@@ -169,8 +169,6 @@
      function xPix(x) { return padL + (x - XMIN) / (XMAX - XMIN) * (W - padL - padR); }
      function yPix(y) { return H - padB - (y - YMIN) / (YMAX - YMIN) * (H - padT - padB); }
 
-
-
      function draw() {
        measure();
        themeColors();

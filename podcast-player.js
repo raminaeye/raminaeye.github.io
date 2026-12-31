@@ -100,6 +100,7 @@
     "errors.html": "https://notebook.google.com/notebook/d1e00b62-5d3b-48a5-a55c-8eb65e2b7a3d",
     "regularization.html": "https://notebook.google.com/notebook/bb492d03-c875-441a-9fbb-7378199da82c",
     "dropout.html": "https://notebook.google.com/notebook/f76824f8-b02e-4985-994f-de57932f720c",
+    "l1-l2-regularization.html": "https://notebook.google.com/notebook/fc34f2ad-f00f-4ca7-8ec1-be2fa46145ab",
     "lora.html": "https://notebook.google.com/notebook/3f2260d3-8426-42e9-9538-48ba8d52662b",
     "conformer.html": "https://notebook.google.com/notebook/9ae83fb6-49b8-4966-b051-6f78671d2bde",
     "mixture-of-experts.html": "https://notebooklm.google.com/notebook/78d37319-adce-41e5-a69f-97319231482c",

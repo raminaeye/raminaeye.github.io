@@ -93,6 +93,7 @@
     "gru-lstm.html": "https://notebook.google.com/notebook/90ba85d8-5d74-4adb-a040-ac2a4ccee32a",
     "lstm.html": "https://notebook.google.com/notebook/612f33d8-ebb9-4a46-b730-e5de27c98449",
     "crossentropy-loss.html": "https://notebook.google.com/notebook/cb78f7ae-59ff-4caf-b05d-18e1414c4226",
+    "kl-divergence.html": "https://notebook.google.com/notebook/2d5ac536-5eef-49cf-b183-e2f3e1a9ca38",
     "lora.html": "https://notebook.google.com/notebook/3f2260d3-8426-42e9-9538-48ba8d52662b",
     "conformer.html": "https://notebook.google.com/notebook/9ae83fb6-49b8-4966-b051-6f78671d2bde",
     "mixture-of-experts.html": "https://notebooklm.google.com/notebook/78d37319-adce-41e5-a69f-97319231482c",

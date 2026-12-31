@@ -2,7 +2,7 @@
    Plain distance |p|; cloud distance r = sqrt(p' Sigma^-1 p). Bars only, no digits. */
 (function(){
   var svg = document.getElementById('gcSvg'); if (!svg) return;
-  function plate(svgEl, id, W, H2) { var defs = SD.el('defs', {}, svgEl), grad = SD.el('linearGradient', { id: id, x1: 0, y1: 0, x2: 0, y2: 1 }, defs); SD.el('stop', { offset: '0%', style: 'stop-color:var(--fig-bg)' }, grad); SD.el('stop', { offset: '100%', style: 'stop-color:var(--fig-bg)' }, grad); SD.el('rect', { x: 1, y: 1, width: 638, height: H2 - 2, rx: 14, style: 'fill:url(#' + id + ');stroke:var(--fig-border);stroke-width:1.2' }, svgEl); return SD.el('g', { transform: 'translate(20 20) scale(' + (600 / W) + ')' }, svgEl); }
+  function plate(svgEl, id, W, H2) { var defs = SD.el('defs', {}, svgEl), grad = SD.el('linearGradient', { id: id, x2: 0, y2: 1 }, defs); SD.el('stop', { offset: '0%', style: 'stop-color:var(--fig-bg)' }, grad); SD.el('stop', { offset: '100%', style: 'stop-color:var(--fig-bg)' }, grad); SD.el('rect', { x: 1, y: 1, width: 638, height: H2 - 2, rx: 14, style: 'fill:url(#' + id + ');stroke:var(--fig-border);stroke-width:1.2' }, svgEl); return SD.el('g', { transform: 'translate(20 20) scale(' + (600 / W) + ')' }, svgEl); }
   var root = plate(svg, 'f8-plate', 340, 640);
   var BLUE = 'var(--fig-blue)', OR = 'var(--fig-amber)', PU = 'var(--fig-violet)', TEAL = 'var(--fig-teal)', INK = 'var(--fig-ink)';
   var CX = 170, CY = 136, U = 26, B = 0.45, A = 1.8, TH = Math.PI / 4, P = [-0.85, 0.75];

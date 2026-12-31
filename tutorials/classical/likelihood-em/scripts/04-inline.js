@@ -1,7 +1,7 @@
 (function(){
   /* T1: likelihood curve for 7/10 or 70/100, scaled to its own peak. */
   var svg = document.getElementById('emPeakSvg'); if (!svg) return;
-  function plate(svgEl, id, W, H2) { var defs = SD.el('defs', {}, svgEl), grad = SD.el('linearGradient', { id: id, x1: 0, y1: 0, x2: 0, y2: 1 }, defs); SD.el('stop', { offset: '0%', 'stop-color': 'var(--fig-panel)' }, grad); SD.el('stop', { offset: '100%', 'stop-color': 'var(--fig-blue-fill)' }, grad); SD.el('rect', { x: 1, y: 1, width: 638, height: H2 - 2, rx: 14, style: 'fill:url(#' + id + ');stroke:var(--fig-blue-fill);stroke-width:1.2' }, svgEl); return SD.el('g', { transform: 'translate(20 20) scale(' + (600 / W) + ')' }, svgEl); }
+  function plate(svgEl, id, W, H2) { var defs = SD.el('defs', {}, svgEl), grad = SD.el('linearGradient', { id: id, x2: 0, y2: 1 }, defs); SD.el('stop', { offset: '0%', 'stop-color': 'var(--fig-panel)' }, grad); SD.el('stop', { offset: '100%', 'stop-color': 'var(--fig-blue-fill)' }, grad); SD.el('rect', { x: 1, y: 1, width: 638, height: H2 - 2, rx: 14, style: 'fill:url(#' + id + ');stroke:var(--fig-blue-fill);stroke-width:1.2' }, svgEl); return SD.el('g', { transform: 'translate(20 20) scale(' + (600 / W) + ')' }, svgEl); }
   var root = plate(svg, 'f3-plate', 300, 572);
   var th = document.getElementById('emTheta'), N = 10;
   var gData = SD.el('g', {}, root), gPlot = SD.el('g', {}, root);

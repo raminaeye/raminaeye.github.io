@@ -107,7 +107,7 @@ function hoNear0(snap) {
   function fit(li) { if (!fits[li]) fits[li] = hoFit(R, HO.LAMS[li]); return fits[li]; }
   function el(n, a, t) { var e = document.createElementNS(NS, n); for (var q in a) e.setAttribute(q, a[q]); if (t !== undefined) e.textContent = t; return e; }
   var T17 = 'font-size:14.1px;font-weight:400;fill:var(--fig-ink)', B17 = 'font-size:14.1px;font-weight:400;fill:var(--fig-ink)';
-  var plate = el('defs', {}), grad = el('linearGradient', { id: 'f5-plate', x1: 0, y1: 0, x2: 0, y2: 1 });
+  var plate = el('defs', {}), grad = el('linearGradient', { id: 'f5-plate', x2: 0, y2: 1 });
   grad.appendChild(el('stop', { offset: '0%', style: 'stop-color:var(--fig-bg)' })); grad.appendChild(el('stop', { offset: '100%', style: 'stop-color:var(--fig-bg)' }));
   plate.appendChild(grad); svg.appendChild(plate);
   svg.appendChild(el('rect', { x: 1, y: 1, width: 638, height: 732, rx: 14, style: 'fill:url(#f5-plate);stroke:var(--fig-border);stroke-width:1.2px' }));

@@ -1,4 +1,3 @@
-
         (function () {
             var nav = document.querySelector('.topnav');
             function onNavScroll() {

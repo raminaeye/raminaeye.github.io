@@ -1,4 +1,3 @@
-
     (function () {
       var demo = document.getElementById('fitDemo');
       var playBtn = document.getElementById('fitPlay');

@@ -1,4 +1,3 @@
-
    (function () {
      /* pcaStep: 6-stage walkthrough of the PCA pipeline, reusing the faceToy
         payload (32x32 toy precompute of the Olivetti run). */

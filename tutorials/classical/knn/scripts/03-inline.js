@@ -1,4 +1,3 @@
-
    (function () {
      var canvas = document.getElementById('kCanvas');
      var slider = document.getElementById('kSlider');

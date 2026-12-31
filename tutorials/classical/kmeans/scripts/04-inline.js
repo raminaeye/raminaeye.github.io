@@ -1,4 +1,3 @@
-
   /* Tab strip active-chip highlighting (shared) */
   (function () {
     var strip = document.querySelector('.tab-strip');

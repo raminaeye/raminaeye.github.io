@@ -1,4 +1,3 @@
-
    (function () {
      /* Seeded RNG so the data is fixed; Reset restores the load-time seed. */
      function mulberry32(a) {

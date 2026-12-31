@@ -1,4 +1,3 @@
-
    (function () {
      var P = RECO_PAYLOAD;
      var titles = P.titles, genres = P.genres, R = P.ratings;

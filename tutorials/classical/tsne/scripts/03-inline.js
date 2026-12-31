@@ -1,4 +1,3 @@
-
    (function () {
      /* tsneSteps: five-step t-SNE walkthrough on a Swiss roll toy.
         Self-contained IIFE; shares no state with the tsneDemo IIFE. */

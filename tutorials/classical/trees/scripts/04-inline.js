@@ -1,4 +1,3 @@
-
    (function () {
      var svg = document.getElementById('growSvg');
      var outcome = document.getElementById('growOutcome');

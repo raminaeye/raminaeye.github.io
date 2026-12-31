@@ -1,4 +1,3 @@
-
    /* Step-through walkthrough: the linear SVM on a small hand-set example.
       Four fixed steps, Prev/Next plus numbered dots, one panel, no sliders. */
    (function () {

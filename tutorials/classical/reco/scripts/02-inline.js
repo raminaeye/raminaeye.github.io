@@ -1,4 +1,3 @@
-
    (function () {
      var svg = document.getElementById('mfSvg');
      if (!svg) return;

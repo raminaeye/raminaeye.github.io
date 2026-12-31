@@ -1,4 +1,3 @@
-
    /* Gamma toy: the rings from the lift picture. One slider, one insight:
       gamma sets how far each point's influence reaches. Small gamma draws one
       smooth boundary around the whole inner ring; large gamma lets each point

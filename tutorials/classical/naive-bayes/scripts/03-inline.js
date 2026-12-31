@@ -1,4 +1,3 @@
-
   /* Nav toggle (shared) */
   (function () {
     var nav = document.querySelector('.topnav');

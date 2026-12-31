@@ -1,4 +1,3 @@
-
    (function () {
      /* Eigenvalue shares: eigvals[k]/sum(eigvals) from the page's embedded PCA
         payload (1024 values, 32x32 precompute of the Olivetti run;

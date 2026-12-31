@@ -1,4 +1,3 @@
-
    (function () {
      var slider = document.getElementById('hingeN');
      var nVal = document.getElementById('hingeNVal');

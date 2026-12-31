@@ -1,4 +1,3 @@
-
    (function () {
      var NS = 'http://www.w3.org/2000/svg';
      var svg = document.getElementById('f9-root');

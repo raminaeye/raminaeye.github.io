@@ -1,4 +1,3 @@
-
   (function () {
     var demo = document.getElementById('lloydDemo');
     if (!demo) return;

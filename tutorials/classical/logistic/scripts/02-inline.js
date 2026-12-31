@@ -1,4 +1,3 @@
-
     /* Shared post data and weights (deterministic): ten example posts and an
        example fit (build-sw2/tools/numbers_posts.py), read by both tools. */
     window.lrShared = (function () {

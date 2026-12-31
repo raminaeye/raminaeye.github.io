@@ -1,4 +1,3 @@
-
     (function () {
       var L = window.lrShared;
       var thrSlider = document.getElementById('sqThr');

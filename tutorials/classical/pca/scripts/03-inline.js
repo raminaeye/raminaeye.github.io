@@ -1,4 +1,3 @@
-
    (function () {
      var P = PCA_PAYLOAD;
      var N = P.meta.grid, K = 24;

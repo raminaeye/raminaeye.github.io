@@ -1,4 +1,3 @@
-
   (function () {
     var demo = document.getElementById('wordsDemo');
     if (!demo) return;

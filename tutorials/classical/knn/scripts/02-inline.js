@@ -1,4 +1,3 @@
-
    /* Step-through: classifying one query in four beats. One panel, Prev/Next +
       numbered dots, no sliders. The tally text is rendered dynamically from the
       computed neighbor lists (never hardcoded). Verified: k=5 -> blue wins

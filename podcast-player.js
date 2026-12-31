@@ -103,6 +103,7 @@
     "l1-l2-regularization.html": "https://notebook.google.com/notebook/fc34f2ad-f00f-4ca7-8ec1-be2fa46145ab",
     "data-augmentation.html": "https://notebook.google.com/notebook/3086ff7e-687d-4113-abe5-0f2ccdf10516",
     "mixup.html": "https://notebook.google.com/notebook/5609b2cf-6bb4-4d24-93ab-e0a10a0526cb",
+    "class-imbalance.html": "https://notebook.google.com/notebook/3bc9bad0-a7a7-4c85-a761-fc4b4fcd202e",
     "lora.html": "https://notebook.google.com/notebook/3f2260d3-8426-42e9-9538-48ba8d52662b",
     "conformer.html": "https://notebook.google.com/notebook/9ae83fb6-49b8-4966-b051-6f78671d2bde",
     "mixture-of-experts.html": "https://notebooklm.google.com/notebook/78d37319-adce-41e5-a69f-97319231482c",

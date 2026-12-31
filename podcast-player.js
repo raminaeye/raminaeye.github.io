@@ -98,6 +98,7 @@
     "backpropagation.html": "https://notebook.google.com/notebook/ab25f12b-daf5-4964-b79f-b805e1ede759",
     "ctc-loss.html": "https://notebook.google.com/notebook/d6d679d4-2c77-4c54-bd74-573dde2f4a78",
     "errors.html": "https://notebook.google.com/notebook/d1e00b62-5d3b-48a5-a55c-8eb65e2b7a3d",
+    "regularization.html": "https://notebook.google.com/notebook/bb492d03-c875-441a-9fbb-7378199da82c",
     "lora.html": "https://notebook.google.com/notebook/3f2260d3-8426-42e9-9538-48ba8d52662b",
     "conformer.html": "https://notebook.google.com/notebook/9ae83fb6-49b8-4966-b051-6f78671d2bde",
     "mixture-of-experts.html": "https://notebooklm.google.com/notebook/78d37319-adce-41e5-a69f-97319231482c",

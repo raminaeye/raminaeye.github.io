@@ -10096,3 +10096,1065 @@ The owner said to continue Batch 5 and leave a Muse note when a figure change af
 - checks935 label unicode-bidi census gate collect only, generalize exact label unicode-bidi isolate rule to every tutorial page so form labels stay isolated inside any bidirectional context, add a census gate counting exact rule presence per page.
 - checks935 code writing-mode census gate collect only, generalize exact code writing-mode horizontal-tb rule to every tutorial page so code stays horizontal inside any vertical writing context, add a census gate counting exact rule presence per page.
 - Lesson checks935, census each directionality property per tag against element counts because label had direction without unicode-bidi isolation and code had both without writing-mode, and recheck fresh origin at handoff naming the actual head main restacks past.
+
+## Feedback collect 2026-12-30 21:19 ET for Gemini
+
+Collect only. Contradictions collect only. No skill edits. No tutorial edits. Feedback stays open. Ear marker KaTeX phone UNTESTED. Transformers lane file missing at collect time, over cap checks926 to checks942 lesson is in main orders, transformer file owed append next.
+
+
+### main-orders
+# Main orders feedback collect 2026-12-30 21:19 ET
+
+Collect only. No skill edits. No tutorial edits. Dedupe against earlier collects. Mark anything not checked first hand as UNTESTED.
+
+## Pull skills result
+
+- Origin reported as 73a2df9.
+- 94 files identical.
+- 42 files differing.
+- 24 files missing.
+- Sync blocked.
+- Execution risk noted. Do not run differing or missing skill files until the sync state is resolved and verified first hand.
+- Evidence status for the counts in this file is UNTESTED here. The counts come from context given to the collector.
+
+## Audio start order
+
+- Audio starts tonight at 11pm ET.
+- Order is LLM first, then Transformer, then RL.
+- This lifts the ten review hold for that audio start.
+- Keep the order. Do not start RL audio before LLM and Transformer in this run unless main changes the order.
+
+## Wave 158 lessons
+
+- Slot syntax errors were found.
+- Checks 936 to 939 were involved.
+- Adapter lines were involved.
+- A git repack error was seen.
+- Lesson for skills is to check slot syntax before landing, keep adapter lines exact, and treat a git repack error as a stop and verify state before retrying.
+- Evidence status here is UNTESTED. Details come from context given to the collector.
+
+## Math packages lessons
+
+- Longhand script whitespace caused trouble.
+- Leading blank lines caused trouble.
+- Consecutive blank lines caused trouble.
+- Shadowed tail text caused trouble.
+- Anchor text must be exact and unique.
+- Lesson for skills is to normalize whitespace only where safe, reject leading and consecutive blank lines in math packages, check for shadowed tail text, and verify anchors before editing.
+- Evidence status here is UNTESTED. Details come from context given to the collector.
+
+## Hourly findings
+
+- Usage was 40 percent and flat.
+- Do not invent usage beyond that reported figure.
+- Evidence status here is UNTESTED. The figure comes from context given to the collector.
+
+## Push holds
+
+- Push holds remain in force where main set them.
+- Collect only work does not lift a push hold.
+- Resume pushing only on a main order that names the scope released.
+
+## Skills assignment
+
+- This collect is for Gemini.
+- Sessions write feedback only. Sessions do not edit skill files.
+- Sessions do not edit tutorial files for this collect.
+- Each session writes full feedback since 16c896b to its own lane file in this folder.
+- Each item needs a lesson, evidence, and UNTESTED where proof is missing.
+- Dedupe against earlier feedback. Do not repeat an item already collected unless new evidence changes it.
+- No em dashes. No secrets.
+
+
+### website
+# Website feedback collect 2026-12-30 21:19 ET
+
+Collect only for Gemini. No skill edits and no tutorial edits in this collect. Scope is website lane work since commit 16c896b as recorded in ~/workspace/website-fix/flowchart-census-2026-12-29/consolidation.md and its lane sheets. Items are deduplicated within this file. Main orders already written in main-orders.md in this folder are not repeated. Feedback stays open until Ramin confirms on his phone.
+
+1. Some flowcharts are fine and should keep. True plots stay out of the flowchart defect count. Redo scope is all text flowcharts only, replaced by a quantitative interactive mechanism with one primary control moving geometry and a recomputed readout, or removed. Evidence is 112 redo, 114 keep flowchart, 96 keep architecture, and 203 true plots excluded out of 1309 figure SVGs in consolidation.md. Rendered proof for the full queue is UNTESTED.
+
+2. Different census definitions must never be averaged. One governing denominator must be named and screening counts must stay screening only. Evidence is lane1 adjudicated redo 112 governing the queue against lane3 loose 228, strict 118, and text heavy 33, with overlap 40, lane1 only 72, and strict only 78. A merged denominator would hide which definition owns the queue.
+
+3. A disputed figure needs rendered adjudication before queueing and neither lane verdict is settled until then. Evidence is SAC 05-fig-5, kept by one lane for bell and slope glyphs and ranked redo by another for update loop boxes with no drawn scale, later settled as keep plus add quantitative plot in a separate add plot subqueue outside the 33. Phone proof is UNTESTED.
+
+4. A stale replacement package can look queued while its base and target bytes have moved past it. Duplicate checks must compare base distance, current target bytes, and whether the replacement still meets the quantitative interactive criteria before reserving a slot. Evidence is order 15 dpo with base 629 commits behind, replaced figures byte changed, and a static replacement failing the criteria, retired as a landing candidate reference only. The same discipline kept td3 honest through forward apply passing, reverse apply failing, and unchanged blob checks.
+
+5. Changed file lists beside an unchanged figure must include sidecar files or the spoken recheck scope is understated. Evidence is the adapter dispatch note omitting podcasts/adapter-walkthrough-sidecar.json while the figure byte was unchanged. Ear and marker proof for that scope is UNTESTED.
+
+6. Held, parked, and unowned entries consume no slot. Assignment must name exact orders in lane order, NONE is a valid next owned item, and an assignment ready packet starts nothing until main assigns it by name. Evidence is 18 dispatched entries across 8 owning lanes with held 4 and unowned 6 excluded, assignable orders 7, 12, 15, 16, and 18 named, loop-transformers order 4 parked until a fresh order names scope, website owned next entry repeatedly NONE, and the grpo order 7 packet ready with 6 rendered cells and 12 shots owed but not started.
+
+7. Two independent readers read everything routed first hand in full and not split. Proof is one new rule plus its exact file per routed file, contradictions collect only with no side picked, exact not read items are named, and acknowledgement is not adoption. Evidence is 12 rules each from both readers in the same page transfer with 12 contradictions each, later 20 routed files read in full, and divergent unread lists kept separate. This is already canonical and is collected here as evidence, not as a new filing.
+
+8. Rendered adoption means the whole page judged as a reader on full screens after reload, folded 390 and unfolded 718 and 820 in both themes. Element shots and counts support and never replace that judgment, and earlier top, walk, and chain shots do not count as whole page proof. Evidence is tokenizers passing overflow 0px in all four configs while failing dark term color, and td3 whole page scroll finding code running off the right edge plus the floating Menu pill covering right edge words despite 0px page overflow. Rendered adoption on the next page touched is still owed and phone proof is UNTESTED.
+
+9. Term coloring can pass in markup and in light theme and still fail in dark theme when the dark color sits near body color. Computed color must be checked in both themes and multiword terms must be colored whole. Evidence is tokenizers dark rgb(234, 242, 255) against body rgb(230, 236, 244), and td3 lower score fixed page local to rgb(96, 165, 250) while the shared tutorial-nav.js dark term root cause stayed held for a main slot. A page local fix does not close the shared root cause.
+
+10. Bent, jog, diagonal, and curved counts are separate risk screen classes and not defect counts. They must be recounted at a fresh origin because landings and renames move the denominator. Evidence is 1313 figures with bent 248, three leg jogs 207, diagonal 181, and curved 45 at the DIAG-17 census, only 110 of redo 112 paths remaining under census names after the quantization rename, and later counts at bent 86, jogs 67, diagonal 219, and curved 40 across 1314 figures. One fresh recount stayed UNTESTED when fetch was blocked in the checkout, so counts stayed at the last basis for that checkpoint.
+
+11. A landed figure is not automatically clean. Census deltas should be attributed to mapped landed orders with owner counts and remaining blockers named. Evidence is qformer landing with still 1 bent, SAC fig5 outside the 33 still showing 1 bent and 1 jog, and the classical diagonal rise from the HMM landing needing rendered adjudication. That rendered adjudication is UNTESTED.
+
+12. Arrow leaders and annotations must touch their mark. A near miss found in audit is a real defect even when every other claim recomputes exact, and labels on lines or borders are reader judgment failures. Evidence is the td3 chain leader stopping 1.5 units short of the dashed line and later corrected from y138.5 to y140, the true value label sitting on the dashed line and overlapping tool labels, and walk titles, subtitles, and gap labels stacking or sitting on borders.
+
+13. The render gate needs load under 10 and memory full avg10 under 1 together immediately before the first shot, with workers 1, workspace TMPDIR, and a pre render recheck. A breach during extra shots must be named rather than absorbed. Evidence is load 13.34 then 16.41 blocking DIAG-17 rendered adoption, load 20.75 with memory full avg10 3.62 blocking the rerun, td3 passing at load 8.57 and full avg10 0.82 then failing the recheck at load 11.90, one extra chain render set breaching at load 10.02, and later Menu retests blocked at load 16.18, 14.80, 14.68, and 10.59 with memory full avg10 1.31. Blocked rendered proof is UNTESTED plainly.
+
+14. Overflow 0px and gates exit 0 do not prove a page reads clean. Code can cut mid word through a hidden inner scroller and shared chrome can cover words while page overflow stays 0px. Evidence is td3 code lines up to 104 chars with the inner code element as the hidden scroller, reflowed to max 41 chars with AST identical and bands remapped, zero spans past the card after the fix, and the floating Menu pill over right edge words failing reader judgment in all six cells. The Menu pill remains a shared chrome blocker for fully checked wording and its timed 2.5 second cover window retest is UNTESTED.
+
+15. Baseline identical gate failures stay held and need a main waiver decision separate from the package itself. Sparse scratch verification never substitutes for full repo runs at landing. Evidence is wave22 preflight ROOT-1 on loop-transformers plus the root td3.html build artifact and check_markers LY-1 at 8 units, both baseline identical and held, with verify and markers run sparse scratch baseline identical and full repo runs left for main. Exact exit codes from prior td3 gate logs are UNTESTED.
+
+16. An incomplete quote from a blocked read is never filled from memory or from the other reader. It closes only from a fresh origin read with byte identity shown. Evidence is the Reader B DIAG-17 quote staying incomplete pending main plain confirmation through several checkpoints, then closing from fresh origin main 94d2a2eb lines 37 to 39 with origin and routed local contract byte identical.
+
+17. Token hunks go stale in waiting packages. Main recomputes tokens plus 1 at the serial landing slot head and regenerated patches carry no shared token hunks. Evidence is td3-fix.patch regenerated against 77895484 with only chain leader, code reflow, and page.css scrollbar guard, after most of the earlier patch was already on fresh origin and only the chain leader change was missing. Already landed parts must never reland.
+
+18. Backlog under 6 with zero overlap allows new building by count only when an owned item is actually assigned. Evidence is td3 as the only waiting package with backlog 1 and zero overlap while the next website owned census item stayed NONE, so no duplicate package was built. Ownership and blocker decide whether a spec becomes a build.
+
+19. A bounded read closes only the range named. Every bounded read proof must state the exact range read, the file size and head observed at the end, and the unread edges by line number, or a later reader will hear a partial read as a whole file read. Evidence is the 19:07 feedback gap close reading lines 61 to 9945 in full while lines 1 to 60 and lines after 9945 stayed unread in that pass, with the file at 10083 lines and a changed checkout head by the end. Earlier passes named different ranges over the growing file and those ranges must not be merged.
+
+20. Two independent proofs stay separate and unmerged even when they agree on the main range, because each reader surfaces different unread edges and different tensions. Evidence is the two gap proofs naming overlapping unread edges but different other unread material, one naming transfer subfiles and the other naming the assignment sheet remainder after its read cap, with both collecting contradictions inside the feedback history without picking a side.
+
+21. A lessons note must label its provenance honestly when no review round finished in its window instead of presenting other work as a review round. Evidence is lessons-1937-lane3.md stating no review round finished since 19:07 ET, naming the four files written after that time and that none is a review round verdict, and marking its two lessons as from the 19:07 feedback gap close itself. Repeats were dropped and no lesson number was filed.
+
+22. A packet review should hunt scope leaks and pre-assignment start risks before assignment, not only defects in the core work. Evidence is the 21:07 grpo review finding ten scope leaks and seven pre-assignment risks needing guard text, with NONE against the ready worked example core. Detail behind those counts sits outside the consolidation checkpoint, so the counts are reported as recorded and the underlying detail is UNTESTED here.
+
+23. A finished spec sheet never authorizes a duplicate build of another lane item. Evidence is the diagram census with muse-glimmer-1-5 01-fig-1 worst at 100 rects, the website owned next item NONE in every checkpoint, and the redo spec Architecture owned and blocked on exemplar phone confirmation. All 18 dispatched flowchart entries belong to 8 other lanes and all 33 mapped entries are other lanes, unowned, or held. Glimmer phone confirmation is UNTESTED.
+
+24. Source counts never prove on screen behavior. Evidence is markup colored term counts of td3 3, tokenizers 200, and muse-glimmer-1-5 136 while the rendered Menu pill and words colored retest stayed UNTESTED, and the KaTeX coloring tag census holding at 53 files and 185 TeX spans with 1 before at 6e86cdff to 0 after at 87de9a18 to 0 remains at 100828a while KaTeX rendered proof stayed UNTESTED and wave145 was not relanded. The 1907 sheet specs the Menu retest as exact 18 cells across td3, tokenizers, and muse-glimmer-1-5 at 390, 718, and 820 in dark and light with a timed pill sequence and pass and fail criteria named.
+
+25. Contradictions stay collect only with no side picked. Evidence includes element screenshot evidence against full screen judgment, routed only reading against two full readers, hourly audio against the 10 review audio hold, orthogonal zigzag allowance against straight arrow rules, workers 4 sweep text against renders workers 1, and the stale site checkout tutorial-studio copy ending at rule 11 against synced rule 12 at commit 406dce36. The skills feedback readers reported 11 and 12 contradictions whose individual contents are not named in the consolidation checkpoint, so that detail is UNTESTED here.
+
+Ear, marker, KaTeX, phone, and blocked rendered proof are UNTESTED. Feedback stays open and is not cleared. Held items stay held. No push, skill edit, shared edit, tutorial edit, audio work, reland, or duplicate build was made for this collect.
+
+
+### llm1
+# LLM1 feedback collect, 2026-12-30 21:19 ET
+
+Collect only. No skill edits. No tutorial edits. Feedback stays open until Ramin confirms on his phone.
+Scope as ordered is feedback since 16c896b. What that head covers in time is UNTESTED in this lane, so evidence below is the LLM1 sheets dated 2026-12-30 in the workspace, named per item.
+Canonical files read first hand in full by two readers. Acknowledgement is not adoption and rendered adoption is the proof, in ~/workspace/same-page-broadcast-2026-12-28/SAME-PAGE.md. Contradictions collect only and never silently pick one, in ~/workspace/same-page-2026-12-29/SAME-PAGE.md. A page that passes rules but looks broken is a finding and not proof, in ~/workspace/reader-judgment-skills-2026-12-29/TRANSFER.md.
+Ear, marker, KaTeX, real phone, rendered proof, fresh origin drift, current counts, and on the site verification are UNTESTED unless an item names narrower proof.
+Skill rule status is UNTESTED unless an item names a rule already stated in a file read.
+
+## Lessons
+
+- An unfilled blank rule is necessary but not sufficient because a fully filled sentence can still approve an undefined, stale, contradictory, or wrong item. Evidence llm1-adversarial-2026-12-30-2047 and llm1-revised-fillable-2026-12-30-2107.
+- A signed decision sentence must carry its only one, supersession, literal filling, signing time, expiry, and stale head rules inside itself. Evidence llm1-adversarial-2026-12-30-2047 and llm1-decisions-2026-12-30-1947.
+- A rejection blank needs fixed allowed values naming every rejected option or the other options stay alive. Evidence llm1-adversarial-2026-12-30-2047.
+- Alternative blanks need exactly one chosen alternative and every unchosen blank marked not applicable. Evidence llm1-adversarial-2026-12-30-2047.
+- Third person wording does not prove who signed a relayed decision sentence. Evidence llm1-adversarial-2026-12-30-2047.
+- A sentence containing an unresolved bracket is not signable until main picks the form in plain words and the sentence is restated with only the chosen form. Evidence llm1-revised-fillable-2026-12-30-2107.
+- A revision instruction that offers two exact fixes for one defect recreates the signing trap one level up, so both forms go to the decider marked unresolved. Evidence llm1-revised-fillable-2026-12-30-2107.
+- Every verbatim term is reconciled against both the approves and does not approve lists before an approval sentence is called exact. Evidence llm1-queue-2026-12-30-1127.
+- An approval sentence is read alone for every pronoun, owner, timing qualifier, and recomputation rule inside it. Evidence llm1-queue-2026-12-30-1127.
+- Each closure row blank maps to a named not approved item, a named later sentence, or an explicit approved term. Evidence llm1-queue-2026-12-30-1127.
+- An order only approval must not approve action nouns unless negation repeats beside each action noun and the approves list mirrors that negation exactly. Evidence llm1-queue-2026-12-30-1137.
+- An approval instance needs delivery verified identity, one copy rule, and a checker report bound to that instance or old proof reuses itself. Evidence llm1-queue-2026-12-30-1148.
+- Status words need plain definitions and no position where none is meant or a non slot reads as queued. Evidence llm1-queue-2026-12-30-1148.
+- A change list names rename, merge, split, duplicate, and partial close or status drops by relabeling. Evidence llm1-queue-2026-12-30-1148.
+- An illustrative list states in the same paragraph that unlisted acts stay barred. Evidence llm1-queue-2026-12-30-1148.
+- Field lines outside fixed text are part of the instance and need exact labels with one value each. Evidence llm1-queue-2026-12-30-1148.
+- A hash method pins raw bytes, line extraction, blank lines, and the exact hash line form or honest checkers disagree. Evidence llm1-queue-2026-12-30-1148.
+- Supersession lists every earlier effective instance or parallel approvals survive. Evidence llm1-queue-2026-12-30-1148.
+- Conditions imposed by a packet are not acts approved by it. Evidence llm1-queue-2026-12-30-1148.
+- A cold pass on an unaddressed sheet mostly refinds open defects so the next useful step is one fix round deleting weaker sentences. Evidence llm1-queue-2026-12-30-1349.
+- Per reader counts beside a shared theme list keep overlap visible and stop counts being added into a false total. Evidence llm1-queue-2026-12-30-1349.
+- Decision sentences are rewritten to carry superseding corrections because appended words turn exact sentences into templates. Evidence llm1-reconcile-2026-12-30-1057.
+- A correction sheet that lists requirements without supplying the missing content is still not pickable. Evidence llm1-decisions-2026-12-30-1947 and llm1-handoff-2026-12-30-1047.
+- A gate written to the markup shape of the last fix misses the next shape. Evidence llm1-assign-2026-12-30-1837.
+- A threshold set where current code already passes certifies the reported defect. Evidence llm1-assign-2026-12-30-1837.
+- Shared CSS layered over page local CSS does not remove the page local defeat. Evidence llm1-assign-2026-12-30-1837.
+- Runtime coloring without a rendered count is a claim and not proof. Evidence llm1-assign-2026-12-30-1837.
+- One colored term on a page does not prove important words are colored throughout. Evidence llm1-assign-2026-12-30-1837.
+- Closed dropdown bodies belong in censuses where the defect can hide. Evidence llm1-assign-2026-12-30-1837.
+- A resolved marker does not prove spoken words still match the page. Evidence llm1-assign-2026-12-30-1837.
+- Element screenshots hide whole page overflow and full screen mess. Evidence llm1-assign-2026-12-30-1837.
+- Direction and unicode bidi need separate census rules per tag including containers. Evidence llm1-assign-2026-12-30-1837.
+- Dead CSS counting separates style rules, element consumers, use kinds, and script generated names, and stops when a generated name pattern cannot be enumerated. Evidence llm1-assign-2026-12-30-1837 and llm1-handoff-2026-12-30-0957.
+- Long lines can cap read output before the requested limit, so reading proof tracks actual returned end lines and fills gaps. Evidence llm1-assign-2026-12-30-1837.
+- A spec or checklist is not a waiting package and counting it as landable backlog inflates the queue. Evidence llm1-audit-spec-2026-12-30-0840.
+- A push time, wave number, or named head is not identity and proves nothing about drift, descent, or whether a package already landed. Evidence llm1-audit-spec-2026-12-30-0840 and llm1-handoff-2026-12-30-0858 and llm1-handoff-2026-12-30-0947.
+- A builder never infers unsettled queue order and naming an exact next slot without a decision invents the order. Evidence llm1-audit-spec-2026-12-30-0840 and llm1-handoff-2026-12-30-0858.
+- A conditional candidate needs proof it was not already fixed, a fresh recount, and its own go ahead before promotion. Evidence llm1-audit-spec-2026-12-30-0840.
+- A conditional next item proves its trigger, identity, and denominator on named fresh bytes before any spec is written or the spec invents scope. Evidence llm1-proof-decisions-2026-12-30-2017.
+- Measured over width chooses wording, spacing, structure, or acceptance, and the rendered line proves the choice. Evidence llm1-beam-limits-2026-12-30 and llm1-ctc-eqfit-2026-12-30. Reader judgment named in the sheets.
+- A line can hide a whole landmark offscreen while page overflow stays zero, so line over width belongs in the reader census. Evidence llm1-beam-limits-2026-12-30.
+- A waiting package can land between wake and reconcile, so fresh origin byte identity decides drop or wait and waiting counts restate at build start. Evidence llm1-beam-limits-spec-2026-12-30 and llm1-ctc-comments-2026-12-30. Serial landing and fresh origin reconcile already stated in the canonical files read.
+- A panel can pass overflow and still read broken when one part uses full width and another leaves half empty. Evidence llm1-bytefig-spec-2026-12-30-1557.
+- A redo spec must state whether its pass mark covers the whole figure or only the named part, and any growth of that pass mark needs adoption before build. Evidence llm1-bytefig-spec-2026-12-30-1557.
+- A spec that assumes substrate before fresh bytes prove it creates invented work, and each substrate branch needs its own geometry translation or a stop. Evidence llm1-bytefig-spec-2026-12-30-1557 and llm1-bytefig-spec-2026-12-30-1707.
+- A density rule needs its counting denominator and member list before geometry is promised. Evidence llm1-bytefig-spec-2026-12-30-1557 and llm1-bytefig-spec-2026-12-30-1707.
+- Feasibility at phone width is arithmetic in panel width, label length, and padding, and skipping it promises a layout that cannot fit. Evidence llm1-bytefig-spec-2026-12-30-1707.
+- Character count only scouts fit and rendered over width is the census. Evidence llm1-ctc-census-2026-12-30.
+- Identical syntax trees do not cover comments, so comment words compare against band notes per member. Evidence llm1-ctc-census-2026-12-30 and llm1-nextdefect-2026-12-30-0707.
+- A pass line beside a blocking summary invites a false gate claim and the summary is the verdict. Evidence llm1-ctc-census-2026-12-30.
+- A shifted label class is counted by listing every label and every branch including the unlabeled branch. Evidence llm1-ctc-comments-2026-12-30.
+- Rest state reader judgment compares what a bar claims against what its row says. Evidence llm1-ctc-comments-2026-12-30.
+- A tool rest state proof reads every row and bar on the first screen for a claim the state has not earned yet. Evidence llm1-nextdefect-2026-12-30-0717.
+- A CSS rule scoped to an ancestor the element does not have passes text checks and changes nothing rendered, so computed style is the proof a selector landed. Evidence llm1-ctc-eqfit-2026-12-30.
+- Threshold adoption stays separate from slotting and the next spec states its slotting assumption. Evidence llm1-decisions-2026-12-30-1947.
+- A form is named in words and never by letter alone. Evidence llm1-decisions-2026-12-30-1947.
+- A zero proven numerator stays a candidate until every state is measured. Evidence llm1-decisions-2026-12-30-1947.
+- Wasted panel space and detached legend labels are judged on the full screen before gate exits are trusted. Evidence llm1-decoding-chart-2026-12-30.
+- A state drawn in more than one branch gets one shared renderer or a per branch census before the fix claims zero. Evidence llm1-decoding-chooser-2026-12-30.
+- Removing a visual claim sweeps the note, legend, and accessibility text in the same package. Evidence llm1-decoding-chooser-2026-12-30.
+- A figure fix proof measures effective rendered label size at folded width for every text member touched. Evidence llm1-decoding-chooser-2026-12-30 and llm1-nextdefect-2026-12-30-0727.
+- A small label finding records the same member at folded and unfolded widths before specing so the fix targets geometry rather than wording. Evidence llm1-nextdefect-2026-12-30-0727.
+- Every gridline and axis travels with its label and scale check in the same package. Evidence llm1-decoding-plot-2026-12-30 and llm1-sampling-tool-2026-12-30.
+- Label placement is geometry checked against panel edges before choosing the side. Evidence llm1-decoding-plot-2026-12-30.
+- A carried defect entry records per member count per listing and per control state at naming time. Evidence llm1-decoding-plot-2026-12-30 and llm1-nextdefect-2026-12-30-0707.
+- Every remaining mess named in a cold audit gets a queue line with page, member, state or width, and evidence path in the same round. Evidence llm1-nextdefect-2026-12-30-0707 and llm1-nextdefect-2026-12-30-0727.
+- A spec written from a contact sheet can name the wrong mess and full size reader judgment before building separates mechanism from defect. Evidence llm1-decoding-tables-2026-12-30.
+- A hard coded label colour copied into page style can fail only in dark, so both themes at phone width are the minimum reader pass for any table. Evidence llm1-decoding-tables-2026-12-30.
+- A waiting package under a load hold still needs an exact landing sheet written while waiting with what was not rerun named. Evidence llm1-decoding-tables-spec-2026-12-30.
+- Tables collapsing to stacked labels lose row identity even when page overflow is zero. Evidence llm1-decoding-tables-spec-2026-12-30.
+- A ranked sheet that invents a mechanism poisons every later spec built on it, so mechanism is quoted from prior evidence or fresh bytes. Evidence llm1-figure2-spec-2026-12-30-1547.
+- Naming a gap honestly does not close it and a spec with named blockers is a defect brief and not a build sheet until each blocker is decided. Evidence llm1-figure2-spec-2026-12-30-1547.
+- Every pass mark needs denominator, measurement endpoints, rounding, and proof cell or a cramped figure passes on paper. Evidence llm1-figure2-spec-2026-12-30-1547.
+- Token values and fingerprints come from fresh origin and landed bytes and never from sheet expectations. Evidence llm1-handoff-2026-12-30-0848 and llm1-handoff-2026-12-30-0907.
+- Gate output is read and never trusted by exit code alone. Evidence llm1-handoff-2026-12-30-0848.
+- A census numerator without its denominator cannot prove zero and the full member list sits beside any total. Evidence llm1-handoff-2026-12-30-0907 and llm1-handoff-2026-12-30-1017.
+- Queue approval settles order only and never denominators or readiness. Evidence llm1-handoff-2026-12-30-0927.
+- Slotting settles sequence only and never readiness, denominators, or go ahead terms. Evidence llm1-handoff-2026-12-30-1037.
+- A sheet missing page path, full filenames, checkout, required head, exact member lines, or clause wording is not cold executable alone. Evidence llm1-handoff-2026-12-30-0937.
+- Partial presence of a fix stops the package and is never treated as landed and never as clean. Evidence llm1-handoff-2026-12-30-0937 and llm1-handoff-2026-12-30-0947.
+- Stale head and wave parts are superseded explicitly and the stop condition and untested scope retie to the new head. Evidence llm1-handoff-2026-12-30-0947.
+- Readiness is judged by spec completeness per numerator and never by numerator size. Evidence llm1-handoff-2026-12-30-1007.
+- Census exclusions are named and checkable, duplicated rendered copies count per rendered instance, and adding a text kind recounts before editing. Evidence llm1-handoff-2026-12-30-0957 and llm1-handoff-2026-12-30-1017.
+- Search hits are read in context against the code they describe and each hit gets a recorded verdict. Evidence llm1-handoff-2026-12-30-1007.
+- A false claim spotted in an excluded kind is listed as remaining and never silently passed and never fixed inside the package. Evidence llm1-handoff-2026-12-30-1017.
+- Hand trace and run disagreeing on a behaviour claim stops the package. Evidence llm1-handoff-2026-12-30-1017.
+- A band edge is named only when its note states what that exact line does separately from the rest of the band. Evidence llm1-handoff-2026-12-30-1027.
+- A purpose clause adds a behaviour claim that must be traced against the assembled code. Evidence llm1-handoff-2026-12-30-1027.
+- Distinct code lines do not prove distinct note objects until each note is quoted in full. Evidence llm1-handoff-2026-12-30-1047.
+- Reconcile against fresh origin before naming any waiting count because waiting counts go stale within one landing wave. Evidence llm1-nextclass-2026-12-30.
+- Approval must name the exact checkout and head because a general go ahead never clears a new notice on a fresh checkout. Evidence llm1-nextclass-2026-12-30.
+- A spec names its fallback when a page mechanism it relies on may not exist on fresh bytes. Evidence llm1-nextdefect-2026-12-30-0738.
+- A whole page sweep is bounded in advance and stops for main when proven members exceed the bound instead of widening silently. Evidence llm1-nextdefect-2026-12-30-0738.
+- Signed bars keep direction as well as width share through a layout fix. Evidence llm1-nextdefect-2026-12-30-0738.
+- Naming an already queued fix as remaining double counts it. Evidence llm1-nextdefect-2026-12-30-0738.
+- A visual difference is a named note only and not a defect until definition evidence proves the required treatment. Evidence llm1-nextdefect-2026-12-30-0811.
+- A reserve that a later state fills is not a defect merely because the rest state is short. Evidence llm1-nextdefect-2026-12-30-0811.
+- A recount proves whether a selector is the element itself or a wrapper before measuring it. Evidence llm1-nextdefect-2026-12-30-0811.
+- A visual spec needs its formula, range, example data, and worked numbers before geometry prose. Evidence llm1-nextqueue-2026-12-30-1857 and llm1-nextqueue-2026-12-30-1937.
+- A dead claim needs definition location and every use site counted by kind before deletion is sheeted as safe. Evidence llm1-nextqueue-2026-12-30-1857 and llm1-nextqueue-2026-12-30-1937.
+- Two packages that freeze each other need a named sequence and the second landing needs a fresh census on the bytes the first produced. Evidence llm1-nextqueue-2026-12-30-1857 and llm1-nextqueue-2026-12-30-1937.
+- Definition life and use life are separate and deletion scope names the page because a class can be dead on one page and live on another. Evidence llm1-nextqueue-2026-12-30-1857 and llm1-nextqueue-2026-12-30-1937.
+- Numerator grain merges or splits by a stated rule before two items share a scanned list or zeros double count. Evidence llm1-nextqueue-2026-12-30-1907.
+- Scope and form options each carry their own zero wording, denominator, and excluded kinds or the pick approves an undefined zero. Evidence llm1-nextqueue-2026-12-30-1907.
+- Queue sheets map every previously proposed item to a slot, named non slot, named gate, or explicit drop or orphans resurface as new work. Evidence llm1-nextqueue-2026-12-30-1907 and llm1-decisions-2026-12-30-1947.
+- Landed items drop out of position numbering at once so later sheets argue relative order rather than absolute positions. Evidence llm1-nextqueue-2026-12-30-1907.
+- A single unlocated observation survives only as a recount row inside an already planned whole page census and never as a standalone package. Evidence llm1-queue-2026-12-30-0917.
+- A landed commit carrying token bumps instead of patch fingerprint files did not land verbatim and fingerprint parity is not claimed from a text check. Evidence llm1-reconcile-2026-12-30-1057.
+- A waiting patch whose source paths are blob identical to fresh origin needs only token and fingerprint notes and not a rebuild. Evidence llm1-reconcile-spec-2026-12-30-0047.
+- A class with zero members on the next page must not be forced there because reader judgment names the real class. Evidence llm1-reconcile-spec-2026-12-30-0047.
+- A spec that points at wording in another audit is not executable cold because exact wording travels in the spec. Evidence llm1-reconcile-spec-2026-12-30-0618.
+- A census zero names its scope when a held instance sits nearby so a builder neither touches it nor chases an impossible zero. Evidence llm1-reconcile-spec-2026-12-30-0618.
+- Groups and line edits are counted beside each other because five groups is not five edits. Evidence llm1-reconcile-spec-2026-12-30-0618.
+- A stale local remote cannot prove a fresh head so reconcile names the head main supplied and what remains UNTESTED. Evidence llm1-reconcile-spec-2026-12-30-0618 and llm1-subword-reconcile-2026-12-30.
+- A separate named warning is never claimed fixed by a layout package that does not target it. Evidence llm1-reconcile-spec-2026-12-30-0628.
+- Fresh bytes that already pass mean no blind package is built. Evidence llm1-reconcile-spec-2026-12-30-0628 and llm1-reconcile-spec-2026-12-30-0638.
+- A go ahead names every package ahead in landing order and the builder stops when the checkout head differs or a named landed commit is not an ancestor. Evidence llm1-reconcile-spec-2026-12-30-0748.
+- A head moving after recount means the recount and pass table are redone on the new head before any edit. Evidence llm1-reconcile-spec-2026-12-30-0748.
+- Fingerprint drift alone is recompute owed at landing and never a source rebase. Evidence llm1-reconcile-spec-2026-12-30-0758.
+- A scroll region equation that cuts a word mid word at rest reads as broken and fitting by plain shorter wording beats a scroll cue when meaning survives. Evidence llm1-sampling-eqclip-2026-12-30. Reader judgment already stated in the transfer read.
+- Every defect spec carries files, verified head, and recomputable values or it cannot run cold. Evidence llm1-sampling-reconcile-2026-12-30.
+- Controls sharing a scale are checked against each other in the same package. Evidence llm1-sampling-reconcile-2026-12-30.
+- Reconcile names changed paths beside package paths because a path list drift check proves no rebase faster than rebuilding. Evidence llm1-sampling-reconcile-2026-12-30.
+- Reserve height is judged at rest first because growth in a rare state beats permanent empty space. Evidence llm1-sampling-tool-2026-12-30.
+- Spec gate lines name every expected nonzero exception from prior rounds or the gate claim is false before building. Evidence llm1-sampling-tool-2026-12-30.
+- Longest code line per block belongs in every census before renders. Evidence llm1-subword-census-2026-12-30.
+- Gate verdicts name which tool and which mode produced them. Evidence llm1-subword-census-2026-12-30.
+- Only running the assembled toy catches a note describing output the code never prints. Evidence llm1-subword-census-2026-12-30 and llm1-subword-reconcile-2026-12-30.
+- A ranked candidate with no carried count needs substrate, example, and density denominator named before geometry. Evidence llm1-subword-pill-spec-2026-12-30-1717.
+- Geometry, density, movement, width, margin, padding, gap, font size, and stroke are one arithmetic system and are checked against each other before a spec ships. Evidence llm1-subword-pill-spec-2026-12-30-1717 and llm1-subword-pill-spec-2026-12-30-1747. Minima already in the diagram contract read in those sheets and stroke accounting UNTESTED beyond files read.
+- A code interface that syncs with a control is code work and cannot hide inside a diagram spec scope separation. Evidence llm1-subword-pill-spec-2026-12-30-1717.
+- Removing a sync requirement is written as a removal with the shipped result beside unsynced code ruled on and never left as silence. Evidence llm1-subword-pill-spec-2026-12-30-1727.
+- Centre alignment arithmetic includes pair position inside the row and not only total row width. Evidence llm1-subword-pill-spec-2026-12-30-1727 and llm1-subword-pill-spec-2026-12-30-1737.
+- Minimum clear space without a maximum empty band can create a blank panel that passes every number. Evidence llm1-subword-pill-spec-2026-12-30-1727.
+- A pixel branch mirrors a viewBox branch only through a defined unit with box model, padding, scaling, shrink behaviour, stacking offsets, row element width, and box versus baseline positions written. Evidence llm1-subword-pill-spec-2026-12-30-1727 and llm1-subword-pill-spec-2026-12-30-1747.
+- Meeting a contract minimum by shrinking the example is a real option beside an exception and the smaller bound is restated everywhere the old bound appeared. Evidence llm1-subword-pill-spec-2026-12-30-1737.
+- Exact boundary minima need a rounding check at build. Evidence llm1-subword-pill-spec-2026-12-30-1737.
+- Index based ids are not identity and a stateful figure with audio needs ids that survive state changes and count copies on screen at the same time. Evidence llm1-subword-pill-spec-2026-12-30-1737 and llm1-subword-pill-spec-2026-12-30-1747. Id preservation already DIAG-10 in the diagram contract read in those sheets and the dynamic implication UNTESTED beyond files read.
+- Density denominators list id carriers rather than assuming them invisible. Evidence llm1-subword-pill-spec-2026-12-30-1747.
+- One false print claim means census every lead and note for print claims on the page. Evidence llm1-subword-reconcile-2026-12-30.
+- The method used belongs in the sheet beside the verdict because hand trace proves a note false but does not rederive counts the way running the toy would. Evidence llm1-subword-reconcile-2026-12-30.
+- Rendered proof asserts page identity with figures and ranges present and not overflow alone because a deleted built root html makes a render measure a 404 page. Evidence llm1-tokenizers-census-2026-12-30.
+- A fetch moving origin past the named head is named in the blocker report and work waits for go ahead naming that content. Evidence llm1-tokenizers-rebase-2026-12-30.
+- The landing sheet names every fingerprint file beside the source hunk because landing scope is never the source line alone. Evidence llm1-tokenizers-rebase-2026-12-30.
+- The landing sheet names token and cache files as landing owned and never as patch scope. Evidence llm1-tokenizers-reconcile-2026-12-30.
+
+## Contradictions collect only, no side picked
+
+- White plates in figure visual craft conflict with the dark native diagram contract. Evidence llm1-assign-2026-12-30-1802 and llm1-assign-2026-12-30-1837.
+- Colored term pill wording conflicts with transparent colored font and zero highlight boxes. Evidence llm1-assign-2026-12-30-1802 and llm1-assign-2026-12-30-1837.
+- Transfer rule 11 conflicts with tutorial studio reader judgment rule 12. Evidence llm1-assign-2026-12-30-1837 and llm1-nextclass-2026-12-30 and llm1-tokenizers-reconcile-2026-12-30.
+- Stage 04 zero code scroll conflicts with the page contract allowing long code lines to scroll inside the block. Evidence llm1-assign-2026-12-30-1802 and llm1-assign-2026-12-30-1837.
+- Studio audit workers 4 conflicts with renders workers 1. Evidence llm1-assign-2026-12-30-1802 and llm1-assign-2026-12-30-1837.
+- Hourly audio schedule conflicts with the ten review gate. Evidence llm1-assign-2026-12-30-1802 and llm1-assign-2026-12-30-1837.
+- Dropdown cap 200 words conflicts with restored text and the 500 words soft guideline. Evidence llm1-assign-2026-12-30-1802 and llm1-assign-2026-12-30-1837.
+- Tutorial count 194 in much of the feedback middle conflicts with 208 later. Evidence llm1-assign-2026-12-30-1837.
+- Feedback pattern class 33 previous and next bottom only conflicts with Previous and Next top and bottom. Evidence llm1-assign-2026-12-30-1837.
+- Walkthrough, script, sidecar, NotebookLM, and splice counts conflict inside the feedback middle and need a first hand recount with slug lists. Evidence llm1-assign-2026-12-30-1837.
+- Feedback line count 10055 conflicts with 10056 implied. Evidence llm1-assign-2026-12-30-1837.
+- Renumbering after closure and lapsing on closure cannot both stand without a plain rule for which closures renumber and which lapse. Evidence llm1-queue-2026-12-30-1137.
+- The repo AGENTS Meta title allowance against the standing never include Meta experience rule stays collect only and not adopted. Evidence llm1-sampling-eqclip-2026-12-30.
+- DIAG-9 against DIAG-19 stays collect only. Evidence llm1-revised-fillable-2026-12-30-2107.
+- Rejection wording, unchosen alternatives, signature form, future go ahead blanks, band terms source, threshold form, entries check point, recount only branch, rectangle blanks, and recount host precedence each carry two exact forms with neither picked. Evidence llm1-revised-fillable-2026-12-30-2107.
+- An audit page calls DIAG-13 an error under strict density while preflight calls the same figure a warning and passes the page. Evidence llm1-subword-census-2026-12-30.
+- Two empty definitions for the byte figure conflict, span under 85 percent with contiguous empty at least 25 percent against a rectangle at least 25 percent width and 50 percent height. Evidence llm1-decisions-2026-12-30-1947.
+- Absolute queue numbering and beam penalty against beam scroll attributes sequencing conflict while relative order agrees. Evidence llm1-nextqueue-2026-12-30-1907 and llm1-nextqueue-2026-12-30-1937.
+
+
+### llm2
+# LLM2 feedback collect, 2026-12-30 21:19 ET
+
+Collect only. No skill edits. No tutorial edits. Feedback stays open until Ramin confirms on his phone.
+Scope as ordered is feedback since 16c896b. What that head covers in time is UNTESTED in this lane, so evidence below is the LLM2 checkpoint sheets dated 2026-12-30 in ~/workspace/website-fix/llm-session2-2026-12-11/, named per item.
+Canonical files read first hand in full for this collect. Acknowledgement is not adoption and rendered adoption is the proof, in ~/workspace/same-page-broadcast-2026-12-28/SAME-PAGE.md. Contradictions collect only and never silently pick one, in ~/workspace/same-page-2026-12-29/SAME-PAGE.md. A page that passes every gate but looks broken fails on sight, in ~/workspace/reader-judgment-skills-2026-12-29/TRANSFER.md.
+Ear, marker, KaTeX, real phone, rendered adoption, fresh origin drift, current counts, gates, verify_site_all, and on the site verification are UNTESTED unless an item names narrower proof.
+Skill rule status is UNTESTED unless an item names a rule already stated in a file read or a grep result from its sheet.
+
+## Orders and feedback carried in this lane
+
+- Scaling diagram work stays gated on Ramin phone confirmation of the exemplars, so designs four-strip and the standing diagram order stay spec only until that confirmation. Evidence session-check-2026-12-30-2107.
+- Compact diagrams still need breathing room, real arrow length, and real frames or patches for image and video, judged better than Sebastian Raschka and not merely similar. Evidence mixture-spec-2026-12-30-1558 and designs sheets named below. Phone confirmation UNTESTED.
+- Reader judgment comes before checklists, full screen folded and unfolded in both themes after reload, and a basic mess fails even when gates pass. Evidence reader judgment transfer read for this collect. Rendered adoption in this lane UNTESTED.
+- Landing runs serially through main and this lane does not push, with fresh origin reconciliation before any waiting count, order, or blocker is named. Evidence reconcile sheets named below.
+- Audio stays held until tutorials are thoroughly fixed, skills and feedback are applied, and 10 reviews pass. Evidence same-page files read for this collect.
+
+## Lessons
+
+- That an unread range is closed only by reading that exact range first hand, while the surrounding proof tables and queue summaries never substitute for it. Whether that is already a skill rule stays for main to verify, and no skill file was edited. Evidence assignment-gap-2026-12-30-1848.
+- When desktop and phone type bands conflict the figure cap is the free variable, and units, viewBox, cap, and both effective sizes travel together in the spec. Evidence bias-spec-2026-12-30-1608.
+- An arrow whose length encodes excess is removed whole at zero, a leftover stub reads as a defect and breaks the shaft length floor. Evidence bias-spec-2026-12-30-1608.
+- Plot bars are a density question, not a free pass, strict density and the cold reader decide the expert count at build. Evidence bias-spec-2026-12-30-1608.
+- A spec gap closes only when the sheet names the number, the fallback, and the stop rule, otherwise the build re-decides it silently. Not found as a matching rule in tutorial-studio or local-testing-craft grep this wake. Evidence bias-spec-revised-2026-12-30-1618.
+- Stillness that teaches needs a label, an identity assertion across states, and a readout naming what did not move. No matching rule found in that grep. Evidence bias-spec-revised-2026-12-30-1618.
+- WtStep and strict density and DIAG-17 census are already skill rules in contracts/diagram-contract.md DIAG-7, DIAG-8, DIAG-13, and DIAG-17, so those three are adoption, not new lessons. Evidence bias-spec-revised-2026-12-30-1618.
+- A contradiction between a contract example and a lane rule is routed per build with a stop rule, never resolved by copying the example. No matching rule found in that grep. Evidence bias-spec-revised-2026-12-30-1618.
+- A common feed edge closes arrow contact and rejected placement in one move, because bars that share a right edge cannot shrink away from their arrows and the rejected part becomes the left segment of the same row. DIAG-12 and DIAG-17 state contact and straightness, the common edge construction is unmatched. Evidence blip-revised-2026-12-30-1750.
+- Pool layer identity can be proven by arrow landing interval arithmetic at every control state, with clearance larger than the arrowhead half height, instead of inside labels that break width and density budgets. No matching rule found in the diagram contract read this wake. Evidence blip-revised-2026-12-30-1750.
+- Density headroom is designed, not found, so a spec that needs seven boxes names no eighth container and writes the cut order before build. DIAG-13 states the budget, the zero headroom cut order is unmatched. Evidence blip-revised-2026-12-30-1750.
+- Density headroom is designed by changing what kind of element carries the teaching, an outline with hatch instead of a filled box, so the count starts one under budget and the cut order is a fallback, not the plan. DIAG-13 states the budget, element kind as headroom is unmatched. Evidence blip-revised2-2026-12-30-1800.
+- Label width safety comes from shortening the label until even a conservative per character budget fits with named spare, then asserting measured boxes at build. Budget first, measurement second, neither alone. Evidence blip-revised2-2026-12-30-1800.
+- A right aligned bar chart teaches length by marking the moving edge, end cap plus common feed edge, and filling the vacated space with the rejected part. No matching rule found in the diagram contract read this wake. Evidence blip-revised2-2026-12-30-1800.
+- Contrast headroom is a number per theme pair, and the binding pair with 0.05 spare names which assertion runs first at build. DIAG-2 states the floor, binding pair ordering is unmatched. Evidence blip-revised2-2026-12-30-1800.
+- A kept share curve per stream and a kept pool mix teach different things only when the control is input noise and the other streams stay fixed, otherwise the new tool reteaches the threshold picture. Evidence blip-spec-2026-12-30-0117.
+- Panel gaps meeting a floor do not prove inner cell gaps meet it, so density arithmetic names every spacing level separately. DIAG-13 states the floor, the level split is unmatched. Evidence blip-spec-2026-12-30-1728.
+- A control moving one quadrant of four risks a static grid reading, so the cold reader test runs with the control untouched. No matching rule found in the diagram contract read this wake. Evidence blip-spec-2026-12-30-1728.
+- Fixed streams in a mix figure must be asserted geometry identical across states, or the mix shift can be faked by moving everything. No matching rule found in that contract. Evidence blip-spec-2026-12-30-1728.
+- A stacked append package must be gated in landing order, because the unstacked code gutter patch applied clean on fresh bytes and failed only after the waiting fignum append moved the tail, so the gate that matters is predecessor first, then this package. Evidence code-gutter-2026-12-30-0658.
+- Check shared chrome for the same selector before a page.css append, because it killed two nearer candidates this wake, box-decoration-break and background-attachment, both dead under shared important rules or solid backgrounds while looking like clean six against three gaps. Evidence code-gutter-2026-12-30-0658.
+- The same three pages keep surfacing as the older template generation in every census, so a gap found on one of blip, qformer, or deepseek-r1 should be checked on the other two first and then on the six, in that order. Evidence code-gutter-2026-12-30-0658, fignum-2026-12-30-0648, inline-font-2026-12-30-0708.
+- A readout rebuilt with textContent strips colored terms the static rest state had, so dynamic readouts rebuild term markup too, the same class as highlight only changes hiding in text. Evidence deepseek-package-2026-12-30-0148.
+- Calling rule rewards a strictness gate teaches rejection sampling the page never claims, so mechanism nouns in a spec are checked against page prose before the spec is build-ready, the same guard that corrected fine-tuning, probes, blip, and qformer. Evidence deepseek-spec-2026-12-30-0147.
+- A mechanism stated only in prose, rides the residual unchanged, is a missing view even when a nearby figure covers the same section topic. Evidence designs-next-2026-12-30-0219.
+- A landed commit naming the patch is not proof by itself, the figure file and figure id present on fresh origin bytes are the proof, and only then does waiting drop to zero. Evidence designs-package-sheet-2026-12-30-0208.
+- A spec sentence written before the mechanism is checked against page prose, every strip moves, can teach a false mechanism, so mechanism nouns and movers are checked against the page before build. Evidence designs-package-sheet-2026-12-30-0208.
+- Landed figures named in the census keep each new view teaching only the missing mechanism, the same guard that caught designs and bias reteaching earlier. Evidence diagram-census-2026-12-30-0007.
+- A marker hex that must pass contrast on near black and near white backgrounds cannot exist as one colour, so paired theme markers or a main ruling are the only honest routes. DIAG-10 and DIAG-12 state the hex route and DIAG-2 states adaptive tokens, the tension between them is the unmatched part, contradiction collect only. Evidence expert-revised-2026-12-30-1648.
+- Closing a density gap on paper means widening every clear gap the floor could count, not only the named tile gap, or the same audit returns at build. DIAG-13 already states the floor, this is adoption in spec arithmetic. Evidence expert-revised-2026-12-30-1648.
+- A recap figure with several moves needs its DIAG-1 basis named in the spec, shared grid as the one insight, before density counting starts. No matching rule found in the diagram contract read this wake. Evidence expert-revised-2026-12-30-1648.
+- Ghost geometry and contrast floors conflict by design, so the spec must name which elements carry text and which floor each class meets. No matching rule found in that contract. Evidence expert-revised-2026-12-30-1648.
+- A decision sheet is only useful when each open item carries one sendable recommended sentence and names what stays blocked until it is sent. No matching rule found in the diagram contract read this wake. Evidence expert-spec-2026-12-30-1628.
+- Fresh counts expire with their head, so a spec sheet names the head its counts were read at and the recheck that renews them. No matching rule found in that contract. Evidence expert-spec-2026-12-30-1628.
+- Straight drops need the source widened into a bar over the targets, aligning centres by construction instead of routing around a side chip. DIAG-17 already covers straight default and aligning boxes first, so this is adoption, not a new lesson. Evidence expert-spec-2026-12-30-1628.
+- Fixed evidence bars with moving reachability need the same stillness treatment as bias, label, identity assertion, and readout naming what did not move. No matching rule found in that contract. Evidence expert-spec-2026-12-30-1628.
+- Check shared chrome for the same selector before a page.css append, because shared chrome covers .secnum tabular and forces .fignum weight while leaving .fignum tabular to the pages, and the six sibling pages carry a dead font-weight 600 beside the live tabular declaration. Evidence fignum-2026-12-30-0648.
+- A waiting list carried in a brief can already be partly landed by the time the wake runs, so reconcile every waiting package against fresh bytes before stacking, because two of the three named predecessors had landed and the gate chain shrank from three patches to one. Evidence fignum-margin-2026-12-30-0718.
+- Page.css absence is not absence on the page, because the older template generation carries generic rules in sections/00-preamble.html inline style, so every selector census needs the preamble as a second source before a defect is named. Evidence fignum-margin-2026-12-30-0718.
+- A property gap with no live value is not a defect, because white-space normal and background-attachment with no image look like missing template lines while changing nothing a reader sees. Evidence fignum-margin-2026-12-30-0718.
+- Spacing floors read as rendered px close by respacing every level to the floor, outer margin, inner padding, panel gap, and cell gap each named in units and rendered px, and a units ruling is only owed when respacing cannot fit. DIAG-3 and DIAG-13 state the floors, the rendered reading per level is unmatched. Evidence finetune-blip-2026-12-30-1738.
+- A slider moving one quadrant of four closes by making the one control move every quadrant with fixed parts asserted identical, instead of defending a mostly static grid. No matching rule found in the diagram contract read this wake. Evidence finetune-blip-2026-12-30-1738.
+- An arrow spec must check source contact at every control state, because a bar that shrinks away from a fixed arrow start disconnects the connector at rest even when shaft length and straightness pass. DIAG-12 states the contact floor, the every-state check is unmatched. Evidence finetune-blip-2026-12-30-1738.
+- Label width is geometry, so a spec budgets characters times half an em against the label band before build, or the longest label leaves the viewBox on paper. No matching rule found in that contract. Evidence finetune-blip-2026-12-30-1738.
+- A four-move recap closes its density and tall-stack gaps by becoming a 2x2 subplot grid with one enlarged shared grid, not by shrinking the four bands. DIAG-1 and DIAG-18 already allow the grid, this is adoption in spec arithmetic. Evidence finetune-revised-2026-12-30-1658.
+- Ghost geometry stops conflicting with contrast floors when ghosts are dashed muted outlines at full opacity carrying no text, instead of faint fills. No matching rule found in the diagram contract read this wake. Evidence finetune-revised-2026-12-30-1658.
+- WtStep stages that teach a before state must set the before geometry per ordinal, locks open, dots clumped, slots short, or the stage is highlight only. DIAG-20 already states the rule, this is adoption. Evidence finetune-revised-2026-12-30-1658.
+- Breathing gaps must be specified in rendered px at phone width, because a 24 unit gap that reads generous in the viewBox renders under the 16px floor. DIAG-13 already states the floor, so this is adoption in spec arithmetic, not a new rule. Evidence finetune-spec-2026-12-30-1638.
+- Density budgets count label instances on the page, not distinct words in the spec, so repeated tile labels spend budget four times. No matching rule found in the diagram contract read this wake. Evidence finetune-spec-2026-12-30-1638.
+- A toy traffic or readout bar with no named formula, fixed values, and tie break is not buildable, two builders ship two figures. No matching rule found in that contract. Evidence finetune-spec-2026-12-30-1638.
+- Defs prefixes copied from a sibling spec need a census on the target page, expert figures use page-prefixed ids and no fN- ids at all. DIAG-10 already requires per-figure prefixing, so this is adoption, not a new lesson. Evidence finetune-spec-2026-12-30-1638.
+- A stacked append chain must be gated in full landing order every time, because this third package only applies after both waiting predecessors move the tail, so the gate is fignum, then gutter, then inline font, never this patch alone on fresh bytes. Evidence inline-font-2026-12-30-0708.
+- Split a sibling rule property by property against shared chrome before copying it, because the six page .fignum rule looks like one clean gap while its weight half is dead under a shared important rule and only the margin half is live. Evidence inline-font-2026-12-30-0708.
+- A waiting append patch ages out when later packages append to the same file tail, so tail appends should rebase last in the queue and recount context at slot head, and an apply check against fresh bytes is the cheapest landing support proof, never edit skill files from this lane. Evidence landing-support-2026-12-30-0428.
+- Reconcile a carried waiting list feature by feature against fresh bytes because three of five landed between wakes, and tail appends rebase last in queue order, never edit skill files from this lane. Evidence landing-support-2026-12-30-0448.
+- Count the exact added line, not a prefix, because a prefix count matched older accent-color and demo-controls rules and would have falsely read two targets as landed. Evidence landing-support-2026-12-30-0458.
+- A carried waiting list reconciles feature by feature against fresh bytes every wake, three of five landed between earlier wakes and these two did not. Evidence landing-support-2026-12-30-0458.
+- A spec that names font units without the cap arithmetic can pass its own sheet and fail DIAG-3, so units, viewBox, cap, and effective pixels travel together. Evidence mixture-spec-2026-12-30-1558.
+- Breathing room is a number, gap units and arrow shaft length belong in the spec, because compact without those numbers became the messy plots Ramin rejected. Evidence mixture-spec-2026-12-30-1558.
+- Chip counts are a density risk, the cold reader test and strict density decide six against eight chips at build, not habit. Evidence mixture-spec-2026-12-30-1558.
+- Check shared chrome for the same selector before a page.css append, because the drop-head append landed redundant against a shared important rule and the fignum gap only survives because shared chrome covers .secnum and not .fignum. Evidence next-audit-2026-12-30-0638.
+- Reconcile carried waiting lists against fresh origin every wake, because range and drop-head went from waiting two to landed within one wave and head moved again before this wake. Evidence next-audit-2026-12-30-0638.
+- Round is the Dec 29 to 30 spec and reconcile rounds, finding is waiting zero was reported for a day while five Dec 28 packages sat unlanded, generic lesson is a carried waiting list must reconcile feature by feature against fresh bytes and not only against the last named subset, already a skill rule in spirit under census before and after but not as a waiting-list rule, never edit skill files from this lane. Evidence next-defect-2026-12-30-0418.
+- Finding is patch added lines absent does not prove a class unlanded because later landings merge rules into existing lines, generic lesson is adjudicate the feature in fresh bytes before naming a package waiting or landed, already covered by reader judgment look first, collect only. Evidence next-defect-2026-12-30-0418.
+- Finding is the prereq title count grew from 38 to 41 while the package waited, generic lesson is a waiting package ages against a moving page and its census must recount at rebase, not copy the original count, collect only. Evidence next-defect-2026-12-30-0418.
+- A wake can name a package waiting after main has already landed it, so exact added line counts on fresh bytes decide landed or waiting every time, never the carried list. Evidence next-defect-2026-12-30-0508.
+- One shared site.css line would replace nine page.css appends for this class, and that shared fix stays collect only for main because this lane does not edit shared chrome. Evidence next-defect-2026-12-30-0508, next-defect-2026-12-30-0518, scrollbar-audit-2026-12-30-0528.
+- A property name inside a minified highlighter string table is not a CSS rule, so census hits need context read before a class is called covered. Evidence next-defect-2026-12-30-0518.
+- Each nine-append class is a vote for the shared line decision in item one, so main deciding once ends the repeat instead of each lane re-litigating it per property. Evidence next-defect-2026-12-30-0540.
+- Contain only the axis that scrolls, overscroll-behavior-x on horizontal scrollers leaves vertical pull to refresh alone, while a blanket none on html would take a reader gesture away. Evidence next-defect-2026-12-30-0540.
+- A touch floor that lives only under tool class and id selectors protects the tools someone remembered and leaves every other slider to browser default, so the floor belongs on the element type and taller scoped rules stay as the exception. Evidence next-defect-2026-12-30-0608.
+- Each nine-append class is another vote for the shared site.css line decision already sheeted for main, decide nothing here. Evidence next-defect-2026-12-30-0608, overscroll-audit-2026-12-30-0549, overscroll-reconcile-2026-12-30-0558.
+- Widening a census from three pages to all nine mostly re-finds the same design differences, so adjudication against page design, not row count, decides what is a defect. Evidence next-defect-2026-12-30-0738.
+- The deepseek checklist item written before its spec said kept and rejected streams, and the later spec corrected it to checks award points and reject nothing, so a checklist item is a seed for judgment and never hard coded truth against page prose. Evidence next-spec-2026-12-30-0158.
+- Context lines present word for word on fresh bytes prove a patch is not stale, but they never prove it applies, so apply stays UNTESTED until main runs it in the serial slot. Evidence next-spec-2026-12-30-0158.
+- Renumber cost is a count, not a ban, one figure with contained references is cheaper than a recap three sections after first need, while two figures with spoken references justified the mixture recap. Evidence next-spec-2026-12-30-0227.
+- Renumber cost splits into fignum labels against cross references, two labels with zero references is the cheapest mid-page insert and should never be priced like the mixture two figures with spoken references. Evidence next-spec-2026-12-30-0237.
+- A ranking mechanism needs the sum drawn beside its parts, summed top two under its two expert bars, or a reader cannot see why the kept set won. Evidence next-spec-2026-12-30-0237.
+- A selector list written from memory of the obvious scrollers misses the rest, so enumerate the scroller rules themselves and cover the full set the census returns. Evidence overscroll-audit-2026-12-30-0549.
+- Enumerating scrollers in page.css alone misses scrollers defined in section intro styles and shared stylesheets, so enumerate every fetched style source the page loads. Evidence overscroll-reconcile-2026-12-30-0558.
+- A static tradeoff figure and an interactive operating point teach different things only when the distributions stay fixed and the threshold alone moves, otherwise the new tool reteaches the old picture. Evidence probes-spec-2026-12-30-0107.
+- Query coverage and prompt share teach different things only when the patch grid stays fixed and overlap is allowed, otherwise the new tool reteaches the compression ratio already on the page. Evidence qformer-spec-2026-12-30-0129.
+- Check the shared chrome for the same selector and property before building a page.css append, because the drop-head append landed redundant against an important shared rule that a page-only census never saw. Evidence range-drop-reconcile-2026-12-30-0629.
+- A waiting list carried from the last wake goes stale within one wave, so reconcile against fresh origin before naming a backlog, an order, or a blocker. Evidence range-drop-reconcile-2026-12-30-0629.
+- A patch built on a simulated landed tail inherits the simulation error, so the tail context must be rechecked against fresh origin at every slot and the patch rebased before landing, never forced. Evidence range-reconcile-2026-12-30-0618.
+- Touch floors were set per control family as each family was noticed, sliders, step dots, sequence links, reference heads, while the dropdown heads tapped on every page kept the smallest target, so the floor belongs to the tap target class, not the family someone remembered. Evidence range-reconcile-2026-12-30-0618.
+- A flex property gap is dead until the parent is proven to be a flex container, because the census compared the button rule across pages without checking whether each page ever puts the button in a flex row. Evidence reconcile-2026-12-30-0748.
+- A spec a cold reader cannot execute is not a spec, because exact line, exact elements, measurement, and kill threshold are what separate a buildable sheet from a candidate note. Evidence reconcile-2026-12-30-0748.
+- Reconcile carried waiting lists against fresh bytes every wake, because both patches still applied clean here only after that check, not by assumption. Evidence reconcile-2026-12-30-0748, reconcile-2026-12-30-0758.
+- A property gap against sibling pages is dead when the page supplies the same spacing by a different mechanism, because flex gap plus card padding already does the work the sibling margins do in block layout. Evidence reconcile-2026-12-30-0758.
+- Compare layout mode before comparing declarations, because block container spacing rules do not transfer into a flex row. Evidence reconcile-2026-12-30-0758.
+- A reserved gutter trades a fixed half gutter offset for no sideways jump, and both-edges symmetry costs a whole second gutter, so stable alone is the right default for centered tutorial columns. Evidence scrollbar-audit-2026-12-30-0528.
+- That a gated first package stays first only while its blocker is named every wake, because dropping the blocker turns a ready spec into accidental work. Whether that is already a skill rule stays for main to verify, and no skill file was edited. Evidence session-check-2026-12-30-1907.
+- That a ready spec sheet must carry its blocker in the same breath as its readiness, because readiness without the gate reads as permission to start. Whether that is already a skill rule stays for main to verify, and no skill file was edited. Evidence session-check-2026-12-30-1937.
+- A shorthand declaration already supplies the longhand the census calls missing, because deepseek-r1 margin shorthand carried the top margin the property row named absent. Evidence spec-audit-2026-12-30-0808.
+- Copying a sibling declaration into a different layout mode can create the mess it claims to fix, because a left rule and left padding belong to left aligned captions and fight centered ones. Evidence spec-audit-2026-12-30-0808.
+- A census threshold hides rows just under it, because var white-space missing on three of nine pages never reached the seven of nine list and only the earlier three page sheet kept it visible. Evidence spec-audit-2026-12-30-0808.
+- Count the elements a selector can actually reach before naming a defect, because .mvar is unused and var.term already opts out, leaving plain var as the only reachable set. Evidence spec-audit-2026-12-30-0808.
+- Shared important chrome can make a whole census row dead except one property, because inline code background, border, color, size, and padding are already forced while white-space is the only open question. Evidence spec-audit-2026-12-30-0818.
+- A landed mechanism under a nearby selector must be checked before a second wrap append is proposed, because inline code wrap already landed and repeating it would create duplicate rules with no reader gain. Evidence spec-audit-2026-12-30-0818.
+- Font-size on a container is not font-size on the text when shared chrome forces the child size, because pre.cs container size cannot move pre code text already set important. Evidence spec-audit-2026-12-30-0818.
+- Background-attachment without a background image is a declaration in search of a surface, because attachment only matters when an image layer exists to move or stay fixed. Evidence spec-audit-2026-12-30-0818.
+- A descendant rule does not cover the base class outside its ancestor, because .demo .eq-card padding and margin leave prose eq-cards on blip and qformer with no card surface at all. Evidence spec-audit-2026-12-30-0828.
+- A later more specific rule can make most of a missing base rule dead while three properties stay live, because .eq-card .eq-line already sets size, weight, opacity, and line-height while padding, letter-spacing, and border-left remain unset. Evidence spec-audit-2026-12-30-0828.
+- A transparent border is reserved space, not decoration, because removing the 3px transparent left border removes the room the active line rule needs and stepping can shift the equation. Evidence spec-audit-2026-12-30-0828.
+- Dark important chrome covering background and radius does not prove the light card exists, because shared dark rules supply a surface that light theme never gets. Evidence spec-audit-2026-12-30-0828.
+- An unused class makes a missing-rule row dead no matter how many properties it lists, because worked-example lists eleven missing properties on three pages and renders on none of them. Evidence spec-audit-2026-12-30-0838.
+- A same-name rule can be a different component, because deepseek-r1 .diagram is a centered flex placement stack while the sibling .diagram is a bordered scroll card, and copying values across would restyle the wrong thing. Evidence spec-audit-2026-12-30-0838.
+- Dark chrome styling a class does not prove the class is used, because tutorial-nav.js carries worked-example and diagram dark surfaces for elements section markup never creates. Evidence spec-audit-2026-12-30-0838.
+- Check usage in markup before shared chrome coverage, because coverage analysis on an unused selector spends a wake proving properties of nothing. Evidence spec-audit-2026-12-30-0838.
+- An owner go sentence quoted without its gate clause becomes the authorization it was meant to withhold, so quoting is never saying and the gate evidence must travel with the sentence. Evidence spec-audit-2026-12-30-1138.
+- An owner sentence set is only as safe as its weakest relay, because dropping the gate clause turns a withheld authorization into a plain imperative, so the guard line and gate evidence are part of the sentence, not decoration around it. Evidence spec-audit-2026-12-30-1148.
+- A withheld authorization needs its evidence attached, because a relay that keeps only the verb turns a gated decision into an order, so sentence, guard, and gate result travel as one unit. Evidence spec-audit-2026-12-30-1158.
+- A patch ready spec must name the excluded near twin and the already landed lines on the same selector, because the easiest scope creep is re-appending a landed property or covering a page whose preamble already carries the rule. Evidence spec-audit-2026-12-30-1208.
+- A gated authorization template should repeat its scope blank at the action clause, because evidence scope and package scope drifting apart in a relay is how a narrow proof becomes a wide package. Evidence spec-audit-2026-12-30-1228.
+- An owner template should blank the precondition that makes the property visible, not only the defect count, because a count without its surface can authorize a no-op append. Evidence spec-audit-2026-12-30-1248.
+- A queue that advances spec by spec needs the next owner template sheeted before the current spec unblocks, because otherwise the lane idles or invents work when a gate clears. Evidence spec-audit-2026-12-30-1258.
+- A spec whose live remainder is a subset of a sibling rule needs the subset named as its own blank in the owner sentence, because a go for the spec name alone would let the dead properties ride along in the append. Evidence spec-audit-2026-12-30-1308.
+- Consolidating two gated specs into one decision sheet only helps if answers are ordered by unblocking power and each spec keeps its own go sentence, because a single merged go turns the stronger evidence into cover for the weaker spec. Evidence spec-audit-2026-12-30-1318.
+- A readiness order for gated specs must be written as conditional branches with a head refill after the first landing, because a plain queue reads as both specs approved and stale evidence for the second. Evidence spec-audit-2026-12-30-1328.
+- A readiness recheck must separate text facts it can close at a named fresh head from rendered blanks it cannot, because mixing them lets a text clean result masquerade as rendered proof or a stale checkout masquerade as fresh origin. Evidence spec-audit-2026-12-30-1349.
+- A rendered proof checklist must split counts by page and theme and keep source denominators out of rendered blanks, because a merged count or a carried denominator can kill a real light defect or invent readiness nobody rendered. Evidence spec-audit-2026-12-30-1358.
+- A class denominator counted by substring can invent elements that never existed, because fig-caption-note contains caption, so every selector denominator must count exact class tokens and name the token rule it used. Evidence spec-audit-2026-12-30-1408.
+- Exact class tokens confirm a denominator but source whitespace inside TeX still invents multiword prose, so the reachable set must be counted by exact token and by rendered content kind before a wrap defect is named. Evidence spec-audit-2026-12-30-1418.
+- A shared important rule can kill a page append spec before its rendered gate, so the shared check belongs before denominator work is repeated, not after. Evidence spec-audit-2026-12-30-1418.
+- A default value append spec dies on the ancestor census, because white-space normal only earns a line against a proven nowrap ancestor, and exact ancestor tokens settle that before any rendered gate is owed. Evidence spec-audit-2026-12-30-1428.
+- A three page denominator can hide a zero page, because blip contributed no reachable element while the spec carried all three names, so per page exact counts belong in the spec before owner sentences are drafted. Evidence spec-audit-2026-12-30-1428.
+- A sibling declaration can be dead weight on the sibling itself, because deepseek-r1 carries background-attachment local beside background-image none important, so copying a sibling row without its companion rules copies a no-op. Evidence spec-audit-2026-12-30-1438.
+- The exact denominator belongs in the spec before owner sentences, because this spec carried two pages while the reachable set is 1 block on blip and 4 on qformer, and a defect count without that denominator cannot be judged. Evidence spec-audit-2026-12-30-1438.
+- An exact token census can confirm a carried denominator instead of only killing specs, because 9 of 32 held exactly once demo ancestors were tracked and substring neighbours like eq-card code rules were excluded. Evidence spec-audit-2026-12-30-1448.
+- A sibling contract property can be dead on every page including the siblings, because shared max-width 100 percent important overrides the contract max-width 640px everywhere, so copying the whole contract would append a declaration that never wins. Evidence spec-audit-2026-12-30-1448.
+- Exact token census with ancestor tracking can confirm a carried denominator and also prove a dead property dead, because 12 of 68 held exactly and all 12 inside eq-card is what makes the four sibling properties unreachable. Evidence spec-audit-2026-12-30-1458.
+- An active color with no border width is a declaration that paints nothing, because shared dark border-left-color and sibling active color both need the reserved 3px width blip and qformer never got. Evidence spec-audit-2026-12-30-1458.
+- A phone media query can reverse the base layout mode the spec was written against, because deepseek-r1 wraps at desktop and is forced nowrap at 480px and below, so the proof width is where the mechanism actually bites. Evidence spec-audit-2026-12-30-1508.
+- Exact token census with ancestor tracking separates three different button populations sharing one class, flex row buttons, block container buttons, and stepper arrows, and only the first can shrink. Evidence spec-audit-2026-12-30-1508.
+- CSS presence on sibling pages is not a usage population, because five pages carry the demo-controls rule with zero elements and only exact token census separates rule carriers from element carriers. Evidence spec-audit-2026-12-30-1518.
+- First-child position plus card padding arithmetic can kill a crowding spec before any render, because the threshold must be compared against the minimum clear space the cascade already guarantees. Evidence spec-audit-2026-12-30-1518.
+- A carried denominator can be wrong by one whole element and exact token census is what catches it, because deepseek-r1 carried 3 demos and fresh exact count is 2. Evidence spec-audit-2026-12-30-1528.
+- An ID scoped override inside the same media block can look like a broken contract while its comment proves it deliberate, so specificity and intent must be read before any flattening append. Evidence spec-audit-2026-12-30-1528.
+- A general child rule present on every page is not uniform in effect until higher specificity direct child rules and padding overrides in other source files are censused too. Evidence spec-audit-2026-12-30-1528.
+- A section markup census reads zero media while the build inlines figure svg through @include comments, so any denominator over built page elements must count includes or it invents an empty population, carried 0 of 3 against exact 3 of 3 on deepseek-r1. Evidence spec-audit-2026-12-30-1538.
+- A cap present at phone width and a shared cap at desktop width can still leave an uncovered middle band, 481 to 640 here, so width scope must be read as intervals from both owners before a spec is called covered everywhere. Evidence spec-audit-2026-12-30-1538.
+- A fresh head can add a whole new demo element between wakes, deepseek-r1 went from 2 demos at 96c2c90 to 3 at 92c5ef8, so carried denominators expire with the head they were counted at. Evidence spec-audit-2026-12-30-1538.
+
+
+### agents1
+# Agents1 feedback collect since 16c896b, 2026-12-30 21:19 ET
+
+Collect only. No skill edits and no tutorial edits were made for this collect. Items are deduped within this file. Evidence names the lane sheet or package report in ~/workspace/website-fix/agents1-2026-12-11/. Anything not proved on a rendered page, by ear, on Ramin phone, by marker movement, or with KaTeX loaded is marked UNTESTED. Feedback stays open until Ramin confirms on his phone.
+
+1. Reader judgment comes before checklist proof. Open the whole page folded and unfolded in both themes and judge each full screen as a reader, because blank panels, empty space, crowding, and cut off content can pass gates. Evidence SKILLS-FEEDBACK-ASSIGNMENT-2026-12-30-1546.md and SKILLS-FEEDBACK-1802-ASSIGNMENT.md. Phone confirmation UNTESTED.
+2. A brief without canonical same page paths and routed file paths is invalid. Two independent readers read the routed set in full, not split, and each proves one new rule per file with the file named. Evidence SKILLS-FEEDBACK-1802-READER-A.md and SKILLS-FEEDBACK-1802-READER-B.md.
+3. Acknowledgement is not adoption. Rendered adoption on the next page touched is still owed after the 18:02 assignment because load stayed above 10 and shots were empty. Evidence SKILLS-FEEDBACK-1802-ASSIGNMENT.md. Rendered adoption UNTESTED.
+4. A large feedback file needs a read ledger by line range for each reader. Both readers first left the feedback middle unread, then finished it, and reader B also finished assignment sheet lines 161 to 312. Evidence SKILLS-FEEDBACK-1802-READER-A-MIDDLE.md and SKILLS-FEEDBACK-1802-READER-B-MIDDLE.md.
+5. Landing is serial through main. Packages name exact patch path, base, and sha256, token math is recomputed one past fresh origin at each slot head, and landed work is never relanded. Evidence RECONCILE-FOCUSOUT-WAVE148-LESSONS-2026-12-30-1539.md.
+6. A landing sheet goes stale as soon as main lands. Reconcile by landed signatures, tree diff, and apply check on fresh origin, not by head name or an old sheet. Evidence FAKE-LINES-LANDING-SHEET-2026-12-30-0047.md and RECONCILE-FOCUSOUT-DRIFT-2026-12-30-1533.md.
+7. Exact patch path plus sha256 in the landing sheet prevents a skip where main cannot name the patch. Evidence FAKE-LINES-LANDING-SHEET-2026-12-30-0017.md.
+8. When ready packages reach 6 or more, the next work is landing support or cold audit of waiting packages, not a new package, until backlog is under 6. Evidence in the Dec 29 landing backlog sheets and carried through Dec 30 queue sheets.
+9. Grant sentences must carry their evidence and void on blank, stale, or mismatched entries. A filled row authorizes only its own item and nothing beyond it. Evidence AUDIT-SENTENCES-NEXT-ROUTING-LESSONS-2026-12-30-1139.md and NEXT-SPECS-GRANT-SENTENCES-2026-12-30-1929.md.
+10. Held work needs separate naming, start, build, verification, upload, and landing sentences where those steps differ. One grant must never silently unlock the next step. Evidence LY1-FIG3-OWNER-SENTENCES-AUDIT-LESSONS-2026-12-30-1159.md, REASONING-OWNER-SENTENCES-AUDIT-LESSONS-2026-12-30-1209.md, and SHAPE-A-OWNER-SENTENCES-AUDIT-LESSONS-2026-12-30-1219.md.
+11. Held debt order closest to final first is LY-1 and FIG-3, reasoning, Shape A audio, shared specs, blocked plots, then Meta resume. No seventh held item was found. Evidence AUDIT-ROUTING-HELD-DEBT-LESSONS-2026-12-30-1149.md and CLOSEST-HELD-UNBLOCK-AUDIT-LESSONS-2026-12-30-1259.md.
+12. Every decision sheet needs a cold audit for any sentence that could start held work by accident. Evidence RECHECK-SHAPE-A-WAVE144-AUDIT-LESSONS-2026-12-30-1419.md and CLOSEST-RESIZE-AUDIT-ASSIGNMENT-LESSON-2026-12-30-2119.md.
+13. Shape A blanks did not drift across rechecks, five slugs already carry final registry entries on origin, reasoning-models still carries a pre-final entry, and bucket contents are UNTESTED. Evidence RECHECK-SHAPE-A-DECISION-AUDIT-LESSONS-2026-12-30-1339.md and SHAPE-A-DECISION-SHEET-AUDIT-LESSONS-2026-12-30-1329.md. Ear, marker, and phone UNTESTED.
+14. A census denominator must pin every dimension before a cell total is quoted. An unnamed dimension makes the total a lead, not a denominator. Evidence ADVERSARIAL-CENSUS-REVIEW-DECISIONS-LESSONS-2026-12-30-2059.md and FOCUS-RUNTIME-DENOMINATORS-CLOSED-2026-12-30-0909.md.
+15. Presence counts need a present correct and present wrong split, or wrong values pass inside a passing count. Evidence AUDIT-1049-CONTRAST-DECISION-2026-12-30-1059.md.
+16. Every remainder category needs its own enumeration source, or it reads zero by construction. Evidence AUDIT-1049-CONTRAST-DECISION-2026-12-30-1059.md and CONTRAST-EXECUTION-SPEC-HEAD-AUDIT-2026-12-30-1009.md.
+17. Seed recall gates enumeration. A recount that cannot find its known seed is invalid, partial results are leads only, and the full run repeats. Evidence CONTRAST-GONOGO-HEAD-AUDIT-2026-12-30-1029.md and AUDIT-CONTRAST-SPEC-HEAD-ORDER-2026-12-30-1019.md.
+18. A dated defect count must be recounted on fresh origin and the recount must be able to kill the spec. The shared code class contrast value 4.31 is dated evidence, not a current verdict. Evidence CONTRAST-RECOUNT-PLAN-HEAD-AUDIT-2026-12-30-0959.md. Rendered contrast UNTESTED.
+19. Shared head metadata needs a closed denominator, enumeration tie break, duplicate counts, per fact missing source rows, and Open Graph title and description agreement. Evidence AUDIT-HEAD-CHECKLIST-CONTRAST-RECORD-2026-12-30-1049.md. Head state on fresh origin UNTESTED in that round.
+20. Chrome toggle proof needs width, theme, state, expected absent, and unexpected absent split. The denominator moved from 42 to 126 to a scored 84 as references were counted elsewhere, so the sheet must state what is scored where. Evidence CHROME-DENOMINATOR-PLAN-NEXT-AUDIT-2026-12-30-0929.md, AUDIT-CHROME-PLAN-NEXT-SPEC-2026-12-30-0939.md, and AUDIT-CHROME-COUNTS-HEAD-METADATA-2026-12-30-0949.md. Rendered cells UNTESTED.
+21. Focus proof needs owner rows per control type and denominators per page, state, direction, width, and theme, with ring quality floors and the handoff boundary named. The closed focus denominator was 406 state and width cells. Evidence FOCUS-RUNTIME-CENSUS-GAPS-2026-12-30-0859.md and FOCUS-RUNTIME-DENOMINATORS-CLOSED-2026-12-30-0909.md. Rendered focus UNTESTED in those sheets.
+22. Runtime term coloring needs counter and walker facts plus fresh denominators by place before any cap change. The closed denominator was 118 terms, 1652 page and term pairs, cap 4 per term, MAX 160 per page. Evidence FOCUS-RUNTIME-DENOMINATORS-CLOSED-2026-12-30-0909.md. Rendered coloring after shared changes UNTESTED.
+23. A close handler that hides a container must hand focus back to its toggle, and the guard matters as much as the handoff so Escape does not steal focus from anywhere. Evidence TRACE-RECONCILE-NAV-ESCAPE-SPEC-2026-12-30-0638.md and NAV-ESCAPE-FOCUS-PACKAGE-2026-12-30-0648.md.
+24. Panel close paths form one class. Link, social link, auxclick, outside click, focusout, and resize close each need the same focus destination rule, and building one while another waits on the same scripts creates stacked conflicts. Evidence PANEL-LINK-FOCUS-PACKAGE-2026-12-30-0658.md, PANEL-AUXCLICK-FOCUS-PACKAGE-2026-12-30-0727.md, PANEL-OUTSIDE-CLICK-FOCUS-PACKAGE-2026-12-30-0737.md, and PANEL-FOCUSOUT-CLOSE-PACKAGE-2026-12-30-1517.md.
+25. Resize close must name the exact focus destination when the toggle becomes display none past the breakpoint, with proof at widths on both sides and a control width. Evidence RECONCILE-OUTSIDE-RESIZE-SPEC-AUDIT-2026-12-30-0808.md and NEXT-TWO-QUEUE-SPECS-LESSONS-2026-12-30-1919.md. Rendered resize cells UNTESTED.
+26. Shared dropdown and contents close focus stays collect only for the shared owner, with exact behaviour and proof owed named before any grant. Evidence DROPDOWN-FOCUS-DOUBLE-LIVE-2026-12-30-0558.md and COLOR-MENU-KATEX-DROPDOWN-LESSONS-GRANTS-2026-12-30-2039.md. Rendered dropdown focus UNTESTED.
+27. The scrolled Menu pill covering prose is proved on react at 390, geometry class is present in source on 14 of 14 agent pages, and the other 13 pages are UNTESTED. The proof plan is 78 cells ordered by risk, collect only for the shared chrome owner. Evidence TORL-DECISIONS-MENU-PROOF-PLAN-LESSONS-2026-12-30-1639.md and TORL-PROPOSAL-MENU-ORDER-LESSONS-2026-12-30-1649.md.
+28. Shared file movement stales rendered proof even when lane files are unchanged, so rendered proof should carry the shared chrome or math hash beside the page hash. Evidence ADVERSARIAL-CENSUS-REVIEW-DECISIONS-LESSONS-2026-12-30-2059.md. Menu and KaTeX rendered cells UNTESTED after shared movement.
+29. Words colored counts were react 10, tool-r1 6, and torl 6 in the 18:02 source census, with zero term tags in 15 equations on those pages. Source zero for KaTeX tags does not prove rendered KaTeX, which is UNTESTED. Evidence SKILLS-FEEDBACK-1802-ASSIGNMENT.md and COLOR-MENU-KATEX-DROPDOWN-LESSONS-GRANTS-2026-12-30-2039.md.
+30. Fake lines and sheet lines are judged figure by figure with eye judgment, never by stroke signature alone. Replace fake text lines with real short words that teach, or remove them when geometry already teaches. Evidence INTRO-SHEET-LINES-PACKAGE-2026-12-30-0057.md, SEARCH-SHEET-LINES-PACKAGE-2026-12-30-0117.md, and TOOLR1-MRKL-SHEET-LINES-PACKAGE-2026-12-30-0158.md.
+31. Empty labeled shapes are defects even when no fake line remains. Torl empty rollout squares are the worst remaining redo candidate, sheeted as a real token track. Evidence FOCUSOUT-DIAGRAM-CENSUS-1837-2026-12-30.md and TORL-ROLLOUT-REDO-SPEC-MENU-AUDIT-LESSONS-2026-12-30-1609.md. Rendered redo UNTESTED because nothing was built.
+32. Diagram label and box counts must be recounted from the drawn inventory, not from the spec summary. The torl spec claimed 10 labels and the audit found 11, and cutting the boxed 12 reached 10 labels and 7 rects. Evidence AUDIT-TORL-SPEC-MENU-EVIDENCE-LESSONS-2026-12-30-1629.md and TORL-DECISIONS-MENU-PROOF-PLAN-LESSONS-2026-12-30-1639.md.
+33. A spec at the diagram budget ceiling must name what gets cut before anything is added, or the build drifts over budget one label at a time. Evidence TORL-PROPOSAL-MENU-ORDER-LESSONS-2026-12-30-1649.md.
+34. Diagram arrows and buses must not imply false semantics. A bus split can read as both rewards paid, and a return arrow landing on one step can read as returning to that step only, so both need explicit decisions. Evidence AUDIT-TORL-SPEC-MENU-EVIDENCE-LESSONS-2026-12-30-1629.md. Main decisions blank and UNTESTED.
+35. Rest state teaches with zero interaction. Disabled stepper styling, Previous disabled in markup, stepper readouts, plot readouts, stage panels, plot marks, and stepper stages were each censused and fixed as separate rest state classes. Evidence DISABLED-STEPPER-PACKAGE-2026-12-30-0212.md, STEPPER-READOUT-REST-PACKAGE-2026-12-30-0227.md, PLOT-MARKS-REST-PACKAGE-2026-12-30-0418.md, and STEPPER-STAGE-REST-PACKAGE-2026-12-30-0429.md. Rendered proof for several packages UNTESTED at build close.
+36. Count announcements per control step, not per live region. A rebuilt trace that repeats the verdict is a repeat even when each region alone looks correct, and slider value spans that duplicate aria-valuetext should not also be live. Evidence DROPDOWN-FOCUS-DOUBLE-LIVE-2026-12-30-0558.md and TORL-TRACE-ANNOUNCEMENT-PACKAGE-2026-12-30-0629.md. Screen reader behaviour UNTESTED.
+37. Duplicate change listeners on one control are a defect class of their own and should be censused beside duplicate announcements. Evidence TORL-DUPLICATE-CHANGE-PACKAGE-2026-12-30-0608.md.
+38. Focusable descendants inside script hidden panels need a second method census, because source markup alone does not prove where focus lands after a hide. Evidence FOCUS-RECONCILE-NEXT-SPEC-2026-12-30-0549.md and FOCUS-HANDOFF-PACKAGE-2026-12-30-0518.md. Rendered focus UNTESTED in those rounds.
+39. Shared specs stay collect only until the shared owner is named and grants the exact behaviour. The queue includes dropdown close focus, chrome toggle aria-controls, code class contrast, head metadata, code listing text size, injected control sizing, focus rings, and runtime term coloring cap. Evidence SHARED-SPECS-OWNER-SENTENCES-AUDIT-LESSONS-2026-12-30-1229.md and NEXT-TWO-SPECS-AFTER-HEAD-2026-12-30-0829.md.
+40. A weak spec should be killed plainly with revival conditions named, not kept alive by repeated audits. The Mute button spec was killed as weak and kept only as an owner decision. Evidence CHROME-DENOMINATOR-PLAN-NEXT-AUDIT-2026-12-30-0929.md.
+41. Blocked plots need source, prose, build, verification, and landing sentences kept separate, with blanks plain. Chain majority and mrkl confidence stay blocked for new prose. Evidence BLOCKED-PLOTS-OWNER-SENTENCES-AUDIT-LESSONS-2026-12-30-1239.md.
+42. Meta title and encrypted resume each need separate confirmation, grant, verification, and landing sentences, and no password is recorded. Evidence META-RESUME-OWNER-SENTENCES-AUDIT-LESSONS-2026-12-30-1249.md. Both UNTESTED and not started.
+43. When a subagent stops on execution risk wording for repo content, plain approval to process repo content and build or test in scratch within lane scope unblocks the retry. Evidence PANEL-FOCUSOUT-CLOSE-PACKAGE-2026-12-30-1517.md and RECONCILE-FOCUSOUT-DRIFT-2026-12-30-1533.md.
+44. Render proof needs load and memory gates plus short workspace TMPDIR. Load above 10 and empty shots mean rendered proof is UNTESTED, never a pass. Evidence SKILLS-FEEDBACK-1802-ASSIGNMENT.md.
+45. Resolve an svg include to its element id before shooting and view one shot per edited svg, because figure file number and element id can diverge. Evidence DIAG17-RENDER-PROOF-NEXT-QUEUE-2026-12-30.md if present in lane records, otherwise carried from the Dec 29 render report. Current rendered state UNTESTED where not re-proved.
+46. A source census of an element that shared chrome replaces at run time fixes a render nobody sees. Read the live element in rendered adoption and put the generic fix where the live element is built. Evidence from the crumb arrow package carried in lane records. Shared chrome fix collect only.
+47. Compare every accessible name against visible text and flag names that do not contain it. Evidence from the prerequisite label name package carried in lane records. Screen reader behaviour UNTESTED.
+48. Census every element whose scroll width passes client width at 390 with KaTeX loaded, because raw TeX inflates every equation line and hides the real scrolling set. Evidence from the equation scroll names package carried in lane records. KaTeX rendered state UNTESTED in Dec 30 sheets.
+49. Tap height census must cover every non inline button and link, including page chrome toggles, injected controls, player controls, menu links, and social links, not only demo buttons. Evidence from chrome toggle, player tap, menu social, and topnav tap packages carried in lane records, plus NEXT-TWO-SPECS-AFTER-HEAD-2026-12-30-0829.md for injected sizing collect only.
+50. No page is done or fully checked from package landing alone. Transcript, audio, marker, ear, phone, figure quality, review rounds, and remaining candidate debt stay open until each is proved, and feedback is not cleared until Ramin confirms on his phone. Ear, phone, marker, and KaTeX UNTESTED plain at this collect.
+
+Item count 50.
+
+
+### agents2
+# Agents2 feedback for Gemini, collect only, 2026-12-30 21:19 ET
+
+Scope is feedback and lessons from this lane since 16c896b, deduplicated within this file. Nothing here edits a skill or a tutorial. Anything not verified is marked UNTESTED. Feedback stays open until Ramin confirms on his phone. Rendered proof, gates, site bytes after reload, ear, marker, KaTeX, phone, and real foldable proof are UNTESTED unless an item names a narrower verified read.
+
+## Counting, census, and decision sheets
+
+1. Group subcounts must sum to the figure total before any group count is quoted, and disagreement triggers a segment by segment recount before deciding which side is wrong. Evidence LESSONS-DECISIONS-RECOUNT-2026-12-30-0107EST.md.
+2. A recount needs a named classification method stated as a conjunction of tests before the counts, because raw element count and colour alone cannot separate the counted kind from mechanism. Evidence LESSONS-DECISIONS-RECOUNT-2026-12-30-0027EST.md.
+3. Counted plus excluded must equal the file total for the counted kind, with element kinds covered stated, so completeness for one kind says nothing about the same defect drawn as another kind. Evidence COLD-AUDIT-LESSONS-RECOUNT-2026-12-30-0129EST.md.
+4. The double membership rule is stated before counting, groups are checked as nested or siblings, and a segment in two groups counts once under the innermost group. Evidence LESSONS-DECISIONS-RECOUNT-2026-12-30-0107EST.md.
+5. A method name covers the whole definition or is versioned when the definition widens, with the governing definition stated in the counts sentence. Evidence COLD-AUDIT-LESSONS-RECOUNT-2026-12-30-0129EST.md.
+6. A recount verdict is bounded to the named method when the original census method is unproven, and any alternative definition must name its excluded segment. Evidence LESSONS-DECISIONS-RECOUNT-2026-12-30-0107EST.md. Original census method UNTESTED.
+7. The mixed provenance split is written beside every derived total so a carried part is never quoted as recounted. Evidence LESSONS-DECISIONS-RECOUNT-2026-12-30-0107EST.md.
+8. Carried proof is bounded to the exact heads it covered, the head where proof stops is named, and proof is never extended by implication. Evidence LESSONS-DECISIONS-RECOUNT-2026-12-30-0107EST.md. Byte identity against later heads UNTESTED.
+9. A derived total quoted against a later head needs byte identity checks on every component file, partial checks extend quoting file by file only, and any widening past assigned scope is stated plainly with its reason. Evidence COLD-AUDIT-BLOB-AND-DECISIONS-SHEETS-2026-12-30-0227EST.md.
+10. When origin moves during a pass every number is bounded to heads actually read, and quoting it against a later head stays UNTESTED until the reads run again at that head. Evidence LESSONS-WAITING-CENSUS-2026-12-30-0528EST.md.
+11. Every sentence quoting a count or claiming current state carries its head and timestamp inside the sentence, because a sibling minutes later can move past it while the earlier sheet stays true at its own time. Evidence COLD-AUDIT-RATIFICATION-CORRECTED-ORDER-2026-12-30-0549EST.md.
+12. The method bound sits in the same sentence as any exact zero or exact backlog claim, because a qualifier added later does not travel when the headline is quoted alone. Evidence COLD-AUDIT-LESSONS-RECOUNT-2026-12-30-0129EST.md.
+13. A byte identical check across two heads proves a contradiction persists on fresh bytes without resolving it, and freshness and resolution stay separate claims. Evidence LESSONS-DECISIONS-RECOUNT-2026-12-30-0027EST.md.
+14. Identical figure bytes beside a changed shared style file never prove identical rendering. Evidence LESSONS-DECISIONS-RECOUNT-2026-12-30-0107EST.md. Rendering effect UNTESTED.
+15. A patch folder count proves folder state only and proves nothing about origin or readiness to land, so its scope and fresh origin reconcile status are written beside the count. Evidence LESSONS-WAITING-CENSUS-2026-12-30-0549EST.md. Origin UNTESTED where no origin read ran.
+16. A patch file listing alone cannot show which files are waiting, ready, superseded, or already landed, so waiting counts need a fresh origin reconcile and never derive from patch totals. Evidence HELD-PACKAGE48-DECISION-SHEET-EXACT-2026-12-30-1802EST.md. Fresh origin reconcile UNTESTED in these passes.
+17. The remote and the evidence time are named beside any fresh head quoted from a remote read so a reader can re-derive it. Evidence COLD-AUDIT-LESSONS-RECOUNT-2026-12-30-0129EST.md. Last push time UNTESTED.
+18. A carried or blocked label must travel into every scope line that quotes the item, not only into the contradiction section. Evidence LESSONS-DECISIONS-RECOUNT-2026-12-30-0027EST.md.
+19. Every carried count travels with its head or date, scope, term list, and counting method, and a remainder that cannot be recomputed by subtraction needs a fresh census on fresh bytes before anyone quotes it. Evidence DIAGRAMS-WORDS-CENSUS-READER-2026-12-30-1802EST.md. Current byte identity UNTESTED.
+20. Shorthand lists drop blanks, so a spec audit checks the blank list blank for blank against the decision sheet instead of trusting shorthand. Evidence LESSONS-DECISIONS-RECOUNT-2026-12-30-0027EST.md.
+21. Many word blanks are never collapsed into one decision line when each blank must be filled separately to release a build. Evidence COLD-AUDIT-LESSONS-RECOUNT-2026-12-30-0129EST.md.
+22. The counting unit is named beside every decision total because numbered decisions bundle uneven blanks and a bundled sentence is not an extra decision or a count of blanks to fill. Evidence LESSONS-WAITING-CENSUS-2026-12-30-0549EST.md.
+23. A decision total across branches is stated beside the total as a branch maximum, with which branch retires or shrinks which decisions, so the maximum is not read as owed work on every branch. Evidence COLD-AUDIT-DECISION-SHEETS-0247-2026-12-30-0530EST.md.
+24. Branch conditional decisions need an explicit retirement call on the branch where they become unnecessary, because leaving them merely unanswered lets a later reader revive a build that branch already closed. Evidence LESSONS-WAITING-CENSUS-2026-12-30-0528EST.md.
+25. A decision changed by a later finding can be both changed and still owed because the finding changed what is owed without closing it. Evidence LESSONS-WAITING-CENSUS-2026-12-30-0528EST.md.
+26. Decisions are ordered by unlock value and strict dependency, with the branch call first and no conditional decision before the scope pick that decides whether it is owed at all. Evidence LESSONS-WAITING-CENSUS-2026-12-30-0549EST.md.
+27. Guard decisions that make quoted numbers trustworthy belong near the front of the order rather than after the numbers they guard. Evidence LESSONS-WAITING-CENSUS-2026-12-30-0541EST.md.
+28. The approval call on words already present comes before word blanks for the same interiors, so blanks do not invite filling occupied interiors or treating unapproved words as approved. Evidence GENERIC-WORDS-APPROVAL-SENTENCE-2026-12-30-0549EST.md. Whether approval was supplied is UNTESTED until main answers.
+29. A zero count is never quoted without the remainder that replaced it, because replacing fake lines with generic words can close a count while opening a reader quality decision. Evidence COLD-AUDIT-DECISION-SHEETS-0247-2026-12-30-0530EST.md. Approval and rendered look UNTESTED.
+30. A stay branch approving words already present needs a full viewport rendered look before it can be picked, because a zero count alone can approve placeholder filler nobody has seen. Evidence GENERIC-WORDS-APPROVAL-SENTENCE-2026-12-30-0549EST.md. Rendered proof UNTESTED.
+31. A rendered look guard placed above a numbered list can be skipped by a reader jumping to position one, so the guard belongs inside the first decision it gates. Evidence COLD-AUDIT-RATIFICATION-CORRECTED-ORDER-2026-12-30-0549EST.md.
+32. A branch sentence travels with its limits, because one sent sentence releases only what it names, a sentence with an unfilled blank releases nothing, saying none changes nothing, and copied approval must not silently approve fit, highlighting, step reveal, captions, gates, phone proof, or later heads. Evidence GENERIC-WORDS-APPROVAL-SENTENCE-2026-12-30-0549EST.md.
+33. Wording close to deciding is named as near deciding and offered with ratify as written, ratify narrowed, and reject and reopen sentences side by side, each naming what saying it unlocks and leaves open. Evidence LESSONS-WAITING-CENSUS-2026-12-30-0549EST.md.
+34. Ratification scope is narrowed to heads actually read rather than reaching with words like heads up to while ancestry is UNTESTED, and the sentence itself names its direction and what it does not retire. Evidence COLD-AUDIT-RATIFICATION-CORRECTED-ORDER-2026-12-30-0549EST.md.
+35. Closing a recheck in fact for heads already read does not close the standing owner call for later heads, so owner, head, and cleared route are still named before quoting against a future head. Evidence LESSONS-WAITING-CENSUS-2026-12-30-0528EST.md.
+36. An order sheet omits full release sentences and points to their source to prevent an accidental copy releasing held work, while plainly stating the source must be open beside it where a quoted sentence points to text not reprinted. Evidence COLD-AUDIT-RATIFICATION-CORRECTED-ORDER-2026-12-30-0549EST.md.
+37. A scoped decision list is marked partial in its first line and points to the full owed list so it never reads as complete when quoted alone. Evidence COLD-AUDIT-LESSONS-RECOUNT-2026-12-30-0129EST.md.
+38. When a later sheet overtakes an earlier one the earlier sheet stays as a true record, the tension is named openly, and neither sheet is silently corrected because contradictions collect only. Evidence COLD-AUDIT-BLOB-AND-DECISIONS-SHEETS-2026-12-30-0227EST.md.
+39. When a sibling sheet is absent the audit names the absence at the top, audits the routed inputs instead, and refuses to invent missing contents or verdicts. Evidence COLD-AUDIT-LESSONS-RECOUNT-2026-12-30-0247EST.md. Both sibling sheets were UNTESTED in that pass.
+40. A sheet read cold defines local names in plain words at first use and keeps long hashes where they are the evidence scope, because cutting them hides what is being decided or ratified. Evidence LESSONS-WAITING-CENSUS-2026-12-30-0549EST.md.
+41. A heading claiming first hand verification names exactly what was verified, because verifying routed sheets first hand is not verifying origin. Evidence LESSONS-WAITING-CENSUS-2026-12-30-0549EST.md.
+42. A second method mechanical recount of identifiers, marks, and quoted sentences catches dropped or reworded decisions that rereading and agreeing can miss, and method limits are named rather than treated as reproof. Evidence COLD-AUDIT-RATIFICATION-CORRECTED-ORDER-2026-12-30-0549EST.md.
+43. The independent source for standing state is named inside a parallel round, because sibling reports written at the same time have not seen each other prove it. Evidence COLD-AUDIT-LESSONS-RECOUNT-2026-12-30-0129EST.md.
+44. A multi pass recount is bounded to the bytes read in each pass and names the unproven assumption that the shared scratch copy did not change between passes. Evidence COLD-AUDIT-LESSONS-RECOUNT-2026-12-30-0129EST.md. Byte identity between passes UNTESTED.
+45. After an execution risk notice on a scratch tree, work stops at plain text reading with no workaround route and the exact rerun and its owner named. Evidence LESSONS-DECISIONS-RECOUNT-2026-12-30-0107EST.md.
+46. When a read route returns a rate limit stop that route stops at once with no retry or workaround in the pass, blocked reads are named UNTESTED, and quoting shrinks to what was actually read. Evidence LESSONS-WAITING-CENSUS-2026-12-30-0541EST.md.
+47. An honest spec avoids reading as a release by stating the before and after count as unchanged, claiming no clean screen, naming every owed word, and restating the build blockers at the end. Evidence LESSONS-DECISIONS-RECOUNT-2026-12-30-0027EST.md.
+48. A fenced later item still needs its entry requirements and its ids or census source named at the fence. Evidence LESSONS-DECISIONS-RECOUNT-2026-12-30-0027EST.md. Step state proof UNTESTED.
+49. Mechanism elements are counted exactly in build scope wording so unnamed mechanism is never read as unprotected. Evidence LESSONS-DECISIONS-RECOUNT-2026-12-30-0107EST.md.
+50. Descriptive words about geometry are checked against the source geometry before a build condition is attached to them. Evidence LESSONS-DECISIONS-RECOUNT-2026-12-30-0107EST.md.
+51. A wider spacing gap inside a group is treated as layout until form proves otherwise. Evidence LESSONS-DECISIONS-RECOUNT-2026-12-30-0107EST.md.
+52. Rounded coordinates in a segment table are cosmetic only while every row stays uniquely identifiable. Evidence LESSONS-DECISIONS-RECOUNT-2026-12-30-0107EST.md.
+53. Replacement elements appended outside named groups carrying highlighting or step reveal are a structural finding in the bytes, while their rendered effect stays UNTESTED until full viewport proof after reload exists. Evidence GENERIC-WORDS-APPROVAL-SENTENCE-2026-12-30-0549EST.md.
+
+## Diagrams, words, and reader judgment
+
+54. Anything blank, empty, crowded, cut off, overlapping, misaligned, or simply messed up fails on sight as a reader even when every gate exits 0. Evidence TRANSFER.md in reader-judgment-skills-2026-12-29. Rendered adoption on the next page touched is still owed and UNTESTED.
+55. A seed screenshot is an instance and never the scope, so the class gets a census everywhere with seed recall at 100 percent and remains named. Evidence SAME-PAGE.md in same-page-broadcast-2026-12-28.
+56. Every subagent brief carries the canonical file path and the routed files, and a brief without them is invalid. Evidence SAME-PAGE.md in same-page-2026-12-29.
+57. First named is not worst, so a next worst title needs a ranking inside the class or a plain statement that it is only the next named example. Evidence LESSONS-NOTE-TORL-FIG1-SPEC-AUDIT-WAITING-CENSUS-2026-12-30-EVENINGEST.md.
+58. Passing arithmetic is not a reader pass, because unnamed parts, invisible conditions, empty frames, and wide empty bands can survive exact coordinates. Evidence DIAGRAM-REDO-SPEC-TORL-FIG1-REVISED-COLD-AUDIT-2026-12-30-EVENINGEST.md. Rendered proof UNTESTED.
+59. Every drawn unit needs a visible name or named legend treatment, a stated place in flow order, and a stated reason for what it includes and excludes, or the spec must name that treatment as owed. Evidence DIAGRAM-REDO-SPEC-TORL-FIG1-LESSONS-2026-12-30-EVENINGEST-CHILD3.md.
+60. A figure spec must check that its one insight is visible in the drawing itself at rest and must not treat aria or caption as a substitute for a visible word or unmistakable mark. Evidence DIAGRAM-REDO-SPEC-TORL-FIG1-LESSONS-2026-12-30-EVENINGEST-CHILD3.md. Rendered proof UNTESTED.
+61. Where one node carries two or more outgoing routes the spec must show or explicitly owe the visible condition that chooses between them and must state how shared collinear shafts should be read. Evidence DIAGRAM-REDO-SPEC-TORL-FIG1-LESSONS-2026-12-30-EVENINGEST-CHILD3.md.
+62. Removing every word must leave geometry that teaches the mechanism, and icon frames used instead of real content must be judged for blank panel risk with real content fit proved or a larger respin named. Evidence DIAGRAM-REDO-SPEC-TORL-FIG1-REVISED-COLD-AUDIT-2026-12-30-EVENINGEST.md. Rendered proof UNTESTED.
+63. A terminal or answer element sized far beyond its content needs a stated reason that survives a reader look, because width alone gives it more weight than the mechanism it ends. Evidence DIAGRAM-REDO-SPEC-TORL-FIG1-LESSONS-2026-12-30-EVENINGEST-CHILD3.md.
+64. A spec at a density cap must name its counting method, inventory every excluded drawn part, state zero headroom plainly, and list ordinary builder additions that would break the count as explicit prohibitions. Evidence DIAGRAM-REDO-SPEC-TORL-FIG1-LESSONS-2026-12-30-EVENINGEST-CHILD3.md.
+65. A spec must separate estimated word widths from measured widths, give each word an allocation with real inner padding, account for descenders, and name the fallback when measurement exceeds allocation. Evidence DIAGRAM-REDO-SPEC-TORL-FIG1-REVISED-COLD-AUDIT-2026-12-30-EVENINGEST.md. Measured widths UNTESTED.
+66. A colour plan must list every pair a reader must separate, compute or owe each pair in both themes, and count how many meanings each colour carries before calling colour a separator. Evidence DIAGRAM-REDO-SPEC-TORL-FIG1-LESSONS-2026-12-30-EVENINGEST-CHILD3.md. Accent, border, and arrow pairs UNTESTED.
+67. Centring each part alone is not alignment across a figure, so sibling padding and optical centre must be compared and every centred mark must have its bounding box centre recomputed against its container centre. Evidence DIAGRAM-REDO-SPEC-TORL-FIG1-REVISED-COLD-AUDIT-2026-12-30-EVENINGEST.md.
+68. Arrow length means visible shaft after the head is subtracted, stated in rendered pixels at folded width and judged as breathing room rather than shaft length alone. Evidence DIAGRAM-REDO-SPEC-TORL-FIG1-LESSONS-2026-12-30-EVENINGEST-CHILD3.md. Rendered tip contact UNTESTED.
+69. Contact words in a spec must match the arithmetic exactly, so a deliberate hair gap that protects a tip from later drawn borders is named as a gap with size and reason and never as touching. Evidence DIAGRAM-REDO-SPEC-TORL-FIG1-REVISED-COLD-AUDIT-2026-12-30-EVENINGEST.md.
+70. A dashed connector spec must name dash pattern, dash offset, and path direction, state drawn length separately from distance to the head base, and check every junction against dash phase. Evidence DIAGRAM-REDO-SPEC-TORL-FIG1-LESSONS-2026-12-30-EVENINGEST-CHILD3.md. Dash phase in render UNTESTED.
+71. An annotation pill should sit inside the column or lane of the route it names, or the spec must show that its leader cannot attach it to the wrong column in a cold read. Evidence DIAGRAM-REDO-SPEC-TORL-FIG1-REVISED-COLD-AUDIT-2026-12-30-EVENINGEST.md.
+72. A figure spec should walk the governing contract clause by clause and mark each clause met, not applicable with a reason, in tension collect only, or owed in proof, so silence never reads as compliance. Evidence DIAGRAM-REDO-SPEC-TORL-FIG1-LESSONS-2026-12-30-EVENINGEST-CHILD3.md.
+73. A spec must name element types where a gate inspects one type, settle id placement and marker target consequences, count every new id a colour plan forces, and list dead preserved parts with the waiver that would remove them. Evidence DIAGRAM-REDO-SPEC-TORL-FIG1-REVISED-COLD-AUDIT-2026-12-30-EVENINGEST.md. Base bytes UNTESTED.
+74. Preservation claims need the preserved caption, aria, and dropdown words quoted and checked part by part, with caption burden weighed so naming helps the reader instead of becoming a parts inventory. Evidence LESSONS-NOTE-TORL-FIG1-SPEC-AUDIT-WAITING-CENSUS-2026-12-30-EVENINGEST.md. Caption and aria bytes UNTESTED.
+75. Where standing rules pull toward static and interactive forms the spec must quote each rule exactly without quiet qualifiers, argue the chosen form in plain words, keep the tension collect only, and never invent the unchosen branch behaviour. Evidence LESSONS-NOTE-TORL-FIG1-SPEC-AUDIT-WAITING-CENSUS-2026-12-30-EVENINGEST.md.
+76. Every impossibility proof must name the standard it assumes and separate physical impossibility from crowding under that standard, and must say whether the other branch is ready geometry or a restart. Evidence DIAGRAM-REDO-SPEC-TORL-FIG1-LESSONS-2026-12-30-EVENINGEST-CHILD3.md.
+77. Fit claims must be stated as thresholds on measured rendered width with a fail and return rule, and any one screen claim must name viewport height plus the heights sharing the screen. Evidence DIAGRAM-REDO-SPEC-TORL-FIG1-REVISED-COLD-AUDIT-2026-12-30-EVENINGEST.md. Measured rendered width UNTESTED.
+78. The preserved word set itself gets a reader pass for casing, naming coverage, and consistency before geometry is judged, with uneven words named as an owed pick rather than silently preserved or silently fixed. Evidence DIAGRAM-REDO-SPEC-TORL-FIG1-LESSONS-2026-12-30-EVENINGEST-CHILD3.md.
+79. A threshold table must state the exact scope of each padding and clear gap floor, list clearances outside that scope with rendered sizes, and leave the scope reading as an owed pick when contract wording allows two readings. Evidence DIAGRAM-REDO-SPEC-TORL-FIG1-REVISED-COLD-AUDIT-2026-12-30-EVENINGEST.md.
+80. Loop figures need flow order wording that matches the route, and any gap between contract wording and figure wording stays collect only instead of being smoothed over in the spec. Evidence DIAGRAM-REDO-SPEC-TORL-FIG1-LESSONS-2026-12-30-EVENINGEST-CHILD3.md.
+81. Repeated identical marks imply a count, so the spec must state whether the count teaches or merely shows order and change the marks when no exact number is meant. Evidence DIAGRAM-REDO-SPEC-TORL-FIG1-REVISED-COLD-AUDIT-2026-12-30-EVENINGEST.md.
+82. A mechanism claim that depends on unfilled blanks must say it is conditional in the mechanism section itself, and speccing a disputed treatment into settled geometry picks a side even while the decision stays open on paper. Evidence LESSONS-NOTE-TORL-FIG1-SPEC-AUDIT-WAITING-CENSUS-2026-12-30-EVENINGEST.md.
+83. When a conditional spec with blanks is possible the honest reason to skip an item is reader risk and ordering rather than impossibility, and the skip reason should say so. Evidence LESSONS-NOTE-TORL-FIG1-SPEC-AUDIT-WAITING-CENSUS-2026-12-30-EVENINGEST.md.
+84. Every stated offset, centre, and margin needs a second method recount from the coordinates themselves, and exact geometry means every inset part carries dimensions and positions or the spec says plainly which parts are still open. Evidence LESSONS-NOTE-TORL-FIG1-SPEC-AUDIT-WAITING-CENSUS-2026-12-30-EVENINGEST.md.
+85. A size claim must name which category the text falls in and check margin and padding floors at the capped scale, because meeting a ceiling is not meeting a range. Evidence LESSONS-NOTE-TORL-FIG1-SPEC-AUDIT-WAITING-CENSUS-2026-12-30-EVENINGEST.md.
+86. A proof list must be checked against every proof obligation the governing contract names, width by width and census by census, or the omissions stay named as owed. Evidence LESSONS-NOTE-TORL-FIG1-SPEC-AUDIT-WAITING-CENSUS-2026-12-30-EVENINGEST.md. Proof itself UNTESTED.
+87. A spec built on dirty or unnamed bytes is not buildable until main names the base and the builder rechecks every preserved id, word, and aria string against that base. Evidence LESSONS-NOTE-TORL-FIG1-SPEC-AUDIT-WAITING-CENSUS-2026-12-30-EVENINGEST.md. Base byte identity UNTESTED.
+88. Rule presence, wrap count, and rendered colour are three different reads, so words coloured needs computed colour proof in both themes with model names and multiword terms checked whole and colouring tags inside KaTeX at zero. Evidence DIAGRAMS-WORDS-CENSUS-READER-2026-12-30-1802EST.md. Current colour census and KaTeX UNTESTED.
+89. Arrow routing at zero unjustified bent does not clear generic boxes, cramped spacing, or missing true plots, so each diagram class keeps its own census and reader pass, and reader judgment can also clear a false positive whose lines are dividers, underlines, and real arrows. Evidence DIAGRAMS-WORDS-CENSUS-READER-2026-12-30-1802EST.md. Spacing, arrow length, and true plot coverage UNTESTED.
+90. No figure widening alone can fill a panel wider than the figure cap, so zero empty panel requires moving the panel, removing the panel reading, or breaking the cap by main decision, with wrapper sharing and rendering source file settled first hand before any edit. Evidence HELD-PACKAGE48-DECISION-SHEET-EXACT-2026-12-30-1802EST.md. Wrapper nature and rendering file UNTESTED.
+
+## Marker, held items, and open decisions
+
+91. Marker proof is continuous rendered movement at several audio times in all six cells after reload, never text counts, sidecar data alone, seeks only, element shots alone, or gates exiting 0, with blink sampling seconds after appearance and equation terms checked while narrated and with the play bar minimized. Evidence MARKER-CENSUS-RENDERED-SPEC-2026-12-30-1802EST.md. All rendered marker proof UNTESTED.
+92. A seed pass never clears the whole marker class, pages with no walkthrough and absent surfaces get named with reasons and never count as passes, and the serve directory and fonts get verified before any render counts. Evidence MARKER-CENSUS-RENDERED-SPEC-2026-12-30-1802EST.md. Seed render UNTESTED.
+93. Raw marker counts and judged classes stay separate with every member listed, correct student questions, code narration, composite units, and duplicate text false positives never silently leave the raw total, and true drift alone can drive a data edit only after rendered proof. Evidence MARKER-CENSUS-RENDERED-SPEC-2026-12-30-1802EST.md. Rendered rejudging UNTESTED.
+94. Separate held decisions stay separate, so a package build sentence never releases a stray line, picks a held note variant, settles held connectors, or settles drift, and a colour variant that needs span classes falls back to plain or a new markup decision when any class is missing at the slot head. Evidence HELD-PACKAGE48-DECISION-SHEET-EXACT-2026-12-30-1802EST.md. Slot head span classes UNTESTED.
+95. Waiting ready is carried as 0, held as 3, backlog as 3 and under 6, and oldest ready as none, with 147 patch files listed ending at package 47 and no package 48 or 49 patch. Evidence HELD-PACKAGE48-DECISION-SHEET-EXACT-2026-12-30-1802EST.md. Fresh origin head, last push time, and waiting reconcile UNTESTED in these passes.
+96. Landed packages 37r, 38, and 40 to 47 never reland, and packages 37 and 39 stay superseded. Evidence HELD-PACKAGE48-DECISION-SHEET-EXACT-2026-12-30-1802EST.md.
+97. The 23 decisions are a branch maximum in corrected order P1, D22, D11, D10, D1 to D9, then D12 to D21, and saying none of the offered sentences changes nothing. Evidence HELD-PACKAGE48-DECISION-SHEET-EXACT-2026-12-30-1802EST.md.
+98. P1 is the stay, replace, or reject call on 29 generic placeholder words across building-agents figure 1, figure 2, figure 6, and baWalk, with the rendered look guard owed before any stay pick. Evidence HELD-PACKAGE48-DECISION-SHEET-EXACT-2026-12-30-1802EST.md. Rendered look UNTESTED.
+99. D22 owes the standing owner, head, and cleared route for blob hash rechecks at later heads, D11 owes quoting wording for fake line totals, D10 owes replacement scope, and D1 to D9 owe the real words themselves with no builder filling blanks. Evidence HELD-PACKAGE48-DECISION-SHEET-EXACT-2026-12-30-1802EST.md.
+100. D12 owes gate barrier scope wording, D13 owes a replacement package number that is not 48, and D14 owes ordering against package 48. Evidence HELD-PACKAGE48-DECISION-SHEET-EXACT-2026-12-30-1802EST.md.
+101. Package 48 stays unbuilt until D15 picks option A to F and D16 picks three figure scope covering sac figure 6, constitutional-ai figure 5, and ppo figure 18 or old two figure scope with ppo figure 18 named in the systemic remainder. Evidence HELD-PACKAGE48-DECISION-SHEET-EXACT-2026-12-30-1802EST.md. Systemic remainder, wrapper facts, rendering source file, and option screens UNTESTED on fresh bytes.
+102. D17 owes the stray sacWalkNote line pick as release separately, keep until the sac note3 decision, or keep as intended status text. Evidence HELD-PACKAGE48-DECISION-SHEET-EXACT-2026-12-30-1802EST.md.
+103. D18 is held sac note3 on the plain versus colour yes sentence, with neither sentence said and the named line untouched. Evidence HELD-PACKAGE48-DECISION-SHEET-EXACT-2026-12-30-1802EST.md.
+104. D19 is the 20 held arc connectors as one class, decided by a class decision main supplies or kept held. Evidence HELD-PACKAGE48-DECISION-SHEET-EXACT-2026-12-30-1802EST.md.
+105. D20 is chain-of-thought drift behind rendered marker proof straddling t 1.05 at folded 390 and unfolded 718 and 820 in dark and light after reload, with that proof UNTESTED at 0 cells passed, 0 failed on marker behaviour, and 6 UNTESTED, and the blocked proof route not retried. Evidence MARKER-CENSUS-RENDERED-SPEC-2026-12-30-1802EST.md.
+106. D21 owes lane ordering past the blocked fewer-calls route without retrying that route. Evidence HELD-PACKAGE48-DECISION-SHEET-EXACT-2026-12-30-1802EST.md. Fewer-calls current bytes UNTESTED.
+107. Torl figure 1 is not ready to build today, waits on 20 main decision sentences in the revised cold audit plus three small spec corrections needing no main pick, carries no package number yet and never package 48, and sits behind the building-agents P1 call and the near miss widening and ordering picks for the 8 named near miss figures. Evidence DIAGRAM-REDO-SPEC-TORL-FIG1-REVISED-COLD-AUDIT-2026-12-30-EVENINGEST.md.
+108. Marker remains are 9 units on 7 slugs judged as 1 true drift, 2 correct student topic questions, 3 code narration, 1 composite heading plus prose unit, and 2 duplicate text false positives. Evidence MARKER-CENSUS-RENDERED-SPEC-2026-12-30-1802EST.md. Rendered seed recall, highlight steadiness, equation highlighting, topic box, minimized bar, replay, reader choice, overflow, ear, KaTeX, phone, gates, and site bytes after reload all UNTESTED.
+
+Item count is 108.
+
+
+### math
+# Math lane feedback collect, 2026-12-30 21:19 ET, since 16c896b
+
+Collect only for Gemini. No skill file was edited, no tutorial was edited for this collect, nothing was pushed, no audio ran, and no feedback was cleared. Items are deduped within this file. Evidence names the package sheet or census that proves the lesson. Anything not proven on the built page, the real foldable phone, by ear, by marker movement, or in KaTeX on the site is marked UNTESTED.
+
+## Orders and routing since 16c896b
+
+1. Landing is main responsibility, never just waking builders. Every check checks the landing backlog and last push before waking builders, a ready backlog with no serial landing lane starts exactly one landing lane first, no push in an hour while a ready backlog exists is a named main failure, and a lane with 6 or more waiting packages gets landing support or cold audit of waiting packages, not a new package, until its backlog is under 6. Evidence is the reader proof from local-daily-operations in the nonheld33 to nonheld36 package sheets under ~/workspace/math-next-nonheld33-2026-12-30/ through ~/workspace/math-next-nonheld36-2026-12-30/. Phone confirmation UNTESTED.
+2. Push holds were respected in this lane, including 15:50 to 16:20 ET and the extension to 18:53 ET on Dec 30, with no pushes, no skill edits, and no audio during the holds. Evidence is ~/workspace/skills-feedback-assign-2026-12-30/ASSIGNMENT-SHEET.md and ~/workspace/skills-feedback-assign-2026-12-30-1802/ASSIGNMENT-SHEET.md. Site bytes after landing UNTESTED.
+3. The svg strict XML patch was skipped because it does not apply and must not be forced. The strict XML failures stay counted remains, now 4 files, gmm fig-score, likelihood-em fig 1, regression fig 1, and eigen-svd fig 5, and the eigen-svd nesting blanked the figure right half in the browser in the earlier census. Evidence is the assignment sheet above and the remains census in ~/workspace/math-next-nonheld36-2026-12-30/census.json. Built page figure after a fix UNTESTED.
+4. Held shared equation card territory stays untouched, including its trailing blank lines, duplicate equation CSS groups, and marker adjacent rules, until main routes that territory by name. Evidence is every nonheld29 to nonheld36 sheet. Held territory fix UNTESTED.
+5. Audio stays held until tutorials are thoroughly fixed, skills and feedback are applied, and the page passes 10 reviews. No synthesis, whisper, upload, walkthrough placement, splice, or NotebookLM generation ran in this lane since 16c896b. Evidence is the nonheld29 to nonheld36 sheets. Ear, marker, and phone UNTESTED.
+6. Feedback stays open until Ramin confirms on his phone. Acknowledgement is not adoption, and rendered adoption is still owed on the next page touched. Evidence is the two reader proofs in the nonheld36 work and tutorial-studio rule 12. Phone confirmation UNTESTED.
+7. Reader judgment comes first and gates are a floor. A page that passes every gate but looks blank, crowded, cut off, overlapping, misaligned, or messed up on the full screen fails on sight. Evidence is tutorial-studio SKILL.md rule 12 as read first hand by two independent readers for nonheld36. Built page scroll after reload UNTESTED.
+8. Straight arrows are the default. Move or resize boxes and labels to align centres before routing, and only a true return or self loop may stay bent with screenshot justification. Evidence is DIAG-17 in the diagram contract as read first hand for nonheld36, and the unchanged connector census in ~/workspace/math-next-nonheld36-2026-12-30/census.json. Phone diagram proof UNTESTED.
+9. Important words and multiword terms are colored whole and never bolded, and coloring tags must never leak inside KaTeX. Evidence is FMT-2 in the page contract as read first hand for nonheld36. Runtime coloring and KaTeX on the site UNTESTED.
+10. Session replies to main are at most 5 bullets, one short plain sentence each, with no em dashes and no label and colon lead-ins. Evidence is the assignment sheets above. Nothing to test on the site.
+
+## Census and package lessons since 16c896b
+
+11. A shorthand resets its longhands even when the longhand value is restated inside the shorthand, as line-height inside the font shorthand slash value. Evidence is ~/workspace/math-next-nonheld29-2026-12-30/LONGHAND-SHADOWED-BY-SHORTHAND-PACKAGE-2026-12-30.md. Built page UNTESTED.
+12. An earlier important longhand can beat a later normal shorthand, so important exclusions must be classified before held and deferred splits. Evidence is the nonheld29 sheet above. Built page UNTESTED.
+13. Selector list superset and broader media context shadowing are the next generalizations of the shadowed declaration proof, with counts already censused, including 2 reco declarations shadowed only when media context spacing is normalized. Evidence is the nonheld29 and nonheld33 sheets. Built page UNTESTED.
+14. Trailing whitespace must be censused by file kind and held context together, since the equation card contract blank line is held in css and html while the same shape in script files is open. Evidence is ~/workspace/math-next-nonheld30-2026-12-30/SCRIPT-TRAILING-WHITESPACE-PACKAGE-2026-12-30.md. Built page UNTESTED.
+15. A blank line in a script is only safe to strip after proving it sits outside template literals, strings, and comments. Evidence is the nonheld30 sheet and its cold audit. Built page script behaviour UNTESTED.
+16. A blank line removal needs one context line in the patch, because zero context cannot locate a blank line uniquely, and one context line beside a huge payload script can make a patch enormous, which is why the script trailing whitespace patch used zero context hunks. Evidence is the nonheld30 and nonheld31 sheets. Landing slot apply UNTESTED.
+17. Leading blank lines must be split by waiting file membership before counting open members, since most members can sit inside waiting package files. Evidence is ~/workspace/math-next-nonheld31-2026-12-30/LEADING-BLANK-LINE-PACKAGE-2026-12-30.md and the nonheld35 tail sheet. Built page UNTESTED.
+18. A deferred double blank in a waiting file will survive a single leading blank removal in a later package, so tails must be recounted after each landing, never assumed closed. Evidence is the nonheld31 sheet. Built page UNTESTED.
+19. Consecutive blank line runs must be split by equation card adjacency before counting open members, since 22 of 38 runs touched the held equation card rules. Evidence is ~/workspace/math-next-nonheld32-2026-12-30/CONSECUTIVE-BLANK-LINES-PACKAGE-2026-12-30.md. Built page UNTESTED.
+20. A target blank without rel scan must parse the whole anchor tag, because rel can precede target and a lookahead after target invents 78 false members in this lane. Evidence is the nonheld32 sheet lesson and the nonheld36 scan, where all 78 anchors already carry rel noopener noreferrer before target. Built page link behaviour UNTESTED.
+21. A freed tail census must re-split held territory before counting open members, since moving equation term and marker glyph selectors into held moved 27 instances across three splits and took deferred to zero. Evidence is ~/workspace/math-next-nonheld33-2026-12-30/SHADOWED-DECLARATION-TAIL-PACKAGE-2026-12-30.md. Built page UNTESTED.
+22. A shadowed census must check the winning copy file as well as the earlier file against waiting packages. Evidence is the nonheld33 sheet. Built page UNTESTED.
+23. Totals reconciling exactly with the prior census, 412 minus 15 landed equals 397, is a strong check that no member was lost or invented between packages. Evidence is the nonheld33 sheet and census. Built page UNTESTED.
+24. A redundant default attribute is only safe to remove after proving the inherited value per member, since the same attribute under a middle ancestor or a matching css rule would be load bearing. Evidence is ~/workspace/math-next-nonheld34-2026-12-30/REDUNDANT-TEXT-ANCHOR-START-PACKAGE-2026-12-30.md. Built page figure text UNTESTED.
+25. Css zero unit and void self closing scans must be read in context before counting open members, since time values need units and a uniform generator form is convention, not defect. Evidence is the nonheld34 sheet. Built page UNTESTED.
+26. A patch over single line figure files needs the no newline marker inserted per diff line before joining, since joining first glues the removed and added lines into one corrupt line. Evidence is the nonheld34 sheet. Landing slot apply UNTESTED.
+27. A freed tail must be re-split against the current waiting queue before counting open members, since 92 deferred leading blank members became 68 open, 18 still deferred, and 6 excluded all blank once nonheld29 through nonheld32 landed. Evidence is ~/workspace/math-next-nonheld35-2026-12-30/LEADING-BLANK-TAIL-PACKAGE-2026-12-30.md. Built page UNTESTED.
+28. An all blank file is a separate split from a leading blank file, because removing its blanks makes it empty, and empty zero byte script files are not leading blank members, so the census definition must say first byte newline. Evidence is the nonheld35 sheet. Built page UNTESTED.
+29. Consecutive blank runs keep their count while their line numbers shift after a leading blank removal, so remains gates must compare counts and not line numbers. Evidence is the nonheld35 sheet. Built page UNTESTED.
+30. An end of file blank line census must split open, deferred in waiting files, held, and excluded before any file is touched, and all blank script files trim to one blank line rather than being deleted or emptied. Evidence is ~/workspace/math-next-nonheld36-2026-12-30/EXCESS-FINAL-BLANK-LINES-PACKAGE-2026-12-30.md, census 79 total, 18 open to 0, 61 deferred, 0 held, 0 excluded. Cold audit and built page UNTESTED at collect time.
+31. A class token census must match whole class tokens, since a substring count of fig-drop also counts fig-drop-head and fig-drop-body and doubles the total from 198 to 396. Evidence is the nonheld36 census correction in census.py and census.json. Built page UNTESTED.
+32. Manifest json files are regenerated with built hashes at landing and again lack a final newline, 26 of the 33 missing final newline remains, so hand fixing manifest newlines is churn and the class must split generated manifests from figure svg files. Evidence is the remains census in ~/workspace/math-next-nonheld36-2026-12-30/census.json. Landing build behaviour UNTESTED.
+33. Empty paragraph and div elements in this lane are JavaScript filled readouts with ids and aria-live, 24 empty p and 52 empty div in the nonheld36 scan, so an empty element scan must check id consumers before counting defects. Evidence is the nonheld36 scan recorded in this collect. Built page readout behaviour UNTESTED.
+34. Fresh origin moves during a single package build, de86f793 to 8f0d7e2f during nonheld36, so every package needs an end fresh recheck classifying targets as base, edited, or other, tokens recomputed one past the slot head, and never relanding edited form. Evidence is ~/workspace/math-next-nonheld36-2026-12-30/rawcheck.json. Landing slot byte identity UNTESTED.
+35. Static assembled renders are not true dark chrome and strip scripts, so grey dark headers, raw LaTeX, contents strip run off, and expanded prerequisite chips are named artefacts on both sides, and 40 of 40 identical pairs in nonheld36 prove no visual change, not built page correctness. Evidence is ~/workspace/math-next-nonheld36-2026-12-30/render-summary.json and evidence folder, 80 png at 390, 718, and 820 in both labelled themes, workers 1. True dark chrome and built page UNTESTED.
+36. Load gates bite in practice. Renders were refused twice at load over 10 and ran at load 7.96 with memory full avg10 0.11, workers 1, with workspace TMPDIR. Evidence is ~/workspace/math-next-nonheld36-2026-12-30/render.log. Nothing on the site to test.
+37. Counted remains carried forward, deduped, are fig-drop 4 of 198 and code-drop 70 of 134 containers without id with a caption first match risk in the shared player, missing final newline 33 files, leading blank 92 files with 18 deferred in nonheld33 page.css, consecutive blank runs 29 in 28 files, excess final blank 61 deferred, shadowed held 210 plus excluded 115, and the 4 strict XML svg failures. Evidence is ~/workspace/math-next-nonheld36-2026-12-30/census.json. Fixes for gated remains UNTESTED.
+38. Contradictions stay collect only with no side picked, including workers 4 against workers 1, direct push against serial landing through main, hourly audio against the 10 review hold, feedback clearing against phone confirmation, code scroll inside pre against codeScrollMax 0, colored pill against transparent colored font, dropdown 200 word cap against 500 word soft guideline, reader judgment rule 11 in the transfer against rule 12 in the current skill, and tutorial and verify counts. Evidence is the two reader proofs for nonheld36. Resolution UNTESTED and not decided here.
+
+
+### deep
+# Deep Learning Fundamentals feedback collect, 2026-12-30 21:19 ET
+
+Collect only. No skill edits and no tutorial edits in this collect. Feedback stays open until Ramin confirms on his phone. Anything not verified on fresh bytes or on a rendered screen is marked UNTESTED. Evidence sheets live in ~/workspace/website-fix/dl-fundamentals-2026-12-11/ and are named per item.
+
+1. Reader judgment comes before checklists. Open the page, judge each full screen folded and unfolded in both themes as a reader, and fail a basic mess even when gates pass. Evidence is the reader transfer read first hand in every round today. Rendered adoption on the next page touched is still UNTESTED.
+2. A census first packet still leaks scope unless each allowed edit names the census hit it closes and each excluded surface is named in the fix rule, not only in the count. Evidence is five scope leaks and six missing stop rules found in the sam packet adversarial review, sheet SAM-PACKET-ADVERSARIAL-CRAMPED-EXAMPLES-LESSON-2026-12-30.md. Fix applied on paper only, build UNTESTED.
+3. An audit fix only lands when the revised packet restates it at the point of use in the fix rule, scope bound, and stop list, because the builder at slot time reads the packet and not the review. Evidence is SAM-REVISED-PACKET-SIGNOFF-LESSON-2026-12-30.md. A sign off sentence with blanks blank keeps head and outcome decisions with main.
+4. A pass and fail example pair makes a verification sheet usable, since the bad example names the mess a reviewer must fail even when counts pass. Evidence is the cramped layout examples and the clipping wedge glance test examples in SAM-EXECUTION-PACKET-WEDGE-EXAMPLES-READBACK-2026-12-30.md. Rendered proof UNTESTED.
+5. Check the arithmetic of a plot spec before detailing it. The lr-schedules warmup control cannot change total area, only the warmup and decay shares, so the earlier area claim would have shipped a lying readout. Evidence is LR-SCHEDULES-STEP-BUDGET-SPEC-AUDIT-2026-12-30.md. Spec only, rendered proof UNTESTED.
+6. A second mechanism view earns its plot only when its flip quantity is one the landed curve cannot show, budget share on lr-schedules and angle change on gradient-clipping. Evidence is COLOR-MENU-KATEX-CENSUS-NEXT-PLOT-FIX-ORDER-2026-12-30.md. Both specs only, UNTESTED.
+7. State figure label size as effective rendered pixels at folded and unfolded widths, never author units alone. Lane plates author 15px on a 400 plate, which is effective desktop 15px against the DIAG-3 body range of 12 to 13.5px. This contradiction repeated on errors, data-augmentation, backpropagation, optimizers-in-practice, and normalization, and stays collect only for one decision across lanes. Evidence is the redo spec sheets named in items 8 to 11.
+8. Density counting needs the counting rule and the member list before any build. A grid passes as geometry and fails as boxes, and counting rects instead of card boxes made data-augmentation figure 6 read 11 strict rects against 5 card boxes inside the 7 budget. Print member totals and strict totals together so plates, tracks, bars, slice cells, and script drawn rows never read as cards. Evidence is ERRORS-REDO-SPEC-CLOSED-AUDIT-2026-12-30.md and DATA-AUG-DECISIONS-BACKPROP-REDO-SPEC-2026-12-30.md. Fresh origin census still owed, UNTESTED.
+9. Hand coded arrow heads hide as polygons in one figure and as path triangles in the next. The refresh census counts marker elements against every head shaped element, polygon or path. Data-augmentation had 18 polygons split as 4 geometry and 14 hand coded heads. Evidence is DATA-AUG-DECISIONS-BACKPROP-REDO-SPEC-2026-12-30.md. Conversion UNTESTED.
+10. A closed loop figure needs its flow counting stated with members, rails, corners, and crossings, or a one direction rule fails the mechanism it protects. Backpropagation is one cyclic flow with two straight rails, two loop corners, and zero crossings, and whether a loop corner counts with the true return exception is a main decision. Evidence is BACKPROP-REVISED-OPTIMIZERS-RECONCILE-2026-12-30.md. Rendered justification UNTESTED.
+11. A script drawn figure defeats a patch text census the way patch context lines defeat an added lines census. Normalization figure 2 needs rendered DOM counts, and optimizers-in-practice reconciled only with a context aware count of 16 added ids plus 2 context marker ids. The counting method belongs in the spec beside the counting rule. Evidence is NORMALIZATION-REDO-SPEC-AUDIT-2026-12-30.md and BACKPROP-REVISED-OPTIMIZERS-RECONCILE-2026-12-30.md. Rendered counts UNTESTED.
+12. A worst first census goes stale the moment its own redo queue lands. Every later spec excludes landed geometry by sheet name and makes the refresh census the first build step, or the queue relands its own fixes. Patch text is a valid census source for landed state but never substitutes for fresh origin bytes, so each count labels its source. Evidence is CRAMPED-DIAGRAM-CENSUS-REDO-SPECS-2026-12-30.md. Fresh counts UNTESTED.
+13. A landed guard or shared fix never closes a defect class on a page until that page has its own rendered count. Census sheets report proven, stale, and owed as three separate counts. The closest 8 pages carry 7 stale raw LaTeX remains, 8 words colored counts owed, and 8 Menu pill retests owed. Evidence is COLOR-MENU-KATEX-CENSUS-NEXT-PLOT-FIX-ORDER-2026-12-30.md and COLOR-MENU-KATEX-FIX-ORDER-PLOT-SHARPEN-CRAMPED-VERIFY-2026-12-30.md. All three classes UNTESTED on fresh bytes.
+14. Check every tutorial for coloring tags leaking into KaTeX equations and for page cut at the right edge, from the Glimmer screenshot class. Fix order per page is KaTeX tags first, then words colored, then Menu pill, with done proof per class. Evidence is COLOR-MENU-KATEX-FIX-ORDER-PLOT-SHARPEN-CRAMPED-VERIFY-2026-12-30.md. Phone and KaTeX UNTESTED.
+15. Oldest first and closest to final first are different orders on the same queue. The three blocked packages order as efficient-cnns, alexnet, crossentropy-loss oldest first, which differs from rank order, so a sheet names both orders and main picks which governs. Evidence is BLOCKED-THREE-DRIFT-ORDER-2026-12-30.md. All three stay blocked with owner sentence blanks unfilled, waiting ready 0, rmsprop held.
+16. A blocked checkout needs its own plain go ahead naming that checkout, fetch, or current head. Prior go aheads do not cover a later blocked checkout, a blank or mismatched head stays blocked, and a stale census basis is never copied into an owner sentence blank. Evidence is the owner sentence blank sheets and BLOCKED-THREE-RECHECK-1447-2026-12-30.md. No blocked content was fetched in these rounds.
+17. Compact diagrams still need breathing room, real arrow length, and real frames or patches, never plain stacked boxes. Redo specs use at least 16px clear gap between boxes at 390, 20px outer margin, 12px inner padding, straight arrows with heads touching the target edge centre, and centres aligned before routing. Evidence is the cramped census redo specs for errors, data-augmentation, backpropagation, and optimizers-in-practice. Overlap freedom is a rendered verdict, UNTESTED.
+18. Landing is main responsibility, never just waking builders. Ready packages with no serial landing lane means main starts exactly one landing lane first, and no push in an hour with a ready backlog is a named main failure. This lane reported waiting ready 0 through the push holds and built no new package while landing support only was routed. Evidence is the blocked recheck sheets of 2026-12-30.
+19. Two independent readers read every routed file in full, not split, with one new rule plus its exact file per routed file as proof. A summary never counts and acknowledgement is not adoption. The feedback report middle was finished first hand in the 18:37 round, sheet SESSION-CHECK-1837-FEEDBACK-MIDDLE-QUEUE-2026-12-30.md. Rendered adoption still owed, UNTESTED.
+20. Audio walkthrough generation stays held until a page passes 10 reviews with skills and feedback applied. Splice check part only where a spoken sentence changes, never whole regenerate. Ear, marker movement, phone, and KaTeX remain UNTESTED across every sheet in this collect, and none of the 41 pages is fully checked.
+
+Item count is 20.
+
+
+### ssl
+# SSL, Generative Models, and Model Efficiency lane feedback collect, 2026-12-30 21:19 ET
+
+Collect only for Gemini. No skill edits, no tutorial edits in this collect. Deduped against the Dec 23 15:05 and 18:59 ssl.md collects, so code draft, ruling sheet, and landing packet lessons from those files are not repeated. Scope is lane work since commit 16c896b as recorded in lane sheets under ~/workspace/website-fix/ssl-gen-eff-2026-12-11/landing-2026-12-24/. Simclr, moco, and clip are main lane stated only. Qat stays held. Generative-models stays frozen for page local edits. Feedback stays open until Ramin confirms on his phone.
+
+## Reader judgment and rendered proof
+
+- Collect only. A basic mess fails on sight even at gate exit 0. Evidence is SimSiam and DINO retests at 390, 718, and 820 in both themes after reload with no overflow and clean KaTeX, while stop-gradient rendered half colored, predictor, teacher, and student stayed uncolored in places, and the Menu pill covered prose on scroll up on DINO. Sheets are reader-retest-ssl-2026-12-30.md and reader-retest-ssl-2026-12-30-1802.md. Lesson is gates are a floor, and the rendered full screen read as a reader is the verdict. Element screenshots can crop and hide overflow, so proof is full viewport folded and unfolded.
+- Collect only. Whole term coloring needs a rendered check per term, not a dictionary count. Half colored hyphenated terms and uncolored defined terms passed byte level checks. Lesson is census colored whole, half colored, and uncolored defined terms on the rendered page, and check no coloring tag leaks inside KaTeX, since a literal tag inside a subscript was reported on another lane page the same day.
+- Collect only. A canvas tool with correct markup can still render blank or crowded. Evidence is the KD Figure 5 tool proof spec in kd-fig5-tool-proof-spec-2026-12-30.md. Lesson is byte audits sheet the proof owed and never call the tool clean, and the spec names the exact control sequence, slider, Play, Pause, restart, Reset, so the rendered pass exercises mechanism change and not just rest state. If the auditor cannot name what changed after using the tool, it fails.
+- UNTESTED. Ear, phone reload, marker movement, KaTeX on the site, and on-site proof remain UNTESTED across this lane. Local rendered audits repeatedly failed only R390-20 from local KaTeX CDN reach, which proves nothing about KaTeX on the site either way.
+
+## Diagram craft census
+
+- Collect only. DIAG-13 caps a non-plot box diagram at 7 boxes and 10 labels, but simsiam fig1, dino fig1, and non-contrastive-ssl fig2 pass or near that cap and still read as generic stacked boxes. Evidence is ssl-diagram-arrow-census-2026-12-30.md, 34 teaching figures, 7 generic text box flow figures, 9 cramped figures, worst non-contrastive-ssl fig2 with a real mechanism redo spec, later built in scratch with labels 15 to 9. Lesson is the cap alone does not catch the terrible diagram class. A figure needs a real mechanism visual, breathing room, and real arrow length, judged better than the reference, not similar.
+- Collect only. Rect counts alone do not prove stacked boxes, because patch grids, bars, and image tiles are rects too. Each flagged figure was checked by labels and aria text before being named generic or cramped. Lesson is classify by what the figure shows, then count.
+- Collect only. Number line dot plots with numeric example lists are a banned class. Ramin exact words were "I don't like these type of plots." Census found 8 in lane with seed recall 2 of 2, all redrawn as image tile, blend, level, or arrow mechanisms. Lesson is his screenshots are instances, never scope, and seed recall must be 100 percent before a census is called complete.
+- Collect only. All text flow charts and text only figures fail the same way. Quantization-ptq-qat fig-static-run and fig-boundaries and diffusion-training fig-10 and diffusion-guidance fig-6 were redrawn as mechanisms to 10 labels each. Lesson is redo as a real visual mechanism or remove, and exact numbers with no learning meaning come out of diagrams.
+
+## DIAG-17 arrows
+
+- Collect only. Straight is the default, centres aligned first, zigzag is a defect, bent only for a true return or self loop with screenshot justification. Lane census counted 1246 connectors, bent 20 to 18 and straight 803 to 805 after the guidance straightening, then gans fan-in diagonal 70 to 66, diffusion-training fig-10 diagonal 66 to 62, guidance fig-10 conditioning feed bent 18 to 17. Sheets are diag17-census-straighten-2026-12-29.md and the per page diag17 sheets Dec 29 to 30.
+- Collect only. Fan-in straightens by widening or tallening the receiving box so arrows land straight, and a side conditioning feed straightens by widening the receiving box across both column centres instead of bending the feed around the main column. Lesson is move and resize boxes before routing arrows.
+- Collect only. Separate box routing from plot geometry, glyphs, brackets, sparklines, and arrowhead marker definitions before counting defects, or the census counts drawing content as routing. SSL arrow census found 215 connectors, 177 straight, exactly 1 unjustified bent route in contrastive-learning fig1, with counts differing by basis, 213 served against 214 origin. Lesson is name the counting basis beside every count.
+- Collect only. A tile named in the aria-label but carrying no connector reads as floating clutter even when every arrow present is straight. Evidence is diffusion-sampling fig-8, buses clean right angles, clean guess tile floating, exact one straight arrow spec in diag17-sampling-fig8-reconcile-2026-12-30.md. Lesson is census floating labelled tiles beside bent routes.
+- Collect only. Split and merge buses cannot align to one centre, which sits against DIAG-17 straight default. Contradiction collect only, no skill edit. Remaining bent routes are classified returns, split and merge buses, brackets, plot geometry, and one conditioning feed, with diagonal fan-in named open where it remains.
+
+## Equations, dropdowns, and disclaimer wording
+
+- Collect only. Split equation fragments outside dropdowns are a whole class defect. Gan-training AdaIN split three lines outside its dropdown, diffusion-guidance three equations split into fragments, and the join package fixed 30 split drops and 44 fragments across gan-training and the diffusion family. Root cause collect only is splitEqDrops fragmenting equations with slug labels and the join tool missing the eq-cont shape. Lesson is equations meant one line stay one line, each equation its own named dropdown below it, no fragments outside dropdowns, and the fix belongs in the shared mechanism with a guard, not per page patches.
+- Collect only. Illustrative and made-up disclaimer wording hides in closed fig-drop bodies and inline script comments where DISC-1 does not look. Evidence is seven disclaimer replacements on the quantization pages, ssl census fixing 1 script disclaimer comment, gen-eff census fixing 3 disclaimer comments. Lesson is grep closed dropdown bodies and script comments directly, and no disclaimer wording anywhere including prose, captions, tool tags, and narration.
+- Collect only. Stray body tags and a settings table survived earlier audits. SSL census fixed 2 stray body tags, gen-eff census fixed 4 stray body tags, a gan-training settings table, a kd em dash, and diffusion-sampling arrows. Lesson is census the whole class everywhere with before and after counts, and terrible tables come out or become visual.
+
+## Adaptive dark figures
+
+- Collect only. Dark floor coverage is not adaptive gate coverage. Lane migrated diffusion 42, gan-training 9, gans 12, masked-image-modeling, kd, darts, nas-one-shot, normalization-quantization, nas 11 of 11, quantization 3 of 3, quantization-debugging 9 of 9, prune 13 of 13, and SSL 33 of 59 to 59 of 59 adaptive. Lesson is name floor covered, gate covered, and uncovered selectors separately, use data-theme-svg adaptive with fig tokens, never a white background box on a dark page, and no blanket SVG text override or forced width 100 percent on narrow SVGs.
+- Collect only. Quantization needed no patch at recount, 3 of 3 adaptive with migrate and dark gates exit 0. Lesson is recount against fresh origin before building, because a queued package may already be landed or already satisfied, and relanding landed work is its own defect. Guidance fig-10 landed between queues and waiting went to 0 the same way.
+- UNTESTED. Light theme screenshots, unfolded proof on several packages, and on-site dark proof remain UNTESTED where sheets name them. Rendered 390 dark and light audits passing is not phone proof.
+
+## Landing and backlog
+
+- Collect only. Landing is main responsibility, never just waking builders. Recount of stacked e50 packages against fresh origin dropped 8 of 11 already on origin and left 3 owed in 2 landing units, then ptq and dense landed and waiting reached 0. Lesson is every check names backlog count, oldest ready package, and last push time, a lane with 6 or more waiting gets landing support or cold audit instead of a new package, and full tmp never blocks landing since landing uses workspace scratch for TMPDIR.
+- Collect only. Tokens are recomputed plus 1 past fresh origin at push, and packages rebase or verify against fresh origin because origin moves after bases. A preflight summary blocked only by a preexisting ROOT-1 loop-transformers outside the lane must be named as outside lane, not counted as a lane failure or silently passed.
+- Collect only. Execution risk checkout approval must name the exact checkout path when the worker requires it. A plain go-ahead without the path may not unblock the worker, and working around the gate is not allowed.
+
+## Audio gate and held work
+
+- Collect only. No audio walkthrough generation until tutorials are thoroughly fixed, skills and feedback applied, and 10 reviews pass, then audio. Transcript part-splice refresh owed where figures changed stays gated behind that sequence. Lesson is figure changes price a transcript refresh, but the refresh does not jump the review gate.
+- Collect only. Contrastive-learning staged transcript folder does not exist on disk at the recorded path, so its staged numbers are prior record only until main names the location or restores it. Lesson is a prior transcript complete record does not prove the staged folder exists.
+- Collect only. Held rulings stay held and recommendations are not rulings. Manifest bundle, trap, ceiling, adoption Tier C routes, term census v3.1, NotebookLM title and collision, and qat gate remain main decisions. Coloring execution stays main. Never edit skill files from a session, collect feedback instead.
+
+## Contradictions, collect only
+
+- Collect only. Verify site all 11 of 11 against 10 of 10 in older material. Use current routed files and fresh origin.
+- Collect only. Renders workers 1 against workers 4. Lane ran workers 1, one browser at a time, and a deep scratch socket path crashed Chrome, so TMPDIR goes in short workspace scratch.
+- Collect only. Figure visual craft still shows white outer plates and white inner panels while DIAG-2 requires dark native adaptive figures with no white background on a dark page.
+- Collect only. Inline formatting calls a key term a colored pill while the page contract and studio skill require transparent colored font with zero highlight boxes, and rendered pages follow the transparent form.
+- Collect only. CodeScrollMax 0 at 390 against one line code scrolling inside pre, and code width 44 as pre-filter against rendered CODE-FIT proof. Nas code fit failed rendered at codeScrollMax 104px in one package and passed the one-line gate in a later package, so the two results must not be collapsed without reading both sheets.
+- Collect only. Reader judgment rule numbering 11 against 12, catalog 193 against 194, hourly audio against the 10 review gate, and marker colour conflicts. Acknowledgement is not adoption, rendered adoption is proof, and a summary never counts as reading.
+- UNTESTED. Feedback report middle lines were not read in full in the Dec 30 passes, named plainly in both sheets rather than claimed. Fresh origin freshness of some routed files read from a Dec 29 checkout is UNTESTED.
+
+
+### audio-multitask
+# Audio multitask feedback for Gemini, collect only, 2026-12-30 21:19 ET
+
+This file carries the full lane feedback since commit 16c896b. That basis sits at the 18:57 ET checkpoint in ~/workspace/website-fix/audio-multitask-lane-2026-12-11/STATUS.md, where fresh origin moved from 16c896b to 0bc47f1. Everything below comes from the evening landing rounds after that move. No skill file and no tutorial was edited for this collection. Feedback stays open and nothing here clears it. Ear, marker, KaTeX, rendered, and phone proof are UNTESTED plain where named.
+
+## Dedupe against earlier feedback already sent
+
+Earlier sends checked first hand are the Dec 22 deadline file at 45088 bytes, the lane feedback file FEEDBACK-LANE-2026-12-22-1912.md at 134163 bytes with appends through 2026-12-30 20:07 ET, and the two Dec 23 collect files at 9861 and 9109 bytes. Their themes are not resent here. Those themes cover ADC, LTI, filters, and audio-signals staged state with R2 readback 404, hedge kinds and Student verdicts, NotebookLM contradictions, the Dec 22 consolidations, Dec 23 diagram packages, the code listings audit with band fix and line shortening for every slug, Dec 24 transcript packets, Dec 28 dropdown head classes, Dec 29 landing backlog and reader census lessons, and the Dec 30 daytime field guide and aliasing waiver lessons before the basis. The code listings and line shortening items appear in both Dec 23 files and again inside the lane feedback file, so they are sent zero times here. Within this file each evening lesson appears once. Lessons already appended inside the lane feedback file tail are named as already collected there so main does not file them twice from two places.
+
+## State since the basis
+
+Origin moved from 16c896b through 0bc47f1, 51bd47b, f3cf476, b36d760, 4b522294, a0a669c, and abff0f6 to 502cd3ab at 20:57 ET, sheeted in STATUS.md. Backlog stayed 3 through 20:37 ET, then fell to 2 when mgda landed in slot 16 in commit 04ec36609. Mgda must never reland. Uncertainty is now first, figure only, blocked procedural only pending its own plain go ahead, with f1-arr present 0 times and the old bent path present 1 time. Aliasing is second and skipped on the sections 02, 03, 04, and 05 restack preserving 31 htmlData term keys across 7 equation cards, plus the MK-1 choice among options A, B, C, and D left blank. Held stft and grey terms never started. No round decided the uncertainty go ahead or the aliasing MK-1 choice.
+
+## Lessons since 16c896b, collect only
+
+1. A patch can apply cleanly 56 commits past its basis while its basis built sha is already stale, so apply state and generated sha state are reported as two separate facts and generated values are always recomputed from the final fresh tree. Evidence is LANDING-COLD-AUDIT-MGDA-1857-2026-12-30.md. No skill rule in that form was found.
+2. Origin can quietly fix a named gate blocker and break apply in the same move, aliasing htmlData keys going 0 to 31 while forward apply failed in exactly 4 section files, so every cold audit recounts the blocker on fresh origin before repeating the choice. Evidence is LANDING-COLD-AUDIT-ALIASING-1857-2026-12-30.md. This was already appended in the lane feedback file tail.
+3. Whole patch apply can fail only on baked generated sha hunks while the content file applies cleanly, so audits split content hunks from generated hunks, land content only, recompute generated values, and let that split decide order between a content blocked package and a generated only blocked package. Evidence is LANDING-ORDER-1857-2026-12-30.md.
+4. Origin moved five commits in twenty minutes with every verdict holding because no waiting path moved, so a recheck diffs the moved range against waiting patch paths first, re-audits in full only packages whose paths moved, and still re-runs apply checks for all. Evidence is LANDING-COLD-AUDIT-1917-2026-12-30.md. The companion token staleness point is already the broadcast landing rule and counts as confirmation only. This was already appended in the lane feedback file tail.
+5. A decision or waiver sheet written against old counts becomes wrong when origin adds the counted keys, so it carries its count basis head, is rechecked against fresh counts before main fills the blank, and a count alone never proves gates exit 0. Evidence is LANDING-ALIASING-MK1-DECISION-1927-2026-12-30.md through LESSONS-1947-2026-12-30.md. This was already appended in the lane feedback file tail.
+6. A restack sheet is a decision tree keyed on moved paths with marker counts per branch, since one origin move means nothing, a recipe change, or a void verdict depending only on which paths moved. Evidence is LANDING-RESTACK-IMPACT-1927-2026-12-30.md and LESSONS-1947-2026-12-30.md. This is new in that form and the nearest standing rule is landing serial with fresh origin recheck in ~/workspace/same-page-broadcast-2026-12-28/SAME-PAGE.md.
+7. A handoff carries patch identity, apply recipe, and the one past fresh origin rule, and treats every concrete token or generated sha value as a recheck trigger rather than a value to land. Evidence is LANDING-HANDOFF-1927-2026-12-30.md and LESSONS-1947-2026-12-30.md. The one past fresh origin part is already a rule in the broadcast same page file and patch identity with apply recipe as the durable content is the new extension.
+8. A refresh separates the verdict, which the moved path list decides, from slot recipe values, which only the slot head decides, and re-runs apply checks and markers even when nothing waiting moved. Six shared path commits moved every token, one landing while the sheet was being written. Evidence is LANDING-HANDOFF-REFRESH-1947-2026-12-30.md and lesson 1 in LESSONS-2037-2026-12-30.md. The verdict versus recipe separation is new collect only.
+9. Every option in an options sheet carries its counts and basis head, so origin landing part of the fix shows as a restatement need with stale waiver text named unusable. Evidence is LANDING-ALIASING-MK1-OPTIONS-1947-2026-12-30.md and lesson 2 in LESSONS-2037-2026-12-30.md. No skill rule in that form was found.
+10. A refresh names drift from every head the landing lane may be holding, here f3cf476 and 323985c both, since either alone misstates what the slot recipe must re-read. Evidence is LANDING-HANDOFF-REFRESH-1957-2026-12-30.md and lesson 3 in LESSONS-2037-2026-12-30.md.
+11. A slot checklist carries the next independent package rule in exact landing record wording beside per package skip blockers. Evidence is LANDING-SLOT-RECHECK-1957-2026-12-30.md and lesson 4 in LESSONS-2037-2026-12-30.md. This is already a skill rule in substance in ~/workspace/custom-skills/local-daily-operations/SKILL.md, so do not duplicate it and only the exact wording placement would be new.
+12. Decision sentences each restate updated counts, restack owed, cost, and risk so any one can be chosen cold. Evidence is LANDING-ALIASING-MK1-DECISIONS-1957-2026-12-30.md and lesson 5 in LESSONS-2037-2026-12-30.md. This is already covered by lesson 13 below and is not a separate filing.
+13. A slot request sentence is a self contained landing order carrying its slot head rule, patch path, apply shape, token rule, gates, site byte check, rendered adoption, skip blocker, and blank decision, with its last checked head named as last checked rather than assumed and the moved range diff by path class inside it. Evidence is LANDING-SLOT-REQUESTS-2007-2026-12-30.md, LANDING-SLOT-REQUESTS-2017-2026-12-30.md, and lessons 7 and 10 in LESSONS-2037-2026-12-30.md. The 20:17 extension files combined with it rather than apart.
+14. A recheck classifies drift by path class per commit before speaking about tokens, since a feedback only commit moves the head without moving any slot recipe and commit count alone overstates the change. Evidence is LANDING-RECHECK-2007-2026-12-30.md and lesson 6 in LESSONS-2037-2026-12-30.md.
+15. Every landing handoff carries its post landing marker pair in both directions beside the skip blockers, old count 1 and new count 0 before the slot flipping after it, so main verifies served state instead of trusting the push. Evidence is LANDING-POST-VERIFY-2007-2026-12-30.md and lesson 8 in LESSONS-2037-2026-12-30.md. This is partly already a skill rule in ~/workspace/custom-skills/github-hygiene/SKILL.md and partly in the broadcast same page file, and the marker pair beside the blockers is the new extension.
+16. A recheck names which gate each verdict rests on, because content evidence and permission to run the check are different gates. At a0a669c, three commits and 78 files past 4b522294 with no waiting path touched, a fetch security notice barred apply checks, so both packages stayed blocked procedural only with no content blocker and no fresh apply proof. Evidence is LANDING-RECHECK-2017-2026-12-30.md and lesson 9 in LESSONS-2037-2026-12-30.md. No skill rule naming procedural versus content gate was found.
+17. A post landing sheet is reissued whenever the slot head or token orientation moves even when every check line stays identical, because the sheet date tells main which head the checks belong to. Evidence is LANDING-POST-VERIFY-2017-2026-12-30.md and lesson 11 in LESSONS-2037-2026-12-30.md.
+18. Repeated handoff refreshes on unchanged waiting paths stop once the durable recipe is sheeted. Four refresh rounds in thirty minutes reissued the same verdicts while only shared token paths moved. A further refresh runs only when a waiting path moves, a verdict or blocker changes, a procedural gate opens or closes, or main asks. Evidence is lesson 12 in LESSONS-2037-2026-12-30.md, the only new synthesis in that sheet. Neither the broadcast token rule nor the daily operations landing first rule names when to stop.
+19. A support sheet separates not landed evidence from ready evidence, since added line presence plus a zero waiting path drift range at abff0f614 proved none of the 3 waiting packages had landed in substance without any apply check while mgda and uncertainty stayed blocked procedural only. Evidence is LANDING-SUPPORT-2037-2026-12-30.md and lesson 1 in LESSONS-2057-2026-12-30.md. This extends lessons 15 and 16.
+20. Every grant sheet names the exact package sheet and patch it unlocks, leaves its decision blank visibly blank, and names what stays held beside it, so queue order is never read as permission for the next package. Evidence is LANDING-MGDA-GRANT-2037-2026-12-30.md and lesson 2 in LESSONS-2057-2026-12-30.md. This extends lessons 13 and 16.
+21. Every lessons consolidation sheet states at the top how many lessons it carries, how many were already sheeted in round sheets, and which are the only new synthesis, and the next sheet carries only rounds since that consolidation plus state changes. Evidence is lesson 3 in LESSONS-2057-2026-12-30.md on LESSONS-2037-2026-12-30.md. This extends lesson 18 to lessons sheets themselves.
+22. When a granted package lands, the lane restates the backlog count, names the next package with its unchanged blocker, marks the spent grant and pre landing verdict historical, and bars relanding, all in one note, so a landing is never a rolling go ahead. Backlog 3 to 2 on mgda slot 16 is the instance. Evidence is lesson 4 in LESSONS-2057-2026-12-30.md. This is partly already covered by the skipped package rule in ~/workspace/custom-skills/local-daily-operations/SKILL.md and the broadcast nothing relands rule, and the spent grant and restatement parts are new.
+23. A recount names which proof layer removed a package and which layers stay UNTESTED, since mgda left the count on substance evidence, new caption present 1 time, old wording 0 times, and commit 04ec36609 touching exactly the four mgda paths plus three shared paths, without claiming served bytes or rendered proof. Evidence is LANDING-RECOUNT-2057-2026-12-30.md.
+24. Each grant in a serial queue is its own sentence for its own package and a landed predecessor unlocks nothing for its successor, so the uncertainty grant stands alone, names mgda landed and never to reland, and keeps its own blank visibly blank. Evidence is LANDING-UNCERTAINTY-GRANT-2057-2026-12-30.md.
+25. When parallel sheets in one round state the same fact at different evidence strengths, the round record names which sheet supersedes which claim and for which proof layer only, retiring weaker UNTESTED wording for that layer without upgrading served bytes, rendered adoption, or phone proof. The instance is LESSONS-2057-2026-12-30.md treating mgda slot 16 as a fact supplied by main while LANDING-RECOUNT-2057-2026-12-30.md verified it in substance at 502cd3ab. Evidence is LESSONS-2117-2026-12-30.md. This is not already a skill rule in this form in the canonical files read.
+
+All evidence sheets above live in ~/workspace/website-fix/audio-multitask-lane-2026-12-11/ unless a full path is given.
+
+## What stays held and what is UNTESTED
+
+Uncertainty stays first, figure only, and procedural only until its own plain go ahead from main, with its baked generated hunks never landing. Aliasing stays second and skipped on its restack plus the MK-1 choice left blank. Held stft and grey terms never start. Feedback stays open until Ramin confirms on his phone.
+
+UNTESTED plain are served site bytes after reload for mgda, uncertainty, and aliasing, rendered adoption folded 390 and unfolded 718 and 820 in dark and light, ear, marker, KaTeX, and phone proof, plus any uncertainty apply check, build, gate, or verify_site_all run and any aliasing restack. Aliasing MK-1 gate state beyond the 7 card and 31 key counts is UNTESTED. Nothing here proves any package on the site, done, or fully checked.
+
+STATUS.md ends at the 20:57 ET checkpoint with no 21:17 entry, and the lane feedback file ends at the 20:07 ET entry, so the 20:37, 20:57, and 21:17 lessons exist in their LESSONS sheets and round sheets rather than appended to that file. No origin head, apply check, or count was re-verified first hand in this collect only pass, so those values stand as sheeted and the checks behind them are UNTESTED here.
+
+
+### architecture
+# Architecture feedback since 16c896b, collect only
+
+Better than Sebastian is the bar and merely similar fails. Exemplar trio judged full screen folded and unfolded both themes. A5 and Gemma whole stacks worse, SAM merely similar, scaling waits phone confirmation. Evidence ~/workspace/architecture-skills-feedback-2026-12-30/Q1-EXEMPLAR-TRIO.md.
+
+Compact needs breathing room, real arrow length, straight arrows aligned centers, real image and video frames over time not boxes. Worst Glimmer stack held redo merely similar at best, gates screens UNTESTED load clone approval. Evidence q2 package and retry cold audit.
+
+Menu pill residual automatic visible window covers prose A5 SAM despite wave114. Census 203 pill tutorials, held spec remove automatic summon one place. Evidence MENU-PILL-CENSUS.md.
+
+Words colored none inside KaTeX trio source, rendered KaTeX UNTESTED local. Overflow zero, gates floor reader judgment first.
+
+Missing views eight plan only Spark router bias spec first, no duplicates new page scaling phone gate. Feedback open phone ear marker KaTeX UNTESTED. Dedupe earlier Sebastian cramped straight reader lessons not repeated beyond new evidence.
+
+
+### html
+# Html monitor lane feedback since 16c896b, collect only
+
+Collected Dec 30 21:19 ET group B for Gemini. Collect only. No skill edit, no tutorial edit, nothing pushed from this lane, feedback stays open until Ramin confirms on his phone.
+
+Scope is feedback and lessons from this lane since commit 16c896b51415cde895f6bb347ac8ee720b59c71f, covering wave sheets 138 to 150 in ~/workspace/monitor-figure-census-2026-12-28/landing-support-2026-12-29/. Latest head named in those sheets is 502cd3ab8333449fc5c204a3c3c42c2be7d11f07. Fresh origin bytes past that head are UNTESTED in this collect.
+
+Dedupe note. This file does not repeat the Dec 28 and 29 sheet in ~/workspace/feedback-collect-2026-12-29/, the Dec 29 supplement in ~/workspace/feedback-push-2026-12-29/supplement.md, the straight arrow entry in ~/workspace/straight-arrow-skills-feedback-2026-12-29/feedback-entry.md, the reader judgment entry in ~/workspace/reader-judgment-skills-2026-12-29/feedback-entry.md, or the Dec 30 08:20 append in ~/workspace/feedback-collect-2026-12-30-0820/append.md. Themes already sent there, including reader judgment, straight arrows, colored whole terms, audio after 10 reviews, landing responsibility, and Sebastian compact format, appear below only where waves 138 to 150 add new evidence, counts, or blockers.
+
+## State that did not move
+
+- Backlog stayed 8 waiting in order 1, 2, 8 held, 9, 10, 12, 19, 24 across waves 138 to 150, with clean 0, blocked 7, and held 1, over cap 6.
+- Owner answers owed stayed 8, all blank, defaults 0, decided 0 in this lane.
+- No new package starts until backlog is under 6, which needs 3 packages cleared to reach 5. Two clears reach 6 at the cap, not under it.
+- Fastest way under cap stays retiring packages 2, 12, and 19 together, recommendation only, moving backlog 8 to 5 with 0 landing slots only if each retire answer is actually said and recorded by main.
+- Package 24 keep delta stays first landing once its owner sentence clears, recommendation only. Its first once cleared wording against last in waiting order and step 4 in clearing order stays collect only.
+- Clearing order carried in the sheets is 2, 12, 19, 24, 1, 9, 10, with held package 8 excluded and never starting.
+- Keep words alone and rebuild words clear 0 today. Reaching under 6 starts nothing by itself, not a rebuild, not a new package, not a landing, and not held package 8.
+
+## Exact blockers per waiting package
+
+- Package 1 is blocked on the blank owner answer with retire or rebuild as the clean answers. Keep as is is not clean, since the replacement would render blank under the section tf1-native rule and the query token slider would throw on the missing tf3 ids. Evidence is cold-audit-package1-fresh-head-wave146.md, cold-audit-package1-fresh-head-wave149.md, and cold-audit-package1-fresh-head-wave150.md, drift 0 at fresh head 502cd3a, target 10918 bytes unchanged.
+- Package 2 is blocked on the blank keep or retire or rebuild owner answer, retire recommendation only. Rebuild still owes a fresh written justification naming a gain origin lacks, and keep still owes a later serial landing slot with full landing proof. Evidence is cold-audit-package2-fresh-head-wave143.md and cold-audit-package2-fresh-head-wave149.md, drift 0, origin 11121 bytes against package 11128, ids 4 of 4 and text 16 of 16, landing as is would regress straight taps to jogs.
+- Package 8 held stays held and never starts. Its owner answer line stays blank and its section home stays owed and UNTESTED.
+- Package 9 is blocked on the blank owner answer with retire or rebuild as the clean answers, plus architecture ownership owed before any landing in any form with owning lane name supplied 0. Ownership does not gate retire. Evidence is cold-audit-package9-fresh-head-wave147.md, drift 0 at fresh head abff0f6, target 23475 bytes with 14 ids and 30 text nodes against replacement 15245 bytes, shared ids 0 of 14 and shared text 0 of 30.
+- Package 10 is blocked on the blank owner answer with retire or rebuild as the clean answers, plus architecture ownership owed before any landing in any form with owning lane name supplied 0, plus main records on formal audit clearing and the ownership gating point before any clear is counted. Evidence is cold-audit-package10-fresh-head-wave147.md and cold-audit-package10-conflict-reconcile-wave139.md, drift 0, target 22897 bytes with 13 ids and 29 text nodes against replacement 14475 bytes, shared ids 0 of 13 and shared text 0 of 29.
+- Package 12 is blocked on the blank keep or retire or rebuild owner answer, plus architecture ownership owed before any landing in any form with owning lane name supplied 0, and caption wiring stays collect only under every answer. Evidence is cold-audit-package12-wave140.md and cold-audit-package12-fresh-head-wave148.md, drift 0 at fresh head 557e7a3, ids 7 of 7 and text 7 of 7, landing as is regresses straight arrows to diagonal arrows with no gain.
+- Package 19 is blocked on the blank keep or retire or rebuild owner answer, and nothing else blocks a retire answer once it is actually given and recorded. Evidence is cold-audit-package19-fresh-head-wave148.md, drift 0, ids 20 of 20 and text 15 of 15, landing as is trades one straight arrow for one jog with no mechanism gain.
+- Package 24 is blocked on its own blank owner answer. Evidence is cold-audit-package24-fresh-head-wave145.md, drift 0 at fresh head a0a669c, origin 7329 bytes against package 7350, ids 13 of 13 and text 11 of 11, delta 3 elements, origin failing the wide empty band check 6 of 6 and package passing 6 of 6 on earlier rendered evidence on identical bytes.
+
+## Lessons from waves 138 to 150, collect only
+
+- Lesson one, lessons-note-wave145.md. An approval binds to its named scope and to no package blank. It mined 21 sheets from waves 138 to 144, found all 21 carry a blank is never a yes line in some wording, and found plain approval scope stated in only 4 of 21 sheets. The approval scope binding form was not found in any skill file in that pass, so it stays collect only. No lesson number was filed and no skill file was edited.
+- Lesson two, lessons-note-wave150.md. Unchanged bytes plus a blank answer means park, not another cold audit. Wave 149 found package 1 drift 0 across 13 commits and package 2 drift 0 across 19 commits, counts moved 0, and backlog stayed 8. That lesson is already a skill rule in full, so the gap is adoption, not a new rule. Reaudit is owed only when bytes change, the owner answer is said and recorded, or a serial landing slot opens for its narrow slot head recheck.
+- Recommendation stays separate from decision in every sheet. Package 24 keep first once cleared and retire 2, 12, and 19 fastest under 6 are both recommendation only, in landing-order-all8-wave140.md, conditional-landing-order-1-2-12-wave143.md, and main-decision-packet-all8-clearing-order-wave144.md.
+- A quoted owner sentence is not an answer until Ramin says it or main records his exact answer package by package, in owner-sentences-1-2-unlocks-wave149.md and owner-sentences-1-2-unlocks-wave150.md. Draft yes sentences in owner sheets are drafts for main only, never owner words and never a decision.
+- Package 10 audit owed was reconciled as an existing cold audit with formal clearing still owed, in cold-audit-package10-conflict-reconcile-wave139.md. A newer audit owed note does not erase an older audit read in full on bytes verified unchanged, and formal clearing is main to record.
+- Contradictions stay collect only and none was resolved in this lane, including package 24 first once cleared against package 24 last in waiting order, and ownership gating stated for packages 9 and 12 against no settled gating statement for package 10.
+- The second independent reader gap stays plain in lessons-note-wave145.md and lessons-note-wave150.md. Acknowledgement is not adoption and rendered adoption is the proof, in ~/workspace/same-page-broadcast-2026-12-28/SAME-PAGE.md. Readback proof rules are carried in readback-checklist-html-wave146.md with 17 routed files, 8 gates, two independent full readers, and collect only contradictions, ready for when main sends the pulled feedback and skills.
+- Owner sentence sheets verified verbatim in this window include owner-sentences-9-10-after-1-clearing-order-wave146.md, owner-sentences-9-10-unlocks-wave147.md, owner-sentences-12-19-unlocks-wave148.md, owner-sentences-1-2-unlocks-wave149.md, and owner-sentences-1-2-unlocks-wave150.md, each with blanks left blank and nothing decided.
+
+## Remaining tasks for this lane
+
+- Record owner answers package by package only when main sends them, then recount backlog before and after each recorded answer.
+- If retire 2, 12, and 19 are recorded, backlog moves 8 to 7 to 6 to 5 under cap, and only then may a new package be considered, named first hand from the census queue with no overlap against packages 1 to 28.
+- If package 24 keep is recorded, it takes the first serial landing slot through main with slot head recheck, gates, verify_site_all 11 of 11, tokens plus 1, fingerprint refresh, rendered proof after reload, and site bytes verification.
+- Architecture ownership names for packages 9, 10, and 12 are still owed before any landing in any form, supplied 0 so far.
+- Package 12 caption wiring mismatch stays collect only under every answer and no package 12 sentence fixes it.
+- Package 8 section home stays owed and held package 8 never starts.
+- Run the readback checklist in readback-checklist-html-wave146.md when main sends the pulled feedback and skills, two independent readers in full not split, proof rule per routed file, contradictions collect only.
+- Park unchanged blocked packages instead of another full cold audit, per lessons-note-wave150.md, until bytes change, an answer is recorded, or a landing slot opens.
+
+## UNTESTED
+
+- Renders UNTESTED in this window.
+- Full screen reader scroll folded 390 and unfolded 718 and 820 in both themes after reload UNTESTED.
+- Rendered adoption UNTESTED.
+- Gates, build verify, and verify_site_all UNTESTED on waiting bytes.
+- Tokens and fingerprint UNTESTED until a landing slot.
+- Site bytes after reload UNTESTED.
+- Ear, marker, and KaTeX UNTESTED.
+- Phone proof UNTESTED, including real phone reload and Ramin confirmation on his phone.
+- Fresh origin bytes past head 502cd3a UNTESTED, and slot head recheck still owed before any landing.
+- Owning lane names for packages 9, 10, and 12 UNTESTED with none supplied.
+- Package 8 section home UNTESTED and owed.
+- Second independent reader UNTESTED and not claimed in the wave 145 and 150 passes.
+- Feedback stays open and not cleared.
+
+
+### podcast
+NotebookLM backlog26 held generation under landing rule.
+Customize meta removal prevented spoken leakage in verified transcripts.
+Audio titles often differ and need exact rename plus reload check.
+Phone rendered link proof UNTESTED.
+
+
+### audio-walkthrough
+# Audio walkthrough feedback since 16c896b, collect only
+
+Collect only for Gemini through main. No skill file, tutorial, shared player, registry, manifest, loader, or package byte was edited for this collect. No audio generation, synthesis, stitch, splice, whisper, upload, placement, or push ran in this lane for this collect. Feedback stays open until Ramin confirms on his phone. Ear, phone, marker movement, KaTeX, rendered proof, gates on fresh bytes, registry, loader, upload, placement, readback, backup, and playback are UNTESTED plainly unless an item names a narrower verified read.
+
+Scope note. What commit 16c896b covers in time is UNTESTED in this lane, so the evidence below is the lane sheets dated Dec 28 to Dec 30 named per item, deduplicated against the Dec 23 15:05 and 18:59 audio-walkthrough collects. Package states already in those Dec 23 files are not repeated as new. Main orders already written in main-orders.md in this folder are cited once and not repeated in full.
+
+## Audio gate order and what it parks
+
+Ramin order relayed Dec 29 00:02 EST parks all audio work. No walkthrough generation, fixing, synthesis, stitch, or splice until tutorials are thoroughly fixed, skills and feedback are applied, and the page passes 10 reviews. New tutorials wait on walkthrough audio. One lane handles mature tutorial audio and NotebookLM after the gate. Evidence is the Dec 29 same page sheets in ~/.cache/same-page-2026-12-29-0001 and the Dec 30 assignment sheets in ~/.cache/skills-feedback-2026-12-30-1547 and ~/.cache/skills-feedback-2026-12-30-1816. Lesson for Gemini. Encode the gate as a hard precondition in every audio stage, so a transcript lock, a splice brief, or a heavy slot grant cannot be read as permission while the page review count is unproven. A summary of the gate is not the gate. The count must be dated independent review proof per page.
+
+The ten review ledger for the closest pages shows no page past the gate. Gru-lstm, sam, optimizers-in-practice, resnet, and batch-normalization each show 0 proven and 10 missing review cells in ~/.cache/skills-feedback-2026-12-30-1547 sheet2. The same 0 proven and 10 missing pattern held for every later five page batch sheeted Dec 28 to Dec 29, through cnn, receptive fields, architectures, alexnet, vgg, inception, efficient-cnns, squeeze-excitation, efficientnet, rnn, gru, lstm, crossentropy-loss, kl-divergence, ctc-loss, gradient-descent, backpropagation, errors, regularization, dropout, l1-l2-regularization, data-augmentation, mixup, class-imbalance, optimizers, adaptive-optimizers, adagrad, rmsprop, adam, and adamw. Lesson. Zero proven is the honest cell value when no dated review record exists in the files read. Do not infer reviews from a page looking finished, from a placed walkthrough, or from a NotebookLM link. Each of those is a different fact.
+
+## SARSA marker remains open, builder proof is not rendered proof
+
+Ramin reported Dec 29 that SARSA marker drift, blinking highlight, and equation highlighting were broken, likely everywhere. The Dec 30 sheet1 in ~/.cache/skills-feedback-2026-12-30-1547 records builder claims of drift down to 2 correct student questions, blink 0, and equation highlighting restored, against rendered continuous playback samples of 0 in this lane, so the class FAILS proof here and remains open. Data read there was 211 units, 12 topicAnchors, termAnchors present, and 40 segments. The Dec 30 18:16 assignment synthesis in ~/.cache/skills-feedback-2026-12-30-1816 again records SARSA as neither proven nor failed because no playback ran. Lesson. MK-13 continuous playback sampling at several audio times on exact site bytes is the proof, and a builder sheet, a sidecar count, or a seek crossing the right seconds is not that proof. The Dec 27 browser pass crossed 376, 387, and 401 seconds at 540 width with no spinner seen, and true 390, exact 384 and 391 pauses, and spinner visibility stayed UNTESTED. Browser 540 does not count as phone proof.
+
+Marker rules confirmed first hand in this window and still owed rendered adoption. MK-12 in contracts/marker-contract.md requires one steady light transparent purple topic box with the spinning circle as the only moving part, animation none, no red or blue blink. MK-2 bans two same kind tags on one word, and a real gate caught stacked part tags a prior sweep missed. MK-9 sentence anchors fail closed. Topic anchors counted 0 missing of 938 student segments on Dec 27 data, and that count does not prove movement, steadiness, replay identity, or equation term highlighting. Lesson. Count health and movement health are separate gates. Zero missing anchors never means the marker is healthy, the same way zero collisions never meant paragraphs were healthy in the Dec 24 feedback.
+
+## Transcript audit findings that must generalize
+
+The read only gru-lstm audit in ~/.cache/skills-feedback-2026-12-30-1547 sheet3 found setup leaks at units 10, 17, and 28, spoken syntax at units 4 and 28, spoken underscores at units 26 and 27, a wrong direction word at unit 16, and 0 inline part, term, line, and step tags in the whole script, with zero transcript edits made. The queued gru-lstm unit also lacked the contract figure lead in, narrated interface buttons with a wrong direction for Prev step and Reset, and left f, i, and o undefined in plain words. Sam and optimizers-in-practice carry the same class in their prep sheets, a broken word swap where illustrative was replaced by example inside a sentence that no longer parses, extensive narrated interface, undefined symbols in plain words, and 0 tags. Lesson for Gemini. A mechanical word swap across the splice queue must reparse the whole sentence in both voices, check directional claims against page truth, sweep for dependent arithmetic, and reject setup text that leaks the answer the student is about to give. Add tests for spoken underscore, spoken syntax, interface naming, answer leak, and direction words, and fix the class in every transcript, not only the queued unit.
+
+Figure narration rules confirmed first hand. Every figure opens with the lets take a look at figure N lead in and walks parts with part tags copied from targets, from contracts/narration-contract.md and examples/figure-walkthrough.md. Zero part tags with about targets present needs one ruling record rather than silent inference, and that lesson from the Dec 28 review sheets is not already a skill rule. Canvas drawn labels with no page id and no data-k term key, such as the gru-lstm valve labels z, one minus z, f, i, and o inside tripleCanvas, have no unique namespaced target, so either the page lane adds stable part ids or main rules that element level marking is enough. Do not invent targets. Unit 0 element intro with no page id recurs across scripts and needs one generic ruling, not per slug patches.
+
+## Splice queue truth and counting discipline
+
+The splice queue recount Dec 27 to Dec 28 found 94 entries across 49 unique slugs against a total units field of 88 and a slugs field of 48, with judging-tools present in entries and missing from the slugs field. Lesson. A header field is never the count. Recompute from the entries array, name the field drift, and fix the writer generically so the header cannot drift again. Exact slug matching matters, because near names merge under substring matching, a lesson from the Dec 28 review sheets, collect only.
+
+Heavy order prep sheets, all part splice only on measured timings and never whole regenerate, with no synthesis started. Gru-lstm segmentIndex 16 zero based, startSeconds 207.776, durationSeconds 60.012. Sam segmentIndex 30, startSeconds 580.267, durationSeconds 67.893. Optimizers-in-practice segmentIndex 14, startSeconds 300.888, durationSeconds 79.577. Resnet segmentIndex 27, startSeconds 496.221, durationSeconds 45.438, and resnet carrying 1 queued unit contradicts the older blanket replacement NONE zero reading for the seven slug ruling order, so that reading must not be reused without a named source from main. Batch-normalization segmentIndex 45, startSeconds 997.783, durationSeconds 56.487. The mandatory six field splice brief in stages/07-synthesize-and-sidecar.md, counting base, zero based segmentIndex, one based unit position, section local index, startSeconds, and durationSeconds against fresh site copies, was the proof rule read first hand in every prep sheet. Lesson. Surgical edits name the counting base every time, post cut indices never apply to site bytes, and a script segment_index that differs from the sidecar array position, as on resnet 28 against 27, is named plainly rather than silently normalized.
+
+All five prep packages stay parked behind the same blockers. Ten proven reviews, page final confirmation, placed audio confirmation, and wording and marking rulings are owed by main and the page review lane. Script status draft with no page final record found is not page final. A fetched tree that fails an execution risk check stops byte claims at the head lookup, and fresh slug bytes stay UNTESTED, a lesson from the Dec 28 and Dec 29 sheets that is not already a skill rule. Do not run code from a fetched tree that failed that check, and do not claim fresh origin bytes from a head hash alone.
+
+## Gaussian and SVD hold
+
+Gaussian and SVD shadow synthesis finished Dec 28 in ~/.cache/reset-2026-12-28-0520, gaussian 64 units and svd 87 units, parts serial and whisper serial, ear UNTESTED plainly. Both landing picks miss the loudness band marginally, gaussian minus 17.04 LUFS and svd minus 17.01 LUFS against minus 16 within 1, with true peak passing on both. Placement stays held on page drift, canonical script count conflict gaussian 67 against 64 and svd 92 against 87, missing element targets, code pre id stability, figure drop head drift past the audited head, recap ruling, and main deciding the marginal loudness misses. Lesson. A marginal loudness miss is still a miss until main rules, and a synthesized package does not create placement permission. Transcript locks freeze only after final page bytes settle under TR-REF in contracts/narration-contract.md, so page drift after synthesis reopens the lock question instead of being waved through.
+
+## Same page, reader judgment, and adoption
+
+Ramin order Dec 28 23:33 EST, exact words recorded in main-orders.md, put every session, agent, and subagent on the same page. Two independent readers read everything routed in full, not split, with one proof rule plus its exact file per routed file. Acknowledgement is not adoption. Rendered adoption is proof. The Dec 29 transfer, DIAG-17 transfer, reader judgment transfer, and Dec 30 learn transfer each repeated that pattern, and reader judgment first rule 12 in skills/tutorial-studio/SKILL.md at commit 406dce36 is the Dec 30 proof rule. Lesson. Reading proof and evidence proof are never merged. A reader sheet proves the files were read. Only first rendered evidence following the rule proves adoption, judged as a reader on the full screen folded and unfolded in both themes, with gates as a floor and never sufficient. Crops never replace full screen judgment.
+
+Contradictions found by the two readers stay collect only and are not resolved in this lane. Push authority, main lands serially against push directly wording. Music mute against volume only. NotebookLM scope, explicit ask only against stopped and against the mature missing ask. Marker ring colour, crimson wording against MK-12 purple with red banned. Tutorial count 194 in skill text against 197 in the lane catalog, fresh count UNTESTED. Verify site count drift across sheets, where only the printed tool count on fresh bytes proves it. DIAG-17 straight default against straight or right angle wording in the same page file. Figure visual craft white plates against DIAG-2 dark native adaptive. Lesson. Name both sides with their files, apply the newest main routing for lane behavior, and collect the rest for the skills batch. Never edit a skill file in a build pass.
+
+## Landing, counts, and census honesty
+
+Landing is main responsibility, never just waking builders, Ramin order Dec 29 recorded in main-orders.md and AGENTS.md. This lane prepares packages and does not push, does not reland landed work, and reconciles against fresh origin before any claim. Counts move and must be recounted first hand before reporting. Catalog Dec 28 counted 197 tutorials, 135 scripts, 133 sidecars, manifest 108, queue 94 across 49 slugs. Later memory counts walkthroughs 108, scripts 137, sidecars 133, NotebookLM 114 placed, recount owed. Mature census Dec 28 counted both placed 53, walkthrough queue 34, NotebookLM prep 55, held 55, mature missing one audio 89, with new architecture pages, lora, gaussian, and svd held and maturity unproven for 51. Lesson. A count without its basis head and date is stale on arrival. Report the printed count from the current tool on current bytes, or mark it UNTESTED.
+
+NotebookLM stays bounded. Bracket category number title on every episode, hosts never read equations or code aloud, seven minute floor, one verified cut, only the latest episode per tutorial, and no deletion of any notebook, source, or episode except by direct order naming targets with the exact list checked first. Generation authorization scope is owned by main and the podcast lane, and this lane does not widen it. Temp R2 chunk deletion stayed at NONE grounded, because only the pattern tmp-tokenizers-chunk with count 62 plus one exact extra key were grounded, and main must supply the enumerated keys before any deletion. Lesson. A pattern plus a count is not a delete list.
+
+## Held and parked, untouched
+
+Held Q-Learning Figure 3 splice, held Dueling DQN TOOL-1, gaussian and svd placement, lora parked, Loop Transformers parked, Meta title claim, encrypted resume upload, beam-search splice units 67 to 69 and 81 to 83 plus the unit 84 ruling, transformer-cost and attention-masks transcript routing, and every stopped queue stayed untouched in this window. Frozen pages were not reaudited. Feedback was not cleared. Nothing was deleted in this lane, including temporary scripts and preserved attempts, and scratch stayed under ~/.cache, never /tmp.
+
+## Remains named plainly
+
+SARSA continuous playback proof or fail on exact site bytes remains owed. Ten proven reviews per page remain owed for every page in the ledger. Page final, placed audio, wording, and marking rulings remain owed by main. Rendered adoption on the next package, full screen folded and unfolded both themes judged as a reader, remains owed. Ear, phone, marker, KaTeX, rendered 390 dark and light and 820 after reload, gates, fresh origin bytes, registry, loader, upload, placement, readback, backup, and playback are UNTESTED plainly.
+
+
+### resume
+# Resume feedback collect 2026-12-30 21:19 ET, collect only
+
+Resume read only held since Ramin stop 2026-12-23. Local r7 md5 78c1596350ae15b9fde110bf5edbafbe unchanged. No edit, upload, or push from this lane. Evidence in fix package sheet sections fifteen and sixteen, hidden_files/build/modern/fix-package-sheet.md.
+
+## New since 16c896b
+
+1. Clusters still show wireframe cube, grid lines, and X Y Z axes at 390, 718, and 820 in dark and light, panel paths 25 skills and 44 tutorials. This fails the no axes no grid no cube no lines ruling, floating circles halos labels only. Named not fixed, resume held.
+2. Summary important words read uncolored on the top screen, 46 tt spans matched parent color in both themes, against Dec 27 census of 45 colored words elsewhere. Contradiction collect only, check term coloring everywhere including summary, never inside KaTeX.
+3. Moving gradient reads subtle in stills, computed animation none on bg-fx. Motion UNTESTED, gradient must stay clearly visible with pointer parallax and hue travel, reviewers must not flag it.
+4. Steep swipe coupling reproduced folded and unfolded both plots. One steep diagonal up 35px across 220px up gave scroll plus 347px pitch plus 0.4067 at 390 skills, scroll plus 205px pitch plus 0.4072 at 390 tutorials, scroll plus 317px pitch plus 0.4592 at 718 skills, scroll plus 205px pitch plus 0.4085 at 718 tutorials, pointercancel 1 pointerup 0 all four, never pitch alone. Owner call, no code change.
+5. Steep diagonal reached pitch maximum band 1.061 to 1.141 in 2 swipes with scroll correction, pointercancel on all 47 steep and vertical swipes. Pure vertical reached pitch minimum band minus 0.491 to minus 0.546 in 3 to 4 swipes, yaw never clamp, pitch edge yes full corner no.
+6. Touch hold inside one cycle layout resting samples all, overlap medians skills 49 and 50, tutorials 653.5 and 683.5, matching mouse corner bands. Orbit corner overlap stays owner call.
+7. Reader check passes named. Overflow 0 all 6 loads, pills crossing 0, filler 0, label flips 0 of 54, skills labels 54 tutorials labels 193 throughout.
+8. Lesson, a snapshot census of a cycling plot reads phase as resting value. Plot opacity claims need full cycle in view capture. Caption change withdrawn after resting captions opacity 1.00 contrast 6.46 all 19.
+9. Reader judgment first. Open page judge each full screen folded unfolded both themes as reader before checklist, basic mess fails even when gates pass, do not hard code every defect.
+
+## UNTESTED
+
+Phone proof, gradient motion, ear, marker, KaTeX UNTESTED. Feedback open until Ramin confirms on phone.
+
+
+### loop
+Loop feedback collect since 16c896b, Dec 30 21:19 ET.
+Loop stayed parked collect only, no new Ramin correction in this lane.
+Dense ugly diagrams remains the standing verdict, collect only until a fresh order names scope.
+Reader judgment, straight arrows, words colored whole, and Menu pill cover are the census classes owed if work resumes.
+Rendered proof on current origin bytes is UNTESTED.
+
+
+### rl-cloudflare
+Feedback collect since 16c896b, collect only, UNTESTED where not checked first hand.
+Reader judgment first, basic mess fails on sight even when gates pass, full screen folded and unfolded both themes.
+Menu pill retest and words colored census remain owed on RL pages, counts owed, no count invented here.
+Audio gate holds, no generation synthesis stitch splice upload or placement until ten reviews pass.
+No skill edits, no tutorial edits, feedback open, ear marker KaTeX phone UNTESTED.
+
+
+### rl-lane2
+# RL lane2 feedback since 16c896b
+
+- TD3 units 213, 214, 217, 218 narrate removed Table 1 and Table 2 exact scores, units 215 and 219 still reference those tables, and unit 7 speaks a banned Udacity mention. Evidence is SKILLS-FEEDBACK-AUDIT-2026-12-30.md in website-fix/diagram-wave-lane2. Sidecar remap must not land alone, part splice only after ten review gate.
+- Double DQN units 183 to 186 narrate Table 1 still on page consistently, so removed table class does not apply there. Earlier marker package needs fresh origin reconciliation and must not reland.
+- Marker drift collect from existing records only claimed no observed drift, blink, or equation highlight defect. Continuous playback sampling is still owed, ear marker KaTeX phone UNTESTED.
+- Reader judgment rule 12 gates are a floor, basic mess fails on sight. Acknowledgement is not adoption, rendered adoption owed next package.
+- Contradictions collect only hourly audio against ten review gate, crimson ring against purple box, workers 4 against 1, direct push against hold, feedback clearing against phone confirm.
+
+
+### rl-lane3
+# RL lane3 feedback collect 2026-12-30 21:19 ET
+Collect only. No new Ramin feedback in this lane since 16c896b.
+Audio gate parked, ten reviews before generation.
+Sac note3 held, Gaussian and SVD shadow audio held.
+Ear marker KaTeX phone UNTESTED.
+
+
+### sarsa
+# SARSA lane feedback collect, Dec 30 21:19 ET, since 16c896b
+
+Collect only. No skill edits. No tutorial edits.
+
+- SARSA sidecar drift found by curl Dec 30: manifest registry still c081e220 and audio hash still 7dc8e268e262, but sidecar hash is now 199ca5941e06, not the held sheet value 2612c862. Lesson: reconcile sidecar hash against the fresh manifest before any marker claim, because registry and audio can stay put while the sidecar moves. Marker rendered proof UNTESTED.
+- Reader judgment principle adopted as reading, not yet as rendered adoption: judge each full screen folded and unfolded in both themes as a reader, gates are a floor. Source files read first hand: reader-judgment TRANSFER.md, local-testing-craft SKILL.md, golden-rules-opening.md, tutorial-studio SKILL.md rule 12. Rendered adoption UNTESTED in this lane.
+- Ref-drop absence in page source is not a defect because it is runtime injected. Evidence: source census Dec 28 on probes, diffusion-sampling, diffusion-guidance, gan-training, qformer, transformer-position-masking showed eq, fig, and code dropdown markup present, ref-drop zero in source, zero disclaimer lines. Lesson: do not package runtime injected markup absence as a source defect. Rendered census UNTESTED.
+- Notebook and walkthrough census Dec 28: only transformer-position-masking of the eight assigned pages had a walkthrough in the manifest, notebook entries existed for five, none for gaussian, svd, or transformer-position-masking. Gaussian and SVD stay held. Ear and phone proof UNTESTED.
+- DIAG-17 straight arrow rule read first hand in contracts/diagram-contract.md: straight vertical or horizontal default, align box centres before routing, zigzag is a defect when straight can be made, only true return or self loop excepted with screenshot proof. Rendered adoption UNTESTED.

@@ -38,6 +38,11 @@ def make_toy_repo(root: Path, gate_cmd: str = "python3 -c \"print('ok')\"") -> P
         "skill": "toy-skill",
         "use_when": "Run a toy task in tests.",
         "read": ["skills/toy-skill/SKILL.md"],
+        "rules": [
+            "Read SKILL.md first.",
+            "Keep changes small and focused.",
+            "Run the toy gate before claiming done.",
+        ],
         "never": ["Never skip the gate."],
         "steps": [
             {"do": "Open SKILL.md first."},
@@ -178,6 +183,52 @@ class TestSkillGuard(unittest.TestCase):
                 chk = subprocess.run([sys.executable, str(tool)] + flag + [str(p)], capture_output=True, text=True)
                 self.assertEqual(chk.returncode, 0, f"{tool.name} template failed validation:\n{chk.stdout}\n{chk.stderr}")
 
+    def test_check_receipt_for_files_and_sync_local_skills(self):
+        sync_tool = REPO_ROOT / "skills/skill-authoring-and-testing/tools/sync_local_skills.py"
+        with tempfile.TemporaryDirectory() as tmp:
+            t = Path(tmp)
+            env = {"SKILL_GUARD_DIR": str(t / "receipts")}
+
+            # Before ack, for-files --enforce blocks tutorial edits with exit 2
+            res_block = run_guard(["for-files", "--enforce", "tutorials/rl/ddpg/page.css"], env=env)
+            self.assertEqual(res_block.returncode, 2, res_block.stdout)
+            self.assertIn("SKILL-GUARD-1", res_block.stdout)
+
+            # Start prints MUST FOLLOW cheatsheet; ack unlocks check-receipt and for-files
+            st = run_guard(["start", "tutorial-studio"], env=env)
+            self.assertIn("MUST FOLLOW (KEY RULES):", st.stdout)
+            tok = re.search(r"ACK TOKEN:\s*([0-9a-f]{8})", st.stdout).group(1)
+            self.assertEqual(run_guard(["ack", "tutorial-studio", tok], env=env).returncode, 0)
+            self.assertEqual(run_guard(["check-receipt", "tutorial-studio"], env=env).returncode, 0)
+            self.assertEqual(run_guard(["for-files", "--enforce", "tutorials/rl/ddpg/page.css"], env=env).returncode, 0)
+
+            # sync_local_skills detects missing/differing files, backs up, and syncs 1:1
+            src = t / "canonical_skills"
+            dst = t / "local_skills"
+            bak = t / "backups"
+            (src / "s1").mkdir(parents=True)
+            (dst / "s1").mkdir(parents=True)
+            (src / "s1" / "SKILL.md").write_text("canonical v2\n", encoding="utf-8")
+            (src / "s1" / "steps.json").write_text("{}\n", encoding="utf-8")
+            (dst / "s1" / "SKILL.md").write_text("stale local v1\n", encoding="utf-8")
+
+            chk1 = subprocess.run(
+                [sys.executable, str(sync_tool), "--src", str(src), "--dest", str(dst), "--check"],
+                capture_output=True, text=True,
+            )
+            self.assertEqual(chk1.returncode, 1, chk1.stdout)
+            self.assertIn('"differing": 1', chk1.stdout)
+            self.assertIn('"missing": 1', chk1.stdout)
+
+            app = subprocess.run(
+                [sys.executable, str(sync_tool), "--src", str(src), "--dest", str(dst), "--apply", "--backup-dir", str(bak)],
+                capture_output=True, text=True,
+            )
+            self.assertEqual(app.returncode, 0, app.stdout + app.stderr)
+            self.assertTrue(any(bak.rglob("SKILL.md")))
+            self.assertEqual((dst / "s1" / "SKILL.md").read_text(encoding="utf-8"), "canonical v2\n")
+            self.assertTrue((dst / "s1" / "steps.json").is_file())
+
     def test_validate_catches_bad_spec_rules(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp) / "repo"
@@ -185,6 +236,7 @@ class TestSkillGuard(unittest.TestCase):
             bad_spec = {
                 "skill": "toy-skill",
                 "use_when": "Run a bad spec \u2014 with an em dash.",
+                "rules": ["Rule 1.", "Rule 2.", "Rule 3."],
                 "never": ["Never skip."],
                 "steps": [
                     {"do": " ".join(["word"] * 25)},

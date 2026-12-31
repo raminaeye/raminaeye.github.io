@@ -34,8 +34,10 @@ GUARD_REL = "skills/skill-authoring-and-testing/tools/skill_guard.py"
 RECEIPT_TTL_SECONDS = 12 * 3600
 MIN_STEPS, MAX_STEPS = 3, 10
 MAX_NEVER = 8
+MAX_RULES = 8
 MAX_STEP_WORDS = 20
 MAX_NEVER_WORDS = 20
+MAX_RULE_WORDS = 20
 MAX_LINE_WORDS = 25
 PLACEHOLDER_RE = re.compile(r"<([a-z][a-z0-9_]*)>")
 SHELL_TRICKS = ("&&", "||", ";", "|", ">", "<<", "$(", "`")
@@ -102,7 +104,7 @@ def validate_spec(repo: Path, skills_dir: Path, skill: str, spec: dict) -> list[
     def bad(msg: str) -> None:
         errs.append(f"{tag}: {msg}")
 
-    for key in ("skill", "use_when", "never", "steps", "gates", "done_when"):
+    for key in ("skill", "use_when", "rules", "never", "steps", "gates", "done_when"):
         if key not in spec:
             bad(f"missing key '{key}'")
     if errs:
@@ -112,6 +114,14 @@ def validate_spec(repo: Path, skills_dir: Path, skill: str, spec: dict) -> list[
     for key in ("use_when", "done_when"):
         if not str(spec[key]).strip() or words(spec[key]) > MAX_LINE_WORDS:
             bad(f"'{key}' must have 1 to {MAX_LINE_WORDS} words")
+
+    rules = spec["rules"]
+    if not isinstance(rules, list) or not 3 <= len(rules) <= MAX_RULES:
+        bad(f"'rules' must be a list of 3 to {MAX_RULES} short rules")
+    else:
+        for i, rule in enumerate(rules, 1):
+            if not str(rule).strip() or words(rule) > MAX_RULE_WORDS:
+                bad(f"rule #{i} must have 1 to {MAX_RULE_WORDS} words")
 
     never = spec["never"]
     if not isinstance(never, list) or not 1 <= len(never) <= MAX_NEVER:
@@ -252,6 +262,9 @@ def cmd_start(repo: Path, skills_dir: Path, skill: str) -> int:
             fp = repo / rel
             n = len(fp.read_text(encoding="utf-8", errors="replace").splitlines()) if fp.is_file() else 0
             print(f"  - {rel} ({n} lines)")
+    print("MUST FOLLOW (KEY RULES):")
+    for i, rule in enumerate(spec.get("rules", []), 1):
+        print(f"  {i}. {rule}")
     print("NEVER:")
     for i, rule in enumerate(spec["never"], 1):
         print(f"  {i}. {rule}")
@@ -457,6 +470,64 @@ def cmd_selfcheck(repo: Path, skills_dir: Path) -> int:
 SELFCHECK_SKIP = SELFCHECK_SKIP_DIRS
 
 
+def skills_for_paths(paths: list[str]) -> list[str]:
+    """Map repo-relative file paths to the governing canonical skill names."""
+    needed: set[str] = set()
+    for raw in paths:
+        p = raw.strip().lstrip("./")
+        if not p:
+            continue
+        if p.startswith("tutorials/") or p.startswith("podcasts/") or p in (
+            "tutorial-nav.js",
+            "walkthrough-player.js",
+            "podcast-player.js",
+            "site.css",
+            "site-math.js",
+            "wt-sw.js",
+        ):
+            needed.add("tutorial-studio")
+        elif p == "cv.html":
+            needed.add("interactive-resume")
+        elif p in ("tutorial.html", "tutorials.json"):
+            needed.add("catalog-motion-design")
+        elif p.startswith("skills/"):
+            parts = p.split("/")
+            if len(parts) >= 2 and parts[1] not in ("README.md", "archive"):
+                needed.add("skill-authoring-and-testing")
+    return sorted(needed)
+
+
+def cmd_check_receipt(repo: Path, skills_dir: Path, skill: str, quiet: bool = False) -> int:
+    try:
+        spec = load_spec(skills_dir, skill)
+    except SpecError as exc:
+        print(f"STOP: {exc}")
+        return 2
+    token = spec_token(repo, spec)
+    state = receipt_state(skill, token)
+    if state == "OK":
+        if not quiet:
+            print(f"RECEIPT OK: {skill}")
+        return 0
+    print(f"STOP [SKILL-GUARD-1]: '{skill}' receipt is {state}. You skipped reading the skill.")
+    print(f"  1. python3 {GUARD_REL} start {skill}")
+    print(f"  2. python3 {GUARD_REL} ack {skill} <token>")
+    return 2
+
+
+def cmd_for_files(repo: Path, skills_dir: Path, paths: list[str], enforce: bool) -> int:
+    needed = skills_for_paths(paths)
+    if not enforce:
+        for sk in needed:
+            print(sk)
+        return 0
+    bad = 0
+    for sk in needed:
+        if cmd_check_receipt(repo, skills_dir, sk, quiet=True) != 0:
+            bad += 1
+    return 2 if bad else 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(description="Make an agent follow a skill: start, ack, gate.")
     ap.add_argument("--repo", default=str(default_repo()), help="Repository root")
@@ -469,6 +540,12 @@ def build_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("ack")
     p.add_argument("skill")
     p.add_argument("token")
+    p = sub.add_parser("check-receipt")
+    p.add_argument("skill")
+    p.add_argument("--quiet", action="store_true")
+    p = sub.add_parser("for-files")
+    p.add_argument("paths", nargs="*")
+    p.add_argument("--enforce", action="store_true")
     p = sub.add_parser("gate")
     p.add_argument("skill")
     p.add_argument("--set", action="append", default=[], metavar="name=value")
@@ -496,6 +573,10 @@ def main(argv: list[str] | None = None) -> int:
         return cmd_validate(repo, skills_dir, args.skill)
     if args.cmd == "selfcheck":
         return cmd_selfcheck(repo, skills_dir)
+    if args.cmd == "check-receipt":
+        return cmd_check_receipt(repo, skills_dir, args.skill, args.quiet)
+    if args.cmd == "for-files":
+        return cmd_for_files(repo, skills_dir, args.paths, args.enforce)
     if args.cmd == "gate":
         sets: dict[str, str] = {}
         for item in args.set:

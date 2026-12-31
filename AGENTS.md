@@ -1,5 +1,25 @@
 # Agent Instructions (`raminaeye.github.io`)
 
+## 0. Mandatory 4-Step Workflow for Every Agent (Do Not Skip)
+
+`preflight.py` mechanically blocks commits unless you run `skill_guard.py` first (`SKILL-GUARD-1`) and blocks per-page browser-default CSS spam (`CSS-NOOP-1`). Follow these 4 steps on every task:
+
+```bash
+# 1. Print the short rules, steps, and ACK TOKEN for your skill:
+python3 skills/skill-authoring-and-testing/tools/skill_guard.py start <skill>
+# 2. Save your receipt before editing any file (required by preflight.py):
+python3 skills/skill-authoring-and-testing/tools/skill_guard.py ack <skill> <token>
+# 3. For tutorials, print exact broken lines and plain-English fixes (or --find-work):
+python3 skills/tutorial-studio/tools/doctor.py <slug>
+# 4. Run your skill gate + the 12-check master gate before pushing:
+python3 skills/skill-authoring-and-testing/tools/skill_guard.py gate <skill> [--set slug=<slug>]
+python3 skills/tutorial-studio/tools/verify_site_all.py
+```
+
+- **Sync local VM skill copies in 1 command (never run drifted local copies):**
+  `python3 skills/skill-authoring-and-testing/tools/sync_local_skills.py --dest <local-skills-dir> --apply`
+- **No busywork commits (`CSS-NOOP-1`):** Never append browser-default `direction`, `unicode-bidi`, `writing-mode`, or `text-orientation` lines to individual `page.css` files. Shared CSS lives in `tutorial-nav.js` / `site.css`. Use `doctor.py --find-work` to pick real tutorial defects.
+
 ## 1. Canonical Skill Fleet (`skills/` — Single Source of Truth on GitHub `main`)
 
 All **12 active skills** live in **`skills/`** on GitHub `main` (zero local-only divergence). Always open the governing `SKILL.md` first and read the files that skill routes for the current task before editing:
@@ -53,4 +73,4 @@ python3 skills/making-videos-that-hold-together/tools/audit_storyboard.py storyb
 ## 4. Multi-Agent Ownership & Feedback Loop (`skills/feedback-and-governance/SKILL.md`)
 
 - **Content & Audio Agent (Muse):** Owns `tutorials/<category>/<slug>/`, `podcasts/*-walkthrough-{script,sidecar}.json`, R2 audio uploads, and NotebookLM episodes. Check **`feedback/FOR-MUSE.md`**, append structured `work` / `collect only` items to **`feedback/FEEDBACK-REPORT.md`**, sync local VM skills from GitHub `skills/` on `main`, and never edit `skills/` directly.
-- **Skills & Tooling Agent:** Owns `skills/`, `AGENTS.md`, `.github/workflows/static.yml`, studio tools, and shared player/chrome (`walkthrough-player.js`, `tutorial-nav.js`, `podcast-player.js`, `site.css`). Runs `audit_skills.py` (`12 skills checked, 0 errors`) + unit tests before pushing to `main`, leaves detailed handoffs in `feedback/FOR-MUSE.md`, and clears absorbed items from `feedback/FEEDBACK-REPORT.md`.
+- **Skills & Tooling Agent:** Owns `skills/`, `AGENTS.md`, `.github/workflows/static.yml`, studio tools, and shared player/chrome (`walkthrough-player.js`, `tutorial-nav.js`, `podcast-player.js`, `site.css`). Runs `audit_skills.py` (`12 skills checked, 0 errors`) + unit tests before pushing to `main`, leaves detailed handoffs in `feedback/FOR-MUSE.md`, and keeps `feedback/FEEDBACK-REPORT.md` open until phone confirmation.

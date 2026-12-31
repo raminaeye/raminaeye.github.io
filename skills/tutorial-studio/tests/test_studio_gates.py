@@ -1332,6 +1332,20 @@ class TestSiteWideModernThemeAndPrivacyGates(unittest.TestCase):
             }), encoding="utf-8")
             self.assertEqual(ats.check_splice_queue(good), [])
 
+    def test_preflight_noop_css_and_doctor_plain_fixes(self):
+        import doctor
+        from preflight import NOOP_CSS_ADD_RE
+
+        self.assertIsNotNone(NOOP_CSS_ADD_RE.match("+body pre{text-orientation:mixed}"))
+        self.assertIsNotNone(NOOP_CSS_ADD_RE.match("+body svg { writing-mode: horizontal-tb; }"))
+        self.assertIsNotNone(NOOP_CSS_ADD_RE.match("+body hr{unicode-bidi:isolate}"))
+        self.assertIsNone(NOOP_CSS_ADD_RE.match("+.my-card { padding: 12px; }"))
+
+        hint = doctor._hint_for("DIAG-13 toy.html: dense figure", "toy")
+        self.assertIn("Split this dense figure", hint)
+        hint_svg = doctor._hint_for("ADAPTIVE-SVG 01.svg: missing", "toy")
+        self.assertIn("migrate_svg_dark.py toy --apply", hint_svg)
+
 
 if __name__ == "__main__":
     unittest.main()

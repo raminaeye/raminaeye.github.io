@@ -10,6 +10,7 @@ description: Build, autofix, audit, and narrate interactive tutorials with synch
 ```bash
 python3 skills/skill-authoring-and-testing/tools/skill_guard.py start tutorial-studio
 python3 skills/skill-authoring-and-testing/tools/skill_guard.py ack tutorial-studio <token>
+python3 skills/tutorial-studio/tools/doctor.py <slug>      # or --find-work
 python3 skills/skill-authoring-and-testing/tools/skill_guard.py gate tutorial-studio --set slug=<slug>
 ```
 

@@ -24,6 +24,37 @@ from audit_page import audit_page
 from build_page import load_page_html, protect_math_for_bs4
 
 NON_TUTORIAL_HTML = {"cv.html", "index.html", "loss.html", "maddpg.html", "pubs.html", "sensory-data.html", "tutorial.html"}
+NOOP_CSS_ADD_RE = re.compile(
+    r"^\+\s*(?:html|body)\s+[a-z][a-z0-9-]*\s*\{\s*"
+    r"(?:direction\s*:\s*ltr|unicode-bidi\s*:\s*isolate|writing-mode\s*:\s*horizontal-tb|text-orientation\s*:\s*mixed)"
+    r"\s*;?\s*\}\s*$",
+    re.I,
+)
+
+
+def _check_noop_css_diffs(repo: str, base: str, changed: list[str]) -> list[str]:
+    """Block newly added per-tag browser-default CSS churn in tutorials/*/*/page.css."""
+    css_files = [f for f in changed if re.match(r"^tutorials/[^/]+/[^/]+/page\.css$", f)]
+    if not css_files:
+        return []
+    hits: list[str] = []
+    for rel in css_files:
+        added_lines: list[str] = []
+        for cmd in (
+            ["git", "-C", repo, "diff", "-U0", base, "--", rel],
+            ["git", "-C", repo, "diff", "-U0", "--", rel],
+            ["git", "-C", repo, "diff", "-U0", "--cached", "--", rel],
+        ):
+            res = subprocess.run(cmd, capture_output=True, text=True)
+            if res.returncode == 0 and res.stdout:
+                for ln in res.stdout.splitlines():
+                    if ln.startswith("+") and not ln.startswith("+++"):
+                        added_lines.append(ln)
+        for ln in added_lines:
+            if NOOP_CSS_ADD_RE.match(ln):
+                hits.append(f"{rel}: '{ln[1:].strip()}'")
+                break
+    return hits
 
 
 def _changed_files(repo: str, base: str):
@@ -144,6 +175,30 @@ def main():
             print(f"  {level.upper()}: {msg}")
 
     hard_errors = 0
+    # SKILL-GUARD-1: Enforce that the agent actually ran skill_guard.py start + ack for every touched skill surface
+    guard_script = os.path.join(repo, "skills", "skill-authoring-and-testing", "tools", "skill_guard.py")
+    if not args.ci and changed and os.path.isfile(guard_script):
+        sg_res = subprocess.run(
+            [sys.executable, guard_script, "--repo", repo, "for-files", "--enforce"] + changed,
+            capture_output=True,
+            text=True,
+        )
+        if sg_res.returncode != 0:
+            hard_errors += 1
+            for ln in (sg_res.stdout or sg_res.stderr).strip().splitlines():
+                _emit("error", ln)
+
+    # CSS-NOOP-1: Block per-page browser-default CSS busywork (direction/unicode-bidi/writing-mode/text-orientation)
+    noop_css_hits = _check_noop_css_diffs(repo, args.base, changed)
+    if noop_css_hits:
+        hard_errors += len(noop_css_hits)
+        _emit(
+            "warning" if args.ci else "error",
+            f"CSS-NOOP-1 browser-default CSS churn added to {len(noop_css_hits)} page.css file(s) "
+            f"(e.g. {noop_css_hits[:3]}). Shared CSS belongs in tutorial-nav.js/site.css, never per-page spam. "
+            f"Run 'python3 skills/tutorial-studio/tools/doctor.py --find-work' and fix a real defect instead.",
+        )
+
     if stray_root:
         hard_errors += len(stray_root)
         for fn in sorted(stray_root):

@@ -14,9 +14,11 @@ python3 skills/skill-authoring-and-testing/tools/skill_guard.py gate <skill> [--
 python3 skills/skill-authoring-and-testing/tools/skill_guard.py status
 ```
 
-1. Run `start <skill>` to print the `READ FIRST` list, `NEVER` rules, numbered steps, and `ACK TOKEN`.
-2. Run `ack <skill> <token>` before editing anything (`gate` exits `2` if you skip `start`/`ack` or if the skill changed).
-3. Run `gate <skill>` before claiming done; every failing check prints the exact `FIX:` action.
+1. Run `start <skill>` to print the `READ FIRST` list, `MUST FOLLOW` rules cheatsheet, `NEVER` rules, numbered steps, and `ACK TOKEN`.
+2. Run `ack <skill> <token>` before editing anything (`preflight.py` and `gate` both exit non-zero via `SKILL-GUARD-1` if you skip `start`/`ack` or if the skill changed).
+3. For tutorials, run `python3 skills/tutorial-studio/tools/doctor.py <slug>` (or `--find-work`) to get exact plain-English fixes; never push no-op browser-default CSS churn (`CSS-NOOP-1`).
+4. To sync any local VM skill folder 1:1 with backup: `python3 skills/skill-authoring-and-testing/tools/sync_local_skills.py --dest <dir> --apply`.
+5. Run `gate <skill>` before claiming done; every failing check prints the exact `FIX:` action.
 
 ## Skill Index by Pillar
 

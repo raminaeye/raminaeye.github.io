@@ -1,4 +1,3 @@
-
 /* Figure 8: FastICA stepper. Steps from scratch/rev2_numbers.out (kurtosis form, start w = (1, 0)). */
 (function () {
   var Z = [[1.4115, -0.0879, 0.0879, -1.4115], [-0.0879, -1.4115, 1.4115, 0.0879]], W = [[1, 0], [-0.9927, -0.1203], [0.9177, 0.3972], [-0.7721, -0.6355], [0.7497, 0.6618]], step = 0, NS = 'http://www.w3.org/2000/svg';

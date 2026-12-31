@@ -1,4 +1,3 @@
-
 (function(){
   /* T1: EM on the geyser-shaped cloud. Parameters per round precomputed in the build (gmm.py, same steps as toys/toy_gmm_dump.py). */
   var svg = document.getElementById('gmmEmSvg'); if (!svg) return;

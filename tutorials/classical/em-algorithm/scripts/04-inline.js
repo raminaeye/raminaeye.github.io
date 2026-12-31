@@ -1,4 +1,3 @@
-
 (function(){
   /* T2: two coins EM, values computed exactly as toys/coins.py. */
   var svg = document.getElementById('emCoinSvg'); if (!svg) return;

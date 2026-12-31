@@ -1,4 +1,3 @@
-
 (function(){
   /* Walkthrough: fitting by likelihood. Refactored from the emPeakDemo peak
      curve code: draw(theta, prevTheta) draws one likelihood curve over

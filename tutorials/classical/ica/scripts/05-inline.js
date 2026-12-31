@@ -1,4 +1,3 @@
-
 /* Figure 4: mixer. Sources: the Figure 9 unmixing tool's s1/s2 (script below, every 5th sample, 80 points). Mic traces redraw live from the four sliders; each panel uses one fixed scale, so a weight of 0 flattens its voice. */
 (function () {
   var NS = 'http://www.w3.org/2000/svg';

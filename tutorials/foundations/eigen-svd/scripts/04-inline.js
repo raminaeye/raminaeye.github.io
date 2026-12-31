@@ -1,4 +1,3 @@
-
 /* Walkthrough W1: six separated steps, printed coordinates for the
    highlighted point. Eigenvalues 1.90 and 0.10, stretches their square
    roots 1.38 and 0.32, mean (0.95, 0). Screen y is flipped from math y. */

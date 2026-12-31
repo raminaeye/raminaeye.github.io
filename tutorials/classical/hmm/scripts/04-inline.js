@@ -1,4 +1,3 @@
-
 (function(){
   /* T1: sticky weather. sunny stays s, rainy stays 2s - 1. One random stream (seed 132) for every slider value. */
   var svg = document.getElementById('hmmWeatherSvg'); if (!svg) return; svg = document.getElementById('fig3-plate-content') || svg;

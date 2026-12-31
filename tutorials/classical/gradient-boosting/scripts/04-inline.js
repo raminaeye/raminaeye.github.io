@@ -1,4 +1,3 @@
-
 /* W3: fitting what is left, 1D, squared error. */
 (function () {
   var cv = document.getElementById('gwCv'), out = document.getElementById('gwOut');

@@ -1,4 +1,3 @@
-
 /* Figure 5 (P86): held-out fit on the Section 5 slice. Core: plans/reco/ho_core.js pasted as is, proved by ho_tool_sim.js; the SVG is built once and draw() updates attributes. */
 (function () {
 /* ho-pure-start */

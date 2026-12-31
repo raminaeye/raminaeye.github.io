@@ -1,4 +1,3 @@
-
 /* Tool 1: rebuild a synthesized spectrogram from k SVD blocks.
    Synthesis and STFT match the G5 check exactly: SR 8000, 1.5 s; two piano
    keys 220 Hz and 277.18 Hz, harmonics 1-5, 1/h, decay exp(-t/0.35), onsets

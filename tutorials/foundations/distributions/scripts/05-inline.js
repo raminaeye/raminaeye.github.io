@@ -1,4 +1,3 @@
-
 /* Figure 7 "Draw many": drag dividers to set the chances; draws drop u on the strip and tally. No digits.
    MIN is the smallest chance a divider leaves either neighbour, so every divider moves both ways at rest;
    a press or drag that changes nothing never recounts. Markers start below the word labels. */

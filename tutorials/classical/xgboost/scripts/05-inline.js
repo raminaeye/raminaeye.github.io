@@ -1,4 +1,3 @@
-
 /* Leaf price tool. A depth-3 tree on shake under log loss; lambda shrinks leaves, gamma prunes. */
 (function () {
   var cv = document.getElementById('lpMap'), curCv = document.getElementById('lpCurve');

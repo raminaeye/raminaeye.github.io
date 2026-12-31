@@ -1,4 +1,3 @@
-
 /* fix wave 2: reserve the widest Play label so the row never reflows */
 (function(){ var b = document.getElementById('gmPlay'); if (!b) return;
   function lock(){ var prev = b.textContent, mx = 0; b.style.minWidth = '';

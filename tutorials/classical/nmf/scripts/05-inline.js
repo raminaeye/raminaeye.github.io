@@ -1,4 +1,3 @@
-
 /* NMF tools build (plan rev 4). Three IIFEs, one per tool, same discipline
    as muDemo/rkDemo: pure core, persistent SVG elements, shading not numbers.
    NMF-1 and NMF-3 bake their rest state as static SVG in the page and only

@@ -1,4 +1,3 @@
-
 /* Figure 2: cloud. One mixed cloud; the shape slider stretches its parallelogram. Red arrows are the PCA directions from the cloud's own spread; blue and brown-orange arrows are the parallelogram's edges. */
 (function () {
   var NS = 'http://www.w3.org/2000/svg';

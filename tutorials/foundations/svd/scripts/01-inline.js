@@ -1,4 +1,3 @@
-
 document.addEventListener('DOMContentLoaded', function () {
   var ctl = document.getElementById('fig-1-kept');
   if (!ctl) return;

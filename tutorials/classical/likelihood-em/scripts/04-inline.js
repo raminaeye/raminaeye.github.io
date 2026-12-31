@@ -1,4 +1,3 @@
-
 (function(){
   /* T1: likelihood curve for 7/10 or 70/100, scaled to its own peak. */
   var svg = document.getElementById('emPeakSvg'); if (!svg) return;

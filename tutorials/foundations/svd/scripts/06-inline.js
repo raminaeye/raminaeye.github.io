@@ -1,4 +1,3 @@
-
 /* Prereq and on-this-page toggles name the region they control. Runs
    after the shared chrome setup, which builds the toggle buttons. */
 document.addEventListener('DOMContentLoaded', function(){

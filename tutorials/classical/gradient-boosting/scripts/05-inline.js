@@ -1,4 +1,3 @@
-
 /* Tool 1: step size and when to stop. Log loss, depth-2 trees, Newton leaf steps. */
 (function () {
   var mapCv = document.getElementById('gbMap'), curCv = document.getElementById('gbCurve');

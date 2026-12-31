@@ -1,4 +1,3 @@
-
 (function(){
   /* T1: 1,000 audio clips for an always-on keyword spotter. Counts are whole dots; the readout is computed from the drawn dots. */
   var svg = document.getElementById('pbSvg'); if (!svg) return;

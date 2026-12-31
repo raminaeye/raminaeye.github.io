@@ -1,4 +1,3 @@
-
 (function () {
   var mapCv = document.getElementById('prMap'), curCv = document.getElementById('prCurve'), sl = document.getElementById('prA');
   var out = document.getElementById('prOut'), barsEl = document.getElementById('prBars');

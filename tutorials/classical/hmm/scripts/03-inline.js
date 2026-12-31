@@ -1,4 +1,3 @@
-
 /* Stream D tool helpers */
 var SD = (function(){
   var NS = 'http://www.w3.org/2000/svg';

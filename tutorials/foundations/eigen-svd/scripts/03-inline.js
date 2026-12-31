@@ -1,4 +1,3 @@
-
 /* Tool 1: drag v around the unit circle; the matrix is the correlation
    table R = [[1, rho],[rho, 1]], so the eigenvalues are 1 + rho and
    1 - rho and the eigen-directions are the diagonals. At rho 0 the table

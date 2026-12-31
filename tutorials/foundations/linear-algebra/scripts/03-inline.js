@@ -1,4 +1,3 @@
-
 /* Figure 2: query and key */
 (function(){
   var svg = document.getElementById('laQkSvg'), out = document.getElementById('laQkOut');

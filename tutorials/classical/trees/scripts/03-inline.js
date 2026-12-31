@@ -1,4 +1,3 @@
-
 (function () {
   var mapCv = document.getElementById('spMap'), gainCv = document.getElementById('spGain');
   var cut = document.getElementById('spCut'), out = document.getElementById('spOut'), barsEl = document.getElementById('spBars');

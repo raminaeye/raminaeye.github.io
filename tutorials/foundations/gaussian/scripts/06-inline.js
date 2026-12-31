@@ -1,4 +1,3 @@
-
 (function(){
   /* Slice tool: speech S ~ N(0, xi), noise D ~ N(0, 1), heard Y = S + D. fixed standard-normal pairs.
      The bell on the right is S given the heard value in the band: mean G*Y, spread sqrt(xi/(1+xi)), G = xi/(1+xi). */

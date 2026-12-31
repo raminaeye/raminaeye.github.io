@@ -1,4 +1,3 @@
-
 /* Figure 2 walkthrough: build the bell from one value. Words on the axis, never numbers. */
 (function(){
   var svg = document.getElementById('gwSvg'); if (!svg) return;

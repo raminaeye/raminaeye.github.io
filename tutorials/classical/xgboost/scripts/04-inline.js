@@ -1,4 +1,3 @@
-
 /* W4: one XGBoost round on the shake feature. */
 (function () {
   var cv = document.getElementById('xwCv'), out = document.getElementById('xwOut');

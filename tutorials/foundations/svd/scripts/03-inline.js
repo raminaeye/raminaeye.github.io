@@ -1,4 +1,3 @@
-
 /* Walkthrough W2: four panels, step-3 Full rank / Rank 1 toggle persists.
    The walked card is esEqSvd itself; the full reading shows at rest and
    stepping only highlights the active line, its three parts and the

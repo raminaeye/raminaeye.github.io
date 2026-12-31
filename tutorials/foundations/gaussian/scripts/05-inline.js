@@ -1,4 +1,3 @@
-
 /* Figure 8 "Distance in the cloud's own units". Long axis a and tilt from the purple handle, short axis fixed.
    Plain distance |p|; cloud distance r = sqrt(p' Sigma^-1 p). Bars only, no digits. */
 (function(){

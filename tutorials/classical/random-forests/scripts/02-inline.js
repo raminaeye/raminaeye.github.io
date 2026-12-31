@@ -1,4 +1,3 @@
-
 /* trees-lab: shared helpers for this page's tools (seeded data, CART, drawing). */
 var TL = (function () {
   function rng32(seed) {

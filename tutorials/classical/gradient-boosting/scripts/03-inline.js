@@ -1,4 +1,3 @@
-
 /* Shared regression tree for boosting: squared error on residuals, leaf value
    from a per-leaf rule (mean residual, or a Newton step when weights are given). */
 var GBT = (function () {

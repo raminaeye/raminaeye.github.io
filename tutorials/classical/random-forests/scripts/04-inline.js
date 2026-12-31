@@ -1,4 +1,3 @@
-
 /* W2: building a three-tree forest. */
 (function () {
   var cv = document.getElementById('rwCv'), out = document.getElementById('rwOut');

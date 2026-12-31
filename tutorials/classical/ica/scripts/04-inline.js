@@ -1,4 +1,3 @@
-
 /* Figure 9: unmixing tool. Sources: speech-like and music-like stand-ins of scratch/rev4_synth_voices.py (seed 4),
    each scaled to spread 1, every 40th sample (400 points). The page mixes them by A and whitens them here. */
 (function () {

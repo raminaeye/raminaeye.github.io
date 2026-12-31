@@ -1,4 +1,3 @@
-
 /* Figure 4: multiplicative update stepper. Numbers from build-nmf/nmf_data.out (squared error, W0 and H0 of Figure 3). */
 (function () {
   var S = [

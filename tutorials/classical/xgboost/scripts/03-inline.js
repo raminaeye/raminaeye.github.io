@@ -1,4 +1,3 @@
-
 /* XGBoost-style helpers on one feature (shake), log loss. */
 var XG = (function () {
   function sig(z) { return 1 / (1 + Math.exp(-z)); }

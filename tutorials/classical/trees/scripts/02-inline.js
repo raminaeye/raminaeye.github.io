@@ -1,4 +1,3 @@
-
 /* trees-lab: shared helpers for this page's tools (seeded data, CART, drawing). */
 var TL = (function () {
   function tok(name, fb) { var v = getComputedStyle(document.body || document.documentElement).getPropertyValue(name).trim(); return v || fb; }

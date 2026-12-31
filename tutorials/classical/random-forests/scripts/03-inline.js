@@ -1,4 +1,3 @@
-
 /* Figure 1: three deep trees on three resamples, and the vote of many. */
 (function () {
   var cvs = document.querySelectorAll('#rf-three canvas');

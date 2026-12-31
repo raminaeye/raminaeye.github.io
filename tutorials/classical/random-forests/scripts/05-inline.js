@@ -1,4 +1,3 @@
-
 /* Tool 1: forest vote with test and out-of-bag curves. */
 (function () {
   var mapCv = document.getElementById('rfMap'), curCv = document.getElementById('rfCurve');

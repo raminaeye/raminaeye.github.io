@@ -1,4 +1,3 @@
-
 /* Figure 6 walkthrough: chances to one draw. Six steps, full diagram every step. */
 (function(){
   var svg = document.getElementById('dwSvg'); if (!svg) return;

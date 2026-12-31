@@ -1,4 +1,3 @@
-
 /* Figure 5 rev P86: rank buttons and a rounds slider over a live fit. Core: plans/nmf/rk_core.js, proved by rk_tool_sim.js (plan rev 2). */
 (function () {
 /* rk-pure-start */

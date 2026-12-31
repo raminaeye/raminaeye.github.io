@@ -273,6 +273,21 @@ def check_pre(repo: str, slug: str, script_path: str, targets_path: str, script_
 def check_post(repo: str, slug: str, sidecar_path: str) -> int:
     html = f"{slug}.html"
     sc_file = sidecar_path or os.path.join(repo, "podcasts", f"{slug}-walkthrough-sidecar.json")
+    if not sidecar_path and not os.path.isfile(sc_file):
+        # Tutorial has no audio walkthrough sidecar yet: validate DOM targets in headless Chrome
+        # instead of 404ing on a nonexistent sidecar during build_page.py --verify.
+        res = run_wtcheck(repo, html, "wtcheck=targets", budget_ms=12000)
+        if res.get("error"):
+            print(f"ERROR: {res['error']}", file=sys.stderr)
+            return 1
+        n_figs = len(res.get("figures") or {})
+        n_cards = len(res.get("cards") or {})
+        n_paras = len(res.get("paragraphs") or {})
+        print(
+            f"check_markers --post {slug}: no sidecar yet; wtcheck=targets OK "
+            f"({n_figs} figures, {n_cards} cards, {n_paras} paragraphs)"
+        )
+        return 0
     if os.path.isfile(sc_file):
         sc_errs, sc_warns = validate_sidecar_schema(sc_file, slug)
         for w in sc_warns[:20]:

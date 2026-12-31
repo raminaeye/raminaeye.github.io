@@ -24,8 +24,11 @@
 ## Pass and fail
 
 - Pass needs correct face shape, eyes, brows, nose, lips, and hair.
+- Keep cute simplification calm and natural: normal-sized eyes, tidy hair, natural brows. Wild hair, huge eyes, or manic brows fail even when anchors are present.
 - Hair color alone never passes a face.
 - Three women with one face in 3 hair colors fail.
 - Regenerating a group scene never counts as a face fix.
+- The locked face sheet defines identity and hair only, never outfits, poses, or positions.
+- Lock a full-body model sheet (~5.5 heads tall, head narrower than shoulders, soft cute cartoon — not realistic/creepy and not bobblehead/oversized head) and pass it alongside the locked face sheet on every page so faces, heights, and body proportions never drift.
 - Keep approved sheets and photo references in local storage only.
 - Never publish actor photos or derivative art to a public repo.

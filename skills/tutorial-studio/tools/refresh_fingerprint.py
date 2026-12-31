@@ -69,6 +69,7 @@ def main():
         if n:
             open(wp_path, "w", encoding="utf-8").write(new_wp)
             print(f"Updated WALKTHROUGHS['{slug}.html'] in walkthrough-player.js")
+            print("REMINDER (LOADER-1): Bump walkthrough-player.js?v=... in tutorial-nav.js in the same commit.")
         else:
             print(f"Note: '{slug}.html' not found in WALKTHROUGHS registry (skipped walkthrough-player.js)")
 

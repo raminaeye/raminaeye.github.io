@@ -58,5 +58,7 @@ Keep `main`, local worktrees, remote tracking refs, deployed site pages, and ses
 ## Failure Rules
 
 - If a validator or rendered reload check fails, hold that package, record the exact blocker, and proceed to the next ready package.
+- If `git repack` logs a fatal missing old parent or `gc.log` error with `gc.auto=0` during fetch/push, name it plainly and verify `origin == HEAD` via remote readback — never treat it as a push failure or run force cleanup (`gc --prune=now` / `push --force`).
+- When bumping cache tokens (`CACHE-1`), anchor `STATIC_CACHE` separately from `DL_STATIC_CACHE` so a regex never double-bumps `DL_STATIC_CACHE` out of sync.
 - If disk quota blocks local evidence writes, preserve full findings inside the session report text and write files once space clears without duplicating counts.
 - If an unmerged branch has ambiguous relevance or conflicts with standing rules, hold the branch, list the diff summary, and ask the user before deleting.

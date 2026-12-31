@@ -26,7 +26,12 @@ from build_page import load_page_html, protect_math_for_bs4
 NON_TUTORIAL_HTML = {"cv.html", "index.html", "loss.html", "maddpg.html", "pubs.html", "sensory-data.html", "tutorial.html"}
 NOOP_CSS_ADD_RE = re.compile(
     r"^\+\s*(?:html|body)\s+[a-z][a-z0-9-]*\s*\{\s*"
-    r"(?:direction\s*:\s*ltr|unicode-bidi\s*:\s*isolate|writing-mode\s*:\s*horizontal-tb|text-orientation\s*:\s*mixed)"
+    r"(?:direction\s*:\s*ltr|unicode-bidi\s*:\s*isolate|writing-mode\s*:\s*horizontal-tb|"
+    r"text-orientation\s*:\s*mixed|box-sizing\s*:\s*(?:border-box|content-box)|"
+    r"opacity\s*:\s*1(?:\.0+)?|filter\s*:\s*none|box-shadow\s*:\s*none|"
+    r"background\s*:\s*transparent|font-style\s*:\s*normal|font-weight\s*:\s*(?:normal|400)|"
+    r"caption-side\s*:\s*top|flex-wrap\s*:\s*nowrap|width\s*:\s*auto|"
+    r"border-radius\s*:\s*0(?:px)?)"
     r"\s*;?\s*\}\s*$",
     re.I,
 )

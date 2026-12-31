@@ -1339,12 +1339,35 @@ class TestSiteWideModernThemeAndPrivacyGates(unittest.TestCase):
         self.assertIsNotNone(NOOP_CSS_ADD_RE.match("+body pre{text-orientation:mixed}"))
         self.assertIsNotNone(NOOP_CSS_ADD_RE.match("+body svg { writing-mode: horizontal-tb; }"))
         self.assertIsNotNone(NOOP_CSS_ADD_RE.match("+body hr{unicode-bidi:isolate}"))
+        self.assertIsNotNone(NOOP_CSS_ADD_RE.match("+body label{box-sizing:border-box}"))
+        self.assertIsNotNone(NOOP_CSS_ADD_RE.match("+body h3 { opacity: 1; }"))
+        self.assertIsNotNone(NOOP_CSS_ADD_RE.match("+body div { background: transparent; }"))
         self.assertIsNone(NOOP_CSS_ADD_RE.match("+.my-card { padding: 12px; }"))
 
         hint = doctor._hint_for("DIAG-13 toy.html: dense figure", "toy")
         self.assertIn("Split this dense figure", hint)
         hint_svg = doctor._hint_for("ADAPTIVE-SVG 01.svg: missing", "toy")
         self.assertIn("migrate_svg_dark.py toy --apply", hint_svg)
+        hint_aria = doctor._hint_for("DROP-HEAD-ARIA toy: dropdown aria-label truncated", "toy")
+        self.assertIn("aria-label", hint_aria)
+        hint_inset = doctor._hint_for("DIAG-INSET-1 02-inline.js: tiny inset plot", "toy")
+        self.assertIn("two equal horizontal subplots", hint_inset)
+
+    def test_check_post_skips_anchors_when_no_sidecar_exists(self):
+        import check_markers
+        from unittest.mock import patch
+
+        with tempfile.TemporaryDirectory() as tmp:
+            called = {}
+
+            def fake_wtcheck(repo, html, query, budget_ms=12000):
+                called["query"] = query
+                return {"figures": {"f1": {}}, "cards": {}, "paragraphs": {"p1": {}}}
+
+            with patch.object(check_markers, "run_wtcheck", side_effect=fake_wtcheck):
+                rc = check_markers.check_post(tmp, "nosidecar", "")
+            self.assertEqual(rc, 0)
+            self.assertEqual(called.get("query"), "wtcheck=targets")
 
 
 if __name__ == "__main__":

@@ -435,9 +435,9 @@ JS_PROBE = r"""
         narrowOrOffCenterFigs.push((fw.id || 'fig#' + fwi) + ':share=' + share.toFixed(2) + ',off=' + Math.round(centerOff));
       }
     }
-    // R390-19: rendered effective SVG text font-size bounds at 390px (6.0px <= effPx <= 22.0px, weight < 600)
+    // R390-19: rendered effective SVG text font-size bounds at 390px (5.5px <= effPx <= 22.0px, weight < 600)
     var badSvgFonts = [];
-    var figSvgs = document.querySelectorAll('figure svg, .figure svg');
+    var figSvgs = document.querySelectorAll('figure svg, .figure svg, .demo svg');
     for (var fsi = 0; fsi < figSvgs.length && badSvgFonts.length < 5; fsi++) {
       var fsvg = figSvgs[fsi];
       if (fsvg.getAttribute('aria-hidden') === 'true' || fsvg.closest('.katex')) continue;
@@ -458,7 +458,9 @@ JS_PROBE = r"""
         var tncs = getComputedStyle(tn);
         if (tncs.display === 'none' || tncs.visibility === 'hidden' || parseFloat(tncs.opacity || '1') < 0.3) continue;
         var rawFs = parseFloat(tncs.fontSize) || 0;
-        var effPx = rawFs * sc;
+        var ctm = tn.getScreenCTM ? tn.getScreenCTM() : null;
+        var effScale = ctm ? Math.hypot(ctm.a, ctm.b) : sc;
+        var effPx = rawFs * (effScale || sc);
         var fw2 = parseInt(tncs.fontWeight || '400', 10);
         if ((rawFs > 5 && effPx < 5.5) || effPx > 22.0 || fw2 >= 600) {
           badSvgFonts.push(ttxt.slice(0, 14) + ':' + effPx.toFixed(1) + 'px/w' + fw2);

@@ -30,7 +30,8 @@ published book on drawing, detail, accuracy, and cuteness.
 | Character faces | `references/faces.md` | Large portraits pass face by face against close ups |
 | Costumes and outfits | `references/costumes.md`, `references/faces.md` | Each character is full body, distinct, recognizable |
 | Page plan | `references/page-plan.md`, `references/canon-locations.md` | Event, zones, finds, decoys, episodes reviewed pre art |
-| Spread build | `references/spread-build.md`, `references/canon-locations.md` | Locked faces, accurate set, every find present |
+| Spread build | `references/spread-build.md`, `references/canon-locations.md` | Locked faces + 5.5-head model sheet, famous scene, distinct activities, every find once |
+| Multi-panel comic strip | `references/comic-panels.md`, `references/faces.md` | Clear roles, bubble tails, eyelines, clean screen staging, panel-by-panel audit passes |
 | Review a page | `references/review.md` | 3 non builder agents pass every check in the reference |
 | PDF production | `references/pdf-production.md` | Landscape pages checked mechanically and read visually |
 | GitHub sync | `references/github-sync.md` | Audit exits 0, secret scan clean, remote bytes match |
@@ -39,16 +40,16 @@ published book on drawing, detail, accuracy, and cuteness.
 
 1. Search memory first with 2 to 3 phrasings before any plan or build.
 2. Use landscape pages. Build one test spread before the full book.
-3. Draw cute adult cartoon. Loose ink, flat watercolor, paper grain.
-4. Never use glossy rendering. Never use code drawn basic shapes.
-5. Judge likeness face by face. Generic faces fail at any hair color.
-6. Fix a failing face alone at large size. Never redraw the group.
-7. Plan every page before drawing it. Review plans with 3 agents.
-8. Put each prop in the right place and era. Check canon first.
-9. Keep checklists, hints, and answers apart. Prevent spoilers.
-10. Explain every answer with season and episode.
-11. Never edit this skill inside a book build pass.
-12. Never claim footage was watched from pages or transcripts.
+3. Draw cute adult cartoon (~5.5 heads tall, head narrower than shoulders, calm natural expressions). Loose ink, flat watercolor, paper grain.
+4. Never use glossy rendering, realistic creepy style, bobblehead proportions, or code drawn basic shapes.
+5. Judge likeness face by face. Generic, wild, or manic faces fail at any hair color.
+6. Lock both face sheet (identity/hair only) and full-body model sheet (heights/proportions); vary outfits, poses, and activities every page.
+7. Recreate famous scenes with dense props and ~8 background people; characters face each other (profile/3/4), never the viewer.
+8. Fix a failing face or comic panel alone at large size. Never redraw the whole group or strip.
+9. Plan every page before drawing it. Review plans with 3 agents and audit every find count and generator failure before sending.
+10. Put each prop in the right place and era. Check canon first.
+11. Keep checklists, hints, and answers apart. Prevent spoilers. Explain every answer with season and episode.
+12. Never edit this skill inside a book build pass. Never claim footage was watched from pages or transcripts.
 
 ## Pointer List
 
@@ -57,6 +58,7 @@ published book on drawing, detail, accuracy, and cuteness.
 - `references/page-plan.md`: Read for research, events, finds, decoys.
 - `references/canon-locations.md`: Read for prop, place, and era rules.
 - `references/spread-build.md`: Read for drawing a full spread.
+- `references/comic-panels.md`: Read for multi-panel Friends comics, bubble tails, staging, and panel audits.
 - `references/review.md`: Read for page review rounds and verdicts.
 - `references/pdf-production.md`: Read for assembling the book PDF.
 - `references/github-sync.md`: Read for publishing this skill text.

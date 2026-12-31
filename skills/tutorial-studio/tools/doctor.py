@@ -15,7 +15,21 @@ import os
 import re
 import sys
 from pathlib import Path
-from bs4 import BeautifulSoup
+
+# Auto-discover workspace pydeps when running in slim Python shells (fixes missing bs4 in worker lanes).
+_PYDEPS = Path.home() / "workspace" / "scratch" / "pydeps"
+if _PYDEPS.is_dir() and str(_PYDEPS) not in sys.path:
+    sys.path.insert(0, str(_PYDEPS))
+
+try:
+    from bs4 import BeautifulSoup
+except ImportError:
+    print(
+        "STOP: BeautifulSoup4 (bs4) not found on PYTHONPATH. "
+        "Re-run with: PYTHONPATH=~/workspace/scratch/pydeps python3 skills/tutorial-studio/tools/doctor.py ...",
+        file=sys.stderr,
+    )
+    raise SystemExit(2)
 
 TOOLS_DIR = Path(__file__).resolve().parent
 if str(TOOLS_DIR) not in sys.path:
@@ -39,7 +53,9 @@ PLAIN_FIXES = {
     "TAIL-1": "Add closing </body> and </html> at the end of the final section file.",
     "DROP-1": "Put real explanation text inside the empty dropdown body or remove the empty dropdown.",
     "DROP-2": "Tighten repetitive filler inside the dropdown body while keeping helpful domain explanations.",
+    "DROP-HEAD-ARIA": "Fix the truncated aria-label on the dropdown button or code listing region to match the complete concept name.",
     "DROP-HEAD": "Replace generic or truncated dropdown button text with a complete 3-6 word concept name.",
+    "DIAG-INSET-1": "Replace tiny inset plot or <12px JS-drawn SVG text with two equal horizontal subplots and >=13px normal-weight text.",
     "FIG-CAP-DROP-1": "Move visible <figcaption> or caption text inside .fig-drop > .fig-drop-body.",
     "EQ-ARITH-1": "Remove trivial pure-arithmetic .eq-line card and state the arithmetic inline in prose.",
     "TBL-DEF-1": "Remove Settings/Defaults/Knob reference table and explain key parameters in prose or a plot.",
@@ -54,7 +70,10 @@ PLAIN_FIXES = {
 }
 
 GENERIC_HEAD_RE = re.compile(r"^(?:how this works|what figure \d+ shows|line \d+|step \d+|part \d+|explanation|notes?)$", re.I)
-DANGLING_HEAD_RE = re.compile(r"(?:,\s*$|\([^(]*$|\b(?:the|a|an|of|with|and|from|by|or|into|once|about)\s*$)", re.I)
+DANGLING_HEAD_RE = re.compile(r"(?:,\s*$|\([^(]*$|\b(?:the|a|an|of|with|and|from|by|or|into|about)\s*$)", re.I)
+TRUNC_ARIA_RE = re.compile(r"(?:\.\.\.\s*$|…\s*$|\b(?:the|a|an|of|with|and|from|by|or|into)\s*$)", re.I)
+JS_SMALL_SVG_FONT_RE = re.compile(r"font-size\s*:\s*([0-9]+(?:\.[0-9]+)?)\s*px", re.I)
+JS_TINY_INSET_RE = re.compile(r"\biw\s*=\s*(\d+)\s*,\s*ih\s*=\s*(\d+)")
 
 
 def _hint_for(msg: str, slug: str) -> str:
@@ -72,15 +91,43 @@ def check_extra_page_issues(repo: Path, slug: str, src_dir: Path) -> tuple[list[
         if 'data-theme-svg="adaptive"' not in txt and "data-theme-svg='adaptive'" not in txt:
             errs.append(f"ADAPTIVE-SVG {svg.name}: missing data-theme-svg='adaptive' dark-native tokens.")
 
+    # DIAG-INSET-1: Catch tiny JS-drawn inset plots (<160px wide or <100px tall) and tiny (<12px) SVG text labels
+    for js in sorted((src_dir / "scripts").glob("*.js")) if (src_dir / "scripts").is_dir() else []:
+        jtxt = js.read_text(encoding="utf-8", errors="ignore")
+        if "http://www.w3.org/2000/svg" not in jtxt and "createElementNS" not in jtxt:
+            continue
+        m_inset = JS_TINY_INSET_RE.search(jtxt)
+        if m_inset and (int(m_inset.group(1)) < 160 or int(m_inset.group(2)) < 100):
+            errs.append(
+                f"DIAG-INSET-1 {js.name}: tiny inset plot ({m_inset.group(1)}x{m_inset.group(2)}) is unreadable on phone; "
+                f"use two equal subplots with >=13px normal-weight text."
+            )
+        tiny_fonts = sorted({float(m.group(1)) for m in JS_SMALL_SVG_FONT_RE.finditer(jtxt) if float(m.group(1)) < 12.0})
+        if tiny_fonts and re.search(r"['\"]text['\"]", jtxt):
+            # Ignore pure subscript tspans (dy='3') when no <text> uses <12px
+            if any(
+                float(m.group(1)) < 12.0 and "tspan" not in jtxt[max(0, m.start() - 80):m.start()].lower() and "sub" not in jtxt[max(0, m.start() - 40):m.start()].lower()
+                for m in JS_SMALL_SVG_FONT_RE.finditer(jtxt)
+            ):
+                warns.append(
+                    f"DIAG-INSET-1 {js.name}: JS-drawn SVG uses <12px font-size ({tiny_fonts}); raise labels to >=13px."
+                )
+
     raw = load_page_html(str(repo), slug)
     safe, _ = protect_math_for_bs4(raw)
     soup = BeautifulSoup(safe, "lxml")
     for btn in soup.select(".fig-drop-head, .code-drop-head, .eq-drop-head"):
         label = re.sub(r"[\u25B8\u25BE\u25BC\u25B6▾▸▼▶]", "", btn.get_text(" ", strip=True)).strip()
-        if not label:
-            continue
-        if GENERIC_HEAD_RE.match(label) or DANGLING_HEAD_RE.search(label):
+        if label and (GENERIC_HEAD_RE.match(label) or DANGLING_HEAD_RE.search(label)):
             warns.append(f"DROP-HEAD {slug}: dropdown button '{label}' is generic or cut off mid-phrase.")
+        aria = (btn.get("aria-label") or "").strip()
+        if aria and TRUNC_ARIA_RE.search(aria):
+            warns.append(f"DROP-HEAD-ARIA {slug}: dropdown aria-label '{aria[:60]}' ends truncated.")
+    for pre in soup.select("pre.cs[aria-label]"):
+        aria = (pre.get("aria-label") or "").strip()
+        head_part = aria.split(".", 1)[0].strip()
+        if head_part and TRUNC_ARIA_RE.search(head_part):
+            warns.append(f"DROP-HEAD-ARIA {slug}: code listing region aria-label '{head_part[:60]}' is truncated.")
     return errs, warns
 
 

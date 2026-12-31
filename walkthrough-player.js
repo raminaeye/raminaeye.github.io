@@ -116,7 +116,7 @@
     "grouped-query-attention.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/grouped-query-attention-walkthrough.mp3?v=20261224p", "sidecar": "podcasts/grouped-query-attention-walkthrough-sidecar.json?v=20261224p", "script": "podcasts/grouped-query-attention-walkthrough-script.json?v=20261224p", "version": "20261224p", "fingerprint": "81081cba73d292d177c568e9c2ee5b3ccf64b5fcbdb8922c5422f82b8ed1563b", "contentFingerprint": "8040cc27239577d3849386065556c3dec0f04d8f79ae37f6d3917c1242379152", "formatVersion": 1, "totalSecs": 1033 },
     "transformer-architectures.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/transformer-architectures-walkthrough.mp3?v=18dfe64f", "sidecar": "podcasts/transformer-architectures-walkthrough-sidecar.json?v=18dfe64f", "script": "podcasts/transformer-architectures-walkthrough-script.json?v=18dfe64f", "version": "18dfe64f", "fingerprint": "46a65e63455f2be1729187ea36193354a55bbf35a0b02d49f4640f3e0e6c148f", "contentFingerprint": "75e9ddcd084faedfb4582fb049d52911b0a3ab1c788d920109c17765ab7d7923", "formatVersion": 1, "totalSecs": 1451 },
     "rope.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/rope-walkthrough.mp3?v=27fe083d", "sidecar": "podcasts/rope-walkthrough-sidecar.json?v=27fe083d", "script": "podcasts/rope-walkthrough-script.json?v=27fe083d", "version": "27fe083d", "fingerprint": "d7e2b6f265cf1141955b08b207647db48a9b924897ecdfd83ef01852e5fcd925", "contentFingerprint": "c0c7e16a4524cd750465a1a29ae57406356de44305f024542457651850143380", "formatVersion": 1, "totalSecs": 1349 },
-    "transformer-cost.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/transformer-cost-walkthrough.mp3?v=c8a4e326", "sidecar": "podcasts/transformer-cost-walkthrough-sidecar.json?v=c8a4e326", "script": "podcasts/transformer-cost-walkthrough-script.json?v=c8a4e326", "version": "c8a4e326", "fingerprint": "885e369006868a1aabd99390f2f831ade89c40384821a45c3f169e2d8430f92e", "contentFingerprint": "2a1687dd88485d333b31ce4d9de60383ab83e5cf472b375f596ad1811d0569ab", "formatVersion": 1, "totalSecs": 767 },
+    "transformer-cost.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/transformer-cost-walkthrough.mp3?v=c8a4e326", "sidecar": "podcasts/transformer-cost-walkthrough-sidecar.json?v=c8a4e326", "script": "podcasts/transformer-cost-walkthrough-script.json?v=c8a4e326", "version": "c8a4e326", "fingerprint": "35651e8ddd9d53480535500eb3f864b646870e18b5077e7f56f5aea30fcad7d5", "contentFingerprint": "ca9054935bbd02808225e124d56f1b3fab0010cad46a1b53701a735cff59c992", "formatVersion": 1, "totalSecs": 767 },
     "attention-masks.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/attention-masks-walkthrough.mp3?v=81ce33f4", "sidecar": "podcasts/attention-masks-walkthrough-sidecar.json?v=81ce33f4", "script": "podcasts/attention-masks-walkthrough-script.json?v=81ce33f4", "version": "81ce33f4", "fingerprint": "94e7a7e2fef4ccf666dd902d4352a53b477c7876ce6610d1cb10405e761519f5", "contentFingerprint": "cd354607ac7efb38e6697860575d42496d7506958b71793ba0024220368cea56", "formatVersion": 1, "totalSecs": 1144 },
     "tokenizers.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/tokenizers-walkthrough.mp3?v=f219970c", "sidecar": "podcasts/tokenizers-walkthrough-sidecar.json?v=f219970c", "script": "podcasts/tokenizers-walkthrough-script.json?v=f219970c", "version": "f219970c", "fingerprint": "0bfb46e23d896d38df5c9f986137dcdfb15f153f2e9c01de809c5930ea6c7d9f", "contentFingerprint": "c54eceddf7915a96212af11d40d159633040997332334f00100eec129fa4ef44", "formatVersion": 1, "totalSecs": 1745 },
   };
@@ -716,7 +716,7 @@
      here too so the download stores into the same caches; they only
      ever change when the stored format changes. */
   var DL_AUDIO_CACHE = 'wt-audio-v1';
-  var DL_STATIC_CACHE = 'wt-static-v1716';
+  var DL_STATIC_CACHE = 'wt-static-v1717';
   var DL_MUSIC_CACHE = 'wt-music-v1';
 
   /* What the download saves. One button caches the whole walkthrough:
@@ -8188,7 +8188,7 @@
     setTimeout(relayoutCodeSections, 400);
       var params = new URLSearchParams(location.search || '');
       var entry = WALKTHROUGHS[slug];
-      var sidecarUrl = params.get('wtcheck_sidecar') || (entry && entry.sidecar) || ('podcasts/' + slug + '-walkthrough-sidecar.json');
+      var sidecarUrl = params.get('wtcheck_sidecar') || (entry && entry.sidecar) || ('podcasts/' + slug.replace(/\.html$/, '') + '-walkthrough-sidecar.json');
       fetch(sidecarUrl).then(function (r) {
         if (!r.ok) throw new Error('HTTP ' + r.status + ' fetching ' + sidecarUrl);
         return r.json();

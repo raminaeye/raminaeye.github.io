@@ -440,7 +440,7 @@
   /* PODCAST-HOOK (tutorial-podcasts/player/PLAN.md): load the listen row. */
   try {
     var pcs = document.createElement('script');
-    pcs.src = href('podcast-player.js?v=20261231ayi');
+    pcs.src = href('podcast-player.js?v=20261231ayj');
     pcs.async = true;
     (document.head || document.documentElement).appendChild(pcs);
   } catch (e) { /* nav keeps working */ }
@@ -451,7 +451,7 @@
      busts the cache; the registry is baked into the script. */
   try {
     var wts = document.createElement('script');
-    wts.src = href('walkthrough-player.js?v=20261231ayi');
+    wts.src = href('walkthrough-player.js?v=20261231ayj');
     wts.async = true;
     (document.head || document.documentElement).appendChild(wts);
   } catch (e) { /* nav keeps working */ }
@@ -1122,6 +1122,9 @@
     'nav.tut-seq a{display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;box-sizing:border-box!important;height:auto!important;min-height:44px!important;line-height:1.4!important;padding:11px 22px!important;overflow:visible!important;text-overflow:clip!important;white-space:normal!important;border-radius:999px!important;text-decoration:none!important}' +
     '.tbtn,.seg button,.demo-btn,.demo-buttons button,.attn-toggle button,.tab-strip a.tab-chip,.tab-strip a.tab-link,.prereq-chip,.crumb a{display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;box-sizing:border-box!important;height:auto!important;min-height:40px!important;line-height:1.4!important;padding:10px 18px!important;border-radius:999px!important}' +
     '.eq-drop-head,.fig-drop-head,.code-drop-head,.ref-drop-head,.tbl-drop-head{box-sizing:border-box!important;padding:10px 16px!important;min-height:40px!important;line-height:1.4!important;border-radius:12px!important}' +
+    /* Explicit Light Mode canvas override so OS dark mode (<meta name="color-scheme" content="dark light">) never leaves a dark canvas under dark text */
+    'html[data-theme="light"],html[data-theme="light"] body{color-scheme:light!important;background:#FFFFFF!important;color:#1E293B!important}' +
+    'html[data-theme="dark"]{color-scheme:dark!important;background:#08090C!important}' +
     /* Comprehensive Dark-Default Editorial Theme across ALL 208 tutorials */
     'html[data-theme="dark"] body{background:#08090C!important;color:#E6ECF4!important}' +
     'html[data-theme="dark"] h1,html[data-theme="dark"] h2,html[data-theme="dark"] h3,html[data-theme="dark"] h4{color:#FFFFFF!important}' +
@@ -2310,7 +2313,7 @@
       terms.sort(function (a, b) { return b.length - a.length; });
       var esc = function (s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); };
       var re = new RegExp('\\b(' + terms.map(esc).join('|') + ')(s|es)?\\b', 'gi');
-      var seen = {}, count = 0, MAX = 160;
+      var seen = {}, count = 0, MAX = 240;
       var root = document.querySelector('main, article, .container') || document.body;
       if (!root) return;
       var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
@@ -2321,9 +2324,10 @@
              paragraphs, and raw TeX before KaTeX loads is one prose text node.
              Wrapping either splits the equation and can leave literal markup
              showing in it, seed16110. */
-          if (p.closest('pre,code,a,button,h1,h2,h3,h4,figure,figcaption,table,svg,var,script,style,.katex,.eq-line,annotation,math,.reflist,.brefs,.tab-strip,.prereq,.topnav,.code-drop-head,.eq-drop-head,.fig-drop-head,.ref-drop-head,.tbl-drop-head,.term-auto')) return NodeFilter.FILTER_REJECT;
+          if (p.closest('pre,code,a,button,input,select,label,textarea,h1,h2,h3,h4,figcaption,table,svg,canvas,var,script,style,.katex,.eq-line,annotation,math,.reflist,.brefs,.tab-strip,.prereq,.topnav,.code-drop-head,.eq-drop-head,.fig-drop-head,.ref-drop-head,.tbl-drop-head,.term-auto,.sr-only,.eq-legend,.demo-controls,.tool-row,.seg,.controls,.ctrl,.btns,.btn-row')) return NodeFilter.FILTER_REJECT;
+          if (p.closest('figure') && !p.closest('.fig-drop-body')) return NodeFilter.FILTER_REJECT;
           if (n.nodeValue.indexOf('\\(') !== -1 || n.nodeValue.indexOf('\\)') !== -1 || n.nodeValue.indexOf('\\[') !== -1 || n.nodeValue.indexOf('$$') !== -1) return NodeFilter.FILTER_REJECT;
-          if (!p.closest('p,li,dd,dt,blockquote')) return NodeFilter.FILTER_REJECT;
+          if (!p.closest('p,li,dd,dt,blockquote,.eq-why-part,.eq-what,.wk-panel,.fig-drop-body,.demo')) return NodeFilter.FILTER_REJECT;
           return NodeFilter.FILTER_ACCEPT;
         }
       });

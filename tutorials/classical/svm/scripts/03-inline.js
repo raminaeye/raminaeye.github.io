@@ -1,14 +1,17 @@
-   /* Step-through walkthrough: the linear SVM on a small hand-set example.
-      Four fixed steps, Prev/Next plus numbered dots, one panel, no sliders. */
+   /* Gamma toy: the rings from the lift picture. One slider, one insight:
+      gamma sets how far each point's influence reaches. Small gamma draws one
+      smooth boundary around the whole inner ring; large gamma lets each point
+      influence only its close neighbors, and the boundary bends around single points.
+      The boundary is a real model, refit live at every stop: kernel ridge
+      regression with an RBF kernel and a bias term, solved exactly on the
+      20 training points. */
    (function () {
   function tok(n){ var v=getComputedStyle(document.documentElement).getPropertyValue(n).trim(); return v||'#888888'; }
   function tokA(n,a){ var v=tok(n), m=/^#([0-9a-f]{6})$/i.exec(v); if(!m) return v; var x=parseInt(m[1],16); return 'rgba('+((x>>16)&255)+','+((x>>8)&255)+','+(x&255)+','+a+')'; }
-     var canvas = document.getElementById('walkCanvas');
-     var stepText = document.getElementById('walkStepText');
-     var prevBtn = document.getElementById('walkPrev');
-     var nextBtn = document.getElementById('walkNext');
-     var dotsEl = document.getElementById('walkDots');
-     if (!canvas || !canvas.getContext || !stepText || !prevBtn || !nextBtn || !dotsEl) return;
+     var canvas = document.getElementById('kernelCanvas');
+     var slider = document.getElementById('gSlider');
+
+     if (!canvas || !canvas.getContext || !slider) return;
      var ctx = canvas.getContext('2d');
      var W = canvas.width, H = canvas.height;
 
@@ -20,294 +23,233 @@
          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
        };
      }
+     /* Same seeded rings as the walkthrough: 8 inner (class +1),
+        12 outer (class -1). */
+     var RINGS = (function () {
+       var r = mulberry32(20261011), out = [], i, a, rad;
+       for (i = 0; i < 8; i++) {
+         a = i * 2 * Math.PI / 8;
+         rad = 0.8 + (r() - 0.5) * 0.24;
+         out.push({ x: rad * Math.cos(a), y: rad * Math.sin(a), cls: 1 });
+       }
+       for (i = 0; i < 12; i++) {
+         a = i * 2 * Math.PI / 12;
+         rad = 2.2 + (r() - 0.5) * 0.24;
+         out.push({ x: rad * Math.cos(a), y: rad * Math.sin(a), cls: -1 });
+       }
+       return out;
+     })();
+     var NP = RINGS.length;
 
-     /* Hand-set two-class example: green circles on the left, magenta squares on the right. */
-     var BLUE = [
-       { x: -2.6, y: 1.2, cls: 1 }, { x: -2.2, y: -0.8, cls: 1 },
-       { x: -2.8, y: 0.2, cls: 1 }, { x: -1.9, y: 1.7, cls: 1 },
-       { x: -2.4, y: -1.7, cls: 1 }, { x: -1.5, y: 0.1, cls: 1 }
-     ];
-     var ORANGE = [
-       { x: 2.6, y: 1.0, cls: -1 }, { x: 2.2, y: -0.9, cls: -1 },
-       { x: 2.8, y: -0.2, cls: -1 }, { x: 1.9, y: 1.6, cls: -1 },
-       { x: 2.4, y: -1.8, cls: -1 }, { x: 1.5, y: 0.1, cls: -1 }
-     ];
-     var PTS12 = BLUE.concat(ORANGE);
-     var SVA = { x: -1.5, y: 0.1 }, SVB = { x: 1.5, y: 0.1 };
+     /* Gaussian elimination with partial pivoting. */
+     function solve(A, b) {
+       var n = A.length, M = [], k, j, p;
+       for (k = 0; k < n; k++) M.push(A[k].concat([b[k]]));
+       for (k = 0; k < n; k++) {
+         p = k;
+         for (j = k + 1; j < n; j++) if (Math.abs(M[j][k]) > Math.abs(M[p][k])) p = j;
+         var t = M[k]; M[k] = M[p]; M[p] = t;
+         for (j = k + 1; j < n; j++) {
+           var f = M[j][k] / M[k][k];
+           for (p = k; p <= n; p++) M[j][p] -= f * M[k][p];
+         }
+       }
+       var x = new Array(n);
+       for (k = n - 1; k >= 0; k--) {
+         var s = M[k][n];
+         for (j = k + 1; j < n; j++) s -= M[k][j] * x[j];
+         x[k] = s / M[k][k];
+       }
+       return x;
+     }
 
-     /* Canvas text scales with canvas.width / canvas.clientWidth so labels
-        stay at 12px or larger when the canvas shrinks to phone widths. */
-     var SC = 1, FS = 12, V = null, PHONE = false;
+     /* Kernel ridge with bias: [K + lam*I, 1; 1', 0] [alpha; b] = [y; 0].
+        Exact solve on 20 points, so refitting per slider stop is instant. */
+     var LAM = 0.5;
+     var alpha = [], bias = 0;
+     function fit(g) {
+       var n = NP, A = [], b = [], i, j, dx, dy;
+       for (i = 0; i < n; i++) {
+         A.push([]);
+         for (j = 0; j < n; j++) {
+           dx = RINGS[i].x - RINGS[j].x; dy = RINGS[i].y - RINGS[j].y;
+           A[i].push(Math.exp(-g * (dx * dx + dy * dy)) + (i === j ? LAM : 0));
+         }
+         A[i].push(1);
+         b.push(RINGS[i].cls);
+       }
+       A.push([]);
+       for (j = 0; j < n; j++) A[n].push(1);
+       A[n].push(0);
+       b.push(0);
+       var s = solve(A, b);
+       alpha = s.slice(0, n);
+       bias = s[n];
+     }
+     function fval(x, y, g) {
+       var f = bias, k, dx, dy;
+       for (k = 0; k < NP; k++) {
+         dx = x - RINGS[k].x; dy = y - RINGS[k].y;
+         f += alpha[k] * Math.exp(-g * (dx * dx + dy * dy));
+       }
+       return f;
+     }
+
+     var SC = 1, V = null, gamma = 1;
      function measure() {
        var cssW = canvas.clientWidth || W;
-       PHONE = cssW < 420;
-       /* phones: a taller canvas, so each plot gets real height */
-       var wantH = PHONE ? 480 : 380;
-       if (canvas.height !== wantH) canvas.height = wantH;
-       H = canvas.height;
        SC = W / cssW;
-       FS = Math.ceil(12 * SC);
      }
-     function haloText(t, x, y) {
-       ctx.save();
-       ctx.strokeStyle = tok('--fig-bg'); ctx.lineWidth = Math.max(3, Math.round(4 * SC)); ctx.lineJoin = 'round';
-       ctx.strokeText(t, x, y);
-       ctx.restore();
-       ctx.fillText(t, x, y);
-     }
-     /* opts: square (circle-true plot), padB (taller bottom pad for axis labels) */
-     function setView(xmin, xmax, ymin, ymax, opts) {
-       opts = opts || {};
-       var padT = Math.round(10 * SC), padB = Math.round((opts.padB || 28) * SC);
-       var padL, padR;
-       if (opts.square) {
-         var side = Math.min(W - 2 * Math.round(12 * SC), H - padT - padB);
-         padL = Math.round((W - side) / 2);
-         padR = W - side - padL;
-       } else {
-         padL = Math.ceil(40 * SC);
-         padR = Math.round(12 * SC);
-       }
-       V = { xmin: xmin, xmax: xmax, ymin: ymin, ymax: ymax,
-             padL: padL, padR: padR, padT: padT, padB: padB };
-     }
-     function px(x) { return V.padL + (x - V.xmin) / (V.xmax - V.xmin) * (W - V.padL - V.padR); }
-     function py(y) { return H - V.padB - (y - V.ymin) / (V.ymax - V.ymin) * (H - V.padT - V.padB); }
+     function px(x) { return V.padL + (x + 3) / 6 * V.side; }
+     function py(y) { return V.padT + (3 - y) / 6 * V.side; }
 
-     function frame() {
-       ctx.strokeStyle = tok('--fig-grid');
-       ctx.lineWidth = Math.max(1, Math.round(SC));
-       ctx.strokeRect(V.padL, V.padT, W - V.padL - V.padR, H - V.padT - V.padB);
-     }
-     function ticks(xs, ys) {
-       ctx.font = FS + 'px sans-serif';
-       ctx.fillStyle = tok('--fig-muted');
-       var i, v;
-       ctx.textAlign = 'center';
-       for (i = 0; i < xs.length; i++) {
-         v = xs[i];
-         ctx.fillText(String(v), px(v), H - V.padB + Math.round(16 * SC));
-       }
-       ctx.textAlign = 'right';
-       for (i = 0; i < ys.length; i++) {
-         v = ys[i];
-         ctx.fillText(String(v), V.padL - Math.round(6 * SC), py(v) + Math.round(4 * SC));
-       }
-     }
-     function dot(p, r) {
-       var x = px(p.x), y = py(p.y);
-       ctx.beginPath();
-       if (p.cls === 1) { ctx.arc(x, y, r, 0, 2 * Math.PI); }
-       else { ctx.rect(x - r, y - r, 2 * r, 2 * r); }
-       ctx.fillStyle = p.cls === 1 ? tok('--fig-teal') : tok('--fig-rose');
-       ctx.fill();
-       ctx.strokeStyle = tok('--fig-bg');
-       ctx.lineWidth = Math.max(1, Math.round(1.2 * SC));
-       ctx.stroke();
-     }
-     function ring(p, r) {
-       ctx.beginPath();
-       ctx.arc(px(p.x), py(p.y), r, 0, 2 * Math.PI);
-       ctx.strokeStyle = tok('--fig-ink');
-       ctx.lineWidth = Math.max(2, Math.round(2.2 * SC));
-       ctx.stroke();
-     }
-     function dashed(x1, y1, x2, y2, color, lw) {
-       ctx.strokeStyle = color;
-       ctx.lineWidth = Math.max(1, Math.round(lw * SC));
-       ctx.setLineDash([Math.round(6 * SC), Math.round(5 * SC)]);
-       ctx.beginPath();
-       ctx.moveTo(px(x1), py(y1));
-       ctx.lineTo(px(x2), py(y2));
-       ctx.stroke();
-       ctx.setLineDash([]);
-     }
-     function solid(x1, y1, x2, y2, color, lw) {
-       ctx.strokeStyle = color;
-       ctx.lineWidth = Math.max(1, Math.round(lw * SC));
-       ctx.beginPath();
-       ctx.moveTo(px(x1), py(y1));
-       ctx.lineTo(px(x2), py(y2));
-       ctx.stroke();
-     }
-
-     /* The walk steps name lines on the real cards above the demo, the
-        multi-card shape pca uses. Step 1 names no card. The old single
-        walk card lines were primal line 0, primal line 1, hinge line 1
-        in that order, and the term keys below are the real data-k keys
-        on those lines. */
-     var EQMAP = [
-       null,
-       { card: 'svmEqPrimal', lines: [1], terms: ['svmEqPrimal-outside-margin-yi-1', 'svmEqPrimal-outside-margin-xi-1', 'svmEqPrimal-outside-margin-b-1'] },
-       { card: 'svmEqPrimal', lines: [0], terms: ['svmEqPrimal-smallest-weights-w-1'] },
-       { card: 'svmEqHinge', lines: [1], terms: ['svmEqHinge-hinge-charge-hinge-1', 'svmEqHinge-hinge-charge-yi-1'] }
-     ];
-     var WALK_CARDS = ['svmEqPrimal', 'svmEqHinge'];
-     function syncWalkEq() {
-       var m = EQMAP[cur];
-       for (var i = 0; i < WALK_CARDS.length; i++)
-         if (!m || WALK_CARDS[i] !== m.card) syncEq(WALK_CARDS[i], [-1], []);
-       if (m) syncEq(m.card, m.lines, m.terms);
-     }
-
-          function syncEq(cardId, lines, terms){
-           var card = document.getElementById(cardId);
-           if(!card) return;
-           lines = lines || []; terms = terms || [];
-           var stepped = lines.length > 0;
-           card.classList.toggle('eq-stepped', stepped);
-           var ls = card.querySelectorAll('.eq-line');
-           for(var i = 0; i < ls.length; i++)
-             ls[i].classList.toggle('eq-active', !stepped || lines.indexOf(i) >= 0);
-           var ws = card.querySelectorAll('.eq-why');
-           for(var i = 0; i < ws.length; i++){
-             var ln = parseInt(ws[i].getAttribute('data-eqline'), 10);
-             ws[i].classList.toggle('eq-active', stepped && lines.indexOf(ln) >= 0);
-           }
-           var items = card.querySelectorAll('.eq-item');
-           for(var i = 0; i < items.length; i++){
-             var show = !stepped;
-             if(stepped){
-               var dt = items[i].getAttribute('data-terms');
-               var dl = items[i].getAttribute('data-lines');
-               if(dt){
-                 var itemTerms = dt.split(',');
-                 show = terms.some(function(t){ return itemTerms.indexOf(t) >= 0; });
-               } else if(dl){
-                 var itemLines = dl.split(',').map(function(x){ return parseInt(x, 10); });
-                 show = lines.some(function(l){ return itemLines.indexOf(l) >= 0; });
-               } else { show = true; }
-             }
-             items[i].classList.toggle('eq-active', show);
-           }
-           var ts = card.querySelectorAll('.eqt');
-           for(var j = 0; j < ts.length; j++)
-             {
-               /* KaTeX puts htmlData on an inner span, so read the key there */
-               var kEl = ts[j].hasAttribute('data-k') ? ts[j] : ts[j].querySelector('[data-k]');
-               ts[j].classList.toggle('eqt-active',
-                 !!kEl && terms.indexOf(kEl.getAttribute('data-k')) >= 0);
-             }
-         }
-
-     function withAlpha(a, fn) {
-       ctx.save();
-       ctx.globalAlpha = a;
-       fn();
-       ctx.restore();
-     }
-     function dim(group, hi) { return group === hi ? 1 : 0.32; }
-
-     function drawLinear(hi) {
-       setView(-3.4, 3.4, -3, 3);
-       frame(); ticks([-2, 0, 2], [-2, 0, 2]);
-       var r = Math.max(2, Math.round(3.4 * SC)), i;
-       for (i = 0; i < PTS12.length; i++) dot(PTS12[i], r);
-       /* cumulative reveal: each step adds its layer; the step 1 candidates
-          drop out once the margin has picked one of them */
-       var lvl = { seps: 0, sv: 1, margin: 2, hinge: 3 }[hi];
-       ctx.font = '400 ' + FS + 'px sans-serif';
-       if (lvl <= 1) {
-         withAlpha(dim('seps', hi), function () {
-           dashed(0, -3, 0, 3, tok('--fig-muted'), 1.6);
-           dashed(-0.35, 2.9, 0.35, -2.9, tok('--fig-muted'), 1.6);
-           dashed(0.4, 2.9, -0.25, -2.9, tok('--fig-muted'), 1.6);
-         });
-         ctx.fillStyle = tok('--fig-ink'); ctx.textAlign = 'left';
-         haloText('candidate lines', px(0.55), py(2.55));
-       }
-       if (lvl >= 2) {
-         withAlpha(lvl === 3 ? 0.6 : dim('margin', hi), function () {
-           ctx.fillStyle = tokA('--fig-blue',0.22);
-           ctx.fillRect(px(-1.5), V.padT, px(1.5) - px(-1.5), H - V.padT - V.padB);
-           dashed(-1.5, -3, -1.5, 3, tok('--fig-muted'), 1.6);
-           dashed(1.5, -3, 1.5, 3, tok('--fig-muted'), 1.6);
-           solid(0, -3, 0, 3, tok('--fig-ink'), 2.5);
-         });
-         ctx.fillStyle = tok('--fig-blue'); ctx.textAlign = 'center';
-         haloText('margin', px(-0.75), py(-2.55));
-         haloText('margin', px(0.75), py(-2.55));
-       }
-       if (lvl >= 1) withAlpha(lvl === 1 ? 1 : 0.6, function () {
-         solid(SVA.x, SVA.y, SVB.x, SVB.y, tok('--fig-ink'), 2.2);
-         ring(SVA, r + Math.round(3.5 * SC));
-         ring(SVB, r + Math.round(3.5 * SC));
-         if (lvl === 1) {
-           ctx.fillStyle = tok('--fig-ink'); ctx.textAlign = 'center';
-           haloText('closest pair', px(0), py(0.1) - Math.round(12 * SC));
-         }
-       });
-     }
-
-     var steps = [
-       {
-         caption: 'Step 1 of 4. Twelve hand-set points, six green circles of class plus one and six magenta squares of class minus one. Many lines separate them and all get every point right, so accuracy alone cannot pick one.',
-         draw: function () { drawLinear('seps'); }
-       },
-       {
-         caption: 'Step 2 of 4. The closest pair sits at horizontal position minus one point five and plus one point five, both at height zero point one. Those two support vectors decide the boundary and moving any other point changes nothing.',
-         draw: function () { drawLinear('sv'); }
-       },
-       {
-         caption: 'Step 3 of 4. The decision line is horizontal position zero and the margin lines are minus one point five and plus one point five, so the margin width is three. That is the widest separator.',
-         draw: function () { drawLinear('margin'); }
-       },
-       {
-         caption: 'Step 4 of 4. A new green point at horizontal position minus zero point six and height minus one point two lands inside the margin. Its score is plus zero point four, on the correct side but inside the margin, against a target of plus one, so its hinge charge is one minus zero point four, which is zero point six.',
-         draw: function () {
-           drawLinear('hinge');
-           var q = { x: -0.6, y: -1.2, cls: 1 }, r = Math.max(2, Math.round(3.4 * SC));
-           dot(q, r + 1);
-           ctx.beginPath();
-           ctx.arc(px(q.x), py(q.y), r + Math.round(5 * SC), 0, 2 * Math.PI);
-           ctx.strokeStyle = tok('--fig-rose'); ctx.lineWidth = Math.max(2, Math.round(2.4 * SC)); ctx.stroke();
-           dashed(q.x, q.y, -1.5, q.y, tok('--fig-rose'), 2);
-           ctx.font = '400 ' + FS + 'px sans-serif';
-           ctx.fillStyle = tok('--fig-rose'); ctx.textAlign = 'center';
-           haloText('pays a hinge', px(-0.9), py(q.y) + Math.round(26 * SC));
-         }
-       }
-     ];
-
-     var cur = 0, dots = [], i, b;
-     for (i = 0; i < steps.length; i++) {
-       b = document.createElement('button');
-       b.type = 'button';
-       b.textContent = String(i + 1);
-       b.setAttribute('aria-label', ['Step 1, candidate lines','Step 2, closest pair','Step 3, widest margin','Step 4, hinge charge'][i]);
-       (function (k) {
-         b.addEventListener('click', function () { go(k); });
-       })(i);
-       dotsEl.appendChild(b);
-       dots.push(b);
-     }
+     /* Marching squares over a GxG grid: fill the f > 0 region, then stroke
+        the zero contour. Fill polygons are built per cell from the positive
+        corners plus edge crossings, ordered around their centroid. */
+     var G = 110;
      function draw() {
        measure();
+       fit(gamma);
+       /* square plot, centered */
+       var side = Math.min(W - 2 * Math.round(12 * SC), H - 2 * Math.round(12 * SC));
+       var padL = Math.round((W - side) / 2), padT = Math.round((H - side) / 2);
+       V = { padL: padL, padT: padT, side: side };
        ctx.clearRect(0, 0, W, H);
-       steps[cur].draw();
-     }
-     function go(k) {
-       cur = Math.max(0, Math.min(steps.length - 1, k));
-       draw();
-       stepText.textContent = steps[cur].caption;
-       prevBtn.disabled = (cur === 0);
-       nextBtn.disabled = (cur === steps.length - 1);
-       for (var d = 0; d < dots.length; d++) {
-         dots[d].classList.toggle('on', d === cur);
-         if (d === cur) dots[d].setAttribute('aria-current', 'step'); else dots[d].removeAttribute('aria-current');
+       ctx.strokeStyle = tok('--fig-grid');
+       ctx.lineWidth = Math.max(1, Math.round(SC));
+       ctx.strokeRect(padL, padT, side, side);
+
+       var vals = [], i, j;
+       for (j = 0; j <= G; j++) {
+         vals.push([]);
+         var gy = -3 + 6 * j / G;
+         for (i = 0; i <= G; i++) vals[j].push(fval(-3 + 6 * i / G, gy, gamma));
        }
-       canvas.setAttribute('aria-label', 'SVM margin walkthrough. ' + steps[cur].caption);
-       syncWalkEq();
+
+       var fillP = new Path2D(), lineP = new Path2D();
+       for (j = 0; j < G; j++) {
+         for (i = 0; i < G; i++) {
+           var v00 = vals[j][i], v10 = vals[j][i + 1],
+               v11 = vals[j + 1][i + 1], v01 = vals[j + 1][i];
+           var X0 = px(-3 + 6 * i / G), X1 = px(-3 + 6 * (i + 1) / G);
+           var Y0 = py(-3 + 6 * j / G), Y1 = py(-3 + 6 * (j + 1) / G);
+           var corners = [[X0, Y0, v00], [X1, Y0, v10], [X1, Y1, v11], [X0, Y1, v01]];
+           var cross = [], e, c, t;
+           var edges = [[0, 1], [1, 2], [2, 3], [3, 0]];
+           for (e = 0; e < 4; e++) {
+             var A = corners[edges[e][0]], B = corners[edges[e][1]];
+             if ((A[2] > 0) !== (B[2] > 0)) {
+               t = A[2] / (A[2] - B[2]);
+               cross.push([A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t]);
+             }
+           }
+           if (cross.length >= 2) {
+             var poly = [];
+             for (c = 0; c < 4; c++) if (corners[c][2] > 0) poly.push([corners[c][0], corners[c][1]]);
+             for (c = 0; c < cross.length; c++) poly.push(cross[c]);
+             if (poly.length >= 3) {
+               var cx = 0, cy = 0, p;
+               for (p = 0; p < poly.length; p++) { cx += poly[p][0]; cy += poly[p][1]; }
+               cx /= poly.length; cy /= poly.length;
+               poly.sort(function (p1, p2) {
+                 return Math.atan2(p1[1] - cy, p1[0] - cx) - Math.atan2(p2[1] - cy, p2[0] - cx);
+               });
+               fillP.moveTo(poly[0][0], poly[0][1]);
+               for (p = 1; p < poly.length; p++) fillP.lineTo(poly[p][0], poly[p][1]);
+               fillP.closePath();
+             }
+             lineP.moveTo(cross[0][0], cross[0][1]);
+             lineP.lineTo(cross[1][0], cross[1][1]);
+             if (cross.length >= 4) {
+               lineP.moveTo(cross[2][0], cross[2][1]);
+               lineP.lineTo(cross[3][0], cross[3][1]);
+             }
+           } else if (v00 > 0 && v10 > 0 && v11 > 0 && v01 > 0) {
+             fillP.rect(X0, Math.min(Y0, Y1), X1 - X0, Math.abs(Y1 - Y0));
+           }
+         }
+       }
+       ctx.fillStyle = tokA('--fig-teal',0.18);
+       ctx.fill(fillP);
+       ctx.strokeStyle = tok('--fig-ink');
+       ctx.lineWidth = Math.max(2, Math.round(2.4 * SC));
+       ctx.stroke(lineP);
+
+       var k2, p, x, y, r = Math.max(2, Math.round(3.2 * SC));
+       for (k2 = 0; k2 < NP; k2++) {
+         p = RINGS[k2];
+         x = px(p.x); y = py(p.y);
+         ctx.beginPath();
+         if (p.cls === 1) { ctx.arc(x, y, r, 0, 2 * Math.PI); }
+         else { ctx.rect(x - r, y - r, 2 * r, 2 * r); }
+         ctx.fillStyle = p.cls === 1 ? tok('--fig-teal') : tok('--fig-rose');
+         ctx.fill();
+         ctx.strokeStyle = tok('--fig-bg');
+         ctx.lineWidth = Math.max(1, Math.round(1.2 * SC));
+         ctx.stroke();
+       }
      }
-     var walkDemoEl = document.getElementById('walkDemo');
-     if (walkDemoEl) walkDemoEl.wtStep = function (ordinal) { go(Math.round(ordinal)); };
-     prevBtn.addEventListener('click', function () { go(cur - 1); });
-     nextBtn.addEventListener('click', function () { go(cur + 1); });
-     document.addEventListener('sitemath:ready', syncWalkEq);
+
+     function fmtG(g) {
+       if (g >= 10) return String(Math.round(g));
+       var t = g >= 1 ? g.toFixed(2) : g.toFixed(3);
+       return t.replace(/0+$/, '').replace(/\.$/, '');
+     }
+
+     /* Slider: log gamma from 0.01 (underfit) to 64. Drags collapse through
+        rAF so the refit runs once per frame, like the C dial above. */
+     var LOGMIN = Math.log10(0.05), LOGSPAN = Math.log10(64) - LOGMIN;
+     var pendingG = null, rafId = null;
+     function gammaText() {
+       var correct = 0, i;
+       fit(gamma);
+       for (i = 0; i < NP; i++) if ((fval(RINGS[i].x, RINGS[i].y, gamma) > 0) === (RINGS[i].cls > 0)) correct++;
+       var shape = gamma < 0.3 ? 'each point reaches far, so the boundary is one large smooth region around the inner ring'
+         : (gamma <= 3 ? 'the boundary draws one ring around the inner class'
+         : 'each point reaches only its neighbors, so the called inner region breaks into small islands around single points');
+       return 'Gamma ' + fmtG(gamma) + '. At this reach ' + shape + '. Training points called correctly ' + correct + ' of 20.';
+     }
+     function showGamma() {
+       var txt = gammaText(), kst = document.getElementById('kernelStats');
+       if (kst) kst.textContent = txt;
+       var gv = document.getElementById('gVal'); if (gv) gv.textContent = fmtG(gamma);
+       slider.setAttribute('aria-valuetext', txt);
+       canvas.setAttribute('aria-label', 'Kernel gamma tool on twenty ring points, eight inner and twelve outer. ' + txt);
+       draw();
+     }
+     function applyPending() {
+       rafId = null;
+       if (pendingG === null) return;
+       gamma = pendingG; pendingG = null;
+       showGamma();
+     }
+     slider.addEventListener('input', function () {
+       var v = parseFloat(slider.value);
+       if (!isFinite(v)) v = 168;
+       v = Math.min(400, Math.max(0, v));
+       pendingG = Math.pow(10, LOGMIN + LOGSPAN * v / 400);
+       if (rafId === null && typeof requestAnimationFrame === 'function') {
+         rafId = requestAnimationFrame(applyPending);
+       } else if (rafId === null) {
+         applyPending();
+       }
+     });
      if (typeof window !== 'undefined' && window.addEventListener) {
        window.addEventListener('resize', draw);
      }
-     go(0);
+
+     /* Narration stages, idempotent: 0 low gamma, 1 rest, 2 high, 3 max. */
+     var kernelDemoEl = document.getElementById('kernelDemo');
+     if (kernelDemoEl) kernelDemoEl.wtStep = function (ordinal) {
+       var stops = [0, 168, 300, 400];
+       var v = stops[Math.max(0, Math.min(stops.length - 1, Math.round(ordinal)))];
+       slider.value = String(v);
+       gamma = Math.pow(10, LOGMIN + LOGSPAN * v / 400);
+       showGamma();
+     };
+
+     gamma = Math.pow(10, LOGMIN + LOGSPAN * 168 / 400);
+     showGamma();
   if (window.MutationObserver) new MutationObserver(function(){ draw(); }).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 
    })();

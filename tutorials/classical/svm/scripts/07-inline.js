@@ -22,4 +22,3 @@
       btn.style.minWidth = Math.ceil(max) + 'px';
     });
   })();
-

@@ -89,6 +89,7 @@
     "squeeze-excitation.html": "https://notebook.google.com/notebook/ebf65e9e-5305-4251-9f52-2cf1f3ebde5a",
     "efficientnet.html": "https://notebook.google.com/notebook/bfea6025-4834-41d0-a1ec-59344ed10a44",
     "rnn.html": "https://notebook.google.com/notebook/7bc5c2b3-28a4-4f84-bced-fd2bda84c14c",
+    "gru.html": "https://notebook.google.com/notebook/a09c7d6f-5bb9-4266-ae35-dff7f5ee8a32",
     "gru-lstm.html": "https://notebook.google.com/notebook/90ba85d8-5d74-4adb-a040-ac2a4ccee32a",
     "lora.html": "https://notebook.google.com/notebook/3f2260d3-8426-42e9-9538-48ba8d52662b",
     "conformer.html": "https://notebook.google.com/notebook/9ae83fb6-49b8-4966-b051-6f78671d2bde",

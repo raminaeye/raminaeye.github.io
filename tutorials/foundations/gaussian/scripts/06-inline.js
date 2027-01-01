@@ -22,11 +22,11 @@
   SD.el('rect', {x: SX, y: PY, width: SW, height: PH, style: 'fill:var(--fig-panel);stroke:var(--fig-grid)'}, root);
   var marg = SD.el('path', {id: 'fig-9-before-bell', style: 'fill:none;stroke:var(--fig-muted);stroke-width:2.5px'}, root);
   var cond = SD.el('path', {id: 'fig-9-given-bell', style: 'fill:var(--fig-violet);fill-opacity:.18;stroke:var(--fig-violet);stroke-width:3px'}, root);
-  SD.txt('heard Y, drag across', {id: 'fig-9-heard-axis', x: PX + PW / 2, y: PY + PH + 46, 'text-anchor': 'middle', style: 'font-size:11px;font-weight:400;fill:var(--fig-ink)'}, root);
-  SD.txt('\u2191 speech S', {id: 'fig-9-speech-axis', x: PX + 6, y: PY + 18, style: 'font-size:11px;font-weight:400;fill:var(--fig-muted)'}, root);
-  SD.txt('speech S', {id: 'fig-9-speech-side', x: 296, y: PY + PH + 26, 'text-anchor': 'end', style: 'font-size:11px;font-weight:400;fill:var(--fig-ink)'}, root);
-  SD.txt('gray, before hearing', {id: 'fig-9-gray-label', x: 2, y: PY + PH + 66, style: 'font-size:11px;font-weight:400;fill:var(--fig-muted)'}, root);
-  SD.txt('purple, given Y', {id: 'fig-9-purple-label', x: 298, y: PY + PH + 66, 'text-anchor': 'end', style: 'font-size:11px;font-weight:400;fill:var(--fig-violet)'}, root);
+  SD.txt('heard Y, drag across', {id: 'fig-9-heard-axis', x: PX + PW / 2, y: PY + PH + 46, 'text-anchor': 'middle', style: 'font-size:13px;font-weight:400;fill:var(--fig-ink)'}, root);
+  SD.txt('\u2191 speech S', {id: 'fig-9-speech-axis', x: PX + 6, y: PY + 18, style: 'font-size:13px;font-weight:400;fill:var(--fig-muted)'}, root);
+  SD.txt('speech S', {id: 'fig-9-speech-side', x: 296, y: PY + PH + 26, 'text-anchor': 'end', style: 'font-size:13px;font-weight:400;fill:var(--fig-ink)'}, root);
+  SD.txt('gray, before hearing', {id: 'fig-9-gray-label', x: 2, y: PY + PH + 66, style: 'font-size:13px;font-weight:400;fill:var(--fig-muted)'}, root);
+  SD.txt('purple, given Y', {id: 'fig-9-purple-label', x: 298, y: PY + PH + 66, 'text-anchor': 'end', style: 'font-size:13px;font-weight:400;fill:var(--fig-violet)'}, root);
   var handle = SD.el('polygon', {id: 'fig-9-handle', style: 'fill:var(--fig-violet);touch-action:none', 'class': 'tl-handle', tabindex: '0', role: 'slider',
     'aria-label': 'Heard value. Left and right arrow keys move it, Home and End jump to its ends.', 'aria-valuemin': '-4', 'aria-valuemax': '4'}, root);
   var xi = document.getElementById('slXi'), Y0 = 2.0, HALF = 0.3;

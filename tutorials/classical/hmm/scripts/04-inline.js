@@ -7,22 +7,22 @@
   var loopR = SD.el('path', {d: 'M222,52 C198,8 266,8 242,52', style: 'fill:none;stroke:var(--fig-blue)'}, svg);
   SD.el('circle', {cx: 68, cy: 62, r: 15, style: 'fill:var(--fig-panel);stroke:var(--fig-amber);stroke-width:3px'}, svg);
   SD.el('circle', {cx: 232, cy: 62, r: 15, style: 'fill:var(--fig-panel);stroke:var(--fig-blue);stroke-width:3px'}, svg);
-  SD.txt('sunny', {x: 68, y: 96, 'text-anchor': 'middle', style: 'font-size:11px;font-weight:400;fill:var(--fig-amber)'}, svg);
-  SD.txt('rainy', {x: 232, y: 96, 'text-anchor': 'middle', style: 'font-size:11px;font-weight:400;fill:var(--fig-blue)'}, svg);
-  SD.txt('rainy leaves', {x: 150, y: 52, 'text-anchor': 'middle', style: 'font-size:11px'}, svg);
-  SD.txt('more often', {x: 150, y: 70, 'text-anchor': 'middle', style: 'font-size:11px'}, svg);
+  SD.txt('sunny', {x: 68, y: 96, 'text-anchor': 'middle', style: 'font-size:13px;font-weight:400;fill:var(--fig-amber)'}, svg);
+  SD.txt('rainy', {x: 232, y: 96, 'text-anchor': 'middle', style: 'font-size:13px;font-weight:400;fill:var(--fig-blue)'}, svg);
+  SD.txt('rainy leaves', {x: 150, y: 52, 'text-anchor': 'middle', style: 'font-size:13px'}, svg);
+  SD.txt('more often', {x: 150, y: 70, 'text-anchor': 'middle', style: 'font-size:13px'}, svg);
   var cells = [];
   for (i = 0; i < 120; i++) cells.push(SD.el('rect', {x: 21 + (i % 20) * 13, y: 108 + Math.floor(i / 20) * 13, width: 12, height: 12, rx: 2}, svg));
   var GY0 = 214, GY1 = 264, GX0 = 22, GX1 = 290, ymax = 0.6;
   function gy(v){ return GY1 - v / ymax * (GY1 - GY0); }
   SD.el('line', {x1: GX0, y1: GY1, x2: GX1, y2: GY1, style: 'stroke:var(--fig-muted);stroke-width:1.5px'}, svg);
   SD.el('line', {x1: GX0, y1: gy(1 / 3), x2: GX1, y2: gy(1 / 3), style: 'stroke:var(--fig-teal);stroke-width:2px;stroke-dasharray:6 4'}, svg);
-  SD.txt('long-run share', {x: GX1 - 3, y: gy(1 / 3) - 8, 'text-anchor': 'end', style: 'font-size:11px;fill:var(--fig-teal);font-weight:400'}, svg);
-  SD.txt('rainy share so far', {x: GX0, y: GY0 - 6, style: 'font-size:11px;fill:var(--fig-blue)'}, svg);
-  SD.txt('0', {x: GX0 - 2, y: GY1 + 17, style: 'font-size:11px;fill:var(--fig-muted)'}, svg);
-  SD.txt('5000 days', {x: GX1, y: GY1 + 17, 'text-anchor': 'end', style: 'font-size:11px;fill:var(--fig-muted)'}, svg);
-  SD.txt('0.6', {x: GX0, y: GY0 + 14, style: 'font-size:11px;fill:var(--fig-muted);stroke:var(--fig-bg);stroke-width:3px;paint-order:stroke'}, svg);
-  SD.txt('0', {x: GX0, y: GY1 - 4, style: 'font-size:11px;fill:var(--fig-muted)'}, svg);
+  SD.txt('long-run share', {x: GX1 - 3, y: gy(1 / 3) - 8, 'text-anchor': 'end', style: 'font-size:13px;fill:var(--fig-teal);font-weight:400'}, svg);
+  SD.txt('rainy share so far', {x: GX0, y: GY0 - 6, style: 'font-size:13px;fill:var(--fig-blue)'}, svg);
+  SD.txt('0', {x: GX0 - 2, y: GY1 + 17, style: 'font-size:13px;fill:var(--fig-muted)'}, svg);
+  SD.txt('5000 days', {x: GX1, y: GY1 + 17, 'text-anchor': 'end', style: 'font-size:13px;fill:var(--fig-muted)'}, svg);
+  SD.txt('0.6', {x: GX0, y: GY0 + 14, style: 'font-size:13px;fill:var(--fig-muted);stroke:var(--fig-bg);stroke-width:3px;paint-order:stroke'}, svg);
+  SD.txt('0', {x: GX0, y: GY1 - 4, style: 'font-size:13px;fill:var(--fig-muted)'}, svg);
   var line = SD.el('path', {style: 'fill:none;stroke:var(--fig-blue);stroke-width:2.5px'}, svg);
   function draw(){
     var s = +sl.value, st = 0, rain = 0, d = '';
@@ -53,19 +53,19 @@
   var X0 = 16, CW = 9, TW = 8;
   function cx(t){ return X0 + t * CW; }
   var gR = SD.el('g', {}, svg), gT = SD.el('g', {}, svg), gV = SD.el('g', {}, svg);
-  SD.txt('rolls (sixes drawn tall)', {x: X0, y: 14, style: 'font-size:11px;fill:var(--fig-muted)'}, svg);
-  SD.txt('real die', {x: X0, y: 82, style: 'font-size:11px;fill:var(--fig-muted)'}, svg);
-  SD.txt('Viterbi picks', {x: X0, y: 118, style: 'font-size:11px;fill:var(--fig-muted)'}, svg);
-  SD.txt('chance loaded', {x: X0, y: 154, style: 'font-size:11px;fill:var(--fig-amber)'}, svg);
+  SD.txt('rolls (sixes drawn tall)', {x: X0, y: 14, style: 'font-size:13px;fill:var(--fig-muted)'}, svg);
+  SD.txt('real die', {x: X0, y: 82, style: 'font-size:13px;fill:var(--fig-muted)'}, svg);
+  SD.txt('Viterbi picks', {x: X0, y: 118, style: 'font-size:13px;fill:var(--fig-muted)'}, svg);
+  SD.txt('chance loaded', {x: X0, y: 154, style: 'font-size:13px;fill:var(--fig-amber)'}, svg);
   var GY0 = 160, GY1 = 214;
   SD.el('line', {x1: X0, y1: GY1, x2: cx(29) + TW, y2: GY1, style: 'stroke:var(--fig-muted);stroke-width:1px'}, svg);
   SD.el('line', {x1: X0, y1: (GY0 + GY1) / 2, x2: cx(29) + TW, y2: (GY0 + GY1) / 2, style: 'stroke:var(--fig-grid);stroke-width:1px;stroke-dasharray:4 3'}, svg);
-  SD.txt('1', {x: X0, y: GY0 + 14, style: 'font-size:11px;fill:var(--fig-muted)'}, svg);
-  SD.txt('one half', {x: cx(29) + TW, y: (GY0 + GY1) / 2 - 6, 'text-anchor': 'end', style: 'font-size:11px;fill:var(--fig-muted)'}, svg);
-  SD.txt('0', {x: X0, y: GY1 + 15, style: 'font-size:11px;fill:var(--fig-muted);stroke:var(--fig-bg);stroke-width:3px;paint-order:stroke'}, svg);
+  SD.txt('1', {x: X0, y: GY0 + 14, style: 'font-size:13px;fill:var(--fig-muted)'}, svg);
+  SD.txt('one half', {x: cx(29) + TW, y: (GY0 + GY1) / 2 - 6, 'text-anchor': 'end', style: 'font-size:13px;fill:var(--fig-muted)'}, svg);
+  SD.txt('0', {x: X0, y: GY1 + 15, style: 'font-size:13px;fill:var(--fig-muted);stroke:var(--fig-bg);stroke-width:3px;paint-order:stroke'}, svg);
   var curve = SD.el('path', {style: 'fill:var(--fig-amber);fill-opacity:.15;stroke:var(--fig-amber);stroke-width:2.5px'}, svg);
-  SD.txt('fair', {x: 226, y: 14, 'text-anchor': 'end', style: 'font-size:11px;font-weight:400;fill:var(--fig-blue)'}, svg);
-  SD.txt('loaded', {x: 284, y: 14, 'text-anchor': 'end', style: 'font-size:11px;font-weight:400;fill:var(--fig-rose)'}, svg);
+  SD.txt('fair', {x: 226, y: 14, 'text-anchor': 'end', style: 'font-size:13px;font-weight:400;fill:var(--fig-blue)'}, svg);
+  SD.txt('loaded', {x: 284, y: 14, 'text-anchor': 'end', style: 'font-size:13px;font-weight:400;fill:var(--fig-rose)'}, svg);
   function model(p){ return [[1 - p, p], [2 * p, 1 - 2 * p]]; }
   function viterbi(o, p){ var A = model(p), lA = A.map(function(r){ return r.map(Math.log); }), d = [Math.log(0.5) + Math.log(B[0][o[0]]), Math.log(0.5) + Math.log(B[1][o[0]])], back = [];
     for (var t = 1; t < o.length; t++) { var nd = [], bk = []; for (var j = 0; j < 2; j++) { var a = d[0] + lA[0][j], b = d[1] + lA[1][j]; bk.push(a >= b ? 0 : 1); nd.push(Math.max(a, b) + Math.log(B[j][o[t]])); } back.push(bk); d = nd; }
@@ -109,10 +109,10 @@
   var X0 = 30, CW = 32, YF = 66, YL = 128;
   function X(t){ return X0 + t * CW; }
   var COL = ['var(--fig-blue)', 'var(--fig-rose)'];
-  SD.el('rect', {y: YF - 9, width: 14, height: 18, rx: 3, style: 'fill:var(--fig-blue)'}, svg); SD.txt('F', {x: 7, y: YF + 5, 'text-anchor': 'middle', style: 'font-size:11px;font-weight:400;fill:var(--fig-panel)'}, svg);
-  SD.el('rect', {y: YL - 9, width: 14, height: 18, rx: 3, style: 'fill:var(--fig-rose)'}, svg); SD.txt('L', {x: 7, y: YL + 5, 'text-anchor': 'middle', style: 'font-size:11px;font-weight:400;fill:var(--fig-panel)'}, svg);
-  for (t = 0; t < 9; t++) SD.txt(String(R[t]), {x: X(t), y: 24, 'text-anchor': 'middle', style: 'font-size:11px;font-weight:' + 400 + ';fill:' + (R[t] === 6 ? 'var(--fig-rose)' : 'var(--fig-ink)')}, svg);
-  SD.txt('roll', {x: 0, y: 24, style: 'font-size:11px;fill:var(--fig-muted)'}, svg);
+  SD.el('rect', {y: YF - 9, width: 14, height: 18, rx: 3, style: 'fill:var(--fig-blue)'}, svg); SD.txt('F', {x: 7, y: YF + 5, 'text-anchor': 'middle', style: 'font-size:13px;font-weight:400;fill:var(--fig-panel)'}, svg);
+  SD.el('rect', {y: YL - 9, width: 14, height: 18, rx: 3, style: 'fill:var(--fig-rose)'}, svg); SD.txt('L', {x: 7, y: YL + 5, 'text-anchor': 'middle', style: 'font-size:13px;font-weight:400;fill:var(--fig-panel)'}, svg);
+  for (t = 0; t < 9; t++) SD.txt(String(R[t]), {x: X(t), y: 24, 'text-anchor': 'middle', style: 'font-size:13px;font-weight:' + 400 + ';fill:' + (R[t] === 6 ? 'var(--fig-rose)' : 'var(--fig-ink)')}, svg);
+  SD.txt('roll', {x: 0, y: 24, style: 'font-size:13px;fill:var(--fig-muted)'}, svg);
   var gA = SD.el('g', {}, svg), gC = SD.el('g', {}, svg);
   var S = 0, MAX = 9, timer = null;
   function y(k){ return k ? YL : YF; }

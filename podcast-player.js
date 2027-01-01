@@ -57,6 +57,7 @@
     "sentencepiece.html": "https://notebooklm.google.com/notebook/baea4420-3c8a-4a0f-85c1-c73eec6ae033",
     "beam-search.html": "https://notebook.google.com/notebook/88c06a71-686f-4bfb-aaea-45933826982e",
     "sampling.html": "https://notebook.google.com/notebook/6e6ad94c-f4e6-4b26-a7c7-152ecfb62dcf",
+    "speculative-decoding.html": "https://notebook.google.com/notebook/d33d3a6b-9fc9-4cd4-91d5-b1a68246eeef",
     "moe-bias-balancing.html": "https://notebooklm.google.com/notebook/90a72ae9-de0a-44b4-b11a-e35a812d52fe",
     "moe-expert-parallelism.html": "https://notebooklm.google.com/notebook/11b239af-0e87-4e9d-a8a1-c8bd109e88a9",
     "probes.html": "https://notebooklm.google.com/notebook/98d723eb-ad45-42d0-ab84-dd4037122b83",

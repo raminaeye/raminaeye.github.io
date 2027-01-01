@@ -13157,3 +13157,18 @@ The owner said to use the latest skills and to fix the LTI chain change if it br
 
 - Remaining Batch 5 pages: `agents-intro`, `retool`, `toolformer`, `audio-signals`, `fourier`, `nas-one-shot`, `normalization-quantization`, `quantization-debugging`, `decoding`, `muse-glimmer-1-0`, `muse-glimmer-1-5`, `muse-spark-open`, `probes`, `qformer`, `sentencepiece`, `subword-tokenization`, `multitask-intro`, `multitask-training-loop`, `dpo`, `rl`, `rl-policy-gradients`, `sac`, `ssl`, `loop-transformers`.
 - Muse: no LTI listen-check is owed for this figure pass.
+
+## NAS supernet figure handoff for Muse, 2027-01-01 18:10 UTC
+
+The owner said to continue Batch 5 from fresh `origin/main` and to follow the latest skills. No audio file, transcript, or R2 object was changed.
+
+### Main chat
+
+#### Feedback
+
+- `work` for Muse. `nas-one-shot` Figure 2 is now two drawings: layers 1 and 2, then layer 3. The green path still marks conv 5x5, skip, and conv 3x3. Every part id is unchanged. The page has no walkthrough sidecar, so no audio listen-check is needed.
+
+#### Remaining task list
+
+- Remaining Batch 5 pages: `agents-intro`, `retool`, `toolformer`, `audio-signals`, `fourier`, `normalization-quantization`, `quantization-debugging`, `decoding`, `muse-glimmer-1-0`, `muse-glimmer-1-5`, `muse-spark-open`, `probes`, `qformer`, `sentencepiece`, `subword-tokenization`, `multitask-intro`, `multitask-training-loop`, `dpo`, `rl`, `rl-policy-gradients`, `sac`, `ssl`, `loop-transformers`.
+- Muse: no nas-one-shot listen-check is owed for this figure pass.

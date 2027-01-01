@@ -16,7 +16,7 @@
   el('line', {x1: 14, y1: O.y, x2: 346, y2: O.y, style: 'stroke:var(--fig-border);stroke-width:1.2px'});
   el('line', {x1: O.x, y1: 14, x2: O.x, y2: 342, style: 'stroke:var(--fig-border);stroke-width:1.2px'});
   var arc = el('path', {style: 'fill:none;stroke:var(--fig-ink);stroke-width:1.6px'});
-  var th = tx('\u03b8', {style: 'font-size:11.9px;font-style:italic;fill:var(--fig-ink)', 'text-anchor': 'middle'});
+  var th = tx('\u03b8', {style: 'font-size:13px;font-style:italic;fill:var(--fig-ink)', 'text-anchor': 'middle'});
   var defs2 = el('defs', {});
   function mkMarker(id, color){ var m = el('marker', {id: id, viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 11, markerHeight: 11, markerUnits: 'userSpaceOnUse', orient: 'auto-start-reverse'}, defs2);
     el('path', {d: 'M 1 1.5 L 9 5 L 1 8.5 z', style: 'fill:' + color + ';stroke:none'}, m); }
@@ -26,8 +26,8 @@
     a.l.setAttribute('x1', O.x); a.l.setAttribute('y1', O.y); a.l.setAttribute('x2', p.x); a.l.setAttribute('y2', p.y); }
   var aq = arrow('var(--fig-blue)', 'f2-arr-blue'), ak = arrow('var(--fig-amber)', 'f2-arr-amber');
   setArrow(aq, q); var pq = P(q);
-  var ql = tx('query q', {x: pq.x - 14, y: pq.y + 6, 'text-anchor': 'end', style: 'font-size:11.9px;font-weight:400;fill:var(--fig-blue)'});
-  var kl = tx('', {'text-anchor': 'middle', style: 'font-size:11.9px;font-weight:400;fill:var(--fig-amber);paint-order:stroke;stroke:var(--fig-panel);stroke-width:4px'});
+  var ql = tx('query q', {x: pq.x - 14, y: pq.y + 6, 'text-anchor': 'end', style: 'font-size:13px;font-weight:400;fill:var(--fig-blue)'});
+  var kl = tx('', {'text-anchor': 'middle', style: 'font-size:13px;font-weight:400;fill:var(--fig-amber);paint-order:stroke;stroke:var(--fig-panel);stroke-width:4px'});
   var sq = el('rect', {width: 18, height: 18, rx: 2, tabindex: 0, role: 'slider', 'aria-label': 'Stretch the key. Arrow keys change its length, Home and End jump to its ends', style: 'fill:var(--fig-panel);stroke:var(--fig-amber);stroke-width:2.5px;pointer-events:none'});
   var tip = el('circle', {r: 11, tabindex: 0, role: 'slider', 'aria-label': 'Turn the key. Arrow keys change its angle, Home and End jump to its ends', style: 'fill:var(--fig-amber);fill-opacity:.25;stroke:var(--fig-amber);stroke-width:2.5px;pointer-events:none'});
   /* transparent touch targets, about 45 px across at 360 px; the grip's is drawn last so it is on top */
@@ -36,13 +36,13 @@
   /* a touch that starts on a handle never scrolls the page; anywhere else on the plot the page scrolls (pan-y) */
   [tipHit, sqHit].forEach(function(h){ h.addEventListener('touchstart', function(ev){ ev.preventDefault(); }, {passive: false}); });
   function bar(y, label, mk, lo, hi){
-    tx(lo, {x: BL, y: y + 40, 'text-anchor': 'middle', style: 'font-size:11.9px;fill:var(--fig-muted)'});
-    tx('0', {x: BL + BW / 2, y: y + 40, 'text-anchor': 'middle', style: 'font-size:11.9px;fill:var(--fig-muted)'});
-    tx(hi, {x: BL + BW, y: y + 40, 'text-anchor': 'middle', style: 'font-size:11.9px;fill:var(--fig-muted)'});
+    tx(lo, {x: BL, y: y + 40, 'text-anchor': 'middle', style: 'font-size:13px;fill:var(--fig-muted)'});
+    tx('0', {x: BL + BW / 2, y: y + 40, 'text-anchor': 'middle', style: 'font-size:13px;fill:var(--fig-muted)'});
+    tx(hi, {x: BL + BW, y: y + 40, 'text-anchor': 'middle', style: 'font-size:13px;fill:var(--fig-muted)'});
     el('circle', {cx: 22, cy: y - 6, r: 11, style: 'fill:var(--fig-ink)'});
-    tx(mk, {x: 22, y: y - 6, 'text-anchor': 'middle', 'dominant-baseline': 'central', style: 'font-size:11.9px;font-weight:400;fill:var(--fig-panel)'});
-    tx(label, {x: 39, y: y, style: 'font-size:11.9px;fill:var(--fig-ink)'});
-    var val = tx('', {x: 350, y: y, 'text-anchor': 'end', style: 'font-size:11.9px;font-weight:400;fill:var(--fig-ink)'});
+    tx(mk, {x: 22, y: y - 6, 'text-anchor': 'middle', 'dominant-baseline': 'central', style: 'font-size:13px;font-weight:400;fill:var(--fig-panel)'});
+    tx(label, {x: 39, y: y, style: 'font-size:13px;fill:var(--fig-ink)'});
+    var val = tx('', {x: 350, y: y, 'text-anchor': 'end', style: 'font-size:13px;font-weight:400;fill:var(--fig-ink)'});
     el('rect', {x: BL, y: y + 8, width: BW, height: 16, rx: 3, style: 'fill:var(--fig-grid)'});
     var f = el('rect', {y: y + 8, height: 16, style: 'fill:var(--fig-violet)'});
     el('line', {x1: BL + BW / 2, y1: y + 4, x2: BL + BW / 2, y2: y + 28, style: 'stroke:var(--fig-ink);stroke-width:1.5px'});
@@ -166,8 +166,8 @@
     a.l.style.display = '';
     a.l.setAttribute('x1', O.x); a.l.setAttribute('y1', O.y); a.l.setAttribute('x2', p.x); a.l.setAttribute('y2', p.y); }
   var e1 = arrow(BLUE, 'f5-arr-blue'), e2 = arrow(ORANGE, 'f5-arr-amber');
-  var lab = [el('text', {'text-anchor': 'middle', style: 'font-size:11.9px;font-weight:400;fill:' + BLUE + ';paint-order:stroke;stroke:var(--fig-panel);stroke-width:4px;stroke-linejoin:round'}, top),
-             el('text', {'text-anchor': 'middle', style: 'font-size:11.9px;font-weight:400;fill:' + ORANGE + ';paint-order:stroke;stroke:var(--fig-panel);stroke-width:4px;stroke-linejoin:round'}, top)];
+  var lab = [el('text', {'text-anchor': 'middle', style: 'font-size:13px;font-weight:400;fill:' + BLUE + ';paint-order:stroke;stroke:var(--fig-panel);stroke-width:4px;stroke-linejoin:round'}, top),
+             el('text', {'text-anchor': 'middle', style: 'font-size:13px;font-weight:400;fill:' + ORANGE + ';paint-order:stroke;stroke:var(--fig-panel);stroke-width:4px;stroke-linejoin:round'}, top)];
   /* tip rings (focusable, arrow keys move them) and, on top, transparent touch circles */
   var ring = [el('circle', {r: 9, tabindex: 0, role: 'slider', 'aria-label': 'Column 1 tip, w11 and w21. Arrow keys move it, Home and End jump it across to its ends', style: 'fill:' + BLUE + ';fill-opacity:.25;stroke:' + BLUE + ';stroke-width:2.5px;pointer-events:none'}),
               el('circle', {r: 9, tabindex: 0, role: 'slider', 'aria-label': 'Column 2 tip, w12 and w22. Arrow keys move it, Home and End jump it across to its ends', style: 'fill:' + ORANGE + ';fill-opacity:.25;stroke:' + ORANGE + ';stroke-width:2.5px;pointer-events:none'})];
@@ -175,8 +175,8 @@
   /* a touch that starts on a tip never scrolls the page; anywhere else on the plot the page scrolls (pan-y) */
   hit.forEach(function(h){ h.addEventListener('touchstart', function(ev){ ev.preventDefault(); }, {passive: false}); });
   /* band under the plot: the area on the left, the state on the right */
-  var areaT = el('text', {x: 20, y: 360, 'text-anchor': 'start', style: 'font-size:11.9px;font-weight:400'});
-  var stateT = el('text', {x: 340, y: 360, 'text-anchor': 'end', style: 'font-size:11.9px;font-weight:400'});
+  var areaT = el('text', {x: 20, y: 360, 'text-anchor': 'start', style: 'font-size:13px;font-weight:400'});
+  var stateT = el('text', {x: 340, y: 360, 'text-anchor': 'end', style: 'font-size:13px;font-weight:400'});
   function segHits(b, x1, y1, x2, y2, pad){ for (var i = 0; i <= 48; i++) { var x = x1 + (x2 - x1) * i / 48, y = y1 + (y2 - y1) * i / 48;
       if (x > b.x - pad && x < b.x + b.width + pad && y > b.y - pad && y < b.y + b.height + pad) return true; } return false; }
   function boxHits(a, b, pad){ return a.x < b.x + b.width + pad && b.x < a.x + a.width + pad && a.y < b.y + b.height + pad && b.y < a.y + a.height + pad; }

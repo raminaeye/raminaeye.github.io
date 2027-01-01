@@ -14,8 +14,10 @@
 
 ## Drawing rules
 
-- Cute adult cartoon, about 5.5 heads tall, head narrower than shoulders (soft cute, artifact-free human painting look — not realistic/creepy, not bobblehead, not caricature).
-- Loose ink outlines, flat watercolor, visible paper grain.
+- Cute adult cartoon / refined editorial watercolor illustration, about 5.5 heads tall, head narrower than shoulders (artifact-free human painting look — not bobblehead, not caricature).
+- **Model-sheet face fidelity parity (CRITICAL):** Spread faces MUST match the exact semi-realistic facial detail, eye/nose/cheekbone shading, and painterly hair strands of the locked face sheet and ~5.5-head model sheet. NEVER let a wide room downgrade character faces into flat simplified comic-strip dot-eyes or cartoon lines.
+- Frame scenes close enough (characters ~25–35% of frame height, or run a high-res face-refinement pass on zoomed crops) so every Friend's face has enough pixels to preserve full model-sheet realism and likeness.
+- Loose ink outlines, painterly watercolor washes, visible paper grain.
 - Calm natural expressions, normal-sized eyes, tidy hair (never manic, wild, ugly, or distorted).
 - Never glossy rendering. Never code drawn basic shapes.
 - Faces, heights, and equal body proportions (including seated scale — never shrink Chandler or Joey) stay locked from the model sheet; outfits, poses, and activities vary on every page.

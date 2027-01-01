@@ -58,6 +58,7 @@ class TestArtDeliverable(unittest.TestCase):
         bad["facing_viewer_count"] = 3
         bad["decoys_max_shared_traits"] = 2
         bad["zoomed_faces_audited"] = False
+        bad["face_fidelity_matches_model_sheet"] = False
         bad["all_six_friends_present_and_unique"] = False
         bad["seated_and_standing_scale_equal"] = False
         bad["one_episode_unique_props_only"] = False
@@ -72,6 +73,7 @@ class TestArtDeliverable(unittest.TestCase):
         self.assertTrue(any("ART-SPREAD-3" in e for e in errs), errs)
         self.assertTrue(any("ART-SPREAD-4" in e for e in errs), errs)
         self.assertTrue(any("zoomed_faces_audited" in e for e in errs), errs)
+        self.assertTrue(any("face_fidelity_matches_model_sheet" in e for e in errs), errs)
         self.assertTrue(any("all_six_friends_present_and_unique" in e for e in errs), errs)
         self.assertTrue(any("seated_and_standing_scale_equal" in e for e in errs), errs)
         self.assertTrue(any("one_episode_unique_props_only" in e for e in errs), errs)

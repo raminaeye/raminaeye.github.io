@@ -11,7 +11,7 @@
 
 ## Checks
 
-- Audit **zoomed faces** before sending (including side characters like Janice); any ugly, creepy, distorted, or caricatured face fails the whole page. A worker's "audit passed" claim is never proof without zoomed inspection.
+- Audit **zoomed faces side-by-side against the locked model sheet** before sending (including side characters like Janice); any ugly, creepy, distorted, caricatured, OR simplified/flattened cartoon face that drops below the model sheet's semi-realistic painterly fidelity fails the whole page. A worker's "audit passed" claim is never proof without zoomed side-by-side inspection.
 - All 6 Friends are present and unique (zero missing Friends, zero duplicated Friends).
 - Heights and body proportions match the locked ~5.5-head model sheet — including **seated scale** and equal Joey/Chandler body size (zero face or body-size drift; not realistic/creepy, not bobblehead).
 - Characters have distinct outfits and activities per page, turned profile or 3/4 toward each other — nobody facing the viewer or lined up in the front row.

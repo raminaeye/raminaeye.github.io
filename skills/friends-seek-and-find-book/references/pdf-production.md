@@ -2,7 +2,7 @@
 
 ## Structure
 
-- Wide panoramic double-page landscape pages throughout (default `20in x 9.5in` / `~2.1:1` double-page spread matching stitched `>=2200px`-wide panoramas so readers can zoom in sharply without blur; `16:9` allowed for single-panel drafts).
+- Wide panoramic double-page landscape pages throughout (default `20in x 8.5–9.5in` / `~2.1:1–2.48:1` double-page spread matching stitched `>=2200px`-wide panoramas so readers can zoom in sharply without blur; `16:9` allowed for single-panel drafts only).
 - One full-bleed panoramic spread per location or event, zero overlay text covering artwork.
 - A tick list leaf after the spreads (or per section), tiered by difficulty.
 - Hints separated from answers.

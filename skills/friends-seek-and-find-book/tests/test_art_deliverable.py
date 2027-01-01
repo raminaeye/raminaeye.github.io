@@ -105,6 +105,11 @@ class TestArtDeliverable(unittest.TestCase):
 
     def test_blank_template_joey_ref_and_zoomed_crop_paths(self):
         mod = _load_tool()
+        for kind in ("face_sheet", "model_sheet", "spread", "comic_strip"):
+            blank_tpl = mod.build_template(kind, blank=True)
+            errs = mod.validate_deliverable(blank_tpl)
+            self.assertTrue(errs, f"Blank {kind} template must fail validation")
+
         blank_spread = mod.build_template("spread", blank=True)
         errs = mod.validate_deliverable(blank_spread)
         self.assertTrue(any("zoomed_faces_audited" in e for e in errs), errs)
@@ -112,6 +117,22 @@ class TestArtDeliverable(unittest.TestCase):
         self.assertTrue(any("zoomed_crop_paths" in e for e in errs), errs)
         self.assertTrue(any("joey_chandler_ref" in e for e in errs), errs)
         self.assertTrue(any("UNTESTED" in e for e in errs), errs)
+
+        # Deleting mandatory spread keys must also fail (cannot bypass by omitting key)
+        omitted = mod.build_template("spread")
+        del omitted["joey_chandler_ref"]
+        del omitted["zoomed_crop_paths"]
+        del omitted["panoramic_zoom_detail"]
+        o_errs = mod.validate_deliverable(omitted)
+        self.assertTrue(any("joey_chandler_ref" in e for e in o_errs), o_errs)
+        self.assertTrue(any("zoomed_crop_paths" in e for e in o_errs), o_errs)
+        self.assertTrue(any("panoramic_zoom_detail" in e for e in o_errs), o_errs)
+
+        # Face sheet missing any of the 6 Friends fails
+        short_fs = mod.build_template("face_sheet")
+        short_fs["characters"] = short_fs["characters"][:3]
+        fs_errs = mod.validate_deliverable(short_fs)
+        self.assertTrue(any("ART-FACE-3" in e for e in fs_errs), fs_errs)
 
 
 if __name__ == "__main__":

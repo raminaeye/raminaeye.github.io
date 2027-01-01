@@ -34,8 +34,10 @@ Every session and agent operates within an explicit boundary so parallel lanes n
 ## Decision and Grant Sheet Safety
 
 1. **A blank is never a yes:** Keep recommendations visibly separate from owner decisions. Never fill an owner blank from memory, stale counts, or a relayed summary.
-2. **Self-contained approval sentences:** Every signed grant or decision sentence carries its own exact scope, target file/package, verified `HEAD`, expiry/supersession, fixed rejection options, and zero unresolved brackets. A landed predecessor unlocks nothing for the next queued package.
-3. **Honest bounded reads:** When reading a large file in slices, record the exact line range read, total file lines at close, and unread edges by line number so a partial read never reads as a full-file read.
+2. **Separate decision blanks from slot-time reads:** Keep real owner decisions (which fix/design to pick) strictly separate from slot-time runtime reads (`HEAD`, cache tokens, resulting hashes/durations). Fill runtime reads at the landing slot so lanes do not keep repeating the same go-ahead ask.
+3. **Plain go-ahead (`"go stop asking"`) boundary:** Once the user gives a plain go-ahead within already-authorized queue scope, execute the next buildable item without repeating the same ask. A plain go-ahead never overrides a nonzero audit gate, an active hold, or an unnamed destructive/owner decision.
+4. **Self-contained approval sentences & exact sourcing:** Every signed grant or decision sentence carries its own exact scope, target file/package, verified `HEAD`, expiry/supersession, fixed rejection options, and zero unresolved brackets. A landed predecessor unlocks nothing for the next queued package. Every provenance or sourcing claim (e.g., transcript `about` field) names the exact source unit and source field per line.
+5. **Honest bounded reads, guard state & sweep counts:** When reading a large file in slices, record the exact line range read, total file lines at close, and unread edges by line number. Distinguish guard `never run` from `exit 0` honestly (and verify the repo root before running `skill_guard.py`). On backlog sweeps, state sweep time and keep distinct owed fields separate from duplicate display lines.
 
 ## Cross-Session Communication and Escalation Clocks
 

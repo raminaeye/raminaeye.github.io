@@ -57,6 +57,7 @@ def _check_local_only_path(path_str: str, label: str, errors: list[str], base_di
 def build_template(kind: str, blank: bool = False) -> dict:
     ok_flag = not blank
     if kind == "face_sheet":
+        names = ("Ross", "Rachel", "Monica", "Chandler", "Joey", "Phoebe")
         return {
             "deliverable_type": "face_sheet",
             "output_image": "" if blank else "~/workspace/local-art/six-faces-locked.webp",
@@ -64,8 +65,8 @@ def build_template(kind: str, blank: bool = False) -> dict:
             "identity_and_hair_only": ok_flag,
             "characters": [
                 {
-                    "name": "Character A",
-                    "closeup_ref_path": "" if blank else "~/workspace/local-art/refs/char-a-closeup.jpg",
+                    "name": nm,
+                    "closeup_ref_path": "" if blank else f"~/workspace/local-art/refs/{nm.lower()}-closeup.jpg",
                     "expression": "" if blank else "calm natural slight smile, normal eyes, tidy hair",
                     "face_shape_ok": ok_flag,
                     "eyes_ok": ok_flag,
@@ -73,8 +74,9 @@ def build_template(kind: str, blank: bool = False) -> dict:
                     "nose_ok": ok_flag,
                     "lips_ok": ok_flag,
                     "hair_ok": ok_flag,
-                    "observed_notes": "" if blank else "Compared portrait side-by-side against close-up reference; nose bridge and brow arch match."
+                    "observed_notes": "" if blank else f"Compared {nm} portrait side-by-side against close-up reference; nose bridge, eyes, and brow arch match."
                 }
+                for nm in names
             ]
         }
     if kind == "model_sheet":
@@ -85,7 +87,7 @@ def build_template(kind: str, blank: bool = False) -> dict:
             "style_description": "" if blank else "soft cute adult cartoon with loose ink, flat watercolor, and paper grain",
             "heads_tall": 0.0 if blank else 5.5,
             "head_narrower_than_shoulders": ok_flag,
-            "staring_lineup": False,
+            "staring_lineup": blank,
             "heights_ordered_ok": ok_flag,
             "observed_notes": "" if blank else "Measured all six full-body heights at ~5.5 heads tall with heads narrower than shoulders and zero drift."
         }
@@ -101,9 +103,9 @@ def build_template(kind: str, blank: bool = False) -> dict:
             "scene_setting_researched": ok_flag,
             "landscape_orientation": ok_flag,
             "panoramic_zoom_detail": ok_flag,
-            "background_people_count": 14,
-            "facing_viewer_count": 0,
-            "front_row_lineup": False,
+            "background_people_count": -1 if blank else 10,
+            "facing_viewer_count": -1 if blank else 0,
+            "front_row_lineup": blank,
             "distinct_outfits_and_activities": ok_flag,
             "body_and_face_drift_checked": ok_flag,
             "zoomed_faces_audited": ok_flag,
@@ -114,55 +116,55 @@ def build_template(kind: str, blank: bool = False) -> dict:
             "only_canon_animals": ok_flag,
             "side_characters_audited": ok_flag,
             "no_caricature_or_ai_artifacts": ok_flag,
-            "decoys_max_shared_traits": 1,
+            "decoys_max_shared_traits": 99 if blank else 1,
             "canon_props_verified": ok_flag,
             "no_floating_or_covering_props": ok_flag,
             "no_real_animal_where_plush_canon": ok_flag,
             "finds": [
                 {
-                    "name": "Yellow peephole frame on purple door #20",
+                    "name": "" if blank else "Yellow peephole frame on purple door #20",
                     "tier": "easy",
                     "expected_count": 1,
                     "actual_count": 0 if blank else 1,
-                    "season_episode": "S04E12"
+                    "season_episode": "" if blank else "S04E12"
                 }
             ],
             "reviews": [
                 {"reviewer": "cold-reviewer-1", "is_builder": False, "verdict": "UNTESTED" if blank else "PASS", "observed_notes": "" if blank else "Verified all six faces against locked sheet, counted 1x per find, zero drift or viewer staring."},
-                {"reviewer": "cold-reviewer-2", "is_builder": False, "verdict": "UNTESTED" if blank else "PASS", "observed_notes": "" if blank else "Checked canon props, door number 20, ~8 background people, and single-trait decoys with zero duplicates."},
+                {"reviewer": "cold-reviewer-2", "is_builder": False, "verdict": "UNTESTED" if blank else "PASS", "observed_notes": "" if blank else "Checked canon props, door number 20, venue-scaled background people, and single-trait decoys with zero duplicates."},
                 {"reviewer": "cold-reviewer-3", "is_builder": False, "verdict": "UNTESTED" if blank else "PASS", "observed_notes": "" if blank else "Confirmed ~5.5 head proportions, distinct activities in profile/3-quarter view, and zero floating props."}
             ]
         }
     if kind == "comic_strip":
         return {
             "deliverable_type": "comic_strip",
-            "output_image": "~/workspace/local-art/phoebe-joey-comic-v2.webp",
-            "face_sheet_ref": "~/workspace/local-art/six-faces-locked.webp",
+            "output_image": "" if blank else "~/workspace/local-art/phoebe-joey-comic-v2.webp",
+            "face_sheet_ref": "" if blank else "~/workspace/local-art/six-faces-locked.webp",
             "expected_title": "THE ONE WHERE THE AIn't FLUENT",
-            "title_exact": "THE ONE WHERE THE AIn't FLUENT",
-            "screen_device": "phone",
-            "established_style_preserved": True,
-            "no_caricature_or_ai_artifacts": True,
-            "visible_text_audit": "THE ONE WHERE THE AIn't FLUENT | Step 1: Fix title | Perfect! | How you doin'?",
+            "title_exact": "" if blank else "THE ONE WHERE THE AIn't FLUENT",
+            "screen_device": "" if blank else "phone",
+            "established_style_preserved": ok_flag,
+            "no_caricature_or_ai_artifacts": ok_flag,
+            "visible_text_audit": "" if blank else "THE ONE WHERE THE AIn't FLUENT | Step 1: Fix title | Perfect! | How you doin'?",
             "revision_of": "",
             "edit_targets": [],
             "panels": [
                 {
                     "panel": 1,
                     "locked": False,
-                    "faces_verified": True,
-                    "zoomed_faces_audited": True,
-                    "hands_and_fingers_ok": True,
-                    "no_gibberish_or_clipped_text": True,
-                    "bubble_tails_match_speaker": True,
-                    "speaker_role_ok": True,
-                    "eyeline_target": "Joey holding phone on Central Perk couch",
+                    "faces_verified": ok_flag,
+                    "zoomed_faces_audited": ok_flag,
+                    "hands_and_fingers_ok": ok_flag,
+                    "no_gibberish_or_clipped_text": ok_flag,
+                    "bubble_tails_match_speaker": ok_flag,
+                    "speaker_role_ok": ok_flag,
+                    "eyeline_target": "" if blank else "Joey holding phone on Central Perk couch",
                     "has_screen": True,
-                    "screen_faces_reader": True,
+                    "screen_faces_reader": ok_flag,
                     "has_popups": False,
-                    "popups_from_screen": True,
-                    "punchline_prop_timing_ok": True,
-                    "observed_notes": "Phoebe gives step 1 from orange couch in yellow bubble; Joey holds phone screen facing reader with clean five-finger hands."
+                    "popups_from_screen": ok_flag,
+                    "punchline_prop_timing_ok": ok_flag,
+                    "observed_notes": "" if blank else "Phoebe gives step 1 from orange couch in yellow bubble; Joey holds phone screen facing reader with clean five-finger hands."
                 }
             ]
         }
@@ -186,14 +188,16 @@ def validate_deliverable(data: object, base_dir: Path | None = None, check_files
         if data.get("identity_and_hair_only") is not True:
             errors.append("ART-FACE-2 locked face sheet must set identity_and_hair_only=true (never lock outfits/poses/positions).")
         chars = data.get("characters")
-        if not isinstance(chars, list) or not chars:
-            errors.append("ART-FACE-3 face_sheet must list non-empty characters[] inspected face by face.")
+        if not isinstance(chars, list) or len(chars) < 6:
+            errors.append("ART-FACE-3 face_sheet must list all 6 Friends characters[] inspected face by face.")
         else:
+            seen_char_names = set()
             for idx, ch in enumerate(chars, 1):
                 if not isinstance(ch, dict):
                     errors.append(f"ART-FACE-3 character #{idx} must be a JSON object.")
                     continue
-                name = str(ch.get("name") or f"char#{idx}")
+                name = str(ch.get("name") or f"char#{idx}").strip()
+                seen_char_names.add(name.lower())
                 _check_local_only_path(str(ch.get("closeup_ref_path") or ""), f"{name}.closeup_ref_path", errors, base_dir, check_files)
                 expr = str(ch.get("expression") or "")
                 if not expr.strip() or BANNED_FACE_STYLE_RE.search(expr):
@@ -203,6 +207,9 @@ def validate_deliverable(data: object, base_dir: Path | None = None, check_files
                         errors.append(f"ART-FACE-4 {name}: failed face-by-face anchor '{fk}' (fix failing face alone at large size).")
                 if not _is_meaningful_note(ch.get("observed_notes")):
                     errors.append(f"ART-FACE-5 {name}: observed_notes must describe >=5 words of real visual comparison (no lazy 'ok'/'pass').")
+            missing_friends = sorted({"ross", "rachel", "monica", "chandler", "joey", "phoebe"} - seen_char_names)
+            if missing_friends:
+                errors.append(f"ART-FACE-3 face_sheet missing required Friends characters: {missing_friends}.")
 
     elif dtype == "model_sheet":
         _check_local_only_path(str(data.get("face_sheet_ref") or ""), "face_sheet_ref", errors, base_dir, check_files)
@@ -224,21 +231,19 @@ def validate_deliverable(data: object, base_dir: Path | None = None, check_files
     elif dtype == "spread":
         _check_local_only_path(str(data.get("face_sheet_ref") or ""), "face_sheet_ref", errors, base_dir, check_files)
         _check_local_only_path(str(data.get("model_sheet_ref") or ""), "model_sheet_ref", errors, base_dir, check_files)
-        if "joey_chandler_ref" in data:
-            _check_local_only_path(str(data.get("joey_chandler_ref") or ""), "joey_chandler_ref", errors, base_dir, check_files)
-        if "zoomed_crop_paths" in data:
-            crops = data.get("zoomed_crop_paths")
-            if not isinstance(crops, list) or not crops:
-                errors.append("ART-SPREAD-5 zoomed_crop_paths must be a non-empty list of local zoomed crop image paths.")
-            else:
-                for idx, cp in enumerate(crops, 1):
-                    _check_local_only_path(str(cp or ""), f"zoomed_crop_paths[{idx}]", errors, base_dir, check_files)
+        _check_local_only_path(str(data.get("joey_chandler_ref") or ""), "joey_chandler_ref", errors, base_dir, check_files)
+        crops = data.get("zoomed_crop_paths")
+        if not isinstance(crops, list) or not crops:
+            errors.append("ART-SPREAD-5 zoomed_crop_paths must be a non-empty list of local zoomed crop image paths.")
+        else:
+            for idx, cp in enumerate(crops, 1):
+                _check_local_only_path(str(cp or ""), f"zoomed_crop_paths[{idx}]", errors, base_dir, check_files)
         scene = str(data.get("famous_scene") or "").strip()
         if len(scene.split()) < 3 or re.search(r"\bgeneric\b", scene, re.I):
             errors.append(f"ART-SPREAD-1 famous_scene '{scene}' must name a specific recreated famous scene (never generic room).")
         if data.get("landscape_orientation") is not True:
             errors.append("ART-SPREAD-2 landscape_orientation must be true.")
-        if "panoramic_zoom_detail" in data and data.get("panoramic_zoom_detail") is not True:
+        if data.get("panoramic_zoom_detail") is not True:
             errors.append("ART-SPREAD-2 panoramic_zoom_detail must be true (pulled-back wide cutaway with dense zoom-in micro-details).")
         bg = data.get("background_people_count")
         if isinstance(bg, bool) or not isinstance(bg, int) or bg < 0 or bg > 45:

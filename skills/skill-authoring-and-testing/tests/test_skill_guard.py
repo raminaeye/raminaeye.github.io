@@ -229,6 +229,34 @@ class TestSkillGuard(unittest.TestCase):
             self.assertEqual((dst / "s1" / "SKILL.md").read_text(encoding="utf-8"), "canonical v2\n")
             self.assertTrue((dst / "s1" / "steps.json").is_file())
 
+            # Extra local file: honest warning (never claims 100%) and --prune-extra backs up & removes it
+            extra = dst / "s1" / "stale-extra.md"
+            extra.write_text("stale local extra\n", encoding="utf-8")
+            chk_ex = subprocess.run(
+                [sys.executable, str(sync_tool), "--src", str(src), "--dest", str(dst), "--check"],
+                capture_output=True, text=True,
+            )
+            self.assertEqual(chk_ex.returncode, 0, chk_ex.stdout)
+            self.assertNotIn("100%", chk_ex.stdout)
+            self.assertIn("extra local-only file", chk_ex.stdout)
+
+            pruned = subprocess.run(
+                [sys.executable, str(sync_tool), "--src", str(src), "--dest", str(dst), "--apply", "--prune-extra", "--backup-dir", str(bak)],
+                capture_output=True, text=True,
+            )
+            self.assertEqual(pruned.returncode, 0, pruned.stdout + pruned.stderr)
+            self.assertFalse(extra.exists())
+            self.assertIn("100%", pruned.stdout)
+
+            # Secret pattern in dest blocks even on --check
+            (dst / "s1" / "leak.txt").write_text("token=ghp_" + ("a" * 24) + "\n", encoding="utf-8")
+            chk_sec = subprocess.run(
+                [sys.executable, str(sync_tool), "--src", str(src), "--dest", str(dst), "--check"],
+                capture_output=True, text=True,
+            )
+            self.assertEqual(chk_sec.returncode, 1, chk_sec.stdout)
+            self.assertIn("secret pattern found", chk_sec.stdout)
+
     def test_validate_catches_bad_spec_rules(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp) / "repo"

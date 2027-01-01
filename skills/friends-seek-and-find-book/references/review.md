@@ -15,7 +15,7 @@
 - All 6 Friends are present and unique (zero missing Friends, zero duplicated Friends).
 - Heights and body proportions match the locked ~5.5-head model sheet — including **seated scale** and equal Joey/Chandler body size (zero face or body-size drift; not realistic/creepy, not bobblehead).
 - Characters have distinct outfits and activities per page, turned profile or 3/4 toward each other — nobody facing the viewer or lined up in the front row.
-- The spread recreates one researched famous episode scene with its own unique prop/find set (never mixing unique props across pages), dense props, and ~8 background people.
+- The spread recreates one researched famous episode scene with its own unique prop/find set (never mixing unique props across pages), 25–40+ micro-details, and venue-scaled background people (`0–12` in apartments/hallways, `15–40` in bustling public venues, validator cap `0..45`).
 - Only canon animals appear (zero random cats/dogs); Janice appears only in canon scenes or as a rare hidden find (fair-skinned white Queens woman with dark almost-black curly hair).
 - The style is artifact-free human painting (cute, hand drawn, loose ink/watercolor, never glossy AI or caricature).
 - The set matches canon layout, colors, and era (including door numbers and home-specific props).

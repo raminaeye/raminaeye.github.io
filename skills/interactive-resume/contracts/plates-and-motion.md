@@ -26,7 +26,7 @@ Every role plate and the Summary Architecture/Transformer plate is a self-playin
 
 - **Placement and phone height cap:** Place inside or immediately below `Summary` (never above Candidate Name). Total rendered container height (including padding and output chip band) must measure **`<= 220px` at `390px` phone width** via a dedicated vertical-stack phone SVG composition.
 - **Model structure and token cadence:** Input work divides sequentially into patches and deeper pixel representations (`0` boxes drawn over the raw input logo) feeding a dense multi-layer neural web where patch-to-patch and pixel-to-patch attention vary visibly by stroke weight and brightness in motion.
-- **Next-token output:** Keep `IN` and `OUT` tags (`0` `"job in / skills out"` copy) and emit record-backed output skill tokens one at a time at a **`0.6-1.0s` token cadence**.
+- **Next-token output & zero filler SVG text:** Use **zero filler text labels** (`IN`, `OUT`, `Q`, `QxK`, `SOFTMAX`) and **zero white panels** inside the compact Architecture/Transformer plate (`Patches attend; tokens emit 1 at a time` at a **`0.6-1.0s` token cadence**; `0px` overflow across `390px`, `718px`, and `820px` in dark and light themes).
 
 ## Six-Pair Zero-Overlap Gate and Phone SVG Floor
 

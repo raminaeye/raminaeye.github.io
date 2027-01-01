@@ -23,7 +23,7 @@ DEFAULT_SRC = Path(__file__).resolve().parents[2]
 SKIP_PARTS = {"__pycache__", ".pytest_cache", ".git"}
 SKIP_SUFFIXES = (".pyc", ".pyo", ".DS_Store")
 SECRET_RE = re.compile(
-    r"(?:ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|sk-[A-Za-z0-9]{20,}|AIza[0-9A-Za-z\-_]{30,}|-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----)"
+    r"(?:ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|sk-[A-Za-z0-9\-_]{20,}|AIza[0-9A-Za-z\-_]{30,}|AKIA[0-9A-Z]{16}|xox[baprs]-[A-Za-z0-9\-]{10,}|hf_[A-Za-z0-9]{20,}|-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----)"
 )
 
 
@@ -82,13 +82,14 @@ def diff_trees(src: Path, dest: Path) -> dict[str, list[str]]:
     }
 
 
-def apply_sync(src: Path, dest: Path, backup_root: Path) -> Path | None:
+def apply_sync(src: Path, dest: Path, backup_root: Path, prune_extra: bool = False) -> Path | None:
     report = diff_trees(src, dest)
     backup_dir: Path | None = None
-    if report["differing"]:
+    to_backup = list(report["differing"]) + (list(report["extra"]) if prune_extra else [])
+    if to_backup:
         ts = time.strftime("%Y%m%d-%H%M%S")
         backup_dir = backup_root / f"skills-backup-{ts}"
-        for rel in report["differing"]:
+        for rel in to_backup:
             bp = backup_dir / rel
             bp.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(dest / rel, bp)
@@ -96,6 +97,9 @@ def apply_sync(src: Path, dest: Path, backup_root: Path) -> Path | None:
         target = dest / rel
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(src / rel, target)
+    if prune_extra:
+        for rel in report["extra"]:
+            (dest / rel).unlink(missing_ok=True)
     return backup_dir
 
 
@@ -105,6 +109,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--dest", required=True, help="Local destination skills directory to check or sync")
     ap.add_argument("--check", action="store_true", help="Report drift and exit 1 if differing or missing > 0")
     ap.add_argument("--apply", action="store_true", help="Backup differing files and sync canonical skills/ -> dest")
+    ap.add_argument("--prune-extra", action="store_true", help="With --apply, back up and remove extra stale files in dest not present in canonical src")
     ap.add_argument(
         "--backup-dir",
         default=str(Path.home() / ".cache" / "skill-sync-backup"),
@@ -123,14 +128,16 @@ def main(argv: list[str] | None = None) -> int:
         print(f"PASS: --src and --dest both point to canonical {src} (0 drift).")
         return 0
 
+    src_secrets = scan_secrets(src)
+    dest_secrets = scan_secrets(dest) if dest.is_dir() else []
+    if src_secrets or dest_secrets:
+        print(f"FAIL: secret pattern found (src={src_secrets}, dest={dest_secrets})")
+        return 1
+
     if args.apply:
-        secret_hits = scan_secrets(src)
-        if secret_hits:
-            print(f"FAIL: secret pattern found in canonical skills/: {secret_hits}")
-            return 1
-        bdir = apply_sync(src, dest, Path(args.backup_dir).expanduser().resolve())
+        bdir = apply_sync(src, dest, Path(args.backup_dir).expanduser().resolve(), prune_extra=args.prune_extra)
         if bdir:
-            print(f"Backed up overwritten local files to: {bdir}")
+            print(f"Backed up overwritten/pruned local files to: {bdir}")
 
     rep = diff_trees(src, dest)
     summary = {k: len(v) for k, v in rep.items()}
@@ -139,10 +146,15 @@ def main(argv: list[str] | None = None) -> int:
         print("  differing (sample):", rep["differing"][:10])
     if rep["missing"]:
         print("  missing (sample):", rep["missing"][:10])
+    if rep["extra"]:
+        print("  extra (sample):", rep["extra"][:10])
     if rep["differing"] or rep["missing"]:
         print(f"FAIL: local skills drifted. Run: python3 skills/skill-authoring-and-testing/tools/sync_local_skills.py --dest {dest} --apply")
         return 1
-    print("PASS: local skills match canonical repo skills/ 100%.")
+    if rep["extra"]:
+        print(f"PASS (with {len(rep['extra'])} extra local-only file(s) remaining; pass --prune-extra to back up and remove them).")
+    else:
+        print("PASS: local skills match canonical repo skills/ 100% (0 differing, 0 missing, 0 extra).")
     return 0
 
 

@@ -25,16 +25,16 @@ Check VM CPU, RAM, and stagger gates in `../daily-wrap-and-limits/references/vm-
    - Check persistent rules and run logs with `2` to `3` search phrasings first so no plan contradicts a standing rule.
    - Launch **at least `2` independent search agents** exploring distinct angles.
    - Open live primary sources directly (full papers, figures, verbatim captions, library docs, and actual repository files with line numbers) — never plan from search snippets alone.
-2. **Stage 2 — Multi-Agent Plan + Adversarial Review (default `10` rounds, cap `15`):**
+2. **Stage 2 — Multi-Agent Plan + Adversarial Review (first-time architecture plans: default `10` rounds, cap `15`; tutorials & audio walkthroughs: stop at `3` proven reviews):**
    - Draft the plan item-by-item with **`>= 2` agents** and run a source coverage check against every user requirement and standing rule.
    - Reconcile every new rule against existing rules on the same topic in the same edit, and verify every named file path, selector, and command exists on disk.
-   - Run cold independent adversarial reviewers (never the plan author) for a **default of `10` fix rounds**, **capped at `15` rounds**, **stopping early when a complete round covering all plan sections finds `0` issues**.
+   - For **first-time architecture plans**, run cold independent adversarial reviewers (never the plan author) for a **default of `10` fix rounds**, **capped at `15` rounds**, **stopping early when a complete round covering all plan sections finds `0` issues**. For **tutorial pages and audio walkthroughs**, stop at **`3` proven reviews** on settled bytes (do not wait for `10`).
    - After each fix round, sweep the whole plan for old wording and re-verify live base files so concurrent pushes never drift anchors.
    - *Simple-spec shortcut:* When a spec is narrow, unambiguous, and already covered by an approved pattern, skip multi-round plan review: build once, run `1` cold rendered check, and deliver.
-3. **Stage 3 — Implement + Cold Review (`>= 3` rounds floor, cap `15`):**
-   - Implement the reconciled plan, then run **at least `3` cold independent review rounds** on the rendered output.
-   - **Mandatory `3`-round floor:** Run all `3` rounds even when round `1` finds `0` issues. Self-review by the builder never counts as a review round.
-   - For tutorial builds, run all `7` cold reviewer personas independently (`../skill-authoring-and-testing/references/reviewer-role-cards.md`), iterating up to **cap `15`** until a complete round returns `0` defects across all `7` personas.
+3. **Stage 3 — Implement + Cold Review (`3` proven reviews bar for tutorials & audio; cap `15` only for first-time architecture convergence):**
+   - Implement the reconciled plan, then run **`3` cold independent review rounds** on the rendered output (self-review by the builder never counts).
+   - For standard tutorial fixes and audio walkthroughs, **stop at `3` proven reviews** once settled bytes pass cleanly (do not stall waiting for `10` rounds).
+   - For first-time flagship/architecture builds requiring full convergence, run all `7` cold reviewer personas independently (`../skill-authoring-and-testing/references/reviewer-role-cards.md`), iterating up to **cap `15`** until a complete round returns `0` defects across all `7` personas.
 
 ## Round Floors, Caps, and Reasoning Effort
 

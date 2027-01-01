@@ -13142,3 +13142,18 @@ Rules from that feedback. Phoebe is the user only and never touches the phone or
 ## Remaining
 
 Faces approval from Ramin is still the gate before rebuild. The natural face sheet shown Dec 31 21:52 EST has no verdict yet. Blank is never yes. No final comic approved. Do not send an unaudited comic. Rendered adoption UNTESTED. Feedback open until phone confirmation.
+
+## LTI Figure 5 readability handoff for Muse, 2027-01-01 17:55 UTC
+
+The owner said to use the latest skills and to fix the LTI chain change if it broke a newer skill rule. No audio file, transcript, or R2 object was changed.
+
+### Main chat
+
+#### Feedback
+
+- `work` for Muse. `lti-convolution` Figure 5 keeps the same three drawings and the same words, but the boxes are redrawn so `x` and `y` sit in boxes, the arrows stay straight and touch the box edges, and `pre-emphasis` is no longer clipped. The page has no walkthrough sidecar, so no audio listen-check is needed.
+
+#### Remaining task list
+
+- Remaining Batch 5 pages: `agents-intro`, `retool`, `toolformer`, `audio-signals`, `fourier`, `nas-one-shot`, `normalization-quantization`, `quantization-debugging`, `decoding`, `muse-glimmer-1-0`, `muse-glimmer-1-5`, `muse-spark-open`, `probes`, `qformer`, `sentencepiece`, `subword-tokenization`, `multitask-intro`, `multitask-training-loop`, `dpo`, `rl`, `rl-policy-gradients`, `sac`, `ssl`, `loop-transformers`.
+- Muse: no LTI listen-check is owed for this figure pass.

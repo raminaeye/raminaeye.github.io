@@ -15,16 +15,16 @@
   W.forEach(function(w, i){
     fill.push(SD.el('rect', {x: cx[i] - 20, width: 18, style: 'fill:' + BLUE + ';opacity:.85'}, root));
     tally.push(SD.el('rect', {x: cx[i] + 2, width: 18, style: 'fill:none;stroke:' + INK + ';stroke-width:2.5px'}, root));
-    SD.txt(w, {x: cx[i], y: BY + 18, 'text-anchor': 'middle', style: 'font-size:11.5px;font-weight:400;fill:var(--fig-ink)'}, root);
+    SD.txt(w, {x: cx[i], y: BY + 18, 'text-anchor': 'middle', style: 'font-size:13px;font-weight:400;fill:var(--fig-ink)'}, root);
   });
-  SD.txt('chance', {x: 8, y: 14, style: 'font-size:11.5px;font-weight:400;fill:' + BLUE}, root);
-  SD.txt('share of draws', {x: 332, y: 14, 'text-anchor': 'end', style: 'font-size:11.5px;font-weight:400;fill:' + INK}, root);
+  SD.txt('chance', {x: 8, y: 14, style: 'font-size:13px;font-weight:400;fill:' + BLUE}, root);
+  SD.txt('share of draws', {x: 332, y: 14, 'text-anchor': 'end', style: 'font-size:13px;font-weight:400;fill:' + INK}, root);
   var segG = SD.el('g', {}, root), mkG = SD.el('g', {}, root), hG = SD.el('g', {}, root);
   var segs = W.map(function(w, i){ return SD.el('rect', {y: SY, height: SH, 'class': 'dt-seg', style: 'fill:' + BLUE + ';opacity:' + (0.95 - i * 0.15) + ';stroke:var(--fig-bg);stroke-width:1.5px'}, segG); });
   var handles = [0,1,2,3].map(function(i){ var h = SD.el('g', {'class': 'tl-handle', style: 'touch-action:none', tabindex: '0', role: 'slider',
     'aria-label': 'Divider between ' + W[i] + ' and ' + W[i + 1] + ', chance boundary. Arrow keys move it, Home and End jump to its ends.',
     'aria-valuemin': '0', 'aria-valuemax': '100'}, hG); SD.el('rect', {x: -11, y: SY - 6, width: 22, height: SH + 26, style: 'fill:transparent'}, h); SD.el('line', {x1: 0, y1: SY - 4, x2: 0, y2: SY + SH + 4, style: 'stroke:' + INK + ';stroke-width:3px'}, h); SD.el('circle', {cx: 0, cy: SY + SH + 12, r: 8, style: 'fill:var(--fig-panel);stroke:' + INK + ';stroke-width:2.5px'}, h); return h; });
-  SD.txt('drag a divider', {x: 170, y: SY + SH + 34, 'text-anchor': 'middle', style: 'font-size:11.5px;font-weight:400;fill:var(--fig-muted)'}, root);
+  SD.txt('drag a divider', {x: 170, y: SY + SH + 34, 'text-anchor': 'middle', style: 'font-size:13px;font-weight:400;fill:var(--fig-muted)'}, root);
   function ends(){ var e = [], a = 0; P.forEach(function(p){ a += p; e.push(a); }); return e; }
   function draw(){
     var e = ends();

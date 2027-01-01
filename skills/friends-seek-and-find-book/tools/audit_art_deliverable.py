@@ -5,7 +5,7 @@ Prevents weak LLMs from improvising or shipping unaudited art by enforcing
 structured pre-delivery checklists for 4 deliverable types:
   - face_sheet  (ART-FACE-1..5): 1 close-up ref/character, calm natural expressions, face-by-face checks, local-only paths.
   - model_sheet (ART-MODEL-1..4): locked face_sheet_ref, ~5.5 heads tall (5.0..6.0), head narrower than shoulders, no creepy/bobblehead/glossy.
-  - spread      (ART-SPREAD-1..8): both face+model sheets locked, famous scene, <=12 bg people, 0 viewer-facing, exact 1x find counts, >=3 non-builder PASS reviews.
+  - spread      (ART-SPREAD-1..8): both face+model sheets locked, famous scene, panoramic zoom-in density, 0..45 venue-scaled bg people, 0 viewer-facing, exact 1x find counts, >=3 non-builder PASS reviews.
   - comic_strip (ART-COMIC-1..8): exact pun title, phone-not-laptop staging, established style preserved, no banned labels, per-panel faces/hands/text/tails/eyelines/screen audit, surgical revision locks.
 
 Usage:
@@ -100,7 +100,8 @@ def build_template(kind: str, blank: bool = False) -> dict:
             "famous_scene": "" if blank else "The One with the Embryos apartment trivia quiz in Monica's living room",
             "scene_setting_researched": ok_flag,
             "landscape_orientation": ok_flag,
-            "background_people_count": 8,
+            "panoramic_zoom_detail": ok_flag,
+            "background_people_count": 14,
             "facing_viewer_count": 0,
             "front_row_lineup": False,
             "distinct_outfits_and_activities": ok_flag,
@@ -237,9 +238,11 @@ def validate_deliverable(data: object, base_dir: Path | None = None, check_files
             errors.append(f"ART-SPREAD-1 famous_scene '{scene}' must name a specific recreated famous scene (never generic room).")
         if data.get("landscape_orientation") is not True:
             errors.append("ART-SPREAD-2 landscape_orientation must be true.")
+        if "panoramic_zoom_detail" in data and data.get("panoramic_zoom_detail") is not True:
+            errors.append("ART-SPREAD-2 panoramic_zoom_detail must be true (pulled-back wide cutaway with dense zoom-in micro-details).")
         bg = data.get("background_people_count")
-        if isinstance(bg, bool) or not isinstance(bg, int) or bg < 0 or bg > 12:
-            errors.append(f"ART-SPREAD-3 background_people_count={bg!r} must be 0..12 (target ~8; difficulty comes from props, not crowds).")
+        if isinstance(bg, bool) or not isinstance(bg, int) or bg < 0 or bg > 45:
+            errors.append(f"ART-SPREAD-3 background_people_count={bg!r} must be 0..45 (scale naturally by venue without drowning the 6 Friends).")
         if data.get("facing_viewer_count") != 0:
             errors.append(f"ART-SPREAD-4 facing_viewer_count={data.get('facing_viewer_count')!r} must be 0 (profile/3-quarter facing each other).")
         if data.get("front_row_lineup") is not False:

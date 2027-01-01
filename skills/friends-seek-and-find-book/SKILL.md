@@ -45,12 +45,13 @@ published book on drawing, detail, accuracy, and cuteness.
 4. Never use glossy rendering, realistic creepy style, bobblehead proportions, caricature, or code drawn basic shapes.
 5. Audit zoomed faces side-by-side against the locked model sheet (including side characters like Janice) before sending; never accept wide-scene cartoon simplification below model-sheet realism; worker audit claims are not proof.
 6. Lock face sheet (identity/hair only), ~5.5-head model sheet, and Joey/Chandler sheet; keep equal seated/standing body sizes while varying outfits and activities.
-7. Recreate 1 researched famous episode scene per page with 1 unique prop/find set, only canon animals, dense props, ~8 background people, and profile/3-quarter facing (all 6 Friends present once).
-8. Fix a failing face or comic panel alone at large size. Never redraw the whole group or strip.
-9. Plan every page before drawing it. Review plans with 3 agents and audit every find count and generator failure before sending.
-10. Put each prop in the right place and era. Check canon first.
-11. Keep checklists, hints, and answers apart. Prevent spoilers. Explain every answer with season and episode.
-12. Never edit this skill inside a book build pass. Never claim footage was watched from pages or transcripts.
+7. Recreate 1 researched famous episode scene per wide panoramic cutaway spread (characters ~12–18% height across 3–4 connected depth zones, 25–40+ micro-details, venue-scaled 0–40 background people, 1 unique prop/find set, canon animals only, profile/3-quarter facing, all 6 Friends once).
+8. Build each panoramic double-page spread via 2 overlapping panels stitched seamlessly (>=2200px wide, ~2:1–2.4:1 landscape) or 2K+ ultra-wide canvas so zoomed faces and tiny Easter eggs stay razor-sharp.
+9. Fix a failing face or comic panel alone at large size. Never redraw the whole group or strip.
+10. Plan every page before drawing it. Review plans with 3 agents and audit every find count and generator failure before sending.
+11. Put each prop in the right place and era. Check canon first.
+12. Keep checklists, hints, and answers apart. Prevent spoilers. Explain every answer with season and episode.
+13. Never edit this skill inside a book build pass. Never claim footage was watched from pages or transcripts.
 
 ## Pointer List
 

@@ -54,7 +54,8 @@ class TestArtDeliverable(unittest.TestCase):
         mod = _load_tool()
         bad = mod.build_template("spread")
         bad["famous_scene"] = "generic room"
-        bad["background_people_count"] = 25
+        bad["panoramic_zoom_detail"] = False
+        bad["background_people_count"] = 60
         bad["facing_viewer_count"] = 3
         bad["decoys_max_shared_traits"] = 2
         bad["zoomed_faces_audited"] = False
@@ -70,6 +71,7 @@ class TestArtDeliverable(unittest.TestCase):
         bad["reviews"][1]["verdict"] = "UNTESTED"
         errs = mod.validate_deliverable(bad)
         self.assertTrue(any("ART-SPREAD-1" in e for e in errs), errs)
+        self.assertTrue(any("ART-SPREAD-2" in e and "panoramic_zoom_detail" in e for e in errs), errs)
         self.assertTrue(any("ART-SPREAD-3" in e for e in errs), errs)
         self.assertTrue(any("ART-SPREAD-4" in e for e in errs), errs)
         self.assertTrue(any("zoomed_faces_audited" in e for e in errs), errs)

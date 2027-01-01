@@ -74,9 +74,9 @@
             }
             mk("path", { d: d, style: "fill:none;stroke:#2c3e50;stroke-width:2" });
             mk("line", { x1: cx(1), y1: cy(BMIN) + 4, x2: cx(1), y2: CY1 + 8, style: "stroke:#7f8c8d;stroke-width:1;stroke-dasharray:3 3" });
-            mk("text", { x: CX0, y: CY1 + 22, "text-anchor": "middle", style: "font-size:12px;fill:#5d6d7e" }, "0.3");
-            mk("text", { x: CX1, y: CY1 + 22, "text-anchor": "end", style: "font-size:12px;fill:#5d6d7e" }, "σ = 3");
-            mk("text", { x: CX1, y: CY0 + 2, "text-anchor": "end", style: "font-size:12px;fill:#5d6d7e" }, "total loss L as depth noise changes");
+            mk("text", { x: CX0, y: CY1 + 22, "text-anchor": "middle", style: "font-size:13px;fill:#5d6d7e" }, "0.3");
+            mk("text", { x: CX1, y: CY1 + 22, "text-anchor": "end", style: "font-size:13px;fill:#5d6d7e" }, "σ = 3");
+            mk("text", { x: CX1, y: CY0 + 2, "text-anchor": "end", style: "font-size:13px;fill:#5d6d7e" }, "total loss L as depth noise changes");
             curveDot = mk("circle", { r: 5, style: "fill:#8ab2d1;stroke:#2c3e50;stroke-width:1.5" });
         }
         function drawCurve() {

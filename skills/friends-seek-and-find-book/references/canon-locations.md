@@ -17,7 +17,11 @@ Fan opinion is evidence of fan taste. Fan opinion is not canon.
 - Chandler in a box belongs in Monica's living room.
 - The Holiday Armadillo scene belongs in Monica's apartment.
 - Gunther stands in person only at Central Perk.
-- Janice hides once per spread.
+- Restrict Janice to canon scenes or a rare hidden find (remove Janice from most spreads; fair-skinned white Queens woman with dark almost-black curly hair, never red hair and never Black skin).
+- Only canon animals appear (Marcel the monkey on his own canon page/find, chick, duck); zero random cats, dogs, or uncanonical animals.
+- Research exact episode setting first before drawing (for example, The Routine is Dick Clark's New Year's Rockin' Eve taping with Monica and Ross dancing, never an unrelated studio).
+- One page = one episode = one unique find/prop set. Never mix unique episode props across pages.
+- Expand famous scenes beyond 16 to cover fan favorites: The Routine, Thanksgiving flashbacks, They Don't Know We Know, Prom Video, Pivot, Poker, Unagi, Chandler in a Box, Rachel on the Plane, Phoebe Running, and Marcel.
 
 ## Set identity
 

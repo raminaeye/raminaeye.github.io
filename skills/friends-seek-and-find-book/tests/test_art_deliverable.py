@@ -57,6 +57,12 @@ class TestArtDeliverable(unittest.TestCase):
         bad["background_people_count"] = 25
         bad["facing_viewer_count"] = 3
         bad["decoys_max_shared_traits"] = 2
+        bad["zoomed_faces_audited"] = False
+        bad["all_six_friends_present_and_unique"] = False
+        bad["seated_and_standing_scale_equal"] = False
+        bad["one_episode_unique_props_only"] = False
+        bad["only_canon_animals"] = False
+        bad["side_characters_audited"] = False
         bad["finds"][0]["actual_count"] = 2
         bad["finds"][0]["season_episode"] = "unknown"
         bad["reviews"][0]["is_builder"] = True
@@ -65,7 +71,12 @@ class TestArtDeliverable(unittest.TestCase):
         self.assertTrue(any("ART-SPREAD-1" in e for e in errs), errs)
         self.assertTrue(any("ART-SPREAD-3" in e for e in errs), errs)
         self.assertTrue(any("ART-SPREAD-4" in e for e in errs), errs)
-        self.assertTrue(any("ART-SPREAD-5" in e for e in errs), errs)
+        self.assertTrue(any("zoomed_faces_audited" in e for e in errs), errs)
+        self.assertTrue(any("all_six_friends_present_and_unique" in e for e in errs), errs)
+        self.assertTrue(any("seated_and_standing_scale_equal" in e for e in errs), errs)
+        self.assertTrue(any("one_episode_unique_props_only" in e for e in errs), errs)
+        self.assertTrue(any("only_canon_animals" in e for e in errs), errs)
+        self.assertTrue(any("side_characters_audited" in e for e in errs), errs)
         self.assertTrue(any("ART-SPREAD-6" in e and "actual_count=2" in e for e in errs), errs)
         self.assertTrue(any("ART-SPREAD-6" in e and "season_episode" in e for e in errs), errs)
         self.assertTrue(any("ART-SPREAD-7" in e and "is_builder" in e for e in errs), errs)

@@ -57,7 +57,8 @@ Keep `main`, local worktrees, remote tracking refs, deployed site pages, and ses
 
 ## Failure Rules
 
-- If a validator or rendered reload check fails, hold that package, record the exact blocker, and proceed to the next ready package.
+- If a validator or rendered reload check fails (including `RENDER_INCOMPLETE` or Chrome timeouts under VM pressure), hold that package, record the exact blocker as `UNTESTED`/`FAILED` (never fake rendered proof), and proceed to the next ready package or retry serially after pressure clears.
+- **Files over 1 MB via GitHub API (`FEEDBACK-REPORT.md` truncation guard):** Never read or append files over `1 MB` via the GitHub Contents API `content` field (returns empty and truncates the file). Always fetch the git blob by SHA and assert `new_bytes == origin_bytes + separator + deduped_append` before pushing.
 - If `git repack` logs a fatal missing old parent or `gc.log` error with `gc.auto=0` during fetch/push, name it plainly and verify `origin == HEAD` via remote readback — never treat it as a push failure or run force cleanup (`gc --prune=now` / `push --force`).
 - When bumping cache tokens (`CACHE-1`), anchor `STATIC_CACHE` separately from `DL_STATIC_CACHE` so a regex never double-bumps `DL_STATIC_CACHE` out of sync.
 - If disk quota blocks local evidence writes, preserve full findings inside the session report text and write files once space clears without duplicating counts.

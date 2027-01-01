@@ -2,8 +2,8 @@
 
 ## Workflow
 
-1. Pass and lock both the face sheet (identity and hair only) and the full-body model sheet (~5.5 heads tall, heights and proportions locked).
-2. Build 1 test spread. Monica's apartment goes first, recreating a famous episode scene (not a generic room with posed characters).
+1. Pass and lock the face sheet (identity and hair only), the full-body model sheet (~5.5 heads tall, heights and proportions locked), and the Joey/Chandler face sheet; pass all three on every page.
+2. Research exact episode settings first (for example, The Routine is Dick Clark's New Year's Rockin' Eve taping). Build 1 test spread — Monica's apartment goes first, recreating a famous episode scene with 1 unique episode prop/find set (never mixing unique props across pages).
 3. Use landscape pages for more space.
 4. Fill the set with dense props on every surface, the planned famous scene, finds, decoys, and about 8 background people (difficulty comes from props and activity, not crowd count).
 5. Give every character a distinct era outfit, expression, and active task on every page — turned profile or 3/4 toward each other, never facing the viewer in a front-row lineup.
@@ -14,11 +14,13 @@
 
 ## Drawing rules
 
-- Cute adult cartoon, about 5.5 heads tall, head narrower than shoulders (soft cute, not realistic/creepy and not bobblehead).
+- Cute adult cartoon, about 5.5 heads tall, head narrower than shoulders (soft cute, artifact-free human painting look — not realistic/creepy, not bobblehead, not caricature).
 - Loose ink outlines, flat watercolor, visible paper grain.
-- Calm natural expressions, normal-sized eyes, tidy hair (never manic or wild).
+- Calm natural expressions, normal-sized eyes, tidy hair (never manic, wild, ugly, or distorted).
 - Never glossy rendering. Never code drawn basic shapes.
-- Faces, heights, and body proportions stay locked from the model sheet; outfits, poses, and activities vary on every page.
+- Faces, heights, and equal body proportions (including seated scale — never shrink Chandler or Joey) stay locked from the model sheet; outfits, poses, and activities vary on every page.
+- Only canon animals appear (Marcel, chick, duck); zero random cats or dogs.
+- Verify all 6 Friends appear exactly once (no missing character, no duplicated Friend).
 - Characters stand and sit naturally on floors and furniture, engaged in scene activities, never staring at the viewer.
 - Nobody stands on tables, couches, or other characters.
 - Props never float. Props never cover faces.

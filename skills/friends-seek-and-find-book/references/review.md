@@ -11,11 +11,13 @@
 
 ## Checks
 
-- Every face looks like its character, face by face, with calm natural expressions (no wild hair, huge eyes, or manic brows).
-- Heights and body proportions match the locked ~5.5-head model sheet (zero face or body-size drift; not realistic/creepy, not bobblehead).
+- Audit **zoomed faces** before sending (including side characters like Janice); any ugly, creepy, distorted, or caricatured face fails the whole page. A worker's "audit passed" claim is never proof without zoomed inspection.
+- All 6 Friends are present and unique (zero missing Friends, zero duplicated Friends).
+- Heights and body proportions match the locked ~5.5-head model sheet — including **seated scale** and equal Joey/Chandler body size (zero face or body-size drift; not realistic/creepy, not bobblehead).
 - Characters have distinct outfits and activities per page, turned profile or 3/4 toward each other — nobody facing the viewer or lined up in the front row.
-- The spread recreates a recognizable famous scene with dense props and ~8 background people (difficulty from props and activity, not crowd size).
-- The style is cute, hand drawn, and not glossy.
+- The spread recreates one researched famous episode scene with its own unique prop/find set (never mixing unique props across pages), dense props, and ~8 background people.
+- Only canon animals appear (zero random cats/dogs); Janice appears only in canon scenes or as a rare hidden find (fair-skinned white Queens woman with dark almost-black curly hair).
+- The style is artifact-free human painting (cute, hand drawn, loose ink/watercolor, never glossy AI or caricature).
 - The set matches canon layout, colors, and era (including door numbers and home-specific props).
 - Every listed find appears exactly once (zero duplicates, zero missing finds), counted in the finished art.
 - Generator failure sweep: zero duplicate special finds, zero floating props (e.g. chef hat), zero decoys copying a Friend's face (decoys share at most 1 trait), zero oversized mugs, zero real animals where plush/statue is canon, zero buried or covered faces.

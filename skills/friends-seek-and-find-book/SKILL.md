@@ -41,11 +41,11 @@ published book on drawing, detail, accuracy, and cuteness.
 
 1. Search memory first with 2 to 3 phrasings before any plan or build.
 2. Use landscape pages. Build one test spread before the full book.
-3. Draw cute adult cartoon (~5.5 heads tall, head narrower than shoulders, calm natural expressions). Loose ink, flat watercolor, paper grain.
-4. Never use glossy rendering, realistic creepy style, bobblehead proportions, or code drawn basic shapes.
-5. Judge likeness face by face. Generic, wild, or manic faces fail at any hair color.
-6. Lock both face sheet (identity/hair only) and full-body model sheet (heights/proportions); vary outfits, poses, and activities every page.
-7. Recreate famous scenes with dense props and ~8 background people; characters face each other (profile/3/4), never the viewer.
+3. Draw artifact-free human painting / cute adult cartoon (~5.5 heads tall, head narrower than shoulders, natural faces, zero caricature). Loose ink, flat watercolor, paper grain.
+4. Never use glossy rendering, realistic creepy style, bobblehead proportions, caricature, or code drawn basic shapes.
+5. Audit zoomed faces face by face (including side characters like Janice) before sending; worker audit claims are not proof.
+6. Lock face sheet (identity/hair only), ~5.5-head model sheet, and Joey/Chandler sheet; keep equal seated/standing body sizes while varying outfits and activities.
+7. Recreate 1 researched famous episode scene per page with 1 unique prop/find set, only canon animals, dense props, ~8 background people, and profile/3-quarter facing (all 6 Friends present once).
 8. Fix a failing face or comic panel alone at large size. Never redraw the whole group or strip.
 9. Plan every page before drawing it. Review plans with 3 agents and audit every find count and generator failure before sending.
 10. Put each prop in the right place and era. Check canon first.

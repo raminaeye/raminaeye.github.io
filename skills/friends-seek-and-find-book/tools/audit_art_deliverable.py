@@ -24,8 +24,8 @@ import sys
 from pathlib import Path
 
 VALID_TYPES = {"face_sheet", "model_sheet", "spread", "comic_strip"}
-BANNED_FACE_STYLE_RE = re.compile(r"\b(?:wild|crazy|manic|huge\s+eyes|generic|glossy|3d|code[- ]drawn|photorealistic)\b", re.I)
-BANNED_MODEL_STYLE_RE = re.compile(r"\b(?:realistic|photorealistic|creepy|bobblehead|glossy|3d|code[- ]drawn)\b", re.I)
+BANNED_FACE_STYLE_RE = re.compile(r"\b(?:wild|crazy|manic|huge\s+eyes|generic|glossy|3d|code[- ]drawn|photorealistic|caricature|freaky|ugly|distorted)\b", re.I)
+BANNED_MODEL_STYLE_RE = re.compile(r"\b(?:realistic|photorealistic|creepy|bobblehead|glossy|3d|code[- ]drawn|caricature|freaky|ugly)\b", re.I)
 BANNED_COMIC_LABELS_RE = re.compile(r"\b(?:hallucinate|hallucinating|he\s+learned\s+nothing|joey\s+llm)\b", re.I)
 LAZY_NOTES_RE = re.compile(r"^(?:ok|okay|pass|passed|good|looks\s+good|fine|verified|done|checked|yes|lgtm)[.!?]*$", re.I)
 EPISODE_RE = re.compile(r"(?:S\d{1,2}\s*E\d{1,2}|Season\s+\d+)", re.I)
@@ -94,13 +94,22 @@ def build_template(kind: str) -> dict:
             "output_image": "~/workspace/local-art/spread-01-monica-quiz.webp",
             "face_sheet_ref": "~/workspace/local-art/six-faces-locked.webp",
             "model_sheet_ref": "~/workspace/local-art/model-sheet-locked.webp",
+            "joey_chandler_ref": "~/workspace/local-art/joey-chandler-faces.webp",
             "famous_scene": "The One with the Embryos apartment trivia quiz in Monica's living room",
+            "scene_setting_researched": True,
             "landscape_orientation": True,
             "background_people_count": 8,
             "facing_viewer_count": 0,
             "front_row_lineup": False,
             "distinct_outfits_and_activities": True,
             "body_and_face_drift_checked": True,
+            "zoomed_faces_audited": True,
+            "all_six_friends_present_and_unique": True,
+            "seated_and_standing_scale_equal": True,
+            "one_episode_unique_props_only": True,
+            "only_canon_animals": True,
+            "side_characters_audited": True,
+            "no_caricature_or_ai_artifacts": True,
             "decoys_max_shared_traits": 1,
             "canon_props_verified": True,
             "no_floating_or_covering_props": True,
@@ -129,6 +138,7 @@ def build_template(kind: str) -> dict:
             "title_exact": "THE ONE WHERE THE AIn't FLUENT",
             "screen_device": "phone",
             "established_style_preserved": True,
+            "no_caricature_or_ai_artifacts": True,
             "visible_text_audit": "THE ONE WHERE THE AIn't FLUENT | Step 1: Fix title | Perfect! | How you doin'?",
             "revision_of": "",
             "edit_targets": [],
@@ -137,6 +147,7 @@ def build_template(kind: str) -> dict:
                     "panel": 1,
                     "locked": False,
                     "faces_verified": True,
+                    "zoomed_faces_audited": True,
                     "hands_and_fingers_ok": True,
                     "no_gibberish_or_clipped_text": True,
                     "bubble_tails_match_speaker": True,
@@ -222,8 +233,16 @@ def validate_deliverable(data: object, base_dir: Path | None = None, check_files
         if data.get("front_row_lineup") is not False:
             errors.append("ART-SPREAD-4 front_row_lineup must be false.")
         for bkey in (
+            "scene_setting_researched",
             "distinct_outfits_and_activities",
             "body_and_face_drift_checked",
+            "zoomed_faces_audited",
+            "all_six_friends_present_and_unique",
+            "seated_and_standing_scale_equal",
+            "one_episode_unique_props_only",
+            "only_canon_animals",
+            "side_characters_audited",
+            "no_caricature_or_ai_artifacts",
             "canon_props_verified",
             "no_floating_or_covering_props",
             "no_real_animal_where_plush_canon",
@@ -289,6 +308,8 @@ def validate_deliverable(data: object, base_dir: Path | None = None, check_files
             errors.append("ART-COMIC-2 screen_device='laptop' is banned unless laptop_approved=true (prefer phone-only staging to avoid backwards-screen geometry).")
         if data.get("established_style_preserved") is not True:
             errors.append("ART-COMIC-3 established_style_preserved must be true (keep approved art style while cutting tiny-text artifacts).")
+        if data.get("no_caricature_or_ai_artifacts") is not True:
+            errors.append("ART-COMIC-3 no_caricature_or_ai_artifacts must be true (natural human painting, never caricature or AI artifacts).")
         vis_txt = str(data.get("visible_text_audit") or "")
         if BANNED_COMIC_LABELS_RE.search(vis_txt):
             errors.append(f"ART-COMIC-4 visible_text_audit contains banned explicit label ('{BANNED_COMIC_LABELS_RE.search(vis_txt).group(0)}'); show visually instead.")
@@ -313,6 +334,7 @@ def validate_deliverable(data: object, base_dir: Path | None = None, check_files
                 tag = f"panel {pnum or idx}"
                 for pkey in (
                     "faces_verified",
+                    "zoomed_faces_audited",
                     "hands_and_fingers_ok",
                     "no_gibberish_or_clipped_text",
                     "bubble_tails_match_speaker",

@@ -18,7 +18,16 @@
                 if (e.key === 'Escape') closeNavPanel();
             });
             window.addEventListener('resize', function () {
-                if (window.innerWidth > 768) closeNavPanel();
+                if (window.innerWidth <= 768) return;
+                var panelEl = document.getElementById('navPanel');
+                var toggleEl = document.getElementById('navToggle');
+                var act = document.activeElement;
+                var focusInNav = !!(act && ((panelEl && panelEl.contains(act)) || act === toggleEl));
+                if (!focusInNav) { closeNavPanel(false); return; }
+                if (panelEl) panelEl.classList.remove('open');
+                if (toggleEl) toggleEl.setAttribute('aria-expanded', 'false');
+                var target = document.querySelector('.nav-links a') || document.querySelector('.wordmark');
+                if (target) target.focus();
             });
             onNavScroll();
             var toggle = document.getElementById('navToggle');

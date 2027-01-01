@@ -13172,3 +13172,18 @@ The owner said to continue Batch 5 from fresh `origin/main` and to follow the la
 
 - Remaining Batch 5 pages: `agents-intro`, `retool`, `toolformer`, `audio-signals`, `fourier`, `normalization-quantization`, `quantization-debugging`, `decoding`, `muse-glimmer-1-0`, `muse-glimmer-1-5`, `muse-spark-open`, `probes`, `qformer`, `sentencepiece`, `subword-tokenization`, `multitask-intro`, `multitask-training-loop`, `dpo`, `rl`, `rl-policy-gradients`, `sac`, `ssl`, `loop-transformers`.
 - Muse: no nas-one-shot listen-check is owed for this figure pass.
+
+## Q-Former block figure handoff for Muse, 2027-01-01 18:25 UTC
+
+The owner said to continue Batch 5 from fresh `origin/main` and to follow the latest skills. No audio file, transcript, or R2 object was changed.
+
+### Main chat
+
+#### Feedback
+
+- `work` for Muse. `qformer` Figure 3 is now three drawings: shared self-attention, cross-attention into the frozen image features, then the two FFNs and the outputs. Every part id is unchanged. The query-count readout no longer says `illustrative`. The page has no walkthrough sidecar, so no audio listen-check is needed.
+
+#### Remaining task list
+
+- Remaining Batch 5 pages: `agents-intro`, `retool`, `toolformer`, `audio-signals`, `fourier`, `normalization-quantization`, `quantization-debugging`, `decoding`, `muse-glimmer-1-0`, `muse-glimmer-1-5`, `muse-spark-open`, `probes`, `sentencepiece`, `subword-tokenization`, `multitask-intro`, `multitask-training-loop`, `dpo`, `rl`, `rl-policy-gradients`, `sac`, `ssl`, `loop-transformers`.
+- Muse: no qformer listen-check is owed for this figure pass.

@@ -9,8 +9,8 @@
   for (var i = 0; i < 1000; i++) order.push(i);
   for (i = 999; i > 0; i--) { var j = Math.floor(r() * (i + 1)); var t = order[i]; order[i] = order[j]; order[j] = t; }
   var hOrder = []; for (i = 0; i < 1000; i++) hOrder.push(order[(i * 389) % 1000]);
-  SD.txt('red holds the word', {x: 2, y: 16, style: 'font-size:12.5px;font-weight:400;fill:var(--fig-rose)'}, root);
-  SD.txt('a ring is a firing', {x: 298, y: 16, 'text-anchor': 'end', style: 'font-size:12.5px;font-weight:400;fill:var(--fig-ink)'}, root);
+  SD.txt('red holds the word', {x: 2, y: 16, style: 'font-size:13px;font-weight:400;fill:var(--fig-rose)'}, root);
+  SD.txt('a ring is a firing', {x: 298, y: 16, 'text-anchor': 'end', style: 'font-size:13px;font-weight:400;fill:var(--fig-ink)'}, root);
   var dots = [];
   for (i = 0; i < 1000; i++) {
     var cx = X0 + (i % COLS) * P + P / 2, cy = Y0 + Math.floor(i / COLS) * P + P / 2;
@@ -21,8 +21,8 @@
   var barY = Y0 + ROWS * P + 8;
   var barS = SD.el('rect', {y: barY, height: 22, style: 'fill:var(--fig-rose)'}, root);
   var barH = SD.el('rect', {y: barY, height: 22, style: 'fill:var(--fig-border)'}, root);
-  SD.txt('real', {x: 0, y: barY + 39, style: 'font-size:12.5px;font-weight:400;fill:var(--fig-rose)'}, root);
-  SD.txt('false alarms', {x: 300, y: barY + 39, 'text-anchor': 'end', style: 'font-size:12.5px;font-weight:400;fill:var(--fig-muted)'}, root);
+  SD.txt('real', {x: 0, y: barY + 39, style: 'font-size:13px;font-weight:400;fill:var(--fig-rose)'}, root);
+  SD.txt('false alarms', {x: 300, y: barY + 39, 'text-anchor': 'end', style: 'font-size:13px;font-weight:400;fill:var(--fig-muted)'}, root);
   var prev = document.getElementById('pbPrev'), fpr = document.getElementById('pbFpr');
   function draw(){
     var pr = STOPS[+prev.value], f = (+fpr.value) / 100;

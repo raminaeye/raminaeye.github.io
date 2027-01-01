@@ -106,6 +106,7 @@
     "class-imbalance.html": "https://notebook.google.com/notebook/3bc9bad0-a7a7-4c85-a761-fc4b4fcd202e",
     "optimizers.html": "https://notebook.google.com/notebook/32783cda-8343-4902-982d-763fad53076d",
     "adaptive-optimizers.html": "https://notebook.google.com/notebook/a9c85acb-ef33-48df-9835-4683182290bd",
+    "adagrad.html": "https://notebook.google.com/notebook/0f0e277e-87d6-4668-af49-224b81a6b73e",
     "lora.html": "https://notebook.google.com/notebook/3f2260d3-8426-42e9-9538-48ba8d52662b",
     "conformer.html": "https://notebook.google.com/notebook/9ae83fb6-49b8-4966-b051-6f78671d2bde",
     "mixture-of-experts.html": "https://notebooklm.google.com/notebook/78d37319-adce-41e5-a69f-97319231482c",

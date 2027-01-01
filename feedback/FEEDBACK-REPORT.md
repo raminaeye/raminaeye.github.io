@@ -11962,3 +11962,114 @@ Ramin direct order 2026-12-31 16:51 ET, exact words "push all feedback for Gemin
 - collect only, Friends addendum Dec 31 evening. No caricature, natural faces. No random cats dogs animals, only canon animals. Remove Janice from most pages, only canon scenes or rare hidden find. Add Marcel monkey page and find.
 - collect only, Friends addendum Dec 31 evening. Unique episode things in every photo wrong, one set one photo different unique each, do not mix, weird artifacts. Prompt artifact free human painting, not AI, not caricature. Each page one episode one find set, no mixed unique props, audit artifacts zoomed before sending.
 - collect only, wave241 update 21:46 ET. Wave241 failed slot1 rc5 RENDER_INCOMPLETE ica, origin still b6dcbc7, no landing lane running. Feedback push proceeds serial now, main restarts ica landing after feedback push. Lesson, render incomplete under pressure is named, never fake rendered proof, retry landing after feedback slot.
+
+## Friends feedback collect 2027-01-01 wave252 append only
+
+### 50-pages-for-gemini.md
+Friends seek and find 50 pages, one episode one unique set, natural faces no caricature artifact free human painting, Janice most pages out, no random animals, Chandler blue eyes side part, Joey Chandler equal, distinct Ross Joey Chandler, different activities profile three quarter, dense stuff fewer people.
+1 Monica quiz S4E12 apartment, Ross host cards, Monica Rachel vs Joey Chandler, Phoebe writing, finds trivia cards apartment keys chick duck only as bet, no lobster dinosaur.
+2 Central Perk Smelly Cat S2E6, Phoebe sings, Rachel waitresses, Gunther machine, finds guitar mug reserved sign.
+3 Foosball chick duck S3E21 boys apt, Joey Chandler foosball, finds chick duck recliners Hugsy not yet era check.
+4 Hallway cheesecake turkey dance S5E8 and S5E3 combined hallway only, Rachel Chandler eat cheesecake, Monica turkey sunglasses at boys door.
+5 Ross apartment Ugly Naked Guy S5E14 window telescope pizza, no Janice.
+6 London wedding S4E24 Ross says Rachel, Phoebe phone New York inset.
+7 Vegas S5E24 hand twin, Monica Chandler chapel, Joey hand twin.
+8 Planetarium S2E15 Ross Rachel blanket stars, others museum only.
+9 Football Geller Cup S3E9 park Thanksgiving, Monica Ross rivalry troll trophy.
+10 Beach house jellyfish S4E1 Monica foot, Rachel letter.
+11 Barbados S9E23 Monica frizzy ping pong Ross.
+12 Joey acting Drake S2E18 studio hospital set, Ichiban separate find only lipstick.
+13 Phoebe apartment dollhouse S3E20 rebuilt dollhouse, no Gladys.
+14 Beef trifle S6E9 Rachel trifle Joey eats, Monica turkey.
+15 Holiday Armadillo S7E10 Ross costume Joey Superman Chandler Santa.
+16 Finale keys S10E18 empty apartment six keys, Rachel present once.
+17 Routine S6E10 Dick Clark New Year taping Monica Ross only dance.
+18 They don't know we know S5E14 Phoebe fake seduces Chandler, Monica Rachel listen door.
+19 Prom video S2E14 TV prom, Rachel Ross lobster only here as phrase find plush once.
+20 Pivot S5E16 Ross stairwell couch Rachel Chandler push.
+21 Poker S1E18 girls vs boys Rachel wins.
+22 Unagi S6E17 Ross karate Rachel Phoebe self defense, sandwich separate page.
+23 Chandler in box S4E8 Monica living room box.
+24 Rachel gets off plane S10E18 airport Ross phone Rachel suitcase, no Janice turkey.
+25 Phoebe running S6E7 park Phoebe wild run Rachel.
+26 Marcel S1E10 Ross Marcel monkey once one banana, no extra monkeys.
+27 No one ready S3E2 Ross tux Joey layers Chandler cushion Rachel outfit Phoebe hummus.
+28 Ross teeth S6E8 blacklight glowing teeth date.
+29 Joey meatball sub S7E17 Joey protects sub police car.
+30 Ross spray tan S10E3 booth orange Ross.
+31 Proposal S6E25 Chandler kneels Monica candles, others door, no Janice.
+32 Baby Emma S8E24 hospital Rachel Ross Emma.
+33 We were on a break S3E15 Central Perk breakup Rachel Ross, Gunther.
+34 Joey how you doin S4E13 Joey dating, sandwich only if scene.
+35 Phoebe wedding S10E12 snow wedding Mike, Phoebe dress.
+36 Monica job chef S4E3 restaurant, Monica chef hat.
+37 Central Perk first episode S1E1 Rachel wedding dress enters, Ross dinosaur only here.
+38 Ross sandwich S5E9 fridge sandwich eaten, Ross rage.
+39 Leather pants S5E11 Ross date bathroom powder lotion, no mixed props.
+40 Monica Chandler secret S5E2 London hotel hiding, Joey discovers.
+41 Rachel baby shower / Joey proposal misunderstanding S8E23 hospital ring.
+42 Phoebe taxi / Frank triplets S5E3 Phoebe pregnant triplets hospital.
+43 Joey apartment tour / Chandler roommate Eddie S2E17 fish tank.
+44 Monica secret closet S8E14 Chandler opens closet mess.
+45 Ross Rachel first kiss Central Perk S2E7 rain door.
+46 Joey Chandler canoe / Pat dog S6E19 boys apt Pat statue only.
+47 Rachel job Ralph Lauren S5E18 office, Rachel fashion.
+48 Phoebe Smelly Cat video S2E12 studio cat only canon.
+49 Thanksgiving flashbacks S5E8 young Monica Rachel Chandler toe, Joey stretchy pants.
+50 Final coffee S10E18 Central Perk orange couch six coffee, Gunther, end.
+Each page description must include setting, who does what, unique finds once, decoys one trait, episode, faces audit, artifact audit.
+
+### skill-feedback-2026-12-31.md
+# Friends book skill feedback from Ramin, 2026-12-31
+
+Collect only for skills batch. Sessions never edit skill files in a build pass.
+
+His exact words in order.
+- "monica and Rachel looks crazy"
+- "ross too different nose and eyes"
+- "much better"
+- "no they all look the same in every page"
+- "they need to do different activities and not facing the screen and more stuff not so maybe people and must be from famous scenes"
+- "send all your feedback for improving the skill to for this to main session"
+
+Rules these teach.
+1. Cute simplification must not go crazy. Wild hair, huge eyes, manic brows fail even when likeness anchors are present. Calm natural expressions, normal sized eyes, tidy hair.
+2. Fix failing faces alone at large size from real close up references. Ross nose and eyes were wrong, fixed alone, then approved much better.
+3. Locked face sheet is for face identity and hair only. Never reuse its outfits, poses, or positions on pages.
+4. Characters must not look the same in every page. Different era outfits, expressions, hairstyles where canon allows, every page.
+5. Different activities per character per page, busy in the scene, profile or three quarter turned toward each other. Not facing the screen, never front row lineup.
+6. More stuff, fewer people. Dense props on every surface, about 8 background people, difficulty from stuff and activity not crowd size.
+7. Every page is a famous scene, recreated, not a generic location with characters posed in it.
+8. Generator failure list to fight in prompts and audit: duplicate special finds, floating chef hat, decoys copying a friend face, oversized mug, real animal instead of plush or statue, six too easy in front row.
+9. Audit before sending: faces face by face, find counts, duplicates, activities distinct, nobody facing viewer, famous scene readable.
+
+Evidence files.
+- Locked faces: ~/workspace/custom-skills/local-friends-seek-and-find-book/assets/six-faces-locked.webp
+- Page 1 famous quiz standard: ~/workspace/goals/friends-seek-and-find-book-research/files/pages/media-generation-seek-and-find-book-page-recrea-0-9ed3f777-a026-4f65-b2aa-8f1bb66da443.webp
+- Pages state: ~/workspace/goals/friends-seek-and-find-book-research/hidden_files/pages-state.md
+- "the picture is better but you're changing faces and body sizes drifting"
+Rule: lock a full body model sheet with heights and proportions, pass it with face sheet every page, audit drift face by face and body size before sending. Outfits activities poses change, faces heights body sizes never drift.
+- "creepy" on realistic model sheet, "the face is too big" on cute bobblehead sheet.
+Rule: middle proportions about 5.5 heads tall, head narrower than shoulders, cute soft not realistic, not bobblehead, no staring lineup.
+- "you messed up Joey and Chandler they are so ugly and creepy" page 4 screenshot.
+Rule: audit zoomed faces before sending, ugly or creepy or distorted face fails whole page, regenerate, worker audit claim is not proof.
+- "better but don't make Chandler tiny"
+Rule: Joey and Chandler equal body size, audit seated scale too.
+- "janice doesn't look like that and she has black hair"
+Rule: Janice dark brown almost black big curly hair, never red, strong nose wide laugh leopard, audit side characters too.
+- Chandler freaky creepy weird, Janice made Black, Janice is like from Queens.
+Rule: Janice white Queens woman fair skin, dark almost black curly hair only. Chandler side part never curly creepy.
+- Routine was New Year celebration not Arabic studio, faces changing not Ross Monica, pay attention faces. Chandler extra ugly, blue eyes.
+Rule: research exact scene setting before drawing, Routine Dick Clark New Year taping Monica Ross only dance, Chandler blue eyes visible.
+- why are they caricature
+Rule: no caricature exaggeration, natural cute faces normal features gentle smiles.
+- why random cats dogs and Janice in every photo
+Rule: no random cats dogs, animals only canon finds. Janice hidden once was seek find design, confirm with Ramin before keeping every page.
+- Remove Janice from most pages. Add Marcel.
+Rule: Janice only where canon scene includes her or rare hidden, not every page. Marcel monkey is canon find/page. No random cats dogs.
+- Unique episode things in every photo wrong. One set things one photo, different unique each, do not mix. Weird artifacts two headed dogs weird lobster random animals dinosaur. Prompt artifact free, actual human painting not AI, not caricature.
+Rule: each page one episode one set finds, no mixing unique props across pages, no lobster dinosaur chick duck turkey etc unless that episode. Prompt must say artifact free normal anatomy objects, human hand painted, no AI artifacts, no caricature, audit artifacts zoomed.
+- Faces messed up Chandler weird Ross Joey look each other bananas everywhere focus faces correct every time.
+Rule: faces gate first every page, Ross Joey Chandler distinct, no prop repetition bananas etc, one each.
+
+Friends feedback stays open until phone confirmation, ear marker KaTeX phone UNTESTED, no art or photos pushed, text only.

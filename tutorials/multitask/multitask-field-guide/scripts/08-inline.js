@@ -47,7 +47,7 @@
     out.textContent=String(n);
     var biggest=norms.slice(0,n).indexOf(Math.max.apply(null,norms.slice(0,n)))+1;
     var msg=n+' tasks measured on the trunk: combined gradient norm '+combined.toFixed(2)+
-      ' illustrative units, and task '+biggest+' pushes hardest at '+Math.max.apply(null,norms.slice(0,n)).toFixed(2)+'.';
+      ' relative units, and task '+biggest+' pushes hardest at '+Math.max.apply(null,norms.slice(0,n)).toFixed(2)+'.';
     read.textContent=msg;live.textContent=msg;
   }
   slider.addEventListener('input',draw);

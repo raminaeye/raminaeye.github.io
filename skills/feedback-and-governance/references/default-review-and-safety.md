@@ -41,7 +41,8 @@ Check VM CPU, RAM, and stagger gates in `../daily-wrap-and-limits/references/vm-
 | Gate or Cap | Exact Value | Rule |
 |---|---|---|
 | Live-source search agents | `>= 2` agents | Must open primary sources, never snippets alone |
-| Adversarial plan review | Default `10`, cap `15` | Early stop allowed on a complete `0`-issue round |
+| Tutorial & audio walkthrough review bar | Stop at `3` proven reviews | Standing bar for tutorial pages and audio walkthroughs (`3` reviews, not `10`); smallest touch-up only for stale audio |
+| Adversarial plan review (first-time architecture) | Default `10`, cap `15` | Early stop allowed on a complete `0`-issue round |
 | Cold implementation review | Floor `>= 3`, cap `15` | Run all `3` rounds even if round `1` is clean; hold for user call if unresolved after round `15` |
 | Live-not-converged ship status | `>= 3` rounds + fixwave + re-check | Page shipped before a full `0`-defect `7`-persona round must be reported honestly as `"live, not converged"` |
 | NotebookLM episode retries | Cap `3` (`2` for duration miss) | Generation-attempt cap only; untouched by review-round floors |

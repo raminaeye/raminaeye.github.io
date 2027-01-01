@@ -5,10 +5,11 @@
 - **Output:** Normalized MP3 on R2 (`-16 LUFS`, TP `<= -1.0 dBTP`, `96 kbps` mono `24 kHz`) + compiled `podcasts/<slug>-walkthrough-sidecar.json` passing headless Chrome verification.
 
 ## 1. Pre-Synthesis Gate (Always Run First)
-1. Confirm the active audio start/hold order from `main` (and any active lane order or per-page review precondition) before synthesizing; a transcript lock or splice brief never overrides an active audio hold.
-2. Confirm `audit_transcript.py <slug>` exits 0 and `check_markers.py --pre <slug>` has 0 errors.
-3. Confirm the tutorial HTML has not changed since the transcript was written (`refresh_fingerprint.py <slug>` matches the script's recorded page hash). If the page moved, update the transcript before spending TTS tokens.
-4. When reading `feedback/SPLICE-QUEUE.json`, never trust header totals alone — verify exact `units` array counts with `python3 skills/tutorial-studio/tools/audit_transcript_sync.py --check-queue feedback/SPLICE-QUEUE.json`.
+1. Confirm the active audio start/hold order from `main` (and `3` proven reviews on settled bytes — stop at `3`, not `10`) before synthesizing; a transcript lock or splice brief never overrides an active audio hold.
+2. **Fresh-origin census & smallest touch-up order:** Census `script`, `sidecar`, `marker`, and `shown page` on fresh origin bytes first (never trust dated splice lists or header counts). Apply the smallest fix that resolves the page: **fingerprint refresh** (if spoken text & targets match) → **sidecar/marker repair** → **part splice** (changed units only; never whole audio regeneration).
+3. Confirm `audit_transcript.py <slug>` exits 0 (including `0` `TR-SWAP` `"are example"` grammar defects) and `check_markers.py --pre <slug>` has 0 errors.
+4. Confirm the tutorial HTML has not changed since the transcript was written (`refresh_fingerprint.py <slug>` matches the script's recorded page hash). If the page moved, update the transcript before spending TTS tokens.
+5. When reading `feedback/SPLICE-QUEUE.json`, never trust header totals alone — verify exact `units` array counts with `python3 skills/tutorial-studio/tools/audit_transcript_sync.py --check-queue feedback/SPLICE-QUEUE.json`.
 
 ## 2. Generate Audio in Parts (Never Monolithic)
 Always synthesize **per-unit WAVs** (24 kHz mono PCM) into a persistent cache directory (e.g. `~/.cache/wt-parts/<slug>/`) rather than one monolithic 40-minute file:
@@ -34,7 +35,8 @@ python3 $T/stitch_audio.py stitch <slug> --cache ~/.cache/wt-parts/<slug> \
 
 ## 4. Surgical Partial Edits (Edit Only What Changed)
 Never regenerate a whole walkthrough to fix 1–5 units or cut a removed section.
-- **Mandatory 6-field splice brief:** Before synthesizing, state **counting base** (`0-based` vs `1-based`), `0-based segmentIndex`, `1-based unit position`, `section-local index`, `startSeconds`, and `durationSeconds` against fresh **live site copies** (never apply post-cut indices to site bytes).
+- **Full unit binding tuple (never bare positions or short hashes):** Before synthesizing, state **counting base** (`0-based` vs `1-based`), `slug`, `0-based segmentIndex`, `1-based unit position`, `paragraph_id`, `element`, `speaker`, `occurrence`, **full spoken `sha256`** (never a short prefix), `startSeconds`, and `durationSeconds` against fresh **live site copies** (never apply post-cut indices to site bytes).
+- **Exact R2 upload filename & readback:** Browser/dashboard uploads to `raminaeye-audio/podcasts/` preserve the local source filename with no rename option — always copy/rename the final MP3 to exact `<slug>-walkthrough.mp3` (never `-spliced.mp3`) before uploading, then verify public HTTP `200`, `Content-Length`, and `sha256` before updating `walkthrough-player.js` / `podcasts/manifest.json`.
 - **Never degrade a fuller `measured` sidecar:** Passing a dry run without full measured timings does not authorize overwriting a shipped sidecar; compare total anchor count and `compilerMeta.timingSources` (`["measured"]`) before and after compile so a partial run never drops measured anchors to estimated.
 - **Late-rebase guard:** If a rebase moves any shipped page, sidecar, or shared loader byte, re-run `rebuild_paragraphs.py` → `refresh_fingerprint.py` → `check_markers.py --post` → loader `?v=` check (`D14`) → upload → push.
 

@@ -14,6 +14,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
 import shutil
 import time
 from pathlib import Path
@@ -21,6 +22,21 @@ from pathlib import Path
 DEFAULT_SRC = Path(__file__).resolve().parents[2]
 SKIP_PARTS = {"__pycache__", ".pytest_cache", ".git"}
 SKIP_SUFFIXES = (".pyc", ".pyo", ".DS_Store")
+SECRET_RE = re.compile(
+    r"(?:ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|sk-[A-Za-z0-9]{20,}|AIza[0-9A-Za-z\-_]{30,}|-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----)"
+)
+
+
+def scan_secrets(root: Path) -> list[str]:
+    hits: list[str] = []
+    for rel, path in _iter_files(root).items():
+        try:
+            text = path.read_text(encoding="utf-8", errors="ignore")
+        except OSError:
+            continue
+        if SECRET_RE.search(text):
+            hits.append(rel)
+    return hits
 
 
 def _iter_files(root: Path) -> dict[str, Path]:
@@ -108,6 +124,10 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.apply:
+        secret_hits = scan_secrets(src)
+        if secret_hits:
+            print(f"FAIL: secret pattern found in canonical skills/: {secret_hits}")
+            return 1
         bdir = apply_sync(src, dest, Path(args.backup_dir).expanduser().resolve())
         if bdir:
             print(f"Backed up overwritten local files to: {bdir}")

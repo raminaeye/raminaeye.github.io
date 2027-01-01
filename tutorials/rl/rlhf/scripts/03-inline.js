@@ -170,7 +170,7 @@
       var cursorEl = document.getElementById('rhTrainCursor');
       if (cursorEl) cursorEl.setAttribute('d', cursor.join(' '));
       if (readout) {
-        readout.textContent = 'Training step ' + v + ' of 100, illustrative units: policy reward gained ' +
+        readout.textContent = 'Training step ' + v + ' of 100 (relative units): policy reward gained ' +
           value('reward', s).toFixed(2) + ', critic guess error ' + value('error', s).toFixed(2) +
           ', reference and reward model movement 0.00.';
       }

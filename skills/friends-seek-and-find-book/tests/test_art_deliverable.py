@@ -101,6 +101,16 @@ class TestArtDeliverable(unittest.TestCase):
         self.assertTrue(any("ART-COMIC-6" in e and "screen_faces_reader" in e for e in errs), errs)
         self.assertTrue(any("ART-COMIC-8" in e and "panel 1" in e for e in errs), errs)
 
+    def test_blank_template_joey_ref_and_zoomed_crop_paths(self):
+        mod = _load_tool()
+        blank_spread = mod.build_template("spread", blank=True)
+        errs = mod.validate_deliverable(blank_spread)
+        self.assertTrue(any("zoomed_faces_audited" in e for e in errs), errs)
+        self.assertTrue(any("face_fidelity_matches_model_sheet" in e for e in errs), errs)
+        self.assertTrue(any("zoomed_crop_paths" in e for e in errs), errs)
+        self.assertTrue(any("joey_chandler_ref" in e for e in errs), errs)
+        self.assertTrue(any("UNTESTED" in e for e in errs), errs)
+
 
 if __name__ == "__main__":
     unittest.main()

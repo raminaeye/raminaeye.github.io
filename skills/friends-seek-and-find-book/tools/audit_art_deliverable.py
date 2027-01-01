@@ -54,80 +54,82 @@ def _check_local_only_path(path_str: str, label: str, errors: list[str], base_di
             errors.append(f"ART-PATH-1 {label}: referenced file does not exist on disk: {p}")
 
 
-def build_template(kind: str) -> dict:
+def build_template(kind: str, blank: bool = False) -> dict:
+    ok_flag = not blank
     if kind == "face_sheet":
         return {
             "deliverable_type": "face_sheet",
-            "output_image": "~/workspace/local-art/six-faces-locked.webp",
-            "style_description": "calm natural hand-drawn loose ink flat watercolor with paper grain",
-            "identity_and_hair_only": True,
+            "output_image": "" if blank else "~/workspace/local-art/six-faces-locked.webp",
+            "style_description": "" if blank else "calm natural hand-drawn loose ink flat watercolor with paper grain",
+            "identity_and_hair_only": ok_flag,
             "characters": [
                 {
                     "name": "Character A",
-                    "closeup_ref_path": "~/workspace/local-art/refs/char-a-closeup.jpg",
-                    "expression": "calm natural slight smile, normal eyes, tidy hair",
-                    "face_shape_ok": True,
-                    "eyes_ok": True,
-                    "brows_ok": True,
-                    "nose_ok": True,
-                    "lips_ok": True,
-                    "hair_ok": True,
-                    "observed_notes": "Compared portrait side-by-side against close-up reference; nose bridge and brow arch match."
+                    "closeup_ref_path": "" if blank else "~/workspace/local-art/refs/char-a-closeup.jpg",
+                    "expression": "" if blank else "calm natural slight smile, normal eyes, tidy hair",
+                    "face_shape_ok": ok_flag,
+                    "eyes_ok": ok_flag,
+                    "brows_ok": ok_flag,
+                    "nose_ok": ok_flag,
+                    "lips_ok": ok_flag,
+                    "hair_ok": ok_flag,
+                    "observed_notes": "" if blank else "Compared portrait side-by-side against close-up reference; nose bridge and brow arch match."
                 }
             ]
         }
     if kind == "model_sheet":
         return {
             "deliverable_type": "model_sheet",
-            "output_image": "~/workspace/local-art/model-sheet-locked.webp",
-            "face_sheet_ref": "~/workspace/local-art/six-faces-locked.webp",
-            "style_description": "soft cute adult cartoon with loose ink, flat watercolor, and paper grain",
-            "heads_tall": 5.5,
-            "head_narrower_than_shoulders": True,
+            "output_image": "" if blank else "~/workspace/local-art/model-sheet-locked.webp",
+            "face_sheet_ref": "" if blank else "~/workspace/local-art/six-faces-locked.webp",
+            "style_description": "" if blank else "soft cute adult cartoon with loose ink, flat watercolor, and paper grain",
+            "heads_tall": 0.0 if blank else 5.5,
+            "head_narrower_than_shoulders": ok_flag,
             "staring_lineup": False,
-            "heights_ordered_ok": True,
-            "observed_notes": "Measured all six full-body heights at ~5.5 heads tall with heads narrower than shoulders and zero drift."
+            "heights_ordered_ok": ok_flag,
+            "observed_notes": "" if blank else "Measured all six full-body heights at ~5.5 heads tall with heads narrower than shoulders and zero drift."
         }
     if kind == "spread":
         return {
             "deliverable_type": "spread",
-            "output_image": "~/workspace/local-art/spread-01-monica-quiz.webp",
-            "face_sheet_ref": "~/workspace/local-art/six-faces-locked.webp",
-            "model_sheet_ref": "~/workspace/local-art/model-sheet-locked.webp",
-            "joey_chandler_ref": "~/workspace/local-art/joey-chandler-faces.webp",
-            "famous_scene": "The One with the Embryos apartment trivia quiz in Monica's living room",
-            "scene_setting_researched": True,
-            "landscape_orientation": True,
+            "output_image": "" if blank else "~/workspace/local-art/spread-01-monica-quiz.webp",
+            "face_sheet_ref": "" if blank else "~/workspace/local-art/six-faces-locked.webp",
+            "model_sheet_ref": "" if blank else "~/workspace/local-art/model-sheet-locked.webp",
+            "joey_chandler_ref": "" if blank else "~/workspace/local-art/joey-chandler-faces.webp",
+            "zoomed_crop_paths": [] if blank else ["~/workspace/local-art/crops/spread-01-faces.png"],
+            "famous_scene": "" if blank else "The One with the Embryos apartment trivia quiz in Monica's living room",
+            "scene_setting_researched": ok_flag,
+            "landscape_orientation": ok_flag,
             "background_people_count": 8,
             "facing_viewer_count": 0,
             "front_row_lineup": False,
-            "distinct_outfits_and_activities": True,
-            "body_and_face_drift_checked": True,
-            "zoomed_faces_audited": True,
-            "face_fidelity_matches_model_sheet": True,
-            "all_six_friends_present_and_unique": True,
-            "seated_and_standing_scale_equal": True,
-            "one_episode_unique_props_only": True,
-            "only_canon_animals": True,
-            "side_characters_audited": True,
-            "no_caricature_or_ai_artifacts": True,
+            "distinct_outfits_and_activities": ok_flag,
+            "body_and_face_drift_checked": ok_flag,
+            "zoomed_faces_audited": ok_flag,
+            "face_fidelity_matches_model_sheet": ok_flag,
+            "all_six_friends_present_and_unique": ok_flag,
+            "seated_and_standing_scale_equal": ok_flag,
+            "one_episode_unique_props_only": ok_flag,
+            "only_canon_animals": ok_flag,
+            "side_characters_audited": ok_flag,
+            "no_caricature_or_ai_artifacts": ok_flag,
             "decoys_max_shared_traits": 1,
-            "canon_props_verified": True,
-            "no_floating_or_covering_props": True,
-            "no_real_animal_where_plush_canon": True,
+            "canon_props_verified": ok_flag,
+            "no_floating_or_covering_props": ok_flag,
+            "no_real_animal_where_plush_canon": ok_flag,
             "finds": [
                 {
                     "name": "Yellow peephole frame on purple door #20",
                     "tier": "easy",
                     "expected_count": 1,
-                    "actual_count": 1,
+                    "actual_count": 0 if blank else 1,
                     "season_episode": "S04E12"
                 }
             ],
             "reviews": [
-                {"reviewer": "cold-reviewer-1", "is_builder": False, "verdict": "PASS", "observed_notes": "Verified all six faces against locked sheet, counted 1x per find, zero drift or viewer staring."},
-                {"reviewer": "cold-reviewer-2", "is_builder": False, "verdict": "PASS", "observed_notes": "Checked canon props, door number 20, ~8 background people, and single-trait decoys with zero duplicates."},
-                {"reviewer": "cold-reviewer-3", "is_builder": False, "verdict": "PASS", "observed_notes": "Confirmed ~5.5 head proportions, distinct activities in profile/3-quarter view, and zero floating props."}
+                {"reviewer": "cold-reviewer-1", "is_builder": False, "verdict": "UNTESTED" if blank else "PASS", "observed_notes": "" if blank else "Verified all six faces against locked sheet, counted 1x per find, zero drift or viewer staring."},
+                {"reviewer": "cold-reviewer-2", "is_builder": False, "verdict": "UNTESTED" if blank else "PASS", "observed_notes": "" if blank else "Checked canon props, door number 20, ~8 background people, and single-trait decoys with zero duplicates."},
+                {"reviewer": "cold-reviewer-3", "is_builder": False, "verdict": "UNTESTED" if blank else "PASS", "observed_notes": "" if blank else "Confirmed ~5.5 head proportions, distinct activities in profile/3-quarter view, and zero floating props."}
             ]
         }
     if kind == "comic_strip":
@@ -221,6 +223,15 @@ def validate_deliverable(data: object, base_dir: Path | None = None, check_files
     elif dtype == "spread":
         _check_local_only_path(str(data.get("face_sheet_ref") or ""), "face_sheet_ref", errors, base_dir, check_files)
         _check_local_only_path(str(data.get("model_sheet_ref") or ""), "model_sheet_ref", errors, base_dir, check_files)
+        if "joey_chandler_ref" in data:
+            _check_local_only_path(str(data.get("joey_chandler_ref") or ""), "joey_chandler_ref", errors, base_dir, check_files)
+        if "zoomed_crop_paths" in data:
+            crops = data.get("zoomed_crop_paths")
+            if not isinstance(crops, list) or not crops:
+                errors.append("ART-SPREAD-5 zoomed_crop_paths must be a non-empty list of local zoomed crop image paths.")
+            else:
+                for idx, cp in enumerate(crops, 1):
+                    _check_local_only_path(str(cp or ""), f"zoomed_crop_paths[{idx}]", errors, base_dir, check_files)
         scene = str(data.get("famous_scene") or "").strip()
         if len(scene.split()) < 3 or re.search(r"\bgeneric\b", scene, re.I):
             errors.append(f"ART-SPREAD-1 famous_scene '{scene}' must name a specific recreated famous scene (never generic room).")
@@ -365,10 +376,11 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="Validate image, book-spread, or comic-panel deliverable audits.")
     ap.add_argument("report", nargs="?", default="", help="Path to deliverable audit JSON")
     ap.add_argument("--template", choices=sorted(VALID_TYPES), default="", help="Print a ready-to-fill JSON template and exit 0")
+    ap.add_argument("--blank", action="store_true", help="With --template, emit false/UNTESTED placeholders so every boolean must be flipped after real visual inspection")
     ap.add_argument("--check-files", action="store_true", help="Verify referenced local image paths exist on disk")
     args = ap.parse_args(argv)
     if args.template:
-        print(json.dumps(build_template(args.template), indent=2))
+        print(json.dumps(build_template(args.template, blank=args.blank), indent=2))
         return 0
     if not args.report:
         ap.error("Provide a report JSON path or --template <type>")

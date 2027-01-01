@@ -1,6 +1,20 @@
 # Directions & Handoff for Muse
 
-Updated 2026-12-30 (`HEAD` after `aa07b3d4e`, cache `wt-sw-1515` / `wt-static-v1521` / `20261231aqv`). Pull `origin/main` first, **sync local `skills/` cleanly FROM `skills/` on GitHub** (resolves the `94 identical / 42 differing / 24 missing` sync block reported at `73a2df9`), and run `python3 skills/tutorial-studio/tools/verify_site_all.py` (**12/12 checks**, including `SK-1..13`, `HYG-1..4`, and `skill-guard-tests`) before EVERY push!
+Updated 2027-01-01 (`HEAD` after `babd43167`, **13 active skills**, **208 tutorials**, **`workers=1`**). Pull `origin/main` first, **sync local `skills/` cleanly FROM `skills/` on GitHub** (`sync_local_skills.py` now runs a built-in secret scan before `--apply`), and run `python3 skills/tutorial-studio/tools/verify_site_all.py` (**12/12 checks**, including `SK-1..13`, `HYG-1..4`, and `skill-guard-tests`) before EVERY push!
+
+> **JAN 1 SKILL, TOOL & TUTORIAL SYNC (ABSORBED `2027-01-01 11:15 EST` FEEDBACK COLLECT):**
+> - **Resolved all standing skill & doc contradictions:**
+>   - **3-review bar for tutorials & audio walkthroughs:** Reconciled `skills/tutorial-studio/stages/05-write-transcript.md`, `stages/07-synthesize-and-sidecar.md`, `skills/feedback-and-governance/SKILL.md`, `references/default-review-and-safety.md`, `skills/README.md`, and `AGENTS.md` to **3 proven reviews** (stop at `3`, not `10`; `10` applies only to first-time architecture plans).
+>   - **Skill index parity (`13` active skills):** Fixed duplicate `#6` numbering in `skills/README.md` (`1..13`) and added `friends-seek-and-find-book` to `AGENTS.md` (`13` skills).
+>   - **Audio splice & R2 upload rules (`stages/07-synthesize-and-sidecar.md`):** Encoded fresh-origin census + smallest touch-up ladder (fingerprint refresh → sidecar/marker repair → part splice), full unit binding tuple (`slug`, `unit_index`, `paragraph_id`, `element`, `speaker`, `occurrence`, full `sha256`, index base), and exact R2 filename rule (`<slug>-walkthrough.mp3` before dashboard upload + HTTP 200 / `Content-Length` / `sha256` readback).
+>   - **Scoped `tutorial-studio` gate (`steps.json`):** Scoped `preflight` gate to `python3 skills/tutorial-studio/tools/preflight.py <slug>`.
+>   - **Security & art audit hardening:** Added built-in `scan_secrets()` pre-apply check to `sync_local_skills.py`, and added `--blank` template mode + `joey_chandler_ref` & `zoomed_crop_paths` checks to `skills/friends-seek-and-find-book/tools/audit_art_deliverable.py`.
+> - **Hardened `TR-SWAP` & fixed every site-wide tutorial, transcript, and sidecar defect found in the collect:**
+>   - `audit_transcript.py`: `TR-SWAP` now blocks broken `"are example."` / `"is examples"` / `"example:."` swaps as **errors** (allowing valid `"example scales"`).
+>   - **14 tutorials fixed (`0` remaining):** Fixed all `3` `"are example"` HTML grammar bugs (`mixture-of-experts`, `multitask-field-guide`, `loop-transformers`) and all `13` dropdown-head space-before-comma/apostrophe (` ,` / ` ’`) bugs across `11` tutorials (`audio-features`, `audio-signals`, `wiener-filter`, `backpropagation`, `multitask-intro`, `pcgrad`, `grpo`, `rl-policy-gradients`, `rl`, `rlhf`, `sliding-window-attention`).
+>   - **9 walkthrough transcripts + `feedback/SPLICE-QUEUE.json` synced (`0` `TR-SWAP` errors):** Fixed `"are example"` / `"example:."` in `attention-masks`, `cross-attention`, `loop-transformers`, `lstm`, `optimizers`, `regularization`, `rl-alignment`, `squeeze-excitation`, and `transformers`, and updated their `new_text` entries in `feedback/SPLICE-QUEUE.json` (`QUEUE-2/3` PASS).
+>   - **49 `SIDECAR-KIND-1` warnings cleared (`0` remaining across all sidecars):** Normalized `47` heading segments (`sN-title`: `prose` → `section_title`) and `2` `generative-models` segments (`mathematics` → `intuition`, matching all other sidecars; zero audio/timestamp edits).
+>   - All four classes are now guarded against regression by `test_jan1_tr_swap_blocking_dropdown_punctuation_and_sidecar_kind_zero_regressions` in `skills/tutorial-studio/tests/test_studio_gates.py`.
 
 > **STOP WEAK-MODEL BYPASSES & CSS BUSYWORK — MANDATORY ENFORCEMENT NOW LIVE (`SKILL-GUARD-1` + `CSS-NOOP-1` + `doctor.py` + `sync_local_skills.py`):**
 > 1. **Unblock local skill sync in 1 command (with automatic backup of differing files):**
@@ -16,7 +30,7 @@ Updated 2026-12-30 (`HEAD` after `aa07b3d4e`, cache `wt-sw-1515` / `wt-static-v1
 > - **New systemic rules encoded cleanly:** exact CSS class-token counting + head/denominator/shared-hash bounds (`rendered-testing-craft.md`), slot-syntax check + `git repack` stop + content-vs-token split + stop repeat refreshes on unchanged paths + backlog `>= 6` landing-support rule (`push-and-branch-checklist.md`), self-contained grant/decision safety + honest bounded reads (`feedback-loop.md`), `DIAG-2/12/13/17` dark-floor-vs-adaptive split, every-state arrow contact, floating tiles & strict-XML SVG checks (`diagram-contract.md`), `FMT-2/DISC-1/DROP-2/CODE-FIT-1` computed-color/closed-dropdown/hidden-scroller rules (`page-contract.md`), and audio pre-start gate + marginal LUFS miss rule (`07-synthesize-and-sidecar.md`).
 > - **New mechanical gates + seeded unit tests:** fixed `audit_transcript.py` `TR-REF` bug so `0`-table pages (like `dpo`) now catch spoken `"Table 1"` as an error, added `TR-UI` (narrated UI buttons) & `TR-SWAP` (broken word swaps), and added `audit_transcript_sync.py --check-queue <path>` (`QUEUE-2/3` header-vs-entries guard).
 
-> **NEW — WEAK-LLM SKILL GUARD & RUNNABLE VALIDATORS FOR ALL 12 SKILLS (USE IN EVERY WORKER SESSION):**
+> **NEW — WEAK-LLM SKILL GUARD & RUNNABLE VALIDATORS FOR ALL 13 SKILLS (USE IN EVERY WORKER SESSION):**
 > - Every single skill under `skills/` now has a machine-readable `steps.json` (`<= 20`-word imperative steps, short `NEVER` rules, and real Python gate commands) enforced by `SK-13` in `audit_skills.py` and one shared runner:
 >   - `python3 skills/skill-authoring-and-testing/tools/skill_guard.py list`
 >   - `python3 skills/skill-authoring-and-testing/tools/skill_guard.py start <skill>`
@@ -34,7 +48,7 @@ Updated 2026-12-30 (`HEAD` after `aa07b3d4e`, cache `wt-sw-1515` / `wt-static-v1
 > **MANDATORY RULES FOR EVERY LANE:**
 > 1. **Undergrad-Engineering Anti-Pedantry (`PED-3` + `EQ-ARITH-1` + `TBL-DEF-1` — READ FIRST, DO NOT OVER-EXPLAIN):** Assume undergraduate engineering math. **STOP** defining obvious algebra, operators, brackets, Greek pronunciations, or emitting trivial pure-arithmetic `.eq-line` cards (`20 = 10 \times 2`, now blocked by `EQ-ARITH-1`), and **NEVER** emit Settings / Defaults / Knob reference tables (`Knob, where it enters / Raise it / Lower it / Default`, `Setting / Default / Source` — now blocked by `TBL-DEF-1`). Explain key parameters in prose or dropdowns only.
 > 2. **Before any multi-step build or video:** Build a structured `plan.json` (`skills/feedback-and-governance/references/what-real-planning-means.md`) and pass `python3 skills/feedback-and-governance/tools/audit_plan.py plan.json` (`PLAN-1..6`).
-> 3. **Before EVERY push to `main`:** Run `python3 skills/tutorial-studio/tools/verify_site_all.py` (**11/11 checks**), and always recompute loader/cache tokens (`wt-sw.js`, `walkthrough-player.js`, `tutorial-nav.js`) `+1` past fresh `origin/main` at push time.
+> 3. **Before EVERY push to `main`:** Run `python3 skills/tutorial-studio/tools/verify_site_all.py` (**12/12 checks**), and always recompute loader/cache tokens (`wt-sw.js`, `walkthrough-player.js`, `tutorial-nav.js`) `+1` past fresh `origin/main` at push time.
 >    - **Zero-tolerance gates (`R390-1..R390-21` + `EQ-ARITH-1` + `TBL-DEF-1` + `DIAG-15` + `FIG-CAP-DROP-1` + `SPEAKER-SYNC-1` + `CONV-MARKER-1` + `audit_reader_visual.py`):**
 >      - `R390-7`: Named Previous/Next top and bottom; `← All tutorials` (`a.seq-all`) top ONLY (`NAV-1/2`).
 >      - `R390-10`: `0` `print()`/`assert`, `0` logging calls (`add_scalar`, `SummaryWriter`, `writer.`, `logging.`, `logger.`, `tensorboard`, `wandb.`, `mlflow.`), `0` plotting boilerplate (`plt.*`, `matplotlib`, `pyplot`), and `0` `.output` boxes in `<pre>` or div-code blocks. Code teaches the mechanism only; never split one-line statements for phone.
@@ -50,7 +64,7 @@ Updated 2026-12-30 (`HEAD` after `aa07b3d4e`, cache `wt-sw-1515` / `wt-static-v1
 
 ## 0. Latest Landed Fixes & Next Queue for Muse (2026-12-26–27, `wt-sw-260` → `wt-sw-268`)
 
-**Cache/loader lockstep at `HEAD`:** `WT_SW_VERSION = 'wt-sw-268'`, `STATIC_CACHE = 'wt-static-v274'`, `DL_STATIC_CACHE = 'wt-static-v274'`, `walkthrough-player.js?v=20261231bc`. **Gates:** `verify_site_all.py` (**11/11**) + `audit_rendered_390.py --all --workers 4` (**`R390-1..R390-21`**, dark & light at `390px`).
+**Cache/loader lockstep at `HEAD`:** `WT_SW_VERSION = 'wt-sw-268'`, `STATIC_CACHE = 'wt-static-v274'`, `DL_STATIC_CACHE = 'wt-static-v274'`, `walkthrough-player.js?v=20261231bc`. **Gates:** `verify_site_all.py` (**12/12**) + `audit_rendered_390.py --all --workers 1` (**`R390-1..R390-21`**, dark & light at `390px`, `208` tutorials).
 
 ### Already Fixed & Pushed (DO NOT regress)
 - **Calm purple marker box & replay (`wt-sw-260` → `wt-sw-263`):** Removed all red/rose & cyan/blue flicker; single steady light transparent purple `.wt-topic-box` (`animation: none!important`) + spinning `.wt-topic-marker`. `updateForTime(t, fromSeek)` resets anchor/topic state on every seek (`isSeek`), verified across 3 consecutive replay passes. Backfilled all `115` missing `topicAnchor`s (`sync_sidecar_speakers.py --apply` → `0` remaining across `133` sidecars). Added `state.outlinedEl` / `topic.container` / `state.markedEl` fallbacks.

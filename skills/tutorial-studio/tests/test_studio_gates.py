@@ -1307,7 +1307,7 @@ class TestSiteWideModernThemeAndPrivacyGates(unittest.TestCase):
             errs, warns = audit_transcript(script_path, repo_root=tmp, slug="toy")
             self.assertTrue(any("TR-REF" in e and "Table 1" in e for e in errs), errs)
             self.assertTrue(any("TR-UI" in w for w in warns), warns)
-            self.assertTrue(any("TR-SWAP" in w for w in warns), warns)
+            self.assertTrue(any("TR-SWAP" in e for e in errs), errs)
 
     def test_splice_queue_header_drift_guard(self):
         from pathlib import Path
@@ -1413,6 +1413,79 @@ class TestSiteWideModernThemeAndPrivacyGates(unittest.TestCase):
                 json.dump(skel, f)
             s_errs, _ = at.audit_transcript(sp, repo_root=REPO_ROOT, slug="transformer-cost")
             self.assertEqual(s_errs, [], s_errs)
+
+    def test_jan1_tr_swap_blocking_dropdown_punctuation_and_sidecar_kind_zero_regressions(self):
+        import glob
+        import re as _re
+        from pathlib import Path
+        import audit_transcript as at
+        import check_markers
+
+        # 1. Seeded failing test: TR-SWAP blocks "are example." and "example:." as errors, allows "example scales"
+        with tempfile.TemporaryDirectory() as tmp:
+            html_path = os.path.join(tmp, "swap.html")
+            with open(html_path, "w", encoding="utf-8") as f:
+                f.write("<html><body><p>Demo.</p></body></html>")
+            bad_sp = os.path.join(tmp, "bad.json")
+            with open(bad_sp, "w", encoding="utf-8") as f:
+                json.dump({
+                    "units": [
+                        {"paragraph_id": "s1-p1", "section_index": 1, "speaker": "narrator", "kind": "prose",
+                         "spoken": "The curves are example:. Both bars are example, drawn for contrast."}
+                    ]
+                }, f)
+            errs, _ = at.audit_transcript(bad_sp, repo_root=tmp, slug="swap")
+            self.assertTrue(any("TR-SWAP" in e for e in errs), f"Expected blocking TR-SWAP error, got: {errs}")
+
+            ok_sp = os.path.join(tmp, "ok.json")
+            with open(ok_sp, "w", encoding="utf-8") as f:
+                json.dump({
+                    "units": [
+                        {"paragraph_id": "s1-p1", "section_index": 1, "speaker": "narrator", "kind": "prose",
+                         "spoken": "Both patterns are example scales from a trained model."}
+                    ]
+                }, f)
+            ok_errs, ok_warns = at.audit_transcript(ok_sp, repo_root=tmp, slug="swap")
+            self.assertFalse(any("TR-SWAP" in m for m in ok_errs + ok_warns), ok_errs + ok_warns)
+
+        # 2. Zero broken "are example" / "example:." grammar across all tutorials & transcripts
+        swap_re = _re.compile(r"\bare\s+example(?=[.,:;?!\s]*$|[,.:;?!])|\bis\s+examples\b|example:\.", _re.I)
+        bad_html = []
+        bad_heads = []
+        head_re = _re.compile(r'<(?:summary|button)[^>]*class="[^"]*(?:drop-head|eq-drop-head|fig-drop-head|code-drop-head)[^"]*"[^>]*>.*?</(?:summary|button)>', _re.S)
+        punct_re = _re.compile(r'\s+,|\s+’')
+        for p in sorted(glob.glob(os.path.join(REPO_ROOT, "tutorials", "*", "*", "sections", "*.html"))):
+            txt = Path(p).read_text(encoding="utf-8", errors="ignore")
+            if swap_re.search(txt):
+                bad_html.append(os.path.relpath(p, REPO_ROOT))
+            for m in head_re.finditer(txt):
+                if punct_re.search(m.group(0)):
+                    bad_heads.append(os.path.relpath(p, REPO_ROOT))
+        self.assertEqual(bad_html, [], f"Broken 'are example' grammar in tutorials: {bad_html}")
+        self.assertEqual(bad_heads, [], f"Space before comma/apostrophe in dropdown heads: {bad_heads}")
+
+        bad_tr = []
+        for p in sorted(glob.glob(os.path.join(REPO_ROOT, "podcasts", "*-walkthrough-script.json"))):
+            d = json.loads(Path(p).read_text(encoding="utf-8"))
+            units = list(d.get("units", []))
+            for sec in d.get("sections", []):
+                units.extend(sec.get("units", []))
+            for u in units:
+                sp = u.get("spoken") or u.get("text") or ""
+                if swap_re.search(sp):
+                    bad_tr.append(os.path.relpath(p, REPO_ROOT))
+                    break
+        self.assertEqual(bad_tr, [], f"Broken 'are example' grammar in transcripts: {bad_tr}")
+
+        # 3. Zero SIDECAR-KIND-1 errors or warnings across all sidecars
+        sc_kind_hits = []
+        for p in sorted(glob.glob(os.path.join(REPO_ROOT, "podcasts", "*-walkthrough-sidecar.json"))):
+            slug = os.path.basename(p).replace("-walkthrough-sidecar.json", "")
+            errs, warns = check_markers.validate_sidecar_schema(p, slug)
+            for m in errs + warns:
+                if "SIDECAR-KIND-1" in m:
+                    sc_kind_hits.append(m)
+        self.assertEqual(sc_kind_hits, [], f"SIDECAR-KIND-1 regressions: {sc_kind_hits[:5]}")
 
 
 if __name__ == "__main__":

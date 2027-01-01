@@ -35,7 +35,10 @@ BARE_ACK_RE = re.compile(
 CHECKIN_RE = re.compile(r"\b(?:does\s+that\s+make\s+sense|make\s+sense\s+so\s+far|are\s+you\s+with\s+me)\b", re.I)
 JARGON_RE = re.compile(r"\b(?:corrected\s+to|setup\s+unit|code\s+listing|code\s+snippet|equation\s+card)\b", re.I)
 UI_BUTTON_RE = re.compile(r"\b(?:click|press|tap|hit)\s+(?:the\s+)?(?:prev|previous|next|reset|play|pause)\s+(?:step\s+)?button\b", re.I)
-BROKEN_SWAP_RE = re.compile(r"\b(?:in\s+example\s+units|example\s+rather\s+than\s+measured)\b", re.I)
+BROKEN_SWAP_RE = re.compile(
+    r"\b(?:in\s+example\s+units|example\s+rather\s+than\s+measured|are\s+example(?=[.,:;?!\s]*$|[,.:;?!])|is\s+examples\b|example:\.)",
+    re.I,
+)
 
 
 def audit_transcript(script_path: str, repo_root: str = "", slug: str = ""):
@@ -103,7 +106,7 @@ def audit_transcript(script_path: str, repo_root: str = "", slug: str = ""):
         if UI_BUTTON_RE.search(clean):
             warnings.append(f"TR-UI unit {idx}: narrates UI chrome button ('{UI_BUTTON_RE.search(clean).group(0)}'); teach the concept instead.")
         if BROKEN_SWAP_RE.search(clean):
-            warnings.append(f"TR-SWAP unit {idx}: broken mechanical word swap ('{BROKEN_SWAP_RE.search(clean).group(0)}'); rewrite sentence naturally.")
+            errors.append(f"TR-SWAP unit {idx}: broken mechanical word swap ('{BROKEN_SWAP_RE.search(clean).group(0)}'); rewrite sentence naturally (e.g. 'are examples').")
         if re.search(r"\b[a-zA-Z0-9]+_[a-zA-Z0-9_]+\b|__[a-zA-Z0-9]+__", clean):
             tr8_counts["underscore_char"] += 1
             warnings.append(f"TR-8a unit {idx}: raw underscore/dunder identifier in spoken text; speak identifiers as plain words.")

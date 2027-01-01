@@ -27,8 +27,8 @@
     'aria-label': 'Orange test point. Arrow keys move it across and up, Home and End jump it across to its ends.',
     'aria-valuemin': '-3', 'aria-valuemax': '3'}, root);
   SD.el('circle', {r: 16, style: 'fill:transparent'}, tp); SD.el('circle', {r: 7, style: 'fill:' + OR + ';stroke:var(--fig-bg);stroke-width:2px'}, tp);
-  SD.txt('plain distance', {id: 'fig-8-plain-distance', x: 4, y: 296, style: 'font-size:11.5px;font-weight:400;fill:var(--fig-muted)'}, root);
-  SD.txt('cloud distance', {id: 'fig-8-cloud-distance', x: 4, y: 326, style: 'font-size:11.5px;font-weight:400;fill:' + TEAL}, root);
+  SD.txt('plain distance', {id: 'fig-8-plain-distance', x: 4, y: 296, style: 'font-size:13px;font-weight:400;fill:var(--fig-muted)'}, root);
+  SD.txt('cloud distance', {id: 'fig-8-cloud-distance', x: 4, y: 326, style: 'font-size:13px;font-weight:400;fill:' + TEAL}, root);
   var bp = SD.el('rect', {id: 'fig-8-plain-bar', x: 112, y: 284, height: 16, 'class': 'gc-bar', style: 'fill:var(--fig-muted)'}, root);
   var bc = SD.el('rect', {id: 'fig-8-cloud-bar', x: 112, y: 314, height: 16, 'class': 'gc-bar', style: 'fill:' + TEAL}, root);
   var BU = 34, BMAX = 222;

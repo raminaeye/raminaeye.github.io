@@ -97,15 +97,15 @@ var EP = (function () {
     }
     svg.appendChild(EP.el('text', { 'class': 'ep-b', id: 'epwalkfig-label', x: 28, y: 30, 'dominant-baseline': 'central' }, st.label));
     if (st.sum) svg.appendChild(EP.el('text', { 'class': 'ep-s', x: 28, y: 392, 'dominant-baseline': 'central' }, 'outputs weighted by gates and added, in token order'));
-    if (st.nl) svg.appendChild(EP.el('text', { 'class': 'ep-s', x: 28, y: 392, 'dominant-baseline': 'central' }, 'each token now reaches experts on fewer nodes: fewer thick arrows'));
+    if (st.nl) svg.appendChild(EP.el('text', { 'class': 'ep-s', x: 28, y: 392, 'dominant-baseline': 'central' }, 'each token now reaches experts on fewer nodes: less traffic between nodes'));
   }
   var S = [
     { text: 'Each GPU starts with its own tokens, the pieces of text it is processing. Every chip is one token vector.', d: { label: 'tokens on their own GPUs', at: 'home' } },
     { text: 'Each GPU runs the router on its own tokens. A chip&rsquo;s colour is the expert it picked, and the drawing shows one pick per token.', d: { label: 'router picks', at: 'home', colour: 1 } },
     { text: 'Tokens are sorted by destination, so each GPU&rsquo;s slice for every other GPU sits together.', d: { label: 'grouped by destination', at: 'home', colour: 1, sorted: 1 } },
-    { text: 'The dispatch all-to-all moves each token to its expert&rsquo;s GPU. Thick red arrows cross nodes.', d: { label: 'dispatch', at: 'slot', colour: 1, arrows: 1 } },
+    { text: 'The dispatch all-to-all moves each token to its expert&rsquo;s GPU. The thick rose bus and short teal stubs are a schematic for the exchange, not separate cross-node and inside-node arrows.', d: { label: 'dispatch', at: 'slot', colour: 1, arrows: 1 } },
     { text: 'Each expert runs on the tokens it received. Balanced routing evens the load, so no expert gets a much larger share than the others.', d: { label: 'experts run', at: 'slot', colour: 1, run: 1 } },
-    { text: 'The combine all-to-all sends each output home, the return trip that mirrors the dispatch.', d: { label: 'combine', at: 'home', colour: 1, out: 1, arrows: 1, back: 1 } },
+    { text: 'The combine all-to-all sends each output home. The same rose bus and teal stubs appear again, with the stub arrowheads now pointing up toward home.', d: { label: 'combine', at: 'home', colour: 1, out: 1, arrows: 1, back: 1 } },
     { text: 'Each GPU weights the outputs by their gates and puts them back in the original order.', d: { label: 'back in order', at: 'home', colour: 1, out: 1, sum: 1 } }
   ];
   mdWalk('epWalkFig', S, function (i) { draw(S[i].d); });

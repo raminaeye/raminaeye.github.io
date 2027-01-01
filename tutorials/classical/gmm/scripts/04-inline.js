@@ -12,10 +12,10 @@
   function sx(m){ return PX + (m - XL[0]) / (XL[1] - XL[0]) * PW; }
   function sy(m){ return PY + (YL[1] - m) / (YL[1] - YL[0]) * PH; }
   SD.el('rect', {x: PX, y: PY, width: PW, height: PH, style: 'fill:var(--fig-panel);stroke:var(--fig-border)'}, gFrame);
-  [1, 2, 3, 4, 5].forEach(function(v){ SD.txt(String(v), {x: sx(v), y: PY + PH + 16, 'text-anchor': 'middle', style: 'font-size:11.7px;font-weight:400;fill:var(--fig-ink)'}, gFrame); });
-  [50, 70, 90].forEach(function(v){ SD.txt(String(v), {x: PX - 5, y: sy(v) + 4, 'text-anchor': 'end', style: 'font-size:11.7px;font-weight:400;fill:var(--fig-ink)'}, gFrame); });
-  SD.txt('eruption, minutes', {x: PX + PW / 2, y: PY + PH + 32, 'text-anchor': 'middle', style: 'font-size:11.7px;font-weight:400;fill:var(--fig-muted)'}, gFrame);
-  SD.txt('wait, minutes', {x: 0, y: 0, transform: 'translate(13,' + (PY + PH / 2) + ') rotate(-90)', 'text-anchor': 'middle', style: 'font-size:11.7px;font-weight:400;fill:var(--fig-muted)'}, gFrame);
+  [1, 2, 3, 4, 5].forEach(function(v){ SD.txt(String(v), {x: sx(v), y: PY + PH + 16, 'text-anchor': 'middle', style: 'font-size:13px;font-weight:400;fill:var(--fig-ink)'}, gFrame); });
+  [50, 70, 90].forEach(function(v){ SD.txt(String(v), {x: PX - 5, y: sy(v) + 4, 'text-anchor': 'end', style: 'font-size:13px;font-weight:400;fill:var(--fig-ink)'}, gFrame); });
+  SD.txt('eruption, minutes', {x: PX + PW / 2, y: PY + PH + 32, 'text-anchor': 'middle', style: 'font-size:13px;font-weight:400;fill:var(--fig-muted)'}, gFrame);
+  SD.txt('wait, minutes', {x: 0, y: 0, transform: 'translate(13,' + (PY + PH / 2) + ') rotate(-90)', 'text-anchor': 'middle', style: 'font-size:13px;font-weight:400;fill:var(--fig-muted)'}, gFrame);
   var cp = SD.el('clipPath', {id: 'f4-clip'}, SD.el('defs', {}, plate)); SD.el('rect', {x: PX, y: PY, width: PW, height: PH}, cp);
   var gE = SD.el('g', {'clip-path': 'url(#f4-clip)'}, gEll);
   var pts = X.map(function(p){ return SD.el('circle', {cx: sx(p[0]).toFixed(1), cy: sy(p[1]).toFixed(1), r: 3.1}, gPts); });
@@ -89,12 +89,12 @@
   var cb = SD.el('path', {style: 'fill:var(--fig-blue);fill-opacity:.12;stroke:var(--fig-blue);stroke-width:1.6px'}, gBumps);
   var co = SD.el('path', {style: 'fill:var(--fig-amber);fill-opacity:.12;stroke:var(--fig-amber);stroke-width:1.6px'}, gBumps);
   SD.el('line', {x1: 10, y1: BASE, x2: 290, y2: BASE, style: 'stroke:var(--fig-muted);stroke-width:1.2px'}, gBumps);
-  [-1, 0, 1].forEach(function(v){ SD.txt(String(v).replace('-', '−'), {x: sx(v), y: BASE + 18, 'text-anchor': 'middle', style: 'font-size:11.7px;font-weight:400;fill:var(--fig-ink)'}, gBumps); });
+  [-1, 0, 1].forEach(function(v){ SD.txt(String(v).replace('-', '−'), {x: sx(v), y: BASE + 18, 'text-anchor': 'middle', style: 'font-size:13px;font-weight:400;fill:var(--fig-ink)'}, gBumps); });
   var probe = SD.el('circle', {cy: BASE, r: 8, style: 'fill:var(--fig-ink);stroke:var(--fig-bg);stroke-width:2px;cursor:grab'}, gProbe);
   var hb = SD.el('line', {style: 'stroke:var(--fig-blue);stroke-width:2.4px'}, gProbe), ho = SD.el('line', {style: 'stroke:var(--fig-amber);stroke-width:2.4px'}, gProbe);
-  SD.txt('shares of the probe point', {x: 150, y: 158, 'text-anchor': 'middle', style: 'font-size:11.7px;font-weight:400;fill:var(--fig-ink)'}, gBar);
+  SD.txt('shares of the probe point', {x: 150, y: 158, 'text-anchor': 'middle', style: 'font-size:13px;font-weight:400;fill:var(--fig-ink)'}, gBar);
   var bb = SD.el('rect', {x: 20, y: 164, height: 26, style: 'fill:var(--fig-blue)'}, gBar), bo = SD.el('rect', {y: 164, height: 26, style: 'fill:var(--fig-amber)'}, gBar);
-  var tb = SD.txt('', {y: 182, 'text-anchor': 'middle', style: 'font-size:11.7px;font-weight:400;fill:var(--fig-bg)'}, gBar), to = SD.txt('', {y: 182, 'text-anchor': 'middle', style: 'font-size:11.7px;font-weight:400;fill:var(--fig-bg)'}, gBar);
+  var tb = SD.txt('', {y: 182, 'text-anchor': 'middle', style: 'font-size:13px;font-weight:400;fill:var(--fig-bg)'}, gBar), to = SD.txt('', {y: 182, 'text-anchor': 'middle', style: 'font-size:13px;font-weight:400;fill:var(--fig-bg)'}, gBar);
   function bump(m, s){ var d = ''; for (var k = 0; k <= 160; k++) { var v = LO + k * (HI - LO) / 160; d += (k ? ' L' : 'M') + sx(v).toFixed(1) + ',' + (BASE - 96 * Math.exp(-0.5 * Math.pow((v - m) / s, 2))).toFixed(1); } return d + ' L' + sx(HI).toFixed(1) + ',' + BASE + ' L' + sx(LO).toFixed(1) + ',' + BASE + ' Z'; }
   function draw(){
     var s = +sp.value, r = 1 / (1 + Math.exp(-2 * P / (s * s)));

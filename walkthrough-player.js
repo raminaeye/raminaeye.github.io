@@ -126,6 +126,7 @@
     "unigram-tokenizer.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/unigram-tokenizer-walkthrough.mp3?v=ba4cb109", "sidecar": "podcasts/unigram-tokenizer-walkthrough-sidecar.json?v=ba4cb109", "script": "podcasts/unigram-tokenizer-walkthrough-script.json?v=ba4cb109", "version": "ba4cb109", "fingerprint": "8a673fdb701341382cbdb11b8df15287aa51d20177337ae0b889712a2f3ba0e9", "contentFingerprint": "d2c9bd9957e22ab16edee6464c74ec173d7445e658abe75cc2ba5c6be0d2fb54", "formatVersion": 1, "totalSecs": 3201 },
     "sampling.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/sampling-walkthrough.mp3?v=36c11d67", "sidecar": "podcasts/sampling-walkthrough-sidecar.json?v=36c11d67", "script": "podcasts/sampling-walkthrough-script.json?v=36c11d67", "version": "36c11d67", "fingerprint": "f65ed1010bdc3e8af7dd1703310c0abc4a8d96f9c5eea99c63fa4f100368889d", "contentFingerprint": "0ed7ad73004bb5f279502caff92e5b1efa9c3a3c948eb3af855f5c2c86d7bb7a", "formatVersion": 1, "totalSecs": 2992 },
     "speculative-decoding.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/speculative-decoding-walkthrough.mp3?v=866c7f52", "sidecar": "podcasts/speculative-decoding-walkthrough-sidecar.json?v=866c7f52", "script": "podcasts/speculative-decoding-walkthrough-script.json?v=866c7f52", "version": "866c7f52", "fingerprint": "2aba775f1eb2e6d11cf03609c021cfe00caffada2c9586dc026534e6c801ed25", "contentFingerprint": "202ca20c0234c927fc0aebec121ea7eebe0a2bc44839b1688c05dc403196a725", "formatVersion": 1, "totalSecs": 520 },
+    "blip.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/blip-walkthrough.mp3?v=b192a966", "sidecar": "podcasts/blip-walkthrough-sidecar.json?v=b192a966", "script": "podcasts/blip-walkthrough-script.json?v=b192a966", "version": "b192a966", "fingerprint": "d696cc32d6a63a6494c04a484995fdcb955b654f1c1fbe2965e9dac70edb8eac", "contentFingerprint": "51a34e5f58fd91f003bad46ac5d7431a04aa52066a215405643f32a6c1224c45", "formatVersion": 1, "totalSecs": 1326 },
   };
   /* WALKTHROUGHS-END */
 
@@ -723,7 +724,7 @@
      here too so the download stores into the same caches; they only
      ever change when the stored format changes. */
   var DL_AUDIO_CACHE = 'wt-audio-v1';
-  var DL_STATIC_CACHE = 'wt-static-v1847';
+  var DL_STATIC_CACHE = 'wt-static-v1848';
   var DL_MUSIC_CACHE = 'wt-music-v1';
 
   /* What the download saves. One button caches the whole walkthrough:

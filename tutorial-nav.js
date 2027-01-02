@@ -132,6 +132,7 @@
     ["muse-glimmer-1-5.html", "Glimmer 1.5", "Muse Glimmer 1.5: Same Skeleton, Million-Token Memory", "LLMs"],
     ["muse-spark-open.html", "Spark Open", "Muse Spark Open: Latent Experts at Server Scale", "LLMs"],
     ["gemma-4.html", "Gemma 4", "Gemma 4", "LLMs"],
+    ["timesfm.html", "TimesFM", "TimesFM: A Decoder That Forecasts Numbers in Patches", "LLMs"],
     ["probes.html", "Probes", "Activation Probes", "LLMs"],
     ["blip.html", "BLIP", "BLIP: One Model, Three Objectives, CapFilt", "LLMs"],
     ["qformer.html", "Q-Former", "BLIP-2 and the Q-Former", "LLMs"],
@@ -346,6 +347,7 @@
     "muse-glimmer-1-5.html": "Glimmer 1.5",
     "muse-spark-open.html": "Spark Open",
     "gemma-4.html": "Gemma 4",
+    "timesfm.html": "TimesFM",
     "probes.html": "Probes",
     "blip.html": "BLIP",
     "qformer.html": "Q-Former",
@@ -440,7 +442,7 @@
   /* PODCAST-HOOK (tutorial-podcasts/player/PLAN.md): load the listen row. */
   try {
     var pcs = document.createElement('script');
-    pcs.src = href('podcast-player.js?v=20261231bdw');
+    pcs.src = href('podcast-player.js?v=20261231bdx');
     pcs.async = true;
     (document.head || document.documentElement).appendChild(pcs);
   } catch (e) { /* nav keeps working */ }
@@ -451,7 +453,7 @@
      busts the cache; the registry is baked into the script. */
   try {
     var wts = document.createElement('script');
-    wts.src = href('walkthrough-player.js?v=20261231bdw');
+    wts.src = href('walkthrough-player.js?v=20261231bdx');
     wts.async = true;
     (document.head || document.documentElement).appendChild(wts);
   } catch (e) { /* nav keeps working */ }

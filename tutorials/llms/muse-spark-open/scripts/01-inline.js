@@ -34,10 +34,10 @@ function render(ctx,announce){
   el("path",{d:"M "+lx+" 56 L "+lx+" 62 L "+rx+" 62 L "+rx+" 56",
     style:"fill:none;stroke:var(--fig-teal);stroke-width:2px"},brackets);
   var gt=el("text",{x:Math.max(54,Math.min(326,(gx+rx)/2)),y:18,"text-anchor":"middle",
-    style:"fill:var(--fig-violet);font-size:12.5px;font-weight:400"},brackets);
+    style:"fill:var(--fig-violet);font-size:13px;font-weight:400"},brackets);
   gt.textContent="global reach";
   var lt=el("text",{x:Math.max(54,Math.min(326,(lx+rx)/2)),y:78,"text-anchor":"middle",
-    style:"fill:var(--fig-teal);font-size:12.5px;font-weight:400"},brackets);
+    style:"fill:var(--fig-teal);font-size:13px;font-weight:400"},brackets);
   lt.textContent="local window";
   cacheLocal.setAttribute("width",String(TRACK*localSeen/8));
   cacheGlobal.setAttribute("width",String(TRACK*ctx/8));

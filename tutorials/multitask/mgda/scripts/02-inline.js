@@ -147,7 +147,7 @@
         var sx = parseFloat(px(-b[0])), sy = parseFloat(py(-b[1]));
         o += '<g data-eqk="blend"><line x1="' + CX + '" y1="' + CY + '" x2="' + sx.toFixed(1) + '" y2="' + sy.toFixed(1) +
           '" stroke="' + SLATE + '" stroke-width="' + SW + '" stroke-dasharray="4 3" marker-end="url(#msArrS)"/>' +
-          '<text x="' + (sx - 9).toFixed(1) + '" y="' + (sy + 4).toFixed(1) + '" font-size="12" fill="' + SLATE +
+          '<text x="' + (sx - 9).toFixed(1) + '" y="' + (sy + 4).toFixed(1) + '" font-size="13" fill="' + SLATE +
           '" font-weight="700" text-anchor="end" stroke="#fff" stroke-width="3" paint-order="stroke">step</text></g>';
       }
       if (st.blend) {
@@ -169,14 +169,14 @@
         var lslope = (parseFloat(py(r.g2[1])) - parseFloat(py(r.g1[1]))) / (parseFloat(px(r.g2[0])) - parseFloat(px(r.g1[0])));
         var ly = lslope >= 0 ? Math.max(parseFloat(dmy) - 6, INSET.y + 14) : parseFloat(dmy) + 16;
         o += '<text x="' + (parseFloat(dmx) + (st.stop ? 22 : 11)).toFixed(1) + '" y="' + ly.toFixed(1) +
-          '" font-size="12" fill="' + GOLD + '" font-weight="700" text-anchor="start" stroke="#fff" stroke-width="3" paint-order="stroke">' + (st.stop ? 'nearly zero' : '<tspan class="mvar">d</tspan>*') + '</text>';
+          '" font-size="13" fill="' + GOLD + '" font-weight="700" text-anchor="start" stroke="#fff" stroke-width="3" paint-order="stroke">' + (st.stop ? 'nearly zero' : '<tspan class="mvar">d</tspan>*') + '</text>';
         o += '</g>';
         if (st.stop) {
           o += '<g data-eqk="stop"><circle cx="' + dmx + '" cy="' + dmy + '" r="16" fill="none" stroke="' + GOLD + '" stroke-width="2.5" opacity="0.9"/></g>';
         }
       }
       o += '</g>';
-      o += '<text x="' + (INSET.x + INSET.w - 10) + '" y="' + (INSET.y + INSET.h - 10) + '" font-size="12" fill="' + GRAY +
+      o += '<text x="' + (INSET.x + INSET.w - 10) + '" y="' + (INSET.y + INSET.h - 10) + '" font-size="13" fill="' + GRAY +
         '" font-weight="700" text-anchor="end">inset, close-up</text>';
       CX = sCX; CY = sCY; ZOOM = sZ;
       return o;
@@ -188,7 +188,7 @@
        clear of every other label, arrow and ring. */
     function allBlendsLabel(r, b) {
       return '<text class="ms-allb" data-ax="' + px(r.g1[0]) + '" data-ay="' + py(r.g1[1]) + '" data-bx="' + px(r.g2[0]) +
-        '" data-by="' + py(r.g2[1]) + '" data-dx="' + px(b[0]) + '" data-dy="' + py(b[1]) + '" font-size="12" fill="' + GOLD +
+        '" data-by="' + py(r.g2[1]) + '" data-dx="' + px(b[0]) + '" data-dy="' + py(b[1]) + '" font-size="13" fill="' + GOLD +
         '" font-weight="600" text-anchor="middle" dominant-baseline="middle" stroke="#fff" stroke-width="3" paint-order="stroke">convex hull</text>';
     }
     function placeAllBlends(root) {
@@ -263,7 +263,7 @@
       h += '<line x1="' + VB.x0 + '" y1="' + CY + '" x2="' + VB.x1 + '" y2="' + CY + '" stroke="#dfe6ea" stroke-width="1"/>';
       h += '<line x1="' + CX + '" y1="' + VB.y0 + '" x2="' + CX + '" y2="' + VB.ym + '" stroke="#dfe6ea" stroke-width="1"/>';
       if (r.tag) {
-        h += '<text x="' + (VB.x1 - 20) + '" y="' + (VB.y0 + 20) + '" font-size="12" fill="' + GRAY + '" font-weight="700" text-anchor="end">' + r.tag + '</text>';
+        h += '<text x="' + (VB.x1 - 20) + '" y="' + (VB.y0 + 20) + '" font-size="13" fill="' + GRAY + '" font-weight="700" text-anchor="end">' + r.tag + '</text>';
       }
       h += '<g data-eqk="grads">';
       h += arrow(0, 0, r.g1[0], r.g1[1], PURPLE, 2.5, 'msArrP');
@@ -280,11 +280,11 @@
         var ly = tipY - (g[1] * SCALE * ZOOM / alen) * push - 4;
         /* Keep the label and its subscript clear of the x-axis line (round 10). */
         if (ly > CY - 12 && ly < CY + 18) ly = CY - 12;
-        return '<text x="' + lx.toFixed(1) + '" y="' + ly.toFixed(1) + '" font-size="12" fill="' + color +
+        return '<text x="' + lx.toFixed(1) + '" y="' + ly.toFixed(1) + '" font-size="13" fill="' + color +
           '" font-weight="700" text-anchor="' + anchor + '">' + name + '</text>';
       }
-      h += gLabel(r.g1, '<tspan class="mvar">g</tspan><tspan baseline-shift="sub" font-size="12">1</tspan>', PURPLE, 'start');
-      h += gLabel(r.g2, '<tspan class="mvar">g</tspan><tspan baseline-shift="sub" font-size="12">2</tspan>', GREEN, 'end');
+      h += gLabel(r.g1, '<tspan class="mvar">g</tspan><tspan baseline-shift="sub" font-size="13">1</tspan>', PURPLE, 'start');
+      h += gLabel(r.g2, '<tspan class="mvar">g</tspan><tspan baseline-shift="sub" font-size="13">2</tspan>', GREEN, 'end');
       /* The labels stay outside the dimmed group, so they read at full
          strength in every view; only the arrows dim. */
       if (st.step) {
@@ -295,7 +295,7 @@
           '" stroke="' + SLATE + '" stroke-width="' + SW + '" stroke-dasharray="4 3" marker-end="url(#msArrS)"/>' +
           /* The label sits on the side of the tip away from the vertical
              axis line, so it never crosses it (round 10). */
-          '<text x="' + (sx < CX ? sx - 9 : sx + 9).toFixed(1) + '" y="' + (sy + 4).toFixed(1) + '" font-size="12" fill="' + SLATE +
+          '<text x="' + (sx < CX ? sx - 9 : sx + 9).toFixed(1) + '" y="' + (sy + 4).toFixed(1) + '" font-size="13" fill="' + SLATE +
           '" font-weight="700" text-anchor="' + (sx < CX ? 'end' : 'start') + '" stroke="#fff" stroke-width="3" paint-order="stroke">step</text></g>';
       }
       if (st.blend) {
@@ -320,7 +320,7 @@
           var mslope = (parseFloat(py(r.g2[1])) - parseFloat(py(r.g1[1]))) / (parseFloat(px(r.g2[0])) - parseFloat(px(r.g1[0])));
           var mly = mslope >= 0 ? parseFloat(dmy) - 6 : parseFloat(dmy) + 16;
           h += '<text x="' + (parseFloat(dmx) + 11).toFixed(1) + '" y="' + mly.toFixed(1) +
-            '" font-size="12" fill="' + GOLD + '" font-weight="700" text-anchor="start" stroke="#fff" stroke-width="3" paint-order="stroke"><tspan class="mvar">d</tspan>*</text>';
+            '" font-size="13" fill="' + GOLD + '" font-weight="700" text-anchor="start" stroke="#fff" stroke-width="3" paint-order="stroke"><tspan class="mvar">d</tspan>*</text>';
         }
         h += '</g>';
         if (st.stop) {
@@ -328,7 +328,7 @@
           h += '<circle cx="' + dmx + '" cy="' + dmy + '" r="16" fill="none" stroke="' + GOLD + '" stroke-width="2.5" opacity="0.9"/>';
           /* Below the x-axis and right of the vertical axis line, clear of
              both lines and of the ring (round 10). */
-          h += '<text x="' + (CX + 8) + '" y="' + Math.max(parseFloat(dmy) + 32, CY + 20).toFixed(1) + '" font-size="12" fill="' + GOLD + '" font-weight="700" text-anchor="start" stroke="#fff" stroke-width="3" paint-order="stroke">nearly zero</text>';
+          h += '<text x="' + (CX + 8) + '" y="' + Math.max(parseFloat(dmy) + 32, CY + 20).toFixed(1) + '" font-size="13" fill="' + GOLD + '" font-weight="700" text-anchor="start" stroke="#fff" stroke-width="3" paint-order="stroke">nearly zero</text>';
           h += '</g>';
         }
       }

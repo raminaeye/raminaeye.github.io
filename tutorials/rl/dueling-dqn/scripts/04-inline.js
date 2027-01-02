@@ -5,7 +5,7 @@
       if (!svg) return;
       var NS = 'http://www.w3.org/2000/svg';
       function el(n, a, p) { var e = document.createElementNS(NS, n); for (var k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; }
-      function txt(p, x, y, s, st, anchor) { var t = el('text', { x: x, y: y, 'text-anchor': anchor || 'middle', style: st || 'font-size:12px' }, p); t.textContent = s; return t; }
+      function txt(p, x, y, s, st, anchor) { var t = el('text', { x: x, y: y, 'text-anchor': anchor || 'middle', style: st || 'font-size:13px' }, p); t.textContent = s; return t; }
       /* Display order: each named move heads its copy group, so the named moves
          can be labelled under their bars and the copies share one group label. */
       var DISP20 = [0, 4, 5, 12, 13, 1, 6, 7, 14, 15, 2, 8, 9, 16, 17, 3, 10, 11, 18, 19];
@@ -38,7 +38,7 @@
       /* network panel */
       var panel = el('g', {}, svg);
       el('rect', { x: 20, y: 122, width: 320, height: 26, rx: 5, 'class': 'dn-box' }, panel);
-      txt(panel, 180, 139, 'shared layers', 'font-size:12.5px;font-weight:700');
+      txt(panel, 180, 139, 'shared layers', 'font-size:13px;font-weight:700');
       txt(panel, 20, 172, 'value', 'font-size:13px;font-weight:700;fill:var(--fig-teal)', 'start');
       el('rect', { x: 90, y: 160, width: 200, height: 14, rx: 2, style: 'fill:none;stroke:var(--fig-grid);stroke-width:1px' }, panel);
       vBar = el('rect', { x: 90, y: 160, width: 120, height: 14, rx: 2, style: 'fill:var(--fig-teal)' }, panel);
@@ -49,20 +49,20 @@
       /* chart */
       var chart = el('g', {}, svg);
       el('line', { x1: 40, y1: 384, x2: 58, y2: 384, style: 'stroke:var(--fig-violet);stroke-width:2.5px' }, chart);
-      txt(chart, 62, 388, 'dueling', 'font-size:12px;fill:var(--fig-violet)', 'start');
+      txt(chart, 62, 388, 'dueling', 'font-size:13px;fill:var(--fig-violet)', 'start');
       el('line', { x1: 120, y1: 384, x2: 138, y2: 384, style: 'stroke:var(--fig-amber);stroke-width:2.5px' }, chart);
-      txt(chart, 142, 388, 'single-stream', 'font-size:12px;fill:var(--fig-amber)', 'start');
+      txt(chart, 142, 388, 'single-stream', 'font-size:13px;fill:var(--fig-amber)', 'start');
       el('line', { x1: 40, y1: 395, x2: 40, y2: 485, style: 'stroke:var(--fig-muted);stroke-width:1.5px' }, chart);
       el('line', { x1: 40, y1: 485, x2: 350, y2: 485, style: 'stroke:var(--fig-muted);stroke-width:1.5px' }, chart);
-      var errLab = txt(chart, 28, 440, 'error', 'font-size:12px;font-weight:600');
+      var errLab = txt(chart, 28, 440, 'error', 'font-size:13px;font-weight:600');
       errLab.setAttribute('transform', 'rotate(-90 28 440)');
-      txt(chart, 195, 505, 'training time', 'font-size:12px');
+      txt(chart, 195, 505, 'training time', 'font-size:13px');
       lineD = el('polyline', { style: 'fill:none;stroke:var(--fig-violet);stroke-width:2.5px', points: '' }, chart);
       lineS = el('polyline', { style: 'fill:none;stroke:var(--fig-amber);stroke-width:2.5px', points: '' }, chart);
       /* tick row */
       var tickG = el('g', {}, svg);
-      txt(tickG, 90, 532, 'single-stream outputs;', 'font-size:12px', 'start');
-      txt(tickG, 90, 546, 'only the played move lights', 'font-size:12px', 'start');
+      txt(tickG, 90, 532, 'single-stream outputs;', 'font-size:13px', 'start');
+      txt(tickG, 90, 546, 'only the played move lights', 'font-size:13px', 'start');
 
       function dispIdx(i) { return state.K === 20 ? DISP20.indexOf(i) : i; }
       function barX(i) { return state.K === 20 ? 22 + i * 16 : 44 + i * 72; }
@@ -79,7 +79,7 @@
         }
         if (state.K === 20) {
           for (i = 0; i < 4; i++) advLabs.push(txt(panel, 60 + i * 80, 284, NAMES[i], 'font-size:13px'));
-          advLabs.push(txt(panel, 180, 298, 'near copies', 'font-size:12px'));
+          advLabs.push(txt(panel, 180, 298, 'near copies', 'font-size:13px'));
         } else {
           for (i = 0; i < 4; i++) advLabs.push(txt(panel, barX(i) + 28, 284, NAMES[i], 'font-size:13px'));
         }

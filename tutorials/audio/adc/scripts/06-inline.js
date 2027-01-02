@@ -62,7 +62,7 @@
             ctx.strokeStyle = '#e5e5e5';
             ctx.lineWidth = 1;
             ctx.fillStyle = '#5f6b6d';
-            ctx.font = '12px sans-serif';
+            ctx.font = '13px sans-serif';
             ctx.textAlign = 'right';
             var ticks = [-1.2, -0.6, 0, 0.6, 1.2];
             for (var i = 0; i < ticks.length; i++) {
@@ -128,7 +128,7 @@
             /* in-place key in its own band above the plot */
             var kx = padL, ky = 16;
             var lgLine = (W < 480) ? 12 : 16, lgOff = (W < 480) ? 16 : 22, lgGap = (W < 480) ? 8 : 14;
-            ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'left'; ctx.lineWidth = 3;
+            ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'left'; ctx.lineWidth = 3;
             ctx.strokeStyle = '#2980b9';
             ctx.beginPath(); ctx.moveTo(kx, ky - 4); ctx.lineTo(kx + lgLine, ky - 4); ctx.stroke();
             ctx.fillStyle = '#1f6391'; ctx.fillText('true sine', kx + lgOff, ky);
@@ -140,7 +140,7 @@
             ctx.strokeStyle = '#c0392b'; ctx.setLineDash([5, 4]);
             ctx.beginPath(); ctx.moveTo(kx, ky - 4); ctx.lineTo(kx + lgLine, ky - 4); ctx.stroke(); ctx.setLineDash([]);
             ctx.fillStyle = '#c0392b'; ctx.fillText('rails', kx + lgOff, ky); fw3Mark(ctx, 1, kx + lgOff + ctx.measureText('rails').width + 12, ky - 4);
-            ctx.fillStyle = '#5f6b6d'; ctx.font = '12px sans-serif'; ctx.textAlign = 'right';
+            ctx.fillStyle = '#5f6b6d'; ctx.font = '13px sans-serif'; ctx.textAlign = 'right';
             ctx.fillText('time', W - padR, H - 6);
             ctx.lineWidth = 1;
         }

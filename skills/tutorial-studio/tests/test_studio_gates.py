@@ -582,6 +582,14 @@ class TestSiteWideModernThemeAndPrivacyGates(unittest.TestCase):
         self.assertIn('html[data-theme="dark"] figure svg', nav)
         self.assertIn("id = 'tutThemeToggle'", nav)
         self.assertIn("href = 'cv.html'", nav)
+        self.assertIn("function enhanceIconTransportButtons()", nav)
+        self.assertIn("var SEQ_PREV_SVG =", nav)
+        self.assertNotIn("btn.textContent = 'Menu \\u25be'", nav)
+        # ICON-CTRL-1: All top-level site pages use icon-only Sun/Moon SVG theme toggles (zero literal Light/Dark text)
+        for p_name in ("index.html", "pubs.html", "cv.html", "tutorial.html"):
+            p_html = open(os.path.join(REPO_ROOT, p_name), encoding="utf-8").read()
+            self.assertNotRegex(p_html, r'id="(?:siteThemeToggle|localThemeToggle|themeToggle)"[^>]*>\s*(?:Light|Dark)\s*</button>')
+            self.assertNotIn("? 'Light' : 'Dark'", p_html)
         with open(os.path.join(REPO_ROOT, "wt-sw.js"), encoding="utf-8") as f:
             sw = f.read()
         self.assertIn("cache: 'no-cache'", sw)

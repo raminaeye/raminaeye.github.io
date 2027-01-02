@@ -80,6 +80,9 @@ REQUIRED_DARK_NAV_PATTERNS = [
     (r'\.demo \.play-btn,\.demo \.qw-btn', "TOOL-STYLE-1 tutorial-nav.js must style tool controls compact and non-bold with circular 26px step dots"),
     (r'figcaption,\.caption,\.demo-read,\.step-outcome', "FIG-CAP-1 tutorial-nav.js must keep diagram captions/readouts delicate and non-bold"),
     (r'\.demo strong\+span,\.figure strong\+span', "TOOL-SPACE-1 tutorial-nav.js must separate bold labels from values in tool boxes"),
+    (r'function\s+enhanceIconTransportButtons\s*\(', "ICON-CTRL-1 tutorial-nav.js must replace verbose demo transport buttons (Prev/Next/Back/Step/Play/Pause/Reset) with circular SVG icon buttons"),
+    (r'button\.wt-icon-btn\{', "ICON-CTRL-1 tutorial-nav.js must style .wt-icon-btn as compact circular icon-only buttons"),
+    (r'var\s+SEQ_PREV_SVG\s*=', "ICON-CTRL-1 tutorial-nav.js must use crisp SVG arrow icons in nav.tut-seq without redundant Previous/Next text"),
 ]
 
 FORBIDDEN_DARK_NAV_PATTERNS = [
@@ -87,6 +90,7 @@ FORBIDDEN_DARK_NAV_PATTERNS = [
     (r'@media\s*\(max-width:480px\)\{figure svg,\.figure svg\{[^}]*(?<![a-z-])width:100%!important', "DIAG-14 @media(max-width:480px) must not force width:100%!important on narrow max-width SVGs (blows up sac Fig 6)"),
     (r"nh\.textContent\s*=\s*['\"]Explanation['\"]", "EQ-6 splitEqDrops() must not emit literal 'Explanation' text in .eq-drop-head"),
     (r"'standard deviation','mean','median'", "TERM-COLOR-3 CATS.math must not include bare 'mean' (paints plain English verb 'means')"),
+    (r"btn\.textContent\s*=\s*'Menu \\u25be'", "ICON-CTRL-1 .wt-nav-restore must be a compact circular SVG icon button, not 'Menu ▾' text"),
 ]
 
 
@@ -130,7 +134,18 @@ def audit_shared_chrome(repo_root: Path = REPO_ROOT) -> list[str]:
     if tut_html_path.exists():
         tut_html = tut_html_path.read_text(encoding="utf-8")
         if "calc(100vw - 16px)" not in tut_html or ".nav-toggle { width: 34px !important;" not in tut_html:
-            errors.append("NAV-MOB-1 tutorial.html must compact mobile topnav (@media max-width:600px) so GALLERY|LIST, LIGHT, and Menu fit inside 390px")
+            errors.append("NAV-MOB-1 tutorial.html must compact mobile topnav (@media max-width:600px) so GALLERY|LIST, theme icon, and Menu fit inside 390px")
+
+    # ICON-CTRL-1: Verify all top-level site pages use icon-only SVG theme toggles (zero 'Light'/'Dark' text labels)
+    for page_name in ("index.html", "pubs.html", "cv.html", "tutorial.html"):
+        p_path = repo_root / page_name
+        if not p_path.exists():
+            continue
+        p_txt = p_path.read_text(encoding="utf-8")
+        if re.search(r'id="(?:siteThemeToggle|localThemeToggle|themeToggle)"[^>]*>\s*(?:Light|Dark)\s*</button>', p_txt, re.I):
+            errors.append(f"ICON-CTRL-1 {page_name} theme toggle must be an icon-only SVG button (zero literal Light/Dark text)")
+        if re.search(r"(?:themeBtn|btn)\.textContent\s*=\s*cur\s*===\s*'dark'\s*\?\s*'Light'\s*:\s*'Dark'", p_txt):
+            errors.append(f"ICON-CTRL-1 {page_name} script must render Sun/Moon SVG icons on theme toggle (zero Light/Dark text swap)")
 
     return errors
 

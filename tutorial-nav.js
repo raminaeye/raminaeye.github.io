@@ -453,7 +453,7 @@
      busts the cache; the registry is baked into the script. */
   try {
     var wts = document.createElement('script');
-    wts.src = href('walkthrough-player.js?v=20261231beu');
+    wts.src = href('walkthrough-player.js?v=20261231bev');
     wts.async = true;
     (document.head || document.documentElement).appendChild(wts);
   } catch (e) { /* nav keeps working */ }
@@ -879,6 +879,10 @@
     return s;
   }
 
+  var SEQ_PREV_SVG = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>';
+  var SEQ_NEXT_SVG = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>';
+  var SEQ_ALL_SVG = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.2"/><rect x="14" y="3" width="7" height="7" rx="1.2"/><rect x="3" y="14" width="7" height="7" rx="1.2"/><rect x="14" y="14" width="7" height="7" rx="1.2"/></svg>';
+
   function sideLink(kind, entry, here) {
     var prev = kind === 'prev';
     var a = el('a', prev ? 'seq-prev' : 'seq-next');
@@ -889,12 +893,17 @@
       tip += (prev ? ', last in ' : ', first in ') + entry[3];
     }
     a.setAttribute('title', tip);
+    a.setAttribute('aria-label', (prev ? 'Previous tutorial: ' : 'Next tutorial: ') + entry[2]);
     var w = el('span', 'seq-w');
-    if (prev) { w.appendChild(hidden('\u2190 ')); w.appendChild(document.createTextNode('Previous')); }
-    else { w.appendChild(document.createTextNode('Next')); w.appendChild(hidden(' \u2192')); }
-    a.appendChild(w);
-    a.appendChild(document.createTextNode(' '));
-    a.appendChild(el('span', 'seq-t', shortOf(entry)));
+    w.setAttribute('aria-hidden', 'true');
+    w.innerHTML = prev ? SEQ_PREV_SVG : SEQ_NEXT_SVG;
+    if (prev) {
+      a.appendChild(w);
+      a.appendChild(el('span', 'seq-t', shortOf(entry)));
+    } else {
+      a.appendChild(el('span', 'seq-t', shortOf(entry)));
+      a.appendChild(w);
+    }
     return a;
   }
 
@@ -902,11 +911,11 @@
     var prev = kind === 'prev';
     var d = el('span', (prev ? 'seq-prev' : 'seq-next') + ' seq-disabled');
     d.setAttribute('aria-disabled', 'true');
+    d.setAttribute('aria-label', prev ? 'No previous tutorial' : 'No next tutorial');
     var w = el('span', 'seq-w');
-    if (prev) { w.appendChild(hidden('\u2190 ')); w.appendChild(document.createTextNode('Previous')); }
-    else { w.appendChild(document.createTextNode('Next')); }
+    w.setAttribute('aria-hidden', 'true');
+    w.innerHTML = prev ? SEQ_PREV_SVG : SEQ_NEXT_SVG;
     d.appendChild(w);
-    if (!prev) d.appendChild(hidden(' \u2192'));
     return d;
   }
 
@@ -950,7 +959,9 @@
     nav.setAttribute('aria-label', 'All tutorials, previous and next tutorial at the top');
     var allA = el('a', 'seq-all');
     allA.setAttribute('href', href('tutorial.html'));
-    allA.textContent = '\u2190 All tutorials';
+    allA.setAttribute('aria-label', 'All tutorials');
+    allA.setAttribute('title', 'All tutorials');
+    allA.innerHTML = SEQ_ALL_SVG + '<span>Tutorials</span>';
     nav.appendChild(allA);
     var i = -1;
     for (var k = 0; k < list.length; k++) { if (list[k][0] === page) { i = k; break; } }
@@ -1160,11 +1171,12 @@
     ':where(.tab-strip .secnum){margin-right:.3em;opacity:.75}' +
     'nav.tut-seq{display:flex!important;gap:12px!important;flex-wrap:wrap!important;align-items:center!important;margin:12px 0 18px!important;font-size:.85rem!important;min-width:0!important;max-width:100%!important;box-sizing:border-box!important}' +
     'nav.tut-seq a{flex:0 1 auto!important;min-width:0!important;max-width:100%!important}' +
-    'nav.tut-seq .seq-w{flex:none!important}' +
+    'nav.tut-seq .seq-w{display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:none!important}' +
+    'nav.tut-seq svg{display:block;flex:none}' +
     'nav.tut-seq .seq-t{min-width:0!important;overflow-wrap:break-word!important}' +
-    '@media (max-width:575px){nav.tut-seq:not(.tut-seq-bottom){flex-wrap:nowrap!important;gap:8px!important}nav.tut-seq:not(.tut-seq-bottom) a,nav.tut-seq:not(.tut-seq-bottom) .seq-disabled{flex:1 1 0!important;padding:10px 8px!important;white-space:nowrap!important}nav.tut-seq:not(.tut-seq-bottom) .seq-all{flex:1.3 1 0!important}nav.tut-seq:not(.tut-seq-bottom) .seq-next{flex:.7 1 0!important}nav.tut-seq:not(.tut-seq-bottom) .seq-t{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important}}' +
+    '@media (max-width:575px){nav.tut-seq:not(.tut-seq-bottom){flex-wrap:nowrap!important;gap:8px!important;align-items:center!important}nav.tut-seq:not(.tut-seq-bottom) .seq-all{margin-right:auto!important;flex:0 1 auto!important;padding:8px 14px!important;min-height:38px!important;white-space:nowrap!important}nav.tut-seq:not(.tut-seq-bottom) .seq-prev,nav.tut-seq:not(.tut-seq-bottom) .seq-next{flex:0 0 38px!important;width:38px!important;height:38px!important;min-width:38px!important;min-height:38px!important;padding:0!important;margin-left:0!important;border-radius:50%!important;white-space:nowrap!important}nav.tut-seq:not(.tut-seq-bottom) .seq-t{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important}}' +
     'nav.tut-seq-bottom{justify-content:space-between!important;margin:28px 0 18px!important;padding-top:18px!important;border-top:1px solid #334054!important}' +
-    'nav.tut-seq-bottom a,nav.tut-seq-bottom .seq-disabled{flex:1 1 140px!important;flex-direction:column!important;gap:2px!important;padding:10px 14px!important;text-align:center!important;line-height:1.3!important}' +
+    'nav.tut-seq-bottom a,nav.tut-seq-bottom .seq-disabled{flex:1 1 140px!important;flex-direction:row!important;justify-content:center!important;gap:8px!important;padding:10px 14px!important;text-align:center!important;line-height:1.3!important}' +
     'nav.tut-seq-bottom .seq-t{display:inline!important;position:static!important;width:auto!important;height:auto!important;overflow:visible!important;clip:auto!important;white-space:normal!important}' +
     'html:not([data-theme="dark"]) nav.tut-seq-bottom a,html:not([data-theme="dark"]) nav.tut-seq-bottom .seq-disabled{background:#F1F5F9!important;border:1px solid #CBD5E1!important;color:#0F172A!important}' +
     'nav.tut-seq .seq-disabled{display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;box-sizing:border-box!important;min-height:44px!important;line-height:1.4!important;padding:11px 22px!important;border:1px solid currentColor!important;border-radius:999px!important;opacity:.45!important;cursor:not-allowed!important}' +
@@ -1427,7 +1439,13 @@
        the shared idle rule carries html.wt-nav-min button to win
        everywhere without editing those pages. */
     'html.wt-nav-min .topnav{transform:translateX(-50%) translateY(calc(-100% - 24px))!important;opacity:0!important;pointer-events:none!important}' +
-    '.wt-nav-restore{display:none;position:fixed;top:4px;right:8px;z-index:1001;align-items:center;gap:3px;padding:3px 8px;border-radius:999px;border:1px solid rgba(148,163,184,0.35);background:rgba(15,20,29,0.82);color:#e2e8f0;font:500 10px/1.2 "IBM Plex Mono",ui-monospace,monospace;cursor:pointer;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:opacity .3s ease}' +
+    '.wt-nav-restore{display:none;position:fixed;top:6px;right:10px;z-index:1001;align-items:center;justify-content:center;width:34px;height:34px;padding:0;border-radius:50%;border:1px solid rgba(148,163,184,0.38);background:rgba(15,20,29,0.86);color:#e2e8f0;cursor:pointer;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:opacity .3s ease}' +
+    '.wt-nav-restore svg{width:16px;height:16px;display:block}' +
+    'html body button.wt-icon-btn,button.wt-icon-btn{display:inline-flex!important;align-items:center!important;justify-content:center!important;width:34px!important;height:34px!important;min-width:34px!important;min-height:34px!important;max-width:34px!important;max-height:34px!important;padding:0!important;border-radius:50%!important;flex:0 0 34px!important;line-height:1!important}' +
+    'button.wt-icon-btn svg{width:15px!important;height:15px!important;display:block!important;pointer-events:none!important}' +
+    '.wt-bar .wt-bar-step{width:34px!important;height:34px!important;min-width:34px!important;min-height:34px!important;padding:0!important;border-radius:50%!important;display:inline-flex!important;align-items:center!important;justify-content:center!important}' +
+    '.wt-bar .wt-bar-step .wt-full{display:none!important}' +
+    '.wt-bar .wt-bar-step .wt-short{display:inline!important;font-size:18px!important;line-height:1!important}' +
     'html.wt-nav-min button.wt-nav-restore.wt-pill-idle{opacity:0!important;pointer-events:none!important}' +
     'html.wt-nav-min button.wt-nav-restore:hover,html.wt-nav-min button.wt-nav-restore:focus-visible{opacity:1!important;pointer-events:auto!important}' +
     'html:not([data-theme="dark"]) .wt-nav-restore{background:rgba(255,255,255,0.88);color:#1e293b;border-color:rgba(100,116,139,0.35)}' +
@@ -2195,10 +2213,87 @@
     }
   }
 
+  /* ICON-CTRL-1: Replace verbose transport text buttons (Prev/Next/Back/Step/Play/Pause/Stop/Reset)
+     across all 209 interactive tutorials with uniform circular SVG icon-only buttons, preserving
+     accessible aria-label/title and syncing dynamic Play<->Pause text updates from local scripts. */
+  var WT_TRANSPORT_ICONS = {
+    prev:  { label: 'Previous', svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>' },
+    next:  { label: 'Next',     svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>' },
+    step:  { label: 'Step',     svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="5 4 15 12 5 20 5 4" fill="currentColor" stroke="none"/><line x1="19" y1="5" x2="19" y2="19"/></svg>' },
+    play:  { label: 'Play',     svg: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>' },
+    pause: { label: 'Pause',    svg: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>' },
+    stop:  { label: 'Stop',     svg: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1.5"/></svg>' },
+    reset: { label: 'Reset',    svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>' }
+  };
+  function matchTransportKind(rawText) {
+    var t = String(rawText || '').replace(/\s+/g, ' ').trim();
+    if (!t || t.length > 20) return null;
+    if (/^(?:\u2190\s*)?(?:prev(?:ious)?(?:\s+step)?|back|step\s+back|\u25c0|\u25c4|\u2039|\u2190)$/i.test(t)) return 'prev';
+    if (/^(?:next(?:\s+step)?|step\s+forward|\u25b6|\u25ba|\u203a|\u2192)(?:\s*\u2192)?$/i.test(t)) return 'next';
+    if (/^step$/i.test(t)) return 'step';
+    if (/^(?:play|resume)$/i.test(t)) return 'play';
+    if (/^pause$/i.test(t)) return 'pause';
+    if (/^stop$/i.test(t)) return 'stop';
+    if (/^(?:reset|replay|restart|clear)$/i.test(t)) return 'reset';
+    return null;
+  }
+  function applyTransportIcon(btn, kind, rawText) {
+    var spec = WT_TRANSPORT_ICONS[kind];
+    if (!spec) return;
+    btn.__wtIconBusy = true;
+    try {
+      var cleanRaw = String(rawText || '').replace(/[\u2190\u2192\u25c0\u25b6\u25c4\u25ba\u2039\u203a]/g, '').replace(/\s+/g, ' ').trim();
+      var label = cleanRaw || spec.label;
+      if (!btn.getAttribute('aria-label') || /^(?:play|pause|stop|resume|replay|reset|prev|previous|next|back|step)/i.test(btn.getAttribute('aria-label') || '')) {
+        btn.setAttribute('aria-label', label);
+      }
+      btn.setAttribute('title', label);
+      btn.setAttribute('data-wt-icon', kind);
+      btn.classList.add('wt-icon-btn');
+      btn.classList.remove('wt-label-pill');
+      btn.style.setProperty('width', '34px', 'important');
+      btn.style.setProperty('height', '34px', 'important');
+      btn.style.setProperty('min-width', '34px', 'important');
+      btn.style.setProperty('min-height', '34px', 'important');
+      btn.style.setProperty('padding', '0', 'important');
+      btn.style.setProperty('border-radius', '50%', 'important');
+      btn.innerHTML = spec.svg;
+    } finally {
+      btn.__wtIconBusy = false;
+    }
+  }
+  function enhanceIconTransportButtons() {
+    var btns = document.querySelectorAll('.demo button, figure button, .figure button, .diagram button, .demo-controls button, .st-controls button, .btn-row button, .demo-btnrow button, .demo-buttons button, .controls button, .ctrl button, .tool-row button, .walk-ctrl button, .fa-ctl button, .mu-ctl button');
+    for (var i = 0; i < btns.length; i++) {
+      var btn = btns[i];
+      if (btn.closest('.topnav, nav, .wt-bar, .wt-sheet, .pc-row')) continue;
+      if (btn.classList.contains('eq-drop-head') || btn.classList.contains('fig-drop-head') || btn.classList.contains('code-drop-head') || btn.classList.contains('ref-drop-head') || btn.classList.contains('tbl-drop-head') || btn.classList.contains('chrome-toggle')) continue;
+      if (btn.querySelector('svg') && btn.classList.contains('wt-icon-btn')) continue;
+      if (btn.querySelector('svg') && !btn.classList.contains('wt-icon-btn')) continue;
+      var raw = (btn.textContent || '').trim();
+      var kind = matchTransportKind(raw);
+      if (!kind) continue;
+      applyTransportIcon(btn, kind, raw);
+      if (!btn.__wtIconObs && window.MutationObserver) {
+        btn.__wtIconObs = true;
+        (function (b) {
+          new MutationObserver(function () {
+            if (b.__wtIconBusy) return;
+            if (b.querySelector('svg')) return;
+            var nt = (b.textContent || '').trim();
+            var nk = matchTransportKind(nt);
+            if (nk) applyTransportIcon(b, nk, nt);
+          }).observe(b, { childList: true, characterData: true, subtree: true });
+        })(btn);
+      }
+    }
+  }
+
   function setupChromeDropdowns() {
     splitEqDrops();
     labelEmptyEqDrops();
     upgradeTutorialTopnav();
+    enhanceIconTransportButtons();
     fixDarkModeInlineColors();
     fitSvgBoxText();
     floorToolFonts();
@@ -2216,6 +2311,7 @@
           pendingRaf = 0;
           inFix = true;
           try {
+            enhanceIconTransportButtons();
             fixDarkModeInlineColors();
             fitSvgBoxText();
             floorToolFonts();
@@ -2433,7 +2529,8 @@
       btn.type = 'button';
       btn.className = 'wt-nav-restore';
       btn.setAttribute('aria-label', 'Show navigation bar');
-      btn.textContent = 'Menu \u25be';
+      btn.setAttribute('title', 'Show navigation');
+      btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
       var idleTimer = null;
       function pillIdle() {
         if (idleTimer) clearTimeout(idleTimer);

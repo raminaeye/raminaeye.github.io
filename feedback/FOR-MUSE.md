@@ -2,6 +2,15 @@
 
 Updated 2027-01-02 09:42 EST (`HEAD` after `f30a37478`, **13 active skills**, **209 tutorials**, **`workers=1`**). Pull `origin/main` first, **sync local `skills/` cleanly FROM `skills/` on GitHub** (`python3 skills/skill-authoring-and-testing/tools/sync_local_skills.py --dest ~/workspace/custom-skills --apply`), and run `python3 skills/tutorial-studio/tools/verify_site_all.py` (**12/12 checks**) before EVERY push!
 
+> **JAN 2 10:05 EST SITE-WIDE ICON CONTROLS & ANTI-REDUNDANCY SWEEP (`ICON-CTRL-1`, `wt-sw-1875` / `wt-static-v1881` / `walkthrough-player.js?v=20261231bev`):**
+> - **Generalized icon-only controls across the ENTIRE site (guarded by `ICON-CTRL-1` in `audit_dark_mode.py` + `test_studio_gates.py`):**
+>   - **Top-level pages (`index.html`, `pubs.html`, `cv.html`, `tutorial.html`):** Unified every theme toggle (`#themeToggle`, `#siteThemeToggle`, `#localThemeToggle`) to a `34×34px` circular Sun/Moon SVG icon button (zero literal `"Light"`/`"Dark"` text) and replaced `cv.html`'s `"Close"` text on `#frViewerClose` with a circular `×` SVG icon.
+>   - **All 209 tutorials (`tutorial-nav.js`):**
+>     - `nav.tut-seq`: Removed redundant `"Previous"` / `"Next"` text words; top row shows compact `[⊞ Tutorials]` + `38×38px` circular `←` / `→` arrows on phone (and `← Title` / `Title →` on desktop); bottom row keeps named titles with crisp SVG arrows (`PREVNEXT-1` + `DARK-4` intact).
+>     - `.wt-nav-restore`: Replaced `"Menu ▾"` text pill with a compact `34×34px` circular chevron-down SVG button.
+>     - `enhanceIconTransportButtons()`: Converts all **687** interactive `.demo` transport buttons (`Prev`, `Next`, `Previous`, `Back`, `Step`, `Play`, `Pause`, `Stop`, `Reset`, `Replay`, `Restart`, `Clear`, `◀`, `▶`) into uniform `34×34px` circular SVG icon-only buttons with `aria-label`/`title`, plus a per-button `MutationObserver` that live-swaps `Play`↔`Pause` SVG icons whenever local tutorial scripts update `btn.textContent`.
+>     - Sticky walkthrough bar `.wt-bar-step`: Styled as compact `34×34px` circular `‹`/`›` icon buttons at all widths via `tutorial-nav.js` CSS (zero `walkthrough-player.js` logic edits).
+
 > **JAN 2 09:42 EST GALLERY, LIST VIEW, CATEGORY BACKGROUNDS & SKILL SYNC (ABSORBED `00:47` & `08:22 EST` COLLECTS):**
 > - **All direct-for-Gemini view fixes (`08:15–08:21 EST`) are LANDED & VERIFIED RENDERED (`390px`, `718px`, `1280px`, Dark & Light):**
 >   - **Do NOT land a duplicate `list-view-fix` over `tutorial.html`:** Root cause (dead `.card-title`/`.card-hook` dark selectors instead of real `.card h2 a`, `.card p`, `h3.sub-head`, `.sub-count`) is fixed and measured at `9.8:1–16.9:1` contrast in dark mode and `8.3:1–17.0:1` in light mode (`0px` overflow).

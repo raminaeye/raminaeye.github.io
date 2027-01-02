@@ -64,7 +64,7 @@ function s3Faint(seed,n){var rnd=mulberry32(seed),a=[];for(var s=0;s<(n||30);s++
   el('text',{x:147,y:15,class:'mtd-t2',style:'font-size:14px'},null,'critic');
   el('text',{x:TX(4)+6,y:TY(Vh[4])+18,'text-anchor':'start',class:'mtd-t2',style:'font-size:14px'},null,'critic too low');
   el('text',{x:TX(9)+10,y:TY(Vh[9])+22,'text-anchor':'start',class:'mtd-t2',style:'font-size:14px'},null,'critic too high');
-  S3_M.forEach(function(m,i){el('circle',{cx:TX(m),cy:152,r:9,class:'rf-mark'});el('text',{x:TX(m),y:156.5,'text-anchor':'middle',style:'font-size:13px;font-weight:700'},null,String(i+1));el('text',{x:TX(m),y:172,'text-anchor':'middle',class:'mtd-sub',style:'font-size:12px'},null,(i%2===0?'helpful':'other'));});
+  S3_M.forEach(function(m,i){el('circle',{cx:TX(m),cy:152,r:9,class:'rf-mark'});el('text',{x:TX(m),y:156.5,'text-anchor':'middle',style:'font-size:13px;font-weight:700'},null,String(i+1));el('text',{x:TX(m),y:172,'text-anchor':'middle',class:'mtd-sub',style:'font-size:13px'},null,(i%2===0?'helpful':'other'));});
   // lanes
   el('text',{x:CX-HALF,y:LANE0-22,'text-anchor':'start',class:'mtd-sub',style:'font-size:14px'},null,'\u2190 against');
   el('text',{x:292,y:LANE0-22,'text-anchor':'end',class:'mtd-sub',style:'font-size:14px'},null,'toward helpful move \u2192');

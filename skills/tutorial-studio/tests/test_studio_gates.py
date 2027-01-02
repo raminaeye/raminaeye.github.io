@@ -535,6 +535,30 @@ class TestSiteWideModernThemeAndPrivacyGates(unittest.TestCase):
         self.assertIn("@keyframes galAuraShift", html)
         self.assertIn('html[data-theme="dark"] .gal-plaque-foot', html)
         self.assertIn('html[data-theme="dark"] .gal-plaque-badge', html)
+        self.assertIn("CAT_ICONS", html)
+        self.assertIn('html[data-theme="dark"] .card h2 a', html)
+        self.assertIn('html[data-theme="dark"] .card p', html)
+        self.assertIn('html[data-theme="dark"] h3.sub-head', html)
+        self.assertNotIn("Open Tutorial", html)
+        self.assertNotIn("Read tutorial", html)
+        # Verify matching dynamic category background hues exist in tutorial-nav.js too
+        with open(os.path.join(REPO_ROOT, "tutorial-nav.js"), encoding="utf-8") as f:
+            nav = f.read()
+        self.assertIn("CAT_NAME_TO_ID", nav)
+        self.assertIn("wtCatAuraShift", nav)
+        self.assertIn('html[data-cat="classical"]{--cat-h:172;', nav)
+        # Seeded failing fixture proves audit_catalog catches redundant Open Tutorial & broken list contrast
+        import importlib.util
+        spec = importlib.util.spec_from_file_location(
+            "audit_catalog",
+            os.path.join(REPO_ROOT, "skills", "catalog-motion-design", "tools", "audit_catalog.py"),
+        )
+        cat_mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(cat_mod)
+        bad_html = '<body data-catalog-view="gallery"><button data-set-view="gallery" aria-pressed="true"></button><a class="gal-plaque" draggable="false">Read tutorial</a><a class="gal-open-btn">Open Tutorial</a><div id="catalog-list-view"></div><script>tutorials.json; replaceState; view;</script></body>'
+        bad_errs, _ = cat_mod.audit_catalog_html(bad_html, {"moco"})
+        self.assertTrue(any("CAT-ICON-1" in e for e in bad_errs), bad_errs)
+        self.assertTrue(any("CAT-LIST-CONTRAST-1" in e for e in bad_errs), bad_errs)
         res = subprocess.run(
             [sys.executable, os.path.join(REPO_ROOT, "skills", "catalog-motion-design", "tools", "audit_catalog.py"),
              "--html", os.path.join(REPO_ROOT, "tutorial.html"),

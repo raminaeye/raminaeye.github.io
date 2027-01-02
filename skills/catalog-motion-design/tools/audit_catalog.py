@@ -89,6 +89,26 @@ def audit_catalog_html(html: str, expected_slugs: set[str], is_reading_page: boo
             ]:
                 if tok not in html:
                     errors.append(f"CAT-DARK-2 Gallery view missing {desc} ({tok})")
+            # CAT-COLOR-1: Per-category dynamic hue system
+            if "--cat-h" not in html or '[data-cat="classical"]' not in html:
+                errors.append("CAT-COLOR-1 Gallery must define per-category --cat-h color palette across [data-cat]")
+            # CAT-ICON-1: Zero redundant Open Tutorial / Read tutorial text + custom category logos
+            if "gal-open-btn" in html or "Open Tutorial" in html:
+                errors.append("CAT-ICON-1 Gallery must not include redundant 'Open Tutorial' button (card click/arrow opens tutorial)")
+            if "Read tutorial" in html:
+                errors.append("CAT-ICON-1 Gallery cards must use an arrow-only open icon without redundant 'Read tutorial' text")
+            if "CAT_ICONS" not in html:
+                errors.append("CAT-ICON-1 Gallery must define per-category SVG logos (CAT_ICONS)")
+        # CAT-LIST-CONTRAST-1: Real DOM selectors for dark-mode list view readability
+        if "catalog-list-view" in html:
+            for sel, desc in [
+                ('html[data-theme="dark"] .card h2 a', "dark list card title contrast"),
+                ('html[data-theme="dark"] .card p', "dark list card description contrast"),
+                ('html[data-theme="dark"] h3.sub-head', "dark list subgroup heading contrast"),
+                ('html[data-theme="dark"] .sub-count', "dark list subgroup count contrast"),
+            ]:
+                if sel not in html:
+                    errors.append(f"CAT-LIST-CONTRAST-1 List view missing {desc} ({sel})")
 
     return errors, warnings
 
@@ -106,12 +126,22 @@ def main(argv: list[str] | None = None) -> int:
         return 2
 
     expected_slugs: set[str] = set()
+    alpha_errors: list[str] = []
     cat_path = Path(args.catalog)
     if cat_path.exists() and not args.reading_page:
         expected_slugs = extract_catalog_slugs(cat_path)
+        cat_data = json.loads(cat_path.read_text(encoding="utf-8"))
+        if isinstance(cat_data, dict) and isinstance(cat_data.get("categories"), list):
+            names = [str(c.get("name", c.get("id", ""))) for c in cat_data["categories"]]
+            sorted_names = sorted(names, key=lambda s: s.lower())
+            if names != sorted_names:
+                alpha_errors.append(
+                    f"CAT-ALPHA-1 tutorials.json categories must be sorted alphabetically (got {names[:4]}..., expected {sorted_names[:4]}...)"
+                )
 
     raw = html_path.read_text(encoding="utf-8")
     errors, warnings = audit_catalog_html(raw, expected_slugs, is_reading_page=args.reading_page)
+    errors = alpha_errors + errors
 
     print(
         f"audit_catalog ({html_path}, catalog_slugs={len(expected_slugs)}): "

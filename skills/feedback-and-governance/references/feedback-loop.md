@@ -41,6 +41,7 @@ Every session and agent operates within an explicit boundary so parallel lanes n
 
 ## Cross-Session Communication and Escalation Clocks
 
+- **Plain-English user updates only (zero cryptic internal chatter):** Internal lane checks, wave numbers, worker progress, and commit mechanics stay in internal logs/sheets. Only the coordinator (`main`) notifies the user on a plain-English `4`-hour cadence (`8 AM–11 PM ET`, sooner only for a direct ask or real blocker). Worker and side sessions report to `main` only.
 - **File-backed carrier rule:** Deliver anything another session must act on as a file on disk plus a message naming that file path and required action. Memory entries or chat relays alone are not delivery.
 - **Proactive round mining:** After every plan or build review round, mine findings for recurring generic lessons and send a lessons note to `main` on your own initiative without waiting to be asked.
 - **Four-question finding test:** Send a cross-session finding only when all four answers are yes: (1) it changes what the other session must do, (2) evidence is first-hand and named, (3) a named rule backs it, and (4) that rule governs the target. Stated-count typos count as findings; keep verbatim user quotes untouched and fix counts outside the quote.

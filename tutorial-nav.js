@@ -453,7 +453,7 @@
      busts the cache; the registry is baked into the script. */
   try {
     var wts = document.createElement('script');
-    wts.src = href('walkthrough-player.js?v=20261231bet');
+    wts.src = href('walkthrough-player.js?v=20261231beu');
     wts.async = true;
     (document.head || document.documentElement).appendChild(wts);
   } catch (e) { /* nav keeps working */ }
@@ -1047,12 +1047,36 @@
      prereq and tab-strip render, so the collapsed pills never flash. */
   document.documentElement.classList.add('js');
 
-  /* Unified Dark-Default Editorial Theme across all 208 tutorial pages (synced with site-theme) */
+  /* Unified Dark-Default Editorial Theme + Matching Per-Category Dynamic Hue across all 209 tutorial pages */
+  var CAT_NAME_TO_ID = {
+    'AI Agents': 'agents',
+    'Audio & Signals': 'audio',
+    'Classical Machine Learning': 'classical',
+    'Deep Learning Fundamentals': 'deep-learning',
+    'Generative Models': 'generative',
+    'LLMs': 'llms',
+    'Math Foundations': 'foundations',
+    'Model Efficiency': 'efficiency',
+    'Multitask Learning': 'multitask',
+    'Reinforcement Learning': 'rl',
+    'Self-Supervised Learning': 'self-supervised',
+    'Transformers': 'transformers'
+  };
   (function initSiteTheme() {
     try {
       var q = new URLSearchParams(location.search).get('theme');
       var t = (q === 'light' || q === 'dark') ? q : (localStorage.getItem('site-theme') || 'dark');
       document.documentElement.setAttribute('data-theme', t);
+      var pg = pageName(location.pathname);
+      if (pg) {
+        for (var ci = 0; ci < ORDER.length; ci++) {
+          if (ORDER[ci][0] === pg) {
+            var cid = CAT_NAME_TO_ID[ORDER[ci][3]];
+            if (cid) document.documentElement.setAttribute('data-cat', cid);
+            break;
+          }
+        }
+      }
     } catch (e) {
       document.documentElement.setAttribute('data-theme', 'dark');
     }
@@ -1085,7 +1109,28 @@
     'body .tab-strip a.tab-chip:hover,body .tab-strip a.tab-link:hover{color:#0056b3}' +
     'body .nav-links a.active,body .nav-links a:hover{color:#0056b3}' +
     'body .nav-panel a.panel-link.active,body .nav-panel a.panel-link:hover{color:#0056b3}' +
-    '.tut-theme-btn{display:inline-flex;align-items:center;min-height:34px;padding:6px 12px;border-radius:999px;border:1px solid #cbd5e1;background:#f1f5f9;color:#334155;font:500 11.5px/1 "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.04em;text-transform:uppercase;cursor:pointer;margin-left:6px}' +
+    '.tut-theme-btn{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;padding:0;border-radius:999px;border:1px solid #cbd5e1;background:#f1f5f9;color:#334155;cursor:pointer;margin-left:6px;flex:0 0 auto}' +
+    '.tut-theme-btn svg{width:15px;height:15px;display:block}' +
+    /* Unified 12-Category Dynamic Subtle Page Background (matches tutorial.html gallery & card colors) */
+    '@keyframes wtCatAuraShift{0%{filter:hue-rotate(-13deg)}50%{filter:hue-rotate(13deg)}100%{filter:hue-rotate(-13deg)}}' +
+    'html[data-cat="agents"]{--cat-h:28;--cat-accent:#C2410C;--cat-accent-dark:#FB923C}' +
+    'html[data-cat="audio"]{--cat-h:52;--cat-accent:#A16207;--cat-accent-dark:#FACC15}' +
+    'html[data-cat="classical"]{--cat-h:172;--cat-accent:#0F766E;--cat-accent-dark:#2DD4BF}' +
+    'html[data-cat="deep-learning"]{--cat-h:234;--cat-accent:#4338CA;--cat-accent-dark:#818CF8}' +
+    'html[data-cat="generative"]{--cat-h:326;--cat-accent:#BE185D;--cat-accent-dark:#F472B6}' +
+    'html[data-cat="llms"]{--cat-h:278;--cat-accent:#7E22CE;--cat-accent-dark:#C084FC}' +
+    'html[data-cat="foundations"]{--cat-h:215;--cat-accent:#1D4ED8;--cat-accent-dark:#60A5FA}' +
+    'html[data-cat="efficiency"]{--cat-h:190;--cat-accent:#0E7490;--cat-accent-dark:#22D3EE}' +
+    'html[data-cat="multitask"]{--cat-h:348;--cat-accent:#BE123C;--cat-accent-dark:#FB7185}' +
+    'html[data-cat="rl"]{--cat-h:152;--cat-accent:#047857;--cat-accent-dark:#34D399}' +
+    'html[data-cat="self-supervised"]{--cat-h:258;--cat-accent:#6D28D9;--cat-accent-dark:#A78BFA}' +
+    'html[data-cat="transformers"]{--cat-h:202;--cat-accent:#0369A1;--cat-accent-dark:#38BDF8}' +
+    'html[data-cat] body{position:relative;z-index:0}' +
+    'html[data-cat] body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;animation:wtCatAuraShift 20s ease-in-out infinite}' +
+    'html[data-theme="dark"][data-cat] body::before{background:radial-gradient(ellipse 85% 48% at 50% 0%,hsla(var(--cat-h),72%,44%,0.15) 0%,hsla(calc(var(--cat-h) + 14),66%,40%,0.06) 44%,transparent 76%),radial-gradient(ellipse 52% 42% at 92% 96%,hsla(calc(var(--cat-h) - 12),68%,42%,0.10) 0%,transparent 70%)}' +
+    'html[data-theme="light"][data-cat] body::before{background:radial-gradient(ellipse 85% 48% at 50% 0%,hsla(var(--cat-h),74%,56%,0.09) 0%,hsla(calc(var(--cat-h) + 14),68%,54%,0.04) 44%,transparent 76%),radial-gradient(ellipse 52% 42% at 92% 96%,hsla(calc(var(--cat-h) - 12),70%,56%,0.06) 0%,transparent 70%)}' +
+    '@media (prefers-reduced-motion:reduce){html[data-cat] body::before{animation:none!important}}' +
+    'html[data-cat] h1{border-bottom-color:hsla(var(--cat-h),55%,52%,0.42)!important}' +
     'body{font-family:"Work Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important}' +
     '.topnav{top:12px!important;left:50%!important;transform:translateX(-50%)!important;width:min(1020px,calc(100vw - 24px))!important;border-radius:999px!important;border:1px solid rgba(203,213,225,.75)!important;box-shadow:0 14px 36px -18px rgba(15,23,42,.22)!important}' +
     '.topnav .nav-inner{height:54px!important;padding:0 14px 0 20px!important;max-width:none!important}' +
@@ -1603,9 +1648,13 @@
       tb.id = 'tutThemeToggle';
       tb.className = 'tut-theme-btn';
       tb.setAttribute('aria-label', 'Switch color theme');
+      var SUN_ICO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>';
+      var MOON_ICO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
       function syncTb() {
         var cur = document.documentElement.getAttribute('data-theme') || 'dark';
-        tb.textContent = cur === 'dark' ? 'Light' : 'Dark';
+        tb.innerHTML = cur === 'dark' ? SUN_ICO : MOON_ICO;
+        tb.setAttribute('aria-label', cur === 'dark' ? 'Switch to light theme' : 'Switch to dark theme');
+        tb.setAttribute('title', cur === 'dark' ? 'Light theme' : 'Dark theme');
       }
       syncTb();
       tb.addEventListener('click', function () {

@@ -2,12 +2,10 @@
 
 ## Rounds
 
-1. Use 3 agents who did not build the page.
-2. Give each reviewer the page, the plan, and the find list.
-3. Collect a pass or fail verdict from each reviewer.
-4. Fix every named failure before the next round.
-5. Run at least 3 rounds on every finished page.
-6. Stop only when 1 full round finds zero issues.
+1. Use 3 independent agents who did not build the page (Faces & Scale, Finds & Canon, Composition & Artifacts) in parallel.
+2. Give each reviewer the full ultra-wide spread, saved zoomed crops (`zoomed_crop_paths`), the locked reference sheets, and the find list.
+3. Collect a pass or fail verdict from each reviewer on Round 1.
+4. **Hard cap — audit NO MORE THAN TWICE per spread:** If Round 1 finds real blockers, fix all blockers in **at most 1 combined surgical crop pass** (never redraw the whole spread, never burn quota on minor cosmetic nitpicks), then run **Round 2 final verification** and lock. Stop at Round 2 (never loop 3+ rounds).
 
 ## Checks
 

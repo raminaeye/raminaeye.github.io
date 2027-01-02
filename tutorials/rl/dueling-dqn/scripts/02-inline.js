@@ -70,7 +70,7 @@
         el('rect', { x: cx - 14, y: 206 - h, width: 28, height: h, style: 'fill:var(--fig-teal)' }, g);
       });
       ['left', 'right', 'straight', 'brake'].forEach(function (s, i) {
-        txt(g, 438 + i * 44, 260, s, 'font-size:11.5px');
+        txt(g, 438 + i * 44, 260, s, 'font-size:13px');
       });
       /* the played move's score, marked at the training stage */
       g = grp('played');

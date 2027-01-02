@@ -166,8 +166,8 @@ if (root) {
         el('text', { 'class': 'rmy-lbl', x: 163, y: ky, style: 'font-size:14px' }, 'best move');
         el('circle', { 'class': 'rmy-keydot', cx: 248, cy: kc, r: 6 });
         el('text', { 'class': 'rmy-lbl', x: 259, y: ky, style: 'font-size:14px' }, 'agent');
-        el('text', { 'class': 'rmy-mk', x: 6, y: DG.TL_TITLE_Y - 10, style: 'font-size:12px' }, '\u2460 Shade is the score spreading from the dock');
-        el('text', { 'class': 'rmy-mk', x: 6, y: DG.TL_TITLE_Y + 4, style: 'font-size:12px' }, '\u2461 Gold is the route, \u2462 bars show when it forms');
+        el('text', { 'class': 'rmy-mk', x: 6, y: DG.TL_TITLE_Y - 10, style: 'font-size:13px' }, '\u2460 Shade is the score spreading from the dock');
+        el('text', { 'class': 'rmy-mk', x: 6, y: DG.TL_TITLE_Y + 4, style: 'font-size:13px' }, '\u2461 Gold is the route, \u2462 bars show when it forms');
         for (i = 0; i < DY_NS.length; i++) {
             var y = dgRowY(i);
             el('text', { 'class': i === ni ? 'rmy-lbl rmy-on' : 'rmy-lbl', x: DG.TL_X0, y: y - 12, style: 'font-size:14px' }, NWORDS[i]);
@@ -182,9 +182,9 @@ if (root) {
         el('text', { 'class': 'rmy-lbl', x: DG.TL_X0, y: DG.TL_AX_Y, style: 'font-size:14px' }, 'real steps');
         el('line', { 'class': 'rmy-axis', x1: 140, y1: DG.TL_AX_Y - 4, x2: 288, y2: DG.TL_AX_Y - 4 });
         el('polygon', { 'class': 'rmy-axishead', points: '292,' + (DG.TL_AX_Y - 4) + ' 284,' + (DG.TL_AX_Y - 8) + ' 284,' + DG.TL_AX_Y });
-        el('text', { 'class': 'rmy-lbl', x: DG.TL_X0, y: DG.TL_MK_Y, style: 'font-size:12px' }, 'just after the first trip');
-        el('text', { 'class': 'rmy-lbl', x: DG.TL_X1, y: DG.TL_MK_Y, 'text-anchor': 'end', style: 'font-size:12px' }, 'much later');
-        el('text', { 'class': 'rmy-lbl', x: (DG.TL_X0 + DG.TL_X1) / 2, y: DG.TL_MK2_Y, 'text-anchor': 'middle', style: 'font-size:12px' }, 'later');
+        el('text', { 'class': 'rmy-lbl', x: DG.TL_X0, y: DG.TL_MK_Y, style: 'font-size:13px' }, 'just after the first trip');
+        el('text', { 'class': 'rmy-lbl', x: DG.TL_X1, y: DG.TL_MK_Y, 'text-anchor': 'end', style: 'font-size:13px' }, 'much later');
+        el('text', { 'class': 'rmy-lbl', x: (DG.TL_X0 + DG.TL_X1) / 2, y: DG.TL_MK2_Y, 'text-anchor': 'middle', style: 'font-size:13px' }, 'later');
         out.textContent = dyReadout(run, k);
         nv.textContent = NWORDS[ni];
         kv.textContent = kWord(k);

@@ -14313,3 +14313,205 @@ TR-SWAP is recorded by name only, collect only. The abbreviation is not expanded
 ## Open items
 
 Subgroup, page count, and format blank. Neighbours, Previous and Next, index order, and exemplar gate blank. Normalization and loss verification owed. Word cap measurement owed in build review. Fresh origin checks owed after placement settles. Night learn detail blank. Adoption UNTESTED. TimesFM rendered adoption, ear, marker, KaTeX, and phone proof UNTESTED. Feedback open until Ramin confirms on his phone.
+
+## Feedback collect 2027-01-02 08:22 EST for Gemini, since Jan 2 00:47 collect 0567728
+
+Ramin exact words: collect feedback from all sessions since last time and update feedback for Gemini and push. Collect only in this append. Contradictions collect only, blank never yes, no skill or tutorial edits in the collect, feedback open until Ramin confirms on his phone. Ear, marker, KaTeX, rendered, and phone UNTESTED unless a part says otherwise.
+
+# Feedback collect part A, main and landing, since 2027-01-02 00:47 EST commit 0567728
+
+- Collected 2027-01-02 for Gemini. Deduped. Contradictions are collect only and are not resolved here.
+- Sources were targeted workspace sheets only. Landing PACKAGE-TO-MAIN.md sheets for waves 389 to 415, the update rule transfer log and acknowledgements, session check folders listed by name, and the prevnext fix folder logs and measure file. No recursive grep was used.
+- Ear, marker, KaTeX, phone, and rendered adoption are UNTESTED unless a sheet below says otherwise in its own words. Feedback stays open until Ramin confirms on his phone.
+
+## Exact Ramin words in this window
+
+- 01:52 I don't need to see all these weird cryptic updates keep it to yourself just do the job
+- 01:53 tell this to the other sessions as well. I just want a useful plain English update every 4 hours
+- 01:55 remind me to buy ferry tickets tomorrow at 1 pm
+- 07:55 you messed up the previous next buttons, screenshot workspace/user/files/16229_0_ench.png
+
+## Deduped feedback items
+
+- 1. No weird cryptic updates to Ramin. Internal lane, wave, worker, commit, and process progress stays internal. Just do the job.
+- 2. Tell every other session the same rule. Only main notifies Ramin, with one useful plain English update every 4 hours between 8 AM and 11 PM ET. Other sessions send Ramin nothing visible and report to main only. The transfer sheet at ~/workspace/update-rule-2027-01-02-0153/TRANSFER-LOG.md says all 64 non archived side chats were sent the rule, accepted 64 of 64, with 64 acknowledgement lines by 02:02 EST. Acknowledgement is not adoption. Adoption is UNTESTED here.
+- 3. Ferry ticket reminder. Ramin asked at 01:55 on Jan 2 to be reminded tomorrow at 1 pm, which is Jan 3 at 1 pm ET. This collect does not set or prove the reminder. Main verifies the reminder exists and fires once.
+- 4. Previous and Next buttons are messed up, per Ramin at 07:55 with screenshot workspace/user/files/16229_0_ench.png. Fix the whole class at the root, top and bottom, at phone and unfolded widths, in both themes, and prove it rendered after reload. Phone proof is UNTESTED.
+- 5. The prevnext fix lane at ~/workspace/prevnext-fix-2027-01-02-0755 has before and after renders for audio-features, linear-algebra, and probes at 390, 718, and 820 in both themes, top and bottom. Its verify log still shows failures, a cache mismatch between wt-sw.js STATIC_CACHE wt-static-v1875 and walkthrough-player.js DL_STATIC_CACHE wt-static-v1874, and a missing bs4 module blocking preflight in that VM. So that lane alone does not prove a landed fix. Main reruns the gates where bs4 exists, reconciles cache tokens on fresh origin, and lands serially or names the exact blocker.
+- 6. Landing stays serial through main, one commit at a time, reconciled against fresh origin so nothing relands. Waves 389 to 415 each report one landed commit from the fresh origin head before it, verified on the site byte exact, with rendered overflow 0 at 390, 718, and 820 in both themes and a viewed clean 390 dark screenshot.
+- 7. Waves 389 to 393 landed LLM figure label raises to 13px on mixture-of-experts, moe-expert-parallelism, deepseek-r1, mixture-of-experts again for used marker labels, and moe-bias-balancing. Nothing moved and no prose or spoken text changed. Walkthrough placement was skipped in those waves because no R2 object was exact ready, with public keys returning 404 or old sizes.
+- 8. Wave 394 placed mixture-of-experts, qformer, probes, and gemma-4 walkthroughs, manifest 116 to 120, after R2 readback exact for all four. Wave 395 placed Glimmer 1.0 and Glimmer 1.5 NotebookLM links, count 132 to 134. Wave 396 placed Spark NotebookLM, count 134 to 135. Wave 398 placed Gemma 4 NotebookLM, count 135 to 136, and says all four missing LLM NotebookLM episodes are then placed.
+- 9. Wave 397 landed the TimesFM tutorial page in LLMs Model architectures after Gemma 4 and before Probes, reconciled past wave 396 by bumping loader and cache tokens with page bytes unchanged. Its sheet says Previous Gemma 4 and Next Probes top and bottom. That claim sits beside the 07:55 prevnext complaint and is collect only below.
+- 10. Waves 399 to 415 landed Math figure cap and marker size fixes one at a time, real186 to real201, covering mlp, probability, logistic, random-forests, svm, gradient-boosting, regression, trees, hmm, and nmf. Each sheet says nothing moved and no prose or spoken text changed. Spark, Glimmer, Expert Parallelism, DeepSeek R1, and TimesFM walkthroughs were skipped in those waves because public R2 keys returned 404, so the Math fix landed instead of waiting.
+- 11. Wave 415 nmf fig8 marker size landed as commit 08c0246. Its first Pages deploy failed at the deploy step, a full rerun attempt 2 succeeded, and then site bytes verified exact. A failed deploy is not a landed page until the rerun and byte check pass.
+- 12. Session checks in this window are internal work, not updates to Ramin. Targeted session check folders exist for 00:47, 00:57, 06:57, 07:17, 07:27, 07:57, and 08:07. Their sheets repeat the same standing points, so they are deduped here once. Acknowledgement is not adoption, rendered adoption is owed and UNTESTED, reviews stop at 3 not 10, a blank is never a yes, contradictions are collect only, and feedback stays open until phone confirmation.
+- 13. Load and token pace. No targeted load or token sheet was found in the Jan 2 workspace listing for this collect, so no load number and no token percent is claimed here. Both are UNTESTED in this part. Main reports load and token use only from a first hand check, never invented, and keeps internal pace detail out of the plain English update to Ramin.
+- 14. Skipped work must be named with its exact blocker, not buried. The wave sheets do this for R2 404 walkthrough keys, old R2 sizes, generating NotebookLM episodes, and blank subgroup decisions. Keep that pattern in every landing sheet, and keep it internal.
+
+## Contradictions, collect only
+
+- Plain English update every 4 hours to Ramin versus session checks and landing waves running far more often. Collect only. The checks and waves are internal, and only main speaks to Ramin on the 4 hour cadence, sooner only for a clear plain result he needs or a real blocker.
+- Waves 399 to 415 sheets say Ramin plain go ahead go stop asking was relayed by main, while session check sheets say a blank never means yes and plain go never overrides a nonzero gate. Collect only. Main keeps gates as the floor and does not ask again on settled scope.
+- Wave 397 sheet says TimesFM Previous and Next are correct top and bottom, while Ramin at 07:55 says the previous next buttons are messed up with a screenshot. Collect only. The screenshot is the seed, the fix covers the whole class, and phone proof is UNTESTED.
+- Prevnext fix renders exist while its verify log shows cache mismatch and missing bs4 failures. Collect only. Renders alone do not prove gates pass or that anything landed.
+- Gallery feedback at 08:18 in part C says Previous, Next, and Open words are not needed on buttons and a small logo suffices, while the 07:55 prevnext complaint is about the tutorial Previous and Next buttons being messed up. Collect only. Main and Gemini keep gallery buttons and tutorial navigation as separate surfaces unless Ramin says otherwise.
+- Landing sheets report guard, doctor, preflight, and verify_site_all passing, while reader judgment rules say a page that looks broken fails even when every gate exits 0. Collect only. Gates are a floor, reader judgment comes first, and feedback stays open until Ramin confirms on his phone.
+
+## Open proof
+
+- Phone UNTESTED. Ear UNTESTED. Marker UNTESTED. KaTeX UNTESTED. Rendered adoption of the update rule UNTESTED. Ferry reminder firing UNTESTED in this collect. Load UNTESTED. Token percent UNTESTED.
+- Feedback open until Ramin confirms the plain English update cadence, the ferry reminder, and the Previous and Next buttons on his phone.
+
+# Feedback collect part B, LLM audio NotebookLM TimesFM skill, since 2027-01-02 00:47 EST
+
+Collected 2027-01-02. Deduped. Contradictions are collect only and are not resolved here. Ear, marker, KaTeX, rendered page and phone proof are UNTESTED unless a sheet below says otherwise. Feedback stays open until Ramin confirms on his phone.
+
+## Exact Ramin words in this window
+
+- 02:12 why are you not generating them I asked you to generate and there's no notebook lm either generate those as well
+- 08:05 timefm tutorial need to have actual model structure not flow charts and more diagrams and details / and generate audio walkthrough and notebook lm for the glimmer and the other llm tutorial
+- 08:06 make sure we fix the tutorial skill on how to you make an actual tutorial from papers of topic and if we have one make sure we improve and actually use it
+
+## Deduped feedback items
+
+1. Generate the LLM audio walkthroughs now. Ramin asked for generation, saw none generating at 02:12, and asked again at 08:05 for Glimmer and the other LLM tutorials. Preparation, census and queue sheets do not count as generation.
+2. Generate the missing NotebookLM episodes as well. Ramin said at 02:12 there is no NotebookLM either, and repeated the order at 08:05 for Glimmer and the other LLM tutorials. Do not duplicate episodes that already exist.
+3. The TimesFM tutorial must show the actual model structure, not flow charts. It needs more diagrams and more detail. A sparse page with flowchart boxes does not pass.
+4. Fix the tutorial skill for making an actual tutorial from a paper or topic. If a skill already exists, improve that skill and actually use it. Acknowledgement is not adoption. Adoption needs rendered proof on a real page.
+
+## What the targeted sheets say, deduped
+
+LLM generation sheet at ~/workspace/llm-generate-now-2027-01-02/PACKAGE-TO-MAIN.md says NotebookLM for the earlier LLM set is 22 of 22 placed, including Glimmer 1.0, Glimmer 1.5, Spark and Gemma 4, so those must not be duplicated. TimesFM NotebookLM is missing and is to be generated only after the revised TimesFM page lands, from the live TimesFM page plus teaching notes from the revised page, Deep Dive, English, Length Default, hosts never reading equations or code, one episode only, nothing deleted.
+
+The same sheet says Spark and MoE expert parallelism walkthrough audio are ready for R2 upload, with public keys verified 404 at check time. Glimmer 1.0 finalize whisper was running, then Glimmer 1.5, then DeepSeek R1, in one serial queue with no duplicates started. Page overlays must land through main serial landing before placement. TimesFM audio is missing in that sheet, and its transcript is to come after the revised page lands so the spoken text matches the actual model structure diagrams.
+
+TimesFM revision sheet at ~/workspace/timesfm-revision-2027-01-02-0805/PACKAGE-TO-MAIN.md says the revised page has 16 figures plus 2 interactive tools, with flowchart only stack, XReg and variant lane figures replaced by structural drawings, and detail added beside each new diagram. Unknowns stay unknown and are never guessed. Doctor, build and marker target checks passed in that lane. Audit, preflight, skill guard gate and reader visual gates could not run in that VM because bs4 and playwright are not installed, so main reruns those gates where they exist before landing. Nothing was pushed from that lane.
+
+TimesFM transcript and chunk sheets say a 96 unit, 4550 word walkthrough script is banked in 3 chunks near 10 minutes each, and NotebookLM source two is banked as verbatim spoken text. Serial place was 6 after five unplaced LLM slugs, with no synthesis slot granted or used in that lane. The NotebookLM prep sheet gives the exact title [LLM][19]TimesFM: A Decoder That Forecasts Numbers in Patches, five sources in exact order, Default length, a seven minute floor, hosts never reading equations or code, and generation only after the page is on the site and checked there.
+
+Tutorial skill fix sheet at ~/workspace/tutorial-skill-fix-2027-01-02-0806/PACKAGE-TO-MAIN.md says we have the skill, canonical tutorial-studio, and it teaches page assembly, formatting and gates well but does not teach research to tutorial synthesis end to end, which is why TimesFM shipped as flow charts. The proposed fix rewrites Stage 01 intake and plan with primaries first hand, a source sheet, version scope, an actual model structure inventory, a figure inventory with structure first and flow charts last, a coverage map blocking build, and plan review rounds. It adds DIAG-26, actual model structure not a flow chart, with cold reader proof. It routes the plan through the diagram contract and ties done to rendered proof. No live skill file was edited in that lane. Main skills batch lands it, syncs GitHub skills and local custom skills byte identical after a secret scan, transfers it to all sessions staggered with proof of one new rule plus its file per session, and proves rendered adoption on the TimesFM revision first.
+
+## Contradictions, collect only
+
+- NotebookLM stopped text in the pipeline skill versus Ramin generate orders at 02:12 and 08:05. Collect only. The newest Ramin order governs generation, and the skill text update is a main batch decision.
+- Build done defined as gates exit 0 versus reader judgment and rendered proof rules. Collect only. The skill fix package proposes aligning done with rendered proof, and main verifies.
+- TimesFM transcript ready and banked as NotebookLM source two in the transcript and chunk sheets versus the LLM generation sheet saying TimesFM transcript comes after the revised page lands so spoken text matches the new structure diagrams. Collect only. Main decides whether the banked script still matches the revised page or needs a smallest touch up.
+- NotebookLM prep sheet saying source two cannot be filled yet versus the later chunk sheet saying source two is banked as an exact file. Collect only. The later sheet appears to close that blocker, and main verifies first hand before generation.
+- Catalog order putting BLIP after TimesFM versus navigation putting Probes after TimesFM. Collect only. Main confirms the intended next tutorial on fresh origin before series context is used.
+- Detail floor for diagrams and detail versus box, label and representation caps. Collect only. DIAG-26 proposes splitting figures so caps stay per figure.
+- Audit density wording, read exactly routing, three competing canonical claims, stale pipeline reference names, and no mechanical PED or DIAG-19 enforcement. Collect only for the main skills batch.
+- Paper deep dive real paper figures rule for feed editions versus tutorial diagrams. Collect only. That rule stays feed only and is not imported into tutorials. Tutorials draw original structure diagrams, with paper figures only when extracted first hand with caption.
+
+## Open proof
+
+Ear UNTESTED. Marker UNTESTED. KaTeX UNTESTED. Phone UNTESTED. Feedback open until Ramin confirms TimesFM, the Glimmer and other LLM audio and NotebookLM placement, and the next architecture page on his phone.
+
+# Feedback collect part C, gallery, list, design, and session transcript lanes, since 2027-01-02 00:47 EST
+
+Collect only. Nothing here implements a fix, edits a skill file, a page, the gallery, or a shared player, and nothing is cleared. Feedback stays open until Ramin confirms on his phone after Gemini implements. Ear, marker, KaTeX, phone, rendered, census, gates, settled bytes, placed state, and rendered adoption are UNTESTED in this collect unless a source sheet says otherwise in its own words.
+
+Sources read for this part. The append file at ~/workspace/feedback-gemini-2027-01-02-0815/append.md was read fully, with its PACKAGE-TO-MAIN.md sheet beside it. The list-view and prevnext folders named below were checked at top level for sheets. The session-check folders for 0657, 0717, 0727, 0757, and 0807 on 2027-01-02 were listed file by file and their feedback, report, lessons, and cold audit sheets were read in targeted form. Repeated reader A and reader B copies of the same point are deduped to one entry here.
+
+## Ramin order at 08:22 EST, collect and push
+
+Ramin exact words at 08:22 EST, as handed to this collect: collect feedback from all sessions since last time and update feedback for Gemini and push.
+
+This part C file is one part of that collect. It does not push by itself. Main owns merging the parts, updating the feedback for Gemini, and pushing through serial landing.
+
+## Gallery category colors and alphabetical categories, 08:15 EST, for Gemini
+
+Screenshot workspace/user/files/16230_0_e5b9.png, tutorial gallery.
+
+Ramin exact words: this is a feedback for Gemini to do. here I would like the tutorial for under each category like say classical ML to have different colors in the background of the entire page and the card itself. the color would be subtle but it would help the user know if we under a different category as they browse the categories. I still want the color to be dynamic and changing a bit within a see color range
+
+I would also like a better order to categories. right now audio comes last and multitask before that. it doesn't really make sense. I would categorize them alphabetically.
+
+one other things I would like to see is that those general categories colors are different and Match whatever background color we decided for that tutorial.
+
+What this asks, in plain terms. Each category gets its own subtle color. That color shows in the background of the whole tutorial page and in the gallery card itself, so the reader can tell when they have crossed into a different category while browsing. The color still shifts a bit within its own color range, so it stays dynamic rather than flat. Categories are ordered alphabetically, since audio last and multitask before it does not make sense to him. The general category color and the tutorial background color must match each other.
+
+Collect only here. Gemini to do. Phone confirmation UNTESTED.
+
+## Gallery icon buttons and category logos, 08:18 EST, for Gemini
+
+Screenshot workspace/user/files/16231_1_w2y5.png, tutorial gallery.
+
+Ramin exact words: and one more guy Gemini no need to say previous next or open on the button like the actual word are not needed just make the button look like it would do that function like a small logo and then you can make the buttons smaller and put these buttons a little higher so categories can come up a bit. I would also like each category to have its own logo
+
+What this asks, in plain terms. Previous, Next, and Open buttons carry no words. A small logo or icon shows the function instead. With the words gone the buttons get smaller and sit a little higher, so the categories move up on the screen. Each category also gets its own logo, which pairs with the per category color above.
+
+Collect only here. Gemini to do. Phone confirmation UNTESTED.
+
+## Gallery Open Tutorial button removal, 08:19 EST, for Gemini
+
+Ramin exact words: also there's no need for open tutorial at all we already have an option called read tutorial and that also doesn't need to be a text just the arrow is enough.
+
+What this asks, in plain terms. Remove the Open Tutorial button entirely, because Read tutorial already does that job. Read tutorial itself needs no text either. The arrow alone is enough.
+
+Collect only here. Gemini to do. Phone confirmation UNTESTED.
+
+## Design redundancy everywhere, 08:20 EST, for Gemini
+
+Ramin exact words: I would say generally in our design we're being overly redundant in many places and things that are said too many times or can be done more then one way in the page or we have unnecessary filler text for things user can tell with logos. ask getting to fix thosw too
+
+What this asks, in plain terms. Fix redundancy everywhere in the design, not only in the gallery. Remove things said too many times. Remove duplicate ways to do the same thing on one page. Remove unnecessary filler text where a logo or icon already tells the user what it does. The gallery items above are his examples of the same class. Previous, Next, and Open words where a small logo suffices. Open Tutorial duplicating Read tutorial. Read tutorial text where just the arrow is enough.
+
+Collect only here. Gemini to do. Phone confirmation UNTESTED.
+
+## Tutorial list view text not readable, 08:21 EST, for Gemini
+
+Screenshot workspace/user/files/16232_0_ddfd.png, tutorial list view.
+
+Ramin exact words: we also need to fix the list view the text are not readable
+
+What the append sheet adds. Dark blue titles and grey descriptions are unreadable in the dark theme, and subgroup headings are almost invisible. Fix the whole class at the root, with readable contrast in both themes at phone and unfolded widths.
+
+A fix folder already exists at ~/workspace/list-view-fix-2027-01-02-0821, holding tutorial.html, tutorial.html.orig, a render check script, and dark renders at 390 and 718 widths. No sheet was present at its top level when this collect checked. A package from main is also being prepared per the append sheet, so Gemini should not duplicate a landed fix. Whether that fix has landed, and whether the text reads well on Ramin phone, are both UNTESTED here.
+
+Collect only here. Gemini to do, without duplicating a landed fix.
+
+## Previous and Next fix folder already in flight, 0755
+
+A fix folder already exists at ~/workspace/prevnext-fix-2027-01-02-0755, holding before and after folders, render and gate logs, and a repo copy. No sheet was present at its top level when this collect checked. Its verify log ends with 10 of 12 checks passed and one failure, a cache mismatch between wt-sw.js at wt-static-v1875 and walkthrough-player.js at wt-static-v1874, and its gates log shows the same 10 of 12 summary with a missing bs4 module in one run. That state is collected as found. It is not a pass, and landing state is UNTESTED here.
+
+This sits next to the 08:18 icon button ask above. The words Previous and Next coming off the gallery buttons is Ramin design ask for Gemini. The prevnext fix folder is separate work already in flight. Neither one clears the other.
+
+## Session transcript lanes, 0657 to 0807, deduped
+
+These five session-check folders hold transcript lane work, not gallery work. A targeted search of their sheets for gallery, list view, category, logo, and contrast found no gallery design feedback in them. What they carry is feedback collect sheets, cold audits, lessons notes, and transcript advances. The same points repeat across rounds and across reader A and reader B, so each point appears once below.
+
+Folders and lanes found. 0657 holds deep-learning, llm1, llm2, and transformer. 0717 holds deep-learning, llm1, llm2, and transformer. 0727 holds deep-learning, llm1, llm2, and transformer. 0757 holds audio-multitask, llm1, llm2, and transformer. 0807 holds llm1, rl-audio-2, and sarsa.
+
+Transcript advances sheeted across the rounds, in order. Deep-learning moved from optimizers-in-practice and dropout at 0657, through mixup at 0717 and 0727, to regularization as the following item. Transformer moved from attention-masks and transformer-cost at 0657, to rope at 0717, to transformer-architectures at 0727 with conformer-pytorch as following item, to a next transcript at 0757. Llm2 moved through next transcripts at 0657, blip at 0717, qformer at 0727, and deepseek-r1 at 0757. Llm1 sheeted beam-search as third after decoding first and tokenizers second, as fifteen identified pieces with collisions 38, 90, and 101 named and never counted as missing, with reader 1 ordering pieces descending for splice work and reader 2 ordering them top to bottom in listening order, and that order difference left collect only. Audio-multitask at 0757 sheeted a Fourier unit 131 advance, a cold audit, and a GradNorm following sheet, with Fourier passing prep only and failing lock, both missing sentence directions blank, and GradNorm following and not ready with every exact blocker blank. Rl-audio-2 at 0807 sheeted a transcript advance, a cold audit, and a following item. Sarsa at 0807 sheeted registry c081e220, audio 7dc8e268e262, script 47969ec9e276, and sidecar 199ca5941e06 against held sheet 2612c862, with Figure 4 named as the marker check case, continuous sampling proof still owed, page match and marker readiness UNTESTED without rendered proof, and rendered proof as the blocker, with no synthesis or push from that lane.
+
+Standing state repeated in every round, deduped. Collect only, nothing edits a skill file, a shared player, or a page, and nothing is cleared. Feedback stays open until phone confirmation. No push, no synthesis, no whisper, and no renders ran in those lanes. Main owns landing and synthesis, with wave412 named in the 0657 brief. Reviews stop at 3 proven, not 10, and 0 proven reviews are claimed. Held lora never starts. Conformer-pytorch stays blocked. Acknowledgement is not adoption, and rendered adoption is owed and UNTESTED. Skill guard start and ack results vary by round, including one round where cloned repo content failed an execution risk check so no code from it was run and no exit 0 is claimed, and later rounds where both exited 0 in the cloned repo for audit only. A prior round exit 0 never fills a later round blank.
+
+Cold audit blockers repeated across rounds, deduped. Page match is UNTESTED against current settled bytes, because drafts follow dated saved page text and current settled bytes were not read in those lanes, so exact source for settled bytes stays blank with owner main census. Marker readiness is blocked, not ready, because paragraph ids, element ids, part tags, term tags, code bands, tool steps, and questioner about targets stay blank with owner main census on settled bytes. Figure and tool units walk parts and stages in words with no tags, code units have no line bands, and no questioner turn can carry a real about target until a skeleton names one. Inline variables read plainly on dated text where wording exists, with named gaps. KV cache is spoken by name before its plain words meaning in transformer-cost. ALiBi is spoken by name with its expansion blank in attention-masks. An abbreviation spoken before its plain words meaning is an inline variable gap even when the meaning arrives later in the same draft. Equations and code are never read, no disclaimer lines are used, and spoken slots stay blank where saved page prose is missing, with no wording invented. Carrying a clean draft forward with only header state changed still claims 0 proven reviews when settled bytes and census stay blank.
+
+Lessons collected, deduped, parent verifies each lesson first hand before filing, no numbers filed here, no skill file edited, and whether each lesson is already a skill rule is UNTESTED. A main reported upload with no saved readback can read as either finished work or missing work depending on which sheet is opened, so main owned audio is counted apart from missing transcripts only after a saved readback names the object and its source copy, and ownership stays blank until then. A disputed governing copy reading blocks transcript text even when the queue position is clear, so queue position and governing copy are named as separate facts and a clear next item never implies a clear source text. The abbreviation, clean draft, and blocked execution check lessons above are collected the same way.
+
+## Contradictions collected, none picked here
+
+Resolution is owed by main and the skills batch. No skill file was edited here, and no side is chosen in this collect.
+
+Reviews stop at 3 proven and not 10 in the Jan 1 order and in these briefs, against 10 reviews in canonical same page text and stage05 named as still saying 10 in the pull note.
+
+Reader judgment is called rule 11 in TRANSFER.md, against rule 12 in the local tutorial-studio SKILL.md read in the 0657 lane.
+
+Skill counts of 12 active skills are named in saved sheets, against 13 skills validated in the pull note.
+
+Older wave numbers in saved sheets, including wave352 in the 1637 sheets, stand against wave412 in the 0657 brief, with neither filling any queue or landing blank.
+
+Figure numbers spoken from dated saved sources stand against replacing unconfirmed numbers with blank, so figure number confirmation stays blank.
+
+References excluded from spoken text stand against naming references in the page close, so reference names stay blank.
+
+The attention-masks closing line naming Transformer Architectures as the next page stands against the saved audio queue order of rope third and transformer-architectures fourth, left unmerged.
+
+Beam-search piece order descending for splice work in reader 1 stands against top to bottom listening order in reader 2, left collect only.
+
+The gallery asks in this part carry no contradiction between them. Category colors, alphabetical categories, category logos, icon only buttons, Open Tutorial removal, redundancy removal everywhere, and readable list view text all point the same way, toward less text and clearer category identity. The one open question collected as found is ownership and duplication, since a list view fix folder and a prevnext fix folder already exist while the same areas are also routed to Gemini. Which lane lands each fix is for main to settle, and it stays UNTESTED here.
+
+## What is not claimed
+
+No gallery, list view, or design fix is claimed done, landed, or readable on Ramin phone. No transcript is claimed synthesized, placed, or matching settled bytes. No review count above 0 proven is claimed for the transcript lanes. No contradiction above is resolved. Everything in this part is collect only for Gemini and for main, and feedback stays open until Ramin confirms on his phone.

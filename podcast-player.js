@@ -60,6 +60,7 @@
     "speculative-decoding.html": "https://notebook.google.com/notebook/d33d3a6b-9fc9-4cd4-91d5-b1a68246eeef",
     "muse-glimmer-1-0.html": "https://notebook.google.com/notebook/8050e720-ab48-4c5e-b869-c7b0afcff249",
     "muse-glimmer-1-5.html": "https://notebook.google.com/notebook/a541b1a7-44d8-4416-baab-592e3e27e01c",
+    "muse-spark-open.html": "https://notebook.google.com/notebook/1ccb003a-da4a-4065-9c23-d59c00d59d55",
     "moe-bias-balancing.html": "https://notebooklm.google.com/notebook/90a72ae9-de0a-44b4-b11a-e35a812d52fe",
     "moe-expert-parallelism.html": "https://notebooklm.google.com/notebook/11b239af-0e87-4e9d-a8a1-c8bd109e88a9",
     "probes.html": "https://notebooklm.google.com/notebook/98d723eb-ad45-42d0-ab84-dd4037122b83",

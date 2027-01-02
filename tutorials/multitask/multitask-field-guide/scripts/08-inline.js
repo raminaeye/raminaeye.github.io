@@ -22,7 +22,7 @@
     ctx.clearRect(0,0,w,h);
     var left=30,right=w-18,top=30,base=h-38,ymax=1.9;
     function Y(v){return base-(base-top)*v/ymax;}
-    ctx.font='12px sans-serif';
+    ctx.font='13px sans-serif';
     [0,1,2].forEach(function(v){
       ctx.strokeStyle=grid;ctx.lineWidth=1;
       ctx.beginPath();ctx.moveTo(left,Y(v));ctx.lineTo(right,Y(v));ctx.stroke();
@@ -42,7 +42,7 @@
     ctx.fillStyle=violet;
     ctx.fillRect(cx2-barW/2,Y(combined),barW,base-Y(combined));
     ctx.fillStyle=violet;ctx.font='600 13px sans-serif';ctx.textAlign='center';
-    ctx.font='600 11px sans-serif';ctx.textAlign='right';ctx.fillText('combined',right,base+19);
+    ctx.font='600 13px sans-serif';ctx.textAlign='right';ctx.fillText('combined',right,base+19);
     ctx.textAlign='right';ctx.fillText('heads left out',right,Math.max(Y(combined)-8,34));
     out.textContent=String(n);
     var biggest=norms.slice(0,n).indexOf(Math.max.apply(null,norms.slice(0,n)))+1;

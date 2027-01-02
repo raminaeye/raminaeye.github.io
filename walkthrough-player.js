@@ -131,6 +131,8 @@
     "qformer.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/qformer-walkthrough.mp3?v=e1e84fb4", "sidecar": "podcasts/qformer-walkthrough-sidecar.json?v=e1e84fb4", "script": "podcasts/qformer-walkthrough-script.json?v=e1e84fb4", "version": "e1e84fb4", "fingerprint": "7209ea372c3bb16a4f1c81b70f6fa0ec5be7299f9a9b78d39fb50ac35a12e943", "contentFingerprint": "722e66bf781fad32ceabab65b42d60ae5a7936ff18ec362a59f95eefd3ec8f6d", "formatVersion": 1, "totalSecs": 1812 },
     "probes.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/probes-walkthrough.mp3?v=e4e19611", "sidecar": "podcasts/probes-walkthrough-sidecar.json?v=e4e19611", "script": "podcasts/probes-walkthrough-script.json?v=e4e19611", "version": "e4e19611", "fingerprint": "e2a85b107a29be55f12dc896f7da83cc7ac14e7d4b912138e4b61b09da21fdd1", "contentFingerprint": "e7581b7758c418e8112a85b4894c9335a581fd0704ebf0b071052a9987110d9c", "formatVersion": 1, "totalSecs": 2571 },
     "gemma-4.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/gemma-4-walkthrough.mp3?v=7992f376", "sidecar": "podcasts/gemma-4-walkthrough-sidecar.json?v=7992f376", "script": "podcasts/gemma-4-walkthrough-script.json?v=7992f376", "version": "7992f376", "fingerprint": "fd25f94fc1eef48e585d1cf8ed27af26fef07e565750fc3671a1c2ee84cf1a78", "contentFingerprint": "aab2eef998c67469aedf2c9595934d4a85ae143e14292f008c31061d702f5676", "formatVersion": 1, "totalSecs": 2039 },
+    "muse-spark-open.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/muse-spark-open-walkthrough.mp3?v=90b830b0", "sidecar": "podcasts/muse-spark-open-walkthrough-sidecar.json?v=90b830b0", "script": "podcasts/muse-spark-open-walkthrough-script.json?v=90b830b0", "version": "90b830b0", "fingerprint": "9f7f7ff8570543ec5a9692975ba6531254bd56e90f045d375b63d3cdf753aaef", "contentFingerprint": "2c607015948b749e45e87b76eba5d9e3054164b70bc0c4f14d2e87a9d2ecfbff", "formatVersion": 1, "totalSecs": 1865 },
+    "moe-expert-parallelism.html": {"audio": "https://pub-551910d095bb4334b6bf4ae07551c225.r2.dev/podcasts/moe-expert-parallelism-walkthrough.mp3?v=a33939ee", "sidecar": "podcasts/moe-expert-parallelism-walkthrough-sidecar.json?v=a33939ee", "script": "podcasts/moe-expert-parallelism-walkthrough-script.json?v=a33939ee", "version": "a33939ee", "fingerprint": "8dd73f3982932f976da2da0badc1cbdee6df082190e4cae48f098e778ad7755c", "contentFingerprint": "b74ddfad31adacec64efded67fa9e4455695e84421fe33509d088603fb90809b", "formatVersion": 1, "totalSecs": 1394 },
   };
   /* WALKTHROUGHS-END */
 
@@ -728,7 +730,7 @@
      here too so the download stores into the same caches; they only
      ever change when the stored format changes. */
   var DL_AUDIO_CACHE = 'wt-audio-v1';
-  var DL_STATIC_CACHE = 'wt-static-v1875';
+  var DL_STATIC_CACHE = 'wt-static-v1876';
   var DL_MUSIC_CACHE = 'wt-music-v1';
 
   /* What the download saves. One button caches the whole walkthrough:

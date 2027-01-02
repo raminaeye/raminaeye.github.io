@@ -1,0 +1,965 @@
+{
+  "slug": "moe-expert-parallelism",
+  "title": "Expert Parallelism",
+  "page": "moe-expert-parallelism.html",
+  "voice": "Helio",
+  "voice_id": "avocado_v2:MAI_03",
+  "questioner_voice": "Lily",
+  "questioner_voice_id": "avocado_v2:Lily",
+  "speed": 101,
+  "source_sha256": "60943233b7d2cf6f56cecee1eb3c32a5d1c3b0d8d7845197d2e1915a88e5941e",
+  "units": [
+    {
+      "unit": 1,
+      "paragraph_id": "s0-p1",
+      "section_index": 0,
+      "kind": "prose",
+      "element": null,
+      "speaker": "narrator",
+      "speaker_name": "Helio",
+      "spoken": "Expert Parallelism. How mixture of experts models put different experts on different GPUs, move each token to its experts and back with an all-to-all, one exchange where every GPU sends a slice to every other GPU, and why that changes batch size, memory and serving.",
+      "words": 45
+    },
+    {
+      "unit": 2,
+      "paragraph_id": "s0-p1",
+      "section_index": 0,
+      "kind": "prose",
+      "element": null,
+      "speaker": "narrator",
+      "speaker_name": "Helio",
+      "spoken": "Before you start, keep these ideas in mind. Store versus use separates the experts held in memory from the few a token runs. Capacity, the most tokens one expert accepts before overflow is dropped or sent elsewhere, experts per token, fine-grained experts, quantization, router and gate values, and bias balancing all matter here.",
+      "words": 53
+    },
+    {
+      "unit": 3,
+      "paragraph_id": "s1-p1",
+      "section_index": 1,
+      "kind": "prose",
+      "element": null,
+      "speaker": "narrator",
+      "speaker_name": "Helio",
+      "spoken": "Experts on different GPUs. The experts of one mixture of experts layer do not fit, or do not run fast enough, on one GPU. Expert parallelism gives each GPU a few experts and moves every token to the GPUs holding its experts. Memory is spread across devices in exchange for that travel.",
+      "words": 52
+    },
+    {
+      "unit": 4,
+      "paragraph_id": "s1-p1",
+      "section_index": 1,
+      "kind": "prose",
+      "element": null,
+      "speaker": "narrator",
+      "speaker_name": "Helio",
+      "spoken": "The older options both fail here. Data parallelism, where every GPU holds a full copy of the model and works on its own slice of the batch, copies every expert to every GPU, so the memory problem stays exactly where it started on every single device.",
+      "words": 46
+    },
+    {
+      "unit": 5,
+      "paragraph_id": "s1-p1",
+      "section_index": 1,
+      "kind": "prose",
+      "element": null,
+      "speaker": "narrator",
+      "speaker_name": "Helio",
+      "spoken": "Tensor parallelism splits selected weight matrices across GPUs, so partial results are exchanged inside those operations, many times per layer. Pipeline parallelism instead splits the layers into stages on different GPUs. Expert parallelism communicates when tokens travel to experts and back, two all-to-all trips per layer in the forward pass, because whole experts compute on one GPU.",
+      "words": 57
+    },
+    {
+      "unit": 6,
+      "paragraph_id": "s1-p1",
+      "section_index": 1,
+      "kind": "prose",
+      "element": null,
+      "speaker": "narrator",
+      "speaker_name": "Helio",
+      "spoken": "Every layer needs those two forward trips in serving and in training. Training adds backward all-to-all traffic too, as gradients travel back through the combine and dispatch in reverse. What travels is token vectors and their gradients, never weights. GShard, an early system that spread experts across devices this way, showed the layout could train very large models.",
+      "words": 58
+    },
+    {
+      "unit": 7,
+      "paragraph_id": "s2-p1",
+      "section_index": 2,
+      "kind": "prose",
+      "element": null,
+      "speaker": "narrator",
+      "speaker_name": "Helio",
+      "spoken": "Dispatch and combine. The GPUs sit in nodes, one node being one machine holding several GPUs. Links inside a node are fast, and links between nodes are slow, so where an expert sits decides how far its tokens travel every time the layer runs. Distance, not just volume, is part of the cost.",
+      "words": 53
+    },
+    {
+      "unit": 8,
+      "paragraph_id": "s2-p1",
+      "section_index": 2,
+      "kind": "prose",
+      "element": null,
+      "speaker": "narrator",
+      "speaker_name": "Helio",
+      "spoken": "Each GPU runs the router on its own tokens and groups them by the expert they picked. A token that picks several experts is copied once per pick, and the copies are weighted by their gate values and added when they return to the home GPU of the token.",
+      "words": 49
+    },
+    {
+      "unit": 9,
+      "paragraph_id": "s2-p1",
+      "section_index": 2,
+      "kind": "prose",
+      "element": null,
+      "speaker": "questioner",
+      "speaker_name": "Lily",
+      "spoken": "If every token travels out and back in every layer, is that dispatch and combine traffic not just as expensive as splitting the weight matrices?",
+      "words": 25,
+      "about": "paragraph:s2-p1"
+    },
+    {
+      "unit": 10,
+      "paragraph_id": "s2-p1",
+      "section_index": 2,
+      "kind": "prose",
+      "element": null,
+      "speaker": "narrator",
+      "speaker_name": "Helio",
+      "spoken": "In the forward pass it happens twice per layer, while tensor parallel matrices exchange partial results inside selected operations, often many times per layer. Training adds backward trips as well. One all-to-all exchange, in which every GPU sends a different slice to every other GPU, delivers each group to the GPU holding its expert. That outward trip is the dispatch.",
+      "words": 60
+    },
+    {
+      "unit": 11,
+      "paragraph_id": "s2-p1",
+      "section_index": 2,
+      "kind": "figure",
+      "element": "moeA2AFig",
+      "speaker": "narrator",
+      "speaker_name": "Helio",
+      "spoken": "The [[part:moea2afig-experts]]experts run, and a second all-to-all returns the outputs. That return trip is the [[part:moea2afig-combine]]combine. In the figure, four GPUs hold two experts each, [[part:moea2afig-dispatch]]dispatch [[part:moeA2AFig-drop]]sends each [[part:moea2afig-tokens]]token copy [[part:moea2afig-tokens-back]]to the [[part:moea2afig-gpu-1]]GPU holding its expert, and combine sends the outputs back to the [[part:moea2afig-gpu-1-2]]GPU the token started on.",
+      "words": 49,
+      "elementRef": {
+        "element": "moeA2AFig"
+      }
+    },
+    {
+      "unit": 12,
+      "paragraph_id": "s2-p1",
+      "section_index": 2,
+      "kind": "figure",
+      "element": "moeA2AFig",
+      "speaker": "narrator",
+      "speaker_name": "Helio",
+      "spoken": "Read the drawing as three columns, [[part:moea2afig-tokens]]tokens, [[part:moea2afig-experts]]experts, and [[part:moea2afig-tokens-back]]tokens back, with four [[part:moea2afig-gpu-1]]GPU rows in each, joined by shared [[part:moea2afig-dispatch]]dispatch and [[part:moea2afig-combine]]combine lines. Those lines stand for slices moving between the columns, not one separate arrow for every [[part:moeA2AFig-drop]]token. Follow one token, though, and it still makes that there and back trip in every layer of the model.",
+      "words": 59,
+      "elementRef": {
+        "element": "moeA2AFig"
+      }
+    },
+    {
+      "unit": 13,
+      "paragraph_id": "s3-p1",
+      "section_index": 3,
+      "kind": "prose",
+      "element": null,
+      "speaker": "narrator",
+      "speaker_name": "Helio",
+      "spoken": "Walkthrough, one layer on four GPUs. Step through the layer and watch one trip at a time. The tokens start at home, get sorted by destination, cross to their experts, run there, and come back to be weighted and added in their original order.",
+      "words": 44
+    },
+    {
+      "unit": 14,
+      "paragraph_id": "s3-p1",
+      "section_index": 3,
+      "kind": "figure",
+      "element": "epWalkFig",
+      "speaker": "narrator",
+      "speaker_name": "Helio",
+      "spoken": "Step one, [[part:epwalkfig-tokens]]tokens at home. [[part:epWalkFig-drop]]Four GPUs in two [[part:epwalkfig-nodes]]nodes each start with four gray chips, sixteen [[part:epwalkfig-label]]tokens in all. Gray means no expert has been chosen yet. Each chip is one token vector sitting on the [[part:epwalkfig-experts]]GPU that holds that piece of the batch before routing begins.",
+      "words": 48,
+      "elementRef": {
+        "element": "epWalkFig"
+      }
+    },
+    {
+      "unit": 15,
+      "paragraph_id": "s3-p1",
+      "section_index": 3,
+      "kind": "figure",
+      "element": "epWalkFig",
+      "speaker": "narrator",
+      "speaker_name": "Helio",
+      "spoken": "Step two, router picks. Each [[part:epwalkfig-experts]]GPU runs the router on its own [[part:epwalkfig-tokens]]tokens, and each chip takes the color of the one expert it picked in this drawing. One pick keeps the colors [[part:epWalkFig-drop]]readable. A real layer may copy a [[part:epwalkfig-label]]token once per pick, sending copies to several experts at once.",
+      "words": 51,
+      "elementRef": {
+        "element": "epWalkFig"
+      }
+    },
+    {
+      "unit": 16,
+      "paragraph_id": "s3-p1",
+      "section_index": 3,
+      "kind": "figure",
+      "element": "epWalkFig",
+      "speaker": "narrator",
+      "speaker_name": "Helio",
+      "spoken": "Step three, grouped by destination. The colored chips are sorted inside each home [[part:epwalkfig-experts]]GPU, so [[part:epwalkfig-tokens]]tokens heading for the same expert [[part:epWalkFig-drop]]GPU sit together in one slice. Sorting first is what lets one all-to-all exchange carry each slice [[part:epwalkfig-label]]to its destination without mixing tokens for different GPUs together.",
+      "words": 48,
+      "elementRef": {
+        "element": "epWalkFig"
+      }
+    },
+    {
+      "unit": 17,
+      "paragraph_id": "s3-p1",
+      "section_index": 3,
+      "kind": "figure",
+      "element": "epWalkFig",
+      "speaker": "narrator",
+      "speaker_name": "Helio",
+      "spoken": "Step [[part:epWalkFig-drop]]four, dispatch. One thick rose bus runs across all four GPUs, with a short teal stub dropping into each [[part:epwalkfig-experts]]GPU column. That bus is a schematic for [[part:epwalkfig-label]]the exchange, not separate arrows for cross-node and inside-node trips. The chips land under their experts, two [[part:epwalkfig-tokens]]tokens per expert.",
+      "words": 48,
+      "elementRef": {
+        "element": "epWalkFig"
+      }
+    },
+    {
+      "unit": 18,
+      "paragraph_id": "s3-p1",
+      "section_index": 3,
+      "kind": "figure",
+      "element": "epWalkFig",
+      "speaker": "narrator",
+      "speaker_name": "Helio",
+      "spoken": "Step five, experts run. Each of the eight experts now holds its two received [[part:epwalkfig-tokens]]tokens and computes their outputs on its own [[part:epwalkfig-experts]]GPU. Balanced routing is why the counts match here. A popular expert would hold more [[part:epwalkfig-label]]tokens, and every other [[part:epWalkFig-drop]]GPU would wait for it at the combine.",
+      "words": 49,
+      "elementRef": {
+        "element": "epWalkFig"
+      }
+    },
+    {
+      "unit": 19,
+      "paragraph_id": "s3-p1",
+      "section_index": 3,
+      "kind": "figure",
+      "element": "epWalkFig",
+      "speaker": "narrator",
+      "speaker_name": "Helio",
+      "spoken": "Step six, combine. The same rose bus and teal stubs appear again, with the stub arrowheads now pointing up toward home. Each output travels back [[part:epwalkfig-tokens]]to the [[part:epwalkfig-experts]]GPU its [[part:epwalkfig-label]]token started on. The return trip mirrors the dispatch, and the [[part:epWalkFig-drop]]layer cannot finish until the slowest expert's outputs arrive.",
+      "words": 49,
+      "elementRef": {
+        "element": "epWalkFig"
+      }
+    },
+    {
+      "unit": 20,
+      "paragraph_id": "s3-p1",
+      "section_index": 3,
+      "kind": "figure",
+      "element": "epWalkFig",
+      "speaker": "narrator",
+      "speaker_name": "Helio",
+      "spoken": "Step seven, back in order. Each home [[part:epwalkfig-experts]]GPU weights the returned outputs by their gate values, adds them, and restores the original [[part:epwalkfig-tokens]]token order. With several picks, every copy comes home and joins that weighted sum. Only then is this layer finished and the next layer [[part:epWalkFig-drop]]ready [[part:epwalkfig-label]]to route again.",
+      "words": 50,
+      "elementRef": {
+        "element": "epWalkFig"
+      }
+    },
+    {
+      "unit": 21,
+      "paragraph_id": "s3-p2",
+      "section_index": 3,
+      "kind": "prose",
+      "element": null,
+      "speaker": "narrator",
+      "speaker_name": "Helio",
+      "spoken": "Expert parallelism spreads the experts across GPUs, so a token's trip to its experts decides the traffic of every layer. That raises two counting questions. What decides how much work each expert gets, and how much traffic does each layer move when tokens travel?",
+      "words": 44
+    },
+    {
+      "unit": 22,
+      "paragraph_id": "s3-p2",
+      "section_index": 3,
+      "kind": "equation",
+      "element": "epEq",
+      "speaker": "narrator",
+      "speaker_name": "Helio",
+      "spoken": "Tokens per expert is about k times T divided by N. Here k is the experts each token visits, usually more than one, T is the tokens in a step, and N is the experts in the layer, so each token is copied to several experts.",
+      "words": 46,
+      "elementRef": {
+        "card": "epEq",
+        "line": 0
+      }
+    },
+    {
+      "unit": 23,
+      "paragraph_id": "s3-p2",
+      "section_index": 3,
+      "kind": "equation",
+      "element": "epEq",
+      "speaker": "narrator",
+      "speaker_name": "Helio",
+      "spoken": "Each of the T tokens goes to k experts, so with an even router every expert gets k over N of the tokens. The sign means about, not exactly. Capacity caps how many tokens one expert accepts, so picks beyond that cap can be dropped or rerouted even when the router favors that expert.",
+      "words": 54,
+      "elementRef": {
+        "card": "epEq",
+        "line": 0
+      }
+    },
+    {
+      "unit": 24,
+      "paragraph_id": "s3-p2",
+      "section_index": 3,
+      "kind": "equation",
+      "element": "epEq",
+      "speaker": "narrator",
+      "speaker_name": "Helio",
+      "spoken": "Reading that line whole, tokens per expert is about k times T divided by N, picks per token times tokens in the step, shared across the experts. Double the experts with k and T fixed and each share halves, though tokens still visit as many experts.",
+      "words": 46,
+      "elementRef": {
+        "card": "epEq",
+        "line": 0
+      }
+    },
+    {
+      "unit": 25,
+      "paragraph_id": "s3-p2",
+      "section_index": 3,
+      "kind": "equation",
+      "element": "epEq",
+      "speaker": "narrator",
+      "speaker_name": "Helio",
+      "spoken": "The pooled tokens line says T equals B micro times D DP. B micro is the tokens in one replica's micro-batch, its own slice of the batch. A replica holds its own copy of the non-expert weights, while the experts stay shared, one copy each. D DP counts those replicas.",
+      "words": 50,
+      "elementRef": {
+        "card": "epEq",
+        "line": 1
+      }
+    },
+    {
+      "unit": 26,
+      "paragraph_id": "s3-p2",
+      "section_index": 3,
+      "kind": "equation",
+      "element": "epEq",
+      "speaker": "narrator",
+      "speaker_name": "Helio",
+      "spoken": "Reading that line whole, T, the pooled tokens in a step, equals B micro times D DP, one replica's slice times the replica count. One replica's batch is too thin for an expert, but adding replicas grows the pool without adding experts, so each expert's share stays large enough to run efficiently.",
+      "words": 52,
+      "elementRef": {
+        "card": "epEq",
+        "line": 1
+      }
+    },
+    {
+      "unit": 27,
+      "paragraph_id": "s3-p2",
+      "section_index": 3,
+      "kind": "prose",
+      "element": null,
+      "speaker": "questioner",
+      "speaker_name": "Lily",
+      "spoken": "Wait, does every copy of a token really travel out and back, even when its two experts sit on far-away GPUs?",
+      "words": 21,
+      "about": "paragraph:s3-p2"
+    },
+    {
+      "unit": 28,
+      "paragraph_id": "s3-p2",
+      "section_index": 3,
+      "kind": "equation",
+      "element": "epEq",
+      "speaker": "narrator",
+      "speaker_name": "Helio",
+      "spoken": "Yes, and the traffic line counts the forward pass only. All-to-all volume per layer is at most c times two, times k, times T, times d model. That total is summed across the whole expert parallel group, every GPU together, not the amount crossing any one GPU's links.",
+      "words": 48,
+      "elementRef": {
+        "card": "epEq",
+        "line": 2
+      }
+    },
+    {
+      "unit": 29,
+      "paragraph_id": "s3-p2",
+      "section_index": 3,
+      "kind": "equation",
+      "element": "epEq",
+      "speaker": "narrator",
+      "speaker_name": "Helio",
+      "spoken": "Here c is bytes per number, k is picks per token, T is pooled tokens, and d model is the width of one token vector. A per GPU average divides that aggregate bound by the expert parallel degree, and the busiest GPU can exceed the average. Local experts, backward traffic, and the small expert ids and gate values sit outside this forward bound.",
+      "words": 63,
+      "elementRef": {
+        "card": "epEq",
+        "line": 2
+      }
+    },
+    {
+      "unit": 30,
+      "paragraph_id": "s3-p2",
+      "section_index": 3,
+      "kind": "equation",
+      "element": "epEq",
+      "speaker": "narrator",
+      "speaker_name": "Helio",
+      "spoken": "Take one token sent to two experts on other GPUs in the forward pass. Its vector crosses twice for each expert, out and back, so that token makes four crossings in this layer. Training then adds gradient crossings in the backward pass, which this bound does not count.",
+      "words": 48,
+      "elementRef": {
+        "card": "epEq",
+        "line": 2
+      }
+    },
+    {
+      "unit": 31,
+      "paragraph_id": "s4-p1",
+      "section_index": 4,
+      "kind": "prose",
+      "element": null,
+      "speaker": "narrator",
+      "speaker_name": "Helio",
+      "spoken": "The tool, where the traffic goes. Two choices decide how much traffic crosses between nodes. Experts that tokens tend to pick together are related experts, and they can be packed onto the same GPU or spread across nodes, which changes where token copies must travel.",
+      "words": 45
+    },
+    {
+      "unit": 32,
+      "paragraph_id": "s4-p1",
+      "section_index": 4,
+      "kind": "prose",
+      "element": null,
+      "speaker": "narrator",
+      "speaker_name": "Helio",
+      "spoken": "Routing can also be node-limited, meaning each token may only pick experts on a small number of nodes, here its own node. Try each choice and watch the traffic bars, which share one scale, and the busy bars, where gray is time spent waiting.",
+      "words": 44
+    },
+    {
+      "unit": 33,
+      "paragraph_id": "s4-p1",
+      "section_index": 4,
+      "kind": "tool",
+      "element": "epTool",
+      "speaker": "narrator",
+      "speaker_name": "Helio",
+      "spoken": "[[step:0]]The tool starts spread out with any node allowed. Of the forty-eight token copies, twenty-four cross between nodes, because a token's two picks often sit on different nodes. The GPU loads are eighteen, six, eighteen, and six, so the lightly loaded GPUs show long gray waiting bars.",
+      "words": 47,
+      "elementRef": {
+        "element": "epTool"
+      }
+    },
+    {
+      "unit": 34,
+      "paragraph_id": "s4-p1",
+      "section_index": 4,
+      "kind": "tool",
+      "element": "epTool",
+      "speaker": "narrator",
+      "speaker_name": "Helio",
+      "spoken": "[[step:1]]Now related experts are packed together, still with any node allowed. Only eight of the forty-eight copies cross between nodes, since both picks usually land on one GPU. The loads stay eighteen, six, eighteen, and six, because packing moved the experts without changing which experts the tokens picked.",
+      "words": 48,
+      "elementRef": {
+        "element": "epTool"
+      }
+    },
+    {
+      "unit": 35,
+      "paragraph_id": "s4-p1",
+      "section_index": 4,
+      "kind": "tool",
+      "element": "epTool",
+      "speaker": "narrator",
+      "speaker_name": "Helio",
+      "spoken": "[[step:2]]Now packing stays and routing is limited to each token's own node. No copies cross between nodes, but the limit changes which experts tokens may pick. The loads become twenty, four, twenty, and four, so the gray waiting grows even as the between-node traffic bar falls to zero.",
+      "words": 48,
+      "elementRef": {
+        "element": "epTool"
+      }
+    },
+    {
+      "unit": 36,
+      "paragraph_id": "s4-p1",
+      "section_index": 4,
+      "kind": "tool",
+      "element": "epTool",
+      "speaker": "narrator",
+      "speaker_name": "Helio",
+      "spoken": "[[step:3]]Stay on that packed, node-limited state and read the bars separately. Traffic is now entirely inside nodes, yet balance is worse, because restricting picks pushed more work onto fewer GPUs. Cutting travel and evening the loads are different goals, and this setting trades one against the other. Spread experts with the node limit also reach zero crossings, with loads thirteen, eleven, twenty, and four.",
+      "words": 64,
+      "elementRef": {
+        "element": "epTool"
+      }
+    },
+    {
+      "unit": 37,
+      "paragraph_id": "s5-p1",
+      "section_index": 5,
+      "kind": "prose",
+      "element": null,
+      "speaker": "narrator",
+      "speaker_name": "Helio",
+      "spoken": "Keeping traffic inside a node. Inside a node, GPUs talk over NVLink, the fast links within one machine. Between nodes they talk over InfiniBand, the slower links between machines. A token crossing between nodes pays that slow link twice per layer in the forward pass, once out and once back.",
+      "words": 50
+    },
+    {
+      "unit": 38,
+      "paragraph_id": "s5-p1",
+      "section_index": 5,
+      "kind": "prose",
+      "element": null,
+      "speaker": "narrator",
+      "speaker_name": "Helio",
+      "spoken": "Node-limited routing lets each token reach at most M nodes. The router scores every expert for each token, higher meaning a better match, and first decides which nodes are allowed. M counts nodes, not experts, while K sub r counts the routed experts each token picks in total.",
+      "words": 48
+    },
+    {
+      "unit": 39,
+      "paragraph_id": "s5-p1",
+      "section_index": 5,
+      "kind": "prose",
+      "element": null,
+      "speaker": "narrator",
+      "speaker_name": "Helio",
+      "spoken": "DeepSeek-V3 ranks each node by summing its highest K sub r divided by M expert scores for that token. With eight routed experts and M equal to four nodes, that count is two. Change M and the number of scores summed changes with it, so two is not a fixed rule.",
+      "words": 51
+    },
+    {
+      "unit": 40,
+      "paragraph_id": "s5-p1",
+      "section_index": 5,
+      "kind": "prose",
+      "element": null,
+      "speaker": "narrator",
+      "speaker_name": "Helio",
+      "spoken": "A smaller M keeps more traffic on the fast links but narrows the router's choice, and a larger M does the reverse. The tool used a simpler extreme, forcing picks onto the token's own node. DeepSeek-V3 sets M to four, so tokens keep some choice while most traffic stays local.",
+      "words": 50
+    },
+    {
+      "unit": 41,
+      "paragraph_id": "s5-p1",
+      "section_index": 5,
+      "kind": "prose",
+      "element": null,
+      "speaker": "narrator",
+      "speaker_name": "Helio",
+      "spoken": "Its DualPipe schedule feeds micro-batches, small slices of a training batch, into the pipeline from both ends. Forward dispatch is hidden behind backward expert work from another slice, and forward combine is hidden behind backward attention work, so part of the all-to-all travel time overlaps computation.",
+      "words": 46
+    },
+    {
+      "unit": 42,
+      "paragraph_id": "s5-p1",
+      "section_index": 5,
+      "kind": "prose",
+      "element": null,
+      "speaker": "narrator",
+      "speaker_name": "Helio",
+      "spoken": "Notice the two fixes attack different parts of the cost. The node limit reduces how much traffic crosses slow links, and the overlap schedule hides part of the travel that still has to happen.",
+      "words": 34
+    },
+    {
+      "unit": 43,
+      "paragraph_id": "s6-p1",
+      "section_index": 6,
+      "kind": "prose",
+      "element": null,
+      "speaker": "narrator",
+      "speaker_name": "Helio",
+      "spoken": "Each expert sees a smaller batch. Each expert works on only a k over N share of the step's tokens. This is the shrinking batch problem. With many experts, most of all fine-grained experts, many small experts replacing a few large ones, each batch gets small. The step does not grow when experts are added.",
+      "words": 55
+    },
+    {
+      "unit": 44,
+      "paragraph_id": "s6-p1",
+      "section_index": 6,
+      "kind": "prose",
+      "element": null,
+      "speaker": "narrator",
+      "speaker_name": "Helio",
+      "spoken": "A small batch means the GPU runs that expert inefficiently, because there are too few token vectors to keep it busy. The fix is pooling. Many data-parallel replicas, each with its own slice of the batch, all send tokens to one shared copy of each expert.",
+      "words": 46
+    },
+    {
+      "unit": 45,
+      "paragraph_id": "s6-p1",
+      "section_index": 6,
+      "kind": "prose",
+      "element": null,
+      "speaker": "questioner",
+      "speaker_name": "Lily",
+      "spoken": "If each replica holds its own copy of everything else, why do the experts stay as one shared copy instead of being copied too?",
+      "words": 24,
+      "about": "paragraph:s6-p1"
+    },
+    {
+      "unit": 46,
+      "paragraph_id": "s6-p1",
+      "section_index": 6,
+      "kind": "prose",
+      "element": null,
+      "speaker": "narrator",
+      "speaker_name": "Helio",
+      "spoken": "That is the replica from the pooled tokens line. It copies everything except the experts, because copying them would split the pooled batch again. Sharing them lets each expert's batch grow with the replica count. Bias balancing nudges routing toward even loads without an extra loss, while capacity still caps overflow.",
+      "words": 51
+    },
+    {
+      "unit": 47,
+      "paragraph_id": "s6-p1",
+      "section_index": 6,
+      "kind": "figure",
+      "element": "moeBatchFig",
+      "speaker": "narrator",
+      "speaker_name": "Helio",
+      "spoken": "In the figure, [[part:moeBatchFig-drop]]four [[part:moebatchfig-one-replica]]replica batches at the bottom feed eight [[part:moebatchfig-each-expert-gets-a-thin-slic]]experts. Pale teal bars are [[part:moebatchfig-many-replicas-shared-experts]]replica batches and dark teal slices are the tokens one expert receives. Treat the widths as a schematic, not one shared scale. One replica's batch is the long pale bar at the top.",
+      "words": 49,
+      "elementRef": {
+        "element": "moeBatchFig"
+      }
+    },
+    {
+      "unit": 48,
+      "paragraph_id": "s6-p1",
+      "section_index": 6,
+      "kind": "figure",
+      "element": "moeBatchFig",
+      "speaker": "narrator",
+      "speaker_name": "Helio",
+      "spoken": "Below it the eight experts [[part:moebatchfig-each-expert-gets-a-thin-slic]]each get one thin dark slice, side by side. Follow the leftmost slice down and it is the same expert in both rows, thin from one [[part:moebatchfig-one-replica]]replica and wider once [[part:moeBatchFig-drop]]four [[part:moebatchfig-many-replicas-shared-experts]]replicas feed it. The drawing shows the direction, not an exact width ratio.",
+      "words": 49,
+      "elementRef": {
+        "element": "moeBatchFig"
+      }
+    },
+    {
+      "unit": 49,
+      "paragraph_id": "s6-p1",
+      "section_index": 6,
+      "kind": "figure",
+      "element": "moeBatchFig",
+      "speaker": "narrator",
+      "speaker_name": "Helio",
+      "spoken": "With [[part:moeBatchFig-drop]]four [[part:moebatchfig-one-replica]]replicas sharing the experts, [[part:moebatchfig-each-expert-gets-a-thin-slic]]each expert conceptually receives four times as [[part:moebatchfig-many-replicas-shared-experts]]many tokens under even routing. The bottom slices are drawn wider to show that growth, but the replica bars are redrawn smaller to fit, so do not measure the slice widths as a precise fourfold scale.",
+      "words": 49,
+      "elementRef": {
+        "element": "moeBatchFig"
+      }
+    },
+    {
+      "unit": 50,
+      "paragraph_id": "s7-p1",
+      "section_index": 7,
+      "kind": "prose",
+      "element": null,
+      "speaker": "narrator",
+      "speaker_name": "Helio",
+      "spoken": "Combining the kinds of parallelism. Real runs mix expert, data and model parallelism, and the mix is a trade. Splitting each expert's matrices across more GPUs leaves fewer GPUs free to hold distinct experts, so the layer stores fewer experts. Which side wins depends on whether expert memory or expert speed is scarcer.",
+      "words": 53
+    },
+    {
+      "unit": 51,
+      "paragraph_id": "s7-p1",
+      "section_index": 7,
+      "kind": "prose",
+      "element": null,
+      "speaker": "narrator",
+      "speaker_name": "Helio",
+      "spoken": "Switch-C, the largest model in the Switch family, pushed the trade to one end. It used expert parallelism with data parallelism and no model parallelism, keeping whole experts on single GPUs. That keeps forward communication to the two token trips, but each GPU must hold its whole experts in memory.",
+      "words": 50
+    },
+    {
+      "unit": 52,
+      "paragraph_id": "s7-p1",
+      "section_index": 7,
+      "kind": "prose",
+      "element": null,
+      "speaker": "narrator",
+      "speaker_name": "Helio",
+      "spoken": "Other runs split matrices inside a node, which is tensor parallelism, and spread whole experts across nodes. Then the fast links carry the matrix splitting traffic and the slow links carry only tokens, matching each kind of traffic to the links that suit it.",
+      "words": 44
+    },
+    {
+      "unit": 53,
+      "paragraph_id": "s7-p1",
+      "section_index": 7,
+      "kind": "prose",
+      "element": null,
+      "speaker": "narrator",
+      "speaker_name": "Helio",
+      "spoken": "A run with eight GPUs in a node might split each expert across those eight, then place different experts on different nodes. That spends eight GPUs on one expert at a time, so the machine holds far fewer distinct experts than whole experts per GPU would.",
+      "words": 46
+    },
+    {
+      "unit": 54,
+      "paragraph_id": "s8-p1",
+      "section_index": 8,
+      "kind": "prose",
+      "element": null,
+      "speaker": "narrator",
+      "speaker_name": "Helio",
+      "spoken": "Serving, memory and redundant experts. Take a layer where each token picks two experts out of many. Every expert must sit in GPU memory, though each token uses only a few. Memory follows the total weights, while compute follows the active ones a token actually runs.",
+      "words": 46
+    },
+    {
+      "unit": 55,
+      "paragraph_id": "s8-p1",
+      "section_index": 8,
+      "kind": "figure",
+      "element": "moeMemFig",
+      "speaker": "narrator",
+      "speaker_name": "Helio",
+      "spoken": "The figure makes that gap visible as a [[part:moeMemFig-drop]]schematic. The pale blue bar is every [[part:moememfig-all-experts-sit-in-memory]]expert held in memory, and the dark blue bar is what one [[part:moememfig-one-token-uses-only-its-expe]]token uses, its picked experts plus the shared layers. The lengths are not computed from two picks, so do not read them as a scale.",
+      "words": 52,
+      "elementRef": {
+        "element": "moeMemFig"
+      }
+    },
+    {
+      "unit": 56,
+      "paragraph_id": "s8-p1",
+      "section_index": 8,
+      "kind": "prose",
+      "element": null,
+      "speaker": "narrator",
+      "speaker_name": "Helio",
+      "spoken": "Training keeps several experts on each GPU, as drawn all through this page. The serving layout that follows is DeepSeek-V3's deployment pattern, not how every serving system behaves. It changes the layout between the prompt and the generated tokens, because those two phases are limited by different things.",
+      "words": 48
+    },
+    {
+      "unit": 57,
+      "paragraph_id": "s8-p1",
+      "section_index": 8,
+      "kind": "prose",
+      "element": null,
+      "speaker": "narrator",
+      "speaker_name": "Helio",
+      "spoken": "In that deployment, prefilling, the first pass over the prompt, has many tokens at once and is limited by computation, so many experts sit on each GPU. Redundant copies of busy experts are used in prefilling too, spreading hot experts across more GPUs during the prompt pass.",
+      "words": 47
+    },
+    {
+      "unit": 58,
+      "paragraph_id": "s8-p1",
+      "section_index": 8,
+      "kind": "prose",
+      "element": null,
+      "speaker": "narrator",
+      "speaker_name": "Helio",
+      "spoken": "Decoding, generating one token at a time, is limited by reading weights from memory. DeepSeek-V3 spreads decoding across many nodes with one expert per GPU, again with redundant copies of the busiest experts. Each GPU then reads only the expert it holds for the tokens sent to it.",
+      "words": 48
+    },
+    {
+      "unit": 59,
+      "paragraph_id": "s8-p1",
+      "section_index": 8,
+      "kind": "prose",
+      "element": null,
+      "speaker": "questioner",
+      "speaker_name": "Lily",
+      "spoken": "If the busy experts change over time, who decides which experts deserve a redundant copy, and does that choice stay fixed?",
+      "words": 21,
+      "about": "paragraph:s8-p1"
+    },
+    {
+      "unit": 60,
+      "paragraph_id": "s8-p1",
+      "section_index": 8,
+      "kind": "prose",
+      "element": null,
+      "speaker": "narrator",
+      "speaker_name": "Helio",
+      "spoken": "Which experts get copies is re-chosen from recent load as the load shifts. Trace one decode token with two picks. Its two copies travel to the GPUs holding those experts, or to redundant copies, and each GPU reads its own expert before both outputs return home.",
+      "words": 46
+    },
+    {
+      "unit": 61,
+      "paragraph_id": "s8-p1",
+      "section_index": 8,
+      "kind": "prose",
+      "element": null,
+      "speaker": "narrator",
+      "speaker_name": "Helio",
+      "spoken": "That is why this serving layout is a memory decision as much as a speed decision. A redundant copy costs a full extra expert in memory, in prefilling and in decoding. The copies follow measured load, spending memory to spread the busiest experts over more GPUs.",
+      "words": 46
+    },
+    {
+      "unit": 62,
+      "paragraph_id": "s9-p1",
+      "section_index": 9,
+      "kind": "prose",
+      "element": null,
+      "speaker": "narrator",
+      "speaker_name": "Helio",
+      "spoken": "In practice. A toy dispatch and combine for one layer, simplified to one pick per token with no gate weighting and no capacity dropping, built on all to all single, shortened to a two a in the listing. The function also takes p, the number of experts held by each rank.",
+      "words": 51
+    },
+    {
+      "unit": 63,
+      "paragraph_id": "s9-p1",
+      "section_index": 9,
+      "kind": "code",
+      "element": "ep-practice",
+      "speaker": "narrator",
+      "speaker_name": "Helio",
+      "spoken": "The imports name the all-to-all call a two a and open the layer function. Each token's destination rank is its expert id divided by p, rounding down, because experts are numbered in blocks of p per rank. Tokens are then sorted, with argsort giving the order that groups every rank's tokens into one contiguous block, ready to send.",
+      "words": 58,
+      "elementRef": {
+        "class": "cs",
+        "section": 9,
+        "ordinal": 1,
+        "band": 2
+      }
+    },
+    {
+      "unit": 64,
+      "paragraph_id": "s9-p1",
+      "section_index": 9,
+      "kind": "code",
+      "element": "ep-practice",
+      "speaker": "narrator",
+      "speaker_name": "Helio",
+      "spoken": "Then bincount counts how many tokens go to each rank. Every rank tells every other rank how many tokens to expect, so the receive buffers can be sized before anything moves. Without those counts, a rank would not know how large its incoming slice will be.",
+      "words": 46,
+      "elementRef": {
+        "class": "cs",
+        "section": 9,
+        "ordinal": 1,
+        "band": 3
+      }
+    },
+    {
+      "unit": 65,
+      "paragraph_id": "s9-p2",
+      "section_index": 9,
+      "kind": "code",
+      "element": "ep-practice",
+      "speaker": "narrator",
+      "speaker_name": "Helio",
+      "spoken": "The second part is dispatch, run local experts, combine. Token vectors cross in one all-to-all, then their expert ids cross in another, so each rank knows which expert each arrival wants. The ids travel separately because vectors alone do not name their local expert.",
+      "words": 44,
+      "elementRef": {
+        "class": "cs",
+        "section": 9,
+        "ordinal": 2,
+        "band": 1
+      }
+    },
+    {
+      "unit": 66,
+      "paragraph_id": "s9-p2",
+      "section_index": 9,
+      "kind": "code",
+      "element": "ep-practice",
+      "speaker": "narrator",
+      "speaker_name": "Helio",
+      "spoken": "Each rank runs only its own experts, on only the tokens sent to them. The remainder of the expert id divided by the experts per rank picks which local expert a token wants, turning a global expert id into a position among the local experts.",
+      "words": 45,
+      "elementRef": {
+        "class": "cs",
+        "section": 9,
+        "ordinal": 2,
+        "band": 2
+      }
+    },
+    {
+      "unit": 67,
+      "paragraph_id": "s9-p2",
+      "section_index": 9,
+      "kind": "code",
+      "element": "ep-practice",
+      "speaker": "narrator",
+      "speaker_name": "Helio",
+      "spoken": "Then the combine. The same exchange with the split sizes swapped sends outputs home, because what each rank sent out is now what it must receive back. The sort is then undone, using the saved order, so tokens return to their original positions for the rest of the layer.",
+      "words": 49,
+      "elementRef": {
+        "class": "cs",
+        "section": 9,
+        "ordinal": 2,
+        "band": 3
+      }
+    },
+    {
+      "unit": 68,
+      "paragraph_id": "s9-p2",
+      "section_index": 9,
+      "kind": "code",
+      "element": "ep-practice",
+      "speaker": "narrator",
+      "speaker_name": "Helio",
+      "spoken": "Notice what the listing never moves or checks. The experts stay on their ranks, only token vectors, expert ids, counts and outputs cross, and no capacity limit drops overflow. If the counts were skipped, no rank could size its receive buffer before the dispatch began.",
+      "words": 45,
+      "elementRef": {
+        "class": "cs",
+        "section": 9,
+        "ordinal": 2,
+        "band": 3
+      }
+    },
+    {
+      "unit": 69,
+      "paragraph_id": "s10-p1",
+      "section_index": 10,
+      "kind": "prose",
+      "element": null,
+      "speaker": "narrator",
+      "speaker_name": "Helio",
+      "spoken": "What goes wrong. A hot expert makes every other GPU wait at the combine, because the layer cannot finish until the busiest expert does. With a capacity cap, its overflow tokens are dropped or rerouted instead. The fixes are better load balancing, a higher capacity, or a redundant copy.",
+      "words": 49
+    },
+    {
+      "unit": 70,
+      "paragraph_id": "s10-p1",
+      "section_index": 10,
+      "kind": "prose",
+      "element": null,
+      "speaker": "narrator",
+      "speaker_name": "Helio",
+      "spoken": "A slow all-to-all hides inside a slow layer. Profile the all-to-all time of every layer separately from compute, and if travel dominates, pack related experts together or limit routing to fewer nodes, so more token copies stay on the fast links inside a node.",
+      "words": 44
+    },
+    {
+      "unit": 71,
+      "paragraph_id": "s10-p1",
+      "section_index": 10,
+      "kind": "prose",
+      "element": null,
+      "speaker": "narrator",
+      "speaker_name": "Helio",
+      "spoken": "An expert that receives almost no tokens wastes its memory and its GPU. That points at routing balance, and at whether the layer has more experts than the batch can feed, the same shrinking batch problem that pooling replicas was meant to fix.",
+      "words": 43
+    },
+    {
+      "unit": 72,
+      "paragraph_id": "s10-p1",
+      "section_index": 10,
+      "kind": "prose",
+      "element": null,
+      "speaker": "narrator",
+      "speaker_name": "Helio",
+      "spoken": "Memory blows up when every expert must sit resident while the batch also grows. Quantization, storing weights in fewer bits, shrinks each expert, spreading experts over more GPUs divides the resident weights, and serving with fewer replicas removes full model copies, so each fix frees memory by giving up something different.",
+      "words": 51
+    },
+    {
+      "unit": 73,
+      "paragraph_id": "s10-p1",
+      "section_index": 10,
+      "kind": "prose",
+      "element": null,
+      "speaker": "narrator",
+      "speaker_name": "Helio",
+      "spoken": "Next question. The model is trained and served across many GPUs. What changes when it is fine-tuned on a small task? Fine-Tuning a Mixture of Experts picks this up, carrying the same expert layout into training on a narrower job with far less data.",
+      "words": 44
+    },
+    {
+      "unit": 74,
+      "paragraph_id": "s11-p1",
+      "section_index": 11,
+      "kind": "prose",
+      "element": null,
+      "speaker": "narrator",
+      "speaker_name": "Helio",
+      "spoken": "References. Switch Transformers by Fedus, Zoph and Shazeer, GShard by Lepikhin and coauthors, and the sparsely gated mixture of experts layer by Shazeer and coauthors, from twenty seventeen, together set out the expert layout, dispatch, and combine this page walks through.",
+      "words": 41
+    },
+    {
+      "unit": 75,
+      "paragraph_id": "s11-p1",
+      "section_index": 11,
+      "kind": "prose",
+      "element": null,
+      "speaker": "narrator",
+      "speaker_name": "Helio",
+      "spoken": "The DeepSeek V3 technical report covers node-limited routing and the DualPipe schedule, and the PyTorch distributed documentation covers the all to all single call used in the toy layer. That closes expert parallelism, from placing experts to moving tokens and back.",
+      "words": 41
+    }
+  ],
+  "totals": {
+    "units": 75,
+    "spoken_words": 3561
+  }
+}
